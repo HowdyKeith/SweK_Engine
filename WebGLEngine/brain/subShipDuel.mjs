@@ -118,11 +118,13 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
 if (typeof process !== "undefined" && process.argv && /subShipDuel\.mjs$/.test(process.argv[1] || "")) {   // no node import: a page may import this module
     const rest = process.argv.slice(2), opt = (k, d) => { const i = rest.indexOf("--" + k); return i >= 0 ? rest[i + 1] : d; };
     const n = Number(opt("seeds", 8)), classes = opt("cls", Object.keys(SH.SHIP_CLASSES).join(",")).split(","), helms = opt("helm", HELM.HELMS.join(",")).split(",");
-    const TA = await import("./subTactics.mjs");
-    console.log(`[subShipDuel] the hand tactician against each ship, seeds 1..${n} (not a registered study)`);
+    const TA = await import("./subTactics.mjs"), EVA = await import("./subChargeEvasion.mjs"), subKind = opt("sub", "plain");   // --sub knuckle: the hand tactician with brain/subChargeEvasion.mjs over it
+    if (!["plain", "knuckle"].includes(subKind)) { console.error("subShipDuel: --sub plain or knuckle"); process.exit(2); }
+    const tactics = () => (subKind === "knuckle" ? EVA.withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
+    console.log(`[subShipDuel] the hand tactician${subKind === "knuckle" ? " with the knuckle (brain/subChargeEvasion.mjs)" : ""} against each ship, seeds 1..${n} (not a registered study)`);
     for (const cls of classes) for (const helm of helms) {
         let sunk = 0, fired = 0, hits = 0, lost = 0, dropped = 0, taken = 0;
-        for (let seed = 1; seed <= n; seed++) { const r = duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, scenario(seed, { cls, helm })); if (r.winner === "sub") sunk++; if (r.subFate === "sunk") lost++; fired += r.fired; hits += r.hits; dropped += r.dropped; taken += r.taken; }
+        for (let seed = 1; seed <= n; seed++) { const r = duel({ tactics: tactics(), pilot: AS.pilot() }, scenario(seed, { cls, helm })); if (r.winner === "sub") sunk++; if (r.subFate === "sunk") lost++; fired += r.fired; hits += r.hits; dropped += r.dropped; taken += r.taken; }
         console.log(`  ${cls.padEnd(10)} ${helm.padEnd(7)} ship sunk ${sunk} of ${n}   ${hits} hits of ${fired} torpedoes   sub sunk ${lost} of ${n}   ${dropped} charges, ${taken.toFixed(0)} hp taken`);
     }
 }
