@@ -9,6 +9,7 @@
 //   2  THE FLYING               a life's number is the rounds' own scorer on that life alone, and the kept lives' mean is the scorer over them to the bit
 //   3  THE SPLITS AND READINGS  the splits are disjoint halves covering the 400 and fixed by the seed; a half reading is the course-lift reading; F1, F2, F3 and the rule on made records
 //   4  THE COMMAND              it is this round's; no flight of the round's, no process
+//   5  THE VERDICT              the results file by its hash; the whole 400, F1 to F3 and the rule; H16BYC draw 12 re-flown to the bit (about two minutes); the note and the backlog say it
 // SABOTAGE LOG (2026-11-28) -- byte-safe runner, this gate alone, rows red: L1 the lives another round's 1 | L2 plain at sigma 0.4 2 | L3 the 26-type flight in the plain scene 2 |
 //   L4 Sattolo's shuffle 0 -- A FINDING, twice: the splits were not pinned, then five lives were too few (Sattolo gave the same five); the whole first split's hash is pinned, L4c 2 |
 //   L5 a half of 199 2 | L6 the lift without the plain home 0 -- A FINDING: every made plain home was 0.5; a fixture where the plain reverses it, L6b 1 | L7 F1 one way only 1 |
@@ -16,6 +17,9 @@
 //   L10 the rule AND 0 -- A FINDING: no fixture split F2 from F3; ruleWritten's corners, L10b 1 | L11 the weights not checked 1 | L12 the plain whole-set mean not compared 0 --
 //   A FINDING: the case broke the 26-type mean only (and && bound tighter than ||); a plain case, L12b 1, L12c 1 | L13 the whole-set check over 399 lives 1 |
 //   L14 the second flight's 26-type numbers not kept 1 | M1 an expectation moved 1.
+// VERDICT SABOTAGES (2026-11-28, after the reading): V1 the note's F3 written 0.2932 1 | V2 the backlog row not DONE 1 | V3 the note drops how the rule binds the correction-tracks
+//   round 1 | V5 the re-flight on 399 lives 3 | V4 the whole reading over the first 200 lives 1. And one red the verdict section itself drew before it was sabotaged: section 4's
+//   one-perLife rule now covers sections 1 to 4, and the verdict may re-fly one committed fly (H16BYC draw 12) and nothing else.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -132,9 +136,28 @@ section(() => {
     ok("!! the command is this round's: its library and file, every fly the file does not hold, the whole-set check over all 400 by the scorers, HOMEP draw 1 a second time with its 800 numbers, no score printed",
         /from "\.\/flyLifeSets\.mjs"/.test(csrc) && /path\.join\(ENG, PF\.RESULTS\)/.test(csrc) && /PF\.perLife\(args\.arm, args\.s, committedFiles\(\)\)/.test(csrc) &&
         /plainMean: N\.homeScore\(inner\(\), PF\.LIVES, 0\), typeMean: S\.homeIn\(inner\(\), PF\.LIVES, "type"\)/.test(csrc) && /\(\{ kind: "recheck", arm: rec\.arm, s: rec\.s, plain: rec\.plain, type: rec\.type \}\)/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyLifeSets-selfcheck.mjs"), calls = [...me.matchAll(/E\.perLife\(([^)]*)\)/g)].map((m) => m[1]);
-    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S AND LEAVES ITS FILE AS IT WAS: one perLife on its own 4 lives (none of the round's), no process", calls.length === 1 && /, FOUR$/.test(calls[0]) && !FOUR.some((x) => E.LIVES.includes(x)) &&
+    const me = src("tools/ship/flyLifeSets-selfcheck.mjs"), cut = me.indexOf("console.log(\"\\n5. THE VERDICT"), pre = me.slice(0, cut), post = me.slice(cut);
+    const calls = [...pre.matchAll(/E\.perLife\(([^)]*)\)/g)].map((m) => m[1]), verdictCalls = [...post.matchAll(/E\.perLife\(([^)]*)\)/g)].map((m) => m[1]);
+    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S BEFORE ITS VERDICT AND LEAVES ITS FILE AS IT WAS: in sections 1 to 4 one perLife on its own 4 lives (none of the round's); the verdict re-flies one committed fly, H16BYC draw 12, and nothing else; no process",
+        cut > 0 && calls.length === 1 && /, FOUR$/.test(calls[0]) && verdictCalls.length === 1 && verdictCalls[0] === '"H16BYC", 12, F' && !FOUR.some((x) => E.LIVES.includes(x)) &&
         !/import[^;]*child_process/.test(me) && stateOf() === before);
+});
+
+console.log("\n5. THE VERDICT (the results file committed unread at afa8daee1, then read once; H16BYC draw 12 flown again here on the 400 lives, about two minutes)");
+section(() => {
+    const HS = "7a12c3276658f59b30dd71c76b673aae1f204b1f7467cc82e13b85e6407afc29", L = E.fileOf(fs.readFileSync(path.join(ENG, E.RESULTS))), R = E.reading(L.lines, F), f4 = (x) => x.toFixed(4);
+    ok("!! THE RESULTS FILE IS THE ONE COMMITTED UNREAD (sha256 7a12c327...), 50 records; the checks hold", L.sha256 === HS && L.lines.length === 50 && R.checks.length === 0, R.checks.join("; "));
+    ok("!! THE WHOLE 400 READ ABOVE (19 above, 5 below of 24, p 6.611e-3), where the course-lift round read BELOW", R.whole.word === E.WORDS[0] && R.whole.above === 19 && R.whole.below === 5 && R.whole.p.toExponential(3) === "6.611e-3");
+    ok("!! F1 0.3070, F2 0.0730, F3 0.7932 of 1180 significant halves; both ABOVE 0.1220, both BELOW 0.0000, both CANNOT 0.0150; THE TWO-SETS RULE IS WRITTEN",
+        f4(R.F1) === "0.3070" && f4(R.F2) === "0.0730" && f4(R.F3) === "0.7932" && R.significantHalves === 1180 && f4(R.both.above) === "0.1220" && f4(R.both.below) === "0.0000" && f4(R.both.cannot) === "0.0150" && R.rule === true);
+    const r12 = L.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12), again = E.perLife("H16BYC", 12, F);
+    ok("!! H16BYC draw 12 flown again here on the 400 lives in both scenes: the record's 800 numbers to the bit", J(again) === J(r12));
+    const note = src("brain/FLY_LIFE_SETS_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 9 says it: the file and its hash, the whole 400 against the course-lift round, F1 to F3 against the expectations, the rule and how it binds the next rounds; the backlog row DONE",
+        /## 9\. The result \(the whole results file committed unread at afa8daee1, then read once\)/.test(note) && /sha256 7a12c3276658f59b/.test(note) && /\*\*The whole 400 lives: ABOVE\*\* \(19 above, 5 below of 24, p 6\.611e-3/.test(note) &&
+        ["| F1 the halves disagree in sign | about 0.30 | **0.3070** |", "| F2 one half ABOVE, the other BELOW | about 0.02 | **0.0730** |", "| F3 a significant half the other does not repeat | about 0.30 | **0.7932** (of 1180 significant halves) |"].every((r) => note.includes(r)) &&
+        /\*\*THE TWO-SETS RULE IS WRITTEN\*\*/.test(note) && /its word is reported as one set's word -- a description -- not as a result/.test(note) &&
+        /\| `fly-life-sets` \|[^\n]*DONE 2026-11-28[^\n]*THE TWO-SETS RULE IS WRITTEN/.test(back));
 });
 
 console.log(`\nflyLifeSets-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);

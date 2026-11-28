@@ -57,3 +57,38 @@ splits are arithmetic over the kept numbers.
 `node tools/ship/takeFlyLifeSets.mjs run` -> `brain/flyLifeSetsRound.jsonl`, committed byte for byte, whole, before it is
 read; `node tools/ship/takeFlyLifeSets.mjs read` prints the checks, F1 to F3 and the rule's decision. The verdict will be
 section 9, "The result".
+
+## 9. The result (the whole results file committed unread at afa8daee1, then read once)
+One start, 47.5 minutes, beside the libm gate and two sabotage runs on four cores; 50 records (sha256
+7a12c3276658f59b...). **The checks hold**: the scene-tally round's file as committed and passing its own checks; 48
+flies, each once, its arm's committed weights, a home for each of the 400 lives in each scene; the kept lives' mean is
+the scorer's over all 400 to the bit, in each scene; HOMEP draw 1 the same 800 numbers twice.
+
+**The whole 400 lives: ABOVE** (19 above, 5 below of 24, p 6.611e-3; mean pair difference 0.0052) -- the home-chosen
+flies gain more from the richer scene than their course-chosen pairs. **The course-lift round read BELOW** (2 above, 22
+below, p 3.6e-5) on the tally-share round's 200 fresh lives. The same comparison, by the same reading, on the same 48
+flies, gave opposite significant words on two sets of lives.
+
+Over the 1000 splits into two halves of 200:
+| | expected | measured |
+|---|---|---|
+| F1 the halves disagree in sign | about 0.30 | **0.3070** |
+| F2 one half ABOVE, the other BELOW | about 0.02 | **0.0730** |
+| F3 a significant half the other does not repeat | about 0.30 | **0.7932** (of 1180 significant halves) |
+Described: both halves ABOVE 0.1220, both BELOW 0.0000, both CANNOT 0.0150.
+
+**THE TWO-SETS RULE IS WRITTEN** (F3 0.7932 above 0.10, and F2 0.0730 above 0.01; either alone would have written it).
+**The expectation came** (written, 75); F1's came, **F2 and F3 came far higher** than written: four in five significant
+half-readings are not repeated by the other half, and one split in fourteen turns a significant word round.
+
+**The rule, from the next fly round on:** a comparison of arms is read on two disjoint, registered sets of lives and
+reported as a result only when both give the same word; one set's word alone is a description. The wider-grid round
+(`brain/FLY_TALLY_WIDE_WIP.md`) was registered that way already. The correction-tracks round
+(`brain/FLY_CORRECTION_TRACKS_WIP.md`) was registered before this reading on one set of 100 lives; it is read as
+registered, and its word is reported as one set's word -- a description -- not as a result. The trained-with-the-
+corrected-tally round is registered after this reading and on two sets.
+
+**What it says and does not.** About this comparison of these flies: a lift difference of about 0.005 between pairs,
+read by a sign test over 24 pairs, is smaller than what moves when a different 200 lives are drawn. It does not say
+every comparison is this fragile -- the corrected-tally round's C26 (47 of 48) is far from that edge -- only that a
+single set's significant word is not, by itself, evidence that would come again. Nothing here is of the animal.
