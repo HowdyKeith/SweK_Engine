@@ -48,3 +48,31 @@ come; the counted ticks are a choice. Nothing here is of the animal.
 ## 8. The run (the gate never runs it and never gives the command the word `run`)
 `node tools/ship/takeFlyCorrectionTracks.mjs run` -> `brain/flyCorrectionTracksRound.jsonl`, committed whole before it is
 read; `node tools/ship/takeFlyCorrectionTracks.mjs read`. The verdict will be section 9, "The result".
+
+## 9. The result (the whole results file committed unread at 07fcb08a2, then read once)
+One start, 13.9 minutes, beside the wider-grid round's DEV flight; 50 records (sha256 461ca8c0b602cddc...). **The checks
+hold**: the scene-tally round's file as committed; 48 flies, each once, its arm's committed weights; the measuring
+flight's home is the rounds' own scorer to the bit, in each scene; HOMEP draw 1 the same twice.
+
+**K: THE CORRECTIONS TRACK THE ERROR BETTER IN THE 26-TYPE SCENE** (48 above, 0 below, p 7.105e-15). **The expectation
+came** (BETTER, 70).
+| arm | q, plain | q, 26-type |
+|---|---|---|
+| HOMEP | 0.4432 | 0.6159 |
+| COURSE64 | 0.5259 | 0.6964 |
+| HOME16 | 0.4566 | 0.6274 |
+| H16BYC | 0.5131 | 0.6900 |
+Described: the belief's error spread 0.8560 rad plain and 0.7588 in the 26-type scene; the mean correction 0.0022 rad in
+both. **The rank correlation of q in the 26-type scene with each fly's corrected-tally gain there is -0.2717.**
+
+**Under the two-sets rule** (`brain/FLY_LIFE_SETS_WIP.md` section 9, read after this round was registered on one set):
+K is one set's word, so it is reported as a description, not a result. It is far from the edge that rule was written for
+(48 of 48 against the life-sets round's 19 of 24).
+
+**What it says and does not.** In the 26-type scene the compass's corrections follow the belief's error more closely,
+with corrections of the same size -- each turn the tally is given carries more of the true error, which is the arithmetic
+the corrected tally needs. It does not finish the question it was asked. **The plain scene's corrections are not noise**
+(q 0.44 to 0.53), so the plain scene's failure to gain is not explained by corrections that carry nothing; and **across
+flies, tracking better does not go with gaining more** (rho -0.27, the wrong sign). What separates the scenes is a
+difference of degree in q, not one of kind, and what sets a fly's gain within the 26-type scene is something q does not
+measure. Nothing here is of the animal.

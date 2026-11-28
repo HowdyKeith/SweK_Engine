@@ -9,6 +9,9 @@
 //   2  THE MEASUREMENT          measuring changes no home (the rounds' scorers to the bit); q is minus the correlation of d with the error before it (made pairs hold the arithmetic), ticks from HOME_AT
 //   3  THE RECORDS              made here: K, the described spreads, the rank correlation; the broken sets
 //   4  THE COMMAND              it is this round's; no flight of the round's, no process
+//   5  THE VERDICT              the results file by its hash; K, each arm's q, the spreads, rho; HOME16 draw 5 re-flown to the bit (under a minute); the note and the backlog say it
+// VERDICT SABOTAGES (2026-11-28, after the reading): V1 the note's rho with the other sign 1 | V2 the note drops the two-sets reading 1 | V3 the backlog row says the question is closed 1 |
+//   V4 the note's table moves one q 1 | V5 the re-flight's error spread counted from tick 0 1. Section 4's no-flight rule now covers sections 1 to 4; the verdict may re-fly HOME16 draw 5 alone.
 //
 // SABOTAGED through the byte-safe runner (each restored, sha256 identical):
 //   C1 the correction keeps the fly's own turn: 1 red
@@ -117,9 +120,30 @@ section(() => {
     ok("!! the command is this round's: its library and file, every fly the file does not hold, the scorer check by the rounds' own scorers, HOMEP draw 1 a second time, the corrected-tally round's gains read for the description, no score printed",
         /from "\.\/flyCorrectionTracks\.mjs"/.test(csrc) && /PF\.flyOne\(args\.arm, args\.s, committedFiles\(\)\)/.test(csrc) && /kind: "scorer", arm: "HOMEP", s, plain: N\.homeScore\(inner\(\), PF\.LIVES, 0\), type: S\.homeIn\(inner\(\), PF\.LIVES, "type"\)/.test(csrc) &&
         /\(\{ kind: "recheck", arm: rec\.arm, s: rec\.s, plain: rec\.plain, type: rec\.type \}\)/.test(csrc) && /gains\[r\.arm \+ "\/" \+ r\.s\] = r\.corrType - r\.ownType/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyCorrectionTracks-selfcheck.mjs");
-    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S AND LEAVES ITS FILE AS IT WAS: no flyOne, tracksIn on its own 2 lives only, no process", !/E\.flyOne\(/.test(me) && [...me.matchAll(/E\.tracksIn\(([^)]*)\)/g)].every((m) => /TWO, "(plain|type)"$/.test(m[1])) &&
+    const me = src("tools/ship/flyCorrectionTracks-selfcheck.mjs"), cut = me.indexOf("console.log(\"\\n5. THE VERDICT"), pre = me.slice(0, cut), post = me.slice(cut);
+    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S BEFORE ITS VERDICT AND LEAVES ITS FILE AS IT WAS: in sections 1 to 4 no flyOne and tracksIn on its own 2 lives only; the verdict re-flies one committed fly, HOME16 draw 5, and nothing else; no process",
+        cut > 0 && !/E\.flyOne\(/.test(pre) && [...pre.matchAll(/E\.tracksIn\(([^)]*)\)/g)].every((m) => /TWO, "(plain|type)"$/.test(m[1])) && J([...post.matchAll(/E\.flyOne\(([^)]*)\)/g)].map((m) => m[1])) === J(['"HOME16", 5, F']) && !/E\.tracksIn\(/.test(post) &&
         !TWO.some((x) => E.LIVES.includes(x)) && !/import[^;]*child_process/.test(me) && stateOf() === before);
+});
+
+console.log("\n5. THE VERDICT (the results file committed unread at 07fcb08a2, then read once; HOME16 draw 5 flown again here on the 100 lives in both scenes, under a minute)");
+section(() => {
+    const HS = "461ca8c0b602cddc792a36435d826fedd53c2bc0c5da73f6f36b236de4a758f0", L = E.fileOf(fs.readFileSync(path.join(ENG, E.RESULTS))), f4 = (x) => x.toFixed(4), gains = {};
+    for (const r of src("brain/flyTallyCorrectRound.jsonl").split("\n").filter(Boolean).map((l) => JSON.parse(l))) if (r.kind === "fly") gains[r.arm + "/" + r.s] = r.corrType - r.ownType;
+    const R = E.reading(L.lines, F, gains);
+    ok("!! THE RESULTS FILE IS THE ONE COMMITTED UNREAD (sha256 461ca8c0...), 50 records; the checks hold", L.sha256 === HS && L.lines.length === 50 && R.checks.length === 0, R.checks.join("; "));
+    ok("!! K: THE CORRECTIONS TRACK THE ERROR BETTER IN THE 26-TYPE SCENE (48 above, 0 below, p 7.105e-15)", R.K.word === E.WORDS[0] && R.K.above === 48 && R.K.below === 0 && R.K.p.toExponential(3) === "7.105e-15");
+    const row = (a) => f4(R.arms[a].qPlain) + " " + f4(R.arms[a].qType);
+    ok("!! each arm's q, the spreads and rho as the note prints them", row("HOMEP") === "0.4432 0.6159" && row("COURSE64") === "0.5259 0.6964" && row("HOME16") === "0.4566 0.6274" && row("H16BYC") === "0.5131 0.6900" &&
+        f4(R.spread.plain.errSd) === "0.8560" && f4(R.spread.type.errSd) === "0.7588" && f4(R.spread.plain.meanAbsD) === "0.0022" && f4(R.spread.type.meanAbsD) === "0.0022" && f4(R.rho) === "-0.2717");
+    const r5 = L.lines.find((r) => r.kind === "fly" && r.arm === "HOME16" && r.s === 5), again = E.flyOne("HOME16", 5, F);
+    ok("!! HOME16 draw 5 flown again here on the 100 lives in both scenes: the record's numbers to the bit", J(again) === J(r5));
+    const note = src("brain/FLY_CORRECTION_TRACKS_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 9 says it: the file and its hash, K's word, the table, the expectation, rho, the two-sets rule's reading of it, and that the question is not closed; the backlog row DONE",
+        /## 9\. The result \(the whole results file committed unread at 07fcb08a2, then read once\)/.test(note) && /sha256 461ca8c0b602cddc/.test(note) && note.includes("**K: " + E.WORDS[0] + "** (48 above, 0 below, p 7.105e-15)") &&
+        ["| HOMEP | 0.4432 | 0.6159 |", "| COURSE64 | 0.5259 | 0.6964 |", "| HOME16 | 0.4566 | 0.6274 |", "| H16BYC | 0.5131 | 0.6900 |"].every((r) => note.includes(r)) && /\*\*The expectation came\*\* \(BETTER, 70\)/.test(note) &&
+        /is -0\.2717\.\*\*/.test(note) && /K is one set's word, so it is reported as a description, not a result/.test(note) && /\*\*The plain scene's corrections are not noise\*\*/.test(note) &&
+        /\| `fly-correction-tracks` \|[^\n]*DONE 2026-11-28[^\n]*K BETTER \(48 of 48\)[^\n]*the question is not closed/.test(back));
 });
 
 console.log(`\nflyCorrectionTracks-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
