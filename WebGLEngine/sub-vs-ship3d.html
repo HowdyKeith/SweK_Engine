@@ -23,6 +23,8 @@
        THE WAKES     the sub's and the ship's tracks so far
      The scene is the arena's own frame: arena x -> scene x, arena y -> scene z, depth -> -y, heading -> rotation.y (the aquarium's subPose). The replay shows what the trace
      recorded every 6 ticks (0.2 s) and nothing it did not: no roll, no pitch on the sub, no sea under the ship's hull.
+     2026-11-28: &sub=knuckle (the sub with brain/subChargeEvasion.mjs's knuckle), &escort=corvette|destroyer (a convoy: a hunting escort screening the ship), &lights=1 (night:
+     each ship's searchlight and each blast a light, render/clusteredLightsThree.mjs).
      ?cls=corvette&helm=hunter&seed=3 picks a duel; window.__subShip is the gate's handle (tools/ship/subShipView-selfcheck.mjs). -->
 <style>
   :root { --bg:#06141a; --panel:rgba(8,26,34,.86); --ink:#d7eef2; --dim:#7fa6ad; --line:#1d4552; --accent:#f6a623; --sub:#9be3ff; --ship:#ffb38a; }
@@ -48,6 +50,8 @@
     <label>ship</label><select id="cls"></select>
     <label>helm</label><select id="helm"></select>
     <label>seed</label><select id="seed"></select>
+    <label>sub</label><select id="sub"></select>
+    <label>escort</label><select id="escort"></select>
   </div>
   <div class="box">
     <button id="play">Pause</button>
@@ -68,24 +72,32 @@ import * as DC from "/physics/mechanics/depthCharge.mjs";
 import * as TA from "/brain/subTactics.mjs";
 import * as AS from "/brain/autopilotSub.mjs";
 import { duelModel } from "/brain/subDuel.mjs";
+import { withChargeEvasion } from "/brain/subChargeEvasion.mjs";
+import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
 import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
 import { createShipModels } from "/render/shipModels3d.mjs";
 import { createSeaMesh, CALM_OPTIONS } from "/render/seaThree.mjs";
 import { createSurface, defaultComponents } from "/physics/ocean/oceanSurface.mjs";
 
 const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
+let chargeMat0 = null; function chargeMatLater() { if (!chargeMat0) { chargeMat0 = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 }); chargeMat0.userData.clPatched = !!(new URLSearchParams(location.search).get("lights") === "1"); } return chargeMat0; }
 const CLASSES = Object.keys(SH.SHIP_CLASSES), SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], TRACE_EVERY = 6, BLAST_LIFE = 1.6, PING_LIFE = 2.5, HIT_LIFE = 1.2, WAKE = 400;
 const pick = (v, list, d) => (list.map(String).includes(String(v)) ? v : d);
-const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hunter"), seed: Number(pick(q.get("seed"), SEEDS, 1)), playing: q.get("pause") !== "1", speed: 4, t: 0 };
-for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
+const SUBS = ["plain", "knuckle"], ESCORTS = ["none", "corvette", "destroyer"];   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
+const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hunter"), seed: Number(pick(q.get("seed"), SEEDS, 1)), sub: pick(q.get("sub"), SUBS, "plain"), escort: pick(q.get("escort"), ESCORTS, "none"), playing: q.get("pause") !== "1", speed: 4, t: 0 };
+for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed], ["sub", SUBS, state.sub], ["escort", ESCORTS, state.escort]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
+// ?lights=1 (2026-11-28): NIGHT -- three's lights turned down to a glimmer, and the engine's clustered lights (render/clusteredLightsThree.mjs) on the hulls and the floor: each
+// ship's searchlight from its bridge, down and ahead onto the water, shadowed; each charge's blast a point light while its flash lasts. window.__subShip.lit is the gate's handle
+const LIGHTS = q.get("lights") === "1", SHIP_LAMP = Object.freeze({ range: 260, innerAngle: 0.16, outerAngle: 0.26, intensity: 30000, color: [1, 0.96, 0.85], ahead: 0.25, up: 12, down: 0.32 }), BLAST_LAMP = Object.freeze({ range: 90, intensity: 60000, color: [1, 0.75, 0.4] });
 
 // ---- the scene ----
 const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b2a35); scene.fog = new THREE.Fog(0x0b2a35, 600, 2200);
 const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
-scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x0a2a33, 1.1));
-const sun = new THREE.DirectionalLight(0xfff2dd, 1.6); sun.position.set(-300, 600, 200); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x0a2a33, LIGHTS ? 0.12 : 1.1));
+const sun = new THREE.DirectionalLight(0xfff2dd, LIGHTS ? 0.1 : 1.6); sun.position.set(-300, 600, 200); scene.add(sun);
+if (LIGHTS) { scene.background = new THREE.Color(0x02080c); scene.fog = new THREE.Fog(0x02080c, 500, 2000); }
 const SEABED = duelModel().spec.seabed;
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -SEABED; scene.add(floor);
 const grid = new THREE.GridHelper(4000, 40, 0x56604a, 0x46503c); grid.position.y = -SEABED + 0.05; scene.add(grid);
@@ -94,9 +106,12 @@ const sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1
 const subMat = new THREE.MeshStandardMaterial({ color: 0x2d3a40, roughness: 0.55, metalness: 0.3, emissive: 0x0a2430 });
 const subMesh = buildSub(THREE, subMat); scene.add(subMesh);
 const models = createShipModels(THREE);
-let shipMesh = null;
+const lighting = LIGHTS ? createClusteredLightingThree(THREE, renderer, { maxLights: 24, space: "view", viewCells: [16, 9, 24], maxPerCell: 16, atlasSize: 2048, slots: 4, cascades: 0 }) : null;
+const lit = LIGHTS ? { lights: [], stats: null, frames: 0, lamps: true } : null;
+if (LIGHTS) { sea.mesh.userData.noShadow = true; lighting.patch(chargeMatLater()); }
+let shipMesh = null, escortMesh = null;
 const torpGeo = new THREE.CylinderGeometry(0.6, 0.6, 6, 8).rotateZ(Math.PI / 2), torpMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
-const chargeGeo = new THREE.CylinderGeometry(1.2, 1.2, 1.8, 10), chargeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 });
+const chargeGeo = new THREE.CylinderGeometry(1.2, 1.2, 1.8, 10), chargeMat = chargeMatLater();
 const blastGeo = new THREE.SphereGeometry(1, 20, 14), ringGeo = new THREE.RingGeometry(0.92, 1, 48).rotateX(-Math.PI / 2);
 const pools = { torps: [], charges: [], blasts: [], pings: [], hits: [] };
 const take = (list, i, make) => { while (list.length <= i) { const m = make(); scene.add(m); list.push(m); } return list[i]; };
@@ -108,10 +123,12 @@ const subWake = wakeOf(0x9be3ff), shipWake = wakeOf(0xffb38a);
 // ---- the duel ----
 let run = null;
 function runDuel() {
-    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm }), trace = [];
-    const r = D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { trace });
-    if (shipMesh) scene.remove(shipMesh);
+    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
+    const r = D.duel({ tactics: state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician(), pilot: AS.pilot() }, sc, { trace });
+    if (shipMesh) scene.remove(shipMesh); if (escortMesh) { scene.remove(escortMesh); escortMesh = null; }
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
+    if (sc.escort) { escortMesh = models.shipForClass(sc.escort.cls); scene.add(escortMesh); }
+    if (lighting) scene.traverse((o) => { if (o.isMesh && o.material && !o.material.userData.clPatched && (o.material.isMeshStandardMaterial || o.material.isMeshPhongMaterial || o.material.isMeshLambertMaterial)) { lighting.patch(o.material); o.material.userData.clPatched = true; } });
     run = { sc, r, trace, seconds: r.ticks * D.DT, events: r.events };
     state.t = 0; $("scrub").value = 0;
     $("log").innerHTML = r.events.filter((e) => e.type !== "ping" && e.type !== "shipPing").map((e) => `<div data-t="${(e.tick * D.DT).toFixed(1)}">${(e.tick * D.DT).toFixed(1)} s  ${describe(e)}</div>`).join("") || "<div>nothing happened</div>";
@@ -120,9 +137,10 @@ function runDuel() {
 function describe(e) {
     if (e.type === "fire") return '<span class="sub">sub fires a torpedo</span>';
     if (e.type === "hit") return `<span class="ship">ship hit, ${e.damage.toFixed(0)} hp</span>`;
-    if (e.type === "drop") return `<span class="ship">charge rolled, set ${e.set.toFixed(0)} m</span>`;
+    if (e.type === "drop") return `<span class="ship">${e.ship === 3 ? "escort: " : ""}charge rolled, set ${e.set.toFixed(0)} m</span>`;
+    if (e.type === "hit" && e.ship === 3) return `<span class="ship">escort hit, ${e.damage.toFixed(0)} hp</span>`;
     if (e.type === "blast") return e.damage > 0 ? `<span class="sub">charge ${e.distance.toFixed(0)} m from the sub: ${e.damage.toFixed(0)} hp</span>` : `charge goes off ${e.distance === Infinity ? "" : e.distance.toFixed(0) + " m off"}`;
-    if (e.type === "loss") return `<span class="win">${e.who} ${e.why}</span>`;
+    if (e.type === "loss") return `<span class="win">${e.who === "ship" && e.ship === 3 ? "escort" : e.who} ${e.why}</span>`;
     return e.type;
 }
 const rowAt = (t) => { const tr = run.trace, i = Math.max(0, Math.min(tr.length - 1, Math.floor(t / (D.DT * TRACE_EVERY)))); return { i, row: tr[i] }; };
@@ -134,6 +152,7 @@ function show(t) {
     const sp = toScene(row.sub.x, row.sub.y, row.sub.depth); subMesh.position.copy(sp); subMesh.rotation.set(0, row.sub.heading, 0); subMesh.visible = row.sub.alive || tick === run.trace[run.trace.length - 1].tick;
     shipMesh.position.set(row.ship.x, sea.heightAt(row.ship.x, row.ship.y, t) * 0.5, row.ship.y); shipMesh.rotation.set(0, row.ship.heading, 0);
     shipMesh.rotation.z = row.ship.alive ? 0 : -0.25; if (!row.ship.alive) shipMesh.position.y -= C.draft * 1.5;
+    if (escortMesh && row.ships) { const e = row.ships[1], EC = SH.SHIP_CLASSES[e.cls]; escortMesh.position.set(e.x, sea.heightAt(e.x, e.y, t) * 0.5 - (e.alive ? 0 : EC.draft * 1.5), e.y); escortMesh.rotation.set(0, e.heading, e.alive ? 0 : -0.25); }
     row.torps.forEach((p, k) => { const m = take(pools.torps, k, () => new THREE.Mesh(torpGeo, torpMat)); m.visible = true; m.userData.id = p.id; m.position.copy(toScene(p.x, p.y, p.depth)); const nx = run.trace[Math.min(i + 1, run.trace.length - 1)].torps.find((o) => o.id === p.id); if (nx) m.rotation.set(0, Math.atan2(-(nx.y - p.y), nx.x - p.x), 0); });
     hideFrom(pools.torps, row.torps.length);
     row.charges.forEach((c, k) => { const m = take(pools.charges, k, () => new THREE.Mesh(chargeGeo, chargeMat)); m.visible = true; m.userData.id = c.id; m.position.copy(toScene(c.x, c.y, c.depth)); });
@@ -159,9 +178,24 @@ function show(t) {
     // the HUD
     const fired = run.events.filter((e) => e.type === "fire" && e.tick <= now).length, dropped = run.events.filter((e) => e.type === "drop" && e.tick <= now).length, over = t >= run.seconds - 1e-6;
     const verdict = over ? (run.r.winner === "sub" ? "the sub sinks the ship" : run.r.winner === "ship" ? "the ship sinks the sub" : "neither sunk") : "";
-    $("stats").innerHTML = `<b>${t.toFixed(1)}</b> / ${run.seconds.toFixed(0)} s &nbsp; <span class="ship">${state.cls} ${state.helm}: <b>${row.ship.hp.toFixed(0)}</b> hp, ${dropped} charges</span> &nbsp; <span class="sub">sub <b>${row.subHp.toFixed(0)}</b> hp, ${fired} torpedoes</span>${verdict ? ` &nbsp; <span class="win">${verdict}</span>` : ""}`;
+    $("stats").innerHTML = `<b>${t.toFixed(1)}</b> / ${run.seconds.toFixed(0)} s &nbsp; <span class="ship">${state.cls} ${state.helm}: <b>${row.ship.hp.toFixed(0)}</b> hp${row.ships ? ` &nbsp; escort ${row.ships[1].cls}: <b>${row.ships[1].hp.toFixed(0)}</b> hp` : ""}, ${dropped} charges</span> &nbsp; <span class="sub">sub${state.sub === "knuckle" ? " (knuckle)" : ""} <b>${row.subHp.toFixed(0)}</b> hp, ${fired} torpedoes</span>${verdict ? ` &nbsp; <span class="win">${verdict}</span>` : ""}`;
     for (const d of $("log").children) d.classList.toggle("now", Number(d.dataset.t) <= t);
     return row;
+}
+
+// ---- the night: the engine's clustered lights, then the frame ----
+function draw(t) {
+    if (lighting) {
+        const L = [], now = t / D.DT;
+        scene.traverse((o) => { if ((o.isLine || o.isLineSegments || o.isPoints || (o.material && o.material.isMeshBasicMaterial)) && !o.userData.noShadow) o.userData.noShadow = true; });
+        if (lit.lamps) for (const m of [shipMesh, escortMesh]) { if (!m || !m.visible) continue; m.updateMatrixWorld(true); const len = m.userData.length;
+            const pos = new THREE.Vector3(len * SHIP_LAMP.ahead, SHIP_LAMP.up, 0).applyMatrix4(m.matrixWorld), d = new THREE.Vector3(1, -SHIP_LAMP.down, 0).transformDirection(m.matrixWorld);
+            L.push({ type: "spot", position: pos.toArray(), direction: d.toArray(), range: SHIP_LAMP.range, innerAngle: SHIP_LAMP.innerAngle, outerAngle: SHIP_LAMP.outerAngle, color: SHIP_LAMP.color, intensity: SHIP_LAMP.intensity, shadow: true, priority: 1, ship: m === shipMesh ? "target" : "escort" }); }
+        for (const e of run.events) { if (e.type !== "blast" || e.tick > now || (now - e.tick) * D.DT >= BLAST_LIFE) continue; const a = (now - e.tick) * D.DT / BLAST_LIFE;
+            L.push({ type: "point", position: [e.pos[0], e.pos[2], e.pos[1]], range: BLAST_LAMP.range, color: BLAST_LAMP.color, intensity: BLAST_LAMP.intensity * (1 - a), shadow: false, priority: 2, tick: e.tick }); }
+        lit.lights = L; lit.stats = lighting.update(L, lighting.cameraOf(camera)); lighting.renderShadows(scene); lit.frames++;
+    }
+    renderer.render(scene, camera);
 }
 
 // ---- the camera: it orbits the midpoint of sub and ship; drag to turn, wheel to zoom ----
@@ -180,7 +214,7 @@ function aim(row) {
 
 // ---- the controls ----
 const restart = () => { runDuel(); };
-for (const id of ["cls", "helm", "seed"]) $(id).addEventListener("change", (e) => { state[id] = id === "seed" ? Number(e.target.value) : e.target.value; restart(); });
+for (const id of ["cls", "helm", "seed", "sub", "escort"]) $(id).addEventListener("change", (e) => { state[id] = id === "seed" ? Number(e.target.value) : e.target.value; restart(); });
 $("play").addEventListener("click", () => { state.playing = !state.playing; $("play").textContent = state.playing ? "Pause" : "Play"; });
 $("play").textContent = state.playing ? "Pause" : "Play";
 $("speed").addEventListener("change", (e) => { state.speed = Number(e.target.value); });
@@ -190,11 +224,11 @@ window.addEventListener("resize", resize);
 
 runDuel(); resize();
 const handle = window.__subShip = {
-    frames: 0, state, get run() { return run; }, scene, camera, renderer, subMesh, get shipMesh() { return shipMesh; }, pools, flash, sea,
+    frames: 0, state, get run() { return run; }, scene, camera, renderer, subMesh, get shipMesh() { return shipMesh; }, get escortMesh() { return escortMesh; }, pools, flash, sea, lit, draw,
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
-    at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); renderer.render(scene, camera); return row; },
+    at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
-    pick(o) { for (const k of ["cls", "helm", "seed"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
+    pick(o) { for (const k of ["cls", "helm", "seed", "sub", "escort"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
 };
 let lastMs = null;
 function frame(ms) {
@@ -202,7 +236,7 @@ function frame(ms) {
     if (state.playing) { state.t += dt * state.speed; if (state.t > run.seconds) state.t = run.seconds; $("scrub").value = Math.round(1000 * state.t / Math.max(1e-6, run.seconds)); }
     sea.update(state.t);
     const row = show(state.t); aim(row);
-    renderer.render(scene, camera); handle.frames++;
+    draw(state.t); handle.frames++;
     requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

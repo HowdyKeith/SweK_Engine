@@ -13,6 +13,8 @@
 //                      hits, a flash at the ship
 //   4  IT IS DRAWN     hiding the ship, then the sub, changes the pixels where each is projected (each is on screen, not only in the scene graph); the HUD shows the row's hit points
 //   5  THE PICKERS     choosing another class, helm and seed reruns node's duel for them, and the ship drawn is that class's
+//   6  THE CONVOY      (2026-11-28) &escort and &sub: a convoy with the knuckling sub is node's duel, the escort drawn at its trace row, the HUD showing it
+//   7  AT NIGHT        ?lights=1: a searchlight from each ship, a light at a blast while its flash lasts (none before), and the lamps only add light
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
@@ -25,6 +27,7 @@ import { resolvePlaywright, HEADLESS_SHELL, WEBGL_DEFAULT_ARGS } from "./playwri
 import * as D from "../../brain/subShipDuel.mjs";
 import * as TA from "../../brain/subTactics.mjs";
 import * as AS from "../../brain/autopilotSub.mjs";
+import * as EVA from "../../brain/subChargeEvasion.mjs";
 
 const require = createRequire(import.meta.url), { chromium } = resolvePlaywright(require), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -128,6 +131,39 @@ await section(async () => {
     ok("!! still no page error", errors.length === 0, errors.slice(0, 2).join(" | "));
 });
 
+console.log("6. THE CONVOY AND THE KNUCKLE (the sub and escort pickers)");
+await section(async () => {
+    const got = await page.evaluate(() => { const h = window.__subShip, r = h.pick({ cls: "freighter", helm: "zigzag", seed: 2, escort: "corvette", sub: "knuckle" }), out = [];
+        for (let k = 1; k <= 6; k++) { const idx = Math.floor((h.run.trace.length - 1) * k / 6), row = h.at((idx + 0.5) * 0.2), e = row.ships[1], m = h.escortMesh; out.push(m && m.visible !== false && Math.abs(m.position.x - e.x) < 1e-3 && Math.abs(m.position.z - e.y) < 1e-3 && Math.abs(Math.atan2(Math.sin(m.rotation.y - e.heading), Math.cos(m.rotation.y - e.heading))) < 1e-3); }
+        return { ...r, escortAt: out, cls: h.escortMesh && h.escortMesh.userData.cls, hud: document.getElementById("stats").textContent, events: JSON.stringify(h.run.r.events) }; });
+    const t = TA.makeTactician(), w = D.duel({ tactics: EVA.withChargeEvasion(t), pilot: AS.pilot() }, D.scenario(2, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hunter" } }));
+    const ge = JSON.parse(got.events), same = ge.length === w.events.length && ge.every((e, i) => e.tick === w.events[i].tick && e.type === w.events[i].type && e.ship === w.events[i].ship);
+    ok("!! A CONVOY WITH THE KNUCKLING SUB: node's duel for it (events tick for tick, each naming its ship), the escort drawn as its class AT ITS TRACE ROW six times through, and the HUD showing it", same && got.winner === w.winner && got.cls === "corvette" && got.escortAt.every(Boolean) && /escort corvette/.test(got.hud) && /\(knuckle\)/.test(got.hud), `${got.winner}, ${w.events.length} events, escort at its row ${got.escortAt.filter(Boolean).length} of 6`);
+});
+
+console.log("7. AT NIGHT (?lights=1: the ships' searchlights and the blasts' light)");
+await section(async () => {
+    const p2 = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 }), e2 = []; p2.on("pageerror", (e) => e2.push(e.message)); p2.on("console", (m) => { if (/GL_INVALID|Shader Error|WebGLProgram/.test(m.text())) e2.push(m.text().slice(0, 160)); });
+    await p2.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=freighter&helm=zigzag&seed=2&escort=corvette&lights=1&pause=1`);
+    await p2.waitForFunction(() => window.__subShip && window.__subShip.frames > 2, null, { timeout: 120000 });
+    const r = await p2.evaluate(() => {
+        const h = window.__subShip, gl = h.renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, lum = (px, i) => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        const grab = () => { const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+        const blast = h.run.r.events.find((e) => e.type === "blast"), t = blast.tick / 30 + 0.2, row = h.at(t), L = h.lit.lights;
+        const spots = L.filter((l) => l.type === "spot"), points = L.filter((l) => l.type === "point"), ships = [h.shipMesh, h.escortMesh];
+        const lampsByShip = spots.every((l, k) => Math.hypot(l.position[0] - ships[k].position.x, l.position[2] - ships[k].position.z) < ships[k].userData.length && l.position[1] > 5 && l.direction[1] < 0);
+        const atBlast = points.some((l) => Math.hypot(l.position[0] - blast.pos[0], l.position[1] - blast.pos[2], l.position[2] - blast.pos[1]) < 1e-6 && l.intensity > 0);
+        const on = grab(); h.lit.lamps = false; h.at(t); const off = grab(); h.lit.lamps = true; h.at(t);
+        let up = 0, down = 0; for (let i = 0; i < on.length; i += 4) { const d = lum(on, i) - lum(off, i); if (d > 3) up++; else if (d < -3) down++; }
+        const before = h.at(blast.tick / 30 - 1), noPoint = h.lit.lights.filter((l) => l.type === "point").length;
+        return { spots: spots.length, lampsByShip, atBlast, up, down, noPoint, stats: h.lit.stats && h.lit.stats.lights };
+    });
+    ok("!! IT RUNS AT NIGHT: no page error, no GL error", e2.length === 0, e2.slice(0, 2).join(" | "));
+    ok("!! A SEARCHLIGHT FROM EACH SHIP (above it, within its length, pointing down) and A LIGHT AT THE BLAST while its flash lasts -- none before the first", r.spots === 2 && r.lampsByShip && r.atBlast && r.noPoint === 0, `${r.spots} searchlights, at the blast ${r.atBlast}, before it ${r.noPoint} point lights`);
+    ok("!! THE SEARCHLIGHTS LIGHT THE SCENE: switched on, thousands of pixels brighten and almost none darken (the lamps only add light)", r.up > 2000 && r.down < r.up / 50, `${r.up} brighter, ${r.down} darker`);
+    await p2.close();
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -136,3 +172,5 @@ process.exit(fails === 0 ? 0 : 1);
 // another seed run, the ship never added to the scene, no flash light, flashes shown before their events, the picked class ignored, the trace row off by one (green before
 // this gate picked the row itself: it compared the meshes with the row the PAGE returned), the sub hidden, a hit's flash at the origin, the charges drawn at the surface;
 // a HUD showing the class's full hit points was GREEN (read at 100 s, before any hit) -- now read after the first hit.
+// SABOTAGE LOG (2026-11-28, the convoy, the knuckle and the night): 8 mutants. ALL 8 RED -- the escort left out of the duel, the knuckle not applied, the escort drawn at the
+// target, no searchlights, a blast's light always on, a blast's light misplaced, the materials not lit by the clusters, the lamp below the hull.
