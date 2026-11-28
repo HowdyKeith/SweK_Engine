@@ -20,12 +20,15 @@
 //              turrets, `pd`: the ten point-defence mounts) and whose values are a network ({ module, weights }, as `network`) or null (the hand gunner's rule in that seat). A seat takes the network its own id names, else its group's, else `network`, else the rule; a key that is
 //              neither a seat nor a group is REFUSED by name. build() hands back `seatHands`, one row per seat: where its hand came from ("seat", "group", "network" or "hand") and the network in it. A second ship's seats take the same assignment (its sights' seeds are its own).
 //   A NETWORK AT THE HELM (option `helm`, off by default): `{ module, weights }` -- a helm library (brain/helmPolicy.mjs: `helmFactory` and `WEIGHT_COUNT`) and its weights -- puts a network behind the rule that turns each capital ship and sets its engines, as a CORRECTION to the rule's answer (spaceArena's `helmPilot`); every capital ship gets
-//              a helm of its own from the factory. The weights the module calls its hand weights are the zero weights, which correct nothing: a fight with them is the fight with no helm network, to the bit. NO HELM WAS TRAINED. The escorts are fighters and keep the pilots they are given.
+//              a helm of its own from the factory. The weights the module calls its hand weights are the zero weights, which correct nothing: a fight with them is the fight with no helm network, to the bit. NO HELM WAS TRAINED FOR THIS FIGHT (the one that exists, brain/helmWeightsDefault.json, was trained ship against ship: tools/ship/trainHelm.mjs). The escorts are fighters and keep the pilots they are given.
+//   A NETWORK THAT LAYS THE GUN ITSELF (2026-11-14): a seat-gunner library is also handed the setting's `sigma` (the hand's aim error) and a seed of the seat's own. The correcting networks (seatGunnerPolicy, seatGunnerMlp, seatGunnerFish) do not read them -- the sight has already put the error on the aim they pass on -- and
+//              every fight with them is the fight it was (the gate's pins hold). brain/seatTurretGunner.mjs, the race car's turret gunner, DOES: it turns the gun by rates and would otherwise average the error away (its header: +1.71 of lead that was a filter). Before this line was written that gunner was unfairly steady in THIS fight.
 // WHAT IS NOT HERE, SAID PLAINLY: a formation or a collision unless asked for (two ships whose paths cross pass through each other by default), a formation of more than two ships, fighters that run out of rounds (the page's do not), and anything the page's own fleet fights are -- the fighters here are the same craft, nothing more. Pure: no DOM, no clock; a seed fixes the fight.
 "use strict";
 import * as SA from "./spaceArena.mjs";
 import * as CS from "../physics/mechanics/capitalShip.mjs";
 import * as GS from "../physics/mechanics/gunSeats.mjs";
+import * as SR from "./spaceRocks.mjs";
 
 export const KINDS = Object.freeze(["bow", "beam", "stern", "swarm"]);
 export const SHIP_ID = 1, SECONDS = 120, FIGHTERS = 8, SHIP_SPACING = 140, MAX_ESCORTS = 12;
@@ -78,7 +81,7 @@ export function scenario(seed, kind, { fighters = FIGHTERS, ships = 1, escorts =
  * The arena for a seed and a kind. Options: fighters (8), gunners (a preset name or a handGunner options object; default `regular`), pilot (the fighters' pilot function, or an array of them one per fighter in turn; default the PD autopilot), seconds (120), behaviour ("face" | "hold"), cruise (0.3), friendlyFire (false: rounds hit every craft but their owner, spaceArena's option) and holdFire (true: the fighters' hold-fire rule and the seats' interlock, which only matter with friendlyFire), then wrecks (false: destroyed craft keep drifting and tumbling), impact (0: a round's mass, spaceArena.ROUND_MASS when on: hits push and spin the victim) and crew (false: the bridge crew and the gunners can die), then network (null: the gunners are the hand gunner; `{ module, weights }`, a seat-gunner library such as brain/seatGunnerPolicy.mjs or seatGunnerMlp.mjs and its weights, puts a network in every seat as the HAND behind the same hand gunner's SIGHT -- the setting above is still the sight's), then seatNetworks (null: a different network in the seats it names -- see the header), then formation, shipCollisions (the second ship keeps a station on the first; the ships' hulls collide) and helm (null: `{ module, weights }`, a network at each ship's helm).
  * Returns { arena, ship, scenario, gunners (what was asked for), gunnerOptions (what handGunner was given: the shared defaults, then the setting's own over them), network (what was asked for, or null), seatNetworks (what was asked for, or null), seatHands (per seat: { seat, from, net }), helm (what was asked for, or null) } with `arena` steppable (spaceArena.stepSpaceArena).
  */
-export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = undefined, seconds = SECONDS, behaviour = "face", cruise = 0.3, friendlyFire = false, holdFire = true, wrecks = false, impact = 0, crew = false, network = null, seatNetworks = null, formation = false, shipCollisions = false, helm = null, ships = 1, escorts = 0, escortPilot = undefined } = {}) {
+export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = undefined, seconds = SECONDS, behaviour = "face", cruise = 0.3, friendlyFire = false, holdFire = true, wrecks = false, impact = 0, crew = false, network = null, seatNetworks = null, formation = false, shipCollisions = false, helm = null, ships = 1, escorts = 0, escortPilot = undefined, rocks = 0 } = {}) {
     const opts = typeof gunners === "string" ? GUNNERS[gunners] : gunners;
     if (!opts || typeof opts !== "object") throw new Error(`battleshipFight.build: gunners must be one of ${Object.keys(GUNNERS).join(", ")} or a handGunner options object (got ${gunners})`);
     const NET_SHAPE = (name, n) => `${name} must be { module (a seat-gunner library: gunnerFactory and WEIGHT_COUNT), weights (WEIGHT_COUNT of them) } (got ${n && typeof n === "object" ? `a module ${typeof n.module?.gunnerFactory === "function" ? "with" : "without"} gunnerFactory and ${n.weights?.length} weights` : n})`;
@@ -101,12 +104,13 @@ export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNE
     };
     const seatHands = ship.seats.map(handOf);
     const sightFor = (offset) => (seat, k) => GS.handGunner({ seed: seed * 100 + offset + k, ...gunnerOptions }), makeSight = sightFor(0);
-    const gunnerFor = (offset) => (seat, k) => { const h = handOf(seat); return h.net ? h.net.module.gunnerFactory(h.net.weights, sightFor(offset), { reach: gunnerOptions.maxRange })(seat, k) : sightFor(offset)(seat, k); };
+    const gunnerFor = (offset) => (seat, k) => { const h = handOf(seat); return h.net ? h.net.module.gunnerFactory(h.net.weights, sightFor(offset), { reach: gunnerOptions.maxRange, sigma: gunnerOptions.sigma ?? 0, seed: seed * 100 + offset + 500 })(seat, k) : sightFor(offset)(seat, k); };
     const crafts = [{ id: SHIP_ID, team: 1, name: "capital ship", kind: "capital", ship, state: sc.ship, behaviour, cruise, holdFire, gunner: gunnerFor(0), ...(helm ? { helmPilot: helm.module.helmFactory(helm.weights)() } : {}) }];
     sc.fighters.forEach((f, i) => crafts.push({ id: SHIP_ID + 1 + i, team: 2, name: `fighter ${i + 1}`, kind: "fighter", state: { pos: f.pos, q: f.q }, holdFire, ...(pilot ? { pilot: Array.isArray(pilot) ? pilot[i % pilot.length] : pilot } : {}) }));
     if (ships === 2) crafts.push({ id: SHIP_ID + 1 + sc.fighters.length, team: 1, name: "second ship", kind: "capital", ship: CS.createCapitalShip(), state: sc.ships[1], ...(formation ? { behaviour: "station", leader: SHIP_ID, offset: sc.ships[1].pos.map((v, k) => v - sc.ships[0].pos[k]) } : { behaviour }), cruise, holdFire, gunner: gunnerFor(50), ...(helm ? { helmPilot: helm.module.helmFactory(helm.weights)() } : {}) });   // its gunners' seeds are the first ship's plus 50
     sc.escorts.forEach((f, i) => crafts.push({ id: SHIP_ID + 1 + sc.fighters.length + (ships - 1) + i, team: 1, name: `escort ${i + 1}`, kind: "fighter", state: { pos: f.pos, q: f.q }, holdFire, ...(escortPilot ? { pilot: Array.isArray(escortPilot) ? escortPilot[i % escortPilot.length] : escortPilot } : {}) }));
-    return { arena: SA.createSpaceArena({ crafts, seconds, friendlyFire, wrecks, impact, crew, shipCollisions }), ship, scenario: sc, gunners: opts, gunnerOptions, network, seatNetworks, seatHands, helm };
+    const field = rocks ? SR.rockField(seed, kind, { count: rocks }) : [];   // 2026-11-25: the rock field (a count; default 0, and then the fight is the fight it was)
+    return { arena: SA.createSpaceArena({ crafts, seconds, friendlyFire, wrecks, impact, crew, shipCollisions, ...(field.length ? { rocks: field } : {}) }), rocks: field, ship, scenario: sc, gunners: opts, gunnerOptions, network, seatNetworks, seatHands, helm };
 }
 
 /**
@@ -124,6 +128,7 @@ export function tally(arena) {
         ship: shipRow(s), ships: caps.map(shipRow),
         fighters: fs.map(fighterRow), escorts: mates.map(fighterRow),
         killed: fs.filter((c) => c.status === "destroyed").length, rammed: fs.filter((c) => c.status === "rammed").length, flying: fightersFlying,
+        ...(arena.rocks ? { struck: fs.filter((c) => c.status === "struck").length } : {}),
         damageOnShip: s.hpMax - Math.max(0, s.hp), damageOnShips: caps.reduce((a, c) => a + c.hpMax - Math.max(0, c.hp), 0),
         friendlyHits: caps.reduce((a, c) => a + c.friendlyHits, 0) + fs.reduce((a, c) => a + c.friendlyHits, 0) + mates.reduce((a, c) => a + c.friendlyHits, 0),
         winner: sideFlying > 0 && fightersFlying === 0 ? "ship" : sideFlying === 0 && fightersFlying > 0 ? "fighters" : "none",

@@ -750,3 +750,60 @@ export const COMMIT_BELT_DRIFT_V4912 = Object.freeze({
         }),
     }),
 });
+
+/**
+ * v4929 -- hemibrain GAINED A COMMIT: the steering readout (3ca013f5) vendored vendor/hemibrain/hemibrain-cx-steering.json beside the heading loop and rewrote PROVENANCE.md (the licence re-read from the project page), so the
+ * body has a second commit in front of the one v4898 recorded. Everything else is v4912's own object.
+ */
+export const COMMIT_BELT_DRIFT_V4929 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_V4912,
+    at: "v4929",
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_V4912.arrivedSince4475,
+        hemibrain: Object.freeze({ now: Object.freeze(["3ca013f5", ...COMMIT_BELT_DRIFT_V4912.arrivedSince4475.hemibrain.now]),
+            why: COMMIT_BELT_DRIFT_V4912.arrivedSince4475.hemibrain.why + "; v4929 then vendored the steering readout (the heading loop and PFL1-3, 198 neurons) beside it and re-read the licence from the hemibrain project page" }),
+    }),
+});
+
+/**
+ * v4932 -- male-cns and zebrafish GAINED COMMITS with the merge of claude/inspiring-mayer-9mdcut: the fly's Giant Fiber visual inputs (e5b750b6, vendor/male-cns/giant-fiber-visual-circuit.json)
+ * and their retinotopy (a1ecad48, giant-fiber-visual-retinotopy.json), and the Fish1 Mauthner candidates' signed top-30 circuit (68c43c85, vendor/zebrafish/fish1-escape-top30.json), each in front of what
+ * the body had. Everything else is v4929's own object.
+ */
+export const COMMIT_BELT_DRIFT_V4932 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_V4929,
+    at: "v4933",   // v4933 -- this object was taken again IN PLACE (a new frozen record would have moved every ratchet that counts them): male-cns's nine new commits and smaa's arrival are in it, so the fleet is 29 bodies
+    bodiesNow: 29,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_V4929.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["daa9b8af", "bea9121f", "46164bcb", "1cb4414b", "402a8817", "70394eb3", "5badcb88", "796d2849", "889ddb7d", "a1ecad48", "e5b750b6", "133bdc88", "bb90f832", ...COMMIT_BELT_DRIFT_V4929.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_V4929.arrivedSince4475["male-cns"].why + "; v4932 then merged the stealth line's reads of the Giant Fiber's visual inputs (LC4 and LPLC2 as wired cells) and their retinotopy; v4933 (the same record, taken again in place, not a new object) then carried the fly pathways line's nine commits in front -- the tracking cells' dendrites, LC11, LC6 and LC16, LC4 and LPLC2 flown, and the two loom bench reads -- and the two older commits of that line (133bdc88, the steering circuit's inputs and the target-tracking circuit; bb90f832) that main's history does not have" }),
+        // v4933 -- vendor/smaa (the SMAA 1x lookup textures) arrived with the SMAA pass; it is an ARRIVED body, recorded here in place with its two commits (the vendoring, aa032543, and the verdict's reds fixed, ca358ce1).
+        smaa: Object.freeze({ now: Object.freeze(["ca358ce1", "aa032543"]),
+            why: "the SMAA 1x anti-aliasing pass vendored its two lookup textures (area and search) as vendor/smaa/smaaLookup.mjs, MIT, read by render/smaaPass.js and render/smaaPassGPU.mjs" }),
+        "zebrafish": Object.freeze({ now: Object.freeze(["68c43c85", ...COMMIT_BELT_DRIFT_V4929.arrivedSince4475["zebrafish"].now]),
+            why: COMMIT_BELT_DRIFT_V4929.arrivedSince4475["zebrafish"].why + "; v4932 then merged the Fish1 read of the two Mauthner candidates' inputs and its signed top-30 circuit file" }),
+    }),
+});
+
+/**
+ * v4936 -- THREE BODIES CHANGED WITH THE PUBLISH MERGE OF THE SEVEN OPEN BRANCHES, read off git on a FULL clone (the earlier records were read through a shallow one,
+ * where the graft hid the fly line's vendoring). male-cns gained the fly line's four vendoring commits (1b4cf990, the Giant Fiber registration; 0ae35c4f, the mushroom
+ * body; 05defa7f, the ring neurons onto the compass neurons; 9a4adaec, the projection neurons onto the Kenyon cells) between what it had, and the merge of main into
+ * this branch (fb21434a, which joined both sides' vendor/male-cns/PROVENANCE.md) in front. smaa gained 2deff1d8 (its LICENSE made PlayCanvas's file again). santon2025
+ * arrived (a5c162ab, Santon et al. 2025's treadmill data), so the fleet is 30 bodies. Everything else is v4932's own object.
+ */
+export const COMMIT_BELT_DRIFT_V4936 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_V4932,
+    at: "v4936",
+    bodiesNow: 30,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_V4932.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["fb21434a", "daa9b8af", "bea9121f", "46164bcb", "1cb4414b", "402a8817", "70394eb3", "5badcb88", "796d2849", "9a4adaec", "05defa7f", "0ae35c4f", "889ddb7d", "1b4cf990", "a1ecad48", "e5b750b6", "133bdc88", "bb90f832", "bb162233", "46cc1d5c"]),
+            why: COMMIT_BELT_DRIFT_V4932.arrivedSince4475["male-cns"].why + "; v4936 then carried the fly line's four vendoring commits (the Giant Fiber registration, the mushroom body, the compass ring, the projection neurons onto the Kenyon cells) and the merge of main that joined both sides' PROVENANCE.md" }),
+        smaa: Object.freeze({ now: Object.freeze(["2deff1d8", ...COMMIT_BELT_DRIFT_V4932.arrivedSince4475.smaa.now]),
+            why: COMMIT_BELT_DRIFT_V4932.arrivedSince4475.smaa.why + "; v4936 made vendor/smaa/LICENSE PlayCanvas's file again and moved SMAA's notice into PROVENANCE.md" }),
+        santon2025: Object.freeze({ now: Object.freeze(["a5c162ab"]),
+            why: "Santon et al. 2025's crab treadmill data (Science Advances 11(13): eadr3686), Keith's download from the authors' Dryad deposit, read by the stealth line's three crab aggregation scripts" }),
+    }),
+});

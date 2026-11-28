@@ -98,6 +98,11 @@
     "path": "brain/NEEDS_AND_LIMITS.md",
     "title": "Needs and limits",
     "why": "Energy that only the surface refills and a hull that feels the pressure: the design behind the survey."
+   },
+   {
+    "path": "brain/NAV_MISSIONS_WIP.md",
+    "title": "Missions and what a metre costs",
+    "why": "The energy of a navigation flight on the needs model's own power, and three-leg missions on one battery: the registered parts and their results."
    }
   ],
   "rotorcraft-demo.html": [
@@ -184,15 +189,137 @@
     "title": "Round 7 stage 2 (one stage): the robust-objective control, registered, to run",
     "why": "Twenty draws started from the stage-1 champions and trained for the five-vessel objective, then read once; the commands are in the rig commands.",
     "kind": "rig"
+   },
+   {
+    "path": "brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md",
+    "title": "The current backlog: ship against ship, the painting fly, the voxel home",
+    "why": "Three open brain projects for another chat to pick up, one at a time: what exists, what is missing, the stages, and the peers stage they share."
+   },
+   {
+    "path": "brain/RESERVOIR_GPU_WIP.md",
+    "title": "The GPU reservoir kernel",
+    "why": "The fly reservoir's step on a WebGPU device, held to the CPU twin; the rig's timing is owed: node tools/ship/takeReservoirGpu.mjs on the rig, and send back what it prints.",
+    "kind": "rig"
+   },
+   {
+    "path": "brain/FISH_VISUAL_INPUTS_PROMPT.md",
+    "title": "A prompt: the Mauthner circuit's visual inputs",
+    "why": "Paste it as the first message of a new session to find out whether the retinal and tectal inputs to the escape circuit are in the Fish1 CAVE data and can feed the Escape task."
+   },
+   {
+    "path": "brain/SUB_EVADE_SHORT_WIP.md",
+    "title": "The short round (submarine duel): HELD unflown",
+    "why": "DEV is read (4, 6 and 12 all NARROW); the HELD set 135001-135096 is flown once and only on the owner's word: node tools/ship/takeEvadeShort.mjs held --write."
+   },
+   {
+    "path": "brain/SUB_EVADE_PINGAWAY_WIP.md",
+    "title": "Round 10, pingaway (submarine duel): paused",
+    "why": "Registered, not built: its command was removed at v4927 because it had no gate, and is rebuilt with one when the round resumes."
+   },
+   {
+    "path": "brain/SUB_EVADE_TYPE_WIP.md",
+    "title": "Round 11, type (submarine duel): paused",
+    "why": "Registered, not built: no command exists yet; it is built and gated when the round resumes."
+   }
+  ],
+  "space-duel.html": [
+   {
+    "path": "brain/RIG_COMMANDS_2026-11-14_TURRET.md",
+    "title": "Rig commands: the turret seat's search on many more pairs",
+    "why": "The commands that train this page's 'race car's turret gunner' hand on the rig: four searches judged on 300 pairs a child, then one audit read once."
+   },
+   {
+    "path": "brain/RIG_COMMANDS_2026-11-14_TURRET_ROUND2.md",
+    "title": "Rig commands: the second round, from the gunner that always fires",
+    "why": "Round 1's champion learned to hold the trigger. These commands search again from it on fresh pairs, so anything kept has to beat always firing."
+   },
+   {
+    "path": "brain/RIG_COMMANDS_2026-11-14_TURRET_ROUND3.md",
+    "title": "Rig commands: the third round, with no cannon and rationed rounds",
+    "why": "The arena in which holding the trigger loses: these commands train a gunner that is told how much of its magazine it has spent."
+   },
+   {
+    "path": "brain/RIG_COMMANDS_2026-11-15_HELM_STEER.md",
+    "title": "Rig commands: the fly's steering circuit at the helm, against a random circuit",
+    "why": "A helm searched over the fly's own steering circuit, and the same search over a random circuit of its size, so that a result can say whether the wiring mattered."
+   },
+   {
+    "path": "brain/RIG_COMMANDS_2026-11-16_TRACK_SEAT.md",
+    "title": "Rig commands: the fly's target-tracking circuit in the gun seats, against a random circuit",
+    "why": "A gunner searched over the fly's visual pursuit pathway in the fight where a trigger is worth learning, with a random circuit of its size as the control."
+   },
+   {
+    "path": "brain/RIG_COMMANDS_2026-11-16_PLACES.md",
+    "title": "Rig commands: is it the fly's own cell positions? The places control at four times the pairs",
+    "why": "The fly-wired gunner leads the same circuit with no cell positions by about a tenth of a point; this study is large enough to say whether that is the fly's own positions or only having positions."
+   },
+   {
+    "path": "brain/EVADE_SEAT_REGISTRATION_DRAFT.md",
+    "title": "The evade seat: a looming-circuit reflex, registered",
+    "why": "The registration of the study that puts a fly's looming circuits (LC6, LC16, LC4, LPLC2) behind an evade reflex on this page's ships: what each stage flies, what it decides, and the loom benches it rests on."
+   }
+  ],
+  "switchboard.html": [
+   {
+    "path": "brain/LESION_TOGGLE_WIP.md",
+    "title": "The lesion toggle",
+    "why": "What the Lesion box silences and how (an exact weight edit, or the fly's bias clamp), why the random sets are matched, and the exploratory readings of every class."
    }
   ]
  },
  "records": {
+  "brain/FLY_ESCAPE_VISION_WIP.md": "the escape round 5's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_RAM_SIDESTEP_WIP.md": "the hand scoping of a sidestep for the collision reflex, and why no round followed; nothing for a reader to run",
+  "brain/FLY_RAM_REFLEX_WIP.md": "the 6-DOF collision reflex round's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_COMPASS_LEARNS_WIP.md": "the compass round's registration (ring-to-compass connections that weaken with co-activity, in a scene new in each life) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_COMPASS_BALANCED_WIP.md": "the balanced compass round's registration (is the real wiring's handicap its uneven summed inputs onto the compass neurons? random partners given the real sums, the real partners given even sums) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_FINDS_HOME_WIP.md": "the homing round's registration (does the compass the fly learned to hold a course carry it back to its door? the compass and balanced rounds' committed flies, a home vector kept in the fly's own heading) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_HOME_OFFSET_WIP.md": "the offset-against-wobble round's registration (which heading error does finding home forgive? a fly told its heading with a fixed 20-degree offset, and with a wandering error of the same size, on holding a course and finding home) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_MUSHROOM_RECOVER_WIP.md": "the mushroom recovery round's registration (does a mushroom fly that can draw its connections back toward their synapse counts do better when the meanings swap? the fly with a recovery rate it may learn, against the mushroom round's) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_TRAINED_HOME_WIP.md": "the trained-to-home round's registration (does a compass fly trained on the homing score do better than one trained to hold a course? the real wiring and a shuffle trained for homing, against the trainer round's course flies) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_HOME_CHOOSER_WIP.md": "the chooser round's registration (chosen on 256 homing lives, or by its course score, does the homing fly's point do better than the one its 64 lives chose? the trained-to-home round's walks again, every point recorded) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_HOME_GRADIENT_WIP.md": "the gradient round's registration (does the homing fly's walk do better when each fly tried is scored on 16 lives instead of 4? the trained-to-home round's training with the one change, run on Keith's machine) and, once run, its result; nothing for a reader to run",
+  "brain/FLY_HOME_GRADIENT_COURSE_WIP.md": "the gradient-and-course round's registration (the gradient round's walks, their point chosen by the course score as the chooser round's HOMEBYC was: do the better walk and the better chooser add up?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_HOME_COURSE_PREDICTS_WIP.md": "the course-predicts-home round's registration (across flies at the same stage of training, and along a walk, does the better course-holder find home better? points of the committed homing walks flown on both audits) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_HOME_COMPASS_NOISE_WIP.md": "the compass-noise round's registration (with the heading the compass sees jittered, does finding home fall only as far as holding a course says it should, or further? committed flies, no training) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_HOME_TRUE_TALLY_WIP.md": "the perfect-tally round's registration (with the true way home shown in place of its tally, and its steering on its own compass, how much better does the homing fly come home, and how much of the noise's cost goes? committed flies, no training) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_COMPASS_ERROR_WIP.md": "the compass-error round's registration (what is the compass fly's heading error made of -- the gusts it cannot feel, or the scene -- and would leaning harder on the scene help its homing? committed flies, no training) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_TYPES_WIP.md": "the scene-types round's registration (each class of ring neuron sees its own two landmarks: do the committed compass flies read the richer scene better and come home better, untrained for it?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_STRONG_WIP.md": "the scene-strong round's registration (HOME16's 16-life recipe trained in the 26-type scene: does the stronger trainer find there what HOMEP's recipe could not tell apart? against HOME16 trained in the plain scene) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_GAINS_WIP.md": "the scene-gains round's registration (a gain for each of the 11 ring classes, trained in the 26-type scene: can the fly learn which landmarks to trust?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_MIXED_WIP.md": "the scene-mixed round's registration (HOMEP's fly and recipe trained on lives of the plain and the 26-type scene alternately: does it keep each scene's home?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_TALLY_WIP.md": "the scene-tally round's registration (a perfect tally in the 26-type scene: is the tally's cost there less, as much or more than in the plain scene? the 48 committed flies, untrained) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_LIFT_WIP.md": "the scene-lift round's registration (does training in the 26-type scene widen what that scene lifts homing by? HOMEP's fly and recipe trained in each scene on 12 fresh draws) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_SCENE_TRAINED_WIP.md": "the scene-trained round's registration (HOMEP's fly and recipe trained in the 26-type scene: does training there add to what the scene gives a fly trained in the plain one?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_MUSHROOM_MANY_WIP.md": "the mushroom many-odour round's registration (does the pairing of dopamine teachers with output neurons matter when eight odours a life must be kept apart? the real teachers against permuted ones, on odours made through the real projection neurons) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_MUSHROOM_LONG_RECOVER_WIP.md": "the long recovery round's registration (does the recovering mushroom fly trained four times longer reach the hand rule when the meanings swap? the recovery round's fly with the trainer round's 240 iterations, against both rounds' flies) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_MUSHROOM_ODOURS_WIP.md": "the mushroom odour round's registration (odours made through the vendored projection neurons: does the real projection-neuron wiring code them better than a shuffle, and does the pairing of dopamine teachers with output neurons matter now?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_MUSHROOM_TRAINER_WIP.md": "the mushroom trainer round's registration (is the mushroom fly's shortfall below the hand rule the trainer's choice of point or its walk? a walk four times longer, and the best on 64 lives of the draw's own, against the mushroom round's flies) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_MUSHROOM_BODY_WIP.md": "the mushroom body round's registration (does each output neuron's own dopamine teacher matter? the real teachers, pure ones given to other neurons, and mixed ones, on a task whose odours change between lives and one whose meanings swap within a life) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_COMPASS_TRAINER_WIP.md": "the compass trainer round's registration (is the shortfall below the hand rule the trainer's choice of point? the best on 64 lives of the draw's own, and the walk's last point, against the best on the fixed 16) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_FIBRE_ONLY_WIP.md": "the escape round 11's registration (the escape through habituating fibres that nothing downstream can overrule, in decoy and ordinary lives) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_COACT_WIP.md": "the escape round 10's registration (the escape running through fibres whose inputs weaken with co-activity, in decoy and ordinary lives) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_HABITUATE_WIP.md": "the escape round 9's registration (a fly whose connections habituate, in decoy and ordinary lives) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_FIBRES_WIP.md": "the escape round 8's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_SPLIT_WIP.md": "the escape round 7's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_DEGREE_WIP.md": "the escape round 6's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_MEMORY_WIP.md": "the escape round 4's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_FRESH_WIP.md": "the escape round 3's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_REFLEX_WIP.md": "the escape round 2's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_WIP.md": "the escape round's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_MORE_WIP.md": "the voxel home's seventh registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_BOTH_WIP.md": "the voxel home's sixth registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_STEPS_WIP.md": "the voxel home's fifth registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_LEAN_WIP.md": "the voxel home's fourth registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_LONG_WIP.md": "the voxel home's third registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_DRAWN_WIP.md": "the voxel home's second registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/VOXEL_HOME_WIP.md": "the voxel home's registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/PAINTING_FLY_WIP.md": "the painting fly's registration and, once run in the sandbox, its result; nothing for a reader to run",
   "brain/BACKLOG_2026-11-01.md": "a backlog snapshot of 2026-11-01, superseded by BACKLOG_PICKUPS_2026-11-05.md; nothing to run",
   "brain/BACKLOG_2026-11-04_BRAINS.md": "another chat's backlog; not edited or linked from this chat",
   "brain/DECIDER_AUDIT_RESULT.md": "the result of one audit read once; nothing to run",
   "brain/DECISION_CIRCUIT_VS_TWIN_DRAFT.md": "a draft registration, superseded by DECISION_CIRCUIT_VS_TWIN_WIP.md",
- "brain/HEAD_TO_HEAD_HANDOFF_2026-11-06.md": "another chat's hand-off note (written 2026-11-07) for whoever collects, merges and publishes the head-to-head rounds H2 and H4 to H10; merged at that chat's stable commit d4615eea; not edited or linked from this chat",
+  "brain/HEAD_TO_HEAD_HANDOFF_2026-11-06.md": "another chat's hand-off note (written 2026-11-07) for whoever collects, merges and publishes the head-to-head rounds H2 and H4 to H10; merged at that chat's stable commit d4615eea; not edited or linked from this chat",
   "brain/DECISION_CIRCUIT_VS_TWIN_WIP.md": "a registration and its result, read once; nothing to run",
   "brain/DEEP_PLAIN_WIP.md": "a registration and its result, read once; the flights it needed are done",
   "brain/DOGFIGHT_LEAGUE_WIP.md": "the record of two finished training runs and their results; nothing to run",
@@ -203,7 +330,7 @@
   "brain/HEAD_TO_HEAD.md": "its page, switchboard.html, is another chat's file and is not edited from here; link it when that chat allows",
   "brain/KIND_MATCHED_WIP.md": "a registration and its result, read once; nothing to run",
   "brain/PAGE_NOTES_WIP.md": "the record of the Notes row and its rule (the rule is also in this file and in the gate that enforces it); nothing to run",
-  "brain/PLAIN_FAMILY_WIP.md":"a registration and its result, read once; the searches and flights are done",
+  "brain/PLAIN_FAMILY_WIP.md": "a registration and its result, read once; the searches and flights are done",
   "brain/PLAIN_NET_CONTROL_WIP.md": "a registration and its result, read once; nothing to run",
   "brain/PLAIN_NET_VARIANTS_WIP.md": "a registration and its result, read once; the rig run has come back",
   "brain/PLAIN_THIRD_AUDIT_WIP.md": "a registration and its result, read once; nothing to run",
@@ -211,6 +338,39 @@
   "brain/RANKING_VALIDITY_WIP.md": "a registration and its result, read once; nothing to run",
   "brain/RUNG_4A_CLOSEOUT.md": "the close-out of a finished rung; nothing to run",
   "brain/STATION_AND_PRICE_WIP.md": "a registration and its result, read once; nothing to run",
-  "brain/SUBMARINE_WIP.md": "another chat's work-in-progress note; not edited or linked from this chat"
+  "brain/SUBMARINE_WIP.md": "another chat's work-in-progress note; not edited or linked from this chat",
+  "brain/WINPATHLINT_WIN32_SKIP_2026-11-09.md": "a note and patch for the winPathLint win32 skip of 2026-11-09, since applied: tools/ship/winPathLint-selfcheck.mjs carries okPosixHost and its child-run row; nothing to run",
+  "brain/SPACE_ITEMS_2026-11-18.md": "a record of the space items of 2026-11-18 (no round registered; nav-match parked; the space-approach-doctrine lead opened); nothing to run",
+  "brain/SPACE_DOCTRINE_WIP.md": "the space approach doctrine round (backlog space-approach-doctrine): registration, then the DEV cap and the HELD89 result; run tools/ship/spaceDoctrineStudyCmd.mjs",
+  "brain/ROCK_NAV_WIP.md": "the rock nav rounds (backlog nav-match-consumes-layer, step 2): Round A's registration and its result, and Round B appended when it is registered; run tools/ship/rockNavStudyCmd.mjs",
+  "brain/RUNG_4B_CLOSEOUT.md": "the close-out of a finished rung; nothing to run",
+  "brain/LESION_LEFT_SIDE_WIP.md": "the left-side lesion round: its registration and its result (NOT REPLICATED); nothing to run",
+  "brain/RUNG_4A_V6_SHIFT_MAP_WIP.md": "rung 4a version 6, the glomerulus-shift map: its registration and its result (NO SIGNAL); nothing to run",
+  "brain/STEERING_READOUT_WIP.md": "the fly steering-readout round: its registration and its result (FAIL WITH SIGNAL: the P-FL readout reads what the heading loop's outputs read); nothing to run",
+  "brain/SUB_STATIONS_WIP.md": "the submarine stations: the design and rounds 1 to 15, each registered before it was flown and read once; one run replays with tools/ship/takeStationRun.mjs",
+  "brain/STEALTH_ROUNDS_WIP.md": "the cuttlefish's motion camouflage against the crab's and the fly's looming detectors (Santon et al. 2025): rounds 1 to 29, each registered before it was run, with their run records under brain/; Figure 4's motion numbers print with tools/ship/stealthFigure4Cmd.mjs",
+  "brain/FISH_VISUAL_INPUTS_WIP.md": "Fish1 CAVE: whether the retinal and tectal inputs to the two Mauthner candidates are in the data (read-only, 2026-11-15; the signed top-30 circuit is vendor/zebrafish/fish1-escape-top30.json); nothing to run",
+  "brain/FLY_RETINOTOPY_RF_WIP.md": "the fly: where LC4 and LPLC2 look (retinotopy from the male-cns data) and what they respond to (published behaviour), read-only 2026-11-15; nothing to run",
+  "brain/FLY_VISUAL_INPUTS_WIP.md": "the fly: whether the visual inputs to the Giant Fiber are wired cells in the male-cns data (read-only, 2026-11-15; vendor/male-cns/giant-fiber-visual-circuit.json); nothing to run",
+  "brain/SUB_ECCM_WIP.md": "the submarine duel's seeker ECCM round (item 1 of section E): its registration and its result; nothing to run",
+  "brain/SUB_ENERGY_WIP.md": "the submarine duel's charge-budget round (item 2 of section E): its registration and its results; nothing to run",
+  "brain/SUB_EVADE_WIP.md": "the submarine duel's the turn read of the evade series: its registration and its DEV and HELD results (brain/subEvadeDev.json, brain/subEvadeHeld.json); nothing to run",
+  "brain/SUB_EVADE_ABROAD_WIP.md": "the submarine duel's abroad read of the evade series: its registration and its DEV and HELD results (brain/subEvadeAbroadDev.json, brain/subEvadeAbroadHeld.json); nothing to run",
+  "brain/SUB_EVADE_AWAY_WIP.md": "the submarine duel's away read of the evade series: its registration and its DEV and HELD results (brain/subEvadeAwayDev.json, brain/subEvadeAwayHeld.json); nothing to run",
+  "brain/SUB_EVADE_DOSE_WIP.md": "the submarine duel's dose read of the evade series: its registration and its DEV and HELD results (brain/subEvadeDoseDev.json, brain/subEvadeDoseHeld.json); nothing to run",
+  "brain/SUB_EVADE_GATES_WIP.md": "the submarine duel's gates read of the evade series: its registration and its DEV and HELD results (brain/subEvadeGatesDev.json, brain/subEvadeGatesHeld.json); nothing to run",
+  "brain/SUB_EVADE_LADDER_WIP.md": "the submarine duel's ladder read of the evade series: its registration and its DEV and HELD results (brain/subEvadeLadderDev.json, brain/subEvadeLadderHeld.json); nothing to run",
+  "brain/SUB_EVADE_MOVE_WIP.md": "the submarine duel's move read of the evade series: its registration and its DEV and HELD results (brain/subEvadeMoveDev.json, brain/subEvadeMoveHeld.json); nothing to run",
+  "brain/SUB_EVADE_OPPONENT_WIP.md": "the submarine duel's opponent read of the evade series: its registration and its DEV and HELD results (brain/subEvadeOpponentDev.json, brain/subEvadeOpponentHeld.json); nothing to run",
+  "brain/SUB_EVADE_PAIRS_WIP.md": "the submarine duel's pairs read of the evade series: its registration and its DEV and HELD results (brain/subEvadePairsDev.json, brain/subEvadePairsHeld.json); nothing to run",
+  "brain/SUB_EVADE_PING_WIP.md": "the submarine duel's ping read of the evade series: its registration and its DEV and HELD results (brain/subEvadePingDev.json, brain/subEvadePingHeld.json); nothing to run",
+  "brain/SUB_EVADE_REACH_WIP.md": "the submarine duel's reach read of the evade series: its registration and its DEV and HELD results (brain/subEvadeReachDev.json, brain/subEvadeReachHeld.json); nothing to run",
+  "brain/SUB_EVADE_SEAT_WIP.md": "the submarine duel's seat read of the evade series: its registration and its DEV and HELD results (brain/subEvadeSeatDev.json, brain/subEvadeSeatHeld.json); nothing to run",
+  "brain/SUB_EVADE_SPEEDFINE_WIP.md": "the submarine duel's speed-fine read of the evade series: its registration and its DEV and HELD results (brain/subEvadeSpeedFineDev.json, brain/subEvadeSpeedFineHeld.json); nothing to run",
+  "brain/SUB_EVADE_SPEED_WIP.md": "the submarine duel's speed read of the evade series: its registration and its DEV and HELD results (brain/subEvadeSpeedDev.json, brain/subEvadeSpeedHeld.json); nothing to run",
+  "brain/SUB_EVADE_SPLIT_WIP.md": "the submarine duel's split read of the evade series: its registration and its DEV and HELD results (brain/subEvadeSplitDev.json, brain/subEvadeSplitHeld.json); nothing to run",
+  "brain/SUB_EVADE_TOP_WIP.md": "the submarine duel's top read of the evade series: its registration and its DEV and HELD results (brain/subEvadeTopDev.json, brain/subEvadeTopHeld.json); nothing to run",
+  "brain/SUB_EVADE_TRACK_WIP.md": "the submarine duel's track read of the evade series: its registration and its DEV and HELD results (brain/subEvadeTrackDev.json, brain/subEvadeTrackHeld.json); nothing to run",
+  "brain/SUB_LEAGUE_WIP.md": "the submarine duel's tournament runner and replicated league (item 7 of section E): its registration and its results (brain/subLeagueRuns/); nothing to run"
  }
 }
