@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sub vs Ship 3D</title>
+<meta name="demo:title"  content="Sub vs Ship 3D">
+<meta name="demo:desc"   content="A submarine against a surface ship, replayed in 3D over the physics sea: torpedoes one way, depth charges the other. Pick the ship's class, its helm and a seed.">
+<meta name="demo:cats"   content="game">
+<meta name="demo:swatch" content="🚢">
+<!-- WebGLEngine/sub-vs-ship3d.html -- UNNUMBERED (the version is chosen at ship time)
+
+     SUB AGAINST SHIP, IN 3D (Keith, 2026-11-28: "a 3D sub-versus-ship view"). brain/subShipDuel.mjs is the arena: the hand tactician's sub (brain/subTactics.mjs) against a
+     surface ship under a helm (brain/shipHelm.mjs: steady, zigzag, evade, hunter), torpedoes (physics/mechanics/subTorpedo.mjs) one way and depth charges
+     (physics/mechanics/depthCharge.mjs) the other. This page RUNS THAT DUEL HERE, in the browser, with the same seed, class and helm the command line takes, keeps its trace,
+     and replays it in three.js:
+
+       THE SEA       the physics sea (render/seaThree.mjs createSeaMesh, the calm option set), the seabed at the arena's 50 m
+       THE SUB       render/subAquarium3d.mjs buildSub, drawn at HULL_LENGTH (16 m: larger than life, as in the aquarium, so it can be found)
+       THE SHIP      render/shipModels3d.mjs shipForClass: battleship3d's hulls at the class's length, beam and draft
+       THE WEAPONS   torpedoes running, charges sinking, a flash where each charge goes off (its radius the charge's damage radius, 25 m), a flash on the ship where a torpedo hits,
+                     a ring where the ship pings
+       THE WAKES     the sub's and the ship's tracks so far
+     The scene is the arena's own frame: arena x -> scene x, arena y -> scene z, depth -> -y, heading -> rotation.y (the aquarium's subPose). The replay shows what the trace
+     recorded every 6 ticks (0.2 s) and nothing it did not: no roll, no pitch on the sub, no sea under the ship's hull.
+     ?cls=corvette&helm=hunter&seed=3 picks a duel; window.__subShip is the gate's handle (tools/ship/subShipView-selfcheck.mjs). -->
+<style>
+  :root { --bg:#06141a; --panel:rgba(8,26,34,.86); --ink:#d7eef2; --dim:#7fa6ad; --line:#1d4552; --accent:#f6a623; --sub:#9be3ff; --ship:#ffb38a; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#06141a; } }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:13px/1.4 system-ui, sans-serif; overflow:hidden; }
+  canvas#view { display:block; width:100%; height:100%; touch-action:none; }
+  #hud { position:absolute; left:12px; top:12px; right:12px; display:flex; flex-wrap:wrap; gap:8px; pointer-events:none; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; pointer-events:auto; }
+  .box label { color:var(--dim); margin-right:4px; }
+  select, button, input[type=range] { background:#0e2b36; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:3px 6px; font:inherit; }
+  button { cursor:pointer; }
+  #stats b { font-variant-numeric:tabular-nums; }
+  .sub { color:var(--sub); } .ship { color:var(--ship); } .win { color:var(--accent); font-weight:600; }
+  #scrub { width:min(420px, 60vw); vertical-align:middle; }
+  #log { position:absolute; right:12px; bottom:12px; max-width:min(360px, calc(100vw - 24px)); max-height:30vh; overflow:auto; font-size:12px; }
+  #log div { color:var(--dim); } #log div.now { color:var(--ink); }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div class="box">
+    <label>ship</label><select id="cls"></select>
+    <label>helm</label><select id="helm"></select>
+    <label>seed</label><select id="seed"></select>
+  </div>
+  <div class="box">
+    <button id="play">Pause</button>
+    <label>speed</label><select id="speed"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="time">
+  </div>
+  <div class="box" id="stats"></div>
+</div>
+<div class="box" id="log"></div>
+<script type="module">
+let THREE;
+try { THREE = await import("/vendor/three/three.module.js"); }
+catch { THREE = await import("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.min.js"); }
+import * as D from "/brain/subShipDuel.mjs";
+import * as SH from "/physics/mechanics/surfaceShip.mjs";
+import * as HELM from "/brain/shipHelm.mjs";
+import * as DC from "/physics/mechanics/depthCharge.mjs";
+import * as TA from "/brain/subTactics.mjs";
+import * as AS from "/brain/autopilotSub.mjs";
+import { duelModel } from "/brain/subDuel.mjs";
+import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
+import { createShipModels } from "/render/shipModels3d.mjs";
+import { createSeaMesh, CALM_OPTIONS } from "/render/seaThree.mjs";
+import { createSurface, defaultComponents } from "/physics/ocean/oceanSurface.mjs";
+
+const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
+const CLASSES = Object.keys(SH.SHIP_CLASSES), SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], TRACE_EVERY = 6, BLAST_LIFE = 1.6, PING_LIFE = 2.5, HIT_LIFE = 1.2, WAKE = 400;
+const pick = (v, list, d) => (list.map(String).includes(String(v)) ? v : d);
+const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hunter"), seed: Number(pick(q.get("seed"), SEEDS, 1)), playing: q.get("pause") !== "1", speed: 4, t: 0 };
+for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
+
+// ---- the scene ----
+const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b2a35); scene.fog = new THREE.Fog(0x0b2a35, 600, 2200);
+const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
+scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x0a2a33, 1.1));
+const sun = new THREE.DirectionalLight(0xfff2dd, 1.6); sun.position.set(-300, 600, 200); scene.add(sun);
+const SEABED = duelModel().spec.seabed;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -SEABED; scene.add(floor);
+const grid = new THREE.GridHelper(4000, 40, 0x56604a, 0x46503c); grid.position.y = -SEABED + 0.05; scene.add(grid);
+const sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), { half: 900, n: 140, color: 0x0d4a58, opacity: 0.5 }); scene.add(sea.mesh);
+
+const subMat = new THREE.MeshStandardMaterial({ color: 0x2d3a40, roughness: 0.55, metalness: 0.3, emissive: 0x0a2430 });
+const subMesh = buildSub(THREE, subMat); scene.add(subMesh);
+const models = createShipModels(THREE);
+let shipMesh = null;
+const torpGeo = new THREE.CylinderGeometry(0.6, 0.6, 6, 8).rotateZ(Math.PI / 2), torpMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
+const chargeGeo = new THREE.CylinderGeometry(1.2, 1.2, 1.8, 10), chargeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 });
+const blastGeo = new THREE.SphereGeometry(1, 20, 14), ringGeo = new THREE.RingGeometry(0.92, 1, 48).rotateX(-Math.PI / 2);
+const pools = { torps: [], charges: [], blasts: [], pings: [], hits: [] };
+const take = (list, i, make) => { while (list.length <= i) { const m = make(); scene.add(m); list.push(m); } return list[i]; };
+const hideFrom = (list, n) => { for (let i = n; i < list.length; i++) list[i].visible = false; };
+const flash = new THREE.PointLight(0xffc070, 0, 220, 1.5); scene.add(flash);
+const wakeOf = (color) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(WAKE * 3), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.7 })); l.frustumCulled = false; scene.add(l); return l; };
+const subWake = wakeOf(0x9be3ff), shipWake = wakeOf(0xffb38a);
+
+// ---- the duel ----
+let run = null;
+function runDuel() {
+    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm }), trace = [];
+    const r = D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { trace });
+    if (shipMesh) scene.remove(shipMesh);
+    shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
+    run = { sc, r, trace, seconds: r.ticks * D.DT, events: r.events };
+    state.t = 0; $("scrub").value = 0;
+    $("log").innerHTML = r.events.filter((e) => e.type !== "ping" && e.type !== "shipPing").map((e) => `<div data-t="${(e.tick * D.DT).toFixed(1)}">${(e.tick * D.DT).toFixed(1)} s  ${describe(e)}</div>`).join("") || "<div>nothing happened</div>";
+    return run;
+}
+function describe(e) {
+    if (e.type === "fire") return '<span class="sub">sub fires a torpedo</span>';
+    if (e.type === "hit") return `<span class="ship">ship hit, ${e.damage.toFixed(0)} hp</span>`;
+    if (e.type === "drop") return `<span class="ship">charge rolled, set ${e.set.toFixed(0)} m</span>`;
+    if (e.type === "blast") return e.damage > 0 ? `<span class="sub">charge ${e.distance.toFixed(0)} m from the sub: ${e.damage.toFixed(0)} hp</span>` : `charge goes off ${e.distance === Infinity ? "" : e.distance.toFixed(0) + " m off"}`;
+    if (e.type === "loss") return `<span class="win">${e.who} ${e.why}</span>`;
+    return e.type;
+}
+const rowAt = (t) => { const tr = run.trace, i = Math.max(0, Math.min(tr.length - 1, Math.floor(t / (D.DT * TRACE_EVERY)))); return { i, row: tr[i] }; };
+const toScene = (x, y, depth) => new THREE.Vector3(x, -depth, y);
+
+// ---- one frame of the replay at time t ----
+function show(t) {
+    const { i, row } = rowAt(t), tick = row.tick, C = SH.SHIP_CLASSES[state.cls];
+    const sp = toScene(row.sub.x, row.sub.y, row.sub.depth); subMesh.position.copy(sp); subMesh.rotation.set(0, row.sub.heading, 0); subMesh.visible = row.sub.alive || tick === run.trace[run.trace.length - 1].tick;
+    shipMesh.position.set(row.ship.x, sea.heightAt(row.ship.x, row.ship.y, t) * 0.5, row.ship.y); shipMesh.rotation.set(0, row.ship.heading, 0);
+    shipMesh.rotation.z = row.ship.alive ? 0 : -0.25; if (!row.ship.alive) shipMesh.position.y -= C.draft * 1.5;
+    row.torps.forEach((p, k) => { const m = take(pools.torps, k, () => new THREE.Mesh(torpGeo, torpMat)); m.visible = true; m.userData.id = p.id; m.position.copy(toScene(p.x, p.y, p.depth)); const nx = run.trace[Math.min(i + 1, run.trace.length - 1)].torps.find((o) => o.id === p.id); if (nx) m.rotation.set(0, Math.atan2(-(nx.y - p.y), nx.x - p.x), 0); });
+    hideFrom(pools.torps, row.torps.length);
+    row.charges.forEach((c, k) => { const m = take(pools.charges, k, () => new THREE.Mesh(chargeGeo, chargeMat)); m.visible = true; m.userData.id = c.id; m.position.copy(toScene(c.x, c.y, c.depth)); });
+    hideFrom(pools.charges, row.charges.length);
+    // the flashes: each event within its life before t
+    const now = t / D.DT, live = (type, life) => run.events.filter((e) => e.type === type && e.tick <= now && (now - e.tick) * D.DT < life);
+    const blasts = live("blast", BLAST_LIFE), pings = live("shipPing", PING_LIFE), hits = live("hit", HIT_LIFE);
+    blasts.forEach((e, k) => { const m = take(pools.blasts, k, () => new THREE.Mesh(blastGeo, new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); const a = (now - e.tick) * D.DT / BLAST_LIFE; m.visible = true; m.userData.event = e; m.position.set(e.pos[0], e.pos[2], e.pos[1]); m.scale.setScalar(DC.DEPTH_CHARGE.damageRadius * Math.min(1, 0.25 + a * 1.5)); m.material.opacity = 0.75 * (1 - a); });
+    hideFrom(pools.blasts, blasts.length);
+    const shipAt = (tk) => run.trace[Math.min(run.trace.length - 1, Math.floor(tk / TRACE_EVERY))].ship;
+    pings.forEach((e, k) => { const m = take(pools.pings, k, () => new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x9be3ff, transparent: true, side: THREE.DoubleSide, depthWrite: false }))); const a = (now - e.tick) * D.DT / PING_LIFE, s = shipAt(e.tick); m.visible = true; m.position.set(s.x, 0.6, s.y); m.scale.setScalar(20 + a * 380); m.material.opacity = 0.6 * (1 - a); });
+    hideFrom(pools.pings, pings.length);
+    hits.forEach((e, k) => { const m = take(pools.hits, k, () => new THREE.Mesh(blastGeo, new THREE.MeshBasicMaterial({ color: 0xff7a3a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); const a = (now - e.tick) * D.DT / HIT_LIFE, s = shipAt(e.tick); m.visible = true; m.userData.event = e; m.position.set(s.x, -2, s.y); m.scale.setScalar(12 + a * 20); m.material.opacity = 0.9 * (1 - a); });
+    hideFrom(pools.hits, hits.length);
+    const last = [...blasts, ...hits].sort((a, b) => b.tick - a.tick)[0];
+    if (last) { const a = (now - last.tick) * D.DT; flash.intensity = Math.max(0, 6e4 * (1 - a / BLAST_LIFE)); if (last.type === "blast") flash.position.set(last.pos[0], last.pos[2], last.pos[1]); else { const s = shipAt(last.tick); flash.position.set(s.x, -2, s.y); } } else flash.intensity = 0;
+    // the wakes: the last WAKE rows
+    for (const [line, get] of [[subWake, (r) => toScene(r.sub.x, r.sub.y, r.sub.depth)], [shipWake, (r) => toScene(r.ship.x, r.ship.y, -0.4)]]) {
+        const a = line.geometry.attributes.position, from = Math.max(0, i - WAKE + 1), n = i - from + 1;
+        for (let k = 0; k < n; k++) { const v = get(run.trace[from + k]); a.array[k * 3] = v.x; a.array[k * 3 + 1] = v.y; a.array[k * 3 + 2] = v.z; }
+        a.needsUpdate = true; line.geometry.setDrawRange(0, n);
+    }
+    // the HUD
+    const fired = run.events.filter((e) => e.type === "fire" && e.tick <= now).length, dropped = run.events.filter((e) => e.type === "drop" && e.tick <= now).length, over = t >= run.seconds - 1e-6;
+    const verdict = over ? (run.r.winner === "sub" ? "the sub sinks the ship" : run.r.winner === "ship" ? "the ship sinks the sub" : "neither sunk") : "";
+    $("stats").innerHTML = `<b>${t.toFixed(1)}</b> / ${run.seconds.toFixed(0)} s &nbsp; <span class="ship">${state.cls} ${state.helm}: <b>${row.ship.hp.toFixed(0)}</b> hp, ${dropped} charges</span> &nbsp; <span class="sub">sub <b>${row.subHp.toFixed(0)}</b> hp, ${fired} torpedoes</span>${verdict ? ` &nbsp; <span class="win">${verdict}</span>` : ""}`;
+    for (const d of $("log").children) d.classList.toggle("now", Number(d.dataset.t) <= t);
+    return row;
+}
+
+// ---- the camera: it orbits the midpoint of sub and ship; drag to turn, wheel to zoom ----
+const orbit = { yaw: -0.8, pitch: 0.42, dist: 0 };
+let drag = null;
+canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => { if (!drag) return; orbit.yaw -= (e.clientX - drag.x) * 0.005; orbit.pitch = Math.max(-0.6, Math.min(1.45, orbit.pitch + (e.clientY - drag.y) * 0.005)); drag = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener("pointerup", () => { drag = null; });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); orbit.dist = Math.max(60, Math.min(2500, (orbit.dist || 400) * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+function aim(row) {
+    const a = toScene(row.sub.x, row.sub.y, row.sub.depth), b = toScene(row.ship.x, row.ship.y, 0), mid = a.clone().add(b).multiplyScalar(0.5), span = a.distanceTo(b);
+    const dist = orbit.dist || Math.max(160, span * 1.1 + 80);
+    camera.position.set(mid.x + Math.cos(orbit.pitch) * Math.cos(orbit.yaw) * dist, mid.y + Math.sin(orbit.pitch) * dist, mid.z + Math.cos(orbit.pitch) * Math.sin(orbit.yaw) * dist);
+    camera.lookAt(mid);
+}
+
+// ---- the controls ----
+const restart = () => { runDuel(); };
+for (const id of ["cls", "helm", "seed"]) $(id).addEventListener("change", (e) => { state[id] = id === "seed" ? Number(e.target.value) : e.target.value; restart(); });
+$("play").addEventListener("click", () => { state.playing = !state.playing; $("play").textContent = state.playing ? "Pause" : "Play"; });
+$("play").textContent = state.playing ? "Pause" : "Play";
+$("speed").addEventListener("change", (e) => { state.speed = Number(e.target.value); });
+$("scrub").addEventListener("input", (e) => { state.t = run.seconds * e.target.value / 1000; });
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+window.addEventListener("resize", resize);
+
+runDuel(); resize();
+const handle = window.__subShip = {
+    frames: 0, state, get run() { return run; }, scene, camera, renderer, subMesh, get shipMesh() { return shipMesh; }, pools, flash, sea,
+    /** hold the replay at time t (s) and draw it; returns the trace row shown */
+    at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); renderer.render(scene, camera); return row; },
+    /** rerun with { cls, helm, seed } as the pickers would */
+    pick(o) { for (const k of ["cls", "helm", "seed"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
+};
+let lastMs = null;
+function frame(ms) {
+    const dt = lastMs === null ? 0 : Math.min(0.1, (ms - lastMs) / 1000); lastMs = ms;
+    if (state.playing) { state.t += dt * state.speed; if (state.t > run.seconds) state.t = run.seconds; $("scrub").value = Math.round(1000 * state.t / Math.max(1e-6, run.seconds)); }
+    sea.update(state.t);
+    const row = show(state.t); aim(row);
+    renderer.render(scene, camera); handle.frames++;
+    requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

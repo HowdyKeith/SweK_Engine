@@ -1,0 +1,138 @@
+// WebGLEngine/tools/ship/subShipView-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// Run: node tools/ship/subShipView-selfcheck.mjs      (about a minute: sub-vs-ship3d.html on WebGL2 in headless Chromium)
+//
+// THE SUB-VERSUS-SHIP VIEW, HELD (sub-vs-ship3d.html; Keith, 2026-11-28: "a 3D sub-versus-ship view"). The page runs brain/subShipDuel.mjs in the browser and replays its
+// trace in three.js. The replay is held still at chosen times (window.__subShip.at(t)) and read back:
+//
+//   1  THE SAME DUEL   no page error, no GL error; the duel the page ran is node's -- the same winner and ticks, the same events tick for tick, their numbers and the score
+//                      within 1e-9 (the page's V8 may round a Math.sin differently from node's in the last bit: the same duel, not always the same bits)
+//   2  WHERE IT WAS    at eleven times through the duel the sub's mesh is at its trace row (arena x, -depth, arena y) on its heading, the ship's at its row on its heading,
+//                      and one torpedo mesh and one charge mesh is shown for each running in that row, each where the row has it
+//   3  WHAT HAPPENED   just after a charge goes off a flash is shown AT the blast (its event's position) and the light flares; before the first blast none is; just after a torpedo
+//                      hits, a flash at the ship
+//   4  IT IS DRAWN     hiding the ship, then the sub, changes the pixels where each is projected (each is on screen, not only in the scene graph); the HUD shows the row's hit points
+//   5  THE PICKERS     choosing another class, helm and seed reruns node's duel for them, and the ship drawn is that class's
+//
+// SABOTAGE LOG: see the bottom of this file.
+"use strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { resolvePlaywright, HEADLESS_SHELL, WEBGL_DEFAULT_ARGS } from "./playwrightResolve.mjs";
+import * as D from "../../brain/subShipDuel.mjs";
+import * as TA from "../../brain/subTactics.mjs";
+import * as AS from "../../brain/autopilotSub.mjs";
+
+const require = createRequire(import.meta.url), { chromium } = resolvePlaywright(require), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+let fails = 0;
+function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
+const section = async (fn) => { try { await fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n")[1]); } };
+console.log("subShipView-selfcheck -- sub-vs-ship3d.html: the duel in 3D\n");
+const nodeDuel = (cls, helm, seed) => D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, D.scenario(seed, { cls, helm }));
+
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json" };
+const srv = http.createServer((q, r) => {
+    const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); return r.end(fs.readFileSync(f)); }
+    r.writeHead(404); r.end();
+});
+await new Promise((res) => srv.listen(0, "127.0.0.1", res));
+const browser = await chromium.launch({ args: [...WEBGL_DEFAULT_ARGS], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
+const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 }), errors = [];
+page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (/GL_INVALID|Shader Error|WebGLProgram/.test(m.text())) errors.push(m.text().slice(0, 160)); });
+const CLS = "corvette", HELM = "hunter", SEED = 1;
+await page.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=${CLS}&helm=${HELM}&seed=${SEED}&pause=1`);
+await page.waitForFunction(() => window.__subShip && window.__subShip.frames > 2, null, { timeout: 120000 });
+
+console.log("1. THE SAME DUEL");
+const want = nodeDuel(CLS, HELM, SEED);
+await section(async () => {
+    const got = await page.evaluate(() => { const r = window.__subShip.run.r; return { winner: r.winner, score: r.score, ticks: r.ticks, events: JSON.stringify(r.events) }; });
+    ok("!! IT RUNS: no page error, no GL error", errors.length === 0, errors.slice(0, 2).join(" | "));
+    // THE PAGE'S V8 IS NOT NODE'S: they can differ in the last bit of a Math.sin (found by this row: a datum depth 17.18882605056291 in the page, ...913 in node). So the events
+    // are compared tick for tick and type for type EXACTLY, and every number in them to 1e-9 relative -- the same duel, not the same bits
+    const ge = JSON.parse(got.events), same = (a, b) => (typeof a === "number" && typeof b === "number" ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)) : Array.isArray(a) ? Array.isArray(b) && a.length === b.length && a.every((v, i) => same(v, b[i])) : a && typeof a === "object" ? b && typeof b === "object" && Object.keys(a).join() === Object.keys(b).join() && Object.keys(a).every((k) => same(a[k], b[k])) : a === b);
+    const exact = ge.length === want.events.length && ge.every((e, i) => e.tick === want.events[i].tick && e.type === want.events[i].type), bits = got.events === JSON.stringify(want.events);
+    ok("!! THE DUEL THE PAGE RAN IS NODE'S: the same winner and ticks, the same events tick for tick, every number in them within 1e-9, the score within 1e-9 (corvette, hunter, seed 1)", got.winner === want.winner && got.ticks === want.ticks && exact && same(ge, JSON.parse(JSON.stringify(want.events))) && Math.abs(got.score - want.score) < 1e-9, `${got.winner}, ${got.ticks} ticks, ${want.events.length} events, ${bits ? "bit for bit" : "equal to rounding (not bit for bit)"}`);
+});
+
+console.log("2. WHERE IT WAS");
+await section(async () => {
+    const res = await page.evaluate(() => {
+        const h = window.__subShip, run = h.run, out = [], near = (a, b, e = 1e-3) => Math.abs(a - b) < e;
+        const angle = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-3;
+        for (let k = 0; k <= 10; k++) {
+            const idx = Math.floor((run.trace.length - 1) * k / 10), t = (idx + 0.5) * 0.2, shown = h.at(t), row = run.trace[idx], sm = h.subMesh, shm = h.shipMesh;   // the middle of row idx's 0.2 s: the gate picks the row, not the page
+            const sub = near(sm.position.x, row.sub.x) && near(sm.position.y, -row.sub.depth) && near(sm.position.z, row.sub.y) && angle(sm.rotation.y, row.sub.heading);
+            const ship = near(shm.position.x, row.ship.x) && near(shm.position.z, row.ship.y) && angle(shm.rotation.y, row.ship.heading) && shm.visible;
+            const vis = (l) => l.filter((m) => m.visible);
+            const at = (meshes, list) => meshes.length === list.length && list.every((p) => meshes.some((m) => m.userData.id === p.id && near(m.position.x, p.x) && near(m.position.y, -p.depth) && near(m.position.z, p.y)));
+            out.push({ t, rowOk: shown === row && row.tick === idx * 6, sub, ship, torps: at(vis(h.pools.torps), row.torps), charges: at(vis(h.pools.charges), row.charges), nt: row.torps.length, nc: row.charges.length });
+        }
+        return out;
+    });
+    ok("!! THE ROW SHOWN AT t IS THE TRACE'S ROW FOR t (one every 6 ticks, 0.2 s)", res.every((r) => r.rowOk));
+    ok("!! THE SUB IS AT ITS TRACE ROW, eleven times through the duel: (x, -depth, y), on its heading", res.every((r) => r.sub));
+    ok("!! THE SHIP IS AT ITS TRACE ROW, on its heading", res.every((r) => r.ship));
+    const busy = await page.evaluate(() => { const h = window.__subShip, tr = h.run.trace, rt = tr.find((r) => r.torps.length > 0), rc = tr.find((r) => r.charges.length > 1); return [rt, rc].map((r) => r ? r.tick / 30 + 0.01 : null); });
+    const more = await page.evaluate((ts) => ts.filter((t) => t !== null).map((t) => { const h = window.__subShip, row = h.at(t), near = (a, b) => Math.abs(a - b) < 1e-3, vis = (l) => l.filter((m) => m.visible);
+        const at = (meshes, list) => meshes.length === list.length && list.every((p) => meshes.some((m) => m.userData.id === p.id && near(m.position.x, p.x) && near(m.position.y, -p.depth) && near(m.position.z, p.y)));
+        return { torps: at(vis(h.pools.torps), row.torps), charges: at(vis(h.pools.charges), row.charges), nt: row.torps.length, nc: row.charges.length }; }), busy);
+    const all = [...res, ...more];
+    ok("!! ONE MESH FOR EACH TORPEDO AND EACH CHARGE IN THE ROW, where the row has it (and none more)", all.every((r) => r.torps && r.charges) && more.length === 2 && more[0].nt > 0 && more[1].nc > 1, all.map((r) => `${r.nt}/${r.nc}`).join(" "));
+});
+
+console.log("3. WHAT HAPPENED");
+await section(async () => {
+    const blast = want.events.find((e) => e.type === "blast"), hit = want.events.find((e) => e.type === "hit");
+    const r = await page.evaluate(({ bt, ht, bpos }) => {
+        const h = window.__subShip, vis = (l) => l.filter((m) => m.visible);
+        h.at(bt * (1 / 30) - 1); const before = vis(h.pools.blasts).length;
+        h.at(bt * (1 / 30) + 0.3); const b = vis(h.pools.blasts), first = b.find((m) => m.userData.event && m.userData.event.tick === bt);
+        const at = first ? Math.hypot(first.position.x - bpos[0], first.position.y - bpos[2], first.position.z - bpos[1]) : Infinity, light = h.flash.intensity;
+        h.at(ht * (1 / 30) + 0.2); const hm = vis(h.pools.hits).find((m) => m.userData.event && m.userData.event.tick === ht), row = h.at(ht * (1 / 30) + 0.2);
+        const hitAt = hm ? Math.hypot(hm.position.x - row.ship.x, hm.position.z - row.ship.y) : Infinity;
+        return { before, at, light, hitAt };
+    }, { bt: blast.tick, ht: hit.tick, bpos: blast.pos });
+    ok("!! A FLASH AT THE BLAST, just after a charge goes off (at its event's position), and the light flares", r.at < 1e-3 && r.light > 0, `${r.at.toFixed(4)} m off, light ${r.light.toFixed(0)}`);
+    ok("!! NO FLASH BEFORE THE FIRST BLAST", r.before === 0);
+    ok("!! A FLASH AT THE SHIP just after a torpedo hits it", r.hitAt < 20, `${r.hitAt.toFixed(1)} m from the ship`);
+});
+
+console.log("4. IT IS DRAWN");
+await section(async () => {
+    const r = await page.evaluate((ht) => {
+        const h = window.__subShip, gl = h.renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+        const grab = () => { const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+        const t = 100, row = h.at(t);
+        const proj = (o) => { const v = o.position.clone().project(h.camera); return [Math.round((v.x + 1) / 2 * W), Math.round((v.y + 1) / 2 * H)]; };
+        const changed = (a, b, c, rad) => { let n = 0; for (let y = c[1] - rad; y <= c[1] + rad; y++) for (let x = c[0] - rad; x <= c[0] + rad; x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const k = (y * W + x) * 4; if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 12) n++; } return n; };
+        const all = grab(), cs = proj(h.shipMesh), cb = proj(h.subMesh);
+        h.shipMesh.visible = false; h.renderer.render(h.scene, h.camera); const noShip = grab(); h.shipMesh.visible = true;
+        h.subMesh.visible = false; h.renderer.render(h.scene, h.camera); const noSub = grab(); h.subMesh.visible = true; h.renderer.render(h.scene, h.camera);
+        const inView = (c) => c[0] >= 0 && c[1] >= 0 && c[0] < W && c[1] < H;
+        const late = h.at(ht / 30 + 1);   // after the first hit: the ship's hit points are below its class's (a HUD showing the class's would pass at t = 100)
+        return { ship: changed(all, noShip, cs, 6), sub: changed(all, noSub, cb, 6), inView: inView(cs) && inView(cb), hud: document.getElementById("stats").textContent, shipHp: late.ship.hp, subHp: late.subHp, full: late.ship.hp < 220 };
+    }, want.events.find((e) => e.type === "hit").tick);
+    ok("!! THE SHIP AND THE SUB ARE DRAWN WHERE THEY ARE: hiding each changes the pixels around its projected position", r.inView && r.ship > 20 && r.sub > 20, `ship ${r.ship}, sub ${r.sub} of 169 pixels`);
+    ok("!! THE HUD SHOWS THE ROW'S HIT POINTS (after the first hit, the ship below its full 220)", r.full && r.hud.includes(`${r.shipHp.toFixed(0)} hp`) && r.hud.includes(`sub ${r.subHp.toFixed(0)} hp`), r.hud.slice(0, 90));
+});
+
+console.log("5. THE PICKERS");
+await section(async () => {
+    const got = await page.evaluate(() => { const h = window.__subShip, r = h.pick({ cls: "destroyer", helm: "evade", seed: 3 }); return { ...r, cls: h.shipMesh.userData.cls, events: JSON.stringify(h.run.r.events), sel: [document.getElementById("cls").value, document.getElementById("helm").value, document.getElementById("seed").value].join() }; });
+    const w = nodeDuel("destroyer", "evade", 3);
+    ok("!! ANOTHER CLASS, HELM AND SEED: node's duel for them, and that class's ship drawn", got.winner === w.winner && got.score === w.score && got.events === JSON.stringify(w.events) && got.cls === "destroyer" && got.sel === "destroyer,evade,3", `${got.winner}, ${got.ticks} ticks`);
+    ok("!! still no page error", errors.length === 0, errors.slice(0, 2).join(" | "));
+});
+
+await browser.close(); srv.close();
+console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
+process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-11-28): 14 mutants of sub-vs-ship3d.html. 13 RED at first -- the depth's sign, the ship's heading ignored, torpedoes never hidden, a blast's y and z swapped,
+// another seed run, the ship never added to the scene, no flash light, flashes shown before their events, the picked class ignored, the trace row off by one (green before
+// this gate picked the row itself: it compared the meshes with the row the PAGE returned), the sub hidden, a hit's flash at the origin, the charges drawn at the surface;
+// a HUD showing the class's full hit points was GREEN (read at 100 s, before any hit) -- now read after the first hit.
