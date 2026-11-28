@@ -51,6 +51,19 @@ const hs = (t, o = {}) => ({ x: 0, y: 0, heading: 0, speed: 3, hp: 300, cls: "de
     ok("!! A PASSIVE CONTACT ONLY: onto its bearing at cruise, pinging for a range", near(pas.heading, -0.3) && near(pas.speed, 3.6) && pas.ping === true);
     const h3 = H.makeHelm("hunter", { base: 0 }), tp = h3({ t: 0, self: hs(0, { heading: 0.3 }), contacts: torp, echoes: [{ bearing: 0, elevation: -0.2, range: 30 }] });
     ok("!! A TORPEDO FIRST: the hunter combs it like the evader, even with a datum under it", near(tp.heading, wrap(0.3 + 0.5 + Math.PI)) && near(tp.speed, 6) && tp.drop === undefined);
+    // (2026-11-28) THE STERN, THE RUN, THE COMB. A 100 m hull heading 0 (forward +x): its stern is 50 m abaft its centre
+    const echoAt = (dx, dy, depth = 30) => { const h = Math.hypot(dx, dy); return { bearing: Math.atan2(-dy, dx), elevation: -Math.atan2(depth - H.SONAR_DEPTH, h), range: Math.hypot(h, depth - H.SONAR_DEPTH) }; };
+    const L = { length: 100 }, hA = H.makeHelm("hunter", { base: 0 }), ahead = hA({ t: 0, self: hs(0, L), contacts: [], echoes: [echoAt(30, 0)] });
+    const hB = H.makeHelm("hunter", { base: 0 }), astern = hB({ t: 0, self: hs(0, L), contacts: [], echoes: [echoAt(-45, 0)] });
+    const hN = H.makeHelm("hunter", { base: 0 }), noLen = hN({ t: 0, self: hs(0), contacts: [], echoes: [echoAt(30, 0)] });
+    ok("!! THE CHARGES ROLL OFF THE STERN: a datum 30 m ahead of a 100 m hull's centre (80 from its stern) gets no charge; one 45 m abaft the centre (5 from the stern) does; a helm told no length drops from the centre", ahead.drop === undefined && Number.isFinite(astern.drop) && Math.abs(astern.drop - 30) < 1e-9 && Number.isFinite(noLen.drop), `${ahead.drop} / ${astern.drop} / ${noLen.drop}`);
+    const hR = H.makeHelm("hunter", { base: 0 }), r0 = hR({ t: 0, self: hs(0, { ...L, x: -100, y: 0 }), contacts: [], echoes: [echoAt(100, -15)] });
+    const r1 = hR({ t: 1, self: hs(1, { ...L, x: -10, y: 0, heading: r0.heading }), contacts: [], echoes: [] }), chase = Math.atan2(-(-15 - 0), 0 - -10);
+    const r2 = hR({ t: 2, self: hs(2, { ...L, x: 120, y: 0, heading: r0.heading }), contacts: [], echoes: [] });
+    ok("!! THE ATTACK RUN: within runIn + half a hull of the datum the heading is LOCKED -- 10 m short of it, where its bearing has swung far round, the helm holds the run's heading; once the datum is dropRadius abaft the stern it steers for it again", near(r1.heading, r0.heading) && Math.abs(wrap(chase - r0.heading)) > 0.5 && Math.abs(wrap(r2.heading - r0.heading)) > 2, `${r0.heading.toFixed(3)} held ${r1.heading.toFixed(3)} (the bearing ${chase.toFixed(3)}), after ${r2.heading.toFixed(3)}`);
+    const hC = H.makeHelm("hunter", { base: 0 }), eC = H.makeHelm("evade", { base: 0 }); hC({ t: 0, self: hs(0), contacts: torp, echoes: [] }); eC({ t: 0, self: hs(0), contacts: torp });
+    const c29 = hC({ t: 29, self: hs(29, { heading: 2 }), contacts: [], echoes: [] }), c31 = hC({ t: 31, self: hs(31, { heading: 2 }), contacts: [], echoes: [] }), e31 = eC({ t: 31, self: self(31, 2), contacts: [] });
+    ok("!! THE HUNTER COMBS A TORPEDO FOR 30 s (huntEvadeTime), the evader for 60", near(c29.heading, wrap(0 + 0.5 + Math.PI)) && !near(c31.heading, wrap(0.5 + Math.PI)) && near(e31.heading, wrap(0.5 + Math.PI)), `${c29.heading.toFixed(3)} / ${c31.heading.toFixed(3)} / evade ${e31.heading.toFixed(3)}`);
     const h4 = H.makeHelm("hunter", { base: 0 }), pings = []; for (let t = 0; t <= 60; t += 0.5) if (h4({ t, self: hs(t), contacts: [], echoes: [] }).ping === true) pings.push(t);
     const others = ["steady", "zigzag", "evade"].every((k) => { const h = H.makeHelm(k, { base: 0 }); for (let t = 0; t <= 60; t += 0.5) if (h({ t, self: hs(t), contacts: t > 20 ? torp : [], echoes: [] }).ping) return false; return true; });
     ok("!! AN ACTIVE SEARCH: the hunter pings every pingEvery (6) s -- at 0, 6, 12 ... 60 and never between; no other helm ever pings", JSON.stringify(pings) === JSON.stringify([0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60]) && others, pings.join(" "));
@@ -61,3 +74,5 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-28): 4 mutants. ALL 4 RED -- evade turning toward the torpedo, evade not held, at cruise, zigzag legs that never alternate.
 // SABOTAGE LOG (2026-11-28, the hunter): 8 mutants. 7 RED at first -- never drops, drops when not ready, the datum's depth or y sign flipped, a datum never forgotten, torpedoes
 // ignored, drops at any range; a hunter that NEVER PINGS (after its first) was GREEN, the passive-contact row seeing only the ping at t = 0 -- now red by the active-search row.
+// SABOTAGE LOG (2026-11-28, the stern, the run, the comb): 5 mutants. ALL 5 RED -- dropping from the centre, no run lock, a run never released, the hunter combing 60 s, the
+// stern put ahead of the centre.

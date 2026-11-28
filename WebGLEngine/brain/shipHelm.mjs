@@ -4,7 +4,7 @@
 // is steered the way a sub's tactician steers a boat (brain/subTactics.mjs): at every look it is handed what its own hull sonar hears and answers { heading, speed }. This file
 // is the seat and its first three occupants, HAND-WRITTEN like the subs' scripted drones; a learned or connectome helm takes the same seat later (the contract is the seat).
 //
-//   obs = { t (s), self: { x, y, heading, speed, hp, cls, maxSpeed, charges, ready }, contacts: [{ kind: "torpedo" | "boat", bearing (rad, relative to the bow, the subs'
+//   obs = { t (s), self: { x, y, heading, speed, hp, cls, maxSpeed, charges, ready, length (m: the charges roll off the stern, length / 2 abaft x, y) }, contacts: [{ kind: "torpedo" | "boat", bearing (rad, relative to the bow, the subs'
 //           convention), elevation, snr }], echoes: [{ bearing, elevation, range }] (from its own pings, delivered at the next look) }
 //   decide(obs) -> { heading, speed, ping?, drop? }      drop: a depth (m) to set a charge to and roll it off the stern now (physics/mechanics/depthCharge.mjs), if `ready`
 //
@@ -17,10 +17,14 @@
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
 //             pings; with nothing, zigzag -- and it PINGS every `pingEvery` s throughout, evading or searching (an active search: a passive contact on a boat comes too
 //             late, when the boat is already firing). A datum older than `datumLife` s is forgotten
+//             (2026-11-28, "why the hunting destroyer is weak"): THE CHARGES ROLL OFF THE STERN, so it drops when its STERN (half its `length` abaft) is within dropRadius;
+//             within runIn + half a hull it LOCKS ITS HEADING and runs straight over the datum (chasing the bearing to the end turned the hull about as the centre passed, and
+//             the stern never did); and it combs a torpedo for huntEvadeTime (30 s), not evade's 60 -- chosen on seeds 9-24, which no gate flies (the gate's 1-8 too: 60 s
+//             against 30, the corvette sank the sub on 11 of 16 against 15, the destroyer on 6 against 8, neither ship lost)
 // Pure: no DOM, no Math.random, no clock.
 "use strict";
 export const HELMS = Object.freeze(["steady", "zigzag", "evade", "hunter"]);
-export const HELM_DEFAULTS = Object.freeze({ cruise: 0.6, leg: 60, angle: 0.6, evadeTime: 60, pingEvery: 6, dropRadius: 40, datumLife: 40, commitRange: 0 });
+export const HELM_DEFAULTS = Object.freeze({ cruise: 0.6, leg: 60, angle: 0.6, evadeTime: 60, pingEvery: 6, dropRadius: 40, runIn: 60, datumLife: 40, commitRange: 0, huntEvadeTime: 30 });
 export const SONAR_DEPTH = 3;   // the ship's hull sonar, as physics/mechanics/surfaceShip.mjs SCREW_DEPTH: an echo's depth is measured from here
 /** The datum an echo gives a ship at (x, y) heading `heading`: { x, y, depth } of the echoing boat (pure). */
 export function datumOf(self, e) {
@@ -33,23 +37,32 @@ const wrap = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Mat
 export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
     if (!HELMS.includes(kind)) throw new Error(`shipHelm.makeHelm: unknown helm "${kind}" (${HELMS.join(", ")})`);
     const P = { ...HELM_DEFAULTS, ...opts };
-    let evadeUntil = -1, evadeHeading = 0, datum = null, lastPing = -1e9;
+    let evadeUntil = -1, evadeHeading = 0, datum = null, lastPing = -1e9, run = null;
     return function decide(obs) {
         const s = obs.self, cruise = P.cruise * s.maxSpeed;
         if (kind === "steady") return { heading: base, speed: cruise };
         const ping = kind === "hunter" && obs.t - lastPing >= P.pingEvery; if (ping) lastPing = obs.t;   // the hunter's sonar searches ACTIVELY: a ping every pingEvery s, whatever it hears
-        if (kind === "hunter") { const e = (obs.echoes || [])[0]; if (e) datum = { ...datumOf(s, e), t: obs.t }; if (datum && obs.t - datum.t > P.datumLife) datum = null; }
+        if (kind === "hunter") { const e = (obs.echoes || [])[0]; if (e) datum = { ...datumOf(s, e), t: obs.t }; if (datum && obs.t - datum.t > P.datumLife) datum = null; if (!datum) run = null; }
         // the hunter COMMITS within commitRange of a fresh datum: it presses the attack run and lets the torpedoes be (0: it never commits)
         const committed = kind === "hunter" && datum && P.commitRange > 0 && Math.hypot(datum.x - s.x, datum.y - s.y) <= P.commitRange;
         if ((kind === "evade" || kind === "hunter") && !committed) {
             const torp = (obs.contacts || []).filter((c) => c.kind === "torpedo").sort((a, b) => b.snr - a.snr)[0];
-            if (torp) { evadeUntil = obs.t + P.evadeTime; evadeHeading = wrap(s.heading + torp.bearing + Math.PI); }
+            if (torp) { evadeUntil = obs.t + (kind === "hunter" ? P.huntEvadeTime : P.evadeTime); evadeHeading = wrap(s.heading + torp.bearing + Math.PI); }
             if (obs.t < evadeUntil) return kind === "hunter" ? { heading: evadeHeading, speed: s.maxSpeed, ping } : { heading: evadeHeading, speed: s.maxSpeed };
         }
         if (kind === "hunter") {
             if (datum) {
-                const dx = datum.x - s.x, dy = datum.y - s.y, dist = Math.hypot(dx, dy), out = { heading: Math.atan2(-dy, dx), speed: s.maxSpeed, ping };
-                if (dist <= P.dropRadius && s.ready && s.charges > 0) out.drop = datum.depth;
+                const dx = datum.x - s.x, dy = datum.y - s.y, half = (s.length || 0) / 2;
+                // THE ATTACK RUN (2026-11-28): within runIn + half a hull of the datum the heading is LOCKED and the ship runs straight over it -- chasing the datum's bearing to
+                // the end turned the hull about as its centre passed over, and the stern, where the charges roll off, never did. The run ends when the datum is dropRadius
+                // abaft the stern (or forgotten); then the helm steers for it again
+                // THE CHARGE ROLLS OFF THE STERN, so the STERN must be over the datum (measured from the centre, a destroyer's charges fell a median 48 m from the sub and a
+                // corvette's 33 -- half a hull short; the hunting destroyer sank the sub on no seed). A helm told no length drops from the centre, as before
+                const sx = s.x - Math.cos(s.heading) * half, sy = s.y + Math.sin(s.heading) * half, ax = datum.x - sx, ay = datum.y - sy;
+                if (run !== null && ax * Math.cos(s.heading) - ay * Math.sin(s.heading) < -P.dropRadius) run = null;   // the run is over: the datum dropRadius abaft the stern
+                else if (run === null && Math.hypot(dx, dy) <= P.runIn + half) run = Math.atan2(-dy, dx);
+                const out = { heading: run === null ? Math.atan2(-dy, dx) : run, speed: s.maxSpeed, ping };
+                if (Math.hypot(ax, ay) <= P.dropRadius && s.ready && s.charges > 0) out.drop = datum.depth;
                 return out;
             }
             const boat = (obs.contacts || []).filter((c) => c.kind === "boat").sort((a, b) => b.snr - a.snr)[0];

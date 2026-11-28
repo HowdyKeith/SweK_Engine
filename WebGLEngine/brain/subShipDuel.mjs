@@ -69,7 +69,7 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
             if (sub.alive) { const c = K.listen(me, subPlat(), { seed, tick, channel: 30 }); if (c) contacts.push({ kind: "boat", bearing: c.bearing, elevation: c.elevation, snr: c.snr }); }
             for (const t of torps) { if (t.status !== "running") continue; const c = K.listen(me, Tp.platformOf(t), { seed, tick, channel: 40 + t.id, sl: K.SONAR.torpedoSL }); if (c) contacts.push({ kind: "torpedo", bearing: c.bearing, snr: c.snr }); }
             const echoes = shipEchoes; shipEchoes = [];
-            const cmd = decideShip({ t: tick * dt, self: { x: ship.pos[0], y: ship.pos[1], heading: ship.heading, speed: ship.speed, hp: ship.hp, cls: ship.cls, maxSpeed: C.maxSpeed, charges: chargesLeft, ready: chargeCooldown <= 0 && chargesLeft > 0 }, contacts, echoes }) || {};
+            const cmd = decideShip({ t: tick * dt, self: { x: ship.pos[0], y: ship.pos[1], heading: ship.heading, speed: ship.speed, hp: ship.hp, cls: ship.cls, maxSpeed: C.maxSpeed, length: C.length, charges: chargesLeft, ready: chargeCooldown <= 0 && chargesLeft > 0 }, contacts, echoes }) || {};
             shipCmd = { heading: Number.isFinite(cmd.heading) ? cmd.heading : shipCmd.heading, speed: Number.isFinite(cmd.speed) ? cmd.speed : shipCmd.speed };
             if (cmd.ping === true) {
                 events.push({ tick, type: "shipPing" });
