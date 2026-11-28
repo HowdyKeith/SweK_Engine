@@ -12021,3 +12021,84 @@ full size. A U_TQ net carries its scale (4) in its file, because its layers have
 - **On each GPU:** tools/render-qa's npm install first (Playwright), then two `realGpuRun --only denoise` with that GPU's file names.
 
 All are committed byte for byte before they are read. Section 196 reads them.
+
+## 196. ROUNDS 87 AND 88's VERDICTS -- U_TQ FITS BOTH GPUs' FRAMES (H88 HOLDS: 0.12-0.13 OF THE INTEL's), BUT DOES NOT BEAT Bt ON ITS TEST SCENES (H87a FAILS: 2.25 %, 14 OF 24) -- AND NEITHER DOES U_TH THERE
+
+**The runs.** Every file came zipped and was committed unread.
+- **Round 87:**
+  - **The training**, render/upscale-net-r87.json (802e3b2d...), and **the test**, render/denoise-results-upscale-temporal-r87.json
+    (9cff4ed5...), ran on the 1080's machine at 3b0075c2, the rounds' commit (9210232).
+  - **Every sequence came from that machine's cache:** 220 of 220 in the training and 24 of 24 in the test, so the two runs took 0.02 h and
+    0.01 h. The cache keys on the commit and the code, so a cached sequence is the same computation. The directories were not empty when the
+    runs began, and what filled them is not recorded.
+  - Both nets carry scale 4. The candidate is seed 1 (validation 1.7132e-3, against 1.7213e-3 and 1.7444e-3).
+- **Round 88: eleven realGpuRun reports, and four of them count.**
+  - **On the 1080:**
+    - a and b (at 3b0075c2) and c (at eaa409b2) do not count. Every browser gate in them failed at requestDevice with "DynamicLib.Open:
+      dxcompiler.dll Windows Error: 87". Run c's report is the first to name its browser: Chromium 159.0.8154.6, headless build 1255, launched
+      from %LOCALAPPDATA%\ms-playwright.
+    - e and f count:
+      - e on build 1254 (Chromium 158.0.8127.18), pinned through PLAYWRIGHT_BROWSERS_PATH;
+      - f on build 1255 (Chromium 159.0.8154.6), launched through the same pinned folder, six days later.
+    - **So build 1255 failed once and worked once.** What made the difference is not established: the launch path, or something on the
+      machine between 15 and 21 November.
+  - **On the Intel:**
+    - a does not count. denoiseDevice-selfcheck's native child crashed (exit 3221225477), U_TQ's own gate green.
+    - b and c count. All three ran on Chromium 159.0.8154.6 (build 1255), straight from %LOCALAPPDATA%\ms-playwright.
+  - **Counted as section 195 fixed it:** every run that counts on each GPU, two on each.
+
+**ROUND 87: H87a NOT SUPPORTED, H87b SUPPORTED** (verdict(), the sign-flip test, Holm, C1-C5 all holding; C2's shuffled-target U_TQ far
+worse, mean d -3.50).
+- **H87a NOT SUPPORTED:** U_TQ's chain is 2.25 % below Bt's on the mean. That meets section 159's 1 % rule on size, but it is better on only 14
+  of 24, sign-flip p 0.153 under Holm's 0.05.
+- **H87b SUPPORTED:** 15.95 % below B1's, better on 22 of 24, p 7.7e-7 under 0.025.
+
+| on round 87's 24 scenes | mean display relMSE | against Bt |
+|---|---|---|
+| Bt | 2.0082e-3 | |
+| B1 | 2.3355e-3 | Bt 14.0 % below it |
+| U_TQ on Bt | 1.9631e-3 | 2.25 % below (14 of 24) |
+| round 72's U_TH on Bt | 1.9560e-3 | 2.60 % below (14 of 24) |
+
+- **U_TH does no better on these scenes.** It is also better than Bt on only 14 of 24, and its gain is 2.60 %, against 5.4 % on round 72's set
+  and 11.18 % on round 84's.
+- **U_TQ keeps 86 % of U_TH's gain here** and is 0.36 % above it (better on 13 of 24).
+- **By family:** U_TQ is 3.91 % ABOVE Bt on R and 3.69 % below it on C.
+- Its mean correction is 0.85 %.
+
+**ROUND 88: H88 HOLDS.**
+
+| GPU | run | U_TQ (ms) | T (ms) | **U_TQ / T** | U_TH8 / T | U_TH / T |
+|---|---|---|---|---|---|---|
+| 1080 | e | 2.348 | 37.667 | **0.062** | 0.091 | 0.158 |
+| 1080 | f | 2.298 | 32.452 | **0.071** | 0.106 | 0.181 |
+| Intel | b | 64.971 | 513.173 | **0.127** | 0.183 | 0.305 |
+| Intel | c | 68.303 | 560.184 | **0.122** | 0.182 | 0.285 |
+| Intel | a (not counted) | 89.735 | 512.650 | 0.175 | 0.267 | 0.377 |
+
+- Every counting run is under 0.25, and so is the uncounted one.
+- **U_TQ costs 39-43 % of U_TH's time** in the same runs, against U_TH8's 57-64 %.
+- **The full-size passes are now most of it on the Intel:** the down pass and the upsample with the hold are 39.0-39.5 ms of 65-68 (58-60 %),
+  the four layers 25.7-27.7. On the 1080 they are about half (1.11-1.15 ms of 2.30-2.35).
+
+**The predictions.**
+- **P1 HELD:** C1 and C3 hold.
+- **P2 MISSED:** H87a is not supported.
+- **P3 HELD:** H87b is supported.
+- **P4 HELD:** U_TQ keeps 86 % of U_TH's gain (50-90 %).
+- **P5 HELD:** on the Intel, U is 65.0 and 68.3 ms and U / T 0.127 and 0.122 in the counting runs (50-80 ms, 0.11-0.19).
+- **P6 HELD:** on the 1080, U is 2.35 and 2.30 ms and U / T 0.062 and 0.071 (2.0-3.5 ms, 0.05-0.09).
+
+**What it means, as section 195 fixed it** (its "H87a fails" reading). By the rule as fixed, a quarter-size correction did not beat Bt, and
+the learned temporal upscaler stays the 1080 class's: U_TQ is not entered for the Intel.
+
+The description sits beside that reading and does not change it:
+- **The round's test set is one where U_TH itself would not have passed** (2.60 %, 14 of 24).
+- **U_TQ keeps 86 % of U_TH's gain** on the same scenes.
+- **Across rounds 72, 84 and 87, U_TH's gain over Bt was 5.4 %, 11.2 % and 2.6 %.** A single set of 24 scenes decides less about these
+  corrections than the rounds assumed.
+
+The cost question is answered: U_TQ fits both GPUs' frames with room to spare.
+
+The quality question needs a test that separates U_TQ from the set, not another cut. That is a registration of its own, not opened here. One
+form would be U_TQ against U_TH on the same scenes, or on more scenes than 24.

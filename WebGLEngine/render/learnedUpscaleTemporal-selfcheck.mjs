@@ -34,6 +34,9 @@
 //   red; Q19 scaleOfT ignoring the scale -> 6 red; Q4 makeUpscalerT not marking the scale -> 7 red. Writing U_TQ's corners, I first named
 //   the grid `step`, which the training loop's own `step` shadowed, so the corners fell on multiples of 2: the corner row was red on the
 //   first run and the constant is now `grid`. This gate's v4909 row was widened again, to "full,half,half8,quarter".
+// SECTION 196 (round 87's verdict rows, sabotaged in the committed files and the registration, each restored byte-identical): W1 H87a's
+//   count typed 15, W2 the test's cache hits typed 0, W4 a U_TH grade nudged, W5 the candidate typed 2, W10 section 196 entering U_TQ for
+//   the Intel, W11 it calling P2 held, W13 it dropping the cache -> 1 red each; W3 a U_TQ grade nudged -> 2 red.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -422,6 +425,28 @@ console.log("\n8. SECTION 191: ROUND 84's VERDICT, RE-DERIVED FROM ITS COMMITTED
     ok("  section 191 says both hold, P2 missed, that the two machines' trainings are the same net, and that round 85 is not read (the Intel's runs without Playwright) and is owed again",
         iX > 0 && /\*\*H84a SUPPORTED:\*\*/.test(sX) && /\*\*H84b SUPPORTED:\*\*/.test(sX) && /\*\*P2 MISSED:\*\*/.test(sX) && /\*\*P4 HELD:\*\*/.test(sX) && /trained the same U_TH8 bit for bit/.test(sX) &&
         /\*\*ROUND 85: NOT READ\.\*\*/.test(sX) && /without Playwright/.test(sX) && /committed unread/.test(sX));
+}
+
+console.log("\n9. SECTION 196: ROUND 87's VERDICT, RE-DERIVED FROM ITS COMMITTED FILES");
+{
+    const R = LT.ROUND_UPSCALE_TEMPORAL_87, tr = JSON.parse(fs.readFileSync(path.join(ENG, R.net), "utf8")), r = JSON.parse(fs.readFileSync(path.join(ENG, R.results), "utf8")), H = r.verdict.hypotheses, Tb = r.tables, sec = r.secondary;
+    const { effects } = await imp("render/denoiseStats.mjs"), same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const mean = (q) => q.reduce((s, v) => s + v, 0) / q.length, g = (u, v) => 1 - mean(u) / mean(v), near = (x, y, e = 5e-5) => Math.abs(x - y) < e, fewer = (u, v) => u.filter((x, i) => x < v[i]).length;
+    ok("!! the training and test: U_TQ (quarter, scale 4 in the file) at 3b0075c2, candidate seed 1 (1.7132e-3, 1.7213e-3, 1.7444e-3), every sequence from the cache (220 and 24); the test read that net, round 72's U_TH beside it",
+        tr.round === 87 && tr.commit === "3b0075c2" && tr.config.variant === "quarter" && tr.runs.every((q) => q.net.scale === 4) && tr.c2.net.scale === 4 && tr.candidate === 1 &&
+        tr.runs.map((q) => q.valMean.toExponential(4)).join() === "1.7132e-3,1.7213e-3,1.7444e-3" && tr.cache.hits === 220 && tr.cache.misses === 0 &&
+        r.round === 87 && r.commit === "3b0075c2" && r.trained.file === R.net && r.trained.candidate === 1 && r.baseline.file === "render/upscale-net-r72.json" && r.cache.hits === 24 && r.cache.misses === 0 && r.determinism === true);
+    ok("!! *** H87a NOT SUPPORTED: U_TQ 2.25 % below Bt (the size rule met) but better on 14 of 24, p 0.153 under Holm's 0.05; H87b SUPPORTED: 15.95 % below B1, 22 of 24, p 7.7e-7 ***",
+        H.H1.status === "not supported" && H.H1.k === 14 && near(H.H1.p, 0.15277, 1e-5) && H.H1.threshold === 0.05 && same(H.H1.d, effects(Tb.bt, Tb.U)) && near(g(Tb.U, Tb.bt), 0.0225) &&
+        H.H2.status === "supported" && H.H2.k === 22 && near(H.H2.p, 7.749e-7, 1e-9) && same(H.H2.d, effects(Tb.b1, Tb.U)) && near(g(Tb.U, Tb.b1), 0.1595) &&
+        r.verdict.run === "reported" && r.verdict.controls.C1 && r.verdict.controls.C4 && r.verdict.controls.C5 && r.verdict.controls.C2.ok && near(r.verdict.controls.C2.meanD, -3.4973, 1e-4) && H.H1.c3.resolvable);
+    ok("!! the table: Bt 2.0082e-3, B1 2.3355e-3, U_TQ 1.9631e-3, U_TH 1.9560e-3 (2.60 % below Bt, also 14 of 24); U_TQ keeps 86 % of U_TH's gain, 0.36 % above it (13 of 24); R 3.91 % above Bt, C 3.69 % below -- P4 HELD",
+        near(mean(Tb.bt), 2.0082e-3, 5e-8) && near(mean(Tb.b1), 2.3355e-3, 5e-8) && near(mean(Tb.U), 1.9631e-3, 5e-8) && near(mean(Tb.U0), 1.9560e-3, 5e-8) && near(g(Tb.U0, Tb.bt), 0.0260) && fewer(Tb.U0, Tb.bt) === 14 &&
+        near(sec.keep, 0.8640) && sec.keep >= 0.5 && sec.keep <= 0.9 && near(sec.overU0, -0.0036) && fewer(Tb.U, Tb.U0) === 13 && near(g(Tb.U.slice(0, 12), Tb.bt.slice(0, 12)), -0.0391) && near(g(Tb.U.slice(12), Tb.bt.slice(12)), 0.0369));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i196 = reg.indexOf("## 196."), s196 = reg.slice(i196, reg.indexOf("\n## ", i196 + 1) > 0 ? reg.indexOf("\n## ", i196 + 1) : undefined);
+    ok("  section 196 says H87a fails and H87b holds, P2 missed and P4 held, that U_TH does no better on these scenes, the cache, and the reading as fixed (not entered for the Intel)",
+        i196 > 0 && /\*\*H87a NOT SUPPORTED:\*\*/.test(s196) && /\*\*H87b SUPPORTED:\*\*/.test(s196) && /\*\*P2 MISSED:\*\*/.test(s196) && /\*\*P4 HELD:\*\*/.test(s196) && /U_TH does no better on these scenes/.test(s196) &&
+        /220 of 220 in the training and 24 of 24 in the test/.test(s196) && /U_TQ is not entered for the Intel/.test(s196) && /committed unread/.test(s196));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
