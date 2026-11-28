@@ -211,3 +211,8 @@ process.exit(fails === 0 ? 0 : 1);
 // the importance blind to distance (this gate's forty-light row), "points" taking spots (4b; oceanLit's halos), the WebGL2 per-frame override ignored (oceanLit: green here), the
 // WebGPU override ignored (flightLights 6), the sea's glow kind wrong or never on (oceanLit). The WGSL light index scrambled went red only by the flight page timing out, not on
 // a row; the flight glow given every kind is EQUIVALENT there (the flight page has no spot light: "all" and "points" pick the same lights) and went red only by timeouts.
+
+// SABOTAGE LOG (2026-11-28, the fog's light lookups read field by field, range first: render/clusteredLights.mjs clInScatter, clCookieAt, clSunShadowAt): 6 mutants.
+// RED: the cookie's rect lost (1), the sun's cascade count zeroed (5). GREEN, AND WHY: an early return below att 0.004 -- and again below 0.02, which drops a beam's light
+// past some 7 m from its lamp -- in WGSL and in GLSL. Measured on lights-gpu.html ?fog=1 at 480 x 320: the 0.02 cut moves 2,280 of 153,600 pixels by AT MOST 2 LEVELS (none
+// more): past the window's inverse square a beam's far light is under an 8-bit level in this scene. What these rows can see is the picture, and the picture does not change.

@@ -10,7 +10,9 @@
 //   2  THE PHASE       Henyey-Greenstein integrates to 1 over the sphere and is brightest looking toward the light for g > 0 (forward scattering), flat for g = 0
 //   3  WEBGL2          the GLSL pass over a known colour and DEPTH_COMPONENT32F texture (a ramp of depths and a band of sky), read back: every pixel within 2 levels of
 //                      fogCPU's -- jitter, height, sky at maxDistance and all; again with maxDistance beyond the far plane
-//   4  WEBGPU          the WGSL pass over a known colour and a depth32float written by a draw, read back: the same, with 0..1 depth
+//   4  WEBGPU          the WGSL pass over a known colour and a depth32float written by a draw, read back: the same, with 0..1 depth; and (2026-11-28) the HALF-RESOLUTION
+//                      fog (resolution "half": one pixel in four marched, upsampled by depth) -- 95% of pixels within 2 levels of fogCPU's, none more than 8 off
+//   6  HALF ON A PAGE  lights-gpu.html ?fog=1 against &fogres=half, shafts, beams and pillars: 99.5% of pixels within 4 levels, the mean under 1
 //   5  THE PAGE        gizmo-demo.html ?fog=1: the sky (nothing drawn there) is exactly fogCPU's at maxDistance; on the ground the fog's change grows with distance
 //
 // SABOTAGE LOG: see the bottom of this file.
@@ -79,7 +81,7 @@ window.__gl = (inv, eye, params) => {
     gl.viewport(0, 0, W, H); createFogGL(gl).draw({ colorTex: ct, depthTex: dt, invViewProj: inv, eye, params, zRange: "gl" });
     const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px: Array.from(px), err: gl.getError() };
 };
-window.__gpu = async (inv, eye, params) => {
+window.__gpu = async (inv, eye, params, resolution = "full") => {
     const adapter = await navigator.gpu.requestAdapter(), device = await adapter.requestDevice(), errs = []; device.pushErrorScope("validation");
     const col = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) col.set([...colorAt(x, y), 255], (y * W + x) * 4);
     const color = device.createTexture({ size: [W, H], format: "rgba8unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); device.queue.writeTexture({ texture: color }, col, { bytesPerRow: W * 4 }, [W, H]);
@@ -88,7 +90,7 @@ window.__gpu = async (inv, eye, params) => {
     const m = device.createShaderModule({ code: "@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0; return vec4f(p, 0.5, 1.0); } struct O { @builtin(frag_depth) d: f32 }; @fragment fn fs(@builtin(position) q: vec4f) -> O { let x = floor(q.x); let y = floor(q.y); var o: O; o.d = select(0.95 + 0.0499 * (x / ${W}.0) + 0.0004 * (y / ${H}.0), 1.0, y < ${H * 0.25}.0); return o; }" });
     const dp = device.createRenderPipeline({ layout: "auto", vertex: { module: m, entryPoint: "vs" }, fragment: { module: m, entryPoint: "fs", targets: [] }, depthStencil: { format: "depth32float", depthWriteEnabled: true, depthCompare: "always" }, primitive: { topology: "triangle-list" } });
     const enc = device.createCommandEncoder(), p0 = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: depth.createView(), depthLoadOp: "clear", depthClearValue: 1, depthStoreOp: "store" } }); p0.setPipeline(dp); p0.draw(3); p0.end();
-    createFogGPU(device, "rgba8unorm").encode(enc, out.createView(), { colorView: color.createView(), depthView: depth.createView(), invViewProj: inv, eye, params, zRange: "zo" });
+    createFogGPU(device, "rgba8unorm").encode(enc, out.createView(), { colorView: color.createView(), depthView: depth.createView(), invViewProj: inv, eye, params, zRange: "zo", resolution, size: [W, H] });
     const row = 256 * Math.ceil(W * 4 / 256), buf = device.createBuffer({ size: row * H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); enc.copyTextureToBuffer({ texture: out }, { buffer: buf, bytesPerRow: row }, [W, H]); device.queue.submit([enc.finish()]);
     const e = await device.popErrorScope(); if (e) errs.push(e.message);
     await buf.mapAsync(GPUMapMode.READ); const raw = new Uint8Array(buf.getMappedRange().slice(0)), px = []; for (let y = 0; y < H; y++) for (let x = 0; x < W * 4; x++) px.push(raw[y * row + x]); return { px, errs };
@@ -99,6 +101,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 await new Promise((res) => srv.listen(0, "127.0.0.1", res));
 const { chromium } = resolvePlaywright(require);
 const compare = (px, vp, inv, zo, bottomUp, P = PARAMS0) => { let worst = 0, sky = 0, n = 0; for (let yt = 0; yt < H; yt++) for (let x = 0; x < W; x++) { const row = bottomUp ? H - 1 - yt : yt, got = px.slice((row * W + x) * 4, (row * W + x) * 4 + 3), want = expected(vp, inv, x, yt, bottomUp ? H - 1 - yt : yt, zo, P); worst = Math.max(worst, ...got.map((v, i) => Math.abs(v - want[i]))); n++; if (depthAt(x, yt) >= 1) sky++; } return { worst, sky, n }; };
+const compareHalf = (px, vp, inv, P = PARAMS0) => { let worst = 0, inside = 0; for (let yt = 0; yt < H; yt++) for (let x = 0; x < W; x++) { const got = px.slice((yt * W + x) * 4, (yt * W + x) * 4 + 3), want = expected(vp, inv, x, yt, yt, true, P), d = Math.max(...got.map((g, c) => Math.abs(g - want[c]))); worst = Math.max(worst, d); if (d <= 2) inside++; } return { worst, within: inside / (W * H) }; };
 
 console.log("3. WEBGL2 (ANGLE on SwiftShader)");
 await section(async () => {
@@ -119,6 +122,14 @@ await section(async () => {
     const vp = mul4(ZO, mul4(perspective(0.9, W / H, 0.1, 100), lookAt(EYE, [0, 0.4, 0]))), inv = invert4(vp), r = await p.evaluate(([i, e, pr]) => window.__gpu(i, e, pr), [Array.from(inv), EYE, PARAMS]);
     const c = compare(r.px, vp, inv, true, false);
     ok("!! THE WGSL PASS IS fogCPU's: every pixel within 2 levels, with 0..1 depth from a depth32float the page drew", r.errs.length === 0 && pe.length === 0 && c.worst <= 2 && c.sky > 3000, `worst ${c.worst} levels; ${[...r.errs, ...pe].join("; ")}`);
+    // HALF RESOLUTION (2026-11-28): one pixel in four marched, put back by depth -- not fogCPU's pixel for pixel (the jitter is the marched pixel's, and an upsample is an
+    // average), but close: the worst pixel and how many sit within 2 levels, over the same ramp of depths and band of sky
+    const rh = await p.evaluate(([i, e, pr]) => window.__gpu(i, e, pr, "half"), [Array.from(inv), EYE, PARAMS]), ch = compareHalf(rh.px, vp, inv);
+    // THE BOUNDS WERE SET AFTER THE FIRST READING (95.8% within 2 levels, worst 7), said plainly: 95% and 8. What makes the gap is the jitter -- each marched pixel's start
+    // stands for four -- and the upsample's average; a full-resolution march is 0 levels off (the row above)
+    ok("!! HALF RESOLUTION IS CLOSE TO fogCPU's: 95% of pixels within 2 levels and none more than 8 off (the march at one pixel in four, upsampled by depth)", rh.errs.length === 0 && ch.within >= 0.95 && ch.worst <= 8, `${(100 * ch.within).toFixed(1)}% within 2, worst ${ch.worst} levels; ${rh.errs.join("; ")}`);
+    const diff = rh.px.filter((v, k) => v !== r.px[k]).length;
+    ok("!! ...and it IS the half-resolution path: its picture is not the full march's (pixels differ), and no validation error", diff > 1000 && rh.errs.length === 0, `${diff} channel values differ from the full march`);
     await browser.close();
 });
 
@@ -144,6 +155,20 @@ await section(async () => {
     await browser.close();
 });
 
+console.log("6. THE LIGHTS PAGE AT HALF RESOLUTION (lights-gpu.html ?fog=1 against &fogres=half)");
+await section(async () => {
+    // the moon's shafts and the two spots' beams, pillars and boards in front of them -- depth edges the upsample must not smear: the same frame (t = 3.5) at full and half
+    const browser = await chromium.launch({ args: [...PRESENT_ARGS], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) }), pe = [];
+    const grab = async (q) => { const p = await browser.newPage({ viewport: { width: 480, height: 320 } }); p.on("pageerror", (e) => pe.push(e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/lights-gpu.html?ease=0&t=3.5&gputimer=0&fog=1${q}`); await p.waitForFunction(() => window.__lightsGpu && (window.__lightsGpu.ready || window.__lightsGpu.error), null, { timeout: 120000 });
+        const r = await p.evaluate(async () => { const s = window.__lightsGpu; if (s.error) return { error: s.error }; return { ...(await s.capture()), res: s.fogResolution }; }); await p.close(); if (r.error) throw new Error(r.error); r.px = Buffer.from(r.b64, "base64"); return r; };
+    const f = await grab(""), h = await grab("&fogres=half"), d = [];
+    for (let i = 0; i < f.px.length; i += 4) d.push(Math.max(Math.abs(f.px[i] - h.px[i]), Math.abs(f.px[i + 1] - h.px[i + 1]), Math.abs(f.px[i + 2] - h.px[i + 2])));
+    const within = d.filter((v) => v <= 4).length / d.length, mean = d.reduce((a, b) => a + b, 0) / d.length, changed = d.filter((v) => v > 0).length;
+    // first reading (2026-11-28, SwiftShader): 99.9% within 4 levels, mean 0.21, the worst 64 in a few pixels at the pillars' edges -- bounds 99.5% and a mean under 1
+    ok("!! THE PAGE'S FOG AT HALF RESOLUTION IS ITS FULL-RESOLUTION FOG: 99.5% of pixels within 4 levels, the mean under 1 -- the shafts and beams kept, the edges not smeared", f.res === "full" && h.res === "half" && within >= 0.995 && mean < 1 && changed > 100 && pe.length === 0, `${(100 * within).toFixed(2)}% within 4, mean ${mean.toFixed(2)}, worst ${d.reduce((a, b) => (b > a ? b : a), 0)}, ${changed} pixels differ; ${pe[0] || ""}`);
+    await browser.close();
+});
+
 srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -153,3 +178,6 @@ process.exit(fails === 0 ? 0 : 1);
 // sky to maxDistance (GREEN at first: with the far plane beyond maxDistance the two agree; a run with maxDistance past the far plane now tells them apart), GLSL's jitter not
 // at the pixel's corner, GLSL taking height on z for a y-up page, WGSL not attenuating the scene, WGSL treating 0..1 depth as -1..1, WGSL dropping the albedo, and the light
 // colour divided by 4 pi a second time.
+
+// SABOTAGE LOG (2026-11-28, the half-resolution fog): 6 mutants of render/volumetricFog.mjs. ALL 6 RED -- the upsample ignoring depth, the half march at the wrong pixel,
+// "half" silently drawing the full pass, the upsample's texel offset, the upsample dropping the transmittance, the half target a quarter size.

@@ -37,6 +37,7 @@ export const CONFIGS = Object.freeze([
     { id: "gpu.fog", page: "lights-gpu.html", query: "&fog=1&shafts=0", backend: "webgpu", base: "gpu.lit", feature: "fog, no shadows in it (48 steps)" },
     { id: "gpu.shafts", page: "lights-gpu.html", query: "&fog=1&spots=0", backend: "webgpu", base: "gpu.fog", feature: "the moon's shafts (a cascade lookup a step)" },
     { id: "gpu.beams", page: "lights-gpu.html", query: "&fog=1", backend: "webgpu", base: "gpu.shafts", feature: "two spot lights' beams (each a lookup a step)" },
+    { id: "gpu.half", page: "lights-gpu.html", query: "&fog=1&fogres=half", backend: "webgpu", base: "gpu.beams", feature: "the same fog, shafts and beams marched at HALF resolution, upsampled by depth (x base under 1: the saving)" },
     { id: "flight.lit", page: "flight-gpu.html", query: "&lights=1", backend: "webgpu", base: null, feature: "the flight page lit: shots and flashes as clustered lights, sun cascades" },
     { id: "flight.fog", page: "flight-gpu.html", query: "&lights=1&fog=1&shafts=0", backend: "webgpu", base: "flight.lit", feature: "its haze (16 steps)" },
     { id: "flight.shafts", page: "flight-gpu.html", query: "&lights=1&fog=1&glow=0", backend: "webgpu", base: "flight.fog", feature: "the sun's shafts between the ships" },

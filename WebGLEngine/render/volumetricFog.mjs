@@ -173,38 +173,90 @@ struct VO { @builtin(position) pos: vec4f, @location(0) ndc: vec2f };
 @vertex fn vs(@builtin(vertex_index) i: u32) -> VO { let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0; var o: VO; o.pos = vec4f(p, 0.0, 1.0); o.ndc = p; return o; }
 fn ign(p: vec2f) -> f32 { return fract(52.9829189 * fract(0.06711056 * p.x + 0.00583715 * p.y)); }
 fn sigmaAt(h: f32) -> f32 { if (U.fog.y > 0.0) { return U.fog.x * exp(-max(0.0, h - U.fog.z) / U.fog.y); } return U.fog.x; }
-@fragment fn fs(v: VO) -> @location(0) vec4f {
-    let ip = vec2i(v.pos.xy); let scene = textureLoad(colorTex, ip, 0).rgb; let z = textureLoad(depthTex, ip, 0);
+// THE MARCH, for a pixel at clip position ndc with depth z (pix: its framebuffer position, for the jitter): (the light the fog adds, its transmittance)
+fn fogMarch(ndc: vec2f, z: f32, pix: vec2f) -> vec4f {
     let zn = select(z * 2.0 - 1.0, z, U.steps.y > 0.5);
-    let w = U.invViewProj * vec4f(v.ndc, zn, 1.0); let p = w.xyz / w.w; let toP = p - U.eye.xyz;
-    let f = U.invViewProj * vec4f(v.ndc, 1.0, 1.0); let sky = z >= 1.0;
+    let w = U.invViewProj * vec4f(ndc, zn, 1.0); let p = w.xyz / w.w; let toP = p - U.eye.xyz;
+    let f = U.invViewProj * vec4f(ndc, 1.0, 1.0); let sky = z >= 1.0;
     let dir = select(normalize(toP), normalize(f.xyz / f.w - U.eye.xyz), sky);
     let d = select(min(length(toP), U.fog2.y), U.fog2.y, sky);
-    let n = i32(U.steps.x); let dt = d / f32(n); let j = select(0.5, ign(v.pos.xy - 0.5), U.fog2.w > 0.5);
+    let n = i32(U.steps.x); let dt = d / f32(n); let j = select(0.5, ign(pix - 0.5), U.fog2.w > 0.5);
     let zUp = U.fog2.z > 0.5; let h0 = select(U.eye.y, U.eye.z, zUp); let vv = select(dir.y, dir.z, zUp);
 ${shafts ? `    let c = dot(dir, U.lightDir.xyz); let g = U.fog2.x; let ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5); let sunC = ph * U.lightColor.rgb;
     var T = 1.0; var acc = vec3f(0.0);
     for (var i = 0; i < n; i++) { let s = (f32(i) + j) * dt; let a = exp(-sigmaAt(h0 + vv * s) * dt); let q = U.eye.xyz + dir * s; acc += T * (sunC * fogSun(q) + U.ambient.rgb + fogSpots(q, dir, g)) * (1.0 - a); T *= a; }
-    return vec4f(scene * T + U.fog.w * acc, 1.0);` : `    var tau = 0.0;
+    return vec4f(U.fog.w * acc, T);` : `    var tau = 0.0;
     for (var i = 0; i < n; i++) { tau += sigmaAt(h0 + vv * (f32(i) + j) * dt) * dt; }
     let T = exp(-tau); let c = dot(dir, U.lightDir.xyz); let g = U.fog2.x; let ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
     let S = ph * U.lightColor.rgb + U.ambient.rgb;
-    return vec4f(scene * T + U.fog.w * S * (1.0 - T), 1.0);`}
+    return vec4f(U.fog.w * S * (1.0 - T), T);`}
+}
+@fragment fn fs(v: VO) -> @location(0) vec4f {
+    let ip = vec2i(v.pos.xy); let scene = textureLoad(colorTex, ip, 0).rgb; let m = fogMarch(v.ndc, textureLoad(depthTex, ip, 0), v.pos.xy);
+    return vec4f(scene * m.a + m.rgb, 1.0);
+}
+// HALF RESOLUTION (2026-11-28, the GTX 1080's lighting cost: the beams' march 31 ms a frame at 1920 x 1080): fsHalf marches one pixel in four -- at the full-resolution
+// pixel (2x, 2y), its depth and its clip position -- into an rgba16float target; fsUp puts it back at full resolution, each pixel weighting its four nearest half-resolution
+// texels by the bilinear weights times how near THEIR distance along the ray is to its own (a depth-aware upsample: the fog of a far wall does not bleed onto a near pillar)
+fn fogNdcOf(ip: vec2i, dims: vec2f) -> vec2f { return vec2f((f32(ip.x) + 0.5) / dims.x * 2.0 - 1.0, 1.0 - (f32(ip.y) + 0.5) / dims.y * 2.0); }
+fn fogFull(lp: vec2i) -> vec2i { return min(lp * 2, vec2i(textureDimensions(depthTex)) - 1); }
+@fragment fn fsHalf(v: VO) -> @location(0) vec4f {
+    let ip = fogFull(vec2i(v.pos.xy)); let dims = vec2f(textureDimensions(depthTex));
+    return fogMarch(fogNdcOf(ip, dims), textureLoad(depthTex, ip, 0), vec2f(ip) + 0.5);
+}
+@group(0) @binding(3) var halfTex: texture_2d<f32>;
+fn fogDist(ip: vec2i, dims: vec2f) -> f32 {
+    let z = textureLoad(depthTex, ip, 0); if (z >= 1.0) { return U.fog2.y; }
+    let zn = select(z * 2.0 - 1.0, z, U.steps.y > 0.5); let w = U.invViewProj * vec4f(fogNdcOf(ip, dims), zn, 1.0);
+    return min(length(w.xyz / w.w - U.eye.xyz), U.fog2.y);
+}
+@fragment fn fsUp(v: VO) -> @location(0) vec4f {
+    let ip = vec2i(v.pos.xy); let dims = vec2f(textureDimensions(depthTex)); let hd = vec2i(textureDimensions(halfTex));
+    let scene = textureLoad(colorTex, ip, 0).rgb; let d0 = fogDist(ip, dims);
+    let lc = (vec2f(ip) + 0.5) * 0.5 - 0.5; let b = vec2i(floor(lc)); let f = lc - floor(lc);
+    var sum = vec4f(0.0); var wsum = 0.0; var near = vec4f(0.0); var nearD = 1e30;
+    for (var k = 0; k < 4; k++) {
+        let o = vec2i(k & 1, k >> 1); let lp = clamp(b + o, vec2i(0), hd - 1); let m = textureLoad(halfTex, lp, 0);
+        let dd = abs(fogDist(fogFull(lp), dims) - d0);
+        let bw = select(1.0 - f.x, f.x, o.x == 1) * select(1.0 - f.y, f.y, o.y == 1);
+        let w = bw / (0.02 + dd / max(d0, 0.1));
+        sum += m * w; wsum += w; if (dd < nearD) { nearD = dd; near = m; }
+    }
+    var m = near; if (wsum > 1e-6) { m = sum / wsum; }
+    return vec4f(scene * m.a + m.rgb, 1.0);
 }`; }
 
-export function createFogGPU(device, format, { lighting = null, fogLights: fogLights0 = null } = {}) {
-    const BU = globalThis.GPUBufferUsage, mod = device.createShaderModule({ code: lighting ? fogWGSL({ shafts: true }) : FOG_WGSL }), ubuf = device.createBuffer({ size: 176 + 4 * MAX_FOG_LIGHTS, usage: BU.UNIFORM | BU.COPY_DST });
-    const pipe = device.createRenderPipeline({ layout: "auto", vertex: { module: mod, entryPoint: "vs" }, fragment: { module: mod, entryPoint: "fs", targets: [{ format }] }, primitive: { topology: "triangle-list" } });
+export const FOG_RESOLUTIONS = Object.freeze(["full", "half"]);
+/** The WebGPU fog. `resolution` "half" (2026-11-28) marches one pixel in four and puts it back with a depth-aware upsample (fsHalf, fsUp): a quarter of the march, two passes
+ *  (timed "fog" and "fog upsample"); encode then needs `size` [w, h], the target's. "full" (the default) is the one pass it always was. */
+export function createFogGPU(device, format, { lighting = null, fogLights: fogLights0 = null, resolution: res0 = "full" } = {}) {
+    const BU = globalThis.GPUBufferUsage, TU = globalThis.GPUTextureUsage, mod = device.createShaderModule({ code: lighting ? fogWGSL({ shafts: true }) : FOG_WGSL }), ubuf = device.createBuffer({ size: 176 + 4 * MAX_FOG_LIGHTS, usage: BU.UNIFORM | BU.COPY_DST });
+    const pipeOf = (entryPoint, fmt) => device.createRenderPipeline({ layout: "auto", vertex: { module: mod, entryPoint: "vs" }, fragment: { module: mod, entryPoint, targets: [{ format: fmt }] }, primitive: { topology: "triangle-list" } });
+    const pipe = pipeOf("fs", format); let half = null, halfTex = null, halfSize = "";
     return {
-        encode(enc, target, { colorView, depthView, invViewProj, eye, params = {}, zRange = "zo", timer = null, fogLights = fogLights0 }) {   // timer: render/gpuTimer.mjs's, the pass under "fog"
+        encode(enc, target, { colorView, depthView, invViewProj, eye, params = {}, zRange = "zo", timer = null, fogLights = fogLights0, resolution = res0, size = null }) {   // timer: render/gpuTimer.mjs's, the pass under "fog"
+            if (!FOG_RESOLUTIONS.includes(resolution)) throw new Error(`volumetricFog: resolution is ${FOG_RESOLUTIONS.join(" or ")}`);
             const P = with_(params), u = new Float32Array(44 + MAX_FOG_LIGHTS), fl = lighting ? fogLightsOf(lighting.lights, fogLights, eye) : [];
             u.set(invViewProj, 0); u.set([...eye, 0], 16); u.set([P.density, P.falloff, P.baseHeight, P.albedo], 20); u.set([P.g, P.maxDistance, P.up === "z" ? 1 : 0, P.jitter ? 1 : 0], 24);
             u.set([...P.ambient, 0], 28); u.set([...P.L, 0], 32); u.set([...P.lightColor, 0], 36); u.set([P.steps, zRange === "zo" ? 1 : 0, fl.length, 0], 40); u.set(fl, 44);
             device.queue.writeBuffer(ubuf, 0, u);
-            const bg = device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: ubuf } }, { binding: 1, resource: colorView }, { binding: 2, resource: depthView }] });
-            const pass = enc.beginRenderPass({ colorAttachments: [{ view: target, loadOp: "clear", clearValue: [0, 0, 0, 1], storeOp: "store" }], ...(timer ? { timestampWrites: timer.writes("fog") } : {}) });
-            pass.setPipeline(pipe); pass.setBindGroup(0, bg); if (lighting) pass.setBindGroup(1, lighting.bindGroupFor(pipe, 1)); pass.draw(3); pass.end();
+            if (resolution === "full") {
+                const bg = device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: ubuf } }, { binding: 1, resource: colorView }, { binding: 2, resource: depthView }] });
+                const pass = enc.beginRenderPass({ colorAttachments: [{ view: target, loadOp: "clear", clearValue: [0, 0, 0, 1], storeOp: "store" }], ...(timer ? { timestampWrites: timer.writes("fog") } : {}) });
+                pass.setPipeline(pipe); pass.setBindGroup(0, bg); if (lighting) pass.setBindGroup(1, lighting.bindGroupFor(pipe, 1)); pass.draw(3); pass.end();
+                return;
+            }
+            if (!size || !(size[0] >= 1 && size[1] >= 1)) throw new Error("volumetricFog: the half-resolution fog needs size [w, h], the target's");
+            if (!half) half = { march: pipeOf("fsHalf", "rgba16float"), up: pipeOf("fsUp", format) };
+            const hw = Math.ceil(size[0] / 2), hh = Math.ceil(size[1] / 2);
+            if (halfSize !== `${hw}x${hh}`) { if (halfTex) halfTex.destroy(); halfTex = device.createTexture({ size: [hw, hh], format: "rgba16float", usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING }); halfSize = `${hw}x${hh}`; }
+            const g0 = device.createBindGroup({ layout: half.march.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: ubuf } }, { binding: 2, resource: depthView }] });
+            const p1 = enc.beginRenderPass({ colorAttachments: [{ view: halfTex.createView(), loadOp: "clear", clearValue: [0, 0, 0, 1], storeOp: "store" }], ...(timer ? { timestampWrites: timer.writes("fog") } : {}) });
+            p1.setPipeline(half.march); p1.setBindGroup(0, g0); if (lighting) p1.setBindGroup(1, lighting.bindGroupFor(half.march, 1)); p1.draw(3); p1.end();
+            const g1 = device.createBindGroup({ layout: half.up.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: ubuf } }, { binding: 1, resource: colorView }, { binding: 2, resource: depthView }, { binding: 3, resource: halfTex.createView() }] });
+            const p2 = enc.beginRenderPass({ colorAttachments: [{ view: target, loadOp: "clear", clearValue: [0, 0, 0, 1], storeOp: "store" }], ...(timer ? { timestampWrites: timer.writes("fog upsample") } : {}) });
+            p2.setPipeline(half.up); p2.setBindGroup(0, g1); p2.draw(3); p2.end();
         },
-        destroy() { ubuf.destroy(); },
+        destroy() { ubuf.destroy(); if (halfTex) halfTex.destroy(); },
     };
 }
