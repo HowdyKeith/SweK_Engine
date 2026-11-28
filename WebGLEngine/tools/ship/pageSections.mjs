@@ -702,7 +702,15 @@ export const SECTIONS = [
     // panel-brain, race-car, es-box3d-6dof and es-aircraft, and every one of those is a COMMENT or a catalogue string
     // naming the module (main.js, orreryFleet, instruments, brainTrail, raceCar, autopilot6dof), not an import.
     { id: "flybrain", tab: "flybrain", label: "Fruit Fly Brain", note: "pages built on Janelia's male-cns connectome: the connectome, and the brains that drive, shoot and fly through it (a helicopter and a quadrotor among them, beside their hand autopilots)",
-      pages: ["fly-connectome.html", "race-brain.html", "es-box3d-fly3d.html", "es-flight6dof.html", "rotorcraft-demo.html", "rotor-league.html"] },
+      pages: ["fly-connectome.html", "race-brain.html", "es-box3d-fly3d.html", "es-flight6dof.html", "rotorcraft-demo.html", "rotor-league.html",
+              // 2026-11-13 -- fly-portrait.html: one duel's record of the circuit's 34 neurons, drawn (brain/flyPortrait.mjs). Renders, where the brushes' own page is, was full (15)
+              "fly-portrait.html",
+              // 2026-11-14 -- voxel-home.html: a builder from the voxel-home rounds puts up a house a block at a time (brain/voxelHomeShow.mjs)
+              "voxel-home.html",
+              // 2026-11-15 -- fly-escape.html: a fly runs home from what looms, in 3D and through its own eye (brain/flyEscapeShow.mjs)
+              "fly-escape.html",
+              // 2026-11-16 -- fly-ram.html: two 6-DOF craft joust, one with a collision reflex over its pilot (brain/flyRamShow.mjs)
+              "fly-ram.html"] },
     // FSR, KEITH'S CALL: "Let's separate fsr into a link bucket." fsr.html and fsr-three.html sat in UNPLACED since
     // v4623 waiting on exactly this: the temporal/FSR arc gave fsr.html an adapter path, so it belonged in the WebGPU
     // drawer, which is at MAX_PER_PANEL, as is the techniques drawer (Renders) it used to sit in -- "a drawer decision,

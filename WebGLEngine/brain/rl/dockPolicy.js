@@ -51,11 +51,15 @@ function evaluate(flat, opts = {}) {
     // and then the last three action components were simply `undefined`, clamped to 0 by the env, so the
     // policy could not express a width, a height or an angle AT ALL. It trained, it improved, and it was
     // steering three controls it did not have. Same shape as the maxSteps omission fixed at v4218.
-    const p = new FlightPolicy({ hidden: opts.hidden || [16, 16], obsDim: opts.obsDim || env.obsDim,
-                                 actDim: opts.actDim || env.actDim });
+    // 2026-11-13 (unnumbered) -- AN OPTIONAL POLICY FACTORY, AND WITHOUT ONE NOTHING CHANGES. The trainer took any ENVIRONMENT
+    // and built its own policy, so a network that is not this file's MLP (brain/rl/paintCircuitPolicy.mjs: a circuit's wiring as
+    // the only recurrent weights) could not be trained by it at all. policyFactory({ obsDim, actDim, seed }) returns anything with
+    // paramCount / getParams / setParams / act; tools/ship/paintingFly-selfcheck.mjs pins this trainer's answers without it.
+    const dims = { obsDim: opts.obsDim || env.obsDim, actDim: opts.actDim || env.actDim };
+    const p = opts.policyFactory ? opts.policyFactory(dims) : new FlightPolicy({ hidden: opts.hidden || [16, 16], ...dims });
     p.setParams(flat);
     const K = opts.episodes || 24; let ret = 0, docks = 0, dsum = 0, crashes = 0;
-    for (let k = 0; k < K; k++) { const r = rollout(p, env, 5000 + k * 17); ret += r.total; if (r.docked) docks++; dsum += r.dist; crashes += r.crashes || 0; }
+    for (let k = 0; k < K; k++) { const r = rollout(p, env, (opts.seedBase === undefined ? 5000 : opts.seedBase) + k * 17); ret += r.total; if (r.docked) docks++; dsum += r.dist; crashes += r.crashes || 0; }
     return { avgReturn: ret / K, dockRate: docks / K, avgDist: dsum / K, avgCrashes: crashes / K };
 }
 
@@ -65,7 +69,7 @@ function trainDockES(opts = {}) {
     const probe = mk({});
     const obsDim = opts.obsDim || probe.obsDim;
     const actDim = opts.actDim || probe.actDim;                      // see the note in evaluate()
-    const base = new FlightPolicy({ hidden: opts.hidden || [16, 16], seed: opts.seed || 3, obsDim, actDim });
+    const base = opts.policyFactory ? opts.policyFactory({ obsDim, actDim, seed: opts.seed || 3 }) : new FlightPolicy({ hidden: opts.hidden || [16, 16], seed: opts.seed || 3, obsDim, actDim });   // the factory: see evaluate()
     let theta = base.getParams(); const n = theta.length;
     const iters = opts.iters || 60, pop = opts.pop || 24, sigma = opts.sigma || 0.12, lr = opts.lr || 0.06;
     const rng = mulberry32(opts.seed || 3); const history = [];
@@ -77,12 +81,17 @@ function trainDockES(opts = {}) {
     // 157-267 steps to reach a goal and stop: training ran at 200 (no episode could finish) and the reported
     // result at 400, and the trainer's own best.ev disagreed with a re-evaluation of the very same params --
     // dockRate 0.21 against 1.0. No caller in this tree passes maxSteps, so this leaves them all at 200.
-    const evOpts = { hidden: opts.hidden || [16, 16], envFactory: mk, obsDim, actDim, maxSteps: opts.maxSteps };
+    const evOpts = { hidden: opts.hidden || [16, 16], envFactory: mk, obsDim, actDim, maxSteps: opts.maxSteps, policyFactory: opts.policyFactory };
     for (let it = 0; it < iters; it++) {
         // antithetic pairs: for each of pop/2 noise vectors, evaluate +noise and -noise
         const half = pop >> 1; const noises = [], rets = [];
+        // 2026-11-15 (unnumbered) -- TWO OPTIONS, AND WITHOUT THEM NOTHING CHANGES. Every policy tried, at every iteration, was flown on the SAME trainEps episodes (the first of the battery's
+        // seeds, 5000 + 17 k), and the best was chosen on a battery of 24 that includes them: a training fitted 8 episodes (brain/FLY_ESCAPE_FRESH_WIP.md section 1). `freshEpisodes: true` gives each
+        // iteration its own episodes (seeds 5000 + 17 k + 104729 (it + 1): the same for every policy of the iteration, so they are compared fairly; never the battery's). `batteryEps` is the
+        // battery's size (24 unless given). tools/ship/paintingFly-selfcheck.mjs pins this trainer's answers without either.
+        const trainBase = opts.freshEpisodes === true ? 5000 + 104729 * (it + 1) : undefined;
         for (let i = 0; i < half; i++) { const eps = new Float32Array(n); for (let j = 0; j < n; j++) eps[j] = gauss(rng); noises.push(eps);
-            for (const sgn of [1, -1]) { for (let j = 0; j < n; j++) scratch[j] = theta[j] + sgn * sigma * eps[j]; rets.push({ i, sgn, r: evaluate(scratch, { ...evOpts, episodes: opts.trainEps || 10 }).avgReturn }); }
+            for (const sgn of [1, -1]) { for (let j = 0; j < n; j++) scratch[j] = theta[j] + sgn * sigma * eps[j]; rets.push({ i, sgn, r: evaluate(scratch, { ...evOpts, episodes: opts.trainEps || 10, seedBase: trainBase }).avgReturn }); }
         }
         // normalize returns to advantages
         const mean = rets.reduce((s, x) => s + x.r, 0) / rets.length; let sd = Math.sqrt(rets.reduce((s, x) => s + (x.r - mean) ** 2, 0) / rets.length) || 1;
@@ -90,7 +99,15 @@ function trainDockES(opts = {}) {
         for (const x of rets) { const adv = (x.r - mean) / sd; const eps = noises[x.i]; const c = adv * x.sgn; for (let j = 0; j < n; j++) grad[j] += c * eps[j]; }
         const scale = lr / (rets.length * sigma); for (let j = 0; j < n; j++) theta[j] += scale * grad[j];
         // full eval each iter, on a fixed battery, and keep the best (ES walks can drift off a good spot)
-        const ev = evaluate(theta, { ...evOpts, episodes: 24 });
+        // 2026-11-18 (unnumbered) -- TWO MORE OPTIONS, AND WITHOUT THEM NOTHING CHANGES. The battery above never steers the walk (it draws no random number and moves no weight): it only
+        // chooses which point of the walk is handed back, and every training of every round chose on the same 16 or 24 lives. `batteryBase` is the battery's first seed (5000 unless given:
+        // `seedBase: undefined` is evaluate()'s own default); `keep: "last"` hands back the walk's last point instead of the best (brain/FLY_COMPASS_TRAINER_WIP.md). The gate
+        // tools/ship/flyCompassTrainer-selfcheck.mjs pins that without them the answers are the same to the bit, and tools/ship/paintingFly-selfcheck.mjs pins them as before.
+        // 2026-11-18 (unnumbered) -- ONE MORE OPTION, AND WITHOUT IT NOTHING CHANGES. `onPoint` is handed a copy of the walk's point after each update, with the iteration, before the battery
+        // scores it, so a round can choose the point another way (brain/FLY_HOME_CHOOSER_WIP.md). It draws no random number and its return value is ignored; tools/ship/flyHomeChooser-selfcheck.mjs
+        // pins that with it the walk and the point handed back are the same to the bit.
+        if (opts.onPoint) opts.onPoint(theta.slice(), it);
+        const ev = evaluate(theta, { ...evOpts, episodes: opts.batteryEps || 24, seedBase: opts.batteryBase });
         const score = ev.dockRate * 1000 - ev.avgDist - (ev.avgCrashes || 0) * 200;   // docks, then closeness, penalize crashes
         if (score > best.score) best = { params: theta.slice(), score, ev };
         // v3969 -- AN OPTIONAL PER-ITERATION OBSERVER, AND IT IS OPTIONAL SO THAT NOTHING CHANGES WITHOUT ONE.
@@ -104,6 +121,7 @@ function trainDockES(opts = {}) {
         if (opts.onIter) { try { opts.onIter({ it, score, ev, bestScore: best.score }); } catch { /* an observer must never take the run down */ } }
         if (it % Math.max(1, (iters / 6) | 0) === 0 || it === iters - 1) history.push({ it, ...ev });
     }
+    if (opts.keep === "last") return { params: theta.slice(), history, best: best.ev };
     return { params: best.params, history, best: best.ev };
 }
 

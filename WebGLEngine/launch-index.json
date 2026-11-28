@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 507,
+  "page": 511,
   "demo": 49,
   "builtin": 38
  },
@@ -1511,6 +1511,30 @@
    "id": "fly-connectome.html",
    "display": "Fly Connectome",
    "href": "/fly-connectome.html",
+   "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-escape.html",
+   "display": "Fly Escape",
+   "href": "/fly-escape.html",
+   "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-portrait.html",
+   "display": "Fly Portrait",
+   "href": "/fly-portrait.html",
+   "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-ram.html",
+   "display": "Fly Ram",
+   "href": "/fly-ram.html",
    "section": "Fruit Fly Brain",
    "collision": false
   },
@@ -3816,6 +3840,14 @@
    "display": "Voxearth",
    "href": "/voxearth.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "voxel-home.html",
+   "display": "Voxel Home",
+   "href": "/voxel-home.html",
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {

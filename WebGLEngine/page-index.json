@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 507,
+ "count": 512,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1306,6 +1306,27 @@
    "p": 0
   },
   {
+   "f": "fly-escape.html",
+   "t": "SweK The Fly Escapes",
+   "d": "Watch a fly feed in the yard of its voxel house and run home from what flies at it, in 3D (drag to turn) and through the fly's own eye, all the way round: the mover is a disc that looms. Flies written by hand, or trained flies from the escape rounds played from the rounds' own results. Nothing is trained on the page.",
+   "g": "flybrain",
+   "p": 0
+  },
+  {
+   "f": "fly-portrait.html",
+   "t": "SweK The Fly's Self-Portrait",
+   "d": "What the 34 neurons of the fruit fly's Giant Fiber Circuit did in one 6-DOF duel, drawn by a stated rule with the procedural brushes: one line a neuron, time outward, activity as a turn. Nothing is trained and nothing is expression.",
+   "g": "flybrain",
+   "p": 0
+  },
+  {
+   "f": "fly-ram.html",
+   "t": "SweK The Collision Reflex",
+   "d": "Watch two 6-DOF craft joust: the fruit fly's close-quarters pilot with a collision reflex over it, against the autopilot, from outside (drag to turn) and from the craft's own nose. Reflexes written by hand, or the craft trained in the collision reflex round, played from the round's own results. Nothing is trained on the page.",
+   "g": "flybrain",
+   "p": 0
+  },
+  {
    "f": "fog-of-war.html",
    "t": "Fog of War (line-of-sight + toroidal memory)",
    "d": "FOG OF WAR on a toroidal explored-memory buffer (v3839). The current field of view is recomputed every frame by RECURSIVE SHADOWCASTING, so the pillars actually occlude -- what is behind a pillar is dark and vision does not leak diagonally through a corner. What has been seen is REMEMBERED (dim) in a persistent toroidal wearField buffer that follows the viewer, until it travels far enough that old ground scrolls out of the window and is forgotten -- which is why a fixed buffer that follows the viewer is the right structure, not an infinite map. Three states per cell: unseen (black), remembered (dim), visible (lit). The viewer wanders on its own. Answer-key gate: fogOfWar-selfcheck (origin sees itself, an open disc lit to its radius, walls occlude, no corner leak, tri-state memory monotone).",
@@ -1863,6 +1884,13 @@
    "t": "many lights (WebGPU)",
    "d": "",
    "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "lights-three.html",
+   "t": "many lights (three.js)",
+   "d": "",
+   "g": "",
    "p": 0
   },
   {
@@ -3319,6 +3347,13 @@
    "t": "Voxel Earth",
    "d": "Spinning voxel globe; zoom from orbit to a local geological strata view.",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "voxel-home.html",
+   "t": "SweK A Builder Puts Up a House",
+   "d": "Watch a builder put up a house one block at a time: the rule that always finishes, a lean with no network, a random builder, or a trained builder from the three voxel-home rounds (fly wiring, its shuffle, a plain net, fish wiring, a small standard net), played from the rounds' own results. Nothing is trained on the page.",
+   "g": "flybrain",
    "p": 0
   },
   {

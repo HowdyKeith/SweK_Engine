@@ -39,12 +39,14 @@ export const CONFIGS = Object.freeze([
     { id: "gpu.beams", page: "lights-gpu.html", query: "&fog=1", backend: "webgpu", base: "gpu.shafts", feature: "two spot lights' beams (each a lookup a step)" },
     { id: "flight.lit", page: "flight-gpu.html", query: "&lights=1", backend: "webgpu", base: null, feature: "the flight page lit: shots and flashes as clustered lights, sun cascades" },
     { id: "flight.fog", page: "flight-gpu.html", query: "&lights=1&fog=1&shafts=0", backend: "webgpu", base: "flight.lit", feature: "its haze (16 steps)" },
-    { id: "flight.shafts", page: "flight-gpu.html", query: "&lights=1&fog=1", backend: "webgpu", base: "flight.fog", feature: "the sun's shafts between the ships" },
+    { id: "flight.shafts", page: "flight-gpu.html", query: "&lights=1&fog=1&glow=0", backend: "webgpu", base: "flight.fog", feature: "the sun's shafts between the ships" },
+    { id: "flight.glow", page: "flight-gpu.html", query: "&lights=1&fog=1", backend: "webgpu", base: "flight.shafts", feature: "the flashes and shots glowing in the haze (up to 16 lights a step)" },
     { id: "sea.plain", page: "ocean-default.html", query: "", backend: "webgl2", base: null, feature: "the physics sea as it always was (one pass, no engine lighting)" },
     { id: "sea.lit", page: "ocean-default.html", query: "&lights=1", backend: "webgl2", base: "sea.plain", feature: "the sea lit: buoy lamps, three searchlights, sun cascades" },
     { id: "sea.fog", page: "ocean-default.html", query: "&lights=1&fog=1&shafts=0", backend: "webgl2", base: "sea.lit", feature: "sea-level haze (48 steps)" },
-    { id: "sea.shafts", page: "ocean-default.html", query: "&lights=1&fog=1&beams=0", backend: "webgl2", base: "sea.fog", feature: "the sun's shafts in it" },
-    { id: "sea.beams", page: "ocean-default.html", query: "&lights=1&fog=1", backend: "webgl2", base: "sea.shafts", feature: "the three searchlights' beams" },
+    { id: "sea.shafts", page: "ocean-default.html", query: "&lights=1&fog=1&beams=0&glow=0", backend: "webgl2", base: "sea.fog", feature: "the sun's shafts in it" },
+    { id: "sea.beams", page: "ocean-default.html", query: "&lights=1&fog=1&glow=0", backend: "webgl2", base: "sea.shafts", feature: "the three searchlights' beams" },
+    { id: "sea.glow", page: "ocean-default.html", query: "&lights=1&fog=1", backend: "webgl2", base: "sea.beams", feature: "the five lamps' halos" },
 ]);
 export const STATE_VAR = Object.freeze({ "lights-demo.html": "__lights", "lights-gpu.html": "__lightsGpu", "flight-gpu.html": "__flightLights", "ocean-default.html": "__ocean" });
 export const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|warp|software/i;
@@ -89,11 +91,29 @@ async function timeOne(browser, port, c, { seconds, size }) {
         await page.waitForFunction((v) => window[v] && (window[v].ready || window[v].error || (window[v].frames || 0) >= 3), sv, { timeout: 120000 });
         const r = await page.evaluate(async ({ v, ms }) => {
             const s = window[v]; if (s.error) return { error: String(s.error) };
-            const f0 = s.frames, t0 = performance.now(); await new Promise((res) => setTimeout(res, ms)); const frames = s.frames - f0, dt = performance.now() - t0;
-            const g = window.__gpuTimerAuto, gl = document.querySelector("canvas")?.getContext("webgl2"), dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+            // 2026-11-27 (the publish merge) -- THE CARD'S TIMES ARE AVERAGED OVER THE SETTLE, NOT READ OFF ITS LAST FRAME. A page publishes one frame's pass
+            // times (ocean-default's state.gpuTimes is the latest frame collected), so reading them once at the end measured a single frame: on SwiftShader the
+            // lit sea's water pass read anywhere from 138 to 252 ms run to run, and a fog row "cost more than its base" or not by the frame it happened to land on.
+            // Every distinct reading published during the settle is kept and each label is the mean of them; and a page that has published none when the settle
+            // ends is waited on for up to 10 s more (the fullest sea variant had answered no timer query within 0.8 s on SwiftShader), then reported as it is.
+            const g = window.__gpuTimerAuto, read = () => (s.gpuTimes ? s.gpuTimes : g && g.state === "on" ? (g.lastLabels || g.labels) : null), seen = [];
+            // 2026-11-28 -- the auto timer's per-frame object (lastLabels, a new one each frame), not its smoothed `labels`: that one is ONE object updated in place,
+            // so the "a new reading?" test above kept only the first sample -- and a first sample taken before the fog's first timed frame had no fog label (the
+            // lightingCost gate's WebGL2 row red on one run in two)
+            const sample = () => { const x = read(); if (x && x !== seen.at(-1)?.ref) seen.push({ ref: x, v: { ...x } }); };
+            const f0 = s.frames, t0 = performance.now();
+            await new Promise((res) => { const id = setInterval(sample, 25); setTimeout(() => { clearInterval(id); res(); }, ms); });
+            const frames = s.frames - f0, dt = performance.now() - t0;
+            // a reading with only "the rest" is a frame the page drew none of its named passes in (on SwiftShader the fullest variant draws a frame in some 400 ms, so a
+            // 0.8 s settle can hold just such a one): wait, as for none at all, up to 10 s more for a frame with named passes, then average only over those (2026-11-28)
+            const named = (x) => Object.keys(x.v).some((k) => k !== "the rest");
+            for (let waited = 0; !seen.some(named) && waited < 10000; waited += 50) { await new Promise((res) => setTimeout(res, 50)); sample(); }
+            if (seen.some(named)) for (let i = seen.length - 1; i >= 0; i--) if (!named(seen[i])) seen.splice(i, 1);
+            const gl = document.querySelector("canvas")?.getContext("webgl2"), dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
             const glName = gl ? (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null;
-            const gpu = s.gpuTimes ? { ...s.gpuTimes } : g && g.state === "on" ? { ...g.labels } : null;
-            return { gpu, timer: s.gpuTimer || (g ? g.state : "none"), adapter: s.adapter || glName, software: s.software ?? null, frameMs: frames > 0 ? dt / frames : null, frames };
+            const keys = [...new Set(seen.flatMap((x) => Object.keys(x.v)))];
+            const gpu = seen.length ? Object.fromEntries(keys.map((k) => { const v = seen.map((x) => x.v[k]).filter((n) => typeof n === "number"); return [k, v.reduce((a, b) => a + b, 0) / v.length]; })) : null;
+            return { gpu, samples: seen.length, timer: s.gpuTimer || (g ? g.state : "none"), adapter: s.adapter || glName, software: s.software ?? null, frameMs: frames > 0 ? dt / frames : null, frames };
         }, { v: sv, ms: seconds * 1000 });
         if (errors.length && !r.error) r.error = errors[0];
         return r;
@@ -121,7 +141,7 @@ export async function run(argv = process.argv.slice(2), { log = console.log } = 
     if (software && !o.allowSoftware) { log("REFUSED: a software adapter or renderer timed these; its times are a CPU's (--allow-software writes them anyway)"); return { report, written: null, code: 2 }; }
     const out = o.out || path.join(ENG, "render", `lighting-cost-${report.box}-${report.when.replace(/[:.]/g, "-")}.json`);
     if (fs.existsSync(out)) throw new Error(`lightingCost: ${out} exists; a report is never overwritten`);
-    fs.writeFileSync(out, JSON.stringify(report, null, 1) + "\n"); log(`wrote ${path.relative(ENG, out)}`);
+    fs.writeFileSync(out, JSON.stringify(report, null, 1) + "\n"); log(`wrote ${path.relative(ENG, out).replace(/\\/g, "/")}`);
     return { report, written: out, code: rows.some((r) => r.error) ? 1 : 0 };
 }
 
