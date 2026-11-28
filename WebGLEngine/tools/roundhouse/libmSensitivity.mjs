@@ -263,28 +263,34 @@ export async function libmSensitivitySweep({ modes = null, attribute = false, ve
         }
     }
 
-    const all = rows.flatMap((r) => r.fields.map((f) => ({ ...f, device: r.device, mode: r.mode })));
-    const unkeyed = all.filter((f) => !f.keyed);
     return {
         rows, determinismFailures,
         // NAMED, so a reader sees an absence rather than assuming the lab was covered. Every count below is
         // over the devices that RAN.
         skipped,
-        summary: {
-            deviceModes: rows.length,
-            observables: all.length,
-            moved: all.filter((f) => f.moved).length,
-            unkeyedTotal: unkeyed.length,
-            unkeyedMoved: unkeyed.filter((f) => f.moved).length,
-            unkeyedStable: unkeyed.filter((f) => !f.moved).length,
-            worstAmplification: all.reduce((a, f) => Math.max(a, f.amplification || 0), 0),
-            nonPortableModes: rows.filter((r) => !r.portable).length,
-            // THE NUMBER THIS ROUND EXISTS TO REPLACE. v2904 reported atRiskTotal as the damage and said in the
-            // same breath that it overstated; atRiskMoved is what the perturbation says the damage actually is.
-            atRiskTotal: all.filter((f) => f.atRisk).length,
-            atRiskMoved: all.filter((f) => f.atRisk && f.moved).length,
-            atRiskStable: all.filter((f) => f.atRisk && !f.moved).length,
-        },
+        summary: summaryOf(rows),
+    };
+}
+
+/** The lab-wide counts over a sweep's rows -- one function, so the in-process sweep and tools/roundhouse/sensitivitySweep.mjs's budgeted one (a child process
+ * per device) report the same summary from the same rows. */
+export function summaryOf(rows) {
+    const all = rows.flatMap((r) => r.fields.map((f) => ({ ...f, device: r.device, mode: r.mode })));
+    const unkeyed = all.filter((f) => !f.keyed);
+    return {
+        deviceModes: rows.length,
+        observables: all.length,
+        moved: all.filter((f) => f.moved).length,
+        unkeyedTotal: unkeyed.length,
+        unkeyedMoved: unkeyed.filter((f) => f.moved).length,
+        unkeyedStable: unkeyed.filter((f) => !f.moved).length,
+        worstAmplification: all.reduce((a, f) => Math.max(a, f.amplification || 0), 0),
+        nonPortableModes: rows.filter((r) => !r.portable).length,
+        // THE NUMBER THIS ROUND EXISTS TO REPLACE. v2904 reported atRiskTotal as the damage and said in the
+        // same breath that it overstated; atRiskMoved is what the perturbation says the damage actually is.
+        atRiskTotal: all.filter((f) => f.atRisk).length,
+        atRiskMoved: all.filter((f) => f.atRisk && f.moved).length,
+        atRiskStable: all.filter((f) => f.atRisk && !f.moved).length,
     };
 }
 
