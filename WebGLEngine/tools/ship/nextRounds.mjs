@@ -45,7 +45,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "libm-gate-still-unrunnable",
-        blocker: "OPEN",
+        blocker: "CLOSED",
+        closed: "CLOSED 2026-11-28 (unnumbered, working branch, nothing shipped): the gate runs. It now calls sensitivitySweepBudgeted (one child process per device, the arrangement v4488 measured as the only one that terminates) at a 1,200 s per-device cap (twof measured 813 s alone), and a new row FAILS BY NAME if any device is capped or errors. On 2026-11-28 it ran the whole lab in 1,531 s, exit 1: 129 of 130 devices, none capped, none errored, lbm declaring no mode (the in-process sweep never visited it either; it is reported as noModes, not as an error). Four of the five v4487 checks hold in place; prediction 2 FAILS, honestly -- see libm-prediction-2-adjoint.",
         // SWEEP 2026-11-23: the premise changed. Of the eight devices the gate would have to decline, seven finish when given 30 to 210 s (see eight-that-never-finish) and optics now finishes in 29 s, so the in-process arrangement is not blocked by non-finishers any more; its cost (over 900 s in one process against 476.7 s in separate ones, from the instrumented Math) is unchanged and is the remaining reason it cannot be run here. Nothing was re-run on the gate itself.
         what: "libmSensitivity-selfcheck still cannot be run here, so v4487's five checks are verified by direct drive rather than in place.",
         how: "The gate calls libmSensitivitySweep in-process. v4488 measured that arrangement at over 900s even with the eight non-finishers declined, against 476.7s for the same 120 devices in separate processes -- instrumenting Math deoptimises those callsites for the rest of the run, so every device pays for the ones before it. Pointing the gate at sensitivitySweepBudgeted would make it terminate, but its assertions count over a population that would then exclude eight devices, and several name specific devices by hand.",
@@ -4110,6 +4111,13 @@ export const NEXT_ROUNDS = [
         what: "Read after v4930: still open; the same work as the quickSweep entry (the fifteen readers of the timing record made host-aware), noted in tools/ship/hostScale-selfcheck.mjs l.462 as well.",
         how: "See the quickSweep host-aware readers entry.",
         why: "Named here so the second note that defers it has an entry.",
+    },
+    {
+        id: "libm-prediction-2-adjoint",
+        blocker: "OPEN",
+        what: "libmSensitivity-selfcheck's prediction 2 ('the chaotic quantity amplifies hardest') FAILS on today's lab, and the failure is real, not rigged: the top amplifier is adjoint.identity.shippedErrFrac at 4.89e20 output ulps per input ulp (base 1.2043e-5, perturbed 0.8282, a relative move of 68,767). tools/roundhouse/adjointBind.mjs computes it as |shipped - MEASURED_V3615.shipped| / MEASURED_V3615.shipped, where shipped is the defect of the known-wrong backProject. The adjoint device came after the prediction was registered.",
+        how: "Not by editing the assertion. Two readings to tell apart: (1) the shipped defect is itself hypersensitive -- a one-ulp libm shift moves it by 83%, which says MEASURED_V3615.shipped is a number no second machine will reproduce, and adjointBind's recorded-shipped comparison is fragile; or (2) the quantity is a near-cancellation that section 3's floor reasoning should already exclude and does not, because its base (1.2e-5) is far above the floor. Run adjoint alone at the base and at +/- one ulp, print shipped, and decide; then either record the red in tools/ship/redCensus.mjs with that reason or register a corrected prediction 2 as a new, dated prediction beside the old.",
+        why: "A prediction registered on one lab and failing on a later one is the instrument working. Changing the check until it passes would erase the only record that the adjoint device's defect is this sensitive.",
     },
     {
         id: "denoiser-r83-committed-unread",
