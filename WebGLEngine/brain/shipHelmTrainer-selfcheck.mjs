@@ -71,7 +71,7 @@ console.log("5. THE RECORD (brain/shipHelmTrained.json)");
     if (!fs.existsSync(f)) ok("....  not trained yet: node brain/shipHelmTrainer.mjs --out brain/shipHelmTrained.json", true);
     else {
         const rec = JSON.parse(fs.readFileSync(f, "utf8")), h = T.holdout(rec.theta);
-        ok("!! ITS THETA IS IN BOUNDS AND ITS HELD-OUT READING IS WHAT holdout() RECOMPUTES (the same duels, the same numbers)", T.THETA_NAMES.every((k) => rec.theta[k] >= T.HUNTER_THETA[k][0] && rec.theta[k] <= T.HUNTER_THETA[k][1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9, `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, lead z ${h.lead.z.toFixed(2)}`);
+        ok("!! ITS THETA IS IN BOUNDS AND ITS HELD-OUT READING IS WHAT holdout() RECOMPUTES (the same duels, the same numbers)", T.THETA_NAMES.every((k) => rec.theta[k] >= T.HUNTER_THETA[k][0] && rec.theta[k] <= T.HUNTER_THETA[k][1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && (Number.isNaN(h.lead.z) ? rec.holdout.lead.z === null : Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9)   /* NaN (JSON null) when the trained theta IS the default: no difference to spread */, `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, lead z ${h.lead.z.toFixed(2)}`);
     }
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
