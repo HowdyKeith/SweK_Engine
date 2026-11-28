@@ -51,21 +51,25 @@ export const CONFIGS = Object.freeze([
 export const STATE_VAR = Object.freeze({ "lights-demo.html": "__lights", "lights-gpu.html": "__lightsGpu", "flight-gpu.html": "__flightLights", "ocean-default.html": "__ocean" });
 export const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|warp|software/i;
 
-/** A row's total on the card: the sum of its labels (ms). */
-export const totalOf = (labels) => (labels ? Object.values(labels).reduce((s, v) => s + v, 0) : null);
+/** render/gpuTimerAuto.js's catch-all label: ONE query held open from one frame boundary to the next, outside the page's named passes. */
+export const REST = "the rest";
+/** A row's total on the card: the sum of its NAMED labels (ms). NOT "the rest" (2026-11-28, read off the GTX 1080's first report): that query runs from frame boundary to
+ *  frame boundary, so on a card that finishes early it holds the wait for the screen -- every WebGL2 row of lights-demo.html summed to 16.6 to 16.9 ms, one refresh at
+ *  60 Hz, and gl.soft "cost" -0.22 ms, gl.fog -0.40 ms: the rest shrank by what the passes grew. It is reported beside the total (restMs), never in it. */
+export const totalOf = (labels) => (labels ? Object.entries(labels).filter(([k]) => k !== REST).reduce((s, [, v]) => s + v, 0) : null);
 /** Each feature's cost: its row's total less its base row's (both measured), and the ratio. Pure. */
 export function costOf(rows) {
     const by = new Map(rows.map((r) => [r.id, r]));
     return rows.map((r) => {
         const b = r.base ? by.get(r.base) : null, t = totalOf(r.gpu), tb = b ? totalOf(b.gpu) : null;
-        return { id: r.id, feature: r.feature, totalMs: t, addsMs: t != null && tb != null ? t - tb : r.base ? null : t, overBase: t != null && tb ? t / tb : null, frameMs: r.frameMs };
+        return { id: r.id, feature: r.feature, totalMs: t, restMs: r.gpu && Number.isFinite(r.gpu[REST]) ? r.gpu[REST] : null, addsMs: t != null && tb != null ? t - tb : r.base ? null : t, overBase: t != null && tb ? t / tb : null, frameMs: r.frameMs };
     });
 }
 /** The table the run prints. Pure. */
 export function tableLines(report) {
     const f = (v, d = 2) => (v == null || !Number.isFinite(v) ? "   --" : v.toFixed(d).padStart(7));
-    const lines = [`${report.software ? "*** SOFTWARE RENDERER: THESE ARE A CPU'S TIMES, NOT A GRAPHICS CARD'S *** " : ""}${report.adapters.join(" | ")}`, `${"variant".padEnd(15)} ${"card ms".padStart(7)} ${"adds ms".padStart(7)} ${"x base".padStart(7)} ${"frame ms".padStart(8)}  feature`];
-    for (const c of report.costs) { const r = report.rows.find((x) => x.id === c.id) || {}; lines.push(`${c.id.padEnd(15)} ${f(c.totalMs)} ${f(c.addsMs)} ${f(c.overBase)} ${f(c.frameMs, 1).padStart(8)}  ${c.feature}${r.error ? "  (" + r.error + ")" : !r.gpu ? "  (no card times: " + (r.timer || "no timer") + ")" : ""}`); }
+    const lines = [`${report.software ? "*** SOFTWARE RENDERER: THESE ARE A CPU'S TIMES, NOT A GRAPHICS CARD'S *** " : ""}${report.adapters.join(" | ")}`, `${"variant".padEnd(15)} ${"card ms".padStart(7)} ${"adds ms".padStart(7)} ${"x base".padStart(7)} ${"frame ms".padStart(8)} ${"rest ms".padStart(7)}  feature  (rest: between the named passes, the wait for the screen included -- not a cost)`];
+    for (const c of report.costs) { const r = report.rows.find((x) => x.id === c.id) || {}; lines.push(`${c.id.padEnd(15)} ${f(c.totalMs)} ${f(c.addsMs)} ${f(c.overBase)} ${f(c.frameMs, 1).padStart(8)} ${f(c.restMs)}  ${c.feature}${r.error ? "  (" + r.error + ")" : !r.gpu ? "  (no card times: " + (r.timer || "no timer") + ")" : ""}`); }
     return lines;
 }
 

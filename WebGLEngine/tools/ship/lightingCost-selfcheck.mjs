@@ -35,6 +35,9 @@ await section(async () => {
     const rows = [{ id: "a", base: null, feature: "A", gpu: { shadows: 1, lit: 2 }, frameMs: 16 }, { id: "b", base: "a", feature: "B", gpu: { shadows: 1, lit: 2, fog: 1.5 }, frameMs: 17 }, { id: "c", base: "b", feature: "C", gpu: null, frameMs: 20 }];
     const c = LC.costOf(rows);
     ok("!! a base-less row costs its total; a row costs its total less its base's, and the ratio; a row with no card times claims no cost", c[0].totalMs === 3 && c[0].addsMs === 3 && c[1].addsMs === 1.5 && c[1].overBase === 1.5 && c[2].totalMs === null && c[2].addsMs === null, JSON.stringify(c.map((x) => [x.totalMs, x.addsMs, x.overBase])));
+    // "the rest" holds the wait for the screen (a GTX 1080's WebGL2 rows all summed to one 60 Hz refresh, and soft shadows "cost" -0.22 ms): never in a total or a cost
+    const vs = LC.costOf([{ id: "p", base: null, feature: "P", gpu: { lit: 2, "the rest": 14.6 }, frameMs: 16.7 }, { id: "q", base: "p", feature: "Q", gpu: { lit: 3.5, "the rest": 13.1 }, frameMs: 16.7 }]);
+    ok("!! \"the rest\" IS NOT A COST: a total is its named passes only, the rest reported beside it (a frame paced by the screen does not hide what a pass adds)", vs[0].totalMs === 2 && vs[1].addsMs === 1.5 && vs[0].restMs === 14.6 && vs[1].restMs === 13.1 && c[0].restMs === null, JSON.stringify(vs.map((x) => [x.totalMs, x.addsMs, x.restMs])));
     const t = LC.tableLines({ software: true, adapters: ["SwiftShader"], rows, costs: c });
     ok("!! a software report says so on its first line, and a row with no card times says why", /SOFTWARE RENDERER/.test(t[0]) && t.some((l) => /no card times/.test(l)), t[0].slice(0, 80));
 });
@@ -74,3 +77,5 @@ process.exit(fails === 0 ? 0 : 1);
 
 // SABOTAGE LOG (2026-11-27): 5 mutants of tools/lightingCost.mjs. ALL 5 RED -- a cost not less its base, software never refused, software never detected, the WebGL2
 // timer's labels not read, a variant's query not applied.
+// SABOTAGE LOG (2026-11-28, "the rest" out of the totals): 2 mutants, BOTH RED -- the rest counted in a total, the rest not reported beside it. (The second also turned THE SEA's
+// SwiftShader row red on that run, a row that mutant does not touch: the sea's timer readings on SwiftShader vary load to load, as section 3's note records.)
