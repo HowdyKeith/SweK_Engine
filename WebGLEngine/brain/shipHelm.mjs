@@ -4,7 +4,8 @@
 // is steered the way a sub's tactician steers a boat (brain/subTactics.mjs): at every look it is handed what its own hull sonar hears and answers { heading, speed }. This file
 // is the seat and its first three occupants, HAND-WRITTEN like the subs' scripted drones; a learned or connectome helm takes the same seat later (the contract is the seat).
 //
-//   obs = { t (s), self: { x, y, heading, speed, hp, cls, maxSpeed, charges, ready, length (m: the charges roll off the stern, length / 2 abaft x, y) }, contacts: [{ kind: "torpedo" | "boat", bearing (rad, relative to the bow, the subs'
+//   obs = { t (s), self: { x, y, heading, speed, hp, cls, maxSpeed, charges, ready, length (m: the charges roll off the stern, length / 2 abaft x, y) }, guide? (an escort's: the ship
+//           it screens, { x, y, heading, speed }), contacts: [{ kind: "torpedo" | "boat", bearing (rad, relative to the bow, the subs'
 //           convention), elevation, snr }], echoes: [{ bearing, elevation, range }] (from its own pings, delivered at the next look) }
 //   decide(obs) -> { heading, speed, ping?, drop? }      drop: a depth (m) to set a charge to and roll it off the stern now (physics/mechanics/depthCharge.mjs), if `ready`
 //
@@ -16,7 +17,8 @@
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
 //             pings; with nothing, zigzag -- and it PINGS every `pingEvery` s throughout, evading or searching (an active search: a passive contact on a boat comes too
-//             late, when the boat is already firing). A datum older than `datumLife` s is forgotten
+//             late, when the boat is already firing). A datum older than `datumLife` s is forgotten. Given `station` [ahead, abeam] and a guide (a convoy's escort), it keeps
+//             that station instead of zigzagging when it has nothing to hunt (stationOf)
 //             (2026-11-28, "why the hunting destroyer is weak"): THE CHARGES ROLL OFF THE STERN, so it drops when its STERN (half its `length` abaft) is within dropRadius;
 //             within runIn + half a hull it LOCKS ITS HEADING and runs straight over the datum (chasing the bearing to the end turned the hull about as the centre passed, and
 //             the stern never did); and it combs a torpedo for huntEvadeTime (30 s), not evade's 60 -- chosen on seeds 9-24, which no gate flies (the gate's 1-8 too: 60 s
@@ -32,6 +34,16 @@ export function datumOf(self, e) {
     return { x: self.x + Math.cos(abs) * h, y: self.y - Math.sin(abs) * h, depth: SONAR_DEPTH - e.range * Math.sin(e.elevation) };
 }
 const wrap = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+/** STATION-KEEPING (2026-11-28, the convoy): the order that brings a ship at `self` to `station` [ahead, abeam to starboard] metres of its guide { x, y, heading, speed }:
+ *  more than STATION_SLACK off, steer for the station point at the guide's speed plus what closes it (STATION_GAIN per metre, within 0.4 .. self.maxSpeed); within it, the
+ *  guide's heading and speed, trimmed by how far ahead or astern of the point it is. Pure. */
+export const STATION_SLACK = 40, STATION_GAIN = 0.02;
+export function stationOf(self, guide, station) {
+    const f = [Math.cos(guide.heading), -Math.sin(guide.heading)], r = [-Math.sin(guide.heading), -Math.cos(guide.heading)];
+    const px = guide.x + f[0] * station[0] + r[0] * station[1], py = guide.y + f[1] * station[0] + r[1] * station[1], dx = px - self.x, dy = py - self.y, d = Math.hypot(dx, dy);
+    const along = dx * f[0] + dy * f[1], speed = Math.min(self.maxSpeed, Math.max(0.4, guide.speed + STATION_GAIN * (d > STATION_SLACK ? d : along)));
+    return { heading: d > STATION_SLACK ? Math.atan2(-dy, dx) : guide.heading, speed };
+}
 
 /** A helm of kind `kind` on base course `base` (rad). Returns decide(obs). */
 export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
@@ -67,6 +79,7 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
             }
             const boat = (obs.contacts || []).filter((c) => c.kind === "boat").sort((a, b) => b.snr - a.snr)[0];
             if (boat) return { heading: wrap(s.heading + boat.bearing), speed: cruise, ping };
+            if (P.station && obs.guide) return { ...stationOf(s, obs.guide, P.station), ping };   // an escort with nothing to hunt keeps its station on the ship it screens
             const legNo = Math.floor(obs.t / P.leg);
             return { heading: wrap(base + (legNo % 2 === 0 ? P.angle : -P.angle)), speed: cruise, ping };   // searching: the zigzag, pinging
         }

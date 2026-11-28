@@ -11,6 +11,7 @@
 //            contact steered onto at cruise with pings; a datum older than 40 s forgotten
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as H from "./shipHelm.mjs";
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
@@ -68,6 +69,24 @@ const hs = (t, o = {}) => ({ x: 0, y: 0, heading: 0, speed: 3, hp: 300, cls: "de
     const others = ["steady", "zigzag", "evade"].every((k) => { const h = H.makeHelm(k, { base: 0 }); for (let t = 0; t <= 60; t += 0.5) if (h({ t, self: hs(t), contacts: t > 20 ? torp : [], echoes: [] }).ping) return false; return true; });
     ok("!! AN ACTIVE SEARCH: the hunter pings every pingEvery (6) s -- at 0, 6, 12 ... 60 and never between; no other helm ever pings", JSON.stringify(pings) === JSON.stringify([0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60]) && others, pings.join(" "));
 }
+console.log("4. STATION-KEEPING (the convoy's escort)");
+{
+    // a guide steady at 1.8 m/s heading 0.4; an escort started 763 m off its station, flown 500 s by stationOf (it closes at some 3.4 m/s, then on the gain's exponential) through physics/mechanics/surfaceShip.mjs
+    const g0 = { x: 0, y: 0, heading: 0.4, speed: 1.8 }, st = [150, 150];
+    let guide = SH.createShip({ cls: "freighter", pos: [0, 0], heading: 0.4, speed: 1.8 }), esc = SH.createShip({ cls: "corvette", pos: [-500, 300], heading: 2, speed: 2 });
+    const pointOf = (gd) => { const f = [Math.cos(gd.heading), -Math.sin(gd.heading)], r = [-Math.sin(gd.heading), -Math.cos(gd.heading)]; return [gd.pos[0] + f[0] * st[0] + r[0] * st[1], gd.pos[1] + f[1] * st[0] + r[1] * st[1]]; };
+    let worstLate = 0, cmd = null;
+    for (let i = 0; i < 500 * 30; i++) {
+        if (i % 15 === 0) { const o = H.stationOf({ x: esc.pos[0], y: esc.pos[1], heading: esc.heading, speed: esc.speed, maxSpeed: SH.SHIP_CLASSES.corvette.maxSpeed }, { x: guide.pos[0], y: guide.pos[1], heading: guide.heading, speed: guide.speed }, st); cmd = o; }
+        guide = SH.stepShip(guide, { heading: 0.4, speed: 1.8 }); esc = SH.stepShip(esc, cmd);
+        if (i > 400 * 30) { const p = pointOf(guide); worstLate = Math.max(worstLate, Math.hypot(esc.pos[0] - p[0], esc.pos[1] - p[1])); }
+    }
+    ok("!! AN ESCORT 763 m OFF ITS STATION REACHES IT AND HOLDS IT: over the last 100 s of 500 never more than STATION_SLACK (40 m) from the point 150 m ahead and 150 m to starboard of its guide", worstLate <= H.STATION_SLACK, `worst ${worstLate.toFixed(1)} m`);
+    const far = H.stationOf({ x: 0, y: 0, maxSpeed: 5 }, g0, st), on = (() => { const f = [Math.cos(0.4), -Math.sin(0.4)], r = [-Math.sin(0.4), -Math.cos(0.4)]; return H.stationOf({ x: f[0] * 150 + r[0] * 150 + f[0] * 20, y: f[1] * 150 + r[1] * 150 + f[1] * 20, maxSpeed: 5 }, g0, st); })();
+    ok("!! FAR OFF IT STEERS FOR THE POINT, faster than the guide; ON STATION (20 m ahead of the point) it takes the guide's heading, a little slower", Math.abs(far.speed - Math.min(5, 1.8 + H.STATION_GAIN * 212.13)) < 0.01 && near(on.heading, 0.4) && on.speed < 1.8 && on.speed > 1.2, `far ${far.speed.toFixed(2)} m/s, on station ${on.heading.toFixed(3)} rad ${on.speed.toFixed(2)} m/s`);
+    const hS = H.makeHelm("hunter", { base: 0, station: st }), idle = hS({ t: 0, self: { ...hs(0), x: 0, y: 0 }, contacts: [], echoes: [], guide: g0 }), hZ = H.makeHelm("hunter", { base: 0 }), zig = hZ({ t: 0, self: hs(0), contacts: [], echoes: [], guide: g0 });
+    ok("!! A HUNTER GIVEN A STATION AND A GUIDE KEEPS STATION WHEN IT HAS NOTHING TO HUNT (still pinging); without a station it zigzags as before", near(idle.heading, far.heading) && idle.ping === true && near(zig.heading, 0.6), `${idle.heading.toFixed(3)} / ${zig.heading.toFixed(3)}`);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
@@ -76,3 +95,4 @@ process.exit(fails === 0 ? 0 : 1);
 // ignored, drops at any range; a hunter that NEVER PINGS (after its first) was GREEN, the passive-contact row seeing only the ping at t = 0 -- now red by the active-search row.
 // SABOTAGE LOG (2026-11-28, the stern, the run, the comb): 5 mutants. ALL 5 RED -- dropping from the centre, no run lock, a run never released, the hunter combing 60 s, the
 // stern put ahead of the centre.
+// SABOTAGE LOG (2026-11-28, station-keeping): 2 mutants, BOTH RED -- the station put to port, a hunter ignoring its station.

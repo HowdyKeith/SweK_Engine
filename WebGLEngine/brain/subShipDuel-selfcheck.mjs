@@ -7,6 +7,7 @@
 //   2  THE DUEL       deterministic; the hand tactician of brain/subTactics.mjs, unchanged, hunts a ship as it hunts a boat -- it sinks a steady freighter on most seeds;
 //                     NO TORPEDO IS EVER LOST AT ITS CEILING against any class (the surface rule)
 //   3  THE HELM MATTERS  on the same seeds the evading destroyer (it turns on hearing a torpedo) is sunk less often than the zigzagging one, at most 2 of 8; the score is the duel formula (damage / hp, +0.5 for a kill)
+//   5  THE CONVOY    the escort starts on station on the sub's side; the duel reports both ships; a hunting corvette escort keeps the freighter afloat (at most 2 of 8)
 //   4  THE DEPTH CHARGES  the hunting corvette sinks the armed sub on 3 of 8 or more and a sub that never fires on 6 of 8 or more; every blast does depthCharge's damage at its
 //                     distance; at most CHARGES a duel, spaced by the reload; the score loses what the sub takes. Only the hunter drops
 // SABOTAGE LOG: see the bottom of this file.
@@ -63,6 +64,30 @@ console.log("4. THE DEPTH CHARGES (the hunter)");
     const k = armed.find((x) => x.subFate === "sunk") || armed[0], Ck = SH.SHIP_CLASSES.corvette, sunkShip = k.winner === "sub";
     ok("!! THE SCORE LOSES WHAT THE SUB TAKES: damage dealt / ship hp - damage taken / 100, +0.5 for a kill, -0.5 for being sunk", Math.abs(k.score - ((Ck.hp - k.shipHp) / Ck.hp - k.taken / 100 + (sunkShip ? 0.5 : 0) - (k.subFate === "sunk" ? 0.5 : 0) + (sunkShip && k.subFate !== "sunk" ? 0.5 * (1 - k.ticks / Math.round(D.SECONDS / D.DT)) : 0))) < 1e-9 && k.taken > 0, k.score.toFixed(4));
 }
+console.log("5. THE CONVOY (a freighter and its escort)");
+{
+    const conv = (s, esc) => D.scenario(s, { cls: "freighter", helm: "zigzag", ...(esc ? { escort: { cls: esc, helm: "hunter" } } : {}) });
+    const a = conv(3, null), b = conv(3, "corvette"), e = b.escort, f = SH.forwardOf(b.ship.heading), r = [-Math.sin(b.ship.heading), -Math.cos(b.ship.heading)];
+    const rel = [e.pos[0] - b.ship.pos[0], e.pos[1] - b.ship.pos[1]], ahead = rel[0] * f[0] + rel[1] * f[1], abeam = rel[0] * r[0] + rel[1] * r[1], subSide = -(b.ship.pos[0] * r[0] + b.ship.pos[1] * r[1]);
+    ok("!! THE ESCORT STARTS ON STATION: 150 m ahead of the freighter and 150 m abeam ON THE SUB'S SIDE of the lane, at its speed; the freighter's own start is the single ship's", JSON.stringify(a.ship) === JSON.stringify(b.ship) && Math.abs(ahead - 150) < 1e-6 && Math.abs(Math.abs(abeam) - 150) < 1e-6 && Math.sign(abeam) === Math.sign(subSide) && e.speed === b.ship.speed, `${ahead.toFixed(1)} ahead, ${abeam.toFixed(1)} abeam (the sub's side ${Math.sign(subSide) > 0 ? "starboard" : "port"})`);
+    const x = D.duel(side(), conv(4, "corvette")), y = D.duel(side(), conv(4, "corvette"));
+    ok("!! DETERMINISTIC, AND THE CONVOY IS REPORTED: two ships, the target and its escort, each with its hit points; the escort's events name it", JSON.stringify(x.events) === JSON.stringify(y.events) && x.ships.length === 2 && x.ships[0].role === "target" && x.ships[1].role === "escort" && x.events.filter((ev) => ev.type === "shipPing").every((ev) => ev.ship === 3), `${x.ships.map((q) => `${q.role} ${q.cls} ${q.hp}`).join(", ")}`);
+    const alone = SEEDS.map((s) => D.duel(side(), conv(s, null))), guarded = SEEDS.map((s) => D.duel(side(), conv(s, "corvette")));
+    const sunkF = (rs) => rs.filter((q) => q.winner === "sub").length, lostSub = (rs) => rs.filter((q) => q.subFate === "sunk").length;
+    // (2026-11-28, rows added when four of the convoy's mutants came back green) an escort that does NOT hunt (steady) is the nearer hull: the sub's torpedoes find it
+    const sponge = D.duel(side(), D.scenario(1, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "steady" } })), eLoss = sponge.events.find((ev) => ev.type === "loss" && ev.ship === 3);
+    const hitsOn = (id) => sponge.events.filter((ev) => ev.type === "hit" && ev.ship === id).reduce((q, ev) => q + ev.damage, 0);
+    ok("!! A STEADY ESCORT DRAWS THE TORPEDOES AND IS SUNK -- AND THE DUEL GOES ON (the freighter is the target): the hits land on the hull they struck, each ship's hit points are what its own hits took", eLoss && sponge.ticks > eLoss.tick + 30 && sponge.ships[1].hp === 0 && sponge.ships[0].alive && Math.abs(SH.SHIP_CLASSES.freighter.hp - sponge.ships[0].hp - hitsOn(2)) < 1e-9 && Math.abs(SH.SHIP_CLASSES.corvette.hp - hitsOn(3)) <= 1e-9 + Math.max(0, hitsOn(3) - SH.SHIP_CLASSES.corvette.hp), `escort sunk at tick ${eLoss && eLoss.tick}, the duel ran to ${sponge.ticks}; freighter ${sponge.ships[0].hp} hp`);
+    const guides = [], tr = [], inner = (await import("./shipHelm.mjs")).makeHelm("hunter", { base: conv(4, "corvette").escort.heading, station: conv(4, "corvette").escort.station });
+    D.duel(side(), conv(4, "corvette"), { trace: tr, escortHelm: (o) => { guides.push({ t: o.t, g: o.guide }); return inner(o); } });
+    const gOk = guides.length > 50 && guides.every(({ t, g }) => { const row = tr[Math.round((t * 30 - 7) / 6)] || tr[Math.floor(t * 30 / 6)]; return g && row && Math.hypot(g.x - row.ships[0].x, g.y - row.ships[0].y) < 6; });
+    ok("!! THE ESCORT'S HELM IS SHOWN ITS GUIDE, THE TARGET, at every look (within the 6 ticks between trace rows of where the target is)", gOk, `${guides.length} looks`);
+    const tt = TA.makeTactician(), looks = [], tr2 = []; D.duel({ tactics: (o) => { looks.push({ t: o.t, self: o.self, contacts: o.contacts.slice() }); return tt(o); }, pilot: AS.pilot() }, D.scenario(2, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "steady" } }), { trace: tr2 });
+    const wr = (q) => Math.atan2(Math.sin(q), Math.cos(q)), errs = looks.filter((L) => L.contacts.length === 2 && tr2[Math.round(L.t * 30 / 6)]?.ships).map((L) => { const row = tr2[Math.round(L.t * 30 / 6)]; return row.ships.map((q, k) => wr(L.contacts[k].bearing - wr(Math.atan2(-(q.y - L.self.y), q.x - L.self.x) - L.self.heading))); });
+    const mn = [0, 1].map((k) => errs.reduce((q, e) => q + e[k], 0) / errs.length), cv = errs.reduce((q, e) => q + (e[0] - mn[0]) * (e[1] - mn[1]), 0) / errs.length, sdv = [0, 1].map((k) => Math.sqrt(errs.reduce((q, e) => q + (e[k] - mn[k]) ** 2, 0) / errs.length)), corr = cv / sdv[0] / sdv[1];
+    ok("!! EACH SHIP HAS ITS OWN SONAR LUCK: the sub's bearing errors on the two ships are uncorrelated (|r| under 0.3; on shared channels it was 0.97)", errs.length > 100 && Math.abs(corr) < 0.3, `${errs.length} looks hearing both, r ${corr.toFixed(3)}`);
+    ok("!! THE ESCORT GUARDS: the hand tactician sinks a zigzagging freighter alone on 6 of 8 or more, escorted by a hunting corvette on at most 2 -- and is sunk itself on 3 or more", sunkF(alone) >= 6 && sunkF(guarded) <= 2 && lostSub(guarded) >= 3, `alone ${sunkF(alone)} of 8; escorted ${sunkF(guarded)} of 8, the sub lost on ${lostSub(guarded)}`);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
@@ -74,3 +99,6 @@ process.exit(fails === 0 ? 0 : 1);
 // by a greedy helm that asks for a charge at every look and must get exactly CHARGES.
 // SABOTAGE LOG (2026-11-28, the hull's length): the duel not telling the helm its length was GREEN (the hunter dropped from its centre and still passed) -- now red by the row
 // that every class's helm is told its length.
+// SABOTAGE LOG (2026-11-28, the convoy): 8 mutants. 4 RED at first -- the escort on the far side of the lane, the escort not a torpedo target, its events not named, its
+// charges harmless; 4 GREEN -- the escort given no guide, a hit credited to the wrong ship, the two ships sharing sonar channels, the duel ending when the escort sank -- now
+// red by the steady escort's row (it draws the torpedoes and is sunk, and the duel goes on), the guide row, and the sonar-luck row (r 0.011 apart, 0.97 shared).
