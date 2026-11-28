@@ -9,6 +9,9 @@
 //   2  THE FLYING               a held record's four numbers are each its own flight in the 26-type scene
 //   3  THE RECORDS              DEV and its choice, both held sets, W and V on each, the both-sets rule (NOT REPRODUCED), V not read at the old setting; the broken sets
 //   4  THE COMMAND              it is this round's; DEV once, HELD only at a committed choice; no flight of the round's, no process
+//   5  THE VERDICT              the DEV and HELD files by their hashes; the choice and the 15 means; W and V on each set and both; HOME16 draw 9 re-flown on HELD-B to the bit (about two minutes); the note and the backlog say it
+// VERDICT SABOTAGES (2026-11-28, after the reading): V1 the note says V a result 1 | V2 the note's table moves the gap closed 1 | V3 the note drops that the lives carry V 1 |
+//   V4 the backlog row says V reproduced 1 | V5 the re-flight's perfect tally on today's tally 2. Section 4's no-flight rule now covers sections 1 to 4; the verdict may re-fly HOME16 draw 9 alone.
 //
 // SABOTAGED through the byte-safe runner (each restored, sha256 identical):
 //   W1 the choice takes the last of a tie: 1 red
@@ -119,9 +122,32 @@ section(() => {
         /from "\.\/flyTallyWide\.mjs"/.test(csrc) && /if \(have\.some\(\(r\) => r\.kind === "choice"\)\) \{ console\.error\(`\$\{PF\.DEV_RESULTS\} already holds its choice: DEV is flown once`\)/.test(csrc) &&
         /if \(db\.length\) \{ console\.error\(`the DEV file is not ready/.test(csrc) && /for \(const set of \["A", "B"\]\)/.test(csrc) && /\{ kind: "held", g: at\.g, tau: at\.tau \}/.test(csrc) &&
         /\[\["jobA", "HOMEP", String\(PF\.SEEDS\[0\]\)\], \(rec\) => \(\{ kind: "recheck", set: "A", arm: rec\.arm, s: rec\.s, own: rec\.own, chosen: rec\.chosen, old: rec\.old, perfect: rec\.perfect/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyTallyWide-selfcheck.mjs");
-    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S AND LEAVES ITS FILES AS THEY WERE: no devOne, one heldOne on its own 2 lives, no process", !/E\.devOne\(/.test(me) &&
-        [...me.matchAll(/E\.heldOne\(([^)]*)\)/g)].every((m) => /, TWO$/.test(m[1])) && !/import[^;]*child_process/.test(me) && [st(E.RESULTS), st(E.DEV_RESULTS)].join(" ") === before);
+    const me = src("tools/ship/flyTallyWide-selfcheck.mjs"), cut = me.indexOf("console.log(\"\\n5. THE VERDICT"), pre = me.slice(0, cut), post = me.slice(cut);
+    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S BEFORE ITS VERDICT AND LEAVES ITS FILES AS THEY WERE: in sections 1 to 4 no devOne and one heldOne on its own 2 lives; the verdict re-flies one committed fly on HELD-B, HOME16 draw 9, and nothing else; no process",
+        cut > 0 && !/E\.devOne\(/.test(me) && [...pre.matchAll(/E\.heldOne\(([^)]*)\)/g)].every((m) => /, TWO$/.test(m[1])) && J([...post.matchAll(/E\.heldOne\(([^)]*)\)/g)].map((m) => m[1])) === J(['"HOME16", 9, F, { g: R.at.g, tau: R.at.tau }, "B"']) && !/import[^;]*child_process/.test(me) && [st(E.RESULTS), st(E.DEV_RESULTS)].join(" ") === before);
+});
+
+console.log("\n5. THE VERDICT (DEV committed at 7dce2accd, HELD committed unread at 117824435, then read once; HOME16 draw 9 flown four ways again here on HELD-B, about two minutes)");
+section(() => {
+    const DS = "f93f6e0d9e8ba7569e3cc068398cc837424fc434db7708c419edcbf7bd2ec6df", HS = "505494b05e36798779e76cf2b5c03bfb92b59c27a869baf1aa833c7d95908628";
+    const D = E.fileOf(fs.readFileSync(path.join(ENG, E.DEV_RESULTS))), L = E.fileOf(fs.readFileSync(path.join(ENG, E.RESULTS))), R = E.reading(L.lines, D.lines, F), f4 = (x) => x.toFixed(4);
+    ok("!! THE FILES ARE THE ONES COMMITTED (DEV sha256 f93f6e0d..., 49 records; HELD sha256 505494b0..., 98 records, committed unread); the checks hold", D.sha256 === DS && D.lines.length === 49 && L.sha256 === HS && L.lines.length === 98 && R.checks.length === 0, R.checks.join("; "));
+    ok("!! DEV CHOSE g 2, tau 100, and every larger g found home worse at every tau: the 15 means as the note prints them", R.at.g === 2 && R.at.tau === 100 &&
+        R.at.means.map(f4).join(" ") === "0.6708 0.6660 0.6462 0.6505 0.6377 0.6164 0.6281 0.6014 0.5796 0.5724 0.5341 0.5016 0.5230 0.4885 0.4542");
+    const A = R.sets.A, B = R.sets.B, m = (s) => ["own", "chosen", "old", "perfect"].map((k) => f4(s.means[k])).join(" ") + " " + f4(s.closed);
+    ok("!! W BETTER ON BOTH (47 of 48, p 3.482e-13; 46 of 48, p 8.363e-12): A RESULT. V BETTER ON HELD-A (45 above, 3 below, p 1.313e-10) AND WORSE ON HELD-B (1 above, 47 below, p 3.482e-13): NOT REPRODUCED",
+        R.W === E.WORDS.W[0] && A.W.above === 47 && A.W.p.toExponential(3) === "3.482e-13" && B.W.above === 46 && B.W.p.toExponential(3) === "8.363e-12" && R.V === E.NOT_REPRODUCED &&
+        A.V.word === E.WORDS.V[0] && A.V.above === 45 && A.V.below === 3 && A.V.p.toExponential(3) === "1.313e-10" && B.V.word === E.WORDS.V[1] && B.V.above === 1 && B.V.below === 47 && B.V.p.toExponential(3) === "3.482e-13");
+    ok("the means the note's table prints, and the gap closed on each set", m(A) === "0.6067 0.6415 0.6336 0.9464 0.1025" && m(B) === "0.5960 0.6262 0.6389 0.9510 0.0851");
+    const r9 = L.lines.find((r) => r.kind === "fly" && r.set === "B" && r.arm === "HOME16" && r.s === 9), again = E.heldOne("HOME16", 9, F, { g: R.at.g, tau: R.at.tau }, "B");
+    ok("!! HOME16 draw 9 flown four ways again here on the 200 HELD-B lives at the chosen setting: the record's four numbers to the bit", J(again) === J(r9));
+    const note = src("brain/FLY_TALLY_WIDE_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 9 says it: the files and hashes, the choice and that larger g was worse, the table, both words and which expectations came, and that the lives carry V; the backlog row DONE",
+        /## 9\. The result \(the DEV file committed at 7dce2accd, then the whole HELD file committed unread at 117824435, then read once\)/.test(note) && /sha256 f93f6e0d9e8ba756/.test(note) && /sha256 505494b05e367987/.test(note) &&
+        /\*\*DEV chose g 2, tau 100\.\*\* Every larger g found home worse, at every tau/.test(note) && /\*\*The expectation that DEV would choose g above 2 \(about 60\) did not come\*\*/.test(note) &&
+        ["| HELD-A | 0.6067 | 0.6415 | 0.6336 | 0.9464 | 0.1025 |", "| HELD-B | 0.5960 | 0.6262 | 0.6389 | 0.9510 | 0.0851 |"].every((r) => note.includes(r)) && note.includes("**W: " + E.WORDS.W[0] + "**, on both sets") &&
+        /\*\*V: NOT REPRODUCED\.\*\* HELD-A: \*\*BETTER\*\*/.test(note) && /it is the LIVES/.test(note) &&
+        /\| `fly-tally-wide` \|[^\n]*DONE 2026-11-28[^\n]*W BETTER on both sets \(a result\); V NOT REPRODUCED/.test(back));
 });
 
 console.log(`\nflyTallyWide-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
