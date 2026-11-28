@@ -40,7 +40,7 @@ console.log("2. THE HULL");
     // exactly two laps (2 x 2 pi R / v), sampled evenly: a part lap would pull the samples' centre off the circle's
     let u = SH.createShip({ cls: "destroyer", heading: 0, speed: 5 }); const pts = [], n = Math.round(2 * 2 * Math.PI * C.destroyer.turnRadius / 5 / SH.DT); for (let i = 0; i < n; i++) { u = SH.stepShip(u, { heading: u.heading + 1, speed: 5 }); if (i % 30 === 0) pts.push(u.pos); }
     const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length, rs = pts.map((p) => Math.hypot(p[0] - cx, p[1] - cy)), r = rs.reduce((a, b) => a + b, 0) / rs.length;
-    ok("!! held hard over, it traces a circle of its class's turn radius (300 m for a destroyer, to 1%)", Math.abs(r - C.destroyer.turnRadius) / C.destroyer.turnRadius < 0.01 && Math.max(...rs) - Math.min(...rs) < 6, `radius ${r.toFixed(1)} m`);
+    ok("!! held hard over, it traces a circle of its class's turn radius (80 m for a destroyer, to 1%)", Math.abs(r - C.destroyer.turnRadius) / C.destroyer.turnRadius < 0.01 && Math.max(...rs) - Math.min(...rs) < 2, `radius ${r.toFixed(1)} m`);
     let v = SH.createShip({ cls: "freighter", speed: 0 }); for (let i = 0; i < 30; i++) v = SH.stepShip(v, { speed: 99 });
     let w = v; for (let i = 0; i < 30 * 200; i++) w = SH.stepShip(w, { speed: 99 });
     ok("!! speed changes at the class's accel (1 s: 0.05 m/s for a freighter) and stops at its top speed", Math.abs(v.speed - C.freighter.accel * 30 * SH.DT) < 1e-9 && Math.abs(w.speed - C.freighter.maxSpeed) < 1e-9, `${v.speed.toFixed(4)}, then ${w.speed}`);

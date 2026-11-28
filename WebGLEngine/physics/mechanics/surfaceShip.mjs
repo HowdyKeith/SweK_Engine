@@ -7,7 +7,10 @@
 //   THE HULL     a point on the surface with a heading and a speed (no roll, no pitch, no sea: said plainly), steered at most speed / turnRadius rad/s (a ship turns on a radius, so
 //                it turns slowly when slow and never on the spot) and sped up or slowed at `accel`; its length, beam and DRAFT come from its class
 //   THE SPEEDS   SCALED TO THIS ARENA, NOT TO REAL KNOTS: the arena's torpedo cruises at 6.5 m/s (physics/mechanics/subTorpedo.mjs, sized for boats of 4.5 m/s), so every class
-//                here is slower than it -- a real destroyer's 15 m/s would outrun every torpedo in the tank and nothing could be learned. The ratios between classes are kept
+//                here is slower than it -- a real destroyer's 15 m/s would outrun every torpedo in the tank and nothing could be learned. The ratios between classes are kept.
+//                THE TURN RADII ARE SCALED WITH THEM, by the square of the speed (a hull's turning circle at a given rudder grows as v^2): at some 0.4 of real speed, some 0.15
+//                of a real radius -- destroyer 80 m, corvette 60 m, freighter 150 m. Left at full size (the first version: 300, 220, 420 m) a destroyer at 6 m/s took 2.5
+//                minutes to reverse, and a hunter overran every datum it had (found 2026-11-28 when the depth charges were added)
 //   THE NOISE    louder than a boat: the sub's source level at the same speed (subSonar.sourceLevel) plus the class's `slExtra` dB (big machinery, big screws); heard from the
 //                screws' depth, 3 m down
 //   THE TARGET   THE SURFACE RULE, DECIDED (2026-11-28): a torpedo is lost above 3 m (subTorpedo minDepth) and fuses within 8 m, so a ship is offered to it as THREE KEEL POINTS --
@@ -24,9 +27,9 @@ import { TORPEDO } from "./subTorpedo.mjs";
 
 export const DT = 1 / 30;
 export const SHIP_CLASSES = Object.freeze({
-    freighter: Object.freeze({ length: 140, beam: 20, draft: 8, maxSpeed: 3.0, accel: 0.05, turnRadius: 420, hp: 400, slExtra: 20 }),
-    corvette: Object.freeze({ length: 80, beam: 10, draft: 3.6, maxSpeed: 5.2, accel: 0.12, turnRadius: 220, hp: 220, slExtra: 14 }),
-    destroyer: Object.freeze({ length: 115, beam: 12, draft: 4.6, maxSpeed: 6.0, accel: 0.1, turnRadius: 300, hp: 300, slExtra: 16 }),
+    freighter: Object.freeze({ length: 140, beam: 20, draft: 8, maxSpeed: 3.0, accel: 0.05, turnRadius: 150, hp: 400, slExtra: 20 }),
+    corvette: Object.freeze({ length: 80, beam: 10, draft: 3.6, maxSpeed: 5.2, accel: 0.12, turnRadius: 60, hp: 220, slExtra: 14 }),
+    destroyer: Object.freeze({ length: 115, beam: 12, draft: 4.6, maxSpeed: 6.0, accel: 0.1, turnRadius: 80, hp: 300, slExtra: 16 }),
 });
 export const KEEL_FRACTION = 0.7, SCREW_DEPTH = 3, MIN_TURN_SPEED = 0.6, BELOW_CEILING = 0.5;
 /** The depth (m, positive down) a ship is offered to a torpedo at: KEEL_FRACTION of its draft, but never above the torpedo's ceiling plus BELOW_CEILING (see THE TARGET). */

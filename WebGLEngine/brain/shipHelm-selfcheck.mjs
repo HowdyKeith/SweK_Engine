@@ -7,6 +7,8 @@
 //   steady   its base course at cruise (60% of top), whatever it hears
 //   zigzag   legs of 60 s, 0.6 rad either side of the base course, at cruise
 //   evade    zigzag until a torpedo is heard; then the torpedo put astern (its heading plus the torpedo's bearing plus pi) at full speed for 60 s; then back to zigzag
+//   hunter   (2026-11-28) the evader's torpedo rule; a datum from each echo, run over at full speed, a charge set to its depth whenever within 40 m and ready; a passive
+//            contact steered onto at cruise with pings; a datum older than 40 s forgotten
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import * as H from "./shipHelm.mjs";
@@ -26,8 +28,36 @@ const ev = H.makeHelm("evade", { base: 0 }), before = ev({ t: 10, self: self(10)
 ok("!! EVADE: zigzag while it hears no torpedo (a boat is not one)", near(before.heading, 0.6) && near(before.speed, 3.6));
 ok("!! ON A TORPEDO: the torpedo put astern -- its heading plus the bearing plus pi -- at full speed, held 60 s even when it is heard no more; then zigzag again", near(at.heading, wrap(0.3 + 0.5 + Math.PI)) && near(at.speed, 6) && near(still.heading, at.heading) && near(still.speed, 6) && near(after.heading, -0.6) && near(after.speed, 3.6), `${at.heading.toFixed(3)} at ${at.speed}; at 70 s ${still.heading.toFixed(3)}; at 81 s ${after.heading.toFixed(3)}`);
 let refused = false; try { H.makeHelm("ram"); } catch { refused = true; }
-ok("!! an unknown helm is refused; the seat lists its three", refused && H.HELMS.join() === "steady,zigzag,evade");
+ok("!! an unknown helm is refused; the seat lists its four", refused && H.HELMS.join() === "steady,zigzag,evade,hunter");
+
+// HUNTER (2026-11-28): the datum from an echo, the run over it, the pattern, the pings, and the torpedo rule first
+const hs = (t, o = {}) => ({ x: 0, y: 0, heading: 0, speed: 3, hp: 300, cls: "destroyer", maxSpeed: 6, charges: 20, ready: true, ...o });
+{
+    // an echo dead ahead, 100 m off, 0.3 rad down: the boat is 95.5 m ahead along +x and 3 + 29.6 m down
+    const d = H.datumOf(hs(0), { bearing: 0, elevation: -0.3, range: 100 });
+    ok("!! THE DATUM: an echo's bearing, elevation and range from the hull sonar (3 m down) give the boat's place and depth", near(d.x, 100 * Math.cos(0.3)) && near(d.y, 0) && near(d.depth, 3 + 100 * Math.sin(0.3)), JSON.stringify(d));
+    const d2 = H.datumOf(hs(0, { heading: 0.5 }), { bearing: Math.PI / 2 - 0.5, elevation: 0, range: 50 });
+    ok("!! ...in the arena's convention: a bearing a quarter turn to starboard of north-of-x lands at -y", near(d2.x, 50 * Math.cos(Math.PI / 2)) && near(d2.y, -50), JSON.stringify(d2));
+    const hu = H.makeHelm("hunter", { base: 0 });
+    const far = hu({ t: 0, self: hs(0), contacts: [], echoes: [{ bearing: 0.4, elevation: -0.2, range: 300 }] });
+    ok("!! A FRESH ECHO: it turns onto the datum at full speed, pinging, and drops nothing while the datum is far", near(far.heading, 0.4) && near(far.speed, 6) && far.ping === true && far.drop === undefined, JSON.stringify(far));
+    const over = hu({ t: 2, self: hs(2, { x: 300 * Math.cos(0.2) * Math.cos(0.4) - 20, y: -300 * Math.cos(0.2) * Math.sin(0.4) }), contacts: [], echoes: [] });
+    ok("!! OVER THE DATUM (within 40 m) WITH A CHARGE READY: it drops one set to the datum's depth; the ping waits its 6 s", Number.isFinite(over.drop) && near(over.drop, 3 + 300 * Math.sin(0.2)) && over.ping === false, JSON.stringify(over));
+    const notReady = hu({ t: 3, self: hs(3, { x: over.heading * 0 + 300 * Math.cos(0.2) * Math.cos(0.4) - 20, y: -300 * Math.cos(0.2) * Math.sin(0.4), ready: false }), contacts: [], echoes: [] });
+    ok("!! ...and none when no charge is ready", notReady.drop === undefined);
+    const forgot = hu({ t: 60, self: hs(60), contacts: [], echoes: [] });
+    ok("!! A DATUM 40 s OLD IS FORGOTTEN: back to the zigzag", near(forgot.heading, -0.6) && forgot.drop === undefined, JSON.stringify(forgot));
+    const h2 = H.makeHelm("hunter", { base: 0 }), pas = h2({ t: 0, self: hs(0, { heading: 0.2 }), contacts: [{ kind: "boat", bearing: -0.5, snr: 12 }], echoes: [] });
+    ok("!! A PASSIVE CONTACT ONLY: onto its bearing at cruise, pinging for a range", near(pas.heading, -0.3) && near(pas.speed, 3.6) && pas.ping === true);
+    const h3 = H.makeHelm("hunter", { base: 0 }), tp = h3({ t: 0, self: hs(0, { heading: 0.3 }), contacts: torp, echoes: [{ bearing: 0, elevation: -0.2, range: 30 }] });
+    ok("!! A TORPEDO FIRST: the hunter combs it like the evader, even with a datum under it", near(tp.heading, wrap(0.3 + 0.5 + Math.PI)) && near(tp.speed, 6) && tp.drop === undefined);
+    const h4 = H.makeHelm("hunter", { base: 0 }), pings = []; for (let t = 0; t <= 60; t += 0.5) if (h4({ t, self: hs(t), contacts: [], echoes: [] }).ping === true) pings.push(t);
+    const others = ["steady", "zigzag", "evade"].every((k) => { const h = H.makeHelm(k, { base: 0 }); for (let t = 0; t <= 60; t += 0.5) if (h({ t, self: hs(t), contacts: t > 20 ? torp : [], echoes: [] }).ping) return false; return true; });
+    ok("!! AN ACTIVE SEARCH: the hunter pings every pingEvery (6) s -- at 0, 6, 12 ... 60 and never between; no other helm ever pings", JSON.stringify(pings) === JSON.stringify([0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60]) && others, pings.join(" "));
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
 // SABOTAGE LOG (2026-11-28): 4 mutants. ALL 4 RED -- evade turning toward the torpedo, evade not held, at cruise, zigzag legs that never alternate.
+// SABOTAGE LOG (2026-11-28, the hunter): 8 mutants. 7 RED at first -- never drops, drops when not ready, the datum's depth or y sign flipped, a datum never forgotten, torpedoes
+// ignored, drops at any range; a hunter that NEVER PINGS (after its first) was GREEN, the passive-contact row seeing only the ping at t = 0 -- now red by the active-search row.
