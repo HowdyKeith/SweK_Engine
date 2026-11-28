@@ -15,7 +15,7 @@
 //
 // It writes ONE JSON report (by default render/lighting-cost-<box>-<UTC stamp>.json; never overwrites) and prints a table. A software adapter or renderer is refused --
 // its times are a CPU's -- unless --allow-software (the gate's), and then the report says first that it measures no graphics card.
-// Held by tools/ship/lightingCost-selfcheck.mjs. The rig's commands: docs/RIG_RUNS_2026-11-27.md.
+// Held by tools/ship/lightingCost-selfcheck.mjs. The rig's commands: docs/RIG_RUNS_2026-11-27.md, and docs/RIG_RUNS_2026-11-28.md (the rerun with gpu.half).
 "use strict";
 import fs from "node:fs";
 import http from "node:http";
