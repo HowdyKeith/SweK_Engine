@@ -1,0 +1,587 @@
+{
+ "tool": "tools/lightingCost.mjs",
+ "when": "2026-11-28T20:57:14.408Z",
+ "box": "win32-x64-8c-8gb-fe8d9a",
+ "platform": "win32",
+ "launchArgs": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11"
+ ],
+ "size": [
+  1920,
+  1080
+ ],
+ "seconds": 4,
+ "software": false,
+ "adapters": [
+  "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "intel gen-9"
+ ],
+ "rows": [
+  {
+   "id": "gl.lit",
+   "page": "lights-demo.html",
+   "query": "",
+   "backend": "webgl2",
+   "base": null,
+   "feature": "clustered lights, shadow atlas, sun cascades, cookie",
+   "gpu": {
+    "the rest": 0.48941199999999996,
+    "shadows": 0.6996568461538462,
+    "lit": 45.344522999999995
+   },
+   "samples": 13,
+   "timer": "on",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 40.42424242424242,
+   "frames": 99
+  },
+  {
+   "id": "gl.soft",
+   "page": "lights-demo.html",
+   "query": "&soft=1",
+   "backend": "webgl2",
+   "base": "gl.lit",
+   "feature": "soft shadows (PCSS, 16 + 16 taps)",
+   "gpu": {
+    "the rest": 0.24221618181818183,
+    "shadows": 0.5356412727272727,
+    "lit": 64.61802899999999
+   },
+   "samples": 11,
+   "timer": "on",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 46.748837210411246,
+   "frames": 86
+  },
+  {
+   "id": "gl.fog",
+   "page": "lights-demo.html",
+   "query": "&fog=1&shafts=0",
+   "backend": "webgl2",
+   "base": "gl.lit",
+   "feature": "fog, no shadows in it (48 steps)",
+   "gpu": {
+    "the rest": 0.3175218421052632,
+    "shadows": 0.6363564210526316,
+    "lit": 39.78180978947369,
+    "fog": 12.432892736842106
+   },
+   "samples": 19,
+   "timer": "on",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 42.125263158898605,
+   "frames": 95
+  },
+  {
+   "id": "gl.shafts",
+   "page": "lights-demo.html",
+   "query": "&fog=1&spots=0",
+   "backend": "webgl2",
+   "base": "gl.fog",
+   "feature": "the moon's shafts (a cascade lookup a step)",
+   "gpu": {
+    "the rest": 0.2709945,
+    "shadows": 0.7068924999999999,
+    "lit": 37.7758275,
+    "fog": 168.70699125000002
+   },
+   "samples": 4,
+   "timer": "on",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 94.7069767464039,
+   "frames": 43
+  },
+  {
+   "id": "gl.beams",
+   "page": "lights-demo.html",
+   "query": "&fog=1",
+   "backend": "webgl2",
+   "base": "gl.shafts",
+   "feature": "two spot lights' beams (each a lookup a step)",
+   "gpu": {
+    "the rest": 0.27346699999999996,
+    "shadows": 1.083551,
+    "lit": 40.32597666666666,
+    "fog": 316.6782886666667
+   },
+   "samples": 3,
+   "timer": "on",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 117.67647058823529,
+   "frames": 34
+  },
+  {
+   "id": "gpu.lit",
+   "page": "lights-gpu.html",
+   "query": "",
+   "backend": "webgpu",
+   "base": null,
+   "feature": "clustered lights, shadow atlas, sun cascades, cookie",
+   "gpu": {
+    "shadows": 0.2971868852459016,
+    "lit": 40.20610000000003
+   },
+   "samples": 61,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 52.1844155881312,
+   "frames": 77
+  },
+  {
+   "id": "gpu.soft",
+   "page": "lights-gpu.html",
+   "query": "&soft=1",
+   "backend": "webgpu",
+   "base": "gpu.lit",
+   "feature": "soft shadows (PCSS, 16 + 16 taps)",
+   "gpu": {
+    "shadows": 0.28905166666666665,
+    "lit": 55.122668333333294
+   },
+   "samples": 60,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 54.067567567567565,
+   "frames": 74
+  },
+  {
+   "id": "gpu.fog",
+   "page": "lights-gpu.html",
+   "query": "&fog=1&shafts=0",
+   "backend": "webgpu",
+   "base": "gpu.lit",
+   "feature": "fog, no shadows in it (48 steps)",
+   "gpu": {
+    "shadows": 0.4463350877192982,
+    "lit": 54.22672105263161,
+    "fog": 5.380149122807018
+   },
+   "samples": 57,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 56.35774648021644,
+   "frames": 71
+  },
+  {
+   "id": "gpu.shafts",
+   "page": "lights-gpu.html",
+   "query": "&fog=1&spots=0",
+   "backend": "webgpu",
+   "base": "gpu.fog",
+   "feature": "the moon's shafts (a cascade lookup a step)",
+   "gpu": {
+    "shadows": 0.35883999999999994,
+    "lit": 45.09212,
+    "fog": 182.56044666666668
+   },
+   "samples": 15,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 153.90000000366797,
+   "frames": 26
+  },
+  {
+   "id": "gpu.beams",
+   "page": "lights-gpu.html",
+   "query": "&fog=1",
+   "backend": "webgpu",
+   "base": "gpu.shafts",
+   "feature": "two spot lights' beams (each a lookup a step)",
+   "gpu": {
+    "shadows": 0.3715000000000001,
+    "lit": 43.577809090909085,
+    "fog": 320.15842727272735
+   },
+   "samples": 11,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 166.75833332538605,
+   "frames": 24
+  },
+  {
+   "id": "flight.lit",
+   "page": "flight-gpu.html",
+   "query": "&lights=1",
+   "backend": "webgpu",
+   "base": null,
+   "feature": "the flight page lit: shots and flashes as clustered lights, sun cascades",
+   "gpu": {
+    "shadows": 0.019922680412371135,
+    "scene": 0.7355865979381442
+   },
+   "samples": 97,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 24.877018632355686,
+   "frames": 161
+  },
+  {
+   "id": "flight.fog",
+   "page": "flight-gpu.html",
+   "query": "&lights=1&fog=1&shafts=0",
+   "backend": "webgpu",
+   "base": "flight.lit",
+   "feature": "its haze (16 steps)",
+   "gpu": {
+    "shadows": 0.021268181818181825,
+    "scene": 0.9054,
+    "fog": 3.7454507575757585
+   },
+   "samples": 132,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 19.627804877118365,
+   "frames": 205
+  },
+  {
+   "id": "flight.shafts",
+   "page": "flight-gpu.html",
+   "query": "&lights=1&fog=1&glow=0",
+   "backend": "webgpu",
+   "base": "flight.fog",
+   "feature": "the sun's shafts between the ships",
+   "gpu": {
+    "shadows": 0.14859666666666668,
+    "scene": 0.7640733333333335,
+    "fog": 50.48616833333333
+   },
+   "samples": 60,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 53.46666666666667,
+   "frames": 75
+  },
+  {
+   "id": "flight.glow",
+   "page": "flight-gpu.html",
+   "query": "&lights=1&fog=1",
+   "backend": "webgpu",
+   "base": "flight.shafts",
+   "feature": "the flashes and shots glowing in the haze (up to 16 lights a step)",
+   "gpu": {
+    "shadows": 0.020281428571428554,
+    "scene": 0.6837757142857139,
+    "fog": 45.12945714285714
+   },
+   "samples": 70,
+   "timer": "on",
+   "adapter": "intel gen-9",
+   "software": false,
+   "frameMs": 50.65063291259959,
+   "frames": 79
+  },
+  {
+   "id": "sea.plain",
+   "page": "ocean-default.html",
+   "query": "",
+   "backend": "webgl2",
+   "base": null,
+   "feature": "the physics sea as it always was (one pass, no engine lighting)",
+   "gpu": {
+    "water": 6.451392027770056,
+    "buoys": 0.031317260618538026
+   },
+   "samples": 122,
+   "timer": "none",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 19.88663366289422,
+   "frames": 202
+  },
+  {
+   "id": "sea.lit",
+   "page": "ocean-default.html",
+   "query": "&lights=1",
+   "backend": "webgl2",
+   "base": "sea.plain",
+   "feature": "the sea lit: buoy lamps, three searchlights, sun cascades",
+   "gpu": {
+    "shadows": 0.18382281459798108,
+    "water": 24.567793877633136,
+    "buoys": 0.05930589520549628
+   },
+   "samples": 99,
+   "timer": "none",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 28.442553188783904,
+   "frames": 141
+  },
+  {
+   "id": "sea.fog",
+   "page": "ocean-default.html",
+   "query": "&lights=1&fog=1&shafts=0",
+   "backend": "webgl2",
+   "base": "sea.lit",
+   "feature": "sea-level haze (48 steps)",
+   "gpu": {
+    "shadows": 0.16721174309197706,
+    "water": 17.420555471167372,
+    "buoys": 0.05487122675482348,
+    "fog": 12.683085972204198
+   },
+   "samples": 96,
+   "timer": "none",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 30.17969924883735,
+   "frames": 133
+  },
+  {
+   "id": "sea.shafts",
+   "page": "ocean-default.html",
+   "query": "&lights=1&fog=1&beams=0&glow=0",
+   "backend": "webgl2",
+   "base": "sea.fog",
+   "feature": "the sun's shafts in it",
+   "gpu": {
+    "shadows": 0.1730431932248648,
+    "water": 15.266423019892972,
+    "buoys": 0.10280907678486487,
+    "fog": 137.67323198726706
+   },
+   "samples": 37,
+   "timer": "none",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 75.49245282838929,
+   "frames": 53
+  },
+  {
+   "id": "sea.beams",
+   "page": "ocean-default.html",
+   "query": "&lights=1&fog=1&glow=0",
+   "backend": "webgl2",
+   "base": "sea.shafts",
+   "feature": "the three searchlights' beams",
+   "gpu": {
+    "shadows": 0.3956886171666669,
+    "water": 13.515584017166665,
+    "buoys": 0.04517527150000001,
+    "fog": 269.67918003099993
+   },
+   "samples": 24,
+   "timer": "none",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 100.03500000238418,
+   "frames": 40
+  },
+  {
+   "id": "sea.glow",
+   "page": "ocean-default.html",
+   "query": "&lights=1&fog=1",
+   "backend": "webgl2",
+   "base": "sea.beams",
+   "feature": "the five lamps' halos",
+   "gpu": {
+    "shadows": 0.4061705284210527,
+    "water": 12.032769444210523,
+    "buoys": 0.05024984631578947,
+    "fog": 541.4205617010526
+   },
+   "samples": 19,
+   "timer": "none",
+   "adapter": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "software": null,
+   "frameMs": 111.15833334128062,
+   "frames": 36
+  }
+ ],
+ "costs": [
+  {
+   "id": "gl.lit",
+   "feature": "clustered lights, shadow atlas, sun cascades, cookie",
+   "totalMs": 46.04417984615384,
+   "restMs": 0.48941199999999996,
+   "addsMs": 46.04417984615384,
+   "overBase": null,
+   "frameMs": 40.42424242424242
+  },
+  {
+   "id": "gl.soft",
+   "feature": "soft shadows (PCSS, 16 + 16 taps)",
+   "totalMs": 65.15367027272727,
+   "restMs": 0.24221618181818183,
+   "addsMs": 19.10949042657343,
+   "overBase": 1.4150251017701574,
+   "frameMs": 46.748837210411246
+  },
+  {
+   "id": "gl.fog",
+   "feature": "fog, no shadows in it (48 steps)",
+   "totalMs": 52.85105894736843,
+   "restMs": 0.3175218421052632,
+   "addsMs": 6.806879101214591,
+   "overBase": 1.147833648551418,
+   "frameMs": 42.125263158898605
+  },
+  {
+   "id": "gl.shafts",
+   "feature": "the moon's shafts (a cascade lookup a step)",
+   "totalMs": 207.18971125000002,
+   "restMs": 0.2709945,
+   "addsMs": 154.3386523026316,
+   "overBase": 3.920256573408099,
+   "frameMs": 94.7069767464039
+  },
+  {
+   "id": "gl.beams",
+   "feature": "two spot lights' beams (each a lookup a step)",
+   "totalMs": 358.0878163333333,
+   "restMs": 0.27346699999999996,
+   "addsMs": 150.8981050833333,
+   "overBase": 1.7283088729307414,
+   "frameMs": 117.67647058823529
+  },
+  {
+   "id": "gpu.lit",
+   "feature": "clustered lights, shadow atlas, sun cascades, cookie",
+   "totalMs": 40.50328688524593,
+   "restMs": null,
+   "addsMs": 40.50328688524593,
+   "overBase": null,
+   "frameMs": 52.1844155881312
+  },
+  {
+   "id": "gpu.soft",
+   "feature": "soft shadows (PCSS, 16 + 16 taps)",
+   "totalMs": 55.41171999999996,
+   "restMs": null,
+   "addsMs": 14.908433114754033,
+   "overBase": 1.3680795871454252,
+   "frameMs": 54.067567567567565
+  },
+  {
+   "id": "gpu.fog",
+   "feature": "fog, no shadows in it (48 steps)",
+   "totalMs": 60.05320526315793,
+   "restMs": null,
+   "addsMs": 19.549918377912,
+   "overBase": 1.482674861260048,
+   "frameMs": 56.35774648021644
+  },
+  {
+   "id": "gpu.shafts",
+   "feature": "the moon's shafts (a cascade lookup a step)",
+   "totalMs": 228.0114066666667,
+   "restMs": null,
+   "addsMs": 167.95820140350875,
+   "overBase": 3.7968232614313018,
+   "frameMs": 153.90000000366797
+  },
+  {
+   "id": "gpu.beams",
+   "feature": "two spot lights' beams (each a lookup a step)",
+   "totalMs": 364.10773636363643,
+   "restMs": null,
+   "addsMs": 136.09632969696975,
+   "overBase": 1.596883865095096,
+   "frameMs": 166.75833332538605
+  },
+  {
+   "id": "flight.lit",
+   "feature": "the flight page lit: shots and flashes as clustered lights, sun cascades",
+   "totalMs": 0.7555092783505153,
+   "restMs": null,
+   "addsMs": 0.7555092783505153,
+   "overBase": null,
+   "frameMs": 24.877018632355686
+  },
+  {
+   "id": "flight.fog",
+   "feature": "its haze (16 steps)",
+   "totalMs": 4.672118939393941,
+   "restMs": null,
+   "addsMs": 3.9166096610434256,
+   "overBase": 6.18406560088112,
+   "frameMs": 19.627804877118365
+  },
+  {
+   "id": "flight.shafts",
+   "feature": "the sun's shafts between the ships",
+   "totalMs": 51.39883833333333,
+   "restMs": null,
+   "addsMs": 46.72671939393939,
+   "overBase": 11.001183617127843,
+   "frameMs": 53.46666666666667
+  },
+  {
+   "id": "flight.glow",
+   "feature": "the flashes and shots glowing in the haze (up to 16 lights a step)",
+   "totalMs": 45.83351428571429,
+   "restMs": null,
+   "addsMs": -5.565324047619043,
+   "overBase": 0.8917227659596773,
+   "frameMs": 50.65063291259959
+  },
+  {
+   "id": "sea.plain",
+   "feature": "the physics sea as it always was (one pass, no engine lighting)",
+   "totalMs": 6.482709288388594,
+   "restMs": null,
+   "addsMs": 6.482709288388594,
+   "overBase": null,
+   "frameMs": 19.88663366289422
+  },
+  {
+   "id": "sea.lit",
+   "feature": "the sea lit: buoy lamps, three searchlights, sun cascades",
+   "totalMs": 24.810922587436615,
+   "restMs": null,
+   "addsMs": 18.32821329904802,
+   "overBase": 3.827245906565072,
+   "frameMs": 28.442553188783904
+  },
+  {
+   "id": "sea.fog",
+   "feature": "sea-level haze (48 steps)",
+   "totalMs": 30.325724413218367,
+   "restMs": null,
+   "addsMs": 5.514801825781753,
+   "overBase": 1.2222731462865575,
+   "frameMs": 30.17969924883735
+  },
+  {
+   "id": "sea.shafts",
+   "feature": "the sun's shafts in it",
+   "totalMs": 153.21550727716976,
+   "restMs": null,
+   "addsMs": 122.8897828639514,
+   "overBase": 5.052328023214055,
+   "frameMs": 75.49245282838929
+  },
+  {
+   "id": "sea.beams",
+   "feature": "the three searchlights' beams",
+   "totalMs": 283.63562793683326,
+   "restMs": null,
+   "addsMs": 130.4201206596635,
+   "overBase": 1.8512201080516675,
+   "frameMs": 100.03500000238418
+  },
+  {
+   "id": "sea.glow",
+   "feature": "the five lamps' halos",
+   "totalMs": 553.90975152,
+   "restMs": null,
+   "addsMs": 270.2741235831667,
+   "overBase": 1.952892009897141,
+   "frameMs": 111.15833334128062
+  }
+ ]
+}
