@@ -16,6 +16,9 @@
 //   B3 the energy read at the excitation's peak, not its own 1 | B4 the ratio inverted 1 | B5 the top of the range 1/2 2 | B6 DEPENDS read as HOLDS 1 | B7 SUPPORTED only if at every r 1 | B8 dTrace carries R 1 |
 //   B9 the calibration on S1 1 | B10 --read before the file exists not refused 1 | B11 D includes the inhibition 2. Two rows of mine were wrong before the pass, not the module: the +x and -x disks share
 //   |x| < 5, so a +x disk's drive is not its size; and a "nowhere" fixture that held the clover. Section 10's refusal of a second --write is live only once the run file exists (before, it tests --read).
+// 2026-11-29 -- PART 17 (section 11 and section 10's round 17 rows): 11 mutants, EVERY ONE RED BY NAME on the first pass: I1 the edge at 40 degrees/s 2 | I2 the phase never applied 1 | I3 the edge lit, not
+//   darkened behind 2 | I4 the square on the x axis only 1 | I5 the chord not normalized 1 | I6 the energy as |dh| + |dv| 1 | I7 scored to 25 degrees 2 | I8 k inverted 1 | I9 the hold scored 1 |
+//   I10 --read before the file exists not refused 1 | I11 no hold before the motion 2. The check's own stimuli are never run through layer 1 here: the scoring is held on hand-made maps (isoFrame).
 "use strict";
 import * as L from "./lplc2Subunits.mjs";
 
@@ -218,8 +221,40 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const dry = run("--round", "15"), bad = run("--round", "14"), exists = fs.existsSync(path.join(ENG, "brain", "lplc2BalanceRun.json"));
     const second = exists ? run("--round", "15", "--write") : run("--round", "15", "--read");
     ok("the dry run names brain/lplc2BalanceRun.json and runs nothing; --round 14 is refused", dry.status === 0 && /lplc2BalanceRun\.json/.test(dry.stdout) && bad.status === 2, J([dry.status, bad.status]));
+    const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
+    ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
+        && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
     ok(exists ? "the run file exists: a second --write is REFUSED (the round is run once)" : "no run file yet: --read is refused", second.status === 2 && (exists ? /REFUSED/.test(second.stderr) : /does not exist/.test(second.stderr)), J([second.status, second.stderr.trim().slice(0, 120)]));
 }
+
+sec("11. PART 17 (the layer 1 isotropy check): its stimuli drawn and its scoring on hand-made maps -- the check itself is NOT run here");
+guarded("section 11", () => {
+    const I = L.ISOTROPY;
+    ok("the check as written first: 20 degrees/s, eight directions 45 apart, the edge from -25 to +25 scored within 15, a 6 degree square over +-20, phases 0 to 0.75 by 0.25", I.speed === 20 && J(I.directions) === J([0, 45, 90, 135, 180, 225, 270, 315])
+        && I.edgeFrom === -25 && I.edgeTo === 25 && I.scoreWithin === 15 && I.square === 6 && I.squareRun === 20 && J(I.phases) === J([0, 0.25, 0.5, 0.75]) && Object.isFrozen(I) && Object.isFrozen(I.directions) && Object.isFrozen(I.phases));
+    const darkPx = (f) => f.data.reduce((a, v) => a + (0.5 - v) / 0.5, 0), atD = (st, s) => st.frames[st.d.findIndex((x) => x !== null && Math.abs(x - s) < 1e-9)];
+    const e0 = L.isoStimulus("edge", 0), e90 = L.isoStimulus("edge", 90), e45 = L.isoStimulus("edge", 45), e180 = L.isoStimulus("edge", 180), eP = L.isoStimulus("edge", 0, 0.5);
+    ok("the edge: a 2 s hold, then 2.5 s at 20 degrees/s from -25 to +25 (d per frame); at d = 0 it darkens HALF the frame in every direction, and a phase of 0.5 px moves it half a pixel",
+        e0.frames.length === 450 && e0.d.slice(0, 200).every((x) => x === null) && Math.abs(e0.d[200] + 24.8) < 1e-9 && e0.d.at(-1) === 25
+        && [e0, e90, e45, e180].every((st) => Math.abs(darkPx(atD(st, 0)) - 4050) < 1) && Math.abs(darkPx(atD(eP, 0)) - darkPx(atD(e0, 0)) - 45) < 1,
+        J([e0, e90, e45, e180, eP].map((st) => Math.round(darkPx(atD(st, 0))))));
+    ok("...and it darkens BEHIND the edge: at d = -10 moving +x the dark part is x <= -10 (left), moving -x it is x >= 10 (right)", (() => { const a = atD(e0, -10), b = atD(e180, -10); return a.data[45 * 90 + 10] < 0.25 && a.data[45 * 90 + 80] === 0.5 && b.data[45 * 90 + 80] < 0.25 && b.data[45 * 90 + 10] === 0.5; })());
+    const q45 = L.isoStimulus("square", 45), q0 = L.isoStimulus("square", 0), cOf = (f) => { let sx = 0, sy = 0, m = 0; for (let i = 0; i < f.data.length; i++) { const k = (0.5 - f.data[i]) / 0.5; if (k > 0) { sx += k * (i % 90); sy += k * Math.floor(i / 90); m += k; } } return [sx / m - 44.5, sy / m - 44.5, m]; };
+    const c0 = cOf(atD(q45, 0)), c1 = cOf(q45.frames.at(-1)), c2 = cOf(q0.frames.at(-1));
+    ok("the square: 6 x 6 (36 px dark), through the centre at s = 0, ending 20 degrees out along its direction (at 45: (14.1, 14.1); at 0: (20, 0))", Math.abs(c0[2] - 36) < 0.5 && Math.hypot(c0[0], c0[1]) < 0.6
+        && Math.abs(c1[0] - 14.14) < 0.6 && Math.abs(c1[1] - 14.14) < 0.6 && Math.abs(c2[0] - 20) < 0.6 && Math.abs(c2[1]) < 0.6 && q45.frames.length === 400, J([c0, c1, c2].map((c) => c.map((x) => +x.toFixed(2)))));
+    const field = L.fieldMask().idx, n = 8100, ones = new Float64Array(n).fill(1), zero = new Float64Array(n), three = new Float64Array(n).fill(3), four = new Float64Array(n).fill(4);
+    const f10 = L.isoFrame("edge", 10, ones, zero), fq = L.isoFrame("square", 18, three, four), chord = 2 * Math.sqrt(800);
+    ok("!! isoFrame: the field's hypot(dh, dv) per degree of the edge's chord 2 sqrt(30^2 - d^2) (|dh| and |dv| likewise); the square's unnormalized; an edge past 15 degrees and the hold not scored",
+        Math.abs(f10.e - field.length / chord) < 1e-9 && Math.abs(f10.h - field.length / chord) < 1e-9 && f10.v === 0 && Math.abs(fq.e - 5 * field.length) < 1e-9 && Math.abs(fq.h - 3 * field.length) < 1e-9 && Math.abs(fq.v - 4 * field.length) < 1e-9
+        && L.isoFrame("edge", 15.5, ones, zero) === null && L.isoFrame("edge", -15.5, ones, zero) === null && L.isoFrame("edge", 15, ones, zero) !== null && L.isoFrame("square", null, ones, zero) === null && L.isoFrame("square", 20, ones, zero) !== null,
+        J({ e: f10.e, sq: fq.e }));
+    const by = { 0: 1, 90: 1, 180: 1, 270: 1, 45: 1.2, 135: 1.2, 225: 1.2, 315: 1.2 };
+    ok("isoRatio: the four diagonals' mean over the four cardinals' (1.2 on a fixture; 1 when equal); a missing direction refused", Math.abs(L.isoRatio(by) - 1.2) < 1e-12 && L.isoRatio({ ...by, 45: 1, 135: 1, 225: 1, 315: 1 }) === 1
+        && Math.abs(L.isoRatio({ ...by, 0: 2, 90: 0 }) - 1.2) < 1e-12 && (() => { try { L.isoRatio({ 0: 1 }); return false; } catch { return true; } })());
+    let bad = null; try { L.isoStimulus("disc", 0); } catch (e) { bad = e.message; }
+    ok("an unknown kind is refused by name", /kind is edge or square/.test(bad || ""), bad);
+});
 
 finished = true;
 console.log(fails ? `\nlplc2Subunits-selfcheck: ${fails} FAILED` : "\nlplc2Subunits-selfcheck: all checks pass");

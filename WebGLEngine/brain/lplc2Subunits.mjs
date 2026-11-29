@@ -6,6 +6,7 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 17 (its method written first): ISOTROPY, isoStimulus, isoScore, isoRatio -- layer 1's energy for an edge and a square in eight directions (a reported check).
 // 2026-11-29 -- PART 15 (registered first): BALANCE -- the inhibition over the WHOLE 30 degree field (fieldMask, the disks included), its weight set on the looming disc S7 so that the inhibition's
 //   peak is r times the excitation's (weightFor), r in BALANCE.ratios; respond now also returns each frame's summed drive (dTrace); predictions15 reads the range.
 // 2026-11-26 -- PART 7 (registered first): `tuning: "cos2"` reads each arm's motion through a signed squared cosine; S11 the 60 degree bar on a cardinal axis; predictions7 adds the clover (P8).
@@ -185,4 +186,44 @@ export function predictions15(byR, ratios = BALANCE.ratios) {
         return { id, holdsAt: at, reading: at.length === per.length ? "HOLDS ACROSS THE RANGE" : at.length === 0 ? "FAILS ACROSS THE RANGE" : `DEPENDS ON THE STRENGTH (holds at r = ${at.map(name).join(", ")})` }; });
     const sup = per.filter((p) => p.verdict === "SUPPORTED").map((p) => name(p.r));
     return { per, across, bottom: sup.length ? `WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED AT r = ${sup.join(", ")}` : "WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED NOWHERE IN THE RANGE" };
+}
+
+/** PART 17 (the layer 1 isotropy check, its method written first): a straight edge and a small square at 20 degrees/s in eight directions, four grid phases; layer 1's field energy per degree of edge / per frame. */
+export const ISOTROPY = Object.freeze({ speed: 20, directions: Object.freeze([0, 45, 90, 135, 180, 225, 270, 315]), edgeFrom: -25, edgeTo: 25, scoreWithin: 15, square: 6, squareRun: 20, phases: Object.freeze([0, 0.25, 0.5, 0.75]) });
+/** The check's stimulus: { frames, d } -- d[k] is the edge's signed distance (or the square's position) along its direction at frame k, null in the hold. theta in degrees, +y down; phase shifts x by that many pixels. */
+export function isoStimulus(kind, theta, phase = 0) {
+    if (kind !== "edge" && kind !== "square") throw new Error(`lplc2Subunits.isoStimulus: kind is edge or square, got ${JSON.stringify(kind)}`);
+    const a = (theta * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a), v = ISOTROPY.speed, hs = ISOTROPY.square / 2;
+    const from = kind === "edge" ? ISOTROPY.edgeFrom : -ISOTROPY.squareRun, to = kind === "edge" ? ISOTROPY.edgeTo : ISOTROPY.squareRun, T = (to - from) / v;
+    const shape = (s) => (kind === "edge" ? (x, y) => (x - phase) * ux + y * uy <= s : (x, y) => Math.abs(x - phase - s * ux) <= hs && Math.abs(y - s * uy) <= hs);
+    const n = Math.round(T / FRAME.step), hold = Math.round(STIM.holdS / FRAME.step), frames = [], d = [], first = draw(shape(from));
+    for (let k = 0; k < hold; k++) { frames.push(first); d.push(null); }
+    for (let k = 1; k <= n; k++) { const s = from + v * k * FRAME.step; frames.push(draw(shape(s))); d.push(s); }
+    return { frames, d };
+}
+/** One frame's score, or null if the frame is not scored (the hold, or an edge farther than scoreWithin from the centre): { e, h, v } -- the field's summed hypot(dh, dv), |dh| and |dv|, per degree of the
+ *  edge's chord inside the field (2 sqrt(field^2 - s^2)) for an edge, as they are for the square. */
+export function isoFrame(kind, s, dh, dv, field = fieldMask().idx) {
+    if (s === null || (kind === "edge" && Math.abs(s) > ISOTROPY.scoreWithin)) return null;
+    let E = 0, H = 0, V = 0; for (const i of field) { E += Math.hypot(dh[i], dv[i]); H += Math.abs(dh[i]); V += Math.abs(dv[i]); }
+    const F = BALANCE.field, norm = kind === "edge" ? 2 * Math.sqrt(F * F - s * s) : 1;
+    return { e: E / norm, h: H / norm, v: V / norm };
+}
+/** The check's score for one stimulus: { score, dh, dv, frames } -- the edge's mean field energy per degree of chord over the frames within scoreWithin of the centre, or the square's mean field energy per motion frame; dh and dv the mean summed |dh| and |dv| over the same frames. */
+export function isoScore(kind, theta, phase = 0) {
+    const { frames, d } = isoStimulus(kind, theta, phase), field = fieldMask().idx;
+    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
+    let sum = 0, sh = 0, sv = 0, cnt = 0;
+    for (let k = 0; k < frames.length; k++) {
+        const r = m.step(frames[k]), f = r.maps ? isoFrame(kind, d[k], r.maps.dh, r.maps.dv, field) : null;
+        if (!f) continue;
+        sum += f.e; sh += f.h; sv += f.v; cnt++;
+    }
+    if (!cnt) throw new Error("lplc2Subunits.isoScore: no frame scored");
+    return { score: sum / cnt, dh: sh / cnt, dv: sv / cnt, frames: cnt };
+}
+/** k from the eight directions' scores { [theta]: score }: the diagonal mean over the cardinal mean. */
+export function isoRatio(byTheta) {
+    const mean = (ts) => ts.reduce((a, t) => { if (!Number.isFinite(byTheta[t])) throw new Error(`lplc2Subunits.isoRatio: no score for ${t}`); return a + byTheta[t]; }, 0) / ts.length;
+    return mean([45, 135, 225, 315]) / mean([0, 90, 180, 270]);
 }

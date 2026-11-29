@@ -14,9 +14,23 @@ import * as L from "../../brain/lplc2Subunits.mjs";
 //   Part 9's shape at the same calibration reported beside it. --round 15 --read reads the committed file once: the r = 0 check against lplc2OrientedRun.json, then the verdict. It writes nothing.
 const cli = parseOrExit("takeLplc2Subunits", { values: { "--round": "string" }, flags: ["--write", "--read"] });
 const round = cli.values["--round"] || "5";
-if (!["5", "7", "9", "15"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9 or 15, got ${JSON.stringify(round)}`); process.exit(2); }
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
+if (!["5", "7", "9", "15", "17"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15 or 17, got ${JSON.stringify(round)}`); process.exit(2); }
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
 const rel = (f) => path.relative(ENG, f).replace(/\\/g, "/"), rName = (r) => (r === 0 ? "0" : r === 1 / 16 ? "1/16" : r === 2 / 3 ? "2/3" : String(r));
+// 2026-11-29 -- --round 17: Part 17's layer 1 isotropy check (a reported check, its method written first) to brain/lplc2IsotropyRun.json, refused if that file exists; --round 17 --read reads it once
+//   against the threshold Part 17 computed from Part 16's file (k < 1.021: P8 stands on the cell; above: it rests on layer 1).
+const ISO_THRESHOLD = 3.382e5 / 3.311e5;
+if (round === "17" && cli.flags.has("--read")) {
+    if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 17 --write and commit it first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8")), I = L.ISOTROPY, mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const kOf = (kind) => { const by = {}, perPhase = I.phases.map((p, j) => { const b = {}; for (const t of I.directions) b[t] = run[kind][t][j].score; return L.isoRatio(b); });
+        for (const t of I.directions) by[t] = mean(run[kind][t].map((x) => x.score)); return { k: L.isoRatio(by), lo: Math.min(...perPhase), hi: Math.max(...perPhase) }; };
+    const edge = kOf("edge"), square = kOf("square");
+    console.log(`[takeLplc2Subunits] PART 17 edge: k ${edge.k.toFixed(4)} (per phase ${edge.lo.toFixed(4)} to ${edge.hi.toFixed(4)}); square: k ${square.k.toFixed(4)} (per phase ${square.lo.toFixed(4)} to ${square.hi.toFixed(4)})`);
+    for (const kind of ["edge", "square"]) for (const t of [0, 45]) console.log(`  ${kind} theta ${t}: |dh| ${mean(run[kind][t].map((x) => x.dh)).toExponential(4)}, |dv| ${mean(run[kind][t].map((x) => x.dv)).toExponential(4)}, energy ${mean(run[kind][t].map((x) => x.score)).toExponential(4)}`);
+    console.log(`[takeLplc2Subunits] READING (threshold ${ISO_THRESHOLD.toFixed(4)}, from Part 16's file): ${edge.k > ISO_THRESHOLD ? "PART 16's P8 RESTS ON LAYER 1's ANISOTROPY" : "PART 16's P8 STANDS ON THE CELL'S GEOMETRY"}`);
+    process.exit(0);
+}
 if (round === "15" && cli.flags.has("--read")) {
     if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 15 --write and commit it first`); process.exit(2); }
     const run = JSON.parse(fs.readFileSync(out, "utf8")), ref = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2OrientedRun.json"), "utf8")).responses;
@@ -33,6 +47,13 @@ if (round === "15" && cli.flags.has("--read")) {
     process.exit(0);
 }
 if (!cli.flags.has("--write")) { console.log(`[takeLplc2Subunits] round ${round}: would run ${(round === "5" ? L.STIMULI : L.STIMULI7).length} stimuli and write ${path.relative(ENG, out).replace(/\\/g, "/")}; pass --write to run (once: the round is registered)`); process.exit(0); }
+if (round === "17") {
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the check is run once`); process.exit(2); }
+    const res = { edge: {}, square: {} };
+    for (const kind of ["edge", "square"]) for (const t of L.ISOTROPY.directions) { res[kind][t] = L.ISOTROPY.phases.map((p) => L.isoScore(kind, t, p)); console.log(`[takeLplc2Subunits] ${kind} ${t} done`); }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 17", isotropy: L.ISOTROPY, frame: L.FRAME, field: L.BALANCE.field, ...res }, null, 1) + "\n");
+    console.log(`[takeLplc2Subunits] wrote ${rel(out)} -- commit it before reading it (--round 17 --read)`); process.exit(0);
+}
 if (round === "15") {
     if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
     const M = L.masks(), shapes = { whole: L.fieldMask(), ring: L.surroundMask(M) }, n = Math.round(L.PEAK_WINDOW_S / L.FRAME.step), frames = {};
