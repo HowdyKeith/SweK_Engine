@@ -3684,7 +3684,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "decision-circuit-line-close",
-        blocker: "OPEN -- Keith's call: close the line, or name the new idea a fourth round would test",
+        blocker: "CLOSED -- 2026-11-29, Keith's call: closed for now, three bases tried and none passed the shipped seat; reopen when another process looks at the decision-circuit line again with a new idea for a fourth round",
         what: "OPENED 2026-11-26: the decision-circuit line has tried three bases and none passed the shipped seat -- Round 41 (the rule base) scored below the seat beyond 2 se; Round 42 (the planner base) found nothing to keep, its champion the untrained start; Round 43 (the planner base plus its own look-ahead values) gained +0.0084 on held-out dives that did not survive the audit (the hull worse under BIAS, 15 against 0). brain/NEEDS_AND_LIMITS.md holds all three.",
         how: "Either mark the line closed in brain/NEEDS_AND_LIMITS.md with the three results as its record, or register a fourth round only with a reason beyond more inputs (a different objective, a different task, or a different net shape).",
         why: "Three registered nulls in a row on the same question is a result; a fourth round of the same kind would be spending seeds on hope.",
