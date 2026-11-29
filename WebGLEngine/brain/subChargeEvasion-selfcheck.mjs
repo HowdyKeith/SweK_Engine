@@ -49,8 +49,21 @@ console.log("3. IN THE DUEL");
     const steady = run(true, "freighter", "steady");
     ok("!! IT COSTS NOTHING AGAINST A SHIP THAT DOES NOT HUNT: the knuckling sub sinks a steady freighter on 6 of 8 or more", steady.filter((r) => r.winner === "sub").length >= 6, `${steady.filter((r) => r.winner === "sub").length} of 8`);
 }
+console.log("4. THE WARY SUB (the knuckle from 0.07 rad: against the hedgehog)");
+{
+    const seen = [], inner = () => ({ depth: 30, heading: 1, speed: 2, fire: true, ping: false }), self = { depth: 30, heading: 0, speed: 2, x: 0, y: 0, hp: 100, ammo: 4, ready: true };
+    const w = EV.makeWary(inner), n = EV.withChargeEvasion(inner); w({ t: 0, self, contacts: [], pings: [{ bearing: 0.4 }], echoes: [] }); n({ t: 0, self, contacts: [], pings: [{ bearing: 0.4 }], echoes: [] });
+    const c = [{ kind: "boat", bearing: 0.4, elevation: 0.1, snr: 30 }], wo = w({ t: 1, self, contacts: c, pings: [], echoes: [] }), no = n({ t: 1, self, contacts: c, pings: [], echoes: [] });
+    ok("!! THE WARY SUB KNUCKLES AT 0.1 rad (a pinging ship some 270 m off), where the knuckle waits for 0.25", wo.evading === true && !no.evading && EV.WARY_OVERHEAD === 0.07);
+    const fly = (mk, helm, s0) => [s0, s0 + 1, s0 + 2, s0 + 3, s0 + 4, s0 + 5, s0 + 6, s0 + 7].map((s) => D.duel({ tactics: mk(TA.makeTactician()), pilot: AS.pilot() }, D.scenario(s, { cls: "corvette", helm })));
+    const lost = (rs) => rs.filter((r) => r.subFate === "sunk").length, wary = fly(EV.makeWary, "hedgehog", 1), knuckle = fly((t) => EV.withChargeEvasion(t), "hedgehog", 1);
+    ok("!! AGAINST THE HEDGEHOG CORVETTE (seeds 1-8): the knuckling sub is sunk on 4 or more, the wary one on at most 1", lost(knuckle) >= 4 && lost(wary) <= 1, `knuckle ${lost(knuckle)} of 8, wary ${lost(wary)} of 8`);
+    const freighter = fly(EV.makeWary, "steady", 1).map((r) => r.winner === "sub").filter(Boolean).length;
+    ok("!! AND STILL SINKS A SHIP THAT DOES NOT PING (a steady corvette: no pings, no knuckle) as often as the hand tactician does", freighter === fly((t) => t, "steady", 1).filter((r) => r.winner === "sub").length, `${freighter} of 8`);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
 // SABOTAGE LOG (2026-11-28): 8 mutants. ALL 8 RED -- the near end of the depths, turning toward the ship's side, no ping needed, no overhead needed, firing while knuckling,
 // pings shown to the inner tactician overhead, held one look, creeping instead of sprinting.
+// SABOTAGE LOG (2026-11-29, the wary sub): 3 mutants. ALL 3 RED -- the wary angle set back to the knuckle's, makeWary dropping its option, the wary sub knuckling with no ping.

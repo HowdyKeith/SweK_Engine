@@ -41,6 +41,13 @@ export function withChargeEvasion(inner, opts = {}) {
     decide.params = P;
     return decide;
 }
+/** THE WARY SUB (2026-11-29, Keith: "a sub that beats the Hedgehog"): the knuckle triggered from WARY_OVERHEAD rad up -- a pinging ship within some 380 m of a boat at
+ *  30 m, not 100 -- so the boat is already running when a hedgehog salvo (physics/mechanics/hedgehog.mjs, thrown to land 200 m ahead) comes down. On seeds 533-564 the
+ *  hedgehog corvette and destroyer sank it on 0 of 32 each (the 0.25 knuckle: 23 and 9). THE PRICE, said plainly: a boat that runs whenever a pinging ship comes within 380 m
+ *  never presses an attack on a screened convoy -- 0 hp to the freighter on the same seeds, against the raider's 211. Tried and dropped on seeds 501-516: a second, early tier
+ *  that waited for the ship's elevation to CLIMB (a hunter running in) -- every setting was lost more often to the hedgehog and still did little to a convoy (13 to 119 hp). */
+export const WARY_OVERHEAD = 0.07;
+export const makeWary = (inner) => withChargeEvasion(inner, { overhead: WARY_OVERHEAD });
 export function reportLines() {
     const P = EVASION_DEFAULTS;
     return [`[subChargeEvasion] with a ping heard in ${P.pingMemory} s and the ship ${P.overhead} rad or more overhead: for ${P.evadeTime} s to the far end of ${P.depthMin}-${P.depthMax} m, beam-on (${(P.beam * 180 / Math.PI).toFixed(0)} deg off its bearing) at ${P.sprint} m/s, holding fire`];

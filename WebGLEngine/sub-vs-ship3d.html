@@ -77,7 +77,7 @@ import * as DC from "/physics/mechanics/depthCharge.mjs";
 import * as TA from "/brain/subTactics.mjs";
 import * as AS from "/brain/autopilotSub.mjs";
 import { duelModel } from "/brain/subDuel.mjs";
-import { withChargeEvasion } from "/brain/subChargeEvasion.mjs";
+import { withChargeEvasion, makeWary } from "/brain/subChargeEvasion.mjs";
 import { makeRaider } from "/brain/subConvoyAttack.mjs";
 import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
 import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
@@ -89,10 +89,10 @@ const q = new URLSearchParams(location.search), $ = (id) => document.getElementB
 let chargeMat0 = null; function chargeMatLater() { if (!chargeMat0) { chargeMat0 = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 }); chargeMat0.userData.clPatched = !!(new URLSearchParams(location.search).get("lights") === "1"); } return chargeMat0; }
 const CLASSES = Object.keys(SH.SHIP_CLASSES), SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], TRACE_EVERY = 6, BLAST_LIFE = 1.6, PING_LIFE = 2.5, HIT_LIFE = 1.2, WAKE = 400;
 const pick = (v, list, d) => (list.map(String).includes(String(v)) ? v : d);
-const SUBS = ["plain", "knuckle", "raider"], ESCORTS = ["none", "corvette", "destroyer"], YOU = ["watch", "sub", "ship"];
+const SUBS = ["plain", "knuckle", "raider", "wary"], ESCORTS = ["none", "corvette", "destroyer"], YOU = ["watch", "sub", "ship"];
 // THE DEFAULTS ARE THE STUDY'S (tools/ship/takeSubShipArmsRace.mjs, read 2026-11-29): the hedgehog helm was credited against the knuckle (A), and the raider against a
 // hunting escort's screen (B) -- so the page opens on the hedgehog, and with an escort and no sub named, on the raider
-const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer"], "none"), SUB0 = q.get("sub") ? pick(q.get("sub"), ["plain", "knuckle", "raider"], "plain") : ESC0 !== "none" ? "raider" : "plain";   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
+const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer"], "none"), SUB0 = q.get("sub") ? pick(q.get("sub"), ["plain", "knuckle", "raider", "wary"], "plain") : ESC0 !== "none" ? "raider" : "plain";   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
 const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hedgehog"), seed: Number(pick(q.get("seed"), SEEDS, 1)), sub: SUB0, escort: ESC0, you: pick(q.get("play"), YOU, "watch"), playing: q.get("pause") !== "1", speed: 4, t: 0 };
 for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed], ["sub", SUBS, state.sub], ["escort", ESCORTS, state.escort], ["you", YOU, state.you]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
 // ?lights=1 (2026-11-28): NIGHT -- three's lights turned down to a glimmer, and the engine's clustered lights (render/clusteredLightsThree.mjs) on the hulls and the floor: each
@@ -171,7 +171,7 @@ function advanceLive(seconds) {
 }
 function runDuel() {
     const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
-    const ai = () => (state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
+    const ai = () => (state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     if (shipMesh) scene.remove(shipMesh); if (escortMesh) { scene.remove(escortMesh); escortMesh = null; }
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
     if (sc.escort) { escortMesh = models.shipForClass(sc.escort.cls); scene.add(escortMesh); }
