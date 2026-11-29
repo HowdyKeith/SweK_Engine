@@ -1,4 +1,4 @@
-# Battleship .glb model swap -- DESIGN NOTE (2026-11-29), written before code
+# Battleship .glb model swap -- DESIGN NOTE (2026-11-29), written before code; BUILT the same day (render/shipModelsCore.mjs, render/shipModels3d.mjs, render/shipModelsPanel.mjs; gates render/shipModelsCore-selfcheck.mjs, render/shipModels3d-selfcheck.mjs, tools/ship/battleship3dModels-selfcheck.mjs); a real downloaded warship is the one thing not checked
 
 Asked for by Keith on 2026-11-29: let the ships of battleship3d.html (ABYSS) wear a downloaded .glb, the way the Sub
 Aquarium's boats do (docs/SUB-GLB-MODEL-SWAP.md). The dogfight, bomber and space-battleship pages get the same swap in

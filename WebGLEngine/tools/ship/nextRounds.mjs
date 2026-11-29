@@ -4106,7 +4106,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship3d-glb-model-swap",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-11-29: built as the note says -- render/shipModelsCore.mjs, render/shipModels3d.mjs, render/shipModelsPanel.mjs, wired into battleship3d.html; three gates, 40 sabotages all red by name; how a real downloaded warship looks is not graded (it needs a file from Keith)",
         what: "The ships of battleship3d.html (ABYSS) wear a downloaded .glb per class, the way the Sub Aquarium boats do. Design note written first: docs/SHIP-GLB-MODEL-SWAP.md (2026-11-29).",
         how: "As the note says: the procedural segments stay, hidden; the model is cut into the segments by triangle centroid so a hit, a reveal and a crack in half still work; materials cloned per segment; a picker panel; three gates.",
         why: "The page drew only its built-in hulls; asked for by Keith on 2026-11-29.",
