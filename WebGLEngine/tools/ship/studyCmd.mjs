@@ -75,6 +75,7 @@ const TOOLS = {
     denoiseLayers: () => import("../denoiseLayers.mjs"),
     lightingCost: () => import("../lightingCost.mjs"),
     takeSubShipArmsRace: () => import("./takeSubShipArmsRace.mjs"),   // 2026-11-29: the sub-against-ship study, registered: the hedgehog against the knuckle, the raider against the screen
+    subShipTrainer: () => import("../../brain/subShipTrainer.mjs"),   // 2026-11-29: the sub, its numbers trained against the hunter, the hedgehog and the convoy, read on held-out seeds against the raider
     shipHelmTrainer: () => import("../../brain/shipHelmTrainer.mjs"),   // 2026-11-28: the ship's hunter helm, its numbers trained against the plain and the knuckling sub, read on held-out seeds
     subShipDuel: () => import("../../brain/subShipDuel.mjs"),   // 2026-11-28: the sub-against-ship arena, the hand tactician against each class and helm   // 2026-11-27: what the new lighting costs on the rig's card
     splatPack: () => import("../splatPack.mjs"),
