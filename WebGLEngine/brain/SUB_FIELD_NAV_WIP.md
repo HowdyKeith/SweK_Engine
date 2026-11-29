@@ -1570,3 +1570,38 @@ On series B's world, over the 57 seeds both reach, the summed path of main's arm
   - (1) series B's arm with the floor seen far enough ahead for its climb, re-flown on the ridge;
   - (2) the curtain collisions bisected from their traces.
 - The fleet part of the entry is still open.
+
+## FOLLOW-UP 17 [SERIES B]: THE TWO FLEET SERIES, RECONCILED (nextRounds entry `nav-series-reconcile`, its fleet part; Keith, 2026-11-29: "lets do the fleet part next"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**The two, read side by side (no run).**
+- **Main, 2026-11-17** (`brain/subTankNav.mjs`, commit aa3035d32): fleet avoidance BUILT INTO the tank's shipped navigator.
+  - `step(state, t, dt, fleet, avoidFleet = true)` puts every other sub in the plan as a moving full-depth column of radius HULL_HALF (4 m), extrapolated along its velocity.
+  - It is measured only descriptively, never registered: six couriers, seas 1-4, 300 s, contacts 22 to 6 and arrivals 61 to 46 (0.75).
+- **Series B, FOLLOW-UP 12** (`brain/subFleetNav.mjs`, HELD12):
+  - its REFERENCE is main's navigator called as `step(state, t, dt)`, with the fleet unseen;
+  - its `fleet` arm is the same plan and goal logic WRITTEN OUT again, with every other sub a moving full-depth disc of 4 m at each replan;
+  - PARTLY SUPPORTED: contacts 102 to 29 (0.28), arrivals 0.75 of the reference's.
+- **The two measurements AGREE** (contacts cut by about 72 %, arrivals to 0.75). The rules differ only in how the obstacle is labelled (type "sub" with an id against type "ship" with a group) and in when the other subs are read (every step against every replan; the plan uses them only at a replan in both).
+- **What has never been measured:** whether main's SHIPPED avoidance, which the Sub Aquarium page runs, flies as series B's registered `fleet` arm.
+
+**THE MODULE CHANGE (default off).** `subFleetNav.flyFleet` accepts one more arm name, `main-fleet`, which is NOT added to FLEET_ARMS:
+- main's navigator (`subTankNav.createNavigator`, arm any+predict), stepped with the other live subs ({ id, x, y, vx, vy, depth }) and avoidFleet on, exactly as the page's sim passes them.
+- The two registered arms fly as before. A gate row holds a HELD12 record replayed to the digit.
+
+**THE QUESTION.** On fresh seas, is main's shipped fleet avoidance series B's `fleet` arm?
+- Per run (a sea and a fleet size), the two are THE SAME RUN iff their sub contacts, sea hits and arrivals are equal.
+- **"MAIN'S SHIPPED AVOIDANCE IS SERIES B'S FLEET ARM"** iff they are the same run in at least 90 % of runs, AND pooled sub contacts and pooled arrivals are each within 10 % of the `fleet` arm's.
+- **"THEY DIFFER"** otherwise, naming the measure and the size where they part.
+- Reported beside it: the reference (`any+predict`, the fleet unseen) on the same runs, so HELD12's effect is seen again on fresh seas.
+
+**THE SETS, fixed now (fresh; no nav set uses 16401-16530):**
+- HELD17: seeds 16401-16430, fleets of 4 and 8, three arms (180 runs), flown ONCE and committed before it is read.
+- DEV: seeds 16501-16505 (checks only).
+
+**THE CHECKS (a failure: NOT WEIGHED):** every start drawn (4 and 8 subs on every sea); no run loses a vessel in an arm the other arms keep; the reference has at least one sub contact somewhere at N = 8 (something to avoid).
+
+**EXPECTATION (written first):**
+- "IS SERIES B'S FLEET ARM": about 70 %. The plan sees the same discs at the same replans; a difference would come from planShapes treating a "sub" and a "ship" differently, or the moment the others are read.
+- The reference again has about three to four times the fleet arms' contacts, about 85 %.
+
+**What a result would not say.** That avoidance is a good design (HELD12's costs stand). Anything about vertical separation: both rules use full-depth columns. That the page's frame timing matches: the page's sim is not flown, its navigator is.
