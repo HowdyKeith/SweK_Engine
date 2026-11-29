@@ -601,3 +601,32 @@ None of the four forms tried reads that.
 - Part 19's form, with an off-axis periphery term added for each arm: the off-axis part of the motion, either sign, over the arm's own periphery, at w = 1.
 - Part 7's stimuli, P1 to P8 and Part 19's credit rule for P8, unchanged.
 - The periphery's exact extent (Part 19's territory, the arm's half-field beyond its disk, is the nearest principled choice) is to be fixed in the registration, not here.
+
+## Part 22. THE OFF-AXIS PERIPHERY ROUND, REGISTERED (2026-11-29, before its code and before any stimulus is run under its form)
+
+Keith, 2026-11-29: "lets do the lplc2 round next" -- backlog `fly-lplc2-size-effect`, the round Part 21 named.
+
+**THE PRINCIPLE (Part 21, Klapoetke 2017):** "off-axis motion cues at each dendritic field's periphery, where excitatory directionally selective inputs are minimal, recruit inhibition", from "motion (in either direction)"; in the same cell as the directional, radially opposing LPi inhibition that Part 19 tested.
+
+**THE MODEL (FIXED NOW): Part 19's (the signed squared cosine; each arm inhibited by inward motion along its axis over its territory at w = 1), with ONE term added.**
+- **Each arm a also gets I'_a = w2 x the sum, over the SAME territory, of the OFF-AXIS part of the local motion,** read the way the arms read motion: |m| sin^2(theta) = c_perp^2 / |m|.
+  - theta is the angle between the motion and the arm's axis; c_perp is the component across the axis (dv for an x arm, dh for a y arm).
+  - Either sign counts the same.
+- **The periphery is Part 19's territory:** the arm's half of the 30 degree field beyond its own disk. Part 21 named this the nearest principled extent: "each dendritic field's periphery".
+- **The cell:** R = [ sum over a of (D_a - I_a - I'_a) ]+ squared; the largest 300 ms mean.
+- **w2 = 1** (Part 5's one weight; Part 19's w = 1 kept). **Reported, not in the verdict:** w2 = 1/16 and 2/3.
+- Read together, the two terms make each arm's territory inhibit by all of a motion's energy except its OUTWARD part along the arm's axis: cos^2 + sin^2 = 1, less the outward cos^2. Said so the form is not mistaken for something narrower.
+
+**THE CHECK.** w2 = 0 must reproduce Part 19's registered run (`brain/lplc2OpposingRun.json`, w = 1) on all 12 stimuli, or the round is NOT WEIGHED.
+
+**THE STIMULI, PREDICTIONS AND VERDICT: Part 19's, word for word.**
+- Part 7's S1 to S11, run ONCE, and P1 to P8.
+- P8 is credited only if S11 > 1.2544 S10 (layer 1's anisotropy, Part 18).
+- SUPPORTED iff P1 to P7 hold and P8 holds and is credited; otherwise NOT SUPPORTED, naming each failure.
+
+**EXPECTATION (written before any run; from the geometry, Part 20's numbers the only ones used):**
+- **P7 holds** (S10 below S9's 29 %), about 50 %. Both diagonal bars' ends move off every arm's axis in the territories, but the wide one's ends are about six times as long.
+- **P8 holds and is credited,** about 30 %. The cardinal wide bar S11, untouched by Part 19, now meets off-axis inhibition: its ends move along x through the y arms' territories, where that motion is wholly off-axis.
+- **S7, the looming disc, is cut by more than a third,** about 70 %: its edge moves radially, off every arm's axis except on it. That would go against Klapoetke's LPi4-3 optogenetics, which left looming unchanged. **P6 needs only S7 > 0** and holds about 85 %.
+- **P1 to P5 hold,** about 70 % together: the cross's arm tips beyond 25 degrees enter the other arms' territories, where they move off-axis.
+- **SUPPORTED, about 15 %.**
