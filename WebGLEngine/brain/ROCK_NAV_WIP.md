@@ -846,3 +846,29 @@ The fields added since the record are the same in both.
   - each file's head.
 - The only fields that differ are the timing fields the study already ignores: `seconds` (4 files) and `probe.buildMs` (120 rows).
 - The two sides differ in operating system (Windows against Linux), Node (24.17 against 22.23) and CPU. So the rounds flown on the rig and in the cloud compute the same flights.
+
+## THE GUN-EXPOSURE SURVEY (2026-11-29; backlog `rock-nav-gun-exposure`): written before it is flown
+
+Keith, 2026-11-29: "do item 1". Round G found that against strong gunners the layer saves fighters from the rocks only for the guns to take them. This survey asks whether a lane that weighs the guns can do better, before any round is registered.
+
+**SEEDS.** Throwaway space seeds 9990109-9990120: 12 seeds x 4 kinds, under ace and perfect, 24 rocks. They are in no set and are spent by this survey. The prototype is scratch and never committed.
+
+**ARMS.**
+- **D:** the doctrine.
+- **L:** Round B's lane layer, as shipped.
+- **LG2 and LG8:** L's field with every step's cost weighted by the guns that can bear on the cell stepped into: cost = length x (1 + k x s / 13), with k = 2 and 8.
+  - s is the number of the ship's 13 gun seats whose arc (`gunSeats.inArc`, from the seat's mount) contains the direction to the cell's centre. Only cells within the gunners' 600 reach count.
+  - It is read in the ship's frame at the field's build, the same moment the lane is built.
+  - Below the deck the 3 main turrets cannot bear (pitch at least -0.05), so the cost there is lower.
+
+**MEASURES, per arm and preset:**
+- mean R and fights with R > 0;
+- fighters shot before arriving, arriving, and rock strikes;
+- the mean seconds a fighter spends inside 600 of the ship before it arrives or is lost;
+- the mean seat count bearing on it over those seconds.
+
+**THE BAR, fixed now.** A round is registered only for a variant that, on this survey and against L:
+- cuts the fighters shot before arriving by at least 10 % under BOTH presets;
+- and has a mean R at least L's under both.
+
+Otherwise no round is registered, and the survey says what the guns' exposure is.
