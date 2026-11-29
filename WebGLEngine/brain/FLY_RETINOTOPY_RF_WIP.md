@@ -935,3 +935,20 @@ Overall 0.1295: Part 27's 0.1296 over the territories, again.
 - **The cheapest discriminating measurement next,** to be registered first: Part 28's straight edge at the disc's 10 degrees/s, at 45 degrees and between. If it reads about 16 % off at 45 degrees, the cause is the speed.
 
 **For the looming constraint:** unchanged. Layer 1 reads 13 % of a looming disc's motion as tangential, from a cause still open. Part 25's form fails P9 at 0.844, and how much of that is the front end's is not settled. The backlog entry stays open; the population waits.
+
+## Part 32. THE SPEED CHECK: THE STRAIGHT EDGE AT THE DISC'S 10 DEGREES/S (2026-11-29; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-29: "lets do the speed check next". Part 31 withdrew curvature as the cause of the disc's 13-16 % tangential reading, and listed what still differs between the disc and Part 28's straight edge. The cheapest to test is (a): the disc's edge moves at 10 degrees/s, the straight edge at 20.
+
+**THE MEASUREMENT (fixed now).** Part 28's measurement word for word, with ONE change: the straight edge moves at **10 degrees/s**.
+- `isoStimulus` gains a speed option, default 20, so Part 17's and Part 28's edges are unchanged; a gate row holds that.
+- The edge runs from -25 to +25 degrees in 5 s and is scored within 15 degrees of the centre, at theta = 0, 5, ..., 90 and the four phases, over the 30 degree field.
+- The share is T / E, T = c_perp^2 / |m| across the edge's direction of motion.
+- Compared with Part 27's disc (`brain/lplc2TangentialProfile.json`) and Part 28's 20 degrees/s edge (`brain/lplc2StraightEdge.json`).
+
+**THE READING, fixed now** (the means over 25-65 degrees as in Part 28; the disc's 25-65 mean is 0.1606, its 40-50 bins 0.1605; the 20 degrees/s edge's mean 0.0366):
+- **"THE SPEED"** iff the 10 degrees/s edge's 25-65 mean is at least 0.75 of the disc's AND its share at 45 degrees is at least half the disc's 40-50 share. That is, it reads like the disc, with no zero at 45.
+- **"NOT THE SPEED"** iff its 25-65 mean is at most 1.5 times the 20 degrees/s edge's.
+- **Otherwise "IN PART".** The profile is reported in every case.
+
+**EXPECTATION:** "THE SPEED", about 40 %; "NOT THE SPEED", about 40 %; "IN PART", about 20 %. Two of the three listed differences remain if the speed is not it.
