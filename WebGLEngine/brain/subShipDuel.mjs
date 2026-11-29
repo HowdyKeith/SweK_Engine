@@ -31,12 +31,14 @@ export const DT = S.DT, SECONDS = 480, LOOK_EVERY = 15, AMMO = 4, RELOAD_TICKS =
 export const CHARGES = 20, CHARGE_RELOAD_TICKS = 60;
 /** The escort's station on its target: [metres ahead, metres abeam toward the sub's side of the lane]. */
 export const ESCORT_STATION = Object.freeze([150, 150]);
+/** A two-ship screen (2026-11-29): one ahead on the threat side, one astern on it. */
+export const ESCORT_SCREEN = Object.freeze([Object.freeze([150, 150]), Object.freeze([-150, 150])]);
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const wrap = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 /** A scenario: { seed, cls, helm, sub: { depth, heading, speed }, ship: { pos, heading, speed }, cpa }. The sub starts at the origin heading 0 at 30 m. */
-export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = null } = {}) {
+export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = null, escorts = null } = {}) {
     if (!SH.SHIP_CLASSES[cls]) throw new Error(`subShipDuel.scenario: unknown class "${cls}"`);
     if (!HELM.HELMS.includes(helm)) throw new Error(`subShipDuel.scenario: unknown helm "${helm}"`);
     const r = mulberry((seed * 15485863 + Object.keys(SH.SHIP_CLASSES).indexOf(cls) * 7919 + HELM.HELMS.indexOf(helm) * 104729 + 13) >>> 0), u = (lo, hi) => lo + (hi - lo) * r();
@@ -44,15 +46,22 @@ export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = nu
     const across = u(-0.9, 0.9), cpa = u(100, 300) * (r() < 0.5 ? -1 : 1), laneHeading = wrap(across + (r() < 0.5 ? Math.PI / 2 : -Math.PI / 2)), f = SH.forwardOf(laneHeading), n = [-f[1], f[0]], run = u(500, 900);
     const closest = [n[0] * cpa, n[1] * cpa], start = [closest[0] - f[0] * run, closest[1] - f[1] * run];
     const ship = Object.freeze({ pos: Object.freeze(start), heading: laneHeading, speed: SH.SHIP_CLASSES[cls].maxSpeed * HELM.HELM_DEFAULTS.cruise });
-    if (!escort) return Object.freeze({ seed, cls, helm, cpa: Math.abs(cpa), sub: Object.freeze({ depth: 30, heading: 0, speed: 2 }), ship });
+    const list = escorts && escorts.length ? escorts : escort ? [escort] : [];
+    if (!list.length) return Object.freeze({ seed, cls, helm, cpa: Math.abs(cpa), sub: Object.freeze({ depth: 30, heading: 0, speed: 2 }), ship });
     // THE CONVOY (2026-11-28, Keith: "a convoy"): the ship above is the TARGET; an ESCORT (escort.cls, escort.helm) keeps station ESCORT_STATION ahead and abeam of it on the
     // side of the lane the sub is on (the screen faces the threat), at the target's speed. No extra draws: the single-ship scenario of a seed is unchanged
-    if (!SH.SHIP_CLASSES[escort.cls]) throw new Error(`subShipDuel.scenario: unknown escort class "${escort.cls}"`);
-    if (!HELM.HELMS.includes(escort.helm)) throw new Error(`subShipDuel.scenario: unknown escort helm "${escort.helm}"`);
-    const right = [-Math.sin(laneHeading), -Math.cos(laneHeading)], side = (right[0] * -closest[0] + right[1] * -closest[1]) >= 0 ? 1 : -1, station = Object.freeze([ESCORT_STATION[0], ESCORT_STATION[1] * side]);
-    const epos = [start[0] + f[0] * station[0] + right[0] * station[1], start[1] + f[1] * station[0] + right[1] * station[1]];
-    const esc = Object.freeze({ cls: escort.cls, helm: escort.helm, station, pos: Object.freeze(epos), heading: laneHeading, speed: ship.speed });
-    return Object.freeze({ seed, cls, helm, cpa: Math.abs(cpa), sub: Object.freeze({ depth: 30, heading: 0, speed: 2 }), ship, escort: esc });
+    // SEVERAL ESCORTS (2026-11-29, Keith: "escorts that work together"): `escorts` [{ cls, helm, station? }] -- each station [ahead, abeam], abeam positive on the sub's side
+    // of the lane (default ESCORT_STATION); the usual screen is one ahead on the threat side and one astern (ESCORT_SCREEN)
+    const right = [-Math.sin(laneHeading), -Math.cos(laneHeading)], side = (right[0] * -closest[0] + right[1] * -closest[1]) >= 0 ? 1 : -1;
+    const made = list.map((e) => {
+        if (!SH.SHIP_CLASSES[e.cls]) throw new Error(`subShipDuel.scenario: unknown escort class "${e.cls}"`);
+        if (!HELM.HELMS.includes(e.helm)) throw new Error(`subShipDuel.scenario: unknown escort helm "${e.helm}"`);
+        const st0 = e.station || ESCORT_STATION, station = Object.freeze([st0[0], st0[1] * side]);
+        const epos = [start[0] + f[0] * station[0] + right[0] * station[1], start[1] + f[1] * station[0] + right[1] * station[1]];
+        return Object.freeze({ cls: e.cls, helm: e.helm, station, pos: Object.freeze(epos), heading: laneHeading, speed: ship.speed });
+    });
+    const base = { seed, cls, helm, cpa: Math.abs(cpa), sub: Object.freeze({ depth: 30, heading: 0, speed: 2 }), ship, escort: made[0] };
+    return Object.freeze(escorts && escorts.length ? { ...base, escorts: Object.freeze(made) } : base);
 }
 
 /** One duel: `side` is the sub ({ tactics, pilot } as subDuel's side). Returns { score, winner ("sub" | "ship" | "draw"), shipHp, subHp, fired, hits, events, trace? }.
@@ -65,7 +74,7 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
     const mk = (k, id, role, cls, helmKind, spec, decide, station) => { const st = SH.createShip({ cls, pos: spec.pos, heading: spec.heading, speed: spec.speed });
         return { k, id, role, cls, helm: helmKind, C: SH.SHIP_CLASSES[cls], st, alive: true, cmd: { heading: st.heading, speed: st.speed }, decide, echoes: [], chargesLeft: CHARGES, cooldown: 0, dropped: 0, station, salvos: HH.HEDGEHOG.salvos, hhCooldown: 0, fired: 0 }; };
     const ships = [mk(0, SHIP_ID, "target", sc.cls, sc.helm, sc.ship, helm || HELM.makeHelm(sc.helm, { base: sc.ship.heading }), null)];
-    if (multi) ships.push(mk(1, SHIP_ID + 1, "escort", sc.escort.cls, sc.escort.helm, sc.escort, escortHelm || HELM.makeHelm(sc.escort.helm, { base: sc.escort.heading, station: sc.escort.station }), sc.escort.station));
+    if (multi) (sc.escorts || [sc.escort]).forEach((e, k) => ships.push(mk(k + 1, SHIP_ID + 1 + k, "escort", e.cls, e.helm, e, (k === 0 && escortHelm) || HELM.makeHelm(e.helm, { base: e.heading, station: e.station }), e.station)));
     const tgt = ships[0], ch = (k, c) => (k === 0 ? c : c + 1000 * k), tag = (sh, e) => (multi ? { ...e, ship: sh.id } : e);
     const torps = [], charges = [], bombs = []; let nextTorp = 1, flown = 0, nextCharge = 1, taken = 0, dropped = 0, nextSalvo = 1;
     const subPlat = () => K.platformOf(sub.state), att = () => S.attitude(sub.state);
@@ -180,12 +189,13 @@ if (typeof process !== "undefined" && process.argv && /subShipDuel\.mjs$/.test(p
     const n = Number(opt("seeds", 8)), classes = opt("cls", Object.keys(SH.SHIP_CLASSES).join(",")).split(","), helms = opt("helm", HELM.HELMS.join(",")).split(",");
     const TA = await import("./subTactics.mjs"), EVA = await import("./subChargeEvasion.mjs"), CAt = await import("./subConvoyAttack.mjs"), subKind = opt("sub", "plain");   // --sub knuckle: the hand tactician with brain/subChargeEvasion.mjs over it; --sub raider: brain/subConvoyAttack.mjs's raider
     if (!["plain", "knuckle", "raider", "wary"].includes(subKind)) { console.error("subShipDuel: --sub plain, knuckle, raider or wary"); process.exit(2); }
-    const escArg = opt("escort", null), escort = escArg ? { cls: escArg.split(":")[0], helm: escArg.split(":")[1] || "hunter" } : null;   // --escort corvette:hunter: a convoy, the ship its target
+    const escArg = opt("escort", null), escort = escArg && escArg !== "screen" ? { cls: escArg.split(":")[0], helm: escArg.split(":")[1] || "hunter" } : null;   // --escort corvette:hunter: a convoy, the ship its target
+    const screenOf = escArg === "screen" ? { escorts: ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: "hunter", station: st })) } : null;   // --escort screen: two hunting corvettes, ahead and astern
     const tactics = () => (subKind === "wary" ? EVA.makeWary(TA.makeTactician()) : subKind === "raider" ? CAt.makeRaider() : subKind === "knuckle" ? EVA.withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     console.log(`[subShipDuel] the hand tactician${subKind === "knuckle" ? " with the knuckle (brain/subChargeEvasion.mjs)" : subKind === "raider" ? " as the raider (brain/subConvoyAttack.mjs)" : subKind === "wary" ? " as the wary sub (brain/subChargeEvasion.mjs makeWary)" : ""} against each ship, seeds 1..${n} (not a registered study)`);
     for (const cls of classes) for (const helm of helms) {
         let sunk = 0, fired = 0, hits = 0, lost = 0, dropped = 0, taken = 0;
-        for (let seed = 1; seed <= n; seed++) { const r = duel({ tactics: tactics(), pilot: AS.pilot() }, scenario(seed, { cls, helm, ...(escort ? { escort } : {}) })); if (r.winner === "sub") sunk++; if (r.subFate === "sunk") lost++; fired += r.fired; hits += r.hits; dropped += r.dropped; taken += r.taken; }
-        console.log(`  ${cls.padEnd(10)} ${helm.padEnd(7)}${escort ? ` + ${escort.cls} ${escort.helm}` : ""} ship sunk ${sunk} of ${n}   ${hits} hits of ${fired} torpedoes   sub sunk ${lost} of ${n}   ${dropped} charges, ${taken.toFixed(0)} hp taken`);
+        for (let seed = 1; seed <= n; seed++) { const r = duel({ tactics: tactics(), pilot: AS.pilot() }, scenario(seed, { cls, helm, ...(escort ? { escort } : {}), ...(screenOf || {}) })); if (r.winner === "sub") sunk++; if (r.subFate === "sunk") lost++; fired += r.fired; hits += r.hits; dropped += r.dropped; taken += r.taken; }
+        console.log(`  ${cls.padEnd(10)} ${helm.padEnd(7)}${escort ? ` + ${escort.cls} ${escort.helm}` : screenOf ? " + a screen of two hunting corvettes" : ""} ship sunk ${sunk} of ${n}   ${hits} hits of ${fired} torpedoes   sub sunk ${lost} of ${n}   ${dropped} charges, ${taken.toFixed(0)} hp taken`);
     }
 }

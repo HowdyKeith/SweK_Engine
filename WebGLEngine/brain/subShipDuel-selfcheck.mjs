@@ -105,6 +105,21 @@ console.log("6. THE HEDGEHOG (physics/mechanics/hedgehog.mjs: thrown ahead, cont
     const trA = [], trB = []; fly("hedgehog", true, hh.findIndex((q) => q.salvos > 0) + 1, trA); fly("hunter", true, 1, trB);
     ok("!! THE TRACE CARRIES THE BOMBS ONLY IN A DUEL THAT THREW THEM (a duel without is traced as it always was)", trA.some((r) => r.bombs && r.bombs.length > 0) && trB.every((r) => !("bombs" in r)));
 }
+console.log("8. TWO ESCORTS (the screen ahead and astern)");
+{
+    const CAm = await import("./subConvoyAttack.mjs"), two = (s) => D.scenario(s, { cls: "freighter", helm: "zigzag", escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: "hunter", station: st })) });
+    const sc = two(3), f = SH.forwardOf(sc.ship.heading), r = [-Math.sin(sc.ship.heading), -Math.cos(sc.ship.heading)], at = (e) => { const d = [e.pos[0] - sc.ship.pos[0], e.pos[1] - sc.ship.pos[1]]; return [d[0] * f[0] + d[1] * f[1], d[0] * r[0] + d[1] * r[1]]; };
+    const [a0, a1] = sc.escorts.map(at), one = D.scenario(3, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hunter" } });
+    ok("!! TWO ESCORTS ON STATION: one 150 m ahead, one 150 m astern, both 150 m abeam on the sub's side; the first is where a lone escort would be", Math.abs(a0[0] - 150) < 1e-6 && Math.abs(a1[0] + 150) < 1e-6 && Math.abs(a0[1] - a1[1]) < 1e-6 && Math.abs(Math.abs(a0[1]) - 150) < 1e-6 && JSON.stringify(sc.escorts[0]) === JSON.stringify(one.escort), `${a0.map((v) => v.toFixed(0))} / ${a1.map((v) => v.toFixed(0))}`);
+    const sides = SEEDS.map((s0) => { const c = two(s0), rr = [-Math.sin(c.ship.heading), -Math.cos(c.ship.heading)], ab = (e) => (e.pos[0] - c.ship.pos[0]) * rr[0] + (e.pos[1] - c.ship.pos[1]) * rr[1], subSide = -(c.ship.pos[0] * rr[0] + c.ship.pos[1] * rr[1]); return c.escorts.every((e) => Math.sign(ab(e)) === Math.sign(subSide)) ? Math.sign(subSide) : 0; });
+    ok("!! ON EVERY SEED BOTH ESCORTS ARE ON THE SUB'S SIDE OF THE LANE (it is starboard on some seeds and port on others)", sides.every((v) => v !== 0) && sides.includes(1) && sides.includes(-1), sides.join(" "));
+    const q = D.duel(side(), two(4));
+    ok("!! THE DUEL SAILS THREE SHIPS: the target and two escorts (ids 3 and 4), each with its own events", q.ships.length === 3 && q.ships[1].id === 3 && q.ships[2].id === 4 && q.ships.slice(1).every((x) => x.role === "escort") && q.events.some((e) => e.type === "shipPing" && e.ship === 4), q.ships.map((x) => `${x.id} ${x.role}`).join(", "));
+    const fly = (mk, scn) => SEEDS.map((s) => D.duel({ tactics: mk(), pilot: AS.pilot() }, scn(s))), dmg = (rs) => rs.reduce((x, r0) => x + (400 - r0.shipHp), 0) / rs.length;
+    const r1 = fly(CAm.makeRaider, (s) => D.scenario(s, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hunter" } })), r2 = fly(CAm.makeRaider, two);
+    ok("!! TWO ESCORTS HOLD THE RAIDER TO LESS THAN HALF THE DAMAGE ONE DOES (two pingers: the contact farthest from the last ping is no longer the freighter)", dmg(r2) < dmg(r1) / 2, `${dmg(r1).toFixed(0)} hp a duel against one, ${dmg(r2).toFixed(0)} against two`);
+}
+
 console.log("7. THE STEPPER (createDuel: what a page that plays it live steps)");
 {
     const sc = D.scenario(5, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } }), trA = [], trB = [];
@@ -127,3 +142,5 @@ process.exit(fails === 0 ? 0 : 1);
 // red by the steady escort's row (it draws the torpedoes and is sunk, and the duel goes on), the guide row, and the sonar-luck row (r 0.011 apart, 0.97 shared).
 // SABOTAGE LOG (2026-11-29, the hedgehog): 5 mutants. 4 RED at first -- the bombs harmless, no reload, the bombs always traced, the salvo never shown ready; UNLIMITED SALVOS
 // was GREEN (no helm asked for more than four) -- now red by a greedy helm that asks at every look and must get exactly four.
+// SABOTAGE LOG (2026-11-29, two escorts): 3 mutants. 2 RED at first -- only the first escort sailing, the screen's astern station put ahead; THE STATION'S SIDE IGNORED was
+// GREEN (seed 3's sub is on the default side) -- now red by the row that checks the side on seeds 1-8, where it is starboard on some and port on others.

@@ -180,6 +180,13 @@ await section(async () => {
     await p3.close();
 });
 
+console.log("10. THE SCREEN (two escorts drawn)");
+await section(async () => {
+    const r = await page.evaluate(() => { const h = window.__subShip; h.pick({ cls: "freighter", helm: "zigzag", seed: 3, escort: "screen", sub: "raider", you: "watch" }); const idx = Math.floor(h.run.trace.length / 2), row = h.at((idx + 0.5) * 0.2), ms = h.escortMeshes;
+        return { n: ms.length, ships: row.ships.length, at: ms.every((m, k) => Math.abs(m.position.x - row.ships[k + 1].x) < 1e-3 && Math.abs(m.position.z - row.ships[k + 1].y) < 1e-3), hud: (document.getElementById("stats").textContent.match(/escort corvette/g) || []).length }; });
+    ok("!! THE SCREEN: two escorts drawn, each at its own trace row, both in the HUD", r.n === 2 && r.ships === 3 && r.at && r.hud === 2, JSON.stringify(r));
+});
+
 console.log("9. PLAY (?play=sub, ?play=ship: the keys at the controls of one side)");
 await section(async () => {
     const res = {};
@@ -215,3 +222,4 @@ process.exit(fails === 0 ? 0 : 1);
 // target, no searchlights, a blast's light always on, a blast's light misplaced, the materials not lit by the clusters, the lamp below the hull.
 // SABOTAGE LOG (2026-11-29, play, the study's defaults, the hedgehog drawn): 9 mutants. ALL 9 RED -- the sub and the ship turning backwards, W diving, firing at every look,
 // H ignored, the AI flying the player's sub, the helm defaulting to the hunter, no raider default with an escort, the bombs not drawn.
+// SABOTAGE LOG (2026-11-29, the screen): 3 mutants. ALL 3 RED -- one escort mesh, every escort drawn on the first's row, the HUD naming one escort.
