@@ -12,6 +12,10 @@
 //   wrong second component, and nothing ran respond with cos2 -- rows for each now (twice the motion, motion (2, 1), a diagonally moving square under both tunings).
 // 2026-11-26 -- PART 9 (section 7): 6 mutants, every one red by name: S1 weight 0.5 | S2 a 40 degree field | S3 the disks in the surround | S4 only x motion counted | S5 the surround ADDED | S6 respond dropping it.
 //   (A seventh I wrote multiplied its change by zero -- no mutant at all; discarded.) The respond row's first fixture drove no disk, so it read 0 either way; it has a square in the +x disk now.
+// 2026-11-29 -- PART 15 (sections 9-10): 11 mutants of lplc2Subunits.mjs and takeLplc2Subunits.mjs, EVERY ONE RED BY NAME on the first pass: B1 the whole field leaves the disks out 3 | B2 the field 40 2 |
+//   B3 the energy read at the excitation's peak, not its own 1 | B4 the ratio inverted 1 | B5 the top of the range 1/2 2 | B6 DEPENDS read as HOLDS 1 | B7 SUPPORTED only if at every r 1 | B8 dTrace carries R 1 |
+//   B9 the calibration on S1 1 | B10 --read before the file exists not refused 1 | B11 D includes the inhibition 2. Two rows of mine were wrong before the pass, not the module: the +x and -x disks share
+//   |x| < 5, so a +x disk's drive is not its size; and a "nowhere" fixture that held the clover. Section 10's refusal of a second --write is live only once the run file exists (before, it tests --read).
 "use strict";
 import * as L from "./lplc2Subunits.mjs";
 
@@ -174,6 +178,48 @@ guarded("section 8", () => {
     let bad = null; try { L.stimulus("S1", { reach: 50 }); } catch (e) { bad = e.message; }
     ok("a reach past the frame is refused by name", /a reach is above 5 and at most 44 degrees/.test(bad || ""), bad);
 });
+
+sec("9. PART 15 (the surround-balance range round): the whole-field inhibition, its calibration and the range's reading, on hand-made maps and fixtures");
+guarded("section 9", () => {
+    ok("the balance as registered: the 30 degree field, r = 0, 1/16 and 2/3 (Zhou's three trained models), set on S7", L.BALANCE.field === 30 && J(L.BALANCE.ratios) === J([0, 1 / 16, 2 / 3]) && L.BALANCE.calibration === "S7"
+        && Object.isFrozen(L.BALANCE) && Object.isFrozen(L.BALANCE.ratios));
+    const M = L.masks(), whole = L.fieldMask(), ring = L.surroundMask(M), n = 8100, X0 = 44.5, inDisk = new Set([...M["+x"], ...M["-x"], ...M["+y"], ...M["-y"]]);
+    const rOf = (i) => Math.hypot((i % 90) - X0, Math.floor(i / 90) - X0), set = new Set(whole.idx);
+    let field = 0; for (let i = 0; i < n; i++) if (rOf(i) <= 30) field++;
+    ok("!! THE WHOLE FIELD: every pixel within 30 degrees, the disks INCLUDED -- Part 9's surround and the disks' pixels inside 30, and nothing else", whole.idx.length === field && whole.idx.every((i) => rOf(i) <= 30)
+        && ring.idx.every((i) => set.has(i)) && [...inDisk].filter((i) => rOf(i) <= 30).every((i) => set.has(i)) && whole.weight === 0, `${whole.idx.length} px (ring ${ring.idx.length})`);
+    const onlyX = new Float64Array(n); for (const i of M["+x"]) onlyX[i] = 1;
+    const zero = new Float64Array(n), w = 0.25, cw = L.cellFromMaps(onlyX, zero, M, { tuning: "cos2", surround: { idx: whole.idx, weight: w } }), cr = L.cellFromMaps(onlyX, zero, M, { tuning: "cos2", surround: ring });
+    const inField = M["+x"].filter((i) => rOf(i) <= 30).length;
+    ok("!! MOTION INSIDE A DISK IS INHIBITED by the whole field (it is not by Part 9's ring): E counts the disk's own pixels, D is the drives' sum, R = (D - w E)^2", Math.abs(cw.E - inField) < 1e-9 && cr.E === 0
+        && Math.abs(cw.D - Object.values(cw.drives).reduce((x, y) => x + y, 0)) < 1e-9 && cw.D > 0 && cw.D === cr.D && Math.abs(cw.R - (cw.D - w * cw.E) ** 2) < 1e-6, J({ E: cw.E, D: cw.D, R: cw.R }));
+    ok("weightFor: w = r x the excitation's peak (rectified) / the energy's peak, each at its own time; r = 0 gives 0", L.weightFor([0, -9, 4, 2], [1, 8, 3, 0], 0.5) === 0.25 && L.weightFor([3], [6], 0) === 0
+        && L.weightFor([-1, 2], [4, 1], 2 / 3) === (2 / 3) * 2 / 4, J([L.weightFor([0, -9, 4, 2], [1, 8, 3, 0], 0.5), L.weightFor([-1, 2], [4, 1], 2 / 3)]));
+    const thrown = (f) => { try { f(); return false; } catch { return true; } };
+    ok("...and refuses a negative or non-finite r, and a calibration with no excitation or no energy", thrown(() => L.weightFor([1], [1], -0.1)) && thrown(() => L.weightFor([1], [1], NaN)) && thrown(() => L.weightFor([0, -1], [1], 0.5)) && thrown(() => L.weightFor([1], [0], 0.5)));
+    const still = Array.from({ length: 40 }, () => L.draw(() => false)), rs = L.respond(still, M, { tuning: "cos2", surround: whole });
+    const sq = Array.from({ length: 60 }, (_, k) => L.draw((x, y) => Math.abs(x - 8 - 0.1 * k) <= 3 && Math.abs(y) <= 3)), a = L.respond(sq, M, { tuning: "cos2" }), b = L.respond(sq, M, { tuning: "cos2", surround: { idx: whole.idx, weight: 0.5 } });
+    ok("respond returns the drives' sum each frame (dTrace): 0 on still frames; the same with or without the inhibition; and the inhibited peak is lower", rs.dTrace.length === 40 && rs.dTrace.every((d) => d === 0)
+        && a.dTrace.length === 60 && a.dTrace.every((d, i) => d === b.dTrace[i]) && a.dTrace.some((d) => d > 0) && b.peak < a.peak && b.eTrace.some((e) => e > 0), J({ a: a.peak, b: b.peak }));
+    const base = { S1: 100, S2: 0, S3r: 6, S3l: 6, S4: 25, S5: 15, S6: 0, S7: 300, S8: 0, S9: 29, S10: 255, S11: 221 }, fix = (f) => ({ ...base, ...f });
+    const v = L.predictions15({ 0: fix({}), [1 / 16]: fix({}), [2 / 3]: fix({ S10: 20, S11: 25 }) }), none = L.predictions15({ 0: fix({}), [1 / 16]: fix({}), [2 / 3]: fix({ S10: 20, S11: 10 }) });   // P7 holds at 2/3 but the clover does not
+    const at = (x, id) => x.across.find((a) => a.id === id).reading;
+    ok("!! predictions15: each r by Part 7's verdict; a prediction HOLDS ACROSS / FAILS ACROSS / DEPENDS ON THE STRENGTH naming its r; the bottom line names the r it is SUPPORTED at, or NOWHERE",
+        v.bottom === "WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED AT r = 2/3" && at(v, "P1") === "HOLDS ACROSS THE RANGE" && at(v, "P7") === "DEPENDS ON THE STRENGTH (holds at r = 2/3)"
+        && none.bottom === "WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED NOWHERE IN THE RANGE" && at(none, "P8") === "FAILS ACROSS THE RANGE" && at(none, "P7") === "DEPENDS ON THE STRENGTH (holds at r = 2/3)" && v.per.length === 3 && v.per[0].verdict === "NOT SUPPORTED (P7, P8)",
+        [v.bottom, none.bottom].join(" / "));
+    ok("...and refuses a range with an r missing", thrown(() => L.predictions15({ 0: fix({}), [2 / 3]: fix({}) })));
+});
+
+sec("10. the round 15 command: the dry run says what it would write; a second --write is refused; --read before the file exists is refused");
+{
+    const { spawnSync } = await import("node:child_process"), fs = await import("node:fs"), path = await import("node:path"), { fileURLToPath } = await import("node:url");
+    const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), cmd = path.join(ENG, "tools", "ship", "takeLplc2Subunits.mjs"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" });
+    const dry = run("--round", "15"), bad = run("--round", "14"), exists = fs.existsSync(path.join(ENG, "brain", "lplc2BalanceRun.json"));
+    const second = exists ? run("--round", "15", "--write") : run("--round", "15", "--read");
+    ok("the dry run names brain/lplc2BalanceRun.json and runs nothing; --round 14 is refused", dry.status === 0 && /lplc2BalanceRun\.json/.test(dry.stdout) && bad.status === 2, J([dry.status, bad.status]));
+    ok(exists ? "the run file exists: a second --write is REFUSED (the round is run once)" : "no run file yet: --read is refused", second.status === 2 && (exists ? /REFUSED/.test(second.stderr) : /does not exist/.test(second.stderr)), J([second.status, second.stderr.trim().slice(0, 120)]));
+}
 
 finished = true;
 console.log(fails ? `\nlplc2Subunits-selfcheck: ${fails} FAILED` : "\nlplc2Subunits-selfcheck: all checks pass");

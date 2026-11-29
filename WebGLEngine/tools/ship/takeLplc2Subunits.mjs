@@ -10,11 +10,52 @@ import { parseOrExit } from "./cliArgs.mjs";
 import * as L from "../../brain/lplc2Subunits.mjs";
 
 // 2026-11-26 -- --round 7: Part 7's oriented-arms round (the cos2 tuning on Part 5's stimuli and S11) to brain/lplc2OrientedRun.json, with Part 5's model and Zhao's unit on S11 reported beside it. --round 5 (the default) is Part 5's, unchanged.
-const cli = parseOrExit("takeLplc2Subunits", { values: { "--round": "string" }, flags: ["--write"] });
+// 2026-11-29 -- --round 15: Part 15's surround-balance range round (the whole-field inhibition at r = 0, 1/16, 2/3, set on S7) to brain/lplc2BalanceRun.json, refused if that file exists;
+//   Part 9's shape at the same calibration reported beside it. --round 15 --read reads the committed file once: the r = 0 check against lplc2OrientedRun.json, then the verdict. It writes nothing.
+const cli = parseOrExit("takeLplc2Subunits", { values: { "--round": "string" }, flags: ["--write", "--read"] });
 const round = cli.values["--round"] || "5";
-if (round !== "5" && round !== "7" && round !== "9") { console.error(`[takeLplc2Subunits] --round is 5, 7 or 9, got ${JSON.stringify(round)}`); process.exit(2); }
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
+if (!["5", "7", "9", "15"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9 or 15, got ${JSON.stringify(round)}`); process.exit(2); }
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
+const rel = (f) => path.relative(ENG, f).replace(/\\/g, "/"), rName = (r) => (r === 0 ? "0" : r === 1 / 16 ? "1/16" : r === 2 / 3 ? "2/3" : String(r));
+if (round === "15" && cli.flags.has("--read")) {
+    if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 15 --write and commit it first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8")), ref = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2OrientedRun.json"), "utf8")).responses;
+    const r0 = run.whole.byR["0"], check = L.STIMULI7.every((k) => r0[k] === ref[k]);
+    console.log(`[takeLplc2Subunits] PART 15 CHECK, r = 0 reproduces Part 8 (brain/lplc2OrientedRun.json) on all ${L.STIMULI7.length} stimuli: ${check ? "PASS" : "FAIL"}`);
+    if (!check) { console.log("[takeLplc2Subunits] BOTTOM LINE: NOT WEIGHED (the r = 0 check failed)"); process.exit(1); }
+    const byR = {}; for (const r of L.BALANCE.ratios) byR[r] = run.whole.byR[rName(r)];
+    const v = L.predictions15(byR), pct = (x, s1) => (s1 > 0 ? ((100 * x) / s1).toFixed(1) + " %" : "-");
+    for (const p of v.per) { const R = byR[p.r]; console.log(`  r = ${rName(p.r).padEnd(4)} w ${run.whole.w[rName(p.r)].toPrecision(4)}: ${p.verdict}`);
+        console.log("      " + L.STIMULI7.map((k) => `${k} ${pct(R[k], R.S1)}`).join(", ") + `  (S1 = ${R.S1.toPrecision(4)})`); }
+    for (const a of v.across) console.log(`  ${a.id}: ${a.reading}`);
+    for (const r of ["1/16", "2/3"]) { const R = run.ring.byR[r], p = L.predictions7(R); console.log(`  reported, Part 9's shape at r = ${r} (w ${run.ring.w[r].toPrecision(4)}): ${p.verdict}; S9 ${pct(R.S9, R.S1)}, S10 ${pct(R.S10, R.S1)}, S11 ${pct(R.S11, R.S1)}`); }
+    console.log(`[takeLplc2Subunits] BOTTOM LINE: ${v.bottom}`);
+    process.exit(0);
+}
 if (!cli.flags.has("--write")) { console.log(`[takeLplc2Subunits] round ${round}: would run ${(round === "5" ? L.STIMULI : L.STIMULI7).length} stimuli and write ${path.relative(ENG, out).replace(/\\/g, "/")}; pass --write to run (once: the round is registered)`); process.exit(0); }
+if (round === "15") {
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const M = L.masks(), shapes = { whole: L.fieldMask(), ring: L.surroundMask(M) }, n = Math.round(L.PEAK_WINDOW_S / L.FRAME.step), frames = {};
+    for (const name of L.STIMULI7) frames[name] = L.stimulus(name).frames;
+    const result = {};
+    for (const [shape, mask] of Object.entries(shapes)) {
+        const cal = L.respond(frames[L.BALANCE.calibration], M, { tuning: "cos2", surround: { idx: mask.idx, weight: 0 } }), ratios = shape === "whole" ? L.BALANCE.ratios : L.BALANCE.ratios.filter((r) => r > 0);
+        const w = {}, byR = {}, atPeak = {};
+        for (const r of ratios) {
+            const k = rName(r); w[k] = L.weightFor(cal.dTrace, cal.eTrace, r); byR[k] = {}; atPeak[k] = {};
+            for (const name of L.STIMULI7) {
+                const res = L.respond(frames[name], M, { tuning: "cos2", surround: { idx: mask.idx, weight: w[k] } }); byR[k][name] = res.peak;
+                let best = -Infinity, at = 0, sw = 0; for (let i = 0; i < res.trace.length; i++) { sw += res.trace[i]; if (i >= n) sw -= res.trace[i - n]; if (i >= n - 1 && sw > best) { best = sw; at = i; } }
+                const mean = (a) => a.slice(Math.max(0, at - n + 1), at + 1).reduce((x, y) => x + y, 0) / n;
+                atPeak[k][name] = { D: mean(res.dTrace), I: w[k] * mean(res.eTrace) };
+            }
+            console.log(`[takeLplc2Subunits] ${shape} r = ${k} done`);
+        }
+        result[shape] = { pixels: mask.idx.length, w, byR, atPeak };
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 15", tuning: "cos2", balance: L.BALANCE, frame: L.FRAME, subunits: L.SUBUNITS, stim: L.STIM, peakWindowS: L.PEAK_WINDOW_S, ...result }, null, 1) + "\n");
+    console.log(`[takeLplc2Subunits] wrote ${rel(out)} -- commit it before reading it (--round 15 --read)`); process.exit(0);
+}
 // 2026-11-26 -- --round 9: Part 9's wide-suppression round (Part 7's cell less w x the surround's motion energy) to brain/lplc2SurroundRun.json, with each stimulus's surround energy over its peak window
 if (round === "9") {
     const M = L.masks(), sur = L.surroundMask(M), responses = {}, energyAtPeak = {}, n = Math.round(L.PEAK_WINDOW_S / L.FRAME.step);

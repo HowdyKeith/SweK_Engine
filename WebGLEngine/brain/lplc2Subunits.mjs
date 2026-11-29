@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 15 (registered first): BALANCE -- the inhibition over the WHOLE 30 degree field (fieldMask, the disks included), its weight set on the looming disc S7 so that the inhibition's
+//   peak is r times the excitation's (weightFor), r in BALANCE.ratios; respond now also returns each frame's summed drive (dTrace); predictions15 reads the range.
 // 2026-11-26 -- PART 7 (registered first): `tuning: "cos2"` reads each arm's motion through a signed squared cosine; S11 the 60 degree bar on a cardinal axis; predictions7 adds the clover (P8).
 // Pure: no DOM, no clock, no Math.random, no file.
 "use strict";
@@ -85,6 +87,22 @@ export function surroundMask(M = masks(), { field = SURROUND.field } = {}) {
     return { idx, weight: SURROUND.weight };
 }
 
+/** PART 15: Zhou et al. 2022's shape -- every pixel within `field` degrees of the centre, the four disks INCLUDED; r is the inhibition's peak over the excitation's on S7 (Zhou's three trained models). */
+export const BALANCE = Object.freeze({ field: 30, ratios: Object.freeze([0, 1 / 16, 2 / 3]), calibration: "S7" });
+export function fieldMask({ field = BALANCE.field } = {}) {
+    const idx = [], { w, h } = FRAME;
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) { const x = px - X0, y = py - Y0; if (x * x + y * y <= field * field) idx.push(py * w + px); }
+    return { idx, weight: 0 };
+}
+/** PART 15: the weight that makes the inhibition's peak r times the excitation's on one stimulus: w = r x max [D]+ / max E, each maximum over the frames, each at its own time. */
+export function weightFor(dTrace, eTrace, r) {
+    if (!(r >= 0) || !Number.isFinite(r)) throw new Error(`lplc2Subunits.weightFor: r is a finite ratio >= 0, got ${JSON.stringify(r)}`);
+    if (r === 0) return 0;
+    let dMax = 0, eMax = 0; for (const d of dTrace) if (d > dMax) dMax = d; for (const e of eTrace) if (e > eMax) eMax = e;
+    if (!(dMax > 0 && eMax > 0)) throw new Error("lplc2Subunits.weightFor: the calibration stimulus has no excitation or no energy");
+    return (r * dMax) / eMax;
+}
+
 /** The four subunits' pixel masks: { "+x": [indices], ... } -- disks of SUBUNITS.radius at SUBUNITS.offset from the centre. */
 export function masks({ offset = SUBUNITS.offset, radius = SUBUNITS.radius } = {}) {
     const out = {}, { w, h } = FRAME;
@@ -109,7 +127,7 @@ export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surrou
     // PART 9: the surround's motion energy (|m| over its pixels, any direction), times its weight, subtracted before the rectification
     let E = 0; if (surround) { for (const i of surround.idx) E += Math.hypot(dh[i], dv[i]); }
     const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0);
-    return { drives, E, R: s > 0 ? s * s : 0 };
+    return { drives, E, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
 }
 
 /** The largest mean of `trace` over a window of `n` samples. */
@@ -122,9 +140,9 @@ export function peakWindow(trace, n = Math.round(PEAK_WINDOW_S / FRAME.step)) {
 
 /** One stimulus through layer 1 and the subunit cell: { name, peak, trace }. */
 export function respond(frames, M = masks(), { tuning = "component", surround = null } = {}) {
-    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), trace = [], eTrace = [];
-    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround }) : { R: 0, E: 0 }; trace.push(c.R); eTrace.push(c.E); }
-    return { peak: peakWindow(trace), trace, eTrace };
+    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), trace = [], eTrace = [], dTrace = [];
+    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround }) : { R: 0, E: 0, D: 0 }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D); }
+    return { peak: peakWindow(trace), trace, eTrace, dTrace };
 }
 
 /** The comparison, reported only: Zhao et al.'s multiplicative cross unit (flyEmdLplc2Gf, its own rule) on the same frames, its receptive field the paper's 60 degree bound: the frames it is active on. */
@@ -158,3 +176,13 @@ export function predictions7(p) {
     return { predictions: P, verdict: failed.length ? `NOT SUPPORTED (${failed.join(", ")})` : "SUPPORTED" };
 }
 
+
+/** PART 15'S READING over { [r]: { S1: peak, ... } } for the registered ratios: each r's Part 7 verdict, each prediction across the range, and the bottom line. */
+export function predictions15(byR, ratios = BALANCE.ratios) {
+    const per = ratios.map((r) => { if (!byR[r]) throw new Error(`lplc2Subunits.predictions15: no responses for r = ${r}`); return { r, ...predictions7(byR[r]) }; });
+    const ids = per[0].predictions.map((x) => x.id), name = (r) => (r === 0 ? "0" : r === 1 / 16 ? "1/16" : r === 2 / 3 ? "2/3" : String(r));
+    const across = ids.map((id) => { const at = per.filter((p) => p.predictions.find((x) => x.id === id).holds).map((p) => p.r);
+        return { id, holdsAt: at, reading: at.length === per.length ? "HOLDS ACROSS THE RANGE" : at.length === 0 ? "FAILS ACROSS THE RANGE" : `DEPENDS ON THE STRENGTH (holds at r = ${at.map(name).join(", ")})` }; });
+    const sup = per.filter((p) => p.verdict === "SUPPORTED").map((p) => name(p.r));
+    return { per, across, bottom: sup.length ? `WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED AT r = ${sup.join(", ")}` : "WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED NOWHERE IN THE RANGE" };
+}
