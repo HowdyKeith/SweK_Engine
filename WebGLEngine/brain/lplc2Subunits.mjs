@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 24 (registered first): `tangential` { weight, territories } -- each arm inhibited by the TANGENTIAL part of the motion (perpendicular to the line from the cell's centre; |m| sin^2,
+//   either sign) over its territory: Klapoetke's "off-axis" read as off the radial line; predictions24 adds P9 (S7 at least LOOMING_SHARE of the uninhibited cell's).
 // 2026-11-29 -- PART 22 (registered first): `offAxis` { weight, territories } -- each arm also inhibited by the OFF-AXIS part of the motion (|m| sin^2 = c_perp^2 / |m|, either sign) over its territory
 //   (Klapoetke's "off-axis motion cues at each dendritic field's periphery"); cellFromMaps returns it as offInhib; respond passes it and adds it to iTrace.
 // 2026-11-29 -- PART 19 (registered first): LPI -- each arm inhibited by inward motion along its own axis (its signed cos^2 reading, negative part) over its own half of the 30 degree field beyond its
@@ -123,7 +125,7 @@ export function masks({ offset = SUBUNITS.offset, radius = SUBUNITS.radius } = {
  * The cell from one frame's motion maps (dh: + is motion toward +x; dv: + is motion toward +y, as flyEmdLplc2Gf's maps): each subunit's drive is the outward motion along its axis summed over its disk
  * (the inward motion counts negative, one weight for both signs), and R = [the four drives summed]+ squared. Returns { drives, R }.
  */
-export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surround = null, lpi = null, offAxis = null } = {}) {
+export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surround = null, lpi = null, offAxis = null, tangential = null } = {}) {
     if (!TUNINGS.includes(tuning)) throw new Error(`lplc2Subunits.cellFromMaps: a tuning is ${TUNINGS.join(" or ")}, got ${JSON.stringify(tuning)}`);
     // component: the arm takes |m| cos(theta) = the component itself. cos2 (Part 7): |m| cos(theta) |cos(theta)| = c |c| / |m| for the component c -- the same sign, half the drive at 45 degrees, none at 90.
     const along = tuning === "component" ? (a) => a : null;
@@ -145,8 +147,16 @@ export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surrou
         for (const i of offAxis.territories[a]) { const c = across[i], m = Math.hypot(along[i], c); if (m > 0) t += (c * c) / m; }
         offInhib[a] = offAxis.weight * t;
     }
-    const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0) - (inhib["+x"] + inhib["-x"] + inhib["+y"] + inhib["-y"]) - (offInhib["+x"] + offInhib["-x"] + offInhib["+y"] + offInhib["-y"]);
-    return { drives, E, inhib, offInhib, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
+    // PART 24: each arm's tangential inhibition, the part of the motion across the radial line from the cell's centre (either sign, |m| sin^2), over its territory, times the weight
+    const tanInhib = { "+x": 0, "-x": 0, "+y": 0, "-y": 0 };
+    if (tangential) for (const a of ["+x", "-x", "+y", "-y"]) {
+        let t = 0;
+        for (const i of tangential.territories[a]) { const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, r = Math.hypot(x, y), m = Math.hypot(dh[i], dv[i]); if (m > 0 && r > 0) { const ct = (dv[i] * x - dh[i] * y) / r; t += (ct * ct) / m; } }
+        tanInhib[a] = tangential.weight * t;
+    }
+    const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0) - (inhib["+x"] + inhib["-x"] + inhib["+y"] + inhib["-y"]) - (offInhib["+x"] + offInhib["-x"] + offInhib["+y"] + offInhib["-y"])
+        - (tanInhib["+x"] + tanInhib["-x"] + tanInhib["+y"] + tanInhib["-y"]);
+    return { drives, E, inhib, offInhib, tanInhib, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
 }
 
 /** The largest mean of `trace` over a window of `n` samples. */
@@ -158,10 +168,10 @@ export function peakWindow(trace, n = Math.round(PEAK_WINDOW_S / FRAME.step)) {
 }
 
 /** One stimulus through layer 1 and the subunit cell: { name, peak, trace }. */
-export function respond(frames, M = masks(), { tuning = "component", surround = null, lpi = null, offAxis = null } = {}) {
+export function respond(frames, M = masks(), { tuning = "component", surround = null, lpi = null, offAxis = null, tangential = null } = {}) {
     const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), trace = [], eTrace = [], dTrace = [], iTrace = [];
-    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround, lpi, offAxis }) : { R: 0, E: 0, D: 0, inhib: null, offInhib: null }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D);
-        iTrace.push((c.inhib ? c.inhib["+x"] + c.inhib["-x"] + c.inhib["+y"] + c.inhib["-y"] : 0) + (c.offInhib ? c.offInhib["+x"] + c.offInhib["-x"] + c.offInhib["+y"] + c.offInhib["-y"] : 0)); }
+    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround, lpi, offAxis, tangential }) : { R: 0, E: 0, D: 0, inhib: null, offInhib: null, tanInhib: null }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D);
+        iTrace.push((c.inhib ? c.inhib["+x"] + c.inhib["-x"] + c.inhib["+y"] + c.inhib["-y"] : 0) + (c.offInhib ? c.offInhib["+x"] + c.offInhib["-x"] + c.offInhib["+y"] + c.offInhib["-y"] : 0) + (c.tanInhib ? c.tanInhib["+x"] + c.tanInhib["-x"] + c.tanInhib["+y"] + c.tanInhib["-y"] : 0)); }
     return { peak: peakWindow(trace), trace, eTrace, dTrace, iTrace };
 }
 
@@ -269,3 +279,16 @@ export function predictions19(p) {
 
 /** PART 22: the off-axis periphery term -- the registered weight (Part 5's one weight), the reported weights; the periphery is Part 19's territory and LPI's weight 1 is kept. */
 export const OFF_AXIS = Object.freeze({ weight: 1, reported: Object.freeze([1 / 16, 2 / 3]), lpiWeight: 1 });
+
+/** PART 24: the tangential periphery term (weight 1, 1/16 and 2/3 reported, Part 19's weight 1 kept) and P9's share: the looming disc keeps at least LOOMING_SHARE of the uninhibited cell's S7 (a stated choice). */
+export const TANGENTIAL = Object.freeze({ weight: 1, reported: Object.freeze([1 / 16, 2 / 3]), lpiWeight: 1 });
+export const LOOMING_SHARE = 0.9;
+/** PART 24'S VERDICT over { S1: peak, ... } and the uninhibited cell's S7: Part 19's (P1 to P8, P8 credited) and P9. */
+export function predictions24(p, uninhibitedS7) {
+    if (!(uninhibitedS7 > 0)) throw new Error("lplc2Subunits.predictions24: the uninhibited cell's S7 must be a positive number");
+    const v = predictions19(p), p9 = { id: "P9", holds: p.S7 >= LOOMING_SHARE * uninhibitedS7, detail: `S7 at least ${LOOMING_SHARE} of the uninhibited cell's (looming spared)` };
+    const failed = []; for (const x of v.predictions) if (x.id !== "P8" && !x.holds) failed.push(x.id);
+    if (v.p8 === "P8 FAILS") failed.push("P8"); else if (v.p8 === "P8 HOLDS, NOT CREDITED") failed.push("P8 (not credited)");
+    if (!p9.holds) failed.push("P9");
+    return { predictions: [...v.predictions, p9], p8: v.p8, share: p.S7 / uninhibitedS7, verdict: failed.length ? `NOT SUPPORTED (${failed.join(", ")})` : "SUPPORTED" };
+}

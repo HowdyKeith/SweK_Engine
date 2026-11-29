@@ -26,6 +26,9 @@
 // 2026-11-29 -- PART 22 (section 13 and section 10's round 22 rows): 9 mutants, EVERY ONE RED BY NAME on the first pass: X1 the weight 2/3 1 | X2 the off-axis read as the along component 2 | X3 one sign
 //   only 1 | X4 the component, not sin^2 1 | X5 the off-axis term added 2 | X6 respond dropping offAxis 1 | X7 the y arms read across with dv 2 | X8 --read before the file exists not refused 1 |
 //   X9 iTrace without the off-axis term 1.
+// 2026-11-29 -- PART 24 (section 14 and section 10's round 24 rows): 10 mutants, EVERY ONE RED BY NAME on the first pass: T1 the weight 2/3 1 | T2 the radial part read instead 1 | T3 one sign only 1 |
+//   T4 the component, not sin^2 1 | T5 the term added 2 | T6 respond dropping it 1 | T7 the centre off by a pixel 2 | T8 the looming share 0.8 2 | T9 P9 never counted 1 | T10 --read before the file exists 1.
+//   One row of mine was wrong before the pass: a fixture (S11 70 against S10 40) was credited, not inside the margin.
 "use strict";
 import * as L from "./lplc2Subunits.mjs";
 
@@ -231,6 +234,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
     ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
         && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
+    const ex24 = fs.existsSync(path.join(ENG, "brain", "lplc2TangentialRun.json")), dry24 = run("--round", "24"), again24 = ex24 ? run("--round", "24", "--write") : run("--round", "24", "--read");
+    ok("round 24 (the tangential periphery): the dry run names brain/lplc2TangentialRun.json; " + (ex24 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry24.status === 0 && /lplc2TangentialRun\.json/.test(dry24.stdout)
+        && again24.status === 2 && (ex24 ? /REFUSED/.test(again24.stderr) : /does not exist/.test(again24.stderr)), J([dry24.status, again24.status]));
     const ex22 = fs.existsSync(path.join(ENG, "brain", "lplc2OffAxisRun.json")), dry22 = run("--round", "22"), again22 = ex22 ? run("--round", "22", "--write") : run("--round", "22", "--read");
     ok("round 22 (the off-axis periphery): the dry run names brain/lplc2OffAxisRun.json; " + (ex22 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry22.status === 0 && /lplc2OffAxisRun\.json/.test(dry22.stdout)
         && again22.status === 2 && (ex22 ? /REFUSED/.test(again22.stderr) : /does not exist/.test(again22.stderr)), J([dry22.status, again22.status]));
@@ -324,6 +330,36 @@ guarded("section 13", () => {
     const r0 = L.respond(sq, M, { tuning: "cos2", lpi }), r1 = L.respond(sq, M, { tuning: "cos2", lpi, offAxis: { weight: 1, territories: T } });
     ok("respond carries it: a square driving the +x disk and another moving ACROSS the +x arm's territory -- the off-axis term is read into iTrace and the peak is lower than Part 19's alone",
         r1.peak < r0.peak && r0.peak > 0 && r1.iTrace.some((v, i) => v > r0.iTrace[i]) && r1.dTrace.every((d, i) => d === r0.dTrace[i]), J({ r0: r0.peak, r1: r1.peak }));
+});
+
+sec("14. PART 24 (the looming check and the tangential periphery round): the tangential term and P9 on hand-made maps and fixtures (no registered stimulus)");
+guarded("section 14", () => {
+    ok("the tangential term and P9 as registered: weight 1, 1/16 and 2/3 reported, Part 19's weight 1 kept; the looming share 0.9", L.TANGENTIAL.weight === 1 && J(L.TANGENTIAL.reported) === J([1 / 16, 2 / 3]) && L.TANGENTIAL.lpiWeight === 1 && Object.isFrozen(L.TANGENTIAL) && L.LOOMING_SHARE === 0.9);
+    const M = L.masks(), T = L.lpiTerritories(M), n = 8100, zero = new Float64Array(n), P = 40 * 90 + 72, px = (P % 90) - 44.5, py = Math.floor(P / 90) - 44.5, r = Math.hypot(px, py);
+    const tan = { weight: 0.5, territories: T }, inT = (a) => new Set(T[a]).has(P);
+    const radial = [new Float64Array(n), new Float64Array(n)]; radial[0][P] = 2 * px / r; radial[1][P] = 2 * py / r;
+    const cr = L.cellFromMaps(radial[0], radial[1], M, { tuning: "cos2", tangential: tan });
+    const tang = [new Float64Array(n), new Float64Array(n)]; tang[0][P] = -2 * py / r; tang[1][P] = 2 * px / r;
+    const ct = L.cellFromMaps(tang[0], tang[1], M, { tuning: "cos2", tangential: tan }), cn = L.cellFromMaps(tang[0].map((v) => -v), tang[1].map((v) => -v), M, { tuning: "cos2", tangential: tan });
+    ok("!! RADIAL MOTION IS SPARED, TANGENTIAL MOTION INHIBITS, EITHER SIGN: at the pixel centred (" + px + ", " + py + ") -- in the +x and -y territories -- motion of 2 along the line from the cell's centre costs nothing; across it, 2 x w = 1 to each of those arms, both ways round",
+        inT("+x") && inT("-y") && Object.values(cr.tanInhib).every((v) => Math.abs(v) < 1e-12) && Math.abs(ct.tanInhib["+x"] - 1) < 1e-12 && Math.abs(ct.tanInhib["-y"] - 1) < 1e-12 && Math.abs(cn.tanInhib["+x"] - 1) < 1e-12 && ct.tanInhib["-x"] === 0 && ct.tanInhib["+y"] === 0,
+        J([cr.tanInhib, ct.tanInhib]));
+    const half = [new Float64Array(n), new Float64Array(n)]; half[0][P] = (radial[0][P] + tang[0][P]) / 2; half[1][P] = (radial[1][P] + tang[1][P]) / 2;
+    const ch = L.cellFromMaps(half[0], half[1], M, { tuning: "cos2", tangential: tan });
+    ok("...read as |m| sin^2: motion at 45 degrees to the radial line (|m| = sqrt2) costs each arm w x sqrt2 x 1/2", Math.abs(ch.tanInhib["+x"] - 0.5 * Math.SQRT1_2) < 1e-12, J(ch.tanInhib));
+    const drive = new Float64Array(n); for (const i of M["+x"]) drive[i] = 1; const lpi = { weight: 1, territories: T };
+    const base = L.cellFromMaps(drive, zero, M, { tuning: "cos2", lpi }), both = Float64Array.from(drive), bv = new Float64Array(n); both[P] += tang[0][P]; bv[P] = tang[1][P];
+    const cb = L.cellFromMaps(both, bv, M, { tuning: "cos2", lpi, tangential: tan }), sumI = (o) => Object.values(o).reduce((x, y) => x + y, 0);
+    ok("!! THE CELL SUBTRACTS IT BEFORE THE SQUARE with Part 19's term; without it the cell is Part 19's", Math.abs(cb.R - (cb.D - sumI(cb.inhib) - sumI(cb.tanInhib)) ** 2) < 1e-6 && sumI(cb.tanInhib) > 0 && L.cellFromMaps(drive, zero, M, { tuning: "cos2", lpi, tangential: null }).R === base.R, J({ D: cb.D, tan: cb.tanInhib }));
+    const sq = Array.from({ length: 80 }, (_, k) => L.draw((x, y) => (Math.abs(x - 8 - 0.1 * k) <= 3 && Math.abs(y) <= 3) || (Math.abs(x - 26) <= 1.5 && Math.abs(y + 12 - 0.1 * k) <= 1.5)));
+    const r0 = L.respond(sq, M, { tuning: "cos2", lpi }), r1 = L.respond(sq, M, { tuning: "cos2", lpi, tangential: { weight: 1, territories: T } });
+    ok("respond carries it: a square driving the +x disk and another moving across the radial line in the +x territory -- the term is read into iTrace and the peak is lower than Part 19's alone", r1.peak < r0.peak && r0.peak > 0 && r1.iTrace.some((v, i) => v > r0.iTrace[i]) && r1.dTrace.every((d, i) => d === r0.dTrace[i]), J({ r0: r0.peak, r1: r1.peak }));
+    const good = { S1: 100, S2: 0, S3r: 6, S3l: 6, S4: 25, S5: 15, S6: 0, S7: 300, S8: 0, S9: 29, S10: 0, S11: 70 };
+    const v = (f, u = 320) => L.predictions24({ ...good, ...f }, u);
+    let bad = null; try { L.predictions24(good, 0); } catch (e) { bad = e.message; }
+    ok("!! predictions24: Part 19's verdict and P9 (S7 at least 0.9 of the uninhibited cell's): 300 of 320 holds, 287 of 320 fails; P9 named with the others; a missing uninhibited S7 refused",
+        v({}).verdict === "SUPPORTED" && v({ S7: 287 }).verdict === "NOT SUPPORTED (P9)" && v({ S7: 288 }).verdict === "SUPPORTED" && v({ S7: 200, S10: 60 }).verdict === "NOT SUPPORTED (P7, P8 (not credited), P9)" && Math.abs(v({}).share - 300 / 320) < 1e-12
+        && v({}).predictions.length === 9 && /must be a positive/.test(bad || ""), [v({}).verdict, v({ S7: 287 }).verdict, v({ S7: 200, S10: 60 }).verdict].join(" / "));
 });
 
 finished = true;
