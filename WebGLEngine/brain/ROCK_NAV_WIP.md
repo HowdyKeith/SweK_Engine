@@ -1156,3 +1156,38 @@ Otherwise no round.
 - C's angle at 300 near D's, about 80 %.
 - C's rock strikes rise toward D's, past half of them, about 40 %: the doctrine steers past rocks it can see only as far as the field marks them blocked.
 - The bar met, about 25 %.
+
+## THE CLEAR-LINE HAND-BACK SURVEY, RESULT (2026-11-29): THE BAR IS NOT MET; THE RUN-IN ANGLE IS MOSTLY THE ROCKS' PRICE
+
+There were 288 fights (12 seeds x 4 kinds x 2 presets x 3 arms; throwaway seeds 9990169-9990180, now spent). The prototype was scratch.
+
+| preset | arm | mean R | R > 0 | shot before arriving | rock strikes (before + after) | arrived | 220-300 hits/s | 220-300 speed | calls to the doctrine | at 300: angle / closing |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ace | D | 7.88 | 5/48 | 179 | 34 + 27 = 61 | 171 | 1.369 | 25.7 | - | 10.5 deg / 22.23 |
+| ace | L | 7.17 | 5/48 | 241 | 0 + 1 = 1 | 143 | 1.440 | 22.9 | - | 24.7 deg / 19.40 |
+| ace | C | 12.04 | 11/48 | 231 | 0 + 1 = 1 | 153 | 1.403 | 23.0 | 25.3 % | 23.2 deg / 19.53 |
+| perfect | D | 3.38 | 5/48 | 223 | 33 + 21 = 54 | 128 | 1.682 | 25.7 | - | 10.5 deg / 22.50 |
+| perfect | L | 6.79 | 4/48 | 298 | 0 + 1 = 1 | 86 | 1.950 | 23.3 | - | 24.5 deg / 19.85 |
+| perfect | C | 6.42 | 2/48 | 299 | 0 + 1 = 1 | 85 | 1.975 | 23.4 | 23.4 % | 23.2 deg / 20.01 |
+
+**Against the bar:**
+- C has 4.1 % fewer shot than L under ace and 0.3 % MORE under perfect, against 10 % under both.
+- It keeps the rock gain (1 strike against D's 54-61). **No round is registered.**
+- The R columns are mostly zeros on 48 fights and are not read.
+
+**Against the expectations (written first):**
+- C's angle at 300 near D's, about 80: NO (23.2 against 10.5).
+- C's rock strikes past half of D's, about 40: NO (1).
+- The bar met, about 25: NO.
+
+**What it says.**
+- **Only about a quarter of the pilot calls find a clear straight line to the ship,** even at long range. So C is mostly the layer, and its run-in angle at 300 stays near L's.
+- **The rocks lie 150-330 from the ship (the layer's design survey, above), squarely across the run-in.** A fighter that does not fly through them must come in at an angle there: the doctrine's straight 10-degree run is the run that strikes rocks (54-61 strikes here).
+- **So most of the layer's 25-degree run-in, its slower closing and its extra hits in 220-300 are the price of missing the rocks,** not a flaw in how the lane picks its goal.
+
+**Across the four steps of this line** (the seat-weighted lane, hits per second, range bands, speed and angle, the sprint, the clear-line hand-back), the layer's trade under strong gunners now reads:
+- about 40 to 55 fewer fighters lost to rocks;
+- for about 50 to 75 more shot before arriving, per 384 fighters;
+- with no variant tried able to keep the first and cut the second by 10 %.
+
+**Recommendation:** close `rock-nav-gun-exposure` with this as its answer, unless a new idea (not a retuning of the lane) is named.
