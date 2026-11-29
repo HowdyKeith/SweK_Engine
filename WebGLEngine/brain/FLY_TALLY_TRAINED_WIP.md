@@ -70,3 +70,37 @@ minutes, in the sandbox.
 `node tools/ship/takeFlyTallyTrained.mjs run` -> `brain/flyTallyTrainedRound.jsonl`, committed byte for byte, whole,
 before it is read; `node tools/ship/takeFlyTallyTrained.mjs read` prints the checks and the reading. The verdict will be
 section 10, "The result".
+
+## 10. The result (the whole results file committed unread at bbdaa5b4e, then read once)
+One start, 163.0 minutes, beside the wider-grid round's HELD flight and the libm gate's sabotages; 13 records (sha256
+10eb2e073907bf01...). **The checks hold**: the scene-trained round's file as committed and passing its own checks; 12
+HOMEC draws, each once, HOMEP's recipe on its own battery at g 2, tau 175, each compared with HOMET's committed draw;
+draw 1 audited the same eight numbers twice.
+
+| set | HOMEC, corrected | HOMEC, today's tally | HOMET, corrected | HOMET, today's tally |
+|---|---|---|---|---|
+| HELD-A | 0.6392 | 0.5851 | 0.6359 | 0.5866 |
+| HELD-B | 0.6266 | 0.5765 | 0.6202 | 0.5799 |
+
+* **C1: TRAINED WITH THE CORRECTION THE FLY CANNOT BE TOLD APART FROM IT ADDED AFTER**, on both sets (HELD-A 7 above, 5
+  below, p 0.774; HELD-B 10 above, 2 below, p 0.039) -- **a result**: training with the correction in the loop adds
+  nothing this trainer can find in 12 draws to adding it to the scene-trained fly afterwards.
+* **C2: TRAINED WITH THE CORRECTION THE FLY FINDS HOME BETTER THAN THE FLY TRAINED WITHOUT**, on both sets (12 above, 0
+  below, p 4.883e-4, on each) -- **a result.**
+* Described: HOMEC and HOMET each with today's tally, 6 above and 6 below on both sets (p 1.0) -- the training did not
+  change the fly as flown without the correction. **HOMET with the correction above HOMET with today's tally on all 12,
+  on both sets** (p 4.883e-4; by 0.049 and 0.040). HOMEC's mean weights p_a, p_b, p_c 1.1687, -0.6402, 1.8927.
+
+**AND THE SCOPING WAS WRONG, WHICH IS THE CORRECTION THIS SECTION LEADS WITH.** Section 1's two draws on 50 lives showed
+HOMEC corrected above HOMET corrected by 0.024 and 0.050 and HOMET gaining nothing from the correction (-0.0006 and
+-0.0029). Section 6 moved the expectations on that: **C1 BETTER on both about 50 -- it did not come**; C2 BETTER about
+55 came. On the held sets HOMET gains from the correction on every draw, as the compass-noise round's 48 flies did, and
+C1's lead is gone. **The expectation written before the scoping (C1 CANNOT about 75) was the better one.** The scoping
+was two draws on one set of 50 lives, which is exactly what the life-sets and wider-grid rounds have just shown carries
+a strong-looking difference that the next set of lives does not keep; it moved a registered expectation the wrong way,
+and is said so here rather than smoothed over.
+
+**What it says and does not.** About this fly, this trainer, this tally and the 26-type scene: the corrected tally helps
+the scene-trained fly as much whether it is in the training or put in after, as far as 12 draws on two sets of 200 lives
+tell -- so the fly the trainer finds does not depend on whether the tally corrects itself, and the correction is a thing
+to add, not to train for. C1 CANNOT does not say the two are the same fly. Nothing here is of the animal.

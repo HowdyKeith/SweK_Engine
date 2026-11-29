@@ -9,6 +9,9 @@
 //   2  THE TRAINING             at g 0 the trainable tally trains to the bit as the scene-trained round's trainer does; at g 2 it trains another fly; the four audits are each their own flight
 //   3  THE RECORDS              made here: C1 and C2 on each set, the both-sets rule (NOT REPRODUCED), the described readings; the broken sets
 //   4  THE COMMAND              it is this round's; no training of the round's, no process
+//   5  THE VERDICT              the results file by its hash; C1 and C2 on each set and both, the described readings, the means; draw 7 audited again on both sets to the bit (a few minutes); the note and the backlog say it
+// VERDICT SABOTAGES (2026-11-29, after the reading): V1 the note drops that the scoping was wrong 1 | V2 the note says the moved expectation came 1 | V3 the note's table moves one home 1 |
+//   V4 the backlog row not DONE 1 | V5 the re-audit's HOMEC corrected without the correction 2.
 // SABOTAGE LOG (2026-11-28) -- byte-safe runner, this gate alone, rows red: T1 the correction left out of the training 2 | T2 setParams not handed to the inner fly 2 | T3 HOMEC's corrected
 //   audit flown without the correction 1 | T4 HOMET's corrected audit flies HOMEC's weights 1 | T5 HOMET's weights from the next draw 3 | T6 trained in the plain scene 2 | T7 C1 read against
 //   HOMET with today's tally 2 | T8 the both-sets rule takes HELD-A's word 2 | T9 the HOMET comparison unchecked 1 | T10 the setting unchecked 1 | T11 the recheck compares HELD-A only 1 | T12
@@ -111,6 +114,28 @@ section(() => {
     const me = src("tools/ship/flyTallyTrained-selfcheck.mjs");
     ok("!! THIS GATE TRAINS NOTHING OF THE ROUND'S AND LEAVES ITS FILE AS IT WAS: every trainOne on the 2-iteration recipe, 2 battery lives and its own 2 lives; no process",
         [...me.matchAll(/E\.trainOne\(([^)]*\)?[^)]*)\)/g)].length === 2 && [...me.matchAll(/E\.trainOne\(1, F, TINY, BAT, [^,]+(, tau: 175 \})?, \{ A: TWO, B: TWO \}\)/g)].length === 2 && !/import[^;]*child_process/.test(me) && stateOf() === before);
+});
+
+console.log("\n5. THE VERDICT (the results file committed unread at bbdaa5b4e, then read once; draw 7 audited four ways again here on both held sets, a few minutes)");
+section(() => {
+    const HS = "10eb2e073907bf019ecf6dbde54c80754698f95536d7d1799a734622fdfaae99", L = E.fileOf(fs.readFileSync(path.join(ENG, E.RESULTS))), R = E.reading(L.lines, F), f4 = (x) => x.toFixed(4);
+    ok("!! THE RESULTS FILE IS THE ONE COMMITTED UNREAD (sha256 10eb2e07...), 13 records; the checks hold", L.sha256 === HS && L.lines.length === 13 && R.checks.length === 0, R.checks.join("; "));
+    const A = R.sets.A, B = R.sets.B;
+    ok("!! C1 CANNOT ON BOTH (7 above, 5 below, p 7.744e-1; 10 above, 2 below, p 3.857e-2): A RESULT. C2 BETTER ON BOTH (12 above, 0 below, p 4.883e-4, each): A RESULT",
+        R.C1 === E.WORDS.C1[2] && A.C1.above === 7 && A.C1.below === 5 && A.C1.p.toExponential(3) === "7.744e-1" && B.C1.above === 10 && B.C1.below === 2 && B.C1.p.toExponential(3) === "3.857e-2" &&
+        R.C2 === E.WORDS.C2[0] && A.C2.above === 12 && B.C2.above === 12 && A.C2.p.toExponential(3) === "4.883e-4" && B.C2.p.toExponential(3) === "4.883e-4");
+    const m = (s) => ["cCorr", "cOwn", "tCorr", "tOwn"].map((k) => f4(s.means[k])).join(" ");
+    ok("!! the described readings and the means the note prints: HOMEC less HOMET with today's tally 6 and 6 on both; HOMET corrected above HOMET today's on all 12 on both; the weights",
+        A.trained.above === 6 && A.trained.below === 6 && B.trained.above === 6 && A.helpsHomet.above === 12 && B.helpsHomet.above === 12 && m(A) === "0.6392 0.5851 0.6359 0.5866" && m(B) === "0.6266 0.5765 0.6202 0.5799" &&
+        R.weights.map(f4).join(" ") === "1.1687 -0.6402 1.8927");
+    const r7 = L.lines.find((r) => r.kind === "draw" && r.s === 7), wT = unpackWeights(F.scene.lines.find((r) => r.kind === "draw" && r.s === 7).weights), wC = unpackWeights(r7.weights);
+    ok("!! draw 7's weights audited four ways again here on both held sets: the record's eight numbers to the bit", J(E.auditOne(7, wC, wT, E.HELD_A)) === J(r7.A) && J(E.auditOne(7, wC, wT, E.HELD_B)) === J(r7.B));
+    const note = src("brain/FLY_TALLY_TRAINED_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 10 says it: the file and its hash, the table, both words as results, the described readings, AND THAT THE SCOPING WAS WRONG and the expectation it moved did not come; the backlog row DONE",
+        /## 10\. The result \(the whole results file committed unread at bbdaa5b4e, then read once\)/.test(note) && /sha256 10eb2e073907bf01/.test(note) &&
+        ["| HELD-A | 0.6392 | 0.5851 | 0.6359 | 0.5866 |", "| HELD-B | 0.6266 | 0.5765 | 0.6202 | 0.5799 |"].every((r) => note.includes(r)) && note.includes("**C1: " + E.WORDS.C1[2] + "**, on both sets") &&
+        note.includes("**C2: " + E.WORDS.C2[0] + "**, on both sets") && /\*\*AND THE SCOPING WAS WRONG, WHICH IS THE CORRECTION THIS SECTION LEADS WITH\.\*\*/.test(note) && /\*\*C1 BETTER on both about 50 -- it did not come\*\*/.test(note) &&
+        /\| `fly-tally-trained` \|[^\n]*DONE 2026-11-29[^\n]*C1 CANNOT on both sets \(a result\)[^\n]*THE SCOPING WAS WRONG/.test(back));
 });
 
 console.log(`\nflyTallyTrained-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
