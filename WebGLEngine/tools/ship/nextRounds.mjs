@@ -3572,7 +3572,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "peer-queue-h83-h86",
-        blocker: "OPEN",
+        blocker: "OPEN -- RUNNING since 2026-11-29: a fresh queue key was made on Greener (the 1080 workstation, 12 cores; the old h64-h82 jobs do not verify under it and never run), H83-H86 were submitted pinned to v4936 (53681ece7b), and Greener's watcher claimed rig-h86 at 18:12 UTC. The queue is this repo's peer-jobs branch, so results land in results/<id>/ there. Galaxina (the laptop) joins later, once it has the key and disk space (674 MB free on 2026-11-29). Closes when all four results are read",
         what: "The peer queue (branch peer-jobs) holds rig-h64 to rig-h82, pinned to commit 3b69658a3, and nothing has run through it. H83 to H86 are in tools/ship/rigOrder.json (H86 priority 7 and about 2 h, H83 -1 and about 6 h, H84 and H85 -2 and about 9 h each) but are not queued.",
         how: "Whoever holds the queue signing key runs, from a checkout of current main with that commit pushed: node tools/ship/peerJobsCmd.mjs submit --id rig-h86 --rounds 86 --gpu any --priority 7, then the same for rig-h83 (--priority -1), rig-h84 and rig-h85 (--priority -2). Submit pins to HEAD. Steps for a peer to start watching are in docs/PEER_JOBS.md. The key is never printed or committed.",
         why: "Four built rounds that no machine has flown; the queue is the way the peers take them in order.",
