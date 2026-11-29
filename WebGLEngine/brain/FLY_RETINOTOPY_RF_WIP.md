@@ -799,3 +799,41 @@ Keith, 2026-11-29: "lets do the detector check next". Part 25's tangential form 
 - **Otherwise "NOT SHOWN",** with the profile reported.
 
 **EXPECTATION:** "THE MISS IS THE DETECTOR'S", about 70 %. S7's overall share, a few percent to a tenth: Part 25 lost 16 % of the looming response, a loss that depends on the share and on the drive it is subtracted from.
+
+## Part 27. THE DETECTOR CHECK, RESULT (2026-11-29; `brain/lplc2TangentialProfile.json`, run once, committed unread at `2af290b47`, then read ONCE; reported, not a verdict)
+
+**Before the read:** the check's code and gate section 15 were sabotaged (8 mutants; Q3 went 0 red on the first pass and red after a 45 degree row was added; logged in the gate's header).
+
+**THE READING (fixed first): NOT SHOWN.**
+- **The first clause fails:** S7's mean share between the symmetric angles (bins at 15-30 and 60-75 degrees) is 0.1496, at them (0-5, 40-50, 85-90) 0.0991. The ratio is **1.51**, against 2.
+- **The second clause holds:** the control S1's share is 0.0172, against S7's 0.1296.
+
+**THE PROFILE (S7, the share of the motion energy read as tangential, by the pixel's angle from the axis, folded):**
+
+| angle | 0-5 | 5-10 | 10-15 | 15-20 | 20-25 | 25-30 | 30-35 | 35-40 | 40-45 |
+|---|---|---|---|---|---|---|---|---|---|
+| share | 0.038 | 0.067 | 0.105 | 0.134 | 0.153 | 0.162 | 0.163 | 0.157 | 0.162 |
+
+The other half is the same, mirrored: 45-50 0.159 down to 85-90 0.038.
+
+**Against the expectation (written first):**
+- "THE MISS IS THE DETECTOR'S", about 70: NO, by the rule.
+- An overall share of a few percent to a tenth: NO, it is 0.13.
+
+**What it says.**
+- **Layer 1 reads 13 % of a looming disc's motion as tangential,** where an ideal radial reading would give none, against 1.7 % for the cross. On the axes the reading is nearly radial (0.038). **Away from them it is about 16 % tangential at every angle from 25 to 65 degrees.**
+- **The prediction from the separable correlators' aperture effect was WRONG IN SHAPE.**
+  - It said the reading would be radial again at 45 degrees, by symmetry, and swing off only between.
+  - The profile has no dip at 45 degrees: 0.162 and 0.159 either side of it, as high as anywhere.
+  - So the tangential part is not the aperture effect of two separable correlators on a straight edge. Its cause is not known. Candidates, none tested:
+    - the curvature of the disc's edge across the correlators' one-pixel baseline;
+    - the coverage-blended edge of the drawing (4 x 4 supersampling, Part 5);
+    - the high-pass and low-pass delays acting on a curved edge.
+- **For the looming constraint (P9) this still says something, though not by the registered rule.** A detector that reads 13 % of looming as tangential will make ANY tangential inhibition cost looming. That fits Part 25's 0.844, but the arithmetic linking the two (the share against the drive the inhibition is subtracted from) is not done here.
+
+**What it leaves.**
+- The cause of the off-axis tangential reading is open.
+- A cheap next measurement, to be registered first: the direction error of layer 1's reading of a STRAIGHT edge moving along its normal, at angles 0-90 degrees.
+  - If a straight edge reads radially at 45 degrees and the disc does not, the curvature is the cause.
+  - If the straight edge also reads 16 % off, the detector reads any oblique edge off its normal.
+- The backlog entry `fly-lplc2-looming-spared` stays open. The population waits.
