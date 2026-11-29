@@ -28,8 +28,11 @@ sees the fly and interaction parts and not the life part.
 
 ## 4. The readings (alpha 0.01; the checks first)
 * **L: do the lives carry V? and W?** The F test MS_life / MS_int on (799, 37553) degrees of freedom, upper tail, from
-  the regularized incomplete beta (`math/ratioDist.js` regIncBeta, gated there). Words: THE LIVES CARRY IT / THE LIVES
-  CANNOT BE TOLD TO CARRY IT.
+  the regularized incomplete beta. Words: THE LIVES CARRY IT / THE LIVES CANNOT BE TOLD TO CARRY IT. **AMENDED
+  2026-11-29, after registering and before any code: `math/ratioDist.js` regIncBeta, named here at first, returns NaN at
+  these degrees of freedom** (its log-beta overflows: tried by hand at F 0.9 to 3). The round's library carries its own
+  log-gamma (Lanczos) and continued fraction, and the gate holds them to the exact closed form P(F > f) = (1 + 2 f /
+  d2)^(-d2 / 2) at d1 = 2, to the beta's symmetry, and to the Wilson-Hilferty approximation at these degrees of freedom.
 * **S(200) for V and for W**, the share at the held sets' size.
 * **The checks include**: the scene-tally round's file as committed and passing its own checks (it carries the flies);
   every fly its arm's committed weights; for one fly, the mean of its kept lives in each way is that way's own scorer
