@@ -702,3 +702,64 @@ Round E's FOLLOW BETTER cleared its line by a hair (p 0.0474), on the fifth pair
 - **The layer stays the lane field built once.** That is Round B's, with Round D's cap as the page's option.
 - The following field stays in brain/spaceNav.mjs (followingField, with the empty-lane fix) for whoever has a reason beyond rock losses.
 - This line of rounds is closed.
+
+# ROUND G -- the layer against STRONG gunners: which cap, if any? (Keith 2026-11-29: "lets do 2, rock nav against strong gunners"; REGISTERED 2026-11-29, before any code for it and before any of its seeds is flown)
+
+## Why
+- Every rock nav round flew regular gunners.
+- Round D put the space doctrine's cap 12 on the layer and it won there.
+- The space doctrine's Round 3 then found that cap 12 LOSES against ace and perfect gunners (its fighters die before they strafe), and that 20 wins there in open space.
+- Does the layer, in the rock field, want cap 12, cap 20 or no cap against strong gunners?
+
+## What is already known, said first
+The design survey flew throwaway space seeds 9990097-9990108 (48 fights a preset, in no set; a scratch script, never committed), 24 rocks, the lane field:
+
+| preset | arm | rock strikes (before / after arriving) | shot before arriving | arrived | mean R | fights with R > 0 |
+|---|---|---|---|---|---|---|
+| ace | doctrine | 55 (34 / 21) | 164 | 186 | 3.4 | 4 |
+| ace | L (lane, no cap) | 2 (0 / 2) | 240 | 144 | 12.4 | 12 |
+| ace | L12 | 0 | 352 | 32 | 0.8 | 1 |
+| ace | L20 | 1 (1 / 0) | 263 | 120 | 12.0 | 14 |
+| perfect | doctrine | 50 (34 / 16) | 210 | 140 | 3.4 | 5 |
+| perfect | L | 0 | 300 | 84 | 7.1 | 8 |
+| perfect | L12 | 0 | 380 | 4 | 0.0 | 0 |
+| perfect | L20 | 0 | 332 | 52 | 0.8 | 2 |
+
+- Against strong gunners the layer still removes almost every rock loss, but the gunners kill most fighters before the rocks can.
+- So rock strikes are no longer the question; R is.
+- In the survey, cap 12 is ruinous (almost no fighter arrives); cap 20 adds nothing under ace and costs under perfect; and no cap does best.
+
+## The arms (battleshipFight.build with gunners = the preset, rocks 24; brain/spaceNav.mjs as shipped; nothing edited)
+* **D:** today's doctrine, no pilot (reported only).
+* **L:** Round B's layer: navPilot on the lane field built once.
+* **L12:** L with capThrust at 12 (Round D's LC rule, as the page's cap box flies it).
+* **L20:** L with capThrust at 20.
+
+## SETS
+* DEV: space seeds 5001-5030 x 4 kinds x {ace, perfect}, checks only.
+* HELD: 5101-5220 (120 seeds) x 4 kinds x {ace, perfect}, flown once. 120 seeds because R ties at 0 in most fights against strong gunners: Round 4 failed its floor at 60.
+
+## DEV: checks only (a failure stops the round)
+1. **SAME FIELD:** the four arms of a fight fly identical rocks and starts.
+2. **THE CAP IS APPLIED:** in L12 and L20, decisions at or over the cap exist, and at every one the arena recorded thrust 0. L and D are never cut by a cap.
+3. **EVERY FIGHT ENDS.**
+
+## HELD: the verdict, per preset, on R (adaptiveCapStudy.verdictOf: the exact sign test, FLOOR_MIN 20, alpha 0.05)
+* **Q1, ROUND D'S CAP AGAINST STRONG GUNNERS:** L12 against L.
+  * HURTS if L BETTER under either preset; HELPS if L12 BETTER under both; otherwise NOT SHOWN.
+* **Q2, CAP 20:** L20 against L, by the same rule.
+* **BOTTOM LINE:** `AGAINST STRONG GUNNERS: CAP 12 <HURTS|HELPS|NOT SHOWN>; CAP 20 <HURTS|HELPS|NOT SHOWN>`.
+* **Reported, not weighed:**
+  * rock strikes (before and after arriving), shot before arriving and arrivals, for every arm;
+  * the layer against the doctrine (L against D) on R and on rock strikes;
+  * mean R and the fights with R > 0.
+
+## Expectations, recorded before any code
+* Q1 HURTS: about 90%. Cap 12 lets almost nobody arrive.
+* Q2: NOT SHOWN about 50%, HURTS about 35%, HELPS about 15%.
+* L BETTER than D on R under ace: about 80% (reported).
+
+## What will be built
+* tools/ship/rockNavStrongStudy.mjs (the arms, the checks, the verdict; adaptiveCapStudy's verdictOf).
+* tools/ship/rockNavStrongStudyCmd.mjs (export-free; modes dev, dev-read, held, held-read; results in brain/rig-results/rock-nav-strong/).
+* tools/ship/rockNavStrongStudy-selfcheck.mjs, with a mutation pass.
