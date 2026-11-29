@@ -336,3 +336,15 @@ process.exit(fails === 0 ? 0 : 1);
 // under the water, the bridge looking astern, the touch buttons shown on a desktop; NO BLAST SOUND was GREEN (the hunt mission's duel had no blasts to sound) -- now red by
 // the row that replays a hunter corvette's duel and wants each of its events sounded once.
 // SABOTAGE LOG (2026-11-29, the second study's consequences): 2 mutants. BOTH RED -- no trained-sub default with no escort, the screen listed last.
+// SABOTAGE LOG (2026-11-29, the campaign, replays and accessibility): 11 mutants, ALL 11 RED:
+//   - a replay reading the keyboard;
+//   - the run length off by one;
+//   - the presses not recorded;
+//   - the replay's settings ignored (the section threw and was counted red: the replayed game never ended);
+//   - the campaign never advancing;
+//   - the campaign advancing on a failure;
+//   - Next mission restarting the campaign;
+//   - a label without for=;
+//   - the captions not aria-live;
+//   - the captions not written;
+//   - the share link without its seed.
