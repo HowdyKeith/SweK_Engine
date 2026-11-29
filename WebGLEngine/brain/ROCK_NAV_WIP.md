@@ -837,3 +837,12 @@ The fields added since the record are the same in both.
 - It does NOT compare the rig's flights with the cloud's row for row. The upload carried the report only.
 - The 14 changed rows past each file's first difference are compared with the record, not with each other.
 - The direct test is the rig's produced files: `rig-out/rock-nav-c-dev-replay--devC-*of4.json`, which the runner writes beside the report, compared byte for byte (timing fields aside) with the cloud's. The cloud's are kept for that. A replay of a record flown on unchanged code would also be cleaner than Round C's, whose record predates a fix.
+
+**ROW FOR ROW (2026-11-29, the rig's produced files uploaded): THE RIG AND THE CLOUD FLY THE SAME BITS.**
+- The comparison covers all four produced files from each side (`rig-devC-*of4.json` and `cloud-devC-*of4.json` beside the reports), every field of every row: **240 of 240 rows identical.**
+- That includes:
+  - the 14 rows that differ from Round C's record;
+  - the six probe fields the record never had;
+  - each file's head.
+- The only fields that differ are the timing fields the study already ignores: `seconds` (4 files) and `probe.buildMs` (120 rows).
+- The two sides differ in operating system (Windows against Linux), Node (24.17 against 22.23) and CPU. So the rounds flown on the rig and in the cloud compute the same flights.
