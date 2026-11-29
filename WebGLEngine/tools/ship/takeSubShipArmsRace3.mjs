@@ -19,6 +19,13 @@
 // FORECAST, for the record (from seeds this does not fly): A credited, narrowly (held-out z 2.09: as likely not); B credited (the opening sub's held-out score -0.143
 //   against the default ship, -0.707, -0.533 and -0.457 against the rounds' ships); C: the hider seldom sunk under either.
 // REGISTERED 2026-11-29, BEFORE ANY PAIR OF ANY FIGHT WAS FLOWN. Held by tools/ship/takeSubShipArmsRace3-selfcheck.mjs.
+//
+// READ 2026-11-29 (tools/ship/takeSubShipArmsRace3.reading.json):
+//   A NOT CREDITED: trained less default +0.126, z 1.66. By sub: the trained sub z 0.24, the wary sub z 0.00 (never sunk under either), the screen raider z 2.20. The
+//     whole gain is against the screen raider. So sub-vs-ship3d.html's hard difficulty keeps the default hedgehog numbers.
+//   B NOT CREDITED: round k less round 0, +0.104, z 1.37. Round 1 z 2.57, round 2 z 0.26, round 3 z -0.30. Only the first round's ship held up on fresh seeds; the later
+//     ones gave it back. brain/subShipCoTrain.mjs's "the ship's side held up" is withdrawn there.
+//   C (reported): the hiding round-2 sub sunk 0 of 64 under the default ship, 3 of 64 under the trained; its score 0.000 and -0.070.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
