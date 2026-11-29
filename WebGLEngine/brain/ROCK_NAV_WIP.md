@@ -1075,3 +1075,23 @@ The rock gain holds (1-2 strikes against D's 38-46), but neither variant comes n
   - So the zero-velocity aim point is NOT why the layer runs in slower. Its fighters reach the run-in already slower, or pointed off the ship, and the doctrine cannot make up the speed in the distance left.
   - The layer's turns further out (twice the doctrine's turn rate, the measurement above) are the likely place it is lost. That is not measured.
 - **The next measurement, if the line continues:** each fighter's speed, and the angle between its velocity and its line to the ship, as it crosses 400 and 300, under both arms. That says whether the speed is lost to the turns or never gained.
+
+## THE SPEED-AND-ANGLE MEASUREMENT (2026-11-29; backlog `rock-nav-gun-exposure`): written before it is flown
+
+Keith, 2026-11-29: "lets do the speed and angle at 400 and 300 measurement next". The sprint survey found that the layer's fighters reach the run-in slower and the doctrine cannot make it up. This asks whether that speed is lost to the layer's turns or never gained.
+
+**SEEDS.** Throwaway space seeds 9990157-9990168 (12 x 4 kinds), under ace and perfect, 24 rocks. They are in no set and spent here. The prototype is scratch.
+
+**ARMS.** D and L.
+
+**MEASURED ON EACH FIGHTER'S FIRST INWARD CROSSING OF 400 AND OF 300** (those that get there):
+- speed;
+- the angle between its velocity and its line to the ship (0 = flying straight at it);
+- its closing speed (the part of the velocity along that line);
+- the seconds since the fight began;
+- between the two crossings, the path flown over the 100 units closed (1 = straight in).
+
+**THE READING, fixed now** (on the means, under both presets):
+- **"LOST TO THE TURNS":** at 400 or at 300, L's angle exceeds D's by at least 5 degrees AND L's closing speed is at least 5 % below D's.
+- **"NEVER GAINED":** at 400, L's angle is within 5 degrees of D's but its speed is at least 5 % below D's.
+- **Otherwise, the numbers are reported and the cause left open.**
