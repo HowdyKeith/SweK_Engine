@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 22 (registered first): `offAxis` { weight, territories } -- each arm also inhibited by the OFF-AXIS part of the motion (|m| sin^2 = c_perp^2 / |m|, either sign) over its territory
+//   (Klapoetke's "off-axis motion cues at each dendritic field's periphery"); cellFromMaps returns it as offInhib; respond passes it and adds it to iTrace.
 // 2026-11-29 -- PART 19 (registered first): LPI -- each arm inhibited by inward motion along its own axis (its signed cos^2 reading, negative part) over its own half of the 30 degree field beyond its
 //   disk (lpiTerritories), weight 1; cellFromMaps / respond take `lpi`; predictions19 credits P8 only past layer 1's anisotropy (S11 > 1.2544 S10, Part 18's k = 1.12 squared).
 // 2026-11-29 -- PART 17 (its method written first): ISOTROPY, isoStimulus, isoScore, isoRatio -- layer 1's energy for an edge and a square in eight directions (a reported check).
@@ -121,7 +123,7 @@ export function masks({ offset = SUBUNITS.offset, radius = SUBUNITS.radius } = {
  * The cell from one frame's motion maps (dh: + is motion toward +x; dv: + is motion toward +y, as flyEmdLplc2Gf's maps): each subunit's drive is the outward motion along its axis summed over its disk
  * (the inward motion counts negative, one weight for both signs), and R = [the four drives summed]+ squared. Returns { drives, R }.
  */
-export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surround = null, lpi = null } = {}) {
+export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surround = null, lpi = null, offAxis = null } = {}) {
     if (!TUNINGS.includes(tuning)) throw new Error(`lplc2Subunits.cellFromMaps: a tuning is ${TUNINGS.join(" or ")}, got ${JSON.stringify(tuning)}`);
     // component: the arm takes |m| cos(theta) = the component itself. cos2 (Part 7): |m| cos(theta) |cos(theta)| = c |c| / |m| for the component c -- the same sign, half the drive at 45 degrees, none at 90.
     const along = tuning === "component" ? (a) => a : null;
@@ -136,8 +138,15 @@ export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surrou
         for (const i of lpi.territories[a]) { const c = c0[i], m = Math.hypot(c, other[i]); if (m > 0) { const r = (sgn * c * Math.abs(c)) / m; if (r > 0) t += r; } }
         inhib[a] = lpi.weight * t;
     }
-    const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0) - (inhib["+x"] + inhib["-x"] + inhib["+y"] + inhib["-y"]);
-    return { drives, E, inhib, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
+    // PART 22: each arm's off-axis inhibition, the part of the motion across its axis (either sign, |m| sin^2), over its territory, times the weight
+    const offInhib = { "+x": 0, "-x": 0, "+y": 0, "-y": 0 };
+    if (offAxis) for (const [a, along, across] of [["+x", dh, dv], ["-x", dh, dv], ["+y", dv, dh], ["-y", dv, dh]]) {
+        let t = 0;
+        for (const i of offAxis.territories[a]) { const c = across[i], m = Math.hypot(along[i], c); if (m > 0) t += (c * c) / m; }
+        offInhib[a] = offAxis.weight * t;
+    }
+    const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0) - (inhib["+x"] + inhib["-x"] + inhib["+y"] + inhib["-y"]) - (offInhib["+x"] + offInhib["-x"] + offInhib["+y"] + offInhib["-y"]);
+    return { drives, E, inhib, offInhib, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
 }
 
 /** The largest mean of `trace` over a window of `n` samples. */
@@ -149,10 +158,10 @@ export function peakWindow(trace, n = Math.round(PEAK_WINDOW_S / FRAME.step)) {
 }
 
 /** One stimulus through layer 1 and the subunit cell: { name, peak, trace }. */
-export function respond(frames, M = masks(), { tuning = "component", surround = null, lpi = null } = {}) {
+export function respond(frames, M = masks(), { tuning = "component", surround = null, lpi = null, offAxis = null } = {}) {
     const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), trace = [], eTrace = [], dTrace = [], iTrace = [];
-    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround, lpi }) : { R: 0, E: 0, D: 0, inhib: null }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D);
-        iTrace.push(c.inhib ? c.inhib["+x"] + c.inhib["-x"] + c.inhib["+y"] + c.inhib["-y"] : 0); }
+    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround, lpi, offAxis }) : { R: 0, E: 0, D: 0, inhib: null, offInhib: null }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D);
+        iTrace.push((c.inhib ? c.inhib["+x"] + c.inhib["-x"] + c.inhib["+y"] + c.inhib["-y"] : 0) + (c.offInhib ? c.offInhib["+x"] + c.offInhib["-x"] + c.offInhib["+y"] + c.offInhib["-y"] : 0)); }
     return { peak: peakWindow(trace), trace, eTrace, dTrace, iTrace };
 }
 
@@ -257,3 +266,6 @@ export function predictions19(p) {
     if (!p8.holds) failed.push("P8"); else if (!credited) failed.push("P8 (not credited)");
     return { predictions: base, p8: !p8.holds ? "P8 FAILS" : credited ? "P8 HOLDS, CREDITED" : "P8 HOLDS, NOT CREDITED", verdict: failed.length ? `NOT SUPPORTED (${failed.join(", ")})` : "SUPPORTED" };
 }
+
+/** PART 22: the off-axis periphery term -- the registered weight (Part 5's one weight), the reported weights; the periphery is Part 19's territory and LPI's weight 1 is kept. */
+export const OFF_AXIS = Object.freeze({ weight: 1, reported: Object.freeze([1 / 16, 2 / 3]), lpiWeight: 1 });

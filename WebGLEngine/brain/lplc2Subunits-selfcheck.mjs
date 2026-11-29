@@ -23,6 +23,9 @@
 //   territory on the wrong side 3 | Q4 outward motion inhibits 3 | Q5 the inhibition by the component, not cos^2 1 | Q6 the inhibition added 2 | Q7 respond dropping lpi 1 | Q8 the credit factor 1.12 2 |
 //   Q9 P8 credited when it merely holds 1 | Q10 the y arms read against dh 3 | Q11 --read before the file exists not refused 1. One row of mine was wrong before the pass: a P7 fixture (S11 300 against
 //   S10 255) sat inside the credit margin.
+// 2026-11-29 -- PART 22 (section 13 and section 10's round 22 rows): 9 mutants, EVERY ONE RED BY NAME on the first pass: X1 the weight 2/3 1 | X2 the off-axis read as the along component 2 | X3 one sign
+//   only 1 | X4 the component, not sin^2 1 | X5 the off-axis term added 2 | X6 respond dropping offAxis 1 | X7 the y arms read across with dv 2 | X8 --read before the file exists not refused 1 |
+//   X9 iTrace without the off-axis term 1.
 "use strict";
 import * as L from "./lplc2Subunits.mjs";
 
@@ -228,6 +231,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
     ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
         && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
+    const ex22 = fs.existsSync(path.join(ENG, "brain", "lplc2OffAxisRun.json")), dry22 = run("--round", "22"), again22 = ex22 ? run("--round", "22", "--write") : run("--round", "22", "--read");
+    ok("round 22 (the off-axis periphery): the dry run names brain/lplc2OffAxisRun.json; " + (ex22 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry22.status === 0 && /lplc2OffAxisRun\.json/.test(dry22.stdout)
+        && again22.status === 2 && (ex22 ? /REFUSED/.test(again22.stderr) : /does not exist/.test(again22.stderr)), J([dry22.status, again22.status]));
     const ex19 = fs.existsSync(path.join(ENG, "brain", "lplc2OpposingRun.json")), dry19 = run("--round", "19"), again19 = ex19 ? run("--round", "19", "--write") : run("--round", "19", "--read");
     ok("round 19 (the radially opposing inhibition): the dry run names brain/lplc2OpposingRun.json; " + (ex19 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry19.status === 0 && /lplc2OpposingRun\.json/.test(dry19.stdout)
         && again19.status === 2 && (ex19 ? /REFUSED/.test(again19.stderr) : /does not exist/.test(again19.stderr)), J([dry19.status, again19.status]));
@@ -294,6 +300,30 @@ guarded("section 12", () => {
         v(30).verdict === "SUPPORTED" && v(30).p8 === "P8 HOLDS, CREDITED" && v(24).verdict === "NOT SUPPORTED (P8 (not credited))" && v(24).p8 === "P8 HOLDS, NOT CREDITED" && v(25.088).p8 === "P8 HOLDS, NOT CREDITED"
         && v(10).verdict === "NOT SUPPORTED (P8)" && v(10).p8 === "P8 FAILS" && v(400, { S10: 255 }).verdict === "NOT SUPPORTED (P7)" && v(300, { S10: 255 }).verdict === "NOT SUPPORTED (P7, P8 (not credited))" && v(200, { S10: 255 }).verdict === "NOT SUPPORTED (P7, P8)",
         [v(30).verdict, v(24).verdict, v(10).verdict, v(400, { S10: 255 }).verdict].join(" / "));
+});
+
+sec("13. PART 22 (the off-axis periphery round): the off-axis term on hand-made maps (no registered stimulus)");
+guarded("section 13", () => {
+    ok("the off-axis term as registered: weight 1 (Part 5's one weight), 1/16 and 2/3 reported, Part 19's weight 1 kept", L.OFF_AXIS.weight === 1 && J(L.OFF_AXIS.reported) === J([1 / 16, 2 / 3]) && L.OFF_AXIS.lpiWeight === 1 && Object.isFrozen(L.OFF_AXIS) && Object.isFrozen(L.OFF_AXIS.reported));
+    const M = L.masks(), T = L.lpiTerritories(M), at = (x, y) => Math.round(y + 44.5) * 90 + Math.round(x + 44.5), n = 8100, zero = new Float64Array(n), P = at(27, -5);
+    const tx = new Set(T["+x"]), ty = new Set(T["-y"]), off = { weight: 0.5, territories: T }, lpi = { weight: 1, territories: T };
+    const drive = new Float64Array(n); for (const i of M["+x"]) drive[i] = 1;
+    const up = new Float64Array(n); up[P] = 2; const down = new Float64Array(n); down[P] = -2;
+    const cu = L.cellFromMaps(zero, up, M, { tuning: "cos2", offAxis: off }), cd = L.cellFromMaps(zero, down, M, { tuning: "cos2", offAxis: off });
+    ok("!! MOTION ACROSS AN ARM'S AXIS IN ITS TERRITORY INHIBITS IT, EITHER SIGN: (0, +2) and (0, -2) at (27, -5) cost the +x arm w x |m| = 1 each; the -y arm, along whose axis that motion runs, pays no off-axis cost",
+        tx.has(P) && ty.has(P) && cu.offInhib["+x"] === 1 && cd.offInhib["+x"] === 1 && cu.offInhib["-y"] === 0 && cd.offInhib["-y"] === 0 && cu.offInhib["-x"] === 0, J([cu.offInhib, cd.offInhib]));
+    const dg = new Float64Array(n), dgv = new Float64Array(n); dg[P] = 1; dgv[P] = 1; const cg = L.cellFromMaps(dg, dgv, M, { tuning: "cos2", offAxis: off });
+    ok("...read as |m| sin^2: motion (1, 1) there costs the +x arm and the -y arm w x sqrt2 x 1/2 each", Math.abs(cg.offInhib["+x"] - 0.5 * Math.SQRT1_2) < 1e-12 && Math.abs(cg.offInhib["-y"] - 0.5 * Math.SQRT1_2) < 1e-12, J(cg.offInhib));
+    const out = new Float64Array(n); out[P] = 2; const co = L.cellFromMaps(out, zero, M, { tuning: "cos2", offAxis: off, lpi });
+    ok("...OUTWARD motion ALONG an arm's own axis costs that arm nothing (neither term), but is off-axis for the -y arm whose territory it is also in", co.offInhib["+x"] === 0 && co.inhib["+x"] === 0 && co.offInhib["-y"] === 1, J([co.offInhib, co.inhib]));
+    const both = Float64Array.from(drive), bv = new Float64Array(n); bv[P] = 2; const base = L.cellFromMaps(drive, zero, M, { tuning: "cos2", lpi }), cb = L.cellFromMaps(both, bv, M, { tuning: "cos2", lpi, offAxis: off });
+    const sumI = (o) => Object.values(o).reduce((x, y) => x + y, 0);
+    ok("!! THE CELL SUBTRACTS IT BEFORE THE SQUARE, with Part 19's term: R = (D - inhib - offInhib)^2, the drives untouched; without offAxis the cell is Part 19's", Math.abs(cb.R - (cb.D - sumI(cb.inhib) - sumI(cb.offInhib)) ** 2) < 1e-6 && cb.D === base.D
+        && sumI(cb.offInhib) > 0 && L.cellFromMaps(drive, zero, M, { tuning: "cos2", lpi, offAxis: null }).R === base.R, J({ D: cb.D, off: cb.offInhib }));
+    const sq = Array.from({ length: 80 }, (_, k) => L.draw((x, y) => (Math.abs(x - 8 - 0.1 * k) <= 3 && Math.abs(y) <= 3) || (Math.abs(x - 26) <= 1.5 && Math.abs(y + 12 - 0.1 * k) <= 1.5)));
+    const r0 = L.respond(sq, M, { tuning: "cos2", lpi }), r1 = L.respond(sq, M, { tuning: "cos2", lpi, offAxis: { weight: 1, territories: T } });
+    ok("respond carries it: a square driving the +x disk and another moving ACROSS the +x arm's territory -- the off-axis term is read into iTrace and the peak is lower than Part 19's alone",
+        r1.peak < r0.peak && r0.peak > 0 && r1.iTrace.some((v, i) => v > r0.iTrace[i]) && r1.dTrace.every((d, i) => d === r0.dTrace[i]), J({ r0: r0.peak, r1: r1.peak }));
 });
 
 finished = true;
