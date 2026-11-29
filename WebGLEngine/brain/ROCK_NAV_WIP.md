@@ -1047,3 +1047,31 @@ Keith, 2026-11-29: "lets do the run-in sprint survey next". The band check put t
 - has a mean R at least L's.
 
 Otherwise no round.
+
+## THE RUN-IN SPRINT SURVEY, RESULT (2026-11-29): THE BAR IS NOT MET; THE CAUSE GUESSED FROM THE CODE WAS WRONG
+
+There were 384 fights (12 seeds x 4 kinds x 2 presets x 4 arms; throwaway seeds 9990145-9990156, now spent). The prototype was scratch.
+
+| preset | arm | mean R | R > 0 | shot before arriving | rock strikes (before + after) | arrived | 220-300 hits/s | 220-300 speed | calls handed back early |
+|---|---|---|---|---|---|---|---|---|---|
+| ace | D | 3.75 | 4/48 | 177 | 24 + 22 = 46 | 183 | 1.330 | 26.0 | - |
+| ace | L | 6.38 | 8/48 | 235 | 0 + 3 = 3 | 149 | 1.533 | 23.5 | - |
+| ace | S300 | 8.63 | 11/48 | 233 | 0 + 2 = 2 | 151 | 1.520 | 23.7 | 13,517 |
+| ace | S400 | 13.88 | 13/48 | 231 | 0 + 2 = 2 | 153 | 1.479 | 23.7 | 31,830 |
+| perfect | D | 0.00 | 0/48 | 253 | 24 + 14 = 38 | 107 | 1.922 | 26.5 | - |
+| perfect | L | 3.00 | 3/48 | 317 | 0 + 1 = 1 | 67 | 2.190 | 24.0 | - |
+| perfect | S300 | 3.00 | 4/48 | 314 | 0 + 1 = 1 | 70 | 2.184 | 24.1 | 7,549 |
+| perfect | S400 | 3.00 | 5/48 | 312 | 0 + 1 = 1 | 72 | 2.187 | 24.1 | 24,340 |
+
+**Against the bar:**
+- **S300:** 0.9 % fewer shot under ace, 0.9 % under perfect.
+- **S400:** 1.7 % and 1.6 %.
+
+The rock gain holds (1-2 strikes against D's 38-46), but neither variant comes near 10 % fewer shot. **No round is registered.** The R columns are mostly zeros on 48 fights and are not read.
+
+**What it says.**
+- **The early hand-back happens** (thousands of calls) **but does not bring back the doctrine's speed.**
+  - In 220-300 the handed-back fighters run at 23.7 and 24.1, the same as the layer (23.5, 24.0), against the doctrine's 26.0 and 26.5.
+  - So the zero-velocity aim point is NOT why the layer runs in slower. Its fighters reach the run-in already slower, or pointed off the ship, and the doctrine cannot make up the speed in the distance left.
+  - The layer's turns further out (twice the doctrine's turn rate, the measurement above) are the likely place it is lost. That is not measured.
+- **The next measurement, if the line continues:** each fighter's speed, and the angle between its velocity and its line to the ship, as it crosses 400 and 300, under both arms. That says whether the speed is lost to the turns or never gained.
