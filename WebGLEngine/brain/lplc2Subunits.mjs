@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 32 (its method written first): the speed check -- isoStimulus and edgeDirectionShare take a speed (default 20); SPEED_CHECK; readSpeed (the registered reading against the disc and the
+//   20 degrees/s edge).
 // 2026-11-29 -- PART 30 (its method written first): the radius check -- S7_RADIUS (the disc's radius at each of S7's frames), radiusProfile (the tangential sums over the whole field by the disc's radius) and
 //   readRadius (the registered reading).
 // 2026-11-29 -- PART 28 (its method written first): the straight-edge check -- directionSums (one frame's T = c_perp^2/|m| across a direction and E = |m| over a pixel set), edgeDirectionShare (Part 17's edge
@@ -226,9 +228,10 @@ export function predictions15(byR, ratios = BALANCE.ratios) {
 /** PART 17 (the layer 1 isotropy check, its method written first): a straight edge and a small square at 20 degrees/s in eight directions, four grid phases; layer 1's field energy per degree of edge / per frame. */
 export const ISOTROPY = Object.freeze({ speed: 20, directions: Object.freeze([0, 45, 90, 135, 180, 225, 270, 315]), edgeFrom: -25, edgeTo: 25, scoreWithin: 15, square: 6, squareRun: 20, phases: Object.freeze([0, 0.25, 0.5, 0.75]) });
 /** The check's stimulus: { frames, d } -- d[k] is the edge's signed distance (or the square's position) along its direction at frame k, null in the hold. theta in degrees, +y down; phase shifts x by that many pixels. */
-export function isoStimulus(kind, theta, phase = 0) {
+export function isoStimulus(kind, theta, phase = 0, { speed = ISOTROPY.speed } = {}) {   // speed: PART 32 (default 20, Parts 17 and 28 unchanged)
     if (kind !== "edge" && kind !== "square") throw new Error(`lplc2Subunits.isoStimulus: kind is edge or square, got ${JSON.stringify(kind)}`);
-    const a = (theta * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a), v = ISOTROPY.speed, hs = ISOTROPY.square / 2;
+    if (!(speed > 0)) throw new Error(`lplc2Subunits.isoStimulus: a speed is a positive number of degrees/s, got ${JSON.stringify(speed)}`);
+    const a = (theta * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a), v = speed, hs = ISOTROPY.square / 2;
     const from = kind === "edge" ? ISOTROPY.edgeFrom : -ISOTROPY.squareRun, to = kind === "edge" ? ISOTROPY.edgeTo : ISOTROPY.squareRun, T = (to - from) / v;
     const shape = (s) => (kind === "edge" ? (x, y) => (x - phase) * ux + y * uy <= s : (x, y) => Math.abs(x - phase - s * ux) <= hs && Math.abs(y - s * uy) <= hs);
     const n = Math.round(T / FRAME.step), hold = Math.round(STIM.holdS / FRAME.step), frames = [], d = [], first = draw(shape(from));
@@ -336,9 +339,9 @@ export function directionSums(dh, dv, idx, theta, acc = { T: 0, E: 0 }) {
     return acc;
 }
 /** Part 17's straight edge at theta and a phase through layer 1, the frames with the edge within ISOTROPY.scoreWithin of the centre, summed over the 30 degree field: { T, E }. */
-export function edgeDirectionShare(theta, phase = 0) {
-    const { frames, d } = isoStimulus("edge", theta, phase), field = fieldMask().idx, acc = { T: 0, E: 0 };
-    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
+export function edgeDirectionShare(theta, phase = 0, { speed = ISOTROPY.speed, model = null } = {}) {   // `model` (step(frame) -> { maps }) only for the gate: the check runs layer 1
+    const { frames, d } = isoStimulus("edge", theta, phase, { speed }), field = fieldMask().idx, acc = { T: 0, E: 0 };
+    const m = model || FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
     for (let k = 0; k < frames.length; k++) { const r = m.step(frames[k]); if (r.maps && d[k] !== null && Math.abs(d[k]) <= ISOTROPY.scoreWithin) directionSums(r.maps.dh, r.maps.dv, field, theta, acc); }
     return acc;
 }
@@ -373,4 +376,13 @@ export function readRadius(p) {
     const share = p.T.map((t, b) => (p.E[b] > 0 ? t / p.E[b] : 0)), overall = p.E.reduce((a, b) => a + b, 0) > 0 ? p.T.reduce((a, b) => a + b, 0) / p.E.reduce((a, b) => a + b, 0) : 0;
     const halves = share[share.length - 1] <= share[0] / 2, monotone = share.every((x, b) => b === 0 || x <= 1.1 * share[b - 1]);
     return { share, overall, halves, monotone, reading: halves && monotone ? "THE GRID'S CURVATURE" : "NOT THE GRID'S CURVATURE" };
+}
+
+/** PART 32: the slow edge's speed (the disc's edge speed) and the reading's lines. */
+export const SPEED_CHECK = Object.freeze({ speed: 10, likeDisc: 0.75, at45: 0.5, notSpeed: 1.5 });
+/** PART 32'S READING: the 10 degrees/s edge ({ [theta]: { T, E } }) against Part 27's disc profile and Part 28's 20 degrees/s edge. */
+export function readSpeed(slowByTheta, disc, fastByTheta) {
+    const slow = readStraightEdge(slowByTheta, disc), fast = readStraightEdge(fastByTheta, disc);
+    const likeDisc = slow.edgeMid >= SPEED_CHECK.likeDisc * slow.discMid && slow.edge45 >= SPEED_CHECK.at45 * slow.disc45, notSpeed = slow.edgeMid <= SPEED_CHECK.notSpeed * fast.edgeMid;
+    return { slow: slow.edge, slowMid: slow.edgeMid, slow45: slow.edge45, fastMid: fast.edgeMid, discMid: slow.discMid, disc45: slow.disc45, reading: likeDisc ? "THE SPEED" : notSpeed ? "NOT THE SPEED" : "IN PART" };
 }
