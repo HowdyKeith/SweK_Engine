@@ -963,3 +963,25 @@ No fighter was hit before it came within 600.
 - A second candidate is where in reach the time is spent: hits per second by range band was not measured.
 
 **Status:** backlog `rock-nav-gun-exposure` stays OPEN. Its next step is a variant that keeps the lane's path but not its lost speed, measured on hits per second and fighters shot before arriving, with its bar fixed first. Before that, a cheap check: hits per second by range band, to see whether the slower speed or a closer path carries the rate.
+
+## THE RANGE-BAND CHECK (2026-11-29; backlog `rock-nav-gun-exposure`): written before it is flown
+
+Keith, 2026-11-29: "lets do the hits by range band check next". The layer is hit 15-19 % more per second in reach and is 7-8 % slower there. This asks whether that rate is carried by something the layer does in every band (its speed) or by where its time is spent (a path that lingers closer in).
+
+**SEEDS.** Throwaway space seeds 9990133-9990144 (12 x 4 kinds), under ace and perfect, 24 rocks. They are in no set and spent here. The prototype is the scratch one of the measurement above, cut into bands.
+
+**ARMS.** D and L.
+
+**BANDS** (distance from the ship, a fighter not yet arrived or lost): 220-300, 300-400, 400-500, 500-600.
+
+**MEASURES, per arm, preset and band:**
+- seconds per fighter;
+- hits;
+- hits per second;
+- mean speed;
+- the share of the arm's in-reach seconds spent in the band.
+
+**THE READING, fixed now.**
+- **"THE RATE IS PER BAND"** (speed or anything else the layer does wherever it is): L's hits per second exceed D's by at least 10 % in at least 3 of the 4 bands, under both presets.
+- **"THE PATH CARRIES IT":** L's hits per second are within 10 % of D's in at least 3 of the 4 bands under both presets, AND L spends a larger share of its in-reach time in the two inner bands (220-400) than D under both.
+- **Otherwise MIXED,** naming which bands differ.
