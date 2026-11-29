@@ -64,3 +64,43 @@ W, a larger difference, may not be. Nothing here is of the animal.
 `node tools/ship/takeFlyLivesCarry.mjs run` -> `brain/flyLivesCarryRound.jsonl`, committed byte for byte, whole, before
 it is read; `node tools/ship/takeFlyLivesCarry.mjs read` prints the checks, the decomposition and the rule's decision.
 The verdict will be section 10, "The result".
+
+## 10. The result (the whole results file committed unread at fb8c614e1, then read once)
+One start, 87.8 minutes, alone on four cores; 50 records (sha256 3d134c7d78b007f9...). Before the run one job (HOME16
+draw 3) was flown to time it, and its first few lives at g 2, tau 100 were printed; that record was not kept and
+showed nothing of V or W. **The checks hold**: the scene-tally round's file as committed; 48 flies, each once, its
+arm's committed weights, a home for each of the 800 lives in each of the three ways; the kept lives' mean is each way's
+own scorer over all 800 to the bit; HOMEP draw 1 the same 2400 numbers twice.
+
+| comparison | mean | life part | fly part | interaction | F (799, 37553) | S(100) | S(200) | S(400) | S(800) |
+|---|---|---|---|---|---|---|---|---|---|
+| V | -0.0044 | 1.011e-2 | 2.017e-5 | 4.923e-3 | 99.60 | 0.9859 | 0.9819 | 0.9739 | 0.9584 |
+| W | +0.0197 | 3.671e-2 | 1.406e-4 | 9.915e-3 | 178.72 | 0.9866 | 0.9789 | 0.9638 | 0.9351 |
+
+* **L: THE LIVES CARRY IT, for V and for W** (each p below what a double can hold). **Its expectations came** (V 90, W
+  80).
+* **S(200): 0.9819 for V and 0.9789 for W.** V's came (above 0.5, 75); **W's came far beyond what was written** (above
+  0.5, 30): the larger difference is carried by the lives just as much.
+* **THE LIVES RULE IS WRITTEN** (the lives carry V and S(200) is above 0.5). **The expectation came** (75).
+
+**Described (the gate recomputes them):** a 200-life set's mean V has standard deviation 0.0072, so two sets' means
+should differ by about 0.0101; the wider-grid round's two held sets differed by 0.0206, two of those -- **the
+decomposition accounts for that round's reversal.** And the test the rule now asks for, the LIFE as the unit (each
+life's mean difference over the 48 flies, an exact sign test over the 800 lives), against the test over flies on the
+same 800:
+| | over the 48 flies | over the 800 lives |
+|---|---|---|
+| V | 8 above, 40 below, p 3.305e-6 (WORSE) | 375 above, 416 below, 9 ties, p 0.273 (CANNOT) |
+| W | 45 above, 3 below, p 1.313e-10 (BETTER) | 440 above, 352 below, 8 ties, p 5.189e-3 (BETTER) |
+
+**What it says.** On this tally and these flies, 98% of the variance of a set's mean difference is which lives were
+drawn; the flies differ from one another by almost nothing (V's fly part is 2e-5 against a life part of 1e-2). So the
+48 flies on one set of lives are close to ONE look at the comparison, not 48, and a sign test over them reports a
+confidence the data do not hold: **on these 800 lives it would have read V WORSE at p 3e-6, a third strong verdict
+after HELD-A's BETTER and HELD-B's WORSE, where the lives say V cannot be told.** W survives the life as the unit (p
+0.005): the corrected tally's gain over today's tally stands; whether tau 100 or tau 175 is the better setting is not
+told by these flies at all.
+
+**What it does not say.** It measures these comparisons, in which every fly shares a tally and the lives decide where
+home is hard to find; comparisons between differently trained flies may carry more of the flies. It does not re-read
+any earlier round; that is the audit the backlog now holds. Nothing here is of the animal.

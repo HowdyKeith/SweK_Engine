@@ -10,6 +10,9 @@
 //   3  THE ARITHMETIC           the F tail against exact forms; the decomposition recovers components it was built from; S(L); the rule's corners
 //   4  THE RECORDS              made here: the checks, the readings, the broken sets
 //   5  THE COMMAND              it is this round's; no flight of the round's, no process
+//   6  THE VERDICT              the results file by its hash; both decompositions, S(L), the rule; the life-as-unit tests; COURSE64 draw 2's first 40 lives re-flown to the bit (under a minute); the note and the backlog say it
+// VERDICT SABOTAGES (2026-11-29, after the reading): V1 the note's life-unit V written as WORSE 1 | V2 the note drops the reversal accounted for 1 (first SKIPPED: its text was given on one
+//   line where the note wraps it; re-run on the exact text) | V3 the note's table moves W's S(200) 1 | V4 the audit row dropped from the backlog 1 | V5 the re-flight's tau 175 at tau 100 3.
 // SABOTAGE LOG (2026-11-29) -- byte-safe runner, this gate alone, rows red: K1 the lives another round's 1 | K2 the tau 175 flight at tau 100 2 | K3 today's tally flown corrected 2 |
 //   K4 MS_life without the 48 2 | K5 s2_life over the lives 1 | K6 the F test's degrees of freedom swapped 0 -- A FINDING: both fixtures sat so deep in a tail that either order passed; p is
 //   now pinned to fUpper(F, life df, interaction df) and the two orders are told apart at F 1.15, K6 again 1 | K7 S(L) without the interaction 1 | K8 the rule OR 1 | K9 the rule at 400 lives 1 |
@@ -32,6 +35,7 @@ import * as W from "./flyTallyWide.mjs";
 import * as CT from "./flyCorrectionTracks.mjs";
 import * as TT from "./flyTallyTrained.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
+import { signTest } from "./voxelHome.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -135,9 +139,35 @@ section(() => {
         /from "\.\/flyLivesCarry\.mjs"/.test(csrc) && /PF\.perLife\(args\.arm, args\.s, committedFiles\(\)\)/.test(csrc) &&
         /t100: G\.homeOf\(\(\) => new CorrectingTally\(inner\(\), 2, 100\), PF\.LIVES, "type"\), t175: G\.homeOf\(\(\) => new CorrectingTally\(inner\(\), 2, 175\), PF\.LIVES, "type"\), own: S\.homeIn\(inner\(\), PF\.LIVES, "type"\)/.test(csrc) &&
         /\(\{ kind: "recheck", arm: rec\.arm, s: rec\.s, t100: rec\.t100, t175: rec\.t175, own: rec\.own \}\)/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyLivesCarry-selfcheck.mjs"), calls = [...me.matchAll(/E\.perLife\(([^)]*)\)/g)].map((m) => m[1]);
-    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S AND LEAVES ITS FILE AS IT WAS: one perLife on its own 2 lives (none of the round's), no process", calls.length === 1 && /, TWO$/.test(calls[0]) && !TWO.some((q) => E.LIVES.includes(q)) &&
+    const me = src("tools/ship/flyLivesCarry-selfcheck.mjs"), cut = me.indexOf("console.log(\"\\n6. THE VERDICT"), calls = [...me.slice(0, cut).matchAll(/E\.perLife\(([^)]*)\)/g)].map((m) => m[1]);
+    const vcalls = [...me.slice(cut).matchAll(/E\.perLife\(([^)]*\)?)\)/g)].map((m) => m[1]);
+    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S BEFORE ITS VERDICT AND LEAVES ITS FILE AS IT WAS: in sections 1 to 5 one perLife on its own 2 lives (none of the round's); the verdict re-flies COURSE64 draw 2's first 40 lives and nothing else; no process",
+        cut > 0 && calls.length === 1 && /, TWO$/.test(calls[0]) && J(vcalls) === J(['"COURSE64", 2, F, E.LIVES.slice(0, 40)']) && !TWO.some((q) => E.LIVES.includes(q)) &&
         !/import[^;]*child_process/.test(me) && stateOf() === before);
+});
+
+console.log("\n6. THE VERDICT (the results file committed unread at fb8c614e1, then read once; COURSE64 draw 2's first 40 lives flown three ways again here, under a minute)");
+section(() => {
+    const HS = "3d134c7d78b007f991c9716a38fe76cc6060aec9bd1d13987a84b7973f103806", L = E.fileOf(fs.readFileSync(path.join(ENG, E.RESULTS))), R = E.reading(L.lines, F), f4 = (x) => x.toFixed(4), e = (x) => x.toExponential(3);
+    ok("!! THE RESULTS FILE IS THE ONE COMMITTED UNREAD (sha256 3d134c7d...), 50 records; the checks hold", L.sha256 === HS && L.lines.length === 50 && R.checks.length === 0, R.checks.join("; "));
+    const row = (A) => [f4(A.grand), e(A.s2Life), e(A.s2Fly), e(A.s2Int), A.F.toFixed(2), f4(A.S100), f4(A.S200), f4(A.S400), f4(A.S800)].join(" ");
+    ok("!! THE LIVES CARRY V AND W (p below a double), S(200) 0.9819 AND 0.9789: THE LIVES RULE IS WRITTEN; the table the note prints", R.V.word === E.WORDS[0] && R.W.word === E.WORDS[0] && R.V.p < 1e-300 && R.W.p < 1e-300 && R.rule === true &&
+        row(R.V) === "-0.0044 1.011e-2 2.017e-5 4.923e-3 99.60 0.9859 0.9819 0.9739 0.9584" && row(R.W) === "0.0197 3.671e-2 1.406e-4 9.915e-3 178.72 0.9866 0.9789 0.9638 0.9351", row(R.V) + " | " + row(R.W));
+    ok("!! a 200-life set's mean V has sd 0.0072, so two sets differ by about 0.0101, against the wider-grid round's 0.0206", f4(R.V.sd200) === "0.0072" && f4(Math.SQRT2 * R.V.sd200) === "0.0101");
+    const fl = L.lines.filter((r) => r.kind === "fly"), byLife = (x, y) => signTest(E.LIVES.map((_, l) => fl.reduce((s, r) => s + r[x][l] - r[y][l], 0) / fl.length), 0), byFly = (x, y) => signTest(fl.map((r) => r[x].reduce((s, v, l) => s + v - r[y][l], 0) / E.LIVES.length), 0);
+    const lv = byLife("t100", "t175"), lw = byLife("t100", "own"), fv = byFly("t100", "t175"), fw = byFly("t100", "own");
+    ok("!! THE LIFE AS THE UNIT: V 375 above, 416 below, 9 ties (p 2.731e-1, CANNOT) where the flies say 8 above, 40 below (p 3.305e-6); W 440 above, 352 below (p 5.189e-3) where the flies say 45 above (p 1.313e-10)",
+        lv.above === 375 && lv.below === 416 && lv.ties === 9 && lv.p.toExponential(3) === "2.731e-1" && fv.above === 8 && fv.below === 40 && fv.p.toExponential(3) === "3.305e-6" &&
+        lw.above === 440 && lw.below === 352 && lw.ties === 8 && lw.p.toExponential(3) === "5.189e-3" && fw.above === 45 && fw.below === 3 && fw.p.toExponential(3) === "1.313e-10");
+    const r2 = fl.find((r) => r.arm === "COURSE64" && r.s === 2), again = E.perLife("COURSE64", 2, F, E.LIVES.slice(0, 40));
+    ok("!! COURSE64 draw 2's first 40 lives flown three ways again here: the record's 120 numbers to the bit", again.weightsHash === r2.weightsHash && E.WAYS.every((w) => J(again[w]) === J(r2[w].slice(0, 40))));
+    const note = src("brain/FLY_LIVES_CARRY_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 10 says it: the file and its hash, the timing job, the table, both words, the rule, the life-as-unit table, and what it does not say; the backlog rows DONE and the audit OPEN",
+        /## 10\. The result \(the whole results file committed unread at fb8c614e1, then read once\)/.test(note) && /sha256 3d134c7d78b007f9/.test(note) && /that record was not kept and showed nothing of V or W/.test(note) &&
+        ["| V | -0.0044 | 1.011e-2 | 2.017e-5 | 4.923e-3 | 99.60 | 0.9859 | 0.9819 | 0.9739 | 0.9584 |", "| W | +0.0197 | 3.671e-2 | 1.406e-4 | 9.915e-3 | 178.72 | 0.9866 | 0.9789 | 0.9638 | 0.9351 |",
+         "| V | 8 above, 40 below, p 3.305e-6 (WORSE) | 375 above, 416 below, 9 ties, p 0.273 (CANNOT) |", "| W | 45 above, 3 below, p 1.313e-10 (BETTER) | 440 above, 352 below, 8 ties, p 5.189e-3 (BETTER) |"].every((r) => note.includes(r)) &&
+        /\*\*THE LIVES RULE IS WRITTEN\*\* \(the lives carry V and S\(200\) is above 0\.5\)/.test(note) && /\*\*the decomposition accounts for that round's reversal\.\*\*/.test(note) &&
+        /\| `fly-lives-carry` \|[^\n]*DONE 2026-11-29[^\n]*THE LIVES RULE IS WRITTEN/.test(back) && /\| `fly-audit-life-unit` \|[^\n]*OPEN 2026-11-29/.test(back));
 });
 
 console.log(`\nflyLivesCarry-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
