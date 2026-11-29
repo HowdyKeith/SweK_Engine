@@ -14,12 +14,29 @@ import * as L from "../../brain/lplc2Subunits.mjs";
 //   Part 9's shape at the same calibration reported beside it. --round 15 --read reads the committed file once: the r = 0 check against lplc2OrientedRun.json, then the verdict. It writes nothing.
 const cli = parseOrExit("takeLplc2Subunits", { values: { "--round": "string" }, flags: ["--write", "--read"] });
 const round = cli.values["--round"] || "5";
-if (!["5", "7", "9", "15", "17"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15 or 17, got ${JSON.stringify(round)}`); process.exit(2); }
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
+if (!["5", "7", "9", "15", "17", "19"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15, 17 or 19, got ${JSON.stringify(round)}`); process.exit(2); }
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "19" ? "lplc2OpposingRun.json" : round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
 const rel = (f) => path.relative(ENG, f).replace(/\\/g, "/"), rName = (r) => (r === 0 ? "0" : r === 1 / 16 ? "1/16" : r === 2 / 3 ? "2/3" : String(r));
 // 2026-11-29 -- --round 17: Part 17's layer 1 isotropy check (a reported check, its method written first) to brain/lplc2IsotropyRun.json, refused if that file exists; --round 17 --read reads it once
 //   against the threshold Part 17 computed from Part 16's file (k < 1.021: P8 stands on the cell; above: it rests on layer 1).
 const ISO_THRESHOLD = 3.382e5 / 3.311e5;
+// 2026-11-29 -- --round 19: Part 19's radially opposing inhibition round (w = 1, with w = 0 the check and 1/16, 2/3 reported) to brain/lplc2OpposingRun.json, refused if that file exists;
+//   --round 19 --read reads it once: the w = 0 check against lplc2OrientedRun.json, then the verdict at w = 1 (P8 credited only past layer 1's anisotropy).
+const OPP_WEIGHTS = [0, 1, 1 / 16, 2 / 3];
+if (round === "19" && cli.flags.has("--read")) {
+    if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 19 --write and commit it first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8")), ref = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2OrientedRun.json"), "utf8")).responses;
+    const check = L.STIMULI7.every((k) => run.byW["0"][k] === ref[k]);
+    console.log(`[takeLplc2Subunits] PART 19 CHECK, w = 0 reproduces Part 8 (brain/lplc2OrientedRun.json) on all ${L.STIMULI7.length} stimuli: ${check ? "PASS" : "FAIL"}`);
+    if (!check) { console.log("[takeLplc2Subunits] VERDICT: NOT WEIGHED (the w = 0 check failed)"); process.exit(1); }
+    const pct = (x, s1) => (s1 > 0 ? ((100 * x) / s1).toFixed(1) + " %" : "-");
+    for (const k of ["1", "1/16", "2/3"]) { const R = run.byW[k], v = L.predictions19(R);
+        console.log(`  ${k === "1" ? "REGISTERED" : "reported  "} w = ${k.padEnd(4)}: ${v.verdict}; ${v.p8} (S11 / S10 = ${(R.S11 / R.S10).toFixed(3)})`);
+        console.log("      " + L.STIMULI7.map((s) => `${s} ${pct(R[s], R.S1)}`).join(", ") + `  (S1 = ${R.S1.toPrecision(4)})`);
+        for (const pr of v.predictions) if (k === "1") console.log(`      ${pr.id} ${pr.holds ? "holds" : "FAILS"}: ${pr.detail}`); }
+    console.log(`[takeLplc2Subunits] VERDICT (w = 1): ${L.predictions19(run.byW["1"]).verdict}`);
+    process.exit(0);
+}
 if (round === "17" && cli.flags.has("--read")) {
     if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 17 --write and commit it first`); process.exit(2); }
     const run = JSON.parse(fs.readFileSync(out, "utf8")), I = L.ISOTROPY, mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
@@ -47,6 +64,23 @@ if (round === "15" && cli.flags.has("--read")) {
     process.exit(0);
 }
 if (!cli.flags.has("--write")) { console.log(`[takeLplc2Subunits] round ${round}: would run ${(round === "5" ? L.STIMULI : L.STIMULI7).length} stimuli and write ${path.relative(ENG, out).replace(/\\/g, "/")}; pass --write to run (once: the round is registered)`); process.exit(0); }
+if (round === "19") {
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const M = L.masks(), territories = L.lpiTerritories(M), n = Math.round(L.PEAK_WINDOW_S / L.FRAME.step), frames = {}, byW = {}, atPeak = {};
+    for (const name of L.STIMULI7) frames[name] = L.stimulus(name).frames;
+    for (const w of OPP_WEIGHTS) {
+        const k = rName(w); byW[k] = {}; atPeak[k] = {};
+        for (const name of L.STIMULI7) {
+            const res = L.respond(frames[name], M, { tuning: "cos2", lpi: w === 0 ? null : { weight: w, territories } }); byW[k][name] = res.peak;
+            let best = -Infinity, at = 0, sw = 0; for (let i = 0; i < res.trace.length; i++) { sw += res.trace[i]; if (i >= n) sw -= res.trace[i - n]; if (i >= n - 1 && sw > best) { best = sw; at = i; } }
+            const mean = (a) => a.slice(Math.max(0, at - n + 1), at + 1).reduce((x, y) => x + y, 0) / n;
+            atPeak[k][name] = { D: mean(res.dTrace), I: mean(res.iTrace) };
+        }
+        console.log(`[takeLplc2Subunits] w = ${k} done`);
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 19", tuning: "cos2", lpi: L.LPI, territoryPixels: Object.fromEntries(Object.entries(territories).map(([a, v]) => [a, v.length])), frame: L.FRAME, subunits: L.SUBUNITS, stim: L.STIM, peakWindowS: L.PEAK_WINDOW_S, byW, atPeak }, null, 1) + "\n");
+    console.log(`[takeLplc2Subunits] wrote ${rel(out)} -- commit it before reading it (--round 19 --read)`); process.exit(0);
+}
 if (round === "17") {
     if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the check is run once`); process.exit(2); }
     const res = { edge: {}, square: {} };

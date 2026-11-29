@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 19 (registered first): LPI -- each arm inhibited by inward motion along its own axis (its signed cos^2 reading, negative part) over its own half of the 30 degree field beyond its
+//   disk (lpiTerritories), weight 1; cellFromMaps / respond take `lpi`; predictions19 credits P8 only past layer 1's anisotropy (S11 > 1.2544 S10, Part 18's k = 1.12 squared).
 // 2026-11-29 -- PART 17 (its method written first): ISOTROPY, isoStimulus, isoScore, isoRatio -- layer 1's energy for an edge and a square in eight directions (a reported check).
 // 2026-11-29 -- PART 15 (registered first): BALANCE -- the inhibition over the WHOLE 30 degree field (fieldMask, the disks included), its weight set on the looming disc S7 so that the inhibition's
 //   peak is r times the excitation's (weightFor), r in BALANCE.ratios; respond now also returns each frame's summed drive (dTrace); predictions15 reads the range.
@@ -119,7 +121,7 @@ export function masks({ offset = SUBUNITS.offset, radius = SUBUNITS.radius } = {
  * The cell from one frame's motion maps (dh: + is motion toward +x; dv: + is motion toward +y, as flyEmdLplc2Gf's maps): each subunit's drive is the outward motion along its axis summed over its disk
  * (the inward motion counts negative, one weight for both signs), and R = [the four drives summed]+ squared. Returns { drives, R }.
  */
-export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surround = null } = {}) {
+export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surround = null, lpi = null } = {}) {
     if (!TUNINGS.includes(tuning)) throw new Error(`lplc2Subunits.cellFromMaps: a tuning is ${TUNINGS.join(" or ")}, got ${JSON.stringify(tuning)}`);
     // component: the arm takes |m| cos(theta) = the component itself. cos2 (Part 7): |m| cos(theta) |cos(theta)| = c |c| / |m| for the component c -- the same sign, half the drive at 45 degrees, none at 90.
     const along = tuning === "component" ? (a) => a : null;
@@ -127,8 +129,15 @@ export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surrou
     const drives = { "+x": sum(dh, dv, M["+x"]), "-x": -sum(dh, dv, M["-x"]), "+y": sum(dv, dh, M["+y"]), "-y": -sum(dv, dh, M["-y"]) };
     // PART 9: the surround's motion energy (|m| over its pixels, any direction), times its weight, subtracted before the rectification
     let E = 0; if (surround) { for (const i of surround.idx) E += Math.hypot(dh[i], dv[i]); }
-    const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0);
-    return { drives, E, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
+    // PART 19: each arm's inhibition, the inward part of its own signed cos^2 reading over its territory, times the weight
+    const inhib = { "+x": 0, "-x": 0, "+y": 0, "-y": 0 };
+    if (lpi) for (const [a, c0, sgn] of [["+x", dh, -1], ["-x", dh, 1], ["+y", dv, -1], ["-y", dv, 1]]) {
+        const other = c0 === dh ? dv : dh; let t = 0;
+        for (const i of lpi.territories[a]) { const c = c0[i], m = Math.hypot(c, other[i]); if (m > 0) { const r = (sgn * c * Math.abs(c)) / m; if (r > 0) t += r; } }
+        inhib[a] = lpi.weight * t;
+    }
+    const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0) - (inhib["+x"] + inhib["-x"] + inhib["+y"] + inhib["-y"]);
+    return { drives, E, inhib, D: drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"], R: s > 0 ? s * s : 0 };
 }
 
 /** The largest mean of `trace` over a window of `n` samples. */
@@ -140,10 +149,11 @@ export function peakWindow(trace, n = Math.round(PEAK_WINDOW_S / FRAME.step)) {
 }
 
 /** One stimulus through layer 1 and the subunit cell: { name, peak, trace }. */
-export function respond(frames, M = masks(), { tuning = "component", surround = null } = {}) {
-    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), trace = [], eTrace = [], dTrace = [];
-    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround }) : { R: 0, E: 0, D: 0 }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D); }
-    return { peak: peakWindow(trace), trace, eTrace, dTrace };
+export function respond(frames, M = masks(), { tuning = "component", surround = null, lpi = null } = {}) {
+    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), trace = [], eTrace = [], dTrace = [], iTrace = [];
+    for (const f of frames) { const r = m.step(f); const c = r.maps ? cellFromMaps(r.maps.dh, r.maps.dv, M, { tuning, surround, lpi }) : { R: 0, E: 0, D: 0, inhib: null }; trace.push(c.R); eTrace.push(c.E); dTrace.push(c.D);
+        iTrace.push(c.inhib ? c.inhib["+x"] + c.inhib["-x"] + c.inhib["+y"] + c.inhib["-y"] : 0); }
+    return { peak: peakWindow(trace), trace, eTrace, dTrace, iTrace };
 }
 
 /** The comparison, reported only: Zhao et al.'s multiplicative cross unit (flyEmdLplc2Gf, its own rule) on the same frames, its receptive field the paper's 60 degree bound: the frames it is active on. */
@@ -226,4 +236,24 @@ export function isoScore(kind, theta, phase = 0) {
 export function isoRatio(byTheta) {
     const mean = (ts) => ts.reduce((a, t) => { if (!Number.isFinite(byTheta[t])) throw new Error(`lplc2Subunits.isoRatio: no score for ${t}`); return a + byTheta[t]; }, 0) / ts.length;
     return mean([45, 135, 225, 315]) / mean([0, 90, 180, 270]);
+}
+
+/** PART 19: the radially opposing inhibition -- its field, the registered weight (Part 5's one weight for both signs), the reported weights, and P8's credit factor (Part 18's k = 1.12, squared). */
+export const LPI = Object.freeze({ field: 30, weight: 1, reported: Object.freeze([1 / 16, 2 / 3]), creditFactor: 1.2544 });
+/** Each arm's territory: the pixels within LPI.field of the centre on the arm's side (x > 0 for +x, x < 0 for -x, y > 0 for +y, y < 0 for -y), not in the arm's own disk. */
+export function lpiTerritories(M = masks(), { field = LPI.field } = {}) {
+    const out = {}, { w, h } = FRAME;
+    for (const [a, side] of [["+x", (x) => x > 0], ["-x", (x) => x < 0], ["+y", (x, y) => y > 0], ["-y", (x, y) => y < 0]]) {
+        const own = new Set(M[a]), idx = [];
+        for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) { const x = px - X0, y = py - Y0, i = py * w + px; if (x * x + y * y <= field * field && side(x, y) && !own.has(i)) idx.push(i); }
+        out[a] = idx;
+    }
+    return out;
+}
+/** PART 19'S VERDICT over { S1: peak, ... }: Part 7's P1 to P8, P8 counted only if credited (S11 > creditFactor x S10). */
+export function predictions19(p) {
+    const base = predictions7(p).predictions, p8 = base.find((x) => x.id === "P8"), credited = p8.holds && p.S11 > LPI.creditFactor * p.S10;
+    const failed = base.filter((x) => x.id !== "P8" && !x.holds).map((x) => x.id);
+    if (!p8.holds) failed.push("P8"); else if (!credited) failed.push("P8 (not credited)");
+    return { predictions: base, p8: !p8.holds ? "P8 FAILS" : credited ? "P8 HOLDS, CREDITED" : "P8 HOLDS, NOT CREDITED", verdict: failed.length ? `NOT SUPPORTED (${failed.join(", ")})` : "SUPPORTED" };
 }

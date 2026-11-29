@@ -19,6 +19,10 @@
 // 2026-11-29 -- PART 17 (section 11 and section 10's round 17 rows): 11 mutants, EVERY ONE RED BY NAME on the first pass: I1 the edge at 40 degrees/s 2 | I2 the phase never applied 1 | I3 the edge lit, not
 //   darkened behind 2 | I4 the square on the x axis only 1 | I5 the chord not normalized 1 | I6 the energy as |dh| + |dv| 1 | I7 scored to 25 degrees 2 | I8 k inverted 1 | I9 the hold scored 1 |
 //   I10 --read before the file exists not refused 1 | I11 no hold before the motion 2. The check's own stimuli are never run through layer 1 here: the scoring is held on hand-made maps (isoFrame).
+// 2026-11-29 -- PART 19 (section 12 and section 10's round 19 rows): 11 mutants, EVERY ONE RED BY NAME on the first pass: Q1 the weight 2/3 1 | Q2 the territory keeps the arm's own disk 3 | Q3 the
+//   territory on the wrong side 3 | Q4 outward motion inhibits 3 | Q5 the inhibition by the component, not cos^2 1 | Q6 the inhibition added 2 | Q7 respond dropping lpi 1 | Q8 the credit factor 1.12 2 |
+//   Q9 P8 credited when it merely holds 1 | Q10 the y arms read against dh 3 | Q11 --read before the file exists not refused 1. One row of mine was wrong before the pass: a P7 fixture (S11 300 against
+//   S10 255) sat inside the credit margin.
 "use strict";
 import * as L from "./lplc2Subunits.mjs";
 
@@ -224,6 +228,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
     ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
         && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
+    const ex19 = fs.existsSync(path.join(ENG, "brain", "lplc2OpposingRun.json")), dry19 = run("--round", "19"), again19 = ex19 ? run("--round", "19", "--write") : run("--round", "19", "--read");
+    ok("round 19 (the radially opposing inhibition): the dry run names brain/lplc2OpposingRun.json; " + (ex19 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry19.status === 0 && /lplc2OpposingRun\.json/.test(dry19.stdout)
+        && again19.status === 2 && (ex19 ? /REFUSED/.test(again19.stderr) : /does not exist/.test(again19.stderr)), J([dry19.status, again19.status]));
     ok(exists ? "the run file exists: a second --write is REFUSED (the round is run once)" : "no run file yet: --read is refused", second.status === 2 && (exists ? /REFUSED/.test(second.stderr) : /does not exist/.test(second.stderr)), J([second.status, second.stderr.trim().slice(0, 120)]));
 }
 
@@ -254,6 +261,39 @@ guarded("section 11", () => {
         && Math.abs(L.isoRatio({ ...by, 0: 2, 90: 0 }) - 1.2) < 1e-12 && (() => { try { L.isoRatio({ 0: 1 }); return false; } catch { return true; } })());
     let bad = null; try { L.isoStimulus("disc", 0); } catch (e) { bad = e.message; }
     ok("an unknown kind is refused by name", /kind is edge or square/.test(bad || ""), bad);
+});
+
+sec("12. PART 19 (the radially opposing inhibition round): the territories, the inhibition on hand-made maps, and the verdict's P8 credit, on fixtures");
+guarded("section 12", () => {
+    ok("the inhibition as registered: the 30 degree field, weight 1 (Part 5's one weight), 1/16 and 2/3 reported, P8 credited past 1.2544 (Part 18's 1.12 squared)", L.LPI.field === 30 && L.LPI.weight === 1
+        && J(L.LPI.reported) === J([1 / 16, 2 / 3]) && L.LPI.creditFactor === 1.2544 && Object.isFrozen(L.LPI) && Object.isFrozen(L.LPI.reported));
+    const M = L.masks(), T = L.lpiTerritories(M), X0 = 44.5, xy = (i) => [(i % 90) - X0, Math.floor(i / 90) - X0], at = (x, y) => Math.round(y + X0) * 90 + Math.round(x + X0);
+    const side = { "+x": ([x]) => x > 0, "-x": ([x]) => x < 0, "+y": ([, y]) => y > 0, "-y": ([, y]) => y < 0 };
+    const exact = Object.keys(side).every((a) => { const own = new Set(M[a]); let want = 0; for (let i = 0; i < 8100; i++) { const p = xy(i); if (Math.hypot(...p) <= 30 && side[a](p) && !own.has(i)) want++; }
+        return T[a].length === want && T[a].every((i) => side[a](xy(i)) && Math.hypot(...xy(i)) <= 30 && !own.has(i)); });
+    const tp = new Set(T["+x"]), ty = new Set(T["+y"]);
+    ok("!! THE TERRITORIES: each arm's half of the 30 degree field (x > 0 for +x, ...), its own disk left out -- (27, 0) is +x's, (20, 0) is not (its disk), but (20, 5) is +y's (outside +y's disk); +x's and -x's never meet",
+        exact && tp.has(at(27, 0)) && !tp.has(at(20, 0)) && ty.has(at(20, 5)) && T["+x"].every((i) => !new Set(T["-x"]).has(i)), J(Object.fromEntries(Object.entries(T).map(([a, v]) => [a, v.length]))));
+    const n = 8100, zero = new Float64Array(n), drive = new Float64Array(n); for (const i of M["+x"]) drive[i] = 1;
+    const base = L.cellFromMaps(drive, zero, M, { tuning: "cos2" }), lpi = { weight: 0.5, territories: T }, P = at(27, 0);
+    const inward = Float64Array.from(drive); inward[P] = -4; const cin = L.cellFromMaps(inward, zero, M, { tuning: "cos2", lpi });
+    const outward = Float64Array.from(drive); outward[P] = 4; const cout = L.cellFromMaps(outward, zero, M, { tuning: "cos2", lpi });
+    ok("!! INWARD MOTION IN AN ARM'S TERRITORY INHIBITS IT: motion toward -x at (27, 0) costs the +x arm w x |m| (R = (D - 2)^2 at w 0.5, |m| 4), and the drives are untouched; the same motion OUTWARD costs nothing",
+        cin.inhib["+x"] === 2 && cin.inhib["-x"] === 0 && cin.D === base.D && Math.abs(cin.R - (base.D - 2) ** 2) < 1e-6 && cout.inhib["+x"] === 0 && cout.R === base.R, J({ D: base.D, inhib: cin.inhib, R: cin.R }));
+    const dg = Float64Array.from(drive), dgv = new Float64Array(n), Q = at(27, -5); dg[Q] = -1; dgv[Q] = -1; const cd = L.cellFromMaps(dg, dgv, M, { tuning: "cos2", lpi });
+    ok("...read through the arm's signed cos^2: motion (-1, -1) at (27, -5) (inward for +x, OUTWARD for -y, whose territory it is also in) costs +x w x sqrt2 x 1/2 and -y nothing",
+        Math.abs(cd.inhib["+x"] - 0.5 * Math.SQRT1_2) < 1e-12 && cd.inhib["-y"] === 0 && cd.inhib["+y"] === 0 && cd.inhib["-x"] === 0, J(cd.inhib));
+    const up = new Float64Array(n), R = at(0, 27); up[R] = 2; const cu = L.cellFromMaps(zero, up, M, { tuning: "cos2", lpi }), cdn = L.cellFromMaps(zero, Float64Array.from(up, (v) => -v), M, { tuning: "cos2", lpi });
+    ok("...and on the y axes the same: motion toward +y at (0, 27) is outward for +y (nothing); toward -y it costs +y w x 2", cu.inhib["+y"] === 0 && cdn.inhib["+y"] === 1 && Object.values(cu.inhib).every((v) => v === 0), J([cu.inhib, cdn.inhib]));
+    const sq = Array.from({ length: 80 }, (_, k) => L.draw((x, y) => (Math.abs(x - 8 - 0.1 * k) <= 3 && Math.abs(y) <= 3) || (Math.abs(x - 28 + 0.1 * k) <= 1.5 && Math.abs(y - 12) <= 1.5)));
+    const r0 = L.respond(sq, M, { tuning: "cos2" }), r1 = L.respond(sq, M, { tuning: "cos2", lpi: { weight: 1, territories: T } });
+    ok("respond carries it: a square driving the +x disk and another moving inward through +x's territory -- the inhibition is read (iTrace) and the peak is lower; without it iTrace is all 0",
+        r1.iTrace.some((v) => v > 0) && r0.iTrace.every((v) => v === 0) && r1.peak < r0.peak && r0.peak > 0 && r1.dTrace.every((d, i) => d === r0.dTrace[i]), J({ r0: r0.peak, r1: r1.peak }));
+    const good = { S1: 100, S2: 0, S3r: 6, S3l: 6, S4: 25, S5: 15, S6: 0, S7: 300, S8: 0, S9: 29, S10: 20 }, v = (S11, f = {}) => L.predictions19({ ...good, ...f, S11 });
+    ok("!! predictions19: P8 counts only past the credit (S11 > 1.2544 S10): 30 against 20 SUPPORTED and CREDITED; 24 against 20 holds, NOT CREDITED; 10 fails; P7's failure named with P8's",
+        v(30).verdict === "SUPPORTED" && v(30).p8 === "P8 HOLDS, CREDITED" && v(24).verdict === "NOT SUPPORTED (P8 (not credited))" && v(24).p8 === "P8 HOLDS, NOT CREDITED" && v(25.088).p8 === "P8 HOLDS, NOT CREDITED"
+        && v(10).verdict === "NOT SUPPORTED (P8)" && v(10).p8 === "P8 FAILS" && v(400, { S10: 255 }).verdict === "NOT SUPPORTED (P7)" && v(300, { S10: 255 }).verdict === "NOT SUPPORTED (P7, P8 (not credited))" && v(200, { S10: 255 }).verdict === "NOT SUPPORTED (P7, P8)",
+        [v(30).verdict, v(24).verdict, v(10).verdict, v(400, { S10: 255 }).verdict].join(" / "));
 });
 
 finished = true;
