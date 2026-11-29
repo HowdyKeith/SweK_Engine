@@ -858,3 +858,35 @@ Keith, 2026-11-29: "lets do the straight edge check next". Part 27 found layer 1
 - **Otherwise "IN BETWEEN".** The profile is reported in every case.
 
 **EXPECTATION:** "EVERY OBLIQUE EDGE", about 50 %; "THE CURVATURE", about 25 %; "IN BETWEEN", about 25 %. Part 27's missing dip at 45 degrees is the reason for the lean: whatever reads a disc's diagonal edge as off its normal is not something a straight diagonal edge obviously escapes.
+
+## Part 29. THE STRAIGHT-EDGE CHECK, RESULT (2026-11-29; `brain/lplc2StraightEdge.json`, run once, committed unread at `8cf9ae2df`, then read ONCE; reported, not a verdict)
+
+**Before the read:** the check's code and gate section 16 were sabotaged (7 mutants, every one red by name on the first pass).
+
+**THE READING (fixed first): THE CURVATURE.**
+- The straight edge's mean share over 25-65 degrees is **0.0366**, against the disc's 0.1606: under half (0.23 of it).
+- Its share at 45 degrees is **0.0000**, against the disc's 0.1605 in the 40-50 bins.
+
+**THE STRAIGHT EDGE, by its direction (the share of the motion energy read across its normal, four phases):**
+
+| theta | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| share | 0.000 | 0.040 | 0.060 | 0.077 | 0.081 | 0.072 | 0.053 | 0.029 | 0.010 | 0.000 |
+
+Mirrored to 90 degrees (0.000).
+
+**Against the expectation (written first):** "EVERY OBLIQUE EDGE", about 50: NO. "THE CURVATURE", about 25: YES.
+
+**What it says.**
+- **(1) Part 26's prediction was right in SHAPE for a straight edge, and Part 27's disc was something else.**
+  - A straight edge moving along its normal is read exactly along it at 0, 45 and 90 degrees, and up to 8 % off between (a peak near 20 and 70 degrees): the separable correlators' aperture effect, as predicted.
+  - The disc's reading is about 16 % off at every angle from 25 to 65, with no zero at 45. Four times the straight edge's error, and a different shape.
+- **(2) So most of layer 1's tangential reading of a looming disc comes from the edge's CURVATURE, not from how it reads an oblique edge.** The likely mechanism, not tested: the disc's edge curves across each correlator's one-pixel baseline and over the low-pass's time, so the local motion the detector sees is not along the radius.
+- **(3) For the looming constraint (P9):** the tangential form's miss (Part 25, 0.844 of the looming response kept) rests in large part on a property of the model's front end. The 1-pixel correlators on a 1 degree grid read a curved, expanding edge as partly tangential. A finer grid, or a fly's own T4/T5 receptive fields, might not. Nothing here measures either.
+
+**What it leaves.**
+- **The cheapest discriminating measurement next,** to be registered first: the disc's tangential share by the disc's RADIUS (its curvature) over its expansion.
+  - If it falls as the disc grows (curvature falls as 1 / radius), the error is the 1 degree grid's.
+  - If it does not, something else in the curved edge's reading is responsible.
+- **A principled form that tests P9 free of the front end's curvature error** would have to read the radial part with a detector built for it (a radial correlator). That is a change to layer 1, the published Zhao et al. front end, and is a decision to make, not to drift into.
+- The backlog entry stays open. The population waits.
