@@ -130,26 +130,85 @@ uniform int uFogLights[${MAX_FOG_LIGHTS}]; uniform int uFogLightCount;`).replace
         for (int k = 0; k < ${MAX_FOG_LIGHTS}; k++) { if (k >= uFogLightCount) break; loc += clInScatter(uFogLights[k], q, dir, g); }
         acc += T * (sunC * clSunShadowAt(q) + uAmbient + loc) * (1.0 - a); T *= a; }
     outColor = vec4(scene * T + uFog.w * acc, 1.0);`).replace("    for (int i = 0; i < 256; i++) { if (i >= n) break; tau += sigmaAt(h0 + v * (float(i) + j) * dt) * dt; }\n", "");   // the march below takes the transmittance
-export function createFogGL(gl, { lighting = null, fogLights: fogLights0 = null } = {}) {
+/** HALF RESOLUTION FOR WEBGL2 (2026-11-29, the Intel UHD 620's lighting cost: the WebGL2 beams' march 280 ms a frame): the march at one pixel in four -- the full-resolution
+ *  pixel (2x, 2y), its depth and clip position -- writing (the light the fog adds, its transmittance) to an RGBA16F target; then FOG_UP_FS_GLSL puts it back, each pixel
+ *  weighting its four nearest half-resolution texels by the bilinear weights times how near their distance along the ray is to its own (as the WGSL's fsUp). */
+export function fogHalfGLSL(src) {
+    const out = src.replace("ivec2 ip = ivec2(gl_FragCoord.xy);", "ivec2 dimsF = textureSize(uDepth, 0); ivec2 ip = min(ivec2(gl_FragCoord.xy) * 2, dimsF - 1); vec2 ndcH = (vec2(ip) + 0.5) / vec2(dimsF) * 2.0 - 1.0;")
+        .replace("uInvViewProj * vec4(vNdc, zn, 1.0)", "uInvViewProj * vec4(ndcH, zn, 1.0)").replace("uInvViewProj * vec4(vNdc, 1.0, 1.0)", "uInvViewProj * vec4(ndcH, 1.0, 1.0)")
+        .replace("ign(gl_FragCoord.xy - 0.5)", "ign(vec2(ip))")
+        .replace("outColor = vec4(scene * T + uFog.w * S * (1.0 - T), 1.0);", "outColor = vec4(uFog.w * S * (1.0 - T), T);").replace("outColor = vec4(scene * T + uFog.w * acc, 1.0);", "outColor = vec4(uFog.w * acc, T);");
+    if (out.includes("vNdc, zn") || !out.includes("ndcH, 1.0") || out.includes("scene * T +")) throw new Error("volumetricFog: the half-resolution GLSL did not take");
+    return out;
+}
+export const FOG_UP_FS_GLSL = `#version 300 es
+precision highp float;
+in vec2 vNdc; out vec4 outColor;
+uniform sampler2D uColor; uniform highp sampler2D uDepth; uniform highp sampler2D uHalf; uniform mat4 uInvViewProj; uniform vec3 uEye; uniform vec4 uFog2; uniform vec2 uSteps;
+float distAt(ivec2 ip, vec2 dims) {
+    float z = texelFetch(uDepth, ip, 0).r; if (z >= 1.0) return uFog2.y;
+    float zn = uSteps.y > 0.5 ? z : z * 2.0 - 1.0; vec2 ndc = (vec2(ip) + 0.5) / dims * 2.0 - 1.0; vec4 w = uInvViewProj * vec4(ndc, zn, 1.0);
+    return min(length(w.xyz / w.w - uEye), uFog2.y);
+}
+void main() {
+    ivec2 ip = ivec2(gl_FragCoord.xy); ivec2 dimsI = textureSize(uDepth, 0); vec2 dims = vec2(dimsI); ivec2 hd = textureSize(uHalf, 0);
+    vec3 scene = texelFetch(uColor, ip, 0).rgb; float d0 = distAt(ip, dims);
+    vec2 lc = (vec2(ip) + 0.5) * 0.5 - 0.5; ivec2 b = ivec2(floor(lc)); vec2 f = lc - floor(lc);
+    vec4 sum = vec4(0.0); float wsum = 0.0; vec4 near = vec4(0.0); float nearD = 1e30;
+    for (int k = 0; k < 4; k++) {
+        ivec2 o = ivec2(k & 1, k >> 1); ivec2 lp = clamp(b + o, ivec2(0), hd - 1); vec4 m = texelFetch(uHalf, lp, 0);
+        float dd = abs(distAt(min(lp * 2, dimsI - 1), dims) - d0);
+        float bw = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y), w = bw / (0.02 + dd / max(d0, 0.1));
+        sum += m * w; wsum += w; if (dd < nearD) { nearD = dd; near = m; }
+    }
+    vec4 m = wsum > 1e-6 ? sum / wsum : near;
+    outColor = vec4(scene * m.a + m.rgb, 1.0);
+}`;
+export function createFogGL(gl, { lighting = null, fogLights: fogLights0 = null, resolution: res0 = "full" } = {}) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error("volumetricFog: " + gl.getShaderInfoLog(o)); return o; };
-    const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, FOG_VS_GLSL)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, lighting ? FOG_SHAFTS_FS_GLSL : FOG_FS_GLSL)); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("volumetricFog: " + gl.getProgramInfoLog(prog));
-    const U = Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(prog, n)])), vao = gl.createVertexArray(), uFL = gl.getUniformLocation(prog, "uFogLights"), uFLN = gl.getUniformLocation(prog, "uFogLightCount");
+    const link = (fs) => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, FOG_VS_GLSL)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("volumetricFog: " + gl.getProgramInfoLog(pr)); return pr; };
+    const SRC = lighting ? FOG_SHAFTS_FS_GLSL : FOG_FS_GLSL, vao = gl.createVertexArray();
+    const marchOf = (fs) => { const pr = link(fs); return { pr, U: Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(pr, n)])), uFL: gl.getUniformLocation(pr, "uFogLights"), uFLN: gl.getUniformLocation(pr, "uFogLightCount") }; };
+    const full = marchOf(SRC); let half = null, up = null, halfTex = null, fbo = null, halfSize = "";
+    // a half-resolution target needs a float colour attachment; without EXT_color_buffer_float the fog is drawn at full resolution, and says so (halfAvailable)
+    const floatOk = !!gl.getExtension("EXT_color_buffer_float");
+    const uniformsFor = (m, P, invViewProj, eye, zRange, fogLights) => {
+        const U = m.U; gl.useProgram(m.pr);
+        gl.uniformMatrix4fv(U.uInvViewProj, false, Float32Array.from(invViewProj)); gl.uniform3fv(U.uEye, Float32Array.from(eye));
+        gl.uniform4f(U.uFog, P.density, P.falloff, P.baseHeight, P.albedo); gl.uniform4f(U.uFog2, P.g, P.maxDistance, P.up === "z" ? 1 : 0, P.jitter ? 1 : 0);
+        gl.uniform3fv(U.uAmbient, Float32Array.from(P.ambient)); gl.uniform3fv(U.uLightDir, Float32Array.from(P.L)); gl.uniform3fv(U.uLightColor, Float32Array.from(P.lightColor));   // the phase in the shader is 4 pi times Henyey-Greenstein's (isotropic is 1), as sourceOf's
+        gl.uniform2f(U.uSteps, P.steps, zRange === "zo" ? 1 : 0);
+        if (lighting) { lighting.bind(m.pr, 2); const fl = fogLightsOf(lighting.lights, fogLights, eye), a = new Int32Array(MAX_FOG_LIGHTS); a.set(fl); gl.uniform1iv(m.uFL, a); gl.uniform1i(m.uFLN, fl.length); }
+    };
     return {
-        draw({ colorTex, depthTex, invViewProj, eye, params = {}, zRange = "gl", fogLights = fogLights0 }) {
+        get halfAvailable() { return floatOk; },
+        draw({ colorTex, depthTex, invViewProj, eye, params = {}, zRange = "gl", fogLights = fogLights0, resolution = res0 }) {
             const P = with_(params);
             if (!(P.steps >= 1 && P.steps <= 256)) throw new Error("volumetricFog: steps is 1 to 256");
-            gl.useProgram(prog); gl.bindVertexArray(vao);
-            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colorTex); gl.uniform1i(U.uColor, 0);
-            gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex); gl.uniform1i(U.uDepth, 1);
-            gl.uniformMatrix4fv(U.uInvViewProj, false, Float32Array.from(invViewProj)); gl.uniform3fv(U.uEye, Float32Array.from(eye));
-            gl.uniform4f(U.uFog, P.density, P.falloff, P.baseHeight, P.albedo); gl.uniform4f(U.uFog2, P.g, P.maxDistance, P.up === "z" ? 1 : 0, P.jitter ? 1 : 0);
-            gl.uniform3fv(U.uAmbient, Float32Array.from(P.ambient)); gl.uniform3fv(U.uLightDir, Float32Array.from(P.L)); gl.uniform3fv(U.uLightColor, Float32Array.from(P.lightColor));   // the phase in the shader is 4 pi times Henyey-Greenstein's (isotropic is 1), as sourceOf's
-            gl.uniform2f(U.uSteps, P.steps, zRange === "zo" ? 1 : 0);
-            if (lighting) { lighting.bind(prog, 2); const fl = fogLightsOf(lighting.lights, fogLights, eye), a = new Int32Array(MAX_FOG_LIGHTS); a.set(fl); gl.uniform1iv(uFL, a); gl.uniform1i(uFLN, fl.length); }
-            gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
+            if (!FOG_RESOLUTIONS.includes(resolution)) throw new Error(`volumetricFog: resolution is ${FOG_RESOLUTIONS.join(" or ")}`);
+            const textures = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colorTex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex); };
+            if (resolution === "full" || !floatOk) {
+                uniformsFor(full, P, invViewProj, eye, zRange, fogLights); gl.bindVertexArray(vao); textures(); gl.uniform1i(full.U.uColor, 0); gl.uniform1i(full.U.uDepth, 1);
+                gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); return "full";
+            }
+            if (!half) { half = marchOf(fogHalfGLSL(SRC)); const pr = link(FOG_UP_FS_GLSL); up = { pr, U: Object.fromEntries(["uColor", "uDepth", "uHalf", "uInvViewProj", "uEye", "uFog2", "uSteps"].map((n) => [n, gl.getUniformLocation(pr, n)])) }; fbo = gl.createFramebuffer(); }
+            const vp = gl.getParameter(gl.VIEWPORT), prevFb = gl.getParameter(gl.FRAMEBUFFER_BINDING), hw = Math.ceil(vp[2] / 2), hh = Math.ceil(vp[3] / 2);
+            if (halfSize !== `${hw}x${hh}`) {
+                if (halfTex) gl.deleteTexture(halfTex); halfTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, halfTex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, hw, hh);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, halfTex, 0); halfSize = `${hw}x${hh}`;
+            }
+            // the march, into the half target
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, hw, hh);
+            uniformsFor(half, P, invViewProj, eye, zRange, fogLights); gl.bindVertexArray(vao); textures(); gl.uniform1i(half.U.uColor, 0); gl.uniform1i(half.U.uDepth, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+            // the upsample, to the target the page had bound
+            gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb); gl.viewport(vp[0], vp[1], vp[2], vp[3]);
+            gl.useProgram(up.pr); textures(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, halfTex);
+            gl.uniform1i(up.U.uColor, 0); gl.uniform1i(up.U.uDepth, 1); gl.uniform1i(up.U.uHalf, 2); gl.uniformMatrix4fv(up.U.uInvViewProj, false, Float32Array.from(invViewProj)); gl.uniform3fv(up.U.uEye, Float32Array.from(eye));
+            gl.uniform4f(up.U.uFog2, P.g, P.maxDistance, P.up === "z" ? 1 : 0, P.jitter ? 1 : 0); gl.uniform2f(up.U.uSteps, P.steps, zRange === "zo" ? 1 : 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); return "half";
         },
-        destroy() { gl.deleteProgram(prog); gl.deleteVertexArray(vao); },
+        destroy() { gl.deleteProgram(full.pr); if (half) { gl.deleteProgram(half.pr); gl.deleteProgram(up.pr); gl.deleteFramebuffer(fbo); } if (halfTex) gl.deleteTexture(halfTex); gl.deleteVertexArray(vao); },
     };
 }
 

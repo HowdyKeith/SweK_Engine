@@ -1,0 +1,110 @@
+// WebGLEngine/brain/subShipCoTrain-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// Run: node brain/subShipCoTrain-selfcheck.mjs      (several minutes: it recomputes the records' held-out readings; pure)
+//
+// THE SHIP TRAINED, AND BOTH SIDES IN TURN (brain/subShipCoTrain.mjs; Keith, 2026-11-29: "train the ship side", "co-training"). Not a registered study.
+//   1  THE THETA     the hedgehog helm's six numbers, in bounds; the start is the helm's own defaults; clamped into the bounds
+//   2  THE DUELS     each value is its duel, flown directly: the hedgehog corvette alone (its own sinking and damage against the sub's), and escorting a zigzagging freighter
+//                    (the freighter's damage counted, not the escort's); the sub's value the duel's own score
+//   3  THE SEEDS     training, held-out, co-training and its held-out sets disjoint, and off every range the sub's trainer flew
+//   4  THE SEARCH    never keeps a worse theta, deterministic from its seed, in bounds, its fitness the theta's
+//   5  THE RECORDS   brain/shipHedgehogTrained.json: in bounds, its held-out reading what shipHoldout() recomputes; brain/subShipCoTrained.json (when trained): every
+//                    round's pair in bounds, the cross table what crossTable() recomputes
+// SABOTAGE LOG: see the bottom of this file.
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as C from "./subShipCoTrain.mjs";
+import * as D from "./subShipDuel.mjs";
+import * as AS from "./autopilotSub.mjs";
+import * as HELM from "./shipHelm.mjs";
+import * as SH from "../physics/mechanics/surfaceShip.mjs";
+import * as ST from "./subShipTrainer.mjs";
+import { makeSub, TRAINED_THETA, BOUNDS as SUB_BOUNDS, NAMES as SUB_NAMES } from "./subShipTrainedSub.mjs";
+let fails = 0;
+const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
+console.log("subShipCoTrain-selfcheck -- the hedgehog ship trained, and the sub and the ship trained in turn\n");
+const inB = (th) => C.SHIP_NAMES.every((k) => th[k] >= C.SHIP_BOUNDS[k][0] && th[k] <= C.SHIP_BOUNDS[k][1]);
+const inSub = (th) => SUB_NAMES.every((k) => th[k] >= SUB_BOUNDS[k][0] && th[k] <= SUB_BOUNDS[k][1]);
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+console.log("1. THE THETA");
+{
+    ok("!! SIX NUMBERS (ping interval, drop radius, run-in, evade time, datum life, the hedgehog's window); the start is the helm's defaults, inside the bounds",
+        C.SHIP_NAMES.length === 6 && C.SHIP_NAMES.every((k) => C.SHIP_DEFAULT[k] === HELM.HELM_DEFAULTS[k]) && inB(C.SHIP_DEFAULT));
+    const c = C.clampShip({ pingEvery: 999, dropRadius: -5 });
+    ok("!! CLAMPED INTO THE BOUNDS, a missing number the default", c.pingEvery === 20 && c.dropRadius === 10 && c.runIn === C.SHIP_DEFAULT.runIn);
+}
+
+console.log("2. THE DUELS");
+{
+    const th = { ...C.SHIP_DEFAULT, pingEvery: 4, hhWindow: 25 }, mk = () => makeSub(TRAINED_THETA), seed = 1310, seedE = 1304,   // duels where something happens: alone, the sub sunk; escorting, the freighter sunk
+    hp = SH.SHIP_CLASSES.corvette.hp;
+    const sa = D.scenario(seed, { cls: "corvette", helm: "hedgehog" }), ra = D.duel({ tactics: mk(), pilot: AS.pilot() }, sa, { helm: HELM.makeHelm("hedgehog", { base: sa.ship.heading, ...th }) });
+    const wantA = (ra.subFate === "sunk" ? 1 : 0) + 0.5 * ra.taken / D.SUB_HP - (ra.winner === "sub" ? 1 : 0) - 0.5 * (hp - ra.shipHp) / hp, a = C.duelOf(mk, th, "alone", seed);
+    ok("!! ALONE: the hedgehog corvette flown with the numbers -- +1 the sub sunk, + half its damage, -1 sunk, - half its own damage; the sub's value the duel's score", Math.abs(a.ship - wantA) < 1e-12 && a.sub === ra.score && ra.subFate === "sunk" && a.subSunk === true, `${a.ship.toFixed(4)} / ${a.sub.toFixed(4)}`);
+    const se = D.scenario(seedE, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } }), re = D.duel({ tactics: mk(), pilot: AS.pilot() }, se, { escortHelm: HELM.makeHelm("hedgehog", { base: se.escort.heading, station: se.escort.station, ...th }) });
+    const wantE = (re.subFate === "sunk" ? 1 : 0) + 0.5 * re.taken / D.SUB_HP - (400 - re.shipHp) / 400 - (re.winner === "sub" ? 1 : 0), e = C.duelOf(mk, th, "escort", seedE);
+    ok("!! ESCORTING: the freighter zigzags and the corvette flies the numbers at its station; the FREIGHTER's damage and sinking counted against the sub's", Math.abs(e.ship - wantE) < 1e-12 && e.sub === re.score && re.winner === "sub" && e.subSunk === (re.subFate === "sunk") && SH.SHIP_CLASSES.freighter.hp === 400, `${e.ship.toFixed(4)} / ${e.sub.toFixed(4)}`);
+    const other = C.duelOf(mk, { ...th, pingEvery: 15, runIn: 150 }, "alone", seed), evA = D.duel({ tactics: mk(), pilot: AS.pilot() }, sa, { helm: HELM.makeHelm("hedgehog", { base: sa.ship.heading, ...th, pingEvery: 15, runIn: 150 }) });
+    ok("!! THE NUMBERS REACH THE HELM: other numbers, the duel flown with them", Math.abs(other.ship - ((evA.subFate === "sunk" ? 1 : 0) + 0.5 * evA.taken / D.SUB_HP - (evA.winner === "sub" ? 1 : 0) - 0.5 * (hp - evA.shipHp) / hp)) < 1e-12 && JSON.stringify(evA.events) !== JSON.stringify(ra.events));
+    ok("!! THE SHIP'S OPPONENTS: the trained sub, the wary sub, the screen raider", JSON.stringify(Object.keys(C.SUBS)) === JSON.stringify(["trained", "wary", "screen raider"]));
+}
+
+console.log("3. THE SEEDS");
+{
+    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
+    const flown = [[1, 24], [101, 116], [201, 232], [301, 364], [401, 464], [501, 564], [601, 616], [1801001, 1821064]];
+    ok("!! FOUR SETS, DISJOINT (training 1301-1316, held out 1401-1432, co-training 1501-1512, its held out 1601-1624), and off the sub trainer's and every flown range",
+        new Set(all).size === all.length && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
+}
+
+console.log("4. THE SEARCH");
+{
+    const B = { x: [0, 10], y: [-1, 1] }, fit = (t) => -((t.x - 7) ** 2) - (t.y - 0.3) ** 2, run = () => C.es({ bounds: B, names: ["x", "y"], start: { x: 1, y: 0 }, fit, iterations: 30, seed: 9 });
+    const a = run(), b = run();
+    ok("!! NEVER KEEPS A WORSE THETA, deterministic from its seed, in bounds, its fitness the theta's -- and it climbs", a.history.every((h, i) => i === 0 || h >= a.history[i - 1]) && JSON.stringify(a) === JSON.stringify(b) && a.theta.x >= 0 && a.theta.x <= 10 && Math.abs(fit(a.theta) - a.fitness) < 1e-12 && a.fitness > a.history[0], a.history.map((h) => h.toFixed(2)).join(" "));
+    const p = C.paired([1, 2, 3, 4], [2, 2, 5, 5]);
+    ok("!! THE PAIRED LEAD: the mean of the differences, over its standard error", Math.abs(p.mean - 1) < 1e-12 && Math.abs(p.z - 1 / (Math.sqrt(2 / 3) / 2)) < 1e-9 && p.n === 4, `${p.mean} z ${p.z.toFixed(3)}`);
+}
+
+{   // (added when its mutant came back green) THE CO-TRAINING ITSELF, one short round: it starts from the trained sub and the default ship; each side's fitness is its own
+    const P = C.coTrain({ rounds: 1, iterations: 2, seeds: [1503] }), p1 = P[1];
+    ok("!! CO-TRAINING STARTS FROM THE TRAINED SUB AND THE DEFAULT SHIP, and a round's fitnesses are its sub's against the old ship and its ship's against the new sub",
+        P.length === 2 && SUB_NAMES.every((k) => P[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => P[0].ship[k] === C.SHIP_DEFAULT[k])
+        && Math.abs(C.subFitness(p1.sub, [1503], P[0].ship) - p1.subFit) < 1e-12 && Math.abs(C.shipFitness(p1.ship, [1503], { sub: () => makeSub(p1.sub) }) - p1.shipFit) < 1e-12, `${p1.subFit.toFixed(3)} / ${p1.shipFit.toFixed(3)}`);
+}
+
+console.log("5. THE RECORDS");
+{
+    const f = path.join(here, "shipHedgehogTrained.json");
+    if (!fs.existsSync(f)) ok("....  not trained yet: node brain/subShipCoTrain.mjs ship --out brain/shipHedgehogTrained.json", true);
+    else {
+        const rec = JSON.parse(fs.readFileSync(f, "utf8")), hs = rec.holdout.seeds, h = C.shipHoldout(rec.theta, { seeds: Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i) });
+        ok("!! THE TRAINED SHIP: in bounds, its training climbing, and its held-out reading what shipHoldout() recomputes", inB(rec.theta) && rec.history.every((x, i) => i === 0 || x >= rec.history[i - 1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9,
+            `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${h.lead.z.toFixed(2)}`);
+    }
+    const g = path.join(here, "subShipCoTrained.json");
+    if (!fs.existsSync(g)) ok("....  not co-trained yet: node brain/subShipCoTrain.mjs co --out brain/subShipCoTrained.json", true);
+    else {
+        const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds });
+        ok("!! THE CO-TRAINING: round 0 is the trained sub and the default ship; every round's pair in bounds", rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
+        ok("!! ITS CROSS TABLE IS WHAT crossTable() RECOMPUTES (every round's sub against every round's ship, held out)", t.every((row, i) => row.every((v, j) => Math.abs(v - rec.table[i][j]) < 1e-12)), t.map((r) => r.map((v) => v.toFixed(3)).join(" ")).join(" | "));
+    }
+}
+console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
+process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-11-29): 11 mutants of brain/subShipCoTrain.mjs. 10 RED at first:
+//   - the alone fight ignoring the numbers;
+//   - the escort's damage halved;
+//   - the search keeping a worse theta;
+//   - the co-training's held-out seeds on its training seeds;
+//   - the wary sub left out;
+//   - a missing number clamped to its lower bound;
+//   - the z over n;
+//   - the held-out "trained" flown at the default;
+//   - the escort's station dropped;
+//   - the cross table transposed.
+// CO-TRAINING STARTING FROM THE RAIDER was GREEN: the gate read the record's round 0 but never ran coTrain. It is now red by the row that runs one short round.

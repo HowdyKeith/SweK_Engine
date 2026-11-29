@@ -15,6 +15,8 @@
 //   5  THE PICKERS     choosing another class, helm and seed reruns node's duel for them, and the ship drawn is that class's
 //   6  THE CONVOY      (2026-11-28) &escort and &sub: a convoy with the knuckling sub is node's duel, the escort drawn at its trace row, the HUD showing it
 //   8  DEFAULTS      (2026-11-29) the page opens on the study's verdicts (the hedgehog helm; the raider with an escort); a hedgehog salvo is drawn where the trace has it
+//   12 THE POLISH    a mission sets its duel and is judged; the best score kept; every ping, salvo and blast sounded; the periscope and the bridge where they belong
+//   11 THE GAME      the difficulty sets the AI; the sonar shows what the player's side knows; each side's touch buttons; the end screen, its verdict and score; Play again
 //   9  PLAY          ?play=sub / ?play=ship: the keys turn, dive, fire, roll a charge and throw a salvo, and the AI flies the other side
 //   7  AT NIGHT        ?lights=1: a searchlight from each ship, a light at a blast while its flash lasts (none before), and the lamps only add light
 //
@@ -48,7 +50,7 @@ const browser = await chromium.launch({ args: [...WEBGL_DEFAULT_ARGS], ...(HEADL
 const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 }), errors = [];
 page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (/GL_INVALID|Shader Error|WebGLProgram/.test(m.text())) errors.push(m.text().slice(0, 160)); });
 const CLS = "corvette", HELM = "hunter", SEED = 1;
-await page.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=${CLS}&helm=${HELM}&seed=${SEED}&pause=1`);
+await page.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=${CLS}&helm=${HELM}&seed=${SEED}&sub=plain&pause=1`);   // the plain sub named: with no escort the page opens on the trained one (the second study, C)
 await page.waitForFunction(() => window.__subShip && window.__subShip.frames > 2, null, { timeout: 120000 });
 
 console.log("1. THE SAME DUEL");
@@ -173,11 +175,19 @@ await section(async () => {
     const plain = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
     await p3.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?escort=corvette&pause=1`); await p3.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
     const escorted = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
-    ok("!! THE PAGE OPENS ON THE STUDY'S VERDICTS (tools/ship/takeSubShipArmsRace.mjs): the hedgehog helm; and with an escort and no sub named, the raider", plain.helm === "hedgehog" && plain.sub === "plain" && escorted.helm === "hedgehog" && escorted.sub === "raider", JSON.stringify({ plain, escorted }));
+    const escOrder = await p3.evaluate(() => [...document.getElementById("escort").options].map((o) => o.value).join());
+    ok("!! THE PAGE OPENS ON THE STUDIES' VERDICTS: the hedgehog helm (the first, A); the raider with an escort (the first, B); the TRAINED SUB with none (the second, C); the screen listed first after none (the second, B)", plain.helm === "hedgehog" && plain.sub === "trained" && escorted.helm === "hedgehog" && escorted.sub === "raider" && escOrder === "none,screen,corvette,destroyer", JSON.stringify({ plain, escorted, escOrder }));
     const hh = await p3.evaluate(() => { const h = window.__subShip; h.pick({ cls: "corvette", helm: "hedgehog", seed: 1, escort: "none", sub: "knuckle" }); const ev = h.run.r.events.find((e) => e.type === "hedgehog"); if (!ev) return null;
         const row = h.at(ev.tick / 30 + 1.0), shown = h.pools.bombs.filter((m) => m.visible); return { n: (row.bombs || []).length, shown: shown.length, at: (row.bombs || []).every((b) => shown.some((m) => m.userData.id === b.id && Math.abs(m.position.x - b.x) < 1e-3 && Math.abs(m.position.y + b.depth) < 1e-3 && Math.abs(m.position.z - b.y) < 1e-3)) }; });
     ok("!! A HEDGEHOG SALVO IS DRAWN: a second after it is thrown, one mesh at each sinking bomb of the trace row", hh && hh.n > 0 && hh.shown === hh.n && hh.at && e3.length === 0, JSON.stringify(hh));
     await p3.close();
+});
+
+console.log("10. THE SCREEN (two escorts drawn)");
+await section(async () => {
+    const r = await page.evaluate(() => { const h = window.__subShip; h.pick({ cls: "freighter", helm: "zigzag", seed: 3, escort: "screen", sub: "raider", you: "watch" }); const idx = Math.floor(h.run.trace.length / 2), row = h.at((idx + 0.5) * 0.2), ms = h.escortMeshes;
+        return { n: ms.length, ships: row.ships.length, at: ms.every((m, k) => Math.abs(m.position.x - row.ships[k + 1].x) < 1e-3 && Math.abs(m.position.z - row.ships[k + 1].y) < 1e-3), hud: (document.getElementById("stats").textContent.match(/escort corvette/g) || []).length }; });
+    ok("!! THE SCREEN: two escorts drawn, each at its own trace row, both in the HUD", r.n === 2 && r.ships === 3 && r.at && r.hud === 2, JSON.stringify(r));
 });
 
 console.log("9. PLAY (?play=sub, ?play=ship: the keys at the controls of one side)");
@@ -203,6 +213,110 @@ await section(async () => {
     ok("!! AS THE SHIP: D and A turn it, Space rolls one charge, H throws one hedgehog salvo; the sub is flown by its AI", S2.right > 0.1 && S2.left < -0.1 && S2.drop === 1 && S2.hh === 1 && S2.aiOther && S2.keysShown && S2.errs === 0, JSON.stringify(S2));
 });
 
+console.log("11. THE GAME (the end screen, the difficulty, the sonar, the touch buttons)");
+await section(async () => {
+    const p5 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e5 = []; p5.on("pageerror", (e) => e5.push(e.message));
+    await p5.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=corvette&seed=1&play=ship&diff=hard&pause=1&touch=1`); await p5.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const r = await p5.evaluate(async () => {
+        const h = window.__subShip, out = { sub: h.state.sub, helm0: h.state.helm }; h.pick({ diff: "easy" }); out.easySub = h.state.sub;
+        h.pick({ you: "sub", diff: "hard" }); out.hardHelm = h.state.helm; h.pick({ you: "ship", diff: "normal" }); out.normalSub = h.state.sub;
+        const btn = [...document.querySelectorAll("#touch button")], vis = (k) => btn.find((x) => x.dataset.k === k && !x.hidden);
+        out.shipButtons = { hh: !!vis("h"), up: !!vis("w") }; h.advance(4);
+        let marks = 0; for (let i = 0; i < 40 && marks === 0; i++) { h.advance(2); marks = Number(document.getElementById("sonar").dataset.marks || 0); } out.marks = marks;
+        const hBtn = vis("h"), before = h.run.events.filter((e) => e.type === "hedgehog").length;
+        hBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); h.advance(1); hBtn.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+        out.hhFromTouch = h.run.events.filter((e) => e.type === "hedgehog").length - before;
+        for (let i = 0; i < 80 && !h.live.d.done; i++) h.advance(10);
+        const end = document.getElementById("end"), r0 = h.run.r, hp = 220;
+        out.end = !end.hidden; out.verdict = end.dataset.verdict; out.score = Number(document.getElementById("endScore").textContent);
+        out.want = (r0.subFate === "sunk" ? 1 : 0) + 0.5 * r0.taken / 100 - (r0.winner === "sub" ? 1 : 0) - 0.5 * (hp - r0.shipHp) / hp; out.verdictWant = r0.subFate === "sunk" ? "win" : r0.winner === "sub" ? "lost" : "draw";
+        document.getElementById("again").click(); out.againSeed = h.state.seed; out.endHidden = document.getElementById("end").hidden; out.liveAgain = !!h.live && !h.live.d.done;
+        return out;
+    });
+    ok("!! DIFFICULTY SETS THE AI: as the ship, hard is the wary sub, easy the plain one, normal the knuckle; as the sub, hard is the hedgehog ship", r.sub === "wary" && r.easySub === "plain" && r.normalSub === "knuckle" && r.hardHelm === "hedgehog", JSON.stringify({ sub: r.sub, easy: r.easySub, normal: r.normalSub, hard: r.hardHelm }));
+    ok("!! THE SONAR SHOWS WHAT THE PLAYER'S SIDE KNOWS (marks drawn once a contact is heard); the ship's touch buttons are its own (HH, no dive), and HH thrown from the touch button throws a salvo", r.marks > 0 && r.shipButtons.hh && !r.shipButtons.up && r.hhFromTouch === 1, JSON.stringify({ marks: r.marks, buttons: r.shipButtons, hh: r.hhFromTouch }));
+    ok("!! THE END SCREEN: shown when the duel is over, the verdict from the player's side, the score by its formula; Play again goes to the next seed and starts a live game", r.end && r.verdict === r.verdictWant && Math.abs(r.score - r.want) < 0.006 && r.againSeed === 2 && r.endHidden && r.liveAgain && e5.length === 0, JSON.stringify({ verdict: r.verdict, score: r.score, want: r.want.toFixed(3), again: r.againSeed }));
+    await p5.close();
+});
+
+console.log("12. THE POLISH (missions, sound, the cockpit views, the best scores)");
+await section(async () => {
+    const p6 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e6 = []; p6.on("pageerror", (e) => e6.push(e.message));
+    await p6.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?mission=hunt&seed=2&pause=1`); await p6.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const r = await p6.evaluate(() => {
+        const h = window.__subShip, st = h.state, out = { set: { you: st.you, cls: st.cls, helm: st.helm, sub: st.sub } };
+        out.touchShown = getComputedStyle(document.getElementById("touch")).display !== "none";
+        try { localStorage.removeItem(h.bestKey()); } catch {}
+        for (let i = 0; i < 80 && !h.live.d.done; i++) h.advance(10);
+        const end = document.getElementById("end"), r0 = h.run.r; out.mission = end.dataset.mission; out.missionWant = r0.subFate === "sunk" ? "done" : "failed"; out.newBest = /a new best/.test(end.textContent); out.stored = h.readBest();
+        const types = new Set(h.run.events.map((e) => e.type)), log = h.sound.log; out.sounded = ["shipPing", "hedgehog", "drop"].filter((t) => types.has(t)).every((t) => t === "drop" || log.includes(t)); out.logN = log.length;
+        out.blastSound = !types.has("blast") || log.includes("blast");
+        // the cockpit views: the periscope over the sub, the bridge on the ship, each looking along its own heading
+        h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hunter", seed: 1, sub: "plain", escort: "none" });
+        return out;
+    });
+    const kinds = await p6.evaluate(() => { const h = window.__subShip; h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hunter", seed: 1, sub: "plain", escort: "none" }); h.sound.log.length = 0; h.sound.lastTick = -1;
+        const ev = h.run.r.events; h.soundTo(ev[ev.length - 1].tick); const want = ["blast", "hit", "fire", "shipPing"].filter((t) => ev.some((e) => e.type === t)); return { want, got: want.filter((t) => h.sound.log.includes(t)), blasts: ev.filter((e) => e.type === "blast").length, logged: h.sound.log.filter((t) => t === "blast").length }; });
+    ok("!! A REPLAY SOUNDS EACH OF ITS EVENTS ONCE (a hunter corvette's duel: its blasts, hits, launches and pings)", kinds.want.includes("blast") && kinds.got.length === kinds.want.length && kinds.blasts === kinds.logged, JSON.stringify(kinds));
+    const views = await p6.evaluate(() => { const h = window.__subShip, res = {};
+        for (const view of ["periscope", "bridge"]) { h.state.view = view; const row = h.at(60), c = h.camera, d = c.position.clone(); c.getWorldDirection(d); const v = view === "periscope" ? row.sub : row.ship;
+            res[view] = { at: Math.hypot(c.position.x - v.x, c.position.z - v.y), up: c.position.y, along: Math.cos(v.heading) * d.x + -Math.sin(v.heading) * d.z }; }
+        h.state.view = "orbit"; return res; });
+    ok("!! A MISSION SETS UP ITS DUEL (hunt the sub: you the ship, a hedgehog corvette, the knuckling sub) and the end screen judges its objective", r.set.you === "ship" && r.set.cls === "corvette" && r.set.helm === "hedgehog" && r.set.sub === "knuckle" && r.mission === r.missionWant, JSON.stringify({ set: r.set, mission: r.mission }));
+    ok("!! THE BEST SCORE IS KEPT: the first game is a new best, stored for that mission, side and difficulty", r.newBest && Number.isFinite(r.stored), `stored ${r.stored}`);
+    ok("!! EVERY PING, SALVO AND BLAST IS SOUNDED (logged, the sound off or on); the touch buttons stay hidden on a desktop", r.sounded && r.blastSound && r.logN > 0 && !r.touchShown && e6.length === 0, `${r.logN} sounds; ${e6[0] || ""}`);
+    ok("!! THE PERISCOPE IS AT THE SUB, JUST ABOVE THE WATER, AND THE BRIDGE ON THE SHIP, 14 m UP -- each looking along its own heading", views.periscope.at < 1e-6 && Math.abs(views.periscope.up - 2.5) < 1e-6 && views.periscope.along > 0.9 && views.bridge.at < 1e-6 && Math.abs(views.bridge.up - 14) < 1e-6 && views.bridge.along > 0.9, JSON.stringify(views));
+    await p6.close();
+});
+
+console.log("13. THE CAMPAIGN, REPLAYS AND ACCESSIBILITY (2026-11-29)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`;
+    const p7 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e7 = []; p7.on("pageerror", (e) => e7.push(e.message));
+    await p7.goto(`${base}?cls=corvette&seed=3&play=ship&pause=1`); await p7.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    // a game played with keys: turns, a charge, a salvo; then to its end
+    const codec = await p7.evaluate(() => { const h = window.__subShip, a = []; let x = 7; for (let i = 0; i < 500; i++) { x = (x * 1103515245 + 12345) % 2147483648; a.push(x % 7 < 4 ? 0 : x % 37000); }
+        const e = h.encodeLooks(a), b = h.decodeLooks(e); return { same: a.length === b.length && a.every((v, i) => v === b[i]), short: h.encodeLooks(Array(900).fill(0)).length }; });
+    await p7.evaluate(() => window.__subShip.advance(5)); await p7.keyboard.down("d"); await p7.evaluate(() => window.__subShip.advance(8)); await p7.keyboard.up("d");
+    await p7.keyboard.press(" "); await p7.keyboard.press("h"); await p7.keyboard.down("a"); await p7.evaluate(() => window.__subShip.advance(6)); await p7.keyboard.up("a");
+    const first = await p7.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 200 && !h.live.d.done; i++) h.advance(10); const r = h.run.r;
+        return { url: h.replayUrl, shareShown: !document.getElementById("share").hidden, r: { ticks: r.ticks, shipHp: r.shipHp, subHp: r.subHp, fired: r.fired, dropped: r.dropped, salvos: r.salvos || 0, sub: JSON.stringify(h.live.d.sub) } }; });
+    await p7.close();
+    const p8 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e8 = []; p8.on("pageerror", (e) => e8.push(e.message));
+    await p8.goto(first.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base)); await p8.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const again = await p8.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 400 && !h.live.d.done; i++) h.advance(10); const r = h.run.r;
+        return { replaying: !!h.live.rec.replay, keysText: document.getElementById("keys").textContent, r: { ticks: r.ticks, shipHp: r.shipHp, subHp: r.subHp, fired: r.fired, dropped: r.dropped, salvos: r.salvos || 0, sub: JSON.stringify(h.live.d.sub) } }; });
+    await p8.close();
+    ok("!! THE LOOKS' KEYS ROUND-TRIP THROUGH THE CODE (500 looks), and a quiet game's 900 looks are a few characters", codec.same && codec.short < 12, JSON.stringify(codec));
+    ok("!! A SHARED REPLAY IS THE SAME GAME: its link, opened, plays the recorded keys and ends where the game ended -- the same ticks, hit points, torpedoes, charges, salvos and sub", first.shareShown && again.replaying && /replay/.test(again.keysText) && JSON.stringify(first.r) === JSON.stringify(again.r) && first.r.dropped + first.r.salvos > 0 && e7.length + e8.length === 0, JSON.stringify({ a: { ...first.r, sub: undefined }, b: { ...again.r, sub: undefined }, err: e7[0] || e8[0] }));
+    // the campaign: from its first stage; a stage done moves it on, one failed does not
+    const p9 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e9 = []; p9.on("pageerror", (e) => e9.push(e.message));
+    await p9.goto(`${base}?pause=1`); await p9.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const camp = await p9.evaluate(() => { const h = window.__subShip, out = {}; try { localStorage.removeItem("subShip.campaign"); } catch {}
+        const sel = document.getElementById("mission"); sel.value = "campaign"; sel.dispatchEvent(new Event("change"));
+        out.first = h.state.mission; out.set = { you: h.state.you, cls: h.state.cls, sub: h.state.sub }; out.stage0 = h.campaignStage();
+        h.live.d.result = ((f) => () => ({ ...f(), winner: "sub", subFate: "afloat" }))(h.live.d.result);   // a stage won: the sub sinks the freighter
+        for (let i = 0; i < 400 && !h.live.d.done; i++) h.advance(10);
+        out.goal = h.MISSIONS[out.first].goal(h.run.r); out.stage1 = h.campaignStage(); out.next = !!document.getElementById("nextStage");
+        if (out.next) document.getElementById("nextStage").click(); out.second = h.state.mission;
+        h.live.d.result = ((f) => () => ({ ...f(), winner: null, subFate: "sunk" }))(h.live.d.result);   // a stage lost
+        for (let i = 0; i < 400 && !h.live.d.done; i++) h.advance(10); out.stage2 = h.campaignStage(); out.tryAgain = /try again/.test(document.getElementById("end").textContent);
+        out.order = [...h.CAMPAIGN]; return out; });
+    await p9.close();
+    ok("!! THE CAMPAIGN: it starts at its first stage (sink the freighter, you the sub); a stage done moves it on, and Next mission sets up the next (survive); a stage failed stays, with try again",
+        camp.stage0 === 0 && camp.first === "freighter" && camp.set.you === "sub" && camp.goal && camp.stage1 === 1 && camp.next && camp.second === "survive" && camp.stage2 === 1 && camp.tryAgain && camp.order.at(-1) === "huntTrained" && e9.length === 0, JSON.stringify(camp));
+    // accessibility: every select named by a label, captions in an aria-live region
+    const pA = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
+    await pA.goto(`${base}?cls=corvette&helm=hunter&sub=plain&seed=1&pause=1`); await pA.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const acc = await pA.evaluate(() => { const h = window.__subShip, sels = [...document.querySelectorAll("select")], unl = sels.filter((s) => !document.querySelector(`label[for="${s.id}"]`)).map((s) => s.id);
+        document.getElementById("captionsBtn").click(); const cap = document.getElementById("captions"); h.sound.lastTick = -1; h.captions.log.length = 0;
+        const ev = h.run.r.events; h.soundTo(ev[ev.length - 1].tick); const kinds = new Set(ev.map((e) => e.type));
+        return { n: sels.length, unlabelled: unl, live: cap.getAttribute("aria-live"), pressed: document.getElementById("captionsBtn").getAttribute("aria-pressed"), captioned: h.captions.log.length, blast: kinds.has("blast") ? h.captions.log.includes("a depth charge explodes") : null, text: cap.textContent }; });
+    await pA.close();
+    ok("!! ACCESSIBLE: every picker named by its label; the captions, turned on, put each sound into words in an aria-live region (a hunter corvette's blasts among them)",
+        acc.n >= 8 && acc.unlabelled.length === 0 && acc.live === "polite" && acc.pressed === "true" && acc.captioned > 0 && acc.blast === true && acc.text.length > 0, JSON.stringify(acc));
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -215,3 +329,22 @@ process.exit(fails === 0 ? 0 : 1);
 // target, no searchlights, a blast's light always on, a blast's light misplaced, the materials not lit by the clusters, the lamp below the hull.
 // SABOTAGE LOG (2026-11-29, play, the study's defaults, the hedgehog drawn): 9 mutants. ALL 9 RED -- the sub and the ship turning backwards, W diving, firing at every look,
 // H ignored, the AI flying the player's sub, the helm defaulting to the hunter, no raider default with an escort, the bombs not drawn.
+// SABOTAGE LOG (2026-11-29, the screen): 3 mutants. ALL 3 RED -- one escort mesh, every escort drawn on the first's row, the HUD naming one escort.
+// SABOTAGE LOG (2026-11-29, the game): 8 mutants. ALL 8 RED -- hard (as the ship) facing the knuckle, the ship's score ignoring its own loss, the verdict always from the sub's
+// side, no end screen, Play again on the same seed, a blind sonar, dead touch buttons, every button shown to both sides.
+// SABOTAGE LOG (2026-11-29, the polish): 8 mutants. 7 RED at first -- a mission ignoring its setup, never judged, the best never stored, a silent sound log, the periscope
+// under the water, the bridge looking astern, the touch buttons shown on a desktop; NO BLAST SOUND was GREEN (the hunt mission's duel had no blasts to sound) -- now red by
+// the row that replays a hunter corvette's duel and wants each of its events sounded once.
+// SABOTAGE LOG (2026-11-29, the second study's consequences): 2 mutants. BOTH RED -- no trained-sub default with no escort, the screen listed last.
+// SABOTAGE LOG (2026-11-29, the campaign, replays and accessibility): 11 mutants, ALL 11 RED:
+//   - a replay reading the keyboard;
+//   - the run length off by one;
+//   - the presses not recorded;
+//   - the replay's settings ignored (the section threw and was counted red: the replayed game never ended);
+//   - the campaign never advancing;
+//   - the campaign advancing on a failure;
+//   - Next mission restarting the campaign;
+//   - a label without for=;
+//   - the captions not aria-live;
+//   - the captions not written;
+//   - the share link without its seed.
