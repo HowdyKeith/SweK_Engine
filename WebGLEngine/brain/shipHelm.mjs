@@ -17,6 +17,10 @@
 //             ahead (within hhWindow): the bombs land before the ship is over the boat. Tried first on seeds 301-316, and dropped (they did not beat the knuckle): a quiet
 //             run-in (the fix went stale), a depth spread, leading the datum by a velocity from two fixes (too noisy at 6 s), a holder-and-attacker pair over a data link,
 //             throwers to the beams, the far end of the depths. The hedgehog sank the knuckling boat on 18 of 32 (corvette) and 11 of 32 (destroyer), seeds 333-364
+//             TEAMWORK, TRIED AND DROPPED (2026-11-29, seeds 1701-1724): two hedgehog escorts as a CREEPING ATTACK -- one holding contact from 200 or 400 m and pinging, the
+//             other running in on its datum over a link, silent or pinging -- did WORSE than two independent hedgehog hunters against every sub: the trained sub's damage
+//             to the freighter 218-255 hp against 99, the screen raider sunk 7-9 times of 16 against 15, the wary sub never against 5. The holder leaves a gap in the
+//             screen and its fixes from far off are coarser; the code was removed
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
