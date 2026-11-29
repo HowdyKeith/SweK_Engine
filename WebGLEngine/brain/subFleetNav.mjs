@@ -12,6 +12,8 @@ import * as H from "./subHardNav.mjs";
 import * as TN from "./subTankNav.mjs";
 
 export const FLEET_ARMS = Object.freeze(["any+predict", "fleet"]), REFERENCE = "any+predict", DESIGNATED = "fleet", SIZES = Object.freeze([4, 8]);
+/** 2026-11-29 (FOLLOW-UP 17, the fleet reconcile): main's SHIPPED avoidance -- subTankNav.createNavigator stepped with the other live subs and avoidFleet on, as the page's sim passes them. Not in FLEET_ARMS: flyFleet accepts it by name. */
+export const MAIN_FLEET = "main-fleet";
 export const SECONDS_FLEET = 240, SUB_RADIUS = N.HULL_HALF, CONTACT_XY = 2 * N.HULL_HALF, CONTACT_Z = 5, START = Object.freeze({ xLo: 60, xHi: 440, yLo: 60, yHi: 240, clear: 20, apart: 50, speed: 2.5 });
 export const HELD12 = Object.freeze(N.range(1201, 1230)), SETS = Object.freeze({ dev: N.range(1, 10), held12: HELD12 });
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -93,10 +95,10 @@ export function contactStep(st, near, dt) {
  * `starts` (the gate gives its own: sub contacts at known distances) replaces the drawn starts. A sub contact is two live subs under CONTACT_XY m apart in plan view and CONTACT_Z m apart in depth; a new one for the pair only after TN.HIT_CLEAR_S s clear.
  */
 export function flyFleet(pilot, seed, n, armName, { seconds = SECONDS_FLEET, dt = S.DT, model = navModel(), starts: startsGiven = null } = {}) {
-    if (!FLEET_ARMS.includes(armName)) throw new Error(`subFleetNav.flyFleet: unknown arm "${armName}" (${FLEET_ARMS.join(", ")})`);
+    if (!FLEET_ARMS.includes(armName) && armName !== MAIN_FLEET) throw new Error(`subFleetNav.flyFleet: unknown arm "${armName}" (${[...FLEET_ARMS, MAIN_FLEET].join(", ")})`);
     const scene = TN.tankScene(seed), starts = startsGiven || fleetStarts(scene, n), total = Math.round(seconds / dt), k = starts.length;
     let states = starts.map((p) => S.createState({ pos: [p.x, p.y, -p.depth], speed: START.speed, heading: p.heading, pitch: 0, bank: 0, gamma: 0, w: [0, 0, 0], model }));
-    const alive = starts.map(() => true), liveOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1] } : null)).filter(Boolean);
+    const alive = starts.map(() => true), mainOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { id: j, x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1], depth: -s.pos[2] } : null)).filter(Boolean), liveOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1] } : null)).filter(Boolean);
     const navs = starts.map((_, j) => (armName === "fleet" ? createFleetNavigator(scene, { seed: (seed * 131 + j) >>> 0, others: () => liveOthers(j) }) : TN.createNavigator(scene, { arm: "any+predict", seed: (seed * 131 + j) >>> 0 })));
     const pair = new Map();
     let subContacts = 0, lost = 0;
@@ -104,7 +106,7 @@ export function flyFleet(pilot, seed, n, armName, { seconds = SECONDS_FLEET, dt 
         const t = i * dt, next = states.slice();
         for (let j = 0; j < k; j++) {
             if (!alive[j]) continue;
-            const target = navs[j].step(states[j], t, dt), cv = ST.currentAt(null, t), cmd = pilot(states[j], target, cv), res = S.stepSub(model, states[j], cmd, dt, cv, 0);
+            const target = armName === MAIN_FLEET ? navs[j].step(states[j], t, dt, mainOthers(j), true) : navs[j].step(states[j], t, dt), cv = ST.currentAt(null, t), cmd = pilot(states[j], target, cv), res = S.stepSub(model, states[j], cmd, dt, cv, 0);
             if (res.status !== "submerged") { alive[j] = false; lost++; continue; }
             next[j] = res.state;
         }

@@ -2847,6 +2847,10 @@ export const INSTRUMENTS = [
       measures: "series B's dive-under arm (subTerrain3dNav any+3d) flown on main's walls (subNav3d: keel wall, ridge, both) against main's depth schedule, and main's schedule flown on series B's seabed world against series B's arm: reached per kind with the paired difference, and the summed path ratio",
       key: "DEV (16201-16212 x 3 kinds, 16301-16330) is checks only; HELD16A (16001-16040 x 3 kinds) and HELD16B (16101-16160) are flown ONCE",
       gate: "tools/ship/subDepthReconcileStudy-selfcheck.mjs" },
+    { id: "sub-fleet-reconcile", page: "instrument-bench.html", name: "THE TWO FLEET SERIES RECONCILED (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 17)", area: "brain",
+      measures: "is main's shipped fleet avoidance (subTankNav, the Sub Aquarium page's navigator) series B's registered fleet arm (subFleetNav)? the share of runs where sub contacts, sea hits and arrivals are equal, and the pooled contacts and arrivals; the fleet-blind reference reported",
+      key: "DEV (16501-16505) is checks only; HELD17 (16401-16430 at 4 and 8 subs, three arms) is flown ONCE",
+      gate: "tools/ship/subFleetReconcileStudy-selfcheck.mjs" },
 ];
 
 export const AREAS = [...new Set(INSTRUMENTS.map((i) => i.area))];
