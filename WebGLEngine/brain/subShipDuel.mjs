@@ -188,10 +188,10 @@ if (typeof process !== "undefined" && process.argv && /subShipDuel\.mjs$/.test(p
     const rest = process.argv.slice(2), opt = (k, d) => { const i = rest.indexOf("--" + k); return i >= 0 ? rest[i + 1] : d; };
     const n = Number(opt("seeds", 8)), classes = opt("cls", Object.keys(SH.SHIP_CLASSES).join(",")).split(","), helms = opt("helm", HELM.HELMS.join(",")).split(",");
     const TA = await import("./subTactics.mjs"), EVA = await import("./subChargeEvasion.mjs"), CAt = await import("./subConvoyAttack.mjs"), subKind = opt("sub", "plain");   // --sub knuckle: the hand tactician with brain/subChargeEvasion.mjs over it; --sub raider: brain/subConvoyAttack.mjs's raider
-    if (!["plain", "knuckle", "raider", "wary"].includes(subKind)) { console.error("subShipDuel: --sub plain, knuckle, raider or wary"); process.exit(2); }
+    if (!["plain", "knuckle", "raider", "wary", "screen-raider"].includes(subKind)) { console.error("subShipDuel: --sub plain, knuckle, raider, wary or screen-raider"); process.exit(2); }
     const escArg = opt("escort", null), escort = escArg && escArg !== "screen" ? { cls: escArg.split(":")[0], helm: escArg.split(":")[1] || "hunter" } : null;   // --escort corvette:hunter: a convoy, the ship its target
     const screenOf = escArg === "screen" ? { escorts: ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: "hunter", station: st })) } : null;   // --escort screen: two hunting corvettes, ahead and astern
-    const tactics = () => (subKind === "wary" ? EVA.makeWary(TA.makeTactician()) : subKind === "raider" ? CAt.makeRaider() : subKind === "knuckle" ? EVA.withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
+    const tactics = () => (subKind === "screen-raider" ? CAt.makeScreenRaider() : subKind === "wary" ? EVA.makeWary(TA.makeTactician()) : subKind === "raider" ? CAt.makeRaider() : subKind === "knuckle" ? EVA.withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     console.log(`[subShipDuel] the hand tactician${subKind === "knuckle" ? " with the knuckle (brain/subChargeEvasion.mjs)" : subKind === "raider" ? " as the raider (brain/subConvoyAttack.mjs)" : subKind === "wary" ? " as the wary sub (brain/subChargeEvasion.mjs makeWary)" : ""} against each ship, seeds 1..${n} (not a registered study)`);
     for (const cls of classes) for (const helm of helms) {
         let sunk = 0, fired = 0, hits = 0, lost = 0, dropped = 0, taken = 0;

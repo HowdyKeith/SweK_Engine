@@ -59,9 +59,26 @@ console.log("4. THE RAIDER");
     const worst = Math.max(...fires.map((f) => f.near));
     ok("!! THE RAIDER FIRES ONLY FROM WITHIN RAIDER_FIRE_RANGE (220 m, and the echo's error) of a ship, and it KNUCKLES when a hunter is on top of it", fires.length > 8 && worst < CA.RAIDER_FIRE_RANGE + 40 && knuckled > 0, `${fires.length} torpedoes, the farthest from ${worst.toFixed(0)} m; knuckling on ${knuckled} looks`);
 }
+console.log("5. EACH PINGER (pingers \"each\": the screen raider)");
+{
+    const boats = [{ kind: "boat", bearing: -0.6, elevation: 0.05, snr: 20 }, { kind: "boat", bearing: 0.0, elevation: 0.05, snr: 25 }, { kind: "boat", bearing: 0.6, elevation: 0.05, snr: 22 }];
+    const two = CA.screen({ t: 0, self, contacts: boats, echoes: [], pings: [] }, [0.5 - 0.6, 0.5 + 0.6]);   // the escorts on the outer two (absolute: heading 0.5 +- 0.6)
+    ok("!! WITH TWO PINGERS KNOWN, THE TARGET IS THE CONTACT AWAY FROM BOTH (the middle one), not merely the one farthest from the last", two.contacts.length === 1 && two.contacts[0].bearing === 0.0);
+    const seen = [], inner = (o) => { seen.push(o.contacts.map((c) => c.bearing)); return {}; }, k = CA.withConvoyAttack(inner, { pingers: "each" });
+    k({ t: 0, self: { ...self, heading: 0 }, contacts: [], echoes: [], pings: [{ bearing: -0.6 }] }); k({ t: 3, self: { ...self, heading: 0 }, contacts: [], echoes: [], pings: [{ bearing: 0.6 }] });
+    k({ t: 6, self: { ...self, heading: 0 }, contacts: boats, echoes: [], pings: [{ bearing: -0.55 }] });
+    ok("!! PINGS ARE KEPT PER PINGER: two escorts heard in turn (and one heard again 0.05 rad on) leave the middle contact the target", JSON.stringify(seen[2]) === "[0]", JSON.stringify(seen));
+    const one = (mk, s0) => D.duel({ tactics: mk(), pilot: AS.pilot() }, D.scenario(s0, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hunter" } })).events;
+    ok("!! WITH ONE ESCORT THE SCREEN RAIDER IS THE RAIDER, event for event (seeds 1-3)", [1, 2, 3].every((s0) => JSON.stringify(one(CA.makeRaider, s0)) === JSON.stringify(one(CA.makeScreenRaider, s0))));
+    const scr = (s0) => D.scenario(s0, { cls: "freighter", helm: "zigzag", escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: "hunter", station: st })) });
+    const dmg = (mk) => [1, 2, 3, 4, 5, 6, 7, 8].reduce((a, s0) => a + (400 - D.duel({ tactics: mk(), pilot: AS.pilot() }, scr(s0)).shipHp), 0) / 8, a0 = dmg(CA.makeRaider), a1 = dmg(CA.makeScreenRaider);
+    ok("!! AGAINST A SCREEN OF TWO HUNTING CORVETTES (seeds 1-8) THE SCREEN RAIDER DOES MORE THAN TWICE THE RAIDER'S DAMAGE TO THE FREIGHTER", a1 > 2 * a0 && a1 > 50, `${a0.toFixed(0)} -> ${a1.toFixed(0)} hp a duel`);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
 // SABOTAGE LOG (2026-11-29): 8 mutants. 6 RED at first -- the target nearest the pinger, a lone escort shown, every echo shown, pings shown, the pinger's bearing kept
 // relative, never forgotten; 2 GREEN -- the raider firing from 320 m, the raider without the knuckle -- now red by the row that reads what the raider does: the range it
 // fires from and whether it knuckles.
+// SABOTAGE LOG (2026-11-29, each pinger): 5 mutants. ALL 5 RED -- the nearest pinger taken as the farthest, pingers never merged, never forgotten, the screen raider built as
+// the old raider, only the newest pinger used.
