@@ -452,3 +452,50 @@ Keith, 2026-11-29: "lets do the layer1 isotropy check next, then item 2".
   - or the energy is normalized by k in a registered way before the round.
 
 **Status: check CLOSED.** Backlog `fly-layer1-isotropy` is closed.
+
+## Part 19. THE RADIALLY OPPOSING INHIBITION ROUND, REGISTERED (2026-11-29, before its code and before any stimulus is run under its form)
+
+Keith, 2026-11-29: "then item 2" -- backlog `fly-lplc2-directional-inhibition`.
+
+**A DEDUCTION FIRST, from the model's equations (no run).** The backlog entry asked for inhibition that reads direction, at Part 15's strengths and calibration. Neither survives as written.
+- **Spread evenly over the field, directional inhibition IS Part 15's.**
+  - Give each arm an inhibition of w times the motion opposing it (inward along its axis, read through the arm's own signed cos^2) over the whole field.
+  - Every motion direction opposes exactly one x arm and one y arm, and cos^2 + sin^2 = 1. So the four inhibitions sum to w x sum |m|, which is Part 15's energy.
+  - The cell sums its arms before the rectification (Part 5), so the sum is all it sees. **Direction can change the cell only through WHERE each channel's inhibition is read.**
+- **Calibrating on S7 is undefined for the form below.** A looming disc has no inward motion, so its inhibition is zero by construction and weightFor would divide by zero.
+
+**THE PRINCIPLE (Klapoetke 2017, Part 12).**
+- **Who:** the LPi interneurons are directionally selective, with receptive fields much larger than T4/T5's. They are "well positioned to also supply an inhibitory surround to LPLC2 neurons in a radially opposing manner".
+- **What the paper's own result asks for:** depolarizing LPi4-3 cut weak responses but left looming untouched (Part 12).
+- **Read as:** each arm is inhibited by INWARD motion along its own axis (the opposite of the motion that excites it), read over the arm's own HALF of the field, beyond the arm's disk. That is the arm's opponency carried from its disk out to its half-field by the wide-field LPi.
+- A looming disc moves outward everywhere, so it meets none of this inhibition, which agrees with the optogenetics.
+
+**THE MODEL (FIXED NOW): Part 7's (the signed squared cosine), with ONE change.**
+- **Each arm a gets an inhibition I_a = w x sum, over its territory, of the inward part of the local motion along a.**
+  - The inward part is the arm's own signed cos^2 reading, |m| s(cos theta), taken where it is negative and counted positive; outward motion there counts 0.
+  - **The territory of +x:** every pixel within 30 degrees of the centre with x > 0 that is not in the +x disk. Likewise for -x, +y and -y with x < 0, y > 0 and y < 0. Inside its disk an arm keeps Part 5's opponency unchanged.
+- **The cell:** R = [ sum over a of (D_a - I_a) ]+ squared; the response is the largest 300 ms mean, as before.
+- **The weight: w = 1.** This is Part 5's "one weight for both signs": inward motion in the territory counts as much as inward motion in the disk. Only the territory is new, not the weight.
+- **Reported, not in the verdict:** w = 1/16 and w = 2/3, the numbers of Part 15's range.
+
+**THE CHECK.** w = 0 must reproduce Part 8 (`brain/lplc2OrientedRun.json`) exactly on all 12 stimuli, or the round is NOT WEIGHED.
+
+**THE STIMULI AND PREDICTIONS.**
+- Part 7's S1 to S11 and P1 to P8, unchanged, run ONCE.
+- **P8 CREDITED TO THE CELL (layer 1's anisotropy, Part 18):**
+  - P8 counts for the verdict only if S11 > 1.2544 x S10.
+  - The factor is k^2 for S10's directions. Part 18 measured k = 1.12 for an edge moving at 45 and 225 degrees against 0 and 180. The response is the square of a sum that layer 1's anisotropy scales by at most k, and that scaling could fall either way between drive and inhibition.
+  - A P8 inside that margin is reported as P8 HOLDS, NOT CREDITED.
+
+**THE VERDICT (at w = 1).** SUPPORTED iff P1 to P7 hold and P8 holds and is credited. Otherwise NOT SUPPORTED, naming each failure, with "P8 (not credited)" when it holds inside the margin.
+
+**EXPECTATION (written before any run; from the geometry, not from any number of this form).**
+- **The cross, the single arms and the looming disc move outward only, so they meet no inhibition:**
+  - S1, S3r, S3l, S4 and S7 unchanged from Part 8, about 90 percent;
+  - P1, P2, P3 and P6 hold, about 90 percent;
+  - P4 and P5 (S5 and S6 carry inward motion) hold, about 85 percent.
+- **S11, the 60 degree bar on x:** its ends move along x, which no x arm's territory reads as inward (each end is on the side whose arm it excites) and no y arm reads at all. Nearly unchanged at 221.5 %, about 75 percent.
+- **S10, the 60 degree bar on the diagonal:** each end runs 30 degrees across its diagonal, into the half-fields of the two arms it moves away from, where its motion is inward for them. So S10 is inhibited and S11 is not.
+  - **P8 holds, about 70 percent; holds and is credited (S11 > 1.25 S10), about 55 percent.**
+- **P7 (S10 < S9, the 10 degree bar barely reaching across):** about 40 percent. S10 starts at 255 % and must fall below 29 %.
+- **SUPPORTED: about 25 percent.**
