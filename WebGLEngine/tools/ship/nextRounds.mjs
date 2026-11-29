@@ -3132,6 +3132,13 @@ export const NEXT_ROUNDS = [
         why: "The size effect is the one published wide-bar property no form has produced; the cell is otherwise settled enough for the population.",
     },
     {
+        id: "llm-backend-openset",
+        blocker: "CLOSED -- 2026-11-29: openset-llm (github.com/opensetlabs/openset-llm, a patched llama.cpp serving PrismML's ternary Bonsai 27B, OpenAI-compatible at http://127.0.0.1:8080/v1, model 'openset-llm') is a named LLM backend beside Ollama and LlamaStash -- ai/llmBackends.js, OllamaClient.useBackend, a button in the LLM panel, an option in the settings hub, llm.useOpensetLlm() in the console; gated in ai/llmBackends-selfcheck.mjs (9 rows, 11 sabotages red) against stubbed storage and a stubbed server. NOT CHECKED: a real openset-llm server, and whether it lets a browser page on another origin call it (CORS).",
+        what: "Keith, 2026-11-29: add openset-llm as an LLM choice.",
+        how: "Done. To use it: install and start openset-llm (./install.sh then ./serve, Linux or WSL2), then pick openset-llm in the LLM panel or the settings hub.",
+        why: "A local 27B model on CPU, no GPU, under an MIT server; the engine already spoke its protocol and lacked only its address and model name.",
+    },
+    {
         id: "stealth-masking-principle",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 as stealth Round 31 (brain/STEALTH_ROUNDS_WIP.md): with a logistic readout fixed from the plain ellipse alone, the model reproduces the low-contrast drop of BOTH stripe kinds almost exactly (0.190 / 0.237 against the animal's 0.191 / 0.237) -- the gap was the comparison, not the network. NOT SUPPORTED (C3 at 0.6), and the moving stripes are over-suppressed at every contrast (0.12-0.34 against 0.46-0.58): the g 300 gain is too strong on the probability scale. Followed by stealth-gain-on-probability.",

@@ -10,6 +10,7 @@
 //      deepseek-coder or c3d for OBJ.
 
 import { tierInfoForUtil } from "./activityTier.js";   // round 361
+import { LLM_BACKENDS } from "../ai/llmBackends.js";   // 2026-11-29 -- the named backends, openset-llm among them
 //
 //   2. OllamaDiffuser (image, default http://localhost:8000) — image
 //      diffusion models for textures + skyboxes. Each row offers a
@@ -161,18 +162,18 @@ export class OllamaPanel {
         const mkDialectBtn = (key, text) => {
             const b = document.createElement("button");
             b.textContent = text;
-            const isOn = () => ((this.ollama?.getDialect?.() ?? "ollama") === key);
+            const isOn = () => ((this.ollama?.getBackend?.() ?? ((this.ollama?.getDialect?.() ?? "ollama") === "openai" ? "llamastash" : "ollama")) === key);
             b._paint = () => { b.style.cssText = `padding:2px 8px; border-radius:6px; cursor:pointer; font-size:10px; border:1px solid ${isOn() ? "#6db9ff" : "#345"}; background:${isOn() ? "rgba(109,185,255,0.2)" : "#1a2230"}; color:${isOn() ? "#cde" : "#89a"};`; };
             b._paint();
             b.addEventListener("click", () => {
-                this.ollama?.setDialect?.(key);
+                if (this.ollama?.useBackend) this.ollama.useBackend(key); else this.ollama?.setDialect?.(key === "ollama" ? "ollama" : "openai");
                 dialectRow.querySelectorAll("button").forEach(x => x._paint && x._paint());
                 this._refresh("ollama");
             });
             return b;
         };
-        dialectRow.appendChild(mkDialectBtn("ollama", "Ollama"));
-        dialectRow.appendChild(mkDialectBtn("openai", "LlamaStash"));
+        // 2026-11-29 -- the buttons are ai/llmBackends.js's named backends (Ollama, LlamaStash, openset-llm), each with its hint as the tooltip
+        for (const b of LLM_BACKENDS) { const btn = mkDialectBtn(b.id, b.label); btn.title = b.hint; dialectRow.appendChild(btn); }
         this._repaintDialect = () => dialectRow.querySelectorAll("button").forEach(x => x._paint && x._paint());
         statusView.appendChild(dialectRow);
 
