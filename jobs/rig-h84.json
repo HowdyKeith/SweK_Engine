@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "rig-h84",
+ "kind": "rounds",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-11-29T18:12:22Z",
+ "commit": "53681ece7b3ae1e240143cb38564ed61787a5a3d",
+ "by": "Greener",
+ "rounds": [
+  "84"
+ ],
+ "priority": -2,
+ "sig": "03b4b982398fe6fd16655293008929b6b4da72db88344b5837af35d3aec0d979"
+}
