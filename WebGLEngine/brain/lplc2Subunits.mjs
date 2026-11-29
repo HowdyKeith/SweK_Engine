@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 30 (its method written first): the radius check -- S7_RADIUS (the disc's radius at each of S7's frames), radiusProfile (the tangential sums over the whole field by the disc's radius) and
+//   readRadius (the registered reading).
 // 2026-11-29 -- PART 28 (its method written first): the straight-edge check -- directionSums (one frame's T = c_perp^2/|m| across a direction and E = |m| over a pixel set), edgeDirectionShare (Part 17's edge
 //   at theta and a phase, scored within 15 degrees, through layer 1) and readStraightEdge (the registered reading against Part 27's disc profile).
 // 2026-11-29 -- PART 26 (its method written first): the detector check -- tangentialBins (one frame's tangential energy T = c_t^2/|m| and energy E = |m| over the territories, by the pixel's angle folded into
@@ -347,4 +349,28 @@ export function readStraightEdge(byTheta, disc) {
     const edgeMid = mean([25, 30, 35, 40, 45, 50, 55, 60, 65].map((t) => edge[t / 5])), discMid = mean([5, 6, 7, 8, 9, 10, 11, 12].map((b) => discBin[b])), edge45 = edge[9], disc45 = mean([discBin[8], discBin[9]]);
     const reading = edgeMid <= discMid / 2 && edge45 <= disc45 / 2 ? "THE CURVATURE" : edgeMid >= 0.75 * discMid ? "EVERY OBLIQUE EDGE" : "IN BETWEEN";
     return { edge, discBin, edgeMid, discMid, edge45, disc45, reading };
+}
+
+/** PART 30: the radius bins (5-10, ..., 25-30 degrees) and the disc's radius at each of S7's frames (2.5 through the first hold, 2.5 + 10 t while it moves, 30 through the last hold). */
+export const RADIUS_BINS = Object.freeze([[5, 10], [10, 15], [15, 20], [20, 25], [25, 30]]);
+export function S7_RADIUS(k) {
+    const hold = Math.round(STIM.holdS / FRAME.step), T = (STIM.discTo - STIM.discFrom) / 2 / STIM.discSpeed, n = Math.round(T / FRAME.step), r0 = STIM.discFrom / 2, r1 = STIM.discTo / 2;
+    if (k < hold) return r0; if (k < hold + n - 1) return r0 + STIM.discSpeed * (k - hold + 1) * FRAME.step; return r1;
+}
+/** The bin index of a radius (null under 5 or over 30; 30 itself in the last bin). */
+export const radiusBin = (r) => { for (let b = 0; b < RADIUS_BINS.length; b++) { const [lo, hi] = RADIUS_BINS[b]; if (r >= lo && (r < hi || (b === RADIUS_BINS.length - 1 && r <= hi))) return b; } return null; };
+/** Frames through layer 1, each frame's tangential sums over `idx` (every pixel once) added to its radius bin: { T, E } by bin. */
+export function radiusProfile(frames, radiusOf, idx = fieldMask().idx, model = null) {   // `model` (an object with step(frame) -> { maps }) only for the gate: the check runs layer 1
+    const m = model || FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), acc = { T: RADIUS_BINS.map(() => 0), E: RADIUS_BINS.map(() => 0) };
+    for (let k = 0; k < frames.length; k++) {
+        const r = m.step(frames[k]), b = radiusBin(radiusOf(k)); if (!r.maps || b === null) continue;
+        for (const i of idx) { const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, rr = Math.hypot(x, y), mm = Math.hypot(r.maps.dh[i], r.maps.dv[i]); if (!(mm > 0 && rr > 0)) continue; const ct = (r.maps.dv[i] * x - r.maps.dh[i] * y) / rr; acc.T[b] += (ct * ct) / mm; acc.E[b] += mm; }
+    }
+    return acc;
+}
+/** PART 30'S READING: the share by bin, and THE GRID'S CURVATURE iff the last bin is at most half the first AND no bin rises more than 10 % over the one before. */
+export function readRadius(p) {
+    const share = p.T.map((t, b) => (p.E[b] > 0 ? t / p.E[b] : 0)), overall = p.E.reduce((a, b) => a + b, 0) > 0 ? p.T.reduce((a, b) => a + b, 0) / p.E.reduce((a, b) => a + b, 0) : 0;
+    const halves = share[share.length - 1] <= share[0] / 2, monotone = share.every((x, b) => b === 0 || x <= 1.1 * share[b - 1]);
+    return { share, overall, halves, monotone, reading: halves && monotone ? "THE GRID'S CURVATURE" : "NOT THE GRID'S CURVATURE" };
 }

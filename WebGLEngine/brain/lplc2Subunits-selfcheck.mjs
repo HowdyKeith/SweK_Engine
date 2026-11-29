@@ -26,6 +26,9 @@
 // 2026-11-29 -- PART 22 (section 13 and section 10's round 22 rows): 9 mutants, EVERY ONE RED BY NAME on the first pass: X1 the weight 2/3 1 | X2 the off-axis read as the along component 2 | X3 one sign
 //   only 1 | X4 the component, not sin^2 1 | X5 the off-axis term added 2 | X6 respond dropping offAxis 1 | X7 the y arms read across with dv 2 | X8 --read before the file exists not refused 1 |
 //   X9 iTrace without the off-axis term 1.
+// 2026-11-29 -- PART 30 (section 17 and section 10's round 30 rows): 8 mutants, EVERY ONE RED BY NAME on the first pass: U1 the radius tags a frame late 1 | U2 the last bin without 30 1 | U3 the radial part
+//   summed as T 1 | U4 T as the plain component 1 | U5 every frame into the first bin 1 | U6 the halving not required 1 | U7 the rise allowance 20 % 1 | U8 --read before the file exists 1. Before the pass two
+//   rows were found to test less than they said (the sums recomputed in the gate; the bin assignment untested); radiusProfile takes an injected model for the gate and the row feeds it known maps.
 // 2026-11-29 -- PART 28 (section 16 and section 10's round 28 rows): 7 mutants, EVERY ONE RED BY NAME on the first pass: R1 the along component summed as T 1 | R2 T as the plain component 1 | R3 the curvature
 //   test without its 45 degree clause 1 | R4 every oblique edge at 0.5 1 | R5 the disc's middle bins shifted 1 | R6 the directions by 10 2 | R7 --read before the file exists 1.
 // 2026-11-29 -- PART 26 (section 15 and section 10's round 26 rows): 8 mutants: Q1 the angle not folded 1 | Q2 the radial part summed as T 1 | Q3 T as the plain component | Q4 the ratio at 1.5 1 | Q5 the S1
@@ -239,6 +242,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
     ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
         && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
+    const ex30 = fs.existsSync(path.join(ENG, "brain", "lplc2RadiusProfile.json")), dry30 = run("--round", "30"), again30 = ex30 ? run("--round", "30", "--write") : run("--round", "30", "--read");
+    ok("round 30 (the radius check): the dry run names brain/lplc2RadiusProfile.json; " + (ex30 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry30.status === 0 && /lplc2RadiusProfile\.json/.test(dry30.stdout)
+        && again30.status === 2 && (ex30 ? /REFUSED/.test(again30.stderr) : /does not exist/.test(again30.stderr)), J([dry30.status, again30.status]));
     const ex28 = fs.existsSync(path.join(ENG, "brain", "lplc2StraightEdge.json")), dry28 = run("--round", "28"), again28 = ex28 ? run("--round", "28", "--write") : run("--round", "28", "--read");
     ok("round 28 (the straight-edge check): the dry run names brain/lplc2StraightEdge.json; " + (ex28 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry28.status === 0 && /lplc2StraightEdge\.json/.test(dry28.stdout)
         && again28.status === 2 && (ex28 ? /REFUSED/.test(again28.stderr) : /does not exist/.test(again28.stderr)), J([dry28.status, again28.status]));
@@ -406,6 +412,26 @@ guarded("section 16", () => {
     ok("!! readStraightEdge: THE CURVATURE needs the 25-65 mean AND the 45 degree share at most half the disc's; EVERY OBLIQUE EDGE needs the mean at 0.75 of it or more; else IN BETWEEN",
         curv.reading === "THE CURVATURE" && every.reading === "EVERY OBLIQUE EDGE" && mid.reading === "IN BETWEEN" && no45.reading === "IN BETWEEN" && Math.abs(curv.discMid - 0.16) < 1e-12 && Math.abs(curv.disc45 - 0.16) < 1e-12,
         [curv.reading, every.reading, mid.reading, no45.reading].join(" / "));
+});
+
+sec("17. PART 30 (the radius check): the radius tags, the bins, the sums and the reading (no registered stimulus run through layer 1)");
+guarded("section 17", () => {
+    const f = L.stimulus("S7").frames, dark = (k) => f[k].data.reduce((a, v) => a + (0.5 - v) / 0.5, 0);
+    const okR = [200, 300, 400, 473].every((k) => Math.abs(dark(k) - Math.PI * L.S7_RADIUS(k) ** 2) <= 2 * Math.PI * L.S7_RADIUS(k) * 0.6);
+    ok("!! THE RADIUS TAGS MATCH THE DRAWN DISC: at moving frames the dark area is pi r^2 within a rim of 0.6 px; 2.5 through the first hold and 30 through the last; 674 frames", f.length === 674 && L.S7_RADIUS(0) === 2.5 && L.S7_RADIUS(199) === 2.5
+        && Math.abs(L.S7_RADIUS(200) - 2.6) < 1e-9 && L.S7_RADIUS(673) === 30 && okR, J([200, 300, 400, 473].map((k) => [L.S7_RADIUS(k).toFixed(1), Math.round(dark(k)), Math.round(Math.PI * L.S7_RADIUS(k) ** 2)])));
+    ok("the bins: 5-10 ... 25-30; under 5 none, 30 in the last", J(L.RADIUS_BINS) === J([[5, 10], [10, 15], [15, 20], [20, 25], [25, 30]]) && L.radiusBin(4.99) === null && L.radiusBin(5) === 0 && L.radiusBin(9.99) === 0 && L.radiusBin(10) === 1 && L.radiusBin(30) === 4 && L.radiusBin(30.01) === null);
+    const n = 8100, idx = [L.FRAME.w * 30 + 70, L.FRAME.w * 60 + 20], rad = [new Float64Array(n), new Float64Array(n)], obl = [new Float64Array(n), new Float64Array(n)];
+    for (const i of idx) { const x = (i % 90) - 44.5, y = Math.floor(i / 90) - 44.5, r = Math.hypot(x, y); rad[0][i] = x / r; rad[1][i] = y / r; obl[0][i] = (x - y) / r / Math.SQRT2; obl[1][i] = (y + x) / r / Math.SQRT2; }
+    const seq = (list) => { let k = 0; return { step: () => ({ maps: list[Math.min(k++, list.length - 1)] }) }; };
+    const pr = L.radiusProfile([0, 1, 2], (k) => [12, 12, 27][k], idx, seq([{ dh: rad[0], dv: rad[1] }, { dh: obl[0], dv: obl[1] }, { dh: obl[0], dv: obl[1] }]));
+    ok("!! radiusProfile ADDS EACH FRAME TO ITS RADIUS'S BIN, read as |m| sin^2: a radial frame and a 45 degree frame at radius 12 (bin 10-15: T = E / 4 over the two), a 45 degree frame at 27 (bin 25-30: T = E / 2); other bins empty",
+        Math.abs(pr.E[1] - 4) < 1e-12 && Math.abs(pr.T[1] - 1) < 1e-12 && Math.abs(pr.E[4] - 2) < 1e-12 && Math.abs(pr.T[4] - 1) < 1e-12 && [0, 2, 3].every((b) => pr.T[b] === 0 && pr.E[b] === 0), J(pr));
+    const v = (sh) => L.readRadius({ T: sh, E: sh.map(() => 1) });
+    ok("!! readRadius: THE GRID'S CURVATURE needs the 25-30 bin at most half the 5-10 one AND no rise over 10 % from bin to bin; otherwise NOT", v([0.2, 0.16, 0.13, 0.11, 0.1]).reading === "THE GRID'S CURVATURE" && v([0.2, 0.16, 0.13, 0.11, 0.11]).reading === "NOT THE GRID'S CURVATURE"
+        && v([0.2, 0.1, 0.12, 0.09, 0.08]).reading === "NOT THE GRID'S CURVATURE" && v([0.2, 0.1, 0.11, 0.09, 0.08]).reading === "THE GRID'S CURVATURE" && Math.abs(v([0.2, 0.1, 0.1, 0.1, 0.1]).overall - 0.12) < 1e-12);
+    const still = Array.from({ length: 20 }, () => L.draw(() => false)), sp = L.radiusProfile(still, () => 12);
+    ok("radiusProfile over still frames, through layer 1, reads nothing", sp.T.every((x) => x === 0) && sp.E.every((x) => x === 0));
 });
 
 finished = true;
