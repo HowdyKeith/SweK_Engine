@@ -1124,3 +1124,35 @@ There were 192 fights (12 seeds x 4 kinds x 2 presets x 2 arms; throwaway seeds 
 - **Why, read from the design (not measured):** the lane goal is any cell within 220 with a clear line to the ship, reached by the shortest path from where the fighter is. So the lane steers each fighter to the NEAREST such cell, usually off to one side of the ship rather than straight at it.
 - **The sprint survey's hand-back came too late to fix that:** by 300-400 the fighter is already flying across, and the doctrine has no room to turn it in.
 - **The variant this points to, for a survey with its bar fixed first:** hand the fighter to the doctrine whenever its straight line to the ship is clear of the field's blocked cells, at any range. The layer then steers only while a rock is actually in the way, and the doctrine's straight run is kept everywhere else.
+
+## THE CLEAR-LINE HAND-BACK SURVEY (2026-11-29; backlog `rock-nav-gun-exposure`): written before it is flown
+
+Keith, 2026-11-29: "lets do the next round". The next step the measurements point to, a survey before any round. The speed-and-angle measurement found the layer runs in about 25 degrees off the ship and closes 12 % slower, because its lane sends each fighter to the nearest clear-line goal cell, usually off to one side. The sprint survey's hand-back inside 300-400 came too late to turn it in.
+
+**SEEDS.** Throwaway space seeds 9990169-9990180 (12 x 4 kinds), under ace and perfect, 24 rocks. They are in no set and spent here. The prototype is scratch.
+
+**ARMS.**
+- **D:** the doctrine.
+- **L:** the lane layer as shipped.
+- **C:** L, but at ANY range a fighter whose straight line to the ship's centre is clear of the field's blocked cells (`lineClear`, the lane's own test) is flown by the doctrine. The layer steers only while a rock is in the way.
+
+**MEASURES, per arm and preset:**
+- mean R;
+- shot before arriving;
+- rock strikes before and after arriving;
+- arrived;
+- hits a second and mean speed in 220-300;
+- at the first inward crossing of 300: the mean angle between velocity and the line to the ship, and the mean closing speed;
+- the share of pilot calls handed to the doctrine.
+
+**THE BAR, fixed now** (the sprint survey's, word for word). A round is registered only for C if, under BOTH presets, it does all three:
+- has at least 10 % fewer fighters shot before arriving than L;
+- keeps the layer's rock gain: all rock strikes at most half of D's;
+- has a mean R at least L's.
+
+Otherwise no round.
+
+**EXPECTATION (written first):**
+- C's angle at 300 near D's, about 80 %.
+- C's rock strikes rise toward D's, past half of them, about 40 %: the doctrine steers past rocks it can see only as far as the field marks them blocked.
+- The bar met, about 25 %.
