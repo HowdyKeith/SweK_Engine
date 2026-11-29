@@ -952,3 +952,33 @@ Keith, 2026-11-29: "lets do the speed check next". Part 31 withdrew curvature as
 - **Otherwise "IN PART".** The profile is reported in every case.
 
 **EXPECTATION:** "THE SPEED", about 40 %; "NOT THE SPEED", about 40 %; "IN PART", about 20 %. Two of the three listed differences remain if the speed is not it.
+
+## Part 33. THE SPEED CHECK, RESULT (2026-11-29; `brain/lplc2StraightEdgeSlow.json`, run once, committed unread at `56b11b9ef`, then read ONCE; reported, not a verdict)
+
+**Before the read:** the speed option, the reading and gate section 18 were sabotaged.
+- 7 mutants. V3 went 0 red on the first pass (no row ran `edgeDirectionShare`).
+- V6 gave NO VERDICT: the guard's row asked for speed 0, which without the guard means endless frames, and the gate hung past the harness's limit.
+- After a frame-counting row and a speed of -1 in the guard's row, both went red. Logged in the gate's header.
+
+**THE READING (fixed first): IN PART.**
+- The 10 degrees/s edge's 25-65 mean is **0.0644**: not 0.75 of the disc's 0.1606, and not within 1.5 times the 20 degrees/s edge's 0.0366 (1.76 times it).
+- Its share at 45 degrees is **0.0000**, against the disc's 0.1605.
+
+| theta | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20 degrees/s (Part 29) | 0.000 | 0.040 | 0.060 | 0.077 | 0.081 | 0.072 | 0.053 | 0.029 | 0.010 | 0.000 |
+| **10 degrees/s** | 0.000 | 0.078 | 0.105 | 0.133 | 0.139 | 0.125 | 0.092 | 0.053 | 0.021 | 0.000 |
+
+Both mirror to 90 degrees.
+
+**Against the expectations (written first):** "THE SPEED", about 40: NO. "NOT THE SPEED", about 40: NO. "IN PART", about 20: YES.
+
+**What it says.**
+- **Layer 1's error on an oblique straight edge grows as the edge slows.** At the disc's 10 degrees/s it nearly doubles (peak 0.139 against 0.081), with the same shape: zero on the axes, zero at 45 degrees, largest near 20 and 70.
+- **So the speed accounts for part of the gap between the straight edge and the disc, but not its shape.** At any speed tried, a straight edge moving along its normal at 45 degrees is read exactly along it, and the disc's edge there is read 16 % off. That difference is still unexplained.
+- **The two remaining differences from Part 31's list, untested:**
+  - (b) the disc's dark area grows from a point (an expanding OFF region, not a half-plane);
+  - (c) the straight edge is scored within 15 degrees of the centre, the disc everywhere.
+- **A further candidate this result raises:** the disc's edge at a 45 degree position is a STAIRCASE on the pixel grid whose steps are not those of a straight 45 degree edge. A straight 45 degree edge's steps sit on the grid's diagonal; a circle's do not. Not tested.
+
+**For the looming constraint:** a larger part of the disc's tangential reading now has a known source (the aperture error, which grows at the disc's slower speed), but the part at and near 45 degrees does not. The backlog entry stays open; the population waits.
