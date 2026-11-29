@@ -23,6 +23,8 @@
 //   BP40 the big picture follows the bomber, not the overview 1 | BP41 the pause button does nothing 1 | BP42 the window stack is on the left 1 | BP43 a fighter's gunner view is the pilot's camera 1
 //   BP44 a fighter's trigger held back is not shown 1 | BP45 the default fighters are the PD autopilot 1 | BP46 hold fire off by default 1
 // NINE WENT 0 RED THE FIRST TIME AND WERE FIXED IN THE GATE, NOT EXCUSED: BP27-BP30, BP32 and BP33 (the hold-fire box, the gunners' skill, the number of fighters, the bomber's pilot, the attack and the seed ignored) because the gate always handed newFight() every option, so the defaults that READ THE PAGE'S CONTROLS were never taken -- the gate now sets the real controls, presses New fight and compares with the module's fight (a combination chosen so that every one of those settings changes the fight it gives), and fires a change event at each control; BP10 (the seat's sight drawn for the bomber's nearest foe instead of the gunner's target) and BP43 (a fighter's sight drawn with the pilot's camera) because a pip drawn anywhere on the picture counted the same -- the page now says where it drew the sight (sight(i)) and the gate recomputes it from the same fight run here, at a tick when the seat's target is NOT the bomber's nearest foe, to half a pixel; and BP44 (the HOLD text) because nothing read the words -- the page records what each window says (texts(i)) and a fighter that is holding fire has to say so. THE GATE ALSO FOUND ONE REAL PAGE BUG: the stack of six windows ran 2 px off the bottom of the page (the border is outside the box's height) -- fixed in the page.
+// THE GUNNERS' HAND BOX (2026-11-29), sabotaged the same way: H1 the page never passes the network 3 | H2 the chosen hand ignored 3 | H3 the trained files never loaded 3 | H4 the trained labels without
+//   the warning 2 | H5 the box not wired 1 | H6 the log line dropped 1 | H7 the boot default the fruit fly's hand weights 1. None went 0 red.
 "use strict";
 import { runInEngineOrigin, webgpuSkipReason } from "./webgpuHarness.mjs";
 import { createRequire } from "node:module";
@@ -90,6 +92,13 @@ else {
             out.opts.holdOffChecked = [sel("hold").checked, B.state().crafts.slice(1).map((c) => c.friendlyHits)];
             out.opts.gpuFighters = fightOf({ kind: "beam", seed: 1, fighters: 3, gunners: "regular", f: "gpuDogfight", b: "pd", hold: true }).tally;
             out.opts.flyFighters = fightOf({ kind: "beam", seed: 1, fighters: 3, gunners: "regular", f: "dogfight", b: "pd", hold: true }).tally;
+            // 2026-11-29 (backlog bomber-gunner-network): the gunners' hand -- the box, the rule, the hand weights, the battleship's trained weights, the change event, the log line
+            globalThis.__swekStep = "the gunners' hand";
+            const handFight = (hand) => { B.newFight({ kind: "beam", seed: 3, fighters: 3, gunners: "regular", f: "pd", b: "pd", hold: true, hand }); const log0 = B.state().log[0]; B.step(2700); return { tally: B.tally(), hand: B.state().hand, log0 }; };
+            out.hands = { choices: B.hands.choices, rule: handFight("rule"), flyhand: handFight("flyhand"), mlphand: handFight("mlphand"), fly: handFight("fly"), mlp: handFight("mlp") };
+            B.newFight({ kind: "beam", seed: 3, fighters: 3, gunners: "regular", f: "pd", b: "pd", hold: true, hand: "rule" });
+            sel("hand").value = "mlp"; sel("hand").dispatchEvent(new Event("change")); out.hands.changed = B.state().hand;
+            sel("hand").value = "rule"; sel("hand").dispatchEvent(new Event("change"));   // back to the rule: the rows after this one read the boxes as they stand
 
             // ---- the windows: the layout, the click, the other windows, the views kept across a new fight ----
             B.newFight({ kind: "beam", seed: 1, fighters: 3, gunners: "regular", f: "dogfight", b: "pd", hold: true });
@@ -182,6 +191,20 @@ else {
 
         // ---- 1 the boot ----
         const b = r.boot;
+        // 2026-11-29 (backlog bomber-gunner-network): the gunners' hand is the fight that runs
+        {
+            const H = r.hands, SG = await import("../../brain/seatGunnerPolicy.mjs"), MG = await import("../../brain/seatGunnerMlp.mjs");
+            const trained = (file, policy, mod) => PB.importBrain(PB.describePolicy(policy, mod), JSON.parse(fs.readFileSync(path.join(ENG, "brain", file), "utf8")));
+            const flyW = trained("seatGunnerWeightsDefault.json", "seatGunnerPolicy", SG), mlpW = trained("seatGunnerMlpWeightsDefault.json", "seatGunnerMlp", MG);
+            const rule = BF.fight(3, "beam"), flyT = BF.fight(3, "beam", { network: { module: SG, weights: flyW.weights } }), mlpT = BF.fight(3, "beam", { network: { module: MG, weights: mlpW.weights } });
+            ok("!! THE GUNNERS' HAND BOX offers the rule, both networks on hand weights and both on the battleship's trained weights -- all five loaded, the rule by default -- and says the trained ones were not trained for this bomber",
+                JSON.stringify(H.choices.map((c) => c.id)) === JSON.stringify(["rule", "flyhand", "mlphand", "fly", "mlp"]) && H.choices.every((c) => !c.disabled) && b.state.hand.id === "rule" && b.state.hand.net === false
+                && H.choices.filter((c) => c.id === "fly" || c.id === "mlp").every((c) => /trained in the battleship \(not for this bomber\)/.test(c.label)), JSON.stringify(H.choices.map((c) => [c.id, c.disabled])));
+            ok("!! THE HAND WEIGHTS ARE THE RULE ON THE PAGE TOO: the fruit fly's and the GPU Brain's hand weights fly the page's rule fight, which is the module's", same(H.rule.tally, rule) && same(H.flyhand.tally, rule) && same(H.mlphand.tally, rule) && H.flyhand.hand.net === true && H.rule.hand.net === false);
+            ok("!! A TRAINED HAND IS THE FIGHT THAT RUNS: the page with the battleship's trained fruit fly, and with its trained GPU Brain, flies the module's fight with those weights (from the same files), not the rule's",
+                flyW.ok && mlpW.ok && same(H.fly.tally, flyT) && same(H.mlp.tally, mlpT) && !same(mlpT, rule) && H.mlp.hand.id === "mlp", `rule ${rule.bomber.seatRounds} rounds, fly ${flyT.bomber.seatRounds}, mlp ${mlpT.bomber.seatRounds}`);
+            ok("the box is wired (a change starts a new fight with that hand), and the log's first line names the hand", H.changed.id === "mlp" && H.changed.net === true && /the gunners' hand: GPU brain, trained in the battleship/.test(H.mlp.log0) && /the gunners' hand: the hand gunner's rule/.test(H.rule.log0));
+        }
         ok("!! THE PAGE'S OWN FIGHT (before the gate touches it) is a beam attack, seed 1, three fighters, regular gunners, the fruit fly TRAINED TO FIGHT as the fighters (named, with the hash of its file's weights and its held-out score) and the PD autopilot flying the bomber, hold fire ON, hit spheres OFF, at tick 0 with everyone flying",
             b.selects.join() === "beam,1,3,regular,dogfight,pd" && b.hold === true && b.spheres === false && b.spheresShown.length === 17 && b.spheresShown.every((v) => v === false) && /trained to FIGHT/i.test(b.labels[0]) && b.labels[0].includes(weightsHash(dogImp.weights)) && /held-out 0\.6715/.test(b.labels[0]) && /PD autopilot/.test(b.labels[1]) && b.state.tick === 0 && b.state.crafts.every((c) => c.status === "airborne") && b.state.crafts.length === 4, `${b.labels[0]} | ${b.labels[1]}`);
         ok("!! the roster offers all seven pilots for the fighters, every one enabled (the PD autopilot; the fruit fly on hand weights, trained to fly, trained to fight; the GPU Brain's network on the same three)", b.choices.map((c) => c.id).join() === "pd,hand,flight,dogfight,gpuHand,gpuFlight,gpuDogfight" && b.choices.every((c) => !c.disabled));

@@ -4106,7 +4106,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-gunner-network",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-11-29: bomberFight.build takes a network option (a seat-gunner library and its weights) and bomber.html a gunners' hand box -- the rule, hand weights that fly the rule's fight to the bit, or the weights trained in the battleship; a network trained for this bomber is a later round",
         what: "Read after v4930 (deferral tranche 2): still open. bomber.html l.16 defers a gunner brain that is a network for the bomber. The seat-gunner networks exist (brain/seatGunnerMlp.mjs, brain/seatGunnerPolicy.mjs) but are wired only into the battleship; brain/bomberFight.mjs still builds every seat with the hand gunner.",
         how: "Offer the seat-gunner network as an option of bomberFight.build, as battleshipFight does, and on the page.",
         why: "The network was written for the bomber's five seats and never reached them.",

@@ -28,12 +28,16 @@
 //   B52 friendly hits are the friendly hits taken 1 | B53 the seat rounds are the first seat's 11 | B54 flying counts every fighter 1 | B55 a fight is one tick 15 | B56 the fighters' killedAt is dropped 1
 //   B57 the report forgets it is chosen 1
 // TWO WENT 0 RED THE FIRST TIME AND WERE FIXED IN THE GATE, NOT EXCUSED: B41 (an options object is looked up as a name) because the gate called build() with it unguarded and the exception ended the run before a row could fail -- every section now runs inside a guard that turns a throw into a named FAIL, and the row calls build() inside a try; and B52 (friendly hits summed from the wrong field) because the numbers\n// I had set by hand for the two fields happened to add up to the same 6 -- friendly hits taken are now 0, 2 and 5. THE FIRST DRAFT OF THE GATE ALSO FOUND A BUG IN THE SCENARIO: the beam attack's 'back' distance was drawn twice (once for each coordinate), so the position was not 0-200 m behind the bomber at all but a skewed vector (the stated box failed at 419-717 m out) -- it is drawn once, and every pinned fight below is from the corrected scenario.
+// SECTION 6 (2026-11-29, the network option), sabotaged the same way: N1 the network ignored 1 | N2 the network behind a differently seeded sight 2 | N3 the network not checked 1 | N4 build not handing
+//   the network back 1 (the section threw, counted red). None went 0 red.
 "use strict";
 import "../physics/mechanics/rigidBody6dofEuler.mjs";   // 2026-11-04 -- the 6-DOF numbers this gate holds were measured under the first-order orientation step, so it flies that step (see that file)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as BF from "./bomberFight.mjs";
+import * as SGmod from "./seatGunnerPolicy.mjs";   // 2026-11-29 (section 6): the seat-gunner networks, as the option's network
+import * as MGmod from "./seatGunnerMlp.mjs";
 import * as A from "./dogfightArena.mjs";
 import * as AF from "./autopilotFlight.mjs";
 import * as PF from "./pilotFlightPolicy.mjs";
@@ -158,6 +162,20 @@ section(() => {
     ok("!! the export list is pinned: BOMBER_ID, DEFAULT_GUNNERS, FIGHTERS, GUNNERS, KINDS, SECONDS, build, fight, reportLines, scenario, tally", Object.keys(BF).sort().join(",") === "BOMBER_ID,DEFAULT_GUNNERS,FIGHTERS,GUNNERS,KINDS,SECONDS,build,fight,reportLines,scenario,tally", Object.keys(BF).sort().join(","));
     const lines = BF.reportLines();
     ok("the report lines say real numbers and that the settings are chosen, not measured", lines.length === 2 && lines.every((l) => !/NaN|undefined/.test(l)) && /chosen, not measured/.test(lines[0]) && /perfect 4\/4 bomber, 12\/12/.test(lines[1]), lines[1]);
+});
+
+console.log("\n6. A NETWORK IN THE SEATS (2026-11-29, backlog bomber-gunner-network)");
+section(() => {
+    const SG = SGmod, MG = MGmod, rule = BF.fight(3, "beam"), flyHand = BF.fight(3, "beam", { network: { module: SG, weights: SG.handWeights() } }), mlpHand = BF.fight(3, "beam", { network: { module: MG, weights: MG.handWeights() } });
+    ok("!! THE HAND WEIGHTS ARE THE RULE: a fight with the fruit fly's or the GPU Brain's hand weights in every seat is the rule's fight, tally for tally, to the bit (and the rule's seats fire)",
+        JSON.stringify(flyHand) === JSON.stringify(rule) && JSON.stringify(mlpHand) === JSON.stringify(rule) && rule.bomber.seatRounds > 0, `rule ${rule.bomber.seatRounds} rounds from the seats`);
+    const greenRule = BF.fight(2, "stern", { gunners: "green" }), greenHand = BF.fight(2, "stern", { gunners: "green", network: { module: SG, weights: SG.handWeights() } });
+    ok("...under another skill and attack too (green, stern, seed 2): the network is handed the same sight the rule would have had", JSON.stringify(greenHand) === JSON.stringify(greenRule));
+    const zero = BF.fight(3, "beam", { network: { module: SG, weights: SG.zeroWeights() } }), b = BF.build(3, "beam", { network: { module: MG, weights: MG.zeroWeights() } });
+    ok("!! THE NETWORK IS IN THE SEATS: the zero weights never fire (0 rounds from the seats where the rule fires); build() hands the network back, and null without one",
+        zero.bomber.seatRounds === 0 && b.network.module === MG && BF.build(3, "beam").network === null, `zero ${zero.bomber.seatRounds} rounds`);
+    const bad = (n) => { try { BF.build(1, "stern", { network: n }); return null; } catch (e) { return e.message; } };
+    ok("a network that is not a seat-gunner library with its weights is REFUSED by name (no gunnerFactory; the wrong weight count)", /network must be null or \{ module/.test(bad({ module: {}, weights: [] }) || "") && /860|weights/.test(bad({ module: SG, weights: new Float32Array(5) }) || "") && bad(null) === null);
 });
 
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

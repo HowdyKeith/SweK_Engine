@@ -58,16 +58,25 @@ export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBo
 
 /**
  * The arena for a seed and a kind. Options: fighters (3), gunners (a preset name or a handGunner options object; default `regular`), pilot (the fighters' pilot function, or an array of them, one per fighter; default the PD autopilot), scale (the bomber's, 2),
- * holdFire (true), seconds (90), bomberPilot (the bomber's own pilot, default the PD autopilot). Returns { arena, bomber, scenario, gunners } with `arena` steppable (dogfightArena.stepArena).
+ * holdFire (true), seconds (90), bomberPilot (the bomber's own pilot, default the PD autopilot), network (null: the hand gunner's rule in every seat; or { module (a seat-gunner library:
+ * brain/seatGunnerPolicy.mjs or brain/seatGunnerMlp.mjs -- gunnerFactory and WEIGHT_COUNT), weights } -- that network as the HAND in every seat, behind the same hand-gunner SIGHT the rule would have had; 2026-11-29,
+ * backlog bomber-gunner-network). Returns { arena, bomber, scenario, gunners, network } with `arena` steppable (dogfightArena.stepArena).
+ * NOTHING WAS TRAINED FOR THE BOMBER: the only trained seat-gunner weights were trained in the space battleship, against its sight. A network's HAND weights are the rule written into the net, and a fight with them
+ * is the rule's fight to the bit (the gate flies both).
  */
-export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = AF.pilot, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot } = {}) {
+export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = AF.pilot, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null } = {}) {
     const opts = typeof gunners === "string" ? GUNNERS[gunners] : gunners;
     if (!opts || typeof opts !== "object") throw new Error(`bomberFight.build: gunners must be one of ${Object.keys(GUNNERS).join(", ")} or a handGunner options object (got ${gunners})`);
+    if (network !== null && !(network && typeof network.module?.gunnerFactory === "function" && network.weights?.length === network.module.WEIGHT_COUNT))
+        throw new Error(`bomberFight.build: network must be null or { module (a seat-gunner library: gunnerFactory and WEIGHT_COUNT), weights (WEIGHT_COUNT of them) } (got ${network && typeof network === "object" ? `a module ${typeof network.module?.gunnerFactory === "function" ? "with" : "without"} gunnerFactory and ${network.weights?.length ?? "no"} weights` : typeof network})`);
     const bomber = BM.createBomber({ scale }), sc = scenario(seed, kind, { fighters, bomber }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
+    // a seat's gunner: the hand gunner (the SIGHT and the HAND), or the network as the hand behind that same sight -- seeded as the rule's, so the hand weights fly the rule's fight to the bit
+    const sightOf = (seat, k) => GS.handGunner({ seed: seed * 10 + k, ...opts });
+    const gunnerOf = network ? network.module.gunnerFactory(network.weights, sightOf, { reach: opts.maxRange ?? 450, sigma: opts.sigma ?? 0, seed: seed * 10 + 500 }) : sightOf;
     const crafts = [{ id: BOMBER_ID, team: 1, name: "bomber", bomber, pilot: bomberPilot, behaviour: "script", script: () => ({ heading: hB, altitude: alt, airspeed: cv }), fires: false, state: sc.bomber,
-        gunner: (seat, k) => GS.handGunner({ seed: seed * 10 + k, ...opts }) }];
+        gunner: gunnerOf }];
     sc.fighters.forEach((s, i) => crafts.push({ id: BOMBER_ID + 1 + i, team: 2, name: `fighter ${i + 1}`, pilot: Array.isArray(pilot) ? pilot[i % pilot.length] : pilot, behaviour: "hunt", fires: true, holdFire, state: { pos: s.pos, speed: s.speed, heading: s.heading, pitch: s.pitch } }));
-    return { arena: A.createArena({ crafts, seconds }), bomber, scenario: sc, gunners: opts };
+    return { arena: A.createArena({ crafts, seconds }), bomber, scenario: sc, gunners: opts, network };
 }
 
 const GROUNDED = new Set(["crashed", "touchdown", "collided"]);
