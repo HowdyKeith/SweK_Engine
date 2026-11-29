@@ -2839,6 +2839,10 @@ export const INSTRUMENTS = [
       measures: "the closed registry a `study` job for the Brain Job Repo Report Runner names one entry of: each replay entry flies a registered set again into a scratch folder and compares it row for row with the files committed for it (IDENTICAL, or DIFFERS with the first differing row named)",
       key: "2 entries today (rock nav Round A's and Round C's DEV, 4 parts each); a job carries a study NAME only, and a name this registry does not hold at the job's commit is refused; every command line is built from the entry and the part number (tools/ship/studyRunner.mjs runs it)",
       gate: "tools/ship/studyJobs-selfcheck.mjs" },
+    { id: "rock-nav-strong", page: "instrument-bench.html", name: "ROCK NAV AGAINST STRONG GUNNERS (brain/ROCK_NAV_WIP.md, ROUND G)", area: "brain",
+      measures: "against ace and perfect gunners in the rock field, does the navigation layer want cap 12 (Round D's), cap 20 (the space doctrine's Round 3) or no cap? R per preset by the exact sign test on (seed, kind) pairs; the doctrine flown and reported",
+      key: "DEV (space seeds 5001-5030 x 4 kinds x ace and perfect) is checks only; HELD (5101-5220) is flown ONCE",
+      gate: "tools/ship/rockNavStrongStudy-selfcheck.mjs" },
 ];
 
 export const AREAS = [...new Set(INSTRUMENTS.map((i) => i.area))];
