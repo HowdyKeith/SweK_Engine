@@ -50,7 +50,7 @@ const browser = await chromium.launch({ args: [...WEBGL_DEFAULT_ARGS], ...(HEADL
 const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 }), errors = [];
 page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (/GL_INVALID|Shader Error|WebGLProgram/.test(m.text())) errors.push(m.text().slice(0, 160)); });
 const CLS = "corvette", HELM = "hunter", SEED = 1;
-await page.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=${CLS}&helm=${HELM}&seed=${SEED}&pause=1`);
+await page.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=${CLS}&helm=${HELM}&seed=${SEED}&sub=plain&pause=1`);   // the plain sub named: with no escort the page opens on the trained one (the second study, C)
 await page.waitForFunction(() => window.__subShip && window.__subShip.frames > 2, null, { timeout: 120000 });
 
 console.log("1. THE SAME DUEL");
@@ -175,7 +175,8 @@ await section(async () => {
     const plain = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
     await p3.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?escort=corvette&pause=1`); await p3.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
     const escorted = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
-    ok("!! THE PAGE OPENS ON THE STUDY'S VERDICTS (tools/ship/takeSubShipArmsRace.mjs): the hedgehog helm; and with an escort and no sub named, the raider", plain.helm === "hedgehog" && plain.sub === "plain" && escorted.helm === "hedgehog" && escorted.sub === "raider", JSON.stringify({ plain, escorted }));
+    const escOrder = await p3.evaluate(() => [...document.getElementById("escort").options].map((o) => o.value).join());
+    ok("!! THE PAGE OPENS ON THE STUDIES' VERDICTS: the hedgehog helm (the first, A); the raider with an escort (the first, B); the TRAINED SUB with none (the second, C); the screen listed first after none (the second, B)", plain.helm === "hedgehog" && plain.sub === "trained" && escorted.helm === "hedgehog" && escorted.sub === "raider" && escOrder === "none,screen,corvette,destroyer", JSON.stringify({ plain, escorted, escOrder }));
     const hh = await p3.evaluate(() => { const h = window.__subShip; h.pick({ cls: "corvette", helm: "hedgehog", seed: 1, escort: "none", sub: "knuckle" }); const ev = h.run.r.events.find((e) => e.type === "hedgehog"); if (!ev) return null;
         const row = h.at(ev.tick / 30 + 1.0), shown = h.pools.bombs.filter((m) => m.visible); return { n: (row.bombs || []).length, shown: shown.length, at: (row.bombs || []).every((b) => shown.some((m) => m.userData.id === b.id && Math.abs(m.position.x - b.x) < 1e-3 && Math.abs(m.position.y + b.depth) < 1e-3 && Math.abs(m.position.z - b.y) < 1e-3)) }; });
     ok("!! A HEDGEHOG SALVO IS DRAWN: a second after it is thrown, one mesh at each sinking bomb of the trace row", hh && hh.n > 0 && hh.shown === hh.n && hh.at && e3.length === 0, JSON.stringify(hh));
@@ -286,3 +287,4 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-29, the polish): 8 mutants. 7 RED at first -- a mission ignoring its setup, never judged, the best never stored, a silent sound log, the periscope
 // under the water, the bridge looking astern, the touch buttons shown on a desktop; NO BLAST SOUND was GREEN (the hunt mission's duel had no blasts to sound) -- now red by
 // the row that replays a hunter corvette's duel and wants each of its events sounded once.
+// SABOTAGE LOG (2026-11-29, the second study's consequences): 2 mutants. BOTH RED -- no trained-sub default with no escort, the screen listed last.
