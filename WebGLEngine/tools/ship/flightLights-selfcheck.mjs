@@ -192,7 +192,9 @@ console.log("6. THE FLASHES AND SHOTS GLOW IN THE HAZE (2026-11-28)");
 await section(async () => {
     // the page's own haze, the battle frozen; the glow switched live. What it adds is the march's sum of the chosen lights' in-scattering (at most 16, the most important
     // from the eye: render/volumetricFog.mjs fogLightsOf "points"), independent of the scene behind -- held where the ray meets no ship (a ship stops the ray short)
-    const { p, errors } = await open("?lights=1&fog=1");
+    // (2026-11-29) THE PAGE IS OPENED WITH THE GLOW OFF (&glow=0) and switched on below, as the comparison always did: with up to 16 lights a fog step SwiftShader drew
+    // some 0.6 frames a second, and the 40-frame wait ran close to its 150 s (it timed out under load). The pictures, the switches and every bound are as they were
+    const { p, errors } = await open("?lights=1&fog=1&glow=0", "L.frames > 40 && L.count && L.count.simShots > 3");
     const off = await shot(p, { freeze: true, glowOn: false }), on = await shot(p, { freeze: true, glowOn: true }), noShip = await shot(p, { freeze: true, glowOn: false, fogOn: false });
     const S = await p.evaluate(() => { const L = window.__flightLights; return { lights: L.lightList, eye: L.eye, vp: L.vp, P: L.fogParams, error: L.error }; }); await p.close();
     const N = on.w * on.h, inv = mat4Invert(S.vp), chosen = fogLightsOf(S.lights, "points", S.eye).map((i) => S.lights[i]);
@@ -225,3 +227,5 @@ process.exit(fails === 0 ? 0 : 1);
 // changes nothing; looking past a ship toward the sun its shadow runs along the rays, and the shafts show.
 // 2026-11-28, THE GLOW (section 6): the glow never on -> red on its row (run alone; under a loaded sweep every section timed out instead). The glow given every light kind is
 // EQUIVALENT on this page (no spot lights): said so, not counted.
+// SABOTAGE LOG (2026-11-29, section 6 opened with the glow off): the glow never switched on is RED as before; the gate passed run beside tools/ship/softShadows-selfcheck.mjs,
+// where it had timed out.
