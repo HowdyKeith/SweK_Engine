@@ -7,6 +7,7 @@
 //   2  THE DUEL       deterministic; the hand tactician of brain/subTactics.mjs, unchanged, hunts a ship as it hunts a boat -- it sinks a steady freighter on most seeds;
 //                     NO TORPEDO IS EVER LOST AT ITS CEILING against any class (the surface rule)
 //   3  THE HELM MATTERS  on the same seeds the evading destroyer (it turns on hearing a torpedo) is sunk less often than the zigzagging one, at most 2 of 8; the score is the duel formula (damage / hp, +0.5 for a kill)
+//   6  THE HEDGEHOG  thrown ahead, it sinks the knuckling sub on 4 of 8 or more where the hunter does on at most 1; its damage, its salvos, its trace
 //   5  THE CONVOY    the escort starts on station on the sub's side; the duel reports both ships; a hunting corvette escort keeps the freighter afloat (at most 2 of 8)
 //   4  THE DEPTH CHARGES  the hunting corvette sinks the armed sub on 3 of 8 or more and a sub that never fires on 6 of 8 or more; every blast does depthCharge's damage at its
 //                     distance; at most CHARGES a duel, spaced by the reload; the score loses what the sub takes. Only the hunter drops
@@ -88,6 +89,22 @@ console.log("5. THE CONVOY (a freighter and its escort)");
     ok("!! EACH SHIP HAS ITS OWN SONAR LUCK: the sub's bearing errors on the two ships are uncorrelated (|r| under 0.3; on shared channels it was 0.97)", errs.length > 100 && Math.abs(corr) < 0.3, `${errs.length} looks hearing both, r ${corr.toFixed(3)}`);
     ok("!! THE ESCORT GUARDS: the hand tactician sinks a zigzagging freighter alone on 6 of 8 or more, escorted by a hunting corvette on at most 2 -- and is sunk itself on 3 or more", sunkF(alone) >= 6 && sunkF(guarded) <= 2 && lostSub(guarded) >= 3, `alone ${sunkF(alone)} of 8; escorted ${sunkF(guarded)} of 8, the sub lost on ${lostSub(guarded)}`);
 }
+console.log("6. THE HEDGEHOG (physics/mechanics/hedgehog.mjs: thrown ahead, contact-fused)");
+{
+    const EVK = await import("./subChargeEvasion.mjs"), HHm = await import("../physics/mechanics/hedgehog.mjs");
+    const fly = (helm, knuckle, s, trace = null) => { const t = TA.makeTactician(); return D.duel({ tactics: knuckle ? EVK.withChargeEvasion(t) : t, pilot: AS.pilot() }, D.scenario(s, { cls: "corvette", helm }), trace ? { trace } : {}); };
+    const hh = SEEDS.map((s) => fly("hedgehog", true, s)), hu = SEEDS.map((s) => fly("hunter", true, s)), lost = (rs) => rs.filter((q) => q.subFate === "sunk").length;
+    ok("!! THE HEDGEHOG BEATS THE KNUCKLE: the corvette that throws ahead sinks the knuckling sub on 4 of 8 or more, where the hunter that only rolls charges sinks it on at most 1", lost(hh) >= 4 && lost(hu) <= 1, `hedgehog ${lost(hh)} of 8, hunter ${lost(hu)} of 8`);
+    const all = [...hh, ...SEEDS.map((s) => fly("hedgehog", false, s))];
+    const acc = all.every((q) => { const fromBlasts = q.events.filter((e) => e.type === "blast").reduce((a, e) => a + e.damage, 0), fromBombs = q.events.filter((e) => e.type === "bombHit").reduce((a, e) => a + e.damage, 0);
+        return q.events.filter((e) => e.type === "bombHit").every((e) => e.damage === HHm.HEDGEHOG.damage) && Math.abs(q.taken - Math.min(100, fromBlasts + fromBombs)) < 1e-9; });
+    const spaced = all.every((q) => { const t = q.events.filter((e) => e.type === "hedgehog").map((e) => e.tick); return t.length <= HHm.HEDGEHOG.salvos && t.every((v, i) => i === 0 || v - t[i - 1] >= Math.round(HHm.HEDGEHOG.reload / D.DT)); });
+    ok("!! EVERY BOMB HIT DOES THE HEDGEHOG'S DAMAGE, the sub takes what the blasts and the bombs did, and a ship throws at most its salvos, a reload apart", acc && spaced && all.some((q) => q.bombHits > 0), `${all.reduce((a, q) => a + q.salvos, 0)} salvos, ${all.reduce((a, q) => a + q.bombHits, 0)} bomb hits over ${all.length} duels`);
+    const gq = D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, D.scenario(2, { cls: "corvette", helm: "hedgehog" }), { helm: (o) => ({ heading: o.self.heading, speed: 2, hedgehog: true }) }), gt = gq.events.filter((e) => e.type === "hedgehog").map((e) => e.tick);
+    ok("!! A HELM THAT ASKS FOR A SALVO AT EVERY LOOK GETS EXACTLY ITS SALVOS, a reload apart", gq.salvos === HHm.HEDGEHOG.salvos && gt.length === HHm.HEDGEHOG.salvos && gt.every((v, i) => i === 0 || v - gt[i - 1] >= Math.round(HHm.HEDGEHOG.reload / D.DT)), `${gq.salvos} salvos`);
+    const trA = [], trB = []; fly("hedgehog", true, hh.findIndex((q) => q.salvos > 0) + 1, trA); fly("hunter", true, 1, trB);
+    ok("!! THE TRACE CARRIES THE BOMBS ONLY IN A DUEL THAT THREW THEM (a duel without is traced as it always was)", trA.some((r) => r.bombs && r.bombs.length > 0) && trB.every((r) => !("bombs" in r)));
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
@@ -102,3 +119,5 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-28, the convoy): 8 mutants. 4 RED at first -- the escort on the far side of the lane, the escort not a torpedo target, its events not named, its
 // charges harmless; 4 GREEN -- the escort given no guide, a hit credited to the wrong ship, the two ships sharing sonar channels, the duel ending when the escort sank -- now
 // red by the steady escort's row (it draws the torpedoes and is sunk, and the duel goes on), the guide row, and the sonar-luck row (r 0.011 apart, 0.97 shared).
+// SABOTAGE LOG (2026-11-29, the hedgehog): 5 mutants. 4 RED at first -- the bombs harmless, no reload, the bombs always traced, the salvo never shown ready; UNLIMITED SALVOS
+// was GREEN (no helm asked for more than four) -- now red by a greedy helm that asks at every look and must get exactly four.

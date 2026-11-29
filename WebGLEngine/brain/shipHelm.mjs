@@ -13,6 +13,10 @@
 //   zigzag    legs of `leg` seconds, alternately `angle` rad either side of its base course, at cruise: what a convoy did
 //   evade     zigzag until it HEARS A TORPEDO, then for `evadeTime` s turns to put the torpedo astern (the bearing plus pi: "combing" the track, the smallest target and the
 //             longest chase) at full speed; then back to zigzag on its base course
+//   hedgehog  (2026-11-29: "a hunter that beats the knuckling sub") the hunter, and it THROWS physics/mechanics/hedgehog.mjs's salvo when the datum lies HEDGEHOG_RANGE
+//             ahead (within hhWindow): the bombs land before the ship is over the boat. Tried first on seeds 301-316, and dropped (they did not beat the knuckle): a quiet
+//             run-in (the fix went stale), a depth spread, leading the datum by a velocity from two fixes (too noisy at 6 s), a holder-and-attacker pair over a data link,
+//             throwers to the beams, the far end of the depths. The hedgehog sank the knuckling boat on 18 of 32 (corvette) and 11 of 32 (destroyer), seeds 333-364
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
@@ -25,8 +29,9 @@
 //             against 30, the corvette sank the sub on 11 of 16 against 15, the destroyer on 6 against 8, neither ship lost)
 // Pure: no DOM, no Math.random, no clock.
 "use strict";
-export const HELMS = Object.freeze(["steady", "zigzag", "evade", "hunter"]);
-export const HELM_DEFAULTS = Object.freeze({ cruise: 0.6, leg: 60, angle: 0.6, evadeTime: 60, pingEvery: 6, dropRadius: 40, runIn: 60, datumLife: 40, commitRange: 0, huntEvadeTime: 30 });
+export const HELMS = Object.freeze(["steady", "zigzag", "evade", "hunter", "hedgehog"]);   // "hedgehog" (2026-11-29): the hunter that also throws physics/mechanics/hedgehog.mjs ahead
+export const HELM_DEFAULTS = Object.freeze({ cruise: 0.6, leg: 60, angle: 0.6, evadeTime: 60, pingEvery: 6, dropRadius: 40, runIn: 60, datumLife: 40, commitRange: 0, huntEvadeTime: 30, hhWindow: 20 });
+export const HEDGEHOG_RANGE = 200;   // physics/mechanics/hedgehog.mjs HEDGEHOG.range: where a salvo lands, ahead of the ship's centre
 export const SONAR_DEPTH = 3;   // the ship's hull sonar, as physics/mechanics/surfaceShip.mjs SCREW_DEPTH: an echo's depth is measured from here
 /** The datum an echo gives a ship at (x, y) heading `heading`: { x, y, depth } of the echoing boat (pure). */
 export function datumOf(self, e) {
@@ -50,19 +55,20 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
     if (!HELMS.includes(kind)) throw new Error(`shipHelm.makeHelm: unknown helm "${kind}" (${HELMS.join(", ")})`);
     const P = { ...HELM_DEFAULTS, ...opts };
     let evadeUntil = -1, evadeHeading = 0, datum = null, lastPing = -1e9, run = null;
+    const hunts = kind === "hunter" || kind === "hedgehog";   // the hedgehog helm IS the hunter, and throws ahead besides
     return function decide(obs) {
         const s = obs.self, cruise = P.cruise * s.maxSpeed;
         if (kind === "steady") return { heading: base, speed: cruise };
-        const ping = kind === "hunter" && obs.t - lastPing >= P.pingEvery; if (ping) lastPing = obs.t;   // the hunter's sonar searches ACTIVELY: a ping every pingEvery s, whatever it hears
-        if (kind === "hunter") { const e = (obs.echoes || [])[0]; if (e) datum = { ...datumOf(s, e), t: obs.t }; if (datum && obs.t - datum.t > P.datumLife) datum = null; if (!datum) run = null; }
+        const ping = hunts && obs.t - lastPing >= P.pingEvery; if (ping) lastPing = obs.t;   // the hunter's sonar searches ACTIVELY: a ping every pingEvery s, whatever it hears
+        if (hunts) { const e = (obs.echoes || [])[0]; if (e) datum = { ...datumOf(s, e), t: obs.t }; if (datum && obs.t - datum.t > P.datumLife) datum = null; if (!datum) run = null; }
         // the hunter COMMITS within commitRange of a fresh datum: it presses the attack run and lets the torpedoes be (0: it never commits)
-        const committed = kind === "hunter" && datum && P.commitRange > 0 && Math.hypot(datum.x - s.x, datum.y - s.y) <= P.commitRange;
-        if ((kind === "evade" || kind === "hunter") && !committed) {
+        const committed = hunts && datum && P.commitRange > 0 && Math.hypot(datum.x - s.x, datum.y - s.y) <= P.commitRange;
+        if ((kind === "evade" || hunts) && !committed) {
             const torp = (obs.contacts || []).filter((c) => c.kind === "torpedo").sort((a, b) => b.snr - a.snr)[0];
-            if (torp) { evadeUntil = obs.t + (kind === "hunter" ? P.huntEvadeTime : P.evadeTime); evadeHeading = wrap(s.heading + torp.bearing + Math.PI); }
-            if (obs.t < evadeUntil) return kind === "hunter" ? { heading: evadeHeading, speed: s.maxSpeed, ping } : { heading: evadeHeading, speed: s.maxSpeed };
+            if (torp) { evadeUntil = obs.t + (hunts ? P.huntEvadeTime : P.evadeTime); evadeHeading = wrap(s.heading + torp.bearing + Math.PI); }
+            if (obs.t < evadeUntil) return hunts ? { heading: evadeHeading, speed: s.maxSpeed, ping } : { heading: evadeHeading, speed: s.maxSpeed };
         }
-        if (kind === "hunter") {
+        if (hunts) {
             if (datum) {
                 const dx = datum.x - s.x, dy = datum.y - s.y, half = (s.length || 0) / 2;
                 // THE ATTACK RUN (2026-11-28): within runIn + half a hull of the datum the heading is LOCKED and the ship runs straight over it -- chasing the datum's bearing to
@@ -74,6 +80,10 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
                 if (run !== null && ax * Math.cos(s.heading) - ay * Math.sin(s.heading) < -P.dropRadius) run = null;   // the run is over: the datum dropRadius abaft the stern
                 else if (run === null && Math.hypot(dx, dy) <= P.runIn + half) run = Math.atan2(-dy, dx);
                 const out = { heading: run === null ? Math.atan2(-dy, dx) : run, speed: s.maxSpeed, ping };
+                // THE HEDGEHOG (2026-11-29): a salvo lands HEDGEHOG_RANGE ahead -- thrown when the datum lies within hhWindow of that point along the track (and 0.6 of it across),
+                // BEFORE the ship is over the boat: a boat that knuckles when a pinging ship is overhead (brain/subChargeEvasion.mjs) has had no warning
+                if (kind === "hedgehog" && s.salvoReady) { const bx = datum.x - s.x, by = datum.y - s.y, al = bx * Math.cos(s.heading) - by * Math.sin(s.heading), cr = -bx * Math.sin(s.heading) - by * Math.cos(s.heading);
+                    if (Math.abs(al - HEDGEHOG_RANGE) <= P.hhWindow && Math.abs(cr) <= P.hhWindow * 0.6) out.hedgehog = true; }
                 if (Math.hypot(ax, ay) <= P.dropRadius && s.ready && s.charges > 0) out.drop = datum.depth;
                 return out;
             }

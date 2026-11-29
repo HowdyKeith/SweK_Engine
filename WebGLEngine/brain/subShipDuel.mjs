@@ -20,6 +20,7 @@ import * as Tp from "../physics/mechanics/subTorpedo.mjs";
 import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as HELM from "./shipHelm.mjs";
 import * as DC from "../physics/mechanics/depthCharge.mjs";
+import * as HH from "../physics/mechanics/hedgehog.mjs";
 import * as AS from "./autopilotSub.mjs";
 import { duelModel } from "./subDuel.mjs";
 
@@ -62,11 +63,11 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
     const total = Math.round(seconds / dt), seed = sc.seed, events = [], multi = !!sc.escort;
     let sub = { id: 1, state: S.createState({ depth: sc.sub.depth, pos: [0, 0, -sc.sub.depth], speed: sc.sub.speed, heading: sc.sub.heading, model }), tactics: side.tactics, pilot: side.pilot || AS.pilot(), alive: true, fate: null, hp: SUB_HP, ammo: AMMO, cooldown: 0, echoes: [], pings: [], target: null, fired: 0, hits: 0 };
     const mk = (k, id, role, cls, helmKind, spec, decide, station) => { const st = SH.createShip({ cls, pos: spec.pos, heading: spec.heading, speed: spec.speed });
-        return { k, id, role, cls, helm: helmKind, C: SH.SHIP_CLASSES[cls], st, alive: true, cmd: { heading: st.heading, speed: st.speed }, decide, echoes: [], chargesLeft: CHARGES, cooldown: 0, dropped: 0, station }; };
+        return { k, id, role, cls, helm: helmKind, C: SH.SHIP_CLASSES[cls], st, alive: true, cmd: { heading: st.heading, speed: st.speed }, decide, echoes: [], chargesLeft: CHARGES, cooldown: 0, dropped: 0, station, salvos: HH.HEDGEHOG.salvos, hhCooldown: 0, fired: 0 }; };
     const ships = [mk(0, SHIP_ID, "target", sc.cls, sc.helm, sc.ship, helm || HELM.makeHelm(sc.helm, { base: sc.ship.heading }), null)];
     if (multi) ships.push(mk(1, SHIP_ID + 1, "escort", sc.escort.cls, sc.escort.helm, sc.escort, escortHelm || HELM.makeHelm(sc.escort.helm, { base: sc.escort.heading, station: sc.escort.station }), sc.escort.station));
     const tgt = ships[0], ch = (k, c) => (k === 0 ? c : c + 1000 * k), tag = (sh, e) => (multi ? { ...e, ship: sh.id } : e);
-    const torps = [], charges = []; let nextTorp = 1, flown = 0, nextCharge = 1, taken = 0, dropped = 0;
+    const torps = [], charges = [], bombs = []; let nextTorp = 1, flown = 0, nextCharge = 1, taken = 0, dropped = 0, nextSalvo = 1;
     const subPlat = () => K.platformOf(sub.state), att = () => S.attitude(sub.state);
     for (let tick = 0; tick < total; tick++) {
         // ---- the sub's look ----
@@ -88,7 +89,7 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
             if (sub.alive) { const c = K.listen(me, subPlat(), { seed, tick, channel: ch(sh.k, 30) }); if (c) contacts.push({ kind: "boat", bearing: c.bearing, elevation: c.elevation, snr: c.snr }); }
             for (const t of torps) { if (t.status !== "running") continue; const c = K.listen(me, Tp.platformOf(t), { seed, tick, channel: ch(sh.k, 40 + t.id), sl: K.SONAR.torpedoSL }); if (c) contacts.push({ kind: "torpedo", bearing: c.bearing, snr: c.snr }); }
             const echoes = sh.echoes; sh.echoes = [];
-            const o = { t: tick * dt, self: { x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, cls: sh.cls, maxSpeed: C.maxSpeed, length: C.length, charges: sh.chargesLeft, ready: sh.cooldown <= 0 && sh.chargesLeft > 0 }, contacts, echoes };
+            const o = { t: tick * dt, self: { x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, cls: sh.cls, maxSpeed: C.maxSpeed, length: C.length, charges: sh.chargesLeft, ready: sh.cooldown <= 0 && sh.chargesLeft > 0, salvos: sh.salvos, salvoReady: sh.hhCooldown <= 0 && sh.salvos > 0 }, contacts, echoes };
             if (sh.role === "escort") o.guide = tgt.alive ? { x: tgt.st.pos[0], y: tgt.st.pos[1], heading: tgt.st.heading, speed: tgt.st.speed } : null;   // whom it screens
             const cmd = sh.decide(o) || {};
             sh.cmd = { heading: Number.isFinite(cmd.heading) ? cmd.heading : sh.cmd.heading, speed: Number.isFinite(cmd.speed) ? cmd.speed : sh.cmd.speed };
@@ -101,10 +102,15 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
                 const f = SH.forwardOf(sh.st.heading), stern = [sh.st.pos[0] - f[0] * C.length * 0.5, sh.st.pos[1] - f[1] * C.length * 0.5];
                 charges.push(DC.drop(stern, cmd.drop, { id: nextCharge++, owner: sh.id })); sh.chargesLeft--; sh.dropped++; dropped++; sh.cooldown = CHARGE_RELOAD_TICKS; events.push(tag(sh, { tick, type: "drop", set: cmd.drop }));
             }
+            // THE HEDGEHOG (2026-11-29, physics/mechanics/hedgehog.mjs): a salvo thrown ahead, while salvos last, one each reload
+            if (cmd.hedgehog === true && sh.salvos > 0 && sh.hhCooldown <= 0) {
+                const v = HH.salvo(sh.st.pos, sh.st.heading, { id: nextSalvo++, owner: sh.id }); bombs.push(...v.bombs); sh.salvos--; sh.fired++; sh.hhCooldown = Math.round(HH.HEDGEHOG.reload / dt);
+                events.push(tag(sh, { tick, type: "hedgehog", centre: v.centre.slice() }));
+            }
         }
         // ---- the hulls ----
         if (sub.alive) { const res = S.stepSub(model, sub.state, sub.pilot(sub.state, sub.target || { depth: sc.sub.depth, heading: sc.sub.heading, speed: sc.sub.speed }, [0, 0, 0]), dt); sub.state = res.state; if (sub.cooldown > 0) sub.cooldown--; if (res.status !== "submerged") { sub.alive = false; sub.fate = res.status; events.push({ tick, type: "loss", who: "sub", why: res.status }); } }
-        for (const sh of ships) { if (sh.alive) sh.st = SH.stepShip(sh.st, sh.cmd, dt); if (sh.cooldown > 0) sh.cooldown--; }
+        for (const sh of ships) { if (sh.alive) sh.st = SH.stepShip(sh.st, sh.cmd, dt); if (sh.cooldown > 0) sh.cooldown--; if (sh.hhCooldown > 0) sh.hhCooldown--; }
         // ---- the depth charges: they sink, and go off at their depth; the blast is measured to the sub's centre ----
         for (let i = 0; i < charges.length; i++) {
             if (charges[i].status !== "sinking") continue;
@@ -114,6 +120,13 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
                 taken = Math.min(SUB_HP, taken + dmg); events.push({ tick, type: "blast", pos: r.detonation.pos.slice(), distance: d, damage: dmg });
                 if (sub.alive && taken >= SUB_HP) { sub.alive = false; sub.fate = "sunk"; sub.hp = 0; events.push({ tick, type: "loss", who: "sub", why: "sunk" }); }
             }
+        }
+        // ---- the hedgehog's bombs: contact-fused, against the boat's centre ----
+        for (let i = 0; i < bombs.length; i++) {
+            if (bombs[i].status !== "sinking") continue;
+            const r = HH.stepBomb(bombs[i], sub.alive ? sub.state.pos : null, { dt, floor: model.spec.seabed }); bombs[i] = r.bomb;
+            if (r.hit && sub.alive) { taken = Math.min(SUB_HP, taken + r.damage); events.push({ tick, type: "bombHit", pos: r.bomb.pos.slice(), damage: r.damage });
+                if (taken >= SUB_HP) { sub.alive = false; sub.fate = "sunk"; sub.hp = 0; events.push({ tick, type: "loss", who: "sub", why: "sunk" }); } }
         }
         // ---- the torpedoes: every afloat ship's keel points, each with its id ----
         const targets = ships.flatMap((sh) => (sh.alive ? SH.targetsOf(sh.st, sh.id) : []));
@@ -127,6 +140,7 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
         flown++;
         if (trace && tick % 6 === 0) {
             const row = { tick, sub: { x: sub.state.pos[0], y: sub.state.pos[1], depth: att().depth, heading: att().heading, alive: sub.alive }, ship: { x: tgt.st.pos[0], y: tgt.st.pos[1], heading: tgt.st.heading, speed: tgt.st.speed, hp: tgt.st.hp, alive: tgt.alive }, subHp: Math.max(0, SUB_HP - taken), charges: charges.filter((c) => c.status === "sinking").map((c) => ({ id: c.id, x: c.pos[0], y: c.pos[1], depth: -c.pos[2] })), torps: torps.filter((t) => t.status === "running").map((t) => ({ id: t.id, x: t.pos[0], y: t.pos[1], depth: -t.pos[2] })) };
+            if (bombs.length) row.bombs = bombs.filter((q) => q.status === "sinking").map((q) => ({ id: q.id, x: q.pos[0], y: q.pos[1], depth: -q.pos[2] }));   // only in a duel that threw one
             if (multi) row.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, alive: sh.alive }));
             trace.push(row);
         }
@@ -138,7 +152,8 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
     const score = dealt / C.hp + escortDealt - taken / SUB_HP + (sunk ? KILL_BONUS : 0) - (lost ? KILL_BONUS : 0) + (sunk && !lost ? SPEED_BONUS * (1 - flown / total) : 0);
     const out = { score, winner: sunk && !lost ? "sub" : lost && !sunk ? "ship" : "draw", shipHp: ship.hp, subHp: SUB_HP - taken, taken, dropped, subFate: sub.fate, fired: sub.fired, hits: sub.hits, ticks: flown, events, ship, sub: { pos: sub.state.pos.slice() },
         torpedoes: torps.map((t) => ({ id: t.id, status: t.status, depth: -t.pos[2] })) };
-    if (multi) out.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, helm: sh.helm, hp: sh.st.hp, alive: sh.alive, dropped: sh.dropped }));
+    if (multi) out.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, helm: sh.helm, hp: sh.st.hp, alive: sh.alive, dropped: sh.dropped, salvos: sh.fired }));
+    out.salvos = ships.reduce((a, sh) => a + sh.fired, 0); out.bombHits = events.filter((e) => e.type === "bombHit").length;
     return out;
 }
 

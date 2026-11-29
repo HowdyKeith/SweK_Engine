@@ -29,7 +29,14 @@ const ev = H.makeHelm("evade", { base: 0 }), before = ev({ t: 10, self: self(10)
 ok("!! EVADE: zigzag while it hears no torpedo (a boat is not one)", near(before.heading, 0.6) && near(before.speed, 3.6));
 ok("!! ON A TORPEDO: the torpedo put astern -- its heading plus the bearing plus pi -- at full speed, held 60 s even when it is heard no more; then zigzag again", near(at.heading, wrap(0.3 + 0.5 + Math.PI)) && near(at.speed, 6) && near(still.heading, at.heading) && near(still.speed, 6) && near(after.heading, -0.6) && near(after.speed, 3.6), `${at.heading.toFixed(3)} at ${at.speed}; at 70 s ${still.heading.toFixed(3)}; at 81 s ${after.heading.toFixed(3)}`);
 let refused = false; try { H.makeHelm("ram"); } catch { refused = true; }
-ok("!! an unknown helm is refused; the seat lists its four", refused && H.HELMS.join() === "steady,zigzag,evade,hunter");
+ok("!! an unknown helm is refused; the seat lists its five (the hedgehog added 2026-11-29)", refused && H.HELMS.join() === "steady,zigzag,evade,hunter,hedgehog");
+{   // THE HEDGEHOG HELM (2026-11-29): the hunter, and it throws its salvo when the datum lies HEDGEHOG_RANGE (200 m) ahead within hhWindow (20 m along, 12 across)
+    const self0 = (o = {}) => ({ x: 0, y: 0, heading: 0, speed: 3, hp: 220, cls: "corvette", maxSpeed: 5.2, length: 80, charges: 20, ready: true, salvos: 4, salvoReady: true, ...o });
+    const echo = (dx, dy, depth = 30) => { const h = Math.hypot(dx, dy); return { bearing: Math.atan2(-dy, dx), elevation: -Math.atan2(depth - H.SONAR_DEPTH, h), range: Math.hypot(h, depth - H.SONAR_DEPTH) }; };
+    const at = (dx, dy, o) => H.makeHelm("hedgehog", { base: 0 })({ t: 0, self: self0(o), contacts: [], echoes: [echo(dx, dy)] });
+    const on = at(200, 0), short = at(120, 0), wide = at(200, 30), spent = at(200, 0, { salvoReady: false }), hunter = H.makeHelm("hunter", { base: 0 })({ t: 0, self: self0(), contacts: [], echoes: [echo(200, 0)] });
+    ok("!! THE HEDGEHOG HELM THROWS WHEN THE DATUM IS 200 m AHEAD -- not at 120 m, not 30 m off the track, not with no salvo ready; the plain hunter never throws; and it runs at the datum as the hunter does", on.hedgehog === true && !short.hedgehog && !wide.hedgehog && !spent.hedgehog && !hunter.hedgehog && Math.abs(on.heading - hunter.heading) < 1e-12 && on.speed === hunter.speed, `${!!on.hedgehog} ${!!short.hedgehog} ${!!wide.hedgehog} ${!!spent.hedgehog} ${!!hunter.hedgehog}`);
+}
 
 // HUNTER (2026-11-28): the datum from an echo, the run over it, the pattern, the pings, and the torpedo rule first
 const hs = (t, o = {}) => ({ x: 0, y: 0, heading: 0, speed: 3, hp: 300, cls: "destroyer", maxSpeed: 6, charges: 20, ready: true, ...o });
@@ -96,3 +103,5 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-28, the stern, the run, the comb): 5 mutants. ALL 5 RED -- dropping from the centre, no run lock, a run never released, the hunter combing 60 s, the
 // stern put ahead of the centre.
 // SABOTAGE LOG (2026-11-28, station-keeping): 2 mutants, BOTH RED -- the station put to port, a hunter ignoring its station.
+// SABOTAGE LOG (2026-11-29, the hedgehog helm): 4 mutants. ALL 4 RED -- throwing at any range, ignoring whether a salvo is ready, the hedgehog not a hunter, the across-track
+// window ignored.
