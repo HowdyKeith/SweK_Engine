@@ -890,3 +890,22 @@ Mirrored to 90 degrees (0.000).
   - If it does not, something else in the curved edge's reading is responsible.
 - **A principled form that tests P9 free of the front end's curvature error** would have to read the radial part with a detector built for it (a radial correlator). That is a change to layer 1, the published Zhao et al. front end, and is a decision to make, not to drift into.
 - The backlog entry stays open. The population waits.
+
+## Part 30. THE RADIUS CHECK: DOES THE DISC'S TANGENTIAL READING FALL AS ITS EDGE STRAIGHTENS? (2026-11-29; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-29: "lets do the radius check next". Part 29 found a straight edge read at most 8 % off its normal, while the looming disc is read about 16 % off. The difference was put down to the disc's curvature on layer 1's one-pixel, one-degree grid. Curvature is 1 / radius, so if that is the cause, the disc's tangential share should fall as it grows.
+
+**THE MEASUREMENT (fixed now).**
+- **The stimulus:** S7, the registered looming disc (Part 5): its radius grows from 2.5 to 30 degrees at 10 degrees/s.
+- **Each frame is tagged with the disc's radius at that frame:** 2.5 through the first hold, 2.5 + 10 t while it moves, 30 through the last hold.
+- **Per frame, over EVERY pixel of the 30 degree field** (`fieldMask`, each pixel once: the detector, not the arms' territories, is the question): T = c_t^2 / |m| (the tangential part, across the line from the cell's centre) and E = |m|, as Part 26 read them.
+- **Binned by the disc's radius:** 5-10, 10-15, 15-20, 20-25, 25-30 degrees. The first hold's 2.5 and anything under 5 are left out: a disc that small spans a handful of pixels.
+- **Reported:** each bin's share T / E, and the overall share.
+
+**THE READING, fixed now.**
+- **"THE GRID'S CURVATURE"** iff both hold:
+  - the share in the 25-30 bin is at most HALF the share in the 5-10 bin;
+  - and the share never rises by more than 10 % from one bin to the next larger.
+- **Otherwise "NOT THE GRID'S CURVATURE",** with the profile reported.
+
+**EXPECTATION:** "THE GRID'S CURVATURE", about 60 %. The edge's curvature falls six-fold over the range. But the detector's low-pass delay sees an edge where it was a moment before, and at 10 degrees/s that lag does not shrink as the disc grows.
