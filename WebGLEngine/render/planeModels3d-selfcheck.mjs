@@ -4,6 +4,7 @@
 //
 // THE THREE.JS HALF OF A DOWNLOADED AIRCRAFT (render/planeModels3d.mjs; the gate plan is docs/PLANE-GLB-MODEL-SWAP.md section 4). The aircraft here is a STAND-IN in dogfight.html's shape (hull meshes listed on
 // userData.hull, a prop disc that is not, the group in a scene); the page itself is held by tools/ship/dogfightModels-selfcheck.mjs in a browser.
+//   1b HIDE    `hide` hides exactly the listed children and revert shows exactly those; hullBoxOf measures in the group's own frame (the bomber round)
 //   1  APPLY   every procedural child hidden and kept (the prop disc too); the model's box is the drawn length and centred where the hull was, nose +X and up +Z; materials cloned per aircraft (none the template's,
 //              none shared between two aircraft); tinted 30 percent toward the side's colour, and not with keepColours; the model's meshes appended to userData.hull after the page's own
 //   2  DEATH   the page's death code (every userData.hull mesh to HULL_DEAD) reaches the model; a group already dead is dressed dark
@@ -18,6 +19,8 @@
 //   FIRST PASS: R7 and R17 went 0 red. R7: the revert row read userData.hull eagerly, so the deleted list threw before ok() and the gate died with no verdict (the row is a function now). R17: no row changed only the
 //   side's colour (a row now dresses the same aircraft for the other side and asks for the other tint). Both then 1 red.
 // FIRST RUN (the gate's own error, fixed): the fin row asked for the fin's LOWEST point above the model's centre; the fin's root is below it, since the fin itself raises the box (it asks for the fin's centre now).
+// THE BOMBER ROUND (2026-11-29, docs/BOMBER-GLB-MODEL-SWAP.md) added `hide`, hullBoxOf and `cls`, sabotaged the same way: R19 hide ignored 1 | R20 hullBoxOf a world box 1 | R21 cls ignored 1 | R22 an empty box
+//   not refused 1. None went 0 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -69,6 +72,19 @@ console.log("1. APPLY");
     ok("the answer carries the fit, the triangles and the attribution", near(r.fit.length, 9.05) && r.triangles === 36 && /t by gate -- licence: CC0-1.0/.test(r.attribution));
     const j = standIn("jet"); j.scale.setScalar(3); H.applyPlaneModel(THREE, j, tpl, entry, { kind: "jet", color: TEAL }); const jb = boxOf(j);
     ok("!! the jet's model is fitted to the jet's drawn length (11.6952) in the group's own frame, so the group's scale of 3 draws it at 3x as the drawn jet", near(jb.max.x - jb.min.x, 11.6952), J(jb.max.x - jb.min.x));
+}
+console.log("\n1b. HIDE AND THE BOX (the bomber round, docs/BOMBER-GLB-MODEL-SWAP.md)");
+{
+    const a = standIn(), [fus, wing, prop] = a.children; prop.visible = false;   // the prop the page had hidden itself
+    H.applyPlaneModel(THREE, a, template(), entry, { kind: "trainer", color: TEAL, hide: [fus] });
+    ok("!! `hide` hides EXACTLY the listed children (the fuselage), and leaves the rest as they were (the wing shown, the prop still hidden)", fus.visible === false && wing.visible === true && prop.visible === false);
+    H.revertPlaneModel(a);
+    ok("!! revert shows exactly what `hide` hid, as it was (the fuselage back, the prop still hidden)", fus.visible === true && wing.visible === true && prop.visible === false);
+    const flat = standIn(), turned = standIn(); turned.position.set(100, -40, 7); turned.quaternion.setFromEuler(new THREE.Euler(0.4, -0.7, 1.1)); turned.scale.setScalar(3);
+    const b0 = H.hullBoxOf(THREE, flat), b1 = H.hullBoxOf(THREE, turned), same = [0, 1, 2].every((i) => near(b0.min[i], b1.min[i]) && near(b0.max[i], b1.max[i]));
+    ok("!! hullBoxOf is the box of userData.hull in the group's own frame, point by point: a turned, moved, scaled group measures what a flat one does (the fuselage 8 x the wing 10, the prop not on the list)", same && near(b0.max[0] - b0.min[0], 8) && near(b0.max[1] - b0.min[1], 10) && near(b0.max[2] - b0.min[2], 1), J([b0, b1]));
+    let t = false; try { H.hullBoxOf(THREE, new THREE.Group(), []); } catch (e) { t = true; }
+    ok("hullBoxOf refuses a list with nothing to measure", t);
 }
 console.log("\n2. DEATH");
 {
@@ -123,6 +139,9 @@ await (async () => {
     ok("!! clearing the assignment reverts at the next dress", a.userData.modelState.status === "procedural" && a.userData.planeModel === undefined && a.children.every((x) => x.visible));
     const rel = host.release(b);
     ok("release takes the model off and says procedural", rel === true && b.userData.planeModel === undefined && b.userData.modelState.status === "procedural");
+    const bx = standIn("fighter"), box = H.hullBoxOf(THREE, bx); store.set("trainer", { url: "one.glb", licence: "CC0-1.0", name: "one" }); host.dress(bx, { cls: "trainer", kind: box, color: TEAL });
+    ok("!! `cls` names the store class when `kind` is a measured box (the bomber page): the box is the fit, the class the lookup", bx.userData.modelState.status === "model" && near(boxOf(bx).max.x - boxOf(bx).min.x, box.max[0] - box.min[0]), J(bx.userData.modelState));
+    store.clear("trainer");
     let t = false; try { H.createPlaneModelHost(THREE, {}); } catch (e) { t = true; }
     ok("a host without a store is refused", t);
 })();

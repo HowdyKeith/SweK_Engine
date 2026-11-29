@@ -1,4 +1,4 @@
-# Bomber .glb model swap -- DESIGN NOTE (2026-11-29), written before code
+# Bomber .glb model swap -- DESIGN NOTE (2026-11-29), written before code; BUILT the same day (bomber.html over render/planeModels*.mjs; gate tools/ship/bomberModels-selfcheck.mjs). One change to the plan: the host takes `cls` (the store class) beside `kind`, because on this page the kind is a measured box. A real bomber model is the one thing not checked.
 
 Asked for by Keith on 2026-11-29 (backlog bomber-glb-model-swap): let the bomber and the fighters of bomber.html wear a
 downloaded .glb, after the dogfight swap (docs/PLANE-GLB-MODEL-SWAP.md), whose modules this round reuses. Written from reading

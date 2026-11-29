@@ -15,14 +15,14 @@ export const NOTE_TEXT = "A downloaded aircraft is drawn RIGID (its propeller an
 const STYLE = { box: "display:flex;flex-direction:column;gap:6px;font:11px ui-monospace,monospace;color:#cfe0f5;max-width:460px", row: "display:flex;gap:6px;align-items:center;flex-wrap:wrap", input: "background:#0b1424;color:#cfe0f5;border:1px solid #2a3a52;padding:3px 5px;font:inherit", btn: "background:#12324a;color:#cfe0f5;border:1px solid #2a5a7a;padding:4px 10px;cursor:pointer;font:inherit" };
 
 /**
- * Build the form in `container`. Options: store, host (its opts.keepColours is the box), labels ({ class: text }), onChange(), getStates(), assetListUrl ("/assets/list"), refreshMs (500; 0 = no timer).
+ * Build the form in `container`. Options: store, host (its opts.keepColours is the box), labels ({ class: text }), note (the paragraph at the top; default NOTE_TEXT, the dogfight's), onChange(), getStates(), assetListUrl ("/assets/list"), refreshMs (500; 0 = no timer).
  * Answers { refresh(), dispose(), el }.
  */
-export function mountPlaneModelsPanel(container, { store, host = null, labels = {}, onChange = () => {}, getStates = () => [], assetListUrl = "/assets/list", refreshMs = 500 } = {}) {
+export function mountPlaneModelsPanel(container, { store, host = null, labels = {}, note: noteText = NOTE_TEXT, onChange = () => {}, getStates = () => [], assetListUrl = "/assets/list", refreshMs = 500 } = {}) {
     if (!container || !store || typeof store.set !== "function" || !Array.isArray(store.classes)) throw new Error("planeModelsPanel.mountPlaneModelsPanel: a container and a store with its classes are needed");
     const doc = container.ownerDocument, mk = (tag, css, attrs = {}) => { const e = doc.createElement(tag); if (css) e.style.cssText = css; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
     container.textContent = "";
-    const box = mk("div", STYLE.box), note = mk("div", "color:#8de0c0"); note.textContent = NOTE_TEXT; box.appendChild(note);
+    const box = mk("div", STYLE.box), note = mk("div", "color:#8de0c0"); note.textContent = noteText; box.appendChild(note);
     const field = (id, ph, w) => mk("input", STYLE.input + (w ? ";width:" + w : ""), { id: "pm_" + id, type: "text", placeholder: ph });
     const cls = mk("select", STYLE.input, { id: "pm_class", title: "Which kind of aircraft this model is for; 'default' is used by every kind without its own" });
     for (const c of store.classes) { const o = mk("option"); o.value = c; o.textContent = c === DEFAULT_CLASS ? "default (every kind)" : labels[c] || c; cls.appendChild(o); }

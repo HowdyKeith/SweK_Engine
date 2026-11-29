@@ -4120,7 +4120,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-glb-model-swap",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-11-29: built as docs/BOMBER-GLB-MODEL-SWAP.md says -- the dogfight modules under the page's own store; the fighters as the dogfight's aircraft; the bomber's airframe hidden while its turrets, nacelles, discs and hit spheres stay and keep working; tools/ship/bomberModels-selfcheck.mjs and four rows in render/planeModels3d-selfcheck.mjs, 17 sabotages (16 red by name, one equivalent and said); a real bomber model, and whether its turrets line up with the drawn ones, is not graded",
         what: "The bomber and the fighters of bomber.html wear a downloaded .glb, after the battleship3d swap.",
         how: "As dogfight-glb-model-swap; the bomber's turrets and engines are drawn parts the page animates and shows damaged, so the model must keep them or say it does not.",
         why: "Asked for by Keith on 2026-11-29: the same swap on the other pages.",
