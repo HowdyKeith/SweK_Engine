@@ -1,0 +1,115 @@
+{
+ "study": "rock-nav-c-dev-replay",
+ "mode": "replay",
+ "verdict": "DIFFERS",
+ "partsOk": true,
+ "exits": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "seconds": 592.366,
+ "host": "vm",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "cores": 4,
+ "platform": "linux",
+ "node": "v22.23.5",
+ "results": [
+  {
+   "file": "devC-1of4.json",
+   "rows": 60,
+   "same": 49,
+   "head": true,
+   "verdict": "DIFFERS",
+   "firstDiff": {
+    "index": 3,
+    "seed": 3502,
+    "kind": "bow",
+    "arm": "F",
+    "keys": [
+     "drift",
+     "probe",
+     "t"
+    ]
+   },
+   "added": [
+    "probe.allLane",
+    "probe.buildsWithoutGoal",
+    "probe.capCut",
+    "probe.capNotCut",
+    "probe.laneEmptyBuilds",
+    "probe.overCap"
+   ]
+  },
+  {
+   "file": "devC-2of4.json",
+   "rows": 60,
+   "same": 58,
+   "head": true,
+   "verdict": "DIFFERS",
+   "firstDiff": {
+    "index": 37,
+    "seed": 3519,
+    "kind": "beam",
+    "arm": "F",
+    "keys": [
+     "drift",
+     "probe"
+    ]
+   },
+   "added": [
+    "probe.allLane",
+    "probe.buildsWithoutGoal",
+    "probe.capCut",
+    "probe.capNotCut",
+    "probe.laneEmptyBuilds",
+    "probe.overCap"
+   ]
+  },
+  {
+   "file": "devC-3of4.json",
+   "rows": 60,
+   "same": 60,
+   "head": true,
+   "verdict": "IDENTICAL",
+   "firstDiff": null,
+   "added": [
+    "probe.allLane",
+    "probe.buildsWithoutGoal",
+    "probe.capCut",
+    "probe.capNotCut",
+    "probe.laneEmptyBuilds",
+    "probe.overCap"
+   ]
+  },
+  {
+   "file": "devC-4of4.json",
+   "rows": 60,
+   "same": 59,
+   "head": true,
+   "verdict": "DIFFERS",
+   "firstDiff": {
+    "index": 55,
+    "seed": 3528,
+    "kind": "swarm",
+    "arm": "F",
+    "keys": [
+     "R",
+     "damageOnShip",
+     "drift",
+     "probe",
+     "t"
+    ]
+   },
+   "added": [
+    "probe.allLane",
+    "probe.buildsWithoutGoal",
+    "probe.capCut",
+    "probe.capNotCut",
+    "probe.laneEmptyBuilds",
+    "probe.overCap"
+   ]
+  }
+ ]
+}

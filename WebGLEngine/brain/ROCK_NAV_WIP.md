@@ -804,3 +804,36 @@ The design survey flew throwaway space seeds 9990097-9990108 (48 fights a preset
 - **Cap 20 neither helps nor hurts the layer here.** No cap does as well.
 - **The layer's own gain is the rock losses, not the attack's R.** Against strong gunners the fighters it routes round the rocks still die before they reach the ship.
 - The next lever against strong gunners is the approach's exposure to the guns (time in their reach), not the rocks.
+
+## THE FIRST RIG STUDY JOB (2026-11-29): rock-nav-c-dev-replay on v4936, rig against cloud
+
+Backlog `rig-study-replay-first`. The rig ran the study through the Brain Job Repo Report Runner at main 53681ece7b (v4936):
+- 4 parts, all exiting 0;
+- 2,006 s, on Windows, Node 24.17, 8 cores.
+
+Its report is `brain/rig-results/rock-nav/replay-c-v4936/rig-report.json`.
+
+**The rig's verdict, DIFFERS, is not a rig-against-cloud difference.**
+- The record it is compared with, Round C's DEV, was flown BEFORE Round E's empty-lane fix to `brain/spaceNav.mjs`.
+- The cloud's own replay after the fix (ROUND E, BUILT, above) already read DIFFERS: 226 of 240 rows unchanged, every changed row an arm F fight that met an empty lane.
+- The rig's report also has 226 of 240 unchanged.
+
+**The same study was run again in this cloud session at the same commit** (a detached worktree of 53681ece7b; 592 s on 4 cores, Linux, Node 22.23). Its report is `cloud-report.json` beside the rig's.
+
+**The two reports agree, file for file:**
+
+| file | rows the same (rig and cloud) | first difference (rig and cloud) |
+|---|---|---|
+| devC-1of4 | 49 of 60 | row 3 (seed 3502, bow, arm F): drift, probe, t |
+| devC-2of4 | 58 of 60 | row 37 (seed 3519, beam, arm F): drift, probe |
+| devC-3of4 | 60 of 60 | IDENTICAL |
+| devC-4of4 | 59 of 60 | row 55 (seed 3528, swarm, arm F): R, damageOnShip, drift, probe, t |
+
+The fields added since the record are the same in both.
+
+**What this shows.** The rig and the cloud agree on which rows match the record and on the fields of each file's first difference. That is consistent with the two computing the same flights, on different operating systems, Node versions and CPUs.
+
+**What it does not show.**
+- It does NOT compare the rig's flights with the cloud's row for row. The upload carried the report only.
+- The 14 changed rows past each file's first difference are compared with the record, not with each other.
+- The direct test is the rig's produced files: `rig-out/rock-nav-c-dev-replay--devC-*of4.json`, which the runner writes beside the report, compared byte for byte (timing fields aside) with the cloud's. The cloud's are kept for that. A replay of a record flown on unchanged code would also be cleaner than Round C's, whose record predates a fix.
