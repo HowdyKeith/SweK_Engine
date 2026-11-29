@@ -16,6 +16,9 @@
 //   1 red (18). F4 rebuilt at every call: 1 red (17). F5 the pilot ignores a field-giving function: 1 red (18).
 // THE CAP WRAPPER (row 19, 2026-11-26, for the page): K1 the cap strict (over, not at): 1 red. K2 the thrust not cut: 1 red. K3 the guns held too: 1 red. K4 the closing speed's sign flipped: 1 red.
 // ROUND E's empty-lane fix (row 20): E1 the fix removed: 1 red. E2 the fall-back not marked: 1 red. E3 the fall-back keeps the lane test (still empty): 1 red. E4 every lane marked empty: 1 red.
+// THE SIGNAL CAP (rows 21-22, 2026-11-29, for the page): Z1 the threshold strict: 1 red (22). Z2 the decision at 3 s: 1 red (21). Z3 every hit counted, the team's or not: 1 red (22).
+//   Z4 a tick's hits counted at every call: 2 red (21, 22). Z5 the choice revisited every tick: 1 red (21). FIRST PASS (rows 1-21 only): Z1 and Z3 0 red -- the study's fights never
+//   sat at exactly 20 nor held a non-team hit; row 22, a hand-built arena with both, was added and both then went red.
 "use strict";
 
 import fs from "node:fs";
@@ -24,6 +27,7 @@ import * as SA from "./spaceArena.mjs";
 import * as AP from "./autopilot6dof.mjs";
 import * as BF from "./battleshipFight.mjs";
 import * as SR from "./spaceRocks.mjs";
+import * as SC from "../tools/ship/signalCapStudy.mjs";   // row 21 holds the page's signal cap to the study's arm
 import { gateReport } from "../tools/ship/gateReport.mjs";
 
 const rows = [];
@@ -195,6 +199,30 @@ row("reportLines says what the layer is and prints the defaults it flies with", 
     const L = NV.reportLines(), d = NV.NAV_DEFAULTS;
     return { ok: Array.isArray(L) && L.length === 2 && /^\[spaceNav\] the navigation layer for the rock field/.test(L[0]) &&
         L[1] === `  cell ${d.cell}, half-width ${d.half}, margin ${d.margin}, re-aim every ${d.every} ticks`, detail: L[1] };
+});
+
+// the signal cap wrapper (2026-11-29, for the page; signalCapStudy's arm SIGNAL rule)
+row("21 THE SIGNAL CAP IS signalCapStudy's ARM SIGNAL: on a pilot of AP.decide alone it flies the study's SIGNAL fight, its choice and the damage it read, under ace (cap 20) and regular (cap 12)", () => {
+    const out = [];
+    for (const [seed, kind, preset, want] of [[43, "bow", "ace", 20], [43, "bow", "regular", 12]]) {
+        let arena = null; const probe = {}, pilot = NV.signalCap(AP.decide, () => arena, { probe });
+        arena = BF.build(seed, kind, { gunners: preset, pilot }).arena; SA.runSpaceArena(arena);
+        const ref = SC.flyOne({ seed, kind, preset, arm: "SIGNAL" }), t = BF.tally(arena);
+        out.push(probe.chosen === want && ref.chosen === want && probe.damageAtDecision === ref.damageAtDecision && probe.decidedAt === ref.decidedAt && t.damageOnShip === ref.damageOnShip && arena.i * arena.dt === ref.t);
+    }
+    return { ok: out.every(Boolean), detail: out.join(",") };
+});
+
+row("22 THE SIGNAL'S ACCOUNTING, ON A HAND-BUILT ARENA: only hits on the team count (not the ship's), each tick's hits once however many calls it has, a team at exactly the threshold chooses high, and the chosen cap is the one in force", () => {
+    const body = { ...at([150, 0, 0]), vel: [-15, 0, 0] }, ship = { id: 1, team: 1, kind: "capital", body: { pos: [0, 0, 0], vel: [0, 0, 0] }, hp: 1, hpMax: 1, status: "flying" };
+    const A = { i: 0, dt: 1, events: [], crafts: [ship, { id: 7, team: 2, kind: "fighter", body, hp: 1, status: "flying" }, { id: 8, team: 2, kind: "fighter", body: { ...at([0, 150, 0]) }, hp: 1, status: "flying" }] };
+    const inner = () => ({ torqueBody: [0, 0, 0], thrust: 5, firing: false }), probe = {}, p = NV.signalCap(inner, () => A, { decideT: 3, probe });
+    const calls = [];
+    A.i = 0; calls.push(p(body, target, opts).thrust);                                                                     // closing 15 >= 12: cut while the cap is 12
+    A.events = [{ type: "hit", victim: 7, damage: 10 }, { type: "hit", victim: 1, damage: 500 }]; A.i = 1; calls.push(p(body, target, opts).thrust); calls.push(p(body, target, opts).thrust);   // two calls, one tick
+    A.events = [{ type: "hit", victim: 8, damage: 10 }]; A.i = 2; p(body, target, opts);
+    A.events = []; A.i = 3; const after = p(body, target, opts).thrust;                                                    // decides: 20 >= 20 -> 20; closing 15 < 20, so the thrust flies
+    return { ok: probe.damageAtDecision === 20 && probe.chosen === 20 && probe.decidedAt === 3 && calls.every((t) => t === 0) && after === 5, detail: `damage ${probe.damageAtDecision}, chose ${probe.chosen} at ${probe.decidedAt}; thrust before ${calls.join(",")}, after ${after}` };
 });
 
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
