@@ -985,3 +985,35 @@ Keith, 2026-11-29: "lets do the hits by range band check next". The layer is hit
 - **"THE RATE IS PER BAND"** (speed or anything else the layer does wherever it is): L's hits per second exceed D's by at least 10 % in at least 3 of the 4 bands, under both presets.
 - **"THE PATH CARRIES IT":** L's hits per second are within 10 % of D's in at least 3 of the 4 bands under both presets, AND L spends a larger share of its in-reach time in the two inner bands (220-400) than D under both.
 - **Otherwise MIXED,** naming which bands differ.
+
+## THE RANGE-BAND CHECK, RESULT (2026-11-29): MIXED -- THE LAYER'S EXTRA HIT RATE IS IN THE LAST 80 UNITS
+
+There were 192 fights (12 seeds x 4 kinds x 2 presets x 2 arms; throwaway seeds 9990133-9990144, now spent). The prototype was scratch.
+
+**A flaw in the plan, said first:** the 500-600 band is EMPTY under both arms (0 seconds), because the fighters start inside 500. Only three bands carry data, so "3 of the 4 bands" is read as "the bands with data".
+
+| preset | band | D hits/s | L hits/s | L against D | D speed | L speed | D share of in-reach time | L share |
+|---|---|---|---|---|---|---|---|---|
+| ace | 220-300 | 1.164 | 1.506 | **+29 %** | 25.4 | 23.3 | 16.7 % | 17.9 % |
+| ace | 300-400 | 0.422 | 0.452 | +7 % | 13.4 | 12.9 | 50.8 % | 51.5 % |
+| ace | 400-500 | 0.037 | 0.033 | -11 % | 7.5 | 7.6 | 32.4 % | 30.7 % |
+| perfect | 220-300 | 1.619 | 2.251 | **+39 %** | 25.7 | 23.8 | 13.8 % | 13.5 % |
+| perfect | 300-400 | 0.586 | 0.643 | +10 % (9.7) | 13.3 | 12.9 | 51.8 % | 53.1 % |
+| perfect | 400-500 | 0.054 | 0.056 | +4 % | 7.5 | 7.6 | 34.4 % | 33.4 % |
+
+All in reach: D 0.421 / L 0.512 hits a second under ace, 0.545 / 0.664 under perfect.
+
+**THE READING (fixed first): MIXED.**
+- **Not per band:** L is 10 % or more above D in only one band under ace and one under perfect, not in most.
+- **Not the path:** L is within 10 % of D in only one or two bands of three, and its inner-band share is barely larger (ace 69.4 against 67.5 %, perfect 66.6 against 65.6 %).
+- **The difference is in the innermost band, 220-300,** the last 80 units before the strafe range:
+  - L is hit 29 % (ace) and 39 % (perfect) more per second there.
+  - That band alone carries 454 of L's 616 extra hits under ace and 433 of 681 under perfect.
+  - It is also where the fighters sprint (about 25 units a second against about 13 further out), and where **L is 8 % slower** (23.3 against 25.4, 23.8 against 25.7).
+  - Further out both arms fly at the same speed (7.5-7.6 in 400-500, 12.9-13.4 in 300-400) and are hit at about the same rate.
+
+**What it says.**
+- The layer's extra losses happen in the final run-in, where it closes slower than the doctrine's sprint.
+- In the middle and outer bands the two are flown and hit alike.
+- **A variant worth surveying next:** the lane's path, but at the doctrine's run-in speed inside 300, or the doctrine's sprint taken over once a lane fighter is inside 300 with a clear line. Its bar is to be fixed before it is flown.
+- Not tested here: why the layer is slower there. Its aim points within the lane's goal zone are the likely place.
