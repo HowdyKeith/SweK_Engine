@@ -3620,6 +3620,27 @@ export const NEXT_ROUNDS = [
         why: "The page should be able to show what the measured best does; today it shows the second best and says so in no word.",
     },
     {
+        id: "rock-nav-strong-gunners",
+        blocker: "CLOSED -- 2026-11-29, rock nav ROUND G (brain/ROCK_NAV_WIP.md, registered first, read once): AGAINST STRONG GUNNERS: CAP 12 HURTS; CAP 20 NOT SHOWN. On 480 HELD fights a preset, the lane alone beat the lane with Round D's cap 12 under ace (78 to 11) and perfect (27 to 4) -- capped at 12 only 199 of 3,840 fighters reached the ship under ace; cap 20 against the lane alone showed no difference (ace 45 to 53, perfect 17 to 17). Reported: the layer against the doctrine showed no difference on R either -- it cut the rock strikes from 534 to 42 under ace, and the gunners took the fighters the rocks no longer did. Follow-ons filed: space-battleship-nav-signal (closed the same day) and rock-nav-gun-exposure.",
+        what: "OPENED 2026-11-29 from the space doctrine's Round 3 and rock nav Round D: the page's cap 12 box was measured best against regular gunners only, and cap 12 is the worst cap against strong ones without the layer. Does the layer change that?",
+        how: "Done: tools/ship/rockNavStrongStudyCmd.mjs dev / held; results brain/rig-results/rock-nav-strong/.",
+        why: "The page offers the cap with the layer whatever the gunners; a box that ruins the attack against half the presets should say so or be replaced.",
+    },
+    {
+        id: "space-battleship-nav-signal",
+        blocker: "CLOSED -- 2026-11-29: space-battleship.html has a signal cap box beside the cap 12 box (and ?navsig=1), doing nothing without the layer and setting the cap 12 box aside when ticked; it flies brain/spaceNav.mjs signalCap (cap 12, moving to 20 at 4 s if the team has taken 20 or more damage -- the space doctrine's Round 5 rule; gated in brain/spaceNav-selfcheck.mjs rows 21-22, 5 sabotages red). The page gate holds the page's signal fight (bow seed 1, ace: the signal chose 20 at 60 damage) to the same fight composed in node; 5 page sabotages red.",
+        what: "OPENED 2026-11-29 from rock nav ROUND G: the page's cap 12 box is right against regular gunners and ruinous against ace and perfect, and the fighters do not know the gunners in advance.",
+        how: "Done: the signal cap from the space doctrine's Round 5 as a wrapper in brain/spaceNav.mjs, a box on the page, both gated and sabotaged.",
+        why: "The measured answer to not knowing the opposition belongs on the page beside the measured answer to knowing it.",
+    },
+    {
+        id: "rock-nav-gun-exposure",
+        blocker: "OPEN",
+        what: "OPENED 2026-11-29 from rock nav ROUND G: against strong gunners the layer cuts the rock strikes by more than ten times (534 to 42 under ace) but its R is not shown better than the doctrine's, because the fighters it routes round the rocks are shot before they arrive (1,663 to 2,439 under ace). The approach's exposure to the guns, not the rocks, is the lever left.",
+        how: "On throwaway space seeds under ace and perfect, measure the layer's time inside the gunners' reach against the doctrine's and where the shot fighters die; try a lane that weighs the gunners' reach as well as the rocks (or a cost on cells inside it). Register a round only for a variant that cuts the shot-before-arriving count on the survey, against the layer as it is, on R.",
+        why: "A layer that saves fighters from the rocks only to lose them to the guns has not helped the attack; the page shows the layer to strong gunners too.",
+    },
+    {
         id: "space-nav-fallback-cause",
         blocker: "CLOSED -- 2026-11-26, the DIAGNOSTIC section of brain/ROCK_NAV_WIP.md (throwaway seeds 9990025-9990030, no round): on the lane field as shipped, 81% of the fallbacks ARE the stale goal (a fighter inside the start-centred sphere but beyond 220 of the drifted ship), 7% edge rounding, 5% no lower neighbour, 7% no reachable goal; 2.4% of pilot calls; 2 of 9 rock strikes followed one within 3 s. On Round C's following field the stale goal is gone, but when the ship's centre lies in a blocked cell the lane goal is EMPTY (70 of 795 builds, 3 of 24 fights), and every fighter flies the doctrine until the next rebuild. Round C's sentence blaming something other than the stale goal is corrected in the note. The fix is filed as rock-nav-follow-fix, not flown.",
         what: "Rock nav Round C found about 75,000 doctrine fallbacks a round even with a field rebuilt every 2 s; the cause was unmeasured.",

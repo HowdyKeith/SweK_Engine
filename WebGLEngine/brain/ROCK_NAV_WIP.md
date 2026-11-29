@@ -763,3 +763,44 @@ The design survey flew throwaway space seeds 9990097-9990108 (48 fights a preset
 * tools/ship/rockNavStrongStudy.mjs (the arms, the checks, the verdict; adaptiveCapStudy's verdictOf).
 * tools/ship/rockNavStrongStudyCmd.mjs (export-free; modes dev, dev-read, held, held-read; results in brain/rig-results/rock-nav-strong/).
 * tools/ship/rockNavStrongStudy-selfcheck.mjs, with a mutation pass.
+
+## ROUND G, RESULT (2026-11-29): AGAINST STRONG GUNNERS: CAP 12 HURTS; CAP 20 NOT SHOWN
+
+**DEV** (5001-5030, 240 fights x 4 arms; checks only; read once): all three checks passed.
+- SAME FIELD.
+- THE CAP IS APPLIED: 523,625 decisions at or over a cap, none with thrust.
+- EVERY FIGHT ENDS.
+- DEV was committed before any HELD seed was flown.
+
+**HELD** (5101-5220, 120 seeds x 4 kinds x ace and perfect x 4 arms; flown once, the files committed before the read; `brain/rig-results/rock-nav-strong/held-report.json`). SAME SCENARIOS and EVERY FIGHT ENDS passed.
+
+| preset | arm | mean R | fights with R > 0 | rock strikes (before / after) | shot before arriving | arrived |
+|---|---|---|---|---|---|---|
+| ace | D | 6.71 | 65 | 534 (336 / 198) | 1663 | 1841 |
+| ace | L | 8.37 | 84 | 42 (13 / 29) | 2439 | 1388 |
+| ace | L12 | 3.49 | 14 | 16 (9 / 7) | 3632 | 199 |
+| ace | L20 | 9.04 | 78 | 37 (13 / 24) | 2712 | 1115 |
+| perfect | D | 3.08 | 35 | 467 (315 / 152) | 2242 | 1283 |
+| perfect | L | 2.23 | 29 | 20 (8 / 12) | 3100 | 732 |
+| perfect | L12 | 1.52 | 6 | 9 (6 / 3) | 3794 | 40 |
+| perfect | L20 | 2.53 | 23 | 18 (9 / 9) | 3344 | 487 |
+
+- **Q1, ROUND D'S CAP 12: HURTS.**
+  - L BETTER under ace (78 fights against 11) and under perfect (27 against 4).
+  - With the cap at 12 almost no fighter reaches the ship: 199 of 3,840 under ace, 40 under perfect.
+- **Q2, CAP 20: NOT SHOWN.** NO DIFFERENCE under ace (45 against 53, p 0.48) and under perfect (17 against 17).
+- **Reported, the layer against the doctrine:** NO DIFFERENCE on R under either preset (ace 72 against 59, perfect 27 against 32).
+  - The layer still cuts the rock losses by more than ten times (534 to 42 under ace, 467 to 20 under perfect).
+  - But the fighters it saves from the rocks die to the gunners instead: shot before arriving, 1663 to 2439 under ace.
+
+**Against the expectations (written first):**
+- Q1 HURTS, about 90: YES.
+- Q2 NOT SHOWN, about 50: YES.
+- L better than D on R under ace, about 80: NO. No difference, because the gunners take what the rocks no longer do.
+
+**WHAT THIS MEANS.**
+- **Against strong gunners, the cap 12 that Round D showed best against regular ones is ruinous.** The page's cap 12 box is right against regular gunners and wrong against ace and perfect.
+- The page's signal cap box (2026-11-29) is the measured answer for not knowing the opposition. With the layer, it chooses 20 against strong gunners: on the page gate's fixture, bow seed 1, ace, it read 60 damage by 4 s.
+- **Cap 20 neither helps nor hurts the layer here.** No cap does as well.
+- **The layer's own gain is the rock losses, not the attack's R.** Against strong gunners the fighters it routes round the rocks still die before they reach the ship.
+- The next lever against strong gunners is the approach's exposure to the guns (time in their reach), not the rocks.
