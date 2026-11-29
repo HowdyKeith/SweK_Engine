@@ -381,3 +381,32 @@ All as % of each r's own S1. S2, S6 and S8 are 0 at every r; S3r, S3l and S4 are
 **Status: round CLOSED.** Backlog `fly-lplc2-surround-balance` is closed. Two follow-ons are filed, each to be registered before it is run:
 - `fly-layer1-isotropy`: measure layer 1's energy for the same edge moving along a cardinal axis and along a diagonal. It is a reported check, not a round.
 - `fly-lplc2-directional-inhibition`: Klapoetke's LPi neurons are directionally selective (Part 12), so inhibition that reads direction is the principled next form for the clover.
+
+## Part 17. THE LAYER 1 ISOTROPY CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-11-29; backlog `fly-layer1-isotropy`; a reported check, not a round)
+
+Keith, 2026-11-29: "lets do the layer1 isotropy check next, then item 2".
+
+**THE QUESTION.** Does layer 1 (`brain/flyEmdLplc2Gf.mjs`, unchanged: nearest-neighbour correlators along x and along y) read the same edge, moving at the same speed, as more motion energy when it moves diagonally than when it moves along an axis? Part 16's clover (P8 at r = 2/3) may rest on it.
+
+**THE MEASUREMENT (fixed now).** It uses Part 5's frame (90 x 90 at 1 degree a pixel, 10 ms steps, dark 0 on 0.5, 4 x 4 coverage, 2 s hold before the motion), and the energy is Part 15's: hypot(dh, dv) summed over the 30 degree field.
+- **The EDGE.** A dark half-plane, its edge straight, moving at 20 degrees/s perpendicular to itself in direction theta, for theta = 0, 45, ..., 315 degrees (+y down).
+  - The edge's signed distance from the centre runs from -25 to +25 degrees.
+  - Each frame with the edge within 15 degrees of the centre is scored: the field energy divided by the edge's chord inside the field, 2 sqrt(900 - d^2). That is the energy per degree of edge.
+  - A direction's score is the mean over those frames.
+- **The SQUARE.** A dark 6 x 6 degree square (axis-aligned), moving at 20 degrees/s in direction theta along a line through the centre, from 20 degrees before it to 20 degrees after.
+  - A direction's score is its mean field energy per frame over the motion.
+- **GRID PHASE.** Each stimulus is run at x offsets of 0, 0.25, 0.5 and 0.75 pixels; a direction's score is the mean over the four.
+- **THE READING.** k = the mean score of the four diagonal directions over the mean of the four cardinal ones, for the edge and for the square.
+  - Reported beside it: the per-phase range of k; and the mean |dh| and |dv| over the scored frames for theta = 0 and 45.
+
+**WHAT IT IS READ AGAINST (the threshold computed from Part 16's file, before this check is run).**
+- Part 16 at r = 2/3 has, on the peak windows:
+  - S10: D 4.868e5 and I = w E 3.382e5;
+  - S11: R = D - I = 4.504e5 - 2.947e5 = 1.557e5.
+- **If layer 1 read the diagonal bar's energy k times too high,** an isotropic layer 1 would give S10 the inhibition 3.382e5 / k. P8 (S11 > S10) would then hold only if 1.557e5 > 4.868e5 - 3.382e5 / k, that is **only if k < 3.382e5 / 3.311e5 = 1.021**.
+- So, read with that threshold (the edge's k is the primary number; the square's is reported):
+  - **k above 1.021:** Part 16's P8 rests on layer 1's anisotropy, and the clover is not credited to the cell.
+  - **k at or below it:** P8 stands on the cell's geometry.
+- The approximation is stated: the threshold uses Part 16's peak-window means, and a cardinal-to-diagonal factor measured on an edge, applied to a bar's ends.
+
+**EXPECTATION.** Separable correlators see a diagonal edge cross each pixel pair along x AND along y at sqrt 2 times the speed (the aperture effect along each axis). So hypot(dh, dv) will be larger on the diagonal: k above 1.021, about 85 percent.
