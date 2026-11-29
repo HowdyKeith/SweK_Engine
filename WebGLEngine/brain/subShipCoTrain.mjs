@@ -1,0 +1,118 @@
+// WebGLEngine/brain/subShipCoTrain.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// THE SHIP TRAINED, AND BOTH SIDES TRAINED IN TURN (Keith, 2026-11-29: "train the ship side" -- "co-training"). brain/subShipTrainer.mjs trained a sub that beats every
+// hand-built one (tools/ship/takeSubShipArmsRace2.mjs C, credited). This trains the SHIP that hunts it -- the hedgehog helm (brain/shipHelm.mjs), its numbers free -- and
+// then trains the two in turn, each against the other's latest, to see whether the race settles or goes round.
+//
+//   THE SHIP      makeHelm("hedgehog", { base, ...theta }), its six numbers SHIP_BOUNDS (the hunter's five and the hedgehog's window); alone (a hedgehog corvette) or as a
+//                 freighter's escort (the same corvette on station, ESCORT)
+//   THE SUB       brain/subShipTrainedSub.mjs makeSub(theta), its fourteen numbers
+//   THE FIGHTS    each sub against the ship ALONE and against the ship ESCORTING a zigzagging freighter (the duel's target)
+//   THE VALUES    to the SHIP, alone: +1 the sub sunk, + half its damage, -1 the ship sunk, - half the ship's damage (brain/shipHelmTrainer.mjs valueOf); escorting: +1 the sub
+//                 sunk, + half its damage, - the freighter's damage / 400, -1 the freighter sunk. To the SUB: the duel's own score
+//   THE SEARCH    (1+1)-ES in the unit cube, as the other trainers'
+//
+//   node brain/subShipCoTrain.mjs ship [--iterations 40]       trains the ship against the trained sub, the wary sub and the screen raider; reads it on held-out seeds
+//   node brain/subShipCoTrain.mjs co [--rounds 3] [--iterations 25]   trains them in turn; reads every round's sub against every round's ship on held-out seeds
+// Pure but for the command line. Not a registered study.
+//
+// WHAT CAME BACK (2026-11-29; neither run is registered, so neither is a credited result):
+//   THE SHIP (brain/shipHedgehogTrained.json, 40 steps): training 0.407 -> 0.544; HELD OUT (1401-1432, 192 paired duels) the default 0.317, trained 0.440, lead +0.124,
+//     z 2.09. It came from two fights: alone against the trained sub (0.145 -> 0.375) and alone against the screen raider (0.188 -> 0.656). Escorting it is about the same, and
+//     the wary sub still is never sunk. The trained numbers: ping every 3.4 s (the default is 6), run in at 58 m, evade 38 s, the datum kept 24 s, the hedgehog's window 19.5 s.
+//   CO-TRAINING (brain/subShipCoTrained.json, 3 rounds of 25 steps each side, 12 training seeds): HELD OUT (1601-1624), the sub's mean score, round-i sub against round-j ship:
+//                ship 0   ship 1   ship 2   ship 3
+//       sub 0    -0.143   -0.707   -0.533   -0.457
+//       sub 1    -0.241   -0.290   -0.154   -0.036
+//       sub 2    -0.031    0.000   -0.031    0.000
+//       sub 3    -0.110   -0.410   -0.354   -0.265
+//     The SHIP's side held up: every trained ship is worse for the opening sub than the default ship. The SUB's side did not. Sub 1, trained against ship 0, does WORSE
+//     against it held out (-0.241 against -0.143): it overfitted the 12 seeds. Sub 2 learned to hide (it neither scores nor loses: about 0 everywhere). Sub 3 went back
+//     toward attacking. So the race goes round instead of climbing. The table is not transitive, no round's sub beats every ship, and the sub's training fitness (0.22, -0.05,
+//     0.17) is not its held-out score. Before reading anything into the rounds, the next run wants more seeds per round (as the sub's own second run did).
+"use strict";
+import * as D from "./subShipDuel.mjs";
+import * as HELM from "./shipHelm.mjs";
+import * as TA from "./subTactics.mjs";
+import * as AS from "./autopilotSub.mjs";
+import * as EV from "./subChargeEvasion.mjs";
+import * as CA from "./subConvoyAttack.mjs";
+import * as SH from "../physics/mechanics/surfaceShip.mjs";
+import { BOUNDS as SUB_BOUNDS, NAMES as SUB_NAMES, clampTheta as clampSub, makeSub, TRAINED_THETA } from "./subShipTrainedSub.mjs";
+
+export const SHIP_BOUNDS = Object.freeze({ pingEvery: [2, 20], dropRadius: [10, 80], runIn: [10, 200], huntEvadeTime: [0, 60], datumLife: [10, 120], hhWindow: [5, 60] });
+export const SHIP_NAMES = Object.freeze(Object.keys(SHIP_BOUNDS));
+export const SHIP_DEFAULT = Object.freeze(Object.fromEntries(SHIP_NAMES.map((k) => [k, HELM.HELM_DEFAULTS[k]])));
+export const SUBS = Object.freeze({ trained: () => makeSub(TRAINED_THETA), wary: () => EV.makeWary(TA.makeTactician()), "screen raider": () => CA.makeScreenRaider() });
+export const TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 1301 + i)), HOLDOUT = Object.freeze(Array.from({ length: 32 }, (_, i) => 1401 + i));
+export const CO_TRAIN = Object.freeze(Array.from({ length: 12 }, (_, i) => 1501 + i)), CO_HOLDOUT = Object.freeze(Array.from({ length: 24 }, (_, i) => 1601 + i));
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const unitOf = (B, names) => ({ to: (th) => names.map((k) => (th[k] - B[k][0]) / (B[k][1] - B[k][0])), from: (u) => Object.freeze(Object.fromEntries(names.map((k, i) => [k, B[k][0] + clamp(u[i], 0, 1) * (B[k][1] - B[k][0])]))) });
+export const clampShip = (th = {}) => Object.freeze(Object.fromEntries(SHIP_NAMES.map((k) => [k, clamp(Number.isFinite(th[k]) ? th[k] : SHIP_DEFAULT[k], ...SHIP_BOUNDS[k])])));
+
+/** The two fights' scenarios for a seed: the hedgehog corvette alone, and escorting a zigzagging freighter. */
+export const ALONE = (seed) => D.scenario(seed, { cls: "corvette", helm: "hedgehog" });
+export const ESCORT = (seed) => D.scenario(seed, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } });
+/** One duel of a sub (a maker) against the ship (a theta), in fight "alone" or "escort": { ship (value to the ship), sub (the sub's score) }. */
+export function duelOf(makeSubFn, shipTheta, fight, seed) {
+    const th = clampShip(shipTheta);
+    if (fight === "alone") { const sc = ALONE(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...th }) }), hp = SH.SHIP_CLASSES.corvette.hp;
+        return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp, sub: r.score }; }
+    const sc = ESCORT(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { escortHelm: HELM.makeHelm("hedgehog", { base: sc.escort.heading, station: sc.escort.station, ...th }) });
+    return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (400 - r.shipHp) / 400 - (r.winner === "sub" ? 1 : 0), sub: r.score };
+}
+/** The ship's fitness: the mean value to it over `subs` (name -> maker), both fights, `seeds`. */
+export function shipFitness(shipTheta, seeds, subs = SUBS) { let s = 0, n = 0; for (const mk of Object.values(subs)) for (const f of ["alone", "escort"]) for (const seed of seeds) { s += duelOf(mk, shipTheta, f, seed).ship; n++; } return s / n; }
+/** The sub's fitness: its mean score against the ship (a theta), both fights, `seeds`. */
+export function subFitness(subTheta, seeds, shipTheta) { let s = 0, n = 0; const mk = () => makeSub(subTheta); for (const f of ["alone", "escort"]) for (const seed of seeds) { s += duelOf(mk, shipTheta, f, seed).sub; n++; } return s / n; }
+/** A (1+1)-ES over `bounds` from `start`, maximising `fit(theta)`. */
+export function es({ bounds, names, start, fit, iterations = 40, seed = 3, sigma0 = 0.15, log = () => {} }) {
+    const U = unitOf(bounds, names), rnd = mulberry(seed >>> 0), gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); while (v === 0) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    let parent = U.to(start), best = fit(U.from(parent)), sigma = sigma0; const history = [best];
+    for (let it = 1; it <= iterations; it++) { const child = parent.map((x) => clamp(x + sigma * gauss(), 0, 1)), f = fit(U.from(child)); if (f > best) { parent = child; best = f; sigma = Math.min(0.5, sigma * 1.5); log(`  it ${it}: ${best.toFixed(4)}`); } else sigma = Math.max(0.01, sigma * 0.82); history.push(best); }
+    return { theta: U.from(parent), fitness: best, history };
+}
+/** Paired lead of B over A on held-out duels: { mean, z, n }. */
+export function paired(a, b) { const d = a.map((x, i) => b[i] - x), n = d.length, m = d.reduce((p, q) => p + q, 0) / n, sd = Math.sqrt(d.reduce((p, q) => p + (q - m) ** 2, 0) / (n - 1)); return { mean: m, z: sd > 0 ? m / (sd / Math.sqrt(n)) : NaN, n }; }
+/** The trained ship against the default, held out: per sub, per fight, the values; and the paired lead. */
+export function shipHoldout(theta, { seeds = HOLDOUT, subs = SUBS } = {}) {
+    const rows = []; for (const [name, mk] of Object.entries(subs)) for (const f of ["alone", "escort"]) for (const seed of seeds) rows.push({ sub: name, fight: f, seed, def: duelOf(mk, SHIP_DEFAULT, f, seed).ship, trained: duelOf(mk, theta, f, seed).ship });
+    const lead = paired(rows.map((r) => r.def), rows.map((r) => r.trained)), cells = {};
+    for (const r of rows) { const k = `${r.sub} / ${r.fight}`; const c = (cells[k] = cells[k] || { def: 0, trained: 0, n: 0 }); c.def += r.def; c.trained += r.trained; c.n++; }
+    for (const c of Object.values(cells)) { c.def /= c.n; c.trained /= c.n; }
+    return { seeds: [seeds[0], seeds[seeds.length - 1]], default: rows.reduce((a, r) => a + r.def, 0) / rows.length, trained: rows.reduce((a, r) => a + r.trained, 0) / rows.length, lead, cells };
+}
+/** CO-TRAINING: `rounds` of (the sub trained against the current ship, then the ship against the new sub); every round's pair kept. */
+export function coTrain({ rounds = 3, iterations = 25, seeds = CO_TRAIN, log = () => {} } = {}) {
+    let sub = clampSub(TRAINED_THETA), ship = SHIP_DEFAULT; const pairs = [{ round: 0, sub, ship }];
+    for (let r = 1; r <= rounds; r++) {
+        log(`round ${r}: the sub against the round-${r - 1} ship`); const s = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: sub, fit: (th) => subFitness(th, seeds, ship), iterations, seed: 100 + r, log }); sub = clampSub(s.theta);
+        log(`round ${r}: the ship against the round-${r} sub`); const h = es({ bounds: SHIP_BOUNDS, names: SHIP_NAMES, start: ship, fit: (th) => shipFitness(th, seeds, { sub: () => makeSub(sub) }), iterations, seed: 200 + r, log }); ship = clampShip(h.theta);
+        pairs.push({ round: r, sub, ship, subFit: s.fitness, shipFit: h.fitness });
+    }
+    return pairs;
+}
+/** Every round's sub against every round's ship, held out: the sub's mean score (rows: subs, columns: ships). */
+export function crossTable(pairs, { seeds = CO_HOLDOUT } = {}) { return pairs.map((p) => pairs.map((q) => subFitness(p.sub, seeds, q.ship))); }
+
+if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.test(process.argv[1] || "")) {
+    const rest = process.argv.slice(2), mode = rest[0], opt = (k, d) => { const i = rest.indexOf("--" + k); return i >= 0 ? rest[i + 1] : d; }, out = opt("out", null), fs = await import("node:fs");
+    if (mode === "ship") {
+        const iterations = Number(opt("iterations", 40));
+        console.log(`[subShipCoTrain ship] the hedgehog helm's ${SHIP_NAMES.length} numbers against ${Object.keys(SUBS).join(", ")}, alone and escorting, seeds ${TRAIN[0]}-${TRAIN.at(-1)}, ${iterations} steps`);
+        const t = es({ bounds: SHIP_BOUNDS, names: SHIP_NAMES, start: SHIP_DEFAULT, fit: (th) => shipFitness(th, TRAIN), iterations, log: (m) => console.log(m) }), h = shipHoldout(t.theta);
+        console.log(`trained ${JSON.stringify(t.theta)} (training ${t.history[0].toFixed(4)} -> ${t.fitness.toFixed(4)})`);
+        console.log(`HELD OUT ${h.seeds.join("-")}: default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}; lead ${h.lead.mean >= 0 ? "+" : ""}${h.lead.mean.toFixed(4)} (z ${Number.isFinite(h.lead.z) ? h.lead.z.toFixed(2) : "--"}, ${h.lead.n} paired duels)`);
+        for (const [k, c] of Object.entries(h.cells)) console.log(`  ${k.padEnd(26)} ${c.def.toFixed(3)} -> ${c.trained.toFixed(3)}`);
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs ship", iterations, train: [TRAIN[0], TRAIN.at(-1)], theta: t.theta, history: t.history, holdout: h }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    } else if (mode === "co") {
+        const rounds = Number(opt("rounds", 3)), iterations = Number(opt("iterations", 25));
+        console.log(`[subShipCoTrain co] ${rounds} rounds of ${iterations} steps each side, seeds ${CO_TRAIN[0]}-${CO_TRAIN.at(-1)}; the cross table on ${CO_HOLDOUT[0]}-${CO_HOLDOUT.at(-1)}`);
+        const pairs = coTrain({ rounds, iterations, log: (m) => console.log(m) }), table = crossTable(pairs);
+        console.log("HELD OUT: the sub's mean score, round-i sub (rows) against round-j ship (columns)");
+        console.log("        " + pairs.map((p) => `ship ${p.round}`.padStart(9)).join(""));
+        table.forEach((row, i) => console.log(`sub ${i}   ` + row.map((v) => v.toFixed(3).padStart(9)).join("")));
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs co", rounds, iterations, train: [CO_TRAIN[0], CO_TRAIN.at(-1)], holdout: [CO_HOLDOUT[0], CO_HOLDOUT.at(-1)], pairs, table }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    } else { console.error("subShipCoTrain: ship or co"); process.exit(2); }
+}

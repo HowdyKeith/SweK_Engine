@@ -76,6 +76,7 @@ const TOOLS = {
     lightingCost: () => import("../lightingCost.mjs"),
     takeSubShipArmsRace2: () => import("./takeSubShipArmsRace2.mjs"),   // 2026-11-29: the second sub-against-ship study, registered: the wary sub, the screen, the trained sub
     takeSubShipArmsRace: () => import("./takeSubShipArmsRace.mjs"),   // 2026-11-29: the sub-against-ship study, registered: the hedgehog against the knuckle, the raider against the screen
+    subShipCoTrain: () => import("../../brain/subShipCoTrain.mjs"),   // 2026-11-29: the hedgehog ship trained against the trained, wary and screen subs; and the sub and the ship trained in turn
     subShipTrainer: () => import("../../brain/subShipTrainer.mjs"),   // 2026-11-29: the sub, its numbers trained against the hunter, the hedgehog and the convoy, read on held-out seeds against the raider
     shipHelmTrainer: () => import("../../brain/shipHelmTrainer.mjs"),   // 2026-11-28: the ship's hunter helm, its numbers trained against the plain and the knuckling sub, read on held-out seeds
     subShipDuel: () => import("../../brain/subShipDuel.mjs"),   // 2026-11-28: the sub-against-ship arena, the hand tactician against each class and helm   // 2026-11-27: what the new lighting costs on the rig's card
