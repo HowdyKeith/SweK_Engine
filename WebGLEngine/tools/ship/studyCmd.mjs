@@ -74,6 +74,7 @@ const TOOLS = {
     denoiseKernelRound: () => import("../denoiseKernelRound.mjs"),
     denoiseLayers: () => import("../denoiseLayers.mjs"),
     lightingCost: () => import("../lightingCost.mjs"),
+    takeSubShipArmsRace3: () => import("./takeSubShipArmsRace3.mjs"),   // 2026-11-29: the third sub-against-ship study, registered: the trained hedgehog ship, the co-trained ships
     takeSubShipArmsRace2: () => import("./takeSubShipArmsRace2.mjs"),   // 2026-11-29: the second sub-against-ship study, registered: the wary sub, the screen, the trained sub
     takeSubShipArmsRace: () => import("./takeSubShipArmsRace.mjs"),   // 2026-11-29: the sub-against-ship study, registered: the hedgehog against the knuckle, the raider against the screen
     subShipCoTrain: () => import("../../brain/subShipCoTrain.mjs"),   // 2026-11-29: the hedgehog ship trained against the trained, wary and screen subs; and the sub and the ship trained in turn

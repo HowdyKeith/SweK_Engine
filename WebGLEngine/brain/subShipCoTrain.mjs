@@ -46,6 +46,8 @@ export const SHIP_DEFAULT = Object.freeze(Object.fromEntries(SHIP_NAMES.map((k) 
 export const SUBS = Object.freeze({ trained: () => makeSub(TRAINED_THETA), wary: () => EV.makeWary(TA.makeTactician()), "screen raider": () => CA.makeScreenRaider() });
 export const TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 1301 + i)), HOLDOUT = Object.freeze(Array.from({ length: 32 }, (_, i) => 1401 + i));
 export const CO_TRAIN = Object.freeze(Array.from({ length: 12 }, (_, i) => 1501 + i)), CO_HOLDOUT = Object.freeze(Array.from({ length: 24 }, (_, i) => 1601 + i));
+/** The hedgehog ship trained here (brain/shipHedgehogTrained.json's theta; the gate holds them equal). */
+export const HEDGEHOG_TRAINED = Object.freeze({"pingEvery": 3.3611566704355558, "dropRadius": 41.21967688188698, "runIn": 57.613121110871695, "huntEvadeTime": 37.93197624784777, "datumLife": 24.374199564814162, "hhWindow": 19.513168540012245});
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const unitOf = (B, names) => ({ to: (th) => names.map((k) => (th[k] - B[k][0]) / (B[k][1] - B[k][0])), from: (u) => Object.freeze(Object.fromEntries(names.map((k, i) => [k, B[k][0] + clamp(u[i], 0, 1) * (B[k][1] - B[k][0])]))) });
@@ -54,13 +56,13 @@ export const clampShip = (th = {}) => Object.freeze(Object.fromEntries(SHIP_NAME
 /** The two fights' scenarios for a seed: the hedgehog corvette alone, and escorting a zigzagging freighter. */
 export const ALONE = (seed) => D.scenario(seed, { cls: "corvette", helm: "hedgehog" });
 export const ESCORT = (seed) => D.scenario(seed, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } });
-/** One duel of a sub (a maker) against the ship (a theta), in fight "alone" or "escort": { ship (value to the ship), sub (the sub's score) }. */
+/** One duel of a sub (a maker) against the ship (a theta), in fight "alone" or "escort": { ship (value to the ship), sub (the sub's score), subSunk }. */
 export function duelOf(makeSubFn, shipTheta, fight, seed) {
     const th = clampShip(shipTheta);
     if (fight === "alone") { const sc = ALONE(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...th }) }), hp = SH.SHIP_CLASSES.corvette.hp;
-        return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp, sub: r.score }; }
+        return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp, sub: r.score, subSunk: r.subFate === "sunk" }; }
     const sc = ESCORT(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { escortHelm: HELM.makeHelm("hedgehog", { base: sc.escort.heading, station: sc.escort.station, ...th }) });
-    return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (400 - r.shipHp) / 400 - (r.winner === "sub" ? 1 : 0), sub: r.score };
+    return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (400 - r.shipHp) / 400 - (r.winner === "sub" ? 1 : 0), sub: r.score, subSunk: r.subFate === "sunk" };
 }
 /** The ship's fitness: the mean value to it over `subs` (name -> maker), both fights, `seeds`. */
 export function shipFitness(shipTheta, seeds, subs = SUBS) { let s = 0, n = 0; for (const mk of Object.values(subs)) for (const f of ["alone", "escort"]) for (const seed of seeds) { s += duelOf(mk, shipTheta, f, seed).ship; n++; } return s / n; }
