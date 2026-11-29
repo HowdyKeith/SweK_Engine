@@ -2843,6 +2843,10 @@ export const INSTRUMENTS = [
       measures: "against ace and perfect gunners in the rock field, does the navigation layer want cap 12 (Round D's), cap 20 (the space doctrine's Round 3) or no cap? R per preset by the exact sign test on (seed, kind) pairs; the doctrine flown and reported",
       key: "DEV (space seeds 5001-5030 x 4 kinds x ace and perfect) is checks only; HELD (5101-5220) is flown ONCE",
       gate: "tools/ship/rockNavStrongStudy-selfcheck.mjs" },
+    { id: "sub-depth-reconcile", page: "instrument-bench.html", name: "THE TWO DEPTH SERIES RECONCILED (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 16)", area: "brain",
+      measures: "series B's dive-under arm (subTerrain3dNav any+3d) flown on main's walls (subNav3d: keel wall, ridge, both) against main's depth schedule, and main's schedule flown on series B's seabed world against series B's arm: reached per kind with the paired difference, and the summed path ratio",
+      key: "DEV (16201-16212 x 3 kinds, 16301-16330) is checks only; HELD16A (16001-16040 x 3 kinds) and HELD16B (16101-16160) are flown ONCE",
+      gate: "tools/ship/subDepthReconcileStudy-selfcheck.mjs" },
 ];
 
 export const AREAS = [...new Set(INSTRUMENTS.map((i) => i.area))];
