@@ -837,3 +837,24 @@ The other half is the same, mirrored: 45-50 0.159 down to 85-90 0.038.
   - If a straight edge reads radially at 45 degrees and the disc does not, the curvature is the cause.
   - If the straight edge also reads 16 % off, the detector reads any oblique edge off its normal.
 - The backlog entry `fly-lplc2-looming-spared` stays open. The population waits.
+
+## Part 28. THE STRAIGHT-EDGE CHECK: LAYER 1'S DIRECTION ERROR ON AN EDGE MOVING ALONG ITS NORMAL (2026-11-29; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-29: "lets do the straight edge check next". Part 27 found layer 1 reads 13 % of a looming disc's motion as tangential, nearly radial on the axes and about 16 % off at every angle from 25 to 65 degrees. This asks whether that comes from the disc's CURVATURE or from how layer 1 reads ANY oblique edge.
+
+**THE MEASUREMENT (fixed now).**
+- **The stimulus:** Part 17's straight edge (`isoStimulus("edge", theta, phase)`): a dark half-plane whose edge moves along its own normal, in direction theta, at 20 degrees/s.
+  - It is run at theta = 0, 5, 10, ..., 90 degrees (19 directions), each at the four grid phases (0, 0.25, 0.5, 0.75 px).
+  - Scored, as in Part 17, on the frames with the edge within 15 degrees of the centre.
+- **Per pixel of the 30 degree field** (`fieldMask`), two sums, read as Parts 24 and 26 read motion:
+  - E = |m|;
+  - T = c_perp^2 / |m|, with c_perp the component of (dh, dv) ACROSS the edge's motion direction theta (for a straight edge the normal is the same everywhere: the counterpart of Part 26's tangential part).
+- **A direction's share** is T / E summed over its frames and phases.
+- **Compared with Part 27's disc profile** (`brain/lplc2TangentialProfile.json`): the disc's share in a bin is the share of the edge whose normal points that way, since a disc's normal is radial.
+
+**THE READING, fixed now.** Using the means over 25-65 degrees (the straight edge at theta = 25, 30, ..., 65; the disc in its bins 25-30 to 60-65):
+- **"THE CURVATURE"** iff the straight edge's mean share there is at most HALF the disc's, AND its share at theta = 45 is at most half the disc's in the 40-50 bins.
+- **"EVERY OBLIQUE EDGE"** iff the straight edge's mean share there is at least 0.75 of the disc's.
+- **Otherwise "IN BETWEEN".** The profile is reported in every case.
+
+**EXPECTATION:** "EVERY OBLIQUE EDGE", about 50 %; "THE CURVATURE", about 25 %; "IN BETWEEN", about 25 %. Part 27's missing dip at 45 degrees is the reason for the lean: whatever reads a disc's diagonal edge as off its normal is not something a straight diagonal edge obviously escapes.
