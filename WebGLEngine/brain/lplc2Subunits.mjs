@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 28 (its method written first): the straight-edge check -- directionSums (one frame's T = c_perp^2/|m| across a direction and E = |m| over a pixel set), edgeDirectionShare (Part 17's edge
+//   at theta and a phase, scored within 15 degrees, through layer 1) and readStraightEdge (the registered reading against Part 27's disc profile).
 // 2026-11-29 -- PART 26 (its method written first): the detector check -- tangentialBins (one frame's tangential energy T = c_t^2/|m| and energy E = |m| over the territories, by the pixel's angle folded into
 //   0-90 degrees in 5 degree bins), tangentialProfile (over a stimulus's frames through layer 1) and readProfile (the registered reading).
 // 2026-11-29 -- PART 24 (registered first): `tangential` { weight, territories } -- each arm inhibited by the TANGENTIAL part of the motion (perpendicular to the line from the cell's centre; |m| sin^2,
@@ -321,4 +323,28 @@ export function readProfile(p7, p1) {
     const between = mean([3, 4, 5, 12, 13, 14]), at = mean([0, 8, 9, 17]), share7 = share(p7, all), share1 = share(p1, all);
     const ratio = at > 0 ? between / at : Infinity, detector = ratio >= 2 && share1 <= share7 / 2;
     return { share7, share1, perBin, between, at, ratio, reading: detector ? "THE MISS IS THE DETECTOR'S" : "NOT SHOWN" };
+}
+
+/** PART 28: the straight-edge directions (0 to 90 by 5 degrees). */
+export const EDGE_THETAS = Object.freeze(Array.from({ length: 19 }, (_, k) => 5 * k));
+/** One frame's sums across a direction theta (degrees): T = c_perp^2 / |m|, c_perp the component of (dh, dv) perpendicular to theta; E = |m|; over the pixel indices `idx`. Adds into `acc` { T, E }. */
+export function directionSums(dh, dv, idx, theta, acc = { T: 0, E: 0 }) {
+    const a = (theta * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
+    for (const i of idx) { const m = Math.hypot(dh[i], dv[i]); if (!(m > 0)) continue; const c = dv[i] * ux - dh[i] * uy; acc.T += (c * c) / m; acc.E += m; }
+    return acc;
+}
+/** Part 17's straight edge at theta and a phase through layer 1, the frames with the edge within ISOTROPY.scoreWithin of the centre, summed over the 30 degree field: { T, E }. */
+export function edgeDirectionShare(theta, phase = 0) {
+    const { frames, d } = isoStimulus("edge", theta, phase), field = fieldMask().idx, acc = { T: 0, E: 0 };
+    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
+    for (let k = 0; k < frames.length; k++) { const r = m.step(frames[k]); if (r.maps && d[k] !== null && Math.abs(d[k]) <= ISOTROPY.scoreWithin) directionSums(r.maps.dh, r.maps.dv, field, theta, acc); }
+    return acc;
+}
+/** PART 28'S READING: the straight edge's shares by theta ({ [theta]: { T, E } } summed over phases) against Part 27's disc profile ({ T, E } by 5 degree bin): the 25-65 means, the 45 degree comparison, the reading. */
+export function readStraightEdge(byTheta, disc) {
+    const share = (x) => (x.E > 0 ? x.T / x.E : 0), edge = EDGE_THETAS.map((t) => share(byTheta[t])), discBin = disc.T.map((t, b) => (disc.E[b] > 0 ? t / disc.E[b] : 0));
+    const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const edgeMid = mean([25, 30, 35, 40, 45, 50, 55, 60, 65].map((t) => edge[t / 5])), discMid = mean([5, 6, 7, 8, 9, 10, 11, 12].map((b) => discBin[b])), edge45 = edge[9], disc45 = mean([discBin[8], discBin[9]]);
+    const reading = edgeMid <= discMid / 2 && edge45 <= disc45 / 2 ? "THE CURVATURE" : edgeMid >= 0.75 * discMid ? "EVERY OBLIQUE EDGE" : "IN BETWEEN";
+    return { edge, discBin, edgeMid, discMid, edge45, disc45, reading };
 }

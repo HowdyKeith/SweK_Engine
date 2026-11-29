@@ -26,6 +26,8 @@
 // 2026-11-29 -- PART 22 (section 13 and section 10's round 22 rows): 9 mutants, EVERY ONE RED BY NAME on the first pass: X1 the weight 2/3 1 | X2 the off-axis read as the along component 2 | X3 one sign
 //   only 1 | X4 the component, not sin^2 1 | X5 the off-axis term added 2 | X6 respond dropping offAxis 1 | X7 the y arms read across with dv 2 | X8 --read before the file exists not refused 1 |
 //   X9 iTrace without the off-axis term 1.
+// 2026-11-29 -- PART 28 (section 16 and section 10's round 28 rows): 7 mutants, EVERY ONE RED BY NAME on the first pass: R1 the along component summed as T 1 | R2 T as the plain component 1 | R3 the curvature
+//   test without its 45 degree clause 1 | R4 every oblique edge at 0.5 1 | R5 the disc's middle bins shifted 1 | R6 the directions by 10 2 | R7 --read before the file exists 1.
 // 2026-11-29 -- PART 26 (section 15 and section 10's round 26 rows): 8 mutants: Q1 the angle not folded 1 | Q2 the radial part summed as T 1 | Q3 T as the plain component | Q4 the ratio at 1.5 1 | Q5 the S1
 //   control dropped 1 | Q6 the between bins shifted 1 | Q7 --read before the file exists 1 | Q8 E counted only where T is 1. FIRST PASS: Q3 went 0 red -- the fixtures were purely radial or purely tangential,
 //   where |c_t| and c_t^2/|m| agree; a 45 degree fixture was added (T = E / 2), then Q3 1 red.
@@ -237,6 +239,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
     ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
         && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
+    const ex28 = fs.existsSync(path.join(ENG, "brain", "lplc2StraightEdge.json")), dry28 = run("--round", "28"), again28 = ex28 ? run("--round", "28", "--write") : run("--round", "28", "--read");
+    ok("round 28 (the straight-edge check): the dry run names brain/lplc2StraightEdge.json; " + (ex28 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry28.status === 0 && /lplc2StraightEdge\.json/.test(dry28.stdout)
+        && again28.status === 2 && (ex28 ? /REFUSED/.test(again28.stderr) : /does not exist/.test(again28.stderr)), J([dry28.status, again28.status]));
     const ex26 = fs.existsSync(path.join(ENG, "brain", "lplc2TangentialProfile.json")), dry26 = run("--round", "26"), again26 = ex26 ? run("--round", "26", "--write") : run("--round", "26", "--read");
     ok("round 26 (the detector check): the dry run names brain/lplc2TangentialProfile.json; " + (ex26 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry26.status === 0 && /lplc2TangentialProfile\.json/.test(dry26.stdout)
         && again26.status === 2 && (ex26 ? /REFUSED/.test(again26.stderr) : /does not exist/.test(again26.stderr)), J([dry26.status, again26.status]));
@@ -384,6 +389,23 @@ guarded("section 15", () => {
         [det.reading, flat.reading, ctrl.reading].join(" / "));
     const still = Array.from({ length: 30 }, () => L.draw(() => false)), sp = L.tangentialProfile(still, T);
     ok("tangentialProfile over still frames reads nothing (no motion, no energy)", sum(sp.T) === 0 && sum(sp.E) === 0);
+});
+
+sec("16. PART 28 (the straight-edge check): the direction sums and the reading, on hand-made maps and fixtures (no registered stimulus)");
+guarded("section 16", () => {
+    ok("the directions: 0 to 90 by 5 degrees (19)", L.EDGE_THETAS.length === 19 && L.EDGE_THETAS[0] === 0 && L.EDGE_THETAS[18] === 90 && L.EDGE_THETAS[9] === 45 && Object.isFrozen(L.EDGE_THETAS));
+    const n = 8100, idx = [10, 20, 30], mk = (vx, vy) => { const a = new Float64Array(n), b = new Float64Array(n); for (const i of idx) { a[i] = vx; b[i] = vy; } return [a, b]; };
+    const c30 = Math.cos(Math.PI / 6), s30 = Math.sin(Math.PI / 6);
+    const along = L.directionSums(...mk(2 * c30, 2 * s30), idx, 30), across = L.directionSums(...mk(-2 * s30, 2 * c30), idx, 30), back = L.directionSums(...mk(2 * s30, -2 * c30), idx, 30);
+    const c75 = Math.cos(75 * Math.PI / 180), s75 = Math.sin(75 * Math.PI / 180), obl = L.directionSums(...mk(2 * c75, 2 * s75), idx, 30);
+    ok("!! directionSums: motion ALONG theta = 30 gives T = 0; ACROSS it, either way, T = E; at 45 degrees to it T = E / 2 (|m| sin^2, not the plain component); E is |m| summed", along.T < 1e-12 && Math.abs(along.E - 6) < 1e-12
+        && Math.abs(across.T - 6) < 1e-12 && Math.abs(back.T - 6) < 1e-12 && Math.abs(obl.T - 3) < 1e-9, J({ along: along.T, across: across.T, obl: obl.T }));
+    const byTheta = (mid, at45) => Object.fromEntries(L.EDGE_THETAS.map((t) => [t, { T: t === 45 ? at45 : t >= 25 && t <= 65 ? mid : 0.01, E: 1 }]));
+    const disc = { T: Array.from({ length: 18 }, (_, b) => (b >= 5 && b <= 12 ? 0.16 : 0.04)), E: new Array(18).fill(1) };
+    const curv = L.readStraightEdge(byTheta(0.08, 0.08), disc), every = L.readStraightEdge(byTheta(0.12, 0.12), disc), mid = L.readStraightEdge(byTheta(0.1, 0.1), disc), no45 = L.readStraightEdge(byTheta(0.07, 0.09), disc);
+    ok("!! readStraightEdge: THE CURVATURE needs the 25-65 mean AND the 45 degree share at most half the disc's; EVERY OBLIQUE EDGE needs the mean at 0.75 of it or more; else IN BETWEEN",
+        curv.reading === "THE CURVATURE" && every.reading === "EVERY OBLIQUE EDGE" && mid.reading === "IN BETWEEN" && no45.reading === "IN BETWEEN" && Math.abs(curv.discMid - 0.16) < 1e-12 && Math.abs(curv.disc45 - 0.16) < 1e-12,
+        [curv.reading, every.reading, mid.reading, no45.reading].join(" / "));
 });
 
 finished = true;
