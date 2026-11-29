@@ -1521,3 +1521,52 @@ Checks 1 and 3 ran before any HELD88 flight, and all four passed: the reference 
 - Which arm is better in general: each was built for its own world.
 - Anything about a sensed seabed or keel: both worlds are exact.
 - Anything about the fleet rounds: they are the next part of this entry.
+
+## RESULT OF FOLLOW-UP 16 [SERIES B] (2026-11-29; `node tools/ship/subDepthReconcileCmd.mjs held`, HELD16A = seeds 16001-16040 of main's three kinds, HELD16B = seeds 16101-16160 of hard-islands over terrainFor(seed); committed unread at `435a631cc`, then read ONCE; `brain/rig-results/sub-depth-reconcile/`)
+
+**Before the read:**
+- The module's new options, the study, its command and its gate were sabotaged (13 mutants; D2, D5 and D13 went 0 red on the first pass and red after row 4 was strengthened; logged in the gate's header).
+- DEV (132 flights) passed its checks and was committed before HELD.
+- Said plainly: the gate's own fixture, main's old DEV seed 1 (keel wall, outside every set of this round), showed series B's arm colliding on the curtain before HELD was flown. The registration was already committed and nothing in it moved.
+
+**THE CHECKS: PASS.** The readings are weighed.
+
+| world | kind | main's `any+vertical` | series B's `any+3d` | main only / B only | Q1 |
+|---|---|---|---|---|---|
+| main's | keel wall | 40 reached | 29 reached, 11 collided | 11 / 0 | FALLS SHORT |
+| main's | ridge | 40 reached | 26 reached, 14 grounded | 14 / 0 | FALLS SHORT |
+| main's | both | 40 reached | 21 reached, 15 grounded, 4 collided | 19 / 0 | FALLS SHORT |
+| series B's | hard-islands | 60 reached | 57 reached, 3 collided | - | - |
+
+On series B's world, over the 57 seeds both reach, the summed path of main's arm over series B's is **1.0409**.
+
+**Q1: SERIES B'S ARM DOES NOT CROSS MAIN'S WALLS.**
+**Q2: MAIN'S SCHEDULE MISSES SERIES B'S SHORTCUT** (4.1 % longer, past the 1.02 line).
+
+**Against the expectations (written first):**
+- keel wall MATCHES, about 75: NO;
+- ridge MATCHES, about 30: NO;
+- both MATCHES, about 25: NO;
+- the reading "IN PART", about 60: NO; "CROSSES", about 20: NO; "NOT", about 20: YES;
+- Q2 MISSES THE SHORTCUT, about 85: YES.
+
+**What it says -- the two depth results, reconciled.** They never contradicted each other. Each arm is right for the world it was built on, and each fails in the other's world the way its design says it would.
+- **Series B's dive-under arm cannot be trusted with walls it MUST cross.**
+  - On the ridge it grounds in 14 of 40, read (b) of the registration: it looks for the floor only 20 m ahead and keeps 10 m above it at a 1 m/s climb, so a crest 18-30 m deep from a deep floor arrives faster than it can rise.
+  - On the keel curtain it collides in 11 of 40, all while diving (the failed flights dove about 750-820 ticks, the arrivals a median 1,291).
+  - The cause of those collisions was NOT bisected. The likely place is read (c): it treats the curtain berg by berg, each seen 90 m ahead or within 20 m, so it may not be deep enough at the curtain, or may release the depth between bergs.
+  - Main's schedule, which plans the whole wall from the map, crosses all 120.
+- **Main's schedule never dives on series B's world,** where no wall forces it: it is the plain plan there, as read (a) said, and flies 4 % farther than series B's arm. That is HELD11's 4 % gain, reproduced.
+- **But it reaches all 60, where series B's arm reaches 57** (3 collisions). This is NOT a registered reading and nothing is tested by it. It suggests diving under a berg carries a collision risk the plain plan does not, which HELD11 (59 and 59) did not show.
+
+**What it does not say.**
+- Which arm a real vessel should fly: both worlds are exact maps.
+- Why the curtain collisions happen: no trace was bisected.
+- Whether a longer sonar look-ahead fixes the ridge: none was flown.
+
+**What it leaves.**
+- The depth part of `nav-series-reconcile` is DONE: there is no contradiction, and the measured boundary of each arm is recorded.
+- Two follow-ons, if wanted:
+  - (1) series B's arm with the floor seen far enough ahead for its climb, re-flown on the ridge;
+  - (2) the curtain collisions bisected from their traces.
+- The fleet part of the entry is still open.
