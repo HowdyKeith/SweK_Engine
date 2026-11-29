@@ -1017,3 +1017,33 @@ All in reach: D 0.421 / L 0.512 hits a second under ace, 0.545 / 0.664 under per
 - In the middle and outer bands the two are flown and hit alike.
 - **A variant worth surveying next:** the lane's path, but at the doctrine's run-in speed inside 300, or the doctrine's sprint taken over once a lane fighter is inside 300 with a clear line. Its bar is to be fixed before it is flown.
 - Not tested here: why the layer is slower there. Its aim points within the lane's goal zone are the likely place.
+
+## THE RUN-IN SPRINT SURVEY (2026-11-29; backlog `rock-nav-gun-exposure`): written before it is flown
+
+Keith, 2026-11-29: "lets do the run-in sprint survey next". The band check put the layer's extra hits in 220-300, where it runs in 8 % slower than the doctrine.
+
+**The likely cause, read from `brain/spaceNav.mjs` (not measured):**
+- Outside the strafe range the layer steers at a fixed aim point with zero velocity (`AP.decide(body, { pos: aim, vel: [0, 0, 0] })`), so the autopilot closes on it as on a point to stop at.
+- The doctrine steers at the ship and sprints.
+- Inside 220 the layer already hands every fighter back to the doctrine.
+
+**SEEDS.** Throwaway space seeds 9990145-9990156 (12 x 4 kinds), under ace and perfect, 24 rocks. They are in no set and spent here. The prototype is scratch.
+
+**ARMS.**
+- **D:** the doctrine.
+- **L:** the lane layer as shipped.
+- **S300 and S400:** L, but a fighter within 300 (or 400) of the ship whose straight line to the ship is clear of the field's blocked cells (`lineClear`, the lane's own test) is handed to the doctrine early. The lane still brings it to a clear line; the doctrine's sprint takes the run-in.
+
+**MEASURES, per arm and preset:**
+- mean R;
+- shot before arriving;
+- rock strikes before and after arriving;
+- arrived;
+- hits a second and mean speed in 220-300.
+
+**THE BAR, fixed now.** A round is registered only for a variant that, under BOTH presets, does all three:
+- has at least 10 % fewer fighters shot before arriving than L;
+- keeps the layer's rock gain: all rock strikes at most half of D's;
+- has a mean R at least L's.
+
+Otherwise no round.
