@@ -872,3 +872,38 @@ Keith, 2026-11-29: "do item 1". Round G found that against strong gunners the la
 - and has a mean R at least L's under both.
 
 Otherwise no round is registered, and the survey says what the guns' exposure is.
+
+## THE GUN-EXPOSURE SURVEY, RESULT (2026-11-29): THE BAR IS NOT MET; NO ROUND IS REGISTERED
+
+There were 384 fights (12 seeds x 4 kinds x 2 presets x 4 arms; throwaway seeds 9990109-9990120, now spent). The prototype was scratch.
+
+| preset | arm | mean R | R > 0 | shot before arriving | arrived | rock strikes before arriving | seconds in reach a fighter | seats bearing |
+|---|---|---|---|---|---|---|---|---|
+| ace | D | 10.50 | 12/48 | 168 | 184 | 32 | 12.60 | 6.01 |
+| ace | L | 3.75 | 6/48 | 239 | 144 | 1 | 13.44 | 5.99 |
+| ace | LG2 | 4.13 | 4/48 | 229 | 153 | 2 | 13.53 | 5.96 |
+| ace | LG8 | 4.50 | 5/48 | 230 | 153 | 1 | 13.60 | 5.95 |
+| perfect | D | 3.00 | 4/48 | 221 | 133 | 30 | 11.79 | 5.99 |
+| perfect | L | 1.13 | 2/48 | 309 | 75 | 0 | 12.43 | 5.98 |
+| perfect | LG2 | 5.63 | 2/48 | 302 | 82 | 0 | 12.47 | 5.96 |
+| perfect | LG8 | 3.38 | 2/48 | 300 | 84 | 0 | 12.54 | 5.96 |
+
+**Against the bar** (at least 10 % fewer shot before arriving than L under both presets, and R at least L's):
+- **LG2:** 4.2 % fewer under ace, 2.3 % under perfect.
+- **LG8:** 3.8 % fewer under ace, 2.9 % under perfect.
+
+**Neither is close, so no round is registered.** The R columns are 48 fights each and mostly zeros; they are not read.
+
+**What the survey says.**
+- **Weighting the lane by the seats that bear on it barely moves the route.**
+  - A fighter in reach has about 6 of the 13 seats on it whatever the arm (5.95 to 6.01).
+  - The fight kinds bring the fighters in near the ship's equator, where the flank mounts, both deck and keel mounts and the main turrets all bear.
+  - The sector below the keel, which the main turrets cannot reach, costs more path to get into than it saves.
+- **The layer's extra losses are not mostly extra time under the guns.**
+  - A layer fighter spends 13.4 s in reach under ace against the doctrine's 12.6 s: 7 % more.
+  - But it is lost before arriving far more often: 240 (shot or struck) against 200 under ace (20 % more), and 309 against 251 under perfect (23 % more).
+  - So the guns hit a layer fighter more often per second in reach.
+- **One reading, NOT tested here:** the lane sends each fighter on a straight, steady run toward a clear-line goal, which a leading gunner tracks well; the doctrine's approach may not be so steady.
+  - That is the next thing to measure: hits per second in reach, and the fighters' heading and speed changes while in reach, under both arms.
+
+**Status:** backlog `rock-nav-gun-exposure` stays OPEN, with the survey's answer and that measurement as its next step.
