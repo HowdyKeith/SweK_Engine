@@ -14,6 +14,8 @@
 //   4  IT IS DRAWN     hiding the ship, then the sub, changes the pixels where each is projected (each is on screen, not only in the scene graph); the HUD shows the row's hit points
 //   5  THE PICKERS     choosing another class, helm and seed reruns node's duel for them, and the ship drawn is that class's
 //   6  THE CONVOY      (2026-11-28) &escort and &sub: a convoy with the knuckling sub is node's duel, the escort drawn at its trace row, the HUD showing it
+//   8  DEFAULTS      (2026-11-29) the page opens on the study's verdicts (the hedgehog helm; the raider with an escort); a hedgehog salvo is drawn where the trace has it
+//   9  PLAY          ?play=sub / ?play=ship: the keys turn, dive, fire, roll a charge and throw a salvo, and the AI flies the other side
 //   7  AT NIGHT        ?lights=1: a searchlight from each ship, a light at a blast while its flash lasts (none before), and the lamps only add light
 //
 // SABOTAGE LOG: see the bottom of this file.
@@ -164,6 +166,43 @@ await section(async () => {
     await p2.close();
 });
 
+console.log("8. THE STUDY'S DEFAULTS, AND THE HEDGEHOG DRAWN");
+await section(async () => {
+    const p3 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e3 = []; p3.on("pageerror", (e) => e3.push(e.message));
+    await p3.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?pause=1`); await p3.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const plain = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
+    await p3.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?escort=corvette&pause=1`); await p3.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const escorted = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
+    ok("!! THE PAGE OPENS ON THE STUDY'S VERDICTS (tools/ship/takeSubShipArmsRace.mjs): the hedgehog helm; and with an escort and no sub named, the raider", plain.helm === "hedgehog" && plain.sub === "plain" && escorted.helm === "hedgehog" && escorted.sub === "raider", JSON.stringify({ plain, escorted }));
+    const hh = await p3.evaluate(() => { const h = window.__subShip; h.pick({ cls: "corvette", helm: "hedgehog", seed: 1, escort: "none", sub: "knuckle" }); const ev = h.run.r.events.find((e) => e.type === "hedgehog"); if (!ev) return null;
+        const row = h.at(ev.tick / 30 + 1.0), shown = h.pools.bombs.filter((m) => m.visible); return { n: (row.bombs || []).length, shown: shown.length, at: (row.bombs || []).every((b) => shown.some((m) => m.userData.id === b.id && Math.abs(m.position.x - b.x) < 1e-3 && Math.abs(m.position.y + b.depth) < 1e-3 && Math.abs(m.position.z - b.y) < 1e-3)) }; });
+    ok("!! A HEDGEHOG SALVO IS DRAWN: a second after it is thrown, one mesh at each sinking bomb of the trace row", hh && hh.n > 0 && hh.shown === hh.n && hh.at && e3.length === 0, JSON.stringify(hh));
+    await p3.close();
+});
+
+console.log("9. PLAY (?play=sub, ?play=ship: the keys at the controls of one side)");
+await section(async () => {
+    const res = {};
+    for (const who of ["sub", "ship"]) {
+        const p4 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e4 = []; p4.on("pageerror", (e) => e4.push(e.message));
+        await p4.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=corvette&seed=2&play=${who}&pause=1`); await p4.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+        const hd = (r) => (who === "sub" ? r.sub.heading : r.ship.heading), r0 = await p4.evaluate(() => window.__subShip.advance(2));
+        const quiet = await p4.evaluate(() => window.__subShip.advance(4));
+        await p4.keyboard.down("d"); const r1 = await p4.evaluate(() => window.__subShip.advance(6)); await p4.keyboard.up("d");
+        await p4.keyboard.down("a"); const r2 = await p4.evaluate(() => window.__subShip.advance(6)); await p4.keyboard.up("a");
+        let deeper = null; if (who === "sub") { const d0 = (await p4.evaluate(() => window.__subShip.advance(0.5))).sub.depth; await p4.keyboard.down("s"); const d1 = (await p4.evaluate(() => window.__subShip.advance(10))).sub.depth; await p4.keyboard.up("s"); deeper = d1 - d0; }
+        const before = await p4.evaluate(() => window.__subShip.run.events.map((e) => e.type));
+        await p4.keyboard.press(" "); if (who === "ship") await p4.keyboard.press("h");
+        const after = await p4.evaluate(() => { window.__subShip.advance(1); return window.__subShip.run.events.map((e) => e.type); });
+        const count = (list, t) => list.filter((x) => x === t).length;
+        res[who] = { right: hd(r1) - hd(quiet), left: hd(r2) - hd(r1), deeper, fired: count(after, "fire") - count(before, "fire"), drop: count(after, "drop") - count(before, "drop"), hh: count(after, "hedgehog") - count(before, "hedgehog"), errs: e4.length, keysShown: await p4.evaluate(() => !document.getElementById("keys").hidden), aiOther: await p4.evaluate((w) => window.__subShip.run.events.some((e) => (w === "sub" ? e.type === "shipPing" : e.type === "ping" || e.type === "fire")), who) };
+        await p4.close();
+    }
+    const S1 = res.sub, S2 = res.ship;
+    ok("!! AS THE SUB: D turns it to starboard (its heading grows), A back to port, S takes it deeper, Space fires one torpedo; the ship is flown by its AI; the keys are shown", S1.right > 0.1 && S1.left < -0.1 && S1.deeper > 1 && S1.fired === 1 && S1.aiOther && S1.keysShown && S1.errs === 0, JSON.stringify(S1));
+    ok("!! AS THE SHIP: D and A turn it, Space rolls one charge, H throws one hedgehog salvo; the sub is flown by its AI", S2.right > 0.1 && S2.left < -0.1 && S2.drop === 1 && S2.hh === 1 && S2.aiOther && S2.keysShown && S2.errs === 0, JSON.stringify(S2));
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -174,3 +213,5 @@ process.exit(fails === 0 ? 0 : 1);
 // a HUD showing the class's full hit points was GREEN (read at 100 s, before any hit) -- now read after the first hit.
 // SABOTAGE LOG (2026-11-28, the convoy, the knuckle and the night): 8 mutants. ALL 8 RED -- the escort left out of the duel, the knuckle not applied, the escort drawn at the
 // target, no searchlights, a blast's light always on, a blast's light misplaced, the materials not lit by the clusters, the lamp below the hull.
+// SABOTAGE LOG (2026-11-29, play, the study's defaults, the hedgehog drawn): 9 mutants. ALL 9 RED -- the sub and the ship turning backwards, W diving, firing at every look,
+// H ignored, the AI flying the player's sub, the helm defaulting to the hunter, no raider default with an escort, the bombs not drawn.

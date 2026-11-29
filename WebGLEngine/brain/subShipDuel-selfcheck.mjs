@@ -105,6 +105,12 @@ console.log("6. THE HEDGEHOG (physics/mechanics/hedgehog.mjs: thrown ahead, cont
     const trA = [], trB = []; fly("hedgehog", true, hh.findIndex((q) => q.salvos > 0) + 1, trA); fly("hunter", true, 1, trB);
     ok("!! THE TRACE CARRIES THE BOMBS ONLY IN A DUEL THAT THREW THEM (a duel without is traced as it always was)", trA.some((r) => r.bombs && r.bombs.length > 0) && trB.every((r) => !("bombs" in r)));
 }
+console.log("7. THE STEPPER (createDuel: what a page that plays it live steps)");
+{
+    const sc = D.scenario(5, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } }), trA = [], trB = [];
+    const a = D.duel(side(), sc, { trace: trA }), d = D.createDuel(side(), sc, { trace: trB }); let n = 0, ticks = []; while (d.step()) { n++; if (n === 100) ticks.push(d.tick, d.events.length, d.sub.alive); } const b = d.result();
+    ok("!! STEPPED BY HAND, THE DUEL IS duel()'S: the same result, events and trace; done once over; live state readable mid-duel (tick 100, the events so far)", JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(trA) === JSON.stringify(trB) && d.done && d.step() === false && ticks[0] === 100 && ticks[2] === true, `${b.ticks} ticks, ${b.events.length} events`);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

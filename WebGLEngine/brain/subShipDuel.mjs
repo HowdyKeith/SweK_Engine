@@ -59,7 +59,7 @@ export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = nu
  *  With a convoy (sc.escort), the ship is the TARGET -- the duel ends when it or the sub is sunk -- and the escort sails as a second ship (id SHIP_ID + 1): the return adds
  *  `ships` (each one's id, role, class, helm, hit points, charges dropped), events of a ship name it (`ship`), and the trace adds `ships`. `helm` replaces the TARGET's helm;
  *  `escortHelm` the escort's. A single ship's duel is what it always was, event for event (its sonar channels are the ones it always had). */
-export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel(), helm = null, escortHelm = null, trace = null } = {}) {
+export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel(), helm = null, escortHelm = null, trace = null } = {}) {
     const total = Math.round(seconds / dt), seed = sc.seed, events = [], multi = !!sc.escort;
     let sub = { id: 1, state: S.createState({ depth: sc.sub.depth, pos: [0, 0, -sc.sub.depth], speed: sc.sub.speed, heading: sc.sub.heading, model }), tactics: side.tactics, pilot: side.pilot || AS.pilot(), alive: true, fate: null, hp: SUB_HP, ammo: AMMO, cooldown: 0, echoes: [], pings: [], target: null, fired: 0, hits: 0 };
     const mk = (k, id, role, cls, helmKind, spec, decide, station) => { const st = SH.createShip({ cls, pos: spec.pos, heading: spec.heading, speed: spec.speed });
@@ -69,7 +69,10 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
     const tgt = ships[0], ch = (k, c) => (k === 0 ? c : c + 1000 * k), tag = (sh, e) => (multi ? { ...e, ship: sh.id } : e);
     const torps = [], charges = [], bombs = []; let nextTorp = 1, flown = 0, nextCharge = 1, taken = 0, dropped = 0, nextSalvo = 1;
     const subPlat = () => K.platformOf(sub.state), att = () => S.attitude(sub.state);
-    for (let tick = 0; tick < total; tick++) {
+    let tick = 0, over = false;
+    /** One tick of the duel; false once it is over (a side sunk, or the time up). */
+    function step() {
+        if (over || tick >= total) { over = true; return false; }
         // ---- the sub's look ----
         if (sub.alive && tick % LOOK_EVERY === 0) {
             const a = att(), me = subPlat(), contacts = [];
@@ -144,8 +147,11 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
             if (multi) row.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, alive: sh.alive }));
             trace.push(row);
         }
-        if (!sub.alive || !tgt.alive) break;
+        tick++;
+        if (!sub.alive || !tgt.alive || tick >= total) over = true;
+        return !over;
     }
+    function result() {
     const C = tgt.C, ship = tgt.st, dealt = C.hp - ship.hp, sunk = !tgt.alive, lost = !sub.alive;
     // a convoy's escort: half credit for what the sub does to it (the target is the object); nothing else changes in the score
     const escortDealt = multi ? ships.slice(1).reduce((a, sh) => a + 0.5 * (sh.C.hp - sh.st.hp) / sh.C.hp, 0) : 0;
@@ -155,6 +161,16 @@ export function duel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel()
     if (multi) out.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, helm: sh.helm, hp: sh.st.hp, alive: sh.alive, dropped: sh.dropped, salvos: sh.fired }));
     out.salvos = ships.reduce((a, sh) => a + sh.fired, 0); out.bombHits = events.filter((e) => e.type === "bombHit").length;
     return out;
+    }
+    // the live state, for a page that steps the duel itself (sub-vs-ship3d.html's player): the sub's and the ships' current states, the weapons in the water, the events so far
+    return { step, result, get done() { return over; }, get tick() { return tick; }, total, dt, events, ships, torps, charges, bombs, get sub() { return sub; } };
+}
+
+/** One duel to its end (createDuel stepped until it is over). */
+export function duel(side, sc, opts = {}) {
+    const d = createDuel(side, sc, opts);
+    while (d.step());
+    return d.result();
 }
 
 // ---- the command line: node brain/subShipDuel.mjs [--seeds 8] [--cls freighter,corvette,destroyer] [--helm steady,zigzag,evade] [--sub knuckle] [--escort corvette:hunter] (or node tools/ship/studyCmd.mjs subShipDuel ...) ----
