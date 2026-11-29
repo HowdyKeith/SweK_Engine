@@ -1095,3 +1095,32 @@ Keith, 2026-11-29: "lets do the speed and angle at 400 and 300 measurement next"
 - **"LOST TO THE TURNS":** at 400 or at 300, L's angle exceeds D's by at least 5 degrees AND L's closing speed is at least 5 % below D's.
 - **"NEVER GAINED":** at 400, L's angle is within 5 degrees of D's but its speed is at least 5 % below D's.
 - **Otherwise, the numbers are reported and the cause left open.**
+
+## THE SPEED-AND-ANGLE MEASUREMENT, RESULT (2026-11-29): LOST TO THE TURNS -- THE LAYER RUNS IN ABOUT 25 DEGREES OFF THE SHIP
+
+There were 192 fights (12 seeds x 4 kinds x 2 presets x 2 arms; throwaway seeds 9990157-9990168, now spent). The prototype was scratch.
+
+| preset | arm | at 400: speed / angle / closing | at 300: speed / angle / closing | path flown per 100 units closed, 400 to 300 |
+|---|---|---|---|---|
+| ace | D | 13.56 / 7.3 deg / 13.44 | 22.73 / 10.6 deg / 22.34 | 1.011 |
+| ace | L | 13.78 / 17.1 deg / 13.03 | 21.92 / 24.9 deg / 19.58 | 1.088 |
+| perfect | D | 13.56 / 7.3 deg / 13.44 | 22.97 / 10.6 deg / 22.58 | 1.011 |
+| perfect | L | 13.78 / 17.1 deg / 13.03 | 22.38 / 25.5 deg / 19.93 | 1.091 |
+
+- The fighters start 423 out on the mean (351 the nearest), so 242 of 384 cross 400.
+- The 400 figures are the same under both presets: nothing is fired at them before 400 (the hits measurement found no hit beyond 600, and these crossings come first).
+- At 300 the counts are D 308 / L 300 (ace) and D 269 / L 255 (perfect).
+
+**THE READING (fixed first): LOST TO THE TURNS, at 300, under both presets.**
+- At 300, L's angle exceeds D's by 14.3 degrees (ace) and 14.9 (perfect).
+- L's closing speed is 12.4 % and 11.7 % below D's.
+- At 400 the angle already differs by 9.8 degrees, but the closing speed only by 3.1 %. **"NEVER GAINED" fails:** at 400 the layer is no slower; it is in fact 1.6 % faster.
+
+**What it says.**
+- **The layer loses almost nothing in raw speed; it loses direction.**
+  - Its fighters come in about 25 degrees off the line to the ship, against the doctrine's 10.
+  - So they close 12 % slower and fly 9 % more path between 400 and 300 (1.09 against 1.01).
+  - That fits the bands result: the extra time and extra hits are in the run-in.
+- **Why, read from the design (not measured):** the lane goal is any cell within 220 with a clear line to the ship, reached by the shortest path from where the fighter is. So the lane steers each fighter to the NEAREST such cell, usually off to one side of the ship rather than straight at it.
+- **The sprint survey's hand-back came too late to fix that:** by 300-400 the fighter is already flying across, and the doctrine has no room to turn it in.
+- **The variant this points to, for a survey with its bar fixed first:** hand the fighter to the doctrine whenever its straight line to the ship is clear of the field's blocked cells, at any range. The layer then steers only while a rock is actually in the way, and the doctrine's straight run is kept everywhere else.
