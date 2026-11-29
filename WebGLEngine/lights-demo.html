@@ -24,6 +24,7 @@ import { perspective, lookAt } from "./render/gpuDriven.mjs";
 import { createClusteredLighting, CLUSTERED_GLSL, makeCookieAtlas } from "./render/clusteredLights.mjs";
 import { sceneOf } from "./render/lightsDemoScene.mjs";
 import { createFogGL } from "./render/volumetricFog.mjs";
+import { pickFogResolution, glRendererName } from "./render/fogResolution.mjs";   // 2026-11-29: ?fogres=half|full, else half on an integrated GPU
 import { mat4Invert } from "./render/motionVectors.mjs";
 
 const Q = new URLSearchParams(location.search), cv = document.getElementById("cv"), gl = cv.getContext("webgl2", { antialias: false, preserveDrawingBuffer: false }), FOV = 0.9;
@@ -66,7 +67,8 @@ const T0 = Q.has("t") ? Number(Q.get("t")) : null, start = performance.now();
 const gpuTime = (label, fn) => (globalThis.__gpuTimerAuto ? globalThis.__gpuTimerAuto.time(label, fn) : fn());   // the GPU timer's per-pass label
 // ?fog=1: the scene into SCENE_FB (a colour and a depth texture), then the fog to the canvas -- the parameters lights-gpu.html's
 const FOG_PARAMS = state.fogParams = { density: 0.05, falloff: 0, albedo: 0.9, ambient: [0.01, 0.012, 0.018], lightDir: [0.45, 1, 0.35], lightColor: [1.2, 1.3, 1.7], g: 0.5, maxDistance: 40, steps: 48, jitter: true };
-const fog = FOG ? createFogGL(gl, SHAFTS ? { lighting, ...(Q.get("spots") === "0" ? { fogLights: [] } : {}) } : {}) : null;
+const FOG_RES = state.fogResolution = pickFogResolution({ query: Q.get("fogres"), renderer: glRendererName(gl) });
+const fog = FOG ? createFogGL(gl, { ...(SHAFTS ? { lighting, ...(Q.get("spots") === "0" ? { fogLights: [] } : {}) } : {}), resolution: FOG_RES }) : null;
 let fb = null, fbColor = null, fbDepth = null, fbW = 0, fbH = 0;
 const sizeFb = (w, h) => {
     if (fb && fbW === w && fbH === h) return; if (fb) { gl.deleteFramebuffer(fb); gl.deleteTexture(fbColor); gl.deleteTexture(fbDepth); } fbW = w; fbH = h;
@@ -87,7 +89,7 @@ function frame() {
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0.027, 0.035, 0.055, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     gl.useProgram(prog); lighting.bind(prog, 4); gl.uniform3fv(U(prog, "uEye"), Float32Array.from(pose.eye));
     gpuTime("lit", () => drawAll(prog, vp, true));
-    if (FOG) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gpuTime("fog", () => fog.draw({ colorTex: fbColor, depthTex: fbDepth, invViewProj: mat4Invert(vp), eye: pose.eye, params: FOG_PARAMS, zRange: "gl" })); }
+    if (FOG) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gpuTime("fog", () => state.fogDrawn = fog.draw({ colorTex: fbColor, depthTex: fbDepth, invViewProj: mat4Invert(vp), eye: pose.eye, params: FOG_PARAMS, zRange: "gl" })); }
     if (state._want) { const px = new Uint8Array(cv.width * cv.height * 4); gl.readPixels(0, 0, cv.width, cv.height, gl.RGBA, gl.UNSIGNED_BYTE, px); const r = state._want; state._want = null; r({ w: cv.width, h: cv.height, b64: ((u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); })(px) }); }   // base64: the pixels cross to the gate as one string
     if (state.frames % 20 === 0) document.getElementById("stats").textContent = `· ${lights.length} lights (${N} moving, ${lights.filter((l) => l.shadow).length} casting shadows) · ${stats.cells} cells · ${stats.faces} atlas tiles of 16 (the moon's ${stats.cascades} cascades among them) · ${stats.space === "view" ? "clusters fitted to the view" : "clusters over the lights"}${stats.unshadowed ? ` · ${stats.unshadowed} without a shadow (no room)` : ""}${stats.overflow ? ` · ${stats.overflow} light-cell pairs over the cap` : ""}${Q.get("brute") === "1" ? " · every light, every pixel (brute)" : ""}`;
     state.frames++; if (state.frames >= 2) state.ready = true;

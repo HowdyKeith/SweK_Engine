@@ -32,6 +32,7 @@ export const CONFIGS = Object.freeze([
     { id: "gl.fog", page: "lights-demo.html", query: "&fog=1&shafts=0", backend: "webgl2", base: "gl.lit", feature: "fog, no shadows in it (48 steps)" },
     { id: "gl.shafts", page: "lights-demo.html", query: "&fog=1&spots=0", backend: "webgl2", base: "gl.fog", feature: "the moon's shafts (a cascade lookup a step)" },
     { id: "gl.beams", page: "lights-demo.html", query: "&fog=1", backend: "webgl2", base: "gl.shafts", feature: "two spot lights' beams (each a lookup a step)" },
+    { id: "gl.half", page: "lights-demo.html", query: "&fog=1&fogres=half", backend: "webgl2", base: "gl.beams", feature: "the same fog at HALF resolution on WebGL2 (2026-11-29; x base under 1: the saving)" },
     { id: "gpu.lit", page: "lights-gpu.html", query: "", backend: "webgpu", base: null, feature: "clustered lights, shadow atlas, sun cascades, cookie" },
     { id: "gpu.soft", page: "lights-gpu.html", query: "&soft=1", backend: "webgpu", base: "gpu.lit", feature: "soft shadows (PCSS, 16 + 16 taps)" },
     { id: "gpu.fog", page: "lights-gpu.html", query: "&fog=1&shafts=0", backend: "webgpu", base: "gpu.lit", feature: "fog, no shadows in it (48 steps)" },

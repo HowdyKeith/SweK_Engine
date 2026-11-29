@@ -73,13 +73,13 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 const PAGE = `<!doctype html><html><body><canvas id="c" width="${W}" height="${H}"></canvas><script type="module">
 import { createFogGL, createFogGPU } from "/render/volumetricFog.mjs";
 const W = ${W}, H = ${H}, depthAt = ${depthAt.toString().replace("(x, yTop) =>", "(x, yTop) =>")}, colorAt = ${colorAt.toString()};
-window.__gl = (inv, eye, params) => {
+window.__gl = (inv, eye, params, resolution = "full") => {
     const gl = document.getElementById("c").getContext("webgl2", { preserveDrawingBuffer: true, antialias: false }), col = new Uint8Array(W * H * 4), dep = new Float32Array(W * H);
     for (let yb = 0; yb < H; yb++) for (let x = 0; x < W; x++) { const yt = H - 1 - yb, c = colorAt(x, yt); col.set([...c, 255], (yb * W + x) * 4); dep[yb * W + x] = depthAt(x, yt); }
     const tex = (ifmt, fmt, type, data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, W, H, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
     const ct = tex(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, col), dt = tex(gl.DEPTH_COMPONENT32F, gl.DEPTH_COMPONENT, gl.FLOAT, dep);
-    gl.viewport(0, 0, W, H); createFogGL(gl).draw({ colorTex: ct, depthTex: dt, invViewProj: inv, eye, params, zRange: "gl" });
-    const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px: Array.from(px), err: gl.getError() };
+    gl.viewport(0, 0, W, H); const fogGL = createFogGL(gl), drawn = fogGL.draw({ colorTex: ct, depthTex: dt, invViewProj: inv, eye, params, zRange: "gl", resolution });
+    const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px: Array.from(px), err: gl.getError(), drawn, halfAvailable: fogGL.halfAvailable };
 };
 window.__gpu = async (inv, eye, params, resolution = "full") => {
     const adapter = await navigator.gpu.requestAdapter(), device = await adapter.requestDevice(), errs = []; device.pushErrorScope("validation");
@@ -112,6 +112,13 @@ await section(async () => {
     ok("!! THE GLSL PASS IS fogCPU's: every one of 16,000 pixels within 2 levels -- a ramp of depths, the sky band at maxDistance, the jitter at WebGL2's bottom-up pixels", r.err === 0 && pe.length === 0 && c.worst <= 2 && c.sky > 3000, `worst ${c.worst} levels; ${c.sky} sky pixels; ${pe[0] || ""}`);
     const r2 = await p.evaluate(([i, e, pr]) => window.__gl(i, e, pr), [Array.from(inv), EYE, FAR_SKY]), c2 = compare(r2.px, vp, inv, false, true, FAR_SKY);
     ok("!! ...and with maxDistance (150) beyond the far plane (100), the sky is fogged to maxDistance, not to the far plane", r2.err === 0 && c2.worst <= 2, `worst ${c2.worst} levels`);
+    // HALF RESOLUTION ON WEBGL2 (2026-11-29), the rows bottom-up as WebGL2 reads them. THE BOUNDS WERE SET AFTER THE FIRST READING, said plainly: 95.0% within 2 levels,
+    // worst 10 -- and every pixel more than 5 off is in the SKY band (depth 1, fogged to maxDistance, where the jitter matters most: each half-resolution texel stands for
+    // four pixels' jitter, and WebGL2's bottom-up rows pair them differently from WebGPU's, worst 7). Bounds: 94% and 10
+    const rh = await p.evaluate(([i, e, pr]) => window.__gl(i, e, pr, "half"), [Array.from(inv), EYE, PARAMS]);
+    let worstH = 0, inH = 0; for (let yt = 0; yt < H; yt++) for (let x = 0; x < W; x++) { const row = H - 1 - yt, got = rh.px.slice((row * W + x) * 4, (row * W + x) * 4 + 3), want = expected(vp, inv, x, yt, H - 1 - yt, false), d = Math.max(...got.map((g, c) => Math.abs(g - want[c]))); worstH = Math.max(worstH, d); if (d <= 2) inH++; }
+    const diffH = rh.px.filter((v, k) => v !== r.px[k]).length;
+    ok("!! WEBGL2 AT HALF RESOLUTION IS CLOSE TO fogCPU's (94% of pixels within 2 levels, none more than 10, the worst in the sky band) -- and it IS the half path (drawn \"half\", pixels differ from the full march)", rh.err === 0 && rh.halfAvailable && rh.drawn === "half" && inH / (W * H) >= 0.94 && worstH <= 10 && diffH > 1000, `${(100 * inH / (W * H)).toFixed(1)}% within 2, worst ${worstH}; drawn ${rh.drawn}; ${diffH} values differ`);
     await browser.close();
 });
 
@@ -166,6 +173,12 @@ await section(async () => {
     const within = d.filter((v) => v <= 4).length / d.length, mean = d.reduce((a, b) => a + b, 0) / d.length, changed = d.filter((v) => v > 0).length;
     // first reading (2026-11-28, SwiftShader): 99.9% within 4 levels, mean 0.21, the worst 64 in a few pixels at the pillars' edges -- bounds 99.5% and a mean under 1
     ok("!! THE PAGE'S FOG AT HALF RESOLUTION IS ITS FULL-RESOLUTION FOG: 99.5% of pixels within 4 levels, the mean under 1 -- the shafts and beams kept, the edges not smeared", f.res === "full" && h.res === "half" && within >= 0.995 && mean < 1 && changed > 100 && pe.length === 0, `${(100 * within).toFixed(2)}% within 4, mean ${mean.toFixed(2)}, worst ${d.reduce((a, b) => (b > a ? b : a), 0)}, ${changed} pixels differ; ${pe[0] || ""}`);
+    // (2026-11-29) THE WEBGL2 PAGE TOO: lights-demo.html ?fog=1 against &fogres=half -- the same bounds; and auto on SwiftShader is full (the page reports it)
+    const grabGL = async (q) => { const p = await browser.newPage({ viewport: { width: 480, height: 320 } }); p.on("pageerror", (e) => pe.push(e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/lights-demo.html?ease=0&t=3.5&gputimer=0&fog=1${q}`); await p.waitForFunction(() => window.__lights && (window.__lights.ready || window.__lights.error), null, { timeout: 120000 });
+        const r = await p.evaluate(async () => { const s0 = window.__lights; if (s0.error) return { error: s0.error }; return { ...(await s0.capture()), res: s0.fogResolution, drawn: s0.fogDrawn }; }); await p.close(); if (r.error) throw new Error(r.error); r.px = Buffer.from(r.b64, "base64"); return r; };
+    const gf = await grabGL(""), gh = await grabGL("&fogres=half"), gd = []; for (let i = 0; i < gf.px.length; i += 4) gd.push(Math.max(Math.abs(gf.px[i] - gh.px[i]), Math.abs(gf.px[i + 1] - gh.px[i + 1]), Math.abs(gf.px[i + 2] - gh.px[i + 2])));
+    const gw = gd.filter((v) => v <= 4).length / gd.length, gm = gd.reduce((a, b) => a + b, 0) / gd.length, gc = gd.filter((v) => v > 0).length;
+    ok("!! WEBGL2's PAGE AT HALF RESOLUTION IS ITS FULL-RESOLUTION FOG (lights-demo.html: 99.5% within 4 levels, mean under 1) -- auto on SwiftShader drew full, the query drew half", gf.res === "full" && gf.drawn === "full" && gh.res === "half" && gh.drawn === "half" && gw >= 0.995 && gm < 1 && gc > 100 && pe.length === 0, `${(100 * gw).toFixed(2)}% within 4, mean ${gm.toFixed(2)}, ${gc} pixels differ; ${pe[0] || ""}`);
     await browser.close();
 });
 
@@ -181,3 +194,5 @@ process.exit(fails === 0 ? 0 : 1);
 
 // SABOTAGE LOG (2026-11-28, the half-resolution fog): 6 mutants of render/volumetricFog.mjs. ALL 6 RED -- the upsample ignoring depth, the half march at the wrong pixel,
 // "half" silently drawing the full pass, the upsample's texel offset, the upsample dropping the transmittance, the half target a quarter size.
+// SABOTAGE LOG (2026-11-29, WebGL2 half resolution and the picker on lights-demo.html): 5 mutants. ALL 5 RED -- the half march at the wrong pixel, the upsample ignoring depth,
+// the upsample dropping the transmittance, the half path never used, lights-demo.html ignoring its pick.

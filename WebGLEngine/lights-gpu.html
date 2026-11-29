@@ -20,7 +20,8 @@ import { createCameraControls, bindCameraControls } from "./render/cameraControl
 import { perspective, lookAt } from "./render/gpuDriven.mjs";
 import { createClusteredLightingGPU, clusteredWGSL, ZO, makeCookieAtlas } from "./render/clusteredLights.mjs";
 import { sceneOf } from "./render/lightsDemoScene.mjs";
-import { createFogGPU } from "./render/volumetricFog.mjs";   // ?fog=1: the moonlit haze, with the moon's shafts and the spot lights' beams (&shafts=0 neither; &spots=0 no beams; &fogres=half at half resolution)
+import { createFogGPU } from "./render/volumetricFog.mjs";
+import { pickFogResolution, gpuAdapterName } from "./render/fogResolution.mjs";   // 2026-11-29: half on an integrated GPU by default   // ?fog=1: the moonlit haze, with the moon's shafts and the spot lights' beams (&shafts=0 neither; &spots=0 no beams; &fogres=half at half resolution)
 import { mat4Invert } from "./render/motionVectors.mjs";
 import { createGpuTimer } from "./render/gpuTimer.mjs";   // 2026-11-27: each pass on the card's own clock (shadows, lit, fog) where the adapter offers timestamps; ?gputimer=0 none
 
@@ -75,7 +76,7 @@ const camInput = bindCameraControls(cv, controls, { focusOn: () => ({ center: [0
 state.capture = () => new Promise((res) => { state._want = res; });
 const T0 = Q.has("t") ? Number(Q.get("t")) : null, start = performance.now();
 let last = performance.now(), depthTex = null, sceneTex = null;
-const FOG_RES = Q.get("fogres") === "half" ? "half" : "full";   // ?fogres=half (2026-11-28): the fog marched at half resolution and put back with a depth-aware upsample
+const FOG_RES = pickFogResolution({ query: Q.get("fogres"), adapter: gpuAdapterName(adapter), software: state.software });   // ?fogres=half (2026-11-28): the fog marched at half resolution and put back with a depth-aware upsample
 const fog = FOG ? createFogGPU(device, FORMAT, { ...(SHAFTS ? { lighting, ...(Q.get("spots") === "0" ? { fogLights: [] } : {}) } : {}), resolution: FOG_RES }) : null; state.fogResolution = FOG_RES;
 async function frame() {
     const now = performance.now(); camInput.tick(Math.min(0.1, (now - last) / 1000)); last = now;
