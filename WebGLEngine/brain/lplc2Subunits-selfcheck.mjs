@@ -26,6 +26,9 @@
 // 2026-11-29 -- PART 22 (section 13 and section 10's round 22 rows): 9 mutants, EVERY ONE RED BY NAME on the first pass: X1 the weight 2/3 1 | X2 the off-axis read as the along component 2 | X3 one sign
 //   only 1 | X4 the component, not sin^2 1 | X5 the off-axis term added 2 | X6 respond dropping offAxis 1 | X7 the y arms read across with dv 2 | X8 --read before the file exists not refused 1 |
 //   X9 iTrace without the off-axis term 1.
+// 2026-11-29 -- PART 26 (section 15 and section 10's round 26 rows): 8 mutants: Q1 the angle not folded 1 | Q2 the radial part summed as T 1 | Q3 T as the plain component | Q4 the ratio at 1.5 1 | Q5 the S1
+//   control dropped 1 | Q6 the between bins shifted 1 | Q7 --read before the file exists 1 | Q8 E counted only where T is 1. FIRST PASS: Q3 went 0 red -- the fixtures were purely radial or purely tangential,
+//   where |c_t| and c_t^2/|m| agree; a 45 degree fixture was added (T = E / 2), then Q3 1 red.
 // 2026-11-29 -- PART 24 (section 14 and section 10's round 24 rows): 10 mutants, EVERY ONE RED BY NAME on the first pass: T1 the weight 2/3 1 | T2 the radial part read instead 1 | T3 one sign only 1 |
 //   T4 the component, not sin^2 1 | T5 the term added 2 | T6 respond dropping it 1 | T7 the centre off by a pixel 2 | T8 the looming share 0.8 2 | T9 P9 never counted 1 | T10 --read before the file exists 1.
 //   One row of mine was wrong before the pass: a fixture (S11 70 against S10 40) was credited, not inside the margin.
@@ -234,6 +237,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex17 = fs.existsSync(path.join(ENG, "brain", "lplc2IsotropyRun.json")), dry17 = run("--round", "17"), again17 = ex17 ? run("--round", "17", "--write") : run("--round", "17", "--read");
     ok("round 17 (the isotropy check): the dry run names brain/lplc2IsotropyRun.json; " + (ex17 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry17.status === 0 && /lplc2IsotropyRun\.json/.test(dry17.stdout)
         && again17.status === 2 && (ex17 ? /REFUSED/.test(again17.stderr) : /does not exist/.test(again17.stderr)), J([dry17.status, again17.status]));
+    const ex26 = fs.existsSync(path.join(ENG, "brain", "lplc2TangentialProfile.json")), dry26 = run("--round", "26"), again26 = ex26 ? run("--round", "26", "--write") : run("--round", "26", "--read");
+    ok("round 26 (the detector check): the dry run names brain/lplc2TangentialProfile.json; " + (ex26 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry26.status === 0 && /lplc2TangentialProfile\.json/.test(dry26.stdout)
+        && again26.status === 2 && (ex26 ? /REFUSED/.test(again26.stderr) : /does not exist/.test(again26.stderr)), J([dry26.status, again26.status]));
     const ex24 = fs.existsSync(path.join(ENG, "brain", "lplc2TangentialRun.json")), dry24 = run("--round", "24"), again24 = ex24 ? run("--round", "24", "--write") : run("--round", "24", "--read");
     ok("round 24 (the tangential periphery): the dry run names brain/lplc2TangentialRun.json; " + (ex24 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry24.status === 0 && /lplc2TangentialRun\.json/.test(dry24.stdout)
         && again24.status === 2 && (ex24 ? /REFUSED/.test(again24.stderr) : /does not exist/.test(again24.stderr)), J([dry24.status, again24.status]));
@@ -360,6 +366,24 @@ guarded("section 14", () => {
     ok("!! predictions24: Part 19's verdict and P9 (S7 at least 0.9 of the uninhibited cell's): 300 of 320 holds, 287 of 320 fails; P9 named with the others; a missing uninhibited S7 refused",
         v({}).verdict === "SUPPORTED" && v({ S7: 287 }).verdict === "NOT SUPPORTED (P9)" && v({ S7: 288 }).verdict === "SUPPORTED" && v({ S7: 200, S10: 60 }).verdict === "NOT SUPPORTED (P7, P8 (not credited), P9)" && Math.abs(v({}).share - 300 / 320) < 1e-12
         && v({}).predictions.length === 9 && /must be a positive/.test(bad || ""), [v({}).verdict, v({ S7: 287 }).verdict, v({ S7: 200, S10: 60 }).verdict].join(" / "));
+});
+
+sec("15. PART 26 (the detector check): the angle bins, the tangential sums and the reading, on hand-made maps and fixtures (no registered stimulus)");
+guarded("section 15", () => {
+    ok("the bins: 5 degrees, 18 of them; a pixel's angle from the centre folded into 0-90 (0 at either side of the x axis, 17 above or below, 45 degrees in bin 9, quadrants alike)", L.PROFILE_BIN_DEG === 5 && L.PROFILE_BINS === 18
+        && L.angleBin(1, 0) === 0 && L.angleBin(-1, 0) === 0 && L.angleBin(0, 1) === 17 && L.angleBin(0, -1) === 17 && L.angleBin(1, 1) === 9 && L.angleBin(-1, -1) === 9 && L.angleBin(1, Math.tan(20 * Math.PI / 180)) === 4 && L.angleBin(-1, Math.tan(20 * Math.PI / 180)) === 4);
+    const T = L.lpiTerritories(L.masks()), n = 8100, rad = [new Float64Array(n), new Float64Array(n)], tan = [new Float64Array(n), new Float64Array(n)];
+    for (const a of ["+x", "-x", "+y", "-y"]) for (const i of T[a]) { const x = (i % 90) - 44.5, y = Math.floor(i / 90) - 44.5, r = Math.hypot(x, y); rad[0][i] = 2 * x / r; rad[1][i] = 2 * y / r; tan[0][i] = -2 * y / r; tan[1][i] = 2 * x / r; }
+    const pr = L.tangentialBins(rad[0], rad[1], T), pt = L.tangentialBins(tan[0], tan[1], T), sum = (a) => a.reduce((x, y) => x + y, 0), cells = sum(Object.values(T).map((v) => v.length));
+    ok("!! tangentialBins: purely RADIAL motion everywhere gives T = 0 and E = 2 per pixel per territory; purely TANGENTIAL motion gives T = E", sum(pr.T) < 1e-9 && Math.abs(sum(pr.E) - 2 * cells) < 1e-6 && Math.abs(sum(pt.T) - sum(pt.E)) < 1e-6 && sum(pt.E) > 0, J({ T: sum(pr.T), E: sum(pr.E), cells }));
+    const obl = [rad[0].map((v, i) => (v + tan[0][i]) / 2), rad[1].map((v, i) => (v + tan[1][i]) / 2)], po = L.tangentialBins(obl[0], obl[1], T);
+    ok("...read as |m| sin^2: motion at 45 degrees to the radial line everywhere gives T = E / 2 (the plain component would give E / sqrt2)", Math.abs(sum(po.T) - sum(po.E) / 2) < 1e-6, J({ T: sum(po.T), E: sum(po.E) }));
+    const prof = (between, at) => { const T2 = new Array(18).fill(0), E2 = new Array(18).fill(1); for (const b of [3, 4, 5, 12, 13, 14]) T2[b] = between; for (const b of [0, 8, 9, 17]) T2[b] = at; return { T: T2, E: E2 }; };
+    const det = L.readProfile(prof(0.25, 0.125), prof(0.0078125, 0.0078125)), flat = L.readProfile(prof(0.2421875, 0.125), prof(0.0078125, 0.0078125)), ctrl = L.readProfile(prof(0.25, 0.125), prof(0.25, 0.25));
+    ok("!! readProfile: THE DETECTOR'S needs the between bins at TWICE the at bins AND S1's share at most half S7's; either short reads NOT SHOWN", det.reading === "THE MISS IS THE DETECTOR'S" && Math.abs(det.ratio - 2) < 1e-12 && flat.reading === "NOT SHOWN" && ctrl.reading === "NOT SHOWN" && det.perBin.length === 18,
+        [det.reading, flat.reading, ctrl.reading].join(" / "));
+    const still = Array.from({ length: 30 }, () => L.draw(() => false)), sp = L.tangentialProfile(still, T);
+    ok("tangentialProfile over still frames reads nothing (no motion, no energy)", sum(sp.T) === 0 && sum(sp.E) === 0);
 });
 
 finished = true;

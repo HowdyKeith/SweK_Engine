@@ -6,6 +6,8 @@
 // axis summed over the disk, less the inward; the cell is [sum of the four drives]+ squared; a stimulus's response is the largest 300 ms mean.
 // The stimuli are Part 4's, read from the text, with the arms' reach (30 degrees from the centre) ASSUMED where only the figure gives it. Edges are drawn with fractional coverage (4 x 4 supersampling).
 // 2026-11-26 -- PART 9 (registered first): `surround` subtracts w x the motion energy of the field outside the four disks before the rectification (SURROUND, surroundMask).
+// 2026-11-29 -- PART 26 (its method written first): the detector check -- tangentialBins (one frame's tangential energy T = c_t^2/|m| and energy E = |m| over the territories, by the pixel's angle folded into
+//   0-90 degrees in 5 degree bins), tangentialProfile (over a stimulus's frames through layer 1) and readProfile (the registered reading).
 // 2026-11-29 -- PART 24 (registered first): `tangential` { weight, territories } -- each arm inhibited by the TANGENTIAL part of the motion (perpendicular to the line from the cell's centre; |m| sin^2,
 //   either sign) over its territory: Klapoetke's "off-axis" read as off the radial line; predictions24 adds P9 (S7 at least LOOMING_SHARE of the uninhibited cell's).
 // 2026-11-29 -- PART 22 (registered first): `offAxis` { weight, territories } -- each arm also inhibited by the OFF-AXIS part of the motion (|m| sin^2 = c_perp^2 / |m|, either sign) over its territory
@@ -291,4 +293,32 @@ export function predictions24(p, uninhibitedS7) {
     if (v.p8 === "P8 FAILS") failed.push("P8"); else if (v.p8 === "P8 HOLDS, NOT CREDITED") failed.push("P8 (not credited)");
     if (!p9.holds) failed.push("P9");
     return { predictions: [...v.predictions, p9], p8: v.p8, share: p.S7 / uninhibitedS7, verdict: failed.length ? `NOT SUPPORTED (${failed.join(", ")})` : "SUPPORTED" };
+}
+
+/** PART 26: the angle bin (5 degrees, 18 bins) of a pixel at (x, y) from the cell's centre, the angle folded into 0-90 degrees. */
+export const PROFILE_BIN_DEG = 5, PROFILE_BINS = 18;
+export function angleBin(x, y) { const a = Math.abs(Math.atan2(y, x)) * 180 / Math.PI, f = a > 90 ? 180 - a : a; return Math.min(PROFILE_BINS - 1, Math.floor(f / PROFILE_BIN_DEG)); }
+/** One frame's motion maps into the bins: T (tangential energy, c_t^2 / |m|) and E (|m|), every pixel of every territory counted once per territory, as Part 24's term counts it. Adds into `acc` { T, E }. */
+export function tangentialBins(dh, dv, territories, acc = { T: new Array(PROFILE_BINS).fill(0), E: new Array(PROFILE_BINS).fill(0) }) {
+    for (const a of ["+x", "-x", "+y", "-y"]) for (const i of territories[a]) {
+        const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, r = Math.hypot(x, y), m = Math.hypot(dh[i], dv[i]);
+        if (!(m > 0 && r > 0)) continue;
+        const ct = (dv[i] * x - dh[i] * y) / r, b = angleBin(x, y); acc.T[b] += (ct * ct) / m; acc.E[b] += m;
+    }
+    return acc;
+}
+/** A stimulus's frames through layer 1, every frame's maps into the bins: { T, E } summed. */
+export function tangentialProfile(frames, territories = lpiTerritories()) {
+    const m = FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), acc = { T: new Array(PROFILE_BINS).fill(0), E: new Array(PROFILE_BINS).fill(0) };
+    for (const f of frames) { const r = m.step(f); if (r.maps) tangentialBins(r.maps.dh, r.maps.dv, territories, acc); }
+    return acc;
+}
+/** PART 26'S READING from S7's and S1's profiles: the shares, the between / at ratio (bins centred 15-30 and 60-75 degrees against 0-5, 40-50 and 85-90), and the reading. */
+export function readProfile(p7, p1) {
+    const share = (p, bins) => { let t = 0, e = 0; for (const b of bins) { t += p.T[b]; e += p.E[b]; } return e > 0 ? t / e : 0; };
+    const all = [...Array(PROFILE_BINS).keys()], perBin = all.map((b) => (p7.E[b] > 0 ? p7.T[b] / p7.E[b] : 0));
+    const mean = (bins) => bins.reduce((x, b) => x + perBin[b], 0) / bins.length;
+    const between = mean([3, 4, 5, 12, 13, 14]), at = mean([0, 8, 9, 17]), share7 = share(p7, all), share1 = share(p1, all);
+    const ratio = at > 0 ? between / at : Infinity, detector = ratio >= 2 && share1 <= share7 / 2;
+    return { share7, share1, perBin, between, at, ratio, reading: detector ? "THE MISS IS THE DETECTOR'S" : "NOT SHOWN" };
 }
