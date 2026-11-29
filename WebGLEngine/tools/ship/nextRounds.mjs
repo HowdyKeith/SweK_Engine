@@ -3105,10 +3105,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-surround-balance",
-        blocker: "UPSTREAM -- READ 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Part 12): Klapoetke 2017 supports Part 9's FORM (periphery motion of either direction, subtracted -- LPi4-3 depolarization cut weak responses, not looming) but gives NO strength; needs a source that states it (a published LPLC2 model with fitted inhibition, or a recording of the inhibition)",
+        blocker: "CLOSED -- 2026-11-29, brain/FLY_RETINOTOPY_RF_WIP.md Parts 15-16 (registered first, run once, committed unread, read once): WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED NOWHERE IN THE RANGE. Inhibition over the whole 30 degree field, set on the looming disc at I/E = 0, 1/16 and 2/3: P1-P6 hold across the range; P7 (the wide bar below the narrow) fails across it, narrowly at 2/3 (S10 56.9 % against S9 29.3 %; it would turn near r 0.77, past Zhou's top); P8 (the clover) holds at 2/3 only, through layer 1's anisotropy (the diagonal bar carries about 15 % more energy than the cardinal one), not on principle. The r = 0 check reproduced Part 8 exactly. Follow-ons filed: fly-layer1-isotropy, fly-lplc2-directional-inhibition.",
         what: "UPDATE 2026-11-27 (Part 14): no published strength exists to carry over -- Zhou's trained models span I/E 0 to 0.66 at the looming disk's peak. A registrable form: the inhibition over the whole field, at a range registered in advance (0, 1/16, 2/3), asking which of P1-P8 hold across it. Parts 9-11 of brain/FLY_RETINOTOPY_RF_WIP.md: the surround is active at the wide bars' peaks but at w = 1 the arms' drive outweighs it (S10 78 %, S11 66 % against S9's 29 %).",
         how: "Find the balance's form in the literature (Klapoetke 2017's LPi inhibition, or a divisive normalization with a stated constant from a published model) before choosing; then register Part 7's stimuli and P1-P8 unchanged, run once. Do not pick a weight from Part 10's numbers.",
         why: "The one remaining lever on the wide-bar tuning; choosing it by eye would make the verdict mean little.",
+    },
+    {
+        id: "fly-layer1-isotropy",
+        blocker: "OPEN",
+        what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 16: the 60 degree bar on the diagonal (S10) carried about 15 % more whole-field motion energy than the same bar on a cardinal axis (S11, 9.5e5 against 8.3e5 at the peak window), and that difference alone turned the clover (P8) at r = 2/3. Layer 1 (brain/flyEmdLplc2Gf.mjs) has separable x and y detectors and the energy is hypot(dh, dv), which may read a diagonal edge as larger.",
+        how: "A reported check, not a round: one straight edge (and one small square) at 20 degrees/s, moving along +x and along the diagonal, through layer 1; report the energy per moving pixel for each direction, at several phases of the pixel grid. If the diagonal reads larger, say by how much, and record that Part 16's P8 rests on it.",
+        why: "A clover produced by the detector grid would be credited to the cell; the next LPLC2 round should know which before it is registered.",
+    },
+    {
+        id: "fly-lplc2-directional-inhibition",
+        blocker: "OPEN",
+        what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 16: inhibition that counts motion of any direction cut the wide bars but cannot reverse a diagonal-versus-cardinal order on principle (the field is round); the clover appeared only through layer 1's anisotropy. Klapoetke 2017 (Part 12) says the LPi interneurons are directionally selective and supply an inhibitory surround 'in a radially opposing manner'.",
+        how: "After fly-layer1-isotropy: register a form whose inhibition reads direction (each LPi channel inhibiting by motion along its own axis, rectified per channel, as Zhou's code does) at Part 15's range of strengths and calibration, Part 7's stimuli and P1-P8 unchanged, run once.",
+        why: "The clover is the one published LPLC2 property no form has produced on principle; the directional inhibition is the published mechanism not yet tried.",
     },
     {
         id: "stealth-masking-principle",

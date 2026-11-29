@@ -324,3 +324,60 @@ Keith, 2026-11-29: "surround-balance range round next" -- backlog `fly-lplc2-sur
 **WHAT A RESULT WOULD MEAN.**
 - SUPPORTED NOWHERE with P8 failing at every r would say the clover needs direction in the inhibition, not more of it: Klapoetke's LPi neurons are directionally selective (Part 12). That would be a next form registered on that principle.
 - P7 turning at 2/3 would say the wide-bar SIZE effect is a strength effect, inside the published range.
+
+## Part 16. THE SURROUND-BALANCE RANGE ROUND, RESULT (2026-11-29; `brain/lplc2BalanceRun.json`, run once, committed unread at `bc33b651a`, then read ONCE)
+
+**THE CHECK:** r = 0 reproduces Part 8 (`brain/lplc2OrientedRun.json`) exactly on all 12 stimuli. PASS.
+
+**THE BOTTOM LINE (registered): WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED NOWHERE IN THE RANGE.**
+
+| r (w) | verdict | S9 | S10 | S11 | S5 | S7 |
+|---|---|---|---|---|---|---|
+| 0 (0) | NOT SUPPORTED (P7, P8) | 29.4 % | 255.1 % | 221.5 % | 15.1 % | 299.5 % |
+| 1/16 (0.0333) | NOT SUPPORTED (P7, P8) | 29.4 % | 238.3 % | 208.5 % | 13.9 % | 295.7 % |
+| 2/3 (0.355) | NOT SUPPORTED (P7) | 29.3 % | 56.9 % | 62.4 % | 2.5 % | 256.1 % |
+
+All as % of each r's own S1. S2, S6 and S8 are 0 at every r; S3r, S3l and S4 are unchanged.
+
+**Across the range:**
+- **P1 to P6 HOLD ACROSS THE RANGE.**
+- **P7 FAILS ACROSS THE RANGE.**
+- **P8, the clover, DEPENDS ON THE STRENGTH: it holds at r = 2/3** (S11 62.4 % against S10 56.9 %).
+
+**Reported, not in the verdict:**
+- **Part 9's shape (the disks left out), calibrated the same way,** is NOT SUPPORTED (P7, P8) at both r. S10 / S11 are 247.5 / 214.0 % at 1/16 and 180.4 / 151.4 % at 2/3. At one strength the whole field cuts the wide bars about three times harder than the ring does.
+- **On the peak windows at r = 2/3,** the whole-field energy is:
+
+  | stimulus | energy | drive | energy / drive |
+  |---|---|---|---|
+  | S9 | 1.66e5 | 1.66e5 | 1.0 |
+  | S10 | 9.53e5 | 4.87e5 | 1.96 |
+  | S11 | 8.30e5 | 4.50e5 | 1.84 |
+
+**Against the expectations (written first):**
+- **P8 fails across the range, about 85: NO.** The reasoning was wrong.
+  - I said the whole-field energy is the same for S11 and for S10 turned by 45 degrees. It is not: S10 carries about 15 % more energy than S11 (9.5e5 against 8.3e5).
+  - The likely cause is the one the registration named and then set aside: layer 1's x and y detectors are separable, and |m| = hypot(dh, dv) reads a diagonal edge as larger. This is not measured here.
+  - At 2/3 that extra energy is enough to turn the order. **The clover at 2/3 is produced by layer 1's anisotropy, not by anything the inhibition does on principle.**
+- **P7 fails at 1/16, about 90: YES.**
+- **P7 holds at 2/3, about 50: NO, narrowly.**
+  - The registration's arithmetic held: S10 carries about twice its drive in energy, against about once for S9. So P7 turns once w passes (4.87e5 - 1.66e5) / (9.53e5 - 1.66e5) = 0.41.
+  - r = 2/3 gave w = 0.355. That r would need to be about 0.77 (w = r x 0.53), past the top of Zhou's range (0.66).
+  - Reported arithmetic, not a fit and not a verdict.
+- **P1 to P6 hold at 2/3, about 75: YES.**
+  - S5 fell from 15.1 % to 2.5 %: its inward arms are energy the whole field now counts.
+  - S7, the looming disc, kept 256 % of S1.
+- **SUPPORTED NOWHERE, about 85: YES.** But for a different reason than the one I gave: P7 failed, not P8.
+
+**What it says.**
+- **The SIZE effect (P7) is a strength effect that just misses inside the published range.**
+  - Whole-field inhibition, spread over the field the way Zhou's trained models spread it, cuts the 60 degree bar from 255 % to 57 % while leaving the cross, the looming disc and every qualitative claim of Part 5 in place.
+  - It stops short of putting the wide bar below the narrow one at the strongest of Zhou's three models.
+- **The ORIENTATION effect (P8) appears at 2/3, but through the detectors' anisotropy.** It should not be counted as the model producing the clover until that anisotropy is measured on its own.
+- **The whole field beats Part 9's ring at one strength** on every wide-bar number. Zhou's shape is the better shape.
+
+**What it does not say.** Nothing about r between the three registered values or above 2/3: a weight chosen there now would be a fit to this read. Nothing about the population.
+
+**Status: round CLOSED.** Backlog `fly-lplc2-surround-balance` is closed. Two follow-ons are filed, each to be registered before it is run:
+- `fly-layer1-isotropy`: measure layer 1's energy for the same edge moving along a cardinal axis and along a diagonal. It is a reported check, not a round.
+- `fly-lplc2-directional-inhibition`: Klapoetke's LPi neurons are directionally selective (Part 12), so inhibition that reads direction is the principled next form for the clover.
