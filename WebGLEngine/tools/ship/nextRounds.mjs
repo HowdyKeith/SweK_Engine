@@ -3119,10 +3119,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-directional-inhibition",
-        blocker: "OPEN",
+        blocker: "CLOSED -- 2026-11-29, brain/FLY_RETINOTOPY_RF_WIP.md Parts 19-20 (registered first, run once, committed unread, read once): NOT SUPPORTED (P7); P8 HOLDS, CREDITED. A deduction first: inhibition reading direction but spread evenly over the field is Part 15's form (each direction opposes one x and one y arm; cos^2 + sin^2 = 1), so the round registered Klapoetke's 'radially opposing' LPi form -- each arm inhibited by inward motion along its axis over its own half-field beyond its disk, w = 1 (Part 5's one weight). The clover is the cell's for the first time: the diagonal 60 degree bar falls 255 % to 69 % while the cardinal one stays at 221.5 % (S11 / S10 3.22, past layer 1's 1.25), the looming disc untouched (0.14 % of its drive). The size effect (P7) is still missed: 69 % against the narrow bar's 29 %. Follow-on filed: fly-lplc2-size-effect.",
         what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 16: inhibition that counts motion of any direction cut the wide bars but cannot reverse a diagonal-versus-cardinal order on principle (the field is round); the clover appeared only through layer 1's anisotropy. Klapoetke 2017 (Part 12) says the LPi interneurons are directionally selective and supply an inhibitory surround 'in a radially opposing manner'.",
         how: "After fly-layer1-isotropy: register a form whose inhibition reads direction (each LPi channel inhibiting by motion along its own axis, rectified per channel, as Zhou's code does) at Part 15's range of strengths and calibration, Part 7's stimuli and P1-P8 unchanged, run once.",
         why: "The clover is the one published LPLC2 property no form has produced on principle; the directional inhibition is the published mechanism not yet tried.",
+    },
+    {
+        id: "fly-lplc2-size-effect",
+        blocker: "OPEN",
+        what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 20: the radially opposing inhibition gives the clover (P8) on principle and leaves looming alone, but a 60 degree bar still drives the cell more than a 10 degree one (P7) -- 69 % against 29 % on the diagonal, 221.5 % on an axis, untouched. Part 15's non-directional whole-field inhibition was the one form that cut every wide bar, and stopped short at Zhou's top strength (57 % against 29 %).",
+        how: "Find what the sources say makes a wide OUTWARD stimulus weaker than a narrow one (Klapoetke 2017 Figure 4e,f's text, and any LPLC2 recording of bar width) before choosing a form; a combination of Part 15's and Part 19's inhibition is a candidate only if a source supports both acting together, registered with its strengths stated in advance (no weight read off Parts 15-20). The population round (fly-lplc2-population) still waits on the single cell.",
+        why: "The size effect is the one published wide-bar property no form has produced; the cell is otherwise settled enough for the population.",
     },
     {
         id: "stealth-masking-principle",

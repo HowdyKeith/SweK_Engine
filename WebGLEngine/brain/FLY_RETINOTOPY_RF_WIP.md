@@ -499,3 +499,53 @@ Keith, 2026-11-29: "then item 2" -- backlog `fly-lplc2-directional-inhibition`.
   - **P8 holds, about 70 percent; holds and is credited (S11 > 1.25 S10), about 55 percent.**
 - **P7 (S10 < S9, the 10 degree bar barely reaching across):** about 40 percent. S10 starts at 255 % and must fall below 29 %.
 - **SUPPORTED: about 25 percent.**
+
+## Part 20. THE RADIALLY OPPOSING INHIBITION ROUND, RESULT (2026-11-29; `brain/lplc2OpposingRun.json`, run once, committed unread at `c25d52da4`, then read ONCE)
+
+**THE CHECK:** w = 0 reproduces Part 8 (`brain/lplc2OrientedRun.json`) exactly on all 12 stimuli. PASS.
+
+**THE VERDICT (registered, w = 1): NOT SUPPORTED (P7). P8 HOLDS, CREDITED**: S11 / S10 = 3.22, against the 1.2544 that layer 1's anisotropy could account for.
+
+| w | verdict | S9 | S10 | S11 | S5 | S7 |
+|---|---|---|---|---|---|---|
+| 0 (the check) | as Part 8: P7, P8 fail | 29.4 % | 255.1 % | 221.5 % | 15.1 % | 299.5 % |
+| 1/16 (reported) | NOT SUPPORTED (P7, P8) | 29.4 % | 236.5 % | 221.5 % | 13.3 % | 299.5 % |
+| 2/3 (reported) | NOT SUPPORTED (P7); P8 credited (2.06) | 29.4 % | 107.5 % | 221.5 % | 1.7 % | 299.0 % |
+| **1 (registered)** | **NOT SUPPORTED (P7); P8 credited (3.22)** | **29.4 %** | **68.8 %** | **221.5 %** | **0.0 %** | **298.7 %** |
+
+All as % of S1, which the inhibition leaves unchanged at every w (9.401e10). S1 to S4, S6, S8, S9 and S11 are unchanged to the digit.
+
+**Peak windows at w = 1:**
+- S10: drive 3.99e5, inhibition 1.45e5.
+- S11, S9 and S1: inhibition 0.
+- S7: inhibition 751 against drive 5.31e5, 0.14 %.
+- S5: no response left.
+
+The territories are 778 pixels each.
+
+**Against the expectations (written first):**
+- S1, S3r, S3l, S4 and S7 unchanged, about 90: YES (S7 299.5 to 298.7 %).
+- P1, P2, P3 and P6 hold, about 90: YES.
+- P4 and P5 hold, about 85: YES.
+- S11 nearly unchanged, about 75: YES (exactly unchanged).
+- P8 holds and is credited, about 55: YES.
+- P7 holds, about 40: NO (68.8 % against 29.4 %).
+- SUPPORTED, about 25: NO.
+
+**What it says.**
+- **The clover is produced by the cell, on a principle stated before the run.** This is the first time in six rounds.
+  - Each arm is inhibited by motion opposing it on its own side of the field, read by the wide-field LPi interneurons (Klapoetke's "radially opposing" surround).
+  - A wide bar between the cardinal axes sweeps its ends into the half-fields of the arms it moves away from. A wide bar on an axis never does.
+  - So the diagonal bar is cut from 255 % to 69 % and the cardinal one is not touched. That is a factor of 3.2, far beyond layer 1's anisotropy (Part 18).
+- **The looming disc is untouched (0.14 % of its drive), as Klapoetke's LPi4-3 optogenetics require.** A form calibrated on the disc (Part 15) could not show that.
+- **The SIZE effect (P7) is still missed.** The wide bar on the diagonal is cut to 69 % but stays above the narrow one (29 %). The wide bar on the AXIS, at 221.5 %, is untouched, and is far above the narrow one in any orientation.
+  - The paper's wide bars give less than narrow ones (Part 2, Figure 4e,f). This form says nothing to a wide stimulus that moves outward on every side.
+  - Part 15's non-directional whole-field inhibition was the one form that cut every wide bar, and it stopped just short at Zhou's top strength.
+- **S5 is silenced at w >= 2/3.** Its inward arms start in the territories, so P4 holds by this inhibition, not by the orthogonal arms' opponency. Part 10 saw the same with the ring.
+
+**What it does not say.**
+- Nothing about weights other than the three run.
+- Nothing about a combination of this form with Part 15's: choosing one after reading both would need its own registration.
+- Nothing about the population.
+
+**Status: round CLOSED.** Backlog `fly-lplc2-directional-inhibition` is closed. One follow-on is filed, `fly-lplc2-size-effect`: the size effect is the one wide-bar property left.
