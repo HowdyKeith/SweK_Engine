@@ -932,3 +932,34 @@ Keith, 2026-11-29: "lets do the hits per second measurement next". The survey ab
   - and L's mean lateral acceleration is below D's.
 - **If hits per second differ but the lateral acceleration does not order the same way,** the measurement says which measures separate the arms, and the cause is left open.
 - **If hits per second do not differ by 10 %,** the survey's extra losses come from elsewhere: the measurement says so and names where the counts differ (shots on the ship's side, hits before 600, the kinds).
+
+## THE HITS-PER-SECOND MEASUREMENT, RESULT (2026-11-29): THE LANE IS HIT MORE PER SECOND, BUT NOT FOR BEING STEADIER
+
+There were 192 fights (12 seeds x 4 kinds x 2 presets x 2 arms; throwaway seeds 9990121-9990132, now spent). The prototype was scratch.
+
+| preset | arm | s in reach a fighter | hits in reach | hits a second | speed | turn, deg/s | lateral acc. | steady ticks | shot | struck | arrived |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ace | D | 12.52 | 2,096 | 0.436 | 13.4 | 0.63 | 0.32 | 100.0 % | 186 | 26 | 172 |
+| ace | L | 13.88 | 2,683 | 0.503 | 12.4 | 1.37 | 0.48 | 92.4 % | 244 | 0 | 140 |
+| perfect | D | 11.91 | 2,445 | 0.535 | 13.0 | 0.66 | 0.31 | 100.0 % | 236 | 26 | 122 |
+| perfect | L | 12.83 | 3,132 | 0.636 | 12.0 | 1.44 | 0.49 | 92.1 % | 309 | 0 | 75 |
+
+No fighter was hit before it came within 600.
+
+**THE READING (fixed first): hits per second differ, but the lateral acceleration does not order the same way.**
+- **L's hits per second exceed D's by 15 % under ace and 19 % under perfect,** past the 10 % line under both.
+- **L's lateral acceleration is ABOVE D's** (0.48 against 0.32, 0.49 against 0.31), not below.
+- So "the lane's run is easier to hit" is NOT supported in the form it was guessed: the doctrine's approach is the steady one. It flies dead straight in reach (every tick under 5 degrees a second); the lane turns and weaves.
+
+**The measures that separate the arms:**
+- **Speed:** L is 7 % slower under ace and 8 % under perfect.
+- **Turn rate and lateral acceleration:** L about twice and 1.5 times D's.
+- **Seconds in reach:** L 11 % and 8 % longer.
+- **Hits per second:** L 15 % and 19 % higher.
+
+**What it suggests, NOT tested here:**
+- A slower fighter needs a smaller lead and gives the gunners' fit a slower target. The layer's ~1 unit a second less in reach is the plainest candidate for its higher hit rate, and also lengthens its time in reach.
+- The layer's turns are small (about 1.4 degrees a second), too small to spoil a leading gunner's aim. They cost it speed without buying evasion.
+- A second candidate is where in reach the time is spent: hits per second by range band was not measured.
+
+**Status:** backlog `rock-nav-gun-exposure` stays OPEN. Its next step is a variant that keeps the lane's path but not its lost speed, measured on hits per second and fighters shot before arriving, with its bar fixed first. Before that, a cheap check: hits per second by range band, to see whether the slower speed or a closer path carries the rate.
