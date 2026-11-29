@@ -549,3 +549,55 @@ The territories are 778 pixels each.
 - Nothing about the population.
 
 **Status: round CLOSED.** Backlog `fly-lplc2-directional-inhibition` is closed. One follow-on is filed, `fly-lplc2-size-effect`: the size effect is the one wide-bar property left.
+
+## Part 21. THE SIZE EFFECT, LOOKED FOR IN KLAPOETKE 2017 AND ZHOU 2022 (2026-11-29; backlog `fly-lplc2-size-effect`; a reading, no round)
+
+Keith, 2026-11-29: "lets do item 2 next". The entry asks what the sources say makes a wide outward stimulus weaker than a narrow one, BEFORE any form is chosen.
+
+Read:
+- Klapoetke et al. 2017, PMC7457385: Results, Discussion, the Figure 1-5 and Extended Data 1-10 legends, the Methods.
+- Zhou et al. 2022, PMC8849349: Introduction to Figure 5 and the reviewers' exchange read in the text; its Figure 10 section only through a summary, so those points are marked as such.
+
+Both were read for this note by fetch, quoting the text.
+
+**CORRECTION TO PART 20, said first.** Part 20 wrote that the wide bar on the AXIS, at 221.5 %, "is far above the narrow one in any orientation", as if the paper's size effect held along the axes too. **The text does not say that.** It says:
+- Results, Figure 3: "Expansion of a 10°-wide bar produced nearly uniform responses to outward ...", and the 60° bar "a clover-shaped orientation tuning".
+- The two "are similar along the cardinal axes, but are most different in between these axes".
+- The Figure 4 e-f legend: "Effects of bar width on expansion between cardinal axes."
+
+The one sentence without an axis, "LPLC2 responses to wide bars are reduced relative to narrow bar responses" (Results, Figure 4), stands on panels between the axes. The text gives no magnitude, and "similar" may describe the tuning's shape, not its size. **So the size effect the text establishes is BETWEEN the cardinal axes: P7 (S10 < S9, both on the diagonal) is exactly it, and nothing about a wide bar ON an axis is a claim the model can miss.** P7 is still missed (Part 20: 69 % against 29 %).
+
+**THE MECHANISM, in Klapoetke's words.**
+- Results, Figure 4: "off-axis motion cues at each dendritic field's periphery, where excitatory directionally selective inputs are minimal, recruit inhibition".
+- Also Results, Figure 4: wide-bar suppression "caused by the presence of motion (in either direction) at the periphery of the LPLC2 receptive field".
+- The paper frames this as "further support" of the LPi proposal. Elsewhere: the LPi "project inhibitory outputs into the adjacent layer" (Results, Figure 5), and LPi4-3 "provides directionally selective inhibition onto LPLC2" (Results, Figure 5), supplying "an inhibitory surround ... in a radially opposing manner" (Discussion).
+- **What the text does NOT do:**
+  - it never says the periphery inhibition and the directional LPi inhibition are one mechanism ("in either direction" sits beside "directionally selective");
+  - it never tests LPi on wide bars (LPi4-3 was depolarized with looming and a 10° bar only);
+  - it never says subtractive or divisive.
+
+**What that gives a model, read on principle (not yet a form):**
+- **Per dendrite:** "each dendritic field's periphery". Each arm has its own periphery: not the whole field (Part 15), not one shared ring (Part 9).
+- **Off-axis:** the motion that inhibits an arm there is motion OFF that arm's axis.
+- **Either direction:** its sign does not matter.
+
+None of the four forms tried reads that.
+- Part 9's ring and Part 15's whole field count motion of any direction but are shared by all arms.
+- Part 19 (the radially opposing form, the one that gave the clover) reads only INWARD motion ALONG each arm's axis.
+
+**ZHOU 2022, what it adds.**
+- Verbatim: "strong inhibition for inward-directed motion suppresses responses to such stimuli" (Introduction); "each filter is symmetric about the axis of motion" (Results).
+- From the summary of Figure 10, not verbatim: the trained outward unit follows LPLC2's expanding-bar responses, including 60° bars, "due to its broad inhibitory filters".
+- Verbatim from the review: "certain outward solutions have no inhibitory component".
+- No ratio of inhibition to excitation, and no test that separates the inhibition's DIRECTION from its BREADTH. Its Figure 10 wording was not verified verbatim.
+
+**WHAT THE READING ESTABLISHES.**
+- (1) The size effect to model is between the axes only: P7 as registered. Part 20's broader reading is withdrawn.
+- (2) Klapoetke's text names a form not yet tried: each arm inhibited by OFF-AXIS motion of EITHER sign at ITS OWN dendritic field's periphery, beside the directional (radially opposing) LPi inhibition that Part 19 tested.
+- (3) The same paper puts both in one cell and frames the first as support for the second. That meets the entry's condition, "a combination ... only if a source supports both acting together", for the pair (Part 19's inhibition plus the off-axis periphery). It does NOT meet it for Part 15's whole-field form, which no text ties to a dendrite.
+- (4) No strength is given. Part 5's one weight for both signs (w = 1, as Part 19 used) is the only principled choice.
+
+**Status: reading DONE.** The registrable next round:
+- Part 19's form, with an off-axis periphery term added for each arm: the off-axis part of the motion, either sign, over the arm's own periphery, at w = 1.
+- Part 7's stimuli, P1 to P8 and Part 19's credit rule for P8, unchanged.
+- The periphery's exact extent (Part 19's territory, the arm's half-field beyond its disk, is the nearest principled choice) is to be fixed in the registration, not here.
