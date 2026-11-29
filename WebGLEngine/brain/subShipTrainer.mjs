@@ -14,7 +14,10 @@
 //
 //   node brain/subShipTrainer.mjs [--iterations 60] [--out brain/subShipTrained.json]
 //
-// THE FIRST RUN (2026-11-29, brain/subShipTrained.json), said plainly: training fitness 0.42 -> 0.95 on seeds 701-708, but on the held-out 801-832 the trained sub could NOT
+// THE SECOND RUN (2026-11-29, brain/subShipTrained.json now): 32 training seeds a fight (1101-1132), held out on 64 (1201-1264). Training fitness 0.53 -> 0.74; HELD OUT,
+// 0.462 (the raider) -> 0.648 (trained), z 5.11 over 256 paired duels -- lost to the hedgehog 8 times of 64 against 22, the screened freighter sunk 25 times against 17, the
+// lone one 55 against 50, the hunter corvette no change. TRAINED_THETA is its theta (the gate holds them equal); makeTrainedSub() the sub it makes. Not a registered study.
+// THE FIRST RUN (2026-11-29), said plainly: training fitness 0.42 -> 0.95 on seeds 701-708, but on the held-out 801-832 the trained sub could NOT
 // be told from the raider (0.574 against 0.513, z 0.83, 128 paired duels). It bought aggression -- it sank the hunter corvette 3 times and the hedgehog corvette 4 (the raider
 // never), the lone freighter 32 of 32 (27) -- and paid with its life against the hedgehog (lost 16 of 32 against 6). Eight training seeds a fight overfit; the raider stays
 // the hand-built all-rounder.
@@ -25,12 +28,9 @@ import * as TA from "./subTactics.mjs";
 import * as AS from "./autopilotSub.mjs";
 import * as EV from "./subChargeEvasion.mjs";
 import * as CA from "./subConvoyAttack.mjs";
+import { KNUCKLE_BOUNDS, BOUNDS, NAMES, RAIDER_THETA, clampTheta, makeSub, TRAINED_THETA, makeTrainedSub } from "./subShipTrainedSub.mjs";
+export { KNUCKLE_BOUNDS, BOUNDS, NAMES, RAIDER_THETA, clampTheta, makeSub, TRAINED_THETA, makeTrainedSub };   // the seat lives in brain/subShipTrainedSub.mjs (no import of the duel: brain/subShipDuel.mjs's command line loads it)
 
-export const KNUCKLE_BOUNDS = Object.freeze({ overhead: [0.04, 0.4], knuckleTime: [5, 40] });
-export const BOUNDS = Object.freeze({ ...TA.THETA_BOUNDS, ...KNUCKLE_BOUNDS });
-export const NAMES = Object.freeze(Object.keys(BOUNDS));
-/** The raider's numbers: the hand tactician's, firing from RAIDER_FIRE_RANGE, the knuckle as it is. */
-export const RAIDER_THETA = Object.freeze({ ...TA.THETA_DEFAULT, fireRange: CA.RAIDER_FIRE_RANGE, overhead: EV.EVASION_DEFAULTS.overhead, knuckleTime: EV.EVASION_DEFAULTS.evadeTime });
 export const FIGHTS = Object.freeze([
     Object.freeze({ name: "hunter corvette", sc: { cls: "corvette", helm: "hunter" } }),
     Object.freeze({ name: "hedgehog corvette", sc: { cls: "corvette", helm: "hedgehog" } }),
@@ -41,14 +41,8 @@ export const TRAIN = Object.freeze(Array.from({ length: 8 }, (_, i) => 701 + i))
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-export const clampTheta = (th = {}) => Object.freeze(Object.fromEntries(NAMES.map((k) => { const v = Number.isFinite(th[k]) ? th[k] : RAIDER_THETA[k]; return [k, clamp(k === "pingAfter" ? Math.round(v) : v, ...BOUNDS[k])]; })));
 export const toUnit = (th) => NAMES.map((k) => (th[k] - BOUNDS[k][0]) / (BOUNDS[k][1] - BOUNDS[k][0]));
 export const fromUnit = (u) => clampTheta(Object.fromEntries(NAMES.map((k, i) => [k, BOUNDS[k][0] + clamp(u[i], 0, 1) * (BOUNDS[k][1] - BOUNDS[k][0])])));
-/** The sub a theta makes (one per duel). */
-export function makeSub(theta) {
-    const th = clampTheta(theta), tactics = Object.fromEntries(Object.keys(TA.THETA_BOUNDS).map((k) => [k, th[k]]));
-    return EV.withChargeEvasion(CA.withConvoyAttack(TA.makeTactician(tactics)), { overhead: th.overhead, evadeTime: th.knuckleTime });
-}
 /** A theta's duels on `seeds`: { mean, rows: [{ fight, seed, score, lost, won }] }. */
 export function evaluate(theta, seeds, { fights = FIGHTS } = {}) {
     const rows = [];
@@ -78,11 +72,13 @@ export function holdout(theta, { seeds = HOLDOUT, ...ev } = {}) {
 
 if (typeof process !== "undefined" && process.argv && /subShipTrainer\.mjs$/.test(process.argv[1] || "")) {   // no node import: a page may import this module
     const rest = process.argv.slice(2), opt = (k, d) => { const i = rest.indexOf("--" + k); return i >= 0 ? rest[i + 1] : d; };
-    const iterations = Number(opt("iterations", 60)), out = opt("out", null);
-    console.log(`[subShipTrainer] (1+1)-ES, ${iterations} steps, ${NAMES.length} numbers, from the raider's -- ${FIGHTS.map((f) => f.name).join(", ")}, seeds ${TRAIN[0]}-${TRAIN.at(-1)}`);
-    const t = train({ iterations, log: (m) => console.log(m) }), h = holdout(t.theta);
+    const iterations = Number(opt("iterations", 60)), out = opt("out", null), range = (from, n, d) => (from ? Array.from({ length: Number(n) }, (_, i) => Number(from) + i) : d);
+    // --train-from N --train-count N --holdout-from N --holdout-count N (2026-11-29, the second run: the first's 8 seeds a fight overfit)
+    const TR = range(opt("train-from", null), opt("train-count", 32), TRAIN), HO = range(opt("holdout-from", null), opt("holdout-count", 64), HOLDOUT);
+    console.log(`[subShipTrainer] (1+1)-ES, ${iterations} steps, ${NAMES.length} numbers, from the raider's -- ${FIGHTS.map((f) => f.name).join(", ")}, seeds ${TR[0]}-${TR.at(-1)}`);
+    const t = train({ iterations, seeds: TR, log: (m) => console.log(m) }), h = holdout(t.theta, { seeds: HO });
     console.log(`trained (training fitness ${t.fitness.toFixed(4)}): ${JSON.stringify(t.theta)}`);
     console.log(`HELD OUT, seeds ${h.seeds.join("-")}: raider ${h.raider.toFixed(4)}, trained ${h.trained.toFixed(4)}; lead ${h.lead.mean >= 0 ? "+" : ""}${h.lead.mean.toFixed(4)} (z ${Number.isFinite(h.lead.z) ? h.lead.z.toFixed(2) : "--"}, ${h.lead.n} paired duels)`);
     for (const [k, c] of Object.entries(h.fights)) console.log(`  ${k.padEnd(20)} score ${c.raider.score.toFixed(3)} -> ${c.trained.score.toFixed(3)}; sub lost ${c.raider.lost} -> ${c.trained.lost}, won ${c.raider.won} -> ${c.trained.won} of ${c.n}`);
-    if (out) { const fs = await import("node:fs"); fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipTrainer.mjs", iterations, train: [TRAIN[0], TRAIN.at(-1)], theta: t.theta, fitness: t.fitness, history: t.history, holdout: h }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    if (out) { const fs = await import("node:fs"); fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipTrainer.mjs", iterations, train: [TR[0], TR.at(-1)], theta: t.theta, fitness: t.fitness, history: t.history, holdout: h }, null, 1) + "\n"); console.log(`wrote ${out}`); }
 }

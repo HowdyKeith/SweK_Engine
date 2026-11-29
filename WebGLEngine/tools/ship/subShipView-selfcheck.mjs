@@ -15,6 +15,7 @@
 //   5  THE PICKERS     choosing another class, helm and seed reruns node's duel for them, and the ship drawn is that class's
 //   6  THE CONVOY      (2026-11-28) &escort and &sub: a convoy with the knuckling sub is node's duel, the escort drawn at its trace row, the HUD showing it
 //   8  DEFAULTS      (2026-11-29) the page opens on the study's verdicts (the hedgehog helm; the raider with an escort); a hedgehog salvo is drawn where the trace has it
+//   12 THE POLISH    a mission sets its duel and is judged; the best score kept; every ping, salvo and blast sounded; the periscope and the bridge where they belong
 //   11 THE GAME      the difficulty sets the AI; the sonar shows what the player's side knows; each side's touch buttons; the end screen, its verdict and score; Play again
 //   9  PLAY          ?play=sub / ?play=ship: the keys turn, dive, fire, roll a charge and throw a salvo, and the AI flies the other side
 //   7  AT NIGHT        ?lights=1: a searchlight from each ship, a light at a blast while its flash lasts (none before), and the lamps only add light
@@ -237,6 +238,36 @@ await section(async () => {
     await p5.close();
 });
 
+console.log("12. THE POLISH (missions, sound, the cockpit views, the best scores)");
+await section(async () => {
+    const p6 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e6 = []; p6.on("pageerror", (e) => e6.push(e.message));
+    await p6.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?mission=hunt&seed=2&pause=1`); await p6.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const r = await p6.evaluate(() => {
+        const h = window.__subShip, st = h.state, out = { set: { you: st.you, cls: st.cls, helm: st.helm, sub: st.sub } };
+        out.touchShown = getComputedStyle(document.getElementById("touch")).display !== "none";
+        try { localStorage.removeItem(h.bestKey()); } catch {}
+        for (let i = 0; i < 80 && !h.live.d.done; i++) h.advance(10);
+        const end = document.getElementById("end"), r0 = h.run.r; out.mission = end.dataset.mission; out.missionWant = r0.subFate === "sunk" ? "done" : "failed"; out.newBest = /a new best/.test(end.textContent); out.stored = h.readBest();
+        const types = new Set(h.run.events.map((e) => e.type)), log = h.sound.log; out.sounded = ["shipPing", "hedgehog", "drop"].filter((t) => types.has(t)).every((t) => t === "drop" || log.includes(t)); out.logN = log.length;
+        out.blastSound = !types.has("blast") || log.includes("blast");
+        // the cockpit views: the periscope over the sub, the bridge on the ship, each looking along its own heading
+        h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hunter", seed: 1, sub: "plain", escort: "none" });
+        return out;
+    });
+    const kinds = await p6.evaluate(() => { const h = window.__subShip; h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hunter", seed: 1, sub: "plain", escort: "none" }); h.sound.log.length = 0; h.sound.lastTick = -1;
+        const ev = h.run.r.events; h.soundTo(ev[ev.length - 1].tick); const want = ["blast", "hit", "fire", "shipPing"].filter((t) => ev.some((e) => e.type === t)); return { want, got: want.filter((t) => h.sound.log.includes(t)), blasts: ev.filter((e) => e.type === "blast").length, logged: h.sound.log.filter((t) => t === "blast").length }; });
+    ok("!! A REPLAY SOUNDS EACH OF ITS EVENTS ONCE (a hunter corvette's duel: its blasts, hits, launches and pings)", kinds.want.includes("blast") && kinds.got.length === kinds.want.length && kinds.blasts === kinds.logged, JSON.stringify(kinds));
+    const views = await p6.evaluate(() => { const h = window.__subShip, res = {};
+        for (const view of ["periscope", "bridge"]) { h.state.view = view; const row = h.at(60), c = h.camera, d = c.position.clone(); c.getWorldDirection(d); const v = view === "periscope" ? row.sub : row.ship;
+            res[view] = { at: Math.hypot(c.position.x - v.x, c.position.z - v.y), up: c.position.y, along: Math.cos(v.heading) * d.x + -Math.sin(v.heading) * d.z }; }
+        h.state.view = "orbit"; return res; });
+    ok("!! A MISSION SETS UP ITS DUEL (hunt the sub: you the ship, a hedgehog corvette, the knuckling sub) and the end screen judges its objective", r.set.you === "ship" && r.set.cls === "corvette" && r.set.helm === "hedgehog" && r.set.sub === "knuckle" && r.mission === r.missionWant, JSON.stringify({ set: r.set, mission: r.mission }));
+    ok("!! THE BEST SCORE IS KEPT: the first game is a new best, stored for that mission, side and difficulty", r.newBest && Number.isFinite(r.stored), `stored ${r.stored}`);
+    ok("!! EVERY PING, SALVO AND BLAST IS SOUNDED (logged, the sound off or on); the touch buttons stay hidden on a desktop", r.sounded && r.blastSound && r.logN > 0 && !r.touchShown && e6.length === 0, `${r.logN} sounds; ${e6[0] || ""}`);
+    ok("!! THE PERISCOPE IS AT THE SUB, JUST ABOVE THE WATER, AND THE BRIDGE ON THE SHIP, 14 m UP -- each looking along its own heading", views.periscope.at < 1e-6 && Math.abs(views.periscope.up - 2.5) < 1e-6 && views.periscope.along > 0.9 && views.bridge.at < 1e-6 && Math.abs(views.bridge.up - 14) < 1e-6 && views.bridge.along > 0.9, JSON.stringify(views));
+    await p6.close();
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -252,3 +283,6 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-29, the screen): 3 mutants. ALL 3 RED -- one escort mesh, every escort drawn on the first's row, the HUD naming one escort.
 // SABOTAGE LOG (2026-11-29, the game): 8 mutants. ALL 8 RED -- hard (as the ship) facing the knuckle, the ship's score ignoring its own loss, the verdict always from the sub's
 // side, no end screen, Play again on the same seed, a blind sonar, dead touch buttons, every button shown to both sides.
+// SABOTAGE LOG (2026-11-29, the polish): 8 mutants. 7 RED at first -- a mission ignoring its setup, never judged, the best never stored, a silent sound log, the periscope
+// under the water, the bridge looking astern, the touch buttons shown on a desktop; NO BLAST SOUND was GREEN (the hunt mission's duel had no blasts to sound) -- now red by
+// the row that replays a hunter corvette's duel and wants each of its events sounded once.

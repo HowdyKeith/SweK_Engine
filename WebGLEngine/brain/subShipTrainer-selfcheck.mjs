@@ -65,7 +65,8 @@ console.log("5. THE RECORD (brain/subShipTrained.json)");
     const f = path.join(path.dirname(fileURLToPath(import.meta.url)), "subShipTrained.json");
     if (!fs.existsSync(f)) ok("....  not trained yet: node brain/subShipTrainer.mjs --out brain/subShipTrained.json", true);
     else {
-        const rec = JSON.parse(fs.readFileSync(f, "utf8")), h = T.holdout(rec.theta), zSame = Number.isNaN(h.lead.z) ? rec.holdout.lead.z === null : Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9;
+        const rec = JSON.parse(fs.readFileSync(f, "utf8")), hs = rec.holdout.seeds, h = T.holdout(rec.theta, { seeds: Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i) }), zSame = Number.isNaN(h.lead.z) ? rec.holdout.lead.z === null : Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9;
+        ok("!! TRAINED_THETA IS THE RECORD'S THETA (the sub --sub trained and the page fly is the one held out)", T.NAMES.every((k) => T.TRAINED_THETA[k] === rec.theta[k]));
         ok("!! ITS THETA IS IN BOUNDS AND ITS HELD-OUT READING IS WHAT holdout() RECOMPUTES", inB(rec.theta) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.raider - rec.holdout.raider) < 1e-12 && zSame, `raider ${h.raider.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${Number.isFinite(h.lead.z) ? h.lead.z.toFixed(2) : "--"}`);
     }
 }
