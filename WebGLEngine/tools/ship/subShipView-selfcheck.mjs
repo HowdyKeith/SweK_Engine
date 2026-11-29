@@ -15,6 +15,7 @@
 //   5  THE PICKERS     choosing another class, helm and seed reruns node's duel for them, and the ship drawn is that class's
 //   6  THE CONVOY      (2026-11-28) &escort and &sub: a convoy with the knuckling sub is node's duel, the escort drawn at its trace row, the HUD showing it
 //   8  DEFAULTS      (2026-11-29) the page opens on the study's verdicts (the hedgehog helm; the raider with an escort); a hedgehog salvo is drawn where the trace has it
+//   11 THE GAME      the difficulty sets the AI; the sonar shows what the player's side knows; each side's touch buttons; the end screen, its verdict and score; Play again
 //   9  PLAY          ?play=sub / ?play=ship: the keys turn, dive, fire, roll a charge and throw a salvo, and the AI flies the other side
 //   7  AT NIGHT        ?lights=1: a searchlight from each ship, a light at a blast while its flash lasts (none before), and the lamps only add light
 //
@@ -210,6 +211,32 @@ await section(async () => {
     ok("!! AS THE SHIP: D and A turn it, Space rolls one charge, H throws one hedgehog salvo; the sub is flown by its AI", S2.right > 0.1 && S2.left < -0.1 && S2.drop === 1 && S2.hh === 1 && S2.aiOther && S2.keysShown && S2.errs === 0, JSON.stringify(S2));
 });
 
+console.log("11. THE GAME (the end screen, the difficulty, the sonar, the touch buttons)");
+await section(async () => {
+    const p5 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e5 = []; p5.on("pageerror", (e) => e5.push(e.message));
+    await p5.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=corvette&seed=1&play=ship&diff=hard&pause=1&touch=1`); await p5.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const r = await p5.evaluate(async () => {
+        const h = window.__subShip, out = { sub: h.state.sub, helm0: h.state.helm }; h.pick({ diff: "easy" }); out.easySub = h.state.sub;
+        h.pick({ you: "sub", diff: "hard" }); out.hardHelm = h.state.helm; h.pick({ you: "ship", diff: "normal" }); out.normalSub = h.state.sub;
+        const btn = [...document.querySelectorAll("#touch button")], vis = (k) => btn.find((x) => x.dataset.k === k && !x.hidden);
+        out.shipButtons = { hh: !!vis("h"), up: !!vis("w") }; h.advance(4);
+        let marks = 0; for (let i = 0; i < 40 && marks === 0; i++) { h.advance(2); marks = Number(document.getElementById("sonar").dataset.marks || 0); } out.marks = marks;
+        const hBtn = vis("h"), before = h.run.events.filter((e) => e.type === "hedgehog").length;
+        hBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); h.advance(1); hBtn.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+        out.hhFromTouch = h.run.events.filter((e) => e.type === "hedgehog").length - before;
+        for (let i = 0; i < 80 && !h.live.d.done; i++) h.advance(10);
+        const end = document.getElementById("end"), r0 = h.run.r, hp = 220;
+        out.end = !end.hidden; out.verdict = end.dataset.verdict; out.score = Number(document.getElementById("endScore").textContent);
+        out.want = (r0.subFate === "sunk" ? 1 : 0) + 0.5 * r0.taken / 100 - (r0.winner === "sub" ? 1 : 0) - 0.5 * (hp - r0.shipHp) / hp; out.verdictWant = r0.subFate === "sunk" ? "win" : r0.winner === "sub" ? "lost" : "draw";
+        document.getElementById("again").click(); out.againSeed = h.state.seed; out.endHidden = document.getElementById("end").hidden; out.liveAgain = !!h.live && !h.live.d.done;
+        return out;
+    });
+    ok("!! DIFFICULTY SETS THE AI: as the ship, hard is the wary sub, easy the plain one, normal the knuckle; as the sub, hard is the hedgehog ship", r.sub === "wary" && r.easySub === "plain" && r.normalSub === "knuckle" && r.hardHelm === "hedgehog", JSON.stringify({ sub: r.sub, easy: r.easySub, normal: r.normalSub, hard: r.hardHelm }));
+    ok("!! THE SONAR SHOWS WHAT THE PLAYER'S SIDE KNOWS (marks drawn once a contact is heard); the ship's touch buttons are its own (HH, no dive), and HH thrown from the touch button throws a salvo", r.marks > 0 && r.shipButtons.hh && !r.shipButtons.up && r.hhFromTouch === 1, JSON.stringify({ marks: r.marks, buttons: r.shipButtons, hh: r.hhFromTouch }));
+    ok("!! THE END SCREEN: shown when the duel is over, the verdict from the player's side, the score by its formula; Play again goes to the next seed and starts a live game", r.end && r.verdict === r.verdictWant && Math.abs(r.score - r.want) < 0.006 && r.againSeed === 2 && r.endHidden && r.liveAgain && e5.length === 0, JSON.stringify({ verdict: r.verdict, score: r.score, want: r.want.toFixed(3), again: r.againSeed }));
+    await p5.close();
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -223,3 +250,5 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-29, play, the study's defaults, the hedgehog drawn): 9 mutants. ALL 9 RED -- the sub and the ship turning backwards, W diving, firing at every look,
 // H ignored, the AI flying the player's sub, the helm defaulting to the hunter, no raider default with an escort, the bombs not drawn.
 // SABOTAGE LOG (2026-11-29, the screen): 3 mutants. ALL 3 RED -- one escort mesh, every escort drawn on the first's row, the HUD naming one escort.
+// SABOTAGE LOG (2026-11-29, the game): 8 mutants. ALL 8 RED -- hard (as the ship) facing the knuckle, the ship's score ignoring its own loss, the verdict always from the sub's
+// side, no end screen, Play again on the same seed, a blind sonar, dead touch buttons, every button shown to both sides.
