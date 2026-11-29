@@ -630,3 +630,63 @@ Keith, 2026-11-29: "lets do the lplc2 round next" -- backlog `fly-lplc2-size-eff
 - **S7, the looming disc, is cut by more than a third,** about 70 %: its edge moves radially, off every arm's axis except on it. That would go against Klapoetke's LPi4-3 optogenetics, which left looming unchanged. **P6 needs only S7 > 0** and holds about 85 %.
 - **P1 to P5 hold,** about 70 % together: the cross's arm tips beyond 25 degrees enter the other arms' territories, where they move off-axis.
 - **SUPPORTED, about 15 %.**
+
+## Part 23. THE OFF-AXIS PERIPHERY ROUND, RESULT (2026-11-29; `brain/lplc2OffAxisRun.json`, run once, committed unread at `be356de32`, then read ONCE)
+
+**THE CHECK:** w2 = 0 reproduces Part 19's registered run (`brain/lplc2OpposingRun.json`, w = 1) exactly on all 12 stimuli. PASS.
+
+**Before the read:** the term, its command mode and gate section 13 were sabotaged (9 mutants, every one red by name on the first pass).
+
+**THE VERDICT (registered, w2 = 1): SUPPORTED.** All eight predictions hold; P8 holds and is credited. **The first SUPPORTED of the seven forms this cell has had** (Parts 5, 7, 9, 15, 19, and Part 15's three strengths).
+
+| w2 | verdict | S1 (abs.) | S4 | S7 | S9 | S10 | S11 | S5 |
+|---|---|---|---|---|---|---|---|---|
+| 0 (the check: Part 19) | NOT SUPPORTED (P7) | 9.40e10 | 25.0 % | 298.7 % | 29.4 % | 68.8 % | 221.5 % | 0.0 % |
+| 1/16 (reported) | NOT SUPPORTED (P7) | 9.13e10 | 25.0 % | 285.1 % | 30.3 % | 55.6 % | 212.6 % | 0.0 % |
+| 2/3 (reported) | SUPPORTED | 8.52e10 | 25.0 % | 188.5 % | 32.4 % | **0.0 %** | 113.2 % | 0.0 % |
+| **1 (registered)** | **SUPPORTED** | **8.37e10** | **25.0 %** | **174.5 %** | **33.0 %** | **0.0 %** | **72.7 %** | **0.0 %** |
+
+Percentages are of each row's own S1. S2, S6 and S8 are 0 throughout; S3r and S3l are 6.1-6.5 %.
+
+**In absolute terms at w2 = 1 against Part 19 (w2 = 0):**
+
+| stimulus | keeps |
+|---|---|
+| S9, the narrow diagonal bar | 0.998 (untouched) |
+| S10, the wide diagonal bar | **0** (silenced; inhibition exceeds the drive through its whole run) |
+| S11, the wide cardinal bar | 0.29 |
+| S1, the cross | 0.89 |
+| S4 | 0.89 |
+| **S7, the looming disc** | **0.52** |
+
+**Against the expectations (written first):**
+- P7 holds, about 50: YES.
+- P8 holds and is credited, about 30: YES. But see (2) below on what the credit means here.
+- S7 cut by more than a third, about 70: YES (by 48 %).
+- P6 holds, about 85: YES.
+- P1 to P5 hold, about 70: YES.
+- SUPPORTED, about 15: YES.
+
+**What it says.**
+- **(1) Klapoetke's two inhibitions together give both wide-bar properties on principle, at Part 5's one weight.**
+  - The radially opposing LPi term (Part 19) and the off-axis periphery term (Part 21's reading) produce the clover AND the size effect between the axes.
+  - The narrow diagonal bar is untouched: its ends stay near the axes, inside the disks.
+  - The wide one is silenced: its ends sweep off-axis through every arm's periphery.
+  - The cardinal wide bar keeps 0.29 of its response, more than the wide diagonal bar. Klapoetke's text says nothing about bar width ON an axis (Part 21).
+- **(2) The P8 credit here is not a margin test.** S10 = 0, so S11 > 1.2544 x S10 holds trivially. It is robust to layer 1's anisotropy for a reason the credit rule does not see, said post hoc:
+  - the reported w2 = 2/3 also silences S10;
+  - layer 1 over-reads diagonal motion by at most 1.25 (Part 18, either diagonal), which takes w2 = 1 no lower than an effective 0.8;
+  - so S10 would stay silenced under an isotropic layer 1. This is an argument from two registered runs, not a run.
+- **(3) THE LOOMING DISC LOSES 48 % OF ITS RESPONSE.**
+  - Klapoetke's LPi4-3 optogenetics left looming responses unchanged, while cutting weak ones (Part 12). Part 19's term alone respected that (looming at 0.14 % of its drive).
+  - The off-axis term does not: a disc's edge moves off every arm's axis except on it.
+  - No registered prediction tests it: P6 asks only S7 > 0. **The cell is SUPPORTED on P1-P8 and still breaks a published constraint P1-P8 never encoded.**
+- **(4) P4 holds by inhibition, not by the orthogonal arms' opponency Part 5 registered:** S5 is 0 at every w2, as in Part 19.
+
+**What it does not say.**
+- That Klapoetke's two inhibitions are separate mechanisms in the fly: the text does not say so (Part 21).
+- That subtractive is right.
+- That the periphery is exactly Part 19's territory.
+- Anything about the population.
+
+**Status: round CLOSED.** Backlog `fly-lplc2-size-effect` is closed: the size effect is produced, on principle, with the caveats above. **New:** `fly-lplc2-looming-spared`, a registered P9 (looming kept within a stated share of the cell without inhibition, Klapoetke's optogenetics), run on this form and on Part 19's before the population is built on either.

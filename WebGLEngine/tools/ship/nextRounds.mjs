@@ -3069,7 +3069,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-population",
-        blocker: "OPEN -- after the single cell is settled: three forms tried (Parts 5-10 of brain/FLY_RETINOTOPY_RF_WIP.md) and each misses the wide-bar tuning (P7, P8); a population of cells that miss it would carry the miss",
+        blocker: "OPEN -- after fly-lplc2-looming-spared: the single cell is SUPPORTED on P1-P8 since Part 23 (Part 19 plus the off-axis periphery term), but loses 48 % of its looming response, which Klapoetke's optogenetics say the inhibition spares; the population should be built on a cell that passes that check too",
         what: "brain/lplc2Subunits.mjs is one cell in its own axes. Part 1 of brain/FLY_RETINOTOPY_RF_WIP.md gives every LPLC2 a lattice position (uncalibrated to degrees, fly-lattice-calibration).",
         how: "Register first: the subunit cells placed on Part 1's lattice at the 5 degrees a column the code assumes, each in its measured axes, their summed output driving the Giant Fiber model (brain/flyGfLoomModel.mjs or flyEmdLplc2Gf's gfSimulate), with the published looming predictions (peak time against r/v) as the test.",
         why: "It joins the map the data gives to the escape model the papers give.",
@@ -3126,7 +3126,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-size-effect",
-        blocker: "OPEN -- READ 2026-11-29 (brain/FLY_RETINOTOPY_RF_WIP.md Part 21): Klapoetke's size effect is BETWEEN the cardinal axes only (the 10 and 60 degree tunings 'are similar along the cardinal axes'), so P7 as registered is the whole of it and Part 20's broader reading is withdrawn; the text names a form not yet tried -- 'off-axis motion cues at each dendritic field's periphery' recruiting inhibition 'in either direction' -- beside the directional LPi inhibition Part 19 tested, in one cell, which meets this entry's condition for that pair. Next: register Part 19's form plus a per-arm off-axis periphery term at w = 1, P1-P8 and the P8 credit unchanged, run once",
+        blocker: "CLOSED -- 2026-11-29, brain/FLY_RETINOTOPY_RF_WIP.md Parts 21-23 (read, then registered first, run once, read once): SUPPORTED -- Part 19's radially opposing inhibition plus Klapoetke's off-axis periphery term (each arm inhibited by off-axis motion of either sign over its own territory, w2 = 1) holds P1-P8; the wide diagonal bar is silenced while the narrow one is untouched, the clover credited. Caveats: P8's credit passed against S10 = 0 (robust to layer 1's anisotropy by the reported w2 = 2/3, argued, not run); THE LOOMING DISC LOSES 48 % of its response, against Klapoetke's LPi4-3 optogenetics, which P1-P8 never encoded. Follow-on filed: fly-lplc2-looming-spared",
         what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 20: the radially opposing inhibition gives the clover (P8) on principle and leaves looming alone, but a 60 degree bar still drives the cell more than a 10 degree one (P7) -- 69 % against 29 % on the diagonal, 221.5 % on an axis, untouched. Part 15's non-directional whole-field inhibition was the one form that cut every wide bar, and stopped short at Zhou's top strength (57 % against 29 %).",
         how: "Find what the sources say makes a wide OUTWARD stimulus weaker than a narrow one (Klapoetke 2017 Figure 4e,f's text, and any LPLC2 recording of bar width) before choosing a form; a combination of Part 15's and Part 19's inhibition is a candidate only if a source supports both acting together, registered with its strengths stated in advance (no weight read off Parts 15-20). The population round (fly-lplc2-population) still waits on the single cell.",
         why: "The size effect is the one published wide-bar property no form has produced; the cell is otherwise settled enough for the population.",
@@ -3137,6 +3137,13 @@ export const NEXT_ROUNDS = [
         what: "Keith, 2026-11-29: add openset-llm as an LLM choice.",
         how: "Done. To use it: install and start openset-llm (./install.sh then ./serve, Linux or WSL2), then pick openset-llm in the LLM panel or the settings hub.",
         why: "A local 27B model on CPU, no GPU, under an MIT server; the engine already spoke its protocol and lacked only its address and model name.",
+    },
+    {
+        id: "fly-lplc2-looming-spared",
+        blocker: "OPEN",
+        what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 23: the cell SUPPORTED on P1-P8 (Part 19's radially opposing inhibition plus the off-axis periphery term) keeps only 0.52 of its looming response, where Klapoetke's LPi4-3 depolarization left looming responses unchanged while cutting weak ones (Part 12). Part 19's term alone spared looming (0.14 % of the drive); the off-axis term does not, because a disc's edge moves off every arm's axis except on it. P1-P8 never encoded that constraint.",
+        how: "Register a P9 before any run: the looming disc S7 keeps at least a stated share of the cell's response without inhibition (the share fixed from the paper's text if it gives one, else stated plainly as a choice), alongside P1-P8 and the P8 credit; run Part 23's form and Part 19's on it once. If Part 23's form fails P9, the next form must keep the off-axis term's effect on wide bars while sparing radial motion -- registered on a principle, not tuned.",
+        why: "A cell that passes every encoded prediction and breaks a published constraint is not settled; the population (fly-lplc2-population) should not be built on it until this is answered.",
     },
     {
         id: "stealth-masking-principle",
