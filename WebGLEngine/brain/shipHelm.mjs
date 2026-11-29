@@ -21,6 +21,10 @@
 //             other running in on its datum over a link, silent or pinging -- did WORSE than two independent hedgehog hunters against every sub: the trained sub's damage
 //             to the freighter 218-255 hp against 99, the screen raider sunk 7-9 times of 16 against 15, the wary sub never against 5. The holder leaves a gap in the
 //             screen and its fixes from far off are coarser; the code was removed
+//             THE HIDER, TRIED (2026-11-29, exploration seeds 2301-2332, alone): the co-trained round-2 sub (brain/subShipCoTrained.json) is never sunk because it SHADOWS
+//             the ship 70-200 m off, inside the hull's turning circle, at 4.5 m/s against a corvette's 5.2 -- not because it is unheard (about 60 echoes a game, fixes
+//             good to ~5 m, never in the baffles). Two fixes made no difference to it and were removed: LEADING the datum by a velocity from fixes 6-20 s apart (the hider
+//             0 sunk of 32 at every baseline; it cost the knuckle 20 -> 3-14 sinkings) and OPENING THE RANGE to the hedgehog's 200 m before running back in (0-1 sunk of 32)
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
