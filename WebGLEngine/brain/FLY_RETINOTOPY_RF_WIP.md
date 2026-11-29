@@ -724,3 +724,48 @@ Keith, 2026-11-29: "lets do the looming check next" -- backlog `fly-lplc2-loomin
 - P8 holds and is credited, about 40 %. The radial reading treats the two wide bars alike, up to the territories' shape, so the clover rests on Part 19's term, which gave a factor of 3.2.
 - P1 to P6, about 80 %.
 - **SUPPORTED, about 25 %.**
+
+## Part 25. THE TANGENTIAL PERIPHERY ROUND AND P9, RESULT (2026-11-29; `brain/lplc2TangentialRun.json`, run once, committed unread at `52fb27983`, then read ONCE)
+
+**THE CHECK:** w3 = 0 reproduces Part 19's registered run exactly on all 12 stimuli. PASS.
+
+**Before the read:** the term, P9, the command mode and gate section 14 were sabotaged (10 mutants, every one red by name on the first pass).
+
+**THE VERDICT (registered, w3 = 1): NOT SUPPORTED (P9).** P1 to P8 hold, and P8 is credited. The looming disc keeps **0.844** of the uninhibited cell's response, against the 0.9 P9 asks.
+
+| w3 | verdict | looming kept (P9 at 0.9) | S9 | S10 | S11 | S7 |
+|---|---|---|---|---|---|---|
+| 0 (the check: Part 19) | NOT SUPPORTED (P7) | 0.997 | 29.4 % | 68.8 % | 221.5 % | 298.7 % |
+| 1/16 (reported) | NOT SUPPORTED (P7) | 0.985 | 29.5 % | 55.1 % | 192.6 % | 295.7 % |
+| 2/3 (reported) | NOT SUPPORTED (P9) | 0.889 | 29.7 % | **0.0 %** | 17.3 % | 269.4 % |
+| **1 (registered)** | **NOT SUPPORTED (P9)** | **0.844** | **29.8 %** | **0.0 %** | **1.1 %** | **256.7 %** |
+
+Percentages are of each row's own S1. S1 to S4 and S6 are as before; S5 is 0 throughout.
+
+**P9 on the forms already run, recorded as the arithmetic Part 24 said it would be, not as a test:** Part 19 keeps 0.997 (holds) and Part 23 keeps 0.518 (fails).
+
+**Against the expectations (written first):**
+- P9 holds, about 80: NO (0.844).
+- P7 holds, about 45: YES.
+- P8 holds and is credited, about 40: YES. But it is credited as 1.1 % against 0 (see below).
+- P1 to P6, about 80: YES.
+- SUPPORTED, about 25: NO.
+
+**THE BAR, said plainly.** P9's 0.9 was a stated choice, not a number from the paper. The registered form keeps 0.844 and the reported 2/3 keeps 0.889: a bar of 0.8 would have passed both. **The bar was fixed before the run and is not moved after it.**
+
+**What it says.**
+- **Reading Klapoetke's "off-axis" as off the RADIAL line spares looming far better than reading it as off each arm's axis** (0.844 against Part 23's 0.518), and still silences the wide diagonal bar while leaving the narrow one alone (P7). But it does not spare looming to within a tenth.
+- **Why a radial stimulus loses 16 % to a tangential term was NOT bisected.** The likely place is layer 1:
+  - its detectors are separable along x and y (Part 18), so a curved edge's local vectors are not exactly radial;
+  - it reports motion along the disc's edge as well as across it. That is the aperture problem: a correlator reads motion across its own axis wherever the edge is not perpendicular to it.
+- **The wide CARDINAL bar is all but silenced as well** (S11 1.1 % of S1, against S4's 25 % for the one-axis 10 degree arms).
+  - So the clover holds only as 1.1 % against 0, and the cell's response to a 60 degree bar is near zero in every orientation.
+  - Klapoetke's text says nothing about bar width ON an axis (Part 21), so no prediction is broken. But it says the 10 and 60 degree tunings are "similar along the cardinal axes", and a cell that nearly ignores a 60 degree bar on an axis is a doubtful reading of "similar".
+
+**What it leaves.**
+- **Of the forms run, none passes all nine.** Part 19 passes P9 and fails P7; Part 23 passes P1-P8 and fails P9 badly; Part 24 fails P9 narrowly.
+- **The looming constraint and the size effect pull against each other** in every form tried. Whatever inhibits a wide bar's ends at the periphery also reaches a looming disc's edge there.
+- **Two plain next steps, both to be registered first:**
+  - (1) measure how much of layer 1's reading of a looming disc's edge is tangential (a reported check, Part 17's kind), to say whether P9's miss is the detector's or the form's;
+  - (2) only after that, a form that keeps the radial reading with an explicitly radial motion input.
+- **The population waits.**
