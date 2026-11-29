@@ -907,3 +907,28 @@ There were 384 fights (12 seeds x 4 kinds x 2 presets x 4 arms; throwaway seeds 
   - That is the next thing to measure: hits per second in reach, and the fighters' heading and speed changes while in reach, under both arms.
 
 **Status:** backlog `rock-nav-gun-exposure` stays OPEN, with the survey's answer and that measurement as its next step.
+
+## THE HITS-PER-SECOND MEASUREMENT (2026-11-29; backlog `rock-nav-gun-exposure`): written before it is flown
+
+Keith, 2026-11-29: "lets do the hits per second measurement next". The survey above found that the layer loses 20-23 % more fighters before arriving for only 7 % more seconds in reach. Its untested reading was that the lane's straight, steady run is easier for a leading gunner. This measures it. It is a measurement, not a round.
+
+**SEEDS.** Throwaway space seeds 9990121-9990132 (12 x 4 kinds), under ace and perfect, 24 rocks. They are in no set and spent here. The prototype is scratch.
+
+**ARMS.** D (the doctrine) and L (the lane layer as shipped).
+
+**IN REACH** means a fighter not yet arrived or lost, between 220 (the strafe range) and 600 (the gunners' reach) of the ship.
+
+**MEASURES, per arm and preset, over every fighter tick in reach:**
+- seconds in reach per fighter;
+- hits taken in reach (the arena's hit events on that fighter), and **hits per second in reach**;
+- mean speed;
+- mean turn rate: the angle between the velocity at one tick and the next, per second;
+- mean lateral acceleration: the part of the acceleration across the line of sight from the ship;
+- the share of in-reach ticks that are steady: turn rate under 5 degrees a second.
+
+**THE READING, fixed now.**
+- **"THE LANE'S RUN IS EASIER TO HIT" is SUPPORTED** if both hold under both presets:
+  - L's hits per second in reach exceed D's by at least 10 %;
+  - and L's mean lateral acceleration is below D's.
+- **If hits per second differ but the lateral acceleration does not order the same way,** the measurement says which measures separate the arms, and the cause is left open.
+- **If hits per second do not differ by 10 %,** the survey's extra losses come from elsewhere: the measurement says so and names where the counts differ (shots on the ship's side, hits before 600, the kinds).
