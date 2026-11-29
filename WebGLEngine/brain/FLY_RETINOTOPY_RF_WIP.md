@@ -769,3 +769,33 @@ Percentages are of each row's own S1. S1 to S4 and S6 are as before; S5 is 0 thr
   - (1) measure how much of layer 1's reading of a looming disc's edge is tangential (a reported check, Part 17's kind), to say whether P9's miss is the detector's or the form's;
   - (2) only after that, a form that keeps the radial reading with an explicitly radial motion input.
 - **The population waits.**
+
+## Part 26. THE DETECTOR CHECK: HOW MUCH OF LAYER 1'S READING OF A LOOMING EDGE IS TANGENTIAL (2026-11-29; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-29: "lets do the detector check next". Part 25's tangential form kept only 0.844 of the looming response, though a looming disc's edge moves along the radial line, so an ideal detector would read no tangential motion at all. This asks whether the miss is layer 1's.
+
+**THE PREDICTION FROM LAYER 1'S DESIGN (no run).**
+- Layer 1 (`brain/flyEmdLplc2Gf.mjs`, unchanged) reads motion with separate correlators along x and along y.
+- An edge at angle theta to the x axis, moving along its normal at speed v, crosses the x pairs at v / cos theta and the y pairs at v / sin theta (the aperture effect along each axis, Part 17).
+- Whatever the correlators make of those two speeds, the vector they report lies along the normal only where the two readings balance by symmetry: at 0, 45 and 90 degrees. In between it swings off the normal.
+- **So a looming disc should be read with a tangential part that is smallest where the edge's normal is near 0, 45 or 90 degrees and largest between them.**
+
+**THE MEASUREMENT (fixed now).**
+- **The stimulus:** S7, the registered looming disc (Part 5), through layer 1; every frame of it.
+- **Pixels:** every pixel of the four arms' territories (Part 19's), counted once per territory, as the tangential term counts it.
+- **Two sums per pixel,** both read the way Part 24's term reads them:
+  - T = c_t^2 / |m|, the tangential energy, with c_t the component of (dh, dv) across the line from the cell's centre;
+  - E = |m|.
+- **Binned by the pixel's angle from the centre,** folded into 0-90 degrees (the disc is symmetric under the quadrant's reflections), in 5 degree bins.
+- **Reported:**
+  - the overall share T / E;
+  - the share in each bin;
+  - the same overall share for S1, the cross (its moving edges lie on the axes, where the share should be near 0), as a control.
+
+**THE READING, fixed now.**
+- **"THE MISS IS THE DETECTOR'S"** iff both hold:
+  - S7's mean share in the bins centred between the symmetric angles (15-30 and 60-75 degrees) is at least TWICE its mean share in the bins at them (0-5, 40-50 and 85-90 degrees);
+  - and S1's overall share is at most half of S7's.
+- **Otherwise "NOT SHOWN",** with the profile reported.
+
+**EXPECTATION:** "THE MISS IS THE DETECTOR'S", about 70 %. S7's overall share, a few percent to a tenth: Part 25 lost 16 % of the looming response, a loss that depends on the share and on the drive it is subtracted from.
