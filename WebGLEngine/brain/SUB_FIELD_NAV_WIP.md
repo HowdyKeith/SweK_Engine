@@ -1605,3 +1605,31 @@ On series B's world, over the 57 seeds both reach, the summed path of main's arm
 - The reference again has about three to four times the fleet arms' contacts, about 85 %.
 
 **What a result would not say.** That avoidance is a good design (HELD12's costs stand). Anything about vertical separation: both rules use full-depth columns. That the page's frame timing matches: the page's sim is not flown, its navigator is.
+
+## RESULT OF FOLLOW-UP 17 [SERIES B] (2026-11-29; `node tools/ship/subFleetReconcileCmd.mjs held`, HELD17 = seeds 16401-16430 at 4 and 8 subs, three arms, 240 s; committed unread at `3d7193311`, then read ONCE; `brain/rig-results/sub-fleet-reconcile/`)
+
+**Before the read:**
+- The `main-fleet` arm, the study, its command and its gate were sabotaged: 11 mutants, 10 red, and E4 declared equivalent (the fleet navigator's step ignores extra arguments).
+- E10 gave NO VERDICT on the first pass: without the guard, the command flew HELD17 into the gate's temp folder past the harness's limit. The orphaned run was stopped, the command row was bounded to 20 s, and it is red now.
+- DEV (30 runs) passed its checks and was committed before HELD.
+
+**THE CHECKS: PASS.**
+
+**THE VERDICT (registered): MAIN'S SHIPPED AVOIDANCE IS SERIES B'S FLEET ARM.**
+- `main-fleet` and `fleet` are the same run in **60 of 60** (100 %): sub contacts, sea hits and arrivals equal in every sea at both sizes.
+- Pooled: **31 sub contacts and 527 arrivals each** (sea hits 246 each).
+
+**The reference (the fleet unseen), reported:** 119 sub contacts, 668 arrivals, 156 sea hits. So on fresh seas avoidance again cuts sub contacts to **0.26** of the reference's (HELD12: 0.28), keeps **0.79** of the arrivals (HELD12: 0.75), and puts the subs into the sea's obstacles **1.58** times as often (HELD12: 2.0).
+
+**Against the expectations (written first):**
+- "IS SERIES B'S FLEET ARM", about 70: YES, and identically, not within a tolerance.
+- The reference with three to four times the fleet arms' contacts, about 85: YES (3.8 times).
+
+**What it says.**
+- The two fleet series are one rule written twice. The obstacle's label ("sub" with an id against "ship" with a group) and the moment the others are read change nothing a flight can show.
+- So HELD12's registered result is a result about the navigator the Sub Aquarium page actually runs: contacts cut by about three quarters, about a fifth to a quarter of the arrivals lost, and more hits on the sea's obstacles.
+- Main's descriptive run (22 to 6 contacts, arrivals 0.75) agreed with it already.
+
+**What it does not say.** That the page's sim, with its frame timing, flies these runs: its navigator does, through series B's harness. Anything about vertical separation: both rules are full-depth columns, which is `nav-fleet-vertical`'s question.
+
+**What it leaves.** The fleet part of `nav-series-reconcile` is DONE. With missions (FOLLOW-UP 13) and depth (FOLLOW-UP 16) done too, the entry keeps only its two small leftovers: the eight missions on which the two mission flyers differ (not bisected), and the slow arm's time limit, which differs between the series.
