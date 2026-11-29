@@ -1473,3 +1473,51 @@ Checks 1 and 3 ran before any HELD88 flight, and all four passed: the reference 
 - 1 berg hit while stuck on a ship;
 - 1 timeout 34 m from the goal with the rule quiet.
 **What it says.** Pricing the edge into the fallback removed the stuck-ship exits without bringing back the collisions: the trade FOLLOW-UPS 10 to 12 kept making is gone on this set. One seed set, said plainly: FOLLOW-UP 11 showed how a first win can fail to replicate. What is left is mostly the class the rule never sees.
+
+## FOLLOW-UP 16 [SERIES B]: THE TWO DEPTH SERIES, RECONCILED (nextRounds entry `nav-series-reconcile`, its depth part; Keith, 2026-11-29: "lets do ... the nav series reconcile"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**The two rounds, read side by side (no run).** They do not contradict; they ask different questions on different worlds, and neither arm has been flown on the other's world.
+- **Main's HELD77** (`brain/NAV_3D_WIP.md`, `brain/subNav3d.mjs`): walls that span the region -- a curtain of bergs (keel 32-44 m) the vessel must pass under, a ridge (crest 18-30 m) it must pass over, or both -- over islands, start and goal at 18-28 m.
+  - Its arm `any+vertical` is a depth schedule computed once from the walls (window margin 5.6 m, the preview `|change| / 1 m/s x speed + 25 m` before each wall), flown by `subNavPlus.flyPlus`.
+  - SUPPORTED: 40, 40 and 39 of 40 reached, against the plain plan's 0, 23 and 0.
+- **Series B's HELD11** (`brain/subTerrain3dNav.mjs`): the hard-islands scenarios over a smooth seabed 47-105 m deep, where every berg can be dived under but none has to be.
+  - Its arm `any+3d` drops every passable berg from the plan, holds the vessel below a berg's keel when it is within 20 m of it or heading at it within 90 m, and clamps the depth to 10 m above the floor under the hull and 20 m ahead (the sonar).
+  - PARTLY SUPPORTED: the paired median path ratio 1.00 against a bar of 0.97, but shorter in 29 of 58 pairs and 4 % shorter summed.
+
+**The differences that matter, listed from the code:**
+- (a) Main's arm knows only the walls: with no wall in a scenario it asks the waypoint's depth, so it is the plain plan there (`subNav3d` says so and its gate holds it).
+- (b) Series B's arm looks for the floor only 20 m ahead and keeps 10 m above it, at the same 1 m/s climb. Main's ridges rise to 18-30 m from a deep floor, and a climb of 10 m or more takes more than 20 m of track at cruise.
+- (c) Series B's arm dives under a berg only when the berg is near or ahead, so a whole curtain is crossed as one berg seen 90 m ahead.
+
+**THE QUESTIONS.**
+- **Q1, series B's arm on main's world:** does `any+3d`, flown by its own loop (`flyTerrain`), cross main's walls as well as main's `any+vertical`?
+  - Main's world is given to it as the scenario (islands, the curtain as bergs) and a floor function: the crest inside a ridge's x-range, 1000 m elsewhere.
+  - Per kind it MATCHES iff it reaches at least 32 of 40 AND main's arm reaches at most 4 more of the paired scenarios than it does (main-only minus B-only at most 4).
+  - **Q1 reads "SERIES B'S ARM CROSSES MAIN'S WALLS" if it MATCHES in all three kinds, "IN PART" in one or two, "NOT" in none.**
+- **Q2, main's arm on series B's world:** does `any+vertical`, flown by its own loop (`flyPlus`, the plan at the shallower of the start and goal depths, the seabed as `groundAt`), take series B's dive-under shortcut?
+  - **It MISSES THE SHORTCUT iff,** over the scenarios both arms reach, the summed path of main's arm over the summed path of series B's `any+3d` is at least 1.02. Otherwise it TAKES IT.
+
+**THE SETS, fixed now (fresh; no nav set uses 16001-16330):**
+- Main's world HELD16A: seeds 16001-16040 of each of its three kinds (120 scenarios).
+- Series B's world HELD16B: seeds 16101-16160 of hard-islands over `terrainFor(seed)` (60 scenarios).
+- DEV (checks only, never a result): main's world 16201-16212 of each kind; series B's world 16301-16330.
+- Each arm is flown ONCE per scenario, and the files are committed before they are read.
+
+**THE CHECKS (a failure: NOT WEIGHED):**
+- Main's world: every wall inside the region, 130 m or more between the walls of `both`, every window feasible (Part 3's checks).
+- Series B's world: every scenario has at least one berg passable under.
+- Every flight has a finite path.
+- **The adapters change nothing by default:** `flyTerrain` with no scenario and no floor given flies HELD11's first DEV seed exactly as before, held by a gate row. Main's arm on a world with no walls flies its own `any`, to the digit.
+
+**EXPECTATIONS (written first):**
+- **Q1:**
+  - keel wall MATCHES, about 75 % (the curtain is passable and seen in time);
+  - ridge MATCHES, about 30 % ((b): the 20 m look-ahead is too short for a 10-20 m climb);
+  - both MATCHES, about 25 %;
+  - the reading "IN PART", about 60 %; "CROSSES", about 20 %; "NOT", about 20 %.
+- **Q2:** MISSES THE SHORTCUT, about 85 % ((a): with no walls main's arm is the plain plan, and HELD11's plain arm was about 4 % longer summed).
+
+**What a result would not say.**
+- Which arm is better in general: each was built for its own world.
+- Anything about a sensed seabed or keel: both worlds are exact.
+- Anything about the fleet rounds: they are the next part of this entry.
