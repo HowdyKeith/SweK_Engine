@@ -3628,9 +3628,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rig-study-replay-first",
-        blocker: "UPSTREAM -- waits on the publish of the claude/code-review-nr3a0i line: the rig's watcher checks a job with its OWN tools/ship/peerJobs.mjs, and only that line's copy knows the `study` kind",
+        blocker: "OPEN -- unblocked 2026-11-29: the line was published in v4936 (main 53681ece7b), so a rig whose watcher runs v4936 or later knows the `study` kind. A rig report: it runs on Keith's rig through the Brain Job Repo Report Runner, not in a cloud session",
         what: "OPENED 2026-11-26: the first study job of the Brain Job Repo Report Runner (docs/PEER_JOBS.md, Studies). rock-nav-c-dev-replay re-flies rock nav Round C's DEV on the rig and compares it row for row with the files committed from the cloud session (rock-nav-a-dev-replay was run in the cloud: IDENTICAL, 240 rows).",
-        how: "After the publish, from WebGLEngine on the submitting machine: node tools/ship/peerJobsCmd.mjs submit --id rn-c-replay-1 --study rock-nav-c-dev-replay --gpu any --commit <a pushed commit holding the study kind>. Read rig-out/rock-nav-c-dev-replay-report.json from results/rn-c-replay-1/ on the peer-jobs branch; IDENTICAL means the rig flies the same bits, DIFFERS names the first row that does not.",
+        how: "After the publish, from WebGLEngine on the submitting machine: node tools/ship/peerJobsCmd.mjs submit --id rn-c-replay-1 --study rock-nav-c-dev-replay --gpu any --commit 53681ece7b3ae1e240143cb38564ed61787a5a3d. Read rig-out/rock-nav-c-dev-replay-report.json from results/rn-c-replay-1/ on the peer-jobs branch; IDENTICAL means the rig flies the same bits, DIFFERS names the first row that does not.",
         why: "Every round flown on the rig quietly assumes the rig and the cloud compute the same flights; this is the first measurement of it, and the first real run of a study job.",
     },
     {
