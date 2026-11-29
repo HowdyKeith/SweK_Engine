@@ -410,3 +410,45 @@ Keith, 2026-11-29: "lets do the layer1 isotropy check next, then item 2".
 - The approximation is stated: the threshold uses Part 16's peak-window means, and a cardinal-to-diagonal factor measured on an edge, applied to a bar's ends.
 
 **EXPECTATION.** Separable correlators see a diagonal edge cross each pixel pair along x AND along y at sqrt 2 times the speed (the aperture effect along each axis). So hypot(dh, dv) will be larger on the diagonal: k above 1.021, about 85 percent.
+
+## Part 18. THE LAYER 1 ISOTROPY CHECK, RESULT (2026-11-29; `brain/lplc2IsotropyRun.json`, run once, committed unread at `b34b826a4`, then read ONCE; reported, not a verdict)
+
+**READING (Part 17's threshold, 1.021): PART 16's P8 RESTS ON LAYER 1's ANISOTROPY.**
+
+**k, the diagonal directions' mean energy over the cardinal ones (mean over four grid phases):**
+- **Edge: k = 1.191**, ranging 1.176 to 1.200 by phase.
+- **Square: k = 1.324**, ranging 1.293 to 1.336 by phase.
+
+**Edge energy per degree of edge, by direction:**
+
+| 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315 |
+|---|---|---|---|---|---|---|---|
+| 7.73e3 | 8.66e3 | 7.61e3 | 9.62e3 | 7.74e3 | 8.66e3 | 7.63e3 | 9.63e3 |
+
+**Square energy per frame, by direction:**
+
+| 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315 |
+|---|---|---|---|---|---|---|---|
+| 7.67e4 | 9.88e4 | 7.19e4 | 9.85e4 | 7.67e4 | 9.75e4 | 7.19e4 | 9.85e4 |
+
+**The detectors' two components:**
+- **At theta 0,** the edge's energy is all |dh| (7.73e3; |dv| exactly 0).
+- **At 45,** |dh| and |dv| are 6.12e3 each. That is 0.79 of the cardinal reading per component, not 0.71, and their hypot is 8.66e3. Each axis's correlator sees the diagonal edge cross its pixel pairs, and the two readings add in quadrature to more than one axis-aligned reading.
+
+**What it says.**
+- **Layer 1 reads a diagonally moving edge as 12 % to 25 % more motion energy than the same edge moving along an axis.**
+  - Ends moving along the main diagonal (45 and 225 degrees) read 12 % more.
+  - Ends moving along the other diagonal (135 and 315) read 25 % more. This asymmetry between the two diagonals is not explained here.
+- **Part 16's wide bar S10 lies on the main diagonal, so its ends move at 45 and 225 degrees.** Against motion along x (0 and 180, S11's ends), that pair alone gives k = 1.12.
+  - This is still five times Part 17's margin: the threshold was 1.021.
+- **So Part 16's clover at r = 2/3 is layer 1's,** as the registration's reading rule says. With an isotropic layer 1, S10's inhibition would fall by about 1/1.12 and S10 would stay above S11.
+- **Against the expectation (k above 1.021, about 85 percent): YES.**
+
+**What it does not say.**
+- It says nothing about the subunits' DRIVE. That reads the same dh and dv through the signed cos^2, and is also anisotropic, but it is not measured here.
+- It is not a fix. Layer 1 is the published Zhao et al. front end and is not changed by this check.
+- **The next LPLC2 round should read its clover against this:**
+  - a P8 that holds by less than layer 1's anisotropy is not credited to the cell;
+  - or the energy is normalized by k in a registered way before the round.
+
+**Status: check CLOSED.** Backlog `fly-layer1-isotropy` is closed.

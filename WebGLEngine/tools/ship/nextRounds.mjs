@@ -3112,7 +3112,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-layer1-isotropy",
-        blocker: "OPEN",
+        blocker: "CLOSED -- 2026-11-29, brain/FLY_RETINOTOPY_RF_WIP.md Parts 17-18 (method and threshold written first, run once, committed unread, read once; reported, not a verdict): PART 16's P8 RESTS ON LAYER 1's ANISOTROPY. A straight edge moving diagonally reads k = 1.19 times the motion energy of the same edge moving along an axis (1.12 on the main diagonal S10 lies on, 1.25 on the other; a square 1.32), against a threshold of 1.021 computed from Part 16's file. The clover at r = 2/3 is the detector grid's, not the cell's.",
         what: "OPENED 2026-11-29 from brain/FLY_RETINOTOPY_RF_WIP.md Part 16: the 60 degree bar on the diagonal (S10) carried about 15 % more whole-field motion energy than the same bar on a cardinal axis (S11, 9.5e5 against 8.3e5 at the peak window), and that difference alone turned the clover (P8) at r = 2/3. Layer 1 (brain/flyEmdLplc2Gf.mjs) has separable x and y detectors and the energy is hypot(dh, dv), which may read a diagonal edge as larger.",
         how: "A reported check, not a round: one straight edge (and one small square) at 20 degrees/s, moving along +x and along the diagonal, through layer 1; report the energy per moving pixel for each direction, at several phases of the pixel grid. If the diagonal reads larger, say by how much, and record that Part 16's P8 rests on it.",
         why: "A clover produced by the detector grid would be credited to the cell; the next LPLC2 round should know which before it is registered.",
