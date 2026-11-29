@@ -38,7 +38,9 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
 // sweep found seven finish in 30 to 210 s and optics in 29 s, so the cap here is 1,200 s a device (twof measured 813 s alone on 2026-11-28) and the row below FAILS BY NAME if any device is capped or errors -- the population
 // is the whole lab or the gate is red. The summary is libmSensitivity's summaryOf over the same rows, so every count below is the in-process sweep's.
 // RUN 2026-11-28: the whole lab in 1,531 s, exit 1 -- 129 of 130 devices, none capped, none errored, lbm with no mode; prediction 2 FAILS (see nextRounds libm-prediction-2-adjoint),
-// a real failure, the assertion not edited. SABOTAGED (byte-safe runner; the baseline's one red is prediction 2): M2 every device capped (a 1 s cap), M3 a device with no modes
+// a real failure, the assertion not edited. WHY, MEASURED 2026-11-29: the five amplifiers above chaos's 8.73e17 are the adjoint device's two error fractions, measured against a
+// FOUR-FIGURE record (MEASURED_V3615.shipped 27.51 for a device value of 27.509669, so the base is that rounding), and one FBP drift at the 1e-6 floor; chaos is seventh. Under them, the shipped
+// backProject's defect is a rounding-tie knife-edge (56 exact .5 ties at Math.round, all at pi/4 and 3pi/4). Disposition: a register entry at ship time, with that reason. SABOTAGED (byte-safe runner; the baseline's one red is prediction 2): M2 every device capped (a 1 s cap), M3 a device with no modes
 // counted as errored, M4 devicesRun counting it -- each turned the whole-lab row red by name. (A container restart killed the first M3 run; its line was restored by hand and checked against
 // the diff, and M3 and M4 were run again from a clean tree, each restored with sha256 identical.)
 const s = await sensitivitySweepBudgeted({ capMs: 1200000 });
