@@ -1,4 +1,4 @@
-# Dogfight .glb model swap -- DESIGN NOTE (2026-11-29), written before code
+# Dogfight .glb model swap -- DESIGN NOTE (2026-11-29), written before code; BUILT the same day (render/planeModelsCore.mjs, render/planeModels3d.mjs, render/planeModelsPanel.mjs; gates render/planeModelsCore-selfcheck.mjs, render/planeModels3d-selfcheck.mjs, tools/ship/dogfightModels-selfcheck.mjs); a real downloaded aircraft is the one thing not checked. Found while wiring it: a top-level await in dogfight.html delays the page's load-time hook (window.__dogfight) behind its load event, so the model modules load without blocking.
 
 Asked for by Keith on 2026-11-29 (backlog dogfight-glb-model-swap): let the aircraft of dogfight.html wear a downloaded .glb,
 after the battleship3d swap (docs/SHIP-GLB-MODEL-SWAP.md). Written from reading dogfight.html, render/subModelsCore.mjs and

@@ -4113,7 +4113,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "dogfight-glb-model-swap",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-11-29: built as docs/PLANE-GLB-MODEL-SWAP.md says -- render/planeModelsCore.mjs (its store takes a class list, for the bomber round), render/planeModels3d.mjs, render/planeModelsPanel.mjs, wired into dogfight.html; three gates, 43 sabotages all red by name; how a real downloaded aircraft looks is not graded (it needs a file from Keith)",
         what: "The fighters of dogfight.html wear a downloaded .glb, after the battleship3d swap (docs/SHIP-GLB-MODEL-SWAP.md says the pages go one per round).",
         how: "Reuse render/subModelsCore.mjs (orientation, fit, store rules) and the battleship cut where the page shows per-part damage; a picker; a page gate.",
         why: "Asked for by Keith on 2026-11-29: the same swap on the other pages.",
