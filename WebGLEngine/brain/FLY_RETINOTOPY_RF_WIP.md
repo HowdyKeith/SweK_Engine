@@ -909,3 +909,29 @@ Keith, 2026-11-29: "lets do the radius check next". Part 29 found a straight edg
 - **Otherwise "NOT THE GRID'S CURVATURE",** with the profile reported.
 
 **EXPECTATION:** "THE GRID'S CURVATURE", about 60 %. The edge's curvature falls six-fold over the range. But the detector's low-pass delay sees an edge where it was a moment before, and at 10 degrees/s that lag does not shrink as the disc grows.
+
+## Part 31. THE RADIUS CHECK, RESULT (2026-11-29; `brain/lplc2RadiusProfile.json`, run once, committed unread at `984d4822a`, then read ONCE; reported, not a verdict)
+
+**Before the read:** the check's code and gate section 17 were sabotaged (8 mutants, every one red by name on the first pass). Two rows that tested less than they said were fixed before the pass.
+
+**THE READING (fixed first): NOT THE GRID'S CURVATURE.** The share in the 25-30 bin is not half the 5-10 bin's: it is 0.95 of it. (The share does fall slightly and never rises, so the second clause holds.)
+
+| disc radius (deg) | 5-10 | 10-15 | 15-20 | 20-25 | 25-30 |
+|---|---|---|---|---|---|
+| tangential share, whole field | 0.1351 | 0.1302 | 0.1298 | 0.1294 | 0.1279 |
+
+Overall 0.1295: Part 27's 0.1296 over the territories, again.
+
+**Against the expectation (written first):** "THE GRID'S CURVATURE", about 60: NO.
+
+**What it says.**
+- **CORRECTION TO PART 29.** Part 29 read "THE CURVATURE" by its rule (a straight edge read at most 8 % off, against the disc's 16 %) and put the difference down to the disc's curvature on the one-degree grid. **The disc's share does not depend on its curvature:** a six-fold fall in curvature moves it from 0.135 to 0.128. So Part 29's rule was met, but its reading of the CAUSE was wrong.
+  - The disc and the straight edge are read differently, and curvature is not why.
+  - "THE CURVATURE" now stands only for "not the oblique-edge aperture effect alone".
+- **What differs between the two stimuli, listed from the code (not tested):**
+  - **(a) Edge speed:** the disc's edge moves at 10 degrees/s (Part 4's disc), the straight edge at 20 (Part 17's). Layer 1's correlators are speed-tuned: a high-pass and a low-pass in time and a one-pixel baseline, and the direction their two readings give need not hold across speeds.
+  - **(b) What the edge leaves behind:** the disc's dark area grows from a point, while the straight edge's half-plane does not.
+  - **(c) Where in the field the edge is when scored:** the straight edge was scored within 15 degrees of the centre; the disc everywhere.
+- **The cheapest discriminating measurement next,** to be registered first: Part 28's straight edge at the disc's 10 degrees/s, at 45 degrees and between. If it reads about 16 % off at 45 degrees, the cause is the speed.
+
+**For the looming constraint:** unchanged. Layer 1 reads 13 % of a looming disc's motion as tangential, from a cause still open. Part 25's form fails P9 at 0.844, and how much of that is the front end's is not settled. The backlog entry stays open; the population waits.
