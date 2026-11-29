@@ -275,3 +275,52 @@ Read: github.com/ClarkLabCode/LoomDetectionANN at commit e496e77a481cced4bc18844
 
   These are peak responses to one stimulus, each peak at its own time, not weight masses. **Across training seeds the inhibition's strength ranges from none to two thirds of the excitation.** Training to detect collisions does not fix it.
 **What it means for `fly-lplc2-surround-balance`.** No published value can be carried over: Klapoetke gives the form only, and Zhou leaves the strength free. A round on the inhibition's strength would have to register a RANGE in advance (for example I/E of 0, 1/16 and 2/3 at the looming disk's peak, matching these three models) and ask which of P1-P8 hold across the range. It cannot pick one value. That is a registrable principle, and it is written into the backlog entry, not run here.
+
+## Part 15. THE SURROUND-BALANCE RANGE ROUND, REGISTERED (2026-11-29, before its code and before any stimulus is run under its form)
+
+Keith, 2026-11-29: "surround-balance range round next" -- backlog `fly-lplc2-surround-balance`, in the registrable form Part 14 wrote into it: the inhibition over the whole field, at a range of strengths registered in advance, asking which of P1-P8 hold across it. No weight is chosen here, and none is chosen from Parts 6-11's numbers.
+
+**WHY THIS FORM.**
+- **Shape: the WHOLE FIELD.** Zhou et al. 2022 (Part 13): in their trained LPLC2-like solutions the inhibition "expands to extend across the entire receptive field", overlapping the excitation. Their code (Part 14) puts the excitatory and inhibitory filters on one grid over the whole field.
+- **Form: subtractive, motion of any direction.** Klapoetke 2017 (Part 12) and Zhou's code (Part 14) agree.
+- **Strength: no source gives one value.** Zhou's three trained models span I / E = 0, 0.063 and 0.66 at the looming disk's peak (Part 14). So the strength is a RANGE, registered here, measured the way Zhou's `replication.py` measures it: the peak of the excitation and the peak of the inhibition on the looming disk, each at its own time.
+
+**THE MODEL (FIXED NOW): Part 7's (the signed squared cosine), with the inhibition changed.**
+- **Excitation.** D(t) is the four drives summed, as in Part 7.
+- **Inhibition.** I(t) = w x E(t). E(t) is the motion energy (|m| = hypot(dh, dv), any direction) summed over EVERY pixel within 30 degrees of the centre (the paper's 60 degree field), the four disks INCLUDED. That is Part 9's energy on Zhou's shape. Part 9's surround left the disks out.
+- **The cell:** R = [ D - I ]+ squared; the response is the largest 300 ms mean of R, as before. Layer 1, the disks, the tuning and the stimuli are all unchanged.
+- **THE STRENGTH, r, set on the looming disc S7 only:**
+  - w = r x max_t [D(t)]+ / max_t E(t), both maxima over S7's frames (10 ms), each at its own time.
+  - So on S7 the inhibition's peak is r times the excitation's peak, which is Zhou's I / E.
+  - **r is run at 0, 1/16 and 2/3**, the three values of Part 14 (0, 0.063 and 0.66, written as fractions as the backlog wrote them).
+  - S7 is the calibration stimulus because it is both the paper's reference (single cells are normalized to it) and Zhou's measuring stimulus. No other stimulus is read to set w.
+- **r = 0 is Part 7's model exactly.** Its result is already known (Part 8: NOT SUPPORTED, P7 and P8). It is run as a CHECK that the code reproduces `brain/lplc2OrientedRun.json`, not as a prediction. If it does not reproduce, the round is NOT WEIGHED.
+
+**THE STIMULI AND PREDICTIONS.** Part 7's S1 to S11 and P1 to P8, unchanged, each r run ONCE.
+
+**THE VERDICT.**
+- **Per r:** SUPPORTED iff all eight hold, otherwise NOT SUPPORTED naming each failure (Part 7's `predictions7`).
+- **Per prediction across the range:** HOLDS ACROSS THE RANGE, FAILS ACROSS THE RANGE, or DEPENDS ON THE STRENGTH (naming the r it holds at).
+- **The bottom line:** "WHOLE-FIELD INHIBITION IN ZHOU'S RANGE: SUPPORTED AT r = <list>", or "SUPPORTED NOWHERE IN THE RANGE".
+
+**Reported, not in the verdict:**
+- each r's w;
+- each stimulus's D and I over its peak window;
+- Part 9's shape (the disks left out) calibrated the same way at r = 1/16 and 2/3, so that a difference between the two shapes is seen at one strength.
+
+**EXPECTATION (written before any run; the arithmetic is from Parts 6-10's published numbers only).**
+- **P8, the clover, FAILS ACROSS THE RANGE: about 85 percent.**
+  - S11 is S10 turned by 45 degrees, and the whole-field energy is the same for a turned stimulus (the field is round; only layer 1's separable x and y detectors could tell them apart).
+  - Part 8 put S10's drive above S11's (255 against 221.5 percent of S1).
+  - So any inhibition that counts energy without direction subtracts the same from both and cannot reverse their order.
+  - At a strength that silences both, S11 = S10 = 0, and P8 (strictly greater) fails too.
+- **P7 (the wide bar below the narrow one):**
+  - fails at 1/16, about 90 percent;
+  - holds at 2/3, about 50 percent.
+  - The reasoning: a 60 degree bar's ends carry about six times the 10 degree bar's energy for about three times its drive, so P7 turns once w passes about 0.4 of the drive per unit of radial energy. Where 2/3 of S7's peak lands against that is not known before the run.
+- **P1 to P6 hold at 2/3: about 75 percent together.** P6 cannot fail at the peak of D: there I is at most 2/3 of D's peak, so R > 0. The risk is the cross's ratios moving.
+- **The bottom line, SUPPORTED NOWHERE IN THE RANGE: about 85 percent.**
+
+**WHAT A RESULT WOULD MEAN.**
+- SUPPORTED NOWHERE with P8 failing at every r would say the clover needs direction in the inhibition, not more of it: Klapoetke's LPi neurons are directionally selective (Part 12). That would be a next form registered on that principle.
+- P7 turning at 2/3 would say the wide-bar SIZE effect is a strength effect, inside the published range.
