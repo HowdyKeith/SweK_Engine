@@ -269,6 +269,54 @@ await section(async () => {
     await p6.close();
 });
 
+console.log("13. THE CAMPAIGN, REPLAYS AND ACCESSIBILITY (2026-11-29)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`;
+    const p7 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e7 = []; p7.on("pageerror", (e) => e7.push(e.message));
+    await p7.goto(`${base}?cls=corvette&seed=3&play=ship&pause=1`); await p7.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    // a game played with keys: turns, a charge, a salvo; then to its end
+    const codec = await p7.evaluate(() => { const h = window.__subShip, a = []; let x = 7; for (let i = 0; i < 500; i++) { x = (x * 1103515245 + 12345) % 2147483648; a.push(x % 7 < 4 ? 0 : x % 37000); }
+        const e = h.encodeLooks(a), b = h.decodeLooks(e); return { same: a.length === b.length && a.every((v, i) => v === b[i]), short: h.encodeLooks(Array(900).fill(0)).length }; });
+    await p7.evaluate(() => window.__subShip.advance(5)); await p7.keyboard.down("d"); await p7.evaluate(() => window.__subShip.advance(8)); await p7.keyboard.up("d");
+    await p7.keyboard.press(" "); await p7.keyboard.press("h"); await p7.keyboard.down("a"); await p7.evaluate(() => window.__subShip.advance(6)); await p7.keyboard.up("a");
+    const first = await p7.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 200 && !h.live.d.done; i++) h.advance(10); const r = h.run.r;
+        return { url: h.replayUrl, shareShown: !document.getElementById("share").hidden, r: { ticks: r.ticks, shipHp: r.shipHp, subHp: r.subHp, fired: r.fired, dropped: r.dropped, salvos: r.salvos || 0, sub: JSON.stringify(h.live.d.sub) } }; });
+    await p7.close();
+    const p8 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e8 = []; p8.on("pageerror", (e) => e8.push(e.message));
+    await p8.goto(first.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base)); await p8.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const again = await p8.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 400 && !h.live.d.done; i++) h.advance(10); const r = h.run.r;
+        return { replaying: !!h.live.rec.replay, keysText: document.getElementById("keys").textContent, r: { ticks: r.ticks, shipHp: r.shipHp, subHp: r.subHp, fired: r.fired, dropped: r.dropped, salvos: r.salvos || 0, sub: JSON.stringify(h.live.d.sub) } }; });
+    await p8.close();
+    ok("!! THE LOOKS' KEYS ROUND-TRIP THROUGH THE CODE (500 looks), and a quiet game's 900 looks are a few characters", codec.same && codec.short < 12, JSON.stringify(codec));
+    ok("!! A SHARED REPLAY IS THE SAME GAME: its link, opened, plays the recorded keys and ends where the game ended -- the same ticks, hit points, torpedoes, charges, salvos and sub", first.shareShown && again.replaying && /replay/.test(again.keysText) && JSON.stringify(first.r) === JSON.stringify(again.r) && first.r.dropped + first.r.salvos > 0 && e7.length + e8.length === 0, JSON.stringify({ a: { ...first.r, sub: undefined }, b: { ...again.r, sub: undefined }, err: e7[0] || e8[0] }));
+    // the campaign: from its first stage; a stage done moves it on, one failed does not
+    const p9 = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), e9 = []; p9.on("pageerror", (e) => e9.push(e.message));
+    await p9.goto(`${base}?pause=1`); await p9.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const camp = await p9.evaluate(() => { const h = window.__subShip, out = {}; try { localStorage.removeItem("subShip.campaign"); } catch {}
+        const sel = document.getElementById("mission"); sel.value = "campaign"; sel.dispatchEvent(new Event("change"));
+        out.first = h.state.mission; out.set = { you: h.state.you, cls: h.state.cls, sub: h.state.sub }; out.stage0 = h.campaignStage();
+        h.live.d.result = ((f) => () => ({ ...f(), winner: "sub", subFate: "afloat" }))(h.live.d.result);   // a stage won: the sub sinks the freighter
+        for (let i = 0; i < 400 && !h.live.d.done; i++) h.advance(10);
+        out.goal = h.MISSIONS[out.first].goal(h.run.r); out.stage1 = h.campaignStage(); out.next = !!document.getElementById("nextStage");
+        if (out.next) document.getElementById("nextStage").click(); out.second = h.state.mission;
+        h.live.d.result = ((f) => () => ({ ...f(), winner: null, subFate: "sunk" }))(h.live.d.result);   // a stage lost
+        for (let i = 0; i < 400 && !h.live.d.done; i++) h.advance(10); out.stage2 = h.campaignStage(); out.tryAgain = /try again/.test(document.getElementById("end").textContent);
+        out.order = [...h.CAMPAIGN]; return out; });
+    await p9.close();
+    ok("!! THE CAMPAIGN: it starts at its first stage (sink the freighter, you the sub); a stage done moves it on, and Next mission sets up the next (survive); a stage failed stays, with try again",
+        camp.stage0 === 0 && camp.first === "freighter" && camp.set.you === "sub" && camp.goal && camp.stage1 === 1 && camp.next && camp.second === "survive" && camp.stage2 === 1 && camp.tryAgain && camp.order.at(-1) === "huntTrained" && e9.length === 0, JSON.stringify(camp));
+    // accessibility: every select named by a label, captions in an aria-live region
+    const pA = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
+    await pA.goto(`${base}?cls=corvette&helm=hunter&sub=plain&seed=1&pause=1`); await pA.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const acc = await pA.evaluate(() => { const h = window.__subShip, sels = [...document.querySelectorAll("select")], unl = sels.filter((s) => !document.querySelector(`label[for="${s.id}"]`)).map((s) => s.id);
+        document.getElementById("captionsBtn").click(); const cap = document.getElementById("captions"); h.sound.lastTick = -1; h.captions.log.length = 0;
+        const ev = h.run.r.events; h.soundTo(ev[ev.length - 1].tick); const kinds = new Set(ev.map((e) => e.type));
+        return { n: sels.length, unlabelled: unl, live: cap.getAttribute("aria-live"), pressed: document.getElementById("captionsBtn").getAttribute("aria-pressed"), captioned: h.captions.log.length, blast: kinds.has("blast") ? h.captions.log.includes("a depth charge explodes") : null, text: cap.textContent }; });
+    await pA.close();
+    ok("!! ACCESSIBLE: every picker named by its label; the captions, turned on, put each sound into words in an aria-live region (a hunter corvette's blasts among them)",
+        acc.n >= 8 && acc.unlabelled.length === 0 && acc.live === "polite" && acc.pressed === "true" && acc.captioned > 0 && acc.blast === true && acc.text.length > 0, JSON.stringify(acc));
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
