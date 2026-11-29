@@ -690,3 +690,37 @@ Percentages are of each row's own S1. S2, S6 and S8 are 0 throughout; S3r and S3
 - Anything about the population.
 
 **Status: round CLOSED.** Backlog `fly-lplc2-size-effect` is closed: the size effect is produced, on principle, with the caveats above. **New:** `fly-lplc2-looming-spared`, a registered P9 (looming kept within a stated share of the cell without inhibition, Klapoetke's optogenetics), run on this form and on Part 19's before the population is built on either.
+
+## Part 24. THE LOOMING CHECK (P9) AND THE TANGENTIAL PERIPHERY ROUND, REGISTERED (2026-11-29, before its code and before any stimulus is run under its new form)
+
+Keith, 2026-11-29: "lets do the looming check next" -- backlog `fly-lplc2-looming-spared`.
+
+**P9, FIXED NOW.**
+- **The constraint (Part 12, Klapoetke 2017):** "Neither red light alone nor LPi4-3 depolarization significantly altered LPLC2 looming responses", while the same depolarization "significantly reduced responses to weaker visual stimuli".
+- **The paper gives no share.** So the share is a CHOICE, said plainly: **P9 holds iff the looming disc's response S7 is at least 0.9 of the same cell's S7 with every inhibition removed** (Part 7's cell: `brain/lplc2OrientedRun.json`, S7 = 299.5 % of its S1, in absolute terms 2.816e11).
+- A tenth is taken as the scale "not significantly altered" can hide in an imaging study of ten neurons. It is not read off any figure.
+
+**P9 ON THE TWO FORMS ALREADY RUN IS NOT A TEST, said first.** Their S7 values are in files already read: Part 19's is 2.808e11 and Part 23's 1.460e11, against 2.816e11. So **P9 holds for Part 19 (0.997) and fails for Part 23 (0.52)**, known before this registration was written. That is recorded as arithmetic, not as a result.
+
+**THE NEW FORM: Part 23's with the periphery term read RADIALLY, not per arm's axis.**
+- **The principle.** LPLC2 is a detector of RADIAL motion ("radial motion opponency", the paper's title). Klapoetke's "off-axis motion cues at each dendritic field's periphery" are read here as motion OFF THE RADIAL LINE through the cell's centre: the TANGENTIAL part of the motion.
+  - A looming edge moves radially everywhere, so it has no tangential part and is spared by construction.
+  - A wide bar's ends, moving along the bar, cross the radial line everywhere off the bar's own axis.
+  - **This is a second reading of the same sentence. Part 23 read "off-axis" as off the ARM's axis. The text does not choose between them.**
+- **The model.** Each arm a gets, in place of Part 22's off-axis term, I''_a = w3 x the sum over its territory (Part 19's) of |m| sin^2(phi) = c_t^2 / |m|.
+  - c_t is the motion's component perpendicular to the line from the cell's centre to the pixel; phi is the angle between the motion and that line. Either sign counts the same.
+  - Part 19's inward-along-axis term at w = 1 is kept. **w3 = 1** (Part 5's one weight); **reported:** w3 = 1/16 and 2/3.
+- **The cell:** R = [ sum over a of (D_a - I_a - I''_a) ]+ squared; the largest 300 ms mean.
+- **The check:** w3 = 0 must reproduce Part 19's registered run (`brain/lplc2OpposingRun.json`, w = 1) on all 12 stimuli, or NOT WEIGHED.
+
+**THE STIMULI, PREDICTIONS AND VERDICT.**
+- Part 7's S1 to S11, run ONCE.
+- P1 to P8 and the P8 credit (S11 > 1.2544 S10), word for word, and **P9** as fixed above.
+- **SUPPORTED iff P1 to P9 hold and P8 is credited;** otherwise NOT SUPPORTED, naming each failure.
+
+**EXPECTATION (written before any run):**
+- P9 holds, about 80 %. Looming is radial but layer 1's detectors are separable and noisy, so a little tangential energy reaches the territories.
+- P7 holds, about 45 %. The wide diagonal bar's ends are tangential away from the bar's axis, but less so near it.
+- P8 holds and is credited, about 40 %. The radial reading treats the two wide bars alike, up to the territories' shape, so the clover rests on Part 19's term, which gave a factor of 3.2.
+- P1 to P6, about 80 %.
+- **SUPPORTED, about 25 %.**
