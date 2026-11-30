@@ -2171,3 +2171,49 @@ Keith, 2026-11-30: "Let's do the next 3 options" (the second: Part 58's third ca
 **What it leaves.**
 - Part 58's second candidate is DONE, and its answer is that the question was posed on too little data.
 - **A candidate, not registered:** Figure 4C's traces (the fly's mean control potential and Ache's model, by r/v) are drawn as vector paths in the same PDF. A refit of the two weights to those traces, with a held-out r/v, is what Ache did, and could be done for the population.
+
+## Part 63. WHAT IN THE CELL SETS ITS SIZE THRESHOLD: THE KNOBS CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-11-30; a reported check with one reading, not a model round)
+
+Keith, 2026-11-30: "Let's do the next 3 options" (the third: Part 58's second candidate). The calibrated population encodes size at theta\* 38.5 degrees centred (Part 51) and 41.3 at Ache's position (Part 56). The fly's Giant Fiber behaves as if at about 46 (Part 58, after the read). This check asks which of the model's parameters move theta\*, and how far.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- every committed population run (Parts 43, 51, 53, 56);
+- the timing of layer 1 (about 2 ms a frame on the 240 frame) and of one cell (0.3 ms a frame), both on blank frames: no loom.
+- **Not seen:** theta\* under any knob.
+
+**THE PROBE (fixed now): Part 50's population, unchanged but for one knob.** The right LPLC2 cells at their calibrated angles, the loom centred on the population, counted within 75 degrees; Part 42's four looms; Part 42's fit and theta\*.
+- **The baseline is re-run first, and must reproduce Part 51's committed peaks** (the four peak frames and heights exactly). If it does not, the check stops and says so.
+
+**THE KNOBS (fixed now): seven, each at 0.75 and 1.25 times its value, one at a time.**
+
+| knob | where | value |
+|---|---|---|
+| subunit offset | the cell's four sub-fields' distance from its centre (`SUBUNITS.offset`) | 10 degrees |
+| subunit radius | their radius (`SUBUNITS.radius`) | 15 degrees |
+| inhibitory field | the radius of the LPi territories (`LPI.field`) | 30 degrees |
+| inward weight | Part 19's inward (LPi) term | 1 |
+| tangential weight | Part 24's tangential term on the centre pairing | 1 |
+| low-pass time constant | layer 1's correlator delay (`tauLP`) | 0.05 s |
+| high-pass time constant | layer 1's input high-pass (`tauHP`) | 0.25 s |
+
+15 population runs in all: the baseline plus 14.
+
+**REPORTED, per knob:**
+- theta\* at 0.75 and 1.25 (with each fit's a, b and R^2, and Part 42's reading);
+- **the elasticity** e = ln(theta\*(1.25) / theta\*(0.75)) / ln(1.25 / 0.75);
+- whether either setting brings theta\* within 5 degrees of the fly's 46.3 (41.3 to 51.3).
+
+**THE ONE READING (fixed now):**
+- "THE SIZE IS SET BY <knob>" iff the knob with the largest |e| has |e| >= 0.5 AND at least twice the next largest |e|.
+- Otherwise "NO SINGLE KNOB SETS IT".
+- A setting whose fit has no theta\* (a >= 0) makes that knob's e undefined. It is reported, and the knob is left out of the ranking.
+
+**EXPECTATION:** "THE SIZE IS SET BY" one knob, about 35 % (the subunit geometry the likeliest); "NO SINGLE KNOB", about 65 %. Part 51 found the size coding set by the cell and the loom together.
+
+**What it would not say.**
+- Interactions: one knob at a time.
+- Larger changes than 25 %.
+- Whether any setting is the fly's: a knob that reaches 46 degrees is a candidate for a model round, registered first, not a fit.
+- The other knobs of layer 1 (the correlator's baseline, its spatial sampling) and of the cell (the cos^2 tuning's width) are not varied.
+
+**The code, after this commit.** `brain/lplc2Population.mjs` gains `cellOptionsWith(knobs)`, the cell's options from knob values (at none, Part 41's exactly), and `runLoom` takes a cell and layer 1 parameters. `tools/ship/takeLplc2Population.mjs --calibrated --knobs [--write | --read]` writes `brain/lplc2PopulationKnobs.json` once, committed unread, then read once.
