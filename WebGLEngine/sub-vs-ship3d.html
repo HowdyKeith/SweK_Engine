@@ -30,6 +30,8 @@
      2026-11-30: a replay link plays as a recording (stepped to its end at once, then played, paused and scrubbed, the player's sonar as it was); the campaign's fourth
      stage breaks a screen of two HEDGEHOG corvettes (&escort=screen-hh); ?mission=daily is today's challenge (one mission and seed a UTC day); a focused control keeps
      its own keys, Escape closes the end screen; a high-contrast mode (on by itself when the system asks for more contrast).
+     Later on 2026-11-30: hard (as the sub) faces the credited hedgehog numbers (tools/ship/takeSubShipArmsRace4.mjs A); the ship's K-gun (J port, K starboard); ?play=both,
+     two players at one keyboard; a replay link with &ghost=1 is RACED live against its recorded run, drawn as a ghost; settings: keys moved, reduced motion.
      ?cls=corvette&helm=hunter&seed=3 picks a duel; window.__subShip is the gate's handle (tools/ship/subShipView-selfcheck.mjs). -->
 <style>
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -52,6 +54,8 @@
   #sonar { position:absolute; right:12px; top:140px; width:min(220px, 40vw); aspect-ratio:1; border-radius:50%; background:rgba(2,16,10,.85); border:1px solid #1f5a3a; }
   #captions { position:absolute; left:50%; bottom:120px; transform:translateX(-50%); background:rgba(0,0,0,.7); color:#fff; padding:4px 10px; border-radius:6px; font-size:15px; max-width:calc(100vw - 32px); }
   #end { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); min-width:min(320px, calc(100vw - 32px)); text-align:center; font-size:15px; padding:16px 18px; }
+  #settings { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
+  #settings table { width:100%; border-collapse:collapse; } #settings td { padding:3px 4px; } #settings kbd { border:1px solid var(--line); border-radius:4px; padding:0 5px; }
   #end h2 { margin:0 0 8px; font-size:20px; } #end button { margin-top:10px; padding:6px 14px; }
   #touch { position:absolute; left:12px; right:12px; bottom:64px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; pointer-events:none; }
   #touch[hidden], #touch button[hidden] { display:none; }   /* the author display rules would otherwise beat the hidden attribute */
@@ -78,6 +82,7 @@
     <button id="captionsBtn" aria-pressed="false">captions off</button>
     <button id="share" hidden>share replay</button>
     <button id="contrast" aria-pressed="false">high contrast</button>
+    <button id="settingsBtn" aria-haspopup="dialog">settings</button>
     <span id="best"></span>
   </div>
   <div class="box">
@@ -92,6 +97,7 @@
 <canvas id="sonar" width="220" height="220" hidden aria-label="your sonar"></canvas>
 <div class="box" id="end" hidden role="dialog" aria-live="polite"></div>
 <div id="captions" aria-live="polite" hidden></div>
+<div class="box" id="settings" hidden role="dialog" aria-label="settings"></div>
 <div id="touch" hidden><button data-k="a">&#9664;</button><button data-k="w" data-for="sub">&#9650;</button><button data-k="s" data-for="sub">&#9660;</button><button data-k="d">&#9654;</button><button data-k=" ">FIRE</button><button data-k="h" data-for="ship">HH</button><button data-k="p">PING</button></div>
 <script type="module">
 let THREE;
@@ -117,7 +123,7 @@ const q = new URLSearchParams(location.search), $ = (id) => document.getElementB
 let chargeMat0 = null; function chargeMatLater() { if (!chargeMat0) { chargeMat0 = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 }); chargeMat0.userData.clPatched = !!(new URLSearchParams(location.search).get("lights") === "1"); } return chargeMat0; }
 const CLASSES = Object.keys(SH.SHIP_CLASSES), SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], TRACE_EVERY = 6, BLAST_LIFE = 1.6, PING_LIFE = 2.5, HIT_LIFE = 1.2, WAKE = 400;
 const pick = (v, list, d) => (list.map(String).includes(String(v)) ? v : d);
-const SUBS = ["plain", "knuckle", "raider", "wary", "screen-raider", "trained"], ESCORTS = ["none", "screen", "corvette", "destroyer", "screen-hh"], YOU   /* "screen" first after none: tools/ship/takeSubShipArmsRace2.mjs B, credited */ = ["watch", "sub", "ship"];
+const SUBS = ["plain", "knuckle", "raider", "wary", "screen-raider", "trained"], ESCORTS = ["none", "screen", "corvette", "destroyer", "screen-hh"], YOU   /* "screen" first after none: tools/ship/takeSubShipArmsRace2.mjs B, credited */ = ["watch", "sub", "ship", "both"];   // "both" (2026-11-30): two players, one keyboard
 // THE DEFAULTS ARE THE STUDY'S (tools/ship/takeSubShipArmsRace.mjs, read 2026-11-29): the hedgehog helm was credited against the knuckle (A), and the raider against a
 // hunting escort's screen (B) -- so the page opens on the hedgehog, and with an escort and no sub named, on the raider
 // DIFFICULTY (2026-11-29): the AI the player meets -- as the sub, a ship that zigzags (easy), hunts (normal) or throws the hedgehog (hard); as the ship, a sub that does
@@ -149,7 +155,7 @@ const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer", "screen", "
 const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hedgehog"), seed: Number(pick(q.get("seed"), SEEDS, 1)), sub: SUB0, escort: ESC0, you: pick(q.get("play"), YOU, "watch"), playing: q.get("pause") !== "1", speed: 4, t: 0 };
 state.diff = pick(q.get("diff"), DIFFS, "normal"); state.mission = pick(q.get("mission"), Object.keys(MISSIONS), "free"); state.view = pick(q.get("view"), VIEWS, "orbit");
 if (MISSIONS[state.mission].set) Object.assign(state, MISSIONS[state.mission].set);
-if (state.you !== "watch" && q.get("diff")) { const [k, v] = DIFF_AI[state.you][state.diff]; state[k] = v; }
+if (DIFF_AI[state.you] && q.get("diff")) { const [k, v] = DIFF_AI[state.you][state.diff]; state[k] = v; }
 for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed], ["sub", SUBS, state.sub], ["escort", ESCORTS, state.escort], ["you", YOU, state.you], ["diff", DIFFS, state.diff], ["mission", Object.keys(MISSIONS), state.mission], ["cam", VIEWS, state.view]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
 // ?lights=1 (2026-11-28): NIGHT -- three's lights turned down to a glimmer, and the engine's clustered lights (render/clusteredLightsThree.mjs) on the hulls and the floor: each
 // ship's searchlight from its bridge, down and ahead onto the water, shadowed; each charge's blast a point light while its flash lasts. window.__subShip.lit is the gate's handle
@@ -170,6 +176,9 @@ const sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1
 
 const subMat = new THREE.MeshStandardMaterial({ color: 0x2d3a40, roughness: 0.55, metalness: 0.3, emissive: 0x0a2430 });
 const subMesh = buildSub(THREE, subMat); scene.add(subMesh);
+// the ghost (2026-11-30): a see-through copy of the player's side, from the raced run
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.35, depthWrite: false });
+let ghostMesh = null;
 const models = createShipModels(THREE);
 const lighting = LIGHTS ? createClusteredLightingThree(THREE, renderer, { maxLights: 24, space: "view", viewCells: [16, 9, 24], maxPerCell: 16, atlasSize: 2048, slots: 4, cascades: 0 }) : null;
 const lit = LIGHTS ? { lights: [], stats: null, frames: 0, lamps: true } : null;
@@ -197,45 +206,82 @@ const keys = new Set(), once = new Set();
 // its focus back, so Space fires again; Escape closes the end screen; the end screen takes the focus when it opens
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button"); if (b && e.detail > 0) b.blur(); });
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("end").hidden) { $("end").hidden = true; return; } });
-window.addEventListener("keydown", (e) => { if (state.you === "watch" || ["SELECT", "BUTTON", "INPUT"].includes(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!keys.has(k)) once.add(k); keys.add(k); if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault(); });
-window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+// KEY REMAPPING (2026-11-30): the one-player keys can be moved in the settings; a pressed key is turned into the key it stands for as it comes in, so the game (and its
+// recordings) always see the standard keys. A standard key that has been moved away does nothing; any other key (the arrows, the second player's) passes as it is
+const CANON = Object.freeze([["a", "turn left"], ["d", "turn right"], ["w", "shallower (sub)"], ["s", "deeper (sub)"], ["q", "slower"], ["e", "faster"], [" ", "fire / roll a charge"], ["p", "ping"], ["h", "hedgehog salvo (ship)"], ["r", "charges shallower (ship)"], ["f", "charges deeper (ship)"], ["j", "K-gun to port (ship)"], ["k", "K-gun to starboard (ship)"]]);
+const binding = Object.fromEntries(CANON.map(([k]) => [k, k]));
+try { Object.assign(binding, JSON.parse(localStorage.getItem("subShip.keys") || "{}")); } catch { /* the standard keys */ }
+const saveBindings = () => { try { localStorage.setItem("subShip.keys", JSON.stringify(binding)); } catch { /* not kept */ } };
+/** The standard key a pressed key stands for; null: a standard key moved away (it does nothing). */
+function mapKey(k) { for (const [c] of CANON) if (binding[c] === k) return c; if (CANON.some(([c]) => c === k)) return null; return k; }
+let rebinding = null;   // the standard key waiting for its new key in the settings
+window.addEventListener("keydown", (e) => { if (rebinding !== null) { e.preventDefault(); if (e.key !== "Escape") { const k = e.key.toLowerCase(); for (const [c] of CANON) if (binding[c] === k) binding[c] = c === rebinding ? k : binding[rebinding]; binding[rebinding] = k; saveBindings(); } rebinding = null; drawSettings(); return; }
+    if (state.you === "watch" || ["SELECT", "BUTTON", "INPUT"].includes(e.target.tagName)) return; const k = mapKey(e.key.toLowerCase()); if (k === null) return; if (!keys.has(k)) once.add(k); keys.add(k); if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright", "/"].includes(k)) e.preventDefault(); });
+window.addEventListener("keyup", (e) => { const k = mapKey(e.key.toLowerCase()); if (k !== null) keys.delete(k); });
 const held = (...ks) => ks.some((k) => keys.has(k)), pressed = (k) => { const v = once.has(k); once.delete(k); return v; };
 const PLAY_TURN = 0.6, PLAY_DEPTH_STEP = 1.5, PLAY_SPEED_STEP = 0.15;
 const KEYS_SUB = "<b>A / D</b> turn &nbsp; <b>W / S</b> shallower / deeper &nbsp; <b>Q / E</b> slower / faster &nbsp; <b>Space</b> fire a torpedo &nbsp; <b>P</b> ping";
-const KEYS_SHIP = "<b>A / D</b> turn &nbsp; <b>Q / E</b> slower / faster &nbsp; <b>Space</b> roll a charge (set to <b>R / F</b> depth) &nbsp; <b>H</b> hedgehog salvo &nbsp; <b>P</b> ping";
+const KEYS_SHIP = "<b>A / D</b> turn &nbsp; <b>Q / E</b> slower / faster &nbsp; <b>Space</b> roll a charge (set to <b>R / F</b> depth) &nbsp; <b>H</b> hedgehog salvo &nbsp; <b>J / K</b> K-gun to port / starboard &nbsp; <b>P</b> ping";
+const KEYS_BOTH = "SUB: <b>A / D</b> turn, <b>W / S</b> depth, <b>Q / E</b> speed, <b>Space</b> torpedo, <b>P</b> ping &nbsp;|&nbsp; SHIP: <b>&larr; / &rarr;</b> turn, <b>&uarr; / &darr;</b> speed, <b>/</b> charge (<b>[ / ]</b> depth), <b>.</b> hedgehog, <b>N / M</b> K-gun, <b>,</b> ping";
+// each side's keys: one player (the standard keys, arrows too), or two at one keyboard (the sub on the letters, the ship on the arrows and the keys by them)
+const KEYMAP = Object.freeze({
+    sub: { left: ["a", "arrowleft"], right: ["d", "arrowright"], up: ["w", "arrowup"], down: ["s", "arrowdown"], slower: ["q"], faster: ["e"], fire: " ", ping: "p" },
+    ship: { left: ["a", "arrowleft"], right: ["d", "arrowright"], slower: ["q"], faster: ["e"], shallower: ["r"], deeper: ["f"], drop: " ", hedgehog: "h", ping: "p", kPort: "j", kStbd: "k" },
+    sub2: { left: ["a"], right: ["d"], up: ["w"], down: ["s"], slower: ["q"], faster: ["e"], fire: " ", ping: "p" },
+    ship2: { left: ["arrowleft"], right: ["arrowright"], slower: ["arrowdown"], faster: ["arrowup"], shallower: ["["], deeper: ["]"], drop: "/", hedgehog: ".", ping: ",", kPort: "n", kStbd: "m" } });
 // ---- REPLAYS (2026-11-29): the duel is deterministic, so a game is its settings and the player's KEYS AT EACH LOOK -- recorded as bits, run-length coded into the URL's
 // hash (#r=...); a page opened on it plays the same game again with the recorded keys at the controls
-const HELD_KEYS = Object.freeze(["a", "d", "w", "s", "q", "e", "r", "f", "arrowleft", "arrowright", "arrowup", "arrowdown"]), PRESS_KEYS = Object.freeze([" ", "p", "h"]);
+// (2026-11-30: new keys only ever ADDED at the ends, so a link recorded before still means what it meant)
+const HELD_KEYS = Object.freeze(["a", "d", "w", "s", "q", "e", "r", "f", "arrowleft", "arrowright", "arrowup", "arrowdown", "[", "]"]), PRESS_KEYS = Object.freeze([" ", "p", "h", "j", "k", "/", ".", ",", "n", "m"]);
 export function encodeLooks(bits) { const out = []; for (let i = 0; i < bits.length;) { let j = i; while (j < bits.length && bits[j] === bits[i]) j++; out.push(j - i > 1 ? `${bits[i].toString(36)}*${(j - i).toString(36)}` : bits[i].toString(36)); i = j; } return out.join("."); }
 export function decodeLooks(str) { const out = []; if (!str) return out; for (const seg of str.split(".")) { const [v, n] = seg.split("*"); for (let k = 0; k < (n ? parseInt(n, 36) : 1); k++) out.push(parseInt(v, 36)); } return out; }
 const HASH = new URLSearchParams(location.hash.slice(1)), REPLAY = HASH.has("r") ? decodeLooks(HASH.get("r")) : null;
+state.racing = !!REPLAY && HASH.get("ghost") === "1";
 if (REPLAY) for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "mission", "diff", "daily"]) if (HASH.has(k)) state[k] = k === "seed" ? Number(HASH.get(k)) : HASH.get(k);
+/** The two sides' players for a game: each looks at its own keys (the recorded ones in a replay), and takes only its own side's presses -- so two players at one keyboard
+ *  never take each other's. `onObs(o, side)` sees each look's observation. */
+function makePlayers(rec, want, onObs) {
+    const lookKeys = (map) => {
+        let b; const mine = new Set(Object.values(map).flat());
+        if (rec.replay) b = rec.replay[rec.look] || 0;
+        else { b = 0; HELD_KEYS.forEach((k, i) => { if (keys.has(k)) b |= 1 << i; }); PRESS_KEYS.forEach((k, i) => { if (mine.has(k) && once.has(k)) { once.delete(k); b |= 1 << (HELD_KEYS.length + i); } }); rec.bits.push(b); }
+        rec.look++;
+        return { held: (ks) => ks.some((k) => (b >> HELD_KEYS.indexOf(k)) & 1), pressed: (k) => !!((b >> (HELD_KEYS.length + PRESS_KEYS.indexOf(k))) & 1) };
+    };
+    const two = state.you === "both", SM = two ? KEYMAP.sub2 : KEYMAP.sub, HM = two ? KEYMAP.ship2 : KEYMAP.ship;
+    const sub = (o) => { onObs(o, "sub"); const K = lookKeys(SM); want.depth = Math.max(12, Math.min(45, want.depth + (K.held(SM.down) ? PLAY_DEPTH_STEP : 0) - (K.held(SM.up) ? PLAY_DEPTH_STEP : 0))); want.speed = Math.max(0.3, Math.min(4.5, want.speed + (K.held(SM.faster) ? PLAY_SPEED_STEP : 0) - (K.held(SM.slower) ? PLAY_SPEED_STEP : 0)));
+        const turn = (K.held(SM.right) ? PLAY_TURN : 0) - (K.held(SM.left) ? PLAY_TURN : 0);
+        return { depth: want.depth, heading: o.self.heading + turn, speed: want.speed, fire: K.pressed(SM.fire), ping: K.pressed(SM.ping) }; };
+    const ship = (o) => { onObs(o, "ship"); const K = lookKeys(HM); want.shipSpeed = Math.max(0, Math.min(o.self.maxSpeed, want.shipSpeed + (K.held(HM.faster) ? PLAY_SPEED_STEP : 0) - (K.held(HM.slower) ? PLAY_SPEED_STEP : 0))); want.setDepth = Math.max(5, Math.min(120, want.setDepth + (K.held(HM.deeper) ? 2 : 0) - (K.held(HM.shallower) ? 2 : 0)));
+        const turn = (K.held(HM.right) ? PLAY_TURN : 0) - (K.held(HM.left) ? PLAY_TURN : 0), out = { heading: o.self.heading + turn, speed: want.shipSpeed, ping: K.pressed(HM.ping) };
+        if (K.pressed(HM.drop)) out.drop = want.setDepth; if (K.pressed(HM.hedgehog)) out.hedgehog = true;
+        const kp = K.pressed(HM.kPort), ks = K.pressed(HM.kStbd); if (kp || ks) out.kgun = { side: ks ? 1 : -1, depth: want.setDepth };   // the K-gun (2026-11-30)
+        return out; };
+    return { sub, ship };
+}
+/** The duel's sub side: the player's, or the AI's. */
+const sidesOf = (P, sc, ai) => ({ tactics: state.you === "sub" || state.you === "both" ? P.sub : ai(), pilot: AS.pilot() });
+/** The duel's ship helm: the player's; else, HARD AS THE SUB (2026-11-30), the hedgehog with the credited numbers (brain/shipHelm.mjs HEDGEHOG_CREDITED;
+ *  tools/ship/takeSubShipArmsRace4.mjs A); else the scenario's own. */
+function helmOf(P, sc) { state.helmNumbers = state.you === "sub" && state.diff === "hard" && sc.helm === "hedgehog" ? HELM.HEDGEHOG_CREDITED : null;
+    return state.you === "ship" || state.you === "both" ? { helm: P.ship } : state.helmNumbers ? { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...state.helmNumbers }) } : {}; }
 function startLive(sc, ai) {
     const want = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed };
-    const rec = { look: 0, bits: [], replay: REPLAY && state.replaying ? REPLAY : null, obsLog: null };
-    /** The keys for this look: the recorded ones in a replay; else the keyboard's, recorded (the presses consumed). */
-    const lookKeys = () => {
-        let b;
-        if (rec.replay) b = rec.replay[rec.look] || 0;
-        else { b = 0; HELD_KEYS.forEach((k, i) => { if (keys.has(k)) b |= 1 << i; }); PRESS_KEYS.forEach((k, i) => { if (once.has(k)) { once.delete(k); b |= 1 << (HELD_KEYS.length + i); } }); rec.bits.push(b); }
-        rec.look++;
-        const heldB = (...ks) => ks.some((k) => HELD_KEYS.includes(k) && (b >> HELD_KEYS.indexOf(k)) & 1), pressB = (k) => !!((b >> (HELD_KEYS.length + PRESS_KEYS.indexOf(k))) & 1);
-        return { held: heldB, pressed: pressB };
-    };
-    const player = state.you === "sub"
-        ? (o) => { if (live) live.obs = o; if (rec.obsLog) rec.obsLog.push([trace.length, o]); const K = lookKeys(); want.depth = Math.max(12, Math.min(45, want.depth + (K.held("s", "arrowdown") ? PLAY_DEPTH_STEP : 0) - (K.held("w", "arrowup") ? PLAY_DEPTH_STEP : 0))); want.speed = Math.max(0.3, Math.min(4.5, want.speed + (K.held("e") ? PLAY_SPEED_STEP : 0) - (K.held("q") ? PLAY_SPEED_STEP : 0)));
-            const turn = (K.held("d", "arrowright") ? PLAY_TURN : 0) - (K.held("a", "arrowleft") ? PLAY_TURN : 0);
-            return { depth: want.depth, heading: o.self.heading + turn, speed: want.speed, fire: K.pressed(" "), ping: K.pressed("p") }; }
-        : (o) => { if (live) live.obs = o; if (rec.obsLog) rec.obsLog.push([trace.length, o]); const K = lookKeys(); want.shipSpeed = Math.max(0, Math.min(o.self.maxSpeed, want.shipSpeed + (K.held("e") ? PLAY_SPEED_STEP : 0) - (K.held("q") ? PLAY_SPEED_STEP : 0))); want.setDepth = Math.max(5, Math.min(120, want.setDepth + (K.held("f") ? 2 : 0) - (K.held("r") ? 2 : 0)));
-            const turn = (K.held("d", "arrowright") ? PLAY_TURN : 0) - (K.held("a", "arrowleft") ? PLAY_TURN : 0), out = { heading: o.self.heading + turn, speed: want.shipSpeed, ping: K.pressed("p") };
-            if (K.pressed(" ")) out.drop = want.setDepth; if (K.pressed("h")) out.hedgehog = true; return out; };
-    const trace = [], d = D.createDuel({ tactics: state.you === "sub" ? player : ai(), pilot: AS.pilot() }, sc, { trace, ...(state.you === "ship" ? { helm: player } : {}) });
+    const rec = { look: 0, bits: [], replay: REPLAY && state.replaying ? REPLAY : null, obsLog: null }, trace = [];
+    const P = makePlayers(rec, want, (o, side) => { if (side === "ship" && state.you === "both") return; if (live) live.obs = o; if (rec.obsLog) rec.obsLog.push([trace.length, o]); });
+    const d = D.createDuel(sidesOf(P, sc, ai), sc, { trace, ...helmOf(P, sc) });
     while (trace.length === 0) d.step();   // the first row, so there is a scene to draw
-    live = { d, sc, want, acc: 0, obs: null, ended: false, rec };
+    live = { d, sc, want, acc: 0, obs: null, ended: false, rec, ghost: null };
+    // THE GHOST RACE (2026-11-30): a replay link opened with ghost=1 is not played back but RACED -- the same game set up live, the recorded run stepped alongside
+    // tick for tick and drawn as a ghost; the end screen sets the two scores side by side
+    if (REPLAY && state.racing) { const gRec = { look: 0, bits: [], replay: REPLAY, obsLog: null }, gWant = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed }, gTrace = [], GP = makePlayers(gRec, gWant, () => {});
+        live.ghost = { d: D.createDuel(sidesOf(GP, sc, ai), sc, { trace: gTrace, ...helmOf(GP, sc) }), trace: gTrace }; }
     run = { sc, r: { winner: null, score: 0, events: d.events }, trace, seconds: 0, events: d.events, live: true };
     for (const btn of document.querySelectorAll("#touch button[data-for]")) btn.hidden = btn.dataset.for !== state.you;   // each side's own buttons
     $("end").hidden = true; $("sonar").hidden = false; $("touch").hidden = !matchMedia("(pointer: coarse)").matches && q.get("touch") !== "1";
-    state.t = 0; $("keys").hidden = false; $("keys").innerHTML = rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b>` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}`;
+    const moved = CANON.some(([c]) => binding[c] !== c) ? " &nbsp;(some keys moved in the settings)" : "";
+    state.t = 0; $("keys").hidden = false; $("keys").innerHTML = rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b> <button id="race">race this run</button>` : state.you === "both" ? `two players: ${KEYS_BOTH}` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}${moved}${live.ghost ? " &nbsp;<b>racing a ghost</b>" : ""}`;
+    if ($("race")) $("race").onclick = () => { location.hash = location.hash.replace(/&?ghost=1/, "") + "&ghost=1"; location.reload(); };
     $("share").hidden = true;
     $("log").innerHTML = "";
     if (rec.replay) {   // THE REPLAY PLAYER (2026-11-30): the recorded game stepped to its end at once, then played, paused and scrubbed like a watched duel -- with the
@@ -252,6 +298,7 @@ function advanceLive(seconds) {
     if (!live || live.d.done) return;
     live.acc += seconds; const n = Math.floor(live.acc / D.DT); live.acc -= n * D.DT;
     for (let i = 0; i < n && live.d.step(); i++);
+    if (live.ghost) while (live.ghost.d.tick < live.d.tick && live.ghost.d.step());   // the ghost keeps the live game's time
     run.seconds = Math.max(0, (live.d.tick - 1) * D.DT); state.t = run.seconds;
     if (live.d.done && !run.r.winner) { run.r = live.d.result(); }
     if (live.d.done && !live.ended) { live.ended = true; showEnd(run.r); }
@@ -263,7 +310,7 @@ function advanceLive(seconds) {
 function scoreOf(r, you, cls) { if (you === "sub") return r.score; const hp = SH.SHIP_CLASSES[cls].hp; return (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp; }
 function showEnd(r) {
     const won = state.you === "sub" ? r.winner === "sub" : r.subFate === "sunk", lost = state.you === "sub" ? r.subFate === "sunk" : r.winner === "sub";
-    const verdict = won ? "You win" : lost ? "You are sunk" : "Neither side sunk", sc = scoreOf(r, state.you, state.cls);
+    const verdict = state.you === "both" ? (r.winner === "sub" ? "The sub wins" : r.subFate === "sunk" ? "The ship wins" : "Neither side sunk") : won ? "You win" : lost ? "You are sunk" : "Neither side sunk", sc = scoreOf(r, state.you === "both" ? "sub" : state.you, state.cls);
     $("end").innerHTML = `<h2>${verdict}</h2><div>${(r.ticks * D.DT).toFixed(0)} s &nbsp; score <b id="endScore">${sc.toFixed(2)}</b></div><div>ship ${r.shipHp.toFixed(0)} hp left, sub ${r.subHp.toFixed(0)} hp left</div><div>${r.fired} torpedoes, ${r.dropped} charges, ${r.salvos || 0} hedgehog salvos</div><button id="again">Play again (seed ${state.seed % 8 + 1})</button>`;
     const m = MISSIONS[state.mission]; let extra = "";
     if (m.goal) { const done = m.goal(r); $("end").dataset.mission = done ? "done" : "failed"; extra += `<div>mission: <b>${done ? "accomplished" : "failed"}</b> (${m.text})</div>`; } else delete $("end").dataset.mission;
@@ -272,6 +319,7 @@ function showEnd(r) {
         if (done && k + 1 < CAMPAIGN.length) { setCampaignStage(k + 1); extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} done</div><button id="nextStage">Next mission: ${MISSIONS[CAMPAIGN[k + 1]].label}</button>`; }
         else if (done) extra += `<div><b>the campaign is won</b></div>`; else extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} -- try again</div>`; }
     if (state.daily) extra += `<div>today's challenge (${state.daily}): share your replay to compare scores</div>`;
+    if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div>`; }
     $("end").insertAdjacentHTML("beforeend", extra); showBest();
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
     if (live && live.rec && !live.rec.replay) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.daily ? { daily: state.daily } : {}) });
@@ -365,6 +413,10 @@ function show(t) {
     const sp = toScene(row.sub.x, row.sub.y, row.sub.depth); subMesh.position.copy(sp); subMesh.rotation.set(0, row.sub.heading, 0); subMesh.visible = row.sub.alive || tick === run.trace[run.trace.length - 1].tick;
     shipMesh.position.set(row.ship.x, sea.heightAt(row.ship.x, row.ship.y, t) * 0.5, row.ship.y); shipMesh.rotation.set(0, row.ship.heading, 0);
     shipMesh.rotation.z = row.ship.alive ? 0 : -0.25; if (!row.ship.alive) shipMesh.position.y -= C.draft * 1.5;
+    if (live && live.ghost && live.ghost.trace.length) {
+        if (!ghostMesh || ghostMesh.userData.side !== state.you) { if (ghostMesh) scene.remove(ghostMesh); ghostMesh = (state.you === "ship" ? models.shipForClass(state.cls) : buildSub(THREE, ghostMat)); ghostMesh.traverse((o) => { if (o.isMesh) o.material = ghostMat; }); ghostMesh.userData.side = state.you; scene.add(ghostMesh); }
+        const g = live.ghost.trace[live.ghost.trace.length - 1], gv = state.you === "ship" ? g.ship : g.sub; ghostMesh.visible = true; ghostMesh.position.copy(toScene(gv.x, gv.y, state.you === "ship" ? 0 : gv.depth)); ghostMesh.rotation.set(0, gv.heading, 0);
+    } else if (ghostMesh) ghostMesh.visible = false;
     if (row.ships) escortMeshes.forEach((m, k) => { const e = row.ships[k + 1], EC = SH.SHIP_CLASSES[e.cls]; m.position.set(e.x, sea.heightAt(e.x, e.y, t) * 0.5 - (e.alive ? 0 : EC.draft * 1.5), e.y); m.rotation.set(0, e.heading, e.alive ? 0 : -0.25); });
     row.torps.forEach((p, k) => { const m = take(pools.torps, k, () => new THREE.Mesh(torpGeo, torpMat)); m.visible = true; m.userData.id = p.id; m.position.copy(toScene(p.x, p.y, p.depth)); const nx = run.trace[Math.min(i + 1, run.trace.length - 1)].torps.find((o) => o.id === p.id); if (nx) m.rotation.set(0, Math.atan2(-(nx.y - p.y), nx.x - p.x), 0); });
     hideFrom(pools.torps, row.torps.length);
@@ -373,8 +425,8 @@ function show(t) {
     const bombsNow = row.bombs || []; bombsNow.forEach((c, k) => { const m = take(pools.bombs, k, () => new THREE.Mesh(bombGeo, bombMat)); m.visible = true; m.userData.id = c.id; m.position.copy(toScene(c.x, c.y, c.depth)); });
     hideFrom(pools.bombs, bombsNow.length);
     // the flashes: each event within its life before t
-    const now = t / D.DT, live = (type, life) => run.events.filter((e) => e.type === type && e.tick <= now && (now - e.tick) * D.DT < life);
-    const blasts = [...live("blast", BLAST_LIFE), ...live("bombHit", BLAST_LIFE)], pings = live("shipPing", PING_LIFE), hits = live("hit", HIT_LIFE);
+    const now = t / D.DT, within = (type, life) => run.events.filter((e) => e.type === type && e.tick <= now && (now - e.tick) * D.DT < life);
+    const blasts = [...within("blast", BLAST_LIFE), ...within("bombHit", BLAST_LIFE)], pings = within("shipPing", PING_LIFE), hits = within("hit", HIT_LIFE);
     blasts.forEach((e, k) => { const m = take(pools.blasts, k, () => new THREE.Mesh(blastGeo, new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); const a = (now - e.tick) * D.DT / BLAST_LIFE; m.visible = true; m.userData.event = e; m.position.set(e.pos[0], e.pos[2], e.pos[1]); m.scale.setScalar(DC.DEPTH_CHARGE.damageRadius * Math.min(1, 0.25 + a * 1.5)); m.material.opacity = 0.75 * (1 - a); });
     hideFrom(pools.blasts, blasts.length);
     const shipAt = (tk) => run.trace[Math.min(run.trace.length - 1, Math.floor(tk / TRACE_EVERY))].ship;
@@ -383,7 +435,8 @@ function show(t) {
     hits.forEach((e, k) => { const m = take(pools.hits, k, () => new THREE.Mesh(blastGeo, new THREE.MeshBasicMaterial({ color: 0xff7a3a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); const a = (now - e.tick) * D.DT / HIT_LIFE, s = shipAt(e.tick); m.visible = true; m.userData.event = e; m.position.set(s.x, -2, s.y); m.scale.setScalar(12 + a * 20); m.material.opacity = 0.9 * (1 - a); });
     hideFrom(pools.hits, hits.length);
     const last = [...blasts, ...hits].sort((a, b) => b.tick - a.tick)[0];
-    if (last) { const a = (now - last.tick) * D.DT; flash.intensity = Math.max(0, 6e4 * (1 - a / BLAST_LIFE)); if (last.type === "blast") flash.position.set(last.pos[0], last.pos[2], last.pos[1]); else { const s = shipAt(last.tick); flash.position.set(s.x, -2, s.y); } } else flash.intensity = 0;
+    if (calm.on) { for (const m of [...pools.blasts, ...pools.hits]) if (m.visible) m.material.opacity *= 0.35; for (const m of pools.pings) if (m.visible) m.scale.setScalar(200); }   // reduced motion: dimmer blasts, rings that do not grow
+    if (last && !calm.on) { const a = (now - last.tick) * D.DT; flash.intensity = Math.max(0, 6e4 * (1 - a / BLAST_LIFE)); if (last.type === "blast") flash.position.set(last.pos[0], last.pos[2], last.pos[1]); else { const s = shipAt(last.tick); flash.position.set(s.x, -2, s.y); } } else flash.intensity = 0;
     // the wakes: the last WAKE rows
     for (const [line, get] of [[subWake, (r) => toScene(r.sub.x, r.sub.y, r.sub.depth)], [shipWake, (r) => toScene(r.ship.x, r.ship.y, -0.4)]]) {
         const a = line.geometry.attributes.position, from = Math.max(0, i - WAKE + 1), n = i - from + 1;
@@ -440,10 +493,27 @@ $("cam").addEventListener("change", (e) => { state.view = e.target.value; });
 const setContrast = (on, keep) => { document.documentElement.dataset.contrast = on ? "high" : ""; $("contrast").setAttribute("aria-pressed", String(on)); if (keep) try { localStorage.setItem("subShip.contrast", on ? "1" : "0"); } catch { /* not kept */ } };   // only a click keeps the choice: the system's own setting is read afresh each visit
 { let kept = null; try { kept = localStorage.getItem("subShip.contrast"); } catch { /* none */ } setContrast(kept === null ? matchMedia("(prefers-contrast: more)").matches : kept === "1"); }
 $("contrast").addEventListener("click", () => setContrast(document.documentElement.dataset.contrast !== "high", true));
+// SETTINGS (2026-11-30): the one-player keys, moved one at a time (press "change", then the new key; Escape keeps the old), back to the standard ones; and REDUCED
+// MOTION -- no flash light, dimmer blasts, ping rings that do not grow -- on by itself when the system asks for it; the choices kept in this browser
+const calm = { on: false };
+{ let kept = null; try { kept = localStorage.getItem("subShip.calm"); } catch { /* none */ } calm.on = kept === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : kept === "1"; }
+const keyName = (k) => (k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k);
+function drawSettings() {
+    const el = $("settings"); if (el.hidden) return;
+    el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Settings</h2><label><input type="checkbox" id="calmBox" ${calm.on ? "checked" : ""}> reduced motion</label>
+        <table>${CANON.map(([c, what]) => `<tr><td>${what}</td><td><kbd>${rebinding === c ? "press a key" : keyName(binding[c])}</kbd></td><td><button data-rebind="${c === " " ? "space" : c}">change</button></td></tr>`).join("")}</table>
+        <button id="keysReset">standard keys</button> <button id="settingsClose">close</button>`;
+    $("calmBox").onchange = (e) => { calm.on = e.target.checked; try { localStorage.setItem("subShip.calm", calm.on ? "1" : "0"); } catch { /* not kept */ } };
+    for (const b of el.querySelectorAll("[data-rebind]")) b.onclick = () => { rebinding = b.dataset.rebind === "space" ? " " : b.dataset.rebind; drawSettings(); };
+    $("keysReset").onclick = () => { for (const [c] of CANON) binding[c] = c; saveBindings(); drawSettings(); };
+    $("settingsClose").onclick = () => { el.hidden = true; $("settingsBtn").focus(); };
+}
+$("settingsBtn").addEventListener("click", () => { const el = $("settings"); el.hidden = !el.hidden; drawSettings(); if (!el.hidden) $("calmBox").focus(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && rebinding === null && !$("settings").hidden) { $("settings").hidden = true; } });
 $("captionsBtn").addEventListener("click", () => { captions.on = !captions.on; $("captionsBtn").textContent = captions.on ? "captions on" : "captions off"; $("captionsBtn").setAttribute("aria-pressed", String(captions.on)); if (!captions.on) $("captions").hidden = true; });
 $("share").addEventListener("click", async () => { try { await navigator.clipboard.writeText(state.replayUrl); $("share").textContent = "link copied"; } catch { prompt("the replay's link", state.replayUrl); } });
 $("mute").addEventListener("click", () => { sound.on = !sound.on; $("mute").textContent = sound.on ? "sound on" : "sound off"; $("mute").setAttribute("aria-pressed", String(!sound.on)); if (sound.on && sound.ctx) sound.ctx.resume(); });
-$("diff").addEventListener("change", (e) => { state.diff = e.target.value; if (state.you !== "watch") { const [k, v] = DIFF_AI[state.you][state.diff]; state[k] = v; $(k).value = v; } runDuel(); });
+$("diff").addEventListener("change", (e) => { state.diff = e.target.value; if (DIFF_AI[state.you]) { const [k, v] = DIFF_AI[state.you][state.diff]; state[k] = v; $(k).value = v; } runDuel(); });
 for (const b of document.querySelectorAll("#touch button")) { const k = b.dataset.k;
     b.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!keys.has(k)) once.add(k); keys.add(k); }); for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => keys.delete(k)); }
 for (const id of ["cls", "helm", "seed", "sub", "escort", "you"]) $(id).addEventListener("change", (e) => { state[id] = id === "seed" ? Number(e.target.value) : e.target.value; restart(); });
@@ -454,7 +524,7 @@ $("scrub").addEventListener("input", (e) => { state.t = run.seconds * e.target.v
 function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 window.addEventListener("resize", resize);
 
-if (REPLAY) { state.replaying = true; state.playing = true; }
+if (REPLAY && !state.racing) { state.replaying = true; state.playing = true; } else if (state.racing) { state.replaying = false; state.playing = true; }
 if (!REPLAY && state.mission === "daily") startDaily(); else if (!REPLAY && state.mission === "campaign") startCampaign(); else runDuel();   // ?mission=daily, ?mission=campaign open on them
 resize(); showBest();
 const handle = window.__subShip = {
@@ -462,12 +532,12 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
     pick(o) { if (o.mission !== undefined) { state.campaignStage = undefined; state.daily = undefined; state.mission = o.mission; $("mission").value = o.mission; const m = MISSIONS[o.mission]; if (m.set) Object.assign(o, { ...m.set, ...o }); } if (o.view !== undefined) { state.view = o.view; $("cam").value = o.view; }
-        for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "diff"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } if (o.diff !== undefined && state.you !== "watch") { const [k2, v2] = DIFF_AI[state.you][state.diff]; state[k2] = v2; $(k2).value = v2; } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
+        for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "diff"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } if (o.diff !== undefined && DIFF_AI[state.you]) { const [k2, v2] = DIFF_AI[state.you][state.diff]; state[k2] = v2; $(k2).value = v2; } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
 };
 let lastMs = null;
 function frame(ms) {

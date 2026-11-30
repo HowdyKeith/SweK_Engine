@@ -364,6 +364,66 @@ await section(async () => {
     ok("!! HIGH CONTRAST: the button turns it on (white on black) and off; a system asking for more contrast opens with it on", ct.off.c !== "high" && ct.on.c === "high" && ct.on.ink === "#fff" && ct.on.panel === "#000" && ct.on.pressed === "true" && ct.back !== "high" && auto === "high" && F.errs.length === 0, JSON.stringify({ ...ct, auto }));
 });
 
+console.log("15. THE CREDITED SHIP (2026-11-30: tools/ship/takeSubShipArmsRace4.mjs A)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, res = {};
+    for (const diff of ["hard", "normal"]) {
+        const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+        await pg.goto(`${base}?cls=corvette&seed=3&play=sub&diff=${diff}&pause=1`); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+        res[diff] = await pg.evaluate(() => { const h = window.__subShip; h.advance(60); const pings = h.run.events.filter((e) => e.type === "shipPing" && e.tick * (1 / 30) <= 60).length; return { helm: h.state.helm, numbers: h.state.helmNumbers, pings }; });
+        res[diff].credited = await pg.evaluate(() => import("/brain/shipHelm.mjs").then((m) => m.HEDGEHOG_CREDITED)); res[diff].errs = errs.length; await pg.close();
+    }
+    const H = res.hard, N = res.normal;
+    ok("!! HARD, AS THE SUB: THE HEDGEHOG SHIP FLIES THE CREDITED NUMBERS -- pinging every 2 s (some 30 pings in the first minute, against the default's 10 a notch down); normal keeps the hunter's own",
+        H.helm === "hedgehog" && JSON.stringify(H.numbers) === JSON.stringify(H.credited) && H.credited.pingEvery === 2 && H.pings >= 25 && N.numbers === null && N.helm === "hunter" && N.pings <= 12 && H.errs + N.errs === 0, JSON.stringify({ hard: { pings: H.pings, numbers: !!H.numbers }, normal: { pings: N.pings, helm: N.helm } }));
+});
+
+console.log("16. THE K-GUN, TWO PLAYERS, THE GHOST RACE, THE SETTINGS (2026-11-30)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url, opts = {}) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, ...opts }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    const count = (pg, t) => pg.evaluate((tt) => window.__subShip.run.events.filter((e) => e.type === tt).map((e) => ({ side: e.side, set: e.set })), t);
+    // the K-gun as the ship: K to starboard, J to port, at the charges' set depth
+    const A = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`);
+    await A.pg.evaluate(() => window.__subShip.advance(2)); await A.pg.keyboard.press("k"); await A.pg.evaluate(() => window.__subShip.advance(10)); await A.pg.keyboard.press("j"); await A.pg.evaluate(() => window.__subShip.advance(2));
+    const kg = await count(A.pg, "kgun"), keysText = await A.pg.evaluate(() => document.getElementById("keys").textContent); await A.pg.close();
+    ok("!! THE SHIP'S K-GUN: K throws to starboard, J to port, each one charge at the set depth; the keys say so", kg.length === 2 && kg[0].side === 1 && kg[1].side === -1 && kg.every((e) => e.set === 30) && /K-gun/.test(keysText) && A.errs.length === 0, JSON.stringify(kg));
+    // two players at one keyboard: each side's keys move only its own boat, and a press is never taken by the other side
+    const B = await newPage(`${base}?cls=corvette&seed=2&play=both&pause=1`);
+    const r0 = await B.pg.evaluate(() => window.__subShip.advance(3));
+    await B.pg.keyboard.down("d"); await B.pg.keyboard.down("ArrowLeft"); const r1 = await B.pg.evaluate(() => window.__subShip.advance(6)); await B.pg.keyboard.up("d"); await B.pg.keyboard.up("ArrowLeft");
+    const before = await B.pg.evaluate(() => window.__subShip.run.events.map((e) => e.type));
+    await B.pg.keyboard.press(" "); await B.pg.keyboard.press("/"); await B.pg.keyboard.press("."); const after = await B.pg.evaluate(() => { window.__subShip.advance(1); return window.__subShip.run.events.map((e) => e.type); });
+    const n = (L, t) => L.filter((x) => x === t).length, two = { subTurn: r1.sub.heading - r0.sub.heading, shipTurn: r1.ship.heading - r0.ship.heading, fire: n(after, "fire") - n(before, "fire"), drop: n(after, "drop") - n(before, "drop"), hh: n(after, "hedgehog") - n(before, "hedgehog"), text: await B.pg.evaluate(() => /two players/.test(document.getElementById("keys").textContent)) };
+    await B.pg.close();
+    ok("!! TWO PLAYERS, ONE KEYBOARD: D turns the SUB to starboard while the left arrow turns the SHIP to port; Space fires one torpedo, / rolls one charge, . throws one salvo -- none taken by the other side",
+        two.subTurn > 0.1 && two.shipTurn < -0.1 && two.fire === 1 && two.drop === 1 && two.hh === 1 && two.text && B.errs.length === 0, JSON.stringify(two));
+    // the ghost race: a game played and shared, then raced -- the recorded run stepped alongside, drawn, and scored on the end screen
+    const C = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await C.pg.evaluate(() => window.__subShip.advance(4)); await C.pg.keyboard.down("a"); await C.pg.evaluate(() => window.__subShip.advance(12)); await C.pg.keyboard.up("a");
+    const played = await C.pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 300 && !h.live.d.done; i++) h.advance(10); return { url: h.replayUrl, score: Number(document.getElementById("endScore").textContent), end: { ticks: h.run.r.ticks, shipHp: h.run.r.shipHp, sub: JSON.stringify(h.run.r.sub.pos) } }; }); await C.pg.close();
+    const Dg = await newPage(played.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#") + "&ghost=1");
+    const race = await Dg.pg.evaluate(() => { const h = window.__subShip, out = { live: !!h.run.live, replay: !!(h.live.rec && h.live.rec.replay), ghost: !!h.ghost }; h.advance(30); const g = h.ghost.trace.at(-1);
+        out.sameTick = h.ghost.d.tick === h.live.d.tick; out.meshAt = h.ghostMesh && h.ghostMesh.visible && Math.hypot(h.ghostMesh.position.x - g.sub.x, h.ghostMesh.position.z - g.sub.y) < 1e-6; out.apart = Math.hypot(g.sub.x - h.run.trace.at(-1).sub.x, g.sub.y - h.run.trace.at(-1).sub.y);
+        for (let i = 0; i < 300 && !h.live.d.done; i++) h.advance(10); const m = /the ghost scored ([-\d.]+)/.exec(document.getElementById("end").textContent); out.ghostScore = m ? Number(m[1]) : null; const gr = h.ghost.d.result(); out.ghostEnd = { ticks: gr.ticks, shipHp: gr.shipHp, sub: JSON.stringify(gr.sub.pos) }; out.liveSub = JSON.stringify(h.run.r.sub.pos); return out; }); await Dg.pg.close();
+    ok("!! THE GHOST RACE: the link with ghost=1 is played LIVE, the recorded run stepped tick for tick beside it and drawn where it is; the end screen gives the ghost's score -- the score the recorded game made",
+        race.live && !race.replay && race.ghost && race.sameTick && race.meshAt && race.apart > 1 && race.ghostScore !== null && Math.abs(race.ghostScore - played.score) < 0.006 && JSON.stringify(race.ghostEnd) === JSON.stringify(played.end) && race.liveSub !== played.end.sub && C.errs.length + Dg.errs.length === 0, JSON.stringify({ ...race, played: played.score }));
+    // the settings: a key moved (fire to X), the old one then dead, the standard keys back; reduced motion takes the flash away and follows the system
+    const E = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1`);
+    await E.pg.evaluate(() => { try { localStorage.removeItem("subShip.keys"); localStorage.removeItem("subShip.calm"); } catch {} });
+    await E.pg.click("#settingsBtn"); await E.pg.click('[data-rebind="space"]'); await E.pg.keyboard.press("x");
+    const st1 = await E.pg.evaluate(() => ({ bound: window.__subShip.binding[" "], shown: document.getElementById("settings").textContent.includes("X"), kept: localStorage.getItem("subShip.keys") }));
+    await E.pg.keyboard.press("Escape"); const closed = await E.pg.evaluate(() => document.getElementById("settings").hidden);
+    const f0 = (await count(E.pg, "fire")).length; await E.pg.keyboard.press(" "); await E.pg.evaluate(() => window.__subShip.advance(1)); const f1 = (await count(E.pg, "fire")).length;
+    await E.pg.keyboard.press("x"); await E.pg.evaluate(() => window.__subShip.advance(1)); const f2 = (await count(E.pg, "fire")).length;
+    await E.pg.click("#settingsBtn"); await E.pg.click("#keysReset"); const back = await E.pg.evaluate(() => window.__subShip.binding[" "]); await E.pg.click("#calmBox");
+    const calm = await E.pg.evaluate(() => { const h = window.__subShip; h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hunter", seed: 1, sub: "plain", escort: "none" }); const b = h.run.r.events.find((e) => e.type === "blast"); h.at(b.tick / 30 + 0.2); return { on: h.calm.on, flash: h.flash.intensity }; });
+    await E.pg.click("#calmBox"); const loud = await E.pg.evaluate(() => { const h = window.__subShip, b = h.run.r.events.find((e) => e.type === "blast"); h.at(b.tick / 30 + 0.2); return h.flash.intensity; });
+    await E.pg.evaluate(() => { try { localStorage.removeItem("subShip.keys"); localStorage.removeItem("subShip.calm"); } catch {} }); await E.pg.close();
+    const F = await newPage(`${base}?pause=1`, { reducedMotion: "reduce" }), sysCalm = await F.pg.evaluate(() => window.__subShip.calm.on); await F.pg.close();
+    ok("!! THE SETTINGS: fire moved to X (shown, kept) -- then Space fires nothing and X fires; Escape closes them; the standard keys come back", st1.bound === "x" && st1.shown && /"x"/.test(st1.kept) && closed && f1 === f0 && f2 === f0 + 1 && back === " " && E.errs.length === 0, JSON.stringify({ st1, closed, f0, f1, f2, back }));
+    ok("!! REDUCED MOTION: on, a blast throws no flash of light (off, it does); a system asking for reduced motion opens with it on", calm.on && calm.flash === 0 && loud > 0 && sysCalm === true && F.errs.length === 0, JSON.stringify({ calm, loud, sysCalm }));
+});
+
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
