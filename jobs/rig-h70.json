@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": -9,
- "created": "2026-11-23T16:23:35Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:57Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H70: replicates H46 at 800 ids; last on purpose",
- "sig": "f0946c2eafc3d5a92bdb9d74681ccaeeddb3683e37674fce8f365bf0968d6281"
+ "sig": "e57d26b191afac8a2430903a76bea7591137de248f19e4931e854c98cad084a7"
 }
