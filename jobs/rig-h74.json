@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": 6,
- "created": "2026-11-23T16:23:20Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:39Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H74: redraws the 0.02 baseline every other round is read against (H32's champion)",
- "sig": "7d0e9da236a7239df3c8f3f2c142e19e1290f1938fb5ec017a2ad9f2e0ca3a43"
+ "sig": "41e684fff82f0691d560e41fa5faa29ecf9f1f2b8b0f667a5e7f47c3804b3815"
 }
