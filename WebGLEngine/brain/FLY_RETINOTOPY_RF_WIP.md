@@ -2024,3 +2024,34 @@ The scale: s = 4.471e-13 mV per unit (the elevation-11 population's r/v 40 ms pe
 - a transmission delay between LPLC2 and the Giant Fiber, which the coupling does not have (Ache's d2 is 19 ms; the population's own lag is 5.5);
 - the population's size threshold under the fly's effective one: what in the cell (Part 41) sets 38 to 41 degrees;
 - refitting Ache's other weights with the population in place of their Gaussian. That is a fit, and would need its own held-out test.
+
+## Part 59. A TRANSMISSION DELAY BETWEEN THE POPULATION AND THE GIANT FIBER, REGISTERED (2026-11-30; before its code and before it is computed)
+
+Keith, 2026-11-30: "Let's do the next 3 options" (Part 58's candidates). This is the first: Part 57's coupling with the population's term delayed.
+
+**THIS ROUND WAS MOTIVATED BY PART 58'S MISS** (the population-driven Giant Fiber peaked 26 to 45 ms too early at the slow looms). Said plainly, so the delay must not be chosen to close that gap.
+- **The delay is not fitted. It is Ache's measured latency:** d1 = 19 ms, "measured from the latency from the time of disk appearance to the transient GF response in LPLC2 x Kir GF recordings" (STAR Methods, GF Model). Ache's model gives its size term the same delay ("set to 19 ms to match d1").
+- The population's layer 1 and cell model motion detection, but not phototransduction or the synapses on the way to the Giant Fiber. Part 44 added no delay, on the argument that P carries its own lag. That lag (5.5 ms after theta\*, Part 56) is the computation's, not the transport's.
+
+**SEEN BEFORE THIS WAS WRITTEN:** everything of Parts 56-58. **Not seen:** the delayed coupling's peaks.
+
+**THE ONE CHANGE (fixed now).**
+- V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2.
+  - P is Part 56's elevation-11 population trace, delayed by 19 frames of 1 ms. The first 19 frames take the trace's first value: the first hold, before any motion.
+  - s is as in Part 57: the population's r/v 40 ms peak made Ache's C2. Delaying does not change the peak's height, so s is Part 57's.
+- **Everything else is Part 57's:** Ache's other components, weights and smoothing; the 1 ms grid; the peak.
+
+**THE READINGS (fixed now): Part 57's three, unchanged.**
+- Against the fly (max(5 ms, |t_fly| / 5) + e_read, with Part 58's committed fly values).
+- Against Ache's model (Part 44's).
+- Closer to the fly than Ache's model.
+- **Reported, not read:** each peak's move from Part 58's; the fitted theta\* and lag of the four delayed peak times (Part 58's after-the-read method) against the fly's 46.3 degrees.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 25 %; "IN PART", about 50 %; "NOT AS THE FLY", about 25 %.
+- Closer: "CLOSER", about 45 %.
+- Where the population's term sets the peak (the slow looms), 19 ms moves it up to 19 ms later. Part 58's gaps were 26 to 45 ms, so r/v 40 should stay outside its margin. At r/v 10 ms LC4's term sets the peak, and the delay could move it either way.
+
+**What it would not say.** Part 58's list. Also: whether 19 ms is the LPLC2 path's latency. It is the LC4 path's latency, measured with LPLC2 silenced, which Ache assumed for both.
+
+**The code, after this commit.** `gfWithPopulation` takes an optional delay (default 0, Part 44 unchanged). `--gf --ache --delay` writes `brain/lplc2PopulationGfAcheDelay.json` once, committed unread, then read once.
