@@ -3247,8 +3247,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "aquarium-captains-turn-away",
-        blocker: "OPEN",
-        what: "The captains' registered rounds (COND, ROUTE, TRIAGE, the breach) were flown by brain/courierTask.mjs and breachCourierTask.mjs on navigators without the turn-away. The page's couriers now turn away by default (FOLLOW-UP 19), and two scripted rows of render/subAquariumCaptain-selfcheck went red with it (COND's delivery after a breach in 60 s; the 7 % leak's second sink), so that gate now flies with the turn-away off. Whether the captains' results hold with it on is NOT measured.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE, brain/SUB_STATIONS_WIP.md sections 50-51 (stations round 23, registered first, flown once, read once): ROUND 10 HOLDS WITH THE TURN-AWAY -- on round 10's held set with the navigator turning away, COND BEATS COMBINED (goals 75 to 0, survival not shown worse), keeping ROUTE+DC's goals (44 to 14) and TRIAGE's survival (13 to 6, p 0.084: not worse, no longer the beat round 10 showed). The turn-away costs COND no shown goals (14 to 15) or survival (6 to 3). ROUTE (round 5) not tested. WAS: The captains' registered rounds (COND, ROUTE, TRIAGE, the breach) were flown by brain/courierTask.mjs and breachCourierTask.mjs on navigators without the turn-away. The page's couriers now turn away by default (FOLLOW-UP 19), and two scripted rows of render/subAquariumCaptain-selfcheck went red with it (COND's delivery after a breach in 60 s; the 7 % leak's second sink), so that gate now flies with the turn-away off. Whether the captains' results hold with it on is NOT measured.",
         how: "A registered round: the captains' held task re-flown with the navigator's turnAway on against off, the captains' own verdict words; if a captain's result does not hold, say so on the page and in the backlog (the default stays the navigation's registered result).",
         why: "The page now runs a combination no round has measured.",
     },

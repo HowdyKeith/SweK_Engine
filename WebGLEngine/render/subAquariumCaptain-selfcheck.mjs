@@ -45,8 +45,8 @@ const J = JSON.stringify;
 const entry = (id) => ({ id, name: "Sub " + id, hue: 100, pilot: "autopilot", from: "x", local: true, weights: null });
 // 2026-11-30: every tank here has the couriers' turn-away OFF. FOLLOW-UP 19 (brain/SUB_FIELD_NAV_WIP.md) moved the page's default to on, and two rows of 4c went red with it (COND's delivery after the breach,
 // goalsC 0; the 7 % leak's second sink, none): the scripted moments were built on a courier flying the plan straight, and the turn-away sends it another way. These rows hold the CAPTAINS; the captains'
-// registered rounds were flown by brain/courierTask.mjs and breachCourierTask.mjs on their own navigators, which FOLLOW-UP 19 did not change. Whether those results hold with the turn-away on is NOT measured
-// (tools/ship/nextRounds.mjs aquarium-captains-turn-away).
+// registered rounds were flown by brain/courierTask.mjs and breachCourierTask.mjs on their own navigators, which FOLLOW-UP 19 did not change. Whether those results hold with the turn-away on was then measured for
+// the default captain: stations round 23 (brain/SUB_STATIONS_WIP.md section 51, 2026-11-30): ROUND 10 HOLDS WITH THE TURN-AWAY (COND BEATS COMBINED again). ROUTE (round 5) is not measured.
 const tankWith = (ids = ["a"]) => { const t = A.createTank(); t.setTurnAway(false); t.sync(ids.map(entry)); return t; };
 const run = (t, s) => { for (let i = 0; i < Math.round(s * 30); i++) t.step(1 / 30); };
 const snap = (t, id = "a") => t.snapshot().find((x) => x.id === id);
