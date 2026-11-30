@@ -45,6 +45,7 @@
 //     let every trained sub score -0.03 to +0.10). On the sub's side it climbs less: against the default ship, subs 1-3 beat the opening sub (0.04-0.10 against -0.18); sub 4 is
 //     the best against the ships of rounds 1 and 2, but no sub gains on the ships of rounds 3 and 4. So the ships learned faster than the subs. Held out, not
 //     registered: a study of its own would be needed before any of it is credited.
+//     CREDITED (2026-11-30, tools/ship/takeSubShipArmsRace4.mjs): the round-4 ship over the default (A, z 6.57), and each round's ship over the one before (B, z 3.70).
 "use strict";
 import * as D from "./subShipDuel.mjs";
 import * as HELM from "./shipHelm.mjs";

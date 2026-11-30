@@ -21,6 +21,13 @@
 //   default's 7 and 16, the screen raider 22 and 31 against 10 and 25; the wary sub about never under either, so that part is about 0); B credited (every row of the
 //   held-out table falls from left to right, near enough), though rounds 3 to 4 may be about 0; C: each sunk once or twice in 64.
 // REGISTERED 2026-11-30, BEFORE ANY PAIR OF ANY FIGHT WAS FLOWN. Held by tools/ship/takeSubShipArmsRace4-selfcheck.mjs.
+//
+// READ 2026-11-30 (tools/ship/takeSubShipArmsRace4.reading.json):
+//   A CREDITED: round 4 less default +0.516, z 6.57. By sub: the trained sub z 4.50, the screen raider z 5.65, the wary sub z 0.00 (never sunk under either). So
+//     sub-vs-ship3d.html's hard difficulty (as the sub) faces the hedgehog helm with the round-4 numbers (brain/shipHelm.mjs HEDGEHOG_CREDITED).
+//   B CREDITED: each round's ship over the one before +0.168, z 3.70. Round 1 z 2.41, round 2 z 0.27, round 3 z 3.07, round 4 z 1.72; none trails. The second
+//     co-training's "the race climbs on the ship's side" stands.
+//   C (reported): under the round-4 ship the hiding sub was sunk 2 of 64 times, the wary sub never.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

@@ -21,6 +21,7 @@ import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as HELM from "./shipHelm.mjs";
 import * as DC from "../physics/mechanics/depthCharge.mjs";
 import * as HH from "../physics/mechanics/hedgehog.mjs";
+import * as KG from "../physics/mechanics/kgun.mjs";
 import * as AS from "./autopilotSub.mjs";
 import { duelModel } from "./subDuel.mjs";
 
@@ -68,11 +69,11 @@ export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = nu
  *  With a convoy (sc.escort), the ship is the TARGET -- the duel ends when it or the sub is sunk -- and the escort sails as a second ship (id SHIP_ID + 1): the return adds
  *  `ships` (each one's id, role, class, helm, hit points, charges dropped), events of a ship name it (`ship`), and the trace adds `ships`. `helm` replaces the TARGET's helm;
  *  `escortHelm` the escort's. A single ship's duel is what it always was, event for event (its sonar channels are the ones it always had). */
-export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel(), helm = null, escortHelm = null, trace = null } = {}) {
+export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelModel(), helm = null, escortHelm = null, trace = null, kgun = KG.KGUN } = {}) {
     const total = Math.round(seconds / dt), seed = sc.seed, events = [], multi = !!sc.escort;
     let sub = { id: 1, state: S.createState({ depth: sc.sub.depth, pos: [0, 0, -sc.sub.depth], speed: sc.sub.speed, heading: sc.sub.heading, model }), tactics: side.tactics, pilot: side.pilot || AS.pilot(), alive: true, fate: null, hp: SUB_HP, ammo: AMMO, cooldown: 0, echoes: [], pings: [], target: null, fired: 0, hits: 0 };
     const mk = (k, id, role, cls, helmKind, spec, decide, station) => { const st = SH.createShip({ cls, pos: spec.pos, heading: spec.heading, speed: spec.speed });
-        return { k, id, role, cls, helm: helmKind, C: SH.SHIP_CLASSES[cls], st, alive: true, cmd: { heading: st.heading, speed: st.speed }, decide, echoes: [], chargesLeft: CHARGES, cooldown: 0, dropped: 0, station, salvos: HH.HEDGEHOG.salvos, hhCooldown: 0, fired: 0 }; };
+        return { k, id, role, cls, helm: helmKind, C: SH.SHIP_CLASSES[cls], st, alive: true, cmd: { heading: st.heading, speed: st.speed }, decide, echoes: [], chargesLeft: CHARGES, cooldown: 0, dropped: 0, station, salvos: HH.HEDGEHOG.salvos, hhCooldown: 0, fired: 0, kguns: kgun.throws, kgCooldown: 0, thrown: 0 }; };
     const ships = [mk(0, SHIP_ID, "target", sc.cls, sc.helm, sc.ship, helm || HELM.makeHelm(sc.helm, { base: sc.ship.heading }), null)];
     if (multi) (sc.escorts || [sc.escort]).forEach((e, k) => ships.push(mk(k + 1, SHIP_ID + 1 + k, "escort", e.cls, e.helm, e, (k === 0 && escortHelm) || HELM.makeHelm(e.helm, { base: e.heading, station: e.station }), e.station)));
     const tgt = ships[0], ch = (k, c) => (k === 0 ? c : c + 1000 * k), tag = (sh, e) => (multi ? { ...e, ship: sh.id } : e);
@@ -101,7 +102,7 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
             if (sub.alive) { const c = K.listen(me, subPlat(), { seed, tick, channel: ch(sh.k, 30) }); if (c) contacts.push({ kind: "boat", bearing: c.bearing, elevation: c.elevation, snr: c.snr }); }
             for (const t of torps) { if (t.status !== "running") continue; const c = K.listen(me, Tp.platformOf(t), { seed, tick, channel: ch(sh.k, 40 + t.id), sl: K.SONAR.torpedoSL }); if (c) contacts.push({ kind: "torpedo", bearing: c.bearing, snr: c.snr }); }
             const echoes = sh.echoes; sh.echoes = [];
-            const o = { t: tick * dt, self: { x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, cls: sh.cls, maxSpeed: C.maxSpeed, length: C.length, charges: sh.chargesLeft, ready: sh.cooldown <= 0 && sh.chargesLeft > 0, salvos: sh.salvos, salvoReady: sh.hhCooldown <= 0 && sh.salvos > 0 }, contacts, echoes };
+            const o = { t: tick * dt, self: { x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, cls: sh.cls, maxSpeed: C.maxSpeed, length: C.length, charges: sh.chargesLeft, ready: sh.cooldown <= 0 && sh.chargesLeft > 0, salvos: sh.salvos, salvoReady: sh.hhCooldown <= 0 && sh.salvos > 0, kguns: sh.kguns, kgunReady: sh.kgCooldown <= 0 && sh.kguns > 0 }, contacts, echoes };
             if (sh.role === "escort") o.guide = tgt.alive ? { x: tgt.st.pos[0], y: tgt.st.pos[1], heading: tgt.st.heading, speed: tgt.st.speed } : null;   // whom it screens
             const cmd = sh.decide(o) || {};
             sh.cmd = { heading: Number.isFinite(cmd.heading) ? cmd.heading : sh.cmd.heading, speed: Number.isFinite(cmd.speed) ? cmd.speed : sh.cmd.speed };
@@ -119,10 +120,15 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
                 const v = HH.salvo(sh.st.pos, sh.st.heading, { id: nextSalvo++, owner: sh.id }); bombs.push(...v.bombs); sh.salvos--; sh.fired++; sh.hhCooldown = Math.round(HH.HEDGEHOG.reload / dt);
                 events.push(tag(sh, { tick, type: "hedgehog", centre: v.centre.slice() }));
             }
+            // THE K-GUN (2026-11-30, physics/mechanics/kgun.mjs): a depth charge thrown abeam, { side: +1 starboard / -1 port, depth }, while throws last, one each reload
+            if (cmd.kgun && (cmd.kgun.side === 1 || cmd.kgun.side === -1) && Number.isFinite(cmd.kgun.depth) && sh.kguns > 0 && sh.kgCooldown <= 0) {
+                const c = KG.throwCharge(sh.st.pos, sh.st.heading, cmd.kgun.side, cmd.kgun.depth, { id: nextCharge++, owner: sh.id }, kgun); charges.push(c); sh.kguns--; sh.thrown++; sh.kgCooldown = Math.round(kgun.reload / dt);
+                events.push(tag(sh, { tick, type: "kgun", side: cmd.kgun.side, set: c.set, at: [c.pos[0], c.pos[1]] }));
+            }
         }
         // ---- the hulls ----
         if (sub.alive) { const res = S.stepSub(model, sub.state, sub.pilot(sub.state, sub.target || { depth: sc.sub.depth, heading: sc.sub.heading, speed: sc.sub.speed }, [0, 0, 0]), dt); sub.state = res.state; if (sub.cooldown > 0) sub.cooldown--; if (res.status !== "submerged") { sub.alive = false; sub.fate = res.status; events.push({ tick, type: "loss", who: "sub", why: res.status }); } }
-        for (const sh of ships) { if (sh.alive) sh.st = SH.stepShip(sh.st, sh.cmd, dt); if (sh.cooldown > 0) sh.cooldown--; if (sh.hhCooldown > 0) sh.hhCooldown--; }
+        for (const sh of ships) { if (sh.alive) sh.st = SH.stepShip(sh.st, sh.cmd, dt); if (sh.cooldown > 0) sh.cooldown--; if (sh.hhCooldown > 0) sh.hhCooldown--; if (sh.kgCooldown > 0) sh.kgCooldown--; }
         // ---- the depth charges: they sink, and go off at their depth; the blast is measured to the sub's centre ----
         for (let i = 0; i < charges.length; i++) {
             if (charges[i].status !== "sinking") continue;
@@ -165,9 +171,9 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
     // a convoy's escort: half credit for what the sub does to it (the target is the object); nothing else changes in the score
     const escortDealt = multi ? ships.slice(1).reduce((a, sh) => a + 0.5 * (sh.C.hp - sh.st.hp) / sh.C.hp, 0) : 0;
     const score = dealt / C.hp + escortDealt - taken / SUB_HP + (sunk ? KILL_BONUS : 0) - (lost ? KILL_BONUS : 0) + (sunk && !lost ? SPEED_BONUS * (1 - flown / total) : 0);
-    const out = { score, winner: sunk && !lost ? "sub" : lost && !sunk ? "ship" : "draw", shipHp: ship.hp, subHp: SUB_HP - taken, taken, dropped, subFate: sub.fate, fired: sub.fired, hits: sub.hits, ticks: flown, events, ship, sub: { pos: sub.state.pos.slice() },
+    const out = { score, winner: sunk && !lost ? "sub" : lost && !sunk ? "ship" : "draw", shipHp: ship.hp, subHp: SUB_HP - taken, taken, dropped, thrown: ships.reduce((n, sh) => n + sh.thrown, 0), subFate: sub.fate, fired: sub.fired, hits: sub.hits, ticks: flown, events, ship, sub: { pos: sub.state.pos.slice() },
         torpedoes: torps.map((t) => ({ id: t.id, status: t.status, depth: -t.pos[2] })) };
-    if (multi) out.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, helm: sh.helm, hp: sh.st.hp, alive: sh.alive, dropped: sh.dropped, salvos: sh.fired }));
+    if (multi) out.ships = ships.map((sh) => ({ id: sh.id, role: sh.role, cls: sh.cls, helm: sh.helm, hp: sh.st.hp, alive: sh.alive, dropped: sh.dropped, salvos: sh.fired, thrown: sh.thrown }));
     out.salvos = ships.reduce((a, sh) => a + sh.fired, 0); out.bombHits = events.filter((e) => e.type === "bombHit").length;
     return out;
     }

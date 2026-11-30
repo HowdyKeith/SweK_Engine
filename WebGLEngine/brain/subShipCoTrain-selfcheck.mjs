@@ -84,6 +84,10 @@ console.log("4. THE SEARCH");
 
 console.log("5. THE RECORDS");
 {
+    const P2 = JSON.parse(fs.readFileSync(path.join(here, "subShipCoTrained2.json"), "utf8")).pairs;
+    ok("!! THE CREDITED HEDGEHOG NUMBERS (brain/shipHelm.mjs HEDGEHOG_CREDITED, the page's hard ship) ARE THE SECOND CO-TRAINING'S ROUND-4 SHIP", C.SHIP_NAMES.every((k) => HELM.HEDGEHOG_CREDITED[k] === P2[4].ship[k]) && Object.keys(HELM.HEDGEHOG_CREDITED).length === C.SHIP_NAMES.length);
+}
+{
     const f = path.join(here, "shipHedgehogTrained.json");
     if (!fs.existsSync(f)) ok("....  not trained yet: node brain/subShipCoTrain.mjs ship --out brain/shipHedgehogTrained.json", true);
     else {

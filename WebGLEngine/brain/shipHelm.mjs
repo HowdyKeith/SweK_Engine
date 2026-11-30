@@ -28,7 +28,12 @@
 //             Nor did a faster hull (the destroyer, 6 m/s: 0 of 32) or the second co-training's round-4 ship (brain/subShipCoTrained2.json: 1 of 32 alone and escorting,
 //             though it sank the trained sub 12 and 30 times against the default's 7 and 16). The wary sub is the same (0-1 of 32). A boat that shadows a ship inside its
 //             turning circle is, for every helm here, not sinkable. A ship that can hit it would need a weapon that reaches inside the circle (a charge thrown abeam, as
-//             the K-gun did) -- a mechanics change, not a helm's
+//             the K-gun did) -- a mechanics change, not a helm's.
+//             THE K-GUN, TRIED (2026-11-30, physics/mechanics/kgun.mjs; exploration seeds 2301-2332, alone; opt-in here: kgun). Thrown where the datum lay abeam, 109
+//             charges hit nothing: a charge sinks ~12 s to 30 m and the boat has moved on. Thrown where the boat WILL BE (its velocity from two fixes 6 s apart), the
+//             charges went off a median 50 m from the hider (none within the 25 m blast) -- it turns too much in 12 s -- at every range tried (40-160 m). Against the boats
+//             that attack it helps: at 60 m the trained sub 0.328 -> 0.416, the screen raider 0.469 -> 0.665 (sunk 10 -> 13 of 32); the knuckle unchanged. So it stays,
+//             off by default (nothing measured before changes), and the player's ship has it (K)
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
@@ -42,8 +47,13 @@
 // Pure: no DOM, no Math.random, no clock.
 "use strict";
 export const HELMS = Object.freeze(["steady", "zigzag", "evade", "hunter", "hedgehog"]);   // "hedgehog" (2026-11-29): the hunter that also throws physics/mechanics/hedgehog.mjs ahead
-export const HELM_DEFAULTS = Object.freeze({ cruise: 0.6, leg: 60, angle: 0.6, evadeTime: 60, pingEvery: 6, dropRadius: 40, runIn: 60, datumLife: 40, commitRange: 0, huntEvadeTime: 30, hhWindow: 20 });
-export const HEDGEHOG_RANGE = 200;   // physics/mechanics/hedgehog.mjs HEDGEHOG.range: where a salvo lands, ahead of the ship's centre
+export const HELM_DEFAULTS = Object.freeze({ cruise: 0.6, leg: 60, angle: 0.6, evadeTime: 60, pingEvery: 6, dropRadius: 40, runIn: 60, datumLife: 40, commitRange: 0, huntEvadeTime: 30, hhWindow: 20, kgun: false, kgWindow: 20, kgAlong: 20, kgRange: 60, kgBase: 6, kgPredict: true });
+/** THE CREDITED HEDGEHOG NUMBERS (2026-11-30): brain/subShipCoTrained2.json's round-4 ship, credited by tools/ship/takeSubShipArmsRace4.mjs A (round 4 less default +0.516,
+ *  z 6.57; the trained sub z 4.50, the screen raider z 5.65, the wary sub 0). sub-vs-ship3d.html's hard difficulty (as the sub) faces them. Held equal to the record by
+ *  brain/subShipCoTrain-selfcheck.mjs. */
+export const HEDGEHOG_CREDITED = Object.freeze({"pingEvery": 2, "dropRadius": 41.16694986630872, "runIn": 95.65245667907641, "huntEvadeTime": 0, "datumLife": 83.17989361806148, "hhWindow": 22.06813712516887});
+export const HEDGEHOG_RANGE = 200;
+export const KGUN_RANGE = 60;   // physics/mechanics/kgun.mjs KGUN.range: how far abeam a K-gun's charge lands   // physics/mechanics/hedgehog.mjs HEDGEHOG.range: where a salvo lands, ahead of the ship's centre
 export const SONAR_DEPTH = 3;   // the ship's hull sonar, as physics/mechanics/surfaceShip.mjs SCREW_DEPTH: an echo's depth is measured from here
 /** The datum an echo gives a ship at (x, y) heading `heading`: { x, y, depth } of the echoing boat (pure). */
 export function datumOf(self, e) {
@@ -66,13 +76,13 @@ export function stationOf(self, guide, station) {
 export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
     if (!HELMS.includes(kind)) throw new Error(`shipHelm.makeHelm: unknown helm "${kind}" (${HELMS.join(", ")})`);
     const P = { ...HELM_DEFAULTS, ...opts };
-    let evadeUntil = -1, evadeHeading = 0, datum = null, lastPing = -1e9, run = null;
+    let evadeUntil = -1, evadeHeading = 0, datum = null, lastPing = -1e9, run = null, fixes = [];
     const hunts = kind === "hunter" || kind === "hedgehog";   // the hedgehog helm IS the hunter, and throws ahead besides
     return function decide(obs) {
         const s = obs.self, cruise = P.cruise * s.maxSpeed;
         if (kind === "steady") return { heading: base, speed: cruise };
         const ping = hunts && obs.t - lastPing >= P.pingEvery; if (ping) lastPing = obs.t;   // the hunter's sonar searches ACTIVELY: a ping every pingEvery s, whatever it hears
-        if (hunts) { const e = (obs.echoes || [])[0]; if (e) datum = { ...datumOf(s, e), t: obs.t }; if (datum && obs.t - datum.t > P.datumLife) datum = null; if (!datum) run = null; }
+        if (hunts) { const e = (obs.echoes || [])[0]; if (e) { datum = { ...datumOf(s, e), t: obs.t }; if (P.kgun) { fixes.push(datum); fixes = fixes.filter((f) => obs.t - f.t <= 30); } } if (datum && obs.t - datum.t > P.datumLife) datum = null; if (!datum) { run = null; fixes = []; } }
         // the hunter COMMITS within commitRange of a fresh datum: it presses the attack run and lets the torpedoes be (0: it never commits)
         const committed = hunts && datum && P.commitRange > 0 && Math.hypot(datum.x - s.x, datum.y - s.y) <= P.commitRange;
         if ((kind === "evade" || hunts) && !committed) {
@@ -97,6 +107,14 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
                 if (kind === "hedgehog" && s.salvoReady) { const bx = datum.x - s.x, by = datum.y - s.y, al = bx * Math.cos(s.heading) - by * Math.sin(s.heading), cr = -bx * Math.sin(s.heading) - by * Math.cos(s.heading);
                     if (Math.abs(al - HEDGEHOG_RANGE) <= P.hhWindow && Math.abs(cr) <= P.hhWindow * 0.6) out.hedgehog = true; }
                 if (Math.hypot(ax, ay) <= P.dropRadius && s.ready && s.charges > 0) out.drop = datum.depth;
+                // THE K-GUN (2026-11-30, opt-in: kgun true; physics/mechanics/kgun.mjs): a charge thrown to the side the datum lies on, when it lies abeam (within kgAlong
+                // along the track) at about the throw's range (within kgWindow) -- for the boat that shadows inside the turning circle, never astern nor ahead
+                // The charge stays where it lands and sinks ~depth / 2.5 s, so it is aimed at where the boat WILL BE then: the datum carried on by its velocity (from the newest
+                // fix and one at least kgBase s older; none yet: where it is)
+                if (P.kgun && s.kgunReady) { const old = fixes.filter((f) => datum.t - f.t >= P.kgBase).pop(), sinkT = Math.max(5, datum.depth) / 2.5, ahead = obs.t - datum.t + sinkT;
+                    const vx = old ? (datum.x - old.x) / (datum.t - old.t) : 0, vy = old ? (datum.y - old.y) / (datum.t - old.t) : 0, px = datum.x + vx * ahead, py = datum.y + vy * ahead;
+                    const bx = px - s.x, by = py - s.y, al = bx * Math.cos(s.heading) - by * Math.sin(s.heading), cr = -bx * Math.sin(s.heading) - by * Math.cos(s.heading);
+                    if ((old || !P.kgPredict) && Math.abs(al) <= P.kgAlong && Math.abs(Math.abs(cr) - P.kgRange) <= P.kgWindow) out.kgun = { side: cr > 0 ? 1 : -1, depth: datum.depth }; }
                 return out;
             }
             const boat = (obs.contacts || []).filter((c) => c.kind === "boat").sort((a, b) => b.snr - a.snr)[0];
