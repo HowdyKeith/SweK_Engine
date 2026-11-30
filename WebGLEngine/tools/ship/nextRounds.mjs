@@ -3233,7 +3233,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "aquarium-courier-arc-edge",
-        blocker: "OPEN -- WAITING: nav-avoid-arc-edge-replicate did NOT hold (FOLLOW-UP 11, NO DIFFERENCE SHOWN); revisit after nav-avoid-stuck-fallback",
+        blocker: "OPEN -- UNBLOCKED 2026-11-30: the rule to carry is FOLLOW-UP 13's least-edge arm, now shown twice (HELD13 55 of 60, HELD18 51 of 60, each beating the arm before it by the registered test); not the plan-edge trigger (FOLLOW-UP 18: NO DIFFERENCE SHOWN, its exits spent as timeouts)",
         what: "The turn-away rule along the real turn and off the edge (FOLLOW-UP 10) is in brain/subAvoidNav.mjs only; the Sub Aquarium's couriers do not use it.",
         how: "If the replication holds: a gated change putting the edge arm's heading test into the aquarium courier's navigator (render/subAquariumSim.mjs), off by default or as the default by the same never-over-a-choice rule as the captains; rows and mutants.",
         why: "Where a person would see the improvement.",
@@ -3247,7 +3247,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-plan-edge",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-11-30: FOLLOW-UP 18 of brain/SUB_FIELD_NAV_WIP.md (HELD18, seeds 17701-17760, read once). Q1: FOLLOW-UP 13 REPLICATES (LEAST-EDGE BEATS LEAST, 9 to 0, p 0.002; 51 of 60 against 42). Q2: the plan-edge trigger is NO DIFFERENCE SHOWN (3 to 5): exits fell 5 to 2 and 6 timeouts came instead. Open, unread: where the 6 timeouts were (the loss audit does not read the new arm)",
         what: "The loss audit (brain/SUB_FIELD_NAV_WIP.md): 10 of the edge arm's 36 HELD10-12 losses are exits while the turn-away rule was QUIET. The plan's own heading, along the 35 m arc, left the 20 m band mid-turn. The rule tests the plan's heading for ships only, so no fallback change reaches them.",
         how: "Register first one change: the rule also fires when the plan's own arc leaves the band, and takes the first candidate whose arc stays in, in the same order. Fresh seeds, FOLLOW-UP 13's avoid-arc-edge-least-edge as the reference (all 3 of its HELD13 exits are this class), a paired sign test on reached. Before it, a replication of FOLLOW-UP 13 on a fresh set is worth weighing (FOLLOW-UP 11 failed to replicate FOLLOW-UP 10).",
         why: "It is the second-largest loss class, and the only one the rule never sees.",
