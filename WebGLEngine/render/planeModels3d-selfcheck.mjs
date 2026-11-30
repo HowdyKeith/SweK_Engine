@@ -4,6 +4,7 @@
 //
 // THE THREE.JS HALF OF A DOWNLOADED AIRCRAFT (render/planeModels3d.mjs; the gate plan is docs/PLANE-GLB-MODEL-SWAP.md section 4). The aircraft here is a STAND-IN in dogfight.html's shape (hull meshes listed on
 // userData.hull, a prop disc that is not, the group in a scene); the page itself is held by tools/ship/dogfightModels-selfcheck.mjs in a browser.
+//   1c BUDGET  the `budget` option; onRevert hooks run before the wrap goes, last first, once; afterApply runs once per apply and its list joins the warnings (the space battleship round)
 //   1b HIDE    `hide` hides exactly the listed children and revert shows exactly those; hullBoxOf measures in the group's own frame (the bomber round)
 //   1  APPLY   every procedural child hidden and kept (the prop disc too); the model's box is the drawn length and centred where the hull was, nose +X and up +Z; materials cloned per aircraft (none the template's,
 //              none shared between two aircraft); tinted 30 percent toward the side's colour, and not with keepColours; the model's meshes appended to userData.hull after the page's own
@@ -21,6 +22,8 @@
 // FIRST RUN (the gate's own error, fixed): the fin row asked for the fin's LOWEST point above the model's centre; the fin's root is below it, since the fin itself raises the box (it asks for the fin's centre now).
 // THE BOMBER ROUND (2026-11-29, docs/BOMBER-GLB-MODEL-SWAP.md) added `hide`, hullBoxOf and `cls`, sabotaged the same way: R19 hide ignored 1 | R20 hullBoxOf a world box 1 | R21 cls ignored 1 | R22 an empty box
 //   not refused 1. None went 0 red.
+// THE SPACE BATTLESHIP ROUND (2026-11-30) added budget, onRevert and afterApply, sabotaged the same way: R23 the budget option ignored 1 | R24 onRevert first built first 1 | R25 onRevert never run 1 | R26
+//   afterApply's warnings dropped 1. FIRST PASS: R23 went 0 red -- the capital-budget apply threw outside a row and killed the gate; it is caught in its row now.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -86,6 +89,22 @@ console.log("\n1b. HIDE AND THE BOX (the bomber round, docs/BOMBER-GLB-MODEL-SWA
     let t = false; try { H.hullBoxOf(THREE, new THREE.Group(), []); } catch (e) { t = true; }
     ok("hullBoxOf refuses a list with nothing to measure", t);
 }
+console.log("\n1c. THE BUDGET, onRevert, afterApply (the space battleship round, docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md)");
+await (async () => {
+    const mid = new THREE.Group(); mid.add(new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array([...Array(9 * 600000)].map((_, k) => (k % 9 === 0 ? (k / 9) % 10 : k % 9 === 4 ? 1 : k % 9 === 8 ? 1 : 0))), 3)), new THREE.MeshStandardMaterial()));
+    const a = standIn(), b = standIn(); let t1 = "";
+    try { H.applyPlaneModel(THREE, a, mid, entry, { kind: "trainer" }); } catch (e) { t1 = e.message; }
+    let r = null, t2 = ""; try { r = H.applyPlaneModel(THREE, b, mid, entry, { kind: "trainer", budget: P.CAPITAL_TRIANGLES }); } catch (e) { t2 = e.message; }   // a throw here is a red row, not a dead gate
+    ok("!! `budget`: a 600,000-triangle model is refused under the default (the sub's) budget and taken under the capital-ship budget", () => /over the 500000/.test(t1) && a.userData.planeModel === undefined && !!b.userData.planeModel && r.triangles === 600000, t1 + " | " + t2);
+    const c = standIn(); H.applyPlaneModel(THREE, c, template(), entry, { kind: "trainer" }); const order = [], pm = c.userData.planeModel;
+    pm.onRevert.push(() => order.push("first built " + (c.children.includes(pm.wrap) ? "with the wrap on" : "too late"))); pm.onRevert.push(() => order.push("last built"));
+    H.revertPlaneModel(c);
+    ok("!! onRevert hooks run BEFORE the wrap is taken off, the last built first, and once", J(order) === J(["last built", "first built with the wrap on"]) && (H.revertPlaneModel(c), order.length === 2));
+    const store = P.makePlaneModelStore(mockStorage()); store.set("trainer", { url: "a.glb", licence: "CC0-1.0" }); let calls = 0;
+    const host = H.createPlaneModelHost(THREE, { store, load: async () => template(), afterApply: (g) => { calls++; return [`built on ${g.userData.kind}`]; } });
+    const d = standIn(); host.dress(d, { kind: "trainer", color: TEAL }); await host.settled(); host.dress(d, { kind: "trainer", color: TEAL });
+    ok("!! afterApply runs once per apply (a dress with nothing changed does not call it again) and what it returns joins the state's warnings", calls === 1 && d.userData.modelState.warnings.includes("built on trainer"), J({ calls, w: d.userData.modelState.warnings }));
+})();
 console.log("\n2. DEATH");
 {
     const a = standIn(); H.applyPlaneModel(THREE, a, template(), entry, { kind: "trainer", color: TEAL });

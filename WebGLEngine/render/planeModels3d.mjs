@@ -9,20 +9,20 @@
 // `createPlaneModelHost` is the orchestration: `dress(group, { kind, color })` dresses an aircraft now when its model is loaded, starts the load when it is not, and reverts one whose assignment went away; a load is
 // cached per url, a failed load does not stick, and a result that arrives after the assignment changed, or for a group no longer in a scene, is dropped.
 "use strict";
-import { planeOrientation, fitPlane, tintToward, triangleBudget, attributionLine, DEFAULT_TINT } from "./planeModelsCore.mjs";
+import { planeOrientation, fitPlane, tintToward, budgetFor, attributionLine, DEFAULT_TINT, TRIANGLES } from "./planeModelsCore.mjs";
 import { sceneInfo, defaultLoad } from "./subModels3d.mjs";
 
 export { defaultLoad };
 
 /**
  * Put a model on a drawn aircraft's group. `scene` is the loaded template (cloned, not changed); `entry` a store entry. Options: kind ("trainer" | "jet" | a { min, max } box), color (the side's 0xRRGGBB),
- * keepColours, tint (0.3), deadMaterial (used when the group is already dead), hide (the children to hide; default every child -- the bomber keeps its turrets and engines, docs/BOMBER-GLB-MODEL-SWAP.md). Throws, and leaves the group as it was, on a refused model. Answers { fit, triangles, warnings, attribution }.
+ * keepColours, tint (0.3), deadMaterial (used when the group is already dead), budget ({ ok, warn }, default the sub's TRIANGLES), hide (the children to hide; default every child -- the bomber keeps its turrets and engines, docs/BOMBER-GLB-MODEL-SWAP.md). Throws, and leaves the group as it was, on a refused model. Answers { fit, triangles, warnings, attribution }.
  */
-export function applyPlaneModel(THREE, group, scene, entry, { kind, color = 0xffffff, keepColours = false, tint = DEFAULT_TINT, deadMaterial = null, hide = null } = {}) {
+export function applyPlaneModel(THREE, group, scene, entry, { kind, color = 0xffffff, keepColours = false, tint = DEFAULT_TINT, deadMaterial = null, hide = null, budget: limits = TRIANGLES, spanMin } = {}) {
     if (group.userData.planeModel) revertPlaneModel(group);
-    const info = sceneInfo(THREE, scene), budget = triangleBudget(info.triangles);
+    const info = sceneInfo(THREE, scene), budget = budgetFor(info.triangles, limits);
     if (budget.level === "refuse") throw new Error(budget.reason);
-    const M = planeOrientation({ yaw: entry.yaw, up: entry.up }), fit = fitPlane(info.bounds, M, kind), s = fit.scale, off = fit.offset;
+    const M = planeOrientation({ yaw: entry.yaw, up: entry.up }), fit = fitPlane(info.bounds, M, kind, spanMin === undefined ? {} : { spanMin }), s = fit.scale, off = fit.offset;
     const wrap = new THREE.Group(); wrap.name = "planeModel";
     new THREE.Matrix4().set(M[0] * s, M[1] * s, M[2] * s, off[0], M[3] * s, M[4] * s, M[5] * s, off[1], M[6] * s, M[7] * s, M[8] * s, off[2], 0, 0, 0, 1).decompose(wrap.position, wrap.quaternion, wrap.scale);
     const root = scene.clone(true), mats = [], meshes = [];
@@ -40,7 +40,7 @@ export function applyPlaneModel(THREE, group, scene, entry, { kind, color = 0xff
     if (group.userData.dead && deadMaterial) for (const m of meshes) m.material = deadMaterial;
     group.add(wrap);
     const warnings = [...fit.warnings]; if (budget.level === "warn") warnings.push(budget.reason);
-    group.userData.planeModel = { entry: { ...entry }, wrap, mats, meshes, hidden, hullWas, fit, triangles: info.triangles, warnings, attribution: attributionLine(entry) };
+    group.userData.planeModel = { entry: { ...entry }, wrap, mats, meshes, hidden, hullWas, onRevert: [], fit, triangles: info.triangles, warnings, attribution: attributionLine(entry) };
     return { fit, triangles: info.triangles, warnings, attribution: group.userData.planeModel.attribution };
 }
 
@@ -59,6 +59,7 @@ export function hullBoxOf(THREE, group, meshes = group.userData.hull || []) {
 /** Take a model off: the wrap removed, its cloned materials disposed, the procedural children as visible as they were, userData.hull as it was. Answers true when there was a model. */
 export function revertPlaneModel(group) {
     const m = group && group.userData.planeModel; if (!m) return false;
+    for (const f of (m.onRevert || []).splice(0).reverse()) f();   // what was built on the model (a rig's pivots) is undone first, the last built first
     group.remove(m.wrap);
     for (const x of m.mats) x.dispose();
     for (const [c, v] of m.hidden) c.visible = v;
@@ -68,13 +69,14 @@ export function revertPlaneModel(group) {
 
 /**
  * The host the page calls. `store` is a render/planeModelsCore.mjs store; `load(url)` answers a Promise of a loaded scene (default: the sub swap's defaultLoad, which reads Draco files too).
- * Options read on every dress: keepColours, tint, deadMaterial (in `opts`, so a page can change them). dress(group, { kind, color, cls, hide }) -- `cls` is the store class to look up when `kind` is a measured box
+ * Options read on every dress: keepColours, tint, deadMaterial, budget (the triangle budget, default the sub's; the capital-ship page passes CAPITAL_TRIANGLES), afterApply(group, entry, how) (called once per
+ * successful apply; what it returns, a list, joins the state's warnings) (in `opts`, so a page can change them). dress(group, { kind, color, cls, hide }) -- `cls` is the store class to look up when `kind` is a measured box
  * (the bomber page), else `kind` is both -- the state { status: "procedural" | "loading" | "model" | "failed",
  * reason, attribution, warnings, triangles } (kept on group.userData.modelState); release(group) takes the model off; settled() resolves when no load is in flight; cached() is the number of templates held.
  */
-export function createPlaneModelHost(THREE, { store, load = defaultLoad, keepColours = false, tint = DEFAULT_TINT, deadMaterial = null } = {}) {
+export function createPlaneModelHost(THREE, { store, load = defaultLoad, keepColours = false, tint = DEFAULT_TINT, deadMaterial = null, budget = TRIANGLES, afterApply = null } = {}) {
     if (!store || typeof store.resolve !== "function") throw new Error("planeModels3d.createPlaneModelHost: a store with resolve() is needed");
-    const cache = new Map(), ready = new Map(), inflight = new Set(), opts = { keepColours, tint, deadMaterial };
+    const cache = new Map(), ready = new Map(), inflight = new Set(), opts = { keepColours, tint, deadMaterial, budget, afterApply };
     const template = (url) => {
         if (!cache.has(url)) {
             const p = Promise.resolve().then(() => load(url)).then((scene) => { if (!scene) throw new Error("the file holds no scene"); ready.set(url, scene); return scene; });
@@ -84,7 +86,8 @@ export function createPlaneModelHost(THREE, { store, load = defaultLoad, keepCol
         return cache.get(url);
     };
     const put = (group, st, scene, entry, how) => {
-        try { const r = applyPlaneModel(THREE, group, scene, entry, { ...how, keepColours: opts.keepColours, tint: opts.tint, deadMaterial: opts.deadMaterial }); st.status = "model"; st.attribution = r.attribution; st.warnings = r.warnings; st.triangles = r.triangles; }
+        try { const r = applyPlaneModel(THREE, group, scene, entry, { ...how, keepColours: opts.keepColours, tint: opts.tint, deadMaterial: opts.deadMaterial, budget: opts.budget }); st.status = "model"; st.attribution = r.attribution; st.warnings = r.warnings; st.triangles = r.triangles;
+            if (opts.afterApply) { const more = opts.afterApply(group, entry, how); if (Array.isArray(more)) st.warnings = [...st.warnings, ...more]; } }   // a page builds on the model here (a rig); its warnings join the state's
         catch (e) { st.status = "failed"; st.reason = String((e && e.message) || e).slice(0, 200); }
     };
     return {

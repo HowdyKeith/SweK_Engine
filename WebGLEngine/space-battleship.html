@@ -81,6 +81,7 @@
   <button id="pauseBtn">&#10074;&#10074; Pause</button><button id="stepBtn" title="one tick (1/30 s)">+1 tick</button>
   <label>speed <select id="timeScale"><option>1</option><option>2</option><option>4</option><option>8</option></select>x</label>
   <label>view <select id="camMode"><option value="overview">overview</option><option value="chase0">chase battleship</option><option value="chase1">chase fighter 1</option><option value="orbit">orbit</option></select></label>
+  <details id="planeModels" style="position:relative" title="Put a downloaded .glb on the capital ships or the fighters (the drawn ships stay the fallback; the drawn turrets and engines stay on)"><summary style="cursor:pointer;color:#8fb6d0">model (.glb)</summary><div id="planeModelsPanel" style="position:absolute;top:22px;left:0;z-index:5;background:#0a1220f2;border:1px solid #2f486c;border-radius:8px;padding:8px"></div></details>
   <span id="stat" style="color:#9fe6c0"></span>
 </div>
 <div id="log"></div>
@@ -248,6 +249,33 @@ const backdrop = mountBackdrop(THREE, scene, { flat: 0x02040a, light: sun.positi
   makeCanvas: (w, h) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return cv; }, bakeNebula: bakeNebulaCubemap, bakeStar: bakeStarCubemap });
 const CREW_DEAD = new THREE.MeshStandardMaterial({ color: 0x5b6670, roughness: 1 }), HULL_DEAD = new THREE.MeshStandardMaterial({ color: 0x3a1c1c, roughness: 0.95 }), PART_DEAD = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 1 });
 const GLOW_ON = new THREE.MeshBasicMaterial({ color: 0xffb06a }), GLOW_OFF = new THREE.MeshBasicMaterial({ color: 0x151515 });
+// 2026-11-29 -- THE SHIP MODELS (docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md): a downloaded .glb for the capital ships and for the fighters, through the aircraft modules (render/planeModelsCore.mjs,
+// render/planeModels3d.mjs; the picker is render/planeModelsPanel.mjs) under this page's own store, with the CAPITAL-SHIP triangle budget. Only a ship's AIRFRAME is hidden: the drawn turrets (the true muzzles), the
+// nacelles and glows, the wave gun's charge and beam and the hit spheres stay. A model that matches a PARTS MAP (render/modelRigs.mjs) has its main turrets, their barrels and its exhaust driven by the fight
+// (render/modelRig3d.mjs); any other is rigid, and the picker says so. The suggested model is a link and a credit, never a bundled file. NOT a top-level await (the dogfight lesson).
+let planeStore = null, planeHost = null, planeLib = null, rigLib = null, rigData = null, planeModelsError = "";
+const planeModelsReady = Promise.all([import("/render/planeModelsCore.mjs"), import("/render/planeModels3d.mjs"), import("/render/modelRigs.mjs"), import("/render/modelRig3d.mjs")]).then(([PMC, PM3, MR, MR3]) => {
+  planeLib = PM3; rigData = MR; rigLib = MR3; planeStore = PMC.makePlaneModelStore(undefined, { classes: ["ship", "fighter"], key: "swek.spaceModels.v1" });
+  planeHost = PM3.createPlaneModelHost(THREE, { store: planeStore, deadMaterial: HULL_DEAD, keepColours: true, budget: PMC.CAPITAL_TRIANGLES, afterApply: rigShip });
+  if (meshes.length) redressPlanes();   // a fight already up wears what the store holds from an earlier session
+}).catch((e) => { planeModelsError = String((e && e.message) || e).slice(0, 120); });
+function rigShip(g) {   // the parts map, applied when a capital ship's model goes on; its warnings join the model's state
+  if (g.userData.kind !== "ship") return [];
+  const names = []; g.userData.planeModel.wrap.traverse((n) => { if (n.name) names.push(n.name); });
+  const rig = rigData.matchRig(names);
+  if (!rig) return ["no parts map matches this model: its turrets and exhaust do not move (the drawn turrets still do)"];
+  return rigLib.applyRig(THREE, g, rig, { seats: g.userData.ship.seats, deadMaterial: PART_DEAD, crewMaterial: CREW_DEAD }).warnings;
+}
+function dressPlane(m) {
+  if (!planeHost) return;
+  try {
+    const u = m.userData;
+    if (!u.hullBox && !u.planeModel) u.hullBox = planeLib.hullBoxOf(THREE, m);   // the drawn airframe's box, before any model is on it
+    const engines = new Set((u.engines || []).map((e) => e.nac));
+    planeHost.dress(m, { cls: u.kind, kind: u.hullBox, color: u.mat ? u.mat.color.getHex() : SHIP_COLOR, hide: u.kind === "ship" ? u.hull.filter((h) => !engines.has(h)) : null, spanMin: u.kind === "ship" ? null : undefined });   // a ship is narrow by nature: no span warning
+  } catch (e) { /* a craft that cannot be dressed stays drawn */ }
+}
+function redressPlanes() { meshes.forEach((m) => dressPlane(m)); }
 function makeFighter(i, palette = FIGHTER_COLORS) {   // the 6DOF page's hull: nose +X, a cylinder, a cone, a wing, the engine glow
   const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], metalness: 0.3, roughness: 0.5 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 2.6, 14), mat); body.rotation.z = Math.PI / 2; g.add(body);
@@ -286,7 +314,7 @@ function makeShip(ship) {
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(ship.waveGun.beamRadius, ship.waveGun.beamRadius, ship.waveGun.range, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
   beam.rotation.z = Math.PI / 2; beam.position.x = ship.waveGun.muzzle[0] + ship.waveGun.range / 2; beam.visible = false; g.add(beam);
   const spheres = P.map((p) => { const m = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 14, 10), new THREE.MeshBasicMaterial({ color: p.kind === "engine" ? 0xff6b6b : p.kind === "turret" ? 0xf6a623 : 0xf6e05a, wireframe: true, transparent: true, opacity: 0.55 })); m.position.set(...p.center); m.visible = false; g.add(m); return m; });
-  g.userData = { hull, engines, turrets, charge, beam, spheres, kind: "ship", mat }; scene.add(g); return g;
+  g.userData = { hull, engines, turrets, charge, beam, spheres, kind: "ship", mat, ship }; scene.add(g); return g;
 }
 function trailLine(color) {
   const geom = new THREE.BufferGeometry(); geom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(240 * 3), 3)); geom.setDrawRange(0, 0);
@@ -314,7 +342,7 @@ const nameOf = (c) => (c.kind === "capital" ? (c === arena.crafts[0] ? "battlesh
 const ESCORT_PILOT = { id: "pd", fn: undefined, weights: null, label: "PD autopilot (escort)" };
 const pilotOf = (fi) => pilots.list[fi % pilots.list.length], pilotForCraft = (c) => (isEscort(c) ? ESCORT_PILOT : pilotOf(c.id - arena.crafts[0].id - 1));
 const clearFight = () => {
-  for (const m of meshes) { scene.remove(m); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); }
+  for (const m of meshes) { if (planeHost) planeHost.release(m); scene.remove(m); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); }
   for (const t of trails) { scene.remove(t); t.geometry.dispose(); }
   for (const f of flashes) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); }
   if (markers) { scene.remove(markers); markers.geometry.dispose(); markers = null; }
@@ -337,7 +365,7 @@ function newFight({ navsig = el("navsig").checked, navcap = el("navcap").checked
   el("rocknav").checked = navOn; el("pilotF").disabled = navOn; el("navcap").checked = navCapOn; el("navcap").disabled = !navOn || navSigOn; el("navsig").checked = navSigOn; el("navsig").disabled = !navOn;
   if (navOn) { navField = NV.buildField(arena.rocks, [...NV.shipOf(arena).body.pos], SA.STRAFE_RANGE, { lane: true }); }
   const escortN = new Map(arena.crafts.filter(isEscort).map((c, k) => [c.id, k]));
-  meshes = arena.crafts.map((c, i) => (c.kind === "capital" ? makeShip(c.ship) : isEscort(c) ? makeFighter(escortN.get(c.id), ESCORT_COLORS) : makeFighter(i - 1)));
+  meshes = arena.crafts.map((c, i) => (c.kind === "capital" ? makeShip(c.ship) : isEscort(c) ? makeFighter(escortN.get(c.id), ESCORT_COLORS) : makeFighter(i - 1))); redressPlanes();
   trails = arena.crafts.map((c, i) => trailLine(c.kind === "capital" ? 0x6fd6c0 : isEscort(c) ? ESCORT_COLORS[escortN.get(c.id) % ESCORT_COLORS.length] : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false);
   markers = makeMarkers(arena.crafts.length);
   beamAges = new Map(); lastShipHitLog = new Map(); lastFriendlyLog = new Map(); log = [];
@@ -539,8 +567,9 @@ function syncScene(dt) {
       const f = Math.min(1, c.charge / c.ship.waveGun.charge); ud.charge.scale.setScalar(0.2 + 2.2 * f); ud.charge.material.opacity = live ? 0.25 + 0.7 * f : 0.05;
       const age = beamAges.get(c.id) ?? 99; ud.beam.visible = age < 0.4; if (ud.beam.visible) ud.beam.material.opacity = 0.5 * (1 - age / 0.4);
       for (const s of ud.spheres) s.visible = showSpheres;
+      if (ud.rig) ud.rig.update({ seats: c.seats.map((s) => ({ id: s.seat.id, yaw: s.state.yaw, pitch: s.state.pitch, state: c.partHp.has(s.part) && c.partHp.get(s.part) <= 0 ? "dead" : c.crew && c.crew.dead.has(s.seat.id) ? "crew" : "ok" })), thrust: c.last ? c.last.thrust / c.ship.thrustMax : 0, running: c.enginesRunning / CS.ENGINE_PODS, live });   // 2026-11-29: the model's parts map
     } else m.userData.eng.material = live && c.last && c.last.thrust > 0 ? GLOW_ON : GLOW_OFF;
-    if (!live && !deadShown[i]) { deadShown[i] = true; for (const h of m.userData.hull) h.material = HULL_DEAD; }
+    if (!live && !deadShown[i]) { deadShown[i] = true; m.userData.dead = true; for (const h of m.userData.hull) h.material = HULL_DEAD; }
     if (arena.i % 3 === 0 && live) {
       const arr = trails[i].geometry.attributes.position.array, n = Math.min(trailN[i] + 1, 240);
       if (trailN[i] >= 240) arr.copyWithin(0, 3); const k = Math.min(trailN[i], 239) * 3; arr[k] = p[0]; arr[k + 1] = p[1]; arr[k + 2] = p[2];
@@ -660,7 +689,18 @@ const pixelStats = (i) => {
 const inkColor = (i, rgb, tol = 30) => { const w = wins[i], d = w.ctx.getImageData(0, 0, w.ov.width, w.ov.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 100 && Math.abs(d[k] - rgb[0]) <= tol && Math.abs(d[k + 1] - rgb[1]) <= tol && Math.abs(d[k + 2] - rgb[2]) <= tol) n++; return n; };
 const overlayInk = (i) => { const w = wins[i], d = w.ctx.getImageData(0, 0, w.ov.width, w.ov.height).data; let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 0) n++; return n; };
 const shipMesh = (ship) => arena.crafts.indexOf(arena.crafts.filter((q) => q.kind === "capital")[ship]);
+// 2026-11-29 -- the ship model picker, mounted once the fight is up; the suggested model is the first parts map's (a link and a credit: the user downloads the file)
+Promise.all([ready, planeModelsReady]).then(async () => {
+  if (!planeStore) { el("planeModelsPanel").textContent = "the model picker is unavailable here (" + planeModelsError + ")"; return; }
+  try { const P = await import("/render/planeModelsPanel.mjs"), sg = rigData.RIGS[0];
+    P.mountPlaneModelsPanel(el("planeModelsPanel"), { store: planeStore, host: planeHost, labels: { ship: "the capital ships (their drawn turrets and engines stay on)", fighter: "the fighters" },
+      note: "A downloaded ship is only a picture: the hit spheres, the guns and the flight are the page's own. On a CAPITAL SHIP only the airframe is replaced: the drawn turrets (where the shells really leave), the nacelles and glows, the wave gun's charge and beam and the hit spheres stay on over the model. A model with a PARTS MAP (the suggested one has) turns its three main turrets and their barrels with the fight's turrets and shows its exhaust when it thrusts; its secondary turrets and any other model are rigid. Models carry their OWN licence: write it below, it is shown while the model is in use. Models stay on this machine; they are never added to the repository or the release.",
+      suggestions: [{ title: sg.title, author: sg.author, licence: sg.licence, source: sg.source, credit: sg.credit, cls: "ship", yaw: sg.yaw, up: sg.up }],
+      onChange: redressPlanes, getStates: () => meshes.map((m) => m.userData.modelState).filter(Boolean) });
+  } catch (e) { el("planeModelsPanel").textContent = "the model picker is unavailable here (" + String((e && e.message) || e).slice(0, 80) + ")"; }
+});
 window.__battleship = {
+  models: { ready: planeModelsReady, get store() { return planeStore; }, get host() { return planeHost; }, meshes: () => meshes, redress: redressPlanes, partDead: PART_DEAD, crewDead: CREW_DEAD, hullDead: HULL_DEAD },
   ready,
   state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, rounds: arena.rounds.length, rocks: arena.rocks ? arena.rocks.length : 0, rockMeshes: rockMeshes.length, roundsStopped: arena.roundsStopped || 0, nav: navOn, navCap: navCapOn, navSig: navSigOn, navSigChose: navSigProbe ? navSigProbe.chosen ?? null : null, navSigDamage: navSigProbe ? navSigProbe.damageAtDecision ?? null : null, navCapCut: navCapProbe ? navCapProbe.cut : 0, navField: !!navField, navAimed: navProbe ? navProbe.aimed : 0, navHandBack: navProbe ? navProbe.handBack : 0,
     crafts: arena.crafts.map((c) => ({ id: c.id, team: c.team, name: c.name, kind: c.kind, status: c.status, pos: c.body.pos.slice(), vel: c.body.vel.slice(), q: c.body.q.slice(), w: c.body.w.slice(), hp: c.hp, hpMax: c.hpMax, hits: c.hits, mode: c.mode, enginesRunning: c.enginesRunning, charge: c.charge, waves: c.waves,

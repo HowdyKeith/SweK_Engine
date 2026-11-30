@@ -21,6 +21,17 @@ export const HULLS = Object.freeze({
     jet: Object.freeze({ min: Object.freeze([-5.4952, -3.9012, -0.75]), max: Object.freeze([6.2, 3.9012, 2.3839]) }),
 });
 export const DEFAULT_TINT = 0.3, SPAN_MIN = 0.2;
+// THE CAPITAL-SHIP BUDGET (docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 2.2): the sub budget (TRIANGLES: ok 150,000, refused over 500,000) was set for a tank of TEN boats and would refuse the suggested 913,297-triangle
+// model of a page that draws ONE OR TWO capital ships, whose second clone shares the first's geometry. That page's budget is its own; no other budget changes.
+export const CAPITAL_TRIANGLES = Object.freeze({ ok: 1000000, warn: 2000000 });
+/** A triangle count against a budget ({ ok, warn }; default the sub's TRIANGLES): { level: "ok" | "warn" | "refuse", reason }. With the sub's budget it answers exactly what triangleBudget answers. */
+export function budgetFor(count, limits = TRIANGLES) {
+    if (limits === TRIANGLES) return triangleBudget(count);
+    if (!Number.isFinite(count) || count < 0 || !Number.isInteger(count)) return { level: "refuse", reason: "the triangle count is not a non-negative whole number" };
+    if (count <= limits.ok) return { level: "ok", reason: `${count} triangles` };
+    if (count <= limits.warn) return { level: "warn", reason: `${count} triangles is heavy; decimate the model if the page slows` };
+    return { level: "refuse", reason: `${count} triangles is over the ${limits.warn} this view will draw` };
+}
 
 const finite = (v) => typeof v === "number" && Number.isFinite(v);
 
@@ -75,13 +86,13 @@ export function hullBox(kind) {
  * Where the model goes: { scale, offset ([x, y, z], ADDED after the scaled turn), length, span, height (all scaled), warnings }. The model's x extent becomes the hull's x extent and its box centre the hull's box
  * centre. Warnings: taller than long (the up axis?); a span under SPAN_MIN of the length (the facing?). Throws on a model with no length along the nose.
  */
-export function fitPlane(bounds, M, kind) {
+export function fitPlane(bounds, M, kind, { spanMin = SPAN_MIN } = {}) {   // spanMin null: no span check (a SHIP is narrow by nature: the space page's capital ships)
     const h = hullBox(kind), o = orientedBounds(bounds, M), lx = o.max[0] - o.min[0];
     if (!(lx > 0)) throw new Error("planeModelsCore.fitPlane: the model has no length along the nose");
     const s = (h.max[0] - h.min[0]) / lx, offset = [0, 1, 2].map((i) => { const v = (h.min[i] + h.max[i]) / 2 - ((o.min[i] + o.max[i]) / 2) * s; return v === 0 ? 0 : v; });
     const span = (o.max[1] - o.min[1]) * s, height = (o.max[2] - o.min[2]) * s, length = lx * s, warnings = [];
     if (height > length) warnings.push("the model is taller than it is long: is the up axis right?");
-    if (span < SPAN_MIN * length) warnings.push("the model's span is under a fifth of its length: is the facing right (the nose along +X)?");
+    if (spanMin !== null && span < spanMin * length) warnings.push("the model's span is under a fifth of its length: is the facing right (the nose along +X)?");
     return { scale: s, offset, length, span, height, warnings };
 }
 

@@ -4127,7 +4127,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "space-battleship-glb-model-swap",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-11-30: built as docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md says -- the aircraft modules dress the capital ships and fighters (a capital-ship triangle budget, with its reason); a parts map per model (render/modelRigs.mjs, render/modelRig3d.mjs) turns the suggested Yamato 2205 model's three main turrets and barrels with the fight's seats and shows its exhaust; the suggestion is a link and a credit, never a bundled file; four gates, 55 sabotages all red by name; Keith's real copy checked once by eye (not a gate). Open for a later round: the fight's turret layout is not the model's, the secondary turrets are rigid",
         what: "The capital ship and the fighters of space-battleship.html wear a downloaded .glb, after the battleship3d swap.",
         how: "As dogfight-glb-model-swap; ev/esShipModels.js already assigns a .glb per class for the Long Silence ships and is the older pattern to reconcile with.",
         why: "Asked for by Keith on 2026-11-29: the same swap on the other pages.",

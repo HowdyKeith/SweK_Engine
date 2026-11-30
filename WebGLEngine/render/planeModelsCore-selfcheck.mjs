@@ -12,6 +12,7 @@
 // SABOTAGED 2026-11-29, each alone on a backup copy and restored (red rows by name): Q1 the frame left Y-up 6 | Q2 a mirror for the turn 2 | Q3 the fit by the longer of length and span 3 | Q4 not centred on the
 //   drawn hull 1 | Q5 the up-axis warning dropped 1 | Q6 the facing warning dropped 1 | Q7 the tint inverted 1 | Q8 the tint unclamped 1 | Q9 the licence not required 1 | Q10 the class list option ignored 1 |
 //   Q11 resolve without the default 1 | Q12 the trainer's drawn nose moved 10 cm 2 | Q13 the jet's drawn tail moved 2 | Q14 the store key the ship's 1. None went 0 red.
+// THE SPACE BATTLESHIP ROUND (2026-11-30): Q15 spanMin null ignored, 1 red by name. The span warning was found FALSE for a ship on Keith's real model (6.4 wide, 32.85 long) and is off for ships now.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -62,6 +63,7 @@ console.log("\n3. THE FIT");
     ok("!! no warning for a normal aircraft whose span is longer than its length (the sub's fit would have called it a wrong facing)", t.warnings.length === 0, J(t.warnings));
     const tall = P.fitPlane({ min: [0, 0, 0], max: [2, 5, 2] }, M, "trainer"), thin = P.fitPlane({ min: [0, 0, 0], max: [10, 1, 1.5] }, M, "trainer");
     ok("!! a model taller than long warns about the up axis; one whose span is under a fifth of its length warns about the facing", tall.warnings.length === 1 && /up axis/.test(tall.warnings[0]) && thin.warnings.length === 1 && /facing/.test(thin.warnings[0]), J([tall.warnings, thin.warnings]));
+    ok("!! spanMin null turns the span check off (a narrow SHIP: the space page's capital ships), and leaves the up-axis check on", P.fitPlane({ min: [0, 0, 0], max: [10, 1, 1.5] }, M, "trainer", { spanMin: null }).warnings.length === 0 && P.fitPlane({ min: [0, 0, 0], max: [2, 5, 2] }, M, "trainer", { spanMin: null }).warnings.length === 1);
     let threw = 0; for (const f of [() => P.fitPlane({ min: [1, 0, 0], max: [1, 2, 2] }, M, "trainer"), () => P.fitPlane(plane, M, "zeppelin"), () => P.hullBox({ min: [0, 0, 0], max: [0, 1, 1] })]) { try { f(); } catch (e) { threw++; } }
     ok("!! refused: a model with no length along the nose, an unknown kind, a box with no length", threw === 3, threw + " of 3");
     ok("a box is taken as a kind (the bomber's fighters later)", near(P.fitPlane(plane, M, { min: [-1, -1, -1], max: [3, 1, 1] }).scale, 0.5));

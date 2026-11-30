@@ -1,5 +1,14 @@
 # Space battleship .glb model swap, with a parts map -- DESIGN NOTE (2026-11-29), written before code
 
+BUILT 2026-11-30 (render/modelRigs.mjs, render/modelRig3d.mjs; render/planeModels*.mjs gained budget, onRevert, afterApply,
+spanMin and the panel's suggestions; gates render/modelRigs-selfcheck.mjs, render/modelRig3d-selfcheck.mjs,
+tools/ship/spaceBattleshipModels-selfcheck.mjs and rows in render/planeModels*-selfcheck.mjs). Found while building it:
+three.js's GLTFLoader SANITIZES node names (removes ".", ":", "/", "[", "]"), so the rig compares names on that key
+(modelRigs.nodeKey); and the aircraft span warning is false for a ship (it is off for ships). Keith's real copy was loaded
+once on the page (not a gate): 913,297 triangles in about 2 s, the parts map on all three turrets, each turret's yaw equal to
+its seat's, the plume on, no warning and no page error. Seen by eye: the fight's drawn turrets and point-defence domes sit
+over the model and dominate it (section 3's first choice is Keith's to revisit).
+
 Asked for by Keith on 2026-11-29 (backlog space-battleship-glb-model-swap): let the capital ships (and the fighters) of
 space-battleship.html wear a downloaded .glb; the SUGGESTED model is "Space Battleship Yamato 2205" by DJ-CheeF on Sketchfab
 (CC-BY-4.0), which people download themselves; its MAIN TURRETS, their BARRELS and its EXHAUST are to move with the fight.

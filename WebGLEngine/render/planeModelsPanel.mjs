@@ -15,10 +15,11 @@ export const NOTE_TEXT = "A downloaded aircraft is drawn RIGID (its propeller an
 const STYLE = { box: "display:flex;flex-direction:column;gap:6px;font:11px ui-monospace,monospace;color:#cfe0f5;max-width:460px", row: "display:flex;gap:6px;align-items:center;flex-wrap:wrap", input: "background:#0b1424;color:#cfe0f5;border:1px solid #2a3a52;padding:3px 5px;font:inherit", btn: "background:#12324a;color:#cfe0f5;border:1px solid #2a5a7a;padding:4px 10px;cursor:pointer;font:inherit" };
 
 /**
- * Build the form in `container`. Options: store, host (its opts.keepColours is the box), labels ({ class: text }), note (the paragraph at the top; default NOTE_TEXT, the dogfight's), onChange(), getStates(), assetListUrl ("/assets/list"), refreshMs (500; 0 = no timer).
+ * Build the form in `container`. Options: store, host (its opts.keepColours is the box), labels ({ class: text }), note (the paragraph at the top; default NOTE_TEXT, the dogfight's), suggestions ([{ title, author, licence, source, credit, cls, yaw, up }]: a model to
+ * download from its own page, its credit line, and a button that fills the form with its details -- the file itself is never fetched or bundled), onChange(), getStates(), assetListUrl ("/assets/list"), refreshMs (500; 0 = no timer).
  * Answers { refresh(), dispose(), el }.
  */
-export function mountPlaneModelsPanel(container, { store, host = null, labels = {}, note: noteText = NOTE_TEXT, onChange = () => {}, getStates = () => [], assetListUrl = "/assets/list", refreshMs = 500 } = {}) {
+export function mountPlaneModelsPanel(container, { store, host = null, labels = {}, note: noteText = NOTE_TEXT, suggestions = [], onChange = () => {}, getStates = () => [], assetListUrl = "/assets/list", refreshMs = 500 } = {}) {
     if (!container || !store || typeof store.set !== "function" || !Array.isArray(store.classes)) throw new Error("planeModelsPanel.mountPlaneModelsPanel: a container and a store with its classes are needed");
     const doc = container.ownerDocument, mk = (tag, css, attrs = {}) => { const e = doc.createElement(tag); if (css) e.style.cssText = css; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
     container.textContent = "";
@@ -42,6 +43,18 @@ export function mountPlaneModelsPanel(container, { store, host = null, labels = 
     const r1 = mk("div", STYLE.row), r2 = mk("div", STYLE.row), r3 = mk("div", STYLE.row), r4 = mk("div", STYLE.row);
     r1.append(cls, url, file); r2.append(yaw, up, name, author); r3.append(licence, source); r4.append(assign, clear, keepL);
     box.append(r1, r2, r3, r4, list, lic, msg, status, warn, attr); container.appendChild(box);
+    suggestions.forEach((sg, k) => {   // a SUGGESTED model: its page to download it from, its credit line, and a button that fills the form (the user still picks the downloaded file)
+        const d = mk("div", "border-top:1px solid #2a3a52;padding-top:6px;color:#cfe0f5", { id: "pm_suggest_" + k }), a = mk("a", "color:#5ad6ff", { id: "pm_suggest_link_" + k, href: sg.source, target: "_blank", rel: "noopener noreferrer" });
+        a.textContent = sg.title; d.append(doc.createTextNode("Suggested: "), a, doc.createTextNode(` by ${sg.author} (${sg.licence}) -- download it from its page, then pick the file above.`));
+        const cr = mk("div", "color:#8fb6d0;font-size:10px", { id: "pm_suggest_credit_" + k }); cr.textContent = "Credit, shown while it is in use: " + sg.credit;
+        const b = mk("button", STYLE.btn, { id: "pm_suggest_fill_" + k, title: "fill the form with this model's facing, up axis, name, author, licence and source" }); b.textContent = "use its details";
+        b.addEventListener("click", () => {
+            if (sg.cls && store.classes.includes(sg.cls)) { cls.value = sg.cls; fill(); }
+            yaw.value = String(sg.yaw ?? 0); up.value = sg.up ?? "y"; name.value = sg.title; author.value = sg.author; licence.value = sg.licence; source.value = sg.source;
+            say(`the details of ${sg.title} are in the form: pick the downloaded file, then Assign`, false);
+        });
+        d.append(cr, b); box.appendChild(d);
+    });
 
     let blob = null;   // a picked local file: its blob url, which lasts the session
     const say = (text, bad) => { msg.textContent = text; msg.style.color = bad ? "#ff8a80" : "#8de0c0"; };
