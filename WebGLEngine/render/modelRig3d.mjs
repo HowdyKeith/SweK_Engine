@@ -39,14 +39,14 @@ export function applyRig(THREE, group, rig, { seats = [], deadMaterial = null, c
         const body = t.body.map((n) => byName.get(n)), barrels = t.barrels.map((n) => byName.get(n));
         const bb = boxIn(THREE, group, body), rb = boxIn(THREE, group, barrels), rest = new THREE.Vector3(...seat.rest).normalize(), up = new THREE.Vector3(...seat.upv).normalize();
         const yaw = new THREE.Group(); yaw.name = `rigYaw:${t.seat}`; yaw.position.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.min.z); group.add(yaw); built.push(yaw);
-        const c = rb.getCenter(new THREE.Vector3()); let lo = Infinity;   // the trunnion: the barrels' box end nearest the turret along the rest direction, at the barrels' centre height
-        for (const x of [rb.min.x, rb.max.x]) for (const y of [rb.min.y, rb.max.y]) for (const z of [rb.min.z, rb.max.z]) lo = Math.min(lo, new THREE.Vector3(x, y, z).dot(rest));
+        const c = rb.getCenter(new THREE.Vector3()); let lo = Infinity, hi = -Infinity;   // the trunnion: the barrels' box end nearest the turret along the rest direction, at the barrels' centre height; the muzzle: the far end
+        for (const x of [rb.min.x, rb.max.x]) for (const y of [rb.min.y, rb.max.y]) for (const z of [rb.min.z, rb.max.z]) { const p = new THREE.Vector3(x, y, z).dot(rest); lo = Math.min(lo, p); hi = Math.max(hi, p); }
         const trunnion = c.clone().addScaledVector(rest, lo - c.dot(rest));
         const pitch = new THREE.Group(); pitch.name = `rigPitch:${t.seat}`; pitch.position.copy(trunnion).sub(yaw.position); yaw.add(pitch);
         group.updateMatrixWorld(true);
         for (const n of body) { moved.push([n, n.parent]); yaw.attach(n); }
         for (const n of barrels) { moved.push([n, n.parent]); pitch.attach(n); }
-        turrets.push({ seat: t.seat, yaw, pitch, rest: rest.toArray(), axis: new THREE.Vector3().crossVectors(rest, up).normalize(), meshes: meshesUnder([...body, ...barrels]), state: "ok" });
+        turrets.push({ seat: t.seat, yaw, pitch, rest: rest.toArray(), far: c.clone().addScaledVector(rest, hi - c.dot(rest)).sub(trunnion), axis: new THREE.Vector3().crossVectors(rest, up).normalize(), meshes: meshesUnder([...body, ...barrels]), state: "ok" });
     }
     let plume = null;
     if (rig.exhaust && rig.exhaust.length) {
@@ -69,6 +69,11 @@ export function applyRig(THREE, group, rig, { seats = [], deadMaterial = null, c
                 else if (s.state === "dead" && t.state === "crew") { if (deadMaterial) for (const x of t.meshes) x.material = deadMaterial; t.state = "dead"; }
             }
             if (plume) { const f = Math.max(0, Math.min(1, thrust)) * Math.max(0, Math.min(1, running)); plume.length = live && f > 0 ? plume.max * f : 0; plume.group.visible = plume.length > 0; if (plume.length > 0) plume.group.scale.set(plume.length, 1, 1); }
+        },
+        /** The turret's MODEL muzzle now, in the ship's frame: the barrels' far end, turned with the turret (section 6.2), or null for a seat the rig does not drive. */
+        muzzle(seat) {
+            const t = turrets.find((x) => x.seat === seat); if (!t) return null;
+            return t.far.clone().applyQuaternion(t.pitch.quaternion).add(t.pitch.position).applyQuaternion(t.yaw.quaternion).add(t.yaw.position).toArray();
         },
         undo() {
             for (const t of turrets) { t.yaw.quaternion.identity(); t.pitch.quaternion.identity(); }

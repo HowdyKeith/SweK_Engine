@@ -9,6 +9,7 @@
 //   2  DRESSED    the page's host has the capital budget, own colours and its own store key; the rigged model through the form dresses every capital ship: the airframe hidden, the drawn turrets, nacelles and the wave gun's charge still shown, fitted to the drawn airframe's length, and the parts
 //                 map on (three turrets)
 //   3  LIVE       over a fight the model's turrets turn with their seats (each yaw pivot's angle is its seat's yaw) and at least one has moved; the plume shows exactly while the page's own engine glow does
+//   3b THE SHOTS  a young main round is drawn from its seat's model muzzle, one 0.6 s old on its true path, point-defence rounds never moved; the fight is the same fight with the model on as off (section 6)
 //   4  DAMAGE     a main turret shot out goes PART_DEAD on the drawn turret AND on the model's
 //   5  RIGID      a model with no parts map is dressed rigid and the picker says so
 //   6  FIGHTERS   a .glb on the fighters dresses them; one shot down and dressed again is dark; a new fight is dressed at once and the old models released
@@ -23,6 +24,12 @@
 //   draws (one drawn step now).
 // KEITH'S REAL COPY (not a gate: the file is not in the repository), loaded once on this page in a headless browser on 2026-11-30: 913,297 triangles in 2.3 s, the parts map on all three turrets, each model turret's
 //   yaw equal to its seat's after 150 ticks, the plume on, no page error; it raised the aircraft span warning, which is off for ships since.
+// SECTION 6 OF THE NOTE (the model's turrets are the turrets; the shots leave the model's guns), sabotaged the same way: W1 the drawn main turrets left showing 1 | W2 the drawn main turrets not brought back 1 |
+//   W3 the tracer lines at the true points 1 | W4 point defence counted as main 1 | W5 the muzzles not turned with the ship 3 | W6 the keeper given no muzzles 3.
+//   BEFORE THE PASS a row was added: the gate read where the page COMPUTED a round should be drawn, not what the tracer lines draw (W3 would have passed). FIRST PASS: W2 went 0 red -- a new fight's fresh ships
+//   hid it; the rigid row now asks that the same ship's drawn main turrets come back when the rigged model goes. FIRST RUN (the gate's own error): a row asked a one-tick-old round to be within 3 units of the
+//   muzzle; a main shell flies about 20 units a tick, so the row asks for the exact rule (pos + offset x (1 - age / 0.6)) instead.
+// KEITH'S REAL COPY again, 2026-11-30 (not a gate): the drawn main turrets hidden, the model's turned by their seats, a main-b round drawn from the model's muzzle one tick after it was fired; no warning, no error.
 "use strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,7 +97,7 @@ const SCRIPT = `async ({ model, plain, rig }) => {
     sel("pm_url").value = urlOf(model); sel("pm_assign").click(); out.assignMsg = sel("pm_msg").textContent; await settle(); await wait(600);
     out.host = { budget: M.host.opts.budget, keep: M.host.opts.keepColours, key: /Yamato 2205/.test(localStorage.getItem("swek.spaceModels.v1") || ""), dogfightKey: /Yamato 2205/.test(localStorage.getItem("swek.planeModels.v1") || "") };
     const c0 = caps()[0];
-    out.dressed = { status: status(), caps: caps().map((g) => ({ st: g.userData.modelState.status, rig: g.userData.rig ? g.userData.rig.turrets.length : 0, airframeHidden: airframe(g).every((h) => !h.visible), turrets: g.userData.turrets.every((t) => t.grp.visible), nacelles: g.userData.engines.every((e) => e.nac.visible), charge: g.userData.charge.visible })),
+    out.dressed = { status: status(), caps: caps().map((g) => ({ st: g.userData.modelState.status, rig: g.userData.rig ? g.userData.rig.turrets.length : 0, airframeHidden: airframe(g).every((h) => !h.visible), mainHidden: g.userData.turrets.filter((t, k) => /^main/.test(g.userData.ship.seats[k].id)).every((t) => !t.grp.visible), pdShown: g.userData.turrets.filter((t, k) => !/^main/.test(g.userData.ship.seats[k].id)).every((t) => t.grp.visible), nacelles: g.userData.engines.every((e) => e.nac.visible), charge: g.userData.charge.visible })),
         len: pmOf(c0) ? (() => { const b = H.hullBoxOf(THREE, c0, pmOf(c0).meshes); return b.max[0] - b.min[0]; })() : null, drawn: c0.userData.hullBox ? c0.userData.hullBox.max[0] - c0.userData.hullBox.min[0] : null, warn: sel("pm_warn").textContent, attr: sel("pm_attr").textContent };
 
     const yawOf = (q) => 2 * Math.atan2(q.z, q.w), seen = [];
@@ -100,12 +107,27 @@ const SCRIPT = `async ({ model, plain, rig }) => {
     }
     out.live = seen;
 
+    // section 6.3: the shots leave the MODEL'S guns. Step a tick at a time until a main round is young; read where it is drawn against its seat's model muzzle now
+    let young = null, tries = 0;
+    while (tries++ < 400 && !young) { B.step(1); young = M.drawnRounds().filter((d) => d.main && d.seat && d.drawn && d.age < 0.1).sort((a, b) => a.age - b.age)[0] || null; }
+    const mz = young ? M.muzzles().find((m) => m.seat === young.seat) : null, dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const birth = young ? young.pos.map((p, i) => p - young.vel[i] * young.age) : null, k = young ? Math.max(0, 1 - young.age / 0.6) : 0, expect = young && mz ? young.pos.map((p, i) => p + (mz.model[i] - birth[i]) * k) : null;
+    out.shots = { found: !!young, age: young && young.age, offBy: expect ? dd(young.drawn, expect) : null, moved: young ? dd(young.drawn, young.pos) : null, birthToMount: birth && mz ? dd(birth, mz.mount) : null, birthToModel: birth && mz ? dd(birth, mz.model) : null };
+    const starts = M.mainTracerStarts(), moved = M.drawnRounds().filter((d) => d.main && d.drawn);
+    out.lines = { moved: moved.length, onLine: moved.filter((d) => starts.some((p) => dd(p, d.drawn) < 1e-4)).length, trueOnLine: moved.filter((d) => dd(d.drawn, d.pos) > 1e-3 && starts.some((p) => dd(p, d.pos) < 1e-4)).length };
+    B.step(30); const later = M.drawnRounds();
+    out.fade = { old: later.filter((d) => d.main && d.seat && d.age >= 0.6).map((d) => d.drawn && dd(d.drawn, d.pos)), pd: later.filter((d) => !d.main).map((d) => d.drawn), mainWithSeat: later.filter((d) => d.main && d.seat).length };
+    // the SAME FIGHT with the model on as off: the page's own default fight, stepped the same, its tally to the bit
+    B.newFight(); B.step(600, false); const on = JSON.stringify(B.tally());
+    const was = M.store.get("ship"); M.store.clear("ship"); B.newFight(); B.step(600, false); const off = JSON.stringify(B.tally()); M.store.set("ship", was); M.redress(); await settle();
+    B.newFight(); await settle();
+    out.same = { on, off, rigged: caps().every((g) => !!g.userData.rig) };
     B.shoot("main turret A", 40); B.step(8);
     const cA = caps()[0];
     out.damage = { drawn: B.seatShown(0)[0].look, model: cA.userData.rig && cA.userData.rig.turrets[0] ? cA.userData.rig.turrets[0].meshes.every((m) => m.material === M.partDead || m.material === M.hullDead) : null, partsOut: B.state().crafts.find((c) => c.kind === "capital").partsOut };
 
     pick("ship"); sel("pm_url").value = urlOf(plain); sel("pm_name").value = "plain-box"; sel("pm_assign").click(); await settle(); await wait(600);
-    out.rigid = { st: caps().map((g) => g.userData.modelState.status), rig: caps().map((g) => !!g.userData.rig), warn: sel("pm_warn").textContent };
+    out.rigid = { st: caps().map((g) => g.userData.modelState.status), rig: caps().map((g) => !!g.userData.rig), warn: sel("pm_warn").textContent, turrets: caps().every((g) => g.userData.turrets.every((t) => t.grp.visible)) };
 
     pick("fighter"); sel("pm_url").value = urlOf(plain); sel("pm_licence").value = "CC0-1.0"; sel("pm_assign").click(); await settle(); await wait(200);
     out.fighters = fighters().map((g) => g.userData.modelState ? g.userData.modelState.status : "none");
@@ -118,7 +140,7 @@ const SCRIPT = `async ({ model, plain, rig }) => {
     const old = M.meshes().slice(); B.newFight(); out.newFight = { status: status(), released: old.map((m) => !pmOf(m) && !m.parent), rig: caps().every((g) => !!g.userData.rig === false) };
 
     pick("ship"); sel("pm_clear").click(); pick("fighter"); sel("pm_clear").click(); await settle(); await wait(600);
-    out.clear = { status: status(), airframe: caps().every((g) => airframe(g).every((h) => h.visible)), rig: caps().some((g) => !!g.userData.rig), pivots: caps().some((g) => g.children.some((c) => /^rig/.test(c.name))), attr: sel("pm_attr").textContent };
+    out.clear = { status: status(), airframe: caps().every((g) => airframe(g).every((h) => h.visible)), turrets: caps().every((g) => g.userData.turrets.every((t) => t.grp.visible)), rig: caps().some((g) => !!g.userData.rig), pivots: caps().some((g) => g.children.some((c) => /^rig/.test(c.name))), attr: sel("pm_attr").textContent };
     return out;
 }`;
 const run = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, args: { model: Array.from(model), plain: Array.from(plain), rig: RIG.id }, timeoutMs: 300000 });
@@ -133,22 +155,27 @@ ok("!! nothing assigned: every craft drawn (at least one capital ship)", r.boot.
 ok("!! the picker SUGGESTS the model: its Sketchfab page as a link opening apart, and its credit line word for word", r.boot.link === RIG.source && r.boot.linkTarget === "_blank" && r.boot.credit.includes(RIG.credit), J({ link: r.boot.link, credit: r.boot.credit.slice(0, 80) }));
 ok("!! its button fills the form: the capital-ship class, the rig's facing (180) and up axis, the model's name, author, licence and source", r.filled.cls === "ship" && r.filled.yaw === "180" && r.filled.up === "y" && r.filled.name === RIG.title && r.filled.author === RIG.author && r.filled.licence === RIG.licence && r.filled.source === RIG.source && /pick the downloaded file/.test(r.filled.msg), J(r.filled));
 console.log("\n2. DRESSED");
-ok("!! the rigged model through the form dresses every capital ship with the AIRFRAME hidden and the drawn turrets, nacelles and charge still shown, and the parts map on (three turrets)", /assigned to the capital ships/.test(r.assignMsg) && r.dressed.caps.every((c) => c.st === "model" && c.rig === 3 && c.airframeHidden && c.turrets && c.nacelles && c.charge), J(r.dressed.caps));
+ok("!! the rigged model through the form dresses every capital ship with the AIRFRAME hidden, the parts map on (three turrets) and the drawn MAIN turrets hidden (the model's are the turrets now), the point-defence mounts, nacelles and charge still shown", /assigned to the capital ships/.test(r.assignMsg) && r.dressed.caps.every((c) => c.st === "model" && c.rig === 3 && c.airframeHidden && c.mainHidden && c.pdShown && c.nacelles && c.charge), J(r.dressed.caps));
 ok("!! a NARROW ship (4 wide, 32 long, as a battleship is) raises no span warning: that check is for aircraft", !/span/.test(r.dressed.warn), r.dressed.warn);
 ok("!! the page hands its host the CAPITAL-SHIP budget and its own colours, and keeps its models under ITS OWN key (swek.spaceModels.v1)", r.host.budget && r.host.budget.ok === 1000000 && r.host.budget.warn === 2000000 && r.host.keep === true && r.host.key && !r.host.dogfightKey, J(r.host));
 ok("!! it is fitted to the drawn airframe's length, and the attribution names the suggested model", () => near(r.dressed.len, r.dressed.drawn, 2e-3) && r.dressed.drawn > 40 && r.dressed.attr.includes(`${RIG.title} by ${RIG.author} -- licence: ${RIG.licence}`), J([r.dressed.len, r.dressed.drawn, r.dressed.attr.slice(0, 120)]));
 console.log("\n3. LIVE");
 ok("!! over the fight each model turret's yaw pivot turns by its seat's yaw (every sample, all three), and at least one has moved", () => r.live.every((s) => s.pivot && s.pivot.every((p, k) => near(Math.atan2(Math.sin(p - s.seat[k]), Math.cos(p - s.seat[k])), 0, 1e-4))) && r.live.some((s) => s.seat.some((y) => Math.abs(y) > 0.01)), J(r.live.slice(-2)));
 ok("!! the plume shows exactly while the page's own engine glow does (thrusting, flying, a pod running)", () => r.live.every((s) => s.plume === s.glow) && r.live.some((s) => s.plume), J(r.live.map((s) => [s.plume, s.glow])));
+console.log("\n3b. THE SHOTS (section 6.3)");
+ok("!! a young main round, born by its seat's FIGHT mount, is drawn as if born at the seat's MODEL muzzle: at pos + (model muzzle - birth point) x (1 - age / 0.6), within 1 unit (the muzzle turns a hair in a tick)", () => r.shots.found && r.shots.birthToMount < 12 && r.shots.offBy < 1 && r.shots.moved > 1, J(r.shots));
+ok("!! the MAIN TRACER LINES the page draws start at those drawn points, not at the rounds' true points", () => r.lines.moved > 0 && r.lines.onLine === r.lines.moved && r.lines.trueOnLine === 0, J(r.lines));
+ok("!! a main round 0.6 s old or more is drawn exactly on its true path, and point-defence rounds are never moved", () => r.fade.old.length > 0 && r.fade.old.every((d) => d === 0) && r.fade.pd.every((d) => d === null) && r.fade.mainWithSeat > 0, J({ old: r.fade.old.slice(0, 5), pd: r.fade.pd.length }));
+ok("!! THE FIGHT IS THE SAME FIGHT with the rigged model on as off: the page's default fight, 600 ticks, its tally to the bit", r.same.on === r.same.off && r.same.rigged, r.same.on.slice(0, 160));
 console.log("\n4. DAMAGE");
 ok("!! a main turret shot out goes PART_DEAD on the drawn turret AND on the model's", r.damage.drawn === "destroyed" && r.damage.model === true && r.damage.partsOut.includes("main turret A"), J(r.damage));
 console.log("\n5. RIGID");
-ok("!! a model with no parts map is dressed RIGID and the picker says so", all(r.rigid.st, "model") && r.rigid.rig.every((x) => !x) && /no parts map matches/.test(r.rigid.warn), J(r.rigid));
+ok("!! a model with no parts map is dressed RIGID and the picker says so; the drawn main turrets the rigged model had hidden ON THE SAME SHIP are shown again", all(r.rigid.st, "model") && r.rigid.rig.every((x) => !x) && /no parts map matches/.test(r.rigid.warn) && r.rigid.turrets, J(r.rigid));
 console.log("\n6. FIGHTERS");
 ok("!! a .glb on the fighters dresses them", r.fighters.length > 0 && all(r.fighters, "model"), J(r.fighters));
 ok("!! a fighter shot down and dressed again afterwards (the box toggled) is dark: the page marks the dead and hands the host its dead material", r.lateDead.length > 0 && r.lateDead.every(Boolean), J(r.lateDead));
 ok("!! a new fight's craft wear their models AT ONCE (the plain box on the ships and the fighters), and the old fight's gave theirs up (released, out of the scene)", all(r.newFight.status, "model") && r.newFight.released.every(Boolean), J(r.newFight));
 console.log("\n7. CLEAR");
-ok("!! Clear puts every craft back: drawn, the airframe shown, no rig and no pivot left, and the picker says no model is in use", all(r.clear.status, "procedural") && r.clear.airframe && !r.clear.rig && !r.clear.pivots && /no model assigned/.test(r.clear.attr), J(r.clear));
+ok("!! Clear puts every craft back: drawn, the airframe and the drawn main turrets shown, no rig and no pivot left, and the picker says no model is in use", all(r.clear.status, "procedural") && r.clear.airframe && r.clear.turrets && !r.clear.rig && !r.clear.pivots && /no model assigned/.test(r.clear.attr), J(r.clear));
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

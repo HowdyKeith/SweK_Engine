@@ -7,6 +7,7 @@
 // render/planeModels3d.mjs at the rig's facing (180) on a ship in the physics frame, and driven with the capital ship's own seats (physics/mechanics/capitalShip.mjs, gunSeats.dirAt).
 //   1  APPLY    nothing moves on screen when the rig goes on; each turret's yaw pivot sits on its body's box (centre, floor) and its pitch pivot at its barrels' trunnion
 //   2  YAW      a seat's yaw turns its turret about its own centre (the body's centre stays) and points the barrels along the seat's own direction (gunSeats.dirAt), fore (main-a) and aft (main-c)
+//   2b MUZZLE   the muzzle is the barrels' far end and turns with the turret along gunSeats.dirAt (section 6.2)
 //   3  PITCH    a seat's pitch raises the barrels about the trunnion by that angle (the trunnion stays)
 //   4  DAMAGE   a dead gunner gives the turret CREW, a part shot out PART; a turret once dead stays dead
 //   5  EXHAUST  the plume is the nozzle diameter x 2.5 at full thrust with every pod running, a third of that at half thrust with two of three, hidden at no thrust and when not flying, and starts at the nozzle's rear face
@@ -19,6 +20,7 @@
 //   red row "the section ran to its end"). Both then red.
 // FOUND BY THE PAGE GATE, NOT THIS ONE, AND FIXED IN THE MODULES: three.js's GLTFLoader sanitizes node names (dots removed), so the rig matched nothing on the page; render/modelRigs.mjs nodeKey is the comparison
 //   now, and a row here applies the rig to a model with the loader's names.
+// SECTION 6 OF THE NOTE (the muzzle), sabotaged the same way: K15 the muzzle at the trunnion 2 | K16 the muzzle not turned 1. None went 0 red.
 "use strict";
 import * as THREE from "../vendor/three/three.module.js";
 import * as R from "./modelRigs.mjs";
@@ -85,6 +87,15 @@ for (const [id, k] of [["main-a", 0], ["main-c", 2]]) {
     ok(`!! ${id}${k === 2 ? " (the AFT turret, on a turned, moved ship)" : ""}: a yaw of 0.5 turns it about its own centre (the body's centre stays in x and y) and points its barrels along the seat's own direction (gunSeats.dirAt)`,
         near(Math.hypot(body1.x - piv.x, body1.y - piv.y), Math.hypot(body0.x - piv.x, body0.y - piv.y), 1e-4) && near(angle(Math.atan2(bar.y - piv.y, bar.x - piv.x) - Math.atan2(d[1], d[0])), 0, 1e-4), J({ dir: d, bar: bar.toArray() }));
     }
+} catch (e) { ok("the section ran to its end (a throw is a red row, not a dead gate)", false, "threw: " + e.message); }
+console.log("\n2b. THE MUZZLE (section 6.2)");
+try {
+    const g = dressed(), rig = RG.applyRig(THREE, g, RIG, { seats: SHIP.seats }), rb = (() => { const b = new THREE.Box3(); for (const nm of RIG.turrets[0].barrels) b.union(inGroup(g, named(g, nm))); return b; })();
+    const m0 = rig.muzzle("main-a");
+    ok("!! at rest main-a's muzzle is its barrels' FAR end along the seat's rest (+X: the box's greatest x), at their centre height", near(m0[0], rb.max.x) && near(m0[1], (rb.min.y + rb.max.y) / 2) && near(m0[2], (rb.min.z + rb.max.z) / 2), J([m0, rb.min.toArray(), rb.max.toArray()]));
+    rig.update({ seats: seats({ "main-a": { yaw: 0.6, pitch: 0.25 } }) });
+    const m1 = rig.muzzle("main-a"), t = rig.turrets[0], tr = new THREE.Vector3().addVectors(t.yaw.position, t.pitch.position.clone().applyQuaternion(t.yaw.quaternion)), v = new THREE.Vector3(...m1).sub(tr).normalize(), d = GS.dirAt(seatOf("main-a"), 0.6, 0.25);
+    ok("!! as the turret turns the muzzle turns with it: from the trunnion it lies along gunSeats.dirAt(seat, yaw, pitch); a seat the rig does not drive has none", v.distanceTo(new THREE.Vector3(...d)) < 1e-3 && rig.muzzle("pd-p1") === null, J({ d, v: v.toArray() }));
 } catch (e) { ok("the section ran to its end (a throw is a red row, not a dead gate)", false, "threw: " + e.message); }
 console.log("\n3. PITCH");
 try {

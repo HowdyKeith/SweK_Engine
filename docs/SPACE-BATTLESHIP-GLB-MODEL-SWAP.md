@@ -119,3 +119,10 @@ own round.
    turret); the page (the drawn main turrets hidden while rigged and back after Clear; a main round's tracer starts at the
    model's muzzle and is on its true path after 0.6 s; point-defence rounds untouched; THE FIGHT IS THE SAME FIGHT with the
    model on as off, to the bit in its tally).
+
+BUILT 2026-11-30 (section 6): render/shotOrigins.mjs, modelRig3d muzzle(), the page's hidden drawn main turrets and moved
+tracer starts; gates render/shotOrigins-selfcheck.mjs and rows in render/modelRig3d-selfcheck.mjs and
+tools/ship/spaceBattleshipModels-selfcheck.mjs (the fight the same to the bit with the model on as off). On Keith's real copy
+the fight's mounts sit about 6-8 units from the model's muzzles in the ship's frame; a main tracer starts at the model's barrel
+and is on its true path 0.6 s later. Whether that still looks off in play is Keith's to judge; moving the fight's layout to the
+model's would be its own round.
