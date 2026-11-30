@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/peerJobsCmd.mjs -- the command for tools/ship/peerJobs.mjs and tools/ship/peerJobsQueue.mjs (export-free on purpose). SweK PEER JOBS: a git branch as the queue for long runs.
 //   node tools/ship/peerJobsCmd.mjs init   --url <git url of the repo that holds the queue branch> [--dir <this peer's queue checkout>]
 //   node tools/ship/peerJobsCmd.mjs submit --id <job-id> --rounds 69,70 [--gpu any|required|forbidden] [--min-cores N] [--peers a,b] [--cpu-match Intel] [--priority N] [--after id,id] [--expires ISO] [--workers N] [--no-zip] [--commit <sha>] [--note "..."] | --selftest | --study <name>   (a study is one entry of tools/ship/studyJobs.mjs: node tools/ship/studyRunner.mjs --list)
-//   node tools/ship/peerJobsCmd.mjs plan --file tools/ship/rigOrder.json [--dry-run] [--commit <sha>]     submit a whole ORDERED plan: one job per round, priority = the order (peers take the highest priority first, free peers take different rounds at once)
+//   node tools/ship/peerJobsCmd.mjs plan --file tools/ship/rigOrder.json [--dry-run] [--commit <sha>] [--replace-unverified: re-sign, from the plan, jobs this key cannot verify]     submit a whole ORDERED plan: one job per round, priority = the order (peers take the highest priority first, free peers take different rounds at once)
 //   node tools/ship/peerJobsCmd.mjs status                  every job with what this peer would do with it, WHAT IS RUNNING AND ON WHICH PEER (claims and every peer's presence), the attempts, the results
 //   node tools/ship/peerJobsCmd.mjs cancel --id <job-id>    ask the peers to stop wanting it
 //   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
@@ -67,7 +67,11 @@ async function runJob(job, c) {
     if (io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: eng }).status !== 0) io.git(["fetch", "-q", "origin", job.commit], { cwd: eng });
     if (io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: eng }).status !== 0) return fail("the job's commit is not in this checkout");
     if (fs.existsSync(work)) { io.git(["worktree", "remove", "--force", work], { cwd: eng }); fs.rmSync(work, { recursive: true, force: true }); }
-    if (io.git(["worktree", "add", "--detach", work, job.commit], { cwd: eng }).status !== 0) return fail("git worktree add failed");
+    // 2026-11-30: rig-h85's first attempt failed here with no reason kept. A worktree whose folder is gone but whose entry git still holds (a machine that went
+    // down mid-run) refuses the add; so prune the stale entries and try once more, and keep git's own words in the note when it still fails.
+    let wa = io.git(["worktree", "add", "--detach", work, job.commit], { cwd: eng });
+    if (wa.status !== 0) { io.git(["worktree", "prune"], { cwd: eng }); fs.rmSync(work, { recursive: true, force: true }); wa = io.git(["worktree", "add", "--detach", work, job.commit], { cwd: eng }); }
+    if (wa.status !== 0) return fail("git worktree add failed: " + String(wa.stderr || wa.stdout || "").trim().split("\n").pop().slice(0, 150));
     const nm = path.join(eng, "WebGLEngine", "node_modules"); if (fs.existsSync(nm) && !fs.existsSync(path.join(work, "WebGLEngine", "node_modules"))) fs.symlinkSync(nm, path.join(work, "WebGLEngine", "node_modules"), "dir");
     const rr = path.join(work, "WebGLEngine", "brain", "rig-results"), argv = P.argvFor(job, c), logf = path.join(work, "peerjob.log"), out = fs.openSync(logf, "w");
     let staged = 0; try { staged = stageState(job, rr); } catch (e) { say("[peerjobs] could not stage saved state: " + e.message); }
@@ -81,7 +85,15 @@ async function runJob(job, c) {
     try { const sv = saveStateOf(job, rr); say(`[peerjobs] saved ${sv.files} data file(s)${sv.ok === false ? ", NOT shared: " + sv.why : ""}`); } catch (e) { say("[peerjobs] final state save failed: " + e.message); }
     const files = [{ from: logf, to: "peerjob.log" }], ro = path.join(work, "WebGLEngine", "rig-out");
     if (fs.existsSync(ro)) for (const f of fs.readdirSync(ro)) if (fs.statSync(path.join(ro, f)).isFile()) files.push({ from: path.join(ro, f), to: "rig-out/" + f });
-    const res = { status: code === 0 ? "ok" : "failed", exit: code, seconds: (Date.now() - t0) / 1000, files, note: code === 0 ? "" : "the runner exited " + code };
+    // 2026-11-30: a rounds job is ok only when every round handed back data (P.roundData): a round with no zip has its data files attached as they are, and a
+    // round with neither is a failure, not an "ok" with only the log (rig-h84).
+    let note = code === 0 ? "" : "the runner exited " + code, status = code === 0 ? "ok" : "failed";
+    if (code === 0 && job.kind === "rounds") {
+        const rd = P.roundData(job.rounds, fs.existsSync(ro) ? fs.readdirSync(ro) : [], fs.existsSync(rr) ? fs.readdirSync(rr) : []);
+        for (const n of rd.attach) files.push({ from: path.join(rr, n), to: "data/" + n });
+        if (rd.missing.length) { status = "failed"; note = "no data for " + rd.missing.map((n) => "H" + n).join(", ") + " (no zip and no head-to-head<n>.json)"; }
+    }
+    const res = { status, exit: status === "ok" ? code : (code || 1), seconds: (Date.now() - t0) / 1000, files, note };
     return { res, work, eng };
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -103,7 +115,14 @@ if (cmd === "init") {
     let specs; try { specs = P.planJobs(JSON.parse(fs.readFileSync(path.resolve(file), "utf8")), { commit: head, by: c.name, now: Date.now() }); } catch (e) { console.error("NOT submitted: " + e.message); process.exit(1); }
     say(`plan: ${specs.length} job(s) at commit ${head.slice(0, 10)}, in this order: ${P.orderOf(specs).join(" > ")}`);
     if (has("--dry-run")) { for (const sp of specs) say(`  ${sp.id}: rounds ${sp.rounds.join(",")}, priority ${sp.priority}`); }
-    else for (const sp of specs) { const r = Q.submit(io, q, sp, k); say(r.ok ? `  submitted ${sp.id} (priority ${sp.priority})` : `  ${sp.id}: not submitted: ${r.why}`); if (!r.ok && !/exists/.test(r.why)) process.exitCode = 1; }
+    else for (const sp of specs) {
+        const r = Q.submit(io, q, sp, k);
+        if (r.ok) { say(`  submitted ${sp.id} (priority ${sp.priority})`); continue; }
+        // 2026-11-30 -- --replace-unverified: a job of this id that this key cannot verify (signed under a key no peer holds) is replaced by the plan's job, signed
+        // here. The new job is built from the tracked plan file, never copied from the unverified one; a job that verifies, a result and a fresh claim are kept.
+        if (/exists/.test(r.why) && has("--replace-unverified")) { const rp = Q.replace(io, q, sp, k, Date.now()); say(rp.ok ? `  re-signed ${sp.id} (priority ${sp.priority}): the old job did not verify under this key` : `  ${sp.id}: kept (${rp.why})`); if (!rp.ok && !/kept|result|claimed/.test(rp.why)) process.exitCode = 1; continue; }
+        say(`  ${sp.id}: not submitted: ${r.why}`); if (!/exists/.test(r.why)) process.exitCode = 1;
+    }
 } else if (cmd === "status") {
     Q.sync(io, q); const st = Q.read(io, q), c = caps(), now = Date.now();
     say(`this peer: ${c.name}, ${c.cores} cores, ${c.cpu}, GPU ${c.gpu ? "yes" : "no"}`);
