@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": -7,
- "created": "2026-11-23T16:23:33Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:55Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H64: 288 train ids (the dearest search)",
- "sig": "a865b18c18994e44e78f05dd27bee5a7e353df4523b77a5883d3018553da5695"
+ "sig": "b901a5819bf5a031349a0b90cf1c866d608a2dee352d4c94ea976459f0bf06c4"
 }
