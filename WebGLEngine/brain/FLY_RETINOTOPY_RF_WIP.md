@@ -2128,3 +2128,46 @@ Keith, 2026-11-30: "Let's do the next 3 options" (the second: Part 58's third ca
 - The grid's 0.05 step limits how finely a weight can move a peak.
 
 **The code, after this commit.** `brain/lplc2Population.mjs` gains the parts of the coupling (each component smoothed alone, so a weighted sum is one pass) and the leave-one-out fit. `--gf --ache --refit` writes `brain/lplc2PopulationGfAcheRefit.json` once, committed unread, then read once.
+
+## Part 62. THE WEIGHTS REFITTED, WITH A HELD-OUT TEST, RESULT (2026-11-30; `brain/lplc2PopulationGfAcheRefit.json`, run once, committed unread at `d454b6eaf`, then read ONCE): **DOES NOT PREDICT THE FLY**, **NOT CLOSER HELD OUT**
+
+**Before the run:**
+- The fit, its parts and the command were sabotaged: 15 mutants, every one red by name. R5 (the last largest frame for the first) went 0 red first; a flat-topped row was added.
+- A decorative clause (`|| true`) was found in a gate row while writing it, and replaced.
+- **A correction to Part 61, found while writing its gate, before any run:** Part 61 says Ache's 1.45 and 1.62 lie on the 0.05 grid. 1.62 does not (32.4 steps). The grid stands as registered, and ties still go toward (1.45, 1.62) by distance.
+
+**THE READINGS (fixed first), on the held-out errors:**
+1. **The population model against the fly: DOES NOT PREDICT THE FLY.** Three held-out errors are beyond twice their margin.
+2. **Against Ache's refitted model: NOT CLOSER HELD OUT.** The mean held-out |error| is 194.8 ms for the population model and 20.8 ms for Ache's.
+
+| held out | population model: fold weights (W_LPLC2, W_LC4) | its prediction / error | Ache's model: fold weights | its prediction / error | THE FLY | margin |
+|---|---|---|---|---|---|---|
+| r/v 10 ms | 0.00, 1.80 | +7.7 / +9.7 | 0.25, 2.95 | +7.7 / +9.7 | -2.0 | 6.0 |
+| r/v 20 ms | 0.00, 1.80 | -2.6 / +15.2 | 0.25, 2.95 | -2.6 / +15.2 | -17.8 | 6.0 |
+| r/v 40 ms | 0.00, 3.30 | -22.2 / +41.9 | 0.00, 3.30 | -22.2 / +41.9 | -64.1 | 13.8 |
+| r/v 80 ms | 0.00, 0.50 | **-875.4 / -712.4** | 0.35, 1.35 | -179.4 / -16.4 | -163.0 | 33.6 |
+
+- **Fitted on all four:**
+  - the population model W_LPLC2 **0.00**, W_LC4 1.80 (peaks +7.7, -2.6, -60.2, -172.4 ms);
+  - Ache's model W_LPLC2 **0.25**, W_LC4 2.95 (peaks +7.7, -2.6, -62.2, -172.4 ms).
+- **Reported:** by the same margin, Ache's refitted model also DOES NOT PREDICT THE FLY (r/v 20 and 40 beyond twice).
+
+**Against the expectation (written first):**
+- "PREDICTS THE FLY", about 25: NO. "IN PART", about 50: NO. "DOES NOT PREDICT", about 25: YES.
+- "CLOSER HELD OUT", about 40: NO.
+
+**What it says.**
+- **Fitted to peak times alone, both models give up their size term.** The population model's W_LPLC2 goes to 0 in every fold and in the fit on all four. Ache's own goes to 0 to 0.35, from their 1.45.
+  - The fly's peak times, later than both models' (Part 58: the fly's effective threshold about 46 degrees), are met more cheaply by LC4's velocity term than by any size term.
+  - **With W_LPLC2 at 0, the two models are the same model.** Their folds agree wherever both reached 0 (r/v 40), and where Ache's kept 0.25 (r/v 10 and 20) the peak did not move.
+- **Leave one out shows the fit is ill-posed.** Holding out r/v 80 ms, the population model's fit on the other three takes W_LC4 = 0.5. Its potential then peaks at -875 ms, on the small positive plateau of the inhibitory sigmoid V_i1 before the loom speeds up: a 712 ms miss.
+  - Ache's model keeps a little size term in that fold (0.35) and misses by 16 ms. That one fold decides the comparison.
+- **The refit does not rescue the population.** Part 60's unfitted delayed coupling (mean |error| 15.3 ms, IN PART) is closer to the fly than any of its refits held out.
+
+**What it would not say.**
+- Part 61's list: four r/v, so leave-one-out is small; no spread; a 0.05 grid.
+- **Above all, peak times only.** Ache fitted the membrane potential's time course. Peak times are too few, and too insensitive to the size term, to identify two weights. This round shows that. It does not show that the weights Ache fitted to traces are wrong.
+
+**What it leaves.**
+- Part 58's second candidate is DONE, and its answer is that the question was posed on too little data.
+- **A candidate, not registered:** Figure 4C's traces (the fly's mean control potential and Ache's model, by r/v) are drawn as vector paths in the same PDF. A refit of the two weights to those traces, with a held-out r/v, is what Ache did, and could be done for the population.
