@@ -1540,3 +1540,56 @@ No cell was dropped.
 - the bands fixed before the run, knowing that 1.40 and 0.69 were seen.
 
 Until then Parts 42-45 stay on 5 degrees a column, unverified.
+
+## Part 48. THE CORRECTED LATTICE CALIBRATION, REGISTERED (2026-11-30; backlog `fly-lattice-calibration`; before its code and before its run)
+
+Keith, 2026-11-30: "lets do the corrected calibration round". Part 47 read NOT CALIBRATED, and after the read found the registered convention step (a, -b) wrong. This round takes the male-cns indices as the server gives them, and lets the outline narrow the fits and the DRA choose among them.
+
+**SEEN BEFORE THIS WAS WRITTEN (said plainly; this round is NOT blind).** Everything in Part 47, and in particular, with the indices as given:
+- the outline's best covers all 778 of Zhao's columns on both sides, by R0S (the index swap), at shifts (-18, -18) right and (-19, -19) left (the registered tie-breaks);
+- other orientations cover 773 to 777 (R5, R2, R3S);
+- under the outline's best, the DRA's mean distance is 1.40 columns (right) and 0.69 (left);
+- at each orientation's own best DRA shift (with no outline constraint), R0S puts 28 (right) and 24 (left) DRA columns on, and R5 puts 20 and 19.
+- **Also seen before Part 46 and set aside then:** counting neighbouring pairs of columns, (1, 1) pairs outnumber (1, -1) pairs in all three lattices: male-cns right 849 against 819, left 839 against 809; Zhao's 743 against 717. That agrees with the outline, not with the medulla-distance measurement Part 46 used. Why male-cns's medulla distances point the other way is NOT known.
+- **Not seen:** where the DRA chooses within the outline's set; the margin to the next orientation; how many cells fall inside; every per-cell angle; and Part 42's scale.
+
+**THE INPUTS: Part 46's, unchanged** (Zhao's map at 99d2a43 from outside the repository; `vendor/male-cns/eye-lattice-landmarks.json`; the 311 cells at the same centroids). **The one change: male-cns (a, b) is used as given.**
+
+**THE ALIGNMENT (fixed now). Each side alone, onto Zhao's right eye.**
+- **The candidates:** T(c) = g(c) + t, with Part 46's 12 symmetries and every integer shift.
+- **THE OUTLINE'S SET:** every (g, t) under which at least 99 % of Zhao's 778 columns (771) receive a male-cns column.
+- **THE FIT:** in the outline's set, the (g, t) with the smallest DRA mean distance (Part 46's measure: the mean plane distance from each mapped male-cns DRA column to the nearest Zhao DRA column). Ties go to more DRA columns on, then to more of Zhao's columns covered, then to the smaller |t1| + |t2|, then to t in lexical order, then to g in Part 46's order.
+- **THE RUNNER-UP:** the best candidate of the set, by the same order, whose g differs from the fit's.
+- **The left side** is mirrored as in Part 46. Part 1 found the two sides' lattices indexed alike in lattice units while LPLC2's arms point in mirrored directions; so the left lattice is expected to take the SAME g as the right.
+
+**THE ANGLES:** Part 46's, unchanged (the plane, the triangle, the interpolation, inside and outside, Zhao's conversion, local degrees a column).
+
+**THE READING OF THE CALIBRATION, fixed now.**
+- **"CALIBRATED"** iff all of these hold:
+  - (1) on each side the outline's set is not empty, and (2) the fit's DRA mean distance is at most 1.0 column;
+  - (3) on each side the runner-up's DRA mean distance is at least 0.5 column more than the fit's (or there is no runner-up);
+  - (4) on each side at least 80 % of the LC4 and LPLC2 cells are inside;
+  - (5) the two sides' fits have the same g.
+- **"NOT CALIBRATED"** iff on either side the outline's set is empty or the fit's DRA mean distance is above 2.0 columns, or the two sides' g differ.
+- **Otherwise "IN PART".**
+
+**THE READING OF PART 42'S SCALE, fixed now** (read only if the calibration is not NOT CALIBRATED; the right side's fit):
+- **The steps:** at the right population's mean lobula-plate position (lattice 18.84, 20.97), the two diagonal steps Part 42 took as its axes, (+1, +1) and (-1, +1) in male-cns's own indices. Part 42 gave each 5 sqrt(2) = 7.07 degrees.
+- **"PART 42'S SCALE HOLDS"** iff both steps are between 5.3 and 8.8 degrees (7.07 +- 25 %). **Otherwise "PART 42'S SCALE DOES NOT HOLD".**
+- **Reported, not read:**
+  - the angle between the two steps (Part 42: 90 degrees) and each one's angle from the horizontal;
+  - the median local degrees a column over Part 42's 77 counted cells;
+  - the counted cells' largest angle from the population's centre (Part 42 counted to 75 degrees at 5 a column).
+- **A structural fact, not data:** with (1, 1) a neighbour, the (+1, +1) step is one column and (-1, +1) is sqrt(3) columns, at right angles in the plane. So on a locally even map the two steps differ by sqrt(3).
+
+**ALSO REPORTED:** per side, the outline's set's size, the number of shifts for the fit's g in the set and their largest plane distance from the fit's shift (how far the outline lets the lattice slide), the DRA's on-count, mean distance and mean angle, Zhao's columns covered, the 12 orientations' best cover, and every cell's angles.
+
+**EXPECTATIONS.**
+- **The calibration:** "CALIBRATED", about 45 %; "IN PART", about 40 %; "NOT CALIBRATED", about 15 %.
+  - (1) and (5) are close to known from Part 47, and (2) is near (1.40 and 0.69 were at one shift of the set).
+  - (3) and (4) are not known. R5 also covers almost everything, and the male lattice's extra ring may leave edge cells outside.
+- **Part 42's scale:** "DOES NOT HOLD", about 60 %. If a column is near 5 degrees, the (+1, +1) step falls below 5.3. 5.18 degrees a column was seen under Part 46's rejected fit, somewhere else on the map.
+
+**What it would not say.** Part 46's list. Also: the fit and much of the reading were shaped by numbers already seen (above). This round's evidence is the part not seen: the DRA's choice within the outline's set, its margin, the cells, the angles and Part 42's scale.
+
+**The code, after this commit.** `brain/flyLatticeCalibration.mjs` gains this round's functions beside Part 46's, which keep their registered behaviour. The command takes `--round 48` and writes `brain/flyLatticeCalibration48Run.json`, once, committed unread, then read once.
