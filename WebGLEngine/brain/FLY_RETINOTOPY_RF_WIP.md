@@ -1710,3 +1710,40 @@ Keith, 2026-11-30: "register fly-lplc2-population-calibrated next, and fly". Par
 - no Giant Fiber (Part 44's coupling on these traces would be its own round).
 
 **The code, after this commit:** `brain/lplc2Population.mjs` gains `placeCellsCalibrated` beside Part 42's `placeCells`; `runLoom` is unchanged. `tools/ship/takeLplc2Population.mjs --calibrated [--write | --read]` writes `brain/lplc2PopulationCalibratedRun.json` once, committed unread, then read once.
+
+## Part 51. THE POPULATION AT ITS CALIBRATED ANGLES, RESULT (2026-11-30; `brain/lplc2PopulationCalibratedRun.json`, run once, committed unread at `52057ccb0`, then read ONCE): **A SIZE ENCODER**, and **THE SIZE HELD**
+
+**Before the run:** `placeCellsCalibrated` and `readSize50` and the command's `--calibrated` were sabotaged: 17 mutants, every one red by name on the first pass (logged in the gate's header). The gate printed only the counts seen before Part 50 (88 placed, 3 outside), not the counted number.
+
+**THE READINGS (fixed first):**
+- **Part 42's: A SIZE ENCODER.** R^2 **1.0000** (at least 0.95), a = -2.866 (below 0), **theta\* = 38.5 degrees** (between 30 and 60).
+- **The size against Part 43: THE SIZE HELD.** 38.5 is within 5 degrees of 38.2.
+
+| r/v | the population's peak, from contact (Part 43) | the disc then (Part 43) | peak height (Part 43) |
+|---|---|---|---|
+| 10 ms | -19.3 ms (-17.3) | 54.8 degrees (60.1) | 1.370e12 (6.08e11) |
+| 20 ms | -46.6 ms (-46.6) | 46.5 degrees (46.5) | 2.207e12 (9.62e11) |
+| 40 ms | -104.2 ms (-104.2) | 42.0 degrees (42.0) | 2.734e12 (1.18e12) |
+| 80 ms | -219.4 ms (-219.4) | 40.1 degrees (40.1) | 2.656e12 (1.16e12) |
+
+88 of the 91 right cells were placed (3 outside the map), and **87 were counted** (Part 42: 77). The fit is t_peak = -2.866 (r/v) + 10.1 ms: the population peaks **10.1 ms after** the disc reaches 38.5 degrees (Part 43: 11.3 ms; Ache's d2: 19 ms).
+
+**Against the expectation (written first):**
+- Part 42's reading: "A SIZE ENCODER", about 65: YES. "IN PART", about 25: NO. "NOT A SIZE ENCODER", about 10: NO.
+- The size: "THE SIZE HELD", about 50: YES. "THE SIZE MOVED", about 50: NO.
+
+**FOUND AFTER THE READ (comparison with Part 43's committed traces; not a verdict):**
+- **The traces have almost the same shape.** Each normalised to its own peak, they correlate 0.9996, 0.9988, 0.9972 and 0.9931 at r/v 10, 20, 40 and 80 ms. They differ by at most 0.03 to 0.18 of the peak, most at the slow looms. They reach half their peak on the same frame (r/v 10 and 20 ms) or 2 and 10 ms apart (40 and 80 ms).
+- **The calibrated population is about 2.3 times as large at every r/v** (2.25 to 2.31), with only 1.13 times as many cells counted. It is more crowded near the loom's centre (25 cells within 30 degrees against 19; median distance 41.1 against 43.4 degrees), and central cells answer a loom most.
+- **The peak times are Part 43's to the millisecond at r/v 20, 40 and 80 ms.** Only the fastest loom moved, 2 ms earlier (the disc 54.8 against 60.1 degrees). The size coding comes from the cell and the loom; where the cells sit scales it and barely times it.
+
+**What it says.**
+- **Part 43's result survives the calibration.** In the eye's own degrees the right LPLC2 population is still a size encoder at about 38 degrees, peaking about 10 ms later. Part 49's 2.4 times taller error in the old frame did not matter to it.
+- **The population is larger than Part 42 drew it** (about 2.3 times), because the calibrated cells crowd the centre. Part 45's Giant Fiber coupling fixed its scale at the population's own r/v 40 ms peak, so that scale would absorb the factor. Its timing comparison would be nearly unchanged, since the shapes nearly agree (not run: its own round if wanted).
+- **The fastest loom is the one place the placement shows:** a peak 2 ms earlier, at a smaller size (54.8 against 60.1 degrees). That is the r/v where layer 1 reads the edge weakest (Part 43).
+
+**What it would not say.** One side (the left's calibration is IN PART). A projection true only in distance from the centre. A cell not adapted to where it sits. The loom centred on the population, not at a rig's position. No Giant Fiber.
+
+**What it leaves.** The backlog entry `fly-lplc2-population-calibrated` is DONE. **Candidates, neither registered:**
+- **the loom off-centre:** the calibrated population lets a loom sit anywhere on the eye. Ache's disc at azimuth 50, elevation 11 is about 13.5 degrees from the centre, but only if the rig's frame were Zhao's, which nobody has checked;
+- **the left side's population:** its calibration is IN PART (Part 49).

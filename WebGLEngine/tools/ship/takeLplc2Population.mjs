@@ -20,7 +20,7 @@ const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns
 
 if (cli.flags.has("--calibrated")) {   // PART 50 (registered first): Part 42's population at its calibrated angles
     const calOut = path.join(ENG, "brain", "lplc2PopulationCalibratedRun.json"), calIn = path.join(ENG, "brain", "flyLatticeCalibration48Run.json");
-    if (cli.flags.has("--gf")) { console.error("[takeLplc2Population] REFUSED: --calibrated and --gf together (Part 44's coupling on these traces is its own round)"); process.exit(2); }
+    if (cli.flags.has("--gf")) { console.error("[takeLplc2Population] REFUSED: --calibrated and --gf together (Part 50 registered no Giant Fiber coupling; Part 51 says why none was run)"); process.exit(2); }
     if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
     if (cli.flags.has("--read")) {
         if (!fs.existsSync(calOut)) { console.error(`[takeLplc2Population] ${rel(calOut)} does not exist -- run --calibrated --write and commit it first`); process.exit(2); }
