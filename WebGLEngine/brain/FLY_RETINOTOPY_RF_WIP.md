@@ -1211,3 +1211,44 @@ Keith, 2026-11-30: "lets do the next round". Part 39 found that three quarters o
 - P8 holds and is credited, about 40 %.
 - P1 to P6, about 80 %.
 - **SUPPORTED, about 30 %.**
+
+## Part 41. THE TANGENTIAL TERM ON THE CENTRE PAIRING, RESULT (2026-11-30; `brain/lplc2CentreTangentialRun.json`, run once, committed unread at `570970b90`, then read ONCE): **SUPPORTED**
+
+**THE CHECKS:** w3 = 0 reproduces Part 19's registered run exactly on all 12 stimuli: PASS. w3 = 1 on the INDEX pairing reproduces Part 25's registered run exactly: PASS. So the pairing is the only change.
+
+**Before the read:** the option, the command mode and gate section 22 were sabotaged (7 mutants, every one red by name on the first pass; logged in the gate's header).
+
+**THE VERDICT (registered, w3 = 1, centre pairing): SUPPORTED.** P1 to P9 hold and P8 is credited. **The looming disc keeps 0.942 of the uninhibited cell's response** (P9 at 0.9). The first form of the cell to pass all nine.
+
+| w3 | pairing | verdict | looming kept | S9 | S10 | S11 | S7 |
+|---|---|---|---|---|---|---|---|
+| 0 (the check: Part 19) | - | NOT SUPPORTED (P7) | 0.997 | 29.4 % | 68.8 % | 221.5 % | 298.7 % |
+| 1 (the check: Part 25) | index | NOT SUPPORTED (P9) | 0.844 | 29.8 % | 0.0 % | 1.1 % | 256.7 % |
+| 1/16 (reported) | centre | NOT SUPPORTED (P7) | 0.993 | 29.5 % | 55.1 % | 192.6 % | 298.3 % |
+| 2/3 (reported) | centre | SUPPORTED | 0.959 | 29.7 % | 0.0 % | 17.3 % | 290.8 % |
+| **1 (registered)** | **centre** | **SUPPORTED** | **0.942** | **29.8 %** | **0.0 %** | **1.1 %** | **286.4 %** |
+
+Percentages are of each row's own S1. S1 to S6 and S8 are as Part 25's throughout.
+
+**Against the expectations (written first):**
+- P9 holds, about 75: YES (0.942).
+- P7 holds, about 50: YES.
+- P8 holds and is credited, about 40: YES, but as Part 25's (see below).
+- P1 to P6, about 80: YES.
+- SUPPORTED, about 30: YES.
+
+**What it says.**
+- **The centre pairing changed ONE stimulus: the looming disc,** from 256.7 % to 286.4 % of S1. Every other number is Part 25's to the digit shown.
+  - The pairing artifact (Parts 37-39) was what cost looming, and nothing else.
+  - The wide bars' ends are read as tangential either way: their tangential motion is real (a bar's end moves along the bar), not the pairing.
+- **The radial reading of Klapoetke's "off-axis motion cues at each dendritic field's periphery"** (Part 24's principle), read from motion measured at one point, now meets all nine constraints. That includes "neither ... LPi4-3 depolarization significantly altered LPLC2 looming responses", at the stated 0.9.
+
+**What it does not say, plainly.**
+- **P8's credit is Part 25's caveat, unchanged.** It is credited as S11 1.1 % of S1 against S10 0. The cell all but ignores a 60 degree bar in EVERY orientation, which is a doubtful reading of Klapoetke's "similar along the cardinal axes" (Part 25). No prediction encodes that, so nothing fails.
+  - The reported w3 = 2/3 keeps more of the cardinal bar (17.3 %) and is also SUPPORTED.
+  - The weight is not moved after the run: w3 = 1 is the registered one.
+- **P9's 0.9 is a stated choice** (Part 24), not a number from the paper.
+- **The arms' cos^2 drive and Part 19's inward term still pair dh[i] and dv[i]** at one index (Part 40), untested. Every stimulus but S7 being unchanged says the tangential term was where it mattered here, not that it matters nowhere else.
+- One cell, in its own axes, on 12 stimuli.
+
+**What it leaves.** The backlog entry `fly-lplc2-looming-spared` is DONE. **The population (`fly-lplc2-population`) is unblocked:** the cell to place on the lattice is this one (Part 24's form, c_t on the centre pairing, w3 = 1), registered first.
