@@ -1079,3 +1079,41 @@ Keith, 2026-11-30: "lets do the next round". Part 35 put the disc's tangential r
 **EXPECTATION:** "THE CIRCLE'S SHAPE", about 55 %; "ANY CLOSED GROWING EDGE", about 25 %; "IN BETWEEN", about 20 %. Each diamond edge is, pixel for pixel, the straight 45 degree edge that read exactly 0. But Part 31 already found the disc's reading flat with radius, which a staircase that changes with the radius does not obviously give.
 
 **What it would not say.** The diamond's edges are all at 45 degrees, so this tests the circle's shape against one straight direction only, the one that reads 0 when straight. Its corners are left unread.
+
+## Part 37. THE DIAMOND CHECK, RESULT (2026-11-30; `brain/lplc2DiamondCheck.json`, run once, committed unread at `96b8ddfc1`, then read ONCE; reported, not a verdict) -- WITH A CORRECTION TO PARTS 27-35
+
+**Before the read:** the check's code and gate section 20 were sabotaged (14 mutants, every one red by name; D2, a square of the same area, went 0 red first and red after a corner row was added; logged in the gate's header).
+
+**THE READING (fixed first): ANY CLOSED GROWING EDGE.** The diamond's AT zone, across its edges' own normals, has a 25-65 mean of **0.1506**, at least 0.75 of the disc's 0.1619. Its 40-50 mean is 0.1527, against the disc's 0.1578.
+
+| angle (folded) | 0-5 | 5-10 | 10-15 | 15-20 | 20-25 | 25-30 | 30-35 | 35-40 | 40-45 |
+|---|---|---|---|---|---|---|---|---|---|
+| diamond, across its edge's normal | 0.235 (corners) | 0.153 | 0.151 | 0.149 | 0.150 | 0.150 | 0.150 | 0.150 | 0.154 |
+
+Zones: AT carries 0.850 of the tangential energy (share 0.159), BEHIND 0.150 (share 0.170), AHEAD none.
+
+**Against the expectation (written first):** "THE CIRCLE'S SHAPE", about 55: NO. "ANY CLOSED GROWING EDGE", about 25: YES by the rule. "IN BETWEEN", about 20: NO.
+
+**WHAT THE READING MEANT WAS FOUND AFTER IT, AND IT IS NOT WHAT ITS NAME SAYS.** This is a diagnostic made after the read, not registered. It moves no reading of Parts 27-37; it changes what they are taken to mean.
+- **The symmetry argument.** Along a diamond edge, layer 1 (`brain/flyEmdLplc2Gf.mjs`: local, the same at every pixel) sees the same history at every pixel the same distance from the edge. Mirroring across the diagonal maps the diamond onto itself. So the diamond's edges should be read exactly along their normal away from the corners, and the measured 0.15 meant either a hole in the argument or in the check.
+- **Printed directly** at h = 20 on five quadrant-1 edge pixels: dh = dv = 240.3 exactly, the symmetry holding.
+- **The hole: `dh[i]` and `dv[i]` are not measured at the same point.** `dh[i]` correlates pixel i with its right neighbour (i, i + 1), so it sits half a pixel to the right; `dv[i]` correlates i with the pixel below (i, i + w), so it sits half a pixel down. Every check since Part 26, and Part 24's tangential term (`cellFromMaps`), pairs them at one index as one motion vector.
+  - Where an edge's normal is (1, 1) or (-1, -1), the two half-pixel offsets differ along the edge, where nothing changes, and the pairing is harmless.
+  - Where the normal is (1, -1) or (-1, 1), they differ along the normal: dh and dv see the edge at different moments, and the vector made from them points off the normal.
+- **The AT zone split by quadrant** (the same frames, zones and T as Parts 34 and 36; image +y down) shows exactly that:
+
+| AT zone, share across the normal | (+x, +y) | (-x, +y) | (-x, -y) | (+x, -y) |
+|---|---|---|---|---|
+| diamond | **0.0000** | **0.2819** | 0.0254 | **0.2819** |
+| disc | 0.1246 | 0.2064 | 0.0139 | 0.2064 |
+
+**CORRECTION TO PARTS 27-35.** Part 28's straight edge ran only theta = 0 to 90 degrees (normals (1, 0) to (0, 1), all of the harmless sign), which is why its 45 degree edge read exactly 0. Part 27's folded bins mixed the four quadrants. So:
+- the "13 % of a looming disc read as tangential" (Part 27) is mostly the PAIRING of two numbers half a pixel apart, not a property of how layer 1 reads a looming edge;
+- Part 29's "THE CURVATURE" (already withdrawn as a cause by Part 31), Part 33's "IN PART" and Part 35's "AT THE EDGE" stand as readings by their rules, but what they located is largely this artifact;
+- **Part 25's P9 failure (0.844 of the looming response kept) rests on the same pairing,** because the tangential term reads c_t from dh[i] and dv[i] at one index.
+- **Not explained here,** said plainly: the disc's quadrant (+x, +y) reads 0.125 and its quadrant (-x, -y) 0.014, though the offsets are harmless for a straight edge in both. On a curved edge the two offset points lie at different radii except at 45 degrees, but why the two quadrants differ by nine times is not read.
+
+**What it leaves.**
+- **The next round, to be registered first:** pair dh and dv at ONE point before any per-pixel vector is read. For example, both interpolated to the pixel's centre: dh averaged over (i - 1, i), dv over (i - w, i). Re-read the disc and the diamond's tangential shares by quadrant. Then Part 24's tangential term under the same pairing against P1-P9.
+- This changes how the cell reads layer 1's maps, not layer 1. It is a decision to register, not a drift. The arms' summed dh and dv (Parts 5-23) sum over territories, where a half-pixel offset hardly matters, and are not suspected.
+- The backlog entry `fly-lplc2-looming-spared` stays open, with this as its lead. The population waits.
