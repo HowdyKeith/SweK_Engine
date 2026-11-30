@@ -6,6 +6,7 @@
 //   node tools/ship/takeLplc2Population.mjs --read     reads the committed file once: each r/v's peak, the fit, the reading (writes nothing)
 //   node tools/ship/takeLplc2Population.mjs --gf [--write | --read]   Part 44: the committed population traces in place of Ache's V_LPLC2 (brain/lplc2PopulationGf.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated [--write | --read]   Part 50: the population at its calibrated angles (brain/lplc2PopulationCalibratedRun.json, written once)
+//   node tools/ship/takeLplc2Population.mjs --calibrated --side L [--write --eyemap <json> | --read]   Part 52: the left population (brain/lplc2PopulationCalibratedLeftRun.json, written once)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -15,9 +16,47 @@ import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: {}, flags: ["--write", "--read", "--gf", "--calibrated"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
+if ((cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --side and --eyemap go with --calibrated"); process.exit(2); }
+if (cli.flags.has("--calibrated") && cli.values["--side"] !== undefined && cli.values["--side"] !== "L" && cli.values["--side"] !== "R") { console.error(`[takeLplc2Population] REFUSED: --side ${cli.values["--side"]} -- R (Part 50) or L (Part 52)`); process.exit(2); }
+if (cli.flags.has("--calibrated") && cli.values["--side"] === "L") {   // PART 52 (registered first): the left population at its calibrated angles
+    const leftOut = path.join(ENG, "brain", "lplc2PopulationCalibratedLeftRun.json"), calIn = path.join(ENG, "brain", "flyLatticeCalibration48Run.json");
+    if (cli.flags.has("--gf")) { console.error("[takeLplc2Population] REFUSED: --calibrated and --gf together (Part 52 registered no Giant Fiber coupling)"); process.exit(2); }
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(leftOut)) { console.error(`[takeLplc2Population] ${rel(leftOut)} does not exist -- run --calibrated --side L --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(leftOut, "utf8")), fit = P.fitPeaks(run.peaks.map((p) => ({ rv: p.rv, tPeak: p.tPeak })));
+        console.log(`[takeLplc2Population] PART 52 (LEFT): the centre at azimuth ${run.centre.az.toFixed(1)}, elevation ${run.centre.el.toFixed(1)} degrees; ${run.cells.length} cells placed (${run.outside.length} outside the map), ${run.counted} counted (the right: 87)`);
+        for (const p of run.peaks) console.log(`  r/v ${(p.rv * 1000).toFixed(0).padStart(2)} ms: peak at ${(p.tPeak * 1000).toFixed(1)} ms from contact, the disc ${p.theta.toFixed(1)} degrees, height ${p.height.toPrecision(4)}${p.inMotion ? "" : " (in a hold)"}`);
+        console.log(`  the fit t_peak = a (r/v) + b: a ${fit.a.toFixed(3)}, b ${(fit.b * 1000).toFixed(1)} ms, R^2 ${fit.r2.toFixed(4)}; theta* ${fit.thetaStar === null ? "none (a >= 0)" : fit.thetaStar.toFixed(1) + " degrees"}; delay ${(fit.delay * 1000).toFixed(1)} ms (the right: 38.5 degrees, 10.1 ms; Part 43: 38.2, 11.3)`);
+        console.log(`[takeLplc2Population] READING (Part 42's): ${P.readPopulation(fit)}`);
+        console.log(`[takeLplc2Population] READING (the size against Part 43): ${P.readSize50(fit)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --calibrated --side L: would recompute Part 48's left fit from Zhao's map (--eyemap, outside this repository) for the left centre, place the left LPLC2 cells at their calibrated angles (${rel(calIn)}), run Part 42's looms and write ${rel(leftOut)}; pass --write --eyemap <json> to run (once: Part 52 is registered)`); process.exit(0); }
+    const em = cli.values["--eyemap"];
+    if (!em) { console.error("[takeLplc2Population] REFUSED: --side L --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository) for the left centre"); process.exit(2); }
+    const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
+    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
+    if (fs.existsSync(leftOut)) { console.error(`[takeLplc2Population] REFUSED: ${rel(leftOut)} exists -- the round is run once`); process.exit(2); }
+    const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
+    if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
+    const cal = JSON.parse(fs.readFileSync(calIn, "utf8")), lm = JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "eye-lattice-landmarks.json"), "utf8")), map = C.makeMap(eyemap.columns);
+    const A = C.alignSide48(lm.mi1Columns.L, lm.draColumns.L, map), rec = cal.sides.L.fit;
+    if (!A.fit || A.fit.g !== rec.g || A.fit.t[0] !== rec.t[0] || A.fit.t[1] !== rec.t[1]) { console.error(`[takeLplc2Population] REFUSED: the recomputed left fit (${A.fit ? A.fit.g + " + (" + A.fit.t + ")" : "none"}) is not Part 48's recorded ${rec.g} + (${rec.t})`); process.exit(2); }
+    const L2 = data().cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.lop), cx = L2.reduce((a, c) => a + c.lop.x, 0) / L2.length, cy = L2.reduce((a, c) => a + c.lop.y, 0) / L2.length;
+    const centre = C.cellAngles(map, A, [cx, cy], true);
+    if (!centre.inside) { console.error("[takeLplc2Population] REFUSED: the left centre is outside the map"); process.exit(2); }
+    if (!(centre.az < 0)) { console.error(`[takeLplc2Population] REFUSED: the left centre is at azimuth ${centre.az.toFixed(1)}, not on the left (a mirror lost)`); process.exit(2); }
+    const placed = P.placeCellsCalibrated(cal, { side: "L", centre }), peaks = [];
+    for (const rv of P.POP.rvs) { const run = P.runLoom(rv, placed.cells), pk = P.peakOf(run, rv); peaks.push({ rv, ...pk, trace: run.trace }); console.log(`[takeLplc2Population] --calibrated --side L r/v ${rv * 1000} ms done`); }
+    fs.writeFileSync(leftOut, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 52", from: rel(calIn), leftFit: { g: A.fit.g, t: A.fit.t }, latticeCentre: [cx, cy], centre: { az: centre.az, el: centre.el, inside: centre.inside },
+        pop: P.POP, reading: P.READING, size: P.SIZE50, cells: placed.cells, outside: placed.outside, counted: placed.cells.filter((c) => c.counted).length, peaks }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(leftOut)} -- commit it before reading it (--calibrated --side L --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--calibrated")) {   // PART 50 (registered first): Part 42's population at its calibrated angles
     const calOut = path.join(ENG, "brain", "lplc2PopulationCalibratedRun.json"), calIn = path.join(ENG, "brain", "flyLatticeCalibration48Run.json");
     if (cli.flags.has("--gf")) { console.error("[takeLplc2Population] REFUSED: --calibrated and --gf together (Part 50 registered no Giant Fiber coupling; Part 51 says why none was run)"); process.exit(2); }

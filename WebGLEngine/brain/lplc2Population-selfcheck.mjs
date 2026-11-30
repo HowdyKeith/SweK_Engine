@@ -11,6 +11,12 @@
 //   8  PART 44         the even 1 ms grid; the coupling IS Ache's model with Ache's V_LPLC2 put back; the population replaces that term only, at its own time, smoothed; the scale; the margin; the reading; --gf
 //   9  PART 50       placeCellsCalibrated on fixtures (the azimuthal equidistant frame about the centre: due north and south, a true great-circle angle, the reach); the size reading; on Part 48's run only the
 //                    counts seen before Part 50 (88 placed, 3 outside; the counted number is NOT printed); the command's --calibrated
+//  10  PART 52       the left placement about a given centre (fixtures); its refusals; on Part 48's run only the counts seen before Part 52 (93 placed, 1 outside); the command's --side L, and its write's guards
+//                    (the refit, the centre inside and on the left) held by their source, since the gate has no Zhao map
+// 2026-11-30 -- PART 52 (section 10): 13 mutants, every one red by name: L1 the side filter ignores the side 2 | L2 the left without its centre 1 | L3 any side 1 | L4 the given centre ignored 1 | LC1 an --eyemap
+//   inside the repository (left) 1 | LC2 the refit check removed 1 | LC3 --side without --calibrated 1 | LC4 the left dry run names the right file 2 | LC5 the left centre not mirrored 1 | LC6 the
+//   left-side guard removed 1 | LC7 --side X 1 | LC8 --side L --write without --eyemap 1 | LC9 --side L with --gf 1 (LC9's row added in this pass: the left --gf refusal had none). Part 50's 17 re-run
+//   against the side-taking placement: all red (Q6, Q7, Q8 and QC1 re-anchored). LC2, LC5 and LC6 are held by their source (the gate has no Zhao map).
 // 2026-11-30 -- PART 50 (section 9): 17 mutants, every one red by name on the first pass: Q1 east and north swapped 3 | Q2 rho as the azimuth difference 1 | Q3 not rounded 4 | Q4 counted by the rounded place 1 |
 //   Q5 outside cells placed 3 | Q6 the lobula records too 1 | Q7 left cells too 2 | Q8 an outside centre accepted 1 | Q9 north with the wrong sign 2 | Q10 the reach strict 1 | Q11 the size band 4 degrees 1 |
 //   Q12 the size against 42 1 | Q13 the size read without theta* 1 | Q14 the size band one-sided 1 | QC1 --calibrated with --gf 1 | QC2 --calibrated reads Part 42's file 1 | QC3 --read with --write 1.
@@ -182,6 +188,30 @@ console.log("\n9. PART 50: THE POPULATION AT ITS CALIBRATED ANGLES");
     ok("!! the command's --calibrated: the dry run names brain/lplc2PopulationCalibratedRun.json; " + (has ? "--read prints both readings" : "--read before the run is refused") + "; with --gf, or --read with --write, refused",
         dry.status === 0 && /lplc2PopulationCalibratedRun\.json/.test(dry.stdout) && (has ? rd.status === 0 && /READING \(Part 42's\)/.test(rd.stdout) && /READING \(the size against Part 43\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr))
         && gf.status === 2 && /together/.test(gf.stderr) && both.status === 2 && /together/.test(both.stderr), J([dry.status, rd.status, gf.status, both.status]));
+}
+console.log("\n10. PART 52: THE LEFT POPULATION AT ITS CALIBRATED ANGLES");
+{
+    const cell = (bodyId, az, el, o = {}) => ({ bodyId, type: "LPLC2", side: "L", at: "lop", az, el, inside: true, ...o });
+    const cal = { population: { centre: { az: 62, el: 4.6, inside: true } }, cells: [cell(1, -62, 24.6), cell(2, -72, 4.6), cell(3, -62, 4.6), cell(4, -50, 0, { inside: false }), cell(5, 62, 24.6, { side: "R" })] };
+    const A = P.placeCellsCalibrated(cal, { side: "L", centre: { az: -62, el: 4.6, inside: true } });
+    ok("!! the left side about its own given centre: 20 degrees north is (0, 20), 10 degrees of azimuth toward the fly's left is on the -x side, the centre (0, 0); the outside left cell named; the right cell ignored",
+        holds(() => J(A.cells.map((c) => c.bodyId)) === J([1, 2, 3]) && A.cells[0].x === 0 && A.cells[0].y === 20 && A.cells[1].x < -9 && A.cells[1].x >= -10 && A.cells[1].y === 0 && A.cells[2].x === 0 && A.cells[2].y === 0 && J(A.outside) === J([4])), J(A));
+    ok("!! the left side without its centre refused by name (Part 48 records only the right one); a side that is not R or L refused", /needs its centre given/.test((() => { try { P.placeCellsCalibrated(cal, { side: "L" }); return ""; } catch (e) { return e.message; } })())
+        && /side is R or L/.test((() => { try { P.placeCellsCalibrated(cal, { side: "X", centre: { az: 0, el: 0, inside: true } }); return ""; } catch (e) { return e.message; } })()));
+    ok("!! the right side is still Part 50's (no side given: the run's own centre)", holds(() => J(P.placeCellsCalibrated(cal).cells.map((c) => c.bodyId)) === J([5])));
+    const CAL = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8")), PL = P.placeCellsCalibrated(CAL, { side: "L", centre: { az: -62, el: 4.6, inside: true } });
+    // A STAND-IN CENTRE, for the counts only (seen before Part 52); the counted number is NOT printed.
+    ok("!! ON PART 48'S RUN, the left: 93 of the 94 left LPLC2 cells placed, 1 outside the map (seen before Part 52)", PL.cells.length === 93 && PL.outside.length === 1, "93 placed, 1 outside");
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationCalibratedLeftRun.json"));
+    const dry = run("--calibrated", "--side", "L"), bad = run("--calibrated", "--side", "X"), lone = run("--side", "L"), w1 = run("--calibrated", "--side", "L", "--write"), w2 = run("--calibrated", "--side", "L", "--write", "--eyemap", path.join("vendor", "male-cns", "eye-lattice-landmarks.json"));
+    ok("!! --calibrated --side L: the dry run names brain/lplc2PopulationCalibratedLeftRun.json; --side X refused; --side without --calibrated refused", dry.status === 0 && /lplc2PopulationCalibratedLeftRun\.json/.test(dry.stdout) && bad.status === 2 && /--side X/.test(bad.stderr) && lone.status === 2 && /go with --calibrated/.test(lone.stderr));
+    ok("!! --side L --write without --eyemap refused, and with an --eyemap inside this repository refused (before and after the run exists)", w1.status === 2 && /needs --eyemap/.test(w1.stderr) && w2.status === 2 && /inside this repository/.test(w2.stderr), (w1.stderr + " | " + w2.stderr).trim().slice(0, 200));
+    const gfL = run("--calibrated", "--side", "L", "--gf");
+    ok("!! --calibrated --side L with --gf refused (Part 52 registered no Giant Fiber coupling)", gfL.status === 2 && /together/.test(gfL.stderr) && /Part 52/.test(gfL.stderr));
+    const rd = run("--calibrated", "--side", "L", "--read");
+    ok(has ? "!! --side L --read prints both readings" : "!! --side L --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's\)/.test(rd.stdout) && /READING \(the size against Part 43\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the left write REFUSES unless the recomputed left fit is Part 48's recorded one, unless the centre is inside, and unless the centre is on the left (azimuth below 0: a lost mirror)", /A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]/.test(src)
+        && /is not Part 48's recorded/.test(src) && /if \(!centre\.inside\)/.test(src) && /if \(!\(centre\.az < 0\)\)/.test(src) && /C\.cellAngles\(map, A, \[cx, cy\], true\)/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
