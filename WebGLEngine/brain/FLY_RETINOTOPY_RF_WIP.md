@@ -2055,3 +2055,35 @@ Keith, 2026-11-30: "Let's do the next 3 options" (Part 58's candidates). This is
 **What it would not say.** Part 58's list. Also: whether 19 ms is the LPLC2 path's latency. It is the LC4 path's latency, measured with LPLC2 silenced, which Ache assumed for both.
 
 **The code, after this commit.** `gfWithPopulation` takes an optional delay (default 0, Part 44 unchanged). `--gf --ache --delay` writes `brain/lplc2PopulationGfAcheDelay.json` once, committed unread, then read once.
+
+## Part 60. THE TRANSMISSION DELAY, RESULT (2026-11-30; `brain/lplc2PopulationGfAcheDelay.json`, run once, committed unread at `2bd686999`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**
+
+**Before the run:** the delay and the command's `--delay` were sabotaged: 9 mutants, every one red by name. D3 (floor for round) went 0 red first: 19 ms floors and rounds alike. A row with 7.6 ms was added.
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** Three r/v are outside their margin, none beyond twice it.
+2. **Against Ache's model: IN PART.** r/v 20, 40 and 80 are within. r/v 10 sits at exactly twice its margin (10.0 ms against 5.0), so it is outside, but not beyond twice.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 15.3 ms for the delayed coupling and 12.4 ms for Ache's model.
+
+| r/v | delayed coupling | moved from Part 58 | Ache's model | THE FLY | delayed - fly / margin |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.99 mV) | 0.0 | -2.3 | -2.0 | +9.7 / 6.0 = 1.62 |
+| 20 ms | -26.6 ms (2.43 mV) | +17.0 | -29.6 | -17.8 | -8.8 / 6.0 = 1.47 |
+| 40 ms | -80.2 ms (2.66 mV) | +18.0 | -81.2 | -64.1 | -16.1 / 13.8 = 1.17 |
+| 80 ms | -189.4 ms (2.46 mV) | +19.0 | -183.4 | -163.0 | -26.4 / 33.6 = 0.79 |
+
+- **Reported, as registered:** the four delayed peak times fit a = -2.781, b = 32.2 ms, R^2 0.9990, **theta\* 39.6 degrees** (the fly: 46.3; Part 58's undelayed coupling: 37.2).
+
+**Against the expectation (written first):** "AS THE FLY", about 25: NO. "IN PART", about 50: YES. "NOT AS THE FLY", about 25: NO. "CLOSER", about 45: NO.
+
+**What it says.**
+- **With Ache's own measured 19 ms latency, the connectome-placed population reproduces Ache's fitted model at the slow looms:** within 1 to 6 ms at r/v 20, 40 and 80, where Part 58 was 14 to 25 ms early.
+  - **The delay moved those peaks nearly its whole 19 ms** (17, 18, 19 ms): the population's term sets them.
+- **The fastest loom did not move at all** (+7.7 ms either way): LC4's velocity term sets that peak, after contact. That one r/v keeps the coupled model from being closer to the fly than Ache's: it is 9.7 ms late where Ache's is 0.3 early.
+- **Both models remain too early against the fly at the slow looms** (the fly's effective size threshold about 46 degrees; the delayed coupling 40, Ache's 42).
+
+**What it would not say.** Part 58's list. Also: that 19 ms is the LPLC2 path's latency (it is the LC4 path's, measured, and assumed for both by Ache). The delay was chosen as a measured number, but the round was motivated by Part 58's miss.
+
+**What it leaves.**
+- Part 58's first candidate is DONE.
+- The next registered rounds are Part 58's other two (Keith, 2026-11-30): the weights refitted with a held-out test, and what in the cell sets its size threshold.
