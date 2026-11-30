@@ -1,0 +1,106 @@
+
+=== 2026-11-30T17:46:34.884Z node tools/ship/headToHead73Cmd.mjs fly --parts 8
+[h73] chunk 0: flying 39 arms on ids 93200-93249 at 160 s, dark and lit, in 8 parts
+[h73] chunk 1: flying 39 arms on ids 93250-93299 at 160 s, dark and lit, in 8 parts
+[h73] chunk 2: flying 39 arms on ids 93300-93349 at 160 s, dark and lit, in 8 parts
+[h73] chunk 3: flying 39 arms on ids 93350-93399 at 160 s, dark and lit, in 8 parts
+ROUND H73: weight noise (ids 93200-93399, 200 ids, 160 s, dark and lit; the three champions s02_26011, t02_26031, n72_26011 perturbed by w x (1 + s x z), s = 0.01, 0.03, 0.1, 0.3, draws 1 and 2, and c02 perturbed the same way); penalised priced score at 0.02
+  PASS SIZES: every arm flew 200 ids in both conditions: true
+  PASS IDS ALIGNED: the ids are the same in every arm and condition: true
+  PASS SCORES INSIDE (0, 1): no score outside (0, 1): true
+  PASS POWERS FINITE AND AT LEAST 200 W: every mean power is a finite number of at least 200 W and every mean thrust finite: true
+  PASS EVENT REACHES THE FLIGHT: the autopilot's dark and lit scores differ on at least one id: true
+  PASS ZERO LAW IS THE AUTOPILOT: law0 equals the autopilot in score, power and thrust on every id in both conditions (within 1e-6): true
+  PASS PENALISED OBJECTIVE IS H18'S WITHOUT A LOST RUN AND SCORES A LOST RUN 0: on real flights with no lost run the penalised objective equals H21's (H18's) to the last digit, and a scripted lost run scores 0 (0.65 expected): true
+  PASS THE CHAMPIONS ARE THE REGISTERED ONES AND THE STORED 1800-ITERATION WEIGHTS: the twelve stored networks are the weights at 1800 of H32's, H34's and H45's searches (963 finite weights each) and the three champions are the best of each round by its own rule: true
+  PASS THE PERTURBATION IS AS REGISTERED: every perturbed vector equals w x (1 + s x z) recomputed here from the stored weight, the size and the draw seed (zero weights stay zero; the same seed gives the same vector, another size or draw another one; the draws are normal: mean and spread of the 963 within their sampling error): true
+  PASS C02, WIP AND Q02 ARE THE REGISTERED ONES: c02 is the registered law, wip has the shipped fingerprint, and q02 is the champion law of H27's stored Q02 search by H27's rule: true
+  PASS THE AUDIT IS 93200-93399, PAST EVERY EARLIER AUDIT: the audit ids are exactly 93200-93399, and every earlier audit ended at 92399 or below: true
+  PASS THE PER-ID SCORES ARE THE OBJECTIVE RECOMPUTED FROM THE RAW RUNS: every arm's per-id penalised priced score at 0.02 equals 0.5 x (dark' + lit') - 0.02 x 0.5 x (dark kW + lit kW), a lost run scoring 0, recomputed here from the raw runs, to 1e-12: true
+  PASS THE AUDIT IS READ ONCE: the one flight was handed in and read exactly once: true
+means (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot                0.7707 / 0.7794   3.83   3.76   0
+  law0                     0.7707 / 0.7794   3.83   3.76   0
+  c02                      0.8627 / 0.8634   4.93   3.82   0
+  q02                      0.8694 / 0.8675   5.27   3.85   0
+  s02_26011                0.8643 / 0.8725   4.76   3.98   3
+  t02_26031                0.8668 / 0.8627   5.06   4.14   4
+  n72_26011                0.8774 / 0.8841   5.78   4.56   0
+  s02_26011_S0.01_1        0.8649 / 0.8727   4.78   3.99   4
+  s02_26011_S0.01_2        0.8662 / 0.8721   4.72   3.94   3
+  s02_26011_S0.03_1        0.8655 / 0.8741   4.78   4.00   8
+  s02_26011_S0.03_2        0.8685 / 0.8717   4.63   3.86   4
+  s02_26011_S0.1_1         0.8645 / 0.8809   4.79   4.12   34
+  s02_26011_S0.1_2         0.8662 / 0.8647   4.42   3.73   6
+  s02_26011_S0.3_1         0.8523 / 0.8679   5.50   4.90   179
+  s02_26011_S0.3_2         0.8298 / 0.8419   5.04   4.81   309
+  t02_26031_S0.01_1        0.8704 / 0.8637   5.10   4.16   4
+  t02_26031_S0.01_2        0.8660 / 0.8624   5.05   4.13   4
+  t02_26031_S0.03_1        0.8718 / 0.8658   5.15   4.20   4
+  t02_26031_S0.03_2        0.8662 / 0.8623   5.04   4.10   4
+  t02_26031_S0.1_1         0.8736 / 0.8699   5.37   4.38   9
+  t02_26031_S0.1_2         0.8691 / 0.8624   5.02   4.03   4
+  t02_26031_S0.3_1         0.8558 / 0.8715   5.52   4.70   82
+  t02_26031_S0.3_2         0.8766 / 0.8864   5.95   5.23   216
+  n72_26011_S0.01_1        0.8765 / 0.8839   5.75   4.54   0
+  n72_26011_S0.01_2        0.8771 / 0.8864   5.78   4.60   1
+  n72_26011_S0.03_1        0.8777 / 0.8830   5.66   4.53   0
+  n72_26011_S0.03_2        0.8778 / 0.8866   5.87   4.66   4
+  n72_26011_S0.1_1         0.8734 / 0.8755   5.52   4.41   0
+  n72_26011_S0.1_2         0.8807 / 0.8890   6.09   4.88   10
+  n72_26011_S0.3_1         0.8453 / 0.8472   5.17   4.26   0
+  n72_26011_S0.3_2         0.8545 / 0.8868   7.53   6.53   141
+  c02_S0.01_1              0.8658 / 0.8657   5.03   3.91   0
+  c02_S0.01_2              0.8625 / 0.8626   4.90   3.79   0
+  c02_S0.03_1              0.8689 / 0.8693   5.26   4.07   0
+  c02_S0.03_2              0.8614 / 0.8618   4.84   3.74   0
+  c02_S0.1_1               0.8754 / 0.8829   6.05   4.75   0
+  c02_S0.1_2               0.8600 / 0.8563   4.66   3.56   0
+  c02_S0.3_1               0.8770 / 0.9145   8.58   6.70   0
+  c02_S0.3_2               0.8454 / 0.8393   4.04   3.08   0
+per arm: dark / lit gain over the autopilot, extra power (kW, dark / lit):
+  law0                     +0.0000 / +0.0000  +0.000 / +0.000
+  c02                      +0.0920 / +0.0840  +1.105 / +0.052
+  q02                      +0.0987 / +0.0881  +1.446 / +0.082
+  s02_26011                +0.0936 / +0.0931  +0.934 / +0.216
+  t02_26031                +0.0961 / +0.0833  +1.239 / +0.375
+  n72_26011                +0.1067 / +0.1046  +1.951 / +0.797
+  s02_26011_S0.01_1        +0.0942 / +0.0933  +0.956 / +0.225
+  s02_26011_S0.01_2        +0.0954 / +0.0926  +0.890 / +0.176
+  s02_26011_S0.03_1        +0.0948 / +0.0947  +0.956 / +0.232
+  s02_26011_S0.03_2        +0.0978 / +0.0923  +0.800 / +0.100
+  s02_26011_S0.1_1         +0.0938 / +0.1015  +0.964 / +0.357
+  s02_26011_S0.1_2         +0.0955 / +0.0853  +0.596 / -0.039
+  s02_26011_S0.3_1         +0.0815 / +0.0884  +1.676 / +1.137
+  s02_26011_S0.3_2         +0.0591 / +0.0625  +1.219 / +1.050
+  t02_26031_S0.01_1        +0.0997 / +0.0843  +1.277 / +0.391
+  t02_26031_S0.01_2        +0.0953 / +0.0829  +1.227 / +0.361
+  t02_26031_S0.03_1        +0.1011 / +0.0864  +1.329 / +0.437
+  t02_26031_S0.03_2        +0.0955 / +0.0829  +1.210 / +0.332
+  t02_26031_S0.1_1         +0.1029 / +0.0904  +1.550 / +0.613
+  t02_26031_S0.1_2         +0.0984 / +0.0830  +1.193 / +0.268
+  t02_26031_S0.3_1         +0.0851 / +0.0921  +1.695 / +0.932
+  t02_26031_S0.3_2         +0.1059 / +0.1070  +2.122 / +1.464
+  n72_26011_S0.01_1        +0.1058 / +0.1045  +1.925 / +0.774
+  n72_26011_S0.01_2        +0.1064 / +0.1069  +1.955 / +0.835
+  n72_26011_S0.03_1        +0.1070 / +0.1035  +1.834 / +0.762
+  n72_26011_S0.03_2        +0.1071 / +0.1072  +2.045 / +0.892
+  n72_26011_S0.1_1         +0.1027 / +0.0961  +1.697 / +0.645
+  n72_26011_S0.1_2         +0.1100 / +0.1095  +2.264 / +1.111
+  n72_26011_S0.3_1         +0.0746 / +0.0678  +1.341 / +0.498
+  n72_26011_S0.3_2         +0.0838 / +0.1073  +3.707 / +2.768
+  c02_S0.01_1              +0.0951 / +0.0863  +1.208 / +0.150
+  c02_S0.01_2              +0.0918 / +0.0832  +1.074 / +0.027
+  c02_S0.03_1              +0.0982 / +0.0899  +1.433 / +0.307
+  c02_S0.03_2              +0.0907 / +0.0824  +1.014 / -0.022
+  c02_S0.1_1               +0.1047 / +0.1035  +2.225 / +0.985
+  c02_S0.1_2               +0.0893 / +0.0769  +0.836 / -0.203
+  c02_S0.3_1               +0.1063 / +0.1351  +4.755 / +2.936
+  c02_S0.3_2               +0.0747 / +0.0599  +0.218 / -0.689
+BOTTOM LINE: SIZES: 39 arms on 200 ids in both conditions; champions s02_26011, t02_26031, n72_26011
+BOTTOM LINE: PERTURBATION (L1 distance from the source and the largest single change): s02_26011_S0.01_1 L1 1.429 max 0.0857; s02_26011_S0.01_2 L1 1.740 max 0.1188; s02_26011_S0.03_1 L1 4.288 max 0.2570; s02_26011_S0.03_2 L1 5.219 max 0.3564; s02_26011_S0.1_1 L1 14.294 max 0.8568; s02_26011_S0.1_2 L1 17.398 max 1.1881; s02_26011_S0.3_1 L1 42.882 max 2.5703; s02_26011_S0.3_2 L1 52.194 max 3.5642; t02_26031_S0.01_1 L1 1.234 max 0.0845; t02_26031_S0.01_2 L1 1.522 max 0.1171; t02_26031_S0.03_1 L1 3.701 max 0.2534; t02_26031_S0.03_2 L1 4.566 max 0.3514; t02_26031_S0.1_1 L1 12.337 max 0.8447; t02_26031_S0.1_2 L1 15.221 max 1.1713; t02_26031_S0.3_1 L1 37.010 max 2.5341; t02_26031_S0.3_2 L1 45.664 max 3.5140; n72_26011_S0.01_1 L1 1.218 max 0.0800; n72_26011_S0.01_2 L1 1.557 max 0.1110; n72_26011_S0.03_1 L1 3.655 max 0.2401; n72_26011_S0.03_2 L1 4.671 max 0.3329; n72_26011_S0.1_1 L1 12.184 max 0.8003; n72_26011_S0.1_2 L1 15.569 max 1.1097; n72_26011_S0.3_1 L1 36.551 max 2.4008; n72_26011_S0.3_2 L1 46.707 max 3.3291; c02_S0.01_1 L1 0.035 max 0.0213; c02_S0.01_2 L1 0.038 max 0.0147; c02_S0.03_1 L1 0.105 max 0.0639; c02_S0.03_2 L1 0.115 max 0.0441; c02_S0.1_1 L1 0.351 max 0.2129; c02_S0.1_2 L1 0.383 max 0.1471; c02_S0.3_1 L1 1.052 max 0.6386; c02_S0.3_2 L1 1.149 max 0.4413
+BOTTOM LINE: MEANS (dark / lit mean score, dark mean power, runs lost of 400): autopilot 0.7707 / 0.7794, 3.83 kW, lost 0; c02 0.8627 / 0.8634, 4.93 kW, lost 0; q02 0.8694 / 0.8675, 5.27 kW, lost 0; s02_26011 0.8643 / 0.8725, 4.76 kW, lost 3; t02_26031 0.8668 / 0.8627, 5.06 kW, lost 4; n72_26011 0.8774 / 0.8841, 5.78 kW, lost 0; s02_26011_S0.01_1 0.8649 / 0.8727, 4.78 kW, lost 4; s02_26011_S0.01_2 0.8662 / 0.8721, 4.72 kW, lost 3; s02_26011_S0.03_1 0.8655 / 0.8741, 4.78 kW, lost 8; s02_26011_S0.03_2 0.8685 / 0.8717, 4.63 kW, lost 4; s02_26011_S0.1_1 0.8645 / 0.8809, 4.79 kW, lost 34; s02_26011_S0.1_2 0.8662 / 0.8647, 4.42 kW, lost 6; s02_26011_S0.3_1 0.8523 / 0.8679, 5.50 kW, lost 179; s02_26011_S0.3_2 0.8298 / 0.8419, 5.04 kW, lost 309; t02_26031_S0.01_1 0.8704 / 0.8637, 5.10 kW, lost 4; t02_26031_S0.01_2 0.8660 / 0.8624, 5.05 kW, lost 4; t02_26031_S0.03_1 0.8718 / 0.8658, 5.15 kW, lost 4; t02_26031_S0.03_2 0.8662 / 0.8623, 5.04 kW, lost 4; t02_26031_S0.1_1 0.8736 / 0.8699, 5.37 kW, lost 9; t02_26031_S0.1_2 0.8691 / 0.8624, 5.02 kW, lost 4; t02_26031_S0.3_1 0.8558 / 0.8715, 5.52 kW, lost 82; t02_26031_S0.3_2 0.8766 / 0.8864, 5.95 kW, lost 216; n72_26011_S0.01_1 0.8765 / 0.8839, 5.75 kW, lost 0; n72_26011_S0.01_2 0.8771 / 0.8864, 5.78 kW, lost 1; n72_26011_S0.03_1 0.8777 / 0.8830, 5.66 kW, lost 0; n72_26011_S0.03_2 0.8778 / 0.8866, 5.87 kW, lost 4; n72_26011_S0.1_1 0.8734 / 0.8755, 5.52 kW, lost 0; n72_26011_S0.1_2 0.8807 / 0.8890, 6.09 kW, lost 10; n72_26011_S0.3_1 0.8453 / 0.8472, 5.17 kW, lost 0; n72_26011_S0.3_2 0.8545 / 0.8868, 7.53 kW, lost 141; c02_S0.01_1 0.8658 / 0.8657, 5.03 kW, lost 0; c02_S0.01_2 0.8625 / 0.8626, 4.90 kW, lost 0; c02_S0.03_1 0.8689 / 0.8693, 5.26 kW, lost 0; c02_S0.03_2 0.8614 / 0.8618, 4.84 kW, lost 0; c02_S0.1_1 0.8754 / 0.8829, 6.05 kW, lost 0; c02_S0.1_2 0.8600 / 0.8563, 4.66 kW, lost 0; c02_S0.3_1 0.8770 / 0.9145, 8.58 kW, lost 0; c02_S0.3_2 0.8454 / 0.8393, 4.04 kW, lost 0
+BOTTOM LINE: FALLS (each perturbed arm minus its unperturbed self at 0.02): s02_26011_S0.01_1 -0.0019 (se 0.0024; better 117, worse 83, same 0) TIES; s02_26011_S0.01_2 +0.0008 (se 0.0006; better 133, worse 67, same 0) TIES; s02_26011_S0.03_1 -0.0089 (se 0.0051; better 112, worse 88, same 0) TIES; s02_26011_S0.03_2 +0.0010 (se 0.0034; better 130, worse 70, same 0) TIES; s02_26011_S0.1_1 -0.0615 (se 0.0126; better 89, worse 111, same 0) WORSE; s02_26011_S0.1_2 -0.0051 (se 0.0047; better 111, worse 89, same 0) TIES; s02_26011_S0.3_1 -0.4020 (se 0.0264; better 22, worse 178, same 0) WORSE; s02_26011_S0.3_2 -0.6930 (se 0.0240; better 8, worse 192, same 0) WORSE; t02_26031_S0.01_1 +0.0018 (se 0.0010; better 106, worse 94, same 0) TIES; t02_26031_S0.01_2 -0.0003 (se 0.0004; better 116, worse 84, same 0) TIES; t02_26031_S0.03_1 +0.0025 (se 0.0012; better 101, worse 99, same 0) BETTER; t02_26031_S0.03_2 +0.0002 (se 0.0007; better 117, worse 83, same 0) TIES; t02_26031_S0.1_1 -0.0095 (se 0.0049; better 86, worse 114, same 0) TIES; t02_26031_S0.1_2 +0.0025 (se 0.0012; better 108, worse 92, same 0) BETTER; t02_26031_S0.3_1 -0.1760 (se 0.0201; better 39, worse 161, same 0) WORSE; t02_26031_S0.3_2 -0.4682 (se 0.0249; better 12, worse 188, same 0) WORSE; n72_26011_S0.01_1 -0.0000 (se 0.0004; better 118, worse 82, same 0) TIES; n72_26011_S0.01_2 -0.0013 (se 0.0024; better 91, worse 109, same 0) TIES; n72_26011_S0.03_1 +0.0011 (se 0.0010; better 115, worse 85, same 0) TIES; n72_26011_S0.03_2 -0.0091 (se 0.0046; better 74, worse 126, same 0) TIES; n72_26011_S0.1_1 -0.0022 (se 0.0024; better 88, worse 112, same 0) TIES; n72_26011_S0.1_2 -0.0231 (se 0.0067; better 67, worse 133, same 0) WORSE; n72_26011_S0.3_1 -0.0254 (se 0.0046; better 57, worse 143, same 0) WORSE; n72_26011_S0.3_2 -0.3427 (se 0.0205; better 11, worse 189, same 0) WORSE; c02_S0.01_1 +0.0007 (se 0.0004; better 105, worse 95, same 0) TIES; c02_S0.01_2 +0.0000 (se 0.0001; better 98, worse 102, same 0) TIES; c02_S0.03_1 +0.0002 (se 0.0011; better 92, worse 108, same 0) TIES; c02_S0.03_2 +0.0002 (se 0.0004; better 100, worse 100, same 0) TIES; c02_S0.1_1 -0.0045 (se 0.0027; better 73, worse 127, same 0) TIES; c02_S0.1_2 +0.0003 (se 0.0013; better 90, worse 110, same 0) TIES; c02_S0.3_1 -0.0327 (se 0.0045; better 45, worse 155, same 0) WORSE; c02_S0.3_2 -0.0044 (se 0.0033; better 69, worse 131, same 0) TIES
+BOTTOM LINE: PAIRED AGAINST C02 (penalised priced score at 0.02): s02_26011 +0.0008 (se 0.0035; better 117, worse 83, same 0) TIES; t02_26031 -0.0123 (se 0.0051; better 83, worse 117, same 0) WORSE; n72_26011 +0.0017 (se 0.0026; better 86, worse 114, same 0) TIES; s02_26011_S0.01_1 -0.0010 (se 0.0040; better 116, worse 84, same 0) TIES; s02_26011_S0.01_2 +0.0016 (se 0.0035; better 120, worse 80, same 0) TIES; s02_26011_S0.03_1 -0.0081 (se 0.0059; better 107, worse 93, same 0) TIES; s02_26011_S0.03_2 +0.0018 (se 0.0039; better 122, worse 78, same 0) TIES; s02_26011_S0.1_1 -0.0606 (se 0.0123; better 92, worse 108, same 0) WORSE; s02_26011_S0.1_2 -0.0043 (se 0.0052; better 116, worse 84, same 0) TIES; s02_26011_S0.3_1 -0.4012 (se 0.0265; better 25, worse 175, same 0) WORSE; s02_26011_S0.3_2 -0.6922 (se 0.0239; better 5, worse 195, same 0) WORSE; t02_26031_S0.01_1 -0.0105 (se 0.0051; better 83, worse 117, same 0) WORSE; t02_26031_S0.01_2 -0.0126 (se 0.0050; better 79, worse 121, same 0) WORSE; t02_26031_S0.03_1 -0.0098 (se 0.0052; better 87, worse 113, same 0) TIES; t02_26031_S0.03_2 -0.0120 (se 0.0050; better 82, worse 118, same 0) WORSE; t02_26031_S0.1_1 -0.0218 (se 0.0070; better 85, worse 115, same 0) WORSE; t02_26031_S0.1_2 -0.0097 (se 0.0050; better 83, worse 117, same 0) TIES; t02_26031_S0.3_1 -0.1883 (se 0.0207; better 32, worse 168, same 0) WORSE; t02_26031_S0.3_2 -0.4805 (se 0.0252; better 10, worse 190, same 0) WORSE; n72_26011_S0.01_1 +0.0017 (se 0.0026; better 87, worse 113, same 0) TIES; n72_26011_S0.01_2 +0.0004 (se 0.0034; better 85, worse 115, same 0) TIES; n72_26011_S0.03_1 +0.0029 (se 0.0025; better 93, worse 107, same 0) TIES; n72_26011_S0.03_2 -0.0074 (se 0.0051; better 80, worse 120, same 0) TIES; n72_26011_S0.1_1 -0.0005 (se 0.0034; better 88, worse 112, same 0) TIES; n72_26011_S0.1_2 -0.0213 (se 0.0067; better 72, worse 128, same 0) WORSE; n72_26011_S0.3_1 -0.0237 (se 0.0045; better 53, worse 147, same 0) WORSE; n72_26011_S0.3_2 -0.3410 (se 0.0200; better 10, worse 190, same 0) WORSE
+BOTTOM LINE: VERDICT: MEAN FALL OF THE PERTURBED NETWORKS: S0.01 -0.0002, S0.03 -0.0022, S0.1 -0.0165, S0.3 -0.3512; FIRST SIZE AT WHICH A NETWORK'S FALL READS WORSE: s02_26011 S0.1, t02_26031 S0.3, n72_26011 S0.1; PERTURBED NETWORKS NOT BEHIND C02: S0.01 4, S0.03 5, S0.1 3, S0.3 0 (OF 6); MEAN FALL OF THE PERTURBED C02: S0.01 +0.0003, S0.03 +0.0002, S0.1 -0.0021, S0.3 -0.0186; LOST SUBS IN THE PERTURBED NETWORKS: s02_26011_S0.01_1 4, s02_26011_S0.01_2 3, s02_26011_S0.03_1 8, s02_26011_S0.03_2 4, s02_26011_S0.1_1 34, s02_26011_S0.1_2 6, s02_26011_S0.3_1 179, s02_26011_S0.3_2 309, t02_26031_S0.01_1 4, t02_26031_S0.01_2 4, t02_26031_S0.03_1 4, t02_26031_S0.03_2 4, t02_26031_S0.1_1 9, t02_26031_S0.1_2 4, t02_26031_S0.3_1 82, t02_26031_S0.3_2 216, n72_26011_S0.01_2 1, n72_26011_S0.03_2 4, n72_26011_S0.1_2 10, n72_26011_S0.3_2 141; MEAN POWER OF THE PERTURBED NETWORKS (KW): S0.01 4.71, S0.03 4.71, S0.1 4.73, S0.3 5.43, UNPERTURBED 4.71; THE FALL GROWS WITH THE SIZE: YES; AT S0.1 THE NETWORKS FALL MORE THAN C02: YES
+BOTTOM LINE: REPORTED, NOT IN THE VERDICT: unpenalised priced gain over the autopilot at 0.005 / 0.02 / 0.04: c02 +0.0851 / +0.0764 / +0.0649; q02 +0.0896 / +0.0781 / +0.0628; s02_26011 +0.0859 / +0.0773 / +0.0658; t02_26031 +0.0763 / +0.0642 / +0.0480; n72_26011 +0.0988 / +0.0782 / +0.0507; s02_26011_S0.01_1 +0.0843 / +0.0754 / +0.0636; s02_26011_S0.01_2 +0.0861 / +0.0781 / +0.0674; s02_26011_S0.03_1 +0.0773 / +0.0684 / +0.0565; s02_26011_S0.03_2 +0.0850 / +0.0782 / +0.0692; s02_26011_S0.1_1 +0.0257 / +0.0158 / +0.0026; s02_26011_S0.1_2 +0.0763 / +0.0722 / +0.0666; s02_26011_S0.3_1 -0.3036 / -0.3247 / -0.3529; s02_26011_S0.3_2 -0.5987 / -0.6157 / -0.6384; t02_26031_S0.01_1 +0.0785 / +0.0659 / +0.0493; t02_26031_S0.01_2 +0.0758 / +0.0639 / +0.0480; t02_26031_S0.03_1 +0.0799 / +0.0667 / +0.0490; t02_26031_S0.03_2 +0.0760 / +0.0644 / +0.0490; t02_26031_S0.1_1 +0.0709 / +0.0547 / +0.0330; t02_26031_S0.1_2 +0.0777 / +0.0667 / +0.0521; t02_26031_S0.3_1 -0.0921 / -0.1118 / -0.1381; t02_26031_S0.3_2 -0.3772 / -0.4041 / -0.4399; n72_26011_S0.01_1 +0.0984 / +0.0782 / +0.0512; n72_26011_S0.01_2 +0.0978 / +0.0768 / +0.0489; n72_26011_S0.03_1 +0.0988 / +0.0793 / +0.0534; n72_26011_S0.03_2 +0.0911 / +0.0690 / +0.0397; n72_26011_S0.1_1 +0.0935 / +0.0760 / +0.0525; n72_26011_S0.1_2 +0.0804 / +0.0551 / +0.0214; n72_26011_S0.3_1 +0.0666 / +0.0528 / +0.0344; n72_26011_S0.3_2 -0.2160 / -0.2645 / -0.3293; c02_S0.01_1 +0.0873 / +0.0771 / +0.0635; c02_S0.01_2 +0.0847 / +0.0765 / +0.0655; c02_S0.03_1 +0.0897 / +0.0767 / +0.0593; c02_S0.03_2 +0.0840 / +0.0766 / +0.0667; c02_S0.1_1 +0.0960 / +0.0720 / +0.0399; c02_S0.1_2 +0.0815 / +0.0767 / +0.0704; c02_S0.3_1 +0.1014 / +0.0438 / -0.0331; c02_S0.3_2 +0.0685 / +0.0720 / +0.0767

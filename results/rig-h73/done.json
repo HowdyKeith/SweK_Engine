@@ -1,0 +1,15 @@
+{
+ "id": "rig-h73",
+ "peer": "Galaxina",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 696.605,
+ "files": [
+  "peerjob.log",
+  "rig-out/H73-fly.log",
+  "rig-out/H73.zip"
+ ],
+ "skipped": [],
+ "finished": "2026-11-30T17:57:35.240Z",
+ "note": ""
+}
