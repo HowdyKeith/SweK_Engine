@@ -169,3 +169,17 @@ export function readGf(rows) {
     const within = rows.every((r) => Math.abs(r.tPop - r.tAche) <= gfMargin(r.tAche)), farOut = rows.filter((r) => Math.abs(r.tPop - r.tAche) > 2 * gfMargin(r.tAche)).length;
     return within ? "AS ACHE'S MODEL" : farOut >= 2 ? "NOT AS ACHE'S MODEL" : "IN PART";
 }
+
+/** PART 57 (registered first): the coupled Giant Fiber's peak times against the fly's (Ache et al. 2019's Figure 4B controls, brain/ache2019Fig4b.json). rows: [{ rv, tGF, tAche, tFly }] in seconds;
+ *  eRead the figure's read error in seconds. The margin: the larger of 5 ms and a fifth of |t_fly|, plus eRead. */
+export const FLY57 = Object.freeze({ floor: 0.005, share: 0.2 });
+export const flyMargin = (tFly, eRead) => Math.max(FLY57.floor, FLY57.share * Math.abs(tFly)) + eRead;
+export function readFly57(rows, eRead) {
+    if (!(eRead >= 0)) throw new Error("lplc2Population.readFly57: the read error is a number of seconds >= 0");
+    const within = rows.every((r) => Math.abs(r.tGF - r.tFly) <= flyMargin(r.tFly, eRead)), farOut = rows.filter((r) => Math.abs(r.tGF - r.tFly) > 2 * flyMargin(r.tFly, eRead)).length;
+    return within ? "AS THE FLY" : farOut >= 2 ? "NOT AS THE FLY" : "IN PART";
+}
+export function readCloser57(rows) {
+    const mean = (k) => rows.reduce((s, r) => s + Math.abs(r[k] - r.tFly), 0) / rows.length;
+    return mean("tGF") < mean("tAche") ? "CLOSER TO THE FLY THAN ACHE'S MODEL" : "NOT CLOSER";
+}

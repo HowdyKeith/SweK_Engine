@@ -8,6 +8,7 @@
 //   node tools/ship/takeLplc2Population.mjs --calibrated [--write | --read]   Part 50: the population at its calibrated angles (brain/lplc2PopulationCalibratedRun.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --side L [--write --eyemap <json> | --read]   Part 52: the left population (brain/lplc2PopulationCalibratedLeftRun.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --ache [--write | --read]   Part 55: the loom at Ache's position, three elevations (brain/lplc2PopulationAcheRun.json, written once)
+//   node tools/ship/takeLplc2Population.mjs --gf --ache [--write | --read]   Part 57: Part 44's coupling on Part 56's elevation-11 traces, read against the fly (brain/lplc2PopulationGfAche.json, written once)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -22,7 +23,35 @@ const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns
 
 if ((cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --side and --eyemap go with --calibrated"); process.exit(2); }
 if (cli.flags.has("--calibrated") && cli.values["--side"] !== undefined && cli.values["--side"] !== "L" && cli.values["--side"] !== "R") { console.error(`[takeLplc2Population] REFUSED: --side ${cli.values["--side"]} -- R (Part 50) or L (Part 52)`); process.exit(2); }
-if (cli.flags.has("--ache") && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --ache goes with --calibrated"); process.exit(2); }
+if (cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 57 (registered first): Part 44's coupling on Part 56's elevation-11 traces, against the fly
+    const inA = path.join(ENG, "brain", "lplc2PopulationAcheRun.json"), flyIn = path.join(ENG, "brain", "ache2019Fig4b.json"), outA = path.join(ENG, "brain", "lplc2PopulationGfAche.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(outA)) { console.error(`[takeLplc2Population] ${rel(outA)} does not exist -- run --gf --ache --write and commit it first`); process.exit(2); }
+        const g = JSON.parse(fs.readFileSync(outA, "utf8")), fly = JSON.parse(fs.readFileSync(flyIn, "utf8")), eRead = fly.eRead / 1000;
+        const rows = g.rows.map((r) => { const f = fly.points.find((q) => Math.abs(q.rv - r.rv) < 1e-12); return { rv: r.rv, tGF: r.peak.t, tAche: r.achePeak.t, tFly: f.tPeakMs / 1000, vGF: r.peak.v, vAche: r.achePeak.v }; });
+        console.log(`[takeLplc2Population] PART 57: the scale s = ${g.scale.toPrecision(4)} mV per unit (the elevation-11 population's r/v 40 ms peak made Ache's C2); the fly's read error ${fly.eRead} ms`);
+        const flyM = (r) => P.flyMargin(r.tFly, eRead);
+        for (const r of rows) console.log(`  r/v ${(r.rv * 1000).toFixed(0).padStart(2)} ms: the coupled GF peaks at ${(r.tGF * 1000).toFixed(1)} ms (${r.vGF.toFixed(3)} mV); Ache's model ${(r.tAche * 1000).toFixed(1)} ms; THE FLY ${(r.tFly * 1000).toFixed(1)} ms; the margin ${(flyM(r) * 1000).toFixed(1)} ms`);
+        const mean = (k) => rows.reduce((s, r) => s + Math.abs(r[k] - r.tFly), 0) / rows.length;
+        console.log(`  mean |error| against the fly: the coupled GF ${(mean("tGF") * 1000).toFixed(1)} ms, Ache's model ${(mean("tAche") * 1000).toFixed(1)} ms`);
+        console.log(`[takeLplc2Population] READING (against the fly): ${P.readFly57(rows, eRead)}`);
+        console.log(`[takeLplc2Population] READING (against Ache's model, Part 44's): ${P.readGf(rows.map((r) => ({ tPop: r.tGF, tAche: r.tAche })))}`);
+        console.log(`[takeLplc2Population] READING (closer): ${P.readCloser57(rows)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --ache: would put Part 56's elevation-11 traces (${rel(inA)}) in place of Ache's V_LPLC2 and write ${rel(outA)}; read against ${rel(flyIn)}; pass --write to run (once: Part 57 is registered)`); process.exit(0); }
+    if (fs.existsSync(outA)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outA)} exists -- the round is run once`); process.exit(2); }
+    if (!fs.existsSync(flyIn)) { console.error(`[takeLplc2Population] REFUSED: ${rel(flyIn)} (the fly's values, committed first) is needed`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(inA, "utf8")), pos = run.positions.find((q) => q.centre.el === P.ACHE55.el);
+    if (!pos) { console.error(`[takeLplc2Population] REFUSED: no elevation-${P.ACHE55.el} position in ${rel(inA)}`); process.exit(2); }
+    const p40 = pos.peaks.find((p) => p.rv === 0.04), scale = P.gfScale(p40.height), rows = [];
+    for (const p of pos.peaks) { const g = P.gfWithPopulation(p.rv, p.trace, scale); rows.push({ rv: p.rv, peak: g.peak, achePeak: g.achePeak, t: g.t, v: g.v, ache: g.ache.v }); }
+    fs.writeFileSync(outA, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 57", from: rel(inA), elevation: P.ACHE55.el, scale, reading: { gf: P.GF_READING, fly: P.FLY57 }, rows }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(outA)} -- commit it before reading it (--gf --ache --read)`);
+    process.exit(0);
+}
+if (cli.flags.has("--ache") && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --ache goes with --calibrated (or with --gf for Part 57)"); process.exit(2); }
 if (cli.flags.has("--ache")) {   // PART 55 (registered first): the right population with the loom at Ache's position, at three elevations
     const acheOut = path.join(ENG, "brain", "lplc2PopulationAcheRun.json"), calIn = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), A5 = P.ACHE55;
     if (cli.values["--side"] === "L" || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --ache is the right side's (Ache's disc was on the right) and needs no --eyemap"); process.exit(2); }

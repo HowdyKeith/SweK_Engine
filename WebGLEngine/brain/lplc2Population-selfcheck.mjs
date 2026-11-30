@@ -14,6 +14,11 @@
 //  10  PART 52       the left placement about a given centre (fixtures); its refusals; on Part 48's run only the counts seen before Part 52 (93 placed, 1 outside); the command's --side L, and its write's guards
 //                    (the refit, the centre inside and on the left) held by their source, since the gate has no Zhao map
 //  11  PART 55       Ache's position and the pitch bracket as registered; the size and pitch readings at their edges; the placement about the loom's centre (fixtures); the command's --ache
+//  12  PART 57       the fly's margin and the three readings at their edges; the fly's values as committed (Figure 4B); the command's --gf --ache, its write held by its source
+// 2026-11-30 -- PART 57 (section 12): 14 mutants, every one red by name on the first pass: F1 the margin's floor 10 ms 2 | F2 the margin a quarter 2 | F3 the read error dropped 1 | F4 within strict 1 |
+//   F5 NOT at one far out 1 | F6 far out at the margin 1 | F7 the read error's sign unchecked 1 | F8 closer when equal 1 | F9 closer by signed error 1 | FC1 the write on elevation -9 1 | FC2 the scale
+//   at r/v 80 1 | FC3 the fly's file not required 1 | FC4 the dry run names Part 45's file 2 | FC5 --ache alone allowed 2. FC1-FC3 are held by the write's source (the gate does not couple).
+// FIRST RUN OF SECTION 12 (the gate's own error): the 'all within' fixture put a 21 ms difference against a 6 ms margin; corrected, and the at-the-margin case built from flyMargin itself.
 // 2026-11-30 -- PART 55 (section 11): 12 mutants, every one red by name on the first pass: A1 the bracket not about 11 2 | A2 against Part 43's 38.2 2 | A3 the size band strict 1 | A4 the pitch ignores
 //   the reading 1 | A5 the pitch span strict 1 | A6 any number of fits 1 | A7 the size read without theta* 1 | AC1 --ache alone 1 | AC2 --ache on the left 1 | AC3 --ache with --gf 1 | AC4 placed about
 //   the population's centre 1 (held by its source) | AC5 the --ache dry run names Part 50's file 2.
@@ -240,6 +245,30 @@ console.log("\n11. PART 55: THE LOOM AT ACHE'S POSITION");
     ok("!! the write places the cells about the LOOM's centre at each registered elevation (held by its source: the gate does not fly)", /for \(const el of A5\.elevations\) \{\n\s+const centre = \{ az: A5\.az, el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre \}\)/.test(srcA));
     ok(has ? "!! --ache --read prints the three readings" : "!! --ache --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, at Ache's elevation 11\)/.test(rd.stdout) && /READING \(the size against the centred loom/.test(rd.stdout) && /READING \(across elevations/.test(rd.stdout)
         : rd.status === 2 && /does not exist/.test(rd.stderr));
+}
+console.log("\n12. PART 57: THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGAINST THE FLY");
+{
+    ok("!! the fly's margin as registered: the larger of 5 ms and a fifth of |t_fly|, plus the read error (100 ms with 1 ms read error: 21 ms; 2 ms: 6 ms)", holds(() => P.FLY57.floor === 0.005 && P.FLY57.share === 0.2
+        && near(P.flyMargin(-0.1, 0.001), 0.021, 1e-12) && near(P.flyMargin(-0.002, 0.001), 0.006, 1e-12) && near(P.flyMargin(0.03, 0), 0.006, 1e-12)));
+    const R = (d) => d.map(([tGF, tFly]) => ({ tGF, tFly, tAche: tFly }));
+    ok("!! the fly's reading: all within AS THE FLY (exactly at the margin counts); two beyond twice NOT AS THE FLY; one beyond twice IN PART; a negative read error refused", P.readFly57(R([[-0.010, -0.005], [-0.1, -0.1]]), 0.001) === "AS THE FLY"
+        && P.readFly57(R([[P.flyMargin(0, 0.001), 0], [0, 0]]), 0.001) === "AS THE FLY" && P.readFly57(R([[P.flyMargin(0, 0.001) + 1e-9, 0], [0, 0]]), 0.001) === "IN PART" && P.readFly57(R([[-0.1 - 0.043, -0.1], [0.02, 0], [0, 0]]), 0.001) === "NOT AS THE FLY"
+        && P.readFly57(R([[-0.1 - 0.043, -0.1], [0.008, 0], [0, 0]]), 0.001) === "IN PART" && /read error/.test((() => { try { P.readFly57([], -1); return ""; } catch (e) { return e.message; } })()));
+    ok("!! closer: the coupled GF's mean |error| below Ache's model's is CLOSER; equal is NOT CLOSER", P.readCloser57([{ tGF: -0.01, tAche: -0.02, tFly: 0 }]) === "CLOSER TO THE FLY THAN ACHE'S MODEL"
+        && P.readCloser57([{ tGF: -0.01, tAche: 0.01, tFly: 0 }]) === "NOT CLOSER" && P.readCloser57([{ tGF: -0.03, tAche: -0.02, tFly: 0 }]) === "NOT CLOSER");
+    const F = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig4b.json"), "utf8"));
+    ok("!! THE FLY'S VALUES as taken off Figure 4B (committed before the coupling): r/v 10, 20, 40, 80 ms at -2.039, -17.782, -64.138, -162.976 ms; e_read 1 ms (the y fit's residual under it); each circle over its r/v; the paper credited",
+        J(F.points.map((q) => q.rv)) === J([0.01, 0.02, 0.04, 0.08]) && F.points.every((q, i) => near(q.tPeakMs, [-2.039, -17.782, -64.138, -162.976][i], 1e-9) && Math.abs(q.rvRead - q.rv * 1000) < 0.1)
+        && F.eRead === 1 && F.frame.y_fit_max_residual_ms < 1 && /10\.1016\/j\.cub\.2019\.01\.079/.test(F.citation) && /CC BY 4\.0/.test(F.citation) && F.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 57", J(F.points.map((q) => q.tPeakMs)));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAche.json"));
+    const dry = run("--gf", "--ache"), lone = run("--ache"), cal = run("--gf", "--ache", "--calibrated"), rd = run("--gf", "--ache", "--read");
+    ok("!! --gf --ache: the dry run names brain/lplc2PopulationGfAche.json and the fly's file; --ache alone refused; with --calibrated it is Part 55's, which refuses --gf", dry.status === 0 && /lplc2PopulationGfAche\.json/.test(dry.stdout) && /ache2019Fig4b\.json/.test(dry.stdout)
+        && lone.status === 2 && /goes with --calibrated/.test(lone.stderr) && cal.status === 2 && /Part 55/.test(cal.stderr), J([dry.status, lone.status, cal.status]));
+    ok(has ? "!! --gf --ache --read prints the three readings" : "!! --gf --ache --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly\)/.test(rd.stdout) && /READING \(against Ache's model/.test(rd.stdout) && /READING \(closer\)/.test(rd.stdout)
+        : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write is Part 44's coupling on the ELEVATION-11 traces, one scale from their r/v 40 ms peak, refusing without the fly's file (held by its source: the gate does not couple)",
+        /pos = run\.positions\.find\(\(q\) => q\.centre\.el === P\.ACHE55\.el\)/.test(src) && /p40 = pos\.peaks\.find\(\(p\) => p\.rv === 0\.04\), scale = P\.gfScale\(p40\.height\)/.test(src) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale\)/.test(src)
+        && /if \(!fs\.existsSync\(flyIn\)\)/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
