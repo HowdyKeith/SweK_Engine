@@ -2307,3 +2307,52 @@ Keith, 2026-11-30: "Yes" to `fly-lplc2-geometry-calibrated`. Part 64 found the p
 - `tools/maleCnsLplc2Subfields.py`: the data, to `vendor/male-cns/lplc2-lop-subfields.json`; then the orrery.
 - `brain/lplc2Population.mjs`: the measurement in degrees, from the map handed in.
 - `tools/ship/takeLplc2Population.mjs --calibrated --geometry --eyemap <json> --write`: the measurement and both variants' runs, to `brain/lplc2PopulationGeometryRun.json`, once, committed unread; then `--read` once.
+
+## Part 66. THE CELL'S GEOMETRY FROM THE CONNECTOME, RESULT (2026-11-30; `brain/lplc2PopulationGeometryRun.json`, run once, committed unread at `952e17554`, then read ONCE): **A SIZE ENCODER**, and **IT DOES NOT** give the fly's size
+
+**Before the run:**
+- The data were fetched and committed first (`493986f3`): 90,278 sites, every one with one layer and one column. The orrery recorded them.
+- The code and command were sabotaged: 15 mutants, every one red by name. Four went 0 red first and got rows.
+- **At the run:** the right fit, recomputed from Zhao's map, was Part 48's (R0S + (-20, -20)).
+
+**THE MEASURED GEOMETRY (91 cells, 361 sub-fields with at least 30 sites):**
+
+| | offset from the cell's centre | RMS radius | the offset along azimuth / elevation |
+|---|---|---|---|
+| **all (the medians)** | **8.3 degrees** | **10.7 degrees** | |
+| layer 1 (89 cells) | 12.3 | 9.8 | +11.8 / -0.8 |
+| layer 2 (91 cells) | 8.5 | 11.2 | -7.9 / -0.3 |
+| layer 3 (91 cells) | 6.7 | 10.1 | +0.1 / +6.3 |
+| layer 4 (90 cells) | 6.3 | 11.9 | -0.1 / -5.3 |
+
+- **The model's numbers:** offset 8.3, radius sqrt(2) x 10.7 = **15.1 degrees**; the RMS-rule variant 10.7. Part 5 assumed 10 and 15. The window did not cut either variant.
+- **Sites outside the map:** 6,327 of 90,278 (7.0 %), given their nearest column's direction.
+
+**THE READINGS (fixed first), on the sqrt(2) variant:**
+- **Part 42's: A SIZE ENCODER.** R^2 1.0000, a = -3.006, **theta\* = 36.8 degrees**, the lag 10.1 ms.
+- **Against the fly: IT DOES NOT.** 36.8 is outside 41.3 to 51.3.
+- **The peaks:** -20.3, -49.6, -110.2 and -230.4 ms at r/v 10, 20, 40 and 80 ms.
+- **The RMS-rule variant, reported:** theta\* 27.5 degrees (R^2 0.9995, a = -4.092, b 12.6 ms).
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 85: YES. "THE GEOMETRY GIVES THE FLY'S SIZE", about 45: NO.
+
+**What it says.**
+- **The cell's geometry, measured from the connectome in the eye's degrees, is the geometry Part 5 assumed, within 2 degrees** (8.3 and 15.1 against 10 and 15).
+  - Part 5's 5 degrees a column was close to the calibrated median (4.8, Part 49), and the sub-fields' spread happens to match its disc.
+  - **So the population's size threshold (36.8 here, 38.5 with Part 5's numbers) stands, and the gap to the fly's 46 is NOT a mis-scaled cell.**
+- **The sub-fields lie on the eye's axes**, layers 1 and 2 along azimuth and 3 and 4 along elevation, confirming Part 49's turn from the cells' own synapses.
+  - **They are anisotropic:** the azimuth pair sits 10.4 degrees out on average, the elevation pair 6.5. The model's four identical round sub-fields cannot carry that.
+- **Reported:** a uniform-disc reading of the spread (sqrt 2) is what keeps theta\* near Part 51's. Taking the RMS itself as the radius (Part 5's implicit rule) would give 27.5.
+
+**What it would not say.**
+- The anisotropy (not modelled).
+- **The inhibitory territory:** Part 64's second-strongest knob, a 30 degree field never measured.
+- That dendritic sites are the receptive field.
+- One side; the loom centred.
+- The fly's 46.3 was found after a read; the 5 degree band is a stated choice.
+
+**What it leaves.**
+- The backlog entry `fly-lplc2-geometry-calibrated` is DONE.
+- **Candidates, not registered:**
+  - the inhibitory territory measured: the LPi cells presynaptic to each LPLC2, their arbors in calibrated degrees. Part 64 found theta\* rising sharply as the field shrinks (55.6 at 22.5 degrees);
+  - the measured anisotropy put into the cell: arms 10.4 degrees out along azimuth and 6.5 along elevation.
