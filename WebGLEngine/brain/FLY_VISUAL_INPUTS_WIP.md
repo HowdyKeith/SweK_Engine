@@ -37,3 +37,42 @@ Source: Neuprint `https://neuprint.janelia.org`, dataset **`male-cns:v1.0`** (a 
 * Proofreading status beyond the server's own `status` (the Giant Fibers are "Roughly traced"; the LC cells' status was not tabulated).
 * Hop 3 per-cell counts; R1 to R6 beyond the 200-cell sample; the 1,271 hop-1 partners other than the visual projection neurons (cb_intrinsic is 51% of the input and was not typed in detail).
 * The token's scope beyond this dataset; the `neuprint.janelia.org` host stays on the environment's allow-list until removed.
+
+## FOLLOW-UP 1, REGISTERED (2026-11-30, before any value is read): THE SIGNS, THE TRACING AND THE OTHER INPUTS OF THE GIANT FIBER, FROM THE PUBLIC RELEASE TABLES (backlog `fly-gf-input-signs`)
+
+### Why
+This note's NOT CHECKED list leaves three things open: how confident the cholinergic predictions of the LC4 and LPLC2 inputs are (`predictedNtConfidence` was not read), the proofreading status of the input cells (only the Giant Fibers' was seen: "Roughly traced"), and what the 1,271 other hop-1 partners are (cb_intrinsic is half the input and was not typed). Neuprint now refuses every query without a token (`/api/custom/custom` answers 401, "authentication required ... including public datasets", read 2026-11-30), and this sandbox holds none. The questions are answered instead from the release's public flat tables, which `vendor/male-cns/PROVENANCE.md` already uses for three circuits and whose route `tools/maleCnsFlatExtract.py --check` showed reproduces Neuprint's edges for two.
+
+### The data (downloaded 2026-11-30 from `https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/`, no credential; held outside the repo)
+| table | bytes | sha256 |
+|---|---|---|
+| `body-annotations-male-cns-v1.0-minconf-0.5.feather` | 14,483,314 | `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2` (the same as PROVENANCE.md's) |
+| `body-neurotransmitters-male-cns-v1.0.feather` | 43,282,834 | `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621` |
+| `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather` | 502,169,298 | `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e` (the same as PROVENANCE.md's) |
+
+Only the schemas were read before this registration (column names and types, no rows). The neurotransmitter table has, per body: `predicted_nt` and `predicted_nt_confidence` (the cell's own), `celltype_predicted_nt` and `celltype_predicted_nt_confidence` (pooled over its type), `consensus_nt`, and `ground_truth`. The annotations have `statusLabel` and `status`. **There is no per-EDGE confidence in these tables**: the backlog asked for "predictedNtConfidence for the LC4 and LPLC2 to Giant Fiber edges"; a synapse's transmitter is its presynaptic cell's, so the cell's own confidence is read in its place, and the difference is said here once.
+
+### The populations
+The Giant Fibers are the bodies typed `DNp01` (10001 and 10010 in this note). **The inputs** are every row of the significant-only weights whose `body_post` is a Giant Fiber. **The LC inputs** are the input cells typed `LC4` or `LPLC2`.
+
+### The questions and their readings
+**Q1, THE SIGN OF THE LOOMING INPUT.** For every LC4 and LPLC2 input cell: its `consensus_nt`, its own `predicted_nt` and `predicted_nt_confidence`, its type's `celltype_predicted_nt` and confidence, and `ground_truth` for the two types and for DNp01. Reading, one of three:
+- `THE CHOLINERGIC SIGN HOLDS` when (a) every LC input cell's `consensus_nt` is acetylcholine, (b) each of the two types' `celltype_predicted_nt` is acetylcholine with confidence at least 0.8, (c) at least 90 % of the LC-to-Giant-Fiber synapses come from cells whose own `predicted_nt` is acetylcholine at confidence at least 0.5, and (d) no `ground_truth` given for LC4 or LPLC2 says otherwise;
+- `THE SIGN IS IN DOUBT` when a `ground_truth` for LC4 or LPLC2 is not acetylcholine, or a type's confidence is below 0.5, or cells whose `consensus_nt` is not acetylcholine carry at least 5 % of either type's synapses onto the Giant Fibers;
+- otherwise `THE CHOLINERGIC SIGN HOLDS WEAKLY`, naming which of (a) to (c) failed.
+Acetylcholine as EXCITATORY stays an inference about the receptor (nicotinic), stated as such whatever this reads.
+
+**Q2, THE TRACING.** The `statusLabel` of the two Giant Fibers and, for the LC inputs and for all inputs, the synapse share by `statusLabel`. Reading: `THE LOOMING INPUT IS FROM TRACED CELLS` when at least 95 % of the LC-to-Giant-Fiber synapses come from cells whose `statusLabel` contains "Traced" (Traced or Roughly traced), else `x % OF THE LOOMING INPUT IS FROM CELLS NOT TRACED`, x the share. The share labelled exactly "Traced" is reported beside it.
+
+**Q3, THE OTHER INPUTS.** Every input type with its synapses onto each Giant Fiber, its cells, its superclass, the synapse-weighted majority `consensus_nt` of its cells and its `celltype_predicted_nt_confidence`; the 15 largest types by synapses listed (the visual ones included, marked); and the whole input's synapses by `consensus_nt` (acetylcholine, GABA, glutamate, and the rest by name, with unknown counted as such). Reported, no verdict: the cholinergic share, the GABA share and the glutamate share. Glutamate is reported on its own: in the fly central brain it is often inhibitory (through GluCl), which is an inference and is not folded into either share.
+
+**Q4, THE CROSS-CHECK AGAINST NEUPRINT.** This note's Neuprint reading (2026-11-15): 36,781 input synapses from 1,271 cells; LC4 6,362 synapses from 126 cells, LPLC2 4,862 from 185. The flat significant-only table is a filtered edge set, so it may differ. Reading per number: `AGREES` within 2 %, else `DIFFERS (flat n against Neuprint m)`. A difference is reported, not repaired.
+
+### What will be built
+`tools/maleCnsGfInputs.py` (reads the three tables by path, needs pyarrow, writes one JSON; downloads nothing) and its output `vendor/male-cns/giant-fiber-input-signs.json`: the per-type tables of Q1 to Q3 and the per-cell rows of the LC inputs (body, type, side, synapses onto each Giant Fiber, the transmitter fields, statusLabel), the four readings computed by the tool from the rules above, the tables' sha256 and the date. The tables themselves stay out of the repo. Not gated, as `giant-fiber-visual-circuit.json` is not; the tool's readings are re-derived by running it again on the same tables (same bytes out). The data file is committed before it is read, then read once here.
+
+### Expectations, recorded BEFORE anything is read
+Q1: HOLDS 75, HOLDS WEAKLY 20, IN DOUBT 5. Both types' confidence at least 0.8: 75. A `ground_truth` given for LC4 or LPLC2: 30 (acetylcholine if given: 95). Q2: TRACED (at least 95 %) 70; the share labelled exactly "Traced" above 80 %: 55; the Giant Fibers labelled anything other than a "Traced" label: 10. Q3: cholinergic share of all input between 45 and 65 %: 55; GABA share above 20 %: 65; glutamate share above 5 %: 55; the largest single input type is LC4: 60. Q4: the total synapses AGREE within 2 %: 60; LC4 and LPLC2 each AGREE: 70.
+
+### What this does NOT say
+A predicted transmitter is a prediction from the EM images, not a measurement of the synapse; a cell's confidence is the classifier's, not a probability that the synapse excites. Proofreading labels are the release's. Nothing here gives a receptor, a synaptic strength in physiological units, or a behaviour.
