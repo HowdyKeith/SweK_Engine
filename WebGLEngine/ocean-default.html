@@ -178,7 +178,7 @@
       lit.fogParams = { density: 0.018, falloff: 6, baseHeight: 0, albedo: 0.9, ambient: [0.025, 0.03, 0.05], lightDir: [0.8, 0.25, 0.55], lightColor: [0.5, 0.36, 0.26], g: 0.55, maxDistance: 420, steps: 48, jitter: true };
       if (FOG) { const shafts = Q.get("shafts") !== "0"; const fres = lit.fogResolution = pickFogResolution({ query: Q.get("fogres"), renderer: glRendererName(gl) }); lit.fogFlat = createFogGL(gl, { resolution: fres }); lit.fogLit = shafts ? createFogGL(gl, { lighting: lit.lighting, resolution: fres }) : null; lit.beamsDefault = shafts && Q.get("beams") !== "0"; lit.glowDefault = shafts && Q.get("glow") !== "0"; }
       // what a gate switches, live: the sun, the lamps, the searchlights, the buoys' shadows, the fog, its shafts and its beams
-      state.lit = { sun: true, lamps: true, searchlights: true, casters: true, fogOn: FOG, shaftsOn: FOG && Q.get("shafts") !== "0", beamsOn: !!lit.beamsDefault, glowOn: !!lit.glowDefault, extra: [], fog: FOG, fogParams: lit.fogParams, lights: null, stats: null, vp: null, eye: null };
+      state.lit = { sun: true, lamps: true, searchlights: true, casters: true, fogOn: FOG, fogResolution: lit.fogResolution ?? null, shaftsOn: FOG && Q.get("shafts") !== "0", beamsOn: !!lit.beamsDefault, glowOn: !!lit.glowDefault, extra: [], fog: FOG, fogParams: lit.fogParams, lights: null, stats: null, vp: null, eye: null };
     }
 
     // ---- the water: buffers sized for the largest grid, filled every frame ----

@@ -25,30 +25,34 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Every page variant timed: { id, page, query, backend, base (the id it adds to, for costOf), feature }. */
+/** Every page variant timed: { id, page, query, backend, base (the id it adds to, for costOf), feature }. 
+ *  (2026-11-30, read off the Intel box's gl.half run) EVERY FOG ROW NAMES ITS RESOLUTION: the plain ones &fogres=full, the half ones &fogres=half. Since
+ *  2026-11-29 a fog page picks half by itself on an integrated GPU, so on the Intel UHD 620 the rows that asked for nothing were half too -- gpu.beams carried a
+ *  "fog upsample" label, and gl.half against gl.beams compared half with half (95 ms against 81: run-to-run, not a saving). Each row also reports the resolution the
+ *  page says it used (fogResolution), and a row whose page used another than it asked for is marked. */
 export const CONFIGS = Object.freeze([
     { id: "gl.lit", page: "lights-demo.html", query: "", backend: "webgl2", base: null, feature: "clustered lights, shadow atlas, sun cascades, cookie" },
     { id: "gl.soft", page: "lights-demo.html", query: "&soft=1", backend: "webgl2", base: "gl.lit", feature: "soft shadows (PCSS, 16 + 16 taps)" },
-    { id: "gl.fog", page: "lights-demo.html", query: "&fog=1&shafts=0", backend: "webgl2", base: "gl.lit", feature: "fog, no shadows in it (48 steps)" },
-    { id: "gl.shafts", page: "lights-demo.html", query: "&fog=1&spots=0", backend: "webgl2", base: "gl.fog", feature: "the moon's shafts (a cascade lookup a step)" },
-    { id: "gl.beams", page: "lights-demo.html", query: "&fog=1", backend: "webgl2", base: "gl.shafts", feature: "two spot lights' beams (each a lookup a step)" },
+    { id: "gl.fog", page: "lights-demo.html", query: "&fog=1&shafts=0&fogres=full", backend: "webgl2", base: "gl.lit", feature: "fog, no shadows in it (48 steps)" },
+    { id: "gl.shafts", page: "lights-demo.html", query: "&fog=1&spots=0&fogres=full", backend: "webgl2", base: "gl.fog", feature: "the moon's shafts (a cascade lookup a step)" },
+    { id: "gl.beams", page: "lights-demo.html", query: "&fog=1&fogres=full", backend: "webgl2", base: "gl.shafts", feature: "two spot lights' beams (each a lookup a step)" },
     { id: "gl.half", page: "lights-demo.html", query: "&fog=1&fogres=half", backend: "webgl2", base: "gl.beams", feature: "the same fog at HALF resolution on WebGL2 (2026-11-29; x base under 1: the saving)" },
     { id: "gpu.lit", page: "lights-gpu.html", query: "", backend: "webgpu", base: null, feature: "clustered lights, shadow atlas, sun cascades, cookie" },
     { id: "gpu.soft", page: "lights-gpu.html", query: "&soft=1", backend: "webgpu", base: "gpu.lit", feature: "soft shadows (PCSS, 16 + 16 taps)" },
-    { id: "gpu.fog", page: "lights-gpu.html", query: "&fog=1&shafts=0", backend: "webgpu", base: "gpu.lit", feature: "fog, no shadows in it (48 steps)" },
-    { id: "gpu.shafts", page: "lights-gpu.html", query: "&fog=1&spots=0", backend: "webgpu", base: "gpu.fog", feature: "the moon's shafts (a cascade lookup a step)" },
-    { id: "gpu.beams", page: "lights-gpu.html", query: "&fog=1", backend: "webgpu", base: "gpu.shafts", feature: "two spot lights' beams (each a lookup a step)" },
+    { id: "gpu.fog", page: "lights-gpu.html", query: "&fog=1&shafts=0&fogres=full", backend: "webgpu", base: "gpu.lit", feature: "fog, no shadows in it (48 steps)" },
+    { id: "gpu.shafts", page: "lights-gpu.html", query: "&fog=1&spots=0&fogres=full", backend: "webgpu", base: "gpu.fog", feature: "the moon's shafts (a cascade lookup a step)" },
+    { id: "gpu.beams", page: "lights-gpu.html", query: "&fog=1&fogres=full", backend: "webgpu", base: "gpu.shafts", feature: "two spot lights' beams (each a lookup a step)" },
     { id: "gpu.half", page: "lights-gpu.html", query: "&fog=1&fogres=half", backend: "webgpu", base: "gpu.beams", feature: "the same fog, shafts and beams marched at HALF resolution, upsampled by depth (x base under 1: the saving)" },
     { id: "flight.lit", page: "flight-gpu.html", query: "&lights=1", backend: "webgpu", base: null, feature: "the flight page lit: shots and flashes as clustered lights, sun cascades" },
-    { id: "flight.fog", page: "flight-gpu.html", query: "&lights=1&fog=1&shafts=0", backend: "webgpu", base: "flight.lit", feature: "its haze (16 steps)" },
-    { id: "flight.shafts", page: "flight-gpu.html", query: "&lights=1&fog=1&glow=0", backend: "webgpu", base: "flight.fog", feature: "the sun's shafts between the ships" },
-    { id: "flight.glow", page: "flight-gpu.html", query: "&lights=1&fog=1", backend: "webgpu", base: "flight.shafts", feature: "the flashes and shots glowing in the haze (up to 16 lights a step)" },
+    { id: "flight.fog", page: "flight-gpu.html", query: "&lights=1&fog=1&shafts=0&fogres=full", backend: "webgpu", base: "flight.lit", feature: "its haze (16 steps)" },
+    { id: "flight.shafts", page: "flight-gpu.html", query: "&lights=1&fog=1&glow=0&fogres=full", backend: "webgpu", base: "flight.fog", feature: "the sun's shafts between the ships" },
+    { id: "flight.glow", page: "flight-gpu.html", query: "&lights=1&fog=1&fogres=full", backend: "webgpu", base: "flight.shafts", feature: "the flashes and shots glowing in the haze (up to 16 lights a step)" },
     { id: "sea.plain", page: "ocean-default.html", query: "", backend: "webgl2", base: null, feature: "the physics sea as it always was (one pass, no engine lighting)" },
     { id: "sea.lit", page: "ocean-default.html", query: "&lights=1", backend: "webgl2", base: "sea.plain", feature: "the sea lit: buoy lamps, three searchlights, sun cascades" },
-    { id: "sea.fog", page: "ocean-default.html", query: "&lights=1&fog=1&shafts=0", backend: "webgl2", base: "sea.lit", feature: "sea-level haze (48 steps)" },
-    { id: "sea.shafts", page: "ocean-default.html", query: "&lights=1&fog=1&beams=0&glow=0", backend: "webgl2", base: "sea.fog", feature: "the sun's shafts in it" },
-    { id: "sea.beams", page: "ocean-default.html", query: "&lights=1&fog=1&glow=0", backend: "webgl2", base: "sea.shafts", feature: "the three searchlights' beams" },
-    { id: "sea.glow", page: "ocean-default.html", query: "&lights=1&fog=1", backend: "webgl2", base: "sea.beams", feature: "the five lamps' halos" },
+    { id: "sea.fog", page: "ocean-default.html", query: "&lights=1&fog=1&shafts=0&fogres=full", backend: "webgl2", base: "sea.lit", feature: "sea-level haze (48 steps)" },
+    { id: "sea.shafts", page: "ocean-default.html", query: "&lights=1&fog=1&beams=0&glow=0&fogres=full", backend: "webgl2", base: "sea.fog", feature: "the sun's shafts in it" },
+    { id: "sea.beams", page: "ocean-default.html", query: "&lights=1&fog=1&glow=0&fogres=full", backend: "webgl2", base: "sea.shafts", feature: "the three searchlights' beams" },
+    { id: "sea.glow", page: "ocean-default.html", query: "&lights=1&fog=1&fogres=full", backend: "webgl2", base: "sea.beams", feature: "the five lamps' halos" },
 ]);
 export const STATE_VAR = Object.freeze({ "lights-demo.html": "__lights", "lights-gpu.html": "__lightsGpu", "flight-gpu.html": "__flightLights", "ocean-default.html": "__ocean" });
 export const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|warp|software/i;
@@ -119,9 +123,11 @@ async function timeOne(browser, port, c, { seconds, size }) {
             const glName = gl ? (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null;
             const keys = [...new Set(seen.flatMap((x) => Object.keys(x.v)))];
             const gpu = seen.length ? Object.fromEntries(keys.map((k) => { const v = seen.map((x) => x.v[k]).filter((n) => typeof n === "number"); return [k, v.reduce((a, b) => a + b, 0) / v.length]; })) : null;
-            return { gpu, samples: seen.length, timer: s.gpuTimer || (g ? g.state : "none"), adapter: s.adapter || glName, software: s.software ?? null, frameMs: frames > 0 ? dt / frames : null, frames };
+            return { gpu, samples: seen.length, timer: s.gpuTimer || (g ? g.state : "none"), adapter: s.adapter || glName, software: s.software ?? null, frameMs: frames > 0 ? dt / frames : null, frames, fogResolution: s.fogResolution ?? s.lit?.fogResolution ?? null };
         }, { v: sv, ms: seconds * 1000 });
         if (errors.length && !r.error) r.error = errors[0];
+        const asked = /fogres=(half|full)/.exec(c.query)?.[1];
+        if (asked && r.fogResolution && r.fogResolution !== asked && !r.error) r.error = `asked for fogres=${asked}, the page used ${r.fogResolution}`;
         return r;
     } catch (e) { return { error: e.message.split("\n")[0] }; }
     finally { await page.close(); }
