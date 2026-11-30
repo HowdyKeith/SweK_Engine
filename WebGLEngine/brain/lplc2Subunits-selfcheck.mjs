@@ -30,6 +30,11 @@
 //   V4 THE SPEED without its 45 degree clause 1 | V5 NOT THE SPEED against the disc 1 | V6 the speed guard removed | V7 --read before the file exists 1. FIRST PASS: V3 went 0 red (no row ran
 //   edgeDirectionShare) and V6 gave NO VERDICT (the row asked for speed 0, which without the guard means endless frames: the gate hung past the harness's limit); edgeDirectionShare takes an injected
 //   model and a row counts its frames (700 at 10, 450 at 20), and the guard's row asks for -1; then V3 and V6 1 red each.
+// 2026-11-30 -- PART 34 (section 19 and section 10's round 34 row): 16 mutants of lplc2Subunits.mjs, red by name (final pass): Z1 a 2 degree band 3 | Z2 the band's edge excluded 1 | Z3 behind and ahead swapped 4 |
+//   Z4 the disc's distance signed the wrong way 2 | Z5 every frame counted 3 | Z6 every zone into the angle bins 1 | Z7 the radial part read as tangential 4 | Z8 the edge's phase left out 1 | Z9 the edge scored
+//   everywhere 1 | Z10 the edge at 20 degrees/s 2 | Z11 BEHIND at 1.5 times 1 | Z12 AT without its share test 1 | Z13 AT at 0.4 2 | Z14 the directions shifted 1 | Z15 T along theta 1 | Z16 the 25-65 mean's bins 1.
+//   Z15 AND Z16 WENT 0 RED FIRST (the edge fixture moved equally along x and y; the AT bins had only 0 and 9 filled); both fixtures were changed. NOT GATED, said plainly: round 34's --read check that the zones
+//   add to Part 31's committed totals (it runs on the committed files only, at the read), and its refusal of a second --write while no file exists yet.
 // 2026-11-29 -- PART 30 (section 17 and section 10's round 30 rows): 8 mutants, EVERY ONE RED BY NAME on the first pass: U1 the radius tags a frame late 1 | U2 the last bin without 30 1 | U3 the radial part
 //   summed as T 1 | U4 T as the plain component 1 | U5 every frame into the first bin 1 | U6 the halving not required 1 | U7 the rise allowance 20 % 1 | U8 --read before the file exists 1. Before the pass two
 //   rows were found to test less than they said (the sums recomputed in the gate; the bin assignment untested); radiusProfile takes an injected model for the gate and the row feeds it known maps.
@@ -249,6 +254,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex32 = fs.existsSync(path.join(ENG, "brain", "lplc2StraightEdgeSlow.json")), dry32 = run("--round", "32"), again32 = ex32 ? run("--round", "32", "--write") : run("--round", "32", "--read");
     ok("round 32 (the speed check): the dry run names brain/lplc2StraightEdgeSlow.json; " + (ex32 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry32.status === 0 && /lplc2StraightEdgeSlow\.json/.test(dry32.stdout)
         && again32.status === 2 && (ex32 ? /REFUSED/.test(again32.stderr) : /does not exist/.test(again32.stderr)), J([dry32.status, again32.status]));
+    const ex34 = fs.existsSync(path.join(ENG, "brain", "lplc2ZoneCheck.json")), dry34 = run("--round", "34"), again34 = ex34 ? run("--round", "34", "--write") : run("--round", "34", "--read");
+    ok("round 34 (the zone check): the dry run names brain/lplc2ZoneCheck.json; " + (ex34 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry34.status === 0 && /lplc2ZoneCheck\.json/.test(dry34.stdout)
+        && again34.status === 2 && (ex34 ? /REFUSED/.test(again34.stderr) : /does not exist/.test(again34.stderr)), J([dry34.status, again34.status]));
     const ex30 = fs.existsSync(path.join(ENG, "brain", "lplc2RadiusProfile.json")), dry30 = run("--round", "30"), again30 = ex30 ? run("--round", "30", "--write") : run("--round", "30", "--read");
     ok("round 30 (the radius check): the dry run names brain/lplc2RadiusProfile.json; " + (ex30 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry30.status === 0 && /lplc2RadiusProfile\.json/.test(dry30.stdout)
         && again30.status === 2 && (ex30 ? /REFUSED/.test(again30.stderr) : /does not exist/.test(again30.stderr)), J([dry30.status, again30.status]));
@@ -459,6 +467,44 @@ guarded("section 18", () => {
     const sp = L.readSpeed(byTheta(0.13, 0.08), disc, fast20), zero45 = L.readSpeed(byTheta(0.13, 0.07), disc, fast20), not = L.readSpeed(byTheta(0.05, 0.05), disc, fast20), part = L.readSpeed(byTheta(0.07, 0.07), disc, fast20);   // the 25-65 mean includes the 45 degree value: (8 x 0.13 + 0.08) / 9 = 0.124, past 0.75 x 0.16; 0.05 under 1.5 x 0.0356; 0.07 between
     ok("!! readSpeed: THE SPEED needs the 25-65 mean at 0.75 of the disc's AND the 45 degree share at half the disc's; NOT THE SPEED needs the mean at 1.5 times the 20 degrees/s edge's or less; else IN PART",
         sp.reading === "THE SPEED" && zero45.reading !== "THE SPEED" && not.reading === "NOT THE SPEED" && part.reading === "IN PART" && Math.abs(sp.fastMid - 0.04 * 8 / 9) < 1e-12, [sp.reading, zero45.reading, not.reading, part.reading].join(" / "));
+});
+
+sec("19. PART 34 (the zone check): the zones, the sums, the reading (no registered stimulus run through layer 1)");
+guarded("section 19", () => {
+    ok("the check as written first: a 1.5 degree band; the straight edge at 25, 30, ..., 65 degrees and 10 degrees/s; BEHIND at half the tangential energy and twice the AT share; AT at half and 0.75 of the overall share",
+        L.ZONE.band === 1.5 && J(L.ZONE.thetas) === J([25, 30, 35, 40, 45, 50, 55, 60, 65]) && L.ZONE.speed === 10 && L.ZONE.behindPart === 0.5 && L.ZONE.behindRatio === 2 && L.ZONE.atPart === 0.5 && L.ZONE.atShare === 0.75 && J(L.ZONES) === J(["at", "behind", "ahead"]));
+    ok("!! zoneOf: within the band either side (1.5 included) is AT; past it on the dark side BEHIND, on the bright side AHEAD", L.zoneOf(0) === 0 && L.zoneOf(1.5) === 0 && L.zoneOf(-1.5) === 0 && L.zoneOf(-1.51) === 1 && L.zoneOf(1.51) === 2 && L.zoneOf(-20) === 1 && L.zoneOf(3, 4) === 0);
+    // two pixels: (21.5, -0.5), rr 21.51, angle bin 0; (15.5, 15.5), rr 21.92, angle bin 9. Unit maps: radial (T 0) or turned 45 degrees (T = |m| / 2)
+    const n = 8100, i1 = 90 * 44 + 66, i2 = 90 * 60 + 60, idx = [i1, i2], rad = [new Float64Array(n), new Float64Array(n)], obl = [new Float64Array(n), new Float64Array(n)];
+    for (const i of idx) { const x = (i % 90) - 44.5, y = Math.floor(i / 90) - 44.5, r = Math.hypot(x, y); rad[0][i] = x / r; rad[1][i] = y / r; obl[0][i] = (x - y) / r / Math.SQRT2; obl[1][i] = (y + x) / r / Math.SQRT2; }
+    const seq = (list) => { let k = 0; return { step: () => ({ maps: list[Math.min(k++, list.length - 1)] }) }; }, R = (o) => ({ dh: o[0], dv: o[1] });
+    const radii = [21, 21, 30, 10, 2.5], list = [R(rad), R(obl), R(obl), R(rad), R(obl)];
+    const z = L.discZones([0, 1, 2, 3, 4], (k) => radii[k], idx, seq(list)), p = L.radiusProfile([0, 1, 2, 3, 4], (k) => radii[k], idx, seq(list));
+    ok("!! discZones PUTS EACH PIXEL IN ITS ZONE BY rr - R: at R 21 both pixels are AT (a radial frame, then a turned one: E 4, T 1), at R 30 BEHIND (E 2, T 1), at R 10 AHEAD (E 2, T 0); a frame at radius 2.5 is not counted",
+        [1, 1, 0].every((t, k) => Math.abs(z.T[k] - t) < 1e-12) && J(z.E) === J([4, 2, 2]), J({ T: z.T, E: z.E }));
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    ok("!! THE ZONES ADD TO PART 31'S SUMS: on the same frames and pixels radiusProfile's T and E are the zones' totals (the full run's read checks this on the committed files)", Math.abs(sum(z.T) - sum(p.T)) < 1e-12 && Math.abs(sum(z.E) - sum(p.E)) < 1e-12 && sum(p.E) === 8, J({ zones: [sum(z.T), sum(z.E)], p31: [sum(p.T), sum(p.E)] }));
+    ok("!! only the AT zone goes into the angle bins, by the pixel's angle: bin 0 (the near-axis pixel) and bin 9 (the diagonal one) each E 2, T 0.5; every other bin empty", z.atBins.E[0] === 2 && Math.abs(z.atBins.T[0] - 0.5) < 1e-12 && z.atBins.E[9] === 2 && Math.abs(z.atBins.T[9] - 0.5) < 1e-12
+        && z.atBins.E.every((e, b) => b === 0 || b === 9 || e === 0), J(z.atBins));
+    // the straight edge: one pixel (0.5, -0.5) moving (1, 0.5) (|m| sqrt 1.25; across theta 0 it is 0.5, along it 1 -- unequal, so T across and T along differ: Z15 went 0 red on equal parts); phase 0.25, so its signed distance is 0.25 - s
+    const ia = 90 * 44 + 45, mx = [new Float64Array(n), new Float64Array(n)]; mx[0][ia] = 1; mx[1][ia] = 0.5;
+    const fixed = { step: () => ({ maps: { dh: mx[0], dv: mx[1] } }) }, ez = L.edgeZones(0, 0.25, { model: fixed }), dd = L.isoStimulus("edge", 0, 0.25, { speed: 10 }).d.filter((s) => s !== null && Math.abs(s) <= L.ISOTROPY.scoreWithin);
+    const want = [dd.filter((s) => Math.abs(0.25 - s) <= 1.5).length, dd.filter((s) => 0.25 - s < -1.5).length, dd.filter((s) => 0.25 - s > 1.5).length];
+    ok("!! edgeZones scores the frames within 15 degrees and puts the pixel BEHIND once the edge has passed it (its dark side), AT within 1.5, AHEAD before; T across theta (0.25 / sqrt 1.25 a frame); at 10 degrees/s by default",
+        want.every((w, k) => Math.abs(ez.E[k] - w * Math.sqrt(1.25)) < 1e-9) && want[0] > 25 && want[1] > 120 && want[2] > 120 && Math.abs(ez.T[1] - (want[1] * 0.25) / Math.sqrt(1.25)) < 1e-9 && dd.length === 301, J({ E: ez.E, want, scored: dd.length }));
+    const counter = () => { let k = 0; return { model: { step: () => { k++; return { maps: null }; } }, steps: () => k }; }, c = counter(); L.edgeZones(30, 0, { model: c.model });
+    ok("edgeZones steps the 10 degrees/s edge's 700 frames", c.steps() === 700, String(c.steps()));
+    const rz = (T, E) => L.readZones({ T, E }).reading;
+    ok("!! readZones: BEHIND THE EDGE needs half the tangential energy behind AND twice the AT share; AT THE EDGE half at the edge AND 0.75 of the overall share; else SPREAD; half exactly counts",
+        rz([1, 3, 0], [10, 10, 1]) === "BEHIND THE EDGE" && rz([2, 3, 0], [10, 10, 1]) === "SPREAD" && rz([3, 1, 0], [20, 5, 1]) === "AT THE EDGE" && rz([3, 2.9, 0], [100, 1, 0]) === "SPREAD" && rz([3, 2.9, 0], [100, 100, 1]) === "AT THE EDGE"
+        && rz([1, 1, 0], [10, 1, 0]) === "BEHIND THE EDGE" && rz([0, 0, 0], [0, 0, 0]) === "SPREAD", [rz([1, 3, 0], [10, 10, 1]), rz([2, 3, 0], [10, 10, 1]), rz([3, 1, 0], [20, 5, 1]), rz([3, 2.9, 0], [100, 1, 0])].join(" / "));
+    const v = L.readZones(z, { T: [1, 0, 0], E: [2, 0, 0] });
+    ok("readZones reports each zone's share, its parts of T and E, the overall share, the AT bins' 25-65 mean, and the edge's split beside it", Math.abs(v.disc.overall - 0.25) < 1e-12 && J(v.disc.partE) === J([0.5, 0.25, 0.25]) && J(v.disc.partT) === J([0.5, 0.5, 0])
+        && Math.abs(v.disc.share[0] - 0.25) < 1e-12 && Math.abs(v.atBin[9] - 0.25) < 1e-12 && Math.abs(v.atMid - 0.25 / 8) < 1e-12 && v.edge.share[0] === 0.5 && L.readZones({ T: [0, 0, 0], E: [0, 0, 0] }).atBin === null);
+    const binsAt = (b, t) => { const T = new Array(18).fill(0), E = new Array(18).fill(0); for (const [k, x] of b.map((k, j) => [k, t[j]])) { T[k] = x; E[k] = 1; } return { T, E }; }, w = L.readZones({ T: [1, 0, 0], E: [1, 0, 0], atBins: binsAt([4, 12], [1, 0.5]) });
+    ok("!! the AT zone's 25-65 mean is over bins 25-30 to 60-65 (5 to 12): a share in bin 20-25 is left out, one in 60-65 counted (Z16 went 0 red when only bins 0 and 9 were filled)", Math.abs(w.atMid - 0.5 / 8) < 1e-12, String(w.atMid));
+    const still = Array.from({ length: 20 }, () => L.draw(() => false)), sz = L.discZones(still, () => 12);
+    ok("discZones over still frames, through layer 1, reads nothing", sz.T.every((x) => x === 0) && sz.E.every((x) => x === 0));
 });
 
 finished = true;

@@ -14,8 +14,8 @@ import * as L from "../../brain/lplc2Subunits.mjs";
 //   Part 9's shape at the same calibration reported beside it. --round 15 --read reads the committed file once: the r = 0 check against lplc2OrientedRun.json, then the verdict. It writes nothing.
 const cli = parseOrExit("takeLplc2Subunits", { values: { "--round": "string" }, flags: ["--write", "--read"] });
 const round = cli.values["--round"] || "5";
-if (!["5", "7", "9", "15", "17", "19", "22", "24", "26", "28", "30", "32"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15, 17, 19, 22, 24, 26, 28, 30 or 32, got ${JSON.stringify(round)}`); process.exit(2); }
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "32" ? "lplc2StraightEdgeSlow.json" : round === "30" ? "lplc2RadiusProfile.json" : round === "28" ? "lplc2StraightEdge.json" : round === "26" ? "lplc2TangentialProfile.json" : round === "24" ? "lplc2TangentialRun.json" : round === "22" ? "lplc2OffAxisRun.json" : round === "19" ? "lplc2OpposingRun.json" : round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
+if (!["5", "7", "9", "15", "17", "19", "22", "24", "26", "28", "30", "32", "34"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15, 17, 19, 22, 24, 26, 28, 30, 32 or 34, got ${JSON.stringify(round)}`); process.exit(2); }
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "34" ? "lplc2ZoneCheck.json" : round === "32" ? "lplc2StraightEdgeSlow.json" : round === "30" ? "lplc2RadiusProfile.json" : round === "28" ? "lplc2StraightEdge.json" : round === "26" ? "lplc2TangentialProfile.json" : round === "24" ? "lplc2TangentialRun.json" : round === "22" ? "lplc2OffAxisRun.json" : round === "19" ? "lplc2OpposingRun.json" : round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
 const rel = (f) => path.relative(ENG, f).replace(/\\/g, "/"), rName = (r) => (r === 0 ? "0" : r === 1 / 16 ? "1/16" : r === 2 / 3 ? "2/3" : String(r));
 // 2026-11-29 -- --round 17: Part 17's layer 1 isotropy check (a reported check, its method written first) to brain/lplc2IsotropyRun.json, refused if that file exists; --round 17 --read reads it once
 //   against the threshold Part 17 computed from Part 16's file (k < 1.021: P8 stands on the cell; above: it rests on layer 1).
@@ -35,6 +35,20 @@ const TAN_WEIGHTS = [0, 1, 1 / 16, 2 / 3];
 // 2026-11-29 -- --round 30: Part 30's radius check (a reported check, its method written first) to brain/lplc2RadiusProfile.json, refused if it exists; --round 30 --read reads it once.
 // 2026-11-29 -- --round 32: Part 32's speed check (the straight edge at 10 degrees/s; a reported check, its method written first) to brain/lplc2StraightEdgeSlow.json, refused if it exists; --round 32 --read
 //   reads it once against Part 27's disc and Part 28's 20 degrees/s edge.
+// 2026-11-30 -- --round 34: Part 34's zone check (a reported check, its method written first) to brain/lplc2ZoneCheck.json, refused if it exists; --round 34 --read reads it once, first checking that the
+//   disc's three zones add to Part 31's committed totals (brain/lplc2RadiusProfile.json: the same frames, the same pixels).
+if (round === "34" && cli.flags.has("--read")) {
+    if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 34 --write and commit it first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8")), p31 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2RadiusProfile.json"), "utf8")).S7, sum = (a) => a.reduce((x, y) => x + y, 0);
+    const okT = Math.abs(sum(run.disc.T) - sum(p31.T)) <= 1e-9 * sum(p31.T), okE = Math.abs(sum(run.disc.E) - sum(p31.E)) <= 1e-9 * sum(p31.E);
+    console.log(`[takeLplc2Subunits] PART 34: the disc's zones add to Part 31's totals: T ${okT ? "YES" : "NO"}, E ${okE ? "YES" : "NO"}`);
+    if (!okT || !okE) { console.error("[takeLplc2Subunits] NOT READ: the zones do not add to Part 31's totals"); process.exit(1); }
+    const v = L.readZones(run.disc, run.edge), f = (x) => x.toFixed(4);
+    for (const [name, z] of [["disc", v.disc], ["straight edge (10 degrees/s, 25-65)", v.edge]]) console.log(`  ${name}: overall share ${f(z.overall)}; ` + L.ZONES.map((n, k) => `${n} share ${f(z.share[k])}, part of T ${f(z.partT[k])}, part of E ${f(z.partE[k])}`).join("; "));
+    console.log(`  the disc's AT zone by angle: ` + v.atBin.map((x, b) => `${5 * b}-${5 * b + 5} ${x.toFixed(3)}`).join(", ") + `; its 25-65 mean ${f(v.atMid)} (the straight edge's AT share ${f(v.edge.share[0])})`);
+    console.log(`[takeLplc2Subunits] READING: ${v.reading}`);
+    process.exit(0);
+}
 if (round === "32" && cli.flags.has("--read")) {
     if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 32 --write and commit it first`); process.exit(2); }
     const run = JSON.parse(fs.readFileSync(out, "utf8")), disc = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2TangentialProfile.json"), "utf8")).S7, fast = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2StraightEdge.json"), "utf8")).byTheta;
@@ -137,6 +151,13 @@ if (round === "15" && cli.flags.has("--read")) {
     process.exit(0);
 }
 if (!cli.flags.has("--write")) { console.log(`[takeLplc2Subunits] round ${round}: would run ${(round === "5" ? L.STIMULI : L.STIMULI7).length} stimuli and write ${path.relative(ENG, out).replace(/\\/g, "/")}; pass --write to run (once: the round is registered)`); process.exit(0); }
+if (round === "34") {
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the check is run once`); process.exit(2); }
+    const disc = L.discZones(L.stimulus("S7").frames, L.S7_RADIUS), edge = { T: [0, 0, 0], E: [0, 0, 0] };
+    for (const t of L.ZONE.thetas) for (const ph of L.ISOTROPY.phases) { const r = L.edgeZones(t, ph); for (let z = 0; z < 3; z++) { edge.T[z] += r.T[z]; edge.E[z] += r.E[z]; } }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 34", zone: L.ZONE, zones: L.ZONES, phases: L.ISOTROPY.phases, frame: L.FRAME, disc, edge }, null, 1) + "\n");
+    console.log(`[takeLplc2Subunits] wrote ${rel(out)} -- commit it before reading it (--round 34 --read)`); process.exit(0);
+}
 if (round === "32") {
     if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the check is run once`); process.exit(2); }
     const byTheta = {};

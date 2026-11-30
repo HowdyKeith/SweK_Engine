@@ -386,3 +386,47 @@ export function readSpeed(slowByTheta, disc, fastByTheta) {
     const likeDisc = slow.edgeMid >= SPEED_CHECK.likeDisc * slow.discMid && slow.edge45 >= SPEED_CHECK.at45 * slow.disc45, notSpeed = slow.edgeMid <= SPEED_CHECK.notSpeed * fast.edgeMid;
     return { slow: slow.edge, slowMid: slow.edgeMid, slow45: slow.edge45, fastMid: fast.edgeMid, discMid: slow.discMid, disc45: slow.disc45, reading: likeDisc ? "THE SPEED" : notSpeed ? "NOT THE SPEED" : "IN PART" };
 }
+
+/** PART 34 (the zone check, registered first): the band either side of the moving edge (degrees), the straight edge's directions and speed, and the reading's lines. */
+export const ZONE = Object.freeze({ band: 1.5, thetas: Object.freeze([25, 30, 35, 40, 45, 50, 55, 60, 65]), speed: 10, behindPart: 0.5, behindRatio: 2, atPart: 0.5, atShare: 0.75 });
+export const ZONES = Object.freeze(["at", "behind", "ahead"]);
+/** A pixel's zone from its signed distance to the edge (negative: behind, on the dark side): 0 AT (|d| at most the band), 1 BEHIND, 2 AHEAD. */
+export const zoneOf = (d, band = ZONE.band) => (Math.abs(d) <= band ? 0 : d < 0 ? 1 : 2);
+/** S7's frames through layer 1 on Part 31's frames (radius 5 to 30), every pixel of `idx` once, its tangential sums (as radiusProfile reads them) into its zone by rr - R; the AT zone also by Part 27's angle bins.
+ *  Returns { T [3], E [3], atBins { T [18], E [18] } }. */
+export function discZones(frames, radiusOf, idx = fieldMask().idx, model = null) {   // `model` (an object with step(frame) -> { maps }) only for the gate: the check runs layer 1
+    const m = model || FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
+    const acc = { T: [0, 0, 0], E: [0, 0, 0], atBins: { T: new Array(PROFILE_BINS).fill(0), E: new Array(PROFILE_BINS).fill(0) } };
+    for (let k = 0; k < frames.length; k++) {
+        const r = m.step(frames[k]), R = radiusOf(k); if (!r.maps || radiusBin(R) === null) continue;
+        for (const i of idx) {
+            const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, rr = Math.hypot(x, y), mm = Math.hypot(r.maps.dh[i], r.maps.dv[i]); if (!(mm > 0 && rr > 0)) continue;
+            const ct = (r.maps.dv[i] * x - r.maps.dh[i] * y) / rr, t = (ct * ct) / mm, z = zoneOf(rr - R);
+            acc.T[z] += t; acc.E[z] += mm;
+            if (z === 0) { const b = angleBin(x, y); acc.atBins.T[b] += t; acc.atBins.E[b] += mm; }
+        }
+    }
+    return acc;
+}
+/** Part 32's straight edge at theta and a phase, scored as edgeDirectionShare (frames within ISOTROPY.scoreWithin, the field, T across theta), each pixel into its zone by its signed distance from the edge's
+ *  line ((x - phase) cos theta + y sin theta - s; the dark side negative). Returns { T [3], E [3] }. */
+export function edgeZones(theta, phase = 0, { speed = ZONE.speed, model = null } = {}) {   // `model` only for the gate
+    const { frames, d } = isoStimulus("edge", theta, phase, { speed }), field = fieldMask().idx, acc = { T: [0, 0, 0], E: [0, 0, 0] }, a = (theta * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
+    const m = model || FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
+    for (let k = 0; k < frames.length; k++) {
+        const r = m.step(frames[k]); if (!r.maps || d[k] === null || Math.abs(d[k]) > ISOTROPY.scoreWithin) continue;
+        for (const i of field) {
+            const mm = Math.hypot(r.maps.dh[i], r.maps.dv[i]); if (!(mm > 0)) continue;
+            const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, c = r.maps.dv[i] * ux - r.maps.dh[i] * uy, z = zoneOf((x - phase) * ux + y * uy - d[k]);
+            acc.T[z] += (c * c) / mm; acc.E[z] += mm;
+        }
+    }
+    return acc;
+}
+/** PART 34'S READING on the disc's zones (and the straight edge's, { T [3], E [3] } summed, reported): each zone's share, its part of T and of E, the overall share, the AT zone's 25-65 mean by angle bin, and the reading. */
+export function readZones(disc, edge = null) {
+    const sum = (a) => a.reduce((x, y) => x + y, 0), split = (z) => { const T = sum(z.T), E = sum(z.E); return { share: z.T.map((t, k) => (z.E[k] > 0 ? t / z.E[k] : 0)), partT: z.T.map((t) => (T > 0 ? t / T : 0)), partE: z.E.map((e) => (E > 0 ? e / E : 0)), overall: E > 0 ? T / E : 0, T, E }; };
+    const d = split(disc), atBin = disc.atBins ? disc.atBins.T.map((t, b) => (disc.atBins.E[b] > 0 ? t / disc.atBins.E[b] : 0)) : null, atMid = atBin ? [5, 6, 7, 8, 9, 10, 11, 12].reduce((x, b) => x + atBin[b], 0) / 8 : null;
+    const behind = d.partT[1] >= ZONE.behindPart && d.share[1] >= ZONE.behindRatio * d.share[0], at = d.partT[0] >= ZONE.atPart && d.share[0] >= ZONE.atShare * d.overall;
+    return { disc: d, edge: edge ? split(edge) : null, atBin, atMid, reading: behind ? "BEHIND THE EDGE" : at ? "AT THE EDGE" : "SPREAD" };
+}
