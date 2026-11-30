@@ -4260,10 +4260,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-faster-fighter-class",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE (docs/BOMBER-FASTER-FIGHTER.md): brain/bomberFight.mjs's fighterClass 'jet' (jetFight's jet, the layout x 3.1 and x 140/45; the trainer the default, to the bit), dogfightArena's rounds living as their own gun says, and the scale sweep (240 fights, seeds 101-108, method first, read once): in the stern attack the JET REACHES the bomber at every scale 2-8 (8/8; from scale 3 it shoots it down 8/8), the TRAINER DOES NOT at any (0/8, scale 2 included -- and 0 hits on the gate's own seeds 1-4 too, before this round). The default scale stays 2. WAS: Read after v4928: still open, and the note's claim that it is 'named in the backlog' was false until this entry. physics/mechanics/bomber.mjs l.11 defers a faster fighter class so DEFAULT_SCALE (still 2) can go above 2.",
+        how: "Done: the class, the arena's round life, brain/bomberFight-selfcheck.mjs section 7 (13 mutants, all red), tools/ship/bomberScaleSweepCmd.mjs and brain/rig-results/bomber-scale-sweep.json.",
+        why: "The bomber's scale was capped by a fighter class that did not exist.",
+    },
+    {
+        id: "bomber-trainer-stern-no-hit",
         blocker: "OPEN",
-        what: "Read after v4928: still open, and the note's claim that it is 'named in the backlog' was false until this entry. physics/mechanics/bomber.mjs l.11 defers a faster fighter class so DEFAULT_SCALE (still 2) can go above 2.",
-        how: "Add the faster fighter class, then re-run the bomber's scale sweep above 2.",
-        why: "The bomber's scale is capped by a fighter class that does not exist.",
+        what: "Found 2026-11-30 by the scale sweep (docs/BOMBER-FASTER-FIGHTER.md): trainer fighters attacking from astern land NO hit on the bomber at any scale, scale 2 (the default) included -- 0 of 8 sweep fights and 0 of the gate's own 4 (seeds 1-4, as pinned before). They are shot down or fly into the ground. physics/mechanics/bomber.mjs's header chose scale 2 so a trainer could close from behind; it can close, and measured it never scores.",
+        how: "Fly one stern fight and log, per fighter, the range, the closing speed and fireControl's answer over time (does it ever get a firing solution inside 450 m, and how long it lives once inside the gunners' reach); then say whether it is the guidance (dogfightTask.pursuit's lead against a 43 m/s target from 4 m/s faster), the gunners, or the trigger's aim radius.",
+        why: "The default fight's most natural attack does nothing, and nothing said so.",
+    },
+    {
+        id: "bomber-default-scale",
+        blocker: "OPEN",
+        what: "The bomber's default scale stays 2 after the faster fighter class (docs/BOMBER-FASTER-FIGHTER.md). Jets reach the bomber at every scale and kill it from astern from scale 3; trainers never hit from astern. A page choice of fighter class, and the default scale that goes with it, is a decision, not a measurement.",
+        how: "Offer the page a fighter-class choice (bomber.html); if the default scale moves (4 is the B-29's own span), re-fit the model swap's hull box and the page gates' goldens to it, saying why in each.",
+        why: "Which fight a person sees first.",
     },
     {
         id: "conductor-fresnel-wiring",
