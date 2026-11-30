@@ -35,6 +35,11 @@
 //   everywhere 1 | Z10 the edge at 20 degrees/s 2 | Z11 BEHIND at 1.5 times 1 | Z12 AT without its share test 1 | Z13 AT at 0.4 2 | Z14 the directions shifted 1 | Z15 T along theta 1 | Z16 the 25-65 mean's bins 1.
 //   Z15 AND Z16 WENT 0 RED FIRST (the edge fixture moved equally along x and y; the AT bins had only 0 and 9 filled); both fixtures were changed. NOT GATED, said plainly: round 34's --read check that the zones
 //   add to Part 31's committed totals (it runs on the committed files only, at the read), and its refusal of a second --write while no file exists yet.
+// 2026-11-30 -- PART 36 (section 20 and section 10's round 36 row): 14 mutants of lplc2Subunits.mjs, red by name (final pass): D1 the diamond drawn at h 1 | D2 a square of the same area 1 | D3 growing at 20 degrees/s 1 |
+//   D4 every frame counted 1 | D5 the zone by the radius 2 | D6 T along the normal 2 | D7 one normal for every quadrant 2 | D8 every zone into the bins 1 | D9 the radial report across the normal 1 | D10 the shape
+//   line at 0.6 1 | D11 the 40-50 test dropped 1 | D12 closed at 0.6 2 | D13 the 40-50 bins wrong 2 | D14 the 25-65 bins wrong 2. D2 WENT 0 RED FIRST (a square of half-width h has the diamond's area and
+//   symmetries); a row on two corner pixels was added. FIRST RUN (the gate's own error): a row expected the off-diagonal pixel's radial reading above 1.2 over a normal and an edge-wise frame, which add to
+//   exactly 1 (two perpendicular unit maps); it has its own two-frame fixture now.
 // 2026-11-29 -- PART 30 (section 17 and section 10's round 30 rows): 8 mutants, EVERY ONE RED BY NAME on the first pass: U1 the radius tags a frame late 1 | U2 the last bin without 30 1 | U3 the radial part
 //   summed as T 1 | U4 T as the plain component 1 | U5 every frame into the first bin 1 | U6 the halving not required 1 | U7 the rise allowance 20 % 1 | U8 --read before the file exists 1. Before the pass two
 //   rows were found to test less than they said (the sums recomputed in the gate; the bin assignment untested); radiusProfile takes an injected model for the gate and the row feeds it known maps.
@@ -254,6 +259,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex32 = fs.existsSync(path.join(ENG, "brain", "lplc2StraightEdgeSlow.json")), dry32 = run("--round", "32"), again32 = ex32 ? run("--round", "32", "--write") : run("--round", "32", "--read");
     ok("round 32 (the speed check): the dry run names brain/lplc2StraightEdgeSlow.json; " + (ex32 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry32.status === 0 && /lplc2StraightEdgeSlow\.json/.test(dry32.stdout)
         && again32.status === 2 && (ex32 ? /REFUSED/.test(again32.stderr) : /does not exist/.test(again32.stderr)), J([dry32.status, again32.status]));
+    const ex36 = fs.existsSync(path.join(ENG, "brain", "lplc2DiamondCheck.json")), dry36 = run("--round", "36"), again36 = ex36 ? run("--round", "36", "--write") : run("--round", "36", "--read");
+    ok("round 36 (the diamond check): the dry run names brain/lplc2DiamondCheck.json; " + (ex36 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry36.status === 0 && /lplc2DiamondCheck\.json/.test(dry36.stdout)
+        && again36.status === 2 && (ex36 ? /REFUSED/.test(again36.stderr) : /does not exist/.test(again36.stderr)), J([dry36.status, again36.status]));
     const ex34 = fs.existsSync(path.join(ENG, "brain", "lplc2ZoneCheck.json")), dry34 = run("--round", "34"), again34 = ex34 ? run("--round", "34", "--write") : run("--round", "34", "--read");
     ok("round 34 (the zone check): the dry run names brain/lplc2ZoneCheck.json; " + (ex34 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry34.status === 0 && /lplc2ZoneCheck\.json/.test(dry34.stdout)
         && again34.status === 2 && (ex34 ? /REFUSED/.test(again34.stderr) : /does not exist/.test(again34.stderr)), J([dry34.status, again34.status]));
@@ -505,6 +513,44 @@ guarded("section 19", () => {
     ok("!! the AT zone's 25-65 mean is over bins 25-30 to 60-65 (5 to 12): a share in bin 20-25 is left out, one in 60-65 counted (Z16 went 0 red when only bins 0 and 9 were filled)", Math.abs(w.atMid - 0.5 / 8) < 1e-12, String(w.atMid));
     const still = Array.from({ length: 20 }, () => L.draw(() => false)), sz = L.discZones(still, () => 12);
     ok("discZones over still frames, through layer 1, reads nothing", sz.T.every((x) => x === 0) && sz.E.every((x) => x === 0));
+});
+
+sec("20. PART 36 (the diamond check): the stimulus, the zones across the edge's normal, the reading (no registered stimulus run through layer 1)");
+guarded("section 20", () => {
+    ok("the check as written first: THE CIRCLE'S SHAPE at half the disc's AT means, ANY CLOSED GROWING EDGE at 0.75", L.DIAMOND.shape === 0.5 && L.DIAMOND.closed === 0.75);
+    const f = L.diamondStimulus().frames, dark = (k) => f[k].data.reduce((a, v) => a + (0.5 - v) / 0.5, 0), h = L.S7_RADIUS;
+    const tr = (fr) => { const o = new Float64Array(8100); for (let y = 0; y < 90; y++) for (let x = 0; x < 90; x++) o[x * 90 + y] = fr.data[y * 90 + x]; return o; }, mir = (fr) => { const o = new Float64Array(8100); for (let y = 0; y < 90; y++) for (let x = 0; x < 90; x++) o[y * 90 + (89 - x)] = fr.data[y * 90 + x]; return o; };
+    const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-12);
+    ok("!! THE DIAMOND: 674 frames as S7's; its dark area is 4 h^2 (h the edge's distance, S7's radius) within a rim of 0.6 px along its 4 sqrt 2 h edge at moving frames; 2.5 held first and 30 last; the same under x <-> y and under x -> -x",
+        f.length === 674 && [200, 300, 400].every((k) => Math.abs(dark(k) - 4 * h(k) ** 2) <= 8 * Math.SQRT2 * h(k) * 0.6) && Math.abs(dark(0) - 25) <= 8 * Math.SQRT2 * 2.5 * 0.6 && Math.abs(dark(673) - 3600) <= 8 * Math.SQRT2 * 30 * 0.6
+        && same(tr(f[350]), f[350].data) && same(mir(f[350]), f[350].data), J([200, 300, 400, 673].map((k) => [h(k).toFixed(1), Math.round(dark(k)), Math.round(4 * h(k) ** 2)])));
+    // a square of half-width h has the same area and symmetries (D2 went 0 red on the row above); the corners tell them apart: at h 20, (25.5, 0.5) is inside the diamond, (17.5, 17.5) outside it
+    const at = (k, x, y) => f[k].data[(y + 44.5) * 90 + (x + 44.5)];
+    ok("!! ...and it is a DIAMOND, not a square: at h 20 the axis pixel (25.5, 0.5) is dark (|x| + |y| 26 under 28.3) and the diagonal pixel (17.5, 17.5) is not (35 over it)", Math.abs(h(374) - 20) < 1e-9 && at(374, 25.5, 0.5) === 0 && at(374, 17.5, 17.5) === 0.5, J([h(374), at(374, 25.5, 0.5), at(374, 17.5, 17.5)]));
+    // two pixels on the edge at h 21.92: A (15.5, 15.5), on the diagonal (normal = radial); B (25.5, -5.5), angle 12.2 degrees (normal (1, -1) / sqrt 2, not radial). Unit maps along each one's normal (T 0) or its edge (T 1)
+    const n = 8100, iA = 90 * 60 + 60, iB = 90 * 39 + 70, idx = [iA, iB], nrm = [new Float64Array(n), new Float64Array(n)], edg = [new Float64Array(n), new Float64Array(n)];
+    for (const i of idx) { const x = (i % 90) - 44.5, y = Math.floor(i / 90) - 44.5, nx = Math.sign(x) / Math.SQRT2, ny = Math.sign(y) / Math.SQRT2; nrm[0][i] = nx; nrm[1][i] = ny; edg[0][i] = -ny; edg[1][i] = nx; }
+    const pos = (i) => [(i % 90) - 44.5, Math.floor(i / 90) - 44.5];
+    const seq = (list) => { let k = 0; return { step: () => ({ maps: list[Math.min(k++, list.length - 1)] }) }; }, M = (o) => ({ dh: o[0], dv: o[1] });
+    const hs = [21, 21, 30, 10, 2.5], z = L.diamondZones([0, 1, 2, 3, 4], (k) => hs[k], idx, seq([M(nrm), M(edg), M(edg), M(nrm), M(edg)]));
+    const near = (a, b) => Math.abs(a - b) < 1e-12;
+    ok("!! diamondZones: the zone by (|x| + |y|) / sqrt 2 - h (both pixels at 21.92: AT at h 21, BEHIND at 30, AHEAD at 10; h 2.5 not counted); T ACROSS THE EDGE'S NORMAL: 0 along it, |m| along the edge",
+        pos(iA)[0] === 15.5 && pos(iB)[0] === 25.5 && pos(iB)[1] === -5.5 && [2, 2, 0].every((t, k) => near(z.T[k], t)) && J(z.E) === J([4, 2, 2]), J({ T: z.T, E: z.E }));
+    const bA = L.angleBin(...pos(iA)), bB = L.angleBin(...pos(iB));
+    // two AT frames, both moving ALONG each pixel's normal: across the normal 0 at both; radially 0 on the diagonal (A) and 2 x 0.2939 off it (B: the radial line at 12.2 degrees, the normal at -45)
+    const z2 = L.diamondZones([0, 1], () => 21, idx, seq([M(nrm), M(nrm)])), xB = 25.5, yB = -5.5, ctB = (-xB - yB) / Math.SQRT2 / Math.hypot(xB, yB);
+    ok("!! the AT zone by angle, across the normal and radially: on the diagonal pixel the two agree (normal = radial: 0, and 1 for the edge-wise frame); off it a motion ALONG the normal reads 0 across it and 2 x 0.294 radially",
+        bA === 9 && bB === 2 && near(z.atBins.T[bA], 1) && near(z.atRadial.T[bA], 1) && near(z.atBins.T[bB], 1) && z.atBins.E[bB] === 2 && z.atBins.E.every((e, b) => b === bA || b === bB || e === 0)
+        && near(z2.atBins.T[bA], 0) && near(z2.atRadial.T[bA], 0) && near(z2.atBins.T[bB], 0) && Math.abs(z2.atRadial.T[bB] - 2 * ctB * ctB) < 1e-12 && Math.abs(ctB * ctB - 0.2939) < 1e-4, J({ B: [z2.atBins.T[bB], z2.atRadial.T[bB]] }));
+    const bins = (vals) => ({ T: vals, E: vals.map(() => 1) }), flat = (x) => bins(new Array(18).fill(x)), disc = flat(0.16), rd = (d) => L.readDiamond({ T: [0, 0, 0], E: [0, 0, 0], atBins: d, atRadial: d }, disc).reading;
+    const mid45 = (m, at) => bins(Array.from({ length: 18 }, (_, b) => (b === 8 || b === 9 ? at : b >= 5 && b <= 12 ? m : 0.5)));
+    ok("!! readDiamond: THE CIRCLE'S SHAPE needs the 25-65 mean AND the 40-50 mean at half the disc's or less (bins 0-4 and 13-17 not read); ANY CLOSED GROWING EDGE at 0.75 of the 25-65 mean; else IN BETWEEN",
+        rd(flat(0.05)) === "THE CIRCLE'S SHAPE" && rd(flat(0.08)) === "THE CIRCLE'S SHAPE" && rd(mid45(0.02, 0.1)) === "IN BETWEEN" && rd(flat(0.12)) === "ANY CLOSED GROWING EDGE" && rd(flat(0.1)) === "IN BETWEEN" && rd(mid45(0.05, 0.05)) === "THE CIRCLE'S SHAPE",
+        [rd(flat(0.05)), rd(mid45(0.02, 0.1)), rd(flat(0.12)), rd(flat(0.1))].join(" / "));
+    const v = L.readDiamond({ T: [1, 0, 0], E: [4, 0, 0], atBins: mid45(0.02, 0.04), atRadial: flat(0.3) }, disc);
+    ok("readDiamond reports the means, both profiles and the zones' split", near(v.dMid, (6 * 0.02 + 2 * 0.04) / 8) && near(v.d45, 0.04) && near(v.cMid, 0.16) && v.radial[3] === 0.3 && near(v.zones.disc.overall, 0.25));
+    const still = Array.from({ length: 20 }, () => L.draw(() => false)), sz = L.diamondZones(still, () => 12);
+    ok("diamondZones over still frames, through layer 1, reads nothing", sz.T.every((x) => x === 0) && sz.E.every((x) => x === 0));
 });
 
 finished = true;

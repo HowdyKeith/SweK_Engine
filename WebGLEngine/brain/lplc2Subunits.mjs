@@ -430,3 +430,34 @@ export function readZones(disc, edge = null) {
     const behind = d.partT[1] >= ZONE.behindPart && d.share[1] >= ZONE.behindRatio * d.share[0], at = d.partT[0] >= ZONE.atPart && d.share[0] >= ZONE.atShare * d.overall;
     return { disc: d, edge: edge ? split(edge) : null, atBin, atMid, reading: behind ? "BEHIND THE EDGE" : at ? "AT THE EDGE" : "SPREAD" };
 }
+
+/** PART 36 (the diamond check, registered first): an expanding dark square turned 45 degrees, |x| + |y| at most sqrt 2 h, h the perpendicular distance to each edge following S7's radius (2.5 held, 2.5 + 10 t to 30, 30 held;
+ *  tagged by S7_RADIUS). A check stimulus, never a registered one. Returns { frames, motionS }. */
+export function diamondStimulus() {
+    const T = (STIM.discTo - STIM.discFrom) / 2 / STIM.discSpeed, r0 = STIM.discFrom / 2, h = (t) => r0 + STIM.discSpeed * t;
+    return { frames: moving((t) => { const rho = Math.SQRT2 * h(t); return (x, y) => Math.abs(x) + Math.abs(y) <= rho; }, T), motionS: T };
+}
+/** The diamond's frames through layer 1 on Part 31's frames (h 5 to 30), every pixel of `idx` once, in its zone by (|x| + |y|) / sqrt 2 - h; T across the edge's normal (sign x, sign y) / sqrt 2. The AT zone also by
+ *  Part 27's angle bins, and read radially (across the line from the centre, as the disc was) for the report. Returns { T [3], E [3], atBins { T, E }, atRadial { T, E } }. */
+export function diamondZones(frames, hOf, idx = fieldMask().idx, model = null) {   // `model` only for the gate
+    const m = model || FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true });
+    const acc = { T: [0, 0, 0], E: [0, 0, 0], atBins: { T: new Array(PROFILE_BINS).fill(0), E: new Array(PROFILE_BINS).fill(0) }, atRadial: { T: new Array(PROFILE_BINS).fill(0), E: new Array(PROFILE_BINS).fill(0) } };
+    for (let k = 0; k < frames.length; k++) {
+        const r = m.step(frames[k]), h = hOf(k); if (!r.maps || radiusBin(h) === null) continue;
+        for (const i of idx) {
+            const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, dh = r.maps.dh[i], dv = r.maps.dv[i], mm = Math.hypot(dh, dv); if (!(mm > 0) || x === 0 || y === 0) continue;
+            const nx = Math.sign(x) / Math.SQRT2, ny = Math.sign(y) / Math.SQRT2, c = dv * nx - dh * ny, t = (c * c) / mm, z = zoneOf((Math.abs(x) + Math.abs(y)) / Math.SQRT2 - h);
+            acc.T[z] += t; acc.E[z] += mm;
+            if (z === 0) { const b = angleBin(x, y), rr = Math.hypot(x, y), ct = (dv * x - dh * y) / rr; acc.atBins.T[b] += t; acc.atBins.E[b] += mm; acc.atRadial.T[b] += (ct * ct) / mm; acc.atRadial.E[b] += mm; }
+        }
+    }
+    return acc;
+}
+/** PART 36'S READING: the diamond's AT shares by angle against the disc's AT bins (Part 35's file): the 25-65 means (bins 5 to 12), the 40-50 means (bins 8 and 9), and the reading. */
+export const DIAMOND = Object.freeze({ shape: 0.5, closed: 0.75 });
+export function readDiamond(dia, discAtBins) {
+    const per = (b) => b.T.map((t, k) => (b.E[k] > 0 ? t / b.E[k] : 0)), mid = (s) => [5, 6, 7, 8, 9, 10, 11, 12].reduce((x, k) => x + s[k], 0) / 8, at45 = (s) => (s[8] + s[9]) / 2;
+    const d = per(dia.atBins), dr = per(dia.atRadial), c = per(discAtBins), dMid = mid(d), cMid = mid(c), d45 = at45(d), c45 = at45(c);
+    const reading = dMid <= DIAMOND.shape * cMid && d45 <= DIAMOND.shape * c45 ? "THE CIRCLE'S SHAPE" : dMid >= DIAMOND.closed * cMid ? "ANY CLOSED GROWING EDGE" : "IN BETWEEN";
+    return { diamond: d, radial: dr, disc: c, dMid, cMid, d45, c45, zones: readZones(dia), reading };
+}
