@@ -32,6 +32,18 @@
 //     against it held out (-0.241 against -0.143): it overfitted the 12 seeds. Sub 2 learned to hide (it neither scores nor loses: about 0 everywhere). Sub 3 went back
 //     toward attacking. So the race goes round instead of climbing. The table is not transitive, no round's sub beats every ship, and the sub's training fitness (0.22, -0.05,
 //     0.17) is not its held-out score. Before reading anything into the rounds, the next run wants more seeds per round (as the sub's own second run did).
+//   THE SECOND CO-TRAINING (brain/subShipCoTrained2.json, co2: 4 rounds of 25 steps each side, 32 training seeds, EACH SIDE AGAINST EVERY EARLIER ONE OF THE OTHER'S;
+//     held out 2201-2248, 96 duels a cell). The sub's mean score, round-i sub against round-j ship:
+//                ship 0   ship 1   ship 2   ship 3   ship 4
+//       sub 0    -0.182   -0.650   -0.679   -0.918   -0.966
+//       sub 1     0.044   -0.460   -0.600   -0.759   -0.775
+//       sub 2     0.059   -0.515   -0.604   -0.792   -0.967
+//       sub 3     0.100   -0.320   -0.154   -0.644   -0.839
+//       sub 4    -0.029   -0.050    0.284   -0.777   -0.780
+//     This time THE RACE CLIMBS ON THE SHIP'S SIDE: every row falls from left to right, near enough (the round-4 ship holds every sub to -0.78 or worse; the default ship
+//     let every trained sub score -0.03 to +0.10). On the sub's side it climbs less: against the default ship, subs 1-3 beat the opening sub (0.04-0.10 against -0.18); sub 4 is
+//     the best against the ships of rounds 1 and 2, but no sub gains on the ships of rounds 3 and 4. So the ships learned faster than the subs. Held out, not
+//     registered: a study of its own would be needed before any of it is credited.
 "use strict";
 import * as D from "./subShipDuel.mjs";
 import * as HELM from "./shipHelm.mjs";

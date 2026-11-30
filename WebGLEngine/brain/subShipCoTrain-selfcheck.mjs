@@ -54,7 +54,7 @@ console.log("2. THE DUELS");
 
 console.log("3. THE SEEDS");
 {
-    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
+    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT, C.CO2_TRAIN, C.CO2_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
     const flown = [[1, 24], [101, 116], [201, 232], [301, 364], [401, 464], [501, 564], [601, 616], [1801001, 1821064]];
     ok("!! FOUR SETS, DISJOINT (training 1301-1316, held out 1401-1432, co-training 1501-1512, its held out 1601-1624), and off the sub trainer's and every flown range",
         new Set(all).size === all.length && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
@@ -74,6 +74,12 @@ console.log("4. THE SEARCH");
     ok("!! CO-TRAINING STARTS FROM THE TRAINED SUB AND THE DEFAULT SHIP, and a round's fitnesses are its sub's against the old ship and its ship's against the new sub",
         P.length === 2 && SUB_NAMES.every((k) => P[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => P[0].ship[k] === C.SHIP_DEFAULT[k])
         && Math.abs(C.subFitness(p1.sub, [1503], P[0].ship) - p1.subFit) < 1e-12 && Math.abs(C.shipFitness(p1.ship, [1503], { sub: () => makeSub(p1.sub) }) - p1.shipFit) < 1e-12, `${p1.subFit.toFixed(3)} / ${p1.shipFit.toFixed(3)}`);
+    // THE POOL (co2): round 2's sub is scored against the ships of rounds 0 AND 1, and its ship against the subs of rounds 1 AND 2
+    const Q = C.coTrain({ rounds: 2, iterations: 3, seeds: [1503], pool: true }), q2 = Q[2], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);   // 3 steps: every round moves (1 left ship 1 the default, and the pool moot)
+    const wantSub = (C.subFitness(q2.sub, [1503], Q[0].ship) + C.subFitness(q2.sub, [1503], Q[1].ship)) / 2, wantShip = C.shipFitness(q2.ship, [1503], { a: () => makeSub(Q[1].sub), b: () => makeSub(q2.sub) });
+    ok("!! POOLED, EACH SIDE IS SCORED AGAINST EVERY EARLIER ONE OF THE OTHER'S: round 2's sub over the ships of rounds 0 and 1, its ship over the subs of rounds 1 and 2",
+        !same(Q[1].ship, Q[0].ship) && !same(Q[2].sub, Q[1].sub) && Math.abs(C.subFitness(q2.sub, [1503], Q[1].ship) - q2.subFit) > 1e-6 && Math.abs(C.shipFitness(q2.ship, [1503], { b: () => makeSub(q2.sub) }) - q2.shipFit) > 1e-6
+        && Math.abs(wantSub - q2.subFit) < 1e-12 && Math.abs(wantShip - q2.shipFit) < 1e-12 && C.CO2_TRAIN.length === 32 && C.CO2_HOLDOUT.length === 48, `${q2.subFit.toFixed(3)} / ${q2.shipFit.toFixed(3)}`);
 }
 
 console.log("5. THE RECORDS");
@@ -85,12 +91,15 @@ console.log("5. THE RECORDS");
         ok("!! THE TRAINED SHIP: in bounds, its training climbing, and its held-out reading what shipHoldout() recomputes", inB(rec.theta) && rec.history.every((x, i) => i === 0 || x >= rec.history[i - 1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9,
             `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${h.lead.z.toFixed(2)}`);
     }
-    const g = path.join(here, "subShipCoTrained.json");
-    if (!fs.existsSync(g)) ok("....  not co-trained yet: node brain/subShipCoTrain.mjs co --out brain/subShipCoTrained.json", true);
+    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"]]) {
+    const g = path.join(here, file);
+    if (!fs.existsSync(g)) ok(`....  not co-trained yet: node brain/subShipCoTrain.mjs ${mode} --out brain/${file}`, true);
     else {
         const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds });
-        ok("!! THE CO-TRAINING: round 0 is the trained sub and the default ship; every round's pair in bounds", rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
+        console.log(`  (${file})`);
+        ok("!! THE CO-TRAINING: its mode as recorded (co2 pooled, on its own seeds); round 0 is the trained sub and the default ship; every round's pair in bounds", rec.tool.endsWith(mode) && (mode === "co2") === !!rec.pool && (mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
         ok("!! ITS CROSS TABLE IS WHAT crossTable() RECOMPUTES (every round's sub against every round's ship, held out)", t.every((row, i) => row.every((v, j) => Math.abs(v - rec.table[i][j]) < 1e-12)), t.map((r) => r.map((v) => v.toFixed(3)).join(" ")).join(" | "));
+    }
     }
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
@@ -108,3 +117,11 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the escort's station dropped;
 //   - the cross table transposed.
 // CO-TRAINING STARTING FROM THE RAIDER was GREEN: the gate read the record's round 0 but never ran coTrain. It is now red by the row that runs one short round.
+// SABOTAGE LOG (2026-11-30, the pooled co-training): 4 mutants. 3 RED:
+//   - the sub's pool ignored;
+//   - the ship's pool ignored;
+//   - co2's held-out seeds on its training seeds.
+// The pooled row was first written with 1 step, where round 1's ship stays the default and the pool changes nothing. It now takes 3 steps and wants the rounds to
+// differ and the pooled score to differ from the latest-only one.
+// The record WRITTEN WITHOUT ITS POOL FLAG was GREEN: the gate never runs the command line's write. A record written that way would fail the record row, which wants
+// `pool` for co2.
