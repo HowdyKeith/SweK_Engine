@@ -1,7 +1,7 @@
 // WebGLEngine/render/modelRig3d-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): W1 reportLines reworded 1.
 //
-// Run: node render/modelRig3d-selfcheck.mjs      (~0.3 s, the real three.js in node, no browser)
+// Run: node render/modelRig3d-selfcheck.mjs      (~0.15 s, 143 ms alone in the shared record 2026-11-30, the real three.js in node, no browser)
 //
 // A PARTS MAP ON A DRESSED SHIP (render/modelRig3d.mjs; the gate plan is docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 4). The model here is SYNTHETIC: it carries the suggested rig's own node names
 // (render/modelRigs.mjs RIGS[0]) at its parts' places, Y up with the bow at -X, every node at the origin with its geometry in place (as the real file's are: no pivots of their own). It is dressed by

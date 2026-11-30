@@ -1,6 +1,6 @@
 {
  "gate": "brain/spaceNav-selfcheck.mjs",
- "at": "2026-11-28",
+ "at": "2026-11-30",
  "tables": [
   {
    "title": "the rows this gate ran",
@@ -129,6 +129,16 @@
      "reportLines says what the layer is and prints the defaults it flies with",
      "PASS",
      "  cell 16, half-width 560, margin 20, re-aim every 15 ticks"
+    ],
+    [
+     "21 THE SIGNAL CAP IS signalCapStudy's ARM SIGNAL: on a pilot of AP.decide alone it flies the study's SIGNAL fight, its choice and the damage it read, under ace (cap 20) and regular (cap 12)",
+     "PASS",
+     "true,true"
+    ],
+    [
+     "22 THE SIGNAL'S ACCOUNTING, ON A HAND-BUILT ARENA: only hits on the team count (not the ship's), each tick's hits once however many calls it has, a team at exactly the threshold chooses high, and the chosen cap is the one in force",
+     "PASS",
+     "damage 20, chose 20 at 3; thrust before 0,0,0, after 5"
     ]
    ],
    "note": null

@@ -1,6 +1,6 @@
 // WebGLEngine/render/shotOrigins-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node render/shotOrigins-selfcheck.mjs      (~0.1 s)
+// Run: node render/shotOrigins-selfcheck.mjs      (~0.05 s; 49 ms alone in the shared record, 2026-11-30)
 //
 // WHERE A SHOT IS DRAWN FROM (render/shotOrigins.mjs; docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 6.3, registered before the code). Rounds are stepped here by the fight's own stepRound
 // (physics/mechanics/flightGuns.mjs, g = 0 as the space arena steps them), so the copy-every-tick the module must survive is the real one.

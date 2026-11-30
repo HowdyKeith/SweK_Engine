@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-11-27T23:18:30.664Z",
+ "at": "2026-11-30T14:12:46.904Z",
  "poolAt": "2026-11-27T19:57:44.612Z",
  "poolHorizon": "2026-11-18T14:23:41.881Z",
  "budgetMs": 3000,
@@ -132,6 +132,12 @@
    "code": 0,
    "priorMs": 1165,
    "at": "2026-11-24T02:28:45.106Z"
+  },
+  {
+   "gate": "ai/llmBackends-selfcheck.mjs",
+   "ms": 106,
+   "code": 0,
+   "at": "2026-11-30T14:09:04.562Z"
   },
   {
    "gate": "brain/advisorChip-selfcheck.mjs",
@@ -358,6 +364,12 @@
    "code": 0,
    "priorMs": 6431,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "brain/lplc2Population-selfcheck.mjs",
+   "ms": 4442,
+   "code": 0,
+   "at": "2026-11-30T14:09:09.192Z"
   },
   {
    "gate": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -2299,6 +2311,18 @@
    "at": "2026-11-05T15:09:35.066Z"
   },
   {
+   "gate": "render/modelRig3d-selfcheck.mjs",
+   "ms": 143,
+   "code": 0,
+   "at": "2026-11-30T14:09:09.500Z"
+  },
+  {
+   "gate": "render/modelRigs-selfcheck.mjs",
+   "ms": 48,
+   "code": 0,
+   "at": "2026-11-30T14:09:09.744Z"
+  },
+  {
    "gate": "render/mossField-selfcheck.mjs",
    "ms": 29149,
    "code": 0,
@@ -2318,6 +2342,18 @@
    "code": 0,
    "priorMs": 11476,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "render/planeModels3d-selfcheck.mjs",
+   "ms": 405,
+   "code": 0,
+   "at": "2026-11-30T14:09:10.315Z"
+  },
+  {
+   "gate": "render/planeModelsCore-selfcheck.mjs",
+   "ms": 99,
+   "code": 0,
+   "at": "2026-11-30T14:09:10.587Z"
   },
   {
    "gate": "render/presentScale-selfcheck.mjs",
@@ -2366,6 +2402,24 @@
    "code": 0,
    "priorMs": 7070,
    "at": "2026-11-25T15:10:44.289Z"
+  },
+  {
+   "gate": "render/shipModels3d-selfcheck.mjs",
+   "ms": 195,
+   "code": 0,
+   "at": "2026-11-30T14:09:10.965Z"
+  },
+  {
+   "gate": "render/shipModelsCore-selfcheck.mjs",
+   "ms": 41,
+   "code": 0,
+   "at": "2026-11-30T14:09:11.178Z"
+  },
+  {
+   "gate": "render/shotOrigins-selfcheck.mjs",
+   "ms": 49,
+   "code": 0,
+   "at": "2026-11-30T14:09:11.387Z"
   },
   {
    "gate": "render/snowAblate-selfcheck.mjs",
@@ -3926,6 +3980,12 @@
    "at": "2026-09-09T22:59:30.387Z"
   },
   {
+   "gate": "tools/ship/battleship3dModels-selfcheck.mjs",
+   "ms": 14707,
+   "code": 0,
+   "at": "2026-11-30T14:09:26.287Z"
+  },
+  {
    "gate": "tools/ship/battleshipPage-selfcheck.mjs",
    "ms": 83284,
    "code": 0,
@@ -3986,6 +4046,12 @@
    "code": 0,
    "priorMs": 4273,
    "at": "2026-09-09T12:57:13.333Z"
+  },
+  {
+   "gate": "tools/ship/bomberModels-selfcheck.mjs",
+   "ms": 12815,
+   "code": 0,
+   "at": "2026-11-30T14:09:39.270Z"
   },
   {
    "gate": "tools/ship/bomberPage-selfcheck.mjs",
@@ -4470,6 +4536,12 @@
    "code": 0,
    "priorMs": 4347,
    "at": "2026-11-27T21:14:00.755Z"
+  },
+  {
+   "gate": "tools/ship/dogfightModels-selfcheck.mjs",
+   "ms": 10807,
+   "code": 0,
+   "at": "2026-11-30T14:09:50.260Z"
   },
   {
    "gate": "tools/ship/dogfightPage-selfcheck.mjs",
@@ -5065,6 +5137,12 @@
    "at": "2026-09-09T12:57:13.333Z"
   },
   {
+   "gate": "tools/ship/glbNodes-selfcheck.mjs",
+   "ms": 416,
+   "code": 0,
+   "at": "2026-11-30T14:09:50.861Z"
+  },
+  {
    "gate": "tools/ship/goLinkStyle-selfcheck.mjs",
    "ms": 3842,
    "code": 0,
@@ -5460,6 +5538,12 @@
    "code": 0,
    "priorMs": 25575,
    "at": "2026-10-17T00:51:15.259Z"
+  },
+  {
+   "gate": "tools/ship/knownModels-selfcheck.mjs",
+   "ms": 53,
+   "code": 0,
+   "at": "2026-11-30T14:09:51.102Z"
   },
   {
    "gate": "tools/ship/labDevices-selfcheck.mjs",
@@ -6625,6 +6709,12 @@
    "at": "2026-11-27T17:58:53.294Z"
   },
   {
+   "gate": "tools/ship/rockNavStrongStudy-selfcheck.mjs",
+   "ms": 6596,
+   "code": 0,
+   "at": "2026-11-30T14:09:57.878Z"
+  },
+  {
    "gate": "tools/ship/rootCoverage-selfcheck.mjs",
    "ms": 18935,
    "code": 0,
@@ -6905,6 +6995,12 @@
    "at": "2026-11-27T17:58:53.294Z"
   },
   {
+   "gate": "tools/ship/spaceBattleshipModels-selfcheck.mjs",
+   "ms": 20994,
+   "code": 0,
+   "at": "2026-11-30T14:10:39.136Z"
+  },
+  {
    "gate": "tools/ship/spaceDoctrineStudy-selfcheck.mjs",
    "ms": 2604,
    "code": 0,
@@ -7057,11 +7153,23 @@
    "at": "2026-11-17T01:53:26.513Z"
   },
   {
+   "gate": "tools/ship/subDepthReconcileStudy-selfcheck.mjs",
+   "ms": 824,
+   "code": 0,
+   "at": "2026-11-30T14:10:40.166Z"
+  },
+  {
    "gate": "tools/ship/subFieldNavStudy-selfcheck.mjs",
    "ms": 8546,
    "code": 0,
    "priorMs": 7303,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "tools/ship/subFleetReconcileStudy-selfcheck.mjs",
+   "ms": 38896,
+   "code": 0,
+   "at": "2026-11-30T14:11:39.309Z"
   },
   {
    "gate": "tools/ship/subFleetStudy-selfcheck.mjs",
@@ -7104,6 +7212,12 @@
    "code": 0,
    "priorMs": 7286,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "tools/ship/subPlanEdgeStudy-selfcheck.mjs",
+   "ms": 5330,
+   "code": 0,
+   "at": "2026-11-30T14:11:44.807Z"
   },
   {
    "gate": "tools/ship/subReactStudy-selfcheck.mjs",
@@ -7811,6 +7925,12 @@
    "at": "2026-11-19T17:14:00.540Z"
   },
   {
+   "gate": "tools/ship/tankTurnAwayStudy-selfcheck.mjs",
+   "ms": 8917,
+   "code": 0,
+   "at": "2026-11-30T14:11:53.937Z"
+  },
+  {
    "gate": "tools/ship/threeUpstream-selfcheck.mjs",
    "ms": 28047,
    "code": 0,
@@ -7920,6 +8040,12 @@
    "code": 0,
    "priorMs": 20024,
    "at": "2026-10-12T03:37:36.224Z"
+  },
+  {
+   "gate": "tools/ship/trainBomberSeat-selfcheck.mjs",
+   "ms": 32711,
+   "code": 0,
+   "at": "2026-11-30T14:12:46.904Z"
   },
   {
    "gate": "tools/ship/trainDecisionCircuit-selfcheck.mjs",

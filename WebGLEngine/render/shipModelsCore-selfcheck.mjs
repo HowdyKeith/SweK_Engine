@@ -1,7 +1,7 @@
 // WebGLEngine/render/shipModelsCore-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): S1 DRAFT_MAX 0.5 3 | S2 DRAFT_MAX itself refused 2 | S3 DEFAULT_CLASS renamed 5 | S4 an unknown ship keeping its name 2.
 //
-// Run: node render/shipModelsCore-selfcheck.mjs      (~0.1 s)
+// Run: node render/shipModelsCore-selfcheck.mjs      (~0.04 s; 41 ms alone in the shared record, 2026-11-30)
 //
 // THE NUMBERS OF A DOWNLOADED SHIP ON battleship3d.html (render/shipModelsCore.mjs; the gate plan is docs/SHIP-GLB-MODEL-SWAP.md section 4, registered before the code):
 //   1  THE CLASSES AND THE STORE  the four classes are the page's FLEET_DEF (names, lengths, order) and "default"; the store refuses an unknown class, an empty url, a bad up axis, a draft outside 0..0.6 and an empty

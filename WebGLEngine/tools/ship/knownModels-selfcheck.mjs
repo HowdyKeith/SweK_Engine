@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/knownModels-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/knownModels-selfcheck.mjs      (~0.2 s)
+// Run: node tools/ship/knownModels-selfcheck.mjs      (~0.05 s; 53 ms alone in the shared record, 2026-11-30)
 //
 // A KNOWN DOWNLOAD, RECOGNISED (docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 7, registered before the code). ai-bridge/assetIngest.js (the opt-in Downloads watcher) and render/modelRigs.mjs (the parts maps) must
 // agree on the file and its folder, and the watcher must put the file there by the route a user's peer really takes:

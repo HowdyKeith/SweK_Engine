@@ -1,6 +1,6 @@
 // WebGLEngine/render/shipModels3d-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node render/shipModels3d-selfcheck.mjs      (~0.5 s, the real three.js in node, no browser)
+// Run: node render/shipModels3d-selfcheck.mjs      (~0.2 s, 195 ms alone in the shared record 2026-11-30, the real three.js in node, no browser)
 //
 // THE THREE.JS HALF OF A DOWNLOADED SHIP ON battleship3d.html (render/shipModels3d.mjs; the gate plan is docs/SHIP-GLB-MODEL-SWAP.md section 4). The ship here is a STAND-IN built in the page's layout (one group per
 // cell at x = (i - (len-1)/2) x 3, userData.localOff, a procedural box and a decoration group per segment, MeshStandardMaterial): the page's own buildShipBody lives inside the page and is held by

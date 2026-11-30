@@ -1,7 +1,7 @@
 // WebGLEngine/render/modelRigs-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): F1 findKnown case-sensitive 1 | F2 the name answered as the url 1 | F3 a null entry read 1.
 //
-// Run: node render/modelRigs-selfcheck.mjs      (~0.1 s)
+// Run: node render/modelRigs-selfcheck.mjs      (~0.05 s; 48 ms alone in the shared record, 2026-11-30)
 //
 // THE PARTS MAPS AND THE CAPITAL-SHIP BUDGET (render/modelRigs.mjs, render/planeModelsCore.mjs budgetFor; the gate plan is docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 4, registered before the code):
 //   1  THE RIGS      every rig is well formed against the capital ship's own seats (checkRig); the suggested rig drives the three main turrets fore to aft (main-a, main-b, main-c), three barrels each, and one exhaust;

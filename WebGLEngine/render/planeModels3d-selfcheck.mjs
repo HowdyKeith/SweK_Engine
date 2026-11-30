@@ -1,6 +1,6 @@
 // WebGLEngine/render/planeModels3d-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node render/planeModels3d-selfcheck.mjs      (~0.2 s, the real three.js in node, no browser)
+// Run: node render/planeModels3d-selfcheck.mjs      (~0.4 s, 405 ms alone in the shared record 2026-11-30, the real three.js in node, no browser)
 //
 // THE THREE.JS HALF OF A DOWNLOADED AIRCRAFT (render/planeModels3d.mjs; the gate plan is docs/PLANE-GLB-MODEL-SWAP.md section 4). The aircraft here is a STAND-IN in dogfight.html's shape (hull meshes listed on
 // userData.hull, a prop disc that is not, the group in a scene); the page itself is held by tools/ship/dogfightModels-selfcheck.mjs in a browser.
