@@ -1821,3 +1821,25 @@ Keith, 2026-11-30: "lets do the Two follow-ups" (Part 51's: the left side's popu
   - the head's pitch;
   - which side the disc was on relative to the recorded Giant Fiber.
 - **The paper could not be read from this session** (2026-11-30): cell.com, ScienceDirect and bioRxiv refused the fetch, and it is not in PubMed Central (PMID 30827912). Part 2's reading of it (from a copy Keith supplied) recorded the disc's position but not those definitions. Backlog `fly-lplc2-loom-off-centre`.
+
+## Part 54. ACHE ET AL. 2019'S STIMULUS FRAME, READ (2026-11-30; backlog `fly-lplc2-loom-off-centre`; a reading, no round)
+
+Read: the article and its Supplemental Information as Keith supplied them in this chat (two PDFs, the publisher's files: the 19-page article with STAR Methods and Figures S1 to S4, and the supplement alone). Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, published under CC BY 4.0. Quoted from the STAR Methods (pages e2-e3).
+
+**What it says.**
+- **The position.** "Visual stimulation for electrophysiology": "Dark on white looming disk stimuli were projected at 11 degrees elevation and 50 degrees azimuth relative to the fly's head position and expanded from 10 degrees to 90 degrees. For looming stimuli, the disk center remained constant while the disk radius increased."
+- **The side.** "Electrophysiology": "The right GF, which was ipsilateral to the visual stimulus spherical projection screen, was visually targeted ..." **So the disc was on the fly's RIGHT**, the side of the recorded Giant Fiber and of this note's right population.
+- **The display.** A DMD projector at 360 Hz, "back-projected at 768 x 768 resolution onto a 7-inch diameter hemisphere"; "All stimuli were corrected for distortion and irradiance differences due to projection."
+- **The fly.** "cold-anesthetized at 4 degrees C and mounted on a pyramidal fly holder using UV-glue". The methods are "previously described" (refs 13, 19, 47: von Reyn et al. 2014 and 2017, Maimon et al. 2010), and the projector "see [13] for details".
+- **Also:** the wild-type controls of Figure 2B and S1 were at "45 degrees azimuth and 45 degrees elevation". The FlyPEZ behaviour had the loom at "11 degrees elevation (fixed), and 51 +- 15 degrees azimuth" (LPLC2 x TNT, median and interquartile range), on domes covering 360 degrees of azimuth and 120 of elevation.
+
+**What it does NOT say.**
+- The head's pitch, and whether 0 elevation is the head's horizontal plane or the eye's equator.
+- Where 0 azimuth is beyond "relative to the fly's head position".
+- The refs it defers to were not read here (von Reyn 2014 and 2017 are not in PubMed Central).
+
+**Against Zhao's frame** (0 azimuth the front of the head, by the eyes; elevation from the eye's own equator):
+- the azimuth is the same kind of angle (from the head's front, to the side of the disc);
+- **the elevation can differ by the unknown angle between Ache's head horizontal and the eye's equator.** Klapoetke et al. 2017's imaging rig put the equator 55 degrees below the horizontal (Part 2), but that was a different rig and preparation, and it says nothing about Ache's.
+
+**Also in it, for later:** Figure 4B plots the Giant Fiber's peak times against r/v in the fly (LC11 x Kir controls, LPLC2 x Kir and LC4 x Kir), with the rho and eta model lines. These are the data Part 45 said this repository lacked. They can be read off the plot; nothing here does that.
