@@ -1252,3 +1252,46 @@ Percentages are of each row's own S1. S1 to S6 and S8 are as Part 25's throughou
 - One cell, in its own axes, on 12 stimuli.
 
 **What it leaves.** The backlog entry `fly-lplc2-looming-spared` is DONE. **The population (`fly-lplc2-population`) is unblocked:** the cell to place on the lattice is this one (Part 24's form, c_t on the centre pairing, w3 = 1), registered first.
+
+## Part 42. THE POPULATION ROUND, REGISTERED (2026-11-30; backlog `fly-lplc2-population`; before its code and before any stimulus is run)
+
+Keith, 2026-11-30: "fly-lplc2-population next". Part 41's cell passes P1-P9. The backlog asks for that cell placed on Part 1's lattice and tested against the published looming results. This round tests the POPULATION'S OWN looming tuning. Driving the Giant Fiber model with it is the next round: that coupling needs a scale (the population's units against Ache's millivolts) that should be registered on its own.
+
+**THE POPULATION (fixed now).**
+- **The cells:** the 91 right-side LPLC2 cells of `vendor/male-cns/giant-fiber-visual-retinotopy.json`, each at its LOBULA-PLATE centroid (where its four sub-fields are; Part 1: within 0.8 columns of its lobula centroid).
+- **Lattice to degrees: 5 degrees a column.** A figure from memory that Part 1 says was NOT verified (backlog `fly-lattice-calibration`). Everything here is conditional on it.
+- **The axes: the lattice turned 45 degrees,** (x, y) to ((x + y) / sqrt 2, (y - x) / sqrt 2). Part 1's mean sub-field offsets run along the lattice's diagonals (layers 3 and 4 along one, 1 and 2 along the other), so after the turn each cell's arms lie along the frame's axes, as the single cell's do.
+  - **Every cell uses the population's MEAN axes;** the per-cell axes (measured for 31 of the 91) are not used.
+  - Which layer is which arm does not matter: the cell treats its four arms alike.
+- **The centre:** the population's mean position (lattice 18.84, 20.97) is the frame's centre and the loom's. Each cell's position is rounded to whole degrees (a pixel corner, where the single cell's centre sits).
+- **The cell:** Part 41's SUPPORTED cell, unchanged: `cellFromMaps` with cos^2 arms, Part 19's inward term at w = 1, and Part 24's tangential term at w3 = 1 on the centre pairing. Each cell reads the 90 x 90 window of the frame's motion maps centred on it, exactly the single cell's frame.
+- **The cells counted:** the 77 cells within 75 degrees of the centre. A cell farther out reads nothing (its arms and territories reach 30 degrees, the disc 45), and counts 0.
+- **The population's response P(t)** is the sum of the cells' R(t).
+
+**THE STIMULUS AND LAYER 1 (fixed now).**
+- **Ache et al. 2019's looming disc:** angular diameter theta(t) = 2 atan(r/v / |t|), t before contact, from 10 to 90 degrees, then held. r/v = 10, 20, 40 and 80 ms.
+- **Drawing:** a dark disc of radius theta / 2 on the grey, with Part 5's 4 x 4 coverage, on a flat frame of 1 degree a pixel (an angular map: the eye's curvature is not modelled). The frame is 240 x 240 degrees, so every counted cell's window fits.
+- **Timing:** 20 ms held at 10 degrees before the motion, 150 ms held at 90 after.
+- **Layer 1** (`brain/flyEmdLplc2Gf.mjs`) run at **1 ms a frame.** Its filters are defined in seconds (tauHP 0.25 s, tauLP 0.05 s), so only the sampling changes. The single cell's 10 ms frame would give 10 frames for the whole r/v = 10 ms loom.
+
+**THE MEASUREMENT.**
+- **Per r/v:** the time of P's largest value relative to the virtual contact (t_peak, a single frame, not a window), the disc's size at that moment, and the peak's height.
+- **The fit:** least squares, t_peak = a (r/v) + b, over the four r/v.
+- **What the fit gives:** a population that peaks a fixed delay after the disc reaches a fixed size theta* has t_peak = -(r/v) / tan(theta* / 2) - delay. So theta* = 2 atan(-1 / a), and the delay is -b.
+
+**THE READING, fixed now.**
+- **"A SIZE ENCODER"** iff all three hold:
+  - the fit's R^2 is at least 0.95;
+  - a is below 0;
+  - theta* is between 30 and 60 degrees.
+  The band holds Ache's 42 (the size at which their LPLC2 term peaks) and Klapoetke's population peaks at 35 to 50 degrees (Extended Data 3e, read off the plot, at constant edge speeds). It is a stated choice.
+- **"NOT A SIZE ENCODER"** iff R^2 is below 0.8, or a is 0 or above.
+- **Otherwise "IN PART".**
+- **Reported:** each r/v's t_peak, size at the peak and height; the delay against Ache's d2 = 19 ms.
+
+**EXPECTATION:** "A SIZE ENCODER", about 35 %; "IN PART", about 40 %; "NOT A SIZE ENCODER", about 25 %.
+- Layer 1's correlators (a 1 degree baseline, a 50 ms low-pass) are tuned to slow edges.
+- At theta = 42 degrees the disc's edge moves at about 740 degrees/s at r/v = 10 ms and 92 at 80 ms (0.258 / (r/v) radians/s on the diameter, halved for the edge). Klapoetke's population falls at 200 degrees/s.
+- So the fast looms should be read weakly and late, which bends the line.
+
+**What it would not say.** One side's cells; uncalibrated degrees; mean axes; a flat frame; a loom centred on the population, not at Ache's position (11 degrees elevation, 50 azimuth: the lattice has no calibration to place it); no Giant Fiber.
