@@ -1,8 +1,8 @@
 {
  "id": "rig-h85",
- "n": 1,
+ "n": 2,
  "peer": "Greener",
- "exit": -1,
- "note": "git worktree add failed",
- "at": "2026-11-30T15:34:16.298Z"
+ "exit": 1,
+ "note": "the runner exited 1",
+ "at": "2026-11-30T21:19:18.307Z"
 }
