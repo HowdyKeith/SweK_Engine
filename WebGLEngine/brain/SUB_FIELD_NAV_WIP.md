@@ -1675,3 +1675,31 @@ Reported: exits, collisions by kind, timeouts, fires / turns / stuck / edgeFires
 **Predictions.** **P1 held** (Q1 replicated, put at 45 percent). **P2 held** (2 exits, at most half of 5). **P3 MISSED** (49 against 51). **P4 held** (Q2 NO DIFFERENCE SHOWN). **P5 held** (3 collisions against 4).
 **What it says.** Pricing the edge into the stuck fallback is now a twice-shown gain (55 and 51 of 60 against 48 and 42): it is the turn-away rule to build on. Firing the rule when the plan's own arc leaves the band does what it was aimed at -- exits fall from 5 to 2 -- but the rule then fires for the edge 28,554 times and turns away from the plan's route near the sides, and 6 flights run out of time instead (none of the reference's did). The exits it saves are spent as timeouts, the same kind of one-term trade FOLLOW-UPS 10 to 12 kept making. Not tuned on, and not looked at flight by flight here: the loss audit (`brain/subAvoidLossAudit.mjs`) does not read the new arm, so where the 6 timeouts were is unread.
 **What it would not say.** One set; the band the plan's own 20 m; HELD5's world, not the aquarium's.
+
+## FOLLOW-UP 19 [SERIES B]: THE AQUARIUM'S COURIERS TURN AWAY (backlog `aquarium-courier-arc-edge`; Keith, 2026-11-30: "all of it" / "go"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 13's least-edge turn-away rule has now beaten the arm before it twice (HELD13 55 of 60, HELD18 51 of 60). It lives in `brain/subAvoidNav.mjs` only, flown in HELD5's open-sea world. The Sub Aquarium's couriers (`brain/subTankNav.mjs` `createNavigator`, used by `render/subAquariumSim.mjs`) fly the plan's heading straight (`H.hardTarget`) with no turn-away rule. In the tank a contact is COUNTED, not fatal (`hits`, a new contact after 1 s clear), and a sub outside the tank is steered back to the middle.
+
+**One change.** The navigator gains an option `turnAway` (OFF by default, so every existing tank golden stays). When it is on, every tick the sub is inside the tank, the plan's heading is passed through `avoidHeadingArc` with FOLLOW-UP 13's options exactly (`edge`, `least`, `leastEdge`; not FOLLOW-UP 18's `planEdge`), from the sub's own heading. Three things are new, and nothing else:
+* the region whose 20 m band the candidates keep off is the TANK (0..500 x 0..300), not `N.REGION`;
+* obstacles are placed by the tank's own motion (`sceneAt`: ships fold back at their lane ends), not `H.posAt`;
+* the other subs (when the fleet is avoided) count as SHIPS, each extrapolated along its velocity.
+`subAvoidNav.mjs`'s `conflictArc`, `minClearArc` and `avoidHeadingArc` get `region` and `at` options for this. Their defaults are today's values, so FOLLOW-UPS 8 to 18's arms are not changed (their goldens stay). The depth rule is the plan's (an obstacle whose keel the sub passes beneath, at the shallower of its depth and the goal's, is skipped). The snapshot gains `fires`, `turns` and `stuck`.
+
+**What is flown.** `tools/ship/tankNavRun.mjs`'s `flyCourier` exactly (one PD-autopilot sub from (100, 150) at 25 m, nominal hull, navigator seed 5, 600 tank-seconds, arm any+predict, no fleet), twice per sea: turnAway OFF (the reference) and ON (designated). Paired by sea.
+
+**The set.** NEW: **HELD19, tank seas 19001 to 19060 (60 seas, 120 flights), flown ONCE** after the change and its gate rows are sabotaged, committed unread, read once. (The seed check: tank seas so far are 1 to 12 (FOLLOW-UP 4), 1201 to 1230 (the fleet study) and the courier tasks' 175001 and up. The numbers 19001 to 19060 appear elsewhere only as seeds of other generators, e.g. `brain/PLAIN_THIRD_AUDIT_WIP.md`, and in `tools/ship/input-sets.json`, a gate-input hash record.) DEV: seas 1 to 12 (FOLLOW-UP 4's, already flown), both arms, as a sanity run, not a result. The one amendment allowed before HELD19 is read: if DEV shows the change degenerate (no fire at all, or the ON flight equal to the OFF flight in every DEV sea), it is amended and written here.
+
+**The verdict, on CONTACTS (`hits`), paired by sea, the exact one-sided sign test at p at most 0.05 either way.** A win is a sea where ON has fewer contacts than OFF; a loss, more; a tie is not counted. **TURN-AWAY CUTS CONTACTS / TURN-AWAY ADDS CONTACTS / NO DIFFERENCE SHOWN.**
+**The guard, on ARRIVALS:** ON's total arrivals at least 0.9 times OFF's. (Turning away costs distance; a rule that halves the deliveries to save a bump is not wanted.)
+Reported: arrivals, contacts, seas with a contact, seas with an arrival, travel, fires / turns / stuck, lost vessels.
+
+**The default.** The aquarium's couriers turn away by default ONLY if the verdict reads TURN-AWAY CUTS CONTACTS AND the guard holds. Otherwise the option stays in code, OFF, and the backlog says why. (The same rule as the captains: a default moves on a registered win, never on a choice.)
+
+**Predictions (scored held or missed, moving nothing).**
+* **R1**: TURN-AWAY CUTS CONTACTS. 45 percent. (Contacts are about 0.9 a sea on FOLLOW-UP 4's seas, so many seas tie at 0 or 1.)
+* **R2**: the guard holds. 70 percent.
+* **R3**: ON's total contacts are at most two thirds of OFF's. 45 percent.
+* **R4**: no vessel is lost in either arm. 85 percent.
+
+**What a result would not say.** One courier, no fleet (the fleet path is gated, not measured); one start; the PD autopilot only; 600 s; the tank's seas, not the open sea's.
