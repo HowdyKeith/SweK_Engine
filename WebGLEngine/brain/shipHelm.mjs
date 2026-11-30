@@ -25,6 +25,10 @@
 //             the ship 70-200 m off, inside the hull's turning circle, at 4.5 m/s against a corvette's 5.2 -- not because it is unheard (about 60 echoes a game, fixes
 //             good to ~5 m, never in the baffles). Two fixes made no difference to it and were removed: LEADING the datum by a velocity from fixes 6-20 s apart (the hider
 //             0 sunk of 32 at every baseline; it cost the knuckle 20 -> 3-14 sinkings) and OPENING THE RANGE to the hedgehog's 200 m before running back in (0-1 sunk of 32)
+//             Nor did a faster hull (the destroyer, 6 m/s: 0 of 32) or the second co-training's round-4 ship (brain/subShipCoTrained2.json: 1 of 32 alone and escorting,
+//             though it sank the trained sub 12 and 30 times against the default's 7 and 16). The wary sub is the same (0-1 of 32). A boat that shadows a ship inside its
+//             turning circle is, for every helm here, not sinkable. A ship that can hit it would need a weapon that reaches inside the circle (a charge thrown abeam, as
+//             the K-gun did) -- a mechanics change, not a helm's
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
