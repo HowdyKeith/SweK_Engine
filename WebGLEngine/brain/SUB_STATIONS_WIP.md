@@ -1084,3 +1084,33 @@ Backlog `stations-courier-break-even`. The mission value of rounds 19 and 22's H
 **What it says.** No price makes a hold beat COND on the paired test: the price only touches the runs where one boat is lost and the other is not, and in most runs BOTH survive and COND simply delivers more. The hold wins on the MEAN only if a lost boat costs 14 to 18 goals -- six to seven times the registered price, and more than a whole mission's deliveries (about 2.4). COND-for-couriers holds broadly, not by the price.
 
 **Consequence.** Backlog `stations-courier-hold-no-chatter` was conditional on a price within reach; there is none, so it is closed unrun. (Its question -- whether the chatter cost goals -- would change HOLD-CR's goals, not the paired test's shape.)
+
+## 50. ROUND 23, REGISTRATION: THE DEFAULT CAPTAIN WITH THE COURIERS TURNING AWAY (2026-11-30; backlog `aquarium-captains-turn-away`; committed before its code and before any of its runs)
+
+Keith, 2026-11-30: "the bomber's trained gunner network and the two aquarium entries".
+
+**THE QUESTION.**
+- FOLLOW-UP 19 (`brain/SUB_FIELD_NAV_WIP.md`) made the aquarium's couriers turn away from ships by default.
+- **COND,** the captain a courier with needs gets by default (round 10, section 29: COND BEATS COMBINED), was registered and flown with a navigator that did not turn away.
+- Does round 10's result hold with the turn-away on?
+
+**THE ONE CHANGE.** Round 10's task (`brain/breachCourierTask.mjs` run: the breached courier, 1,200 s) with the navigator's `turnAway` ON. Nothing else changes: the four crews (COND, COMBINED, ROUTE+DC, TRIAGE), the sea, the breach, the battery, the seeds.
+
+**THE SETS.**
+- **HELD: round 10's own, 199001 to 199096,** flown ONCE with the turn-away on (384 runs).
+- **The reference is round 10's committed records** (`brain/condHeld.{0,1}.jsonl`, turn-away off), not re-flown.
+- **THE CHECK, before the verdict is weighed:** seeds 199001 to 199004, all four crews, re-flown with the turn-away OFF, must reproduce those records exactly (goals, survival, status). Otherwise NOT WEIGHED.
+
+**THE VERDICT (round 10's words and test, on the ON runs).**
+- `condVerdict`: **COND BEATS COMBINED**, COND WINS GOALS BUT LOSES SURVIVAL, or COND DOES NOT BEAT COMBINED; with whether it keeps ROUTE+DC's goals and TRIAGE's survival.
+- **ROUND 10 HOLDS WITH THE TURN-AWAY** iff the ON verdict is COND BEATS COMBINED, keeping both parents' gains, as round 10's did. Otherwise it does not hold, and the page and the backlog say so. **The navigation default stays: it is FOLLOW-UP 19's registered result, not this round's.**
+
+**REPORTED:**
+- every crew's survival and mean goals, ON beside OFF;
+- the default courier's own cost or gain: COND ON against COND OFF, paired by seed, on goals and on survival (the exact one-sided sign tests, p at most 0.05).
+
+**EXPECTATION:**
+- ROUND 10 HOLDS, about 75 %. COND's advantage was large (75 runs to 1 on goals), and the turn-away changes the route, not the captain.
+- COND loses goals to its own OFF run, about 50 %. FOLLOW-UP 19 cost a courier about 5 % of its deliveries.
+
+**NOT TESTED HERE, said plainly:** ROUTE (round 5), offered to a courier as a choice, not as its default.
