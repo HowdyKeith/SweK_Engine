@@ -2252,3 +2252,58 @@ Keith, 2026-11-30: "Let's do the next 3 options" (the third: Part 58's second ca
 **What it leaves.**
 - Part 58's last candidate is DONE.
 - **The next round, registered first (`fly-lplc2-geometry-calibrated`):** the LPLC2 cells' sub-field offsets and radii, measured per cell from the connectome (Part 1's lobula-plate layer sub-fields) and turned into degrees through Part 48's calibrated map. That gives the cell's geometry with nothing fitted. Then theta\* is re-measured, against the fly's effective 46 degrees.
+
+## Part 65. THE CELL'S GEOMETRY FROM THE CONNECTOME, IN CALIBRATED DEGREES, REGISTERED (2026-11-30; backlog `fly-lplc2-geometry-calibrated`; before its data are fetched, before its code, and before any run)
+
+Keith, 2026-11-30: "Yes" to `fly-lplc2-geometry-calibrated`. Part 64 found the population's size threshold set by the cell's spatial geometry. Part 5 set that geometry (four sub-fields, offset 10, radius 15 degrees) as "two lattice units at the 5 degrees a column the code already assumes", which Part 49 has since replaced. This round measures the geometry per cell from the connectome, in the eye's degrees, with nothing fitted, and re-measures theta\*.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 64; in particular Part 1's mean layer sub-field offsets and RMS radii for 31 right cells, IN LATTICE UNITS (offsets 1.6 to 2.4, RMS 2.2 to 3.1);
+- Part 64's elasticities, and that a radius of 18.75 degrees gave theta\* 45.9;
+- the fly's effective 46.3 degrees, which was itself found after a read (Part 58).
+- **Not seen:** any sub-field in degrees, and any run with a measured geometry.
+
+**THE DATA (fixed now).**
+- **Every right LPLC2 cell of the retinotopy file (91):** each POSTsynaptic site in the right lobula plate that carries both a layer ROI (`LOP_R_layer_1` to `_4`) and a column ROI (`LOP_R_col_x_y`). This is Part 1's per-synapse method (`tools/maleCnsRetinotopy.py`'s layer_offsets), for all 91 cells instead of 31.
+- **Counted per (layer, column)** by a new read-only tool, written to `vendor/male-cns/`. The orrery records it, as before.
+
+**INTO DEGREES (fixed now).**
+- Each column (x, y) is taken through Part 48's RIGHT fit (indices as given, R0S + (-20, -20)) and Zhao's map, read from outside the repository. Inside the map that is the interpolated direction; outside, the nearest column's (counted and reported).
+- **Per cell:**
+  - its centre is the normalised count-weighted mean direction of all its counted sites;
+  - per layer with at least 30 sites (Part 1's threshold), the sub-field's centre is the same mean over that layer's sites;
+  - **its offset** is the angle from the cell's centre to the sub-field's centre;
+  - **its RMS radius** is the count-weighted root mean square of the sites' angles from the sub-field's centre.
+
+**INTO THE MODEL (fixed now).** Part 41's cell has four identical round sub-fields, so the measurement is reduced to two numbers.
+- **offset** = the median of every (cell, layer) offset;
+- **radius** = sqrt(2) x the median of every (cell, layer) RMS radius. A uniform disc of radius R has an RMS radius of R / sqrt(2) about its centre, so this is the disc with the measured spread.
+- If offset + radius exceeds the cell's 90 x 90 window (44.5 degrees), the sub-fields are cut by it, as `masks` always cuts; reported.
+- **Everything else is Part 50's:** the right population at its calibrated angles, the loom centred, Part 41's cell otherwise unchanged (the inhibitory field stays 30 degrees: no measurement of the LPi territories is made here), Part 42's looms, fit and theta\*.
+- **A second, reported variant:** radius = 1 x the median RMS. Part 5's 15 degrees was close to Part 1's RMS at 5 degrees a column, so this is that implicit rule. No reading is made on it.
+
+**THE READINGS (fixed now), on the sqrt(2) variant.**
+- **Part 42's:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **Against the fly:** "THE GEOMETRY GIVES THE FLY'S SIZE" iff theta\* is within 5 degrees of the fly's effective 46.3 (41.3 to 51.3 inclusive); otherwise "IT DOES NOT".
+- **Reported, not read:**
+  - the measured geometry (the medians; the per-layer medians; the anisotropy, as the sub-field offsets' components along the local azimuth and elevation);
+  - the sites outside the map;
+  - each variant's theta\*, delay and heights against Part 51's 38.5.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 85 %.
+- "THE GEOMETRY GIVES THE FLY'S SIZE", about 45 %.
+- Part 1's RMS (2.2 to 3.1 columns) at the median 4.8 degrees a column (Part 49) is about 11 to 15 degrees, so sqrt(2) x RMS is about 15 to 21 degrees. By Part 64's elasticities that is theta\* about 38 to 47. But the map is anisotropic, and a sub-field's spread in degrees need not follow the median column.
+
+**What it would not say.**
+- **The cell's sub-fields are round and identical in the model:** the measured anisotropy is reported, not modelled.
+- The inhibitory territory (a strong knob, Part 64) is not measured.
+- Dendritic sites are inputs, not receptive fields.
+- The sqrt(2) rule assumes a uniform disc.
+- One side; the loom centred.
+- The fly's 46.3 was found after a read; its margin (5 degrees) is a stated choice.
+
+**The code, after this commit.**
+- `tools/maleCnsLplc2Subfields.py`: the data, to `vendor/male-cns/lplc2-lop-subfields.json`; then the orrery.
+- `brain/lplc2Population.mjs`: the measurement in degrees, from the map handed in.
+- `tools/ship/takeLplc2Population.mjs --calibrated --geometry --eyemap <json> --write`: the measurement and both variants' runs, to `brain/lplc2PopulationGeometryRun.json`, once, committed unread; then `--read` once.
