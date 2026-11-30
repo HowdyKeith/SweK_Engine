@@ -1,0 +1,122 @@
+// WebGLEngine/brain/lplc2Population-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). Run: node brain/lplc2Population-selfcheck.mjs
+//
+// THE GATE OF brain/lplc2Population.mjs AND tools/ship/takeLplc2Population.mjs (Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md, registered first). No registered loom is run here.
+//   1  THE CONSTANTS   as registered: 5 degrees a column, 75 degrees counted, a 240 frame, 1 ms, the holds, 10 to 90 degrees, the four r/v; the reading's lines
+//   2  THE PLACES      the turn by 45 degrees on fixtures; the real file: 91 right cells, 77 counted, the mean position, and the measured sub-field axes along the frame's axes after the turn
+//   3  THE LOOM        the timeline (holds, 2 atan(rv / |t|), the ends) and the drawn disc (its area, its symmetry, dark inside and grey outside)
+//   4  THE WINDOW      a cell's 90 x 90 window: the right pixels, refused off the frame or off whole pixels
+//   5  THE CELL        THE SINGLE CELL UNCHANGED: one cell at the centre of the 240 frame on S7 embedded in it gives respond()'s trace for S7 exactly; the population sums its counted cells only
+//   6  THE READING     peakOf (in motion, in a hold), fitPeaks on exact points (theta* 42, the delay 19 ms, R^2 1), readPopulation's three readings
+//   7  THE COMMAND     export-free; the dry run names the file; --read before the file refused; an unknown option refused
+// SABOTAGED 2026-11-30, 18 mutants of brain/lplc2Population.mjs, each alone on a backup copy and restored, every one red by name (final pass): G1 4 degrees a column 4 | G2 the turn the other way 1 | G3 no turn 1 |
+//   G4 the lobula centroid 1 | G5 both sides placed 3 | G6 a reach of 70 2 | G7 no first hold 3 | G8 the radius drawn as the diameter 1 | G9 the disc's edge not partly covered 1 | G10 the window a pixel off 1 |
+//   G11 the index pairing 1 | G12 uncounted cells summed 1 | G13 the peak timed a frame late 1 | G14 theta* from atan(-a) 1 | G15 the band to 65 2 | G16 R^2 at 0.9 2 | G17 the step 10 ms 4 | G18 layer 1 at its
+//   own 10 ms 1. G9 AND G18 WENT 0 RED FIRST (a disc without partial coverage keeps its area and symmetry; every row handed in its own model); a row each was added (the disc against Part 5's drawing, pixel
+//   for pixel; runLoom's own model against a 1 ms and a 10 ms one). FIRST RUN (the gate's own error): the timeline row asked the last moving frame to be above 89 degrees, but near contact the disc grows about
+//   3 degrees a ms (88.3 at r/v 20 ms); it asks that the next step would pass 90. NOT GATED: the command's --write and --read on a real run (only its refusals and dry run).
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import * as P from "./lplc2Population.mjs";
+import * as L from "./lplc2Subunits.mjs";
+import * as FE from "./flyEmdLplc2Gf.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..");
+let fails = 0, n = 0;
+const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const J = JSON.stringify, near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
+const DATA = JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
+
+console.log("lplc2Population-selfcheck -- Part 42's population\n");
+console.log("1. THE CONSTANTS");
+ok("!! as registered: 5 degrees a column, cells within 75 degrees counted, a 240 degree frame, 1 ms a frame, 20 ms and 150 ms holds, 10 to 90 degrees, r/v 10, 20, 40, 80 ms, a 90 pixel window", () => P.POP.degPerCol === 5 && P.POP.reach === 75 && P.POP.frame === 240 && P.POP.step === 0.001
+    && P.POP.preS === 0.02 && P.POP.postS === 0.15 && P.POP.theta0 === 10 && P.POP.theta1 === 90 && J(P.POP.rvs) === J([0.01, 0.02, 0.04, 0.08]) && P.POP.window === 90);
+ok("!! the reading's lines: R^2 0.95 (A SIZE ENCODER), 0.8 (NOT), theta* between 30 and 60 degrees", () => P.READING.r2 === 0.95 && P.READING.r2Not === 0.8 && J(P.READING.band) === J([30, 60]));
+
+console.log("\n2. THE PLACES");
+{
+    const fx = { cells: [{ type: "LPLC2", side: "R", bodyId: 1, lop: { x: 11, y: 11 } }, { type: "LPLC2", side: "R", bodyId: 2, lop: { x: 9, y: 11 } }, { type: "LPLC2", side: "R", bodyId: 3, lop: { x: 10, y: 8 } },
+        { type: "LPLC2", side: "L", bodyId: 4, lop: { x: 50, y: 50 } }, { type: "LC4", side: "R", bodyId: 5, lop: { x: 50, y: 50 } }, { type: "LPLC2", side: "R", bodyId: 6 }] };
+    const pc = P.placeCells(fx);
+    // mean (10, 10): (+1, +1) -> (sqrt 2 x 5, 0) = (7.07, 0) -> (7, 0); (-1, +1) -> (0, 7.07) -> (0, 7); (0, -2) -> (-7.07, -7.07) -> (-7, -7)
+    ok("!! the turn: a cell at lattice (+1, +1) from the mean goes to (7, 0) degrees, (-1, +1) to (0, 7), (0, -2) to (-7, -7); only right LPLC2 cells with a lobula-plate centroid are placed", pc.length === 3 && J(pc.map((c) => [c.bodyId, c.x, c.y])) === J([[1, 7, 0], [2, 0, 7], [3, -7, -7]]) && near(pc[0].d, 5 * Math.SQRT2, 1e-12), J(pc));
+    ok("!! a cell farther than the reach is placed but not counted; no cell at all is refused by name", P.placeCells(fx, { reach: 8 }).map((c) => c.counted).join() === "true,true,false" && /no R LPLC2 cell/.test((() => { try { P.placeCells({ cells: [] }); return ""; } catch (e) { return e.message; } })()));
+    const real = P.placeCells(DATA), R = DATA.cells.filter((c) => c.type === "LPLC2" && c.side === "R"), mx = R.reduce((a, c) => a + c.lop.x, 0) / R.length, my = R.reduce((a, c) => a + c.lop.y, 0) / R.length;
+    ok("!! THE REAL POPULATION: 91 right cells placed, 77 counted, around the mean lobula-plate position (18.84, 20.97)", real.length === 91 && real.filter((c) => c.counted).length === 77 && near(mx, 18.84, 0.005) && near(my, 20.97, 0.005), J({ n: real.length, counted: real.filter((c) => c.counted).length, mx, my }));
+    const turn = (o) => [(o.dx + o.dy) / Math.SQRT2, (o.dy - o.dx) / Math.SQRT2], ang = (v) => (Math.atan2(v[1], v[0]) * 180) / Math.PI, Lm = DATA.layerOffsetsMean.R;
+    const a = { 1: ang(turn(Lm[1])), 2: ang(turn(Lm[2])), 3: ang(turn(Lm[3])), 4: ang(turn(Lm[4])) };
+    ok("!! AFTER THE TURN THE MEASURED SUB-FIELDS LIE ALONG THE FRAME'S AXES (Part 1's mean offsets, right cells): layer 3 within 10 degrees of +x, 4 of -x, 1 of +y, 2 of -y", Math.abs(a[3]) < 10 && 180 - Math.abs(a[4]) < 10 && Math.abs(a[1] - 90) < 10 && Math.abs(a[2] + 90) < 10, J(a));
+}
+
+console.log("\n3. THE LOOM");
+{
+    const tl = P.loomTimeline(0.02), th = [...Array(tl.n).keys()].map((k) => tl.theta(k));
+    ok("!! the timeline: 20 frames held at 10 degrees, the motion 2 atan(rv / |t|) every ms from t = -rv / tan 5 degrees, increasing, the last moving frame at most 90 and the next step past it (near contact the disc grows about 3 degrees a ms), then 150 frames held at 90", tl.pre === 20 && tl.post === 150 && th.slice(0, 20).every((x) => x === 10) && th.slice(-150).every((x) => x === 90)
+        && th.slice(20, 20 + tl.move).every((x, i, a) => i === 0 || x > a[i - 1]) && th[20 + tl.move - 1] <= 90 && (2 * Math.atan(0.02 / -(tl.tStart + (tl.move + 1) * 0.001)) * 180) / Math.PI > 90 && near(tl.theta(20), (2 * Math.atan(0.02 / -(tl.tStart + 0.001)) * 180) / Math.PI, 1e-12) && near(tl.tStart, -0.02 / Math.tan((5 * Math.PI) / 180), 1e-15), J({ pre: tl.pre, move: tl.move, post: tl.post }));
+    ok("the timeline's length grows with r/v (274, 378, 587, 1004 frames) and a bad r/v is refused", P.POP.rvs.map((rv) => P.loomTimeline(rv).n).join() === "274,378,587,1004" && /a positive number of seconds/.test((() => { try { P.loomTimeline(0); return ""; } catch (e) { return e.message; } })()));
+    const f = P.discFrame(40), dark = f.data.reduce((s, v) => s + (0.5 - v) / 0.5, 0), at = (x, y) => f.data[(y + 119.5) * 240 + (x + 119.5)];
+    ok("!! the disc: area pi r^2 within a rim of 0.6 px, dark at its centre and grey well outside, the same under x -> -x and x <-> y, on a 240 frame", f.w === 240 && Math.abs(dark - Math.PI * 400) <= 2 * Math.PI * 20 * 0.6 && at(0.5, 0.5) === 0 && at(30.5, 0.5) === 0.5 && at(19.5, 0.5) === 0
+        && f.data.every((v, i) => { const x = i % 240, y = Math.floor(i / 240); return v === f.data[y * 240 + (239 - x)] && v === f.data[x * 240 + y]; }), String(Math.round(dark)));
+}
+
+{
+    // G9 went 0 red on the row above (a disc drawn without partial coverage keeps the area and the symmetry): the disc is Part 5's drawing, pixel for pixel, where the two frames overlap
+    const f = P.discFrame(31), g = L.draw((x, y) => x * x + y * y <= 15.5 * 15.5); let worst = 0, partial = 0;
+    for (let y = 0; y < 90; y++) for (let x = 0; x < 90; x++) { const a = f.data[(y + 75) * 240 + x + 75], b = g.data[y * 90 + x]; worst = Math.max(worst, Math.abs(a - b)); if (a > 0 && a < 0.5) partial++; }
+    ok("!! the disc is drawn as Part 5 draws (lplc2Subunits.draw, 4 x 4 coverage): a 31 degree disc matches it pixel for pixel over the 90 frame it fits in, its edge pixels partly covered", worst < 1e-7 && partial > 50, J({ worst, partial }));
+}
+
+console.log("\n4. THE WINDOW");
+{
+    const W = 240, dh = new Float64Array(W * W), dv = new Float64Array(W * W); for (let i = 0; i < W * W; i++) { dh[i] = i; dv[i] = -i; }
+    const w = P.windowOf(dh, dv, 10, -20);
+    // the cell's centre (10, -20) is the pixel corner after frame pixel 129 (x 9.5) and before 130 (x 10.5); the window's pixel 44 is at -0.5 from it, so the window starts at frame pixel 130 - 45 = 85 (x) and 100 - 45 = 55 (y)
+    ok("!! a cell's window: its pixel (44, 44) is the frame pixel half a degree up-left of the cell's centre, so the window of the cell at (10, -20) starts at frame pixel (85, 55); dh and dv copied", w.dh[0] === 55 * W + 85 && w.dh[44 * 90 + 44] === (55 + 44) * W + 85 + 44 && w.dv[89 * 90 + 89] === -((55 + 89) * W + 85 + 89) && w.dh.length === 8100);
+    ok("a window off the frame or off whole pixels is refused by name", [() => P.windowOf(dh, dv, 76, 0), () => P.windowOf(dh, dv, 0.5, 0), () => P.windowOf(dh, dv, 0, -76)].every((f) => /not inside the 240 frame/.test((() => { try { f(); return ""; } catch (e) { return e.message; } })())) && !!P.windowOf(dh, dv, 75, -75));
+}
+
+console.log("\n5. THE CELL");
+{
+    // S7's first 400 frames (the disc to radius 20.5) drawn by lplc2Subunits on its own 90 frame, embedded in the 240 frame at offset 75: the population of ONE cell at (0, 0), run at the single cell's 10 ms, must give respond()'s trace exactly
+    const S7 = L.stimulus("S7").frames.slice(0, 400), embed = (f) => { const g = FE.blank(240, 240, 0.5); for (let y = 0; y < 90; y++) for (let x = 0; x < 90; x++) g.data[(y + 75) * 240 + x + 75] = f.data[y * 90 + x]; return g; };
+    const tl = { n: S7.length, theta: () => 0, t: () => null }, model = FE.createModel({ w: 240, h: 240, units: [{ x: 120, y: 120 }], keepMaps: true });
+    const pop = P.runLoom(0.02, [{ x: 0, y: 0, counted: true }], { model, frameOf: (k) => embed(S7[k]), timeline: tl }), { M, opts } = P.cellOptions(), one = L.respond(S7, M, opts);
+    const maxRel = pop.trace.reduce((m, v, i) => Math.max(m, Math.abs(v - one.trace[i]) / Math.max(1, Math.abs(one.trace[i]))), 0);
+    ok("!! THE SINGLE CELL UNCHANGED: one cell at the centre of the 240 frame, on S7 embedded in it, gives the single cell's respond() trace (Part 41's form) on all 400 frames, and the disc is seen (the trace is not all 0)", maxRel < 1e-9 && one.trace.some((v) => v > 0) && pop.trace.length === 400, J({ maxRel, peak: Math.max(...one.trace).toPrecision(4) }));
+    ok("!! the cell is Part 41's: cos^2 arms, Part 19's inward term at 1, the tangential term at 1 on the CENTRE pairing", opts.tuning === "cos2" && opts.lpi.weight === 1 && opts.tangential.weight === 1 && opts.tangential.pairing === "centre" && opts.lpi.territories === opts.tangential.territories);
+    const two = P.runLoom(0.02, [{ x: 0, y: 0, counted: true }, { x: 0, y: 0, counted: true }, { x: 5, y: 5, counted: false }], { model: FE.createModel({ w: 240, h: 240, units: [{ x: 120, y: 120 }], keepMaps: true }), frameOf: (k) => embed(S7[k]), timeline: { n: 400, theta: () => 0, t: () => null } });
+    ok("!! the population SUMS its counted cells and leaves the others out: two cells at the centre and one uncounted give twice the one cell's trace", two.trace.every((v, i) => Math.abs(v - 2 * pop.trace[i]) <= 1e-9 * Math.max(1, v)) && two.counted === 2);
+}
+
+{
+    // G18 went 0 red (every row above hands in its own model): runLoom's own model is layer 1 at 1 ms a frame -- 30 frames of a growing disc, with no model given, against one made here at step 0.001 and one at the default 10 ms
+    const tl = { n: 30, theta: (k) => 20 + k, t: () => null }, cell = [{ x: 0, y: 0, counted: true }], fr = (k) => P.discFrame(20 + k);
+    const own = P.runLoom(0.02, cell, { frameOf: fr, timeline: tl }), at1 = P.runLoom(0.02, cell, { frameOf: fr, timeline: tl, model: FE.createModel({ w: 240, h: 240, units: [{ x: 120, y: 120 }], params: { step: 0.001 }, keepMaps: true }) });
+    const at10 = P.runLoom(0.02, cell, { frameOf: fr, timeline: tl, model: FE.createModel({ w: 240, h: 240, units: [{ x: 120, y: 120 }], keepMaps: true }) });
+    ok("!! runLoom's own layer 1 runs at 1 ms a frame: with no model given its trace is a 1 ms model's, not a 10 ms model's", J(own.trace) === J(at1.trace) && J(own.trace) !== J(at10.trace) && own.trace.some((v) => v > 0));
+}
+
+console.log("\n6. THE READING");
+{
+    const tl = P.loomTimeline(0.04), mk = (k) => ({ trace: Array.from({ length: tl.n }, (_, i) => (i === k ? 5 : 1)), theta: Array.from({ length: tl.n }, (_, i) => tl.theta(i)) });
+    const inM = P.peakOf(mk(tl.pre + 99), 0.04), inH = P.peakOf(mk(tl.pre + tl.move + 9), 0.04), first = P.peakOf(mk(3), 0.04);
+    ok("!! peakOf: a peak at the 100th moving frame is timed tStart + 100 ms and sized by that frame; one 10 frames into the last hold tStart + (move + 10) ms, flagged not in motion; one in the first hold before tStart",
+        near(inM.tPeak, tl.tStart + 0.1, 1e-12) && inM.inMotion && near(inM.theta, tl.theta(tl.pre + 99)) && near(inH.tPeak, tl.tStart + (tl.move + 10) * 0.001, 1e-12) && !inH.inMotion && inH.theta === 90 && first.tPeak < tl.tStart && !first.inMotion && inM.height === 5);
+    const exact = P.POP.rvs.map((rv) => ({ rv, tPeak: -rv / Math.tan((21 * Math.PI) / 180) - 0.019 })), f = P.fitPeaks(exact);
+    ok("!! fitPeaks on exact points of a cell that peaks 19 ms after the disc reaches 42 degrees: theta* 42, the delay 19 ms, R^2 1, a = -1 / tan 21 degrees", near(f.thetaStar, 42, 1e-9) && near(f.delay, 0.019, 1e-12) && near(f.r2, 1, 1e-12) && near(f.a, -1 / Math.tan((21 * Math.PI) / 180), 1e-9), J(f));
+    const rp = (o) => P.readPopulation({ a: -1, r2: 0.97, thetaStar: 45, ...o });
+    ok("!! readPopulation: A SIZE ENCODER at R^2 0.95 and above, a below 0, theta* 30 to 60; NOT below R^2 0.8 or a at 0 or above; else IN PART", rp({}) === "A SIZE ENCODER" && rp({ r2: 0.95 }) === "A SIZE ENCODER" && rp({ r2: 0.94 }) === "IN PART" && rp({ thetaStar: 61 }) === "IN PART" && rp({ thetaStar: 30 }) === "A SIZE ENCODER"
+        && rp({ thetaStar: 29.9 }) === "IN PART" && rp({ r2: 0.79 }) === "NOT A SIZE ENCODER" && rp({ a: 0, thetaStar: null }) === "NOT A SIZE ENCODER" && rp({ a: 0.5, thetaStar: null, r2: 0.99 }) === "NOT A SIZE ENCODER");
+}
+
+console.log("\n7. THE COMMAND");
+{
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), exists = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationRun.json"));
+    const dry = run(), again = exists ? run("--write") : run("--read"), unk = run("--bogus");
+    ok("the command is export-free; the dry run names brain/lplc2PopulationRun.json; " + (exists ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused") + "; an unknown option refused",
+        () => !/^export\s/m.test(src) && dry.status === 0 && /lplc2PopulationRun\.json/.test(dry.stdout) && again.status === 2 && (exists ? /REFUSED/.test(again.stderr) : /does not exist/.test(again.stderr)) && unk.status === 2, J([dry.status, again.status, unk.status]));
+}
+console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
+process.exit(fails ? 1 : 0);
