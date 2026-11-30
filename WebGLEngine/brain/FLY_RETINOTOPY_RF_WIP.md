@@ -1747,3 +1747,38 @@ Keith, 2026-11-30: "register fly-lplc2-population-calibrated next, and fly". Par
 **What it leaves.** The backlog entry `fly-lplc2-population-calibrated` is DONE. **Candidates, neither registered:**
 - **the loom off-centre:** the calibrated population lets a loom sit anywhere on the eye. Ache's disc at azimuth 50, elevation 11 is about 13.5 degrees from the centre, but only if the rig's frame were Zhao's, which nobody has checked;
 - **the left side's population:** its calibration is IN PART (Part 49).
+
+## Part 52. THE LEFT POPULATION AT ITS CALIBRATED ANGLES, REGISTERED (2026-11-30; before its code and before any loom is run under it)
+
+Keith, 2026-11-30: "lets do the Two follow-ups" (Part 51's: the left side's population, and a loom off-centre). This is the first. Part 50's round, on the LEFT eye's LPLC2 cells.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Part 49's left calibration: R0S + (-19, -19), the DRA 0.69 columns off, **IN PART** (the runner-up R5 only 0.23 columns behind), 98.8 % of the left cells inside;
+- that 93 of the 94 left LPLC2 cells are inside the map, at azimuth -139 to -6 and elevation -56 to 76;
+- Part 51's right result (theta\* 38.5 degrees).
+- **Not seen:** the left centre's direction, the cells counted, and any loom under this placement.
+
+**THE PLACEMENT (fixed now): Part 50's, for the left side.**
+- **The cells:** the left LPLC2 cells of Part 48's run inside the map, each at its lobula-plate centroid's azimuth and elevation (mirrored, so negative azimuth is the fly's left). Outside cells are dropped and counted.
+- **The centre:** the direction of the left population's mean lobula-plate lattice position, through Part 48's LEFT fit, mirrored. This is the right side's definition (Part 50) applied to the left.
+  - Part 48's run did not record it, so the command recomputes the left fit from Zhao's map (read from outside the repository, as before) and the committed landmarks.
+  - **It refuses to run unless that fit is Part 48's recorded one** (R0S + (-19, -19)).
+- **The frame, the counting and the cell:** Part 50's: the azimuthal equidistant projection about the centre, whole degrees, counted within 75 degrees; Part 41's cell with its arms along the local azimuth and elevation.
+  - The disc and the cell are four-fold symmetric, so the left frame's mirror image changes nothing.
+- **Everything else is Part 42's:** the looms, layer 1, the windows, the sum, the peak and the fit.
+
+**THE READINGS (fixed now): Part 50's two, unchanged.**
+- **Part 42's reading:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT A SIZE ENCODER" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **The size against Part 43:** "THE SIZE HELD" iff theta\* is within 5 degrees of 38.2; otherwise "THE SIZE MOVED".
+- **Reported, not read:** theta\* against the right's 38.5; the delay against 10.1 ms; the cells placed and counted; the heights.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 75 %; "IN PART", about 20 %; "NOT", about 5 %.
+- "THE SIZE HELD", about 70 %.
+- Part 51 found the size coding set by the cell and the loom and barely by where the cells sit.
+
+**What it would not say.**
+- **Whether the left's orientation is right.** Its calibration is IN PART, and Part 51 says a placement change mostly scales the population. So a result like the right's does not confirm R0S over R5 on the left.
+- Everything Part 50 would not say.
+
+**The code, after this commit.** `placeCellsCalibrated` takes a side and an explicit centre. `tools/ship/takeLplc2Population.mjs --calibrated --side L --eyemap <json> [--write]`, and `--calibrated --side L --read`, write and read `brain/lplc2PopulationCalibratedLeftRun.json`, once, committed unread.
