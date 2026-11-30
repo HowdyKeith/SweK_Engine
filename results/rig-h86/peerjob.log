@@ -1,0 +1,72 @@
+[rig] 2026-11-30T05:39:12.264Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H86
+[rig] plan H86: search then fly
+[rig] 2026-11-30T05:39:12.282Z H86 search: node tools/ship/headToHead86Cmd.mjs search --workers 12
+[h86 search] 1 searches to run, 3 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h86\WebGLEngine\brain\rig-results\head-to-head86-search.jsonl, 12 workers
+[h86 search] U02 seed 39002: start 0.7316; 56: train 0.7975 held 0.7705 acc 154; 75: train 0.8011 held 0.7710 acc 195; 94: train 0.8022 held 0.7626 acc 232; 112: train 0.8035 held 0.7611 acc 269; lost-flights 682 (2742 s)
+[h86 search] done
+[rig] H86 search finished in 2742 s (exit 0)
+[rig] 2026-11-30T06:24:54.670Z H86 fly: node tools/ship/headToHead86Cmd.mjs fly --parts 12
+[h86] generation-112 champion: seed 39001; flying 13 arms on ids 106200-106399, 160 s, dark and lit, in 12 parts
+ROUND H86: a different seed set (H36's (4+16) population search at 0.02, group U02, new seeds 39001-39004: 112 generations of 16 offspring = 1792 candidate evaluations, checkpoints after generations 56 / 75 / 94 / 112). Audit ids 106200-106399 (200), 160 s, dark and lit; read once, penalised priced score at 0.02
+  PASS SIZES: every arm flew 200 ids in both conditions: true
+  PASS IDS ALIGNED: the ids are the same in every arm and condition: true
+  PASS SCORES INSIDE (0, 1): no score outside (0, 1): true
+  PASS POWERS FINITE AND AT LEAST 200 W: every mean power is a finite number of at least 200 W and every mean thrust finite: true
+  PASS EVENT REACHES THE FLIGHT: the autopilot's dark and lit scores differ on at least one id: true
+  PASS ZERO LAW IS THE AUTOPILOT: law0 equals the autopilot in score, power and thrust on every id in both conditions (within 1e-6): true
+  PASS PENALISED OBJECTIVE IS H18'S WITHOUT A LOST RUN AND SCORES A LOST RUN 0: on real flights with no lost run the penalised objective equals H21's (H18's) to the last digit, and a scripted lost run scores 0 (0.65 expected): true
+  PASS 4 SEARCHES, EACH SEED ONCE, EACH WITH FOUR CHECKPOINTS OF 963 FINITE WEIGHTS: 4 population searches (the four seeds of U02), each with checkpoints after generations 56, 75, 94 and 112 of 963 finite weights, and the 4 flown networks are the seeds' generation-112 best parents in seed order: true
+  PASS THE EVALUATION COUNTS ARE AS REGISTERED: a scripted search counted by its flights makes 1793 train evaluations (the first parent's and 16 a generation over 112 generations: 1792 candidates) with held-out flights at the four checkpoints (generations 56, 75, 94, 112): true
+  PASS THE FIRST PARENT IS WIP ON THE 72 IDS: every search's first parent has exactly wip's penalised value on the 72 train ids at 0.02 (computed in this round), which equals H32's and H36's stored values to the last digit: true
+  PASS THE CHAMPION IS THE BEST HELD-OUT PENALISED OF THE FOUR AT GENERATION 112: the group champion at generation 112 has the largest held-out penalised value of the four seeds (the first of a tie in seed order): true
+  PASS THE ACCEPTED COUNTS ARE CONSISTENT: every checkpoint's accepted count is at most 16 times its generation, its crossover count at most its accepted count, both never fall from one checkpoint to the next, and the diversity is not negative: true
+  PASS THE FLOWN OLD NETWORKS ARE THE STORED ONES: v02_26011 to v02_26014 are the generation-112 weights of H36's stored search (v02_26012 its champion by H36's rule) and s02_26011 is the champion of H32's stored search by H32's rule: true
+  PASS C02, WIP AND Q02 ARE THE REGISTERED ONES: c02 is the registered law, wip has the shipped fingerprint and q02 is the champion law of H27's stored Q02 search by H27's rule: true
+  PASS ID SETS DISJOINT, THE AUDIT PAST EVERY EARLIER ONE: the audit ids do not overlap the 72 train ids (26000-26023 and 30000-30047) or the held-out ids 26100-26139, and start after H85's audit (105399): true
+  PASS THE SEEDS ARE 39001-39004 AND NEW: the four seeds are 39001-39004 and none of them is in any earlier round's stored search: true
+  PASS THE SEARCH IS RESUMABLE: H32'S RESUME PROOF: H32's stored kill-and-resume pair (12 iterations, killed after iteration 6, resumed from the state at 4) is identical to the straight run, and the gate shows this search's own: true
+means (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot  0.7474 / 0.7703   3.82   3.76   0
+  law0       0.7474 / 0.7703   3.82   3.76   0
+  c02        0.8634 / 0.8555   5.05   3.85   0
+  q02        0.8682 / 0.8580   5.43   3.94   0
+  s02_26011  0.8670 / 0.8620   4.85   4.03   0
+  v02_26011  0.8582 / 0.8510   4.94   3.92   0
+  v02_26012  0.8531 / 0.8591   4.99   4.14   0
+  v02_26013  0.8409 / 0.8542   5.13   4.43   0
+  v02_26014  0.8470 / 0.8515   4.84   4.05   1
+  u02_39001  0.8598 / 0.8530   4.66   3.80   0
+  u02_39002  0.8499 / 0.8542   4.99   4.15   15
+  u02_39003  0.8401 / 0.8440   4.97   4.28   5
+  u02_39004  0.8469 / 0.8450   4.70   3.89   3
+per arm: dark / lit gain over the autopilot, extra power (kW, dark / lit), penalised priced gain at 0.005 / 0.02 / 0.04:
+  law0       +0.0000 / +0.0000  +0.000 / +0.000  +0.0000 / +0.0000 / +0.0000
+  c02        +0.1159 / +0.0852  +1.228 / +0.082  +0.0973 / +0.0875 / +0.0744
+  q02        +0.1208 / +0.0878  +1.610 / +0.173  +0.0998 / +0.0864 / +0.0686
+  s02_26011  +0.1196 / +0.0917  +1.026 / +0.267  +0.1024 / +0.0927 / +0.0798
+  v02_26011  +0.1108 / +0.0807  +1.122 / +0.157  +0.0925 / +0.0829 / +0.0701
+  v02_26012  +0.1056 / +0.0888  +1.171 / +0.373  +0.0934 / +0.0818 / +0.0663
+  v02_26013  +0.0935 / +0.0839  +1.314 / +0.665  +0.0838 / +0.0689 / +0.0491
+  v02_26014  +0.0996 / +0.0812  +1.020 / +0.284  +0.0850 / +0.0753 / +0.0622
+  u02_39001  +0.1124 / +0.0828  +0.837 / +0.035  +0.0954 / +0.0888 / +0.0801
+  u02_39002  +0.1025 / +0.0839  +1.174 / +0.387  +0.0574 / +0.0457 / +0.0301
+  u02_39003  +0.0927 / +0.0738  +1.154 / +0.510  +0.0689 / +0.0564 / +0.0397
+  u02_39004  +0.0994 / +0.0747  +0.877 / +0.127  +0.0790 / +0.0714 / +0.0614
+BOTTOM LINE: SEARCH U02 (the first parent's start value on the 72 train ids, then train / held-out penalised value, accepted offspring, accepted by crossover and parent diversity (mean pairwise L1) at each checkpoint): 39001 [start 0.7316; 56: train 0.8015 held 0.7656 acc 153 cross 79 div 0.37; 75: train 0.8029 held 0.7657 acc 189 cross 100 div 2.12; 94: train 0.8055 held 0.7666 acc 213 cross 114 div 1.55; 112: train 0.8067 held 0.7681 acc 241 cross 129 div 0.92] (503 lost-flights), 39002 [start 0.7316; 56: train 0.7975 held 0.7705 acc 154 cross 78 div 0.46; 75: train 0.8011 held 0.7710 acc 195 cross 97 div 1.56; 94: train 0.8022 held 0.7626 acc 232 cross 116 div 1.87; 112: train 0.8035 held 0.7611 acc 269 cross 135 div 0.39] (682 lost-flights), 39003 [start 0.7316; 56: train 0.7855 held 0.7372 acc 127 cross 68 div 0.81; 75: train 0.7897 held 0.7410 acc 162 cross 83 div 1.57; 94: train 0.7914 held 0.7426 acc 201 cross 103 div 0.37; 112: train 0.7934 held 0.7518 acc 235 cross 116 div 1.47] (509 lost-flights), 39004 [start 0.7316; 56: train 0.7875 held 0.7516 acc 157 cross 80 div 1.47; 75: train 0.7905 held 0.7441 acc 185 cross 91 div 1.18; 94: train 0.7929 held 0.7388 acc 227 cross 112 div 1.33; 112: train 0.7982 held 0.7569 acc 274 cross 133 div 2.30] (650 lost-flights)
+BOTTOM LINE: RESUMES: 39001 never resumed; 39002 resumed from 95; 39003 never resumed; 39004 never resumed
+BOTTOM LINE: CHAMPIONS PER CHECKPOINT: 56: seed 39002 held 0.7705, 75: seed 39002 held 0.7710, 94: seed 39001 held 0.7666, 112: seed 39001 held 0.7681; the champion at generation 112 is u02_39001 (the best on the audit: u02_39001); H36's champion is v02_26012
+BOTTOM LINE: GENERALISATION GAP (train value minus held-out value): U02 champion 0.0270 / 0.0301 / 0.0389 / 0.0385 at generations 56 / 75 / 94 / 112; each seed at 112 39001 0.0385, 39002 0.0424, 39003 0.0416, 39004 0.0413 (H36's champion at 112 0.0339; H32's champion at 1800 0.0494)
+BOTTOM LINE: AUDIT (dark / lit mean score, dark mean power, mean dark thrust): autopilot 0.7474 / 0.7703, 3.82 kW, thrust 0.27; c02 0.8634 / 0.8555, 5.05 kW, thrust 0.31; q02 0.8682 / 0.8580, 5.43 kW, thrust 0.31; s02_26011 0.8670 / 0.8620, 4.85 kW, thrust 0.31; v02_26011 0.8582 / 0.8510, 4.94 kW, thrust 0.29; v02_26012 0.8531 / 0.8591, 4.99 kW, thrust 0.31; v02_26013 0.8409 / 0.8542, 5.13 kW, thrust 0.33; v02_26014 0.8470 / 0.8515, 4.84 kW, thrust 0.31; u02_39001 0.8598 / 0.8530, 4.66 kW, thrust 0.28; u02_39002 0.8499 / 0.8542, 4.99 kW, thrust 0.33; u02_39003 0.8401 / 0.8440, 4.97 kW, thrust 0.31; u02_39004 0.8469 / 0.8450, 4.70 kW, thrust 0.30
+BOTTOM LINE: LOST (runs lost of 400): law0 0, c02 0, q02 0, s02_26011 0, v02_26011 0, v02_26012 0, v02_26013 0, v02_26014 1, u02_39001 0, u02_39002 15, u02_39003 5, u02_39004 3; the lost runs: v02_26014 dark sb-106213, u02_39002 dark sb-106213, u02_39002 dark sb-106224, u02_39002 dark sb-106229, u02_39002 dark sb-106233, u02_39002 dark sb-106247, u02_39002 dark sb-106249, u02_39002 dark sb-106250, u02_39002 dark sb-106291, u02_39002 dark sb-106320, u02_39002 dark sb-106328, u02_39002 dark sb-106350, u02_39002 dark sb-106360, u02_39002 dark sb-106363, u02_39002 dark sb-106374, u02_39002 dark sb-106378, u02_39003 dark sb-106213, u02_39003 dark sb-106247, u02_39003 dark sb-106360, u02_39003 dark sb-106363, u02_39003 dark sb-106378, u02_39004 dark sb-106213, u02_39004 dark sb-106233, u02_39004 dark sb-106360
+BOTTOM LINE: POWER (mean of the dark and lit mean powers, kW): autopilot 3.79, c02 4.45, q02 4.68, s02_26011 4.44, v02_26011 4.43, v02_26012 4.56, v02_26013 4.78, v02_26014 4.44, u02_39001 4.23, u02_39002 4.57, u02_39003 4.62, u02_39004 4.29
+BOTTOM LINE: EXTRA POWER (mean of dark and lit extra kW over the autopilot): c02 +0.65; q02 +0.89; s02_26011 +0.65; v02_26011 +0.64; v02_26012 +0.77; v02_26013 +0.99; v02_26014 +0.65; u02_39001 +0.44; u02_39002 +0.78; u02_39003 +0.83; u02_39004 +0.50
+BOTTOM LINE: PENALISED PRICED GAIN (at 0.005 / 0.02 / 0.04): c02 +0.0973 / +0.0875 / +0.0744; q02 +0.0998 / +0.0864 / +0.0686; s02_26011 +0.1024 / +0.0927 / +0.0798; v02_26011 +0.0925 / +0.0829 / +0.0701; v02_26012 +0.0934 / +0.0818 / +0.0663; v02_26013 +0.0838 / +0.0689 / +0.0491; v02_26014 +0.0850 / +0.0753 / +0.0622; u02_39001 +0.0954 / +0.0888 / +0.0801; u02_39002 +0.0574 / +0.0457 / +0.0301; u02_39003 +0.0689 / +0.0564 / +0.0397; u02_39004 +0.0790 / +0.0714 / +0.0614
+BOTTOM LINE: PAIRED AT 0.02 (penalised priced score): u02_39001 minus c02 at 0.02 +0.0013 (se 0.0026; better 105, worse 95, same 0) TIES; u02_39001 minus q02 at 0.02 +0.0024 (se 0.0029; better 105, worse 95, same 0) TIES; u02_39001 minus v02_26012 at 0.02 +0.0071 (se 0.0030; better 125, worse 75, same 0) BETTER; u02_39001 minus s02_26011 at 0.02 -0.0038 (se 0.0032; better 87, worse 113, same 0) TIES; u02_39001 minus c02 at 0.02 +0.0013 (se 0.0026; better 105, worse 95, same 0) TIES; u02_39002 minus c02 at 0.02 -0.0418 (se 0.0081; better 73, worse 127, same 0) WORSE; u02_39003 minus c02 at 0.02 -0.0311 (se 0.0055; better 53, worse 147, same 0) WORSE; u02_39004 minus c02 at 0.02 -0.0161 (se 0.0043; better 70, worse 130, same 0) WORSE
+BOTTOM LINE: PAIRED AT 0.005 (REPORTED): u02_39001 minus c02 at 0.005 -0.0019 (se 0.0026; better 87, worse 113, same 0) TIES; u02_39001 minus q02 at 0.005 -0.0044 (se 0.0030; better 71, worse 129, same 0) TIES; u02_39001 minus v02_26012 at 0.005 +0.0020 (se 0.0030; better 111, worse 89, same 0) TIES; u02_39001 minus s02_26011 at 0.005 -0.0070 (se 0.0031; better 72, worse 128, same 0) WORSE; u02_39001 minus c02 at 0.005 -0.0019 (se 0.0026; better 87, worse 113, same 0) TIES; u02_39002 minus c02 at 0.005 -0.0399 (se 0.0080; better 77, worse 123, same 0) WORSE; u02_39003 minus c02 at 0.005 -0.0284 (se 0.0055; better 57, worse 143, same 0) WORSE; u02_39004 minus c02 at 0.005 -0.0184 (se 0.0044; better 62, worse 138, same 0) WORSE
+BOTTOM LINE: PAIRED AT 0.04 (REPORTED): u02_39001 minus c02 at 0.04 +0.0057 (se 0.0028; better 115, worse 85, same 0) BETTER; u02_39001 minus q02 at 0.04 +0.0115 (se 0.0031; better 124, worse 76, same 0) BETTER; u02_39001 minus v02_26012 at 0.04 +0.0138 (se 0.0032; better 140, worse 60, same 0) BETTER; u02_39001 minus s02_26011 at 0.04 +0.0004 (se 0.0035; better 102, worse 98, same 0) TIES; u02_39001 minus c02 at 0.04 +0.0057 (se 0.0028; better 115, worse 85, same 0) BETTER; u02_39002 minus c02 at 0.04 -0.0443 (se 0.0084; better 75, worse 125, same 0) WORSE; u02_39003 minus c02 at 0.04 -0.0346 (se 0.0056; better 56, worse 144, same 0) WORSE; u02_39004 minus c02 at 0.04 -0.0130 (se 0.0044; better 78, worse 122, same 0) WORSE
+BOTTOM LINE: GROUPS (audit mean of the four networks of each group at 0.02): NEW mean 0.7486, min 0.7287, max 0.7719; H36 mean 0.7602, min 0.7519, max 0.7659
+BOTTOM LINE: VERDICT: THE NEW CHAMPION TIES C02; THE NEW CHAMPION TIES Q02; THE NEW CHAMPION BEATS H36'S CHAMPION; THE NEW CHAMPION TIES H32'S CHAMPION; NOT BEHIND C02: NEW 1 OF 4, H36 1 OF 4; LOST SUBS IN THE NEW NETWORKS: u02_39002 15, u02_39003 5, u02_39004 3; NEW MINUS H36 MEAN AUDIT VALUE: -0.0116 (se 0.0099); WITHIN 2 SE OF ZERO: YES; THE NEW CHAMPION'S GAP IS SMALLER THAN H32'S: YES
+BOTTOM LINE: REPORTED, NOT IN THE VERDICT: distances u02_39001 L1 39.71 from wip, 77.89 from H36's champion; u02_39002 L1 38.81 from wip, 77.07 from H36's champion; u02_39003 L1 32.41 from wip, 70.93 from H36's champion; u02_39004 L1 39.63 from wip, 74.22 from H36's champion; audit means at 0.02 in rank order u02_39001 0.7719, v02_26011 0.7659, v02_26012 0.7648, v02_26014 0.7583, u02_39004 0.7544, v02_26013 0.7519, u02_39003 0.7394, u02_39002 0.7287; parent diversity at generation 112 39001 0.92, 39002 0.39, 39003 1.47, 39004 2.30
+[rig] H86 fly finished in 101 s (exit 0)
+[rig] wrote rig-out\H86.zip
+[rig] 2026-11-30T06:26:35.855Z done. Timings: brain/rig-results/rig-timings.jsonl
