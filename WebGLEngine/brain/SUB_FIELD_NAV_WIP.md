@@ -1703,3 +1703,21 @@ Reported: arrivals, contacts, seas with a contact, seas with an arrival, travel,
 * **R4**: no vessel is lost in either arm. 85 percent.
 
 **What a result would not say.** One courier, no fleet (the fleet path is gated, not measured); one start; the PD autopilot only; 600 s; the tank's seas, not the open sea's.
+
+### DEV NOTE TO FOLLOW-UP 19 [SERIES B] (2026-11-30; made BEFORE HELD19 was flown; DEV is not a result and nothing registered above is changed)
+**Built:**
+* `subAvoidNav.mjs`: `conflictArc`, `minClearArc` and `avoidHeadingArc` take `region` and `at`. Their defaults are the open sea's, and FOLLOW-UPS 8 to 18's goldens are unchanged.
+* `subTankNav.mjs`: `createNavigator`'s `turnAway` (off by default), with `TANK_REGION`, `asShips` and `turnAt`. The snapshot gains `turnAway`, `fires`, `turns` and `stuck`.
+* `tankNavRun.mjs`: `flyCourier`'s `turnAway`.
+* The study `tools/ship/tankTurnAwayStudy.mjs` and its command `tankTurnAwayCmd.mjs`.
+
+**Gated:**
+* `subAvoidNav-selfcheck` section 10: 10 mutants, every one red.
+* `subTankNav-selfcheck` section 7: 21 mutants, every one red. K2 and K4, the band's two mutants, went 0 red first: every case sat mid-tank. Two by-the-wall rows were found by a search of placements.
+* `tankTurnAwayStudy-selfcheck`: 14 mutants, every one red.
+
+**DEV sanity run** (tank seas 1 to 12, off and on; `brain/rig-results/tank-turn-away/dev.json`): NOT degenerate. ON fired 19,497 times (14,260 turns, 5,237 stuck) and its flights differ from OFF's, so there is no amendment. OFF reproduces FOLLOW-UP 4's any+predict totals exactly (66 arrivals, 11 contacts). Read for sanity, not tuned on: ON had 64 arrivals and 10 contacts; no vessel was lost in either arm.
+
+**Found while gating, not this round's:** `tools/ship/subAquariumPage-selfcheck.mjs` has one standing red (the depth view's islands to the floor: `floorLand` 0). It is red the same at the commit before this round's code, and no register names it. It is written into the backlog, neither fixed nor registered here.
+
+**Nothing was tuned.** HELD19 (19001 to 19060) is flown once, off and on, in four parts to `brain/rig-results/tank-turn-away/held.{0,1,2,3}.json`, committed unread, then read once.
