@@ -14,6 +14,7 @@
 //
 //   node brain/subShipCoTrain.mjs ship [--iterations 40]       trains the ship against the trained sub, the wary sub and the screen raider; reads it on held-out seeds
 //   node brain/subShipCoTrain.mjs co [--rounds 3] [--iterations 25]   trains them in turn; reads every round's sub against every round's ship on held-out seeds
+//   node brain/subShipCoTrain.mjs co3 [--sub-iterations 60]   the second's way on its own seeds, the sub given more steps than the ship
 //   node brain/subShipCoTrain.mjs co2 [--rounds 4]   the same with 32 training seeds and 48 held out, each side trained against every earlier one of the other's
 // Pure but for the command line. Not a registered study.
 //
@@ -62,6 +63,9 @@ export const TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 1301 + i
 export const CO_TRAIN = Object.freeze(Array.from({ length: 12 }, (_, i) => 1501 + i)), CO_HOLDOUT = Object.freeze(Array.from({ length: 24 }, (_, i) => 1601 + i));
 // the second co-training (2026-11-29, "more seeds per round"): 32 training seeds, 48 held out, and each side trained against EVERY earlier one of the other's (a pool)
 export const CO2_TRAIN = Object.freeze(Array.from({ length: 32 }, (_, i) => 2101 + i)), CO2_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 2201 + i));
+// the third (2026-11-30, "the sub trained harder"): as the second, on its own seeds, the sub given SUB3_ITERATIONS steps a round against the ship's 25 (its 14 numbers
+// against the ship's 6; in the second the ships learned faster)
+export const CO3_TRAIN = Object.freeze(Array.from({ length: 32 }, (_, i) => 2401 + i)), CO3_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 2501 + i)), SUB3_ITERATIONS = 60;
 /** The hedgehog ship trained here (brain/shipHedgehogTrained.json's theta; the gate holds them equal). */
 export const HEDGEHOG_TRAINED = Object.freeze({"pingEvery": 3.3611566704355558, "dropRadius": 41.21967688188698, "runIn": 57.613121110871695, "huntEvadeTime": 37.93197624784777, "datumLife": 24.374199564814162, "hhWindow": 19.513168540012245});
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -102,12 +106,12 @@ export function shipHoldout(theta, { seeds = HOLDOUT, subs = SUBS } = {}) {
     return { seeds: [seeds[0], seeds[seeds.length - 1]], default: rows.reduce((a, r) => a + r.def, 0) / rows.length, trained: rows.reduce((a, r) => a + r.trained, 0) / rows.length, lead, cells };
 }
 /** CO-TRAINING: `rounds` of (the sub trained against the current ship, then the ship against the new sub); every round's pair kept. */
-export function coTrain({ rounds = 3, iterations = 25, seeds = CO_TRAIN, pool = false, log = () => {} } = {}) {
+export function coTrain({ rounds = 3, iterations = 25, subIterations = iterations, seeds = CO_TRAIN, pool = false, log = () => {} } = {}) {
     let sub = clampSub(TRAINED_THETA), ship = SHIP_DEFAULT; const pairs = [{ round: 0, sub, ship }];
     // with `pool`, each side's fitness is its mean against EVERY earlier one of the other's (rounds 0 .. r-1 for the sub; 1 .. r for the ship), not the latest alone
     const subFit = (th) => (pool ? pairs.reduce((a, p) => a + subFitness(th, seeds, p.ship), 0) / pairs.length : subFitness(th, seeds, ship));
     for (let r = 1; r <= rounds; r++) {
-        log(`round ${r}: the sub against ${pool ? `the ships of rounds 0-${r - 1}` : `the round-${r - 1} ship`}`); const s = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: sub, fit: subFit, iterations, seed: 100 + r, log }); sub = clampSub(s.theta);
+        log(`round ${r}: the sub against ${pool ? `the ships of rounds 0-${r - 1}` : `the round-${r - 1} ship`}`); const s = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: sub, fit: subFit, iterations: subIterations, seed: 100 + r, log }); sub = clampSub(s.theta);
         const subsNow = pool ? [...pairs.slice(1).map((p) => p.sub), sub] : [sub], foes = Object.fromEntries(subsNow.map((th, i) => [`sub ${i + 1}`, () => makeSub(th)]));
         log(`round ${r}: the ship against ${pool ? `the subs of rounds 1-${r}` : `the round-${r} sub`}`); const h = es({ bounds: SHIP_BOUNDS, names: SHIP_NAMES, start: ship, fit: (th) => shipFitness(th, seeds, foes), iterations, seed: 200 + r, log }); ship = clampShip(h.theta);
         pairs.push({ round: r, sub, ship, subFit: s.fitness, shipFit: h.fitness });
@@ -127,13 +131,13 @@ if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.tes
         console.log(`HELD OUT ${h.seeds.join("-")}: default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}; lead ${h.lead.mean >= 0 ? "+" : ""}${h.lead.mean.toFixed(4)} (z ${Number.isFinite(h.lead.z) ? h.lead.z.toFixed(2) : "--"}, ${h.lead.n} paired duels)`);
         for (const [k, c] of Object.entries(h.cells)) console.log(`  ${k.padEnd(26)} ${c.def.toFixed(3)} -> ${c.trained.toFixed(3)}`);
         if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs ship", iterations, train: [TRAIN[0], TRAIN.at(-1)], theta: t.theta, history: t.history, holdout: h }, null, 1) + "\n"); console.log(`wrote ${out}`); }
-    } else if (mode === "co" || mode === "co2") {
-        const two = mode === "co2", TR = two ? CO2_TRAIN : CO_TRAIN, HO = two ? CO2_HOLDOUT : CO_HOLDOUT, rounds = Number(opt("rounds", two ? 4 : 3)), iterations = Number(opt("iterations", 25));
-        console.log(`[subShipCoTrain ${mode}] ${rounds} rounds of ${iterations} steps each side${two ? ", each against every earlier opponent" : ""}, seeds ${TR[0]}-${TR.at(-1)}; the cross table on ${HO[0]}-${HO.at(-1)}`);
-        const pairs = coTrain({ rounds, iterations, seeds: TR, pool: two, log: (m) => console.log(m) }), table = crossTable(pairs, { seeds: HO });
+    } else if (mode === "co" || mode === "co2" || mode === "co3") {
+        const two = mode !== "co", three = mode === "co3", TR = three ? CO3_TRAIN : two ? CO2_TRAIN : CO_TRAIN, HO = three ? CO3_HOLDOUT : two ? CO2_HOLDOUT : CO_HOLDOUT, rounds = Number(opt("rounds", two ? 4 : 3)), iterations = Number(opt("iterations", 25)), subIterations = Number(opt("sub-iterations", three ? SUB3_ITERATIONS : iterations));
+        console.log(`[subShipCoTrain ${mode}] ${rounds} rounds of ${subIterations} steps for the sub, ${iterations} for the ship${two ? ", each against every earlier opponent" : ""}, seeds ${TR[0]}-${TR.at(-1)}; the cross table on ${HO[0]}-${HO.at(-1)}`);
+        const pairs = coTrain({ rounds, iterations, subIterations, seeds: TR, pool: two, log: (m) => console.log(m) }), table = crossTable(pairs, { seeds: HO });
         console.log("HELD OUT: the sub's mean score, round-i sub (rows) against round-j ship (columns)");
         console.log("        " + pairs.map((p) => `ship ${p.round}`.padStart(9)).join(""));
         table.forEach((row, i) => console.log(`sub ${i}   ` + row.map((v) => v.toFixed(3).padStart(9)).join("")));
-        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: `brain/subShipCoTrain.mjs ${mode}`, rounds, iterations, pool: two, train: [TR[0], TR.at(-1)], holdout: [HO[0], HO.at(-1)], pairs, table }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: `brain/subShipCoTrain.mjs ${mode}`, rounds, iterations, subIterations, pool: two, train: [TR[0], TR.at(-1)], holdout: [HO[0], HO.at(-1)], pairs, table }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else { console.error("subShipCoTrain: ship or co"); process.exit(2); }
 }
