@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": 5,
- "created": "2026-11-23T16:23:21Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:40Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H76: redraws H55 (0.08), the cleanest thrifty effect",
- "sig": "de3fdc07aac79e8290f9d6dfa0f1c7d384d91c4e4d5f0826cff0461bcfa45c30"
+ "sig": "1898031f421d2c44b406c23953397e5f5888071a05f973d66c406b7e9a550caa"
 }
