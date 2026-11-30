@@ -539,7 +539,7 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         // B2 a second body changed -> 3 red (BY HASH, EVERY RECORDED PREFIX, this row); B3 the record not frozen -> 1 red (this row).
         // 2026-11-30 (Part 46's landmarks): B4 03e32158 left out -> 2 red (BY HASH, this row); restored.
         // 2026-11-30 (Part 65's sub-fields): B5 493986f3 left out -> 2 red (BY HASH, this row); restored.
-        // 2026-11-30 (Part 67's LPi inputs): B6 c3822bc3 left out -> 2 red (BY HASH, this row); restored.
+        // 2026-11-30 (Part 67's LPi inputs): B6 c3822bc3 left out -> 3 red (BY HASH, this row; run before the re-bake, so the baked file's row too); restored.
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's
     // entry renamed -> 3 red by name (BY HASH, the v4936 belt row, and THE WHOLE FLEET, santon2025 unaccounted). Restored, sha256 identical.
