@@ -157,9 +157,13 @@ export function cellFromMaps(dh, dv, M = masks(), { tuning = "component", surrou
     }
     // PART 24: each arm's tangential inhibition, the part of the motion across the radial line from the cell's centre (either sign, |m| sin^2), over its territory, times the weight
     const tanInhib = { "+x": 0, "-x": 0, "+y": 0, "-y": 0 };
+    // PART 40: `pairing` "centre" reads this term's c_t and |m| from the centre-paired maps (Part 38's centreMaps); "index" (the default, Part 24's) from dh[i] and dv[i]. Nothing else in the cell changes.
+    const tp = tangential ? tangential.pairing || "index" : null;
+    if (tangential && tp !== "index" && tp !== "centre") throw new Error(`lplc2Subunits.cellFromMaps: the tangential term's pairing is index or centre, got ${JSON.stringify(tangential.pairing)}`);
+    const TM = tp === "centre" ? centreMaps(dh, dv) : { dh, dv };
     if (tangential) for (const a of ["+x", "-x", "+y", "-y"]) {
         let t = 0;
-        for (const i of tangential.territories[a]) { const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, r = Math.hypot(x, y), m = Math.hypot(dh[i], dv[i]); if (m > 0 && r > 0) { const ct = (dv[i] * x - dh[i] * y) / r; t += (ct * ct) / m; } }
+        for (const i of tangential.territories[a]) { const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0, r = Math.hypot(x, y), m = Math.hypot(TM.dh[i], TM.dv[i]); if (m > 0 && r > 0) { const ct = (TM.dv[i] * x - TM.dh[i] * y) / r; t += (ct * ct) / m; } }
         tanInhib[a] = tangential.weight * t;
     }
     const s = drives["+x"] + drives["-x"] + drives["+y"] + drives["-y"] - (surround ? surround.weight * E : 0) - (inhib["+x"] + inhib["-x"] + inhib["+y"] + inhib["-y"]) - (offInhib["+x"] + offInhib["-x"] + offInhib["+y"] + offInhib["-y"])

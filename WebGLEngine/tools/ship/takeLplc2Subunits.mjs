@@ -14,8 +14,8 @@ import * as L from "../../brain/lplc2Subunits.mjs";
 //   Part 9's shape at the same calibration reported beside it. --round 15 --read reads the committed file once: the r = 0 check against lplc2OrientedRun.json, then the verdict. It writes nothing.
 const cli = parseOrExit("takeLplc2Subunits", { values: { "--round": "string" }, flags: ["--write", "--read"] });
 const round = cli.values["--round"] || "5";
-if (!["5", "7", "9", "15", "17", "19", "22", "24", "26", "28", "30", "32", "34", "36", "38"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15, 17, 19, 22, 24, 26, 28, 30, 32, 34, 36 or 38, got ${JSON.stringify(round)}`); process.exit(2); }
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "38" ? "lplc2PairingCheck.json" : round === "36" ? "lplc2DiamondCheck.json" : round === "34" ? "lplc2ZoneCheck.json" : round === "32" ? "lplc2StraightEdgeSlow.json" : round === "30" ? "lplc2RadiusProfile.json" : round === "28" ? "lplc2StraightEdge.json" : round === "26" ? "lplc2TangentialProfile.json" : round === "24" ? "lplc2TangentialRun.json" : round === "22" ? "lplc2OffAxisRun.json" : round === "19" ? "lplc2OpposingRun.json" : round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
+if (!["5", "7", "9", "15", "17", "19", "22", "24", "26", "28", "30", "32", "34", "36", "38", "40"].includes(round)) { console.error(`[takeLplc2Subunits] --round is 5, 7, 9, 15, 17, 19, 22, 24, 26, 28, 30, 32, 34, 36, 38 or 40, got ${JSON.stringify(round)}`); process.exit(2); }
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", round === "40" ? "lplc2CentreTangentialRun.json" : round === "38" ? "lplc2PairingCheck.json" : round === "36" ? "lplc2DiamondCheck.json" : round === "34" ? "lplc2ZoneCheck.json" : round === "32" ? "lplc2StraightEdgeSlow.json" : round === "30" ? "lplc2RadiusProfile.json" : round === "28" ? "lplc2StraightEdge.json" : round === "26" ? "lplc2TangentialProfile.json" : round === "24" ? "lplc2TangentialRun.json" : round === "22" ? "lplc2OffAxisRun.json" : round === "19" ? "lplc2OpposingRun.json" : round === "17" ? "lplc2IsotropyRun.json" : round === "15" ? "lplc2BalanceRun.json" : round === "9" ? "lplc2SurroundRun.json" : round === "7" ? "lplc2OrientedRun.json" : "lplc2SubunitsRun.json");
 const rel = (f) => path.relative(ENG, f).replace(/\\/g, "/"), rName = (r) => (r === 0 ? "0" : r === 1 / 16 ? "1/16" : r === 2 / 3 ? "2/3" : String(r));
 // 2026-11-29 -- --round 17: Part 17's layer 1 isotropy check (a reported check, its method written first) to brain/lplc2IsotropyRun.json, refused if that file exists; --round 17 --read reads it once
 //   against the threshold Part 17 computed from Part 16's file (k < 1.021: P8 stands on the cell; above: it rests on layer 1).
@@ -42,6 +42,23 @@ const TAN_WEIGHTS = [0, 1, 1 / 16, 2 / 3];
 // 2026-11-30 -- --round 38: Part 38's pairing check (a reported check, its method written first) to brain/lplc2PairingCheck.json, refused if it exists; --round 38 --read reads it once, first checking that the
 //   INDEX pairing reproduces Part 37's diagnostic (its AT shares by quadrant, to the note's four decimals).
 const PART37 = { diamond: [0.0000, 0.2819, 0.0254, 0.2819], disc: [0.1246, 0.2064, 0.0139, 0.2064] };
+// 2026-11-30 -- --round 40: Part 40's round (Part 24's tangential term on the centre pairing; w3 = 0 and w3 = 1 on the index pairing the two checks) to brain/lplc2CentreTangentialRun.json, refused if it exists;
+//   --round 40 --read reads it once: the two checks, then the verdict at w3 = 1.
+if (round === "40" && cli.flags.has("--read")) {
+    if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 40 --write and commit it first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8")), ref19 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2OpposingRun.json"), "utf8")).byW["1"], ref25 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2TangentialRun.json"), "utf8")).byW["1"];
+    const S7u = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2OrientedRun.json"), "utf8")).responses.S7;
+    const c1 = L.STIMULI7.every((k) => run.byW["0"][k] === ref19[k]), c2 = L.STIMULI7.every((k) => run.byW["1-index"][k] === ref25[k]);
+    console.log(`[takeLplc2Subunits] PART 40 CHECKS: w3 = 0 reproduces Part 19's run ${c1 ? "PASS" : "FAIL"}; w3 = 1 on the index pairing reproduces Part 25's run ${c2 ? "PASS" : "FAIL"}`);
+    if (!c1 || !c2) { console.log("[takeLplc2Subunits] VERDICT: NOT WEIGHED (a check failed)"); process.exit(1); }
+    const pct = (x, s1) => (s1 > 0 ? ((100 * x) / s1).toFixed(1) + " %" : "-");
+    for (const k of ["1", "1/16", "2/3", "1-index"]) { const R = run.byW[k], v = L.predictions24(R, S7u);
+        console.log(`  ${k === "1" ? "REGISTERED" : k === "1-index" ? "the check " : "reported  "} w3 = ${k.padEnd(7)}: ${v.verdict}; ${v.p8} (S11 / S10 = ${R.S10 > 0 ? (R.S11 / R.S10).toFixed(3) : "-"}); looming kept ${v.share.toFixed(3)} of the uninhibited cell's`);
+        console.log("      " + L.STIMULI7.map((s) => `${s} ${pct(R[s], R.S1)}`).join(", ") + `  (S1 = ${R.S1.toPrecision(4)})`);
+        for (const pr of v.predictions) if (k === "1") console.log(`      ${pr.id} ${pr.holds ? "holds" : "FAILS"}: ${pr.detail}`); }
+    console.log(`[takeLplc2Subunits] VERDICT (w3 = 1, centre pairing): ${L.predictions24(run.byW["1"], S7u).verdict}`);
+    process.exit(0);
+}
 if (round === "38" && cli.flags.has("--read")) {
     if (!fs.existsSync(out)) { console.error(`[takeLplc2Subunits] ${rel(out)} does not exist -- run --round 38 --write and commit it first`); process.exit(2); }
     const run = JSON.parse(fs.readFileSync(out, "utf8")), v = L.readPairing(run), f = (x) => x.toFixed(4), q = (a) => a.map(f).join(" / ");
@@ -177,6 +194,18 @@ if (round === "15" && cli.flags.has("--read")) {
     process.exit(0);
 }
 if (!cli.flags.has("--write")) { console.log(`[takeLplc2Subunits] round ${round}: would run ${(round === "5" ? L.STIMULI : L.STIMULI7).length} stimuli and write ${path.relative(ENG, out).replace(/\\/g, "/")}; pass --write to run (once: the round is registered)`); process.exit(0); }
+if (round === "40") {
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const M = L.masks(), territories = L.lpiTerritories(M), frames = {}, byW = {};
+    for (const name of L.STIMULI7) frames[name] = L.stimulus(name).frames;
+    for (const [key, w3, pairing] of [["0", 0, "centre"], ["1", 1, "centre"], ["1/16", 1 / 16, "centre"], ["2/3", 2 / 3, "centre"], ["1-index", 1, "index"]]) {
+        byW[key] = {};
+        for (const name of L.STIMULI7) byW[key][name] = L.respond(frames[name], M, { tuning: "cos2", lpi: { weight: L.TANGENTIAL.lpiWeight, territories }, tangential: w3 === 0 ? null : { weight: w3, territories, pairing } }).peak;
+        console.log(`[takeLplc2Subunits] w3 = ${key} done`);
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 40", tuning: "cos2", pairing: "centre", tangential: L.TANGENTIAL, loomingShare: L.LOOMING_SHARE, lpi: L.LPI, frame: L.FRAME, subunits: L.SUBUNITS, stim: L.STIM, peakWindowS: L.PEAK_WINDOW_S, byW }, null, 1) + "\n");
+    console.log(`[takeLplc2Subunits] wrote ${rel(out)} -- commit it before reading it (--round 40 --read)`); process.exit(0);
+}
 if (round === "38") {
     if (fs.existsSync(out)) { console.error(`[takeLplc2Subunits] REFUSED: ${rel(out)} exists -- the check is run once`); process.exit(2); }
     const disc = L.pairingZones(L.stimulus("S7").frames, "disc"), diamond = L.pairingZones(L.diamondStimulus().frames, "diamond");

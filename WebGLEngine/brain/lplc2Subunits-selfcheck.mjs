@@ -45,6 +45,10 @@
 //   X11 the spread at 2 2 | X12 the reading on the index pairing 1 | X13 the diamond test on three quadrants 1 | X14 half at 0.6 2 | X15 not-the-pairing at 0.6 1. X6 AND X13 WENT 0 RED FIRST (the only
 //   fixture pixel sat on the diagonal, where the radius and the diamond's normal agree; no fixture put the diamond over the line in its fourth quadrant); a row each was added. NOT GATED: round 38's --read
 //   check that the index pairing reproduces Part 37's diagnostic (it runs on the committed file only).
+// 2026-11-30 -- PART 40 (section 22 and section 10's round 40 row): 7 mutants of lplc2Subunits.mjs, every one red by name on the first pass: W1 the default pairing centre 3 | W2 the centre option ignored 3 |
+//   W3 |m| from the index maps 2 | W4 c_t from the index maps 2 | W5 the centre maps feeding the arms too 4 | W6 an unknown pairing taken as index 1 | W7 respond dropping the option 1. FIRST RUN (the gate's
+//   own error): the respond row's 70 frames ended at frame 260, before the disc's edge reaches the periphery's territories (frame 296), and read three zeros; it runs 210 frames now. NOT GATED: round 40's
+//   --read checks against the committed Part 19 and Part 25 runs (they run on the committed files only).
 // 2026-11-29 -- PART 30 (section 17 and section 10's round 30 rows): 8 mutants, EVERY ONE RED BY NAME on the first pass: U1 the radius tags a frame late 1 | U2 the last bin without 30 1 | U3 the radial part
 //   summed as T 1 | U4 T as the plain component 1 | U5 every frame into the first bin 1 | U6 the halving not required 1 | U7 the rise allowance 20 % 1 | U8 --read before the file exists 1. Before the pass two
 //   rows were found to test less than they said (the sums recomputed in the gate; the bin assignment untested); radiusProfile takes an injected model for the gate and the row feeds it known maps.
@@ -264,6 +268,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex32 = fs.existsSync(path.join(ENG, "brain", "lplc2StraightEdgeSlow.json")), dry32 = run("--round", "32"), again32 = ex32 ? run("--round", "32", "--write") : run("--round", "32", "--read");
     ok("round 32 (the speed check): the dry run names brain/lplc2StraightEdgeSlow.json; " + (ex32 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry32.status === 0 && /lplc2StraightEdgeSlow\.json/.test(dry32.stdout)
         && again32.status === 2 && (ex32 ? /REFUSED/.test(again32.stderr) : /does not exist/.test(again32.stderr)), J([dry32.status, again32.status]));
+    const ex40 = fs.existsSync(path.join(ENG, "brain", "lplc2CentreTangentialRun.json")), dry40 = run("--round", "40"), again40 = ex40 ? run("--round", "40", "--write") : run("--round", "40", "--read");
+    ok("round 40 (the tangential term on the centre pairing): the dry run names brain/lplc2CentreTangentialRun.json; " + (ex40 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry40.status === 0 && /lplc2CentreTangentialRun\.json/.test(dry40.stdout)
+        && again40.status === 2 && (ex40 ? /REFUSED/.test(again40.stderr) : /does not exist/.test(again40.stderr)), J([dry40.status, again40.status]));
     const ex38 = fs.existsSync(path.join(ENG, "brain", "lplc2PairingCheck.json")), dry38 = run("--round", "38"), again38 = ex38 ? run("--round", "38", "--write") : run("--round", "38", "--read");
     ok("round 38 (the pairing check): the dry run names brain/lplc2PairingCheck.json; " + (ex38 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry38.status === 0 && /lplc2PairingCheck\.json/.test(dry38.stdout)
         && again38.status === 2 && (ex38 ? /REFUSED/.test(again38.stderr) : /does not exist/.test(again38.stderr)), J([dry38.status, again38.status]));
@@ -596,6 +603,32 @@ guarded("section 21", () => {
         [rp([0.01, 0.03, 0.0, 0.01], [0.05, 0.06, 0.04, 0.05]), rp([0, 0, 0, 0], [0.03, 0.05, 0.03, 0.05]), rp([0, 0, 0, 0], [0.07, 0.07, 0.07, 0.07])].join(" / "));
     const still = Array.from({ length: 20 }, () => L.draw(() => false)), sz = L.pairingZones(still, "disc", () => 12);
     ok("pairingZones over still frames, through layer 1, reads nothing", ["index", "centre"].every((k) => sz[k].all.E.every((x) => x === 0)));
+});
+
+sec("22. PART 40 (the tangential term on the centre pairing): the option, only the term changing, its symmetry (hand-made maps and a short stretch of S7)");
+guarded("section 22", () => {
+    const W = 90, n = 8100, P = (x, y) => y * W + x, M = L.masks(), terr = L.lpiTerritories(M);
+    let sd = 777; const rnd = () => { sd = (sd * 1103515245 + 12345) >>> 0; return sd / 4294967296 - 0.5; };
+    const dh = new Float64Array(n), dv = new Float64Array(n); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (x < W - 1) dh[P(x, y)] = rnd(); if (y < W - 1) dv[P(x, y)] = rnd(); }
+    const opt = (pairing) => ({ tuning: "cos2", lpi: { weight: 1, territories: terr }, tangential: pairing === undefined ? { weight: 1, territories: terr } : { weight: 1, territories: terr, pairing } });
+    const none = L.cellFromMaps(dh, dv, M, opt()), idx = L.cellFromMaps(dh, dv, M, opt("index")), cen = L.cellFromMaps(dh, dv, M, opt("centre"));
+    ok("!! the DEFAULT pairing is the index pairing (Part 24's runs unchanged): no pairing given and 'index' give the same cell", J(none) === J(idx));
+    const C = L.centreMaps(dh, dv), hand = {}; for (const a of ["+x", "-x", "+y", "-y"]) { let t = 0; for (const i of terr[a]) { const x = (i % W) - 44.5, y = Math.floor(i / W) - 44.5, r = Math.hypot(x, y), m = Math.hypot(C.dh[i], C.dv[i]); if (m > 0) { const ct = (C.dv[i] * x - C.dh[i] * y) / r; t += (ct * ct) / m; } } hand[a] = t; }
+    ok("!! 'centre' reads the term from centreMaps: each arm's tangential inhibition is the sum written out here from the centre-paired maps, and differs from the index pairing's", ["+x", "-x", "+y", "-y"].every((a) => Math.abs(cen.tanInhib[a] - hand[a]) < 1e-9 * Math.max(1, hand[a]) && Math.abs(cen.tanInhib[a] - idx.tanInhib[a]) > 1e-6), J({ cen: cen.tanInhib, idx: idx.tanInhib }));
+    ok("!! ONLY THE TERM CHANGES: the arms' drives and Part 19's inward term are the same under both pairings", J(cen.drives) === J(idx.drives) && J(cen.inhib) === J(idx.inhib) && cen.D === idx.D);
+    // the mirror x -> -x: dh at px sits at px + 0.5, so the mirrored map is -dh at 88 - px and dv at 89 - px; the +x arm's territory maps onto the -x arm's
+    const mh = new Float64Array(n), mv = new Float64Array(n); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (x < W - 1) mh[P(x, y)] = -dh[P(88 - x, y)]; mv[P(x, y)] = dv[P(89 - x, y)]; }
+    const mc = L.cellFromMaps(mh, mv, M, opt("centre")), mi = L.cellFromMaps(mh, mv, M, opt("index")), rel = (a, b) => Math.abs(a - b) / Math.max(1e-12, Math.abs(b));
+    ok("!! ON THE CENTRE PAIRING THE TERM HAS THE GRID'S MIRROR: a mirrored map gives the -x arm the +x arm's tangential inhibition and back (the y arms their own); on the index pairing it does not",
+        rel(mc.tanInhib["+x"], cen.tanInhib["-x"]) < 1e-9 && rel(mc.tanInhib["-x"], cen.tanInhib["+x"]) < 1e-9 && rel(mc.tanInhib["+y"], cen.tanInhib["+y"]) < 1e-9 && rel(mi.tanInhib["+x"], idx.tanInhib["-x"]) > 1e-3,
+        J({ centre: rel(mc.tanInhib["+x"], cen.tanInhib["-x"]), index: rel(mi.tanInhib["+x"], idx.tanInhib["-x"]) }));
+    let bad = null; try { L.cellFromMaps(dh, dv, M, opt("corner")); } catch (e) { bad = e.message; }
+    ok("an unknown pairing is refused by name", /pairing is index or centre/.test(bad || ""), bad);
+    // frames 190-400: the disc's edge reaches the inhibition's territories (the periphery) only from frame 296 (a first draft stopped at 260 and read three zeros)
+    const fr = L.stimulus("S7").frames.slice(190, 400), rC = L.respond(fr, M, opt("centre")), rI = L.respond(fr, M, opt("index")), rN = L.respond(fr, M, { tuning: "cos2", lpi: { weight: 1, territories: terr } });
+    ok("!! respond hands the pairing to the cell: on 210 frames of the looming disc the two pairings' traces differ, their excitation (dTrace) is the same, and the centre pairing inhibits the disc less than the index pairing does",
+        J(rC.dTrace) === J(rI.dTrace) && J(rC.trace) !== J(rI.trace) && rC.iTrace.reduce((a, b) => a + b, 0) < rI.iTrace.reduce((a, b) => a + b, 0) && rN.iTrace.reduce((a, b) => a + b, 0) < rC.iTrace.reduce((a, b) => a + b, 0),
+        J({ centre: rC.iTrace.reduce((a, b) => a + b, 0).toPrecision(4), index: rI.iTrace.reduce((a, b) => a + b, 0).toPrecision(4), none: rN.iTrace.reduce((a, b) => a + b, 0).toPrecision(4) }));
 });
 
 finished = true;
