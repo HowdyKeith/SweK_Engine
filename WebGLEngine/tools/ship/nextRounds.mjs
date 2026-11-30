@@ -3076,8 +3076,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-population-gf",
-        blocker: "OPEN",
-        what: "brain/lplc2Population.mjs is a SIZE ENCODER on its own (Parts 42-43: theta* 38.2 degrees, 11.3 ms). It does not drive the Giant Fiber: brain/flyGfLoomModel.mjs (Ache et al. 2019) keeps its fitted V_LPLC2 term.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 44-45 (registered first, run once, read once): IN PART -- the population in place of Ache's V_LPLC2 (scaled once, at r/v 40 ms) moves the Giant Fiber's peak earlier at the slow looms (6, 18, 25 ms at r/v 20, 40, 80) and later at r/v 10 ms (+10.0 ms, exactly twice its margin); three of four outside the margin, none beyond twice; the line steeper (-3.02 against -2.58), R^2 0.99; heights lower. Read against Ache's model, not the fly: Figure 4B's data are not in the repository. WAS: brain/lplc2Population.mjs is a SIZE ENCODER on its own (Parts 42-43: theta* 38.2 degrees, 11.3 ms). It does not drive the Giant Fiber: brain/flyGfLoomModel.mjs (Ache et al. 2019) keeps its fitted V_LPLC2 term.",
         how: "Register first: Ache's V_LPLC2 replaced by the population's response at each r/v, scaled ONCE before the run (e.g. the population's peak at r/v 40 ms to Ache's C2 = 1.7 mV), the other three components as published; tested on the Giant Fiber's peak times against Ache's own model (their Figure 4B). Report the peak heights, which the population makes r/v-dependent and Ache's term does not.",
         why: "The last link of the map the data gives to the escape model the papers give.",
     },

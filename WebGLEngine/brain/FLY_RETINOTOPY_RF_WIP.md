@@ -1354,3 +1354,39 @@ Keith, 2026-11-30: "fly-lplc2-population-gf and bomber-faster-fighter-class". Pa
 **EXPECTATION:** "AS ACHE'S MODEL", about 45 %; "IN PART", about 35 %; "NOT AS ACHE'S MODEL", about 20 %.
 - The population peaks earlier than Ache's term: at a smaller size (38 against 42 degrees) and with a shorter lag (11 against 19 ms). That should move the peak earlier at the slow looms.
 - The population is half as strong at r/v = 10 ms as at 40. That leaves the fast loom more to LC4's velocity term, which peaks near contact.
+
+## Part 45. THE POPULATION DRIVING THE GIANT FIBER, RESULT (2026-11-30; `brain/lplc2PopulationGf.json`, run once, committed unread at `a29541e42`, then read ONCE): **IN PART**
+
+**Before the read:**
+- The coupling and gate section 8 of `brain/lplc2Population-selfcheck.mjs` were sabotaged: 12 mutants, every one red by name on the first pass. A row holds the coupling to Ache's `gfResponse` exactly when Ache's own V_LPLC2 is put back.
+- **Found while writing the code, before any run:** `frameTime` left a 2 ms gap at the loom's start. Corrected; Part 43's peaks (all in motion) are unchanged, re-read.
+
+**THE READING (fixed first): IN PART.** Three of the four r/v are outside their margin, and none is beyond twice it.
+
+| r/v | Giant Fiber peak, population | Ache's term | difference | margin | difference / margin |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.55 mV) | -2.3 ms (3.27 mV) | +10.0 ms | 5.0 ms | **2.00** |
+| 20 ms | -35.6 ms (2.27 mV) | -29.6 ms (2.86 mV) | -6.0 ms | 5.9 ms | 1.01 |
+| 40 ms | -99.2 ms (2.53 mV) | -81.2 ms (2.65 mV) | -18.0 ms | 16.2 ms | 1.11 |
+| 80 ms | -208.4 ms (2.39 mV) | -183.4 ms (2.54 mV) | -25.0 ms | 36.7 ms | 0.68 |
+
+- **The scale:** s = 1.437e-12 mV per unit (the population's r/v 40 ms peak made 1.7 mV).
+- **The peak time against r/v:** with the population a = -3.024, b = 29.5 ms, R^2 0.9936. Ache's model a = -2.580, b = 22.6 ms, R^2 0.9999.
+
+**r/v 10 ms sits EXACTLY at twice its margin** (10.0 ms on a 1 ms grid), and "outside twice" is strict. **The reading does not hang on it:** NOT AS ACHE'S MODEL needs TWO r/v beyond twice, and no other r/v is near it (1.01, 1.11, 0.68). Said plainly because a grid step decided the row.
+
+**Against the expectation (written first):** "AS ACHE'S MODEL", about 45: NO. "IN PART", about 35: YES. "NOT AS ACHE'S MODEL", about 20: NO.
+
+**What it says.**
+- **Both directions the registration expected, and nothing else:**
+  - **at the slow looms** the population-driven Giant Fiber peaks EARLIER than Ache's (by 6, 18 and 25 ms at r/v 20, 40 and 80): the population peaks at a smaller size (38 against 42 degrees) after a shorter lag (11 against 19 ms);
+  - **at the fastest loom** it peaks LATER (by 10 ms, after contact): the population is half as strong at r/v 10 ms, so LC4's velocity term, which peaks near contact, carries more of it.
+- **So the line through the peak times is steeper** (-3.02 against -2.58) and still nearly straight (R^2 0.99).
+- **The heights are lower at every r/v** (2.27 to 2.55 mV against 2.54 to 3.27), most at the fast looms. That is the population's r/v-dependent height (Part 43). Reported, not read.
+- **Read against the published DATA, not Ache's model, this says nothing:** Figure 4B's data are not in this repository, and Ache's model fits them only to R^2 0.78 to 0.86 (Figure 4C).
+
+**What it would not say.** One scale (fixed at r/v 40 ms before the run, not fitted); the population's caveats (Part 43: one side, 5 degrees a column unverified, the mean axes, a flat frame, the loom centred on the population); Ache's other three components untouched, including their inhibition, whose source cells are not identified.
+
+**What it leaves.** The backlog entry `fly-lplc2-population-gf` is DONE. **Two candidates, neither registered:**
+- **Ache's Figure 4B data,** from the paper's figure or ModelDB 230400, so the population-driven model can be read against the fly rather than against Ache's fit.
+- **The degree calibration** (`fly-lattice-calibration`): theta\* and the lag both rest on 5 degrees a column.
