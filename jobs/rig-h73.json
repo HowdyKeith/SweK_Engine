@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": 8,
- "created": "2026-11-23T16:23:18Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:36Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H73: flight only: weight noise on the stored networks; cheap, the same question from the other side",
- "sig": "0b35bde5bf1b046ea3858e926731b79614c963ed6f802cf36f6b17a888a53673"
+ "sig": "55b886af1a779edc396a3255b77daaa4335fd6cb384094f38c9b18c2893f0b91"
 }
