@@ -3282,7 +3282,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gf-input-signs",
-        blocker: "UPSTREAM -- needs the neuPrint male-cns service (neuprint.janelia.org, and a token)",
+        blocker: "CLOSED 2026-11-30 (FOLLOW-UP 1 of brain/FLY_VISUAL_INPUTS_WIP.md, registered first, from the public release tables with no token): THE CHOLINERGIC SIGN HOLDS -- LC4 and LPLC2 carry a ground_truth of acetylcholine and type confidences 0.96 and 0.95; the looming input agrees with Neuprint exactly; about 31 % of the Giant Fiber's input is predicted GABAergic (SAD073 the largest); every input cell is Roughly traced at best, 57 % of the looming input Prelim Roughly traced",
         what: "brain/FLY_VISUAL_INPUTS_WIP.md: LC4 and LPLC2 are wired, cholinergic inputs to the Giant Fiber in male-cns v1.0, but excitation is a neurotransmitter PREDICTION whose confidence (predictedNtConfidence) was not read, the Giant Fibers are only 'Roughly traced', and the 1,271 other hop-1 partners (cb_intrinsic, 51 % of the input) are untyped.",
         how: "Read predictedNtConfidence for the LC4 and LPLC2 to Giant Fiber edges and the cells' proofreading status, and type the largest of the other hop-1 partners; write them into the note and, if the signs hold, into vendor/male-cns/giant-fiber-visual-circuit.json's provenance.",
         why: "The looming models take the inputs' signs as given; the data can say how sure that is.",
