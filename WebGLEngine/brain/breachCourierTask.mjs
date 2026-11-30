@@ -51,8 +51,8 @@ export function crew(name, ctx) {
 
 /** One run: { seed, crew, c0, leak, at, survived, status, lostAt, goals, emptyS, surfacedAfterBreachS, released }. */
 // v4930 (round 11) -- `make(ctx)`: a caller-made captain (ctx: read, nav, pos, model) in place of the named crew; null keeps round 7's.
-export function run(seed, name, { seconds = CT.SECONDS, dt = S.DT, make = null } = {}) {
-    const c0 = CT.chargeOf(seed), b = breachOf(seed), scene = TN.tankScene(seed), nav = TN.createNavigator(scene, { arm: CT.ARM, seed });
+export function run(seed, name, { seconds = CT.SECONDS, dt = S.DT, make = null, turnAway = false } = {}) {   // turnAway: round 23 (section 50) -- the navigator turns away from ships (FOLLOW-UP 19); off is every earlier round's task
+    const c0 = CT.chargeOf(seed), b = breachOf(seed), scene = TN.tankScene(seed), nav = TN.createNavigator(scene, { arm: CT.ARM, seed, turnAway });
     let s = S.createState({ depth: CT.START.depth, speed: CT.START.speed, model: MODEL, pos: [CT.START.x, CT.START.y, -CT.START.depth] }), needs = N.initialNeeds("battery", { crushDepth: 60 });
     needs.energy = N.CLASSES.battery.capacityJ * c0;
     const read = () => N.readings(MODEL, needs, s), cap = make ? make({ read, nav, pos: () => [s.pos[0], s.pos[1]], model: MODEL }) : crew(name, { read, nav, pos: () => [s.pos[0], s.pos[1]] });

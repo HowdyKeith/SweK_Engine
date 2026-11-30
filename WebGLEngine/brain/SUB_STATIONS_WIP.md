@@ -1114,3 +1114,5 @@ Keith, 2026-11-30: "the bomber's trained gunner network and the two aquarium ent
 - COND loses goals to its own OFF run, about 50 %. FOLLOW-UP 19 cost a courier about 5 % of its deliveries.
 
 **NOT TESTED HERE, said plainly:** ROUTE (round 5), offered to a courier as a choice, not as its default.
+
+**Recorded before the held set is flown (2026-11-30):** while writing the gate's rows for the option (`brain/breachCourierTask-selfcheck.mjs` section 11), a first draft flew held seeds 199005 to 199010: COND only, turn-away on, 120 and 300 s (not the 1,200 s task), and printed, for 199005 at 120 s, 0 goals with the option on and off, and for 199006 that the rule fired. Nothing else of the held set was seen. The rows now fly round 10's DEV seeds (198001 and up) only.
