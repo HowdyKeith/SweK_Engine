@@ -148,11 +148,12 @@ export function readPopulation(fit) {
 /** PART 44 (registered first): the population in place of Ache et al. 2019's V_LPLC2. `trace` the population's P per frame of loomTimeline(rv) (Part 43's committed traces), `scale` s (mV per unit of P). On the
  *  population's own 1 ms grid: V_GF = W_LPLC2 s P + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, Ache's components and weights (brain/flyGfLoomModel.mjs), smoothed by that module's rule. `lplc2Of(t)` (only for the gate) replaces
  *  s P at each grid time. Returns { t, v, ache (Ache's own model, gfResponse on the same grid), peak { t, v }, achePeak { t, v } }. */
-export function gfWithPopulation(rv, trace, scale, { lplc2Of = null, K = GF.CONSTANTS } = {}) {
+export function gfWithPopulation(rv, trace, scale, { lplc2Of = null, K = GF.CONSTANTS, delay = 0 } = {}) {   // PART 59: `delay` (seconds) delays the population's term; the first frames take the trace's first value
     const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPopulation: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
-    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [];
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPopulation: the delay is seconds >= 0, got ${delay}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [], dk = Math.round(delay / POP.step);
     for (let k = 0; k < tl.n; k++) {
-        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = lplc2Of ? lplc2Of(tk) : scale * trace[k];
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = lplc2Of ? lplc2Of(tk) : scale * trace[Math.max(0, k - dk)];
         t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * c.lc4 + K.W_i1 * c.i1 + K.W_i2 * c.i2);
     }
     const n = t.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)), v = raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; });
@@ -183,3 +184,6 @@ export function readCloser57(rows) {
     const mean = (k) => rows.reduce((s, r) => s + Math.abs(r[k] - r.tFly), 0) / rows.length;
     return mean("tGF") < mean("tAche") ? "CLOSER TO THE FLY THAN ACHE'S MODEL" : "NOT CLOSER";
 }
+
+/** PART 59 (registered first): the population's term delayed by Ache's MEASURED visual latency d1 (19 ms: disk appearance to the GF transient, LPLC2 silenced), not fitted. */
+export const DELAY59 = GF.CONSTANTS.d1;

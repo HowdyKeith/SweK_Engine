@@ -15,6 +15,10 @@
 //                    (the refit, the centre inside and on the left) held by their source, since the gate has no Zhao map
 //  11  PART 55       Ache's position and the pitch bracket as registered; the size and pitch readings at their edges; the placement about the loom's centre (fixtures); the command's --ache
 //  12  PART 57       the fly's margin and the three readings at their edges; the fly's values as committed (Figure 4B); the command's --gf --ache, its write held by its source
+//  13  PART 59       the delay is Ache's measured d1; the delayed coupling is the trace 19 frames later (other terms off), Part 44's at 0; the command's --delay
+// 2026-11-30 -- PART 59 (section 13): 9 mutants, every one red by name: D1 the delay advances 1 | D2 padded with 0 1 | D3 the frames floored 1 | D4 the delay d3 3 | D5 a negative delay accepted 1 |
+//   DC1 the write without the delay 1 (held by its source) | DC2 --delay writes Part 57's file 2 | DC3 --delay alone allowed 1 | DC4 --delay sets no delay 2. D3 WENT 0 RED FIRST (0.019 / 0.001 floors to 19 as
+//   well: for the registered 19 ms the two agree); a row with 7.6 ms (8 frames rounded, 7 floored) was added.
 // 2026-11-30 -- PART 57 (section 12): 14 mutants, every one red by name on the first pass: F1 the margin's floor 10 ms 2 | F2 the margin a quarter 2 | F3 the read error dropped 1 | F4 within strict 1 |
 //   F5 NOT at one far out 1 | F6 far out at the margin 1 | F7 the read error's sign unchecked 1 | F8 closer when equal 1 | F9 closer by signed error 1 | FC1 the write on elevation -9 1 | FC2 the scale
 //   at r/v 80 1 | FC3 the fly's file not required 1 | FC4 the dry run names Part 45's file 2 | FC5 --ache alone allowed 2. FC1-FC3 are held by the write's source (the gate does not couple).
@@ -49,6 +53,7 @@ import { fileURLToPath } from "node:url";
 import * as P from "./lplc2Population.mjs";
 import * as L from "./lplc2Subunits.mjs";
 import * as FE from "./flyEmdLplc2Gf.mjs";
+import * as GF from "./flyGfLoomModel.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..");
 let fails = 0, n = 0;
@@ -269,6 +274,24 @@ console.log("\n12. PART 57: THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGA
     ok("!! the write is Part 44's coupling on the ELEVATION-11 traces, one scale from their r/v 40 ms peak, refusing without the fly's file (held by its source: the gate does not couple)",
         /pos = run\.positions\.find\(\(q\) => q\.centre\.el === P\.ACHE55\.el\)/.test(src) && /p40 = pos\.peaks\.find\(\(p\) => p\.rv === 0\.04\), scale = P\.gfScale\(p40\.height\)/.test(src) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale\)/.test(src)
         && /if \(!fs\.existsSync\(flyIn\)\)/.test(src));
+}
+console.log("\n13. PART 59: A TRANSMISSION DELAY BETWEEN THE POPULATION AND THE GIANT FIBER");
+{
+    ok("!! the delay is Ache's MEASURED d1, 19 ms (not a fitted number)", holds(() => P.DELAY59 === GF.CONSTANTS.d1 && P.DELAY59 === 0.019));
+    const tl = P.loomTimeline(0.01), trace = Array.from({ length: tl.n }, (_, k) => (k === 30 ? 2 : k < 5 ? 0.5 : 0)), K0 = { ...GF.CONSTANTS, W_LC4: 0, W_i1: 0, W_i2: 0, smoothSeconds: 0 };
+    const a = P.gfWithPopulation(0.01, trace, 1, { K: K0 }), b = P.gfWithPopulation(0.01, trace, 1, { K: K0, delay: P.DELAY59 });
+    ok("!! with the other terms off and no smoothing, the delayed coupling IS the trace 19 frames later (W_LPLC2 s P(t - 19 ms)); the first 19 frames take the trace's first value", holds(() => {
+        const W = GF.CONSTANTS.W_LPLC2; return near(a.v[30], W * 2, 1e-12) && near(b.v[49], W * 2, 1e-12) && near(b.v[30], 0, 1e-12) && b.v.slice(0, 19).every((x) => near(x, W * 0.5, 1e-12)) && near(b.v[19], W * 0.5, 1e-12) && near(b.v[24], 0, 1e-12);
+    }), J({ a30: a.v[30], b49: b.v[49], b0: b.v[0], b24: b.v[24] }));
+    const r8 = P.gfWithPopulation(0.01, trace, 1, { K: K0, delay: 0.0076 });
+    ok("!! a delay is rounded to the nearest frame: 7.6 ms is 8 frames (the impulse at frame 30 lands at 38)", holds(() => near(r8.v[38], GF.CONSTANTS.W_LPLC2 * 2, 1e-12) && near(r8.v[37], 0, 1e-12)), J({ v37: r8.v[37], v38: r8.v[38] }));
+    ok("!! no delay is Part 44's coupling exactly (delay 0 the default); a negative delay refused", holds(() => { const c = P.gfWithPopulation(0.01, trace, 1, { K: K0, delay: 0 }); return c.v.every((x, i) => x === a.v[i]); })
+        && /the delay is seconds >= 0/.test((() => { try { P.gfWithPopulation(0.01, trace, 1, { delay: -0.001 }); return ""; } catch (e) { return e.message; } })()));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAcheDelay.json"));
+    const dry = run("--gf", "--ache", "--delay"), lone = run("--delay"), rd = run("--gf", "--ache", "--delay", "--read");
+    ok("!! --gf --ache --delay: the dry run names brain/lplc2PopulationGfAcheDelay.json and 19 ms; --delay alone refused", dry.status === 0 && /lplc2PopulationGfAcheDelay\.json/.test(dry.stdout) && /delayed 19 ms/.test(dry.stdout) && lone.status === 2 && /--delay goes with --gf --ache/.test(lone.stderr));
+    ok(has ? "!! --gf --ache --delay --read prints the three readings and the delay" : "!! --gf --ache --delay --read before the run is refused", has ? rd.status === 0 && /delayed 19\.0 ms/.test(rd.stdout) && /READING \(against the fly\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write passes the delay to the coupling and records it (held by its source)", /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay \}\)/.test(src) && /delay = D \? P\.DELAY59 : 0/.test(src) && /scale, delay, reading/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
