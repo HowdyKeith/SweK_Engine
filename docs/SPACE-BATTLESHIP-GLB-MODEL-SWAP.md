@@ -95,3 +95,27 @@ swap's modules (docs/PLANE-GLB-MODEL-SWAP.md, docs/BOMBER-GLB-MODEL-SWAP.md) and
 
 How the real model looks and whether its turrets turn about the right points: that is checked by eye once, on Keith's copy,
 and reported (a screenshot), not gated, because the file is not in the repository.
+
+## 6. ADDENDUM (2026-11-30, registered before code): the model's turrets ARE the turrets
+
+Keith, on seeing the drawn turrets over the model: the model's turrets turn in place (as built), the drawn main turrets go
+when a parts map drives them, and SHOTS FIRED APPEAR ON THE MODEL'S GUNS -- while the fight's rounds still go where the fight
+sends them (its turret layout and every number unchanged). If the result still looks off, moving the fight's layout is its
+own round.
+
+1. **The drawn main turrets are hidden** for every seat the parts map drives (main-a, main-b, main-c on the suggested model),
+   and shown again when the model comes off; the point-defence mounts stay (the model has no parts for them).
+2. **The model's muzzles.** render/modelRig3d.mjs records each turret's barrels' FAR end (along the seat's rest direction, at
+   the barrels' centre height) under its pitch pivot, and answers `muzzle(seat)` in the ship's frame as the turret turns.
+3. **Shot origins** (`render/shotOrigins.mjs`, pure). A round carries no seat id and is copied every tick, so it is known
+   by what does not change in space: its owner, its birth time (t - age) and its velocity (no gravity: constant). Its birth
+   point is pos - vel x age. A main round of a rigged ship (damage over 30, as the page already tells main from point
+   defence) is given, the first time it is seen, the seat whose fight mount is nearest its birth point (within 12 units), and
+   an offset = that seat's model muzzle minus the birth point. It is DRAWN at pos + offset x max(0, 1 - age / 0.6 s): it
+   leaves the model's barrel and merges into its true path within 0.6 s; the hit, the flash and every number are the fight's.
+   Keys of rounds no longer in flight are dropped.
+4. Gate rows: shotOrigins (the key is stable across a tick's copy; the birth point; the nearest seat and the 12-unit limit;
+   the fade from the muzzle to the true path; pruning); modelRig3d (the muzzle is the barrels' far end and turns with the
+   turret); the page (the drawn main turrets hidden while rigged and back after Clear; a main round's tracer starts at the
+   model's muzzle and is on its true path after 0.6 s; point-defence rounds untouched; THE FIGHT IS THE SAME FIGHT with the
+   model on as off, to the bit in its tally).
