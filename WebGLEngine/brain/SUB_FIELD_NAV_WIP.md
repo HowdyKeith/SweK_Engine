@@ -1721,3 +1721,15 @@ Reported: arrivals, contacts, seas with a contact, seas with an arrival, travel,
 **Found while gating, not this round's:** `tools/ship/subAquariumPage-selfcheck.mjs` has one standing red (the depth view's islands to the floor: `floorLand` 0). It is red the same at the commit before this round's code, and no register names it. It is written into the backlog, neither fixed nor registered here.
 
 **Nothing was tuned.** HELD19 (19001 to 19060) is flown once, off and on, in four parts to `brain/rig-results/tank-turn-away/held.{0,1,2,3}.json`, committed unread, then read once.
+
+## RESULT OF FOLLOW-UP 19 (2026-11-30; `brain/rig-results/tank-turn-away/held.{0,1,2,3}.json`, HELD19 = tank seas 19001 to 19060, 120 flights, committed unread at `00deb845a`, read ONCE): **TURN-AWAY CUTS CONTACTS; THE GUARD HOLDS; THE DEFAULT MOVES TO ON**
+
+| arm | arrivals | seas with an arrival | contacts | seas with a contact | travel | fires | turns | stuck | lost |
+|---|---|---|---|---|---|---|---|---|---|
+| turnAway OFF (the reference) | 326 | 60 / 60 | 72 | 40 | 104.4 km | 0 | 0 | 0 | 0 |
+| turnAway ON (designated) | 309 | 60 / 60 | **58** | 38 | 104.5 km | 90,908 | 56,922 | 33,986 | 0 |
+
+**The verdict (registered).** ON had fewer contacts than OFF in 17 seas and more in 7, with 36 ties. p = 0.032 (the reverse 0.989): **TURN-AWAY CUTS CONTACTS.** **The guard:** ON's 309 arrivals are 0.948 of OFF's 326, at least 0.9: **HOLDS.** So by the registered rule **the aquarium's couriers turn away by default.**
+**Predictions.** **R1 held** (put at 45 percent). **R2 held**. **R3 MISSED** (58 is 0.81 of 72, not two thirds). **R4 held** (no vessel lost).
+**What it says.** FOLLOW-UP 13's rule, carried into the tank, cuts a courier's contacts by about a fifth (72 to 58), on the third set it has been flown on and the first outside the open sea. It costs about 5 percent of the deliveries (17 arrivals in 60 seas of 600 s): the turn-away takes the sub off the plan's shortest route, and the distance sailed is the same. The rule fires on about 8 percent of the ticks. This was not tuned on and not looked at sea by sea here.
+**What it would not say.** One courier, no fleet (the fleet path is gated, not measured); one start; the PD autopilot only; 600 s. A contact is counted, not a loss, so "fewer contacts" is the whole of the gain. The 7 seas where ON did worse are unread.
