@@ -46,6 +46,18 @@
 //     the best against the ships of rounds 1 and 2, but no sub gains on the ships of rounds 3 and 4. So the ships learned faster than the subs. Held out, not
 //     registered: a study of its own would be needed before any of it is credited.
 //     CREDITED (2026-11-30, tools/ship/takeSubShipArmsRace4.mjs): the round-4 ship over the default (A, z 6.57), and each round's ship over the one before (B, z 3.70).
+//   THE THIRD CO-TRAINING (brain/subShipCoTrained3.json, co3: as the second, on seeds 2401-2432, the sub given 60 steps a round to the ship's 25; held out
+//     2501-2548). The sub's mean score, round-i sub against round-j ship:
+//                ship 0   ship 1   ship 2   ship 3   ship 4
+//       sub 0    -0.326   -0.658   -0.431   -0.431   -0.295
+//       sub 1    -0.030   -0.484   -0.546   -0.546   -0.214
+//       sub 2    -0.031   -0.031   -0.063   -0.063   -0.203
+//       sub 3    -0.016    0.000    0.000    0.000   -0.188
+//       sub 4    -0.016    0.000    0.000    0.000   -0.188
+//     TRAINED HARDER, THE SUB CATCHES UP, AND THEN THE RACE STALLS. Subs 2-4 hold every ship of rounds 0-3 to about 0 (sub 1 lost 0.48-0.55 to ships 1-3); round 3's ship
+//     found nothing better than round 2's (its column is round 2's), and round 4's sub nothing better than round 3's (its row is round 3's). Round 4's ship is the only
+//     one that takes anything off the late subs (-0.19), and it gives back what the earlier ships took off subs 0 and 1. So where the second co-training ran to the
+//     ships, this one ends near even, the late subs mostly scoring 0: a sub that sinks nothing and is not sunk. Held out, not registered.
 "use strict";
 import * as D from "./subShipDuel.mjs";
 import * as HELM from "./shipHelm.mjs";

@@ -54,10 +54,10 @@ console.log("2. THE DUELS");
 
 console.log("3. THE SEEDS");
 {
-    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT, C.CO2_TRAIN, C.CO2_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
+    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT, C.CO2_TRAIN, C.CO2_HOLDOUT, C.CO3_TRAIN, C.CO3_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
     const flown = [[1, 24], [101, 116], [201, 232], [301, 364], [401, 464], [501, 564], [601, 616], [1801001, 1821064]];
-    ok("!! FOUR SETS, DISJOINT (training 1301-1316, held out 1401-1432, co-training 1501-1512, its held out 1601-1624), and off the sub trainer's and every flown range",
-        new Set(all).size === all.length && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
+    ok("!! EIGHT SETS, DISJOINT (training 1301-1316, held out 1401-1432; the co-trainings' 1501-1512 / 1601-1624, 2101-2132 / 2201-2248, 2401-2432 / 2501-2548), and off the sub trainer's and every flown range",
+        new Set(all).size === all.length && C.CO3_TRAIN[0] === 2401 && C.CO3_HOLDOUT.length === 48 && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
 }
 
 console.log("4. THE SEARCH");
@@ -95,13 +95,13 @@ console.log("5. THE RECORDS");
         ok("!! THE TRAINED SHIP: in bounds, its training climbing, and its held-out reading what shipHoldout() recomputes", inB(rec.theta) && rec.history.every((x, i) => i === 0 || x >= rec.history[i - 1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9,
             `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${h.lead.z.toFixed(2)}`);
     }
-    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"]]) {
+    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"]]) {
     const g = path.join(here, file);
     if (!fs.existsSync(g)) ok(`....  not co-trained yet: node brain/subShipCoTrain.mjs ${mode} --out brain/${file}`, true);
     else {
         const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds });
         console.log(`  (${file})`);
-        ok("!! THE CO-TRAINING: its mode as recorded (co2 pooled, on its own seeds); round 0 is the trained sub and the default ship; every round's pair in bounds", rec.tool.endsWith(mode) && (mode === "co2") === !!rec.pool && (mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
+        ok("!! THE CO-TRAINING: its mode as recorded (co2 and co3 pooled, each on its own seeds; co3's sub given its 60 steps); round 0 is the trained sub and the default ship; every round's pair in bounds", rec.tool.endsWith(mode) && (mode !== "co") === !!rec.pool && (mode === "co3" ? hs[0] === C.CO3_HOLDOUT[0] && rec.train[0] === C.CO3_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.iterations === 25 : mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
         ok("!! ITS CROSS TABLE IS WHAT crossTable() RECOMPUTES (every round's sub against every round's ship, held out)", t.every((row, i) => row.every((v, j) => Math.abs(v - rec.table[i][j]) < 1e-12)), t.map((r) => r.map((v) => v.toFixed(3)).join(" ")).join(" | "));
     }
     }
@@ -129,3 +129,7 @@ process.exit(fails === 0 ? 0 : 1);
 // differ and the pooled score to differ from the latest-only one.
 // The record WRITTEN WITHOUT ITS POOL FLAG was GREEN: the gate never runs the command line's write. A record written that way would fail the record row, which wants
 // `pool` for co2.
+// SABOTAGE LOG (2026-11-30, the third co-training): 3 mutants, all RED at first:
+//   - the sub given the ship's 25 steps;
+//   - co3's held-out seeds on co2's;
+//   - co3's training seeds on its held-out ones.
