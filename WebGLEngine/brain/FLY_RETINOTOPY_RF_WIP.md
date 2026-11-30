@@ -1050,3 +1050,32 @@ Mirrored to 90 degrees. Its 25-65 mean is **0.162**, against the straight edge's
   - If its edges read near 0 at 45 degrees, a straight edge's reading survives the expansion, and the circle's shape on the grid is the cause.
   - If they read about 16 % off, a closed growing edge is read off its normal, whatever its shape.
 - **For the looming constraint:** the front end's tangential reading of looming is now located at the moving edge. Any tangential inhibition will therefore cost the looming response at the edge, where the excitation also is. The backlog entry `fly-lplc2-looming-spared` stays open; the population waits.
+
+## Part 36. THE DIAMOND CHECK: IS A STRAIGHT EDGE THAT GROWS AS THE DISC'S DOES READ OFF ITS NORMAL? (2026-11-30; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-30: "lets do the next round". Part 35 put the disc's tangential reading at its moving edge: about 16 % off the normal at every angle from 20 to 70 degrees, 0.159 at 45, where a straight edge at the same speed reads exactly 0 (Part 33). Two causes are left: the circle's SHAPE on the pixel grid, or a CLOSED, GROWING edge as such (its length grows as it moves; a straight edge's does not).
+
+**THE STIMULUS (fixed now; a check stimulus, not a registered one).** An expanding dark square turned 45 degrees (a DIAMOND, |x| + |y| at most sqrt 2 h), centred on the frame's centre as the disc is.
+- **h, the perpendicular distance from the centre to each edge,** follows the disc's radius exactly: 2.5 through a 2 s hold, then 2.5 + 10 t up to 30, then a 2 s hold. It is drawn with Part 5's 4 x 4 coverage, the same 674 frames, and tagged by `S7_RADIUS(k)`.
+- **So each of its four edges** is a straight 45 degree line moving along its own normal at 10 degrees/s, the disc's edge speed, and growing in length as it moves.
+
+**THE MEASUREMENT (fixed now).** Part 34's measurement of the disc, with the zone and the tangential part taken from the DIAMOND's geometry.
+- **The frames:** those with h from 5 to 30 (Part 31's set).
+- **The pixels:** every pixel of the 30 degree field, once.
+- **The zone:** the signed distance (|x| + |y|) / sqrt 2 - h; AT within 1.5.
+- **T = c^2 / |m|,** with c the component of (dh, dv) ACROSS the edge's normal n = (sign x, sign y) / sqrt 2 (the counterpart of the disc's radial line). E = |m|.
+- **The AT zone binned by the pixel's angle** in Part 27's 5 degree bins.
+- **Reported:**
+  - each zone's share and parts, as Part 35;
+  - the AT share by angle;
+  - the AT zone also read radially (across the line from the centre, as the disc was).
+  - **The corners lie on the axes, so bins 0-5 and 85-90 hold the corners and are reported, not read.**
+
+**THE READING, fixed now.** On the diamond's AT zone, against the disc's AT zone (`brain/lplc2ZoneCheck.json`: its 25-65 mean 0.1619, its 40-50 bins' mean 0.1575):
+- **"THE CIRCLE'S SHAPE"** iff the diamond's 25-65 mean is at most HALF the disc's AND its 40-50 mean is at most half the disc's. A straight edge's reading then survives the growth, and the cause is the circle's outline on the grid.
+- **"ANY CLOSED GROWING EDGE"** iff the diamond's 25-65 mean is at least 0.75 of the disc's.
+- **Otherwise "IN BETWEEN".** The profile is reported in every case.
+
+**EXPECTATION:** "THE CIRCLE'S SHAPE", about 55 %; "ANY CLOSED GROWING EDGE", about 25 %; "IN BETWEEN", about 20 %. Each diamond edge is, pixel for pixel, the straight 45 degree edge that read exactly 0. But Part 31 already found the disc's reading flat with radius, which a staircase that changes with the radius does not obviously give.
+
+**What it would not say.** The diamond's edges are all at 45 degrees, so this tests the circle's shape against one straight direction only, the one that reads 0 when straight. Its corners are left unread.
