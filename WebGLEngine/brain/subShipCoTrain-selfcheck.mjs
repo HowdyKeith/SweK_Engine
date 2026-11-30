@@ -54,10 +54,21 @@ console.log("2. THE DUELS");
 
 console.log("3. THE SEEDS");
 {
-    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT, C.CO2_TRAIN, C.CO2_HOLDOUT, C.CO3_TRAIN, C.CO3_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
+    const sets = [C.TRAIN, C.HOLDOUT, C.CO_TRAIN, C.CO_HOLDOUT, C.CO2_TRAIN, C.CO2_HOLDOUT, C.CO3_TRAIN, C.CO3_HOLDOUT, C.CO4_TRAIN, C.CO4_HOLDOUT], all = sets.flat(), sub = new Set([...ST.TRAIN, ...ST.HOLDOUT]);
     const flown = [[1, 24], [101, 116], [201, 232], [301, 364], [401, 464], [501, 564], [601, 616], [1801001, 1821064]];
-    ok("!! EIGHT SETS, DISJOINT (training 1301-1316, held out 1401-1432; the co-trainings' 1501-1512 / 1601-1624, 2101-2132 / 2201-2248, 2401-2432 / 2501-2548), and off the sub trainer's and every flown range",
-        new Set(all).size === all.length && C.CO3_TRAIN[0] === 2401 && C.CO3_HOLDOUT.length === 48 && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
+    ok("!! TEN SETS, DISJOINT (training 1301-1316, held out 1401-1432; the co-trainings' 1501-1512 / 1601-1624, 2101-2132 / 2201-2248, 2401-2432 / 2501-2548, 2601-2632 / 2701-2748), and off the sub trainer's and every flown range",
+        new Set(all).size === all.length && C.CO3_TRAIN[0] === 2401 && C.CO3_HOLDOUT.length === 48 && C.CO4_TRAIN[0] === 2601 && C.CO4_HOLDOUT.length === 48 && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
+}
+
+console.log("3b. THE K-GUN'S NUMBERS (the fourth co-training)");
+{
+    const plain = C.clampShip({ ...C.SHIP_DEFAULT, kgWindow: 99 }), kg = C.clampShip({ ...C.SHIP_DEFAULT, kgun: true, kgWindow: 99, kgAlong: 1 }), sc = 2313;
+    ok("!! A THETA WITHOUT kgun IS CLAMPED TO THE SIX AS BEFORE; WITH IT, kgun kept and its three numbers clamped to their bounds", JSON.stringify(Object.keys(plain)) === JSON.stringify(C.SHIP_NAMES) && kg.kgun === true && kg.kgWindow === C.KG_BOUNDS.kgWindow[1] && kg.kgAlong === C.KG_BOUNDS.kgAlong[0] && kg.kgBase === HELM.HELM_DEFAULTS.kgBase && C.SHIP_KG_DEFAULT.kgun === true);
+    // the K-gun reaches the duel through the numbers: a seed where the screen raider's duel differs with it on (2313 alone, an exploration seed)
+    const on = C.duelOf(C.SUBS["screen raider"], { ...HELM.HEDGEHOG_CREDITED, kgun: true }, "alone", sc), off = C.duelOf(C.SUBS["screen raider"], HELM.HEDGEHOG_CREDITED, "alone", sc);
+    ok("!! kgun: true IN THE NUMBERS FLIES THE K-GUN (the duel differs from the same numbers without it)", on.ship !== off.ship, `${off.ship.toFixed(3)} -> ${on.ship.toFixed(3)}`);
+    const K = C.coTrain({ rounds: 1, iterations: 1, subIterations: 1, seeds: [2313], pool: true, kgun: true });
+    ok("!! coTrain({ kgun }) STARTS FROM THE DEFAULT WITH THE K-GUN ON, and every round's ship keeps it", K[0].ship === C.SHIP_KG_DEFAULT && K.every((p) => p.ship.kgun === true));
 }
 
 console.log("4. THE SEARCH");
