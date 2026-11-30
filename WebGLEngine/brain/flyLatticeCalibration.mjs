@@ -41,6 +41,8 @@ export const SYMMETRIES = Object.freeze((() => {
 })());
 export const applyG = (g, [a, b]) => [g.m[0][0] * a + g.m[0][1] * b, g.m[1][0] * a + g.m[1][1] * b];
 export const mapPoint = (T, p) => { const q = applyG(T.g, p); return [q[0] + T.t[0], q[1] + T.t[1]]; };
+/** A side's reading of male-cns indices: Part 46's (a, -b), or, on a Part 48 side (asGiven), the indices as the server gives them. */
+export const conv = (side, p) => (side.asGiven ? [p[0], p[1]] : fromMaleCns(p));
 
 // ---- the shift search ----
 const tieBetter = (x, y) => {   // after the primary (and, for the DRA, secondary) scores: the smallest |t1| + |t2|, then t in lexical order
@@ -126,7 +128,7 @@ export function toAngles(dir, mirrored = false) {
 // ---- the fit's error, per side ----
 export function fitError(map, side, Mraw, MDraw) {
     const T = side.T, Fset = map.byKey, FD = map.FD;
-    const tMD = MDraw.map((p) => mapPoint(T, fromMaleCns(p))), tM = Mraw.map((p) => mapPoint(T, fromMaleCns(p)));
+    const tMD = MDraw.map((p) => mapPoint(T, conv(side, p))), tM = Mraw.map((p) => mapPoint(T, conv(side, p)));
     const FDset = new Set(FD.map((p) => key(p[0], p[1]))), FDdirs = FD.map((h) => Fset.get(key(h[0], h[1])).dir);
     const draOn = tMD.filter((p) => FDset.has(key(p[0], p[1]))).length;
     const draMeanDist = tMD.reduce((s, p) => s + Math.min(...FD.map((q) => planeDist(p, q))), 0) / tMD.length;
@@ -140,7 +142,7 @@ export function fitError(map, side, Mraw, MDraw) {
 
 /** A cell's lattice centroid (male-cns indices, side s) to angles. */
 export function cellAngles(map, side, xy, mirrored) {
-    const p = mapPoint(side.T, fromMaleCns(xy)), d = directionAt(map, p), a = toAngles(d.dir, mirrored);
+    const p = mapPoint(side.T, conv(side, xy)), d = directionAt(map, p), a = toAngles(d.dir, mirrored);
     const o = { az: a.az, el: a.el, inside: d.inside };
     if (d.inside) o.degPerCol = d.degPerCol; else { o.nearest = d.nearest; o.dist = d.dist; }
     return o;
@@ -148,7 +150,7 @@ export function cellAngles(map, side, xy, mirrored) {
 
 /** The angle from the horizontal, and the size in degrees, of a lattice step d (male-cns indices) at the point xy, on the right side. */
 export function stepAt(map, side, xy, d) {
-    const f = (s) => directionAt(map, mapPoint(side.T, fromMaleCns([xy[0] + s * d[0], xy[1] + s * d[1]])));
+    const f = (s) => directionAt(map, mapPoint(side.T, conv(side, [xy[0] + s * d[0], xy[1] + s * d[1]])));
     const p0 = f(0), pa = f(-0.5), pb = f(0.5);
     if (!p0.inside || !pa.inside || !pb.inside) return null;
     const w = (v) => [v[0], -v[1], v[2]], c = w(p0.dir), u = [w(pb.dir)[0] - w(pa.dir)[0], w(pb.dir)[1] - w(pa.dir)[1], w(pb.dir)[2] - w(pa.dir)[2]];
@@ -194,4 +196,104 @@ export function calibrate(eyemap, landmarks, retinotopy, part42Counted) {
         diagonals: { "+1+1": stepAt(map, sides.R, [cx, cy], [1, 1]), "-1+1": stepAt(map, sides.R, [cx, cy], [-1, 1]) }, degPerColUsed: CAL.degPerColUsed };
     const sideOut = {}; for (const s of ["R", "L"]) sideOut[s] = { gStar: sides[s].gStar, tStar: sides[s].tStar, gO: sides[s].gO, tO: sides[s].tO, tOgStar: sides[s].tOgStar, scores: sides[s].scores, fit: fits[s] };
     return { sides: sideOut, cells, dropped, population };
+}
+
+// ==== PART 48: THE CORRECTED CALIBRATION (brain/FLY_RETINOTOPY_RF_WIP.md Part 48, registered before this was written) ====
+// Male-cns indices AS GIVEN. The outline's set (every (g, t) covering at least 99 % of Zhao's columns) narrows; the DRA's mean distance chooses within it.
+export const READING48 = Object.freeze({ coverMin: 0.99, draMean: 1.0, draNot: 2.0, margin: 0.5, inside: 0.8 });
+export const SCALE42 = Object.freeze({ step: 5 * Math.SQRT2, band: Object.freeze([5.3, 8.8]) });
+
+const EPS = 1e-9;
+/** Part 48's order: the smaller DRA mean distance, then more DRA columns on, then more of Zhao's covered, then the smaller |t1| + |t2|, then t lexically, then g in Part 46's order. */
+export function order48(a, b) {
+    if (Math.abs(a.draMeanDist - b.draMeanDist) > EPS) return a.draMeanDist - b.draMeanDist;
+    if (a.draOn !== b.draOn) return b.draOn - a.draOn;
+    if (a.cover !== b.cover) return b.cover - a.cover;
+    const na = Math.abs(a.t[0]) + Math.abs(a.t[1]), nb = Math.abs(b.t[0]) + Math.abs(b.t[1]);
+    if (na !== nb) return na - nb;
+    if (a.t[0] !== b.t[0]) return a.t[0] - b.t[0];
+    if (a.t[1] !== b.t[1]) return a.t[1] - b.t[1];
+    return a.gi - b.gi;
+}
+
+/** Part 48's alignment of one side. M, MD: male-cns columns AS GIVEN. Returns the outline's set (ordered), the fit, the runner-up, the slide and each g's best cover. */
+export function alignSide48(M, MD, map, { coverMin = READING48.coverMin } = {}) {
+    if (!M.length || !MD.length || !map.F.length || !map.FD.length) throw new Error("alignSide48: an empty set (" + [M.length, MD.length, map.F.length, map.FD.length].join(", ") + ")");
+    const need = Math.ceil(coverMin * map.F.length - EPS), FDset = new Set(map.FD.map((p) => key(p[0], p[1]))), set = [], coverByG = [];
+    SYMMETRIES.forEach((g, gi) => {
+        const gM = M.map((p) => applyG(g, p)), gMD = MD.map((p) => applyG(g, p)), h = shiftsOf(gM, map.F);
+        let best = 0;
+        for (const { t, n } of h.values()) {
+            if (n > best) best = n;
+            if (n < need) continue;
+            const tMD = gMD.map((p) => [p[0] + t[0], p[1] + t[1]]);
+            const draMeanDist = tMD.reduce((s, p) => s + Math.min(...map.FD.map((q) => planeDist(p, q))), 0) / tMD.length;
+            set.push({ g: g.name, gi, t, cover: n, draMeanDist, draOn: tMD.filter((p) => FDset.has(key(p[0], p[1]))).length });
+        }
+        coverByG.push({ g: g.name, cover: best });
+    });
+    set.sort(order48);
+    const fit = set[0] || null, runnerUp = fit ? set.find((c) => c.g !== fit.g) || null : null;
+    const mine = fit ? set.filter((c) => c.g === fit.g) : [];
+    return { asGiven: true, T: fit ? { g: SYMMETRIES[fit.gi], t: fit.t } : null, need, set, fit, runnerUp, setSize: set.length, gShifts: mine.length,
+        slide: fit ? Math.max(...mine.map((c) => planeDist(c.t, fit.t))) : null, coverByG };
+}
+
+/** Part 48's reading of the calibration. sides: { R, L }, each { setSize, g, draMeanDist, runnerUpDist (null: none), insideFrac }. */
+export function readCalibration48(sides, r = READING48) {
+    const S = ["R", "L"].map((s) => sides[s]);
+    if (S.some((x) => !x)) throw new Error("readCalibration48: both sides are needed");
+    if (S.some((x) => !x.setSize || x.draMeanDist > r.draNot) || S[0].g !== S[1].g) return "NOT CALIBRATED";
+    if (S.every((x) => x.draMeanDist <= r.draMean && (x.runnerUpDist === null || x.runnerUpDist - x.draMeanDist >= r.margin - EPS) && x.insideFrac >= r.inside)) return "CALIBRATED";
+    return "IN PART";
+}
+
+/** Part 48's reading of Part 42's scale: both diagonal steps within the band. A step off the map is not read. */
+export function readScale42(steps, sc = SCALE42) {
+    const a = steps["+1+1"], b = steps["-1+1"];
+    if (!a || !b) return "NOT READ (a step leaves the map)";
+    const inBand = (x) => x.deg >= sc.band[0] && x.deg <= sc.band[1];
+    return inBand(a) && inBand(b) ? "PART 42'S SCALE HOLDS" : "PART 42'S SCALE DOES NOT HOLD";
+}
+
+const azelVec = (o) => { const az = (o.az * Math.PI) / 180, el = (o.el * Math.PI) / 180; return [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)]; };
+export const azelAngle = (a, b) => angleDeg(azelVec(a), azelVec(b));
+/** The angle between two directions in the plane (degrees from the horizontal), folded to [0, 180]. */
+export const betweenDeg = (h1, h2) => { const d = Math.abs(h1 - h2) % 360; return d > 180 ? 360 - d : d; };
+
+/** Part 48's whole run. Writes no FAFB value. */
+export function calibrate48(eyemap, landmarks, retinotopy, part42Counted) {
+    const map = makeMap(eyemap.columns), sides = {}, out = {};
+    for (const s of ["R", "L"]) {
+        const M = landmarks.mi1Columns[s], MD = landmarks.draColumns[s], A = alignSide48(M, MD, map);
+        sides[s] = A;
+        const rec = { need: A.need, setSize: A.setSize, gShifts: A.gShifts, slide: A.slide, coverByG: A.coverByG, fit: A.fit, runnerUp: A.runnerUp,
+            g: A.fit ? A.fit.g : null, draMeanDist: A.fit ? A.fit.draMeanDist : null, runnerUpDist: A.runnerUp ? A.runnerUp.draMeanDist : null };
+        if (A.fit) {
+            const e = fitError(map, { T: A.T, asGiven: true, tStar: A.fit.t, tOgStar: A.fit.t, gStar: A.fit.g, gO: A.fit.g }, M, MD);
+            Object.assign(rec, { draOn: e.draOn, draMale: e.draMale, draFafb: e.draFafb, draMeanDeg: e.draMeanDeg, draDegN: e.draDegN, cover: e.cover, maleOff: e.maleOff });
+        }
+        out[s] = rec;
+    }
+    const cells = [], dropped = [];
+    for (const c of retinotopy.cells) {
+        const at = c.type === "LPLC2" ? "lop" : "lo", xy = c[at];
+        if (!xy || !(c.side === "R" || c.side === "L")) { dropped.push({ bodyId: c.bodyId, type: c.type, side: c.side, why: !xy ? "no " + at + " centroid" : "no side" }); continue; }
+        if (!sides[c.side].fit) { dropped.push({ bodyId: c.bodyId, type: c.type, side: c.side, why: "no fit on its side" }); continue; }
+        const o = { bodyId: c.bodyId, type: c.type, side: c.side, at, ...cellAngles(map, sides[c.side], [xy.x, xy.y], c.side === "L") };
+        if (c.type === "LPLC2" && c.lo) o.lo = cellAngles(map, sides[c.side], [c.lo.x, c.lo.y], c.side === "L");
+        cells.push(o);
+    }
+    for (const s of ["R", "L"]) { const mine = cells.filter((c) => c.side === s); out[s].cells = mine.length; out[s].insideFrac = mine.length ? mine.filter((c) => c.inside).length / mine.length : 0; }
+    let population = null;
+    if (sides.R.fit) {
+        const R2 = retinotopy.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.lop), cx = R2.reduce((a, c) => a + c.lop.x, 0) / R2.length, cy = R2.reduce((a, c) => a + c.lop.y, 0) / R2.length;
+        const counted = new Set(part42Counted), pc = cells.filter((c) => counted.has(c.bodyId) && c.type === "LPLC2" && c.side === "R"), inn = pc.filter((c) => c.inside);
+        const centre = cellAngles(map, sides.R, [cx, cy], false);
+        const steps = { "+1+1": stepAt(map, sides.R, [cx, cy], [1, 1]), "-1+1": stepAt(map, sides.R, [cx, cy], [-1, 1]) };
+        const between = steps["+1+1"] && steps["-1+1"] ? betweenDeg(steps["+1+1"].fromHorizontal, steps["-1+1"].fromHorizontal) : null;
+        population = { lattice: [cx, cy], centre, counted: pc.length, countedInside: inn.length, medianDegPerCol: median(inn.map((c) => c.degPerCol)), steps, between,
+            maxFromCentre: inn.length ? Math.max(...inn.map((c) => azelAngle(c, centre))) : null, part42: { stepDeg: SCALE42.step, reach: 75, degPerCol: CAL.degPerColUsed } };
+    }
+    return { sides: out, cells, dropped, population };
 }

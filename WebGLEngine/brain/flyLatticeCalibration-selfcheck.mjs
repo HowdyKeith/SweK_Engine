@@ -13,6 +13,7 @@
 //   7  THE WHOLE RUN     calibrate() on a fixture: the left mirrored, a cell without its centroid dropped, Part 42's population, no FAFB value in the output
 //   8  THE LANDMARKS     vendor/male-cns/eye-lattice-landmarks.json as fetched (tools/maleCnsEyeLattice.py): its counts and shape
 //   9  THE COMMAND       export-free; the dry run names the file; --read and --write refusals by the tree's state; an --eyemap inside the repository refused; an unknown option refused
+//  10  PART 48           the corrected round (indices as given): the bands; the truth recovered inside the outline's set; the 99 % line; the order; the two readings at their edges; the run; the command
 // FIRST RUN (the gate's own error, before any registered run): two rows asked the outline's shift to be the truth's exactly; the fixture's male-cns lattice is one column
 //   fatter than Zhao's, so Zhao's fits inside it at several shifts and the registered tie-break (the smaller |t1| + |t2|) takes (2, -5), one column off. The rows now ask for that.
 // SABOTAGED 2026-11-30, 38 mutants (34 of brain/flyLatticeCalibration.mjs, 4 of the command), each alone on a .mutbak copy and restored, every one red by name (final pass):
@@ -25,6 +26,15 @@
 //   K34 the outline's best by the DRA count 1 | C1 an --eyemap inside the repository allowed 1 | C2 any commit's map allowed 1 | C3 --read with --write allowed 1 | C4 --write
 //   without --eyemap 1. EIGHT WENT 0 RED FIRST (K8 K9 K11 K12 K13 K20 K27 K30): a row each was added (the outline's shift FOR g*; the diagonal point; a unit vector; two corners
 //   on the map is outside; the plane's outside distance; a (1, -1) shift gap; a left cell off the meridian at its read centroid; an uncounted right LPLC2).
+// PART 48 (section 10), SABOTAGED 2026-11-30: 27 mutants (25 of the module, 2 of the command), each alone on a .mutbak copy and restored, every one red by name (final pass):
+//   P1 a Part 48 side converts after all 3 | P2 the outline's line at 98 % 2 | P3 the need floored 1 | P4 the set takes every shift 2 | P5 the DRA distance reversed 5 | P6 fewer DRA columns on
+//   first 1 | P7 the cover tie dropped 1 | P8 no tie tolerance 1 | P9 the runner-up may share the fit's symmetry 1 | P10 the slide over every symmetry 1 | P11 the margin ignored 1 | P12 different
+//   symmetries allowed 1 | P13 the DRA band strict 1 | P14 the inside band strict 1 | P15 the scale band's floor strict 1 | P16 one step read 1 | P17 the Part 48 side not as given 3 | P18 the fit's
+//   error converted 1 | P19 the left not mirrored in Part 48 1 | P20 a side with no fit placed anyway 1 | P21 Part 42's counted set ignored 1 | P22 the farthest over outside cells too 1 | P23 the fold
+//   dropped 1 | P24 the median over every counted cell 1 | P25 the runner-up's distance not reported 1 | CM1 any round accepted 1 | CM2 Part 48's dry run names Part 46's file 2.
+//   P10, P21 and P25 WENT 0 RED FIRST and P20 CRASHED the gate (a crash is not a red): the slide is now checked exactly, an uncounted right LPLC2 joined the fixture, the runner-up's distance is
+//   asserted, and the no-fit run is wrapped so it fails as a row. Part 46's 38 mutants re-run against the shared code (conv): all red (K26-K30 re-anchored to Part 46's own lines).
+//   NOT GATED: --round 48 --read's "NOT READ" for Part 42's scale under NOT CALIBRATED, and its --write refusal once the run exists (both need the run).
 // NOT GATED: the command's --write refusal once the run exists (rows 9 check it only after the run is committed); tools/flyEyemapRead.py and tools/maleCnsEyeLattice.py (they read
 //   a GPL-3 clone and Neuprint; section 8 pins the landmark file they made).
 "use strict";
@@ -201,6 +211,75 @@ console.log("\n9. THE COMMAND");
     const both = run("--read", "--write"), unk = run("--bogus");
     ok("!! --read with --write refused; an unknown option refused", both.status === 2 && /together/.test(both.stderr) && unk.status === 2);
     ok("!! the run is written once and read at --read: the command refuses a map from any other commit than Part 46's", /eyemap\.commit !== C\.CAL\.eyemapCommit/.test(src));
+}
+
+console.log("\n10. PART 48: THE CORRECTED CALIBRATION (indices as given)");
+{
+    ok("!! Part 48's bands as registered: 99 % of Zhao's columns for the outline's set, the DRA within 1.0 (2.0 for NOT), a 0.5 column margin, 80 % inside; Part 42's step 5 sqrt 2 with the band 5.3 to 8.8",
+        holds(() => J(C.READING48) === J({ coverMin: 0.99, draMean: 1.0, draNot: 2.0, margin: 0.5, inside: 0.8 }) && near(C.SCALE42.step, 5 * Math.SQRT2, 1e-12) && J(C.SCALE42.band) === J([5.3, 8.8])));
+    ok("!! the reading of indices: a Part 48 side takes them as given, Part 46's converts", holds(() => J(C.conv({ asGiven: true }, [1, -1])) === J([1, -1]) && J(C.conv({}, [1, -1])) === J([1, 1]) && J(C.conv({ T: 1 }, [4, 7])) === J([4, -7])));
+    const asGiven = (fz, g = G_TRUE, t = T_TRUE) => C.applyG(inv(g), [fz[0] - t[0], fz[1] - t[1]]);
+    const M48 = Fat.map((p) => asGiven(p)), MD48 = FD.map((p) => asGiven(p)), A = C.alignSide48(M48, MD48, MAP);
+    ok("!! THE TRUTH RECOVERED: indices as given, a fat lattice from R1S + (3, -5): the DRA picks the true shift inside the outline's set, at distance 0", A.fit && A.fit.g === G_TRUE.name && J(A.fit.t) === J(T_TRUE) && A.fit.draMeanDist === 0 && A.fit.cover === F.length
+        && A.T.g === G_TRUE && J(A.T.t) === J(T_TRUE) && A.asGiven === true, J(A.fit));
+    const mineG = A.set.filter((x) => x.g === A.fit.g);
+    ok("!! the outline lets the fat lattice slide: several full-cover shifts for the fit's symmetry, the farthest at least a column away (the slide counts the fit's symmetry only); the 12 best covers reported", A.gShifts === mineG.length && A.gShifts >= 2 && A.slide >= 1
+        && near(A.slide, Math.max(...mineG.map((x) => C.planeDist(x.t, A.fit.t))), 1e-12) && A.set.length > mineG.length && A.coverByG.length === 12 && A.coverByG.find((x) => x.g === G_TRUE.name).cover === F.length,
+        J({ gShifts: A.gShifts, slide: A.slide, setSize: A.setSize }));
+    ok("!! the runner-up has another symmetry and no smaller DRA distance; the set is in Part 48's order", (A.runnerUp === null || (A.runnerUp.g !== A.fit.g && A.runnerUp.draMeanDist >= A.fit.draMeanDist)) && A.set.every((c, i) => i === 0 || C.order48(A.set[i - 1], c) <= 0),
+        J(A.runnerUp));
+    const drop = (k) => { const out = [], skip = new Set(); for (const p of F) { if (skip.size < k && !FD.some((d) => d[0] === p[0] && d[1] === p[1]) && C.planeDist(p, [0, 0]) > 7) skip.add(C.key(...p)); } return F.filter((p) => !skip.has(C.key(...p))); };
+    const A2 = C.alignSide48(drop(2).map((p) => asGiven(p)), MD48, MAP), A3 = C.alignSide48(drop(3).map((p) => asGiven(p)), MD48, MAP);
+    ok("!! THE 99 % LINE: 222 columns need 220; a lattice missing 2 of them is in the set (cover 220), one missing 3 leaves the set empty (no fit, no T)", A2.need === 220 && A2.fit && A2.fit.cover === 220 && J(A2.fit.t) === J(T_TRUE)
+        && A3.setSize === 0 && A3.fit === null && A3.T === null && A3.runnerUp === null, J({ need: A2.need, c2: A2.fit && A2.fit.cover, s3: A3.setSize }));
+    const c = (o) => ({ draMeanDist: 1, draOn: 5, cover: 10, t: [1, 1], gi: 3, ...o });
+    ok("!! Part 48's order: the DRA distance first (1e-12 apart is a tie), then more on, more covered, the smaller |t1| + |t2|, t lexically, then g", C.order48(c({ draMeanDist: 0.9 }), c({})) < 0 && C.order48(c({ draMeanDist: 1 + 1e-12, draOn: 6 }), c({})) < 0
+        && C.order48(c({ cover: 11 }), c({})) < 0 && C.order48(c({ t: [1, 0] }), c({})) < 0 && C.order48(c({ t: [0, 2] }), c({ t: [1, 1] })) < 0 && C.order48(c({ t: [1, -1] }), c({ t: [1, 1] })) < 0 && C.order48(c({ gi: 2 }), c({})) < 0 && C.order48(c({}), c({})) === 0);
+    ok("!! an empty set refused by name", /alignSide48: an empty set/.test((() => { try { C.alignSide48([], MD48, MAP); return ""; } catch (e) { return e.message; } })()));
+    const b = { setSize: 5, g: "R0S", draMeanDist: 1.0, runnerUpDist: 1.5, insideFrac: 0.8 };
+    ok("!! CALIBRATED at every band's edge (DRA 1.0, margin exactly 0.5, 80 % inside, one symmetry on both sides); a missing runner-up passes the margin", C.readCalibration48({ R: b, L: b }) === "CALIBRATED" && C.readCalibration48({ R: { ...b, runnerUpDist: null }, L: b }) === "CALIBRATED");
+    ok("!! IN PART just past each band: DRA 1.01, margin 0.49, 79.9 % inside (each alone, on one side)", ["draMeanDist", "runnerUpDist", "insideFrac"].every((k) => C.readCalibration48({ R: b, L: { ...b, [k]: { draMeanDist: 1.01, runnerUpDist: 1.49, insideFrac: 0.799 }[k] } }) === "IN PART"));
+    ok("!! NOT CALIBRATED: an empty set on one side, a DRA distance above 2.0 on one side, or the two sides' symmetries differing; exactly 2.0 is IN PART", C.readCalibration48({ R: b, L: { ...b, setSize: 0 } }) === "NOT CALIBRATED"
+        && C.readCalibration48({ R: b, L: { ...b, draMeanDist: 2.01, runnerUpDist: 3 } }) === "NOT CALIBRATED" && C.readCalibration48({ R: b, L: { ...b, g: "R5" } }) === "NOT CALIBRATED"
+        && C.readCalibration48({ R: b, L: { ...b, draMeanDist: 2, runnerUpDist: 3 } }) === "IN PART" && /both sides/.test((() => { try { C.readCalibration48({ R: b }); return ""; } catch (e) { return e.message; } })()));
+    ok("!! Part 42's scale: both steps at 5.3 and 8.8 HOLDS; 5.29 or 8.81 on either DOES NOT; a step off the map is NOT READ", C.readScale42({ "+1+1": { deg: 5.3 }, "-1+1": { deg: 8.8 } }) === "PART 42'S SCALE HOLDS"
+        && C.readScale42({ "+1+1": { deg: 5.29 }, "-1+1": { deg: 7 } }) === "PART 42'S SCALE DOES NOT HOLD" && C.readScale42({ "+1+1": { deg: 7 }, "-1+1": { deg: 8.81 } }) === "PART 42'S SCALE DOES NOT HOLD"
+        && /^NOT READ/.test(C.readScale42({ "+1+1": null, "-1+1": { deg: 7 } })));
+    const eyemap = { commit: C.CAL.eyemapCommit, columns: MAP.cols };
+    const at = (fz) => { const m = asGiven(fz); return { x: m[0], y: m[1] }; };
+    const retino = { cells: [{ bodyId: 1, type: "LPLC2", side: "R", lo: at([1, 1]), lop: at([0, 0]) }, { bodyId: 6, type: "LPLC2", side: "R", lo: at([0, 0]), lop: at([2, 1]) },
+        { bodyId: 7, type: "LPLC2", side: "L", lo: at([0, 0]), lop: at([2, 1]) }, { bodyId: 3, type: "LC4", side: "R", lo: at([2, 3]) }, { bodyId: 8, type: "LPLC2", side: "R", lo: at([0, 0]), lop: at([-8.6, 0]) },
+        { bodyId: 9, type: "LPLC2", side: "R", lo: at([0, 0]), lop: at([-1, 2]) }] };
+    const r = C.calibrate48(eyemap, { mi1Columns: { R: M48, L: M48 }, draColumns: { R: MD48, L: MD48 } }, retino, [1, 6, 8]);
+    const g = (id) => r.cells.find((x) => x.bodyId === id);
+    ok("!! THE WHOLE RUN, indices as given: a right LPLC2 at Zhao's (0, 0) looks straight ahead; the left mirrored; LC4 at its lobula; an outside cell flagged", near(g(1).az, 0, 1e-9) && near(g(1).el, 0, 1e-9) && g(1).at === "lop"
+        && near(g(7).az, -g(6).az, 1e-9) && near(g(7).el, g(6).el, 1e-9) && g(6).az !== 0 && g(3).at === "lo" && g(8).inside === false && r.sides.R.g === G_TRUE.name && r.sides.L.g === G_TRUE.name, J({ c1: g(1), c6: g(6), c7: g(7) }));
+    ok("!! per side: the fit's error from fitError on the same T (cover 100 %, the DRA at 0), the cells and the share inside (right 4 of 5); the runner-up's distance reported (R5's here)", r.sides.R.cover === 1 && r.sides.R.draMeanDist === 0 && r.sides.R.draOn === FD.length && r.sides.R.cells === 5 && near(r.sides.R.insideFrac, 0.8, 1e-12)
+        && A.runnerUp && r.sides.R.runnerUpDist === A.runnerUp.draMeanDist && r.sides.R.runnerUp.g === A.runnerUp.g
+        && r.sides.L.cells === 1, J({ cover: r.sides.R.cover, d: r.sides.R.draMeanDist, cells: r.sides.R.cells, inside: r.sides.R.insideFrac }));
+    const P48 = r.population;
+    ok("!! Part 42's steps on the even 4 degree map: (+1, +1) is a neighbour, 4 degrees; (-1, +1) is sqrt 3 x 4; at right angles", near(P48.steps["+1+1"].deg, 4, 0.05) && near(P48.steps["-1+1"].deg, 4 * Math.sqrt(3), 0.05) && near(P48.between, 90, 0.5),
+        J({ s: P48.steps, between: P48.between }));
+    ok("!! the population: only Part 42's counted right cells (3 given, 2 inside; cell 9 is not counted), the median over the inside ones, the farthest inside one's angle from the centre, Part 42's own figures beside them", P48.counted === 3 && P48.countedInside === 2
+        && near(P48.medianDegPerCol, (g(1).degPerCol + g(6).degPerCol) / 2, 1e-12) && near(P48.maxFromCentre, Math.max(C.azelAngle(g(1), P48.centre), C.azelAngle(g(6), P48.centre)), 1e-12) && P48.maxFromCentre > 0
+        && J(P48.part42) === J({ stepDeg: 5 * Math.SQRT2, reach: 75, degPerCol: 5 }), J({ counted: P48.counted, inside: P48.countedInside, max: P48.maxFromCentre }));
+    ok("!! azelAngle: the angle between two directions given as azimuth and elevation; betweenDeg folds a plane angle to [0, 180] (170 and -170 are 20 apart)", near(C.azelAngle({ az: 0, el: 0 }, { az: 90, el: 0 }), 90, 1e-9) && near(C.azelAngle({ az: 30, el: 0 }, { az: 30, el: 40 }), 40, 1e-9)
+        && near(C.betweenDeg(170, -170), 20, 1e-12) && near(C.betweenDeg(-30, 60), 90, 1e-12) && near(C.betweenDeg(0, 180), 180, 1e-12));
+    const rL = (() => { try { return C.calibrate48(eyemap, { mi1Columns: { R: M48, L: M48.slice(0, 20) }, draColumns: { R: MD48, L: MD48 } }, retino, [1]); } catch (e) { return { err: e.message, sides: { L: {} }, dropped: [] }; } })();
+    ok("!! a side with no fit: its cells dropped by name, its record empty, and the reading NOT CALIBRATED", !rL.err && rL.sides.L.setSize === 0 && rL.sides.L.fit === null && rL.dropped.some((d) => d.bodyId === 7 && /no fit on its side/.test(d.why))
+        && C.readCalibration48(rL.sides) === "NOT CALIBRATED");
+    ok("!! THE OUTPUT HOLDS NO FAFB VALUE (no column list, no direction vector)", !/"columns"|"dir"|"byKey"/.test(JSON.stringify(r)));
+    const cmd = path.join(ENG, "tools", "ship", "takeFlyLatticeCalibration.mjs"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { cwd: ENG, encoding: "utf8" });
+    const f48 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), has48 = fs.existsSync(f48);
+    const dry = run("--round", "48"), bad = run("--round", "7");
+    ok("!! --round 48's dry run names its own file; any other round is refused", dry.status === 0 && /brain\/flyLatticeCalibration48Run\.json/.test(dry.stdout) && fs.existsSync(f48) === has48 && bad.status === 2 && /--round 7/.test(bad.stderr));
+    const rd = run("--round", "48", "--read");
+    ok(has48 ? "!! --round 48 --read prints both readings" : "!! --round 48 --read before its run exists is refused", has48 ? rd.status === 0 && /READING \(the calibration\): (CALIBRATED|IN PART|NOT CALIBRATED)/.test(rd.stdout) && /READING \(Part 42's scale\)/.test(rd.stdout)
+        : rd.status === 2 && /does not exist/.test(rd.stderr));
+    const w1 = run("--round", "48", "--write"), w2 = run("--round", "48", "--write", "--eyemap", path.join("vendor", "male-cns", "eye-lattice-landmarks.json"));
+    ok("!! --round 48 --write without --eyemap refused, and with an --eyemap inside this repository refused, before and after its run exists", w1.status === 2 && /needs --eyemap/.test(w1.stderr) && w2.status === 2 && /inside this repository/.test(w2.stderr),
+        (w1.stderr + " | " + w2.stderr).trim().slice(0, 200));
+    ok("!! the committed Part 48 run, if there is one, holds no FAFB value and credits Zhao et al. 2025", !has48 || (() => { const t = fs.readFileSync(f48, "utf8"); return !/"columns"|"dir"/.test(t) && /Zhao et al\. 2025/.test(t) && /Part 48/.test(t); })(), has48 ? "present" : "not run yet");
 }
 
 console.log(`\nflyLatticeCalibration-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
