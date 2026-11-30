@@ -315,3 +315,9 @@ predicted transmitter fields and proofreading label, and the readings of FOLLOW-
 
 The annotations and weights tables are the same files (same sha256) as the steering circuit's and the mushroom body's. The tables are not in this repo.
 `tools/maleCnsGfInputs.py` bakes them (needs pyarrow); run twice it gives the same bytes. Same licence and caution as the files above.
+
+## What drives the Giant Fiber's inhibitory inputs -- giant-fiber-inhibition.json (2026-11-30)
+
+`giant-fiber-inhibition.json` holds, for every GABAergic and glutamatergic input of the two Giant Fibers, what that cell receives (by type and superclass), and the
+readings of FOLLOW-UP 2 of `brain/FLY_VISUAL_INPUTS_WIP.md` (registered before any of it was read). From the same three public tables as
+giant-fiber-input-signs.json above (same files, same sha256), no new download; baked by `tools/maleCnsGfInhibition.py` (same bytes on a second run).

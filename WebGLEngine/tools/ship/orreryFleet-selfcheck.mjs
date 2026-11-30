@@ -532,8 +532,8 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         const O = F.COMMIT_BELT_DRIFT_V4936, N = F.COMMIT_BELT_DRIFT_20261130;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
         const mc = N.arrivedSince4475["male-cns"].now, oc = O.arrivedSince4475["male-cns"].now;
-        ok("!! the 2026-11-30 belt record is v4936's with ONE arrived body changed (male-cns: 4fe6dec6, the Giant Fiber's input signs, in front of every commit it had, in order); the fleet still 30 bodies; its moves v4936's own object",
-           changed.join(",") === "male-cns" && N.at === "2026-11-30" && N.bodiesNow === 30 && N.movedSince4475 === O.movedSince4475 && mc[0] === "4fe6dec6" && mc.slice(1).join() === oc.join() && Object.isFrozen(N),
+        ok("!! the 2026-11-30 belt record is v4936's with ONE arrived body changed (male-cns: aec171be, the inhibition, and 4fe6dec6, the input signs, in front of every commit it had, in order); the fleet still 30 bodies; its moves v4936's own object",
+           changed.join(",") === "male-cns" && N.at === "2026-11-30" && N.bodiesNow === 30 && N.movedSince4475 === O.movedSince4475 && mc[0] === "aec171be" && mc[1] === "4fe6dec6" && mc.slice(2).join() === oc.join() && Object.isFrozen(N),
            `arrived ${changed.join(", ")}; male-cns ${oc.length} -> ${mc.length} commits`);
         // SABOTAGED 2026-11-30 (full clone), each alone on a backup copy of world/orreryFleet.mjs and restored: B1 4fe6dec6 left out -> 2 red (BY HASH, this row);
         // B2 a second body changed -> 3 red (BY HASH, EVERY RECORDED PREFIX, this row); B3 the record not frozen -> 1 red (this row).

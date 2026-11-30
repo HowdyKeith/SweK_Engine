@@ -809,7 +809,7 @@ export const COMMIT_BELT_DRIFT_V4936 = Object.freeze({
 });
 
 /**
- * 2026-11-30 -- ONE BODY GAINED ONE COMMIT: male-cns, 4fe6dec6 (FOLLOW-UP 1 of brain/FLY_VISUAL_INPUTS_WIP.md: vendor/male-cns/giant-fiber-input-signs.json, the Giant Fiber's
+ * 2026-11-30 -- ONE BODY GAINED TWO COMMITS: male-cns, aec171be (FOLLOW-UP 2: giant-fiber-inhibition.json) in front of 4fe6dec6 (FOLLOW-UP 1 of brain/FLY_VISUAL_INPUTS_WIP.md: vendor/male-cns/giant-fiber-input-signs.json, the Giant Fiber's
  * inputs signed and typed from the release's public tables, and its PROVENANCE.md entry), in front of what it had. Read off git on a FULL clone (unshallowed for this reading).
  * A new record rather than v4936's taken again in place: v4936's own row pins that record to exactly what v4936 measured, and it should keep doing so. Everything else is v4936's object.
  */
@@ -818,7 +818,7 @@ export const COMMIT_BELT_DRIFT_20261130 = Object.freeze({
     at: "2026-11-30",
     arrivedSince4475: Object.freeze({
         ...COMMIT_BELT_DRIFT_V4936.arrivedSince4475,
-        "male-cns": Object.freeze({ now: Object.freeze(["4fe6dec6", ...COMMIT_BELT_DRIFT_V4936.arrivedSince4475["male-cns"].now]),
-            why: COMMIT_BELT_DRIFT_V4936.arrivedSince4475["male-cns"].why + "; 2026-11-30 then added giant-fiber-input-signs.json and its PROVENANCE entry (the Giant Fiber's input signs, from the public release tables)" }),
+        "male-cns": Object.freeze({ now: Object.freeze(["aec171be", "4fe6dec6", ...COMMIT_BELT_DRIFT_V4936.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_V4936.arrivedSince4475["male-cns"].why + "; 2026-11-30 then added giant-fiber-input-signs.json and its PROVENANCE entry (the Giant Fiber's input signs, from the public release tables; 4fe6dec6) and giant-fiber-inhibition.json (what drives its inhibitory inputs; aec171be)" }),
     }),
 });
