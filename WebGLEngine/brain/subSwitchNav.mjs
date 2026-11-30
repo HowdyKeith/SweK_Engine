@@ -25,7 +25,7 @@ export const SWITCH_ARMS = Object.freeze([REFERENCE, NOMINAL, EXACT, "kf@3", "sw
 export const HELD15 = Object.freeze(N.range(16001, 16060)), SETS = Object.freeze({ dev: H.HARD_SETS.dev, held15: HELD15 });
 let MODEL = null;
 const navModel = () => MODEL || (MODEL = S.createSubModel(Object.freeze({ ...S.EXPLORER, seabed: 1000 })));
-const median = (xs) => { if (!xs.length) return null; const a = xs.slice().sort((p, q) => p - q), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+export const median = (xs) => { if (!xs.length) return null; const a = xs.slice().sort((p, q) => p - q), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 
 /** The detector's threshold on the residual's length for an observation error of `sigma`: DETECT_C x sigma, never below THRESHOLD_FLOOR (the control, sigma 0). */
 export const threshold = (sigma) => Math.max(DETECT_C * sigma, THRESHOLD_FLOOR);

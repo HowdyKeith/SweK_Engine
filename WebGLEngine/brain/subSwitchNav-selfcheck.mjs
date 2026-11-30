@@ -11,13 +11,23 @@
 //   6  THE FLIGHTS     the controls (the old arms are subNoiseNav's flights; in react-none the noiseless switch and the oracle are the nominal arm's, which are flyHard's), the record, the arms that do not detect flag nothing,
 //                      the oracle's delay is zero, the mixed world deviates only its even ships, a 2 s limit, the replan count, a collision's struck obstacle, five flights pinned
 //
-// SABOTAGE LOG (serial mutation pass of brain/subSwitchNav.mjs, one mutant per code line and operator, at most four of each operator on a line): see the result line written under this header when the pass ran.
+// SABOTAGE LOG (serial mutation pass of brain/subSwitchNav.mjs, one mutant per code line and operator, at most four of each operator on a line): 169 mutants (the pass was killed three times by container restarts and
+//   resumed from a per-mutant checkpoint file; the results are those of the resumed, complete run, in throwaway copies of the tree); 144 red on the first pass and 25 survivors. 4 CLOSED by rows added after the pass
+//   (re-run: red): the median's comparator `p - q` as `p + q` (the median row), the starting least clearance read at 1 s instead of 0 (the no-tick flight), and the region's x test with `||` turned to `&&` in two places
+//   (the four edge flights: a vessel that crosses the west, east, south and north edge has left). `median` is exported for that row. 21 LEFT, said plainly:
+//   EQUIVALENT (11): `Math.max(1, ...)` as 2 in the replan interval and in the observation interval (both are floors that never bind: 90 and 30 ticks); the clock and the tick started at 1 (both rewritten at the top of the
+//   first pass of the loop); the replan guard `i > 1` for `i > 0` (an interval of 90 ticks has no multiple at 1); `>` as `>=` on the true departure and on the oracle's 5 m (equality of a float distance with 5, never);
+//   `<` as `<=` in the least clearance and in the collision test and in the search for the struck obstacle (equality with 0 of a float, never) and in the region's four bounds (equality with a float edge, never).
+//   NOT REACHED, not equivalent (10): the sea floor 1000 as 1001 (no flight comes within a metre of it); the detector's run starting at 1 (it needs a single exceedance at the very first observation: 1 in a thousand ships by
+//   design of the 3.72 sigma line, and no scenario of the gate has one); `noRoute` (three mutants: it is only recorded, and none of 40 scenarios has a start without a route); the vertical coordinate read as `pos[3]` and the
+//   struck-obstacle search with `< 1` (the first needs an obstacle with a keel above the vessel, the second two obstacles of different kinds within a metre; the hard-traffic scenes have neither).
 //   NOT CHECKED, said plainly: that the switch helps the planner (that is the study's test, S1 to S4); the module only holds that each belief is the one registered and that the controls are the flights they must be.
 "use strict";
 import * as SW from "./subSwitchNav.mjs";
 import * as NZ from "./subNoiseNav.mjs";
 import * as R from "./subReactNav.mjs";
 import * as H from "./subHardNav.mjs";
+import * as N from "./subFieldNav.mjs";
 import * as AP from "./autopilotSub.mjs";
 
 let fails = 0;
@@ -108,6 +118,12 @@ console.log("\n6. THE FLIGHTS");
     const arr = fl("kf@3", 1, "react-turn"), shp = fl(SW.REFERENCE, 1, "react-none"), brg = fl(SW.NOMINAL, 1, "react-none");
     const chord = (s) => { const x = H.hardScenario(s, "hard-traffic"); return Math.hypot(x.goal.x - x.start.x, x.goal.y - x.start.y); };
     ok("!! a flight that arrives is reached with its time and no struck obstacle, a flight that collides is not reached and names what it struck (a ship, or a berg), and the record's chord is the straight line from the start to the goal", arr.reached === true && arr.t > 0 && arr.hit === null && shp.status === "collided" && shp.hit === "ship" && shp.reached === false && shp.t === null && brg.hit === "berg" && near(arr.chord, chord(1)));
+    ok("!! the median (of the delays of a flight) is the middle of the sorted values, the mean of the two middle ones for an even count, null for none: [3, 1, 2] -> 2, [4, 1, 3, 2] -> 2.5, [9, 7] -> 8, [5] -> 5, [] -> null", SW.median([3, 1, 2]) === 2 && SW.median([4, 1, 3, 2]) === 2.5 && SW.median([9, 7]) === 8 && SW.median([5]) === 5 && SW.median([]) === null && SW.median([10, 2, 33, 4, 1]) === 4);
+    const z0 = fl("switch@3", 1, "react-stop", { seconds: 0 }), sc3 = H.hardScenario(1, "hard-traffic");
+    ok("!! a flight of no ticks has the clearance of the start at t = 0 (every obstacle at its own place at time 0, not at 1 s) as its least clearance, and flies nothing", z0.ticks === 0 && z0.status === "timeout" && near(z0.minClearance, sc3.obstacles.reduce((m, o) => Math.min(m, H.gapTo(o, sc3.start.x, sc3.start.y, sc3.start.depth, 0)), Infinity)) && z0.minClearance !== sc3.obstacles.reduce((m, o) => Math.min(m, H.gapTo(o, sc3.start.x, sc3.start.y, sc3.start.depth, 1)), Infinity));
+    const edge = (side) => { const sc = H.hardScenario(3, "hard-traffic"), st = { ...sc.start }; if (side === "west") { st.x = N.REGION.x0 + 1; st.heading = Math.PI; } else if (side === "east") { st.x = N.REGION.x1 - 1; st.heading = 0; } else if (side === "south") { st.y = N.REGION.y0 + 1; st.heading = Math.PI / 2; } else { st.y = N.REGION.y1 - 1; st.heading = -Math.PI / 2; } return SW.flySwitch(pilot, { ...sc, start: st, obstacles: [] }, SW.NOMINAL, "react-none", { seconds: 60 }); };   // the heading is measured so that +pi/2 points to -y
+    const ed = ["west", "east", "south", "north"].map(edge);
+    ok("!! a vessel that crosses any of the four edges of the region has left (status left): west, east, south and north, each started 1 m inside the edge, heading out, with nothing else in the water", ed.every((r) => r.status === "left"), ed.map((r) => r.status).join(" "));
     const pins = [["switch@3", 3, "react-stop", "reached", 4653, 393.375785, 2.745273, 51, 2, 2, 0, 2, 5.5], ["switch@3", 2, "react-turn", "collided", 6532, 490.205853, -0.021363, 72, 4, 3, 0, 3, 11], ["switch@3", 4, "react-mixed", "reached", 3891, 380.027469, 11.34483, 43, 2, 0, 0, 0, null], ["oracle@3", 3, "react-stop", "reached", 4295, 396.284419, 25.13215, 47, 2, 2, 0, 2, 0], ["switch@6", 5, "react-stop", "reached", 6318, 502.946313, 8.424478, 70, 4, 2, 0, 2, 12], ["switch@1.5", 2, "react-mixed", "left", 3067, 232.582135, 4.914704, 34, 4, 1, 0, 1, 1]];
     ok("!! REGRESSION PIN: six flights are these flights (status, ticks, path and least clearance to a micrometre, replans, ships, flagged, false flags, ships that left, the delay): the registered behaviour of the switch and the oracle in three worlds, frozen", pins.every(([arm, seed, b, st, tk, pa, mc, rp, sh, fg, ff, dv, dl]) => { const r = fl(arm, seed, b); return r.status === st && r.ticks === tk && near(r.path, pa, 1e-6) && near(r.minClearance, mc, 1e-6) && r.replans === rp && r.ships === sh && r.flagged === fg && r.falseFlags === ff && r.deviated === dv && r.delay === dl; }));
     ok("!! a flight twice is the same flight, flags included (no clock, no Math.random)", same(fl("switch@3", 2, "react-turn"), fl("switch@3", 2, "react-turn")) && same(fl("oracle@3", 3, "react-stop"), o));
