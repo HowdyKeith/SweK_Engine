@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": 3,
- "created": "2026-11-23T16:23:23Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:42Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H78: redraws H61 (0.16), the largest margin",
- "sig": "1cc3269bbfadaa936339379b0fadddabcd4f5e16c0a4c2e72529463768beff51"
+ "sig": "9bea24368aaa2565056b658985d0b5e0d51f3cdc5305b2b54508ec646f49aa6a"
 }
