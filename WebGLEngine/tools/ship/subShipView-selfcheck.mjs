@@ -471,3 +471,21 @@ process.exit(fails === 0 ? 0 : 1);
 // THE REPLAY'S SONAR DRAWN FROM THE LAST LIVE LOOK was GREEN: the rows read obsAt, not what the sonar drew. It is now red by the row that scrubs to 40 times and wants
 // the sonar's marks to be that moment's look.
 // The contrast row also found a page bug before any mutant: applying the contrast at load saved it, freezing the system's setting at the first visit.
+// SABOTAGE LOG (2026-11-30, the credited hard ship, the K-gun, two players, the ghost race, the settings): 15 mutants. ALL 15 RED:
+//   - the K-gun's sides swapped;
+//   - its depth fixed;
+//   - a press taken by the other side;
+//   - two players sharing one key map;
+//   - "both" leaving the sub to the AI;
+//   - the ghost not stepped (the section threw: counted red);
+//   - the ghost on live keys;
+//   - the ghost drawn at the live sub;
+//   - ghost=1 still a replay (threw: counted red);
+//   - the remap ignored;
+//   - a moved key still working;
+//   - reset doing nothing;
+//   - reduced motion ignored;
+//   - the system's reduced motion ignored;
+//   - hard facing the default numbers.
+// The ghost row was tightened before the sweep: the game it raced scored 0, as a ghost that never ran would, so it now also wants the ghost's finished game to be the
+// recorded one (ticks, hit points, the sub's last position).
