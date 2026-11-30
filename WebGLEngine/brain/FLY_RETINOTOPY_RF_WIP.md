@@ -1885,3 +1885,40 @@ Keith, 2026-11-30: "lets do the Two follow-ups" (the second), and he supplied Ac
 - **No Giant Fiber.** Coupling these traces to Ache's model, at the position that model was fit at, is the next step and its own registration. So is reading Figure 4B's fly data off the plot.
 
 **The code, after this commit.** `placeCellsCalibrated` already takes a centre. A reading function for the size and the pitch is added. `tools/ship/takeLplc2Population.mjs --calibrated --ache [--write | --read]` writes `brain/lplc2PopulationAcheRun.json` (the three elevations), once, committed unread, then read once.
+
+## Part 56. THE LOOM AT ACHE'S POSITION, RESULT (2026-11-30; `brain/lplc2PopulationAcheRun.json`, run once, committed unread at `3d86e27e3`, then read ONCE): **A SIZE ENCODER**, **THE SIZE HELD OFF-CENTRE**, and **PITCH-SENSITIVE** (by 0.11 degrees)
+
+**Before the run:** `ACHE55`, `readSize55`, `readPitch55` and the command's `--ache` were sabotaged: 12 mutants, every one red by name on the first pass (logged in the gate's header).
+
+**THE READINGS (fixed first):**
+- **Part 42's, at Ache's elevation 11: A SIZE ENCODER.** R^2 0.99985, a = -2.656, **theta\* = 41.3 degrees**.
+- **The size against the centred loom: THE SIZE HELD OFF-CENTRE.** 41.3 is within 5 of Part 51's 38.5.
+- **Across the elevations: PITCH-SENSITIVE.** All three are size encoders, but their theta\* span **5.111 degrees** against the registered 5.
+  - **The reading turned on 0.11 degrees**, said plainly. The line was a stated choice (Part 55), and the result sits on it.
+
+| the loom at azimuth 50, elevation | from the population's centre | counted (centred: 87) | theta\* | delay | R^2 | peak times at r/v 10 / 20 / 40 / 80 ms |
+|---|---|---|---|---|---|---|
+| -9 | 18.1 degrees | 79 | 38.7 | 8.7 ms | 0.99987 | -19.3 / -49.6 / -104.2 / -219.4 |
+| **11 (Ache's)** | 13.5 degrees | 83 | **41.3** | 5.5 ms | 0.99985 | -22.3 / -46.6 / -100.2 / -207.4 |
+| 31 | 28.7 degrees | 76 | 36.2 | 13.5 ms | 0.99921 | -20.3 / -44.6 / -108.2 / -232.4 |
+| (centred, Part 51) | 0 | 87 | 38.5 | 10.1 ms | 1.0000 | -19.3 / -46.6 / -104.2 / -219.4 |
+
+- **Heights at r/v 40 ms:** 2.56e12 (-9), **3.80e12 (11)**, 2.20e12 (31). The centred loom gave 2.73e12.
+
+**Against the expectation (written first):**
+- At 11: "A SIZE ENCODER", about 80: YES. "THE SIZE HELD OFF-CENTRE", about 70: YES.
+- "ROBUST TO THE PITCH", about 60: NO (by 0.11 degrees).
+
+**What it says.**
+- **Wherever the loom sits in this range, the population is a size encoder.** R^2 is at least 0.999 at every position, and theta\* stays in 36 to 41 degrees.
+- **But the preferred size moves with the loom's position.** At Ache's position it is 41.3 degrees, 2.8 more than centred. At 20 degrees higher it is 36.2, 2.3 less. The size coding is no longer independent of placement once the loom is off the population's centre: the slow looms' peak times move too (r/v 80 ms: -207.4 at 11, -232.4 at 31, against -219.4 centred). Parts 51 and 53 moved only the fastest.
+- **At Ache's own position the response is the largest** (1.4 times the centred loom's at r/v 40 ms), with 83 cells counted.
+- **Reported, not read: at Ache's position, theta\* is 41.3 degrees, against the 42 degrees Ache's fitted LPLC2 term peaks at** (their C3, Part 2). No reading was registered on this, and the delay (5.5 ms) is far from their 19 ms.
+
+**What it would not say.**
+- **Whether elevation 11 in Zhao's frame is Ache's 11.** Part 54: their pitch is not stated. The bracket shows the answer moves by about 2.5 degrees of theta\* for 20 degrees of elevation.
+- The rig's screen geometry. Part 50's list. No Giant Fiber.
+
+**What it leaves.**
+- The backlog entry `fly-lplc2-loom-off-centre` is DONE.
+- **The next round, registered first (`fly-lplc2-population-gf-ache`):** Part 44's coupling (the population in place of Ache's V_LPLC2), now on the traces at Ache's own position (elevation 11). Read against Ache's Figure 4B fly data, read off the plot, as well as against their model.
