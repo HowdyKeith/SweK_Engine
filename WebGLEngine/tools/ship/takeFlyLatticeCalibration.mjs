@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+// WebGLEngine/tools/ship/takeFlyLatticeCalibration.mjs -- UNNUMBERED (the version is chosen at ship time). Export-free on purpose: the library is brain/flyLatticeCalibration.mjs, held by its gate.
+//
+//   node tools/ship/takeFlyLatticeCalibration.mjs                               the dry run: what it would read and write
+//   node tools/ship/takeFlyLatticeCalibration.mjs --write --eyemap <json>       Part 46's calibration, run ONCE to brain/flyLatticeCalibrationRun.json (refused if it exists)
+//   node tools/ship/takeFlyLatticeCalibration.mjs --read                        reads the committed file once: each side's fit, the reading, Part 42's population in degrees (writes nothing)
+//
+// <json> is what tools/flyEyemapRead.py writes from a clone of Zhao's repository, OUTSIDE this repository (GPL-3: none of its values are committed, Keith 2026-11-30);
+// an --eyemap inside this repository is refused. The output holds the per-cell angles and the fit's own numbers only. The registration is Part 46 of brain/FLY_RETINOTOPY_RF_WIP.md.
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { parseOrExit } from "./cliArgs.mjs";
+import * as C from "../../brain/flyLatticeCalibration.mjs";
+import * as P from "../../brain/lplc2Population.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "flyLatticeCalibrationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
+const LANDMARKS = path.join(ENG, "vendor", "male-cns", "eye-lattice-landmarks.json"), RETINO = path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json");
+const cli = parseOrExit("takeFlyLatticeCalibration", { values: { "--eyemap": "string" }, flags: ["--write", "--read"] });
+const TAG = "[takeFlyLatticeCalibration]";
+const repoRoot = () => { try { return fs.realpathSync(execFileSync("git", ["-C", ENG, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()); } catch { return fs.realpathSync(path.dirname(ENG)); } };
+const f1 = (x) => (x === null || x === undefined ? "n/a" : x.toFixed(1)), f2 = (x) => (x === null || x === undefined ? "n/a" : x.toFixed(2)), pct = (x) => (100 * x).toFixed(1) + " %";
+
+if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error(`${TAG} REFUSED: --read and --write together`); process.exit(2); }
+if (cli.flags.has("--read")) {
+    if (!fs.existsSync(out)) { console.error(`${TAG} ${rel(out)} does not exist -- run --write and commit it first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8"));
+    for (const s of ["R", "L"]) {
+        const d = run.sides[s], f = d.fit;
+        console.log(`${TAG} SIDE ${s}: the fit (the DRA's choice) ${d.gStar} + (${d.tStar.join(", ")}); the outline's choice ${d.gO} + (${d.tO.join(", ")}); the outline's shift for ${d.gStar} (${d.tOgStar.join(", ")})`);
+        console.log(`  the DRA: ${f.draOn} of ${f.draMale} male-cns DRA columns on Zhao's ${f.draFafb}; mean distance ${f2(f.draMeanDist)} columns; mean angle ${f1(f.draMeanDeg)} degrees (${f.draDegN} on the map)`);
+        console.log(`  the outline: ${pct(f.cover)} of Zhao's columns receive one; ${f.maleOff} male-cns columns land on none; the shifts ${f2(f.shiftGap)} columns apart; orientations ${f.agree ? "AGREE" : "DIFFER"}`);
+        console.log(`  the cells: ${pct(f.insideFrac)} of ${f.cells} inside`);
+    }
+    const p = run.population;
+    console.log(`${TAG} PART 42'S POPULATION: its mean position (${p.lattice.map(f2).join(", ")}) at azimuth ${f1(p.centre.az)}, elevation ${f1(p.centre.el)} degrees (${p.centre.inside ? "inside" : "outside"});`
+        + ` ${p.countedInside} of its ${p.counted} counted cells inside, median ${f2(p.medianDegPerCol)} degrees a column (Part 42 used ${p.degPerColUsed})`);
+    for (const [k, v] of Object.entries(p.diagonals)) console.log(`  the lattice's (${k}) diagonal there: ${v ? f1(v.fromHorizontal) + " degrees from the horizontal, " + f2(v.deg) + " degrees a step" : "not inside"}`);
+    console.log(`${TAG} dropped cells: ${run.dropped.length}`);
+    console.log(`${TAG} READING: ${C.readCalibration({ R: run.sides.R.fit, L: run.sides.L.fit })}`);
+    process.exit(0);
+}
+if (!cli.flags.has("--write")) {
+    console.log(`${TAG} would read Zhao's map (--eyemap, written OUTSIDE this repository by tools/flyEyemapRead.py), ${rel(LANDMARKS)} and ${rel(RETINO)}, fit each side (Part 46) and write ${rel(out)}; pass --write --eyemap <json> to run (once: the round is registered)`);
+    process.exit(0);
+}
+if (fs.existsSync(out)) { console.error(`${TAG} REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+const em = cli.values["--eyemap"];
+if (!em) { console.error(`${TAG} REFUSED: --write needs --eyemap <json> (tools/flyEyemapRead.py's output)`); process.exit(2); }
+const emReal = fs.realpathSync(path.resolve(em)), root = repoRoot();
+if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`${TAG} REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
+const eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
+if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`${TAG} REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
+const landmarks = JSON.parse(fs.readFileSync(LANDMARKS, "utf8")), retino = JSON.parse(fs.readFileSync(RETINO, "utf8"));
+const counted = P.placeCells(retino).filter((c) => c.counted).map((c) => c.bodyId);
+const r = C.calibrate(eyemap, landmarks, retino, counted);
+fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: C.CAL.registered,
+    credit: "Derived from Zhao et al. 2025's eye map (github.com/reiserlab/eyemap_T4 at " + C.CAL.eyemapCommit.slice(0, 7) + ", GPL-3): the per-cell angles are derived from it; none of its files or values are in this file or this repository",
+    inputs: { eyemapCommit: eyemap.commit, landmarks: rel(LANDMARKS), retinotopy: rel(RETINO), part42Counted: counted.length },
+    frame: "azimuth positive to the right of the fly, 0 at the front; elevation from the eye's own equator (Zhao's frame); left-side cells mirrored", reading: C.READING, ...r }, null, 1) + "\n");
+console.log(`${TAG} wrote ${rel(out)} -- commit it before reading it (--read)`);
+process.exit(0);
