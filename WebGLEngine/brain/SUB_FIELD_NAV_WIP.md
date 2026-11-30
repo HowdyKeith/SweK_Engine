@@ -1657,3 +1657,8 @@ Reported: exits, collisions by kind, timeouts, fires / turns / stuck / edgeFires
 * **P5**: the designated arm's collisions are at most its reference's plus 2 (turning away from the edge sooner can turn into a ship). 60 percent.
 
 **What a result would not say.** The band is the plan's own 20 m, not swept; one set of 60; the world is HELD5's (ships hold course), not the aquarium's.
+
+### DEV NOTE TO FOLLOW-UP 18 [SERIES B] (2026-11-30; made BEFORE HELD18 was flown; DEV is not a result and nothing registered above is changed)
+**Built:** `avoidHeadingArc`'s `planEdge`, the `any+predict+edge+avoid-arc-edge-least-edge-plan` arm, `PLAN_ARMS`, `HELD18` and the record's `edgeFires`; FOLLOW-UPS 8 to 13's arms untouched (their goldens unchanged). Gated in `brain/subAvoidNav-selfcheck.mjs` section 9 (8 mutants, every one red; Z3, a ship fire counted as edge-only, went 0 red first and got a row) and `tools/ship/subPlanEdgeStudy-selfcheck.mjs` (9 mutants, every one red), flown by `tools/ship/subPlanEdgeCmd.mjs`.
+**DEV sanity run (seeds 1 to 30, the new arm and its reference; `brain/rig-results/sub-plan-edge/dev.json`):** NOT degenerate -- 10,656 edge-only fires, and the flights differ from the reference's -- so no amendment. No goal lies inside the band (none on HELD18 either). The reference reproduces FOLLOW-UP 13's DEV counts exactly (26,837 fires, 10,222 stuck, 29 of 30 reached). Read for sanity, not tuned on: the new arm reached 25 of 30 (4 timeouts, 1 berg, no exit), the reference 29 (1 exit).
+**Nothing was tuned.** HELD18 (17701 to 17760) is flown once, all three arms, in four parts to `brain/rig-results/sub-plan-edge/held.{0,1,2,3}.json`, committed unread, then read once.
