@@ -1426,7 +1426,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 8420154,
+   "bytes": 8653253,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1443,6 +1443,10 @@
     {
      "path": "giant-fiber-circuit.json",
      "bytes": 1690281
+    },
+    {
+     "path": "giant-fiber-inhibition.json",
+     "bytes": 232552
     },
     {
      "path": "giant-fiber-input-signs.json",
@@ -1514,7 +1518,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 24078
+     "bytes": 24625
     },
     {
      "path": "ring-compass-circuit.json",

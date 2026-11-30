@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4fe6dec6d05a368cd7be5988e42b41deb0cc7a80",
+ "head": "ea0b766aac76ded0a24e0d308931629b732a7b31",
  "bodies": {
   "box3d": [
    {
