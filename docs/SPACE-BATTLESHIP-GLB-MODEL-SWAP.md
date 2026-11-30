@@ -126,3 +126,29 @@ tools/ship/spaceBattleshipModels-selfcheck.mjs (the fight the same to the bit wi
 the fight's mounts sit 6.4 to 8.9 units from the model's muzzles (main-c, main-b, main-a) in the ship's frame; a main tracer starts at the model's barrel
 and is on its true path 0.6 s later. Whether that still looks off in play is Keith's to judge; moving the fight's layout to the
 model's would be its own round.
+
+## 7. ADDENDUM (2026-11-30, registered before code): a KNOWN download, recognised and used
+
+Keith: the model's page has offered the same file, `space_battleship_yamato_2205.glb`, for more than five years, so SweK can
+recognise it when the user downloads it and put it in the model library -- when the user's peer is set to watch Downloads
+(ai-bridge/assetIngest.js, `watchDownloads`, opt-in and off by default).
+
+1. **The watcher knows the file.** assetIngest gains KNOWN FILES, checked BEFORE the name templates (a user's saved templates
+   replace the defaults wholesale, so a known file must not depend on them): an exact, case-insensitive file name and its
+   folder. `space_battleship_yamato_2205.glb` goes to `Spaceships/`. Nothing else about the watcher changes: it still runs only
+   when the user turned it on, still moves or copies as the user set it, and never fetches anything.
+2. **The rig knows its file.** render/modelRigs.mjs's rig carries `file` and `folder`; `findKnown(assets)` answers the rig and
+   the library url of the first asset whose name is the rig's file.
+3. **The page uses it.** When the space page's model modules are up and the capital-ship class AND default are unassigned,
+   it asks the bridge for the library (`/assets/list?loose=1`); if the known file is there it assigns it to the capital ships
+   with the rig's facing and the model's facts (name, author, licence, source), and the picker says it was found in the
+   library. If the user Clears that assignment, the page remembers (`swek.spaceModels.autoDeclined`) and does not assign it
+   again. No library (a static server, or no bridge), or no file: nothing happens and the drawn ship is drawn.
+4. **What this is not**: not a shipped default. The file is never in the repository or a release (tools/ship/
+   deliveredAssets-selfcheck.mjs's lesson: a model that arrives by the Downloads route "quietly succeeds on the developer's
+   machine and quietly fails everywhere else"); the page degrades to the drawn ship, said in its note.
+5. Gate rows: `tools/ship/knownModels-selfcheck.mjs` (assetIngest required in node: the known file sorts to Spaceships/ even
+   with a user's own templates and in any letter case; a real import from a temporary Downloads folder into a temporary
+   library lands it there; the rig's file and folder are assetIngest's; findKnown); the page (a library list holding the file
+   assigns it, rigged, and says so; an assigned class is not overridden; after Clear it is not assigned again; an empty or
+   absent library does nothing).
