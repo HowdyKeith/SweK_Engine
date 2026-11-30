@@ -1,0 +1,135 @@
+[rig] 2026-11-30T17:58:29.731Z host Galaxina, 8 cores (Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz), node v24.17.0, workers 8; rounds H68
+[rig] plan H68: fly
+[rig] 2026-11-30T17:58:29.772Z H68 fly: node tools/ship/headToHead68Cmd.mjs fly --parts 8
+[h68] flying 16 arms on ids 88200-88399 at 80 s (horizon 80), dark and lit, in 8 parts
+[h68] flying 16 arms on ids 88200-88399 at 160 s (horizon 160), dark and lit, in 8 parts
+[h68] flying 16 arms on ids 88200-88399 at 320 s (horizon 320), dark and lit, in 8 parts
+ROUND H68: a different held-out set (the same fresh ids 88200-88399, 200 ids, flown at 80, 160, 320 s; the twelve stored 1800-iteration networks, c02, q02, law0 and the autopilot), dark and lit; read once per horizon, penalised priced score at 0.02
+  PASS SIZES: every arm flew 200 ids at each of the three horizons in both conditions: true
+  PASS IDS ALIGNED: the ids are the same in every arm, condition and horizon: true
+  PASS SCORES INSIDE (0, 1): no score outside (0, 1): true
+  PASS POWERS FINITE AND AT LEAST 200 W: every mean power is a finite number of at least 200 W and every mean thrust finite: true
+  PASS EVENT REACHES THE FLIGHT AT EACH HORIZON: the autopilot's dark and lit scores differ on at least one id at each horizon: true
+  PASS ZERO LAW IS THE AUTOPILOT AT EACH HORIZON: law0 equals the autopilot in score, power and thrust on every id in both conditions at each horizon (within 1e-6): true
+  PASS PENALISED OBJECTIVE IS H18'S WITHOUT A LOST RUN AND SCORES A LOST RUN 0: on real flights with no lost run the penalised objective equals H21's (H18's) to the last digit, and a scripted lost run scores 0 (0.65 expected): true
+  PASS THE HORIZONS ARE AS REGISTERED: 80, 160 AND 320 S, EACH FLIGHT CARRYING ITS OWN SECONDS: the horizons are exactly 80, 160 and 320 s, each flight's recorded seconds is its own horizon, and s seconds is s x 30 ticks: true
+  PASS THE TWELVE ARE THE STORED 1800-ITERATION WEIGHTS: the twelve networks are the weights at 1800 of H32's seeds 26011-26014, H34's 26031-26034 and H45's 26011-26014 (963 finite weights each), equal to what netsOf reads from the same stored rows: true
+  PASS C02, WIP AND Q02 ARE THE REGISTERED ONES: c02 is the registered law, wip has the shipped fingerprint, and q02 is the champion law of H27's stored Q02 search by H27's rule: true
+  PASS THE AUDIT IS 88200-88399, PAST EVERY EARLIER AUDIT: the audit ids are exactly 88200-88399, and every earlier audit ended at 87399 or below: true
+  PASS THE PER-ID SCORES ARE THE OBJECTIVE RECOMPUTED FROM THE RAW RUNS: every arm's per-id penalised priced score at 0.02 at each horizon equals 0.5 x (dark' + lit') - 0.02 x 0.5 x (dark kW + lit kW), a lost run scoring 0, recomputed here from the raw runs, to 1e-12: true
+  PASS THE 160 S CONTROL: S02_26011 IS WITHIN 0.02 OF C02: at 160 s the audit mean of s02_26011 is within 0.02 of c02's, 0.02 being the widest gap any earlier round read for it: true
+  PASS THE AUDIT IS READ ONCE PER HORIZON: each horizon's flight was handed in and read exactly once: true
+means at 80 s (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot  0.7420 / 0.7612   3.75   3.73   0
+  law0       0.7420 / 0.7612   3.75   3.73   0
+  c02        0.8434 / 0.8522   5.02   3.89   0
+  q02        0.8537 / 0.8563   5.43   3.93   0
+  s02_26011  0.8470 / 0.8617   4.91   4.09   2
+  s02_26012  0.8494 / 0.8527   5.86   4.83   4
+  s02_26013  0.8211 / 0.8320   4.87   4.44   3
+  s02_26014  0.8271 / 0.8447   5.15   4.53   0
+  t02_26031  0.8384 / 0.8486   5.19   4.31   0
+  t02_26032  0.8271 / 0.8505   5.14   4.31   0
+  t02_26033  0.8276 / 0.8359   5.08   4.45   3
+  t02_26034  0.8358 / 0.8559   5.49   4.54   0
+  n72_26011  0.8642 / 0.8749   5.74   4.68   1
+  n72_26012  0.8348 / 0.8542   6.02   5.08   0
+  n72_26013  0.8388 / 0.8516   5.48   4.57   0
+  n72_26014  0.8400 / 0.8608   5.48   4.51   0
+  per arm at 80 s: dark / lit gain over the autopilot, extra power (kW, dark / lit):
+  law0       +0.0000 / +0.0000  +0.000 / +0.000
+  c02        +0.1014 / +0.0909  +1.269 / +0.157
+  q02        +0.1117 / +0.0951  +1.676 / +0.198
+  s02_26011  +0.1050 / +0.1005  +1.156 / +0.357
+  s02_26012  +0.1075 / +0.0914  +2.108 / +1.101
+  s02_26013  +0.0792 / +0.0708  +1.117 / +0.707
+  s02_26014  +0.0851 / +0.0834  +1.396 / +0.799
+  t02_26031  +0.0964 / +0.0874  +1.442 / +0.582
+  t02_26032  +0.0851 / +0.0893  +1.392 / +0.575
+  t02_26033  +0.0857 / +0.0747  +1.328 / +0.716
+  t02_26034  +0.0938 / +0.0947  +1.736 / +0.811
+  n72_26011  +0.1223 / +0.1136  +1.988 / +0.951
+  n72_26012  +0.0928 / +0.0930  +2.264 / +1.350
+  n72_26013  +0.0969 / +0.0904  +1.729 / +0.839
+  n72_26014  +0.0981 / +0.0996  +1.725 / +0.783
+means at 160 s (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot  0.7412 / 0.7625   3.73   3.72   0
+  law0       0.7412 / 0.7625   3.73   3.72   0
+  c02        0.8531 / 0.8500   4.91   3.84   0
+  q02        0.8601 / 0.8566   5.33   3.87   0
+  s02_26011  0.8548 / 0.8596   4.79   4.00   3
+  s02_26012  0.8550 / 0.8482   5.78   4.71   4
+  s02_26013  0.8225 / 0.8297   4.78   4.34   7
+  s02_26014  0.8317 / 0.8429   5.06   4.40   0
+  t02_26031  0.8479 / 0.8483   5.08   4.17   1
+  t02_26032  0.8389 / 0.8469   4.95   4.14   0
+  t02_26033  0.8325 / 0.8340   4.96   4.29   5
+  t02_26034  0.8366 / 0.8540   5.34   4.45   0
+  n72_26011  0.8700 / 0.8776   5.63   4.55   1
+  n72_26012  0.8381 / 0.8544   5.79   4.90   1
+  n72_26013  0.8470 / 0.8433   5.33   4.42   0
+  n72_26014  0.8571 / 0.8609   5.34   4.42   0
+  per arm at 160 s: dark / lit gain over the autopilot, extra power (kW, dark / lit):
+  law0       +0.0000 / +0.0000  +0.000 / +0.000
+  c02        +0.1119 / +0.0875  +1.178 / +0.120
+  q02        +0.1190 / +0.0941  +1.595 / +0.155
+  s02_26011  +0.1137 / +0.0972  +1.058 / +0.284
+  s02_26012  +0.1138 / +0.0857  +2.051 / +0.994
+  s02_26013  +0.0813 / +0.0672  +1.050 / +0.627
+  s02_26014  +0.0905 / +0.0804  +1.328 / +0.688
+  t02_26031  +0.1068 / +0.0858  +1.352 / +0.456
+  t02_26032  +0.0978 / +0.0845  +1.217 / +0.423
+  t02_26033  +0.0914 / +0.0716  +1.232 / +0.576
+  t02_26034  +0.0954 / +0.0915  +1.606 / +0.730
+  n72_26011  +0.1289 / +0.1152  +1.894 / +0.831
+  n72_26012  +0.0969 / +0.0919  +2.059 / +1.182
+  n72_26013  +0.1059 / +0.0808  +1.600 / +0.702
+  n72_26014  +0.1160 / +0.0985  +1.612 / +0.702
+means at 320 s (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot  0.7516 / 0.7678   3.77   3.74   0
+  law0       0.7516 / 0.7678   3.77   3.74   0
+  c02        0.8588 / 0.8540   4.87   3.82   0
+  q02        0.8649 / 0.8572   5.25   3.82   0
+  s02_26011  0.8636 / 0.8561   4.71   3.97   4
+  s02_26012  0.8582 / 0.8563   5.72   4.64   8
+  s02_26013  0.8266 / 0.8292   4.74   4.28   19
+  s02_26014  0.8403 / 0.8441   5.08   4.40   0
+  t02_26031  0.8574 / 0.8502   5.05   4.12   1
+  t02_26032  0.8422 / 0.8499   4.92   4.16   0
+  t02_26033  0.8342 / 0.8329   4.95   4.23   16
+  t02_26034  0.8398 / 0.8515   5.28   4.44   1
+  n72_26011  0.8693 / 0.8781   5.61   4.48   3
+  n72_26012  0.8405 / 0.8550   5.76   4.88   2
+  n72_26013  0.8465 / 0.8402   5.32   4.40   0
+  n72_26014  0.8523 / 0.8599   5.35   4.38   0
+  per arm at 320 s: dark / lit gain over the autopilot, extra power (kW, dark / lit):
+  law0       +0.0000 / +0.0000  +0.000 / +0.000
+  c02        +0.1071 / +0.0862  +1.097 / +0.080
+  q02        +0.1132 / +0.0894  +1.474 / +0.072
+  s02_26011  +0.1119 / +0.0882  +0.934 / +0.224
+  s02_26012  +0.1065 / +0.0884  +1.949 / +0.896
+  s02_26013  +0.0750 / +0.0613  +0.968 / +0.540
+  s02_26014  +0.0887 / +0.0762  +1.303 / +0.659
+  t02_26031  +0.1057 / +0.0824  +1.278 / +0.373
+  t02_26032  +0.0906 / +0.0820  +1.151 / +0.415
+  t02_26033  +0.0826 / +0.0651  +1.180 / +0.491
+  t02_26034  +0.0881 / +0.0836  +1.508 / +0.695
+  n72_26011  +0.1177 / +0.1103  +1.835 / +0.739
+  n72_26012  +0.0889 / +0.0872  +1.989 / +1.136
+  n72_26013  +0.0948 / +0.0723  +1.543 / +0.653
+  n72_26014  +0.1007 / +0.0921  +1.577 / +0.639
+BOTTOM LINE: MEANS AT 80 S (dark / lit mean score, dark mean power, runs lost of 400): autopilot 0.7420 / 0.7612, 3.75 kW, lost 0; c02 0.8434 / 0.8522, 5.02 kW, lost 0; q02 0.8537 / 0.8563, 5.43 kW, lost 0; s02_26011 0.8470 / 0.8617, 4.91 kW, lost 2; s02_26012 0.8494 / 0.8527, 5.86 kW, lost 4; s02_26013 0.8211 / 0.8320, 4.87 kW, lost 3; s02_26014 0.8271 / 0.8447, 5.15 kW, lost 0; t02_26031 0.8384 / 0.8486, 5.19 kW, lost 0; t02_26032 0.8271 / 0.8505, 5.14 kW, lost 0; t02_26033 0.8276 / 0.8359, 5.08 kW, lost 3; t02_26034 0.8358 / 0.8559, 5.49 kW, lost 0; n72_26011 0.8642 / 0.8749, 5.74 kW, lost 1; n72_26012 0.8348 / 0.8542, 6.02 kW, lost 0; n72_26013 0.8388 / 0.8516, 5.48 kW, lost 0; n72_26014 0.8400 / 0.8608, 5.48 kW, lost 0
+BOTTOM LINE: PAIRED AGAINST C02 AT 80 S (penalised priced score at 0.02): s02_26011 +0.0016 (se 0.0056; better 113, worse 87, same 0) TIES; s02_26012 -0.0220 (se 0.0043; better 42, worse 158, same 0) WORSE; s02_26013 -0.0306 (se 0.0042; better 48, worse 152, same 0) WORSE; s02_26014 -0.0196 (se 0.0028; better 43, worse 157, same 0) WORSE; t02_26031 -0.0103 (se 0.0026; better 70, worse 130, same 0) WORSE; t02_26032 -0.0144 (se 0.0032; better 56, worse 144, same 0) WORSE; t02_26033 -0.0284 (se 0.0048; better 43, worse 157, same 0) WORSE; t02_26034 -0.0132 (se 0.0043; better 60, worse 140, same 0) WORSE; n72_26011 +0.0048 (se 0.0040; better 76, worse 124, same 0) TIES; n72_26012 -0.0252 (se 0.0034; better 42, worse 158, same 0) WORSE; n72_26013 -0.0140 (se 0.0034; better 44, worse 156, same 0) WORSE; n72_26014 -0.0082 (se 0.0027; better 57, worse 143, same 0) WORSE
+BOTTOM LINE: RANKING AT 80 S (audit mean at 0.02): n72_26011 0.7635, s02_26011 0.7603, n72_26014 0.7505, t02_26031 0.7484, t02_26034 0.7455, n72_26013 0.7447, t02_26032 0.7443, s02_26014 0.7391, s02_26012 0.7366, n72_26012 0.7335, t02_26033 0.7303, s02_26013 0.7281
+BOTTOM LINE: MEANS AT 160 S (dark / lit mean score, dark mean power, runs lost of 400): autopilot 0.7412 / 0.7625, 3.73 kW, lost 0; c02 0.8531 / 0.8500, 4.91 kW, lost 0; q02 0.8601 / 0.8566, 5.33 kW, lost 0; s02_26011 0.8548 / 0.8596, 4.79 kW, lost 3; s02_26012 0.8550 / 0.8482, 5.78 kW, lost 4; s02_26013 0.8225 / 0.8297, 4.78 kW, lost 7; s02_26014 0.8317 / 0.8429, 5.06 kW, lost 0; t02_26031 0.8479 / 0.8483, 5.08 kW, lost 1; t02_26032 0.8389 / 0.8469, 4.95 kW, lost 0; t02_26033 0.8325 / 0.8340, 4.96 kW, lost 5; t02_26034 0.8366 / 0.8540, 5.34 kW, lost 0; n72_26011 0.8700 / 0.8776, 5.63 kW, lost 1; n72_26012 0.8381 / 0.8544, 5.79 kW, lost 1; n72_26013 0.8470 / 0.8433, 5.33 kW, lost 0; n72_26014 0.8571 / 0.8609, 5.34 kW, lost 0
+BOTTOM LINE: PAIRED AGAINST C02 AT 160 S (penalised priced score at 0.02): s02_26011 -0.0012 (se 0.0062; better 117, worse 83, same 0) TIES; s02_26012 -0.0249 (se 0.0052; better 53, worse 147, same 0) WORSE; s02_26013 -0.0433 (se 0.0068; better 46, worse 154, same 0) WORSE; s02_26014 -0.0214 (se 0.0035; better 55, worse 145, same 0) WORSE; t02_26031 -0.0109 (se 0.0040; better 76, worse 124, same 0) WORSE; t02_26032 -0.0120 (se 0.0032; better 60, worse 140, same 0) WORSE; t02_26033 -0.0340 (se 0.0060; better 50, worse 150, same 0) WORSE; t02_26034 -0.0166 (se 0.0041; better 61, worse 139, same 0) WORSE; n72_26011 +0.0063 (se 0.0032; better 101, worse 99, same 0) TIES; n72_26012 -0.0271 (se 0.0049; better 51, worse 149, same 0) WORSE; n72_26013 -0.0164 (se 0.0037; better 50, worse 150, same 0) WORSE; n72_26014 -0.0027 (se 0.0032; better 77, worse 123, same 0) TIES
+BOTTOM LINE: RANKING AT 160 S (audit mean at 0.02): n72_26011 0.7703, s02_26011 0.7628, n72_26014 0.7614, t02_26031 0.7531, t02_26032 0.7521, n72_26013 0.7477, t02_26034 0.7475, s02_26014 0.7426, s02_26012 0.7392, n72_26012 0.7370, t02_26033 0.7301, s02_26013 0.7208
+BOTTOM LINE: MEANS AT 320 S (dark / lit mean score, dark mean power, runs lost of 400): autopilot 0.7516 / 0.7678, 3.77 kW, lost 0; c02 0.8588 / 0.8540, 4.87 kW, lost 0; q02 0.8649 / 0.8572, 5.25 kW, lost 0; s02_26011 0.8636 / 0.8561, 4.71 kW, lost 4; s02_26012 0.8582 / 0.8563, 5.72 kW, lost 8; s02_26013 0.8266 / 0.8292, 4.74 kW, lost 19; s02_26014 0.8403 / 0.8441, 5.08 kW, lost 0; t02_26031 0.8574 / 0.8502, 5.05 kW, lost 1; t02_26032 0.8422 / 0.8499, 4.92 kW, lost 0; t02_26033 0.8342 / 0.8329, 4.95 kW, lost 16; t02_26034 0.8398 / 0.8515, 5.28 kW, lost 1; n72_26011 0.8693 / 0.8781, 5.61 kW, lost 3; n72_26012 0.8405 / 0.8550, 5.76 kW, lost 2; n72_26013 0.8465 / 0.8402, 5.32 kW, lost 0; n72_26014 0.8523 / 0.8599, 5.35 kW, lost 0
+BOTTOM LINE: PAIRED AGAINST C02 AT 320 S (penalised priced score at 0.02): s02_26011 -0.0050 (se 0.0062; better 117, worse 83, same 0) TIES; s02_26012 -0.0314 (se 0.0066; better 56, worse 144, same 0) WORSE; s02_26013 -0.0715 (se 0.0098; better 38, worse 162, same 0) WORSE; s02_26014 -0.0221 (se 0.0035; better 57, worse 143, same 0) WORSE; t02_26031 -0.0097 (se 0.0040; better 82, worse 118, same 0) WORSE; t02_26032 -0.0142 (se 0.0032; better 66, worse 134, same 0) WORSE; t02_26033 -0.0601 (se 0.0085; better 45, worse 155, same 0) WORSE; t02_26034 -0.0231 (se 0.0040; better 55, worse 145, same 0) WORSE; n72_26011 -0.0028 (se 0.0040; better 100, worse 100, same 0) TIES; n72_26012 -0.0326 (se 0.0047; better 50, worse 150, same 0) WORSE; n72_26013 -0.0232 (se 0.0033; better 54, worse 146, same 0) WORSE; n72_26014 -0.0106 (se 0.0027; better 70, worse 130, same 0) WORSE
+BOTTOM LINE: RANKING AT 320 S (audit mean at 0.02): n72_26011 0.7666, s02_26011 0.7645, t02_26031 0.7597, n72_26014 0.7588, t02_26032 0.7552, s02_26014 0.7474, t02_26034 0.7464, n72_26013 0.7462, s02_26012 0.7381, n72_26012 0.7368, t02_26033 0.7093, s02_26013 0.6979
+BOTTOM LINE: VERDICT: AT 80 S NETWORKS NOT BEHIND C02: 2 OF 12; AT 160 S: 3 OF 12; AT 320 S: 2 OF 12; BEST OF THE TWELVE AT 80 S: n72_26011, AT 160 S: n72_26011, AT 320 S: n72_26011; RANK CORRELATION OF THE TWELVE WITH THEIR 160 S RANKING: 80 S 0.97, 320 S 0.97; MEAN MARGIN OVER C02 OF THE TWELVE: 80 S -0.0149, 160 S -0.0170, 320 S -0.0255; LOST SUBS: 80 S s02_26011 2, s02_26012 4, s02_26013 3, t02_26033 3, n72_26011 1, 160 S s02_26011 3, s02_26012 4, s02_26013 7, t02_26031 1, t02_26033 5, n72_26011 1, n72_26012 1, 320 S s02_26011 4, s02_26012 8, s02_26013 19, t02_26031 1, t02_26033 16, t02_26034 1, n72_26011 3, n72_26012 2; MEAN POWER OF THE TWELVE (KW): 80 S 4.95, 160 S 4.82, 320 S 4.79; C02 MINUS THE AUTOPILOT: 80 S BEATS, 160 S BEATS, 320 S BEATS; NETWORKS WHOSE READING AGAINST C02 CHANGES BETWEEN 160 S AND THE OTHER HORIZONS: n72_26014 at 80 s TIES -> IS BEHIND, n72_26014 at 320 s TIES -> IS BEHIND
+BOTTOM LINE: REPORTED, NOT IN THE VERDICT: unpenalised-free gain over the autopilot at 0.005 / 0.02 / 0.04 per horizon: 80 s c02 +0.0926 / +0.0819 / +0.0677; q02 +0.0987 / +0.0847 / +0.0659; s02_26011 +0.0949 / +0.0835 / +0.0684; s02_26012 +0.0839 / +0.0599 / +0.0278; s02_26013 +0.0650 / +0.0513 / +0.0331; s02_26014 +0.0788 / +0.0623 / +0.0404; t02_26031 +0.0869 / +0.0717 / +0.0514; t02_26032 +0.0823 / +0.0675 / +0.0479; t02_26033 +0.0688 / +0.0535 / +0.0331; t02_26034 +0.0879 / +0.0688 / +0.0433; n72_26011 +0.1088 / +0.0868 / +0.0574; n72_26012 +0.0839 / +0.0568 / +0.0206; n72_26013 +0.0872 / +0.0679 / +0.0423; n72_26014 +0.0925 / +0.0737 / +0.0486 | 160 s c02 +0.0965 / +0.0867 / +0.0738; q02 +0.1022 / +0.0891 / +0.0716; s02_26011 +0.0956 / +0.0855 / +0.0721; s02_26012 +0.0847 / +0.0618 / +0.0314; s02_26013 +0.0560 / +0.0435 / +0.0267; s02_26014 +0.0804 / +0.0653 / +0.0451; t02_26031 +0.0894 / +0.0758 / +0.0577; t02_26032 +0.0870 / +0.0747 / +0.0583; t02_26033 +0.0663 / +0.0528 / +0.0347; t02_26034 +0.0877 / +0.0701 / +0.0468; n72_26011 +0.1134 / +0.0930 / +0.0657; n72_26012 +0.0840 / +0.0597 / +0.0273; n72_26013 +0.0876 / +0.0703 / +0.0473; n72_26014 +0.1014 / +0.0841 / +0.0609 | 320 s c02 +0.0937 / +0.0849 / +0.0731; q02 +0.0974 / +0.0858 / +0.0704; s02_26011 +0.0886 / +0.0799 / +0.0683; s02_26012 +0.0748 / +0.0535 / +0.0250; s02_26013 +0.0247 / +0.0134 / -0.0017; s02_26014 +0.0776 / +0.0628 / +0.0432; t02_26031 +0.0875 / +0.0751 / +0.0586; t02_26032 +0.0824 / +0.0706 / +0.0550; t02_26033 +0.0373 / +0.0247 / +0.0080; t02_26034 +0.0783 / +0.0618 / +0.0398; n72_26011 +0.1014 / +0.0821 / +0.0563; n72_26012 +0.0757 / +0.0522 / +0.0210; n72_26013 +0.0781 / +0.0616 / +0.0397; n72_26014 +0.0909 / +0.0742 / +0.0521
+BOTTOM LINE: REPORTED, NOT IN THE VERDICT: per-network margin over c02 at 80 / 160 / 320 s and the change from 160 s: s02_26011 +0.0016 / -0.0012 / -0.0050 (80-160 +0.0028, 320-160 -0.0037); s02_26012 -0.0220 / -0.0249 / -0.0314 (80-160 +0.0029, 320-160 -0.0065); s02_26013 -0.0306 / -0.0433 / -0.0715 (80-160 +0.0127, 320-160 -0.0283); s02_26014 -0.0196 / -0.0214 / -0.0221 (80-160 +0.0018, 320-160 -0.0006); t02_26031 -0.0103 / -0.0109 / -0.0097 (80-160 +0.0007, 320-160 +0.0012); t02_26032 -0.0144 / -0.0120 / -0.0142 (80-160 -0.0024, 320-160 -0.0022); t02_26033 -0.0284 / -0.0340 / -0.0601 (80-160 +0.0055, 320-160 -0.0262); t02_26034 -0.0132 / -0.0166 / -0.0231 (80-160 +0.0034, 320-160 -0.0065); n72_26011 +0.0048 / +0.0063 / -0.0028 (80-160 -0.0014, 320-160 -0.0091); n72_26012 -0.0252 / -0.0271 / -0.0326 (80-160 +0.0019, 320-160 -0.0056); n72_26013 -0.0140 / -0.0164 / -0.0232 (80-160 +0.0024, 320-160 -0.0068); n72_26014 -0.0082 / -0.0027 / -0.0106 (80-160 -0.0055, 320-160 -0.0080)
+[rig] H68 fly finished in 1143 s (exit 0)
+[rig] wrote rig-out\H68.zip
+[rig] 2026-11-30T18:17:33.621Z done. Timings: brain/rig-results/rig-timings.jsonl
