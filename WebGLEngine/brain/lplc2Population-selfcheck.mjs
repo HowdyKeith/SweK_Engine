@@ -9,6 +9,11 @@
 //   6  THE READING     peakOf (in motion, in a hold), fitPeaks on exact points (theta* 42, the delay 19 ms, R^2 1), readPopulation's three readings
 //   7  THE COMMAND     export-free; the dry run names the file; --read before the file refused; an unknown option refused
 //   8  PART 44         the even 1 ms grid; the coupling IS Ache's model with Ache's V_LPLC2 put back; the population replaces that term only, at its own time, smoothed; the scale; the margin; the reading; --gf
+//   9  PART 50       placeCellsCalibrated on fixtures (the azimuthal equidistant frame about the centre: due north and south, a true great-circle angle, the reach); the size reading; on Part 48's run only the
+//                    counts seen before Part 50 (88 placed, 3 outside; the counted number is NOT printed); the command's --calibrated
+// 2026-11-30 -- PART 50 (section 9): 17 mutants, every one red by name on the first pass: Q1 east and north swapped 3 | Q2 rho as the azimuth difference 1 | Q3 not rounded 4 | Q4 counted by the rounded place 1 |
+//   Q5 outside cells placed 3 | Q6 the lobula records too 1 | Q7 left cells too 2 | Q8 an outside centre accepted 1 | Q9 north with the wrong sign 2 | Q10 the reach strict 1 | Q11 the size band 4 degrees 1 |
+//   Q12 the size against 42 1 | Q13 the size read without theta* 1 | Q14 the size band one-sided 1 | QC1 --calibrated with --gf 1 | QC2 --calibrated reads Part 42's file 1 | QC3 --read with --write 1.
 // 2026-11-30 -- PART 44 (section 8): 12 mutants, every one red by name on the first pass: H1 the hold's old 2 ms gap 3 | H2 Ache's d2 added to the population 1 | H3 the population without Ache's weight 2 |
 //   H4 Ache's LPLC2 term kept as well 1 | H5 the inhibitions left out 2 | H6 no smoothing 3 | H7 the scale doubled 1 | H8 the margin's floor 10 ms 2 | H9 the margin a quarter 2 | H10 NOT at one far out 1 |
 //   H11 far out at the margin 1 | H12 the reference on its own grid 1. FOUND WHILE WRITING PART 44'S CODE (before any run): frameTime left a 2 ms gap at tStart (the first hold's last frame, which shows the
@@ -150,6 +155,33 @@ console.log("\n8. PART 44: THE POPULATION IN PLACE OF ACHE'S V_LPLC2");
     const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), ex = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGf.json"));
     const dry = run("--gf"), again = ex ? run("--gf", "--write") : run("--gf", "--read");
     ok("the command's --gf: the dry run names brain/lplc2PopulationGf.json; " + (ex ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry.status === 0 && /lplc2PopulationGf\.json/.test(dry.stdout) && again.status === 2 && (ex ? /REFUSED/.test(again.stderr) : /does not exist/.test(again.stderr)), J([dry.status, again.status]));
+}
+console.log("\n9. PART 50: THE POPULATION AT ITS CALIBRATED ANGLES");
+{
+    const cell = (bodyId, az, el, o = {}) => ({ bodyId, type: "LPLC2", side: "R", at: "lop", az, el, inside: true, ...o });
+    const cal = (centre, cells) => ({ population: { centre: { inside: true, ...centre } }, cells });
+    const A = P.placeCellsCalibrated(cal({ az: 0, el: 0 }, [cell(1, 10, 0), cell(2, 0, 10), cell(3, -10, 0), cell(4, 0, -20.4), cell(5, 30, 40, { inside: false }), cell(6, 5, 5, { side: "L" }), cell(7, 5, 5, { type: "LC4", at: "lo" }), cell(8, 5, 5, { at: "lo" })]));
+    ok("!! about a centre at (0, 0): azimuth 10 is x 10, elevation 10 is y 10, azimuth -10 is x -10, elevation -20.4 is y -20 (whole degrees, d unrounded); an outside cell named, not placed; left, LC4 and lobula records ignored",
+        holds(() => J(A.cells.map((c) => [c.bodyId, c.x, c.y])) === J([[1, 10, 0], [2, 0, 10], [3, -10, 0], [4, 0, -20]]) && near(A.cells[3].d, 20.4, 1e-9) && J(A.outside) === J([5]) && A.cells.every((c) => c.counted)), J(A));
+    const c0 = { az: 62, el: 4.6 }, B = P.placeCellsCalibrated(cal(c0, [cell(1, 62, 24.6), cell(2, 62, -15.4), cell(3, 92, 4.6), cell(4, 62, 4.6)]));
+    ok("!! about Part 49's centre: 20 degrees due north is (0, 20), due south (0, -20); a cell 30 degrees of azimuth east sits on the x axis's side at its TRUE angle (rho = the great-circle angle, not 30); the centre itself at (0, 0)",
+        holds(() => { const [n1, s1, e1, z] = B.cells, rho = Math.acos(Math.cos(4.6 * Math.PI / 180) ** 2 * Math.cos(30 * Math.PI / 180) + Math.sin(4.6 * Math.PI / 180) ** 2) * 180 / Math.PI;
+            return n1.x === 0 && n1.y === 20 && s1.x === 0 && s1.y === -20 && near(e1.d, rho, 1e-9) && e1.d < 30 && e1.x === Math.round(e1.d * Math.cos(Math.atan2(e1.y, e1.x))) && e1.x > 29 && Math.abs(e1.y) <= 1 && z.x === 0 && z.y === 0 && near(z.d, 0, 1e-6); }), J(B.cells));
+    const R = P.placeCellsCalibrated(cal({ az: 0, el: 0 }, [cell(1, 75, 0), cell(2, 75.01, 0)]));
+    ok("!! the reach: 75 degrees from the centre counted, 75.01 not (by the unrounded angle)", R.cells[0].counted === true && R.cells[1].counted === false && R.cells[1].x === 75, J(R.cells));
+    ok("!! a missing or outside centre refused by name; no cell inside refused by name", /centre is missing or outside/.test((() => { try { P.placeCellsCalibrated(cal({ az: 0, el: 0, inside: false }, [cell(1, 1, 1)])); return ""; } catch (e) { return e.message; } })())
+        && /no right LPLC2 cell inside/.test((() => { try { P.placeCellsCalibrated(cal({ az: 0, el: 0 }, [cell(1, 1, 1, { inside: false })])); return ""; } catch (e) { return e.message; } })()));
+    ok("!! the size against Part 43: 33.2 and 43.2 HELD, 33.19 and 43.21 MOVED, no theta* NOT READ", P.readSize50({ a: -1, thetaStar: 33.2 }) === "THE SIZE HELD" && P.readSize50({ a: -1, thetaStar: 43.2 }) === "THE SIZE HELD"
+        && P.readSize50({ a: -1, thetaStar: 33.19 }) === "THE SIZE MOVED" && P.readSize50({ a: -1, thetaStar: 43.21 }) === "THE SIZE MOVED" && /^NOT READ/.test(P.readSize50({ a: 0.5, thetaStar: null })) && J(P.SIZE50) === J({ part43: 38.2, tol: 5 }));
+    const calFile = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), CAL = JSON.parse(fs.readFileSync(calFile, "utf8")), Pr = P.placeCellsCalibrated(CAL);
+    // THE COUNTED NUMBER IS NOT PRINTED HERE: Part 50 registered it as not seen before the run.
+    ok("!! ON PART 48'S RUN: 88 of the 91 right LPLC2 cells placed, 3 outside the map (both seen before Part 50); every counted cell's 90 x 90 window inside the 240 frame on whole pixels",
+        Pr.cells.length === 88 && Pr.outside.length === 3 && Pr.cells.filter((c) => c.counted).every((c) => Number.isInteger(c.x) && Number.isInteger(c.y) && Math.abs(c.x) <= 75 && Math.abs(c.y) <= 75), "88 placed, 3 outside");
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationCalibratedRun.json"));
+    const dry = run("--calibrated"), rd = run("--calibrated", "--read"), gf = run("--calibrated", "--gf"), both = run("--calibrated", "--read", "--write");
+    ok("!! the command's --calibrated: the dry run names brain/lplc2PopulationCalibratedRun.json; " + (has ? "--read prints both readings" : "--read before the run is refused") + "; with --gf, or --read with --write, refused",
+        dry.status === 0 && /lplc2PopulationCalibratedRun\.json/.test(dry.stdout) && (has ? rd.status === 0 && /READING \(Part 42's\)/.test(rd.stdout) && /READING \(the size against Part 43\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr))
+        && gf.status === 2 && /together/.test(gf.stderr) && both.status === 2 && /together/.test(both.stderr), J([dry.status, rd.status, gf.status, both.status]));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

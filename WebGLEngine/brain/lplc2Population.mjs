@@ -26,6 +26,32 @@ export function placeCells(data, { side = "R", degPerCol = POP.degPerCol, reach 
     });
 }
 
+/** PART 50 (registered first): the right LPLC2 cells of Part 48's calibration run (brain/flyLatticeCalibration48Run.json, `cal`) at their lobula-plate centroids' azimuth and elevation, on the
+ *  azimuthal equidistant frame about the population's centre direction (cal.population.centre): a cell rho degrees from the centre at bearing beta (from the local east, increasing azimuth, toward the
+ *  local north, increasing elevation) is at (rho cos beta, rho sin beta), rounded to whole degrees; counted within `reach` degrees (unrounded). Cells outside the map are not placed.
+ *  Returns { cells: [{ bodyId, x, y, d, counted }], outside: [bodyId] }, `cells` in runLoom's shape. */
+export function placeCellsCalibrated(cal, { reach = POP.reach } = {}) {
+    const c0 = cal && cal.population && cal.population.centre;
+    if (!c0 || !c0.inside) throw new Error("lplc2Population.placeCellsCalibrated: the calibration's population centre is missing or outside the map");
+    const v = (o) => [Math.cos(o.el * DEG) * Math.cos(o.az * DEG), Math.cos(o.el * DEG) * Math.sin(o.az * DEG), Math.sin(o.el * DEG)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const c = v(c0), az = c0.az * DEG, el = c0.el * DEG, east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)];
+    const cells = [], outside = [];
+    for (const x of cal.cells.filter((q) => q.type === "LPLC2" && q.side === "R" && q.at === "lop")) {
+        if (!x.inside) { outside.push(x.bodyId); continue; }
+        const u = v(x), rho = Math.acos(Math.max(-1, Math.min(1, dot(u, c)))) / DEG, beta = Math.atan2(dot(u, north), dot(u, east));
+        cells.push({ bodyId: x.bodyId, x: Math.round(rho * Math.cos(beta)), y: Math.round(rho * Math.sin(beta)), d: rho, counted: rho <= reach });
+    }
+    if (!cells.length) throw new Error("lplc2Population.placeCellsCalibrated: no right LPLC2 cell inside the map");
+    return { cells, outside };
+}
+
+/** PART 50's second reading: theta* against Part 43's 38.2 degrees, within 5 degrees. */
+export const SIZE50 = Object.freeze({ part43: 38.2, tol: 5 });
+export function readSize50(fit) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "NOT READ (a >= 0: no theta*)";
+    return Math.abs(fit.thetaStar - SIZE50.part43) <= SIZE50.tol + 1e-12 ? "THE SIZE HELD" : "THE SIZE MOVED";
+}
+
 /** The loom's timeline at r/v `rv` (seconds): { n frames, theta(k) (diameter, degrees), t(k) (seconds from contact; null in the holds) }. Held POP.preS at theta0, then 2 atan(rv / |t|) every POP.step until theta1, then held POP.postS. */
 export function loomTimeline(rv, { step = POP.step, preS = POP.preS, postS = POP.postS, theta0 = POP.theta0, theta1 = POP.theta1 } = {}) {
     if (!(rv > 0)) throw new Error(`lplc2Population.loomTimeline: r/v is a positive number of seconds, got ${JSON.stringify(rv)}`);
