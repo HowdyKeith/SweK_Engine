@@ -1843,3 +1843,45 @@ Read: the article and its Supplemental Information as Keith supplied them in thi
 - **the elevation can differ by the unknown angle between Ache's head horizontal and the eye's equator.** Klapoetke et al. 2017's imaging rig put the equator 55 degrees below the horizontal (Part 2), but that was a different rig and preparation, and it says nothing about Ache's.
 
 **Also in it, for later:** Figure 4B plots the Giant Fiber's peak times against r/v in the fly (LC11 x Kir controls, LPLC2 x Kir and LC4 x Kir), with the rho and eta model lines. These are the data Part 45 said this repository lacked. They can be read off the plot; nothing here does that.
+
+## Part 55. THE LOOM AT ACHE'S POSITION, REGISTERED (2026-11-30; backlog `fly-lplc2-loom-off-centre`; before its code and before any loom is run under it)
+
+Keith, 2026-11-30: "lets do the Two follow-ups" (the second), and he supplied Ache's paper (Part 54). Every population round so far centred the loom on the population. This one puts it where Ache et al. 2019 recorded the Giant Fiber: on the right, at azimuth 50 and elevation 11.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Part 54;
+- the right population's centre (azimuth 61.99, elevation 4.59: Part 48's run);
+- the three loom positions below lie 13.5, 18.1 and 28.7 degrees from it (computed from those two directions alone).
+- **Not seen:** the cells counted about any of the three, and any loom.
+
+**THE LOOM'S POSITION (fixed now).**
+- **Azimuth +50** (the fly's right), in Zhao's frame.
+- **Elevation 11 in Zhao's frame, AND at 11 - 20 = -9 and 11 + 20 = +31.** Part 54 found that Ache does not state the head's pitch or where 0 elevation is. So the elevation is run at Ache's number and 20 degrees either side.
+  - The 20 degrees is a stated choice that brackets an unknown pitch. It is NOT a measured offset.
+
+**THE PLACEMENT (fixed now): Part 50's, about the LOOM's centre instead of the population's.**
+- The right LPLC2 cells inside Part 48's map, at their lobula-plate centroids' calibrated angles.
+- The azimuthal equidistant frame about the loom's centre, so the disc is a true disc and a cell's distance from the frame's centre is its true angle from the loom's centre.
+- Whole degrees; **counted within 75 degrees of the loom's centre**, so the counted set can differ from Part 50's.
+- Part 41's cell, its arms along the local azimuth and elevation of the frame's centre, as before (not re-aligned per cell).
+- **Everything else is Part 42's:** the looms (r/v 10, 20, 40, 80 ms; 10 to 90 degrees), layer 1 at 1 ms, the windows, the sum, the peak and the fit.
+
+**THE READINGS (fixed now).**
+- **At Ache's elevation (11):**
+  - Part 42's reading, unchanged: "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT A SIZE ENCODER" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+  - **The size against the centred loom:** "THE SIZE HELD OFF-CENTRE" iff theta\* is within 5 degrees of Part 51's 38.5 (33.5 to 43.5 inclusive); otherwise "THE SIZE MOVED OFF-CENTRE".
+- **Across the three elevations:** "ROBUST TO THE PITCH" iff all three read A SIZE ENCODER AND their theta\* span at most 5 degrees (largest minus smallest); otherwise "PITCH-SENSITIVE".
+- **Reported, not read:** each elevation's cells counted, peak times, sizes, heights, theta\* and delay, against Part 51's centred loom.
+
+**EXPECTATIONS.**
+- At 11: "A SIZE ENCODER", about 80 %; "THE SIZE HELD OFF-CENTRE", about 70 %.
+- "ROBUST TO THE PITCH", about 60 %.
+- Parts 51 and 53 found the size coding set by the cell and the loom, barely by where the cells sit. But a loom 29 degrees off the centre leaves fewer cells around it on one side, and the fastest loom moved with every placement.
+
+**What it would not say.**
+- **Ache's own frame:** if their elevation is not within 20 degrees of Zhao's, none of the three is their position.
+- The rig's display geometry (a hemisphere, corrected; nothing here models a screen).
+- Part 50's list (a projection true only in distance from the centre; a cell not adapted to where it sits).
+- **No Giant Fiber.** Coupling these traces to Ache's model, at the position that model was fit at, is the next step and its own registration. So is reading Figure 4B's fly data off the plot.
+
+**The code, after this commit.** `placeCellsCalibrated` already takes a centre. A reading function for the size and the pitch is added. `tools/ship/takeLplc2Population.mjs --calibrated --ache [--write | --read]` writes `brain/lplc2PopulationAcheRun.json` (the three elevations), once, committed unread, then read once.
