@@ -84,12 +84,13 @@ export function peakOf(run, rv, tl = loomTimeline(rv)) {
     return { k, tPeak: time, theta: run.theta[k], height: run.trace[k], inMotion: k >= tl.pre && k < tl.pre + tl.move };
 }
 
-/** The fit t_peak = a (r/v) + b by least squares over [{ rv, tPeak }]: { a, b, r2, thetaStar (2 atan(-1 / a), degrees; null if a >= 0), delay (-b) }. */
+/** The fit t_peak = a (r/v) + b by least squares over [{ rv, tPeak }]: { a, b, r2, thetaStar (2 atan(-1 / a), degrees; null if a >= 0), delay (b: a population that peaks `delay` AFTER the disc reaches theta* has t_peak = -(r/v) / tan(theta* / 2) + delay) }.
+ *  CORRECTED 2026-11-30 at Part 43's read: Part 42 wrote the delay as -b, the wrong sign (no reading uses it). */
 export function fitPeaks(points) {
     const n = points.length, mx = points.reduce((s, p) => s + p.rv, 0) / n, my = points.reduce((s, p) => s + p.tPeak, 0) / n;
     let sxx = 0, sxy = 0, syy = 0; for (const p of points) { sxx += (p.rv - mx) ** 2; sxy += (p.rv - mx) * (p.tPeak - my); syy += (p.tPeak - my) ** 2; }
     const a = sxy / sxx, b = my - a * mx, r2 = syy > 0 ? (sxy * sxy) / (sxx * syy) : 1;
-    return { a, b, r2, thetaStar: a < 0 ? (2 * Math.atan(-1 / a)) / DEG : null, delay: -b };
+    return { a, b, r2, thetaStar: a < 0 ? (2 * Math.atan(-1 / a)) / DEG : null, delay: b };
 }
 
 /** PART 42'S READING over the fit. */

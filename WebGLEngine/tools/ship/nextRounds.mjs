@@ -3069,10 +3069,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-population",
-        blocker: "OPEN -- UNBLOCKED 2026-11-30: fly-lplc2-looming-spared is DONE (Parts 40-41: Part 24's tangential term on the centre pairing, SUPPORTED on P1-P9, looming kept 0.942); the cell to place is that one, registered first. WAS: after fly-lplc2-looming-spared: the single cell is SUPPORTED on P1-P8 since Part 23 (Part 19 plus the off-axis periphery term), but loses 48 % of its looming response, which Klapoetke's optogenetics say the inhibition spares; the population should be built on a cell that passes that check too",
-        what: "brain/lplc2Subunits.mjs is one cell in its own axes. Part 1 of brain/FLY_RETINOTOPY_RF_WIP.md gives every LPLC2 a lattice position (uncalibrated to degrees, fly-lattice-calibration).",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 42-43 (registered first, run once, read once): A SIZE ENCODER -- Part 41's cell at the 91 right LPLC2s' lobula-plate centroids (77 counted; 5 degrees a column, UNVERIFIED; the lattice turned 45 degrees, the mean axes), Ache's looms at r/v 10-80 ms at 1 ms a frame: the peak time is linear in r/v (R^2 1.0000), at theta* 38.2 degrees, 11.3 ms after (Ache: 42 degrees, 19 ms; Klapoetke 35-50). The peak height falls at fast r/v (half at 10 ms), where Ache's term is constant. A sign error in the registration's delay (no reading used it) was corrected at the read. The Giant Fiber coupling is fly-lplc2-population-gf. WAS: OPEN -- UNBLOCKED 2026-11-30: fly-lplc2-looming-spared is DONE (Parts 40-41: Part 24's tangential term on the centre pairing, SUPPORTED on P1-P9, looming kept 0.942); the cell to place is that one, registered first. WAS: after fly-lplc2-looming-spared: the single cell is SUPPORTED on P1-P8 since Part 23 (Part 19 plus the off-axis periphery term), but loses 48 % of its looming response, which Klapoetke's optogenetics say the inhibition spares; the population should be built on a cell that passes that check too -- brain/lplc2Subunits.mjs is one cell in its own axes. Part 1 of brain/FLY_RETINOTOPY_RF_WIP.md gives every LPLC2 a lattice position (uncalibrated to degrees, fly-lattice-calibration).",
         how: "Register first: the subunit cells placed on Part 1's lattice at the 5 degrees a column the code assumes, each in its measured axes, their summed output driving the Giant Fiber model (brain/flyGfLoomModel.mjs or flyEmdLplc2Gf's gfSimulate), with the published looming predictions (peak time against r/v) as the test.",
         why: "It joins the map the data gives to the escape model the papers give.",
+    },
+    {
+        id: "fly-lplc2-population-gf",
+        blocker: "OPEN",
+        what: "brain/lplc2Population.mjs is a SIZE ENCODER on its own (Parts 42-43: theta* 38.2 degrees, 11.3 ms). It does not drive the Giant Fiber: brain/flyGfLoomModel.mjs (Ache et al. 2019) keeps its fitted V_LPLC2 term.",
+        how: "Register first: Ache's V_LPLC2 replaced by the population's response at each r/v, scaled ONCE before the run (e.g. the population's peak at r/v 40 ms to Ache's C2 = 1.7 mV), the other three components as published; tested on the Giant Fiber's peak times against Ache's own model (their Figure 4B). Report the peak heights, which the population makes r/v-dependent and Ache's term does not.",
+        why: "The last link of the map the data gives to the escape model the papers give.",
     },
     // ---- 2026-11-26 -- after stations rounds 21-22 and the LPLC2 rounds of Parts 7-10.
     {

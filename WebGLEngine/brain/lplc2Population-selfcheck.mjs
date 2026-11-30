@@ -8,6 +8,8 @@
 //   5  THE CELL        THE SINGLE CELL UNCHANGED: one cell at the centre of the 240 frame on S7 embedded in it gives respond()'s trace for S7 exactly; the population sums its counted cells only
 //   6  THE READING     peakOf (in motion, in a hold), fitPeaks on exact points (theta* 42, the delay 19 ms, R^2 1), readPopulation's three readings
 //   7  THE COMMAND     export-free; the dry run names the file; --read before the file refused; an unknown option refused
+// CORRECTED 2026-11-30 AT PART 43'S READ: fitPeaks' delay had the wrong sign (-b; a lag after theta* is +b), and the exact-points row was built with the same wrong sign, so it passed; both fixed, and a
+//   mutant of the sign (D: delay -b) goes red on that row now. No reading used the delay.
 // SABOTAGED 2026-11-30, 18 mutants of brain/lplc2Population.mjs, each alone on a backup copy and restored, every one red by name (final pass): G1 4 degrees a column 4 | G2 the turn the other way 1 | G3 no turn 1 |
 //   G4 the lobula centroid 1 | G5 both sides placed 3 | G6 a reach of 70 2 | G7 no first hold 3 | G8 the radius drawn as the diameter 1 | G9 the disc's edge not partly covered 1 | G10 the window a pixel off 1 |
 //   G11 the index pairing 1 | G12 uncounted cells summed 1 | G13 the peak timed a frame late 1 | G14 theta* from atan(-a) 1 | G15 the band to 65 2 | G16 R^2 at 0.9 2 | G17 the step 10 ms 4 | G18 layer 1 at its
@@ -104,7 +106,7 @@ console.log("\n6. THE READING");
     const inM = P.peakOf(mk(tl.pre + 99), 0.04), inH = P.peakOf(mk(tl.pre + tl.move + 9), 0.04), first = P.peakOf(mk(3), 0.04);
     ok("!! peakOf: a peak at the 100th moving frame is timed tStart + 100 ms and sized by that frame; one 10 frames into the last hold tStart + (move + 10) ms, flagged not in motion; one in the first hold before tStart",
         near(inM.tPeak, tl.tStart + 0.1, 1e-12) && inM.inMotion && near(inM.theta, tl.theta(tl.pre + 99)) && near(inH.tPeak, tl.tStart + (tl.move + 10) * 0.001, 1e-12) && !inH.inMotion && inH.theta === 90 && first.tPeak < tl.tStart && !first.inMotion && inM.height === 5);
-    const exact = P.POP.rvs.map((rv) => ({ rv, tPeak: -rv / Math.tan((21 * Math.PI) / 180) - 0.019 })), f = P.fitPeaks(exact);
+    const exact = P.POP.rvs.map((rv) => ({ rv, tPeak: -rv / Math.tan((21 * Math.PI) / 180) + 0.019 })), f = P.fitPeaks(exact);   // + 0.019: 19 ms AFTER the disc reaches 42 degrees (the row was built with - 0.019 until Part 43's read, the same wrong sign as the code)
     ok("!! fitPeaks on exact points of a cell that peaks 19 ms after the disc reaches 42 degrees: theta* 42, the delay 19 ms, R^2 1, a = -1 / tan 21 degrees", near(f.thetaStar, 42, 1e-9) && near(f.delay, 0.019, 1e-12) && near(f.r2, 1, 1e-12) && near(f.a, -1 / Math.tan((21 * Math.PI) / 180), 1e-9), J(f));
     const rp = (o) => P.readPopulation({ a: -1, r2: 0.97, thetaStar: 45, ...o });
     ok("!! readPopulation: A SIZE ENCODER at R^2 0.95 and above, a below 0, theta* 30 to 60; NOT below R^2 0.8 or a at 0 or above; else IN PART", rp({}) === "A SIZE ENCODER" && rp({ r2: 0.95 }) === "A SIZE ENCODER" && rp({ r2: 0.94 }) === "IN PART" && rp({ thetaStar: 61 }) === "IN PART" && rp({ thetaStar: 30 }) === "A SIZE ENCODER"

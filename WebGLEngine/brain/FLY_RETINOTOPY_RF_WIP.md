@@ -1295,3 +1295,34 @@ Keith, 2026-11-30: "fly-lplc2-population next". Part 41's cell passes P1-P9. The
 - So the fast looms should be read weakly and late, which bends the line.
 
 **What it would not say.** One side's cells; uncalibrated degrees; mean axes; a flat frame; a loom centred on the population, not at Ache's position (11 degrees elevation, 50 azimuth: the lattice has no calibration to place it); no Giant Fiber.
+
+## Part 43. THE POPULATION ROUND, RESULT (2026-11-30; `brain/lplc2PopulationRun.json`, run once, committed unread at `10da87194`, then read ONCE): **A SIZE ENCODER**
+
+**Before the read:** the population's code, its command and its gate (`brain/lplc2Population-selfcheck.mjs`) were sabotaged: 18 mutants, every one red by name. G9 (the disc's edge not partly covered) and G18 (layer 1 at its own 10 ms) went 0 red first and red after a row each; logged in the gate's header. A row holds one cell at the centre of the 240 frame to the single cell's `respond()` trace exactly.
+
+**THE READING (fixed first): A SIZE ENCODER.** The fit's R^2 is **1.0000** (at least 0.95), a = -2.885 (below 0), and **theta\* = 38.2 degrees** (between 30 and 60).
+
+| r/v | the population's peak, from contact | the disc then | peak height |
+|---|---|---|---|
+| 10 ms | -17.3 ms | 60.1 degrees | 6.08e11 |
+| 20 ms | -46.6 ms | 46.5 degrees | 9.62e11 |
+| 40 ms | -104.2 ms | 42.0 degrees | 1.18e12 |
+| 80 ms | -219.4 ms | 40.1 degrees | 1.16e12 |
+
+77 of the 91 right cells counted. The fit: t_peak = -2.885 (r/v) + 11.3 ms.
+
+**A CORRECTION TO PART 42, found at the read: the delay's sign.**
+- **What Part 42 wrote:** t_peak = -(r/v) / tan(theta\* / 2) - delay. A population that peaks a fixed delay AFTER the disc reaches theta\* has **+ delay**, so the intercept b IS the delay. The code (`fitPeaks`: delay = -b) and the gate's exact-points row (built as -(r/v) / tan 21 degrees - 0.019) carried the same wrong sign, which is why the row passed.
+- **So the printed "delay -11.3 ms" means:** the population peaks **11.3 ms after** the disc reaches 38.2 degrees. That is a lag, as Ache's d2 = 19 ms is.
+- **It changes no reading.** The reading uses R^2, a and theta\* only. The code and the row are corrected after this read (logged in the gate), and the reported delay is +11.3 ms.
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 35: YES. "IN PART", about 40: NO. "NOT A SIZE ENCODER", about 25: NO.
+
+**What it says.**
+- **The population of Part 41's cell, placed on the measured lattice, peaks at a fixed angular size of 38 degrees, 11 ms later, across an eightfold range of r/v.** This is the eta-like size coding Ache et al. 2019 assign to LPLC2 (their LPLC2 term peaks at 42 degrees, 19 ms later). It is inside Klapoetke's population peak of 35 to 50 degrees. The single cell was never fitted to looming timing: P1-P9 are about stimulus selectivity.
+- **The fast looms are read weaker:** the peak at r/v = 10 ms is half the height of the one at 40. This is layer 1's speed tuning, as Part 42 expected. It did not bend the timing line, against the expectation that it would.
+- **Ache's LPLC2 term has the SAME height at every r/v** (a Gaussian in log size, reached at every r/v). The population's height varies with r/v by a factor of 2. No prediction was registered on the height, so nothing fails; it is reported.
+
+**What it would not say.** One side; degrees at an unverified 5 a column (theta\* scales with that figure: at 4 degrees a column the disc would cover more cells per degree, untested); the population's mean axes; a flat frame; the loom centred on the population; no Giant Fiber.
+
+**What it leaves.** The backlog entry `fly-lplc2-population` is DONE for the population. **The next round, registered first: the population driving the Giant Fiber.** Ache's V_LPLC2 is replaced by the population's response, scaled once (the scale fixed before the run, for example the population's peak at r/v = 40 ms to Ache's C2 = 1.7 mV). Tested on the Giant Fiber's peak times against Ache's control (their Figure 4B).
