@@ -3233,10 +3233,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "aquarium-courier-arc-edge",
-        blocker: "OPEN -- UNBLOCKED 2026-11-30: the rule to carry is FOLLOW-UP 13's least-edge arm, now shown twice (HELD13 55 of 60, HELD18 51 of 60, each beating the arm before it by the registered test); not the plan-edge trigger (FOLLOW-UP 18: NO DIFFERENCE SHOWN, its exits spent as timeouts)",
-        what: "The turn-away rule along the real turn and off the edge (FOLLOW-UP 10) is in brain/subAvoidNav.mjs only; the Sub Aquarium's couriers do not use it.",
-        how: "If the replication holds: a gated change putting the edge arm's heading test into the aquarium courier's navigator (render/subAquariumSim.mjs), off by default or as the default by the same never-over-a-choice rule as the captains; rows and mutants.",
-        why: "Where a person would see the improvement.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE, FOLLOW-UP 19 (brain/SUB_FIELD_NAV_WIP.md): TURN-AWAY CUTS CONTACTS on HELD19 (tank seas 19001-19060), 17 seas to 7, p 0.032; contacts 72 to 58, arrivals 326 to 309 (0.948, inside the 0.9 guard), no vessel lost. The aquarium's couriers turn away by default (render/subAquariumSim.mjs setTurnAway).",
+        how: "Done: region and at options on subAvoidNav's arc tests (open-sea defaults, goldens unchanged); subTankNav createNavigator's turnAway; the study tools/ship/tankTurnAwayStudy.mjs and its command; 51 mutants over four gates, every one red.",
+        why: "Where a person would see the improvement: a fifth fewer bumps, for about 5 percent of the deliveries.",
+    },
+    {
+        id: "aquarium-captains-turn-away",
+        blocker: "OPEN",
+        what: "The captains' registered rounds (COND, ROUTE, TRIAGE, the breach) were flown by brain/courierTask.mjs and breachCourierTask.mjs on navigators without the turn-away. The page's couriers now turn away by default (FOLLOW-UP 19), and two scripted rows of render/subAquariumCaptain-selfcheck went red with it (COND's delivery after a breach in 60 s; the 7 % leak's second sink), so that gate now flies with the turn-away off. Whether the captains' results hold with it on is NOT measured.",
+        how: "A registered round: the captains' held task re-flown with the navigator's turnAway on against off, the captains' own verdict words; if a captain's result does not hold, say so on the page and in the backlog (the default stays the navigation's registered result).",
+        why: "The page now runs a combination no round has measured.",
+    },
+    {
+        id: "aquarium-page-floor-land",
+        blocker: "OPEN",
+        what: "tools/ship/subAquariumPage-selfcheck.mjs has one standing red, found 2026-11-30 while gating FOLLOW-UP 19 and red the same at the commit before it: the depth view's islands are not drawn as columns to the floor ('floorLand' 0: the island outline colour is absent from the bottom 15 % of the canvas; the goal diamonds are there, 160 px). No register names it; the gate is over the quick sweep's budget (23.7 s), so no ship-time step runs it.",
+        how: "Find when it went red (git bisect over the page and render/ changes since 2026-11-24, the gate's last timing) and fix the drawing or the row; never register it to get green.",
+        why: "A red nobody runs stays red.",
     },
     {
         id: "nav-avoid-least-with-edge",

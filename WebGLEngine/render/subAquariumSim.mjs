@@ -119,6 +119,7 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
     const estimators = new Map();   // event name -> build(inner) -> pilot, registered by a page (the estimators need the fly circuit it loads)
     const kinds = new Map();   // circuit name -> { weightCount, build(weights, { sub }) -> pilot }, registered by a page that has loaded what the kind needs (unnumbered work, brain/TANK_PILOTS_WIP.md)
     let fleet = true;   // 2026-11-17: the couriers keep clear of the other subs (setFleet)
+    let turnAway = true;   // 2026-11-30 (FOLLOW-UP 19 of brain/SUB_FIELD_NAV_WIP.md: TURN-AWAY CUTS CONTACTS, 17 seas to 7, p 0.032, the arrivals guard held): the couriers turn away by default (setTurnAway)
     // 2026-11-17 (Keith: "add the tank current, steady, off by default"): a STEADY, uniform, horizontal current every sub swims in -- the physics steps it, the pilots are told it (as the
     // navigation studies tell theirs), the needs model meters thrust through it. null is off, the default, and is exactly the tank as it was ([0, 0, 0] everywhere).
     let current = null; const STILL = Object.freeze([0, 0, 0]);
@@ -214,7 +215,7 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
         if (!sv.done && sub.eventT >= sv.seconds) finishSurvey(sub, "submerged");
     }
     // NAVIGATION (UNNUMBERED, brain/SUB_FIELD_NAV_WIP.md FOLLOW-UP 4): a sub with a navigator takes its TARGET from it instead of wandering; its own pilot flies the target as ever. Ending the navigation sends it wandering again with a fresh target.
-    function startNav(sub, arm) { sub.nav = TN.createNavigator(scene, { arm, seed: (hash(sub.id) ^ scene.seed) >>> 0 }); }
+    function startNav(sub, arm) { sub.nav = TN.createNavigator(scene, { arm, seed: (hash(sub.id) ^ scene.seed) >>> 0, turnAway }); }
     function endNav(sub) { if (!sub.nav) return; sub.nav = null; sub.wasInside = true; retarget(sub); }
     function clearEvent(sub) {
         if (!sub.event) return;
@@ -400,6 +401,9 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
         /** 2026-11-17 (nav-fleet-avoidance): whether the couriers treat the other subs as traffic (true by default); returns what it was. */
         setFleet(on) { const was = fleet; fleet = !!on; return was; },
         get fleet() { return fleet; },
+        /** 2026-11-30 (FOLLOW-UP 19): whether a courier's navigator turns away from ships (brain/subTankNav.mjs turnAway; true by default, the registered result). Applies to the navigators started after the call (a new sea, a new arm); returns what it was. */
+        setTurnAway(on) { const was = turnAway; turnAway = !!on; return was; },
+        get turnAway() { return turnAway; },
         setNav(id, arm) {
             const off = arm === null || arm === undefined || arm === "";
             if (!off && !TN.TANK_ARMS.includes(arm)) throw new Error(`subAquariumSim.setNav: unknown arm "${arm}" (${TN.TANK_ARMS.join(", ")})`);
