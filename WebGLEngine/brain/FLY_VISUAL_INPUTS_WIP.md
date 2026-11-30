@@ -95,3 +95,34 @@ Read from `vendor/male-cns/giant-fiber-input-signs.json` (built by `tools/maleCn
 **Expectations, hit and missed (registered above).** Held: Q1 HOLDS (75); both types' confidence at least 0.8 (75); a ground truth, if given, acetylcholine (95); the Giant Fibers carry a traced label (90); the cholinergic share between 45 and 65 % (55: 63.9); GABA above 20 % (65: 30.5); glutamate above 5 % (55: 5.2, by 0.2); the largest type LC4 (60); the total and both LC types AGREE (60, 70). Missed: **a ground truth given for LC4 or LPLC2 (I gave it 30; both have one); Q2 TRACED at 95 % (70; the printed reading is 57.2 % not traced, on the label I did not foresee); the share labelled exactly Traced above 80 % (55; it is 0).**
 
 **What this does NOT say.** The transmitters of the 1,261 cells other than LC4 and LPLC2 are predictions (only the two LC types' ground truth was read); a cell's confidence is the classifier's. GABA and glutamate are read as inhibitory only by inference. The tracing labels are the release's, and `Prelim Roughly traced` means more of these edges may still change. No receptor, no synaptic strength in physiological units, no behaviour.
+
+**CORRECTION to FOLLOW-UP 1's result (2026-11-30, the same day):** it said "the escape model's Giant Fiber (Ache's ...) has no inhibitory input". **That is wrong.** `brain/flyGfLoomModel.mjs` (Ache et al. 2019) has two inhibitory terms: `V_i1`, a tonic inhibition sigmoid in the disc's size (about -0.47 mV at 90 degrees; "source cells not identified"), and `V_i2`, a small LC4-dependent Gaussian of size (peak -0.52 mV at 26 degrees). What the model lacks is not inhibition but its SOURCE: neither term is tied to cells. FOLLOW-UP 2 asks the data for candidates.
+
+## FOLLOW-UP 2, REGISTERED (2026-11-30, before any value of the inhibitory cells' inputs is read): WHERE COULD THE MODEL'S TWO INHIBITORY TERMS COME FROM?
+
+### Why
+FOLLOW-UP 1 found 30.5 % of the Giant Fibers' input synapses from cells predicted GABAergic (SAD073, CL367, AN12B001, GNG300, SAD109 the largest types) and 5.2 % glutamatergic. Ache's model carries two inhibitory terms with no cells behind them: `V_i1` (tonic, size-dependent) and `V_i2` (LC4-dependent). If a GABAergic input of the Giant Fiber is itself driven by LC4, it is a candidate for `V_i2` (feedforward inhibition from the same looming cells); if one is driven by other visual projection neurons, it is a candidate for `V_i1`. If neither, the inhibition the data shows is not visual, and the model's inhibitory terms have no candidate in the Giant Fiber's direct inputs. What has been SEEN before this registration: FOLLOW-UP 1's tables (the Giant Fiber input types, their synapses and their predicted transmitters); NOT seen: what any of them receives.
+
+### The data
+The three tables of FOLLOW-UP 1, the same files (same sha256), no new download.
+
+### The populations
+**The inhibitors:** every input cell of either Giant Fiber whose `consensus_nt` is GABA (FOLLOW-UP 1's definition of an input: a significant-only row onto a DNp01 body). **The glutamatergic inputs** are treated the same way and reported, with no verdict (their sign in the fly central brain is an inference). **An inhibitor's input:** every significant-only row whose `body_post` is that cell, by presynaptic type (`type` from the annotations, the weights' `type_pre` where the body has none, else "(untyped)") and superclass.
+
+### The questions and their readings
+**Q1, AN LC4-DRIVEN INHIBITOR (the candidate for `V_i2`).** For each GABAergic input TYPE with at least 200 synapses onto the two Giant Fibers together: the share of its cells' input synapses that come from LC4. Reading: `AN LC4-DRIVEN INHIBITOR IS IN THE DATA: <types>` naming every such type at which the share is at least 10 %, else `NO LC4-DRIVEN INHIBITOR AMONG THE GIANT FIBER'S INPUTS`.
+
+**Q2, A VISUALLY DRIVEN INHIBITOR (the candidate for `V_i1`).** For the same types: the share from visual projection neurons (superclass `visual_projection`) OTHER than LC4, and the three largest such source types. Reading: `A VISUALLY DRIVEN INHIBITOR IS IN THE DATA: <types (their main visual sources)>` for every type at which that share is at least 10 %, else `NO VISUALLY DRIVEN INHIBITOR AMONG THE GIANT FIBER'S INPUTS`. LPLC2's share is reported in its own column (it is the size-tuned cell, and `V_i1` is a function of size).
+
+**Q3, WHAT DRIVES THE INHIBITION AS A WHOLE (reported, no verdict).** Over all GABAergic inputs, each cell's input composition weighted by its synapses onto the Giant Fibers: the shares by presynaptic superclass, the shares from LC4, LPLC2 and all visual projection neurons, from sensory cells (superclass `cb_sensory`, the Johnston's organ cells among them), and from the Giant Fibers themselves (recurrent); the ten largest presynaptic types. The same for the glutamatergic inputs.
+
+**Q4, THE TWO-STEP PATHS AGAINST THE DIRECT ONE (reported).** For each of LC4 and LPLC2: its direct synapses onto the Giant Fibers, and the sum over GABAergic inputs of (synapses from that LC type into the inhibitor) x (the inhibitor's synapses onto the Giant Fibers) / (the inhibitor's total input synapses) -- an index of how much of each LC type's drive reaches the Giant Fiber through inhibitors, in synapse units, not a physiological weight.
+
+### What will be built
+`tools/maleCnsGfInhibition.py` (the three tables by path, pyarrow, one JSON; downloads nothing; prints only what it wrote) and `vendor/male-cns/giant-fiber-inhibition.json`. Committed before it is read, then read once here. Not gated (as FOLLOW-UP 1's).
+
+### Expectations, recorded BEFORE anything is read
+Q1: an LC4-driven inhibitor exists 35. Q2: a visually driven (non-LC4) inhibitor exists 50; if one exists, LPLC2 is its largest visual source 30. Q3: the visual share of the inhibition (weighted) above 25 % 30; the sensory share above 10 % 45 (the SAD types sit in the auditory/antennal mechanosensory region); recurrent input from the Giant Fibers above 1 % 20. Q4: the LC4 two-step index is under 10 % of LC4's direct synapses 75.
+
+### What this does NOT say
+A predicted-GABAergic input is not shown to inhibit the Giant Fiber (receptor and sign are inferences); synapse counts are not strengths; a candidate source for a model term is not that term's mechanism. Nothing here changes `brain/flyGfLoomModel.mjs`.
