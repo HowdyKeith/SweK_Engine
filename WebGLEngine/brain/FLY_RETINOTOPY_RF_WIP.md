@@ -2087,3 +2087,44 @@ Keith, 2026-11-30: "Let's do the next 3 options" (Part 58's candidates). This is
 **What it leaves.**
 - Part 58's first candidate is DONE.
 - The next registered rounds are Part 58's other two (Keith, 2026-11-30): the weights refitted with a held-out test, and what in the cell sets its size threshold.
+
+## Part 61. THE WEIGHTS REFITTED, WITH A HELD-OUT TEST, REGISTERED (2026-11-30; before its code and before any fit)
+
+Keith, 2026-11-30: "Let's do the next 3 options" (the second: Part 58's third candidate). Ache fitted the Giant Fiber model's two excitatory weights with their own Gaussian V_LPLC2 in place. With the population in place, those weights need not be right. This round refits them, and judges the result ONLY on peak times the fit did not see.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 56-60 (the population's traces at elevation 11, the fly's four peak times, the delayed and undelayed couplings' peaks, Ache's model's peaks).
+- **Chosen after seeing Part 60, said plainly:** the refit is done on Part 59's DELAYED coupling. The delay is Ache's measured latency, and Ache's own model delays every term.
+- **Not seen:** any refitted weight or held-out prediction.
+
+**THE MODELS AND WHAT IS FITTED (fixed now).**
+- **The population model:** V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, Part 59's coupling (s, the delay, Ache's components, smoothing and 1 ms grid).
+- **Ache's model, refitted the same way:** V_GF = W_LPLC2 V_LPLC2(Ache's Gaussian) + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, on the same frames, with the same smoothing.
+- **Fitted:** W_LPLC2 and W_LC4 only (the two Ache fitted). W_i1 = 2.27 and W_i2 = 1 stay Ache's.
+- **The grid:** each weight from 0 to 4 in steps of 0.05 (81 x 81 pairs; Ache's 1.45 and 1.62 lie on it).
+- **The fit's objective:** the sum of squared differences between the model's peak times (Part 44's peak) and the fly's (`brain/ache2019Fig4b.json`) over the r/v fitted.
+- **Ties:** the pair nearest Ache's (1.45, 1.62) in the weight plane; then the smaller W_LPLC2; then the smaller W_LC4.
+
+**THE HELD-OUT TEST (fixed now): leave one out.**
+- For each r/v h of 10, 20, 40 and 80 ms, the weights are fitted on the other three. The held-out error is the model's peak time at h with those weights, minus the fly's.
+- Both models go through the same four folds.
+
+**THE READINGS (fixed now), on the HELD-OUT errors only.**
+1. **The population model against the fly**, Part 57's margin (max(5 ms, |t_fly| / 5) + e_read):
+   - "PREDICTS THE FLY" iff every held-out error is within its margin;
+   - "DOES NOT PREDICT THE FLY" iff two or more are beyond twice it;
+   - otherwise "IN PART".
+2. **Against Ache's refitted model:** "CLOSER HELD OUT" iff the population model's mean held-out |error| is smaller than Ache's refitted model's; otherwise "NOT CLOSER HELD OUT".
+- **Reported, not read:** each fold's weights for both models; the fit on all four r/v (weights and in-sample errors); Ache's refitted model against the fly by the same margin.
+
+**EXPECTATIONS.**
+- "PREDICTS THE FLY", about 25 %; "IN PART", about 50 %; "DOES NOT", about 25 %.
+- "CLOSER HELD OUT", about 40 %.
+- Two weights fitted to three points will fit them closely. Whether that carries to the fourth is the question. The fastest loom, set by LC4's term, is the hardest to predict from the other three.
+
+**What it would not say.**
+- With four r/v, a leave-one-out test is small. Three points fit by two weights leave one degree of freedom, so a good held-out error at one r/v is weak evidence.
+- The fly's spread is not in Figure 4B.
+- Weights are fitted to peak TIMES only, not to the potential's shape (Ache fitted traces).
+- The grid's 0.05 step limits how finely a weight can move a peak.
+
+**The code, after this commit.** `brain/lplc2Population.mjs` gains the parts of the coupling (each component smoothed alone, so a weighted sum is one pass) and the leave-one-out fit. `--gf --ache --refit` writes `brain/lplc2PopulationGfAcheRefit.json` once, committed unread, then read once.
