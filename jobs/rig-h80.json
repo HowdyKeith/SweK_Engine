@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": 2,
- "created": "2026-11-23T16:23:24Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:43Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H80: redraws H50 (0.01), the tie with c02 and the law of its price",
- "sig": "26baf31b4b719f6d68fdc1fb2eea53b6f5638f2c18564866507be81833dbb47d"
+ "sig": "cfa8f3490553d03d4a954fe3a9ddf13dceb49c3b00acac1483dcd653da2beef6"
 }
