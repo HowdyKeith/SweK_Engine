@@ -1968,3 +1968,59 @@ Keith, 2026-11-30: "yes" to `fly-lplc2-population-gf-ache`. Part 45 coupled the 
 - The other three components are Ache's fits. The comparison is of peak times only, not of the potential's shape.
 
 **The code, after this commit.** `tools/ache2019Fig4b.py` writes `brain/ache2019Fig4b.json`, committed and read before the coupling. Then `tools/ship/takeLplc2Population.mjs --gf --ache [--write | --read]` writes `brain/lplc2PopulationGfAche.json` once, committed unread, then read once.
+
+## Part 58. THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGAINST THE FLY, RESULT (2026-11-30; `brain/lplc2PopulationGfAche.json`, run once, committed unread at `34a07b487`, then read ONCE): **NOT AS THE FLY**, **IN PART** against Ache's model, **NOT CLOSER**
+
+**Before the run:**
+- **The fly's values were committed first** (`993887abf`, `brain/ache2019Fig4b.json`). `tools/ache2019Fig4b.py` took them off Figure 4B's vector drawing:
+  - the axes from their tick bars, checked against the labels' glyphs and minus bars;
+  - the four black circles over r/v 10, 20, 40 and 80 ms;
+  - the y fit's residual is 0.001 ms, so e_read is the registered 1 ms floor;
+  - the black polyline's nearest vertices agree with the circles to 1.2-2.0 ms, as expected of a filled line's outline.
+- **The fly's peak times: -2.0, -17.8, -64.1 and -163.0 ms.**
+- The readings and the command were sabotaged: 14 mutants, every one red by name. The gate's first run caught its own fixture error (logged).
+
+**THE READINGS (fixed first):**
+1. **Against the fly: NOT AS THE FLY.** Two r/v (20 and 40 ms) are beyond twice their margin.
+2. **Against Ache's model (Part 44's): IN PART.** One r/v (20 ms) is beyond twice its margin, r/v 10 ms sits exactly at twice (10.0 ms against 5.0), and r/v 40 and 80 are within.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 28.8 ms for the population-driven Giant Fiber and 12.4 ms for Ache's model.
+
+| r/v | coupled GF | Ache's model | THE FLY | coupled - fly | margin | (coupled - fly) / margin |
+|---|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.49 mV) | -2.3 ms | -2.0 ms | +9.7 | 6.0 | 1.62 |
+| 20 ms | -43.6 ms (2.16 mV) | -29.6 ms | -17.8 ms | -25.8 | 6.0 | **4.30** |
+| 40 ms | -98.2 ms (2.55 mV) | -81.2 ms | -64.1 ms | -34.1 | 13.8 | **2.46** |
+| 80 ms | -208.4 ms (2.41 mV) | -183.4 ms | -163.0 ms | -45.4 | 33.6 | 1.35 |
+
+The scale: s = 4.471e-13 mV per unit (the elevation-11 population's r/v 40 ms peak made 1.7 mV).
+
+**Against the expectation (written first):**
+- Against the fly: "AS THE FLY", about 30: NO. "IN PART", about 45: NO. "NOT AS THE FLY", about 25: YES.
+- Against Ache's model: "IN PART", about 50: YES.
+- "CLOSER", about 40: NO.
+
+**FOUND AFTER THE READ (Part 42's fit applied to each set of four peak times; not a verdict):**
+
+| | a | b (the lag after theta\*) | R^2 | theta\* |
+|---|---|---|---|---|
+| **the fly** | -2.337 | 25.9 ms | 0.9971 | **46.3 degrees** |
+| Ache's model | -2.580 | 22.6 ms | 0.9999 | 42.4 degrees |
+| the coupled GF | -2.974 | 25.9 ms | 0.9894 | 37.2 degrees |
+
+- **The fly's Giant Fiber behaves like a size encoder at about 46 degrees.** Ache's model is at 42, and the population-driven model at 37.
+- **Both models peak too early at the slow looms**, the population-driven one about twice as early (by 26 to 45 ms, against 12 to 20 for Ache's model).
+- At the fastest loom the population-driven model peaks 10 ms too late, where Ache's model is right. That is the population's weakness at r/v 10 ms (Part 43), which leaves the peak to LC4's velocity term.
+
+**What it says.**
+- **Against the fly itself, the connectome-placed LPLC2 population does worse than Ache's fitted Gaussian.** Its size threshold (41.3 degrees at Ache's position, Part 56) comes out about 37 degrees through the Giant Fiber model. The fly's is about 46.
+- **The population's lag is part of the gap.** It peaks 5.5 ms after its theta\* (Part 56), where Ache's fit carries a 19 ms delay for its size term (d2), and the coupling adds no transmission delay (Part 44's rule: P carries its own lag).
+
+**What it would not say.**
+- The fly's spread (Figure 4B gives means; the margin is a stated choice).
+- Whether elevation 11 is Ache's (Part 54). By Part 56 that moves theta\* about 2.5 degrees for 20 degrees of elevation, not 9.
+- That the population model is wrong rather than its coupling. Ache's other three components and their weights were fitted with Ache's own V_LPLC2 in place.
+
+**What it leaves.** The backlog entry `fly-lplc2-population-gf-ache` is DONE. **Candidates, none registered:**
+- a transmission delay between LPLC2 and the Giant Fiber, which the coupling does not have (Ache's d2 is 19 ms; the population's own lag is 5.5);
+- the population's size threshold under the fly's effective one: what in the cell (Part 41) sets 38 to 41 degrees;
+- refitting Ache's other weights with the population in place of their Gaussian. That is a fit, and would need its own held-out test.
