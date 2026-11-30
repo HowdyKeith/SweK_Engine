@@ -36,6 +36,7 @@ import * as SUB3 from "./subModels3d.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-4) => Math.abs(a - b) < e;
 const mockStorage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); } }; };
 const DEAD = new THREE.MeshStandardMaterial({ color: 0x4a2020 }), TEAL = 0x2fd6b0, ORANGE = 0xf6a623;
@@ -95,7 +96,7 @@ await (async () => {
     const a = standIn(), b = standIn(); let t1 = "";
     try { H.applyPlaneModel(THREE, a, mid, entry, { kind: "trainer" }); } catch (e) { t1 = e.message; }
     let r = null, t2 = ""; try { r = H.applyPlaneModel(THREE, b, mid, entry, { kind: "trainer", budget: P.CAPITAL_TRIANGLES }); } catch (e) { t2 = e.message; }   // a throw here is a red row, not a dead gate
-    ok("!! `budget`: a 600,000-triangle model is refused under the default (the sub's) budget and taken under the capital-ship budget", () => /over the 500000/.test(t1) && a.userData.planeModel === undefined && !!b.userData.planeModel && r.triangles === 600000, t1 + " | " + t2);
+    ok("!! `budget`: a 600,000-triangle model is refused under the default (the sub's) budget and taken under the capital-ship budget", holds(() => /over the 500000/.test(t1) && a.userData.planeModel === undefined && !!b.userData.planeModel && r.triangles === 600000), t1 + " | " + t2);
     const c = standIn(); H.applyPlaneModel(THREE, c, template(), entry, { kind: "trainer" }); const order = [], pm = c.userData.planeModel;
     pm.onRevert.push(() => order.push("first built " + (c.children.includes(pm.wrap) ? "with the wrap on" : "too late"))); pm.onRevert.push(() => order.push("last built"));
     H.revertPlaneModel(c);
@@ -119,8 +120,8 @@ console.log("\n3. REVERT");
     H.applyPlaneModel(THREE, a, template(), entry, { kind: "trainer", color: TEAL }); const m = a.userData.planeModel; let md = 0;
     m.mats.forEach((x) => { const d = x.dispose.bind(x); x.dispose = () => { md++; d(); }; });
     const was = H.revertPlaneModel(a);
-    ok("!! revert: the children as visible as they were (one the page had hidden stays hidden), userData.hull as it was, the wrap gone, its cloned materials disposed", () => was === true && a.children.length === 3 && a.children[0].visible && !a.children[1].visible && a.children[2].visible
-        && a.userData.hull.length === hullWas.length && hullWas.every((x, i) => a.userData.hull[i] === x) && md === m.mats.length && a.userData.planeModel === undefined, J({ md }));
+    ok("!! revert: the children as visible as they were (one the page had hidden stays hidden), userData.hull as it was, the wrap gone, its cloned materials disposed", holds(() => was === true && a.children.length === 3 && a.children[0].visible && !a.children[1].visible && a.children[2].visible
+        && a.userData.hull.length === hullWas.length && hullWas.every((x, i) => a.userData.hull[i] === x) && md === m.mats.length && a.userData.planeModel === undefined), J({ md }));
     ok("a second revert answers false", H.revertPlaneModel(a) === false);
     const big = new THREE.Group(); big.add(new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9 * 500001), 3)), new THREE.MeshStandardMaterial()));
     const flat = new THREE.Group(); flat.add(new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0, 0, 0, 1]), 3)), new THREE.MeshStandardMaterial()));

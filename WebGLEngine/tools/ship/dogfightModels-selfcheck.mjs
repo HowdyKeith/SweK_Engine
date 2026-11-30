@@ -31,6 +31,7 @@ import { writeDracoGlb } from "../export/dracoEncode.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-3) => Math.abs(a - b) < e;
 
 function glbOf(geo) {   // a minimal .glb of one mesh (positions, normals, indices), as render/subModels3d-selfcheck.mjs writes it; Y-up, nose +X
@@ -119,11 +120,11 @@ ok("!! the page's drawn trainer and jet measure what planeModelsCore.HULLS says 
 ok("!! nothing assigned: both aircraft drawn, and the picker says no model is in use", r.boot.craft === "trainer" && J(r.boot.status) === J(["procedural", "procedural"]) && /no model assigned/.test(r.boot.attr), J(r.boot));
 console.log("\n2. TRAINER");
 ok("!! a .glb on the trainer through the form dresses both aircraft with the drawn parts hidden", /assigned to trainer/.test(r.trMsg) && J(r.tr.status) === J(["model", "model"]) && r.tr.hidden.every(Boolean), J(r.tr.status));
-ok("!! the model is fitted to the drawn trainer's length (9.05) though its span (8) is longer than its length (6), and is centred on the drawn hull", () => near(r.tr.box.max[0] - r.tr.box.min[0], 9.05) && near(r.tr.box.max[1] - r.tr.box.min[1], 8 * 9.05 / 6) && near((r.tr.box.min[0] + r.tr.box.max[0]) / 2, (r.hulls.trainer.min[0] + r.hulls.trainer.max[0]) / 2), J(r.tr.box));
-ok("!! A and B are tinted apart (A toward teal: green over red; B toward orange: red over blue)", () => r.tr.colA[1] > r.tr.colA[0] && r.tr.colB[0] > r.tr.colB[2] && J(r.tr.colA) !== J(r.tr.colB), J([r.tr.colA, r.tr.colB]));
+ok("!! the model is fitted to the drawn trainer's length (9.05) though its span (8) is longer than its length (6), and is centred on the drawn hull", holds(() => near(r.tr.box.max[0] - r.tr.box.min[0], 9.05) && near(r.tr.box.max[1] - r.tr.box.min[1], 8 * 9.05 / 6) && near((r.tr.box.min[0] + r.tr.box.max[0]) / 2, (r.hulls.trainer.min[0] + r.hulls.trainer.max[0]) / 2)), J(r.tr.box));
+ok("!! A and B are tinted apart (A toward teal: green over red; B toward orange: red over blue)", holds(() => r.tr.colA[1] > r.tr.colA[0] && r.tr.colB[0] > r.tr.colB[2] && J(r.tr.colA) !== J(r.tr.colB)), J([r.tr.colA, r.tr.colB]));
 ok("!! the model is a child of the group the pilot and gunner windows hide, and its meshes are on userData.hull (the page's death list)", r.tr.wrapParent && r.tr.hullHas);
 ok("!! the attribution names the model", /plain-plane by unknown -- licence: CC0-1.0/.test(r.tr.attr), r.tr.attr);
-ok("!! 'own colours' draws both sides in the model's own grey (0.5 linear, as the .glb says it: 0.7354 in sRGB)", () => J(r.keep.colA) === J(r.keep.colB) && r.keep.colA.every((v) => near(v, 0.7354, 2e-3)), J(r.keep));
+ok("!! 'own colours' draws both sides in the model's own grey (0.5 linear, as the .glb says it: 0.7354 in sRGB)", holds(() => J(r.keep.colA) === J(r.keep.colB) && r.keep.colA.every((v) => near(v, 0.7354, 2e-3))), J(r.keep));
 console.log("\n3. THE FIGHT");
 const deadIdx = r.fight.crafts.map((s, i) => (s !== "airborne" ? i : -1)).filter((i) => i >= 0);
 ok("!! the fight flown to its end: every aircraft that is not airborne has its model HULL_DEAD, and every airborne one does not", r.fight.done && deadIdx.length > 0 && r.fight.crafts.every((s, i) => r.fight.dead[i] === (s !== "airborne")), J(r.fight));

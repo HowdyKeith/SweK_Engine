@@ -24,12 +24,13 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 const A = createRequire(import.meta.url)(path.join(ENG, "ai-bridge", "assetIngest.js"));
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, FILE = "space_battleship_yamato_2205.glb";
 
 console.log("knownModels-selfcheck -- a known download, recognised\n");
 console.log("1. THE WATCHER");
-ok("!! the known file sorts to Spaceships/ in any letter case, with the default templates, with NONE, and with a user's own that know nothing of it", () => ["space_battleship_yamato_2205.glb", "SPACE_Battleship_Yamato_2205.GLB"].every((nm) => A.folderFor(nm) === "Spaceships" && A.folderFor(nm, []) === "Spaceships" && A.folderFor(nm, [{ match: "*", folder: "Everything" }]) === "Spaceships"));
-ok("!! an unknown file still goes by the templates (a tank to Vehicles; a loose name to nothing), and a near name is not the known file", () => A.folderFor("big_tank.glb") === "Vehicles" && A.folderFor("mystery.glb") === "" && A.folderFor("space_battleship_yamato_2205 (1).glb") === "" && A.knownFolderFor("space_battleship_yamato_2205.gltf") === "");
+ok("!! the known file sorts to Spaceships/ in any letter case, with the default templates, with NONE, and with a user's own that know nothing of it", holds(() => ["space_battleship_yamato_2205.glb", "SPACE_Battleship_Yamato_2205.GLB"].every((nm) => A.folderFor(nm) === "Spaceships" && A.folderFor(nm, []) === "Spaceships" && A.folderFor(nm, [{ match: "*", folder: "Everything" }]) === "Spaceships")));
+ok("!! an unknown file still goes by the templates (a tank to Vehicles; a loose name to nothing), and a near name is not the known file", holds(() => A.folderFor("big_tank.glb") === "Vehicles" && A.folderFor("mystery.glb") === "" && A.folderFor("space_battleship_yamato_2205 (1).glb") === "" && A.knownFolderFor("space_battleship_yamato_2205.gltf") === ""));
 console.log("\n2. A REAL IMPORT");
 {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "known-")), dl = path.join(tmp, "Downloads"), lib = path.join(tmp, "GPU_Assets"), cfg = path.join(tmp, "assets-ingest.json");
@@ -39,16 +40,16 @@ console.log("\n2. A REAL IMPORT");
     let out = null, err = "";
     try { A.init({ getRoot: () => lib, configPath: cfg }); out = A.importFromDownloads(); } catch (e) { err = e.message; }
     const landed = fs.existsSync(path.join(lib, "Spaceships", FILE)), left = fs.existsSync(path.join(dl, FILE)), loose = fs.existsSync(path.join(lib, "mystery.glb")), zipLeft = fs.existsSync(path.join(dl, "notes.zip"));
-    ok("!! the known file is imported from Downloads INTO Spaceships/ (with a user's own templates), and moved out of Downloads as the config says; an unknown one stays loose in the library root; the zip is left", () => out && out.ok && landed && !left && loose && zipLeft && out.sort && out.sort.moved.some((m) => m.name === FILE && m.folder === "Spaceships"), err || J({ imported: out && out.imported, sorted: out && out.sort && out.sort.moved, unknown: out && out.sort && out.sort.unknown }));
+    ok("!! the known file is imported from Downloads INTO Spaceships/ (with a user's own templates), and moved out of Downloads as the config says; an unknown one stays loose in the library root; the zip is left", holds(() => out && out.ok && landed && !left && loose && zipLeft && out.sort && out.sort.moved.some((m) => m.name === FILE && m.folder === "Spaceships")), err || J({ imported: out && out.imported, sorted: out && out.sort && out.sort.moved, unknown: out && out.sort && out.sort.unknown }));
     fs.rmSync(tmp, { recursive: true, force: true });
 }
 console.log("\n3. THE RIG");
 {
     const withFile = R.RIGS.filter((r) => r.file);
-    ok("!! every rig with a file names one of the watcher's KNOWN_FILES and the same folder (the suggested one: this file, Spaceships)", () => withFile.length >= 1 && withFile.every((r) => A.KNOWN_FILES.some((k) => k.name === r.file && k.folder === r.folder)) && R.RIGS[0].file === FILE && R.RIGS[0].folder === "Spaceships");
+    ok("!! every rig with a file names one of the watcher's KNOWN_FILES and the same folder (the suggested one: this file, Spaceships)", holds(() => withFile.length >= 1 && withFile.every((r) => A.KNOWN_FILES.some((k) => k.name === r.file && k.folder === r.folder)) && R.RIGS[0].file === FILE && R.RIGS[0].folder === "Spaceships"));
     const url = "/GPU_Assets/Spaceships/" + FILE;
-    ok("!! findKnown answers the rig and the library url of the file, in any letter case, skipping malformed entries", () => { const f = R.findKnown([{ name: "other.glb", url: "/GPU_Assets/other.glb" }, null, { name: 5 }, { name: "SPACE_BATTLESHIP_YAMATO_2205.glb", url }]); return f && f.rig === R.RIGS[0] && f.url === url && f.name === "SPACE_BATTLESHIP_YAMATO_2205.glb"; });
-    ok("!! and nothing when the file is not in the library (or there is no list)", () => R.findKnown([{ name: "other.glb", url: "/x" }]) === null && R.findKnown(null) === null && R.findKnown([]) === null);
+    ok("!! findKnown answers the rig and the library url of the file, in any letter case, skipping malformed entries", holds(() => { const f = R.findKnown([{ name: "other.glb", url: "/GPU_Assets/other.glb" }, null, { name: 5 }, { name: "SPACE_BATTLESHIP_YAMATO_2205.glb", url }]); return f && f.rig === R.RIGS[0] && f.url === url && f.name === "SPACE_BATTLESHIP_YAMATO_2205.glb"; }));
+    ok("!! and nothing when the file is not in the library (or there is no list)", holds(() => R.findKnown([{ name: "other.glb", url: "/x" }]) === null && R.findKnown(null) === null && R.findKnown([]) === null));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

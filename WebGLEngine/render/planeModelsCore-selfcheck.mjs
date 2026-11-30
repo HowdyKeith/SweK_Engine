@@ -24,6 +24,7 @@ import * as C from "./subModelsCore.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-9) => Math.abs(a - b) < e, nearV = (a, b, e = 1e-9) => a.length === b.length && a.every((x, i) => near(x, b[i], e));
 const mockStorage = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); } }; };
 const det = (m) => m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
@@ -38,7 +39,7 @@ console.log("1. THE STORE");
     const r = s.set("jet", { url: " /m/jet.glb ", yaw: 260, up: "z", licence: "unknown" });
     ok("!! a good entry: the url trimmed, the yaw snapped (260 -> 270), the name from the url, the author 'unknown', the licence 'unknown' allowed", r.ok && r.entry.url === "/m/jet.glb" && r.entry.yaw === 270 && r.entry.up === "z" && r.entry.name === "jet.glb" && r.entry.author === "unknown" && r.entry.licence === "unknown", J(r.entry));
     s.set("default", { url: "/m/any.glb", licence: "CC0-1.0" });
-    ok("!! resolve: a kind with its own entry gets it, one without gets default, an unknown kind gets default, and with no default nothing", () => s.resolve("jet").url === "/m/jet.glb" && s.resolve("trainer").url === "/m/any.glb" && s.resolve("zeppelin").url === "/m/any.glb" && (s.clear("default"), s.resolve("trainer") === null) && s.resolve("jet").url === "/m/jet.glb");
+    ok("!! resolve: a kind with its own entry gets it, one without gets default, an unknown kind gets default, and with no default nothing", holds(() => s.resolve("jet").url === "/m/jet.glb" && s.resolve("trainer").url === "/m/any.glb" && s.resolve("zeppelin").url === "/m/any.glb" && (s.clear("default"), s.resolve("trainer") === null) && s.resolve("jet").url === "/m/jet.glb"));
     ok("!! the store persists under its own key (not the sub's or the ship's), and a second store reads it back", st.m.has("swek.planeModels.v1") && P.STORE_KEY !== C.STORE_KEY && P.makePlaneModelStore(st).get("jet").yaw === 270);
     const b = P.makePlaneModelStore(mockStorage(), { classes: ["bomber", "fighter"], key: "swek.bomberModels.v1" });
     ok("!! a store over another class list (the bomber round's) takes that list and refuses the dogfight's kinds", J(b.classes) === J(["bomber", "fighter", "default"]) && b.set("bomber", { url: "b.glb", licence: "x" }).ok && b.set("jet", { url: "b.glb", licence: "x" }).ok === false);

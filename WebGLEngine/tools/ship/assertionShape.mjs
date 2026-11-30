@@ -993,8 +993,12 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-11-27 -- +72 gates, the publish merge of the open branches (the fly rounds, the space doctrine and rock nav rounds, series B's follow-ups 13-15, the
     // denoiser's rounds 84-88, the sea lighting and USDZ export): usesOk +66, definesOk +68, nameFirst +66, and distinctDefinitions 49 -> 52 (three ok() bodies
     // the tree had not written before); condFirst and unknownSignature held. Read off the gate's own census over the merged tree.
-    gates: 2681, usesOk: 2654, definesOk: 2648, importsOk: 0,
-    distinctDefinitions: 52, nameFirst: 2536, condFirst: 99, unknownSignature: 19,
+    // 2026-11-30 -- +21 gates, this line's rounds since the publish merge (the model swaps, the space battleship's parts map and shot origins, the glb inspector, series B's follow-ups 18-19, the LPLC2 checks
+    // and population, the bomber's classes and trained gunners, stations round 23): usesOk +17, definesOk +18, nameFirst +17, and distinctDefinitions 52 -> 55 (three ok() bodies the tree had not written: the
+    // ones that call a function given as the condition -- whose 81 arrow conditions were then wrapped in holds(...) so every row's condition is evaluated where it is written; suspects back to 0); condFirst and
+    // unknownSignature held. Read off the gate's own census.
+    gates: 2702, usesOk: 2671, definesOk: 2666, importsOk: 0,
+    distinctDefinitions: 55, nameFirst: 2553, condFirst: 99, unknownSignature: 19,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

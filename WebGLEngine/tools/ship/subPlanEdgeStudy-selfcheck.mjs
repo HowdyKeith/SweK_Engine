@@ -23,17 +23,18 @@ import { pilot } from "./subAvoidStudy.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-12) => Math.abs(a - b) < e;
 
 console.log("subPlanEdgeStudy-selfcheck -- FOLLOW-UP 18's study\n");
 console.log("1. THE SETS");
-ok("!! HELD18 is 17701 to 17760, DEV 1 to 30, the arms least, least-edge, plan in that order", () => S.HELD18.length === 60 && S.HELD18[0] === 17701 && S.HELD18[59] === 17760 && S.DEV18.length === 30 && S.DEV18[0] === 1 && J(S.ARMS) === J(A.PLAN_ARMS) && S.ALPHA === 0.05);
-ok("!! Q1 is least-edge against least, Q2 plan against least-edge, their verdict words as registered", () => S.QUESTIONS.q1.a === A.LEASTEDGE_DESIGNATED && S.QUESTIONS.q1.b === A.LEAST_DESIGNATED && J(S.QUESTIONS.q1.words) === J(["LEAST-EDGE BEATS LEAST", "LEAST BEATS LEAST-EDGE", "NO DIFFERENCE SHOWN"])
-    && S.QUESTIONS.q2.a === A.PLAN_DESIGNATED && S.QUESTIONS.q2.b === A.PLAN_REFERENCE && J(S.QUESTIONS.q2.words) === J(["PLAN BEATS LEAST-EDGE", "LEAST-EDGE BEATS PLAN", "NO DIFFERENCE SHOWN"]));
+ok("!! HELD18 is 17701 to 17760, DEV 1 to 30, the arms least, least-edge, plan in that order", holds(() => S.HELD18.length === 60 && S.HELD18[0] === 17701 && S.HELD18[59] === 17760 && S.DEV18.length === 30 && S.DEV18[0] === 1 && J(S.ARMS) === J(A.PLAN_ARMS) && S.ALPHA === 0.05));
+ok("!! Q1 is least-edge against least, Q2 plan against least-edge, their verdict words as registered", holds(() => S.QUESTIONS.q1.a === A.LEASTEDGE_DESIGNATED && S.QUESTIONS.q1.b === A.LEAST_DESIGNATED && J(S.QUESTIONS.q1.words) === J(["LEAST-EDGE BEATS LEAST", "LEAST BEATS LEAST-EDGE", "NO DIFFERENCE SHOWN"])
+    && S.QUESTIONS.q2.a === A.PLAN_DESIGNATED && S.QUESTIONS.q2.b === A.PLAN_REFERENCE && J(S.QUESTIONS.q2.words) === J(["PLAN BEATS LEAST-EDGE", "LEAST-EDGE BEATS PLAN", "NO DIFFERENCE SHOWN"])));
 console.log("\n2. THE TEST");
 const tail = (w, l) => { const n2 = w + l; let s = 0; const C = (a, b) => { let c = 1; for (let i = 1; i <= b; i++) c = (c * (a - i + 1)) / i; return c; }; for (let k = w; k <= n2; k++) s += C(n2, k); return n2 ? s / 2 ** n2 : 1; };
-ok("!! signP is the exact one-sided binomial tail: 9 to 2 is 0.0327 (FOLLOW-UP 13's p 0.033), 5 to 0 is 0.0313, 4 to 2 is 0.3438, 0 to 0 is 1, and equal to the sum written out for every split up to 12", () => near(S.signP(9, 2), 67 / 2048) && near(S.signP(5, 0), 1 / 32) && near(S.signP(4, 2), 22 / 64) && S.signP(0, 0) === 1
-    && [...Array(13).keys()].every((m) => [...Array(m + 1).keys()].every((w) => near(S.signP(w, m - w), tail(w, m - w)))), J([S.signP(9, 2), S.signP(5, 0), S.signP(4, 2)]));
+ok("!! signP is the exact one-sided binomial tail: 9 to 2 is 0.0327 (FOLLOW-UP 13's p 0.033), 5 to 0 is 0.0313, 4 to 2 is 0.3438, 0 to 0 is 1, and equal to the sum written out for every split up to 12", holds(() => near(S.signP(9, 2), 67 / 2048) && near(S.signP(5, 0), 1 / 32) && near(S.signP(4, 2), 22 / 64) && S.signP(0, 0) === 1
+    && [...Array(13).keys()].every((m) => [...Array(m + 1).keys()].every((w) => near(S.signP(w, m - w), tail(w, m - w))))), J([S.signP(9, 2), S.signP(5, 0), S.signP(4, 2)]));
 console.log("\n3. THE READING");
 {
     const q = S.QUESTIONS.q2, row = (arm, seed, reached) => ({ arm, seed, reached, status: reached ? "reached" : "left", path: 1 });
@@ -46,30 +47,30 @@ console.log("\n3. THE READING");
 console.log("\n4. THE CHECKS");
 {
     const rs = S.ARMS.flatMap((arm) => [1, 2].map((seed) => ({ arm, seed, path: 3, status: "reached" })));
-    ok("!! every arm once on every seed and every path finite: passes; a missing flight, a doubled one and a non-finite path each fail with a reason", () => S.checksOf(rs, [1, 2]).ok && /flown 0 times/.test(S.checksOf(rs.slice(1), [1, 2]).failures[0]) && /flown 2 times/.test(S.checksOf([...rs, rs[0]], [1, 2]).failures[0]) && /not finite/.test(S.checksOf([...rs.slice(0, -1), { ...rs.at(-1), path: NaN }], [1, 2]).failures[0]));
+    ok("!! every arm once on every seed and every path finite: passes; a missing flight, a doubled one and a non-finite path each fail with a reason", holds(() => S.checksOf(rs, [1, 2]).ok && /flown 0 times/.test(S.checksOf(rs.slice(1), [1, 2]).failures[0]) && /flown 2 times/.test(S.checksOf([...rs, rs[0]], [1, 2]).failures[0]) && /not finite/.test(S.checksOf([...rs.slice(0, -1), { ...rs.at(-1), path: NaN }], [1, 2]).failures[0])));
     const fl = (arm, seed, o = {}) => ({ arm, seed, status: "reached", ticks: 10, path: 5, edgeFires: 0, ...o });
-    ok("!! degenerate when no edge-only fire, or the plan arm flies its reference's flight on every seed; not when either differs", () => S.degenerate([fl(S.ARMS[1], 1), fl(S.ARMS[2], 1, { edgeFires: 3 })]).degenerate === true && S.degenerate([fl(S.ARMS[1], 1), fl(S.ARMS[2], 1, { ticks: 11 })]).degenerate === true
-        && S.degenerate([fl(S.ARMS[1], 1), fl(S.ARMS[2], 1, { edgeFires: 3, ticks: 11 })]).degenerate === false);
-    ok("partOf splits HELD18 into parts that cover it once", () => { const ps = [0, 1, 2, 3].map((k) => S.partOf(S.HELD18, k, 4)); const all = ps.flat().sort((a, b) => a - b); return J(all) === J(S.HELD18) && ps.every((p) => p.length === 15); });
+    ok("!! degenerate when no edge-only fire, or the plan arm flies its reference's flight on every seed; not when either differs", holds(() => S.degenerate([fl(S.ARMS[1], 1), fl(S.ARMS[2], 1, { edgeFires: 3 })]).degenerate === true && S.degenerate([fl(S.ARMS[1], 1), fl(S.ARMS[2], 1, { ticks: 11 })]).degenerate === true
+        && S.degenerate([fl(S.ARMS[1], 1), fl(S.ARMS[2], 1, { edgeFires: 3, ticks: 11 })]).degenerate === false));
+    ok("partOf splits HELD18 into parts that cover it once", holds(() => { const ps = [0, 1, 2, 3].map((k) => S.partOf(S.HELD18, k, 4)); const all = ps.flat().sort((a, b) => a - b); return J(all) === J(S.HELD18) && ps.every((p) => p.length === 15); }));
 }
 console.log("\n5. THE FLIGHTS");
 {
     let rows = null, err = ""; try { rows = S.fly([1, 2], [S.ARMS[1], S.ARMS[2]]); } catch (e) { err = e.message; }
     const ref = [1, 2].map((s) => A.flyAvoid(pilot, H.hardScenario(s, "hard-traffic"), A.LEASTEDGE_DESIGNATED));
-    ok("!! fly() records every field read, counts edge-only fires on the plan arm only, and the reference's flights are FOLLOW-UP 13's own arm's", () => rows && rows.length === 4 && rows.every((r) => ["arm", "seed", "status", "reached", "path", "ticks", "fires", "turns", "stuck", "edgeFires"].every((k) => k in r))
+    ok("!! fly() records every field read, counts edge-only fires on the plan arm only, and the reference's flights are FOLLOW-UP 13's own arm's", holds(() => rows && rows.length === 4 && rows.every((r) => ["arm", "seed", "status", "reached", "path", "ticks", "fires", "turns", "stuck", "edgeFires"].every((k) => k in r))
         && rows.filter((r) => r.arm === S.ARMS[2]).reduce((s, r) => s + r.edgeFires, 0) > 0 && rows.filter((r) => r.arm === S.ARMS[1]).every((r) => r.edgeFires === 0)
-        && rows.filter((r) => r.arm === S.ARMS[1]).every((r, i) => r.status === ref[i].status && r.ticks === ref[i].ticks && r.path === ref[i].path), err || J(rows && rows.map((r) => [r.arm.slice(-10), r.seed, r.status, r.edgeFires])));
-    ok("summarize counts each arm's outcomes and adds its counters", () => { const s = S.summarize(rows); return s[S.ARMS[2]].n === 2 && s[S.ARMS[2]].reached + s[S.ARMS[2]].left + s[S.ARMS[2]].collided + s[S.ARMS[2]].timeout === 2 && s[S.ARMS[2]].edgeFires === rows.filter((r) => r.arm === S.ARMS[2]).reduce((a, r) => a + r.edgeFires, 0) && !(S.ARMS[0] in s); });
-    ok("goalsInBand finds a goal inside the band (none on HELD18, as the planner's field makes walls of it)", () => S.goalsInBand(S.HELD18).length === 0);
+        && rows.filter((r) => r.arm === S.ARMS[1]).every((r, i) => r.status === ref[i].status && r.ticks === ref[i].ticks && r.path === ref[i].path)), err || J(rows && rows.map((r) => [r.arm.slice(-10), r.seed, r.status, r.edgeFires])));
+    ok("summarize counts each arm's outcomes and adds its counters", holds(() => { const s = S.summarize(rows); return s[S.ARMS[2]].n === 2 && s[S.ARMS[2]].reached + s[S.ARMS[2]].left + s[S.ARMS[2]].collided + s[S.ARMS[2]].timeout === 2 && s[S.ARMS[2]].edgeFires === rows.filter((r) => r.arm === S.ARMS[2]).reduce((a, r) => a + r.edgeFires, 0) && !(S.ARMS[0] in s); }));
+    ok("goalsInBand finds a goal inside the band (none on HELD18, as the planner's field makes walls of it)", holds(() => S.goalsInBand(S.HELD18).length === 0));
 }
 console.log("\n6. THE COMMAND");
 {
     const cmd = path.join(HERE, "subPlanEdgeCmd.mjs"), src = fs.readFileSync(cmd, "utf8"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "spe-")), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" });
     const noDev = run("held", "--part", "0/4", "--dir", dir), noPart = run("held", "--dir", dir), unk = run("dev", "--bogus"), usage = run(), read = run("held-read", "--dir", dir);
-    ok("!! the command is export-free; held refused before DEV passes and without --part; an unknown option refused; the usage; held-read on no parts says NOT WEIGHED", () => !/^export\s/m.test(src) && noDev.status === 2 && /DEV has not passed/.test(noDev.stderr) && noPart.status === 2 && unk.status === 2 && usage.status === 0 && /subPlanEdgeCmd/.test(usage.stdout) && /Q1: NOT WEIGHED/.test(read.stdout),
+    ok("!! the command is export-free; held refused before DEV passes and without --part; an unknown option refused; the usage; held-read on no parts says NOT WEIGHED", holds(() => !/^export\s/m.test(src) && noDev.status === 2 && /DEV has not passed/.test(noDev.stderr) && noPart.status === 2 && unk.status === 2 && usage.status === 0 && /subPlanEdgeCmd/.test(usage.stdout) && /Q1: NOT WEIGHED/.test(read.stdout)),
         J({ noDev: noDev.status, noPart: noPart.status, unk: unk.status, usage: usage.status, read: read.stdout.slice(0, 120) }));
     fs.rmSync(dir, { recursive: true, force: true });
 }
-ok("reportLines names the sets", () => S.reportLines().join(" ").includes("17701") && S.reportLines().join(" ").includes("FOLLOW-UP 18"));
+ok("reportLines names the sets", holds(() => S.reportLines().join(" ").includes("17701") && S.reportLines().join(" ").includes("FOLLOW-UP 18")));
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

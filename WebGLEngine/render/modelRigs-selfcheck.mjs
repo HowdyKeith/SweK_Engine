@@ -19,15 +19,16 @@ import * as CS from "../physics/mechanics/capitalShip.mjs";
 
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify;
 const seatIds = CS.createCapitalShip().seats.map((s) => s.id);
 
 console.log("modelRigs-selfcheck -- the parts maps and the capital-ship budget\n");
 console.log("1. THE RIGS");
-ok("!! every rig is well formed against the capital ship's own seats", () => R.RIGS.length >= 1 && R.RIGS.every((r) => checkOk(r)), J(R.RIGS.map((r) => R.checkRig(r, seatIds).failures)));
+ok("!! every rig is well formed against the capital ship's own seats", holds(() => R.RIGS.length >= 1 && R.RIGS.every((r) => checkOk(r))), J(R.RIGS.map((r) => R.checkRig(r, seatIds).failures)));
 function checkOk(r) { return R.checkRig(r, seatIds).ok; }
 const Y = R.RIGS[0];
-ok("!! the suggested rig drives the three main turrets FORE TO AFT (main-a, main-b, main-c), three barrels each, and one exhaust node", () => J(Y.turrets.map((t) => t.seat)) === J(["main-a", "main-b", "main-c"]) && Y.turrets.every((t) => t.barrels.length === 3 && t.body.length >= 2) && Y.exhaust.length === 1);
+ok("!! the suggested rig drives the three main turrets FORE TO AFT (main-a, main-b, main-c), three barrels each, and one exhaust node", holds(() => J(Y.turrets.map((t) => t.seat)) === J(["main-a", "main-b", "main-c"]) && Y.turrets.every((t) => t.barrels.length === 3 && t.body.length >= 2) && Y.exhaust.length === 1));
 ok("!! its credit line is the model page's own, word for word, and it is CC-BY-4.0 by DJ-CheeF", Y.credit === 'This work is based on "Space Battleship Yamato 2205" (https://sketchfab.com/3d-models/space-battleship-yamato-2205-526cf6c315dd4056848f1431140d1965) by DJ-CheeF (https://sketchfab.com/DJ_CheeF) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)' && Y.licence === "CC-BY-4.0" && Y.author === "DJ-CheeF");
 ok("its facing is 180 and its up axis y (the model's bow is at -X, Y up), and it requires every part node it names, 17 in all (7 turret bodies, 9 barrels, 1 exhaust)", Y.yaw === 180 && Y.up === "y" && Y.requires.length === 17 && new Set(Y.requires).size === 17);
 console.log("\n2. MATCHING");

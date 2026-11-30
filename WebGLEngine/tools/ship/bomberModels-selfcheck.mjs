@@ -31,6 +31,7 @@ import { writeDracoGlb } from "../export/dracoEncode.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-3) => Math.abs(a - b) < e;
 
 function glbOf(geo) {   // a minimal .glb of one mesh (positions, normals, indices), as render/subModels3d-selfcheck.mjs writes it; Y-up, nose +X
@@ -115,11 +116,11 @@ ok("!! nothing assigned: the bomber and the three fighters are drawn; the picker
 console.log("\n2. FIGHTERS");
 ok("!! a .glb on the fighters through the form dresses every fighter, the bomber still drawn, the fighters' drawn parts hidden", /assigned to the fighters/.test(r.fMsg) && r.f.status[0] === "procedural" && all(r.f.status.slice(1), "model") && r.f.hidden.every(Boolean), J(r.f.status));
 ok("!! the page keeps its models under ITS OWN key (swek.bomberModels.v1), not the dogfight's", r.keys.bomber && !r.keys.dogfight, J(r.keys));
-ok("!! each fighter is fitted to its drawn box, measured before the model (9.05 long, the dogfight trainer's)", () => r.f.boxes.every((b) => near(b, 9.05)) && r.f.lens.every((l) => near(l, 9.05)), J({ boxes: r.f.boxes, lens: r.f.lens }));
-ok("!! each fighter is tinted toward ITS OWN colour: no two alike", () => new Set(r.f.cols.map((c) => J(c))).size === r.f.cols.length, J(r.f.cols));
+ok("!! each fighter is fitted to its drawn box, measured before the model (9.05 long, the dogfight trainer's)", holds(() => r.f.boxes.every((b) => near(b, 9.05)) && r.f.lens.every((l) => near(l, 9.05))), J({ boxes: r.f.boxes, lens: r.f.lens }));
+ok("!! each fighter is tinted toward ITS OWN colour: no two alike", holds(() => new Set(r.f.cols.map((c) => J(c))).size === r.f.cols.length), J(r.f.cols));
 console.log("\n3. BOMBER");
 ok("!! a DRACO .glb on the bomber through the form dresses it with the AIRFRAME hidden and the turrets, nacelles and discs still shown", /assigned to the bomber/.test(r.bMsg) && r.b.status === "model" && r.b.airframeHidden && r.b.turrets && r.b.nacelles && r.b.discs && r.b.hullHas, J(r.b));
-ok("!! the bomber's model is fitted to the bomber's OWN drawn length (its measured box, not the fighter's 9.05)", () => near(r.b.len, r.b.drawn, 2e-3) && !near(r.b.drawn, 9.05, 0.5), J([r.b.len, r.b.drawn]));
+ok("!! the bomber's model is fitted to the bomber's OWN drawn length (its measured box, not the fighter's 9.05)", holds(() => near(r.b.len, r.b.drawn, 2e-3) && !near(r.b.drawn, 9.05, 0.5)), J([r.b.len, r.b.drawn]));
 console.log("\n4. THE PARTS");
 ok("!! over the model the turrets still turn (at least one of five moved in 3 s of fight)", r.turned >= 1, `${r.turned} of 5`);
 ok("!! an engine shot out still goes ENGINE_DEAD over the model, its nacelle shown and its disc stopped", r.engine.nacDead && r.engine.nacVisible && r.engine.shown[1].out === true && r.engine.shown[1].disc === false, J(r.engine));

@@ -33,14 +33,15 @@ import * as FE from "./flyEmdLplc2Gf.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..");
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
 const DATA = JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 console.log("lplc2Population-selfcheck -- Part 42's population\n");
 console.log("1. THE CONSTANTS");
-ok("!! as registered: 5 degrees a column, cells within 75 degrees counted, a 240 degree frame, 1 ms a frame, 20 ms and 150 ms holds, 10 to 90 degrees, r/v 10, 20, 40, 80 ms, a 90 pixel window", () => P.POP.degPerCol === 5 && P.POP.reach === 75 && P.POP.frame === 240 && P.POP.step === 0.001
-    && P.POP.preS === 0.02 && P.POP.postS === 0.15 && P.POP.theta0 === 10 && P.POP.theta1 === 90 && J(P.POP.rvs) === J([0.01, 0.02, 0.04, 0.08]) && P.POP.window === 90);
-ok("!! the reading's lines: R^2 0.95 (A SIZE ENCODER), 0.8 (NOT), theta* between 30 and 60 degrees", () => P.READING.r2 === 0.95 && P.READING.r2Not === 0.8 && J(P.READING.band) === J([30, 60]));
+ok("!! as registered: 5 degrees a column, cells within 75 degrees counted, a 240 degree frame, 1 ms a frame, 20 ms and 150 ms holds, 10 to 90 degrees, r/v 10, 20, 40, 80 ms, a 90 pixel window", holds(() => P.POP.degPerCol === 5 && P.POP.reach === 75 && P.POP.frame === 240 && P.POP.step === 0.001
+    && P.POP.preS === 0.02 && P.POP.postS === 0.15 && P.POP.theta0 === 10 && P.POP.theta1 === 90 && J(P.POP.rvs) === J([0.01, 0.02, 0.04, 0.08]) && P.POP.window === 90));
+ok("!! the reading's lines: R^2 0.95 (A SIZE ENCODER), 0.8 (NOT), theta* between 30 and 60 degrees", holds(() => P.READING.r2 === 0.95 && P.READING.r2Not === 0.8 && J(P.READING.band) === J([30, 60])));
 
 console.log("\n2. THE PLACES");
 {

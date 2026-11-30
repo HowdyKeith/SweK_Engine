@@ -23,6 +23,7 @@ import * as C from "./subModelsCore.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0, n = 0;
 const ok = (name, cond, detail) => { n++; try { if (typeof cond === "function") cond = cond(); } catch (e) { cond = false; detail = "threw: " + e.message; } if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };   // 2026-11-30 (assertionShape): a row's condition is EVALUATED where it is written, never a function handed to ok()
 const J = JSON.stringify, near = (a, b, e = 1e-9) => Math.abs(a - b) < e, nearV = (a, b, e = 1e-9) => a.length === b.length && a.every((x, i) => near(x, b[i], e));
 const mockStorage = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); } }; };
 const lic = { licence: "CC-BY-4.0" };
@@ -38,7 +39,7 @@ ok("shipModelClass: a class is itself, anything else is default", S.shipModelCla
     ok("the draft refusal names the range", /0 to 0\.6/.test(bad[3].error));
     const r = s.set("CRUISER", { url: " /m/cruiser.glb ", yaw: 100, up: "z", draft: "0.3", licence: "unknown" }), d = s.set("default", { url: "/m/any.glb", ...lic });
     ok("!! a good entry is stored: the url trimmed, the yaw snapped (100 -> 90), the draft a number (0.3), the name from the url, the author 'unknown', the licence 'unknown' allowed as a statement", r.ok && r.entry.url === "/m/cruiser.glb" && r.entry.yaw === 90 && r.entry.draft === 0.3 && r.entry.name === "cruiser.glb" && r.entry.author === "unknown" && r.entry.licence === "unknown" && d.ok && d.entry.draft === 0, J(r.entry));
-    ok("!! resolve: a class with its own entry gets it, one without gets default, and with no default nothing (procedural)", () => s.resolve("CRUISER").url === "/m/cruiser.glb" && s.resolve("CARRIER").url === "/m/any.glb" && (s.clear("default"), s.resolve("CARRIER") === null) && s.resolve("CRUISER").url === "/m/cruiser.glb");
+    ok("!! resolve: a class with its own entry gets it, one without gets default, and with no default nothing (procedural)", holds(() => s.resolve("CRUISER").url === "/m/cruiser.glb" && s.resolve("CARRIER").url === "/m/any.glb" && (s.clear("default"), s.resolve("CARRIER") === null) && s.resolve("CRUISER").url === "/m/cruiser.glb"));
     ok("!! the store persists under its own key through the injected storage (a second store reads it back), and is not the sub store's key", st.m.has("swek.shipModels.v1") && S.STORE_KEY !== C.STORE_KEY && S.makeShipModelStore(st).get("CRUISER").draft === 0.3);
 }
 console.log("\n2. THE FRAME");
