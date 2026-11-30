@@ -209,5 +209,30 @@ console.log("\n8. FOLLOW-UP 13: THE LEAST BAD HEADING, PRICING THE EDGE");
     let f = 0, t = 0, k = 0, st = ""; for (const sd of A.SETS.dev.slice(0, 6)) { const r = safe(() => A.flyAvoid(pilot, H.hardScenario(sd, "hard-traffic"), A.LEASTEDGE_DESIGNATED)) || { fires: -1, turns: -1, stuck: -1, status: "?" }; f += r.fires; t += r.turns; k += r.stuck; st += r.status[0]; }
     ok("!! GOLDEN: the least-edge arm on DEV seeds 1-6 fires 5355, turns 3275, stuck 2080, statuses rrrrrr (the least arm's golden, section 7, is unchanged)", same({ f, t, k, st }, { f: 5355, t: 3275, k: 2080, st: "rrrrrr" }), JSON.stringify({ f, t, k, st }));
 }
+// SECTION 9 SABOTAGED 2026-11-30, each alone on a backup copy and restored (red rows by name): Z1 planEdge ignored 3 | Z2 the edge test off in the trigger 3 | Z3 a ship fire counted as edge-only 1 | Z4 the arm
+//   without the trigger 1 | Z5 the arm's fallback without the edge priced 1 | Z6 edge-only fires not counted 1 | Z7 HELD18 on HELD13's seeds 1 | Z8 the arm's candidates let into the band 1.
+//   FIRST PASS: Z3 went 0 red (no row put a ship and the band on the plan's arc at once, and DEV 1-6 never does); a row does now.
+console.log("\n9. FOLLOW-UP 18: THE PLAN'S OWN ARC KEPT IN THE BAND");
+{
+    ok("!! the three arms (FOLLOW-UP 12's, 13's and the plan-edge arm), its reference FOLLOW-UP 13's designated, HELD18 = 17701 to 17760, disjoint from HELD8 to HELD13", same(A.PLAN_ARMS, [A.LEAST_DESIGNATED, A.LEASTEDGE_DESIGNATED, "any+predict+edge+avoid-arc-edge-least-edge-plan"])
+        && A.PLAN_REFERENCE === A.LEASTEDGE_DESIGNATED && A.PLAN_DESIGNATED === "any+predict+edge+avoid-arc-edge-least-edge-plan" && A.HELD18.length === 60 && A.HELD18[0] === 17701 && A.HELD18[59] === 17760
+        && !A.HELD18.some((x) => [A.HELD8, A.HELD9, A.HELD10, A.HELD12, A.HELD13].some((h) => h.includes(x))));
+    const o3 = { edge: true, least: true, leastEdge: true }, o4 = { ...o3, planEdge: true };
+    // the region is x -40..440, y -140..140, the band 20 m, V 3 m/s: from (360, 0) heading east the plan's arc reaches x 435 within 25 s (past 420); from (200, 0) it reaches 275
+    const q = A.avoidHeadingArc(360, 0, 0, 0, 0, [], -Infinity, o3), p = A.avoidHeadingArc(360, 0, 0, 0, 0, [], -Infinity, o4);
+    ok("!! with NOTHING near, the plan's arc running out of the band: the plan-edge trigger FIRES for the edge alone and takes the first candidate whose arc stays in; FOLLOW-UP 13's rule stays quiet", !q.fired && p.fired && p.edgeOnly && p.turned && !A.conflictArc(360, 0, 0, 0, p.heading, [], -Infinity, { ships: true, statics: true, edge: true })
+        && A.OFFSETS.slice(0, A.OFFSETS.indexOf(p.heading)).every((d) => A.conflictArc(360, 0, 0, 0, d, [], -Infinity, { ships: true, statics: true, edge: true })), JSON.stringify({ q, p }));
+    const mid = A.avoidHeadingArc(200, 0, 0, 0, 0, [], -Infinity, o4);
+    ok("!! far from every side (from (200, 0) east: the arc ends at x 275) it stays quiet", !mid.fired && !mid.edgeOnly && mid.heading === 0);
+    const sh = A.avoidHeadingArc(0, 0, 0, 0, 0, [ship(100, 0, 0, 0)], -Infinity, o4);
+    ok("!! a SHIP on the plan's arc fires it as before, and that is not an edge-only fire", sh.fired && !sh.edgeOnly && same({ ...sh, edgeOnly: undefined }, { ...A.avoidHeadingArc(0, 0, 0, 0, 0, [ship(100, 0, 0, 0)], -Infinity, o3), edgeOnly: undefined }));
+    const both = A.avoidHeadingArc(360, 0, 0, 0, 0, [ship(420, 0, 0, 0)], -Infinity, o4);
+    ok("!! a ship AND the band both on the plan's arc (from (360, 0) east, a ship at 420): it fires for the SHIP, not counted edge-only", both.fired && !both.edgeOnly && A.conflictArc(360, 0, 0, 0, 0, [ship(420, 0, 0, 0)], -Infinity) && A.conflictArc(360, 0, 0, 0, 0, [], -Infinity, { ships: false, statics: false, edge: true }), JSON.stringify(both));
+    const stuckE = A.avoidHeadingArc(400, 0, 0, 0, 0, [], -Infinity, o4);
+    ok("!! stuck on the edge alone (from (400, 0) east every arc meets the band), it flies FOLLOW-UP 13's least-bad heading with the edge priced", stuckE.fired && stuckE.edgeOnly && stuckE.stuck && stuckE.heading === [0, ...A.OFFSETS].reduce((b, d) => (A.minClearArc(400, 0, 0, 0, d, [], -Infinity, { edge: true }) > A.minClearArc(400, 0, 0, 0, b, [], -Infinity, { edge: true }) ? d : b), 0), JSON.stringify(stuckE));
+    let f = 0, t = 0, k = 0, e = 0, st = "", e13 = 0; for (const sd of A.SETS.dev.slice(0, 6)) { const r = safe(() => A.flyAvoid(pilot, H.hardScenario(sd, "hard-traffic"), A.PLAN_DESIGNATED)) || { fires: -1, turns: -1, stuck: -1, edgeFires: -1, status: "?" }; f += r.fires; t += r.turns; k += r.stuck; e += r.edgeFires; st += r.status[0];
+        const r13 = safe(() => A.flyAvoid(pilot, H.hardScenario(sd, "hard-traffic"), A.LEASTEDGE_DESIGNATED)); e13 += r13 ? r13.edgeFires : -1; }
+    ok("!! GOLDEN: the plan-edge arm on DEV seeds 1-6 fires 6123, turns 4311, stuck 1812, edge-only 2036, statuses ctrrrr; FOLLOW-UP 13's arm counts no edge-only fire (its golden, section 8, is unchanged)", same({ f, t, k, e, st, e13 }, { f: 6123, t: 4311, k: 1812, e: 2036, st: "ctrrrr", e13: 0 }), JSON.stringify({ f, t, k, e, st, e13 }));
+}
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);
