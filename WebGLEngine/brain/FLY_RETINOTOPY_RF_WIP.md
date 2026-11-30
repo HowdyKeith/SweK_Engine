@@ -2217,3 +2217,38 @@ Keith, 2026-11-30: "Let's do the next 3 options" (the third: Part 58's second ca
 - The other knobs of layer 1 (the correlator's baseline, its spatial sampling) and of the cell (the cos^2 tuning's width) are not varied.
 
 **The code, after this commit.** `brain/lplc2Population.mjs` gains `cellOptionsWith(knobs)`, the cell's options from knob values (at none, Part 41's exactly), and `runLoom` takes a cell and layer 1 parameters. `tools/ship/takeLplc2Population.mjs --calibrated --knobs [--write | --read]` writes `brain/lplc2PopulationKnobs.json` once, committed unread, then read once.
+
+## Part 64. THE KNOBS CHECK, RESULT (2026-11-30; `brain/lplc2PopulationKnobs.json`, run once, committed unread at `4ed38ac2e`, then read ONCE; a reported check): **NO SINGLE KNOB SETS IT** -- the cell's GEOMETRY does
+
+**Before the run:**
+- The knobs' code and command were sabotaged: 15 mutants, 14 red by name. N10 was declared equivalent (a null elasticity ranks last either way).
+- The gate's first run caught its own error (a moved sub-field's pixel count; logged).
+- **At the run, the baseline reproduced Part 51's committed peaks exactly** (frames and heights), so the check went on.
+
+**THE READING (fixed first): NO SINGLE KNOB SETS IT.** The largest |e| (radius, 0.743) is not twice the next (the inhibitory field, 0.697).
+
+| knob (value) | theta\* at x0.75 | theta\* at x1.25 | elasticity | within 5 of the fly's 46.3 |
+|---|---|---|---|---|
+| **subunit radius (15 degrees)** | 31.4 (R^2 0.9997) | **45.9** (R^2 0.9975) | **+0.743** | at x1.25 |
+| **inhibitory field (30 degrees)** | **55.6** (R^2 0.9722) | 38.9 (R^2 0.9999) | **-0.697** | |
+| **subunit offset (10 degrees)** | 36.6 (R^2 0.9999) | 42.3 (R^2 0.9994) | **+0.286** | at x1.25 |
+| inward weight (1) | 38.5 | 38.5 | 0.000 | |
+| tangential weight (1) | 38.4 | 38.8 | +0.024 | |
+| low-pass tauLP (0.05 s) | 38.9 | 38.4 | -0.028 | |
+| high-pass tauHP (0.25 s) | 38.7 | 38.5 | -0.012 | |
+
+- The baseline theta\* is 38.5 degrees with 87 cells counted. Every one of the 14 settings reads A SIZE ENCODER.
+
+**Against the expectation (written first):** "THE SIZE IS SET BY" one knob, about 35: NO. "NO SINGLE KNOB", about 65: YES. The expectation named the subunit geometry as the likeliest, and it is the top knob, but not alone.
+
+**What it says.**
+- **The population's size threshold is set by the cell's SPATIAL GEOMETRY, and by nothing else varied here.** The subunits' radius and offset push theta\* up; the inhibitory territory's field pulls it down, strongly when it shrinks (to 55.6 degrees at 22.5) and hardly when it grows. The weights of the two inhibitory terms and layer 1's time constants move theta\* by under 0.5 degrees at +-25 %.
+  - **A threshold set by angles, not by time constants, is what a size encoder should be.**
+- **Reported, not read:** a subunit radius 1.25 times larger (18.75 degrees) gives theta\* 45.9 degrees, 0.4 from the fly's effective 46.3 (Part 58). No reading was registered on this, and one knob at a time says nothing of interactions.
+- **WHY IT MATTERS NOW: that geometry rests on the 5 degrees a column this note has just replaced.** Part 5 set the subunits at offset 10 and radius 15 degrees as "two lattice units at the 5 degrees a column the code already assumes, the middle of Part 1's measured 1.6 to 2.4". Part 49 found the eye's spacing at the population 3.0 degrees a diagonal step along elevation and 8.1 along azimuth. So the cell's own geometry in degrees was never measured, and it is the knob that sets the size.
+
+**What it would not say.** Interactions; changes beyond 25 %; the cos^2 tuning's width and layer 1's spatial sampling (not varied); whether any setting is the fly's.
+
+**What it leaves.**
+- Part 58's last candidate is DONE.
+- **The next round, registered first (`fly-lplc2-geometry-calibrated`):** the LPLC2 cells' sub-field offsets and radii, measured per cell from the connectome (Part 1's lobula-plate layer sub-fields) and turned into degrees through Part 48's calibrated map. That gives the cell's geometry with nothing fitted. Then theta\* is re-measured, against the fly's effective 46 degrees.
