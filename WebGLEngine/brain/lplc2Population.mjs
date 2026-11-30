@@ -295,3 +295,35 @@ export function readGeometry65(fit, g = GEOM65) {
     if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
     return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE GEOMETRY GIVES THE FLY'S SIZE" : "IT DOES NOT";
 }
+
+// ==== PART 67 (registered first): the inhibitory territory from the connectome, in calibrated degrees ====
+export const TERR67 = Object.freeze({ opposing: Object.freeze(["LPi12", "LPi21", "LPi34", "LPi43"]), fieldRule: Math.SQRT2, window: 44.5, fly: 46.3, near: 5 });
+/** One LPLC2 cell's field: its centre the mean direction of its own sites (ownCounts [[layer, x, y, n]]); each partner { lpi, type, w } of `types` (null: all) contributes its sites (lpiById[lpi].counts),
+ *  each weighted w / N (N the partner's site total); field = sqrt(2) x the weighted RMS angle from the centre. null when no partner qualifies. */
+export function territoryField(ownCounts, partners, lpiById, dirOf, types = null, g = TERR67) {
+    const own = ownCounts.map(([, x, y, n]) => ({ dir: dirOf(x, y).dir, n }));
+    if (!own.length) throw new Error("lplc2Population.territoryField: a cell with no sites of its own");
+    const centre = wmean(own), use = partners.filter((p) => (types === null || types.includes(p.type)) && lpiById[p.lpi] && lpiById[p.lpi].counts.length);
+    if (!use.length) return null;
+    let s2 = 0, sw = 0, outside = 0; const byType = {};
+    for (const p of use) {
+        const cs = lpiById[p.lpi].counts, N = cs.reduce((a, q) => a + q[3], 0);
+        byType[p.type] = (byType[p.type] || 0) + p.w;
+        for (const [, x, y, n] of cs) { const d = dirOf(x, y), wt = (p.w * n) / N; s2 += wt * angDeg(d.dir, centre) ** 2; sw += wt; if (!d.inside) outside += n; }
+    }
+    const rms = Math.sqrt(s2 / sw);
+    return { field: g.fieldRule * rms, rms, partners: use.length, weight: sw, byType, outsideSites: outside };
+}
+/** The model's field: the median over cells' fields (nulls left out and counted); the 10th and 90th percentiles; whether the window cuts it. */
+export function modelTerritory(fields, g = TERR67) {
+    const v = fields.filter((f) => f !== null).map((f) => f.field).sort((a, b) => a - b);
+    if (!v.length) throw new Error("lplc2Population.modelTerritory: no cell with a field");
+    const q = (p) => v[Math.min(v.length - 1, Math.floor(p * (v.length - 1) + 0.5))];
+    const field = med(v);
+    return { field, cells: v.length, left: fields.length - v.length, p10: q(0.1), p90: q(0.9), cut: field > g.window };
+}
+/** Part 67's reading against the fly. */
+export function readTerritory67(fit, g = TERR67) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE TERRITORY GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}

@@ -18,6 +18,11 @@
 //  13  PART 59       the delay is Ache's measured d1; the delayed coupling is the trace 19 frames later (other terms off), Part 44's at 0; the command's --delay
 //  14  PART 61       the grid (1.62 off it: the registration's sentence corrected); the parts ARE the coupling and Ache's model; the fit, its ties, leave one out; the readings; the command's --refit
 //  16  PART 65       the rules as registered; one synthetic cell's offsets, RMS and components; the model's medians and sqrt 2 rule; the reading; the data as fetched; the command's --geometry, its write held by its source
+//  17  PART 67       the opposing set and rules; one synthetic cell's weighted field, the type filter, nulls; the model's median; the reading; the data as fetched; the command's --territory
+// 2026-11-30 -- PART 67 (section 17): 15 mutants, every one red by name (final pass): T1 LPi3412 counted as opposing 1 | T2 field = RMS 2 | T3 large cells weigh more 2 | T4 synapses ignored 2 |
+//   T5 the type filter ignored 3 | T6 the mean absolute angle 2 | T7 the field a mean 1 | T8 nulls not left out 1 | T9 the fly's band at 4 1 | T10 outside sites not counted 1 | TC1 the refit check
+//   dropped 1 | TC2 Part 5's geometry 1 | TC3 the opposing set only 1 | TC4 --territory alone 1 | TC5 the dry run names Part 65's file 2. T7 WENT 0 RED FIRST (10, 20, 30: mean and median alike); a
+//   skewed case was added.
 // 2026-11-30 -- PART 65 (section 16): 15 mutants, every one red by name (final pass): G1 the minimum 20 sites 3 | G2 radius = RMS 2 | G3 the centre unweighted 1 | G4 the RMS about the cell's centre 1 |
 //   G5 the mean absolute angle 1 | G6 east without the y flip 1 | G7 the offset median as a mean 1 | G8 unused layers counted 2 | G9 the fly's band at 4 2 | G10 outside sites not counted 1 | GC1 the
 //   right-fit check dropped 1 | GC2 one variant only 1 | GC3 the measured offset not passed 1 | GC4 --geometry alone 1 | GC5 an --eyemap inside the repository 1. G3, G7, G10 AND GC1 WENT 0 RED
@@ -410,6 +415,38 @@ console.log("\n16. PART 65: THE CELL'S GEOMETRY FROM THE CONNECTOME, IN CALIBRAT
     ok("!! the write: refuses unless the recomputed right fit is Part 48's; columns through that fit and the map; the two variants (sqrt 2, RMS) through cellOptionsWith; Part 50's placement (held by its source)",
         /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit/.test(src) && /C\.directionAt\(map, C\.mapPoint\(A\.T, C\.conv\(A, \[x, y\]\)\)\)/.test(src) && /\[\["sqrt2", model\.radius\], \["rms", model\.radiusRms\]\]/.test(src)
         && /P\.cellOptionsWith\(\{ offset: model\.offset, radius \}\)/.test(src) && /const placed = P\.placeCellsCalibrated\(cal\), variants = \[\];/.test(src));
+}
+console.log("\n17. PART 67: THE INHIBITORY TERRITORY FROM THE CONNECTOME");
+{
+    ok("!! as registered: the radially opposing LPi are LPi12, LPi21, LPi34 and LPi43; field = sqrt(2) x RMS; the window's 44.5; the fly's 46.3 within 5", holds(() => J(P.TERR67.opposing) === J(["LPi12", "LPi21", "LPi34", "LPi43"]) && P.TERR67.fieldRule === Math.SQRT2
+        && P.TERR67.window === 44.5 && P.TERR67.fly === 46.3 && P.TERR67.near === 5));
+    const D = Math.PI / 180, dirOf = (x, y) => { const az = 2 * x * D, el = 2 * y * D; return { dir: [Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), Math.sin(el)], inside: Math.abs(x) < 9 }; };
+    const own = [[1, 0, 0, 50]], byId = { 1: { counts: [[4, 5, 0, 10]] }, 2: { counts: [[3, 0, 10, 100]] }, 3: { counts: [[2, 20, 0, 7]] }, 4: { counts: [] } };
+    const parts = [{ lpi: 1, type: "LPi43", w: 3 }, { lpi: 2, type: "LPi34", w: 1 }, { lpi: 3, type: "LPi2c", w: 5 }, { lpi: 4, type: "LPi12", w: 9 }, { lpi: 99, type: "LPi21", w: 9 }];
+    const fo = P.territoryField(own, parts, byId, dirOf, P.TERR67.opposing), fa = P.territoryField(own, parts, byId, dirOf, null);
+    ok("!! one cell: partners 3:1 by synapses at 10 and 20 degrees give RMS sqrt((3 x 100 + 1 x 400) / 4) = 13.23, field 18.71; a partner with ten times the sites but weight 1 counts as weight 1; one with no sites, or not in the data, is left out",
+        holds(() => near(fo.rms, Math.sqrt(175), 0.05) && near(fo.field, Math.SQRT2 * fo.rms, 1e-12) && fo.partners === 2 && near(fo.weight, 4, 1e-12) && J(fo.byType) === J({ LPi43: 3, LPi34: 1 })), J(fo));
+    ok("!! the type filter: the opposing set leaves LPi2c out, the all-LPi set takes it in (weight 5 at 40 degrees raises the RMS); its sites outside the map are counted", holds(() => fa.partners === 3 && fa.rms > fo.rms
+        && near(fa.rms, Math.sqrt((300 + 400 + 5 * 1600) / 9), 0.1) && fa.outsideSites === 7 && fo.outsideSites === 0), J({ rms: fa.rms, out: fa.outsideSites }));
+    ok("!! no qualifying partner gives null; a cell without its own sites is refused by name", P.territoryField(own, [{ lpi: 3, type: "LPi2c", w: 5 }], byId, dirOf, P.TERR67.opposing) === null
+        && /no sites of its own/.test((() => { try { P.territoryField([], parts, byId, dirOf); return ""; } catch (e) { return e.message; } })()));
+    const mt = P.modelTerritory([{ field: 10 }, { field: 30 }, null, { field: 20 }]), mc = P.modelTerritory([{ field: 50 }]), ms = P.modelTerritory([{ field: 10 }, { field: 60 }, { field: 20 }]);
+    ok("!! the model's field: the MEDIAN over cells (20 of 10, 20, 30; and 20, not the mean 30, of 10, 20, 60), nulls left out and counted, the 10th and 90th percentiles; a median over 44.5 flagged as cut by the window; no field at all refused", holds(() => mt.field === 20 && mt.cells === 3 && mt.left === 1
+        && mt.p10 === 10 && mt.p90 === 30 && mt.cut === false && mc.cut === true && ms.field === 20) && /no cell with a field/.test((() => { try { P.modelTerritory([null]); return ""; } catch (e) { return e.message; } })()));
+    ok("!! the reading: 41.3 and 51.3 GIVE THE FLY'S SIZE, 41.29 DOES NOT; no theta* DOES NOT", P.readTerritory67({ a: -1, thetaStar: 41.3 }) === "THE TERRITORY GIVES THE FLY'S SIZE" && P.readTerritory67({ a: -1, thetaStar: 51.3 }) === "THE TERRITORY GIVES THE FLY'S SIZE"
+        && P.readTerritory67({ a: -1, thetaStar: 41.29 }) === "IT DOES NOT" && /^IT DOES NOT/.test(P.readTerritory67({ a: 1, thetaStar: null })));
+    const LP = JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "lplc2-lpi-inputs.json"), "utf8"));
+    ok("!! THE DATA as fetched: the 91 right LPLC2; 2,284 LPLC2-LPi pairs; 299 LPi cells, the four opposing types among them; 689,944 sites, every one placed; every partner's LPi in the site list",
+        J(LP.lplc2) === J(DATA.cells.filter((c) => c.type === "LPLC2" && c.side === "R").map((c) => c.bodyId).sort((a, b) => a - b)) && LP.partners.length === 2284 && LP.lpi.length === 299
+        && P.TERR67.opposing.every((t) => LP.lpi.some((c) => c.type === t)) && LP.tally.sites === 689944 && LP.tally.placed === 689944 && LP.partners.every(([, j]) => LP.lpi.some((c) => c.bodyId === j)), J(LP.tally));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationTerritoryRun.json"));
+    const dry = run("--calibrated", "--territory"), lone = run("--territory"), noMap = run("--calibrated", "--territory", "--write"), inRepo = run("--calibrated", "--territory", "--write", "--eyemap", path.join("vendor", "male-cns", "eye-lattice-landmarks.json")), rd = run("--calibrated", "--territory", "--read");
+    ok("!! --calibrated --territory: the dry run names its file and the opposing types; --territory alone refused; --write without --eyemap, or with one inside this repository, refused", dry.status === 0 && /lplc2PopulationTerritoryRun\.json/.test(dry.stdout) && /LPi12, LPi21, LPi34, LPi43/.test(dry.stdout)
+        && lone.status === 2 && noMap.status === 2 && /needs --eyemap/.test(noMap.stderr) && inRepo.status === 2 && /inside this repository/.test(inRepo.stderr));
+    ok(has ? "!! --territory --read prints both readings" : "!! --territory --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, the radially opposing field\)/.test(rd.stdout) && /READING \(against the fly, the radially opposing field\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write: refuses unless the recomputed right fit is Part 48's; Part 66's committed offset and radius with each measured field; the opposing set and the all-LPi set (held by its source)",
+        /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit \(territory\)/.test(src)
+        && /P\.cellOptionsWith\(\{ offset: geo\.offset, radius: geo\.radius, field: model\.field \}\)/.test(src) && /\[\["opposing", T7\.opposing\], \["all", null\]\]/.test(src) && /geoIn = path\.join\(ENG, "brain", "lplc2PopulationGeometryRun\.json"\)/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
