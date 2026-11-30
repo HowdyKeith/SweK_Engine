@@ -1,0 +1,3 @@
+[rig] 2026-11-30T15:28:19.830Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H84
+[rig] plan H84: already finished (skipped)
+[rig] 2026-11-30T15:28:19.881Z done. Timings: brain/rig-results/rig-timings.jsonl
