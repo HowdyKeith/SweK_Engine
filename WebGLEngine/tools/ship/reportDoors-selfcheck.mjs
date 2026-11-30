@@ -73,7 +73,7 @@ import { gateReport } from "./gateReport.mjs";
 import { population, cachePopulation, classify, contractOf, FORMATTERS, STRICT_FORMATTERS, TOLERANT_FORMATTERS, NEVER_CALL,
          RETURNS_BARE_BECAUSE, CHEAP_STATES, CHEAP_STATES_WITH_SECONDS,
          CALL_COST_V4459 as COST, NO_GATE_ALL as NOGATE, NO_GATE_V4458, NO_GATE_V4531, NO_GATE_V4565,
-         NO_GATE_V4540, NO_GATE_V4587, NO_GATE_V4778, NO_GATE_V4898, GATED_ELSEWHERE, UNGATED_ANYWHERE_V4565,
+         NO_GATE_V4540, NO_GATE_V4587, NO_GATE_V4778, NO_GATE_V4898, NO_GATE_20261130, GATED_ELSEWHERE, UNGATED_ANYWHERE_V4565,
          reportLines as doorsReport } from "./reportDoors.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -296,6 +296,11 @@ console.log("\n6. who provides the convention and cannot check it");
        `${ungated.join(", ") || "(none)"}. The other ${noGate.length - ungated.length} are gated from ` +
        "tools/ship/ -- a fact about where this tree puts gates, not about coverage, and the row below " +
        "ratcheted on it for as long as nobody could tell the two apart.");
+    // 2026-11-30 -- NO_GATE_20261130 by name: the two model pickers, each without a sibling gate, each declared gated from the page gate that drives its form, each in the union.
+    // SABOTAGED 2026-11-30 on a backup copy of reportDoors.mjs, restored: U1 the plane picker's GATED_ELSEWHERE line dropped -> 2 red (this row, NO GATE ANYWHERE); U2 a third member with a sibling gate -> 2 red (this row, the union).
+    ok("NO_GATE_20261130 names the two model pickers: each without a gate beside it, in the union, and declared in GATED_ELSEWHERE (gated, not debt)",
+       NO_GATE_20261130.length === 2 && NO_GATE_20261130.every((m) => noGate.includes(m) && NOGATE.includes(m) && GATED_ELSEWHERE[m] !== undefined && !ungated.includes(m)),
+       NO_GATE_20261130.map((m) => m + " <- " + GATED_ELSEWHERE[m]).join("; "));
     ok("!! a module gated from ANOTHER name is declared in GATED_ELSEWHERE, and the gate it names exists and names the module (v4898)",
        Object.entries(GATED_ELSEWHERE).every(([mod, gate]) => fs.existsSync(path.join(ENG, gate)) && fs.readFileSync(path.join(ENG, gate), "utf8").includes(path.basename(mod)) &&
            rows.find((r) => r.rel === mod)?.gateAnywhere === true),

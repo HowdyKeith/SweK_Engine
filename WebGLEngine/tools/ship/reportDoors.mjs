@@ -570,6 +570,10 @@ export const GATED_ELSEWHERE = Object.freeze({
     "tools/ship/subEstimatorStudyV5.mjs": "tools/subReservoirV5-selfcheck.mjs",
     // v4922 -- the v6 study library, imported (by its default path, behind the sabotage hook) by tools/subReservoirV6-selfcheck.mjs.
     "tools/ship/subEstimatorStudyV6.mjs": "tools/subReservoirV6-selfcheck.mjs",
+    // 2026-11-30 -- the downloaded-model pickers of this line's dogfight and space-battleship rounds: DOM panels, each driven THROUGH ITS FORM in headless Chromium by the page gate that names it
+    // (an assignment made in the form, persisted, and drawn), which carries the page's name rather than the panel's. bomberModels-selfcheck drives planeModelsPanel too.
+    "render/planeModelsPanel.mjs": "tools/ship/dogfightModels-selfcheck.mjs",
+    "render/shipModelsPanel.mjs": "tools/ship/battleship3dModels-selfcheck.mjs",
 });
 /** v4901 -- the two study libraries of the merged rung 4a line (tools/ship/subEstimatorStudy.mjs and subEstimatorStudyV3.mjs): gated from tools/subHeadingEstimator-selfcheck.mjs and tools/subReservoirV3-selfcheck.mjs, which carry other names (see GATED_ELSEWHERE). */
 export const NO_GATE_V4901 = Object.freeze([
@@ -585,9 +589,14 @@ export const NO_GATE_V4905 = Object.freeze([
 export const NO_GATE_V4922 = Object.freeze([
     "tools/ship/subEstimatorStudyV6.mjs",
 ]);
+/** 2026-11-30 -- the two model pickers, gated from the page gates that drive their forms (see GATED_ELSEWHERE). */
+export const NO_GATE_20261130 = Object.freeze([
+    "render/planeModelsPanel.mjs",
+    "render/shipModelsPanel.mjs",
+]);
 export const NO_GATE_ALL = Object.freeze([...new Set(
     [...NO_GATE_V4458, ...NO_GATE_V4531, ...NO_GATE_V4565, ...NO_GATE_V4540, ...NO_GATE_V4587,
-     ...NO_GATE_V4778, ...NO_GATE_V4898, ...NO_GATE_V4901, ...NO_GATE_V4905, ...NO_GATE_V4922])].sort());
+     ...NO_GATE_V4778, ...NO_GATE_V4898, ...NO_GATE_V4901, ...NO_GATE_V4905, ...NO_GATE_V4922, ...NO_GATE_20261130])].sort());
 
 /** This module's own front door -- it is a member of the population it counts. */
 export function reportLines() {

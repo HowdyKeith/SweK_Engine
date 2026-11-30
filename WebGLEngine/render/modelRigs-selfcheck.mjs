@@ -1,4 +1,5 @@
 // WebGLEngine/render/modelRigs-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): F1 findKnown case-sensitive 1 | F2 the name answered as the url 1 | F3 a null entry read 1.
 //
 // Run: node render/modelRigs-selfcheck.mjs      (~0.1 s)
 //
@@ -49,5 +50,10 @@ ok("!! the suggested model's 913,297 triangles are ok under the capital budget a
 ok("!! the sub's budget is unchanged and budgetFor with it IS triangleBudget", J(C.TRIANGLES) === J({ ok: 150000, warn: 500000 }) && [0, 150000, 150001, 500000, 500001, -1, 2.5].every((k) => J(P.budgetFor(k)) === J(C.triangleBudget(k))));
 ok("a count that is not a whole number is refused under the capital budget too", P.budgetFor(-1, P.CAPITAL_TRIANGLES).level === "refuse" && P.budgetFor(1.5, P.CAPITAL_TRIANGLES).level === "refuse");
 ok("reportLines names the rig and says it carries no model content", /Yamato 2205 by DJ-CheeF/.test(R.reportLines()[0]) && /no model content/.test(R.reportLines()[0]));
+{   // 2026-11-30 (definitionGates): findKnown by name
+    const file = R.RIGS[0].file, hit = R.findKnown([{ name: "other.glb", url: "/a" }, { name: file.toUpperCase(), url: "/lib/y.glb" }]);
+    ok("findKnown: a library asset named as a rig's known file in any letter case is that rig's, with the asset's url and name; none, a non-list and a nameless entry are null",
+        holds(() => hit.rig === R.RIGS[0] && hit.url === "/lib/y.glb" && hit.name === file.toUpperCase() && R.findKnown([{ name: "other.glb", url: "/a" }]) === null && R.findKnown(null) === null && R.findKnown([{ url: "/x" }, null]) === null), JSON.stringify(hit && { url: hit.url, name: hit.name }));
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/glbNodes-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): G1 the matrix not transposed 3 | G2 the y column scaled by sx 1 | G3 tx and ty swapped 3 | G4 the rotation's sign 3.
 //
 // Run: node tools/ship/glbNodes-selfcheck.mjs      (~0.5 s)
 //
@@ -96,6 +97,12 @@ console.log("\n5. THE COMMAND");
         holds(() => !/^export\s/m.test(src) && usage.status === 0 && /glbNodesCmd/.test(usage.stdout) && unk.status === 2 && none.status === 2 && br.status === 1 && /NOT READ/.test(br.stdout) && rep.status === 0 && /MATCHES yamato-2205-djcheef/.test(rep.stdout) && js.status === 0 && parsed && parsed.triangles === r.triangles && parsed.nodes.length === r.nodes.length),
         J({ usage: usage.status, unk: unk.status, none: none.status, bad: br.status, rep: rep.status, js: js.status }));
     fs.rmSync(dir, { recursive: true, force: true });
+}
+{   // 2026-11-30 (definitionGates): localMatrix by name
+    const c = Math.SQRT1_2, T = G.localMatrix({ translation: [1, 2, 3], rotation: [0, 0, c, c], scale: [2, 1, 1] }), near = (A, B) => A.length === 16 && A.every((v, i) => Math.abs(v - B[i]) < 1e-12);
+    const cm = Array.from({ length: 16 }, (_, i) => i), Mm = G.localMatrix({ matrix: cm, translation: [9, 9, 9] });
+    ok("localMatrix: T * R * S row-major (a quarter turn about z with x scaled by 2 sends x to 2y; the translation in the last column), identity when bare, and a glTF matrix transposed from column-major with the TRS ignored",
+        holds(() => near(T, [0, -1, 0, 1, 2, 0, 0, 2, 0, 0, 1, 3, 0, 0, 0, 1]) && near(G.localMatrix({}), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) && Mm[1] === 4 && Mm[4] === 1 && Mm[3] === 12 && Mm[12] === 3), JSON.stringify(T.map((v) => +v.toFixed(6))));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

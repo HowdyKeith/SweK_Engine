@@ -1,4 +1,5 @@
 // WebGLEngine/render/shipModelsCore-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): S1 DRAFT_MAX 0.5 3 | S2 DRAFT_MAX itself refused 2 | S3 DEFAULT_CLASS renamed 5 | S4 an unknown ship keeping its name 2.
 //
 // Run: node render/shipModelsCore-selfcheck.mjs      (~0.1 s)
 //
@@ -84,6 +85,10 @@ console.log("\n5. THE PAGE'S NUMBERS");
     ok("!! battleship3d.html's CFG.CELL is the module's CELL (3) and its FLEET_DEF is the module's classes and lengths, in order", cell === S.CELL && J(defs) === J(S.SHIP_CLASSES.map((k) => [k, S.SHIP_LENGTHS[k]])), J({ cell, defs }));
     ok("!! the page's procedural keel is the module's KEEL_Y: the lower box is 0.5 tall at y 0 (its bottom -0.25), and its length is CELL x 0.98", /const lower=sbox\(L,0\.5,W,[^)]*\); lower\.position\.y=0;/.test(page) && /L=CFG\.CELL\*0\.98/.test(page) && S.KEEL_Y === -0.25 && S.LENGTH_FRACTION === 0.98);
     ok("reportLines names the frame and the cut", /nose -X/.test(S.reportLines()[0]) && /cut by centroid/.test(S.reportLines()[0]));
+}
+{   // 2026-11-30 (definitionGates): DEFAULT_CLASS and DRAFT_MAX by name
+    ok("DEFAULT_CLASS is \"default\": the last model class, and the class of any ship not one of the four", holds(() => S.DEFAULT_CLASS === "default" && S.SHIP_MODEL_CLASSES.at(-1) === S.DEFAULT_CLASS && S.shipModelClass("SUBMARINE") === S.DEFAULT_CLASS && S.shipModelClass("CRUISER") === "CRUISER"));
+    ok("DRAFT_MAX is 0.6 and readDraft's upper line: DRAFT_MAX itself is kept, a hair over is refused", holds(() => S.DRAFT_MAX === 0.6 && S.readDraft(S.DRAFT_MAX) === S.DRAFT_MAX && S.readDraft(S.DRAFT_MAX + 1e-9) === null && S.readDraft(String(S.DRAFT_MAX)) === S.DRAFT_MAX));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

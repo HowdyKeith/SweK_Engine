@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/rockNavStrongStudy-selfcheck.mjs -- the gate of tools/ship/rockNavStrongStudy.mjs and its command (rock nav ROUND G, brain/ROCK_NAV_WIP.md)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): R1 scenariosOf kind-major 1 | R2 a survey seed in DEV 1 | R3 HURTS only under both 2 | R4 HELPS under either 2.
 //
 // Flies only gate seeds (space seeds 1-50). SABOTAGED 2026-11-29, each on a backup copy, restored after (red rows by name):
 //   G1 L12 at 15: 1 red (1). G2 the cap never applied: 1 red (2). G3 L flown without the lane: 1 red (3). G4 the gunners not passed (every arm under the default regular): FIRST PASS 0 red (the gate's
@@ -69,6 +70,17 @@ row("7 THE COMMAND: export-free; HELD refused before DEV passes; an unknown opti
 });
 row("8 reportLines NAMES THE SETS", () => { const l = S.reportLines().join(" "); return l.includes(String(S.HELD_SEEDS[0])) && l.includes(String(S.HELD_SEEDS.at(-1))); });
 
+// 2026-11-30 (definitionGates): scenariosOf, answerOf and SPENT by name
+row("9 scenariosOf: every seed with every kind, seed-major; SPENT's survey seeds are outside DEV and HELD", () => {
+    const sc = S.scenariosOf([7, 8]), K = sc.length / 2;
+    return { ok: K >= 1 && sc.length === 2 * K && sc.slice(0, K).every((x) => x.seed === 7) && sc.slice(K).every((x) => x.seed === 8) && new Set(sc.slice(0, K).map((x) => x.kind)).size === K && JSON.stringify(sc.slice(0, K).map((x) => x.kind)) === JSON.stringify(sc.slice(K).map((x) => x.kind))
+        && S.SPENT.survey.length === 2 && S.SPENT.survey.every((x) => !S.DEV_SEEDS.includes(x) && !S.HELD_SEEDS.includes(x)) && Object.isFrozen(S.SPENT), detail: JSON.stringify(sc) };
+});
+row("10 answerOf: HURTS if L is better under either preset, HELPS if the arm is better under both, otherwise NOT SHOWN", () => {
+    const v = (a, b) => ({ ace: { verdict: a }, perfect: { verdict: b } });
+    return S.answerOf(v("L BETTER", "L12 BETTER"), "L12") === "HURTS" && S.answerOf(v("L12 BETTER", "L BETTER"), "L12") === "HURTS" && S.answerOf(v("L12 BETTER", "L12 BETTER"), "L12") === "HELPS"
+        && S.answerOf(v("L12 BETTER", "NO DIFFERENCE"), "L12") === "NOT SHOWN" && S.answerOf(v("L12 BETTER", "L12 BETTER"), "L20") === "NOT SHOWN";
+});
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;
 console.log(`[rockNavStrongStudy-selfcheck] ${red ? red + " of " + rows.length + " checks FAIL" : "all " + rows.length + " checks pass"}`);

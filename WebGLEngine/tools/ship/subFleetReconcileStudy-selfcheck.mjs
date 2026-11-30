@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/subFleetReconcileStudy-selfcheck.mjs -- the gate of tools/ship/subFleetReconcileStudy.mjs, its command and the `main-fleet` arm it gave brain/subFleetNav.mjs (FOLLOW-UP 17 of
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): Q1 flySet arm-major 1 | Q2 SIZES its own copy 1 | Q3 SIZES 4 only 1.
 // brain/SUB_FIELD_NAV_WIP.md). Flies only seeds outside the round's sets (HELD12's seed 1201 as a replay of its record; HELD12's DEV seed 1).
 // SABOTAGED 2026-11-29, each alone on a backup copy and restored (red rows by name): E1 main-fleet with avoidFleet off 1 (3) | E2 main-fleet never given the others 1 (3) | E3 main-fleet added to FLEET_ARMS 1 (1)
 //   | E5 same-run ignoring sea hits 1 (4) | E6 the 90 % line at 80 2 (1, 4) | E7 the pooled arrivals unchecked 1 (4) | E8 the lost check dropped 1 (5) | E9 the start check dropped 1 (5) | E11 HELD17 shifted 2 (1, 7).
@@ -23,10 +24,13 @@ row("1 THE SETS: HELD17 16401-16430, DEV 16501-16505, disjoint and outside serie
     const all = [...R.HELD17, ...R.DEV17], used = new Set(Object.values(F.SETS).flat());
     return R.HELD17.length === 30 && R.HELD17[0] === 16401 && R.DEV17.length === 5 && new Set(all).size === all.length && all.every((s) => !used.has(s)) && J(R.ARMS) === J(["any+predict", "fleet", "main-fleet"]) && R.SAME_MIN === 0.9 && R.POOL_TOL === 0.1 && J(F.FLEET_ARMS) === J(["any+predict", "fleet"]);
 });
-const rec = fs.readFileSync(path.join(ENG, "brain", "subFleetHeld12.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((r) => r.seed === 1201 && r.n === 4);
-row("2 !! THE REGISTERED ARMS FLY AS BEFORE: HELD12 seed 1201 at 4 subs replays its record, reference and fleet arm, to the digit", () => {
-    const a = R.flyOne(1201, 4, "any+predict"), b = R.flyOne(1201, 4, "fleet"), ra = rec.find((r) => r.arm === "any+predict"), rb = rec.find((r) => r.arm === "fleet");
-    return { ok: J(pick(a)) === J(pick(ra)) && J(pick(b)) === J(pick(rb)), detail: J({ ref: pick(a), fleet: pick(b) }) };
+const rec = fs.readFileSync(path.join(ENG, "brain", "subFleetHeld12.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((r) => r.seed === 1201);
+// 2026-11-30 (definitionGates): flown through flySet, which names it and SIZES, and replays the record at BOTH sizes (it held only 4 subs before)
+const set1201 = (() => { try { return R.flySet([1201]); } catch (e) { console.log(`    (flySet threw: ${e.message})`); return []; } })();   // a throw is row 2 red, not a dead gate
+row("2 !! THE REGISTERED ARMS FLY AS BEFORE: flySet flies HELD12 seed 1201 at each of SIZES (4 and 8, series B's) with the three arms in order, and its reference and fleet arms replay the record at both sizes, to the digit", () => {
+    const order = set1201.map((r) => `${r.n} ${r.arm}`), want = R.SIZES.flatMap((n) => R.ARMS.map((a) => `${n} ${a}`));
+    const same = R.SIZES.every((n) => ["any+predict", "fleet"].every((a) => { const f = set1201.find((r) => r.n === n && r.arm === a), w = rec.find((r) => r.n === n && r.arm === a); return f && w && J(pick(f)) === J(pick(w)); }));
+    return { ok: R.SIZES === F.SIZES && J(R.SIZES) === "[4,8]" && J(order) === J(want) && set1201.every((r) => r.seed === 1201) && same, detail: J({ order, ref4: pick(set1201[0]) }) };
 });
 const m1 = R.flyOne(1, 4, "main-fleet"), r1 = R.flyOne(1, 4, "any+predict");
 row("3 !! main-fleet IS MAIN'S NAVIGATOR WITH THE FLEET SEEN: accepted by name (an unknown arm refused); it flies differently from the reference on the same sea (the others reach its plan)", () => {

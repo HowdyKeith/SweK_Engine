@@ -138,4 +138,6 @@ ok("!! a url that does not load leaves the jets drawn (their parts shown) and th
 console.log("\n6. CLEAR");
 ok("!! Clear on the jet and the trainer puts both kinds back: drawn, their parts shown, and the picker says no model is in use", J(r.clear.jet) === J(["procedural", "procedural"]) && J(r.clear.trBefore) === J(["model", "model"]) && J(r.clear.tr) === J(["procedural", "procedural"]) && r.clear.shown.every(Boolean) && /no model assigned/.test(r.clear.attr), J(r.clear));
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
-process.exit(fails ? 1 : 0);
+// 2026-11-30 (wasmDoors) -- the verdict travels through exitCode, not process.exit(): this gate compiles wasm (the Draco encoder, building its test model) and a process.exit()
+// after a compile is the teardown crash shape. Measured under the hook before (exit after wasm) and after; the two bail-outs above (SKIP, and the page not booting) stay and are counted in DOORS_AT_V4840.
+process.exitCode = fails ? 1 : 0;

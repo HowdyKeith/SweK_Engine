@@ -1,4 +1,5 @@
 // WebGLEngine/render/planeModelsCore-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): P1 the capital ok line at 900,000 1 | P2 warn below its line 1 | P3 the default budget not handed to triangleBudget 0 FIRST (the row compared in the refuse band only), 1 after | P4 a fractional count allowed 1 | P5 DEFAULT_CLASS renamed 4 | P6 SPAN_MIN a tenth 2.
 //
 // Run: node render/planeModelsCore-selfcheck.mjs      (~0.1 s)
 //
@@ -83,6 +84,17 @@ console.log("\n5. THE HULLS");
     const same = (a, b) => !!a && [0, 1, 2].every((i) => Math.abs(a.min[i] - b.min[i]) < 1e-3 && Math.abs(a.max[i] - b.max[i]) < 1e-3);
     ok("!! HULLS is what three.js measures on the page's own drawn hulls (the hull parts, the prop disc not counted), to a millimetre", same(tb, P.HULLS.trainer) && same(jb, P.HULLS.jet), err || J({ tb, jb }));
     ok("reportLines names the frame and the fit", /up \+Z/.test(P.reportLines()[0]) && /length along the nose/.test(P.reportLines()[0]));
+}
+{   // 2026-11-30 (definitionGates): budgetFor, DEFAULT_CLASS, SPAN_MIN and CAPITAL_TRIANGLES by name
+    const C = P.CAPITAL_TRIANGLES;
+    ok("CAPITAL_TRIANGLES is the capital page's own budget, 1,000,000 ok and 2,000,000 warn, frozen; budgetFor reads it ok, warn and refuse at its lines, refuses a non-whole count, and with no budget answers triangleBudget in all three bands (its warn names the ten boats: a first draft compared only in the refuse band, where the two read alike, and P3 went 0 red)",
+        holds(() => C.ok === 1000000 && C.warn === 2000000 && Object.isFrozen(C) && P.budgetFor(913297, C).level === "ok" && P.budgetFor(C.ok, C).level === "ok" && P.budgetFor(C.ok + 1, C).level === "warn"
+            && P.budgetFor(C.warn, C).level === "warn" && P.budgetFor(C.warn + 1, C).level === "refuse" && P.budgetFor(1.5, C).level === "refuse" && [100000, 300000, 913297].every((k) => JSON.stringify(P.budgetFor(k)) === JSON.stringify(P.triangleBudget(k)))));
+    const st = mockStorage(), s = P.makePlaneModelStore(st); s.set(P.DEFAULT_CLASS, { url: "/m/any.glb", licence: "CC0-1.0" });
+    ok("DEFAULT_CLASS is \"default\", the last of the store's classes, and the entry every kind without its own resolves to", holds(() => P.DEFAULT_CLASS === "default" && s.classes.at(-1) === P.DEFAULT_CLASS && s.resolve("jet").url === "/m/any.glb" && s.resolve("trainer").url === "/m/any.glb"));
+    const Mx = P.planeOrientation({}), thin = { min: [0, 0, 0], max: [10, 1, 1.5] };
+    ok("SPAN_MIN is the fifth the span warning names, and the default spanMin: passing it gives the default's warnings, a lower one none", holds(() => P.SPAN_MIN === 0.2 && JSON.stringify(P.fitPlane(thin, Mx, "trainer", { spanMin: P.SPAN_MIN }).warnings) === JSON.stringify(P.fitPlane(thin, Mx, "trainer").warnings)
+        && P.fitPlane(thin, Mx, "trainer").warnings.some((w) => /under a fifth/.test(w)) && P.fitPlane(thin, Mx, "trainer", { spanMin: 0.01 }).warnings.length === 0));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

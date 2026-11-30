@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/subDepthReconcileStudy-selfcheck.mjs -- the gate of tools/ship/subDepthReconcileStudy.mjs, its command and the two default-off options it gave brain/subTerrain3dNav.mjs (FOLLOW-UP 16 of
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): D1 DEEP 900 2 | D2 SPACING_MIN 120 1 | D3 the spacing check 5 slack 1.
 // brain/SUB_FIELD_NAV_WIP.md). Flies only seeds outside the round's sets (main's old DEV seeds 1-2, series B's HELD11 seed 1101 as a replay of its record).
 // SABOTAGED 2026-11-29, each alone on a backup copy and restored (red rows by name): D1 the floor function ignored 1 (5) | D2 the scenario ignored | D3 the kind always hard-islands 1 (4) | D4 mainFloor counts
 //   keel walls 2 (3, 4) | D5 series B on main's world without main's floor | D6 main's arm on series B's world without the seabed 1 (5) | D7 the bar 30 1 (1) | D8 the gain test inverted 1 (6) | D9 Q2's ratio
@@ -79,6 +80,12 @@ row("9 THE COMMAND: export-free; HELD refused before DEV passes; an unknown opti
 });
 row("10 reportLines names the sets", () => { const l = R.reportLines().join(" "); return l.includes("16001") && l.includes("16101") && l.includes("FOLLOW-UP 16"); });
 
+// 2026-11-30 (definitionGates): DEEP and SPACING_MIN by name
+row("11 DEEP is main's open floor, 1000 m, read by mainFloor outside every ridge; SPACING_MIN is the registered 130 m between the walls of `both`, and checksOf refuses a pair closer than it", () => {
+    const f = R.mainFloor({ walls: [{ type: "ridge", x0: 0, x1: 10, crest: 50 }, { type: "keel", x0: 20, x1: 30 }] });
+    let refusal = null; try { const sc = { kind: "both", seed: 1, walls: [{ type: "keel", x0: 0, x1: 10, top: 40, bottom: 80 }, { type: "ridge", x0: 10 + R.SPACING_MIN - 1, x1: 200, crest: 90 }] }; refusal = R.checksOf([sc], [], []).failures.find((x) => /apart/.test(x)) || null; } catch (e) { refusal = "threw: " + e.message; }
+    return { ok: R.DEEP === 1000 && f(5) === 50 && f(25) === R.DEEP && f(-1) === R.DEEP && R.SPACING_MIN === 130 && typeof refusal === "string" && !refusal.startsWith("threw"), detail: String(refusal) };
+});
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;
 console.log(`[subDepthReconcileStudy-selfcheck] ${red ? red + " of " + rows.length + " checks FAIL" : "all " + rows.length + " checks pass"}`);

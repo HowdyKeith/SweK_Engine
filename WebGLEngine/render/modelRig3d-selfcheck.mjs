@@ -1,4 +1,5 @@
 // WebGLEngine/render/modelRig3d-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): W1 reportLines reworded 1.
 //
 // Run: node render/modelRig3d-selfcheck.mjs      (~0.3 s, the real three.js in node, no browser)
 //
@@ -157,5 +158,9 @@ try {
     ok("a group that wears no model is refused", /wears no model/.test(t2));
     }
 } catch (e) { ok("the section ran to its end (a throw is a red row, not a dead gate)", false, "threw: " + e.message); }
+{   // 2026-11-30 (definitionGates): reportLines by name
+    let lines = null; try { lines = RG.reportLines(); } catch (e) { lines = null; }
+    ok("reportLines: one or more lines, each a string, the first saying what the module applies", Array.isArray(lines) && lines.length > 0 && lines.every((l) => typeof l === "string") && /^\[modelRig3d\] a parts map applied/.test(lines[0]), lines && lines[0]);
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

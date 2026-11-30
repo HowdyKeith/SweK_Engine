@@ -1,4 +1,5 @@
 // WebGLEngine/brain/lplc2Subunits-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). Run: node brain/lplc2Subunits-selfcheck.mjs
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): N1 isoScore's dh and dv swapped 1 | N2 the diamond's distance without root 2 2 | N3 a third pairing kind 2.
 //
 // THE GATE OF brain/lplc2Subunits.mjs (brain/FLY_RETINOTOPY_RF_WIP.md Part 5, registered before the module): the constants as registered, the stimuli's geometry as Part 4 reads the text (and Part 5 assumes
 // where only the figure gives it), the subunit rule on HAND-MADE motion maps, the peak window and the predictions on fixtures. It runs NO registered stimulus through the model: the round is run once, by
@@ -629,6 +630,17 @@ guarded("section 22", () => {
     ok("!! respond hands the pairing to the cell: on 210 frames of the looming disc the two pairings' traces differ, their excitation (dTrace) is the same, and the centre pairing inhibits the disc less than the index pairing does",
         J(rC.dTrace) === J(rI.dTrace) && J(rC.trace) !== J(rI.trace) && rC.iTrace.reduce((a, b) => a + b, 0) < rI.iTrace.reduce((a, b) => a + b, 0) && rN.iTrace.reduce((a, b) => a + b, 0) < rC.iTrace.reduce((a, b) => a + b, 0),
         J({ centre: rC.iTrace.reduce((a, b) => a + b, 0).toPrecision(4), index: rI.iTrace.reduce((a, b) => a + b, 0).toPrecision(4), none: rN.iTrace.reduce((a, b) => a + b, 0).toPrecision(4) }));
+});
+
+sec("23. 2026-11-30 (definitionGates): isoScore and PAIRING_KINDS, each by name");
+guarded("section 23", () => {
+    const e0 = L.isoScore("edge", 0), e90 = L.isoScore("edge", 90);
+    ok("isoScore: the edge at 0 degrees is all |dh| and at 90 all |dv|, the same score over the same frames (the grid's quarter turn), and the score is the field energy",
+        e0.score > 0 && e0.dv === 0 && e90.dh === 0 && e0.dh === e0.score && e90.dv === e90.score && Math.abs(e0.score - e90.score) / e0.score < 1e-12 && e0.frames === e90.frames && e0.frames > 0, J({ e0, e90 }));
+    const K = L.PAIRING_KINDS, d = K.disc.normal(3, 4), q = K.diamond.normal(-2, 3);
+    ok("PAIRING_KINDS: the disc and the diamond only, frozen; the disc's distance and normal Euclidean, the diamond's the L1 distance over root 2 with the diagonal unit normal",
+        J(Object.keys(K)) === J(["disc", "diamond"]) && Object.isFrozen(K) && K.disc.dist(3, 4) === 5 && Math.abs(d[0] - 0.6) < 1e-15 && Math.abs(d[1] - 0.8) < 1e-15
+        && Math.abs(K.diamond.dist(1, -1) - Math.SQRT2) < 1e-15 && Math.abs(q[0] + Math.SQRT1_2) < 1e-15 && Math.abs(q[1] - Math.SQRT1_2) < 1e-15, J({ d, q }));
 });
 
 finished = true;

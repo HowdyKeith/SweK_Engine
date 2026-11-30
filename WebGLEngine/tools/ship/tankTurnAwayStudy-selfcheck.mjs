@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/tankTurnAwayStudy-selfcheck.mjs -- the gate of tools/ship/tankTurnAwayStudy.mjs and its command (FOLLOW-UP 19 of brain/SUB_FIELD_NAV_WIP.md). Flies only a DEV sea (3), never HELD19.
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): K1 rec's arm inverted 2 | K2 rec's lost from hits 1.
 //
 //   1  THE SETS      HELD19 tank seas 19001-19060, DEV 1-12, the arm any+predict, the two arms off and on, alpha 0.05, the guard 0.9, the verdict words word for word
 //   2  THE READING   readQ on fixtures: fewer contacts is a win, more a loss, equal a tie (not counted); pairing by seed only; the registered bar either way; nothing paired NOT WEIGHED
@@ -84,5 +85,9 @@ console.log("\n6. THE COMMAND");
     fs.rmSync(dir, { recursive: true, force: true });
 }
 ok("reportLines names the sets", holds(() => S.reportLines().join(" ").includes("19001") && S.reportLines().join(" ").includes("FOLLOW-UP 19")));
+{   // 2026-11-30 (definitionGates): rec by name
+    const full = { turnAway: true, seed: 4, arrivals: 2, hits: 1, travel: 300, lost: 0, ticks: 9, fires: 1, turns: 2, stuck: 0, extra: 7 }, on = S.rec(full), off = S.rec({ ...full, turnAway: false });
+    ok("rec names the arm from turnAway (on, off) and keeps exactly the fields a row is read by", holds(() => on.arm === "on" && off.arm === "off" && JSON.stringify(Object.keys(on)) === JSON.stringify(["arm", "seed", "arrivals", "hits", "travel", "lost", "ticks", "fires", "turns", "stuck"]) && Object.keys(on).slice(1).every((k) => on[k] === full[k])));
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

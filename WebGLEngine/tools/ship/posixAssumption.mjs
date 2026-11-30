@@ -320,7 +320,12 @@ export const POSIX_AT_V4485 = Object.freeze({
     // tools/ship/{adaptiveCap,rockNav,signalCap,strongGunners}StudyCmd.mjs and tools/ship/studyRunner.mjs (claude/code-review-nr3a0i) and tools/ship/takeLplc2Subunits.mjs.
     // Read file by file: every one but studyRunner only PRINTS the relative path ("wrote ...", "REFUSED: ... exists"), and studyRunner hands it to its
     // plan as the work directory its child commands are given in their argv, a path the child resolves on either separator. Nothing un-normalised: a re-take, not a tolerance.
-    separator: Object.freeze({ callers: 216, calls: 327, normalised: 143, never: 73 }),
+    // 2026-11-30 (the catch-up round) -- 216 / 143 -> 224 / 157, calls 327 -> 337 (never 73 -> 67), taken with the gate's own scan and skip list, diffed file by file against
+    // the tree that took 216 (40dc2d66b). Eight new callers, this line's round commands: tools/ship/{bomberScaleSweep,captainsTurnAway,subDepthReconcile,subFleetReconcile,subPlanEdge,
+    // tankTurnAway}Cmd.mjs and tools/ship/takeLplc2Population.mjs normalise; tools/ship/rockNavStrongStudyCmd.mjs does not, and only PRINTS the relative path ("wrote ...",
+    // "REFUSED: ... exists"). Seven files moved from never to normalised, repairs: tools/lightingCost.mjs, tools/ship/{adaptiveCap,rockNav,signalCap,strongGunners}StudyCmd.mjs,
+    // tools/ship/studyRunner.mjs and tools/ship/takeLplc2Subunits.mjs. NOTHING WAS UN-NORMALISED; eight callers is four past the band, which is why this is a re-take and not a tolerance.
+    separator: Object.freeze({ callers: 224, calls: 337, normalised: 157, never: 67 }),
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +

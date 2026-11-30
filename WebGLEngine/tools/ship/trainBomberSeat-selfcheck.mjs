@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/trainBomberSeat-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). Run: node tools/ship/trainBomberSeat-selfcheck.mjs
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): B1 reportLines miscounting the runs 1.
 //
 // THE TRAINER OF THE BOMBER'S GUNNER NETWORKS (tools/ship/trainBomberSeat.mjs; the method docs/BOMBER-GUNNER-TRAINING.md):
 //   1  THE SETS       train (stern, beam, head-on) x (1, 2), held-out (all four kinds) x (11, 12), audit (all four) x (21, 22, 23); no fight shared; the green sight, 90 s, trainSeatGunner's RECIPE
@@ -92,6 +93,9 @@ console.log("\n6. THE SHIPPED");
         const h = TB.evaluate(m, null, TB.HELD_OUT_FIGHTS), c = TB.evaluate(m, imp.weights, TB.HELD_OUT_FIGHTS), ha = TB.evaluate(m, null, TB.AUDIT_FIGHTS), ca = TB.evaluate(m, imp.weights, TB.AUDIT_FIGHTS);
         ok(`!! the shipped ${net} weights (${path.basename(f)}) beat the hand gunner on the held-out and the audit fights NOW`, holds(() => TS.qualifies({ heldOut: c, audit: ca }, { heldOut: h, audit: ha }).ok), `${c.score.toFixed(3)} vs ${h.score.toFixed(3)}; audit ${ca.score.toFixed(3)} vs ${ha.score.toFixed(3)}`);
     }
+}
+{   // 2026-11-30 (definitionGates): reportLines by name
+    ok("reportLines names the procedure's recipe (its runs, iterations and seed)", holds(() => { const l = TB.reportLines().join(" "); return l.startsWith("[trainBomberSeat]") && l.includes(`${TB.RECIPE.runs} runs of ${TB.RECIPE.iters} iterations from seed ${TB.RECIPE.seed}`); }));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

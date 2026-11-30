@@ -1,4 +1,5 @@
 // WebGLEngine/brain/subTerrain3dNav-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): T1 a function terrain called (y, x) 1 | T2 the sinusoid read at y = 0 4.
 //
 // Run: node brain/subTerrain3dNav-selfcheck.mjs      (about 10 s)
 //
@@ -93,6 +94,11 @@ console.log("\n4. THE FLIGHT");
     ok("!! a flight is deterministic; an unknown arm throws, naming the arms; a flight cut to 2 s ends 'timeout' with 2 / DT ticks", same(safe(() => T.flyTerrain(pilot, 3, "any+3d")), r) && (() => { try { T.flyTerrain(pilot, 3, "any+nothing"); return false; } catch (e) { return /any, any\+floor, any\+3d/.test(e.message); } })() && (() => { const c = T.flyTerrain(pilot, 3, "any", { seconds: 2 }); return c.status === "timeout" && c.ticks === Math.round(2 / S.DT); })());
     const gold = T.TERRAIN_ARMS.map((arm) => { const rs = T.SETS.dev.map((sd) => T.flyTerrain(pilot, sd, arm)); return [rs.map((x) => x.status[0]).join(""), Math.round(rs.reduce((a, x) => a + x.path, 0)), rs.reduce((a, x) => a + x.dives, 0), rs.reduce((a, x) => a + x.passable, 0)]; });
     ok("!! GOLDEN (a regression snapshot of this module's own flights on DEV, not a hand derivation; a change detector): per arm the thirty statuses, the summed path (m), the summed dive ticks and the passable bergs", same(gold, [["rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 11738, 0, 89], ["rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 11738, 0, 89], ["rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 11748, 25731, 89]]), JSON.stringify(gold));
+}
+{   // 2026-11-30 (definitionGates): floorOf by name
+    const tr = T.terrainFor(5), pts = [[10, 20], [-300, 45], [777, -12]];
+    ok("floorOf: a terrain in missionTask's form reads missionTask.seabedAt at the point, and a function terrain is called with (x, y)",
+        pts.every(([x, y]) => T.floorOf(tr, x, y) === MT.seabedAt(tr, x, y)) && T.floorOf((x, y) => 10 * x + y, 3, 4) === 34 && T.floorOf(tr, 10, 20) !== T.floorOf(tr, 777, -12));
 }
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

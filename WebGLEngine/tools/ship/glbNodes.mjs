@@ -68,7 +68,7 @@ export function inspectGlb(bytes, { rigs = RIGS } = {}) {
 
 const f2 = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2), v3 = (v) => `(${v.map(f2).join(", ")})`;
 /** The report a person reads: the summary, then one line per node (indented by depth), then the parts maps. */
-export function reportLines(r) {
+export function reportLines(r = null) {   // 2026-11-30 (reportDoors): callable bare, the convention's shape -- bare, it says NOT READ: nothing
     if (!r || !r.ok) return [`[glbNodes] NOT READ: ${r ? r.error : "nothing"}`];
     const c = r.counts, out = [`[glbNodes] glTF ${r.version}, ${r.bytes} bytes (JSON ${r.jsonBytes}); ${c.nodes} nodes, ${c.meshes} meshes, ${r.triangles} triangles; ${c.materials} materials, ${c.textures} textures, ${c.images} images; ${c.animations} animations, ${c.skins} skins`,
         `  extensions used: ${r.extensionsUsed.join(", ") || "none"}; required: ${r.extensionsRequired.join(", ") || "none"}`,

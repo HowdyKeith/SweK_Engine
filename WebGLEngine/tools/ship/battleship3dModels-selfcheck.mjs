@@ -134,4 +134,6 @@ ok("!! Clear on every class puts every ship back: all procedural, no piece, the 
 console.log("\n7. THE KEYS");
 ok("!! 'r' typed in the form does not rotate the selected ship; 'r' on the page still does", r.keys.axisTyped === r.keys.axis0 && r.keys.axisPage !== r.keys.axis0, J(r.keys));
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
-process.exit(fails ? 1 : 0);
+// 2026-11-30 (wasmDoors) -- the verdict travels through exitCode, not process.exit(): this gate compiles wasm (the Draco encoder, building its test model) and a process.exit()
+// after a compile is the teardown crash shape. Measured under the hook before (exit after wasm) and after; the two bail-outs above (SKIP, and the page not booting) stay and are counted in DOORS_AT_V4840.
+process.exitCode = fails ? 1 : 0;

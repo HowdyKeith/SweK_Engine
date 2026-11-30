@@ -1,4 +1,5 @@
 // WebGLEngine/tools/ship/subPlanEdgeStudy-selfcheck.mjs -- the gate of tools/ship/subPlanEdgeStudy.mjs and its command (FOLLOW-UP 18 of brain/SUB_FIELD_NAV_WIP.md). Flies only DEV seeds (1 and 2), never HELD18.
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): E1 rec dropping edgeFires 3 | E2 rec's stuck from turns 1 | E3 KIND renamed 4.
 //
 //   1  THE SETS      HELD18 17701-17760, DEV 1-30, the three arms in the registered order, the two questions' arms and verdict words word for word
 //   2  THE TEST      signP is the exact binomial tail (9 to 2: 0.0327; 5 to 0: 0.0313; 4 to 2: 0.3438; 0 to 0: 1), checked against a sum written out here
@@ -72,5 +73,10 @@ console.log("\n6. THE COMMAND");
     fs.rmSync(dir, { recursive: true, force: true });
 }
 ok("reportLines names the sets", holds(() => S.reportLines().join(" ").includes("17701") && S.reportLines().join(" ").includes("FOLLOW-UP 18")));
+{   // 2026-11-30 (definitionGates): rec and KIND by name
+    const full = { arm: "a", seed: 3, status: "ok", hit: false, reached: true, t: 1, path: 2, ticks: 3, fires: 4, turns: 5, stuck: 0, edgeFires: 1, extra: 9, trace: [1] }, r = S.rec(full);
+    ok("rec keeps exactly the twelve fields a row is read by (arm, seed, status, hit, reached, t, path, ticks, fires, turns, stuck, edgeFires) and drops the rest", holds(() => JSON.stringify(Object.keys(r)) === JSON.stringify(["arm", "seed", "status", "hit", "reached", "t", "path", "ticks", "fires", "turns", "stuck", "edgeFires"]) && Object.keys(r).every((k) => r[k] === full[k])));
+    ok("KIND is the registered scenario kind, \"hard-traffic\"", S.KIND === "hard-traffic");
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
