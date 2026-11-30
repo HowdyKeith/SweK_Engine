@@ -1426,7 +1426,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 8653253,
+   "bytes": 8680792,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1439,6 +1439,10 @@
     {
      "path": "epg-compass-circuit.json",
      "bytes": 2643101
+    },
+    {
+     "path": "eye-lattice-landmarks.json",
+     "bytes": 26021
     },
     {
      "path": "giant-fiber-circuit.json",
@@ -1518,7 +1522,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 24625
+     "bytes": 26143
     },
     {
      "path": "ring-compass-circuit.json",

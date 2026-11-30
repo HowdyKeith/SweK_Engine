@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "ea0b766aac76ded0a24e0d308931629b732a7b31",
+ "head": "fffa29bc3a0c38b473dfcf999d54dda77678f256",
  "bodies": {
   "box3d": [
    {
@@ -618,6 +618,11 @@
     "sha": "18d638c114bb37d6f6d8b992f6c3dc5cc6e9397b"
    },
    {
+    "path": "brain/flyLatticeCalibration-selfcheck.mjs",
+    "bytes": 25811,
+    "sha": "fffa29bc3a0c38b473dfcf999d54dda77678f256"
+   },
+   {
     "path": "brain/flySteering-selfcheck.mjs",
     "bytes": 25896,
     "sha": "3c0a92b61c64888952aec42a2a93c9a2a980f32e"
@@ -761,6 +766,11 @@
     "path": "tools/ship/pilotPolicy-selfcheck.mjs",
     "bytes": 28591,
     "sha": "e2d918cca123e8b5eee1818b6115659dcfcd2dbb"
+   },
+   {
+    "path": "tools/ship/takeFlyLatticeCalibration.mjs",
+    "bytes": 6437,
+    "sha": "fffa29bc3a0c38b473dfcf999d54dda77678f256"
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",

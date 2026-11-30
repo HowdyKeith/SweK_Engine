@@ -532,11 +532,12 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         const O = F.COMMIT_BELT_DRIFT_V4936, N = F.COMMIT_BELT_DRIFT_20261130;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
         const mc = N.arrivedSince4475["male-cns"].now, oc = O.arrivedSince4475["male-cns"].now;
-        ok("!! the 2026-11-30 belt record is v4936's with ONE arrived body changed (male-cns: ea0b766a and aec171be, the inhibition and its provenance, and 4fe6dec6, the input signs, in front of every commit it had, in order); the fleet still 30 bodies; its moves v4936's own object",
-           changed.join(",") === "male-cns" && N.at === "2026-11-30" && N.bodiesNow === 30 && N.movedSince4475 === O.movedSince4475 && mc.slice(0, 3).join() === "ea0b766a,aec171be,4fe6dec6" && mc.slice(3).join() === oc.join() && Object.isFrozen(N),
+        ok("!! the 2026-11-30 belt record is v4936's with ONE arrived body changed (male-cns: 03e32158, the eye lattice and its provenance, ea0b766a and aec171be, the inhibition and its provenance, and 4fe6dec6, the input signs, in front of every commit it had, in order); the fleet still 30 bodies; its moves v4936's own object",
+           changed.join(",") === "male-cns" && N.at === "2026-11-30" && N.bodiesNow === 30 && N.movedSince4475 === O.movedSince4475 && mc.slice(0, 4).join() === "03e32158,ea0b766a,aec171be,4fe6dec6" && mc.slice(4).join() === oc.join() && Object.isFrozen(N),
            `arrived ${changed.join(", ")}; male-cns ${oc.length} -> ${mc.length} commits`);
         // SABOTAGED 2026-11-30 (full clone), each alone on a backup copy of world/orreryFleet.mjs and restored: B1 4fe6dec6 left out -> 2 red (BY HASH, this row);
         // B2 a second body changed -> 3 red (BY HASH, EVERY RECORDED PREFIX, this row); B3 the record not frozen -> 1 red (this row).
+        // 2026-11-30 (Part 46's landmarks): B4 03e32158 left out -> 2 red (BY HASH, this row); restored.
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's
     // entry renamed -> 3 red by name (BY HASH, the v4936 belt row, and THE WHOLE FLEET, santon2025 unaccounted). Restored, sha256 identical.
