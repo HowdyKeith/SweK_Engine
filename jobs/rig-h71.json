@@ -9,9 +9,9 @@
   "gpu": "any"
  },
  "priority": 0,
- "created": "2026-11-23T16:23:26Z",
- "commit": "3b69658a36de04dfcf94c5f0b9182e0828331074",
- "by": "vm",
+ "created": "2026-11-30T16:25:45Z",
+ "commit": "355929c461a32932492ab0ed3e5a5a32db31ec79",
+ "by": "Greener",
  "note": "H71: 0.03, between the laws of 0.02 and 0.04",
- "sig": "f75aaf58cb8127ad3c14a31cb0aa0c94f388bcd07b37f1986eee0a5063aca3dc"
+ "sig": "7f121e91433db6fac211fbc6a110042431791b05ca84e8a6d57c185c70ed9c5a"
 }
