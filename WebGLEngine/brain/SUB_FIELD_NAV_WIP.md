@@ -1633,3 +1633,27 @@ On series B's world, over the 57 seeds both reach, the summed path of main's arm
 **What it does not say.** That the page's sim, with its frame timing, flies these runs: its navigator does, through series B's harness. Anything about vertical separation: both rules are full-depth columns, which is `nav-fleet-vertical`'s question.
 
 **What it leaves.** The fleet part of `nav-series-reconcile` is DONE. With missions (FOLLOW-UP 13) and depth (FOLLOW-UP 16) done too, the entry keeps only its two small leftovers: the eight missions on which the two mission flyers differ (not bisected), and the slow arm's time limit, which differs between the series.
+
+## FOLLOW-UP 18 [SERIES B]: THE PLAN'S OWN ARC KEPT IN THE BAND, AND FOLLOW-UP 13 ON A FRESH SET (backlog `nav-avoid-plan-edge`; Keith, 2026-11-30: "all of it"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 13's least-edge arm reached 55 of 60 on HELD13 (LEAST-EDGE BEATS LEAST, 9 to 2, p 0.033), and all 3 of its exits were the audit's QUIET PLAN-EDGE class: the rule never fired, while the plan's own heading, along the 35 m turning arc, left the 20 m band mid-turn. The rule tests the plan's heading for SHIPS only. The backlog entry also asks that FOLLOW-UP 13 be replicated before more is built on it: FOLLOW-UP 10's first win did not replicate (FOLLOW-UP 11).
+
+**One change, in `brain/subAvoidNav.mjs`.** A new arm, `any+predict+edge+avoid-arc-edge-least-edge-plan`: FOLLOW-UP 13's designated arm exactly, except the TRIGGER. The rule now also fires when the PLAN'S OWN ARC leaves the band: `conflictArc` of the plan's heading with the edge test alone (no ships, no statics) at any whole second of the same 25 s look. When it fires (for a ship, for the edge, or both) the rest is unchanged: the same candidates in the same order, each refused on ships, statics and the band; the first that clears is flown; stuck, FOLLOW-UP 13's least-bad heading with the edge priced. FOLLOW-UPS 8 to 13's arms are not edited (their goldens stay). The record gains `edgeFires`, the ticks on which the rule fired for the edge alone.
+
+**Arms flown, on one set:** `any+predict+edge+avoid-arc-edge-least` (FOLLOW-UP 12's designated), `any+predict+edge+avoid-arc-edge-least-edge` (FOLLOW-UP 13's designated) and `any+predict+edge+avoid-arc-edge-least-edge-plan` (**designated**), HELD5's world (hard-traffic, ships hold course), the same pilot.
+
+**The set.** NEW: **HELD18, seeds 17701 to 17760 of hard-traffic (60 scenarios, 180 flights), flown ONCE** after the change and its gate rows are sabotaged, committed unread, read once. (The seed check: no file uses 17701 to 17760 as seeds; the numbers appear only in tools/ship/input-sets.json, a gate-input hash record, and as an unrelated id in brain/rig-results/head-to-head58.json.) DEV (seeds 1 to 30) once, the new arm and its reference, as a sanity run, not a result. The one amendment allowed before HELD18 is read: if DEV shows the change degenerate (`edgeFires` is 0, or the new arm flies exactly as its reference on every DEV seed), it is amended and written here. ALSO REPORTED FROM DEV: how many goals lie inside the band (a goal there would make the new trigger fire on the way in; the planner's field treats the band as a wall, so none is expected).
+
+**Two verdicts, each on REACHED, paired, the exact one-sided sign test at p at most 0.05 either way.**
+* **Q1 (the replication):** least-edge against least, word for word as FOLLOW-UP 13: LEAST-EDGE BEATS LEAST / LEAST BEATS LEAST-EDGE / NO DIFFERENCE SHOWN.
+* **Q2 (the change):** plan against least-edge: PLAN BEATS LEAST-EDGE / LEAST-EDGE BEATS PLAN / NO DIFFERENCE SHOWN.
+Reported: exits, collisions by kind, timeouts, fires / turns / stuck / edgeFires, and the designated arm's losses under the audit's classes (brain/subAvoidLossAudit.mjs, if it reads the new arm; else said).
+
+**Predictions (scored held or missed, moving nothing).**
+* **P1**: Q1 replicates (LEAST-EDGE BEATS LEAST). 45 percent.
+* **P2**: the designated arm's exits are at most half its reference's (or both 0). 55 percent.
+* **P3**: the designated arm reaches at least as many as its reference. 65 percent.
+* **P4**: Q2 is NO DIFFERENCE SHOWN (the class is about 3 flights in 60, too few for the bar). 65 percent.
+* **P5**: the designated arm's collisions are at most its reference's plus 2 (turning away from the edge sooner can turn into a ship). 60 percent.
+
+**What a result would not say.** The band is the plan's own 20 m, not swept; one set of 60; the world is HELD5's (ships hold course), not the aquarium's.
