@@ -982,3 +982,36 @@ Both mirror to 90 degrees.
 - **A further candidate this result raises:** the disc's edge at a 45 degree position is a STAIRCASE on the pixel grid whose steps are not those of a straight 45 degree edge. A straight 45 degree edge's steps sit on the grid's diagonal; a circle's do not. Not tested.
 
 **For the looming constraint:** a larger part of the disc's tangential reading now has a known source (the aperture error, which grows at the disc's slower speed), but the part at and near 45 degrees does not. The backlog entry stays open; the population waits.
+
+## Part 34. THE ZONE CHECK: IS THE DISC'S TANGENTIAL READING AT ITS EDGE, BEHIND IT OR AHEAD OF IT? (2026-11-30; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-30: "lets do the next round" (the detector's suspects). Part 33 left the disc's off-axis reading near 45 degrees unexplained and named the suspects still open: (b) the disc's dark area grows from a point (an EXPANDING OFF REGION); (c) WHERE it is scored; (d) the STAIRCASE of a circle's edge on the pixel grid.
+
+**Two suspects narrowed from what is already read (no run).**
+- **(c)** is mostly answered by Part 31. The disc scored over the whole 30 degree field reads 0.135 at radius 5-10 and 0.130 at 10-15, the same radii as the straight edge's 15 degree scoring window. So the window cannot be what makes the disc read 16 % off.
+- **(d)** is weak. A staircase argument is about 45 degrees, but the disc's error is flat from 25 to 65 degrees (Part 27), not peaked at 45.
+
+**What separates the rest is WHERE the tangential reading sits.**
+- A cause local to the moving edge (the staircase, or any other property of how the edge itself is read) puts the tangential energy AT the edge.
+- Responses still decaying in the area the edge has already crossed (suspect (b)) put it BEHIND the edge.
+
+**THE MEASUREMENT (fixed now).**
+- **The disc:** S7 through layer 1 (`brain/flyEmdLplc2Gf.mjs`, unchanged), on Part 31's frames exactly: those whose radius `S7_RADIUS(k)` is 5 to 30 degrees, the last hold included. Every pixel of the 30 degree field (`fieldMask`) is counted once, and T = c_t^2 / |m| and E = |m| are read as Parts 26 and 31 read them. Each pixel goes in a ZONE by its distance rr from the centre, against the disc's radius R at that frame:
+  - **AT:** |rr - R| at most 1.5 degrees;
+  - **BEHIND:** rr below R - 1.5 (inside the dark disc);
+  - **AHEAD:** rr above R + 1.5.
+  The three zones' sums add to Part 31's totals (a gate row holds that, and the overall share must equal Part 31's 0.1295).
+- **The control:** Part 32's straight edge at 10 degrees/s, at theta = 25, 30, ..., 65 (the 25-65 range of every earlier reading) and the four phases, scored as in Part 28 (frames with the edge within 15 degrees of the centre, the 30 degree field, T across theta). Zones by the pixel's signed distance from the edge's line, (x - phase) cos theta + y sin theta - s:
+  - **AT:** at most 1.5 in size;
+  - **BEHIND:** below -1.5 (the dark side);
+  - **AHEAD:** above +1.5.
+- **Reported for each:** each zone's share T / E, its part of the tangential energy (T_zone / T_total) and of the motion energy (E_zone / E_total). Also, for the disc, the AT zone's share by Part 27's 5 degree angle bins, and its 25-65 mean against the straight edge's AT share.
+
+**THE READING, fixed now (on the disc).**
+- **"BEHIND THE EDGE"** iff the BEHIND zone carries at least HALF of the disc's tangential energy AND its share is at least TWICE the AT zone's. Then suspect (b), the expanding OFF region, is where the next round looks.
+- **"AT THE EDGE"** iff the AT zone carries at least half of the tangential energy AND its share is at least 0.75 of the disc's overall share. Then the cause is in how the moving edge itself is read (the staircase stays a candidate, not shown).
+- **Otherwise "SPREAD".** Every number is reported in each case. The straight edge is the control: its own zone split is reported, not read.
+
+**EXPECTATION:** "AT THE EDGE", about 45 %; "BEHIND THE EDGE", about 30 %; "SPREAD", about 25 %. At 10 degrees/s and a 10 ms step the low-pass lag is a fraction of a degree, so most of the motion energy should sit at the edge. But a dark area that grows from a point leaves many recently crossed pixels behind a disc's edge.
+
+**What it would not say.** A zone split locates the reading; it does not name the mechanism. The 1.5 degree band is a choice, stated here, not swept.
