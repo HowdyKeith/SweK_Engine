@@ -35,7 +35,8 @@
 //   remembered 1 | A5 the rig's facing not used 1 | A6 the picker's change not watched 1. BEFORE THE PASS a row was added (A1 had nothing to reach it: the gate calls autoKnown itself). FIRST PASS: all six were
 //   "red" only because that new row's regex lost its backslashes inside the browser script's template string and the script did not parse; the row reads the request by `includes` now, and all six are red by name.
 // WHEN TO ASK THE LIBRARY (section 7.3 as changed, 2026-11-30), sabotaged the same way: A1 the boot check never made 1 | A7 opening the picker does not ask 1 | A8 a library that answers never remembered 1 |
-//   A9 the boot asks everywhere 1 | A10 the picker asks at every opening 1. None went 0 red. THE CHANGE WAS FORCED BY A GATE: asking at every boot put a second 404 into tools/ship/battleshipPage-selfcheck.mjs's run
+//   A9 the boot asks everywhere 1 | A10 the picker asks at every opening 1. None went 0 red. AFTER THE PASS the asking row went red 2 runs in 5 on a correct page: it counted requests from the
+//   browser's resource log, which sometimes leaves out a repeat of the same url; it counts the page's fetch calls now (5 runs green; A7, A9, A10 re-run red below). THE CHANGE WAS FORCED BY A GATE: asking at every boot put a second 404 into tools/ship/battleshipPage-selfcheck.mjs's run
 //   (it allows exactly one, the pilot file it asks for on purpose); that gate was not widened.
 "use strict";
 import path from "node:path";
@@ -100,10 +101,13 @@ const SCRIPT = `async ({ model, plain, rig }) => {
     out.boot = { status: status(), caps: caps().length, link: (sel("pm_suggest_link_0") || {}).href || "", linkTarget: (sel("pm_suggest_link_0") || {}).target || "", credit: (sel("pm_suggest_credit_0") || {}).textContent || "", attr: sel("pm_attr").textContent };
     // section 7: a KNOWN download in the library (the list as the bridge's /assets/list?loose=1 gives it; the harness's static server has none, which is the first row)
     const known = [{ name: "SPACE_BATTLESHIP_YAMATO_2205.glb", url: urlOf(model) }];
-    const asks = () => win.performance.getEntriesByType("resource").filter((e) => e.name.includes("/assets/list?loose=1")).length;
+    // the page's own requests for the library, counted at its fetch (the browser's resource log sometimes leaves out a repeat of the same url within the wait: a first run read 1 for 2)
+    let asked = 0; const pageFetch = win.fetch; win.fetch = (u, ...a) => { if (String(u).includes("/assets/list?loose=1")) asked++; return pageFetch.call(win, u, ...a); };
+    const asks = () => asked;
     const bootAsks = asks(), bootUnseen = M.bootCheck(); await wait(100); const afterUnseen = asks();
     sel("planeModels").open = true; await wait(300); const afterOpen = asks(); sel("planeModels").open = false; await wait(100); sel("planeModels").open = true; await wait(300); const afterReopen = asks(); sel("planeModels").open = false;
     localStorage.setItem(M.librarySeenKey, "1"); const bootSeen = M.bootCheck(); await wait(200); const afterSeen = asks(); localStorage.removeItem(M.librarySeenKey);
+    win.fetch = pageFetch;
     out.auto = { asks: { bootAsks, bootUnseen, afterUnseen, afterOpen, afterReopen, bootSeen, afterSeen }, none: await M.autoKnown(), empty: await M.autoKnown([{ name: "other.glb", url: "/x.glb" }]) };
     const realFetch = win.fetch; win.fetch = async () => ({ ok: true, json: async () => ({ count: 0, assets: [] }) });   // a stand-in bridge that answers (empty)
     out.auto.answered = { r: await M.autoKnown(), seen: localStorage.getItem(M.librarySeenKey) }; win.fetch = realFetch; localStorage.removeItem(M.librarySeenKey);
