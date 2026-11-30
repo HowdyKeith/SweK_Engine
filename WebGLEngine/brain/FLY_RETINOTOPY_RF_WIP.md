@@ -1922,3 +1922,49 @@ Keith, 2026-11-30: "lets do the Two follow-ups" (the second), and he supplied Ac
 **What it leaves.**
 - The backlog entry `fly-lplc2-loom-off-centre` is DONE.
 - **The next round, registered first (`fly-lplc2-population-gf-ache`):** Part 44's coupling (the population in place of Ache's V_LPLC2), now on the traces at Ache's own position (elevation 11). Read against Ache's Figure 4B fly data, read off the plot, as well as against their model.
+
+## Part 57. THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGAINST THE FLY, REGISTERED (2026-11-30; backlog `fly-lplc2-population-gf-ache`; before its code, before the fly's values are taken off the figure, and before any coupling is computed)
+
+Keith, 2026-11-30: "yes" to `fly-lplc2-population-gf-ache`. Part 45 coupled the population to Ache's Giant Fiber model and could read it only against that model: the fly's data were not in the repository. Ache's Figure 4B is now in hand (Part 54), and Part 56 gave the calibrated population's traces at Ache's own loom position.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Part 56's traces at elevation 11 (population peaks -22.3, -46.6, -100.2 and -207.4 ms; theta\* 41.3);
+- Part 45's numbers (Ache's model peaks at -2.3, -29.6, -81.2 and -183.4 ms on Part 42's grid; Part 45's coupled peaks);
+- **Figure 4B as a picture**, at the page's resolution when the PDF was read in this chat. The black controls' course was glimpsed; no value was read off it;
+- that the PDF draws Figure 4 as vector paths (page 8: 410 curves, no raster image).
+- **Not seen:** any value taken off Figure 4B, and the coupled Giant Fiber's peaks.
+
+**THE FLY'S PEAK TIMES (the method, fixed now).**
+- **The source:** the publisher's PDF Keith supplied, article page 1079 (PDF page 8). Figure 4B: "Time of peak GF looming response across looming r/v values for LC11 x Kir control (black) ... Time is relative to 'time to contact' when the virtual object would reach a 180 degree subtended retinal angle". That is this note's convention (peak times from contact, negative before it).
+- **The panel's frame:** from the PDF's own drawing coordinates.
+  - The y axis by its tick labels 50, 0, -50, -100, -150, -200; the x axis by 10, 20, 40, 80. Each is a least-squares line from a label's position (the tick mark's, if one is drawn there) to its value.
+  - **The read error, e_read,** is the larger of 1 ms and the largest residual of the y fit, in ms.
+- **The controls:** the black series of panel 4B (stroke and fill near black). At each of r/v 10, 20, 40 and 80, the series' marker centre, or its polyline vertex if it has no markers, nearest that r/v's x. Mapped to ms through the y fit.
+- **The extraction is a tool** (`tools/ache2019Fig4b.py`, read-only, the PDF given by path from outside the repository). It writes `brain/ache2019Fig4b.json` with the four values, e_read, the fits and the citation (CC BY 4.0, credited). That file is committed BEFORE the coupling is computed. If a series cannot be told apart unambiguously, the tool stops and says so; nothing is guessed.
+
+**THE COUPLING (fixed now): Part 44's, unchanged, on Part 56's elevation-11 traces.**
+- V_GF = W_LPLC2 s P + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, with Ache's components and weights and the module's 2.5 ms smoothing, on the population's own 1 ms grid (`gfWithPopulation`).
+- **s is fixed** so that the population's r/v 40 ms peak becomes Ache's C2 = 1.7 mV. One s for all four r/v.
+- The peak time is the frame of the largest smoothed V_GF.
+
+**THE READINGS, fixed now.**
+1. **Against the fly.** The margin at each r/v is the larger of 5 ms and a fifth of |t_fly|, plus e_read.
+   - "AS THE FLY" iff the coupled peak is within the margin of the fly's at every r/v.
+   - "NOT AS THE FLY" iff two or more r/v are beyond twice the margin.
+   - Otherwise "IN PART".
+2. **Against Ache's model (Part 44's reading, unchanged):** the margin is max(5 ms, |t_Ache| / 5), giving "AS ACHE'S MODEL", "NOT AS ACHE'S MODEL" or "IN PART" by the same rules.
+3. **Closer to the fly:** "CLOSER TO THE FLY THAN ACHE'S MODEL" iff the mean |t_GF - t_fly| over the four r/v is smaller than the mean |t_Ache - t_fly| (Ache's model on the same grid). Otherwise "NOT CLOSER".
+- **Reported, not read:** the peak heights; Part 45's coupled peaks against the fly; the population's own theta\* against the fly's line.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 30 %; "IN PART", about 45 %; "NOT AS THE FLY", about 25 %.
+  - Part 45's coupling peaked earlier than Ache's model at the slow looms, by 18 to 25 ms. At Ache's position the population's theta\* is nearer Ache's 42 degrees, but its lag is shorter (5.5 against 19 ms).
+- Against Ache's model: "IN PART", about 50 %.
+- Closer: "CLOSER", about 40 %.
+
+**What it would not say.**
+- The fly's spread: Figure 4B gives population means without error bars, so the margin is a stated choice, not a statistic.
+- Whether elevation 11 is Ache's elevation (Part 54); Part 56's PITCH-SENSITIVE result says theta\* moves about 2.5 degrees for 20 degrees of elevation.
+- The other three components are Ache's fits. The comparison is of peak times only, not of the potential's shape.
+
+**The code, after this commit.** `tools/ache2019Fig4b.py` writes `brain/ache2019Fig4b.json`, committed and read before the coupling. Then `tools/ship/takeLplc2Population.mjs --gf --ache [--write | --read]` writes `brain/lplc2PopulationGfAche.json` once, committed unread, then read once.
