@@ -2426,3 +2426,50 @@ Keith, 2026-11-30: "yes" to measuring the inhibitory territory (Part 66's first 
 - `tools/maleCnsLplc2LpiInputs.py`: the data, then the orrery.
 - `brain/lplc2Population.mjs`: the field measurement.
 - `tools/ship/takeLplc2Population.mjs --calibrated --territory --eyemap <json> --write`: the measurement and both variants' runs, to `brain/lplc2PopulationTerritoryRun.json`, once, committed unread; then `--read` once.
+
+## Part 68. THE INHIBITORY TERRITORY FROM THE CONNECTOME, RESULT (2026-11-30; `brain/lplc2PopulationTerritoryRun.json`, run once, committed unread at `d1ba1d617`, then read ONCE): **A SIZE ENCODER**, and **IT DOES NOT** give the fly's size
+
+**Before the run:**
+- The data were fetched and committed first (`c3822bc3`): 2,284 LPLC2-LPi pairs, 299 LPi cells, 689,944 sites, every one placed. The orrery recorded them.
+- The code and command were sabotaged: 15 mutants, every one red by name. T7 went 0 red first and got a case.
+- **At the run:** the right fit, recomputed from Zhao's map, was Part 48's.
+
+**THE MEASURED TERRITORY:**
+
+| set | field (median over 91 cells) | 10th to 90th percentile | the weight by type |
+|---|---|---|---|
+| **radially opposing** | **46.9 degrees** | 37.1 to 71.5 | LPi43 61.9 %, LPi21 15.9 %, LPi34 15.6 %, LPi12 6.6 % |
+| every LPi (reported) | 51.8 degrees | 43.6 to 68.6 | LPi43 38.2 %, LPi2d 12.7 %, LPi2c 11.4 %, LPi21 9.8 %, LPi34 9.6 %, the rest under 5 % each |
+
+- **Both are larger than the cell's window** (44.5 degrees), so its 90 x 90 frame cuts the territories (flagged).
+- **No cell was left out:** every right LPLC2 has an opposing partner.
+- **Outside the map:** 1,403,578 of 13,178,659 opposing site-uses (10.7 %; a site counted once per LPLC2 that uses its LPi) took their nearest column's direction.
+
+**THE READINGS (fixed first), on the radially opposing field:**
+- **Part 42's: A SIZE ENCODER.** R^2 0.9999, a = -2.996, **theta\* = 36.9 degrees**, the lag 9.5 ms.
+- **Against the fly: IT DOES NOT.** 36.9 is outside 41.3 to 51.3.
+- **The peaks:** -21.3, -49.6, -110.2 and -230.4 ms.
+- **The every-LPi variant, reported:** the same peaks, frame for frame and height for height. Past the window, a field of 46.9 and one of 51.8 give the same cell.
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 85: YES. "THE TERRITORY GIVES THE FLY'S SIZE", about 25: NO. The expectation's reason held: the wide LPi made the field larger than 30, and a larger field barely moves theta\*.
+
+**What it says.**
+- **The LPLC2 cells' radially opposing inhibitors take their input over a field about 47 degrees in radius, half again Part 19's 30.** Most of it comes from the local LPi43 cells (62 % of the weight); the single wide LPi21 adds 16 %.
+- **With it, theta\* is 36.9 against 36.8 at 30.** As Part 64 found, the field matters when it shrinks below the sub-fields' reach, not when it grows.
+- **So neither the measured sub-fields (Part 66) nor the measured territory moves the population off about 37 degrees.**
+  - **The cell, built from the connectome in the eye's degrees, is a size encoder at about 37 degrees.**
+  - **The fly's Giant Fiber behaves as if at about 46** (Part 58). That figure is the Giant Fiber's, LC4 and the inhibitions included. **The population's own theta\* is not that number:** through Part 59's delayed coupling the same kind of population gave 39.6 (Part 60).
+
+**What it would not say.**
+- That LPi input sites are receptive fields, or that wide LPi integrate their whole arbor.
+- The territory's half-disc shape (Part 19's).
+- **The window:** the model cell cannot hold a field over 44.5, so the measured 46.9 is cut.
+- The sub-fields' anisotropy, still not modelled.
+- One side; the loom centred.
+- The fly's 46.3 was found after a read.
+
+**What it leaves.**
+- Part 66's first candidate is DONE.
+- **Candidates, not registered:**
+  - **The connectome-built cell's population through the Giant Fiber** (Part 59's delayed coupling, at Ache's position), against the fly's peak times (Part 57's readings). That compares like with like: both are Giant Fiber numbers.
+  - The measured anisotropy put into the cell (Part 66).
