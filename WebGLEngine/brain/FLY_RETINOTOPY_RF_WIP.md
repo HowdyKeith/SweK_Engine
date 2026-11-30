@@ -1184,3 +1184,30 @@ Keith, 2026-11-30: "lets do the next round". Part 37 found that layer 1's `dh[i]
 - **It changes how the inhibition reads layer 1's maps, not layer 1,** and not the excitatory arms (which sum dh and dv over territories: summing over a whole row of pairs removes the half-pixel offset except at the territory's ends).
 
 The backlog entry `fly-lplc2-looming-spared` stays open, with that round as its next step. The population waits.
+
+## Part 40. THE TANGENTIAL TERM ON THE CENTRE PAIRING, REGISTERED (2026-11-30, before its code and before any stimulus is run under it)
+
+Keith, 2026-11-30: "lets do the next round". Part 39 found that three quarters of a looming disc's "tangential" reading was the pairing of `dh[i]` and `dv[i]`, two numbers half a pixel apart. Part 24's tangential term read c_t with that pairing, and failed P9 (0.844 of the looming response kept, against 0.9).
+
+**ONE CHANGE, to Part 24's form.** The tangential term I''_a = w3 x the sum over arm a's territory of c_t^2 / |m| reads c_t and |m| from the CENTRE-PAIRED maps (Part 38's `centreMaps`: dh_c[i] = (dh[i - 1] + dh[i]) / 2, dv_c[i] = (dv[i - w] + dv[i]) / 2). Everything else is Part 24's word for word:
+- the cos^2 arms;
+- Part 19's inward term at w = 1;
+- the territories;
+- R = [ sum over a of (D_a - I_a - I''_a) ]+ squared, the largest 300 ms mean;
+- **w3 = 1 registered,** 1/16 and 2/3 reported;
+- Part 7's S1 to S11, run ONCE.
+
+**SAID PLAINLY, NOT CHANGED:** the arms' cos^2 drive and Part 19's inward term also form |m| from dh[i] and dv[i] at one index. They are left as they are (one change a round), and whether that pairing matters to them is not tested here.
+
+**TWO CHECKS, before the verdict is weighed (either failing: NOT WEIGHED).**
+- **w3 = 0** reproduces Part 19's registered run (`brain/lplc2OpposingRun.json`, w = 1) on all 12 stimuli, exactly.
+- **w3 = 1 on the INDEX pairing** reproduces Part 25's registered run (`brain/lplc2TangentialRun.json`, w3 = 1) on all 12 stimuli, exactly: the pairing is the only change.
+
+**THE PREDICTIONS AND VERDICT:** P1 to P8 and the P8 credit (S11 > 1.2544 S10), and P9 (S7 at least 0.9 of the uninhibited cell's, `brain/lplc2OrientedRun.json`), word for word as Part 24. **SUPPORTED iff P1 to P9 hold and P8 is credited;** otherwise NOT SUPPORTED, naming each failure.
+
+**EXPECTATION (written before any run):**
+- P9 holds, about 75 %. The disc's tangential energy at its edge is a quarter of what Part 24's term read (Part 39); if the loss scales with it, about 4 % is lost, not 16 %.
+- P7 holds, about 50 %. Part 24's term silenced the wide diagonal bar; how much of THAT was the pairing is unmeasured, and if most of it was, the wide bar comes back.
+- P8 holds and is credited, about 40 %.
+- P1 to P6, about 80 %.
+- **SUPPORTED, about 30 %.**
