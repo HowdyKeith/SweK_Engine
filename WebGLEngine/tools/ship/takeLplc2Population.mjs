@@ -4,6 +4,7 @@
 //   node tools/ship/takeLplc2Population.mjs            the dry run: what it would run and write
 //   node tools/ship/takeLplc2Population.mjs --write    Part 42's population round, run ONCE to brain/lplc2PopulationRun.json (refused if it exists)
 //   node tools/ship/takeLplc2Population.mjs --read     reads the committed file once: each r/v's peak, the fit, the reading (writes nothing)
+//   node tools/ship/takeLplc2Population.mjs --gf [--write | --read]   Part 44: the committed population traces in place of Ache's V_LPLC2 (brain/lplc2PopulationGf.json, written once)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -13,9 +14,29 @@ import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: {}, flags: ["--write", "--read"] });
+const cli = parseOrExit("takeLplc2Population", { values: {}, flags: ["--write", "--read", "--gf"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
+const gfOut = path.join(ENG, "brain", "lplc2PopulationGf.json");
+if (cli.flags.has("--gf")) {
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(gfOut)) { console.error(`[takeLplc2Population] ${rel(gfOut)} does not exist -- run --gf --write and commit it first`); process.exit(2); }
+        const g = JSON.parse(fs.readFileSync(gfOut, "utf8")), rows = g.rows.map((r) => ({ rv: r.rv, tPop: r.peak.t, tAche: r.achePeak.t }));
+        console.log(`[takeLplc2Population] PART 44: the scale s = ${g.scale.toPrecision(4)} mV per unit (the population's r/v 40 ms peak made Ache's C2, 1.7 mV)`);
+        for (const r of g.rows) console.log(`  r/v ${(r.rv * 1000).toFixed(0).padStart(2)} ms: the Giant Fiber peaks at ${(r.peak.t * 1000).toFixed(1)} ms (${r.peak.v.toFixed(3)} mV) with the population, ${(r.achePeak.t * 1000).toFixed(1)} ms (${r.achePeak.v.toFixed(3)} mV) with Ache's term; the margin ${(P.gfMargin(r.achePeak.t) * 1000).toFixed(1)} ms`);
+        const fp = P.fitPeaks(rows.map((r) => ({ rv: r.rv, tPeak: r.tPop }))), fa = P.fitPeaks(rows.map((r) => ({ rv: r.rv, tPeak: r.tAche })));
+        console.log(`  the peak time against r/v: with the population a ${fp.a.toFixed(3)}, b ${(fp.b * 1000).toFixed(1)} ms, R^2 ${fp.r2.toFixed(4)}; Ache's model a ${fa.a.toFixed(3)}, b ${(fa.b * 1000).toFixed(1)} ms, R^2 ${fa.r2.toFixed(4)}`);
+        console.log(`[takeLplc2Population] READING: ${P.readGf(rows)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf: would put the committed population traces (brain/lplc2PopulationRun.json) in place of Ache's V_LPLC2 and write ${rel(gfOut)}; pass --write to run (once: the round is registered)`); process.exit(0); }
+    if (fs.existsSync(gfOut)) { console.error(`[takeLplc2Population] REFUSED: ${rel(gfOut)} exists -- the round is run once`); process.exit(2); }
+    if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} (Part 43's committed run) is needed first`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(out, "utf8")), p40 = run.peaks.find((p) => p.rv === 0.04), scale = P.gfScale(p40.height), rows = [];
+    for (const p of run.peaks) { const g = P.gfWithPopulation(p.rv, p.trace, scale); rows.push({ rv: p.rv, peak: g.peak, achePeak: g.achePeak, t: g.t, v: g.v, ache: g.ache.v }); }
+    fs.writeFileSync(gfOut, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 44", from: "brain/lplc2PopulationRun.json", scale, reading: P.GF_READING, rows }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(gfOut)} -- commit it before reading it (--gf --read)`); process.exit(0);
+}
 if (cli.flags.has("--read")) {
     if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --write and commit it first`); process.exit(2); }
     const run = JSON.parse(fs.readFileSync(out, "utf8")), pts = run.peaks.map((p) => ({ rv: p.rv, tPeak: p.tPeak })), fit = P.fitPeaks(pts);

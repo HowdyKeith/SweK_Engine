@@ -8,6 +8,11 @@
 //   5  THE CELL        THE SINGLE CELL UNCHANGED: one cell at the centre of the 240 frame on S7 embedded in it gives respond()'s trace for S7 exactly; the population sums its counted cells only
 //   6  THE READING     peakOf (in motion, in a hold), fitPeaks on exact points (theta* 42, the delay 19 ms, R^2 1), readPopulation's three readings
 //   7  THE COMMAND     export-free; the dry run names the file; --read before the file refused; an unknown option refused
+//   8  PART 44         the even 1 ms grid; the coupling IS Ache's model with Ache's V_LPLC2 put back; the population replaces that term only, at its own time, smoothed; the scale; the margin; the reading; --gf
+// 2026-11-30 -- PART 44 (section 8): 12 mutants, every one red by name on the first pass: H1 the hold's old 2 ms gap 3 | H2 Ache's d2 added to the population 1 | H3 the population without Ache's weight 2 |
+//   H4 Ache's LPLC2 term kept as well 1 | H5 the inhibitions left out 2 | H6 no smoothing 3 | H7 the scale doubled 1 | H8 the margin's floor 10 ms 2 | H9 the margin a quarter 2 | H10 NOT at one far out 1 |
+//   H11 far out at the margin 1 | H12 the reference on its own grid 1. FOUND WHILE WRITING PART 44'S CODE (before any run): frameTime left a 2 ms gap at tStart (the first hold's last frame, which shows the
+//   disc at tStart, was timed tStart - 1 ms); corrected; Part 43's four peaks were all in motion, so its read is unchanged (re-read after the fix: the same numbers).
 // CORRECTED 2026-11-30 AT PART 43'S READ: fitPeaks' delay had the wrong sign (-b; a lag after theta* is +b), and the exact-points row was built with the same wrong sign, so it passed; both fixed, and a
 //   mutant of the sign (D: delay -b) goes red on that row now. No reading used the delay.
 // SABOTAGED 2026-11-30, 18 mutants of brain/lplc2Population.mjs, each alone on a backup copy and restored, every one red by name (final pass): G1 4 degrees a column 4 | G2 the turn the other way 1 | G3 no turn 1 |
@@ -119,6 +124,31 @@ console.log("\n7. THE COMMAND");
     const dry = run(), again = exists ? run("--write") : run("--read"), unk = run("--bogus");
     ok("the command is export-free; the dry run names brain/lplc2PopulationRun.json; " + (exists ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused") + "; an unknown option refused",
         () => !/^export\s/m.test(src) && dry.status === 0 && /lplc2PopulationRun\.json/.test(dry.stdout) && again.status === 2 && (exists ? /REFUSED/.test(again.stderr) : /does not exist/.test(again.stderr)) && unk.status === 2, J([dry.status, again.status, unk.status]));
+}
+console.log("\n8. PART 44: THE POPULATION IN PLACE OF ACHE'S V_LPLC2");
+{
+    const GF = await import("./flyGfLoomModel.mjs");
+    const tl = P.loomTimeline(0.02), ts = [...Array(tl.n).keys()].map((k) => P.frameTime(tl, k));
+    ok("!! the frames' times are an even 1 ms grid: the first hold's last frame at tStart (the disc at 10 degrees), the first moving frame 1 ms later, the last hold on from the last moving frame (a 2 ms gap at tStart was corrected in Part 44's code)",
+        ts.every((t, k) => k === 0 || Math.abs(t - ts[k - 1] - 0.001) < 1e-12) && ts[tl.pre - 1] === tl.tStart && Math.abs(ts[tl.pre] - tl.tStart - 0.001) < 1e-15 && Math.abs(ts[0] - (tl.tStart - 0.019)) < 1e-12);
+    const stim = GF.loomStimulus(0.02, { theta0: 10, theta1: 90 }), zero = new Array(tl.n).fill(0);
+    const same = P.gfWithPopulation(0.02, zero, 1, { lplc2Of: (t) => GF.components(stim, t).lplc2 }), maxd = same.v.reduce((m, v, i) => Math.max(m, Math.abs(v - same.ache.v[i])), 0);
+    ok("!! WITH ACHE'S OWN V_LPLC2 PUT BACK, the coupling IS Ache's model: the same potential as gfResponse on the same 1 ms grid at every frame, the same peak", maxd < 1e-12 && same.t.length === same.ache.t.length && same.peak.t === same.achePeak.t && Math.abs(same.peak.v - same.achePeak.v) < 1e-12, J({ maxd, peak: same.peak, ache: same.achePeak }));
+    const off = P.gfWithPopulation(0.02, zero, 1), noL = GF.gfResponse(stim, { t0: off.t[0], t1: off.t.at(-1) + 1e-9, dt: 0.001, weights: { W_LPLC2: 0 } }), maxo = off.v.reduce((m, v, i) => Math.max(m, Math.abs(v - noL.v[i])), 0);
+    ok("!! the population replaces V_LPLC2 ONLY: a population that never responds leaves Ache's model with its LPLC2 weight 0 (LC4 and the two inhibitions as published)", maxo < 1e-12, String(maxo));
+    const bump = zero.map((_, k) => (k === tl.pre + 100 ? 2 : 0)), b = P.gfWithPopulation(0.02, bump, 3), K = GF.CONSTANTS, k0 = tl.pre + 100;
+    ok("!! s P enters with Ache's LPLC2 weight at the frame's own time, no delay added, and is smoothed over three frames: a population pulse of 2 at one frame, s 3, adds W_LPLC2 x 6 / 3 to that frame and its two neighbours, nothing else",
+        [-1, 0, 1].every((d) => Math.abs(b.v[k0 + d] - off.v[k0 + d] - (K.W_LPLC2 * 6) / 3) < 1e-12) && Math.abs(b.v[k0 + 2] - off.v[k0 + 2]) < 1e-12 && Math.abs(b.v[k0 - 2] - off.v[k0 - 2]) < 1e-12);
+    ok("a trace of the wrong length is refused by name", /the trace has 5 frames/.test((() => { try { P.gfWithPopulation(0.02, [0, 0, 0, 0, 0], 1); return ""; } catch (e) { return e.message; } })()));
+    ok("!! the scale makes the population's r/v 40 ms peak Ache's C2, 1.7 mV", Math.abs(P.gfScale(2e12) * 2e12 - 1.7) < 1e-12 && GF.CONSTANTS.C2 === 1.7);
+    ok("!! the margin: the larger of 5 ms and a fifth of Ache's peak time (5 ms at -2.3 ms, 5.92 at -29.6, 36.8 at -183.8)", P.GF_READING.floor === 0.005 && P.GF_READING.share === 0.2 && P.gfMargin(-0.0023) === 0.005 && Math.abs(P.gfMargin(-0.0296) - 0.00592) < 1e-12 && Math.abs(P.gfMargin(-0.1838) - 0.03676) < 1e-12);
+    const rg = (d) => P.readGf([[0.01, -0.0023], [0.02, -0.0296], [0.04, -0.0814], [0.08, -0.1838]].map(([rv, tAche], i) => ({ rv, tAche, tPop: tAche + d[i] })));
+    ok("!! readGf: AS ACHE'S MODEL with every r/v inside its margin; NOT with two or more outside twice it; else IN PART (one far out, or two just outside)",
+        rg([0.004, -0.005, 0.016, -0.036]) === "AS ACHE'S MODEL" && rg([0.0051, 0, 0, 0]) === "IN PART" && rg([0.011, 0, 0, 0]) === "IN PART" && rg([0.011, -0.012, 0, 0]) === "NOT AS ACHE'S MODEL" && rg([0.006, -0.007, 0, 0]) === "IN PART",
+        [rg([0.004, -0.005, 0.016, -0.036]), rg([0.011, -0.012, 0, 0]), rg([0.006, -0.007, 0, 0])].join(" / "));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), ex = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGf.json"));
+    const dry = run("--gf"), again = ex ? run("--gf", "--write") : run("--gf", "--read");
+    ok("the command's --gf: the dry run names brain/lplc2PopulationGf.json; " + (ex ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry.status === 0 && /lplc2PopulationGf\.json/.test(dry.stdout) && again.status === 2 && (ex ? /REFUSED/.test(again.stderr) : /does not exist/.test(again.stderr)), J([dry.status, again.status]));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

@@ -9,6 +9,7 @@
 "use strict";
 import * as FE from "./flyEmdLplc2Gf.mjs";
 import * as L from "./lplc2Subunits.mjs";
+import * as GF from "./flyGfLoomModel.mjs";
 
 export const POP = Object.freeze({ degPerCol: 5, reach: 75, frame: 240, step: 0.001, preS: 0.02, postS: 0.15, theta0: 10, theta1: 90, rvs: Object.freeze([0.01, 0.02, 0.04, 0.08]), window: 90 });
 export const READING = Object.freeze({ r2: 0.95, r2Not: 0.8, band: Object.freeze([30, 60]) });
@@ -77,10 +78,12 @@ export function runLoom(rv, cells, { W = POP.frame, model = null, frameOf = null
     return { trace, theta, t, counted: use.length };
 }
 
+/** A frame's time from contact (seconds): the first hold's frames up to tStart (its last frame shows the disc at tStart), a moving frame at tStart + its number, a frame in the last hold timed on from the loom's last moving frame, one step a frame. */
+export const frameTime = (tl, k) => (k < tl.pre ? tl.tStart - (tl.pre - 1 - k) * POP.step : tl.tStart + (k - tl.pre + 1) * POP.step);   // CORRECTED 2026-11-30 (Part 44's code): the first hold's last frame shows the disc at tStart (it was timed tStart - 1 ms, leaving a 2 ms gap; Part 43's four peaks were all in motion, so none moved)
 /** The peak: the frame of P's largest value, its time from contact (a frame in the post-hold is timed from the loom's last moving frame on, one step a frame), the disc's size then, the height. */
 export function peakOf(run, rv, tl = loomTimeline(rv)) {
     let k = 0; for (let i = 1; i < run.trace.length; i++) if (run.trace[i] > run.trace[k]) k = i;
-    const time = k < tl.pre ? tl.tStart - (tl.pre - k) * POP.step : tl.tStart + (k - tl.pre + 1) * POP.step;
+    const time = frameTime(tl, k);
     return { k, tPeak: time, theta: run.theta[k], height: run.trace[k], inMotion: k >= tl.pre && k < tl.pre + tl.move };
 }
 
@@ -97,4 +100,29 @@ export function fitPeaks(points) {
 export function readPopulation(fit) {
     const size = fit.r2 >= READING.r2 && fit.a < 0 && fit.thetaStar >= READING.band[0] && fit.thetaStar <= READING.band[1], not = fit.r2 < READING.r2Not || fit.a >= 0;
     return size ? "A SIZE ENCODER" : not ? "NOT A SIZE ENCODER" : "IN PART";
+}
+
+/** PART 44 (registered first): the population in place of Ache et al. 2019's V_LPLC2. `trace` the population's P per frame of loomTimeline(rv) (Part 43's committed traces), `scale` s (mV per unit of P). On the
+ *  population's own 1 ms grid: V_GF = W_LPLC2 s P + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, Ache's components and weights (brain/flyGfLoomModel.mjs), smoothed by that module's rule. `lplc2Of(t)` (only for the gate) replaces
+ *  s P at each grid time. Returns { t, v, ache (Ache's own model, gfResponse on the same grid), peak { t, v }, achePeak { t, v } }. */
+export function gfWithPopulation(rv, trace, scale, { lplc2Of = null, K = GF.CONSTANTS } = {}) {
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPopulation: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = lplc2Of ? lplc2Of(tk) : scale * trace[k];
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * c.lc4 + K.W_i1 * c.i1 + K.W_i2 * c.i2);
+    }
+    const n = t.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)), v = raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; });
+    const ache = GF.gfResponse(stim, { t0: t[0], t1: t[n - 1] + 1e-9, dt: POP.step, K });
+    return { t, v, ache, peak: GF.peak({ t, v }), achePeak: GF.peak(ache) };
+}
+/** PART 44's scale: the population's peak at r/v 40 ms made Ache's C2. */
+export const gfScale = (peak40, K = GF.CONSTANTS) => K.C2 / peak40;
+/** PART 44's margin at a peak time of Ache's model: the larger of 5 ms and a fifth of it. */
+export const GF_READING = Object.freeze({ floor: 0.005, share: 0.2 });
+export const gfMargin = (tAche) => Math.max(GF_READING.floor, GF_READING.share * Math.abs(tAche));
+/** PART 44's READING over [{ rv, tPop, tAche }]: AS ACHE'S MODEL (every r/v within its margin), NOT (two or more outside twice it), else IN PART. */
+export function readGf(rows) {
+    const within = rows.every((r) => Math.abs(r.tPop - r.tAche) <= gfMargin(r.tAche)), farOut = rows.filter((r) => Math.abs(r.tPop - r.tAche) > 2 * gfMargin(r.tAche)).length;
+    return within ? "AS ACHE'S MODEL" : farOut >= 2 ? "NOT AS ACHE'S MODEL" : "IN PART";
 }
