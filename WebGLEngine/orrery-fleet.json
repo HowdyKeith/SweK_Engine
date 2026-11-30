@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "fffa29bc3a0c38b473dfcf999d54dda77678f256",
+ "head": "630cd8cc257cd0d46627ac025f2cf2b603f749b9",
  "bodies": {
   "box3d": [
    {
@@ -619,8 +619,8 @@
    },
    {
     "path": "brain/flyLatticeCalibration-selfcheck.mjs",
-    "bytes": 25811,
-    "sha": "fffa29bc3a0c38b473dfcf999d54dda77678f256"
+    "bytes": 39352,
+    "sha": "b10eaadeb214b1de883153fe545aad08d066db5e"
    },
    {
     "path": "brain/flySteering-selfcheck.mjs",
@@ -649,8 +649,8 @@
    },
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
-    "bytes": 22516,
-    "sha": "94b2114d472e30d719c2e51ea48ddf393a3e3437"
+    "bytes": 69207,
+    "sha": "630cd8cc257cd0d46627ac025f2cf2b603f749b9"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -769,13 +769,13 @@
    },
    {
     "path": "tools/ship/takeFlyLatticeCalibration.mjs",
-    "bytes": 6437,
-    "sha": "fffa29bc3a0c38b473dfcf999d54dda77678f256"
+    "bytes": 11701,
+    "sha": "b10eaadeb214b1de883153fe545aad08d066db5e"
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",
-    "bytes": 6207,
-    "sha": "9a73f13bf4ba8c337370aa4aa0992c90b0f71bd0"
+    "bytes": 40356,
+    "sha": "630cd8cc257cd0d46627ac025f2cf2b603f749b9"
    }
   ],
   "mikktspace": [

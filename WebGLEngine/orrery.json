@@ -1426,7 +1426,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 8680792,
+   "bytes": 8804924,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1509,6 +1509,10 @@
      "bytes": 256170
     },
     {
+     "path": "lplc2-lop-subfields.json",
+     "bytes": 123198
+    },
+    {
      "path": "lplc2-positions.json",
      "bytes": 18447
     },
@@ -1522,7 +1526,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 26143
+     "bytes": 27077
     },
     {
      "path": "ring-compass-circuit.json",
