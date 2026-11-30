@@ -1593,3 +1593,65 @@ Keith, 2026-11-30: "lets do the corrected calibration round". Part 47 read NOT C
 **What it would not say.** Part 46's list. Also: the fit and much of the reading were shaped by numbers already seen (above). This round's evidence is the part not seen: the DRA's choice within the outline's set, its margin, the cells, the angles and Part 42's scale.
 
 **The code, after this commit.** `brain/flyLatticeCalibration.mjs` gains this round's functions beside Part 46's, which keep their registered behaviour. The command takes `--round 48` and writes `brain/flyLatticeCalibration48Run.json`, once, committed unread, then read once.
+
+## Part 49. THE CORRECTED LATTICE CALIBRATION, RESULT (2026-11-30; `brain/flyLatticeCalibration48Run.json`, run once, committed unread at `29a95be56`, then read ONCE): **IN PART**, and **PART 42'S SCALE DOES NOT HOLD**
+
+**Before the run:**
+- The round's code (`alignSide48`, `readCalibration48`, `readScale42`, `calibrate48`) and the command's `--round 48` were sabotaged: 27 mutants, every one red by name.
+- Three went 0 red first and one crashed the gate (a crash is not a red); each got a row.
+- Part 46's 38 mutants were re-run against the shared code: all red.
+
+**THE READING OF THE CALIBRATION (fixed first): IN PART.** Every criterion holds on both sides but ONE: (3) on the LEFT, the runner-up is 0.23 columns behind the fit, under the 0.5 margin.
+
+| | right | left |
+|---|---|---|
+| the outline's set | 18 candidates (at least 771 of 778) | 10 candidates |
+| **the fit** | **R0S + (-20, -20)** | **R0S + (-19, -19)** |
+| the DRA's mean distance | **0.33 columns** | **0.69 columns** |
+| DRA columns on Zhao's | 28 of 42 | 15 of 41 |
+| the DRA's mean angle | 1.3 degrees (40 on the map) | 2.9 degrees (31 on the map) |
+| Zhao's columns covered | 99.1 % | 100.0 % |
+| male-cns columns on none | 115 of 886 | 97 of 875 |
+| the runner-up | R5 + (-20, -1), 1.48: margin 1.15 | R5 + (-19, -1), 0.92: **margin 0.23** |
+| the fit's symmetry slides (the outline alone) | 7 shifts, up to 2.65 columns | 4 shifts, up to 1.00 column |
+| cells inside | 95.9 % of 146 | 98.8 % of 165 |
+
+- **Each symmetry's best cover** (right; the left within 2 of it): R0S 778, R5 776, R2 776, R3S 774, then 753 to 758.
+- No cell was dropped. Both sides take the same symmetry, R0S.
+
+**Against the expectation (written first):** "CALIBRATED", about 45: NO. "IN PART", about 40: YES. "NOT CALIBRATED", about 15: NO.
+
+**THE READING OF PART 42'S SCALE (fixed first): PART 42'S SCALE DOES NOT HOLD.** At the right population's mean position:
+- **the (+1, +1) step is 3.00 degrees** (below 5.3), at 87.7 degrees from the horizontal: **almost straight along elevation**;
+- **the (-1, +1) step is 8.10 degrees** (inside the band), at -3.5 degrees: **almost straight along azimuth**;
+- the angle between them is 91.2 degrees (Part 42: 90).
+
+**Against the expectation:** "DOES NOT HOLD", about 60: YES. It fails the way the expectation said (the (+1, +1) step low), but further: 3.0 degrees where an even map at the local 4.8 degrees a column would give about 4.8. The two steps differ by 2.7 times, not sqrt(3). The eye's lattice is stretched there.
+
+**Reported, not read.**
+- **Part 42's population:**
+  - its mean position looks at **azimuth 62.0, elevation 4.6 degrees** (inside);
+  - 75 of its 77 counted cells are inside, with a median of **4.80 degrees a column** (Part 42: 5);
+  - the farthest counted cell inside is 77.2 degrees from the centre (Part 42 counted to 75 by its own frame).
+- **What Part 42's frame got right and wrong.** Its turn by 45 degrees put its axes on elevation and azimuth to within 4 degrees. It scaled both at 7.07 degrees a step, where they are 3.0 vertically and 8.1 horizontally at the centre. So Parts 42-45's population is about 2.4 times too tall and about 1.15 times too narrow there, in degrees (a local figure: the map is not even).
+- **Where the cells look (inside cells):**
+  - right LC4: azimuth 4 to 135, elevation -67 to 65;
+  - right LPLC2: azimuth 7 to 139, elevation -68 to 69;
+  - left LC4: azimuth -142 to -5, elevation -63 to 71;
+  - left LPLC2: azimuth -139 to -6, elevation -56 to 76.
+- **Ache's loom position, said with its caveat:** Ache et al. 2019's disc was at azimuth 50, elevation 11 in their rig's frame. That is 13.5 degrees from the right population's centre IF the rig's frame were Zhao's and on the same side. Neither was checked.
+
+**What it says.**
+- **On the right, the calibration passes every registered criterion**: the DRA lands a third of a column from Zhao's, and 1.15 columns separate the next orientation.
+- **On the left, the same symmetry wins**, the DRA lands 0.69 columns off, and nearly every cell is inside. But the DRA prefers R0S over R5 by only 0.23 columns. What holds the left on R0S is the right's choice and the outline (778 against 777), not the left's own DRA.
+- **The registered convention error of Part 46 is confirmed in a registered run:** indices as given, both sides take R0S, and the fit is good.
+- **Parts 42-45's geometry is off in degrees, not in orientation.** The population's size coding (theta\* 38.2 degrees, Part 43) was measured in degrees that are not the eye's. Re-placing the population at these angles is its own round.
+
+**What it would not say.** Part 46's list (the male fly's own eye; whether the two eyes are mirror images; the rigs' head posture; receptive fields beyond dendrite centroids). Also:
+- the left side's orientation rests on the right's and the outline's agreement more than on its own DRA;
+- the fit's own numbers (1.40 and 0.69, R0S) were partly seen before this round was registered (Part 48 says which);
+- the scale and the angles were not seen.
+
+**What it leaves.**
+- The backlog entry `fly-lattice-calibration` is DONE, IN PART. The per-cell angles are `brain/flyLatticeCalibration48Run.json` (credited to Zhao et al. 2025; none of their values).
+- **The next round, registered first: Part 42's population re-placed at these angles** (`fly-lplc2-population-calibrated`). Each counted right LPLC2 at its calibrated azimuth and elevation, the frame a real angular map. Part 42's looms, readings and bands unchanged, so the size coding is re-measured in the eye's degrees.
