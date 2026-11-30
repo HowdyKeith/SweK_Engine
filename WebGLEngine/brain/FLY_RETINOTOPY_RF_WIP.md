@@ -2356,3 +2356,73 @@ Keith, 2026-11-30: "Yes" to `fly-lplc2-geometry-calibrated`. Part 64 found the p
 - **Candidates, not registered:**
   - the inhibitory territory measured: the LPi cells presynaptic to each LPLC2, their arbors in calibrated degrees. Part 64 found theta\* rising sharply as the field shrinks (55.6 at 22.5 degrees);
   - the measured anisotropy put into the cell: arms 10.4 degrees out along azimuth and 6.5 along elevation.
+
+## Part 67. THE INHIBITORY TERRITORY FROM THE CONNECTOME, IN CALIBRATED DEGREES, REGISTERED (2026-11-30; before its data are fetched, before its code, and before any run)
+
+Keith, 2026-11-30: "yes" to measuring the inhibitory territory (Part 66's first candidate). Part 19 gave each sub-field an inhibition by inward motion over its half of a 30 degree disc around the cell, "carried ... by the wide-field LPi" (Klapoetke's LPi4-3, "an inhibitory surround ... in a radially opposing manner"). The 30 was a choice. Part 64 found it the second-strongest knob (theta\* 55.6 at 22.5 degrees, 38.9 at 37.5). This round measures it.
+
+**SEEN BEFORE THIS WAS WRITTEN (counts only, from one Neuprint query):** the LPi types presynaptic to the 91 right LPLC2 cells, with cells, LPLC2 reached and synapses:
+- LPi43: 33 cells, 91 LPLC2, 3,462 synapses;
+- LPi2d: 26, 88, 1,149;
+- LPi2c: 27, 91, 1,030;
+- **LPi21: 1 cell, 91, 891;**
+- LPi34: 58, 90, 872;
+- LPi2b: 1, 82, 375;
+- **LPi12: 2 cells, 80, 370;**
+- LPi3412: 49, 83, 354;
+- LPi3b: 20, 46, 157;
+- LPi4b: 1, 70, 151;
+- LPi3a: 39, 64, 142;
+- LPi2e: 30, 47, 90;
+- LPi4a: 7, 8, 12;
+- LPi3c: 4, 5, 5;
+- LPi14: 1, 1, 1.
+- **Not seen:** where any LPi's sites are; any field; any run.
+
+**THE INHIBITORS (fixed now).**
+- **The radially opposing LPi** are the types whose two layer digits are an opposite pair of LPLC2's sub-fields (1 and 2, or 3 and 4, Part 1): **LPi12, LPi21, LPi34 and LPi43.** Part 19's term stands for them. Layer-pure types (LPi2b to 2e, 3a to 3c, 4a, 4b) and cross-axis types (LPi3412, LPi14) are not.
+- **A second, reported set:** every LPi type above.
+
+**THE DATA (fixed now).**
+- For each right LPLC2 cell, its presynaptic LPi cells and the synapse count of each (`ConnectsTo` weight).
+- For each such LPi cell, every POSTsynaptic site in the right lobula plate, counted by column (and layer): Part 65's rule.
+- One read-only tool writes both to `vendor/male-cns/`, and the orrery records it.
+
+**INTO DEGREES AND INTO THE MODEL (fixed now).**
+- Each column goes through Part 48's right fit and Zhao's map, as in Part 65 (outside the map: the nearest column, counted).
+- **Per LPLC2 cell c:**
+  - its centre is Part 65's: the mean direction of its own lobula-plate sites;
+  - its inhibitors' sites form one weighted distribution: each LPi j contributes its sites, each weighted by w_cj / N_j (w_cj its synapses onto c, N_j its own site total). A strong partner weighs more; a large cell does not weigh more for being large.
+  - **Its field** is sqrt(2) x the RMS angle of that distribution from c's centre. That is the uniform disc with the measured spread, Part 65's rule, since Part 19's territory is a disc about the cell's centre.
+  - A cell with no radially opposing partner is left out and counted.
+- **The model's field** = the median over cells.
+  - If it exceeds 44.5 degrees, the 90 x 90 window cuts the territories (as `lpiTerritories` always cuts). Reported.
+- **The run:** Part 50's population, the loom centred, Part 41's cell with **Part 66's measured geometry** (its committed offset and sqrt(2) radius) and **the measured field**. Part 42's looms, fit and theta\*.
+- **A second, reported variant:** the field from every LPi type.
+
+**THE READINGS (fixed now), on the radially opposing field.**
+- **Part 42's:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **Against the fly:** "THE TERRITORY GIVES THE FLY'S SIZE" iff theta\* is within 5 degrees of the fly's effective 46.3; otherwise "IT DOES NOT".
+- **Reported:**
+  - the field's distribution over cells, and each type's share of the weight;
+  - the sites outside the map;
+  - the all-LPi variant's field and theta\*;
+  - theta\* against Part 66's 36.8 (the same cell with the 30 degree field).
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 85 %.
+- "THE TERRITORY GIVES THE FLY'S SIZE", about 25 %.
+- Two of the four opposing types are one or two cells reaching nearly every LPLC2 (LPi21, LPi12). Wide cells spread their sites over much of the lobula plate, so the measured field is likely larger than 30. Part 64 found theta\* hardly moving as the field grows (38.9 at 37.5).
+- A field under 30, which would raise theta\*, needs the local LPi43 and LPi34 to dominate.
+
+**What it would not say.**
+- That an LPi's input sites are its receptive field, or that a wide cell integrates its whole arbor (compactness is not known).
+- That Part 19's half-disc is the territory's shape.
+- That the field is one number: it is a median over cells.
+- The fly's 46.3 was found after a read, and the 5 degree band is a stated choice.
+- One side; the loom centred; the sub-fields' anisotropy (Part 66) not modelled.
+
+**The code, after this commit.**
+- `tools/maleCnsLplc2LpiInputs.py`: the data, then the orrery.
+- `brain/lplc2Population.mjs`: the field measurement.
+- `tools/ship/takeLplc2Population.mjs --calibrated --territory --eyemap <json> --write`: the measurement and both variants' runs, to `brain/lplc2PopulationTerritoryRun.json`, once, committed unread; then `--read` once.
