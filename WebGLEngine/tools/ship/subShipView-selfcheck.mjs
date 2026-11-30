@@ -176,7 +176,7 @@ await section(async () => {
     await p3.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?escort=corvette&pause=1`); await p3.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
     const escorted = await p3.evaluate(() => ({ helm: window.__subShip.state.helm, sub: window.__subShip.state.sub }));
     const escOrder = await p3.evaluate(() => [...document.getElementById("escort").options].map((o) => o.value).join());
-    ok("!! THE PAGE OPENS ON THE STUDIES' VERDICTS: the hedgehog helm (the first, A); the raider with an escort (the first, B); the TRAINED SUB with none (the second, C); the screen listed first after none (the second, B)", plain.helm === "hedgehog" && plain.sub === "trained" && escorted.helm === "hedgehog" && escorted.sub === "raider" && escOrder === "none,screen,corvette,destroyer", JSON.stringify({ plain, escorted, escOrder }));
+    ok("!! THE PAGE OPENS ON THE STUDIES' VERDICTS: the hedgehog helm (the first, A); the raider with an escort (the first, B); the TRAINED SUB with none (the second, C); the screen listed first after none (the second, B)", plain.helm === "hedgehog" && plain.sub === "trained" && escorted.helm === "hedgehog" && escorted.sub === "raider" && escOrder.split(",").slice(0, 2).join() === "none,screen" && ["corvette", "destroyer", "screen-hh"].every((k) => escOrder.split(",").includes(k))   /* 2026-11-30: the hedgehog screen added last; the order the study set is the first two */, JSON.stringify({ plain, escorted, escOrder }));
     const hh = await p3.evaluate(() => { const h = window.__subShip; h.pick({ cls: "corvette", helm: "hedgehog", seed: 1, escort: "none", sub: "knuckle" }); const ev = h.run.r.events.find((e) => e.type === "hedgehog"); if (!ev) return null;
         const row = h.at(ev.tick / 30 + 1.0), shown = h.pools.bombs.filter((m) => m.visible); return { n: (row.bombs || []).length, shown: shown.length, at: (row.bombs || []).every((b) => shown.some((m) => m.userData.id === b.id && Math.abs(m.position.x - b.x) < 1e-3 && Math.abs(m.position.y + b.depth) < 1e-3 && Math.abs(m.position.z - b.y) < 1e-3)) }; });
     ok("!! A HEDGEHOG SALVO IS DRAWN: a second after it is thrown, one mesh at each sinking bomb of the trace row", hh && hh.n > 0 && hh.shown === hh.n && hh.at && e3.length === 0, JSON.stringify(hh));
@@ -315,6 +315,50 @@ await section(async () => {
     await pA.close();
     ok("!! ACCESSIBLE: every picker named by its label; the captions, turned on, put each sound into words in an aria-live region (a hunter corvette's blasts among them)",
         acc.n >= 8 && acc.unlabelled.length === 0 && acc.live === "polite" && acc.pressed === "true" && acc.captioned > 0 && acc.blast === true && acc.text.length > 0, JSON.stringify(acc));
+});
+
+console.log("14. THE REPLAY PLAYER, THE HEDGEHOG SCREEN, TODAY'S CHALLENGE, THE KEYBOARD AND THE CONTRAST (2026-11-30)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url, opts = {}) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, ...opts }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // a game played as the sub, then its replay: stepped to the end at once, scrubbed, the sonar as it was at each look
+    const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await A.pg.evaluate(() => window.__subShip.advance(4)); await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(10)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    const game = await A.pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 300 && !h.live.d.done; i++) h.advance(10); return { url: h.replayUrl, ticks: h.run.r.ticks, shipHp: h.run.r.shipHp }; }); await A.pg.close();
+    const B = await newPage(game.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const rp = await B.pg.evaluate(() => { const h = window.__subShip, r = h.run, out = { replay: !!r.replay, live: !!r.live, seconds: r.seconds, ticks: r.r.ticks, shipHp: r.r.shipHp, looks: r.obsLog.length, sonarShown: !document.getElementById("sonar").hidden };
+        const a = h.at(r.seconds * 0.8), mid = h.obsAt(r.seconds * 0.8), early = h.obsAt(0.5); out.tAt = h.state.t; out.scrub = Number(document.getElementById("scrub").value);
+        out.midT = mid && mid.t; out.earlyT = early && early.t; out.midOk = !!mid && mid.t <= r.seconds * 0.8 + 0.2 && mid.t > r.seconds * 0.8 - 1.5; out.rowSub = a.sub.x;
+        h.at(r.seconds * 0.2); out.back = h.state.t; out.subBack = h.at(r.seconds * 0.2).sub.x !== a.sub.x; return out; }); await B.pg.close();
+    ok("!! THE REPLAY PLAYER: the link's game is stepped to its end at once (the same ticks and hit points as played), then scrubbed back and forth like a watched duel",
+        rp.replay && !rp.live && rp.ticks === game.ticks && rp.shipHp === game.shipHp && Math.abs(rp.tAt - rp.seconds * 0.8) < 1e-9 && rp.scrub === 800 && Math.abs(rp.back - rp.seconds * 0.2) < 1e-9 && rp.subBack && B.errs.length + A.errs.length === 0, JSON.stringify({ ...rp, err: A.errs[0] || B.errs[0] }));
+    ok("!! AND ITS SONAR IS THE PLAYER'S AT THAT MOMENT: each look kept, the one shown the last at or before the scrubbed time", rp.sonarShown && rp.looks > 100 && rp.midOk && rp.earlyT < rp.midT, `${rp.looks} looks; at ${(rp.seconds * 0.8).toFixed(1)} s the look of ${rp.midT}`);
+    // the hedgehog screen: two hedgehog corvettes, ahead and astern; its campaign stage
+    const C = await newPage(`${base}?mission=hedgehogScreen&seed=2&pause=1`);
+    const hs = await C.pg.evaluate(() => { const h = window.__subShip, sc = h.run.sc; return { you: h.state.you, escort: h.state.escort, escorts: (sc.escorts || []).map((e) => e.helm + "/" + e.cls), stage: h.CAMPAIGN.indexOf("hedgehogScreen"), screen: h.CAMPAIGN.indexOf("screen"), meshes: h.escortMeshes.length }; }); await C.pg.close();
+    ok("!! THE HEDGEHOG SCREEN: you the sub, the freighter screened by TWO HEDGEHOG corvettes (both drawn); in the campaign, the stage after the hunting screen", hs.you === "sub" && hs.escort === "screen-hh" && JSON.stringify(hs.escorts) === '["hedgehog/corvette","hedgehog/corvette"]' && hs.meshes === 2 && hs.stage === hs.screen + 1 && C.errs.length === 0, JSON.stringify(hs));
+    // today's challenge: the same mission and seed for a day, other days others; its best kept for that day
+    const Dp = await newPage(`${base}?mission=daily&daily=2026-11-30&pause=1`);
+    const dl = await Dp.pg.evaluate(() => { const h = window.__subShip, t = h.dailyOf("2026-11-30"), days = Array.from({ length: 40 }, (_, i) => h.dailyOf(`2027-01-${String(i % 28 + 1).padStart(2, "0")}-${i}`));
+        const m = h.MISSIONS[t.mission]; return { t, same: JSON.stringify(h.dailyOf("2026-11-30")) === JSON.stringify(t), state: { mission: h.state.mission, seed: h.state.seed, daily: h.state.daily, you: h.state.you }, setOk: Object.entries(m.set).every(([k, v]) => h.state[k] === v), key: h.bestKey(),
+            missions: new Set(days.map((d) => d.mission)).size, seeds: new Set(days.map((d) => d.seed)).size, inRange: days.every((d) => d.seed >= 1 && d.seed <= 8 && h.CAMPAIGN.includes(d.mission)), picker: document.getElementById("mission").value }; }); await Dp.pg.close();
+    ok("!! TODAY'S CHALLENGE: ?mission=daily opens one campaign mission and one seed for the day, set up as that mission; the same for the same day, others on other days; its best kept for that day",
+        dl.same && dl.state.mission === dl.t.mission && dl.state.seed === dl.t.seed && dl.state.daily === "2026-11-30" && dl.setOk && dl.key === "subShip.best.daily.2026-11-30" && dl.picker === "daily" && dl.missions >= 4 && dl.seeds >= 5 && dl.inRange && Dp.errs.length === 0, JSON.stringify(dl));
+    // the keyboard: Space on a focused button presses it and fires nothing; a mouse click gives the focus back; the end screen takes the focus; Escape closes it
+    const E = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1`);
+    await E.pg.focus("#captionsBtn"); await E.pg.keyboard.press(" "); const kb1 = await E.pg.evaluate(() => { const h = window.__subShip; h.advance(1); return { fired: h.run.events.filter((e) => e.type === "fire").length, cap: h.captions.on }; });
+    await E.pg.click("#mute"); const kb2 = await E.pg.evaluate(() => document.activeElement && document.activeElement.id);
+    await E.pg.keyboard.press(" "); const kb3 = await E.pg.evaluate(() => { const h = window.__subShip; h.advance(1); return h.run.events.filter((e) => e.type === "fire").length; });
+    const kb4 = await E.pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 300 && !h.live.d.done; i++) h.advance(10); return { shown: !document.getElementById("end").hidden, focus: document.activeElement && document.activeElement.id }; });
+    await E.pg.keyboard.press("Escape"); const kb5 = await E.pg.evaluate(() => document.getElementById("end").hidden); await E.pg.close();
+    ok("!! THE KEYBOARD: Space on a focused button presses it and fires no torpedo; a button clicked with the mouse gives its focus back (Space fires again); the end screen takes the focus, Escape closes it",
+        kb1.fired === 0 && kb1.cap === true && kb2 !== "mute" && kb3 === 1 && kb4.shown && (kb4.focus === "again" || kb4.focus === "nextStage") && kb5 && E.errs.length === 0, JSON.stringify({ kb1, kb2, kb3, kb4, kb5 }));
+    // the contrast: the button turns it on and off; a system that asks for more contrast gets it by itself
+    const F = await newPage(`${base}?pause=1`);
+    const ct = await F.pg.evaluate(() => { try { localStorage.removeItem("subShip.contrast"); } catch {} const b = document.getElementById("contrast"), ink = () => getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), off = { c: document.documentElement.dataset.contrast, ink: ink() };
+        b.click(); const on = { c: document.documentElement.dataset.contrast, ink: ink(), pressed: b.getAttribute("aria-pressed"), panel: getComputedStyle(document.documentElement).getPropertyValue("--panel").trim() }; b.click(); try { localStorage.removeItem("subShip.contrast"); } catch {} return { off, on, back: document.documentElement.dataset.contrast }; }); await F.pg.close();
+    const G = await newPage(`${base}?pause=1`, { reducedMotion: "no-preference" }); await G.pg.emulateMedia({ contrast: "more" }).catch(() => {});
+    await G.pg.reload(); await G.pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); const auto = await G.pg.evaluate(() => document.documentElement.dataset.contrast); await G.pg.close();
+    ok("!! HIGH CONTRAST: the button turns it on (white on black) and off; a system asking for more contrast opens with it on", ct.off.c !== "high" && ct.on.c === "high" && ct.on.ink === "#fff" && ct.on.panel === "#000" && ct.on.pressed === "true" && ct.back !== "high" && auto === "high" && F.errs.length === 0, JSON.stringify({ ...ct, auto }));
 });
 
 await browser.close(); srv.close();
