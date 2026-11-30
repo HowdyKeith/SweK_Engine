@@ -4161,6 +4161,13 @@ export const NEXT_ROUNDS = [
         why: "The network was written for the bomber's five seats and never reached them.",
     },
     {
+        id: "bomber-gunner-trained",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE (docs/BOMBER-GUNNER-TRAINING.md, method first): a seat-gunner network TRAINED FOR THE BOMBER, the follow-up bomber-gunner-network left (its weights were the battleship's). tools/ship/trainBomberSeat.mjs runs trainSeatGunner's procedure on bomberFight fights behind the green sight; BOTH networks qualify -- audit 1.210 (fruit fly) and 1.299 (GPU Brain) against the hand gunner's 0.044 (26 and 29 of 36 fighters down against 2), mostly by firing about ten times as many rounds; behind sights never trained for the fruit fly is a little worse than the rule behind the perfect and ace sights, both better behind regular. Shipped as brain/bomberSeatGunnerWeights.json and brain/bomberSeatGunnerMlpWeights.json, offered in bomber.html's hand box; the rule stays the default.",
+        how: "Done: the trainer and its gate (16 mutants), the two files (graded in that gate's section 6), the page's two choices (3 mutants).",
+        why: "The bomber's gunners had a network slot and no network trained for them.",
+    },
+    {
         id: "energy-table-gpu-bake",
         blocker: "OPEN",
         what: "Read after v4930: still open. physics/render/energyCompWgsl-selfcheck.mjs l.249 defers baking the energy-compensation E table on the device; the table is still built on the CPU (energyCompensation.mjs buildTable) and handed to rtPipeline, and the coloured (F != 1) case is not covered.",

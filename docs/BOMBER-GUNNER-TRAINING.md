@@ -27,3 +27,28 @@ The battleship's procedure, word for word, on the bomber's fight.
 **Expectation:** the fruit fly qualifies, about 35 %; the plain network, about 35 %.
 - The battleship's searches found better hands behind the green sight.
 - But the bomber's fights are short and lopsided in places: Part of `docs/BOMBER-FASTER-FIGHTER.md` found the trainers never hit from astern. So a hand can gain only on how fast it kills, not on what it saves.
+
+## The result (2026-11-30; both searches run once, as the method above)
+
+**BOTH NETWORKS QUALIFY**, and both files are written.
+
+| behind the green sight | train | held-out | audit (no search saw it) | fighters down, audit |
+|---|---|---|---|---|
+| the hand gunner (the rule) | 0.182 | 0.071 | 0.044 | 2 of 36 |
+| fruit fly, champion seed 3001 (pruned 11 moved weights to 8) | 1.450 | 1.066 | **1.210** | 26 of 36 |
+| GPU Brain, champion seed 3001 (pruned 9 moved weights to 2) | 1.447 | 1.066 | **1.299** | 29 of 36 |
+
+**Against the expectation (written first):** the fruit fly qualifies, about 35: YES. The plain network, about 35: YES.
+
+**What they learned, read off the counts:** mostly to FIRE. The champions fire about ten times the rule's rounds (12,564 and 12,686 on the held-out fights against 1,365). Behind the green sight's 0.6 s delay and 0.06 rad of noise, the rule's own trigger, which fires only when the sight's solution says a round would hit, almost never fires. The bomber has 800 rounds a turret, enough for a hand that sprays.
+
+**Behind the sights they were never trained for** (the audit fights):
+- **perfect:** the rule 1.496; the fruit fly 1.411 (WORSE); the GPU Brain 1.496 (the same).
+- **ace:** the rule 1.496; the fruit fly 1.461 (worse); the GPU Brain 1.496.
+- **regular** (the page's default sight): the rule 1.285; the fruit fly 1.415; the GPU Brain 1.424 (both better).
+
+So a hand that sprays helps a gunner who cannot see well, and costs a little for one who can.
+
+**What the page does:** `bomber.html`'s gunners' hand box offers both ("trained for this bomber (behind the green sight)") beside the rule, the hand weights and the battleship's weights. **The rule stays the default:** a default that is worse behind two of the four sights is a decision, not a result.
+
+**What it does not say:** the trainer fighters only (the fights the page flies by default, scale 2); one sight trained; the score rewards damage dealt, and rounds are free.

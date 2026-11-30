@@ -13,7 +13,7 @@
      Against this bomber the trained fighters hit it where the PD ones never do (the gate for brain/bomberFight.mjs pins that) -- and nothing was trained for a bomber.
 
      WHAT IS NOT HERE: wind, a falling wreck (a lost craft goes dark where it was), a crew that can be killed, an interlock that keeps a turret from firing into its own bomber's tail, a formation of bombers, an escort, the fighters breaking away,
-     and a gunner network TRAINED FOR THIS BOMBER (a later round: the gunners' hand box, 2026-11-29, puts a seat-gunner network in every seat -- on hand weights, which fly the rule's fight to the bit, or on the weights trained in the space battleship, never trained here). The hit spheres can be shown (the box below): they are what a round has to reach, and a hit on an engine's puts it out after eight. -->
+     (2026-11-30: a gunner network TRAINED FOR THIS BOMBER is in the gunners' hand box -- docs/BOMBER-GUNNER-TRAINING.md: both networks, trained behind the green sight, beat the rule on fights no search saw; the rule stays the default). The hit spheres can be shown (the box below): they are what a round has to reach, and a hit on an engine's puts it out after eight. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -121,13 +121,16 @@ function resolvePilot(id) {
 }
 
 // ---- the gunners' hand (2026-11-29, backlog bomber-gunner-network): the hand gunner's rule, or a network in every seat as the HAND behind the same sight (brain/bomberFight.mjs's `network`). The trained weights
-//      were trained in the SPACE BATTLESHIP against its sight (space-battleship.html offers the same files); nothing was trained for this bomber, and the labels say so. A choice resolves to { id, label, net }.
+//      "fly" and "mlp" were trained in the SPACE BATTLESHIP against its sight (space-battleship.html offers the same files), and their labels say so; "flybomber" and "mlpbomber" (2026-11-30) were trained FOR THIS BOMBER,
+//      behind the green sight (tools/ship/trainBomberSeat.mjs, docs/BOMBER-GUNNER-TRAINING.md). A choice resolves to { id, label, net }.
 const HANDS = [
   { id: "rule", label: "the hand gunner's rule" },
   { id: "flyhand", label: "fruit fly, hand weights (the rule written into the net)", mod: SG, policy: "seatGunnerPolicy", hand: true },
   { id: "mlphand", label: "GPU brain, hand weights (the rule written into the net)", mod: MG, policy: "seatGunnerMlp", hand: true },
   { id: "fly", label: "fruit fly, trained in the battleship (not for this bomber)", mod: SG, policy: "seatGunnerPolicy", file: "/brain/seatGunnerWeightsDefault.json" },
   { id: "mlp", label: "GPU brain, trained in the battleship (not for this bomber)", mod: MG, policy: "seatGunnerMlp", file: "/brain/seatGunnerMlpWeightsDefault.json" },
+  { id: "flybomber", label: "fruit fly, trained for this bomber (behind the green sight)", mod: SG, policy: "seatGunnerPolicy", file: "/brain/bomberSeatGunnerWeights.json" },
+  { id: "mlpbomber", label: "GPU brain, trained for this bomber (behind the green sight)", mod: MG, policy: "seatGunnerMlp", file: "/brain/bomberSeatGunnerMlpWeights.json" },
 ];
 const handLoaded = new Map(), handErrors = new Map();
 function loadHand(h) {

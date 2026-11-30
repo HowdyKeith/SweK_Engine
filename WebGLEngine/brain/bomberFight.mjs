@@ -75,7 +75,8 @@ export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBo
  * holdFire (true), seconds (90), bomberPilot (the bomber's own pilot, default the PD autopilot), network (null: the hand gunner's rule in every seat; or { module (a seat-gunner library:
  * brain/seatGunnerPolicy.mjs or brain/seatGunnerMlp.mjs -- gunnerFactory and WEIGHT_COUNT), weights } -- that network as the HAND in every seat, behind the same hand-gunner SIGHT the rule would have had; 2026-11-29,
  * backlog bomber-gunner-network). Returns { arena, bomber, scenario, gunners, network } with `arena` steppable (dogfightArena.stepArena).
- * NOTHING WAS TRAINED FOR THE BOMBER: the only trained seat-gunner weights were trained in the space battleship, against its sight. A network's HAND weights are the rule written into the net, and a fight with them
+ * 2026-11-30: TWO HANDS WERE TRAINED FOR THE BOMBER (brain/bomberSeatGunnerWeights.json, brain/bomberSeatGunnerMlpWeights.json: tools/ship/trainBomberSeat.mjs, docs/BOMBER-GUNNER-TRAINING.md), behind the green sight; before
+ * that the only trained seat-gunner weights were the space battleship's, trained against its sight. A network's HAND weights are the rule written into the net, and a fight with them
  * is the rule's fight to the bit (the gate flies both).
  */
 export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null } = {}) {
