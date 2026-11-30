@@ -299,3 +299,19 @@ script and `tools/maleCnsBake.mjs`; neither embeds a token, and both must keep i
 ## Citation
 
 Janelia FlyEM male-cns connectome, via Neuprint (neuprint.janelia.org), dataset `male-cns:v1.0`.
+
+## The Giant Fiber's inputs, signed and typed -- giant-fiber-input-signs.json (2026-11-30)
+
+`giant-fiber-input-signs.json` holds every input of the two Giant Fibers (DNp01) in the release's significant-only weights, typed, with each input cell's
+predicted transmitter fields and proofreading label, and the readings of FOLLOW-UP 1 of `brain/FLY_VISUAL_INPUTS_WIP.md` (registered before any value was read).
+**Fetched the way the steering circuit was**: from the public release bucket, no token and no Neuprint query (Neuprint answered 401 to a tokenless query on
+2026-11-30, "authentication required ... including public datasets"), read over HTTPS from inside a Claude Code session on 2026-11-30:
+
+| table | bytes | sha256 |
+|---|---|---|
+| `body-annotations-male-cns-v1.0-minconf-0.5.feather` | 14,483,314 | `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2` |
+| `body-neurotransmitters-male-cns-v1.0.feather` | 43,282,834 | `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621` |
+| `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather` | 502,169,298 | `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e` |
+
+The annotations and weights tables are the same files (same sha256) as the steering circuit's and the mushroom body's. The tables are not in this repo.
+`tools/maleCnsGfInputs.py` bakes them (needs pyarrow); run twice it gives the same bytes. Same licence and caution as the files above.
