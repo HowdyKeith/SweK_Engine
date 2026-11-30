@@ -1015,3 +1015,38 @@ Keith, 2026-11-30: "lets do the next round" (the detector's suspects). Part 33 l
 **EXPECTATION:** "AT THE EDGE", about 45 %; "BEHIND THE EDGE", about 30 %; "SPREAD", about 25 %. At 10 degrees/s and a 10 ms step the low-pass lag is a fraction of a degree, so most of the motion energy should sit at the edge. But a dark area that grows from a point leaves many recently crossed pixels behind a disc's edge.
 
 **What it would not say.** A zone split locates the reading; it does not name the mechanism. The 1.5 degree band is a choice, stated here, not swept.
+
+## Part 35. THE ZONE CHECK, RESULT (2026-11-30; `brain/lplc2ZoneCheck.json`, run once, committed unread at `ce0eeaef7`, then read ONCE; reported, not a verdict)
+
+**Before the read:** the check's code and gate section 19 were sabotaged (16 mutants, every one red by name; Z15 and Z16 went 0 red on the first pass and red after their fixtures were changed; logged in the gate's header). The read first checked that the disc's three zones add to Part 31's committed totals: they do (T and E both).
+
+**THE READING (fixed first): AT THE EDGE.**
+- The AT zone (within 1.5 degrees of the disc's edge) carries **0.892** of the disc's tangential energy, at least half.
+- Its share, **0.1377**, is above 0.75 of the overall share 0.1295.
+
+| zone | disc: share T / E | disc: part of T | disc: part of E | straight edge, 10 deg/s, 25-65: share | its part of T | its part of E |
+|---|---|---|---|---|---|---|
+| AT (within 1.5) | **0.138** | **0.892** | 0.839 | 0.079 | 0.924 | 0.750 |
+| BEHIND (dark side) | 0.087 | 0.108 | 0.161 | 0.020 | 0.076 | 0.250 |
+| AHEAD | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**The disc's AT zone, by the pixel's angle (folded):**
+
+| angle | 0-5 | 5-10 | 10-15 | 15-20 | 20-25 | 25-30 | 30-35 | 35-40 | 40-45 |
+|---|---|---|---|---|---|---|---|---|---|
+| share | 0.045 | 0.079 | 0.119 | 0.147 | 0.164 | 0.168 | 0.165 | 0.157 | 0.159 |
+
+Mirrored to 90 degrees. Its 25-65 mean is **0.162**, against the straight edge's AT share of 0.079 over the same directions. That figure includes a share of exactly 0 at 45 degrees (Part 33).
+
+**Against the expectation (written first):** "AT THE EDGE", about 45: YES. "BEHIND THE EDGE", about 30: NO. "SPREAD", about 25: NO.
+
+**What it says.**
+- **The expanding OFF region (suspect (b)) is not where the reading is.** The area the disc's edge has already crossed holds a sixth of the motion energy, read at under two thirds of the edge's share. It is 11 % of the tangential energy. Removing it entirely would leave the disc about 14 % off its normal, not the straight edge's 0 at 45.
+- **The disc's edge ITSELF is read off its normal.** At the edge, at every angle from 20 to 70 degrees, about 16 %. At 45 degrees it is 0.159, where a straight edge at the same speed, moving along the same normal, reads exactly 0. So the cause is in the edge's local shape on the grid, or in its expansion from a point as a closed curve (its length grows as it moves; a straight edge's does not). It is not in what the edge leaves behind.
+- **The staircase (d) stays a candidate,** and so does "a closed, growing edge". This check cannot tell them apart. The curvature as such was withdrawn by Part 31 (the share is flat with radius), and the staircase of a circle changes with the radius too. So the staircase is the weaker of the two.
+
+**What it leaves.**
+- **The cheapest discriminating measurement next,** to be registered first: an expanding SQUARE turned 45 degrees (a diamond). Its four edges are straight 45 degree lines, each moving along its normal at 10 degrees/s, each growing in length as the disc's edge does. Scored like the disc, by zone and angle.
+  - If its edges read near 0 at 45 degrees, a straight edge's reading survives the expansion, and the circle's shape on the grid is the cause.
+  - If they read about 16 % off, a closed growing edge is read off its normal, whatever its shape.
+- **For the looming constraint:** the front end's tangential reading of looming is now located at the moving edge. Any tangential inhibition will therefore cost the looming response at the edge, where the excitation also is. The backlog entry `fly-lplc2-looming-spared` stays open; the population waits.
