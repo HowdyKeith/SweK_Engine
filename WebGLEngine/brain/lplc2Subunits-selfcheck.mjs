@@ -40,6 +40,11 @@
 //   line at 0.6 1 | D11 the 40-50 test dropped 1 | D12 closed at 0.6 2 | D13 the 40-50 bins wrong 2 | D14 the 25-65 bins wrong 2. D2 WENT 0 RED FIRST (a square of half-width h has the diamond's area and
 //   symmetries); a row on two corner pixels was added. FIRST RUN (the gate's own error): a row expected the off-diagonal pixel's radial reading above 1.2 over a normal and an edge-wise frame, which add to
 //   exactly 1 (two perpendicular unit maps); it has its own two-frame fixture now.
+// 2026-11-30 -- PART 38 (section 21 and section 10's round 38 row): 15 mutants of lplc2Subunits.mjs, red by name (final pass): X1 centre dh from the right 3 | X2 column 0 wrapping 1 | X3 centre dv from below 1 |
+//   X4 not halved 2 | X5 quadrants 1 and 3 swapped 1 | X6 the disc across the diamond's normal 1 | X7 the centre branch on the index maps 1 | X8 every frame 1 | X9 AT everywhere 2 | X10 the diamond at 0.03 2 |
+//   X11 the spread at 2 2 | X12 the reading on the index pairing 1 | X13 the diamond test on three quadrants 1 | X14 half at 0.6 2 | X15 not-the-pairing at 0.6 1. X6 AND X13 WENT 0 RED FIRST (the only
+//   fixture pixel sat on the diagonal, where the radius and the diamond's normal agree; no fixture put the diamond over the line in its fourth quadrant); a row each was added. NOT GATED: round 38's --read
+//   check that the index pairing reproduces Part 37's diagnostic (it runs on the committed file only).
 // 2026-11-29 -- PART 30 (section 17 and section 10's round 30 rows): 8 mutants, EVERY ONE RED BY NAME on the first pass: U1 the radius tags a frame late 1 | U2 the last bin without 30 1 | U3 the radial part
 //   summed as T 1 | U4 T as the plain component 1 | U5 every frame into the first bin 1 | U6 the halving not required 1 | U7 the rise allowance 20 % 1 | U8 --read before the file exists 1. Before the pass two
 //   rows were found to test less than they said (the sums recomputed in the gate; the bin assignment untested); radiusProfile takes an injected model for the gate and the row feeds it known maps.
@@ -259,6 +264,9 @@ sec("10. the round 15 command: the dry run says what it would write; a second --
     const ex32 = fs.existsSync(path.join(ENG, "brain", "lplc2StraightEdgeSlow.json")), dry32 = run("--round", "32"), again32 = ex32 ? run("--round", "32", "--write") : run("--round", "32", "--read");
     ok("round 32 (the speed check): the dry run names brain/lplc2StraightEdgeSlow.json; " + (ex32 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry32.status === 0 && /lplc2StraightEdgeSlow\.json/.test(dry32.stdout)
         && again32.status === 2 && (ex32 ? /REFUSED/.test(again32.stderr) : /does not exist/.test(again32.stderr)), J([dry32.status, again32.status]));
+    const ex38 = fs.existsSync(path.join(ENG, "brain", "lplc2PairingCheck.json")), dry38 = run("--round", "38"), again38 = ex38 ? run("--round", "38", "--write") : run("--round", "38", "--read");
+    ok("round 38 (the pairing check): the dry run names brain/lplc2PairingCheck.json; " + (ex38 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry38.status === 0 && /lplc2PairingCheck\.json/.test(dry38.stdout)
+        && again38.status === 2 && (ex38 ? /REFUSED/.test(again38.stderr) : /does not exist/.test(again38.stderr)), J([dry38.status, again38.status]));
     const ex36 = fs.existsSync(path.join(ENG, "brain", "lplc2DiamondCheck.json")), dry36 = run("--round", "36"), again36 = ex36 ? run("--round", "36", "--write") : run("--round", "36", "--read");
     ok("round 36 (the diamond check): the dry run names brain/lplc2DiamondCheck.json; " + (ex36 ? "the file exists, so a second --write is REFUSED" : "no file yet, so --read is refused"), dry36.status === 0 && /lplc2DiamondCheck\.json/.test(dry36.stdout)
         && again36.status === 2 && (ex36 ? /REFUSED/.test(again36.stderr) : /does not exist/.test(again36.stderr)), J([dry36.status, again36.status]));
@@ -551,6 +559,43 @@ guarded("section 20", () => {
     ok("readDiamond reports the means, both profiles and the zones' split", near(v.dMid, (6 * 0.02 + 2 * 0.04) / 8) && near(v.d45, 0.04) && near(v.cMid, 0.16) && v.radial[3] === 0.3 && near(v.zones.disc.overall, 0.25));
     const still = Array.from({ length: 20 }, () => L.draw(() => false)), sz = L.diamondZones(still, () => 12);
     ok("diamondZones over still frames, through layer 1, reads nothing", sz.T.every((x) => x === 0) && sz.E.every((x) => x === 0));
+});
+
+sec("21. PART 38 (the pairing check): the centre pairing, its symmetry, the quadrant sums, the reading (no registered stimulus run through layer 1)");
+guarded("section 21", () => {
+    ok("the check as written first: the diamond at 0.02 in every quadrant; the disc's quadrants within 1.5; half of Part 35's 0.1377; NOT THE PAIRING at 0.75 of it", L.PAIRING.diamondAt === 0.02 && L.PAIRING.spread === 1.5 && L.PAIRING.part35 === 0.1377 && L.PAIRING.half === 0.5 && L.PAIRING.notPairing === 0.75);
+    const W = 90, n = 8100, P = (x, y) => y * W + x, z0 = () => new Float64Array(n);
+    let dh = z0(), dv = z0(); dh[P(10, 20)] = 1; dv[P(10, 20)] = 1; dh[P(89, 4)] = 1; dv[P(7, 89)] = 1; let c = L.centreMaps(dh, dv);
+    ok("!! centreMaps: a horizontal correlator between pixels 10 and 11 is shared half and half by them, a vertical one between rows 20 and 21 likewise; the left neighbour of column 0 is NOT the previous row's last pixel, and nothing comes from above row 0",
+        c.dh[P(10, 20)] === 0.5 && c.dh[P(11, 20)] === 0.5 && c.dh[P(9, 20)] === 0 && c.dv[P(10, 20)] === 0.5 && c.dv[P(10, 21)] === 0.5 && c.dv[P(10, 19)] === 0 && c.dh[P(0, 5)] === 0 && c.dv[P(7, 0)] === 0 && c.dh[P(89, 4)] === 0.5);
+    // a seeded random map, mirrored x -> -x about the frame's centre: dh at pixel px sits at px + 0.5, so its mirror image is -dh at 88 - px (column 89 has none); dv's is dv at 89 - px
+    let sd = 12345; const rnd = () => { sd = (sd * 1103515245 + 12345) >>> 0; return sd / 4294967296 - 0.5; };
+    dh = z0(); dv = z0(); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (x < W - 1) dh[P(x, y)] = rnd(); if (y < W - 1) dv[P(x, y)] = rnd(); }
+    const mh = z0(), mv = z0(); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (x < W - 1) mh[P(x, y)] = -dh[P(88 - x, y)]; mv[P(x, y)] = dv[P(89 - x, y)]; }
+    const C = L.centreMaps(dh, dv), CM = L.centreMaps(mh, mv); let centreErr = 0, indexErr = 0;
+    for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) { centreErr = Math.max(centreErr, Math.abs(CM.dh[P(x, y)] + C.dh[P(89 - x, y)]), Math.abs(CM.dv[P(x, y)] - C.dv[P(89 - x, y)])); indexErr = Math.max(indexErr, Math.abs(mh[P(x, y)] + dh[P(89 - x, y)])); }
+    ok("!! THE CENTRE PAIRING IS THE GRID'S MIRROR: the centre-paired vector of a mirrored map is the mirror of the centre-paired vector at the mirrored pixel (exactly); the INDEX pairing is not", centreErr < 1e-15 && indexErr > 0.1, J({ centreErr, indexErr }));
+    ok("quadrantOf (image +y down): (+x, +y) 0, (-x, +y) 1, (-x, -y) 2, (+x, -y) 3", L.quadrantOf(1, 1) === 0 && L.quadrantOf(-1, 1) === 1 && L.quadrantOf(-1, -1) === 2 && L.quadrantOf(1, -1) === 3);
+    // one diamond pixel A (15.5, 15.5), quadrant 0, at 21.92: index (dh, dv) = (1, 1), along its normal (T 0, E sqrt 2); centre (dh[A-1] 1 + 1) / 2 = 1, (dv[A-w] 0 + 1) / 2 = 0.5: c = (0.5 - 1) / sqrt 2, T = 0.125 / sqrt 1.25
+    const A = P(60, 60); dh = z0(); dv = z0(); dh[A] = 1; dh[A - 1] = 1; dv[A] = 1;
+    const seq = (list) => { let k = 0; return { step: () => ({ maps: list[Math.min(k++, list.length - 1)] }) }; }, hs = [21, 30, 2.5];
+    const pz = L.pairingZones([0, 1, 2], "diamond", (k) => hs[k], [A], seq([{ dh, dv }, { dh, dv }, { dh, dv }])), near = (a, b) => Math.abs(a - b) < 1e-12;
+    ok("!! pairingZones reads BOTH pairings from the same maps, by quadrant: the index vector along the normal (T 0), the centre vector off it (T 0.125 / sqrt 1.25); the AT zone at h 21 only, the whole field at 21 and 30; h 2.5 not counted",
+        near(pz.index.at.T[0], 0) && near(pz.index.at.E[0], Math.SQRT2) && near(pz.index.all.E[0], 2 * Math.SQRT2) && near(pz.centre.at.T[0], 0.125 / Math.sqrt(1.25)) && near(pz.centre.at.E[0], Math.sqrt(1.25)) && near(pz.centre.all.T[0], 0.25 / Math.sqrt(1.25))
+        && [1, 2, 3].every((q) => pz.index.all.E[q] === 0 && pz.centre.all.E[q] === 0), J(pz.centre));
+    const pd = L.pairingZones([0], "disc", () => 21, [A], seq([{ dh, dv }]));
+    // off the diagonal the radius and the diamond's normal part: pixel B (25.5, -5.5) at rr 26.09 moving RADIALLY reads 0 as a disc and not as a diamond (X6 went 0 red on A alone)
+    const B = P(70, 39), rb = Math.hypot(25.5, -5.5), bh = z0(), bv = z0(); bh[B] = 25.5 / rb; bv[B] = -5.5 / rb;
+    const pB = L.pairingZones([0], "disc", () => 26, [B], seq([{ dh: bh, dv: bv }])), qB = L.pairingZones([0], "diamond", () => 21.92, [B], seq([{ dh: bh, dv: bv }]));
+    ok("!! the disc's T is ACROSS ITS RADIUS off the diagonal: a radial motion at (25.5, -5.5) reads 0 as a disc (quadrant 3) and 0.294 of its energy as a diamond (normal (1, -1) / sqrt 2)", near(pB.index.at.T[3], 0) && pB.index.at.E[3] > 0.99 && Math.abs(qB.index.at.T[3] - 0.2939) < 1e-4, J([pB.index.at.T[3], qB.index.at.T[3]]));
+    ok("!! ...and the disc's T is across its RADIUS (at A the radius and the diamond's normal agree, so the two kinds read A alike); an unknown kind is refused by name", near(pd.centre.at.T[0], pz.centre.at.T[0]) && /kind is disc or diamond/.test((() => { try { L.pairingZones([], "square"); return ""; } catch (e) { return e.message; } })()));
+    const zone = (q) => ({ T: q, E: q.map(() => 1) }), res = (dc, ds) => ({ index: { at: zone([0, 0, 0, 0]), all: zone([0, 0, 0, 0]) }, centre: { at: zone(dc), all: zone(dc) } }), rp = (dia, disc) => L.readPairing({ diamond: res(dia), disc: res(disc) }).reading;
+    ok("!! readPairing: THE PAIRING needs the diamond at 0.02 or less in EVERY quadrant (the fourth too: X13 went 0 red without it), the disc's quadrants within 1.5 (or all at 0.02), and the disc at half of 0.1377 or less; NOT THE PAIRING at 0.75 of it; else IN PART",
+        rp([0.01, 0.02, 0.0, 0.01], [0.05, 0.06, 0.04, 0.05]) === "THE PAIRING" && rp([0.01, 0.03, 0.0, 0.01], [0.05, 0.06, 0.04, 0.05]) === "IN PART" && rp([0, 0, 0, 0], [0.03, 0.05, 0.03, 0.05]) === "IN PART"
+        && rp([0.01, 0.0, 0.0, 0.03], [0.05, 0.06, 0.04, 0.05]) === "IN PART" && rp([0, 0, 0, 0], [0.01, 0.02, 0.0, 0.015]) === "THE PAIRING" && rp([0, 0, 0, 0], [0.07, 0.07, 0.07, 0.07]) === "IN PART" && rp([0, 0, 0, 0], [0.11, 0.11, 0.1, 0.1]) === "NOT THE PAIRING",
+        [rp([0.01, 0.03, 0.0, 0.01], [0.05, 0.06, 0.04, 0.05]), rp([0, 0, 0, 0], [0.03, 0.05, 0.03, 0.05]), rp([0, 0, 0, 0], [0.07, 0.07, 0.07, 0.07])].join(" / "));
+    const still = Array.from({ length: 20 }, () => L.draw(() => false)), sz = L.pairingZones(still, "disc", () => 12);
+    ok("pairingZones over still frames, through layer 1, reads nothing", ["index", "centre"].every((k) => sz[k].all.E.every((x) => x === 0)));
 });
 
 finished = true;

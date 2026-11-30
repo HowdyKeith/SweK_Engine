@@ -461,3 +461,49 @@ export function readDiamond(dia, discAtBins) {
     const reading = dMid <= DIAMOND.shape * cMid && d45 <= DIAMOND.shape * c45 ? "THE CIRCLE'S SHAPE" : dMid >= DIAMOND.closed * cMid ? "ANY CLOSED GROWING EDGE" : "IN BETWEEN";
     return { diamond: d, radial: dr, disc: c, dMid, cMid, d45, c45, zones: readZones(dia), reading };
 }
+
+/** PART 38 (the pairing check, registered first): dh and dv moved to the pixel's centre. dh[i] correlates i with i + 1 (half a pixel right), dv[i] i with i + w (half a pixel down); the centre pairing averages the two
+ *  either side: dh_c[i] = (dh[i - 1] + dh[i]) / 2, dv_c[i] = (dv[i - w] + dv[i]) / 2, a neighbour outside the frame 0. Returns { dh, dv } (new arrays). */
+export function centreMaps(dh, dv, w = FRAME.w, h = FRAME.h) {
+    const n = w * h, ch = new Float64Array(n), cv = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const x = i % w; ch[i] = ((x > 0 ? dh[i - 1] : 0) + dh[i]) / 2; cv[i] = ((i >= w ? dv[i - w] : 0) + dv[i]) / 2; }
+    return { dh: ch, dv: cv };
+}
+/** The quadrant of a pixel (image +y down): 0 (+x, +y), 1 (-x, +y), 2 (-x, -y), 3 (+x, -y). */
+export const quadrantOf = (x, y) => (x > 0 ? (y > 0 ? 0 : 3) : y > 0 ? 1 : 2);
+/** The two stimuli's geometry: the distance that is compared with the frame's radius tag, and the normal the tangential part is taken across. */
+export const PAIRING_KINDS = Object.freeze({
+    disc: Object.freeze({ dist: (x, y) => Math.hypot(x, y), normal: (x, y) => { const r = Math.hypot(x, y); return [x / r, y / r]; } }),
+    diamond: Object.freeze({ dist: (x, y) => (Math.abs(x) + Math.abs(y)) / Math.SQRT2, normal: (x, y) => [Math.sign(x) / Math.SQRT2, Math.sign(y) / Math.SQRT2] }),
+});
+/** A stimulus's frames through layer 1 on Part 31's frames (tag 5 to 30), every pixel of `idx` once, T = c^2 / |m| across the kind's normal and E = |m|, by quadrant, in the AT zone and over the whole field, for
+ *  BOTH pairings from the same maps. Returns { index: { at { T [4], E [4] }, all { T, E } }, centre: { ... } }. */
+export function pairingZones(frames, kind, radiusOf = S7_RADIUS, idx = fieldMask().idx, model = null) {   // `model` only for the gate
+    const K = PAIRING_KINDS[kind]; if (!K) throw new Error(`lplc2Subunits.pairingZones: kind is disc or diamond, got ${JSON.stringify(kind)}`);
+    const m = model || FE.createModel({ w: FRAME.w, h: FRAME.h, units: [{ x: Math.round(X0), y: Math.round(Y0) }], keepMaps: true }), blank = () => ({ at: { T: [0, 0, 0, 0], E: [0, 0, 0, 0] }, all: { T: [0, 0, 0, 0], E: [0, 0, 0, 0] } });
+    const acc = { index: blank(), centre: blank() };
+    for (let k = 0; k < frames.length; k++) {
+        const r = m.step(frames[k]), R = radiusOf(k); if (!r.maps || radiusBin(R) === null) continue;
+        const C = centreMaps(r.maps.dh, r.maps.dv);
+        for (const i of idx) {
+            const x = (i % FRAME.w) - X0, y = Math.floor(i / FRAME.w) - Y0; if (x === 0 || y === 0) continue;
+            const [nx, ny] = K.normal(x, y), q = quadrantOf(x, y), at = zoneOf(K.dist(x, y) - R) === 0;
+            for (const [name, dh, dv] of [["index", r.maps.dh, r.maps.dv], ["centre", C.dh, C.dv]]) {
+                const mm = Math.hypot(dh[i], dv[i]); if (!(mm > 0)) continue;
+                const c = dv[i] * nx - dh[i] * ny, t = (c * c) / mm, a = acc[name];
+                a.all.T[q] += t; a.all.E[q] += mm; if (at) { a.at.T[q] += t; a.at.E[q] += mm; }
+            }
+        }
+    }
+    return acc;
+}
+/** PART 38'S READING on the CENTRE pairing: { disc, diamond } each pairingZones' result. The shares by quadrant and overall, both pairings, and the reading. */
+export const PAIRING = Object.freeze({ diamondAt: 0.02, spread: 1.5, part35: 0.1377, half: 0.5, notPairing: 0.75 });
+export function readPairing({ disc, diamond }) {
+    const sh = (z) => ({ q: z.T.map((t, k) => (z.E[k] > 0 ? t / z.E[k] : 0)), overall: z.E.reduce((a, b) => a + b, 0) > 0 ? z.T.reduce((a, b) => a + b, 0) / z.E.reduce((a, b) => a + b, 0) : 0 });
+    const out = {}; for (const [k, v] of [["disc", disc], ["diamond", diamond]]) out[k] = { index: { at: sh(v.index.at), all: sh(v.index.all) }, centre: { at: sh(v.centre.at), all: sh(v.centre.all) } };
+    const dq = out.diamond.centre.at.q, cq = out.disc.centre.at.q, cAll = out.disc.centre.at.overall, lo = Math.min(...cq), hi = Math.max(...cq);
+    const even = hi <= PAIRING.diamondAt || (lo > 0 && hi / lo <= PAIRING.spread);
+    const pairing = dq.every((x) => x <= PAIRING.diamondAt) && even && cAll <= PAIRING.half * PAIRING.part35, notPairing = cAll >= PAIRING.notPairing * PAIRING.part35;
+    return { ...out, even, reading: pairing ? "THE PAIRING" : notPairing ? "NOT THE PAIRING" : "IN PART" };
+}
