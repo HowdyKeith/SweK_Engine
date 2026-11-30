@@ -1782,3 +1782,42 @@ Keith, 2026-11-30: "lets do the Two follow-ups" (Part 51's: the left side's popu
 - Everything Part 50 would not say.
 
 **The code, after this commit.** `placeCellsCalibrated` takes a side and an explicit centre. `tools/ship/takeLplc2Population.mjs --calibrated --side L --eyemap <json> [--write]`, and `--calibrated --side L --read`, write and read `brain/lplc2PopulationCalibratedLeftRun.json`, once, committed unread.
+
+## Part 53. THE LEFT POPULATION AT ITS CALIBRATED ANGLES, RESULT (2026-11-30; `brain/lplc2PopulationCalibratedLeftRun.json`, run once, committed unread at `bd0e90ead`, then read ONCE): **A SIZE ENCODER**, and **THE SIZE HELD**
+
+**Before the run:**
+- The left placement and the command's `--side L` were sabotaged: 13 mutants, every one red by name. Part 50's 17 were re-run against the side-taking code: all red.
+- **At the run:** the left fit, recomputed from Zhao's map, was Part 48's recorded R0S + (-19, -19), so the command ran. The left centre was inside the map and on the left.
+
+**THE READINGS (fixed first):**
+- **Part 42's: A SIZE ENCODER.** R^2 **0.9997**, a = -2.847, **theta\* = 38.7 degrees**.
+- **The size against Part 43: THE SIZE HELD** (38.7 is within 5 of 38.2).
+
+| r/v | left peak, from contact (right, Part 51) | the disc then (right) | left height (right) |
+|---|---|---|---|
+| 10 ms | -21.3 ms (-19.3) | 50.3 degrees (54.8) | 1.582e12 (1.370e12) |
+| 20 ms | -46.6 ms (-46.6) | 46.5 degrees (46.5) | 2.604e12 (2.207e12) |
+| 40 ms | -104.2 ms (-104.2) | 42.0 degrees (42.0) | 3.280e12 (2.734e12) |
+| 80 ms | -219.4 ms (-219.4) | 40.1 degrees (40.1) | 3.253e12 (2.656e12) |
+
+- **The left centre:** azimuth **-62.3**, elevation **8.2** degrees. That is the right's (62.0, 4.6) mirrored, to 0.3 degrees in azimuth and 3.6 in elevation.
+- **The cells:** 93 placed (1 outside the map), **92 counted** (the right: 87).
+- **The fit:** t_peak = -2.847 (r/v) + 8.9 ms, so the left population peaks 8.9 ms after the disc reaches 38.7 degrees (the right: 10.1 ms; Part 43: 11.3).
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 75: YES. "THE SIZE HELD", about 70: YES.
+
+**What it says.**
+- **The two eyes' populations encode the same size:** 38.7 and 38.5 degrees, each peaking about 10 ms later. The left is about 1.2 times larger, with 92 cells counted against 87.
+- **Three placements now give the same peak times at r/v 20, 40 and 80 ms:** Part 43's frame, the right calibrated and the left calibrated, each to the millisecond. Only the fastest loom moves (-17.3, -19.3 and -21.3 ms).
+- The size coding is the cell's and the loom's. Where the cells sit sets the height and, a little, the fastest loom's timing.
+- **The left's two centres agree** (the mirrored right and the left's own) to a few degrees. That is consistent with the left fit's R0S, but per Part 52 it does not decide R0S over R5.
+
+**What it would not say.** Part 52's list. In particular, nothing here tests the left's orientation.
+
+**What it leaves.**
+- The left-side candidate of Part 51 is DONE.
+- **The loom off-centre (Part 51's other candidate) is BLOCKED.** It needs Ache et al. 2019's definition of their stimulus coordinates:
+  - where 0 azimuth and 0 elevation are, and the signs;
+  - the head's pitch;
+  - which side the disc was on relative to the recorded Giant Fiber.
+- **The paper could not be read from this session** (2026-11-30): cell.com, ScienceDirect and bioRxiv refused the fetch, and it is not in PubMed Central (PMID 30827912). Part 2's reading of it (from a copy Keith supplied) recorded the disc's position but not those definitions. Backlog `fly-lplc2-loom-off-centre`.
