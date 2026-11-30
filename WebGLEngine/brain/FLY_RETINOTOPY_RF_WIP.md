@@ -1655,3 +1655,58 @@ Keith, 2026-11-30: "lets do the corrected calibration round". Part 47 read NOT C
 **What it leaves.**
 - The backlog entry `fly-lattice-calibration` is DONE, IN PART. The per-cell angles are `brain/flyLatticeCalibration48Run.json` (credited to Zhao et al. 2025; none of their values).
 - **The next round, registered first: Part 42's population re-placed at these angles** (`fly-lplc2-population-calibrated`). Each counted right LPLC2 at its calibrated azimuth and elevation, the frame a real angular map. Part 42's looms, readings and bands unchanged, so the size coding is re-measured in the eye's degrees.
+
+## Part 50. THE POPULATION AT ITS CALIBRATED ANGLES, REGISTERED (2026-11-30; backlog `fly-lplc2-population-calibrated`; before its code and before any loom is run under it)
+
+Keith, 2026-11-30: "register fly-lplc2-population-calibrated next, and fly". Part 49 gave every cell an azimuth and an elevation. It found Part 42's turn right and its scale wrong: at the population's centre a diagonal step is 3.0 degrees along elevation and 8.1 along azimuth, where Part 42 used 7.07 for both. This round re-runs Part 42's population with each cell at its calibrated angles. It re-measures the size coding (Part 43: theta\* 38.2 degrees, 11.3 ms later) in the eye's own degrees.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Everything in Part 49;
+- that 88 of the 91 right LPLC2 cells are inside the map (Part 48's run);
+- the centre's direction, azimuth 61.99, elevation 4.59 degrees.
+- **Not seen:** how many cells fall within the reach, where they fall, and any loom under this placement.
+
+**THE ONE CHANGE: WHERE THE CELLS ARE (fixed now).**
+- **The cells:** the right LPLC2 cells of Part 48's run (`brain/flyLatticeCalibration48Run.json`), each at the azimuth and elevation of its lobula-plate centroid. **Only cells inside the map are placed**; an outside cell is dropped and counted.
+- **The centre:** the direction of the population's mean lobula-plate position. That is Part 42's centre, now calibrated: Part 48's run, `population.centre`.
+- **The frame:** the azimuthal equidistant projection about the centre.
+  - A cell at angle rho from the centre, at bearing beta (from the local east, increasing azimuth, toward the local north, increasing elevation), is placed at x = rho cos(beta), y = rho sin(beta) degrees.
+  - Rounded to whole degrees, as Part 42 rounded.
+  - Distances from the centre are true angles, so the loom, centred on the centre, is a true disc in this frame.
+  - Distortion away from the centre (the frame's tangential stretch) is not modelled, as Part 42's flat frame modelled none.
+- **Counted:** a placed cell within 75 degrees of the centre (Part 42's reach: arms and territories reach 30 degrees, the disc 45), by its unrounded angle.
+- **The cell's axes:** the frame's axes, as in Part 42. Part 49 found the lattice diagonals (the sub-fields' axes, Part 1) within 4 degrees of elevation and azimuth at the centre. So the arms lie along the local azimuth and elevation, the same arrangement Part 42 had after its turn. **The cell is Part 41's, unchanged and in its own degrees.** Its geometry comes from Klapoetke's physiology in degrees, not from the lattice, so the calibration does not touch it.
+
+**EVERYTHING ELSE IS PART 42'S, UNCHANGED:**
+- Ache's looms at r/v 10, 20, 40 and 80 ms, from 10 to 90 degrees, with 20 ms and 150 ms holds;
+- the 240 x 240 degree frame at 1 degree a pixel, and layer 1 at 1 ms a frame;
+- each cell's 90 x 90 window;
+- P(t) the sum over counted cells;
+- the peak, the fit t_peak = a (r/v) + b, and theta\* = 2 atan(-1 / a).
+
+**THE READINGS, fixed now.**
+- **Part 42's reading, unchanged:**
+  - "A SIZE ENCODER" iff R^2 >= 0.95, a < 0, and theta\* is between 30 and 60 degrees;
+  - "NOT A SIZE ENCODER" iff R^2 < 0.8 or a >= 0;
+  - otherwise "IN PART".
+- **THE SIZE AGAINST PART 43** (read only if a < 0):
+  - "THE SIZE HELD" iff theta\* is within 5 degrees of Part 43's 38.2 (33.2 to 43.2 inclusive);
+  - "THE SIZE MOVED" otherwise.
+  - The 5 degrees is a stated choice: about one ommatidium, and smaller than Klapoetke's 35 to 50 band.
+- **Reported, not read:** the cells placed and counted (Part 42: 77 counted); each r/v's peak time, size and height against Part 43's; the delay b against Part 43's 11.3 ms.
+
+**EXPECTATIONS.**
+- **Part 42's reading:** "A SIZE ENCODER", about 65 %; "IN PART", about 25 %; "NOT A SIZE ENCODER", about 10 %.
+  - The straight line through the peak times came from the cell and the loom, not from the placement (R^2 1.0000 in Part 43).
+- **The size:** "THE SIZE HELD", about 50 %; "THE SIZE MOVED", about 50 %.
+  - The population is now about 2.4 times more crowded in elevation and slightly wider in azimuth. Crowding toward the centre should lower theta\*, and spreading should raise it; which wins is not known.
+
+**What it would not say.** Part 42's and Part 49's caveats:
+- one side;
+- a projection that is true only in distance from the centre;
+- a cell whose shape is not adapted to where it sits on the eye;
+- the left side's calibration IN PART (not used here);
+- the loom centred on the population, not at a rig's position;
+- no Giant Fiber (Part 44's coupling on these traces would be its own round).
+
+**The code, after this commit:** `brain/lplc2Population.mjs` gains `placeCellsCalibrated` beside Part 42's `placeCells`; `runLoom` is unchanged. `tools/ship/takeLplc2Population.mjs --calibrated [--write | --read]` writes `brain/lplc2PopulationCalibratedRun.json` once, committed unread, then read once.
