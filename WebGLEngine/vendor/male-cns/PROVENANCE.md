@@ -334,3 +334,11 @@ third hex neighbour is (1, -1), where Zhao et al. 2025's is (1, 1), and the cali
 
 **Not here:** Zhao et al. 2025's eye map (github.com/reiserlab/eyemap_T4, GPL-3) -- Keith decided 2026-11-30 that derived per-cell angles may be committed,
 credited, and none of that repository's files or values. `tools/flyEyemapRead.py` reads it from a clone OUTSIDE this repository and refuses a path inside it.
+
+## The LPLC2 cells' lobula-plate sub-fields, per site -- lplc2-lop-subfields.json (2026-11-30)
+
+`lplc2-lop-subfields.json` holds, for each of the 91 right-side LPLC2 cells of `giant-fiber-visual-retinotopy.json`, every postsynaptic site in the right lobula plate counted
+by its layer ROI (`LOP_R_layer_1` to `_4`) and its column ROI (`LOP_R_col_x_y`): 90,278 sites, every one with exactly one layer and one column. It is the data of Part 65 of
+`brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched): Part 1's per-synapse method for all 91 cells instead of 31. **Fetched from Neuprint** (`POST /api/custom/custom`,
+dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-11-30, the token supplied by the session's network proxy and never seen, typed or stored. Made by
+`tools/maleCnsLplc2Subfields.py` (read-only). Column indices are the server's own, not degrees. Same licence and caution as the files above.
