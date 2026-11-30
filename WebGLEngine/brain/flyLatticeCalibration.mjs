@@ -8,6 +8,8 @@
 //
 // Conventions (Part 46):
 //   Zhao's hex neighbours: (+-1, 0), (0, +-1), +-(1, 1). Male-cns's third neighbour is (1, -1) (measured), so male-cns (a, b) is read as (a, -b) first.
+//   *** PART 47 (after the read): THAT STEP WAS WRONG. With male-cns indices as given, the outline covers all 778 of Zhao's columns (R0S); the medulla-distance measurement misled.
+//   This file is kept as Part 46 registered it (its run is the record); the next round, registered first, takes the indices unconverted. ***
 //   The plane: hex (a, b) at a (1, 0) + b (-1/2, sqrt(3)/2), every neighbour 1 apart.
 //   Zhao's frame as stored: +z up (normal to the eye's equator), +x front, +y LEFT. Angles by Zhao's own conversion: y negated, elevation 90 - acos(z),
 //   azimuth atan2(y, x), so azimuth is positive to the right. A left-side cell's azimuth is negated (the eyes taken as mirror images).

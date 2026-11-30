@@ -2,6 +2,8 @@
 //
 // THE GATE OF brain/flyLatticeCalibration.mjs AND tools/ship/takeFlyLatticeCalibration.mjs (Part 46 of brain/FLY_RETINOTOPY_RF_WIP.md, registered first).
 // No registered calibration is run here, and no FAFB value is read: every map below is synthetic (Zhao's repository is GPL-3 and is not in this tree).
+// AFTER PART 47'S READ (NOT CALIBRATED): the registered (a, -b) step was found wrong (with indices as given the outline covers all of Zhao's map); section 2's row holds the code to Part 46 as
+//   registered, which is what its committed run used, and is not a claim that the step is right.
 //   1  THE CONSTANTS     as registered: the reading's bands, Zhao's commit, the neighbours, the 5 degrees reported against
 //   2  THE LATTICE       the male-cns convention (a, b) -> (a, -b); the 12 symmetries (distinct, each keeps the neighbours, a group); the plane (neighbours 1 apart)
 //   3  THE ALIGNMENT     a known symmetry and shift recovered exactly from a synthetic DRA and outline; the DRA's choice against the outline's when they differ; the tie-breaks

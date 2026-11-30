@@ -1490,3 +1490,53 @@ Keith, 2026-11-30, a new chat: "yes" to the handoff's round 1. Parts 42-45 rest 
 - `tools/flyEyemapRead.py`: Zhao's three files to a JSON OUTSIDE this repository (it refuses a path inside it).
 - `brain/flyLatticeCalibration.mjs`: the alignment, the angles and the reading, with its gate.
 - `tools/ship/takeFlyLatticeCalibration.mjs`: --write once to `brain/flyLatticeCalibrationRun.json`, committed unread, then --read once.
+
+## Part 47. THE LATTICE CALIBRATION, RESULT (2026-11-30; `brain/flyLatticeCalibrationRun.json`, run once, committed unread at `ef4ced3cc`, then read ONCE): **NOT CALIBRATED**
+
+**Before the run:**
+- The code and its gate (`brain/flyLatticeCalibration-selfcheck.mjs`, 49 rows on synthetic maps, no FAFB value) were sabotaged: 38 mutants, every one red by name. Eight went 0 red first and got a row each (logged in the gate's header).
+- The gate's first run caught its own error: the outline's shift on a male-cns lattice fatter than Zhao's ties across shifts, and the registered tie-break takes the smaller one. The rows now ask for that.
+- The male-cns landmarks were committed first (`03e32158`, `vendor/male-cns/eye-lattice-landmarks.json`), and the orrery recorded them in a commit touching no vendor file.
+
+**THE READING (fixed first): NOT CALIBRATED.** On BOTH sides the DRA's choice of symmetry differs from the outline's, and on the right the DRA's mean distance is above 2 columns.
+
+| | right | left |
+|---|---|---|
+| the fit (the DRA's choice) | R3 + (38, -22) | R4S + (-55, -22) |
+| the outline's choice | R1 + (-37, -19) | R1 + (-37, -19) |
+| the outline's shift for g\* | (20, -19), 19.7 columns from t\* | (-37, -19), 16.7 columns from t\* |
+| DRA columns on Zhao's DRA | 15 of 42 | 14 of 41 |
+| the DRA's mean distance | **2.99 columns** | 1.96 columns |
+| the DRA's mean angle | 14.4 degrees (38 on the map) | 10.1 degrees (38 on the map) |
+| Zhao's columns that receive one | 41.0 % | 47.8 % |
+| male-cns columns on none | 567 of 886 | 503 of 875 |
+| cells inside | 28.8 % of 146 | 40.0 % of 165 |
+
+No cell was dropped.
+
+**Against the expectation (written first):** "CALIBRATED", about 40: NO. "IN PART", about 40: NO. "NOT CALIBRATED", about 20: YES.
+
+**Part 42's population, reported as registered, and meaningless under a rejected fit:** its mean position falls at azimuth 144.3, elevation 22.4 degrees, outside the map. 19 of its 77 counted cells are inside, with a median of 5.18 degrees a column (Zhao's spacing wherever this fit put them, not at the population). Neither diagonal's step is inside. **Nothing here replaces Parts 42-45's 5 degrees a column.**
+
+**FOUND AFTER THE READ (diagnosis, not a verdict; computed from the committed run, the committed landmarks and Zhao's map outside the repository; nothing above changes):**
+- **The DRA alone barely tells the orientations apart.** Across the 12 symmetries its best counts are 15, 14, 13, 13, 12, 12, 11, 10, 9, 9, 8, 7 of 42 on the right, and 14, 14, 13, 12, ... of 41 on the left.
+- **Both DRA sets look like rim strips** (not a mis-indexing of either):
+  - Zhao's: 42 columns, a main piece of 31 (6 pieces), 22 on the map's rim;
+  - male-cns right: 42 columns, a main piece of 35, 22 on its lattice's rim;
+  - male-cns left: 41 columns, a main piece of 35, 22 on its rim (40 of the 41 are Mi1 columns).
+- **Under the registered convention the outline fits badly too.** Its best covers 562 (right) and 561 (left) of Zhao's 778 columns (72 %), tied exactly across four orientations. Under the outline's choice the DRA lands 8.5 and 9.1 columns from Zhao's.
+- **THE CAUSE: THE REGISTERED CONVENTION STEP WAS WRONG.** With the male-cns indices taken as the server gives them (no (a, -b)):
+  - the outline's best covers **all 778** of Zhao's columns on both sides, by R0S (the index swap) at shift (-18, -18) right and (-19, -19) left;
+  - the DRA then lands **1.40 columns** (right) and **0.69** (left) from Zhao's DRA (1 and 15 exactly on);
+  - the next orientations still cover 776 to 777 (R5, R2), so the outline alone barely separates them either. At its own best shift under R0S the DRA puts 28 (right) and 24 (left) columns on, against 20 and 19 for R5.
+- **Why the measurement misled:** in the medulla neither diagonal is near the side's length. Both run 1.3 to 1.6 times it, in both volumes, and the shorter diagonal is not reliably the neighbour. (FAFB's was measured over all 778 columns; male-cns's over a central 11 x 11 block.) The registration rested on that measurement. **It is this round's fault, not the data's.**
+- **Fixing the convention alone would not have passed Part 46's reading.** With indices unconverted, the DRA's own choice is R0 + (-18, -22) on the right, not the outline's R0S. On the left it is R0S + (-20, -19), one column from the outline's. The DRA is too weak a landmark to choose the orientation by itself.
+
+**What it would not say.** Everything Part 46 listed. Also: the after-the-read numbers above were looked for once the reading was in. They are the reason for a next round, not a result.
+
+**What it leaves.** The backlog entry `fly-lattice-calibration` stays OPEN. **The next round, registered first, saying plainly that the numbers above were seen:**
+- male-cns indices as the server gives them: the third neighbour (1, 1), as the outline shows, the same as Zhao's;
+- the fit chosen by the outline (the share of Zhao's columns covered), with the DRA's mean distance under that fit as the check;
+- the bands fixed before the run, knowing that 1.40 and 0.69 were seen.
+
+Until then Parts 42-45 stay on 5 degrees a column, unverified.
