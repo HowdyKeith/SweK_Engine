@@ -109,9 +109,9 @@ export function cellOptions() {
 }
 
 /** One loom through layer 1 and the population: { trace (P per frame), theta (per frame), t (per frame), counted (cells) }. `model` and `frameOf` only for the gate. */
-export function runLoom(rv, cells, { W = POP.frame, model = null, frameOf = null, timeline = null } = {}) {
-    const tl = timeline || loomTimeline(rv), m = model || FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step }, keepMaps: true });
-    const { M, opts } = cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [];
+export function runLoom(rv, cells, { W = POP.frame, model = null, frameOf = null, timeline = null, cell = null, layer1 = null } = {}) {   // PART 63: `cell` ({ M, opts }) and `layer1` (layer 1's parameters) for the knobs check; none is Part 42's
+    const tl = timeline || loomTimeline(rv), m = model || FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step, ...(layer1 || {}) }, keepMaps: true });
+    const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [];
     for (let k = 0; k < tl.n; k++) {
         const r = m.step(frameOf ? frameOf(k) : discFrame(tl.theta(k), W));
         let P = 0;
@@ -237,4 +237,24 @@ export function readRefit61(folds, tFly, eRead) {
 export function readCloserHeldOut(popFolds, acheFolds) {
     const m = (F) => F.reduce((s, f) => s + Math.abs(f.err), 0) / F.length;
     return m(popFolds) < m(acheFolds) ? "CLOSER HELD OUT" : "NOT CLOSER HELD OUT";
+}
+
+// ==== PART 63 (registered first): the knobs check -- seven parameters, each at 0.75 and 1.25 of its value, one at a time ====
+export const KNOBS63 = Object.freeze({ factors: Object.freeze([0.75, 1.25]), fly: 46.3, near: 5,
+    knobs: Object.freeze({ offset: L.SUBUNITS.offset, radius: L.SUBUNITS.radius, field: L.LPI.field, lpiWeight: L.TANGENTIAL.lpiWeight, tangentialWeight: L.TANGENTIAL.weight, tauLP: FE.PARAMS.tauLP, tauHP: FE.PARAMS.tauHP }),
+    cellKnobs: Object.freeze(["offset", "radius", "field", "lpiWeight", "tangentialWeight"]), layer1Knobs: Object.freeze(["tauLP", "tauHP"]) });
+/** The cell's options from knob values (an absent knob keeps its value): with none, Part 41's cell exactly (cellOptions). */
+export function cellOptionsWith(k = {}) {
+    const v = (n) => (k[n] === undefined ? KNOBS63.knobs[n] : k[n]);
+    const M = L.masks({ offset: v("offset"), radius: v("radius") }), territories = L.lpiTerritories(M, { field: v("field") });
+    return { M, opts: { tuning: "cos2", lpi: { weight: v("lpiWeight"), territories }, tangential: { weight: v("tangentialWeight"), territories, pairing: "centre" } } };
+}
+/** A knob's elasticity: ln(theta*(1.25) / theta*(0.75)) / ln(1.25 / 0.75); null when either has no theta*. */
+export function knobsElasticity(thLo, thHi, f = KNOBS63.factors) { return thLo == null || thHi == null ? null : Math.log(thHi / thLo) / Math.log(f[1] / f[0]); }
+/** Part 63's reading over { knob: e or null }. */
+export function readKnobs63(es) {
+    const ranked = Object.entries(es).filter(([, e]) => e !== null).map(([knob, e]) => ({ knob, e })).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));
+    if (!ranked.length) return "NO SINGLE KNOB SETS IT";
+    const [top, second] = ranked;
+    return Math.abs(top.e) >= 0.5 && (!second || Math.abs(top.e) >= 2 * Math.abs(second.e)) ? `THE SIZE IS SET BY ${top.knob}` : "NO SINGLE KNOB SETS IT";
 }

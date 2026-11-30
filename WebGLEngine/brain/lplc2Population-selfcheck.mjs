@@ -17,6 +17,13 @@
 //  12  PART 57       the fly's margin and the three readings at their edges; the fly's values as committed (Figure 4B); the command's --gf --ache, its write held by its source
 //  13  PART 59       the delay is Ache's measured d1; the delayed coupling is the trace 19 frames later (other terms off), Part 44's at 0; the command's --delay
 //  14  PART 61       the grid (1.62 off it: the registration's sentence corrected); the parts ARE the coupling and Ache's model; the fit, its ties, leave one out; the readings; the command's --refit
+// 2026-11-30 -- PART 63 (section 15): 15 mutants, 14 red by name: N1 the factors 0.5 and 1.5 2 | N2 the radius knob ignored 2 | N3 the field knob ignored 1 | N4 the weights swapped 1 | N5 layer 1's
+//   parameters ignored 1 | N6 the cell ignored 1 | N7 the elasticity unnormalised 1 | N8 the reading's 0.5 at 0.4 1 | N9 the reading's twice dropped 1 | N11 ranked by signed e 1 | NC1 the baseline rule
+//   dropped 1 (held by its source) | NC2 layer 1's knobs sent to the cell 1 | NC3 --knobs alone 1 | NC4 the dry run names Part 51's file 2. N10 (null elasticities not filtered) is DECLARED EQUIVALENT:
+//   Math.abs(null) is 0, so a null ranks last and never blocks the twice-the-next test; every reading is the same.
+// FIRST RUN OF SECTION 15 (the gate's own error): a row asked a sub-field moved to offset 12.5 to keep its pixel count; a disc centred on a half pixel covers a different count (698 against 716). It now asks the
+//   centroid to move out 2.5 degrees.
+//  15  PART 63       the knobs as registered; with none, Part 41's cell; each knob reaches its place; runLoom's cell and layer 1; the elasticity and the reading; the command's --knobs, its baseline rule held by its source
 // 2026-11-30 -- PART 61 (section 14): 15 mutants, every one red by name: R1 the grid to 3 1 | R2 the parts unsmoothed 2 | R3 the population's parts undelayed 1 | R4 R without W_i1 2 | R5 the last largest 1 |
 //   R6 absolute error 1 | R7 ties to the larger distance 1 | R8 the held-out r/v in its own fit 1 | R9 the error's sign 1 | R10 closer when equal 1 | R11 the readings swapped 1 | RC1 the population's write
 //   undelayed 1 | RC2 Ache's write with the population 1 | RC3 --refit with --delay 1 | RC4 the dry run names Part 59's file 2. R5 WENT 0 RED FIRST (no fixture tied at its peak); a flat-topped row was added.
@@ -333,6 +340,34 @@ console.log("\n14. PART 61: THE WEIGHTS REFITTED, WITH A HELD-OUT TEST");
     ok(has ? "!! --refit --read prints both readings" : "!! --refit --read before the run is refused", has ? rd.status === 0 && /READING \(the population model, held out, against the fly\)/.test(rd.stdout) && /READING \(against Ache's refitted model, held out\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
     ok("!! the write: the elevation-11 traces, the population's parts DELAYED by Part 59's d1, Ache's parts with its own Gaussian, the same scale, the r/v checked against the fly's (held by its source)",
         /P\.gfParts\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(src) && /P\.gfParts\(p\.rv, p\.trace, scale, \{ source: "ache" \}\)/.test(src) && /the population's r\/v and the fly's differ/.test(src) && /population: P\.looRefit\(pop, tFly\), ache: P\.looRefit\(ach, tFly\)/.test(src));
+}
+console.log("\n15. PART 63: THE KNOBS CHECK");
+{
+    ok("!! the knobs as registered: offset 10, radius 15, inhibitory field 30, inward and tangential weights 1, tauLP 0.05 s, tauHP 0.25 s, each at x0.75 and x1.25; the fly's 46.3 within 5", holds(() => J(P.KNOBS63.knobs) === J({ offset: 10, radius: 15, field: 30, lpiWeight: 1, tangentialWeight: 1, tauLP: 0.05, tauHP: 0.25 })
+        && J(P.KNOBS63.factors) === J([0.75, 1.25]) && P.KNOBS63.fly === 46.3 && P.KNOBS63.near === 5 && J([...P.KNOBS63.cellKnobs, ...P.KNOBS63.layer1Knobs].sort()) === J(Object.keys(P.KNOBS63.knobs).sort())));
+    const base = P.cellOptions(), same = P.cellOptionsWith({});
+    ok("!! with no knob the cell IS Part 41's (cellOptions): the same masks, territories, weights, tuning and pairing", holds(() => J(same.M) === J(base.M) && J(same.opts) === J(base.opts)));
+    const cx = (idx) => idx.reduce((a, i) => a + (i % 90), 0) / idx.length;   // a mask's mean column (the frame is 90 wide)
+    const big = P.cellOptionsWith({ radius: 18.75 }), far = P.cellOptionsWith({ offset: 12.5 }), wide = P.cellOptionsWith({ field: 37.5 }), wts = P.cellOptionsWith({ lpiWeight: 0.75, tangentialWeight: 1.25 });
+    ok("!! each cell knob reaches its place: a larger radius gives larger sub-fields, a larger offset moves them out (the +x sub-field's centroid 2.5 degrees further), a larger field gives larger territories, the weights pass through", holds(() => big.M["+x"].length > base.M["+x"].length
+        && near(cx(far.M["+x"]) - cx(base.M["+x"]), 2.5, 0.25) && wide.opts.lpi.territories["+x"].length > base.opts.lpi.territories["+x"].length && J(wide.M) === J(base.M)
+        && wts.opts.lpi.weight === 0.75 && wts.opts.tangential.weight === 1.25 && wts.opts.lpi.territories === wts.opts.tangential.territories));
+    const tlx = { n: 14, theta: (k) => 10 + 3 * k, t: (k) => k }, fr = (k) => P.discFrame(10 + 3 * k, 90), one = [{ x: 0, y: 0, counted: true }];
+    const r0 = P.runLoom(0.02, one, { W: 90, timeline: tlx, frameOf: fr }), r1 = P.runLoom(0.02, one, { W: 90, timeline: tlx, frameOf: fr, cell: P.cellOptions(), layer1: {} });
+    const r2 = P.runLoom(0.02, one, { W: 90, timeline: tlx, frameOf: fr, layer1: { tauLP: 0.0625 } }), r3 = P.runLoom(0.02, one, { W: 90, timeline: tlx, frameOf: fr, cell: P.cellOptionsWith({ radius: 18.75 }) });
+    ok("!! runLoom takes a cell and layer 1's parameters: Part 41's cell and none give the default trace exactly; tauLP x1.25 or a larger radius change it", holds(() => J(r0.trace) === J(r1.trace) && J(r2.trace) !== J(r0.trace) && J(r3.trace) !== J(r0.trace) && r0.trace.some((x) => x !== 0)));
+    ok("!! the elasticity: equal theta* gives 0; 30 to 50 over x0.75 to x1.25 gives 1; a missing theta* gives null", holds(() => P.knobsElasticity(40, 40) === 0 && near(P.knobsElasticity(30, 50), 1, 1e-12) && P.knobsElasticity(null, 40) === null && P.knobsElasticity(40, null) === null));
+    ok("!! the reading: |e| 0.5 and twice the next names the knob; 0.49, or not twice the next, is NO SINGLE KNOB; a null knob is left out; none at all is NO SINGLE KNOB", P.readKnobs63({ a: 0.5, b: -0.25, c: 0.1 }) === "THE SIZE IS SET BY a"
+        && P.readKnobs63({ a: 0.49, b: 0.1 }) === "NO SINGLE KNOB SETS IT" && P.readKnobs63({ a: 0.6, b: -0.31 }) === "NO SINGLE KNOB SETS IT" && P.readKnobs63({ a: null, b: -0.7, c: 0.2 }) === "THE SIZE IS SET BY b"
+        && P.readKnobs63({ a: null }) === "NO SINGLE KNOB SETS IT" && P.readKnobs63({ a: -0.8 }) === "THE SIZE IS SET BY a");
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationKnobs.json"));
+    const dry = run("--calibrated", "--knobs"), lone = run("--knobs"), withGf = run("--calibrated", "--knobs", "--gf"), rd = run("--calibrated", "--knobs", "--read");
+    ok("!! --calibrated --knobs: the dry run names brain/lplc2PopulationKnobs.json and the seven knobs; --knobs alone or with --gf refused", dry.status === 0 && /lplc2PopulationKnobs\.json/.test(dry.stdout) && /offset, radius, field, lpiWeight, tangentialWeight, tauLP, tauHP/.test(dry.stdout)
+        && lone.status === 2 && withGf.status === 2 && /--knobs goes with --calibrated alone/.test(withGf.stderr));
+    ok(has ? "!! --knobs --read prints the reading" : "!! --knobs --read before the run is refused", has ? rd.status === 0 && /READING: (THE SIZE IS SET BY|NO SINGLE KNOB SETS IT)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write: the baseline must reproduce Part 51's peak frames and heights exactly or nothing is written; each knob alone at each factor, cell knobs through cellOptionsWith and layer 1's through its parameters (held by its source)",
+        /reproduced = basePeaks\.every\(\(p, i\) => p\.k === r51\.peaks\[i\]\.k && p\.height === r51\.peaks\[i\]\.height\)/.test(src) && /if \(!reproduced\) \{ console\.error\("\[takeLplc2Population\] STOPPED/.test(src)
+        && /runSet\(isCell \? P\.cellOptionsWith\(\{ \[k\]: val \}\) : null, isCell \? null : \{ \[k\]: val \}/.test(src) && /const val = K6\.knobs\[k\] \* f, isCell = K6\.cellKnobs\.includes\(k\)/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
