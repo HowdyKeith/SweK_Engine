@@ -258,3 +258,40 @@ export function readKnobs63(es) {
     const [top, second] = ranked;
     return Math.abs(top.e) >= 0.5 && (!second || Math.abs(top.e) >= 2 * Math.abs(second.e)) ? `THE SIZE IS SET BY ${top.knob}` : "NO SINGLE KNOB SETS IT";
 }
+
+// ==== PART 65 (registered first): the cell's sub-field geometry from the connectome, in calibrated degrees ====
+export const GEOM65 = Object.freeze({ minSites: 30, radiusRule: Math.SQRT2, window: 44.5, fly: 46.3, near: 5 });
+const unit3 = (v) => { const n = Math.hypot(v[0], v[1], v[2]); return [v[0] / n, v[1] / n, v[2] / n]; };
+const angDeg = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) / DEG;
+const wmean = (items) => { const v = [0, 0, 0]; let w = 0; for (const { dir, n } of items) { v[0] += n * dir[0]; v[1] += n * dir[1]; v[2] += n * dir[2]; w += n; } return unit3(v); };
+/** One cell's sub-fields in degrees. counts: [[layer, x, y, n]]; dirOf(x, y) -> { dir (a unit vector, Zhao's stored frame: +y LEFT), inside }. The centre is the count-weighted mean direction of all sites;
+ *  per layer with at least minSites sites, its centre the same over its sites, its offset the angle from the cell's centre, its RMS radius the count-weighted RMS angle from its own centre,
+ *  and the offset's components along the local azimuth (east) and elevation (north) at the cell's centre. */
+export function subfieldGeometry(counts, dirOf, g = GEOM65) {
+    const sites = counts.map(([layer, x, y, n]) => { const d = dirOf(x, y); return { layer, n, dir: d.dir, inside: d.inside }; });
+    if (!sites.length) throw new Error("lplc2Population.subfieldGeometry: a cell with no sites");
+    const centre = wmean(sites), c = [centre[0], -centre[1], centre[2]], az = Math.atan2(c[1], c[0]), el = Math.asin(Math.max(-1, Math.min(1, c[2])));
+    const east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], layers = {};
+    for (const L of [1, 2, 3, 4]) {
+        const mine = sites.filter((q) => q.layer === L), nL = mine.reduce((a, q) => a + q.n, 0);
+        if (nL < g.minSites) { layers[L] = { sites: nL, used: false }; continue; }
+        const lc = wmean(mine), off = angDeg(centre, lc), d = [lc[0] - centre[0], -(lc[1] - centre[1]), lc[2] - centre[2]];
+        const rms = Math.sqrt(mine.reduce((a, q) => a + q.n * angDeg(q.dir, lc) ** 2, 0) / nL);
+        layers[L] = { sites: nL, used: true, offset: off, rms, east: (d[0] * east[0] + d[1] * east[1] + d[2] * east[2]) / DEG, north: (d[0] * north[0] + d[1] * north[1] + d[2] * north[2]) / DEG };
+    }
+    return { sites: sites.reduce((a, q) => a + q.n, 0), outsideSites: sites.filter((q) => !q.inside).reduce((a, q) => a + q.n, 0), layers };
+}
+const med = (xs) => { const v = xs.slice().sort((a, b) => a - b), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+/** The model's two numbers from every cell's used layers: offset the median offset, radius sqrt(2) x the median RMS (and the RMS-rule variant); per-layer medians reported. */
+export function modelGeometry(cells, g = GEOM65) {
+    const used = cells.flatMap((c) => Object.entries(c.layers).filter(([, l]) => l.used).map(([L, l]) => ({ L: +L, ...l })));
+    if (!used.length) throw new Error("lplc2Population.modelGeometry: no layer with enough sites");
+    const offset = med(used.map((l) => l.offset)), rms = med(used.map((l) => l.rms)), radius = g.radiusRule * rms;
+    const perLayer = {}; for (const L of [1, 2, 3, 4]) { const u = used.filter((l) => l.L === L); perLayer[L] = u.length ? { n: u.length, offset: med(u.map((l) => l.offset)), rms: med(u.map((l) => l.rms)), east: med(u.map((l) => l.east)), north: med(u.map((l) => l.north)) } : null; }
+    return { offset, rms, radius, radiusRms: rms, layersUsed: used.length, cutByWindow: offset + radius > g.window, cutByWindowRms: offset + rms > g.window, perLayer };
+}
+/** Part 65's reading against the fly: theta* within `near` of the fly's effective 46.3. */
+export function readGeometry65(fit, g = GEOM65) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE GEOMETRY GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}

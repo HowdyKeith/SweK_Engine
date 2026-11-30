@@ -17,6 +17,11 @@
 //  12  PART 57       the fly's margin and the three readings at their edges; the fly's values as committed (Figure 4B); the command's --gf --ache, its write held by its source
 //  13  PART 59       the delay is Ache's measured d1; the delayed coupling is the trace 19 frames later (other terms off), Part 44's at 0; the command's --delay
 //  14  PART 61       the grid (1.62 off it: the registration's sentence corrected); the parts ARE the coupling and Ache's model; the fit, its ties, leave one out; the readings; the command's --refit
+//  16  PART 65       the rules as registered; one synthetic cell's offsets, RMS and components; the model's medians and sqrt 2 rule; the reading; the data as fetched; the command's --geometry, its write held by its source
+// 2026-11-30 -- PART 65 (section 16): 15 mutants, every one red by name (final pass): G1 the minimum 20 sites 3 | G2 radius = RMS 2 | G3 the centre unweighted 1 | G4 the RMS about the cell's centre 1 |
+//   G5 the mean absolute angle 1 | G6 east without the y flip 1 | G7 the offset median as a mean 1 | G8 unused layers counted 2 | G9 the fly's band at 4 2 | G10 outside sites not counted 1 | GC1 the
+//   right-fit check dropped 1 | GC2 one variant only 1 | GC3 the measured offset not passed 1 | GC4 --geometry alone 1 | GC5 an --eyemap inside the repository 1. G3, G7, G10 AND GC1 WENT 0 RED
+//   FIRST (symmetric weights; offsets whose mean was their median; no row on the outside count; a source row matching the message, not the condition): a row each was added or tightened.
 // 2026-11-30 -- PART 63 (section 15): 15 mutants, 14 red by name: N1 the factors 0.5 and 1.5 2 | N2 the radius knob ignored 2 | N3 the field knob ignored 1 | N4 the weights swapped 1 | N5 layer 1's
 //   parameters ignored 1 | N6 the cell ignored 1 | N7 the elasticity unnormalised 1 | N8 the reading's 0.5 at 0.4 1 | N9 the reading's twice dropped 1 | N11 ranked by signed e 1 | NC1 the baseline rule
 //   dropped 1 (held by its source) | NC2 layer 1's knobs sent to the cell 1 | NC3 --knobs alone 1 | NC4 the dry run names Part 51's file 2. N10 (null elasticities not filtered) is DECLARED EQUIVALENT:
@@ -368,6 +373,43 @@ console.log("\n15. PART 63: THE KNOBS CHECK");
     ok("!! the write: the baseline must reproduce Part 51's peak frames and heights exactly or nothing is written; each knob alone at each factor, cell knobs through cellOptionsWith and layer 1's through its parameters (held by its source)",
         /reproduced = basePeaks\.every\(\(p, i\) => p\.k === r51\.peaks\[i\]\.k && p\.height === r51\.peaks\[i\]\.height\)/.test(src) && /if \(!reproduced\) \{ console\.error\("\[takeLplc2Population\] STOPPED/.test(src)
         && /runSet\(isCell \? P\.cellOptionsWith\(\{ \[k\]: val \}\) : null, isCell \? null : \{ \[k\]: val \}/.test(src) && /const val = K6\.knobs\[k\] \* f, isCell = K6\.cellKnobs\.includes\(k\)/.test(src));
+}
+console.log("\n16. PART 65: THE CELL'S GEOMETRY FROM THE CONNECTOME, IN CALIBRATED DEGREES");
+{
+    ok("!! as registered: layers with at least 30 sites; radius = sqrt(2) x RMS (the uniform disc); the window's 44.5; the fly's 46.3 within 5", holds(() => P.GEOM65.minSites === 30 && P.GEOM65.radiusRule === Math.SQRT2 && P.GEOM65.window === 44.5 && P.GEOM65.fly === 46.3 && P.GEOM65.near === 5));
+    const D = Math.PI / 180, dirOf = (x, y) => { const az = 2 * x * D, el = 2 * y * D; return { dir: [Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), Math.sin(el)], inside: Math.abs(x) < 6 }; };   // stored frame: +y LEFT
+    const cl = (L, x, y, ns) => [[L, x, y - 1, ns[0]], [L, x, y, ns[1]], [L, x, y + 1, ns[2]]];
+    const counts = [...cl(1, 5, 0, [10, 10, 10]), ...cl(2, -5, 0, [10, 10, 10]), ...cl(3, 0, 5, [10, 10, 10]).map(([L, x, y, n]) => [L, x + (y - 5), 5, n]), ...cl(4, 0, -5, [10, 10, 9]).map(([L, x, y, n]) => [L, x + (y + 5), -5, n])];
+    const gm = P.subfieldGeometry(counts, dirOf);
+    ok("!! one cell, on a map of 2 degrees a column: layers 1 and 2 sit 10 degrees east and west of the centre, layer 3 10 degrees north; the layer with 29 sites is not used; sites outside the map counted",
+        holds(() => near(gm.layers[1].offset, 10, 0.2) && near(gm.layers[2].offset, 10, 0.2) && near(gm.layers[3].offset, 10, 0.3) && gm.layers[4].used === false && gm.layers[4].sites === 29
+            && near(gm.layers[1].east, 10, 0.3) && near(gm.layers[1].north, 0, 0.3) && near(gm.layers[2].east, -10, 0.3) && near(gm.layers[3].north, 10, 0.3) && near(gm.layers[3].east, 0, 0.3) && gm.sites === 119 && gm.outsideSites === 0), J(gm.layers));
+    ok("!! the RMS radius: three columns 2 degrees apart, 10 sites each, have an RMS of sqrt(8/3) = 1.633 degrees about their centre", holds(() => near(gm.layers[1].rms, Math.sqrt(8 / 3), 0.01) && near(gm.layers[2].rms, Math.sqrt(8 / 3), 0.01)), String(gm.layers[1].rms));
+    const cells = [gm, P.subfieldGeometry(counts.map(([L, x, y, n]) => [L, 2 * x, 2 * y, n]), (x, y) => dirOf(x, y))];
+    const mg = P.modelGeometry(cells);
+    ok("!! the model's two numbers: the median offset of every used layer (10 and 20 degrees here: 15), sqrt(2) x the median RMS, the RMS-rule variant, per-layer medians and the cut flags", holds(() => near(mg.offset, (10 + 20) / 2, 0.5) && near(mg.radius, Math.SQRT2 * mg.rms, 1e-12) && mg.radiusRms === mg.rms && mg.layersUsed === 6
+        && mg.perLayer[4] === null && mg.perLayer[1].n === 2 && mg.cutByWindow === (mg.offset + mg.radius > 44.5)), J({ offset: mg.offset, rms: mg.rms, radius: mg.radius }));
+    const heavy = P.subfieldGeometry([...cl(1, 5, 0, [20, 20, 20]), ...cl(2, -5, 0, [10, 10, 10])], dirOf);
+    ok("!! the centre is COUNT-weighted: with 60 sites east and 30 west it sits about 3.3 degrees east, so layer 1 is about 6.7 degrees from it and layer 2 about 13.3", holds(() => near(heavy.layers[1].offset, 20 / 3, 0.3) && near(heavy.layers[2].offset, 40 / 3, 0.3)), J([heavy.layers[1].offset, heavy.layers[2].offset]));
+    ok("!! sites outside the map are counted (the doubled cell's 60 sites at 20 degrees east and west lie off this test map)", holds(() => cells[1].outsideSites === 60 && cells[0].outsideSites === 0), J(cells.map((c) => c.outsideSites)));
+    const mg3 = P.modelGeometry([...cells, P.subfieldGeometry(counts.map(([L, x, y, n]) => [L, 6 * x, 6 * y, n]), dirOf)]);
+    ok("!! the offset is the MEDIAN, not the mean (offsets 10, 20 and 60 degrees, three layers each: median 20, mean 30)", holds(() => near(mg3.offset, 20, 0.6)), String(mg3.offset));
+    ok("!! refusals by name: a cell with no sites; no layer with enough sites", /a cell with no sites/.test((() => { try { P.subfieldGeometry([], dirOf); return ""; } catch (e) { return e.message; } })())
+        && /no layer with enough sites/.test((() => { try { P.modelGeometry([{ layers: { 1: { used: false } } }]); return ""; } catch (e) { return e.message; } })()));
+    ok("!! the reading: 41.3 and 51.3 GIVE THE FLY'S SIZE, 41.29 and 51.31 DO NOT; no theta* DOES NOT", P.readGeometry65({ a: -1, thetaStar: 41.3 }) === "THE GEOMETRY GIVES THE FLY'S SIZE" && P.readGeometry65({ a: -1, thetaStar: 51.3 }) === "THE GEOMETRY GIVES THE FLY'S SIZE"
+        && P.readGeometry65({ a: -1, thetaStar: 41.29 }) === "IT DOES NOT" && P.readGeometry65({ a: -1, thetaStar: 51.31 }) === "IT DOES NOT" && /^IT DOES NOT/.test(P.readGeometry65({ a: 1, thetaStar: null })));
+    const SUB = JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "lplc2-lop-subfields.json"), "utf8"));
+    ok("!! THE DATA as fetched: male-cns:v1.0; the 91 right LPLC2 cells of the retinotopy file; 90,278 sites, every one placed; layers 1 to 4 only; whole column indices", SUB.dataset === "male-cns:v1.0" && SUB.cells.length === 91
+        && J(SUB.cells.map((c) => c.bodyId).sort((a, b) => a - b)) === J(DATA.cells.filter((c) => c.type === "LPLC2" && c.side === "R").map((c) => c.bodyId).sort((a, b) => a - b))
+        && SUB.tally.sites === 90278 && SUB.tally.placed === 90278 && SUB.cells.every((c) => c.counts.every(([L, x, y, n]) => [1, 2, 3, 4].includes(L) && Number.isInteger(x) && Number.isInteger(y) && n > 0)), J(SUB.tally));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"));
+    const dry = run("--calibrated", "--geometry"), lone = run("--geometry"), noMap = run("--calibrated", "--geometry", "--write"), inRepo = run("--calibrated", "--geometry", "--write", "--eyemap", path.join("vendor", "male-cns", "eye-lattice-landmarks.json")), rd = run("--calibrated", "--geometry", "--read");
+    ok("!! --calibrated --geometry: the dry run names its file; --geometry alone refused; --write without --eyemap, or with one inside this repository, refused (before and after the run exists)", dry.status === 0 && /lplc2PopulationGeometryRun\.json/.test(dry.stdout) && lone.status === 2
+        && noMap.status === 2 && /needs --eyemap/.test(noMap.stderr) && inRepo.status === 2 && /inside this repository/.test(inRepo.stderr));
+    ok(has ? "!! --geometry --read prints both readings" : "!! --geometry --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, the sqrt 2 variant\)/.test(rd.stdout) && /READING \(against the fly, the sqrt 2 variant\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write: refuses unless the recomputed right fit is Part 48's; columns through that fit and the map; the two variants (sqrt 2, RMS) through cellOptionsWith; Part 50's placement (held by its source)",
+        /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit/.test(src) && /C\.directionAt\(map, C\.mapPoint\(A\.T, C\.conv\(A, \[x, y\]\)\)\)/.test(src) && /\[\["sqrt2", model\.radius\], \["rms", model\.radiusRms\]\]/.test(src)
+        && /P\.cellOptionsWith\(\{ offset: model\.offset, radius \}\)/.test(src) && /const placed = P\.placeCellsCalibrated\(cal\), variants = \[\];/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
