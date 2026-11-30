@@ -22,6 +22,20 @@ import * as AF from "./autopilotFlight.mjs";
 import * as A from "./dogfightArena.mjs";
 import * as BM from "../physics/mechanics/bomber.mjs";
 import * as GS from "../physics/mechanics/gunSeats.mjs";
+import * as JF from "./jetFight.mjs";
+
+// 2026-11-30 (backlog bomber-faster-fighter-class): THE FIGHTER CLASSES. "trainer" is the fight as it always was (the arena's default model, gun and guide, the PD autopilot; the trainer's distances and 44-48 m/s),
+// TO THE BIT. "jet" is brain/jetFight.mjs's light jet (flightModel6dof.JET_TRAINER, JET_GUN, GUIDE_JET, autopilotFlight.jetFightPilot), laid out as jetFight lays out the trainer's fight: every start distance and
+// height offset x JF.SCALE (3.1), every speed x JF.SPEED_SCALE (140/45: 44-48 m/s becomes 137-149). The bomber is the same in both; only who attacks it changes.
+let JET_MODEL = null;
+const jetModel = () => JET_MODEL || (JET_MODEL = AF.jetModel());
+export const FIGHTER_CLASSES = Object.freeze(["trainer", "jet"]), DEFAULT_FIGHTER_CLASS = "trainer";
+/** A fighter class's numbers: { distance, speed (the factors on the trainer's layout), pilot (its default), model, spec, guide (null: the arena's defaults) }. */
+export function fighterClass(name) {
+    if (name === "trainer") return { name, distance: 1, speed: 1, pilot: AF.pilot, model: null, spec: null, guide: null };
+    if (name === "jet") return { name, distance: JF.SCALE, speed: JF.SPEED_SCALE, pilot: AF.jetFightPilot, model: jetModel(), spec: JF.JET_GUN, guide: JF.GUIDE_JET };
+    throw new Error(`bomberFight.fighterClass: a fighter class is ${FIGHTER_CLASSES.join(" or ")} (got ${JSON.stringify(name)})`);
+}
 
 export const KINDS = Object.freeze(["stern", "beam", "head-on", "mixed"]);
 export const BOMBER_ID = 1, SECONDS = 90, FIGHTERS = 3;
@@ -41,42 +55,44 @@ const fwdOf = (h) => [Math.cos(h), -Math.sin(h)], rightOf = (h) => [-Math.sin(h)
  * Where everything starts for a seed and a kind, as plain data: { seed, kind, heading (the bomber's), bomber: { pos, speed, heading, pitch }, fighters: [{ kind, pos, speed, heading, pitch }] }. The bomber's altitude and speed are the bomber's
  * (scaled): pass `bomber` (a physics/mechanics/bomber.createBomber result) to place the fighters at its altitude.
  */
-export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBomber() } = {}) {
+export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBomber(), fighterClass: fc = DEFAULT_FIGHTER_CLASS } = {}) {
     if (!KINDS.includes(kind)) throw new Error(`bomberFight.scenario: kind must be one of ${KINDS.join(", ")} (got ${kind})`);
     if (!Number.isInteger(fighters) || fighters < 1) throw new Error(`bomberFight.scenario: at least one fighter (got ${fighters})`);
-    const r = mulberry(seed * 7 + 1), u = (lo, hi) => lo + (hi - lo) * r(), hB = u(-3, 3), f = fwdOf(hB), rr = rightOf(hB), alt = bomber.altitude;
+    const r = mulberry(seed * 7 + 1), u = (lo, hi) => lo + (hi - lo) * r(), hB = u(-3, 3), f = fwdOf(hB), rr = rightOf(hB), alt = bomber.altitude, C = fighterClass(fc), L = C.distance;
     const out = [];
     for (let i = 0; i < fighters; i++) {
         const k = kind === "mixed" ? ["stern", "beam", "head-on"][i % 3] : kind; let pos, h;
-        if (k === "stern") { const d = u(400, 600), lat = u(-120, 120); pos = [-f[0] * d + rr[0] * lat, -f[1] * d + rr[1] * lat, alt + u(-60, 60)]; h = hB + u(-0.1, 0.1); }
-        else if (k === "beam") { const d = u(500, 700), sd = r() < 0.5 ? -1 : 1, back = u(0, 200), bx = -f[0] * back + rr[0] * sd * d, by = -f[1] * back + rr[1] * sd * d; pos = [bx, by, alt + u(-60, 60)]; h = Math.atan2(by, -bx) + u(-0.15, 0.15); }
-        else { const d = u(900, 1100), lat = u(-150, 150); pos = [f[0] * d + rr[0] * lat, f[1] * d + rr[1] * lat, alt + u(-60, 60)]; h = hB + Math.PI + u(-0.1, 0.1); }
-        out.push({ kind: k, pos, speed: u(44, 48), heading: h, pitch: 0.03 });
+        if (k === "stern") { const d = u(400, 600) * L, lat = u(-120, 120) * L; pos = [-f[0] * d + rr[0] * lat, -f[1] * d + rr[1] * lat, alt + u(-60, 60) * L]; h = hB + u(-0.1, 0.1); }
+        else if (k === "beam") { const d = u(500, 700) * L, sd = r() < 0.5 ? -1 : 1, back = u(0, 200) * L, bx = -f[0] * back + rr[0] * sd * d, by = -f[1] * back + rr[1] * sd * d; pos = [bx, by, alt + u(-60, 60) * L]; h = Math.atan2(by, -bx) + u(-0.15, 0.15); }
+        else { const d = u(900, 1100) * L, lat = u(-150, 150) * L; pos = [f[0] * d + rr[0] * lat, f[1] * d + rr[1] * lat, alt + u(-60, 60) * L]; h = hB + Math.PI + u(-0.1, 0.1); }
+        out.push({ kind: k, pos, speed: u(44, 48) * C.speed, heading: h, pitch: 0.03 });
     }
     return { seed, kind, heading: hB, bomber: { pos: [0, 0, alt], speed: bomber.cruiseSpeed, heading: hB, pitch: 0.16 }, fighters: out };
 }
 
 /**
- * The arena for a seed and a kind. Options: fighters (3), gunners (a preset name or a handGunner options object; default `regular`), pilot (the fighters' pilot function, or an array of them, one per fighter; default the PD autopilot), scale (the bomber's, 2),
+ * The arena for a seed and a kind. Options: fighters (3), fighterClass ("trainer", the default, or "jet": see FIGHTER_CLASSES), gunners (a preset name or a handGunner options object; default `regular`), pilot (the fighters' pilot function, or an array of them, one per fighter; default the class's, which for the trainer is the PD autopilot), scale (the bomber's, 2),
  * holdFire (true), seconds (90), bomberPilot (the bomber's own pilot, default the PD autopilot), network (null: the hand gunner's rule in every seat; or { module (a seat-gunner library:
  * brain/seatGunnerPolicy.mjs or brain/seatGunnerMlp.mjs -- gunnerFactory and WEIGHT_COUNT), weights } -- that network as the HAND in every seat, behind the same hand-gunner SIGHT the rule would have had; 2026-11-29,
  * backlog bomber-gunner-network). Returns { arena, bomber, scenario, gunners, network } with `arena` steppable (dogfightArena.stepArena).
  * NOTHING WAS TRAINED FOR THE BOMBER: the only trained seat-gunner weights were trained in the space battleship, against its sight. A network's HAND weights are the rule written into the net, and a fight with them
  * is the rule's fight to the bit (the gate flies both).
  */
-export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = AF.pilot, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null } = {}) {
+export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null } = {}) {
     const opts = typeof gunners === "string" ? GUNNERS[gunners] : gunners;
     if (!opts || typeof opts !== "object") throw new Error(`bomberFight.build: gunners must be one of ${Object.keys(GUNNERS).join(", ")} or a handGunner options object (got ${gunners})`);
     if (network !== null && !(network && typeof network.module?.gunnerFactory === "function" && network.weights?.length === network.module.WEIGHT_COUNT))
         throw new Error(`bomberFight.build: network must be null or { module (a seat-gunner library: gunnerFactory and WEIGHT_COUNT), weights (WEIGHT_COUNT of them) } (got ${network && typeof network === "object" ? `a module ${typeof network.module?.gunnerFactory === "function" ? "with" : "without"} gunnerFactory and ${network.weights?.length ?? "no"} weights` : typeof network})`);
-    const bomber = BM.createBomber({ scale }), sc = scenario(seed, kind, { fighters, bomber }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
+    const FC = fighterClass(fcName), pilots = pilot === null ? FC.pilot : pilot;
+    const bomber = BM.createBomber({ scale }), sc = scenario(seed, kind, { fighters, bomber, fighterClass: fcName }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
     // a seat's gunner: the hand gunner (the SIGHT and the HAND), or the network as the hand behind that same sight -- seeded as the rule's, so the hand weights fly the rule's fight to the bit
     const sightOf = (seat, k) => GS.handGunner({ seed: seed * 10 + k, ...opts });
     const gunnerOf = network ? network.module.gunnerFactory(network.weights, sightOf, { reach: opts.maxRange ?? 450, sigma: opts.sigma ?? 0, seed: seed * 10 + 500 }) : sightOf;
     const crafts = [{ id: BOMBER_ID, team: 1, name: "bomber", bomber, pilot: bomberPilot, behaviour: "script", script: () => ({ heading: hB, altitude: alt, airspeed: cv }), fires: false, state: sc.bomber,
         gunner: gunnerOf }];
-    sc.fighters.forEach((s, i) => crafts.push({ id: BOMBER_ID + 1 + i, team: 2, name: `fighter ${i + 1}`, pilot: Array.isArray(pilot) ? pilot[i % pilot.length] : pilot, behaviour: "hunt", fires: true, holdFire, state: { pos: s.pos, speed: s.speed, heading: s.heading, pitch: s.pitch } }));
-    return { arena: A.createArena({ crafts, seconds }), bomber, scenario: sc, gunners: opts, network };
+    sc.fighters.forEach((s, i) => crafts.push({ id: BOMBER_ID + 1 + i, team: 2, name: `fighter ${i + 1}`, pilot: Array.isArray(pilots) ? pilots[i % pilots.length] : pilots, behaviour: "hunt", fires: true, holdFire, state: { pos: s.pos, speed: s.speed, heading: s.heading, pitch: s.pitch },
+        ...(FC.model ? { model: FC.model } : {}), ...(FC.spec ? { spec: FC.spec } : {}), ...(FC.guide ? { guide: FC.guide } : {}) }));
+    return { arena: A.createArena({ crafts, seconds }), bomber, scenario: sc, gunners: opts, network, fighterClass: FC.name };
 }
 
 const GROUNDED = new Set(["crashed", "touchdown", "collided"]);
