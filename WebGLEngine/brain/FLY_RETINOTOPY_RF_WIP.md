@@ -1326,3 +1326,31 @@ Keith, 2026-11-30: "fly-lplc2-population next". Part 41's cell passes P1-P9. The
 **What it would not say.** One side; degrees at an unverified 5 a column (theta\* scales with that figure: at 4 degrees a column the disc would cover more cells per degree, untested); the population's mean axes; a flat frame; the loom centred on the population; no Giant Fiber.
 
 **What it leaves.** The backlog entry `fly-lplc2-population` is DONE for the population. **The next round, registered first: the population driving the Giant Fiber.** Ache's V_LPLC2 is replaced by the population's response, scaled once (the scale fixed before the run, for example the population's peak at r/v = 40 ms to Ache's C2 = 1.7 mV). Tested on the Giant Fiber's peak times against Ache's control (their Figure 4B).
+
+## Part 44. THE POPULATION DRIVING THE GIANT FIBER, REGISTERED (2026-11-30; backlog `fly-lplc2-population-gf`; before its code)
+
+Keith, 2026-11-30: "fly-lplc2-population-gf and bomber-faster-fighter-class". Part 43's population is a size encoder (theta\* 38.2 degrees, 11.3 ms later). Here it takes the place of Ache et al. 2019's fitted LPLC2 term in their Giant Fiber model (`brain/flyGfLoomModel.mjs`).
+
+**THE ONE CHANGE (fixed now).**
+- **What Ache's model is:** V_GF = W_LPLC2 V_LPLC2 + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2. V_LPLC2 is a Gaussian in log size, peak C2 = 1.7 mV at 42 degrees, delayed 19 ms.
+- **The change: V_LPLC2(t) = s x P(t),** P the population's response at that moment. The population traces are Part 43's committed ones (`brain/lplc2PopulationRun.json`), at 1 ms, timed from contact as Part 43's peaks are; the population is NOT re-run.
+  - P carries the population's own lag, so no d2 is added.
+  - **The scale s,** fixed now: the population's peak at r/v = 40 ms is made Ache's C2 = 1.7 mV. **One s for all four r/v.**
+- **Everything else is Ache's, as published and as `flyGfLoomModel.mjs` implements it:**
+  - V_LC4, V_i1 and V_i2 with their constants and delays;
+  - the four weights;
+  - the 2.5 ms smoothing (the module's rule: a centred moving average over round(2.5 ms / dt / 2) samples either side; at dt = 1 ms, three samples).
+- **The grid:** the population's own 1 ms frames, from 20 ms before the disc is 10 degrees to 150 ms after it is 90.
+- **The reference:** Ache's own model (`gfResponse`), on THE SAME grid, with the same smoothing rule. A gate row holds the coupling to `gfResponse` exactly when P is replaced by Ache's own V_LPLC2.
+
+**THE MEASUREMENT:** per r/v (10, 20, 40, 80 ms), the time of V_GF's peak from contact and its height, with the population and with Ache's term. Reported beside them: the fit of the peak time against r/v for each.
+
+**THE READING, fixed now.**
+- **The margin** at each r/v is the larger of 5 ms and a fifth of |Ache's model's peak time| there. That is a stated choice: Ache's own model fits their controls only to R^2 0.78 to 0.86 (Figure 4C), and Figure 4B's data are not in this repository.
+- **"AS ACHE'S MODEL"** iff the population-driven peak is within the margin of Ache's model's peak at EVERY r/v.
+- **"NOT AS ACHE'S MODEL"** iff two or more r/v are outside TWICE the margin.
+- **Otherwise "IN PART".** The heights are reported, not read.
+
+**EXPECTATION:** "AS ACHE'S MODEL", about 45 %; "IN PART", about 35 %; "NOT AS ACHE'S MODEL", about 20 %.
+- The population peaks earlier than Ache's term: at a smaller size (38 against 42 degrees) and with a shorter lag (11 against 19 ms). That should move the peak earlier at the slow looms.
+- The population is half as strong at r/v = 10 ms as at 40. That leaves the fast loom more to LC4's velocity term, which peaks near contact.
