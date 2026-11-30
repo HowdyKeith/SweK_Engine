@@ -397,7 +397,9 @@ function render() {
     pg.fillStyle = col + "66"; pg.strokeStyle = col; pg.lineWidth = o.type === "berg" ? 1 : 2; pg.setLineDash(o.type === "berg" ? [6, 4] : []);
     pg.beginPath(); pg.arc(o.x * sx, o.y * sy, o.r * sx, 0, Math.PI * 2); pg.fill(); pg.stroke(); pg.setLineDash([]);
     if (o.type !== "island") { pg.fillStyle = col; pg.font = "14px monospace"; pg.fillText((o.type === "ship" ? "ship " : "berg ") + Math.round(o.keel) + " m", o.x * sx - o.r * sx, o.y * sy - o.r * sx - 4); }
-    const bottom = o.type === "island" ? 50 : o.keel; sg.fillStyle = col + "55"; sg.fillRect((o.x - o.r) * dx, 0, 2 * o.r * dx, bottom * dz); sg.strokeStyle = col; sg.lineWidth = 1; sg.strokeRect((o.x - o.r) * dx, 0, 2 * o.r * dx, bottom * dz);
+    // 2026-11-30 (backlog aquarium-page-floor-land): the column's 1 px outline is drawn on the pixel grid (x at a pixel's centre, a whole number of pixels wide), so it is a crisp line in the island's colour; at a
+    // fractional x it was split between two pixels at half strength, and the depth view's islands showed no full-colour line to the floor (the page gate's row was red from the day it was written)
+    const bottom = o.type === "island" ? 50 : o.keel, cx0 = Math.round((o.x - o.r) * dx) + 0.5, cw = Math.max(1, Math.round(2 * o.r * dx)); sg.fillStyle = col + "55"; sg.fillRect((o.x - o.r) * dx, 0, 2 * o.r * dx, bottom * dz); sg.strokeStyle = col; sg.lineWidth = 1; sg.strokeRect(cx0, 0.5, cw, bottom * dz);
   }
   for (const s of snap) {
     const sel = s.id === selected;

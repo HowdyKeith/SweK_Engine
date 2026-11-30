@@ -40,6 +40,9 @@
 //   a different row each time, as noted). The page now fills the lines as it builds the rows (fillRows); a new row watches each rebuild with a MutationObserver, before any frame, and the page with the old renderList is
 //   red in it 4 of 4 times. ALSO: the 'off' row read the plan canvas a frame early once (675 island pixels); its wait now includes the canvas redrawn without the sea. Under the load of a 4-worker training run: 3 of 8 runs
 //   failed before, 0 of 8 after.
+// 2026-11-30 (backlog aquarium-page-floor-land): THE DEPTH VIEW'S FLOOR ROW WAS RED FROM THE DAY IT WAS WRITTEN (8d5294fde, 2026-11-03: floorLand 0 there and at every later commit tried). The row counts full-strength pixels of the
+//   island green in the bottom 15 %, and sub-aquarium.html drew the island column's 1 px outline at a FRACTIONAL x, split between two pixels at half strength, so no pixel was ever full green. The DRAWING was fixed (the outline
+//   on the pixel grid: crisp, floorLand 256), not the row. Sabotaged, each alone, all red by this row: F1 the outline back at a fractional x | F2 islands to 25 m, not the floor | F3 the islands' outline one shade off.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

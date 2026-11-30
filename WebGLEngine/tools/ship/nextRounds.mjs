@@ -3254,8 +3254,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "aquarium-page-floor-land",
-        blocker: "OPEN",
-        what: "tools/ship/subAquariumPage-selfcheck.mjs has one standing red, found 2026-11-30 while gating FOLLOW-UP 19 and red the same at the commit before it: the depth view's islands are not drawn as columns to the floor ('floorLand' 0: the island outline colour is absent from the bottom 15 % of the canvas; the goal diamonds are there, 160 px). No register names it; the gate is over the quick sweep's budget (23.7 s), so no ship-time step runs it.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-11-30: DONE -- the row was red from the commit that wrote it (8d5294fde, 2026-11-03; also red before 2026-11-24, so no recent change caused it): it counts full-strength pixels of the island green in the depth view's bottom 15 %, and the island column's 1 px outline was drawn at a fractional x, split between two pixels at half strength. sub-aquarium.html now draws the outline on the pixel grid (crisp; floorLand 256); the row is unchanged; 3 mutants red. WAS: tools/ship/subAquariumPage-selfcheck.mjs has one standing red, found 2026-11-30 while gating FOLLOW-UP 19 and red the same at the commit before it: the depth view's islands are not drawn as columns to the floor ('floorLand' 0: the island outline colour is absent from the bottom 15 % of the canvas; the goal diamonds are there, 160 px). No register names it; the gate is over the quick sweep's budget (23.7 s), so no ship-time step runs it.",
         how: "Find when it went red (git bisect over the page and render/ changes since 2026-11-24, the gate's last timing) and fix the drawing or the row; never register it to get green.",
         why: "A red nobody runs stays red.",
     },
