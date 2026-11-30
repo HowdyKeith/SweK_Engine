@@ -328,10 +328,13 @@ await section(async () => {
     const rp = await B.pg.evaluate(() => { const h = window.__subShip, r = h.run, out = { replay: !!r.replay, live: !!r.live, seconds: r.seconds, ticks: r.r.ticks, shipHp: r.r.shipHp, looks: r.obsLog.length, sonarShown: !document.getElementById("sonar").hidden };
         const a = h.at(r.seconds * 0.8), mid = h.obsAt(r.seconds * 0.8), early = h.obsAt(0.5); out.tAt = h.state.t; out.scrub = Number(document.getElementById("scrub").value);
         out.midT = mid && mid.t; out.earlyT = early && early.t; out.midOk = !!mid && mid.t <= r.seconds * 0.8 + 0.2 && mid.t > r.seconds * 0.8 - 1.5; out.rowSub = a.sub.x;
+        // (added when its mutant came back green) WHAT THE SONAR DRAWS is that moment's look: at 40 scrubbed times, its marks are the look's contacts, echoes and pings
+        out.drawn = []; for (let k = 1; k <= 40; k++) { const t = r.seconds * k / 41; h.at(t); h.drawSonar(); const o = h.obsAt(t), want = o ? (o.contacts || []).length + (o.echoes || []).length + (o.pings || []).length : 0; out.drawn.push([Number(document.getElementById("sonar").dataset.marks), want]); }
+        out.drawnOk = out.drawn.every(([a, b]) => a === b) && new Set(out.drawn.map(([, b]) => b)).size > 1; out.drawn = out.drawn.map(([a, b]) => `${a}/${b}`).join(" ");
         h.at(r.seconds * 0.2); out.back = h.state.t; out.subBack = h.at(r.seconds * 0.2).sub.x !== a.sub.x; return out; }); await B.pg.close();
     ok("!! THE REPLAY PLAYER: the link's game is stepped to its end at once (the same ticks and hit points as played), then scrubbed back and forth like a watched duel",
         rp.replay && !rp.live && rp.ticks === game.ticks && rp.shipHp === game.shipHp && Math.abs(rp.tAt - rp.seconds * 0.8) < 1e-9 && rp.scrub === 800 && Math.abs(rp.back - rp.seconds * 0.2) < 1e-9 && rp.subBack && B.errs.length + A.errs.length === 0, JSON.stringify({ ...rp, err: A.errs[0] || B.errs[0] }));
-    ok("!! AND ITS SONAR IS THE PLAYER'S AT THAT MOMENT: each look kept, the one shown the last at or before the scrubbed time", rp.sonarShown && rp.looks > 100 && rp.midOk && rp.earlyT < rp.midT, `${rp.looks} looks; at ${(rp.seconds * 0.8).toFixed(1)} s the look of ${rp.midT}`);
+    ok("!! AND ITS SONAR IS THE PLAYER'S AT THAT MOMENT: each look kept, the one shown the last at or before the scrubbed time", rp.sonarShown && rp.looks > 100 && rp.midOk && rp.earlyT < rp.midT && rp.drawnOk, `${rp.looks} looks; at ${(rp.seconds * 0.8).toFixed(1)} s the look of ${rp.midT}; drawn/wanted ${rp.drawn}`);
     // the hedgehog screen: two hedgehog corvettes, ahead and astern; its campaign stage
     const C = await newPage(`${base}?mission=hedgehogScreen&seed=2&pause=1`);
     const hs = await C.pg.evaluate(() => { const h = window.__subShip, sc = h.run.sc; return { you: h.state.you, escort: h.state.escort, escorts: (sc.escorts || []).map((e) => e.helm + "/" + e.cls), stage: h.CAMPAIGN.indexOf("hedgehogScreen"), screen: h.CAMPAIGN.indexOf("screen"), meshes: h.escortMeshes.length }; }); await C.pg.close();
@@ -392,3 +395,19 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the captions not aria-live;
 //   - the captions not written;
 //   - the share link without its seed.
+// SABOTAGE LOG (2026-11-30, the replay player, the hedgehog screen, today's challenge, the keyboard, the contrast): 13 mutants. 12 RED at first:
+//   - the replay not stepped at once (the section threw: counted red);
+//   - obsAt giving the first look;
+//   - the hedgehog screen sailing hunters;
+//   - the campaign without its stage;
+//   - the daily challenge the same every day;
+//   - its best not kept per day;
+//   - Space firing from a focused button;
+//   - a mouse click keeping the focus;
+//   - Escape ignored;
+//   - the end screen taking no focus;
+//   - the contrast kept at load;
+//   - the system's contrast ignored.
+// THE REPLAY'S SONAR DRAWN FROM THE LAST LIVE LOOK was GREEN: the rows read obsAt, not what the sonar drew. It is now red by the row that scrubs to 40 times and wants
+// the sonar's marks to be that moment's look.
+// The contrast row also found a page bug before any mutant: applying the contrast at load saved it, freezing the system's setting at the first visit.
