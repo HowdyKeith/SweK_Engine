@@ -59,37 +59,37 @@ export function arcPos(x, y, hc, h, k, V = N.CRUISE) {
     const [ex, ey] = at(T), rest = k - T; return [ex + V * rest * Math.cos(h), ey - V * rest * Math.sin(h)];
 }
 /** FOLLOW-UP 9: conflictHeading's test along the arc from the current heading `hc` (the same obstacles, clearances, depth rule and whole seconds 0..SHIP_LOOK_S). */
-export function conflictArc(x, y, t, hc, h, obstacles, minDepth, { V = N.CRUISE, ships = true, statics = false, edge = false } = {}) {
-    if (edge) { const R = N.REGION, E = H.EDGE_EXTRA; for (let k = 0; k <= SHIP_LOOK_S; k++) { const [px, py] = arcPos(x, y, hc, h, k, V); if (px < R.x0 + E || px > R.x1 - E || py < R.y0 + E || py > R.y1 - E) return true; } }   // FOLLOW-UP 10
+export function conflictArc(x, y, t, hc, h, obstacles, minDepth, { V = N.CRUISE, ships = true, statics = false, edge = false, region = N.REGION, at = H.posAt } = {}) {   // region, at: FOLLOW-UP 19 -- the tank's walls and the tank's own motion (defaults: the open sea's, as before)
+    if (edge) { const R = region, E = H.EDGE_EXTRA; for (let k = 0; k <= SHIP_LOOK_S; k++) { const [px, py] = arcPos(x, y, hc, h, k, V); if (px < R.x0 + E || px > R.x1 - E || py < R.y0 + E || py > R.y1 - E) return true; } }   // FOLLOW-UP 10
     for (const o of obstacles) {
         if (!(o.keel + H.VMARGIN > minDepth)) continue;
         const isShip = o.type === "ship";
         if (isShip ? !ships : !statics) continue;
         const clear = o.r + N.HULL_HALF + (isShip ? SHIP_CLEAR : STATIC_CLEAR);
-        for (let k = 0; k <= SHIP_LOOK_S; k++) { const [ox, oy] = H.posAt(o, t + k), [px, py] = arcPos(x, y, hc, h, k, V); if (Math.hypot(px - ox, py - oy) < clear) return true; }
+        for (let k = 0; k <= SHIP_LOOK_S; k++) { const [ox, oy] = at(o, t + k), [px, py] = arcPos(x, y, hc, h, k, V); if (Math.hypot(px - ox, py - oy) < clear) return true; }
     }
     return false;
 }
 /** FOLLOW-UP 12: the arc's minimum clearance over the look: distance to an obstacle less its required clearance (ships SHIP_CLEAR, statics STATIC_CLEAR; obstacles passed beneath skipped), over obstacles and whole seconds 0..SHIP_LOOK_S. Infinity with none. */
-export function minClearArc(x, y, t, hc, h, obstacles, minDepth, { V = N.CRUISE, edge = false } = {}) {   // edge: FOLLOW-UP 13 -- each sample's distance to the region's nearest side less the band, minimised in too
+export function minClearArc(x, y, t, hc, h, obstacles, minDepth, { V = N.CRUISE, edge = false, region = N.REGION, at = H.posAt } = {}) {   // edge: FOLLOW-UP 13 -- each sample's distance to the region's nearest side less the band, minimised in too
     let m = Infinity;
-    if (edge) { const R = N.REGION, E = H.EDGE_EXTRA; for (let k = 0; k <= SHIP_LOOK_S; k++) { const [px, py] = arcPos(x, y, hc, h, k, V), d = Math.min(px - (R.x0 + E), (R.x1 - E) - px, py - (R.y0 + E), (R.y1 - E) - py); if (d < m) m = d; } }
+    if (edge) { const R = region, E = H.EDGE_EXTRA; for (let k = 0; k <= SHIP_LOOK_S; k++) { const [px, py] = arcPos(x, y, hc, h, k, V), d = Math.min(px - (R.x0 + E), (R.x1 - E) - px, py - (R.y0 + E), (R.y1 - E) - py); if (d < m) m = d; } }
     for (const o of obstacles) {
         if (!(o.keel + H.VMARGIN > minDepth)) continue;
         const need = o.r + N.HULL_HALF + (o.type === "ship" ? SHIP_CLEAR : STATIC_CLEAR);
-        for (let k = 0; k <= SHIP_LOOK_S; k++) { const [ox, oy] = H.posAt(o, t + k), [px, py] = arcPos(x, y, hc, h, k, V), d = Math.hypot(px - ox, py - oy) - need; if (d < m) m = d; }
+        for (let k = 0; k <= SHIP_LOOK_S; k++) { const [ox, oy] = at(o, t + k), [px, py] = arcPos(x, y, hc, h, k, V), d = Math.hypot(px - ox, py - oy) - need; if (d < m) m = d; }
     }
     return m;
 }
 /** FOLLOW-UP 9: avoidHeading with every test along the arc from the current heading hc; the same offsets, order and stuck rule. */
-export function avoidHeadingArc(x, y, t, hc, h0, obstacles, minDepth, { edge = false, least = false, leastEdge = false, planEdge = false } = {}) {   // planEdge: FOLLOW-UP 18 -- the trigger also fires when the plan's own arc leaves the band (edgeOnly: it fired for that alone)   // leastEdge: FOLLOW-UP 13 -- the least-bad measure prices the edge band   // least: FOLLOW-UP 12 -- stuck, the heading (plan's or an offset, in order) with the largest minClearArc   // edge: FOLLOW-UP 10 -- candidates (not the trigger) also refused within EDGE_EXTRA of the region's edge
-    const shipC = conflictArc(x, y, t, hc, h0, obstacles, minDepth), edgeOnly = !shipC && planEdge && conflictArc(x, y, t, hc, h0, obstacles, minDepth, { ships: false, statics: false, edge: true });
+export function avoidHeadingArc(x, y, t, hc, h0, obstacles, minDepth, { edge = false, least = false, leastEdge = false, planEdge = false, region = N.REGION, at = H.posAt } = {}) {   // region, at: FOLLOW-UP 19, passed to every test   // planEdge: FOLLOW-UP 18 -- the trigger also fires when the plan's own arc leaves the band (edgeOnly: it fired for that alone)   // leastEdge: FOLLOW-UP 13 -- the least-bad measure prices the edge band   // least: FOLLOW-UP 12 -- stuck, the heading (plan's or an offset, in order) with the largest minClearArc   // edge: FOLLOW-UP 10 -- candidates (not the trigger) also refused within EDGE_EXTRA of the region's edge
+    const W = { region, at }, shipC = conflictArc(x, y, t, hc, h0, obstacles, minDepth, W), edgeOnly = !shipC && planEdge && conflictArc(x, y, t, hc, h0, obstacles, minDepth, { ...W, ships: false, statics: false, edge: true });
     if (!shipC && !edgeOnly) return { heading: h0, fired: false, turned: false, stuck: false, edgeOnly: false };
     for (const d of OFFSETS) {
         const h = h0 + d;
-        if (!conflictArc(x, y, t, hc, h, obstacles, minDepth, { ships: true, statics: true, edge })) return { heading: h, fired: true, turned: true, stuck: false, edgeOnly };
+        if (!conflictArc(x, y, t, hc, h, obstacles, minDepth, { ...W, ships: true, statics: true, edge })) return { heading: h, fired: true, turned: true, stuck: false, edgeOnly };
     }
-    if (least) { const me = { edge: leastEdge }; let best = h0, bm = minClearArc(x, y, t, hc, h0, obstacles, minDepth, me); for (const d of OFFSETS) { const m = minClearArc(x, y, t, hc, h0 + d, obstacles, minDepth, me); if (m > bm) { bm = m; best = h0 + d; } } return { heading: best, fired: true, turned: false, stuck: true, edgeOnly }; }
+    if (least) { const me = { ...W, edge: leastEdge }; let best = h0, bm = minClearArc(x, y, t, hc, h0, obstacles, minDepth, me); for (const d of OFFSETS) { const m = minClearArc(x, y, t, hc, h0 + d, obstacles, minDepth, me); if (m > bm) { bm = m; best = h0 + d; } } return { heading: best, fired: true, turned: false, stuck: true, edgeOnly }; }
     return { heading: h0, fired: true, turned: false, stuck: true, edgeOnly };
 }
 /** The heading to fly: { heading, fired (h0 conflicts with a ship), turned (a candidate was taken), stuck (fired and none qualified) }. */

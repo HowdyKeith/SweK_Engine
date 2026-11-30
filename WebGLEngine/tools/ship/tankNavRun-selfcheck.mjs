@@ -37,7 +37,7 @@ console.log("1. THE CONSTANTS");
 console.log("\n2. THE COURIER");
 {
     const a = safe(() => R.flyCourier(1, "any", { seconds: 120 })), b = safe(() => R.flyCourier(1, "any", { seconds: 120 }));
-    ok("!! flyCourier returns { seed, arm, arrivals, hits, replans, travel, noRoute, lost } and is a function of its inputs (twice, identical)", !!a && Object.keys(a).sort().join() === "arm,arrivals,hits,lost,noRoute,replans,seed,ticks,travel" && a.ticks === 120 * 30 && same(a, b) && a.seed === 1 && a.arm === "any" && a.lost === null);
+    ok("!! flyCourier returns { seed, arm, arrivals, hits, replans, travel, noRoute, lost, ticks, turnAway, fires, turns, stuck (FOLLOW-UP 19: the turn-away option, off, and its counters, 0) } and is a function of its inputs (twice, identical)", !!a && Object.keys(a).sort().join() === "arm,arrivals,fires,hits,lost,noRoute,replans,seed,stuck,ticks,travel,turnAway,turns" && a.turnAway === false && a.fires === 0 && a.turns === 0 && a.stuck === 0 && a.ticks === 120 * 30 && same(a, b) && a.seed === 1 && a.arm === "any" && a.lost === null);
     const short = safe(() => R.flyCourier(1, "straight", { seconds: 10 })), longer = safe(() => R.flyCourier(1, "straight", { seconds: 60 }));
     ok("!! it flies for the seconds it is given and from the start: 10 s of a vessel starting at 2 m/s sails 15 to 35 m, 60 s 120 to 200 m, and the longer flight has sailed farther", !!short && !!longer && short.travel > 15 && short.travel < 35 && longer.travel > 120 && longer.travel < 200 && longer.travel > short.travel);
     const sea1 = safe(() => R.flyCourier(1, "any", { seconds: 300 })), sea2 = safe(() => R.flyCourier(2, "any", { seconds: 300 })), dflt = safe(() => R.flyCourier(1, "straight"));
