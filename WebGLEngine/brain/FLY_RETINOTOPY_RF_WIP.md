@@ -1117,3 +1117,37 @@ Zones: AT carries 0.850 of the tangential energy (share 0.159), BEHIND 0.150 (sh
 - **The next round, to be registered first:** pair dh and dv at ONE point before any per-pixel vector is read. For example, both interpolated to the pixel's centre: dh averaged over (i - 1, i), dv over (i - w, i). Re-read the disc and the diamond's tangential shares by quadrant. Then Part 24's tangential term under the same pairing against P1-P9.
 - This changes how the cell reads layer 1's maps, not layer 1. It is a decision to register, not a drift. The arms' summed dh and dv (Parts 5-23) sum over territories, where a half-pixel offset hardly matters, and are not suspected.
 - The backlog entry `fly-lplc2-looming-spared` stays open, with this as its lead. The population waits.
+
+## Part 38. THE PAIRING CHECK: THE DISC AND THE DIAMOND RE-READ WITH dh AND dv AT ONE POINT (2026-11-30; backlog `fly-lplc2-looming-spared`; a reported check, its method written before it is run)
+
+Keith, 2026-11-30: "lets do the next round". Part 37 found that layer 1's `dh[i]` sits half a pixel right of pixel i and `dv[i]` half a pixel below, and that the checks since Part 26 pair them at one index. A diagnostic after its read split the AT zone by quadrant: the diamond reads 0.000 / 0.282 / 0.025 / 0.282 and the disc 0.125 / 0.206 / 0.014 / 0.206 (quadrants (+x, +y), (-x, +y), (-x, -y), (+x, -y), image +y down). This round registers that split, and a pairing that puts both numbers at one point.
+
+**THE CENTRE PAIRING (fixed now; a change to how the cell's checks READ layer 1's maps, not to layer 1).**
+- **dh_c[i] = (dh[i - 1] + dh[i]) / 2:** the two horizontal correlators either side of pixel i, centred on it.
+- **dv_c[i] = (dv[i - w] + dv[i]) / 2:** the two vertical ones.
+- A neighbour outside the frame counts 0. The 30 degree field is 15 pixels from every side, so no field pixel is affected.
+- **Under the grid's mirrors and quarter-turns about the frame's centre,** the centre-paired vector at a pixel maps to the centre-paired vector at its image. The index pairing does not (a gate row holds both).
+
+**THE MEASUREMENT (fixed now).**
+- **The stimuli:** S7 (the disc) and Part 36's diamond, each through layer 1 (`brain/flyEmdLplc2Gf.mjs`, unchanged) on Part 31's frames (radius or h from 5 to 30). Every pixel of the 30 degree field, once.
+- **Per pixel,** T = c^2 / |m| and E = |m| from the vector (dh, dv), read two ways:
+  - **INDEX** (dh[i], dv[i]: Parts 26-37's pairing);
+  - **CENTRE** (dh_c[i], dv_c[i]).
+- **c is the component across the stimulus's own normal:** radial for the disc (Part 34), (sign x, sign y) / sqrt 2 for the diamond (Part 36).
+- **Summed by quadrant,** both in the AT zone (within 1.5 degrees of the edge, as Parts 34 and 36) and over the whole field.
+- **Reported:** every share, both pairings. The INDEX AT shares must reproduce Part 37's diagnostic (a check, not a reading).
+
+**THE READING, fixed now, on the CENTRE pairing.**
+- **"THE PAIRING"** iff all three hold:
+  - the diamond's AT share is at most 0.02 in every quadrant;
+  - the disc's four AT quadrants are within a factor of 1.5 of each other, or all at most 0.02;
+  - the disc's AT share over all quadrants is at most HALF of Part 35's 0.1377.
+  Then the tangential reading of Parts 27-37 was mostly the pairing.
+- **"NOT THE PAIRING"** iff the disc's AT share over all quadrants is at least 0.75 of 0.1377.
+- **Otherwise "IN PART".** Every share is reported in each case.
+
+**EXPECTATION:** "THE PAIRING", about 60 %; "IN PART", about 30 %; "NOT THE PAIRING", about 10 %.
+- The diamond should read near 0 everywhere under the centre pairing: its quadrant (+x, +y) already reads 0.000 under the index pairing.
+- The disc's quadrant (+x, +y) reads 0.125 under the index pairing, unexplained by Part 37. If that part does not go, the disc stays above the bar.
+
+**What it would not say.** It does not run the subunit cell or P1-P9. If the reading is THE PAIRING, the next round (registered first) is Part 24's tangential term under the centre pairing, against P1-P9.
