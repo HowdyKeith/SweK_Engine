@@ -13,6 +13,10 @@
 //                    counts seen before Part 50 (88 placed, 3 outside; the counted number is NOT printed); the command's --calibrated
 //  10  PART 52       the left placement about a given centre (fixtures); its refusals; on Part 48's run only the counts seen before Part 52 (93 placed, 1 outside); the command's --side L, and its write's guards
 //                    (the refit, the centre inside and on the left) held by their source, since the gate has no Zhao map
+//  11  PART 55       Ache's position and the pitch bracket as registered; the size and pitch readings at their edges; the placement about the loom's centre (fixtures); the command's --ache
+// 2026-11-30 -- PART 55 (section 11): 12 mutants, every one red by name on the first pass: A1 the bracket not about 11 2 | A2 against Part 43's 38.2 2 | A3 the size band strict 1 | A4 the pitch ignores
+//   the reading 1 | A5 the pitch span strict 1 | A6 any number of fits 1 | A7 the size read without theta* 1 | AC1 --ache alone 1 | AC2 --ache on the left 1 | AC3 --ache with --gf 1 | AC4 placed about
+//   the population's centre 1 (held by its source) | AC5 the --ache dry run names Part 50's file 2.
 // 2026-11-30 -- PART 52 (section 10): 13 mutants, every one red by name: L1 the side filter ignores the side 2 | L2 the left without its centre 1 | L3 any side 1 | L4 the given centre ignored 1 | LC1 an --eyemap
 //   inside the repository (left) 1 | LC2 the refit check removed 1 | LC3 --side without --calibrated 1 | LC4 the left dry run names the right file 2 | LC5 the left centre not mirrored 1 | LC6 the
 //   left-side guard removed 1 | LC7 --side X 1 | LC8 --side L --write without --eyemap 1 | LC9 --side L with --gf 1 (LC9's row added in this pass: the left --gf refusal had none). Part 50's 17 re-run
@@ -212,6 +216,30 @@ console.log("\n10. PART 52: THE LEFT POPULATION AT ITS CALIBRATED ANGLES");
     ok(has ? "!! --side L --read prints both readings" : "!! --side L --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's\)/.test(rd.stdout) && /READING \(the size against Part 43\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
     ok("!! the left write REFUSES unless the recomputed left fit is Part 48's recorded one, unless the centre is inside, and unless the centre is on the left (azimuth below 0: a lost mirror)", /A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]/.test(src)
         && /is not Part 48's recorded/.test(src) && /if \(!centre\.inside\)/.test(src) && /if \(!\(centre\.az < 0\)\)/.test(src) && /C\.cellAngles\(map, A, \[cx, cy\], true\)/.test(src));
+}
+console.log("\n11. PART 55: THE LOOM AT ACHE'S POSITION");
+{
+    ok("!! as registered: azimuth 50, elevation 11, 20 degrees either side (-9, 11, 31), theta* against the centred 38.5 within 5", holds(() => P.ACHE55.az === 50 && P.ACHE55.el === 11 && P.ACHE55.pitch === 20
+        && J(P.ACHE55.elevations) === J([P.ACHE55.el - P.ACHE55.pitch, P.ACHE55.el, P.ACHE55.el + P.ACHE55.pitch]) && P.ACHE55.centred === 38.5 && P.ACHE55.tol === 5));
+    ok("!! the size off-centre: 33.5 and 43.5 HELD, 33.49 and 43.51 MOVED, no theta* NOT READ", P.readSize55({ a: -1, thetaStar: 33.5 }) === "THE SIZE HELD OFF-CENTRE" && P.readSize55({ a: -1, thetaStar: 43.5 }) === "THE SIZE HELD OFF-CENTRE"
+        && P.readSize55({ a: -1, thetaStar: 33.49 }) === "THE SIZE MOVED OFF-CENTRE" && P.readSize55({ a: -1, thetaStar: 43.51 }) === "THE SIZE MOVED OFF-CENTRE" && /^NOT READ/.test(P.readSize55({ a: 1, thetaStar: null })));
+    const fit = (t, o = {}) => ({ r2: 0.99, a: -2.8, thetaStar: t, ...o });
+    ok("!! the pitch: three size encoders spanning exactly 5 degrees ROBUST; 5.01 SENSITIVE; one IN PART (R^2 0.9) SENSITIVE; one outside 30-60 SENSITIVE; not three fits refused", P.readPitch55([fit(36), fit(41), fit(38)]) === "ROBUST TO THE PITCH"
+        && P.readPitch55([fit(36), fit(41.01), fit(38)]) === "PITCH-SENSITIVE" && P.readPitch55([fit(36), fit(38, { r2: 0.9 }), fit(38)]) === "PITCH-SENSITIVE" && P.readPitch55([fit(36), fit(38), fit(29)]) === "PITCH-SENSITIVE"
+        && /one fit per elevation/.test((() => { try { P.readPitch55([fit(36)]); return ""; } catch (e) { return e.message; } })()));
+    const cell = (bodyId, az, el) => ({ bodyId, type: "LPLC2", side: "R", at: "lop", az, el, inside: true });
+    const cal = { population: { centre: { az: 62, el: 4.6, inside: true } }, cells: [cell(1, 50, 31), cell(2, 62, 4.6), cell(3, 50, -66)] };
+    const A = P.placeCellsCalibrated(cal, { centre: { az: 50, el: 11, inside: true } });
+    ok("!! about the LOOM's centre (50, 11): a cell at (50, 31) is (0, 20); the population's centre itself is off-centre (13.5 degrees away); a cell 77 degrees from the loom's centre is not counted", holds(() => A.cells[0].x === 0 && A.cells[0].y === 20
+        && near(A.cells[1].d, 13.5, 0.05) && A.cells[1].x > 0 && A.cells[2].counted === false && near(A.cells[2].d, 77, 1e-9)), J(A.cells));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationAcheRun.json"));
+    const dry = run("--calibrated", "--ache"), lone = run("--ache"), left = run("--calibrated", "--ache", "--side", "L"), gf = run("--calibrated", "--ache", "--gf"), rd = run("--calibrated", "--ache", "--read");
+    ok("!! --calibrated --ache: the dry run names brain/lplc2PopulationAcheRun.json and the three elevations; --ache alone, with --side L, or with --gf refused", dry.status === 0 && /lplc2PopulationAcheRun\.json/.test(dry.stdout) && /-9, 11, 31/.test(dry.stdout)
+        && lone.status === 2 && /goes with --calibrated/.test(lone.stderr) && left.status === 2 && /right side's/.test(left.stderr) && gf.status === 2 && /Part 55/.test(gf.stderr), J([dry.status, lone.status, left.status, gf.status]));
+    const srcA = fs.readFileSync(cmd, "utf8");
+    ok("!! the write places the cells about the LOOM's centre at each registered elevation (held by its source: the gate does not fly)", /for \(const el of A5\.elevations\) \{\n\s+const centre = \{ az: A5\.az, el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre \}\)/.test(srcA));
+    ok(has ? "!! --ache --read prints the three readings" : "!! --ache --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, at Ache's elevation 11\)/.test(rd.stdout) && /READING \(the size against the centred loom/.test(rd.stdout) && /READING \(across elevations/.test(rd.stdout)
+        : rd.status === 2 && /does not exist/.test(rd.stderr));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

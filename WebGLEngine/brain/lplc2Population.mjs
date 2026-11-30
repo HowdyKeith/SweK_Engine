@@ -55,6 +55,20 @@ export function readSize50(fit) {
     return Math.abs(fit.thetaStar - SIZE50.part43) <= SIZE50.tol + 1e-12 ? "THE SIZE HELD" : "THE SIZE MOVED";
 }
 
+/** PART 55 (registered first): the loom at Ache et al. 2019's position (Part 54): azimuth 50 (the fly's right) and elevation 11 in Zhao's frame, and 20 degrees either side in elevation for the
+ *  unstated pitch; theta* read against the centred loom's 38.5 (Part 51). */
+export const ACHE55 = Object.freeze({ az: 50, el: 11, pitch: 20, elevations: Object.freeze([-9, 11, 31]), centred: 38.5, tol: 5 });
+export function readSize55(fit) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "NOT READ (a >= 0: no theta*)";
+    return Math.abs(fit.thetaStar - ACHE55.centred) <= ACHE55.tol + 1e-12 ? "THE SIZE HELD OFF-CENTRE" : "THE SIZE MOVED OFF-CENTRE";
+}
+/** Across the three elevations (their fitPeaks results, in ACHE55.elevations' order): ROBUST iff all three are A SIZE ENCODER and their theta* span at most 5 degrees. */
+export function readPitch55(fits) {
+    if (!Array.isArray(fits) || fits.length !== ACHE55.elevations.length) throw new Error("lplc2Population.readPitch55: one fit per elevation (" + ACHE55.elevations.join(", ") + ")");
+    const all = fits.every((f) => readPopulation(f) === "A SIZE ENCODER"), ts = fits.map((f) => f.thetaStar);
+    return all && Math.max(...ts) - Math.min(...ts) <= ACHE55.tol + 1e-12 ? "ROBUST TO THE PITCH" : "PITCH-SENSITIVE";
+}
+
 /** The loom's timeline at r/v `rv` (seconds): { n frames, theta(k) (diameter, degrees), t(k) (seconds from contact; null in the holds) }. Held POP.preS at theta0, then 2 atan(rv / |t|) every POP.step until theta1, then held POP.postS. */
 export function loomTimeline(rv, { step = POP.step, preS = POP.preS, postS = POP.postS, theta0 = POP.theta0, theta1 = POP.theta1 } = {}) {
     if (!(rv > 0)) throw new Error(`lplc2Population.loomTimeline: r/v is a positive number of seconds, got ${JSON.stringify(rv)}`);
