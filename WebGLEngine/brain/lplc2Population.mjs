@@ -187,3 +187,54 @@ export function readCloser57(rows) {
 
 /** PART 59 (registered first): the population's term delayed by Ache's MEASURED visual latency d1 (19 ms: disk appearance to the GF transient, LPLC2 silenced), not fitted. */
 export const DELAY59 = GF.CONSTANTS.d1;
+
+// ==== PART 61 (registered first): the two excitatory weights refitted to the fly's peak times, judged on held-out r/v (leave one out) ====
+export const REFIT61 = Object.freeze({ steps: 80, step: 0.05, ache: Object.freeze([1.45, 1.62]) });   // each weight 0, 0.05, ..., 4 (81 values)
+const smoothOn = (raw, K) => { const n = raw.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)); return raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; }); };
+/** The coupling's parts on the population's grid, each smoothed alone: L (the size term: s P delayed for "population", Ache's Gaussian V_LPLC2 for "ache"), C (V_LC4), R (W_i1 V_i1 + W_i2 V_i2). V_GF = wL L + wC C + R. */
+export function gfParts(rv, trace, scale, { delay = 0, K = GF.CONSTANTS, source = "population" } = {}) {
+    if (source !== "population" && source !== "ache") throw new Error(`lplc2Population.gfParts: the source is population or ache, got ${JSON.stringify(source)}`);
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfParts: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), dk = Math.round(delay / POP.step), t = [], L = [], C = [], R = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K);
+        t.push(tk); L.push(source === "ache" ? c.lplc2 : scale * trace[Math.max(0, k - dk)]); C.push(c.lc4); R.push(K.W_i1 * c.i1 + K.W_i2 * c.i2);
+    }
+    return { t, L: smoothOn(L, K), C: smoothOn(C, K), R: smoothOn(R, K) };
+}
+/** The peak (GF.peak's rule: the first largest) of wL L + wC C + R. */
+export function peakOfWeights(parts, wL, wC) {
+    const { t, L, C, R } = parts; let k = 0, best = -Infinity;
+    for (let i = 0; i < t.length; i++) { const v = wL * L[i] + wC * C[i] + R[i]; if (v > best) { best = v; k = i; } }
+    return { t: t[k], v: best };
+}
+/** The peak time of every grid pair, per r/v: table[r][i][j] for wL = i * step, wC = j * step. */
+export function peakTable(partsList, g = REFIT61) {
+    return partsList.map((parts) => { const rows = []; for (let i = 0; i <= g.steps; i++) { const row = new Float64Array(g.steps + 1); for (let j = 0; j <= g.steps; j++) row[j] = peakOfWeights(parts, i * g.step, j * g.step).t; rows.push(row); } return rows; });
+}
+/** The fit on the r/v indices `use`: the least sum of squared peak-time errors against `tFly` (seconds, by index); ties to the pair nearest Ache's, then the smaller wL, then the smaller wC. */
+export function fitWeights(table, tFly, use, g = REFIT61) {
+    let best = null;
+    for (let i = 0; i <= g.steps; i++) for (let j = 0; j <= g.steps; j++) {
+        let sse = 0; for (const r of use) sse += (table[r][i][j] - tFly[r]) ** 2;
+        const wL = i * g.step, wC = j * g.step, d = Math.hypot(wL - g.ache[0], wC - g.ache[1]);
+        if (!best || sse < best.sse - 1e-15 || (Math.abs(sse - best.sse) <= 1e-15 && d < best.d - 1e-12)) best = { i, j, wL, wC, sse, d };
+    }
+    return best;
+}
+/** Leave one out over every r/v, and the fit on all: { folds: [{ held, wL, wC, tHeld, err }], all: { wL, wC, sse, peaks } }. */
+export function looRefit(table, tFly, g = REFIT61) {
+    const n = tFly.length, idx = [...Array(n).keys()];
+    const folds = idx.map((h) => { const f = fitWeights(table, tFly, idx.filter((r) => r !== h), g); const tHeld = table[h][f.i][f.j]; return { held: h, wL: f.wL, wC: f.wC, tHeld, err: tHeld - tFly[h] }; });
+    const a = fitWeights(table, tFly, idx, g);
+    return { folds, all: { wL: a.wL, wC: a.wC, sse: a.sse, peaks: idx.map((r) => table[r][a.i][a.j]) } };
+}
+/** Part 61's readings on the held-out errors. */
+export function readRefit61(folds, tFly, eRead) {
+    const r = readFly57(folds.map((f) => ({ tGF: f.tHeld, tFly: tFly[f.held] })), eRead);
+    return r === "AS THE FLY" ? "PREDICTS THE FLY" : r === "NOT AS THE FLY" ? "DOES NOT PREDICT THE FLY" : "IN PART";
+}
+export function readCloserHeldOut(popFolds, acheFolds) {
+    const m = (F) => F.reduce((s, f) => s + Math.abs(f.err), 0) / F.length;
+    return m(popFolds) < m(acheFolds) ? "CLOSER HELD OUT" : "NOT CLOSER HELD OUT";
+}

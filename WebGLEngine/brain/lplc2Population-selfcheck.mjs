@@ -16,6 +16,12 @@
 //  11  PART 55       Ache's position and the pitch bracket as registered; the size and pitch readings at their edges; the placement about the loom's centre (fixtures); the command's --ache
 //  12  PART 57       the fly's margin and the three readings at their edges; the fly's values as committed (Figure 4B); the command's --gf --ache, its write held by its source
 //  13  PART 59       the delay is Ache's measured d1; the delayed coupling is the trace 19 frames later (other terms off), Part 44's at 0; the command's --delay
+//  14  PART 61       the grid (1.62 off it: the registration's sentence corrected); the parts ARE the coupling and Ache's model; the fit, its ties, leave one out; the readings; the command's --refit
+// 2026-11-30 -- PART 61 (section 14): 15 mutants, every one red by name: R1 the grid to 3 1 | R2 the parts unsmoothed 2 | R3 the population's parts undelayed 1 | R4 R without W_i1 2 | R5 the last largest 1 |
+//   R6 absolute error 1 | R7 ties to the larger distance 1 | R8 the held-out r/v in its own fit 1 | R9 the error's sign 1 | R10 closer when equal 1 | R11 the readings swapped 1 | RC1 the population's write
+//   undelayed 1 | RC2 Ache's write with the population 1 | RC3 --refit with --delay 1 | RC4 the dry run names Part 59's file 2. R5 WENT 0 RED FIRST (no fixture tied at its peak); a flat-topped row was added.
+//   A DECORATIVE CLAUSE (an `|| true` in the leave-one-out row) was found while writing it and replaced by a real one. FOUND WHILE WRITING SECTION 14, BEFORE ANY RUN: Part 61 says Ache's 1.45 and 1.62 lie
+//   on the 0.05 grid; 1.62 does not (32.4 steps). The grid stands as registered; the ties still go toward (1.45, 1.62) by distance.
 // 2026-11-30 -- PART 59 (section 13): 9 mutants, every one red by name: D1 the delay advances 1 | D2 padded with 0 1 | D3 the frames floored 1 | D4 the delay d3 3 | D5 a negative delay accepted 1 |
 //   DC1 the write without the delay 1 (held by its source) | DC2 --delay writes Part 57's file 2 | DC3 --delay alone allowed 1 | DC4 --delay sets no delay 2. D3 WENT 0 RED FIRST (0.019 / 0.001 floors to 19 as
 //   well: for the registered 19 ms the two agree); a row with 7.6 ms (8 frames rounded, 7 floored) was added.
@@ -292,6 +298,41 @@ console.log("\n13. PART 59: A TRANSMISSION DELAY BETWEEN THE POPULATION AND THE 
     ok("!! --gf --ache --delay: the dry run names brain/lplc2PopulationGfAcheDelay.json and 19 ms; --delay alone refused", dry.status === 0 && /lplc2PopulationGfAcheDelay\.json/.test(dry.stdout) && /delayed 19 ms/.test(dry.stdout) && lone.status === 2 && /--delay goes with --gf --ache/.test(lone.stderr));
     ok(has ? "!! --gf --ache --delay --read prints the three readings and the delay" : "!! --gf --ache --delay --read before the run is refused", has ? rd.status === 0 && /delayed 19\.0 ms/.test(rd.stdout) && /READING \(against the fly\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
     ok("!! the write passes the delay to the coupling and records it (held by its source)", /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay \}\)/.test(src) && /delay = D \? P\.DELAY59 : 0/.test(src) && /scale, delay, reading/.test(src));
+}
+console.log("\n14. PART 61: THE WEIGHTS REFITTED, WITH A HELD-OUT TEST");
+{
+    ok("!! the grid as registered: each weight 0 to 4 in 0.05 steps (81 values), ties toward Ache's (1.45, 1.62) -- 1.62 is NOT on the grid (32.4 steps; the registration's sentence was wrong, the grid stands)", holds(() => P.REFIT61.steps === 80 && P.REFIT61.step === 0.05
+        && J(P.REFIT61.ache) === J([1.45, 1.62]) && near(P.REFIT61.steps * P.REFIT61.step, 4, 1e-12) && Math.abs(1.62 / 0.05 - Math.round(1.62 / 0.05)) > 0.3));
+    const rv = 0.02, tl = P.loomTimeline(rv), tr = Array.from({ length: tl.n }, (_, k) => Math.exp(-(((k - 200) / 40) ** 2))), sc = 1.3;
+    const parts = P.gfParts(rv, tr, sc, { delay: P.DELAY59 }), ref = P.gfWithPopulation(rv, tr, sc, { delay: P.DELAY59 }), W = GF.CONSTANTS;
+    ok("!! THE PARTS ARE THE COUPLING: at Ache's weights, W_LPLC2 L + W_LC4 C + R is Part 59's coupled V_GF frame for frame; its peak is the coupling's peak", holds(() => {
+        const v = parts.t.map((_, i) => W.W_LPLC2 * parts.L[i] + W.W_LC4 * parts.C[i] + parts.R[i]), pk = P.peakOfWeights(parts, W.W_LPLC2, W.W_LC4);
+        return v.length === ref.v.length && v.every((x, i) => near(x, ref.v[i], 1e-12)) && pk.t === ref.peak.t && near(pk.v, ref.peak.v, 1e-12);
+    }));
+    const pa = P.gfParts(rv, tr, sc, { source: "ache" });
+    ok("!! ...and with Ache's Gaussian as L they are Ache's own model on the same frames (gfResponse)", holds(() => pa.t.every((_, i) => near(W.W_LPLC2 * pa.L[i] + W.W_LC4 * pa.C[i] + pa.R[i], ref.ache.v[i], 1e-9)) && P.peakOfWeights(pa, W.W_LPLC2, W.W_LC4).t === ref.achePeak.t)
+        && /the source is population or ache/.test((() => { try { P.gfParts(rv, tr, sc, { source: "x" }); return ""; } catch (e) { return e.message; } })()));
+    ok("!! a flat-topped peak goes to its FIRST frame, as GF.peak's rule does", holds(() => { const fp = { t: [-0.03, -0.02, -0.01], L: [1, 1, 0], C: [0, 0, 0], R: [0, 0, 0] }; return P.peakOfWeights(fp, 1, 1).t === -0.03 && GF.peak({ t: fp.t, v: [1, 1, 0] }).t === -0.03; }));
+    // a synthetic table: 4 r/v, peak time = (i - a_r) * 1 ms + (j - b_r) * 0.1 ms, so the fly's times pin a unique pair
+    const g = { steps: 10, step: 0.5, ache: [1.5, 2.0] }, T = [0, 1, 2, 3].map((r) => Array.from({ length: 11 }, (_, i) => Float64Array.from({ length: 11 }, (_, j) => 0.001 * (i * (r + 1)) + 0.0001 * j * (4 - r))));
+    const tF = [0, 1, 2, 3].map((r) => T[r][4][7]);
+    ok("!! the fit finds the pair that gives the fly's times (wL 2.0, wC 3.5 on a test grid), with zero error", holds(() => { const f = P.fitWeights(T, tF, [0, 1, 2, 3], g); return f.i === 4 && f.j === 7 && near(f.sse, 0, 1e-24) && f.wL === 2 && f.wC === 3.5; }));
+    const flat = [Array.from({ length: 11 }, () => new Float64Array(11))];
+    ok("!! ties go to the pair nearest Ache's, then the smaller wL, then the smaller wC (a flat table: every pair ties)", holds(() => { const f = P.fitWeights(flat, [0], [0], g); return f.wL === 1.5 && f.wC === 2.0; })
+        && holds(() => { const f = P.fitWeights(flat, [0], [0], { ...g, ache: [1.25, 1.25] }); return f.wL === 1 && f.wC === 1; }));
+    const tBad = tF.slice(); tBad[2] = 9;
+    ok("!! LEAVE ONE OUT: a held-out r/v's value never enters its own fit (poisoning r/v 3's fly time leaves fold 3's weights at the truth, and its error is the poison); four folds; the all-four fit reported", holds(() => {
+        const L = P.looRefit(T, tBad, g), f2 = L.folds[2]; return L.folds.length === 4 && f2.held === 2 && f2.wL === 2 && f2.wC === 3.5 && near(f2.err, T[2][4][7] - 9, 1e-12) && L.all.peaks.length === 4 && !(L.all.wL === 2 && L.all.wC === 3.5);
+    }));
+    ok("!! the readings: the held-out errors through Part 57's margin, renamed; closer by the mean held-out |error|", P.readRefit61([{ held: 0, tHeld: 0.004 }, { held: 1, tHeld: -0.1 }], [0, -0.1], 0.001) === "PREDICTS THE FLY"
+        && P.readRefit61([{ held: 0, tHeld: 0.02 }, { held: 1, tHeld: -0.15 }], [0, -0.1], 0.001) === "DOES NOT PREDICT THE FLY" && P.readRefit61([{ held: 0, tHeld: 0.008 }, { held: 1, tHeld: -0.1 }], [0, -0.1], 0.001) === "IN PART"
+        && P.readCloserHeldOut([{ err: 0.01 }, { err: -0.01 }], [{ err: 0.02 }, { err: 0.0 }]) === "NOT CLOSER HELD OUT" && P.readCloserHeldOut([{ err: 0.005 }], [{ err: -0.01 }]) === "CLOSER HELD OUT");
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAcheRefit.json"));
+    const dry = run("--gf", "--ache", "--refit"), lone = run("--refit"), dly = run("--gf", "--ache", "--refit", "--delay"), rd = run("--gf", "--ache", "--refit", "--read");
+    ok("!! --gf --ache --refit: the dry run names brain/lplc2PopulationGfAcheRefit.json; --refit alone or with --delay refused", dry.status === 0 && /lplc2PopulationGfAcheRefit\.json/.test(dry.stdout) && lone.status === 2 && dly.status === 2 && /--refit goes with --gf --ache alone/.test(dly.stderr));
+    ok(has ? "!! --refit --read prints both readings" : "!! --refit --read before the run is refused", has ? rd.status === 0 && /READING \(the population model, held out, against the fly\)/.test(rd.stdout) && /READING \(against Ache's refitted model, held out\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write: the elevation-11 traces, the population's parts DELAYED by Part 59's d1, Ache's parts with its own Gaussian, the same scale, the r/v checked against the fly's (held by its source)",
+        /P\.gfParts\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(src) && /P\.gfParts\(p\.rv, p\.trace, scale, \{ source: "ache" \}\)/.test(src) && /the population's r\/v and the fly's differ/.test(src) && /population: P\.looRefit\(pop, tFly\), ache: P\.looRefit\(ach, tFly\)/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

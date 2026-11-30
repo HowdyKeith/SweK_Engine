@@ -10,6 +10,7 @@
 //   node tools/ship/takeLplc2Population.mjs --calibrated --ache [--write | --read]   Part 55: the loom at Ache's position, three elevations (brain/lplc2PopulationAcheRun.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --gf --ache [--write | --read]   Part 57: Part 44's coupling on Part 56's elevation-11 traces, read against the fly (brain/lplc2PopulationGfAche.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --gf --ache --delay [--write | --read]   Part 59: the same with the population's term delayed 19 ms (brain/lplc2PopulationGfAcheDelay.json, written once)
+//   node tools/ship/takeLplc2Population.mjs --gf --ache --refit [--write | --read]   Part 61: the two weights refitted, leave one out, both models (brain/lplc2PopulationGfAcheRefit.json, written once)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -19,11 +20,39 @@ import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 if ((cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --side and --eyemap go with --calibrated"); process.exit(2); }
 if (cli.flags.has("--calibrated") && cli.values["--side"] !== undefined && cli.values["--side"] !== "L" && cli.values["--side"] !== "R") { console.error(`[takeLplc2Population] REFUSED: --side ${cli.values["--side"]} -- R (Part 50) or L (Part 52)`); process.exit(2); }
+if (cli.flags.has("--refit")) {   // PART 61 (registered first): the two excitatory weights refitted, leave one out, both models
+    if (!(cli.flags.has("--gf") && cli.flags.has("--ache")) || cli.flags.has("--calibrated") || cli.flags.has("--delay")) { console.error("[takeLplc2Population] REFUSED: --refit goes with --gf --ache alone (it uses Part 59's delay itself)"); process.exit(2); }
+    const inA = path.join(ENG, "brain", "lplc2PopulationAcheRun.json"), flyIn = path.join(ENG, "brain", "ache2019Fig4b.json"), outR = path.join(ENG, "brain", "lplc2PopulationGfAcheRefit.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    const fly = JSON.parse(fs.readFileSync(flyIn, "utf8")), tFly = fly.points.map((q) => q.tPeakMs / 1000), ms = (x) => (x * 1000).toFixed(1);
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(outR)) { console.error(`[takeLplc2Population] ${rel(outR)} does not exist -- run --gf --ache --refit --write and commit it first`); process.exit(2); }
+        const g = JSON.parse(fs.readFileSync(outR, "utf8"));
+        for (const [name, m] of [["THE POPULATION MODEL (Part 59's delayed coupling)", g.population], ["ACHE'S MODEL", g.ache]]) {
+            console.log(`[takeLplc2Population] PART 61, ${name}: fitted on all four, W_LPLC2 ${m.all.wL.toFixed(2)}, W_LC4 ${m.all.wC.toFixed(2)}, peaks ${m.all.peaks.map(ms).join(", ")} ms (the fly ${tFly.map(ms).join(", ")})`);
+            for (const f of m.folds) console.log(`  held out r/v ${g.rvs[f.held] * 1000} ms: fitted on the other three W_LPLC2 ${f.wL.toFixed(2)}, W_LC4 ${f.wC.toFixed(2)}; predicted ${ms(f.tHeld)} ms, the fly ${ms(tFly[f.held])}, error ${ms(f.err)} (margin ${ms(P.flyMargin(tFly[f.held], fly.eRead / 1000))})`);
+            console.log(`  mean held-out |error| ${ms(m.folds.reduce((s, f) => s + Math.abs(f.err), 0) / m.folds.length)} ms; by the same margin: ${P.readRefit61(m.folds, tFly, fly.eRead / 1000)}`);
+        }
+        console.log(`[takeLplc2Population] READING (the population model, held out, against the fly): ${P.readRefit61(g.population.folds, tFly, fly.eRead / 1000)}`);
+        console.log(`[takeLplc2Population] READING (against Ache's refitted model, held out): ${P.readCloserHeldOut(g.population.folds, g.ache.folds)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --ache --refit: would refit W_LPLC2 and W_LC4 (0 to 4 by 0.05) to ${rel(flyIn)}, leave one out, for Part 59's delayed coupling (${rel(inA)}) and for Ache's model, and write ${rel(outR)}; pass --write to run (once: Part 61 is registered)`); process.exit(0); }
+    if (fs.existsSync(outR)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outR)} exists -- the round is run once`); process.exit(2); }
+    const run = JSON.parse(fs.readFileSync(inA, "utf8")), pos = run.positions.find((q) => q.centre.el === P.ACHE55.el), p40 = pos.peaks.find((p) => p.rv === 0.04), scale = P.gfScale(p40.height);
+    const rvs = pos.peaks.map((p) => p.rv);
+    if (JSON.stringify(rvs) !== JSON.stringify(fly.points.map((q) => q.rv))) { console.error("[takeLplc2Population] REFUSED: the population's r/v and the fly's differ"); process.exit(2); }
+    const pop = P.peakTable(pos.peaks.map((p) => P.gfParts(p.rv, p.trace, scale, { delay: P.DELAY59 }))), ach = P.peakTable(pos.peaks.map((p) => P.gfParts(p.rv, p.trace, scale, { source: "ache" })));
+    fs.writeFileSync(outR, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 61", from: [rel(inA), rel(flyIn)], scale, delay: P.DELAY59, grid: P.REFIT61, rvs,
+        population: P.looRefit(pop, tFly), ache: P.looRefit(ach, tFly) }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(outR)} -- commit it before reading it (--gf --ache --refit --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--delay") && !(cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated"))) { console.error("[takeLplc2Population] REFUSED: --delay goes with --gf --ache (Part 59)"); process.exit(2); }
 if (cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 57 (registered first): Part 44's coupling on Part 56's elevation-11 traces, against the fly
     const D = cli.flags.has("--delay"), delay = D ? P.DELAY59 : 0, part = D ? "59" : "57";   // PART 59: --delay, Ache's measured d1 on the population's term
