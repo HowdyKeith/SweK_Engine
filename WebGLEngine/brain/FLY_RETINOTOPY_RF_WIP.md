@@ -1151,3 +1151,36 @@ Keith, 2026-11-30: "lets do the next round". Part 37 found that layer 1's `dh[i]
 - The disc's quadrant (+x, +y) reads 0.125 under the index pairing, unexplained by Part 37. If that part does not go, the disc stays above the bar.
 
 **What it would not say.** It does not run the subunit cell or P1-P9. If the reading is THE PAIRING, the next round (registered first) is Part 24's tangential term under the centre pairing, against P1-P9.
+
+## Part 39. THE PAIRING CHECK, RESULT (2026-11-30; `brain/lplc2PairingCheck.json`, run once, committed unread at `2d3f375a0`, then read ONCE; reported, not a verdict)
+
+**Before the read:**
+- The check's code and gate section 21 were sabotaged: 15 mutants, every one red by name. X6 (the disc read across the diamond's normal) and X13 (the diamond test on three quadrants) went 0 red first and red after a row each; logged in the gate's header.
+- The read first checked that the INDEX pairing reproduces Part 37's diagnostic. It does, to the note's four decimals.
+
+**THE READING (fixed first): THE PAIRING.**
+- The diamond's centre-paired AT share is 0.0099 in every quadrant (at most 0.02).
+- The disc's four centre-paired AT quadrants are equal (0.0349 each, within 1.5).
+- The disc's centre-paired AT share is **0.0349**, under half of Part 35's 0.1377 (0.25 of it).
+
+| share across the normal | (+x, +y) | (-x, +y) | (-x, -y) | (+x, -y) | all |
+|---|---|---|---|---|---|
+| diamond, INDEX, AT | 0.0000 | 0.2819 | 0.0254 | 0.2819 | 0.1589 |
+| **diamond, CENTRE, AT** | 0.0099 | 0.0099 | 0.0099 | 0.0099 | **0.0099** |
+| disc, INDEX, AT | 0.1246 | 0.2064 | 0.0139 | 0.2064 | 0.1377 |
+| **disc, CENTRE, AT** | 0.0349 | 0.0349 | 0.0349 | 0.0349 | **0.0349** |
+| disc, INDEX, whole field | 0.0938 | 0.1979 | 0.0142 | 0.1979 | 0.1295 (Part 31's) |
+| **disc, CENTRE, whole field** | 0.0302 | 0.0302 | 0.0302 | 0.0302 | **0.0302** |
+
+**Against the expectation (written first):** "THE PAIRING", about 60: YES. "IN PART", about 30: NO. "NOT THE PAIRING", about 10: NO.
+
+**What it says.**
+- **Three quarters of the "tangential reading of a looming disc" that Parts 27-37 measured was the pairing of two numbers half a pixel apart.** Read at one point, the disc's edge is 3.5 % tangential, the same in every quadrant (the whole field 3.0 %, against Part 31's 12.95 %). That includes the quadrant (+x, +y) part (0.125) that Part 37 could not explain: under the index pairing a curved edge's two offset points sit at different radii except at 45 degrees.
+- **The diamond's straight edges read 1 % tangential,** the same in all four quadrants. That is a straight-edge aperture effect, now symmetric.
+- **What remains of the disc's 3.5 %** is a property of layer 1 reading a curved expanding edge at one point. It is small and has the grid's symmetry. Its cause is not split further here, and no next check of it is proposed: at that size it no longer explains Part 25's 16 % loss.
+
+**For the looming constraint, the lead now stands on a measurement.** Part 25's tangential term read c_t from the index pairing, and failed P9 (0.844 of the looming response kept). Under the centre pairing the looming disc's tangential energy is about a quarter as large.
+- **The next round, registered first:** Part 24's tangential term with c_t read from the centre pairing, everything else as Part 24 (the same stimuli, weights, P1-P8 and the P8 credit, P9 at 0.9). Run once against P1-P9.
+- **It changes how the inhibition reads layer 1's maps, not layer 1,** and not the excitatory arms (which sum dh and dv over territories: summing over a whole row of pairs removes the half-pixel offset except at the territory's ends).
+
+The backlog entry `fly-lplc2-looming-spared` stays open, with that round as its next step. The population waits.
