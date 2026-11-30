@@ -21,6 +21,8 @@ export const RIGS = Object.freeze([
     Object.freeze({
         id: "yamato-2205-djcheef",
         title: "Space Battleship Yamato 2205",
+        // its Sketchfab page's download name and the library folder ai-bridge/assetIngest.js KNOWN_FILES sorts it into (docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 7)
+        file: "space_battleship_yamato_2205.glb", folder: "Spaceships",
         author: "DJ-CheeF", authorUrl: "https://sketchfab.com/DJ_CheeF",
         licence: "CC-BY-4.0", licenceUrl: "http://creativecommons.org/licenses/by/4.0/",
         source: "https://sketchfab.com/3d-models/space-battleship-yamato-2205-526cf6c315dd4056848f1431140d1965",
@@ -44,6 +46,13 @@ export function matchRig(names, rigs = RIGS) {
     return rigs.find((r) => r.requires.every((n) => have.has(nodeKey(n)))) || null;
 }
 
+/**
+ * The first library asset that is a rig's KNOWN FILE: `assets` as the bridge's /assets/list?loose=1 lists them ({ name, url }); a name matches the rig's `file` in any letter case. Answers { rig, url, name } or null.
+ */
+export function findKnown(assets, rigs = RIGS) {
+    for (const r of rigs) { if (!r.file) continue; const a = (Array.isArray(assets) ? assets : []).find((x) => x && typeof x.name === "string" && typeof x.url === "string" && x.name.toLowerCase() === r.file.toLowerCase()); if (a) return { rig: r, url: a.url, name: a.name }; }
+    return null;
+}
 /** The names a rig needs that `names` lacks (for the picker's message). */
 export const missingNames = (rig, names) => { const have = new Set([...names].map(nodeKey)); return rig.requires.filter((n) => !have.has(nodeKey(n))); };
 

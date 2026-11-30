@@ -152,3 +152,11 @@ recognise it when the user downloads it and put it in the model library -- when 
    library lands it there; the rig's file and folder are assetIngest's; findKnown); the page (a library list holding the file
    assigns it, rigged, and says so; an assigned class is not overridden; after Clear it is not assigned again; an empty or
    absent library does nothing).
+
+BUILT 2026-11-30 (section 7), WITH ONE CHANGE TO 7.3: asking the library at every boot put a failed request (404) into every
+page load on a server without the bridge, and tools/ship/battleshipPage-selfcheck.mjs went red on it (it allows exactly one
+404, its own on purpose; it was not widened; render/subModelsPanel.mjs had made the same choice earlier). So the page asks the
+library when the user OPENS the model picker (once a page), and at boot only where this machine's library has answered before
+(`swek.library.seen`, set on a good answer). On a peer that watches Downloads: the first opening of the picker finds the file
+and assigns it; every boot after that checks by itself. Gates: tools/ship/knownModels-selfcheck.mjs and section 1b and 8 of
+tools/ship/spaceBattleshipModels-selfcheck.mjs.

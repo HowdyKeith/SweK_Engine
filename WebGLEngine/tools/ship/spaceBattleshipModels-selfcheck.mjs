@@ -6,6 +6,7 @@
 // render/modelRig3d-selfcheck.mjs, the dressing by render/planeModels3d-selfcheck.mjs). In headless Chromium through the engine's own origin, the page booted in an iframe with its model store emptied first, every
 // assignment made THROUGH THE FORM, and the model a SYNTHETIC .glb that carries the suggested rig's node names at its parts' places (the real file is not in the repository):
 //   1  BOOT       no page errors; nothing assigned: every craft drawn; the picker shows the SUGGESTED model (its page as a link, its credit line) and its button fills the form with the rig's facing and the model's facts
+//   1b KNOWN      a library holding the known download assigns it, rigged; no library or no file does nothing; an assigned class is kept; a cleared one is not assigned again (section 7)
 //   2  DRESSED    the page's host has the capital budget, own colours and its own store key; the rigged model through the form dresses every capital ship: the airframe hidden, the drawn turrets, nacelles and the wave gun's charge still shown, fitted to the drawn airframe's length, and the parts
 //                 map on (three turrets)
 //   3  LIVE       over a fight the model's turrets turn with their seats (each yaw pivot's angle is its seat's yaw) and at least one has moved; the plume shows exactly while the page's own engine glow does
@@ -30,6 +31,12 @@
 //   hid it; the rigid row now asks that the same ship's drawn main turrets come back when the rigged model goes. FIRST RUN (the gate's own error): a row asked a one-tick-old round to be within 3 units of the
 //   muzzle; a main shell flies about 20 units a tick, so the row asks for the exact rule (pos + offset x (1 - age / 0.6)) instead.
 // KEITH'S REAL COPY again, 2026-11-30 (not a gate): the drawn main turrets hidden, the model's turned by their seats, a main-b round drawn from the model's muzzle one tick after it was fired; no warning, no error.
+// SECTION 7 OF THE NOTE (a known download), sabotaged the same way: A1 the library never asked at boot 1 | A2 an assigned class overridden 1 | A3 a cleared model assigned again 1 | A4 the clearing never
+//   remembered 1 | A5 the rig's facing not used 1 | A6 the picker's change not watched 1. BEFORE THE PASS a row was added (A1 had nothing to reach it: the gate calls autoKnown itself). FIRST PASS: all six were
+//   "red" only because that new row's regex lost its backslashes inside the browser script's template string and the script did not parse; the row reads the request by `includes` now, and all six are red by name.
+// WHEN TO ASK THE LIBRARY (section 7.3 as changed, 2026-11-30), sabotaged the same way: A1 the boot check never made 1 | A7 opening the picker does not ask 1 | A8 a library that answers never remembered 1 |
+//   A9 the boot asks everywhere 1 | A10 the picker asks at every opening 1. None went 0 red. THE CHANGE WAS FORCED BY A GATE: asking at every boot put a second 404 into tools/ship/battleshipPage-selfcheck.mjs's run
+//   (it allows exactly one, the pilot file it asks for on purpose); that gate was not widened.
 "use strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,7 +80,7 @@ const skip = webgpuSkipReason(createRequire(import.meta.url));
 if (skip) { console.log(`  SKIP  ${skip} -- *** NOT A PASS: the page rows are not graded on this machine ***`); process.exit(1); }
 const model = rigged(), plain = glbOfParts([{ name: "a-plain-box", geo: new THREE.BoxGeometry(30, 3, 5) }]);
 const SCRIPT = `async ({ model, plain, rig }) => {
-    try { localStorage.removeItem("swek.spaceModels.v1"); } catch (e) {}
+    try { localStorage.removeItem("swek.spaceModels.v1"); localStorage.removeItem("swek.spaceModels.autoDeclined"); localStorage.removeItem("swek.library.seen"); } catch (e) {}
     const f = document.createElement("iframe"); f.style.width = "1300px"; f.style.height = "820px"; f.src = "/space-battleship.html"; document.body.appendChild(f);
     await new Promise((res) => { f.onload = res; });
     const win = f.contentWindow, doc = win.document, wait = (ms) => new Promise((res) => setTimeout(res, ms)), t0 = performance.now();
@@ -91,6 +98,21 @@ const SCRIPT = `async ({ model, plain, rig }) => {
     const pick = (cls) => { sel("pm_class").value = cls; sel("pm_class").dispatchEvent(new win.Event("change")); };
     await wait(600);
     out.boot = { status: status(), caps: caps().length, link: (sel("pm_suggest_link_0") || {}).href || "", linkTarget: (sel("pm_suggest_link_0") || {}).target || "", credit: (sel("pm_suggest_credit_0") || {}).textContent || "", attr: sel("pm_attr").textContent };
+    // section 7: a KNOWN download in the library (the list as the bridge's /assets/list?loose=1 gives it; the harness's static server has none, which is the first row)
+    const known = [{ name: "SPACE_BATTLESHIP_YAMATO_2205.glb", url: urlOf(model) }];
+    const asks = () => win.performance.getEntriesByType("resource").filter((e) => e.name.includes("/assets/list?loose=1")).length;
+    const bootAsks = asks(), bootUnseen = M.bootCheck(); await wait(100); const afterUnseen = asks();
+    sel("planeModels").open = true; await wait(300); const afterOpen = asks(); sel("planeModels").open = false; await wait(100); sel("planeModels").open = true; await wait(300); const afterReopen = asks(); sel("planeModels").open = false;
+    localStorage.setItem(M.librarySeenKey, "1"); const bootSeen = M.bootCheck(); await wait(200); const afterSeen = asks(); localStorage.removeItem(M.librarySeenKey);
+    out.auto = { asks: { bootAsks, bootUnseen, afterUnseen, afterOpen, afterReopen, bootSeen, afterSeen }, none: await M.autoKnown(), empty: await M.autoKnown([{ name: "other.glb", url: "/x.glb" }]) };
+    const realFetch = win.fetch; win.fetch = async () => ({ ok: true, json: async () => ({ count: 0, assets: [] }) });   // a stand-in bridge that answers (empty)
+    out.auto.answered = { r: await M.autoKnown(), seen: localStorage.getItem(M.librarySeenKey) }; win.fetch = realFetch; localStorage.removeItem(M.librarySeenKey);
+    out.auto.found = await M.autoKnown(known); await settle(); await wait(200);
+    out.auto.dressed = caps().map((g) => ({ st: g.userData.modelState && g.userData.modelState.status, rig: !!g.userData.rig })); out.auto.msg = sel("pm_msg").textContent; out.auto.entry = M.store.get("ship");
+    out.auto.again = await M.autoKnown(known);
+    pick("ship"); sel("pm_clear").click(); await settle();
+    out.auto.declined = await M.autoKnown(known); out.auto.flag = localStorage.getItem(M.autoDeclinedKey); out.auto.after = caps().map((g) => g.userData.modelState && g.userData.modelState.status);
+    localStorage.removeItem(M.autoDeclinedKey);
     pick("fighter"); sel("pm_suggest_fill_0").click();
     out.filled = { cls: sel("pm_class").value, yaw: sel("pm_yaw").value, up: sel("pm_up").value, name: sel("pm_name").value, author: sel("pm_author").value, licence: sel("pm_licence").value, source: sel("pm_source").value, msg: sel("pm_msg").textContent };
 
@@ -141,6 +163,11 @@ const SCRIPT = `async ({ model, plain, rig }) => {
 
     pick("ship"); sel("pm_clear").click(); pick("fighter"); sel("pm_clear").click(); await settle(); await wait(600);
     out.clear = { status: status(), airframe: caps().every((g) => airframe(g).every((h) => h.visible)), turrets: caps().every((g) => g.userData.turrets.every((t) => t.grp.visible)), rig: caps().some((g) => !!g.userData.rig), pivots: caps().some((g) => g.children.some((c) => /^rig/.test(c.name))), attr: sel("pm_attr").textContent };
+    // the BOOT check, for real: the library marked as seen, the page RELOADED, its requests counted from its first moment
+    localStorage.setItem("swek.library.seen", "1"); f.contentWindow.location.reload(); await wait(300);
+    const t1 = performance.now(); while (performance.now() - t1 < 60000 && !(f.contentWindow.__battleship && f.contentWindow.document.getElementById("pm_assign"))) await wait(100);
+    await wait(800); out.reload = { asked: f.contentWindow.performance.getEntriesByType("resource").filter((e) => e.name.includes("/assets/list?loose=1")).length };
+    localStorage.removeItem("swek.library.seen");
     return out;
 }`;
 const run = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, args: { model: Array.from(model), plain: Array.from(plain), rig: RIG.id }, timeoutMs: 300000 });
@@ -154,6 +181,12 @@ ok("!! the page boots with no errors and the picker mounted", errs.length === 0 
 ok("!! nothing assigned: every craft drawn (at least one capital ship)", r.boot.caps >= 1 && all(r.boot.status, "procedural") && /no model assigned/.test(r.boot.attr), J(r.boot.status));
 ok("!! the picker SUGGESTS the model: its Sketchfab page as a link opening apart, and its credit line word for word", r.boot.link === RIG.source && r.boot.linkTarget === "_blank" && r.boot.credit.includes(RIG.credit), J({ link: r.boot.link, credit: r.boot.credit.slice(0, 80) }));
 ok("!! its button fills the form: the capital-ship class, the rig's facing (180) and up axis, the model's name, author, licence and source", r.filled.cls === "ship" && r.filled.yaw === "180" && r.filled.up === "y" && r.filled.name === RIG.title && r.filled.author === RIG.author && r.filled.licence === RIG.licence && r.filled.source === RIG.source && /pick the downloaded file/.test(r.filled.msg), J(r.filled));
+console.log("\n1b. A KNOWN DOWNLOAD (section 7)");
+ok("!! the page asks the library at boot ONLY where it answered before (no failed request on a server without the bridge), and when the user OPENS the picker (once a page)", () => { const a = r.auto.asks; return a.bootAsks === 0 && a.bootUnseen === false && a.afterUnseen === 0 && a.afterOpen === 1 && a.afterReopen === 1 && a.bootSeen === true && a.afterSeen === 2; }, J(r.auto.asks));
+ok("!! a library that ANSWERS is remembered (swek.library.seen), so later boots ask it", r.auto.answered.seen === "1" && /not in the library/.test(r.auto.answered.r.why), J(r.auto.answered));
+ok("!! no library here (the harness's static server) and a library without the file: nothing is assigned, and says why", r.auto.none.done === false && /no library/.test(r.auto.none.why) && r.auto.empty.done === false && /not in the library/.test(r.auto.empty.why), J([r.auto.none, r.auto.empty]));
+ok("!! a library holding the known file (in any letter case) assigns it to the capital ships, rigged, with the parts map's facing and the model's facts, and the picker says it was found", () => r.auto.found.done && r.auto.dressed.every((d) => d.st === "model" && d.rig) && r.auto.entry.yaw === 180 && r.auto.entry.name === RIG.title && r.auto.entry.author === RIG.author && r.auto.entry.licence === RIG.licence && r.auto.entry.sourceUrl === RIG.source && /found Space Battleship Yamato 2205 in your model library/.test(r.auto.msg), J(r.auto.dressed));
+ok("!! an assigned class is not overridden, and once the user CLEARS it the page remembers and does not assign it again (the drawn ship is drawn)", r.auto.again.done === false && /already have a model/.test(r.auto.again.why) && r.auto.declined.done === false && /cleared it before/.test(r.auto.declined.why) && r.auto.flag === "1" && r.auto.after.every((x) => x === "procedural"), J([r.auto.again, r.auto.declined, r.auto.after]));
 console.log("\n2. DRESSED");
 ok("!! the rigged model through the form dresses every capital ship with the AIRFRAME hidden, the parts map on (three turrets) and the drawn MAIN turrets hidden (the model's are the turrets now), the point-defence mounts, nacelles and charge still shown", /assigned to the capital ships/.test(r.assignMsg) && r.dressed.caps.every((c) => c.st === "model" && c.rig === 3 && c.airframeHidden && c.mainHidden && c.pdShown && c.nacelles && c.charge), J(r.dressed.caps));
 ok("!! a NARROW ship (4 wide, 32 long, as a battleship is) raises no span warning: that check is for aircraft", !/span/.test(r.dressed.warn), r.dressed.warn);
@@ -177,5 +210,7 @@ ok("!! a fighter shot down and dressed again afterwards (the box toggled) is dar
 ok("!! a new fight's craft wear their models AT ONCE (the plain box on the ships and the fighters), and the old fight's gave theirs up (released, out of the scene)", all(r.newFight.status, "model") && r.newFight.released.every(Boolean), J(r.newFight));
 console.log("\n7. CLEAR");
 ok("!! Clear puts every craft back: drawn, the airframe and the drawn main turrets shown, no rig and no pivot left, and the picker says no model is in use", all(r.clear.status, "procedural") && r.clear.airframe && r.clear.turrets && !r.clear.rig && !r.clear.pivots && /no model assigned/.test(r.clear.attr), J(r.clear));
+console.log("\n8. THE BOOT, RELOADED");
+ok("!! a page loaded where the library answered before asks it at boot, once, with nobody opening the picker", r.reload && r.reload.asked === 1, J(r.reload));
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

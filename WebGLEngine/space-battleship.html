@@ -292,6 +292,30 @@ function dressPlane(m) {
   } catch (e) { /* a craft that cannot be dressed stays drawn */ }
 }
 function redressPlanes() { meshes.forEach((m) => dressPlane(m)); }
+// section 7 of the design note: a KNOWN download (render/modelRigs.mjs file; ai-bridge/assetIngest.js sorts it into the library when the user's peer watches Downloads) is used when the capital ships have no
+// model of their own: the bridge's library is asked once, and if the file is there it is assigned with the parts map's facing and the model's facts. Cleared by the user, it is not assigned again.
+const AUTO_DECLINED = "swek.spaceModels.autoDeclined", LIBRARY_SEEN = "swek.library.seen";
+let autoFound = null, libraryAsked = false;
+// WHEN TO ASK (2026-11-30, a change to section 7.3, said in the note): asking costs a failed request on a server without the bridge (and tools/ship/battleshipPage-selfcheck.mjs counts it, rightly: render/subModelsPanel.mjs
+// asks only when its url box is used for the same reason). So the page asks when the user OPENS the model picker, or at boot when this machine's library has answered before (LIBRARY_SEEN, set on a good answer).
+function bootCheck() { let seen = false; try { seen = !!localStorage.getItem(LIBRARY_SEEN); } catch (e) { /* no storage */ } if (seen) { libraryAsked = true; autoKnown(); } return seen; }
+async function autoKnown(list = null) {
+  if (!planeStore || !rigData) return { done: false, why: "the model modules are not up" };
+  if (planeStore.get("ship") || planeStore.get("default")) return { done: false, why: "the capital ships already have a model" };
+  try { if (localStorage.getItem(AUTO_DECLINED)) return { done: false, why: "the user cleared it before" }; } catch (e) { /* no storage: ask anyway */ }
+  let assets = list;
+  if (!assets) { try { const r = await fetch("/assets/list?loose=1"); if (!r.ok) return { done: false, why: "no library here" }; try { localStorage.setItem(LIBRARY_SEEN, "1"); } catch (e) { /* no storage */ } const j = await r.json(); assets = Array.isArray(j) ? j : (j && j.assets) || []; } catch (e) { return { done: false, why: "no library here" }; } }
+  const k = rigData.findKnown(assets); if (!k) return { done: false, why: "not in the library" };
+  const r = planeStore.set("ship", { url: k.url, yaw: k.rig.yaw, up: k.rig.up, name: k.rig.title, author: k.rig.author, licence: k.rig.licence, sourceUrl: k.rig.source });
+  if (!r.ok) return { done: false, why: r.error };
+  autoFound = { url: k.url, title: k.rig.title }; redressPlanes();
+  const msg = el("pm_msg"); if (msg) { msg.textContent = `found ${k.rig.title} in your model library (${k.name}): it is on the capital ships -- Clear to go back to the drawn ship`; msg.style.color = "#8de0c0"; }
+  return { done: true, url: k.url };
+}
+function onModelsChanged() {   // the picker's Assign or Clear: a cleared auto-assignment is remembered, so it is not made again
+  if (autoFound && !planeStore.get("ship")) { try { localStorage.setItem(AUTO_DECLINED, "1"); } catch (e) { /* no storage */ } autoFound = null; }
+  redressPlanes();
+}
 function makeFighter(i, palette = FIGHTER_COLORS) {   // the 6DOF page's hull: nose +X, a cylinder, a cone, a wing, the engine glow
   const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], metalness: 0.3, roughness: 0.5 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 2.6, 14), mat); body.rotation.z = Math.PI / 2; g.add(body);
@@ -716,11 +740,13 @@ Promise.all([ready, planeModelsReady]).then(async () => {
     P.mountPlaneModelsPanel(el("planeModelsPanel"), { store: planeStore, host: planeHost, labels: { ship: "the capital ships (their drawn turrets and engines stay on)", fighter: "the fighters" },
       note: "A downloaded ship is only a picture: the hit spheres, the guns and the flight are the page's own. On a CAPITAL SHIP only the airframe is replaced: the drawn turrets (where the shells really leave), the nacelles and glows, the wave gun's charge and beam and the hit spheres stay on over the model. A model with a PARTS MAP (the suggested one has) turns its three main turrets and their barrels with the fight's turrets and shows its exhaust when it thrusts; its secondary turrets and any other model are rigid. Models carry their OWN licence: write it below, it is shown while the model is in use. Models stay on this machine; they are never added to the repository or the release.",
       suggestions: [{ title: sg.title, author: sg.author, licence: sg.licence, source: sg.source, credit: sg.credit, cls: "ship", yaw: sg.yaw, up: sg.up }],
-      onChange: redressPlanes, getStates: () => meshes.map((m) => m.userData.modelState).filter(Boolean) });
+      onChange: onModelsChanged, getStates: () => meshes.map((m) => m.userData.modelState).filter(Boolean) });
+    bootCheck();
+    el("planeModels").addEventListener("toggle", () => { if (el("planeModels").open && !libraryAsked) { libraryAsked = true; autoKnown(); } });
   } catch (e) { el("planeModelsPanel").textContent = "the model picker is unavailable here (" + String((e && e.message) || e).slice(0, 80) + ")"; }
 });
 window.__battleship = {
-  models: { mainTracerStarts: () => { const a = tracerM.geom.attributes.position.array, n = tracerM.geom.drawRange.count / 2, out = []; for (let k = 0; k < n; k++) out.push([a[k * 6], a[k * 6 + 1], a[k * 6 + 2]]); return out; }, drawnRounds: () => lastDrawn.slice(), muzzles: () => (arena ? rigMuzzles() : []), get shots() { return shotKeeper; }, ready: planeModelsReady, get store() { return planeStore; }, get host() { return planeHost; }, meshes: () => meshes, redress: redressPlanes, partDead: PART_DEAD, crewDead: CREW_DEAD, hullDead: HULL_DEAD },
+  models: { autoKnown, bootCheck, autoDeclinedKey: AUTO_DECLINED, librarySeenKey: LIBRARY_SEEN, mainTracerStarts: () => { const a = tracerM.geom.attributes.position.array, n = tracerM.geom.drawRange.count / 2, out = []; for (let k = 0; k < n; k++) out.push([a[k * 6], a[k * 6 + 1], a[k * 6 + 2]]); return out; }, drawnRounds: () => lastDrawn.slice(), muzzles: () => (arena ? rigMuzzles() : []), get shots() { return shotKeeper; }, ready: planeModelsReady, get store() { return planeStore; }, get host() { return planeHost; }, meshes: () => meshes, redress: redressPlanes, partDead: PART_DEAD, crewDead: CREW_DEAD, hullDead: HULL_DEAD },
   ready,
   state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, rounds: arena.rounds.length, rocks: arena.rocks ? arena.rocks.length : 0, rockMeshes: rockMeshes.length, roundsStopped: arena.roundsStopped || 0, nav: navOn, navCap: navCapOn, navSig: navSigOn, navSigChose: navSigProbe ? navSigProbe.chosen ?? null : null, navSigDamage: navSigProbe ? navSigProbe.damageAtDecision ?? null : null, navCapCut: navCapProbe ? navCapProbe.cut : 0, navField: !!navField, navAimed: navProbe ? navProbe.aimed : 0, navHandBack: navProbe ? navProbe.handBack : 0,
     crafts: arena.crafts.map((c) => ({ id: c.id, team: c.team, name: c.name, kind: c.kind, status: c.status, pos: c.body.pos.slice(), vel: c.body.vel.slice(), q: c.body.q.slice(), w: c.body.w.slice(), hp: c.hp, hpMax: c.hpMax, hits: c.hits, mode: c.mode, enginesRunning: c.enginesRunning, charge: c.charge, waves: c.waves,

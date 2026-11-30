@@ -111,7 +111,15 @@ const DEFAULT_MOTIONS = { Vehicles: "wheels", Birds: "wings", Fish: "tail", Crea
 function getMotions() { const m = readCfg().motions; return (m && typeof m === "object") ? m : DEFAULT_MOTIONS; }
 function motionFor(folder) { const m = getMotions(); return (folder && m[folder]) ? m[folder] : null; }
 
+// 2026-11-30 -- KNOWN FILES (docs/SPACE-BATTLESHIP-GLB-MODEL-SWAP.md section 7): downloads SweK recognises by their exact file name, checked BEFORE the name templates
+// (a user's saved templates replace the defaults wholesale, so a known file must not depend on them). render/modelRigs.mjs's rigs carry the same file and folder
+// (tools/ship/knownModels-selfcheck.mjs holds the two together). The watcher itself is unchanged: opt-in, and it never fetches anything.
+const KNOWN_FILES = Object.freeze([
+  Object.freeze({ name: "space_battleship_yamato_2205.glb", folder: "Spaceships" }),   // "Space Battleship Yamato 2205" by DJ-CheeF, CC-BY-4.0, its Sketchfab page's download name
+]);
+function knownFolderFor(name) { const n = String(name).toLowerCase(); const k = KNOWN_FILES.find(x => x.name.toLowerCase() === n); return k ? k.folder : ""; }
 function folderFor(name, templates) {
+  const known = knownFolderFor(name); if (known) return known;
   const ts = templates || DEFAULT_TEMPLATES;
   for (const t of ts) { if (t && t.match && t.folder && _glob(name, t.match)) return t.folder; }
   return "";                          // unknown -> leave in root for review
@@ -427,4 +435,4 @@ function deleteMod(name) {
     catch (e) { return { ok: false, error: String(e && e.message || e) }; }
 }
 
-module.exports = { init, scanAndSort, importFromDownloads, importZipsFromDownloads, kitFolderFor, getZipRules, getConfig, setConfig, status, mergeFolders, folderFor, defaultConfig, MODEL_EXTS, SKIP_EXTS, getRoles, listByRole, rolesSummary, pickForRole, getMotions, motionFor, DEFAULT_MOTIONS, listByFolder, listMods, deleteMod };
+module.exports = { KNOWN_FILES, knownFolderFor, init, scanAndSort, importFromDownloads, importZipsFromDownloads, kitFolderFor, getZipRules, getConfig, setConfig, status, mergeFolders, folderFor, defaultConfig, MODEL_EXTS, SKIP_EXTS, getRoles, listByRole, rolesSummary, pickForRole, getMotions, motionFor, DEFAULT_MOTIONS, listByFolder, listMods, deleteMod };
