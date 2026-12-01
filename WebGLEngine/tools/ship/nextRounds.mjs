@@ -3125,10 +3125,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-speed-check",
-        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 87), not yet run",
-        what: "Every coupling holds the fastest loom's Giant Fiber peak at +7.7 ms (the fly's -2.0); Part 79 cleared LC4's placement.",
-        how: "As written in Part 87: the median cell's peak by r/v (10 to 320 ms) against Klapoetke 2017's single-cell tuning, and Part 85's per-cell populations' r/v 10 to 40 ratio against Klapoetke's population (0.375). `tools/ship/takeLplc2Population.mjs --calibrated --speed [--write | --read]`.",
-        why: "It says whether the model's LPLC2 is weaker at the fastest loom than the fly's.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 87 and 90 (a reported check, its method written first, run once, committed unread, read once): the model's LPLC2 is AS WEAK AS THE FLY'S at the fastest loom -- the median cell at r/v 10 ms 0.37 of its largest (Klapoetke's 0.45), the per-cell population's r/v 10 to 40 ratio 0.427 (Klapoetke's 0.375). So the Giant Fiber's late r/v 10 peak is not LPLC2's doing; with Part 79, what remains is LC4 in time (von Reyn 2017, not in PubMed Central: Keith's copy). Found after the read: the model cell falls at r/v 160 and 320 ms where the fly's rises (the detectors' 250 ms high-pass, Zhao's constant).",
+        how: "Done as written (Part 87).",
+        why: "It asked whether the model's LPLC2 is weaker than the fly's at the fastest loom: it is not.",
     },
     {
         id: "fly-lplc2-unrounded",

@@ -3452,3 +3452,41 @@ Keith, 2026-12-01: "lets do all 3" (the third). Part 86 found the right per-cell
 - the fastest loom (Part 79).
 
 **The code, after its data.** `tools/maleCnsLplc2Subfields.py --side L`; `tools/ship/takeLplc2Population.mjs --gf --per-cell --side L --eyemap <json> [--write | --read]` writes `brain/lplc2PopulationGfPerCellLeft.json` once, committed unread, then read once.
+
+## Part 90. THE FASTEST LOOM, RESULT OF PART 87 (2026-12-01; `brain/lplc2PopulationSpeedCheck.json`, run once, committed unread at `141297180`, then read ONCE; a reported check): the model's LPLC2 is **AS WEAK AS THE FLY'S** at the fastest loom, cell and population
+
+**Before the run:** the code was sabotaged with Part 88's (20 mutants, every one red by name). An anchor scan over every earlier set re-anchored 13 that the new functions had made ambiguous (each red).
+
+| r/v | 10 ms | 20 | 40 | 80 | 160 | 320 |
+|---|---|---|---|---|---|---|
+| the model cell (fraction of its largest) | **0.37** | 0.69 | 0.96 | 1.00 | 0.79 | 0.46 |
+| the fly's cell (Klapoetke, Part 3) | **0.45** | -- | 0.70 | 0.85 | 0.95 | 1.00 |
+
+- **READING A, the single cell: AS WEAK AS THE FLY'S CELL.** 0.37 against 0.45, within the 0.15 allowance.
+- **The population:** the r/v 10 over 40 ms peak height of Part 85's per-cell runs is 0.424, 0.392, 0.427, 0.466 and 0.537 at the five positions; the median **0.427**.
+- **READING B, the population: AS WEAK AS THE FLY'S POPULATION.** 0.427 against 30 / 80 = 0.375.
+
+**Against the expectation (written first):** A "AS WEAK", about 50: YES. B "AS WEAK", about 45: YES.
+
+**What it says.**
+- **At the fastest loom the model's LPLC2 is no weaker than the fly's,** by its single cells and by its population, as Klapoetke measured them.
+- **So the Giant Fiber's late peak at r/v 10 ms (+7.7 against the fly's -2.0) is not LPLC2's doing.**
+  - With Part 79 (LC4's placement moves nothing), what remains is LC4 in time: an adapting or high-pass LC4, as Ache describes it from von Reyn 2017.
+  - Ache's own linear fit of LC4's input is poorest there (R^2 0.23).
+- **Reported, found after the read, not tested:** the model cell's tuning is not the fly's at the slow end.
+  - It is strongest at r/v 80 ms and falls at 160 and 320 (0.79 and 0.46).
+  - The fly's keeps rising to 320 (0.95, 1.00).
+  - The detectors' 250 ms high-pass (Zhao et al. 2023's constant, not a measured one) is the likely cause.
+  - Ache's looms stop at r/v 80, so no reading so far has depended on it.
+
+**What it would not say.**
+- T4/T5's own tuning;
+- Klapoetke's exact stimulus (start and end sizes; 10 to 90 degrees used here);
+- the calcium indicator's nonlinearity;
+- the fly's values were read off plots (Part 3).
+
+**What it leaves.**
+- Part 86's first candidate is DONE, as far as it can go without von Reyn 2017.
+- **Candidates, not registered:**
+  - **A dynamic LC4,** once von Reyn et al. 2017 (Neuron 94:1190, PMID 28641115; not in PubMed Central) can be read. Keith's copy is the way.
+  - **The detectors' slow end:** the high-pass constant against the fly's rising tuning at r/v 160 and 320 ms, before any round uses slower looms.
