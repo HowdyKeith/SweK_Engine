@@ -4092,9 +4092,9 @@ Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the suppleme
 
 **Before the runs:** the code was sabotaged (N1 to N15, every one red by name). Both sides ran detached beside Part 102's grids, and were committed unread together. Part 104 was registered, built and sabotaged while they ran. The read came after the harness had finished, so the command read was the committed code.
 
-**THE EXCHANGED POPULATIONS (the populations' own theta\*, at the five positions from Part 85 and 89's placement to Ache's position):**
+**THE EXCHANGED POPULATIONS (the populations' own theta\*, at the five positions from Part 85 and 89's placement to Ache's position; the column labels corrected in Part 108 from "f 1" to "f 5"):**
 
-| population | f 1 | f 2 | f 3 | f 4 | f 5 | median |
+| population | fraction 0 | 0.25 | 0.5 | 0.75 | 1 (Ache's) | median |
 |---|---|---|---|---|---|---|
 | right cells, their own medians (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
 | right cells, **the left's medians** | 48.98 | 46.16 | 42.43 | 42.05 | 47.53 | **46.16** |
@@ -4124,7 +4124,7 @@ Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the suppleme
   - the left cells' **variation about their medians**;
   - their **placement** on the eye (where the cells sit and how densely, from the left's calibration and the eye map);
   - the left's reconstruction itself.
-- The exchange changes single positions by up to 8 degrees (left, f 1), yet the medians barely move. Which cells sit near the loom matters more at one position than the side's typical shape does.
+- The exchange changes single positions by up to 8 degrees (left, fraction 0), yet the medians barely move. Which cells sit near the loom matters more at one position than the side's typical shape does.
 
 **What it would not say.**
 - Which arm matters: all four were exchanged together.
@@ -4264,3 +4264,57 @@ Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the suppleme
   - the placement exchanged between the sides;
   - the cells' variation removed.
 - **Von Reyn's other two delays** (Part 106): delta1 for the size term's transmission, and delta4 for i2.
+
+## Part 108. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2): THE CELLS' VARIATION REMOVED, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested round 1, `fly-lplc2-variation-removed`).
+
+**THE QUESTION.**
+- With each cell's own shape, the five-position populations' own theta\* medians are right 47.15 and left 39.18, a gap of 7.97 (Parts 86 and 91).
+- Part 105 found the sides' median shapes do not carry the gap.
+- Two explanations remain: the cells' **variation** about their medians, or their **placement** (where and how densely they sit, with the reconstruction behind it).
+- **This round removes the variation:** every cell on a side gets that side's median shape, and the placement stays.
+
+**A CORRECTION TO PART 105.** Its table labelled the five positions "f 1" to "f 5". They are the fractions 0, 0.25, 0.5, 0.75 and 1 of the way from the population's calibrated centre to Ache's position, Ache's position last. Its "f 1" in the text is fraction 0. The numbers stand.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 107.
+- In particular: Part 70's per-arm cell IS the right's median cell, the same per-layer medians (`armsFromLayers` on the geometry run) and the same Part 68 field. Part 75 ran it along this same five-position path.
+- **So the right's answer is already known: Part 80's per-arm theta\* 41.1, 41.3, 41.4, 39.2, 39.1, median 41.1.** The right's own per-cell median is 47.15, so removing the variation lowers the right by about 6.
+- **Not seen:** any population of left median cells.
+
+**THE RUNS (fixed now).**
+- **Each side: every counted cell is its side's median cell.**
+  - Arm by arm: Part 70's rule, offset and radius from the side's own per-layer medians.
+  - The right's from the geometry run; the left's from Part 91's table, in the left's own frame.
+  - Part 68's field for both, as in Parts 89 and 103.
+- **Everything else as Parts 85, 89 and 103:** each side's own calibrated placement; its five positions to Ache's position (mirrored on the left); counted within 75 degrees; Part 42's four looms; the coupling of Part 59.
+- **THE LIKE-FOR-LIKE CHECK, before the reading:**
+  - the right's five populations must be Part 80's per-arm populations, peak frame for peak frame;
+  - the left's counted cells at each position must be Part 91's.
+  - If either fails, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**THE READING (fixed now).**
+- M_R' and M_L' are the medians over the five positions of each median-cell population's own theta\*. The gap' is M_R' - M_L'.
+- The gap it is set against is Parts 86 and 91's, computed at the read from their committed files (7.97).
+- **"THE PLACEMENT CARRIES THE GAP"** iff gap' is at least 3/4 of the gap (5.98).
+- **"THE VARIATION CARRIES THE GAP"** iff gap' is at most 1/4 of it (1.99), a reversed gap included.
+- Otherwise **"BOTH CARRY IT"**.
+- The thresholds were written in `docs/HANDOFF-2026-12-01.md` before Part 80's numbers were looked at in this chat.
+- **Reported:**
+  - each side's median-cell theta\* at each position, beside its own per-cell value;
+  - the coupled theta\* (Ache's linear LC4);
+  - the counted number.
+
+**EXPECTATIONS.**
+- M_R' is known (41.1), so the reading turns on the left alone: PLACEMENT needs M_L' at or under 35.1, VARIATION at or over 39.1.
+- On the right, the cells' variation raised theta\* by about 6. Part 91 found the left cells less lopsided, with smaller sub-fields, so their variation may raise it less.
+- **"THE VARIATION CARRIES THE GAP"**, about 45 %; **"BOTH"**, about 35 %; **"THE PLACEMENT"**, about 20 %.
+
+**What it would not say.**
+- Which cells' variation matters, or which arm.
+- The reconstruction's part, if the placement carries it.
+- The fly's own asymmetry.
+- Any coupled reading against the fly: the reading is the populations' own theta\*.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --median-cells [--side L] [--write | --read]` writes `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each once; one read of both.
