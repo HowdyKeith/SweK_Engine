@@ -3201,3 +3201,82 @@ Keith, 2026-12-01: "1, 2, and 3" (the third). Part 78 found each cell's own sub-
 - what about the varied cells lifts the size (found after Part 78's read, not tested).
 
 **What it leaves.** Part 80's third candidate is DONE.
+
+## Part 84. THE DETECTOR LATTICE, RESULT OF PART 81 (2026-12-01; `brain/lplc2PopulationFineCheck.json`, run once, committed unread at `0be7ca3ad`, then read ONCE; a reported check): **IT DOES NOT** set the jitter
+
+**Before the run:** the code was sabotaged with Part 82's (29 mutants, every one red by name). Part 82's result (Part 83) was read while this check was running.
+
+| fraction | isotropic theta\*, fine (coarse) | per-arm theta\*, fine (coarse) | Delta, fine (coarse) |
+|---|---|---|---|
+| 0 | 37.1 (36.9) | 41.1 (41.1) | 3.99 (4.21) |
+| 0.25 | 39.1 (39.1) | 40.0 (41.3) | 0.81 (2.20) |
+| 0.5 | 40.7 (41.4) | 40.1 (41.4) | -0.61 (0.00) |
+| 0.75 | 36.9 (36.8) | 39.1 (39.2) | 2.17 (2.37) |
+| 1 | 37.4 (39.2) | 39.0 (39.1) | 1.58 (-0.12) |
+
+- **THE READING: IT DOES NOT.** The isotropic spread is 3.79 on the fine lattice against 4.58 on the coarse: 0.83 of it, over the 0.8 line.
+- **Reported:**
+  - the per-arm spread, 2.09 (coarse 2.33);
+  - the distinct r/v 80 ms peak sizes over the ten runs, 6 (coarse 5);
+  - every theta\* within 2.2 of its coarse value, most within 0.7.
+
+**Against the expectation (written first):** "SETS THE JITTER", about 40: NO. "IN PART", about 35: NO. "DOES NOT", about 25: YES.
+
+**What it says.**
+- **Sampling the image four times as densely leaves the jitter almost where it was** (3.79 against 4.58), with the same rise and fall over the five positions.
+- **So the detectors' one-degree lattice is not what makes a population's theta\* move with the loom.**
+- **Not tested; what is left:**
+  - the cells' own one-degree grid (whole-degree placement, one-degree masks);
+  - the population itself: about 85 cells at fixed places, so the loom meets a different arrangement of cells as it moves. If that is the cause, the jitter is a property of the real population, not of the method.
+- **For every reading since Part 42, a single position's theta\* carries a few degrees of position dependence.** Readings that differ by less than about 4 degrees at one position are within it.
+
+**What it would not say.**
+- A finer detector baseline (the detectors kept one degree);
+- which of the remaining two sources it is;
+- the left side.
+
+**What it leaves.**
+- Part 80's first candidate is DONE.
+- **The per-cell population through the Giant Fiber (registered next, Part 85)** stays on the coarse lattice: the fine one does not remove the jitter, and the coarse keeps Part 78's numbers comparable. It runs at all five of Part 75's positions, so the jitter is measured, not assumed.
+- **A candidate, not registered:** the cells placed off the whole-degree grid (sub-pixel windows), to tell the cells' grid from the population's own arrangement.
+
+## Part 85. THE PER-CELL POPULATION THROUGH THE GIANT FIBER, AGAINST THE FLY, REGISTERED (2026-12-01; after Part 84's result, which chose its lattice, and before its code and any run)
+
+Keith, 2026-12-01: "1, 2, and 3" (the second). Part 78 found the per-cell population's own theta\* at Ache's position is 47.1, near the fly's Giant Fiber 46.3. Part 83 found the per-cell variation real. This is the like-for-like test, through the Giant Fiber, against the fly's peak times.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 84, in particular:
+  - Part 78 (per-cell theta\* 53.3 centred, 47.1 at Ache's position);
+  - Part 83 (the halves give 53.4 and 53.3);
+  - Part 84 (the lattice does not set the jitter; the isotropic cell's theta\* spreads 3.8 to 4.6 over Part 75's positions);
+  - Parts 71 and 74's couplings (coupled theta\* 1.5 to 2 below the population's).
+- **Not seen:** the per-cell population at Part 75's three middle positions, and any coupling of it.
+- **This round follows reads** (Parts 78 and 84), and is weighed that way.
+
+**THE POPULATION (fixed now):** Part 76's per-cell population (Part 70's rule cell by cell, Part 68's median field, the coarse lattice) at Part 75's five loom positions, from the population's centre to Ache's position. Part 42's four looms.
+
+**THE GIANT FIBER (fixed now): Part 59's coupling, as in Parts 69 and 73.** V_GF = W_LPLC2 s P(t - 19 ms) + Ache's LC4 term and inhibitions, smoothed over 2.5 ms. s comes from each position's own r/v 40 ms peak. Ache's LC4 term is kept: Part 79 found its placement moves nothing.
+
+**THE READINGS (fixed now).**
+1. **Part 57's three, at Ache's position** (fraction 1): against the fly, against Ache's model, and "CLOSER" or "NOT CLOSER".
+2. **"THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE"** iff the four coupled peaks' fitted theta\* at Ache's position is within 5 of 46.3; otherwise "IT DOES NOT". Part 58's method, now a reading.
+3. **"IT HOLDS ACROSS POSITIONS"** iff the coupled theta\* is within 5 of 46.3 at all five positions; otherwise "IT DOES NOT".
+- **Reported:**
+  - the population's own theta\* at each position, and its spread (the per-cell population's jitter, which Part 78 left open);
+  - the coupled peaks at each position;
+  - the mean |error| at Ache's position against Part 74's 18.8 and Ache's 12.4.
+
+**EXPECTATIONS.**
+- At Ache's position, against the fly: "AS THE FLY", about 10 %; "IN PART", about 70 %; "NOT AS THE FLY", about 20 %.
+- The fastest loom should stay late (LC4's term sets it; Part 79).
+- "CLOSER", about 35 %.
+- Reading 2, about 55 %. The population's 47.1 less the 1.5 to 2 the coupling has taken gives about 45.
+- Reading 3, about 35 %. The centred per-cell population was 53.3, so the coupled theta\* near the centre may be over 51.3.
+
+**What it would not say.**
+- The fastest loom's cause (Part 79);
+- the sub-fields' shapes, each cell's own territory, the window, one side;
+- which of the jitter's remaining sources it is (Part 84);
+- the fly's 46.3 found after a read (Part 58).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell [--write | --read]` writes `brain/lplc2PopulationGfPerCell.json` once, committed unread, then read once.

@@ -3104,10 +3104,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-fine-lattice",
-        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 81), not yet run",
-        what: "Part 80 found the isotropic cell's theta* moving 4.58 degrees over five loom positions 13.5 degrees apart, its slow-loom peaks on few disc sizes.",
-        how: "As written in Part 81 (a reported check): the disc at half a degree a pixel, four one-degree detector lattices offset by half a degree, averaged onto the one-degree map the cells read; Part 75's positions and cells; S_fine against 4.58. `tools/ship/takeLplc2Population.mjs --calibrated --fine [--write | --read]`.",
-        why: "Every population reading since Part 42 has a 2-degree line; this says whether the detector lattice sets their jitter.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 81 and 84 (a reported check, its method written first, run once, committed unread, read once): IT DOES NOT set the jitter. Four offset one-degree detector lattices on a half-degree image leave the isotropic cell's theta* spreading 3.79 over Part 75's five positions (coarse 4.58; 0.83 of it). What is left (not tested): the cells' own one-degree grid, or the population's own arrangement of about 85 cells. A single position's theta* carries a few degrees of position dependence.",
+        how: "Done as written (Part 81).",
+        why: "It asked whether the detector lattice sets the population's theta* jitter: it does not.",
     },
     {
         id: "fly-lplc2-split-half",
@@ -3115,6 +3115,13 @@ export const NEXT_ROUNDS = [
         what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 82 and 83 (a reported check, its method written first, run once, committed unread, read once): THE PER-CELL VARIATION IS MOSTLY REAL (split-half reliability R 0.94 to 0.98 for every layer's offset and RMS), and sampling noise DOES NOT lift the size (each half's per-cell population gives theta* 53.4 and 53.3, the whole 53.3). Part 78's lift from the medians' 41.1 is the measured cells', not the sampling's.",
         how: "Done as written (Part 82).",
         why: "It bounded how much of the per-cell lift is sampling: none of it.",
+    },
+    {
+        id: "fly-lplc2-per-cell-gf",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 85), not yet run",
+        what: "Part 78: the per-cell population's own theta* at Ache's position is 47.1, near the fly's Giant Fiber 46.3; Part 83: the per-cell variation is real; Part 84: a population's theta* jitters a few degrees with position.",
+        how: "As registered in Part 85: Part 76's per-cell population at Part 75's five positions through Part 59's delayed coupling; Part 57's three readings at Ache's position, the coupled theta* within 5 of 46.3 there and at all five. `tools/ship/takeLplc2Population.mjs --gf --per-cell [--write | --read]`.",
+        why: "It is the like-for-like test of the per-cell population against the fly.",
     },
     {
         id: "fly-lplc2-subunit-model",
