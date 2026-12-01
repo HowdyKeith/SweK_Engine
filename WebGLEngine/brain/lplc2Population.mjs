@@ -640,3 +640,56 @@ export const mirrorDir = (d) => [d[0], -d[1], d[2]];
 export function readLeft89(closer, size) {
     return closer === "CLOSER TO THE FLY THAN ACHE'S MODEL" && size === "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE" ? "THE LEFT REPLICATES THE RIGHT" : "IT DOES NOT";
 }
+
+// ==== PART 93 (registered first): why the left differs -- its own field, and the runner-up calibration ====
+export const LEFTWHY93 = Object.freeze({ part91: 39.3, moves: 5 });
+/** A reading of whether a left change moves the coupled theta* at Ache's position mirrored: more than `moves` degrees from Part 91's (exact value passed). */
+export function readMoves93(fit, ref, what, g = LEFTWHY93) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - ref) > g.moves ? what : "IT DOES NOT";
+}
+/** The left cells' calibrated directions recomputed under a side's fit (Part 48's rule: each lobula-plate centroid through cellAngles, mirrored), in Part 48's run's cell shape. */
+export function leftCellsUnder(C, map, side, data) {
+    return data.cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.lop).map((c) => ({ bodyId: c.bodyId, type: "LPLC2", side: "L", at: "lop", ...C.cellAngles(map, side, [c.lop.x, c.lop.y], true) }));
+}
+
+// ==== PART 94 (registered first): both sides' cells pooled by mirror symmetry ====
+/** A left cell's arms mirrored into the right eye: +x and -x exchanged (Part 70's rule keeps each arm on its axis). */
+export function mirrorArms(arms) {
+    if (!arms["+x"] || !arms["-x"] || !arms["+y"] || !arms["-y"]) throw new Error("lplc2Population.mirrorArms: four arms");
+    if (arms["+x"].x !== undefined) throw new Error("lplc2Population.mirrorArms: Part 70's rule (on-axis arms) only");
+    return { "+x": { ...arms["-x"] }, "-x": { ...arms["+x"] }, "+y": { ...arms["+y"] }, "-y": { ...arms["-y"] } };
+}
+/** Part 48's run with the left lobula-plate cells mirrored into the right eye (azimuth negated, side "R"), beside the right's: one placement places both. */
+export function poolCal(cal) {
+    const R = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop"), Lm = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.at === "lop").map((c) => ({ ...c, side: "R", az: -c.az, mirroredFrom: "L" }));
+    const ids = new Set(R.map((c) => c.bodyId)); if (Lm.some((c) => ids.has(c.bodyId))) throw new Error("lplc2Population.poolCal: a body on both sides");
+    return { ...cal, cells: [...R, ...Lm] };
+}
+
+// ==== PART 95 (registered first): the size threshold as a distribution over a grid of loom positions ====
+export const GRID95 = Object.freeze({ az: Object.freeze([40, 45, 50, 55, 60]), el: Object.freeze([1, 6, 11, 16, 21]), fly: 46.3, near: 5, ache: 12.4, agree: 5 });
+export const gridPositions95 = (side, g = GRID95) => g.el.flatMap((el) => g.az.map((az) => ({ az: side === "L" ? -az : az, el, inside: true })));
+export function quantile(xs, q) { const v = xs.slice().sort((a, b) => a - b), i = (v.length - 1) * q, lo = Math.floor(i); if (!v.length) throw new Error("lplc2Population.quantile: no values"); return v[lo] + (v[Math.min(lo + 1, v.length - 1)] - v[lo]) * (i - lo); }
+export function readGridSize95(medTheta, g = GRID95) { return Math.abs(medTheta - g.fly) <= g.near + 1e-12 ? "AT THE FLY'S SIZE AS A DISTRIBUTION" : "IT DOES NOT"; }
+export function readGridCloser95(medErr, g = GRID95) { return medErr < g.ache ? "CLOSER AS A DISTRIBUTION" : "NOT CLOSER"; }
+export function readSidesAgree95(mR, mL, g = GRID95) { return Math.abs(mR - mL) <= g.agree + 1e-12 ? "THE SIDES AGREE AS DISTRIBUTIONS" : "THEY DO NOT"; }
+
+// ==== PART 96 (registered first): von Reyn 2017's saturating LC4 in place of Ache's linear term ====
+/** Equation 7 of von Reyn 2017 with the constants read off Figure 7F (brain/vonReyn2017Fig7F.json's fit). */
+export function sigmoid96(fit) {
+    for (const k of ["C11", "C12", "C13", "C14"]) if (!Number.isFinite(fit[k])) throw new Error(`lplc2Population.sigmoid96: ${k} is missing`);
+    return (v) => { const z = fit.C14 * (v - fit.C13); return fit.C11 + fit.C12 / (1 + Math.exp(Math.min(700, z))); };
+}
+/** s_v: the term's largest value over the r/v 40 ms run's frames equals Ache's C1 dtheta/dt there (Part 77's normalisation). */
+export function sigmoidScale96(fit, K = GF.CONSTANTS) {
+    const f = sigmoid96(fit), f0 = f(0), rv = 0.04, tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 });
+    let mt = 0, mv = 0; for (let k = 0; k < tl.n; k++) { const v = stim.thetaDot(frameTime(tl, k)); mt = Math.max(mt, f(v) - f0); mv = Math.max(mv, v); }
+    if (!(mt > 0)) throw new Error("lplc2Population.sigmoidScale96: the sigmoid does not rise over the r/v 40 ms run");
+    return (K.C1 * mv) / mt;
+}
+/** The LC4 term (mV, before W_LC4): s_v [sigmoid(dtheta/dt(t - d1)) - sigmoid(0)], 0 until the stimulus has been on for d1. */
+export function sigmoidLc4Of96(stim, fit, s, K = GF.CONSTANTS) {
+    const f = sigmoid96(fit), f0 = f(0);
+    return (t) => (t - K.d1 >= stim.start ? s * (f(stim.thetaDot(t - K.d1)) - f0) : 0);
+}
