@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/flyAuditLifeUnit-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/flyAuditLifeUnit-selfcheck.mjs      (about a minute; IT NEVER RUNS THE ROUND -- it flies lives of its own, and it starts no process)
+// Run: node tools/ship/flyAuditLifeUnit-selfcheck.mjs      (about a minute; IT NEVER RUNS THE ROUND -- it flies lives of its own, the verdict re-flies three lives of three units, and it starts no process)
 //
 // THE GATE OF THE LIFE-UNIT AUDIT (registered in brain/FLY_AUDIT_LIFE_UNIT_WIP.md before tools/ship/flyAuditLifeUnit.mjs and tools/ship/takeFlyAuditLifeUnit.mjs existed): the earlier
 // fly verdicts re-read with the life as the unit.
@@ -8,7 +8,13 @@
 //   1  THE ROUND'S NUMBERS      the eleven readings, their rounds, lives and committed words; the registration says the same; every committed file passes its own checks
 //   2  THE FLYING               each way a life at a time is that way's own scorer; a lift draw and a tally-trained draw likewise; the flights are the rounds' own
 //   3  THE RECORDS              made here, each per-life mean the committed number to the bit: the checks pass; each reading's life means and word; SURVIVES and DOES NOT; the broken sets
-//   4  THE COMMAND              it is this round's; no flight of the round's, no process
+//   4  THE COMMAND              it is this round's; no flight of the round's before the verdict, no process
+//   5  THE VERDICT              the results file by its hash; each reading's life-unit test and verdict, 3 of 11; the described means and S(200); a piece of three units re-flown to the bit; the note
+//                               and the backlog say it
+// VERDICT SABOTAGES (2026-12-01, after the reading): V1 the note's K3 written as DOES NOT SURVIVE 1 | V2 the note drops that none was NOT REPRODUCED 1 | V3 the mean round not OPEN in the backlog 1 |
+//   V4 the library's alpha at 0.05 2 | V5 the re-flight held to draw 4's record 1 | V6 the verdict's piece widened to four lives 2 (first SKIPPED: its text was also the section-4 pin's; re-run on the
+//   declaration's own text) | V7 the results hash not the committed one 1 | V8 S(200) read at 100 lives 1. Writing the verdict found the section-4 rule's pattern ran past each call's closing
+//   parenthesis (it passed only because the overrun still held TWO); each call is now read to its own closing parenthesis, and what the verdict's PIECE holds is pinned.
 // SABOTAGE LOG (2026-11-29 to 12-01) -- byte-safe runner, this gate alone, rows red: A1 x4 flown at gain 1 2 | A2 own8 at sigma 0.4 2 | A3 the held corrected at tau 100 1 | A4 R26 reversed 1 |
 //   A5 K3 registered against the first word 4 | A6 any significant word survives 3 | A7 C2 survives on one set 3 | A8 the lift the plain less the 26-type 4 | A9 Q without the plain scene's part 0 --
 //   A FINDING: every life sat at its committed constant, so Q's sign survived the dropped term; each reading over flies is now written out again here at a life, A9 again 1 | A10 x4's lives
@@ -33,6 +39,7 @@ import * as G from "./flyTallyCorrect.mjs";
 import * as FS from "./flyTallyShare.mjs";
 import * as TT from "./flyTallyTrained.mjs";
 import * as T from "./flyTrainedHome.mjs";
+import * as LC from "./flyLivesCarry.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
 import { unpackWeights } from "./paintingFly.mjs";
 
@@ -159,9 +166,44 @@ section(() => {
     ok("!! the command is this round's: its library and file, every fly, lift draw and tally-trained draw the file does not hold, HOMEP draw 1 a second time, no score printed",
         /from "\.\/flyAuditLifeUnit\.mjs"/.test(csrc) && /PF\.flyOne\(args\.arm, args\.s, PF\.flightF\(allFiles\(\)\)\)/.test(csrc) && /PF\.liftOne\(args\.arm, args\.s, PF\.flightF\(allFiles\(\)\)\)/.test(csrc) && /PF\.trainedOne\(args\.s, PF\.flightF\(allFiles\(\)\)\)/.test(csrc) &&
         /\[\["job", "HOMEP", String\(PF\.SEEDS\[0\]\)\], \(rec\) => \(\{ \.\.\.rec, kind: "recheck" \}\)\]/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyAuditLifeUnit-selfcheck.mjs");
-    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S AND LEAVES ITS FILE AS IT WAS: its flights on its own lives only, no process", [...me.matchAll(/E\.(flyOne|liftOne|trainedOne)\(([^)]*\)?[^)]*)\)/g)].every((m) => /TWO/.test(m[2])) && !TWO.some((x) => E.AUDIT.includes(x) || E.HELD_C.includes(x) || E.FRESH.includes(x)) &&
-        !/import[^;]*child_process/.test(me) && stateOf() === before);
+    const me = src("tools/ship/flyAuditLifeUnit-selfcheck.mjs"), cut = me.indexOf("console.log(\"\\n5. THE VERDICT"), calls = (t) => [...t.matchAll(/E\.(flyOne|liftOne|trainedOne)\(/g)].map((m) => {   // each call to its own closing parenthesis
+        let i = m.index + m[0].length, d = 1; for (; i < t.length && d > 0; i++) d += t[i] === "(" ? 1 : t[i] === ")" ? -1 : 0; return m[1] + "(" + t.slice(m.index + m[0].length, i - 1) + ")"; });
+    ok("!! THIS GATE FLIES NOTHING OF THE ROUND'S BEFORE ITS VERDICT AND LEAVES ITS FILE AS IT WAS: in sections 1 to 4 its flights on its own lives only; the verdict re-flies three lives of three units and nothing else; no process",
+        cut > 0 && calls(me.slice(0, cut)).every((c) => /TWO/.test(c)) && J(calls(me.slice(cut))) === J(['flyOne("HOMEP", 3, F, PIECE)', 'liftOne("HOMET", 13, F, PIECE.audit)', 'trainedOne(4, F, { A: TT.HELD_A.slice(0, 3), B: TT.HELD_B.slice(0, 3) })']) &&
+        me.slice(cut).includes("const PIECE = { audit: E.AUDIT.slice(0, 3), held: E.HELD_C.slice(0, 3), fresh: E.FRESH.slice(0, 3) }") && (me.slice(cut).match(/PIECE =/g) || []).length === 1 &&
+        !TWO.some((x) => E.AUDIT.includes(x) || E.HELD_C.includes(x) || E.FRESH.includes(x)) && !/import[^;]*child_process/.test(me) && stateOf() === before);
+});
+
+console.log("\n5. THE VERDICT (the results file committed unread at e2e2c854c, then read once; three lives of HOMEP draw 3, scene-lift HOMET draw 13 and tally-trained draw 4 flown again here)");
+section(() => {
+    const HS = "681fb5e115c760f810aee1fdec75df09bb9b5aa9de070a1aac17b6bae5ec486c", L = E.fileOf(fs.readFileSync(path.join(ENG, E.RESULTS))), R = E.reading(L.lines, ALL), e = (x) => x.toExponential(3), f4 = (x) => x.toFixed(4);
+    ok("!! THE RESULTS FILE IS THE ONE COMMITTED UNREAD (sha256 681fb5e1...), 85 records; the checks hold, every per-life mean the committed number to the bit", L.sha256 === HS && L.lines.length === 85 && R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const row = (r) => r.sets ? r.sets.map((x) => `${x.set} ${x.above}/${x.below}/${x.ties} ${e(x.p)} ${f4(x.mean)} ${x.word}`).join(" | ") + " " + r.verdict : `${r.above}/${r.below}/${r.ties} ${e(r.p)} ${f4(r.mean)} ${r.word} ${r.verdict}`;
+    const want = ["T0 195/3/2 3.238e-51 0.3612 0 SURVIVES", "T8 115/84/1 4.004e-2 0.0235 2 DOES NOT SURVIVE", "H11 107/90/3 3.580e-1 0.0239 2 DOES NOT SURVIVE", "H26 106/90/4 4.368e-1 0.0076 2 DOES NOT SURVIVE",
+        "T26 200/0/0 1.245e-60 0.3789 0 SURVIVES", "Q 104/96/0 6.207e-1 0.0177 2 DOES NOT SURVIVE", "K3 71/127/2 1.642e-4 -0.1096 1 SURVIVES", "R26 106/90/4 4.368e-1 0.0111 2 DOES NOT SURVIVE",
+        "C26 117/81/2 1.940e-2 0.0292 2 DOES NOT SURVIVE", "L 101/97/2 9.437e-1 -0.0062 2 DOES NOT SURVIVE", "C2 A 113/86/1 7.684e-2 0.0526 2 | B 118/82/0 1.313e-2 0.0467 2 DOES NOT SURVIVE"];
+    const got = R.readings.map((r) => r.name + " " + row(r));
+    ok("!! 3 OF 11 SURVIVE, T0, T26 AND K3; EVERY OTHER READS CANNOT WITH THE LIFE AS THE UNIT: each reading's lives above, below and tied, p, mean, word and verdict, the table the note prints",
+        J(got) === J(want) && J(R.survived) === J(["T0", "T26", "K3"]), got.filter((g, i) => g !== want[i]).join(" || "));
+    const fl = L.lines.filter((r) => r.kind === "fly"), u = E.ARMS.flatMap((a) => E.SEEDS.map((s) => fl.find((r) => r.arm === a && r.s === s)));
+    const share = E.READINGS.filter((Rd) => Rd.units === "flies").map((Rd) => { const n = Rd.name === "C26" ? E.HELD_C.length : E.AUDIT.length; return Rd.name + " " + f4(LC.anova(u.map((r) => Array.from({ length: n }, (_, l) => Rd.d(r, l)))).share(200)); });
+    ok("!! described: the lives carry every reading over the 48 flies, S(200) from 0.9326 (K3) to 0.9969 (T0)", J(share) === J(["T0 0.9969", "T8 0.9845", "H11 0.9929", "H26 0.9939", "T26 0.9952", "Q 0.9799", "K3 0.9326", "C26 0.9965"]), share.join(", "));
+    const PIECE = { audit: E.AUDIT.slice(0, 3), held: E.HELD_C.slice(0, 3), fresh: E.FRESH.slice(0, 3) }, cut3 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.slice(0, 3)]));
+    const rf = fl.find((r) => r.arm === "HOMEP" && r.s === 3), a = E.flyOne("HOMEP", 3, F, PIECE);
+    const rl = L.lines.find((r) => r.kind === "liftdraw" && r.arm === "HOMET" && r.s === 13), b = E.liftOne("HOMET", 13, F, PIECE.audit);
+    const rt = L.lines.find((r) => r.kind === "tdraw" && r.s === 4), c = E.trainedOne(4, F, { A: TT.HELD_A.slice(0, 3), B: TT.HELD_B.slice(0, 3) });
+    ok("!! THREE LIVES OF THREE UNITS FLOWN AGAIN HERE ARE THE RECORDS' NUMBERS TO THE BIT: HOMEP draw 3 in all thirteen ways, scene-lift HOMET draw 13, tally-trained draw 4 on both sets",
+        a.weightsHash === rf.weightsHash && ["audit", "held", "fresh"].every((k) => J(a[k]) === J(cut3(rf[k]))) && b.weightsHash === rl.weightsHash && J(b.type) === J(rl.type.slice(0, 3)) &&
+        c.weightsHash === rt.weightsHash && c.hometHash === rt.hometHash && ["A", "B"].every((k) => J(c[k]) === J(cut3(rt[k]))));
+    const note = src("brain/FLY_AUDIT_LIFE_UNIT_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 9 says it: the file and its hash, the checks, the table, 3 of 11, the expectations, S(200), and what it does not say; the audit row DONE and the mean round OPEN",
+        /## 9\. The result \(the whole results file committed unread at e2e2c854c, then read once\)/.test(note) && /sha256 681fb5e115c760f8/.test(note) && /no reading is NOT REPRODUCED/.test(note) &&
+        ["| T0 | BETTER (48 of 48) | +0.3612 | 195 above, 3 below, 2 ties | 3.238e-51 | **SURVIVES** |", "| K3 | WORSE (47 of 48) | -0.1096 | 71 above, 127 below, 2 ties | 1.642e-4 | **SURVIVES** |",
+         "| C26 | BETTER (47 of 48) | +0.0292 | 117 above, 81 below, 2 ties | 1.940e-2 | DOES NOT SURVIVE (CANNOT) |", "| L | BELOW (2 of 24) | -0.0062 | 101 above, 97 below, 2 ties | 0.944 | DOES NOT SURVIVE (CANNOT) |",
+         "| C2 | BETTER on both (12 of 12) | A +0.0526, B +0.0467 | A 113 above, 86 below, 1 tie; B 118 above, 82 below | A 7.684e-2, B 1.313e-2 | DOES NOT SURVIVE (CANNOT on both) |"].every((r) => note.includes(r)) &&
+        /\*\*3 OF THE 11 SURVIVE: T0, T26 AND K3\.\*\*/.test(note) && /\*\*The expectations, about 7 of 11, did not come\.\*\*/.test(note) && /S\(200\): T0 0\.9969, T8 0\.9845, H11 0\.9929, H26 0\.9939, T26 0\.9952, Q 0\.9799, K3 0\.9326, C26 0\.9965/.test(note) &&
+        /a test of the MEAN with the life as the unit was not registered and is not read here/.test(note) &&
+        /\| `fly-audit-life-unit` \|[^\n]*DONE 2026-12-01 \(section 9\): 3 OF 11 SURVIVE/.test(back) && /\| `fly-life-unit-mean` \|[^\n]*OPEN 2026-12-01/.test(back));
 });
 
 console.log(`\nflyAuditLifeUnit-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
