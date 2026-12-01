@@ -24,6 +24,15 @@
 //  20  PART 73       the cell from the committed runs IS Part 70's run's per-arm cell; refusals; the command's --gf --ache --lopsided, its write held by its own block's source
 //  21  PART 75       the fractions; slerpDir on fixtures and the real path (its ends ARE Parts 50 and 69's placements); sameFrames; the reading at its edges; the command's --where
 //  22  PART 76       discAt IS masks' rule; measured arms; perCellArms on fixtures and the committed cells; runLoom's cellOf (shared IS cell, mixed IS the sum); the readings; the command's --per-cell
+//  23  PART 77       edgeInDisc and lc4Gain on fixtures; placeLc4 on the committed data; the population, its scale and its delayed term; lc4Of with Ache's own term IS the default; the readings; --lc4
+// 2026-12-01 -- PART 77 (section 23): 18 mutants, every one red by name (final pass): C1 the radius rule 1 3 | C2 the local scale ignored 1 | C3 the positions rounded 1 | C4 the cells outside
+//   kept 4 | C6 a circle inside counts none 2 | C7 the cosine rule's sign 3 | C8 over the radius, not the diameter 1 | C9 every cell counted 1 | C10 the edge at theta, not theta / 2 2 |
+//   C11 the velocity left out 2 | C12 s4 at r/v 10 1 | C13 no delay in the LC4 term 1 | C14 lc4Of ignored 1 | C15 the fastest loom's margin doubled 1 | C16 Part 69's LPLC2 traces 2 | C17 the
+//   LC4 cells about the centre 1 | C18 the LPLC2 term undelayed 1 | C19 the scale check dropped 1. C4 CRASHED THE GATE TWICE FIRST (the placement, then its first cell, read outside any
+//   row; both now held). C12 at r/v 80 went 0 red and is EQUIVALENT: r/v 40 and 80's last moving frames land on the same size (89.71 degrees), so s4 is the same; at r/v 10 (88.30) it is red.
+//   The s4 row first asserted s4 = C1 / G(90) (Part 77's derivation), which holds only to 0.08 %: the last moving frame is short of 90 (the row was wrong, not the code; it now asks
+//   C1 / G(theta there) exactly). The median-radius row first asked 20.2 (Part 77's registration): that is the upper middle of 52; the median is 20.1. A north flipped in placeLc4 is not
+//   a mutant: G reads distances only. Parts 59, 69 and 73's sets re-run on this code: every one red.
 // 2026-12-01 -- PARTS 75 AND 76 (sections 21 and 22): 28 mutants, every one red by name (final pass): W1 the fractions by fifths 2 | W2 the line 3 2 | W3 linear, not on the sphere 1 | W4 the
 //   ends computed 1 | W5 the frame not compared 1 | W6 the centre's alone strict 1 | W7 an equal step a rise 1 | W8 the ends among the middles 1 | W9 both cells per-arm 1 | W10 the ends not
 //   checked 1 | W11 the path from Ache's 1 | W12 the end against the pair-averaged 1 | P1 the disc's edge left out 1 | P2 the centre half a pixel off 2 | P3 x and y swapped 1 | P4 an unused
@@ -626,6 +635,46 @@ console.log("\n22. PART 76: EACH CELL ITS OWN MEASURED SUB-FIELDS");
         && /t72 = fitOf\(JSON\.parse\(fs\.readFileSync\(ref72, "utf8"\)\)\.variants\.find\(\(v\) => v\.name === "per-arm"\)\.peaks\)\.thetaStar, t74 = fitOf\(JSON\.parse\(fs\.readFileSync\(ref74, "utf8"\)\)\.population\)\.thetaStar/.test(blk)
         && /P\.readPerCell76\(fits\["centred\/rule"\], t72\)/.test(blk) && /P\.readPerCellAche76\(fits\["ache\/rule"\], t74\)/.test(blk)
         && /ref72 = path\.join\(ENG, "brain", "lplc2PopulationLopsidedRun\.json"\), ref74 = path\.join\(ENG, "brain", "lplc2PopulationGfAcheLopsided\.json"\)/.test(blk));
+}
+console.log("\n23. PART 77: A CONNECTOME-PLACED LC4 POPULATION IN PLACE OF ACHE'S LC4 TERM");
+{
+    ok("!! the rule as registered: sqrt(2) x RMS; the fastest loom r/v 10 ms; G reported at 10, 20, 30, 42, 60 and 90 degrees", P.LC4_77.radiusRule === Math.SQRT2 && P.LC4_77.fastRv === 0.01 && J(P.LC4_77.profile) === J([10, 20, 30, 42, 60, 90]) && Object.isFrozen(P.LC4_77));
+    ok("!! edgeInDisc: a circle inside the disc is all in; a disc off the circle, or inside it without touching, none; at a right angle (3, 4, 5) half; a small disc on the circle about its diameter",
+        near(P.edgeInDisc(3, 1, 5), 6 * Math.PI) && near(P.edgeInDisc(3, 0, 5), 6 * Math.PI) && P.edgeInDisc(3, 20, 5) === 0 && P.edgeInDisc(20, 3, 5) === 0 && P.edgeInDisc(3, 0, 2) === 0
+        && near(P.edgeInDisc(3, 4, 5), 3 * Math.PI, 1e-12) && near(P.edgeInDisc(10, 10, 1), 2, 0.01) && P.edgeInDisc(0, 3, 5) === 0);
+    const one = [{ d: 0, R: 10, counted: true }, { d: 0, R: 10, counted: false }];
+    ok("!! lc4Gain counts the counted cells only: one cell on the loom's centre gives 2 pi (theta / 2) / (2 R) while the edge is inside it, 0 past it", near(P.lc4Gain(one, 10), (2 * Math.PI * 5) / 20) && near(P.lc4Gain(one, 20), (2 * Math.PI * 10) / 20) && P.lc4Gain(one, 30) === 0);
+    const CAL = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8")), loom = { az: P.ACHE55.az, el: P.ACHE55.el, inside: true }, msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    const pl = (() => { try { return P.placeLc4(CAL, DATA, { centre: loom }); } catch (e) { return { cells: [], outside: [], threw: e.message }; } })();   // held in a row's reach: a throw is a FAIL row
+    const R = pl.cells.map((c) => c.R).sort((a, b) => a - b), c0 = pl.cells[0] || {}, k0 = CAL.cells.find((q) => q.bodyId === c0.bodyId && q.type === "LC4") || {}, lo0 = (DATA.cells.find((q) => q.bodyId === c0.bodyId) || {}).lo || {};   // empty when the placement fails: its row fails, nothing crashes
+    const ang = (a, b) => { const v = (o) => [Math.cos(o.el * Math.PI / 180) * Math.cos(o.az * Math.PI / 180), Math.cos(o.el * Math.PI / 180) * Math.sin(o.az * Math.PI / 180), Math.sin(o.el * Math.PI / 180)], u = v(a), w = v(b); return Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2]))) * 180 / Math.PI; };
+    ok("!! placeLc4 on the committed data: 52 right LC4 inside the map, 3 outside; each radius sqrt(2) x lobula RMS x local degrees per column (13.3 to 45.8; the median 20.1, the upper middle 20.2 that Part 77's registration wrote as the median); the distance the true angle to the loom; unrounded; no centre refused",
+        !pl.threw && holds(() => pl.cells.length === 52 && pl.outside.length === 3 && near(c0.R, Math.SQRT2 * lo0.rms * k0.degPerCol, 1e-12) && near(R[0], 13.3, 0.05) && near(R[51], 45.8, 0.05) && near((R[25] + R[26]) / 2, 20.1, 0.05) && near(R[26], 20.2, 0.05)
+            && near(c0.d, ang(k0, loom), 1e-9) && near(Math.hypot(c0.x, c0.y), c0.d, 1e-9) && pl.cells.some((c) => !Number.isInteger(c.x)) && pl.cells.every((c) => c.counted === (c.d <= P.POP.reach))) && /a centre inside the map/.test(msg(() => P.placeLc4(CAL, DATA, {}))), J(R.slice(0, 3)));
+    const stim = GF.loomStimulus(0.04, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), P4 = P.lc4Population(stim, pl.cells), tm = (stim.start + stim.stop) / 2;
+    ok("!! lc4Population: 0 before the disc and once it is held; dtheta/dt x G(theta) while it moves", P4(stim.start - 0.001) === 0 && P4(stim.stop + 0.001) === 0 && near(P4(tm), stim.thetaDot(tm) * P.lc4Gain(pl.cells, stim.theta(tm)), 1e-9) && P4(tm) > 0);
+    const s4 = (() => { try { return P.lc4Scale(pl.cells); } catch (e) { return NaN; } })(), tl40 = P.loomTimeline(0.04); let mp = 0, mv = 0; for (let k = 0; k < tl40.n; k++) { const t = P.frameTime(tl40, k); mp = Math.max(mp, s4 * P4(t)); mv = Math.max(mv, GF.CONSTANTS.C1 * stim.thetaDot(t)); }
+    ok("!! lc4Scale: the largest s4 P4 over the r/v 40 ms frames IS the largest of Ache's C1 dtheta/dt there; both fall on the last moving frame, so s4 is C1 / G(theta there), within 0.1 % of Part 77's C1 / G(90) (that frame is just short of 90)",
+        holds(() => { let kk = 0; for (let k = 1; k < tl40.n; k++) if (stim.thetaDot(P.frameTime(tl40, k)) > stim.thetaDot(P.frameTime(tl40, kk))) kk = k; const thL = stim.theta(P.frameTime(tl40, kk));
+            return near(mp, mv, 1e-12) && mv > 0 && near(s4, GF.CONSTANTS.C1 / P.lc4Gain(pl.cells, thL), 1e-18) && Math.abs(s4 * P.lc4Gain(pl.cells, 90) / GF.CONSTANTS.C1 - 1) < 1e-3 && thL < 90; }), `${mp} ${mv}`);
+    const comp = P.lc4Component(stim, pl.cells, s4), d1 = GF.CONSTANTS.d1;
+    ok("!! lc4Component: 0 until the stimulus has been on for d1 (19 ms), then s4 P4(t - d1)", comp(stim.start + d1 - 0.0005) === 0 && near(comp(tm + d1), s4 * P4(tm), 1e-15) && comp(stim.start + d1 + 0.002) > 0);
+    const LOP = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfAcheLopsided.json"), "utf8")), p10 = LOP.population.find((p) => p.rv === 0.01), st10 = GF.loomStimulus(0.01, { theta0: P.POP.theta0, theta1: P.POP.theta1 });
+    const gDef = P.gfWithPopulation(0.01, p10.trace, LOP.scale, { delay: P.DELAY59 }), gAche = P.gfWithPopulation(0.01, p10.trace, LOP.scale, { delay: P.DELAY59, lc4Of: (t) => GF.components(st10, t).lc4 }), gNo = P.gfWithPopulation(0.01, p10.trace, LOP.scale, { delay: P.DELAY59, lc4Of: () => 0 });
+    ok("!! gfWithPopulation's lc4Of: Ache's own V_LC4 through it IS the default coupling (Part 73's r/v 10 ms, value for value); none at all lowers it", J(gAche.v) === J(gDef.v) && gNo.v.some((v, i) => v < gDef.v[i]));
+    const rw = (tGF) => [{ rv: 0.01, tGF, tFly: -0.002 }];
+    ok("!! the fastest loom's reading at its edge: 6 ms from the fly's -2.0 (its margin with e_read 1 ms) COMES WITHIN, 6.1 DOES NOT; no r/v 10 ms row refused", P.readFastest77(rw(0.004), 0.001) === "THE FASTEST LOOM COMES WITHIN ITS MARGIN" && P.readFastest77(rw(-0.008), 0.001) === "THE FASTEST LOOM COMES WITHIN ITS MARGIN"
+        && P.readFastest77(rw(0.0041), 0.001) === "IT DOES NOT" && /no r\/v 10 ms row/.test(msg(() => P.readFastest77([{ rv: 0.02, tGF: 0, tFly: 0 }], 0.001))));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAcheLc4.json"));
+    const blk = src.slice(src.indexOf("// PART 77 (registered first)"), src.indexOf('if (cli.flags.has("--lopsided") && cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 73'));
+    const dry = run("--gf", "--ache", "--lc4"), lone = run("--lc4"), wCal = run("--gf", "--ache", "--lc4", "--calibrated"), wB = run("--gf", "--ache", "--lc4", "--built"), wL = run("--gf", "--ache", "--lc4", "--lopsided"), rd = run("--gf", "--ache", "--lc4", "--read");
+    ok("!! --gf --ache --lc4: the dry run names brain/lplc2PopulationGfAcheLc4.json, Part 73's traces and Part 77; alone, with --calibrated, --built or --lopsided refused", dry.status === 0 && /lplc2PopulationGfAcheLc4\.json/.test(dry.stdout) && /lplc2PopulationGfAcheLopsided\.json/.test(dry.stdout) && /once: Part 77 is registered/.test(dry.stdout)
+        && [lone, wCal, wB, wL].every((r) => r.status === 2 && /--lc4 goes with --gf --ache alone/.test(r.stderr)));
+    ok(has ? "!! --lc4 --read prints the four readings" : "!! --lc4 --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly\)/.test(rd.stdout) && /READING \(closer\)/.test(rd.stdout) && /READING \(the fastest loom\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): the LC4 cells about Ache's loom; s4 from r/v 40; Part 73's traces with its own scale recomputed; the LC4 term through lc4Of with Part 59's delay; the read against Part 74's rows",
+        blk.length > 0 && /placed = P\.placeLc4\(cal, data, \{ centre: loom \}\), s4 = P\.lc4Scale\(placed\.cells\), scale = P\.gfScale\(lp\.population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(blk) && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}/.test(blk)
+        && /if \(scale !== lp\.scale\)/.test(blk) && /p73 = path\.join\(ENG, "brain", "lplc2PopulationGfAcheLopsided\.json"\)/.test(blk) && /lc4Of = P\.lc4Component\(stim, placed\.cells, s4\), g = P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59, lc4Of \}\)/.test(blk)
+        && /for \(const p of lp\.population\)/.test(blk) && /old = JSON\.parse\(fs\.readFileSync\(p73, "utf8"\)\)/.test(blk) && /P\.readFastest77\(rows, eRead\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

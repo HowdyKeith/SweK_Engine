@@ -150,13 +150,13 @@ export function readPopulation(fit) {
 /** PART 44 (registered first): the population in place of Ache et al. 2019's V_LPLC2. `trace` the population's P per frame of loomTimeline(rv) (Part 43's committed traces), `scale` s (mV per unit of P). On the
  *  population's own 1 ms grid: V_GF = W_LPLC2 s P + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, Ache's components and weights (brain/flyGfLoomModel.mjs), smoothed by that module's rule. `lplc2Of(t)` (only for the gate) replaces
  *  s P at each grid time. Returns { t, v, ache (Ache's own model, gfResponse on the same grid), peak { t, v }, achePeak { t, v } }. */
-export function gfWithPopulation(rv, trace, scale, { lplc2Of = null, K = GF.CONSTANTS, delay = 0 } = {}) {   // PART 59: `delay` (seconds) delays the population's term; the first frames take the trace's first value
+export function gfWithPopulation(rv, trace, scale, { lplc2Of = null, K = GF.CONSTANTS, delay = 0, lc4Of = null } = {}) {   // PART 77: `lc4Of(t)` (mV before its weight) in place of Ache's V_LC4   // PART 59: `delay` (seconds) delays the population's term; the first frames take the trace's first value
     const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPopulation: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
     if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPopulation: the delay is seconds >= 0, got ${delay}`);
     const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [], dk = Math.round(delay / POP.step);
     for (let k = 0; k < tl.n; k++) {
-        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = lplc2Of ? lplc2Of(tk) : scale * trace[Math.max(0, k - dk)];
-        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * c.lc4 + K.W_i1 * c.i1 + K.W_i2 * c.i2);
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = lplc2Of ? lplc2Of(tk) : scale * trace[Math.max(0, k - dk)], l4 = lc4Of ? lc4Of(tk) : c.lc4;
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * l4 + K.W_i1 * c.i1 + K.W_i2 * c.i2);
     }
     const n = t.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)), v = raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; });
     const ache = GF.gfResponse(stim, { t0: t[0], t1: t[n - 1] + 1e-9, dt: POP.step, K });
@@ -432,4 +432,48 @@ export function readPerCellAche76(fit, ref, g = PERCELL76) {
 export function readPerCellFly76(fit, g = PERCELL76) {
     if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
     return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}
+
+// ==== PART 77 (registered first): a connectome-placed LC4 population in place of Ache's LC4 term ====
+export const LC4_77 = Object.freeze({ radiusRule: Math.SQRT2, fastRv: 0.01, profile: Object.freeze([10, 20, 30, 42, 60, 90]) });
+/** The right LC4 cells inside the map at their calibrated lobula directions (Part 48's run), on the azimuthal equidistant frame about `centre`, UNROUNDED;
+ *  each its receptive-field radius sqrt(2) x its lobula RMS (Part 1's lattice units, `data`) x its local degrees per column. Counted within the reach. */
+export function placeLc4(cal, data, { centre, reach = POP.reach, g = LC4_77 } = {}) {
+    if (!centre || !centre.inside) throw new Error("lplc2Population.placeLc4: a centre inside the map is needed");
+    const lo = new Map(data.cells.filter((c) => c.type === "LC4" && c.side === "R").map((c) => [c.bodyId, c.lo]));
+    const c = unitOf(centre), az = centre.az * DEG, el = centre.el * DEG, east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cells = [], outside = [];
+    for (const x of cal.cells.filter((q) => q.type === "LC4" && q.side === "R" && q.at === "lo")) {
+        if (!x.inside) { outside.push(x.bodyId); continue; }
+        const f = lo.get(x.bodyId); if (!f || !(f.rms > 0)) throw new Error(`lplc2Population.placeLc4: LC4 ${x.bodyId} has no lobula footprint`);
+        if (!(x.degPerCol > 0)) throw new Error(`lplc2Population.placeLc4: LC4 ${x.bodyId} has no local degrees per column`);
+        const u = unitOf(x), rho = Math.acos(Math.max(-1, Math.min(1, dot(u, c)))) / DEG, beta = Math.atan2(dot(u, north), dot(u, east));
+        cells.push({ bodyId: x.bodyId, x: rho * Math.cos(beta), y: rho * Math.sin(beta), d: rho, R: g.radiusRule * f.rms * x.degPerCol, counted: rho <= reach });
+    }
+    if (!cells.length) throw new Error("lplc2Population.placeLc4: no right LC4 cell inside the map");
+    return { cells, outside };
+}
+/** The length of the circle of radius rho about the origin that lies inside the disc of radius R centred d from the origin. */
+export function edgeInDisc(rho, d, R) {
+    if (!(rho > 0) || !(R > 0) || !(d >= 0)) return 0;
+    if (d + rho <= R) return 2 * Math.PI * rho;
+    if (rho >= d + R || rho <= d - R) return 0;
+    return 2 * rho * Math.acos(Math.max(-1, Math.min(1, (rho * rho + d * d - R * R) / (2 * rho * d))));
+}
+/** G(theta): the counted cells' edge length inside their fields, each over its field's diameter, for a disc of size theta about the loom's centre. */
+export function lc4Gain(cells, theta) { let s = 0; for (const c of cells) if (c.counted) s += edgeInDisc(theta / 2, c.d, c.R) / (2 * c.R); return s; }
+/** P4(t) = dtheta/dt(t) x G(theta(t)) on a stimulus (GF.loomStimulus). */
+export function lc4Population(stim, cells) { return (t) => { const v = stim.thetaDot(t); return v > 0 ? v * lc4Gain(cells, stim.theta(t)) : 0; }; }
+/** s4: the largest s4 P4 over the r/v 40 ms run's frames equals the largest C1 dtheta/dt there. */
+export function lc4Scale(cells, K = GF.CONSTANTS) {
+    const rv = 0.04, tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), P4 = lc4Population(stim, cells);
+    let mp = 0, mv = 0; for (let k = 0; k < tl.n; k++) { const t = frameTime(tl, k); mp = Math.max(mp, P4(t)); mv = Math.max(mv, stim.thetaDot(t)); }
+    if (!(mp > 0)) throw new Error("lplc2Population.lc4Scale: the LC4 population never responds at r/v 40 ms");
+    return (K.C1 * mv) / mp;
+}
+/** The LC4 term (mV, before W_LC4) at time t: s4 P4(t - d1), 0 until the stimulus has been on for d1 (as Ache's components). */
+export function lc4Component(stim, cells, s4, K = GF.CONSTANTS) { const P4 = lc4Population(stim, cells); return (t) => (t - K.d1 >= stim.start ? s4 * P4(t - K.d1) : 0); }
+export function readFastest77(rows, eRead, g = LC4_77) {
+    const r = rows.find((q) => Math.abs(q.rv - g.fastRv) < 1e-12); if (!r) throw new Error("lplc2Population.readFastest77: no r/v 10 ms row");
+    return Math.abs(r.tGF - r.tFly) <= flyMargin(r.tFly, eRead) + 1e-12 ? "THE FASTEST LOOM COMES WITHIN ITS MARGIN" : "IT DOES NOT";
 }

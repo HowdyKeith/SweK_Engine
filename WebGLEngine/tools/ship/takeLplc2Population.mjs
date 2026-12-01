@@ -19,6 +19,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --ache --lopsided [--write | --read]   Part 73: Part 70's per-arm cell through the Giant Fiber at Ache's position (brain/lplc2PopulationGfAcheLopsided.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --where [--write | --read]   Part 75: both cells at five loom positions from the centre to Ache's (brain/lplc2PopulationWhereCheck.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --per-cell [--write | --read]   Part 76: each cell its own measured sub-fields (brain/lplc2PopulationPerCellRun.json, written once)
+//   node tools/ship/takeLplc2Population.mjs --gf --ache --lc4 [--write | --read]   Part 77: a connectome-placed LC4 population in place of Ache's LC4 term (brain/lplc2PopulationGfAcheLc4.json, written once)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -26,9 +27,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
+import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 if ((cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --side and --eyemap go with --calibrated"); process.exit(2); }
@@ -106,6 +108,41 @@ if (cli.flags.has("--per-cell")) {   // PART 76 (registered first): each counted
     }
     fs.writeFileSync(outC, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 76", from: [rel(geoIn), rel(terIn), rel(calIn)], field, used: used.sort((a, b) => a.bodyId - b.bodyId), runs }, null, 1) + "\n");
     console.log(`[takeLplc2Population] wrote ${rel(outC)} -- commit it before reading it (--calibrated --per-cell --read)`);
+    process.exit(0);
+}
+if (cli.flags.has("--lc4")) {   // PART 77 (registered first): a connectome-placed LC4 population in place of Ache's LC4 term, with Part 73's LPLC2 traces at Ache's position
+    if (!(cli.flags.has("--gf") && cli.flags.has("--ache")) || ["--calibrated", "--built", "--lopsided", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--where", "--per-cell"].some((f) => cli.flags.has(f)) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --lc4 goes with --gf --ache alone (it uses Part 59's delay itself)"); process.exit(2); }
+    const out4 = path.join(ENG, "brain", "lplc2PopulationGfAcheLc4.json"), calIn = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), flyIn = path.join(ENG, "brain", "ache2019Fig4b.json"), p73 = path.join(ENG, "brain", "lplc2PopulationGfAcheLopsided.json"), dataIn = path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out4)) { console.error(`[takeLplc2Population] ${rel(out4)} does not exist -- run --gf --ache --lc4 --write and commit it first`); process.exit(2); }
+        const g = JSON.parse(fs.readFileSync(out4, "utf8")), fly = JSON.parse(fs.readFileSync(flyIn, "utf8")), eRead = fly.eRead / 1000, old = JSON.parse(fs.readFileSync(p73, "utf8")), ms = (x) => (x * 1000).toFixed(1), f1 = (x) => x.toFixed(1);
+        const R = g.lc4.cells.filter((c) => c.counted).map((c) => c.R).sort((a, b) => a - b), med = R[Math.floor((R.length - 1) / 2)] / 2 + R[Math.ceil((R.length - 1) / 2)] / 2;
+        console.log(`[takeLplc2Population] PART 77: ${R.length} LC4 cells counted about the loom at azimuth ${g.loom.az}, elevation ${g.loom.el} (${g.lc4.outside.length} outside the map); radii ${f1(R[0])} to ${f1(R[R.length - 1])}, median ${f1(med)} degrees; s4 ${g.s4.toPrecision(4)}`);
+        console.log(`  G(theta) / G(90): ${g.profile.map((q) => `${q.theta} ${q.rel.toFixed(3)}`).join(", ")}`);
+        const rows = g.rows.map((r) => { const f = fly.points.find((q) => Math.abs(q.rv - r.rv) < 1e-12), o = old.rows.find((q) => q.rv === r.rv); return { rv: r.rv, tGF: r.peak.t, tAche: r.achePeak.t, tFly: f.tPeakMs / 1000, vGF: r.peak.v, t74: o.peak.t, tLc4: r.lc4Peak }; });
+        for (const r of rows) console.log(`  r/v ${(r.rv * 1000).toFixed(0).padStart(2)} ms: the coupled GF peaks at ${ms(r.tGF)} ms (${r.vGF.toFixed(3)} mV; Part 74 ${ms(r.t74)}); the LC4 term's own peak ${ms(r.tLc4)}; Ache's model ${ms(r.tAche)}; THE FLY ${ms(r.tFly)}; the margin ${ms(P.flyMargin(r.tFly, eRead))}`);
+        const mean = (k) => rows.reduce((a, r) => a + Math.abs(r[k] - r.tFly), 0) / rows.length, cf = P.fitPeaks(rows.map((r) => ({ rv: r.rv, tPeak: r.tGF })));
+        console.log(`  mean |error| against the fly: the coupled GF ${ms(mean("tGF"))} ms, Ache's model ${ms(mean("tAche"))} ms (Part 74: ${ms(mean("t74"))}); the coupled peaks' fitted theta* ${cf.thetaStar === null ? "none" : f1(cf.thetaStar)} (the fly's 46.3)`);
+        console.log(`[takeLplc2Population] READING (against the fly): ${P.readFly57(rows, eRead)}`);
+        console.log(`[takeLplc2Population] READING (against Ache's model, Part 44's): ${P.readGf(rows.map((r) => ({ tPop: r.tGF, tAche: r.tAche })))}`);
+        console.log(`[takeLplc2Population] READING (closer): ${P.readCloser57(rows)}`);
+        console.log(`[takeLplc2Population] READING (the fastest loom): ${P.readFastest77(rows, eRead)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --ache --lc4: would place the right LC4 cells (${rel(dataIn)}, ${rel(calIn)}) about a loom at azimuth ${P.ACHE55.az}, elevation ${P.ACHE55.el}, put their population in place of Ache's LC4 term beside Part 73's LPLC2 traces (${rel(p73)}) and write ${rel(out4)}; pass --write to run (once: Part 77 is registered)`); process.exit(0); }
+    if (fs.existsSync(out4)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out4)} exists -- the round is run once`); process.exit(2); }
+    const cal = JSON.parse(fs.readFileSync(calIn, "utf8")), data = JSON.parse(fs.readFileSync(dataIn, "utf8")), lp = JSON.parse(fs.readFileSync(p73, "utf8")), loom = { az: P.ACHE55.az, el: P.ACHE55.el, inside: true };
+    const placed = P.placeLc4(cal, data, { centre: loom }), s4 = P.lc4Scale(placed.cells), scale = P.gfScale(lp.population.find((p) => p.rv === 0.04).height);
+    if (scale !== lp.scale) { console.error("[takeLplc2Population] REFUSED: Part 73's scale does not recompute from its own r/v 40 ms peak"); process.exit(2); }
+    const g90 = P.lc4Gain(placed.cells, 90), profile = P.LC4_77.profile.map((th) => ({ theta: th, rel: P.lc4Gain(placed.cells, th) / g90 })), rows = [];
+    for (const p of lp.population) {
+        const stim = GF.loomStimulus(p.rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), lc4Of = P.lc4Component(stim, placed.cells, s4), g = P.gfWithPopulation(p.rv, p.trace, scale, { delay: P.DELAY59, lc4Of });
+        let kk = 0; const own = g.t.map((t) => lc4Of(t)); for (let k = 1; k < own.length; k++) if (own[k] > own[kk]) kk = k;
+        rows.push({ rv: p.rv, peak: g.peak, achePeak: g.achePeak, lc4Peak: g.t[kk] });
+    }
+    fs.writeFileSync(out4, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 77", from: [rel(dataIn), rel(calIn), rel(p73)], loom, lc4: placed, s4, scale, delay: P.DELAY59, profile, rows }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out4)} -- commit it before reading it (--gf --ache --lc4 --read)`);
     process.exit(0);
 }
 if (cli.flags.has("--lopsided") && cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 73 (registered first): Part 70's per-arm cell at Ache's position, through Part 59's delayed coupling, against the fly
