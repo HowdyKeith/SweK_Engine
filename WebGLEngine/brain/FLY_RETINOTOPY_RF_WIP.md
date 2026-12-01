@@ -3280,3 +3280,69 @@ Keith, 2026-12-01: "1, 2, and 3" (the second). Part 78 found the per-cell popula
 - the fly's 46.3 found after a read (Part 58).
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell [--write | --read]` writes `brain/lplc2PopulationGfPerCell.json` once, committed unread, then read once.
+
+## Part 86. THE PER-CELL POPULATION THROUGH THE GIANT FIBER, RESULT OF PART 85 (2026-12-01; `brain/lplc2PopulationGfPerCell.json`, run once, committed unread at `dca7bf889`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **CLOSER TO THE FLY THAN ACHE'S MODEL** (6.5 ms against 12.4), **BEHAVES AT THE FLY'S SIZE** (43.7), and **IT HOLDS ACROSS POSITIONS**
+
+**Before the run:**
+- The code and command were sabotaged: 10 mutants, every one red by name on the first pass.
+- The new block repeated lines of Parts 76 and 82, so three of their anchors were re-anchored (each red) and Part 76's rows were held to its own block.
+- Parts 69, 73, 75, 77 and 81's sets were re-run on this code: every one red.
+
+**THE ENDS:** the centred and Ache's-position populations reproduce Part 76's runs frame for frame.
+
+| fraction | the loom | counted | the population's theta\* | the coupled peaks (ms) | coupled theta\* | against the fly's 46.3 |
+|---|---|---|---|---|---|---|
+| 0 | 62.0, 4.6 | 87 | 53.3 | +7.7, -16.6, -58.2, -144.4 | **49.7** | +3.4 |
+| 0.25 | 59.0, 6.2 | 86 | 48.4 | +7.7, -14.6, -62.2, -152.4 | **47.1** | +0.9 |
+| 0.5 | 56.0, 7.8 | 85 | 44.6 | +7.7, -15.6, -71.2, -168.4 | **43.1** | -3.2 |
+| 0.75 | 53.0, 9.4 | 84 | 44.7 | +7.7, -16.6, -74.2, -168.4 | **43.2** | -3.1 |
+| 1 (Ache's) | 50.0, 11.0 | 83 | 47.1 | +7.7, -21.6, -71.2, -168.4 | **43.7** | -2.6 |
+
+**THE READINGS (fixed first), at Ache's position:**
+1. **Against the fly: IN PART.** r/v 20, 40 and 80 are within their margins (0.64, 0.51 and 0.16 of them). r/v 10 is outside (1.62), not beyond twice.
+
+| r/v | coupled | THE FLY | margin | coupled - fly / margin | Ache's model | Part 74 |
+|---|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (3.10 mV) | -2.0 | 6.0 | +1.62 | -2.3 | +7.7 |
+| 20 ms | -21.6 ms (2.60 mV) | -17.8 | 6.0 | -0.64 | -29.6 | -26.6 |
+| 40 ms | -71.2 ms (2.67 mV) | -64.1 | 13.8 | -0.51 | -81.2 | -84.2 |
+| 80 ms | -168.4 ms (2.39 mV) | -163.0 | 33.6 | -0.16 | -183.4 | -199.4 |
+
+2. **Against Ache's model: IN PART.** r/v 40 and 80 are within. r/v 10 is at exactly twice its margin and r/v 20 at 1.35: outside, not beyond twice.
+3. **Closer: CLOSER TO THE FLY THAN ACHE'S MODEL.** The mean |error| is **6.5 ms**, against Ache's model's 12.4 (Part 74: 18.8; Part 60: 15.3). **It is the first model in this note closer to the fly than Ache's fitted one.**
+4. **The fly's size: THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE.** The coupled peaks' theta\* is 43.7 (R^2 0.9993), 2.6 under 46.3.
+5. **Across positions: IT HOLDS ACROSS POSITIONS.** The coupled theta\* is between 43.1 and 49.7 at all five, every one within 5 of 46.3.
+- **Reported:**
+  - the per-cell population's own theta\* spreads 8.76 over the five positions (53.3 to 44.6), twice the isotropic cell's 4.58 (Part 80);
+  - the coupled spread is 6.60.
+
+**Against the expectation (written first):**
+- At Ache's position, against the fly: "AS THE FLY", about 10: NO. "IN PART", about 70: YES. "NOT AS THE FLY", about 20: NO.
+- The fastest loom stayed late, as expected (+7.7 ms, the fifth time).
+- "CLOSER", about 35: YES.
+- Reading 2, about 55: YES.
+- Reading 3, about 35: YES. Its doubt (the centred coupled theta\* over 51.3) did not come true: the coupling took 3.6 off the centred 53.3, more than the 1.5 to 2 it took in Parts 60, 71 and 74.
+
+**What it says.**
+- **With each LPLC2 cell's own measured sub-fields** (Parts 65-66 and 76, shown real in Part 83), the connectome-placed population, through Ache's measured 19 ms latency and his other components, **puts the Giant Fiber's peaks within the fly's margins at the three slower looms.** At r/v 80 ms it is 5.4 ms from the fly's -163.0; at r/v 40, 7.1 ms; at r/v 20, 3.8 ms.
+- **The medians did not** (Part 74: 18.8 ms, the slow looms 9 to 36 ms early). The difference is the cells' variation, which the medians averaged away.
+- **The size threshold now matches the fly's at every position tried** (43.1 to 49.7 against 46.3), though it moves 6.6 degrees between them.
+- **What still misses is the fastest loom,** for the reason Part 79 found: at r/v 10 ms the LPLC2 population is weak, so Ache's LC4 velocity term sets a peak after contact. Its fix is in time, not in where cells look.
+- **Weighed honestly:**
+  - this round follows a chain of reads (Parts 78, 83 and 84);
+  - the fly's 46.3 was found after a read (Part 58);
+  - nothing was fitted. The cells are measured, the coupling is Ache's, the scale is set at r/v 40 as since Part 44, and the delay is Ache's measurement.
+
+**What it would not say.**
+- That the per-cell population is right at the fastest loom (it is not);
+- the jitter's source (Part 84 left two candidates);
+- the sub-fields' shapes, each cell's own territory, the window, the left side;
+- that 19 ms is the LPLC2 path's latency (it is the LC4 path's, measured);
+- the fly's spread across flies.
+
+**What it leaves.**
+- Part 80's second candidate is DONE. Every candidate Keith asked for in this run of rounds is DONE.
+- **Candidates, not registered:**
+  - **The fastest loom:** an LPLC2 population that stays strong at r/v 10 ms (the motion detectors' speed tuning against T4/T5's measured tuning), or a dynamic LC4 (von Reyn 2017, not yet read).
+  - **The jitter's source:** the cells placed off the whole-degree grid (Part 84's candidate). It now matters more: the per-cell population's own spread is 8.8.
+  - **The left side:** the per-cell population of the left cells, against Ache's right-eye loom mirrored, as a replication.

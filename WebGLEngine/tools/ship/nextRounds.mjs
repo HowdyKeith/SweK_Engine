@@ -3118,10 +3118,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-per-cell-gf",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 85), not yet run",
-        what: "Part 78: the per-cell population's own theta* at Ache's position is 47.1, near the fly's Giant Fiber 46.3; Part 83: the per-cell variation is real; Part 84: a population's theta* jitters a few degrees with position.",
-        how: "As registered in Part 85: Part 76's per-cell population at Part 75's five positions through Part 59's delayed coupling; Part 57's three readings at Ache's position, the coupled theta* within 5 of 46.3 there and at all five. `tools/ship/takeLplc2Population.mjs --gf --per-cell [--write | --read]`.",
-        why: "It is the like-for-like test of the per-cell population against the fly.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 85 and 86 (registered first, run once, committed unread, read once): IN PART against the fly (r/v 20, 40, 80 within their margins; r/v 10 at +7.7 ms outside), IN PART against Ache's model, CLOSER TO THE FLY THAN ACHE'S MODEL (mean |error| 6.5 ms against 12.4: the first model in the note to be), THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE (coupled theta* 43.7 at Ache's position), and IT HOLDS ACROSS POSITIONS (43.1 to 49.7 at Part 75's five). Nothing fitted: measured cells, Ache's coupling and latency. Candidates (not registered): the fastest loom (an LPLC2 population strong at r/v 10 ms, or a dynamic LC4); the jitter's source (sub-pixel cell placement; the per-cell spread is 8.8); the left side as a replication.",
+        how: "Done as registered (Part 85).",
+        why: "It was the like-for-like test of the per-cell population against the fly.",
     },
     {
         id: "fly-lplc2-subunit-model",
