@@ -16,6 +16,7 @@
 //   node brain/subShipCoTrain.mjs co [--rounds 3] [--iterations 25]   trains them in turn; reads every round's sub against every round's ship on held-out seeds
 //   node brain/subShipCoTrain.mjs co3 [--sub-iterations 60]   the second's way on its own seeds, the sub given more steps than the ship
 //   node brain/subShipCoTrain.mjs co4                         the third's way on its own seeds, the ship's K-gun on and its three numbers searched
+//   node brain/subShipCoTrain.mjs attack                      the sub from the co3 numbers, its damage to the ship counted beside its score
 //   node brain/subShipCoTrain.mjs co2 [--rounds 4]   the same with 32 training seeds and 48 held out, each side trained against every earlier one of the other's
 // Pure but for the command line. Not a registered study.
 //
@@ -95,6 +96,14 @@ export const CO2_TRAIN = Object.freeze(Array.from({ length: 32 }, (_, i) => 2101
 export const CO3_TRAIN = Object.freeze(Array.from({ length: 32 }, (_, i) => 2401 + i)), CO3_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 2501 + i)), SUB3_ITERATIONS = 60;
 // the fourth (2026-11-30, "with the K-gun in play"): the third's way (pooled, the sub given 60 steps), on its own seeds, the ship with its K-gun on and its numbers searched
 export const CO4_TRAIN = Object.freeze(Array.from({ length: 32 }, (_, i) => 2601 + i)), CO4_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 2701 + i));
+// THE ATTACKER (2026-12-01, "a trained sub that attacks as well as hides"): the third co-training's sub scores by never being sunk and never hurts the ship. This sub is
+// trained from it with the damage it does to the ship (duelOf's `dealt`, the fraction of the ship's hit points it took) counted ATTACK_WEIGHT times over beside its score,
+// against the ships the game plays (the hard ship, the default hedgehog with the K-gun, the fourth co-training's round-4 ship), on its own seeds
+export const ATTACK_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 2801 + i)), ATTACK_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 2901 + i)), ATTACK_WEIGHT = 1, ATTACK_ITERATIONS = 60;
+/** The attacker's fitness: its mean of score + ATTACK_WEIGHT x dealt, against each of `ships` (name -> theta), both fights, `seeds`. */
+export function attackFitness(subTheta, seeds, ships) { let s = 0, n = 0; const mk = () => makeSub(subTheta); for (const sh of Object.values(ships)) for (const f of ["alone", "escort"]) for (const seed of seeds) { const d = duelOf(mk, sh, f, seed); s += d.sub + ATTACK_WEIGHT * d.dealt; n++; } return s / n; }
+/** A sub's held-out record against `ships`: its mean score, the mean damage it dealt, how often it hurt the ship, how often it was sunk. */
+export function subRecord(subTheta, seeds, ships) { const mk = () => makeSub(subTheta), o = { score: 0, dealt: 0, hurt: 0, sunk: 0, n: 0 }; for (const sh of Object.values(ships)) for (const f of ["alone", "escort"]) for (const seed of seeds) { const d = duelOf(mk, sh, f, seed); o.score += d.sub; o.dealt += d.dealt; o.hurt += d.dealt > 0 ? 1 : 0; o.sunk += d.subSunk ? 1 : 0; o.n++; } o.score /= o.n; o.dealt /= o.n; return o; }
 /** The hedgehog ship trained here (brain/shipHedgehogTrained.json's theta; the gate holds them equal). */
 export const HEDGEHOG_TRAINED = Object.freeze({"pingEvery": 3.3611566704355558, "dropRadius": 41.21967688188698, "runIn": 57.613121110871695, "huntEvadeTime": 37.93197624784777, "datumLife": 24.374199564814162, "hhWindow": 19.513168540012245});
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -115,9 +124,9 @@ export const ESCORT = (seed) => D.scenario(seed, { cls: "freighter", helm: "zigz
 export function duelOf(makeSubFn, shipTheta, fight, seed) {
     const th = clampShip(shipTheta);
     if (fight === "alone") { const sc = ALONE(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...th }) }), hp = SH.SHIP_CLASSES.corvette.hp;
-        return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp, sub: r.score, subSunk: r.subFate === "sunk" }; }
+        return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp, sub: r.score, subSunk: r.subFate === "sunk", dealt: (hp - r.shipHp) / hp }; }
     const sc = ESCORT(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { escortHelm: HELM.makeHelm("hedgehog", { base: sc.escort.heading, station: sc.escort.station, ...th }) });
-    return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (400 - r.shipHp) / 400 - (r.winner === "sub" ? 1 : 0), sub: r.score, subSunk: r.subFate === "sunk" };
+    return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (400 - r.shipHp) / 400 - (r.winner === "sub" ? 1 : 0), sub: r.score, subSunk: r.subFate === "sunk", dealt: (400 - r.shipHp) / 400 };
 }
 /** The ship's fitness: the mean value to it over `subs` (name -> maker), both fights, `seeds`. */
 export function shipFitness(shipTheta, seeds, subs = SUBS) { let s = 0, n = 0; for (const mk of Object.values(subs)) for (const f of ["alone", "escort"]) for (const seed of seeds) { s += duelOf(mk, shipTheta, f, seed).ship; n++; } return s / n; }
@@ -168,6 +177,14 @@ if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.tes
         console.log(`HELD OUT ${h.seeds.join("-")}: default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}; lead ${h.lead.mean >= 0 ? "+" : ""}${h.lead.mean.toFixed(4)} (z ${Number.isFinite(h.lead.z) ? h.lead.z.toFixed(2) : "--"}, ${h.lead.n} paired duels)`);
         for (const [k, c] of Object.entries(h.cells)) console.log(`  ${k.padEnd(26)} ${c.def.toFixed(3)} -> ${c.trained.toFixed(3)}`);
         if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs ship", iterations, train: [TRAIN[0], TRAIN.at(-1)], theta: t.theta, history: t.history, holdout: h }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    } else if (mode === "attack") {
+        const { CO3_THETA } = await import("./subShipTrainedSub.mjs"), P4 = JSON.parse(fs.readFileSync(new URL("./subShipCoTrained4.json", import.meta.url), "utf8")).pairs;
+        const ships = { hard: { ...HELM.HEDGEHOG_CREDITED, kgun: true }, "default with the K-gun": SHIP_KG_DEFAULT, co4: P4.at(-1).ship }, iterations = Number(opt("iterations", ATTACK_ITERATIONS));
+        console.log(`[subShipCoTrain attack] the sub from the co3 numbers, ${iterations} steps, fitness score + ${ATTACK_WEIGHT} x damage dealt, against ${Object.keys(ships).join(", ")}, seeds ${ATTACK_TRAIN[0]}-${ATTACK_TRAIN.at(-1)}`);
+        const r = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: clampSub(CO3_THETA), fit: (th) => attackFitness(th, ATTACK_TRAIN, ships), iterations, seed: 401, log: (m) => console.log(m) }), theta = clampSub(r.theta);
+        const held = { attacker: subRecord(theta, ATTACK_HOLDOUT, ships), co3: subRecord(clampSub(CO3_THETA), ATTACK_HOLDOUT, ships), trained: subRecord(clampSub(TRAINED_THETA), ATTACK_HOLDOUT, ships) };
+        console.log(`HELD OUT (${ATTACK_HOLDOUT[0]}-${ATTACK_HOLDOUT.at(-1)}): score, damage dealt, hurt the ship, sunk`); for (const [k, v] of Object.entries(held)) console.log(`  ${k.padEnd(9)} ${v.score.toFixed(3)}  ${v.dealt.toFixed(3)}  ${v.hurt} of ${v.n}  ${v.sunk} of ${v.n}`);
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs attack", iterations, weight: ATTACK_WEIGHT, train: [ATTACK_TRAIN[0], ATTACK_TRAIN.at(-1)], holdout: [ATTACK_HOLDOUT[0], ATTACK_HOLDOUT.at(-1)], ships: Object.keys(ships), theta, fitness: r.fitness, history: r.history, held }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else if (mode === "co" || mode === "co2" || mode === "co3" || mode === "co4") {
         const two = mode !== "co", four = mode === "co4", three = mode === "co3" || four, TR = four ? CO4_TRAIN : three ? CO3_TRAIN : two ? CO2_TRAIN : CO_TRAIN, HO = four ? CO4_HOLDOUT : three ? CO3_HOLDOUT : two ? CO2_HOLDOUT : CO_HOLDOUT, rounds = Number(opt("rounds", two ? 4 : 3)), iterations = Number(opt("iterations", 25)), subIterations = Number(opt("sub-iterations", three ? SUB3_ITERATIONS : iterations));
         console.log(`[subShipCoTrain ${mode}] ${rounds} rounds of ${subIterations} steps for the sub, ${iterations} for the ship${two ? ", each against every earlier opponent" : ""}${four ? ", the ship's K-gun on" : ""}, seeds ${TR[0]}-${TR.at(-1)}; the cross table on ${HO[0]}-${HO.at(-1)}`);

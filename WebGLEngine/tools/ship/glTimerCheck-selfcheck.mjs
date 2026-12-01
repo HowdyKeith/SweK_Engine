@@ -1,0 +1,54 @@
+// WebGLEngine/tools/ship/glTimerCheck-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// Run: node tools/ship/glTimerCheck-selfcheck.mjs      (about a minute: the page at two loop counts, three ways each, on SwiftShader, small)
+//
+// THE WEBGL2 TIMER CHECK, HELD (tools/glTimerCheck.mjs and gl-timer-check.html; Keith, 2026-12-01). What the timer reads can only be judged on the rig's card; held
+// here is that the check measures what it says:
+//   1  THE VERDICT   verdictOf: the raw query right only within a factor of 2 of the CPU's stopwatch AND no more than the frame (10% slack), at EVERY n; the auto timer
+//                    agreeing only within 1.5 of the raw at every n; what it says in each case
+//   2  THE PAGE      each mode times the pass ITS way, in its own load: raw has its own query and no auto timer; auto has render/gpuTimerAuto.js with the pass named;
+//                    cpu no query, a stopwatch; every mode reports the frame interval; the pass's cost grows with n (the CPU's stopwatch, 4 against 64 steps)
+//   3  THE TOOL      on a software renderer it refuses without --allow-software (nothing written) and with it writes a report that says SOFTWARE first
+// SABOTAGE LOG: see the bottom of this file.
+"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as G from "../glTimerCheck.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+let fails = 0;
+function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
+const section = async (fn) => { try { await fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n")[1]); } };
+console.log("glTimerCheck-selfcheck -- is the WebGL2 timer right on this card\n");
+
+console.log("1. THE VERDICT");
+await section(async () => {
+    const rows = (raw, auto, cpu, frame) => [4, 64].flatMap((n, i) => [{ n, mode: "raw", passMs: raw[i], frameMs: frame[i] }, { n, mode: "auto", passMs: auto[i], frameMs: frame[i] }, { n, mode: "cpu", cpuMs: cpu[i], frameMs: frame[i] }]);
+    const good = G.verdictOf(rows([1, 10], [1.2, 11], [1.5, 12], [16.7, 16.7])), autoOff = G.verdictOf(rows([1, 10], [3, 30], [1.5, 12], [16.7, 40]));
+    const overFrame = G.verdictOf(rows([1, 30], [1, 30], [1.5, 20], [16.7, 25])), farFromCpu = G.verdictOf(rows([1, 10], [1, 10], [1.5, 25], [16.7, 40])), oneN = G.verdictOf(rows([1, 1], [1, 1], [1, 1], [16.7, 16.7]).slice(0, 3));
+    ok("!! RIGHT AND AGREEING: the raw query near the stopwatch and under the frame at every n, the auto timer near the raw", good.rawRight && good.autoAgrees && /IS RIGHT/.test(good.says) && !/NOT/.test(good.says));
+    ok("!! THE AUTO TIMER OFF (3x the raw): the raw right, the fault named as render/gpuTimerAuto.js's", autoOff.rawRight && !autoOff.autoAgrees && /gpuTimerAuto/.test(autoOff.says));
+    ok("!! THE RAW QUERY WRONG when it reads MORE THAN THE FRAME (the Intel box's sign) or more than twice the stopwatch's, at ANY n", !overFrame.rawRight && !farFromCpu.rawRight && /NOT RIGHT/.test(overFrame.says) && oneN.rawRight && oneN.per.length === 1, JSON.stringify(overFrame.per.map((p) => p.rawRight)));
+});
+
+console.log("2. THE PAGE AND 3. THE TOOL (SwiftShader)");
+await section(async () => {
+    const env = process.env.SWEK_LAUNCH_ARGS; process.env.SWEK_LAUNCH_ARGS = "--use-angle=swiftshader --enable-unsafe-swiftshader";
+    const out = path.join(os.tmpdir(), `glTimerCheck-selfcheck-${process.pid}.json`), quiet = { log: () => {} };
+    try {
+        const refused = await G.run(["--n", "4", "--seconds", "0.6", "--size", "320x200", "--out", out], quiet);
+        ok("!! WITHOUT --allow-software A SOFTWARE RUN IS REFUSED AND WRITES NOTHING", refused.code === 2 && refused.written === null && !fs.existsSync(out) && refused.report.software === true, `code ${refused.code}`);
+        const r = await G.run(["--n", "4,64", "--seconds", "1.2", "--size", "320x200", "--allow-software", "--out", out], quiet), rep = JSON.parse(fs.readFileSync(out, "utf8")); fs.unlinkSync(out);
+        const at = (n, m) => rep.rows.find((x) => x.n === n && x.mode === m);
+        ok("!! EACH MODE TIMES THE PASS ITS WAY: raw and auto a pass time, cpu a stopwatch time and no pass time; every mode a frame interval; no errors; the report SOFTWARE first",
+            r.code === 0 && rep.rows.length === 6 && [4, 64].every((n) => at(n, "raw").passMs > 0 && at(n, "auto").passMs > 0 && at(n, "cpu").cpuMs > 0 && at(n, "cpu").passMs === null && at(n, "raw").cpuMs === null && G.MODES.every((m) => at(n, m).frameMs > 0 && !at(n, m).error)) && /SOFTWARE/.test(G.tableLines(rep)[0]),
+            rep.rows.map((x) => `${x.n}/${x.mode} ${x.passMs?.toFixed?.(2) ?? "-"} ${x.cpuMs?.toFixed?.(2) ?? "-"}`).join(", "));
+        ok("!! THE PASS'S COST GROWS WITH n: the CPU's stopwatch at 64 steps over twice what it is at 4", at(64, "cpu").cpuMs > 2 * at(4, "cpu").cpuMs, `${at(4, "cpu").cpuMs.toFixed(2)} -> ${at(64, "cpu").cpuMs.toFixed(2)} ms`);
+        const src = fs.readFileSync(path.join(ENG, "gl-timer-check.html"), "utf8");
+        ok("!! THE AUTO TIMER IS LOADED ONLY IN AUTO MODE, so no two queries collide (the raw mode's is the page's only one)", /get\("mode"\) === "auto"\) document\.write\('<script src="render\/gpuTimerAuto\.js">/.test(src) && /MODE === "raw" \? gl\.getExtension\("EXT_disjoint_timer_query_webgl2"\)/.test(src));
+    } finally { if (env === undefined) delete process.env.SWEK_LAUNCH_ARGS; else process.env.SWEK_LAUNCH_ARGS = env; if (fs.existsSync(out)) fs.unlinkSync(out); }
+});
+console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
+process.exit(fails === 0 ? 0 : 1);

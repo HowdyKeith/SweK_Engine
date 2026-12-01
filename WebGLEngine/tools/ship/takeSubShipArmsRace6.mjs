@@ -18,6 +18,11 @@
 //   -0.11, z -2.12; the wary sub +0.09, z 1.44; the co3 sub 0 -- the hard ship is the better against the boats that attack); B NOT credited (co4 less co3, to the sub:
 //   under the hard ship -1.02, z -7.93; the default with the K-gun +0.31, z 1.96; the co4 ship -0.07, z -0.45).
 // REGISTERED 2026-12-01, BEFORE ANY PAIR OF EITHER FIGHT WAS FLOWN. Held by tools/ship/takeSubShipArmsRace6-selfcheck.mjs.
+//
+// READ 2026-12-01 (tools/ship/takeSubShipArmsRace6.reading.json): BOTH NOT CREDITED, as forecast; the game is unchanged.
+//   A: co4 less hard -0.064 (z -1.33). By sub: the trained sub z -2.76 (the hard ship the better against it), the wary sub z 2.31, the screen raider z -0.78, the co3
+//     sub z 1.43. The hard ship stays.
+//   B: co4 less co3 -0.182 (z -2.53, TRAILS): under the hard ship z -5.21; the default with the K-gun z 0.25; the co4 ship z 0.65. The game's "trained" sub stays the co3 sub.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

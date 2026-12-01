@@ -28,3 +28,7 @@ export const makeTrainedSub = () => makeSub(TRAINED_THETA);
 // plainly: it scores by NOT BEING SUNK; it hurt the ship it met 0 times in 128, the trained sub 12.
 export const CO3_THETA = Object.freeze({"searchSpeed":4.5,"trackSpeed":3.9589055781542086,"evadeSpeed":4.5,"fireRange":500,"aimTol":0.21142390313678383,"pingAfter":6,"echoWindow":2.174270428016167,"evadeTime":29.61691917834231,"evadeTurn":0.7832755965837241,"blindSnr":91.52389521559296,"pingEvery":18.818534103007572,"searchPing":0,"overhead":0.08649225060141227,"knuckleTime":35.18233860055611});
 export const makeCo3Sub = () => makeSub(CO3_THETA);
+// THE HIDER (2026-12-01): the first co-training's round-2 sub (brain/subShipCoTrained.json; brain/subShipCoTrain-selfcheck.mjs holds them equal) -- it keeps 200-500 m
+// off a hunting ship and is not sunk by one; two hedgehog corvettes together sink it (tools/ship/takeSubShipHider.mjs). The game's "hunt the hider, as a pair".
+export const HIDER_THETA = Object.freeze({"searchSpeed":3.927297901806163,"trackSpeed":4.5,"evadeSpeed":2.5071394324271155,"fireRange":409.5335054647572,"aimTol":0.4160845796364,"pingAfter":3,"echoWindow":3.906764152095395,"evadeTime":40,"evadeTurn":1.199556928504609,"blindSnr":99,"pingEvery":10.89531362303999,"searchPing":4.963671220136449,"overhead":0.07669499433496384,"knuckleTime":21.163669891103385});
+export const makeHider = () => makeSub(HIDER_THETA);

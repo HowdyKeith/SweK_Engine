@@ -304,7 +304,7 @@ await section(async () => {
         out.order = [...h.CAMPAIGN]; return out; });
     await p9.close();
     ok("!! THE CAMPAIGN: it starts at its first stage (sink the freighter, you the sub); a stage done moves it on, and Next mission sets up the next (survive); a stage failed stays, with try again",
-        camp.stage0 === 0 && camp.first === "freighter" && camp.set.you === "sub" && camp.goal && camp.stage1 === 1 && camp.next && camp.second === "survive" && camp.stage2 === 1 && camp.tryAgain && camp.order.at(-1) === "huntTrained" && e9.length === 0, JSON.stringify(camp));
+        camp.stage0 === 0 && camp.first === "freighter" && camp.set.you === "sub" && camp.goal && camp.stage1 === 1 && camp.next && camp.second === "survive" && camp.stage2 === 1 && camp.tryAgain && camp.order.at(-1) === "huntHider" && camp.order.at(-2) === "huntTrained" && e9.length === 0, JSON.stringify(camp));
     // accessibility: every select named by a label, captions in an aria-live region
     const pA = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
     await pA.goto(`${base}?cls=corvette&helm=hunter&sub=plain&seed=1&pause=1`); await pA.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
@@ -471,7 +471,7 @@ await section(async () => {
     await S.pg.keyboard.press("Escape"); const closed = await S.pg.evaluate(() => document.getElementById("scores").hidden);
     await S.pg.evaluate(() => localStorage.clear()); await S.pg.close();
     ok("!! THE SCORES: every best this browser keeps (and only those), by mission label, side and difficulty, today's challenges by day, the campaign's stage; Escape closes it",
-        !sc.hidden && sc.rows === "3" && /hunt the sub\s*ship\s*hard\s*0\.75/.test(sc.text) && /sink the freighter\s*sub\s*normal\s*1\.20/.test(sc.text) && /today's challenge, 2026-11-30/.test(sc.text) && /stage 3 of 6 \(break the screen\)/.test(sc.text) && !/9\.00/.test(sc.text) && closed && S.errs.length === 0, sc.text.replace(/\s+/g, " ").slice(0, 200));
+        !sc.hidden && sc.rows === "3" && /hunt the sub\s*ship\s*hard\s*0\.75/.test(sc.text) && /sink the freighter\s*sub\s*normal\s*1\.20/.test(sc.text) && /today's challenge, 2026-11-30/.test(sc.text) && /stage 3 of 7 \(break the screen\)/.test(sc.text) && !/9\.00/.test(sc.text) && closed && S.errs.length === 0, sc.text.replace(/\s+/g, " ").slice(0, 200));
     // the touch controls: the ship's K-gun and charge depth on its own buttons, none of them the sub's; SLOW and FAST for both
     const T = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1&touch=1`), shown = (pg) => pg.evaluate(() => [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden).map((b) => b.dataset.k).join(""));
     const shipKeys = await shown(T.pg); await T.pg.evaluate(() => window.__subShip.advance(2));
@@ -481,6 +481,45 @@ await section(async () => {
     const U = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1&touch=1`), subKeys = await shown(U.pg); await U.pg.close();
     ok("!! TOUCH: the ship has SLOW, FAST, the charge depth and both K-guns on buttons (K-gun starboard throws to starboard, SLOW slows it); the sub has SLOW and FAST but none of the ship's",
         ["q", "e", "r", "f", "j", "k", "h"].every((k) => shipKeys.includes(k)) && !shipKeys.includes("w") && v1 < v0 && JSON.stringify(kg) === "[1]" && ["q", "e", "w", "s"].every((k) => subKeys.includes(k)) && !["j", "k", "r", "f", "h"].some((k) => subKeys.includes(k)) && T.errs.length === 0 && U.errs.length === 0, JSON.stringify({ shipKeys, subKeys, v0, v1, kg }));
+});
+console.log("18. THE PAIR AGAINST THE HIDER, THE SHIP'S TUTORIAL, HOW A BEST WAS WON, A PHONE'S SCREEN (2026-12-01)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url, opts = {}) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, ...opts }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the pair: you a hedgehog corvette, your mate another with the K-gun 250 m astern and abeam, against the hider -- the campaign's last stage; node's duel for it
+    const A = await newPage(`${base}?mission=huntHider&seed=3&pause=1`);
+    const got = await A.pg.evaluate(() => { const h = window.__subShip, sc = h.run.sc; return { you: h.state.you, sub: h.state.sub, escorts: (sc.escorts || []).map((e) => ({ helm: e.helm, cls: e.cls, kgun: !!(e.opts && e.opts.kgun), station: e.station.map(Math.abs) })), meshes: h.escortMeshes.length, last: h.CAMPAIGN.at(-1) }; });
+    await A.pg.close();
+    const TS = await import("../../brain/subShipTrainedSub.mjs"), rec1 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipCoTrained.json"), "utf8"));
+    ok("!! HUNT THE HIDER, AS A PAIR: you the ship (a hedgehog corvette), the hider (the first co-training's round-2 sub) against you, your mate a hedgehog corvette with the K-gun 250 m astern and abeam, drawn; the campaign's last stage",
+        got.you === "ship" && got.sub === "hider" && JSON.stringify(got.escorts) === JSON.stringify([{ helm: "hedgehog", cls: "corvette", kgun: true, station: [250, 250] }]) && got.meshes === 1 && got.last === "huntHider" && JSON.stringify(TS.HIDER_THETA) === JSON.stringify(rec1.pairs[2].sub) && A.errs.length === 0, JSON.stringify(got));
+    // the ship's tutorial: its steps ticked off by the ship's own keys, in order
+    const T = await newPage(`${base}?mission=tutorialShip&pause=1`), seen = [], now = () => T.pg.evaluate(() => document.getElementById("tutor").dataset.now);
+    seen.push(await now());
+    for (const k of ["a", "e"]) { await T.pg.keyboard.down(k); await T.pg.evaluate(() => window.__subShip.advance(1)); await T.pg.keyboard.up(k); seen.push(await now()); }
+    await T.pg.keyboard.press("p"); await T.pg.evaluate(() => window.__subShip.advance(1)); seen.push(await now());
+    await T.pg.keyboard.down("f"); await T.pg.evaluate(() => window.__subShip.advance(1)); await T.pg.keyboard.up("f"); seen.push(await now());
+    for (const k of [" ", "h", "k"]) { await T.pg.keyboard.press(k); await T.pg.evaluate(() => window.__subShip.advance(9)); seen.push(await now()); }
+    const tset = await T.pg.evaluate(() => ({ you: window.__subShip.state.you, sub: window.__subShip.state.sub, title: document.getElementById("tutor").textContent.slice(0, 40), sink: window.__subShip.tutorOf([], { subFate: "sunk" }, "ship").done.includes("sink") }));
+    await T.pg.close();
+    ok("!! THE SHIP'S TUTORIAL: you the ship against the plain sub; turn, speed, ping, the charges' depth, a charge, the hedgehog and the K-gun each ticked off by its own key, in order; the last step the sub sunk",
+        tset.you === "ship" && tset.sub === "plain" && /as the ship/.test(tset.title) && tset.sink && JSON.stringify(seen) === JSON.stringify(["turn", "speed", "ping", "depth", "drop", "hedgehog", "kgun", "sink"]) && T.errs.length === 0, JSON.stringify({ seen, tset }));
+    // how a best was won: the end of a game stores it beside the best, and the scores list shows it
+    const H = await newPage(`${base}?mission=hunt&seed=2&pause=1`);
+    await H.pg.evaluate(() => localStorage.clear()); await H.pg.evaluate(() => window.__subShip.advance(500));
+    const how = await H.pg.evaluate(() => { const h = window.__subShip, r = h.run.r, k = h.bestKey(); return { stored: localStorage.getItem(k.replace("subShip.best.", "subShip.how.")), want: h.howOf(r, "ship"), sunk: r.subFate === "sunk", t: Math.round(r.ticks / 30) }; });
+    await H.pg.click("#scoresBtn"); const list = await H.pg.evaluate(() => document.getElementById("scores").textContent); await H.pg.evaluate(() => localStorage.clear()); await H.pg.close();
+    ok("!! HOW A BEST WAS WON: the end of the game stores it beside the best (the sub sunk and when, or what was left), and the scores list shows it",
+        !!how.stored && how.stored === how.want && (how.sunk ? how.stored === `sank the sub at ${how.t} s` : /got away|lost at/.test(how.stored)) && list.includes(how.stored) && H.errs.length === 0, JSON.stringify(how));
+    // a phone's screen: the touch controls shown by themselves, each a finger's size, inside the screen, none over another, nothing wider than the screen; a tap fires
+    const PHONE = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, P = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1`, PHONE);   // an iPhone 13's screen, by hand
+    const lay = await P.pg.evaluate(() => { const bs = [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden).map((b) => b.getBoundingClientRect()), W = innerWidth, Hh = innerHeight;
+        const over = bs.some((a, i) => bs.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+        return { shown: !document.getElementById("touch").hidden, n: bs.length, small: bs.filter((r) => r.width < 44 || r.height < 44).length, outside: bs.filter((r) => r.left < 0 || r.right > W || r.top < 0 || r.bottom > Hh).length, over, wide: document.documentElement.scrollWidth > W + 1, W }; });
+    const f0 = await P.pg.evaluate(() => window.__subShip.run.events.filter((e) => e.type === "fire").length);
+    await P.pg.tap('#touch button[data-k=" "]'); await P.pg.evaluate(() => window.__subShip.advance(1)); const f1 = await P.pg.evaluate(() => window.__subShip.run.events.filter((e) => e.type === "fire").length);
+    await P.pg.close();
+    ok("!! A PHONE'S SCREEN (390 x 664, touch, an iPhone 13's): the touch controls shown by themselves, every button at least 44 px, inside the screen, none over another, the page no wider than the screen; a tap on FIRE fires one torpedo",
+        lay.shown && lay.n >= 7 && lay.small === 0 && lay.outside === 0 && !lay.over && !lay.wide && f1 - f0 === 1 && P.errs.length === 0, JSON.stringify({ ...lay, fired: f1 - f0 }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

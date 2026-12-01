@@ -21,7 +21,7 @@ import * as AS from "./autopilotSub.mjs";
 import * as HELM from "./shipHelm.mjs";
 import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as ST from "./subShipTrainer.mjs";
-import { makeSub, TRAINED_THETA, CO3_THETA, BOUNDS as SUB_BOUNDS, NAMES as SUB_NAMES } from "./subShipTrainedSub.mjs";
+import { makeSub, TRAINED_THETA, CO3_THETA, HIDER_THETA, BOUNDS as SUB_BOUNDS, NAMES as SUB_NAMES } from "./subShipTrainedSub.mjs";
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 console.log("subShipCoTrain-selfcheck -- the hedgehog ship trained, and the sub and the ship trained in turn\n");
@@ -64,6 +64,8 @@ console.log("3. THE SEEDS");
     // (2026-11-30) the page's "trained" sub is the third co-training's last (tools/ship/takeSubShipArmsRace5.mjs A, credited): the constant is the record's
     const f = path.join(here, "subShipCoTrained3.json"), rec = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
     ok("!! CO3_THETA (brain/subShipTrainedSub.mjs) IS THE THIRD CO-TRAINING'S LAST SUB", !!rec && JSON.stringify(CO3_THETA) === JSON.stringify(rec.pairs.at(-1).sub));
+    const h1 = JSON.parse(fs.readFileSync(path.join(here, "subShipCoTrained.json"), "utf8"));
+    ok("!! HIDER_THETA (brain/subShipTrainedSub.mjs, the game's hider) IS THE FIRST CO-TRAINING'S ROUND-2 SUB", JSON.stringify(HIDER_THETA) === JSON.stringify(h1.pairs[2].sub));
 }
 console.log("3b. THE K-GUN'S NUMBERS (the fourth co-training)");
 {
