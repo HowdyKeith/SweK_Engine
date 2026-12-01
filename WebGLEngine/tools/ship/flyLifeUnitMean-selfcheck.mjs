@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/flyLifeUnitMean-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/flyLifeUnitMean-selfcheck.mjs      (under a minute; IT NEVER RUNS THE ROUND -- it measures an audit file of its own making, and it starts no process)
+// Run: node tools/ship/flyLifeUnitMean-selfcheck.mjs      (about a minute; IT NEVER RUNS THE ROUND -- before its verdict it measures an audit file of its own making, and it starts no process)
 //
 // THE GATE OF THE LIFE-UNIT MEAN ROUND (registered in brain/FLY_LIFE_UNIT_MEAN_WIP.md before tools/ship/flyLifeUnitMean.mjs and tools/ship/takeFlyLifeUnitMean.mjs existed): with the life
 // as the unit, is the MEAN difference in the claim's direction?
@@ -8,7 +8,11 @@
 //   1  THE ROUND'S NUMBERS      the seed, the resamples, alpha, the twelve sets in order, the audit's file by its hash; the registration says the same
 //   2  THE ARITHMETIC           the stream; the t against closed forms and the density's integral; the bootstrap's percentiles; the median, the skew, the lives that carry the mean
 //   3  THE RECORDS              an audit file made here with effects planted: what holds and what does not, the mean where the median cannot, both tests needed; the broken sets refused
-//   4  THE COMMAND              it is this round's; nothing of the round's measured, no process
+//   4  THE COMMAND              it is this round's; nothing of the round's measured before the verdict, no process
+//   5  THE VERDICT              the results file by its hash; the checks with the audit's own; each set's numbers and word, 3 of 11; the power arithmetic; the note and the backlog say it
+// VERDICT SABOTAGES (2026-12-01, after the reading): V1 the note's K3 written as DOES NOT HOLD 1 | V2 the note's power at 1,300 1 (the first draft of the note said 1,300; the arithmetic is
+//   1,168, and the note was corrected before the gate was written) | V3 the many-lives round dropped from the backlog 1 | V4 the library's alpha at 0.02 3 | V5 the results hash not the
+//   committed one 1 | V6 the verdict measures again 1 | V7 the audit's checks made to fail 2.
 // SABOTAGE LOG (2026-12-01) -- byte-safe runner, this gate alone, rows red: K1 the t on n degrees of freedom 1 | K2 the sd over n 1 | K3 the p one-sided 3 | K4 the interval's low end the
 //   1000th 1 | K5 the resample never the last life 1 | K6 the word on the t alone 1 | K7 the carry stops a life early 1 | K8 the skew without the power 2 | K9 the stream's constant 1 |
 //   K10 the seed moved 1 | K11 alpha at 0.05 2 | K12 the records not compared 1 | K13 the audit's hash not weighed 1 | K14 the command runs over a file that is there 1 | K15 C2 holds on
@@ -118,9 +122,35 @@ section(() => {
     ok("!! the command is this round's: its library, the audit's file held to its hash and the audit's checks before anything is measured, refused if the file is there, no score printed",
         /from "\.\/flyLifeUnitMean\.mjs"/.test(csrc) && /bad: A\.checkRecords\(af\.lines, ALL\)/.test(csrc) && /pre = af\.sha256 !== PM\.AUDIT_SHA256 \? \["it is not the one committed"\] : bad;/.test(csrc) &&
         /if \(fs\.existsSync\(FILE\)\) \{ console\.error\(`\$\{PM\.RESULTS\} is already there; this round runs once`\)/.test(csrc) && /PM\.measure\(af\.lines\)/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyLifeUnitMean-selfcheck.mjs");
-    ok("!! THIS GATE MEASURES NOTHING OF THE ROUND'S AND LEAVES ITS FILE AS IT WAS: measure on its made file only, the audit's committed lines never given to the library, no process",
-        [...me.matchAll(/M\.(measure|setLives|reading|checkRecords)\(([a-z]+)/g)].every((m) => ["lines", "made", "one", "v"].includes(m[2])) && !/af\.lines/.test(me.replace(/csrc\)[^\n]*/g, "")) && !/import[^;]*child_process/.test(me) && stateOf() === before);
+    const me = src("tools/ship/flyLifeUnitMean-selfcheck.mjs"), cut = me.indexOf("console.log(\"\\n5. THE VERDICT"), pre = me.slice(0, cut), post = me.slice(cut);
+    ok("!! THIS GATE MEASURES NOTHING OF THE ROUND'S BEFORE ITS VERDICT AND LEAVES ITS FILE AS IT WAS: in sections 1 to 4 the library is given its made file only, the audit's committed lines never; the verdict reads the committed records and measures nothing; no process",
+        cut > 0 && [...pre.matchAll(/M\.(measure|setLives|reading|checkRecords)\(([a-z]+)/g)].every((m) => ["lines", "made", "one", "v"].includes(m[2])) && !/af\.lines/.test(pre.replace(/csrc\)[^\n]*/g, "")) &&
+        !/M\.(measure|setLives|bootstrap|tTest)\(/.test(post) && !/import[^;]*child_process/.test(me) && stateOf() === before);
+});
+
+console.log("\n5. THE VERDICT (the results file committed unread at 7dab144bc, then read once; the round's records read here, nothing measured again but by the checks)");
+section(() => {
+    const HS = "8606b38a6b33a31c184ff86771d90b62aaeccd612b4a2bbf69730d5bd3bc3875", L = M.fileOf(fs.readFileSync(path.join(ENG, M.RESULTS))), af = M.fileOf(fs.readFileSync(path.join(ENG, A.RESULTS)));
+    const ALL = A.loadFiles((p) => fs.readFileSync(path.join(ENG, p))), R = M.reading(L.lines, af, A.checkRecords(af.lines, ALL)), e = (x) => x.toExponential(3), f = (x) => (x >= 0 ? "+" : "") + x.toFixed(4);
+    ok("!! THE RESULTS FILE IS THE ONE COMMITTED UNREAD (sha256 8606b38a...), 13 records; the checks hold with the audit's own: every record the audit file's lives as measured, to the bit", L.sha256 === HS && L.lines.length === 13 && R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const got = R.readings.flatMap((r) => r.sets.map((s) => `${r.name}${s.set || ""} ${f(s.mean)} ${s.sd.toFixed(4)} ${s.t.toFixed(2)} ${e(s.p)} [${f(s.lo)}, ${f(s.hi)}] ${f(s.median)} ${s.wt}${s.wb}`));
+    const want = ["T0 +0.3612 0.2727 18.73 8.511e-46 [+0.3131, +0.4115] +0.3050 00", "T8 +0.0235 0.1703 1.95 5.273e-2 [-0.0081, +0.0541] +0.0145 22", "H11 +0.0239 0.2340 1.45 1.497e-1 [-0.0184, +0.0668] +0.0066 22",
+        "H26 +0.0076 0.1397 0.77 4.432e-1 [-0.0175, +0.0334] +0.0050 22", "T26 +0.3789 0.2717 19.72 1.068e-48 [+0.3307, +0.4291] +0.3185 00", "Q +0.0177 0.2204 1.14 2.569e-1 [-0.0215, +0.0585] +0.0081 22",
+        "K3 -0.1096 0.2979 -5.20 4.828e-7 [-0.1634, -0.0558] -0.0724 11", "R26 +0.0111 0.0781 2.01 4.567e-2 [-0.0032, +0.0252] +0.0065 22", "C26 +0.0292 0.2563 1.61 1.085e-1 [-0.0178, +0.0750] +0.0270 22",
+        "L -0.0062 0.0921 -0.96 3.388e-1 [-0.0242, +0.0095] +0.0007 22", "C2A +0.0526 0.2759 2.69 7.666e-3 [+0.0031, +0.1031] +0.0431 00", "C2B +0.0467 0.2682 2.46 1.465e-2 [-0.0017, +0.0953] +0.0478 22"];
+    ok("!! 3 OF 11 HOLD, T0, T26 AND K3, THE SAME THREE THE SIGN TEST LET THROUGH; the t and the interval agree on every set; C2 holds on A and not on B: the table the note prints",
+        J(got) === J(want) && J(R.held) === J(["T0", "T26", "K3"]), got.filter((g, i) => g !== want[i]).join(" || "));
+    const sds = R.readings.flatMap((r) => r.sets.map((s) => s.sd)), z995 = 2.5758293035489004, z80 = 0.8416212335729143, need = ((z995 + z80) * 0.25 / 0.025) ** 2;
+    ok("!! described: one life's difference has sd 0.08 to 0.30; a mean on 200 lives is known to about 0.018; a gain of 0.025 at sd 0.25 needs about 1,200 lives at alpha 0.01 four times in five",
+        Math.min(...sds) > 0.078 && Math.max(...sds) < 0.298 && Math.abs(0.25 / Math.sqrt(200) - 0.0177) < 1e-4 && Math.round(need) === 1168);
+    const note = src("brain/FLY_LIFE_UNIT_MEAN_WIP.md").replace(/\s+/g, " "), back = src("brain/BACKLOG_2026-11-12_BRAIN_PROJECTS.md");
+    ok("!! the note's section 7 says it: the file and its hash, the checks, the table, 3 of 11, the expectations, the spread, what it does not say; the mean row DONE and the many-lives round OPEN",
+        /## 7\. The result \(the whole results file committed unread at 7dab144bc, then read once\)/.test(note) && /sha256 8606b38a6b33a31c/.test(note) &&
+        ["| T0 | BETTER | +0.3612 | 0.2727 | 18.73 | 8.511e-46 | [+0.3131, +0.4115] | +0.3050 | **MEAN HOLDS** |", "| K3 | WORSE | -0.1096 | 0.2979 | -5.20 | 4.828e-7 | [-0.1634, -0.0558] | -0.0724 | **MEAN HOLDS** |",
+         "| C26 | BETTER | +0.0292 | 0.2563 | 1.61 | 0.109 | [-0.0178, +0.0750] | +0.0270 | DOES NOT HOLD |", "| C2 on B | BETTER | +0.0467 | 0.2682 | 2.46 | 1.465e-2 | [-0.0017, +0.0953] | +0.0478 | CANNOT on B: **DOES NOT HOLD** |"].every((r) => note.includes(r)) &&
+        /\*\*3 OF THE 11 HOLD: T0, T26 AND K3 -- THE SAME THREE THE SIGN TEST LET THROUGH\.\*\*/.test(note) && /\*\*The expectations, about 6 of 11, did not come\*\*/.test(note) &&
+        /\*\*one life's difference has a standard deviation of about 0\.25\*\*/.test(note) && /would need about 1,200 fresh lives/.test(note) &&
+        /\| `fly-life-unit-mean` \|[^\n]*DONE 2026-12-01 \(section 7\): 3 OF 11 HOLD/.test(back) && /\| `fly-gain-many-lives` \|[^\n]*OPEN 2026-12-01/.test(back));
 });
 
 console.log(`\nflyLifeUnitMean-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
