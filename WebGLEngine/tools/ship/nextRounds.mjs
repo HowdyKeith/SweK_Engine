@@ -3181,10 +3181,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-swap-medians",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 103), not yet run",
-        what: "The left's lower threshold is not its field (Part 98), calibration (Part 100) or jitter (Part 101): its median shape or its cells' variation and placement remain.",
-        how: "As registered in Part 103: each side's cells keep their deviations from their own medians with the other side's (mirrored) medians put in; the five-position populations' own theta*; the gap 7.97. `--gf --per-cell --swap-medians [--side L]`.",
-        why: "It tells the median shape from the cells' variation and placement as the sides' difference.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 103 and 105 (registered first; run once each side, committed unread at 69ff8107a, read once): THEY DO NOT. With the left's per-layer medians the right population's theta* median went 47.15 to 46.16 (0.98 down); with the right's, the left's went 39.18 to 38.71 (0.47 down, away); the gap is 7.97, and a quarter of it is 1.99. Not the reading: the right moved down at four of five positions (2.2 on average); the left both ways; 6 left values taken to 0. The sides' difference is not in the median shapes: the cells' variation about them, their placement, or the reconstruction remain. Was: the left's lower threshold is not its field (Part 98), calibration (Part 100) or jitter (Part 101).",
+        how: "Done as registered (Part 103).",
+        why: "It ruled the median shape out as the sides' difference; the placement exchanged, or the variation removed, would tell the two that remain.",
     },
     {
         id: "fly-lc4-table-s1",

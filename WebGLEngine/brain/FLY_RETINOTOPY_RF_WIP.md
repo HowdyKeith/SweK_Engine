@@ -4087,3 +4087,51 @@ Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the suppleme
 **The code, after this commit.**
 - **`tools/vonReyn2017TableS1.py`** (read-only; the supplement given by path from outside this repository) reads the table from the supplement's text layer. It writes `brain/vonReyn2017TableS1.json`: the 25 numbers, the supplement's sha256 and the citation. A number missing or found twice stops it.
 - **`tools/ship/takeLplc2Population.mjs --gf --per-cell --table-s1 [--write | --read]`** writes `brain/lplc2PopulationGfTableS1.json` once. It is committed unread, then read once.
+
+## Part 105. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD, RESULT OF PART 103 (2026-12-01; `brain/lplc2PopulationSwapRight.json` and `...Left.json`, each run once, committed unread at `69ff8107a`, then read ONCE together): **THEY DO NOT** -- the sides' median shapes do not carry the difference
+
+**Before the runs:** the code was sabotaged (N1 to N15, every one red by name). Both sides ran detached beside Part 102's grids, and were committed unread together. Part 104 was registered, built and sabotaged while they ran. The read came after the harness had finished, so the command read was the committed code.
+
+**THE EXCHANGED POPULATIONS (the populations' own theta\*, at the five positions from Part 85 and 89's placement to Ache's position):**
+
+| population | f 1 | f 2 | f 3 | f 4 | f 5 | median |
+|---|---|---|---|---|---|---|
+| right cells, their own medians (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right cells, **the left's medians** | 48.98 | 46.16 | 42.43 | 42.05 | 47.53 | **46.16** |
+| left cells, their own medians (Part 91) | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left cells, **the right's medians** | 34.52 | 38.71 | 41.47 | 38.61 | 42.59 | **38.71** |
+
+- **Coupled theta\*** (Ache's linear LC4), reported:
+  - the right with the left's medians: 47.60, 45.22, 41.55, 41.13, 45.57;
+  - the left with the right's: 41.51, 37.57, 39.59, 39.45, 41.42.
+- **Values taken to 0:** 1 on the right and 6 on the left. These are cells whose own deviation plus the other side's median fell under 0.
+- **The gap is 7.97.**
+  - The right moved 0.98 down; it needed 3.99 to carry, and anything from 1.99 was IN PART.
+  - The left moved 0.47 DOWN, away from the right.
+
+**THE READING (fixed first): THEY DO NOT.** Each side moved less than a quarter of the gap toward the other: the right by 0.98, the left by -0.47.
+
+**Against the expectation (written first):** "CARRY THE DIFFERENCE", about 35 %: NO. "IN PART", about 40 %: NO. "THEY DO NOT", about 25 %: YES.
+
+**Read off the printed numbers, NOT the reading:**
+- **The right with the left's medians moved down at four of its five positions,** by 4.36, 2.28, 2.15 and 2.64, and up 0.38 at the fifth: 2.21 down on average.
+- **The left with the right's medians moved both ways:** down 8.44 and 2.45, up 2.13, 2.29 and 4.10; 0.47 down on average.
+- So the left's medians lower the right's population a little, by about a quarter of the gap. The right's medians do not raise the left's at all.
+
+**What it says.**
+- **The sides' difference in the population's size threshold (8 degrees) is not in the per-layer median shapes** (each arm's offset and radius).
+- With Part 98 (the inhibitory field), Part 100 (the calibration) and Part 101 (position jitter) also ruled out, what is left is:
+  - the left cells' **variation about their medians**;
+  - their **placement** on the eye (where the cells sit and how densely, from the left's calibration and the eye map);
+  - the left's reconstruction itself.
+- The exchange changes single positions by up to 8 degrees (left, f 1), yet the medians barely move. Which cells sit near the loom matters more at one position than the side's typical shape does.
+
+**What it would not say.**
+- Which arm matters: all four were exchanged together.
+- That the medians do not matter at all: the right moved 2.2 on average.
+- Whether the left's 6 values taken to 0 damped its move: the exchange is not exact where a left cell's arm is much smaller than the right's median.
+- The fly's own asymmetry.
+
+**What it leaves (candidates, not registered):**
+- **The placement exchanged:** each side's cells placed at the other side's mirrored positions, shapes kept. This separates the placement from the cells' variation.
+- **The variation removed:** every cell given its own side's medians, each side's placement kept. If the gap survives, the placement carries it.
