@@ -3739,3 +3739,67 @@ Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and 
 - the left side.
 
 **The code, after the figure is read.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-sigmoid [--write | --read]` writes `brain/lplc2PopulationGfSigmoidLc4.json` once, committed unread, then read once.
+
+## Part 97. VON REYN'S SATURATING LC4, RESULT OF PART 96 (2026-12-01; `brain/lplc2PopulationGfSigmoidLc4.json`, run once, committed unread at `5a5fd1664`, then read ONCE): **THE FASTEST LOOM COMES WITHIN ITS MARGIN**, **AS THE FLY**, IN PART against Ache's model, **CLOSER TO THE FLY THAN ACHE'S MODEL** (4.3 ms against 12.4)
+
+**Before the run:**
+- The sigmoid was read off Figure 7F's drawing first and committed before any coupling (`c3571cf08`): 104 centre points from 296 to 8,982 degrees/s, the largest residual 0.024 mV.
+
+| C11 | C12 | C13 | C14 |
+|---|---|---|---|
+| -0.644 mV | 2.539 mV | 490 degrees/s | -0.00285 s/degree |
+
+- The flat top is 1.90 mV. The drawing's black curve begins at about 296 degrees/s; below that only the coloured traces are drawn.
+- The code was sabotaged with Parts 93 to 95's: 31 mutants, every one red by name; two rows were tightened first.
+- **A gate went red and was pushed:** the commit carrying this code (`e01ba09c0`) left assertionShape red. A row's name slot held `hasF && hasR ? ...`. The push was not gated on that run's exit. It was fixed and re-gated before this run (`e72e42d58`).
+
+**THE TERM, AS USED:** s_v = 0.196, so the term equals Ache's C1 dtheta/dt at the r/v 40 ms run's largest angular velocity; the delay is Ache's 19 ms. **The population IS Part 85's at Ache's position, frame for frame.**
+
+**THE READINGS (fixed first):**
+1. **THE FASTEST LOOM COMES WITHIN ITS MARGIN.** The r/v 10 ms coupled peak is at **-1.3 ms**, against the fly's -2.0 (0.12 of its margin). It was +7.7 in every coupling before.
+2. **Against the fly: AS THE FLY.** Every r/v is within its margin. **It is the first "AS THE FLY" in this note.**
+3. **Against Ache's model: IN PART** (r/v 20 at 1.18 of its margin; the others within).
+4. **CLOSER TO THE FLY THAN ACHE'S MODEL:** the mean |error| is **4.3 ms**, against Ache's model's 12.4 (Part 86's 6.5).
+
+| r/v | coupled, von Reyn's LC4 | Part 86 (Ache's linear LC4) | THE FLY | margin | coupled - fly / margin | Ache's model |
+|---|---|---|---|---|---|---|
+| 10 ms | **-1.3 ms** (2.05 mV) | +7.7 | -2.0 | 6.0 | +0.12 | -2.3 |
+| 20 ms | -22.6 ms (2.67 mV) | -21.6 | -17.8 | 6.0 | -0.80 | -29.6 |
+| 40 ms | -70.2 ms (2.71 mV) | -71.2 | -64.1 | 13.8 | -0.44 | -81.2 |
+| 80 ms | -168.4 ms (2.39 mV) | -168.4 | -163.0 | 33.6 | -0.16 | -183.4 |
+
+- **Reported:**
+  - the coupled peaks fit a = -2.400, R^2 0.9996: **theta\* 45.2** (the fly's 46.3);
+  - **Ache's own model with this LC4 term** in place of his: peaks -6.3, -29.6, -80.2 and -183.4 ms, mean |error| 13.1, against the fly IN PART (r/v 20 at 1.97 margins). The sigmoid helps the connectome population, not Ache's fitted size term.
+
+**Against the expectation (written first):**
+- Reading 1, about 40: YES.
+- "AS THE FLY", about 25: YES. "IN PART", about 60: NO.
+- "CLOSER", about 55: YES.
+- The expectation's doubt (the weak LPLC2 term might not hold the peak early) did not come true.
+  - With LC4's term flat from about 26 ms before contact, the population's own term (strongest then) sets the peak at -1.3.
+  - With Ache's linear term, the LC4 term kept rising to the disc's stop and set it at +7.7.
+
+**What it says.**
+- **With each LPLC2 cell's measured sub-fields, the connectome-placed population, Ache's measured latency and von Reyn's saturating LC4, the modelled Giant Fiber's peak times are the fly's at every r/v tested, within the fly's own margins.** Nothing in the coupling was fitted to the fly.
+  - The cells are measured.
+  - The LC4 sigmoid's shape is von Reyn's, read off his figure.
+  - Its scale is set at r/v 40 ms to Ache's linear term there, as Part 77 set it.
+- **The fastest loom's lateness was LC4's linear form.** Parts 79 and 90 had cleared LC4's placement and LPLC2's speed tuning. Von Reyn's own description, a velocity threshold that saturates, is what moves it.
+- **Weighed honestly:**
+  - **one side.** The left per-cell population did not replicate the right with Ache's linear LC4 (Part 91), and the left with the sigmoid is not tested.
+  - **One loom position.** Part 92: a population's theta\* at one position carries 5 to 7 degrees of position dependence. Part 95's grid is running.
+  - **The sigmoid is read off a figure,** not von Reyn's Table S1. Its delay is Ache's 19 ms, not von Reyn's d2.
+  - **This round follows a chain of reads** (Parts 79, 86, 90). The fly's 46.3 was found after a read; the fly's peak times were not.
+
+**What it would not say.**
+- That von Reyn's sigmoid is LC4's own response (it is LC4's contribution to the Giant Fiber, by subtraction);
+- the left side;
+- other positions;
+- the Giant Fiber's spike (the model is its sub-threshold potential).
+
+**What it leaves.**
+- Part 92's fourth candidate is DONE.
+- **Candidates, not registered:**
+  - **The sigmoid with the left per-cell population** (Part 89's), and over Part 95's grid on both sides: is AS THE FLY the model's, or the right side's at one position?
+  - **Von Reyn's Table S1,** if Keith can supply the supplement: the constants and d2 as published, in place of the figure's reading.

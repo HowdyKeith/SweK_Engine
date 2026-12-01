@@ -3167,10 +3167,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lc4-sigmoid",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 96); Figure 7F not yet read",
-        what: "von Reyn 2017 (Keith's copy): LC4's contribution to the Giant Fiber is a sigmoid of angular velocity (equation 7, Figure 7F), a threshold that saturates, not Ache's linear term. Its constants are in Table S1 (the supplement, not supplied).",
-        how: "As registered in Part 96: tools/vonReyn2017Fig7F.py reads the fitted curve off Figure 7F's drawing and fits equation 7; the term, scaled to Ache's at r/v 40, in place of Ache's LC4 term beside the right per-cell population; the fastest loom's reading. `--gf --per-cell --lc4-sigmoid`.",
-        why: "Every coupling holds the fastest loom late; LPLC2 is cleared (Part 90) and LC4's placement too (Part 79): LC4's saturation is what is left.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 96 and 97 (registered first; the sigmoid read off von Reyn 2017's Figure 7F and committed first, c3571cf08; run once, committed unread, read once): THE FASTEST LOOM COMES WITHIN ITS MARGIN (-1.3 ms against the fly's -2.0; +7.7 in every coupling before), AS THE FLY (every r/v within its margin: 0.12, 0.80, 0.44, 0.16 -- the note's first), CLOSER TO THE FLY THAN ACHE'S MODEL (4.3 ms against 12.4). The right per-cell population at Ache's position with von Reyn's saturating LC4 (scaled to Ache's term at r/v 40, Ache's 19 ms delay); coupled theta* 45.2 (the fly 46.3). Ache's own model with the same term: 13.1 ms, IN PART. One side, one position: candidates (not registered) the sigmoid on the left and over Part 95's grid; von Reyn's Table S1 if supplied.",
+        how: "Done as registered (Part 96).",
+        why: "Every coupling held the fastest loom late; LC4's saturation was what was left, and it moves it.",
     },
     {
         id: "fly-lplc2-subunit-model",
