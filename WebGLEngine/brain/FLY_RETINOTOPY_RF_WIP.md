@@ -3902,3 +3902,45 @@ Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and 
 **What it would not say.** A fit other than these two; the left with von Reyn's LC4 (not run).
 
 **What it leaves.** Part 93 is DONE. Part 95's grids are running.
+
+## Part 101. THE SIZE THRESHOLD AS A DISTRIBUTION OVER LOOM POSITIONS, RESULT OF PART 95 (2026-12-01; `brain/lplc2PopulationGfGridRight.json` and `...Left.json`, each run once, committed unread at `c1749125c`, then read ONCE together): the right **AT THE FLY'S SIZE** and **CLOSER** as distributions; the left **IT DOES NOT** and **NOT CLOSER**; **THE SIDES DO NOT AGREE**
+
+**Before the runs:** the code was sabotaged with Parts 93, 94 and 96's (31 mutants, every one red by name). Both grids ran detached (about four hours on shared cores). Parts 97 to 100 were read while they ran. They use Ache's linear LC4 term, as registered.
+
+**THE DISTRIBUTIONS (25 loom positions each, every 5 degrees about Ache's position):**
+
+| side | coupled theta\*: 10th, median, 90th | positions within 5 of 46.3 | mean \|error\|: 10th, median, 90th | positions closer than 12.4 | at Ache's position |
+|---|---|---|---|---|---|
+| right | 37.6, **43.7**, 49.6 | 18 of 25 | 5.6, **8.0**, 21.1 ms | 20 of 25 | 43.7, 6.5 ms |
+| left | 35.4, **37.9**, 42.8 | 8 of 25 | 7.9, **17.3**, 23.3 ms | 6 of 25 | 39.3, 13.0 ms |
+
+- The extremes: right 34.0 (azimuth 40, elevation 11) to 49.7 (60, 16); left 33.9 (-60, 1) to 47.4 (-55, 21).
+- The population's own theta\*, median: right 45.4, left 39.0.
+- At every position on both sides, the fastest loom's coupled peak is after contact (the linear LC4 term).
+
+**THE READINGS (fixed first):**
+- **The right: AT THE FLY'S SIZE AS A DISTRIBUTION** (median 43.7) and **CLOSER AS A DISTRIBUTION** (median mean |error| 8.0 ms).
+- **The left: IT DOES NOT** (median 37.9) and **NOT CLOSER** (17.3 ms).
+- **THE SIDES: THEY DO NOT AGREE.** The medians are 5.8 apart.
+
+**Against the expectation (written first):**
+- Right "AT THE FLY'S SIZE", about 60: YES. Right "CLOSER", about 45: YES.
+- Left, about 30 and 20: NO and NO.
+- "THE SIDES AGREE", about 40: NO.
+
+**What it says.**
+- **On the right, Part 86 holds as a distribution, not only at one position.** Over a 20 x 20 degree patch of loom positions, the right per-cell population's Giant Fiber is closer to the fly than Ache's model at 20 of 25 positions, and within 5 degrees of the fly's size at 18.
+- **On the left it does not:** 6 of 25 and 8 of 25.
+- **The sides differ by about 6 degrees of size threshold over the whole patch.** It is not position jitter (the grid averages over it), not the left's inhibitory field (Part 98), and not its calibration (Part 100).
+  - It is in the left cells as measured: less lopsided, smaller sub-fields (Part 91), or in the left's reconstruction or mapping.
+  - Or the fly is not left-right symmetric where it matters: the fly's values are the right Giant Fiber's.
+- **The position dependence within a side spans about 12 to 16 degrees of theta\*** (right 34.0 to 49.7). It is larger than Part 75's path showed (6.6), and not smooth.
+
+**What it would not say.** Positions beyond the patch; the grids with von Reyn's LC4 (Part 97's right-side result at one position is not yet tested over the patch); one Giant Fiber seeing both eyes.
+
+**What it leaves.**
+- Parts 93 to 96 (Keith's 1 to 4) are DONE.
+- **Candidates, not registered:**
+  - **The grids with von Reyn's LC4,** both sides: is Part 97's AS THE FLY the right's over the patch, and does the sigmoid narrow the sides' gap?
+  - **What in the left cells lowers their threshold:** each side with the other side's per-layer medians, or the left's lopsidedness mirrored onto the right's cells, as a check.
+  - Von Reyn's Table S1, if the supplement can be supplied.

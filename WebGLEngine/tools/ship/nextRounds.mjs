@@ -3160,10 +3160,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-grid",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 95), not yet run",
-        what: "Part 92: a population's theta* at one loom position carries 5 to 7 degrees of position dependence.",
-        how: "As registered in Part 95: each side's per-cell population at 25 loom positions every 5 degrees about Ache's position (mirrored on the left), Part 85's coupling; the medians' readings. `--gf --per-cell --grid [--side L --eyemap <json>]`.",
-        why: "It reads the size threshold as a distribution, not a value.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 95 and 101 (registered first, each side run once, committed unread, read once together): with Ache's linear LC4, the right per-cell Giant Fiber is AT THE FLY'S SIZE AS A DISTRIBUTION (median coupled theta* 43.7, 18 of 25 positions within 5 of 46.3) and CLOSER AS A DISTRIBUTION (median 8.0 ms, 20 of 25 under 12.4); the left IT DOES NOT (37.9, 8 of 25) and NOT CLOSER (17.3 ms, 6 of 25); THE SIDES DO NOT AGREE (5.8 apart). Part 86 holds over the patch on the right; the left's gap is not jitter, field or calibration. Candidates (not registered): the grids with von Reyn's LC4; what in the left cells lowers their threshold.",
+        how: "Done as registered (Part 95).",
+        why: "It read the size threshold as a distribution, not a value.",
     },
     {
         id: "fly-lc4-sigmoid",
