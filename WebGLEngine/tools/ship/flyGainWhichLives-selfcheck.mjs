@@ -14,6 +14,8 @@
 //   unpaired 5 | W4 Welch's df pooled 1 | W5 the difference's bootstrap set 2 first 1 | W6 the fit's columns swapped 2 | W7 Q3 at a third 1 | W8 Q1 falls on one set 1 | W9 the stream at
 //   the many-lives seed 2 | W10 an expectation moved 1 | W11 the command skips the many-lives checks 1 | W12 the many-lives hash unchecked 1 | W13 the t's p one-sided 3. Before the log:
 //   a Q3 check that read no word of the library's (now q3WordOf, tested at the edge), and a set-order slip in bootDiff the gate could not see (now a reference written here).
+// VERDICT SABOTAGES (2026-12-01) -- the same runner, rows red: V1 the gain from the odd draws 6 | V2 the results file a bit off 3 | V3 the note's wrong expectation unsaid 1 | V4 the
+//   results read before the verdict 1 | V5 the many-lives round's own check moved 2 | V6 Q3 at a twentieth 2.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
