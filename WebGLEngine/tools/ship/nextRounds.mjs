@@ -3139,10 +3139,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-left-replication",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 89); its data not yet fetched",
-        what: "Part 86: the right per-cell population through the Giant Fiber is closer to the fly than Ache's model. The left cells are an independent set.",
-        how: "As registered in Part 89: fetch the left LPLC2 cells' lobula-plate sites (Part 65's tool, --side L), measure each through Part 48's left fit, the per-cell left population at five positions to Ache's mirrored, Part 85's coupling and readings, and THE LEFT REPLICATES THE RIGHT.",
-        why: "It is the replication of the note's best result on cells it has never used.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 89 and 91 (registered first; the left sites fetched and committed first, 755be593; run once, committed unread, read once): THE LEFT DOES NOT REPLICATE THE RIGHT. The left per-cell population through the Giant Fiber at Ache's position mirrored: IN PART against the fly (r/v 20, 40, 80 within their margins, r/v 10 late, as the right), NOT CLOSER (13.0 ms against Ache's 12.4; the right's 6.5), IT DOES NOT behave at the fly's size (coupled theta* 39.3), IT DOES NOT hold across positions. The left's sub-fields are less lopsided in azimuth, reversed in elevation and smaller. Part 86 stands as read; its weight is one side of two. Candidates (not registered): the left's own LPi field; the left calibration's DRA runner-up as a sensitivity check; both sides as one bilateral population.",
+        how: "Done as registered (Part 89).",
+        why: "It was the replication of the note's best result on cells it had never used.",
     },
     {
         id: "fly-lplc2-subunit-model",

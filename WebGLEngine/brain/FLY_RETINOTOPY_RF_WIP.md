@@ -3490,3 +3490,83 @@ Keith, 2026-12-01: "lets do all 3" (the third). Part 86 found the right per-cell
 - **Candidates, not registered:**
   - **A dynamic LC4,** once von Reyn et al. 2017 (Neuron 94:1190, PMID 28641115; not in PubMed Central) can be read. Keith's copy is the way.
   - **The detectors' slow end:** the high-pass constant against the fly's rising tuning at r/v 160 and 320 ms, before any round uses slower looms.
+
+## Part 91. THE LEFT SIDE AS A REPLICATION, RESULT OF PART 89 (2026-12-01; `brain/lplc2PopulationGfPerCellLeft.json`, run once, committed unread at `781943b76`, then read ONCE): **IN PART** against the fly, **NOT CLOSER** (13.0 ms against Ache's 12.4), **IT DOES NOT** behave at the fly's size (39.3), and **THE LEFT DOES NOT REPLICATE THE RIGHT**
+
+**Before the run:**
+- The left cells' sites were fetched first and committed before any measurement (`755be5933`: 94 cells, 69,721 sites, every one placed), with their PROVENANCE entry. The orrery recorded them in a 2026-12-01 belt record (`eda445cc1`; sabotage B7 2 red by name).
+- The code was sabotaged: 11 mutants, every one red by name; Part 52's refit row was held to its own wording.
+- At the run, the left fit recomputed from Zhao's map was Part 48's (R0S + (-19, -19)).
+- Part 87's result (Part 90) was read before this run; Part 88's check was running.
+
+**THE LEFT GEOMETRY:** 94 cells, 368 layers with at least 30 sites.
+
+| layer | left offset (right) | left RMS (right) | left median east, north | left arm (right's) |
+|---|---|---|---|---|
+| 1 | 10.4 (12.3) | 10.0 (9.8) | -10.3, -0.4 | -x (+x) |
+| 2 | 9.5 (8.5) | 10.3 (11.2) | +9.0, -0.8 | +x (-x) |
+| 3 | 7.0 (6.7) | 9.0 (10.1) | -0.4, +6.2 | +y (+y) |
+| 4 | 8.9 (6.3) | 9.6 (11.9) | -0.6, -8.4 | -y (-y) |
+
+- **The arms come out mirrored, as they should:** layer 1 (front-to-back) points to -x on the left eye.
+- The lopsidedness differs:
+  - the azimuth pair is less uneven than the right's (10.4 and 9.5, against 12.3 and 8.5);
+  - the elevation pair is reversed (layer 4 out further than layer 3);
+  - the left radii are smaller (12.7 to 14.6, against 13.8 to 16.8).
+
+**THE POSITIONS:**
+
+| fraction | the loom | counted | the population's theta\* | coupled theta\* (the right's, Part 86) |
+|---|---|---|---|---|
+| 0 | -62.3, 8.2 | 92 | 43.0 | 41.5 (49.7) |
+| 0.25 | -59.3, 8.9 | 89 | 36.6 | 37.5 (47.1) |
+| 0.5 | -56.2, 9.6 | 88 | 39.2 | 37.9 (43.1) |
+| 0.75 | -53.1, 10.3 | 87 | 41.1 | 41.8 (43.2) |
+| 1 (Ache's mirrored) | -50.0, 11.0 | 86 | 38.5 | **39.3** (43.7) |
+
+**THE READINGS (fixed first), at Ache's position mirrored:**
+1. **Against the fly: IN PART.** r/v 20, 40 and 80 are within their margins (0.80, 0.80 and 0.79 of them); r/v 10 is outside (1.62), as on the right.
+2. **Against Ache's model: IN PART** (r/v 10 at exactly twice its margin, r/v 20 at 1.18).
+3. **Closer: NOT CLOSER.** The mean |error| is **13.0 ms** against Ache's model's 12.4 (the right's 6.5).
+4. **The fly's size: IT DOES NOT.** The coupled theta\* is 39.3, 7.0 under 46.3.
+5. **Across positions: IT DOES NOT.** Only fractions 0 and 0.75 (41.5, 41.8) are within 5 of 46.3.
+6. **THE REPLICATION: IT DOES NOT.**
+
+| r/v | left coupled | THE FLY | margin | left - fly / margin | right (Part 86) |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.98 mV) | -2.0 | 6.0 | +1.62 | +7.7 |
+| 20 ms | -22.6 ms (2.52 mV) | -17.8 | 6.0 | -0.80 | -21.6 |
+| 40 ms | -75.2 ms (2.67 mV) | -64.1 | 13.8 | -0.80 | -71.2 |
+| 80 ms | -189.4 ms (2.39 mV) | -163.0 | 33.6 | -0.79 | -168.4 |
+
+**Against the expectation (written first):**
+- "CLOSER", about 45: NO, by 0.6 ms.
+- "BEHAVES AT THE FLY'S SIZE", about 55: NO.
+- "HOLDS ACROSS POSITIONS", about 35: NO.
+- "REPLICATES", about 35: NO.
+
+**What it says.**
+- **Part 86's result does not replicate on the left.**
+  - The left per-cell population, measured and coupled the same way, puts the three slower looms within the fly's margins, as the right does.
+  - But it peaks earlier at r/v 40 and 80 (4 and 21 ms earlier than the right), and its size threshold sits about 39 against the right's 44 and the fly's 46.
+  - Its mean |error| (13.0) is Ache's (12.4), not better.
+- **So "closer to the fly than Ache's model" is the right side's, not yet the fly's.** Part 86 stands as read. Its weight is now one side of two.
+- **Why the sides differ is not tested.** Seen after the read:
+  - the left cells' sub-fields are less lopsided in azimuth, reversed in elevation, and smaller;
+  - Part 75 found lopsidedness and size move theta\*;
+  - the left fit is the weaker calibration (Part 49: its DRA runner-up 0.23 columns behind);
+  - the left's inhibitory field is the right's median, not its own;
+  - the fly's values are the right Giant Fiber's, with the loom on the right.
+  - Any of these, or the populations' own position jitter (6.4 degrees over the left's five positions), could carry the difference.
+
+**What it would not say.**
+- That the fly is asymmetric, or that the right result was luck;
+- the left's own LPi field;
+- the fastest loom (Parts 79 and 90).
+
+**What it leaves.**
+- Part 86's third candidate is DONE, and it qualifies Part 86.
+- **Candidates, not registered:**
+  - The left's own inhibitory field (its LPi partners, Part 67's rule).
+  - The left calibration's ambiguity: the left population with the DRA runner-up fit, as a sensitivity check.
+  - Both sides together, as one bilateral population (the fly's Giant Fiber pair sees both eyes).
