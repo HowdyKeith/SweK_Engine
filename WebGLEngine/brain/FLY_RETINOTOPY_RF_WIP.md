@@ -4318,3 +4318,58 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
 - Any coupled reading against the fly: the reading is the populations' own theta\*.
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --median-cells [--side L] [--write | --read]` writes `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each once; one read of both.
+
+## Part 109. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2), RESULT OF PART 108 (2026-12-01; `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each run once, committed unread at `6b013a14b`, then read ONCE together): **BOTH CARRY IT** -- the placement carries about three quarters of the gap (5.93 of 7.97), 0.05 short of the PLACEMENT line
+
+**Before the runs:**
+- The code was sabotaged: M1 to M17, every one red by name. Part 103's N14 was re-anchored and is red.
+- Both sides ran detached, about ten minutes, and were committed unread together.
+
+**THE LIKE-FOR-LIKE CHECK: PASSED.**
+- The right's five median-cell populations ARE Part 80's per-arm populations, frame for frame.
+- The left's counted cells at each position ARE Part 91's.
+
+**THE POPULATIONS' OWN THETA\* (fractions 0, 0.25, 0.5, 0.75, 1 of the way to Ache's position):**
+
+| population | 0 | 0.25 | 0.5 | 0.75 | 1 | median |
+|---|---|---|---|---|---|---|
+| right, each cell its own shape (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right, **every cell the right's median cell** | 41.13 | 41.26 | 41.40 | 39.19 | 39.07 | **41.13** |
+| left, each cell its own shape (Part 91) | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left, **every cell the left's median cell** | 36.87 | 35.20 | 32.73 | 32.77 | 37.19 | **35.20** |
+
+- **Counted:** right 87, 86, 85, 84, 83; left 92, 89, 88, 87, 86. The left counts 3 to 5 more cells at every position.
+- **Coupled theta\*** (Ache's linear LC4), reported: right 39.55, 39.62, 39.70, 37.80, 37.66; left 35.63, 35.76, 37.50, 33.62, 35.89.
+
+**THE GAP:** 7.97 with each cell's own shape; **5.93 with the median cells.**
+- Removing the variation lowers the right by 6.02 and the left by 3.98.
+- The PLACEMENT line was 3/4 of 7.97 = 5.98: the gap with median cells misses it by 0.05. The VARIATION line was 1.99.
+
+**THE READING (fixed first): BOTH CARRY IT.** It is 0.05 degrees from "THE PLACEMENT CARRIES THE GAP", and stands as read.
+
+**Against the expectation (written first):**
+- "THE VARIATION CARRIES THE GAP", about 45 %: NO.
+- "BOTH", about 35 %: YES.
+- "THE PLACEMENT", about 20 %: NO, by 0.05.
+- The reason given was half right. The left's variation does lift it less than the right's (4.0 against 6.0), but far from enough to make the variation the main carrier.
+
+**What it says.**
+- **The placement carries about three quarters of the gap between the sides; the cells' variation the other quarter.**
+  - With every cell its side's median cell, the sides still differ by 5.93 degrees of theta\*.
+  - The variation adds 6.0 on the right and 4.0 on the left; that 2.0 difference is its share.
+- **With Part 105, "placement" here is where the cells sit and how many are counted, not the median shape.**
+  - It comes from each side's calibration and the eye map, or from the left eye's real layout.
+  - The left counts 3 to 5 more cells about the same loom.
+- **It is not the runner-up calibration** (Part 100), which moved the left less than 5 and rotated its layers. It is the left's placement under its best fit.
+
+**What it would not say.**
+- Which aspect of the placement: density, spacing, or where the cells sit relative to the loom.
+- Whether the left's placement is the eye's or the calibration's.
+- The reconstruction's part.
+- Anything against the fly: the reading is the populations' own theta\*.
+
+**What it leaves (candidates, not registered):**
+- **The placement exchanged** (the handoff's round 2, needed now that this reads BOTH): each side's cells, own shapes kept, at the other side's mirrored positions, paired by a rule fixed at registration.
+  - It should move each side by about 6 toward the other if the placement carries three quarters.
+- **A reported check of the two placements about Ache's position** (cheap, no loom): the counted cells' angular spacing (nearest-neighbour), density by distance from the loom, and the calibrated column spacing on each side.
+  - It says what in the placement differs, before any exchange is built.

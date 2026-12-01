@@ -3195,10 +3195,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-variation-removed",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 108), not yet run",
-        what: "Part 105: the sides' median shapes do not carry the 7.97 gap in the five-position populations' own theta* (right 47.15, left 39.18). The cells' variation about their medians, or their placement, remain. Part 80 already holds the right's median-cell population on the same path (median 41.1).",
-        how: "As registered in Part 108: every counted cell its side's median cell (Part 70's rule, Part 68's field), each side's own placement and five positions; the right checked against Part 80's per-arm populations frame for frame, the left's counted against Part 91's; PLACEMENT iff the median-cell gap is at least 3/4 of 7.97, VARIATION iff at most 1/4, else BOTH. `--gf --per-cell --median-cells [--side L]`.",
-        why: "It tells the cells' variation from their placement as what lowers the left's threshold.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 108 and 109 (registered first; run once each side, committed unread at 6b013a14b, read once; the right IS Part 80's per-arm populations frame for frame, the left's counted ARE Part 91's). BOTH CARRY IT: with every cell its side's median cell the five-position medians are right 41.13 and left 35.20, a gap of 5.93 against 7.97 with each cell's own shape -- 0.05 short of the PLACEMENT line (5.98). The placement carries about three quarters of the gap; the variation (6.0 on the right, 4.0 on the left) the rest. The left counts 3 to 5 more cells at every position. Was: Part 105 ruled out the median shapes.",
+        how: "Done as registered (Part 108).",
+        why: "It put most of the sides' difference in the placement; the placement exchanged, or a check of the two placements, would say what in it.",
     },
     {
         id: "fly-lplc2-subunit-model",
