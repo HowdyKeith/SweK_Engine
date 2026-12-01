@@ -75,6 +75,7 @@ const TOOLS = {
     denoiseLayers: () => import("../denoiseLayers.mjs"),
     lightingCost: () => import("../lightingCost.mjs"),
     glTimerCheck: () => import("../glTimerCheck.mjs"),   // 2026-12-01: is the WebGL2 timer right on this card (gl-timer-check.html, one pass of known cost, timed three ways)
+    takeSubShipPair: () => import("./takeSubShipPair.mjs"),   // 2026-12-01: the pair study, registered: the hard ship alone against the hard ship with a mate
     takeSubShipArmsRace6: () => import("./takeSubShipArmsRace6.mjs"),   // 2026-12-01: the sixth sub-against-ship study, registered: the K-gun co-training's ship and sub against the game's
     takeSubShipHider: () => import("./takeSubShipHider.mjs"),   // 2026-11-30: the hider study, registered: one hedgehog escort against a pair of them
     takeSubShipKgun: () => import("./takeSubShipKgun.mjs"),   // 2026-11-30: the K-gun study, registered: on against off, on the credited and the default hedgehog ship
