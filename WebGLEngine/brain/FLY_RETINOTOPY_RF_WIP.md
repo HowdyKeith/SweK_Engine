@@ -3830,3 +3830,34 @@ Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and 
 **What it would not say.** The territory's half-disc shape; LPi types outside Part 67's set; the left with von Reyn's LC4 (not run).
 
 **What it leaves.** Part 93's (b), the runner-up calibration, is running.
+
+## Part 99. BOTH SIDES' CELLS AS ONE POPULATION, RESULT OF PART 94 (2026-12-01; `brain/lplc2PopulationGfPooled.json`, run once, committed unread at `9951dda67`, then read ONCE): IN PART against the fly, **CLOSER TO THE FLY THAN ACHE'S MODEL** (10.0 ms), **AT THE FLY'S SIZE** (41.5), and **IT DOES NOT** hold across positions (41.2 at one position)
+
+**Before the run:** the code was sabotaged with Parts 93, 95 and 96's (31 mutants, every one red by name). Parts 96 and 93 (a)'s results (Parts 97 and 98) were read while this ran. It uses Ache's linear LC4 term, as registered.
+
+| fraction | the loom | counted (left among them) | the population's theta\* | coupled theta\* | the right's (Part 86) | the left's (Part 91) |
+|---|---|---|---|---|---|---|
+| 0 | 62.0, 4.6 | 175 (88) | 49.4 | **45.4** | 49.7 | 41.5 |
+| 0.25 | 59.0, 6.2 | 174 (88) | 44.9 | **43.3** | 47.1 | 37.5 |
+| 0.5 | 56.0, 7.8 | 172 (87) | 42.7 | **41.2** | 43.1 | 37.9 |
+| 0.75 | 53.0, 9.4 | 171 (87) | 45.4 | **42.2** | 43.2 | 41.8 |
+| 1 (Ache's) | 50.0, 11.0 | 169 (86) | 42.7 | **41.5** | 43.7 | 39.3 |
+
+**THE READINGS (fixed first), at Ache's position:**
+1. **Against the fly: IN PART.** r/v 20, 40 and 80 are within their margins (0.80, 0.73, 0.46); r/v 10 is outside (1.62), the linear LC4 term's +7.7 again.
+2. **Against Ache's model: IN PART.**
+3. **CLOSER TO THE FLY THAN ACHE'S MODEL:** the mean |error| is 10.0 ms against 12.4 (the right alone 6.5, the left alone 13.0).
+4. **AT THE FLY'S SIZE:** the coupled theta\* is 41.5, 4.8 under 46.3, within the band by 0.2.
+5. **ACROSS POSITIONS: IT DOES NOT.** At fraction 0.5 it is 41.2, 5.1 under.
+
+**Against the expectation (written first):** "CLOSER", about 40: YES. "AT THE FLY'S SIZE", about 50: YES, at the edge. "ACROSS POSITIONS", about 30: NO, at the edge.
+
+**What it says.**
+- **Pooled, the two sides' measured cells sit between the two sides**, nearer the right: coupled theta\* 41 to 45 against the right's 43 to 50 and the left's 37 to 42.
+- **The pooled population is closer to the fly than Ache's model,** without the right side alone, but it is held at two band edges either way (0.2 inside at Ache's position, 0.1 outside at another). So the readings say less than their words: the pool is about 4 to 5 degrees under the fly's 46.3 on this path.
+- **With Ache's linear LC4 term the fastest loom stays late (+7.7),** as in every linear coupling.
+- **Part 97's von Reyn sigmoid was not part of this round.** The pool with it is not tested.
+
+**What it would not say.** That one Giant Fiber sees both eyes (it does not; Part 94's correction); the fly's asymmetry; the pool with von Reyn's LC4.
+
+**What it leaves.** Part 93 (b) and Part 95's grids are running.

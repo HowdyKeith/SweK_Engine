@@ -3153,10 +3153,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-pooled",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 94), not yet run",
-        what: "Both sides' measured cells pooled by mirror symmetry as samples of one LPLC2 population (each Giant Fiber takes its own side's cells: a correction to the summary after Part 92).",
-        how: "As registered in Part 94: the right cells and the left cells mirrored, at Part 75's positions, Part 85's coupling and readings. `tools/ship/takeLplc2Population.mjs --gf --per-cell --pooled [--write | --read]`.",
-        why: "It asks what the measured cells do as one sample when the two sides disagree.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 94 and 99 (registered first, run once, committed unread, read once): the two sides' measured cells pooled by mirror symmetry (about 170 counted, half left), with Ache's linear LC4: IN PART against the fly (r/v 10 late), CLOSER TO THE FLY THAN ACHE'S MODEL (10.0 ms against 12.4), AT THE FLY'S SIZE at Ache's position (41.5, 0.2 inside the band), IT DOES NOT hold across positions (41.2 at fraction 0.5, 0.1 outside). The pool sits between the sides, nearer the right: about 4 to 5 degrees under the fly. Not tested: the pool with von Reyn's LC4 (Part 97).",
+        how: "Done as registered (Part 94).",
+        why: "It asked what the measured cells do as one sample when the two sides disagree.",
     },
     {
         id: "fly-lplc2-grid",
