@@ -11,6 +11,7 @@
 //   3  THE ARITHMETIC           Kolmogorov's Q, the one- and two-sample D, least squares; each on data whose answer is known
 //   4  THE RECORDS              the gate's own two sets (seeds spread over 2^32, and 1 to 1,200) and a many-lives file made here, effects planted; the broken sets refused
 //   5  THE COMMAND              it is this round's; before the verdict this gate draws none of the round's lives and reads no score
+//   6  THE VERDICT              the committed records, as read in the note's section 7, measured again from the lives and the many-lives file to the bit
 // SABOTAGE LOG (2026-12-01) -- byte-safe runner, this gate alone, rows red: S1 the draws one late 4 | S2 the salted stream unsalted 1 | S3 Kolmogorov's Q one term 1 | S4 Stephens'
 //   correction dropped 1 | S5 the one-sample D one side 0, A FINDING: every sample's largest gap was on the kept side; now square roots of uniforms too, re-run 1 | S6 the two-sample n
 //   summed 2 | S7 R squared about zero 0, A FINDING: R squared was checked only on an exact fit, where it is 1 whatever the spread; now 1 - SSR/SST on a noisy fit, re-run 1 | S8 Q1 on one
@@ -23,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import * as L from "./flyLifeSetsExchangeable.mjs";
 import * as M from "./flyLifeUnitMean.mjs";
 import * as PG from "./flyGainManyLives.mjs";
+import * as A from "./flyAuditLifeUnit.mjs";
 import { CompassEnv } from "../../brain/rl/compassEnv.mjs";
 import { HomeEnv } from "../../brain/rl/homeEnv.mjs";
 import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
@@ -132,5 +134,19 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_LIFE_SETS_EXCHANGEABLE_WIP.md section 7): the only draws of the round's lives and reads of the round's scores are below this line
+console.log("\n6. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = L.fileOf(fs.readFileSync(path.join(ENG, L.RESULTS))), MF = L.fileOf(fs.readFileSync(path.join(ENG, L.MANY)));
+    ok("!! the round's file is the one committed unread and read once: 6 records", RF.sha256 === "3295bfb6c891da560fc22c87ace720328b0215f913048c859bf967181430f53d" && RF.lines.length === 6, RF.sha256.slice(0, 16));
+    const ALL = A.loadFiles((p) => fs.readFileSync(path.join(ENG, p))), AF = PG.fileOf(fs.readFileSync(path.join(ENG, A.RESULTS))), R = L.reading(RF.lines, MF, PG.checkRecords(MF.lines, ALL, AF), PG.SETS), LL = L.readingLines(R);
+    ok("!! the checks hold on it: the many-lives file passes its round's checks; every record is the round's lives and that file measured again here, to the bit", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["", "Q1 each set's first five draws against the uniform (KS D, p; mean)", "  set 1: u1 D 0.0161 p 9.14e-1 mean 0.498 | u2 D 0.0202 p 7.07e-1 mean 0.503 | u3 D 0.0497 p 5.12e-3 mean 0.472 | u4 D 0.0259 p 3.93e-1 mean 0.508 | u5 D 0.0205 p 6.91e-1 mean 0.509 -> CANNOT BE TOLD", "         the salted stream (described): v1 D 0.0184 p 8.10e-1 | v2 D 0.0180 p 8.27e-1 | v3 D 0.0518 p 3.03e-3 | v4 D 0.0254 p 4.15e-1 -> CANNOT BE TOLD", "  set 2: u1 D 0.0243 p 4.74e-1 mean 0.489 | u2 D 0.0196 p 7.39e-1 mean 0.499 | u3 D 0.0171 p 8.71e-1 mean 0.501 | u4 D 0.0163 p 9.05e-1 mean 0.504 | u5 D 0.0132 p 9.85e-1 mean 0.498 -> CANNOT BE TOLD", "         the salted stream (described): v1 D 0.0210 p 6.62e-1 | v2 D 0.0161 p 9.13e-1 | v3 D 0.0173 p 8.62e-1 | v4 D 0.0158 p 9.23e-1 -> CANNOT BE TOLD", "  Q1 -> CANNOT BE TOLD", "", "Q2 SET_1 against SET_2, each draw (two-sample KS D, p)", "  u1 D 0.0275 p 7.49e-1 | u2 D 0.0308 p 6.12e-1 | u3 D 0.0617 p 1.99e-2 | u4 D 0.0242 p 8.71e-1 | u5 D 0.0275 p 7.49e-1", "  the salted stream (described): v1 D 0.0200 p 9.69e-1 | v2 D 0.0283 p 7.15e-1 | v3 D 0.0617 p 1.99e-2 | v4 D 0.0292 p 6.81e-1 -> CANNOT BE TOLD", "  Q2 -> CANNOT BE TOLD", "", "Q3 own home on the first draws and a set-2 indicator, 2,400 lives", "  C26: gap unadjusted -0.0384, adjusted -0.0374; R squared 0.0064 (without the indicator 0.0019) -> DO NOT ACCOUNT FOR IT", "  C2 (described): gap unadjusted -0.0448, adjusted -0.0436; R squared 0.0089 (without the indicator 0.0028) -> DO NOT ACCOUNT FOR IT", "  Q3 -> DO NOT ACCOUNT FOR IT"];
+    ok("!! THE READING IS THE NOTE'S: Q1 CANNOT BE TOLD on either set, Q2 CANNOT BE TOLD, Q3 THE FIRST DRAWS DO NOT ACCOUNT FOR THE GAP", J(LL.slice(1)) === J(want) && R.q1word === 1 && R.q1.every((x) => x.word === 1) && R.q2.word === 1 && R.q3[0].word === 1,
+        J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_LIFE_SETS_EXCHANGEABLE_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the words, the expectations wrong", /## 7\. The result/.test(note) && note.includes("sha256 3295bfb6c891da560fc22c87ace720328b0215f913048c859bf967181430f53d") &&
+        /\*\*Q1: CANNOT BE TOLD\. Q2: CANNOT BE TOLD\. Q3: THE FIRST DRAWS DO NOT ACCOUNT FOR THE GAP\*\*/.test(note) && /\*\*Against the expectations: all three were wrong\.\*\*/.test(note));
+});
+
 console.log(`\nflyLifeSetsExchangeable-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
