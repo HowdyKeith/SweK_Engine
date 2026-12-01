@@ -824,8 +824,8 @@ export const COMMIT_BELT_DRIFT_20261130 = Object.freeze({
 });
 
 /**
- * 2026-12-01 -- ONE BODY GAINED ONE COMMIT: male-cns, 755be593 (Part 89 of brain/FLY_RETINOTOPY_RF_WIP.md: lplc2-lop-subfields-left.json, its PROVENANCE entry, and
- * tools/maleCnsLplc2Subfields.py's --side L), in front of what it had. Read off git on a FULL clone. A new record rather than 2026-11-30's taken again in place: that record's
+ * 2026-12-01 -- ONE BODY GAINED TWO COMMITS: male-cns, 85112bc2 (Part 93: lplc2-lpi-inputs-left.json, its PROVENANCE entry, and tools/maleCnsLplc2LpiInputs.py's --side L) and
+ * 755be593 (Part 89 of brain/FLY_RETINOTOPY_RF_WIP.md: lplc2-lop-subfields-left.json, its PROVENANCE entry, and tools/maleCnsLplc2Subfields.py's --side L), in front of what it had. Read off git on a FULL clone. A new record rather than 2026-11-30's taken again in place: that record's
  * own row pins it to what was measured that day, and it should keep doing so. Everything else is 2026-11-30's object.
  */
 export const COMMIT_BELT_DRIFT_20261201 = Object.freeze({
@@ -833,7 +833,7 @@ export const COMMIT_BELT_DRIFT_20261201 = Object.freeze({
     at: "2026-12-01",
     arrivedSince4475: Object.freeze({
         ...COMMIT_BELT_DRIFT_20261130.arrivedSince4475,
-        "male-cns": Object.freeze({ now: Object.freeze(["755be593", ...COMMIT_BELT_DRIFT_20261130.arrivedSince4475["male-cns"].now]),
-            why: COMMIT_BELT_DRIFT_20261130.arrivedSince4475["male-cns"].why + "; 2026-12-01 then added lplc2-lop-subfields-left.json and its PROVENANCE entry (Part 89's data: the left LPLC2 cells' lobula-plate sites; 755be593)" }),
+        "male-cns": Object.freeze({ now: Object.freeze(["85112bc2", "755be593", ...COMMIT_BELT_DRIFT_20261130.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_20261130.arrivedSince4475["male-cns"].why + "; 2026-12-01 then added lplc2-lop-subfields-left.json and its PROVENANCE entry (Part 89's data: the left LPLC2 cells' lobula-plate sites; 755be593), and lplc2-lpi-inputs-left.json and its PROVENANCE entry (Part 93's data: the left LPLC2 cells' LPi inputs; 85112bc2)" }),
     }),
 });

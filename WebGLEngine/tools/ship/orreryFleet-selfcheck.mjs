@@ -545,11 +545,12 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         const O = F.COMMIT_BELT_DRIFT_20261130, N = F.COMMIT_BELT_DRIFT_20261201;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
         const mc = N.arrivedSince4475["male-cns"].now, oc = O.arrivedSince4475["male-cns"].now;
-        ok("!! the 2026-12-01 belt record is 2026-11-30's with ONE arrived body changed (male-cns: 755be593, the left LPLC2 sub-fields and their provenance, in front of every commit it had, in order)",
-           changed.join(",") === "male-cns" && N.at === "2026-12-01" && N.bodiesNow === O.bodiesNow && N.movedSince4475 === O.movedSince4475 && mc[0] === "755be593" && mc.slice(1).join() === oc.join() && Object.isFrozen(N),
+        ok("!! the 2026-12-01 belt record is 2026-11-30's with ONE arrived body changed (male-cns: 85112bc2, the left LPi inputs and their provenance, and 755be593, the left LPLC2 sub-fields and their provenance, in front of every commit it had, in order)",
+           changed.join(",") === "male-cns" && N.at === "2026-12-01" && N.bodiesNow === O.bodiesNow && N.movedSince4475 === O.movedSince4475 && mc.slice(0, 2).join() === "85112bc2,755be593" && mc.slice(2).join() === oc.join() && Object.isFrozen(N),
            `arrived ${changed.join(", ")}; male-cns ${oc.length} -> ${mc.length} commits`);
         // SABOTAGED 2026-12-01 (full clone), on a backup copy of world/orreryFleet.mjs and restored: B7 755be593 left out -> 2 red by name (BY HASH, this row; run before the re-bake,
         // whose stale-size row was red already: the importers had grown since 2026-11-30's bake and no pre-push run had reached this gate).
+        // 2026-12-01 (Part 93's left LPi inputs): B8 85112bc2 left out -> 2 red by name (BY HASH, this row); restored.
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's
     // entry renamed -> 3 red by name (BY HASH, the v4936 belt row, and THE WHOLE FLEET, santon2025 unaccounted). Restored, sha256 identical.
