@@ -74,6 +74,7 @@ const TOOLS = {
     denoiseKernelRound: () => import("../denoiseKernelRound.mjs"),
     denoiseLayers: () => import("../denoiseLayers.mjs"),
     lightingCost: () => import("../lightingCost.mjs"),
+    takeSubShipArmsRace6: () => import("./takeSubShipArmsRace6.mjs"),   // 2026-12-01: the sixth sub-against-ship study, registered: the K-gun co-training's ship and sub against the game's
     takeSubShipHider: () => import("./takeSubShipHider.mjs"),   // 2026-11-30: the hider study, registered: one hedgehog escort against a pair of them
     takeSubShipKgun: () => import("./takeSubShipKgun.mjs"),   // 2026-11-30: the K-gun study, registered: on against off, on the credited and the default hedgehog ship
     takeSubShipArmsRace5: () => import("./takeSubShipArmsRace5.mjs"),   // 2026-11-30: the fifth sub-against-ship study, registered: the third co-training's sub against the trained and the wary sub
