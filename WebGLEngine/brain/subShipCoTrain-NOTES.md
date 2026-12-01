@@ -75,4 +75,11 @@ WHAT CAME BACK (2026-11-29; neither run is registered, so neither is a credited 
     the trained    -0.695  0.186    94             229
   THE FIRST SUB TO DO BETTER THAN THE TRAINED SUB ON BOTH COUNTS: it hurt the ship more often (137 against 94) and was sunk less (159 against 229). It is still sunk
   six times as often as the co3 sub, which never attacks -- an attacker that survives better, not one that attacks and hides. Held out, not registered.
+
+THE MATE TRAINED (2026-12-01, brain/subShipMateTrained.json; node brain/subShipCoTrain.mjs mate): the lead fixed (the hard ship), the mate's place and its hunter's
+  six numbers searched, 40 steps on seeds 3201-3216, against the hider, the co3 sub, the trained sub, the screen raider, the wary sub and the attacker.
+  HELD OUT (3301-3348, 288 duels): the trained mate less the default +0.123, z 3.08; every sub's lead above 0 (z 0.72 to 2.14: the co3 sub +0.240, the hider +0.161,
+  the wary sub +0.128, the screen raider +0.103, the trained sub +0.056, the attacker +0.049).
+  The mate it found: 133 m ASTERN and 400 m ABEAM (the edge of its bound: further out may do better), pinging every 4.9 s (6), running in from 19 m (60), keeping a
+  datum 19 s (40), evading 4 s (30), the hedgehog's window 6 m (20). Wide out on the sub's side, pinging often and forgetting fast. Held out, not registered.
 ```
