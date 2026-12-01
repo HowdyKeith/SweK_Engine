@@ -2671,3 +2671,51 @@ Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 66 found the 
   - **The lopsided cell through the Giant Fiber at Ache's position,** against the fly's peak times (Part 69's population, coupling and readings, with this cell). Part 71 named it for the case where this round moved the size, and it did.
   - Which arm moves it: each arm's measured values put in one at a time (a reported check, as Part 63's).
   - Per-cell geometry (each cell its own measured sub-fields, not the medians).
+
+## Part 73. THE LOPSIDED CELL THROUGH THE GIANT FIBER, AGAINST THE FLY, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do the next round". Parts 71 and 72 both named it. Part 72 found the measured lopsidedness raises the centred population's theta\* from 36.9 to 41.1. The fly's 46.3 is a Giant Fiber number, so the lopsided cell is now compared with the fly as Part 69 compared the isotropic built cell: through the Giant Fiber, at the position the fly saw, against the fly's own peak times.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 72, in particular:
+  - Part 71: the isotropic built cell at Ache's position (the population's theta\* 39.2; the coupled peaks +7.7, -29.6, -85.2, -200.4 ms; the mean |error| 20.0 ms; the coupled theta\* 37.7);
+  - Part 72: the per-arm cell centred (theta\* 41.1, up 4.2 from 36.9; the pair-averaged 38.7);
+  - Part 60: Part 41's cell through the same coupling (15.3 ms, coupled theta\* 39.6).
+- **Not seen:** the lopsided cell at Ache's position, and its coupling.
+- **This round follows a read:** it is run because Part 72 moved the size. Said here so it is weighed that way.
+
+**THE CELL (fixed now): Part 70's per-arm cell, unchanged.**
+- Each arm its layer's committed median offset and sqrt(2) x RMS radius (`brain/lplc2PopulationGeometryRun.json`: +x layer 1, -x layer 2, +y layer 3, -y layer 4), by Part 70's rule.
+- Part 68's committed radially opposing field (46.9 degrees).
+- The values are computed from the committed runs, not typed. The gate checks they are the cell Part 70's run used.
+- Only the per-arm cell is run: not the pair-averaged variant.
+
+**THE POPULATION (fixed now): Part 69's.** The right cells at their calibrated angles, on the frame about a loom at azimuth 50 and elevation 11, counted within 75 degrees; Part 42's four looms.
+
+**THE GIANT FIBER (fixed now): Part 59's coupling, as in Part 69.**
+- V_GF = W_LPLC2 s P(t - 19 ms) + Ache's other components, weights and smoothing;
+- s makes this population's r/v 40 ms peak Ache's C2;
+- the delay is Ache's measured d1.
+
+**THE READINGS (fixed now): Part 57's three, unchanged.**
+1. Against the fly (max(5 ms, |t_fly| / 5) + 1 ms, with the committed Figure 4B values): "AS THE FLY", "NOT AS THE FLY" (two or more beyond twice) or "IN PART".
+2. Against Ache's model (Part 44's).
+3. "CLOSER TO THE FLY THAN ACHE'S MODEL" or "NOT CLOSER", by the mean |error|.
+- **Reported, not read:**
+  - the population's own theta\* here (against Part 71's 39.2 for the isotropic built cell);
+  - each coupled peak against Part 71's;
+  - the mean |error| against Part 71's 20.0 and Part 60's 15.3;
+  - the four coupled peaks' fitted theta\* (Part 58's after-the-read method) against the fly's 46.3.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 3 %. The fastest loom's coupled peak has sat at +7.7 ms in Parts 58, 60 and 71 (LC4's velocity term sets it), 9.7 ms from the fly's against a margin of 6.0. "IN PART", about 80 %. "NOT AS THE FLY", about 17 %.
+- Against Ache's model: "IN PART", about 80 % (the same fastest loom, at twice its margin in Parts 60 and 71).
+- "CLOSER", about 45 %. If the lopsidedness lifts the population's theta\* at Ache's position by about the 4.2 it did centred (to about 43), the coupled peaks at the slow looms move later, toward the fly.
+
+**What it would not say.**
+- Part 71's list: LPi sites as receptive fields; the window; the fly's spread; elevation 11 as Ache's; Ache's fitted components; the delay as the LC4 path's latency.
+- Part 72's list: the sub-fields' shapes (still discs); per-cell variation (the medians); the territory's half-disc shape; one side.
+- **The arms keep the frame's axes** (east and north about the loom's centre), not each cell's own local axes, as every placement since Part 50.
+- The fly's 46.3 was found after a read (Part 58).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --lopsided [--write | --read]`: the population run and the coupling, to `brain/lplc2PopulationGfAcheLopsided.json`, once, committed unread, then read once.

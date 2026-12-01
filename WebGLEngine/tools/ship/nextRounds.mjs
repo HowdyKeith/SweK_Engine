@@ -3075,6 +3075,13 @@ export const NEXT_ROUNDS = [
         why: "It was the last of Part 66's measured geometry not yet in the cell.",
     },
     {
+        id: "fly-lplc2-lopsided-gf",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 73), not yet run",
+        what: "Part 72 found the measured lopsidedness raises the centred population's theta* from 36.9 to 41.1. The fly's 46.3 is a Giant Fiber number; Part 71 compared the isotropic built cell with the fly through the Giant Fiber (IN PART, NOT CLOSER, 20.0 ms).",
+        how: "As registered in Part 73: Part 70's per-arm cell at Ache's position (azimuth 50, elevation 11), Part 59's delayed coupling, Part 57's three readings. `tools/ship/takeLplc2Population.mjs --gf --ache --lopsided [--write | --read]`, run once, committed unread, read once (Part 74).",
+        why: "It is the like-for-like test of whether the lopsided cell brings the modelled Giant Fiber toward the fly.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",
