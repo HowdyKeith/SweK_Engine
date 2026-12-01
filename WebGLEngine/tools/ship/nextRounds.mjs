@@ -3061,6 +3061,20 @@ export const NEXT_ROUNDS = [
         why: "Part 64 found the territory the second-strongest knob on theta*.",
     },
     {
+        id: "fly-lplc2-built-gf",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 69 and 71 (registered first, run once, committed unread, read once): IN PART against the fly, IN PART against Ache's model, NOT CLOSER. The connectome-built cell (offset 8.3, radius 15.1, field 46.9) at Ache's position through Part 59's delayed coupling peaks at +7.7, -29.6, -85.2, -200.4 ms (the fly -2.0, -17.8, -64.1, -163.0): every r/v outside its margin, none beyond twice (r/v 20 at 1.97). Mean |error| 20.0 ms against Ache's model's 12.4 and Part 60's 15.3; the population's theta* 39.2 at Ache's position (Part 41's cell 41.3), the coupled peaks' 37.7 (the fly 46.3). Measuring the cell from the connectome widens the gap to the fly a little; it does not close it.",
+        how: "Done as registered (Part 69).",
+        why: "The fly's 46.3 is a Giant Fiber number, so the connectome-built population was compared with it through the Giant Fiber.",
+    },
+    {
+        id: "fly-lplc2-lopsided",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 70), not yet run",
+        what: "Part 66 found the LPLC2 sub-fields lopsided: the azimuth pair (layers 1 and 2) 12.3 and 8.5 degrees out, the elevation pair (layers 3 and 4) 6.7 and 6.3, RMS 9.8 to 11.9. Part 41's cell has four identical round sub-fields.",
+        how: "As registered in Part 70: each arm its own layer's committed median offset and sqrt 2 x RMS radius, Part 68's field, Part 50's centred population and Part 42's looms; readings Part 42's, THE LOPSIDEDNESS MOVES THE SIZE iff theta* is more than 2 from 36.9, and against the fly's 46.3 within 5. `tools/ship/takeLplc2Population.mjs --calibrated --lopsided [--write | --read]`, run once, committed unread, read once (Part 72).",
+        why: "It is the last of Part 66's measured geometry not yet in the cell.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",
