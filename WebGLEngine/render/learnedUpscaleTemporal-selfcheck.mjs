@@ -37,6 +37,11 @@
 // SECTION 196 (round 87's verdict rows, sabotaged in the committed files and the registration, each restored byte-identical): W1 H87a's
 //   count typed 15, W2 the test's cache hits typed 0, W4 a U_TH grade nudged, W5 the candidate typed 2, W10 section 196 entering U_TQ for
 //   the Intel, W11 it calling P2 held, W13 it dropping the cache -> 1 red each; W3 a U_TQ grade nudged -> 2 red.
+// ROUND 89 (section 197), against this gate and denoiseScenes-selfcheck, each restored byte-identical: R1 H2 of U0 against B1, R2 H2 of
+//   U under "u0", R3 the paired d reversed, R4 the paired count of U higher, R5 round 89's C1 at 22, R6 its H2 its B1, R9 temporalRound(89)
+//   round 87's, R10 the training not refusing a test-only round, R11 the test not passing h2, R12 the bad-h2 refusal dropped -> 1 red each;
+//   R7 its R seeds onto round 87's and R8 its seeds not reserved -> 2 red each. The command row was red on its first run from my own regex
+//   ([^}]* stopped at the message's ${RD.round}); the regex was fixed, not the command.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -341,6 +346,33 @@ console.log("\n6c. ROUND 87 (section 195): U_TQ -- U_TH's NETWORK AT A QUARTER O
         S87.T1.seeds.slice(0, 12).every((x, i) => x === 95000 + i && S87.T1.families[i] === "R") && S87.T1.seeds.slice(12).every((x, i) => x === 96000 + i && S87.T1.families[12 + i] === "C") &&
         S87.T1.seeds.every((x) => D.isDatasetSeed(x) && !prev.has(x)) && ["image", "sppIn", "sppRef", "sppRefTest", "c1Min", "minGain", "seeds", "train", "test", "baseline"].every((key) => R87[key] === R84[key]) &&
         R87.net === "render/upscale-net-r87.json" && R87.results === "render/denoise-results-upscale-temporal-r87.json" && LT.temporalRound(87) === R87);
+}
+
+console.log("\n6d. ROUND 89 (section 197): U_TQ AND U_TH, EACH AGAINST Bt, ON THE SAME SCENES -- A TEST ONLY");
+{
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C", "R"]), seeds: Object.freeze([990956, 990957, 990958]) }) });
+    const Uq = T.makeUpscalerT(41, "quarter"), U0 = T.makeUpscalerT(42, "half"), Uc = T.makeUpscalerT(43, "quarter"); Uq.layers[3].b[0] = 0.15; U0.layers[3].b[1] = -0.1; Uc.layers[3].b[2] = 0.3;
+    const o2 = { ...o, sppRef: 8, round: 89, c1Min: 0 };
+    const a = LT.runTemporalTest({ splits: miniT, net, U: Uq, Uc2: Uc, U0, h2: "u0", ...o2 }), b = LT.runTemporalTest({ splits: miniT, net, U: Uq, Uc2: Uc, U0, ...o2 }), Tb = a.tables, H = a.verdict.hypotheses, P = a.secondary.paired;
+    const mean = (x) => x.reduce((s2, v) => s2 + v, 0) / x.length, dU = effects(Tb.U0, Tb.U);
+    ok("!! with h2 \"u0\" H2 is U0 (U_TH) against Bt and H1 stays U against Bt; without it H2 is U against B1 as before; the arms' grades are the same either way",
+        same(H.H2.d, effects(Tb.bt, Tb.U0)) && same(H.H1.d, effects(Tb.bt, Tb.U)) && same(b.verdict.hypotheses.H2.d, effects(b.tables.b1, b.tables.U)) && same(Tb.U, b.tables.U) && same(Tb.U0, b.tables.U0) && same(Tb.bt, b.tables.bt));
+    ok("!! the paired description re-derives: U's mean d against U0, how often U is lower, and the one-sided sign-flip p each way",
+        P.meanD === mean(dU) && P.uLower === Tb.U.filter((v, i) => v < Tb.U0[i]).length && P.pULower === signFlipUpper(dU) && P.pU0Lower === signFlipUpper(effects(Tb.U, Tb.U0)) && !("paired" in LT.runTemporalTest({ splits: miniT, net, U: Uq, Uc2: Uc, ...o2 }).secondary));
+    let e1 = null, e2 = null; try { LT.runTemporalTest({ splits: miniT, net, U: Uq, Uc2: Uc, h2: "u0", ...o2 }); } catch (e) { e1 = e.message; } try { LT.runTemporalTest({ splits: miniT, net, U: Uq, Uc2: Uc, U0, h2: "bt", ...o2 }); } catch (e) { e2 = e.message; }
+    ok("  an H2 of U0 with no U0, or an H2 that is neither, is refused", /and no U0/.test(e1 || "") && /H2 is "b1", or "u0"/.test(e2 || ""));
+    const R89 = LT.ROUND_UPSCALE_TEMPORAL_89, S89 = D.SPLITS_UPSCALE_TEMPORAL_89, R87 = LT.ROUND_UPSCALE_TEMPORAL_87;
+    const prev = new Set([...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_84.T1.seeds, ...D.SPLITS_COUNT_86.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_72.T1.seeds]);
+    ok("!! ROUND_UPSCALE_TEMPORAL_89: a test only of round 87's U_TQ (its net file) with round 72's U_TH as H2, C1 at 44 of 48, on 48 new scenes (97000-97023 R, 98000-98023 C), its own results file; temporalRound 89",
+        R89.round === 89 && R89.testOnly === true && R89.h2 === "u0" && R89.c1Min === 44 && R89.net === "render/upscale-net-r87.json" && R89.baseline === "render/upscale-net-r72.json" && R89.variant === "quarter" &&
+        R89.splits === S89 && S89.T1.seeds.length === 48 && S89.T1.seeds.slice(0, 24).every((x, i) => x === 97000 + i && S89.T1.families[i] === "R") && S89.T1.seeds.slice(24).every((x, i) => x === 98000 + i && S89.T1.families[24 + i] === "C") &&
+        S89.T1.seeds.every((x) => D.isDatasetSeed(x) && !prev.has(x)) && ["image", "sppIn", "sppRefTest", "test", "minGain"].every((k) => R89[k] === R87[k]) &&
+        R89.results === "render/denoise-results-upscale-temporal-r89.json" && LT.temporalRound(89) === R89 && !("testOnly" in R87));
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), br = (flag) => { const b0 = cli.indexOf(`} else if (args.includes("${flag}")) {`); return b0 >= 0 ? cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "") : ""; };
+    ok("  the commands: the training refuses a test-only round before any work; the test hands the round's h2 and C1 count to the runner",
+        /if \(RD\.testOnly\) \{ console\.log\(.*?\); process\.exit\(2\); \}/.test(br("--harvest-upscale-temporal-train")) && br("--harvest-upscale-temporal-train").indexOf("RD.testOnly") < br("--harvest-upscale-temporal-train").indexOf("runTemporalTraining") &&
+        /c1Min: RD\.c1Min, h2: RD\.h2 \|\| "b1",/.test(br("--harvest-upscale-temporal-test")));
 }
 
 console.log("\n7. SECTION 170: ROUND 72's COMMITTED HARVESTS, READ BACK -- U_TH BEAT Bt BY 5.4 %");

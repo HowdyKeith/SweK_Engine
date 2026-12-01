@@ -2745,6 +2745,13 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "fsr4-uth-utq-48",
+        blocker: "OPEN",
+        what: "Round 89 (section 197), set up and awaiting the rig: a test only, Keith's ask after section 196. Round 87's U_TQ and round 72's U_TH, unchanged, each against Bt on the same 48 new scenes (24 R 97000-97023, 24 C 98000-98023). H89a: U_TQ beats Bt; H89b: U_TH beats Bt (the 1 % rule, sign-flip, Holm, C1 at 44 of 48). U_TQ against U_TH paired, descriptive. Both hold: U_TQ is the Intel class's learned temporal upscaler (round 88 settled its cost); H89b alone: the quarter cut costs the gain; both fail: the correction's gain is not established in general, said wherever U_TH is.",
+        how: "On the rig at the round's commit, in a fresh clone: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 89 --cache <its own directory> (no training, no GPU; the nets are read from their committed files) -> render/denoise-results-upscale-temporal-r89.json, committed byte for byte before it is read; section 198 reads it.",
+        why: "Section 196: U_TQ failed H87a on 24 scenes where U_TH did no better (2.60 %, 14 of 24), and U_TH's gain over Bt has been 5.4, 11.2 and 2.6 % on three sets of 24 -- one set decides little.",
+    },
+    {
         id: "fsr4-utq-intel",
         blocker: "CLOSED",
         what: "CLOSED: ROUND 87 H87a NOT SUPPORTED, ROUND 88 H88 HOLDS (section 196). U_TQ (U_TH's network at a quarter of the size) fits both GPUs' frames: 0.062 / 0.071 of a traced frame on the 1080 and 0.127 / 0.122 on the Intel (39-43 % of U_TH's time; on the Intel the full-size passes are now 58-60 % of it). But on round 87's 24 scenes it is 2.25 % below Bt and better on only 14 of 24 (p 0.153), so H87a fails, and by the rule as fixed U_TQ is not entered for the Intel. U_TH itself does no better on these scenes (2.60 %, 14 of 24); U_TQ keeps 86 % of its gain. U_TH's gain over Bt has been 5.4, 11.2 and 2.6 % on rounds 72, 84 and 87's sets: a test that separates U_TQ from the set (against U_TH on the same scenes, or on more than 24) would be its own registration, not opened. Round 88 needed eleven reports for four counting ones: the 1080's browser gates failed three times on dxcompiler.dll (error 87) and the Intel's native child crashed once. Every file came zipped and was committed unread.",

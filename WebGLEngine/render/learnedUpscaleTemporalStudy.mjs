@@ -5,7 +5,7 @@
 // sequences. runTemporalTest: the 24 test sequences, U_T's chain against Bt (H1) and against the single-frame chain B1 (H2), graded
 // in display space, with each scene's mean correction (P4).
 "use strict";
-import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
+import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
 import { sceneMotion, scaleMotion, SPEED_LEVELS, lightMotion } from "./movingScenes.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample, temporalChain, trainTemporal, temporalCorrection, shapeOfT, UT_CHANNELS } from "./learnedUpscaleTemporal.mjs";
@@ -13,7 +13,7 @@ import { FRAMES } from "./denoiseTemporal.mjs";
 import { UP_TRAIN } from "./learnedUpscale.mjs";
 import { UPSCALE_SEEDS, SHUFFLE_SEED, derangement, gradeDisplay } from "./learnedUpscaleStudy.mjs";
 import { cached } from "./denoiseCache.mjs";
-import { relMSE, verdict, effects } from "./denoiseStats.mjs";
+import { relMSE, verdict, effects, signFlipUpper } from "./denoiseStats.mjs";
 import { toPerceptual } from "./denoiseUpscale.mjs";
 
 export const ROUND_UPSCALE_TEMPORAL = Object.freeze({ splits: SPLITS_UPSCALE_TEMPORAL, image: 256, sppIn: 4, sppRef: 512, sppRefTest: 2048, test: "signflip", c1Of: "candidate", c1Min: 22,
@@ -48,8 +48,11 @@ export const ROUND_UPSCALE_TEMPORAL_84 = Object.freeze({ ...ROUND_UPSCALE_TEMPOR
 /** Section 195, ROUND 87: U_TQ (U_TH's network at a quarter of the size) trained and tested as round 84's U_TH8, round 72's U_TH beside it. */
 export const ROUND_UPSCALE_TEMPORAL_87 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_84, splits: SPLITS_UPSCALE_TEMPORAL_87, variant: "quarter", round: 87,
     results: "render/denoise-results-upscale-temporal-r87.json", net: "render/upscale-net-r87.json" });
+/** Section 197, ROUND 89: a test only -- round 87's U_TQ (`net`, read) and round 72's U_TH (`baseline`), each against Bt, on 48 new scenes; C1 at 44 of 48. */
+export const ROUND_UPSCALE_TEMPORAL_89 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_87, splits: SPLITS_UPSCALE_TEMPORAL_89, round: 89, testOnly: true, h2: "u0", c1Min: 44,
+    results: "render/denoise-results-upscale-temporal-r89.json" });
 /** The temporal round a harvest runs: 70 (section 161) unless --round 72 (section 167), 77 (176, a test only), 78 (178), 79 (180), 80 (182), 81 (184), 82 (186) or 83 (188), the last five tests only. */
-export const temporalRound = (n) => (n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84 or 87`); })());
+export const temporalRound = (n) => (n === 89 ? ROUND_UPSCALE_TEMPORAL_89 : n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87 or 89`); })());
 /** A sequence's cache key: everything it depends on. */
 export const temporalKey = (family, seed, { W, sppIn, sppRef, ref2 = false, harvest = false }) => `upscale-temporal-${family}-${seed}-${W}-${sppIn}-${sppRef}-${ref2 ? "ref2" : "ref1"}-${harvest ? "harvest" : "gate"}`;
 const cachedSeq = (cache, family, seed, net, o) => cached(cache, temporalKey(family, seed, o), () => temporalExample(family, seed, net, o));
@@ -86,7 +89,7 @@ export function runTemporalTraining({ splits = SPLITS_UPSCALE_TEMPORAL, net, har
              config: { W, sppIn, sppRef, train, variant, moving, shape: shapeOfT(variant), splits: { train: trainEx.length, val: valEx.length } }, ms: Date.now() - t0 };
 }
 
-export function runTemporalTest({ splits = SPLITS_UPSCALE_TEMPORAL, net, U, Uc2, U0 = null, round = 70, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 22, cache = null, log = () => {} } = {}) {
+export function runTemporalTest({ splits = SPLITS_UPSCALE_TEMPORAL, net, U, Uc2, U0 = null, h2 = "b1", round = 70, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 22, cache = null, log = () => {} } = {}) {
     if (!net || !U || !Uc2) throw new Error("learnedUpscaleTemporalStudy: the test needs the shipped denoiser, the candidate U_T and C2's U_T");
     // round 84 (section 190): U0, round 72's U_TH, graded beside U on every scene -- descriptive; H1 stays U against Bt
     const t0 = Date.now(), T = { U: [], bt: [], b1: [], noisy: [], c2: [], floor: [], ...(U0 ? { U0: [] } : {}) }, correction = [];
@@ -100,9 +103,14 @@ export function runTemporalTest({ splits = SPLITS_UPSCALE_TEMPORAL, net, U, Uc2,
         log(`sequence ${i + 1} of ${splits.T1.seeds.length} at ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     });
     const c2meanD = mean(effects(T.bt, T.c2));
-    const sets = { H1: { noisy: T.noisy, filter: T.bt, net: [T.U], floor: T.floor }, H2: { noisy: T.noisy, filter: T.b1, net: [T.U], floor: T.floor } };
+    // round 89 (section 197): with h2 "u0", H2 is U0 (round 72's U_TH) against Bt, beside H1's U against Bt; otherwise U against B1, as before
+    if (!["b1", "u0"].includes(h2) || (h2 === "u0" && !U0)) throw new Error(`learnedUpscaleTemporalStudy: H2 is "b1", or "u0" with a baseline -- got ${JSON.stringify(h2)}${U0 ? "" : " and no U0"}`);
+    const sets = { H1: { noisy: T.noisy, filter: T.bt, net: [T.U], floor: T.floor }, H2: h2 === "u0" ? { noisy: T.noisy, filter: T.bt, net: [T.U0], floor: T.floor } : { noisy: T.noisy, filter: T.b1, net: [T.U], floor: T.floor } };
     const V = verdict({ sets, shuffled: null, c2Prior: { round, meanD: c2meanD, ok: c2meanD <= 0 }, determinism, seedsDistinct: new Set(splits.T1.seeds).size === splits.T1.seeds.length, test, c1Of: "candidate", c1Min });
-    const gain = 1 - mean(T.U) / mean(T.bt), base = U0 ? { u0GainOverBt: 1 - mean(T.U0) / mean(T.bt), keep: gain / (1 - mean(T.U0) / mean(T.bt)), overU0: 1 - mean(T.U) / mean(T.U0) } : {};
+    // round 89 (section 197): U against U0, paired by scene -- the mean d (positive: U lower), how often U is lower, and the one-sided sign-flip p each way
+    const gain = 1 - mean(T.U) / mean(T.bt), dU = U0 ? effects(T.U0, T.U) : null;
+    const base = U0 ? { u0GainOverBt: 1 - mean(T.U0) / mean(T.bt), keep: gain / (1 - mean(T.U0) / mean(T.bt)), overU0: 1 - mean(T.U) / mean(T.U0),
+                        paired: { meanD: mean(dU), uLower: T.U.filter((v, i) => v < T.U0[i]).length, pULower: signFlipUpper(dU), pU0Lower: signFlipUpper(effects(T.U, T.U0)) } } : {};
     return { verdict: V, tables: T, secondary: { c2: effects(T.bt, T.c2), correction, gainOverBt: gain, ...base }, determinism, ms: Date.now() - t0 };
 }
 

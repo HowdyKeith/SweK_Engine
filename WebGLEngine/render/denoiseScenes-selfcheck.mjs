@@ -655,6 +655,13 @@ console.log("\n18. ROUND 58: FAMILY P, path-tracer.html'S OWN SIX SCENES (pre-re
         Object.keys(D.SPLITS_UPSCALE_MOVING).join() === "T1" && Object.isFrozen(D.SPLITS_UPSCALE_MOVING) && T1.seeds.length === 24 && T1.seeds[0] === 77000 && T1.seeds[11] === 77011 && T1.seeds[12] === 78000 && T1.seeds[23] === 78011 &&
         T1.families.slice(0, 12).every((f) => f === "R") && T1.families.slice(12).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
 }
+{   // round 89 (section 197): the 48-scene test set
+    // SABOTAGED, restored byte-identical: R7 its R seeds onto round 87's and R8 its seeds not reserved -> 2 red each (this row, and learnedUpscaleTemporal-selfcheck's round row).
+    const T1 = D.SPLITS_UPSCALE_TEMPORAL_89.T1, seen = new Set([...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds, ...D.SPLITS_COUNT_86.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_84.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_72.T1.seeds]);
+    ok("  SPLITS_UPSCALE_TEMPORAL_89: a test set only, 24 R at 97000-97023 then 24 C at 98000-98023, frozen, reserved, none an earlier test seed",
+        Object.keys(D.SPLITS_UPSCALE_TEMPORAL_89).join() === "T1" && Object.isFrozen(D.SPLITS_UPSCALE_TEMPORAL_89) && T1.seeds.length === 48 && T1.seeds[0] === 97000 && T1.seeds[23] === 97023 && T1.seeds[24] === 98000 && T1.seeds[47] === 98023 &&
+        T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
+}
 {   // round 87 (section 195): U_TQ's test set
     // SABOTAGED, restored byte-identical: Q11 its R seeds onto round 84's and Q12 its seeds not reserved -> 2 red each (this row, and learnedUpscaleTemporal-selfcheck's round row).
     const T1 = D.SPLITS_UPSCALE_TEMPORAL_87.T1, seen = new Set([...D.SPLITS_COUNT_86.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_84.T1.seeds, ...D.SPLITS_UPSCALE_LIGHTS.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_72.T1.seeds]);
