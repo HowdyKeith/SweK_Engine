@@ -327,3 +327,11 @@ export function readTerritory67(fit, g = TERR67) {
     if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
     return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE TERRITORY GIVES THE FLY'S SIZE" : "IT DOES NOT";
 }
+
+// ==== PART 69 (registered first): the connectome-built cell (Part 66's sub-fields, Part 68's radially opposing field), read from the committed runs ====
+export function builtCellValues(geometryRun, territoryRun) {
+    const g = geometryRun && geometryRun.model, t = territoryRun && territoryRun.variants && territoryRun.variants.find((v) => v.name === "opposing");
+    if (!g || !(g.offset > 0) || !(g.radius > 0)) throw new Error("lplc2Population.builtCellValues: Part 66's run has no measured offset and radius");
+    if (!t || !(t.model && t.model.field > 0)) throw new Error("lplc2Population.builtCellValues: Part 68's run has no radially opposing field");
+    return { offset: g.offset, radius: g.radius, field: t.model.field };
+}

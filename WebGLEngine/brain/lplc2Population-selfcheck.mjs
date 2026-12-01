@@ -19,6 +19,10 @@
 //  14  PART 61       the grid (1.62 off it: the registration's sentence corrected); the parts ARE the coupling and Ache's model; the fit, its ties, leave one out; the readings; the command's --refit
 //  16  PART 65       the rules as registered; one synthetic cell's offsets, RMS and components; the model's medians and sqrt 2 rule; the reading; the data as fetched; the command's --geometry, its write held by its source
 //  17  PART 67       the opposing set and rules; one synthetic cell's weighted field, the type filter, nulls; the model's median; the reading; the data as fetched; the command's --territory
+//  18  PART 69       the built cell's values from the committed runs; refusals; the command's --gf --ache --built, its write held by its source
+// 2026-12-01 -- PART 69 (section 18): 9 mutants, every one red by name (final pass): B1 the all-LPi field 1 | B2 the RMS radius 1 | B3 no offset check 1 | BC1 the centred loom 1 | BC2 Part 41's cell 1 |
+//   BC3 no delay 1 | BC4 the scale at r/v 80 1 | BC5 --built with --delay 1 | BC6 the dry run names Part 60's file 2. BC2 WENT 0 RED FIRST (the source row matched the same call in Parts 65 and 67's
+//   blocks); it now matches the built path's own line. BC1-BC4 are held by the write's source.
 // 2026-11-30 -- PART 67 (section 17): 15 mutants, every one red by name (final pass): T1 LPi3412 counted as opposing 1 | T2 field = RMS 2 | T3 large cells weigh more 2 | T4 synapses ignored 2 |
 //   T5 the type filter ignored 3 | T6 the mean absolute angle 2 | T7 the field a mean 1 | T8 nulls not left out 1 | T9 the fly's band at 4 1 | T10 outside sites not counted 1 | TC1 the refit check
 //   dropped 1 | TC2 Part 5's geometry 1 | TC3 the opposing set only 1 | TC4 --territory alone 1 | TC5 the dry run names Part 65's file 2. T7 WENT 0 RED FIRST (10, 20, 30: mean and median alike); a
@@ -447,6 +451,23 @@ console.log("\n17. PART 67: THE INHIBITORY TERRITORY FROM THE CONNECTOME");
     ok("!! the write: refuses unless the recomputed right fit is Part 48's; Part 66's committed offset and radius with each measured field; the opposing set and the all-LPi set (held by its source)",
         /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit \(territory\)/.test(src)
         && /P\.cellOptionsWith\(\{ offset: geo\.offset, radius: geo\.radius, field: model\.field \}\)/.test(src) && /\[\["opposing", T7\.opposing\], \["all", null\]\]/.test(src) && /geoIn = path\.join\(ENG, "brain", "lplc2PopulationGeometryRun\.json"\)/.test(src));
+}
+console.log("\n18. PART 69: THE CONNECTOME-BUILT CELL THROUGH THE GIANT FIBER");
+{
+    const GEO = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), TER = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationTerritoryRun.json"), "utf8"));
+    const bv = P.builtCellValues(GEO, TER);
+    ok("!! the built cell's values come from the committed runs: Part 66's offset and sqrt(2) radius, Part 68's radially opposing field (8.3, 15.1, 46.9 to a tenth), not the all-LPi field", holds(() => bv.offset === GEO.model.offset && bv.radius === GEO.model.radius
+        && bv.field === TER.variants.find((v) => v.name === "opposing").model.field && bv.field !== TER.variants.find((v) => v.name === "all").model.field && near(bv.offset, 8.3, 0.05) && near(bv.radius, 15.1, 0.05) && near(bv.field, 46.9, 0.05)), J(bv));
+    ok("!! a run without the measured numbers is refused by name", /no measured offset and radius/.test((() => { try { P.builtCellValues({}, TER); return ""; } catch (e) { return e.message; } })())
+        && /no radially opposing field/.test((() => { try { P.builtCellValues(GEO, { variants: [] }); return ""; } catch (e) { return e.message; } })()));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAcheBuilt.json"));
+    const dry = run("--gf", "--ache", "--built"), lone = run("--built"), dly = run("--gf", "--ache", "--built", "--delay"), rd = run("--gf", "--ache", "--built", "--read");
+    ok("!! --gf --ache --built: the dry run names brain/lplc2PopulationGfAcheBuilt.json, Ache's position and the 19 ms delay; --built alone or with --delay refused", dry.status === 0 && /lplc2PopulationGfAcheBuilt\.json/.test(dry.stdout) && /azimuth 50, elevation 11/.test(dry.stdout) && /19 ms delay/.test(dry.stdout)
+        && lone.status === 2 && dly.status === 2 && /--built goes with --gf --ache alone/.test(dly.stderr));
+    ok(has ? "!! --built --read prints the three readings" : "!! --built --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly\)/.test(rd.stdout) && /READING \(closer\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write: the built cell through cellOptionsWith; the population about the loom at Ache's position; one scale from its own r/v 40 ms peak; Part 59's delay (held by its source)",
+        /cell = P\.cellOptionsWith\(values\)/.test(src) && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(src)
+        && /scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(src) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(src) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\), pk = P\.peakOf\(r, rv\); population\.push\(/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
