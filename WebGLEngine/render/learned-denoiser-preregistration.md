@@ -11663,8 +11663,10 @@ is not set up.
 **The run.** render/denoise-results-upscale-lights-r83.json, run on Keith's rig at commit 203c1403 (which holds round 83's code; the study,
 scene, motion and cache files are the same bytes from there to main) in 3.5 hours, round 72's U_TH (seed 1, 670c28bd). 24 scenes, each with
 its lights moving and its still twin: 48 sequences, 40 rendered and 8 read from the rig's cache. The seeds and the moving-light cache key
-first exist at 203c1403, so those 8 were made by this round's code; which earlier start of the harvest made them is not recorded. **It was
-committed unread** (fc0d6ea3, sha-256 4fd93eff...; main's copy, from bf74bb92, is the same bytes) before anything below was read.
+first exist at 203c1403, so those 8 were made by this round's code; which earlier start of the harvest made them is not recorded. **It came
+unzipped, so it was shown on upload and read before it was committed** (fc0d6ea3, sha-256 4fd93eff...; main's copy, from bf74bb92, is the
+same bytes); nothing was changed in it. *Corrected 2026-12-01:* this sentence first read "It was committed unread", which was not so -- the
+upload was displayed when it arrived, before the commit.
 
 **The verdict: both hold.** C1, C3, C4 and C5 hold; C2 (round 72's shuffled-target U_TH on the moving-light history) is far worse than Bt
 (mean d -3.72).

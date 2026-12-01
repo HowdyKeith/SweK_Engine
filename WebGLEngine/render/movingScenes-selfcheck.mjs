@@ -80,6 +80,9 @@
 //   Y12 section 189 calling P3 held, Y13 it opening the luminance round, Y14 it changing the chain -> 1 red each; Y6 the first still Bt
 //   grade nudged 1 % -> 2; Y5 the first moving U_TH grade and Y7 the last B1 grade nudged 1 % -> 3 each; Y15 this section reading round
 //   82's file -> 2 red, then a throw (exit 1). None reddened a row outside section 16.
+// SECTION 189 CORRECTED (2026-12-01): its text-row asked for "committed unread", which was not so (the file came unzipped and was shown on
+//   upload). The row now asks for the true statement and refuses the false one: C1 the false sentence restored and C2 the true one removed
+//   -> 1 red each, restored byte-identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -696,9 +699,11 @@ console.log("\n16. SECTION 189: ROUND 83's VERDICT, RE-DERIVED FROM ITS COMMITTE
         near(mean(sec.correction), 0.00956, 1e-5) && near(mean(Rf(sec.correction)), 0.00376, 1e-5) && near(mean(Cf(sec.correction)), 0.01537, 1e-5) &&
         near(Math.min(...sec.speeds.flat()), 0.0140, 1e-4) && near(Math.max(...sec.speeds.flat()), 0.0738, 1e-4));
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i189 = reg.indexOf("## 189."), s189 = reg.slice(i189, reg.indexOf("\n## ", i189 + 1) > 0 ? reg.indexOf("\n## ", i189 + 1) : undefined);
-    ok("  section 189 says both hold, each figure, P2 and P3 missed, that the chain does not change and the luminance round is not opened, and that the file was committed unread",
+    // corrected 2026-12-01: this row asked for "committed unread", which section 189 first said and was not so -- the file came unzipped and was
+    // shown on upload. It now asks for what happened, and that the false claim is gone.
+    ok("  section 189 says both hold, each figure, P2 and P3 missed, that the chain does not change and the luminance round is not opened, and that the file was read before it was committed (shown on upload)",
         i189 > 0 && /H83a SUPPORTED/.test(s189) && /H83b SUPPORTED/.test(s189) && /\*\*P2 MISSED:\*\*/.test(s189) && /\*\*P3 MISSED:\*\*/.test(s189) && /\*\*P4 HELD:\*\*/.test(s189) &&
-        /Nothing changes in the chain\./.test(s189) && /is not opened\./.test(s189) && /committed unread/.test(s189) && /0\.68 %/.test(s189));
+        /Nothing changes in the chain\./.test(s189) && /is not opened\./.test(s189) && /read before it was committed/.test(s189) && /shown on upload/.test(s189) && !/\*\*It was\s+committed unread\*\*/.test(s189) && /0\.68 %/.test(s189));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
