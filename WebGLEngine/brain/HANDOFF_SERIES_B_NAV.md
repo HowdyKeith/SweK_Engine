@@ -1,0 +1,31 @@
+# Hand-off: the submarine-navigation realism rounds (series B), written 2026-12-01; UNNUMBERED
+
+Branch `claude/wizardly-einstein-wr30pd`, last commit `1bf106359` (FOLLOW-UP 15 RESULT). **Not on main when this was written.** Another chat publishes next and publishes this branch with it; Keith: "we aren't ready to publish yet, but we will be the next to publish" (this chat does not fast-forward main). Everything below is also in `brain/SUB_FIELD_NAV_WIP.md` (the rounds) and `tools/ship/nextRounds.mjs` (the backlog, entries `nav-*`); this file says where to pick up.
+
+## Where the series stands
+Series B rounds 13, 14 and 15 are flown and written up (`[SERIES B]` headings in `brain/SUB_FIELD_NAV_WIP.md`; the numbering collides with main's FOLLOW-UP 6 to 10, which is why the tag exists).
+* **13** the two mission series reconciled (mission length explains the difference): SUPPORTED. **14** ships observed with noise, a Kalman filter against the naive difference: PARTLY SUPPORTED. **15** a per-ship switch between the schedule and the filter by a residual detector: PARTLY SUPPORTED (ties the always-filter arm over three worlds, lags it where ships turn; a perfect detector would add about 5 flights where ships stop and 2 elsewhere).
+* Data: `brain/subReconcileHeld13.jsonl`, `brain/subNoiseHeld14.jsonl`, `brain/subSwitchHeld15.jsonl`. **Never re-fly a HELD set**; the study commands refuse a second `--write`.
+
+## Next suggested rounds (the "bigger realism cluster"; register each as a FOLLOW-UP in the WIP file BEFORE any code, as 13 to 15 were)
+1. **`nav-current-estimated`**: the planner has to estimate the sea current instead of being told it.
+2. **`nav-mission-energy-binds`**: missions long enough that energy decides (design from FOLLOW-UP 13: chords 900 to 1050 m, with a time limit wide enough not to cut the slow arm; at about 2,675 J/m and a 3 MJ battery the cruise break-even chord is about 927 m).
+3. **`nav-estimate-filter-variants`**: the filter and detector variants left over from 14 and 15 (the filter's innovation as the detector, a sequential test, un-flagging; other process noise).
+4. Others open in the backlog: `nav-fleet-vertical`, `nav-3d-rough-floor`, `nav-avoid-turn-radius`, depth and fleet reconciliation of the two navigation series, bisecting the 8 of 120 flyer differences, time-limit reconciliation, and `name-branch-exports` (debt: three definitionGates ratchets were raised at v4934). `nav-match-consumes-layer` is blocked upstream (needs a space scene with obstacles).
+
+## The pattern of a round (it has held for 13 to 15; keep it)
+Register the FOLLOW-UP (tests, bars, predictions with probabilities) before code -> build a new module and a study command (`brain/sub<X>Nav.mjs`, `tools/ship/sub<X>Study.mjs`; do not edit the earlier modules, call them) with gates -> a SERIAL mutation pass on each, rows added for the survivors, the rest declared equivalent or not reached in the gate header's SABOTAGE LOG -> run DEV once and write a DEV NOTE before HELD is touched (DEV is not a result; the bars do not move) -> fly the fresh HELD set once -> RESULT section with the registered tests, predictions scored held or missed, and post hoc statistics labelled post hoc -> update the `nextRounds` entry -> commit and push.
+
+## Things that will bite
+* **The container restarts about hourly and kills background jobs between turns** (three mutation passes and two HELD15 flights were lost to it). Start long runs inside a turn and wait on them with an until-loop; a HELD run that dies writes nothing and can be rerun. The mutation tooling (`genx.py`, `runY.mjs`, `runZ.mjs` with a per-mutant checkpoint) lived in `/tmp/claude-0/mut` and is NOT in the repo: if you need it again, rebuild it (one mutant per code line and operator, at most four of each operator on a line; run serially in a throwaway copy of the tree, never in the main tree; delete any file a mutant writes to the held-set path).
+* Hand-built expectations in gates have been wrong more often than the code: run the gate once red-by-design before trusting a green.
+* Mission-series numbers: main's `navMission` (HELD83: reference completed 5/60, flat 41/60, eco 49/60) is NOT series B's `subMissionNav`; the published v4934 changelog misstates HELD83's reference as 5/60 energy-outs (it completed 5/60); corrected in the WIP file, left as published.
+
+## Owed outside this series (not started)
+* The peer queue H83 to H86 needs Keith's signing key, which no chat may touch.
+* RESULT sections for rig runs H64 to H86 (disclose the H66 16-versus-17 miscount; H70 replicates H46).
+* Remove `docs/SHIP_V4933_RESUME.md` (a stale resume note for a shipped version) and decide whether to disable the scheduled task `trig_01EzvHF23r22tuXMV2u5Zie3`.
+* Census repairs owed at the next ship (the three ratchets above; re-derive records, never hand-set).
+
+## Rules that stand
+No model identifiers in any commit message or file; ASCII only in changelog entries; never push to `main` from a working branch except by the ship ritual and Keith's explicit approval; never skip, disable or register a test to get green.
