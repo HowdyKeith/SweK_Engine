@@ -3069,10 +3069,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-lopsided",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 70), not yet run",
-        what: "Part 66 found the LPLC2 sub-fields lopsided: the azimuth pair (layers 1 and 2) 12.3 and 8.5 degrees out, the elevation pair (layers 3 and 4) 6.7 and 6.3, RMS 9.8 to 11.9. Part 41's cell has four identical round sub-fields.",
-        how: "As registered in Part 70: each arm its own layer's committed median offset and sqrt 2 x RMS radius, Part 68's field, Part 50's centred population and Part 42's looms; readings Part 42's, THE LOPSIDEDNESS MOVES THE SIZE iff theta* is more than 2 from 36.9, and against the fly's 46.3 within 5. `tools/ship/takeLplc2Population.mjs --calibrated --lopsided [--write | --read]`, run once, committed unread, read once (Part 72).",
-        why: "It is the last of Part 66's measured geometry not yet in the cell.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 70 and 72 (registered first, run once, committed unread, read once): A SIZE ENCODER, THE LOPSIDEDNESS MOVES THE SIZE, IT DOES NOT give the fly's size. Each sub-field its own layer's measured median (+x layer 1 12.3 out, radius 13.8; -x layer 2 8.5, 15.9; +y layer 3 6.7, 14.3; -y layer 4 6.3, 16.8; field 46.9): theta* 41.1 degrees against the isotropic built cell's 36.9 (up 4.2), 5.17 from the fly's effective 46.3 (the band 5). The pair-averaged variant gives 38.7: most of the move is within each pair. The first measured piece of the cell's geometry that moves its size threshold. Next candidate (not registered): the lopsided cell through the Giant Fiber at Ache's position, against the fly's peak times.",
+        how: "Done as registered (Part 70).",
+        why: "It was the last of Part 66's measured geometry not yet in the cell.",
     },
     {
         id: "fly-lplc2-subunit-model",

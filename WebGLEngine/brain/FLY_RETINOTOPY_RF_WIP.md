@@ -2608,3 +2608,66 @@ Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 66 found the 
 - **Candidates, not registered:**
   - The lopsided cell through the Giant Fiber at Ache's position, if Part 72 finds it moves the size.
   - Per-cell geometry (each cell its own measured sub-fields, not the medians).
+
+## Part 72. THE MEASURED LOPSIDEDNESS IN THE CELL, RESULT OF PART 70 (2026-12-01; `brain/lplc2PopulationLopsidedRun.json`, run once, committed unread at `b9c420ebd`, then read ONCE): **A SIZE ENCODER**, **THE LOPSIDEDNESS MOVES THE SIZE** (theta\* 41.1, up 4.2), and **IT DOES NOT** give the fly's size (by 0.17 degrees)
+
+**Before the run:**
+- The code and command were sabotaged: 18 mutants, every one red by name.
+  - L3 crashed the gate first (the gate's own error: a fixture call sat outside any row). The call is now caught and its row fails.
+  - L17's row was seen, before L17 ran, to match the same placement call in Parts 65 and 67's blocks. It now matches this block's own line.
+- Running the tree's gates for this round found assertionShape's census red since Part 46: Part 46's gate (`brain/flyLatticeCalibration-selfcheck.mjs`) was never recorded, because that round's pre-filter did not reach the census. It is recorded now, with its reason (`eb6509dc5`).
+
+**THE CELL, AS USED:** each arm its layer's committed median, the field Part 68's 46.9 degrees. 87 right cells counted, the loom centred (Part 50's).
+
+| arm | layer | offset | radius (sqrt 2 x RMS) |
+|---|---|---|---|
+| +x | 1 | 12.3 | 13.8 |
+| -x | 2 | 8.5 | 15.9 |
+| +y | 3 | 6.7 | 14.3 |
+| -y | 4 | 6.3 | 16.8 |
+
+**THE READINGS (fixed first), on the per-arm cell:**
+- **Part 42's: A SIZE ENCODER.** R^2 0.9999, a = -2.666, **theta\* = 41.1 degrees**, the lag 6.1 ms.
+- **Against the isotropic built cell: THE LOPSIDEDNESS MOVES THE SIZE.** 41.1 against Part 68's 36.9: up 4.2 degrees, twice the 2-degree line.
+- **Against the fly: IT DOES NOT,** by a hair. 41.1 is 5.17 below 46.3, against a band of 5: 0.17 degrees short of its edge.
+
+| r/v | per-arm | pair-averaged | isotropic (Part 68) |
+|---|---|---|---|
+| 10 ms | -21.3 ms (50.3 degrees) | -21.3 | -21.3 |
+| 20 ms | -46.6 ms (46.5) | -46.6 | -49.6 |
+| 40 ms | -100.2 ms (43.5) | -104.2 | -110.2 |
+| 80 ms | -207.4 ms (42.2) | -219.4 | -230.4 |
+| **theta\*** | **41.1** | **38.7** | **36.9** |
+
+- **Reported, as registered: the pair-averaged variant,** azimuth arms 10.4 out (radius 14.8), elevation arms 6.5 out (15.5): a = -2.847, R^2 0.9997, **theta\* 38.7**. That is up 1.8 from the isotropic cell, under the 2-degree line.
+
+**Against the expectation (written first):**
+- "A SIZE ENCODER", about 90: YES.
+- "THE LOPSIDEDNESS MOVES THE SIZE", about 30: YES.
+- "GIVES THE FLY'S SIZE", about 10: NO, at 0.17 degrees from the edge.
+- The expectation's reason (the azimuth arms out and the elevation arms in may largely cancel) held only for the pair-averaged cell, which moved 1.8. The per-arm cell moved more than twice as far.
+
+**What it says.**
+- **Putting the measured lopsidedness into the cell raises its size threshold from 36.9 to 41.1 degrees.** It is the first measured piece of the cell's geometry that moves the threshold beyond the 2-degree line. Part 66's medians (36.8) and Part 68's territory (36.9) did not.
+- **Most of the move is within each pair, not between the pairs.** Averaging layers 1 and 2, and 3 and 4, gives back 1.8 of the 4.2.
+  - The per-arm cell differs from the pair-averaged one only at the slow looms (4 and 12 ms at r/v 40 and 80).
+  - The fastest loom peaks at the same frame in all three cells.
+- **Found after the read, not tested:** the arm furthest out (layer 1's, 12.3 degrees) may hold the slow looms' peak until the disc is larger.
+- **The centred population's own threshold now sits within about 5 degrees of the fly's effective 46.3.** That 46.3 is a Giant Fiber number (Part 58), and this is the population alone. The like-for-like test is through the Giant Fiber, as in Part 71, and it has not been run.
+
+**What it would not say.**
+- The sub-fields' shapes (still discs);
+- per-cell variation (the medians);
+- the territory's half-disc shape;
+- the window;
+- one side;
+- the loom centred.
+- The 2-degree line is a stated choice; the move is twice it.
+- The fly's 46.3 was found after a read (Part 58), and 0.17 degrees from a band edge is a near thing either way.
+
+**What it leaves.**
+- Part 66's last measured piece is DONE: the cell now carries its measured offsets, radii, lopsidedness and territory.
+- **Candidates, not registered:**
+  - **The lopsided cell through the Giant Fiber at Ache's position,** against the fly's peak times (Part 69's population, coupling and readings, with this cell). Part 71 named it for the case where this round moved the size, and it did.
+  - Which arm moves it: each arm's measured values put in one at a time (a reported check, as Part 63's).
+  - Per-cell geometry (each cell its own measured sub-fields, not the medians).
