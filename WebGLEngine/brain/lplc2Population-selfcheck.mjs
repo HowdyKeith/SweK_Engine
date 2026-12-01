@@ -35,6 +35,13 @@
 //  31  PART 94       mirrorArms; poolCal; the command's --pooled
 //  32  PART 95       the grid; quantile; the readings' edges; the command's --grid
 //  33  PART 96       the figure as read; sigmoid96 IS equation 7; its scale and delayed term; the command's --lc4-sigmoid
+//  34  PART 102      the reading's edge; the command's --grid --lc4-sigmoid, its traces kept and its populations checked against Part 95's
+//  35  PART 103      swapArms103; the reading's edges; the medians mirrored; the command's --swap-medians
+// 2026-12-01 -- PARTS 102 AND 103 (sections 34 and 35): 15 mutants, every one red by name (first pass): N1 most at 12 2 | N2 most strict 1 | N3 no clamp at 0 1 | N4 the medians the wrong
+//   way 1 | N5 the radius not exchanged 1 | N6 one side enough to carry 1 | N7 one side enough for none 1 | N8 the grid's LC4 linear 1 | N9 the traces dropped 1 | N10 the populations not
+//   checked 1 | N11 IN PART counted as the fly 1 | N12 the other's medians not mirrored 1 | N13 the own medians the other's 1 | N14 the left path from the right centre 1 | N15 the
+//   reading's sides swapped 1. The reading's row first held a fixture with a gap of 16 under a name saying 8 (the gate's own error; corrected), and the ownMed line was pinned before
+//   any mutant ran. C12 and C13 (Part 95), repeated by Part 102's block, were re-anchored (each red).
 // 2026-12-01 -- PARTS 93 TO 96 (sections 30 to 33): 31 mutants, every one red by name: M1 moves at 4 2 | M2 moves at exactly 5 1 | M3 the left not mirrored 1 | M4 y swapped too 1 | M5 x not
 //   swapped 1 | M6 the azimuth not negated 1 | M7 no check of bodies on both sides 1 | M8 the grid's top elevation 26 1 | M9 the left grid not mirrored 1 | M10 quantile not interpolated 1 |
 //   M11 closer at exactly 12.4 1 | M12 the sides within 4 2 | M13 the sigmoid falling 1 | M14 s_v at r/v 80 1 | M15 the resting value kept 1 | M16 the term undelayed 1 | C1 the shared delay
@@ -970,6 +977,43 @@ console.log("\n33. PART 96: VON REYN'S SATURATING LC4 IN PLACE OF ACHE'S LINEAR 
         blk.length > 0 && /fig = JSON\.parse\(fs\.readFileSync\(figIn, "utf8"\)\)\.fit, sv = P\.sigmoidScale96\(fig\)/.test(blk) && /placed = P\.placeCellsCalibrated\(cal, \{ centre: \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \} \}\)/.test(blk)
         && /lc4For = \(stim\) => P\.sigmoidLc4Of96\(stim, fig, sv\), r = perCellCoupled93\(placed, R\.cellOf, "Part 96", lc4For\)/.test(blk) && /lplc2Of: \(t\) => GF\.components\(stim, t\)\.lplc2, lc4Of: lc4For\(stim\)/.test(blk)
         && /same = P\.sameFrames\(run\.population, r86\.positions\.find\(\(q\) => q\.f === 1\)\.population\)/.test(blk) && /P\.readFastest77\(rows, eRead\)/.test(blk));
+}
+console.log("\n34. PART 102: THE GRIDS WITH VON REYN'S SATURATING LC4");
+{
+    ok("!! AS THE FLY AT MOST POSITIONS at 13 of 25", P.GRIDSIG102.most === 13 && Object.isFrozen(P.GRIDSIG102));
+    ok("!! the reading at its edge: 13 AT MOST POSITIONS, 12 NOT; not a count refused", P.readAsFlyMost102(13) === "AS THE FLY AT MOST POSITIONS" && P.readAsFlyMost102(12) === "NOT AT MOST POSITIONS" && /a count/.test(MSG93(() => P.readAsFlyMost102(1.5))) && /a count/.test(MSG93(() => P.readAsFlyMost102(-1))));
+    const blk = SRC93.slice(SRC93.indexOf("// PART 102 (registered first)"), SRC93.indexOf('if (cli.flags.has("--swap-medians")) {   // PART 103'));
+    const dR = RUN93("--gf", "--per-cell", "--grid", "--lc4-sigmoid"), dL = RUN93("--gf", "--per-cell", "--grid", "--lc4-sigmoid", "--side", "L"), wP = RUN93("--gf", "--per-cell", "--grid", "--lc4-sigmoid", "--pooled"), rS = RUN93("--gf", "--per-cell", "--grid", "--lc4-sigmoid", "--side", "L", "--read"), rd = RUN93("--gf", "--per-cell", "--grid", "--lc4-sigmoid", "--read");
+    const has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json")) && fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidLeft.json"));
+    ok("!! --grid --lc4-sigmoid: each side's dry run names its file and the figure's; with --pooled refused; a read with --side refused", dR.status === 0 && /lplc2PopulationGfGridSigmoidRight\.json/.test(dR.stdout) && /vonReyn2017Fig7F\.json/.test(dR.stdout) && dL.status === 0 && /lplc2PopulationGfGridSigmoidLeft\.json/.test(dL.stdout)
+        && wP.status === 2 && /--grid --lc4-sigmoid goes with --gf --per-cell \[--side L\] alone/.test(wP.stderr) && rS.status === 2 && /reads both sides at once/.test(rS.stderr));
+    ok(has ? "!! --grid --lc4-sigmoid --read prints both sides' readings and the sides'" : "!! --grid --lc4-sigmoid --read before both runs is refused", has ? rd.status === 0 && /READING \(the right, as the fly\)/.test(rd.stdout) && /READING \(the sides\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): the committed figure's sigmoid with its s_v; Part 95's grid, cells and placement; the traces KEPT; the populations checked against Part 95's; AS THE FLY counted by Part 57's reading per position",
+        blk.length > 0 && /fig = JSON\.parse\(fs\.readFileSync\(figIn, "utf8"\)\)\.fit, sv = P\.sigmoidScale96\(fig\), lc4For = \(stim\) => P\.sigmoidLc4Of96\(stim, fig, sv\)/.test(blk) && /for \(const loom of P\.gridPositions95\(side\)\)/.test(blk)
+        && /r = perCellCoupled93\(placed, cellOf, `Part 102 \$\{side\} \$\{loom\.az\}, \$\{loom\.el\}`, lc4For\)/.test(blk) && /population: r\.population, rows: r\.rows/.test(blk) && /cellOf = side === "L" \? leftPerCellOf93\(R\.field\)\.cellOf : R\.cellOf/.test(blk)
+        && /same = run\.positions\.every\(\(q, i\) => P\.sameFrames\(noTraces93\(q\.population\), p95\.positions\[i\]\.population\)\)/.test(blk) && /asFly = run\.positions\.filter\(\(q\) => P\.readFly57\(flyRows93\(q\.rows, fly\), eRead\) === "AS THE FLY"\)\.length/.test(blk) && /P\.readAsFlyMost102\(asFly\)/.test(blk));
+}
+console.log("\n35. PART 103: THE SIDES' MEDIAN SHAPES EXCHANGED");
+{
+    ok("!! half and a quarter of the gap", P.SWAP103.half === 0.5 && P.SWAP103.quarter === 0.25 && Object.isFrozen(P.SWAP103));
+    const own = { "+x": { layer: 1, offset: 12, radius: 14 }, "-x": { layer: 2, offset: 3, radius: 16 }, "+y": { layer: 3, offset: 7, radius: 15 }, "-y": { layer: 4, offset: 6, radius: 17 } }, oM = { "+x": { offset: 12.3, radius: 13.8 }, "-x": { offset: 8.5, radius: 15.9 }, "+y": { offset: 6.7, radius: 14.3 }, "-y": { offset: 6.3, radius: 16.8 } };
+    const tM = { "+x": { offset: 10.4, radius: 14.2 }, "-x": { offset: 9.5, radius: 14.6 }, "+y": { offset: 7.0, radius: 12.7 }, "-y": { offset: 8.9, radius: 13.6 } }, sw = P.swapArms103(own, oM, tM), sw0 = P.swapArms103({ ...own, "-x": { layer: 2, offset: 1, radius: 16 } }, oM, { ...tM, "-x": { offset: 0.5, radius: 14.6 } });
+    ok("!! swapArms103: each arm its value less its side's median plus the other's, offset and radius; the layer kept; a value under 0 taken as 0 and counted; a missing arm refused",
+        near(sw.arms["+x"].offset, 12 - 12.3 + 10.4, 1e-12) && near(sw.arms["-y"].radius, 17 - 16.8 + 13.6, 1e-12) && sw.arms["-x"].layer === 2 && sw.zeroed === 0 && sw0.arms["-x"].offset === 0 && sw0.zeroed === 1 && /no -y arm/.test(MSG93(() => P.swapArms103({ "+x": {}, "-x": {}, "+y": {} }, oM, tM))));
+    ok("!! the reading at its edges (gap 8): both moved 4 CARRY THE DIFFERENCE; the right 3.99 with the left 4 IN PART; both under 2 THEY DO NOT; one 2, one 0 IN PART; no gap refused",
+        P.readSwap103(44, 44, 48, 40) === "THE MEDIAN SHAPES CARRY THE DIFFERENCE" && P.readSwap103(44.01, 44, 48, 40) === "IN PART" && P.readSwap103(46.01, 41.99, 48, 40) === "THEY DO NOT" && P.readSwap103(46, 40, 48, 40) === "IN PART" && /above the left's/.test(MSG93(() => P.readSwap103(40, 40, 40, 40))));
+    const Lg = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), "utf8")).geometry, GEO = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8"));
+    ok("!! the medians mirrored on the committed data: the left's layer 1 (-x on the left) comes to +x, the right's (+x) to -x in the left's frame", P.mirrorArms(P.armsFromLayers(Lg.model.perLayer))["+x"].layer === 1 && P.mirrorArms(P.armsFromLayers(GEO.model.perLayer))["-x"].layer === 1 && P.armsFromLayers(Lg.model.perLayer)["-x"].layer === 1);
+    const blk = SRC93.slice(SRC93.indexOf("// PART 103 (registered first)"), SRC93.indexOf('if (cli.flags.has("--left-field") || cli.flags.has("--left-runner-up")) {   // PART 93'));
+    const dR = RUN93("--gf", "--per-cell", "--swap-medians"), dL = RUN93("--gf", "--per-cell", "--swap-medians", "--side", "L"), wG = RUN93("--gf", "--per-cell", "--swap-medians", "--grid"), rS = RUN93("--gf", "--per-cell", "--swap-medians", "--side", "L", "--read"), rd = RUN93("--gf", "--per-cell", "--swap-medians", "--read");
+    const has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationSwapRight.json")) && fs.existsSync(path.join(ENG, "brain", "lplc2PopulationSwapLeft.json"));
+    ok("!! --swap-medians: each side's dry run names its file; with --grid refused; a read with --side refused", dR.status === 0 && /lplc2PopulationSwapRight\.json/.test(dR.stdout) && /the left side's median shape/.test(dR.stdout) && dL.status === 0 && /lplc2PopulationSwapLeft\.json/.test(dL.stdout)
+        && wG.status === 2 && /--swap-medians goes with --gf --per-cell \[--side L\] alone/.test(wG.stderr) && rS.status === 2 && /reads both sides at once/.test(rS.stderr));
+    ok(has ? "!! --swap-medians --read prints the reading" : "!! --swap-medians --read before both runs is refused", has ? rd.status === 0 && /READING: /.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): the medians by Part 70's rule, the other side's mirrored; each cell's own arms swapped; each side's own path and placement; the populations' own theta* against Parts 86 and 91's",
+        blk.length > 0 && /medR = P\.armsFromLayers\(R\.perLayer\), medL = P\.armsFromLayers\(Lg\.model\.perLayer\)/.test(blk) && /otherMed = side === "L" \? P\.mirrorArms\(medR\) : P\.mirrorArms\(medL\)/.test(blk) && /ownMed = side === "L" \? medL : medR, otherMed/.test(blk)
+        && /sw = P\.swapArms103\(P\.perCellArms\(g, ownPerLayer, "rule"\)\.arms, ownMed, otherMed\)/.test(blk) && /from = side === "L" \? JSON\.parse\(fs\.readFileSync\(path\.join\(ENG, "brain", "lplc2PopulationCalibratedLeftRun\.json"\), "utf8"\)\)\.centre : cal\.population\.centre, to = side === "L" \? P\.LEFT89\.ache : \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}/.test(blk)
+        && /P\.placeCellsCalibrated\(cal, side === "L" \? \{ side: "L", centre: loom \} : \{ centre: loom \}\)/.test(blk) && /own = \{ R: JSON\.parse\(fs\.readFileSync\(RIGHT86, "utf8"\)\), L: JSON\.parse\(fs\.readFileSync\(LEFT91, "utf8"\)\) \}/.test(blk) && /P\.readSwap103\(ms\.R, ms\.L, m\.R, m\.L\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

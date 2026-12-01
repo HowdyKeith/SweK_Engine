@@ -693,3 +693,29 @@ export function sigmoidLc4Of96(stim, fit, s, K = GF.CONSTANTS) {
     const f = sigmoid96(fit), f0 = f(0);
     return (t) => (t - K.d1 >= stim.start ? s * (f(stim.thetaDot(t - K.d1)) - f0) : 0);
 }
+
+// ==== PART 102 (registered first): the grids with von Reyn's saturating LC4 ====
+export const GRIDSIG102 = Object.freeze({ most: 13 });
+export function readAsFlyMost102(count, g = GRIDSIG102) { if (!Number.isInteger(count) || count < 0) throw new Error("lplc2Population.readAsFlyMost102: a count"); return count >= g.most ? "AS THE FLY AT MOST POSITIONS" : "NOT AT MOST POSITIONS"; }
+
+// ==== PART 103 (registered first): the sides' median shapes exchanged ====
+export const SWAP103 = Object.freeze({ half: 0.5, quarter: 0.25 });
+/** A cell's own arms with its side's medians replaced by another's, arm by arm: value - median(own side) + median(other), offset and radius each, a value under 0 taken as 0. Returns { arms, zeroed }. */
+export function swapArms103(own, ownMed, otherMed) {
+    const arms = {}; let zeroed = 0;
+    for (const a of ["+x", "-x", "+y", "-y"]) {
+        if (!own[a] || !ownMed[a] || !otherMed[a]) throw new Error(`lplc2Population.swapArms103: no ${a} arm`);
+        const o = own[a].offset - ownMed[a].offset + otherMed[a].offset, r = own[a].radius - ownMed[a].radius + otherMed[a].radius;
+        if (o < 0) zeroed++; if (r < 0) zeroed++;
+        arms[a] = { layer: own[a].layer, offset: Math.max(0, o), radius: Math.max(0, r) };
+    }
+    return { arms, zeroed };
+}
+/** THE READING over the five-position medians: mR, mL the sides' own; mRL the right with the left's medians, mLR the left with the right's. */
+export function readSwap103(mRL, mLR, mR, mL, g = SWAP103) {
+    const gap = mR - mL; if (!(gap > 0)) throw new Error("lplc2Population.readSwap103: the right's median above the left's");
+    const downR = mR - mRL, upL = mLR - mL;
+    if (downR >= g.half * gap - 1e-12 && upL >= g.half * gap - 1e-12) return "THE MEDIAN SHAPES CARRY THE DIFFERENCE";
+    if (downR < g.quarter * gap && upL < g.quarter * gap) return "THEY DO NOT";
+    return "IN PART";
+}
