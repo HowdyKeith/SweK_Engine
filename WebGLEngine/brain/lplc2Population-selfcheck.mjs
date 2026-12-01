@@ -37,6 +37,12 @@
 //  33  PART 96       the figure as read; sigmoid96 IS equation 7; its scale and delayed term; the command's --lc4-sigmoid
 //  34  PART 102      the reading's edge; the command's --grid --lc4-sigmoid, its traces kept and its populations checked against Part 95's
 //  35  PART 103      swapArms103; the reading's edges; the medians mirrored; the command's --swap-medians
+//  36  PART 104      von Reyn's Table S1 as read, and Ache's constants in it; the eight units; equation 7 as rendered and in Part 96's form; the unit check; the delayed term; the command's --table-s1
+// 2026-12-01 -- PART 104 (section 36): 21 mutants, every one red by name (first pass): T1 ceiling 0.20 2 | T2 ceiling strict 1 | T3 equation 7 without its minus 1 | T4 Part 96's form, C14's
+//   sign 1 | T5 Part 96's form, C13 times k 1 | T6 radians/s inverted 2 | T7 edge twice 1 | T8 the worst unit picked 1 | T9 the delay ignored (Ache's) 1 | T10 the resting value kept 1 | T11
+//   the block's delay Ache's 1 | T12 (c) from the free scale 1 | T13 (c) run whatever (a) reads 1 | T14 s_v dropped from (b) 1 | T15 the population not checked 1 | T16 (c) not checked
+//   against (a) 1 | T17 the position moved 1 | T18 the unit check on the figure's points' own fit 1 | T19 the table's delta2 Ache's 2 | T20 (c) LPLC2 without Part 59's delay 1 | T21 Ache's
+//   own model without the term 1. Part 104's block repeats Part 96's line for Ache's own model, so C15 (Part 96) was re-anchored on its own block's "r.scale, {" (red).
 // 2026-12-01 -- PARTS 102 AND 103 (sections 34 and 35): 15 mutants, every one red by name (first pass): N1 most at 12 2 | N2 most strict 1 | N3 no clamp at 0 1 | N4 the medians the wrong
 //   way 1 | N5 the radius not exchanged 1 | N6 one side enough to carry 1 | N7 one side enough for none 1 | N8 the grid's LC4 linear 1 | N9 the traces dropped 1 | N10 the populations not
 //   checked 1 | N11 IN PART counted as the fly 1 | N12 the other's medians not mirrored 1 | N13 the own medians the other's 1 | N14 the left path from the right centre 1 | N15 the
@@ -1014,6 +1020,42 @@ console.log("\n35. PART 103: THE SIDES' MEDIAN SHAPES EXCHANGED");
         blk.length > 0 && /medR = P\.armsFromLayers\(R\.perLayer\), medL = P\.armsFromLayers\(Lg\.model\.perLayer\)/.test(blk) && /otherMed = side === "L" \? P\.mirrorArms\(medR\) : P\.mirrorArms\(medL\)/.test(blk) && /ownMed = side === "L" \? medL : medR, otherMed/.test(blk)
         && /sw = P\.swapArms103\(P\.perCellArms\(g, ownPerLayer, "rule"\)\.arms, ownMed, otherMed\)/.test(blk) && /from = side === "L" \? JSON\.parse\(fs\.readFileSync\(path\.join\(ENG, "brain", "lplc2PopulationCalibratedLeftRun\.json"\), "utf8"\)\)\.centre : cal\.population\.centre, to = side === "L" \? P\.LEFT89\.ache : \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}/.test(blk)
         && /P\.placeCellsCalibrated\(cal, side === "L" \? \{ side: "L", centre: loom \} : \{ centre: loom \}\)/.test(blk) && /own = \{ R: JSON\.parse\(fs\.readFileSync\(RIGHT86, "utf8"\)\), L: JSON\.parse\(fs\.readFileSync\(LEFT91, "utf8"\)\) \}/.test(blk) && /P\.readSwap103\(ms\.R, ms\.L, m\.R, m\.L\)/.test(blk));
+}
+console.log("\n36. PART 104: VON REYN'S TABLE S1, THE UNIT OF ITS LC4 CONSTANTS AND ITS LC4 DELAY");
+{
+    const TAB = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "vonReyn2017TableS1.json"), "utf8")), c = TAB.constants, K = GF.CONSTANTS;
+    ok("!! THE TABLE as read: von Reyn 2017's Table S1, 21 constants and 4 delays; LC4's C11 -0.68, C12 2.6, C13 2.8, C14 0.48 and delta2 10.8 ms; the supplement's hash; the licence",
+        /Neuron 94:1190-1204/.test(TAB.citation) && /Table S1/.test(TAB.citation) && /Elsevier/.test(TAB.licence) && TAB.supplementSha256 === "49b1a9e3ff63443e05d3468b6e13ead035f5c569a5a987fe5ee78bb4757ad596" && Object.keys(c).length === 21 && Object.keys(TAB.delaysMs).length === 4
+        && c.C11 === -0.68 && c.C12 === 2.6 && c.C13 === 2.8 && c.C14 === 0.48 && TAB.delaysMs.delta2 === 10.8 && TAB.groups["LC4 angular velocity excitation"].join() === "C11,C12,C13,C14" && TAB.groups["LC4 excitation neural delay"].join() === "delta2");
+    ok("!! Ache 2019's constants ARE von Reyn's (across the two papers): Ache's C2 to C4 von Reyn's C1 to C3; C5 to C8 and d3 C15 to C18 and delta3; C9 to C11 C19 to C21",
+        K.C2 === c.C1 && K.C3 === c.C2 && K.C4 === c.C3 && K.C5 === c.C15 && K.C6 === c.C16 && K.C7 === c.C17 && K.C8 === c.C18 && near(K.d3 * 1000, TAB.delaysMs.delta3, 1e-9) && K.C9 === c.C19 && K.C10 === c.C20 && K.C11 === c.C21);
+    const U = Object.fromEntries(P.TABLES1_104.units.map((u) => [u.name, u.perDegS]));
+    ok("!! the eight stated units, each as a factor on degrees/s; the ceiling 0.10 mV", P.TABLES1_104.units.length === 8 && Object.isFrozen(P.TABLES1_104) && P.TABLES1_104.reconcile === 0.10 && U["full, degrees/s"] === 1 && U["full, degrees/ms"] === 1e-3
+        && near(U["full, radians/s"], 0.017453292519943295, 1e-15) && near(U["full, radians/ms"], 1.7453292519943295e-5, 1e-18) && U["edge, degrees/s"] === 0.5 && U["edge, degrees/ms"] === 5e-4 && near(U["edge, radians/s"], 0.008726646259971648, 1e-15) && near(U["edge, radians/ms"], 8.726646259971648e-6, 1e-18));
+    const k0 = 1 / 175, e7 = P.eq7Published104(c, k0), as96 = P.sigmoid96(P.tableAsFit104(c, k0));
+    ok("!! eq7Published104 IS equation 7 as rendered (minus C14): rising for C14 above 0, C11 + C12 / 2 at k v = C13; tableAsFit104 the same curve in Part 96's form; a missing constant or a unit of 0 refused",
+        near(e7(c.C13 / k0), c.C11 + c.C12 / 2, 1e-12) && e7(2000) > e7(500) && e7(500) > e7(100) && [0, 100, 490, 1500, 9000].every((v) => near(e7(v), as96(v), 1e-12)) && P.tableAsFit104(c, k0).C14 < 0
+        && /C13 is missing/.test(MSG93(() => P.eq7Published104({ C11: 0, C12: 1, C14: 1 }, 1))) && /above 0/.test(MSG93(() => P.eq7Published104(c, 0))));
+    const vs = [300, 450, 700, 1000, 1500, 3000, 9000], plant = (k) => vs.map((v) => ({ dthetaDegPerS: v, mV: P.eq7Published104(c, k)(v) })), uR = P.unitCheck104(c, plant(Math.PI / 180)), uF = P.unitCheck104(c, plant(1 / 175));
+    ok("!! unitCheck104 on planted points: radians/s planted, radians/s the best at RMS 0; a scale of 175 degrees/s planted, the free scale finds it (reported only); every unit's RMS reported; rms104 on no points refused",
+        uR.best === "full, radians/s" && uR.bestRmsMV < 1e-12 && uR.units.length === 8 && uR.units.every((u) => u.rmsMV >= uR.bestRmsMV) && near(uF.free.degPerSPerUnit, 175, 0.05) && uF.free.rmsMV < 1e-6 && uF.bestRmsMV > 0.01 && /no points/.test(MSG93(() => P.rms104(e7, []))));
+    ok("!! readUnit104 at its edge: 0.10 mV RECONCILES, 0.1001 does not", P.readUnit104(0.10) === "A STATED UNIT RECONCILES THE TABLE WITH THE FIGURE" && P.readUnit104(0.1001) === "NO STATED UNIT DOES");
+    const FIGf = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "vonReyn2017Fig7F.json"), "utf8")).fit, sv4 = P.sigmoidScale96(FIGf), st4 = GF.loomStimulus(0.04, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), d2 = TAB.delaysMs.delta2 / 1000;
+    const t104 = P.sigmoidLc4Delayed104(st4, FIGf, sv4, d2), t96 = P.sigmoidLc4Of96(st4, FIGf, sv4), tm4 = (st4.start + st4.stop) / 2;
+    ok("!! sigmoidLc4Delayed104: Part 96's term with the GIVEN delay (delta2, not Ache's d1): 0 until the stimulus has been on for it, then Part 96's term moved earlier by d1 - delta2; a delay of 0 refused",
+        t104(st4.start + d2 - 0.0005) === 0 && t104(st4.start + d2 + 0.0005) > 0 && near(t104(tm4), t96(tm4 + K.d1 - d2), 1e-15) && t104(tm4) !== t96(tm4) && /a delay in seconds/.test(MSG93(() => P.sigmoidLc4Delayed104(st4, FIGf, sv4, 0))));
+    const blk = SRC93.slice(SRC93.indexOf("// PART 104 (registered first)"), SRC93.indexOf('if (cli.flags.has("--grid") && cli.flags.has("--lc4-sigmoid")) {   // PART 102'));
+    const dry = RUN93("--gf", "--per-cell", "--table-s1"), wS = RUN93("--gf", "--per-cell", "--table-s1", "--side", "L"), wG = RUN93("--gf", "--per-cell", "--table-s1", "--lc4-sigmoid"), rd = RUN93("--gf", "--per-cell", "--table-s1", "--read"), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfTableS1.json"));
+    ok("!! --gf --per-cell --table-s1: the dry run names the table's file, the figure's, brain/lplc2PopulationGfTableS1.json and Part 104; with --side L or --lc4-sigmoid refused", dry.status === 0 && /vonReyn2017TableS1\.json/.test(dry.stdout) && /vonReyn2017Fig7F\.json/.test(dry.stdout) && /lplc2PopulationGfTableS1\.json/.test(dry.stdout) && /Part 104 is registered/.test(dry.stdout)
+        && wS.status === 2 && wG.status === 2 && /--table-s1 goes with --gf --per-cell alone/.test(wG.stderr));
+    ok(has ? "!! --table-s1 --read prints the unit's reading and (b)'s four" : "!! --table-s1 --read before the run is refused", has ? rd.status === 0 && /READING \(a, the unit\)/.test(rd.stdout) && /READING \(b\) THE PUBLISHED DELAY \(closer\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write (this block's own source): delta2 from the committed table; the unit check on the table's constants against the figure's drawn points; (b) the figure's constants with their s_v and delta2, the right per-cell population at Ache's position, Ache's own model with the term",
+        blk.length > 0 && /d2 = tab\.delaysMs\.delta2 \/ 1000;/.test(blk) && /unit = P\.unitCheck104\(tab\.constants, fig\.check\), reconciled = P\.readUnit104\(unit\.bestRmsMV\) === RECONCILES104/.test(blk) && /lc4Of = \(fitX, sv\) => \(stim\) => P\.sigmoidLc4Delayed104\(stim, fitX, sv, d2\)/.test(blk)
+        && /svB = P\.sigmoidScale96\(fig\.fit\), r = perCellCoupled93\(placed, R\.cellOf, "Part 104 \(b\)", lc4Of\(fig\.fit, svB\)\)/.test(blk) && /R = rightPerCellOf93\(\), placed = P\.placeCellsCalibrated\(cal, \{ centre: \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \} \}\);\n    const lc4Of/.test(blk)
+        && /acheSigmoid: acheWith\(r\.population, r\.scale, lc4Of\(fig\.fit, svB\)\)/.test(blk) && /lplc2Of: \(t\) => GF\.components\(stim, t\)\.lplc2, lc4Of: lc4For\(stim\)/.test(blk));
+    ok("!! (c) only if (a) reconciles, in the reconciling stated unit (not the free scale), on the same population, LPLC2 at Part 59's delay; the read checks (c) against (a) and each population against Part 97's, frame for frame, and reads by Parts 77 and 57",
+        /let published = null;\n    if \(reconciled\) \{/.test(blk) && /fitC = P\.tableAsFit104\(tab\.constants, unit\.bestPerDegS\)/.test(blk) && /rowsC = r\.population\.map\(/.test(blk) && /\{ delay: P\.DELAY59, lc4Of: lc4C\(stim\) \}/.test(blk) && /notRun: reconciled \? null : "\(a\) read NO STATED UNIT DOES"/.test(blk)
+        && /if \(\(unitReading === RECONCILES104\) !== \(run\.published !== null\)\)/.test(blk) && /same = P\.sameFrames\(a\.population, p97\.population\)/.test(blk) && /P\.readFastest77\(rows, eRead\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk) && /P\.readCloser57\(rows\)/.test(blk) && /unitReading = P\.readUnit104\(run\.unit\.bestRmsMV\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

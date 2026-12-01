@@ -719,3 +719,37 @@ export function readSwap103(mRL, mLR, mR, mL, g = SWAP103) {
     if (downR < g.quarter * gap && upL < g.quarter * gap) return "THEY DO NOT";
     return "IN PART";
 }
+
+// ==== PART 104 (registered first): von Reyn's Table S1 -- the unit of its LC4 constants, and its LC4 delay ====
+/** The eight stated units for equation 7's dtheta/dt, each as u = perDegS x (degrees/s): the full or the edge velocity (dtheta/dt / 2), in degrees or radians, per s or per ms. */
+export const TABLES1_104 = Object.freeze({
+    reconcile: 0.10,
+    units: Object.freeze([["full, degrees/s", 1], ["full, degrees/ms", 1e-3], ["full, radians/s", Math.PI / 180], ["full, radians/ms", Math.PI / 180e3],
+        ["edge, degrees/s", 0.5], ["edge, degrees/ms", 0.5e-3], ["edge, radians/s", Math.PI / 360], ["edge, radians/ms", Math.PI / 360e3]].map(([name, perDegS]) => Object.freeze({ name, perDegS }))),
+});
+/** Equation 7 as rendered, dtheta/dt given in degrees/s and taken in the unit u = k v: Vm = C11 + C12 / (1 + e^(-C14 (k v - C13))). */
+export function eq7Published104(c, k) {
+    for (const n of ["C11", "C12", "C13", "C14"]) if (!Number.isFinite(c[n])) throw new Error(`lplc2Population.eq7Published104: ${n} is missing`);
+    if (!(k > 0)) throw new Error("lplc2Population.eq7Published104: a unit factor above 0");
+    return (v) => { const z = -c.C14 * (k * v - c.C13); return c.C11 + c.C12 / (1 + Math.exp(Math.min(700, z))); };
+}
+/** The same curve in Part 96's form (degrees/s, e^(C14 (v - C13))): C13 / k and -C14 k. */
+export const tableAsFit104 = (c, k) => ({ C11: c.C11, C12: c.C12, C13: c.C13 / k, C14: -c.C14 * k });
+export function rms104(f, pts) { if (!pts.length) throw new Error("lplc2Population.rms104: no points"); let s = 0; for (const p of pts) s += (f(p.dthetaDegPerS) - p.mV) ** 2; return Math.sqrt(s / pts.length); }
+/** (a): each stated unit's RMS residual against the drawn points, the best of them, and the free scale (degrees/s per unit; REPORTED, NOT USED). */
+export function unitCheck104(c, pts, g = TABLES1_104) {
+    const units = g.units.map((u) => ({ name: u.name, perDegS: u.perDegS, rmsMV: rms104(eq7Published104(c, u.perDegS), pts) }));
+    const best = units.reduce((a, b) => (b.rmsMV < a.rmsMV ? b : a));
+    const at = (e) => rms104(eq7Published104(c, 10 ** e), pts);
+    let be = -7, br = Infinity; for (let i = 0; i <= 900; i++) { const e = -7 + i * 0.01, r = at(e); if (r < br) { br = r; be = e; } }
+    let lo = be - 0.01, hi = be + 0.01; for (let i = 0; i < 60; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (at(m1) < at(m2)) hi = m2; else lo = m1; }
+    const eF = (lo + hi) / 2;
+    return { units, best: best.name, bestPerDegS: best.perDegS, bestRmsMV: best.rmsMV, free: { degPerSPerUnit: 10 ** -eF, rmsMV: at(eF) } };
+}
+export function readUnit104(bestRms, g = TABLES1_104) { return bestRms <= g.reconcile + 1e-12 ? "A STATED UNIT RECONCILES THE TABLE WITH THE FIGURE" : "NO STATED UNIT DOES"; }
+/** Part 96's LC4 term with its delay d (seconds) given: s_v [f(dtheta/dt(t - d)) - f(0)], 0 until the stimulus has been on for d. */
+export function sigmoidLc4Delayed104(stim, fit, s, d) {
+    if (!(d > 0)) throw new Error("lplc2Population.sigmoidLc4Delayed104: a delay in seconds");
+    const f = sigmoid96(fit), f0 = f(0);
+    return (t) => (t - d >= stim.start ? s * (f(stim.thetaDot(t - d)) - f0) : 0);
+}

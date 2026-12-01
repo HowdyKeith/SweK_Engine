@@ -30,6 +30,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --pooled [--write | --read]   Part 94: both sides' cells pooled by mirror symmetry (brain/lplc2PopulationGfPooled.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid [--side L] [--write | --read]   Part 95: theta* over 25 loom positions (brain/lplc2PopulationGfGridRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-sigmoid [--write | --read]   Part 96: von Reyn 2017's LC4 sigmoid (brain/lplc2PopulationGfSigmoidLc4.json)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --table-s1 [--write | --read]   Part 104: von Reyn's Table S1, the unit of its LC4 constants and its LC4 delay (brain/lplc2PopulationGfTableS1.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]   Part 102: the grids with von Reyn's LC4 (...GridSigmoidRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]   Part 103: the sides' median shapes exchanged (...SwapRight.json, ...SwapLeft.json)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
@@ -42,7 +43,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -71,6 +72,53 @@ function leftPerCellOf93(field) {
 }
 const FLY93 = path.join(ENG, "brain", "ache2019Fig4b.json"), CAL93 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), LEFT91 = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), RIGHT86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
 
+if (cli.flags.has("--table-s1")) {   // PART 104 (registered first): von Reyn's Table S1 -- (a) the unit of its LC4 constants against the figure; (b) its LC4 delay, the figure's shape; (c) as published, only if (a) reconciles
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--lc4-sigmoid", "--swap-medians", "--pooled", "--grid", "--left-field", "--left-runner-up", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --table-s1 goes with --gf --per-cell alone"); process.exit(2); }
+    const out = path.join(ENG, "brain", "lplc2PopulationGfTableS1.json"), tabIn = path.join(ENG, "brain", "vonReyn2017TableS1.json"), figIn = path.join(ENG, "brain", "vonReyn2017Fig7F.json"), p97In = path.join(ENG, "brain", "lplc2PopulationGfSigmoidLc4.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    const RECONCILES104 = "A STATED UNIT RECONCILES THE TABLE WITH THE FIGURE";
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --gf --per-cell --table-s1 --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(out, "utf8")), fly = JSON.parse(fs.readFileSync(FLY93, "utf8")), eRead = fly.eRead / 1000, p97 = JSON.parse(fs.readFileSync(p97In, "utf8")), ms = (x) => (x * 1000).toFixed(1);
+        const unitReading = P.readUnit104(run.unit.bestRmsMV);
+        if ((unitReading === RECONCILES104) !== (run.published !== null)) { console.error("[takeLplc2Population] the file's (c) does not follow its (a)"); process.exit(1); }
+        console.log(`[takeLplc2Population] PART 104 (a): Table S1's C11 to C14 against the figure's ${run.unitPoints} drawn points, RMS in mV by unit: ${run.unit.units.map((u) => `${u.name} ${u.rmsMV.toFixed(3)}`).join("; ")}`);
+        console.log(`  the best: ${run.unit.best} (${run.unit.bestRmsMV.toFixed(3)} mV); the free scale (reported, NOT used): ${run.unit.free.degPerSPerUnit.toFixed(1)} degrees/s per unit, RMS ${run.unit.free.rmsMV.toFixed(3)} mV`);
+        console.log(`[takeLplc2Population] READING (a, the unit): ${unitReading}`);
+        const arm = (a, name, base) => {
+            const same = P.sameFrames(a.population, p97.population), rows = flyRows93(a.rows, fly);
+            console.log(`[takeLplc2Population] PART 104 ${name}: the delay ${ms(run.delta2)} ms; C13 ${a.fit.C13.toFixed(1)}, C14 ${a.fit.C14.toExponential(4)} (Part 96's form); s_v ${a.sv.toFixed(5)}; the population ${same ? "IS Part 97's, frame for frame" : "DIFFERS from Part 97's"}`);
+            for (const r of rows) { const o = base.find((q) => q.rv === r.rv); console.log(`  r/v ${(r.rv * 1000).toFixed(0).padStart(2)} ms: coupled ${ms(r.tGF)} (Part 97 ${ms(o.peak.t)}); Ache's model ${ms(r.tAche)}; THE FLY ${ms(r.tFly)}; the margin ${ms(P.flyMargin(r.tFly, eRead))}`); }
+            const ar = a.acheSigmoid.map((x) => { const f = fly.points.find((q) => Math.abs(q.rv - x.rv) < 1e-12); return { rv: x.rv, tGF: x.peak.t, tAche: x.peak.t, tFly: f.tPeakMs / 1000 }; });
+            console.log(`  mean |error|: the coupled GF ${ms(meanErr93(rows, "tGF"))} ms (Part 97 ${ms(meanErr93(flyRows93(base, fly), "tGF"))}), Ache's model ${ms(meanErr93(rows, "tAche"))} ms; Ache's own model with this LC4 term: peaks ${ar.map((x) => ms(x.tGF)).join(", ")} ms, mean |error| ${ms(meanErr93(ar, "tGF"))}, against the fly ${P.readFly57(ar, eRead)}`);
+            console.log(`[takeLplc2Population] READING ${name} (the fastest loom): ${P.readFastest77(rows, eRead)}`);
+            console.log(`[takeLplc2Population] READING ${name} (against the fly): ${P.readFly57(rows, eRead)}`);
+            console.log(`[takeLplc2Population] READING ${name} (against Ache's model, Part 44's): ${P.readGf(rows.map((r) => ({ tPop: r.tGF, tAche: r.tAche })))}`);
+            console.log(`[takeLplc2Population] READING ${name} (closer): ${P.readCloser57(rows)}`);
+        };
+        arm(run.delayed, "(b) THE PUBLISHED DELAY", p97.rows);
+        if (run.published) arm(run.published, "(c) AS PUBLISHED", p97.rows); else console.log(`[takeLplc2Population] PART 104 (c): NOT RUN -- ${run.notRun}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --table-s1: would check Table S1's LC4 constants (${rel(tabIn)}) against the figure's drawn points (${rel(figIn)}) in eight stated units, couple Part 96's term with von Reyn's delta2 to the right per-cell population at Ache's position, the table's own constants too if a unit reconciles, and write ${rel(out)}; pass --write to run (once: Part 104 is registered)`); process.exit(0); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const tab = JSON.parse(fs.readFileSync(tabIn, "utf8")), fig = JSON.parse(fs.readFileSync(figIn, "utf8")), d2 = tab.delaysMs.delta2 / 1000;
+    const unit = P.unitCheck104(tab.constants, fig.check), reconciled = P.readUnit104(unit.bestRmsMV) === RECONCILES104;
+    const cal = JSON.parse(fs.readFileSync(CAL93, "utf8")), R = rightPerCellOf93(), placed = P.placeCellsCalibrated(cal, { centre: { az: P.ACHE55.az, el: P.ACHE55.el, inside: true } });
+    const lc4Of = (fitX, sv) => (stim) => P.sigmoidLc4Delayed104(stim, fitX, sv, d2);
+    const acheWith = (pop, scale, lc4For) => pop.map((p) => { const stim = GF.loomStimulus(p.rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), g = P.gfWithPopulation(p.rv, p.trace, scale, { lplc2Of: (t) => GF.components(stim, t).lplc2, lc4Of: lc4For(stim) }); return { rv: p.rv, peak: g.peak }; });
+    const svB = P.sigmoidScale96(fig.fit), r = perCellCoupled93(placed, R.cellOf, "Part 104 (b)", lc4Of(fig.fit, svB));
+    const delayed = { fit: fig.fit, sv: svB, counted: r.counted, scale: r.scale, population: noTraces93(r.population), rows: r.rows, acheSigmoid: acheWith(r.population, r.scale, lc4Of(fig.fit, svB)) };
+    let published = null;
+    if (reconciled) {
+        const fitC = P.tableAsFit104(tab.constants, unit.bestPerDegS), svC = P.sigmoidScale96(fitC), lc4C = lc4Of(fitC, svC);
+        const rowsC = r.population.map((p) => { const stim = GF.loomStimulus(p.rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), g = P.gfWithPopulation(p.rv, p.trace, r.scale, { delay: P.DELAY59, lc4Of: lc4C(stim) }); return { rv: p.rv, peak: g.peak, achePeak: g.achePeak }; });
+        published = { fit: fitC, unit: unit.best, sv: svC, counted: r.counted, scale: r.scale, population: noTraces93(r.population), rows: rowsC, acheSigmoid: acheWith(r.population, r.scale, lc4C) };
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 104", from: [rel(tabIn), rel(figIn), rel(CAL93)], delta2: d2, unitPoints: fig.check.length, unit, delayed, published, notRun: reconciled ? null : "(a) read NO STATED UNIT DOES" }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--gf --per-cell --table-s1 --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--grid") && cli.flags.has("--lc4-sigmoid")) {   // PART 102 (registered first): Part 95's grids with Part 96's LC4 sigmoid, the traces kept
     const side = cli.values["--side"] === "L" ? "L" : "R";
     if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || (cli.values["--side"] !== undefined && cli.values["--side"] !== "L") || cli.values["--eyemap"] !== undefined || ["--pooled", "--left-field", "--left-runner-up", "--swap-medians", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --grid --lc4-sigmoid goes with --gf --per-cell [--side L] alone"); process.exit(2); }

@@ -3187,6 +3187,13 @@ export const NEXT_ROUNDS = [
         why: "It tells the median shape from the cells' variation and placement as the sides' difference.",
     },
     {
+        id: "fly-lc4-table-s1",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 104), not yet run",
+        what: "Keith supplied von Reyn 2017's supplement: Table S1 gives LC4's C11 -0.68, C12 2.6, C13 2.8, C14 0.48 without a unit for dtheta/dt (in degrees/s, as written, the sigmoid would be flat over Figure 7F), and LC4's delay delta2 10.8 ms (Ache's 19). Ache 2019's other constants are von Reyn's, number for number.",
+        how: "As registered in Part 104: (a) the table's constants against the figure's drawn points in eight stated units (the reading at 0.10 mV); (b) Part 96's run with delta2 in place of Ache's 19 ms; (c) the table's own constants only if (a) reconciles. `--gf --per-cell --table-s1`.",
+        why: "It puts the published delay in place of the borrowed one, and says whether the table's LC4 constants can be used at all.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",
