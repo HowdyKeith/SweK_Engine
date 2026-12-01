@@ -524,6 +524,36 @@ await section(async () => {
     ok("!! A PHONE'S SCREEN (390 x 664, touch, an iPhone 13's): the touch controls shown by themselves, every button at least 44 px, inside the screen, none over another, the page no wider than the screen; a tap on FIRE fires one torpedo",
         lay.shown && lay.n >= 7 && lay.small === 0 && lay.outside === 0 && !lay.over && !lay.wide && f1 - f0 === 1 && P.errs.length === 0, JSON.stringify({ ...lay, fired: f1 - f0 }));
 });
+console.log("19. WHERE THE MATE SAILS, AND WHO SANK THE SUB (2026-12-01)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the mate's station, as picked: astern, abeam, ahead (ahead-or-astern kept; abeam on the sub's side); the picker and ?mate= agree; a replay link carries it
+    const A = await newPage(`${base}?mission=huntHider&mate=ahead&seed=3&pause=1`);
+    const st = await A.pg.evaluate(() => { const h = window.__subShip, out = { url: [h.state.mate, document.getElementById("mate").value, h.run.sc.escorts[0].station[0]] };
+        for (const m of ["astern", "abeam", "ahead"]) { h.pick({ mate: m }); out[m] = [h.run.sc.escorts[0].station[0], Math.abs(h.run.sc.escorts[0].station[1])]; } return out; });
+    await A.pg.evaluate(() => window.__subShip.advance(500)); const link = await A.pg.evaluate(() => window.__subShip.replayUrl); await A.pg.close();
+    ok("!! WHERE THE MATE SAILS: ?mate= and the picker set its station -- astern 250 m back, abeam 300 m off, ahead 250 m on -- and a replay link carries it",
+        JSON.stringify(st.url) === '["ahead","ahead",250]' && JSON.stringify(st.astern) === "[-250,250]" && JSON.stringify(st.abeam) === "[0,300]" && JSON.stringify(st.ahead) === "[250,250]" && /[#&]mate=ahead/.test(link || "") && A.errs.length === 0, JSON.stringify({ ...st, link: !!link }));
+    // who sank the sub: the end screen names the ship whose charge or bomb it was (the loss event's `by`) -- played with the player idle until the mate sinks one
+    const B = await newPage(`${base}?mission=huntHider&mate=ahead&seed=1&pause=1`);
+    const seen = await B.pg.evaluate(() => { const h = window.__subShip; for (let seed = 1; seed <= 8; seed++) { h.pick({ mission: "huntHider", sub: "plain", mate: "ahead", seed }); h.advance(500);
+        const loss = h.run.events.find((e) => e.type === "loss" && e.who === "sub"); if (loss) { const el = document.getElementById("sunkBy"); return { seed, by: loss.by, shown: el ? el.textContent : null, word: h.sunkBy(h.run.events) }; } } return null; });
+    const pure = await B.pg.evaluate(() => { const h = window.__subShip, D2 = 2; return [h.sunkBy([{ type: "loss", who: "sub", by: D2 }], "ship", "pair"), h.sunkBy([{ type: "loss", who: "sub", by: D2 + 1 }], "ship", "pair"), h.sunkBy([{ type: "loss", who: "sub", by: D2 + 2 }], "sub", "screen"), h.sunkBy([{ type: "loss", who: "ship" }], "ship", "pair")]; });
+    await B.pg.close();
+    ok("!! WHO SANK THE SUB: the end screen names it from the loss event -- your ship, your mate (as the ship in a pair), an escort by number; nothing when the sub was not sunk",
+        !!seen && seen.shown === `the sub was sunk by ${seen.word}` && (seen.by === 2 ? seen.word === "your ship" : seen.word === "your mate") && JSON.stringify(pure) === JSON.stringify(["your ship", "your mate", "escort 2", null]) && B.errs.length === 0, JSON.stringify({ seen, pure }));
+    // hard as the sub against the hedgehog: the hard ship and a mate (tools/ship/takeSubShipPair.mjs, credited); normal and an escort named: none added
+    const Hd = await newPage(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`);
+    const hp = await Hd.pg.evaluate(() => { const h = window.__subShip, m = (sc) => (sc.escorts || []).map((e) => [e.helm, e.cls, !!(e.opts && e.opts.kgun), e.station[0], Math.abs(e.station[1])]); const out = { hard: m(h.run.sc), meshes: h.escortMeshes.length, numbers: !!h.state.helmNumbers };
+        h.pick({ diff: "normal", helm: "hedgehog" }); out.normal = m(h.run.sc); h.pick({ diff: "hard", helm: "hedgehog", escort: "screen" }); out.screen = m(h.run.sc).length; return out; });
+    await Hd.pg.close();
+    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 250 m astern and abeam, drawn); normal has none; an escort named keeps its own",
+        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,-250,250]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
+    // the loss event's `by` is the ship whose weapon it was: node's duel, a charge by the lead alone, and the mate's in a pair
+    const TA2 = await import("../../brain/subTactics.mjs"), HM2 = await import("../../brain/shipHelm.mjs");
+    const one = D.duel({ tactics: TA2.makeTactician(), pilot: AS.pilot() }, D.scenario(1, { cls: "corvette", helm: "hunter" })), l1 = one.events.find((e) => e.type === "loss" && e.who === "sub");
+    ok("!! THE DUEL SAYS WHOSE WEAPON SANK THE SUB (brain/subShipDuel.mjs): a lone hunter's kill is the ship's (id 2)", !!l1 && l1.by === D.SHIP_ID, JSON.stringify(l1));
+});
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

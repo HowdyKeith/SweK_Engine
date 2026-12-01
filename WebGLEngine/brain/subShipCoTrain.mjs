@@ -16,69 +16,13 @@
 //   node brain/subShipCoTrain.mjs co [--rounds 3] [--iterations 25]   trains them in turn; reads every round's sub against every round's ship on held-out seeds
 //   node brain/subShipCoTrain.mjs co3 [--sub-iterations 60]   the second's way on its own seeds, the sub given more steps than the ship
 //   node brain/subShipCoTrain.mjs co4                         the third's way on its own seeds, the ship's K-gun on and its three numbers searched
-//   node brain/subShipCoTrain.mjs attack [--start co3|trained] [--weight 1]   a sub trained with its damage to the ship counted beside its score
-//   THE ATTACKER, TRIED (2026-12-01, held out on 2901-2948 against the hard ship, the default with the K-gun and the co4 ship: 288 duels each). Score, damage
-//     dealt (the fraction of the ship's hit points), duels in which it hurt the ship, duels in which it was sunk:
-//       from the co3 sub, weight 1:      -0.115  0.000    0  22     (the co3 sub itself:      -0.109  0.000    0  21)
-//       from the trained sub, weight 4:  -0.753  0.144   58  171    (the trained sub itself:  -0.723  0.155   58  167)
-//     NEITHER FOUND A SUB THAT BOTH ATTACKS AND SURVIVES: each run stayed where it started -- the hider never comes close enough to hurt, and the attacker is sunk in
-//     three duels of five. Against these ships, a sub's numbers buy one or the other. Nothing registered; the game's subs are unchanged.
+//   node brain/subShipCoTrain.mjs attack [--start co3|trained] [--weight 1] [--sunk-penalty 0] [--ships game|co4]   a sub trained with its damage to the ship counted
+//                                                             beside its score (and, with a penalty, being sunk counted against it)
 //   node brain/subShipCoTrain.mjs co2 [--rounds 4]   the same with 32 training seeds and 48 held out, each side trained against every earlier one of the other's
 // Pure but for the command line. Not a registered study.
 //
-// WHAT CAME BACK (2026-11-29; neither run is registered, so neither is a credited result):
-//   THE SHIP (brain/shipHedgehogTrained.json, 40 steps): training 0.407 -> 0.544; HELD OUT (1401-1432, 192 paired duels) the default 0.317, trained 0.440, lead +0.124,
-//     z 2.09. It came from two fights: alone against the trained sub (0.145 -> 0.375) and alone against the screen raider (0.188 -> 0.656). Escorting it is about the same, and
-//     the wary sub still is never sunk. The trained numbers: ping every 3.4 s (the default is 6), run in at 58 m, evade 38 s, the datum kept 24 s, the hedgehog's window 19.5 s.
-//   CO-TRAINING (brain/subShipCoTrained.json, 3 rounds of 25 steps each side, 12 training seeds): HELD OUT (1601-1624), the sub's mean score, round-i sub against round-j ship:
-//                ship 0   ship 1   ship 2   ship 3
-//       sub 0    -0.143   -0.707   -0.533   -0.457
-//       sub 1    -0.241   -0.290   -0.154   -0.036
-//       sub 2    -0.031    0.000   -0.031    0.000
-//       sub 3    -0.110   -0.410   -0.354   -0.265
-//     The SHIP's side SEEMED to hold up: every trained ship was worse for the opening sub than the default ship on these 24 seeds. WITHDRAWN by the registered study
-//     (tools/ship/takeSubShipArmsRace3.mjs B, not credited: z 1.37; round 1 z 2.57, rounds 2 and 3 about 0). Nor is the trained hedgehog ship credited (A, z 1.66). The SUB's side did not. Sub 1, trained against ship 0, does WORSE
-//     against it held out (-0.241 against -0.143): it overfitted the 12 seeds. Sub 2 learned to hide (it neither scores nor loses: about 0 everywhere). Sub 3 went back
-//     toward attacking. So the race goes round instead of climbing. The table is not transitive, no round's sub beats every ship, and the sub's training fitness (0.22, -0.05,
-//     0.17) is not its held-out score. Before reading anything into the rounds, the next run wants more seeds per round (as the sub's own second run did).
-//   THE SECOND CO-TRAINING (brain/subShipCoTrained2.json, co2: 4 rounds of 25 steps each side, 32 training seeds, EACH SIDE AGAINST EVERY EARLIER ONE OF THE OTHER'S;
-//     held out 2201-2248, 96 duels a cell). The sub's mean score, round-i sub against round-j ship:
-//                ship 0   ship 1   ship 2   ship 3   ship 4
-//       sub 0    -0.182   -0.650   -0.679   -0.918   -0.966
-//       sub 1     0.044   -0.460   -0.600   -0.759   -0.775
-//       sub 2     0.059   -0.515   -0.604   -0.792   -0.967
-//       sub 3     0.100   -0.320   -0.154   -0.644   -0.839
-//       sub 4    -0.029   -0.050    0.284   -0.777   -0.780
-//     This time THE RACE CLIMBS ON THE SHIP'S SIDE: every row falls from left to right, near enough (the round-4 ship holds every sub to -0.78 or worse; the default ship
-//     let every trained sub score -0.03 to +0.10). On the sub's side it climbs less: against the default ship, subs 1-3 beat the opening sub (0.04-0.10 against -0.18); sub 4 is
-//     the best against the ships of rounds 1 and 2, but no sub gains on the ships of rounds 3 and 4. So the ships learned faster than the subs. Held out, not
-//     registered: a study of its own would be needed before any of it is credited.
-//     CREDITED (2026-11-30, tools/ship/takeSubShipArmsRace4.mjs): the round-4 ship over the default (A, z 6.57), and each round's ship over the one before (B, z 3.70).
-//   THE THIRD CO-TRAINING (brain/subShipCoTrained3.json, co3: as the second, on seeds 2401-2432, the sub given 60 steps a round to the ship's 25; held out
-//     2501-2548). The sub's mean score, round-i sub against round-j ship:
-//                ship 0   ship 1   ship 2   ship 3   ship 4
-//       sub 0    -0.326   -0.658   -0.431   -0.431   -0.295
-//       sub 1    -0.030   -0.484   -0.546   -0.546   -0.214
-//       sub 2    -0.031   -0.031   -0.063   -0.063   -0.203
-//       sub 3    -0.016    0.000    0.000    0.000   -0.188
-//       sub 4    -0.016    0.000    0.000    0.000   -0.188
-//     TRAINED HARDER, THE SUB CATCHES UP, AND THEN THE RACE STALLS. Subs 2-4 hold every ship of rounds 0-3 to about 0 (sub 1 lost 0.48-0.55 to ships 1-3); round 3's ship
-//     found nothing better than round 2's (its column is round 2's), and round 4's sub nothing better than round 3's (its row is round 3's). Round 4's ship is the only
-//     one that takes anything off the late subs (-0.19), and it gives back what the earlier ships took off subs 0 and 1. So where the second co-training ran to the
-//     ships, this one ends near even, the late subs mostly scoring 0: a sub that sinks nothing and is not sunk. Held out, not registered.
-//     REGISTERED (tools/ship/takeSubShipArmsRace5.mjs, 2026-11-30): its last sub CREDITED over the trained sub (z 8.97); not harder for a ship than the wary sub.
-//   THE FOURTH CO-TRAINING (brain/subShipCoTrained4.json, co4: the third's way on seeds 2601-2632, THE SHIP'S K-GUN ON and its three numbers searched beside its six;
-//     held out 2701-2748). The sub's mean score, round-i sub against round-j ship:
-//                ship 0   ship 1   ship 2   ship 3   ship 4
-//       sub 0    -0.336   -0.529   -0.518   -0.487   -0.488
-//       sub 1     0.207   -0.391   -0.361   -0.384   -0.405
-//       sub 2     0.072   -0.257   -0.268   -0.308   -0.176
-//       sub 3     0.088   -0.065   -0.022   -0.098   -0.039
-//       sub 4     0.066   -0.033   -0.023   -0.088   -0.116
-//     WITH THE K-GUN THE RACE KEEPS MOVING: every round's ship and every round's sub differ from the last (in the third, round 3's ship and round 4's sub found nothing).
-//     The subs climb -- against the default ship every trained sub now scores above 0 (round 1's +0.21: it sinks or hurts it), and against the later ships the late
-//     subs come to -0.02 to -0.12 -- and the later ships keep a small edge over them, round 4's the most (-0.12 against sub 4). Round 4's ship pings every 2 s and
-//     throws only with the datum close along the beam (kgAlong 6.5 m, kgWindow 16 m). Held out, not registered.
+// WHAT CAME BACK: every run's held-out tables, what each showed and which registered studies read it are in brain/subShipCoTrain-NOTES.md (the ship trained,
+// the four co-trainings, the attacker).
 "use strict";
 import * as D from "./subShipDuel.mjs";
 import * as HELM from "./shipHelm.mjs";
@@ -107,7 +51,7 @@ export const CO4_TRAIN = Object.freeze(Array.from({ length: 32 }, (_, i) => 2601
 // against the ships the game plays (the hard ship, the default hedgehog with the K-gun, the fourth co-training's round-4 ship), on its own seeds
 export const ATTACK_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 2801 + i)), ATTACK_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 2901 + i)), ATTACK_WEIGHT = 1, ATTACK_ITERATIONS = 60;
 /** The attacker's fitness: its mean of score + ATTACK_WEIGHT x dealt, against each of `ships` (name -> theta), both fights, `seeds`. */
-export function attackFitness(subTheta, seeds, ships, weight = ATTACK_WEIGHT) { let s = 0, n = 0; const mk = () => makeSub(subTheta); for (const sh of Object.values(ships)) for (const f of ["alone", "escort"]) for (const seed of seeds) { const d = duelOf(mk, sh, f, seed); s += d.sub + weight * d.dealt; n++; } return s / n; }
+export function attackFitness(subTheta, seeds, ships, weight = ATTACK_WEIGHT, sunkPenalty = 0) { let s = 0, n = 0; const mk = () => makeSub(subTheta); for (const sh of Object.values(ships)) for (const f of ["alone", "escort"]) for (const seed of seeds) { const d = duelOf(mk, sh, f, seed); s += d.sub + weight * d.dealt - (d.subSunk ? sunkPenalty : 0); n++; } return s / n; }
 /** A sub's held-out record against `ships`: its mean score, the mean damage it dealt, how often it hurt the ship, how often it was sunk. */
 export function subRecord(subTheta, seeds, ships) { const mk = () => makeSub(subTheta), o = { score: 0, dealt: 0, hurt: 0, sunk: 0, n: 0 }; for (const sh of Object.values(ships)) for (const f of ["alone", "escort"]) for (const seed of seeds) { const d = duelOf(mk, sh, f, seed); o.score += d.sub; o.dealt += d.dealt; o.hurt += d.dealt > 0 ? 1 : 0; o.sunk += d.subSunk ? 1 : 0; o.n++; } o.score /= o.n; o.dealt /= o.n; return o; }
 /** The hedgehog ship trained here (brain/shipHedgehogTrained.json's theta; the gate holds them equal). */
@@ -185,12 +129,13 @@ if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.tes
         if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs ship", iterations, train: [TRAIN[0], TRAIN.at(-1)], theta: t.theta, history: t.history, holdout: h }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else if (mode === "attack") {
         const { CO3_THETA } = await import("./subShipTrainedSub.mjs"), P4 = JSON.parse(fs.readFileSync(new URL("./subShipCoTrained4.json", import.meta.url), "utf8")).pairs;
-        const ships = { hard: { ...HELM.HEDGEHOG_CREDITED, kgun: true }, "default with the K-gun": SHIP_KG_DEFAULT, co4: P4.at(-1).ship }, iterations = Number(opt("iterations", ATTACK_ITERATIONS)), weight = Number(opt("weight", ATTACK_WEIGHT)), fromTrained = opt("start", "co3") === "trained";
-        console.log(`[subShipCoTrain attack] the sub from the ${fromTrained ? "trained" : "co3"} numbers, ${iterations} steps, fitness score + ${weight} x damage dealt, against ${Object.keys(ships).join(", ")}, seeds ${ATTACK_TRAIN[0]}-${ATTACK_TRAIN.at(-1)}`);
-        const r = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: clampSub(fromTrained ? TRAINED_THETA : CO3_THETA), fit: (th) => attackFitness(th, ATTACK_TRAIN, ships, weight), iterations, seed: fromTrained ? 402 : 401, log: (m) => console.log(m) }), theta = clampSub(r.theta);
+        // --ships co4: the fourth co-training's ships of rounds 1-4 instead; --sunk-penalty P: a duel in which the sub is sunk costs P more (2026-12-01: survival as a rule)
+        const ships = opt("ships", "game") === "co4" ? Object.fromEntries(P4.slice(1).map((p) => [`co4 ship ${p.round}`, p.ship])) : { hard: { ...HELM.HEDGEHOG_CREDITED, kgun: true }, "default with the K-gun": SHIP_KG_DEFAULT, co4: P4.at(-1).ship }, iterations = Number(opt("iterations", ATTACK_ITERATIONS)), weight = Number(opt("weight", ATTACK_WEIGHT)), fromTrained = opt("start", "co3") === "trained", sunkPenalty = Number(opt("sunk-penalty", 0));
+        console.log(`[subShipCoTrain attack] the sub from the ${fromTrained ? "trained" : "co3"} numbers, ${iterations} steps, fitness score + ${weight} x damage dealt - ${sunkPenalty} if sunk, against ${Object.keys(ships).join(", ")}, seeds ${ATTACK_TRAIN[0]}-${ATTACK_TRAIN.at(-1)}`);
+        const r = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: clampSub(fromTrained ? TRAINED_THETA : CO3_THETA), fit: (th) => attackFitness(th, ATTACK_TRAIN, ships, weight, sunkPenalty), iterations, seed: fromTrained ? 402 : 401, log: (m) => console.log(m) }), theta = clampSub(r.theta);
         const held = { attacker: subRecord(theta, ATTACK_HOLDOUT, ships), co3: subRecord(clampSub(CO3_THETA), ATTACK_HOLDOUT, ships), trained: subRecord(clampSub(TRAINED_THETA), ATTACK_HOLDOUT, ships) };
         console.log(`HELD OUT (${ATTACK_HOLDOUT[0]}-${ATTACK_HOLDOUT.at(-1)}): score, damage dealt, hurt the ship, sunk`); for (const [k, v] of Object.entries(held)) console.log(`  ${k.padEnd(9)} ${v.score.toFixed(3)}  ${v.dealt.toFixed(3)}  ${v.hurt} of ${v.n}  ${v.sunk} of ${v.n}`);
-        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs attack", iterations, weight, start: fromTrained ? "trained" : "co3", train: [ATTACK_TRAIN[0], ATTACK_TRAIN.at(-1)], holdout: [ATTACK_HOLDOUT[0], ATTACK_HOLDOUT.at(-1)], ships: Object.keys(ships), theta, fitness: r.fitness, history: r.history, held }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs attack", iterations, weight, sunkPenalty, shipsFrom: opt("ships", "game"), start: fromTrained ? "trained" : "co3", train: [ATTACK_TRAIN[0], ATTACK_TRAIN.at(-1)], holdout: [ATTACK_HOLDOUT[0], ATTACK_HOLDOUT.at(-1)], ships: Object.keys(ships), theta, fitness: r.fitness, history: r.history, held }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else if (mode === "co" || mode === "co2" || mode === "co3" || mode === "co4") {
         const two = mode !== "co", four = mode === "co4", three = mode === "co3" || four, TR = four ? CO4_TRAIN : three ? CO3_TRAIN : two ? CO2_TRAIN : CO_TRAIN, HO = four ? CO4_HOLDOUT : three ? CO3_HOLDOUT : two ? CO2_HOLDOUT : CO_HOLDOUT, rounds = Number(opt("rounds", two ? 4 : 3)), iterations = Number(opt("iterations", 25)), subIterations = Number(opt("sub-iterations", three ? SUB3_ITERATIONS : iterations));
         console.log(`[subShipCoTrain ${mode}] ${rounds} rounds of ${subIterations} steps for the sub, ${iterations} for the ship${two ? ", each against every earlier opponent" : ""}${four ? ", the ship's K-gun on" : ""}, seeds ${TR[0]}-${TR.at(-1)}; the cross table on ${HO[0]}-${HO.at(-1)}`);

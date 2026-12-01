@@ -12,7 +12,7 @@
 //   NO SUB's (its two fights pooled) is -2 or less. If credited, sub-vs-ship3d.html's hard difficulty (as the sub) faces the hedgehog helm WITH THE TRAINED NUMBERS.
 // FIGHT B -- THE CO-TRAINED SHIPS AGAINST THE DEFAULT, UNDER THE OPENING SUB (seeds pairs(1881001, 32), brain/subShipCoTrained.json's ships of rounds 1, 2 and 3, each in
 //   both fights, against its round-0 sub -- the trained sub: 192 pairs). One arm the round-0 ship (the default), the other round k's; the measure as A's; the lead round k
-//   less round 0. CREDITED if the pooled z is 2 or more and NO ROUND's is -2 or less. If NOT credited, brain/subShipCoTrain.mjs's "the ship's side held up" is withdrawn.
+//   less round 0. CREDITED if the pooled z is 2 or more and NO ROUND's is -2 or less. If NOT credited, brain/subShipCoTrain.mjs's "the ship's side held up" (since 2026-12-01 in brain/subShipCoTrain-NOTES.md) is withdrawn.
 // FIGHT C -- REPORTED, NOTHING DECIDED (seeds pairs(1891001, 32), both fights): the round-2 sub (the one that learned to hide) against the trained hedgehog ship and the
 //   default: how often it is sunk under each, and its score.
 //
@@ -24,7 +24,7 @@
 //   A NOT CREDITED: trained less default +0.126, z 1.66. By sub: the trained sub z 0.24, the wary sub z 0.00 (never sunk under either), the screen raider z 2.20. The
 //     whole gain is against the screen raider. So sub-vs-ship3d.html's hard difficulty keeps the default hedgehog numbers.
 //   B NOT CREDITED: round k less round 0, +0.104, z 1.37. Round 1 z 2.57, round 2 z 0.26, round 3 z -0.30. Only the first round's ship held up on fresh seeds; the later
-//     ones gave it back. brain/subShipCoTrain.mjs's "the ship's side held up" is withdrawn there.
+//     ones gave it back. brain/subShipCoTrain.mjs's "the ship's side held up" (since 2026-12-01 in brain/subShipCoTrain-NOTES.md) is withdrawn there.
 //   C (reported): the hiding round-2 sub sunk 0 of 64 under the default ship, 3 of 64 under the trained; its score 0.000 and -0.070.
 "use strict";
 import fs from "node:fs";

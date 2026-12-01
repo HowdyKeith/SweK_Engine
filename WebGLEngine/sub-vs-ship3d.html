@@ -84,6 +84,7 @@
   </div>
   <div class="box">
     <label for="mission">mission</label><select id="mission"></select>
+    <label for="mate">mate</label><select id="mate"></select>
     <label for="cam">view</label><select id="cam"></select>
     <button id="mute" aria-pressed="true">sound off</button>
     <button id="captionsBtn" aria-pressed="false">captions off</button>
@@ -159,7 +160,9 @@ const VIEWS = ["orbit", "periscope", "bridge"];
 const CAMPAIGN = Object.freeze(["freighter", "survive", "screen", "hedgehogScreen", "hunt", "huntTrained", "huntHider"]);
 // THE PAIR (2026-12-01): your mate, a hedgehog corvette with the K-gun, 250 m astern and abeam -- two ships hunting each on its own (tools/ship/takeSubShipHider.mjs:
 // a pair sinks the hider; brain/shipHelm.mjs: a pair linked or creeping did no better)
-const PAIR_STATION = Object.freeze([-250, 250]);
+// (2026-12-01) WHERE THE MATE SAILS, the player's pick (?mate=): astern (the studies' station), abeam, or ahead -- [ahead, abeam] metres, abeam on the sub's side
+const MATE_STATIONS = Object.freeze({ astern: Object.freeze([-250, 250]), abeam: Object.freeze([0, 300]), ahead: Object.freeze([250, 250]) }), MATES = Object.keys(MATE_STATIONS);
+const PAIR_STATION = MATE_STATIONS.astern;
 // TODAY'S CHALLENGE (2026-11-30): one of the campaign's missions and one seed, the same for everyone on a UTC day (?daily=YYYY-MM-DD names another day); its best kept
 // for that day; its replay link is how two players compare
 const todayUTC = () => new Date().toISOString().slice(0, 10);
@@ -169,10 +172,10 @@ function setCampaignStage(k) { try { localStorage.setItem("subShip.campaign", St
 const DIFFS = ["easy", "normal", "hard"], DIFF_AI = Object.freeze({ sub: { easy: ["helm", "zigzag"], normal: ["helm", "hunter"], hard: ["helm", "hedgehog"] }, ship: { easy: ["sub", "plain"], normal: ["sub", "knuckle"], hard: ["sub", "wary"] } });
 const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer", "screen", "screen-hh"], "none")   /* "screen" (2026-11-29): two hunting corvettes, ahead and astern */, SUB0 = q.get("sub") ? pick(q.get("sub"), ["plain", "knuckle", "raider", "wary", "screen-raider", "trained"], "plain") : ESC0 !== "none" ? "raider" : "trained";   // no escort: the trained sub (tools/ship/takeSubShipArmsRace2.mjs C, credited)   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
 const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hedgehog"), seed: Number(pick(q.get("seed"), SEEDS, 1)), sub: SUB0, escort: ESC0, you: pick(q.get("play"), YOU, "watch"), playing: q.get("pause") !== "1", speed: 4, t: 0 };
-state.diff = pick(q.get("diff"), DIFFS, "normal"); state.mission = pick(q.get("mission"), Object.keys(MISSIONS), "free"); state.view = pick(q.get("view"), VIEWS, "orbit");
+state.diff = pick(q.get("diff"), DIFFS, "normal"); state.mate = pick(q.get("mate"), MATES, "astern"); state.mission = pick(q.get("mission"), Object.keys(MISSIONS), "free"); state.view = pick(q.get("view"), VIEWS, "orbit");
 if (MISSIONS[state.mission].set) Object.assign(state, MISSIONS[state.mission].set);
 if (DIFF_AI[state.you] && q.get("diff")) { const [k, v] = DIFF_AI[state.you][state.diff]; state[k] = v; }
-for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed], ["sub", SUBS, state.sub], ["escort", ESCORTS, state.escort], ["you", YOU, state.you], ["diff", DIFFS, state.diff], ["mission", Object.keys(MISSIONS), state.mission], ["cam", VIEWS, state.view]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
+for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, state.helm], ["seed", SEEDS, state.seed], ["sub", SUBS, state.sub], ["escort", ESCORTS, state.escort], ["you", YOU, state.you], ["diff", DIFFS, state.diff], ["mate", MATES, state.mate], ["mission", Object.keys(MISSIONS), state.mission], ["cam", VIEWS, state.view]]) { const s = $(id); for (const o of list) s.add(new Option(o, o)); s.value = String(v); }
 // ?lights=1 (2026-11-28): NIGHT -- three's lights turned down to a glimmer, and the engine's clustered lights (render/clusteredLightsThree.mjs) on the hulls and the floor: each
 // ship's searchlight from its bridge, down and ahead onto the water, shadowed; each charge's blast a point light while its flash lasts. window.__subShip.lit is the gate's handle
 const LIGHTS = q.get("lights") === "1", SHIP_LAMP = Object.freeze({ range: 260, innerAngle: 0.16, outerAngle: 0.26, intensity: 30000, color: [1, 0.96, 0.85], ahead: 0.25, up: 12, down: 0.32 }), BLAST_LAMP = Object.freeze({ range: 90, intensity: 60000, color: [1, 0.75, 0.4] });
@@ -253,7 +256,7 @@ export function encodeLooks(bits) { const out = []; for (let i = 0; i < bits.len
 export function decodeLooks(str) { const out = []; if (!str) return out; for (const seg of str.split(".")) { const [v, n] = seg.split("*"); for (let k = 0; k < (n ? parseInt(n, 36) : 1); k++) out.push(parseInt(v, 36)); } return out; }
 const HASH = new URLSearchParams(location.hash.slice(1)), REPLAY = HASH.has("r") ? decodeLooks(HASH.get("r")) : null;
 state.racing = !!REPLAY && HASH.get("ghost") === "1";
-if (REPLAY) for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "mission", "diff", "daily"]) if (HASH.has(k)) state[k] = k === "seed" ? Number(HASH.get(k)) : HASH.get(k);
+if (REPLAY) for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "mission", "diff", "daily", "mate"]) if (HASH.has(k)) state[k] = k === "seed" ? Number(HASH.get(k)) : HASH.get(k);
 /** The two sides' players for a game: each looks at its own keys (the recorded ones in a replay), and takes only its own side's presses -- so two players at one keyboard
  *  never take each other's. `onObs(o, side)` sees each look's observation. */
 function makePlayers(rec, want, onObs) {
@@ -327,11 +330,15 @@ function advanceLive(seconds) {
 /** The player's score: as the sub, the duel's own (damage dealt / the ship's hit points, less damage taken / 100, +0.5 a kill, -0.5 lost, + up to 0.5 for speed); as the ship,
  *  brain/shipHelmTrainer.mjs's value (+1 the sub sunk, + half its damage, -1 the ship sunk, - half the ship's damage). Pure. */
 function scoreOf(r, you, cls) { if (you === "sub") return r.score; const hp = SH.SHIP_CLASSES[cls].hp; return (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp; }
+/** Who sank the sub, in words, from its loss event's `by` (the ship whose charge or bomb it was; brain/subShipDuel.mjs, 2026-12-01), or null. Pure. */
+function sunkBy(events, you = state.you, escort = state.escort) { const e = (events || []).find((x) => x.type === "loss" && x.who === "sub"); if (!e || e.by === undefined) return null;
+    return e.by === D.SHIP_ID ? (you === "ship" ? "your ship" : "the ship") : escort === "pair" ? (you === "ship" ? "your mate" : "the mate") : `escort ${e.by - D.SHIP_ID}`; }
 function showEnd(r) {
     const won = state.you === "sub" ? r.winner === "sub" : r.subFate === "sunk", lost = state.you === "sub" ? r.subFate === "sunk" : r.winner === "sub";
     const verdict = state.you === "both" ? (r.winner === "sub" ? "The sub wins" : r.subFate === "sunk" ? "The ship wins" : "Neither side sunk") : won ? "You win" : lost ? "You are sunk" : "Neither side sunk", sc = scoreOf(r, state.you === "both" ? "sub" : state.you, state.cls);
     $("end").innerHTML = `<h2>${verdict}</h2><div>${(r.ticks * D.DT).toFixed(0)} s &nbsp; score <b id="endScore">${sc.toFixed(2)}</b></div><div>ship ${r.shipHp.toFixed(0)} hp left, sub ${r.subHp.toFixed(0)} hp left</div><div>${r.fired} torpedoes, ${r.dropped} charges, ${r.salvos || 0} hedgehog salvos</div><button id="again">Play again (seed ${state.seed % 8 + 1})</button>`;
     const m = MISSIONS[state.mission]; let extra = "";
+    const killer = sunkBy(r.events || run.events); if (killer) extra += `<div id="sunkBy">the sub was sunk by <b>${killer}</b></div>`;
     if (m.goal) { const done = m.goal(r); $("end").dataset.mission = done ? "done" : "failed"; extra += `<div>mission: <b>${done ? "accomplished" : "failed"}</b> (${m.text})</div>`; } else delete $("end").dataset.mission;
     const prev = readBest(); if (prev === null || sc > prev) { writeBest(sc, howOf(r, state.you === "both" ? "sub" : state.you)); extra += `<div><b>a new best</b>${prev === null ? "" : ` (was ${prev.toFixed(2)})`}</div>`; } else extra += `<div>best ${prev.toFixed(2)}</div>`;
     if (state.mission === "campaign" || state.campaignStage !== undefined) { const k = state.campaignStage ?? campaignStage(), done = m.goal ? m.goal(r) : false;
@@ -341,7 +348,7 @@ function showEnd(r) {
     if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div>`; }
     $("end").insertAdjacentHTML("beforeend", extra); showBest();
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
-    if (live && live.rec && !live.rec.replay) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.daily ? { daily: state.daily } : {}) });
+    if (live && live.rec && !live.rec.replay) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.escort === "pair" ? { mate: state.mate } : {}), ...(state.daily ? { daily: state.daily } : {}) });
         state.replayUrl = `${location.origin}${location.pathname}#${h}`; $("share").hidden = false; }
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
@@ -446,8 +453,11 @@ function startCampaign() {
     if (m.set) for (const [kk, v] of Object.entries(m.set)) { state[kk] = v; if ($(kk)) $(kk).value = String(v); }
     state.mission = name; $("mission").value = "campaign"; runDuel(); showBest();
 }
+/** HARD, AS THE SUB, AGAINST THE HEDGEHOG (2026-12-01, tools/ship/takeSubShipPair.mjs, credited z 7.78): the hard ship comes WITH A MATE -- a hedgehog corvette with the
+ *  K-gun 250 m astern and abeam -- where no escort is named. */
+const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
 function runDuel() {
-    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: PAIR_STATION, opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
+    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : "astern"], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
     const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     if (shipMesh) scene.remove(shipMesh); for (const m of escortMeshes) scene.remove(m); escortMeshes = []; escortMesh = null;
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
@@ -587,7 +597,7 @@ $("mute").addEventListener("click", () => { sound.on = !sound.on; $("mute").text
 $("diff").addEventListener("change", (e) => { state.diff = e.target.value; if (DIFF_AI[state.you]) { const [k, v] = DIFF_AI[state.you][state.diff]; state[k] = v; $(k).value = v; } runDuel(); });
 for (const b of document.querySelectorAll("#touch button")) { const k = b.dataset.k;
     b.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!keys.has(k)) once.add(k); keys.add(k); }); for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => keys.delete(k)); }
-for (const id of ["cls", "helm", "seed", "sub", "escort", "you"]) $(id).addEventListener("change", (e) => { state[id] = id === "seed" ? Number(e.target.value) : e.target.value; restart(); });
+for (const id of ["cls", "helm", "seed", "sub", "escort", "you", "mate"]) $(id).addEventListener("change", (e) => { state[id] = id === "seed" ? Number(e.target.value) : e.target.value; restart(); });
 $("play").addEventListener("click", () => { state.playing = !state.playing; $("play").textContent = state.playing ? "Pause" : "Play"; });
 $("play").textContent = state.playing ? "Pause" : "Play";
 $("speed").addEventListener("change", (e) => { state.speed = Number(e.target.value); });
@@ -603,12 +613,12 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
     pick(o) { if (o.mission !== undefined) { state.campaignStage = undefined; state.daily = undefined; state.mission = o.mission; $("mission").value = o.mission; const m = MISSIONS[o.mission]; if (m.set) Object.assign(o, { ...m.set, ...o }); } if (o.view !== undefined) { state.view = o.view; $("cam").value = o.view; }
-        for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "diff"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } if (o.diff !== undefined && DIFF_AI[state.you]) { const [k2, v2] = DIFF_AI[state.you][state.diff]; state[k2] = v2; $(k2).value = v2; } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
+        for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "diff", "mate"]) if (o[k] !== undefined) { state[k] = k === "seed" ? Number(o[k]) : o[k]; $(k).value = String(o[k]); } if (o.diff !== undefined && DIFF_AI[state.you]) { const [k2, v2] = DIFF_AI[state.you][state.diff]; state[k2] = v2; $(k2).value = v2; } runDuel(); return { winner: run.r.winner, score: run.r.score, events: run.r.events.length, ticks: run.r.ticks }; },
 };
 let lastMs = null;
 function frame(ms) {

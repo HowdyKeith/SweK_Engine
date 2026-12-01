@@ -1,0 +1,68 @@
+# The sub-and-ship co-trainings: what came back
+
+The run-by-run write-ups of `brain/subShipCoTrain.mjs` (moved here from its header on 2026-12-01, word for word; the module's header keeps what it does and how to
+run it). None of these runs is a registered study; where a study later read one, its verdict is noted beside it.
+
+```
+WHAT CAME BACK (2026-11-29; neither run is registered, so neither is a credited result):
+  THE SHIP (brain/shipHedgehogTrained.json, 40 steps): training 0.407 -> 0.544; HELD OUT (1401-1432, 192 paired duels) the default 0.317, trained 0.440, lead +0.124,
+    z 2.09. It came from two fights: alone against the trained sub (0.145 -> 0.375) and alone against the screen raider (0.188 -> 0.656). Escorting it is about the same, and
+    the wary sub still is never sunk. The trained numbers: ping every 3.4 s (the default is 6), run in at 58 m, evade 38 s, the datum kept 24 s, the hedgehog's window 19.5 s.
+  CO-TRAINING (brain/subShipCoTrained.json, 3 rounds of 25 steps each side, 12 training seeds): HELD OUT (1601-1624), the sub's mean score, round-i sub against round-j ship:
+               ship 0   ship 1   ship 2   ship 3
+      sub 0    -0.143   -0.707   -0.533   -0.457
+      sub 1    -0.241   -0.290   -0.154   -0.036
+      sub 2    -0.031    0.000   -0.031    0.000
+      sub 3    -0.110   -0.410   -0.354   -0.265
+    The SHIP's side SEEMED to hold up: every trained ship was worse for the opening sub than the default ship on these 24 seeds. WITHDRAWN by the registered study
+    (tools/ship/takeSubShipArmsRace3.mjs B, not credited: z 1.37; round 1 z 2.57, rounds 2 and 3 about 0). Nor is the trained hedgehog ship credited (A, z 1.66). The SUB's side did not. Sub 1, trained against ship 0, does WORSE
+    against it held out (-0.241 against -0.143): it overfitted the 12 seeds. Sub 2 learned to hide (it neither scores nor loses: about 0 everywhere). Sub 3 went back
+    toward attacking. So the race goes round instead of climbing. The table is not transitive, no round's sub beats every ship, and the sub's training fitness (0.22, -0.05,
+    0.17) is not its held-out score. Before reading anything into the rounds, the next run wants more seeds per round (as the sub's own second run did).
+  THE SECOND CO-TRAINING (brain/subShipCoTrained2.json, co2: 4 rounds of 25 steps each side, 32 training seeds, EACH SIDE AGAINST EVERY EARLIER ONE OF THE OTHER'S;
+    held out 2201-2248, 96 duels a cell). The sub's mean score, round-i sub against round-j ship:
+               ship 0   ship 1   ship 2   ship 3   ship 4
+      sub 0    -0.182   -0.650   -0.679   -0.918   -0.966
+      sub 1     0.044   -0.460   -0.600   -0.759   -0.775
+      sub 2     0.059   -0.515   -0.604   -0.792   -0.967
+      sub 3     0.100   -0.320   -0.154   -0.644   -0.839
+      sub 4    -0.029   -0.050    0.284   -0.777   -0.780
+    This time THE RACE CLIMBS ON THE SHIP'S SIDE: every row falls from left to right, near enough (the round-4 ship holds every sub to -0.78 or worse; the default ship
+    let every trained sub score -0.03 to +0.10). On the sub's side it climbs less: against the default ship, subs 1-3 beat the opening sub (0.04-0.10 against -0.18); sub 4 is
+    the best against the ships of rounds 1 and 2, but no sub gains on the ships of rounds 3 and 4. So the ships learned faster than the subs. Held out, not
+    registered: a study of its own would be needed before any of it is credited.
+    CREDITED (2026-11-30, tools/ship/takeSubShipArmsRace4.mjs): the round-4 ship over the default (A, z 6.57), and each round's ship over the one before (B, z 3.70).
+  THE THIRD CO-TRAINING (brain/subShipCoTrained3.json, co3: as the second, on seeds 2401-2432, the sub given 60 steps a round to the ship's 25; held out
+    2501-2548). The sub's mean score, round-i sub against round-j ship:
+               ship 0   ship 1   ship 2   ship 3   ship 4
+      sub 0    -0.326   -0.658   -0.431   -0.431   -0.295
+      sub 1    -0.030   -0.484   -0.546   -0.546   -0.214
+      sub 2    -0.031   -0.031   -0.063   -0.063   -0.203
+      sub 3    -0.016    0.000    0.000    0.000   -0.188
+      sub 4    -0.016    0.000    0.000    0.000   -0.188
+    TRAINED HARDER, THE SUB CATCHES UP, AND THEN THE RACE STALLS. Subs 2-4 hold every ship of rounds 0-3 to about 0 (sub 1 lost 0.48-0.55 to ships 1-3); round 3's ship
+    found nothing better than round 2's (its column is round 2's), and round 4's sub nothing better than round 3's (its row is round 3's). Round 4's ship is the only
+    one that takes anything off the late subs (-0.19), and it gives back what the earlier ships took off subs 0 and 1. So where the second co-training ran to the
+    ships, this one ends near even, the late subs mostly scoring 0: a sub that sinks nothing and is not sunk. Held out, not registered.
+    REGISTERED (tools/ship/takeSubShipArmsRace5.mjs, 2026-11-30): its last sub CREDITED over the trained sub (z 8.97); not harder for a ship than the wary sub.
+  THE FOURTH CO-TRAINING (brain/subShipCoTrained4.json, co4: the third's way on seeds 2601-2632, THE SHIP'S K-GUN ON and its three numbers searched beside its six;
+    held out 2701-2748). The sub's mean score, round-i sub against round-j ship:
+               ship 0   ship 1   ship 2   ship 3   ship 4
+      sub 0    -0.336   -0.529   -0.518   -0.487   -0.488
+      sub 1     0.207   -0.391   -0.361   -0.384   -0.405
+      sub 2     0.072   -0.257   -0.268   -0.308   -0.176
+      sub 3     0.088   -0.065   -0.022   -0.098   -0.039
+      sub 4     0.066   -0.033   -0.023   -0.088   -0.116
+    WITH THE K-GUN THE RACE KEEPS MOVING: every round's ship and every round's sub differ from the last (in the third, round 3's ship and round 4's sub found nothing).
+    The subs climb -- against the default ship every trained sub now scores above 0 (round 1's +0.21: it sinks or hurts it), and against the later ships the late
+    subs come to -0.02 to -0.12 -- and the later ships keep a small edge over them, round 4's the most (-0.12 against sub 4). Round 4's ship pings every 2 s and
+    throws only with the datum close along the beam (kgAlong 6.5 m, kgWindow 16 m). Held out, not registered.
+
+(2026-12-01)
+  THE ATTACKER, TRIED (2026-12-01, held out on 2901-2948 against the hard ship, the default with the K-gun and the co4 ship: 288 duels each). Score, damage
+    dealt (the fraction of the ship's hit points), duels in which it hurt the ship, duels in which it was sunk:
+      from the co3 sub, weight 1:      -0.115  0.000    0  22     (the co3 sub itself:      -0.109  0.000    0  21)
+      from the trained sub, weight 4:  -0.753  0.144   58  171    (the trained sub itself:  -0.723  0.155   58  167)
+    NEITHER FOUND A SUB THAT BOTH ATTACKS AND SURVIVES: each run stayed where it started -- the hider never comes close enough to hurt, and the attacker is sunk in
+    three duels of five. Against these ships, a sub's numbers buy one or the other. Nothing registered; the game's subs are unchanged.
+```

@@ -10,7 +10,9 @@
 //   node tools/glTimerCheck.mjs [--n 64,256,1024,4096] [--seconds 3] [--size 1920x1080] [--out FILE] [--allow-software]
 //
 //   THE VERDICT, per mode, read off the rows (verdictOf, pure):
-//     the raw query is RIGHT when, at every n, it is within a factor of 2 of the CPU's stopwatch and no more than the frame interval (plus 10%)
+//     the raw query is RIGHT when, at every n, it is within a factor of 2 of the CPU's stopwatch, and it GROWS WITH THE WORK (each n's at least the last's, the
+//     largest n's at least a quarter of the smallest's times their ratio)
+//     (2026-12-01, the Intel box's first run: the frame interval is NOT a reference -- its frame clock kept 60 Hz while a pass took 600 ms -- and is reported only)
 //     the auto timer AGREES when, at every n, it is within a factor of 1.5 of the raw query
 //   If the raw query is right and the auto timer is not, the fault is in how the pages are timed (render/gpuTimerAuto.js); if the raw query is wrong too, it is the
 //   browser's or the driver's timer on that card, and only frame intervals and the CPU stopwatch are to be read there.
@@ -37,12 +39,13 @@ export function verdictOf(rows) {
     const ns = [...new Set(rows.map((r) => r.n))].sort((a, b) => a - b), at = (n, m) => rows.find((r) => r.n === n && r.mode === m) || {};
     const per = ns.map((n) => { const raw = at(n, "raw"), auto = at(n, "auto"), cpu = at(n, "cpu"), frame = raw.frameMs ?? cpu.frameMs;
         return { n, raw: raw.passMs ?? null, auto: auto.passMs ?? null, cpu: cpu.cpuMs ?? null, frame: frame ?? null,
-            rawRight: Number.isFinite(raw.passMs) && Number.isFinite(cpu.cpuMs) && raw.passMs <= 2 * cpu.cpuMs && raw.passMs >= cpu.cpuMs / 2 && (!Number.isFinite(frame) || raw.passMs <= frame * 1.1),
+            rawRight: Number.isFinite(raw.passMs) && Number.isFinite(cpu.cpuMs) && raw.passMs <= 2 * cpu.cpuMs && raw.passMs >= cpu.cpuMs / 2,
             autoAgrees: Number.isFinite(auto.passMs) && Number.isFinite(raw.passMs) && auto.passMs <= 1.5 * raw.passMs && auto.passMs >= raw.passMs / 1.5 }; });
-    const rawRight = per.length > 0 && per.every((p) => p.rawRight), autoAgrees = per.length > 0 && per.every((p) => p.autoAgrees);
+    const raws = per.map((p) => p.raw), grows = per.length < 2 || (raws.every(Number.isFinite) && raws.every((v, i) => i === 0 || v >= raws[i - 1]) && raws.at(-1) >= raws[0] * (ns.at(-1) / ns[0]) / 4);
+    const rawRight = per.length > 0 && per.every((p) => p.rawRight) && grows, autoAgrees = per.length > 0 && per.every((p) => p.autoAgrees);
     const says = rawRight ? (autoAgrees ? "THE TIMER IS RIGHT on this card, and the pages' auto timer reads what it reads" : "THE RAW TIMER IS RIGHT on this card; THE PAGES' AUTO TIMER IS NOT (the fault is in render/gpuTimerAuto.js)")
         : "THE TIMER IS NOT RIGHT on this card (the browser's or the driver's): read only frame intervals and the CPU stopwatch here";
-    return { per, rawRight, autoAgrees, says };
+    return { per, grows, rawRight, autoAgrees, says };
 }
 export function tableLines(report) {
     const f = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "-").padStart(9);
@@ -53,9 +56,10 @@ async function readOne(browser, port, n, mode, o) {
     const page = await browser.newPage({ viewport: { width: Math.min(o.size[0], 1920), height: Math.min(o.size[1], 1080) }, deviceScaleFactor: 1 }), errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     try {
-        await page.goto(`http://127.0.0.1:${port}/gl-timer-check.html?mode=${mode}&n=${n}&size=${o.size.join("x")}`);
+        await page.goto(`http://127.0.0.1:${port}/gl-timer-check.html?mode=${mode}&n=${n}&size=${o.size.join("x")}`, { timeout: 180000 });   // a 600 ms pass made 30 s too short (2026-12-01)
         await page.waitForFunction(() => window.__glTimerCheck && (window.__glTimerCheck.ready || window.__glTimerCheck.error), null, { timeout: 120000 });
         await page.waitForTimeout(o.seconds * 1000);
+        if (mode === "cpu") await page.waitForFunction(() => window.__glTimerCheck.samples >= 3 || window.__glTimerCheck.error, null, { timeout: 180000 }).catch(() => {});   // at least 3 stopwatch samples
         const s = await page.evaluate(() => ({ ...window.__glTimerCheck }));
         return { n, mode, passMs: s.passMs, cpuMs: s.cpuMs, frameMs: s.frameMs, samples: s.samples, renderer: s.renderer, error: s.error || errors[0] || null };
     } catch (e) { return { n, mode, error: e.message.split("\n")[0] }; } finally { await page.close(); }

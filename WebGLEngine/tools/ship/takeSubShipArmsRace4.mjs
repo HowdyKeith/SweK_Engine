@@ -13,7 +13,7 @@
 //   fights pooled) is -2 or less. If credited, sub-vs-ship3d.html's hard difficulty (as the sub) faces the hedgehog helm WITH THE ROUND-4 NUMBERS.
 // FIGHT B -- EACH ROUND'S SHIP AGAINST THE ONE BEFORE (seeds pairs(1911001, 16), the ships of rounds k = 1..4 against round k-1's, each under every one of the record's
 //   five subs (rounds 0-4), in both fights: 640 pairs). The measure as A's; the lead round k less round k-1. CREDITED if the pooled z is 2 or more and NO ROUND's is -2 or
-//   less. If NOT credited, brain/subShipCoTrain.mjs's "THE RACE CLIMBS ON THE SHIP'S SIDE" is withdrawn there.
+//   less. If NOT credited, brain/subShipCoTrain.mjs's "THE RACE CLIMBS ON THE SHIP'S SIDE" (since 2026-12-01 in brain/subShipCoTrain-NOTES.md) is withdrawn there.
 // FIGHT C -- REPORTED, NOTHING DECIDED (seeds pairs(1921001, 32), alone and escorting): the hiding sub (brain/subShipCoTrained.json's round-2 sub) and the wary sub under
 //   the round-4 ship -- how often each is sunk.
 //

@@ -45,6 +45,7 @@
 //             raider 13, the wary sub 2 (30 in all); linked 3, 3, 10, 11, 3 (30); creeping with the lead holding 0, 0, 5, 11, 0 (16); with the mate holding 0, 0, 1, 2, 0
 //             (3, and the screen raider sank the lead 10 times). As on 11-29 with a freighter: the holder is a ship out of the fight, and its fixes from 300 m are coarser.
 //             Two ships hunting on their own, each pinging, is the pair that works. The link code was removed.
+//             REGISTERED (tools/ship/takeSubShipPair.mjs, 2026-12-01): the hard ship with such a mate over the hard ship alone, CREDITED (z 7.78; no sub trails).
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and

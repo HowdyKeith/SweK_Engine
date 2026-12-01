@@ -16,6 +16,10 @@
 // FORECAST, for the record (from exploration seeds 2301-2332): credited -- pair less one: the trained sub +0.56 (z 6.31; sunk 30 times against 12), the wary sub +0.38
 //   (z 4.31; 12 against 0), the co3 sub +0.28 (z 3.04; 10 against 1), the screen raider +0.22 (z 2.24; 30 against 22, the lead lost once), the hider +0.13 (z 1.68; 5 against 1).
 // REGISTERED 2026-12-01, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipPair-selfcheck.mjs.
+//
+// READ 2026-12-01 (tools/ship/takeSubShipPair.reading.json): CREDITED. Pair less one +0.287, z 7.78. By sub: the trained sub z 5.93 (sunk 32 times against 15), the
+//   screen raider z 4.61 (31 against 18), the wary sub z 2.95 (7 against 0), the hider z 2.67 (6 against 0), the co3 sub z 1.36 (4 against 1); none trails. So
+//   sub-vs-ship3d.html's hard difficulty as the sub, against the hedgehog with no escort named, gives the player the hard ship AND ITS MATE.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

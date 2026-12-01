@@ -137,7 +137,7 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
             if (r.detonation) {
                 const d = sub.alive ? Math.hypot(...[0, 1, 2].map((k) => sub.state.pos[k] - r.detonation.pos[k])) : Infinity, dmg = sub.alive ? DC.damageAt(d) : 0;
                 taken = Math.min(SUB_HP, taken + dmg); events.push({ tick, type: "blast", pos: r.detonation.pos.slice(), distance: d, damage: dmg });
-                if (sub.alive && taken >= SUB_HP) { sub.alive = false; sub.fate = "sunk"; sub.hp = 0; events.push({ tick, type: "loss", who: "sub", why: "sunk" }); }
+                if (sub.alive && taken >= SUB_HP) { sub.alive = false; sub.fate = "sunk"; sub.hp = 0; events.push({ tick, type: "loss", who: "sub", why: "sunk", by: charges[i].owner }); }   // by: the ship whose charge it was (2026-12-01)
             }
         }
         // ---- the hedgehog's bombs: contact-fused, against the boat's centre ----
@@ -145,7 +145,7 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
             if (bombs[i].status !== "sinking") continue;
             const r = HH.stepBomb(bombs[i], sub.alive ? sub.state.pos : null, { dt, floor: model.spec.seabed }); bombs[i] = r.bomb;
             if (r.hit && sub.alive) { taken = Math.min(SUB_HP, taken + r.damage); events.push({ tick, type: "bombHit", pos: r.bomb.pos.slice(), damage: r.damage });
-                if (taken >= SUB_HP) { sub.alive = false; sub.fate = "sunk"; sub.hp = 0; events.push({ tick, type: "loss", who: "sub", why: "sunk" }); } }
+                if (taken >= SUB_HP) { sub.alive = false; sub.fate = "sunk"; sub.hp = 0; events.push({ tick, type: "loss", who: "sub", why: "sunk", by: bombs[i].owner }); } }
         }
         // ---- the torpedoes: every afloat ship's keel points, each with its id ----
         const targets = ships.flatMap((sh) => (sh.alive ? SH.targetsOf(sh.st, sh.id) : []));
