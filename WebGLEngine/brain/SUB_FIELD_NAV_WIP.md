@@ -992,6 +992,37 @@ The DEV sanity run (`node tools/ship/subSwitchStudy.mjs --set dev`: seeds 1 to 3
 
 The module's gate (`brain/subSwitchNav-selfcheck.mjs`) and the study's (`tools/ship/subSwitchStudy-selfcheck.mjs`) were written and a serial mutation pass run on each before this DEV run (the module 169 mutants, 144 red on the first pass, 4 closed by rows and 21 left declared, 11 equivalent and 10 not reached; the study 108 mutants, 102 red, 4 closed and 2 left declared; both logged in the gate headers, commits `92394b617`, `884b77034` and `0e503c2b4`).
 
+## RESULT OF FOLLOW-UP 15 [SERIES B] (2026-12-01; `node tools/ship/subSwitchStudy.mjs --set held15 --write`, HELD15 = seeds 16,001 to 16,060 of hard-traffic in each of four ship behaviours, 8 arms, read once; every flight is in `brain/subSwitchHeld15.jsonl`, 1,920 records): **PARTLY SUPPORTED** (two of the four registered tests held: S1 and S2). The switch removes the filter's price where the schedule is true and keeps most of the filter's gain where ships stop, but it does not beat the filter's total (S3: +13 over the nominal arm, **0** over `kf@3`, bar +5 over both) and in the mixed world it beats the nominal arm by the bar and the filter by 2 (S4: +3 and **+2**, bar +3 over both).
+
+The module, the study command and their gates were committed and sabotaged first (module 169 mutants, 144 red on the first pass, 4 closed and 21 left declared; study 108 mutants, 102 red, 4 closed and 2 left declared; logged in the gate headers), the DEV note was written (`50612bc84`) and the set was flown once. The first two attempts to fly it were killed by container restarts before anything was written; the flight that produced the file is the third, started from the same code (nothing was read from an attempt that did not finish). **The controls held** (75 flights).
+
+Reached of 60 (collided; ships struck), by behaviour:
+
+| arm | react-none | react-turn | react-stop | react-mixed | three old worlds, total |
+|---|---|---|---|---|---|
+| any+replan (exact positions) | 33 | 43 | 59 | 40 | 135 |
+| **nominal** (the schedule) | **44** (14) | 45 (13) | 39 (19) | 46 (12) | 128 |
+| exact estimate | 44 | 50 | 56 | 51 | 150 |
+| kf@3 | 41 | **48** | **52** | 47 | 141 |
+| **switch@3 (designated)** | **44** (14) | 45 (11) | **52** (5) | 49 (7) | **141** |
+| oracle@3 (5 m line) | 44 | 47 | 57 | 51 | 148 |
+| switch@1.5, @6 (other noise levels) | 44, 44 | 47, 47 | 57, 51 | 51, 50 | 148, 142 |
+
+**The registered tests.** S1 (react-stop, `switch@3` at least `kf@3` minus 3): 52 against 52, **held**. S2 (react-none, at least the nominal minus 2): 44 against 44, **held** -- and exactly: in react-none `switch@3` flew the nominal arm's flights, because no ship was ever flagged (0 flags in 60 scenarios; false flags 0.00 a flight). S3 (three-world total at least 5 above both): 141 against the nominal 128 (+13) and `kf@3` 141 (**0**): **missed**. S4 (react-mixed at least 3 above both): 49 against 46 (+3) and 47 (**+2**): **missed**. Verdict: PARTLY SUPPORTED.
+
+**The predictions.** E1 (controls) held; E2 (S2) held; E3 (S1) held; **E4 (S3) missed and E5 (S4) missed, E6 (SUPPORTED) missed**; E7 (false flags in react-none under 0.05 a flight) held at 0.00; E8 (median delay in react-stop between 4 and 12 s) held at 5.0 s; E9 (the oracle at least `switch@3` in react-stop and react-mixed) held (57 against 52 and 51 against 49; on DEV it had missed in react-mixed); E10 (`switch@3` at least 5 above the nominal in react-stop) held (52 against 39, +13).
+
+**What the numbers say, post hoc (labelled; the sign tests are exact and paired by seed, uncorrected, 8 arms x 4 worlds x 3 comparisons):**
+* **The price is removed, the gain mostly kept.** In react-stop `switch@3` gained 15 flights over the nominal and lost 2 (p 0.002), against `kf@3` 5 and 5 (p 1.0): in the stop world it and the filter are indistinguishable. In react-none it equals the nominal arm in all 60 flights.
+* **The turning world is where it loses.** In react-turn `switch@3` gained 4 and lost 4 against the nominal and **gained 0 and lost 3 against `kf@3`** (p 0.25): a ship that turns away is flagged after its second exceedance (a median 7.0 s after it leaves its schedule at 3 m), by which time the vessel has acted on the schedule. This is what DEV had foreshadowed.
+* **The detector's delay costs about five flights in the stop world.** The oracle (told the truth, delay 0, 5 m line) reaches 57 against `switch@3`'s 52 in react-stop, 47 against 45 in react-turn and 51 against 49 in react-mixed: the gap between the realistic detector and a perfect one is 5, 2 and 2 flights of 60 (not tested; the oracle and `switch@3` are the same noise).
+* **The noise levels are different worlds, not settings of one arm.** `switch@1.5` (57 in react-stop, delay 1.0 s) and `switch@6` (51, delay 12 s) are flown at 1.5 m and 6 m of observation noise, so their counts differ from `switch@3`'s because the noise does, and the table does not say that a lower threshold is better at 3 m; the delay grows with the noise as the threshold does (1.0, 5.0 and 12.0 s).
+* The plain replan with exact positions reaches 59 of 60 in react-stop and 33 of 60 in react-none (the schedule it would have to trust is true there, and it chases the ship's current position with no look ahead).
+
+**What it does not say.** The detector is one rule (two exceedances of a 3.72-sigma line, flagged for good) fixed before the data, not tuned; a faster or smarter rule (an exceedance of the filter's own innovation, a sequential test, un-flagging) is a different arm. The noise is FOLLOW-UP 14's: Gaussian, independent, once a second, equal for every ship. The mixed world is mine (half the ships wait, half hold course). A 60-seed set can be wrong by about five flights between two sets, so a miss by 2 (S4) is within what a fresh set could change; S3's miss is not (0 over the filter against a bar of 5, with the filter's whole advantage being the turning world).
+
+**The honest summary.** A planner that does not know how the ships behave can choose between the schedule and a filter per ship from what it observes, and where the schedule is true it loses nothing; where ships stop it gets the filter's gain; where ships turn it lags the filter by a few flights; and at 3 m it is no better than always running the filter (141 against 141 over the three old worlds), though it is never worse than the worse of the two. What a better detector could buy is bounded by the oracle: about 5 flights in the stop world, 2 elsewhere.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
