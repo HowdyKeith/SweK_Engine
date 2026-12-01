@@ -21,6 +21,10 @@
 //  17  PART 67       the opposing set and rules; one synthetic cell's weighted field, the type filter, nulls; the model's median; the reading; the data as fetched; the command's --territory
 //  18  PART 69       the built cell's values from the committed runs; refusals; the command's --gf --ache --built, its write held by its source
 //  19  PART 70       the rule as registered; the arms from Part 66's medians and on fixtures; the pair average; equal arms ARE the isotropic cell; lopsided arms masks' own discs; the readings; the command's --lopsided
+//  20  PART 73       the cell from the committed runs IS Part 70's run's per-arm cell; refusals; the command's --gf --ache --lopsided, its write held by its own block's source
+// 2026-12-01 -- PART 73 (section 20): 11 mutants, every one red by name (first pass): G1 the pairs averaged 1 | G2 no per-layer check 1 | G3 the all-LPi field 2 | G4 the isotropic built cell 1 |
+//   G5 the centred loom 1 | G6 no delay 1 | G7 the scale at r/v 80 1 | G8 read against Part 60's run 1 | G9 --built not refused 1 | G10 --calibrated caught by this block 1 | G11 the dry run names
+//   Part 70's file 1. The write's rows read this block's own source (sliced from the command), since its lines are Part 69's but for the cell, so a whole-file match could pass on Part 69's.
 // 2026-12-01 -- PART 70 (section 19): 18 mutants, every one red by name (final pass): L1 the radius rule 1 3 | L2 moves at 3 2 | L3 a tie goes to y 1 | L4 the side flipped 3 | L5 the offset the
 //   component 2 | L6 no two-on-one-arm check 1 | L7 one shared object 1 | L8 the pairs mixed 1 | L9 the arms' radius ignored 2 | L10 every arm the +x disc 2 | L11 moves at exactly 2 1 |
 //   L12 the fly's band 4 2 | L13 read against the all-LPi run 1 | L14 the per-arm cell pair-averaged 1 | L15 the reading on the pair-averaged cell 1 | L16 --side not refused 1 | L17 the loom at
@@ -510,6 +514,27 @@ console.log("\n19. PART 70: THE MEASURED LOPSIDEDNESS IN THE CELL");
         /arms = P\.armsFromLayers\(geo\.model\.perLayer\)/.test(src) && /field = P\.builtCellValues\(geo, JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\)\.field/.test(src) && /placed = P\.placeCellsCalibrated\(cal\), variants = \[\];\n    for \(const \[name, a\] of \[\["per-arm"/.test(src)
         && /\[\["per-arm", arms\], \["pair-averaged", P\.pairAveraged\(arms\)\]\]/.test(src) && /cell = P\.cellOptionsWith\(\{ arms: a, field \}\), peaks = P\.POP\.rvs\.map\(\(rv\) => \{ const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\)/.test(src)
         && /\.variants\.find\(\(v\) => v\.name === "opposing"\)\.peaks\)\.thetaStar/.test(src) && /fp = fitOf\(run\.variants\.find\(\(v\) => v\.name === "per-arm"\)\.peaks\)/.test(src));
+}
+console.log("\n20. PART 73: THE LOPSIDED CELL THROUGH THE GIANT FIBER");
+{
+    const GEO = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), TER = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationTerritoryRun.json"), "utf8"));
+    const RUN70 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationLopsidedRun.json"), "utf8")), lc = (() => { try { return P.lopsidedCell(GEO, TER); } catch (e) { return { threw: e.message }; } })();
+    ok("!! the cell from the committed runs IS the per-arm cell Part 70's run used: its arms and its field, value for value", !lc.threw && J(lc.arms) === J(RUN70.variants.find((v) => v.name === "per-arm").arms) && lc.field === RUN70.field
+        && J(lc.arms) === J(P.armsFromLayers(GEO.model.perLayer)) && lc.field === TER.variants.find((v) => v.name === "opposing").model.field, lc.threw || "");
+    const msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! a run without per-layer medians, or without the opposing field, is refused by name", /no per-layer medians/.test(msg(() => P.lopsidedCell({ model: { offset: 8, radius: 15 } }, TER))) && /no radially opposing field/.test(msg(() => P.lopsidedCell(GEO, { variants: [] }))));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAcheLopsided.json"));
+    const blk = src.slice(src.indexOf("// PART 73 (registered first)"), src.indexOf('if (cli.flags.has("--lopsided")) {   // PART 70'));
+    const dry = run("--gf", "--ache", "--lopsided"), wBuilt = run("--gf", "--ache", "--lopsided", "--built"), wDelay = run("--gf", "--ache", "--lopsided", "--delay"), noAche = run("--gf", "--lopsided"), wCal = run("--gf", "--ache", "--lopsided", "--calibrated"), rd = run("--gf", "--ache", "--lopsided", "--read");
+    ok("!! --gf --ache --lopsided: the dry run names brain/lplc2PopulationGfAcheLopsided.json, Ache's position, the 19 ms delay and Part 73; with --built or --delay refused; without --ache, or with --calibrated, refused",
+        dry.status === 0 && /lplc2PopulationGfAcheLopsided\.json/.test(dry.stdout) && /azimuth 50, elevation 11/.test(dry.stdout) && /19 ms delay/.test(dry.stdout) && /once: Part 73 is registered/.test(dry.stdout)
+        && [wBuilt, wDelay].every((r) => r.status === 2 && /--gf --ache --lopsided goes alone/.test(r.stderr)) && [noAche, wCal].every((r) => r.status === 2 && /--lopsided goes with --calibrated alone, or with --gf --ache alone/.test(r.stderr)));
+    ok(has ? "!! --gf --ache --lopsided --read prints the three readings" : "!! --gf --ache --lopsided --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly\)/.test(rd.stdout) && /READING \(against Ache's model, Part 44's\)/.test(rd.stdout) && /READING \(closer\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write (this block's own source): Part 70's per-arm cell from the committed runs; the population about the loom at Ache's position; one scale from its own r/v 40 ms peak; Part 59's delay; the read against Part 71's run",
+        blk.length > 0 && /const values = P\.lopsidedCell\(JSON\.parse\(fs\.readFileSync\(geoIn, "utf8"\)\), JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\), cell = P\.cellOptionsWith\(values\);/.test(blk)
+        && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(blk) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\), pk = P\.peakOf\(r, rv\)/.test(blk)
+        && /scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(blk) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(blk)
+        && /p71 = path\.join\(ENG, "brain", "lplc2PopulationGfAcheBuilt\.json"\)/.test(blk) && /old = JSON\.parse\(fs\.readFileSync\(p71, "utf8"\)\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk) && /P\.readCloser57\(rows\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

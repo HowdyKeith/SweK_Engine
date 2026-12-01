@@ -362,3 +362,11 @@ export function readLopsidedFly70(fit, g = LOPS70) {
     if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
     return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE LOPSIDED CELL GIVES THE FLY'S SIZE" : "IT DOES NOT";
 }
+
+// ==== PART 73 (registered first): Part 70's per-arm cell through the Giant Fiber at Ache's position ====
+/** Part 70's per-arm cell from the committed runs: the arms by armsFromLayers on Part 66's per-layer medians, the field Part 68's radially opposing one. */
+export function lopsidedCell(geometryRun, territoryRun) {
+    const g = geometryRun && geometryRun.model;
+    if (!g || !g.perLayer) throw new Error("lplc2Population.lopsidedCell: Part 66's run has no per-layer medians");
+    return { arms: armsFromLayers(g.perLayer), field: builtCellValues(geometryRun, territoryRun).field };
+}
