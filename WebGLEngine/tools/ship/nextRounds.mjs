@@ -3070,16 +3070,16 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-lplc2-lopsided",
         blocker: "CLOSED",
-        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 70 and 72 (registered first, run once, committed unread, read once): A SIZE ENCODER, THE LOPSIDEDNESS MOVES THE SIZE, IT DOES NOT give the fly's size. Each sub-field its own layer's measured median (+x layer 1 12.3 out, radius 13.8; -x layer 2 8.5, 15.9; +y layer 3 6.7, 14.3; -y layer 4 6.3, 16.8; field 46.9): theta* 41.1 degrees against the isotropic built cell's 36.9 (up 4.2), 5.17 from the fly's effective 46.3 (the band 5). The pair-averaged variant gives 38.7: most of the move is within each pair. The first measured piece of the cell's geometry that moves its size threshold. Next candidate (not registered): the lopsided cell through the Giant Fiber at Ache's position, against the fly's peak times.",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 70 and 72 (registered first, run once, committed unread, read once): A SIZE ENCODER, THE LOPSIDEDNESS MOVES THE SIZE, IT DOES NOT give the fly's size. Each sub-field its own layer's measured median (+x layer 1 12.3 out, radius 13.8; -x layer 2 8.5, 15.9; +y layer 3 6.7, 14.3; -y layer 4 6.3, 16.8; field 46.9): theta* 41.1 degrees against the isotropic built cell's 36.9 (up 4.2), 5.17 from the fly's effective 46.3 (the band 5). The pair-averaged variant gives 38.7: most of the move is within each pair. The first measured piece of the cell's geometry that moves its size threshold -- with the loom centred: at Ache's position it does not (Part 74, 39.1 against 39.2). Next candidate (not registered): the lopsided cell through the Giant Fiber at Ache's position, against the fly's peak times.",
         how: "Done as registered (Part 70).",
         why: "It was the last of Part 66's measured geometry not yet in the cell.",
     },
     {
         id: "fly-lplc2-lopsided-gf",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 73), not yet run",
-        what: "Part 72 found the measured lopsidedness raises the centred population's theta* from 36.9 to 41.1. The fly's 46.3 is a Giant Fiber number; Part 71 compared the isotropic built cell with the fly through the Giant Fiber (IN PART, NOT CLOSER, 20.0 ms).",
-        how: "As registered in Part 73: Part 70's per-arm cell at Ache's position (azimuth 50, elevation 11), Part 59's delayed coupling, Part 57's three readings. `tools/ship/takeLplc2Population.mjs --gf --ache --lopsided [--write | --read]`, run once, committed unread, read once (Part 74).",
-        why: "It is the like-for-like test of whether the lopsided cell brings the modelled Giant Fiber toward the fly.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 73 and 74 (registered first, run once, committed unread, read once): IN PART against the fly, IN PART against Ache's model, NOT CLOSER (mean |error| 18.8 ms against Ache's model's 12.4; Part 71 20.0, Part 60 15.3). At Ache's position the lopsidedness does not move the population's size threshold: 39.1 against the isotropic built cell's 39.2, the same peak frames at r/v 20, 40 and 80 -- Part 72's 4.2 degree move is the centred loom's. The coupled peaks moved 3, 1, 1 ms only through the scale; the coupled theta* 37.7 (the fly 46.3). The fastest loom stays at +7.7 ms (LC4's term) for the fourth time. Candidates (not registered): where the lopsidedness acts (loom positions between the centre and Ache's); a connectome-placed LC4 population in place of Ache's LC4 term; per-cell geometry.",
+        how: "Done as registered (Part 73).",
+        why: "It was the like-for-like test of whether the lopsided cell brings the modelled Giant Fiber toward the fly.",
     },
     {
         id: "fly-lplc2-subunit-model",

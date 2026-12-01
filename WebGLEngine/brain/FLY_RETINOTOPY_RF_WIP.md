@@ -2719,3 +2719,53 @@ Keith, 2026-12-01: "lets do the next round". Parts 71 and 72 both named it. Part
 - The fly's 46.3 was found after a read (Part 58).
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --lopsided [--write | --read]`: the population run and the coupling, to `brain/lplc2PopulationGfAcheLopsided.json`, once, committed unread, then read once.
+
+## Part 74. THE LOPSIDED CELL THROUGH THE GIANT FIBER, RESULT OF PART 73 (2026-12-01; `brain/lplc2PopulationGfAcheLopsided.json`, run once, committed unread at `16ef06926`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**, and off-centre the lopsidedness does not move the size
+
+**Before the run:** the code and command were sabotaged: 11 mutants, every one red by name on the first pass. The write's rows read the block's own source, since its lines are Part 69's but for the cell.
+
+**THE CELL, AS USED:** Part 70's per-arm cell, computed from the committed runs and checked to be the one Part 70's run used. 83 right cells counted about the loom at azimuth 50, elevation 11.
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** All four r/v are outside their margin, none beyond twice it (the largest 1.62 margins, r/v 10).
+2. **Against Ache's model: IN PART.** r/v 20, 40 and 80 are within. r/v 10 sits at exactly twice its margin (10.0 ms against 5.0), as in Parts 60 and 71.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 18.8 ms, against Ache's model's 12.4. Part 71's was 20.0, Part 60's 15.3.
+
+| r/v | the population's peak, per-arm (Part 71's isotropic) | coupled, per-arm | Part 71 | moved | Ache's model | THE FLY | coupled - fly / margin |
+|---|---|---|---|---|---|---|---|
+| 10 ms | -22.3 ms (-23.3) | +7.7 ms (2.83 mV) | +7.7 | 0.0 | -2.3 | -2.0 | +9.7 / 6.0 = 1.62 |
+| 20 ms | -49.6 (-49.6) | -26.6 ms (2.37 mV) | -29.6 | +3.0 | -29.6 | -17.8 | -8.8 / 6.0 = 1.47 |
+| 40 ms | -104.2 (-104.2) | -84.2 ms (2.63 mV) | -85.2 | +1.0 | -81.2 | -64.1 | -20.1 / 13.8 = 1.45 |
+| 80 ms | -219.4 (-219.4) | -199.4 ms (2.48 mV) | -200.4 | +1.0 | -183.4 | -163.0 | -36.4 / 33.6 = 1.08 |
+
+- **Reported, as registered:**
+  - The population's own theta\* here: **39.1 degrees** (a = -2.819, R^2 0.9998). Part 71's isotropic built cell gave 39.2.
+  - The four coupled peaks fit a = -2.933, b = 34.3 ms, R^2 0.9994: **theta\* 37.7 degrees**, as Part 71's. The fly's is 46.3.
+
+**Against the expectation (written first):**
+- "AS THE FLY", about 3: NO. "IN PART", about 80: YES. "NOT AS THE FLY", about 17: NO.
+- Against Ache's model "IN PART", about 80: YES.
+- "CLOSER", about 45: NO.
+- **The expectation's reason failed.** It assumed the lopsidedness would lift the population's theta\* at Ache's position by about the 4.2 it did centred. It moved it by -0.1.
+
+**What it says.**
+- **At Ache's position, the measured lopsidedness does not move the population's size threshold.**
+  - The per-arm population peaks at the same frame as the isotropic built cell's at r/v 20, 40 and 80, and 1 ms later at r/v 10.
+  - Centred (Part 72), the same cell moved theta\* from 36.9 to 41.1.
+  - **So Part 72's move is a property of the centred loom, not of the cell wherever the loom is.** Part 72's result stands as read, and is now known to be narrower than its sentence "raises its size threshold" suggests.
+- **The coupled Giant Fiber moved only through its scale.** The per-arm population's peaks are 4 to 6 % lower, so s is 5.7 % larger. That moved the coupled peaks 3, 1 and 1 ms later at the slow looms, and the mean |error| from 20.0 to 18.8 ms.
+- **The fastest loom is unmoved for the fourth time** (+7.7 ms in Parts 58, 60, 71 and here). LC4's velocity term sets it, 9.7 ms after the fly's. It keeps "AS THE FLY" out of reach whatever the LPLC2 cell is.
+- **With every measured piece of the cell in place** (the sub-fields' offset, radius and lopsidedness, the inhibitory territory), the connectome-built population through Part 59's coupling behaves like a Giant Fiber at about 38 degrees. Part 41's hand-set cell gave 39.6 (Part 60), and the fly behaves as if at 46. The gap is not in the LPLC2 cell's measured geometry.
+- **Found after the read, not tested:** why the centred move does not carry. Off-centre, the cells nearest the loom and the frame about it differ from Part 50's centred population.
+
+**What it would not say.**
+- Part 73's list: LPi sites as receptive fields; the window; the fly's spread; elevation 11 as Ache's; Ache's fitted components; the delay as the LC4 path's latency; the sub-fields' shapes; per-cell variation; the territory's half-disc shape; one side; the arms on the frame's axes.
+- The fly's 46.3 was found after a read (Part 58).
+- That the lopsidedness does nothing anywhere: one off-centre position was run.
+
+**What it leaves.**
+- Part 72's first candidate is DONE.
+- **Candidates, not registered:**
+  - **Where the lopsidedness acts:** the per-arm and isotropic cells at loom positions between the population's centre and Ache's, on one frame (a reported check). It would say whether Part 72's 4.2 degrees is the centre's alone.
+  - **The fastest loom: LC4's term.** Every coupling so far holds r/v 10 at +7.7 ms, against the fly's -2.0. That peak is set by Ache's fitted LC4 component, not by LPLC2. A connectome-placed LC4 population (Part 1's LC4 cells, at their calibrated angles) in place of Ache's LC4 term would test it.
+  - Per-cell geometry (each cell its own measured sub-fields, not the medians).
