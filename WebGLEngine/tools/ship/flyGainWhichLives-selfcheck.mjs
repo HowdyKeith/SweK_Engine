@@ -8,7 +8,8 @@
 //   1  THE ROUND'S NUMBERS      the seed, the stream, the words, the many-lives file's hash; the registration says the same
 //   2  THE ARITHMETIC           the slope, its t and bootstrap; Welch's t and its bootstrap; the three-column fit; each on data whose answer is known
 //   3  THE RECORDS              a many-lives file made here, effects planted: what is told and what is not; the split matters; the broken sets refused
-//   4  THE COMMAND              it is this round's; this gate reads no score of the many-lives file
+//   4  THE COMMAND              it is this round's; before the verdict this gate reads no score of the many-lives file
+//   5  THE VERDICT              the committed records, as read in the note's section 7, measured again from the many-lives file to the bit
 // SABOTAGE LOG (2026-12-01) -- byte-safe runner, this gate alone, rows red: W1 own home over every unit (both sides) 2 | W2 the slope over the y variance 4 | W3 the slope's bootstrap
 //   unpaired 5 | W4 Welch's df pooled 1 | W5 the difference's bootstrap set 2 first 1 | W6 the fit's columns swapped 2 | W7 Q3 at a third 1 | W8 Q1 falls on one set 1 | W9 the stream at
 //   the many-lives seed 2 | W10 an expectation moved 1 | W11 the command skips the many-lives checks 1 | W12 the many-lives hash unchecked 1 | W13 the t's p one-sided 3. Before the log:
@@ -20,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import * as W from "./flyGainWhichLives.mjs";
 import * as M from "./flyLifeUnitMean.mjs";
 import * as PG from "./flyGainManyLives.mjs";
+import * as A from "./flyAuditLifeUnit.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -135,7 +137,25 @@ section(() => {
     ok("!! the command is this round's: its library, the many-lives file checked by its own round first, refused if the file is there, no score printed", /from "\.\/flyGainWhichLives\.mjs"/.test(c) && /PG\.checkRecords\(mf\.lines, ALL, af\)/.test(c) &&
         /mf\.sha256 !== W\.MANY_SHA256/.test(c) && /if \(fs\.existsSync\(FILE\)\) \{ console\.error\(`\$\{W\.RESULTS\} is already there; this round runs once`\)/.test(c) && /W\.measure\(mf\.lines\)/.test(c) && /no score is printed/.test(c));
     const me = src("tools/ship/flyGainWhichLives-selfcheck.mjs");
-    ok("!! THIS GATE READS NO SCORE OF THE MANY-LIVES FILE (only its hash) and starts no process", !/W\.split\([^)]*fileOf|fileOf\([^)]*\)\.lines/.test(me) && !/import[^;]*child_process/.test(me) && !/takeFlyGainWhichLives\.mjs"\s*,\s*\[/.test(me));
+    const MARK = "// ==" + "= THE VERDICT", parts = me.split(MARK), pre = parts[0], reads = [...pre.matchAll(/path\.join\(ENG, (W\.\w+)\)\)/g)];
+    ok("!! BEFORE THE VERDICT THIS GATE READS NO SCORE OF THE MANY-LIVES FILE (its one read of it is the hash) nor this round's results, and starts no process", parts.length === 2 && reads.length === 1 && reads[0][1] === "W.MANY" &&
+        pre.slice(reads[0].index, reads[0].index + 60).includes(")).sha256") && !/import[^;]*child_process/.test(me), J(reads.map((m) => pre.slice(m.index, m.index + 50))));
+});
+
+// === THE VERDICT (brain/FLY_GAIN_WHICH_LIVES_WIP.md section 7): the only reads of the many-lives file's scores and of this round's results are below this line
+console.log("\n5. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = W.fileOf(fs.readFileSync(path.join(ENG, W.RESULTS))), MF = W.fileOf(fs.readFileSync(path.join(ENG, W.MANY)));
+    ok("!! the round's file is the one committed unread and read once: 9 records", RF.sha256 === "8ab5c24f3bcab2b223ff81d655a4045841c298cbf21419bbb8c866068f3b57d1" && RF.lines.length === 9, RF.sha256.slice(0, 16));
+    const ALL = A.loadFiles((p) => fs.readFileSync(path.join(ENG, p))), AF = PG.fileOf(fs.readFileSync(path.join(ENG, A.RESULTS))), R = W.reading(RF.lines, MF, PG.checkRecords(MF.lines, ALL, AF)), LL = W.readingLines(R);
+    ok("!! the checks hold on it: the many-lives file passes its round's checks, and every record is that file measured again here, to the bit", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["", "C26", "  Q1 set 1: slope -0.3898 (se 0.0221), t -17.60, p 7.355e-62 BELOW | 99% [-0.4522, -0.3304] BELOW: BELOW; r -0.4533, own home 0.6224 sd 0.2713; halves swapped slope -0.4222 t -18.61", "  Q1 set 2: slope -0.4125 (se 0.0218), t -18.93, p 3.942e-70 BELOW | 99% [-0.4723, -0.3558] BELOW: BELOW; r -0.4799, own home 0.5824 sd 0.2832; halves swapped slope -0.4451 t -19.75", "  Q1 -> FALLS WITH OWN HOME", "  Q2 own home set 1 0.6190 (sd 0.2713), set 2 0.5806 (sd 0.2833): set 2 less set 1 -0.0384, t -3.39 (df 2393.6), p 7.035e-4 BELOW | 99% [-0.0680, -0.0096] BELOW", "  Q2 -> SET 2 LOWER", "  Q3 the gap (even draws' gain) unadjusted +0.0170, adjusted for own home +0.0010 (own home's slope -0.4017)", "  Q3 -> ACCOUNTS FOR THE GAP", "", "C2", "  Q1 set 1: slope -0.4678 (se 0.0231), t -20.27, p 8.678e-79 BELOW | 99% [-0.5324, -0.4065] BELOW: BELOW; r -0.5054, own home 0.6334 sd 0.2761; halves swapped slope -0.4987 t -20.23", "  Q1 set 2: slope -0.5186 (se 0.0229), t -22.62, p 1.256e-94 BELOW | 99% [-0.5831, -0.4558] BELOW: BELOW; r -0.5471, own home 0.5878 sd 0.2868; halves swapped slope -0.5442 t -22.52", "  Q1 -> FALLS WITH OWN HOME", "  Q2 own home set 1 0.6330 (sd 0.2741), set 2 0.5882 (sd 0.2851): set 2 less set 1 -0.0448, t -3.93 (df 2394.3), p 8.911e-5 BELOW | 99% [-0.0740, -0.0155] BELOW", "  Q2 -> SET 2 LOWER", "  Q3 the gap (even draws' gain) unadjusted +0.0284, adjusted for own home +0.0059 (own home's slope -0.4941)", "  Q3 -> ACCOUNTS FOR THE GAP"];
+    ok("!! THE READING IS THE NOTE'S: both FALL WITH OWN HOME on both sets, SET 2 LOWER, own home ACCOUNTS FOR THE GAP", J(LL.slice(1)) === J(want) && R.readings.every((r) => r.q1word === 1 && r.q2.word === 1 && r.q3word === 0),
+        J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_WHICH_LIVES_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the words, the two wrong expectations", /## 7\. The result/.test(note) && note.includes("sha256 8ab5c24f3bcab2b223ff81d655a4045841c298cbf21419bbb8c866068f3b57d1") &&
+        /\| C26 \|[^|]*\|[^|]*\| \*\*FALLS WITH OWN HOME\*\* \|[^|]*\| \*\*SET 2 LOWER\*\* \|[^|]*\| \*\*ACCOUNTS FOR THE GAP\*\* \|/.test(note) &&
+        /\| C2 \|[^|]*\|[^|]*\| \*\*FALLS WITH OWN HOME\*\* \|[^|]*\| \*\*SET 2 LOWER\*\* \|[^|]*\| \*\*ACCOUNTS FOR THE GAP\*\* \|/.test(note) && /\*\*that expectation was wrong\*\*/.test(note));
 });
 
 console.log(`\nflyGainWhichLives-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
