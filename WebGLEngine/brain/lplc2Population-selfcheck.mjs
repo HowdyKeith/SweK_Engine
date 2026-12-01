@@ -22,6 +22,21 @@
 //  18  PART 69       the built cell's values from the committed runs; refusals; the command's --gf --ache --built, its write held by its source
 //  19  PART 70       the rule as registered; the arms from Part 66's medians and on fixtures; the pair average; equal arms ARE the isotropic cell; lopsided arms masks' own discs; the readings; the command's --lopsided
 //  20  PART 73       the cell from the committed runs IS Part 70's run's per-arm cell; refusals; the command's --gf --ache --lopsided, its write held by its own block's source
+//  21  PART 75       the fractions; slerpDir on fixtures and the real path (its ends ARE Parts 50 and 69's placements); sameFrames; the reading at its edges; the command's --where
+//  22  PART 76       discAt IS masks' rule; measured arms; perCellArms on fixtures and the committed cells; runLoom's cellOf (shared IS cell, mixed IS the sum); the readings; the command's --per-cell
+// 2026-12-01 -- PARTS 75 AND 76 (sections 21 and 22): 28 mutants, every one red by name (final pass): W1 the fractions by fifths 2 | W2 the line 3 2 | W3 linear, not on the sphere 1 | W4 the
+//   ends computed 1 | W5 the frame not compared 1 | W6 the centre's alone strict 1 | W7 an equal step a rise 1 | W8 the ends among the middles 1 | W9 both cells per-arm 1 | W10 the ends not
+//   checked 1 | W11 the path from Ache's 1 | W12 the end against the pair-averaged 1 | P1 the disc's edge left out 1 | P2 the centre half a pixel off 2 | P3 x and y swapped 1 | P4 an unused
+//   layer kept 1 | P5 the radius the RMS 1 | P6 north flipped 1 | P7 the median not named 2 | P8 cellOf ignored 1 | P9 a missing cell not refused 1 | P10 moves at exactly 2 1 | P11 the fly's
+//   band 4 2 | P12 the field the radius 1 | P13 the rule twice 1 | P14 the Ache reference the isotropic 1 | P15 both positions at Ache's 1 | P16 the reading on the measured variant 1.
+//   FIRST PASS: W4 WENT 0 RED (the fixture's ends came back exact through the sphere; 33.3 and 10.1 do not, and are now asked); W8 CRASHED THE GATE (the reading's calls sat outside a row;
+//   now held); P1 WENT 0 RED (no pixel lay on a disc's edge; one now does). The row on --per-cell --where expected its block's refusal; --where's block comes first (the gate's own error). P14's
+//   reference files had no row; one was added before any mutant ran.
+// 2026-12-01 -- THE EARLIER SETS RE-RUN on this code (Parts 50 to 73): every mutant red by name, after these repairs. Copied blocks had hidden some:
+//   L18 (Part 70) went 0 red when Part 76's block repeated its field call; BC1-BC4 (Part 69) had their anchors repeated by Part 73's block and their row read the whole file; GC1 (Part 65)
+//   went 0 red behind Part 67's copy of the refit check, since Part 67; LC2 (Part 52) behind Part 65's, since Part 65; FC1 and FC2 (Part 57) behind Part 61's copies, since Part 61. Each row
+//   now reads its own block or its own wording, and FC5 (the delay dropped from Part 57's coupling) was added for the row's new pin. Q9, Q13, LC1, D1, D2, G2 and G9 had anchors made
+//   ambiguous by later code and were re-anchored (each red); FC4's and N2's anchors were gone (the code had changed) and were re-anchored (each red). N10 stays declared equivalent.
 // 2026-12-01 -- PART 73 (section 20): 11 mutants, every one red by name (first pass): G1 the pairs averaged 1 | G2 no per-layer check 1 | G3 the all-LPi field 2 | G4 the isotropic built cell 1 |
 //   G5 the centred loom 1 | G6 no delay 1 | G7 the scale at r/v 80 1 | G8 read against Part 60's run 1 | G9 --built not refused 1 | G10 --calibrated caught by this block 1 | G11 the dry run names
 //   Part 70's file 1. The write's rows read this block's own source (sliced from the command), since its lines are Part 69's but for the cell, so a whole-file match could pass on Part 69's.
@@ -261,7 +276,7 @@ console.log("\n10. PART 52: THE LEFT POPULATION AT ITS CALIBRATED ANGLES");
     ok("!! --calibrated --side L with --gf refused (Part 52 registered no Giant Fiber coupling)", gfL.status === 2 && /together/.test(gfL.stderr) && /Part 52/.test(gfL.stderr));
     const rd = run("--calibrated", "--side", "L", "--read");
     ok(has ? "!! --side L --read prints both readings" : "!! --side L --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's\)/.test(rd.stdout) && /READING \(the size against Part 43\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
-    ok("!! the left write REFUSES unless the recomputed left fit is Part 48's recorded one, unless the centre is inside, and unless the centre is on the left (azimuth below 0: a lost mirror)", /A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]/.test(src)
+    ok("!! the left write REFUSES unless the recomputed left fit is Part 48's recorded one, unless the centre is inside, and unless the centre is on the left (azimuth below 0: a lost mirror)", /rec = cal\.sides\.L\.fit;\n    if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed left fit/.test(src)
         && /is not Part 48's recorded/.test(src) && /if \(!centre\.inside\)/.test(src) && /if \(!\(centre\.az < 0\)\)/.test(src) && /C\.cellAngles\(map, A, \[cx, cy\], true\)/.test(src));
 }
 console.log("\n11. PART 55: THE LOOM AT ACHE'S POSITION");
@@ -308,9 +323,10 @@ console.log("\n12. PART 57: THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGA
         && lone.status === 2 && /goes with --calibrated/.test(lone.stderr) && cal.status === 2 && /Part 55/.test(cal.stderr), J([dry.status, lone.status, cal.status]));
     ok(has ? "!! --gf --ache --read prints the three readings" : "!! --gf --ache --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly\)/.test(rd.stdout) && /READING \(against Ache's model/.test(rd.stdout) && /READING \(closer\)/.test(rd.stdout)
         : rd.status === 2 && /does not exist/.test(rd.stderr));
-    ok("!! the write is Part 44's coupling on the ELEVATION-11 traces, one scale from their r/v 40 ms peak, refusing without the fly's file (held by its source: the gate does not couple)",
-        /pos = run\.positions\.find\(\(q\) => q\.centre\.el === P\.ACHE55\.el\)/.test(src) && /p40 = pos\.peaks\.find\(\(p\) => p\.rv === 0\.04\), scale = P\.gfScale\(p40\.height\)/.test(src) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale\)/.test(src)
-        && /if \(!fs\.existsSync\(flyIn\)\)/.test(src));
+    const blk57 = src.slice(src.indexOf('if (cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 57'), src.indexOf('if (cli.flags.has("--ache") && !cli.flags.has("--calibrated")) { console.error'));   // Part 61's block repeats these lines: read Part 57's own
+    ok("!! the write is Part 44's coupling on the ELEVATION-11 traces, one scale from their r/v 40 ms peak, refusing without the fly's file (held by Part 57's own block: the gate does not couple)",
+        blk57.length > 0 && /pos = run\.positions\.find\(\(q\) => q\.centre\.el === P\.ACHE55\.el\)/.test(blk57) && /p40 = pos\.peaks\.find\(\(p\) => p\.rv === 0\.04\), scale = P\.gfScale\(p40\.height\)/.test(blk57) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay \}\)/.test(blk57)
+        && /if \(!fs\.existsSync\(flyIn\)\)/.test(blk57));
 }
 console.log("\n13. PART 59: A TRANSMISSION DELAY BETWEEN THE POPULATION AND THE GIANT FIBER");
 {
@@ -427,7 +443,7 @@ console.log("\n16. PART 65: THE CELL'S GEOMETRY FROM THE CONNECTOME, IN CALIBRAT
         && noMap.status === 2 && /needs --eyemap/.test(noMap.stderr) && inRepo.status === 2 && /inside this repository/.test(inRepo.stderr));
     ok(has ? "!! --geometry --read prints both readings" : "!! --geometry --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, the sqrt 2 variant\)/.test(rd.stdout) && /READING \(against the fly, the sqrt 2 variant\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
     ok("!! the write: refuses unless the recomputed right fit is Part 48's; columns through that fit and the map; the two variants (sqrt 2, RMS) through cellOptionsWith; Part 50's placement (held by its source)",
-        /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit/.test(src) && /C\.directionAt\(map, C\.mapPoint\(A\.T, C\.conv\(A, \[x, y\]\)\)\)/.test(src) && /\[\["sqrt2", model\.radius\], \["rms", model\.radiusRms\]\]/.test(src)
+        /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit is not Part 48's/.test(src) && /C\.directionAt\(map, C\.mapPoint\(A\.T, C\.conv\(A, \[x, y\]\)\)\)/.test(src) && /\[\["sqrt2", model\.radius\], \["rms", model\.radiusRms\]\]/.test(src)
         && /P\.cellOptionsWith\(\{ offset: model\.offset, radius \}\)/.test(src) && /const placed = P\.placeCellsCalibrated\(cal\), variants = \[\];/.test(src));
 }
 console.log("\n17. PART 67: THE INHIBITORY TERRITORY FROM THE CONNECTOME");
@@ -471,13 +487,14 @@ console.log("\n18. PART 69: THE CONNECTOME-BUILT CELL THROUGH THE GIANT FIBER");
     ok("!! a run without the measured numbers is refused by name", /no measured offset and radius/.test((() => { try { P.builtCellValues({}, TER); return ""; } catch (e) { return e.message; } })())
         && /no radially opposing field/.test((() => { try { P.builtCellValues(GEO, { variants: [] }); return ""; } catch (e) { return e.message; } })()));
     const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfAcheBuilt.json"));
+    const blk = src.slice(src.indexOf('if (cli.flags.has("--built")) {   // PART 69'), src.indexOf('if (cli.flags.has("--territory")) {   // PART 67'));   // Part 73's block repeats these lines: read Part 69's own
     const dry = run("--gf", "--ache", "--built"), lone = run("--built"), dly = run("--gf", "--ache", "--built", "--delay"), rd = run("--gf", "--ache", "--built", "--read");
     ok("!! --gf --ache --built: the dry run names brain/lplc2PopulationGfAcheBuilt.json, Ache's position and the 19 ms delay; --built alone or with --delay refused", dry.status === 0 && /lplc2PopulationGfAcheBuilt\.json/.test(dry.stdout) && /azimuth 50, elevation 11/.test(dry.stdout) && /19 ms delay/.test(dry.stdout)
         && lone.status === 2 && dly.status === 2 && /--built goes with --gf --ache alone/.test(dly.stderr));
     ok(has ? "!! --built --read prints the three readings" : "!! --built --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly\)/.test(rd.stdout) && /READING \(closer\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
-    ok("!! the write: the built cell through cellOptionsWith; the population about the loom at Ache's position; one scale from its own r/v 40 ms peak; Part 59's delay (held by its source)",
-        /cell = P\.cellOptionsWith\(values\)/.test(src) && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(src)
-        && /scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(src) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(src) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\), pk = P\.peakOf\(r, rv\); population\.push\(/.test(src));
+    ok("!! the write (Part 69's own block): the built cell through cellOptionsWith; the population about the loom at Ache's position; one scale from its own r/v 40 ms peak; Part 59's delay (held by its source)",
+        blk.length > 0 && /cell = P\.cellOptionsWith\(values\)/.test(blk) && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(blk)
+        && /scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(blk) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(blk) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\), pk = P\.peakOf\(r, rv\); population\.push\(/.test(blk));
 }
 console.log("\n19. PART 70: THE MEASURED LOPSIDEDNESS IN THE CELL");
 {
@@ -511,7 +528,7 @@ console.log("\n19. PART 70: THE MEASURED LOPSIDEDNESS IN THE CELL");
         && [lone, wGf, wTer, wSide].every((r) => r.status === 2 && /--lopsided goes with --calibrated alone/.test(r.stderr)));
     ok(has ? "!! --lopsided --read prints the three readings" : "!! --lopsided --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, the per-arm cell\)/.test(rd.stdout) && /READING \(against the isotropic built cell\)/.test(rd.stdout) && /READING \(against the fly\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
     ok("!! the write: the arms from Part 66's committed per-layer medians, Part 68's field, Part 50's centred placement, the per-arm cell and the pair-averaged one; the read against Part 68's committed opposing run (held by its source)",
-        /arms = P\.armsFromLayers\(geo\.model\.perLayer\)/.test(src) && /field = P\.builtCellValues\(geo, JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\)\.field/.test(src) && /placed = P\.placeCellsCalibrated\(cal\), variants = \[\];\n    for \(const \[name, a\] of \[\["per-arm"/.test(src)
+        /field = P\.builtCellValues\(geo, JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\)\.field, arms = P\.armsFromLayers\(geo\.model\.perLayer\)/.test(src) && /placed = P\.placeCellsCalibrated\(cal\), variants = \[\];\n    for \(const \[name, a\] of \[\["per-arm"/.test(src)
         && /\[\["per-arm", arms\], \["pair-averaged", P\.pairAveraged\(arms\)\]\]/.test(src) && /cell = P\.cellOptionsWith\(\{ arms: a, field \}\), peaks = P\.POP\.rvs\.map\(\(rv\) => \{ const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\)/.test(src)
         && /\.variants\.find\(\(v\) => v\.name === "opposing"\)\.peaks\)\.thetaStar/.test(src) && /fp = fitOf\(run\.variants\.find\(\(v\) => v\.name === "per-arm"\)\.peaks\)/.test(src));
 }
@@ -535,6 +552,80 @@ console.log("\n20. PART 73: THE LOPSIDED CELL THROUGH THE GIANT FIBER");
         && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(blk) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\), pk = P\.peakOf\(r, rv\)/.test(blk)
         && /scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(blk) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(blk)
         && /p71 = path\.join\(ENG, "brain", "lplc2PopulationGfAcheBuilt\.json"\)/.test(blk) && /old = JSON\.parse\(fs\.readFileSync\(p71, "utf8"\)\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk) && /P\.readCloser57\(rows\)/.test(blk));
+}
+console.log("\n21. PART 75: WHERE THE LOPSIDEDNESS ACTS (A REPORTED CHECK)");
+{
+    ok("!! the positions as written: fractions 0, 0.25, 0.5, 0.75 and 1; the line 2 degrees", J(P.WHERE75.fractions) === J([0, 0.25, 0.5, 0.75, 1]) && P.WHERE75.line === 2 && Object.isFrozen(P.WHERE75) && Object.isFrozen(P.WHERE75.fractions));
+    const ang = (a, b) => { const v = (o) => [Math.cos(o.el * Math.PI / 180) * Math.cos(o.az * Math.PI / 180), Math.cos(o.el * Math.PI / 180) * Math.sin(o.az * Math.PI / 180), Math.sin(o.el * Math.PI / 180)], u = v(a), w = v(b); return Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2]))) * 180 / Math.PI; };
+    const A = { az: 62, el: 4.6 }, B = { az: 50, el: 11 }, sep = ang(A, B), m = P.slerpDir(A, B, 0.5), q = P.slerpDir(A, B, 0.25), msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! slerpDir: the ends are the given directions exactly; half way is equidistant on the great circle; a quarter is a quarter of the angle; a fraction outside 0-1 or one direction twice refused",
+        J(P.slerpDir(A, B, 0)) === J({ ...A, inside: true }) && J(P.slerpDir(A, B, 1)) === J({ ...B, inside: true }) && near(ang(A, m), sep / 2, 1e-9) && near(ang(m, B), sep / 2, 1e-9) && near(ang(A, q), sep / 4, 1e-9) && near(ang(q, B), 3 * sep / 4, 1e-9)
+        && /in 0-1/.test(msg(() => P.slerpDir(A, B, 1.1))) && /the same/.test(msg(() => P.slerpDir(A, A, 0.5)))
+        && P.slerpDir({ az: 33.3, el: 4.6 }, B, 0).az === 33.3 && P.slerpDir(B, { az: 10.1, el: 60.06 }, 1).az === 10.1);   // 33.3 and 10.1 come back 33.300000000000004 and 10.100000000000001 through the sphere: the ends are given, not computed
+    const pk = [{ rv: 0.01, k: 110, tPeak: -0.023 }, { rv: 0.02, k: 198, tPeak: -0.0496 }];
+    ok("!! sameFrames: the same r/v, frame and time; a frame, a time or a length apart is not", P.sameFrames(pk, pk.map((p) => ({ ...p }))) && !P.sameFrames(pk, [pk[0], { ...pk[1], k: 199 }]) && !P.sameFrames(pk, [pk[0], { ...pk[1], tPeak: -0.0497 }]) && !P.sameFrames(pk, [pk[0]]));
+    const W = (ds) => P.readWhere75([0, 0.25, 0.5, 0.75, 1].map((f, i) => ({ f, delta: ds[i] })));
+    ok("!! the reading at its edges: 2.0 at every middle fraction is THE CENTRE'S ALONE; 2.01 then never rising (equal is not rising) FADES; a rise VARIES; five rows with a number each, or refused",
+        holds(() => W([4.2, 2, 1, 0.5, -0.1]) === "THE MOVE IS THE CENTRE'S ALONE" && W([4.2, 2.01, 1, 1, -0.1]) === "IT FADES WITH DISTANCE" && W([4.2, 2.01, 1, 1.5, -0.1]) === "IT VARIES WITH POSITION, NOT SMOOTHLY"
+        && W([0, 3, 2.5, 2.1, 0]) === "IT VARIES WITH POSITION, NOT SMOOTHLY") && /five fractions/.test(msg(() => P.readWhere75([{ f: 0, delta: 1 }]))) && /five fractions/.test(msg(() => W([4, NaN, 1, 1, 0]))));   // the calls held in the row's reach: a throw is a FAIL row
+    const CAL = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8")), from = CAL.population.centre, to = { az: P.ACHE55.az, el: P.ACHE55.el, inside: true };
+    ok("!! the path on the real calibration: 13.5 degrees from the centre to Ache's position; the placement at fraction 0 IS Part 50's and at fraction 1 IS Part 69's, cell for cell", near(ang(from, to), 13.49, 0.01)
+        && J(P.placeCellsCalibrated(CAL, { centre: P.slerpDir(from, to, 0) }).cells) === J(P.placeCellsCalibrated(CAL).cells) && J(P.placeCellsCalibrated(CAL, { centre: P.slerpDir(from, to, 1) }).cells) === J(P.placeCellsCalibrated(CAL, { centre: to }).cells));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationWhereCheck.json"));
+    const blk = src.slice(src.indexOf("// PART 75 (a reported check"), src.indexOf('if (cli.flags.has("--per-cell")) {   // PART 76'));
+    const dry = run("--calibrated", "--where"), lone = run("--where"), wGf = run("--calibrated", "--where", "--gf"), wPc = run("--calibrated", "--where", "--per-cell"), wLop = run("--calibrated", "--where", "--lopsided"), rd = run("--calibrated", "--where", "--read");
+    ok("!! --calibrated --where: the dry run names brain/lplc2PopulationWhereCheck.json and the five fractions; --where alone, with --gf, with --per-cell or with --lopsided refused", dry.status === 0 && /lplc2PopulationWhereCheck\.json/.test(dry.stdout) && /fractions 0, 0\.25, 0\.5, 0\.75, 1/.test(dry.stdout)
+        && [lone, wGf, wPc, wLop].every((r) => r.status === 2 && /--where goes with --calibrated alone/.test(r.stderr)));
+    ok(has ? "!! --where --read prints the ends and the reading" : "!! --where --read before the run is refused", has ? rd.status === 0 && /THE ENDS against the committed runs/.test(rd.stdout) && /READING: /.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): each fraction's loom on the great circle from the calibration's centre to Ache's; the two cells from the committed runs; the ends against Parts 68, 70, 69 and 73's runs, frame for frame, before any reading",
+        blk.length > 0 && /from = cal\.population\.centre, to = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}/.test(blk) && /for \(const f of P\.WHERE75\.fractions\) \{\n        const loom = P\.slerpDir\(from, to, f\), placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(blk)
+        && /isoCell = P\.cellOptionsWith\(P\.builtCellValues\(geo, ter\)\), armCell = P\.cellOptionsWith\(P\.lopsidedCell\(geo, ter\)\)/.test(blk) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\)/.test(blk) && /iso: runCell\(isoCell, "isotropic"\), arm: runCell\(armCell, "per-arm"\)/.test(blk)
+        && /iso0: \[terIn, \(j\) => j\.variants\.find\(\(v\) => v\.name === "opposing"\)\.peaks\]/.test(blk) && /lplc2PopulationLopsidedRun\.json"\), \(j\) => j\.variants\.find\(\(v\) => v\.name === "per-arm"\)\.peaks\]/.test(blk)
+        && /iso1: \[path\.join\(ENG, "brain", "lplc2PopulationGfAcheBuilt\.json"\), \(j\) => j\.population\]/.test(blk) && /arm1: \[path\.join\(ENG, "brain", "lplc2PopulationGfAcheLopsided\.json"\), \(j\) => j\.population\]/.test(blk)
+        && /if \(!Object\.values\(endsOk\)\.every\(Boolean\)\) \{ console\.log\("\[takeLplc2Population\] READING: NOT LIKE FOR LIKE/.test(blk) && /delta: fa\.thetaStar !== null && fi\.thetaStar !== null \? fa\.thetaStar - fi\.thetaStar : NaN/.test(blk));
+}
+console.log("\n22. PART 76: EACH CELL ITS OWN MEASURED SUB-FIELDS");
+{
+    ok("!! the lines as registered: 2 degrees against Parts 72 and 74; the fly's 46.3 within 5", P.PERCELL76.line === 2 && P.PERCELL76.fly === 46.3 && P.PERCELL76.near === 5 && Object.isFrozen(P.PERCELL76));
+    const Mk = L.masks({ offset: 8.3, radius: 15.1 });
+    ok("!! discAt IS masks' rule: on each axis it gives masks' disc pixel for pixel; a pixel exactly on the edge is in (centre (0.5, 0.5), radius 5: the pixel at (3.5, 4.5) from the frame's centre)", P.discAt(0.5, 0.5, 5).includes(49 * 90 + 48) && !P.discAt(0.5, 0.5, 4.99).includes(49 * 90 + 48) && J(P.discAt(8.3, 0, 15.1)) === J(Mk["+x"]) && J(P.discAt(-8.3, 0, 15.1)) === J(Mk["-x"]) && J(P.discAt(0, 8.3, 15.1)) === J(Mk["+y"]) && J(P.discAt(0, -8.3, 15.1)) === J(Mk["-y"]));
+    const meas = { "+x": { x: 11, y: 2, radius: 13 }, "-x": { x: -7, y: -1, radius: 16 }, "+y": { x: -3, y: 7, radius: 14 }, "-y": { x: 1, y: -6, radius: 17 } }, cM = P.cellOptionsWith({ arms: meas, field: 40 });
+    const onAxis = { "+x": { x: 8, y: 0, radius: 14 }, "-x": { x: -8, y: 0, radius: 14 }, "+y": { x: 0, y: 8, radius: 14 }, "-y": { x: 0, y: -8, radius: 14 } }, cA = P.cellOptionsWith({ arms: onAxis, field: 40 }), cI = P.cellOptionsWith({ offset: 8, radius: 14, field: 40 });
+    ok("!! cellOptionsWith with arms at a measured (x, y): each arm discAt's disc, its territory built on them; on the axes it IS the isotropic cell", ["+x", "-x", "+y", "-y"].every((a) => J(cM.M[a]) === J(P.discAt(meas[a].x, meas[a].y, meas[a].radius)))
+        && J(cM.opts.lpi.territories) === J(L.lpiTerritories(cM.M, { field: 40 })) && J(cA.M) === J(cI.M) && J(cA.opts.lpi.territories) === J(cI.opts.lpi.territories));
+    const GEO = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), pl = GEO.model.perLayer, msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    const syn = { bodyId: 1, layers: { 1: { used: true, offset: 10, rms: 5, east: 6, north: 8 }, 2: { used: true, offset: 4, rms: 3, east: -4, north: 0 }, 3: { used: true, offset: 5, rms: 2, east: -3, north: 4 }, 4: { used: false, sites: 12, offset: 99, rms: 99, east: 0, north: -99 } } };
+    const sr = P.perCellArms(syn, pl, "rule"), sm = P.perCellArms(syn, pl, "measured");
+    ok("!! perCellArms on a fixture: each layer to Part 70's arm; the rule on the axis at the layer's offset magnitude, radius sqrt(2) x RMS; measured at (east, north); a layer not used takes the median's, and is named",
+        holds(() => sr.arms["+x"].layer === 1 && sr.arms["+x"].offset === 10 && sr.arms["+x"].radius === 5 * Math.SQRT2 && sr.arms["-x"].offset === 4 && sr.arms["+y"].radius === 2 * Math.SQRT2
+            && sr.arms["-y"].offset === pl[4].offset && sr.arms["-y"].radius === Math.SQRT2 * pl[4].rms && J(sr.fromMedian) === J([4])
+            && sm.arms["+x"].x === 6 && sm.arms["+x"].y === 8 && sm.arms["+y"].x === -3 && sm.arms["-y"].x === pl[4].east && sm.arms["-y"].y === pl[4].north && sm.arms["-y"].radius === Math.SQRT2 * pl[4].rms && J(sm.fromMedian) === J([4])), J(sr));
+    ok("!! a cell without geometry, or a variant not named, refused", /without geometry/.test(msg(() => P.perCellArms(null, pl))) && /rule or measured/.test(msg(() => P.perCellArms(syn, pl, "axis"))));
+    const fm = GEO.cells.map((c) => [c.bodyId, P.perCellArms(c, pl, "rule").fromMedian]).filter(([, f]) => f.length);
+    ok("!! on the committed cells: the median taken by exactly the three registered layers (19549 layer 4, 37925 layer 1, 55627 layer 1)", J(fm) === J([[19549, [4]], [37925, [1]], [55627, [1]]]), J(fm));
+    const tl = { n: 4, theta: (k) => [10, 14, 18, 22][k], t: (k) => -0.1 + 0.001 * k }, two = [{ bodyId: 1, x: 0, y: 0, counted: true }, { bodyId: 2, x: 9, y: -6, counted: true }, { bodyId: 3, x: 30, y: 30, counted: false }];
+    const cA2 = P.cellOptionsWith({ arms: P.perCellArms(syn, pl, "rule").arms, field: 40 }), cB2 = P.cellOptionsWith({ offset: 8.3, radius: 15.1, field: 46.9 });
+    const rShared = P.runLoom(0.04, two, { timeline: tl, cell: cB2 }), rOf = P.runLoom(0.04, two, { timeline: tl, cellOf: () => cB2 });
+    const rMix = P.runLoom(0.04, two, { timeline: tl, cellOf: (c) => (c.bodyId === 1 ? cA2 : cB2) }), r1 = P.runLoom(0.04, [two[0]], { timeline: tl, cell: cA2 }), r2 = P.runLoom(0.04, [two[1]], { timeline: tl, cell: cB2 });
+    ok("!! runLoom with cellOf: one cell for all IS runLoom with that cell; two cells each their own IS the sum of each alone; a response at all", J(rOf.trace) === J(rShared.trace) && rMix.trace.every((v, k) => v === r1.trace[k] + r2.trace[k]) && rMix.trace.some((v) => v > 0) && J(rMix.trace) !== J(rShared.trace), J(rMix.trace));
+    ok("!! runLoom refuses cell and cellOf together, and a counted cell cellOf has no cell for, by name", /`cell` and `cellOf` together/.test(msg(() => P.runLoom(0.04, two, { timeline: tl, cell: cB2, cellOf: () => cB2 }))) && /no cell for counted cell 2/.test(msg(() => P.runLoom(0.04, two, { timeline: tl, cellOf: (c) => (c.bodyId === 1 ? cA2 : null) }))));
+    ok("!! the readings at their edges: exactly 2 from the reference DOES NOT, 2.01 either way MOVES (centred and at Ache's); 41.3 and 51.3 GIVE THE FLY'S SIZE, 41.29 DOES NOT; no theta* neither",
+        P.readPerCell76({ a: -1, thetaStar: 42.5 }, 40.5) === "IT DOES NOT" && P.readPerCell76({ a: -1, thetaStar: 42.51 }, 40.5) === "PER-CELL VARIATION MOVES THE SIZE" && P.readPerCell76({ a: -1, thetaStar: 38.49 }, 40.5) === "PER-CELL VARIATION MOVES THE SIZE"
+        && P.readPerCellAche76({ a: -1, thetaStar: 41.5 }, 39.5) === "IT DOES NOT" && P.readPerCellAche76({ a: -1, thetaStar: 37.49 }, 39.5) === "PER-CELL VARIATION MOVES IT AT ACHE'S POSITION"
+        && P.readPerCellFly76({ a: -1, thetaStar: 41.3 }) === "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" && P.readPerCellFly76({ a: -1, thetaStar: 51.3 }) === "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" && P.readPerCellFly76({ a: -1, thetaStar: 41.29 }) === "IT DOES NOT"
+        && /^IT DOES NOT/.test(P.readPerCell76({ a: 1, thetaStar: null }, 40.5)) && /^IT DOES NOT/.test(P.readPerCellAche76({ a: 1, thetaStar: null }, 40.5)) && /^IT DOES NOT/.test(P.readPerCellFly76({ a: 1, thetaStar: null })));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationPerCellRun.json"));
+    const blk = src.slice(src.indexOf("// PART 76 (registered first)"), src.indexOf('if (cli.flags.has("--lopsided") && cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 73'));
+    const dry = run("--calibrated", "--per-cell"), lone = run("--per-cell"), wW = run("--calibrated", "--per-cell", "--where"), wGf = run("--calibrated", "--per-cell", "--gf"), wLop = run("--calibrated", "--per-cell", "--lopsided"), rd = run("--calibrated", "--per-cell", "--read");
+    ok("!! --calibrated --per-cell: the dry run names brain/lplc2PopulationPerCellRun.json and Part 76; --per-cell alone, with --gf or with --lopsided refused by its block, with --where by --where's", dry.status === 0 && /lplc2PopulationPerCellRun\.json/.test(dry.stdout) && /once: Part 76 is registered/.test(dry.stdout)
+        && [lone, wGf, wLop].every((r) => r.status === 2 && /--per-cell goes with --calibrated alone/.test(r.stderr)) && wW.status === 2 && /--where goes with --calibrated alone/.test(wW.stderr));   // --where's block comes first and refuses the pair
+    ok(has ? "!! --per-cell --read prints the four readings" : "!! --per-cell --read before the run is refused", has ? rd.status === 0 && /READING \(centred, against Part 72\)/.test(rd.stdout) && /READING \(at Ache's position, against Part 74\)/.test(rd.stdout) && /READING \(against the fly\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): each counted cell its own arms by perCellArms on Part 66's medians; Part 68's field; centred and at Ache's position; both variants through runLoom's cellOf; the references Part 72's per-arm and Part 74's population",
+        blk.length > 0 && /built\.set\(key, P\.cellOptionsWith\(\{ arms: P\.perCellArms\(g, geo\.model\.perLayer, variant\)\.arms, field \}\)\)/.test(blk) && /field = P\.builtCellValues\(geo, JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\)\.field/.test(blk)
+        && /for \(const \[position, centre\] of \[\["centred", null\], \["ache", \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}\]\]\)/.test(blk) && /for \(const variant of \["rule", "measured"\]\)/.test(blk) && /P\.runLoom\(rv, placed\.cells, \{ cellOf: cellFor\(variant\) \}\)/.test(blk)
+        && /t72 = fitOf\(JSON\.parse\(fs\.readFileSync\(ref72, "utf8"\)\)\.variants\.find\(\(v\) => v\.name === "per-arm"\)\.peaks\)\.thetaStar, t74 = fitOf\(JSON\.parse\(fs\.readFileSync\(ref74, "utf8"\)\)\.population\)\.thetaStar/.test(blk)
+        && /P\.readPerCell76\(fits\["centred\/rule"\], t72\)/.test(blk) && /P\.readPerCellAche76\(fits\["ache\/rule"\], t74\)/.test(blk)
+        && /ref72 = path\.join\(ENG, "brain", "lplc2PopulationLopsidedRun\.json"\), ref74 = path\.join\(ENG, "brain", "lplc2PopulationGfAcheLopsided\.json"\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

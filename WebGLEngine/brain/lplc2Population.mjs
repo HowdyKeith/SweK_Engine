@@ -109,13 +109,15 @@ export function cellOptions() {
 }
 
 /** One loom through layer 1 and the population: { trace (P per frame), theta (per frame), t (per frame), counted (cells) }. `model` and `frameOf` only for the gate. */
-export function runLoom(rv, cells, { W = POP.frame, model = null, frameOf = null, timeline = null, cell = null, layer1 = null } = {}) {   // PART 63: `cell` ({ M, opts }) and `layer1` (layer 1's parameters) for the knobs check; none is Part 42's
+export function runLoom(rv, cells, { W = POP.frame, model = null, frameOf = null, timeline = null, cell = null, layer1 = null, cellOf = null } = {}) {   // PART 76: `cellOf` (a counted cell -> its { M, opts }) gives each cell its own; not with `cell`   // PART 63: `cell` ({ M, opts }) and `layer1` (layer 1's parameters) for the knobs check; none is Part 42's
     const tl = timeline || loomTimeline(rv), m = model || FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step, ...(layer1 || {}) }, keepMaps: true });
+    if (cellOf && cell) throw new Error("lplc2Population.runLoom: `cell` and `cellOf` together");
     const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [];
+    const own = cellOf ? use.map((c) => { const o = cellOf(c); if (!o || !o.M || !o.opts) throw new Error(`lplc2Population.runLoom: no cell for counted cell ${c.bodyId}`); return o; }) : null;
     for (let k = 0; k < tl.n; k++) {
         const r = m.step(frameOf ? frameOf(k) : discFrame(tl.theta(k), W));
         let P = 0;
-        if (r.maps) for (const c of use) { const w = windowOf(r.maps.dh, r.maps.dv, c.x, c.y, W); P += L.cellFromMaps(w.dh, w.dv, M, opts).R; }
+        if (r.maps) for (let i = 0; i < use.length; i++) { const c = use[i], w = windowOf(r.maps.dh, r.maps.dv, c.x, c.y, W), o = own ? own[i] : null; P += L.cellFromMaps(w.dh, w.dv, o ? o.M : M, o ? o.opts : opts).R; }
         trace.push(P); theta.push(tl.theta(k)); t.push(tl.t(k));
     }
     return { trace, theta, t, counted: use.length };
@@ -246,7 +248,8 @@ export const KNOBS63 = Object.freeze({ factors: Object.freeze([0.75, 1.25]), fly
 /** The cell's options from knob values (an absent knob keeps its value): with none, Part 41's cell exactly (cellOptions). */
 export function cellOptionsWith(k = {}) {   // PART 70: `arms` ({ "+x": { offset, radius }, ... }) gives each sub-field its own disc, by masks' own rule arm by arm
     const v = (n) => (k[n] === undefined ? KNOBS63.knobs[n] : k[n]);
-    const M = k.arms ? Object.fromEntries(["+x", "-x", "+y", "-y"].map((a) => [a, L.masks({ offset: k.arms[a].offset, radius: k.arms[a].radius })[a]])) : L.masks({ offset: v("offset"), radius: v("radius") }), territories = L.lpiTerritories(M, { field: v("field") });
+    const armMask = (a) => (k.arms[a].x !== undefined ? discAt(k.arms[a].x, k.arms[a].y, k.arms[a].radius) : L.masks({ offset: k.arms[a].offset, radius: k.arms[a].radius })[a]);   // PART 76: an arm at a measured (x, y)
+    const M = k.arms ? Object.fromEntries(["+x", "-x", "+y", "-y"].map((a) => [a, armMask(a)])) : L.masks({ offset: v("offset"), radius: v("radius") }), territories = L.lpiTerritories(M, { field: v("field") });
     return { M, opts: { tuning: "cos2", lpi: { weight: v("lpiWeight"), territories }, tangential: { weight: v("tangentialWeight"), territories, pairing: "centre" } } };
 }
 /** A knob's elasticity: ln(theta*(1.25) / theta*(0.75)) / ln(1.25 / 0.75); null when either has no theta*. */
@@ -369,4 +372,64 @@ export function lopsidedCell(geometryRun, territoryRun) {
     const g = geometryRun && geometryRun.model;
     if (!g || !g.perLayer) throw new Error("lplc2Population.lopsidedCell: Part 66's run has no per-layer medians");
     return { arms: armsFromLayers(g.perLayer), field: builtCellValues(geometryRun, territoryRun).field };
+}
+
+// ==== PART 75 (registered first): where the lopsidedness acts -- a reported check along the great circle from the population's centre to Ache's position ====
+export const WHERE75 = Object.freeze({ fractions: Object.freeze([0, 0.25, 0.5, 0.75, 1]), line: 2 });
+const unitOf = (o) => [Math.cos(o.el * DEG) * Math.cos(o.az * DEG), Math.cos(o.el * DEG) * Math.sin(o.az * DEG), Math.sin(o.el * DEG)];
+/** The direction a fraction f of the way from a to b along their great circle ({ az, el } degrees); the ends are a and b themselves. */
+export function slerpDir(a, b, f) {
+    if (!(f >= 0 && f <= 1)) throw new Error(`lplc2Population.slerpDir: the fraction is in 0-1, got ${f}`);
+    if (f === 0) return { az: a.az, el: a.el, inside: true };
+    if (f === 1) return { az: b.az, el: b.el, inside: true };
+    const u = unitOf(a), w = unitOf(b), om = Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2])));
+    if (!(om > 0)) throw new Error("lplc2Population.slerpDir: the two directions are the same");
+    const s0 = Math.sin((1 - f) * om) / Math.sin(om), s1 = Math.sin(f * om) / Math.sin(om), q = [0, 1, 2].map((i) => s0 * u[i] + s1 * w[i]);
+    return { az: Math.atan2(q[1], q[0]) / DEG, el: Math.asin(Math.max(-1, Math.min(1, q[2]))) / DEG, inside: true };
+}
+/** Two runs' peaks on the same frames: the same r/v, frame and time, r/v by r/v. */
+export function sameFrames(a, b) {
+    return a.length === b.length && a.every((p, i) => p.rv === b[i].rv && p.k === b[i].k && p.tPeak === b[i].tPeak);
+}
+/** THE READING over [{ f, delta }] in fraction order (delta = theta*(per-arm) - theta*(isotropic), degrees). */
+export function readWhere75(rows, g = WHERE75) {
+    const mid = rows.filter((r) => r.f > 0 && r.f < 1);
+    if (mid.length !== 3 || rows.length !== 5 || rows.some((r) => !Number.isFinite(r.delta))) throw new Error("lplc2Population.readWhere75: five fractions with a delta each, three between the ends");
+    if (mid.every((r) => r.delta <= g.line)) return "THE MOVE IS THE CENTRE'S ALONE";
+    if (rows.every((r, i) => i === 0 || r.delta <= rows[i - 1].delta)) return "IT FADES WITH DISTANCE";
+    return "IT VARIES WITH POSITION, NOT SMOOTHLY";
+}
+
+// ==== PART 76 (registered first): each cell its own measured sub-fields ====
+export const PERCELL76 = Object.freeze({ line: 2, fly: 46.3, near: 5 });
+/** A disc of the cell's 90 x 90 frame centred at (cx, cy), by masks' own rule (x = px - X0, y = py - Y0, inside iff within the radius). */
+export function discAt(cx, cy, radius) {
+    const { w, h } = L.FRAME, X0 = (w - 1) / 2, Y0 = (h - 1) / 2, idx = [];
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) { const x = px - X0, y = py - Y0; if ((x - cx) ** 2 + (y - cy) ** 2 <= radius * radius) idx.push(py * w + px); }
+    return idx;
+}
+/** One cell's arms from its own per-layer values (Part 66's run, cells[].layers), each layer to the arm Part 70 gave it from the medians.
+ *  "rule": on the arm's axis at the layer's offset magnitude; "measured": at the layer's own (east, north). A layer not used takes the median's (perLayer). Returns { arms, fromMedian: [layers] }. */
+export function perCellArms(geoCell, perLayer, variant = "rule", g = LOPS70) {
+    if (variant !== "rule" && variant !== "measured") throw new Error(`lplc2Population.perCellArms: the variant is rule or measured, got ${JSON.stringify(variant)}`);
+    if (!geoCell || !geoCell.layers) throw new Error("lplc2Population.perCellArms: a cell without geometry");
+    const med = armsFromLayers(perLayer, g), arms = {}, fromMedian = [];
+    for (const [arm, m] of Object.entries(med)) {
+        const own = geoCell.layers[String(m.layer)], q = own && own.used ? own : perLayer[m.layer];
+        if (!(own && own.used)) fromMedian.push(m.layer);
+        arms[arm] = variant === "rule" ? { layer: m.layer, offset: q.offset, radius: g.radiusRule * q.rms } : { layer: m.layer, x: q.east, y: q.north, radius: g.radiusRule * q.rms };
+    }
+    return { arms, fromMedian: fromMedian.sort() };
+}
+export function readPerCell76(fit, ref, g = PERCELL76) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - ref) > g.line ? "PER-CELL VARIATION MOVES THE SIZE" : "IT DOES NOT";
+}
+export function readPerCellAche76(fit, ref, g = PERCELL76) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - ref) > g.line ? "PER-CELL VARIATION MOVES IT AT ACHE'S POSITION" : "IT DOES NOT";
+}
+export function readPerCellFly76(fit, g = PERCELL76) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" : "IT DOES NOT";
 }
