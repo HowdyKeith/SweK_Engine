@@ -4004,3 +4004,86 @@ Keith, 2026-12-01: "lets do 1 and 2" (the second). Parts 98, 100 and 101: the le
 - the fly's asymmetry.
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationSwapRight.json` and `...Left.json`, each once; one read of both.
+
+## Part 104. VON REYN'S TABLE S1: THE UNIT OF ITS LC4 CONSTANTS, AND ITS LC4 DELAY THROUGH THE GIANT FIBER, REGISTERED (2026-12-01; before its code and before any run; Parts 102 and 103 are running, unread)
+
+Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the supplement. It is von Reyn et al. 2017's Supplemental Information (Figures S1 to S8 and Table S1; copyright 2017 Elsevier Inc.; read from Keith's copy outside this repository). Only the table's numbers are kept here, credited.
+
+**READ FOR THIS ROUND (seen before this was written):**
+- **Table S1, "Parameters for linear models. Related to Figures 7 and 8."**
+  - **LC4 angular velocity excitation:** C11 -0.68, C12 2.6, C13 2.8, C14 0.48.
+  - **LC4 excitation neural delay:** delta2 = 10.8 ms.
+  - **The rest:**
+    - non-LC4 size excitation C1 1.7, C2 42, C3 0.52;
+    - non-LC4 velocity excitation C4 1.4, C5 -0.59, C6 1.7;
+    - LC4 size excitation C7 1.3, C8 -1.5, C9 -0.18, C10 44;
+    - non-LC4 size inhibition C15 -0.53, C16 0.59, C17 66, C18 -11;
+    - LC4 size inhibition C19 -0.52, C20 26, C21 7.8;
+    - delays delta1 11.9, delta3 37.5, delta4 24.6 ms.
+- **Equation 7 as rendered (page e4):** Vm = C11 + C12 / (1 + e^(-C14 (dtheta/dt(t - delta2) - C13))).
+  - **A correction to Part 96:** it quoted the equation without the minus sign, taken from the text layer, which drops minus signs.
+  - The figure read is unaffected: its C14 of -0.0028497 in Part 96's form is +0.0028497 in the paper's.
+- **The table does not state dtheta/dt's unit.** The methods give theta in radians and r/v in ms (equation 1). Figure 7F's axis is in degrees/s.
+- **Ache 2019's constants are von Reyn's,** number for number:
+  - Ache's size term (C2 to C4: 1.7, 42, 0.52) is von Reyn's non-LC4 size excitation (C1 to C3);
+  - Ache's i1 (C5 to C8, delay 37.5 ms) is C15 to C18 with delta3;
+  - Ache's i2 (C9 to C11) is C19 to C21.
+  - **Three delays differ:**
+
+    | term | Ache | von Reyn |
+    |---|---|---|
+    | size | 19 ms | delta1 11.9 ms |
+    | LC4 | 19 ms | delta2 10.8 ms |
+    | i2 | 11 ms | delta4 24.6 ms |
+
+**SAID PLAINLY, SEEN EARLY.** Before writing this I did rough arithmetic by hand on two of the figure read's committed check points (296 and 720 degrees/s).
+- **In degrees/s as written,** C13 2.8 and C14 0.48 put the sigmoid's midpoint at 2.8 degrees/s, so the curve is flat over all of Figure 7F.
+- **In degrees/ms or radians/s,** the midpoint and the slope miss the drawn curve's by factors of 3 to 6.
+- **A unit of about 170 to 180 degrees/s** would bring them together. I know of no such unit.
+- **The product C13 C14 (1.34)** is close to the figure read's (1.40), and does not depend on the unit.
+- No computation was run.
+
+**WHAT MATTERS TO THE COUPLED MODEL.** Part 96's term is s_v [f(dtheta/dt) - f(0)], with s_v fixed by Ache's C1 at r/v 40.
+- C11 cancels, and C12 is absorbed by s_v. Only C13, C14 and the delay change the Giant Fiber.
+- **So of the table's LC4 numbers, only delta2 stands free of the unit question.**
+
+**(a) THE UNIT (fixed now).**
+- **The check:** Table S1's C11 to C14 in equation 7 are evaluated at the figure read's 21 committed check points (the drawn curve, 296 to 8,982 degrees/s).
+- **The candidate units for dtheta/dt are eight,** and each RMS residual in mV against the drawn points is reported:
+  - the full velocity, or the edge velocity (dtheta/dt / 2, the paper's psi in equation 3);
+  - each in degrees/s, degrees/ms, radians/s and radians/ms.
+- **The reading:**
+  - **"A STATED UNIT RECONCILES THE TABLE WITH THE FIGURE"** iff the best of the eight has an RMS residual of at most 0.10 mV. The ceiling is twice the plateau's rounding: C12 2.6 spans 2.55 to 2.65.
+  - Otherwise, **"NO STATED UNIT DOES"**.
+- **Reported, NOT used:** the free scale (degrees/s per unit) that fits best, and its RMS.
+
+**(b) THE PUBLISHED DELAY (fixed now).**
+- **Part 96's run, repeated exactly with one change:** the LC4 term's delay is von Reyn's delta2 (10.8 ms, read from the committed table) instead of Ache's 19 ms.
+- **What stays:**
+  - the figure's constants;
+  - s_v, unchanged;
+  - the right per-cell population at Ache's position, which must be Part 97's frame for frame;
+  - Ache's other three terms and their delays.
+- **Readings:** Part 77's (the fastest loom); Part 57's three (against the fly, against Ache's model, CLOSER).
+- **Reported:** each peak against Part 97's; Ache's own model with this term.
+
+**(c) AS PUBLISHED (fixed now; run only if (a) reads "A STATED UNIT RECONCILES").**
+- (b) with Table S1's C13 and C14, in the reconciling unit, in place of the figure's. Same readings.
+- If (a) reads "NO STATED UNIT DOES", (c) is not run, and the file says so.
+
+**EXPECTATIONS.**
+- **(a):** "NO STATED UNIT DOES", about 85 % (from the arithmetic above).
+- **(b):** the term comes 8.2 ms earlier. Part 97's peaks at r/v 20, 40 and 80 were already early (-22.6, -70.2, -168.4 ms against the fly's -17.8, -64.1, -163.0), and the term coming earlier should make them earlier still.
+  - "AS THE FLY", about 35 %; "IN PART", about 55 %;
+  - the fastest loom within its margin, about 60 %;
+  - CLOSER (than Ache's 12.4 ms), about 75 %.
+
+**What it would not say.**
+- Whether von Reyn's delta2 and Ache's 19 ms measure the same thing. Von Reyn's is the latency of the LC4 component's peak after the stimulus stops; Ache's d1 was measured in LPLC2-silenced flies.
+- The left side.
+- Ache's i2 delay against von Reyn's delta4.
+- C13 and C14 in any unit beyond the eight.
+
+**The code, after this commit.**
+- **`tools/vonReyn2017TableS1.py`** (read-only; the supplement given by path from outside this repository) reads the table from the supplement's text layer. It writes `brain/vonReyn2017TableS1.json`: the 25 numbers, the supplement's sha256 and the citation. A number missing or found twice stops it.
+- **`tools/ship/takeLplc2Population.mjs --gf --per-cell --table-s1 [--write | --read]`** writes `brain/lplc2PopulationGfTableS1.json` once. It is committed unread, then read once.
