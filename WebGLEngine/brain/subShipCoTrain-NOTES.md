@@ -65,4 +65,14 @@ WHAT CAME BACK (2026-11-29; neither run is registered, so neither is a credited 
       from the trained sub, weight 4:  -0.753  0.144   58  171    (the trained sub itself:  -0.723  0.155   58  167)
     NEITHER FOUND A SUB THAT BOTH ATTACKS AND SURVIVES: each run stayed where it started -- the hider never comes close enough to hurt, and the attacker is sunk in
     three duels of five. Against these ships, a sub's numbers buy one or the other. Nothing registered; the game's subs are unchanged.
+
+(2026-12-01, the third try: "survival as a rule") from the trained sub, damage counted 4 times over and being sunk costing 3, against the fourth co-training's ships
+  of rounds 1-4 (brain/subShipAttacker.json; node brain/subShipCoTrain.mjs attack --start trained --weight 4 --sunk-penalty 3 --ships co4). Held out on
+  2901-2948 against those four ships, 384 duels each:
+                   score   dealt   hurt the ship   sunk
+    the attacker   -0.315  0.267   137             159
+    the co3 sub    -0.102  0.000     0              26
+    the trained    -0.695  0.186    94             229
+  THE FIRST SUB TO DO BETTER THAN THE TRAINED SUB ON BOTH COUNTS: it hurt the ship more often (137 against 94) and was sunk less (159 against 229). It is still sunk
+  six times as often as the co3 sub, which never attacks -- an attacker that survives better, not one that attacks and hides. Held out, not registered.
 ```
