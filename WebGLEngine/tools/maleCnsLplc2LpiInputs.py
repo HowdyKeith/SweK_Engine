@@ -7,13 +7,15 @@
 #             sites in the right lobula plate without a column are counted, not placed
 #
 #   python3 tools/maleCnsLplc2LpiInputs.py --out vendor/male-cns/lplc2-lpi-inputs.json
+#   python3 tools/maleCnsLplc2LpiInputs.py --side L --out vendor/male-cns/lplc2-lpi-inputs-left.json   (Part 93: the left LPLC2 cells and the left lobula plate; the rule unchanged)
 #
 # READ-ONLY. NO TOKEN IS READ, TYPED OR WRITTEN HERE: the session's network proxy supplies the credential for neuprint.janelia.org. Prints only what it wrote and the counts.
 import argparse, datetime, json, os, re, time
 import requests
 
 SERVER, DATASET = "https://neuprint.janelia.org", "male-cns:v1.0"
-LAY, COL = re.compile(r"^LOP_R_layer_(\d)$"), re.compile(r"^LOP_R_col_(\d+)_(\d+)$")
+def rois(side):
+    return re.compile(r"^LOP_%s_layer_(\d)$" % side), re.compile(r"^LOP_%s_col_(\d+)_(\d+)$" % side)
 HERE = os.path.dirname(os.path.realpath(__file__)); ENG = os.path.dirname(HERE)
 
 def cypher(q, retries=4):
@@ -29,16 +31,17 @@ def cypher(q, retries=4):
     raise RuntimeError("no answer")
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--side", choices=["R", "L"], default="R"); a = ap.parse_args()
+    LAY, COL = rois(a.side)
     retino = json.load(open(os.path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json")))
-    lplc2 = sorted(c["bodyId"] for c in retino["cells"] if c["type"] == "LPLC2" and c["side"] == "R")
+    lplc2 = sorted(c["bodyId"] for c in retino["cells"] if c["type"] == "LPLC2" and c["side"] == a.side)
     rows = cypher("MATCH (a:Neuron)-[c:ConnectsTo]->(b:Neuron) WHERE b.bodyId IN %s AND a.type STARTS WITH 'LPi' RETURN b.bodyId AS lplc2, a.bodyId AS lpi, a.type AS type, c.weight AS w" % json.dumps(lplc2))
     partners = sorted([[int(r["lplc2"]), int(r["lpi"]), r["type"], int(r["w"])] for r in rows])
     lpis = sorted({(p[1], p[2]) for p in partners})
     cells, tally = [], {"sites": 0, "placed": 0, "noColumn": 0, "noLayer": 0, "multi": 0}
     for b, t in lpis:
-        res = cypher("MATCH (n:Neuron {bodyId: %d})-[:Contains]->(:SynapseSet)-[:Contains]->(s:Synapse) WHERE s.type = 'post' AND s.`LOP(R)` = true "
-                     "WITH [k IN keys(s) WHERE k STARTS WITH 'LOP_R_layer_' OR k STARTS WITH 'LOP_R_col_'] AS ks RETURN ks, count(*) AS n" % b)
+        res = cypher("MATCH (n:Neuron {bodyId: %d})-[:Contains]->(:SynapseSet)-[:Contains]->(s:Synapse) WHERE s.type = 'post' AND s.`LOP(%s)` = true "
+                     "WITH [k IN keys(s) WHERE k STARTS WITH 'LOP_%s_layer_' OR k STARTS WITH 'LOP_%s_col_'] AS ks RETURN ks, count(*) AS n" % (b, a.side, a.side, a.side))
         counts = {}
         for r in res:
             lays = [int(m.group(1)) for k in r["ks"] for m in [LAY.match(k)] if m]
@@ -52,9 +55,9 @@ def main():
         print("lpi", b, t, "placed", sum(counts.values()), flush=True)
     doc = {"schema": 1, "dataset": DATASET, "server": SERVER, "fetchedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
            "license": "CC-BY-4.0 as declared by the Neuprint server for this dataset (not independently re-confirmed)", "citation": "Janelia FlyEM male-cns connectome, via Neuprint (neuprint.janelia.org)",
-           "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 67",
-           "units": "partners [LPLC2 bodyId, LPi bodyId, LPi type, synapses]; lpi[].counts [layer, column x, column y, sites] in the right lobula plate's own column ROI indices; NOT degrees",
-           "rule": "post sites with s.`LOP(R)` = true; placed iff exactly one LOP_R_layer_* and exactly one LOP_R_col_* flag", "lplc2": lplc2, "partners": partners, "tally": tally, "lpi": cells}
+           "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 67" if a.side == "R" else "brain/FLY_RETINOTOPY_RF_WIP.md Part 93 (Part 67's rule, the left side)",
+           "units": "partners [LPLC2 bodyId, LPi bodyId, LPi type, synapses]; lpi[].counts [layer, column x, column y, sites] in the %s lobula plate's own column ROI indices; NOT degrees" % ("right" if a.side == "R" else "left"),
+           "rule": "post sites with s.`LOP(%s)` = true; placed iff exactly one LOP_%s_layer_* and exactly one LOP_%s_col_* flag" % (a.side, a.side, a.side), "lplc2": lplc2, "partners": partners, "tally": tally, "lpi": cells}
     with open(a.out, "w") as f: json.dump(doc, f, separators=(",", ":")); f.write("\n")
     print("wrote", a.out, "| partners", len(partners), "| LPi cells", len(cells), "|", json.dumps(tally))
 
