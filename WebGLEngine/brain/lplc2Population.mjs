@@ -571,3 +571,64 @@ export function readAcross85(fits, g = GFPC85) {
     if (fits.length !== 5) throw new Error("lplc2Population.readAcross85: five positions");
     return fits.every((f) => f.a < 0 && f.thetaStar !== null && Math.abs(f.thetaStar - g.fly) <= g.near + 1e-12) ? "IT HOLDS ACROSS POSITIONS" : "IT DOES NOT";
 }
+
+// ==== PART 87 (written first): the fastest loom -- the model's LPLC2 speed tuning against Klapoetke 2017's ====
+export const SPEED87 = Object.freeze({ rvs: Object.freeze([0.01, 0.02, 0.04, 0.08, 0.16, 0.32]), flyCell: Object.freeze({ 0.01: 0.45, 0.04: 0.70, 0.08: 0.85, 0.16: 0.95, 0.32: 1 }), flyPop: 30 / 80, tol: 0.15 });
+export function readSpeedCell87(f10, g = SPEED87) {
+    if (!(f10 >= 0)) throw new Error("lplc2Population.readSpeedCell87: a fraction");
+    const d = f10 - g.flyCell[0.01];
+    return Math.abs(d) <= g.tol + 1e-12 ? "AS WEAK AS THE FLY'S CELL" : d < 0 ? "WEAKER THAN THE FLY'S" : "STRONGER THAN THE FLY'S";
+}
+export function readSpeedPop87(q, g = SPEED87) {
+    if (!(q >= 0)) throw new Error("lplc2Population.readSpeedPop87: a ratio");
+    const d = q - g.flyPop;
+    return Math.abs(d) <= g.tol + 1e-12 ? "AS WEAK AS THE FLY'S POPULATION" : d < 0 ? "WEAKER" : "STRONGER";
+}
+export const median = (xs) => { const v = xs.slice().sort((a, b) => a - b), n = v.length; if (!n) throw new Error("lplc2Population.median: no values"); return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+
+// ==== PART 88 (written first): the cells off the whole-degree grid -- unrounded placement, windows read by bilinear interpolation ====
+/** Part 50's (and Part 55's) right placement with each cell at its EXACT position: Math.round of x and y IS placeCellsCalibrated's. */
+export function placeCellsUnrounded(cal, { reach = POP.reach, centre = null } = {}) {
+    const c0 = centre || (cal && cal.population && cal.population.centre);
+    if (!c0 || !c0.inside) throw new Error("lplc2Population.placeCellsUnrounded: the centre is missing or outside the map");
+    const c = unitOf(c0), az = c0.az * DEG, el = c0.el * DEG, east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cells = [], outside = [];
+    for (const x of cal.cells.filter((q) => q.type === "LPLC2" && q.side === "R" && q.at === "lop")) {
+        if (!x.inside) { outside.push(x.bodyId); continue; }
+        const u = unitOf(x), rho = Math.acos(Math.max(-1, Math.min(1, dot(u, c)))) / DEG, beta = Math.atan2(dot(u, north), dot(u, east));
+        cells.push({ bodyId: x.bodyId, x: rho * Math.cos(beta), y: rho * Math.sin(beta), d: rho, counted: rho <= reach });
+    }
+    return { cells, outside };
+}
+/** A cell's window at an exact (cx, cy): the four whole-pixel windows around it, weighted bilinearly. At whole degrees it IS windowOf's. */
+export function windowAt(dh, dv, cx, cy, W = POP.frame) {
+    const x0 = Math.floor(cx), y0 = Math.floor(cy), fx = cx - x0, fy = cy - y0;
+    if (fx === 0 && fy === 0) return windowOf(dh, dv, x0, y0, W);
+    const n = POP.window * POP.window, oh = new Float64Array(n), ov = new Float64Array(n);
+    for (const [ix, iy, w] of [[x0, y0, (1 - fx) * (1 - fy)], [x0 + 1, y0, fx * (1 - fy)], [x0, y0 + 1, (1 - fx) * fy], [x0 + 1, y0 + 1, fx * fy]]) {
+        if (w === 0) continue;
+        const q = windowOf(dh, dv, ix, iy, W); for (let i = 0; i < n; i++) { oh[i] += w * q.dh[i]; ov[i] += w * q.dv[i]; }
+    }
+    return { dh: oh, dv: ov };
+}
+/** runLoom with each cell's window read at its exact position (windowAt). */
+export function runLoomAt(rv, cells, { W = POP.frame, timeline = null, cell = null, cellOf = null } = {}) {
+    if (cellOf && cell) throw new Error("lplc2Population.runLoomAt: `cell` and `cellOf` together");
+    const tl = timeline || loomTimeline(rv), m = FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step }, keepMaps: true });
+    const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [];
+    const mine = cellOf ? use.map((c) => { const o = cellOf(c); if (!o || !o.M || !o.opts) throw new Error(`lplc2Population.runLoomAt: no cell for counted cell ${c.bodyId}`); return o; }) : null;
+    for (let k = 0; k < tl.n; k++) {
+        const r = m.step(discFrame(tl.theta(k), W));
+        let P = 0;
+        if (r.maps) for (let q = 0; q < use.length; q++) { const wq = windowAt(r.maps.dh, r.maps.dv, use[q].x, use[q].y, W), o = mine ? mine[q] : null; P += L.cellFromMaps(wq.dh, wq.dv, o ? o.M : M, o ? o.opts : opts).R; }
+        trace.push(P); theta.push(tl.theta(k)); t.push(tl.t(k));
+    }
+    return { trace, theta, t, counted: use.length };
+}
+export const UNROUND88 = Object.freeze({ half: 0.5, notBelow: 0.8 });
+export function readUnrounded88(sNew, sOld, g = UNROUND88) {
+    if (!(sNew >= 0) || !(sOld > 0)) throw new Error("lplc2Population.readUnrounded88: two spreads, the rounded one above 0");
+    if (sNew <= g.half * sOld + 1e-12) return "THE CELLS' GRID SETS THE JITTER";
+    if (sNew >= g.notBelow * sOld - 1e-12) return "IT DOES NOT";
+    return "IN PART";
+}

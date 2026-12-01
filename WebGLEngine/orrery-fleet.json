@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "755be5933f3315b15d08231dac5be0a3965c5de9",
+ "head": "eda445cc180c386bffea5358378a4063cb143eca",
  "bodies": {
   "box3d": [
    {
@@ -649,7 +649,7 @@
    },
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
-    "bytes": 143113,
+    "bytes": 154842,
     "sha": "6f5857503e4d6227b3c5c6392d0ea25ad1f69cf9"
    },
    {
@@ -774,7 +774,7 @@
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",
-    "bytes": 101675,
+    "bytes": 111411,
     "sha": "6f5857503e4d6227b3c5c6392d0ea25ad1f69cf9"
    }
   ],
