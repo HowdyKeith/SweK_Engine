@@ -477,3 +477,86 @@ export function readFastest77(rows, eRead, g = LC4_77) {
     const r = rows.find((q) => Math.abs(q.rv - g.fastRv) < 1e-12); if (!r) throw new Error("lplc2Population.readFastest77: no r/v 10 ms row");
     return Math.abs(r.tGF - r.tFly) <= flyMargin(r.tFly, eRead) + 1e-12 ? "THE FASTEST LOOM COMES WITHIN ITS MARGIN" : "IT DOES NOT";
 }
+
+// ==== PART 81 (written first): the detector lattice -- the disc at half a degree a pixel through four offset one-degree lattices ====
+export const FINE81 = Object.freeze({ degPerPx: 0.5, offsets: Object.freeze([[0, 0], [1, 0], [0, 1], [1, 1]]), half: 0.5, notBelow: 0.8 });
+/** Part 42's disc (16 subsamples a pixel) on a W x W frame at `degPerPx` degrees a pixel: discFrameAt(theta, W, 1) IS discFrame(theta, W). */
+export function discFrameAt(theta, W, degPerPx) {
+    const f = FE.blank(W, W, 0.5), r = theta / 2 / degPerPx, c = (W - 1) / 2, SS = 4;
+    for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+        const x = px - c, y = py - c, d = Math.hypot(x, y);
+        if (d - Math.SQRT1_2 > r) continue;
+        if (d + Math.SQRT1_2 <= r) { f.data[py * W + px] = 0; continue; }
+        let n = 0; for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const xx = x - 0.5 + (sx + 0.5) / SS, yy = y - 0.5 + (sy + 0.5) / SS; if (xx * xx + yy * yy <= r * r) n++; }
+        if (n) f.data[py * W + px] = 0.5 * (1 - n / (SS * SS));
+    }
+    return f;
+}
+/** The one-degree lattice of a fine (2W x 2W) frame at offset (i, j): its pixel (a, b) is the fine pixel (2a + i, 2b + j). */
+export function subLattice(fine, i, j) {
+    const W = fine.w / 2; if (!Number.isInteger(W) || fine.h !== fine.w) throw new Error("lplc2Population.subLattice: a square frame of even side");
+    const f = FE.blank(W, W, 0.5); for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) f.data[b * W + a] = fine.data[(2 * b + j) * fine.w + (2 * a + i)];
+    return f;
+}
+/** runLoom on the fine lattice: four motion-detector models, one per offset, their maps averaged onto the W x W map the cells read. `fineFrameOf(k)` gives the 2W x 2W frame (default: discFrameAt at half a degree). */
+export function runLoomFine(rv, cells, { W = POP.frame, fineFrameOf = null, timeline = null, cell = null, cellOf = null, layer1 = null, g = FINE81 } = {}) {
+    if (cellOf && cell) throw new Error("lplc2Population.runLoomFine: `cell` and `cellOf` together");
+    const tl = timeline || loomTimeline(rv), models = g.offsets.map(() => FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step, ...(layer1 || {}) }, keepMaps: true }));
+    const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [], n = W * W;
+    const own = cellOf ? use.map((c) => { const o = cellOf(c); if (!o || !o.M || !o.opts) throw new Error(`lplc2Population.runLoomFine: no cell for counted cell ${c.bodyId}`); return o; }) : null;
+    for (let k = 0; k < tl.n; k++) {
+        const fine = fineFrameOf ? fineFrameOf(k) : discFrameAt(tl.theta(k), 2 * W, g.degPerPx), rs = models.map((m, q) => m.step(subLattice(fine, g.offsets[q][0], g.offsets[q][1])));
+        let P = 0;
+        if (rs.every((r) => r.maps)) {
+            const dh = new Float64Array(n), dv = new Float64Array(n);
+            for (const r of rs) for (let i = 0; i < n; i++) { dh[i] += r.maps.dh[i]; dv[i] += r.maps.dv[i]; }
+            for (let i = 0; i < n; i++) { dh[i] /= rs.length; dv[i] /= rs.length; }
+            for (let q = 0; q < use.length; q++) { const c = use[q], w = windowOf(dh, dv, c.x, c.y, W), o = own ? own[q] : null; P += L.cellFromMaps(w.dh, w.dv, o ? o.M : M, o ? o.opts : opts).R; }
+        }
+        trace.push(P); theta.push(tl.theta(k)); t.push(tl.t(k));
+    }
+    return { trace, theta, t, counted: use.length };
+}
+export function readFine81(sFine, sCoarse, g = FINE81) {
+    if (!(sFine >= 0) || !(sCoarse > 0)) throw new Error("lplc2Population.readFine81: two spreads, the coarse one above 0");
+    if (sFine <= g.half * sCoarse + 1e-12) return "THE DETECTOR LATTICE SETS THE JITTER";
+    if (sFine >= g.notBelow * sCoarse - 1e-12) return "IT DOES NOT";
+    return "IN PART";
+}
+
+// ==== PART 82 (written first): how much of the per-cell variation is sampling -- a split-half check ====
+export const SPLIT82 = Object.freeze({ seed: 82, real: 0.7, sampling: 0.3 });
+/** mulberry32: a seeded generator of numbers in [0, 1). */
+export function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/** Each [layer, x, y, n] count split k to A and n - k to B, k a binomial (n, 1/2) draw (n coin flips), in the counts' own order; zero counts left out. */
+export function splitCounts(counts, rnd) {
+    const a = [], b = [];
+    for (const [l, x, y, n] of counts) { let k = 0; for (let i = 0; i < n; i++) if (rnd() < 0.5) k++; if (k) a.push([l, x, y, k]); if (n - k) b.push([l, x, y, n - k]); }
+    return { a, b };
+}
+export function pearson(xs, ys) {
+    const n = xs.length; if (n < 3 || ys.length !== n) throw new Error("lplc2Population.pearson: two lists of at least 3, the same length");
+    const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n; let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+    return sxy / Math.sqrt(sxx * syy);
+}
+export const spearmanBrown = (r) => (2 * r) / (1 + r);
+/** Per layer and measure (offset, rms): over the cells with the layer used in both halves, r and R. halves: [{ a: geometry, b: geometry }] (subfieldGeometry's). */
+export function reliability(halves) {
+    const out = {};
+    for (const L of [1, 2, 3, 4]) for (const m of ["offset", "rms"]) {
+        const both = halves.filter((h) => h.a.layers[L] && h.a.layers[L].used && h.b.layers[L] && h.b.layers[L].used), r = pearson(both.map((h) => h.a.layers[L][m]), both.map((h) => h.b.layers[L][m]));
+        out[`${L}/${m}`] = { n: both.length, r, R: spearmanBrown(r) };
+    }
+    return out;
+}
+export function readSplit82(rel, g = SPLIT82) {
+    const Rs = Object.values(rel).map((q) => q.R); if (Rs.length !== 8 || Rs.some((x) => !Number.isFinite(x))) throw new Error("lplc2Population.readSplit82: eight reliabilities");
+    if (Rs.every((x) => x >= g.real)) return "THE PER-CELL VARIATION IS MOSTLY REAL";
+    if (Rs.every((x) => x <= g.sampling)) return "MOSTLY SAMPLING";
+    return "MIXED";
+}
+export function readNoise82(fitA, fitB, full, jitter) {
+    if (!(fitA.a < 0) || !(fitB.a < 0) || fitA.thetaStar === null || fitB.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return fitA.thetaStar - full > jitter && fitB.thetaStar - full > jitter ? "SAMPLING NOISE LIFTS THE SIZE" : "IT DOES NOT";
+}

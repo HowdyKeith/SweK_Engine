@@ -25,6 +25,15 @@
 //  21  PART 75       the fractions; slerpDir on fixtures and the real path (its ends ARE Parts 50 and 69's placements); sameFrames; the reading at its edges; the command's --where
 //  22  PART 76       discAt IS masks' rule; measured arms; perCellArms on fixtures and the committed cells; runLoom's cellOf (shared IS cell, mixed IS the sum); the readings; the command's --per-cell
 //  23  PART 77       edgeInDisc and lc4Gain on fixtures; placeLc4 on the committed data; the population, its scale and its delayed term; lc4Of with Ache's own term IS the default; the readings; --lc4
+//  24  PART 81       discFrameAt IS discFrame at one degree; subLattice; runLoomFine on a pixel-doubled frame IS runLoom; the reading's edges; the command's --fine
+//  25  PART 82       mulberry32; splitCounts keeps every count; pearson and Spearman-Brown; reliability; both readings' edges; the command's --split-half
+// 2026-12-01 -- PARTS 81 AND 82 (sections 24 and 25): 29 mutants, every one red by name: F1 one degree a pixel 2 | F2 an offset twice 1 | F3 the radius not scaled 1 | F4 i and j swapped 1 | F5 one
+//   lattice only 1 | F6 summed, not averaged 1 | F7 dv from dh 1 | F8 the half 0.6 2 | F9 the floor 0.75 2 | F10 the coarse lattice 1 | F11 the per-arm spread read 1 | F12 the coarse check the
+//   fine 1 | F13 cellOf ignored on the fine lattice 1 | F14 a missing cell not refused on the fine lattice 1 | S1 seed 83 2 | S2 the generator's constant 1 | S3 not half 1 | S4 zero parts
+//   kept 1 | S5 pearson uncentred 2 | S6 no Spearman-Brown 1 | S7 a half's unused layer counted 1 | S8 MOSTLY REAL strict 1 | S9 one half enough 1 | S10 re-seeded per cell 1 | S11 the
+//   measured variant 1 | S12 the refit check dropped 1 | S13 the jitter the per-arm's 1 | S14 the whole at Ache's 1 | S15 an --eyemap in the repository allowed 1. F13 and F14 were added
+//   with a row for runLoomFine's cellOf (no row used it) before they ran. The --fine block repeats --where's lines and runLoomFine repeats runLoom's: W9, W11, P8 and P9 (Parts 75-76)
+//   were re-anchored to their own lines (each red); Parts 52, 65 and 67's sets re-run, every one red.
 // 2026-12-01 -- PART 77 (section 23): 18 mutants, every one red by name (final pass): C1 the radius rule 1 3 | C2 the local scale ignored 1 | C3 the positions rounded 1 | C4 the cells outside
 //   kept 4 | C6 a circle inside counts none 2 | C7 the cosine rule's sign 3 | C8 over the radius, not the diameter 1 | C9 every cell counted 1 | C10 the edge at theta, not theta / 2 2 |
 //   C11 the velocity left out 2 | C12 s4 at r/v 10 1 | C13 no delay in the LC4 term 1 | C14 lc4Of ignored 1 | C15 the fastest loom's margin doubled 1 | C16 Part 69's LPLC2 traces 2 | C17 the
@@ -675,6 +684,70 @@ console.log("\n23. PART 77: A CONNECTOME-PLACED LC4 POPULATION IN PLACE OF ACHE'
         blk.length > 0 && /placed = P\.placeLc4\(cal, data, \{ centre: loom \}\), s4 = P\.lc4Scale\(placed\.cells\), scale = P\.gfScale\(lp\.population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(blk) && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}/.test(blk)
         && /if \(scale !== lp\.scale\)/.test(blk) && /p73 = path\.join\(ENG, "brain", "lplc2PopulationGfAcheLopsided\.json"\)/.test(blk) && /lc4Of = P\.lc4Component\(stim, placed\.cells, s4\), g = P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59, lc4Of \}\)/.test(blk)
         && /for \(const p of lp\.population\)/.test(blk) && /old = JSON\.parse\(fs\.readFileSync\(p73, "utf8"\)\)/.test(blk) && /P\.readFastest77\(rows, eRead\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk));
+}
+console.log("\n24. PART 81: THE DETECTOR LATTICE (A REPORTED CHECK)");
+{
+    ok("!! the lattice as written: the disc at half a degree a pixel; four offsets (0,0), (1,0), (0,1), (1,1); the reading's half and 0.8", P.FINE81.degPerPx === 0.5 && J(P.FINE81.offsets) === J([[0, 0], [1, 0], [0, 1], [1, 1]]) && P.FINE81.half === 0.5 && P.FINE81.notBelow === 0.8 && Object.isFrozen(P.FINE81));
+    const dk = (f) => f.data.reduce((a, v) => a + (0.5 - v) / 0.5, 0), fine = P.discFrameAt(37.3, 480, 0.5);
+    ok("!! discFrameAt at one degree a pixel IS discFrame; at half a degree on 480 pixels the dark area is pi (theta / 2 / 0.5)^2 pixels and the centre dark", J(Array.from(P.discFrameAt(10, 240, 1).data)) === J(Array.from(P.discFrame(10, 240).data))
+        && J(Array.from(P.discFrameAt(37.3, 240, 1).data)) === J(Array.from(P.discFrame(37.3, 240).data)) && Math.abs(dk(fine) - Math.PI * 37.3 ** 2) < 0.6 * 2 * Math.PI * 37.3 && fine.data[240 * 480 + 240] === 0 && fine.w === 480, String(dk(fine)));
+    const fx = { w: 4, h: 4, data: Float32Array.from([...Array(16).keys()]) }, sl = P.subLattice(fx, 1, 0), msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! subLattice: offset (i, j) takes the fine pixels (2a + i, 2b + j); an odd frame refused", J(Array.from(sl.data)) === J([1, 3, 9, 11]) && J(Array.from(P.subLattice(fx, 0, 1).data)) === J([4, 6, 12, 14]) && /even side/.test(msg(() => P.subLattice({ w: 3, h: 3, data: new Float32Array(9) }, 0, 0))));
+    const up = (f) => { const W = f.w, o = FE.blank(2 * W, 2 * W, 0.5); for (let y = 0; y < 2 * W; y++) for (let x = 0; x < 2 * W; x++) o.data[y * 2 * W + x] = f.data[(y >> 1) * W + (x >> 1)]; return o; };
+    const tl = { n: 4, theta: (k) => [12, 16, 20, 24][k], t: (k) => -0.1 + 0.001 * k }, cs = [{ bodyId: 1, x: 0, y: 0, counted: true }, { bodyId: 2, x: 7, y: -5, counted: true }], cB = P.cellOptionsWith({ offset: 8.3, radius: 15.1, field: 46.9 });
+    const rC = P.runLoom(0.04, cs, { timeline: tl, cell: cB }), rUp = P.runLoomFine(0.04, cs, { timeline: tl, cell: cB, fineFrameOf: (k) => up(P.discFrame(tl.theta(k), 240)) }), rF = P.runLoomFine(0.04, cs, { timeline: tl, cell: cB });
+    ok("!! runLoomFine: a fine frame that is the coarse disc pixel-doubled gives runLoom's trace exactly (four equal lattices, averaged); the true fine disc gives a different, non-zero one", J(rUp.trace) === J(rC.trace) && rC.trace.some((v) => v > 0) && J(rF.trace) !== J(rC.trace) && rF.trace.some((v) => v > 0), J(rF.trace));
+    const cA9 = P.cellOptionsWith({ offset: 6, radius: 12, field: 40 }), rMix = P.runLoomFine(0.04, cs, { timeline: tl, cellOf: (c) => (c.bodyId === 1 ? cA9 : cB) }), r1 = P.runLoomFine(0.04, [cs[0]], { timeline: tl, cell: cA9 }), r2 = P.runLoomFine(0.04, [cs[1]], { timeline: tl, cell: cB });
+    ok("!! runLoomFine with cellOf: two cells each their own IS the sum of each alone, and differs from one cell for both", rMix.trace.every((v, k) => v === r1.trace[k] + r2.trace[k]) && J(rMix.trace) !== J(rF.trace) && rMix.trace.some((v) => v > 0));
+    ok("!! runLoomFine refuses cell and cellOf together, and a counted cell with no cell, by name", /`cell` and `cellOf` together/.test(msg(() => P.runLoomFine(0.04, cs, { timeline: tl, cell: cB, cellOf: () => cB }))) && /no cell for counted cell 2/.test(msg(() => P.runLoomFine(0.04, cs, { timeline: tl, cellOf: (c) => (c.bodyId === 1 ? cB : null) }))));
+    ok("!! the reading at its edges: half the coarse spread SETS THE JITTER, a hair over is IN PART; 0.8 of it DOES NOT, a hair under IN PART; a coarse spread of 0 refused",
+        P.readFine81(2.29, 4.58) === "THE DETECTOR LATTICE SETS THE JITTER" && P.readFine81(2.2901, 4.58) === "IN PART" && P.readFine81(0.8 * 4.58, 4.58) === "IT DOES NOT" && P.readFine81(0.8 * 4.58 - 0.001, 4.58) === "IN PART" && /coarse one above 0/.test(msg(() => P.readFine81(1, 0))));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationFineCheck.json"));
+    const blk = src.slice(src.indexOf("// PART 81 (a reported check"), src.indexOf('if (cli.flags.has("--split-half")) {   // PART 82'));
+    const dry = run("--calibrated", "--fine"), lone = run("--fine"), wW = run("--calibrated", "--fine", "--where"), wS = run("--calibrated", "--fine", "--split-half"), wG = run("--calibrated", "--fine", "--gf"), rd = run("--calibrated", "--fine", "--read");
+    ok("!! --calibrated --fine: the dry run names brain/lplc2PopulationFineCheck.json and the lattice; alone, with --where, --split-half or --gf refused", dry.status === 0 && /lplc2PopulationFineCheck\.json/.test(dry.stdout) && /0\.5 degrees a pixel, 4 offset one-degree detector lattices/.test(dry.stdout)
+        && [lone, wW, wS, wG].every((r) => r.status === 2 && /--fine goes with --calibrated alone/.test(r.stderr)));
+    ok(has ? "!! --fine --read prints the spreads and the reading" : "!! --fine --read before the run is refused", has ? rd.status === 0 && /the isotropic spread: fine/.test(rd.stdout) && /READING: /.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): Part 75's positions and cells through runLoomFine; the read against Part 75's committed coarse check",
+        blk.length > 0 && /for \(const f of P\.WHERE75\.fractions\) \{\n        const loom = P\.slerpDir\(from, to, f\), placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(blk) && /const r = P\.runLoomFine\(rv, placed\.cells, \{ cell \}\)/.test(blk)
+        && /isoCell = P\.cellOptionsWith\(P\.builtCellValues\(geo, ter\)\), armCell = P\.cellOptionsWith\(P\.lopsidedCell\(geo, ter\)\)/.test(blk) && /coarseIn = path\.join\(ENG, "brain", "lplc2PopulationWhereCheck\.json"\)/.test(blk)
+        && /sF = spread\(rows\.map\(\(r\) => r\.fi\)\), sC = spread\(rows\.map\(\(r\) => r\.ci\)\)/.test(blk) && /P\.readFine81\(sF, sC\)/.test(blk));
+}
+console.log("\n25. PART 82: HOW MUCH OF THE PER-CELL VARIATION IS SAMPLING (A SPLIT-HALF CHECK)");
+{
+    ok("!! the split as written: seed 82; MOSTLY REAL at 0.7, MOSTLY SAMPLING at 0.3", P.SPLIT82.seed === 82 && P.SPLIT82.real === 0.7 && P.SPLIT82.sampling === 0.3 && Object.isFrozen(P.SPLIT82));
+    const r1 = P.mulberry32(82), r2 = P.mulberry32(82), seq1 = [r1(), r1(), r1()], seq2 = [r2(), r2(), r2()], r3 = P.mulberry32(83)();
+    ok("!! mulberry32: the same seed gives the same sequence (seed 82 starts 0.7575208481866866), another seed another; in [0, 1)", J(seq1) === J(seq2) && seq1[0] === 0.7575208481866866 && r3 !== seq1[0] && seq1.every((v) => v >= 0 && v < 1));
+    const cnt = [[1, 10, 20, 7], [2, 11, 20, 1], [3, 12, 21, 10000], [4, 13, 22, 0]], sp = P.splitCounts(cnt, P.mulberry32(82)), sp2 = P.splitCounts(cnt, P.mulberry32(82));
+    const tot = (xs, l) => xs.filter((q) => q[0] === l).reduce((a, q) => a + q[3], 0);
+    ok("!! splitCounts: every count's two parts sum to it; zero parts left out; the same seed the same split; a large count near half", J(sp) === J(sp2) && [1, 2, 3].every((l) => tot(sp.a, l) + tot(sp.b, l) === cnt[l - 1][3]) && tot(sp.a, 4) + tot(sp.b, 4) === 0
+        && [...sp.a, ...sp.b].every((q) => q[3] > 0) && Math.abs(tot(sp.a, 3) - 5000) < 200, J([tot(sp.a, 1), tot(sp.a, 2), tot(sp.a, 3)]));
+    const msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! pearson: a line is 1, its reverse -1; under three refused; Spearman-Brown: 0.5 steps to 2/3, 1 to 1, 0 to 0", near(P.pearson([1, 2, 3, 4], [2, 4, 6, 8]), 1, 1e-12) && near(P.pearson([1, 2, 3, 4], [8, 6, 4, 2]), -1, 1e-12) && /at least 3/.test(msg(() => P.pearson([1, 2], [1, 2])))
+        && near(P.spearmanBrown(0.5), 2 / 3, 1e-15) && P.spearmanBrown(1) === 1 && P.spearmanBrown(0) === 0);
+    const lay = (o, r) => ({ 1: { used: true, offset: o, rms: r }, 2: { used: true, offset: o, rms: r }, 3: { used: true, offset: o, rms: r }, 4: { used: true, offset: o, rms: r } });
+    const hs = [{ a: { layers: lay(1, 5) }, b: { layers: lay(2, 6) } }, { a: { layers: lay(2, 7) }, b: { layers: lay(3, 9) } }, { a: { layers: lay(3, 4) }, b: { layers: lay(4, 4.5) } }, { a: { layers: { ...lay(9, 9), 1: { used: false } } }, b: { layers: lay(9, 9) } }], rel = P.reliability(hs);
+    ok("!! reliability: per layer and measure over the cells used in both halves (a layer unused in one half leaves that cell out of that layer); r and Spearman-Brown's R", rel["1/offset"].n === 3 && rel["2/offset"].n === 4 && near(rel["1/offset"].r, 1, 1e-12) && near(rel["1/offset"].R, 1, 1e-12)
+        && near(rel["1/rms"].R, P.spearmanBrown(P.pearson([5, 7, 4], [6, 9, 4.5])), 1e-15) && Object.keys(rel).length === 8, J(rel["1/rms"]));
+    const R8 = (v, k = -1, w = v) => Object.fromEntries([1, 2, 3, 4].flatMap((L) => ["offset", "rms"].map((m) => `${L}/${m}`)).map((key, i) => [key, { R: i === k ? w : v }]));
+    ok("!! reading 1 at its edges: all eight at 0.7 MOSTLY REAL, one at 0.69 MIXED; all at 0.3 MOSTLY SAMPLING, one at 0.31 MIXED; eight required",
+        P.readSplit82(R8(0.7)) === "THE PER-CELL VARIATION IS MOSTLY REAL" && P.readSplit82(R8(0.7, 3, 0.69)) === "MIXED" && P.readSplit82(R8(0.3)) === "MOSTLY SAMPLING" && P.readSplit82(R8(0.3, 5, 0.31)) === "MIXED" && /eight/.test(msg(() => P.readSplit82({ "1/offset": { R: 1 } }))));
+    ok("!! reading 2 at its edges: both halves more than the jitter over the whole LIFT THE SIZE; one at exactly the jitter DOES NOT; no theta* DOES NOT",
+        P.readNoise82({ a: -1, thetaStar: 60.5 }, { a: -1, thetaStar: 61 }, 55.5, 4.5) === "SAMPLING NOISE LIFTS THE SIZE" && P.readNoise82({ a: -1, thetaStar: 60 }, { a: -1, thetaStar: 61 }, 55.5, 4.5) === "IT DOES NOT"
+        && /^IT DOES NOT/.test(P.readNoise82({ a: 1, thetaStar: null }, { a: -1, thetaStar: 61 }, 55.5, 4.5)));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationSplitHalf.json"));
+    const blk = src.slice(src.indexOf("// PART 82 (a reported check"), src.indexOf('if (cli.flags.has("--where")) {   // PART 75'));
+    const dry = run("--calibrated", "--split-half"), lone = run("--split-half"), wF = run("--calibrated", "--split-half", "--fine"), wP = run("--calibrated", "--split-half", "--per-cell"), noMap = run("--calibrated", "--split-half", "--write"), inRepo = run("--calibrated", "--split-half", "--write", "--eyemap", path.join("vendor", "male-cns", "eye-lattice-landmarks.json")), rd = run("--calibrated", "--split-half", "--read");
+    ok("!! --calibrated --split-half: the dry run names brain/lplc2PopulationSplitHalf.json and seed 82; alone or with --per-cell refused by its block, with --fine by --fine's; --write without --eyemap, or with one inside this repository, refused",
+        dry.status === 0 && /lplc2PopulationSplitHalf\.json/.test(dry.stdout) && /seed 82/.test(dry.stdout) && [lone, wP].every((r) => r.status === 2 && /--split-half goes with --calibrated alone/.test(r.stderr)) && wF.status === 2 && /--fine goes with --calibrated alone/.test(wF.stderr)
+        && noMap.status === 2 && /needs --eyemap/.test(noMap.stderr) && inRepo.status === 2 && /inside this repository; Zhao's values are kept outside it \(Part 46\) \(split-half\)/.test(inRepo.stderr));
+    ok(has ? "!! --split-half --read prints both readings" : "!! --split-half --read before the run is refused", has ? rd.status === 0 && /READING 1: /.test(rd.stdout) && /READING 2: /.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): the refit check; one seeded generator through every cell in the file's order; each half measured by Part 65's rule; the centred per-cell population on each half; the whole from Part 76 and the jitter from Part 75",
+        blk.length > 0 && /if \(!A\.fit \|\| A\.fit\.g !== rec\.g \|\| A\.fit\.t\[0\] !== rec\.t\[0\] \|\| A\.fit\.t\[1\] !== rec\.t\[1\]\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: the recomputed right fit \(split-half\)/.test(blk)
+        && /rnd = P\.mulberry32\(P\.SPLIT82\.seed\)/.test(blk) && /halves = sub\.cells\.map\(\(c\) => \{ const sp = P\.splitCounts\(c\.counts, rnd\); return \{ bodyId: c\.bodyId, a: P\.subfieldGeometry\(sp\.a, dirOf\), b: P\.subfieldGeometry\(sp\.b, dirOf\) \}; \}\)/.test(blk)
+        && /placed = P\.placeCellsCalibrated\(cal\), byId/.test(blk) && /P\.perCellArms\(h\[side\], geo\.model\.perLayer, "rule"\)/.test(blk) && /P\.runLoom\(rv, placed\.cells, \{ cellOf: \(c\) => built\.get\(c\.bodyId\) \}\)/.test(blk)
+        && /\.runs\.find\(\(q\) => q\.position === "centred" && q\.variant === "rule"\)\.peaks\)\.thetaStar/.test(blk) && /where = JSON\.parse\(fs\.readFileSync\(ref75, "utf8"\)\)\.positions\.map\(\(q\) => fitOf\(q\.iso\)\.thetaStar\), jitter = Math\.max\(\.\.\.where\) - Math\.min\(\.\.\.where\)/.test(blk)
+        && /ref76 = path\.join\(ENG, "brain", "lplc2PopulationPerCellRun\.json"\), ref75 = path\.join\(ENG, "brain", "lplc2PopulationWhereCheck\.json"\)/.test(blk) && /P\.readNoise82\(fA, fB, full, jitter\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
