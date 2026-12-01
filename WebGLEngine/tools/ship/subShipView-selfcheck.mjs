@@ -602,3 +602,15 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the trained sub not the co3 one.
 // The tutorial's replay row found a page bug before any mutant: a replay is stepped to its end at once, so the steps read off its last look were all or nothing; they
 // now follow the time shown.
+// SABOTAGE LOG (2026-12-01, the pair against the hider, the ship's tutorial, how a best was won, a phone's screen): 10 mutants. 8 RED at first:
+//   - the mate without the K-gun;
+//   - the hider not the campaign's last stage;
+//   - the ship's depth step on W and S;
+//   - the K-gun step on J only;
+//   - the ship's tutorial given the sub's steps;
+//   - how never stored;
+//   - how not listed;
+//   - the touch buttons too small for a finger.
+// THE HIDER SWAPPED FOR THE CO3 SUB and THE MATE MOVED AHEAD were GREEN: the row checked the hider's numbers, not the sub the page flies, and compared the station
+// without its signs. It now flies a watched duel with the hider against node's (on seed 5, where the two subs' runs differ: on seeds 1-4 they differ only in
+// numbers), and keeps the ahead-or-astern sign. Both are red now.

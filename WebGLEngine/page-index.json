@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 513,
+ "count": 514,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1450,6 +1450,13 @@
    "t": "gizmos",
    "d": "",
    "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "gl-timer-check.html",
+   "t": "WebGL2 timer check",
+   "d": "Is the WebGL2 GPU timer right on this card: one pass of known cost, timed by its own query, the auto timer and a CPU stopwatch",
+   "g": "",
    "p": 0
   },
   {

@@ -10,7 +10,7 @@
   A right timer reads about what the CPU's stopwatch reads, grows with ?n as it does, and never more than the frame. window.__glTimerCheck reports
   { ready, mode, n, size, frames, passMs, frameMs, cpuMs, samples, renderer, error }. Run by tools/glTimerCheck.mjs; held by tools/ship/glTimerCheck-selfcheck.mjs.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WebGL2 timer check</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WebGL2 timer check</title><meta name="demo:desc" content="Is the WebGL2 GPU timer right on this card: one pass of known cost, timed by its own query, the auto timer and a CPU stopwatch">
 <script>if (new URLSearchParams(location.search).get("mode") === "auto") document.write('<script src="render/gpuTimerAuto.js"><\/script>');</script>
 <style>:root { color-scheme: dark; } html, body { margin: 0; height: 100%; background: #0b1a20; color: #d8eef3; font: 14px system-ui, sans-serif; } canvas { display: block; width: 100%; height: 100%; } #out { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 6px; white-space: pre; }</style>
 </head><body><canvas id="cv"></canvas><div id="out">starting</div>

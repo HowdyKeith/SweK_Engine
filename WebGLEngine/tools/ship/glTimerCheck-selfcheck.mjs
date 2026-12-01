@@ -52,3 +52,11 @@ await section(async () => {
 });
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-12-01): 6 mutants, all RED at first:
+//   - the verdict ignoring the frame;
+//   - one n enough for "right";
+//   - the auto timer agreeing at any factor;
+//   - a software run not refused;
+//   - the stopwatch without the read-back;
+//   - the auto timer loaded in every mode.

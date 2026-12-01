@@ -32,7 +32,7 @@ function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${na
 const section = async (fn) => { try { await fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n")[1]); } };
 
 const TAG = '<script src="render/gpuTimerAuto.js"></script>';
-const OWN_TIMER = ["celltrack-splat.html", "ocean-default.html", "splat-gpu.html", "star_gas.html"];   // they time their own passes (render/gpuTimerGL.mjs, gpuTimer.mjs)
+const OWN_TIMER = ["celltrack-splat.html", "ocean-default.html", "splat-gpu.html", "star_gas.html", "gl-timer-check.html"];   // they time their own passes (render/gpuTimerGL.mjs, gpuTimer.mjs)   // gl-timer-check.html (2026-12-01): its raw mode IS a timer query; it loads this script only in its auto mode, never beside its own
 const ON_ASK = ["backend-dom.html", "path-tracer.html", "population.html"];                           // their WebGL2 context is made by a button, not at load
 // drawing at load or every frame, as measured here (2026-11-22). The rest that carry the line -- gallery, indexPlus, panels, sky, sphere-impostor -- drew nothing the
 // timer saw (their first draw comes before it, or on a control): they are held to "timed, overlay shown, no error", and reported
