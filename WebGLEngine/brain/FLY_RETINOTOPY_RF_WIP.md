@@ -2473,3 +2473,46 @@ Keith, 2026-11-30: "yes" to measuring the inhibitory territory (Part 66's first 
 - **Candidates, not registered:**
   - **The connectome-built cell's population through the Giant Fiber** (Part 59's delayed coupling, at Ache's position), against the fly's peak times (Part 57's readings). That compares like with like: both are Giant Fiber numbers.
   - The measured anisotropy put into the cell (Part 66).
+
+## Part 69. THE CONNECTOME-BUILT CELL THROUGH THE GIANT FIBER, AGAINST THE FLY, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 68 left the like-for-like test. The fly's 46.3 degrees is a Giant Fiber number (Part 58), so the population built from the connectome is compared with it through the Giant Fiber, at the position the fly saw, against the fly's own peak times.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 56-68, in particular:
+  - Part 60's delayed coupling with Part 41's cell at Ache's position: IN PART against the fly, 15.3 ms mean |error|;
+  - the built cell's centred theta\* (36.9, Part 68);
+  - Part 56's theta\* at Ache's position with Part 41's cell (41.3).
+- **Not seen:** the built cell at Ache's position, and its coupling.
+
+**THE CELL (fixed now): the connectome-built cell.**
+- Part 41's form, with Part 66's measured sub-fields (its committed offset 8.3 and sqrt(2) radius 15.1 degrees) and Part 68's measured radially opposing field (its committed 46.9 degrees, cut by the window as the run cut it).
+- The values are read from the committed runs (`brain/lplc2PopulationGeometryRun.json`, `brain/lplc2PopulationTerritoryRun.json`), not typed.
+
+**THE POPULATION (fixed now): Part 55's, at Ache's elevation.** The right cells at their calibrated angles, on the frame about a loom at azimuth 50 and elevation 11, counted within 75 degrees; Part 42's four looms.
+
+**THE GIANT FIBER (fixed now): Part 59's coupling.**
+- V_GF = W_LPLC2 s P(t - 19 ms) + Ache's other components, weights and smoothing;
+- s makes this population's r/v 40 ms peak Ache's C2;
+- the delay is Ache's measured d1.
+
+**THE READINGS (fixed now): Part 57's three, unchanged.**
+1. Against the fly (max(5 ms, |t_fly| / 5) + 1 ms, with the committed Figure 4B values): "AS THE FLY", "NOT AS THE FLY" (two or more beyond twice) or "IN PART".
+2. Against Ache's model (Part 44's).
+3. "CLOSER TO THE FLY THAN ACHE'S MODEL" or "NOT CLOSER", by the mean |error|.
+- **Reported, not read:**
+  - the population's own theta\* here (against Part 56's 41.3);
+  - each coupled peak against Part 60's (Part 41's cell, the same coupling);
+  - the four coupled peaks' fitted theta\* (Part 58's after-the-read method) against the fly's 46.3.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 15 %; "IN PART", about 55 %; "NOT AS THE FLY", about 30 %.
+- "CLOSER", about 25 %.
+- The built cell's theta\* is 1.6 degrees below Part 41's when centred (36.9 against 38.5). If that carries to Ache's position, the coupled peaks move a little earlier than Part 60's, away from the fly.
+
+**What it would not say.**
+- Part 68's list: the anisotropy, still not modelled; LPi sites as receptive fields; the window.
+- Part 57's list: the fly's spread; elevation 11 as Ache's; Ache's fitted components.
+- The coupling's delay is the LC4 path's latency.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --built [--write | --read]`: the population run and the coupling, to `brain/lplc2PopulationGfAcheBuilt.json`, once, committed unread, then read once.
