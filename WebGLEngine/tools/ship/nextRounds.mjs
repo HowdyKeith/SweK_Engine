@@ -3103,6 +3103,20 @@ export const NEXT_ROUNDS = [
         why: "It tested whether LC4's placement moves the peak no LPLC2 change had moved.",
     },
     {
+        id: "fly-lplc2-fine-lattice",
+        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 81), not yet run",
+        what: "Part 80 found the isotropic cell's theta* moving 4.58 degrees over five loom positions 13.5 degrees apart, its slow-loom peaks on few disc sizes.",
+        how: "As written in Part 81 (a reported check): the disc at half a degree a pixel, four one-degree detector lattices offset by half a degree, averaged onto the one-degree map the cells read; Part 75's positions and cells; S_fine against 4.58. `tools/ship/takeLplc2Population.mjs --calibrated --fine [--write | --read]`.",
+        why: "Every population reading since Part 42 has a 2-degree line; this says whether the detector lattice sets their jitter.",
+    },
+    {
+        id: "fly-lplc2-split-half",
+        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 82), not yet run",
+        what: "Part 78: each cell's own sub-fields lift theta* from 41.1 to 53.3; each cell's values come from at least 30 sites.",
+        how: "As written in Part 82: each cell's sites split by a seeded binomial draw, each half measured by Part 65's rule; the split-half reliability of offset and RMS per layer (Spearman-Brown); the per-cell population on each half. `tools/ship/takeLplc2Population.mjs --calibrated --split-half --eyemap <json> [--write | --read]`.",
+        why: "It bounds how much of the per-cell lift is sampling.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

@@ -3080,3 +3080,84 @@ Keith, 2026-12-01: "lets do all 3". In every coupling so far (Parts 58, 60, 71 a
   - **The frame's resolution (a reported check, first in line):** the same populations on a finer frame (half a degree a pixel), at Part 75's five positions. If the jitter shrinks, the frame sets it, and the 2-degree lines need the finer frame. It bears on every population reading since Part 42.
   - The per-cell population through the Giant Fiber at Ache's position (Part 78's candidate), best after the resolution check, and at several positions.
   - A bootstrap of each cell's sites (Part 78's candidate).
+
+## Part 81. THE DETECTOR LATTICE: A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with one reading)
+
+Keith, 2026-12-01: "1, 2, and 3" (Part 80's three candidates; this is the first). Part 80 found the isotropic cell's theta\* moving by 4.58 degrees over Part 75's five loom positions, with the slow looms' peaks falling on few disc sizes, near whole pixels of radius.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 80;
+- the code: the disc is already antialiased (16 subsamples a pixel, Part 42), so the drawing has no hard pixel steps; the motion detectors correlate neighbouring pixels, so they sit on a 1-degree lattice;
+- a timing of the model's parts on blank frames (one detector lattice of 240 x 240 takes 2.8 ms a frame; 87 cells take 79 ms). No loom was run.
+- **Not seen:** any run on a finer lattice.
+
+**THE FINE LATTICE (fixed now).**
+- The disc is drawn at half a degree a pixel on a 480 x 480 frame, by Part 42's rule (the same 16 subsamples a pixel).
+- It is split into four 240 x 240 lattices, each sampling every second pixel (one degree apart), offset from each other by half a degree: fine pixels (2a + i, 2b + j) for i, j in {0, 1}.
+- **Each runs the same motion-detector model,** with the same parameters and so the same one-degree baseline.
+- Their dh and dv maps are averaged into one 240 x 240 map, centred on the coarse pixels.
+- The cells, their windows, masks and territories are unchanged.
+- So the detectors keep their angle and timing, but sample the image four times as densely.
+
+**THE POSITIONS AND CELLS (fixed now):** Part 75's five loom positions, and its two cells (the isotropic built cell and Part 70's per-arm cell); Part 42's four looms.
+
+**THE READING (fixed now).** S = the largest minus the smallest of the isotropic cell's theta\* over the five positions.
+- With the coarse lattice it was 4.58 (Part 80's committed check).
+- **"THE DETECTOR LATTICE SETS THE JITTER"** iff S on the fine lattice is at most half of 4.58 (2.29);
+- **"IT DOES NOT"** iff it is at least 0.8 of it (3.67);
+- otherwise **"IN PART"**.
+- **Reported:**
+  - the per-arm cell's spread (coarse 2.33);
+  - Delta at each position;
+  - each position's fine theta\* against its coarse one;
+  - the number of distinct peak sizes at r/v 80 ms over the ten runs (coarse: five).
+
+**EXPECTATIONS.** "SETS THE JITTER", about 40 %; "IN PART", about 35 %; "DOES NOT", about 25 %. The antialiased disc makes a pure drawing effect unlikely. A lattice effect (edges crossing detectors one degree at a time) is what this tests.
+
+**What it would not say.**
+- A finer detector baseline (the detectors keep one degree);
+- the cells' own pixel grid (still one degree);
+- positions other than Part 75's.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --fine [--write | --read]` writes `brain/lplc2PopulationFineCheck.json` once, committed unread, then read once.
+
+## Part 82. HOW MUCH OF THE PER-CELL VARIATION IS SAMPLING: A SPLIT-HALF CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with two readings)
+
+Keith, 2026-12-01: "1, 2, and 3" (the third). Part 78 found each cell's own sub-fields lift theta\* from 41.1 to 53.3 (centred). Each cell's per-layer values come from at least 30 sites, so part of their spread is sampling.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 81, in particular Part 78's per-cell results and Part 65's measurement code (`subfieldGeometry`). **Not seen:** any half of any cell's sites.
+
+**THE SPLIT (fixed now).**
+- Each right LPLC2 cell's lobula-plate sites (Part 65's committed per-site counts, `vendor/male-cns/lplc2-lop-subfields.json`) are split in two.
+- Each [layer, column] count n goes k to half A and n - k to half B. k is a binomial draw (n, 1/2) from a seeded generator (mulberry32, seed 82), fixed now.
+- Each half is measured by Part 65's own rule (the same map, fit and 30-site minimum). A layer under 30 sites in a half is unused there.
+
+**THE RELIABILITY (fixed now).**
+- For each layer, over the cells with that layer used in both halves: the Pearson correlation r between the halves' offsets, and between their RMS values.
+- Each is stepped up to the whole cell by Spearman-Brown, R = 2r / (1 + r).
+
+**READING 1:**
+- **"THE PER-CELL VARIATION IS MOSTLY REAL"** iff all eight R (four layers, offset and RMS) are at least 0.7;
+- **"MOSTLY SAMPLING"** iff all eight are at most 0.3;
+- otherwise **"MIXED"**.
+
+**THE POPULATIONS (fixed now):** Part 76's centred per-cell population (Part 70's rule cell by cell, Part 68's median field, the same frame), once with every cell's half-A values and once with its half-B values. A layer unused in a half takes Part 70's median, as in Part 76.
+
+**READING 2:**
+- **"SAMPLING NOISE LIFTS THE SIZE"** iff both halves' theta\* exceed Part 78's 53.3 by more than 4.58 degrees (Part 80's position jitter, the smallest difference these runs can be said to resolve);
+- otherwise **"IT DOES NOT"**.
+- The reasoning: a half has twice the sampling variance of the whole. If noise is what lifts the size, the halves should lift it further.
+- **Reported:** both halves' theta\*; the eight r and R; the layers each half left unused.
+
+**EXPECTATIONS.**
+- Reading 1: "MOSTLY REAL", about 35 %; "MIXED", about 55 %; "MOSTLY SAMPLING", about 10 %.
+- Reading 2: "SAMPLING NOISE LIFTS THE SIZE", about 25 %.
+
+**What it would not say.**
+- Variation within a cell's arbor beyond its sites;
+- a split's own luck (one seed);
+- the position jitter of the per-cell population (Part 80 measured the isotropic cell's).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --split-half --eyemap <json> [--write | --read]` writes `brain/lplc2PopulationSplitHalf.json` once, committed unread, then read once.
+
+**The second candidate (the per-cell population through the Giant Fiber) is registered after Part 81's result,** so that it can use the lattice Part 81 shows is needed. Its registration will say so.
