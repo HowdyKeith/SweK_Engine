@@ -15,6 +15,8 @@
 //   set 2 | G8 the stream at the mean round's seed 1 | G9 the stream's order C2 first 1 | G10 a fly's tie corrected not compared 1 | G11 a home above 1 let through 1 | G12 the second
 //   flight's own not compared 1 | G13 the committed files' checks skipped 1 | G14 the command's second flight on set 2 1 | G15 the command's draws on set 1 only 1 | G16 an expectation
 //   moved 1 | G17 HOMET's hash unchecked 1.
+// VERDICT SABOTAGES (2026-12-01) -- the same runner, rows red: V1 the sign test one-sided 2 | V2 the sign test's tail from k + 1 2 | V3 the results file a bit off 1 | V4 the note's word moved 1 |
+//   V5 a draw's two ways swapped 2 | V6 a flight of the round's lives before the verdict 2 | V7 the re-flight widened to 3 lives 2 | V8 holds on one set 3.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
