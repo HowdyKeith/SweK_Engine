@@ -3033,3 +3033,50 @@ Keith, 2026-12-01: "lets do all 3". In every coupling so far (Parts 58, 60, 71 a
 - **Candidates, not registered:**
   - **A dynamic LC4:** a high-pass filtered velocity term (von Reyn 2017 would be its source, and has not been read here). It needs that paper's LC4 measurements first.
   - **Why the LPLC2 population is weak at r/v 10 ms:** its motion detectors' speed tuning, the layer-1 parameters (Part 63's knobs check varied them by +-25 %) against the measured T4/T5 tuning.
+
+## Part 80. WHERE THE LOPSIDEDNESS ACTS, RESULT OF PART 75 (2026-12-01; `brain/lplc2PopulationWhereCheck.json`, run once, committed unread at `33d8e7bb1`, then read ONCE; a reported check): the ends reproduce, **IT VARIES WITH POSITION, NOT SMOOTHLY**, and the population's theta\* itself moves by 4.6 degrees over 13.5 degrees of loom position
+
+**Before the run:** the code was sabotaged with Part 76's (28 mutants, every one red by name; logged in the gate). Parts 76 and 77's results (Parts 78 and 79) were read while this check was still running. Their reads did not touch it.
+
+**THE ENDS:** all four reproduce the committed runs frame for frame (Part 68's and Part 70's at fraction 0, Part 69's and Part 73's at fraction 1). So the check is like for like.
+
+| fraction | the loom (azimuth, elevation) | counted | isotropic theta\* | per-arm theta\* | Delta |
+|---|---|---|---|---|---|
+| 0 | 62.0, 4.6 | 87 | 36.9 | 41.1 | **4.21** |
+| 0.25 | 59.0, 6.2 | 86 | 39.1 | 41.3 | **2.20** |
+| 0.5 | 56.0, 7.8 | 85 | 41.4 | 41.4 | **0.00** |
+| 0.75 | 53.0, 9.4 | 84 | 36.8 | 39.2 | **2.37** |
+| 1 | 50.0, 11.0 | 83 | 39.2 | 39.1 | **-0.12** |
+
+- **THE READING: IT VARIES WITH POSITION, NOT SMOOTHLY.** Delta exceeds 2 at fractions 0.25 and 0.75 and is 0 between them.
+
+**Against the expectation (written first):** "THE CENTRE'S ALONE", about 20: NO. "FADES", about 35: NO. "VARIES", about 45: YES. The expectation's reason (frame-level coincidences) is borne out by what follows.
+
+**What it says.**
+- **Part 72's 4.2 degrees is not a property of the per-arm cell.** Three degrees of loom away it is 2.2, at seven degrees 0.
+- **The bigger finding: the isotropic cell's own theta\* moves by 4.6 degrees** (36.8 to 41.4) as the loom moves 13.5 degrees, and not monotonically. The per-arm cell's moves by 2.3 (39.1 to 41.4).
+- **So on this frame, a population's theta\* carries a position jitter of a few degrees.** Every 2-degree line in Parts 66 to 76 sits inside it:
+  - Part 66's medians (36.8), Part 68's territory (36.9);
+  - Part 72's "MOVES THE SIZE" (4.2);
+  - Part 74's "does not move it" (-0.1).
+  - Those readings stand as read. What they measured was at most the size of the jitter.
+- **Part 78's per-cell moves (12.2 centred, 8.0 at Ache's position) are larger than this jitter.** They are not explained by it, though the per-cell population's own jitter was not measured.
+- **Found after the read, not tested: the slow looms' peaks fall on pixel steps of the drawn disc.**
+  - Across all ten runs, the r/v 40 ms peaks take only four values (-100.2, -104.2, -108.2 and -110.2 ms), at disc sizes 43.5, 42.0, 40.6 and 39.9 degrees.
+  - The r/v 80 peaks take five (-207.4, -208.4, -219.4, -230.4 and -232.4 ms), at 42.2, 42.0, 40.1, 38.3 and 38.0.
+  - The sizes cluster near even degrees: whole pixels of radius on the 1-degree-a-pixel frame.
+  - The disc's radius grows by 1 degree every 5.4 ms at r/v 40 there and every 11.9 ms at r/v 80, close to the steps seen (4 and about 11 ms).
+  - Moving the loom moves which pixel step the population's peak lands on, and the fit's theta\* follows.
+
+**What it would not say.**
+- The cause, beyond the pixel-step observation (found after the read);
+- other directions from the centre;
+- the per-cell population's jitter;
+- the left side.
+
+**What it leaves.**
+- Part 74's first candidate is DONE.
+- **Candidates, not registered:**
+  - **The frame's resolution (a reported check, first in line):** the same populations on a finer frame (half a degree a pixel), at Part 75's five positions. If the jitter shrinks, the frame sets it, and the 2-degree lines need the finer frame. It bears on every population reading since Part 42.
+  - The per-cell population through the Giant Fiber at Ache's position (Part 78's candidate), best after the resolution check, and at several positions.
+  - A bootstrap of each cell's sites (Part 78's candidate).

@@ -3083,10 +3083,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-where-lopsided",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 75), not yet run",
-        what: "Centred, Part 70's per-arm cell moved theta* from 36.9 to 41.1 (Part 72); at Ache's position, 13.5 degrees away, not at all (Part 74).",
-        how: "As registered in Part 75 (a reported check): both cells at five loom positions on the great circle from the population's centre to Ache's position; the ends must reproduce the committed runs; one reading on Delta = theta*(per-arm) - theta*(isotropic). `tools/ship/takeLplc2Population.mjs --calibrated --where [--write | --read]`.",
-        why: "It says whether Part 72's move is the centre's alone, fades with distance, or varies with position.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 75 and 80 (a reported check, its method written first, run once, committed unread, read once): the ends reproduce the committed runs frame for frame; IT VARIES WITH POSITION, NOT SMOOTHLY (Delta 4.21, 2.20, 0.00, 2.37, -0.12 from the centre to Ache's position). The isotropic cell's own theta* moves 4.6 degrees (36.8 to 41.4) over 13.5 degrees of loom position: every 2-degree line in Parts 66 to 76 sits inside that jitter (Part 78's per-cell 12.2 and 8.0 do not). Found after the read: the slow looms' peaks fall on pixel steps of the drawn disc (1 degree a pixel). Candidate first in line (not registered): the same populations on a frame of half a degree a pixel.",
+        how: "Done as written (Part 75).",
+        why: "It asked whether Part 72's move is the centre's alone; it found the population's theta* jitters with position.",
     },
     {
         id: "fly-lplc2-per-cell",
