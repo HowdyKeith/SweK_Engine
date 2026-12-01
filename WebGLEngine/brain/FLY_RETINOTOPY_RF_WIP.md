@@ -2516,3 +2516,45 @@ Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 68 left the l
 - The coupling's delay is the LC4 path's latency.
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --built [--write | --read]`: the population run and the coupling, to `brain/lplc2PopulationGfAcheBuilt.json`, once, committed unread, then read once.
+
+## Part 70. THE MEASURED LOPSIDEDNESS IN THE CELL, REGISTERED (2026-12-01; committed while Part 69's run was still flying, before its result existed; before its code and before any run)
+
+Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 66 found the LPLC2 sub-fields lopsided. The azimuth pair (layers 1 and 2) sits 12.3 and 8.5 degrees from the cell's centre, the elevation pair (layers 3 and 4) 6.7 and 6.3. Their RMS spreads are 9.8, 11.2, 10.1 and 11.9 degrees. Part 41's cell has four identical round sub-fields. This round gives each sub-field its own measured offset and radius.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 68 (in particular Part 66's per-layer medians, above, and Part 68's theta\* 36.9 for the isotropic built cell);
+- Part 69's registration and code.
+- **Not seen:** Part 69's result, and any run of a lopsided cell.
+
+**THE CELL (fixed now): the connectome-built cell (Part 69's), each arm its own.**
+- **Which layer is which arm:** each layer goes to the arm along whose axis its median offset points. The axis is decided by the larger of its committed median components (east is the azimuth, x; north is the elevation, y), and the side by that component's sign.
+  - By Part 66's numbers: layer 1 to +x, layer 2 to -x, layer 3 to +y and layer 4 to -y. The code computes this and stops if two layers claim one arm.
+- **Each arm's sub-field:** a disc on its axis, at the layer's committed median offset (its magnitude), of radius sqrt(2) x the layer's committed median RMS (Part 65's rule). Built with `masks`' own rule, arm by arm.
+- **The territory:** Part 68's committed radially opposing field (46.9 degrees). Each arm's territory excludes its own disc, as always.
+- Everything else of Part 41's cell is unchanged.
+
+**THE POPULATION (fixed now): Part 50's.** The right cells at their calibrated angles, the loom centred, counted within 75 degrees; Part 42's four looms, fit and theta\*. The isotropic built cell on the same population is Part 68's run (theta\* 36.9), so the comparison is like for like.
+
+**A SECOND, REPORTED VARIANT:** the pairs averaged. Both azimuth arms at the mean of layers 1 and 2's offsets and radii, both elevation arms at the mean of layers 3 and 4's.
+
+**THE READINGS (fixed now), on the per-arm cell.**
+- **Part 42's:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **"THE LOPSIDEDNESS MOVES THE SIZE"** iff theta\* differs from Part 68's 36.9 by more than 2 degrees; otherwise "IT DOES NOT MOVE IT". 2 degrees is a stated choice, a little below the smallest geometric move Part 64 found at +-25 % (the offset's, about 3).
+- **Against the fly:** "THE LOPSIDED CELL GIVES THE FLY'S SIZE" iff theta\* is within 5 of 46.3; otherwise "IT DOES NOT".
+- **Reported:** the pair-averaged variant's theta\*; each arm's geometry as used.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 90 %.
+- "THE LOPSIDEDNESS MOVES THE SIZE", about 30 %. The azimuth arms move out (Part 64: a larger offset raises theta\*) while the elevation arms move in, so the two may largely cancel.
+- "GIVES THE FLY'S SIZE", about 10 %.
+
+**What it would not say.**
+- The sub-fields' shapes (still discs);
+- per-cell variation (medians);
+- the territory's half-disc shape;
+- the window;
+- one side;
+- the loom centred;
+- the fly's 46.3 found after a read.
+
+**The code, after this commit.** `cellOptionsWith` takes per-arm sub-fields. `tools/ship/takeLplc2Population.mjs --calibrated --lopsided [--write | --read]` writes `brain/lplc2PopulationLopsidedRun.json` once, committed unread, then read once.
