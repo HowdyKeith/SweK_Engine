@@ -14,7 +14,7 @@ import argparse, hashlib, json, re, sys
 import pdfplumber
 
 NAMES = [f"C{i}" for i in range(1, 22)] + [f"delta{i}" for i in range(1, 5)]
-ROW = re.compile(r"^\s*(C\d{1,2}|delta\d|δ\d)\s+(-?\d+(?:\.\d+)?)\s*(ms)?\s*$")
+ROW = re.compile(r"^\s*(C\d{1,2}|delta\d|\u03b4\d)\s+(-?\d+(?:\.\d+)?)\s*(ms)?\s*$")
 CAPTION = "Table S1. Parameters for linear models"
 
 def stop(msg): sys.exit("[vonReyn2017TableS1] STOPPED: " + msg)
@@ -25,7 +25,7 @@ def main():
     pages = []
     with pdfplumber.open(a.pdf) as pdf:
         for i, p in enumerate(pdf.pages):
-            t = (p.extract_text() or "").replace("−", "-")
+            t = (p.extract_text() or "").replace("\u2212", "-")
             if CAPTION in t: pages.append((i + 1, t))
     if len(pages) != 1: stop(f"{len(pages)} pages hold the caption; one expected")
     page, text = pages[0]
@@ -37,7 +37,7 @@ def main():
             s = line.strip()
             if s and not s.isdigit() and CAPTION not in s: header.append(s)
             continue
-        name, val, unit = m.group(1).replace("δ", "delta"), float(m.group(2)), m.group(3)
+        name, val, unit = m.group(1).replace("\u03b4", "delta"), float(m.group(2)), m.group(3)
         if name not in NAMES: stop(f"an unexpected name {name}")
         if name in found: stop(f"{name} found twice")
         if name.startswith("delta") != (unit == "ms"): stop(f"{name}: the unit is {unit!r}")
