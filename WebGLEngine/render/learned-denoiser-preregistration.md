@@ -12104,3 +12104,44 @@ The cost question is answered: U_TQ fits both GPUs' frames with room to spare.
 
 The quality question needs a test that separates U_TQ from the set, not another cut. That is a registration of its own, not opened here. One
 form would be U_TQ against U_TH on the same scenes, or on more scenes than 24.
+
+## 197. ROUND 89 -- U_TQ AND U_TH ON THE SAME 48 NEW SCENES: IS THE CORRECTION'S GAIN THE SET'S OR THE NET'S? A TEST ONLY. FIXED BEFORE ITS CODE
+
+**Why.** Section 196 left the quality question open, and Keith asked for this test. U_TQ failed H87a on round 87's 24 scenes (2.25 %, 14 of
+24), and U_TH did no better on those same scenes (2.60 %, 14 of 24). U_TH's gain over Bt has been 5.4 %, 11.2 % and 2.6 % on three sets of 24.
+So one set decides little. This round tests both nets, each against Bt, on one set twice as large. A gain that holds for U_TH and not for U_TQ
+is the quarter cut's cost; a gain that holds for neither says the correction's gain is the sets'.
+
+**ROUND 89, a test only: no training.**
+- **The nets:** round 87's U_TQ (render/upscale-net-r87.json, its candidate, seed 1) and round 72's U_TH (render/upscale-net-r72.json, its
+  candidate, seed 1), unchanged. C2 is round 87's shuffled-target U_TQ.
+- **The scenes:** 48 new ones, 24 R (97000-97023) and 24 C (98000-98023), at round 72's settings, against two 2,048-sample references.
+- **H89a:** U_TQ's chain beats Bt's, by section 159's rule (a mean display relMSE at least 1 % below), through verdict() (the sign-flip test,
+  Holm with H89b, C1-C5).
+- **H89b:** U_TH's chain beats Bt's, by the same rule.
+- **C1 at 44 of 48,** the 22-of-24 fraction the rounds have used.
+- **Descriptive, deciding nothing:**
+  - U_TQ against U_TH, paired by scene: the mean difference, the count, and the one-sided sign-flip p each way;
+  - U_TQ's gain as a fraction of U_TH's;
+  - each net by family;
+  - B1.
+- File: render/denoise-results-upscale-temporal-r89.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H89b is supported, U_TH's gain over Bt at 3-8 %.
+- **P3:** H89a is supported.
+- **P4:** U_TQ keeps 70-95 % of U_TH's gain.
+- **P5:** U_TQ's mean display relMSE is within 1.5 % of U_TH's.
+
+**What each outcome means, fixed now.**
+- **Both hold:** the gain is the nets', not one set's, and U_TQ is the Intel class's learned temporal upscaler. Round 88 settled its cost (0.12-0.13
+  of the Intel's frame). Whether the chain and the page run it there is Keith's call.
+- **H89b holds and H89a fails:** the quarter cut costs the gain; U_TQ is not entered, and U_TH stays the 1080 class's.
+- **H89a holds and H89b fails:** U_TQ is entered for the Intel as in the first reading. That U_TH did not hold on these scenes is said wherever U_TH is.
+- **Both fail:** on 48 new scenes neither correction reliably beats Bt. The learned temporal upscaler's gain is not established in general, and
+  that is said wherever U_TH is, the 1080's chain included. Nothing is removed without Keith's call.
+
+**The run, on Keith's rig, at the round's commit, in one clone:** `--harvest-upscale-temporal-test --round 89 --cache <its own directory>`. It
+needs no training and no GPU: the nets are read from their committed files. Its file is committed byte for byte before it is read, and section
+198 reads it.
