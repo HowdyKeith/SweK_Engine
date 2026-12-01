@@ -3570,3 +3570,43 @@ Keith, 2026-12-01: "lets do all 3" (the third). Part 86 found the right per-cell
   - The left's own inhibitory field (its LPi partners, Part 67's rule).
   - The left calibration's ambiguity: the left population with the DRA runner-up fit, as a sensitivity check.
   - Both sides together, as one bilateral population (the fly's Giant Fiber pair sees both eyes).
+
+## Part 92. THE JITTER'S SOURCE, RESULT OF PART 88 (2026-12-01; `brain/lplc2PopulationUnroundedCheck.json`, run once, committed unread at `a0170e5c9`, then read ONCE; a reported check): the cells' grid **DOES NOT** set the isotropic cell's jitter, and sets the per-cell population's only **IN PART**
+
+**Before the run:** the code was sabotaged with Part 87's (20 mutants, every one red by name). Parts 87 and 89's results (Parts 90 and 91) were read while this check was running.
+
+| fraction | isotropic theta\*, unrounded (rounded) | per-cell theta\*, unrounded (rounded) |
+|---|---|---|
+| 0 | 36.6 (36.9) | 51.0 (53.3) |
+| 0.25 | 38.9 (39.1) | 48.7 (48.4) |
+| 0.5 | 41.4 (41.4) | 44.1 (44.6) |
+| 0.75 | 36.7 (36.8) | 44.7 (44.7) |
+| 1 | 39.2 (39.2) | 45.0 (47.1) |
+
+- **THE READING, the isotropic cell: IT DOES NOT.** Its spread is 4.81 unrounded against 4.58 rounded (1.05 of it).
+- **THE READING, the per-cell population: IN PART.** Its spread is 6.95 against 8.76 (0.79 of it, just under the 0.8 line).
+- **Reported:** six distinct r/v 80 ms peak sizes over the ten runs (Part 80's rounded runs: five).
+
+**Against the expectation (written first):**
+- The isotropic: "SETS THE JITTER", about 30: NO. "IN PART", about 30: NO. "DOES NOT", about 40: YES.
+- The per-cell, about the same: "IN PART".
+
+**What it says.**
+- **Placing every cell at its exact position leaves the isotropic population's jitter as it was** (36.6 to 41.4, rising and falling over the five positions as before).
+- **The per-cell population's spread shrinks by a fifth** (8.8 to 7.0). Its centred and Ache's-position values move by 2.3 and 2.1, toward each other.
+- **With Part 84** (the detector lattice does not set it either), **the jitter is mostly the population's own:**
+  - about 85 cells at fixed places, which the loom meets differently as it moves 13.5 degrees;
+  - the slow looms' peaks still fall on a few disc sizes.
+  - It is a property of a finite population of cells, as far as this model goes, not of the method's grids.
+- **For the readings:** a population's theta\* at one loom position carries about 5 (isotropic) to 7 (per-cell) degrees of position dependence. Comparisons at one position that differ by less than that are within it. Part 85's across-positions reading was the right way to read the per-cell population.
+- **Part 86 with unrounded cells, not re-run:** the per-cell population at Ache's position is 45.0 unrounded against 47.1 rounded. The coupled theta\* would likely move by about the same, and stay within 5 of 46.3. Not tested.
+
+**What it would not say.**
+- The cells' one-degree masks (still one degree);
+- the bilinear windows' half-pixel blur;
+- other positions;
+- the left side.
+
+**What it leaves.**
+- Part 86's second candidate is DONE. Every candidate Keith asked for in this run of rounds is DONE.
+- **A candidate, not registered:** the populations' theta\* over many loom positions (a grid, not one path), so that a population's size threshold is read as a distribution, not a value.

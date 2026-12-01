@@ -3132,10 +3132,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-unrounded",
-        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 88), not yet run",
-        what: "Part 84: the detector lattice does not set the jitter (per-cell theta* spreads 8.76 over five positions, the isotropic 4.58).",
-        how: "As written in Part 88: the cells unrounded, their windows read by bilinear interpolation; Part 75's five positions, the isotropic and per-cell populations. `tools/ship/takeLplc2Population.mjs --calibrated --unrounded [--write | --read]`.",
-        why: "It tells the cells' whole-degree grid from the population's own arrangement as the jitter's source.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 88 and 92 (a reported check, its method written first, run once, committed unread, read once): the cells' whole-degree grid DOES NOT set the isotropic cell's jitter (spread 4.81 unrounded, 4.58 rounded) and sets the per-cell population's IN PART (6.95 against 8.76). With Part 84, the jitter is mostly the population's own: about 85 cells the loom meets differently as it moves. A population's theta* at one position carries about 5 to 7 degrees of position dependence. Candidate (not registered): theta* over a grid of loom positions, read as a distribution.",
+        how: "Done as written (Part 88).",
+        why: "It told the cells' grid from the population's own arrangement as the jitter's source.",
     },
     {
         id: "fly-lplc2-left-replication",
