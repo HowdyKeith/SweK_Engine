@@ -20,6 +20,12 @@
 //  16  PART 65       the rules as registered; one synthetic cell's offsets, RMS and components; the model's medians and sqrt 2 rule; the reading; the data as fetched; the command's --geometry, its write held by its source
 //  17  PART 67       the opposing set and rules; one synthetic cell's weighted field, the type filter, nulls; the model's median; the reading; the data as fetched; the command's --territory
 //  18  PART 69       the built cell's values from the committed runs; refusals; the command's --gf --ache --built, its write held by its source
+//  19  PART 70       the rule as registered; the arms from Part 66's medians and on fixtures; the pair average; equal arms ARE the isotropic cell; lopsided arms masks' own discs; the readings; the command's --lopsided
+// 2026-12-01 -- PART 70 (section 19): 18 mutants, every one red by name (final pass): L1 the radius rule 1 3 | L2 moves at 3 2 | L3 a tie goes to y 1 | L4 the side flipped 3 | L5 the offset the
+//   component 2 | L6 no two-on-one-arm check 1 | L7 one shared object 1 | L8 the pairs mixed 1 | L9 the arms' radius ignored 2 | L10 every arm the +x disc 2 | L11 moves at exactly 2 1 |
+//   L12 the fly's band 4 2 | L13 read against the all-LPi run 1 | L14 the per-arm cell pair-averaged 1 | L15 the reading on the pair-averaged cell 1 | L16 --side not refused 1 | L17 the loom at
+//   Ache's position 1 | L18 the field the radius 1. L3 CRASHED THE GATE FIRST (the gate's own error: the fixture call sat outside any row, so its throw was no FAIL row); the call is now caught
+//   and the row fails on it. Before L17 ran, its row was seen to match the same placement call in Parts 65 and 67's blocks; it now matches this block's line with the variants after it.
 // 2026-12-01 -- PART 69 (section 18): 9 mutants, every one red by name (final pass): B1 the all-LPi field 1 | B2 the RMS radius 1 | B3 no offset check 1 | BC1 the centred loom 1 | BC2 Part 41's cell 1 |
 //   BC3 no delay 1 | BC4 the scale at r/v 80 1 | BC5 --built with --delay 1 | BC6 the dry run names Part 60's file 2. BC2 WENT 0 RED FIRST (the source row matched the same call in Parts 65 and 67's
 //   blocks); it now matches the built path's own line. BC1-BC4 are held by the write's source.
@@ -468,6 +474,42 @@ console.log("\n18. PART 69: THE CONNECTOME-BUILT CELL THROUGH THE GIANT FIBER");
     ok("!! the write: the built cell through cellOptionsWith; the population about the loom at Ache's position; one scale from its own r/v 40 ms peak; Part 59's delay (held by its source)",
         /cell = P\.cellOptionsWith\(values\)/.test(src) && /loom = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(src)
         && /scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\)/.test(src) && /P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(src) && /const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\), pk = P\.peakOf\(r, rv\); population\.push\(/.test(src));
+}
+console.log("\n19. PART 70: THE MEASURED LOPSIDEDNESS IN THE CELL");
+{
+    ok("!! the rule as registered: radius sqrt(2) x RMS; moves iff more than 2 degrees from the isotropic cell; the fly's 46.3 within 5", P.LOPS70.radiusRule === Math.SQRT2 && P.LOPS70.moves === 2 && P.LOPS70.fly === 46.3 && P.LOPS70.near === 5 && Object.isFrozen(P.LOPS70));
+    const GEO = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), pl = GEO.model.perLayer, arms = P.armsFromLayers(pl);
+    ok("!! on Part 66's committed medians: layer 1 to +x, 2 to -x, 3 to +y, 4 to -y; each arm the layer's offset and sqrt(2) x its RMS (12.3, 8.5, 6.7, 6.3 out; 13.8, 15.9, 14.3, 16.8 across)",
+        holds(() => J(["+x", "-x", "+y", "-y"].map((a) => arms[a].layer)) === J([1, 2, 3, 4]) && [1, 2, 3, 4].every((k, i) => { const a = ["+x", "-x", "+y", "-y"][i]; return arms[a].offset === pl[k].offset && arms[a].radius === Math.SQRT2 * pl[k].rms; })
+            && J(["+x", "-x", "+y", "-y"].map((a) => arms[a].offset.toFixed(1))) === J(["12.3", "8.5", "6.7", "6.3"]) && J(["+x", "-x", "+y", "-y"].map((a) => arms[a].radius.toFixed(1))) === J(["13.8", "15.9", "14.3", "16.8"])), J(arms));
+    const fx = (e, nn) => ({ offset: Math.hypot(e, nn), rms: 2, east: e, north: nn }), msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    const fa = (() => { try { return P.armsFromLayers({ 1: fx(-1, 5), 2: fx(3, -4), 3: fx(-6, 2), 4: fx(4, 4) }); } catch (e) { return { threw: e.message }; } })();   // the call held in a row's reach: a throw is a FAIL row, not a crash
+    ok("!! the rule on fixtures: the larger component picks the axis, its sign the side, a tie goes to x; offset the magnitude, not the component", !fa.threw && holds(() => fa["+y"].layer === 1 && fa["-y"].layer === 2 && fa["-x"].layer === 3 && fa["+x"].layer === 4
+        && fa["-y"].offset === 5 && fa["+x"].radius === 2 * Math.SQRT2), J(fa));
+    ok("!! two layers on one arm, or a layer missing, refused by name", /layers 1 and 2 both point to \+x/.test(msg(() => P.armsFromLayers({ 1: fx(5, 0), 2: fx(4, 1), 3: fx(0, 5), 4: fx(0, -5) })))
+        && /layer 4 has no geometry/.test(msg(() => P.armsFromLayers({ 1: fx(5, 0), 2: fx(-5, 0), 3: fx(0, 5) }))));
+    const pa = P.pairAveraged(arms);
+    ok("!! the pair-averaged variant: both x arms at the mean of layers 1 and 2, both y arms at the mean of 3 and 4; copies, not one shared object", holds(() => pa["+x"].offset === (arms["+x"].offset + arms["-x"].offset) / 2 && pa["-x"].radius === (arms["+x"].radius + arms["-x"].radius) / 2
+        && pa["+y"].offset === (arms["+y"].offset + arms["-y"].offset) / 2 && pa["-y"].radius === (arms["+y"].radius + arms["-y"].radius) / 2 && J(pa["+x"]) === J(pa["-x"]) && pa["+x"] !== pa["-x"] && pa["+y"] !== pa["-y"]), J(pa));
+    const iso = { offset: 8, radius: 14 }, cIso = P.cellOptionsWith({ ...iso, field: 40 }), cArm = P.cellOptionsWith({ arms: { "+x": iso, "-x": iso, "+y": iso, "-y": iso }, field: 40 });
+    const lop = { "+x": { offset: 12, radius: 13 }, "-x": { offset: 8, radius: 16 }, "+y": { offset: 7, radius: 14 }, "-y": { offset: 6, radius: 17 } }, cLop = P.cellOptionsWith({ arms: lop, field: 40 });
+    ok("!! cellOptionsWith with four equal arms IS the isotropic cell (masks and territories, pixel for pixel)", J(cArm.M) === J(cIso.M) && J(cArm.opts.lpi.territories) === J(cIso.opts.lpi.territories) && cArm.opts.tangential.territories === cArm.opts.lpi.territories);
+    ok("!! with lopsided arms each sub-field is masks' own disc for its arm's values, and each territory excludes its own arm's disc", holds(() => ["+x", "-x", "+y", "-y"].every((a) => J(cLop.M[a]) === J(L.masks(lop[a])[a]))
+        && J(cLop.opts.lpi.territories) === J(L.lpiTerritories(cLop.M, { field: 40 })) && ["+x", "-x", "+y", "-y"].every((a) => { const own = new Set(cLop.M[a]); return cLop.opts.lpi.territories[a].every((i) => !own.has(i)); })
+        && J(cLop.M["+x"]) !== J(cIso.M["+x"])));
+    ok("!! the readings at their edges: 2.0 from the isotropic DOES NOT MOVE it, 2.01 either way MOVES it; 41.3 and 51.3 GIVE THE FLY'S SIZE, 41.29 DOES NOT; no theta* neither",
+        P.readLopsided70({ a: -1, thetaStar: 38.9 }, 36.9) === "IT DOES NOT MOVE IT" && P.readLopsided70({ a: -1, thetaStar: 38.91 }, 36.9) === "THE LOPSIDEDNESS MOVES THE SIZE" && P.readLopsided70({ a: -1, thetaStar: 34.89 }, 36.9) === "THE LOPSIDEDNESS MOVES THE SIZE"
+        && /^IT DOES NOT MOVE IT/.test(P.readLopsided70({ a: 1, thetaStar: null }, 36.9)) && P.readLopsidedFly70({ a: -1, thetaStar: 41.3 }) === "THE LOPSIDED CELL GIVES THE FLY'S SIZE" && P.readLopsidedFly70({ a: -1, thetaStar: 51.3 }) === "THE LOPSIDED CELL GIVES THE FLY'S SIZE"
+        && P.readLopsidedFly70({ a: -1, thetaStar: 41.29 }) === "IT DOES NOT" && /^IT DOES NOT/.test(P.readLopsidedFly70({ a: 1, thetaStar: null })));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationLopsidedRun.json"));
+    const dry = run("--calibrated", "--lopsided"), lone = run("--lopsided"), wGf = run("--calibrated", "--lopsided", "--gf"), wTer = run("--calibrated", "--lopsided", "--territory"), wSide = run("--calibrated", "--lopsided", "--side", "L"), rd = run("--calibrated", "--lopsided", "--read");
+    ok("!! --calibrated --lopsided: the dry run names brain/lplc2PopulationLopsidedRun.json; --lopsided alone, with --gf, with --territory or with --side refused", dry.status === 0 && /lplc2PopulationLopsidedRun\.json/.test(dry.stdout) && /pass --write to run \(once: Part 70 is registered\)/.test(dry.stdout)
+        && [lone, wGf, wTer, wSide].every((r) => r.status === 2 && /--lopsided goes with --calibrated alone/.test(r.stderr)));
+    ok(has ? "!! --lopsided --read prints the three readings" : "!! --lopsided --read before the run is refused", has ? rd.status === 0 && /READING \(Part 42's, the per-arm cell\)/.test(rd.stdout) && /READING \(against the isotropic built cell\)/.test(rd.stdout) && /READING \(against the fly\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write: the arms from Part 66's committed per-layer medians, Part 68's field, Part 50's centred placement, the per-arm cell and the pair-averaged one; the read against Part 68's committed opposing run (held by its source)",
+        /arms = P\.armsFromLayers\(geo\.model\.perLayer\)/.test(src) && /field = P\.builtCellValues\(geo, JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\)\.field/.test(src) && /placed = P\.placeCellsCalibrated\(cal\), variants = \[\];\n    for \(const \[name, a\] of \[\["per-arm"/.test(src)
+        && /\[\["per-arm", arms\], \["pair-averaged", P\.pairAveraged\(arms\)\]\]/.test(src) && /cell = P\.cellOptionsWith\(\{ arms: a, field \}\), peaks = P\.POP\.rvs\.map\(\(rv\) => \{ const r = P\.runLoom\(rv, placed\.cells, \{ cell \}\)/.test(src)
+        && /\.variants\.find\(\(v\) => v\.name === "opposing"\)\.peaks\)\.thetaStar/.test(src) && /fp = fitOf\(run\.variants\.find\(\(v\) => v\.name === "per-arm"\)\.peaks\)/.test(src));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

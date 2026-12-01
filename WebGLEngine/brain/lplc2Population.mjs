@@ -244,9 +244,9 @@ export const KNOBS63 = Object.freeze({ factors: Object.freeze([0.75, 1.25]), fly
     knobs: Object.freeze({ offset: L.SUBUNITS.offset, radius: L.SUBUNITS.radius, field: L.LPI.field, lpiWeight: L.TANGENTIAL.lpiWeight, tangentialWeight: L.TANGENTIAL.weight, tauLP: FE.PARAMS.tauLP, tauHP: FE.PARAMS.tauHP }),
     cellKnobs: Object.freeze(["offset", "radius", "field", "lpiWeight", "tangentialWeight"]), layer1Knobs: Object.freeze(["tauLP", "tauHP"]) });
 /** The cell's options from knob values (an absent knob keeps its value): with none, Part 41's cell exactly (cellOptions). */
-export function cellOptionsWith(k = {}) {
+export function cellOptionsWith(k = {}) {   // PART 70: `arms` ({ "+x": { offset, radius }, ... }) gives each sub-field its own disc, by masks' own rule arm by arm
     const v = (n) => (k[n] === undefined ? KNOBS63.knobs[n] : k[n]);
-    const M = L.masks({ offset: v("offset"), radius: v("radius") }), territories = L.lpiTerritories(M, { field: v("field") });
+    const M = k.arms ? Object.fromEntries(["+x", "-x", "+y", "-y"].map((a) => [a, L.masks({ offset: k.arms[a].offset, radius: k.arms[a].radius })[a]])) : L.masks({ offset: v("offset"), radius: v("radius") }), territories = L.lpiTerritories(M, { field: v("field") });
     return { M, opts: { tuning: "cos2", lpi: { weight: v("lpiWeight"), territories }, tangential: { weight: v("tangentialWeight"), territories, pairing: "centre" } } };
 }
 /** A knob's elasticity: ln(theta*(1.25) / theta*(0.75)) / ln(1.25 / 0.75); null when either has no theta*. */
@@ -334,4 +334,31 @@ export function builtCellValues(geometryRun, territoryRun) {
     if (!g || !(g.offset > 0) || !(g.radius > 0)) throw new Error("lplc2Population.builtCellValues: Part 66's run has no measured offset and radius");
     if (!t || !(t.model && t.model.field > 0)) throw new Error("lplc2Population.builtCellValues: Part 68's run has no radially opposing field");
     return { offset: g.offset, radius: g.radius, field: t.model.field };
+}
+
+// ==== PART 70 (registered first): the measured lopsidedness -- each sub-field its own layer's offset and radius ====
+export const LOPS70 = Object.freeze({ radiusRule: Math.SQRT2, moves: 2, fly: 46.3, near: 5 });
+/** Each layer to the arm its median offset points along (the larger component decides the axis, its sign the side); each arm a disc at the layer's median offset, radius sqrt(2) x its median RMS. */
+export function armsFromLayers(perLayer, g = LOPS70) {
+    const arms = {};
+    for (const L0 of [1, 2, 3, 4]) {
+        const q = perLayer[L0]; if (!q) throw new Error(`lplc2Population.armsFromLayers: layer ${L0} has no geometry`);
+        const axis = Math.abs(q.east) >= Math.abs(q.north) ? "x" : "y", comp = axis === "x" ? q.east : q.north, arm = (comp >= 0 ? "+" : "-") + axis;
+        if (arms[arm]) throw new Error(`lplc2Population.armsFromLayers: layers ${arms[arm].layer} and ${L0} both point to ${arm}`);
+        arms[arm] = { layer: L0, offset: q.offset, radius: g.radiusRule * q.rms };
+    }
+    return arms;
+}
+/** The reported variant: each pair (x, y) at the mean of its two arms' offsets and radii. */
+export function pairAveraged(arms) {
+    const m = (a, b, k) => (arms[a][k] + arms[b][k]) / 2, x = { offset: m("+x", "-x", "offset"), radius: m("+x", "-x", "radius") }, y = { offset: m("+y", "-y", "offset"), radius: m("+y", "-y", "radius") };
+    return { "+x": { ...x }, "-x": { ...x }, "+y": { ...y }, "-y": { ...y } };
+}
+export function readLopsided70(fit, isoTheta, g = LOPS70) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT MOVE IT (no theta*)";
+    return Math.abs(fit.thetaStar - isoTheta) > g.moves ? "THE LOPSIDEDNESS MOVES THE SIZE" : "IT DOES NOT MOVE IT";
+}
+export function readLopsidedFly70(fit, g = LOPS70) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE LOPSIDED CELL GIVES THE FLY'S SIZE" : "IT DOES NOT";
 }
