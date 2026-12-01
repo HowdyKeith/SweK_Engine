@@ -20,6 +20,12 @@
 //   the K-gun +0.32, z 1.69; the hard ship +0.21, z 0.80 -- the attacker is sunk less, 5-10 times in 32 against 20-24, though it never hurt a lone ship, and the
 //   knuckle did 8-24 times); B NOT credited (wary less attacker -0.23 to -0.54, z -2.40 to -4.54: the wary sub is never sunk).
 // REGISTERED 2026-12-01, BEFORE ANY PAIR OF EITHER FIGHT WAS FLOWN. Held by tools/ship/takeSubShipAttacker-selfcheck.mjs.
+//
+// READ 2026-12-01 (tools/ship/takeSubShipAttacker.reading.json):
+//   A CREDITED: the knuckle less the attacker, to the ship, +0.468, z 4.38 (the default ship z 3.33, the default with the K-gun z 2.89, the hard ship z 1.79). It is
+//     the harder by NOT BEING SUNK -- 29 times in 96 against the knuckle's 75 -- and not by hurting a lone ship: 0 times in 96 against the knuckle's 50. So the page's
+//     normal difficulty as the ship faces the attacker, and the page lists "attacker" among its subs.
+//   B NOT CREDITED: the wary less the attacker -0.403 (z -6.15): the wary sub is never sunk; the attacker 24 times in 96. Hard as the ship stays the wary sub.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

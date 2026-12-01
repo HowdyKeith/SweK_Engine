@@ -104,6 +104,10 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
             for (const t of torps) { if (t.status !== "running") continue; const c = K.listen(me, Tp.platformOf(t), { seed, tick, channel: ch(sh.k, 40 + t.id), sl: K.SONAR.torpedoSL }); if (c) contacts.push({ kind: "torpedo", bearing: c.bearing, snr: c.snr }); }
             const echoes = sh.echoes; sh.echoes = [];
             const o = { t: tick * dt, self: { x: sh.st.pos[0], y: sh.st.pos[1], heading: sh.st.heading, speed: sh.st.speed, hp: sh.st.hp, cls: sh.cls, maxSpeed: C.maxSpeed, length: C.length, charges: sh.chargesLeft, ready: sh.cooldown <= 0 && sh.chargesLeft > 0, salvos: sh.salvos, salvoReady: sh.hhCooldown <= 0 && sh.salvos > 0, kguns: sh.kguns, kgunReady: sh.kgCooldown <= 0 && sh.kguns > 0 }, contacts, echoes };
+            // THE MATES' FIXES (2026-12-01): where every other ship's echoes of the last 30 s put the sub (brain/shipHelm.mjs datumOf), as obs.mateFixes [{ x, y, depth, t }]
+            // -- only what they heard; no helm reads them (the game's sonar draws them for the player). Each ship's own are kept as it hears them
+            sh.heard = [...(sh.heard || []), ...echoes.map((e) => ({ ...HELM.datumOf(o.self, e), t: o.t }))].filter((f) => o.t - f.t <= 30);
+            { const mf = ships.filter((x) => x !== sh && x.alive && x.heard && x.heard.length).flatMap((x) => x.heard); if (mf.length) o.mateFixes = mf; }
             if (sh.role === "escort") o.guide = tgt.alive ? { x: tgt.st.pos[0], y: tgt.st.pos[1], heading: tgt.st.heading, speed: tgt.st.speed } : null;   // whom it screens
             const cmd = sh.decide(o) || {};
             sh.cmd = { heading: Number.isFinite(cmd.heading) ? cmd.heading : sh.cmd.heading, speed: Number.isFinite(cmd.speed) ? cmd.speed : sh.cmd.speed };

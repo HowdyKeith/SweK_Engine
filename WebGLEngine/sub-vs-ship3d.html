@@ -123,7 +123,8 @@ import * as AS from "/brain/autopilotSub.mjs";
 import { duelModel } from "/brain/subDuel.mjs";
 import { withChargeEvasion, makeWary } from "/brain/subChargeEvasion.mjs";
 import { makeRaider, makeScreenRaider } from "/brain/subConvoyAttack.mjs";
-import { makeCo3Sub, makeHider } from "/brain/subShipTrainedSub.mjs";   // 2026-11-30: the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A)
+import { makeCo3Sub, makeHider, makeSub } from "/brain/subShipTrainedSub.mjs";
+import ATTACKER from "/brain/subShipAttacker.json" with { type: "json" };   // the attacker (2026-12-01): brain/subShipAttacker.json's numbers   // 2026-11-30: the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A)
 import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
 import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
 import { createShipModels } from "/render/shipModels3d.mjs";
@@ -134,7 +135,7 @@ const q = new URLSearchParams(location.search), $ = (id) => document.getElementB
 let chargeMat0 = null; function chargeMatLater() { if (!chargeMat0) { chargeMat0 = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 }); chargeMat0.userData.clPatched = !!(new URLSearchParams(location.search).get("lights") === "1"); } return chargeMat0; }
 const CLASSES = Object.keys(SH.SHIP_CLASSES), SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], TRACE_EVERY = 6, BLAST_LIFE = 1.6, PING_LIFE = 2.5, HIT_LIFE = 1.2, WAKE = 400;
 const pick = (v, list, d) => (list.map(String).includes(String(v)) ? v : d);
-const SUBS = ["plain", "knuckle", "raider", "wary", "screen-raider", "trained", "hider"], ESCORTS = ["none", "screen", "corvette", "destroyer", "screen-hh", "pair"], YOU   /* "screen" first after none: tools/ship/takeSubShipArmsRace2.mjs B, credited */ = ["watch", "sub", "ship", "both"];   // "both" (2026-11-30): two players, one keyboard
+const SUBS = ["plain", "knuckle", "raider", "wary", "screen-raider", "trained", "hider", "attacker"], ESCORTS = ["none", "screen", "corvette", "destroyer", "screen-hh", "pair"], YOU   /* "screen" first after none: tools/ship/takeSubShipArmsRace2.mjs B, credited */ = ["watch", "sub", "ship", "both"];   // "both" (2026-11-30): two players, one keyboard
 // THE DEFAULTS ARE THE STUDY'S (tools/ship/takeSubShipArmsRace.mjs, read 2026-11-29): the hedgehog helm was credited against the knuckle (A), and the raider against a
 // hunting escort's screen (B) -- so the page opens on the hedgehog, and with an escort and no sub named, on the raider
 // DIFFICULTY (2026-11-29): the AI the player meets -- as the sub, a ship that zigzags (easy), hunts (normal) or throws the hedgehog (hard); as the ship, a sub that does
@@ -151,7 +152,7 @@ const MISSIONS = Object.freeze({
     hedgehogScreen: Object.freeze({ label: "break the hedgehog screen", set: { you: "sub", cls: "freighter", helm: "zigzag", escort: "screen-hh" }, goal: (r) => r.winner === "sub", text: "sink the freighter through a screen of two hedgehog corvettes" }),
     daily: Object.freeze({ label: "today's challenge", set: null }),
     hunt: Object.freeze({ label: "hunt the sub", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "knuckle", escort: "none" }, goal: (r) => r.subFate === "sunk", text: "sink the knuckling sub" }),
-    huntHider: Object.freeze({ label: "hunt the hider, as a pair", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "hider", escort: "pair" }, goal: (r) => r.subFate === "sunk", text: "sink the hider, with your mate's corvette (one ship alone never does)" }),
+    huntHider: Object.freeze({ label: "hunt the hider, as a pair", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "hider", escort: "pair" }, goal: (r) => r.subFate === "sunk", text: "sink the hider, with your mate's corvette (one ship alone never does)", tip: "Your mate is the second corvette: it hunts on its own, pinging, and its fixes on the hider show on your sonar as hollow blue rings. The hider keeps 200-500 m off whoever is hunting it -- so while it stands off from one of you, the other can run in." }),
     huntTrained: Object.freeze({ label: "hunt the trained sub", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "trained", escort: "none" }, goal: (r) => r.subFate === "sunk", text: "sink the trained sub (the third co-training's: it hides rather than attacks)" }),
 });
 const VIEWS = ["orbit", "periscope", "bridge"];
@@ -169,7 +170,7 @@ const todayUTC = () => new Date().toISOString().slice(0, 10);
 export function dailyOf(day) { let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return { day, mission: CAMPAIGN[h % CAMPAIGN.length], seed: 1 + ((h >>> 8) % 8) }; }
 function campaignStage() { try { return Math.min(CAMPAIGN.length - 1, Math.max(0, Number(localStorage.getItem("subShip.campaign") || 0))); } catch { return 0; } }
 function setCampaignStage(k) { try { localStorage.setItem("subShip.campaign", String(k)); } catch { /* not kept */ } }
-const DIFFS = ["easy", "normal", "hard"], DIFF_AI = Object.freeze({ sub: { easy: ["helm", "zigzag"], normal: ["helm", "hunter"], hard: ["helm", "hedgehog"] }, ship: { easy: ["sub", "plain"], normal: ["sub", "knuckle"], hard: ["sub", "wary"] } });
+const DIFFS = ["easy", "normal", "hard"], DIFF_AI = Object.freeze({ sub: { easy: ["helm", "zigzag"], normal: ["helm", "hunter"], hard: ["helm", "hedgehog"] }, ship: { easy: ["sub", "plain"], normal: ["sub", "attacker"], hard: ["sub", "wary"] } });   // normal: the attacker (2026-12-01, tools/ship/takeSubShipAttacker.mjs A credited; it was the knuckle)
 const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer", "screen", "screen-hh"], "none")   /* "screen" (2026-11-29): two hunting corvettes, ahead and astern */, SUB0 = q.get("sub") ? pick(q.get("sub"), ["plain", "knuckle", "raider", "wary", "screen-raider", "trained"], "plain") : ESC0 !== "none" ? "raider" : "trained";   // no escort: the trained sub (tools/ship/takeSubShipArmsRace2.mjs C, credited)   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
 const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hedgehog"), seed: Number(pick(q.get("seed"), SEEDS, 1)), sub: SUB0, escort: ESC0, you: pick(q.get("play"), YOU, "watch"), playing: q.get("pause") !== "1", speed: 4, t: 0 };
 state.diff = pick(q.get("diff"), DIFFS, "normal"); state.mate = pick(q.get("mate"), MATES, "astern"); state.mission = pick(q.get("mission"), Object.keys(MISSIONS), "free"); state.view = pick(q.get("view"), VIEWS, "orbit");
@@ -333,6 +334,9 @@ function scoreOf(r, you, cls) { if (you === "sub") return r.score; const hp = SH
 /** Who sank the sub, in words, from its loss event's `by` (the ship whose charge or bomb it was; brain/subShipDuel.mjs, 2026-12-01), or null. Pure. */
 function sunkBy(events, you = state.you, escort = state.escort) { const e = (events || []).find((x) => x.type === "loss" && x.who === "sub"); if (!e || e.by === undefined) return null;
     return e.by === D.SHIP_ID ? (you === "ship" ? "your ship" : "the ship") : escort === "pair" ? (you === "ship" ? "your mate" : "the mate") : `escort ${e.by - D.SHIP_ID}`; }
+/** The campaign won (2026-12-01): each stage's best as this browser keeps it, as a table. */
+function campaignSummary() { const rows = CAMPAIGN.map((name) => { const m = MISSIONS[name], you = (m.set && m.set.you) || state.you; let b = null; try { const v = localStorage.getItem(`subShip.best.${name}.${you}.${state.diff}`); b = v === null ? null : Number(v); } catch { /* none kept */ } return `<tr><td>${m.label}</td><td>${you}</td><td>${b === null ? "-" : b.toFixed(2)}</td></tr>`; });
+    return `<table id="campaignTable"><tr><th>stage</th><th>as</th><th>best (${state.diff})</th></tr>${rows.join("")}</table>`; }
 function showEnd(r) {
     const won = state.you === "sub" ? r.winner === "sub" : r.subFate === "sunk", lost = state.you === "sub" ? r.subFate === "sunk" : r.winner === "sub";
     const verdict = state.you === "both" ? (r.winner === "sub" ? "The sub wins" : r.subFate === "sunk" ? "The ship wins" : "Neither side sunk") : won ? "You win" : lost ? "You are sunk" : "Neither side sunk", sc = scoreOf(r, state.you === "both" ? "sub" : state.you, state.cls);
@@ -343,7 +347,7 @@ function showEnd(r) {
     const prev = readBest(); if (prev === null || sc > prev) { writeBest(sc, howOf(r, state.you === "both" ? "sub" : state.you)); extra += `<div><b>a new best</b>${prev === null ? "" : ` (was ${prev.toFixed(2)})`}</div>`; } else extra += `<div>best ${prev.toFixed(2)}</div>`;
     if (state.mission === "campaign" || state.campaignStage !== undefined) { const k = state.campaignStage ?? campaignStage(), done = m.goal ? m.goal(r) : false;
         if (done && k + 1 < CAMPAIGN.length) { setCampaignStage(k + 1); extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} done</div><button id="nextStage">Next mission: ${MISSIONS[CAMPAIGN[k + 1]].label}</button>`; }
-        else if (done) extra += `<div><b>the campaign is won</b></div>`; else extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} -- try again</div>`; }
+        else if (done) extra += `<div id="campaignWon"><b>the campaign is won</b>${campaignSummary()}</div>`; else extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} -- try again</div>`; }
     if (state.daily) extra += `<div>today's challenge (${state.daily}): share your replay to compare scores</div>`;
     if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div>`; }
     $("end").insertAdjacentHTML("beforeend", extra); showBest();
@@ -404,7 +408,8 @@ const TUTOR_STEPS = Object.freeze({ sub: Object.freeze([
 /** The tutorial's steps done so far, from the looks taken: { done: [ids], now: id or null }. */
 function tutorOf(bits, r, side = "sub") { const L = TUTOR_STEPS[side], done = L.filter((st) => st.done(bits, r)).map((st) => st.id); return { done, now: (L.find((st) => !done.includes(st.id)) || {}).id || null }; }
 function drawTutor() {
-    const el = $("tutor"); if (!live || !MISSIONS[state.mission].tutor) { el.hidden = true; return; }
+    const el = $("tutor"); const tip = MISSIONS[state.mission].tip; if (live && tip && !MISSIONS[state.mission].tutor) { el.hidden = false; el.dataset.now = "tip"; el.innerHTML = `<b>Tip</b><div>${tip}</div>`; return; }   // a mission's tip (2026-12-01)
+    if (!live || !MISSIONS[state.mission].tutor) { el.hidden = true; return; }
     // a replay is stepped to its end at once and then scrubbed: its steps are the looks taken by the time shown (each look's trace row is in run.obsLog)
     let bits, r = null;
     if (run.replay) { const L = run.obsLog || [], i = rowAt(state.t).i; let lo = 0, hi = L.length; while (lo < hi) { const m = (lo + hi) >> 1; if (L[m][0] <= i) lo = m + 1; else hi = m; } bits = live.rec.replay.slice(0, lo); r = state.t >= run.seconds - 1e-6 ? run.r : null; }
@@ -440,7 +445,10 @@ function drawSonar() {
     for (const c of o.contacts || []) { const len = R * Math.max(0.25, Math.min(1, (c.snr || 10) / 40)); const [x, y] = at(c.bearing, len); g.strokeStyle = c.kind === "torpedo" ? "#ff6b5a" : "#7fe3a3"; g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2, W / 2); g.lineTo(x, y); g.stroke(); n++; }
     for (const e of o.echoes || []) { const [x, y] = at(e.bearing, R * Math.min(1, e.range * Math.cos(e.elevation || 0) / SONAR_RANGE)); g.fillStyle = "#f6e05a"; g.beginPath(); g.arc(x, y, 4, 0, 2 * Math.PI); g.fill(); n++; }
     for (const p of o.pings || []) { const [x, y] = at(p.bearing, R); g.strokeStyle = "#9be3ff"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 2 * Math.PI); g.stroke(); n++; }
-    cv.dataset.marks = String(n);
+    // (2026-12-01) YOUR MATE'S FIXES: where its echoes of the last 30 s put the sub (brain/subShipDuel.mjs obs.mateFixes) -- hollow cyan, fading with age
+    let mates = 0; if (o.self && o.mateFixes) for (const f of o.mateFixes) { const dx = f.x - o.self.x, dy = f.y - o.self.y, rel = Math.atan2(-dy, dx) - o.self.heading, [x, y] = at(Math.atan2(Math.sin(rel), Math.cos(rel)), R * Math.min(1, Math.hypot(dx, dy) / SONAR_RANGE));
+        g.globalAlpha = Math.max(0.25, 1 - ((o.t ?? f.t) - f.t) / 30); g.strokeStyle = "#5fd7ff"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 4, 0, 2 * Math.PI); g.stroke(); g.globalAlpha = 1; mates++; }
+    cv.dataset.marks = String(n); cv.dataset.mateMarks = String(mates);
 }
 // the campaign's current stage, set up as its mission
 function startDaily(day = q.get("daily") || todayUTC()) {
@@ -458,7 +466,7 @@ function startCampaign() {
 const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
 function runDuel() {
     const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : "astern"], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
-    const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
+    const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "attacker" ? makeSub(ATTACKER.theta) : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     if (shipMesh) scene.remove(shipMesh); for (const m of escortMeshes) scene.remove(m); escortMeshes = []; escortMesh = null;
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
     for (const e of sc.escorts || (sc.escort ? [sc.escort] : [])) { const m = models.shipForClass(e.cls); scene.add(m); escortMeshes.push(m); } escortMesh = escortMeshes[0] || null;
@@ -613,7 +621,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
