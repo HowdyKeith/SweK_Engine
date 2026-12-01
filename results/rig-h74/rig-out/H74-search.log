@@ -1,0 +1,8 @@
+
+=== 2026-11-30T18:18:40.514Z node tools/ship/headToHead74Cmd.mjs search --workers 8
+[h74 search] 4 searches to run, 0 already in C:\Users\Keith\AppData\Local\Temp\swek-peerjob-rig-h74\WebGLEngine\brain\rig-results\head-to-head74-search.jsonl, 8 workers
+[h74 search] N02 seed 32002: start 0.7316; 900: train 0.7811 held 0.7486 acc 146; 1200: train 0.7928 held 0.7574 acc 191; 1500: train 0.8013 held 0.7677 acc 243; 1800: train 0.8031 held 0.7579 acc 261; lost-flights 326 (61476 s)
+[h74 search] N02 seed 32001: start 0.7316; 900: train 0.7877 held 0.7562 acc 141; 1200: train 0.7916 held 0.7543 acc 175; 1500: train 0.7917 held 0.7525 acc 192; 1800: train 0.7930 held 0.7537 acc 229; lost-flights 434 (61561 s)
+[h74 search] N02 seed 32003: start 0.7316; 900: train 0.7886 held 0.7557 acc 147; 1200: train 0.7890 held 0.7568 acc 159; 1500: train 0.7922 held 0.7629 acc 173; 1800: train 0.7959 held 0.7581 acc 199; lost-flights 355 (61750 s)
+[h74 search] N02 seed 32004: start 0.7316; 900: train 0.7996 held 0.7599 acc 190; 1200: train 0.8018 held 0.7612 acc 209; 1500: train 0.8032 held 0.7627 acc 234; 1800: train 0.8043 held 0.7652 acc 252; lost-flights 986 (61954 s)
+[h74 search] done
