@@ -11,7 +11,6 @@
 //   checkRecords(lines, ALL, auditFile)   [] when every unit is there once, as committed, every home in [0, 1], the ties the audit's committed homes, the second flight the same
 //   lifeMeans(lines, name, k), reading(lines, ALL, auditFile), readingLines(R), parseArgs(argv)
 "use strict";
-import { signTest } from "./voxelHome.mjs";
 import * as A from "./flyAuditLifeUnit.mjs";
 import * as M from "./flyLifeUnitMean.mjs";
 import * as N from "./flyHomeCompassNoise.mjs";
@@ -25,6 +24,17 @@ export const ORDER = Object.freeze([["C26", 1], ["C26", 2], ["C2", 1], ["C2", 2]
 export const WORDS = Object.freeze(["HOLDS ON MANY LIVES", "WORSE ON MANY LIVES", "CANNOT BE TOLD ON MANY LIVES"]);
 export const ARMS = A.ARMS, SEEDS = A.SEEDS, DRAWS = TT.SEEDS;
 export const fileOf = M.fileOf;
+
+/** The sign test over lives, voxelHome's convention (n counts the ties; p = 2 P(Bin(n, 1/2) >= max(above, below)), at most 1), its tail summed in logs. voxelHome.signTest builds
+ *  C(n, i) and 2^n as doubles and gives NaN past about 1,020 values (C(1200, 600) is near 1e359): found on this round's one reading, where the registration describes the sign test
+ *  and reads no word from it. The gate holds this one to voxelHome's on 200 values and to an exact BigInt sum on 1,200. */
+export function signTest(values, ref) {
+    if (!Array.isArray(values) || values.length < 1 || !values.every(Number.isFinite) || !Number.isFinite(ref)) throw new Error("flyGainManyLives.signTest: finite values against a finite reference");
+    const n = values.length, above = values.filter((v) => v > ref).length, below = values.filter((v) => v < ref).length, k = Math.max(above, below), L = [];
+    let lc = 0; for (let i = 0; i <= n; i++) { if (i >= k) L.push(lc - n * Math.LN2); lc += Math.log(n - i) - Math.log(i + 1); }
+    const top = Math.max(...L), tail = Math.exp(top) * L.reduce((a, x) => a + Math.exp(x - top), 0);
+    return { n, above, below, ties: n - above - below, p: Math.min(1, 2 * tail) };
+}
 
 /** One committed fly on set k, its held ways as the audit flew them; on set 1 also on the tie lives. */
 export function flySet(arm, s, k, F, lives = SETS[k], tie = k === 1 ? A.HELD_C.slice(0, TIE) : null) {

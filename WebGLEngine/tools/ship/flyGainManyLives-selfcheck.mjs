@@ -8,7 +8,8 @@
 //   1  THE ROUND'S NUMBERS      the two sets of 1,200 (none of any earlier fly round's), the seed, the stream's order, the words; the registration says the same
 //   2  THE FLYING               a fly's and a draw's two ways a life at a time are the rounds' own scorers; the tie lives are the audit's committed homes to the bit
 //   3  THE RECORDS              made here, effects planted: what holds and what does not; the broken sets refused
-//   4  THE COMMAND              it is this round's; no flight of the round's lives, no process
+//   4  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no process
+//   5  THE VERDICT              the committed records as read in section 9 of the note; two lives of a fly on set 1 and one of a draw on set 2 flown again to the bit
 // SABOTAGE LOG (2026-12-01) -- byte-safe runner, this gate alone, rows red: G1 set 2 on set 1's lives 2 | G2 set 1 on the lives-carry round's lives 2 | G3 the corrected tally at tau 100
 //   (in the audit's library, which the flights are) 2 | G4 a fly's tie on set 2 too 2 | G5 a draw's tie on the set's own lives 1 | G6 the difference own less corrected 4 | G7 holds on one
 //   set 2 | G8 the stream at the mean round's seed 1 | G9 the stream's order C2 first 1 | G10 a fly's tie corrected not compared 1 | G11 a home above 1 let through 1 | G12 the second
@@ -40,6 +41,7 @@ import * as MO from "./flyMushroomOdours.mjs";
 import * as RA from "./flyRam.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
 import { unpackWeights } from "./paintingFly.mjs";
+import { signTest as voxelSign } from "./voxelHome.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -106,6 +108,11 @@ section(() => {
     ok("!! the reading uses the mean round's rule: each set's t, interval and word are that round's on these lives, the stream at seed 20261202 in the registration's order", (() => {
         const rng = M.mulberry32(E.SEED); return E.ORDER.every(([nm, k], i) => { const d = E.lifeMeans(made, nm, k), t = M.tTest(d), b = M.bootstrap(d, rng), s = R.readings.find((r) => r.name === nm).sets[k - 1];
             return s.set === k && s.t === t.t && s.p === t.p && s.lo === b.lo && s.hi === b.hi && s.word === M.wordOf({ ...t, ...b }).word; }); })());
+    const exactSign = (n, k) => { let c = 1n, t = 0n; for (let i = 0; i <= n; i++) { if (i >= k) t += c; c = c * BigInt(n - i) / BigInt(i + 1); } const sh = Math.max(0, n - (2n * t).toString(2).length + 64), h = Math.floor(sh / 2); return Math.min(1, Number(((2n * t) << BigInt(sh)) >> BigInt(n)) * 2 ** -h * 2 ** -(sh - h)); };
+    ok("!! THE SIGN TEST'S p ON 1,200 LIVES IS FINITE AND THE EXACT ONE (a BigInt sum), and on 200 it is voxelHome's; voxelHome's own is NaN on 1,200; the reading uses this one", E.ORDER.every(([nm, k]) => {
+        const d = E.lifeMeans(made, nm, k), g = E.signTest(d, 0), w = exactSign(d.length, Math.max(g.above, g.below)), d2 = d.slice(0, 200), v = voxelSign(d2, 0), g2 = E.signTest(d2, 0), s = R.readings.find((r) => r.name === nm).sets[k - 1];
+        return Number.isFinite(g.p) && Math.abs(g.p - w) <= 1e-9 * w && Math.abs(g2.p - v.p) <= 1e-9 * v.p && g2.above === v.above && g2.ties === v.ties && J(s.sign) === J(g); }) && Number.isNaN(voxelSign(E.lifeMeans(made, "C2", 1), 0).p) &&
+        [[[0.1, -0.2, 0, 0.3], 0], [[1, 1, 1], 0], [[-1, -2], 0]].every(([d, r]) => J(E.signTest(d, r)) === J({ ...voxelSign(d, r), p: E.signTest(d, r).p }) && Math.abs(E.signTest(d, r).p - voxelSign(d, r).p) < 1e-12));
     ok("the audit's 200-life mean beside each", Math.abs(by.C26.auditMean - mean(A.lifeMeans(AF.lines, A.READINGS[8]))) < 1e-15 && Math.abs(by.C2.auditMean - mean(A.lifeMeans(AF.lines, A.READINGS[10], "A"))) < 1e-15);
     const bad = (f) => { const v = JSON.parse(J(made)); f(v); return E.checkRecords(v, ALL, AF); }, at = (v, a, s, k) => v.find((r) => r.kind === "fly" && r.arm === a && r.s === s && r.set === k);
     const cases = [["a fly missing on set 2", (v) => v.splice(v.indexOf(at(v, "HOME16", 4, 2)), 1), /HOME16 draw 4 on set 2 is there 0 times/], ["a fly twice", (v) => v.push(at(v, "COURSE64", 2, 1)), /COURSE64 draw 2 on set 1 is there 2 times/],
@@ -137,9 +144,35 @@ section(() => {
         /from "\.\/flyGainManyLives\.mjs"/.test(csrc) && /PG\.flySet\(args\.arm, args\.s, args\.k, A\.flightF\(allFiles\(\)\)\)/.test(csrc) && /PG\.drawSet\(args\.s, args\.k, A\.flightF\(allFiles\(\)\)\)/.test(csrc) &&
         /\{ \.\.\.PG\.flySet\("HOMEP", PG\.SEEDS\[0\], 1, A\.flightF\(allFiles\(\)\), PG\.SET_1\.slice\(0, PG\.RECHECK\), null\), kind: "recheck" \}/.test(csrc) &&
         /for \(const k of \[1, 2\]\) for \(const arm of PG\.ARMS\) for \(const s of PG\.SEEDS\)/.test(csrc) && /for \(const k of \[1, 2\]\) for \(const s of PG\.DRAWS\)/.test(csrc) && /no score is printed/.test(csrc));
-    const me = src("tools/ship/flyGainManyLives-selfcheck.mjs"), calls = [...me.matchAll(/E\.(flySet|drawSet)\(/g)].map((m) => {
-        let i = m.index + m[0].length, d = 1; for (; i < me.length && d > 0; i++) d += me[i] === "(" ? 1 : me[i] === ")" ? -1 : 0; return me.slice(m.index + m[0].length, i - 1); });
-    ok("!! THIS GATE FLIES NONE OF THE ROUND'S LIVES AND LEAVES ITS FILE AS IT WAS: every flight it makes names its own lives, no process", calls.length === 4 && calls.every((c) => /TWO/.test(c)) && !/import[^;]*child_process/.test(me) && stateOf() === before, J(calls));
+    const me = src("tools/ship/flyGainManyLives-selfcheck.mjs"), MARK = "// ==" + "= THE VERDICT", parts = me.split(MARK), callsOf = (t) => [...t.matchAll(/E\.(flySet|drawSet)\(/g)].map((m) => {
+        let i = m.index + m[0].length, d = 1; for (; i < t.length && d > 0; i++) d += t[i] === "(" ? 1 : t[i] === ")" ? -1 : 0; return m[1] + "(" + t.slice(m.index + m[0].length, i - 1) + ")"; });
+    const pre = callsOf(parts[0]), post = callsOf(parts[1] || "");
+    ok("!! BEFORE THE VERDICT THIS GATE FLIES NONE OF THE ROUND'S LIVES, and leaves its file as it was: every flight names its own lives, no process", parts.length === 2 && pre.length === 4 && pre.every((c) => /TWO/.test(c)) && !/import[^;]*child_process/.test(me) && stateOf() === before, J(pre));
+    ok("!! after the verdict marker, exactly the re-flight: two lives of HOMEP draw 1 on set 1 and one life of the first draw on set 2", J(post) === J(['flySet("HOMEP", E.SEEDS[0], 1, F, E.SET_1.slice(0, 2), null)', "drawSet(E.DRAWS[0], 2, F, E.SET_2.slice(0, 1))"]), J(post));
+});
+
+// === THE VERDICT (brain/FLY_GAIN_MANY_LIVES_WIP.md section 9): the only flights of the round's own lives this gate makes are below this line
+console.log("\n5. THE VERDICT (the committed records, as read in the note's section 9)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, E.RESULTS)), RF = E.fileOf(bytes);
+    ok("!! the round's file is the one committed unread and read once: 121 records", RF.sha256 === "6d8a17a645849994bfa40d348dbb16c8a2a34228665851d928c2d255484170ac" && RF.lines.length === 121, RF.sha256.slice(0, 16));
+    const R = E.reading(RF.lines, ALL, AF), LL = E.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["", "C26 (the audit's 200-life mean +0.0292)",
+        "  set 1: mean +0.0169, sd 0.2374, t 2.46, p 1.393e-2 CANNOT | 99% [-0.0008, +0.0345] CANNOT; median +0.0127, sign 637/556/7 p 3.505e-2: CANNOT",
+        "  set 2: mean +0.0354, sd 0.2488, t 4.92, p 9.649e-7 BETTER | 99% [+0.0169, +0.0537] BETTER; median +0.0328, sign 684/506/10 p 1.377e-6: BETTER",
+        "  -> CANNOT BE TOLD ON MANY LIVES", "", "C2 (the audit's 200-life mean +0.0526)",
+        "  set 1: mean +0.0139, sd 0.2613, t 1.84, p 6.620e-2 CANNOT | 99% [-0.0057, +0.0334] CANNOT; median +0.0129, sign 631/560/9 p 7.821e-2: CANNOT",
+        "  set 2: mean +0.0425, sd 0.2765, t 5.33, p 1.197e-7 BETTER | 99% [+0.0218, +0.0631] BETTER; median +0.0404, sign 693/500/7 p 8.757e-8: BETTER",
+        "  -> CANNOT BE TOLD ON MANY LIVES"];
+    ok("!! THE READING IS THE NOTE'S: C26 and C2 each BETTER on set 2 and not told on set 1, so each CANNOT BE TOLD ON MANY LIVES", J(LL.slice(1)) === J(want) && R.readings.every((r) => r.word === 2 && r.sets[0].word === 2 && r.sets[1].word === 0), J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_MANY_LIVES_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 9 says it: the hash, both words, the sign test's correction", /## 9\. The result/.test(note) && note.includes("sha256 6d8a17a645849994bfa40d348dbb16c8a2a34228665851d928c2d255484170ac") &&
+        /\*\*C26: CANNOT BE TOLD ON MANY LIVES\. C2: CANNOT BE TOLD ON MANY LIVES\.\*\*/.test(note) && /A correction to the reading, made before this section, that moves no word/.test(note));
+    const rec = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === E.SEEDS[0] && r.set === 1), f = E.flySet("HOMEP", E.SEEDS[0], 1, F, E.SET_1.slice(0, 2), null);
+    const drec = RF.lines.find((r) => r.kind === "tdraw" && r.s === E.DRAWS[0] && r.set === 2), g = E.drawSet(E.DRAWS[0], 2, F, E.SET_2.slice(0, 1));
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of set 1 and the first draw's first life of set 2 are the committed homes", J(f.corr) === J(rec.corr.slice(0, 2)) && J(f.own) === J(rec.own.slice(0, 2)) && f.weightsHash === rec.weightsHash &&
+        J(g.corr) === J(drec.corr.slice(0, 1)) && J(g.own) === J(drec.own.slice(0, 1)) && g.hometHash === drec.hometHash, J([f.corr, rec.corr.slice(0, 2), g.corr, drec.corr.slice(0, 1)]));
 });
 
 console.log(`\nflyGainManyLives-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
