@@ -2769,3 +2769,90 @@ Keith, 2026-12-01: "lets do the next round". Parts 71 and 72 both named it. Part
   - **Where the lopsidedness acts:** the per-arm and isotropic cells at loom positions between the population's centre and Ache's, on one frame (a reported check). It would say whether Part 72's 4.2 degrees is the centre's alone.
   - **The fastest loom: LC4's term.** Every coupling so far holds r/v 10 at +7.7 ms, against the fly's -2.0. That peak is set by Ache's fitted LC4 component, not by LPLC2. A connectome-placed LC4 population (Part 1's LC4 cells, at their calibrated angles) in place of Ache's LC4 term would test it.
   - Per-cell geometry (each cell its own measured sub-fields, not the medians).
+
+## Part 75. WHERE THE LOPSIDEDNESS ACTS: A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with one reading, not a model round)
+
+Keith, 2026-12-01: "lets do all 3" (Part 74's three candidates). Centred, the per-arm cell moved theta\* from 36.9 to 41.1 (Part 72). At Ache's position it did not move it at all (39.1 against 39.2, Part 74). Ache's position is only 13.5 degrees from the population's centre. This check runs both cells at positions between the two.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 74, in particular Parts 68, 71, 72 and 74's four theta\* (36.9, 39.2, 41.1, 39.1);
+- the population's centre in Part 48's run (azimuth 62.0, elevation 4.6) and its 13.5 degrees from Ache's position;
+- the counted numbers there (87 centred, 83 at Ache's), and the cells within 20 degrees of the loom (13 and 14).
+- **Not seen:** any run at a position between them.
+
+**THE POSITIONS (fixed now).**
+- Five loom directions on the great circle from the population's centre (Part 48's run) to Ache's position (azimuth 50, elevation 11), at fractions 0, 0.25, 0.5, 0.75 and 1 of the way.
+- The ends are given exactly: the calibration's own centre, and Part 55's position.
+- At each: the right population placed on the frame about the loom (as Part 55 placed it), counted within 75 degrees; Part 42's four looms.
+
+**THE CELLS (fixed now):** the isotropic built cell (Part 69's values) and Part 70's per-arm cell, both from the committed runs.
+
+**THE CHECK BEFORE THE READING: the ends reproduce the committed runs, peak frame for peak frame.**
+- At fraction 0: the isotropic cell is Part 68's radially opposing run, and the per-arm cell Part 70's per-arm run.
+- At fraction 1: the isotropic cell is Part 69's population, and the per-arm cell Part 73's.
+- If any end differs, the check reads "NOT LIKE FOR LIKE", and no reading is made.
+
+**THE READING (fixed now).** Delta(f) = theta\*(per-arm) - theta\*(isotropic) at fraction f.
+- **"THE MOVE IS THE CENTRE'S ALONE"** iff Delta <= 2 degrees at fractions 0.25, 0.5 and 0.75;
+- otherwise **"IT FADES WITH DISTANCE"** iff Delta never rises from one fraction to the next, from 0 to 1;
+- otherwise **"IT VARIES WITH POSITION, NOT SMOOTHLY"**.
+- 2 degrees is Part 70's line.
+- **Reported:** both cells' theta\*, a, R^2 and peaks at each position; the counted number.
+
+**EXPECTATIONS.**
+- "THE CENTRE'S ALONE", about 20 %. "FADES", about 35 %. "VARIES", about 45 %.
+- The reason for the last: the positions are 3.4 degrees apart, cells are placed on whole degrees and peaks fall on 1 ms frames. Part 74 found the two cells' peaks on the very same frames at r/v 20 to 80, which looks like a frame-level coincidence as much as a property of the cell.
+
+**What it would not say.**
+- Other directions from the centre, or positions beyond Ache's;
+- the cause of whatever it finds;
+- the other side;
+- the cells' shapes (discs), the medians.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --where [--write | --read]` writes `brain/lplc2PopulationWhereCheck.json` once, committed unread, then read once.
+
+## Part 76. EACH CELL ITS OWN MEASURED SUB-FIELDS, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do all 3". Parts 70 to 74 gave every cell the population's median sub-fields. Part 66 measured each of the 91 right cells' own sub-fields. This round gives each cell its own.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 75 (Part 75's check registered, not run);
+- that Part 66's run holds each cell's per-layer offset, RMS and east and north components;
+- that three layer entries of 91 cells are left unused there (fewer than 30 sites): cell 19549's layer 4, 37925's layer 1 and 55627's layer 1.
+- **Not seen:** any run of a per-cell population, or the distribution of the per-cell values beyond those three.
+
+**THE CELL (fixed now): each counted cell its own sub-fields, from Part 66's committed per-cell values (`brain/lplc2PopulationGeometryRun.json`).**
+- **The main variant, Part 70's rule cell by cell:** each layer feeds the arm Part 70 gave it from the medians (layer 1 +x, 2 -x, 3 +y, 4 -y). Its disc sits on that arm's axis at the cell's own offset for that layer (the magnitude), with radius sqrt(2) x the cell's own RMS for that layer.
+- **The reported variant, where measured:** each layer's disc at the cell's own measured offset (east, north), not on the axis; the same radius, the same arm.
+- **A layer Part 66 left unused** for a cell takes Part 70's median for that layer (the three above; counted in the run).
+- A counted cell with no geometry is refused (none expected: all 91 have one).
+- **The territory:** Part 68's median field (46.9) for every cell, built on that cell's own discs (each arm's territory excludes its own disc).
+
+**THE POSITIONS (fixed now):** centred (Part 50's population) and at Ache's position (Part 69's); Part 42's four looms at each.
+
+**THE READINGS (fixed now), on the main variant.**
+- **Part 42's,** centred: "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **"PER-CELL VARIATION MOVES THE SIZE"** iff the centred theta\* differs from Part 72's per-arm 41.1 by more than 2 degrees; otherwise "IT DOES NOT".
+- **"PER-CELL VARIATION MOVES IT AT ACHE'S POSITION"** iff theta\* there differs from Part 74's 39.1 by more than 2; otherwise "IT DOES NOT".
+- **Against the fly:** "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" iff the centred theta\* is within 5 of 46.3; otherwise "IT DOES NOT".
+- The comparisons use the committed runs' exact values, not the rounded ones written here.
+- **Reported:**
+  - the where-measured variant at both positions;
+  - the per-cell offsets and radii used, per arm (median, 10th and 90th percentiles);
+  - the layers that took the median.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 90 %.
+- "MOVES THE SIZE" centred, about 40 %. Summing 87 different cells may smooth the population's peak, or shift it.
+- "MOVES IT AT ACHE'S POSITION", about 30 %.
+- "GIVES THE FLY'S SIZE", about 10 %.
+
+**What it would not say.**
+- The sub-fields' shapes (discs);
+- each cell's own territory (the median field);
+- the window;
+- one side;
+- the arms on the frame's axes.
+- The fly's 46.3 was found after a read (Part 58).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --per-cell [--write | --read]` writes `brain/lplc2PopulationPerCellRun.json` once, committed unread, then read once.

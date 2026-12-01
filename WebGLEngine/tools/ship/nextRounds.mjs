@@ -3082,6 +3082,20 @@ export const NEXT_ROUNDS = [
         why: "It was the like-for-like test of whether the lopsided cell brings the modelled Giant Fiber toward the fly.",
     },
     {
+        id: "fly-lplc2-where-lopsided",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 75), not yet run",
+        what: "Centred, Part 70's per-arm cell moved theta* from 36.9 to 41.1 (Part 72); at Ache's position, 13.5 degrees away, not at all (Part 74).",
+        how: "As registered in Part 75 (a reported check): both cells at five loom positions on the great circle from the population's centre to Ache's position; the ends must reproduce the committed runs; one reading on Delta = theta*(per-arm) - theta*(isotropic). `tools/ship/takeLplc2Population.mjs --calibrated --where [--write | --read]`.",
+        why: "It says whether Part 72's move is the centre's alone, fades with distance, or varies with position.",
+    },
+    {
+        id: "fly-lplc2-per-cell",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 76), not yet run",
+        what: "Parts 70 to 74 gave every LPLC2 cell the population's median sub-fields; Part 66 measured each of the 91 right cells' own.",
+        how: "As registered in Part 76: each counted cell its own per-layer offset and sqrt 2 x RMS radius (Part 70's rule cell by cell; the where-measured variant reported), Part 68's median field, centred and at Ache's position; readings Part 42's, against Part 72's 41.1 and Part 74's 39.1 (2 degrees), and against the fly's 46.3 (5). `tools/ship/takeLplc2Population.mjs --calibrated --per-cell [--write | --read]`.",
+        why: "It tests whether the medians stand for the cells.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",
