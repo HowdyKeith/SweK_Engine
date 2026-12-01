@@ -1,0 +1,5 @@
+
+=== 2026-12-01T08:02:19.798Z node tools/ship/headToHead76Cmd.mjs search --workers 12
+[h76 search] 1 searches to run, 3 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h76\WebGLEngine\brain\rig-results\head-to-head76-search.jsonl, 12 workers
+[h76 search] R08 seed 33003: start 0.3441; 900: train 0.6157 held 0.5986 acc 143; 1200: train 0.6165 held 0.6029 acc 157; 1500: train 0.6214 held 0.6024 acc 182; 1800: train 0.6227 held 0.6020 acc 201; lost-flights 363 (15487 s)
+[h76 search] done
