@@ -3803,3 +3803,30 @@ Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and 
 - **Candidates, not registered:**
   - **The sigmoid with the left per-cell population** (Part 89's), and over Part 95's grid on both sides: is AS THE FLY the model's, or the right side's at one position?
   - **Von Reyn's Table S1,** if Keith can supply the supplement: the constants and d2 as published, in place of the figure's reading.
+
+## Part 98. WHY THE LEFT DIFFERS (a), ITS OWN INHIBITORY FIELD, RESULT OF PART 93 (a) (2026-12-01; `brain/lplc2PopulationGfLeftField.json`, run once, committed unread at `7f6edfffa`, then read ONCE): **IT DOES NOT** move the left; **IT DOES NOT** replicate
+
+**Before the run:**
+- The left LPi data were fetched first and committed before any measurement (`85112bc2`: 2,062 pairs, 290 LPi cells, 567,358 sites, every one placed), with their PROVENANCE entry; the orrery recorded them (`9c01901e0`; sabotage B8 2 red by name).
+- The code was sabotaged with Parts 94 to 96's (31 mutants, every one red by name).
+- At the run, the left fit recomputed from Zhao's map was Part 48's, and the left cells recomputed under it were its run's, angle for angle.
+- Part 96's result (Part 97) was read while this was running.
+
+**THE LEFT'S OWN FIELD:** every one of the 94 left cells has a radially opposing LPi field. The median is **45.1 degrees** (10th to 90th percentile 34.9 to 73.0), against the right's 46.9; it is cut by the window too.
+
+**THE READINGS (fixed first), at Ache's position mirrored:**
+- Against the fly: IN PART. Against Ache's model: IN PART. CLOSER: NOT CLOSER (13.0 ms).
+- AT THE FLY'S SIZE: IT DOES NOT (39.3). ACROSS POSITIONS: IT DOES NOT.
+- **"THE LEFT'S OWN FIELD MOVES IT": IT DOES NOT.** The coupled theta\* is 39.3 at Ache's position mirrored, Part 91's to the tenth.
+- **The replication: IT DOES NOT.**
+- **Every population peak at every position is Part 91's, frame for frame and height for height** (20 of 20). The traces differ only off their peaks: the coupled r/v 10 ms peak is 2.980 mV against 2.976.
+
+**Against the expectation (written first):** "MOVES IT", about 10: NO. The replication, about 15: NO.
+
+**What it says.**
+- **The left's own inhibitory field is nearly the right's (45.1 against 46.9).** Past the cell's 44.5-degree window, the difference reaches only the window's corners, where it does not move a peak.
+- **So the right's field was not why the left differs.** Part 68 found the same for the right: past the window, the field barely matters.
+
+**What it would not say.** The territory's half-disc shape; LPi types outside Part 67's set; the left with von Reyn's LC4 (not run).
+
+**What it leaves.** Part 93's (b), the runner-up calibration, is running.
