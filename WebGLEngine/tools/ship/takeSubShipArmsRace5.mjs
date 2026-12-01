@@ -19,6 +19,13 @@
 //   ship; +0.77, z 5.26 under the credited one); B NOT credited (the lead -0.05, z -1.00 under the default ship; -0.14, z -1.79 under the credited one: the wary sub is
 //   the harder for a ship -- it is never sunk, and the co3 sub sometimes is).
 // REGISTERED 2026-11-30, BEFORE ANY PAIR OF EITHER FIGHT WAS FLOWN. Held by tools/ship/takeSubShipArmsRace5-selfcheck.mjs.
+//
+// READ 2026-11-30 (tools/ship/takeSubShipArmsRace5.reading.json):
+//   A CREDITED: co3 less trained, to the sub, +0.739, z 8.97 (the default ship z 2.93, the credited ship z 13.42). So the page's "trained" sub flies the co3 sub's numbers
+//     (brain/subShipTrainedSub.mjs CO3_THETA). Said plainly: it scores higher by NOT BEING SUNK -- it hurt the ship 0 times in 128, the trained sub 12.
+//   B NOT CREDITED: wary less co3, to the ship, 0.000 (z 0.00): under both ships neither sub was ever sunk nor hurt the ship, in 128 pairs. The hard difficulty as the
+//     ship stays the wary sub.
+//   Both as forecast.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

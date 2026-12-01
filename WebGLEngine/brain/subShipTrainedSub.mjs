@@ -23,3 +23,8 @@ export function makeSub(theta) {
 export const TRAINED_THETA = Object.freeze({"searchSpeed": 2.9542004730901024, "trackSpeed": 2.317581243692029, "evadeSpeed": 3.944033784402299, "fireRange": 370.632656351341, "aimTol": 0.04051363393633496, "pingAfter": 2, "echoWindow": 6.929060181514138, "evadeTime": 23.34174736015101, "evadeTurn": 2.0156777161971355, "blindSnr": 92.93690196432807, "pingEvery": 18.246711692189898, "searchPing": 4.689326754529771, "overhead": 0.24188667280012122, "knuckleTime": 20.57309306449729});
 /** THE TRAINED SUB: the seat at TRAINED_THETA. */
 export const makeTrainedSub = () => makeSub(TRAINED_THETA);
+// THE THIRD CO-TRAINING'S SUB (2026-11-30, brain/subShipCoTrained3.json's last; brain/subShipCoTrain-selfcheck.mjs holds them equal): CREDITED over the trained sub
+// (tools/ship/takeSubShipArmsRace5.mjs A: z 8.97, its score higher under the default and the credited ship) -- so sub-vs-ship3d.html's "trained" sub flies it. Said
+// plainly: it scores by NOT BEING SUNK; it hurt the ship it met 0 times in 128, the trained sub 12.
+export const CO3_THETA = Object.freeze({"searchSpeed":4.5,"trackSpeed":3.9589055781542086,"evadeSpeed":4.5,"fireRange":500,"aimTol":0.21142390313678383,"pingAfter":6,"echoWindow":2.174270428016167,"evadeTime":29.61691917834231,"evadeTurn":0.7832755965837241,"blindSnr":91.52389521559296,"pingEvery":18.818534103007572,"searchPing":0,"overhead":0.08649225060141227,"knuckleTime":35.18233860055611});
+export const makeCo3Sub = () => makeSub(CO3_THETA);

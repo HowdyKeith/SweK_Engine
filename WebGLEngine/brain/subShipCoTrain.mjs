@@ -59,6 +59,19 @@
 //     found nothing better than round 2's (its column is round 2's), and round 4's sub nothing better than round 3's (its row is round 3's). Round 4's ship is the only
 //     one that takes anything off the late subs (-0.19), and it gives back what the earlier ships took off subs 0 and 1. So where the second co-training ran to the
 //     ships, this one ends near even, the late subs mostly scoring 0: a sub that sinks nothing and is not sunk. Held out, not registered.
+//     REGISTERED (tools/ship/takeSubShipArmsRace5.mjs, 2026-11-30): its last sub CREDITED over the trained sub (z 8.97); not harder for a ship than the wary sub.
+//   THE FOURTH CO-TRAINING (brain/subShipCoTrained4.json, co4: the third's way on seeds 2601-2632, THE SHIP'S K-GUN ON and its three numbers searched beside its six;
+//     held out 2701-2748). The sub's mean score, round-i sub against round-j ship:
+//                ship 0   ship 1   ship 2   ship 3   ship 4
+//       sub 0    -0.336   -0.529   -0.518   -0.487   -0.488
+//       sub 1     0.207   -0.391   -0.361   -0.384   -0.405
+//       sub 2     0.072   -0.257   -0.268   -0.308   -0.176
+//       sub 3     0.088   -0.065   -0.022   -0.098   -0.039
+//       sub 4     0.066   -0.033   -0.023   -0.088   -0.116
+//     WITH THE K-GUN THE RACE KEEPS MOVING: every round's ship and every round's sub differ from the last (in the third, round 3's ship and round 4's sub found nothing).
+//     The subs climb -- against the default ship every trained sub now scores above 0 (round 1's +0.21: it sinks or hurts it), and against the later ships the late
+//     subs come to -0.02 to -0.12 -- and the later ships keep a small edge over them, round 4's the most (-0.12 against sub 4). Round 4's ship pings every 2 s and
+//     throws only with the datum close along the beam (kgAlong 6.5 m, kgWindow 16 m). Held out, not registered.
 "use strict";
 import * as D from "./subShipDuel.mjs";
 import * as HELM from "./shipHelm.mjs";

@@ -374,8 +374,30 @@ await section(async () => {
         res[diff].credited = await pg.evaluate(() => import("/brain/shipHelm.mjs").then((m) => m.HEDGEHOG_CREDITED)); res[diff].errs = errs.length; await pg.close();
     }
     const H = res.hard, N = res.normal;
-    ok("!! HARD, AS THE SUB: THE HEDGEHOG SHIP FLIES THE CREDITED NUMBERS -- pinging every 2 s (some 30 pings in the first minute, against the default's 10 a notch down); normal keeps the hunter's own",
-        H.helm === "hedgehog" && JSON.stringify(H.numbers) === JSON.stringify(H.credited) && H.credited.pingEvery === 2 && H.pings >= 25 && N.numbers === null && N.helm === "hunter" && N.pings <= 12 && H.errs + N.errs === 0, JSON.stringify({ hard: { pings: H.pings, numbers: !!H.numbers }, normal: { pings: N.pings, helm: N.helm } }));
+    ok("!! HARD, AS THE SUB: THE HEDGEHOG SHIP FLIES THE CREDITED NUMBERS (and, since tools/ship/takeSubShipKgun.mjs A, its K-gun) -- pinging every 2 s (some 30 pings in the first minute, against the default's 10 a notch down); normal keeps the hunter's own",
+        H.helm === "hedgehog" && JSON.stringify(H.numbers) === JSON.stringify({ ...H.credited, kgun: true }) && H.credited.pingEvery === 2 && H.pings >= 25 && N.numbers === null && N.helm === "hunter" && N.pings <= 12 && H.errs + N.errs === 0, JSON.stringify({ hard: { pings: H.pings, numbers: !!H.numbers }, normal: { pings: N.pings, helm: N.helm } }));
+});
+
+console.log("15b. THE K-GUN ON EVERY AI HEDGEHOG SHIP, AND THE THIRD CO-TRAINING'S SUB (2026-11-30: tools/ship/takeSubShipKgun.mjs A and B, takeSubShipArmsRace5.mjs A)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    await pg.goto(`${base}?pause=1`); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    // watched duels, replayed in node with and without the K-gun: the page's must be the K-gun's, for the hedgehog picked by hand and for the hedgehog screen's corvettes
+    const got = await pg.evaluate(() => { const h = window.__subShip, out = {}; h.pick({ cls: "corvette", helm: "hedgehog", seed: 2, escort: "none", sub: "screen-raider" }); out.alone = JSON.stringify(h.run.r.events);
+        h.pick({ cls: "freighter", helm: "zigzag", seed: 2, escort: "screen-hh", sub: "screen-raider" }); out.screen = JSON.stringify(h.run.r.events); out.opts = (h.run.sc.escorts || []).map((e) => e.opts && e.opts.kgun); return out; });
+    const trainedNow = await pg.evaluate(() => Promise.all([import("/brain/subShipTrainedSub.mjs")]).then(([m]) => JSON.stringify(m.CO3_THETA)));
+    await pg.close();
+    const CA = await import("../../brain/subConvoyAttack.mjs"), HM = await import("../../brain/shipHelm.mjs"), sa = D.scenario(2, { cls: "corvette", helm: "hedgehog" });
+    const alone = (kg) => JSON.stringify(D.duel({ tactics: CA.makeScreenRaider(), pilot: AS.pilot() }, sa, kg ? { helm: HM.makeHelm("hedgehog", { base: sa.ship.heading, kgun: true }) } : {}).events);
+    const ss = (kg) => D.scenario(2, { cls: "freighter", helm: "zigzag", escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: "hedgehog", station: st, ...(kg ? { opts: { kgun: true } } : {}) })) }), screen = (kg) => JSON.stringify(D.duel({ tactics: CA.makeScreenRaider(), pilot: AS.pilot() }, ss(kg)).events);
+    const near = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return x.length === y.length && x.every((e, i) => e.tick === y[i].tick && e.type === y[i].type); };
+    const aOn = alone(true), aOff = alone(false), sOn = screen(true), sOff = screen(false);
+    ok("!! EVERY AI HEDGEHOG SHIP THROWS THE K-GUN: the hedgehog picked by hand flies node's K-gun duel, and so do the hedgehog screen's two corvettes (each told kgun)",
+        near(got.alone, aOn) && !near(got.alone, aOff) && near(got.screen, sOn) && !near(got.screen, sOff) && JSON.stringify(got.opts) === "[true,true]" && errs.length === 0, JSON.stringify({ alone: [near(got.alone, aOn), near(got.alone, aOff)], screen: [near(got.screen, sOn), near(got.screen, sOff)], opts: got.opts }));
+    const TS = await import("../../brain/subShipTrainedSub.mjs"), rec = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipCoTrained3.json"), "utf8"));
+    const src = fs.readFileSync(path.join(ENG, "sub-vs-ship3d.html"), "utf8");
+    ok("!! THE PAGE'S \"trained\" SUB IS THE THIRD CO-TRAINING'S (credited over the trained sub): the page makes it with makeCo3Sub, whose numbers are the record's last sub",
+        /state\.sub === "trained" \? makeCo3Sub\(\)/.test(src) && trainedNow === JSON.stringify(rec.pairs.at(-1).sub) && JSON.stringify(TS.CO3_THETA) !== JSON.stringify(TS.TRAINED_THETA));
 });
 
 console.log("16. THE K-GUN, TWO PLAYERS, THE GHOST RACE, THE SETTINGS (2026-11-30)");
@@ -424,6 +446,42 @@ await section(async () => {
     ok("!! REDUCED MOTION: on, a blast throws no flash of light (off, it does); a system asking for reduced motion opens with it on", calm.on && calm.flash === 0 && loud > 0 && sysCalm === true && F.errs.length === 0, JSON.stringify({ calm, loud, sysCalm }));
 });
 
+console.log("17. THE TUTORIAL, THE SCORES, THE TOUCH CONTROLS (2026-11-30)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url, opts = {}) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, ...opts }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    const tut = (pg) => pg.evaluate(() => ({ now: document.getElementById("tutor").dataset.now, hidden: document.getElementById("tutor").hidden, done: (window.__subShip.tutor || { done: [] }).done.slice(), text: document.getElementById("tutor").textContent }));
+    // the tutorial: the sub against a zigzagging freighter, its steps ticked off one by one by the player's own keys
+    const A = await newPage(`${base}?mission=tutorial&pause=1`), seen = [];
+    const set = await A.pg.evaluate(() => { const s = window.__subShip.state; return { you: s.you, cls: s.cls, helm: s.helm, escort: s.escort }; }); seen.push((await tut(A.pg)).now);
+    for (const k of ["d", "s", "e"]) { await A.pg.keyboard.down(k); await A.pg.evaluate(() => window.__subShip.advance(1)); await A.pg.keyboard.up(k); seen.push((await tut(A.pg)).now); }
+    for (const k of ["p", " "]) { await A.pg.keyboard.press(k); await A.pg.evaluate(() => window.__subShip.advance(1)); seen.push((await tut(A.pg)).now); }
+    const t1 = await tut(A.pg), sink = await A.pg.evaluate(() => ({ won: window.__subShip.tutorOf([], { winner: "sub" }).done.includes("sink"), lost: window.__subShip.tutorOf([], { winner: "ship" }).done.includes("sink") }));
+    ok("!! THE TUTORIAL: the sub against a lone zigzagging freighter; turn, depth, speed, ping and fire each ticked off by its own key, in order; the last step is the freighter sunk",
+        set.you === "sub" && set.cls === "freighter" && set.helm === "zigzag" && set.escort === "none" && !t1.hidden && JSON.stringify(seen) === JSON.stringify(["turn", "depth", "speed", "ping", "fire", "sink"]) && sink.won && !sink.lost && /Turn: hold D or A|Turn: hold A or D/.test(t1.text) && A.errs.length === 0, JSON.stringify({ seen, set }));
+    // the same steps at the same times in its replay: the steps are read off the recorded looks
+    await A.pg.evaluate(() => window.__subShip.advance(500)); const url = await A.pg.evaluate(() => window.__subShip.replayUrl), live = (await tut(A.pg)).done; await A.pg.close();
+    const R = await newPage(url.replace(/^http:\/\/[^/]+/, `http://127.0.0.1:${srv.address().port}`).replace("#", "?pause=1#")); const early = await R.pg.evaluate(() => { const h = window.__subShip; h.at(0.5); return (h.tutor || { done: [] }).done.length; }); await R.pg.evaluate(() => { const h = window.__subShip; h.at(h.run.seconds); }); const replayed = (await tut(R.pg)).done; await R.pg.close();
+    ok("!! ITS REPLAY TICKS THE SAME STEPS, BY THE TIME SHOWN (read off the recorded keys, not the keyboard): none at the start, all of the live game's at the end", !!url && early === 0 && replayed.length >= 5 && JSON.stringify(replayed) === JSON.stringify(live) && R.errs.length === 0, JSON.stringify({ live, replayed, early }));
+    const F = await newPage(`${base}?play=sub&pause=1`), freeTut = await tut(F.pg); await F.pg.close();
+    ok("!! AND NO TUTORIAL ON ANY OTHER MISSION", freeTut.hidden === true);
+    // the scores: every best kept here, labelled, the campaign's stage; Escape closes it
+    const S = await newPage(`${base}?pause=1`);
+    await S.pg.evaluate(() => { localStorage.setItem("subShip.best.hunt.ship.hard", "0.75"); localStorage.setItem("subShip.best.freighter.sub.normal", "1.2"); localStorage.setItem("subShip.best.daily.2026-11-30", "0.5"); localStorage.setItem("subShip.campaign", "2"); localStorage.setItem("unrelated", "9"); });
+    await S.pg.click("#scoresBtn"); const sc = await S.pg.evaluate(() => { const el = document.getElementById("scores"); return { hidden: el.hidden, rows: el.dataset.rows, text: el.textContent }; });
+    await S.pg.keyboard.press("Escape"); const closed = await S.pg.evaluate(() => document.getElementById("scores").hidden);
+    await S.pg.evaluate(() => localStorage.clear()); await S.pg.close();
+    ok("!! THE SCORES: every best this browser keeps (and only those), by mission label, side and difficulty, today's challenges by day, the campaign's stage; Escape closes it",
+        !sc.hidden && sc.rows === "3" && /hunt the sub\s*ship\s*hard\s*0\.75/.test(sc.text) && /sink the freighter\s*sub\s*normal\s*1\.20/.test(sc.text) && /today's challenge, 2026-11-30/.test(sc.text) && /stage 3 of 6 \(break the screen\)/.test(sc.text) && !/9\.00/.test(sc.text) && closed && S.errs.length === 0, sc.text.replace(/\s+/g, " ").slice(0, 200));
+    // the touch controls: the ship's K-gun and charge depth on its own buttons, none of them the sub's; SLOW and FAST for both
+    const T = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1&touch=1`), shown = (pg) => pg.evaluate(() => [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden).map((b) => b.dataset.k).join(""));
+    const shipKeys = await shown(T.pg); await T.pg.evaluate(() => window.__subShip.advance(2));
+    const tap = async (k) => { const b = T.pg.locator(`#touch button[data-k="${k}"]`); await b.dispatchEvent("pointerdown"); await T.pg.evaluate(() => window.__subShip.advance(1)); await b.dispatchEvent("pointerup"); };
+    const v0 = await T.pg.evaluate(() => window.__subShip.live.want.shipSpeed); await tap("q"); const v1 = await T.pg.evaluate(() => window.__subShip.live.want.shipSpeed);
+    await tap("k"); const kg = await T.pg.evaluate(() => window.__subShip.run.events.filter((e) => e.type === "kgun").map((e) => e.side)); await T.pg.close();
+    const U = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1&touch=1`), subKeys = await shown(U.pg); await U.pg.close();
+    ok("!! TOUCH: the ship has SLOW, FAST, the charge depth and both K-guns on buttons (K-gun starboard throws to starboard, SLOW slows it); the sub has SLOW and FAST but none of the ship's",
+        ["q", "e", "r", "f", "j", "k", "h"].every((k) => shipKeys.includes(k)) && !shipKeys.includes("w") && v1 < v0 && JSON.stringify(kg) === "[1]" && ["q", "e", "w", "s"].every((k) => subKeys.includes(k)) && !["j", "k", "r", "f", "h"].some((k) => subKeys.includes(k)) && T.errs.length === 0 && U.errs.length === 0, JSON.stringify({ shipKeys, subKeys, v0, v1, kg }));
+});
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -489,3 +547,16 @@ process.exit(fails === 0 ? 0 : 1);
 //   - hard facing the default numbers.
 // The ghost row was tightened before the sweep: the game it raced scored 0, as a ghost that never ran would, so it now also wants the ghost's finished game to be the
 // recorded one (ticks, hit points, the sub's last position).
+// SABOTAGE LOG (2026-11-30, the tutorial, the scores, the touch controls; the K-gun on the AI hedgehog ships, the third co-training's sub): 10 mutants. ALL 10 RED:
+//   - the turn step ticked always;
+//   - the replay's steps read at its last look, not the time shown;
+//   - the tutorial on a corvette;
+//   - every stored key listed as a score;
+//   - Escape leaving the scores open;
+//   - the K-gun buttons shown to the sub;
+//   - hard without the K-gun;
+//   - the hedgehog screen without it;
+//   - the hand-picked hedgehog without it;
+//   - the trained sub not the co3 one.
+// The tutorial's replay row found a page bug before any mutant: a replay is stepped to its end at once, so the steps read off its last look were all or nothing; they
+// now follow the time shown.

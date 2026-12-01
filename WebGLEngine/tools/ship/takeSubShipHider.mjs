@@ -16,6 +16,9 @@
 //
 // FORECAST, for the record (from exploration seeds 2301-2332): credited -- about +0.38 (13 sinkings in 32 against 0 and 1).
 // REGISTERED 2026-11-30, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipHider-selfcheck.mjs.
+//
+// READ 2026-11-30 (tools/ship/takeSubShipHider.reading.json): CREDITED. Two less one +0.469, z 7.46 (station 1 z 5.23, station 2 z 5.23): the pair sank the hider 30 times
+//   in 64, one corvette never. The freighter was never lost in either arm (the hider does not attack). As forecast, and stronger. brain/shipHelm.mjs's notes say so.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

@@ -20,6 +20,15 @@
 //   the wary sub 0 under both, never sunk) -- the credited ship already sinks the screen raider 28 times in 32, so there is little left for the K-gun to do; B
 //   credited (the trained sub z 2.60, the screen raider z 1.95); C: none or one more sinking with it on.
 // REGISTERED 2026-11-30, BEFORE ANY PAIR OF ANY FIGHT WAS FLOWN. Held by tools/ship/takeSubShipKgun-selfcheck.mjs.
+//
+// READ 2026-11-30 (tools/ship/takeSubShipKgun.reading.json):
+//   A CREDITED: on less off +0.047, z 2.43. By sub: the trained sub z 1.81, the screen raider z 1.87, the wary sub z 0.00 (never sunk, either way). So the page's hard
+//     difficulty (as the sub) faces the credited ship with its K-gun on.
+//   B CREDITED: on less off +0.045, z 3.51. The trained sub z 2.36, the screen raider z 2.66, the wary sub z 0.00. So the page's hedgehog ships at the default numbers
+//     (picked by hand, and the hedgehog screen's corvettes) throw it.
+//   C (reported): the hider sunk 2 of 64 under the credited ship, with the K-gun off and with it on. It never comes within the throw's reach (see
+//     tools/ship/takeSubShipHider.mjs).
+//   Both as forecast, A at the borderline it was forecast at. brain/shipHelm.mjs's default stays OFF: every record and study before this flew without it.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

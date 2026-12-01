@@ -59,7 +59,8 @@ export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = nu
         if (!HELM.HELMS.includes(e.helm)) throw new Error(`subShipDuel.scenario: unknown escort helm "${e.helm}"`);
         const st0 = e.station || ESCORT_STATION, station = Object.freeze([st0[0], st0[1] * side]);
         const epos = [start[0] + f[0] * station[0] + right[0] * station[1], start[1] + f[1] * station[0] + right[1] * station[1]];
-        return Object.freeze({ cls: e.cls, helm: e.helm, station, pos: Object.freeze(epos), heading: laneHeading, speed: ship.speed });
+        // (2026-11-30) an escort's own helm settings, `opts` (e.g. { kgun: true }: tools/ship/takeSubShipKgun.mjs B), handed to its helm; none, the helm's defaults as before
+        return Object.freeze({ cls: e.cls, helm: e.helm, station, pos: Object.freeze(epos), heading: laneHeading, speed: ship.speed, ...(e.opts ? { opts: Object.freeze({ ...e.opts }) } : {}) });
     });
     const base = { seed, cls, helm, cpa: Math.abs(cpa), sub: Object.freeze({ depth: 30, heading: 0, speed: 2 }), ship, escort: made[0] };
     return Object.freeze(escorts && escorts.length ? { ...base, escorts: Object.freeze(made) } : base);
@@ -75,7 +76,7 @@ export function createDuel(side, sc, { seconds = SECONDS, dt = DT, model = duelM
     const mk = (k, id, role, cls, helmKind, spec, decide, station) => { const st = SH.createShip({ cls, pos: spec.pos, heading: spec.heading, speed: spec.speed });
         return { k, id, role, cls, helm: helmKind, C: SH.SHIP_CLASSES[cls], st, alive: true, cmd: { heading: st.heading, speed: st.speed }, decide, echoes: [], chargesLeft: CHARGES, cooldown: 0, dropped: 0, station, salvos: HH.HEDGEHOG.salvos, hhCooldown: 0, fired: 0, kguns: kgun.throws, kgCooldown: 0, thrown: 0 }; };
     const ships = [mk(0, SHIP_ID, "target", sc.cls, sc.helm, sc.ship, helm || HELM.makeHelm(sc.helm, { base: sc.ship.heading }), null)];
-    if (multi) (sc.escorts || [sc.escort]).forEach((e, k) => ships.push(mk(k + 1, SHIP_ID + 1 + k, "escort", e.cls, e.helm, e, (k === 0 && escortHelm) || HELM.makeHelm(e.helm, { base: e.heading, station: e.station }), e.station)));
+    if (multi) (sc.escorts || [sc.escort]).forEach((e, k) => ships.push(mk(k + 1, SHIP_ID + 1 + k, "escort", e.cls, e.helm, e, (k === 0 && escortHelm) || HELM.makeHelm(e.helm, { base: e.heading, station: e.station, ...(e.opts || {}) }), e.station)));
     const tgt = ships[0], ch = (k, c) => (k === 0 ? c : c + 1000 * k), tag = (sh, e) => (multi ? { ...e, ship: sh.id } : e);
     const torps = [], charges = [], bombs = []; let nextTorp = 1, flown = 0, nextCharge = 1, taken = 0, dropped = 0, nextSalvo = 1;
     const subPlat = () => K.platformOf(sub.state), att = () => S.attitude(sub.state);

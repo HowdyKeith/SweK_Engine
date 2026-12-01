@@ -31,6 +31,9 @@
      stage breaks a screen of two HEDGEHOG corvettes (&escort=screen-hh); ?mission=daily is today's challenge (one mission and seed a UTC day); a focused control keeps
      its own keys, Escape closes the end screen; a high-contrast mode (on by itself when the system asks for more contrast).
      Later on 2026-11-30: hard (as the sub) faces the credited hedgehog numbers (tools/ship/takeSubShipArmsRace4.mjs A); the ship's K-gun (J port, K starboard); ?play=both,
+     Later still: a TUTORIAL mission (the sub, step by step, each step ticked off by the player's own keys, in a replay too); a SCORES list (every best kept here,
+     and the campaign's stage); touch buttons for speed, the charge depth and the K-gun; EVERY AI HEDGEHOG SHIP THROWS THE K-GUN (tools/ship/takeSubShipKgun.mjs A and B);
+     the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A).
      two players at one keyboard; a replay link with &ghost=1 is RACED live against its recorded run, drawn as a ghost; settings: keys moved, reduced motion.
      ?cls=corvette&helm=hunter&seed=3 picks a duel; window.__subShip is the gate's handle (tools/ship/subShipView-selfcheck.mjs). -->
 <style>
@@ -52,6 +55,10 @@
   #log { position:absolute; right:12px; bottom:12px; max-width:min(360px, calc(100vw - 24px)); max-height:30vh; overflow:auto; font-size:12px; }
   #log div { color:var(--dim); } #log div.now { color:var(--ink); }
   #sonar { position:absolute; right:12px; top:140px; width:min(220px, 40vw); aspect-ratio:1; border-radius:50%; background:rgba(2,16,10,.85); border:1px solid #1f5a3a; }
+  #tutor { position:absolute; left:50%; top:96px; transform:translateX(-50%); width:min(460px, calc(100vw - 32px)); }
+  #tutor ol { margin:4px 0 0; padding-left:20px; } #tutor li.done { opacity:.55; text-decoration:line-through; } #tutor li.now { font-weight:bold; }
+  #scores { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
+  #scores table { width:100%; border-collapse:collapse; } #scores td, #scores th { padding:3px 4px; text-align:left; }
   #captions { position:absolute; left:50%; bottom:120px; transform:translateX(-50%); background:rgba(0,0,0,.7); color:#fff; padding:4px 10px; border-radius:6px; font-size:15px; max-width:calc(100vw - 32px); }
   #end { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); min-width:min(320px, calc(100vw - 32px)); text-align:center; font-size:15px; padding:16px 18px; }
   #settings { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
@@ -83,6 +90,7 @@
     <button id="share" hidden>share replay</button>
     <button id="contrast" aria-pressed="false">high contrast</button>
     <button id="settingsBtn" aria-haspopup="dialog">settings</button>
+    <button id="scoresBtn" aria-haspopup="dialog">scores</button>
     <span id="best"></span>
   </div>
   <div class="box">
@@ -98,7 +106,9 @@
 <div class="box" id="end" hidden role="dialog" aria-live="polite"></div>
 <div id="captions" aria-live="polite" hidden></div>
 <div class="box" id="settings" hidden role="dialog" aria-label="settings"></div>
-<div id="touch" hidden><button data-k="a">&#9664;</button><button data-k="w" data-for="sub">&#9650;</button><button data-k="s" data-for="sub">&#9660;</button><button data-k="d">&#9654;</button><button data-k=" ">FIRE</button><button data-k="h" data-for="ship">HH</button><button data-k="p">PING</button></div>
+<div class="box" id="scores" hidden role="dialog" aria-label="your best scores"></div>
+<div class="box" id="tutor" hidden aria-live="polite"></div>
+<div id="touch" hidden><button data-k="a">&#9664;</button><button data-k="w" data-for="sub">&#9650;</button><button data-k="s" data-for="sub">&#9660;</button><button data-k="d">&#9654;</button><button data-k=" ">FIRE</button><button data-k="h" data-for="ship">HH</button><button data-k="q">SLOW</button><button data-k="e">FAST</button><button data-k="p">PING</button><button data-k="r" data-for="ship">SET&#8593;</button><button data-k="f" data-for="ship">SET&#8595;</button><button data-k="j" data-for="ship">K&#9664;</button><button data-k="k" data-for="ship">K&#9654;</button></div>
 <script type="module">
 let THREE;
 try { THREE = await import("/vendor/three/three.module.js"); }
@@ -112,7 +122,7 @@ import * as AS from "/brain/autopilotSub.mjs";
 import { duelModel } from "/brain/subDuel.mjs";
 import { withChargeEvasion, makeWary } from "/brain/subChargeEvasion.mjs";
 import { makeRaider, makeScreenRaider } from "/brain/subConvoyAttack.mjs";
-import { makeTrainedSub } from "/brain/subShipTrainedSub.mjs";
+import { makeCo3Sub } from "/brain/subShipTrainedSub.mjs";   // 2026-11-30: the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A)
 import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
 import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
 import { createShipModels } from "/render/shipModels3d.mjs";
@@ -131,6 +141,7 @@ const SUBS = ["plain", "knuckle", "raider", "wary", "screen-raider", "trained"],
 // MISSIONS (2026-11-29): each a duel set up for the player and an objective judged at its end; the best score of each kept in this browser (localStorage, when it is there)
 const MISSIONS = Object.freeze({
     free: Object.freeze({ label: "free play", set: null }),
+    tutorial: Object.freeze({ label: "tutorial", set: { you: "sub", cls: "freighter", helm: "zigzag", escort: "none" }, goal: (r) => r.winner === "sub", text: "sink the freighter, step by step", tutor: true }),
     campaign: Object.freeze({ label: "campaign", set: null }),
     freighter: Object.freeze({ label: "sink the freighter", set: { you: "sub", cls: "freighter", helm: "zigzag", escort: "none" }, goal: (r) => r.winner === "sub", text: "sink the freighter" }),
     survive: Object.freeze({ label: "survive the hedgehog", set: { you: "sub", cls: "corvette", helm: "hedgehog", escort: "none" }, goal: (r) => r.subFate !== "sunk" && r.ticks * D.DT >= D.SECONDS - 1e-6, text: "be afloat at the end, under a hedgehog corvette" }),
@@ -138,7 +149,7 @@ const MISSIONS = Object.freeze({
     hedgehogScreen: Object.freeze({ label: "break the hedgehog screen", set: { you: "sub", cls: "freighter", helm: "zigzag", escort: "screen-hh" }, goal: (r) => r.winner === "sub", text: "sink the freighter through a screen of two hedgehog corvettes" }),
     daily: Object.freeze({ label: "today's challenge", set: null }),
     hunt: Object.freeze({ label: "hunt the sub", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "knuckle", escort: "none" }, goal: (r) => r.subFate === "sunk", text: "sink the knuckling sub" }),
-    huntTrained: Object.freeze({ label: "hunt the trained sub", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "trained", escort: "none" }, goal: (r) => r.subFate === "sunk", text: "sink the trained sub (the studies' strongest)" }),
+    huntTrained: Object.freeze({ label: "hunt the trained sub", set: { you: "ship", cls: "corvette", helm: "hedgehog", sub: "trained", escort: "none" }, goal: (r) => r.subFate === "sunk", text: "sink the trained sub (the third co-training's: it hides rather than attacks)" }),
 });
 const VIEWS = ["orbit", "periscope", "bridge"];
 // THE CAMPAIGN (2026-11-29): the missions in order, each harder; the stage reached kept in this browser. Its AI is the studies' strongest at each step (the hedgehog helm,
@@ -262,8 +273,9 @@ function makePlayers(rec, want, onObs) {
 /** The duel's sub side: the player's, or the AI's. */
 const sidesOf = (P, sc, ai) => ({ tactics: state.you === "sub" || state.you === "both" ? P.sub : ai(), pilot: AS.pilot() });
 /** The duel's ship helm: the player's; else, HARD AS THE SUB (2026-11-30), the hedgehog with the credited numbers (brain/shipHelm.mjs HEDGEHOG_CREDITED;
- *  tools/ship/takeSubShipArmsRace4.mjs A); else the scenario's own. */
-function helmOf(P, sc) { state.helmNumbers = state.you === "sub" && state.diff === "hard" && sc.helm === "hedgehog" ? HELM.HEDGEHOG_CREDITED : null;
+ *  tools/ship/takeSubShipArmsRace4.mjs A); else the scenario's own. And EVERY AI HEDGEHOG SHIP THROWS THE K-GUN (2026-11-30, tools/ship/takeSubShipKgun.mjs: credited
+ *  on the credited numbers, A, and on the default ones, B) -- the hard one, the hedgehog picked by hand, and (in runDuel) the hedgehog screen's corvettes. */
+function helmOf(P, sc) { state.helmNumbers = state.you === "sub" && state.diff === "hard" && sc.helm === "hedgehog" ? { ...HELM.HEDGEHOG_CREDITED, kgun: true } : sc.helm === "hedgehog" ? { kgun: true } : null;
     return state.you === "ship" || state.you === "both" ? { helm: P.ship } : state.helmNumbers ? { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...state.helmNumbers }) } : {}; }
 function startLive(sc, ai) {
     const want = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed };
@@ -282,6 +294,7 @@ function startLive(sc, ai) {
     const moved = CANON.some(([c]) => binding[c] !== c) ? " &nbsp;(some keys moved in the settings)" : "";
     state.t = 0; $("keys").hidden = false; $("keys").innerHTML = rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b> <button id="race">race this run</button>` : state.you === "both" ? `two players: ${KEYS_BOTH}` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}${moved}${live.ghost ? " &nbsp;<b>racing a ghost</b>" : ""}`;
     if ($("race")) $("race").onclick = () => { location.hash = location.hash.replace(/&?ghost=1/, "") + "&ghost=1"; location.reload(); };
+    drawTutor();
     $("share").hidden = true;
     $("log").innerHTML = "";
     if (rec.replay) {   // THE REPLAY PLAYER (2026-11-30): the recorded game stepped to its end at once, then played, paused and scrubbed like a watched duel -- with the
@@ -302,6 +315,7 @@ function advanceLive(seconds) {
     run.seconds = Math.max(0, (live.d.tick - 1) * D.DT); state.t = run.seconds;
     if (live.d.done && !run.r.winner) { run.r = live.d.result(); }
     if (live.d.done && !live.ended) { live.ended = true; showEnd(run.r); }
+    drawTutor();
     $("log").innerHTML = live.d.events.filter((e) => e.type !== "ping" && e.type !== "shipPing").slice(-12).map((e) => `<div class="now">${(e.tick * D.DT).toFixed(1)} s  ${describe(e)}</div>`).join("");
 }
 // ---- THE END OF A GAME: who won, from the player's side, its score, what was spent ----
@@ -353,6 +367,42 @@ function soundTo(tick) {
 function bestKey() { return state.daily ? `subShip.best.daily.${state.daily}` : `subShip.best.${state.mission}.${state.you}.${state.diff}`; }
 function readBest() { try { const v = localStorage.getItem(bestKey()); return v === null ? null : Number(v); } catch { return null; } }
 function writeBest(v) { try { localStorage.setItem(bestKey(), String(v)); } catch { /* no storage here: the best is not kept */ } }
+// ---- THE TUTORIAL (2026-11-30): as the sub against a zigzagging freighter, one step at a time -- each ticked off when the player's own looks show it done (the
+// recorded keys, so a replay of the tutorial ticks the same steps at the same times), the last when the freighter goes down ----
+const heldAt = (i) => (b) => (b >> i) & 1, pressedAt = (k) => (b) => (b >> (HELD_KEYS.length + PRESS_KEYS.indexOf(k))) & 1;
+const TUTOR_STEPS = Object.freeze([
+    { id: "turn", text: () => `Turn: hold <b>${keyName(binding.a)}</b> or <b>${keyName(binding.d)}</b>`, done: (bits) => bits.some((b) => heldAt(0)(b) || heldAt(1)(b)) },
+    { id: "depth", text: () => `Dive or rise: <b>${keyName(binding.s)}</b> deeper, <b>${keyName(binding.w)}</b> shallower`, done: (bits) => bits.some((b) => heldAt(2)(b) || heldAt(3)(b)) },
+    { id: "speed", text: () => `Speed: <b>${keyName(binding.q)}</b> slower, <b>${keyName(binding.e)}</b> faster -- slow is quiet`, done: (bits) => bits.some((b) => heldAt(4)(b) || heldAt(5)(b)) },
+    { id: "ping", text: () => `Listen: the green lines on your sonar are ships you hear. <b>${keyName(binding.p)}</b> pings for a range (and tells them where you are)`, done: (bits) => bits.some(pressedAt("p")) },
+    { id: "fire", text: () => `Fire: turn your bow onto the green line and press <b>${keyName(binding[" "])}</b>`, done: (bits) => bits.some(pressedAt(" ")) },
+    { id: "sink", text: () => "Sink the freighter", done: (bits, r) => !!r && r.winner === "sub" }]);
+/** The tutorial's steps done so far, from the looks taken: { done: [ids], now: id or null }. */
+function tutorOf(bits, r) { const done = TUTOR_STEPS.filter((st) => st.done(bits, r)).map((st) => st.id); return { done, now: (TUTOR_STEPS.find((st) => !done.includes(st.id)) || {}).id || null }; }
+function drawTutor() {
+    const el = $("tutor"); if (!live || !MISSIONS[state.mission].tutor) { el.hidden = true; return; }
+    // a replay is stepped to its end at once and then scrubbed: its steps are the looks taken by the time shown (each look's trace row is in run.obsLog)
+    let bits, r = null;
+    if (run.replay) { const L = run.obsLog || [], i = rowAt(state.t).i; let lo = 0, hi = L.length; while (lo < hi) { const m = (lo + hi) >> 1; if (L[m][0] <= i) lo = m + 1; else hi = m; } bits = live.rec.replay.slice(0, lo); r = state.t >= run.seconds - 1e-6 ? run.r : null; }
+    else { bits = live.rec.bits; r = live.d.done ? run.r : null; }
+    const t = tutorOf(bits, r); live.tutor = t;
+    el.hidden = false; el.dataset.now = t.now || "done";
+    el.innerHTML = `<b>Tutorial</b><ol>${TUTOR_STEPS.map((st) => `<li class="${t.done.includes(st.id) ? "done" : st.id === t.now ? "now" : ""}">${st.text()}</li>`).join("")}</ol>${t.now ? "" : "<div><b>Done.</b> The campaign is next: pick it under mission.</div>"}`;
+}
+// ---- THE SCORES (2026-11-30): every best this browser keeps, by mission, side and difficulty (and each day's challenge), and how far the campaign has got ----
+function bestList() {
+    const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith("subShip.best.")) continue; const v = Number(localStorage.getItem(k)), parts = k.slice(13).split(".");
+        out.push(parts[0] === "daily" ? { mission: `today's challenge, ${parts.slice(1).join(".")}`, you: "", diff: "", score: v, key: k } : { mission: (MISSIONS[parts[0]] || { label: parts[0] }).label, you: parts[1] || "", diff: parts[2] || "", score: v, key: k }); } } catch { /* no storage: nothing kept */ }
+    return out.sort((a, b) => a.mission.localeCompare(b.mission) || a.you.localeCompare(b.you) || a.diff.localeCompare(b.diff));
+}
+function drawScores() {
+    const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
+    el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
+        ${L.length ? `<table><tr><th>mission</th><th>as</th><th>difficulty</th><th>best</th></tr>${L.map((x) => `<tr><td>${x.mission}</td><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
+        <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
+    el.dataset.rows = String(L.length);
+    $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
+}
 function showBest() { const b = readBest(); $("best").textContent = state.you === "watch" ? "" : b === null ? "no best yet" : `best ${b.toFixed(2)}`; }
 /** In a replay, the player's observation at time t: the last look at or before t's trace row. */
 function obsAt(t) { const L = run.obsLog, i = rowAt(t).i; let lo = 0, hi = L.length - 1, best = null; while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m][0] <= i) { best = L[m][1]; lo = m + 1; } else hi = m - 1; } return best; }
@@ -379,15 +429,15 @@ function startCampaign() {
     state.mission = name; $("mission").value = "campaign"; runDuel(); showBest();
 }
 function runDuel() {
-    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st })) } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
-    const ai = () => (state.sub === "trained" ? makeTrainedSub() : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
+    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
+    const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     if (shipMesh) scene.remove(shipMesh); for (const m of escortMeshes) scene.remove(m); escortMeshes = []; escortMesh = null;
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
     for (const e of sc.escorts || (sc.escort ? [sc.escort] : [])) { const m = models.shipForClass(e.cls); scene.add(m); escortMeshes.push(m); } escortMesh = escortMeshes[0] || null;
     if (lighting) scene.traverse((o) => { if (o.isMesh && o.material && !o.material.userData.clPatched && (o.material.isMeshStandardMaterial || o.material.isMeshPhongMaterial || o.material.isMeshLambertMaterial)) { lighting.patch(o.material); o.material.userData.clPatched = true; } });
     if (state.you !== "watch") return startLive(sc, ai);
-    live = null; $("keys").hidden = true; $("sonar").hidden = true; $("end").hidden = true; $("touch").hidden = true;
-    const r = D.duel({ tactics: ai(), pilot: AS.pilot() }, sc, { trace });
+    live = null; $("keys").hidden = true; $("sonar").hidden = true; $("end").hidden = true; $("touch").hidden = true; $("tutor").hidden = true;
+    const r = D.duel({ tactics: ai(), pilot: AS.pilot() }, sc, { trace, ...helmOf(null, sc) });
     run = { sc, r, trace, seconds: r.ticks * D.DT, events: r.events };
     state.t = 0; $("scrub").value = 0;
     $("log").innerHTML = r.events.filter((e) => e.type !== "ping" && e.type !== "shipPing").map((e) => `<div data-t="${(e.tick * D.DT).toFixed(1)}">${(e.tick * D.DT).toFixed(1)} s  ${describe(e)}</div>`).join("") || "<div>nothing happened</div>";
@@ -409,6 +459,7 @@ const toScene = (x, y, depth) => new THREE.Vector3(x, -depth, y);
 
 // ---- one frame of the replay at time t ----
 function show(t) {
+    if (run && run.replay) drawTutor();   // the tutorial's steps follow a replay's scrub (2026-11-30)
     const { i, row } = rowAt(t), tick = row.tick, C = SH.SHIP_CLASSES[state.cls];
     const sp = toScene(row.sub.x, row.sub.y, row.sub.depth); subMesh.position.copy(sp); subMesh.rotation.set(0, row.sub.heading, 0); subMesh.visible = row.sub.alive || tick === run.trace[run.trace.length - 1].tick;
     shipMesh.position.set(row.ship.x, sea.heightAt(row.ship.x, row.ship.y, t) * 0.5, row.ship.y); shipMesh.rotation.set(0, row.ship.heading, 0);
@@ -510,6 +561,8 @@ function drawSettings() {
 }
 $("settingsBtn").addEventListener("click", () => { const el = $("settings"); el.hidden = !el.hidden; drawSettings(); if (!el.hidden) $("calmBox").focus(); });
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && rebinding === null && !$("settings").hidden) { $("settings").hidden = true; } });
+$("scoresBtn").addEventListener("click", () => { const el = $("scores"); el.hidden = !el.hidden; drawScores(); if (!el.hidden) $("scoresClose").focus(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("scores").hidden) { $("scores").hidden = true; } });
 $("captionsBtn").addEventListener("click", () => { captions.on = !captions.on; $("captionsBtn").textContent = captions.on ? "captions on" : "captions off"; $("captionsBtn").setAttribute("aria-pressed", String(captions.on)); if (!captions.on) $("captions").hidden = true; });
 $("share").addEventListener("click", async () => { try { await navigator.clipboard.writeText(state.replayUrl); $("share").textContent = "link copied"; } catch { prompt("the replay's link", state.replayUrl); } });
 $("mute").addEventListener("click", () => { sound.on = !sound.on; $("mute").textContent = sound.on ? "sound on" : "sound off"; $("mute").setAttribute("aria-pressed", String(!sound.on)); if (sound.on && sound.ctx) sound.ctx.resume(); });
@@ -532,7 +585,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */

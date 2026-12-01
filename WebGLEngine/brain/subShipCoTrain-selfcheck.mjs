@@ -21,7 +21,7 @@ import * as AS from "./autopilotSub.mjs";
 import * as HELM from "./shipHelm.mjs";
 import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as ST from "./subShipTrainer.mjs";
-import { makeSub, TRAINED_THETA, BOUNDS as SUB_BOUNDS, NAMES as SUB_NAMES } from "./subShipTrainedSub.mjs";
+import { makeSub, TRAINED_THETA, CO3_THETA, BOUNDS as SUB_BOUNDS, NAMES as SUB_NAMES } from "./subShipTrainedSub.mjs";
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 console.log("subShipCoTrain-selfcheck -- the hedgehog ship trained, and the sub and the ship trained in turn\n");
@@ -60,6 +60,11 @@ console.log("3. THE SEEDS");
         new Set(all).size === all.length && C.CO3_TRAIN[0] === 2401 && C.CO3_HOLDOUT.length === 48 && C.CO4_TRAIN[0] === 2601 && C.CO4_HOLDOUT.length === 48 && all.every((s) => !sub.has(s) && !flown.some(([a, b]) => s >= a && s <= b)) && C.TRAIN[0] === 1301 && C.CO_HOLDOUT.at(-1) === 1624);
 }
 
+{
+    // (2026-11-30) the page's "trained" sub is the third co-training's last (tools/ship/takeSubShipArmsRace5.mjs A, credited): the constant is the record's
+    const f = path.join(here, "subShipCoTrained3.json"), rec = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
+    ok("!! CO3_THETA (brain/subShipTrainedSub.mjs) IS THE THIRD CO-TRAINING'S LAST SUB", !!rec && JSON.stringify(CO3_THETA) === JSON.stringify(rec.pairs.at(-1).sub));
+}
 console.log("3b. THE K-GUN'S NUMBERS (the fourth co-training)");
 {
     const plain = C.clampShip({ ...C.SHIP_DEFAULT, kgWindow: 99 }), kg = C.clampShip({ ...C.SHIP_DEFAULT, kgun: true, kgWindow: 99, kgAlong: 1 }), sc = 2313;
@@ -106,13 +111,13 @@ console.log("5. THE RECORDS");
         ok("!! THE TRAINED SHIP: in bounds, its training climbing, and its held-out reading what shipHoldout() recomputes", inB(rec.theta) && rec.history.every((x, i) => i === 0 || x >= rec.history[i - 1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9,
             `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${h.lead.z.toFixed(2)}`);
     }
-    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"]]) {
+    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"], ["subShipCoTrained4.json", "co4"]]) {
     const g = path.join(here, file);
     if (!fs.existsSync(g)) ok(`....  not co-trained yet: node brain/subShipCoTrain.mjs ${mode} --out brain/${file}`, true);
     else {
         const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds });
         console.log(`  (${file})`);
-        ok("!! THE CO-TRAINING: its mode as recorded (co2 and co3 pooled, each on its own seeds; co3's sub given its 60 steps); round 0 is the trained sub and the default ship; every round's pair in bounds", rec.tool.endsWith(mode) && (mode !== "co") === !!rec.pool && (mode === "co3" ? hs[0] === C.CO3_HOLDOUT[0] && rec.train[0] === C.CO3_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.iterations === 25 : mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
+        ok("!! THE CO-TRAINING: its mode as recorded (co2, co3 and co4 pooled, each on its own seeds; co3's and co4's sub given its 60 steps; co4's every ship with its K-gun); round 0 is the trained sub and the default ship; every round's pair in bounds", rec.tool.endsWith(mode) && (mode !== "co") === !!rec.pool && (mode === "co4" ? hs[0] === C.CO4_HOLDOUT[0] && rec.train[0] === C.CO4_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.kgun === true && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co3" ? hs[0] === C.CO3_HOLDOUT[0] && rec.train[0] === C.CO3_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.iterations === 25 : mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && (mode === "co4") === (rec.pairs[0].ship.kgun === true) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
         ok("!! ITS CROSS TABLE IS WHAT crossTable() RECOMPUTES (every round's sub against every round's ship, held out)", t.every((row, i) => row.every((v, j) => Math.abs(v - rec.table[i][j]) < 1e-12)), t.map((r) => r.map((v) => v.toFixed(3)).join(" ")).join(" | "));
     }
     }
@@ -144,3 +149,7 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the sub given the ship's 25 steps;
 //   - co3's held-out seeds on co2's;
 //   - co3's training seeds on its held-out ones.
+// SABOTAGE LOG (2026-11-30, the K-gun's numbers and the fourth co-training): 3 mutants, all RED at first:
+//   - a theta's kgun dropped by the clamp;
+//   - coTrain({ kgun }) starting without it;
+//   - co4's held-out seeds on co3's.

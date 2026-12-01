@@ -34,6 +34,11 @@
 //             charges went off a median 50 m from the hider (none within the 25 m blast) -- it turns too much in 12 s -- at every range tried (40-160 m). Against the boats
 //             that attack it helps: at 60 m the trained sub 0.328 -> 0.416, the screen raider 0.469 -> 0.665 (sunk 10 -> 13 of 32); the knuckle unchanged. So it stays,
 //             off by default (nothing measured before changes), and the player's ship has it (K)
+//             REGISTERED (tools/ship/takeSubShipKgun.mjs, read 2026-11-30): on against off CREDITED on the credited numbers (z 2.43) and on the default ones (z 3.51).
+//             The default here STAYS OFF (every record and study before flew without it); sub-vs-ship3d.html's AI hedgehog ships turn it on.
+//             THE HIDER, ANSWERED (2026-11-30): under the credited numbers it is not inside the turning circle at all but 200-500 m off -- the K-gun never throws at it.
+//             What sinks it is TWO hedgehog corvettes together: a freighter's screen of two sank it 30 times in 64, one corvette at either station never
+//             (tools/ship/takeSubShipHider.mjs, registered, z 7.46). One ship cannot catch it; a pair can.
 //   hunter    (2026-11-28: "depth charges for the ship") evade's torpedo rule first; otherwise, a fresh ECHO gives a DATUM -- the sub's position and depth from the echo's
 //             bearing, elevation and range -- and it runs over the datum at full speed, pinging every `pingEvery` s to refresh it, rolling a charge set to the datum's depth
 //             whenever it is within `dropRadius` of it and a charge is ready (a pattern along its track); with only a passive contact it turns onto the bearing at cruise and
