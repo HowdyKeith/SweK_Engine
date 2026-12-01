@@ -27,6 +27,11 @@
 //  23  PART 77       edgeInDisc and lc4Gain on fixtures; placeLc4 on the committed data; the population, its scale and its delayed term; lc4Of with Ache's own term IS the default; the readings; --lc4
 //  24  PART 81       discFrameAt IS discFrame at one degree; subLattice; runLoomFine on a pixel-doubled frame IS runLoom; the reading's edges; the command's --fine
 //  25  PART 82       mulberry32; splitCounts keeps every count; pearson and Spearman-Brown; reliability; both readings' edges; the command's --split-half
+//  26  PART 85       the readings' edges; the command's --gf --per-cell, its write held by its own block's source
+// 2026-12-01 -- PART 85 (section 26): 10 mutants, every one red by name (first pass): H1 the fly at 47.3 3 | H2 the band's edge out 1 | H3 one position enough 1 | H4 the measured variant 1 |
+//   H5 the scale at r/v 80 1 | H6 no delay 1 | H7 every position centred 1 | H8 the fly's rows at the centre 1 | H9 the size reading on the centre 1 | H10 --lc4 not refused 1. Part 85's block
+//   repeats Part 76's and Part 82's lines: P12, P14 (Part 76) and S14 (Part 82) were re-anchored to their own lines (each red), and Part 76's rows now read Part 76's block alone (Part 77's
+//   had come to sit inside its slice). Parts 69, 73, 75, 77 and 81's sets re-run on this code: every one red.
 // 2026-12-01 -- PARTS 81 AND 82 (sections 24 and 25): 29 mutants, every one red by name: F1 one degree a pixel 2 | F2 an offset twice 1 | F3 the radius not scaled 1 | F4 i and j swapped 1 | F5 one
 //   lattice only 1 | F6 summed, not averaged 1 | F7 dv from dh 1 | F8 the half 0.6 2 | F9 the floor 0.75 2 | F10 the coarse lattice 1 | F11 the per-arm spread read 1 | F12 the coarse check the
 //   fine 1 | F13 cellOf ignored on the fine lattice 1 | F14 a missing cell not refused on the fine lattice 1 | S1 seed 83 2 | S2 the generator's constant 1 | S3 not half 1 | S4 zero parts
@@ -633,7 +638,7 @@ console.log("\n22. PART 76: EACH CELL ITS OWN MEASURED SUB-FIELDS");
         && P.readPerCellFly76({ a: -1, thetaStar: 41.3 }) === "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" && P.readPerCellFly76({ a: -1, thetaStar: 51.3 }) === "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" && P.readPerCellFly76({ a: -1, thetaStar: 41.29 }) === "IT DOES NOT"
         && /^IT DOES NOT/.test(P.readPerCell76({ a: 1, thetaStar: null }, 40.5)) && /^IT DOES NOT/.test(P.readPerCellAche76({ a: 1, thetaStar: null }, 40.5)) && /^IT DOES NOT/.test(P.readPerCellFly76({ a: 1, thetaStar: null })));
     const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationPerCellRun.json"));
-    const blk = src.slice(src.indexOf("// PART 76 (registered first)"), src.indexOf('if (cli.flags.has("--lopsided") && cli.flags.has("--gf") && cli.flags.has("--ache") && !cli.flags.has("--calibrated")) {   // PART 73'));
+    const blk = src.slice(src.indexOf("// PART 76 (registered first)"), src.indexOf('if (cli.flags.has("--lc4")) {   // PART 77'));   // Part 76's own block (Part 77's now follows it)
     const dry = run("--calibrated", "--per-cell"), lone = run("--per-cell"), wW = run("--calibrated", "--per-cell", "--where"), wGf = run("--calibrated", "--per-cell", "--gf"), wLop = run("--calibrated", "--per-cell", "--lopsided"), rd = run("--calibrated", "--per-cell", "--read");
     ok("!! --calibrated --per-cell: the dry run names brain/lplc2PopulationPerCellRun.json and Part 76; --per-cell alone, with --gf or with --lopsided refused by its block, with --where by --where's", dry.status === 0 && /lplc2PopulationPerCellRun\.json/.test(dry.stdout) && /once: Part 76 is registered/.test(dry.stdout)
         && [lone, wGf, wLop].every((r) => r.status === 2 && /--per-cell goes with --calibrated alone/.test(r.stderr)) && wW.status === 2 && /--where goes with --calibrated alone/.test(wW.stderr));   // --where's block comes first and refuses the pair
@@ -748,6 +753,28 @@ console.log("\n25. PART 82: HOW MUCH OF THE PER-CELL VARIATION IS SAMPLING (A SP
         && /placed = P\.placeCellsCalibrated\(cal\), byId/.test(blk) && /P\.perCellArms\(h\[side\], geo\.model\.perLayer, "rule"\)/.test(blk) && /P\.runLoom\(rv, placed\.cells, \{ cellOf: \(c\) => built\.get\(c\.bodyId\) \}\)/.test(blk)
         && /\.runs\.find\(\(q\) => q\.position === "centred" && q\.variant === "rule"\)\.peaks\)\.thetaStar/.test(blk) && /where = JSON\.parse\(fs\.readFileSync\(ref75, "utf8"\)\)\.positions\.map\(\(q\) => fitOf\(q\.iso\)\.thetaStar\), jitter = Math\.max\(\.\.\.where\) - Math\.min\(\.\.\.where\)/.test(blk)
         && /ref76 = path\.join\(ENG, "brain", "lplc2PopulationPerCellRun\.json"\), ref75 = path\.join\(ENG, "brain", "lplc2PopulationWhereCheck\.json"\)/.test(blk) && /P\.readNoise82\(fA, fB, full, jitter\)/.test(blk));
+}
+console.log("\n26. PART 85: THE PER-CELL POPULATION THROUGH THE GIANT FIBER");
+{
+    ok("!! the readings' numbers as registered: the fly's 46.3 within 5", P.GFPC85.fly === 46.3 && P.GFPC85.near === 5 && Object.isFrozen(P.GFPC85));
+    const fit = (t) => ({ a: -1, thetaStar: t }), msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! the fly's-size reading at its edges: 41.3 and 51.3 BEHAVE AT THE FLY'S SIZE, 41.29 and 51.31 DO NOT; no theta* does not", P.readFlySize85(fit(41.3)) === "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE" && P.readFlySize85(fit(51.3)) === "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE"
+        && P.readFlySize85(fit(41.29)) === "IT DOES NOT" && P.readFlySize85(fit(51.31)) === "IT DOES NOT" && /^IT DOES NOT/.test(P.readFlySize85({ a: 1, thetaStar: null })));
+    ok("!! across positions: all five within 5 HOLDS; one outside, or one without theta*, DOES NOT; five required", P.readAcross85([44, 45, 46, 47, 51.3].map(fit)) === "IT HOLDS ACROSS POSITIONS" && P.readAcross85([44, 45, 46, 47, 51.4].map(fit)) === "IT DOES NOT"
+        && P.readAcross85([44, 45, 46, 47, null].map((t) => (t === null ? { a: 1, thetaStar: null } : fit(t)))) === "IT DOES NOT" && /five positions/.test(msg(() => P.readAcross85([fit(46)]))));
+    const cmd = path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { encoding: "utf8" }), has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfPerCell.json"));
+    const blk = src.slice(src.indexOf("// PART 85 (registered first)"), src.indexOf('if (cli.flags.has("--fine")) {   // PART 81'));
+    const dry = run("--gf", "--per-cell"), wA = run("--gf", "--per-cell", "--ache"), wL = run("--gf", "--per-cell", "--lc4"), wC = run("--gf", "--per-cell", "--calibrated"), lone = run("--per-cell"), rd = run("--gf", "--per-cell", "--read");
+    ok("!! --gf --per-cell: the dry run names brain/lplc2PopulationGfPerCell.json, the five positions, the 19 ms delay and Part 85; with --ache or --lc4 refused by its block; with --calibrated, or --per-cell alone, by Part 76's",
+        dry.status === 0 && /lplc2PopulationGfPerCell\.json/.test(dry.stdout) && /Part 75's 5 positions/.test(dry.stdout) && /19 ms delay/.test(dry.stdout) && /once: Part 85 is registered/.test(dry.stdout)
+        && [wA, wL].every((r) => r.status === 2 && /--gf --per-cell goes alone/.test(r.stderr)) && [wC, lone].every((r) => r.status === 2 && /--per-cell goes with --calibrated alone/.test(r.stderr)));
+    ok(has ? "!! --gf --per-cell --read prints the five readings" : "!! --gf --per-cell --read before the run is refused", has ? rd.status === 0 && /READING \(against the fly, at Ache's position\)/.test(rd.stdout) && /READING \(the fly's size, at Ache's position\)/.test(rd.stdout) && /READING \(across positions\)/.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write and the read (this block's own source): each counted cell its own arms (Part 70's rule) and Part 68's field; Part 75's positions; one scale per position from its own r/v 40 ms peak; Part 59's delay; the ends against Part 76's runs; the fly's rows at fraction 1",
+        blk.length > 0 && /P\.cellOptionsWith\(\{ arms: P\.perCellArms\(g, geo\.model\.perLayer, "rule"\)\.arms, field \}\)/.test(blk) && /field = P\.builtCellValues\(geo, JSON\.parse\(fs\.readFileSync\(terIn, "utf8"\)\)\)\.field/.test(blk)
+        && /from = cal\.population\.centre, to = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, positions = \[\];\n    for \(const f of P\.WHERE75\.fractions\) \{\n        const loom = P\.slerpDir\(from, to, f\), placed = P\.placeCellsCalibrated\(cal, \{ centre: loom \}\)/.test(blk)
+        && /const r = P\.runLoom\(rv, placed\.cells, \{ cellOf \}\)/.test(blk) && /const scale = P\.gfScale\(population\.find\(\(p\) => p\.rv === 0\.04\)\.height\), rows = population\.map\(\(p\) => \{ const g = P\.gfWithPopulation\(p\.rv, p\.trace, scale, \{ delay: P\.DELAY59 \}\)/.test(blk)
+        && /centred: P\.sameFrames\(run\.positions\.find\(\(q\) => q\.f === 0\)\.population, r76\.runs\.find\(\(q\) => q\.position === "centred" && q\.variant === "rule"\)\.peaks\)/.test(blk)
+        && /at = run\.positions\.find\(\(q\) => q\.f === 1\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk) && /P\.readFlySize85\(cps\[run\.positions\.indexOf\(at\)\]\)/.test(blk) && /P\.readAcross85\(cps\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

@@ -560,3 +560,14 @@ export function readNoise82(fitA, fitB, full, jitter) {
     if (!(fitA.a < 0) || !(fitB.a < 0) || fitA.thetaStar === null || fitB.thetaStar === null) return "IT DOES NOT (no theta*)";
     return fitA.thetaStar - full > jitter && fitB.thetaStar - full > jitter ? "SAMPLING NOISE LIFTS THE SIZE" : "IT DOES NOT";
 }
+
+// ==== PART 85 (registered first): the per-cell population through the Giant Fiber at Part 75's five positions ====
+export const GFPC85 = Object.freeze({ fly: 46.3, near: 5 });
+export function readFlySize85(fit, g = GFPC85) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE" : "IT DOES NOT";
+}
+export function readAcross85(fits, g = GFPC85) {
+    if (fits.length !== 5) throw new Error("lplc2Population.readAcross85: five positions");
+    return fits.every((f) => f.a < 0 && f.thetaStar !== null && Math.abs(f.thetaStar - g.fly) <= g.near + 1e-12) ? "IT HOLDS ACROSS POSITIONS" : "IT DOES NOT";
+}
