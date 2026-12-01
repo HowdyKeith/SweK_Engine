@@ -1,0 +1,122 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 96",
+ "citation": "von Reyn, Nern, Williamson, Breads, Wu, Namiki and Card 2017, Neuron 94:1190-1204, doi 10.1016/j.neuron.2017.05.036, Figure 7F (the LC4 component's sigmoid fit, black) and equation 7 (STAR Methods)",
+ "licence": "copyright 2017 Elsevier Inc.; not open access; read from Keith's copy outside this repository; only numbers read off the figure are kept here",
+ "pdfSha256": "381969e2e1d53df699f0e84f9259a83a6136c430b64d9a6e921d18769da6e438",
+ "page": 10,
+ "equation": "Vm = C11 + C12 / (1 + exp(C14 (dtheta/dt - C13))), dtheta/dt in degrees/s, Vm in mV (linear in dtheta/dt, as written)",
+ "frame": {
+  "x_log10_per_pt": 0.025784,
+  "x_fit_max_residual_decades": 3e-05,
+  "y_mV_per_pt": -0.039204,
+  "y_fit_max_residual_mV": 0.000414,
+  "axes_corner_pt": [
+   255.45,
+   663.06
+  ]
+ },
+ "curve": {
+  "pieces": 5,
+  "points": 104,
+  "plateauMV": 1.8951
+ },
+ "fit": {
+  "C11": -0.6443314804522862,
+  "C12": 2.5389210084799374,
+  "C13": 490.0044227932356,
+  "C14": -0.0028497056273411544,
+  "maxResidualMV": 0.023615487465404206,
+  "rmsResidualMV": 0.003842599443692932,
+  "riseFrom10To90": [
+   -281.0312084857341,
+   1261.0400540722053
+  ]
+ },
+ "check": [
+  {
+   "dthetaDegPerS": 295.68,
+   "mV": 0.306
+  },
+  {
+   "dthetaDegPerS": 342.99,
+   "mV": 0.3603
+  },
+  {
+   "dthetaDegPerS": 397.87,
+   "mV": 0.4569
+  },
+  {
+   "dthetaDegPerS": 461.53,
+   "mV": 0.5729
+  },
+  {
+   "dthetaDegPerS": 535.37,
+   "mV": 0.7086
+  },
+  {
+   "dthetaDegPerS": 621.04,
+   "mV": 0.8629
+  },
+  {
+   "dthetaDegPerS": 720.4,
+   "mV": 1.0277
+  },
+  {
+   "dthetaDegPerS": 835.67,
+   "mV": 1.2039
+  },
+  {
+   "dthetaDegPerS": 969.38,
+   "mV": 1.3796
+  },
+  {
+   "dthetaDegPerS": 1124.48,
+   "mV": 1.5366
+  },
+  {
+   "dthetaDegPerS": 1304.4,
+   "mV": 1.6669
+  },
+  {
+   "dthetaDegPerS": 1513.11,
+   "mV": 1.7636
+  },
+  {
+   "dthetaDegPerS": 1755.21,
+   "mV": 1.8272
+  },
+  {
+   "dthetaDegPerS": 2036.04,
+   "mV": 1.8639
+  },
+  {
+   "dthetaDegPerS": 2361.82,
+   "mV": 1.8833
+  },
+  {
+   "dthetaDegPerS": 2739.71,
+   "mV": 1.891
+  },
+  {
+   "dthetaDegPerS": 3273.82,
+   "mV": 1.8937
+  },
+  {
+   "dthetaDegPerS": 5754.38,
+   "mV": 1.8951
+  },
+  {
+   "dthetaDegPerS": 6675.1,
+   "mV": 1.8951
+  },
+  {
+   "dthetaDegPerS": 7743.13,
+   "mV": 1.8951
+  },
+  {
+   "dthetaDegPerS": 8982.04,
+   "mV": 1.8951
+  }
+ ]
+}
