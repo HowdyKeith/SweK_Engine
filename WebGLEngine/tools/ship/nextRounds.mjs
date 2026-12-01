@@ -3096,6 +3096,13 @@ export const NEXT_ROUNDS = [
         why: "It tests whether the medians stand for the cells.",
     },
     {
+        id: "fly-lc4-population-gf",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 77), not yet run",
+        what: "Every coupling so far (Parts 58, 60, 71, 74) holds the fastest loom's Giant Fiber peak at +7.7 ms against the fly's -2.0: the LPLC2 population is weak at r/v 10, so Ache's LC4 term (one number for the eye) sets it.",
+        how: "As registered in Part 77: the right LC4 cells at their calibrated lobula directions about Ache's loom, each a disc of radius sqrt 2 x lobula RMS x local degrees per column, responding dtheta/dt x the edge length inside it; scaled to Ache's LC4 term at r/v 40; coupled with Part 73's LPLC2 traces. Readings Part 57's three and the fastest loom within its margin. `tools/ship/takeLplc2Population.mjs --gf --ache --lc4 [--write | --read]`.",
+        why: "It tests whether LC4's placement on the eye, not modelled before, moves the peak no LPLC2 change has moved.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

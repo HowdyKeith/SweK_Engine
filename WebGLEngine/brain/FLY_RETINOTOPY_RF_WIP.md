@@ -2856,3 +2856,69 @@ Keith, 2026-12-01: "lets do all 3". Parts 70 to 74 gave every cell the populatio
 - The fly's 46.3 was found after a read (Part 58).
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --per-cell [--write | --read]` writes `brain/lplc2PopulationPerCellRun.json` once, committed unread, then read once.
+
+## Part 77. A CONNECTOME-PLACED LC4 POPULATION IN PLACE OF ACHE'S LC4 TERM, REGISTERED (2026-12-01; before its code and before any run; written while Parts 75 and 76 were running, before either result existed)
+
+Keith, 2026-12-01: "lets do all 3". In every coupling so far (Parts 58, 60, 71 and 74), the fastest loom's Giant Fiber peak sits at +7.7 ms, against the fly's -2.0. Ache's LC4 term is C1 x dtheta/dt(t - 19 ms), one number for the whole eye. This round puts in its place the right LC4 cells where the connectome puts them, each with its measured receptive field.
+
+**READ FOR THIS ROUND (2026-12-01):**
+- **Wu et al. 2016** (eLife 5:e21022, PMC5293491, CC BY), read in full from PubMed Central. LC4's anatomy: of the LC types, only LC4 has processes in lobula layer Lo1, and LC4 has none in Lo5. Its physiology was then unknown: "It is, however, currently not known whether LPLC1, LPLC2, LC4 and LC15 are indeed sensitive to looming stimuli". **No receptive-field size or tuning for LC4 is given there.**
+- **Ache et al. 2019** (Keith's PDFs, CC BY), on LC4:
+  - "LC4 input to the GF is directly proportional to the angular velocity of the looming stimulus": the LPLC2-silenced response is fitted through the origin (Figure 3B, R^2 = 0.66 pooled).
+  - **Per r/v, that fit is poorest at the fastest loom** (Figure 3B: r/v 10 R^2 = 0.23; 20, 0.77; 40, 0.91; 80, 0.86).
+  - It also says "Our previous analysis suggested that LC4 input to the GF encodes looming angular velocity as a high-pass filter".
+- **von Reyn et al. 2017** (Neuron, PMID 28641115) is not in PubMed Central and was not read.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 76, in particular Part 74's coupled peaks (+7.7, -26.6, -84.2, -199.4 ms);
+- the 55 right LC4 cells in Part 1's data (each with its lobula centroid and RMS footprint, in lattice units);
+- their calibrated directions in Part 48's run (52 inside the map), with the local degrees per column;
+- the receptive-field radii the rule below gives: median 20.2 degrees, 13.3 to 45.8 over the 52.
+- **Not seen:** any LC4 population run or coupling; Parts 75 and 76's results.
+
+**WHY THE FASTEST LOOM SITS AFTER CONTACT (a derivation from the models, written now).**
+- At r/v 10 ms, the LPLC2 population is about half as strong as at 40 (Part 43). So the coupled peak falls where Ache's LC4 term peaks.
+- That term is largest on the loom's last moving frame (dtheta/dt grows until the disc stops at 90 degrees, at -10 ms), 19 ms later: about +9 ms, +7.7 after the smoothing.
+- Ache's own model peaks at -2.3 there because its LPLC2 Gaussian does not weaken at fast looms.
+
+**THE LC4 POPULATION (fixed now).**
+- **The cells:** the right LC4 cells inside the map, each at its calibrated lobula direction (Part 48's run). They are placed on the azimuthal equidistant frame about the loom at Ache's position (azimuth 50, elevation 11), unrounded, and counted within 75 degrees of the loom, as the LPLC2 cells are.
+- **Each cell's receptive field:** a disc about its direction, radius sqrt(2) x its lobula RMS (Part 1's lattice units) x its local degrees per column (Part 48's run). That is Part 65's sqrt(2) rule, with the cell's local scale in place of the per-site mapping.
+- **Each cell's response, the sourced form made local:** r_i(t) = dtheta/dt(t) x l_i(t) / (2 R_i).
+  - l_i is the length of the disc's edge (the circle of radius theta/2 about the loom's centre, exact in this frame) inside the cell's receptive field, of radius R_i.
+  - So a cell responds to the expansion velocity only while the edge crosses its field, in proportion to how much of the edge does.
+  - The field is taken as a disc in the frame (the projection's distortion away from the centre is not corrected).
+- **The population:** P4(t) = the sum of r_i over the counted cells, on the stimulus's own theta(t) and dtheta/dt(t) (Ache's loom, 10 to 90 degrees, then held).
+- **What this implies (derived now, not seen):** P4(t) = dtheta/dt(t) x G(theta(t)), where G depends only on the geometry. Scaled to match Ache's term at the r/v 40 ms peak (theta 90), the LC4 term becomes Ache's C1 dtheta/dt x G(theta) / G(90). It equals Ache's at 90 degrees and differs before by G's profile, the same at every r/v.
+
+**THE GIANT FIBER (fixed now).**
+- V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 s4 P4(t - d1) + W_i1 V_i1 + W_i2 V_i2, smoothed over 2.5 ms, on the 1 ms grid.
+- **P:** Part 73's committed per-arm LPLC2 population traces at Ache's position, with Part 73's s (its r/v 40 ms peak made C2). So only the LC4 term changes from Part 74.
+- **s4:** makes the largest value of s4 P4 over the r/v 40 ms run equal the largest of Ache's C1 dtheta/dt over the same run.
+- **d1:** Ache's 19 ms.
+- Ache's own model is computed as before, for the readings against it.
+
+**THE READINGS (fixed now).**
+1. **Part 57's three, unchanged:** against the fly ("AS THE FLY", "NOT AS THE FLY", "IN PART"), against Ache's model (Part 44's), and "CLOSER" or "NOT CLOSER".
+2. **"THE FASTEST LOOM COMES WITHIN ITS MARGIN"** iff the coupled peak at r/v 10 ms is within the fly's margin there (max(5 ms, |t_fly| / 5) + e_read, 6.0 ms) of the fly's -2.0; otherwise "IT DOES NOT".
+- **Reported:**
+  - the counted LC4 cells and their radii;
+  - G(theta) / G(90) at 10, 20, 30, 42, 60 and 90 degrees;
+  - each coupled peak against Part 74's;
+  - the mean |error| against Part 74's 18.8;
+  - the coupled peaks' fitted theta\* against the fly's 46.3.
+
+**EXPECTATIONS.**
+- "THE FASTEST LOOM COMES WITHIN ITS MARGIN", about 10 %. By the derivation, the LC4 term still peaks on the last moving frame at r/v 10. A G that grows with theta makes it smaller before then, not earlier.
+- Against the fly: "AS THE FLY", about 5 %; "IN PART", about 70 %; "NOT AS THE FLY", about 25 %. If G grows with theta, LC4 contributes less early in the slow looms, which may move their peaks.
+- "CLOSER", about 20 %.
+
+**What it would not say.**
+- **LC4's dynamics:** no high-pass filter or adaptation is modelled. The form is Ache's linear velocity term made local. A dynamic LC4 is the likeliest thing this round leaves out, and Ache's poorest fit at r/v 10 points at it.
+- That LC4 is fed by motion detectors (no EMD is used for LC4: no source says what LC4's inputs compute);
+- the receptive field's shape;
+- the local scale as a stand-in for per-site mapping;
+- the left side;
+- the supralinear summation Ache found (the weights stay Ache's).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --lc4 [--write | --read]` writes `brain/lplc2PopulationGfAcheLc4.json` once, committed unread, then read once.
