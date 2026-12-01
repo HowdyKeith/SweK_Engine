@@ -65,3 +65,7 @@ process.exit(fails === 0 ? 0 : 1);
 //   - a software run not refused;
 //   - the stopwatch without the read-back;
 //   - the auto timer loaded in every mode.
+// SABOTAGE LOG (2026-12-01, the fix after the Intel box's run): 3 mutants, all RED:
+//   - the verdict without "grows with the work";
+//   - the stopwatch on gl.finish again;
+//   - drawing between the stopwatch's samples.

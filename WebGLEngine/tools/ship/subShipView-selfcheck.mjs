@@ -644,3 +644,10 @@ process.exit(fails === 0 ? 0 : 1);
 // THE HIDER SWAPPED FOR THE CO3 SUB and THE MATE MOVED AHEAD were GREEN: the row checked the hider's numbers, not the sub the page flies, and compared the station
 // without its signs. It now flies a watched duel with the hider against node's (on seed 5, where the two subs' runs differ: on seeds 1-4 they differ only in
 // numbers), and keeps the ahead-or-astern sign. Both are red now.
+// SABOTAGE LOG (2026-12-01, where the mate sails, who sank the sub, hard with a mate; and the duel's `by`): 6 mutants, ALL 6 RED:
+//   - the mate picker ignored;
+//   - the replay link without the mate;
+//   - every kill named the lead's;
+//   - no sunk-by line;
+//   - hard without the mate;
+//   - the duel's loss without who sank it (brain/subShipDuel.mjs).
