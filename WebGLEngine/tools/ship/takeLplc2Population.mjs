@@ -25,6 +25,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell [--write | --read]   Part 85: the per-cell population at five positions through the Giant Fiber (brain/lplc2PopulationGfPerCell.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --speed [--write | --read]   Part 87: the model's LPLC2 speed tuning against Klapoetke 2017's (brain/lplc2PopulationSpeedCheck.json, written once)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --unrounded [--write | --read]   Part 88: the cells off the whole-degree grid (brain/lplc2PopulationUnroundedCheck.json, written once)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --side L --eyemap <json> [--write | --read]   Part 89: the left per-cell population through the Giant Fiber (brain/lplc2PopulationGfPerCellLeft.json, written once)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -38,8 +39,61 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
-if ((cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) && !cli.flags.has("--calibrated")) { console.error("[takeLplc2Population] REFUSED: --side and --eyemap go with --calibrated"); process.exit(2); }
+const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
+if ((cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) && !cli.flags.has("--calibrated") && !LEFT_GF89) { console.error("[takeLplc2Population] REFUSED: --side and --eyemap go with --calibrated (or --gf --per-cell --side L)"); process.exit(2); }
 if (cli.flags.has("--calibrated") && cli.values["--side"] !== undefined && cli.values["--side"] !== "L" && cli.values["--side"] !== "R") { console.error(`[takeLplc2Population] REFUSED: --side ${cli.values["--side"]} -- R (Part 50) or L (Part 52)`); process.exit(2); }
+if (cli.flags.has("--per-cell") && cli.flags.has("--gf") && cli.values["--side"] === "L") {   // PART 89 (registered first): the left per-cell population through the Giant Fiber, a replication of Part 86
+    if (["--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --gf --per-cell --side L goes alone (and --eyemap to write)"); process.exit(2); }
+    const outL = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), calIn = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), subIn = path.join(ENG, "vendor", "male-cns", "lplc2-lop-subfields-left.json"), geoIn = path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), terIn = path.join(ENG, "brain", "lplc2PopulationTerritoryRun.json");
+    const flyIn = path.join(ENG, "brain", "ache2019Fig4b.json"), leftIn = path.join(ENG, "brain", "lplc2PopulationCalibratedLeftRun.json"), ref86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    const fitOf = (peaks) => P.fitPeaks(peaks.map((p) => ({ rv: p.rv, tPeak: p.tPeak })));
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(outL)) { console.error(`[takeLplc2Population] ${rel(outL)} does not exist -- run --gf --per-cell --side L --eyemap <json> --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(outL, "utf8")), right = JSON.parse(fs.readFileSync(geoIn, "utf8")).model.perLayer, fly = JSON.parse(fs.readFileSync(flyIn, "utf8")), eRead = fly.eRead / 1000, r86 = JSON.parse(fs.readFileSync(ref86, "utf8")), ms = (x) => (x * 1000).toFixed(1), f1 = (x) => (x === null ? "none" : x.toFixed(1));
+        console.log(`[takeLplc2Population] PART 89, the left geometry: ${run.geometry.cells} cells, ${run.geometry.model.layersUsed} layers used; per layer (left / right) ${[1, 2, 3, 4].map((L) => `${L}: offset ${f1(run.geometry.model.perLayer[L].offset)} / ${f1(right[L].offset)}, RMS ${f1(run.geometry.model.perLayer[L].rms)} / ${f1(right[L].rms)}, east ${f1(run.geometry.model.perLayer[L].east)}, north ${f1(run.geometry.model.perLayer[L].north)}`).join("; ")}`);
+        console.log(`  the arms: ${["+x", "-x", "+y", "-y"].map((a) => `${a} layer ${run.arms[a].layer}`).join(", ")} (the right's: +x 1, -x 2, +y 3, -y 4)`);
+        const cps = [];
+        for (const q of run.positions) { const pf = fitOf(q.population), cf = P.fitPeaks(q.rows.map((r) => ({ rv: r.rv, tPeak: r.peak.t }))); cps.push(cf); console.log(`[takeLplc2Population] PART 89, fraction ${q.f} (azimuth ${q.loom.az.toFixed(2)}, elevation ${q.loom.el.toFixed(2)}; ${q.counted} counted): the population's theta* ${f1(pf.thetaStar)}; the coupled peaks ${q.rows.map((r) => ms(r.peak.t)).join(", ")} ms, their theta* ${f1(cf.thetaStar)} (the right's ${f1(P.fitPeaks(r86.positions.find((x) => x.f === q.f).rows.map((r) => ({ rv: r.rv, tPeak: r.peak.t }))).thetaStar)})`); }
+        const at = run.positions.find((q) => q.f === 1), rows = at.rows.map((r) => { const f = fly.points.find((q) => Math.abs(q.rv - r.rv) < 1e-12); return { rv: r.rv, tGF: r.peak.t, tAche: r.achePeak.t, tFly: f.tPeakMs / 1000 }; });
+        for (const r of rows) console.log(`  at Ache's position mirrored, r/v ${(r.rv * 1000).toFixed(0).padStart(2)} ms: coupled ${ms(r.tGF)}; Ache's model ${ms(r.tAche)}; THE FLY ${ms(r.tFly)}; the margin ${ms(P.flyMargin(r.tFly, eRead))}`);
+        const mean = (k) => rows.reduce((a, r) => a + Math.abs(r[k] - r.tFly), 0) / rows.length;
+        console.log(`  mean |error|: the left coupled GF ${ms(mean("tGF"))} ms, Ache's model ${ms(mean("tAche"))} ms (the right, Part 86: 6.5)`);
+        const closer = P.readCloser57(rows), size = P.readFlySize85(cps[run.positions.indexOf(at)]);
+        console.log(`[takeLplc2Population] READING (against the fly, at Ache's position mirrored): ${P.readFly57(rows, eRead)}`);
+        console.log(`[takeLplc2Population] READING (against Ache's model, Part 44's): ${P.readGf(rows.map((r) => ({ tPop: r.tGF, tAche: r.tAche })))}`);
+        console.log(`[takeLplc2Population] READING (closer): ${closer}`);
+        console.log(`[takeLplc2Population] READING (the fly's size): ${size}`);
+        console.log(`[takeLplc2Population] READING (across positions): ${P.readAcross85(cps)}`);
+        console.log(`[takeLplc2Population] READING (the replication): ${P.readLeft89(closer, size)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --side L: would measure the left cells' sub-fields in ${rel(subIn)} through Part 48's left fit and Zhao's map (--eyemap, outside this repository), mirrored; run the left per-cell population at five positions from the left centre to azimuth ${P.LEFT89.ache.az}, elevation ${P.LEFT89.ache.el}; couple each with Part 59's ${P.DELAY59 * 1000} ms delay; and write ${rel(outL)}; pass --write to run (once: Part 89 is registered)`); process.exit(0); }
+    const em = cli.values["--eyemap"];
+    if (!em) { console.error("[takeLplc2Population] REFUSED: --gf --per-cell --side L --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
+    const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
+    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (left per-cell)`); process.exit(2); }
+    if (fs.existsSync(outL)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outL)} exists -- the round is run once`); process.exit(2); }
+    const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
+    if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
+    const cal = JSON.parse(fs.readFileSync(calIn, "utf8")), lm = JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "eye-lattice-landmarks.json"), "utf8")), map = C.makeMap(eyemap.columns);
+    const A = C.alignSide48(lm.mi1Columns.L, lm.draColumns.L, map), rec = cal.sides.L.fit;
+    if (!A.fit || A.fit.g !== rec.g || A.fit.t[0] !== rec.t[0] || A.fit.t[1] !== rec.t[1]) { console.error(`[takeLplc2Population] REFUSED: the recomputed left fit (left per-cell) is not Part 48's recorded ${rec.g} + (${rec.t})`); process.exit(2); }
+    const memo = new Map(), dirOf = (x, y) => { const k = x + "," + y; if (!memo.has(k)) { const d = C.directionAt(map, C.mapPoint(A.T, C.conv(A, [x, y]))); memo.set(k, { dir: P.mirrorDir(d.dir), inside: d.inside }); } return memo.get(k); };
+    const sub = JSON.parse(fs.readFileSync(subIn, "utf8")), geoCells = sub.cells.map((c) => ({ bodyId: c.bodyId, ...P.subfieldGeometry(c.counts, dirOf) })), model = P.modelGeometry(geoCells), arms = P.armsFromLayers(model.perLayer);
+    const field = P.builtCellValues(JSON.parse(fs.readFileSync(geoIn, "utf8")), JSON.parse(fs.readFileSync(terIn, "utf8"))).field, byId = new Map(geoCells.map((c) => [c.bodyId, c])), built = new Map();
+    const cellOfLeft = (c) => { if (!built.has(c.bodyId)) { const g = byId.get(c.bodyId); if (!g) throw new Error(`no geometry for counted left cell ${c.bodyId}`); built.set(c.bodyId, P.cellOptionsWith({ arms: P.perCellArms(g, model.perLayer, "rule").arms, field })); } return built.get(c.bodyId); };
+    const from = JSON.parse(fs.readFileSync(leftIn, "utf8")).centre, to = P.LEFT89.ache, positions = [];
+    for (const f of P.WHERE75.fractions) {
+        const loom = P.slerpDir(from, to, f), placed = P.placeCellsCalibrated(cal, { side: "L", centre: loom }), population = [];
+        for (const rv of P.POP.rvs) { const r = P.runLoom(rv, placed.cells, { cellOf: cellOfLeft }), pk = P.peakOf(r, rv); population.push({ rv, k: pk.k, tPeak: pk.tPeak, theta: pk.theta, height: pk.height, inMotion: pk.inMotion, trace: r.trace }); console.log(`[takeLplc2Population] --gf --per-cell --side L f ${f}, r/v ${rv * 1000} ms done`); }
+        const scale = P.gfScale(population.find((p) => p.rv === 0.04).height), rows = population.map((p) => { const g = P.gfWithPopulation(p.rv, p.trace, scale, { delay: P.DELAY59 }); return { rv: p.rv, peak: g.peak, achePeak: g.achePeak }; });
+        positions.push({ f, loom: { az: loom.az, el: loom.el }, counted: placed.cells.filter((c) => c.counted).length, scale, population: population.map(({ trace, ...rest }) => rest), rows });
+    }
+    fs.writeFileSync(outL, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 89", from: [rel(subIn), rel(calIn), rel(leftIn), rel(geoIn), rel(terIn)], leftFit: rec, field, geometry: { cells: geoCells.length, model, perCell: geoCells }, arms, delay: P.DELAY59, positions }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(outL)} -- commit it before reading it (--gf --per-cell --side L --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--speed")) {   // PART 87 (a reported check, its method written first): the model's LPLC2 speed tuning against Klapoetke 2017's
     if (!cli.flags.has("--calibrated") || cli.flags.has("--unrounded") || ["--gf", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half"].some((f) => cli.flags.has(f)) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --speed goes with --calibrated alone"); process.exit(2); }
     const outV = path.join(ENG, "brain", "lplc2PopulationSpeedCheck.json"), geoIn = path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), terIn = path.join(ENG, "brain", "lplc2PopulationTerritoryRun.json"), p85 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");

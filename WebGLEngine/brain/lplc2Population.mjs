@@ -632,3 +632,11 @@ export function readUnrounded88(sNew, sOld, g = UNROUND88) {
     if (sNew >= g.notBelow * sOld - 1e-12) return "IT DOES NOT";
     return "IN PART";
 }
+
+// ==== PART 89 (registered first): the left side as a replication of Part 86 ====
+export const LEFT89 = Object.freeze({ ache: Object.freeze({ az: -50, el: 11, inside: true }) });
+/** A direction of Zhao's (right-eye) frame mirrored to the left eye as Part 52 mirrors (azimuth negated): +y is left in that frame, so y changes sign. */
+export const mirrorDir = (d) => [d[0], -d[1], d[2]];
+export function readLeft89(closer, size) {
+    return closer === "CLOSER TO THE FLY THAN ACHE'S MODEL" && size === "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE" ? "THE LEFT REPLICATES THE RIGHT" : "IT DOES NOT";
+}
