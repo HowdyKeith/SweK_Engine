@@ -3188,10 +3188,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lc4-table-s1",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 104), not yet run",
-        what: "Keith supplied von Reyn 2017's supplement: Table S1 gives LC4's C11 -0.68, C12 2.6, C13 2.8, C14 0.48 without a unit for dtheta/dt (in degrees/s, as written, the sigmoid would be flat over Figure 7F), and LC4's delay delta2 10.8 ms (Ache's 19). Ache 2019's other constants are von Reyn's, number for number.",
-        how: "As registered in Part 104: (a) the table's constants against the figure's drawn points in eight stated units (the reading at 0.10 mV); (b) Part 96's run with delta2 in place of Ache's 19 ms; (c) the table's own constants only if (a) reconciles. `--gf --per-cell --table-s1`.",
-        why: "It puts the published delay in place of the borrowed one, and says whether the table's LC4 constants can be used at all.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 104 and 106 (registered first; Table S1 committed first by its tool, 79a7c7f63; run once, committed unread at 1d30afecd, read once). (a) NO STATED UNIT DOES: the best of eight stated units (the edge velocity in radians/s) misses the figure's drawn curve by 0.281 mV RMS (ceiling 0.10); reported, not used, the table draws the figure's curve to 0.016 mV in a unit of 174.0 degrees/s, which no stated unit is -- the table and the figure are the same sigmoid. (b) With von Reyn's LC4 delay delta2 10.8 ms in place of Ache's 19, the right per-cell Giant Fiber at Ache's position is still THE FASTEST LOOM WITHIN ITS MARGIN, AS THE FLY (r/v 20 at 0.97 of its margin) and CLOSER (4.5 ms); three of four peaks unmoved, r/v 20 by 1.0 ms. (c) not run, as registered. Ache 2019's constants are von Reyn's, except three delays.",
+        how: "Done as registered (Part 104).",
+        why: "It showed Part 97's match does not rest on the borrowed delay, and that the table's LC4 constants cannot be used as printed.",
     },
     {
         id: "fly-lplc2-subunit-model",

@@ -4135,3 +4135,70 @@ Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the suppleme
 **What it leaves (candidates, not registered):**
 - **The placement exchanged:** each side's cells placed at the other side's mirrored positions, shapes kept. This separates the placement from the cells' variation.
 - **The variation removed:** every cell given its own side's medians, each side's placement kept. If the gap survives, the placement carries it.
+
+## Part 106. VON REYN'S TABLE S1, RESULT OF PART 104 (2026-12-01; `brain/lplc2PopulationGfTableS1.json`, run once, committed unread at `1d30afecd`, then read ONCE): (a) **NO STATED UNIT DOES**; (b) with von Reyn's own LC4 delay, still **THE FASTEST LOOM COMES WITHIN ITS MARGIN**, **AS THE FLY**, IN PART against Ache's model, **CLOSER** (4.5 ms); (c) not run
+
+**Before the run:**
+- The table was committed first, read by its tool (79a7c7f63; the tool's ASCII escapes at 040b45a0e, its output byte for byte the same).
+- The code was sabotaged: T1 to T21, every one red by name.
+- The run took a few minutes beside Part 102's grids.
+- Part 105 was read and written while it ran.
+
+**(a) THE UNIT.** Table S1's C11 to C14 in equation 7 against the figure's 21 drawn points, the RMS residual in mV:
+
+| dtheta/dt as | degrees/s | degrees/ms | radians/s | radians/ms |
+|---|---|---|---|---|
+| the full velocity | 0.800 | 1.039 | 0.649 | 1.610 |
+| the edge velocity (half) | 0.800 | 1.286 | **0.281** | 1.616 |
+
+- **The best is the edge velocity in radians/s, at 0.281 mV,** almost three times the 0.10 ceiling.
+- **The free scale (reported, NOT used): 174.0 degrees/s per unit, RMS 0.016 mV.**
+  - **In that one unit, the table's four constants draw the figure's curve almost exactly.** The figure read's own fit was 0.004 mV RMS.
+  - In degrees/s they put the midpoint at 2.8 x 174 = 487 degrees/s and C14 at 0.48 / 174 = 0.00276 per degree/s. The figure read gave 490 and 0.00285.
+  - **So the table and the figure are the same sigmoid**, with dtheta/dt in a unit of about 174 degrees/s, which no stated unit is.
+  - That unit is not 1 radian/s (57.3), 2 for the edge (114.6), or 180 degrees/s.
+
+**THE READING (a, fixed first): NO STATED UNIT DOES.** So (c), the table's own C13 and C14, was not run, as registered.
+
+**(b) THE PUBLISHED DELAY** (Part 96's term, delayed by von Reyn's delta2 10.8 ms instead of Ache's 19; s_v 0.19564 unchanged; the population IS Part 97's, frame for frame):
+
+| r/v | coupled, delta2 10.8 ms | Part 97 (19 ms) | THE FLY | margin | coupled - fly / margin | Ache's model |
+|---|---|---|---|---|---|---|
+| 10 ms | **-1.3** | -1.3 | -2.0 | 6.0 | +0.12 | -2.3 |
+| 20 ms | **-23.6** | -22.6 | -17.8 | 6.0 | **-0.97** | -29.6 |
+| 40 ms | **-70.2** | -70.2 | -64.1 | 13.8 | -0.44 | -81.2 |
+| 80 ms | **-168.4** | -168.4 | -163.0 | 33.6 | -0.16 | -183.4 |
+
+- **Mean |error|:** 4.5 ms (Part 97: 4.3); Ache's model 12.4.
+- **Ache's own model with this term:** peaks -7.3, -29.6, -79.2 and -183.4 ms (Part 97: -6.3, -29.6, -80.2, -183.4), mean |error| 13.1, against the fly IN PART.
+
+**THE READINGS (b, fixed first):**
+1. **THE FASTEST LOOM COMES WITHIN ITS MARGIN** (-1.3 ms against -2.0).
+2. **Against the fly: AS THE FLY.** But r/v 20 is now at 0.97 of its margin (Part 97: 0.80); it holds by 0.2 ms.
+3. **Against Ache's model: IN PART.**
+4. **CLOSER TO THE FLY THAN ACHE'S MODEL** (4.5 ms against 12.4).
+
+**Against the expectation (written first):**
+- (a) "NO STATED UNIT DOES", about 85 %: YES.
+- (b) "AS THE FLY", about 35 %: YES. The fastest loom within its margin, about 60 %: YES. CLOSER, about 75 %: YES.
+- **The reason given was wrong.** I expected the term coming 8.2 ms earlier to pull the peaks earlier. Three of the four peaks did not move, and r/v 20 moved 1.0 ms.
+
+**What it says.**
+- **The LC4 delay hardly matters to where the coupled Giant Fiber peaks.**
+  - By the time the coupled peak forms, the saturating term is near its flat top. Moving it 8.2 ms earlier changes its value there little.
+  - The peak is set by the LPLC2 population and the inhibition.
+  - So Part 97's AS THE FLY does not rest on the borrowed 19 ms: it holds with von Reyn's own delay, though only just at r/v 20.
+- **Table S1 confirms Part 96's figure read, up to its unstated unit.** The table and the drawing agree to 0.016 mV in one unit of about 174 degrees/s.
+  - The figure read is the usable form; the table cannot be used as printed.
+  - What the Giant Fiber sees from the sigmoid (C13 and C14 after the scaling) differs between the two by under 1 % at the midpoint and about 3 % in slope.
+- **Ache's constants are von Reyn's,** except three delays (Part 104's table). Ache re-measured the delays and kept the shapes.
+
+**What it would not say.**
+- Why the table's unit is about 174 degrees/s. Possibly a display or analysis unit not stated in the paper; I have not found one, and I make no claim.
+- The table's own C13 and C14 through the Giant Fiber: (c) was not run, as registered.
+- The left side; Ache's i2 delay against von Reyn's delta4.
+
+**What it leaves (candidates, not registered):**
+- **The other two delays as von Reyn published them:** delta1 11.9 ms for the size term in place of Part 59's 19 ms, which is the LPLC2 coupling's transmission delay; delta4 24.6 ms for i2.
+  - The size delay is the one the peak should feel: Part 59 chose 19 ms from Ache.
+- **Asking the authors for the unit** of Table S1's C13 and C14. It is outside this repository's reach, and Keith's call.
