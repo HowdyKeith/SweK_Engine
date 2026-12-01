@@ -3174,10 +3174,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-grid-sigmoid",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 102), not yet run",
-        what: "Part 97: with von Reyn's LC4 sigmoid the right per-cell Giant Fiber is AS THE FLY at Ache's position; Part 101: over 25 positions the sides differ (linear LC4).",
-        how: "As registered in Part 102: Part 95's grids with Part 96's LC4 term, the populations re-run and checked against Part 95's, traces kept; Part 95's readings and AS THE FLY AT MOST POSITIONS. `--gf --per-cell --grid --lc4-sigmoid [--side L]`.",
-        why: "It tests whether Part 97's match is the right side's at one position or holds over the patch, and on the left.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 102 and 107 (registered first; run once each side, committed unread at 6100dac9d, read once; the populations Part 95's frame for frame). The right: AT THE FLY'S SIZE (median coupled theta* 45.2), CLOSER (median mean |error| 6.4 ms), AS THE FLY AT MOST POSITIONS (17 of 25). The left: IT DOES NOT (39.5), NOT CLOSER (15.1 ms), NOT AT MOST POSITIONS (6 of 25). THE SIDES DO NOT AGREE (5.7 apart; 5.8 with Ache's linear LC4). The fastest loom within its margin at all 50 positions (none before). The sigmoid raises theta* by about 1.4 and cuts the error by about 2 ms at nearly every position, on both sides alike. Was: Part 97's AS THE FLY at one position; Part 101's sides differ (linear LC4).",
+        how: "Done as registered (Part 102); each position against Part 101's computed after the read, from the committed files (the read printed summaries only).",
+        why: "It showed Part 97's match holds over the patch on the right, and that the LC4 term does not touch the sides' gap.",
     },
     {
         id: "fly-lplc2-swap-medians",

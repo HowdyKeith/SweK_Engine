@@ -4202,3 +4202,65 @@ Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the suppleme
 - **The other two delays as von Reyn published them:** delta1 11.9 ms for the size term in place of Part 59's 19 ms, which is the LPLC2 coupling's transmission delay; delta4 24.6 ms for i2.
   - The size delay is the one the peak should feel: Part 59 chose 19 ms from Ache.
 - **Asking the authors for the unit** of Table S1's C13 and C14. It is outside this repository's reach, and Keith's call.
+
+## Part 107. THE GRIDS WITH VON REYN'S SATURATING LC4, RESULT OF PART 102 (2026-12-01; `brain/lplc2PopulationGfGridSigmoidRight.json` and `...Left.json`, each run once, committed unread at `6100dac9d`, then read ONCE together): the right **AT THE FLY'S SIZE**, **CLOSER** and **AS THE FLY AT MOST POSITIONS** (17 of 25); the left none of the three (6 of 25); **THE SIDES DO NOT AGREE**
+
+**Before the runs:**
+- The code was sabotaged: N1 to N15, every one red by name.
+- Both grids ran detached, about three hours on shared cores.
+- Parts 104 to 106 were registered, run, read and written while they ran.
+- The populations ARE Part 95's on both sides, frame for frame (checked at the read).
+
+**THE DISTRIBUTIONS (25 positions each; Part 101's, with Ache's linear LC4, in brackets):**
+
+| side | coupled theta\*: 10th, median, 90th | mean \|error\|: 10th, median, 90th | AS THE FLY | the fastest loom within its margin |
+|---|---|---|---|---|
+| right | 38.9, **45.2**, 51.1 (37.6, 43.7, 49.6) | 3.1, **6.4**, 19.1 ms (5.6, 8.0, 21.1) | **17 of 25** | 25 of 25 (0) |
+| left | 36.5, **39.5**, 44.2 (35.4, 37.9, 42.8) | 6.1, **15.1**, 21.1 ms (7.9, 17.3, 23.3) | **6 of 25** | 25 of 25 (0) |
+
+**THE READINGS (fixed first):**
+- **The right:**
+  - **AT THE FLY'S SIZE AS A DISTRIBUTION** (median 45.2 against 46.3);
+  - **CLOSER AS A DISTRIBUTION** (6.4 ms against 12.4);
+  - **AS THE FLY AT MOST POSITIONS** (17 of 25; 13 needed).
+- **The left:** IT DOES NOT (39.5); NOT CLOSER (15.1 ms); NOT AT MOST POSITIONS (6 of 25).
+- **THE SIDES: THEY DO NOT AGREE.** The medians are 5.7 apart (Part 101: 5.8).
+
+**Against the expectation (written first):**
+- **The right:** AT THE FLY'S SIZE, about 70 %: YES. CLOSER, about 75 %: YES. AS THE FLY AT MOST POSITIONS, about 40 %: YES.
+- **The left:** about 35, 35 and 10 %: NO, NO, NO.
+- **THE SIDES AGREE,** about 35 %: NO. The reason given ("the sigmoid moves the fastest loom, not the LPLC2 size threshold that separates the sides") held.
+
+**EACH POSITION AGAINST PART 101'S (registered as reported).** The read printed only the summaries above, so this comparison was computed after it, by a separate script, from the four committed grid files. It changes no reading.
+- **The coupled theta\* rose at every position:**
+  - right by 1.15 to 3.74 (median 1.51);
+  - left by 1.04 to 1.71 (median 1.34).
+- **The mean |error| fell at 24 of 25 positions on the right** (median 2.0 ms; one unchanged, at 55, 16) **and at 25 of 25 on the left** (median 2.1 ms).
+- **At Ache's position (50, 11) on the right:** 43.7 to 45.2, 6.5 to 4.3 ms. That is Part 97's run, reproduced.
+- **The right's eight positions that are NOT AS THE FLY:**
+  - its five lowest theta\* (35.3 to 39.1, at (40 to 50, 6) and (40 and 45, 11));
+  - three more at 43.2 to 45.6: (50, 1), (40, 1) and (40, 16).
+- **The left's six AS THE FLY positions:**
+  - its three highest theta\* (49.0, 45.0, 44.7);
+  - four of the six at elevation 21;
+  - one at 40.7, at (-50, 11).
+
+**What it says.**
+- **Part 97's AS THE FLY is not one position's.** With von Reyn's saturating LC4, the right per-cell population is AS THE FLY at 17 of 25 positions over a 20 x 20 degree patch.
+  - The fastest loom comes within its margin at every position on both sides; with Ache's linear term it came at none.
+  - The fastest loom was the one thing every linear coupling missed, and the saturation fixes it everywhere.
+- **The sigmoid shifts both sides alike,** about 1.4 degrees of theta\* and 2 ms of error. So the 5.7 degree gap between the sides is untouched.
+  - It is the LPLC2 populations' (Part 105: not their median shapes).
+- **Failures gather where the coupled threshold is low:** the right's five lowest positions all fail, and the left's three highest all pass.
+  - Threshold alone does not decide it: the right fails three times at 43.2 to 45.6, and the left passes once at 40.7.
+
+**What it would not say.**
+- Positions beyond the patch.
+- Which side the fly's own (right Giant Fiber) data should be compared with, if the fly is not left-right symmetric.
+- Von Reyn's other delays (Part 106's candidates).
+
+**What it leaves (candidates, not registered):**
+- **What in the left lowers its threshold** (Part 105's two):
+  - the placement exchanged between the sides;
+  - the cells' variation removed.
+- **Von Reyn's other two delays** (Part 106): delta1 for the size term's transmission, and delta4 for i2.
