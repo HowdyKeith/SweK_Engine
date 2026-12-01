@@ -28,6 +28,7 @@ console.log("subShipCoTrain-selfcheck -- the hedgehog ship trained, and the sub 
 const inB = (th) => C.SHIP_NAMES.every((k) => th[k] >= C.SHIP_BOUNDS[k][0] && th[k] <= C.SHIP_BOUNDS[k][1]);
 const inSub = (th) => SUB_NAMES.every((k) => th[k] >= SUB_BOUNDS[k][0] && th[k] <= SUB_BOUNDS[k][1]);
 const here = path.dirname(fileURLToPath(import.meta.url));
+const ATTACKER = JSON.parse(fs.readFileSync(path.join(here, "subShipAttacker.json"), "utf8"));   // co5 starts from it (2026-12-01)
 
 console.log("1. THE THETA");
 {
@@ -113,13 +114,13 @@ console.log("5. THE RECORDS");
         ok("!! THE TRAINED SHIP: in bounds, its training climbing, and its held-out reading what shipHoldout() recomputes", inB(rec.theta) && rec.history.every((x, i) => i === 0 || x >= rec.history[i - 1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9,
             `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${h.lead.z.toFixed(2)}`);
     }
-    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"], ["subShipCoTrained4.json", "co4"]]) {
+    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"], ["subShipCoTrained4.json", "co4"], ["subShipCoTrained5.json", "co5"]]) {
     const g = path.join(here, file);
     if (!fs.existsSync(g)) ok(`....  not co-trained yet: node brain/subShipCoTrain.mjs ${mode} --out brain/${file}`, true);
     else {
-        const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds });
+        const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds, fights: rec.fights || C.FIGHTS });
         console.log(`  (${file})`);
-        ok("!! THE CO-TRAINING: its mode as recorded (co2, co3 and co4 pooled, each on its own seeds; co3's and co4's sub given its 60 steps; co4's every ship with its K-gun); round 0 is the trained sub and the default ship; every round's pair in bounds", rec.tool.endsWith(mode) && (mode !== "co") === !!rec.pool && (mode === "co4" ? hs[0] === C.CO4_HOLDOUT[0] && rec.train[0] === C.CO4_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.kgun === true && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co3" ? hs[0] === C.CO3_HOLDOUT[0] && rec.train[0] === C.CO3_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.iterations === 25 : mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && (mode === "co4") === (rec.pairs[0].ship.kgun === true) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
+        ok("!! THE CO-TRAINING: its mode as recorded (co2-co5 pooled, each on its own seeds; co3's, co4's and co5's sub given its 60 steps; co4's and co5's every ship with its K-gun; co5 alone and as a pair); round 0 is the trained sub and the default ship (co5: the attacker and the hard ship); every round's pair in bounds", rec.tool.endsWith(mode) && (mode !== "co") === !!rec.pool && (mode === "co5" ? hs[0] === C.CO5_HOLDOUT[0] && rec.train[0] === C.CO5_TRAIN[0] && JSON.stringify(rec.fights) === JSON.stringify(C.CO5_FIGHTS) && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co4" ? hs[0] === C.CO4_HOLDOUT[0] && rec.train[0] === C.CO4_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.kgun === true && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co3" ? hs[0] === C.CO3_HOLDOUT[0] && rec.train[0] === C.CO3_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.iterations === 25 : mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && (mode === "co5" ? SUB_NAMES.every((k) => rec.pairs[0].sub[k] === ATTACKER.theta[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === HELM.HEDGEHOG_CREDITED[k]) && rec.pairs[0].ship.kgun === true : SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && (mode === "co4") === (rec.pairs[0].ship.kgun === true)) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
         ok("!! ITS CROSS TABLE IS WHAT crossTable() RECOMPUTES (every round's sub against every round's ship, held out)", t.every((row, i) => row.every((v, j) => Math.abs(v - rec.table[i][j]) < 1e-12)), t.map((r) => r.map((v) => v.toFixed(3)).join(" ")).join(" | "));
     }
     }

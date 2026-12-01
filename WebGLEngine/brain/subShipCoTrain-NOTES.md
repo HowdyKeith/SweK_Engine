@@ -82,4 +82,16 @@ THE MATE TRAINED (2026-12-01, brain/subShipMateTrained.json; node brain/subShipC
   the wary sub +0.128, the screen raider +0.103, the trained sub +0.056, the attacker +0.049).
   The mate it found: 133 m ASTERN and 400 m ABEAM (the edge of its bound: further out may do better), pinging every 4.9 s (6), running in from 19 m (60), keeping a
   datum 19 s (40), evading 4 s (30), the hedgehog's window 6 m (20). Wide out on the sub's side, pinging often and forgetting fast. Held out, not registered.
+
+THE FIFTH CO-TRAINING (2026-12-01, brain/subShipCoTrained5.json, co5: pooled, 3 rounds of 60 steps for the sub and 25 for the ship, ALONE and as a PAIR, from the
+  attacker and the hard ship; seeds 3001-3016, held out 3101-3148). The sub's mean score, round-i sub against round-j ship:
+               ship 0   ship 1   ship 2   ship 3
+      sub 0    -0.985   -0.736   -0.420   -0.305
+      sub 1    -0.265   -0.268   -0.231   -0.254
+      sub 2    -0.171   -0.094   -0.285   -0.306
+      sub 3    -0.173   -0.130   -0.415   -0.440
+  EVERY ROUND MOVED ON BOTH SIDES. The subs climbed fast from the attacker (-0.985 against the hard ship) to about -0.17 to -0.27 against it in one round. The
+  ships answered the later subs -- round 3's holds sub 3 to -0.44, against the hard ship's -0.17 -- but did it by FORGETTING the attacker: each later ship lets the
+  attacker score more (-0.985, -0.736, -0.420, -0.305). So no ship here is best against every sub; the hard ship is still the best against the attacker it was
+  trained beside. Held out, not registered.
 ```
