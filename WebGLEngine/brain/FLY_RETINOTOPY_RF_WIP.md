@@ -3944,3 +3944,63 @@ Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and 
   - **The grids with von Reyn's LC4,** both sides: is Part 97's AS THE FLY the right's over the patch, and does the sigmoid narrow the sides' gap?
   - **What in the left cells lowers their threshold:** each side with the other side's per-layer medians, or the left's lopsidedness mirrored onto the right's cells, as a check.
   - Von Reyn's Table S1, if the supplement can be supplied.
+
+## Part 102. THE GRIDS WITH VON REYN'S SATURATING LC4, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1" (Part 101's first two candidates). Part 97 found the right per-cell population, with von Reyn's LC4 sigmoid, AS THE FLY at Ache's position. Part 101 found the sides differ over a 25-position grid with Ache's linear term. This puts the sigmoid over both grids.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 101. **Not seen:** any grid position coupled with the sigmoid.
+
+**THE RUNS (fixed now).**
+- Part 95's grids, both sides, unchanged: the same 25 positions, cells and coupling.
+- Part 96's LC4 term (von Reyn's sigmoid as read off Figure 7F, s_v at r/v 40, Ache's 19 ms) in place of Ache's linear term.
+- The populations are run again, since Part 95 did not keep their traces. **They must reproduce Part 95's peaks, frame for frame** (checked at the read). This time the traces are kept.
+
+**THE READINGS (fixed now), per side.**
+- **Part 95's two:** "AT THE FLY'S SIZE AS A DISTRIBUTION" (the median coupled theta\* within 5 of 46.3) and "CLOSER AS A DISTRIBUTION" (the median mean |error| under 12.4).
+- **"AS THE FLY AT MOST POSITIONS"** iff at least 13 of the 25 positions read "AS THE FLY" by Part 57's reading; otherwise "NOT AT MOST POSITIONS".
+- **Across sides:** Part 95's "THE SIDES AGREE AS DISTRIBUTIONS" (medians within 5).
+- **Reported:** the positions where the fastest loom comes within its margin; the percentiles; each position against Part 101's.
+
+**EXPECTATIONS.**
+- The right: "AT THE FLY'S SIZE", about 70 %; "CLOSER", about 75 %; "AS THE FLY AT MOST POSITIONS", about 40 %.
+- The left: about 35 %, 35 % and 10 %.
+- "THE SIDES AGREE", about 35 %. The sigmoid moves the fastest loom, not the LPLC2 size threshold that separates the sides.
+
+**What it would not say.** von Reyn's own constants (Table S1; Keith is getting it); positions beyond the patch; one Giant Fiber seeing both eyes.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]` writes `brain/lplc2PopulationGfGridSigmoidRight.json` and `...Left.json`, each once; one read of both.
+
+## Part 103. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD: THE SIDES' MEDIAN SHAPES EXCHANGED, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do 1 and 2" (the second). Parts 98, 100 and 101: the left's lower threshold is not its inhibitory field, its calibration or position jitter. Two things remain in the cells: their median sub-field shape (the left's is less lopsided and smaller, Part 91), and their cell-to-cell variation and placement.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 102;
+- the two sides' per-layer medians (Part 91's table);
+- the five-position populations' own theta\* (Parts 86 and 91): right median 47.15, left 39.18, a gap of 7.97.
+- **Not seen:** any exchanged run.
+
+**THE EXCHANGE (fixed now), arm by arm in each side's own frame.**
+- The right's arms are its Part 70 assignment. The left's are its own (layer 1 at -x), mirrored to the right's frame by exchanging +x and -x, so that the arm carrying layer 1 matches.
+- **Right cells, left medians:** each right cell keeps its own deviation from the right's median, per arm, in offset and in RMS. The right's median is replaced by the left's (mirrored).
+  - offset_new = offset_cell - median_right(arm) + median_left(arm);
+  - RMS likewise; the radius sqrt(2) x RMS;
+  - a value under 0 is taken as 0, and counted.
+- **Left cells, right medians:** the same, the other way.
+- Everything else as Parts 85 and 89: each side's placement, its five positions to Ache's position (mirrored on the left), Part 68's field. **The populations' own theta\*** are read, so the LC4 term does not enter.
+
+**THE READING (fixed now).** M_RL = the median over the five positions of the right-with-left-medians population's theta\*; M_LR likewise for the left with the right's.
+- **"THE MEDIAN SHAPES CARRY THE DIFFERENCE"** iff the right moves down by at least half the gap (M_RL <= 47.15 - 3.99) AND the left moves up by at least half (M_LR >= 39.18 + 3.99);
+- **"THEY DO NOT"** iff each moves by less than a quarter of the gap toward the other (under 1.99), or away;
+- otherwise **"IN PART"**.
+- **Reported:** each exchanged population at each position; the coupled theta\* (Ache's linear term) beside it; the values taken to 0.
+
+**EXPECTATIONS.** "CARRY THE DIFFERENCE", about 35 %; "IN PART", about 40 %; "THEY DO NOT", about 25 %.
+
+**What it would not say.**
+- Which arm's change matters (all four are exchanged together);
+- the cells' variation by itself;
+- the fly's asymmetry.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationSwapRight.json` and `...Left.json`, each once; one read of both.
