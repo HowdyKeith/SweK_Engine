@@ -3111,10 +3111,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-split-half",
-        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 82), not yet run",
-        what: "Part 78: each cell's own sub-fields lift theta* from 41.1 to 53.3; each cell's values come from at least 30 sites.",
-        how: "As written in Part 82: each cell's sites split by a seeded binomial draw, each half measured by Part 65's rule; the split-half reliability of offset and RMS per layer (Spearman-Brown); the per-cell population on each half. `tools/ship/takeLplc2Population.mjs --calibrated --split-half --eyemap <json> [--write | --read]`.",
-        why: "It bounds how much of the per-cell lift is sampling.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 82 and 83 (a reported check, its method written first, run once, committed unread, read once): THE PER-CELL VARIATION IS MOSTLY REAL (split-half reliability R 0.94 to 0.98 for every layer's offset and RMS), and sampling noise DOES NOT lift the size (each half's per-cell population gives theta* 53.4 and 53.3, the whole 53.3). Part 78's lift from the medians' 41.1 is the measured cells', not the sampling's.",
+        how: "Done as written (Part 82).",
+        why: "It bounded how much of the per-cell lift is sampling: none of it.",
     },
     {
         id: "fly-lplc2-subunit-model",

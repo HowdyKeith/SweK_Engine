@@ -3161,3 +3161,43 @@ Keith, 2026-12-01: "1, 2, and 3" (the third). Part 78 found each cell's own sub-
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --split-half --eyemap <json> [--write | --read]` writes `brain/lplc2PopulationSplitHalf.json` once, committed unread, then read once.
 
 **The second candidate (the per-cell population through the Giant Fiber) is registered after Part 81's result,** so that it can use the lattice Part 81 shows is needed. Its registration will say so.
+
+## Part 83. HOW MUCH OF THE PER-CELL VARIATION IS SAMPLING, RESULT OF PART 82 (2026-12-01; `brain/lplc2PopulationSplitHalf.json`, run once, committed unread at `f425633fc`, then read ONCE; a reported check): **THE PER-CELL VARIATION IS MOSTLY REAL**, and sampling noise **DOES NOT** lift the size
+
+**Before the run:** the code was sabotaged with Part 81's (29 mutants, every one red by name). At the run, the right fit recomputed from Zhao's map was Part 48's.
+
+**THE RELIABILITY:** each cell's sites split by the seeded draw, each half measured by Part 65's rule.
+
+| layer | offset: cells, r, R | RMS: cells, r, R |
+|---|---|---|
+| 1 | 87, 0.958, **0.979** | 87, 0.892, **0.943** |
+| 2 | 90, 0.933, **0.965** | 90, 0.932, **0.965** |
+| 3 | 90, 0.923, **0.960** | 90, 0.955, **0.977** |
+| 4 | 85, 0.967, **0.983** | 85, 0.922, **0.959** |
+
+- **READING 1: THE PER-CELL VARIATION IS MOSTLY REAL.** All eight R are 0.94 or more, against the 0.7 line.
+
+**THE POPULATIONS (centred, Part 70's rule cell by cell, each cell from one half):**
+- half A: peaks -17.3, -36.6, -75.2, -156.4 ms, **theta\* 53.4**;
+- half B: peaks -18.3, -37.6, -78.2, -157.4 ms (the whole's, frame for frame), **theta\* 53.3**;
+- the whole (Part 78): 53.3.
+- Layers a half left under 30 sites, and so took the median: six in each half (half A: 19549, 22677 and 25316's layer 4, 31988's layer 3, 37613 and 55627's layer 1; half B: 19549, 22677 and 25316's layer 4, 21808's layer 2, 35680 and 55627's layer 1).
+- **READING 2: IT DOES NOT** lift the size. Neither half exceeds the whole by more than Part 80's 4.58; both are within 0.1 of it.
+
+**Against the expectation (written first):**
+- Reading 1: "MOSTLY REAL", about 35: YES. "MIXED", about 55: NO. "MOSTLY SAMPLING", about 10: NO.
+- Reading 2: "SAMPLING NOISE LIFTS THE SIZE", about 25: NO.
+
+**What it says.**
+- **The cells really differ in their sub-fields.** Two halves of each cell's sites give the same offsets and spreads to a correlation of 0.89 to 0.97, so the cell-to-cell spread Part 78 used is the cells', not the sampling's.
+- **Half the sites give the same theta\*:** 53.4 and 53.3, against 53.3 for all of them. Twice the sampling variance moves nothing, so sampling is not what lifts the per-cell population from the medians' 41.1.
+- **So Part 78's lift stands as a property of the measured cells,** at the centred position, on this frame.
+- Its position jitter is the remaining open question: Part 81 is running, and the per-cell population through the Giant Fiber is registered after it.
+
+**What it would not say.**
+- One seed (one split);
+- variation within a cell beyond its sites;
+- the per-cell population's position jitter;
+- what about the varied cells lifts the size (found after Part 78's read, not tested).
+
+**What it leaves.** Part 80's third candidate is DONE.
