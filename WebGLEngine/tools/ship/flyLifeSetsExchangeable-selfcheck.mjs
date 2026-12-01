@@ -17,6 +17,8 @@
 //   summed 2 | S7 R squared about zero 0, A FINDING: R squared was checked only on an exact fit, where it is 1 whatever the spread; now 1 - SSR/SST on a noisy fit, re-run 1 | S8 Q1 on one
 //   set 2 | S9 the cut at 0.01 4 | S10 the fit without the wait 1 | S11 the command on set 1 twice 1 | S12 a round life drawn before the verdict 1 | S13 an expectation moved 1 | S14 own
 //   home from corr 1 (after the made records' corr was made to differ from own, which it first did not).
+// VERDICT SABOTAGES (2026-12-01) -- the same runner, rows red: V1 the results file a bit off 3 | V2 the note's expectations said to hold 1 | V3 the cut at 0.02 5 | V4 each life one seed
+//   on 3 | V5 the many-lives round's own check moved 2 | V6 Q3 accounting up to twice the unadjusted gap 3.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
