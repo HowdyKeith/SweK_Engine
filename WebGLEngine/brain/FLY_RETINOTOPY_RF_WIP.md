@@ -2922,3 +2922,114 @@ Keith, 2026-12-01: "lets do all 3". In every coupling so far (Parts 58, 60, 71 a
 - the supralinear summation Ache found (the weights stay Ache's).
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --lc4 [--write | --read]` writes `brain/lplc2PopulationGfAcheLc4.json` once, committed unread, then read once.
+
+## Part 78. EACH CELL ITS OWN MEASURED SUB-FIELDS, RESULT OF PART 76 (2026-12-01; `brain/lplc2PopulationPerCellRun.json`, run once, committed unread at `9e8bf837d`, then read ONCE): **A SIZE ENCODER**, **PER-CELL VARIATION MOVES THE SIZE** (theta\* 53.3, up 12.2), **MOVES IT AT ACHE'S POSITION** (47.1, up 8.0), and **IT DOES NOT** give the fly's size (centred, 7.0 over)
+
+**Before the run:**
+- The code and command were sabotaged with Part 75's: 28 mutants, every one red by name (W4, W8 and P1 needed a gate repair first; logged in the gate).
+- Re-running the earlier sets on this code found six rows hidden behind copied blocks. They were repaired and every mutant is red again (the gate's header lists them).
+- Part 77's code was committed (`dcda618cf`) after this run finished and before this read.
+
+**THE CELLS, AS USED:** 87 cells, counted at either position. Per arm over the 87 (median, 10th to 90th percentile):
+
+| arm | layer | offset | radius |
+|---|---|---|---|
+| +x | 1 | 12.3 (7.0 to 15.4) | 13.8 (10.4 to 17.5) |
+| -x | 2 | 8.7 (5.2 to 12.4) | 15.8 (11.9 to 20.7) |
+| +y | 3 | 6.8 (3.3 to 10.1) | 14.2 (10.5 to 18.8) |
+| -y | 4 | 6.2 (2.2 to 14.8) | 16.8 (10.8 to 20.1) |
+
+- **Two layers took the median:** 19549's layer 4 and 55627's layer 1. The registration named three. The third (37925's layer 1) belongs to a cell counted at neither position, so it was never used.
+
+**THE READINGS (fixed first), on Part 70's rule cell by cell:**
+- **Part 42's, centred: A SIZE ENCODER.** R^2 1.0000, a = -1.991, **theta\* = 53.3 degrees**; the peaks -18.3, -37.6, -78.2 and -157.4 ms, all in motion.
+- **Centred, against Part 72: PER-CELL VARIATION MOVES THE SIZE.** 53.3 against the medians' 41.1: up 12.2, six times the line.
+- **At Ache's position, against Part 74: PER-CELL VARIATION MOVES IT AT ACHE'S POSITION.** **47.1** against 39.1: up 8.0. The peaks there are -20.3, -42.6, -90.2 and -180.4 ms.
+- **Against the fly: IT DOES NOT.** The centred 53.3 is 7.0 over 46.3: it overshoots.
+- **The where-measured variant, reported:** centred 51.0, at Ache's position 45.1. Its peaks match the rule's at r/v 10 to 40 and are later only at 80.
+
+**Against the expectation (written first):**
+- "A SIZE ENCODER", about 90: YES.
+- "MOVES THE SIZE" centred, about 40: YES.
+- "MOVES IT AT ACHE'S POSITION", about 30: YES.
+- "GIVES THE FLY'S SIZE", about 10: NO, but from above. Every earlier cell fell below the fly.
+
+**What it says.**
+- **Each cell's own sub-fields raise the population's size threshold far more than any median did.**
+  - Centred: 41.1 with the medians, 53.3 cell by cell.
+  - At Ache's position: 39.1 with the medians, 47.1 cell by cell.
+  - The peaks move later at every r/v (by 3 ms at r/v 10, by 50 ms at 80, centred).
+- **The medians do not stand for the cells.** The population of varied cells peaks later than a population of median cells.
+- **At Ache's position, where the fly saw the loom, the per-cell population's own theta\* is 47.1. The fly's Giant Fiber behaves as if at 46.3** (Part 58).
+  - That comparison is **not a registered reading.** The fly reading was registered on the centred theta\*, and 46.3 is a Giant Fiber number, not a population one.
+  - Through Part 59's coupling, a population's theta\* has come out 1.5 to 2 degrees lower at the Giant Fiber (Parts 60, 71, 74).
+  - **Said here because it was seen: it is the nearest any model in this note has come to the fly, and it was found after a read.**
+- **Found after the read, not tested:** why varied cells peak later. Cells with sub-fields further out or wider may hold their peak longer, and summing them shifts the population's peak toward theirs.
+
+**What it would not say.**
+- **Measurement noise:** each cell's per-layer values come from at least 30 sites, and their scatter is inside this result. How much of the 12 degrees is the cells' real variation and how much is sampling is not separated.
+- The sub-fields' shapes (discs); each cell's own territory (the median field); the window; one side; the arms on the frame's axes.
+- The fly's 46.3 was found after a read (Part 58).
+
+**What it leaves.**
+- Part 74's third candidate is DONE.
+- **Candidates, not registered:**
+  - **The per-cell population through the Giant Fiber** at Ache's position, against the fly's peak times (Part 69's coupling and readings). It is the like-for-like test of the 47.1.
+  - **How much is noise:** each cell's per-layer values resampled from its own sites (a bootstrap), the population run on resampled cells. It would bound the sampling part of the 12 degrees.
+
+## Part 79. A CONNECTOME-PLACED LC4 POPULATION IN PLACE OF ACHE'S LC4 TERM, RESULT OF PART 77 (2026-12-01; `brain/lplc2PopulationGfAcheLc4.json`, run once, committed unread at `7ef07b08f`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**, and the fastest loom **DOES NOT** come within its margin: not one peak moved
+
+**Before the run:**
+- The code and command were sabotaged: 18 mutants, every one red by name. C4 crashed the gate twice first (gate repairs). C12 at r/v 80 is equivalent (the same last-frame size as r/v 40); at r/v 10 it is red.
+- Two gate rows first asked what the registration had written, and both were corrected:
+  - the median radius is 20.1, not 20.2 (that was the upper middle of 52);
+  - s4 equals C1 / G(90) only to 0.08 %, since the r/v 40 ms run's last moving frame is 89.7 degrees, not 90.
+- Part 76's result (Part 78) was read after this run was written and committed, before this read.
+
+**THE LC4 POPULATION, AS USED:** 47 of the 52 right LC4 cells inside the map are counted within 75 degrees of Ache's loom (3 are outside the map). Their radii run 13.3 to 30.0, median 19.5 degrees.
+
+| theta | 10 | 20 | 30 | 42 | 60 | 90 |
+|---|---|---|---|---|---|---|
+| G(theta) / G(90) | 0.195 | 0.323 | 0.503 | 0.685 | 0.861 | 1.000 |
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** The same four peaks as Part 74: none within its margin, none beyond twice.
+2. **Against Ache's model: IN PART** (r/v 10 at exactly twice its margin, as before).
+3. **Closer: NOT CLOSER.** The mean |error| is 18.8 ms, as Part 74's; Ache's model 12.4.
+4. **The fastest loom: IT DOES NOT** come within its margin. It stays at +7.7 ms against the fly's -2.0.
+
+| r/v | coupled, LC4 placed | Part 74 (Ache's LC4 term) | its height against Part 74's | the LC4 term's own peak | THE FLY |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.75 mV) | +7.7 (2.83) | -3.0 % | +8.7 | -2.0 |
+| 20 ms | -26.6 ms (2.25 mV) | -26.6 (2.37) | -4.7 % | -1.6 | -17.8 |
+| 40 ms | -84.2 ms (2.59 mV) | -84.2 (2.63) | -1.8 % | -21.2 | -64.1 |
+| 80 ms | -199.4 ms (2.45 mV) | -199.4 (2.48) | -0.9 % | -61.4 | -163.0 |
+
+- **Reported:** the coupled peaks' fitted theta\* is 37.7, as Part 74's (the fly's 46.3).
+
+**Against the expectation (written first):**
+- "THE FASTEST LOOM COMES WITHIN ITS MARGIN", about 10: NO.
+- "AS THE FLY", about 5: NO. "IN PART", about 70: YES. "NOT AS THE FLY", about 25: NO.
+- "CLOSER", about 20: NO.
+- **The derivation held:** G grows with theta (0.20 at 10 degrees to 1 at 90), so the LC4 term still peaks on the last moving frame, and is only smaller before it.
+
+**What it says.**
+- **Putting LC4 where the connectome puts it, each cell with its measured field, does not move a single Giant Fiber peak.** It lowers the peaks' heights by 1 to 5 %.
+  - The LC4 term is now Ache's times G(theta) / G(90): weaker while the disc is small, the same at 90 degrees.
+  - At the slow looms the coupled peak is the LPLC2 term's, long before LC4's.
+  - At the fastest loom it is LC4's, on the last moving frame. Both stay where they were.
+- **So the fastest loom's lateness is not a matter of where LC4 looks.** With a velocity term of any spatial weighting that grows with the disc, the peak stays on the last moving frame. To come earlier, it needs something in time:
+  - an LC4 that adapts or high-pass filters (Ache's own phrase, from von Reyn 2017);
+  - or an LPLC2 term that stays strong at r/v 10 ms (Ache's Gaussian does; the connectome population is half as strong there, Part 43).
+  - **Ache's own fit of LC4's input is poorest at exactly this loom** (Figure 3B: R^2 0.23 at r/v 10 against 0.77 to 0.91 at the others).
+
+**What it would not say.**
+- LC4's dynamics (none modelled; the form is Ache's linear velocity made local);
+- LC4's inputs (no motion detector used);
+- the fields' shape; the local scale for per-site mapping; the left side; the supralinear summation.
+
+**What it leaves.**
+- Part 74's second candidate is DONE.
+- **Candidates, not registered:**
+  - **A dynamic LC4:** a high-pass filtered velocity term (von Reyn 2017 would be its source, and has not been read here). It needs that paper's LC4 measurements first.
+  - **Why the LPLC2 population is weak at r/v 10 ms:** its motion detectors' speed tuning, the layer-1 parameters (Part 63's knobs check varied them by +-25 %) against the measured T4/T5 tuning.
