@@ -3124,6 +3124,27 @@ export const NEXT_ROUNDS = [
         why: "It was the like-for-like test of the per-cell population against the fly.",
     },
     {
+        id: "fly-lplc2-speed-check",
+        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 87), not yet run",
+        what: "Every coupling holds the fastest loom's Giant Fiber peak at +7.7 ms (the fly's -2.0); Part 79 cleared LC4's placement.",
+        how: "As written in Part 87: the median cell's peak by r/v (10 to 320 ms) against Klapoetke 2017's single-cell tuning, and Part 85's per-cell populations' r/v 10 to 40 ratio against Klapoetke's population (0.375). `tools/ship/takeLplc2Population.mjs --calibrated --speed [--write | --read]`.",
+        why: "It says whether the model's LPLC2 is weaker at the fastest loom than the fly's.",
+    },
+    {
+        id: "fly-lplc2-unrounded",
+        blocker: "OPEN -- written first (brain/FLY_RETINOTOPY_RF_WIP.md Part 88), not yet run",
+        what: "Part 84: the detector lattice does not set the jitter (per-cell theta* spreads 8.76 over five positions, the isotropic 4.58).",
+        how: "As written in Part 88: the cells unrounded, their windows read by bilinear interpolation; Part 75's five positions, the isotropic and per-cell populations. `tools/ship/takeLplc2Population.mjs --calibrated --unrounded [--write | --read]`.",
+        why: "It tells the cells' whole-degree grid from the population's own arrangement as the jitter's source.",
+    },
+    {
+        id: "fly-lplc2-left-replication",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 89); its data not yet fetched",
+        what: "Part 86: the right per-cell population through the Giant Fiber is closer to the fly than Ache's model. The left cells are an independent set.",
+        how: "As registered in Part 89: fetch the left LPLC2 cells' lobula-plate sites (Part 65's tool, --side L), measure each through Part 48's left fit, the per-cell left population at five positions to Ache's mirrored, Part 85's coupling and readings, and THE LEFT REPLICATES THE RIGHT.",
+        why: "It is the replication of the note's best result on cells it has never used.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

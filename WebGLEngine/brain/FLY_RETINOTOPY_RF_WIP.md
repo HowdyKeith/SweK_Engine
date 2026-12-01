@@ -3346,3 +3346,109 @@ Keith, 2026-12-01: "1, 2, and 3" (the second). Part 78 found the per-cell popula
   - **The fastest loom:** an LPLC2 population that stays strong at r/v 10 ms (the motion detectors' speed tuning against T4/T5's measured tuning), or a dynamic LC4 (von Reyn 2017, not yet read).
   - **The jitter's source:** the cells placed off the whole-degree grid (Part 84's candidate). It now matters more: the per-cell population's own spread is 8.8.
   - **The left side:** the per-cell population of the left cells, against Ache's right-eye loom mirrored, as a replication.
+
+## Part 87. THE FASTEST LOOM: IS THE MODEL'S LPLC2 WEAKER THERE THAN THE FLY'S? A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with two readings)
+
+Keith, 2026-12-01: "lets do all 3" (Part 86's three candidates; this is the first). At r/v 10 ms every coupling's Giant Fiber peak sits at +7.7 ms, after contact, against the fly's -2.0. Part 79 found LC4's placement does not move it. The other suspect is LPLC2 being too weak at fast looms.
+
+**THE SOURCE FOR THE FLY:** Klapoetke et al. 2017, read in Part 3 from Keith's copy (values read off the plots then).
+- **Single cells** (Extended Data 10d,e): the peak response is about 45 % of its maximum at r/v 10 ms, 70 % at 40, 85 % at 80, 95 % at 160 and 100 % at 320.
+- **The population** (Figure 2e): about 30 % at r/v 10 and about 80 % from 40 on. So its ratio of r/v 10 to 40 is 0.375.
+- No T4/T5 temporal tuning could be read here: the papers found are not in PubMed Central. The detectors' constants are Zhao et al. 2023's (an engineering model), not measured T4/T5 ones. LPLC2's own measured tuning is the more direct test.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 86. **Not seen:** any model cell's or population's peak height by r/v at the fastest loom. Part 85's run holds the population's heights, but they were never printed or read.
+
+**THE MODEL (fixed now).**
+- **A single cell:** Part 70's per-arm cell (the medians), one cell with the loom centred on it. Part 42's frame and detectors; looms of r/v 10, 20, 40, 80, 160 and 320 ms (10 to 90 degrees). Its peak response at each, as a fraction f of the largest of the six.
+- **The population:** Part 85's committed per-cell populations at Part 75's five positions. q = the r/v 10 ms peak height over the r/v 40 one, at each position; **the median over the five is read.** Klapoetke's population sat at a screen position (35, 0) under a 55-degree head pitch, which does not place it in this frame, so the five positions stand in for it.
+
+**THE READINGS (fixed now).**
+- **A, the single cell:** "AS WEAK AS THE FLY'S CELL" iff f(10) is within 0.15 of 0.45; "WEAKER THAN THE FLY'S" iff f(10) < 0.30; "STRONGER THAN THE FLY'S" iff f(10) > 0.60.
+- **B, the population:** "AS WEAK AS THE FLY'S POPULATION" iff q is within 0.15 of 0.375; "WEAKER" iff q < 0.225; "STRONGER" iff q > 0.525.
+- 0.15 is a stated allowance for values read off plots.
+- **What follows:** if neither reads WEAKER, the model's LPLC2 is not weaker at the fastest loom than the fly's, and the late peak is not LPLC2's doing. That leaves LC4's dynamics (von Reyn 2017, not yet read).
+- **Reported:** f at every r/v against Klapoetke's curve; q at each position.
+
+**EXPECTATIONS.**
+- A: "AS WEAK", about 50 %; "WEAKER", about 25 %; "STRONGER", about 25 %.
+- B: "AS WEAK", about 45 %; "WEAKER", about 30 %; "STRONGER", about 25 %.
+- Part 43 found the population about half as strong at r/v 10 as at 40, between the fly's single-cell (0.64) and population (0.375) ratios.
+
+**What it would not say.**
+- T4/T5's own tuning;
+- Klapoetke's exact stimulus (its final size and start are not in the pages read; this uses 10 to 90 degrees);
+- the calcium indicator's nonlinearity in the fly's numbers;
+- LC4.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --speed [--write | --read]` writes `brain/lplc2PopulationSpeedCheck.json` once (the single cell's six peaks, and q from Part 85's run), committed unread, then read once.
+
+## Part 88. THE JITTER'S SOURCE: THE CELLS OFF THE WHOLE-DEGREE GRID, A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with two readings)
+
+Keith, 2026-12-01: "lets do all 3" (the second). Part 84 found the detector lattice does not set the jitter. That leaves the cells' own whole-degree placement, or the population's real arrangement. The per-cell population's theta\* spreads 8.76 over Part 75's five positions (Part 86); the isotropic cell's 4.58 (Part 80).
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 87; that `placeCellsCalibrated` rounds each cell to whole degrees and `windowOf` reads whole-pixel windows. **Not seen:** any run with unrounded cells.
+
+**THE PLACEMENT (fixed now).**
+- Each cell at its exact (unrounded) position on the frame.
+- **Its window is read by bilinear interpolation:** the four whole-pixel windows around the exact position, weighted by the fractional parts. At a whole-degree position it is the whole-pixel window itself.
+- The interpolation also blurs the input by up to half a pixel. That is stated, not corrected.
+
+**THE RUNS (fixed now):** Part 75's five positions, with two populations: the isotropic built cell (against Part 80's 4.58) and Part 76's per-cell population (against Part 86's 8.76). Part 42's four looms, the coarse detector lattice.
+
+**THE READINGS (fixed now), one for each population.** S = the largest minus the smallest theta\* over the five positions.
+- **"THE CELLS' GRID SETS THE JITTER"** iff S unrounded is at most half its rounded value;
+- **"IT DOES NOT"** iff it is at least 0.8 of it;
+- otherwise **"IN PART"**.
+- **Reported:** each position's theta\* against its rounded value; the distinct r/v 80 ms peak sizes.
+- If neither reads that the grid sets it, the jitter is the population's own: about 85 cells at fixed places, which the loom meets differently as it moves.
+
+**EXPECTATIONS.**
+- The isotropic: "SETS THE JITTER", about 30 %; "IN PART", about 30 %; "DOES NOT", about 40 %.
+- The per-cell: about the same.
+
+**What it would not say.**
+- The cells' one-degree masks (still one degree);
+- other positions;
+- the left side.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --unrounded [--write | --read]` writes `brain/lplc2PopulationUnroundedCheck.json` once, committed unread, then read once.
+
+## Part 89. THE LEFT SIDE AS A REPLICATION OF PART 86, REGISTERED (2026-12-01; before its data are fetched, before its code, and before any run)
+
+Keith, 2026-12-01: "lets do all 3" (the third). Part 86 found the right per-cell population, through the Giant Fiber, closer to the fly than Ache's model. The left cells are an independent set of cells, measured the same way.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 88, in particular:
+  - Part 52's left placement;
+  - Part 53's left population (theta\* 38.7, its centre at azimuth -62.3, elevation 8.2 in Part 52's run);
+  - Part 48's left fit (IN PART: its DRA runner-up 0.23 columns behind).
+- **Not seen:** any left cell's lobula-plate sites.
+
+**THE DATA (fetched first, committed before any measurement):** every left LPLC2 cell's lobula-plate sites, by Part 65's tool and rule with the side switched: s.`LOP(L)`, one LOP_L_layer_* and one LOP_L_col_* flag. Written to `vendor/male-cns/lplc2-lop-subfields-left.json`, with its PROVENANCE entry and the orrery's record.
+
+**THE GEOMETRY (fixed now).**
+- Each left cell's sub-fields by Part 65's rule (30-site minimum, sqrt(2) x RMS), through Part 48's left fit and Zhao's map, mirrored as Part 52 mirrors (azimuth negated).
+- **The arms:** by Part 70's rule on the left's own per-layer medians. The rule finds each layer's arm from its median's direction, and stops if two layers claim one arm.
+- **Each cell its own** by Part 76's rule.
+- **The field:** Part 68's right median (46.9). No left LPi data is fetched.
+
+**THE POPULATION AND THE GIANT FIBER (fixed now).**
+- The left cells placed as Part 52 places them, about five loom positions on the great circle from the left population's centre (Part 52's run) to Ache's position mirrored (azimuth -50, elevation 11).
+- Part 42's four looms; Part 85's coupling (Part 59's, s from each position's own r/v 40 peak).
+
+**THE READINGS (fixed now), at the mirrored Ache's position.**
+1. Part 57's three, against the same fly values.
+2. **"THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE"** (Part 85's reading 2).
+3. **"IT HOLDS ACROSS POSITIONS"** (Part 85's reading 3).
+4. **"THE LEFT REPLICATES THE RIGHT"** iff the left reads both "CLOSER TO THE FLY THAN ACHE'S MODEL" and "BEHAVES AT THE FLY'S SIZE"; otherwise "IT DOES NOT".
+- **Reported:** the left's per-layer medians against the right's; the arm assignment; the left population's own theta\* at each position.
+
+**EXPECTATIONS.** "CLOSER", about 45 %; "BEHAVES AT THE FLY'S SIZE", about 55 %; "HOLDS ACROSS POSITIONS", about 35 %; "REPLICATES", about 35 %.
+
+**What it would not say.**
+- **Ache recorded the right Giant Fiber with the loom on the right.** The left comparison assumes the fly is left-right symmetric.
+- The left fit is IN PART (Part 49);
+- the left's own inhibitory field (the right's median is used);
+- the fastest loom (Part 79).
+
+**The code, after its data.** `tools/maleCnsLplc2Subfields.py --side L`; `tools/ship/takeLplc2Population.mjs --gf --per-cell --side L --eyemap <json> [--write | --read]` writes `brain/lplc2PopulationGfPerCellLeft.json` once, committed unread, then read once.
