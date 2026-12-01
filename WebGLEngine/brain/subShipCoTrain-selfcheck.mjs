@@ -156,3 +156,6 @@ process.exit(fails === 0 ? 0 : 1);
 //   - a theta's kgun dropped by the clamp;
 //   - coTrain({ kgun }) starting without it;
 //   - co4's held-out seeds on co3's.
+// SABOTAGE LOG (2026-12-01, the pair fight and the fifth co-training's record): 2 mutants, both RED:
+//   - co5's fights the old two (alone and escort);
+//   - the pair's mate moved ahead (the recomputed cross table no longer the record's).
