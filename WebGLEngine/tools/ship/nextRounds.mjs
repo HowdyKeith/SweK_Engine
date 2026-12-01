@@ -3194,6 +3194,13 @@ export const NEXT_ROUNDS = [
         why: "It showed Part 97's match does not rest on the borrowed delay, and that the table's LC4 constants cannot be used as printed.",
     },
     {
+        id: "fly-lplc2-variation-removed",
+        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 108), not yet run",
+        what: "Part 105: the sides' median shapes do not carry the 7.97 gap in the five-position populations' own theta* (right 47.15, left 39.18). The cells' variation about their medians, or their placement, remain. Part 80 already holds the right's median-cell population on the same path (median 41.1).",
+        how: "As registered in Part 108: every counted cell its side's median cell (Part 70's rule, Part 68's field), each side's own placement and five positions; the right checked against Part 80's per-arm populations frame for frame, the left's counted against Part 91's; PLACEMENT iff the median-cell gap is at least 3/4 of 7.97, VARIATION iff at most 1/4, else BOTH. `--gf --per-cell --median-cells [--side L]`.",
+        why: "It tells the cells' variation from their placement as what lowers the left's threshold.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

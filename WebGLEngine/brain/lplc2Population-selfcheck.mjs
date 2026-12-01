@@ -38,6 +38,12 @@
 //  34  PART 102      the reading's edge; the command's --grid --lc4-sigmoid, its traces kept and its populations checked against Part 95's
 //  35  PART 103      swapArms103; the reading's edges; the medians mirrored; the command's --swap-medians
 //  36  PART 104      von Reyn's Table S1 as read, and Ache's constants in it; the eight units; equation 7 as rendered and in Part 96's form; the unit check; the delayed term; the command's --table-s1
+//  37  PART 108      the reading's edges; the median cell IS Part 70's per-arm cell; the command's --median-cells, its like-for-like check against Parts 80 and 91
+// 2026-12-01 -- PART 108 (section 37): 17 mutants, every one red by name (first pass): M1 placement at 0.70 2 | M2 variation at 0.30 2 | M3 placement strict 1 | M4 variation strict 1 | M5 a
+//   reversed gap as its size 1 | M6 the own gap not checked 1 | M7 the left given the right's medians 1 | M8 each cell its own shape (variation kept) 1 | M9 no field 1 | M10 the left placed
+//   as the right 1 | M11 the like-for-like check not acted on 1 | M12 the right against the isotropic cell 1 | M13 the reading's arguments swapped 1 | M14 the upper quartile for the median
+//   1 | M15 the left's path from the right's centre 1 | M16 the left's counted not checked 1 | M17 the own medians from the swap runs 1. Part 108's block repeats Part 103's path line, so
+//   N14 (Part 103) was re-anchored on its own block's preceding line (red).
 // 2026-12-01 -- PART 104 (section 36): 21 mutants, every one red by name (first pass): T1 ceiling 0.20 2 | T2 ceiling strict 1 | T3 equation 7 without its minus 1 | T4 Part 96's form, C14's
 //   sign 1 | T5 Part 96's form, C13 times k 1 | T6 radians/s inverted 2 | T7 edge twice 1 | T8 the worst unit picked 1 | T9 the delay ignored (Ache's) 1 | T10 the resting value kept 1 | T11
 //   the block's delay Ache's 1 | T12 (c) from the free scale 1 | T13 (c) run whatever (a) reads 1 | T14 s_v dropped from (b) 1 | T15 the population not checked 1 | T16 (c) not checked
@@ -1056,6 +1062,30 @@ console.log("\n36. PART 104: VON REYN'S TABLE S1, THE UNIT OF ITS LC4 CONSTANTS 
     ok("!! (c) only if (a) reconciles, in the reconciling stated unit (not the free scale), on the same population, LPLC2 at Part 59's delay; the read checks (c) against (a) and each population against Part 97's, frame for frame, and reads by Parts 77 and 57",
         /let published = null;\n    if \(reconciled\) \{/.test(blk) && /fitC = P\.tableAsFit104\(tab\.constants, unit\.bestPerDegS\)/.test(blk) && /rowsC = r\.population\.map\(/.test(blk) && /\{ delay: P\.DELAY59, lc4Of: lc4C\(stim\) \}/.test(blk) && /notRun: reconciled \? null : "\(a\) read NO STATED UNIT DOES"/.test(blk)
         && /if \(\(unitReading === RECONCILES104\) !== \(run\.published !== null\)\)/.test(blk) && /same = P\.sameFrames\(a\.population, p97\.population\)/.test(blk) && /P\.readFastest77\(rows, eRead\)/.test(blk) && /P\.readFly57\(rows, eRead\)/.test(blk) && /P\.readCloser57\(rows\)/.test(blk) && /unitReading = P\.readUnit104\(run\.unit\.bestRmsMV\)/.test(blk));
+}
+console.log("\n37. PART 108: THE CELLS' VARIATION REMOVED");
+{
+    ok("!! three quarters and a quarter of the gap", P.MEDCELL108.placement === 0.75 && P.MEDCELL108.variation === 0.25 && Object.isFrozen(P.MEDCELL108));
+    ok("!! the reading at its edges (own gap 8): 6 PLACEMENT; 5.99 BOTH; 2 VARIATION; 2.01 BOTH; a reversed -3 VARIATION; no own gap refused; a missing median refused",
+        P.readMedianCells108(46, 40, 48, 40) === "THE PLACEMENT CARRIES THE GAP" && P.readMedianCells108(45.99, 40, 48, 40) === "BOTH CARRY IT" && P.readMedianCells108(42, 40, 48, 40) === "THE VARIATION CARRIES THE GAP" && P.readMedianCells108(42.01, 40, 48, 40) === "BOTH CARRY IT"
+        && P.readMedianCells108(37, 40, 48, 40) === "THE VARIATION CARRIES THE GAP" && /above the left's/.test(MSG93(() => P.readMedianCells108(40, 40, 40, 40))) && /both median-cell medians/.test(MSG93(() => P.readMedianCells108(NaN, 40, 48, 40))));
+    const L70 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationLopsidedRun.json"), "utf8")), GEO8 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), Lg8 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), "utf8")).geometry;
+    const a70 = L70.variants.find((v) => v.name === "per-arm").arms, aR = P.armsFromLayers(GEO8.model.perLayer), aL = P.armsFromLayers(Lg8.model.perLayer);
+    ok("!! the right's median cell IS Part 70's per-arm cell (its committed arms, arm by arm); the left's median cell in the left's own frame (layer 1 at -x), its arms not the right's",
+        ["+x", "-x", "+y", "-y"].every((a) => aR[a].layer === a70[a].layer && aR[a].offset === a70[a].offset && aR[a].radius === a70[a].radius) && aL["-x"].layer === 1 && aR["+x"].layer === 1 && aL["-x"].offset !== aR["+x"].offset);
+    const blk = SRC93.slice(SRC93.indexOf("// PART 108 (registered first)"), SRC93.indexOf('if (cli.flags.has("--table-s1")) {   // PART 104'));
+    const dR = RUN93("--gf", "--per-cell", "--median-cells"), dL = RUN93("--gf", "--per-cell", "--median-cells", "--side", "L"), wS = RUN93("--gf", "--per-cell", "--median-cells", "--swap-medians"), rS = RUN93("--gf", "--per-cell", "--median-cells", "--side", "L", "--read"), rd = RUN93("--gf", "--per-cell", "--median-cells", "--read");
+    const has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationMedianCellsRight.json")) && fs.existsSync(path.join(ENG, "brain", "lplc2PopulationMedianCellsLeft.json"));
+    ok("!! --median-cells: each side's dry run names its file and Part 108; with --swap-medians refused; a read with --side refused", dR.status === 0 && /lplc2PopulationMedianCellsRight\.json/.test(dR.stdout) && /Part 108 is registered/.test(dR.stdout) && dL.status === 0 && /lplc2PopulationMedianCellsLeft\.json/.test(dL.stdout)
+        && wS.status === 2 && /--median-cells goes with --gf --per-cell \[--side L\] alone/.test(wS.stderr) && rS.status === 2 && /reads both sides at once/.test(rS.stderr));
+    ok(has ? "!! --median-cells --read prints the like-for-like check and a reading" : "!! --median-cells --read before both runs is refused", has ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING: /.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write (this block's own source): each side's OWN medians by Part 70's rule; every counted cell the one median cell, Part 68's field; each side's own path, placement and five positions",
+        blk.length > 0 && /const med = side === "L" \? P\.armsFromLayers\(Lg\.model\.perLayer\) : P\.armsFromLayers\(R\.perLayer\), medCell = P\.cellOptionsWith\(\{ arms: med, field: R\.field \}\), cellOf = \(\) => medCell;/.test(blk)
+        && /medCell;\n    const from = side === "L" \? JSON\.parse\(fs\.readFileSync\(path\.join\(ENG, "brain", "lplc2PopulationCalibratedLeftRun\.json"\), "utf8"\)\)\.centre : cal\.population\.centre, to = side === "L" \? P\.LEFT89\.ache : \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}/.test(blk)
+        && /for \(const f of P\.WHERE75\.fractions\)/.test(blk) && /placed = P\.placeCellsCalibrated\(cal, side === "L" \? \{ side: "L", centre: loom \} : \{ centre: loom \}\), r = perCellCoupled93\(placed, cellOf, `Part 108 \$\{side\} f \$\{f\}`\)/.test(blk));
+    ok("!! the read (this block's own source): the right against Part 80's PER-ARM populations frame for frame, the left's counted against Part 91's; NOT LIKE FOR LIKE makes no reading; the own medians from Parts 86 and 91; each side's median over its five positions; the reading's arguments in order",
+        /P\.sameFrames\(q\.population, where\.positions\[i\]\.arm\)/.test(blk) && /q\.counted === own\.L\.positions\[i\]\.counted/.test(blk) && /if \(!\(sameR && sameL\)\) \{ console\.log\("\[takeLplc2Population\] READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \}/.test(blk)
+        && /own = \{ R: JSON\.parse\(fs\.readFileSync\(RIGHT86, "utf8"\)\), L: JSON\.parse\(fs\.readFileSync\(LEFT91, "utf8"\)\) \}, where/.test(blk) && /mp\[sd\] = P\.quantile\(th, 0\.5\); m\[sd\] = P\.quantile\(th0, 0\.5\);/.test(blk) && /P\.readMedianCells108\(mp\.R, mp\.L, m\.R, m\.L\)/.test(blk));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

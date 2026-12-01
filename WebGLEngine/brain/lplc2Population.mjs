@@ -753,3 +753,15 @@ export function sigmoidLc4Delayed104(stim, fit, s, d) {
     const f = sigmoid96(fit), f0 = f(0);
     return (t) => (t - d >= stim.start ? s * (f(stim.thetaDot(t - d)) - f0) : 0);
 }
+
+// ==== PART 108 (registered first): the cells' variation removed -- every counted cell its side's median cell ====
+export const MEDCELL108 = Object.freeze({ placement: 0.75, variation: 0.25 });
+/** THE READING over the five-position medians: mRp, mLp the median-cell populations'; mR, mL the sides' own per-cell (Parts 86 and 91). */
+export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
+    const gap = mR - mL; if (!(gap > 0)) throw new Error("lplc2Population.readMedianCells108: the right's own median above the left's");
+    if (!Number.isFinite(mRp) || !Number.isFinite(mLp)) throw new Error("lplc2Population.readMedianCells108: both median-cell medians");
+    const gp = mRp - mLp;
+    if (gp >= g.placement * gap - 1e-12) return "THE PLACEMENT CARRIES THE GAP";
+    if (gp <= g.variation * gap + 1e-12) return "THE VARIATION CARRIES THE GAP";
+    return "BOTH CARRY IT";
+}
