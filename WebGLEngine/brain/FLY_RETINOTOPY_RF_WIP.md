@@ -3861,3 +3861,44 @@ Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and 
 **What it would not say.** That one Giant Fiber sees both eyes (it does not; Part 94's correction); the fly's asymmetry; the pool with von Reyn's LC4.
 
 **What it leaves.** Part 93 (b) and Part 95's grids are running.
+
+## Part 100. WHY THE LEFT DIFFERS (b), THE RUNNER-UP CALIBRATION, RESULT OF PART 93 (b) (2026-12-01; `brain/lplc2PopulationGfLeftRunnerUp.json`, run once, committed unread at `f163e0d70`, then read ONCE): **IT DOES NOT** move the left by more than 5 (35.8 against 39.3); it fits the fly WORSE; and under it the layers point the wrong way
+
+**Before the run:** as Part 98's. At the run, the left cells recomputed under Part 48's fit were its run's, angle for angle, before the runner-up (R5 + (-19, -1)) was applied.
+
+**UNDER THE RUNNER-UP:** the left centre moves from azimuth -62.3, elevation 8.2 to -57.8, 10.9.
+
+| layer | offset | RMS | median east, north | arm |
+|---|---|---|---|---|
+| 1 | 10.4 | 10.1 | +4.3, **+8.6** | **+y** |
+| 2 | 9.2 | 10.5 | -2.2, **-8.4** | **-y** |
+| 3 | 7.4 | 9.5 | **-6.2**, +2.9 | **-x** |
+| 4 | 9.3 | 9.9 | **+8.5**, -1.4 | **+x** |
+
+| fraction | the loom | counted | coupled theta\* |
+|---|---|---|---|
+| 0 | -57.8, 10.9 | 92 | 39.7 |
+| 0.25 | -55.8, 10.9 | 91 | 35.6 |
+| 0.5 | -53.9, 11.0 | 91 | 35.7 |
+| 0.75 | -52.0, 11.0 | 89 | 37.9 |
+| 1 | -50.0, 11.0 | 89 | **35.8** |
+
+**THE READINGS (fixed first), at Ache's position mirrored:**
+- Against the fly: IN PART. r/v 20 is beyond twice its margin (2.30); r/v 40 (1.88), 80 (1.47) and 10 (1.62) are outside it.
+- Against Ache's model: IN PART. CLOSER: NOT CLOSER (24.8 ms against 12.4; Part 91's 13.0).
+- AT THE FLY'S SIZE: IT DOES NOT (35.8). ACROSS POSITIONS: IT DOES NOT.
+- **"THE CALIBRATION MOVES THE LEFT": IT DOES NOT.** 35.8 against 39.3 is 3.5, under the 5-degree line.
+- **The replication: IT DOES NOT.**
+
+**Against the expectation (written first):** "MOVES THE LEFT", about 35: NO, though it moves it 3.5, the wrong way. The replication, about 25: NO.
+
+**What it says.**
+- **The runner-up fit does not rescue the left; it makes it worse** (24.8 ms against 13.0), its theta\* 3.5 lower.
+- **Found after the read, and the stronger point:** under the runner-up, layers 1 and 2 point up and down, and layers 3 and 4 left and right. That is the lattice turned a quarter turn.
+  - Klapoetke (Part 3) has layer 1 front-to-back and layer 2 back-to-front: along azimuth, as Part 48's fit puts them on both sides (Parts 66 and 91).
+  - **So the runner-up contradicts the layers' known directions.** Part 49's left calibration, IN PART for a runner-up only 0.23 columns behind on the DRA, is now separated from it by anatomy: R0S puts the layers where the fly's layers point, and R5 does not.
+- **So the left calibration is not why the left differs either.** With Part 98, the two removable differences Part 91 listed are removed, and the left still does not replicate. What is left: the cells themselves (the left's sub-fields are less lopsided and smaller), position jitter, and the fly's data being the right Giant Fiber's.
+
+**What it would not say.** A fit other than these two; the left with von Reyn's LC4 (not run).
+
+**What it leaves.** Part 93 is DONE. Part 95's grids are running.

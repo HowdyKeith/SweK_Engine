@@ -3146,10 +3146,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-left-why",
-        blocker: "OPEN -- registered (brain/FLY_RETINOTOPY_RF_WIP.md Part 93); the left LPi data not yet fetched",
-        what: "Part 91: the left per-cell population does not replicate the right (coupled theta* 39.3, mean |error| 13.0).",
-        how: "As registered in Part 93: (a) the left's own inhibitory field (Part 67's tool and rule, --side L); (b) the left recomputed under Part 48's runner-up fit (R5 + (-19, -1)); each through Part 85's coupling at Ache's position mirrored.",
-        why: "It removes two of the differences Part 91 listed.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 93, 98 and 100 (registered first; the left LPi data fetched and committed first, 85112bc2; each run once, committed unread, read once). (a) The left's own LPi field (median 45.1, the right's 46.9) moves nothing: every peak is Part 91's, frame for frame and height for height. (b) The runner-up left fit (R5 + (-19, -1)) moves the coupled theta* 3.5 the wrong way (35.8) and fits worse (24.8 ms), and under it the layers point a quarter turn off (layer 1 up, not front-to-back): anatomy separates Part 48's fit from its runner-up. Neither is why the left differs; the cells themselves, position jitter and the fly's data being the right Giant Fiber's remain.",
+        how: "Done as registered (Part 93).",
+        why: "It removed two of the differences Part 91 listed.",
     },
     {
         id: "fly-lplc2-pooled",
