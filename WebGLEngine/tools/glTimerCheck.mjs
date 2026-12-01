@@ -7,7 +7,9 @@
 // 1-pixel readback after gl.finish), and reads each beside the frame interval. It writes ONE JSON report (render/gl-timer-check-<box>-<UTC stamp>.json; never
 // overwrites) and prints a table and what it says:
 //
-//   node tools/glTimerCheck.mjs [--n 64,256,1024,4096] [--seconds 3] [--size 1920x1080] [--out FILE] [--allow-software]
+//   node tools/glTimerCheck.mjs [--n 64,256,1024] [--seconds 3] [--size 1920x1080] [--out FILE] [--allow-software]
+//   (2026-12-01, the Intel box's second run: 4096 steps made a pass of 800 ms, and the page after it got no WebGL2 context at all -- the card was most likely reset
+//   -- so the default stops at 1024, and an n whose stopwatch or query could not be read is NOT MEASURED, not wrong: the verdict wants two measured n at least)
 //
 //   THE VERDICT, per mode, read off the rows (verdictOf, pure):
 //     the raw query is RIGHT when, at every n, it is within a factor of 2 of the CPU's stopwatch, and it GROWS WITH THE WORK (each n's at least the last's, the
@@ -28,7 +30,7 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const MODES = Object.freeze(["raw", "auto", "cpu"]);
 export const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|warp|software/i;
 export function parse(argv) {
-    const o = { n: [64, 256, 1024, 4096], seconds: 3, size: [1920, 1080], out: null, allowSoftware: false };
+    const o = { n: [64, 256, 1024], seconds: 3, size: [1920, 1080], out: null, allowSoftware: false };
     for (let i = 0; i < argv.length; i++) { const a = argv[i];
         if (a === "--n") o.n = argv[++i].split(",").map(Number); else if (a === "--seconds") o.seconds = Number(argv[++i]); else if (a === "--size") o.size = argv[++i].split("x").map(Number);
         else if (a === "--out") o.out = argv[++i]; else if (a === "--allow-software") o.allowSoftware = true; else throw new Error(`glTimerCheck: unknown argument ${a}`); }
@@ -37,15 +39,16 @@ export function parse(argv) {
 /** The verdict from the rows [{ n, mode, passMs, cpuMs, frameMs }]. Pure. */
 export function verdictOf(rows) {
     const ns = [...new Set(rows.map((r) => r.n))].sort((a, b) => a - b), at = (n, m) => rows.find((r) => r.n === n && r.mode === m) || {};
-    const per = ns.map((n) => { const raw = at(n, "raw"), auto = at(n, "auto"), cpu = at(n, "cpu"), frame = raw.frameMs ?? cpu.frameMs;
-        return { n, raw: raw.passMs ?? null, auto: auto.passMs ?? null, cpu: cpu.cpuMs ?? null, frame: frame ?? null,
+    const all = ns.map((n) => { const raw = at(n, "raw"), auto = at(n, "auto"), cpu = at(n, "cpu"), frame = raw.frameMs ?? cpu.frameMs;
+        return { n, measured: Number.isFinite(raw.passMs) && Number.isFinite(cpu.cpuMs), raw: raw.passMs ?? null, auto: auto.passMs ?? null, cpu: cpu.cpuMs ?? null, frame: frame ?? null,
             rawRight: Number.isFinite(raw.passMs) && Number.isFinite(cpu.cpuMs) && raw.passMs <= 2 * cpu.cpuMs && raw.passMs >= cpu.cpuMs / 2,
             autoAgrees: Number.isFinite(auto.passMs) && Number.isFinite(raw.passMs) && auto.passMs <= 1.5 * raw.passMs && auto.passMs >= raw.passMs / 1.5 }; });
-    const raws = per.map((p) => p.raw), grows = per.length < 2 || (raws.every(Number.isFinite) && raws.every((v, i) => i === 0 || v >= raws[i - 1]) && raws.at(-1) >= raws[0] * (ns.at(-1) / ns[0]) / 4);
-    const rawRight = per.length > 0 && per.every((p) => p.rawRight) && grows, autoAgrees = per.length > 0 && per.every((p) => p.autoAgrees);
+    const per = all.filter((p) => p.measured), unmeasured = all.filter((p) => !p.measured).map((p) => p.n), mns = per.map((p) => p.n);
+    const raws = per.map((p) => p.raw), grows = per.length < 2 || (raws.every(Number.isFinite) && raws.every((v, i) => i === 0 || v >= raws[i - 1]) && raws.at(-1) >= raws[0] * (mns.at(-1) / mns[0]) / 4);
+    const rawRight = per.length >= 2 && per.every((p) => p.rawRight) && grows, autoAgrees = per.length > 0 && per.every((p) => p.autoAgrees);
     const says = rawRight ? (autoAgrees ? "THE TIMER IS RIGHT on this card, and the pages' auto timer reads what it reads" : "THE RAW TIMER IS RIGHT on this card; THE PAGES' AUTO TIMER IS NOT (the fault is in render/gpuTimerAuto.js)")
         : "THE TIMER IS NOT RIGHT on this card (the browser's or the driver's): read only frame intervals and the CPU stopwatch here";
-    return { per, grows, rawRight, autoAgrees, says };
+    return { per, unmeasured, grows, rawRight, autoAgrees, says: says + (unmeasured.length ? ` (not measured: n ${unmeasured.join(", ")})` : "") + (per.length < 2 ? " -- FEWER THAN TWO n MEASURED: nothing can be said" : "") };
 }
 export function tableLines(report) {
     const f = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "-").padStart(9);

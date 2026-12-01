@@ -1,0 +1,185 @@
+{
+ "tool": "tools/glTimerCheck.mjs",
+ "when": "2026-12-01T13:12:44.511Z",
+ "box": "win32-x64-8c-8gb-fe8d9a",
+ "platform": "win32",
+ "launchArgs": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11"
+ ],
+ "size": [
+  1920,
+  1080
+ ],
+ "seconds": 3,
+ "software": false,
+ "renderers": [
+  "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ ],
+ "rows": [
+  {
+   "n": 64,
+   "mode": "raw",
+   "passMs": 12.931058073863648,
+   "cpuMs": null,
+   "frameMs": 16.758659217877092,
+   "samples": 176,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 64,
+   "mode": "auto",
+   "passMs": 12.649563857142848,
+   "cpuMs": null,
+   "frameMs": 16.756830601092897,
+   "samples": 182,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 64,
+   "mode": "cpu",
+   "passMs": null,
+   "cpuMs": 17.211111121707493,
+   "frameMs": 16.75921787709497,
+   "samples": 18,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 256,
+   "mode": "raw",
+   "passMs": 47.18009657142857,
+   "cpuMs": null,
+   "frameMs": 45.199999999999996,
+   "samples": 14,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 256,
+   "mode": "auto",
+   "passMs": 38.345420129629616,
+   "cpuMs": null,
+   "frameMs": 27.082142857142856,
+   "samples": 108,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 256,
+   "mode": "cpu",
+   "passMs": null,
+   "cpuMs": 45.70000006357829,
+   "frameMs": 19.933986928104574,
+   "samples": 15,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 1024,
+   "mode": "raw",
+   "passMs": 205.16967875,
+   "cpuMs": null,
+   "frameMs": 16.666037735849056,
+   "samples": 4,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 1024,
+   "mode": "auto",
+   "passMs": 160.80560809210505,
+   "cpuMs": null,
+   "frameMs": 17.419209039548026,
+   "samples": 152,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 1024,
+   "mode": "cpu",
+   "passMs": null,
+   "cpuMs": 202.0300000190735,
+   "frameMs": 42.07821782178219,
+   "samples": 10,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 4096,
+   "mode": "raw",
+   "passMs": 819.689554,
+   "cpuMs": null,
+   "frameMs": 20.941025641025643,
+   "samples": 1,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 4096,
+   "mode": "auto",
+   "passMs": 690.782635410714,
+   "cpuMs": null,
+   "frameMs": 16.665921787709497,
+   "samples": 56,
+   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "error": null
+  },
+  {
+   "n": 4096,
+   "mode": "cpu",
+   "passMs": null,
+   "cpuMs": null,
+   "frameMs": null,
+   "samples": 0,
+   "renderer": null,
+   "error": "no WebGL2"
+  }
+ ],
+ "verdict": {
+  "per": [
+   {
+    "n": 64,
+    "raw": 12.931058073863648,
+    "auto": 12.649563857142848,
+    "cpu": 17.211111121707493,
+    "frame": 16.758659217877092,
+    "rawRight": true,
+    "autoAgrees": true
+   },
+   {
+    "n": 256,
+    "raw": 47.18009657142857,
+    "auto": 38.345420129629616,
+    "cpu": 45.70000006357829,
+    "frame": 45.199999999999996,
+    "rawRight": true,
+    "autoAgrees": true
+   },
+   {
+    "n": 1024,
+    "raw": 205.16967875,
+    "auto": 160.80560809210505,
+    "cpu": 202.0300000190735,
+    "frame": 16.666037735849056,
+    "rawRight": true,
+    "autoAgrees": true
+   },
+   {
+    "n": 4096,
+    "raw": 819.689554,
+    "auto": 690.782635410714,
+    "cpu": null,
+    "frame": 20.941025641025643,
+    "rawRight": false,
+    "autoAgrees": true
+   }
+  ],
+  "grows": true,
+  "rawRight": false,
+  "autoAgrees": true,
+  "says": "THE TIMER IS NOT RIGHT on this card (the browser's or the driver's): read only frame intervals and the CPU stopwatch here"
+ }
+}

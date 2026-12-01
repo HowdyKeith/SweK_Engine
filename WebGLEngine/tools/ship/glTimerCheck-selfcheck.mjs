@@ -33,7 +33,12 @@ await section(async () => {
     const flat = G.verdictOf(rows([5, 5.5], [5, 5.5], [5, 5.5], [16.7, 16.7])), shrinks = G.verdictOf(rows([10, 8], [10, 8], [10, 8], [16.7, 16.7]));
     ok("!! RIGHT AND AGREEING: the raw query near the stopwatch and under the frame at every n, the auto timer near the raw", good.rawRight && good.autoAgrees && /IS RIGHT/.test(good.says) && !/NOT/.test(good.says));
     ok("!! THE AUTO TIMER OFF (3x the raw): the raw right, the fault named as render/gpuTimerAuto.js's", autoOff.rawRight && !autoOff.autoAgrees && /gpuTimerAuto/.test(autoOff.says));
-    ok("!! THE RAW QUERY WRONG when it reads more than twice the stopwatch's or under half of it, at ANY n; NOT when it reads more than the frame (the frame is no reference: the Intel box)", overFrame.rawRight && !farFromCpu.rawRight && /NOT RIGHT/.test(farFromCpu.says) && oneN.rawRight && oneN.per.length === 1, JSON.stringify(farFromCpu.per.map((p) => p.rawRight)));
+    ok("!! THE RAW QUERY WRONG when it reads more than twice the stopwatch's or under half of it, at ANY n; NOT when it reads more than the frame (the frame is no reference: the Intel box)", overFrame.rawRight && !farFromCpu.rawRight && /NOT RIGHT/.test(farFromCpu.says) && !oneN.rawRight && oneN.per.length === 1,   /* one n alone says nothing (2026-12-01) */ JSON.stringify(farFromCpu.per.map((p) => p.rawRight)));
+    // (2026-12-01, the Intel box's second run) an n whose stopwatch could not be read (the page got no WebGL2 after a reset) is NOT MEASURED, not wrong; with fewer
+    // than two measured, nothing is said
+    const three = [4, 64, 1024].flatMap((n, i) => [{ n, mode: "raw", passMs: [1, 10, 160][i] }, { n, mode: "auto", passMs: [1, 10, 150][i] }, { n, mode: "cpu", cpuMs: [1.5, 12, null][i], error: i === 2 ? "no WebGL2" : null }]);
+    const skip = G.verdictOf(three), lone = G.verdictOf(three.filter((r) => r.n !== 64));
+    ok("!! AN n NOT MEASURED IS LEFT OUT, NOT COUNTED WRONG (and named); FEWER THAN TWO MEASURED: NOT RIGHT, and said so", skip.rawRight && JSON.stringify(skip.unmeasured) === "[1024]" && /not measured: n 1024/.test(skip.says) && !lone.rawRight && /FEWER THAN TWO/.test(lone.says) && JSON.stringify(G.parse([]).n) === "[64,256,1024]", skip.says);
     ok("!! AND WRONG WHEN IT DOES NOT GROW WITH THE WORK (16x the steps: flat, or shrinking), even beside a stopwatch that reads the same", !flat.rawRight && !flat.grows && !shrinks.rawRight && good.grows);
 });
 
@@ -69,3 +74,6 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the verdict without "grows with the work";
 //   - the stopwatch on gl.finish again;
 //   - drawing between the stopwatch's samples.
+// SABOTAGE LOG (2026-12-01, an n not measured): 2 mutants, both RED:
+//   - an n not measured counted (the stopwatch missing made it wrong again);
+//   - one measured n enough.
