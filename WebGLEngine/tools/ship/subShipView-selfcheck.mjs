@@ -489,7 +489,7 @@ await section(async () => {
     const A = await newPage(`${base}?mission=huntHider&seed=3&pause=1`);
     const HM18 = await import("../../brain/shipHelm.mjs"), got = await A.pg.evaluate(() => { const h = window.__subShip, sc = h.run.sc, out = { you: h.state.you, sub: h.state.sub, escorts: (sc.escorts || []).map((e) => ({ helm: e.helm, cls: e.cls, kgun: !!(e.opts && e.opts.kgun), station: [e.station[0], Math.abs(e.station[1])] })), meshes: h.escortMeshes.length, last: h.CAMPAIGN.at(-1) };
         // (added when the hider swapped for the co3 sub came back green) the hider the page FLIES: a watched duel with it, against the hedgehog with the K-gun
-        h.pick({ mission: "free", cls: "corvette", helm: "hedgehog", seed: 3, escort: "none", sub: "hider" }); return { ...out, watched: JSON.stringify(h.run.r.events) }; });
+        h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hedgehog", seed: 3, escort: "none", sub: "hider" }); return { ...out, watched: JSON.stringify(h.run.r.events) }; });
     await A.pg.close();
     const scW = D.scenario(3, { cls: "corvette", helm: "hedgehog" }), flown = (mk) => JSON.parse(JSON.stringify(D.duel({ tactics: mk(), pilot: AS.pilot() }, scW, { helm: HM18.makeHelm("hedgehog", { base: scW.ship.heading, kgun: true }) }).events)), sameRun = (a, b) => a.length === b.length && a.every((e, i) => e.tick === b[i].tick && e.type === b[i].type), watched = JSON.parse(got.watched);
     const TS = await import("../../brain/subShipTrainedSub.mjs"), rec1 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipCoTrained.json"), "utf8"));
