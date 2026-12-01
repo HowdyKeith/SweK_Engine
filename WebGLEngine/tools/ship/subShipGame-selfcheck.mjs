@@ -152,9 +152,11 @@ await section(async () => {
     const got = await A.pg.evaluate(() => { const h = window.__subShip; let best = null; for (let k = 0; k < 40 && !best; k++) { h.advance(10); const o = h.live.obs; if (o && o.mateFixes && o.mateFixes.length) best = { n: o.mateFixes.length, marks: Number(document.getElementById("sonar").dataset.mateMarks), t: o.t, depthOk: o.mateFixes.every((f) => Number.isFinite(f.x) && Number.isFinite(f.y) && Number.isFinite(f.depth) && o.t - f.t <= 30 && o.t >= f.t) }; } return best; });
     const tip = await A.pg.evaluate(() => ({ now: document.getElementById("tutor").dataset.now, text: document.getElementById("tutor").textContent, hidden: document.getElementById("tutor").hidden }));
     await A.pg.close();
-    const B = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`), alone = await B.pg.evaluate(() => { const h = window.__subShip; h.advance(200); return { fixes: !!(h.live.obs && h.live.obs.mateFixes), marks: document.getElementById("sonar").dataset.mateMarks, tip: document.getElementById("tutor").hidden }; }); await B.pg.close();
-    ok("!! YOUR MATE'S FIXES: in the pair your look carries them (each within the last 30 s, a place and a depth) and the sonar draws one hollow ring each; alone, none",
-        !!got && got.n > 0 && got.marks === got.n && got.depthOk && alone.fixes === false && alone.marks === "0" && A.errs.length + B.errs.length === 0, JSON.stringify({ got, alone }));
+    const B = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`), alone = { fixes: false, echoes: 0 }; for (let k = 0; k < 20; k++) { await B.pg.keyboard.press("p"); const o = await B.pg.evaluate(() => { const h = window.__subShip; let fixes = false, echoes = 0; for (let j = 0; j < 20; j++) { h.advance(0.5); const ob = h.live.obs; fixes ||= !!(ob && ob.mateFixes); echoes += ob && ob.echoes ? ob.echoes.length : 0; } return { fixes, echoes }; }); alone.fixes ||= o.fixes; alone.echoes += o.echoes; }
+    // (made stronger when a ship shown its own fixes came back green: the lone player had never pinged) the player pings 20 times and hears echoes -- and is shown no fixes
+    Object.assign(alone, await B.pg.evaluate(() => ({ marks: document.getElementById("sonar").dataset.mateMarks, tip: document.getElementById("tutor").hidden }))); await B.pg.close();
+    ok("!! YOUR MATE'S FIXES: in the pair your look carries them (each within the last 30 s, a place and a depth) and the sonar draws one hollow ring each; alone, none -- not even your own pings' echoes",
+        !!got && got.n > 0 && got.marks === got.n && got.depthOk && alone.fixes === false && alone.echoes > 0 && alone.marks === "0" && A.errs.length + B.errs.length === 0, JSON.stringify({ got, alone }));
     ok("!! THE PAIR MISSION'S TIP: shown (your mate, its fixes on your sonar, the hider's standing off); no tip on a game without one", !tip.hidden && tip.now === "tip" && /mate/.test(tip.text) && /sonar/.test(tip.text) && alone.tip === true, tip.text.slice(0, 90));
     // the duel's fixes are the mate's echoes, placed as its helm places them: node's duel, a pair, the lead's looks
     const HM = await import("../../brain/shipHelm.mjs"), sc = D.scenario(2, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: [-250, 250], opts: { kgun: true } }] });
@@ -200,3 +202,12 @@ process.exit(fails === 0 ? 0 : 1);
 //   - no sunk-by line;
 //   - hard without the mate;
 //   - the duel's loss without who sank it (brain/subShipDuel.mjs).
+// SABOTAGE LOG (2026-12-01, section 4 and the duel's fixes): 7 mutants. 6 RED at first:
+//   - the mate's fixes not drawn;
+//   - no tip;
+//   - the summary missing the first stage;
+//   - the attacker flown as the co3 sub;
+//   - normal as the ship the knuckle again;
+//   - the fixes placed at the hearer, not the sub (brain/subShipDuel.mjs).
+// A SHIP SHOWN ITS OWN FIXES was GREEN: the lone player had never pinged, so it had none of its own to be shown. The row now pings 20 times, wants echoes heard,
+// and still no fixes; red. (The first try at that read the last look of every 10 s, and saw no echoes: it now steps a look at a time.)
