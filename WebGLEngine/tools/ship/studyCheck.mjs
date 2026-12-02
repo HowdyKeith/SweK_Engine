@@ -19,7 +19,7 @@ import * as T from "../../brain/subShipTrainer.mjs";
 /** Every seed range [first, last] the arena's gates, exploration and training have flown (the union of the lists the studies' checks kept, 2026-11-29 .. 2026-12-02). */
 export const FLOWN = Object.freeze([[1, 24], [101, 116], [201, 232], [301, 364], [401, 464], [501, 564], [601, 616], [701, 708], [801, 832], [901, 948], [1101, 1132], [1201, 1264],
     [1301, 1316], [1401, 1432], [1501, 1512], [1601, 1624], [1701, 1724], [2101, 2132], [2201, 2248], [2301, 2332], [2401, 2432], [2501, 2548], [2601, 2632], [2701, 2748],
-    [2801, 2816], [2901, 2948], [3001, 3016], [3101, 3148], [3201, 3216], [3301, 3348]].map((r) => Object.freeze(r)));
+    [2801, 2816], [2901, 2948], [3001, 3016], [3101, 3148], [3201, 3216], [3301, 3348], [3401, 3416], [3501, 3548]].map((r) => Object.freeze(r)));
 /** The other studies' seed ranges in `here`: [file, first, n] for every pairs(first, n) with a 6+ digit first in a .mjs not starting with `prefix` (nor with
  *  "studyCheck": this helper's own check's example ranges are not a study's). `prefix` may be a list: the first study's own files are "takeSubShipArmsRace." and
  *  "takeSubShipArmsRace-", and "takeSubShipArmsRace" alone would leave out every later one. */

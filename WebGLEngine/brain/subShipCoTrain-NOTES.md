@@ -112,4 +112,18 @@ THE SHIP THAT DOES NOT FORGET (2026-12-02, brain/subShipPoolShip.json; node brai
     co5 ship 3      0.347      0.252      0.322      0.441     0.252
   ITS WORST IS THE BEST OF THE FIVE (0.299): it gives back some of the hard ship's edge against the attacker (sub 0: 0.765 against 0.964) and takes far more off the
   later subs (subs 2 and 3: 0.49 against 0.27-0.28). Held out, not registered: a candidate for the hard ship, if a study credits it.
+
+  REGISTERED (tools/ship/takeSubShipPoolShip.mjs, 2026-12-02): the pooled ship over the hard ship NOT CREDITED on fresh seeds (+0.032, z 1.03).
+
+THE SIXTH CO-TRAINING (2026-12-02, brain/subShipCoTrained6.json, co6: the fifth's way, but every ship trained against EVERY sub FROM ROUND 0 -- the fifth's ships
+  were pooled from round 1 and never met the attacker again; seeds 3401-3416, held out 3501-3548). The sub's mean score, round-i sub against round-j ship:
+               ship 0   ship 1   ship 2   ship 3
+      sub 0    -0.915   -0.905   -0.906   -0.652
+      sub 1    -0.238   -0.099   -0.048   -0.261
+      sub 2    -0.241   -0.095   -0.047   -0.256
+      sub 3    -0.281    0.155    0.069   -0.428
+  WITH THE ATTACKER KEPT IN THE POOL THE SHIPS FORGET LESS: ships 1 and 2 hold it as the hard ship does (-0.905, -0.906 against -0.915), and ship 3 lets it score
+  -0.652 where the fifth's round-3 ship let it score -0.305. But ships 1 and 2 paid for it against the later subs -- sub 3 scored ABOVE 0 against them (+0.155,
+  +0.069) -- and only ship 3 holds every sub below -0.25. Ship 3's worst, from the sub's side, is -0.256 (sub 2); the hard ship's -0.238 (sub 1): about even.
+  Held out, not registered.
 ```
