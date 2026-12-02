@@ -92,7 +92,10 @@
 </style>
 </head>
 <body>
+<iframe id="seaFrame" title="GPU ocean (web-ocean), behind the 3D view" aria-hidden="true" tabindex="-1" style="display:none;position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0"></iframe>
 <canvas id="c"></canvas>
+<!-- 2026-11-28 (Keith: "the battleship sea picker"): the sea, as the sub aquarium offers it (render/seaStyles.mjs) -->
+<label id="seaPick" style="position:fixed;right:10px;bottom:10px;z-index:60;font:12px 'Share Tech Mono',monospace;color:#bfe9e6;background:rgba(6,16,24,.82);border:1px solid #0c2230;border-radius:6px;padding:4px 8px">sea <select id="seaSel" style="background:#06101a;color:#bfe9e6;border:1px solid #1c6b66;font:inherit"></select> <span id="seaState" style="color:#5f8f8c"></span></label>
 <div id="scan"></div><div id="vig"></div>
 
 <div class="hud" id="top"><h1>A B Y S S</h1><div class="sub">3D · NAVAL COMMAND</div></div>
@@ -142,8 +145,29 @@ try { if (THREE.ColorManagement) THREE.ColorManagement.enabled = false; } catch 
 // v4205 -- real shell ballistics. This page is already a module, so the physics is a plain import rather
 // than a window shim. See fireCannon() for what it replaced.
 import * as BALLISTICS from "/physics/ballistics.mjs";
+// 2026-11-28 (Keith: "lets do 3, 4, 5 and 6" -- 5 the engine's lighting on the three.js pages): ?lights=1 lights the battle's flashes with render/clusteredLightsThree.mjs --
+// every explosion, splash and shell in flight a clustered point light on the ships and the sea, on top of the page's own three.js lights -- and &fog=1 puts the engine's
+// fog (render/volumetricFog.mjs, its sun the page's) in place of three's FogExp2, the flashes glowing in it (&glow=0 not). Without ?lights the page is as it was.
+// 2026-11-28 (Keith: "lets do 2 and 3" -- 3 shadows on this page): and TWO SEARCHLIGHTS, one on a mast beside each board, sweeping it -- spot lights in the clustered
+// atlas, so the fleet and the pegs throw shadows on the sea and the seabed under it, and with &fog=1 their beams stand in the haze, cut by those shadows.
+// window.__battleLit (with ?lights=1) reports { frames, lights, stats, patched, capture(), addFlash(pos, color, intensity, range, ttl) } for tools/ship/clusteredLightsThree-selfcheck.mjs.
+import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
+import { createShipModels } from "/render/shipModels3d.mjs";   // 2026-11-28: the hulls, shared with the sub arena
+const LQ = new URLSearchParams(location.search), LIT = LQ.get("lights") === "1", LFOG = LIT && LQ.get("fog") === "1";
+const flashes = [], liveShells = new Set();
+let lit = null, litFog = null, litTarget = null, litTime = 0;
+const emptyScene = new THREE.Scene();
+// the searchlights: a mast 16 units off each board's middle, 10 up; the beam's foot circles 5 units round that middle, each at its own rate
+const SEARCH = [{ center: [0, 0, 16.5], rate: 0.35, phase: 0 }, { center: [0, 0, -13.5], rate: -0.28, phase: 2 }];
+function searchlightsAt(t){ return SEARCH.map((s) => { const a = s.phase + s.rate * t, pos = [s.center[0] + 16, 10, s.center[2]], tgt = [s.center[0] + 5 * Math.cos(a), 0, s.center[2] + 5 * Math.sin(a)];
+  return { type: "spot", position: pos, direction: tgt.map((v, i) => v - pos[i]), range: 45, innerAngle: 0.22, outerAngle: 0.32, color: [0.9, 0.95, 1], intensity: 420, shadow: true, priority: 2 }; }); }
 // v4895 -- the water is the physics sea (physics/ocean/oceanSurface.mjs) drawn by render/seaThree.mjs: the same surface a hull floats on, on every GPU. The old page-local wave sum is gone.
 import { createSeaMesh, CALM_OPTIONS } from "/render/seaThree.mjs";
+// 2026-11-28 -- THE SEA PICKER (Keith: "the battleship sea picker"): the three physics seas (render/seaStyles.mjs: calm, what this page always drew; default; rough -- the same
+// Gerstner surface the fleet rides) and the GPU ocean (the vendored web-ocean sea in sea-host.html, in a frame behind the transparent canvas, its camera following this one:
+// ui/seaFrame.mjs), as sub-aquarium.html offers them. ?sea=<name> chooses at load; the choice is remembered. window.__battleSea reports { style, longest, waves, state }.
+import { STYLES as SEA_STYLES, LABELS as SEA_LABELS, GPU as SEA_GPU, DEFAULT_STYLE as SEA_DEFAULT, isStyle as isSeaStyle, gpuSeaAvailable } from "/render/seaStyles.mjs";
+import { hostUrl as seaHostUrl, seaCameraFromView } from "/ui/seaFrame.mjs";
 import { createSurface, defaultComponents } from "/physics/ocean/oceanSurface.mjs";
 import { applyDepthTint } from "/ui/seaDepthTint.mjs";
 /* ============================================================
@@ -235,6 +259,7 @@ function init(){
   scene.add(hoverMesh);
 
   initStatus();
+  initSeaPicker();
   newGame();
   initOrbit();
   addEventListener("resize", onResize);
@@ -249,9 +274,44 @@ function init(){
 }
 
 // ============================================================ ocean + seabed
-function buildOcean(){
-  sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), { half:CFG.SEA/2, n:48, color:COL.water, foamColor:COL.miss, opacity:0.64 });
-  water = sea.mesh; scene.add(water);
+function buildOcean(style = SEA_DEFAULT){
+  const opts = SEA_STYLES[style] || CALM_OPTIONS;
+  sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1, opts) }), { half:CFG.SEA/2, n:48, color:COL.water, foamColor:COL.miss, opacity:0.64 });
+  water = sea.mesh; scene.add(water); sea.style = style; sea.longest = opts.longest; sea.waves = opts.n;
+}
+// the picker: a physics style rebuilds the surface in place (the fleet rides the new one at the next frame); the GPU ocean puts sea-host.html behind the canvas
+let seaBackdrop = null, seaWatch = null;
+function setSeaStyle(name){ if (!SEA_STYLES[name]) return false; const vis = water.visible; scene.remove(water); sea.dispose(); buildOcean(name); water.visible = vis; return true; }
+function seaBackdropApi(){ try { return seaBackdrop && seaBackdrop.contentWindow && seaBackdrop.contentWindow.seaApi || null; } catch { return null; } }
+function seaReport(state){ window.__battleSea = { style: seaBackdrop ? SEA_GPU : sea.style, longest: sea.longest, waves: sea.waves, state,
+  /** the drawn surface's height range now (highest less lowest vertex), for a gate */ span() { const a = water.geometry.attributes.position.array; let lo = Infinity, hi = -Infinity; for (let i = 1; i < a.length; i += 3) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); } return hi - lo; } }; const el = document.getElementById("seaState"); if (el) el.textContent = state && state !== "physics" ? state : ""; }
+function chooseSea(name, remember = true){
+  const sel = document.getElementById("seaSel"), frame = document.getElementById("seaFrame");
+  if (!isSeaStyle(name)) return false;
+  if (name === SEA_GPU) {
+    const a = gpuSeaAvailable(navigator, window.isSecureContext);
+    if (!a.ok) { sel.value = window.__battleSea ? window.__battleSea.style : SEA_DEFAULT; seaReport("GPU ocean: " + a.reason); return false; }
+    frame.style.display = "block"; frame.src = seaHostUrl({}); seaBackdrop = frame;
+    scene.background = null; renderer.setClearColor(0x05121a, 0); water.visible = false; if (seabed) seabed.visible = false; scene.fog = null;
+    const t0 = performance.now(); clearInterval(seaWatch);
+    seaWatch = setInterval(() => { const api = seaBackdropApi(); if (api && api.ready) { seaReport("GPU ocean: live"); return; } seaReport("GPU ocean: waiting");
+      if (performance.now() - t0 > 12000) { clearInterval(seaWatch); chooseSea(SEA_DEFAULT, false); seaReport("the GPU ocean did not start; back to the calm sea"); } }, 500);
+  } else {
+    clearInterval(seaWatch); frame.style.display = "none"; frame.src = "about:blank"; seaBackdrop = null;
+    scene.background = new THREE.Color(0x05121a); renderer.setClearColor(0x05121a, 1); water.visible = true; if (seabed) seabed.visible = true;
+    if (!(typeof LFOG !== "undefined" && LFOG)) scene.fog = new THREE.FogExp2(0x06161f, 0.011);
+    setSeaStyle(name); seaReport("physics");
+  }
+  sel.value = name;
+  if (remember) { try { localStorage.setItem("battleship3d.sea", name); } catch {} }
+  return true;
+}
+function initSeaPicker(){
+  const sel = document.getElementById("seaSel");
+  for (const [name, label] of Object.entries(SEA_LABELS)) { const o = document.createElement("option"); o.value = name; o.textContent = label; sel.appendChild(o); }
+  sel.value = SEA_DEFAULT; sel.addEventListener("change", () => chooseSea(sel.value)); seaReport("physics");
+  let want = new URLSearchParams(location.search).get("sea"); if (!want) { try { want = localStorage.getItem("battleship3d.sea"); } catch {} }
+  if (want && want !== SEA_DEFAULT && isSeaStyle(want)) chooseSea(want, false);
 }
 function buildSeabed(){
   const g = new THREE.PlaneGeometry(CFG.SEA, CFG.SEA, 1, 1); g.rotateX(-Math.PI/2);
@@ -303,90 +363,9 @@ function buildBoardLines(board){
 
 // ============================================================ ships
 // ---- ship model kit (procedural, per-segment so sinking/cracking still works) ----
-const SP = { steel:0x47565e, steelHi:0x5d6f77, deck:0x4a5a55, gun:0x2b3537, island:0x6c7e85, detail:0x82949b, funnel:0x3a4248, carrierDeck:0x2c3633, stripe:0xc9b23a };
-function smat(color,o={}){ return new THREE.MeshStandardMaterial({ color, roughness:o.r??0.65, metalness:o.m??0.35 }); }
-function sbox(w,h,d,color,o){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), smat(color,o)); m.castShadow=true; return m; }
-function scyl(rt,rb,h,seg,color,o){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), smat(color,o)); m.castShadow=true; return m; }
-function makeProw(len,width,height){
-  const s=new THREE.Shape(); s.moveTo(-len,0); s.lineTo(0,width/2); s.lineTo(0,-width/2); s.closePath();
-  const g=new THREE.ExtrudeGeometry(s,{depth:height,bevelEnabled:false}); g.rotateX(-Math.PI/2); return g;
-}
-function mkTurret(scale,barrels,face){
-  const g=new THREE.Group();
-  const base=scyl(0.30*scale,0.38*scale,0.2,12,SP.gun,{m:0.5}); base.position.y=0.1; g.add(base);
-  const house=sbox(0.6*scale,0.36*scale,0.74*scale,0x37434a,{m:0.5}); house.position.y=0.34; g.add(house);
-  for(let b=0;b<barrels;b++){ const bar=scyl(0.045,0.045,0.85*scale,8,SP.gun); bar.rotation.z=Math.PI/2;
-    bar.position.set(face*0.5*scale,0.36,(b-(barrels-1)/2)*0.16*scale); g.add(bar); }
-  return g;
-}
-function mkBridge(){
-  // v4205 -- THESE THREE LINES CRASHED THE PAGE ON LOAD, AND HAD SINCE THEY WERE WRITTEN.
-  // Object.assign(mesh,{position:...}) tries to REPLACE Object3D.position, which three.js has defined as a
-  // read-only accessor since r15x -- so it threw "Cannot assign to read only property 'position'" inside
-  // init() -> newGame() -> placeFleet() -> makeShipMesh() -> buildShipBody() -> decorateSegment() ->
-  // mkBridge(), before a single frame was drawn. Measured: the main canvas held 0 lit pixels and exactly 1
-  // distinct colour. Every other mesh in this file uses .position.set(), which is what these now do.
-  const g=new THREE.Group();
-  const isle1=sbox(0.78,0.5,0.95,SP.island); isle1.position.set(0,0.25,0); g.add(isle1);
-  const isle2=sbox(0.55,0.42,0.66,SP.island); isle2.position.set(0,0.7,0); g.add(isle2);
-  const isle3=sbox(0.34,0.32,0.42,SP.detail); isle3.position.set(0,1.07,0); g.add(isle3);
-  const mast=scyl(0.035,0.035,0.9,6,SP.detail); mast.position.y=1.6; g.add(mast);
-  return g;
-}
-function mkFunnel(){ const g=new THREE.Group();
-  const f=scyl(0.17,0.21,0.62,10,SP.funnel,{m:0.4}); f.position.y=0.55; f.rotation.x=-0.08; g.add(f);
-  const cap=scyl(0.19,0.19,0.05,10,0x20262a); cap.position.y=0.86; g.add(cap); return g; }
-function mkMiniPlane(){ const g=new THREE.Group();
-  g.add(sbox(0.5,0.07,0.1,0xb9c4c4)); g.add(sbox(0.12,0.04,0.46,0x9fb0b0));
-  const t=sbox(0.1,0.04,0.22,0x9fb0b0); t.position.x=-0.2; g.add(t); return g; }
-
-function decorateSegment(ship,i,seg,ctx){
-  const {midIdx,last}=ctx, T=ship.name, sb=CFG.CELL*0.32;
-  if(T==="CARRIER"){
-    const fd=sbox(CFG.CELL*0.99,0.07,CFG.CELL*0.84,SP.carrierDeck,{r:0.95}); fd.position.y=0.72; seg.add(fd);
-    const stripe=sbox(CFG.CELL*0.9,0.02,0.12,SP.stripe,{r:0.6}); stripe.position.y=0.76; seg.add(stripe);
-    if(i===1){ const island=sbox(0.42,0.72,0.5,SP.island); island.position.set(0,1.05,sb); seg.add(island);
-      const fn=mkFunnel(); fn.scale.setScalar(0.6); fn.position.set(-0.22,0.78,sb); seg.add(fn);
-      const mast=scyl(0.03,0.03,0.7,6,SP.detail); mast.position.set(0.1,1.6,sb); seg.add(mast); }
-    if(i===2||i===last){ const p=mkMiniPlane(); p.position.set(0.2,0.8,-0.4); p.rotation.y=0.35; seg.add(p); }
-  } else if(T==="BATTLESHIP"){
-    if(i===0){ const t=mkTurret(1.15,3,-1); t.position.y=0.66; seg.add(t); }
-    if(i===midIdx){ const b=mkBridge(); b.position.y=0.66; seg.add(b);
-      const f1=mkFunnel(); f1.position.set(0.42,0.5,0); seg.add(f1); const f2=mkFunnel(); f2.position.set(-0.18,0.5,0); seg.add(f2); }
-    if(i===last){ const t=mkTurret(1.15,3,1); t.position.y=0.66; seg.add(t); }
-  } else if(T==="CRUISER"){
-    if(i===0){ const t=mkTurret(0.92,2,-1); t.position.y=0.66; seg.add(t); }
-    if(i===midIdx){ const b=mkBridge(); b.scale.setScalar(0.85); b.position.y=0.66; seg.add(b);
-      const f=mkFunnel(); f.position.set(0.1,0.5,0); seg.add(f); }
-    if(i===last){ const t=mkTurret(0.92,2,1); t.position.y=0.66; seg.add(t); }
-  } else { // DESTROYER
-    if(i===0){ const t=mkTurret(0.8,1,-1); t.position.y=0.66; seg.add(t); }
-    if(i===last){ const b=mkBridge(); b.scale.setScalar(0.7); b.position.set(-0.15,0.66,0); seg.add(b);
-      const f=mkFunnel(); f.scale.setScalar(0.85); f.position.set(0.35,0.5,0); seg.add(f); }
-  }
-}
-
-// builds the per-segment visual body (centered at local origin). Reused by the
-// board ships AND the fleet-status mini view.
-function buildShipBody(name, len){
-  const grp=new THREE.Group(); const segMeshes=[];
-  const W=CFG.CELL*0.58, L=CFG.CELL*0.98, last=len-1, midIdx=Math.floor(len/2);
-  for(let i=0;i<len;i++){
-    const localOff=(i-(len-1)/2)*CFG.CELL;
-    const seg=new THREE.Group(); const isBow=(i===0), isStern=(i===last);
-    const lower=sbox(L,0.5,W,SP.steel,{r:0.7,m:0.3}); lower.position.y=0; seg.add(lower);
-    const upper=sbox(L*0.98,0.4,W*0.8,SP.steelHi,{r:0.7}); upper.position.y=0.42; seg.add(upper);
-    const deck=sbox(L*0.95,0.06,W*0.74,SP.deck,{r:0.92}); deck.position.y=0.62; seg.add(deck);
-    if(isBow){ const prow=new THREE.Mesh(makeProw(W*0.95,W,0.55), smat(SP.steel,{r:0.7,m:0.3}));
-      prow.position.set(-L*0.5,-0.05,0); prow.castShadow=true; seg.add(prow);
-      const fdeck=new THREE.Mesh(makeProw(W*0.9,W*0.74,0.06), smat(SP.deck,{r:0.92})); fdeck.position.set(-L*0.5,0.6,0); seg.add(fdeck); }
-    if(isStern){ const tr=sbox(L*0.28,0.34,W*0.82,SP.steel,{r:0.7}); tr.position.set(L*0.52,0.05,0); seg.add(tr); }
-    decorateSegment({name,len}, i, seg, {midIdx,last});
-    seg.position.x=localOff; seg.userData.localOff=localOff;
-    grp.add(seg); segMeshes.push(seg);
-  }
-  return { grp, segMeshes };
-}
+// 2026-11-28 -- the hulls (SP, smat, sbox, scyl, makeProw, the turret, bridge, funnel and mini-plane, decorateSegment, buildShipBody) MOVED WORD FOR WORD to render/shipModels3d.mjs,
+// so the sub arena draws its surface ships with them; tools/ship/shipModels3d-selfcheck.mjs holds the module to this page's code as it stood, mesh for mesh.
+const SHIP_MODELS = createShipModels(THREE, { cell: CFG.CELL }), { buildShipBody } = SHIP_MODELS;
 
 function makeShipMesh(board, ship){
   const { grp, segMeshes } = buildShipBody(ship.name, ship.len);
@@ -451,9 +430,9 @@ function burst(pos, color, n, opts={}){
       if(t>=ttl){ scene.remove(m); return true;} return false; }});
   }
 }
-function splash(pos){ burst(pos, 0xcfeefc, 16, {spread:2.4,up:5,ttl:0.8,size:0.35}); }
+function splash(pos){ burst(pos, 0xcfeefc, 16, {spread:2.4,up:5,ttl:0.8,size:0.35}); if (LIT) flashes.push({ pos:[pos.x, pos.y + 1, pos.z], color:[0.75, 0.9, 1], intensity:40, range:9, ttl:0.5, t:0 }); }
 function explode(pos){ burst(pos, 0xffb43f, 22, {spread:3.4,up:6,ttl:1.0,size:0.5});
-  burst(pos, 0xff4d4d, 14, {spread:2,up:4,ttl:0.8,size:0.4}); }
+  burst(pos, 0xff4d4d, 14, {spread:2,up:4,ttl:0.8,size:0.4}); if (LIT) flashes.push({ pos:[pos.x, pos.y + 1.5, pos.z], color:[1, 0.62, 0.25], intensity:160, range:16, ttl:1.1, t:0 }); }
 
 // ============================================================ weapons
 // v4205 -- A REAL SHELL. This used to be `lerpVectors(from,target,u)` with `Math.sin(u*Math.PI)*peak`
@@ -471,7 +450,7 @@ function fireCannon(board, r, c, onArrive, arc){
   const from=new THREE.Vector3(target.x*0.2, 1.0, BOARD.you.oz - 6); // from your side
   const shell=new THREE.Mesh(new THREE.SphereGeometry(0.28,10,10),
     new THREE.MeshStandardMaterial({color:0x222,emissive:0x554422,emissiveIntensity:0.4}));
-  scene.add(shell);
+  scene.add(shell); liveShells.add(shell);
 
   // Solve in the vertical plane containing gun and target: horizontal range and the rise to the target.
   const dx=target.x-from.x, dz=target.z-from.z;
@@ -491,8 +470,8 @@ function fireCannon(board, r, c, onArrive, arc){
     const H=1/240; let left=Math.min(dt,0.05);
     while(left>0){ const h=Math.min(H,left); sh=BALLISTICS.stepShell(sh,h,{gravity:GUN_G}); left-=h; }
     shell.position.set(sh.x,sh.y,sh.z);
-    if(sh.y<=target.y && sh.vy<0){ scene.remove(shell); onArrive(); return true; }
-    if(sh.t>12){ scene.remove(shell); onArrive(); return true; }   // safety net, never reached in practice
+    if(sh.y<=target.y && sh.vy<0){ scene.remove(shell); liveShells.delete(shell); onArrive(); return true; }
+    if(sh.t>12){ scene.remove(shell); liveShells.delete(shell); onArrive(); return true; }   // safety net, never reached in practice
     return false;
   }});
 }
@@ -956,13 +935,47 @@ function animate(){
   requestAnimationFrame(animate);
   const now=performance.now(); const dt=Math.min(0.05,(now-last)/1000); last=now;
   const t=now/1000;
-  updateOcean(t); updateFish(t,dt);
-  for(let i=animators.length-1;i>=0;i--){ if(animators[i].update(dt)) animators.splice(i,1); }
+  const held = LIT && window.__battleLit && window.__battleLit.freeze;   // a gate holds the sea, the fish and every animation still (?lights=1 only)
+  if (!held) { updateOcean(t); updateFish(t,dt);
+  for(let i=animators.length-1;i>=0;i--){ if(animators[i].update(dt)) animators.splice(i,1); } }
   applyCam();
-  renderer.render(scene,camera);
+  if (seaBackdrop) { const api = seaBackdropApi(); if (api && api.ready) { const d = new THREE.Vector3(); camera.getWorldDirection(d); api.camera = seaCameraFromView(camera.position.toArray(), d.toArray(), camera.fov); } }
+  if (LIT) renderLit(dt); else renderer.render(scene,camera);
   updateStatus(dt);
   if(statusRenderer) statusRenderer.render(statusScene,statusCam);
 }
+// ?lights=1: the flashes as clustered lights (fading over their ttl), every standard material patched once as it appears, then the scene -- through the engine's fog with &fog=1
+function renderLit(dt){
+  const S = window.__battleLit;
+  if (!lit) {
+    lit = createClusteredLightingThree(THREE, renderer, { maxLights: 64, space: "view", viewCells: [16, 9, 24], maxPerCell: 32, atlasSize: 1024, slots: 2, cascades: 0 });
+
+    if (LFOG) { scene.fog = null; litFog = lit.createFog({ lighting: true }); }
+  }
+  scene.traverse((o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && !m.userData.swekClustered && (m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial)) { lit.patch(m); S.patched++; } });
+  if (!S.freeze) litTime += dt;
+  if (sea && sea.mesh) sea.mesh.userData.noShadow = true;   // the translucent surface would shadow everything under it (every frame: the picker may have built a new one)
+  scene.traverse((o) => { if ((o.isLine || o.isLineSegments) && !o.userData.noShadow) o.userData.noShadow = true; });   // the board's grid lines cast nothing
+  for (let i = flashes.length - 1; i >= 0; i--) { flashes[i].t += S.freeze ? 0 : dt; if (flashes[i].t >= flashes[i].ttl) flashes.splice(i, 1); }
+  const L = (S.searchlights ? searchlightsAt(litTime) : []).concat(flashes.map((f) => ({ type: "point", position: f.pos, range: f.range, color: f.color, intensity: f.intensity * (1 - f.t / f.ttl), shadow: false })));
+  for (const sh of liveShells) L.push({ type: "point", position: [sh.position.x, sh.position.y, sh.position.z], range: 7, color: [1, 0.78, 0.45], intensity: 25, shadow: false });
+  S.lights = L.slice(0, 64); S.stats = lit.update(S.lights, lit.cameraOf(camera));
+  lit.renderShadows(S.casters ? scene : emptyScene);   // the searchlights' tiles (casters: false draws nothing into them: a gate's switch)
+  if (LFOG && S.fogOn && !seaBackdrop) {
+    const w = renderer.domElement.width, h = renderer.domElement.height;
+    if (!litTarget || litTarget.width !== w || litTarget.height !== h) { if (litTarget) litTarget.dispose(); litTarget = new THREE.WebGLRenderTarget(w, h, { depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); }
+    renderer.setRenderTarget(litTarget); renderer.render(scene, camera); renderer.setRenderTarget(null);
+    litFog.render(litTarget, camera, S.fogParams, { fogLights: S.glowOn ? (S.searchlights ? "all" : "points") : (S.searchlights ? "spots" : "none") });
+  } else renderer.render(scene, camera);
+  if (S._want) { const gl = renderer.getContext(), W = renderer.domElement.width, H = renderer.domElement.height, px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); const r = S._want; S._want = null; let b = ""; for (let i = 0; i < px.length; i += 0x8000) b += String.fromCharCode.apply(null, px.subarray(i, i + 0x8000)); r({ w: W, h: H, b64: btoa(b), vp: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).toArray(), eye: camera.position.toArray() }); }
+  S.frames++;
+}
+if (LIT) window.__battleLit = { frames: 0, lights: [], stats: null, patched: 0, freeze: false, glowOn: LQ.get("glow") !== "0", fog: LFOG, searchlights: LQ.get("search") !== "0", casters: true, fogOn: true,
+  // the deep-water haze: what FogExp2(0x06161f, 0.011) was, lit faintly by the page's sun (40, 70, 20) and a sea-blue ambient
+  fogParams: { density: 0.011, falloff: 0, albedo: 0.9, ambient: [0.022, 0.08, 0.11], lightDir: [40, 70, 20], lightColor: [0.06, 0.06, 0.05], g: 0.4, maxDistance: 300, steps: 32, jitter: true },
+  capture() { return new Promise((res) => { this._want = res; }); },
+  addFlash(pos, color = [1, 0.62, 0.25], intensity = 160, range = 16, ttl = 1e9) { flashes.push({ pos, color, intensity, range, ttl, t: 0 }); },
+  clearFlashes() { flashes.length = 0; } };
 function onResize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); }
 

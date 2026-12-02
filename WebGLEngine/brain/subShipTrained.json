@@ -1,0 +1,460 @@
+{
+ "tool": "brain/subShipTrainer.mjs",
+ "iterations": 60,
+ "train": [
+  1101,
+  1132
+ ],
+ "theta": {
+  "searchSpeed": 2.9542004730901024,
+  "trackSpeed": 2.317581243692029,
+  "evadeSpeed": 3.944033784402299,
+  "fireRange": 370.632656351341,
+  "aimTol": 0.04051363393633496,
+  "pingAfter": 2,
+  "echoWindow": 6.929060181514138,
+  "evadeTime": 23.34174736015101,
+  "evadeTurn": 2.0156777161971355,
+  "blindSnr": 92.93690196432807,
+  "pingEvery": 18.246711692189898,
+  "searchPing": 4.689326754529771,
+  "overhead": 0.24188667280012122,
+  "knuckleTime": 20.57309306449729
+ },
+ "fitness": 0.7355807764015261,
+ "history": [
+  {
+   "it": 0,
+   "fitness": 0.5314390738442606,
+   "accepted": true,
+   "sigma": 0.15
+  },
+  {
+   "it": 1,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.12299999999999998
+  },
+  {
+   "it": 2,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.10085999999999998
+  },
+  {
+   "it": 3,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.08270519999999998
+  },
+  {
+   "it": 4,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.06781826399999998
+  },
+  {
+   "it": 5,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.05561097647999998
+  },
+  {
+   "it": 6,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.04560100071359998
+  },
+  {
+   "it": 7,
+   "fitness": 0.5314390738442606,
+   "accepted": false,
+   "sigma": 0.03739282058515198
+  },
+  {
+   "it": 8,
+   "fitness": 0.5900735360651557,
+   "accepted": true,
+   "sigma": 0.05608923087772798
+  },
+  {
+   "it": 9,
+   "fitness": 0.5900735360651557,
+   "accepted": false,
+   "sigma": 0.04599316931973694
+  },
+  {
+   "it": 10,
+   "fitness": 0.5900735360651557,
+   "accepted": false,
+   "sigma": 0.03771439884218429
+  },
+  {
+   "it": 11,
+   "fitness": 0.6121912495097672,
+   "accepted": true,
+   "sigma": 0.056571598263276436
+  },
+  {
+   "it": 12,
+   "fitness": 0.6211427950090177,
+   "accepted": true,
+   "sigma": 0.08485739739491466
+  },
+  {
+   "it": 13,
+   "fitness": 0.6211427950090177,
+   "accepted": false,
+   "sigma": 0.06958306586383002
+  },
+  {
+   "it": 14,
+   "fitness": 0.6627482702899611,
+   "accepted": true,
+   "sigma": 0.10437459879574504
+  },
+  {
+   "it": 15,
+   "fitness": 0.6627482702899611,
+   "accepted": false,
+   "sigma": 0.08558717101251093
+  },
+  {
+   "it": 16,
+   "fitness": 0.6627482702899611,
+   "accepted": false,
+   "sigma": 0.07018148023025896
+  },
+  {
+   "it": 17,
+   "fitness": 0.6816579621401867,
+   "accepted": true,
+   "sigma": 0.10527222034538844
+  },
+  {
+   "it": 18,
+   "fitness": 0.6816579621401867,
+   "accepted": false,
+   "sigma": 0.08632322068321852
+  },
+  {
+   "it": 19,
+   "fitness": 0.6816579621401867,
+   "accepted": false,
+   "sigma": 0.07078504096023917
+  },
+  {
+   "it": 20,
+   "fitness": 0.6816579621401867,
+   "accepted": false,
+   "sigma": 0.05804373358739612
+  },
+  {
+   "it": 21,
+   "fitness": 0.6816579621401867,
+   "accepted": false,
+   "sigma": 0.04759586154166481
+  },
+  {
+   "it": 22,
+   "fitness": 0.6816579621401867,
+   "accepted": false,
+   "sigma": 0.039028606464165144
+  },
+  {
+   "it": 23,
+   "fitness": 0.6861885334082648,
+   "accepted": true,
+   "sigma": 0.058542909696247716
+  },
+  {
+   "it": 24,
+   "fitness": 0.6861885334082648,
+   "accepted": false,
+   "sigma": 0.048005185950923124
+  },
+  {
+   "it": 25,
+   "fitness": 0.6977979252209088,
+   "accepted": true,
+   "sigma": 0.07200777892638469
+  },
+  {
+   "it": 26,
+   "fitness": 0.6977979252209088,
+   "accepted": false,
+   "sigma": 0.05904637871963544
+  },
+  {
+   "it": 27,
+   "fitness": 0.7033641859387273,
+   "accepted": true,
+   "sigma": 0.08856956807945315
+  },
+  {
+   "it": 28,
+   "fitness": 0.7033641859387273,
+   "accepted": false,
+   "sigma": 0.07262704582515159
+  },
+  {
+   "it": 29,
+   "fitness": 0.7033641859387273,
+   "accepted": false,
+   "sigma": 0.0595541775766243
+  },
+  {
+   "it": 30,
+   "fitness": 0.7033641859387273,
+   "accepted": false,
+   "sigma": 0.04883442561283192
+  },
+  {
+   "it": 31,
+   "fitness": 0.7355807764015261,
+   "accepted": true,
+   "sigma": 0.07325163841924788
+  },
+  {
+   "it": 32,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.06006634350378326
+  },
+  {
+   "it": 33,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.04925440167310227
+  },
+  {
+   "it": 34,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.040388609371943864
+  },
+  {
+   "it": 35,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.033118659684993966
+  },
+  {
+   "it": 36,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.02715730094169505
+  },
+  {
+   "it": 37,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.02226898677218994
+  },
+  {
+   "it": 38,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.018260569153195752
+  },
+  {
+   "it": 39,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.014973666705620515
+  },
+  {
+   "it": 40,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.012278406698608822
+  },
+  {
+   "it": 41,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.010068293492859233
+  },
+  {
+   "it": 42,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 43,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 44,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 45,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 46,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 47,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 48,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 49,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 50,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 51,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 52,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 53,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 54,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 55,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 56,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 57,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 58,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 59,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  },
+  {
+   "it": 60,
+   "fitness": 0.7355807764015261,
+   "accepted": false,
+   "sigma": 0.01
+  }
+ ],
+ "holdout": {
+  "seeds": [
+   1201,
+   1264
+  ],
+  "raider": 0.46191586608468416,
+  "trained": 0.6477821753124058,
+  "lead": {
+   "mean": 0.1858663092277216,
+   "z": 5.105337830812051,
+   "n": 256
+  },
+  "fights": {
+   "hunter corvette": {
+    "raider": {
+     "score": -0.00034023372570687687,
+     "lost": 0,
+     "won": 0
+    },
+    "trained": {
+     "score": 0.007102272727272727,
+     "lost": 0,
+     "won": 0
+    },
+    "n": 64
+   },
+   "hedgehog corvette": {
+    "raider": {
+     "score": -0.515625,
+     "lost": 22,
+     "won": 0
+    },
+    "trained": {
+     "score": -0.19150236882902574,
+     "lost": 8,
+     "won": 0
+    },
+    "n": 64
+   },
+   "screened freighter": {
+    "raider": {
+     "score": 0.8259598625961291,
+     "lost": 0,
+     "won": 17
+    },
+    "trained": {
+     "score": 1.1217424302256038,
+     "lost": 0,
+     "won": 25
+    },
+    "n": 64
+   },
+   "lone freighter": {
+    "raider": {
+     "score": 1.5376688354683146,
+     "lost": 0,
+     "won": 50
+    },
+    "trained": {
+     "score": 1.6537863671257726,
+     "lost": 0,
+     "won": 55
+    },
+    "n": 64
+   }
+  }
+ }
+}

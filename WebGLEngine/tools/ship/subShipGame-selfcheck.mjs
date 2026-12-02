@@ -1,0 +1,358 @@
+// WebGLEngine/tools/ship/subShipGame-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// Run: node tools/ship/subShipGame-selfcheck.mjs      (about three minutes: sub-vs-ship3d.html in headless Chromium)
+//
+// THE SUB-VERSUS-SHIP GAME'S LATER FEATURES, HELD (sub-vs-ship3d.html). Split out of tools/ship/subShipView-selfcheck.mjs on 2026-12-01 (Keith: "split its newer
+// sections into their own check"), where they were sections 17-19; the rows are as they were there.
+//   1  THE TUTORIAL, THE SCORES, THE TOUCH CONTROLS          (was 17)
+//   2  THE PAIR AGAINST THE HIDER, THE SHIP'S TUTORIAL, HOW A BEST WAS WON, A PHONE'S SCREEN   (was 18)
+//   3  WHERE THE MATE SAILS, AND WHO SANK THE SUB, HARD WITH A MATE   (was 19)
+//   4  YOUR MATE'S FIXES ON YOUR SONAR, THE PAIR MISSION'S TIP, THE CAMPAIGN'S SUMMARY   (2026-12-01)
+//   5  FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL   (2026-12-02)
+//   6  THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY   (2026-12-02)
+//   7  PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS   (2026-12-02)
+//   8  NOTHING COVERS WHAT YOU PRESS: the note, the end screen   (2026-12-02)
+//   9  TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD   (2026-12-02)
+// SABOTAGE LOG: see the bottom of this file.
+"use strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { resolvePlaywright, HEADLESS_SHELL, WEBGL_DEFAULT_ARGS } from "./playwrightResolve.mjs";
+import * as D from "../../brain/subShipDuel.mjs";
+import * as TA from "../../brain/subTactics.mjs";
+import * as AS from "../../brain/autopilotSub.mjs";
+import * as EVA from "../../brain/subChargeEvasion.mjs";
+
+const require = createRequire(import.meta.url), { chromium } = resolvePlaywright(require), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+let fails = 0;
+function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
+const section = async (fn) => { try { await fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n")[1]); } };
+console.log("subShipGame-selfcheck -- sub-vs-ship3d.html: the game's later features\n");
+const nodeDuel = (cls, helm, seed) => D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, D.scenario(seed, { cls, helm }));
+
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json" };
+const srv = http.createServer((q, r) => {
+    const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); return r.end(fs.readFileSync(f)); }
+    r.writeHead(404); r.end();
+});
+await new Promise((res) => srv.listen(0, "127.0.0.1", res));
+const browser = await chromium.launch({ args: [...WEBGL_DEFAULT_ARGS], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
+
+console.log("1. THE TUTORIAL, THE SCORES, THE TOUCH CONTROLS (2026-11-30)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url, opts = {}) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, ...opts }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    const tut = (pg) => pg.evaluate(() => ({ now: document.getElementById("tutor").dataset.now, hidden: document.getElementById("tutor").hidden, done: (window.__subShip.tutor || { done: [] }).done.slice(), text: document.getElementById("tutor").textContent }));
+    // the tutorial: the sub against a zigzagging freighter, its steps ticked off one by one by the player's own keys
+    const A = await newPage(`${base}?mission=tutorial&pause=1`), seen = [];
+    const set = await A.pg.evaluate(() => { const s = window.__subShip.state; return { you: s.you, cls: s.cls, helm: s.helm, escort: s.escort }; }); seen.push((await tut(A.pg)).now);
+    for (const k of ["d", "s", "e"]) { await A.pg.keyboard.down(k); await A.pg.evaluate(() => window.__subShip.advance(1)); await A.pg.keyboard.up(k); seen.push((await tut(A.pg)).now); }
+    for (const k of ["p", " "]) { await A.pg.keyboard.press(k); await A.pg.evaluate(() => window.__subShip.advance(1)); seen.push((await tut(A.pg)).now); }
+    const t1 = await tut(A.pg), sink = await A.pg.evaluate(() => ({ won: window.__subShip.tutorOf([], { winner: "sub" }).done.includes("sink"), lost: window.__subShip.tutorOf([], { winner: "ship" }).done.includes("sink") }));
+    ok("!! THE TUTORIAL: the sub against a lone zigzagging freighter; turn, depth, speed, ping and fire each ticked off by its own key, in order; the last step is the freighter sunk",
+        set.you === "sub" && set.cls === "freighter" && set.helm === "zigzag" && set.escort === "none" && !t1.hidden && JSON.stringify(seen) === JSON.stringify(["turn", "depth", "speed", "ping", "fire", "sink"]) && sink.won && !sink.lost && /Turn: hold D or A|Turn: hold A or D/.test(t1.text) && A.errs.length === 0, JSON.stringify({ seen, set }));
+    // the same steps at the same times in its replay: the steps are read off the recorded looks
+    await A.pg.evaluate(() => window.__subShip.advance(500)); const url = await A.pg.evaluate(() => window.__subShip.replayUrl), live = (await tut(A.pg)).done; await A.pg.close();
+    const R = await newPage(url.replace(/^http:\/\/[^/]+/, `http://127.0.0.1:${srv.address().port}`).replace("#", "?pause=1#")); const early = await R.pg.evaluate(() => { const h = window.__subShip; h.at(0.5); return (h.tutor || { done: [] }).done.length; }); await R.pg.evaluate(() => { const h = window.__subShip; h.at(h.run.seconds); }); const replayed = (await tut(R.pg)).done; await R.pg.close();
+    ok("!! ITS REPLAY TICKS THE SAME STEPS, BY THE TIME SHOWN (read off the recorded keys, not the keyboard): none at the start, all of the live game's at the end", !!url && early === 0 && replayed.length >= 5 && JSON.stringify(replayed) === JSON.stringify(live) && R.errs.length === 0, JSON.stringify({ live, replayed, early }));
+    const F = await newPage(`${base}?play=sub&pause=1`), freeTut = await tut(F.pg); await F.pg.close();
+    ok("!! AND NO TUTORIAL ON ANY OTHER MISSION", freeTut.hidden === true);
+    // the scores: every best kept here, labelled, the campaign's stage; Escape closes it
+    const S = await newPage(`${base}?pause=1`);
+    await S.pg.evaluate(() => { localStorage.setItem("subShip.best.hunt.ship.hard", "0.75"); localStorage.setItem("subShip.best.freighter.sub.normal", "1.2"); localStorage.setItem("subShip.best.daily.2026-11-30", "0.5"); localStorage.setItem("subShip.campaign", "2"); localStorage.setItem("unrelated", "9"); });
+    await S.pg.click("#scoresBtn"); const sc = await S.pg.evaluate(() => { const el = document.getElementById("scores"); return { hidden: el.hidden, rows: el.dataset.rows, text: el.textContent }; });
+    await S.pg.keyboard.press("Escape"); const closed = await S.pg.evaluate(() => document.getElementById("scores").hidden);
+    await S.pg.evaluate(() => localStorage.clear()); await S.pg.close();
+    ok("!! THE SCORES: every best this browser keeps (and only those), by mission label, side and difficulty, today's challenges by day, the campaign's stage; Escape closes it",
+        !sc.hidden && sc.rows === "3" && /hunt the sub\s*ship\s*hard\s*0\.75/.test(sc.text) && /sink the freighter\s*sub\s*normal\s*1\.20/.test(sc.text) && /today's challenge, 2026-11-30/.test(sc.text) && /stage 3 of 7 \(break the screen\)/.test(sc.text) && !/9\.00/.test(sc.text) && closed && S.errs.length === 0, sc.text.replace(/\s+/g, " ").slice(0, 200));
+    // the touch controls: the ship's K-gun and charge depth on its own buttons, none of them the sub's; SLOW and FAST for both
+    const T = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1&touch=1`), shown = (pg) => pg.evaluate(() => [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden).map((b) => b.dataset.k).join(""));
+    const shipKeys = await shown(T.pg); await T.pg.evaluate(() => window.__subShip.advance(2));
+    const tap = async (k) => { const b = T.pg.locator(`#touch button[data-k="${k}"]`); await b.dispatchEvent("pointerdown"); await T.pg.evaluate(() => window.__subShip.advance(1)); await b.dispatchEvent("pointerup"); };
+    const v0 = await T.pg.evaluate(() => window.__subShip.live.want.shipSpeed); await tap("q"); const v1 = await T.pg.evaluate(() => window.__subShip.live.want.shipSpeed);
+    await tap("k"); const kg = await T.pg.evaluate(() => window.__subShip.run.events.filter((e) => e.type === "kgun").map((e) => e.side)); await T.pg.close();
+    const U = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1&touch=1`), subKeys = await shown(U.pg); await U.pg.close();
+    ok("!! TOUCH: the ship has SLOW, FAST, the charge depth and both K-guns on buttons (K-gun starboard throws to starboard, SLOW slows it); the sub has SLOW and FAST but none of the ship's",
+        ["q", "e", "r", "f", "j", "k", "h"].every((k) => shipKeys.includes(k)) && !shipKeys.includes("w") && v1 < v0 && JSON.stringify(kg) === "[1]" && ["q", "e", "w", "s"].every((k) => subKeys.includes(k)) && !["j", "k", "r", "f", "h"].some((k) => subKeys.includes(k)) && T.errs.length === 0 && U.errs.length === 0, JSON.stringify({ shipKeys, subKeys, v0, v1, kg }));
+});
+console.log("2. THE PAIR AGAINST THE HIDER, THE SHIP'S TUTORIAL, HOW A BEST WAS WON, A PHONE'S SCREEN (2026-12-01)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url, opts = {}) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, ...opts }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the pair: you a hedgehog corvette, your mate another with the K-gun 250 m astern and abeam, against the hider -- the campaign's last stage; node's duel for it
+    const A = await newPage(`${base}?mission=huntHider&seed=3&pause=1`);
+    const HM18 = await import("../../brain/shipHelm.mjs"), got = await A.pg.evaluate(() => { const h = window.__subShip, sc = h.run.sc, out = { you: h.state.you, sub: h.state.sub, escorts: (sc.escorts || []).map((e) => ({ helm: e.helm, cls: e.cls, kgun: !!(e.opts && e.opts.kgun), station: [e.station[0], Math.abs(e.station[1])] })), meshes: h.escortMeshes.length, last: h.CAMPAIGN.at(-1) };
+        // (added when the hider swapped for the co3 sub came back green) the hider the page FLIES: a watched duel with it, against the hedgehog with the K-gun
+        h.pick({ mission: "free", you: "watch", cls: "corvette", helm: "hedgehog", seed: 5, escort: "none", sub: "hider" }); return { ...out, watched: JSON.stringify(h.run.r.events) }; });
+    await A.pg.close();
+    const scW = D.scenario(5, { cls: "corvette", helm: "hedgehog" }), flown = (mk) => JSON.parse(JSON.stringify(D.duel({ tactics: mk(), pilot: AS.pilot() }, scW, { helm: HM18.makeHelm("hedgehog", { base: scW.ship.heading, kgun: true }) }).events)), sameRun = (a, b) => a.length === b.length && a.every((e, i) => e.tick === b[i].tick && e.type === b[i].type), watched = JSON.parse(got.watched);
+    const TS = await import("../../brain/subShipTrainedSub.mjs"), rec1 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipCoTrained.json"), "utf8"));
+    ok("!! HUNT THE HIDER, AS A PAIR: you the ship (a hedgehog corvette), the hider (the first co-training's round-2 sub) against you, your mate a hedgehog corvette with the K-gun 250 m astern and abeam, drawn; the campaign's last stage; the hider the page flies is node's (a watched duel, event for event)",
+        got.you === "ship" && got.sub === "hider" && JSON.stringify(got.escorts) === JSON.stringify([{ helm: "hedgehog", cls: "corvette", kgun: true, station: [-250, 250] }]) && sameRun(watched, flown(TS.makeHider)) && !sameRun(watched, flown(TS.makeCo3Sub)) && got.meshes === 1 && got.last === "huntHider" && JSON.stringify(TS.HIDER_THETA) === JSON.stringify(rec1.pairs[2].sub) && A.errs.length === 0, JSON.stringify({ ...got, watched: watched.length }));
+    // the ship's tutorial: its steps ticked off by the ship's own keys, in order
+    const T = await newPage(`${base}?mission=tutorialShip&pause=1`), seen = [], now = () => T.pg.evaluate(() => document.getElementById("tutor").dataset.now);
+    seen.push(await now());
+    for (const k of ["a", "e"]) { await T.pg.keyboard.down(k); await T.pg.evaluate(() => window.__subShip.advance(1)); await T.pg.keyboard.up(k); seen.push(await now()); }
+    await T.pg.keyboard.press("p"); await T.pg.evaluate(() => window.__subShip.advance(1)); seen.push(await now());
+    await T.pg.keyboard.down("f"); await T.pg.evaluate(() => window.__subShip.advance(1)); await T.pg.keyboard.up("f"); seen.push(await now());
+    for (const k of [" ", "h", "k"]) { await T.pg.keyboard.press(k); await T.pg.evaluate(() => window.__subShip.advance(9)); seen.push(await now()); }
+    const tset = await T.pg.evaluate(() => ({ you: window.__subShip.state.you, sub: window.__subShip.state.sub, title: document.getElementById("tutor").textContent.slice(0, 40), sink: window.__subShip.tutorOf([], { subFate: "sunk" }, "ship").done.includes("sink") }));
+    await T.pg.close();
+    ok("!! THE SHIP'S TUTORIAL: you the ship against the plain sub; turn, speed, ping, the charges' depth, a charge, the hedgehog and the K-gun each ticked off by its own key, in order; the last step the sub sunk",
+        tset.you === "ship" && tset.sub === "plain" && /as the ship/.test(tset.title) && tset.sink && JSON.stringify(seen) === JSON.stringify(["turn", "speed", "ping", "depth", "drop", "hedgehog", "kgun", "sink"]) && T.errs.length === 0, JSON.stringify({ seen, tset }));
+    // how a best was won: the end of a game stores it beside the best, and the scores list shows it
+    const H = await newPage(`${base}?mission=hunt&seed=2&pause=1`);
+    await H.pg.evaluate(() => localStorage.clear()); await H.pg.evaluate(() => window.__subShip.advance(500));
+    const how = await H.pg.evaluate(() => { const h = window.__subShip, r = h.run.r, k = h.bestKey(); return { stored: localStorage.getItem(k.replace("subShip.best.", "subShip.how.")), want: h.howOf(r, "ship"), sunk: r.subFate === "sunk", t: Math.round(r.ticks / 30) }; });
+    await H.pg.click("#scoresBtn"); const list = await H.pg.evaluate(() => document.getElementById("scores").textContent); await H.pg.evaluate(() => localStorage.clear()); await H.pg.close();
+    ok("!! HOW A BEST WAS WON: the end of the game stores it beside the best (the sub sunk and when, or what was left), and the scores list shows it",
+        !!how.stored && how.stored === how.want && (how.sunk ? how.stored === `sank the sub at ${how.t} s` : /got away|lost at/.test(how.stored)) && list.includes(how.stored) && H.errs.length === 0, JSON.stringify(how));
+    // a phone's screen: the touch controls shown by themselves, each a finger's size, inside the screen, none over another, nothing wider than the screen; a tap fires
+    const PHONE = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, P = await newPage(`${base}?cls=corvette&seed=2&play=sub&pause=1`, PHONE);   // an iPhone 13's screen, by hand
+    const lay = await P.pg.evaluate(() => { const bs = [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden).map((b) => b.getBoundingClientRect()), W = innerWidth, Hh = innerHeight;
+        const over = bs.some((a, i) => bs.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+        return { shown: !document.getElementById("touch").hidden, n: bs.length, small: bs.filter((r) => r.width < 44 || r.height < 44).length, outside: bs.filter((r) => r.left < 0 || r.right > W || r.top < 0 || r.bottom > Hh).length, over, wide: document.documentElement.scrollWidth > W + 1, W }; });
+    const f0 = await P.pg.evaluate(() => window.__subShip.run.events.filter((e) => e.type === "fire").length);
+    await P.pg.tap('#touch button[data-k=" "]'); await P.pg.evaluate(() => window.__subShip.advance(1)); const f1 = await P.pg.evaluate(() => window.__subShip.run.events.filter((e) => e.type === "fire").length);
+    await P.pg.close();
+    ok("!! A PHONE'S SCREEN (390 x 664, touch, an iPhone 13's): the touch controls shown by themselves, every button at least 44 px, inside the screen, none over another, the page no wider than the screen; a tap on FIRE fires one torpedo",
+        lay.shown && lay.n >= 7 && lay.small === 0 && lay.outside === 0 && !lay.over && !lay.wide && f1 - f0 === 1 && P.errs.length === 0, JSON.stringify({ ...lay, fired: f1 - f0 }));
+});
+console.log("3. WHERE THE MATE SAILS, AND WHO SANK THE SUB (2026-12-01)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the mate's station, as picked: astern, abeam, ahead (ahead-or-astern kept; abeam on the sub's side); the picker and ?mate= agree; a replay link carries it
+    const A = await newPage(`${base}?mission=huntHider&mate=ahead&seed=3&pause=1`);
+    const st = await A.pg.evaluate(() => { const h = window.__subShip, out = { url: [h.state.mate, document.getElementById("mate").value, h.run.sc.escorts[0].station[0]] };
+        for (const m of ["astern", "abeam", "ahead"]) { h.pick({ mate: m }); out[m] = [h.run.sc.escorts[0].station[0], Math.abs(h.run.sc.escorts[0].station[1])]; } return out; });
+    await A.pg.evaluate(() => window.__subShip.advance(500)); const link = await A.pg.evaluate(() => window.__subShip.replayUrl); await A.pg.close();
+    ok("!! WHERE THE MATE SAILS: ?mate= and the picker set its station -- astern 250 m back, abeam 300 m off, ahead 250 m on -- and a replay link carries it",
+        JSON.stringify(st.url) === '["ahead","ahead",250]' && JSON.stringify(st.astern) === "[-250,250]" && JSON.stringify(st.abeam) === "[0,300]" && JSON.stringify(st.ahead) === "[250,250]" && /[#&]mate=ahead/.test(link || "") && A.errs.length === 0, JSON.stringify({ ...st, link: !!link }));
+    // who sank the sub: the end screen names the ship whose charge or bomb it was (the loss event's `by`) -- played with the player idle until the mate sinks one
+    const B = await newPage(`${base}?mission=huntHider&mate=ahead&seed=1&pause=1`);
+    const seen = await B.pg.evaluate(() => { const h = window.__subShip; for (let seed = 1; seed <= 8; seed++) { h.pick({ mission: "huntHider", sub: "plain", mate: "ahead", seed }); h.advance(500);
+        const loss = h.run.events.find((e) => e.type === "loss" && e.who === "sub"); if (loss) { const el = document.getElementById("sunkBy"); return { seed, by: loss.by, shown: el ? el.textContent : null, word: h.sunkBy(h.run.events) }; } } return null; });
+    const pure = await B.pg.evaluate(() => { const h = window.__subShip, D2 = 2; return [h.sunkBy([{ type: "loss", who: "sub", by: D2 }], "ship", "pair"), h.sunkBy([{ type: "loss", who: "sub", by: D2 + 1 }], "ship", "pair"), h.sunkBy([{ type: "loss", who: "sub", by: D2 + 2 }], "sub", "screen"), h.sunkBy([{ type: "loss", who: "ship" }], "ship", "pair")]; });
+    await B.pg.close();
+    ok("!! WHO SANK THE SUB: the end screen names it from the loss event -- your ship, your mate (as the ship in a pair), an escort by number; nothing when the sub was not sunk",
+        !!seen && seen.shown === `the sub was sunk by ${seen.word}` && (seen.by === 2 ? seen.word === "your ship" : seen.word === "your mate") && JSON.stringify(pure) === JSON.stringify(["your ship", "your mate", "escort 2", null]) && B.errs.length === 0, JSON.stringify({ seen, pure }));
+    // hard as the sub against the hedgehog: the hard ship and a mate (tools/ship/takeSubShipPair.mjs, credited); normal and an escort named: none added
+    const Hd = await newPage(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`);
+    const hp = await Hd.pg.evaluate(() => { const h = window.__subShip, m = (sc) => (sc.escorts || []).map((e) => [e.helm, e.cls, !!(e.opts && e.opts.kgun), e.station[0], Math.abs(e.station[1])]); const out = { hard: m(h.run.sc), meshes: h.escortMeshes.length, numbers: !!h.state.helmNumbers };
+        h.pick({ diff: "normal", helm: "hedgehog" }); out.normal = m(h.run.sc); h.pick({ diff: "hard", helm: "hedgehog", escort: "screen" }); out.screen = m(h.run.sc).length; return out; });
+    await Hd.pg.close();
+    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 250 m astern and abeam, drawn); normal has none; an escort named keeps its own",
+        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,-250,250]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
+    // the loss event's `by` is the ship whose weapon it was: node's duel, a charge by the lead alone, and the mate's in a pair
+    const TA2 = await import("../../brain/subTactics.mjs"), HM2 = await import("../../brain/shipHelm.mjs");
+    const one = D.duel({ tactics: TA2.makeTactician(), pilot: AS.pilot() }, D.scenario(1, { cls: "corvette", helm: "hunter" })), l1 = one.events.find((e) => e.type === "loss" && e.who === "sub");
+    ok("!! THE DUEL SAYS WHOSE WEAPON SANK THE SUB (brain/subShipDuel.mjs): a lone hunter's kill is the ship's (id 2)", !!l1 && l1.by === D.SHIP_ID, JSON.stringify(l1));
+});
+console.log("4. YOUR MATE'S FIXES ON YOUR SONAR, THE PAIR MISSION'S TIP, THE CAMPAIGN'S SUMMARY (2026-12-01)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the mate's fixes: in the pair, the player's look carries them, and the sonar draws one hollow ring for each; alone, none -- and each is where the mate's echo put the sub
+    const A = await newPage(`${base}?mission=huntHider&seed=2&pause=1`);
+    const got = await A.pg.evaluate(() => { const h = window.__subShip; let best = null; for (let k = 0; k < 40 && !best; k++) { h.advance(10); const o = h.live.obs; if (o && o.mateFixes && o.mateFixes.length) best = { n: o.mateFixes.length, marks: Number(document.getElementById("sonar").dataset.mateMarks), t: o.t, depthOk: o.mateFixes.every((f) => Number.isFinite(f.x) && Number.isFinite(f.y) && Number.isFinite(f.depth) && o.t - f.t <= 30 && o.t >= f.t) }; } return best; });
+    const tip = await A.pg.evaluate(() => ({ now: document.getElementById("tutor").dataset.now, text: document.getElementById("tutor").textContent, hidden: document.getElementById("tutor").hidden }));
+    await A.pg.close();
+    const B = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`), alone = { fixes: false, echoes: 0 }; for (let k = 0; k < 20; k++) { await B.pg.keyboard.press("p"); const o = await B.pg.evaluate(() => { const h = window.__subShip; let fixes = false, echoes = 0; for (let j = 0; j < 20; j++) { h.advance(0.5); const ob = h.live.obs; fixes ||= !!(ob && ob.mateFixes); echoes += ob && ob.echoes ? ob.echoes.length : 0; } return { fixes, echoes }; }); alone.fixes ||= o.fixes; alone.echoes += o.echoes; }
+    // (made stronger when a ship shown its own fixes came back green: the lone player had never pinged) the player pings 20 times and hears echoes -- and is shown no fixes
+    Object.assign(alone, await B.pg.evaluate(() => ({ marks: document.getElementById("sonar").dataset.mateMarks, tip: document.getElementById("tutor").hidden }))); await B.pg.close();
+    ok("!! YOUR MATE'S FIXES: in the pair your look carries them (each within the last 30 s, a place and a depth) and the sonar draws one hollow ring each; alone, none -- not even your own pings' echoes",
+        !!got && got.n > 0 && got.marks === got.n && got.depthOk && alone.fixes === false && alone.echoes > 0 && alone.marks === "0" && A.errs.length + B.errs.length === 0, JSON.stringify({ got, alone }));
+    ok("!! THE PAIR MISSION'S TIP: shown (your mate, its fixes on your sonar, the hider's standing off); no tip on a game without one", !tip.hidden && tip.now === "tip" && /mate/.test(tip.text) && /sonar/.test(tip.text) && alone.tip === true, tip.text.slice(0, 90));
+    // the duel's fixes are the mate's echoes, placed as its helm places them: node's duel, a pair, the lead's looks
+    const HM = await import("../../brain/shipHelm.mjs"), sc = D.scenario(2, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: [-250, 250], opts: { kgun: true } }] });
+    const mateHeard = [], leadSaw = []; const mateHelm = HM.makeHelm("hedgehog", { base: sc.escort.heading, station: sc.escort.station, kgun: true });
+    D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { helm: (o) => { if (o.mateFixes) leadSaw.push(...o.mateFixes.map((f) => JSON.stringify(f))); return { heading: o.self.heading, speed: 3 }; }, escortHelm: (o) => { for (const e of o.echoes || []) mateHeard.push(JSON.stringify({ ...HM.datumOf(o.self, e), t: o.t })); return mateHelm(o); } });
+    const heard = new Set(mateHeard);
+    ok("!! THE FIXES ARE THE MATE'S OWN ECHOES, PLACED AS ITS HELM PLACES THEM (brain/subShipDuel.mjs; node's duel): every fix the lead is shown is one its mate heard", leadSaw.length > 0 && leadSaw.every((f) => heard.has(f)), `${leadSaw.length} shown, ${heard.size} heard`);
+    // the attacker (tools/ship/takeSubShipAttacker.mjs A, credited): normal as the ship faces it, and the sub the page flies is the record's (a watched duel against node's)
+    const At = await newPage(`${base}?pause=1`);
+    const att = await At.pg.evaluate(() => { const h = window.__subShip; h.pick({ you: "ship", diff: "normal" }); const normal = h.state.sub; h.pick({ you: "watch", cls: "corvette", helm: "hedgehog", seed: 1, escort: "none", sub: "attacker" }); return { normal, events: JSON.stringify(h.run.r.events) }; });
+    await At.pg.close();
+    const TS = await import("../../brain/subShipTrainedSub.mjs"), AR = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipAttacker.json"), "utf8")), sc1 = D.scenario(1, { cls: "corvette", helm: "hedgehog" });
+    const runOf = (th) => D.duel({ tactics: TS.makeSub(th), pilot: AS.pilot() }, sc1, { helm: HM.makeHelm("hedgehog", { base: sc1.ship.heading, kgun: true }) }).events.map((e) => e.tick + e.type).join(), pageRun = JSON.parse(att.events).map((e) => e.tick + e.type).join();
+    ok("!! THE ATTACKER: normal difficulty as the ship faces it; the page flies brain/subShipAttacker.json's numbers (its watched duel is node's, and not the trained sub's)", att.normal === "attacker" && pageRun === runOf(AR.theta) && pageRun !== runOf(TS.TRAINED_THETA) && At.errs.length === 0, att.normal);
+    // the campaign's summary: the stage reached the last, the game won, and the end screen lists every stage with its best
+    const C = await newPage(`${base}?pause=1`);
+    const sum = await C.pg.evaluate(() => { localStorage.setItem("subShip.campaign", "6"); localStorage.setItem("subShip.best.freighter.sub.normal", "0.9"); localStorage.setItem("subShip.best.huntHider.ship.normal", "1.25"); const h = window.__subShip; h.startCampaign(); h.run.r = { ...h.run.r }; return { stage: h.state.campaignStage, mission: h.state.mission }; });
+    const won = await C.pg.evaluate(() => { const h = window.__subShip, html = h.campaignSummary(); const d = document.createElement("div"); d.innerHTML = html; const rows = [...d.querySelectorAll("tr")].slice(1).map((tr) => [...tr.children].map((td) => td.textContent)); return rows; });
+    await C.pg.evaluate(() => localStorage.clear()); await C.pg.close();
+    ok("!! THE CAMPAIGN'S SUMMARY: the last stage is the pair's; the summary lists all seven stages in order, as whom, and each best kept (a dash where none)",
+        sum.stage === 6 && sum.mission === "huntHider" && won.length === 7 && won[0][0] === "sink the freighter" && won[0][2] === "0.90" && won[6][0] === "hunt the hider, as a pair" && won[6][1] === "ship" && won[6][2] === "1.25" && won[1][2] === "-" && C.errs.length === 0, JSON.stringify(won));
+});
+console.log("5. FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // follow: the orbit camera looks at the middle of the sub and YOUR ship, or the sub and your MATE's; the game is not restarted by the pick
+    const F = await newPage(`${base}?mission=huntHider&seed=3&pause=1`);
+    const cam = await F.pg.evaluate(() => { const h = window.__subShip; h.advance(60); const tick = h.live.d.tick, row = h.advance(0), look = () => { const d = new h.camera.position.constructor(); h.camera.getWorldDirection(d); return d; };
+        const mid = (s) => ({ x: (row.sub.x + s.x) / 2, z: (row.sub.y + s.y) / 2 }), toward = (m) => { const p = h.camera.position, d = look(), dx = m.x - p.x, dz = m.z - p.z, n = Math.hypot(dx, dz); return (dx * d.x + dz * d.z) / (n * Math.hypot(d.x, d.z)); };
+        const you = toward(mid(row.ship)); const sel = document.getElementById("follow"); sel.value = "mate"; sel.dispatchEvent(new Event("change")); h.advance(0); const mate = toward(mid(row.ships[1])), youAfter = toward(mid(row.ship));
+        return { you, mate, youAfter, sameGame: h.live.d.tick === tick, follow: h.state.follow }; });
+    await F.pg.close();
+    ok("!! FOLLOW YOUR MATE: the orbit camera looks at the middle of the sub and your ship, and, picked, at the middle of the sub and your mate; the game goes on (not restarted)",
+        cam.you > 0.999 && cam.mate > 0.999 && cam.youAfter < cam.mate && cam.sameGame && cam.follow === "mate" && F.errs.length === 0, JSON.stringify(cam));
+    // hunt the attacker: you the ship against it; and the daily challenge has it among its missions (a day that gives it)
+    const H = await newPage(`${base}?mission=huntAttacker&pause=1`);
+    const ha = await H.pg.evaluate(() => { const h = window.__subShip; let day = null; for (let i = 0; i < 400 && !day; i++) { const d = `2027-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}-${i}`; if (h.dailyOf(d).mission === "huntAttacker") day = d; }
+        return { you: h.state.you, sub: h.state.sub, daily: h.DAILY.slice(), day, campaign: h.CAMPAIGN.includes("huntAttacker") }; });
+    await H.pg.close();
+    ok("!! HUNT THE ATTACKER: you the ship against the attacker; the daily challenge's missions are the campaign's and this one (some day gives it), and the campaign does not have it",
+        ha.you === "ship" && ha.sub === "attacker" && ha.daily.at(-1) === "huntAttacker" && ha.daily.length === 8 && !!ha.day && !ha.campaign && H.errs.length === 0, JSON.stringify(ha));
+    // the pair's tutorial: turn, ping, your mate's fixes seen, an attack -- in order, each by its own key or by what the sonar showed
+    const T = await newPage(`${base}?mission=tutorialPair&seed=2&pause=1`), now = () => T.pg.evaluate(() => document.getElementById("tutor").dataset.now), seen = [await now()];
+    await T.pg.keyboard.down("a"); await T.pg.evaluate(() => window.__subShip.advance(1)); await T.pg.keyboard.up("a"); seen.push(await now());
+    await T.pg.keyboard.press("p"); await T.pg.evaluate(() => window.__subShip.advance(1)); seen.push(await now());
+    const sawAt = await T.pg.evaluate(() => { const h = window.__subShip; for (let k = 0; k < 400; k++) { h.advance(1); if (document.getElementById("tutor").dataset.now !== "mate") return { t: h.live.obs && h.live.obs.t, mate: !!(h.live.looks && h.live.looks.length) }; } return null; });
+    seen.push(await now()); await T.pg.keyboard.press(" "); await T.pg.evaluate(() => window.__subShip.advance(9)); seen.push(await now());
+    const tset = await T.pg.evaluate(() => ({ escort: window.__subShip.state.escort, title: document.getElementById("tutor").textContent.slice(0, 40) })); await T.pg.close();
+    ok("!! THE PAIR'S TUTORIAL: you and your mate against the plain sub; turn, ping, your mate's fixes on your sonar (ticked when a look first carries them), an attack, each in order; the last the sub sunk",
+        tset.escort === "pair" && /as a pair/.test(tset.title) && JSON.stringify(seen) === JSON.stringify(["turn", "ping", "mate", "attack", "sink"]) && !!sawAt && sawAt.mate && T.errs.length === 0, JSON.stringify({ seen, sawAt }));
+});
+console.log("6. THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the daily challenge with a mate: some days a solo ship mission comes with one -- never a mission that is not a solo ship one; that day's game has the pair
+    const D1 = await newPage(`${base}?pause=1`);
+    const day = await D1.pg.evaluate(() => { const h = window.__subShip; let pairDay = null, solo = 0, soloPair = 0, wrong = 0; for (let i = 0; i < 300; i++) { const d = `2027-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}-${i}`, t = h.dailyOf(d), m = h.MISSIONS[t.mission].set;
+        const isSolo = m && m.you === "ship" && m.escort === "none"; if (isSolo) { solo++; if (t.pair) soloPair++; } else if (t.pair) wrong++; if (t.pair && !pairDay) pairDay = d; } return { pairDay, solo, soloPair, wrong }; });
+    await D1.pg.close();
+    const D2 = await newPage(`${base}?mission=daily&daily=${encodeURIComponent(day.pairDay)}&pause=1`), dg = await D2.pg.evaluate(() => { const h = window.__subShip; return { escort: h.state.escort, escorts: (h.run.sc.escorts || []).length, you: h.state.you }; }); await D2.pg.close();
+    ok("!! TODAY'S CHALLENGE WITH A MATE: some days (about one in two) a solo ship mission comes with one, and that day's game has the pair; no other mission ever does",
+        !!day.pairDay && day.wrong === 0 && day.soloPair > 0 && day.soloPair < day.solo && dg.escort === "pair" && dg.escorts === 1 && dg.you === "ship" && D2.errs.length === 0, JSON.stringify({ day, dg }));
+    // what changed: a fresh browser sees every change; "got it" keeps the newest date; the next load shows none; a newer change shows alone
+    const N = await newPage(`${base}?pause=1`);
+    const news = await N.pg.evaluate(async () => { localStorage.removeItem("subShip.seenNews"); const h = window.__subShip; h.showNews(); const el = document.getElementById("news"), first = { shown: !el.hidden, count: Number(el.dataset.count), n: h.CHANGES.length };
+        document.getElementById("newsOk").click(); const kept = localStorage.getItem("subShip.seenNews"); h.showNews(); const after = !el.hidden; localStorage.setItem("subShip.seenNews", h.CHANGES[0].date); h.showNews(); const partial = el.hidden ? 0 : Number(el.dataset.count), wantPartial = h.CHANGES.filter((c) => c.date > h.CHANGES[0].date).length; localStorage.removeItem("subShip.seenNews"); return { first, kept, after, partial, wantPartial, newest: h.CHANGES.at(-1).date, studies: h.CHANGES.every((c) => /^tools\/ship\/takeSubShip\w+\.mjs$/.test(c.study)) }; });
+    await N.pg.close();
+    ok("!! WHAT CHANGED: a fresh browser sees every change, each naming its study; \"got it\" keeps the newest date and the next look shows nothing; only changes newer than the date kept are shown",
+        news.first.shown && news.first.count === news.first.n && news.kept === news.newest && news.after === false && news.partial === news.wantPartial && news.partial >= 1 && news.partial < news.first.n && news.studies && N.errs.length === 0, JSON.stringify(news));
+    // your mate's fixes in a replay: a pair game played and shared; scrubbed to looks that carried the mate's fixes, the sonar draws one ring each
+    const P = await newPage(`${base}?mission=huntHider&seed=2&pause=1`);
+    const url = await P.pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; }); await P.pg.close();
+    const R = await newPage(url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const rp = await R.pg.evaluate(() => { const h = window.__subShip, L = h.run.obsLog.filter(([, o]) => o && o.mateFixes && o.mateFixes.length).slice(0, 5);
+        return { looks: L.length, drawn: L.map(([, o]) => { const t = o.t + 0.25; h.at(t); h.drawSonar(); const sh = h.obsAt(t); return [Number(document.getElementById("sonar").dataset.mateMarks), sh && sh.mateFixes ? sh.mateFixes.length : 0]; }) }; });
+    await R.pg.close();
+    ok("!! YOUR MATE'S FIXES IN A REPLAY: the looks that carried them are kept, and scrubbed to one, the sonar draws its fixes, one ring each", rp.looks > 0 && rp.drawn.every(([a, b]) => a === b) && rp.drawn.some(([, b]) => b > 0) && R.errs.length === 0, JSON.stringify(rp));
+});
+console.log("7. PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // practise: from a campaign stage's end, the same opponent and settings as free play on the next seed, a new live game
+    const P = await newPage(`${base}?pause=1`);
+    const pr = await P.pg.evaluate(() => { localStorage.setItem("subShip.campaign", "4"); const h = window.__subShip; h.startCampaign(); const before = { sub: h.state.sub, helm: h.state.helm, escort: h.state.escort, you: h.state.you, cls: h.state.cls, seed: h.state.seed, mission: h.state.mission }; h.advance(500);
+        const btn = document.getElementById("practice"); if (!btn) return { before, btn: false }; btn.click(); const s = h.state; localStorage.clear(); return { before, btn: true, after: { sub: s.sub, helm: s.helm, escort: s.escort, you: s.you, cls: s.cls, seed: s.seed, mission: s.mission, stage: s.campaignStage }, live: !!h.live && !h.live.d.done, endHidden: document.getElementById("end").hidden }; });
+    await P.pg.close();
+    const same = pr.btn && ["sub", "helm", "escort", "you", "cls"].every((k) => pr.after[k] === pr.before[k]);
+    ok("!! PRACTISE AGAINST THIS OPPONENT: the end screen's button starts free play with the same opponent and settings on the next seed -- out of the campaign -- a new live game",
+        same && pr.after.mission === "free" && pr.after.stage === undefined && pr.after.seed === pr.before.seed % 8 + 1 && pr.before.mission === "hunt" && pr.live && pr.endHidden && P.errs.length === 0, JSON.stringify(pr));
+    // the mate in the scores: a best won with a mate keeps its place and the list shows it; a best won alone shows none
+    const M = await newPage(`${base}?mission=huntHider&mate=ahead&seed=3&pause=1`);
+    const ms = await M.pg.evaluate(() => { localStorage.clear(); const h = window.__subShip; h.advance(500); const key = h.bestKey(), mate = localStorage.getItem(key.replace("subShip.best.", "subShip.mate.")); const row = h.bestList().find((x) => x.key === key);
+        document.getElementById("scoresBtn").click(); const text = document.getElementById("scores").textContent; localStorage.clear(); return { mate, rowMate: row && row.mate, header: /mate/.test(text) }; });
+    await M.pg.close();
+    const S2 = await newPage(`${base}?mission=hunt&seed=2&pause=1`), solo = await S2.pg.evaluate(() => { localStorage.clear(); const h = window.__subShip; h.advance(500); const row = h.bestList().find((x) => x.key === h.bestKey()); localStorage.clear(); return row ? row.mate : "no row"; }); await S2.pg.close();
+    ok("!! THE MATE IN THE SCORES: a best won with a mate keeps where it sailed (ahead) and the list shows it in its own column; a best won alone has none", ms.mate === "ahead" && ms.rowMate === "ahead" && ms.header && solo === "" && M.errs.length + S2.errs.length === 0, JSON.stringify({ ms, solo }));
+    // what changed, from the readings: the page's list IS brain/subShipChanges.json, and that file is the builder's (tools/ship/buildSubShipChanges-selfcheck.mjs holds that)
+    const W = await newPage(`${base}?pause=1`), pageList = await W.pg.evaluate(() => JSON.stringify(window.__subShip.CHANGES));
+    const capped = await W.pg.evaluate(() => { localStorage.removeItem("subShip.seenNews"); window.__subShip.showNews(); const el = document.getElementById("news"); return { items: el.querySelectorAll("li").length, more: /and \d+ earlier/.test(el.textContent) }; }); await W.pg.close();
+    const fileList = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipChanges.json"), "utf8")));
+    ok("!! WHAT CHANGED COMES FROM THE STUDIES' READINGS: the page's list is brain/subShipChanges.json, every entry naming the study whose credited reading made it; the note shows the three newest and counts the rest", pageList === fileList && JSON.parse(pageList).length >= 6 && capped.items === 3 && capped.more && W.errs.length === 0, `${JSON.parse(pageList).length} changes; the note shows ${capped.items}, the rest counted`);
+});
+console.log("8. NOTHING COVERS WHAT YOU PRESS (2026-12-02: the what-changed note, the end screen)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, topmost = () => (els) => els.map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); });
+    // on a phone, with the note showing (all changes fresh): every touch button is the topmost thing at its own centre
+    const ph = await browser.newPage({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await ph.goto(`${base}?cls=corvette&seed=2&play=sub&pause=1`); await ph.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const phone = await ph.evaluate(() => { localStorage.removeItem("subShip.seenNews"); window.__subShip.showNews(); const bs = [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden), news = !document.getElementById("news").hidden;
+        const top = bs.map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); }); return { news, n: bs.length, top }; }); await ph.close();
+    // on a desktop, with the note showing and the settings open, then the end screen up: every settings button, and every button on the bar, is topmost
+    const dk = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }); await dk.goto(`${base}?mission=hunt&seed=2&pause=1`); await dk.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const desk = await dk.evaluate(() => { localStorage.removeItem("subShip.seenNews"); const h = window.__subShip; h.showNews(); document.getElementById("settingsBtn").click(); const at = (bs) => bs.map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); });
+        const settings = at([...document.querySelectorAll("#settings button")]); document.getElementById("settingsClose").click(); h.advance(500); const bar = at([...document.querySelectorAll("#hud button")].filter((b) => !b.hidden && b.offsetParent)); localStorage.removeItem("subShip.seenNews"); return { settings, bar, end: !document.getElementById("end").hidden }; }); await dk.close();
+    ok("!! NOTHING COVERS WHAT YOU PRESS: on a phone with the what-changed note up, every touch button is topmost; on a desktop with it up, every settings button is, and with the end screen up, every button on the bar",
+        phone.news && phone.n >= 7 && phone.top.every(Boolean) && desk.settings.length > 5 && desk.settings.every(Boolean) && desk.end && desk.bar.length > 5 && desk.bar.every(Boolean), JSON.stringify({ phone: phone.top.filter((x) => !x).length, settings: desk.settings.filter((x) => !x).length, bar: desk.bar.filter((x) => !x).length }));
+});
+console.log("9. TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // take over: a game played (the sub turning and pinging) and shared; its replay scrubbed to 60 s and taken over -- the same game, live, at 60 s, where the replay had it
+    const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(20)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    const url = await A.pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; }); await A.pg.close();
+    const B = await newPage(url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const tk = await B.pg.evaluate(() => { const h = window.__subShip, row = h.at(60), was = { x: row.sub.x, y: row.sub.y, depth: row.sub.depth, shipX: row.ship.x }; const btn = document.getElementById("takeOver"); if (!btn) return { btn: false }; btn.click();
+        const live = h.live, now = live && live.d, tr = h.run.trace.at(-1); return { btn: true, live: !!live && !h.run.replay, done: now && now.done, end: h.run.trace.length, tick: now && now.tick, t: h.state.t, was, at: tr && { x: tr.sub.x, y: tr.sub.y, depth: tr.sub.depth, shipX: tr.ship.x }, keys: document.getElementById("keys").textContent.slice(0, 40), until: live && live.rec.until, look: live && live.rec.look }; });
+    const after = await B.pg.evaluate(() => { const h = window.__subShip; h.advance(5); return { tick: h.live.d.tick, bits: h.live.rec.bits.length, look: h.live.rec.look }; }); await B.pg.close();
+    const near = (a, b) => Math.abs(a - b) < 6;   // the trace row nearest 60 s against the replay's row at 60 s (rows every 0.2 s: within a few metres)
+    ok("!! TAKE OVER A REPLAY: the replay scrubbed to 60 s and taken over is the same game, LIVE, at 60 s -- the sub and the ship where the replay had them -- the keys yours from there",
+        tk.btn && tk.live && Math.abs(tk.tick * (1 / 30) - 60) < 0.6 && !tk.done && near(tk.at.x, tk.was.x) && near(tk.at.y, tk.was.y) && near(tk.at.shipX, tk.was.shipX) && /you have it/.test(tk.keys) && tk.until === tk.look && after.tick > tk.tick && after.bits === after.look && B.errs.length === 0, JSON.stringify({ ...tk, after, errs: B.errs }).slice(0, 400));
+    // the scores by mission: one heading a mission, its rows under it
+    const S = await newPage(`${base}?pause=1`);
+    const sc = await S.pg.evaluate(() => { localStorage.setItem("subShip.best.hunt.ship.hard", "0.75"); localStorage.setItem("subShip.best.hunt.ship.normal", "0.5"); localStorage.setItem("subShip.best.freighter.sub.normal", "1.2"); document.getElementById("scoresBtn").click();
+        const rows = [...document.querySelectorAll("#scores tr")].map((tr) => tr.classList.contains("group") ? "G:" + tr.textContent.trim() : "R:" + tr.children.length); localStorage.clear(); return rows; });
+    await S.pg.close();
+    ok("!! THE SCORES BY MISSION: a heading for each mission, its bests under it (hunt the sub: two, at hard and normal; sink the freighter: one)", JSON.stringify(sc) === JSON.stringify(["R:5", "G:hunt the sub", "R:5", "R:5", "G:sink the freighter", "R:5"]), JSON.stringify(sc));
+    // your mate's fix heard: in the pair, live, the first fix of the mate's sounds once (logged with the sound off too); never in a lone game
+    const M = await newPage(`${base}?mission=huntHider&seed=2&pause=1`);
+    const mf = await M.pg.evaluate(() => { const h = window.__subShip; let at = null; for (let k = 0; k < 60 && at === null; k++) { h.advance(5); if (h.sound.log.includes("mateFix")) at = h.live.d.tick; } return { at, n: h.sound.log.filter((x) => x === "mateFix").length, first: h.live.lastMateFix }; }); await M.pg.close();
+    const L1 = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`), lone = await L1.pg.evaluate(() => { const h = window.__subShip; h.advance(300); return h.sound.log.includes("mateFix"); }); await L1.pg.close();
+    ok("!! YOUR MATE'S FIX HEARD: in the pair, the mate's first fix sounds (and is logged with the sound off); a lone ship hears none", mf.at !== null && mf.n >= 1 && Number.isFinite(mf.first) && lone === false && M.errs.length + L1.errs.length === 0, JSON.stringify({ mf, lone }));
+});
+await browser.close(); srv.close();
+console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
+process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-12-01, the pair against the hider, the ship's tutorial, how a best was won, a phone's screen): 10 mutants. 8 RED at first:
+//   - the mate without the K-gun;
+//   - the hider not the campaign's last stage;
+//   - the ship's depth step on W and S;
+//   - the K-gun step on J only;
+//   - the ship's tutorial given the sub's steps;
+//   - how never stored;
+//   - how not listed;
+//   - the touch buttons too small for a finger.
+// THE HIDER SWAPPED FOR THE CO3 SUB and THE MATE MOVED AHEAD were GREEN: the row checked the hider's numbers, not the sub the page flies, and compared the station
+// without its signs. It now flies a watched duel with the hider against node's (on seed 5, where the two subs' runs differ: on seeds 1-4 they differ only in
+// numbers), and keeps the ahead-or-astern sign. Both are red now.
+// SABOTAGE LOG (2026-12-01, where the mate sails, who sank the sub, hard with a mate; and the duel's `by`): 6 mutants, ALL 6 RED:
+//   - the mate picker ignored;
+//   - the replay link without the mate;
+//   - every kill named the lead's;
+//   - no sunk-by line;
+//   - hard without the mate;
+//   - the duel's loss without who sank it (brain/subShipDuel.mjs).
+// SABOTAGE LOG (2026-12-01, section 4 and the duel's fixes): 7 mutants. 6 RED at first:
+//   - the mate's fixes not drawn;
+//   - no tip;
+//   - the summary missing the first stage;
+//   - the attacker flown as the co3 sub;
+//   - normal as the ship the knuckle again;
+//   - the fixes placed at the hearer, not the sub (brain/subShipDuel.mjs).
+// A SHIP SHOWN ITS OWN FIXES was GREEN: the lone player had never pinged, so it had none of its own to be shown. The row now pings 20 times, wants echoes heard,
+// and still no fixes; red. (The first try at that read the last look of every 10 s, and saw no echoes: it now steps a look at a time.)
+// SABOTAGE LOG (2026-12-02, section 5): 4 mutants, all RED:
+//   - follow ignored;
+//   - the daily challenge without the attacker hunt;
+//   - the pair tutorial's mate step always done;
+//   - the attacker hunt against the knuckling sub.
+// SABOTAGE LOG (2026-12-02, section 6): 5 mutants, all RED -- the daily never with a mate; the daily's mate on any mission; the daily's mate not set up; what
+// changed never kept; what changed ignoring the date kept. (And the convoy default the raider again, RED in tools/ship/subShipView-selfcheck.mjs section 8.)
+// SABOTAGE LOG (2026-12-02, sections 7-8): 8 mutants. 6 RED at once: practise doing nothing; the mate never kept; what changed by hand again (2 red); the note
+// uncapped; the bar under the end screen (the section threw at the covered click: counted red); and, in tools/ship/subShipReplay-selfcheck.mjs, the note over
+// the dialogs once the note was long. THE TOUCH BUTTONS UNDER THE NOTE and THE NOTE OVER THE DIALOGS (each one guard off) were GREEN: each is one of two guards
+// that both keep the note off what you press (where it sits, and what draws on top), so either alone changes nothing a player sees. Section 8 now asks the outcome
+// -- every button topmost at its own centre with the note up -- and with BOTH guards off, each is red (2 red, 1 red).
+// SABOTAGE (2026-12-02, section 9): 8 mutants, all RED -- take over from the beginning (no fast-forward); take over still playing the recording; take over
+// without the recorded keys; no take-over button; the scores not grouped (two rows red); the scores sorted by score, not mission; the mate's fix silent; the cue
+// with no mate (the section throws). The take-over row scrubs to 60 s: the recorded game ends near 120 s, and a game already over has nothing to take over.
+// SABOTAGE RE-SWEEP (2026-12-02, sections 1-4 against today's page): 17 mutants, rebuilt from the logs above on the page as it now stands (15 on the page,
+// 2 on brain/subShipDuel.mjs), ALL 17 RED -- the sub's depth step always done; the scores without the daily; the touch buttons for both sides; too small; the
+// hider alone; the hider not the campaign's last; how never stored; the mate ahead moved astern; ?mate= ignored; the mate's kill named the lead's; hard without
+// the mate; the mate's fixes not drawn; no tip; the summary without the first stage; the attacker flown as the co3 sub; the charge's kill without who; the
+// fixes the lead's own.
