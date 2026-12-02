@@ -16,6 +16,10 @@
 // FORECAST, for the record (from exploration seeds 2301-2316, which this does not fly): NOT credited -- against the hunters' screen -0.23 (z -1.78), against the
 //   hedgehog screen +0.72 (z 2.09): about even pooled, each screen favouring a different sub.
 // REGISTERED 2026-12-02, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipScreenRaid-selfcheck.mjs.
+//
+// READ 2026-12-02 (tools/ship/takeSubShipScreenRaid.reading.json): CREDITED, AGAINST THE FORECAST. Attacker less screen raider +0.552, z 3.30: the hunters' screen
+//   z 0.65 (about even, where exploration had it -1.78), the hedgehog screen z 3.65; the freighter's damage 0.484 against 0.215. So the page keeps the attacker
+//   against screens too (it already plays it whenever an escort is named and no sub): nothing in the game changes, and this study has no GAME_CHANGE.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

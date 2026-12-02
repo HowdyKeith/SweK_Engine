@@ -37,6 +37,8 @@ import * as EV from "../../brain/subChargeEvasion.mjs";
 import { makeSub, TRAINED_THETA } from "../../brain/subShipTrainedSub.mjs";
 import { stat, word } from "./takeTurretAudit.mjs";
 
+/** What this study changed in sub-vs-ship3d.html, IF its reading credits fight A (2026-12-02: tools/ship/buildSubShipChanges.mjs collects these into the page's "what changed"). */
+export const GAME_CHANGE = Object.freeze({ fight: "A", date: "2026-11-30", text: "The \"trained\" sub is now the third co-training's: it hides rather than attacks." });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const READING = path.join(HERE, "takeSubShipArmsRace5.reading.json");
 export const CO3_RECORD = path.join(HERE, "..", "..", "brain", "subShipCoTrained3.json");

@@ -126,4 +126,15 @@ THE SIXTH CO-TRAINING (2026-12-02, brain/subShipCoTrained6.json, co6: the fifth'
   -0.652 where the fifth's round-3 ship let it score -0.305. But ships 1 and 2 paid for it against the later subs -- sub 3 scored ABOVE 0 against them (+0.155,
   +0.069) -- and only ship 3 holds every sub below -0.25. Ship 3's worst, from the sub's side, is -0.256 (sub 2); the hard ship's -0.238 (sub 1): about even.
   Held out, not registered.
+
+THE CONVOY SUB (2026-12-02, brain/subShipConvoySub.json; node brain/subShipCoTrain.mjs convoysub): from the attacker, 40 steps, its own score against a freighter with
+  ONE hedgehog escort and against a SCREEN of two (both with the K-gun), the escort at the default and at the hard numbers; seeds 3601-3616. HELD OUT (3701-3748,
+  48 duels a cell), score / the freighter's damage / sunk:
+                    escort, default      escort, hard        screen, default     screen, hard
+    the convoy sub  0.643 / 0.719 / 14   -1.284 / 0.042 / 44   0.190 / 0.490 / 17   -1.351 / 0.021 / 46
+    the attacker    0.484 / 0.689 / 16   -1.235 / 0.057 / 43  -0.012 / 0.413 / 19   -1.414 / 0.016 / 47
+    the raider     -1.084 / 0.109 / 41   -1.370 / 0.026 / 47  -1.189 / 0.016 / 41   -1.385 / 0.042 / 48
+    screen raider  -1.042 / 0.120 / 40   -1.370 / 0.026 / 47  -1.190 / 0.078 / 43   -1.278 / 0.057 / 45
+  IT IMPROVES ON THE ATTACKER where there is anything to win: against the default escort (+0.16) and most against the default screen (+0.20: the freighter's damage
+  0.49 against 0.41). Against the hard escort numbers every sub is sunk in 43-48 duels of 48, and the convoy sub is no better. Held out, not registered.
 ```

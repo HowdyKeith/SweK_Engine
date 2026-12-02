@@ -59,9 +59,11 @@
   #tutor ol { margin:4px 0 0; padding-left:20px; } #tutor li.done { opacity:.55; text-decoration:line-through; } #tutor li.now { font-weight:bold; }
   #scores { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
   #scores table { width:100%; border-collapse:collapse; } #scores td, #scores th { padding:3px 4px; text-align:left; }
-  #news { position:absolute; right:12px; bottom:12px; max-width:min(380px, calc(100vw - 32px)); font-size:13px; }
+  #news { position:absolute; z-index:1; right:12px; bottom:12px; max-width:min(380px, calc(100vw - 32px)); font-size:13px; }
   #captions { position:absolute; left:50%; bottom:120px; transform:translateX(-50%); background:rgba(0,0,0,.7); color:#fff; padding:4px 10px; border-radius:6px; font-size:15px; max-width:calc(100vw - 32px); }
-  #end { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); min-width:min(320px, calc(100vw - 32px)); text-align:center; font-size:15px; padding:16px 18px; }
+  #hud { z-index:3; } #settings, #scores { z-index:4; } #touch { z-index:2; }
+  @media (pointer: coarse) { #news { top:96px; bottom:auto; } }   /* on a touch screen the note goes up top, clear of the touch buttons (2026-12-02) */   /* the dialogs above everything else, the what-changed note below them all */   /* (2026-12-02) the bar above the end screen, so its buttons (scores, settings) stay reachable when the end screen is tall */
+  #end { position:absolute; z-index:2; left:50%; top:45%; transform:translate(-50%,-50%); min-width:min(320px, calc(100vw - 32px)); text-align:center; font-size:15px; padding:16px 18px; }
   #settings { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
   #settings table { width:100%; border-collapse:collapse; } #settings td { padding:3px 4px; } #settings kbd { border:1px solid var(--line); border-radius:4px; padding:0 5px; }
   #end h2 { margin:0 0 8px; font-size:20px; } #end button { margin-top:10px; padding:6px 14px; }
@@ -127,7 +129,8 @@ import { duelModel } from "/brain/subDuel.mjs";
 import { withChargeEvasion, makeWary } from "/brain/subChargeEvasion.mjs";
 import { makeRaider, makeScreenRaider } from "/brain/subConvoyAttack.mjs";
 import { makeCo3Sub, makeHider, makeSub } from "/brain/subShipTrainedSub.mjs";
-import ATTACKER from "/brain/subShipAttacker.json" with { type: "json" };   // the attacker (2026-12-01): brain/subShipAttacker.json's numbers   // 2026-11-30: the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A)
+import ATTACKER from "/brain/subShipAttacker.json" with { type: "json" };
+import CHANGES_JSON from "/brain/subShipChanges.json" with { type: "json" };   // what changed (2026-12-02)   // the attacker (2026-12-01): brain/subShipAttacker.json's numbers   // 2026-11-30: the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A)
 import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
 import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
 import { createShipModels } from "/render/shipModels3d.mjs";
@@ -349,7 +352,7 @@ function campaignSummary() { const rows = CAMPAIGN.map((name) => { const m = MIS
 function showEnd(r) {
     const won = state.you === "sub" ? r.winner === "sub" : r.subFate === "sunk", lost = state.you === "sub" ? r.subFate === "sunk" : r.winner === "sub";
     const verdict = state.you === "both" ? (r.winner === "sub" ? "The sub wins" : r.subFate === "sunk" ? "The ship wins" : "Neither side sunk") : won ? "You win" : lost ? "You are sunk" : "Neither side sunk", sc = scoreOf(r, state.you === "both" ? "sub" : state.you, state.cls);
-    $("end").innerHTML = `<h2>${verdict}</h2><div>${(r.ticks * D.DT).toFixed(0)} s &nbsp; score <b id="endScore">${sc.toFixed(2)}</b></div><div>ship ${r.shipHp.toFixed(0)} hp left, sub ${r.subHp.toFixed(0)} hp left</div><div>${r.fired} torpedoes, ${r.dropped} charges, ${r.salvos || 0} hedgehog salvos</div><button id="again">Play again (seed ${state.seed % 8 + 1})</button>`;
+    $("end").innerHTML = `<h2>${verdict}</h2><div>${(r.ticks * D.DT).toFixed(0)} s &nbsp; score <b id="endScore">${sc.toFixed(2)}</b></div><div>ship ${r.shipHp.toFixed(0)} hp left, sub ${r.subHp.toFixed(0)} hp left</div><div>${r.fired} torpedoes, ${r.dropped} charges, ${r.salvos || 0} hedgehog salvos</div><button id="again">Play again (seed ${state.seed % 8 + 1})</button><div style="margin-top:6px"><button id="practice">Practise against this opponent</button></div>`;
     const m = MISSIONS[state.mission]; let extra = "";
     const killer = sunkBy(r.events || run.events); if (killer) extra += `<div id="sunkBy">the sub was sunk by <b>${killer}</b></div>`;
     if (m.goal) { const done = m.goal(r); $("end").dataset.mission = done ? "done" : "failed"; extra += `<div>mission: <b>${done ? "accomplished" : "failed"}</b> (${m.text})</div>`; } else delete $("end").dataset.mission;
@@ -365,6 +368,8 @@ function showEnd(r) {
         state.replayUrl = `${location.origin}${location.pathname}#${h}`; $("share").hidden = false; }
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
+    // (2026-12-02) PRACTISE: the same opponent and settings, as free play on the next seed -- out of the campaign or the daily challenge, scored as free play
+    $("practice").onclick = () => { state.campaignStage = undefined; state.daily = undefined; state.mission = "free"; $("mission").value = "free"; state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); showBest(); };
 }
 // ---- THE SONAR: what the player's side knows, and nothing it does not -- contacts as bearing lines (longer when louder), echoes as fixes at their range, pings heard ----
 const SONAR_RANGE = 600;
@@ -391,7 +396,7 @@ function soundTo(tick) {
 }
 function bestKey() { return state.daily ? `subShip.best.daily.${state.daily}` : `subShip.best.${state.mission}.${state.you}.${state.diff}`; }
 function readBest() { try { const v = localStorage.getItem(bestKey()); return v === null ? null : Number(v); } catch { return null; } }
-function writeBest(v, how) { try { localStorage.setItem(bestKey(), String(v)); if (how) localStorage.setItem(bestKey().replace("subShip.best.", "subShip.how."), how); } catch { /* no storage here: the best is not kept */ } }
+function writeBest(v, how) { try { localStorage.setItem(bestKey(), String(v)); if (how) localStorage.setItem(bestKey().replace("subShip.best.", "subShip.how."), how); const mk = bestKey().replace("subShip.best.", "subShip.mate."); if (state.escort === "pair") localStorage.setItem(mk, state.mate); else localStorage.removeItem(mk); } catch { /* no storage here: the best is not kept */ } }
 /** How a game went, in a few words, for the scores list (2026-12-01). Pure. */
 function howOf(r, you, cls = state.cls) { const t = Math.round(r.ticks * D.DT); return you === "sub" ? (r.winner === "sub" ? `sank the ${cls} at ${t} s` : r.subFate === "sunk" ? `sunk at ${t} s` : `afloat at the end, ship ${Math.round(r.shipHp)} hp left`) : r.subFate === "sunk" ? `sank the sub at ${t} s` : r.winner === "sub" ? `lost at ${t} s` : `the sub got away, ${Math.round(r.subHp)} hp left`; }
 // ---- THE TUTORIAL (2026-11-30): as the sub against a zigzagging freighter, one step at a time -- each ticked off when the player's own looks show it done (the
@@ -439,14 +444,14 @@ function drawTutor() {
 // ---- THE SCORES (2026-11-30): every best this browser keeps, by mission, side and difficulty (and each day's challenge), and how far the campaign has got ----
 function bestList() {
     const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith("subShip.best.")) continue; const v = Number(localStorage.getItem(k)), parts = k.slice(13).split(".");
-        const how = localStorage.getItem(k.replace("subShip.best.", "subShip.how.")) || "";
-        out.push(parts[0] === "daily" ? { mission: `today's challenge, ${parts.slice(1).join(".")}`, you: "", diff: "", score: v, key: k, how } : { mission: (MISSIONS[parts[0]] || { label: parts[0] }).label, you: parts[1] || "", diff: parts[2] || "", score: v, key: k, how }); } } catch { /* no storage: nothing kept */ }
+        const how = localStorage.getItem(k.replace("subShip.best.", "subShip.how.")) || "", mate = localStorage.getItem(k.replace("subShip.best.", "subShip.mate.")) || "";
+        out.push(parts[0] === "daily" ? { mission: `today's challenge, ${parts.slice(1).join(".")}`, you: "", diff: "", score: v, key: k, how, mate } : { mission: (MISSIONS[parts[0]] || { label: parts[0] }).label, you: parts[1] || "", diff: parts[2] || "", score: v, key: k, how, mate }); } } catch { /* no storage: nothing kept */ }
     return out.sort((a, b) => a.mission.localeCompare(b.mission) || a.you.localeCompare(b.you) || a.diff.localeCompare(b.diff));
 }
 function drawScores() {
     const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
-        ${L.length ? `<table><tr><th>mission</th><th>as</th><th>difficulty</th><th>best</th><th>how</th></tr>${L.map((x) => `<tr><td>${x.mission}</td><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
+        ${L.length ? `<table><tr><th>mission</th><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x) => `<tr><td>${x.mission}</td><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
         <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
     $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
@@ -480,16 +485,13 @@ function startCampaign() {
     if (m.set) for (const [kk, v] of Object.entries(m.set)) { state[kk] = v; if ($(kk)) $(kk).value = String(v); }
     state.mission = name; $("mission").value = "campaign"; runDuel(); showBest();
 }
-// WHAT CHANGED (2026-12-02): when a registered study changes the AI the player meets, a line here; the newest shown once in a corner until dismissed (kept in this
+// WHAT CHANGED (2026-12-02): when a registered study changes the AI the player meets, a line in brain/subShipChanges.json (each study's GAME_CHANGE, taken when its reading credits it); the newest shown once in a corner until dismissed (kept in this
 // browser as the date last seen). Each names its study.
-const CHANGES = Object.freeze([
-    { date: "2026-11-30", text: "Hard, as the sub: the hedgehog ship now throws the K-gun too.", study: "tools/ship/takeSubShipKgun.mjs" },
-    { date: "2026-12-01", text: "Hard, as the sub: the hedgehog ship now comes with a mate.", study: "tools/ship/takeSubShipPair.mjs" },
-    { date: "2026-12-01", text: "Normal, as the ship: you now meet the attacker, which is sunk less than the knuckling sub.", study: "tools/ship/takeSubShipAttacker.mjs" },
-    { date: "2026-12-02", text: "A convoy with no sub picked: the attacker raids it now, not the raider -- it did the freighter about four times the damage.", study: "tools/ship/takeSubShipConvoyAttacker.mjs" }]);
+const CHANGES = Object.freeze(CHANGES_JSON.map((c) => Object.freeze(c)));   // (2026-12-02) from the studies' readings: brain/subShipChanges.json, built by tools/ship/buildSubShipChanges.mjs
 function showNews() { let seen = ""; try { seen = localStorage.getItem("subShip.seenNews") || ""; } catch { /* none kept */ } const fresh = CHANGES.filter((c) => c.date > seen), el = $("news");
     if (!fresh.length) { el.hidden = true; return; } const newest = fresh.at(-1).date; el.hidden = false; el.dataset.count = String(fresh.length);
-    el.innerHTML = `<b>What changed</b><ul style="margin:4px 0;padding-left:18px">${fresh.map((c) => `<li>${c.date}: ${c.text}</li>`).join("")}</ul><button id="newsOk">got it</button>`;
+    const shown = fresh.slice(-3);   // the three newest at most; the rest named as a count
+    el.innerHTML = `<b>What changed</b><ul style="margin:4px 0;padding-left:18px">${shown.map((c) => `<li>${c.date}: ${c.text}</li>`).join("")}</ul>${fresh.length > shown.length ? `<div>and ${fresh.length - shown.length} earlier</div>` : ""}<button id="newsOk">got it</button>`;
     $("newsOk").onclick = () => { try { localStorage.setItem("subShip.seenNews", newest); } catch { /* not kept */ } el.hidden = true; }; }
 /** HARD, AS THE SUB, AGAINST THE HEDGEHOG (2026-12-01, tools/ship/takeSubShipPair.mjs, credited z 7.78): the hard ship comes WITH A MATE -- a hedgehog corvette with the
  *  K-gun 250 m astern and abeam -- where no escort is named. */

@@ -14,6 +14,9 @@
 // FORECAST, for the record (from exploration seeds 2301-2316, which this does not fly): NOT credited -- about even overall, but the screen raider -0.46 (z -2.83) and
 //   the attacker -0.18 (z -1.60) against gains on the sixth co-training's subs (sub 1 +0.14, sub 3 +0.11).
 // REGISTERED 2026-12-02, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipRound6Ship-selfcheck.mjs.
+//
+// READ 2026-12-02 (tools/ship/takeSubShipRound6Ship.reading.json): NOT CREDITED, as forecast. Round 6 less hard -0.045, z -1.52. It gains on the sixth co-training's
+//   round-3 sub (z 2.70) and the hider (z 1.30), and loses on the screen raider (z -4.05), the trained sub (z -2.06) and the attacker (z -1.97). The hard ship stays.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

@@ -31,6 +31,8 @@ import * as CA from "../../brain/subConvoyAttack.mjs";
 import { makeSub } from "../../brain/subShipTrainedSub.mjs";
 import { stat, word } from "./takeTurretAudit.mjs";
 
+/** What this study changed in sub-vs-ship3d.html, IF its reading credits it (2026-12-02: tools/ship/buildSubShipChanges.mjs collects these into the page's "what changed"). */
+export const GAME_CHANGE = Object.freeze({ fight: null, date: "2026-12-02", text: "A convoy with no sub picked: the attacker raids it now, not the raider -- it did the freighter about four times the damage." });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const READING = path.join(HERE, "takeSubShipConvoyAttacker.reading.json");
 export const ATTACKER_RECORD = path.join(HERE, "..", "..", "brain", "subShipAttacker.json");

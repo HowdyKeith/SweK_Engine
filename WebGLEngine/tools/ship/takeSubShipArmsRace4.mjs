@@ -38,6 +38,8 @@ import * as EV from "../../brain/subChargeEvasion.mjs";
 import { makeSub } from "../../brain/subShipTrainedSub.mjs";
 import { stat, word } from "./takeTurretAudit.mjs";
 
+/** What this study changed in sub-vs-ship3d.html, IF its reading credits fight A (2026-12-02: tools/ship/buildSubShipChanges.mjs collects these into the page's "what changed"). */
+export const GAME_CHANGE = Object.freeze({ fight: "A", date: "2026-11-30", text: "Hard, as the sub: the hedgehog ship flies the second co-training's round-4 numbers, pinging every 2 s." });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const READING = path.join(HERE, "takeSubShipArmsRace4.reading.json");
 export const CO2_RECORD = path.join(HERE, "..", "..", "brain", "subShipCoTrained2.json"), CO1_RECORD = path.join(HERE, "..", "..", "brain", "subShipCoTrained.json");

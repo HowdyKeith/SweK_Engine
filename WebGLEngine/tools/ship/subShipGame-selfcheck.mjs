@@ -10,6 +10,7 @@
 //   4  YOUR MATE'S FIXES ON YOUR SONAR, THE PAIR MISSION'S TIP, THE CAMPAIGN'S SUMMARY   (2026-12-01)
 //   5  FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL   (2026-12-02)
 //   6  THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY   (2026-12-02)
+//   7  PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS   (2026-12-02)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -236,6 +237,30 @@ await section(async () => {
         return { looks: L.length, drawn: L.map(([, o]) => { const t = o.t + 0.25; h.at(t); h.drawSonar(); const sh = h.obsAt(t); return [Number(document.getElementById("sonar").dataset.mateMarks), sh && sh.mateFixes ? sh.mateFixes.length : 0]; }) }; });
     await R.pg.close();
     ok("!! YOUR MATE'S FIXES IN A REPLAY: the looks that carried them are kept, and scrubbed to one, the sonar draws its fixes, one ring each", rp.looks > 0 && rp.drawn.every(([a, b]) => a === b) && rp.drawn.some(([, b]) => b > 0) && R.errs.length === 0, JSON.stringify(rp));
+});
+console.log("7. PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // practise: from a campaign stage's end, the same opponent and settings as free play on the next seed, a new live game
+    const P = await newPage(`${base}?pause=1`);
+    const pr = await P.pg.evaluate(() => { localStorage.setItem("subShip.campaign", "4"); const h = window.__subShip; h.startCampaign(); const before = { sub: h.state.sub, helm: h.state.helm, escort: h.state.escort, you: h.state.you, cls: h.state.cls, seed: h.state.seed, mission: h.state.mission }; h.advance(500);
+        const btn = document.getElementById("practice"); if (!btn) return { before, btn: false }; btn.click(); const s = h.state; localStorage.clear(); return { before, btn: true, after: { sub: s.sub, helm: s.helm, escort: s.escort, you: s.you, cls: s.cls, seed: s.seed, mission: s.mission, stage: s.campaignStage }, live: !!h.live && !h.live.d.done, endHidden: document.getElementById("end").hidden }; });
+    await P.pg.close();
+    const same = pr.btn && ["sub", "helm", "escort", "you", "cls"].every((k) => pr.after[k] === pr.before[k]);
+    ok("!! PRACTISE AGAINST THIS OPPONENT: the end screen's button starts free play with the same opponent and settings on the next seed -- out of the campaign -- a new live game",
+        same && pr.after.mission === "free" && pr.after.stage === undefined && pr.after.seed === pr.before.seed % 8 + 1 && pr.before.mission === "hunt" && pr.live && pr.endHidden && P.errs.length === 0, JSON.stringify(pr));
+    // the mate in the scores: a best won with a mate keeps its place and the list shows it; a best won alone shows none
+    const M = await newPage(`${base}?mission=huntHider&mate=ahead&seed=3&pause=1`);
+    const ms = await M.pg.evaluate(() => { localStorage.clear(); const h = window.__subShip; h.advance(500); const key = h.bestKey(), mate = localStorage.getItem(key.replace("subShip.best.", "subShip.mate.")); const row = h.bestList().find((x) => x.key === key);
+        document.getElementById("scoresBtn").click(); const text = document.getElementById("scores").textContent; localStorage.clear(); return { mate, rowMate: row && row.mate, header: /mate/.test(text) }; });
+    await M.pg.close();
+    const S2 = await newPage(`${base}?mission=hunt&seed=2&pause=1`), solo = await S2.pg.evaluate(() => { localStorage.clear(); const h = window.__subShip; h.advance(500); const row = h.bestList().find((x) => x.key === h.bestKey()); localStorage.clear(); return row ? row.mate : "no row"; }); await S2.pg.close();
+    ok("!! THE MATE IN THE SCORES: a best won with a mate keeps where it sailed (ahead) and the list shows it in its own column; a best won alone has none", ms.mate === "ahead" && ms.rowMate === "ahead" && ms.header && solo === "" && M.errs.length + S2.errs.length === 0, JSON.stringify({ ms, solo }));
+    // what changed, from the readings: the page's list IS brain/subShipChanges.json, and that file is the builder's (tools/ship/buildSubShipChanges-selfcheck.mjs holds that)
+    const W = await newPage(`${base}?pause=1`), pageList = await W.pg.evaluate(() => JSON.stringify(window.__subShip.CHANGES));
+    const capped = await W.pg.evaluate(() => { localStorage.removeItem("subShip.seenNews"); window.__subShip.showNews(); const el = document.getElementById("news"); return { items: el.querySelectorAll("li").length, more: /and \d+ earlier/.test(el.textContent) }; }); await W.pg.close();
+    const fileList = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipChanges.json"), "utf8")));
+    ok("!! WHAT CHANGED COMES FROM THE STUDIES' READINGS: the page's list is brain/subShipChanges.json, every entry naming the study whose credited reading made it; the note shows the three newest and counts the rest", pageList === fileList && JSON.parse(pageList).length >= 6 && capped.items === 3 && capped.more && W.errs.length === 0, `${JSON.parse(pageList).length} changes; the note shows ${capped.items}, the rest counted`);
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
