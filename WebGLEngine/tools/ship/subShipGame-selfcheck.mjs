@@ -8,6 +8,7 @@
 //   2  THE PAIR AGAINST THE HIDER, THE SHIP'S TUTORIAL, HOW A BEST WAS WON, A PHONE'S SCREEN   (was 18)
 //   3  WHERE THE MATE SAILS, AND WHO SANK THE SUB, HARD WITH A MATE   (was 19)
 //   4  YOUR MATE'S FIXES ON YOUR SONAR, THE PAIR MISSION'S TIP, THE CAMPAIGN'S SUMMARY   (2026-12-01)
+//   5  FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL   (2026-12-02)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -178,6 +179,35 @@ await section(async () => {
     await C.pg.evaluate(() => localStorage.clear()); await C.pg.close();
     ok("!! THE CAMPAIGN'S SUMMARY: the last stage is the pair's; the summary lists all seven stages in order, as whom, and each best kept (a dash where none)",
         sum.stage === 6 && sum.mission === "huntHider" && won.length === 7 && won[0][0] === "sink the freighter" && won[0][2] === "0.90" && won[6][0] === "hunt the hider, as a pair" && won[6][1] === "ship" && won[6][2] === "1.25" && won[1][2] === "-" && C.errs.length === 0, JSON.stringify(won));
+});
+console.log("5. FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // follow: the orbit camera looks at the middle of the sub and YOUR ship, or the sub and your MATE's; the game is not restarted by the pick
+    const F = await newPage(`${base}?mission=huntHider&seed=3&pause=1`);
+    const cam = await F.pg.evaluate(() => { const h = window.__subShip; h.advance(60); const tick = h.live.d.tick, row = h.advance(0), look = () => { const d = new h.camera.position.constructor(); h.camera.getWorldDirection(d); return d; };
+        const mid = (s) => ({ x: (row.sub.x + s.x) / 2, z: (row.sub.y + s.y) / 2 }), toward = (m) => { const p = h.camera.position, d = look(), dx = m.x - p.x, dz = m.z - p.z, n = Math.hypot(dx, dz); return (dx * d.x + dz * d.z) / (n * Math.hypot(d.x, d.z)); };
+        const you = toward(mid(row.ship)); const sel = document.getElementById("follow"); sel.value = "mate"; sel.dispatchEvent(new Event("change")); h.advance(0); const mate = toward(mid(row.ships[1])), youAfter = toward(mid(row.ship));
+        return { you, mate, youAfter, sameGame: h.live.d.tick === tick, follow: h.state.follow }; });
+    await F.pg.close();
+    ok("!! FOLLOW YOUR MATE: the orbit camera looks at the middle of the sub and your ship, and, picked, at the middle of the sub and your mate; the game goes on (not restarted)",
+        cam.you > 0.999 && cam.mate > 0.999 && cam.youAfter < cam.mate && cam.sameGame && cam.follow === "mate" && F.errs.length === 0, JSON.stringify(cam));
+    // hunt the attacker: you the ship against it; and the daily challenge has it among its missions (a day that gives it)
+    const H = await newPage(`${base}?mission=huntAttacker&pause=1`);
+    const ha = await H.pg.evaluate(() => { const h = window.__subShip; let day = null; for (let i = 0; i < 400 && !day; i++) { const d = `2027-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}-${i}`; if (h.dailyOf(d).mission === "huntAttacker") day = d; }
+        return { you: h.state.you, sub: h.state.sub, daily: h.DAILY.slice(), day, campaign: h.CAMPAIGN.includes("huntAttacker") }; });
+    await H.pg.close();
+    ok("!! HUNT THE ATTACKER: you the ship against the attacker; the daily challenge's missions are the campaign's and this one (some day gives it), and the campaign does not have it",
+        ha.you === "ship" && ha.sub === "attacker" && ha.daily.at(-1) === "huntAttacker" && ha.daily.length === 8 && !!ha.day && !ha.campaign && H.errs.length === 0, JSON.stringify(ha));
+    // the pair's tutorial: turn, ping, your mate's fixes seen, an attack -- in order, each by its own key or by what the sonar showed
+    const T = await newPage(`${base}?mission=tutorialPair&seed=2&pause=1`), now = () => T.pg.evaluate(() => document.getElementById("tutor").dataset.now), seen = [await now()];
+    await T.pg.keyboard.down("a"); await T.pg.evaluate(() => window.__subShip.advance(1)); await T.pg.keyboard.up("a"); seen.push(await now());
+    await T.pg.keyboard.press("p"); await T.pg.evaluate(() => window.__subShip.advance(1)); seen.push(await now());
+    const sawAt = await T.pg.evaluate(() => { const h = window.__subShip; for (let k = 0; k < 400; k++) { h.advance(1); if (document.getElementById("tutor").dataset.now !== "mate") return { t: h.live.obs && h.live.obs.t, mate: !!(h.live.looks && h.live.looks.length) }; } return null; });
+    seen.push(await now()); await T.pg.keyboard.press(" "); await T.pg.evaluate(() => window.__subShip.advance(9)); seen.push(await now());
+    const tset = await T.pg.evaluate(() => ({ escort: window.__subShip.state.escort, title: document.getElementById("tutor").textContent.slice(0, 40) })); await T.pg.close();
+    ok("!! THE PAIR'S TUTORIAL: you and your mate against the plain sub; turn, ping, your mate's fixes on your sonar (ticked when a look first carries them), an attack, each in order; the last the sub sunk",
+        tset.escort === "pair" && /as a pair/.test(tset.title) && JSON.stringify(seen) === JSON.stringify(["turn", "ping", "mate", "attack", "sink"]) && !!sawAt && sawAt.mate && T.errs.length === 0, JSON.stringify({ seen, sawAt }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

@@ -15,6 +15,10 @@
 // FORECAST, for the record (from the training's own held-out seeds 3301-3348, which this does not fly): credited -- +0.123, z 3.08; every sub's lead above 0 (the co3
 //   sub +0.240, the hider +0.161, the wary sub +0.128, the screen raider +0.103, the trained sub +0.056, the attacker +0.049), though no single sub's z reached 2.2.
 // REGISTERED 2026-12-02, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMate-selfcheck.mjs.
+//
+// READ 2026-12-02 (tools/ship/takeSubShipMate.reading.json): NOT CREDITED. Trained less default +0.052, z 0.89 (CANNOT BE TOLD). By sub: the wary sub z 1.70, the
+//   hider z 1.19, the co3 sub z 0.62, the attacker z -0.07, the screen raider z -0.82, the trained sub z -2.03 (the trained mate the WORSE against it). The training's
+//   own held-out seeds (+0.123, z 3.08) did not carry over to fresh ones. The game's mate stays the default.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

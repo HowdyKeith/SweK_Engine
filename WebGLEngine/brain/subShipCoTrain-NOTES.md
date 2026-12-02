@@ -94,4 +94,22 @@ THE FIFTH CO-TRAINING (2026-12-01, brain/subShipCoTrained5.json, co5: pooled, 3 
   ships answered the later subs -- round 3's holds sub 3 to -0.44, against the hard ship's -0.17 -- but did it by FORGETTING the attacker: each later ship lets the
   attacker score more (-0.985, -0.736, -0.420, -0.305). So no ship here is best against every sub; the hard ship is still the best against the attacker it was
   trained beside. Held out, not registered.
+
+  REGISTERED (tools/ship/takeSubShipMate.mjs, 2026-12-02): the trained mate over the default NOT CREDITED on fresh seeds (+0.052, z 0.89; the trained sub z -2.03).
+
+THE MATE, WIDER (2026-12-02, brain/subShipMateWide.json; node brain/subShipCoTrain.mjs mate --wide): from the first trained mate, allowed out to 800 m abeam on either
+  side and 600 m ahead or astern, 40 steps on the same seeds. It came back IN, not out: 142 m astern, 368 m abeam on the sub's side, pinging every 5.2 s. HELD OUT
+  (3301-3348): over the default +0.146, z 3.39; over the first trained mate +0.023, z 0.58. So the first mate's 400 m was not a fence it was pushing on. Held out,
+  not registered (and the first mate's own study was not credited).
+
+THE SHIP THAT DOES NOT FORGET (2026-12-02, brain/subShipPoolShip.json; node brain/subShipCoTrain.mjs poolship): one ship trained against ALL FOUR of the fifth
+  co-training's subs at once (alone and as a pair), 30 steps from the hard ship, seeds 3001-3016. HELD OUT (3101-3148), the value to each ship against each sub:
+                  co5 sub 0  co5 sub 1  co5 sub 2  co5 sub 3   worst
+    pooled          0.765      0.299      0.488      0.490     0.299
+    hard            0.964      0.318      0.269      0.279     0.269
+    co5 ship 1      0.776      0.329      0.230      0.258     0.230
+    co5 ship 2      0.451      0.234      0.305      0.414     0.234
+    co5 ship 3      0.347      0.252      0.322      0.441     0.252
+  ITS WORST IS THE BEST OF THE FIVE (0.299): it gives back some of the hard ship's edge against the attacker (sub 0: 0.765 against 0.964) and takes far more off the
+  later subs (subs 2 and 3: 0.49 against 0.27-0.28). Held out, not registered: a candidate for the hard ship, if a study credits it.
 ```

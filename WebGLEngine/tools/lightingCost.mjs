@@ -47,12 +47,14 @@ export const CONFIGS = Object.freeze([
     { id: "flight.fog", page: "flight-gpu.html", query: "&lights=1&fog=1&shafts=0&fogres=full", backend: "webgpu", base: "flight.lit", feature: "its haze (16 steps)" },
     { id: "flight.shafts", page: "flight-gpu.html", query: "&lights=1&fog=1&glow=0&fogres=full", backend: "webgpu", base: "flight.fog", feature: "the sun's shafts between the ships" },
     { id: "flight.glow", page: "flight-gpu.html", query: "&lights=1&fog=1&fogres=full", backend: "webgpu", base: "flight.shafts", feature: "the flashes and shots glowing in the haze (up to 16 lights a step)" },
+    { id: "flight.half", page: "flight-gpu.html", query: "&lights=1&fog=1&fogres=half", backend: "webgpu", base: "flight.glow", feature: "the same haze at HALF resolution (2026-12-02; x base under 1: the saving)" },
     { id: "sea.plain", page: "ocean-default.html", query: "", backend: "webgl2", base: null, feature: "the physics sea as it always was (one pass, no engine lighting)" },
     { id: "sea.lit", page: "ocean-default.html", query: "&lights=1", backend: "webgl2", base: "sea.plain", feature: "the sea lit: buoy lamps, three searchlights, sun cascades" },
     { id: "sea.fog", page: "ocean-default.html", query: "&lights=1&fog=1&shafts=0&fogres=full", backend: "webgl2", base: "sea.lit", feature: "sea-level haze (48 steps)" },
     { id: "sea.shafts", page: "ocean-default.html", query: "&lights=1&fog=1&beams=0&glow=0&fogres=full", backend: "webgl2", base: "sea.fog", feature: "the sun's shafts in it" },
     { id: "sea.beams", page: "ocean-default.html", query: "&lights=1&fog=1&glow=0&fogres=full", backend: "webgl2", base: "sea.shafts", feature: "the three searchlights' beams" },
     { id: "sea.glow", page: "ocean-default.html", query: "&lights=1&fog=1&fogres=full", backend: "webgl2", base: "sea.beams", feature: "the five lamps' halos" },
+    { id: "sea.half", page: "ocean-default.html", query: "&lights=1&fog=1&fogres=half", backend: "webgl2", base: "sea.glow", feature: "the same haze at HALF resolution (2026-12-02; x base under 1: the saving)" },
 ]);
 export const STATE_VAR = Object.freeze({ "lights-demo.html": "__lights", "lights-gpu.html": "__lightsGpu", "flight-gpu.html": "__flightLights", "ocean-default.html": "__ocean" });
 export const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|warp|software/i;

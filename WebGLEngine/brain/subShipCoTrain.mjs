@@ -19,7 +19,8 @@
 //   node brain/subShipCoTrain.mjs attack [--start co3|trained] [--weight 1] [--sunk-penalty 0] [--ships game|co4]   a sub trained with its damage to the ship counted
 //                                                             beside its score (and, with a penalty, being sunk counted against it)
 //   node brain/subShipCoTrain.mjs co5 [--rounds 3]            pooled, ALONE and as a PAIR, from the attacker and the hard ship (2026-12-01)
-//   node brain/subShipCoTrain.mjs mate [--iterations 40]      the mate of a pair trained, the lead the hard ship (2026-12-01)
+//   node brain/subShipCoTrain.mjs mate [--iterations 40] [--wide]   the mate of a pair trained, the lead the hard ship (2026-12-01; --wide: out to 800 m either side)
+//   node brain/subShipCoTrain.mjs poolship [--iterations 30]  one ship against every sub of the fifth co-training at once (2026-12-02)
 //   node brain/subShipCoTrain.mjs co2 [--rounds 4]   the same with 32 training seeds and 48 held out, each side trained against every earlier one of the other's
 // Pure but for the command line. Not a registered study.
 //
@@ -131,9 +132,12 @@ export const MATE_BOUNDS = Object.freeze({ ahead: [-400, 400], abeam: [50, 400],
 export const MATE_DEFAULT = Object.freeze({ ahead: PAIR_MATE_STATION[0], abeam: PAIR_MATE_STATION[1], ...SHIP_DEFAULT });
 export const MATE_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3201 + i)), MATE_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3301 + i));
 /** A mate's numbers as the duel's `mate`: { station, opts }. */
-export const mateOf = (m) => ({ station: [clamp(m.ahead, ...MATE_BOUNDS.ahead), clamp(m.abeam, ...MATE_BOUNDS.abeam)], opts: Object.fromEntries(SHIP_NAMES.map((k) => [k, clamp(Number.isFinite(m[k]) ? m[k] : SHIP_DEFAULT[k], ...SHIP_BOUNDS[k])])) });
+// (2026-12-02, "retrain the mate with a wider range": it ended at 400 m abeam, the edge) the wide bounds -- out to 800 m abeam, on EITHER side of the lane (negative: the
+// far side from the sub), 600 m ahead or astern
+export const MATE_BOUNDS_WIDE = Object.freeze({ ahead: [-600, 600], abeam: [-800, 800], ...SHIP_BOUNDS });
+export const mateOf = (m, B = MATE_BOUNDS) => ({ station: [clamp(m.ahead, ...B.ahead), clamp(m.abeam, ...B.abeam)], opts: Object.fromEntries(SHIP_NAMES.map((k) => [k, clamp(Number.isFinite(m[k]) ? m[k] : SHIP_DEFAULT[k], ...SHIP_BOUNDS[k])])) });
 /** The pair's value with mate `m`, the lead `lead`, against `subs` (name -> maker), `seeds`. */
-export function mateFitness(m, seeds, subs, lead) { let s = 0, n = 0; const mate = mateOf(m); for (const mk of Object.values(subs)) for (const seed of seeds) { s += duelOf(mk, lead, "pair", seed, { mate }).ship; n++; } return s / n; }
+export function mateFitness(m, seeds, subs, lead, B = MATE_BOUNDS) { let s = 0, n = 0; const mate = mateOf(m, B); for (const mk of Object.values(subs)) for (const seed of seeds) { s += duelOf(mk, lead, "pair", seed, { mate }).ship; n++; } return s / n; }
 
 if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.test(process.argv[1] || "")) {
     const rest = process.argv.slice(2), mode = rest[0], opt = (k, d) => { const i = rest.indexOf("--" + k); return i >= 0 ? rest[i + 1] : d; }, out = opt("out", null), fs = await import("node:fs");
@@ -154,12 +158,26 @@ if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.tes
     } else if (mode === "mate") {
         const { CO3_THETA, HIDER_THETA } = await import("./subShipTrainedSub.mjs"), A = JSON.parse(fs.readFileSync(new URL("./subShipAttacker.json", import.meta.url), "utf8")), lead = { ...HELM.HEDGEHOG_CREDITED, kgun: true }, iterations = Number(opt("iterations", 40));
         const subs = { hider: () => makeSub(HIDER_THETA), co3: () => makeSub(CO3_THETA), trained: () => makeSub(TRAINED_THETA), "screen raider": SUBS["screen raider"], wary: SUBS.wary, attacker: () => makeSub(A.theta) };
-        console.log(`[subShipCoTrain mate] the mate's numbers (where it sails and its hunter's six), ${iterations} steps, the lead the hard ship, against ${Object.keys(subs).join(", ")}, seeds ${MATE_TRAIN[0]}-${MATE_TRAIN.at(-1)}`);
-        const r = es({ bounds: MATE_BOUNDS, names: MATE_NAMES, start: MATE_DEFAULT, fit: (m) => mateFitness(m, MATE_TRAIN, subs, lead), iterations, seed: 501, log: (m) => console.log(m) }), theta = Object.fromEntries(MATE_NAMES.map((k) => [k, r.theta[k]]));
-        const rows = []; for (const [name, mk] of Object.entries(subs)) for (const seed of MATE_HOLDOUT) rows.push({ sub: name, seed, def: duelOf(mk, lead, "pair", seed, { mate: mateOf(MATE_DEFAULT) }).ship, trained: duelOf(mk, lead, "pair", seed, { mate: mateOf(theta) }).ship });
+        const wide = rest.includes("--wide"), B = wide ? MATE_BOUNDS_WIDE : MATE_BOUNDS, first = wide ? JSON.parse(fs.readFileSync(new URL("./subShipMateTrained.json", import.meta.url), "utf8")).theta : null;
+        console.log(`[subShipCoTrain mate${wide ? " --wide" : ""}] the mate's numbers (where it sails and its hunter's six), ${iterations} steps, the lead the hard ship, against ${Object.keys(subs).join(", ")}, seeds ${MATE_TRAIN[0]}-${MATE_TRAIN.at(-1)}${wide ? ", out to 800 m abeam either side" : ""}`);
+        const r = es({ bounds: B, names: MATE_NAMES, start: wide ? first : MATE_DEFAULT, fit: (m) => mateFitness(m, MATE_TRAIN, subs, lead, B), iterations, seed: wide ? 502 : 501, log: (m) => console.log(m) }), theta = Object.fromEntries(MATE_NAMES.map((k) => [k, r.theta[k]]));
+        const rows = []; for (const [name, mk] of Object.entries(subs)) for (const seed of MATE_HOLDOUT) rows.push({ sub: name, seed, def: duelOf(mk, lead, "pair", seed, { mate: mateOf(MATE_DEFAULT) }).ship, trained: duelOf(mk, lead, "pair", seed, { mate: mateOf(theta, B) }).ship, ...(wide ? { first: duelOf(mk, lead, "pair", seed, { mate: mateOf(first) }).ship } : {}) });
         const lead_ = paired(rows.map((x) => x.def), rows.map((x) => x.trained)), by = Object.fromEntries(Object.keys(subs).map((k) => [k, paired(rows.filter((x) => x.sub === k).map((x) => x.def), rows.filter((x) => x.sub === k).map((x) => x.trained))]));
         console.log(`HELD OUT (${MATE_HOLDOUT[0]}-${MATE_HOLDOUT.at(-1)}): the trained mate less the default ${lead_.mean.toFixed(3)} (z ${lead_.z.toFixed(2)}); ${Object.entries(by).map(([k, v]) => `${k} ${v.mean.toFixed(3)} (z ${v.z.toFixed(2)})`).join(", ")}`); console.log(`  the mate: ${JSON.stringify(theta)}`);
-        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs mate", iterations, train: [MATE_TRAIN[0], MATE_TRAIN.at(-1)], holdout: [MATE_HOLDOUT[0], MATE_HOLDOUT.at(-1)], subs: Object.keys(subs), theta, fitness: r.fitness, history: r.history, held: { lead: lead_, by } }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+        const overFirst = wide ? paired(rows.map((x) => x.first), rows.map((x) => x.trained)) : null; if (wide) console.log(`  the wide mate less the first trained mate ${overFirst.mean.toFixed(3)} (z ${overFirst.z.toFixed(2)})`);
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: `brain/subShipCoTrain.mjs mate${wide ? " --wide" : ""}`, iterations, ...(wide ? { bounds: "wide", overFirst } : {}), train: [MATE_TRAIN[0], MATE_TRAIN.at(-1)], holdout: [MATE_HOLDOUT[0], MATE_HOLDOUT.at(-1)], subs: Object.keys(subs), theta, fitness: r.fitness, history: r.history, held: { lead: lead_, by } }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    } else if (mode === "poolship") {
+        // (2026-12-02, "a ship that doesn't forget") one ship trained against EVERY round's sub of the fifth co-training at once -- a fixed pool -- alone and as a pair,
+        // from the hard ship; held out against each of those subs, beside the hard ship and the fifth co-training's ships
+        const P5 = JSON.parse(fs.readFileSync(new URL("./subShipCoTrained5.json", import.meta.url), "utf8")).pairs, iterations = Number(opt("iterations", 30));
+        const foes = Object.fromEntries(P5.map((p) => [`co5 sub ${p.round}`, () => makeSub(p.sub)])), start = { ...HELM.HEDGEHOG_CREDITED, kgun: true }, SB = { ...SHIP_BOUNDS, ...KG_BOUNDS }, SN = Object.keys(SB), shipOf = (th) => clampShip({ ...th, kgun: true });
+        console.log(`[subShipCoTrain poolship] one ship against ${Object.keys(foes).join(", ")} at once, ${CO5_FIGHTS.join(" and ")}, ${iterations} steps from the hard ship, seeds ${CO5_TRAIN[0]}-${CO5_TRAIN.at(-1)}`);
+        const r = es({ bounds: SB, names: SN, start: shipOf(start), fit: (th) => shipFitness(shipOf(th), CO5_TRAIN, foes, CO5_FIGHTS), iterations, seed: 601, log: (m) => console.log(m) }), ship = shipOf(r.theta);
+        const ships = { pooled: ship, hard: shipOf(start), ...Object.fromEntries(P5.slice(1).map((p) => [`co5 ship ${p.round}`, p.ship])) };
+        const table = Object.fromEntries(Object.entries(ships).map(([k, sh]) => [k, Object.fromEntries(Object.entries(foes).map(([f, mk]) => [f, shipFitness(sh, CO5_HOLDOUT, { [f]: mk }, CO5_FIGHTS)]))]));
+        console.log(`HELD OUT (${CO5_HOLDOUT[0]}-${CO5_HOLDOUT.at(-1)}): the value to each ship (rows) against each sub (columns), and its worst`); console.log("".padEnd(14) + Object.keys(foes).map((f) => f.padStart(11)).join("") + "      worst");
+        for (const [k, row] of Object.entries(table)) console.log(k.padEnd(14) + Object.values(row).map((v) => v.toFixed(3).padStart(11)).join("") + Math.min(...Object.values(row)).toFixed(3).padStart(11));
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs poolship", iterations, fights: CO5_FIGHTS, train: [CO5_TRAIN[0], CO5_TRAIN.at(-1)], holdout: [CO5_HOLDOUT[0], CO5_HOLDOUT.at(-1)], foes: Object.keys(foes), ship, fitness: r.fitness, history: r.history, table }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else if (mode === "attack") {
         const { CO3_THETA } = await import("./subShipTrainedSub.mjs"), P4 = JSON.parse(fs.readFileSync(new URL("./subShipCoTrained4.json", import.meta.url), "utf8")).pairs;
         // --ships co4: the fourth co-training's ships of rounds 1-4 instead; --sunk-penalty P: a duel in which the sub is sunk costs P more (2026-12-01: survival as a rule)
