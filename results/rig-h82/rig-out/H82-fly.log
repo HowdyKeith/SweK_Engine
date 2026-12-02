@@ -1,0 +1,61 @@
+
+=== 2026-12-02T22:37:12.539Z node tools/ship/headToHead82Cmd.mjs fly --parts 12
+[h82] 1800-iteration champion: seed 36004; flying 13 arms on ids 102200-102399, 160 s, dark and lit, in 12 parts
+ROUND H82: a different seed set (H58's search at 0 with new seeds 36001-36004: 72 train ids, 1800 iterations, checkpoints at 900 / 1200 / 1500 / 1800). Audit ids 102200-102399 (200), 160 s, dark and lit; read once, penalised priced score at 0
+  PASS SIZES: every arm flew 200 ids in both conditions: true
+  PASS IDS ALIGNED: the ids are the same in every arm and condition: true
+  PASS SCORES INSIDE (0, 1): no score outside (0, 1): true
+  PASS POWERS FINITE AND AT LEAST 200 W: every mean power is a finite number of at least 200 W and every mean thrust finite: true
+  PASS EVENT REACHES THE FLIGHT: the autopilot's dark and lit scores differ on at least one id: true
+  PASS ZERO LAW IS THE AUTOPILOT: law0 equals the autopilot in score, power and thrust on every id in both conditions (within 1e-6): true
+  PASS PENALISED OBJECTIVE IS H18'S WITHOUT A LOST RUN AND SCORES A LOST RUN 0: on real flights with no lost run the penalised objective equals H21's (H18's) to the last digit, and a scripted lost run scores 0 (0.65 expected): true
+  PASS 4 SEARCHES, EACH SEED ONCE, EACH WITH FOUR CHECKPOINTS OF 963 FINITE WEIGHTS: 4 network searches (the four seeds of R00), each with checkpoints at 900, 1200, 1500 and 1800 of 963 finite weights, and the 4 flown networks are the seeds' 1800-iteration weights in seed order: true
+  PASS THE PRICE IS 0 AND THE TRAIN SET H32'S 72 IDS: the price of the loop and of every reading is 0, the train set is H32's 72 ids (26000-26023 and 30000-30047), and every search record carries both: true
+  PASS THE FIRST PARENT IS WIP ON THE 72 IDS, H58'S START VALUE: every search's first parent has exactly wip's penalised value at 0 on the 72 train ids (computed in this round) and H58's stored searches start at the same value: true
+  PASS THE CHAMPION IS THE BEST HELD-OUT PENALISED OF THE FOUR AT 1800: the group champion at 1800 has the largest held-out penalised value (at 0) of the four seeds (the first of a tie in seed order): true
+  PASS THE P00 ARMS AND S02_26011 ARE THE STORED ONES: p00_26011 to p00_26014 are the weights at 1800 of H58's stored search (p00_26013 its champion by H58's rule) and s02_26011 is the champion of H32's stored search by H32's rule: true
+  PASS C02, WIP AND Q005 ARE THE REGISTERED ONES: c02 is the registered law, wip has the shipped fingerprint, and q005 is the champion law of H27's stored Q005 search by H27's rule: true
+  PASS THE SEEDS ARE 36001-36004 AND NEW: the four seeds are 36001-36004 and none of them is in any earlier round's stored search: true
+  PASS ID SETS DISJOINT, THE AUDIT PAST EVERY EARLIER ONE: the audit ids do not overlap any train id (26000-26023 and 30000-30047) or the held-out ids 26100-26139, and start after H75's audit (101399): true
+  PASS THE SEARCH IS RESUMABLE: H32'S RESUME PROOF: H32's stored kill-and-resume pair (12 iterations, killed after iteration 6, resumed from the state at 4) is identical to the straight run, and the gate shows this search's own: true
+means (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot  0.7703 / 0.7812   3.80   3.76   0
+  law0       0.7703 / 0.7812   3.80   3.76   0
+  c02        0.8683 / 0.8649   5.08   3.92   0
+  q005       0.8900 / 0.9008   7.29   5.45   0
+  s02_26011  0.8766 / 0.8733   4.87   4.07   0
+  p00_26011  0.8892 / 0.9361   18.22   16.56   5
+  p00_26012  0.8856 / 0.9329   15.54   13.41   4
+  p00_26013  0.8930 / 0.9420   17.55   16.28   2
+  p00_26014  0.8897 / 0.9409   15.82   14.15   1
+  r00_36001  0.8770 / 0.9347   13.27   11.07   2
+  r00_36002  0.8656 / 0.9370   14.69   13.14   6
+  r00_36003  0.8828 / 0.9161   13.27   11.75   0
+  r00_36004  0.8843 / 0.9462   19.99   19.36   0
+per arm: dark / lit gain over the autopilot, extra power (kW, dark / lit), penalised priced gain at 0 / 0.005 / 0.02:
+  law0       +0.0000 / +0.0000  +0.000 / +0.000  +0.0000 / +0.0000 / +0.0000
+  c02        +0.0980 / +0.0837  +1.283 / +0.161  +0.0908 / +0.0872 / +0.0764
+  q005       +0.1197 / +0.1195  +3.492 / +1.693  +0.1196 / +0.1067 / +0.0678
+  s02_26011  +0.1063 / +0.0920  +1.070 / +0.308  +0.0992 / +0.0957 / +0.0854
+  p00_26011  +0.1189 / +0.1549  +14.424 / +12.800  +0.1263 / +0.0582 / -0.1460
+  p00_26012  +0.1153 / +0.1517  +11.745 / +9.649  +0.1246 / +0.0711 / -0.0893
+  p00_26013  +0.1227 / +0.1608  +13.755 / +12.517  +0.1374 / +0.0718 / -0.1253
+  p00_26014  +0.1194 / +0.1597  +12.024 / +10.389  +0.1372 / +0.0812 / -0.0869
+  r00_36001  +0.1067 / +0.1535  +9.471 / +7.312  +0.1255 / +0.0835 / -0.0424
+  r00_36002  +0.0953 / +0.1557  +10.893 / +9.384  +0.1135 / +0.0628 / -0.0893
+  r00_36003  +0.1125 / +0.1349  +9.476 / +7.990  +0.1237 / +0.0800 / -0.0510
+  r00_36004  +0.1140 / +0.1650  +16.195 / +15.604  +0.1395 / +0.0600 / -0.1785
+BOTTOM LINE: SEARCH R00 (price 0, 72 train ids; start value, then train / held-out penalised value (at 0) and accepted count at each checkpoint): 36001 [start 0.8607; 900: train 0.9218 held 0.9032 acc 102; 1200: train 0.9224 held 0.9027 acc 129; 1500: train 0.9226 held 0.9025 acc 152; 1800: train 0.9227 held 0.9015 acc 168] (124 lost-flights), 36002 [start 0.8607; 900: train 0.9193 held 0.8922 acc 90; 1200: train 0.9196 held 0.9045 acc 101; 1500: train 0.9198 held 0.9037 acc 110; 1800: train 0.9199 held 0.9037 acc 122] (736 lost-flights), 36003 [start 0.8607; 900: train 0.9156 held 0.8955 acc 100; 1200: train 0.9161 held 0.8968 acc 113; 1500: train 0.9178 held 0.8992 acc 132; 1800: train 0.9180 held 0.8993 acc 143] (454 lost-flights), 36004 [start 0.8607; 900: train 0.9252 held 0.9115 acc 125; 1200: train 0.9261 held 0.9116 acc 152; 1500: train 0.9265 held 0.9110 acc 177; 1800: train 0.9269 held 0.9106 acc 195] (44 lost-flights)
+BOTTOM LINE: RESUMES: 36001 resumed from 200, 350; 36002 resumed from 200, 350; 36003 resumed from 200, 350; 36004 resumed from 200, 350
+BOTTOM LINE: CHAMPIONS PER CHECKPOINT: 900: seed 36004 held 0.9115, 1200: seed 36004 held 0.9116, 1500: seed 36004 held 0.9110, 1800: seed 36004 held 0.9106; the champion at 1800 is r00_36004 (the best new network on the audit: r00_36004); H58's champion is p00_26013
+BOTTOM LINE: GENERALISATION GAP (train value minus held-out value): R00 champion 0.0163 at 1800, each seed at 1800 36001 0.0212, 36002 0.0162, 36003 0.0188, 36004 0.0163 (H58's champion at 1800: 0.0182)
+BOTTOM LINE: AUDIT (dark / lit mean score, dark mean power, mean dark thrust): autopilot 0.7703 / 0.7812, 3.80 kW, thrust 0.27; c02 0.8683 / 0.8649, 5.08 kW, thrust 0.32; q005 0.8900 / 0.9008, 7.29 kW, thrust 0.40; s02_26011 0.8766 / 0.8733, 4.87 kW, thrust 0.31; p00_26011 0.8892 / 0.9361, 18.22 kW, thrust 0.86; p00_26012 0.8856 / 0.9329, 15.54 kW, thrust 0.75; p00_26013 0.8930 / 0.9420, 17.55 kW, thrust 0.81; p00_26014 0.8897 / 0.9409, 15.82 kW, thrust 0.76; r00_36001 0.8770 / 0.9347, 13.27 kW, thrust 0.67; r00_36002 0.8656 / 0.9370, 14.69 kW, thrust 0.73; r00_36003 0.8828 / 0.9161, 13.27 kW, thrust 0.68; r00_36004 0.8843 / 0.9462, 19.99 kW, thrust 0.90
+BOTTOM LINE: LOST (runs lost of 400): law0 0, c02 0, q005 0, s02_26011 0, p00_26011 5, p00_26012 4, p00_26013 2, p00_26014 1, r00_36001 2, r00_36002 6, r00_36003 0, r00_36004 0; the lost runs: p00_26011 dark sb-102213, p00_26011 dark sb-102256, p00_26011 dark sb-102260, p00_26011 dark sb-102357, p00_26011 dark sb-102377, p00_26012 dark sb-102310, p00_26012 dark sb-102317, p00_26012 dark sb-102319, p00_26012 dark sb-102352, p00_26013 dark sb-102303, p00_26013 dark sb-102319, p00_26014 dark sb-102319, r00_36001 dark sb-102319, r00_36001 dark sb-102352, r00_36002 dark sb-102218, r00_36002 dark sb-102236, r00_36002 dark sb-102268, r00_36002 dark sb-102319, r00_36002 dark sb-102320, r00_36002 dark sb-102352
+BOTTOM LINE: POWER (mean of the dark and lit mean powers, kW): autopilot 3.78, c02 4.50, q005 6.37, s02_26011 4.47, p00_26011 17.39, p00_26012 14.47, p00_26013 16.91, p00_26014 14.98, r00_36001 12.17, r00_36002 13.92, r00_36003 12.51, r00_36004 19.68; the champion 19.68 against H58's champion 16.91 (+2.76)
+BOTTOM LINE: EXTRA POWER (mean of dark and lit extra kW over the autopilot): c02 +0.72; q005 +2.59; s02_26011 +0.69; p00_26011 +13.61; p00_26012 +10.70; p00_26013 +13.14; p00_26014 +11.21; r00_36001 +8.39; r00_36002 +10.14; r00_36003 +8.73; r00_36004 +15.90
+BOTTOM LINE: PENALISED PRICED GAIN (at 0 / 0.005 / 0.02): c02 +0.0908 / +0.0872 / +0.0764; q005 +0.1196 / +0.1067 / +0.0678; s02_26011 +0.0992 / +0.0957 / +0.0854; p00_26011 +0.1263 / +0.0582 / -0.1460; p00_26012 +0.1246 / +0.0711 / -0.0893; p00_26013 +0.1374 / +0.0718 / -0.1253; p00_26014 +0.1372 / +0.0812 / -0.0869; r00_36001 +0.1255 / +0.0835 / -0.0424; r00_36002 +0.1135 / +0.0628 / -0.0893; r00_36003 +0.1237 / +0.0800 / -0.0510; r00_36004 +0.1395 / +0.0600 / -0.1785
+BOTTOM LINE: PAIRED AT 0 (penalised priced score): r00_36004 minus c02 at 0 +0.0487 (se 0.0057; better 148, worse 52, same 0) BETTER; r00_36004 minus q005 at 0 +0.0199 (se 0.0046; better 131, worse 69, same 0) BETTER; r00_36004 minus p00_26013 at 0 +0.0021 (se 0.0036; better 100, worse 100, same 0) TIES; r00_36001 minus p00_26011 at 0 -0.0008 (se 0.0062; better 87, worse 113, same 0) TIES; r00_36002 minus p00_26012 at 0 -0.0112 (se 0.0059; better 87, worse 113, same 0) TIES; r00_36003 minus p00_26013 at 0 -0.0137 (se 0.0043; better 59, worse 141, same 0) WORSE; r00_36004 minus p00_26014 at 0 +0.0023 (se 0.0032; better 99, worse 101, same 0) TIES
+BOTTOM LINE: PAIRED AT 0.02 (REPORTED): r00_36004 minus c02 at 0.02 -0.2549 (se 0.0067; better 2, worse 198, same 0) WORSE; r00_36004 minus q005 at 0.02 -0.2462 (se 0.0059; better 2, worse 198, same 0) WORSE; r00_36004 minus p00_26013 at 0.02 -0.0532 (se 0.0044; better 22, worse 178, same 0) WORSE; r00_36001 minus p00_26011 at 0.02 +0.1036 (se 0.0065; better 195, worse 5, same 0) BETTER; r00_36002 minus p00_26012 at 0.02 +0.0000 (se 0.0062; better 113, worse 87, same 0) TIES; r00_36003 minus p00_26013 at 0.02 +0.0743 (se 0.0051; better 180, worse 20, same 0) BETTER; r00_36004 minus p00_26014 at 0.02 -0.0916 (se 0.0043; better 8, worse 192, same 0) WORSE
+BOTTOM LINE: GROUPS (audit mean of the four networks of each group at 0): NEW mean 0.9013, min 0.8892, max 0.9153; H58 mean 0.9071, min 0.9004, max 0.9132
+BOTTOM LINE: VERDICT: THE NEW CHAMPION BEATS C02; THE NEW CHAMPION BEATS THE LAW OF PRICE 0.005; THE NEW CHAMPION TIES H58'S CHAMPION; NOT BEHIND C02: NEW 4 OF 4, H58 4 OF 4; LOST SUBS IN THE NEW NETWORKS: r00_36001 2, r00_36002 6; NEW MINUS H58 MEAN AUDIT VALUE: -0.0058 (se 0.0064); WITHIN 2 SE OF ZERO: YES; INDEX TWINS: 0 AHEAD, 1 BEHIND, 3 TIED; THE NEW CHAMPION'S MEAN POWER IS BELOW H58'S CHAMPION'S: NO
+BOTTOM LINE: REPORTED, NOT IN THE VERDICT: distances r00_36001 L1 56.70 from wip, 87.89 from its index twin; r00_36002 L1 46.18 from wip, 82.23 from its index twin; r00_36003 L1 47.61 from wip, 91.42 from its index twin; r00_36004 L1 68.20 from wip, 103.13 from its index twin; audit means at 0 in rank order r00_36004 0.9153, p00_26013 0.9132, p00_26014 0.9130, p00_26011 0.9020, r00_36001 0.9012, p00_26012 0.9004, r00_36003 0.8995, r00_36002 0.8892; unpenalised priced gain c02 +0.0908 / +0.0872 / +0.0764; q005 +0.1196 / +0.1067 / +0.0678; s02_26011 +0.0992 / +0.0957 / +0.0854; p00_26011 +0.1369 / +0.0689 / -0.1353; p00_26012 +0.1335 / +0.0800 / -0.0804; p00_26013 +0.1417 / +0.0761 / -0.1210; p00_26014 +0.1396 / +0.0835 / -0.0846; r00_36001 +0.1301 / +0.0881 / -0.0377; r00_36002 +0.1255 / +0.0748 / -0.0773; r00_36003 +0.1237 / +0.0800 / -0.0510; r00_36004 +0.1395 / +0.0600 / -0.1785
