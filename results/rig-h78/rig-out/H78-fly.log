@@ -1,6 +1,6 @@
 
-=== 2026-12-02T01:55:34.374Z node tools/ship/headToHead78Cmd.mjs fly --parts 12
-[h78] 1800-iteration champion: seed 34002; flying 13 arms on ids 98200-98399, 160 s, dark and lit, in 12 parts
+=== 2026-12-02T05:23:22.440Z node tools/ship/headToHead78Cmd.mjs fly --parts 8
+[h78] 1800-iteration champion: seed 34002; flying 13 arms on ids 98200-98399, 160 s, dark and lit, in 8 parts
 ROUND H78: a different seed set (H61's search at 0.16 with new seeds 34001-34004: 72 train ids, 1800 iterations, checkpoints at 900 / 1200 / 1500 / 1800). Audit ids 98200-98399 (200), 160 s, dark and lit; read once, penalised priced score at 0.16
   PASS SIZES: every arm flew 200 ids in both conditions: true
   PASS IDS ALIGNED: the ids are the same in every arm and condition: true
@@ -46,7 +46,7 @@ per arm: dark / lit gain over the autopilot, extra power (kW, dark / lit), penal
   r16_34003  -0.0783 / -0.0952  -2.633 / -2.649  -0.0339 / +0.3358 / +0.7584
   r16_34004  -0.0811 / -0.0922  -2.548 / -2.582  -0.0353 / +0.3238 / +0.7341
 BOTTOM LINE: SEARCH R16 (price 0.16, 72 train ids; start value, then train / held-out penalised value (at 0.16) and accepted count at each checkpoint): 34001 [start -0.1725; 900: train 0.4591 held 0.4017 acc 173; 1200: train 0.4646 held 0.4090 acc 198; 1500: train 0.4688 held 0.4143 acc 215; 1800: train 0.4774 held 0.4250 acc 233] (1151 lost-flights), 34002 [start -0.1725; 900: train 0.5099 held 0.4253 acc 183; 1200: train 0.5199 held 0.4629 acc 219; 1500: train 0.5366 held 0.4870 acc 260; 1800: train 0.5457 held 0.4890 acc 294] (1430 lost-flights), 34003 [start -0.1725; 900: train 0.5218 held 0.4733 acc 188; 1200: train 0.5350 held 0.4849 acc 224; 1500: train 0.5404 held 0.4873 acc 250; 1800: train 0.5407 held 0.4878 acc 266] (620 lost-flights), 34004 [start -0.1725; 900: train 0.5193 held 0.4652 acc 181; 1200: train 0.5255 held 0.4690 acc 207; 1500: train 0.5298 held 0.4675 acc 230; 1800: train 0.5314 held 0.4711 acc 245] (483 lost-flights)
-BOTTOM LINE: RESUMES: 34001 resumed from 700, 1150; 34002 resumed from 700, 1150; 34003 resumed from 700, 1150; 34004 resumed from 700, 1150
+BOTTOM LINE: RESUMES: 34001 resumed from 700; 34002 resumed from 700; 34003 resumed from 700; 34004 resumed from 700
 BOTTOM LINE: CHAMPIONS PER CHECKPOINT: 900: seed 34003 held 0.4733, 1200: seed 34003 held 0.4849, 1500: seed 34003 held 0.4873, 1800: seed 34002 held 0.4890; the champion at 1800 is r16_34002 (the best new network on the audit: r16_34003); H61's champion is p16_26012
 BOTTOM LINE: GENERALISATION GAP (train value minus held-out value): R16 champion 0.0567 at 1800, each seed at 1800 34001 0.0524, 34002 0.0567, 34003 0.0529, 34004 0.0603 (H61's champion at 1800: 0.0353)
 BOTTOM LINE: AUDIT (dark / lit mean score, dark mean power, mean dark thrust): autopilot 0.7548 / 0.7635, 3.69 kW, thrust 0.27; c02 0.8625 / 0.8628, 4.96 kW, thrust 0.31; q04 0.8198 / 0.8114, 3.73 kW, thrust 0.19; s02_26011 0.8768 / 0.8714, 4.80 kW, thrust 0.31; p16_26011 0.6867 / 0.6861, 1.48 kW, thrust 0.08; p16_26012 0.6726 / 0.6576, 1.08 kW, thrust 0.05; p16_26013 0.6743 / 0.6671, 1.09 kW, thrust 0.06; p16_26014 0.6735 / 0.6746, 1.23 kW, thrust 0.06; r16_34001 0.6535 / 0.6464, 1.41 kW, thrust 0.05; r16_34002 0.6561 / 0.6385, 0.85 kW, thrust 0.04; r16_34003 0.6766 / 0.6683, 1.06 kW, thrust 0.06; r16_34004 0.6737 / 0.6713, 1.14 kW, thrust 0.06

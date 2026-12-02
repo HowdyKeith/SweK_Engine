@@ -1,15 +1,15 @@
-[rig] 2026-12-01T23:50:39.508Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H78
+[rig] 2026-12-01T19:04:07.107Z host Galaxina, 8 cores (Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz), node v24.17.0, workers 8; rounds H78
 [rig] plan H78: search then fly
-[rig] 2026-12-01T23:50:39.531Z H78 search: node tools/ship/headToHead78Cmd.mjs search --workers 12
-[h78 search] 4 searches to run, 0 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h78\WebGLEngine\brain\rig-results\head-to-head78-search.jsonl, 12 workers
-[h78 search] R16 seed 34002: start -0.1725; 900: train 0.5099 held 0.4253 acc 183; 1200: train 0.5199 held 0.4629 acc 219; 1500: train 0.5366 held 0.4870 acc 260; 1800: train 0.5457 held 0.4890 acc 294; lost-flights 1430 (7280 s)
-[h78 search] R16 seed 34004: start -0.1725; 900: train 0.5193 held 0.4652 acc 181; 1200: train 0.5255 held 0.4690 acc 207; 1500: train 0.5298 held 0.4675 acc 230; 1800: train 0.5314 held 0.4711 acc 245; lost-flights 483 (7317 s)
-[h78 search] R16 seed 34001: start -0.1725; 900: train 0.4591 held 0.4017 acc 173; 1200: train 0.4646 held 0.4090 acc 198; 1500: train 0.4688 held 0.4143 acc 215; 1800: train 0.4774 held 0.4250 acc 233; lost-flights 1151 (7492 s)
-[h78 search] R16 seed 34003: start -0.1725; 900: train 0.5218 held 0.4733 acc 188; 1200: train 0.5350 held 0.4849 acc 224; 1500: train 0.5404 held 0.4873 acc 250; 1800: train 0.5407 held 0.4878 acc 266; lost-flights 620 (7494 s)
+[rig] 2026-12-01T19:04:07.133Z H78 search: node tools/ship/headToHead78Cmd.mjs search --workers 8
+[h78 search] 4 searches to run, 0 already in C:\Users\Keith\AppData\Local\Temp\swek-peerjob-rig-h78\WebGLEngine\brain\rig-results\head-to-head78-search.jsonl, 8 workers
+[h78 search] R16 seed 34003: start -0.1725; 900: train 0.5218 held 0.4733 acc 188; 1200: train 0.5350 held 0.4849 acc 224; 1500: train 0.5404 held 0.4873 acc 250; 1800: train 0.5407 held 0.4878 acc 266; lost-flights 620 (36774 s)
+[h78 search] R16 seed 34001: start -0.1725; 900: train 0.4591 held 0.4017 acc 173; 1200: train 0.4646 held 0.4090 acc 198; 1500: train 0.4688 held 0.4143 acc 215; 1800: train 0.4774 held 0.4250 acc 233; lost-flights 1151 (37116 s)
+[h78 search] R16 seed 34002: start -0.1725; 900: train 0.5099 held 0.4253 acc 183; 1200: train 0.5199 held 0.4629 acc 219; 1500: train 0.5366 held 0.4870 acc 260; 1800: train 0.5457 held 0.4890 acc 294; lost-flights 1430 (37138 s)
+[h78 search] R16 seed 34004: start -0.1725; 900: train 0.5193 held 0.4652 acc 181; 1200: train 0.5255 held 0.4690 acc 207; 1500: train 0.5298 held 0.4675 acc 230; 1800: train 0.5314 held 0.4711 acc 245; lost-flights 483 (37154 s)
 [h78 search] done
-[rig] H78 search finished in 7495 s (exit 0)
-[rig] 2026-12-02T01:55:34.374Z H78 fly: node tools/ship/headToHead78Cmd.mjs fly --parts 12
-[h78] 1800-iteration champion: seed 34002; flying 13 arms on ids 98200-98399, 160 s, dark and lit, in 12 parts
+[rig] H78 search finished in 37155 s (exit 0)
+[rig] 2026-12-02T05:23:22.440Z H78 fly: node tools/ship/headToHead78Cmd.mjs fly --parts 8
+[h78] 1800-iteration champion: seed 34002; flying 13 arms on ids 98200-98399, 160 s, dark and lit, in 8 parts
 ROUND H78: a different seed set (H61's search at 0.16 with new seeds 34001-34004: 72 train ids, 1800 iterations, checkpoints at 900 / 1200 / 1500 / 1800). Audit ids 98200-98399 (200), 160 s, dark and lit; read once, penalised priced score at 0.16
   PASS SIZES: every arm flew 200 ids in both conditions: true
   PASS IDS ALIGNED: the ids are the same in every arm and condition: true
@@ -55,7 +55,7 @@ per arm: dark / lit gain over the autopilot, extra power (kW, dark / lit), penal
   r16_34003  -0.0783 / -0.0952  -2.633 / -2.649  -0.0339 / +0.3358 / +0.7584
   r16_34004  -0.0811 / -0.0922  -2.548 / -2.582  -0.0353 / +0.3238 / +0.7341
 BOTTOM LINE: SEARCH R16 (price 0.16, 72 train ids; start value, then train / held-out penalised value (at 0.16) and accepted count at each checkpoint): 34001 [start -0.1725; 900: train 0.4591 held 0.4017 acc 173; 1200: train 0.4646 held 0.4090 acc 198; 1500: train 0.4688 held 0.4143 acc 215; 1800: train 0.4774 held 0.4250 acc 233] (1151 lost-flights), 34002 [start -0.1725; 900: train 0.5099 held 0.4253 acc 183; 1200: train 0.5199 held 0.4629 acc 219; 1500: train 0.5366 held 0.4870 acc 260; 1800: train 0.5457 held 0.4890 acc 294] (1430 lost-flights), 34003 [start -0.1725; 900: train 0.5218 held 0.4733 acc 188; 1200: train 0.5350 held 0.4849 acc 224; 1500: train 0.5404 held 0.4873 acc 250; 1800: train 0.5407 held 0.4878 acc 266] (620 lost-flights), 34004 [start -0.1725; 900: train 0.5193 held 0.4652 acc 181; 1200: train 0.5255 held 0.4690 acc 207; 1500: train 0.5298 held 0.4675 acc 230; 1800: train 0.5314 held 0.4711 acc 245] (483 lost-flights)
-BOTTOM LINE: RESUMES: 34001 resumed from 700, 1150; 34002 resumed from 700, 1150; 34003 resumed from 700, 1150; 34004 resumed from 700, 1150
+BOTTOM LINE: RESUMES: 34001 resumed from 700; 34002 resumed from 700; 34003 resumed from 700; 34004 resumed from 700
 BOTTOM LINE: CHAMPIONS PER CHECKPOINT: 900: seed 34003 held 0.4733, 1200: seed 34003 held 0.4849, 1500: seed 34003 held 0.4873, 1800: seed 34002 held 0.4890; the champion at 1800 is r16_34002 (the best new network on the audit: r16_34003); H61's champion is p16_26012
 BOTTOM LINE: GENERALISATION GAP (train value minus held-out value): R16 champion 0.0567 at 1800, each seed at 1800 34001 0.0524, 34002 0.0567, 34003 0.0529, 34004 0.0603 (H61's champion at 1800: 0.0353)
 BOTTOM LINE: AUDIT (dark / lit mean score, dark mean power, mean dark thrust): autopilot 0.7548 / 0.7635, 3.69 kW, thrust 0.27; c02 0.8625 / 0.8628, 4.96 kW, thrust 0.31; q04 0.8198 / 0.8114, 3.73 kW, thrust 0.19; s02_26011 0.8768 / 0.8714, 4.80 kW, thrust 0.31; p16_26011 0.6867 / 0.6861, 1.48 kW, thrust 0.08; p16_26012 0.6726 / 0.6576, 1.08 kW, thrust 0.05; p16_26013 0.6743 / 0.6671, 1.09 kW, thrust 0.06; p16_26014 0.6735 / 0.6746, 1.23 kW, thrust 0.06; r16_34001 0.6535 / 0.6464, 1.41 kW, thrust 0.05; r16_34002 0.6561 / 0.6385, 0.85 kW, thrust 0.04; r16_34003 0.6766 / 0.6683, 1.06 kW, thrust 0.06; r16_34004 0.6737 / 0.6713, 1.14 kW, thrust 0.06
@@ -68,6 +68,6 @@ BOTTOM LINE: PAIRED AT 0.02 (REPORTED): r16_34002 minus c02 at 0.02 -0.1534 (se 
 BOTTOM LINE: GROUPS (audit mean of the four networks of each group at 0.16): NEW mean 0.4838, min 0.4276, max 0.5074; H61 mean 0.4866, min 0.4563, max 0.5045
 BOTTOM LINE: VERDICT: THE NEW CHAMPION BEATS C02; THE NEW CHAMPION BEATS THE LAW OF PRICE 0.04; THE NEW CHAMPION TIES H61'S CHAMPION; NOT BEHIND C02: NEW 4 OF 4, H61 4 OF 4; LOST SUBS IN THE NEW NETWORKS: r16_34002 7; NEW MINUS H61 MEAN AUDIT VALUE: -0.0028 (se 0.0219); WITHIN 2 SE OF ZERO: YES; INDEX TWINS: 1 AHEAD, 1 BEHIND, 2 TIED; THE NEW CHAMPION'S MEAN POWER IS BELOW H61'S CHAMPION'S: YES
 BOTTOM LINE: REPORTED, NOT IN THE VERDICT: distances r16_34001 L1 92.54 from wip, 168.33 from its index twin; r16_34002 L1 108.88 from wip, 186.88 from its index twin; r16_34003 L1 97.45 from wip, 167.35 from its index twin; r16_34004 L1 91.46 from wip, 173.81 from its index twin; audit means at 0.16 in rank order r16_34003 0.5074, r16_34002 0.5048, p16_26013 0.5045, p16_26012 0.5019, r16_34004 0.4954, p16_26014 0.4837, p16_26011 0.4563, r16_34001 0.4276; unpenalised priced gain c02 +0.0895 / -0.0084 / -0.1204; q04 +0.0663 / +0.1351 / +0.2137; s02_26011 +0.1003 / -0.0021 / -0.1191; p16_26011 -0.0281 / +0.2847 / +0.6422; p16_26012 -0.0410 / +0.3302 / +0.7545; p16_26013 -0.0358 / +0.3329 / +0.7543; p16_26014 -0.0355 / +0.3121 / +0.7092; r16_34001 -0.0636 / +0.2560 / +0.6212; r16_34002 -0.0551 / +0.3420 / +0.7958; r16_34003 -0.0339 / +0.3358 / +0.7584; r16_34004 -0.0353 / +0.3238 / +0.7341
-[rig] H78 fly finished in 109 s (exit 0)
+[rig] H78 fly finished in 262 s (exit 0)
 [rig] wrote rig-out\H78.zip
-[rig] 2026-12-02T01:57:23.140Z done. Timings: brain/rig-results/rig-timings.jsonl
+[rig] 2026-12-02T05:27:45.139Z done. Timings: brain/rig-results/rig-timings.jsonl
