@@ -90,3 +90,4 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the page's report not read (2 red);
 //   - the sea's report not read (1 red);
 //   - ocean-default.html not reporting its resolution (1 red).
+// SABOTAGE LOG (2026-12-02, the sea's and the flight page's half rows): 1 mutant, RED: sea.half asking for full resolution (2 red).

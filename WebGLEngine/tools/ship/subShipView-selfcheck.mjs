@@ -324,6 +324,8 @@ await section(async () => {
     // a game played as the sub, then its replay: stepped to the end at once, scrubbed, the sonar as it was at each look
     const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
     await A.pg.evaluate(() => window.__subShip.advance(4)); await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(10)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    // (2026-12-02) more pings, from two minutes in (the ship is closing then), so the replay has looks that heard echoes
+    await A.pg.evaluate(() => window.__subShip.advance(100)); for (let k = 0; k < 14; k++) { await A.pg.keyboard.press("p"); await A.pg.evaluate(() => window.__subShip.advance(10)); }
     const game = await A.pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 300 && !h.live.d.done; i++) h.advance(10); return { url: h.replayUrl, ticks: h.run.r.ticks, shipHp: h.run.r.shipHp }; }); await A.pg.close();
     const B = await newPage(game.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
     const rp = await B.pg.evaluate(() => { const h = window.__subShip, r = h.run, out = { replay: !!r.replay, live: !!r.live, seconds: r.seconds, ticks: r.r.ticks, shipHp: r.r.shipHp, looks: r.obsLog.length, sonarShown: !document.getElementById("sonar").hidden };
@@ -331,11 +333,14 @@ await section(async () => {
         out.midT = mid && mid.t; out.earlyT = early && early.t; out.midOk = !!mid && mid.t <= r.seconds * 0.8 + 0.2 && mid.t > r.seconds * 0.8 - 1.5; out.rowSub = a.sub.x;
         // (added when its mutant came back green) WHAT THE SONAR DRAWS is that moment's look: at 40 scrubbed times, its marks are the look's contacts, echoes and pings
         out.drawn = []; for (let k = 1; k <= 40; k++) { const t = r.seconds * k / 41; h.at(t); h.drawSonar(); const o = h.obsAt(t), want = o ? (o.contacts || []).length + (o.echoes || []).length + (o.pings || []).length : 0; out.drawn.push([Number(document.getElementById("sonar").dataset.marks), want]); }
-        out.drawnOk = out.drawn.every(([a, b]) => a === b) && new Set(out.drawn.map(([, b]) => b)).size > 1; out.drawn = out.drawn.map(([a, b]) => `${a}/${b}`).join(" ");
+        // (added 2026-12-02, when a sonar blind to echoes came back green: no sampled moment held an echo) and at every look that DID hear an echo
+        const withEcho = r.obsLog.filter(([, o]) => o && o.echoes && o.echoes.length).slice(0, 6); out.echoLooks = withEcho.length;
+        out.echoDrawn = withEcho.map(([, o]) => { h.at(o.t + 1e-3); h.drawSonar(); const sh = h.obsAt(o.t + 1e-3), want = sh ? (sh.contacts || []).length + (sh.echoes || []).length + (sh.pings || []).length : -1; return [Number(document.getElementById("sonar").dataset.marks), want, sh ? (sh.echoes || []).length : 0]; });
+        out.drawnOk = out.drawn.every(([a, b]) => a === b) && new Set(out.drawn.map(([, b]) => b)).size > 1 && out.echoLooks > 0 && out.echoDrawn.every(([a, b, e]) => a === b && e > 0); out.drawn = out.drawn.map(([a, b]) => `${a}/${b}`).join(" ");
         h.at(r.seconds * 0.2); out.back = h.state.t; out.subBack = h.at(r.seconds * 0.2).sub.x !== a.sub.x; return out; }); await B.pg.close();
     ok("!! THE REPLAY PLAYER: the link's game is stepped to its end at once (the same ticks and hit points as played), then scrubbed back and forth like a watched duel",
         rp.replay && !rp.live && rp.ticks === game.ticks && rp.shipHp === game.shipHp && Math.abs(rp.tAt - rp.seconds * 0.8) < 1e-9 && rp.scrub === 800 && Math.abs(rp.back - rp.seconds * 0.2) < 1e-9 && rp.subBack && B.errs.length + A.errs.length === 0, JSON.stringify({ ...rp, err: A.errs[0] || B.errs[0] }));
-    ok("!! AND ITS SONAR IS THE PLAYER'S AT THAT MOMENT: each look kept, the one shown the last at or before the scrubbed time", rp.sonarShown && rp.looks > 100 && rp.midOk && rp.earlyT < rp.midT && rp.drawnOk, `${rp.looks} looks; at ${(rp.seconds * 0.8).toFixed(1)} s the look of ${rp.midT}; drawn/wanted ${rp.drawn}`);
+    ok("!! AND ITS SONAR IS THE PLAYER'S AT THAT MOMENT: each look kept, the one shown the last at or before the scrubbed time", rp.sonarShown && rp.looks > 100 && rp.midOk && rp.earlyT < rp.midT && rp.drawnOk, `${rp.looks} looks; at ${(rp.seconds * 0.8).toFixed(1)} s the look of ${rp.midT}; drawn/wanted ${rp.drawn}; at looks with echoes ${JSON.stringify(rp.echoDrawn)}`);
     // the hedgehog screen: two hedgehog corvettes, ahead and astern; its campaign stage
     const C = await newPage(`${base}?mission=hedgehogScreen&seed=2&pause=1`);
     const hs = await C.pg.evaluate(() => { const h = window.__subShip, sc = h.run.sc; return { you: h.state.you, escort: h.state.escort, escorts: (sc.escorts || []).map((e) => e.helm + "/" + e.cls), stage: h.CAMPAIGN.indexOf("hedgehogScreen"), screen: h.CAMPAIGN.indexOf("screen"), meshes: h.escortMeshes.length }; }); await C.pg.close();
@@ -527,3 +532,12 @@ process.exit(fails === 0 ? 0 : 1);
 // now follow the time shown.
 // (2026-12-01) SECTIONS 17-19 MOVED to tools/ship/subShipGame-selfcheck.mjs (the game's features: tutorials, scores, touch, the pair, the mate), with their rows'
 // sabotage logs of 2026-12-01; the log of 2026-11-30 above covers section 17 as it was here.
+// SABOTAGE LOG (2026-12-02, a combined sweep over the older sections): 7 mutants. 6 RED:
+//   - the replay code's run length off by one (3 red);
+//   - the captions not aria-live;
+//   - the periscope at the ship;
+//   - the hedgehog screen sailing hunters (2 red);
+//   - Play again on the same seed;
+//   - Escape ignored on the end screen.
+// A SONAR BLIND TO ECHOES was GREEN: the replay row's game pinged once, and none of its 40 sampled moments held an echo. The row now records more pings and also
+// draws the sonar at every look that heard an echo (the first six), wanting its marks to be that look's; red.

@@ -241,3 +241,8 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the fixes placed at the hearer, not the sub (brain/subShipDuel.mjs).
 // A SHIP SHOWN ITS OWN FIXES was GREEN: the lone player had never pinged, so it had none of its own to be shown. The row now pings 20 times, wants echoes heard,
 // and still no fixes; red. (The first try at that read the last look of every 10 s, and saw no echoes: it now steps a look at a time.)
+// SABOTAGE LOG (2026-12-02, section 5): 4 mutants, all RED:
+//   - follow ignored;
+//   - the daily challenge without the attacker hunt;
+//   - the pair tutorial's mate step always done;
+//   - the attacker hunt against the knuckling sub.
