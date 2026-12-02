@@ -19336,10 +19336,12 @@ window._ollama = ollama;        // Round 162 — exposed for the AI Chain demo
 // :11434. Flip without touching the URL; the choice persists across reloads.
 //   llm.useLlamaStash()  ·  llm.useOllama()  ·  llm.status()
 window.llm = {
-    useLlamaStash: () => { ollama.setDialect("openai"); console.log("[LLM] dialect → openai (LlamaStash / OpenAI-compatible). Run `llamastash start <model>`."); return ollama.getDialect(); },
-    useOllama:     () => { ollama.setDialect("ollama"); console.log("[LLM] dialect → ollama (native /api/*)."); return ollama.getDialect(); },
+    useLlamaStash: () => { ollama.useBackend("llamastash"); console.log("[LLM] dialect → openai (LlamaStash / OpenAI-compatible). Run `llamastash start <model>`."); return ollama.getDialect(); },
+    useOllama:     () => { ollama.useBackend("ollama"); console.log("[LLM] dialect → ollama (native /api/*)."); return ollama.getDialect(); },
+    // 2026-11-29 -- opensetlabs/openset-llm: OpenAI-compatible on http://127.0.0.1:8080, model "openset-llm" (ai/llmBackends.js)
+    useOpensetLlm: () => { ollama.useBackend("openset-llm"); console.log("[LLM] backend → openset-llm (OpenAI-compatible, http://127.0.0.1:8080). Start it with ./serve."); return ollama.getBackend(); },
     setUrl:        (u) => ollama.setBaseUrl(u),
-    status:        async () => ({ dialect: ollama.getDialect(), baseUrl: ollama.baseUrl, reachable: await ollama.probe(), models: await ollama.listModels() }),
+    status:        async () => ({ backend: ollama.getBackend(), dialect: ollama.getDialect(), baseUrl: ollama.baseUrl, reachable: await ollama.probe(), models: await ollama.listModels() }),
 };
 console.log("[LLM] local LLM dialect:", ollama.getDialect(), "— `llm.useLlamaStash()` to switch to an OpenAI-compatible server (LlamaStash).");
 

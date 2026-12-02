@@ -15,8 +15,11 @@
 //   C5 NEED-C built on TRIAGE, not COND | C6 NEED-C flown with HOLD-C's. C4 WENT 0 RED FIRST (no row flew the crew past its name); the crews are driven by name through the latch fixture now.
 // 2026-11-26 -- ROUND 22 (section 10): 8 mutants of breachCourierTask.mjs and subStations.mjs, every one red by name: W1 the line at 0.4 | W2 the line exclusive | W3 the hold never cleared | W4 releases not counted |
 //   W5 latches not counted | W6 HOLD-CR flown with HOLD-C's knobs | W7 HELD on round 19's | W8 TRIAGE_OFF clearing at 0.5.
+// 2026-11-30 -- ROUND 23 (section 11): 2 mutants, both red by name on the first pass: U1 the turnAway option never reaching the navigator 2 | U2 on by default 1. Section 11 flies round 10's DEV seeds only.
 "use strict";
 import * as T from "./breachCourierTask.mjs";
+import { readFileSync as _readFileSync } from "node:fs";
+const require_fs = () => ({ readFileSync: _readFileSync });
 import * as SS from "./subStations.mjs";
 import * as CT from "./courierTask.mjs";
 import * as AS from "./autopilotSub.mjs";
@@ -191,5 +194,18 @@ guarded("section 10", () => {
 });
 
 finished = true;
+sec("11. THE TURN-AWAY (round 23, section 50): the navigator's turnAway option on the breached courier");
+guarded("section 11", () => {
+    const seen = {}, grab = (key) => (ctx) => { seen[key] = ctx.nav; return T.crew("COND", ctx); };
+    const a = T.run(198001, "COND", { seconds: 120 }), b = T.run(198001, "COND", { seconds: 120, turnAway: false }), on = T.run(198001, "COND", { seconds: 120, turnAway: true });
+    T.run(198001, "COND", { seconds: 120, make: grab("off") }); T.run(198001, "COND", { seconds: 120, turnAway: true, make: grab("on") });   // round 10's DEV seeds only: the gate never flies the held set (a first draft used 199005-199010, recorded in section 50)
+    ok("!! OFF BY DEFAULT: no option and turnAway false fly the same run to the bit (every earlier round's task), and that navigator does not turn away", J(a) === J(b) && seen.off.snapshot().turnAway === false && seen.off.snapshot().fires === 0);
+    ok("!! turnAway true reaches the courier's navigator: it says so in its snapshot", seen.on.snapshot().turnAway === true && J(Object.keys(on)) === J(Object.keys(a)));
+    let found = null; for (const sd of [198001, 198002, 198003, 198004, 198005, 198006]) { const x = {}; T.run(sd, "COND", { seconds: 300, turnAway: true, make: (ctx) => { x.nav = ctx.nav; return T.crew("COND", ctx); } }); if (x.nav.snapshot().fires > 0) { found = { sd, fires: x.nav.snapshot().fires }; break; } }
+    ok("...and on the task's own seas the rule does fire (a seed among round 10's first six DEV seeds with a fire within 300 s)", found !== null, J(found));
+    const fs2 = require_fs(), src = fs2.readFileSync(new URL("../tools/ship/captainsTurnAwayCmd.mjs", import.meta.url), "utf8");
+    ok("the round's command is export-free and flies run() with turnAway true for the held set and without it for the check", !/^export\s/m.test(src) && /B\.run\(seed, crew, \{ turnAway: true \}\)/.test(src) && /B\.run\(seed, crew\), c = ref\.find/.test(src));
+});
+
 console.log(fails ? `\nbreachCourierTask-selfcheck: ${fails} FAILED` : "\nbreachCourierTask-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

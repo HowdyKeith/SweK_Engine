@@ -1,0 +1,80 @@
+{
+ "round": 23,
+ "on": {
+  "verdict": "COND BEATS COMBINED",
+  "keepsRouteGoals": true,
+  "keepsTriageSurvival": true,
+  "pairs": {
+   "goalsVsCombined": {
+    "aMore": 75,
+    "bMore": 0,
+    "pA": 2.6469779601696865e-23,
+    "pB": 0.9999999999999997
+   },
+   "survivalVsCombined": {
+    "aMore": 2,
+    "bMore": 3,
+    "pA": 0.8125,
+    "pB": 0.5
+   },
+   "goalsVsRoute": {
+    "aMore": 44,
+    "bMore": 14,
+    "pA": 0.00005024834963457403,
+    "pB": 0.9999849420451852
+   },
+   "survivalVsTriage": {
+    "aMore": 13,
+    "bMore": 6,
+    "pA": 0.08353424072265625,
+    "pB": 0.9682159423828125
+   }
+  }
+ },
+ "off": {
+  "verdict": "COND BEATS COMBINED",
+  "keepsRouteGoals": true,
+  "keepsTriageSurvival": true,
+  "pairs": {
+   "goalsVsCombined": {
+    "aMore": 75,
+    "bMore": 1,
+    "pA": 1.0190865146653293e-21,
+    "pB": 1.0000000000000002
+   },
+   "survivalVsCombined": {
+    "aMore": 1,
+    "bMore": 5,
+    "pA": 0.984375,
+    "pB": 0.109375
+   },
+   "goalsVsRoute": {
+    "aMore": 43,
+    "bMore": 10,
+    "pA": 0.0000027752604445652196,
+    "pB": 0.9999993895744912
+   },
+   "survivalVsTriage": {
+    "aMore": 13,
+    "bMore": 5,
+    "pA": 0.048126220703125,
+    "pB": 0.98455810546875
+   }
+  }
+ },
+ "condOnOff": {
+  "goals": {
+   "aMore": 14,
+   "bMore": 15,
+   "pA": 0.644464448094368,
+   "pB": 0.5
+  },
+  "survival": {
+   "aMore": 6,
+   "bMore": 3,
+   "pA": 0.25390625,
+   "pB": 0.91015625
+  }
+ },
+ "holds": true
+}

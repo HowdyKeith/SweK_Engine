@@ -99,6 +99,8 @@ if (has("--dry-run")) process.exit(0);
 
 let failed = 0;
 for (const p of plan) {
+    // 2026-11-30: a round found finished (a resumed peer job whose saved state already held the flight: rig-h84) is still ZIPPED, so its data goes back with the job.
+    if (p.done && p.o && has("--zip")) { zipRound(p.n); continue; }
     if (!p.o || p.done) continue;
     const c = cmdOf(p.n), rel = path.relative(eng, c).replace(/\\/g, "/");
     if (p.o.search) {

@@ -56,6 +56,9 @@
   .wbtn .d{font-size:9px;color:var(--ghost);letter-spacing:1px}
   /* fleet status */
   #fleets{right:18px;top:96px;width:216px;padding:12px;pointer-events:none}
+  /* ship models (2026-11-29, docs/SHIP-GLB-MODEL-SWAP.md) */
+  #shipModels{left:18px;top:16px;padding:6px 10px;max-width:440px;pointer-events:auto;font-size:11px;letter-spacing:1px;cursor:default}
+  #shipModels summary{cursor:pointer;color:var(--ghost);letter-spacing:2px}
   .frow{display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:12px}
   .pips{letter-spacing:2px}
   .foehdr{color:var(--hit)} .youhdr{color:var(--sonar)}
@@ -100,6 +103,7 @@
 
 <div class="hud" id="top"><h1>A B Y S S</h1><div class="sub">3D · NAVAL COMMAND</div></div>
 <div class="hud panel" id="turn">— — —</div>
+<details class="hud panel" id="shipModels" title="Put a downloaded .glb ship on the board (the drawn ships stay the fallback)"><summary>SHIP MODEL (.glb)</summary><div id="shipModelsPanel"></div></details>
 
 <div class="hud panel" id="arms">
   <div class="lbl">ARMAMENT</div>
@@ -132,6 +136,9 @@
 
 <div id="end"><div class="card"><h2 id="endH">—</h2><p id="endP">—</p><button id="again">RE-ENGAGE</button></div></div>
 
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
 <script type="module">
 "use strict";
 /* v1989 — offline-first: use the engine's vendored three (ESM) with a CDN fallback,
@@ -141,6 +148,19 @@ let THREE;
 try { THREE = await import("/vendor/three/three.module.js"); }
 catch { THREE = await import("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.min.js"); }
 try { if (THREE.ColorManagement) THREE.ColorManagement.enabled = false; } catch {}
+// 2026-11-29 -- THE SHIP MODELS (docs/SHIP-GLB-MODEL-SWAP.md): a downloaded .glb per class of ship (render/shipModelsCore.mjs, render/shipModels3d.mjs; the picker is render/shipModelsPanel.mjs).
+// Nothing is assigned until the form says so; the drawn ships are the fallback, and a page whose model modules do not load plays exactly as before.
+let shipStore = null, shipHost = null, shipModelsError = "";
+try {
+  const SC = await import("/render/shipModelsCore.mjs"), SH = await import("/render/shipModels3d.mjs");
+  shipStore = SC.makeShipModelStore(); shipHost = SH.createShipModelHost(THREE, { store: shipStore });
+} catch (e) { shipModelsError = String((e && e.message) || e).slice(0, 120); }
+function dressShip(o){ if(shipHost) try { shipHost.dress(o); } catch(e) { /* a ship that cannot be dressed stays drawn */ } }
+function allShips(){
+  return [...playerFleet, ...enemyFleet].filter(s=>s.group).map(s=>({ grp:s.group, segMeshes:s.segMeshes, len:s.len, name:s.name }))
+    .concat(statusMinis.map(m=>({ grp:m.grp, segMeshes:m.segMeshes, len:m.ship.len, name:m.ship.name })));
+}
+function redressAll(){ for(const o of allShips()) dressShip(o); }
 
 // v4205 -- real shell ballistics. This page is already a module, so the physics is a plain import rather
 // than a window shim. See fireCannon() for what it replaced.
@@ -152,7 +172,7 @@ import * as BALLISTICS from "/physics/ballistics.mjs";
 // atlas, so the fleet and the pegs throw shadows on the sea and the seabed under it, and with &fog=1 their beams stand in the haze, cut by those shadows.
 // window.__battleLit (with ?lights=1) reports { frames, lights, stats, patched, capture(), addFlash(pos, color, intensity, range, ttl) } for tools/ship/clusteredLightsThree-selfcheck.mjs.
 import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
-import { createShipModels } from "/render/shipModels3d.mjs";   // 2026-11-28: the hulls, shared with the sub arena
+import { createShipModels } from "/render/shipHulls3d.mjs";   // 2026-11-28 (renamed from shipModels3d.mjs at the merge with the .glb swap, which took that name): the hulls, shared with the sub arena
 const LQ = new URLSearchParams(location.search), LIT = LQ.get("lights") === "1", LFOG = LIT && LQ.get("fog") === "1";
 const flashes = [], liveShells = new Set();
 let lit = null, litFog = null, litTarget = null, litTime = 0;
@@ -270,7 +290,7 @@ function init(){
   document.getElementById("rotate").addEventListener("click", rotateSelected);
   document.getElementById("rand").addEventListener("click", randomizePlayer);
   document.getElementById("deploy").addEventListener("click", deploy);
-  addEventListener("keydown", e=>{ if(e.key==="r"||e.key==="R") rotateSelected(); });
+  addEventListener("keydown", e=>{ if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; if(e.key==="r"||e.key==="R") rotateSelected(); });   // 2026-11-29 -- typing in the model form does not rotate a ship
 }
 
 // ============================================================ ocean + seabed
@@ -363,8 +383,8 @@ function buildBoardLines(board){
 
 // ============================================================ ships
 // ---- ship model kit (procedural, per-segment so sinking/cracking still works) ----
-// 2026-11-28 -- the hulls (SP, smat, sbox, scyl, makeProw, the turret, bridge, funnel and mini-plane, decorateSegment, buildShipBody) MOVED WORD FOR WORD to render/shipModels3d.mjs,
-// so the sub arena draws its surface ships with them; tools/ship/shipModels3d-selfcheck.mjs holds the module to this page's code as it stood, mesh for mesh.
+// 2026-11-28 -- the hulls (SP, smat, sbox, scyl, makeProw, the turret, bridge, funnel and mini-plane, decorateSegment, buildShipBody) MOVED WORD FOR WORD to render/shipHulls3d.mjs,
+// so the sub arena draws its surface ships with them; tools/ship/shipHulls3d-selfcheck.mjs holds the module to this page's code as it stood, mesh for mesh.
 const SHIP_MODELS = createShipModels(THREE, { cell: CFG.CELL }), { buildShipBody } = SHIP_MODELS;
 
 function makeShipMesh(board, ship){
@@ -378,6 +398,7 @@ function makeShipMesh(board, ship){
   ship.center = center.clone(); grp.userData.ship = ship;
   if(ship.side==="enemy") grp.visible = true, grp.traverse(o=>{ if(o.material){ o.material.transparent=true; o.material.opacity=0.0; } if(o.isMesh) o.castShadow=false; });   // v1989 — castShadow OFF while hidden: opacity-0 hulls still cast shadows onto the seabed, visible through the water — the whole enemy layout leaked
   scene.add(grp);
+  dressShip({ grp, segMeshes, len:ship.len, name:ship.name });   // 2026-11-29 -- after the hidden-enemy state is set: a model's pieces take it
   floaters.push(ship);
 }
 
@@ -661,7 +682,7 @@ function buildStatusMinis(){
   playerFleet.forEach((s,i)=>{
     const { grp, segMeshes }=buildShipBody(s.name,s.len);
     grp.scale.setScalar(0.3); const sl=slots[i]||[0,0]; grp.position.set(sl[0],0,sl[1]);
-    statusScene.add(grp);
+    statusScene.add(grp); dressShip({ grp, segMeshes, len:s.len, name:s.name });
     statusMinis.push({ ship:s, grp, segMeshes, sunkApplied:false, tilt:0 });
   });
 }
@@ -980,6 +1001,14 @@ function onResize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjecti
   renderer.setSize(innerWidth,innerHeight); }
 
 init(); animate();
+// 2026-11-29 -- the ship model picker, and the hook the gate (tools/ship/battleship3dModels-selfcheck.mjs) reads; the hook changes nothing
+if (shipStore) {
+  try { const P = await import("/render/shipModelsPanel.mjs");
+    P.mountShipModelsPanel(document.getElementById("shipModelsPanel"), { store: shipStore, onChange: redressAll, getStates: () => allShips().map(o=>o.grp.userData.modelState).filter(Boolean) });
+  } catch (e) { document.getElementById("shipModelsPanel").textContent = "the model picker is unavailable here (" + String((e && e.message) || e).slice(0, 80) + ")"; }
+} else document.getElementById("shipModelsPanel").textContent = "the model picker is unavailable here (" + shipModelsError + ")";
+window.__abyss = { get playerFleet(){ return playerFleet; }, get enemyFleet(){ return enemyFleet; }, get minis(){ return statusMinis; }, allShips, redressAll, revealEnemySeg, sinkShip, newGame, select(i){ selectedShip = playerFleet[i] || null; },
+  get store(){ return shipStore; }, get host(){ return shipHost; }, triangles(){ renderer.render(scene,camera); return renderer.info.render.triangles; } };
 
 
 // ─── v822 — Universal viewer protocol ────────────────────

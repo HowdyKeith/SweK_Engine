@@ -13,7 +13,12 @@
 //   4  THE FIGHTS ARE PINNED              seven fights to the tick, and the totals of 72 fights (three gunner skills against the PD autopilot, the shipped fruit fly and the shipped GPU Brain as the fighters) -- plus the findings they state: the bomber is only lost to
 //                                         green gunners; the trained fighters hurt it where the PD fighters never touch it; and, without the hold-fire rule, the fighters kill each other (167 friendly hits against none on the bomber) where with it they do not
 //   5  THE FRONT DOOR                     the export list is pinned and the report lines say real numbers
+//   7  THE FIGHTER CLASSES                trainer (the fight as it was, to the bit) and jet (jetFight's jet, its layout scaled); each round's life its own gun's
 //
+// 2026-11-30 -- THE FIGHTER CLASSES (section 7, backlog bomber-faster-fighter-class): 13 mutants, every one red by name on the first pass: J1 the jet's distance unscaled 2 | J2 its speed unscaled 2 | J3 the height offset
+//   unscaled 1 | J4 the beam's back offset unscaled 1 | J5 the jet on the trainer's pilot 3 | J6 its gun not given 2 | J7 its guide not given 1 | J8 its model not given 2 | J9 the default the jet 21 | J10 an unknown class
+//   taken as the trainer 1 | J11 a given pilot ignored 4 | J12 the scenario not told the class 1 | J13 (brain/dogfightArena.mjs) rounds back to the first craft's life 2. The trainer's fights are the same to the bit
+//   (sections 1-6 unchanged, and brain/dogfightArena-selfcheck, jetFight-selfcheck and tools/ship/bomberPage-selfcheck green after the arena's change).
 // SABOTAGE LOG -- FIFTY-SEVEN, each applied to brain/bomberFight.mjs in a scratch worktree, the gate run, the worktree restored; every one red by name (the number is how many rows went red):
 //   B1 stern comes from 400-500 m 9 | B2 stern is only 60 m aside 9 | B3 stern height is 20 m 9 | B4 stern nose 0.3 rad off 9 | B5 beam comes from 300-500 m 10 | B6 beam only from one side 9
 //   B7 beam back 0-400 9 | B8 beam nose away from the bomber 9 | B9 beam nose 0.5 rad off 9 | B10 head-on from 700-900 m 4 | B11 head-on 300 m aside 3 | B12 head-on flies the bomber's heading 3
@@ -28,12 +33,16 @@
 //   B52 friendly hits are the friendly hits taken 1 | B53 the seat rounds are the first seat's 11 | B54 flying counts every fighter 1 | B55 a fight is one tick 15 | B56 the fighters' killedAt is dropped 1
 //   B57 the report forgets it is chosen 1
 // TWO WENT 0 RED THE FIRST TIME AND WERE FIXED IN THE GATE, NOT EXCUSED: B41 (an options object is looked up as a name) because the gate called build() with it unguarded and the exception ended the run before a row could fail -- every section now runs inside a guard that turns a throw into a named FAIL, and the row calls build() inside a try; and B52 (friendly hits summed from the wrong field) because the numbers\n// I had set by hand for the two fields happened to add up to the same 6 -- friendly hits taken are now 0, 2 and 5. THE FIRST DRAFT OF THE GATE ALSO FOUND A BUG IN THE SCENARIO: the beam attack's 'back' distance was drawn twice (once for each coordinate), so the position was not 0-200 m behind the bomber at all but a skewed vector (the stated box failed at 419-717 m out) -- it is drawn once, and every pinned fight below is from the corrected scenario.
+// SECTION 6 (2026-11-29, the network option), sabotaged the same way: N1 the network ignored 1 | N2 the network behind a differently seeded sight 2 | N3 the network not checked 1 | N4 build not handing
+//   the network back 1 (the section threw, counted red). None went 0 red.
 "use strict";
 import "../physics/mechanics/rigidBody6dofEuler.mjs";   // 2026-11-04 -- the 6-DOF numbers this gate holds were measured under the first-order orientation step, so it flies that step (see that file)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as BF from "./bomberFight.mjs";
+import * as SGmod from "./seatGunnerPolicy.mjs";   // 2026-11-29 (section 6): the seat-gunner networks, as the option's network
+import * as MGmod from "./seatGunnerMlp.mjs";
 import * as A from "./dogfightArena.mjs";
 import * as AF from "./autopilotFlight.mjs";
 import * as PF from "./pilotFlightPolicy.mjs";
@@ -155,10 +164,46 @@ section(() => {
 
 console.log("\n5. THE FRONT DOOR");
 section(() => {
-    ok("!! the export list is pinned: BOMBER_ID, DEFAULT_GUNNERS, FIGHTERS, GUNNERS, KINDS, SECONDS, build, fight, reportLines, scenario, tally", Object.keys(BF).sort().join(",") === "BOMBER_ID,DEFAULT_GUNNERS,FIGHTERS,GUNNERS,KINDS,SECONDS,build,fight,reportLines,scenario,tally", Object.keys(BF).sort().join(","));
+    ok("!! the export list is pinned: BOMBER_ID, DEFAULT_FIGHTER_CLASS, DEFAULT_GUNNERS, FIGHTERS, FIGHTER_CLASSES, GUNNERS, KINDS, SECONDS, build, fight, fighterClass, reportLines, scenario, tally (the fighter classes added 2026-11-30)", Object.keys(BF).sort().join(",") === "BOMBER_ID,DEFAULT_FIGHTER_CLASS,DEFAULT_GUNNERS,FIGHTERS,FIGHTER_CLASSES,GUNNERS,KINDS,SECONDS,build,fight,fighterClass,reportLines,scenario,tally", Object.keys(BF).sort().join(","));
     const lines = BF.reportLines();
     ok("the report lines say real numbers and that the settings are chosen, not measured", lines.length === 2 && lines.every((l) => !/NaN|undefined/.test(l)) && /chosen, not measured/.test(lines[0]) && /perfect 4\/4 bomber, 12\/12/.test(lines[1]), lines[1]);
 });
 
+console.log("\n6. A NETWORK IN THE SEATS (2026-11-29, backlog bomber-gunner-network)");
+section(() => {
+    const SG = SGmod, MG = MGmod, rule = BF.fight(3, "beam"), flyHand = BF.fight(3, "beam", { network: { module: SG, weights: SG.handWeights() } }), mlpHand = BF.fight(3, "beam", { network: { module: MG, weights: MG.handWeights() } });
+    ok("!! THE HAND WEIGHTS ARE THE RULE: a fight with the fruit fly's or the GPU Brain's hand weights in every seat is the rule's fight, tally for tally, to the bit (and the rule's seats fire)",
+        JSON.stringify(flyHand) === JSON.stringify(rule) && JSON.stringify(mlpHand) === JSON.stringify(rule) && rule.bomber.seatRounds > 0, `rule ${rule.bomber.seatRounds} rounds from the seats`);
+    const greenRule = BF.fight(2, "stern", { gunners: "green" }), greenHand = BF.fight(2, "stern", { gunners: "green", network: { module: SG, weights: SG.handWeights() } });
+    ok("...under another skill and attack too (green, stern, seed 2): the network is handed the same sight the rule would have had", JSON.stringify(greenHand) === JSON.stringify(greenRule));
+    const zero = BF.fight(3, "beam", { network: { module: SG, weights: SG.zeroWeights() } }), b = BF.build(3, "beam", { network: { module: MG, weights: MG.zeroWeights() } });
+    ok("!! THE NETWORK IS IN THE SEATS: the zero weights never fire (0 rounds from the seats where the rule fires); build() hands the network back, and null without one",
+        zero.bomber.seatRounds === 0 && b.network.module === MG && BF.build(3, "beam").network === null, `zero ${zero.bomber.seatRounds} rounds`);
+    const bad = (n) => { try { BF.build(1, "stern", { network: n }); return null; } catch (e) { return e.message; } };
+    ok("a network that is not a seat-gunner library with its weights is REFUSED by name (no gunnerFactory; the wrong weight count)", /network must be null or \{ module/.test(bad({ module: {}, weights: [] }) || "") && /860|weights/.test(bad({ module: SG, weights: new Float32Array(5) }) || "") && bad(null) === null);
+});
+
+console.log("\n7. THE FIGHTER CLASSES (2026-11-30, backlog bomber-faster-fighter-class)");
+section(() => {
+    const JF = BF.fighterClass("jet");
+    ok("!! the classes are trainer (the default) and jet; the jet is jetFight's: the light jet's model (4,500 kg), JET_GUN, GUIDE_JET, jetFightPilot, its layout x 3.1 in distance and x 140/45 in speed; an unknown class refused by name",
+        BF.FIGHTER_CLASSES.join() === "trainer,jet" && BF.DEFAULT_FIGHTER_CLASS === "trainer" && JF.model.mass === 4500 && JF.spec.muzzleSpeed === 800 && JF.spec.life === 1.5 && JF.guide.minAltitude === 500 && JF.pilot === AF.jetFightPilot && JF.distance === 3.1 && Math.abs(JF.speed - 140 / 45) < 1e-15
+        && BF.fighterClass("trainer").pilot === AF.pilot && BF.fighterClass("trainer").model === null && /a fighter class is trainer or jet/.test(throws(() => BF.fighterClass("rocket")) || "") && /a fighter class is/.test(throws(() => BF.build(1, "stern", { fighterClass: "rocket" })) || ""));
+    ok("!! the TRAINER's scenario is the fight as it was: no class and 'trainer' give the same scenario to the bit, every kind", BF.KINDS.every((k) => [1, 2, 3].every((sd) => JSON.stringify(BF.scenario(sd, k)) === JSON.stringify(BF.scenario(sd, k, { fighterClass: "trainer" })))));
+    const sc4 = (fc) => BF.scenario(5, "mixed", { fighters: 3, bomber: BM.createBomber({ scale: 4 }), fighterClass: fc }), T = sc4("trainer"), J = sc4("jet"), b = T.bomber.pos;
+    ok("!! the JET's scenario is the trainer's from the same draws, scaled: each fighter's offset from the bomber (height too) x 3.1, its speed x 140/45, its heading and pitch the same; the bomber the same",
+        JSON.stringify(T.bomber) === JSON.stringify(J.bomber) && T.fighters.every((f, i) => { const g = J.fighters[i]; return g.kind === f.kind && g.heading === f.heading && g.pitch === f.pitch && Math.abs(g.speed - f.speed * 140 / 45) < 1e-9 && [0, 1, 2].every((a) => Math.abs((g.pos[a] - b[a]) - 3.1 * (f.pos[a] - b[a])) < 1e-6); }),
+        JSON.stringify(J.fighters.map((f) => [f.kind, f.speed.toFixed(1)])));
+    const bj = BF.build(2, "stern", { fighterClass: "jet", scale: 4 }), bt = BF.build(2, "stern", { scale: 4 }), fj = bj.arena.crafts.slice(1), ft = bt.arena.crafts.slice(1);
+    ok("!! a jet build's fighters fly the jet's model, gun, guide and pilot; a trainer build's the arena's defaults (the trainer); the bomber is the same craft in both",
+        fj.every((c) => c.model === JF.model && c.spec === JF.spec && c.guide === JF.guide && c.pilot === AF.jetFightPilot) && ft.every((c) => c.spec.muzzleSpeed === 300 && c.pilot === AF.pilot && c.model !== JF.model) && bj.fighterClass === "jet" && bt.fighterClass === "trainer"
+        && bj.arena.crafts[0].bomber.scale === 4 && bj.arena.crafts[0].spec.life === bt.arena.crafts[0].spec.life);
+    let seen = null; for (let i = 0; i < 90 * 60 && !bj.arena.done && !seen; i++) { A.stepArena(bj.arena); const fr = bj.arena.rounds.filter((r) => r.owner !== BF.BOMBER_ID); if (fr.length) seen = fr; }
+    ok("!! EACH ROUND LIVES AS ITS GUN SAYS (the arena, 2026-11-30): a jet's rounds carry the jet gun's 1.5 s in a fight whose first craft (the bomber) has a 2 s gun", seen !== null && seen.every((r) => r.life === 1.5), seen ? `${seen.length} rounds, life ${seen[0].life}` : "no fighter round in the fight");
+    const tr = BF.build(2, "stern"); let tseen = null; for (let i = 0; i < 90 * 60 && !tr.arena.done && !tseen; i++) { A.stepArena(tr.arena); const fr = tr.arena.rounds.filter((r) => r.owner !== BF.BOMBER_ID); if (fr.length) tseen = fr; }
+    ok("...and a trainer's rounds the trainer gun's 2 s, the life they always had", tseen !== null && tseen.every((r) => r.life === 2));
+    const once = BF.fight(3, "beam", { fighterClass: "jet", scale: 4 }), twice = BF.fight(3, "beam", { fighterClass: "jet", scale: 4 });
+    ok("a jet fight is flown to its end and the same seed flies it again to the bit", once.over && JSON.stringify(once) === JSON.stringify(twice), `${once.over}, t ${once.t.toFixed(2)}`);
+});
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

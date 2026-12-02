@@ -7,6 +7,7 @@
 //   2  THE TEST        conflictHeading by hand: a ship ahead, a ship astern, a closing ship, a ship the vessel passes beneath, statics only when asked, the static clearance at its boundary
 //   3  THE CHOICE      avoidHeading: unchanged without a conflict, the first qualifying offset, starboard first on a tie, a blocked starboard side forces port, none qualifying is stuck
 //   4  THE FLIGHT      the reference arm is flyHard's flight (the identity), the record, the counters, determinism, a bad arm throws
+//   5 to 9  FOLLOW-UPS 9, 10, 12, 13 and 18 (each logged above its section); 10  FOLLOW-UP 19: the region and the motion as options (the tank's), the defaults the open sea's
 //
 // SABOTAGE LOG (serial mutation pass of brain/subAvoidNav.mjs, one mutant per code line and operator, at most four of each operator on a line, two worktrees): 96 mutants; 62 red on the first pass and 34 survivors read one by one. Rows were added (the strict depth test, the look starting at k = 0, the reference identity on twelve DEV seeds in eight fields,
 //   the yield arm differing from the designated and turning, and a GOLDEN of the designated arm's thirty DEV flights -- a regression snapshot of this module's own output, NOT a hand derivation -- with its exits, ship hits and berg hits) and the survivors were run again: 34 mutants, 15 red, 19 survivors, of which one (the yield+avoid arm's turn switched off) was killed by one more row (checked: red).
@@ -209,5 +210,61 @@ console.log("\n8. FOLLOW-UP 13: THE LEAST BAD HEADING, PRICING THE EDGE");
     let f = 0, t = 0, k = 0, st = ""; for (const sd of A.SETS.dev.slice(0, 6)) { const r = safe(() => A.flyAvoid(pilot, H.hardScenario(sd, "hard-traffic"), A.LEASTEDGE_DESIGNATED)) || { fires: -1, turns: -1, stuck: -1, status: "?" }; f += r.fires; t += r.turns; k += r.stuck; st += r.status[0]; }
     ok("!! GOLDEN: the least-edge arm on DEV seeds 1-6 fires 5355, turns 3275, stuck 2080, statuses rrrrrr (the least arm's golden, section 7, is unchanged)", same({ f, t, k, st }, { f: 5355, t: 3275, k: 2080, st: "rrrrrr" }), JSON.stringify({ f, t, k, st }));
 }
+// SECTION 9 SABOTAGED 2026-11-30, each alone on a backup copy and restored (red rows by name): Z1 planEdge ignored 3 | Z2 the edge test off in the trigger 3 | Z3 a ship fire counted as edge-only 1 | Z4 the arm
+//   without the trigger 1 | Z5 the arm's fallback without the edge priced 1 | Z6 edge-only fires not counted 1 | Z7 HELD18 on HELD13's seeds 1 | Z8 the arm's candidates let into the band 1.
+//   FIRST PASS: Z3 went 0 red (no row put a ship and the band on the plan's arc at once, and DEV 1-6 never does); a row does now.
+console.log("\n9. FOLLOW-UP 18: THE PLAN'S OWN ARC KEPT IN THE BAND");
+{
+    ok("!! the three arms (FOLLOW-UP 12's, 13's and the plan-edge arm), its reference FOLLOW-UP 13's designated, HELD18 = 17701 to 17760, disjoint from HELD8 to HELD13", same(A.PLAN_ARMS, [A.LEAST_DESIGNATED, A.LEASTEDGE_DESIGNATED, "any+predict+edge+avoid-arc-edge-least-edge-plan"])
+        && A.PLAN_REFERENCE === A.LEASTEDGE_DESIGNATED && A.PLAN_DESIGNATED === "any+predict+edge+avoid-arc-edge-least-edge-plan" && A.HELD18.length === 60 && A.HELD18[0] === 17701 && A.HELD18[59] === 17760
+        && !A.HELD18.some((x) => [A.HELD8, A.HELD9, A.HELD10, A.HELD12, A.HELD13].some((h) => h.includes(x))));
+    const o3 = { edge: true, least: true, leastEdge: true }, o4 = { ...o3, planEdge: true };
+    // the region is x -40..440, y -140..140, the band 20 m, V 3 m/s: from (360, 0) heading east the plan's arc reaches x 435 within 25 s (past 420); from (200, 0) it reaches 275
+    const q = A.avoidHeadingArc(360, 0, 0, 0, 0, [], -Infinity, o3), p = A.avoidHeadingArc(360, 0, 0, 0, 0, [], -Infinity, o4);
+    ok("!! with NOTHING near, the plan's arc running out of the band: the plan-edge trigger FIRES for the edge alone and takes the first candidate whose arc stays in; FOLLOW-UP 13's rule stays quiet", !q.fired && p.fired && p.edgeOnly && p.turned && !A.conflictArc(360, 0, 0, 0, p.heading, [], -Infinity, { ships: true, statics: true, edge: true })
+        && A.OFFSETS.slice(0, A.OFFSETS.indexOf(p.heading)).every((d) => A.conflictArc(360, 0, 0, 0, d, [], -Infinity, { ships: true, statics: true, edge: true })), JSON.stringify({ q, p }));
+    const mid = A.avoidHeadingArc(200, 0, 0, 0, 0, [], -Infinity, o4);
+    ok("!! far from every side (from (200, 0) east: the arc ends at x 275) it stays quiet", !mid.fired && !mid.edgeOnly && mid.heading === 0);
+    const sh = A.avoidHeadingArc(0, 0, 0, 0, 0, [ship(100, 0, 0, 0)], -Infinity, o4);
+    ok("!! a SHIP on the plan's arc fires it as before, and that is not an edge-only fire", sh.fired && !sh.edgeOnly && same({ ...sh, edgeOnly: undefined }, { ...A.avoidHeadingArc(0, 0, 0, 0, 0, [ship(100, 0, 0, 0)], -Infinity, o3), edgeOnly: undefined }));
+    const both = A.avoidHeadingArc(360, 0, 0, 0, 0, [ship(420, 0, 0, 0)], -Infinity, o4);
+    ok("!! a ship AND the band both on the plan's arc (from (360, 0) east, a ship at 420): it fires for the SHIP, not counted edge-only", both.fired && !both.edgeOnly && A.conflictArc(360, 0, 0, 0, 0, [ship(420, 0, 0, 0)], -Infinity) && A.conflictArc(360, 0, 0, 0, 0, [], -Infinity, { ships: false, statics: false, edge: true }), JSON.stringify(both));
+    const stuckE = A.avoidHeadingArc(400, 0, 0, 0, 0, [], -Infinity, o4);
+    ok("!! stuck on the edge alone (from (400, 0) east every arc meets the band), it flies FOLLOW-UP 13's least-bad heading with the edge priced", stuckE.fired && stuckE.edgeOnly && stuckE.stuck && stuckE.heading === [0, ...A.OFFSETS].reduce((b, d) => (A.minClearArc(400, 0, 0, 0, d, [], -Infinity, { edge: true }) > A.minClearArc(400, 0, 0, 0, b, [], -Infinity, { edge: true }) ? d : b), 0), JSON.stringify(stuckE));
+    let f = 0, t = 0, k = 0, e = 0, st = "", e13 = 0; for (const sd of A.SETS.dev.slice(0, 6)) { const r = safe(() => A.flyAvoid(pilot, H.hardScenario(sd, "hard-traffic"), A.PLAN_DESIGNATED)) || { fires: -1, turns: -1, stuck: -1, edgeFires: -1, status: "?" }; f += r.fires; t += r.turns; k += r.stuck; e += r.edgeFires; st += r.status[0];
+        const r13 = safe(() => A.flyAvoid(pilot, H.hardScenario(sd, "hard-traffic"), A.LEASTEDGE_DESIGNATED)); e13 += r13 ? r13.edgeFires : -1; }
+    ok("!! GOLDEN: the plan-edge arm on DEV seeds 1-6 fires 6123, turns 4311, stuck 1812, edge-only 2036, statuses ctrrrr; FOLLOW-UP 13's arm counts no edge-only fire (its golden, section 8, is unchanged)", same({ f, t, k, e, st, e13 }, { f: 6123, t: 4311, k: 1812, e: 2036, st: "ctrrrr", e13: 0 }), JSON.stringify({ f, t, k, e, st, e13 }));
+}
+// SECTION 10 SABOTAGED 2026-11-30, each alone on a backup copy and restored (red rows by name), every one red on the first pass: Q1 conflictArc's band on the open sea's region 2 | Q2 conflictArc placing
+//   obstacles by H.posAt 4 | Q3 minClearArc's band on the open sea's region 2 | Q4 minClearArc by H.posAt 2 | Q5 the trigger not given the options 3 | Q6 the candidates not 2 | Q7 the least-bad measure not 1 |
+//   Q8 conflictArc's default region moved 6 | Q9 minClearArc's default motion made static 1 | Q10 avoidHeadingArc's default region moved 1 (the plan-edge golden). FOLLOW-UPS 8 to 18's goldens unchanged.
+console.log("\n10. FOLLOW-UP 19: THE REGION AND THE MOTION AS OPTIONS (the tank's walls, the tank's ships)");
+try {
+    const TANK = { x0: 0, x1: 500, y0: 0, y1: 300 }, o3 = { edge: true, least: true, leastEdge: true };
+    // a "ghost" is placed only by the `at` given here; H.posAt puts it 5 km away
+    const ghost = (gx, gy, r = 10) => ({ type: "ship", x: 5000, y: 5000, vx: 0, vy: 0, r, keel: Infinity, ghost: true, gx, gy }), at = (o, t) => (o.ghost ? [o.gx, o.gy] : H.posAt(o, t));
+    const cases = [[0, 0, 0, 0, 0, [ship(100, 0, 0, 0)]], [360, 0, 0, 0, 0, []], [200, 50, 3, 0.2, -0.3, [ship(260, 40, -1, 0.5), berg(240, 70)]], [400, 0, 0, 0, 0, [ship(420, 0, 0, 0)]]];
+    const W0 = { region: N.REGION, at: H.posAt };
+    ok("!! the defaults are the open sea's: conflictArc, minClearArc and avoidHeadingArc give the same with no region or at as with N.REGION and H.posAt given, on four cases, every option set (FOLLOW-UPS 8 to 18 unchanged)",
+        cases.every(([x, y, t, hc, h, obs]) => [{}, { edge: true }, { ships: true, statics: true, edge: true }].every((o) => A.conflictArc(x, y, t, hc, h, obs, -Infinity, o) === A.conflictArc(x, y, t, hc, h, obs, -Infinity, { ...o, ...W0 }))
+            && [{}, { edge: true }].every((o) => A.minClearArc(x, y, t, hc, h, obs, -Infinity, o) === A.minClearArc(x, y, t, hc, h, obs, -Infinity, { ...o, ...W0 }))
+            && [o3, { ...o3, planEdge: true }, { edge: true }].every((o) => same(A.avoidHeadingArc(x, y, t, hc, h, obs, -Infinity, o), A.avoidHeadingArc(x, y, t, hc, h, obs, -Infinity, { ...o, ...W0 })))));
+    ok("!! `region` moves the band: from (100, 150) east with nothing near, minClearArc's edge reading is 80 in the tank (100 - 20, its own start) and -30 in the open sea (150 is past its 140 - 20); conflictArc's edge test agrees",
+        A.minClearArc(100, 150, 0, 0, 0, [], -Infinity, { edge: true, region: TANK }) === 80 && A.minClearArc(100, 150, 0, 0, 0, [], -Infinity, { edge: true }) === -30
+        && !A.conflictArc(100, 150, 0, 0, 0, [], -Infinity, { edge: true, region: TANK }) && A.conflictArc(100, 150, 0, 0, 0, [], -Infinity, { edge: true })
+        && A.conflictArc(360, 0, 0, 0, 0, [], -Infinity, { edge: true }) && !A.conflictArc(360, 0, 0, 0, 0, [], -Infinity, { edge: true, region: { x0: -1000, x1: 1000, y0: -1000, y1: 1000 } }));
+    ok("!! `at` places the obstacles: a ship that H.posAt puts 5 km off and `at` puts at (50, 0) is on the arc from (0, 0) east (conflictArc true, minClearArc -43: 1 m less 44) only when `at` is given",
+        A.conflictArc(0, 0, 0, 0, 0, [ghost(50, 0)], -Infinity, { at }) && !A.conflictArc(0, 0, 0, 0, 0, [ghost(50, 0)], -Infinity) && near(A.minClearArc(0, 0, 0, 0, 0, [ghost(50, 0)], -Infinity, { at }), -43, 1e-9) && A.minClearArc(0, 0, 0, 0, 0, [ghost(50, 0)], -Infinity) > 1000);
+    const trig = A.avoidHeadingArc(0, 0, 0, 0, 0, [ghost(50, 0)], -Infinity, { ...o3, at }), quiet = A.avoidHeadingArc(0, 0, 0, 0, 0, [ghost(50, 0)], -Infinity, o3);
+    ok("!! avoidHeadingArc's TRIGGER reads `at`: the ghost ahead fires it with `at` and not without", trig.fired && !quiet.fired, JSON.stringify({ trig, quiet }));
+    const tk = A.avoidHeadingArc(250, 30, 0, 0, 0, [ghost(340, 30, 5)], -Infinity, { ...o3, region: TANK, at }), op = A.avoidHeadingArc(250, 30, 0, 0, 0, [ghost(340, 30, 5)], -Infinity, { ...o3, at });
+    ok("!! its CANDIDATES read `region`: 30 m off the tank's wall, a ship 90 m ahead, the turn taken is -30 degrees (away from the wall: +15 and +30 run into the band) in the tank, +30 in the open sea; each taken arc clears ships, statics and its own band",
+        tk.turned && op.turned && near(tk.heading, -Math.PI / 6, 1e-12) && near(op.heading, Math.PI / 6, 1e-12) && !A.conflictArc(250, 30, 0, 0, tk.heading, [ghost(340, 30, 5)], -Infinity, { ships: true, statics: true, edge: true, region: TANK, at })
+        && [Math.PI / 12, Math.PI / 6].every((h) => A.conflictArc(250, 30, 0, 0, h, [ghost(340, 30, 5)], -Infinity, { ships: true, statics: true, edge: true, region: TANK, at })), JSON.stringify({ tk: tk.heading, op: op.heading }));
+    const sk = A.avoidHeadingArc(250, 30, 0, 0, 0, [ghost(300, 30)], -Infinity, { ...o3, region: TANK, at }), so = A.avoidHeadingArc(250, 30, 0, 0, 0, [ghost(300, 30)], -Infinity, { ...o3, at });
+    const best = (W) => [0, ...A.OFFSETS].reduce((b, d) => (A.minClearArc(250, 30, 0, 0, d, [ghost(300, 30)], -Infinity, { edge: true, ...W }) > A.minClearArc(250, 30, 0, 0, b, [ghost(300, 30)], -Infinity, { edge: true, ...W }) ? d : b), 0);
+    ok("!! its LEAST-BAD heading reads both: stuck behind a ship 50 m ahead, 30 m off the tank's wall, it flies -60 degrees in the tank and +60 in the open sea, each the argmax of minClearArc with the edge priced under its own region and `at`",
+        sk.stuck && so.stuck && near(sk.heading, -Math.PI / 3, 1e-12) && near(so.heading, Math.PI / 3, 1e-12) && sk.heading === best({ region: TANK, at }) && so.heading === best({ at }), JSON.stringify({ sk: sk.heading, so: so.heading }));
+} catch (e) { fails++; console.log(`  FAIL  !! section 10 ran to the end (THE GATE THREW: ${String((e && e.message) || e).slice(0, 160)})`); }
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

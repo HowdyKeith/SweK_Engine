@@ -143,6 +143,21 @@ export function betterFile(name, a, b) {
     }
     return String(b).length > String(a).length ? "b" : "a";
 }
+/**
+ * 2026-11-30 -- WHAT A FINISHED ROUNDS JOB MUST HAND BACK. rig-h84 came back "ok" with only its log: the runner, resumed from a saved state that held the
+ * finished flight, skipped the round and zipped nothing, and the result then deleted the state the data was in. For each of the job's rounds: its zip
+ * (`rig-out/H<n>.zip` or `.tar.gz`) is the data; with no zip, the round's data files in brain/rig-results (`head-to-head<n>.json` among them) are attached
+ * as they are; with neither, the round has NO DATA and the job is not ok. `outNames` and `rrNames` are file names; returns { attach: [rr names], missing: [rounds] }.
+ */
+export function roundData(rounds, outNames, rrNames) {
+    const attach = [], missing = [], out = new Set(outNames || []), rr = (rrNames || []).slice().sort();
+    for (const n of rounds || []) {
+        if (out.has(`H${n}.zip`) || out.has(`H${n}.tar.gz`)) continue;
+        if (!rr.includes(`head-to-head${n}.json`)) { missing.push(n); continue; }
+        for (const f of rr) if (isStateFile(f, [n])) attach.push(f);
+    }
+    return { attach, missing };
+}
 /** What a peer is doing, from the tail of the runner's output: { round, phase } of the last "[rig] ... H<round> <search|fly|read>:" line, or null. */
 export function progressOf(logTail) {
     const all = [...String(logTail || "").matchAll(/\[rig\] \S+ H(\d{1,3}) (search|fly|read):/g)];

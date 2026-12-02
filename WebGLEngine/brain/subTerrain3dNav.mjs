@@ -18,6 +18,8 @@ const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.
 let MODEL = null;
 const navModel = () => MODEL || (MODEL = S.createSubModel(Object.freeze({ ...S.EXPLORER, seabed: 1000 })));
 
+/** 2026-11-29 (FOLLOW-UP 16, the depth reconcile): the floor at (x, y) of a terrain -- missionTask's sinusoid form, or a function (x, y) -> floor depth (main's world: a ridge's crest inside its x-range). */
+export const floorOf = (terrain, x, y) => (typeof terrain === "function" ? terrain(x, y) : MT.seabedAt(terrain, x, y));
 /** The seabed for a seed: a terrain { base, a1, l1, p1, a2, l2, p2, b, ly, py } in missionTask.seabedAt's form, ranges in TERRAIN, from a seeded generator (not the scenario's). */
 export function terrainFor(seed) {
     const r = mulberry((seed * 2654435761 + 9013) >>> 0), u = (lo, hi) => lo + (hi - lo) * r(), T = TERRAIN;
@@ -27,8 +29,8 @@ export function terrainFor(seed) {
 export const keelNeed = (o) => o.keel + H.VMARGIN + H.VRADIUS;
 /** The floor at nine points of a disc's footprint: the centre and eight on its circle; the least of them. */
 export function footprintFloor(terrain, o) {
-    let m = MT.seabedAt(terrain, o.x, o.y);
-    for (let k = 0; k < 8; k++) m = Math.min(m, MT.seabedAt(terrain, o.x + o.r * Math.cos(k * Math.PI / 4), o.y + o.r * Math.sin(k * Math.PI / 4)));
+    let m = floorOf(terrain, o.x, o.y);
+    for (let k = 0; k < 8; k++) m = Math.min(m, floorOf(terrain, o.x + o.r * Math.cos(k * Math.PI / 4), o.y + o.r * Math.sin(k * Math.PI / 4)));
     return m;
 }
 /** Can the vessel dive under this obstacle: a berg (finite keel) with the floor ALTITUDE below the keel clearance at every footprint point? */
@@ -44,14 +46,15 @@ export function nearOrAhead(x, y, h, o) {
 export function depthTarget(armName, terrain, obstacles, x, y, h, wantDepth) {
     let depth = wantDepth, held = false;
     if (armName === "any+3d") for (const o of obstacles) if (passableUnder(terrain, o) && nearOrAhead(x, y, h, o)) { const need = keelNeed(o); if (need > depth) { depth = need; held = true; } }
-    if (armName !== "any") depth = Math.min(depth, Math.min(MT.seabedAt(terrain, x, y), MT.seabedAt(terrain, x + SONAR_AHEAD * Math.cos(h), y - SONAR_AHEAD * Math.sin(h))) - ALTITUDE);
+    if (armName !== "any") depth = Math.min(depth, Math.min(floorOf(terrain, x, y), floorOf(terrain, x + SONAR_AHEAD * Math.cos(h), y - SONAR_AHEAD * Math.sin(h))) - ALTITUDE);
     return { depth, held };
 }
 
 /** Fly one hard-islands seed (over `terrain` when given, else terrainFor(seed): the gate gives a shallow one to reach the grounding) under an arm of TERRAIN_ARMS; the flyHard record plus { arm, grounded (bool), minFloor (least hull-to-floor gap, m), dives (ticks held down by a keel), passable (bergs passable under in this scenario), terrain }. */
-export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, terrain: terrainOverride = null } = {}) {
+export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, terrain: terrainOverride = null, scenario = null } = {}) {
     if (!TERRAIN_ARMS.includes(armName)) throw new Error(`subTerrain3dNav.flyTerrain: unknown arm "${armName}" (${TERRAIN_ARMS.join(", ")})`);
-    const sc = H.hardScenario(seed, KIND), terrain = terrainOverride || terrainFor(seed), st = sc.start, total = Math.round(seconds / dt), R = model.spec.radius, L = model.spec.length;
+    const sc = scenario || H.hardScenario(seed, KIND),   // FOLLOW-UP 16: another world's scenario may be given (default: the hard-islands one, as before)
+         terrain = terrainOverride || terrainFor(seed), st = sc.start, total = Math.round(seconds / dt), R = model.spec.radius, L = model.spec.length;
     const passable = sc.obstacles.filter((o) => passableUnder(terrain, o)), planSc = armName === "any+3d" ? Object.freeze({ ...sc, obstacles: Object.freeze(sc.obstacles.filter((o) => !passable.includes(o))) }) : sc;
     const field = H.buildLadderField(H.planShapes(planSc, 0, { mode: "now" }), sc.goal, st, { ladder }), sc0 = N.cellOf(field, st.x, st.y), noRoute = !(sc0 && field.dist[sc0.i] < N.BIG);
     let s = S.createState({ pos: [st.x, st.y, -st.depth], speed: st.speed, heading: st.heading, pitch: st.pitch, bank: st.bank, gamma: 0, w: [0, 0, 0], model });
@@ -65,7 +68,7 @@ export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt 
         const cv = ST.currentAt(sc.current, i * dt), cmd = pilot(s, target, cv), res = S.stepSub(model, s, cmd, dt, cv, sc.weightError), px = s.pos[0], py = s.pos[1];
         s = res.state; ticks++;
         if (res.status !== "submerged") { status = res.status; break; }
-        const x = s.pos[0], y = s.pos[1], now = (i + 1) * dt, a = S.attitude(s), floorGap = MT.seabedAt(terrain, x, y) - a.depth - (R * Math.cos(a.pitch) + 0.5 * L * Math.abs(Math.sin(a.pitch)));
+        const x = s.pos[0], y = s.pos[1], now = (i + 1) * dt, a = S.attitude(s), floorGap = floorOf(terrain, x, y) - a.depth - (R * Math.cos(a.pitch) + 0.5 * L * Math.abs(Math.sin(a.pitch)));
         path += Math.hypot(x - px, y - py);
         if (floorGap < minFloor) minFloor = floorGap;
         if (floorGap <= 0) { status = "grounded"; break; }
@@ -75,5 +78,5 @@ export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt 
         if (x < N.REGION.x0 || x > N.REGION.x1 || y < N.REGION.y0 || y > N.REGION.y1) { status = "left"; break; }
         if (MT.reached(s, sc.goal)) { status = "reached"; t = now; break; }
     }
-    return { arm: armName, kind: KIND, seed, status, hit, reached: status === "reached", grounded: status === "grounded", t, path, chord: Math.hypot(sc.goal.x - st.x, sc.goal.y - st.y), minClearance: minClear, minFloor: Number.isFinite(minFloor) ? minFloor : null, dives, passable: passable.length, ticks, noRoute };
+    return { arm: armName, kind: scenario ? scenario.kind : KIND, seed, status, hit, reached: status === "reached", grounded: status === "grounded", t, path, chord: Math.hypot(sc.goal.x - st.x, sc.goal.y - st.y), minClearance: minClear, minFloor: Number.isFinite(minFloor) ? minFloor : null, dives, passable: passable.length, ticks, noRoute };
 }

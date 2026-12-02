@@ -181,6 +181,25 @@ export function capThrust(pilot, arenaOf, cap = 12, probe = null) {
     };
 }
 
+/**
+ * The space doctrine's SIGNAL CAP (brain/SPACE_DOCTRINE_WIP.md, Round 5) on any pilot: the cap starts at `low`; at the first decision at or after `decideT` seconds the team reads the
+ * damage its fighters have taken from the ship's hits up to the previous tick, and the cap is `high` for the rest of the fight at `threshold` or more, else `low`. The damage is read from
+ * the arena's own hit events: during a tick's decisions `arena.events` still holds the previous tick's, so they are added once per tick. `probe`, when given, is written
+ * { decidedAt, damageAtDecision, chosen }. The rule of signalCapStudy's arm SIGNAL, as a wrapper the page can use; one wrapper serves the whole team.
+ */
+export function signalCap(pilot, arenaOf, { low = 12, high = 20, decideT = 4, threshold = 20, probe = null } = {}) {
+    let damage = 0, seenTick = -1, chosen = null, team = null;
+    const capped = (cap) => capThrust(pilot, arenaOf, cap);
+    const lowPilot = capped(low), highPilot = capped(high);
+    return (body, target, opts) => {
+        const arena = arenaOf();
+        if (!team) team = new Set(arena.crafts.filter((c) => c.kind === "fighter").map((c) => c.id));
+        if (arena.i !== seenTick) { if (arena.i > 0) for (const e of arena.events || []) if (e.type === "hit" && team.has(e.victim)) damage += e.damage; seenTick = arena.i; }
+        if (chosen === null && arena.i * arena.dt >= decideT - 1e-9) { chosen = damage >= threshold ? high : low; if (probe) Object.assign(probe, { decidedAt: arena.i, damageAtDecision: damage, chosen }); }
+        return (chosen === high ? highPilot : lowPilot)(body, target, opts);
+    };
+}
+
 export function reportLines() {
     return ["[spaceNav] the navigation layer for the rock field: a 3-D Dijkstra field toward the strafe sphere, the aim the farthest descent cell in sight, flown outside the strafe range only (brain/ROCK_NAV_WIP.md)",
         `  cell ${NAV_DEFAULTS.cell}, half-width ${NAV_DEFAULTS.half}, margin ${NAV_DEFAULTS.margin}, re-aim every ${NAV_DEFAULTS.every} ticks`];

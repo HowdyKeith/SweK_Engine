@@ -1,0 +1,767 @@
+// WebGLEngine/brain/lplc2Population.mjs -- UNNUMBERED (the version is chosen at ship time; the registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md, the gate is brain/lplc2Population-selfcheck.mjs)
+//
+// THE LPLC2 POPULATION: Part 41's SUPPORTED cell (brain/lplc2Subunits.mjs cellFromMaps -- cos^2 arms, Part 19's inward term at w = 1, Part 24's tangential term at w3 = 1 on the centre pairing), placed at each
+// right-side LPLC2's lobula-plate centroid (vendor/male-cns/giant-fiber-visual-retinotopy.json), 5 degrees a lattice column (UNVERIFIED: backlog fly-lattice-calibration), the lattice turned 45 degrees so the
+// measured sub-field axes (Part 1: along the lattice's diagonals) lie along the frame's axes. Every cell uses the population's MEAN axes. Each cell reads the 90 x 90 window of one large frame's motion maps
+// centred on it -- exactly the single cell's frame -- so the cell is the single cell, unchanged. The stimulus is Ache et al. 2019's looming disc at a given r/v, on a flat 1 degree a pixel frame, through
+// brain/flyEmdLplc2Gf.mjs's layer 1 at 1 ms a frame (its filters are in seconds; only the sampling changes). The population's response is the sum of its cells' R.
+// Pure apart from the frames it draws: no DOM, no clock, no Math.random, no file (the caller hands it the data).
+"use strict";
+import * as FE from "./flyEmdLplc2Gf.mjs";
+import * as L from "./lplc2Subunits.mjs";
+import * as GF from "./flyGfLoomModel.mjs";
+
+export const POP = Object.freeze({ degPerCol: 5, reach: 75, frame: 240, step: 0.001, preS: 0.02, postS: 0.15, theta0: 10, theta1: 90, rvs: Object.freeze([0.01, 0.02, 0.04, 0.08]), window: 90 });
+export const READING = Object.freeze({ r2: 0.95, r2Not: 0.8, band: Object.freeze([30, 60]) });
+const DEG = Math.PI / 180, W2 = (POP.window - 1) / 2;
+
+/** The right-side LPLC2 cells of the retinotopy file, in degrees from the population's mean position, the lattice turned 45 degrees: [{ bodyId, x, y (whole degrees), d (degrees, unrounded), counted }]. */
+export function placeCells(data, { side = "R", degPerCol = POP.degPerCol, reach = POP.reach } = {}) {
+    const cs = data.cells.filter((c) => c.type === "LPLC2" && c.side === side && c.lop);
+    if (!cs.length) throw new Error(`lplc2Population.placeCells: no ${side} LPLC2 cell with a lobula-plate centroid`);
+    const mx = cs.reduce((a, c) => a + c.lop.x, 0) / cs.length, my = cs.reduce((a, c) => a + c.lop.y, 0) / cs.length;
+    return cs.map((c) => {
+        const dx = c.lop.x - mx, dy = c.lop.y - my, X = ((dx + dy) / Math.SQRT2) * degPerCol, Y = ((dy - dx) / Math.SQRT2) * degPerCol, d = Math.hypot(X, Y);
+        return { bodyId: c.bodyId, x: Math.round(X), y: Math.round(Y), d, counted: d <= reach };
+    });
+}
+
+/** PART 50 (registered first): the right LPLC2 cells of Part 48's calibration run (brain/flyLatticeCalibration48Run.json, `cal`) at their lobula-plate centroids' azimuth and elevation, on the
+ *  azimuthal equidistant frame about the population's centre direction (cal.population.centre): a cell rho degrees from the centre at bearing beta (from the local east, increasing azimuth, toward the
+ *  local north, increasing elevation) is at (rho cos beta, rho sin beta), rounded to whole degrees; counted within `reach` degrees (unrounded). Cells outside the map are not placed.
+ *  Returns { cells: [{ bodyId, x, y, d, counted }], outside: [bodyId] }, `cells` in runLoom's shape.
+ *  PART 52 (registered first): `side` "L" places the left cells (their mirrored angles), about a `centre` that must be given ({ az, el, inside }: Part 48's run records only the right one). */
+export function placeCellsCalibrated(cal, { reach = POP.reach, side = "R", centre = null } = {}) {
+    if (side !== "R" && side !== "L") throw new Error(`lplc2Population.placeCellsCalibrated: side is R or L, got ${JSON.stringify(side)}`);
+    if (side === "L" && !centre) throw new Error("lplc2Population.placeCellsCalibrated: the left side needs its centre given (Part 48's run records only the right one)");
+    const c0 = centre || (cal && cal.population && cal.population.centre);
+    if (!c0 || !c0.inside) throw new Error("lplc2Population.placeCellsCalibrated: the calibration's population centre is missing or outside the map");
+    const v = (o) => [Math.cos(o.el * DEG) * Math.cos(o.az * DEG), Math.cos(o.el * DEG) * Math.sin(o.az * DEG), Math.sin(o.el * DEG)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const c = v(c0), az = c0.az * DEG, el = c0.el * DEG, east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)];
+    const cells = [], outside = [];
+    for (const x of cal.cells.filter((q) => q.type === "LPLC2" && q.side === side && q.at === "lop")) {
+        if (!x.inside) { outside.push(x.bodyId); continue; }
+        const u = v(x), rho = Math.acos(Math.max(-1, Math.min(1, dot(u, c)))) / DEG, beta = Math.atan2(dot(u, north), dot(u, east));
+        cells.push({ bodyId: x.bodyId, x: Math.round(rho * Math.cos(beta)), y: Math.round(rho * Math.sin(beta)), d: rho, counted: rho <= reach });
+    }
+    if (!cells.length) throw new Error(`lplc2Population.placeCellsCalibrated: no ${side === "R" ? "right" : "left"} LPLC2 cell inside the map`);
+    return { cells, outside };
+}
+
+/** PART 50's second reading: theta* against Part 43's 38.2 degrees, within 5 degrees. */
+export const SIZE50 = Object.freeze({ part43: 38.2, tol: 5 });
+export function readSize50(fit) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "NOT READ (a >= 0: no theta*)";
+    return Math.abs(fit.thetaStar - SIZE50.part43) <= SIZE50.tol + 1e-12 ? "THE SIZE HELD" : "THE SIZE MOVED";
+}
+
+/** PART 55 (registered first): the loom at Ache et al. 2019's position (Part 54): azimuth 50 (the fly's right) and elevation 11 in Zhao's frame, and 20 degrees either side in elevation for the
+ *  unstated pitch; theta* read against the centred loom's 38.5 (Part 51). */
+export const ACHE55 = Object.freeze({ az: 50, el: 11, pitch: 20, elevations: Object.freeze([-9, 11, 31]), centred: 38.5, tol: 5 });
+export function readSize55(fit) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "NOT READ (a >= 0: no theta*)";
+    return Math.abs(fit.thetaStar - ACHE55.centred) <= ACHE55.tol + 1e-12 ? "THE SIZE HELD OFF-CENTRE" : "THE SIZE MOVED OFF-CENTRE";
+}
+/** Across the three elevations (their fitPeaks results, in ACHE55.elevations' order): ROBUST iff all three are A SIZE ENCODER and their theta* span at most 5 degrees. */
+export function readPitch55(fits) {
+    if (!Array.isArray(fits) || fits.length !== ACHE55.elevations.length) throw new Error("lplc2Population.readPitch55: one fit per elevation (" + ACHE55.elevations.join(", ") + ")");
+    const all = fits.every((f) => readPopulation(f) === "A SIZE ENCODER"), ts = fits.map((f) => f.thetaStar);
+    return all && Math.max(...ts) - Math.min(...ts) <= ACHE55.tol + 1e-12 ? "ROBUST TO THE PITCH" : "PITCH-SENSITIVE";
+}
+
+/** The loom's timeline at r/v `rv` (seconds): { n frames, theta(k) (diameter, degrees), t(k) (seconds from contact; null in the holds) }. Held POP.preS at theta0, then 2 atan(rv / |t|) every POP.step until theta1, then held POP.postS. */
+export function loomTimeline(rv, { step = POP.step, preS = POP.preS, postS = POP.postS, theta0 = POP.theta0, theta1 = POP.theta1 } = {}) {
+    if (!(rv > 0)) throw new Error(`lplc2Population.loomTimeline: r/v is a positive number of seconds, got ${JSON.stringify(rv)}`);
+    const tStart = -rv / Math.tan((theta0 / 2) * DEG), tEnd = -rv / Math.tan((theta1 / 2) * DEG), pre = Math.round(preS / step), move = Math.floor((tEnd - tStart) / step + 1e-9), post = Math.round(postS / step);
+    const th = [], ts = [];
+    for (let k = 0; k < pre; k++) { th.push(theta0); ts.push(null); }
+    for (let k = 1; k <= move; k++) { const t = tStart + k * step; th.push((2 * Math.atan(rv / -t)) / DEG); ts.push(t); }
+    for (let k = 0; k < post; k++) { th.push(theta1); ts.push(null); }
+    return { n: th.length, theta: (k) => th[k], t: (k) => ts[k], tStart, tEnd, pre, move, post };
+}
+
+/** A dark disc of diameter `theta` degrees centred on a W x W frame (1 degree a pixel; pixel px's centre at px - (W - 1) / 2), with Part 5's 4 x 4 coverage. Returns the FE frame. */
+export function discFrame(theta, W = POP.frame) {
+    const f = FE.blank(W, W, 0.5), r = theta / 2, c = (W - 1) / 2, SS = 4;
+    for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+        const x = px - c, y = py - c, d = Math.hypot(x, y);
+        if (d - Math.SQRT1_2 > r) continue;
+        if (d + Math.SQRT1_2 <= r) { f.data[py * W + px] = 0; continue; }
+        let n = 0; for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const xx = x - 0.5 + (sx + 0.5) / SS, yy = y - 0.5 + (sy + 0.5) / SS; if (xx * xx + yy * yy <= r * r) n++; }
+        if (n) f.data[py * W + px] = 0.5 * (1 - n / (SS * SS));
+    }
+    return f;
+}
+
+/** A cell's 90 x 90 window of the frame's maps, centred on (cx, cy) whole degrees: the window's pixel (44.5, 44.5) corner is the cell's centre, as in the single cell's frame. Returns { dh, dv }. */
+export function windowOf(dh, dv, cx, cy, W = POP.frame) {
+    const n = POP.window, px0 = cx + (W - 1) / 2 - W2, py0 = cy + (W - 1) / 2 - W2;
+    if (!Number.isInteger(px0) || !Number.isInteger(py0) || px0 < 0 || py0 < 0 || px0 + n > W || py0 + n > W) throw new Error(`lplc2Population.windowOf: the window at (${cx}, ${cy}) is not inside the ${W} frame on whole pixels`);
+    const wh = new Float64Array(n * n), wv = new Float64Array(n * n);
+    for (let y = 0; y < n; y++) { const s = (py0 + y) * W + px0, o = y * n; for (let x = 0; x < n; x++) { wh[o + x] = dh[s + x]; wv[o + x] = dv[s + x]; } }
+    return { dh: wh, dv: wv };
+}
+
+/** The cell every population member is: Part 41's form. */
+export function cellOptions() {
+    const M = L.masks(), territories = L.lpiTerritories(M);
+    return { M, opts: { tuning: "cos2", lpi: { weight: L.TANGENTIAL.lpiWeight, territories }, tangential: { weight: L.TANGENTIAL.weight, territories, pairing: "centre" } } };
+}
+
+/** One loom through layer 1 and the population: { trace (P per frame), theta (per frame), t (per frame), counted (cells) }. `model` and `frameOf` only for the gate. */
+export function runLoom(rv, cells, { W = POP.frame, model = null, frameOf = null, timeline = null, cell = null, layer1 = null, cellOf = null } = {}) {   // PART 76: `cellOf` (a counted cell -> its { M, opts }) gives each cell its own; not with `cell`   // PART 63: `cell` ({ M, opts }) and `layer1` (layer 1's parameters) for the knobs check; none is Part 42's
+    const tl = timeline || loomTimeline(rv), m = model || FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step, ...(layer1 || {}) }, keepMaps: true });
+    if (cellOf && cell) throw new Error("lplc2Population.runLoom: `cell` and `cellOf` together");
+    const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [];
+    const own = cellOf ? use.map((c) => { const o = cellOf(c); if (!o || !o.M || !o.opts) throw new Error(`lplc2Population.runLoom: no cell for counted cell ${c.bodyId}`); return o; }) : null;
+    for (let k = 0; k < tl.n; k++) {
+        const r = m.step(frameOf ? frameOf(k) : discFrame(tl.theta(k), W));
+        let P = 0;
+        if (r.maps) for (let i = 0; i < use.length; i++) { const c = use[i], w = windowOf(r.maps.dh, r.maps.dv, c.x, c.y, W), o = own ? own[i] : null; P += L.cellFromMaps(w.dh, w.dv, o ? o.M : M, o ? o.opts : opts).R; }
+        trace.push(P); theta.push(tl.theta(k)); t.push(tl.t(k));
+    }
+    return { trace, theta, t, counted: use.length };
+}
+
+/** A frame's time from contact (seconds): the first hold's frames up to tStart (its last frame shows the disc at tStart), a moving frame at tStart + its number, a frame in the last hold timed on from the loom's last moving frame, one step a frame. */
+export const frameTime = (tl, k) => (k < tl.pre ? tl.tStart - (tl.pre - 1 - k) * POP.step : tl.tStart + (k - tl.pre + 1) * POP.step);   // CORRECTED 2026-11-30 (Part 44's code): the first hold's last frame shows the disc at tStart (it was timed tStart - 1 ms, leaving a 2 ms gap; Part 43's four peaks were all in motion, so none moved)
+/** The peak: the frame of P's largest value, its time from contact (a frame in the post-hold is timed from the loom's last moving frame on, one step a frame), the disc's size then, the height. */
+export function peakOf(run, rv, tl = loomTimeline(rv)) {
+    let k = 0; for (let i = 1; i < run.trace.length; i++) if (run.trace[i] > run.trace[k]) k = i;
+    const time = frameTime(tl, k);
+    return { k, tPeak: time, theta: run.theta[k], height: run.trace[k], inMotion: k >= tl.pre && k < tl.pre + tl.move };
+}
+
+/** The fit t_peak = a (r/v) + b by least squares over [{ rv, tPeak }]: { a, b, r2, thetaStar (2 atan(-1 / a), degrees; null if a >= 0), delay (b: a population that peaks `delay` AFTER the disc reaches theta* has t_peak = -(r/v) / tan(theta* / 2) + delay) }.
+ *  CORRECTED 2026-11-30 at Part 43's read: Part 42 wrote the delay as -b, the wrong sign (no reading uses it). */
+export function fitPeaks(points) {
+    const n = points.length, mx = points.reduce((s, p) => s + p.rv, 0) / n, my = points.reduce((s, p) => s + p.tPeak, 0) / n;
+    let sxx = 0, sxy = 0, syy = 0; for (const p of points) { sxx += (p.rv - mx) ** 2; sxy += (p.rv - mx) * (p.tPeak - my); syy += (p.tPeak - my) ** 2; }
+    const a = sxy / sxx, b = my - a * mx, r2 = syy > 0 ? (sxy * sxy) / (sxx * syy) : 1;
+    return { a, b, r2, thetaStar: a < 0 ? (2 * Math.atan(-1 / a)) / DEG : null, delay: b };
+}
+
+/** PART 42'S READING over the fit. */
+export function readPopulation(fit) {
+    const size = fit.r2 >= READING.r2 && fit.a < 0 && fit.thetaStar >= READING.band[0] && fit.thetaStar <= READING.band[1], not = fit.r2 < READING.r2Not || fit.a >= 0;
+    return size ? "A SIZE ENCODER" : not ? "NOT A SIZE ENCODER" : "IN PART";
+}
+
+/** PART 44 (registered first): the population in place of Ache et al. 2019's V_LPLC2. `trace` the population's P per frame of loomTimeline(rv) (Part 43's committed traces), `scale` s (mV per unit of P). On the
+ *  population's own 1 ms grid: V_GF = W_LPLC2 s P + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, Ache's components and weights (brain/flyGfLoomModel.mjs), smoothed by that module's rule. `lplc2Of(t)` (only for the gate) replaces
+ *  s P at each grid time. Returns { t, v, ache (Ache's own model, gfResponse on the same grid), peak { t, v }, achePeak { t, v } }. */
+export function gfWithPopulation(rv, trace, scale, { lplc2Of = null, K = GF.CONSTANTS, delay = 0, lc4Of = null } = {}) {   // PART 77: `lc4Of(t)` (mV before its weight) in place of Ache's V_LC4   // PART 59: `delay` (seconds) delays the population's term; the first frames take the trace's first value
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPopulation: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPopulation: the delay is seconds >= 0, got ${delay}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [], dk = Math.round(delay / POP.step);
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = lplc2Of ? lplc2Of(tk) : scale * trace[Math.max(0, k - dk)], l4 = lc4Of ? lc4Of(tk) : c.lc4;
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * l4 + K.W_i1 * c.i1 + K.W_i2 * c.i2);
+    }
+    const n = t.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)), v = raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; });
+    const ache = GF.gfResponse(stim, { t0: t[0], t1: t[n - 1] + 1e-9, dt: POP.step, K });
+    return { t, v, ache, peak: GF.peak({ t, v }), achePeak: GF.peak(ache) };
+}
+/** PART 44's scale: the population's peak at r/v 40 ms made Ache's C2. */
+export const gfScale = (peak40, K = GF.CONSTANTS) => K.C2 / peak40;
+/** PART 44's margin at a peak time of Ache's model: the larger of 5 ms and a fifth of it. */
+export const GF_READING = Object.freeze({ floor: 0.005, share: 0.2 });
+export const gfMargin = (tAche) => Math.max(GF_READING.floor, GF_READING.share * Math.abs(tAche));
+/** PART 44's READING over [{ rv, tPop, tAche }]: AS ACHE'S MODEL (every r/v within its margin), NOT (two or more outside twice it), else IN PART. */
+export function readGf(rows) {
+    const within = rows.every((r) => Math.abs(r.tPop - r.tAche) <= gfMargin(r.tAche)), farOut = rows.filter((r) => Math.abs(r.tPop - r.tAche) > 2 * gfMargin(r.tAche)).length;
+    return within ? "AS ACHE'S MODEL" : farOut >= 2 ? "NOT AS ACHE'S MODEL" : "IN PART";
+}
+
+/** PART 57 (registered first): the coupled Giant Fiber's peak times against the fly's (Ache et al. 2019's Figure 4B controls, brain/ache2019Fig4b.json). rows: [{ rv, tGF, tAche, tFly }] in seconds;
+ *  eRead the figure's read error in seconds. The margin: the larger of 5 ms and a fifth of |t_fly|, plus eRead. */
+export const FLY57 = Object.freeze({ floor: 0.005, share: 0.2 });
+export const flyMargin = (tFly, eRead) => Math.max(FLY57.floor, FLY57.share * Math.abs(tFly)) + eRead;
+export function readFly57(rows, eRead) {
+    if (!(eRead >= 0)) throw new Error("lplc2Population.readFly57: the read error is a number of seconds >= 0");
+    const within = rows.every((r) => Math.abs(r.tGF - r.tFly) <= flyMargin(r.tFly, eRead)), farOut = rows.filter((r) => Math.abs(r.tGF - r.tFly) > 2 * flyMargin(r.tFly, eRead)).length;
+    return within ? "AS THE FLY" : farOut >= 2 ? "NOT AS THE FLY" : "IN PART";
+}
+export function readCloser57(rows) {
+    const mean = (k) => rows.reduce((s, r) => s + Math.abs(r[k] - r.tFly), 0) / rows.length;
+    return mean("tGF") < mean("tAche") ? "CLOSER TO THE FLY THAN ACHE'S MODEL" : "NOT CLOSER";
+}
+
+/** PART 59 (registered first): the population's term delayed by Ache's MEASURED visual latency d1 (19 ms: disk appearance to the GF transient, LPLC2 silenced), not fitted. */
+export const DELAY59 = GF.CONSTANTS.d1;
+
+// ==== PART 61 (registered first): the two excitatory weights refitted to the fly's peak times, judged on held-out r/v (leave one out) ====
+export const REFIT61 = Object.freeze({ steps: 80, step: 0.05, ache: Object.freeze([1.45, 1.62]) });   // each weight 0, 0.05, ..., 4 (81 values)
+const smoothOn = (raw, K) => { const n = raw.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)); return raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; }); };
+/** The coupling's parts on the population's grid, each smoothed alone: L (the size term: s P delayed for "population", Ache's Gaussian V_LPLC2 for "ache"), C (V_LC4), R (W_i1 V_i1 + W_i2 V_i2). V_GF = wL L + wC C + R. */
+export function gfParts(rv, trace, scale, { delay = 0, K = GF.CONSTANTS, source = "population" } = {}) {
+    if (source !== "population" && source !== "ache") throw new Error(`lplc2Population.gfParts: the source is population or ache, got ${JSON.stringify(source)}`);
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfParts: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), dk = Math.round(delay / POP.step), t = [], L = [], C = [], R = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K);
+        t.push(tk); L.push(source === "ache" ? c.lplc2 : scale * trace[Math.max(0, k - dk)]); C.push(c.lc4); R.push(K.W_i1 * c.i1 + K.W_i2 * c.i2);
+    }
+    return { t, L: smoothOn(L, K), C: smoothOn(C, K), R: smoothOn(R, K) };
+}
+/** The peak (GF.peak's rule: the first largest) of wL L + wC C + R. */
+export function peakOfWeights(parts, wL, wC) {
+    const { t, L, C, R } = parts; let k = 0, best = -Infinity;
+    for (let i = 0; i < t.length; i++) { const v = wL * L[i] + wC * C[i] + R[i]; if (v > best) { best = v; k = i; } }
+    return { t: t[k], v: best };
+}
+/** The peak time of every grid pair, per r/v: table[r][i][j] for wL = i * step, wC = j * step. */
+export function peakTable(partsList, g = REFIT61) {
+    return partsList.map((parts) => { const rows = []; for (let i = 0; i <= g.steps; i++) { const row = new Float64Array(g.steps + 1); for (let j = 0; j <= g.steps; j++) row[j] = peakOfWeights(parts, i * g.step, j * g.step).t; rows.push(row); } return rows; });
+}
+/** The fit on the r/v indices `use`: the least sum of squared peak-time errors against `tFly` (seconds, by index); ties to the pair nearest Ache's, then the smaller wL, then the smaller wC. */
+export function fitWeights(table, tFly, use, g = REFIT61) {
+    let best = null;
+    for (let i = 0; i <= g.steps; i++) for (let j = 0; j <= g.steps; j++) {
+        let sse = 0; for (const r of use) sse += (table[r][i][j] - tFly[r]) ** 2;
+        const wL = i * g.step, wC = j * g.step, d = Math.hypot(wL - g.ache[0], wC - g.ache[1]);
+        if (!best || sse < best.sse - 1e-15 || (Math.abs(sse - best.sse) <= 1e-15 && d < best.d - 1e-12)) best = { i, j, wL, wC, sse, d };
+    }
+    return best;
+}
+/** Leave one out over every r/v, and the fit on all: { folds: [{ held, wL, wC, tHeld, err }], all: { wL, wC, sse, peaks } }. */
+export function looRefit(table, tFly, g = REFIT61) {
+    const n = tFly.length, idx = [...Array(n).keys()];
+    const folds = idx.map((h) => { const f = fitWeights(table, tFly, idx.filter((r) => r !== h), g); const tHeld = table[h][f.i][f.j]; return { held: h, wL: f.wL, wC: f.wC, tHeld, err: tHeld - tFly[h] }; });
+    const a = fitWeights(table, tFly, idx, g);
+    return { folds, all: { wL: a.wL, wC: a.wC, sse: a.sse, peaks: idx.map((r) => table[r][a.i][a.j]) } };
+}
+/** Part 61's readings on the held-out errors. */
+export function readRefit61(folds, tFly, eRead) {
+    const r = readFly57(folds.map((f) => ({ tGF: f.tHeld, tFly: tFly[f.held] })), eRead);
+    return r === "AS THE FLY" ? "PREDICTS THE FLY" : r === "NOT AS THE FLY" ? "DOES NOT PREDICT THE FLY" : "IN PART";
+}
+export function readCloserHeldOut(popFolds, acheFolds) {
+    const m = (F) => F.reduce((s, f) => s + Math.abs(f.err), 0) / F.length;
+    return m(popFolds) < m(acheFolds) ? "CLOSER HELD OUT" : "NOT CLOSER HELD OUT";
+}
+
+// ==== PART 63 (registered first): the knobs check -- seven parameters, each at 0.75 and 1.25 of its value, one at a time ====
+export const KNOBS63 = Object.freeze({ factors: Object.freeze([0.75, 1.25]), fly: 46.3, near: 5,
+    knobs: Object.freeze({ offset: L.SUBUNITS.offset, radius: L.SUBUNITS.radius, field: L.LPI.field, lpiWeight: L.TANGENTIAL.lpiWeight, tangentialWeight: L.TANGENTIAL.weight, tauLP: FE.PARAMS.tauLP, tauHP: FE.PARAMS.tauHP }),
+    cellKnobs: Object.freeze(["offset", "radius", "field", "lpiWeight", "tangentialWeight"]), layer1Knobs: Object.freeze(["tauLP", "tauHP"]) });
+/** The cell's options from knob values (an absent knob keeps its value): with none, Part 41's cell exactly (cellOptions). */
+export function cellOptionsWith(k = {}) {   // PART 70: `arms` ({ "+x": { offset, radius }, ... }) gives each sub-field its own disc, by masks' own rule arm by arm
+    const v = (n) => (k[n] === undefined ? KNOBS63.knobs[n] : k[n]);
+    const armMask = (a) => (k.arms[a].x !== undefined ? discAt(k.arms[a].x, k.arms[a].y, k.arms[a].radius) : L.masks({ offset: k.arms[a].offset, radius: k.arms[a].radius })[a]);   // PART 76: an arm at a measured (x, y)
+    const M = k.arms ? Object.fromEntries(["+x", "-x", "+y", "-y"].map((a) => [a, armMask(a)])) : L.masks({ offset: v("offset"), radius: v("radius") }), territories = L.lpiTerritories(M, { field: v("field") });
+    return { M, opts: { tuning: "cos2", lpi: { weight: v("lpiWeight"), territories }, tangential: { weight: v("tangentialWeight"), territories, pairing: "centre" } } };
+}
+/** A knob's elasticity: ln(theta*(1.25) / theta*(0.75)) / ln(1.25 / 0.75); null when either has no theta*. */
+export function knobsElasticity(thLo, thHi, f = KNOBS63.factors) { return thLo == null || thHi == null ? null : Math.log(thHi / thLo) / Math.log(f[1] / f[0]); }
+/** Part 63's reading over { knob: e or null }. */
+export function readKnobs63(es) {
+    const ranked = Object.entries(es).filter(([, e]) => e !== null).map(([knob, e]) => ({ knob, e })).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));
+    if (!ranked.length) return "NO SINGLE KNOB SETS IT";
+    const [top, second] = ranked;
+    return Math.abs(top.e) >= 0.5 && (!second || Math.abs(top.e) >= 2 * Math.abs(second.e)) ? `THE SIZE IS SET BY ${top.knob}` : "NO SINGLE KNOB SETS IT";
+}
+
+// ==== PART 65 (registered first): the cell's sub-field geometry from the connectome, in calibrated degrees ====
+export const GEOM65 = Object.freeze({ minSites: 30, radiusRule: Math.SQRT2, window: 44.5, fly: 46.3, near: 5 });
+const unit3 = (v) => { const n = Math.hypot(v[0], v[1], v[2]); return [v[0] / n, v[1] / n, v[2] / n]; };
+const angDeg = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) / DEG;
+const wmean = (items) => { const v = [0, 0, 0]; let w = 0; for (const { dir, n } of items) { v[0] += n * dir[0]; v[1] += n * dir[1]; v[2] += n * dir[2]; w += n; } return unit3(v); };
+/** One cell's sub-fields in degrees. counts: [[layer, x, y, n]]; dirOf(x, y) -> { dir (a unit vector, Zhao's stored frame: +y LEFT), inside }. The centre is the count-weighted mean direction of all sites;
+ *  per layer with at least minSites sites, its centre the same over its sites, its offset the angle from the cell's centre, its RMS radius the count-weighted RMS angle from its own centre,
+ *  and the offset's components along the local azimuth (east) and elevation (north) at the cell's centre. */
+export function subfieldGeometry(counts, dirOf, g = GEOM65) {
+    const sites = counts.map(([layer, x, y, n]) => { const d = dirOf(x, y); return { layer, n, dir: d.dir, inside: d.inside }; });
+    if (!sites.length) throw new Error("lplc2Population.subfieldGeometry: a cell with no sites");
+    const centre = wmean(sites), c = [centre[0], -centre[1], centre[2]], az = Math.atan2(c[1], c[0]), el = Math.asin(Math.max(-1, Math.min(1, c[2])));
+    const east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], layers = {};
+    for (const L of [1, 2, 3, 4]) {
+        const mine = sites.filter((q) => q.layer === L), nL = mine.reduce((a, q) => a + q.n, 0);
+        if (nL < g.minSites) { layers[L] = { sites: nL, used: false }; continue; }
+        const lc = wmean(mine), off = angDeg(centre, lc), d = [lc[0] - centre[0], -(lc[1] - centre[1]), lc[2] - centre[2]];
+        const rms = Math.sqrt(mine.reduce((a, q) => a + q.n * angDeg(q.dir, lc) ** 2, 0) / nL);
+        layers[L] = { sites: nL, used: true, offset: off, rms, east: (d[0] * east[0] + d[1] * east[1] + d[2] * east[2]) / DEG, north: (d[0] * north[0] + d[1] * north[1] + d[2] * north[2]) / DEG };
+    }
+    return { sites: sites.reduce((a, q) => a + q.n, 0), outsideSites: sites.filter((q) => !q.inside).reduce((a, q) => a + q.n, 0), layers };
+}
+const med = (xs) => { const v = xs.slice().sort((a, b) => a - b), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+/** The model's two numbers from every cell's used layers: offset the median offset, radius sqrt(2) x the median RMS (and the RMS-rule variant); per-layer medians reported. */
+export function modelGeometry(cells, g = GEOM65) {
+    const used = cells.flatMap((c) => Object.entries(c.layers).filter(([, l]) => l.used).map(([L, l]) => ({ L: +L, ...l })));
+    if (!used.length) throw new Error("lplc2Population.modelGeometry: no layer with enough sites");
+    const offset = med(used.map((l) => l.offset)), rms = med(used.map((l) => l.rms)), radius = g.radiusRule * rms;
+    const perLayer = {}; for (const L of [1, 2, 3, 4]) { const u = used.filter((l) => l.L === L); perLayer[L] = u.length ? { n: u.length, offset: med(u.map((l) => l.offset)), rms: med(u.map((l) => l.rms)), east: med(u.map((l) => l.east)), north: med(u.map((l) => l.north)) } : null; }
+    return { offset, rms, radius, radiusRms: rms, layersUsed: used.length, cutByWindow: offset + radius > g.window, cutByWindowRms: offset + rms > g.window, perLayer };
+}
+/** Part 65's reading against the fly: theta* within `near` of the fly's effective 46.3. */
+export function readGeometry65(fit, g = GEOM65) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE GEOMETRY GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}
+
+// ==== PART 67 (registered first): the inhibitory territory from the connectome, in calibrated degrees ====
+export const TERR67 = Object.freeze({ opposing: Object.freeze(["LPi12", "LPi21", "LPi34", "LPi43"]), fieldRule: Math.SQRT2, window: 44.5, fly: 46.3, near: 5 });
+/** One LPLC2 cell's field: its centre the mean direction of its own sites (ownCounts [[layer, x, y, n]]); each partner { lpi, type, w } of `types` (null: all) contributes its sites (lpiById[lpi].counts),
+ *  each weighted w / N (N the partner's site total); field = sqrt(2) x the weighted RMS angle from the centre. null when no partner qualifies. */
+export function territoryField(ownCounts, partners, lpiById, dirOf, types = null, g = TERR67) {
+    const own = ownCounts.map(([, x, y, n]) => ({ dir: dirOf(x, y).dir, n }));
+    if (!own.length) throw new Error("lplc2Population.territoryField: a cell with no sites of its own");
+    const centre = wmean(own), use = partners.filter((p) => (types === null || types.includes(p.type)) && lpiById[p.lpi] && lpiById[p.lpi].counts.length);
+    if (!use.length) return null;
+    let s2 = 0, sw = 0, outside = 0; const byType = {};
+    for (const p of use) {
+        const cs = lpiById[p.lpi].counts, N = cs.reduce((a, q) => a + q[3], 0);
+        byType[p.type] = (byType[p.type] || 0) + p.w;
+        for (const [, x, y, n] of cs) { const d = dirOf(x, y), wt = (p.w * n) / N; s2 += wt * angDeg(d.dir, centre) ** 2; sw += wt; if (!d.inside) outside += n; }
+    }
+    const rms = Math.sqrt(s2 / sw);
+    return { field: g.fieldRule * rms, rms, partners: use.length, weight: sw, byType, outsideSites: outside };
+}
+/** The model's field: the median over cells' fields (nulls left out and counted); the 10th and 90th percentiles; whether the window cuts it. */
+export function modelTerritory(fields, g = TERR67) {
+    const v = fields.filter((f) => f !== null).map((f) => f.field).sort((a, b) => a - b);
+    if (!v.length) throw new Error("lplc2Population.modelTerritory: no cell with a field");
+    const q = (p) => v[Math.min(v.length - 1, Math.floor(p * (v.length - 1) + 0.5))];
+    const field = med(v);
+    return { field, cells: v.length, left: fields.length - v.length, p10: q(0.1), p90: q(0.9), cut: field > g.window };
+}
+/** Part 67's reading against the fly. */
+export function readTerritory67(fit, g = TERR67) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE TERRITORY GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}
+
+// ==== PART 69 (registered first): the connectome-built cell (Part 66's sub-fields, Part 68's radially opposing field), read from the committed runs ====
+export function builtCellValues(geometryRun, territoryRun) {
+    const g = geometryRun && geometryRun.model, t = territoryRun && territoryRun.variants && territoryRun.variants.find((v) => v.name === "opposing");
+    if (!g || !(g.offset > 0) || !(g.radius > 0)) throw new Error("lplc2Population.builtCellValues: Part 66's run has no measured offset and radius");
+    if (!t || !(t.model && t.model.field > 0)) throw new Error("lplc2Population.builtCellValues: Part 68's run has no radially opposing field");
+    return { offset: g.offset, radius: g.radius, field: t.model.field };
+}
+
+// ==== PART 70 (registered first): the measured lopsidedness -- each sub-field its own layer's offset and radius ====
+export const LOPS70 = Object.freeze({ radiusRule: Math.SQRT2, moves: 2, fly: 46.3, near: 5 });
+/** Each layer to the arm its median offset points along (the larger component decides the axis, its sign the side); each arm a disc at the layer's median offset, radius sqrt(2) x its median RMS. */
+export function armsFromLayers(perLayer, g = LOPS70) {
+    const arms = {};
+    for (const L0 of [1, 2, 3, 4]) {
+        const q = perLayer[L0]; if (!q) throw new Error(`lplc2Population.armsFromLayers: layer ${L0} has no geometry`);
+        const axis = Math.abs(q.east) >= Math.abs(q.north) ? "x" : "y", comp = axis === "x" ? q.east : q.north, arm = (comp >= 0 ? "+" : "-") + axis;
+        if (arms[arm]) throw new Error(`lplc2Population.armsFromLayers: layers ${arms[arm].layer} and ${L0} both point to ${arm}`);
+        arms[arm] = { layer: L0, offset: q.offset, radius: g.radiusRule * q.rms };
+    }
+    return arms;
+}
+/** The reported variant: each pair (x, y) at the mean of its two arms' offsets and radii. */
+export function pairAveraged(arms) {
+    const m = (a, b, k) => (arms[a][k] + arms[b][k]) / 2, x = { offset: m("+x", "-x", "offset"), radius: m("+x", "-x", "radius") }, y = { offset: m("+y", "-y", "offset"), radius: m("+y", "-y", "radius") };
+    return { "+x": { ...x }, "-x": { ...x }, "+y": { ...y }, "-y": { ...y } };
+}
+export function readLopsided70(fit, isoTheta, g = LOPS70) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT MOVE IT (no theta*)";
+    return Math.abs(fit.thetaStar - isoTheta) > g.moves ? "THE LOPSIDEDNESS MOVES THE SIZE" : "IT DOES NOT MOVE IT";
+}
+export function readLopsidedFly70(fit, g = LOPS70) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE LOPSIDED CELL GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}
+
+// ==== PART 73 (registered first): Part 70's per-arm cell through the Giant Fiber at Ache's position ====
+/** Part 70's per-arm cell from the committed runs: the arms by armsFromLayers on Part 66's per-layer medians, the field Part 68's radially opposing one. */
+export function lopsidedCell(geometryRun, territoryRun) {
+    const g = geometryRun && geometryRun.model;
+    if (!g || !g.perLayer) throw new Error("lplc2Population.lopsidedCell: Part 66's run has no per-layer medians");
+    return { arms: armsFromLayers(g.perLayer), field: builtCellValues(geometryRun, territoryRun).field };
+}
+
+// ==== PART 75 (registered first): where the lopsidedness acts -- a reported check along the great circle from the population's centre to Ache's position ====
+export const WHERE75 = Object.freeze({ fractions: Object.freeze([0, 0.25, 0.5, 0.75, 1]), line: 2 });
+const unitOf = (o) => [Math.cos(o.el * DEG) * Math.cos(o.az * DEG), Math.cos(o.el * DEG) * Math.sin(o.az * DEG), Math.sin(o.el * DEG)];
+/** The direction a fraction f of the way from a to b along their great circle ({ az, el } degrees); the ends are a and b themselves. */
+export function slerpDir(a, b, f) {
+    if (!(f >= 0 && f <= 1)) throw new Error(`lplc2Population.slerpDir: the fraction is in 0-1, got ${f}`);
+    if (f === 0) return { az: a.az, el: a.el, inside: true };
+    if (f === 1) return { az: b.az, el: b.el, inside: true };
+    const u = unitOf(a), w = unitOf(b), om = Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2])));
+    if (!(om > 0)) throw new Error("lplc2Population.slerpDir: the two directions are the same");
+    const s0 = Math.sin((1 - f) * om) / Math.sin(om), s1 = Math.sin(f * om) / Math.sin(om), q = [0, 1, 2].map((i) => s0 * u[i] + s1 * w[i]);
+    return { az: Math.atan2(q[1], q[0]) / DEG, el: Math.asin(Math.max(-1, Math.min(1, q[2]))) / DEG, inside: true };
+}
+/** Two runs' peaks on the same frames: the same r/v, frame and time, r/v by r/v. */
+export function sameFrames(a, b) {
+    return a.length === b.length && a.every((p, i) => p.rv === b[i].rv && p.k === b[i].k && p.tPeak === b[i].tPeak);
+}
+/** THE READING over [{ f, delta }] in fraction order (delta = theta*(per-arm) - theta*(isotropic), degrees). */
+export function readWhere75(rows, g = WHERE75) {
+    const mid = rows.filter((r) => r.f > 0 && r.f < 1);
+    if (mid.length !== 3 || rows.length !== 5 || rows.some((r) => !Number.isFinite(r.delta))) throw new Error("lplc2Population.readWhere75: five fractions with a delta each, three between the ends");
+    if (mid.every((r) => r.delta <= g.line)) return "THE MOVE IS THE CENTRE'S ALONE";
+    if (rows.every((r, i) => i === 0 || r.delta <= rows[i - 1].delta)) return "IT FADES WITH DISTANCE";
+    return "IT VARIES WITH POSITION, NOT SMOOTHLY";
+}
+
+// ==== PART 76 (registered first): each cell its own measured sub-fields ====
+export const PERCELL76 = Object.freeze({ line: 2, fly: 46.3, near: 5 });
+/** A disc of the cell's 90 x 90 frame centred at (cx, cy), by masks' own rule (x = px - X0, y = py - Y0, inside iff within the radius). */
+export function discAt(cx, cy, radius) {
+    const { w, h } = L.FRAME, X0 = (w - 1) / 2, Y0 = (h - 1) / 2, idx = [];
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) { const x = px - X0, y = py - Y0; if ((x - cx) ** 2 + (y - cy) ** 2 <= radius * radius) idx.push(py * w + px); }
+    return idx;
+}
+/** One cell's arms from its own per-layer values (Part 66's run, cells[].layers), each layer to the arm Part 70 gave it from the medians.
+ *  "rule": on the arm's axis at the layer's offset magnitude; "measured": at the layer's own (east, north). A layer not used takes the median's (perLayer). Returns { arms, fromMedian: [layers] }. */
+export function perCellArms(geoCell, perLayer, variant = "rule", g = LOPS70) {
+    if (variant !== "rule" && variant !== "measured") throw new Error(`lplc2Population.perCellArms: the variant is rule or measured, got ${JSON.stringify(variant)}`);
+    if (!geoCell || !geoCell.layers) throw new Error("lplc2Population.perCellArms: a cell without geometry");
+    const med = armsFromLayers(perLayer, g), arms = {}, fromMedian = [];
+    for (const [arm, m] of Object.entries(med)) {
+        const own = geoCell.layers[String(m.layer)], q = own && own.used ? own : perLayer[m.layer];
+        if (!(own && own.used)) fromMedian.push(m.layer);
+        arms[arm] = variant === "rule" ? { layer: m.layer, offset: q.offset, radius: g.radiusRule * q.rms } : { layer: m.layer, x: q.east, y: q.north, radius: g.radiusRule * q.rms };
+    }
+    return { arms, fromMedian: fromMedian.sort() };
+}
+export function readPerCell76(fit, ref, g = PERCELL76) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - ref) > g.line ? "PER-CELL VARIATION MOVES THE SIZE" : "IT DOES NOT";
+}
+export function readPerCellAche76(fit, ref, g = PERCELL76) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - ref) > g.line ? "PER-CELL VARIATION MOVES IT AT ACHE'S POSITION" : "IT DOES NOT";
+}
+export function readPerCellFly76(fit, g = PERCELL76) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" : "IT DOES NOT";
+}
+
+// ==== PART 77 (registered first): a connectome-placed LC4 population in place of Ache's LC4 term ====
+export const LC4_77 = Object.freeze({ radiusRule: Math.SQRT2, fastRv: 0.01, profile: Object.freeze([10, 20, 30, 42, 60, 90]) });
+/** The right LC4 cells inside the map at their calibrated lobula directions (Part 48's run), on the azimuthal equidistant frame about `centre`, UNROUNDED;
+ *  each its receptive-field radius sqrt(2) x its lobula RMS (Part 1's lattice units, `data`) x its local degrees per column. Counted within the reach. */
+export function placeLc4(cal, data, { centre, reach = POP.reach, g = LC4_77 } = {}) {
+    if (!centre || !centre.inside) throw new Error("lplc2Population.placeLc4: a centre inside the map is needed");
+    const lo = new Map(data.cells.filter((c) => c.type === "LC4" && c.side === "R").map((c) => [c.bodyId, c.lo]));
+    const c = unitOf(centre), az = centre.az * DEG, el = centre.el * DEG, east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cells = [], outside = [];
+    for (const x of cal.cells.filter((q) => q.type === "LC4" && q.side === "R" && q.at === "lo")) {
+        if (!x.inside) { outside.push(x.bodyId); continue; }
+        const f = lo.get(x.bodyId); if (!f || !(f.rms > 0)) throw new Error(`lplc2Population.placeLc4: LC4 ${x.bodyId} has no lobula footprint`);
+        if (!(x.degPerCol > 0)) throw new Error(`lplc2Population.placeLc4: LC4 ${x.bodyId} has no local degrees per column`);
+        const u = unitOf(x), rho = Math.acos(Math.max(-1, Math.min(1, dot(u, c)))) / DEG, beta = Math.atan2(dot(u, north), dot(u, east));
+        cells.push({ bodyId: x.bodyId, x: rho * Math.cos(beta), y: rho * Math.sin(beta), d: rho, R: g.radiusRule * f.rms * x.degPerCol, counted: rho <= reach });
+    }
+    if (!cells.length) throw new Error("lplc2Population.placeLc4: no right LC4 cell inside the map");
+    return { cells, outside };
+}
+/** The length of the circle of radius rho about the origin that lies inside the disc of radius R centred d from the origin. */
+export function edgeInDisc(rho, d, R) {
+    if (!(rho > 0) || !(R > 0) || !(d >= 0)) return 0;
+    if (d + rho <= R) return 2 * Math.PI * rho;
+    if (rho >= d + R || rho <= d - R) return 0;
+    return 2 * rho * Math.acos(Math.max(-1, Math.min(1, (rho * rho + d * d - R * R) / (2 * rho * d))));
+}
+/** G(theta): the counted cells' edge length inside their fields, each over its field's diameter, for a disc of size theta about the loom's centre. */
+export function lc4Gain(cells, theta) { let s = 0; for (const c of cells) if (c.counted) s += edgeInDisc(theta / 2, c.d, c.R) / (2 * c.R); return s; }
+/** P4(t) = dtheta/dt(t) x G(theta(t)) on a stimulus (GF.loomStimulus). */
+export function lc4Population(stim, cells) { return (t) => { const v = stim.thetaDot(t); return v > 0 ? v * lc4Gain(cells, stim.theta(t)) : 0; }; }
+/** s4: the largest s4 P4 over the r/v 40 ms run's frames equals the largest C1 dtheta/dt there. */
+export function lc4Scale(cells, K = GF.CONSTANTS) {
+    const rv = 0.04, tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), P4 = lc4Population(stim, cells);
+    let mp = 0, mv = 0; for (let k = 0; k < tl.n; k++) { const t = frameTime(tl, k); mp = Math.max(mp, P4(t)); mv = Math.max(mv, stim.thetaDot(t)); }
+    if (!(mp > 0)) throw new Error("lplc2Population.lc4Scale: the LC4 population never responds at r/v 40 ms");
+    return (K.C1 * mv) / mp;
+}
+/** The LC4 term (mV, before W_LC4) at time t: s4 P4(t - d1), 0 until the stimulus has been on for d1 (as Ache's components). */
+export function lc4Component(stim, cells, s4, K = GF.CONSTANTS) { const P4 = lc4Population(stim, cells); return (t) => (t - K.d1 >= stim.start ? s4 * P4(t - K.d1) : 0); }
+export function readFastest77(rows, eRead, g = LC4_77) {
+    const r = rows.find((q) => Math.abs(q.rv - g.fastRv) < 1e-12); if (!r) throw new Error("lplc2Population.readFastest77: no r/v 10 ms row");
+    return Math.abs(r.tGF - r.tFly) <= flyMargin(r.tFly, eRead) + 1e-12 ? "THE FASTEST LOOM COMES WITHIN ITS MARGIN" : "IT DOES NOT";
+}
+
+// ==== PART 81 (written first): the detector lattice -- the disc at half a degree a pixel through four offset one-degree lattices ====
+export const FINE81 = Object.freeze({ degPerPx: 0.5, offsets: Object.freeze([[0, 0], [1, 0], [0, 1], [1, 1]]), half: 0.5, notBelow: 0.8 });
+/** Part 42's disc (16 subsamples a pixel) on a W x W frame at `degPerPx` degrees a pixel: discFrameAt(theta, W, 1) IS discFrame(theta, W). */
+export function discFrameAt(theta, W, degPerPx) {
+    const f = FE.blank(W, W, 0.5), r = theta / 2 / degPerPx, c = (W - 1) / 2, SS = 4;
+    for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+        const x = px - c, y = py - c, d = Math.hypot(x, y);
+        if (d - Math.SQRT1_2 > r) continue;
+        if (d + Math.SQRT1_2 <= r) { f.data[py * W + px] = 0; continue; }
+        let n = 0; for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const xx = x - 0.5 + (sx + 0.5) / SS, yy = y - 0.5 + (sy + 0.5) / SS; if (xx * xx + yy * yy <= r * r) n++; }
+        if (n) f.data[py * W + px] = 0.5 * (1 - n / (SS * SS));
+    }
+    return f;
+}
+/** The one-degree lattice of a fine (2W x 2W) frame at offset (i, j): its pixel (a, b) is the fine pixel (2a + i, 2b + j). */
+export function subLattice(fine, i, j) {
+    const W = fine.w / 2; if (!Number.isInteger(W) || fine.h !== fine.w) throw new Error("lplc2Population.subLattice: a square frame of even side");
+    const f = FE.blank(W, W, 0.5); for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) f.data[b * W + a] = fine.data[(2 * b + j) * fine.w + (2 * a + i)];
+    return f;
+}
+/** runLoom on the fine lattice: four motion-detector models, one per offset, their maps averaged onto the W x W map the cells read. `fineFrameOf(k)` gives the 2W x 2W frame (default: discFrameAt at half a degree). */
+export function runLoomFine(rv, cells, { W = POP.frame, fineFrameOf = null, timeline = null, cell = null, cellOf = null, layer1 = null, g = FINE81 } = {}) {
+    if (cellOf && cell) throw new Error("lplc2Population.runLoomFine: `cell` and `cellOf` together");
+    const tl = timeline || loomTimeline(rv), models = g.offsets.map(() => FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step, ...(layer1 || {}) }, keepMaps: true }));
+    const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [], n = W * W;
+    const own = cellOf ? use.map((c) => { const o = cellOf(c); if (!o || !o.M || !o.opts) throw new Error(`lplc2Population.runLoomFine: no cell for counted cell ${c.bodyId}`); return o; }) : null;
+    for (let k = 0; k < tl.n; k++) {
+        const fine = fineFrameOf ? fineFrameOf(k) : discFrameAt(tl.theta(k), 2 * W, g.degPerPx), rs = models.map((m, q) => m.step(subLattice(fine, g.offsets[q][0], g.offsets[q][1])));
+        let P = 0;
+        if (rs.every((r) => r.maps)) {
+            const dh = new Float64Array(n), dv = new Float64Array(n);
+            for (const r of rs) for (let i = 0; i < n; i++) { dh[i] += r.maps.dh[i]; dv[i] += r.maps.dv[i]; }
+            for (let i = 0; i < n; i++) { dh[i] /= rs.length; dv[i] /= rs.length; }
+            for (let q = 0; q < use.length; q++) { const c = use[q], w = windowOf(dh, dv, c.x, c.y, W), o = own ? own[q] : null; P += L.cellFromMaps(w.dh, w.dv, o ? o.M : M, o ? o.opts : opts).R; }
+        }
+        trace.push(P); theta.push(tl.theta(k)); t.push(tl.t(k));
+    }
+    return { trace, theta, t, counted: use.length };
+}
+export function readFine81(sFine, sCoarse, g = FINE81) {
+    if (!(sFine >= 0) || !(sCoarse > 0)) throw new Error("lplc2Population.readFine81: two spreads, the coarse one above 0");
+    if (sFine <= g.half * sCoarse + 1e-12) return "THE DETECTOR LATTICE SETS THE JITTER";
+    if (sFine >= g.notBelow * sCoarse - 1e-12) return "IT DOES NOT";
+    return "IN PART";
+}
+
+// ==== PART 82 (written first): how much of the per-cell variation is sampling -- a split-half check ====
+export const SPLIT82 = Object.freeze({ seed: 82, real: 0.7, sampling: 0.3 });
+/** mulberry32: a seeded generator of numbers in [0, 1). */
+export function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/** Each [layer, x, y, n] count split k to A and n - k to B, k a binomial (n, 1/2) draw (n coin flips), in the counts' own order; zero counts left out. */
+export function splitCounts(counts, rnd) {
+    const a = [], b = [];
+    for (const [l, x, y, n] of counts) { let k = 0; for (let i = 0; i < n; i++) if (rnd() < 0.5) k++; if (k) a.push([l, x, y, k]); if (n - k) b.push([l, x, y, n - k]); }
+    return { a, b };
+}
+export function pearson(xs, ys) {
+    const n = xs.length; if (n < 3 || ys.length !== n) throw new Error("lplc2Population.pearson: two lists of at least 3, the same length");
+    const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n; let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+    return sxy / Math.sqrt(sxx * syy);
+}
+export const spearmanBrown = (r) => (2 * r) / (1 + r);
+/** Per layer and measure (offset, rms): over the cells with the layer used in both halves, r and R. halves: [{ a: geometry, b: geometry }] (subfieldGeometry's). */
+export function reliability(halves) {
+    const out = {};
+    for (const L of [1, 2, 3, 4]) for (const m of ["offset", "rms"]) {
+        const both = halves.filter((h) => h.a.layers[L] && h.a.layers[L].used && h.b.layers[L] && h.b.layers[L].used), r = pearson(both.map((h) => h.a.layers[L][m]), both.map((h) => h.b.layers[L][m]));
+        out[`${L}/${m}`] = { n: both.length, r, R: spearmanBrown(r) };
+    }
+    return out;
+}
+export function readSplit82(rel, g = SPLIT82) {
+    const Rs = Object.values(rel).map((q) => q.R); if (Rs.length !== 8 || Rs.some((x) => !Number.isFinite(x))) throw new Error("lplc2Population.readSplit82: eight reliabilities");
+    if (Rs.every((x) => x >= g.real)) return "THE PER-CELL VARIATION IS MOSTLY REAL";
+    if (Rs.every((x) => x <= g.sampling)) return "MOSTLY SAMPLING";
+    return "MIXED";
+}
+export function readNoise82(fitA, fitB, full, jitter) {
+    if (!(fitA.a < 0) || !(fitB.a < 0) || fitA.thetaStar === null || fitB.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return fitA.thetaStar - full > jitter && fitB.thetaStar - full > jitter ? "SAMPLING NOISE LIFTS THE SIZE" : "IT DOES NOT";
+}
+
+// ==== PART 85 (registered first): the per-cell population through the Giant Fiber at Part 75's five positions ====
+export const GFPC85 = Object.freeze({ fly: 46.3, near: 5 });
+export function readFlySize85(fit, g = GFPC85) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - g.fly) <= g.near + 1e-12 ? "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE" : "IT DOES NOT";
+}
+export function readAcross85(fits, g = GFPC85) {
+    if (fits.length !== 5) throw new Error("lplc2Population.readAcross85: five positions");
+    return fits.every((f) => f.a < 0 && f.thetaStar !== null && Math.abs(f.thetaStar - g.fly) <= g.near + 1e-12) ? "IT HOLDS ACROSS POSITIONS" : "IT DOES NOT";
+}
+
+// ==== PART 87 (written first): the fastest loom -- the model's LPLC2 speed tuning against Klapoetke 2017's ====
+export const SPEED87 = Object.freeze({ rvs: Object.freeze([0.01, 0.02, 0.04, 0.08, 0.16, 0.32]), flyCell: Object.freeze({ 0.01: 0.45, 0.04: 0.70, 0.08: 0.85, 0.16: 0.95, 0.32: 1 }), flyPop: 30 / 80, tol: 0.15 });
+export function readSpeedCell87(f10, g = SPEED87) {
+    if (!(f10 >= 0)) throw new Error("lplc2Population.readSpeedCell87: a fraction");
+    const d = f10 - g.flyCell[0.01];
+    return Math.abs(d) <= g.tol + 1e-12 ? "AS WEAK AS THE FLY'S CELL" : d < 0 ? "WEAKER THAN THE FLY'S" : "STRONGER THAN THE FLY'S";
+}
+export function readSpeedPop87(q, g = SPEED87) {
+    if (!(q >= 0)) throw new Error("lplc2Population.readSpeedPop87: a ratio");
+    const d = q - g.flyPop;
+    return Math.abs(d) <= g.tol + 1e-12 ? "AS WEAK AS THE FLY'S POPULATION" : d < 0 ? "WEAKER" : "STRONGER";
+}
+export const median = (xs) => { const v = xs.slice().sort((a, b) => a - b), n = v.length; if (!n) throw new Error("lplc2Population.median: no values"); return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+
+// ==== PART 88 (written first): the cells off the whole-degree grid -- unrounded placement, windows read by bilinear interpolation ====
+/** Part 50's (and Part 55's) right placement with each cell at its EXACT position: Math.round of x and y IS placeCellsCalibrated's. */
+export function placeCellsUnrounded(cal, { reach = POP.reach, centre = null } = {}) {
+    const c0 = centre || (cal && cal.population && cal.population.centre);
+    if (!c0 || !c0.inside) throw new Error("lplc2Population.placeCellsUnrounded: the centre is missing or outside the map");
+    const c = unitOf(c0), az = c0.az * DEG, el = c0.el * DEG, east = [-Math.sin(az), Math.cos(az), 0], north = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cells = [], outside = [];
+    for (const x of cal.cells.filter((q) => q.type === "LPLC2" && q.side === "R" && q.at === "lop")) {
+        if (!x.inside) { outside.push(x.bodyId); continue; }
+        const u = unitOf(x), rho = Math.acos(Math.max(-1, Math.min(1, dot(u, c)))) / DEG, beta = Math.atan2(dot(u, north), dot(u, east));
+        cells.push({ bodyId: x.bodyId, x: rho * Math.cos(beta), y: rho * Math.sin(beta), d: rho, counted: rho <= reach });
+    }
+    return { cells, outside };
+}
+/** A cell's window at an exact (cx, cy): the four whole-pixel windows around it, weighted bilinearly. At whole degrees it IS windowOf's. */
+export function windowAt(dh, dv, cx, cy, W = POP.frame) {
+    const x0 = Math.floor(cx), y0 = Math.floor(cy), fx = cx - x0, fy = cy - y0;
+    if (fx === 0 && fy === 0) return windowOf(dh, dv, x0, y0, W);
+    const n = POP.window * POP.window, oh = new Float64Array(n), ov = new Float64Array(n);
+    for (const [ix, iy, w] of [[x0, y0, (1 - fx) * (1 - fy)], [x0 + 1, y0, fx * (1 - fy)], [x0, y0 + 1, (1 - fx) * fy], [x0 + 1, y0 + 1, fx * fy]]) {
+        if (w === 0) continue;
+        const q = windowOf(dh, dv, ix, iy, W); for (let i = 0; i < n; i++) { oh[i] += w * q.dh[i]; ov[i] += w * q.dv[i]; }
+    }
+    return { dh: oh, dv: ov };
+}
+/** runLoom with each cell's window read at its exact position (windowAt). */
+export function runLoomAt(rv, cells, { W = POP.frame, timeline = null, cell = null, cellOf = null } = {}) {
+    if (cellOf && cell) throw new Error("lplc2Population.runLoomAt: `cell` and `cellOf` together");
+    const tl = timeline || loomTimeline(rv), m = FE.createModel({ w: W, h: W, units: [{ x: W / 2, y: W / 2 }], params: { step: POP.step }, keepMaps: true });
+    const { M, opts } = cell || cellOptions(), use = cells.filter((c) => c.counted), trace = [], theta = [], t = [];
+    const mine = cellOf ? use.map((c) => { const o = cellOf(c); if (!o || !o.M || !o.opts) throw new Error(`lplc2Population.runLoomAt: no cell for counted cell ${c.bodyId}`); return o; }) : null;
+    for (let k = 0; k < tl.n; k++) {
+        const r = m.step(discFrame(tl.theta(k), W));
+        let P = 0;
+        if (r.maps) for (let q = 0; q < use.length; q++) { const wq = windowAt(r.maps.dh, r.maps.dv, use[q].x, use[q].y, W), o = mine ? mine[q] : null; P += L.cellFromMaps(wq.dh, wq.dv, o ? o.M : M, o ? o.opts : opts).R; }
+        trace.push(P); theta.push(tl.theta(k)); t.push(tl.t(k));
+    }
+    return { trace, theta, t, counted: use.length };
+}
+export const UNROUND88 = Object.freeze({ half: 0.5, notBelow: 0.8 });
+export function readUnrounded88(sNew, sOld, g = UNROUND88) {
+    if (!(sNew >= 0) || !(sOld > 0)) throw new Error("lplc2Population.readUnrounded88: two spreads, the rounded one above 0");
+    if (sNew <= g.half * sOld + 1e-12) return "THE CELLS' GRID SETS THE JITTER";
+    if (sNew >= g.notBelow * sOld - 1e-12) return "IT DOES NOT";
+    return "IN PART";
+}
+
+// ==== PART 89 (registered first): the left side as a replication of Part 86 ====
+export const LEFT89 = Object.freeze({ ache: Object.freeze({ az: -50, el: 11, inside: true }) });
+/** A direction of Zhao's (right-eye) frame mirrored to the left eye as Part 52 mirrors (azimuth negated): +y is left in that frame, so y changes sign. */
+export const mirrorDir = (d) => [d[0], -d[1], d[2]];
+export function readLeft89(closer, size) {
+    return closer === "CLOSER TO THE FLY THAN ACHE'S MODEL" && size === "THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE" ? "THE LEFT REPLICATES THE RIGHT" : "IT DOES NOT";
+}
+
+// ==== PART 93 (registered first): why the left differs -- its own field, and the runner-up calibration ====
+export const LEFTWHY93 = Object.freeze({ part91: 39.3, moves: 5 });
+/** A reading of whether a left change moves the coupled theta* at Ache's position mirrored: more than `moves` degrees from Part 91's (exact value passed). */
+export function readMoves93(fit, ref, what, g = LEFTWHY93) {
+    if (!(fit.a < 0) || fit.thetaStar === null) return "IT DOES NOT (no theta*)";
+    return Math.abs(fit.thetaStar - ref) > g.moves ? what : "IT DOES NOT";
+}
+/** The left cells' calibrated directions recomputed under a side's fit (Part 48's rule: each lobula-plate centroid through cellAngles, mirrored), in Part 48's run's cell shape. */
+export function leftCellsUnder(C, map, side, data) {
+    return data.cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.lop).map((c) => ({ bodyId: c.bodyId, type: "LPLC2", side: "L", at: "lop", ...C.cellAngles(map, side, [c.lop.x, c.lop.y], true) }));
+}
+
+// ==== PART 94 (registered first): both sides' cells pooled by mirror symmetry ====
+/** A left cell's arms mirrored into the right eye: +x and -x exchanged (Part 70's rule keeps each arm on its axis). */
+export function mirrorArms(arms) {
+    if (!arms["+x"] || !arms["-x"] || !arms["+y"] || !arms["-y"]) throw new Error("lplc2Population.mirrorArms: four arms");
+    if (arms["+x"].x !== undefined) throw new Error("lplc2Population.mirrorArms: Part 70's rule (on-axis arms) only");
+    return { "+x": { ...arms["-x"] }, "-x": { ...arms["+x"] }, "+y": { ...arms["+y"] }, "-y": { ...arms["-y"] } };
+}
+/** Part 48's run with the left lobula-plate cells mirrored into the right eye (azimuth negated, side "R"), beside the right's: one placement places both. */
+export function poolCal(cal) {
+    const R = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop"), Lm = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.at === "lop").map((c) => ({ ...c, side: "R", az: -c.az, mirroredFrom: "L" }));
+    const ids = new Set(R.map((c) => c.bodyId)); if (Lm.some((c) => ids.has(c.bodyId))) throw new Error("lplc2Population.poolCal: a body on both sides");
+    return { ...cal, cells: [...R, ...Lm] };
+}
+
+// ==== PART 95 (registered first): the size threshold as a distribution over a grid of loom positions ====
+export const GRID95 = Object.freeze({ az: Object.freeze([40, 45, 50, 55, 60]), el: Object.freeze([1, 6, 11, 16, 21]), fly: 46.3, near: 5, ache: 12.4, agree: 5 });
+export const gridPositions95 = (side, g = GRID95) => g.el.flatMap((el) => g.az.map((az) => ({ az: side === "L" ? -az : az, el, inside: true })));
+export function quantile(xs, q) { const v = xs.slice().sort((a, b) => a - b), i = (v.length - 1) * q, lo = Math.floor(i); if (!v.length) throw new Error("lplc2Population.quantile: no values"); return v[lo] + (v[Math.min(lo + 1, v.length - 1)] - v[lo]) * (i - lo); }
+export function readGridSize95(medTheta, g = GRID95) { return Math.abs(medTheta - g.fly) <= g.near + 1e-12 ? "AT THE FLY'S SIZE AS A DISTRIBUTION" : "IT DOES NOT"; }
+export function readGridCloser95(medErr, g = GRID95) { return medErr < g.ache ? "CLOSER AS A DISTRIBUTION" : "NOT CLOSER"; }
+export function readSidesAgree95(mR, mL, g = GRID95) { return Math.abs(mR - mL) <= g.agree + 1e-12 ? "THE SIDES AGREE AS DISTRIBUTIONS" : "THEY DO NOT"; }
+
+// ==== PART 96 (registered first): von Reyn 2017's saturating LC4 in place of Ache's linear term ====
+/** Equation 7 of von Reyn 2017 with the constants read off Figure 7F (brain/vonReyn2017Fig7F.json's fit). */
+export function sigmoid96(fit) {
+    for (const k of ["C11", "C12", "C13", "C14"]) if (!Number.isFinite(fit[k])) throw new Error(`lplc2Population.sigmoid96: ${k} is missing`);
+    return (v) => { const z = fit.C14 * (v - fit.C13); return fit.C11 + fit.C12 / (1 + Math.exp(Math.min(700, z))); };
+}
+/** s_v: the term's largest value over the r/v 40 ms run's frames equals Ache's C1 dtheta/dt there (Part 77's normalisation). */
+export function sigmoidScale96(fit, K = GF.CONSTANTS) {
+    const f = sigmoid96(fit), f0 = f(0), rv = 0.04, tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 });
+    let mt = 0, mv = 0; for (let k = 0; k < tl.n; k++) { const v = stim.thetaDot(frameTime(tl, k)); mt = Math.max(mt, f(v) - f0); mv = Math.max(mv, v); }
+    if (!(mt > 0)) throw new Error("lplc2Population.sigmoidScale96: the sigmoid does not rise over the r/v 40 ms run");
+    return (K.C1 * mv) / mt;
+}
+/** The LC4 term (mV, before W_LC4): s_v [sigmoid(dtheta/dt(t - d1)) - sigmoid(0)], 0 until the stimulus has been on for d1. */
+export function sigmoidLc4Of96(stim, fit, s, K = GF.CONSTANTS) {
+    const f = sigmoid96(fit), f0 = f(0);
+    return (t) => (t - K.d1 >= stim.start ? s * (f(stim.thetaDot(t - K.d1)) - f0) : 0);
+}
+
+// ==== PART 102 (registered first): the grids with von Reyn's saturating LC4 ====
+export const GRIDSIG102 = Object.freeze({ most: 13 });
+export function readAsFlyMost102(count, g = GRIDSIG102) { if (!Number.isInteger(count) || count < 0) throw new Error("lplc2Population.readAsFlyMost102: a count"); return count >= g.most ? "AS THE FLY AT MOST POSITIONS" : "NOT AT MOST POSITIONS"; }
+
+// ==== PART 103 (registered first): the sides' median shapes exchanged ====
+export const SWAP103 = Object.freeze({ half: 0.5, quarter: 0.25 });
+/** A cell's own arms with its side's medians replaced by another's, arm by arm: value - median(own side) + median(other), offset and radius each, a value under 0 taken as 0. Returns { arms, zeroed }. */
+export function swapArms103(own, ownMed, otherMed) {
+    const arms = {}; let zeroed = 0;
+    for (const a of ["+x", "-x", "+y", "-y"]) {
+        if (!own[a] || !ownMed[a] || !otherMed[a]) throw new Error(`lplc2Population.swapArms103: no ${a} arm`);
+        const o = own[a].offset - ownMed[a].offset + otherMed[a].offset, r = own[a].radius - ownMed[a].radius + otherMed[a].radius;
+        if (o < 0) zeroed++; if (r < 0) zeroed++;
+        arms[a] = { layer: own[a].layer, offset: Math.max(0, o), radius: Math.max(0, r) };
+    }
+    return { arms, zeroed };
+}
+/** THE READING over the five-position medians: mR, mL the sides' own; mRL the right with the left's medians, mLR the left with the right's. */
+export function readSwap103(mRL, mLR, mR, mL, g = SWAP103) {
+    const gap = mR - mL; if (!(gap > 0)) throw new Error("lplc2Population.readSwap103: the right's median above the left's");
+    const downR = mR - mRL, upL = mLR - mL;
+    if (downR >= g.half * gap - 1e-12 && upL >= g.half * gap - 1e-12) return "THE MEDIAN SHAPES CARRY THE DIFFERENCE";
+    if (downR < g.quarter * gap && upL < g.quarter * gap) return "THEY DO NOT";
+    return "IN PART";
+}
+
+// ==== PART 104 (registered first): von Reyn's Table S1 -- the unit of its LC4 constants, and its LC4 delay ====
+/** The eight stated units for equation 7's dtheta/dt, each as u = perDegS x (degrees/s): the full or the edge velocity (dtheta/dt / 2), in degrees or radians, per s or per ms. */
+export const TABLES1_104 = Object.freeze({
+    reconcile: 0.10,
+    units: Object.freeze([["full, degrees/s", 1], ["full, degrees/ms", 1e-3], ["full, radians/s", Math.PI / 180], ["full, radians/ms", Math.PI / 180e3],
+        ["edge, degrees/s", 0.5], ["edge, degrees/ms", 0.5e-3], ["edge, radians/s", Math.PI / 360], ["edge, radians/ms", Math.PI / 360e3]].map(([name, perDegS]) => Object.freeze({ name, perDegS }))),
+});
+/** Equation 7 as rendered, dtheta/dt given in degrees/s and taken in the unit u = k v: Vm = C11 + C12 / (1 + e^(-C14 (k v - C13))). */
+export function eq7Published104(c, k) {
+    for (const n of ["C11", "C12", "C13", "C14"]) if (!Number.isFinite(c[n])) throw new Error(`lplc2Population.eq7Published104: ${n} is missing`);
+    if (!(k > 0)) throw new Error("lplc2Population.eq7Published104: a unit factor above 0");
+    return (v) => { const z = -c.C14 * (k * v - c.C13); return c.C11 + c.C12 / (1 + Math.exp(Math.min(700, z))); };
+}
+/** The same curve in Part 96's form (degrees/s, e^(C14 (v - C13))): C13 / k and -C14 k. */
+export const tableAsFit104 = (c, k) => ({ C11: c.C11, C12: c.C12, C13: c.C13 / k, C14: -c.C14 * k });
+export function rms104(f, pts) { if (!pts.length) throw new Error("lplc2Population.rms104: no points"); let s = 0; for (const p of pts) s += (f(p.dthetaDegPerS) - p.mV) ** 2; return Math.sqrt(s / pts.length); }
+/** (a): each stated unit's RMS residual against the drawn points, the best of them, and the free scale (degrees/s per unit; REPORTED, NOT USED). */
+export function unitCheck104(c, pts, g = TABLES1_104) {
+    const units = g.units.map((u) => ({ name: u.name, perDegS: u.perDegS, rmsMV: rms104(eq7Published104(c, u.perDegS), pts) }));
+    const best = units.reduce((a, b) => (b.rmsMV < a.rmsMV ? b : a));
+    const at = (e) => rms104(eq7Published104(c, 10 ** e), pts);
+    let be = -7, br = Infinity; for (let i = 0; i <= 900; i++) { const e = -7 + i * 0.01, r = at(e); if (r < br) { br = r; be = e; } }
+    let lo = be - 0.01, hi = be + 0.01; for (let i = 0; i < 60; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (at(m1) < at(m2)) hi = m2; else lo = m1; }
+    const eF = (lo + hi) / 2;
+    return { units, best: best.name, bestPerDegS: best.perDegS, bestRmsMV: best.rmsMV, free: { degPerSPerUnit: 10 ** -eF, rmsMV: at(eF) } };
+}
+export function readUnit104(bestRms, g = TABLES1_104) { return bestRms <= g.reconcile + 1e-12 ? "A STATED UNIT RECONCILES THE TABLE WITH THE FIGURE" : "NO STATED UNIT DOES"; }
+/** Part 96's LC4 term with its delay d (seconds) given: s_v [f(dtheta/dt(t - d)) - f(0)], 0 until the stimulus has been on for d. */
+export function sigmoidLc4Delayed104(stim, fit, s, d) {
+    if (!(d > 0)) throw new Error("lplc2Population.sigmoidLc4Delayed104: a delay in seconds");
+    const f = sigmoid96(fit), f0 = f(0);
+    return (t) => (t - d >= stim.start ? s * (f(stim.thetaDot(t - d)) - f0) : 0);
+}
+
+// ==== PART 108 (registered first): the cells' variation removed -- every counted cell its side's median cell ====
+export const MEDCELL108 = Object.freeze({ placement: 0.75, variation: 0.25 });
+/** THE READING over the five-position medians: mRp, mLp the median-cell populations'; mR, mL the sides' own per-cell (Parts 86 and 91). */
+export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
+    const gap = mR - mL; if (!(gap > 0)) throw new Error("lplc2Population.readMedianCells108: the right's own median above the left's");
+    if (!Number.isFinite(mRp) || !Number.isFinite(mLp)) throw new Error("lplc2Population.readMedianCells108: both median-cell medians");
+    const gp = mRp - mLp;
+    if (gp >= g.placement * gap - 1e-12) return "THE PLACEMENT CARRIES THE GAP";
+    if (gp <= g.variation * gap + 1e-12) return "THE VARIATION CARRIES THE GAP";
+    return "BOTH CARRY IT";
+}

@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 104",
+ "citation": "von Reyn, Nern, Williamson, Breads, Wu, Namiki and Card 2017, Neuron 94:1190-1204, doi 10.1016/j.neuron.2017.05.036, Supplemental Information, Table S1",
+ "licence": "copyright 2017 Elsevier Inc.; read from Keith's copy outside this repository; only the table's numbers are kept here",
+ "supplementSha256": "49b1a9e3ff63443e05d3468b6e13ead035f5c569a5a987fe5ee78bb4757ad596",
+ "page": 10,
+ "caption": "Table S1. Parameters for linear models. Related to Figures 7 and 8.",
+ "equation7": "Vm = C11 + C12 / (1 + exp(-C14 (dtheta/dt(t - delta2) - C13))) (STAR Methods, as rendered); the table does not state dtheta/dt's unit",
+ "constants": {
+  "C1": 1.7,
+  "C2": 42.0,
+  "C3": 0.52,
+  "C4": 1.4,
+  "C5": -0.59,
+  "C6": 1.7,
+  "C7": 1.3,
+  "C8": -1.5,
+  "C9": -0.18,
+  "C10": 44.0,
+  "C11": -0.68,
+  "C12": 2.6,
+  "C13": 2.8,
+  "C14": 0.48,
+  "C15": -0.53,
+  "C16": 0.59,
+  "C17": 66.0,
+  "C18": -11.0,
+  "C19": -0.52,
+  "C20": 26.0,
+  "C21": 7.8
+ },
+ "delaysMs": {
+  "delta1": 11.9,
+  "delta2": 10.8,
+  "delta3": 37.5,
+  "delta4": 24.6
+ },
+ "groups": {
+  "Non-LC4 angular size excitation": [
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "Non-LC4 angular velocity excitation": [
+   "C4",
+   "C5",
+   "C6"
+  ],
+  "LC4 angular size excitation": [
+   "C7",
+   "C8",
+   "C9",
+   "C10"
+  ],
+  "LC4 angular velocity excitation": [
+   "C11",
+   "C12",
+   "C13",
+   "C14"
+  ],
+  "Non-LC4 size inhibition": [
+   "C15",
+   "C16",
+   "C17",
+   "C18"
+  ],
+  "LC4 size inhibition": [
+   "C19",
+   "C20",
+   "C21"
+  ],
+  "Non-LC4 excitation neural delay": [
+   "delta1"
+  ],
+  "LC4 excitation neural delay": [
+   "delta2"
+  ],
+  "Non-LC4 inhibition neural delay": [
+   "delta3"
+  ],
+  "LC4 inhibition neural delay": [
+   "delta4"
+  ]
+ }
+}

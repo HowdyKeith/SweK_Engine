@@ -1,0 +1,18 @@
+{
+ "checks": {
+  "sameField": {
+   "ok": true,
+   "fights": 240
+  },
+  "capApplied": {
+   "ok": true,
+   "overCap": 523625,
+   "notCut": 0
+  },
+  "allEnd": {
+   "ok": true,
+   "n": 960
+  }
+ },
+ "allOk": true
+}

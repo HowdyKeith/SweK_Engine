@@ -9,6 +9,8 @@
 import * as MT from "./missionTask.mjs";
 import * as N from "./subFieldNav.mjs";
 import * as H from "./subHardNav.mjs";
+import * as A from "./subAvoidNav.mjs";
+import * as S from "../physics/mechanics/subModel6dof.mjs";
 
 export const TANK_LENGTH = 500, TANK_WIDTH = 300, TANK_GRID = Object.freeze({ x0: 0, y0: 0, w: 100, h: 60 });
 export const TANK_ARMS = Object.freeze(["straight", "any", "any+replan", "any+predict"]), DEFAULT_ARM = "any+predict";
@@ -28,6 +30,14 @@ export const fleetObstacles = (others, t) => (others || []).map((q) => ({ type: 
 export const fleetAt = (o, t) => (o.type === "sub" ? [o.x + o.vx * (t - o.t0), o.y + o.vy * (t - o.t0)] : sceneAt(o, t));
 /** Is this sub touching another (three dimensions)? */
 export const subTouch = (x, y, depth, others) => (others || []).some((q) => Math.hypot(x - q.x, y - q.y) < 2 * N.HULL_HALF && Math.abs(depth - q.depth) < SUB_CONTACT_DZ);
+// 2026-11-30 (FOLLOW-UP 19 of brain/SUB_FIELD_NAV_WIP.md, registered first): THE TURN-AWAY RULE. createNavigator's `turnAway` (OFF by default) passes the plan's heading, every tick the sub is in the tank, through
+// brain/subAvoidNav.mjs avoidHeadingArc with FOLLOW-UP 13's options (edge, least, leastEdge), from the sub's own heading. The band the candidates keep off is the TANK's (TANK_REGION, H.EDGE_EXTRA wide); obstacles move
+// as the tank moves them (fleetAt); the other subs, when the fleet is avoided, count as ships (asShips). Called, not copied.
+export const TANK_REGION = Object.freeze({ x0: 0, x1: TANK_LENGTH, y0: 0, y1: TANK_WIDTH });
+/** The other subs as the turn-away rule's ships: fleetObstacles typed "ship" (the rule's ship clearance), each keeping its own motion (`sub`: true, read by turnAt). */
+export const asShips = (others, t) => fleetObstacles(others, t).map((o) => ({ ...o, type: "ship", sub: true }));
+/** Where the turn-away rule sees an obstacle at time t: an other sub straight along its velocity, anything else as the scene moves it. */
+export const turnAt = (o, t) => (o.sub ? [o.x + o.vx * (t - o.t0), o.y + o.vy * (t - o.t0)] : sceneAt(o, t));
 export const GOAL_MARGIN = 60, GOAL_MIN_DIST = 150, GOAL_CLEAR = 28, GOAL_TRIES = 200, GOAL_DEPTH_INSET = 2, HIT_CLEAR_S = 1;
 
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -81,13 +91,14 @@ export const sceneNow = (scene, t) => scene.obstacles.map((o) => { const [x, y] 
 
 /**
  * A navigator for ONE sub in a scene. `step(state, t, dt)` -- the sub's state, the tank's clock and the tick -- keeps the counters, draws a goal when there is none or it has been reached, (re)plans when the arm says, and returns the target
- * { depth, heading, speed } for the sub's own pilot. `snapshot()` is { arm, goal { x, y, depth }, arrivals, hits, replans, noRoute, margin (the plan's), travel (metres on the plane), contact, t (the tank time of the last step, null before one) }; `invalidate()` drops the plan (a sub put back after a loss).
+ * { depth, heading, speed } for the sub's own pilot. `snapshot()` is { arm, goal { x, y, depth }, arrivals, hits, replans, noRoute, margin (the plan's), travel (metres on the plane), contact, turnAway, fires, turns, stuck, t (the tank time of the last step, null before one) }; `invalidate()` drops the plan (a sub put back after a loss).
+ * `turnAway` (FOLLOW-UP 19): the plan's heading through the turn-away rule (see TANK_REGION above); fires / turns / stuck count its ticks (all 0 when it is off).
  */
-export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1 } = {}) {
+export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1, turnAway = false } = {}) {
     if (!TANK_ARMS.includes(arm)) throw new Error(`subTankNav.createNavigator: unknown arm "${arm}" (${TANK_ARMS.join(", ")})`);
     const rng = mulberry(((seed >>> 0) + 977) >>> 0), u = (lo, hi) => lo + (hi - lo) * rng(), spec = H.ARM_SPEC[arm], mode = spec.replan === "predict" ? "predict" : "now";
     let goal = null, field = null, planT = -Infinity, lastT = null, clearFor = 0, last = null, arrivals = 0, hits = 0, replans = 0, noRoute = false, margin = null, travel = 0, contact = false;
-    let others = [], avoid = true, subHits = 0, subContact = false, subClearFor = 0;
+    let others = [], avoid = true, subHits = 0, subContact = false, subClearFor = 0, fires = 0, turns = 0, stuck = 0;
     const clearOf = (o, g) => (o.lane ? N.segmentDistance(g.x, g.y, ...laneSegment(o)) : Math.hypot(g.x - o.x, g.y - o.y)) >= o.r + GOAL_CLEAR;
     const routeFrom = (g, state, t) => {
         const f = H.buildLadderField(H.planShapes({ obstacles: scene.obstacles, minDepth: Math.min(-state.pos[2], g.depth) }, t, { mode: "now", at: sceneAt }), g, { x: state.pos[0], y: state.pos[1] }, { grid: TANK_GRID }), c = N.cellOf(f, state.pos[0], state.pos[1]);
@@ -126,10 +137,14 @@ export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1 } = {}) {
             if (MT.reached(state, goal)) { arrivals++; drawGoal(state, t); }
             if (spec.field && (field === null || (spec.replan !== "none" && t - planT >= H.REPLAN_S))) plan(state, t);
             if (x < 0 || x > scene.length || y < 0 || y > scene.width) return { depth: goal.depth, heading: Math.atan2(-(scene.width / 2 - y), scene.length / 2 - x), speed: 2 };   // outside the tank: back to the middle, as a wanderer does
-            return H.hardTarget(arm, state, field, goal);
+            const target = H.hardTarget(arm, state, field, goal);
+            if (!turnAway) return target;
+            const obs = avoid ? [...scene.obstacles, ...asShips(others, t)] : scene.obstacles, a = A.avoidHeadingArc(x, y, t, S.attitude(state).heading, target.heading, obs, Math.min(depth, goal.depth), { edge: true, least: true, leastEdge: true, region: TANK_REGION, at: turnAt });
+            if (a.fired) fires++; if (a.turned) turns++; if (a.stuck) stuck++;
+            return a.heading === target.heading ? target : { ...target, heading: a.heading };
         },
         /** 2026-11-19 (brain/SUB_STATIONS_WIP.md round 5): the planned route's length from (x, y) to the goal -- the field's distance at that cell -- or null with no plan, or no route from there. Reads; changes nothing. */
         routeLength(x, y) { if (!field) return null; const c = N.cellOf(field, x, y); return c && field.dist[c.i] < N.BIG ? field.dist[c.i] : null; },
-        snapshot() { return { arm, goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoute, margin, travel, contact, subHits, subContact, t: lastT }; },
+        snapshot() { return { arm, goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoute, margin, travel, contact, subHits, subContact, turnAway, fires, turns, stuck, t: lastT }; },
     };
 }

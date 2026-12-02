@@ -17,7 +17,7 @@
 
        THE SEA       the physics sea (render/seaThree.mjs createSeaMesh, the calm option set), the seabed at the arena's 50 m
        THE SUB       render/subAquarium3d.mjs buildSub, drawn at HULL_LENGTH (16 m: larger than life, as in the aquarium, so it can be found)
-       THE SHIP      render/shipModels3d.mjs shipForClass: battleship3d's hulls at the class's length, beam and draft
+       THE SHIP      render/shipHulls3d.mjs shipForClass : battleship3d's hulls at the class's length, beam and draft
        THE WEAPONS   torpedoes running, charges sinking, a flash where each charge goes off (its radius the charge's damage radius, 25 m), a flash on the ship where a torpedo hits,
                      a ring where the ship pings
        THE WAKES     the sub's and the ship's tracks so far
@@ -133,7 +133,7 @@ import ATTACKER from "/brain/subShipAttacker.json" with { type: "json" };
 import CHANGES_JSON from "/brain/subShipChanges.json" with { type: "json" };   // what changed (2026-12-02)   // the attacker (2026-12-01): brain/subShipAttacker.json's numbers   // 2026-11-30: the "trained" sub is the third co-training's (tools/ship/takeSubShipArmsRace5.mjs A)
 import { createClusteredLightingThree } from "/render/clusteredLightsThree.mjs";
 import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
-import { createShipModels } from "/render/shipModels3d.mjs";
+import { createShipModels } from "/render/shipHulls3d.mjs";
 import { createSeaMesh, CALM_OPTIONS } from "/render/seaThree.mjs";
 import { createSurface, defaultComponents } from "/physics/ocean/oceanSurface.mjs";
 

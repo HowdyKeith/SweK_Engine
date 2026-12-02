@@ -1,0 +1,54 @@
+{
+ "checks": {
+  "ok": true,
+  "failures": []
+ },
+ "verdict": {
+  "n": 60,
+  "wins": 17,
+  "losses": 7,
+  "ties": 36,
+  "pA": 0.03195732831954956,
+  "pB": 0.9886720776557922,
+  "reading": "TURN-AWAY CUTS CONTACTS"
+ },
+ "guard": {
+  "off": 326,
+  "on": 309,
+  "holds": true
+ },
+ "default": "on",
+ "predictions": {
+  "r1": true,
+  "r2": true,
+  "r3": false,
+  "r4": true
+ },
+ "summary": {
+  "off": {
+   "n": 60,
+   "arrivals": 326,
+   "hits": 72,
+   "seasWithContact": 40,
+   "seasWithArrival": 60,
+   "travel": 104377.86077335599,
+   "fires": 0,
+   "turns": 0,
+   "stuck": 0,
+   "lost": 0
+  },
+  "on": {
+   "n": 60,
+   "arrivals": 309,
+   "hits": 58,
+   "seasWithContact": 38,
+   "seasWithArrival": 60,
+   "travel": 104501.2368525384,
+   "fires": 90908,
+   "turns": 56922,
+   "stuck": 33986,
+   "lost": 0
+  }
+ },
+ "weighed": true
+}

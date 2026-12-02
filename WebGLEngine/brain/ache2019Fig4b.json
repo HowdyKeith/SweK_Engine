@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 57",
+ "citation": "Ache, Polsky, Alghailani, Parekh, Breads, Peek, Bock, von Reyn and Card 2019, Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, Figure 4B (LC11 x Kir controls, black); CC BY 4.0",
+ "pdfSha256": "79952c907dc2223296bbaf3fda29a09af5379ae5d287116edc8ff2b73082b686",
+ "page": 8,
+ "series": "LC11 x Kir control (black): time of peak GF looming response, ms relative to the virtual contact (180 degrees), population-averaged",
+ "frame": {
+  "y_ms_per_pt": -3.804742,
+  "y_fit_max_residual_ms": 0.001248,
+  "x_ms_per_pt": 0.895661,
+  "x_fit_max_residual_ms": 0.000305,
+  "panel_box_pt": [
+   164.04,
+   102.19,
+   303.16,
+   194.33
+  ]
+ },
+ "eRead": 1.0,
+ "points": [
+  {
+   "rv": 0.01,
+   "tPeakMs": -2.039,
+   "rvRead": 10.023,
+   "polylineVertexMs": -3.879,
+   "circle": [
+    205.173,
+    123.123
+   ]
+  },
+  {
+   "rv": 0.02,
+   "tPeakMs": -17.782,
+   "rvRead": 19.931,
+   "polylineVertexMs": -19.768,
+   "circle": [
+    216.236,
+    127.26
+   ]
+  },
+  {
+   "rv": 0.04,
+   "tPeakMs": -64.138,
+   "rvRead": 39.977,
+   "polylineVertexMs": -62.365,
+   "circle": [
+    238.617,
+    139.444
+   ]
+  },
+  {
+   "rv": 0.08,
+   "tPeakMs": -162.976,
+   "rvRead": 80.069,
+   "polylineVertexMs": -164.173,
+   "circle": [
+    283.38,
+    165.421
+   ]
+  }
+ ]
+}
