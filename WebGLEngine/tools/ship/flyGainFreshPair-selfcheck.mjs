@@ -9,7 +9,8 @@
 //   1  THE ROUND'S NUMBERS      the two sets (none of any earlier fly round's), the seed, the words; the registration says the same
 //   2  THE FLYING               a fly's two ways a life at a time are the many-lives round's flight; the tie lives the audit's committed homes to the bit
 //   3  THE RECORDS              made here, gains planted: what holds, what does not, what is worse; the described numbers; the broken sets refused
-//   4  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score
+//   4  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score; after it, only the re-flight
+//   5  THE VERDICT              the committed records as read in the note's section 7, its hash, its reading to the line, two of its lives flown again to the bit
 // SABOTAGE LOG (2026-12-02) -- byte-safe runner, this gate alone, rows red: P1 G2 on G1's lives 2 | P2 G1 on SET_2's lives 2 | P3 the tie on G2 too 2 | P4 the difference own less corrected 3 |
 //   P5 holds on one set 2 | P6 the many-lives seed 1 | P7 the stream G2 first 3 | P8 the tie's corrected not compared 1 | P9 the recheck's own not compared 1 | P10 the weights unchecked 1 |
 //   P11 the fresh-sets hash unchecked 1 | P12 the command's recheck on G2 1 | P13 a round life flown before the verdict 2 | P14 an expectation moved 1 | P15 the slope with own on both
@@ -122,8 +123,32 @@ section(() => {
     const reads = [...pre.matchAll(/path\.join\(ENG, (FP\.\w+)\)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN LIVES (and the audit's tie) AND READS NO SCORE OF THIS ROUND'S OR THE FRESH SETS' (its one read of the fresh-sets file is the hash), and starts no process",
         parts.length === 2 && calls.length === 2 && calls.every((x) => /TWO/.test(x)) && reads.length === 1 && reads[0][1] === "FP.FRESH" && pre.slice(reads[0].index, reads[0].index + 40).includes(")).sha256") && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const post = parts[1] || "", pc = [...post.matchAll(/FP\.flyPair\(/g)].map((m) => { let i = m.index + m[0].length, d = 1; for (; i < post.length && d > 0; i++) d += post[i] === "(" ? 1 : post[i] === ")" ? -1 : 0; return post.slice(m.index + m[0].length, i - 1); });
+    ok("!! after the verdict marker, exactly the re-flight: HOMEP draw 1 on G1's first two lives (no tie) and H16BYC draw 12 on G2's first", J(pc) === J(['"HOMEP", 1, 1, F, FP.G1.slice(0, 2), null', '"H16BYC", 12, 2, F, FP.G2.slice(0, 1)']), J(pc));
 });
 
 // === THE VERDICT (brain/FLY_GAIN_FRESH_PAIR_WIP.md section 7): the only flights of the round's lives and reads of its scores are below this line
+console.log("\n5. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = FP.fileOf(fs.readFileSync(path.join(ENG, FP.RESULTS))), FF = FP.fileOf(fs.readFileSync(path.join(ENG, FP.FRESH)));
+    ok("!! the round's file is the one committed unread and read once: 97 records", RF.sha256 === "3d1e01c4faca4e7621d9b5d11c08665eb919f3464acb16ca35726c1e16683ddd" && RF.lines.length === 97, RF.sha256.slice(0, 16));
+    const R = FP.reading(RF.lines, ALL, AF, FF), LL = FP.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["  G1: mean +0.0271, sd 0.2454, t 3.83, p 1.337e-4 BETTER | 99% [+0.0088, +0.0453] BETTER; median +0.0218, sign 657/535/8 p 1.098e-3: BETTER",
+        "      described: own home 0.6036 (48 flies); the 4 draw-1 flies' 0.6101, z -0.05 against the fresh sets; gain on own home slope -0.4140 (t -18.83)",
+        "  G2: mean +0.0266, sd 0.2380, t 3.86, p 1.172e-4 BETTER | 99% [+0.0090, +0.0441] BETTER; median +0.0242, sign 666/525/9 p 1.536e-4: BETTER",
+        "      described: own home 0.6011 (48 flies); the 4 draw-1 flies' 0.6082, z -0.28 against the fresh sets; gain on own home slope -0.3785 (t -18.12)",
+        "  both sets' 2,400 lives (described): mean +0.0268, t 5.44", "-> HOLDS ON A FRESH PAIR"];
+    ok("!! THE READING IS THE NOTE'S: C26 BETTER on G1 and on G2 by t and bootstrap both -- HOLDS ON A FRESH PAIR", J(LL.slice(1)) === J(want) && R.word === 0 && R.sets.every((x) => x.word === 0), J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_FRESH_PAIR_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the word, both sets middling, the many-lives pair its extremes", /## 7\. The result/.test(note) && note.includes("sha256 3d1e01c4faca4e7621d9b5d11c08665eb919f3464acb16ca35726c1e16683ddd") &&
+        /\*\*C26 HOLDS ON A FRESH PAIR\*\*: the corrected tally less the fly's own, 26-type scene, is BETTER on both fresh sets/.test(note) && /\*\*both sets are middling, as sets drawn for nothing should be\*\*/.test(note) &&
+        /The many-lives round's CANNOT BE TOLD was its pair's extremes/.test(note));
+    const a = FP.flyPair("HOMEP", 1, 1, F, FP.G1.slice(0, 2), null), b = FP.flyPair("H16BYC", 12, 2, F, FP.G2.slice(0, 1));
+    const ra = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === 1 && r.set === 1), rb = RF.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12 && r.set === 2);
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of G1 and H16BYC draw 12's first of G2 are the committed homes, both ways", J([a.corr, a.own]) === J([ra.corr.slice(0, 2), ra.own.slice(0, 2)]) && J([b.corr, b.own]) === J([rb.corr.slice(0, 1), rb.own.slice(0, 1)]) &&
+        a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash, J([a.corr, ra.corr.slice(0, 2), b.own, rb.own.slice(0, 1)]));
+});
+
 console.log(`\nflyGainFreshPair-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

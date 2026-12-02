@@ -1,4 +1,4 @@
-# Is the corrected tally's gain there on a fresh pair of sets? (registration)
+# Is the corrected tally's gain there on a fresh pair of sets? (registration and result)
 
 **Registered 2026-12-02, before any code of this round exists.** Keith: "Let's do fly-gain-fresh-pair", the round the
 fresh-sets round (`brain/FLY_LIFE_SETS_FRESH_WIP.md`, section 7) named.
@@ -47,3 +47,40 @@ here is of the animal.
 96 jobs (48 flies on two sets) plus the recheck, about 8 minutes each, about 3.2 hours on four cores.
 `node tools/ship/takeFlyGainFreshPair.mjs run [--jobs N]` -> `brain/flyGainFreshPairRound.jsonl`, committed byte for byte
 before `node tools/ship/takeFlyGainFreshPair.mjs read`. The verdict will be section 7, "The result".
+
+## 7. The result
+Run at commit d517d2aad (resumed once after a container restart at 17 records, the 17 checked whole and unread): 97
+jobs, about 3.5 hours on four cores. `brain/flyGainFreshPairRound.jsonl` (97 records, sha256
+3d1e01c4faca4e7621d9b5d11c08665eb919f3464acb16ca35726c1e16683ddd) was committed unread at 5982e70d5 and read once.
+**The checks hold**: every committed file as committed and passing its round's checks; 48 flies on both sets once each,
+their committed weights, a home in [0, 1] for every life; the tie lives the audit's committed homes to the bit; HOMEP
+draw 1 the same flown twice.
+
+| | mean gain | sd | t (p) | 99% bootstrap | median | sign (above/below/ties, p) | word |
+|---|---|---|---|---|---|---|---|
+| G1 | +0.0271 | 0.2454 | 3.83 (1.3e-4) | [+0.0088, +0.0453] | +0.0218 | 657/535/8, 1.1e-3 | BETTER |
+| G2 | +0.0266 | 0.2380 | 3.86 (1.2e-4) | [+0.0090, +0.0441] | +0.0242 | 666/525/9, 1.5e-4 | BETTER |
+
+**C26 HOLDS ON A FRESH PAIR**: the corrected tally less the fly's own, 26-type scene, is BETTER on both fresh sets by
+Student's t and by the bootstrap, each, and the sign test says the same on both.
+
+**Described**: own home 0.6036 on G1 and 0.6011 on G2 (the 48 flies); the 4 draw-1 flies' own home 0.6101 (z -0.05)
+and 0.6082 (z -0.28) against the fresh-sets round's eight -- **both sets are middling, as sets drawn for nothing should
+be**. The which-lives slope of gain on own home is -0.414 (t -18.8) and -0.379 (t -18.1), as that round found (-0.390,
+-0.413). Over both sets' 2,400 lives the mean gain is +0.0268 (t 5.44). The two sets agree to 0.0005; the many-lives
+pair (+0.0169, +0.0354), its sets the easiest and the hardest of ten, straddled this by about 0.01 each way.
+
+**Against the expectations**: HOLDS ON A FRESH PAIR (60) -- it did. Each set's sd within 0.20 to 0.30 (80) -- both are
+(0.245, 0.238). Both 4-fly own homes within 2.6 se of the fresh-sets mean (90) -- both are (z -0.05, -0.28).
+
+**What it means.** On two sets of 1,200 lives chosen for nothing, the corrected tally gives the 48 committed flies about
++0.027 of home in the 26-type scene, told on each set alone. The many-lives round's CANNOT BE TOLD was its pair's
+extremes, as the fresh-sets round found: on the easiest set of ten the gain was smaller and not told. The gain is a few
+hundredths, it is real for these flies in this scene, and it is smaller where a life's own home is already high -- the
+which-lives slope is the same on fresh lives. The many-lives round's word stands as written (it was registered and it
+was read); this round's word is on a fresh pair, and the two-sets rule is what made it worth asking. Nothing here is of
+the animal.
+
+**Next** (backlog `fly-gain-ceiling`): the gain falls by about 0.4 for each unit of own home. Is that the ceiling (a
+life the fly already homes well on has little room to gain), or does the correction cost lives the own way was winning?
+A registered round that tells the two apart on fresh lives.
