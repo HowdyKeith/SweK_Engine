@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "./takeSubShipArmsRace5.mjs";
+import * as SC from "./studyCheck.mjs";
 import * as C from "../../brain/subShipCoTrain.mjs";
 import * as HELM from "../../brain/shipHelm.mjs";
 import * as T from "../../brain/subShipTrainer.mjs";
@@ -30,11 +31,8 @@ console.log("1. THE SEEDS");
 {
     const mine = new Set([...S.SEEDS.A, ...S.SEEDS.B]);
     ok("!! TWO RANGES OF 32, DISJOINT FROM EACH OTHER", S.SEEDS.A.length === 32 && S.SEEDS.B.length === 32 && mine.size === 64);
-    const others = []; for (const f of fs.readdirSync(HERE).filter((f) => f.endsWith(".mjs") && !f.startsWith("takeSubShipArmsRace5"))) for (const m of fs.readFileSync(path.join(HERE, f), "utf8").matchAll(/pairs\((\d{6,})\s*,\s*(\d+)\)/g)) others.push([f, Number(m[1]), Number(m[2])]);
-    const clash = others.filter(([, a, n]) => [...mine].some((s) => s >= a && s < a + n));
-    const flown = [[1, 24], [101, 116], [201, 232], [301, 364], [401, 464], [501, 564], [601, 616], [701, 708], [801, 832], [901, 948], [1101, 1132], [1201, 1264], [1301, 1316], [1401, 1432], [1501, 1512], [1601, 1624], [1701, 1724], [2101, 2132], [2201, 2248], [2301, 2332], [2401, 2432], [2501, 2548], [2601, 2632], [2701, 2748]];
-    const hit = [...mine].filter((s) => flown.some(([a, b]) => s >= a && s <= b) || T.TRAIN.includes(s) || T.HOLDOUT.includes(s));
-    ok("!! AND FROM EVERY OTHER STUDY'S SEEDS IN tools/ship, AND EVERY SEED THE ARENA'S GATES, EXPLORATION AND TRAINING FLEW", others.length > 20 && clash.length === 0 && hit.length === 0, clash.map(([f, a]) => `${f} ${a}`).join(", ") || `${others.length} other ranges`);
+    const sc = SC.seedsClear(HERE, "takeSubShipArmsRace5", [...mine]);   // (2026-12-02: the shared rows, tools/ship/studyCheck.mjs)
+    ok("!! AND FROM EVERY OTHER STUDY'S SEEDS IN tools/ship, AND EVERY SEED THE ARENA'S GATES, EXPLORATION AND TRAINING FLEW", sc.ok, sc.detail);
 }
 
 console.log("2. THE PAIRS");
@@ -59,8 +57,8 @@ console.log("3. THE RULES");
 
 console.log("4. THE ONCE");
 {
-    const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace5.mjs"), "utf8"), main = src.slice(src.indexOf("import.meta.url === pathToFileURL")), guard = main.search(/if \(fs\.existsSync\(READING\)\) \{[^\n]*process\.exit\(1\)/), first = main.indexOf("pairA(");
-    ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", guard >= 0 && first > guard);
+    const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace5.mjs"), "utf8");
+    ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairA("));
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
