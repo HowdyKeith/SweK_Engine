@@ -77,6 +77,7 @@ const TOOLS = {
     glTimerCheck: () => import("../glTimerCheck.mjs"),   // 2026-12-01: is the WebGL2 timer right on this card (gl-timer-check.html, one pass of known cost, timed three ways)
     studyCheck: () => import("./studyCheck.mjs"),
     buildSubShipChanges: () => import("./buildSubShipChanges.mjs"),   // 2026-12-02: the game's what-changed note, from the studies' readings   // 2026-12-02: the seed ledger -- every sub-against-ship study's seed ranges, and any overlap
+    takeSubShipConvoySub: () => import("./takeSubShipConvoySub.mjs"),   // 2026-12-02: the convoy sub against the attacker, on the page's four convoys
     takeSubShipRound6Ship: () => import("./takeSubShipRound6Ship.mjs"),   // 2026-12-02: the sixth co-training's last ship against the hard ship
     takeSubShipScreenRaid: () => import("./takeSubShipScreenRaid.mjs"),   // 2026-12-02: the attacker against the screen raider, against a two-corvette screen
     takeSubShipPoolShip: () => import("./takeSubShipPoolShip.mjs"),   // 2026-12-02: the pooled-ship study, registered: the ship that does not forget against the hard ship
