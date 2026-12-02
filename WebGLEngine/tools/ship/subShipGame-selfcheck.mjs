@@ -11,6 +11,7 @@
 //   5  FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL   (2026-12-02)
 //   6  THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY   (2026-12-02)
 //   7  PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS   (2026-12-02)
+//   8  NOTHING COVERS WHAT YOU PRESS: the note, the end screen   (2026-12-02)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -262,6 +263,20 @@ await section(async () => {
     const fileList = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ENG, "brain", "subShipChanges.json"), "utf8")));
     ok("!! WHAT CHANGED COMES FROM THE STUDIES' READINGS: the page's list is brain/subShipChanges.json, every entry naming the study whose credited reading made it; the note shows the three newest and counts the rest", pageList === fileList && JSON.parse(pageList).length >= 6 && capped.items === 3 && capped.more && W.errs.length === 0, `${JSON.parse(pageList).length} changes; the note shows ${capped.items}, the rest counted`);
 });
+console.log("8. NOTHING COVERS WHAT YOU PRESS (2026-12-02: the what-changed note, the end screen)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, topmost = () => (els) => els.map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); });
+    // on a phone, with the note showing (all changes fresh): every touch button is the topmost thing at its own centre
+    const ph = await browser.newPage({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await ph.goto(`${base}?cls=corvette&seed=2&play=sub&pause=1`); await ph.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const phone = await ph.evaluate(() => { localStorage.removeItem("subShip.seenNews"); window.__subShip.showNews(); const bs = [...document.querySelectorAll("#touch button")].filter((b) => !b.hidden), news = !document.getElementById("news").hidden;
+        const top = bs.map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); }); return { news, n: bs.length, top }; }); await ph.close();
+    // on a desktop, with the note showing and the settings open, then the end screen up: every settings button, and every button on the bar, is topmost
+    const dk = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }); await dk.goto(`${base}?mission=hunt&seed=2&pause=1`); await dk.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 });
+    const desk = await dk.evaluate(() => { localStorage.removeItem("subShip.seenNews"); const h = window.__subShip; h.showNews(); document.getElementById("settingsBtn").click(); const at = (bs) => bs.map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); });
+        const settings = at([...document.querySelectorAll("#settings button")]); document.getElementById("settingsClose").click(); h.advance(500); const bar = at([...document.querySelectorAll("#hud button")].filter((b) => !b.hidden && b.offsetParent)); localStorage.removeItem("subShip.seenNews"); return { settings, bar, end: !document.getElementById("end").hidden }; }); await dk.close();
+    ok("!! NOTHING COVERS WHAT YOU PRESS: on a phone with the what-changed note up, every touch button is topmost; on a desktop with it up, every settings button is, and with the end screen up, every button on the bar",
+        phone.news && phone.n >= 7 && phone.top.every(Boolean) && desk.settings.length > 5 && desk.settings.every(Boolean) && desk.end && desk.bar.length > 5 && desk.bar.every(Boolean), JSON.stringify({ phone: phone.top.filter((x) => !x).length, settings: desk.settings.filter((x) => !x).length, bar: desk.bar.filter((x) => !x).length }));
+});
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -301,3 +316,8 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the attacker hunt against the knuckling sub.
 // SABOTAGE LOG (2026-12-02, section 6): 5 mutants, all RED -- the daily never with a mate; the daily's mate on any mission; the daily's mate not set up; what
 // changed never kept; what changed ignoring the date kept. (And the convoy default the raider again, RED in tools/ship/subShipView-selfcheck.mjs section 8.)
+// SABOTAGE LOG (2026-12-02, sections 7-8): 8 mutants. 6 RED at once: practise doing nothing; the mate never kept; what changed by hand again (2 red); the note
+// uncapped; the bar under the end screen (the section threw at the covered click: counted red); and, in tools/ship/subShipReplay-selfcheck.mjs, the note over
+// the dialogs once the note was long. THE TOUCH BUTTONS UNDER THE NOTE and THE NOTE OVER THE DIALOGS (each one guard off) were GREEN: each is one of two guards
+// that both keep the note off what you press (where it sits, and what draws on top), so either alone changes nothing a player sees. Section 8 now asks the outcome
+// -- every button topmost at its own centre with the note up -- and with BOTH guards off, each is red (2 red, 1 red).

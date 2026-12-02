@@ -24,3 +24,5 @@ console.log("2. THE FILE");
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-12-02): 2 mutants, both RED -- the fight ignored; not in date order.
