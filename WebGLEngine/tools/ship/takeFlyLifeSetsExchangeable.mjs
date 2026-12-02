@@ -2,7 +2,7 @@
 //
 // THE COMMAND OF THE LIFE-SETS ROUND (registered in brain/FLY_LIFE_SETS_EXCHANGEABLE_WIP.md before this file existed). The arithmetic is tools/ship/flyLifeSetsExchangeable.mjs.
 //
-//   node tools/ship/takeFlyLifeSetsExchangeable.mjs run      the many-lives file checked by its own round, then measured into brain/flyLifeSetsExchangeableRound.jsonl (refused if the file is there).
+//   node tools/ship/takeFlyLifeSetsExchangeable.mjs run      the many-lives file checked by the round that made it, then measured into brain/flyLifeSetsExchangeableRound.jsonl (refused if the file is there).
 //                                                       PRINTS NO SCORE: the file is committed before it is read.
 //   node tools/ship/takeFlyLifeSetsExchangeable.mjs read     the checks and the words
 //

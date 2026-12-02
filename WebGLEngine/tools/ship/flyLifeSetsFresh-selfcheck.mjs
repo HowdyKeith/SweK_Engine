@@ -124,7 +124,7 @@ section(() => {
         ["a set 9", (v) => { at(v, "HOMEP", 4).set = 9; }, /HOMEP own on F9 is not a registered fly and set/], ["a record of no kind", (v) => v.push({ kind: "x" }), /a record of no registered kind/], ["draw 2", (v) => { at(v, "HOMEP", 7).s = 2; }, /is not a registered fly and set/]];
     const f2 = cases.filter(([, f, re]) => !bad(f).some((m) => re.test(m))).map(([nm]) => nm);
     ok(`!! each of ${cases.length} broken record sets is refused by name`, f2.length === 0, f2.join(", "));
-    ok("!! a many-lives file not the one committed, or failing its own round's checks, is refused before anything is read; the word null", /^the many-lives round's file is not the one committed/.test(LF.checkRecords(flat, ALL, { ...many, sha256: "0".repeat(64) }, [])[0]) &&
+    ok("!! a many-lives file not the one committed, or failing the checks of the round that made it, is refused before anything is read; the word null", /^the many-lives round's file is not the one committed/.test(LF.checkRecords(flat, ALL, { ...many, sha256: "0".repeat(64) }, [])[0]) &&
         /^the many-lives round's file fails its own checks: x/.test(LF.checkRecords(flat, ALL, many, ["x"])[0]) && LF.reading(flat, ALL, many, ["x"]).word === null);
     const LL = LF.readingLines(R1);
     ok("readingLines prints the checks, the sets, the F and both p, each fly, SET_1 and SET_2, and the word", /^the checks hold/.test(LL[0]) && LL.some((l) => /^F \d/.test(l) && /permutation p/.test(l)) && LL.some((l) => /^each fly alone: HOMEP F/.test(l)) && LL.some((l) => /^SET_1 and SET_2 among them/.test(l)) && LL.at(-1) === "-> THE SETS VARY");
@@ -135,7 +135,7 @@ section(() => {
     ok("!! the command's words: run (with --jobs N), read, job ARM K, tie ARM, recheck -- and others are not words", J(LF.parseArgs(["run"])) === J({ cmd: "run", jobs: 4 }) && J(LF.parseArgs(["job", "HOME16", "8"])) === J({ cmd: "job", arm: "HOME16", k: 8 }) &&
         J(LF.parseArgs(["tie", "HOMEP"])) === J({ cmd: "tie", arm: "HOMEP" }) && J(LF.parseArgs(["recheck"])) === J({ cmd: "recheck" }) && [["job", "HOME16", "9"], ["job", "X", "1"], ["tie"], ["bogus"], [], ["read", "x"]].every((a) => LF.parseArgs(a) === null));
     const c = src("tools/ship/takeFlyLifeSetsFresh.mjs");
-    ok("!! the command is this round's: each fly on each fresh set, each fly's tie on SET_1's first 3, HOMEP on F1's first 50 again; the many-lives file checked by its own round; no score printed",
+    ok("!! the command is this round's: each fly on each fresh set, each fly's tie on SET_1's first 3, HOMEP on F1's first 50 again; the many-lives file checked by the round that made it; no score printed",
         /LF\.flyOwn\(args\.arm, args\.k, A\.flightF\(allFiles\(\)\)\)/.test(c) && /LF\.flyOwn\(args\.arm, "tie", A\.flightF\(allFiles\(\)\), PG\.SET_1\.slice\(0, LF\.TIE\)\)/.test(c) && /LF\.flyOwn\("HOMEP", "recheck", A\.flightF\(allFiles\(\)\), LF\.FRESH\[0\]\.slice\(0, LF\.RECHECK\)\)/.test(c) &&
         /for \(let k = 1; k <= 8; k\+\+\) for \(const \[arm\] of LF\.FLIES\)/.test(c) && /PG\.checkRecords\(mf\.lines, ALL, af\)/.test(c) && /no score is printed/.test(c));
     const me = src("tools/ship/flyLifeSetsFresh-selfcheck.mjs"), MARK = "// ==" + "= THE VERDICT", parts = me.split(MARK), pre = parts[0];

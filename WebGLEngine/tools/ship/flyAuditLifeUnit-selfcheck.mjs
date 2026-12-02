@@ -61,7 +61,7 @@ section(() => {
     ok("!! each reading on the round's own lives: the homing round's 200 audit lives, the tally-correct round's HELD, the tally-share round's fresh 200, the scene-lift draws 13 to 24, the tally-trained round's two sets",
         E.AUDIT === H.AUDIT && E.AUDIT.length === 200 && E.AUDIT === N.AUDIT && E.AUDIT === S.AUDIT && E.AUDIT === SL.AUDIT && E.HELD_C === G.HELD && E.FRESH === FS.FRESH && J(E.LIFT_SEEDS) === J([13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]) && E.ALPHA === 0.01);
     const b = E.checkRecords([], ALL).filter((m) => !/is there 0 times|not there once/.test(m));
-    ok("!! EVERY COMMITTED FILE THE READINGS REST ON PASSES ITS OWN ROUND'S CHECKS AND GIVES THE WORD THIS AUDIT WAS REGISTERED AGAINST", b.length === 0, b.join("; "));
+    ok("!! EVERY COMMITTED FILE THE READINGS REST ON PASSES THE CHECKS OF THE ROUND THAT MADE IT AND GIVES THE WORD THIS AUDIT WAS REGISTERED AGAINST", b.length === 0, b.join("; "));
     const note = src("brain/FLY_AUDIT_LIFE_UNIT_WIP.md").replace(/\s+/g, " ");
     ok("the registration says the same: the table of eleven, what is not audited and why, the reading, the expectations",
         ["| T0 | fly-home-true-tally |", "| K3 | fly-compass-error | at x4 less as trained | audit 200 | WORSE (47 of 48) |", "| L | fly-course-lift | the 24 pairs' lift differences | the tally-share round's 200 | BELOW (2 of 24) |",

@@ -306,7 +306,9 @@ sec("11. 2026-11-30: A RESULT CARRIES ITS DATA, A FAILED RESULT KEEPS ITS STATE,
         const run = (extra) => spawnSync(process.execPath, ["tools/ship/rigRunner.mjs", "--rounds", "99", "--workers", "1", ...extra], { cwd: T, encoding: "utf8", timeout: 60000 });
         const a = run([]), noZip = !fs.existsSync(path.join(T, "rig-out", "H99.zip")) && !fs.existsSync(path.join(T, "rig-out", "H99.tar.gz")), b = run(["--zip"]);
         const zipped = fs.existsSync(path.join(T, "rig-out", "H99.zip")) || fs.existsSync(path.join(T, "rig-out", "H99.tar.gz"));
-        const inZip = fs.existsSync(path.join(T, "rig-out", "H99.zip")) ? /head-to-head99\.json/.test(spawnSync("unzip", ["-l", path.join(T, "rig-out", "H99.zip")], { encoding: "utf8" }).stdout || "") : zipped;
+        // A zip names its members uncompressed in its central directory, so the name is read from the bytes -- no `unzip`, which the Windows rig does not have
+        // (posixAssumption, at the v4937 publish merge).
+        const inZip = fs.existsSync(path.join(T, "rig-out", "H99.zip")) ? fs.readFileSync(path.join(T, "rig-out", "H99.zip")).includes("head-to-head99.json") : zipped;
         ok("!! rigRunner: a round found finished is NOT run again, and with --zip it is still zipped with its flight JSON (without --zip nothing is written) -- rig-h84 came back with no zip because a finished round was skipped",
             a.status === 0 && b.status === 0 && /already finished \(skipped\)/.test(b.stdout) && !/must not run/.test(a.stdout + a.stderr + b.stdout + b.stderr) && noZip && zipped && inZip, (b.stdout || "").split("\n").filter((l) => /plan|wrote|zip/.test(l)).join(" | ").slice(0, 300));
     } catch (e) { ok("the runner's row ran to the end", false, String(e && e.message)); }

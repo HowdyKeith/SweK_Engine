@@ -113,7 +113,7 @@ section(() => {
     const f2 = cases.filter(([, f, re]) => !bad(f).some((m) => re.test(m))).map(([nm]) => nm);
     ok(`!! each of ${cases.length} broken record sets is refused by name`, f2.length === 0, f2.join(", "));
     ok("!! the records are of the sets named: the same file against other lives is refused", L.checkRecords(recs, many, [], { 1: GS[1], 2: GS[1] }).length > 0);
-    ok("!! a many-lives file not the one committed, or failing its own round's checks, is refused before anything is read; every word null", /^the many-lives round's file is not the one committed/.test(L.checkRecords(recs, { ...many, sha256: "0".repeat(64) }, [], GS)[0]) &&
+    ok("!! a many-lives file not the one committed, or failing the checks of the round that made it, is refused before anything is read; every word null", /^the many-lives round's file is not the one committed/.test(L.checkRecords(recs, { ...many, sha256: "0".repeat(64) }, [], GS)[0]) &&
         /^the many-lives round's file fails its own checks: x/.test(L.checkRecords(recs, many, ["x"], GS)[0]) && L.reading(recs, many, ["x"], GS).q1 === null);
     let threw = false; try { L.measure(lines); } catch { threw = true; }
     ok("!! measure will not choose the lives itself: called without the sets it throws", threw);
@@ -125,7 +125,7 @@ console.log("\n5. THE COMMAND");
 section(() => {
     ok("!! the command's words are run and read, and nothing else", J(L.parseArgs(["run"])) === J({ cmd: "run" }) && J(L.parseArgs(["read"])) === J({ cmd: "read" }) && [[], ["run", "x"], ["bogus"]].every((a) => L.parseArgs(a) === null));
     const c = src("tools/ship/takeFlyLifeSetsExchangeable.mjs");
-    ok("!! the command is this round's: its library on the round's own sets, the many-lives file checked by its own round first, refused if the file is there, no score printed", /from "\.\/flyLifeSetsExchangeable\.mjs"/.test(c) &&
+    ok("!! the command is this round's: its library on the round's own sets, the many-lives file checked by the round that made it first, refused if the file is there, no score printed", /from "\.\/flyLifeSetsExchangeable\.mjs"/.test(c) &&
         /W\.measure\(mf\.lines, PG\.SETS\)/.test(c) && /W\.reading\(lines, mf, bad, PG\.SETS\)/.test(c) && /PG\.checkRecords\(mf\.lines, ALL, af\)/.test(c) && /mf\.sha256 !== W\.MANY_SHA256/.test(c) &&
         /if \(fs\.existsSync\(FILE\)\) \{ console\.error\(`\$\{W\.RESULTS\} is already there; this round runs once`\)/.test(c) && /no score is printed/.test(c));
     const me = src("tools/ship/flyLifeSetsExchangeable-selfcheck.mjs"), MARK = "// ==" + "= THE VERDICT", parts = me.split(MARK), pre = parts[0];

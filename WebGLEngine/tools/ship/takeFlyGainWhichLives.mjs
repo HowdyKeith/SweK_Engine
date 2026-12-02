@@ -2,7 +2,7 @@
 //
 // THE COMMAND OF THE WHICH-LIVES ROUND (registered in brain/FLY_GAIN_WHICH_LIVES_WIP.md before this file existed). The arithmetic is tools/ship/flyGainWhichLives.mjs.
 //
-//   node tools/ship/takeFlyGainWhichLives.mjs run      the many-lives file checked by its own round, then measured into brain/flyGainWhichLivesRound.jsonl (refused if the file is there).
+//   node tools/ship/takeFlyGainWhichLives.mjs run      the many-lives file checked by the round that made it, then measured into brain/flyGainWhichLivesRound.jsonl (refused if the file is there).
 //                                                       PRINTS NO SCORE: the file is committed before it is read.
 //   node tools/ship/takeFlyGainWhichLives.mjs read     the checks and each reading's words
 //

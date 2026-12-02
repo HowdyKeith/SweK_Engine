@@ -325,7 +325,11 @@ export const POSIX_AT_V4485 = Object.freeze({
     // tankTurnAway}Cmd.mjs and tools/ship/takeLplc2Population.mjs normalise; tools/ship/rockNavStrongStudyCmd.mjs does not, and only PRINTS the relative path ("wrote ...",
     // "REFUSED: ... exists"). Seven files moved from never to normalised, repairs: tools/lightingCost.mjs, tools/ship/{adaptiveCap,rockNav,signalCap,strongGunners}StudyCmd.mjs,
     // tools/ship/studyRunner.mjs and tools/ship/takeLplc2Subunits.mjs. NOTHING WAS UN-NORMALISED; eight callers is four past the band, which is why this is a re-take and not a tolerance.
-    separator: Object.freeze({ callers: 224, calls: 337, normalised: 157, never: 67 }),
+    // 2026-12-02 (the v4937 publish merge) -- 224 / 157 -> 243 / 159, calls 337 -> 356 (never 67 -> 84), taken with the gate's own scan and skip list. code-review's
+    // tree alone reads 225 / 158 (one more normalising caller since the catch-up round). Against it, diffed file by file: tools/glTimerCheck.mjs (epic-cori) normalises;
+    // tools/ship/buildSubShipChanges.mjs and epic-cori's sixteen study commands (tools/ship/takeSubShip{ArmsRace,ArmsRace2..6,Attacker,ConvoyAttacker,ConvoySub,Hider,
+    // Kgun,Mate,Pair,PoolShip,Round6Ship,ScreenRaid}.mjs) do not, and each only PRINTS the relative path ("wrote ...", "N changes -> ..."). Nothing un-normalised.
+    separator: Object.freeze({ callers: 243, calls: 356, normalised: 159, never: 84 }),
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +

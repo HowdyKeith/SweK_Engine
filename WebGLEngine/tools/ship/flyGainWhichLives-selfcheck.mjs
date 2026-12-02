@@ -125,7 +125,7 @@ section(() => {
         ["Q3 adjusted moved", (v) => { v[7].adjusted = 0; }, /q3 C26: not the many-lives file/]];
     const f2 = cases.filter(([, f, re]) => !bad(f).some((m) => re.test(m))).map(([nm]) => nm);
     ok(`!! each of ${cases.length} broken record sets is refused by name`, f2.length === 0, f2.join(", "));
-    ok("!! a many-lives file not the one committed, or failing its own round's checks, is refused before anything is read; every word null", /^the many-lives round's file is not the one committed/.test(W.checkRecords(recs, { ...many, sha256: "0".repeat(64) }, [])[0]) &&
+    ok("!! a many-lives file not the one committed, or failing the checks of the round that made it, is refused before anything is read; every word null", /^the many-lives round's file is not the one committed/.test(W.checkRecords(recs, { ...many, sha256: "0".repeat(64) }, [])[0]) &&
         /^the many-lives round's file fails its own checks: x/.test(W.checkRecords(recs, many, ["x"])[0]) && W.reading(recs, many, ["x"]).readings === null);
     const LL = W.readingLines(R);
     ok("readingLines prints the checks, each set's slope, and every word", /^the checks hold/.test(LL[0]) && LL.filter((l) => /^ {2}Q1 set [12]: slope /.test(l)).length === 4 && LL.includes("  Q1 -> FALLS WITH OWN HOME") && LL.includes("  Q2 -> SET 2 HIGHER") &&
@@ -136,7 +136,7 @@ console.log("\n4. THE COMMAND");
 section(() => {
     ok("!! the command's words are run and read, and nothing else", J(W.parseArgs(["run"])) === J({ cmd: "run" }) && J(W.parseArgs(["read"])) === J({ cmd: "read" }) && [[], ["run", "x"], ["job"], ["bogus"]].every((a) => W.parseArgs(a) === null));
     const c = src("tools/ship/takeFlyGainWhichLives.mjs");
-    ok("!! the command is this round's: its library, the many-lives file checked by its own round first, refused if the file is there, no score printed", /from "\.\/flyGainWhichLives\.mjs"/.test(c) && /PG\.checkRecords\(mf\.lines, ALL, af\)/.test(c) &&
+    ok("!! the command is this round's: its library, the many-lives file checked by the round that made it first, refused if the file is there, no score printed", /from "\.\/flyGainWhichLives\.mjs"/.test(c) && /PG\.checkRecords\(mf\.lines, ALL, af\)/.test(c) &&
         /mf\.sha256 !== W\.MANY_SHA256/.test(c) && /if \(fs\.existsSync\(FILE\)\) \{ console\.error\(`\$\{W\.RESULTS\} is already there; this round runs once`\)/.test(c) && /W\.measure\(mf\.lines\)/.test(c) && /no score is printed/.test(c));
     const me = src("tools/ship/flyGainWhichLives-selfcheck.mjs");
     const MARK = "// ==" + "= THE VERDICT", parts = me.split(MARK), pre = parts[0], reads = [...pre.matchAll(/path\.join\(ENG, (W\.\w+)\)\)/g)];

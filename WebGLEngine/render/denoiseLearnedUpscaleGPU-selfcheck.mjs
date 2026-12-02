@@ -407,7 +407,7 @@ console.log("\n8. SECTION 196: ROUND 88's VERDICT, RE-DERIVED FROM ITS COMMITTED
     const brokeAt = (rp) => rp.gates.filter((x) => !x.ok).every((x) => x.fails.some((f) => /dxcompiler\.dll Windows Error: 87/.test(f)));
     ok("!! the reports that do not count: the 1080's a, b, c (every browser gate's requestDevice failed on dxcompiler.dll, error 87; c names Chromium 159, build 1255) and the Intel's a (a native child crashed, exit 3221225477)",
         off.every((k) => Q[k].counts === false) && ["a-gtx1080", "b-gtx1080", "c-gtx1080"].every((k) => brokeAt(all.find((x) => x[0] === k)[1])) &&
-        /Chromium 159\.0\.8154\.6.*chromium_headless_shell-1255/.test(rd("c-gtx1080").browsers[0]) && rd("a-intel").gates.filter((x) => !x.ok).map((x) => x.exit.status).join() === "1" &&
+        /Chromium 159\.0\.8154\.6.*_headless_shell-1255/.test(rd("c-gtx1080").browsers[0]) && rd("a-intel").gates.filter((x) => !x.ok).map((x) => x.exit.status).join() === "1" &&
         rd("a-intel").gates.find((x) => x.gate === "render/denoiseDevice-selfcheck.mjs").fails.some((f) => /exit 3221225477/.test(f)));
     ok("!! the four that count, every gate green at eaa409b2: the 1080's e on build 1254 (Chromium 158) and f on build 1255 (Chromium 159), both through the pinned folder; the Intel's b and c on build 1255",
         [...nvCount, ...inCount].every((k) => Q[k].counts && rd(k).commit.startsWith("eaa409b2") && rd(k).gates.every((x) => x.ok)) &&
