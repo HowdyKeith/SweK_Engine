@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "./takeSubShipArmsRace.mjs";
+import * as SC from "./studyCheck.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let fails = 0;
@@ -24,10 +25,8 @@ console.log("1. THE SEEDS");
 {
     const mine = new Set([...S.SEEDS.A, ...S.SEEDS.B, ...S.SEEDS.C]);
     ok("!! 64 A FIGHT, THREE RANGES, DISJOINT FROM EACH OTHER", S.SEEDS.A.length === 64 && S.SEEDS.B.length === 64 && S.SEEDS.C.length === 64 && mine.size === 192);
-    const others = []; for (const f of fs.readdirSync(HERE).filter((f) => f.endsWith(".mjs") && !f.startsWith("takeSubShipArmsRace"))) for (const m of fs.readFileSync(path.join(HERE, f), "utf8").matchAll(/pairs\((\d{6,})\s*,\s*(\d+)\)/g)) others.push([f, Number(m[1]), Number(m[2])]);
-    const clash = others.filter(([, a, n]) => [...mine].some((s) => s >= a && s < a + n));
-    const arena = [[1, 24], [101, 116], [201, 232], [301, 364], [401, 464]], flown = [...mine].filter((s) => arena.some(([a, b]) => s >= a && s <= b));
-    ok("!! AND FROM EVERY OTHER STUDY'S SEEDS IN tools/ship, AND EVERY SEED THE ARENA'S GATES AND EXPLORATION FLEW", others.length > 20 && clash.length === 0 && flown.length === 0, clash.map(([f, a]) => `${f} ${a}`).join(", ") || `${others.length} other ranges`);
+    const sc = SC.seedsClear(HERE, ["takeSubShipArmsRace.", "takeSubShipArmsRace-"], [...mine]);   // (2026-12-02: the shared rows, tools/ship/studyCheck.mjs -- now against every later study and flown range too)
+    ok("!! AND FROM EVERY OTHER STUDY'S SEEDS IN tools/ship, AND EVERY SEED THE ARENA'S GATES AND EXPLORATION FLEW", sc.ok, sc.detail);
 }
 
 console.log("2. THE PAIRS");
@@ -57,8 +56,8 @@ console.log("3. THE RULES");
 console.log("4. THE ONCE");
 {
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace.mjs"), "utf8");
-    const main = src.slice(src.indexOf("import.meta.url === pathToFileURL")), guard = main.search(/if \(fs\.existsSync\(READING\)\) \{[^\n]*process\.exit\(1\)/), firstFlight = main.indexOf("pairA(");
-    ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", guard >= 0 && firstFlight > guard);
+    const firstCall = "pairA(";
+    ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

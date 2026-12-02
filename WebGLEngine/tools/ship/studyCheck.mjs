@@ -21,9 +21,10 @@ export const FLOWN = Object.freeze([[1, 24], [101, 116], [201, 232], [301, 364],
     [1301, 1316], [1401, 1432], [1501, 1512], [1601, 1624], [1701, 1724], [2101, 2132], [2201, 2248], [2301, 2332], [2401, 2432], [2501, 2548], [2601, 2632], [2701, 2748],
     [2801, 2816], [2901, 2948], [3001, 3016], [3101, 3148], [3201, 3216], [3301, 3348]].map((r) => Object.freeze(r)));
 /** The other studies' seed ranges in `here`: [file, first, n] for every pairs(first, n) with a 6+ digit first in a .mjs not starting with `prefix` (nor with
- *  "studyCheck": this helper's own check's example ranges are not a study's). */
+ *  "studyCheck": this helper's own check's example ranges are not a study's). `prefix` may be a list: the first study's own files are "takeSubShipArmsRace." and
+ *  "takeSubShipArmsRace-", and "takeSubShipArmsRace" alone would leave out every later one. */
 export function otherRanges(here, prefix) {
-    const out = []; for (const f of fs.readdirSync(here).filter((f) => f.endsWith(".mjs") && !f.startsWith(prefix) && !f.startsWith("studyCheck"))) for (const m of fs.readFileSync(path.join(here, f), "utf8").matchAll(/pairs\((\d{6,})\s*,\s*(\d+)\)/g)) out.push([f, Number(m[1]), Number(m[2])]);
+    const out = []; for (const f of fs.readdirSync(here).filter((f) => f.endsWith(".mjs") && ![].concat(prefix).some((p) => f.startsWith(p)) && !f.startsWith("studyCheck"))) for (const m of fs.readFileSync(path.join(here, f), "utf8").matchAll(/pairs\((\d{6,})\s*,\s*(\d+)\)/g)) out.push([f, Number(m[1]), Number(m[2])]);
     return out;
 }
 /** Whether `seeds` are clear of the other studies' ranges, of FLOWN, and of the sub trainer's seeds. */

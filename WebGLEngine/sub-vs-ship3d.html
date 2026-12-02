@@ -59,6 +59,7 @@
   #tutor ol { margin:4px 0 0; padding-left:20px; } #tutor li.done { opacity:.55; text-decoration:line-through; } #tutor li.now { font-weight:bold; }
   #scores { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
   #scores table { width:100%; border-collapse:collapse; } #scores td, #scores th { padding:3px 4px; text-align:left; }
+  #news { position:absolute; right:12px; bottom:12px; max-width:min(380px, calc(100vw - 32px)); font-size:13px; }
   #captions { position:absolute; left:50%; bottom:120px; transform:translateX(-50%); background:rgba(0,0,0,.7); color:#fff; padding:4px 10px; border-radius:6px; font-size:15px; max-width:calc(100vw - 32px); }
   #end { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); min-width:min(320px, calc(100vw - 32px)); text-align:center; font-size:15px; padding:16px 18px; }
   #settings { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
@@ -110,6 +111,7 @@
 <div class="box" id="settings" hidden role="dialog" aria-label="settings"></div>
 <div class="box" id="scores" hidden role="dialog" aria-label="your best scores"></div>
 <div class="box" id="tutor" hidden aria-live="polite"></div>
+<div class="box" id="news" hidden role="status"></div>
 <div id="touch" hidden><button data-k="a">&#9664;</button><button data-k="w" data-for="sub">&#9650;</button><button data-k="s" data-for="sub">&#9660;</button><button data-k="d">&#9654;</button><button data-k=" ">FIRE</button><button data-k="h" data-for="ship">HH</button><button data-k="q">SLOW</button><button data-k="e">FAST</button><button data-k="p">PING</button><button data-k="r" data-for="ship">SET&#8593;</button><button data-k="f" data-for="ship">SET&#8595;</button><button data-k="j" data-for="ship">K&#9664;</button><button data-k="k" data-for="ship">K&#9654;</button></div>
 <script type="module">
 let THREE;
@@ -172,11 +174,13 @@ const PAIR_STATION = MATE_STATIONS.astern;
 const todayUTC = () => new Date().toISOString().slice(0, 10);
 // (2026-12-02) the daily challenge's missions: the campaign's and the attacker hunt
 const DAILY = Object.freeze([...CAMPAIGN, "huntAttacker"]);
-export function dailyOf(day) { let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return { day, mission: DAILY[h % DAILY.length], seed: 1 + ((h >>> 8) % 8) }; }
+// (2026-12-02) and on some days a ship mission with no escort is played WITH A MATE: pair true (one day in two, by the same hash)
+export function dailyOf(day) { let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const mission = DAILY[h % DAILY.length], m = MISSIONS[mission] || {}, solo = m.set && m.set.you === "ship" && m.set.escort === "none";
+    return { day, mission, seed: 1 + ((h >>> 8) % 8), pair: !!solo && ((h >>> 16) & 1) === 1 }; }
 function campaignStage() { try { return Math.min(CAMPAIGN.length - 1, Math.max(0, Number(localStorage.getItem("subShip.campaign") || 0))); } catch { return 0; } }
 function setCampaignStage(k) { try { localStorage.setItem("subShip.campaign", String(k)); } catch { /* not kept */ } }
 const DIFFS = ["easy", "normal", "hard"], DIFF_AI = Object.freeze({ sub: { easy: ["helm", "zigzag"], normal: ["helm", "hunter"], hard: ["helm", "hedgehog"] }, ship: { easy: ["sub", "plain"], normal: ["sub", "attacker"], hard: ["sub", "wary"] } });   // normal: the attacker (2026-12-01, tools/ship/takeSubShipAttacker.mjs A credited; it was the knuckle)
-const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer", "screen", "screen-hh"], "none")   /* "screen" (2026-11-29): two hunting corvettes, ahead and astern */, SUB0 = q.get("sub") ? pick(q.get("sub"), ["plain", "knuckle", "raider", "wary", "screen-raider", "trained"], "plain") : ESC0 !== "none" ? "raider" : "trained";   // no escort: the trained sub (tools/ship/takeSubShipArmsRace2.mjs C, credited)   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
+const ESC0 = pick(q.get("escort"), ["none", "corvette", "destroyer", "screen", "screen-hh"], "none")   /* "screen" (2026-11-29): two hunting corvettes, ahead and astern */, SUB0 = q.get("sub") ? pick(q.get("sub"), SUBS, "plain") : ESC0 !== "none" ? "attacker" : "trained";   // with an escort and no sub named: the attacker (2026-12-02, tools/ship/takeSubShipConvoyAttacker.mjs, credited; it was the raider). ?sub= takes every sub the page has   // no escort: the trained sub (tools/ship/takeSubShipArmsRace2.mjs C, credited)   // the sub: the hand tactician, or with brain/subChargeEvasion.mjs's knuckle; an escort: a hunting ship screening the first (a convoy)
 const state = { cls: pick(q.get("cls"), CLASSES, "corvette"), helm: pick(q.get("helm"), HELM.HELMS, "hedgehog"), seed: Number(pick(q.get("seed"), SEEDS, 1)), sub: SUB0, escort: ESC0, you: pick(q.get("play"), YOU, "watch"), playing: q.get("pause") !== "1", speed: 4, t: 0 };
 state.diff = pick(q.get("diff"), DIFFS, "normal"); state.mate = pick(q.get("mate"), MATES, "astern"); state.follow = pick(q.get("follow"), FOLLOWS, "you"); state.mission = pick(q.get("mission"), Object.keys(MISSIONS), "free"); state.view = pick(q.get("view"), VIEWS, "orbit");
 if (MISSIONS[state.mission].set) Object.assign(state, MISSIONS[state.mission].set);
@@ -353,7 +357,7 @@ function showEnd(r) {
     if (state.mission === "campaign" || state.campaignStage !== undefined) { const k = state.campaignStage ?? campaignStage(), done = m.goal ? m.goal(r) : false;
         if (done && k + 1 < CAMPAIGN.length) { setCampaignStage(k + 1); extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} done</div><button id="nextStage">Next mission: ${MISSIONS[CAMPAIGN[k + 1]].label}</button>`; }
         else if (done) extra += `<div id="campaignWon"><b>the campaign is won</b>${campaignSummary()}</div>`; else extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} -- try again</div>`; }
-    if (state.daily) extra += `<div>today's challenge (${state.daily}): share your replay to compare scores</div>`;
+    if (state.daily) extra += `<div>today's challenge (${state.daily})${state.escort === "pair" && MISSIONS[state.mission].set && MISSIONS[state.mission].set.escort === "none" ? ", with a mate" : ""}: share your replay to compare scores</div>`;
     if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div>`; }
     $("end").insertAdjacentHTML("beforeend", extra); showBest();
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
@@ -468,6 +472,7 @@ function drawSonar() {
 function startDaily(day = q.get("daily") || todayUTC()) {
     const t = dailyOf(day), m = MISSIONS[t.mission]; state.campaignStage = undefined; state.daily = day;
     for (const [kk, v] of Object.entries(m.set)) { state[kk] = v; if ($(kk)) $(kk).value = String(v); }
+    if (t.pair) { state.escort = "pair"; $("escort").value = "pair"; }   // today's challenge with a mate (2026-12-02)
     state.seed = t.seed; $("seed").value = String(t.seed); state.mission = t.mission; $("mission").value = "daily"; runDuel(); showBest();
 }
 function startCampaign() {
@@ -475,6 +480,17 @@ function startCampaign() {
     if (m.set) for (const [kk, v] of Object.entries(m.set)) { state[kk] = v; if ($(kk)) $(kk).value = String(v); }
     state.mission = name; $("mission").value = "campaign"; runDuel(); showBest();
 }
+// WHAT CHANGED (2026-12-02): when a registered study changes the AI the player meets, a line here; the newest shown once in a corner until dismissed (kept in this
+// browser as the date last seen). Each names its study.
+const CHANGES = Object.freeze([
+    { date: "2026-11-30", text: "Hard, as the sub: the hedgehog ship now throws the K-gun too.", study: "tools/ship/takeSubShipKgun.mjs" },
+    { date: "2026-12-01", text: "Hard, as the sub: the hedgehog ship now comes with a mate.", study: "tools/ship/takeSubShipPair.mjs" },
+    { date: "2026-12-01", text: "Normal, as the ship: you now meet the attacker, which is sunk less than the knuckling sub.", study: "tools/ship/takeSubShipAttacker.mjs" },
+    { date: "2026-12-02", text: "A convoy with no sub picked: the attacker raids it now, not the raider -- it did the freighter about four times the damage.", study: "tools/ship/takeSubShipConvoyAttacker.mjs" }]);
+function showNews() { let seen = ""; try { seen = localStorage.getItem("subShip.seenNews") || ""; } catch { /* none kept */ } const fresh = CHANGES.filter((c) => c.date > seen), el = $("news");
+    if (!fresh.length) { el.hidden = true; return; } const newest = fresh.at(-1).date; el.hidden = false; el.dataset.count = String(fresh.length);
+    el.innerHTML = `<b>What changed</b><ul style="margin:4px 0;padding-left:18px">${fresh.map((c) => `<li>${c.date}: ${c.text}</li>`).join("")}</ul><button id="newsOk">got it</button>`;
+    $("newsOk").onclick = () => { try { localStorage.setItem("subShip.seenNews", newest); } catch { /* not kept */ } el.hidden = true; }; }
 /** HARD, AS THE SUB, AGAINST THE HEDGEHOG (2026-12-01, tools/ship/takeSubShipPair.mjs, credited z 7.78): the hard ship comes WITH A MATE -- a hedgehog corvette with the
  *  K-gun 250 m astern and abeam -- where no escort is named. */
 const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
@@ -631,13 +647,13 @@ window.addEventListener("resize", resize);
 
 if (REPLAY && !state.racing) { state.replaying = true; state.playing = true; } else if (state.racing) { state.replaying = false; state.playing = true; }
 if (!REPLAY && state.mission === "daily") startDaily(); else if (!REPLAY && state.mission === "campaign") startCampaign(); else runDuel();   // ?mission=daily, ?mission=campaign open on them
-resize(); showBest();
+resize(); showBest(); showNews();
 const handle = window.__subShip = {
     frames: 0, state, get run() { return run; }, scene, camera, renderer, subMesh, get shipMesh() { return shipMesh; }, get escortMesh() { return escortMesh; }, get escortMeshes() { return escortMeshes; }, pools, flash, sea, lit, draw,
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */

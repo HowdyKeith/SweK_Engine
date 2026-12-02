@@ -12,16 +12,19 @@
 //                 sunk, + half its damage, - the freighter's damage / 400, -1 the freighter sunk. To the SUB: the duel's own score
 //   THE SEARCH    (1+1)-ES in the unit cube, as the other trainers'
 //
-//   node brain/subShipCoTrain.mjs ship [--iterations 40]       trains the ship against the trained sub, the wary sub and the screen raider; reads it on held-out seeds
-//   node brain/subShipCoTrain.mjs co [--rounds 3] [--iterations 25]   trains them in turn; reads every round's sub against every round's ship on held-out seeds
-//   node brain/subShipCoTrain.mjs co3 [--sub-iterations 60]   the second's way on its own seeds, the sub given more steps than the ship
-//   node brain/subShipCoTrain.mjs co4                         the third's way on its own seeds, the ship's K-gun on and its three numbers searched
-//   node brain/subShipCoTrain.mjs attack [--start co3|trained] [--weight 1] [--sunk-penalty 0] [--ships game|co4]   a sub trained with its damage to the ship counted
-//                                                             beside its score (and, with a penalty, being sunk counted against it)
-//   node brain/subShipCoTrain.mjs co5 [--rounds 3]            pooled, ALONE and as a PAIR, from the attacker and the hard ship (2026-12-01)
-//   node brain/subShipCoTrain.mjs mate [--iterations 40] [--wide]   the mate of a pair trained, the lead the hard ship (2026-12-01; --wide: out to 800 m either side)
-//   node brain/subShipCoTrain.mjs poolship [--iterations 30]  one ship against every sub of the fifth co-training at once (2026-12-02)
-//   node brain/subShipCoTrain.mjs co2 [--rounds 4]   the same with 32 training seeds and 48 held out, each side trained against every earlier one of the other's
+//   node brain/subShipCoTrain.mjs <mode> [--out FILE] [options]     every mode writes its record with --out; its write-up is in brain/subShipCoTrain-NOTES.md
+//   THE MODES IN USE (2026-12-02):
+//     co6 [--rounds 3]                 the attacker against the pair, POOLED FROM ROUND 0 on the ship's side (the sixth co-training)
+//     poolship [--iterations 30]       one ship against every sub of the fifth co-training at once (brain/subShipPoolShip.json)
+//     mate [--iterations 40] [--wide]  the mate of a pair, the lead the hard ship (brain/subShipMateTrained.json; --wide: out to 800 m either side)
+//     attack [--start co3|trained] [--weight 1] [--sunk-penalty 0] [--ships game|co4]   a sub trained with its damage counted beside its score (brain/subShipAttacker.json)
+//   THE MODES DONE -- kept so that each record can be made again, word for word, from its own command:
+//     ship [--iterations 40]            the hedgehog ship against the trained, wary and screen subs (brain/shipHedgehogTrained.json)
+//     co [--rounds 3]                   the sub and the ship trained in turn (brain/subShipCoTrained.json)
+//     co2 [--rounds 4]                  32 seeds, each side against every earlier one of the other's (brain/subShipCoTrained2.json)
+//     co3 [--sub-iterations 60]         the second's way, the sub given more steps (brain/subShipCoTrained3.json)
+//     co4                               the third's way, the ship's K-gun on and its numbers searched (brain/subShipCoTrained4.json)
+//     co5 [--rounds 3]                  pooled, alone and as a pair, from the attacker and the hard ship (brain/subShipCoTrained5.json)
 // Pure but for the command line. Not a registered study.
 //
 // WHAT CAME BACK: every run's held-out tables, what each showed and which registered studies read it are in brain/subShipCoTrain-NOTES.md (the ship trained,
@@ -118,7 +121,7 @@ export function coTrain({ rounds = 3, iterations = 25, subIterations = iteration
         // (2026-12-02) with `poolFromZero` the ship's pool starts at round 0's sub -- the fifth co-training's ships, pooled from round 1, each did worse against the
         // round-0 sub (the attacker) it never trained against
         const subsNow = pool ? [...pairs.slice(poolFromZero ? 0 : 1).map((p) => p.sub), sub] : [sub], foes = Object.fromEntries(subsNow.map((th, i) => [`sub ${i + 1}`, () => makeSub(th)]));
-        log(`round ${r}: the ship against ${pool ? `the subs of rounds 1-${r}` : `the round-${r} sub`}`); const h = es({ bounds: SB, names: SN, start: ship, fit: (th) => shipFitness(shipOf(th), seeds, foes, fights), iterations, seed: 200 + r, log }); ship = shipOf(h.theta);
+        log(`round ${r}: the ship against ${pool ? `the subs of rounds ${poolFromZero ? 0 : 1}-${r}` : `the round-${r} sub`}`); const h = es({ bounds: SB, names: SN, start: ship, fit: (th) => shipFitness(shipOf(th), seeds, foes, fights), iterations, seed: 200 + r, log }); ship = shipOf(h.theta);
         pairs.push({ round: r, sub, ship, subFit: s.fitness, shipFit: h.fitness });
     }
     return pairs;

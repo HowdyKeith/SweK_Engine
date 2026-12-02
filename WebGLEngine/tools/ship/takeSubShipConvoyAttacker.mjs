@@ -17,6 +17,10 @@
 // FORECAST, for the record (from exploration seeds 2301-2316, which this does not fly): credited, narrowly -- attacker less raider +0.92 (z 2.19) against the
 //   default escort, +0.12 (z 0.67) against the hard one; the freighter's damage 0.47 against 0.14, and 0.08 against 0.03.
 // REGISTERED 2026-12-02, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs.
+//
+// READ 2026-12-02 (tools/ship/takeSubShipConvoyAttacker.reading.json): CREDITED. Attacker less raider +0.673, z 4.36 (the default escort z 4.37, the hard escort
+//   z 1.69); the freighter's mean damage 0.319 under the attacker against 0.086 under the raider. So sub-vs-ship3d.html's sub, with an escort named and no sub
+//   named, is the attacker.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

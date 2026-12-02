@@ -9,6 +9,7 @@
 //   3  WHERE THE MATE SAILS, AND WHO SANK THE SUB, HARD WITH A MATE   (was 19)
 //   4  YOUR MATE'S FIXES ON YOUR SONAR, THE PAIR MISSION'S TIP, THE CAMPAIGN'S SUMMARY   (2026-12-01)
 //   5  FOLLOW YOUR MATE, HUNT THE ATTACKER, THE PAIR'S TUTORIAL   (2026-12-02)
+//   6  THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY   (2026-12-02)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -208,6 +209,33 @@ await section(async () => {
     const tset = await T.pg.evaluate(() => ({ escort: window.__subShip.state.escort, title: document.getElementById("tutor").textContent.slice(0, 40) })); await T.pg.close();
     ok("!! THE PAIR'S TUTORIAL: you and your mate against the plain sub; turn, ping, your mate's fixes on your sonar (ticked when a look first carries them), an attack, each in order; the last the sub sunk",
         tset.escort === "pair" && /as a pair/.test(tset.title) && JSON.stringify(seen) === JSON.stringify(["turn", "ping", "mate", "attack", "sink"]) && !!sawAt && sawAt.mate && T.errs.length === 0, JSON.stringify({ seen, sawAt }));
+});
+console.log("6. THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // the daily challenge with a mate: some days a solo ship mission comes with one -- never a mission that is not a solo ship one; that day's game has the pair
+    const D1 = await newPage(`${base}?pause=1`);
+    const day = await D1.pg.evaluate(() => { const h = window.__subShip; let pairDay = null, solo = 0, soloPair = 0, wrong = 0; for (let i = 0; i < 300; i++) { const d = `2027-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}-${i}`, t = h.dailyOf(d), m = h.MISSIONS[t.mission].set;
+        const isSolo = m && m.you === "ship" && m.escort === "none"; if (isSolo) { solo++; if (t.pair) soloPair++; } else if (t.pair) wrong++; if (t.pair && !pairDay) pairDay = d; } return { pairDay, solo, soloPair, wrong }; });
+    await D1.pg.close();
+    const D2 = await newPage(`${base}?mission=daily&daily=${encodeURIComponent(day.pairDay)}&pause=1`), dg = await D2.pg.evaluate(() => { const h = window.__subShip; return { escort: h.state.escort, escorts: (h.run.sc.escorts || []).length, you: h.state.you }; }); await D2.pg.close();
+    ok("!! TODAY'S CHALLENGE WITH A MATE: some days (about one in two) a solo ship mission comes with one, and that day's game has the pair; no other mission ever does",
+        !!day.pairDay && day.wrong === 0 && day.soloPair > 0 && day.soloPair < day.solo && dg.escort === "pair" && dg.escorts === 1 && dg.you === "ship" && D2.errs.length === 0, JSON.stringify({ day, dg }));
+    // what changed: a fresh browser sees every change; "got it" keeps the newest date; the next load shows none; a newer change shows alone
+    const N = await newPage(`${base}?pause=1`);
+    const news = await N.pg.evaluate(async () => { localStorage.removeItem("subShip.seenNews"); const h = window.__subShip; h.showNews(); const el = document.getElementById("news"), first = { shown: !el.hidden, count: Number(el.dataset.count), n: h.CHANGES.length };
+        document.getElementById("newsOk").click(); const kept = localStorage.getItem("subShip.seenNews"); h.showNews(); const after = !el.hidden; localStorage.setItem("subShip.seenNews", h.CHANGES[0].date); h.showNews(); const partial = el.hidden ? 0 : Number(el.dataset.count), wantPartial = h.CHANGES.filter((c) => c.date > h.CHANGES[0].date).length; localStorage.removeItem("subShip.seenNews"); return { first, kept, after, partial, wantPartial, newest: h.CHANGES.at(-1).date, studies: h.CHANGES.every((c) => /^tools\/ship\/takeSubShip\w+\.mjs$/.test(c.study)) }; });
+    await N.pg.close();
+    ok("!! WHAT CHANGED: a fresh browser sees every change, each naming its study; \"got it\" keeps the newest date and the next look shows nothing; only changes newer than the date kept are shown",
+        news.first.shown && news.first.count === news.first.n && news.kept === news.newest && news.after === false && news.partial === news.wantPartial && news.partial >= 1 && news.partial < news.first.n && news.studies && N.errs.length === 0, JSON.stringify(news));
+    // your mate's fixes in a replay: a pair game played and shared; scrubbed to looks that carried the mate's fixes, the sonar draws one ring each
+    const P = await newPage(`${base}?mission=huntHider&seed=2&pause=1`);
+    const url = await P.pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; }); await P.pg.close();
+    const R = await newPage(url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const rp = await R.pg.evaluate(() => { const h = window.__subShip, L = h.run.obsLog.filter(([, o]) => o && o.mateFixes && o.mateFixes.length).slice(0, 5);
+        return { looks: L.length, drawn: L.map(([, o]) => { const t = o.t + 0.25; h.at(t); h.drawSonar(); const sh = h.obsAt(t); return [Number(document.getElementById("sonar").dataset.mateMarks), sh && sh.mateFixes ? sh.mateFixes.length : 0]; }) }; });
+    await R.pg.close();
+    ok("!! YOUR MATE'S FIXES IN A REPLAY: the looks that carried them are kept, and scrubbed to one, the sonar draws its fixes, one ring each", rp.looks > 0 && rp.drawn.every(([a, b]) => a === b) && rp.drawn.some(([, b]) => b > 0) && R.errs.length === 0, JSON.stringify(rp));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

@@ -17,6 +17,10 @@
 //   (sub 3 +0.17, sub 2 +0.07) and loses on the game's: the screen raider -0.35 (z -2.34), the wary sub -0.22 (z -2.26), the attacker -0.22 (z -1.44), the co3
 //   sub -0.15 (z -1.84).
 // REGISTERED 2026-12-02, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipPoolShip-selfcheck.mjs.
+//
+// READ 2026-12-02 (tools/ship/takeSubShipPoolShip.reading.json): NOT CREDITED, as forecast. Pooled less hard +0.032, z 1.03. By sub: co5 sub 3 z 2.01, the hider
+//   z 1.65, the trained sub z -1.40, the attacker z -1.08, the rest between -0.1 and 0.4. Both ships' worst sub was the hider (the hard ship 0.153, the pooled
+//   ship 0.219). The hard ship stays.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
