@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/budgetProvenance-selfcheck.mjs",
- "at": "2026-10-17",
+ "at": "2026-12-02",
  "tables": [
   {
    "title": "MEASURED entries against an independent observation, by ratio",
@@ -33,7 +33,7 @@
      "within 1.5x",
      0.7,
      1.5,
-     39
+     40
     ],
     [
      "MEASURED is LOWER",
@@ -42,7 +42,7 @@
      0
     ]
    ],
-   "note": "64 of 64 entries have an independent observation"
+   "note": "65 of 65 entries have an independent observation"
   },
   {
    "title": "the five largest ratios remaining",
@@ -66,12 +66,6 @@
      3.065308042411452
     ],
     [
-     "tools/ship/eulerGpu-selfcheck.mjs",
-     23368,
-     9576,
-     2.4402673350041773
-    ],
-    [
      "tools/roundhouse/khMichalke-selfcheck.mjs",
      670254,
      311969,
@@ -82,6 +76,12 @@
      593499,
      280240,
      2.1178240079931485
+    ],
+    [
+     "tools/ship/labDevices-selfcheck.mjs",
+     253635,
+     121892,
+     2.0808174449512684
     ]
    ],
    "note": null

@@ -1,9 +1,9 @@
 {
  "gate": "tools/ship/exactHash-selfcheck.mjs",
- "at": "2026-10-11",
+ "at": "2026-12-02",
  "tables": [
   {
-   "title": "the five sites the record names, and which language each carries the idiom in",
+   "title": "the six sites the record names, and which language each carries the idiom in",
    "columns": [
     "path",
     "on disk",
@@ -28,6 +28,13 @@
     ],
     [
      "demos_code/slime_mold.js",
+     true,
+     1,
+     true,
+     false
+    ],
+    [
+     "gl-timer-check.html",
      true,
      1,
      true,

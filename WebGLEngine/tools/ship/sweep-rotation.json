@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-02T15:36:40.438Z",
+ "at": "2026-12-02T16:52:40.908Z",
  "poolAt": "2026-11-27T19:57:44.612Z",
  "poolHorizon": "2026-11-18T14:23:41.881Z",
  "budgetMs": 3000,
@@ -923,9 +923,10 @@
   },
   {
    "gate": "brain/subShipCoTrain-selfcheck.mjs",
-   "ms": 120045,
-   "code": "timeout/signal",
-   "at": "2026-12-02T14:58:01.051Z"
+   "ms": 800962,
+   "code": 0,
+   "priorMs": 120045,
+   "at": "2026-12-02T15:50:35.469Z"
   },
   {
    "gate": "brain/subShipDuel-selfcheck.mjs",
@@ -2269,10 +2270,10 @@
   },
   {
    "gate": "render/denoiseStats-selfcheck.mjs",
-   "ms": 52,
+   "ms": 25892,
    "code": 0,
-   "priorMs": 46,
-   "at": "2026-10-08T02:06:19.023Z"
+   "priorMs": 20031,
+   "at": "2026-12-02T16:52:40.908Z"
   },
   {
    "gate": "render/denoiseStudy-selfcheck.mjs",
@@ -4953,9 +4954,10 @@
   },
   {
    "gate": "tools/ship/flyLifeSets-selfcheck.mjs",
-   "ms": 120077,
-   "code": "timeout/signal",
-   "at": "2026-12-02T15:12:33.501Z"
+   "ms": 161441,
+   "code": 0,
+   "priorMs": 120077,
+   "at": "2026-12-02T15:53:17.080Z"
   },
   {
    "gate": "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs",
@@ -4990,27 +4992,31 @@
   },
   {
    "gate": "tools/ship/flyTallyCorrect-selfcheck.mjs",
-   "ms": 120055,
-   "code": "timeout/signal",
-   "at": "2026-12-02T15:18:50.527Z"
+   "ms": 203475,
+   "code": 0,
+   "priorMs": 120055,
+   "at": "2026-12-02T15:56:40.724Z"
   },
   {
    "gate": "tools/ship/flyTallyShare-selfcheck.mjs",
-   "ms": 120064,
-   "code": "timeout/signal",
-   "at": "2026-12-02T15:21:10.872Z"
+   "ms": 175776,
+   "code": 0,
+   "priorMs": 120064,
+   "at": "2026-12-02T15:59:36.683Z"
   },
   {
    "gate": "tools/ship/flyTallyTrained-selfcheck.mjs",
-   "ms": 120041,
-   "code": "timeout/signal",
-   "at": "2026-12-02T15:23:31.182Z"
+   "ms": 336461,
+   "code": 0,
+   "priorMs": 120041,
+   "at": "2026-12-02T16:05:13.310Z"
   },
   {
    "gate": "tools/ship/flyTallyWide-selfcheck.mjs",
-   "ms": 120087,
-   "code": "timeout/signal",
-   "at": "2026-12-02T15:25:51.529Z"
+   "ms": 184473,
+   "code": 0,
+   "priorMs": 120087,
+   "at": "2026-12-02T16:08:17.954Z"
   },
   {
    "gate": "tools/ship/fogResolution-selfcheck.mjs",
