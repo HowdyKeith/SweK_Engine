@@ -38,6 +38,9 @@
 // ROUND 88 (section 195): Q15 the device's upsample by 2, Q17 the printed line round 85's, Q18 the loop down pass allowed for U_TQ -> 1 red
 //   each; Q16 readH88 reading round 85's line -> 2 red; Q14 the device's 4 x 4 average over 15 -> 3 red (and the rows in
 //   learnedUpscaleTemporal-selfcheck for Q1-Q4 and Q19 count here too). Each restored byte-identical.
+// SECTION 196 (round 88's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): W8 the
+//   1080's run f named build 1254, W9 the Intel's run b's U_TH typed 106.512 ms, W12 section 196 calling build 1255 the cause -> 1 red each;
+//   W6 the Intel's run c U_TQ typed 148.303 ms and W7 the 1080's run e U_TQ typed 2.948 ms -> 2 red each.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -394,6 +397,33 @@ console.log("\n7. SECTION 194: ROUND 85's VERDICT, RE-DERIVED FROM ITS COMMITTED
     ok("  section 194 says H85 fails, how the Intel's four runs are counted and that c and d are not taken alone, the 1080's run a not counting, P5 missed and P6 held, and U_TH staying the 1080 class's (and the per-pass figures as derived above)",
         i194 > 0 && /\*\*The verdict: H85 FAILS as fixed\.\*\*/.test(s194) && /are not taken alone/.test(s194) && /\*\*run a does not count\.\*\*/.test(s194) && /\*\*P5 MISSED:\*\*/.test(s194) && /\*\*P6 HELD:\*\*/.test(s194) &&
         /U_TH stays the 1080 class's alone/.test(s194) && /fixed before the 1080's were read/.test(s194) && /63-72 % of U_TH's time/.test(s194) && /the four layers 47-53\./.test(s194) && /32-36 ms of 79-88/.test(s194));
+}
+
+console.log("\n8. SECTION 196: ROUND 88's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
+{
+    const rd = (k) => JSON.parse(fs.readFileSync(path.join(ENG, "render", `denoise-rig-s195-${k}.json`), "utf8")), near = (x, y, e = 5e-4) => Math.abs(x - y) < e;
+    const all = ["a-gtx1080", "b-gtx1080", "c-gtx1080", "e-gtx1080", "f-gtx1080", "a-intel", "b-intel", "c-intel"].map((k) => [k, rd(k)]), Q = Object.fromEntries(all.map(([k, rp]) => [k, G.readH88(rp)]));
+    const nvCount = ["e-gtx1080", "f-gtx1080"], inCount = ["b-intel", "c-intel"], off = ["a-gtx1080", "b-gtx1080", "c-gtx1080", "a-intel"];
+    const brokeAt = (rp) => rp.gates.filter((x) => !x.ok).every((x) => x.fails.some((f) => /dxcompiler\.dll Windows Error: 87/.test(f)));
+    ok("!! the reports that do not count: the 1080's a, b, c (every browser gate's requestDevice failed on dxcompiler.dll, error 87; c names Chromium 159, build 1255) and the Intel's a (a native child crashed, exit 3221225477)",
+        off.every((k) => Q[k].counts === false) && ["a-gtx1080", "b-gtx1080", "c-gtx1080"].every((k) => brokeAt(all.find((x) => x[0] === k)[1])) &&
+        /Chromium 159\.0\.8154\.6.*chromium_headless_shell-1255/.test(rd("c-gtx1080").browsers[0]) && rd("a-intel").gates.filter((x) => !x.ok).map((x) => x.exit.status).join() === "1" &&
+        rd("a-intel").gates.find((x) => x.gate === "render/denoiseDevice-selfcheck.mjs").fails.some((f) => /exit 3221225477/.test(f)));
+    ok("!! the four that count, every gate green at eaa409b2: the 1080's e on build 1254 (Chromium 158) and f on build 1255 (Chromium 159), both through the pinned folder; the Intel's b and c on build 1255",
+        [...nvCount, ...inCount].every((k) => Q[k].counts && rd(k).commit.startsWith("eaa409b2") && rd(k).gates.every((x) => x.ok)) &&
+        /Chromium 158\.0\.8127\.18.*pw-pinned.*1254/.test(rd("e-gtx1080").browsers[0]) && /Chromium 159\.0\.8154\.6.*pw-pinned.*1255/.test(rd("f-gtx1080").browsers[0]) && inCount.every((k) => /Chromium 159\.0\.8154\.6.*1255/.test(rd(k).browsers[0])));
+    ok("!! *** H88 HOLDS: U_TQ / T 0.062, 0.071 on the 1080 (2.348, 2.298 ms) and 0.127, 0.122 on the Intel (64.971, 68.303 ms) -- h71 holds over each GPU's counting runs; the uncounted Intel run reads 0.175 ***",
+        G.h71(nvCount.map((k) => Q[k])) === "holds" && G.h71(inCount.map((k) => Q[k])) === "holds" && [0.0623, 0.0708, 0.1266, 0.1219].every((v, i) => near(Q[[...nvCount, ...inCount][i]].ratio, v)) &&
+        [2.348, 2.298, 64.971, 68.303].every((v, i) => Q[[...nvCount, ...inCount][i]].U === v) && near(Q["a-intel"].ratio, 0.1750) && Q["a-intel"].ratio <= G.H71_RATIO);
+    const share = [...nvCount, ...inCount].map((k) => Q[k].U / G.readH74(rd(k)).U), share8 = [...nvCount, ...inCount].map((k) => G.readH85(rd(k)).U / G.readH74(rd(k)).U);
+    const passes = inCount.map((k) => { const l = rd(k).gates.find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs").measured.find((x) => /^section 195:/.test(x)); const v = (n) => +l.match(new RegExp(n + " ([\\d.]+)"))[1];
+        return { full: v("down") + v("upsample and hold"), layers: v("layer 0") + v("layer 1") + v("layer 2") + v("layer 3") }; });
+    ok("  the description: U_TQ 39-43 % of U_TH's time in the same runs, U_TH8 57-64 %; on the Intel the full-size passes 39.0-39.5 ms, the layers 25.7-27.7",
+        share.every((x) => x >= 0.39 && x < 0.43) && share8.every((x) => x >= 0.57 && x < 0.645) && passes.every((x) => x.full >= 39.0 && x.full <= 39.5 && x.layers >= 25.6 && x.layers <= 27.75),
+        share.map((x) => (100 * x).toFixed(1)).join(", ") + " %; " + passes.map((x) => `${x.full.toFixed(2)} + ${x.layers.toFixed(2)}`).join(", "));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i196 = reg.indexOf("## 196."), s196 = reg.slice(i196, reg.indexOf("\n## ", i196 + 1) > 0 ? reg.indexOf("\n## ", i196 + 1) : undefined);
+    ok("  section 196 says H88 holds, which runs count and why, P5 and P6 held, and that build 1255 failed once and worked once with the cause not established",
+        i196 > 0 && /\*\*ROUND 88: H88 HOLDS\.\*\*/.test(s196) && /\*\*P5 HELD:\*\*/.test(s196) && /\*\*P6 HELD:\*\*/.test(s196) && /build 1255 failed once and worked once/.test(s196) && /is not established/.test(s196));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

@@ -11663,8 +11663,10 @@ is not set up.
 **The run.** render/denoise-results-upscale-lights-r83.json, run on Keith's rig at commit 203c1403 (which holds round 83's code; the study,
 scene, motion and cache files are the same bytes from there to main) in 3.5 hours, round 72's U_TH (seed 1, 670c28bd). 24 scenes, each with
 its lights moving and its still twin: 48 sequences, 40 rendered and 8 read from the rig's cache. The seeds and the moving-light cache key
-first exist at 203c1403, so those 8 were made by this round's code; which earlier start of the harvest made them is not recorded. **It was
-committed unread** (fc0d6ea3, sha-256 4fd93eff...; main's copy, from bf74bb92, is the same bytes) before anything below was read.
+first exist at 203c1403, so those 8 were made by this round's code; which earlier start of the harvest made them is not recorded. **It came
+unzipped, so it was shown on upload and read before it was committed** (fc0d6ea3, sha-256 4fd93eff...; main's copy, from bf74bb92, is the
+same bytes); nothing was changed in it. *Corrected 2026-12-01:* this sentence first read "It was committed unread", which was not so -- the
+upload was displayed when it arrived, before the commit.
 
 **The verdict: both hold.** C1, C3, C4 and C5 hold; C2 (round 72's shuffled-target U_TH on the moving-light history) is far worse than Bt
 (mean d -3.72).
@@ -12021,3 +12023,133 @@ full size. A U_TQ net carries its scale (4) in its file, because its layers have
 - **On each GPU:** tools/render-qa's npm install first (Playwright), then two `realGpuRun --only denoise` with that GPU's file names.
 
 All are committed byte for byte before they are read. Section 196 reads them.
+
+## 196. ROUNDS 87 AND 88's VERDICTS -- U_TQ FITS BOTH GPUs' FRAMES (H88 HOLDS: 0.12-0.13 OF THE INTEL's), BUT DOES NOT BEAT Bt ON ITS TEST SCENES (H87a FAILS: 2.25 %, 14 OF 24) -- AND NEITHER DOES U_TH THERE
+
+**The runs.** Every file came zipped and was committed unread.
+- **Round 87:**
+  - **The training**, render/upscale-net-r87.json (802e3b2d...), and **the test**, render/denoise-results-upscale-temporal-r87.json
+    (9cff4ed5...), ran on the 1080's machine at 3b0075c2, the rounds' commit (9210232).
+  - **Every sequence came from that machine's cache:** 220 of 220 in the training and 24 of 24 in the test, so the two runs took 0.02 h and
+    0.01 h. The cache keys on the commit and the code, so a cached sequence is the same computation. The directories were not empty when the
+    runs began, and what filled them is not recorded.
+  - Both nets carry scale 4. The candidate is seed 1 (validation 1.7132e-3, against 1.7213e-3 and 1.7444e-3).
+- **Round 88: eleven realGpuRun reports, and four of them count.**
+  - **On the 1080:**
+    - a and b (at 3b0075c2) and c (at eaa409b2) do not count. Every browser gate in them failed at requestDevice with "DynamicLib.Open:
+      dxcompiler.dll Windows Error: 87". Run c's report is the first to name its browser: Chromium 159.0.8154.6, headless build 1255, launched
+      from %LOCALAPPDATA%\ms-playwright.
+    - e and f count:
+      - e on build 1254 (Chromium 158.0.8127.18), pinned through PLAYWRIGHT_BROWSERS_PATH;
+      - f on build 1255 (Chromium 159.0.8154.6), launched through the same pinned folder, six days later.
+    - **So build 1255 failed once and worked once.** What made the difference is not established: the launch path, or something on the
+      machine between 15 and 21 November.
+  - **On the Intel:**
+    - a does not count. denoiseDevice-selfcheck's native child crashed (exit 3221225477), U_TQ's own gate green.
+    - b and c count. All three ran on Chromium 159.0.8154.6 (build 1255), straight from %LOCALAPPDATA%\ms-playwright.
+  - **Counted as section 195 fixed it:** every run that counts on each GPU, two on each.
+
+**ROUND 87: H87a NOT SUPPORTED, H87b SUPPORTED** (verdict(), the sign-flip test, Holm, C1-C5 all holding; C2's shuffled-target U_TQ far
+worse, mean d -3.50).
+- **H87a NOT SUPPORTED:** U_TQ's chain is 2.25 % below Bt's on the mean. That meets section 159's 1 % rule on size, but it is better on only 14
+  of 24, sign-flip p 0.153 under Holm's 0.05.
+- **H87b SUPPORTED:** 15.95 % below B1's, better on 22 of 24, p 7.7e-7 under 0.025.
+
+| on round 87's 24 scenes | mean display relMSE | against Bt |
+|---|---|---|
+| Bt | 2.0082e-3 | |
+| B1 | 2.3355e-3 | Bt 14.0 % below it |
+| U_TQ on Bt | 1.9631e-3 | 2.25 % below (14 of 24) |
+| round 72's U_TH on Bt | 1.9560e-3 | 2.60 % below (14 of 24) |
+
+- **U_TH does no better on these scenes.** It is also better than Bt on only 14 of 24, and its gain is 2.60 %, against 5.4 % on round 72's set
+  and 11.18 % on round 84's.
+- **U_TQ keeps 86 % of U_TH's gain here** and is 0.36 % above it (better on 13 of 24).
+- **By family:** U_TQ is 3.91 % ABOVE Bt on R and 3.69 % below it on C.
+- Its mean correction is 0.85 %.
+
+**ROUND 88: H88 HOLDS.**
+
+| GPU | run | U_TQ (ms) | T (ms) | **U_TQ / T** | U_TH8 / T | U_TH / T |
+|---|---|---|---|---|---|---|
+| 1080 | e | 2.348 | 37.667 | **0.062** | 0.091 | 0.158 |
+| 1080 | f | 2.298 | 32.452 | **0.071** | 0.106 | 0.181 |
+| Intel | b | 64.971 | 513.173 | **0.127** | 0.183 | 0.305 |
+| Intel | c | 68.303 | 560.184 | **0.122** | 0.182 | 0.285 |
+| Intel | a (not counted) | 89.735 | 512.650 | 0.175 | 0.267 | 0.377 |
+
+- Every counting run is under 0.25, and so is the uncounted one.
+- **U_TQ costs 39-43 % of U_TH's time** in the same runs, against U_TH8's 57-64 %.
+- **The full-size passes are now most of it on the Intel:** the down pass and the upsample with the hold are 39.0-39.5 ms of 65-68 (58-60 %),
+  the four layers 25.7-27.7. On the 1080 they are about half (1.11-1.15 ms of 2.30-2.35).
+
+**The predictions.**
+- **P1 HELD:** C1 and C3 hold.
+- **P2 MISSED:** H87a is not supported.
+- **P3 HELD:** H87b is supported.
+- **P4 HELD:** U_TQ keeps 86 % of U_TH's gain (50-90 %).
+- **P5 HELD:** on the Intel, U is 65.0 and 68.3 ms and U / T 0.127 and 0.122 in the counting runs (50-80 ms, 0.11-0.19).
+- **P6 HELD:** on the 1080, U is 2.35 and 2.30 ms and U / T 0.062 and 0.071 (2.0-3.5 ms, 0.05-0.09).
+
+**What it means, as section 195 fixed it** (its "H87a fails" reading). By the rule as fixed, a quarter-size correction did not beat Bt, and
+the learned temporal upscaler stays the 1080 class's: U_TQ is not entered for the Intel.
+
+The description sits beside that reading and does not change it:
+- **The round's test set is one where U_TH itself would not have passed** (2.60 %, 14 of 24).
+- **U_TQ keeps 86 % of U_TH's gain** on the same scenes.
+- **Across rounds 72, 84 and 87, U_TH's gain over Bt was 5.4 %, 11.2 % and 2.6 %.** A single set of 24 scenes decides less about these
+  corrections than the rounds assumed.
+
+The cost question is answered: U_TQ fits both GPUs' frames with room to spare.
+
+The quality question needs a test that separates U_TQ from the set, not another cut. That is a registration of its own, not opened here. One
+form would be U_TQ against U_TH on the same scenes, or on more scenes than 24.
+
+## 197. ROUND 89 -- U_TQ AND U_TH ON THE SAME 48 NEW SCENES: IS THE CORRECTION'S GAIN THE SET'S OR THE NET'S? A TEST ONLY. FIXED BEFORE ITS CODE
+
+**Why.** Section 196 left the quality question open, and Keith asked for this test. U_TQ failed H87a on round 87's 24 scenes (2.25 %, 14 of
+24), and U_TH did no better on those same scenes (2.60 %, 14 of 24). U_TH's gain over Bt has been 5.4 %, 11.2 % and 2.6 % on three sets of 24.
+So one set decides little. This round tests both nets, each against Bt, on one set twice as large. A gain that holds for U_TH and not for U_TQ
+is the quarter cut's cost; a gain that holds for neither says the correction's gain is the sets'.
+
+**ROUND 89, a test only: no training.**
+- **The nets:** round 87's U_TQ (render/upscale-net-r87.json, its candidate, seed 1) and round 72's U_TH (render/upscale-net-r72.json, its
+  candidate, seed 1), unchanged. C2 is round 87's shuffled-target U_TQ.
+- **The scenes:** 48 new ones, 24 R (97000-97023) and 24 C (98000-98023), at round 72's settings, against two 2,048-sample references.
+- **H89a:** U_TQ's chain beats Bt's, by section 159's rule (a mean display relMSE at least 1 % below), through verdict() (the sign-flip test,
+  Holm with H89b, C1-C5).
+- **H89b:** U_TH's chain beats Bt's, by the same rule.
+- **C1 at 44 of 48,** the 22-of-24 fraction the rounds have used.
+- **Descriptive, deciding nothing:**
+  - U_TQ against U_TH, paired by scene: the mean difference, the count, and the one-sided sign-flip p each way;
+  - U_TQ's gain as a fraction of U_TH's;
+  - each net by family;
+  - B1.
+- File: render/denoise-results-upscale-temporal-r89.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H89b is supported, U_TH's gain over Bt at 3-8 %.
+- **P3:** H89a is supported.
+- **P4:** U_TQ keeps 70-95 % of U_TH's gain.
+- **P5:** U_TQ's mean display relMSE is within 1.5 % of U_TH's.
+
+**What each outcome means, fixed now.**
+- **Both hold:** the gain is the nets', not one set's, and U_TQ is the Intel class's learned temporal upscaler. Round 88 settled its cost (0.12-0.13
+  of the Intel's frame). Whether the chain and the page run it there is Keith's call.
+- **H89b holds and H89a fails:** the quarter cut costs the gain; U_TQ is not entered, and U_TH stays the 1080 class's.
+- **H89a holds and H89b fails:** U_TQ is entered for the Intel as in the first reading. That U_TH did not hold on these scenes is said wherever U_TH is.
+- **Both fail:** on 48 new scenes neither correction reliably beats Bt. The learned temporal upscaler's gain is not established in general, and
+  that is said wherever U_TH is, the 1080's chain included. Nothing is removed without Keith's call.
+
+**The run, on Keith's rig, at the round's commit, in one clone:** `--harvest-upscale-temporal-test --round 89 --cache <its own directory>`. It
+needs no training and no GPU: the nets are read from their committed files. Its file is committed byte for byte before it is read, and section
+198 reads it.
+
+**Added 2026-12-02, before any result exists.** The first harvest, at 7f80507b, rendered all 48 sequences and then stopped in verdict(): the
+exact sign-flip test enumerated its 2^n sign assignments one by one and refused more than 24 effects, and this round's code was gated on three
+scenes only. No results file was written; nothing was read. The test is unchanged -- the exact one-sided sign-flip p, with the same 1e-12 tie
+tolerance -- and is now computed for 25 to 48 effects by meet in the middle (render/denoiseStats.mjs's signFlipUpperSplit: each half's 2^24
+signed sums enumerated and sorted, one sweep counting the pairs that reach the observed sum). At 24 effects and fewer the old enumeration runs
+as before, so no earlier round's p can move. render/denoiseStats-selfcheck.mjs holds the two methods to the same p bit for bit up to 24, the
+split to a brute-force enumeration at 25, and a 48-scene verdict as this round calls it. The harvest is run again at the commit that carries this.
