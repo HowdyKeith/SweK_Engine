@@ -1090,8 +1090,8 @@ console.log("\n37. PART 108: THE CELLS' VARIATION REMOVED");
 // 2026-12-02 (definitionGates, the v4937 publish merge): peakTable named by a row that holds it.
 {
     const fp = { t: [-0.03, -0.02, -0.01], L: [1, 0, 0], C: [0, 1, 0], R: [0, 0, 0] }, g = { steps: 4, step: 0.5, ache: [1, 1] }, T = P.peakTable([fp, fp], g);
-    ok("!! peakTable: for each parts set, the peak time at every (wL, wC) on the grid -- (steps + 1) rows of steps + 1, each peakOfWeights(parts, i x step, j x step).t", () =>
-        T.length === 2 && T[0].length === 5 && T[0].every((row) => row.length === 5) && T[0].every((row, i) => row.every((v, j) => v === P.peakOfWeights(fp, i * 0.5, j * 0.5).t)) && T[0][4][0] === -0.03 && T[0][0][4] === -0.02);
+    ok("!! peakTable: for each parts set, the peak time at every (wL, wC) on the grid -- (steps + 1) rows of steps + 1, each peakOfWeights(parts, i x step, j x step).t", holds(() =>
+        T.length === 2 && T[0].length === 5 && T[0].every((row) => row.length === 5) && T[0].every((row, i) => row.every((v, j) => v === P.peakOfWeights(fp, i * 0.5, j * 0.5).t)) && T[0][4][0] === -0.03 && T[0][0][4] === -0.02));
 }
 
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
