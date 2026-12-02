@@ -396,6 +396,8 @@ export const NO_MAIN = new Map([
      "writes brain/subReconcileHeld13.jsonl, the held-set record of the two mission series reconciled (FOLLOW-UP 13): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
     ["tools/ship/subNoiseStudy.mjs",
      "writes brain/subNoiseHeld14.jsonl, the held-set record of ships observed with an error (FOLLOW-UP 14): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
+    ["tools/ship/subSwitchStudy.mjs",
+     "writes brain/subSwitchHeld15.jsonl, the held-set record of a belief that follows the ship's behaviour (FOLLOW-UP 15): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
     ["tools/ship/tankNavRun.mjs",
      "writes brain/tankNavRun.jsonl, the record of the tank navigation scene's registered run: the run is registered before it is flown and read once, so the door is the command its note gives and a page only READS the record"],
     ["tools/ship/controlDossier.mjs",

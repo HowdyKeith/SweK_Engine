@@ -52,6 +52,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const M = trainedMate(), subs = subsOf(), rows = []; for (const sub of Object.keys(subs)) for (const seed of SEEDS) rows.push({ seed, sub, ...pairOf(seed, sub, M, subs) });
     const r = readingOf(rows, Object.keys(subs));
     for (const line of r.reasons) console.log("WHAT IS DECIDED: " + line);
-    fs.writeFileSync(READING, JSON.stringify({ tool: "tools/ship/takeSubShipMate.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
+    fs.writeFileSync(READING, JSON.stringify({ generatedFrom: "tools/ship/takeSubShipMate.mjs", tool: "tools/ship/takeSubShipMate.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
     console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING)}`);
 }

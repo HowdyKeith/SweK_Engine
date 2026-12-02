@@ -55,6 +55,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const V = convoyTheta(), A = attackerTheta(), rows = []; for (const convoy_kind of CONVOYS) for (const seed of SEEDS) rows.push({ seed, convoy_kind, ...pairOf(seed, convoy_kind, V, A) });
     const r = readingOf(rows);
     for (const line of r.reasons) console.log("WHAT IS DECIDED: " + line);
-    fs.writeFileSync(READING, JSON.stringify({ tool: "tools/ship/takeSubShipConvoySub.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
+    fs.writeFileSync(READING, JSON.stringify({ generatedFrom: "tools/ship/takeSubShipConvoySub.mjs", tool: "tools/ship/takeSubShipConvoySub.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
     console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING)}`);
 }

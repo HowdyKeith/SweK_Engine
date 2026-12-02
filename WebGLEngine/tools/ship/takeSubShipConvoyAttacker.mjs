@@ -57,6 +57,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const A = attackerTheta(), rows = []; for (const escort of Object.keys(ESCORTS)) for (const seed of SEEDS) rows.push({ seed, escort, ...pairOf(seed, escort, A) });
     const r = readingOf(rows);
     for (const line of r.reasons) console.log("WHAT IS DECIDED: " + line);
-    fs.writeFileSync(READING, JSON.stringify({ tool: "tools/ship/takeSubShipConvoyAttacker.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
+    fs.writeFileSync(READING, JSON.stringify({ generatedFrom: "tools/ship/takeSubShipConvoyAttacker.mjs", tool: "tools/ship/takeSubShipConvoyAttacker.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
     console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING)}`);
 }

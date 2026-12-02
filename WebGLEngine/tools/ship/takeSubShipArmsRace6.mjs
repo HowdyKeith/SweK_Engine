@@ -69,6 +69,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     console.log(`  B: ${b.length} pairs`);
     const r = readingOf(a, b);
     for (const line of r.reasons) console.log("WHAT IS DECIDED: " + line);
-    fs.writeFileSync(READING, JSON.stringify({ tool: "tools/ship/takeSubShipArmsRace6.mjs", when: new Date().toISOString(), A: r.A, B: r.B, reasons: r.reasons, pairs: { a, b } }) + "\n");
+    fs.writeFileSync(READING, JSON.stringify({ generatedFrom: "tools/ship/takeSubShipArmsRace6.mjs", tool: "tools/ship/takeSubShipArmsRace6.mjs", when: new Date().toISOString(), A: r.A, B: r.B, reasons: r.reasons, pairs: { a, b } }) + "\n");
     console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING)}`);
 }

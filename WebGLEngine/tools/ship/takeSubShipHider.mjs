@@ -59,6 +59,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     for (const station of STATIONS) for (const seed of SEEDS) rows.push({ seed, station, ...pairOf(seed, station, th) });
     const r = readingOf(rows);
     for (const line of r.reasons) console.log("WHAT IS DECIDED: " + line);
-    fs.writeFileSync(READING, JSON.stringify({ tool: "tools/ship/takeSubShipHider.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
+    fs.writeFileSync(READING, JSON.stringify({ generatedFrom: "tools/ship/takeSubShipHider.mjs", tool: "tools/ship/takeSubShipHider.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
     console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING)}`);
 }
