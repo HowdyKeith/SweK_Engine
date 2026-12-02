@@ -1,0 +1,74 @@
+[rig] 2026-12-02T01:58:12.801Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H71
+[rig] plan H71: search then fly
+[rig] 2026-12-02T01:58:12.821Z H71 search: node tools/ship/headToHead71Cmd.mjs search --workers 12
+[h71 search] 4 searches to run, 0 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h71\WebGLEngine\brain\rig-results\head-to-head71-search.jsonl, 12 workers
+[h71 search] P03 seed 26013: start 0.6670; 900: train 0.7508 held 0.7128 acc 180; 1200: train 0.7537 held 0.7161 acc 214; 1500: train 0.7553 held 0.7091 acc 233; 1800: train 0.7563 held 0.7217 acc 256; lost-flights 1159 (18954 s)
+[h71 search] P03 seed 26014: start 0.6670; 900: train 0.7421 held 0.7116 acc 122; 1200: train 0.7425 held 0.7126 acc 133; 1500: train 0.7525 held 0.7076 acc 163; 1800: train 0.7553 held 0.7146 acc 185; lost-flights 342 (19078 s)
+[h71 search] P03 seed 26012: start 0.6670; 900: train 0.7461 held 0.7121 acc 147; 1200: train 0.7464 held 0.7137 acc 160; 1500: train 0.7465 held 0.7125 acc 170; 1800: train 0.7496 held 0.7078 acc 187; lost-flights 824 (19302 s)
+[h71 search] P03 seed 26011: start 0.6670; 900: train 0.7461 held 0.7030 acc 136; 1200: train 0.7465 held 0.7043 acc 158; 1500: train 0.7468 held 0.7046 acc 174; 1800: train 0.7475 held 0.7052 acc 190; lost-flights 243 (19303 s)
+[h71 search] done
+[rig] H71 search finished in 19303 s (exit 0)
+[rig] 2026-12-02T07:19:56.089Z H71 fly: node tools/ship/headToHead71Cmd.mjs fly --parts 12
+[h71] 1800-iteration champion: seed 26013; flying 13 arms on ids 91200-91399, 160 s, dark and lit, in 12 parts
+ROUND H71: a different price (H32's search at 0.03: seeds 26011-26014, 72 train ids, 1800 iterations, checkpoints at 900 / 1200 / 1500 / 1800). Audit ids 91200-91399 (200), 160 s, dark and lit; read once, penalised priced score at 0.03
+  PASS SIZES: every arm flew 200 ids in both conditions: true
+  PASS IDS ALIGNED: the ids are the same in every arm and condition: true
+  PASS SCORES INSIDE (0, 1): no score outside (0, 1): true
+  PASS POWERS FINITE AND AT LEAST 200 W: every mean power is a finite number of at least 200 W and every mean thrust finite: true
+  PASS EVENT REACHES THE FLIGHT: the autopilot's dark and lit scores differ on at least one id: true
+  PASS ZERO LAW IS THE AUTOPILOT: law0 equals the autopilot in score, power and thrust on every id in both conditions (within 1e-6): true
+  PASS PENALISED OBJECTIVE IS H18'S WITHOUT A LOST RUN AND SCORES A LOST RUN 0: on real flights with no lost run the penalised objective equals H21's (H18's) to the last digit, and a scripted lost run scores 0 at 0.02 (0.65 expected) and at 0.03 (0.6 expected): true
+  PASS 4 SEARCHES, EACH SEED ONCE, EACH WITH FOUR CHECKPOINTS OF 963 FINITE WEIGHTS: 4 network searches (the four seeds of P03), each with checkpoints at 900, 1200, 1500 and 1800 of 963 finite weights, and the 4 flown networks are the seeds' 1800-iteration weights in seed order: true
+  PASS THE PRICE IS 0.03: the price of the loop and of every reading is 0.03 and every search record carries it: true
+  PASS THE TRAIN SET IS H32'S 72 IDS: P03 trains on H32's 72 ids (26000-26023 and 30000-30047), and every search record carries train size 72: true
+  PASS THE FIRST PARENT IS WIP ON THE 72 IDS: every search's first parent has exactly wip's penalised value at 0.03 on the 72 train ids (computed in this round): true
+  PASS THE CHAMPION IS THE BEST HELD-OUT PENALISED OF THE FOUR AT 1800: the group champion at 1800 has the largest held-out penalised value (at 0.03) of the four seeds (the first of a tie in seed order): true
+  PASS THE S02 ARMS ARE H32'S 1800-ITERATION NETWORKS: s02_26011 to s02_26014 are the weights at 1800 of H32's stored search (s02_26011 its champion by H32's rule): true
+  PASS C02, WIP, Q02 AND Q04 ARE THE REGISTERED ONES: c02 is the registered law, wip has the shipped fingerprint, and q02 and q04 are the champion laws of H27's stored Q02 and Q04 searches by H27's rule: true
+  PASS THE SEEDS ARE H32'S FOUR: the four seeds are 26011-26014, H32's, and H32's stored search holds all four: true
+  PASS ID SETS DISJOINT, THE AUDIT PAST EVERY EARLIER ONE: the audit ids do not overlap any train id (26000-26023 and 30000-30047) or the held-out ids 26100-26139, and start after H70's audit (90999): true
+  PASS THE SEARCH IS RESUMABLE: H32'S RESUME PROOF: H32's stored kill-and-resume pair (12 iterations, killed after iteration 6, resumed from the state at 4) is identical to the straight run, and the gate shows this search's own: true
+means (dark score / lit score; dark mean power kW; lit mean power kW; lost runs of 400):
+  autopilot  0.7696 / 0.7876   3.81   3.79   0
+  law0       0.7696 / 0.7876   3.81   3.79   0
+  c02        0.8649 / 0.8674   5.01   3.78   0
+  q02        0.8711 / 0.8683   5.30   3.80   0
+  q04        0.8307 / 0.8139   3.89   2.75   0
+  s02_26011  0.8692 / 0.8739   4.87   4.00   3
+  s02_26012  0.8740 / 0.8733   5.78   4.67   5
+  s02_26013  0.8403 / 0.8520   4.77   4.28   11
+  s02_26014  0.8543 / 0.8648   5.15   4.44   0
+  p03_26011  0.8297 / 0.8424   4.41   3.79   0
+  p03_26012  0.8397 / 0.8529   4.44   3.78   4
+  p03_26013  0.8481 / 0.8566   4.55   3.80   13
+  p03_26014  0.8360 / 0.8496   4.30   3.67   2
+per arm: dark / lit gain over the autopilot, extra power (kW, dark / lit), penalised priced gain at 0.02 / 0.03 / 0.04:
+  law0       +0.0000 / +0.0000  +0.000 / +0.000  +0.0000 / +0.0000 / +0.0000
+  c02        +0.0953 / +0.0798  +1.198 / -0.013  +0.0757 / +0.0698 / +0.0639
+  q02        +0.1015 / +0.0807  +1.492 / +0.017  +0.0760 / +0.0685 / +0.0609
+  q04        +0.0611 / +0.0263  +0.076 / -1.033  +0.0533 / +0.0581 / +0.0629
+  s02_26011  +0.0996 / +0.0864  +1.054 / +0.208  +0.0749 / +0.0685 / +0.0622
+  s02_26012  +0.1044 / +0.0857  +1.965 / +0.880  +0.0559 / +0.0417 / +0.0275
+  s02_26013  +0.0706 / +0.0645  +0.955 / +0.488  +0.0320 / +0.0248 / +0.0176
+  s02_26014  +0.0846 / +0.0772  +1.333 / +0.657  +0.0610 / +0.0511 / +0.0411
+  p03_26011  +0.0601 / +0.0548  +0.597 / +0.002  +0.0515 / +0.0485 / +0.0455
+  p03_26012  +0.0700 / +0.0654  +0.625 / -0.004  +0.0521 / +0.0490 / +0.0459
+  p03_26013  +0.0785 / +0.0690  +0.740 / +0.013  +0.0395 / +0.0358 / +0.0320
+  p03_26014  +0.0664 / +0.0621  +0.488 / -0.118  +0.0558 / +0.0540 / +0.0521
+BOTTOM LINE: SEARCH P03 (price 0.03, 72 train ids; start value, then train / held-out penalised value (at 0.03) and accepted count at each checkpoint): 26011 [start 0.6670; 900: train 0.7461 held 0.7030 acc 136; 1200: train 0.7465 held 0.7043 acc 158; 1500: train 0.7468 held 0.7046 acc 174; 1800: train 0.7475 held 0.7052 acc 190] (243 lost-flights), 26012 [start 0.6670; 900: train 0.7461 held 0.7121 acc 147; 1200: train 0.7464 held 0.7137 acc 160; 1500: train 0.7465 held 0.7125 acc 170; 1800: train 0.7496 held 0.7078 acc 187] (824 lost-flights), 26013 [start 0.6670; 900: train 0.7508 held 0.7128 acc 180; 1200: train 0.7537 held 0.7161 acc 214; 1500: train 0.7553 held 0.7091 acc 233; 1800: train 0.7563 held 0.7217 acc 256] (1159 lost-flights), 26014 [start 0.6670; 900: train 0.7421 held 0.7116 acc 122; 1200: train 0.7425 held 0.7126 acc 133; 1500: train 0.7525 held 0.7076 acc 163; 1800: train 0.7553 held 0.7146 acc 185] (342 lost-flights)
+BOTTOM LINE: RESUMES: 26011 never resumed; 26012 never resumed; 26013 never resumed; 26014 never resumed
+BOTTOM LINE: CHAMPIONS PER CHECKPOINT: 900: seed 26013 held 0.7128, 1200: seed 26013 held 0.7161, 1500: seed 26012 held 0.7125, 1800: seed 26013 held 0.7217; the champion at 1800 is p03_26013 (the best on the audit at 0.03: p03_26014); H32's champion is s02_26011
+BOTTOM LINE: GENERALISATION GAP (train value minus held-out value): P03 champion 0.0380 / 0.0376 / 0.0340 / 0.0346 at 900 / 1200 / 1500 / 1800, each seed at 1800 26011 0.0423, 26012 0.0418, 26013 0.0346, 26014 0.0407 (H32's champion at 1800, at 0.02: 0.0494)
+BOTTOM LINE: AUDIT (dark / lit mean score, dark mean power, mean dark thrust): autopilot 0.7696 / 0.7876, 3.81 kW, thrust 0.27; c02 0.8649 / 0.8674, 5.01 kW, thrust 0.31; q02 0.8711 / 0.8683, 5.30 kW, thrust 0.31; q04 0.8307 / 0.8139, 3.89 kW, thrust 0.19; s02_26011 0.8692 / 0.8739, 4.87 kW, thrust 0.31; s02_26012 0.8740 / 0.8733, 5.78 kW, thrust 0.34; s02_26013 0.8403 / 0.8520, 4.77 kW, thrust 0.31; s02_26014 0.8543 / 0.8648, 5.15 kW, thrust 0.32; p03_26011 0.8297 / 0.8424, 4.41 kW, thrust 0.29; p03_26012 0.8397 / 0.8529, 4.44 kW, thrust 0.30; p03_26013 0.8481 / 0.8566, 4.55 kW, thrust 0.29; p03_26014 0.8360 / 0.8496, 4.30 kW, thrust 0.27
+BOTTOM LINE: LOST (runs lost of 400): law0 0, c02 0, q02 0, q04 0, s02_26011 3, s02_26012 5, s02_26013 11, s02_26014 0, p03_26011 0, p03_26012 4, p03_26013 13, p03_26014 2; the lost runs: s02_26011 dark sb-91202, s02_26011 dark sb-91204, s02_26011 lit sb-91202, s02_26012 dark sb-91282, s02_26012 dark sb-91302, s02_26012 dark sb-91342, s02_26012 dark sb-91348, s02_26012 dark sb-91384, s02_26013 dark sb-91204, s02_26013 dark sb-91208, s02_26013 dark sb-91290, s02_26013 dark sb-91302, s02_26013 dark sb-91336, s02_26013 dark sb-91340, s02_26013 dark sb-91342, s02_26013 dark sb-91348, s02_26013 dark sb-91360, s02_26013 dark sb-91374, s02_26013 dark sb-91399, p03_26012 dark sb-91262, p03_26012 dark sb-91302, p03_26012 dark sb-91384, p03_26012 lit sb-91330, p03_26013 dark sb-91208, p03_26013 dark sb-91264, p03_26013 dark sb-91283, p03_26013 dark sb-91284, p03_26013 dark sb-91288, p03_26013 dark sb-91302, p03_26013 dark sb-91342, p03_26013 dark sb-91348, p03_26013 dark sb-91373, p03_26013 dark sb-91374, p03_26013 dark sb-91384, p03_26013 dark sb-91399, p03_26013 lit sb-91302, p03_26014 dark sb-91302, p03_26014 dark sb-91384
+BOTTOM LINE: POWER (mean of the dark and lit mean powers, kW): law0 3.80, c02 4.39, q02 4.55, q04 3.32, s02_26011 4.43, s02_26012 5.22, s02_26013 4.52, s02_26014 4.80, p03_26011 4.10, p03_26012 4.11, p03_26013 4.18, p03_26014 3.99; the champion 4.18 against H32's champion 4.43 (-0.25)
+BOTTOM LINE: EXTRA POWER (mean of dark and lit extra kW over the autopilot): c02 +0.59; q02 +0.75; q04 -0.48; s02_26011 +0.63; s02_26012 +1.42; s02_26013 +0.72; s02_26014 +0.99; p03_26011 +0.30; p03_26012 +0.31; p03_26013 +0.38; p03_26014 +0.19
+BOTTOM LINE: PENALISED PRICED GAIN (at 0.02 / 0.03 / 0.04): c02 +0.0757 / +0.0698 / +0.0639; q02 +0.0760 / +0.0685 / +0.0609; q04 +0.0533 / +0.0581 / +0.0629; s02_26011 +0.0749 / +0.0685 / +0.0622; s02_26012 +0.0559 / +0.0417 / +0.0275; s02_26013 +0.0320 / +0.0248 / +0.0176; s02_26014 +0.0610 / +0.0511 / +0.0411; p03_26011 +0.0515 / +0.0485 / +0.0455; p03_26012 +0.0521 / +0.0490 / +0.0459; p03_26013 +0.0395 / +0.0358 / +0.0320; p03_26014 +0.0558 / +0.0540 / +0.0521
+BOTTOM LINE: PAIRED AT 0.03 (penalised priced score): p03_26013 minus c02 at 0.03 -0.0340 (se 0.0075; better 72, worse 128, same 0) WORSE; p03_26013 minus q02 at 0.03 -0.0327 (se 0.0077; better 68, worse 132, same 0) WORSE; p03_26013 minus q04 at 0.03 -0.0223 (se 0.0084; better 96, worse 104, same 0) WORSE; p03_26013 minus s02_26011 at 0.03 -0.0328 (se 0.0085; better 66, worse 134, same 0) WORSE; p03_26011 minus s02_26011 at 0.03 -0.0201 (se 0.0051; better 45, worse 155, same 0) WORSE; p03_26012 minus s02_26012 at 0.03 +0.0073 (se 0.0052; better 127, worse 73, same 0) TIES; p03_26013 minus s02_26013 at 0.03 +0.0109 (se 0.0076; better 147, worse 53, same 0) TIES; p03_26014 minus s02_26014 at 0.03 +0.0029 (se 0.0043; better 127, worse 73, same 0) TIES
+BOTTOM LINE: PAIRED AT 0.02 (REPORTED): p03_26013 minus c02 at 0.02 -0.0362 (se 0.0075; better 63, worse 137, same 0) WORSE; p03_26013 minus q02 at 0.02 -0.0365 (se 0.0076; better 63, worse 137, same 0) WORSE; p03_26013 minus q04 at 0.02 -0.0138 (se 0.0084; better 109, worse 91, same 0) TIES; p03_26013 minus s02_26011 at 0.02 -0.0353 (se 0.0085; better 53, worse 147, same 0) WORSE; p03_26011 minus s02_26011 at 0.02 -0.0234 (se 0.0050; better 36, worse 164, same 0) WORSE; p03_26012 minus s02_26012 at 0.02 -0.0038 (se 0.0051; better 101, worse 99, same 0) TIES; p03_26013 minus s02_26013 at 0.02 +0.0075 (se 0.0075; better 142, worse 58, same 0) TIES; p03_26014 minus s02_26014 at 0.02 -0.0052 (se 0.0042; better 101, worse 99, same 0) TIES
+BOTTOM LINE: PAIRED AT 0.04 (REPORTED): p03_26013 minus c02 at 0.04 -0.0319 (se 0.0076; better 85, worse 115, same 0) WORSE; p03_26013 minus q02 at 0.04 -0.0289 (se 0.0078; better 80, worse 120, same 0) WORSE; p03_26013 minus q04 at 0.04 -0.0308 (se 0.0085; better 86, worse 114, same 0) WORSE; p03_26013 minus s02_26011 at 0.04 -0.0302 (se 0.0085; better 71, worse 129, same 0) WORSE; p03_26011 minus s02_26011 at 0.04 -0.0168 (se 0.0052; better 55, worse 145, same 0) WORSE; p03_26012 minus s02_26012 at 0.04 +0.0184 (se 0.0053; better 149, worse 51, same 0) BETTER; p03_26013 minus s02_26013 at 0.04 +0.0144 (se 0.0077; better 150, worse 50, same 0) TIES; p03_26014 minus s02_26014 at 0.04 +0.0110 (se 0.0043; better 143, worse 57, same 0) BETTER
+BOTTOM LINE: VERDICT: THE CHAMPION IS BEHIND C02; THE CHAMPION IS BEHIND THE LAW OF 0.02, IS BEHIND THE LAW OF 0.04; THE CHAMPION IS BEHIND H32'S CHAMPION; TWINS: 0 AHEAD, 1 BEHIND, 3 TIED; LOST SUBS IN THE P03 NETWORKS: p03_26012 4, p03_26013 13, p03_26014 2; NETWORKS NOT BEHIND C02: 0 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H32'S CHAMPION'S: YES; AT 0.02 THE CHAMPION IS BEHIND C02, AT 0.04 THE CHAMPION IS BEHIND THE LAW OF 0.04
+BOTTOM LINE: REPORTED, NOT IN THE VERDICT: distances p03_26011 L1 61.83 from wip, 115.40 from its 0.02 twin; p03_26012 L1 66.35 from wip, 83.79 from its 0.02 twin; p03_26013 L1 87.33 from wip, 98.42 from its 0.02 twin; p03_26014 L1 67.44 from wip, 78.15 from its 0.02 twin; audit means at 0.03 in rank order s02_26011 0.7331, p03_26014 0.7185, s02_26014 0.7157, p03_26012 0.7136, p03_26011 0.7131, s02_26012 0.7063, p03_26013 0.7003, s02_26013 0.6894; unpenalised priced gain c02 +0.0757 / +0.0698 / +0.0639; q02 +0.0760 / +0.0685 / +0.0609; q04 +0.0533 / +0.0581 / +0.0629; s02_26011 +0.0803 / +0.0740 / +0.0677; s02_26012 +0.0666 / +0.0524 / +0.0382; s02_26013 +0.0531 / +0.0459 / +0.0387; s02_26014 +0.0610 / +0.0511 / +0.0411; p03_26011 +0.0515 / +0.0485 / +0.0455; p03_26012 +0.0615 / +0.0584 / +0.0553; p03_26013 +0.0662 / +0.0625 / +0.0587; p03_26014 +0.0605 / +0.0586 / +0.0568
+[rig] H71 fly finished in 100 s (exit 0)
+[rig] wrote rig-out\H71.zip
+[rig] 2026-12-02T07:21:36.394Z done. Timings: brain/rig-results/rig-timings.jsonl
