@@ -1,0 +1,5 @@
+
+=== 2026-12-02T12:14:24.603Z node tools/ship/headToHead85Cmd.mjs search --workers 12
+[h85 search] 1 searches to run, 3 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h85\WebGLEngine\brain\rig-results\head-to-head85-search.jsonl, 12 workers
+[h85 search] P005 seed 26012: start 0.8284; 900: train 0.8682 held 0.8541 acc 131; 1200: train 0.8743 held 0.8539 acc 166; 1500: train 0.8749 held 0.8525 acc 190; 1800: train 0.8754 held 0.8551 acc 204; lost-flights 332 (14967 s)
+[h85 search] done
