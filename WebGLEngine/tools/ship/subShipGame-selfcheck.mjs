@@ -12,6 +12,7 @@
 //   6  THE DAILY CHALLENGE WITH A MATE, WHAT CHANGED, YOUR MATE'S FIXES IN A REPLAY   (2026-12-02)
 //   7  PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS   (2026-12-02)
 //   8  NOTHING COVERS WHAT YOU PRESS: the note, the end screen   (2026-12-02)
+//   9  TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD   (2026-12-02)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -276,6 +277,32 @@ await section(async () => {
         const settings = at([...document.querySelectorAll("#settings button")]); document.getElementById("settingsClose").click(); h.advance(500); const bar = at([...document.querySelectorAll("#hud button")].filter((b) => !b.hidden && b.offsetParent)); localStorage.removeItem("subShip.seenNews"); return { settings, bar, end: !document.getElementById("end").hidden }; }); await dk.close();
     ok("!! NOTHING COVERS WHAT YOU PRESS: on a phone with the what-changed note up, every touch button is topmost; on a desktop with it up, every settings button is, and with the end screen up, every button on the bar",
         phone.news && phone.n >= 7 && phone.top.every(Boolean) && desk.settings.length > 5 && desk.settings.every(Boolean) && desk.end && desk.bar.length > 5 && desk.bar.every(Boolean), JSON.stringify({ phone: phone.top.filter((x) => !x).length, settings: desk.settings.filter((x) => !x).length, bar: desk.bar.filter((x) => !x).length }));
+});
+console.log("9. TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD (2026-12-02)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // take over: a game played (the sub turning and pinging) and shared; its replay scrubbed to 60 s and taken over -- the same game, live, at 60 s, where the replay had it
+    const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(20)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    const url = await A.pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; }); await A.pg.close();
+    const B = await newPage(url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const tk = await B.pg.evaluate(() => { const h = window.__subShip, row = h.at(60), was = { x: row.sub.x, y: row.sub.y, depth: row.sub.depth, shipX: row.ship.x }; const btn = document.getElementById("takeOver"); if (!btn) return { btn: false }; btn.click();
+        const live = h.live, now = live && live.d, tr = h.run.trace.at(-1); return { btn: true, live: !!live && !h.run.replay, done: now && now.done, end: h.run.trace.length, tick: now && now.tick, t: h.state.t, was, at: tr && { x: tr.sub.x, y: tr.sub.y, depth: tr.sub.depth, shipX: tr.ship.x }, keys: document.getElementById("keys").textContent.slice(0, 40), until: live && live.rec.until, look: live && live.rec.look }; });
+    const after = await B.pg.evaluate(() => { const h = window.__subShip; h.advance(5); return { tick: h.live.d.tick, bits: h.live.rec.bits.length, look: h.live.rec.look }; }); await B.pg.close();
+    const near = (a, b) => Math.abs(a - b) < 6;   // the trace row nearest 60 s against the replay's row at 60 s (rows every 0.2 s: within a few metres)
+    ok("!! TAKE OVER A REPLAY: the replay scrubbed to 60 s and taken over is the same game, LIVE, at 60 s -- the sub and the ship where the replay had them -- the keys yours from there",
+        tk.btn && tk.live && Math.abs(tk.tick * (1 / 30) - 60) < 0.6 && !tk.done && near(tk.at.x, tk.was.x) && near(tk.at.y, tk.was.y) && near(tk.at.shipX, tk.was.shipX) && /you have it/.test(tk.keys) && tk.until === tk.look && after.tick > tk.tick && after.bits === after.look && B.errs.length === 0, JSON.stringify({ ...tk, after, errs: B.errs }).slice(0, 400));
+    // the scores by mission: one heading a mission, its rows under it
+    const S = await newPage(`${base}?pause=1`);
+    const sc = await S.pg.evaluate(() => { localStorage.setItem("subShip.best.hunt.ship.hard", "0.75"); localStorage.setItem("subShip.best.hunt.ship.normal", "0.5"); localStorage.setItem("subShip.best.freighter.sub.normal", "1.2"); document.getElementById("scoresBtn").click();
+        const rows = [...document.querySelectorAll("#scores tr")].map((tr) => tr.classList.contains("group") ? "G:" + tr.textContent.trim() : "R:" + tr.children.length); localStorage.clear(); return rows; });
+    await S.pg.close();
+    ok("!! THE SCORES BY MISSION: a heading for each mission, its bests under it (hunt the sub: two, at hard and normal; sink the freighter: one)", JSON.stringify(sc) === JSON.stringify(["R:5", "G:hunt the sub", "R:5", "R:5", "G:sink the freighter", "R:5"]), JSON.stringify(sc));
+    // your mate's fix heard: in the pair, live, the first fix of the mate's sounds once (logged with the sound off too); never in a lone game
+    const M = await newPage(`${base}?mission=huntHider&seed=2&pause=1`);
+    const mf = await M.pg.evaluate(() => { const h = window.__subShip; let at = null; for (let k = 0; k < 60 && at === null; k++) { h.advance(5); if (h.sound.log.includes("mateFix")) at = h.live.d.tick; } return { at, n: h.sound.log.filter((x) => x === "mateFix").length, first: h.live.lastMateFix }; }); await M.pg.close();
+    const L1 = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`), lone = await L1.pg.evaluate(() => { const h = window.__subShip; h.advance(300); return h.sound.log.includes("mateFix"); }); await L1.pg.close();
+    ok("!! YOUR MATE'S FIX HEARD: in the pair, the mate's first fix sounds (and is logged with the sound off); a lone ship hears none", mf.at !== null && mf.n >= 1 && Number.isFinite(mf.first) && lone === false && M.errs.length + L1.errs.length === 0, JSON.stringify({ mf, lone }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

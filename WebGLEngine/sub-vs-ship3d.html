@@ -275,7 +275,7 @@ if (REPLAY) for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "mis
 function makePlayers(rec, want, onObs) {
     const lookKeys = (map) => {
         let b; const mine = new Set(Object.values(map).flat());
-        if (rec.replay) b = rec.replay[rec.look] || 0;
+        if (rec.replay && (rec.until === undefined || rec.look < rec.until)) { b = rec.replay[rec.look] || 0; if (rec.until !== undefined) rec.bits.push(b); }   // (2026-12-02) taken over: the recorded keys up to `until`
         else { b = 0; HELD_KEYS.forEach((k, i) => { if (keys.has(k)) b |= 1 << i; }); PRESS_KEYS.forEach((k, i) => { if (mine.has(k) && once.has(k)) { once.delete(k); b |= 1 << (HELD_KEYS.length + i); } }); rec.bits.push(b); }
         rec.look++;
         return { held: (ks) => ks.some((k) => (b >> HELD_KEYS.indexOf(k)) & 1), pressed: (k) => !!((b >> (HELD_KEYS.length + PRESS_KEYS.indexOf(k))) & 1) };
@@ -300,10 +300,12 @@ function helmOf(P, sc) { state.helmNumbers = state.you === "sub" && state.diff =
     return state.you === "ship" || state.you === "both" ? { helm: P.ship } : state.helmNumbers ? { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...state.helmNumbers }) } : {}; }
 function startLive(sc, ai) {
     const want = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed };
-    const rec = { look: 0, bits: [], replay: REPLAY && state.replaying ? REPLAY : null, obsLog: null }, trace = [];
-    const P = makePlayers(rec, want, (o, side) => { if (side === "ship" && state.you === "both") return; if (live) { live.obs = o; if (o && o.mateFixes) (live.looks = live.looks || []).push(o); } if (rec.obsLog) rec.obsLog.push([trace.length, o]); });
+    const rec = { look: 0, bits: [], replay: takeFrom ? takeFrom.bits : REPLAY && state.replaying ? REPLAY : null, obsLog: null, ...(takeFrom ? { until: Infinity } : {}) }, trace = [];
+    const P = makePlayers(rec, want, (o, side) => { if (side === "ship" && state.you === "both") return; if (live) { live.obs = o; if (o && o.mateFixes) (live.looks = live.looks || []).push(o); mateCue(o, rec); } if (rec.obsLog) rec.obsLog.push([trace.length, o]); });
     const d = D.createDuel(sidesOf(P, sc, ai), sc, { trace, ...helmOf(P, sc) });
-    while (trace.length === 0) d.step();   // the first row, so there is a scene to draw
+    while (trace.length === 0) d.step();
+    // TAKE OVER HERE (2026-12-02): a replay handed to the player at the moment it showed -- the recorded keys play the game up to that tick, then the keyboard has it
+    if (takeFrom) { while (d.tick < takeFrom.tick && d.step()); rec.until = rec.look; }   // the first row, so there is a scene to draw
     live = { d, sc, want, acc: 0, obs: null, ended: false, rec, ghost: null };
     // THE GHOST RACE (2026-11-30): a replay link opened with ghost=1 is not played back but RACED -- the same game set up live, the recorded run stepped alongside
     // tick for tick and drawn as a ghost; the end screen sets the two scores side by side
@@ -313,12 +315,13 @@ function startLive(sc, ai) {
     for (const btn of document.querySelectorAll("#touch button[data-for]")) btn.hidden = btn.dataset.for !== state.you;   // each side's own buttons
     $("end").hidden = true; $("sonar").hidden = false; $("touch").hidden = !matchMedia("(pointer: coarse)").matches && q.get("touch") !== "1";
     const moved = CANON.some(([c]) => binding[c] !== c) ? " &nbsp;(some keys moved in the settings)" : "";
-    state.t = 0; $("keys").hidden = false; $("keys").innerHTML = rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b> <button id="race">race this run</button>` : state.you === "both" ? `two players: ${KEYS_BOTH}` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}${moved}${live.ghost ? " &nbsp;<b>racing a ghost</b>" : ""}`;
+    state.t = takeFrom ? (d.tick - 1) * D.DT : 0; const took = takeFrom; takeFrom = null; $("keys").hidden = false; $("keys").innerHTML = took ? `<b>you have it</b> from ${((d.tick - 1) * D.DT).toFixed(0)} s: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}` : rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b> <button id="race">race this run</button> <button id="takeOver">take over here</button>` : state.you === "both" ? `two players: ${KEYS_BOTH}` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}${moved}${live.ghost ? " &nbsp;<b>racing a ghost</b>" : ""}`;
     if ($("race")) $("race").onclick = () => { location.hash = location.hash.replace(/&?ghost=1/, "") + "&ghost=1"; location.reload(); };
+    if ($("takeOver")) $("takeOver").onclick = () => takeOverAt(state.t);
     drawTutor();
     $("share").hidden = true;
     $("log").innerHTML = "";
-    if (rec.replay) {   // THE REPLAY PLAYER (2026-11-30): the recorded game stepped to its end at once, then played, paused and scrubbed like a watched duel -- with the
+    if (rec.replay && rec.until === undefined) {   // THE REPLAY PLAYER (2026-11-30): the recorded game stepped to its end at once, then played, paused and scrubbed like a watched duel -- with the
         // player's sonar as it was at each look (each look's observation kept against its trace row)
         rec.obsLog = []; while (d.step()); live.ended = true;
         run = { sc, r: d.result(), trace, seconds: Math.max(0, (d.tick - 1) * D.DT), events: d.events, live: false, replay: true, obsLog: rec.obsLog };
@@ -364,7 +367,7 @@ function showEnd(r) {
     if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div>`; }
     $("end").insertAdjacentHTML("beforeend", extra); showBest();
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
-    if (live && live.rec && !live.rec.replay) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.escort === "pair" ? { mate: state.mate } : {}), ...(state.daily ? { daily: state.daily } : {}) });
+    if (live && live.rec && (!live.rec.replay || live.rec.until !== undefined)) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.escort === "pair" ? { mate: state.mate } : {}), ...(state.daily ? { daily: state.daily } : {}) });
         state.replayUrl = `${location.origin}${location.pathname}#${h}`; $("share").hidden = false; }
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
@@ -387,6 +390,10 @@ function tone({ f0, f1 = f0, dur = 0.3, type = "sine", gain = 0.2, noise = false
 const CAPTION_OF = Object.freeze({ shipPing: "the ship pings", ping: "the sub pings", fire: "torpedo away", blast: "a depth charge explodes", bombHit: "a hedgehog bomb hits the sub", hit: "a torpedo hits the ship", hedgehog: "a hedgehog salvo is thrown" });
 const captions = { on: false, log: [], until: 0 };
 const SOUNDS = Object.freeze({ shipPing: { f0: 1400, f1: 1000, dur: 0.6, gain: 0.12 }, ping: { f0: 1800, f1: 1300, dur: 0.5, gain: 0.1 }, fire: { f0: 2400, dur: 0.5, noise: true, gain: 0.25 }, blast: { f0: 180, dur: 1.2, noise: true, gain: 0.5 }, bombHit: { f0: 300, dur: 0.6, noise: true, gain: 0.4 }, hit: { f0: 220, f1: 90, dur: 0.8, type: "square", gain: 0.25 }, hedgehog: { f0: 900, dur: 0.25, noise: true, gain: 0.2 } });
+// YOUR MATE'S FIX (2026-12-02): a short rising note, and a caption, when a look carries a fix of the mate's newer than any before -- live games only, not a replay
+// being stepped through
+function mateCue(o, rec) { if (!o || !o.mateFixes || !o.mateFixes.length || (rec.replay && (rec.until === undefined || rec.look < rec.until))) return; const newest = Math.max(...o.mateFixes.map((f) => f.t));
+    if (newest > (live.lastMateFix ?? -1)) { live.lastMateFix = newest; sound.log.push("mateFix"); tone({ f0: 900, f1: 1300, dur: 0.18, gain: 0.08 }); if (captions.on) { captions.log.push("your mate has a fix"); $("captions").textContent = "your mate has a fix"; $("captions").hidden = false; captions.until = performance.now() + 2500; } } }
 /** Sound the events between the last tick sounded and `tick` (a jump back -- a new duel, a scrub -- starts again from there). */
 function soundTo(tick) {
     if (tick < sound.lastTick) sound.lastTick = tick - 1;
@@ -451,7 +458,7 @@ function bestList() {
 function drawScores() {
     const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
-        ${L.length ? `<table><tr><th>mission</th><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x) => `<tr><td>${x.mission}</td><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
+        ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
         <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
     $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
@@ -496,6 +503,9 @@ function showNews() { let seen = ""; try { seen = localStorage.getItem("subShip.
 /** HARD, AS THE SUB, AGAINST THE HEDGEHOG (2026-12-01, tools/ship/takeSubShipPair.mjs, credited z 7.78): the hard ship comes WITH A MATE -- a hedgehog corvette with the
  *  K-gun 250 m astern and abeam -- where no escort is named. */
 const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
+// the replay handed to the player at time t (s): the same game, live, the recorded keys up to t (2026-12-02)
+let takeFrom = null;
+function takeOverAt(t) { if (!REPLAY || state.you === "both") return; takeFrom = { bits: REPLAY, tick: Math.max(1, Math.round(t / D.DT)) }; state.replaying = false; state.playing = false; $("play").textContent = "Play"; runDuel(); }
 function runDuel() {
     const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : "astern"], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
     const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "attacker" ? makeSub(ATTACKER.theta) : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
@@ -655,7 +665,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */

@@ -137,4 +137,17 @@ THE CONVOY SUB (2026-12-02, brain/subShipConvoySub.json; node brain/subShipCoTra
     screen raider  -1.042 / 0.120 / 40   -1.370 / 0.026 / 47  -1.190 / 0.078 / 43   -1.278 / 0.057 / 45
   IT IMPROVES ON THE ATTACKER where there is anything to win: against the default escort (+0.16) and most against the default screen (+0.20: the freighter's damage
   0.49 against 0.41). Against the hard escort numbers every sub is sunk in 43-48 duels of 48, and the convoy sub is no better. Held out, not registered.
+
+HOW HARD THE SUB'S MISSIONS ARE (2026-12-02, exploration seeds 2301-2332; the AI subs standing in for a player, each mission set up as sub-vs-ship3d.html sets it):
+  missions won of 32 --                 attacker  convoy  trained  co3  screen raider
+    sink the freighter                      32       30      29     28       23
+    survive the hedgehog (normal)           24       23      25     32       19
+    survive the hedgehog (hard: the
+      credited ship with the K-gun and
+      its mate)                              1        3       2     22        1
+    break the screen (two hunters)           5        2       3      0        3
+    break the hedgehog screen                4        2       0      0        0
+  NO MISSION IS A WALL: each has a sub that wins it. The screens are the hard ones (the best stand-in wins about one in seven) -- the campaign's third and fourth
+  stages -- and on hard, surviving the pair is a hider's game (the co3 sub 22 of 32, the attackers 1-3). (On 12-02 the convoy escorts at the hard ship's numbers
+  sank every sub almost every time; the page never flies its escorts at those numbers, so that was the training's setting, not the game's.) Nothing changed.
 ```

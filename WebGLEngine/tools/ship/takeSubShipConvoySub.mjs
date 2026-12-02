@@ -15,6 +15,10 @@
 // FORECAST, for the record (from exploration seeds 2301-2316, which this does not fly): NOT credited -- convoy less attacker +0.27 (z 1.37) against one hunter,
 //   -0.19 (z -1.08) against one destroyer, -0.04 (z -0.26) against the hunters' screen, +0.15 (z 0.48) against the hedgehog screen: a little better, not clearly.
 // REGISTERED 2026-12-02, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipConvoySub-selfcheck.mjs.
+//
+// READ 2026-12-02 (tools/ship/takeSubShipConvoySub.reading.json): NOT CREDITED, as forecast. Convoy less attacker +0.014, z 0.20; one hunting corvette z 1.06, one
+//   destroyer z -0.75, the hunters' screen z -1.07, the hedgehog screen z 0.87. It sank the freighter 31 times against the attacker's 25, but its score was not
+//   clearly better on any convoy. The attacker stays; this study's GAME_CHANGE is not taken (tools/ship/buildSubShipChanges.mjs leaves it out).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
