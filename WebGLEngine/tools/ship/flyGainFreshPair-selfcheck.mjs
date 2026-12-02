@@ -15,6 +15,8 @@
 //   P5 holds on one set 2 | P6 the many-lives seed 1 | P7 the stream G2 first 3 | P8 the tie's corrected not compared 1 | P9 the recheck's own not compared 1 | P10 the weights unchecked 1 |
 //   P11 the fresh-sets hash unchecked 1 | P12 the command's recheck on G2 1 | P13 a round life flown before the verdict 2 | P14 an expectation moved 1 | P15 the slope with own on both
 //   sides 1 | P16 the z over the sd 1.
+// VERDICT SABOTAGE LOG (2026-12-02) -- same runner, after the records were read: V1 the hash one digit off 1 | V2 a record fewer 1 | V3 the bootstrap seed moved 2 | V4 the z over the
+//   fresh sets' sd 2 | V5 the note's word changed 1 | V6 the re-flight on the next lives 2 | V7 the post-marker calls held to one call fewer 1. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
