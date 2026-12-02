@@ -5,7 +5,12 @@
  "cores": 8,
  "cpu": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
  "gpu": false,
- "doing": null,
- "since": "2026-12-02T05:27:51.907Z",
- "seen": "2026-12-02T05:27:51.907Z"
+ "doing": {
+  "job": "rig-h81",
+  "rounds": [
+   "81"
+  ]
+ },
+ "since": "2026-12-02T05:28:32.696Z",
+ "seen": "2026-12-02T05:28:32.696Z"
 }
