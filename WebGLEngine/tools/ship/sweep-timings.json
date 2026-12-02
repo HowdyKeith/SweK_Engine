@@ -1,5 +1,5 @@
 {
- "host": "linux-x64-4c-16gb-142c0d",
+ "host": "linux-x64-4c-16gb-46f962",
  "note": "OBSERVED at the last quickSweep run: ms per gate (serial where a serial re-run happened) and exit code. *** `kinds` (v4579) SAYS WHICH QUANTITY EACH MS IS: `loaded` is a parallel reading taken with `workers` gates running at once, `alone` is a serial re-run, `capped` is the SIGKILL cap and not a runtime at all. The two real kinds sit about 1.93x apart (v4578), so comparing a ms against anything without knowing its kind is comparing two different quantities -- which is how nine entries came to hold the wrong one. *** Rewritten every run; used only to choose which gates are under the ship-time budget. Not a claim about the tree -- the register is. `at` is PER ENTRY (v4408): the capture that actually observed that gate. `captured` is this run's stamp and applies ONLY to entries whose `at` equals it -- the rest were not run and say so. `crossings` (v4536) counts CONSECUTIVE sweeps on which a gate came in over budget, and it takes two to evict: one crossing is a reading from one hour, and this box moves 12-36% between hours on unchanged code. A gate that comes back under loses its count entirely. `serial` (v4562) is the UNCONTENDED cost -- from a phase-2 run or from this sweep's rotating slice -- while `timings` is a sample taken while seven other gates fought for the box and runs a MEDIAN 2.41x above it. Ask costOf(), not timings[], for what a gate costs. `contended` (v4556) says WHICH of the two `timings[g]` is: true for a parallel sample, false for a serial reading filed there -- by a red re-run, a budget confirm, or sweepRotation. A ratio taken without it divides 164 measurements by themselves. Ask contentionPairs() for the population a contention ratio may be taken over. *** `boxScale` (v4672) IS HOW FAST THE BOX WAS DURING ONE CAPTURE PASS, and it is what a ms must be divided by before it is compared to a budget. Keyed by capture stamp -- both the `at` stamp and the `serialAt` stamp a sweep writes, which are one sweep -- and measured as the median of new/prior over the gates that pass re-ran which already had serialRing history, so the GATE cancels and the MACHINE is what is left. A pass with fewer than SCALE_MIN_N such gates gets NO ENTRY, which says `no scale was measured` rather than `the box was ordinary`. selectGates divides by max(1, min(SCALE_MAX, scale)): only a slow pass moves anything, and a gate readmitted this way had a raw reading of at most budgetMs * SCALE_MAX. ***",
  "kindsInferred": [
   "brain/rl/dock-hazard-selfcheck.mjs",
@@ -2809,27 +2809,84 @@
   "tools/ship/voxelHomeMore-selfcheck.mjs": 2681,
   "tools/ship/voxelHomeShow-selfcheck.mjs": 4958,
   "tools/ship/voxelHomeSteps-selfcheck.mjs": 2711,
-  "ai/llmBackends-selfcheck.mjs": 175,
-  "brain/lplc2Population-selfcheck.mjs": 4442,
-  "render/modelRig3d-selfcheck.mjs": 472,
-  "render/modelRigs-selfcheck.mjs": 158,
-  "render/planeModels3d-selfcheck.mjs": 1291,
-  "render/planeModelsCore-selfcheck.mjs": 415,
-  "render/shipModels3d-selfcheck.mjs": 575,
-  "render/shipModelsCore-selfcheck.mjs": 237,
-  "render/shotOrigins-selfcheck.mjs": 164,
-  "tools/ship/battleship3dModels-selfcheck.mjs": 14707,
-  "tools/ship/bomberModels-selfcheck.mjs": 12815,
-  "tools/ship/dogfightModels-selfcheck.mjs": 10807,
-  "tools/ship/glbNodes-selfcheck.mjs": 1051,
-  "tools/ship/knownModels-selfcheck.mjs": 184,
-  "tools/ship/rockNavStrongStudy-selfcheck.mjs": 6596,
-  "tools/ship/spaceBattleshipModels-selfcheck.mjs": 20994,
-  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": 2494,
-  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": 38896,
-  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": 5330,
-  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": 8917,
-  "tools/ship/trainBomberSeat-selfcheck.mjs": 32711
+  "ai/llmBackends-selfcheck.mjs": 119,
+  "brain/lplc2Population-selfcheck.mjs": 13493,
+  "render/modelRig3d-selfcheck.mjs": 396,
+  "render/modelRigs-selfcheck.mjs": 52,
+  "render/planeModels3d-selfcheck.mjs": 394,
+  "render/planeModelsCore-selfcheck.mjs": 118,
+  "render/shipModels3d-selfcheck.mjs": 228,
+  "render/shipModelsCore-selfcheck.mjs": 52,
+  "render/shotOrigins-selfcheck.mjs": 43,
+  "tools/ship/battleship3dModels-selfcheck.mjs": 15166,
+  "tools/ship/bomberModels-selfcheck.mjs": 12069,
+  "tools/ship/dogfightModels-selfcheck.mjs": 8604,
+  "tools/ship/glbNodes-selfcheck.mjs": 431,
+  "tools/ship/knownModels-selfcheck.mjs": 52,
+  "tools/ship/rockNavStrongStudy-selfcheck.mjs": 6604,
+  "tools/ship/spaceBattleshipModels-selfcheck.mjs": 22385,
+  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": 746,
+  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": 31149,
+  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": 4353,
+  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": 7268,
+  "tools/ship/trainBomberSeat-selfcheck.mjs": 25596,
+  "brain/flyLatticeCalibration-selfcheck.mjs": 1484,
+  "brain/shipHelm-selfcheck.mjs": 57,
+  "brain/shipHelmTrainer-selfcheck.mjs": 27325,
+  "brain/subChargeEvasion-selfcheck.mjs": 3290,
+  "brain/subConvoyAttack-selfcheck.mjs": 4693,
+  "brain/subShipCoTrain-selfcheck.mjs": 120045,
+  "brain/subShipDuel-selfcheck.mjs": 9719,
+  "brain/subShipTrainer-selfcheck.mjs": 43778,
+  "brain/subSwitchNav-selfcheck.mjs": 36505,
+  "physics/mechanics/depthCharge-selfcheck.mjs": 49,
+  "physics/mechanics/hedgehog-selfcheck.mjs": 49,
+  "physics/mechanics/kgun-selfcheck.mjs": 484,
+  "physics/mechanics/surfaceShip-selfcheck.mjs": 102,
+  "tools/ship/battleshipSea-selfcheck.mjs": 43134,
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": 871,
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": 60692,
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": 43317,
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": 77281,
+  "tools/ship/flyCourseLift-selfcheck.mjs": 26745,
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": 37012,
+  "tools/ship/flyGainManyLives-selfcheck.mjs": 48567,
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": 61257,
+  "tools/ship/flyLifeSets-selfcheck.mjs": 120077,
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": 18602,
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": 26803,
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": 48495,
+  "tools/ship/flyLivesCarry-selfcheck.mjs": 61859,
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": 120055,
+  "tools/ship/flyTallyShare-selfcheck.mjs": 120064,
+  "tools/ship/flyTallyTrained-selfcheck.mjs": 120041,
+  "tools/ship/flyTallyWide-selfcheck.mjs": 120087,
+  "tools/ship/fogResolution-selfcheck.mjs": 57,
+  "tools/ship/glTimerCheck-selfcheck.mjs": 10824,
+  "tools/ship/shipHulls3d-selfcheck.mjs": 130,
+  "tools/ship/studyCheck-selfcheck.mjs": 652,
+  "tools/ship/subAquariumLit-selfcheck.mjs": 51277,
+  "tools/ship/subShipChoices-selfcheck.mjs": 11079,
+  "tools/ship/subShipGame-selfcheck.mjs": 85888,
+  "tools/ship/subShipReplay-selfcheck.mjs": 62380,
+  "tools/ship/subShipView-selfcheck.mjs": 76150,
+  "tools/ship/subSwitchStudy-selfcheck.mjs": 52785,
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": 2610,
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": 3075,
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": 2041,
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": 2091,
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": 1572,
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": 2090,
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": 2037,
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": 1910,
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": 1390,
+  "tools/ship/takeSubShipHider-selfcheck.mjs": 1997,
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": 2742,
+  "tools/ship/takeSubShipMate-selfcheck.mjs": 1628,
+  "tools/ship/takeSubShipPair-selfcheck.mjs": 1653,
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": 1705,
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": 1622,
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": 1775
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -5537,7 +5594,64 @@
   "tools/ship/subFleetReconcileStudy-selfcheck.mjs": 0,
   "tools/ship/subPlanEdgeStudy-selfcheck.mjs": 0,
   "tools/ship/tankTurnAwayStudy-selfcheck.mjs": 0,
-  "tools/ship/trainBomberSeat-selfcheck.mjs": 0
+  "tools/ship/trainBomberSeat-selfcheck.mjs": 0,
+  "brain/flyLatticeCalibration-selfcheck.mjs": 0,
+  "brain/shipHelm-selfcheck.mjs": 0,
+  "brain/shipHelmTrainer-selfcheck.mjs": 0,
+  "brain/subChargeEvasion-selfcheck.mjs": 0,
+  "brain/subConvoyAttack-selfcheck.mjs": 0,
+  "brain/subShipCoTrain-selfcheck.mjs": "timeout/signal",
+  "brain/subShipDuel-selfcheck.mjs": 0,
+  "brain/subShipTrainer-selfcheck.mjs": 0,
+  "brain/subSwitchNav-selfcheck.mjs": 0,
+  "physics/mechanics/depthCharge-selfcheck.mjs": 0,
+  "physics/mechanics/hedgehog-selfcheck.mjs": 0,
+  "physics/mechanics/kgun-selfcheck.mjs": 0,
+  "physics/mechanics/surfaceShip-selfcheck.mjs": 0,
+  "tools/ship/battleshipSea-selfcheck.mjs": 0,
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": 0,
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": 0,
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": 0,
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": 0,
+  "tools/ship/flyCourseLift-selfcheck.mjs": 0,
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": 0,
+  "tools/ship/flyGainManyLives-selfcheck.mjs": 0,
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": 0,
+  "tools/ship/flyLifeSets-selfcheck.mjs": "timeout/signal",
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": 0,
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": 0,
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": 0,
+  "tools/ship/flyLivesCarry-selfcheck.mjs": 0,
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": "timeout/signal",
+  "tools/ship/flyTallyShare-selfcheck.mjs": "timeout/signal",
+  "tools/ship/flyTallyTrained-selfcheck.mjs": "timeout/signal",
+  "tools/ship/flyTallyWide-selfcheck.mjs": "timeout/signal",
+  "tools/ship/fogResolution-selfcheck.mjs": 0,
+  "tools/ship/glTimerCheck-selfcheck.mjs": 0,
+  "tools/ship/shipHulls3d-selfcheck.mjs": 0,
+  "tools/ship/studyCheck-selfcheck.mjs": 0,
+  "tools/ship/subAquariumLit-selfcheck.mjs": 0,
+  "tools/ship/subShipChoices-selfcheck.mjs": 0,
+  "tools/ship/subShipGame-selfcheck.mjs": 0,
+  "tools/ship/subShipReplay-selfcheck.mjs": 0,
+  "tools/ship/subShipView-selfcheck.mjs": 0,
+  "tools/ship/subSwitchStudy-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipHider-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMate-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipPair-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-11-28T03:23:36.081Z",
@@ -8225,27 +8339,84 @@
   "tools/ship/voxelHomeMore-selfcheck.mjs": "2026-11-28T03:23:36.081Z",
   "tools/ship/voxelHomeShow-selfcheck.mjs": "2026-11-27T20:41:08.257Z",
   "tools/ship/voxelHomeSteps-selfcheck.mjs": "2026-11-28T03:23:36.081Z",
-  "ai/llmBackends-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "brain/lplc2Population-selfcheck.mjs": "2026-11-30T14:09:09.192Z",
-  "render/modelRig3d-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "render/modelRigs-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "render/planeModels3d-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "render/planeModelsCore-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "render/shipModels3d-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "render/shipModelsCore-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "render/shotOrigins-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "tools/ship/battleship3dModels-selfcheck.mjs": "2026-11-30T14:09:26.287Z",
-  "tools/ship/bomberModels-selfcheck.mjs": "2026-11-30T14:09:39.270Z",
-  "tools/ship/dogfightModels-selfcheck.mjs": "2026-11-30T14:09:50.260Z",
-  "tools/ship/glbNodes-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "tools/ship/knownModels-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "tools/ship/rockNavStrongStudy-selfcheck.mjs": "2026-11-30T14:09:57.878Z",
-  "tools/ship/spaceBattleshipModels-selfcheck.mjs": "2026-11-30T14:10:39.136Z",
-  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": "2026-11-30T14:32:53.840Z",
-  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": "2026-11-30T14:11:39.309Z",
-  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": "2026-11-30T14:11:44.807Z",
-  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": "2026-11-30T14:11:53.937Z",
-  "tools/ship/trainBomberSeat-selfcheck.mjs": "2026-11-30T14:12:46.904Z"
+  "ai/llmBackends-selfcheck.mjs": "2026-12-02T14:54:24.094Z",
+  "brain/lplc2Population-selfcheck.mjs": "2026-12-02T14:54:44.638Z",
+  "render/modelRig3d-selfcheck.mjs": "2026-12-02T15:00:13.767Z",
+  "render/modelRigs-selfcheck.mjs": "2026-12-02T15:00:14.018Z",
+  "render/planeModels3d-selfcheck.mjs": "2026-12-02T15:00:14.619Z",
+  "render/planeModelsCore-selfcheck.mjs": "2026-12-02T15:00:14.918Z",
+  "render/shipModels3d-selfcheck.mjs": "2026-12-02T15:00:15.338Z",
+  "render/shipModelsCore-selfcheck.mjs": "2026-12-02T15:00:15.560Z",
+  "render/shotOrigins-selfcheck.mjs": "2026-12-02T15:00:15.763Z",
+  "tools/ship/battleship3dModels-selfcheck.mjs": "2026-12-02T15:00:31.092Z",
+  "tools/ship/bomberModels-selfcheck.mjs": "2026-12-02T15:01:46.763Z",
+  "tools/ship/dogfightModels-selfcheck.mjs": "2026-12-02T15:03:17.585Z",
+  "tools/ship/glbNodes-selfcheck.mjs": "2026-12-02T15:26:03.399Z",
+  "tools/ship/knownModels-selfcheck.mjs": "2026-12-02T15:26:03.655Z",
+  "tools/ship/rockNavStrongStudy-selfcheck.mjs": "2026-12-02T15:26:10.454Z",
+  "tools/ship/spaceBattleshipModels-selfcheck.mjs": "2026-12-02T15:26:53.413Z",
+  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": "2026-12-02T15:28:06.674Z",
+  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": "2026-12-02T15:28:58.054Z",
+  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": "2026-12-02T15:29:02.616Z",
+  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": "2026-12-02T15:35:54.642Z",
+  "tools/ship/trainBomberSeat-selfcheck.mjs": "2026-12-02T15:36:40.438Z",
+  "brain/flyLatticeCalibration-selfcheck.mjs": "2026-12-02T14:54:30.987Z",
+  "brain/shipHelm-selfcheck.mjs": "2026-12-02T14:54:44.859Z",
+  "brain/shipHelmTrainer-selfcheck.mjs": "2026-12-02T14:55:32.445Z",
+  "brain/subChargeEvasion-selfcheck.mjs": "2026-12-02T14:55:35.923Z",
+  "brain/subConvoyAttack-selfcheck.mjs": "2026-12-02T14:55:40.772Z",
+  "brain/subShipCoTrain-selfcheck.mjs": "2026-12-02T14:58:01.051Z",
+  "brain/subShipDuel-selfcheck.mjs": "2026-12-02T14:58:10.927Z",
+  "brain/subShipTrainer-selfcheck.mjs": "2026-12-02T14:59:14.933Z",
+  "brain/subSwitchNav-selfcheck.mjs": "2026-12-02T15:00:11.688Z",
+  "physics/mechanics/depthCharge-selfcheck.mjs": "2026-12-02T15:00:11.950Z",
+  "physics/mechanics/hedgehog-selfcheck.mjs": "2026-12-02T15:00:12.198Z",
+  "physics/mechanics/kgun-selfcheck.mjs": "2026-12-02T15:00:12.847Z",
+  "physics/mechanics/surfaceShip-selfcheck.mjs": "2026-12-02T15:00:13.157Z",
+  "tools/ship/battleshipSea-selfcheck.mjs": "2026-12-02T15:01:34.467Z",
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": "2026-12-02T15:01:47.840Z",
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": "2026-12-02T15:03:08.807Z",
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": "2026-12-02T15:04:21.141Z",
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": "2026-12-02T15:05:58.669Z",
+  "tools/ship/flyCourseLift-selfcheck.mjs": "2026-12-02T15:06:45.629Z",
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": "2026-12-02T15:07:42.868Z",
+  "tools/ship/flyGainManyLives-selfcheck.mjs": "2026-12-02T15:08:51.648Z",
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": "2026-12-02T15:10:13.154Z",
+  "tools/ship/flyLifeSets-selfcheck.mjs": "2026-12-02T15:12:33.501Z",
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": "2026-12-02T15:13:12.338Z",
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": "2026-12-02T15:13:59.366Z",
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": "2026-12-02T15:15:08.120Z",
+  "tools/ship/flyLivesCarry-selfcheck.mjs": "2026-12-02T15:16:30.184Z",
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": "2026-12-02T15:18:50.527Z",
+  "tools/ship/flyTallyShare-selfcheck.mjs": "2026-12-02T15:21:10.872Z",
+  "tools/ship/flyTallyTrained-selfcheck.mjs": "2026-12-02T15:23:31.182Z",
+  "tools/ship/flyTallyWide-selfcheck.mjs": "2026-12-02T15:25:51.529Z",
+  "tools/ship/fogResolution-selfcheck.mjs": "2026-12-02T15:25:51.752Z",
+  "tools/ship/glTimerCheck-selfcheck.mjs": "2026-12-02T15:26:02.793Z",
+  "tools/ship/shipHulls3d-selfcheck.mjs": "2026-12-02T15:26:10.762Z",
+  "tools/ship/studyCheck-selfcheck.mjs": "2026-12-02T15:26:54.233Z",
+  "tools/ship/subAquariumLit-selfcheck.mjs": "2026-12-02T15:28:05.756Z",
+  "tools/ship/subShipChoices-selfcheck.mjs": "2026-12-02T15:29:13.862Z",
+  "tools/ship/subShipGame-selfcheck.mjs": "2026-12-02T15:31:00.006Z",
+  "tools/ship/subShipReplay-selfcheck.mjs": "2026-12-02T15:32:22.624Z",
+  "tools/ship/subShipView-selfcheck.mjs": "2026-12-02T15:33:59.049Z",
+  "tools/ship/subSwitchStudy-selfcheck.mjs": "2026-12-02T15:35:12.059Z",
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": "2026-12-02T15:35:14.842Z",
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": "2026-12-02T15:35:18.163Z",
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": "2026-12-02T15:35:20.380Z",
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": "2026-12-02T15:35:22.696Z",
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": "2026-12-02T15:35:24.473Z",
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": "2026-12-02T15:35:26.752Z",
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": "2026-12-02T15:35:29.010Z",
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": "2026-12-02T15:35:31.116Z",
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": "2026-12-02T15:35:32.713Z",
+  "tools/ship/takeSubShipHider-selfcheck.mjs": "2026-12-02T15:35:34.907Z",
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": "2026-12-02T15:35:37.821Z",
+  "tools/ship/takeSubShipMate-selfcheck.mjs": "2026-12-02T15:35:39.626Z",
+  "tools/ship/takeSubShipPair-selfcheck.mjs": "2026-12-02T15:35:41.483Z",
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": "2026-12-02T15:35:43.360Z",
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": "2026-12-02T15:35:45.195Z",
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": "2026-12-02T15:35:47.179Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -10928,7 +11099,64 @@
   "tools/ship/subFleetReconcileStudy-selfcheck.mjs": 120000,
   "tools/ship/subPlanEdgeStudy-selfcheck.mjs": 20000,
   "tools/ship/tankTurnAwayStudy-selfcheck.mjs": 20000,
-  "tools/ship/trainBomberSeat-selfcheck.mjs": 120000
+  "tools/ship/trainBomberSeat-selfcheck.mjs": 120000,
+  "brain/flyLatticeCalibration-selfcheck.mjs": 20000,
+  "brain/shipHelm-selfcheck.mjs": 20000,
+  "brain/shipHelmTrainer-selfcheck.mjs": 120000,
+  "brain/subChargeEvasion-selfcheck.mjs": 20000,
+  "brain/subConvoyAttack-selfcheck.mjs": 20000,
+  "brain/subShipCoTrain-selfcheck.mjs": 120000,
+  "brain/subShipDuel-selfcheck.mjs": 20000,
+  "brain/subShipTrainer-selfcheck.mjs": 120000,
+  "brain/subSwitchNav-selfcheck.mjs": 120000,
+  "physics/mechanics/depthCharge-selfcheck.mjs": 20000,
+  "physics/mechanics/hedgehog-selfcheck.mjs": 20000,
+  "physics/mechanics/kgun-selfcheck.mjs": 20000,
+  "physics/mechanics/surfaceShip-selfcheck.mjs": 20000,
+  "tools/ship/battleshipSea-selfcheck.mjs": 120000,
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": 20000,
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": 120000,
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": 120000,
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": 120000,
+  "tools/ship/flyCourseLift-selfcheck.mjs": 120000,
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": 120000,
+  "tools/ship/flyGainManyLives-selfcheck.mjs": 120000,
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": 120000,
+  "tools/ship/flyLifeSets-selfcheck.mjs": 120000,
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": 120000,
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": 120000,
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": 120000,
+  "tools/ship/flyLivesCarry-selfcheck.mjs": 120000,
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": 120000,
+  "tools/ship/flyTallyShare-selfcheck.mjs": 120000,
+  "tools/ship/flyTallyTrained-selfcheck.mjs": 120000,
+  "tools/ship/flyTallyWide-selfcheck.mjs": 120000,
+  "tools/ship/fogResolution-selfcheck.mjs": 20000,
+  "tools/ship/glTimerCheck-selfcheck.mjs": 20000,
+  "tools/ship/shipHulls3d-selfcheck.mjs": 20000,
+  "tools/ship/studyCheck-selfcheck.mjs": 20000,
+  "tools/ship/subAquariumLit-selfcheck.mjs": 120000,
+  "tools/ship/subShipChoices-selfcheck.mjs": 20000,
+  "tools/ship/subShipGame-selfcheck.mjs": 120000,
+  "tools/ship/subShipReplay-selfcheck.mjs": 120000,
+  "tools/ship/subShipView-selfcheck.mjs": 120000,
+  "tools/ship/subSwitchStudy-selfcheck.mjs": 120000,
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipHider-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipMate-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipPair-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": 20000,
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": 20000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -13631,7 +13859,64 @@
   "tools/ship/subFleetReconcileStudy-selfcheck.mjs": true,
   "tools/ship/subPlanEdgeStudy-selfcheck.mjs": true,
   "tools/ship/tankTurnAwayStudy-selfcheck.mjs": true,
-  "tools/ship/trainBomberSeat-selfcheck.mjs": true
+  "tools/ship/trainBomberSeat-selfcheck.mjs": true,
+  "brain/flyLatticeCalibration-selfcheck.mjs": true,
+  "brain/shipHelm-selfcheck.mjs": true,
+  "brain/shipHelmTrainer-selfcheck.mjs": true,
+  "brain/subChargeEvasion-selfcheck.mjs": true,
+  "brain/subConvoyAttack-selfcheck.mjs": true,
+  "brain/subShipCoTrain-selfcheck.mjs": false,
+  "brain/subShipDuel-selfcheck.mjs": true,
+  "brain/subShipTrainer-selfcheck.mjs": true,
+  "brain/subSwitchNav-selfcheck.mjs": true,
+  "physics/mechanics/depthCharge-selfcheck.mjs": true,
+  "physics/mechanics/hedgehog-selfcheck.mjs": true,
+  "physics/mechanics/kgun-selfcheck.mjs": true,
+  "physics/mechanics/surfaceShip-selfcheck.mjs": true,
+  "tools/ship/battleshipSea-selfcheck.mjs": true,
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": true,
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": true,
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": true,
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": true,
+  "tools/ship/flyCourseLift-selfcheck.mjs": true,
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": true,
+  "tools/ship/flyGainManyLives-selfcheck.mjs": true,
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": true,
+  "tools/ship/flyLifeSets-selfcheck.mjs": false,
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": true,
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": true,
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": true,
+  "tools/ship/flyLivesCarry-selfcheck.mjs": true,
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": false,
+  "tools/ship/flyTallyShare-selfcheck.mjs": false,
+  "tools/ship/flyTallyTrained-selfcheck.mjs": false,
+  "tools/ship/flyTallyWide-selfcheck.mjs": false,
+  "tools/ship/fogResolution-selfcheck.mjs": true,
+  "tools/ship/glTimerCheck-selfcheck.mjs": true,
+  "tools/ship/shipHulls3d-selfcheck.mjs": true,
+  "tools/ship/studyCheck-selfcheck.mjs": true,
+  "tools/ship/subAquariumLit-selfcheck.mjs": true,
+  "tools/ship/subShipChoices-selfcheck.mjs": true,
+  "tools/ship/subShipGame-selfcheck.mjs": true,
+  "tools/ship/subShipReplay-selfcheck.mjs": true,
+  "tools/ship/subShipView-selfcheck.mjs": true,
+  "tools/ship/subSwitchStudy-selfcheck.mjs": true,
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": true,
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": true,
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": true,
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": true,
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": true,
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": true,
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": true,
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": true,
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": true,
+  "tools/ship/takeSubShipHider-selfcheck.mjs": true,
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": true,
+  "tools/ship/takeSubShipMate-selfcheck.mjs": true,
+  "tools/ship/takeSubShipPair-selfcheck.mjs": true,
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": true,
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": true,
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -16586,27 +16871,84 @@
   "tools/ship/voxelHomeMore-selfcheck.mjs": 2681,
   "tools/roundhouse/libmSensitivity-selfcheck.mjs": 2000112,
   "tools/roundhouse/responseCensus-selfcheck.mjs": 3548698,
-  "ai/llmBackends-selfcheck.mjs": 106,
-  "brain/lplc2Population-selfcheck.mjs": 4442,
-  "render/modelRig3d-selfcheck.mjs": 143,
-  "render/modelRigs-selfcheck.mjs": 48,
-  "render/planeModels3d-selfcheck.mjs": 405,
-  "render/planeModelsCore-selfcheck.mjs": 99,
-  "render/shipModels3d-selfcheck.mjs": 195,
-  "render/shipModelsCore-selfcheck.mjs": 41,
-  "render/shotOrigins-selfcheck.mjs": 49,
-  "tools/ship/battleship3dModels-selfcheck.mjs": 14707,
-  "tools/ship/bomberModels-selfcheck.mjs": 12815,
-  "tools/ship/dogfightModels-selfcheck.mjs": 10807,
-  "tools/ship/glbNodes-selfcheck.mjs": 416,
-  "tools/ship/knownModels-selfcheck.mjs": 53,
-  "tools/ship/rockNavStrongStudy-selfcheck.mjs": 6596,
-  "tools/ship/spaceBattleshipModels-selfcheck.mjs": 20994,
-  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": 824,
-  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": 38896,
-  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": 5330,
-  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": 8917,
-  "tools/ship/trainBomberSeat-selfcheck.mjs": 32711
+  "ai/llmBackends-selfcheck.mjs": 119,
+  "brain/lplc2Population-selfcheck.mjs": 13493,
+  "render/modelRig3d-selfcheck.mjs": 396,
+  "render/modelRigs-selfcheck.mjs": 52,
+  "render/planeModels3d-selfcheck.mjs": 394,
+  "render/planeModelsCore-selfcheck.mjs": 118,
+  "render/shipModels3d-selfcheck.mjs": 228,
+  "render/shipModelsCore-selfcheck.mjs": 52,
+  "render/shotOrigins-selfcheck.mjs": 43,
+  "tools/ship/battleship3dModels-selfcheck.mjs": 15166,
+  "tools/ship/bomberModels-selfcheck.mjs": 12069,
+  "tools/ship/dogfightModels-selfcheck.mjs": 8604,
+  "tools/ship/glbNodes-selfcheck.mjs": 431,
+  "tools/ship/knownModels-selfcheck.mjs": 52,
+  "tools/ship/rockNavStrongStudy-selfcheck.mjs": 6604,
+  "tools/ship/spaceBattleshipModels-selfcheck.mjs": 22385,
+  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": 746,
+  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": 31149,
+  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": 4353,
+  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": 7268,
+  "tools/ship/trainBomberSeat-selfcheck.mjs": 25596,
+  "brain/flyLatticeCalibration-selfcheck.mjs": 1484,
+  "brain/shipHelm-selfcheck.mjs": 57,
+  "brain/shipHelmTrainer-selfcheck.mjs": 27325,
+  "brain/subChargeEvasion-selfcheck.mjs": 3290,
+  "brain/subConvoyAttack-selfcheck.mjs": 4693,
+  "brain/subShipCoTrain-selfcheck.mjs": 120045,
+  "brain/subShipDuel-selfcheck.mjs": 9719,
+  "brain/subShipTrainer-selfcheck.mjs": 43778,
+  "brain/subSwitchNav-selfcheck.mjs": 36505,
+  "physics/mechanics/depthCharge-selfcheck.mjs": 49,
+  "physics/mechanics/hedgehog-selfcheck.mjs": 49,
+  "physics/mechanics/kgun-selfcheck.mjs": 484,
+  "physics/mechanics/surfaceShip-selfcheck.mjs": 102,
+  "tools/ship/battleshipSea-selfcheck.mjs": 43134,
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": 871,
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": 60692,
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": 43317,
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": 77281,
+  "tools/ship/flyCourseLift-selfcheck.mjs": 26745,
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": 37012,
+  "tools/ship/flyGainManyLives-selfcheck.mjs": 48567,
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": 61257,
+  "tools/ship/flyLifeSets-selfcheck.mjs": 120077,
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": 18602,
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": 26803,
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": 48495,
+  "tools/ship/flyLivesCarry-selfcheck.mjs": 61859,
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": 120055,
+  "tools/ship/flyTallyShare-selfcheck.mjs": 120064,
+  "tools/ship/flyTallyTrained-selfcheck.mjs": 120041,
+  "tools/ship/flyTallyWide-selfcheck.mjs": 120087,
+  "tools/ship/fogResolution-selfcheck.mjs": 57,
+  "tools/ship/glTimerCheck-selfcheck.mjs": 10824,
+  "tools/ship/shipHulls3d-selfcheck.mjs": 130,
+  "tools/ship/studyCheck-selfcheck.mjs": 652,
+  "tools/ship/subAquariumLit-selfcheck.mjs": 51277,
+  "tools/ship/subShipChoices-selfcheck.mjs": 11079,
+  "tools/ship/subShipGame-selfcheck.mjs": 85888,
+  "tools/ship/subShipReplay-selfcheck.mjs": 62380,
+  "tools/ship/subShipView-selfcheck.mjs": 76150,
+  "tools/ship/subSwitchStudy-selfcheck.mjs": 52785,
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": 2610,
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": 3075,
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": 2041,
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": 2091,
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": 1572,
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": 2090,
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": 2037,
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": 1910,
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": 1390,
+  "tools/ship/takeSubShipHider-selfcheck.mjs": 1997,
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": 2742,
+  "tools/ship/takeSubShipMate-selfcheck.mjs": 1628,
+  "tools/ship/takeSubShipPair-selfcheck.mjs": 1653,
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": 1705,
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": 1622,
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": 1775
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-11-28T03:23:20.690Z",
@@ -19187,27 +19529,84 @@
   "tools/ship/voxelHomeMore-selfcheck.mjs": "2026-11-28T03:23:20.690Z",
   "tools/roundhouse/libmSensitivity-selfcheck.mjs": "2026-11-28T13:56:48.107Z",
   "tools/roundhouse/responseCensus-selfcheck.mjs": "2026-11-28T18:06:46.861Z",
-  "ai/llmBackends-selfcheck.mjs": "2026-11-30T14:09:04.562Z",
-  "brain/lplc2Population-selfcheck.mjs": "2026-11-30T14:09:09.192Z",
-  "render/modelRig3d-selfcheck.mjs": "2026-11-30T14:09:09.500Z",
-  "render/modelRigs-selfcheck.mjs": "2026-11-30T14:09:09.744Z",
-  "render/planeModels3d-selfcheck.mjs": "2026-11-30T14:09:10.315Z",
-  "render/planeModelsCore-selfcheck.mjs": "2026-11-30T14:09:10.587Z",
-  "render/shipModels3d-selfcheck.mjs": "2026-11-30T14:09:10.965Z",
-  "render/shipModelsCore-selfcheck.mjs": "2026-11-30T14:09:11.178Z",
-  "render/shotOrigins-selfcheck.mjs": "2026-11-30T14:09:11.387Z",
-  "tools/ship/battleship3dModels-selfcheck.mjs": "2026-11-30T14:09:26.287Z",
-  "tools/ship/bomberModels-selfcheck.mjs": "2026-11-30T14:09:39.270Z",
-  "tools/ship/dogfightModels-selfcheck.mjs": "2026-11-30T14:09:50.260Z",
-  "tools/ship/glbNodes-selfcheck.mjs": "2026-11-30T14:09:50.861Z",
-  "tools/ship/knownModels-selfcheck.mjs": "2026-11-30T14:09:51.102Z",
-  "tools/ship/rockNavStrongStudy-selfcheck.mjs": "2026-11-30T14:09:57.878Z",
-  "tools/ship/spaceBattleshipModels-selfcheck.mjs": "2026-11-30T14:10:39.136Z",
-  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": "2026-11-30T14:10:40.166Z",
-  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": "2026-11-30T14:11:39.309Z",
-  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": "2026-11-30T14:11:44.807Z",
-  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": "2026-11-30T14:11:53.937Z",
-  "tools/ship/trainBomberSeat-selfcheck.mjs": "2026-11-30T14:12:46.904Z"
+  "ai/llmBackends-selfcheck.mjs": "2026-12-02T14:54:24.094Z",
+  "brain/lplc2Population-selfcheck.mjs": "2026-12-02T14:54:44.638Z",
+  "render/modelRig3d-selfcheck.mjs": "2026-12-02T15:00:13.767Z",
+  "render/modelRigs-selfcheck.mjs": "2026-12-02T15:00:14.018Z",
+  "render/planeModels3d-selfcheck.mjs": "2026-12-02T15:00:14.619Z",
+  "render/planeModelsCore-selfcheck.mjs": "2026-12-02T15:00:14.918Z",
+  "render/shipModels3d-selfcheck.mjs": "2026-12-02T15:00:15.338Z",
+  "render/shipModelsCore-selfcheck.mjs": "2026-12-02T15:00:15.560Z",
+  "render/shotOrigins-selfcheck.mjs": "2026-12-02T15:00:15.763Z",
+  "tools/ship/battleship3dModels-selfcheck.mjs": "2026-12-02T15:00:31.092Z",
+  "tools/ship/bomberModels-selfcheck.mjs": "2026-12-02T15:01:46.763Z",
+  "tools/ship/dogfightModels-selfcheck.mjs": "2026-12-02T15:03:17.585Z",
+  "tools/ship/glbNodes-selfcheck.mjs": "2026-12-02T15:26:03.399Z",
+  "tools/ship/knownModels-selfcheck.mjs": "2026-12-02T15:26:03.655Z",
+  "tools/ship/rockNavStrongStudy-selfcheck.mjs": "2026-12-02T15:26:10.454Z",
+  "tools/ship/spaceBattleshipModels-selfcheck.mjs": "2026-12-02T15:26:53.413Z",
+  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": "2026-12-02T15:28:06.674Z",
+  "tools/ship/subFleetReconcileStudy-selfcheck.mjs": "2026-12-02T15:28:58.054Z",
+  "tools/ship/subPlanEdgeStudy-selfcheck.mjs": "2026-12-02T15:29:02.616Z",
+  "tools/ship/tankTurnAwayStudy-selfcheck.mjs": "2026-12-02T15:35:54.642Z",
+  "tools/ship/trainBomberSeat-selfcheck.mjs": "2026-12-02T15:36:40.438Z",
+  "brain/flyLatticeCalibration-selfcheck.mjs": "2026-12-02T14:54:30.987Z",
+  "brain/shipHelm-selfcheck.mjs": "2026-12-02T14:54:44.859Z",
+  "brain/shipHelmTrainer-selfcheck.mjs": "2026-12-02T14:55:32.445Z",
+  "brain/subChargeEvasion-selfcheck.mjs": "2026-12-02T14:55:35.923Z",
+  "brain/subConvoyAttack-selfcheck.mjs": "2026-12-02T14:55:40.772Z",
+  "brain/subShipCoTrain-selfcheck.mjs": "2026-12-02T14:58:01.051Z",
+  "brain/subShipDuel-selfcheck.mjs": "2026-12-02T14:58:10.927Z",
+  "brain/subShipTrainer-selfcheck.mjs": "2026-12-02T14:59:14.933Z",
+  "brain/subSwitchNav-selfcheck.mjs": "2026-12-02T15:00:11.688Z",
+  "physics/mechanics/depthCharge-selfcheck.mjs": "2026-12-02T15:00:11.950Z",
+  "physics/mechanics/hedgehog-selfcheck.mjs": "2026-12-02T15:00:12.198Z",
+  "physics/mechanics/kgun-selfcheck.mjs": "2026-12-02T15:00:12.847Z",
+  "physics/mechanics/surfaceShip-selfcheck.mjs": "2026-12-02T15:00:13.157Z",
+  "tools/ship/battleshipSea-selfcheck.mjs": "2026-12-02T15:01:34.467Z",
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": "2026-12-02T15:01:47.840Z",
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": "2026-12-02T15:03:08.807Z",
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": "2026-12-02T15:04:21.141Z",
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": "2026-12-02T15:05:58.669Z",
+  "tools/ship/flyCourseLift-selfcheck.mjs": "2026-12-02T15:06:45.629Z",
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": "2026-12-02T15:07:42.868Z",
+  "tools/ship/flyGainManyLives-selfcheck.mjs": "2026-12-02T15:08:51.648Z",
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": "2026-12-02T15:10:13.154Z",
+  "tools/ship/flyLifeSets-selfcheck.mjs": "2026-12-02T15:12:33.501Z",
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": "2026-12-02T15:13:12.338Z",
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": "2026-12-02T15:13:59.366Z",
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": "2026-12-02T15:15:08.120Z",
+  "tools/ship/flyLivesCarry-selfcheck.mjs": "2026-12-02T15:16:30.184Z",
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": "2026-12-02T15:18:50.527Z",
+  "tools/ship/flyTallyShare-selfcheck.mjs": "2026-12-02T15:21:10.872Z",
+  "tools/ship/flyTallyTrained-selfcheck.mjs": "2026-12-02T15:23:31.182Z",
+  "tools/ship/flyTallyWide-selfcheck.mjs": "2026-12-02T15:25:51.529Z",
+  "tools/ship/fogResolution-selfcheck.mjs": "2026-12-02T15:25:51.752Z",
+  "tools/ship/glTimerCheck-selfcheck.mjs": "2026-12-02T15:26:02.793Z",
+  "tools/ship/shipHulls3d-selfcheck.mjs": "2026-12-02T15:26:10.762Z",
+  "tools/ship/studyCheck-selfcheck.mjs": "2026-12-02T15:26:54.233Z",
+  "tools/ship/subAquariumLit-selfcheck.mjs": "2026-12-02T15:28:05.756Z",
+  "tools/ship/subShipChoices-selfcheck.mjs": "2026-12-02T15:29:13.862Z",
+  "tools/ship/subShipGame-selfcheck.mjs": "2026-12-02T15:31:00.006Z",
+  "tools/ship/subShipReplay-selfcheck.mjs": "2026-12-02T15:32:22.624Z",
+  "tools/ship/subShipView-selfcheck.mjs": "2026-12-02T15:33:59.049Z",
+  "tools/ship/subSwitchStudy-selfcheck.mjs": "2026-12-02T15:35:12.059Z",
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": "2026-12-02T15:35:14.842Z",
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": "2026-12-02T15:35:18.163Z",
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": "2026-12-02T15:35:20.380Z",
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": "2026-12-02T15:35:22.696Z",
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": "2026-12-02T15:35:24.473Z",
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": "2026-12-02T15:35:26.752Z",
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": "2026-12-02T15:35:29.010Z",
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": "2026-12-02T15:35:31.116Z",
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": "2026-12-02T15:35:32.713Z",
+  "tools/ship/takeSubShipHider-selfcheck.mjs": "2026-12-02T15:35:34.907Z",
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": "2026-12-02T15:35:37.821Z",
+  "tools/ship/takeSubShipMate-selfcheck.mjs": "2026-12-02T15:35:39.626Z",
+  "tools/ship/takeSubShipPair-selfcheck.mjs": "2026-12-02T15:35:41.483Z",
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": "2026-12-02T15:35:43.360Z",
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": "2026-12-02T15:35:45.195Z",
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": "2026-12-02T15:35:47.179Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -31812,67 +32211,259 @@
    3548698
   ],
   "ai/llmBackends-selfcheck.mjs": [
-   106
+   106,
+   119
   ],
   "brain/lplc2Population-selfcheck.mjs": [
-   4442
+   4442,
+   13493
   ],
   "render/modelRig3d-selfcheck.mjs": [
-   143
+   143,
+   396
   ],
   "render/modelRigs-selfcheck.mjs": [
-   48
+   48,
+   52
   ],
   "render/planeModels3d-selfcheck.mjs": [
-   405
+   405,
+   394
   ],
   "render/planeModelsCore-selfcheck.mjs": [
-   99
+   99,
+   118
   ],
   "render/shipModels3d-selfcheck.mjs": [
-   195
+   195,
+   228
   ],
   "render/shipModelsCore-selfcheck.mjs": [
-   41
+   41,
+   52
   ],
   "render/shotOrigins-selfcheck.mjs": [
-   49
+   49,
+   43
   ],
   "tools/ship/battleship3dModels-selfcheck.mjs": [
-   14707
+   14707,
+   15166
   ],
   "tools/ship/bomberModels-selfcheck.mjs": [
-   12815
+   12815,
+   12069
   ],
   "tools/ship/dogfightModels-selfcheck.mjs": [
-   10807
+   10807,
+   8604
   ],
   "tools/ship/glbNodes-selfcheck.mjs": [
-   416
+   416,
+   431
   ],
   "tools/ship/knownModels-selfcheck.mjs": [
-   53
+   53,
+   52
   ],
   "tools/ship/rockNavStrongStudy-selfcheck.mjs": [
-   6596
+   6596,
+   6604
   ],
   "tools/ship/spaceBattleshipModels-selfcheck.mjs": [
-   20994
+   20994,
+   22385
   ],
   "tools/ship/subDepthReconcileStudy-selfcheck.mjs": [
-   824
+   824,
+   746
   ],
   "tools/ship/subFleetReconcileStudy-selfcheck.mjs": [
-   38896
+   38896,
+   31149
   ],
   "tools/ship/subPlanEdgeStudy-selfcheck.mjs": [
-   5330
+   5330,
+   4353
   ],
   "tools/ship/tankTurnAwayStudy-selfcheck.mjs": [
-   8917
+   8917,
+   7268
   ],
   "tools/ship/trainBomberSeat-selfcheck.mjs": [
-   32711
+   32711,
+   25596
+  ],
+  "brain/flyLatticeCalibration-selfcheck.mjs": [
+   1484
+  ],
+  "brain/shipHelm-selfcheck.mjs": [
+   57
+  ],
+  "brain/shipHelmTrainer-selfcheck.mjs": [
+   27325
+  ],
+  "brain/subChargeEvasion-selfcheck.mjs": [
+   3290
+  ],
+  "brain/subConvoyAttack-selfcheck.mjs": [
+   4693
+  ],
+  "brain/subShipCoTrain-selfcheck.mjs": [
+   120045
+  ],
+  "brain/subShipDuel-selfcheck.mjs": [
+   9719
+  ],
+  "brain/subShipTrainer-selfcheck.mjs": [
+   43778
+  ],
+  "brain/subSwitchNav-selfcheck.mjs": [
+   36505
+  ],
+  "physics/mechanics/depthCharge-selfcheck.mjs": [
+   49
+  ],
+  "physics/mechanics/hedgehog-selfcheck.mjs": [
+   49
+  ],
+  "physics/mechanics/kgun-selfcheck.mjs": [
+   484
+  ],
+  "physics/mechanics/surfaceShip-selfcheck.mjs": [
+   102
+  ],
+  "tools/ship/battleshipSea-selfcheck.mjs": [
+   43134
+  ],
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": [
+   871
+  ],
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": [
+   60692
+  ],
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": [
+   43317
+  ],
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": [
+   77281
+  ],
+  "tools/ship/flyCourseLift-selfcheck.mjs": [
+   26745
+  ],
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": [
+   37012
+  ],
+  "tools/ship/flyGainManyLives-selfcheck.mjs": [
+   48567
+  ],
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": [
+   61257
+  ],
+  "tools/ship/flyLifeSets-selfcheck.mjs": [
+   120077
+  ],
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": [
+   18602
+  ],
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": [
+   26803
+  ],
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": [
+   48495
+  ],
+  "tools/ship/flyLivesCarry-selfcheck.mjs": [
+   61859
+  ],
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": [
+   120055
+  ],
+  "tools/ship/flyTallyShare-selfcheck.mjs": [
+   120064
+  ],
+  "tools/ship/flyTallyTrained-selfcheck.mjs": [
+   120041
+  ],
+  "tools/ship/flyTallyWide-selfcheck.mjs": [
+   120087
+  ],
+  "tools/ship/fogResolution-selfcheck.mjs": [
+   57
+  ],
+  "tools/ship/glTimerCheck-selfcheck.mjs": [
+   10824
+  ],
+  "tools/ship/shipHulls3d-selfcheck.mjs": [
+   130
+  ],
+  "tools/ship/studyCheck-selfcheck.mjs": [
+   652
+  ],
+  "tools/ship/subAquariumLit-selfcheck.mjs": [
+   51277
+  ],
+  "tools/ship/subShipChoices-selfcheck.mjs": [
+   11079
+  ],
+  "tools/ship/subShipGame-selfcheck.mjs": [
+   85888
+  ],
+  "tools/ship/subShipReplay-selfcheck.mjs": [
+   62380
+  ],
+  "tools/ship/subShipView-selfcheck.mjs": [
+   76150
+  ],
+  "tools/ship/subSwitchStudy-selfcheck.mjs": [
+   52785
+  ],
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": [
+   2610
+  ],
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": [
+   3075
+  ],
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": [
+   2041
+  ],
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": [
+   2091
+  ],
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": [
+   1572
+  ],
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": [
+   2090
+  ],
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": [
+   2037
+  ],
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": [
+   1910
+  ],
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": [
+   1390
+  ],
+  "tools/ship/takeSubShipHider-selfcheck.mjs": [
+   1997
+  ],
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": [
+   2742
+  ],
+  "tools/ship/takeSubShipMate-selfcheck.mjs": [
+   1628
+  ],
+  "tools/ship/takeSubShipPair-selfcheck.mjs": [
+   1653
+  ],
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": [
+   1705
+  ],
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": [
+   1622
+  ],
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": [
+   1775
   ]
  },
  "contended": {
@@ -34454,27 +35045,84 @@
   "tools/ship/voxelHomeSteps-selfcheck.mjs": false,
   "tools/roundhouse/libmSensitivity-selfcheck.mjs": false,
   "tools/roundhouse/responseCensus-selfcheck.mjs": false,
-  "ai/llmBackends-selfcheck.mjs": true,
+  "ai/llmBackends-selfcheck.mjs": false,
   "brain/lplc2Population-selfcheck.mjs": false,
-  "render/modelRig3d-selfcheck.mjs": true,
-  "render/modelRigs-selfcheck.mjs": true,
-  "render/planeModels3d-selfcheck.mjs": true,
-  "render/planeModelsCore-selfcheck.mjs": true,
-  "render/shipModels3d-selfcheck.mjs": true,
-  "render/shipModelsCore-selfcheck.mjs": true,
-  "render/shotOrigins-selfcheck.mjs": true,
+  "render/modelRig3d-selfcheck.mjs": false,
+  "render/modelRigs-selfcheck.mjs": false,
+  "render/planeModels3d-selfcheck.mjs": false,
+  "render/planeModelsCore-selfcheck.mjs": false,
+  "render/shipModels3d-selfcheck.mjs": false,
+  "render/shipModelsCore-selfcheck.mjs": false,
+  "render/shotOrigins-selfcheck.mjs": false,
   "tools/ship/battleship3dModels-selfcheck.mjs": false,
   "tools/ship/bomberModels-selfcheck.mjs": false,
   "tools/ship/dogfightModels-selfcheck.mjs": false,
-  "tools/ship/glbNodes-selfcheck.mjs": true,
-  "tools/ship/knownModels-selfcheck.mjs": true,
+  "tools/ship/glbNodes-selfcheck.mjs": false,
+  "tools/ship/knownModels-selfcheck.mjs": false,
   "tools/ship/rockNavStrongStudy-selfcheck.mjs": false,
   "tools/ship/spaceBattleshipModels-selfcheck.mjs": false,
-  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": true,
+  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": false,
   "tools/ship/subFleetReconcileStudy-selfcheck.mjs": false,
   "tools/ship/subPlanEdgeStudy-selfcheck.mjs": false,
   "tools/ship/tankTurnAwayStudy-selfcheck.mjs": false,
-  "tools/ship/trainBomberSeat-selfcheck.mjs": false
+  "tools/ship/trainBomberSeat-selfcheck.mjs": false,
+  "brain/flyLatticeCalibration-selfcheck.mjs": false,
+  "brain/shipHelm-selfcheck.mjs": false,
+  "brain/shipHelmTrainer-selfcheck.mjs": false,
+  "brain/subChargeEvasion-selfcheck.mjs": false,
+  "brain/subConvoyAttack-selfcheck.mjs": false,
+  "brain/subShipCoTrain-selfcheck.mjs": false,
+  "brain/subShipDuel-selfcheck.mjs": false,
+  "brain/subShipTrainer-selfcheck.mjs": false,
+  "brain/subSwitchNav-selfcheck.mjs": false,
+  "physics/mechanics/depthCharge-selfcheck.mjs": false,
+  "physics/mechanics/hedgehog-selfcheck.mjs": false,
+  "physics/mechanics/kgun-selfcheck.mjs": false,
+  "physics/mechanics/surfaceShip-selfcheck.mjs": false,
+  "tools/ship/battleshipSea-selfcheck.mjs": false,
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": false,
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": false,
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": false,
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": false,
+  "tools/ship/flyCourseLift-selfcheck.mjs": false,
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": false,
+  "tools/ship/flyGainManyLives-selfcheck.mjs": false,
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": false,
+  "tools/ship/flyLifeSets-selfcheck.mjs": false,
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": false,
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": false,
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": false,
+  "tools/ship/flyLivesCarry-selfcheck.mjs": false,
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": false,
+  "tools/ship/flyTallyShare-selfcheck.mjs": false,
+  "tools/ship/flyTallyTrained-selfcheck.mjs": false,
+  "tools/ship/flyTallyWide-selfcheck.mjs": false,
+  "tools/ship/fogResolution-selfcheck.mjs": false,
+  "tools/ship/glTimerCheck-selfcheck.mjs": false,
+  "tools/ship/shipHulls3d-selfcheck.mjs": false,
+  "tools/ship/studyCheck-selfcheck.mjs": false,
+  "tools/ship/subAquariumLit-selfcheck.mjs": false,
+  "tools/ship/subShipChoices-selfcheck.mjs": false,
+  "tools/ship/subShipGame-selfcheck.mjs": false,
+  "tools/ship/subShipReplay-selfcheck.mjs": false,
+  "tools/ship/subShipView-selfcheck.mjs": false,
+  "tools/ship/subSwitchStudy-selfcheck.mjs": false,
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": false,
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": false,
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": false,
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": false,
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": false,
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": false,
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": false,
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": false,
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": false,
+  "tools/ship/takeSubShipHider-selfcheck.mjs": false,
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": false,
+  "tools/ship/takeSubShipMate-selfcheck.mjs": false,
+  "tools/ship/takeSubShipPair-selfcheck.mjs": false,
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": false,
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": false,
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -37162,27 +37810,84 @@
   "tools/ship/voxelHomeMore-selfcheck.mjs": "alone",
   "tools/ship/voxelHomeShow-selfcheck.mjs": "alone",
   "tools/ship/voxelHomeSteps-selfcheck.mjs": "alone",
-  "ai/llmBackends-selfcheck.mjs": "loaded",
+  "ai/llmBackends-selfcheck.mjs": "alone",
   "brain/lplc2Population-selfcheck.mjs": "alone",
-  "render/modelRig3d-selfcheck.mjs": "loaded",
-  "render/modelRigs-selfcheck.mjs": "loaded",
-  "render/planeModels3d-selfcheck.mjs": "loaded",
-  "render/planeModelsCore-selfcheck.mjs": "loaded",
-  "render/shipModels3d-selfcheck.mjs": "loaded",
-  "render/shipModelsCore-selfcheck.mjs": "loaded",
-  "render/shotOrigins-selfcheck.mjs": "loaded",
+  "render/modelRig3d-selfcheck.mjs": "alone",
+  "render/modelRigs-selfcheck.mjs": "alone",
+  "render/planeModels3d-selfcheck.mjs": "alone",
+  "render/planeModelsCore-selfcheck.mjs": "alone",
+  "render/shipModels3d-selfcheck.mjs": "alone",
+  "render/shipModelsCore-selfcheck.mjs": "alone",
+  "render/shotOrigins-selfcheck.mjs": "alone",
   "tools/ship/battleship3dModels-selfcheck.mjs": "alone",
   "tools/ship/bomberModels-selfcheck.mjs": "alone",
   "tools/ship/dogfightModels-selfcheck.mjs": "alone",
-  "tools/ship/glbNodes-selfcheck.mjs": "loaded",
-  "tools/ship/knownModels-selfcheck.mjs": "loaded",
+  "tools/ship/glbNodes-selfcheck.mjs": "alone",
+  "tools/ship/knownModels-selfcheck.mjs": "alone",
   "tools/ship/rockNavStrongStudy-selfcheck.mjs": "alone",
   "tools/ship/spaceBattleshipModels-selfcheck.mjs": "alone",
-  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": "loaded",
+  "tools/ship/subDepthReconcileStudy-selfcheck.mjs": "alone",
   "tools/ship/subFleetReconcileStudy-selfcheck.mjs": "alone",
   "tools/ship/subPlanEdgeStudy-selfcheck.mjs": "alone",
   "tools/ship/tankTurnAwayStudy-selfcheck.mjs": "alone",
-  "tools/ship/trainBomberSeat-selfcheck.mjs": "alone"
+  "tools/ship/trainBomberSeat-selfcheck.mjs": "alone",
+  "brain/flyLatticeCalibration-selfcheck.mjs": "alone",
+  "brain/shipHelm-selfcheck.mjs": "alone",
+  "brain/shipHelmTrainer-selfcheck.mjs": "alone",
+  "brain/subChargeEvasion-selfcheck.mjs": "alone",
+  "brain/subConvoyAttack-selfcheck.mjs": "alone",
+  "brain/subShipCoTrain-selfcheck.mjs": "capped",
+  "brain/subShipDuel-selfcheck.mjs": "alone",
+  "brain/subShipTrainer-selfcheck.mjs": "alone",
+  "brain/subSwitchNav-selfcheck.mjs": "alone",
+  "physics/mechanics/depthCharge-selfcheck.mjs": "alone",
+  "physics/mechanics/hedgehog-selfcheck.mjs": "alone",
+  "physics/mechanics/kgun-selfcheck.mjs": "alone",
+  "physics/mechanics/surfaceShip-selfcheck.mjs": "alone",
+  "tools/ship/battleshipSea-selfcheck.mjs": "alone",
+  "tools/ship/buildSubShipChanges-selfcheck.mjs": "alone",
+  "tools/ship/clusteredLightsThree-selfcheck.mjs": "alone",
+  "tools/ship/flyAuditLifeUnit-selfcheck.mjs": "alone",
+  "tools/ship/flyCorrectionTracks-selfcheck.mjs": "alone",
+  "tools/ship/flyCourseLift-selfcheck.mjs": "alone",
+  "tools/ship/flyGainFreshPair-selfcheck.mjs": "alone",
+  "tools/ship/flyGainManyLives-selfcheck.mjs": "alone",
+  "tools/ship/flyGainWhichLives-selfcheck.mjs": "alone",
+  "tools/ship/flyLifeSets-selfcheck.mjs": "capped",
+  "tools/ship/flyLifeSetsExchangeable-selfcheck.mjs": "alone",
+  "tools/ship/flyLifeSetsFresh-selfcheck.mjs": "alone",
+  "tools/ship/flyLifeUnitMean-selfcheck.mjs": "alone",
+  "tools/ship/flyLivesCarry-selfcheck.mjs": "alone",
+  "tools/ship/flyTallyCorrect-selfcheck.mjs": "capped",
+  "tools/ship/flyTallyShare-selfcheck.mjs": "capped",
+  "tools/ship/flyTallyTrained-selfcheck.mjs": "capped",
+  "tools/ship/flyTallyWide-selfcheck.mjs": "capped",
+  "tools/ship/fogResolution-selfcheck.mjs": "alone",
+  "tools/ship/glTimerCheck-selfcheck.mjs": "alone",
+  "tools/ship/shipHulls3d-selfcheck.mjs": "alone",
+  "tools/ship/studyCheck-selfcheck.mjs": "alone",
+  "tools/ship/subAquariumLit-selfcheck.mjs": "alone",
+  "tools/ship/subShipChoices-selfcheck.mjs": "alone",
+  "tools/ship/subShipGame-selfcheck.mjs": "alone",
+  "tools/ship/subShipReplay-selfcheck.mjs": "alone",
+  "tools/ship/subShipView-selfcheck.mjs": "alone",
+  "tools/ship/subSwitchStudy-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipArmsRace-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipArmsRace2-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipArmsRace3-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipArmsRace4-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipArmsRace5-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipArmsRace6-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipAttacker-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipConvoyAttacker-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipConvoySub-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipHider-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipKgun-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMate-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipPair-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipPoolShip-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipRound6Ship-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipScreenRaid-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
