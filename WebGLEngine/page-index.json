@@ -1449,14 +1449,14 @@
    "f": "gizmo-demo.html",
    "t": "gizmos",
    "d": "",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
    "f": "gl-timer-check.html",
    "t": "WebGL2 timer check",
    "d": "Is the WebGL2 GPU timer right on this card: one pass of known cost, timed by its own query, the auto timer and a CPU stopwatch",
-   "g": "",
+   "g": "recentnew",
    "p": 0
   },
   {
@@ -1883,21 +1883,21 @@
    "f": "lights-demo.html",
    "t": "many lights",
    "d": "",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
    "f": "lights-gpu.html",
    "t": "many lights (WebGPU)",
    "d": "",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
    "f": "lights-three.html",
    "t": "many lights (three.js)",
    "d": "",
-   "g": "",
+   "g": "recentnew",
    "p": 0
   },
   {
@@ -3024,7 +3024,7 @@
    "f": "splat-gpu.html",
    "t": "Splats on the GPU",
    "d": "",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
@@ -3129,7 +3129,7 @@
    "f": "sub-vs-ship3d.html",
    "t": "Sub vs Ship 3D",
    "d": "A submarine against a surface ship, replayed in 3D over the physics sea: torpedoes one way, depth charges the other. Pick the ship's class, its helm and a seed.",
-   "g": "",
+   "g": "recentnew",
    "p": 0
   },
   {
