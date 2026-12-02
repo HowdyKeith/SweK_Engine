@@ -403,6 +403,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ui/tvOut.js", why: "v4933 -- reached through ui/dockedGauges.js and ui/svgGaugeSet.js: the TV-out display module the docked gauge set imports." }),
     Object.freeze({ module: "tools/export/usdz.mjs", why: "v4936 -- reached only through swekExport.usdz()'s lazy import in main.js (claude/epic-cori-2hm1my's USDZ export, merged for this publish): loaded on the console call, not at boot." }),
     Object.freeze({ module: "tools/export/glbConformance.mjs", why: "v4936 -- reached through tools/export/usdz.mjs, which imports its GLB reader (splitGlb, readAccessor) to turn a .glb into USDZ; lazy, as above." }),
+    Object.freeze({ module: "ai/llmBackends.js", why: "v4937 -- reached through ai/OllamaClient.js, which imports it (claude/code-review-nr3a0i, merged for this publish): the table of local LLM backends the client chooses among; measured against origin/main's walk of 781 modules, where it was the one module missing." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

@@ -542,6 +542,12 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/dogfightModels-selfcheck.mjs",
         "tools/ship/glbNodes-selfcheck.mjs",
         "tools/ship/spaceBattleshipModels-selfcheck.mjs",
+        // v4937 -- THREE ARRIVALS, EACH BY NAME, through the publish merge of claude/epic-cori-2hm1my: lights-three.html (the engine's clustered lighting on a
+        // three.js scene) and sub-vs-ship3d.html (the sub against a surface ship) import the vendored three; tools/ship/shipHulls3d-selfcheck.mjs builds
+        // battleship3d's hulls (render/shipHulls3d.mjs, renamed at the merge from shipModels3d.mjs, which the .glb dresser kept) with the real three in node.
+        "lights-three.html",
+        "sub-vs-ship3d.html",
+        "tools/ship/shipHulls3d-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
