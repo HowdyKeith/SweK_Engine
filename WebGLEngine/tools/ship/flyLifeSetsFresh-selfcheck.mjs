@@ -16,6 +16,8 @@
 //   F5 the F's p with its dfs swapped 3 | F6 the permutation p without its one 2 | F7 the word on either test 1 | F8 a life's own home one fly's 1 | F9 the tie not compared 1 | F10 the
 //   recheck not compared 1 | F11 the weights unchecked 1 | F12 the command's tie on SET_2 1 | F13 a fresh life flown before the verdict 2 | F14 an expectation moved 1 | F15 SET_2 placed
 //   from SET_1 1. (The made "alike" sets give F 0.08 at seed 41, a low draw: across seeds 1-30 the same construction gives 0.11 to 2.76, mean about 1.1.)
+// VERDICT SABOTAGES (2026-12-02) -- the same runner, rows red: V1 the results file a bit off 1 | V2 the note's two-sets rule said to fall 1 | V3 the z over the sd, not the se 2 | V4 the
+//   re-flight widened 2 | V5 the many-lives round's own check moved 2 | V6 the shuffles one seed on 1.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
