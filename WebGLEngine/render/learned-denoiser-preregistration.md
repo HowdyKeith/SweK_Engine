@@ -12145,3 +12145,11 @@ is the quarter cut's cost; a gain that holds for neither says the correction's g
 **The run, on Keith's rig, at the round's commit, in one clone:** `--harvest-upscale-temporal-test --round 89 --cache <its own directory>`. It
 needs no training and no GPU: the nets are read from their committed files. Its file is committed byte for byte before it is read, and section
 198 reads it.
+
+**Added 2026-12-02, before any result exists.** The first harvest, at 7f80507b, rendered all 48 sequences and then stopped in verdict(): the
+exact sign-flip test enumerated its 2^n sign assignments one by one and refused more than 24 effects, and this round's code was gated on three
+scenes only. No results file was written; nothing was read. The test is unchanged -- the exact one-sided sign-flip p, with the same 1e-12 tie
+tolerance -- and is now computed for 25 to 48 effects by meet in the middle (render/denoiseStats.mjs's signFlipUpperSplit: each half's 2^24
+signed sums enumerated and sorted, one sweep counting the pairs that reach the observed sum). At 24 effects and fewer the old enumeration runs
+as before, so no earlier round's p can move. render/denoiseStats-selfcheck.mjs holds the two methods to the same p bit for bit up to 24, the
+split to a brute-force enumeration at 25, and a 48-scene verdict as this round calls it. The harvest is run again at the commit that carries this.

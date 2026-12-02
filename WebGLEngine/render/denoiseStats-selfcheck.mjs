@@ -165,7 +165,8 @@ console.log("\n6. THE SIGN-FLIP TEST -- EACH IMAGE WEIGHED BY HOW MUCH (pre-regi
     const flip = signFlipUpper(d8), sign = signTestUpper(d8.filter((v) => v > 0).length, 12);
     ok("!! it weighs size: three large wins among near-ties (round 8's H1, to two places) -- 7 of 12 is p 0.39 by count, about 0.05 by size",
         Math.abs(sign - 0.3872) < 1e-4 && flip > 0.04 && flip < 0.06, `sign ${sign.toFixed(4)}, sign-flip ${flip.toFixed(4)}`);
-    ok("  it refuses what it cannot enumerate or read: no effects, more than 24, a NaN", [[], new Array(25).fill(1), [1, NaN]].every((d) => { try { signFlipUpper(d); return false; } catch { return true; } }));
+    // section 197 took the limit from 24 to 48 (section 6b): this row read "more than 24" until then
+    ok("  it refuses what it cannot enumerate or read: no effects, more than 48, a NaN", [[], new Array(49).fill(1), [1, NaN], new Array(30).fill(1).concat([NaN])].every((d) => { try { signFlipUpper(d); return false; } catch { return true; } }));
     // in the verdict: Holm reads the chosen test's p; both are reported
     const T = { H1: set({ wins: 12 }), H2: set({ wins: 9 }) };
     const vs = run(T), vf = verdict({ sets: T, shuffled: [shuffledLoses(T.H1), shuffledLoses(T.H1), shuffledLoses(T.H1)], determinism: true, seedsDistinct: true, test: "signflip" });
@@ -220,6 +221,36 @@ console.log("\n9. ROUND 61 (pre-registration section 139): C1 ASKED OF THE CANDI
     ok("!! verdict()'s c1Of: asked of the candidate alone, a comparator that loses to the noisy input on 3 of 12 does not fire C1; asked of both (the default) it does; any other value is refused by name",
         vc.run === "reported" && vc.controls.C1 === true && vb.run === "not reported" && vb.reasons.some((r) => /on 12 and the filter on 9 of 12; both need 11/.test(r)) &&
         /c1Of is "both" or "candidate", got comparator/.test(bad || ""), `candidate: ${vc.run}; both: ${vb.run}`);
+}
+
+console.log("\n6b. THE SIGN-FLIP TEST PAST 24 EFFECTS, BY MEET IN THE MIDDLE (section 197: round 89's 48 scenes)");
+{
+    // SABOTAGED, each restored byte-identical (against this gate and denoiseStudy-selfcheck): F5 the limit 47, F6 one pair short of the count -> 1
+    //   red each; F2 the split without the tie tolerance -> 2 red; F4 a half's flipped sums by |d| not 2|d| -> 3 red; F3 a half's sums starting
+    //   from zero and F7 the split dropping the second half's last effect -> 4 red each. F1 the sweep counting right sums strictly above the
+    //   bound (> for >=) -> 0 red, an EQUIVALENT mutant: the two differ only where a right-half sum equals obs - 1e-12 sum|d| - L exactly, and the
+    //   tolerance puts that bound below any tied sum, so no input reaches it; no row is added for it.
+    const S = await import(pathToFileURL(path.join(ENG, "render", "denoiseStats.mjs")).href);
+    const r = (k) => { let s = k; return () => ((s = (s * 1103515245 + 12345) >>> 0) >>> 8) / 16777216 - 0.45; };
+    const cases = []; for (const n of [2, 3, 7, 12, 17, 23, 24]) for (let t = 0; t < 3; t++) { const g = r(n * 31 + t); cases.push(Array.from({ length: n }, () => g())); }
+    cases.push(Array(24).fill(1), Array.from({ length: 12 }, (_, i) => (i < 7 ? 0.1 : -0.1)), [1, -1]);
+    const bad = cases.filter((d) => S.signFlipUpperSplit(d) !== S.signFlipUpper(d)).length;
+    ok("!! the split method is the enumeration's p, bit for bit, on 24 sets of 2 to 24 effects -- random ones, all-equal ones, and the equal-size ties the sign test checks", bad === 0, `${cases.length} sets, ${bad} differ`);
+    // 25 effects, enumerated here by brute force (2^25 assignments) and by signFlipUpper, which takes the split above 24
+    const g25 = r(925), d25 = Array.from({ length: 25 }, () => g25()), a25 = d25.map(Math.abs), obs = d25.reduce((x, v) => x + v, 0), tol = 1e-12 * Math.max(1, a25.reduce((x, v) => x + v, 0));
+    let hits = 0; for (let m = 0; m < 2 ** 25; m++) { let s = 0; for (let i = 0; i < 25; i++) s += (m >>> i) & 1 ? -a25[i] : a25[i]; if (s >= obs - tol) hits++; }
+    ok("!! past the old limit: 25 effects, p by brute force over all 2^25 assignments equals signFlipUpper's", S.signFlipUpper(d25) === hits / 2 ** 25, `${hits} of 2^25`);
+    const t48 = Date.now(), all48 = S.signFlipUpper(Array(48).fill(0.2)), mixed = S.signFlipUpper(Array.from({ length: 48 }, (_, i) => (i < 30 ? 0.1 : -0.1))), ms48 = Date.now() - t48;
+    let refused = null; try { S.signFlipUpper(Array(49).fill(1)); } catch (e) { refused = e.message; }
+    ok("!! at 48 effects: all positive gives 2^-48, and 30 of 48 equal-size wins gives the sign test's P(X >= 30) exactly; SIGN_FLIP_MAX is 48 and 49 are refused",
+        all48 === 2 ** -48 && mixed === signTestUpper(30, 48) && S.SIGN_FLIP_MAX === 48 && /sign-flip test over 49 effects/.test(refused || ""), `${ms48} ms for both`);
+    // round 89's first harvest died here: verdict() handed 48 effects to a test that took 24. A 48-scene verdict, the way round 89 calls it --
+    // the sign-flip test, a cited C2, the candidate's C1 at 44 -- now reports, and its p for H1 is signFlipUpper's on H1's own effects
+    const s48 = (w) => { const q = set({ n: 48, wins: w }); return { ...q, net: [q.net[0]] }; }, V48 = verdict({ sets: { H1: s48(40), H2: s48(30) }, shuffled: null, c2Prior: { round: 89, meanD: -3, ok: true },
+        determinism: true, seedsDistinct: true, test: "signflip", c1Of: "candidate", c1Min: 44 });
+    ok("!! a 48-scene verdict as round 89 calls it (sign-flip, C2 cited, C1 at 44 of 48) reports, its p each hypothesis's own effects' sign-flip p",
+        V48.run === "reported" && V48.hypotheses.H1.n === 48 && V48.hypotheses.H1.p === S.signFlipUpper(effects(s48(40).filter, s48(40).net[0])) && V48.hypotheses.H2.n === 48 && V48.controls.C1 === true,
+        `H1 p ${V48.hypotheses.H1.p.toExponential(3)}, H2 p ${V48.hypotheses.H2.p.toExponential(3)}`);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"}` +

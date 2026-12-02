@@ -51,9 +51,11 @@ export function signTestUpper(k, n) {
  * s_i |d_i| is at least the observed sum of d_i. A sum within 1e-12 of the observed (relative) counts as reaching it --
  * sign assignments that tie in exact arithmetic must not be split by rounding.
  */
+export const SIGN_FLIP_MAX = 48;
 export function signFlipUpper(d) {
     const n = d.length;
-    if (!n || n > 24 || !d.every(Number.isFinite)) throw new Error(`denoiseStats: a sign-flip test over ${n} effects`);
+    if (!n || n > SIGN_FLIP_MAX || !d.every(Number.isFinite)) throw new Error(`denoiseStats: a sign-flip test over ${n} effects`);
+    if (n > 24) return signFlipUpperSplit(d);
     const a = d.map(Math.abs), obs = d.reduce((x, v) => x + v, 0), tol = 1e-12 * Math.max(1, a.reduce((x, v) => x + v, 0));
     let hits = 0;
     for (let m = 0; m < 2 ** n; m++) {
@@ -61,6 +63,23 @@ export function signFlipUpper(d) {
         for (let i = 0; i < n; i++) sum += (m >>> i) & 1 ? -a[i] : a[i];
         if (sum >= obs - tol) hits++;
     }
+    return hits / 2 ** n;
+}
+/**
+ * Section 197 (round 89, 48 scenes): the SAME exact one-sided sign-flip p for 25 to SIGN_FLIP_MAX effects, by meet in the middle. The 2^n
+ * assignments are split into a first half (the first floor(n / 2) effects) and a second (the rest); each half's 2^k signed sums of |d_i| are
+ * enumerated, both sorted ascending, and one sweep counts the pairs whose total reaches the observed sum less the same 1e-12 tolerance.
+ * signFlipUpper runs its own enumeration, unchanged, at 24 effects and fewer, and this one above that.
+ */
+export function signFlipUpperSplit(d) {
+    const n = d.length, a = d.map(Math.abs), obs = d.reduce((x, v) => x + v, 0), tol = 1e-12 * Math.max(1, a.reduce((x, v) => x + v, 0));
+    const half = (vals) => { let s = new Float64Array([vals.reduce((x, v) => x + v, 0)]);
+        for (const v of vals) { const t = new Float64Array(s.length * 2); t.set(s); for (let j = 0; j < s.length; j++) t[s.length + j] = s[j] - 2 * v; s = t; }
+        return s.sort(); };
+    const L = half(a.slice(0, n >> 1)), R = half(a.slice(n >> 1)), need = obs - tol;
+    // for each left sum, ascending, the right sums that reach need are those >= need - left; that bound falls as left rises
+    let hits = 0, j = R.length;
+    for (let i = 0; i < L.length; i++) { const b = need - L[i]; while (j > 0 && R[j - 1] >= b) j--; hits += R.length - j; }
     return hits / 2 ** n;
 }
 export const TESTS = Object.freeze(["sign", "signflip"]);

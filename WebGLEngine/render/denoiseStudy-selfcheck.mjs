@@ -799,10 +799,11 @@ console.log("\n14g. ROUND 62: ROUND 61's ARRANGEMENT ON A TEST SET TWICE ITS SIZ
         T1.seeds.slice(0, 12).every((x, i) => x === 59000 + i && T1.families[i] === "R") && T1.seeds.slice(12).every((x, i) => x === 60000 + i && T1.families[12 + i] === "C") &&
         T1.seeds.every((x) => !earlier.has(x) && D.isDatasetSeed(x)) && ROUND_FRAMEGEN_LARGE.c1Min === 22 && 22 / 24 === 11 / 12 &&
         ["image", "test", "arrangement", "c1Of", "c2Prior"].every((k) => ROUND_FRAMEGEN_LARGE[k] === ROUND_FRAMEGEN_DISPLAY[k]) && RESULTS_FRAMEGEN_LARGE === "render/denoise-results-framegen-large.json");
-    // 24 is the largest set the exact test enumerates: signFlipUpper takes 24 effects and refuses 25
-    let refused25 = null; try { signFlipUpper(Array(25).fill(1)); } catch (e) { refused25 = e.message; }
-    ok("  ...and 24 is the largest set section 28's exact sign-flip test enumerates: 24 all-positive effects give 2^-24, 25 are refused",
-        signFlipUpper(Array(24).fill(1)) === 2 ** -24 && /sign-flip test over 25 effects/.test(refused25 || ""));
+    // 24 is the largest set the exact test enumerates one assignment at a time; section 197 (round 89, 48 scenes) took it to 48 by meet in the
+    // middle -- the same exact p (render/denoiseStats-selfcheck.mjs holds the two to each other). This row read "25 are refused" until then.
+    let refused49 = null; try { signFlipUpper(Array(49).fill(1)); } catch (e) { refused49 = e.message; }
+    ok("  ...and section 28's exact sign-flip test takes up to 48 effects: 24 all-positive give 2^-24, 25 give 2^-25, 49 are refused",
+        signFlipUpper(Array(24).fill(1)) === 2 ** -24 && signFlipUpper(Array(25).fill(1)) === 2 ** -25 && /sign-flip test over 49 effects/.test(refused49 || ""));
     let threw = null; try { runFrameGenStudy({ splits: ROUND_FRAMEGEN_LARGE.splits, arrangement: "lightFreeDisplay", net, image: 4, sppIn: 1, sppRef: 1 }); } catch (e) { threw = e.message; }
     ok("!! on the REAL split without harvest it is refused at its first scene", /seed 59000 is a dataset seed/.test(threw || ""), threw);
     // the miniature: c1Min reaches verdict() and the config -- three scenes, C1 at 3, so a candidate that loses one to its noisy frame fires C1 by that count
