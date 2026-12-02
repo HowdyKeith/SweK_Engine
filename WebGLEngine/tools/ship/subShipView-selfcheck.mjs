@@ -149,7 +149,7 @@ await section(async () => {
 console.log("7. AT NIGHT (?lights=1: the ships' searchlights and the blasts' light)");
 await section(async () => {
     const p2 = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 }), e2 = []; p2.on("pageerror", (e) => e2.push(e.message)); p2.on("console", (m) => { if (/GL_INVALID|Shader Error|WebGLProgram/.test(m.text())) e2.push(m.text().slice(0, 160)); });
-    await p2.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=freighter&helm=zigzag&seed=2&escort=corvette&lights=1&pause=1`);
+    await p2.goto(`http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html?cls=freighter&helm=zigzag&seed=2&escort=corvette&sub=raider&lights=1&pause=1`);   // the raider named (2026-12-02): with an escort and no sub the page now plays the attacker, whose duel here has no blast to light
     await p2.waitForFunction(() => window.__subShip && window.__subShip.frames > 2, null, { timeout: 120000 });
     const r = await p2.evaluate(() => {
         const h = window.__subShip, gl = h.renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, lum = (px, i) => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
