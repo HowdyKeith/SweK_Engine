@@ -50,3 +50,39 @@ the animal.
 `node tools/ship/takeFlyLifeSetsFresh.mjs run [--jobs N]` -> `brain/flyLifeSetsFreshRound.jsonl` (32 jobs of about 4
 minutes, plus the tie and the recheck; prints no score), committed byte for byte before
 `node tools/ship/takeFlyLifeSetsFresh.mjs read`. The verdict will be section 7, "The result".
+
+## 7. The result
+Run at commit ba6e96549: 37 jobs, 31.5 minutes on four cores. `brain/flyLifeSetsFreshRound.jsonl` (37 records, sha256
+a90b385860953b1ff3193b590da6bdd32d00690eaeff27411c34e50c52c27ec7) was committed unread at de0a39a35 and read once.
+**The checks hold**: the many-lives file as committed and passing its round's checks; 4 flies on 8 fresh sets once
+each, their committed weights, an own home in [0, 1] for every life; the tie lives the many-lives round's committed own
+homes to the bit; HOMEP the same flown twice.
+
+| | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 |
+|---|---|---|---|---|---|---|---|---|
+| mean own home | 0.6156 | 0.6223 | 0.6111 | 0.6053 | 0.5948 | 0.6093 | 0.6066 | 0.6191 |
+| sd over lives | 0.2760 | 0.2820 | 0.2965 | 0.2882 | 0.2964 | 0.2887 | 0.2876 | 0.2881 |
+
+F 1.094 (df 7, 9,592), p 0.364; permutation p 0.360. **CANNOT BE TOLD**: the eight fresh sets' means vary no more than
+1,200 lives' sampling allows. The between-set sd is 0.0026 (against a sampling se of a set's mean of about 0.0083); each
+fly alone gives F 1.06 to 1.10.
+
+**Described (their gap was seen, so they are not in the test)**: the same 4 flies' own homes on the many-lives sets --
+**SET_1 0.6285, above all 8 fresh sets (z +2.16); SET_2 0.5855, below all 8 (z -3.01)**. Were the ten sets exchangeable,
+the chance that these two would be the highest and the lowest of the ten is 2 in 90, about 1 in 45; that SET_2 alone sits
+this far from the fresh sets is about 1 in 400 (z -3.01, two-sided).
+
+**Against the expectations**: THE SETS VARY (25) -- they did not. Every fresh set's sd within 0.20 to 0.35 (80) -- all
+eight are (0.276 to 0.297). SET_2's mean the lowest of the ten (30) -- it is.
+
+**What it means.** Life sets of 1,200 built the way the rounds build them do not differ in difficulty for these flies by
+more than their sampling: between-set sd 0.0026, F 1.09. The many-lives round's two sets are its extremes -- SET_1 the
+easiest of ten, SET_2 the hardest -- and that pair is what the which-lives round's gap and the many-lives round's
+disagreement between sets came from. They were looked at because they disagreed, so their being extreme is no surprise
+once chosen; nothing found in the life sets' making explains it, and nothing found here says it is more than chance.
+**The two-sets rule stands**: sets drawn alike are samples of one population here, and a gain told on two of them is
+told on two samples. The corrected tally's gain on many lives stays CANNOT BE TOLD, on a pair of sets that happened to
+straddle it. Nothing here is of the animal.
+
+**Next** (backlog `fly-gain-fresh-pair`): the corrected tally's gain (C26) on two more fresh sets of 1,200, registered,
+with the which-lives round's finding (the gain falls with own home) written into the reading as a described adjustment.

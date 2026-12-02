@@ -11,6 +11,7 @@
 //   3  THE ARITHMETIC           the F and its p (two groups: the pooled t squared and its p), the permutation p against a reference written here
 //   4  THE RECORDS              a many-lives file and records made here, a spread planted and not; what is told and what is not; the broken sets refused
 //   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score
+//   6  THE VERDICT              the committed records as read in the note's section 7; three lives flown again to the bit
 // SABOTAGE LOG (2026-12-02) -- byte-safe runner, this gate alone, rows red: F1 the fresh sets on SET_2's lives 2 | F2 own home in the class scene 1 | F3 draw 2 1 | F4 the within df n - 1 2 |
 //   F5 the F's p with its dfs swapped 3 | F6 the permutation p without its one 2 | F7 the word on either test 1 | F8 a life's own home one fly's 1 | F9 the tie not compared 1 | F10 the
 //   recheck not compared 1 | F11 the weights unchecked 1 | F12 the command's tie on SET_2 1 | F13 a fresh life flown before the verdict 2 | F14 an expectation moved 1 | F15 SET_2 placed
@@ -140,8 +141,26 @@ section(() => {
     const reads = [...pre.matchAll(/path\.join\(ENG, (LF\.\w+)\)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN TWO LIVES AND READS NO SCORE (its one read of the many-lives file is the hash), and starts no process", parts.length === 2 && calls.length === 1 && /, TWO$/.test(calls[0]) &&
         reads.length === 1 && reads[0][1] === "LF.MANY" && pre.slice(reads[0].index, reads[0].index + 40).includes(")).sha256") && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const post = [...(parts[1] || "").matchAll(/LF\.flyOwn\(([^)]*\)[^)]*)\)/g)].map((m) => m[1]);
+    ok("!! after the verdict marker, exactly the re-flight: HOMEP on F1's first two lives and H16BYC on F8's first", J(post) === J(['"HOMEP", 1, F, LF.FRESH[0].slice(0, 2)', '"H16BYC", 8, F, LF.FRESH[7].slice(0, 1)']), J(post));
 });
 
 // === THE VERDICT (brain/FLY_LIFE_SETS_FRESH_WIP.md section 7): the only flights of the round's lives and reads of its scores are below this line
+console.log("\n6. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = LF.fileOf(fs.readFileSync(path.join(ENG, LF.RESULTS))), MF = LF.fileOf(fs.readFileSync(path.join(ENG, LF.MANY)));
+    ok("!! the round's file is the one committed unread and read once: 37 records", RF.sha256 === "a90b385860953b1ff3193b590da6bdd32d00690eaeff27411c34e50c52c27ec7" && RF.lines.length === 37, RF.sha256.slice(0, 16));
+    const AF = PG.fileOf(fs.readFileSync(path.join(ENG, A.RESULTS))), R = LF.reading(RF.lines, ALL, MF, PG.checkRecords(MF.lines, ALL, AF)), LL = LF.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["", "the fresh sets (a life's own home, the 4 flies' mean): F1 0.6156 (sd 0.2760), F2 0.6223 (sd 0.2820), F3 0.6111 (sd 0.2965), F4 0.6053 (sd 0.2882), F5 0.5948 (sd 0.2964), F6 0.6093 (sd 0.2887), F7 0.6066 (sd 0.2876), F8 0.6191 (sd 0.2881)", "F 1.094 (df 7, 9592), p 3.637e-1; permutation p 3.600e-1; between-set sd 0.0026", "each fly alone: HOMEP F 1.06 p 3.863e-1, COURSE64 F 1.08 p 3.728e-1, HOME16 F 1.10 p 3.583e-1, H16BYC F 1.08 p 3.728e-1", "SET_1 and SET_2 among them (described): SET_1 0.6285, above all 8, z 2.16; SET_2 0.5855, below all 8, z -3.01", "-> CANNOT BE TOLD"];
+    ok("!! THE READING IS THE NOTE'S: the fresh sets CANNOT BE TOLD apart (F 1.094, both p about 0.36); SET_1 above all 8, SET_2 below all 8", J(LL.slice(1)) === J(want) && R.word === 1 && R.place[0].rank === 9 && R.place[1].rank === 1,
+        J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_LIFE_SETS_FRESH_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the word, where the many-lives sets fall, the two-sets rule standing", /## 7\. The result/.test(note) && note.includes("sha256 a90b385860953b1ff3193b590da6bdd32d00690eaeff27411c34e50c52c27ec7") &&
+        /\*\*CANNOT BE TOLD\*\*: the eight fresh sets' means vary no more than 1,200 lives' sampling allows/.test(note) && /\*\*SET_1 0\.6285, above all 8 fresh sets \(z \+2\.16\); SET_2 0\.5855, below all 8 \(z -3\.01\)\*\*/.test(note) && /\*\*The two-sets rule stands\*\*/.test(note));
+    const a = LF.flyOwn("HOMEP", 1, F, LF.FRESH[0].slice(0, 2)), b = LF.flyOwn("H16BYC", 8, F, LF.FRESH[7].slice(0, 1)), ra = RF.lines.find((r) => r.kind === "own" && r.arm === "HOMEP" && r.set === 1), rb = RF.lines.find((r) => r.kind === "own" && r.arm === "H16BYC" && r.set === 8);
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP's first two lives of F1 and H16BYC's first of F8 are the committed own homes", J(a.own) === J(ra.own.slice(0, 2)) && J(b.own) === J(rb.own.slice(0, 1)) && a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash, J([a.own, ra.own.slice(0, 2), b.own, rb.own.slice(0, 1)]));
+});
+
 console.log(`\nflyLifeSetsFresh-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
