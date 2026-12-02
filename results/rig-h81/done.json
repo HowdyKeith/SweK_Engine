@@ -1,0 +1,16 @@
+{
+ "id": "rig-h81",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 17496.848,
+ "files": [
+  "peerjob.log",
+  "rig-out/H81-fly.log",
+  "rig-out/H81-search.log",
+  "rig-out/H81.zip"
+ ],
+ "skipped": [],
+ "finished": "2026-12-02T12:13:40.072Z",
+ "note": ""
+}
