@@ -39,6 +39,11 @@ console.log("3. THE LIST");
     const must = [[2301, 2332], [2401, 2432], [2501, 2548], [2601, 2632], [2701, 2748], [2801, 2816], [2901, 2948], [3001, 3016], [3101, 3148], [3201, 3216], [3301, 3348], [1301, 1316], [1401, 1432]];
     ok("!! FLOWN HOLDS EVERY RANGE THE CHECKS KEPT, IN ORDER, EACH [first, last]", must.every(([a, b]) => SC.FLOWN.some(([x, y]) => x === a && y === b)) && SC.FLOWN.every(([a, b], i) => a <= b && (i === 0 || a > SC.FLOWN[i - 1][1])));
 }
+console.log("4. THE LEDGER");
+{
+    const L = SC.ledger(HERE), fake = SC.ledger(HERE, [[2011010, 2011012]]);
+    ok("!! THE SEED LEDGER: every study's ranges, in order, none overlapping another's or a flown range; a flown range laid over one is reported", L.rows.length > 20 && L.rows.some((r) => r.file === "takeSubShipMate.mjs" && r.first === 2041001 && r.last === 2041032) && L.rows.every((r, i) => i === 0 || r.first >= L.rows[i - 1].first) && L.overlaps.length === 0 && fake.overlaps.some(([a, b]) => a.file === "takeSubShipPair.mjs" && b.file === "FLOWN"), `${L.rows.length} ranges, ${L.overlaps.length} overlaps`);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
@@ -49,3 +54,4 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the study's own file read as another's.
 // THE SUB TRAINER'S SEEDS IGNORED was GREEN: every one of them is also in FLOWN, so the row's seed was caught either way. The row now asks with an empty flown
 // list, where only that clause catches it; red.
+// SABOTAGE LOG (2026-12-02, the ledger): 1 mutant, RED: the ledger blind to flown ranges.

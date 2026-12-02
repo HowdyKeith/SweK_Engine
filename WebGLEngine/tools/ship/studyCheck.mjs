@@ -6,10 +6,14 @@
 //                                      exploration and training flew (FLOWN), and of the sub trainer's seeds: { others, clash, hit, ok }
 //   onceGuardFirst(src, firstCall)     a second reading refused: the program, from its main block, exits when its reading is there, BEFORE its first call to firstCall
 // A new training or exploration range goes into FLOWN here, once, for every study after it.
+//
+//   node tools/ship/studyCheck.mjs      THE SEED LEDGER (2026-12-02): every study's seed ranges in tools/ship, in order, and any two that overlap each other or a
+//                                       flown range -- what a new study's seeds must stay clear of, in one list. Exits 1 if any overlap.
 // Pure but for reading the study files.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as T from "../../brain/subShipTrainer.mjs";
 
 /** Every seed range [first, last] the arena's gates, exploration and training have flown (the union of the lists the studies' checks kept, 2026-11-29 .. 2026-12-02). */
@@ -32,4 +36,16 @@ export function seedsClear(here, prefix, seeds, flown = FLOWN) {
 export function onceGuardFirst(src, firstCall) {
     const main = src.slice(src.indexOf("import.meta.url === pathToFileURL")), guard = main.search(/if \(fs\.existsSync\(READING\)\) \{[^\n]*process\.exit\(1\)/), first = main.indexOf(firstCall);
     return guard >= 0 && first > guard;
+}
+/** The seed ledger: every study's ranges in `here`, sorted, and the overlaps -- between two studies, or with a flown range. */
+export function ledger(here, flown = FLOWN) {
+    const seen = new Set(), rows = otherRanges(here, "\u0000").filter(([f, a, n]) => { const k = `${f} ${a} ${n}`; if (seen.has(k)) return false; seen.add(k); return true; }).map(([file, first, n]) => ({ file, first, last: first + n - 1 })).sort((a, b) => a.first - b.first || a.file.localeCompare(b.file)), overlaps = [];
+    for (let i = 0; i < rows.length; i++) { for (let j = i + 1; j < rows.length && rows[j].first <= rows[i].last; j++) if (rows[j].file !== rows[i].file) overlaps.push([rows[i], rows[j]]); for (const [a, b] of flown) if (rows[i].first <= b && a <= rows[i].last) overlaps.push([rows[i], { file: "FLOWN", first: a, last: b }]); }
+    return { rows, overlaps };
+}
+if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
+    const here = path.dirname(fileURLToPath(import.meta.url)), L = ledger(here);
+    console.log(`[studyCheck] the seed ledger: ${L.rows.length} ranges in tools/ship`); for (const r of L.rows) console.log(`  ${String(r.first).padStart(8)}-${String(r.last).padEnd(8)} ${r.file}`);
+    if (L.overlaps.length) { console.log(`OVERLAPS (${L.overlaps.length}):`); for (const [a, b] of L.overlaps) console.log(`  ${a.file} ${a.first}-${a.last}  and  ${b.file} ${b.first}-${b.last}`); }
+    else console.log("no overlaps: every study's seeds are its own, and none is a flown seed"); process.exit(L.overlaps.length ? 1 : 0);
 }
