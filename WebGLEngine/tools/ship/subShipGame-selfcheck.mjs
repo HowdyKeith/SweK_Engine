@@ -274,3 +274,5 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the daily challenge without the attacker hunt;
 //   - the pair tutorial's mate step always done;
 //   - the attacker hunt against the knuckling sub.
+// SABOTAGE LOG (2026-12-02, section 6): 5 mutants, all RED -- the daily never with a mate; the daily's mate on any mission; the daily's mate not set up; what
+// changed never kept; what changed ignoring the date kept. (And the convoy default the raider again, RED in tools/ship/subShipView-selfcheck.mjs section 8.)
