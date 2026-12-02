@@ -333,6 +333,9 @@ export const RECORDED = Object.freeze({
         // v4936 -- ARRIVED through the publish merge of the seven open branches: series B's FOLLOW-UP 13 and 14 commands (brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly line's two topology bakers, run once to write the brain modules' topology and named by those modules' headers as where it came from. RECORDED by name, a rise said as one; glbConformance, takeTankDropout and tankFlyCxBench left the census in the same merge and stay listed (a departure is never asserted on).
         "tools/ship/subReconcileStudy.mjs",
         "tools/ship/subNoiseStudy.mjs",
+        // 2026-12-02 (v4937) -- ARRIVED through the publish merge: series B's FOLLOW-UP 15 command (tools/ship/subSwitchStudy.mjs; brain/SUB_FIELD_NAV_WIP.md),
+        // run as the command its registration names and called by nothing but its own gate, as FOLLOW-UP 13 and 14 above.
+        "tools/ship/subSwitchStudy.mjs",
         "tools/bakeCompassRingTopology.mjs",
         "tools/bakeGfVisualTopology.mjs",
     ]),
@@ -719,6 +722,9 @@ export const RECORDED = Object.freeze({
         // read and named by those modules' headers as where it came from -- a mention, not a wire, in all four.
         "tools/ship/subReconcileStudy.mjs",
         "tools/ship/subNoiseStudy.mjs",
+        // 2026-12-02 (v4937) -- ARRIVED through the publish merge: series B's FOLLOW-UP 15 command (tools/ship/subSwitchStudy.mjs; brain/SUB_FIELD_NAV_WIP.md),
+        // run as the command its registration names and called by nothing but its own gate, as FOLLOW-UP 13 and 14 above.
+        "tools/ship/subSwitchStudy.mjs",
         "tools/bakeCompassRingTopology.mjs",
         "tools/bakeGfVisualTopology.mjs",
         // (2026-11-22: brain/lc4Topology.mjs and brain/lplc2Topology.mjs were admitted here ahead of their consumer; brain/evadeReflex.mjs now imports them, so they left.)

@@ -54,7 +54,9 @@ export const GATES = Object.freeze([
     }),
     Object.freeze({
         gate: "repo-not-attached",
-        mark: /not enabled for this session\. use add_repo|use add_repo/i,
+        // 2026-12-02 (v4937): the proxy reworded this refusal to "GitHub access to this repository is not enabled for this session. If this session has an add_repo
+        // tool ... use it to request access" -- the same gate, and "use add_repo" no longer appears verbatim; the new wording is added beside the old, which is kept.
+        mark: /not enabled for this session\. use add_repo|use add_repo|github access to this repository is not enabled for this session/i,
         who: "THIS SESSION -- the only one of the three it holds itself",
         remedy: "add_repo, one repository at a time",
     }),
