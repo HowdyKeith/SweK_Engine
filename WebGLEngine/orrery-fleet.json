@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "b23ecad4f73ef67c539164464dfaca4b005d02bf",
+ "head": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e",
  "bodies": {
   "box3d": [
    {
@@ -385,7 +385,7 @@
    },
    {
     "path": "sub-aquarium.html",
-    "bytes": 62796,
+    "bytes": 63541,
     "sha": "97f2dbf624aed7e439df4ea0e2fcf9ec7814d9e2"
    },
    {
@@ -497,8 +497,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 923986,
-    "sha": "7b266878900247690349d6f6223751f4f210e279"
+    "bytes": 924928,
+    "sha": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -619,8 +619,8 @@
    },
    {
     "path": "brain/flyLatticeCalibration-selfcheck.mjs",
-    "bytes": 39352,
-    "sha": "b10eaadeb214b1de883153fe545aad08d066db5e"
+    "bytes": 40526,
+    "sha": "9bb34130d5defd4735812b64fb21c91d8f9b6a03"
    },
    {
     "path": "brain/flySteering-selfcheck.mjs",
@@ -649,8 +649,8 @@
    },
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
-    "bytes": 207104,
-    "sha": "79a7c7f63e3926e5b4effa96cab355c29c094cf5"
+    "bytes": 207779,
+    "sha": "4f7f99083ce293939c6f4e34f74a05f7f85d9b9a"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -775,7 +775,7 @@
    {
     "path": "tools/ship/takeLplc2Population.mjs",
     "bytes": 175664,
-    "sha": "79a7c7f63e3926e5b4effa96cab355c29c094cf5"
+    "sha": "01c5643c1e7fa56a463fdb15667773c4959fc802"
    }
   ],
   "mikktspace": [
@@ -959,7 +959,7 @@
    },
    {
     "path": "battleship3d.html",
-    "bytes": 58614,
+    "bytes": 64849,
     "sha": "68016415e357803e8eeda977d9f13a8dfa531336"
    },
    {
@@ -1138,8 +1138,13 @@
     "sha": "e42a281a36cd5d4c329b3eba073186d2bc029fb2"
    },
    {
+    "path": "lights-three.html",
+    "bytes": 9275,
+    "sha": "ffb037a6d52cdfeed08ea1165f571b55bdac05fc"
+   },
+   {
     "path": "main.js",
-    "bytes": 3836320,
+    "bytes": 3834469,
     "sha": "3fb2accad757b32a0e0d8a97fe3c8e8ba282aa32"
    },
    {
@@ -1204,8 +1209,8 @@
    },
    {
     "path": "render/subAquarium3d-selfcheck.mjs",
-    "bytes": 25349,
-    "sha": "bbd504b618d435ef660a584ebb995bb02848a4ec"
+    "bytes": 26422,
+    "sha": "9bb34130d5defd4735812b64fb21c91d8f9b6a03"
    },
    {
     "path": "render/subAquarium3dDark-selfcheck.mjs",
@@ -1224,8 +1229,8 @@
    },
    {
     "path": "render/subModels3d-selfcheck.mjs",
-    "bytes": 36604,
-    "sha": "d30824314ae8427fd8c6c151131efb933dc57a3e"
+    "bytes": 36619,
+    "sha": "8a4562cde1446ad90d51923517bebb96b088640d"
    },
    {
     "path": "render/subModels3d.mjs",
@@ -1264,8 +1269,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 923986,
-    "sha": "7b266878900247690349d6f6223751f4f210e279"
+    "bytes": 924928,
+    "sha": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e"
    },
    {
     "path": "shipavatar.html",
@@ -1304,8 +1309,13 @@
    },
    {
     "path": "sub-aquarium.html",
-    "bytes": 62796,
+    "bytes": 63541,
     "sha": "97f2dbf624aed7e439df4ea0e2fcf9ec7814d9e2"
+   },
+   {
+    "path": "sub-vs-ship3d.html",
+    "bytes": 89066,
+    "sha": "22bf45365f9d099cacaa7af426c628f30547f2ce"
    },
    {
     "path": "svg-forge.html",
@@ -1386,6 +1396,11 @@
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
     "bytes": 21726,
     "sha": "ced0bd6d468c8e072539b5315470ac842da18c0c"
+   },
+   {
+    "path": "tools/ship/shipHulls3d-selfcheck.mjs",
+    "bytes": 5437,
+    "sha": "c19a3a7f0ff76bd2a8422b8ce490214b700415af"
    },
    {
     "path": "tools/ship/spaceBattleshipModels-selfcheck.mjs",
