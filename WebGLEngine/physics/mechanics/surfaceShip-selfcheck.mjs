@@ -72,6 +72,19 @@ console.log("4. THE TORPEDO");
     ok("!! A TORPEDO RUN UNDER THE BOW FUSES ON THE BOW (a long hull is hit along its length, not only amidships)", t.status === "hit" && ev && ev.distance < 3, ev ? `at ${ev.distance.toFixed(2)} m` : t.status);
 }
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): the constants and helpers the duel reads, each named by a row that holds it to the header.
+{
+    const J = JSON.stringify;
+    ok("targetDepthOf: 70% of the draft (KEEL_FRACTION) but never shallower than BELOW_CEILING (0.5 m) under the torpedo's 3 m ceiling -- the freighter 5.6 m, the corvette and destroyer 3.5 m",
+        SH.KEEL_FRACTION === 0.7 && SH.BELOW_CEILING === 0.5 && Math.abs(SH.targetDepthOf("freighter") - 5.6) < 1e-12 && SH.targetDepthOf("corvette") === Tp.TORPEDO.minDepth + 0.5 && SH.targetDepthOf("destroyer") === 3.5,
+        J(["freighter", "corvette", "destroyer"].map(SH.targetDepthOf)));
+    const s = SH.createShip({ cls: "corvette", pos: [10, -20], heading: 0.3, speed: 4 }), pl = SH.platformOf(s);
+    ok("platformOf: the ship as a sound source -- its screws SCREW_DEPTH (3 m) down under its position, its heading and speed", SH.SCREW_DEPTH === 3 && J(pl.pos) === J([10, -20, -3]) && pl.heading === 0.3 && pl.speed === s.speed);
+    ok("MIN_TURN_SPEED: a ship with way off still turns as at 0.6 m/s, never on the spot", SH.MIN_TURN_SPEED === 0.6 && SH.turnRateOf("corvette", 0) === 0.6 / 60 && SH.turnRateOf("corvette", 5) === 5 / 60);
+    const L = SH.reportLines();
+    ok("reportLines: one line per class, each its length, draft, speed, turn radius, hit points and how much louder than a boat", L.length === Object.keys(SH.SHIP_CLASSES).length &&
+        L.some((l) => /^\[surfaceShip\] corvette: 80 m, draft 3\.6 m .* 5\.2 m\/s .* turn radius 60 m, 220 hp, 14 dB louder than a boat$/.test(l)), L[1]);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

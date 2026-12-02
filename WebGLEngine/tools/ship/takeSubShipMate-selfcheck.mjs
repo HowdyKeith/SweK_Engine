@@ -42,6 +42,11 @@ console.log("3. THE RULES");
 
 console.log("4. THE ONCE");
 { ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(fs.readFileSync(path.join(HERE, "takeSubShipMate.mjs"), "utf8"), "pairOf(")); }
+// 2026-12-02 (definitionGates, the v4937 publish merge): this study's exports, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("ATTACKER_RECORD is brain/subShipAttacker.json, the trained attacker's committed record, and it is there", path.basename(S.ATTACKER_RECORD) === "subShipAttacker.json" && path.basename(path.dirname(S.ATTACKER_RECORD)) === "brain" && fs.existsSync(S.ATTACKER_RECORD));
+}
 done();
 
 // SABOTAGE LOG (2026-12-02, before any pair): 7 mutants, all RED at first:

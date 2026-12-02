@@ -282,5 +282,16 @@ console.log("\n10. PART 48: THE CORRECTED CALIBRATION (indices as given)");
     ok("!! the committed Part 48 run, if there is one, holds no FAFB value and credits Zhao et al. 2025", !has48 || (() => { const t = fs.readFileSync(f48, "utf8"); return !/"columns"|"dir"/.test(t) && /Zhao et al\. 2025/.test(t) && /Part 48/.test(t); })(), has48 ? "present" : "not run yet");
 }
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): mapPoint and cellAngles named by rows that hold them.
+{
+    const I = C.SYMMETRIES.find((h) => J(h.m) === J([[1, 0], [0, 1]])), q = C.mapPoint({ g: G_TRUE, t: T_TRUE }, [2, 3]), r = C.applyG(G_TRUE, [2, 3]);
+    ok("!! mapPoint(T, p): the symmetry g applied to p, then the shift t", holds(() => J(q) === J([r[0] + T_TRUE[0], r[1] + T_TRUE[1]]) && J(C.mapPoint({ g: I, t: [0, 0] }, [2, 3])) === J([2, 3])), J(q));
+    const side = { asGiven: true, T: { g: I, t: [0, 0] } }, a = C.cellAngles(MAP, side, [2, 3], false), d = C.directionAt(MAP, [2, 3]), want = C.toAngles(d.dir, false);
+    const out = C.cellAngles(MAP, side, [-8.6, 0], false);
+    ok("!! cellAngles: a cell's direction on the map, through its side's mapping, as azimuth and elevation -- inside, its degrees a column; outside, the nearest column and how far", holds(() =>
+        a.inside && a.az === want.az && a.el === want.el && a.degPerCol === d.degPerCol && out.inside === false && J(out.nearest) === J([-8, 0]) && near(out.dist, 0.6, 1e-12) &&
+        C.cellAngles(MAP, side, [2, 3], true).az === C.toAngles(d.dir, true).az), J([a.az, a.el]));
+}
+
 console.log(`\nflyLatticeCalibration-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 process.exit(fails ? 1 : 0);

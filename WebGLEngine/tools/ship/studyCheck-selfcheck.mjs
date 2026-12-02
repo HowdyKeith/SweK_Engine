@@ -55,6 +55,16 @@ console.log("5. THE RULE AND THE FRAME (2026-12-02)");
     const good = run('ok("a", true);'), bad = run('ok("a", true); ok("b", false, "why");');
     ok("!! THE FRAME: all PASS exits 0; one FAIL row exits 1 and says so", good.status === 0 && /ALL PASS/.test(good.stdout) && bad.status === 1 && /  FAIL  b   why/.test(bad.stdout) && /1 FAILED/.test(bad.stdout), `${good.status} ${bad.status}`);
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports named by rows that hold them.
+{
+    const J = JSON.stringify;
+    const dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "otherranges-"));
+    fs.writeFileSync(path.join(dir, "takeA.mjs"), "const s = pairs(123456, 10);\n"); fs.writeFileSync(path.join(dir, "takeA-selfcheck.mjs"), "pairs(111111, 3)\n");
+    fs.writeFileSync(path.join(dir, "takeB.mjs"), "const s = pairs(234567, 5); const t = pairs(12, 3);\n"); fs.writeFileSync(path.join(dir, "studyCheckX.mjs"), "pairs(999999, 9)\n");
+    const r1 = SC.otherRanges(dir, "takeA"), r2 = SC.otherRanges(dir, ["takeA.", "takeA-"]);
+    fs.rmSync(dir, { recursive: true, force: true });
+    ok("otherRanges: every other study's pairs(first, n) with a 6+ digit first, its own files (a prefix or a list of them) and studyCheck's left out", J(r1) === J([["takeB.mjs", 234567, 5]]) && J(r2) === J([["takeB.mjs", 234567, 5]]), J([r1, r2]));
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

@@ -61,6 +61,13 @@ console.log("4. THE WARY SUB (the knuckle from 0.07 rad: against the hedgehog)")
     const freighter = fly(EV.makeWary, "steady", 1).map((r) => r.winner === "sub").filter(Boolean).length;
     ok("!! AND STILL SINKS A SHIP THAT DOES NOT PING (a steady corvette: no pings, no knuckle) as often as the hand tactician does", freighter === fly((t) => t, "steady", 1).filter((r) => r.winner === "sub").length, `${freighter} of 8`);
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    const P = EV.EVASION_DEFAULTS, L = EV.reportLines();
+    ok("reportLines: one line, EVASION_DEFAULTS' numbers -- a ping in 10 s, 0.25 rad overhead, 20 s to 15-45 m, 90 deg off at 4.5 m/s", L.length === 1 &&
+        L[0] === `[subChargeEvasion] with a ping heard in ${P.pingMemory} s and the ship ${P.overhead} rad or more overhead: for ${P.evadeTime} s to the far end of ${P.depthMin}-${P.depthMax} m, beam-on (90 deg off its bearing) at ${P.sprint} m/s, holding fire`, L[0]);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

@@ -55,6 +55,11 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace6.mjs"), "utf8");
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairA("));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): this study's exports, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("FIGHT_NAMES: the ship alone and as an escorted convoy, the co-training's two fights", J(S.FIGHT_NAMES) === J(["alone", "escort"]));
+}
 done();
 
 

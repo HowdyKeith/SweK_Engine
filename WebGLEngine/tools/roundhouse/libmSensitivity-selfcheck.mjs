@@ -13,7 +13,7 @@
 // v2905 -- THE CENSUS'S OWN CAVEAT, MEASURED.
 
 import { sensitivityLines, SENSITIVITY_REGISTRATION, nextUp, ulpRel,
-         significantDigits, conditioningClass, FLOOR_DIGITS } from "./libmSensitivity.mjs";
+         significantDigits, conditioningClass, FLOOR_DIGITS, libmSensitivitySweep } from "./libmSensitivity.mjs";
 import { sensitivitySweepBudgeted } from "./sensitivitySweep.mjs";
 import { DEVICE_NAMES } from "./devices.mjs";
 
@@ -213,6 +213,12 @@ console.log("\n*** SURVIVING SIGNIFICANT DIGITS: THE MEASUREMENT THAT REPLACED A
         L.SLOW_DEVICES.join(", "));
 }
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): libmSensitivitySweep, the sweep sensitivityOne.mjs runs one device of, named by a row that calls it cheaply.
+{
+    const none = await libmSensitivitySweep({ modes: {}, skip: [] }), dev = DEVICE_NAMES[0], declined = await libmSensitivitySweep({ modes: { [dev]: ["x"] }, skip: [dev] });
+    ok("libmSensitivitySweep: an empty table gives no rows and no failures; a device in the skip list is declined BEFORE it is built (named in skipped, no row)",
+        none.rows.length === 0 && none.determinismFailures === 0 && none.skipped.length === 0 && declined.rows.length === 0 && JSON.stringify(declined.skipped) === JSON.stringify([dev]), JSON.stringify(declined.skipped));
+}
 console.log();
 if (fails) { console.log("libmSensitivity-selfcheck: " + fails + " FAILURES"); process.exit(1); }
 console.log("libmSensitivity-selfcheck: all checks pass");

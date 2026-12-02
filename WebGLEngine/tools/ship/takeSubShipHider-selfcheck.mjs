@@ -50,6 +50,11 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipHider.mjs"), "utf8");
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairOf("));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): this study's exports, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    { const a = S.fight(1981001, [0]), p = S.pairOf(1981001, 0); ok("fight(seed, stations): one duel against the freighter screened at those stations -- sunk and lost each 0 or 1, and pairOf's one-corvette side is it", [0, 1].includes(a.sunk) && [0, 1].includes(a.lost) && p.one === a.sunk && p.oneLost === a.lost, J(a)); }
+}
 done();
 
 // SABOTAGE LOG (2026-11-30, before any pair): 6 mutants, all RED at first:

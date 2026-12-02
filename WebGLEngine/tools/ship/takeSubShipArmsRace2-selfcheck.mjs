@@ -63,6 +63,12 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace2.mjs"), "utf8"); const firstCall = "pairA(";
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): this study's exports, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("A_CLASSES: fight A is flown on the corvette and the destroyer, each a part of the reading", J(S.A_CLASSES) === J(["corvette", "destroyer"]));
+    ok("B_HELMS: fight B is flown against the hunter and the hedgehog helms, each a part", J(S.B_HELMS) === J(["hunter", "hedgehog"]));
+}
 done();
 
 // SABOTAGE LOG (2026-11-29, before any pair): 5 mutants. ALL 5 RED -- fight C on the training seeds, A's two arms the same sub, B's screen sailing one escort, credited

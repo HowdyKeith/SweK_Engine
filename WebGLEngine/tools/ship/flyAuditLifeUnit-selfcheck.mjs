@@ -206,5 +206,10 @@ section(() => {
         /\| `fly-audit-life-unit` \|[^\n]*DONE 2026-12-01 \(section 9\): 3 OF 11 SURVIVE/.test(back) && /\| `fly-life-unit-mean` \|[^\n]*OPEN 2026-12-01/.test(back));
 });
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): FILE_PATHS and roundF named by rows that hold them.
+ok("FILE_PATHS is every committed file the readings rest on, once each, and loadFiles reads exactly those", new Set(E.FILE_PATHS).size === E.FILE_PATHS.length && E.FILE_PATHS.includes(N.RESULTS) &&
+    J(Object.keys(ALL).sort()) === J([...E.FILE_PATHS].sort()), E.FILE_PATHS.length + " paths");
+ok("roundF(mod, ALL) hands a round each of its own FILES as loaded, under the round's own keys", (() => { const r = E.roundF(N, ALL); return J(Object.keys(r)) === J(Object.keys(N.FILES)) && Object.entries(N.FILES).every(([k, p]) => r[k] === ALL[p]); })());
+
 console.log(`\nflyAuditLifeUnit-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

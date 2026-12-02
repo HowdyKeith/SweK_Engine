@@ -170,5 +170,9 @@ section(() => {
         /\| `fly-lives-carry` \|[^\n]*DONE 2026-11-29[^\n]*THE LIVES RULE IS WRITTEN/.test(back) && /\| `fly-audit-life-unit` \|[^\n]*OPEN 2026-11-29/.test(back));
 });
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): named by rows that hold them.
+ok("parseArgs is the scene-tally round's command words: run (with --jobs N), read, and nothing else", J(E.parseArgs(["run"])) === J(TS.parseArgs(["run"])) && J(E.parseArgs(["read"])) === J({ cmd: "read" }) &&
+    J(E.parseArgs(["run", "--jobs", "2"])) === J(TS.parseArgs(["run", "--jobs", "2"])) && E.parseArgs(["bogus"]) === null && E.parseArgs([]) === null);
+
 console.log(`\nflyLivesCarry-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

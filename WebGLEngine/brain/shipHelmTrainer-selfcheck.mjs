@@ -74,6 +74,12 @@ console.log("5. THE RECORD (brain/shipHelmTrained.json)");
         ok("!! ITS THETA IS IN BOUNDS AND ITS HELD-OUT READING IS WHAT holdout() RECOMPUTES (the same duels, the same numbers)", T.THETA_NAMES.every((k) => rec.theta[k] >= T.HUNTER_THETA[k][0] && rec.theta[k] <= T.HUNTER_THETA[k][1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && (Number.isNaN(h.lead.z) ? rec.holdout.lead.z === null : Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9)   /* NaN (JSON null) when the trained theta IS the default: no difference to spread */, `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, lead z ${h.lead.z.toFixed(2)}`);
     }
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("CLASSES and SUBS: the hunter is trained against the corvette and the destroyer, each against the plain and the knuckling sub", J(T.CLASSES) === J(["corvette", "destroyer"]) && J(T.SUBS) === J(["plain", "knuckle"]));
+    ok("...and evaluate's defaults are them: one seed by default equals one seed with CLASSES and SUBS given", J(T.evaluate(T.DEFAULT_THETA, [101], { seconds: 60 })) === J(T.evaluate(T.DEFAULT_THETA, [101], { classes: T.CLASSES, subs: T.SUBS, seconds: 60 })));
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

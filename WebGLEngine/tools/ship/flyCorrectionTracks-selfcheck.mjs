@@ -146,5 +146,9 @@ section(() => {
         /\| `fly-correction-tracks` \|[^\n]*DONE 2026-11-28[^\n]*K BETTER \(48 of 48\)[^\n]*the question is not closed/.test(back));
 });
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): named by rows that hold them.
+ok("parseArgs is the scene-tally round's command words: run (with --jobs N), read, and nothing else", J(E.parseArgs(["run"])) === J(TS.parseArgs(["run"])) && J(E.parseArgs(["read"])) === J({ cmd: "read" }) &&
+    J(E.parseArgs(["run", "--jobs", "2"])) === J(TS.parseArgs(["run", "--jobs", "2"])) && E.parseArgs(["bogus"]) === null && E.parseArgs([]) === null);
+
 console.log(`\nflyCorrectionTracks-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

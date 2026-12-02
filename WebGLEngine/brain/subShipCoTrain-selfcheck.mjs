@@ -125,6 +125,36 @@ console.log("5. THE RECORDS");
     }
     }
 }
+console.log("6. THE EXPORTS THE GAME AND THE STUDIES READ (2026-12-02, definitionGates at the v4937 publish merge: each named by a row that holds it)");
+{
+    const J = JSON.stringify, inB = (v, [lo, hi]) => v >= lo && v <= hi, ab = (v) => v.map(Math.abs);
+    const e = C.ESCORT(5), sc = C.SCREEN(5), pr = C.PAIR(5);
+    ok("ESCORT(seed): the freighter zigzagging with one hedgehog corvette escorting", e.cls === "freighter" && e.helm === "zigzag" && e.escort && e.escort.cls === "corvette" && e.escort.helm === "hedgehog");
+    ok("SCREEN(seed): the freighter with a screen of hedgehog corvettes at D.ESCORT_SCREEN's stations, each throwing the K-gun", sc.cls === "freighter" && sc.escorts.length === D.ESCORT_SCREEN.length &&
+        sc.escorts.every((x, i) => x.cls === "corvette" && x.helm === "hedgehog" && x.opts.kgun === true && J(ab(x.station)) === J(ab(D.ESCORT_SCREEN[i]))), J(sc.escorts.map((x) => x.station)));
+    ok("PAIR(seed): a hedgehog corvette and its mate at PAIR_MATE_STATION (250 astern, 250 abeam) with the K-gun", pr.cls === "corvette" && pr.helm === "hedgehog" && pr.escorts.length === 1 &&
+        J(pr.escorts[0].station) === J(C.PAIR_MATE_STATION) && J(C.PAIR_MATE_STATION) === J([-250, 250]) && pr.escorts[0].opts.kgun === true);
+    ok("mateOf: a mate's station and ship numbers clamped into MATE_BOUNDS (a missing number takes SHIP_DEFAULT's)", J(C.mateOf({ ahead: 9999, abeam: -5 })) === J({ station: [400, 50], opts: C.SHIP_DEFAULT }) &&
+        J(C.mateOf(C.MATE_DEFAULT).station) === J(C.PAIR_MATE_STATION));
+    ok("MATE_NAMES are MATE_BOUNDS' keys (the station's two, then the ship's six); MATE_DEFAULT sits inside them; MATE_BOUNDS_WIDE holds MATE_BOUNDS", J(C.MATE_NAMES) === J(Object.keys(C.MATE_BOUNDS)) &&
+        J(C.MATE_NAMES.slice(0, 2)) === J(["ahead", "abeam"]) && C.MATE_NAMES.every((k) => inB(C.MATE_DEFAULT[k], C.MATE_BOUNDS[k])) &&
+        C.MATE_NAMES.every((k) => C.MATE_BOUNDS_WIDE[k][0] <= C.MATE_BOUNDS[k][0] && C.MATE_BOUNDS_WIDE[k][1] >= C.MATE_BOUNDS[k][1]));
+    ok("KG_NAMES are KG_BOUNDS' keys: the K-gun's window, how far along and its base", J(C.KG_NAMES) === J(["kgWindow", "kgAlong", "kgBase"]) && J(C.KG_NAMES) === J(Object.keys(C.KG_BOUNDS)));
+    const rec = JSON.parse(fs.readFileSync(path.join(here, "shipHedgehogTrained.json"), "utf8"));
+    ok("HEDGEHOG_TRAINED is brain/shipHedgehogTrained.json's theta, every number inside SHIP_BOUNDS", J(C.HEDGEHOG_TRAINED) === J(rec.theta) && C.SHIP_NAMES.every((k) => inB(C.HEDGEHOG_TRAINED[k], C.SHIP_BOUNDS[k])));
+    ok("the attacker's registration: ATTACK_WEIGHT 1 (damage counted once beside the score), ATTACK_ITERATIONS 60", C.ATTACK_WEIGHT === 1 && C.ATTACK_ITERATIONS === 60);
+    ok("the convoy co-training's seeds: CONVOY_TRAIN 16 (3601-3616) and CONVOY_HOLDOUT 48 (3701-3748), apart from each other and from the attacker's; its CONVOY_FIGHTS the escort and the screen",
+        C.CONVOY_TRAIN.length === 16 && C.CONVOY_TRAIN[0] === 3601 && C.CONVOY_HOLDOUT.length === 48 && C.CONVOY_HOLDOUT[0] === 3701 && !C.CONVOY_TRAIN.some((x) => C.CONVOY_HOLDOUT.includes(x)) &&
+        ![...C.CONVOY_TRAIN, ...C.CONVOY_HOLDOUT].some((x) => C.ATTACK_TRAIN.includes(x) || C.ATTACK_HOLDOUT.includes(x)) && J(C.CONVOY_FIGHTS) === J(["escort", "screen"]));
+    const mk = () => makeSub(TRAINED_THETA), da = C.duelOf(mk, C.HEDGEHOG_TRAINED, "alone", 2801), de = C.duelOf(mk, C.HEDGEHOG_TRAINED, "escort", 2801), ships = { h: C.HEDGEHOG_TRAINED };
+    ok("attackFitness is the mean over both fights of the sub's score plus ATTACK_WEIGHT x the damage it dealt (one seed, one ship, recomputed from duelOf)",
+        Math.abs(C.attackFitness(TRAINED_THETA, [2801], ships) - (da.sub + C.ATTACK_WEIGHT * da.dealt + de.sub + C.ATTACK_WEIGHT * de.dealt) / 2) < 1e-12);
+    const r = C.subRecord(TRAINED_THETA, [2801], ships);
+    ok("subRecord: the mean score and damage over both fights, the hurt and sunk counts, n", r.n === 2 && Math.abs(r.score - (da.sub + de.sub) / 2) < 1e-12 && Math.abs(r.dealt - (da.dealt + de.dealt) / 2) < 1e-12 &&
+        r.hurt === (da.dealt > 0) + (de.dealt > 0) && r.sunk === (da.subSunk ? 1 : 0) + (de.subSunk ? 1 : 0), J(r));
+    ok("mateFitness: the ship's mean score in the pair fight with the mate mateOf makes", C.mateFitness(C.MATE_DEFAULT, [2801], { t: mk }, C.HEDGEHOG_TRAINED) === C.duelOf(mk, C.HEDGEHOG_TRAINED, "pair", 2801, { mate: C.mateOf(C.MATE_DEFAULT) }).ship);
+}
+
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

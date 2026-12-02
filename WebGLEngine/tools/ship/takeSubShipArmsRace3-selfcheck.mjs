@@ -58,6 +58,12 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace3.mjs"), "utf8"); const firstCall = "pairA(";
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): this study's exports, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("CO_RECORD is brain/subShipCoTrained.json, the first co-training's committed record, and it is there", path.basename(S.CO_RECORD) === "subShipCoTrained.json" && path.basename(path.dirname(S.CO_RECORD)) === "brain" && fs.existsSync(S.CO_RECORD));
+    ok("FIGHT_NAMES: the ship alone and as an escorted convoy, the co-training's two fights", J(S.FIGHT_NAMES) === J(["alone", "escort"]));
+}
 done();
 
 // SABOTAGE LOG (2026-11-29, before any pair): 7 mutants. 6 RED at first:

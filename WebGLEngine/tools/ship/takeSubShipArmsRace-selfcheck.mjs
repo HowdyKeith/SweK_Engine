@@ -56,6 +56,12 @@ console.log("4. THE ONCE");
     const firstCall = "pairA(";
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): this study's exports, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("A_CLASSES: fight A is flown on the corvette and the destroyer, each a part of the reading", J(S.A_CLASSES) === J(["corvette", "destroyer"]));
+    ok("B_ESCORTS: fight B's escort is a corvette or a destroyer, each a part", J(S.B_ESCORTS) === J(["corvette", "destroyer"]));
+}
 done();
 
 // SABOTAGE LOG (2026-11-29, before any pair): 6 mutants. 5 RED at first -- fight B's seeds overlapping fight A's, a seed range on the exploration's 401-464, credited without the

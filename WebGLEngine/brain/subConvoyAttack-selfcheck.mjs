@@ -74,6 +74,13 @@ console.log("5. EACH PINGER (pingers \"each\": the screen raider)");
     const dmg = (mk) => [1, 2, 3, 4, 5, 6, 7, 8].reduce((a, s0) => a + (400 - D.duel({ tactics: mk(), pilot: AS.pilot() }, scr(s0)).shipHp), 0) / 8, a0 = dmg(CA.makeRaider), a1 = dmg(CA.makeScreenRaider);
     ok("!! AGAINST A SCREEN OF TWO HUNTING CORVETTES (seeds 1-8) THE SCREEN RAIDER DOES MORE THAN TWICE THE RAIDER'S DAMAGE TO THE FREIGHTER", a1 > 2 * a0 && a1 > 50, `${a0.toFixed(0)} -> ${a1.toFixed(0)} hp a duel`);
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    const P = CA.CONVOY_DEFAULTS, L = CA.reportLines();
+    ok("CONVOY_DEFAULTS: the pinger's bearing kept 30 s, a contact within 0.15 rad of it the escort's, the last pinger only (each: every escort's, spread 0.3)", J(P) === J({ pingMemory: 30, sameBearing: 0.15, pingers: "last", pingerSpread: 0.3 }));
+    ok("reportLines: one line, CONVOY_DEFAULTS' numbers", L.length === 1 && L[0].includes(`kept ${P.pingMemory} s`) && L[0].includes(`within ${P.sameBearing} rad`) && L[0].startsWith("[subConvoyAttack] "), L[0]);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

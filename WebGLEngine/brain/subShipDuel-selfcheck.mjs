@@ -14,6 +14,7 @@
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import * as D from "./subShipDuel.mjs";
+import * as BD from "./subDuel.mjs";
 import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as TA from "./subTactics.mjs";
 import * as AS from "./autopilotSub.mjs";
@@ -125,6 +126,18 @@ console.log("7. THE STEPPER (createDuel: what a page that plays it live steps)")
     const sc = D.scenario(5, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } }), trA = [], trB = [];
     const a = D.duel(side(), sc, { trace: trA }), d = D.createDuel(side(), sc, { trace: trB }); let n = 0, ticks = []; while (d.step()) { n++; if (n === 100) ticks.push(d.tick, d.events.length, d.sub.alive); } const b = d.result();
     ok("!! STEPPED BY HAND, THE DUEL IS duel()'S: the same result, events and trace; done once over; live state readable mid-duel (tick 100, the events so far)", JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(trA) === JSON.stringify(trB) && d.done && d.step() === false && ticks[0] === 100 && ticks[2] === true, `${b.ticks} ticks, ${b.events.length} events`);
+}
+// 2026-12-02 (definitionGates, the v4937 publish merge): "the same contract, the same four torpedoes and 10-second reload" as the boat duel, held to it, and the ids and the
+// escort's station named by rows.
+{
+    const J = JSON.stringify;
+    ok("THE BOAT DUEL'S CONTRACT: LOOK_EVERY, AMMO (4), RELOAD_TICKS (10 s), the sub's SUB_HP and the KILL_BONUS and SPEED_BONUS are brain/subDuel.mjs's own",
+        D.LOOK_EVERY === BD.LOOK_EVERY && D.AMMO === BD.AMMO && D.AMMO === 4 && D.RELOAD_TICKS === BD.RELOAD_TICKS && Math.abs(D.RELOAD_TICKS * D.DT - 10) < 1e-9 && D.SUB_HP === BD.HP &&
+        D.KILL_BONUS === BD.KILL_BONUS && D.SPEED_BONUS === BD.SPEED_BONUS);
+    ok("SHIP_ID: the sub is 1 and the target ship 2, as the boat duel's second boat; an escort is SHIP_ID + 1", D.SHIP_ID === 2);
+    const e = D.scenario(5, { cls: "freighter", helm: "zigzag", escort: { cls: "corvette", helm: "hedgehog" } }).escort;
+    ok("ESCORT_STATION: an escort with no station keeps 150 m ahead and 150 m abeam, on the sub's side", J(D.ESCORT_STATION) === J([150, 150]) && J(e.station.map(Math.abs)) === J(D.ESCORT_STATION), J(e.station));
+    ok("duelModel: the boat duel's sub model, built once and shared", BD.duelModel() === BD.duelModel() && typeof BD.duelModel() === "object");
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

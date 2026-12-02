@@ -160,5 +160,10 @@ section(() => {
         /\| `fly-life-sets` \|[^\n]*DONE 2026-11-28[^\n]*THE TWO-SETS RULE IS WRITTEN/.test(back));
 });
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): named by rows that hold them.
+ok("parseArgs is the scene-tally round's command words: run (with --jobs N), read, and nothing else", J(E.parseArgs(["run"])) === J(TS.parseArgs(["run"])) && J(E.parseArgs(["read"])) === J({ cmd: "read" }) &&
+    J(E.parseArgs(["run", "--jobs", "2"])) === J(TS.parseArgs(["run", "--jobs", "2"])) && E.parseArgs(["bogus"]) === null && E.parseArgs([]) === null);
+ok("SCENE_TALLY_SHA256 is the scene-tally file's committed hash, the one the corrected tally's rounds check", E.SCENE_TALLY_SHA256 === G.SCENE_TALLY_SHA256 && /^[0-9a-f]{64}$/.test(E.SCENE_TALLY_SHA256));
+
 console.log(`\nflyLifeSets-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

@@ -1087,5 +1087,12 @@ console.log("\n37. PART 108: THE CELLS' VARIATION REMOVED");
         /P\.sameFrames\(q\.population, where\.positions\[i\]\.arm\)/.test(blk) && /q\.counted === own\.L\.positions\[i\]\.counted/.test(blk) && /if \(!\(sameR && sameL\)\) \{ console\.log\("\[takeLplc2Population\] READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \}/.test(blk)
         && /own = \{ R: JSON\.parse\(fs\.readFileSync\(RIGHT86, "utf8"\)\), L: JSON\.parse\(fs\.readFileSync\(LEFT91, "utf8"\)\) \}, where/.test(blk) && /mp\[sd\] = P\.quantile\(th, 0\.5\); m\[sd\] = P\.quantile\(th0, 0\.5\);/.test(blk) && /P\.readMedianCells108\(mp\.R, mp\.L, m\.R, m\.L\)/.test(blk));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): peakTable named by a row that holds it.
+{
+    const fp = { t: [-0.03, -0.02, -0.01], L: [1, 0, 0], C: [0, 1, 0], R: [0, 0, 0] }, g = { steps: 4, step: 0.5, ache: [1, 1] }, T = P.peakTable([fp, fp], g);
+    ok("!! peakTable: for each parts set, the peak time at every (wL, wC) on the grid -- (steps + 1) rows of steps + 1, each peakOfWeights(parts, i x step, j x step).t", () =>
+        T.length === 2 && T[0].length === 5 && T[0].every((row) => row.length === 5) && T[0].every((row, i) => row.every((v, j) => v === P.peakOfWeights(fp, i * 0.5, j * 0.5).t)) && T[0][4][0] === -0.03 && T[0][0][4] === -0.02);
+}
+
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

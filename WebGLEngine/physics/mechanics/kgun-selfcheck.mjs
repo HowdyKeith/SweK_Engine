@@ -73,6 +73,12 @@ console.log("3. THE HELM");
     const first = h3({ t: 0, self: self(0), echoes: [abeam], contacts: [] });
     ok("!! A BOAT ABEAM ON THE FIRST FIX IS NOT THROWN AT (no velocity yet); the boat at y = -60, to starboard, gets a starboard throw", !first.kgun && KG.starboardOf(0)[1] === -1, JSON.stringify(first.kgun || null));
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    const L = KG.reportLines();
+    ok("reportLines: one line, KGUN's numbers -- 60 m abeam, 8 throws, 8 s apart", L.length === 1 && L[0] === "[kgun] a depth charge thrown 60 m abeam, to either side; 8 throws, 8 s apart", L[0]);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

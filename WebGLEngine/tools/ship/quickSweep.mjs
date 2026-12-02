@@ -426,7 +426,14 @@ export const RECORD_HANDOVERS = Object.freeze([
         decidedBy: "Keith",
         evidence: "Keith's answer \"Hand over to 142c0d\" to the record-owner question on 2026-11-22. boxId() reads linux-x64-4c-16gb-142c0d at v4933 (the round's first verdict printed 'the record belongs to " +
                   "linux-x64-4c-16gb-46f962 and this box is linux-x64-4c-16gb-142c0d'); the shared record named 46f962, captured 2026-11-20T18:27:08Z. The untracked sweep-timings.local.json and its ledger are deleted at the handover, " +
-                  "as at v4818, v4838, v4850, v4877, v4880, v4897, v4912, v4913 and v4932; the tracked per-box record stays. 46f962 held the record from v4932 to v4933." }),
+                  "as at v4818, v4838, v4850, v4877, v4880, v4897, v4912, v4913 and v4932; the tracked per-box record stays. 46f962 held the record from v4932 to v4933." }),    // v4937 -- TO 46f962 AGAIN: the container restarted on 2026-12-02 onto the 2.30GHz host, and the publish merge of five branches brought 78 gates no shared record
+    // had read (recordDrift's sweep timings and closings); their alone readings would have gone to sweep-timings.local.json, which the rig's clone does not read.
+    Object.freeze({ at: "v4937", from: "linux-x64-4c-16gb-142c0d", to: "linux-x64-4c-16gb-46f962",
+        decidedBy: "Keith",
+        evidence: "Keith's answer \"Hand it over\" to the record-owner question on 2026-12-02. boxId() reads linux-x64-4c-16gb-46f962 (Xeon @ 2.30GHz) after the container restart of " +
+                  "2026-12-02 (the merge's quick sweep printed 'the record belongs to linux-x64-4c-16gb-142c0d and this box is linux-x64-4c-16gb-46f962'); the shared record named 142c0d, captured " +
+                  "2026-11-30T14:32:53Z. The untracked sweep-timings.local.json is deleted at the handover, as at v4818 and every row since; the tracked per-box record stays. 142c0d held the " +
+                  "record from v4933 to v4937." }),
 ]);
 
 /** The box that may write a record whose `host` reads `host`, after following every handover. */

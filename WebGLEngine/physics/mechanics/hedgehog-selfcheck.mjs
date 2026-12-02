@@ -36,6 +36,13 @@ console.log("2. THE BOMBS");
     const spent = HH.stepBomb(hit.bomb, [0, 0, -30], { dt });
     ok("!! A SPENT BOMB STAYS SPENT (no second hit), and one with no boat stops on the bottom", !spent.hit && spent.bomb === hit.bomb && run(b0, null, 40).bomb.pos[2] === -40);
 }
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    const P = HH.HEDGEHOG, L = HH.reportLines();
+    ok("reportLines: one line, HEDGEHOG's numbers -- 24 bombs, rings of 7 and 15 m, 200 m ahead, 7 m/s, 4 m contact, 100 hp, 4 salvos 30 s apart", L.length === 1 &&
+        L[0] === "[hedgehog] 24 bombs in rings of 7 and 15 m, 200 m ahead; sinking 7 m/s (30 m in 4.3 s); contact within 4 m: 100 hp; 4 salvos, 30 s apart" && P.bombs === 24 && P.salvos === 4, L[0]);
+}
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

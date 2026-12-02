@@ -13,6 +13,11 @@
 "use strict";
 import * as SH from "../physics/mechanics/surfaceShip.mjs";
 import * as H from "./shipHelm.mjs";
+import * as KG from "../physics/mechanics/kgun.mjs";
+import * as HH from "../physics/mechanics/hedgehog.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -93,6 +98,15 @@ console.log("4. STATION-KEEPING (the convoy's escort)");
     ok("!! FAR OFF IT STEERS FOR THE POINT, faster than the guide; ON STATION (20 m ahead of the point) it takes the guide's heading, a little slower", Math.abs(far.speed - Math.min(5, 1.8 + H.STATION_GAIN * 212.13)) < 0.01 && near(on.heading, 0.4) && on.speed < 1.8 && on.speed > 1.2, `far ${far.speed.toFixed(2)} m/s, on station ${on.heading.toFixed(3)} rad ${on.speed.toFixed(2)} m/s`);
     const hS = H.makeHelm("hunter", { base: 0, station: st }), idle = hS({ t: 0, self: { ...hs(0), x: 0, y: 0 }, contacts: [], echoes: [], guide: g0 }), hZ = H.makeHelm("hunter", { base: 0 }), zig = hZ({ t: 0, self: hs(0), contacts: [], echoes: [], guide: g0 });
     ok("!! A HUNTER GIVEN A STATION AND A GUIDE KEEPS STATION WHEN IT HAS NOTHING TO HUNT (still pinging); without a station it zigzags as before", near(idle.heading, far.heading) && idle.ping === true && near(zig.heading, 0.6), `${idle.heading.toFixed(3)} / ${zig.heading.toFixed(3)}`);
+}
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
+{
+    const J = JSON.stringify;
+    ok("HELM_DEFAULTS: the K-gun off by default, thrown KGUN_RANGE (60 m, physics/mechanics/kgun.mjs's KGUN.range) abeam; the hedgehog lands HEDGEHOG_RANGE (HEDGEHOG.range) ahead",
+        H.HELM_DEFAULTS.kgun === false && H.HELM_DEFAULTS.kgRange === H.KGUN_RANGE && H.KGUN_RANGE === KG.KGUN.range && H.HEDGEHOG_RANGE === HH.HEDGEHOG.range);
+    const P2 = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "subShipCoTrained2.json"), "utf8")).pairs;
+    ok("HEDGEHOG_CREDITED: the second co-training's round-4 ship, number for number (the page's hard ship)", J(Object.keys(H.HEDGEHOG_CREDITED)) === J(Object.keys(P2[4].ship).filter((k) => k in H.HEDGEHOG_CREDITED)) &&
+        Object.keys(H.HEDGEHOG_CREDITED).every((k) => H.HEDGEHOG_CREDITED[k] === P2[4].ship[k]) && Object.keys(H.HEDGEHOG_CREDITED).length === 6);
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
