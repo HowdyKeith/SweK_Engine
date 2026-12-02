@@ -999,8 +999,13 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // unknownSignature held. Read off the gate's own census.
     // 2026-12-01 -- +1 gate, brain/flyLatticeCalibration-selfcheck.mjs (the fly's Part 46, committed at fffa29bc3 after the census above was read): it defines ok() once and names first, so usesOk,
     // definesOk and nameFirst each rose by 1; distinctDefinitions, condFirst and unknownSignature held. Left unrecorded for a day: that round's pre-filter never reached this gate; found by running it. Read off the gate.
-    gates: 2703, usesOk: 2672, definesOk: 2667, importsOk: 0,
-    distinctDefinitions: 55, nameFirst: 2554, condFirst: 99, unknownSignature: 19,
+    // 2026-12-02 -- +56 gates, the publish merge (v4937) of code-review, epic-cori, the denoiser's rounds 87-89, series B's follow-up 15 and the fly rounds:
+    // usesOk +56, definesOk +40, nameFirst +40; unknownSignature 19 -> 35, and the 16 are named: epic-cori's sub-vs-ship study gates (takeSubShipArmsRace
+    // 1-6, Attacker, ConvoyAttacker, ConvoySub, Hider, Kgun, Mate, Pair, PoolShip, Round6Ship, ScreenRaid) take ok from tools/ship/studyCheck.mjs's
+    // checker() by destructuring (`const { ok, done } = SC.checker(...)`), a spelling signatureOf does not read; checker's ok is name-first. That branch
+    // never re-took this census, so it arrived red. distinctDefinitions and condFirst held. Read off the gate's own census over the merged tree.
+    gates: 2759, usesOk: 2728, definesOk: 2707, importsOk: 0,
+    distinctDefinitions: 55, nameFirst: 2594, condFirst: 99, unknownSignature: 35,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

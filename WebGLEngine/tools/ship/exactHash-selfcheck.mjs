@@ -329,7 +329,7 @@ console.log("\n5e. the five single-implementation sites, recorded rather than re
     });
     for (const r of rows)
         console.log(`     ${r.rel.padEnd(32)} ${r.missing ? "*** NOT ON DISK ***" : r.sites + " site(s)   " + (r.glsl ? "GLSL" : "----") + " " + (r.wgsl ? "WGSL" : "----")}`);
-    REPORT.table("the five sites the record names, and which language each carries the idiom in",
+    REPORT.table("the six sites the record names, and which language each carries the idiom in",
                  ["path", "on disk", "live sin-hash sites", "GLSL", "WGSL"],
                  rows.map((r) => [r.rel, !r.missing, r.sites, !!r.glsl, !!r.wgsl]),
                  "sites counted on non-comment lines; a missing file is a row rather than a throw");
@@ -338,8 +338,10 @@ console.log("\n5e. the five single-implementation sites, recorded rather than re
        rows.filter((r) => r.missing).map((r) => r.rel).join(", ") ||
        `${rows.length} paths, all present. A record naming a file that is gone would otherwise take this gate ` +
        "down with a throw rather than a verdict");
-    ok("!! *** not one of the five carries the idiom in TWO languages -- there is no second half to disagree ***",
-       rows.length === 5 && rows.every((r) => !r.missing && !(r.wgsl && r.glsl)),
+    // 2026-12-02 (v4937 publish merge): five -> six, gl-timer-check.html (epic-cori's WebGL2 timer check) -- its sin-hash is a LOAD whose value nothing reads,
+    // GLSL only. Named in render/exactHash.mjs's continuous list; the rule this row holds (no site in two languages) is unchanged.
+    ok("!! *** not one of the six carries the idiom in TWO languages -- there is no second half to disagree ***",
+       rows.length === 6 && rows.every((r) => !r.missing && !(r.wgsl && r.glsl)),
        "nebula-device.html was the only one that did, and 5d fixes it. A shader-only site has no CPU twin and " +
        "one compiler, so the divergence this census exists for cannot arise; what it carries is that sin is " +
        "implementation-defined ACROSS DEVICES, which is a cost and not a defect");

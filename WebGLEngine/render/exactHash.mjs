@@ -173,6 +173,7 @@ export const SHADER_SINHASH_V4578 = Object.freeze({
         "atmosphere/AtmosphereSystem.js",   // vertical jitter on a lightning streak, through a smoothstep
         "demos_code/ant_colony.js",         // a heading nudge on the tie-break branch only
         "demos_code/slime_mold.js",         // the same nudge, the same branch
+        "gl-timer-check.html",              // 2026-12-02: a LOAD, not a picture -- n steps of the hash a pixel accumulated so no compiler drops the loop; the timer check reads its cost, never its value
         "render/CloudVolume.js",            // a dithered ray start, averaged over up to 48 march steps
         "render/voxelrenderer.js",          // h1/h2/h3 surface tint and a +/-4% per-voxel colour jitter
     ]),
