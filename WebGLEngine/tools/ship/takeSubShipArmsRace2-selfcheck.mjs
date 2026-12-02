@@ -25,9 +25,7 @@ import { makeTrainedSub } from "../../brain/subShipTrainedSub.mjs";
 import { FIGHTS } from "../../brain/subShipTrainer.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipArmsRace2-selfcheck -- the second study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipArmsRace2-selfcheck -- the second study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -52,8 +50,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const a = [{ cls: "corvette", knuckle: 0, wary: 1 }, { cls: "corvette", knuckle: 1, wary: 1 }, { cls: "destroyer", knuckle: 0, wary: 1 }, { cls: "destroyer", knuckle: 1, wary: 0 }];
     const b = [{ helm: "hunter", one: 200, two: 100 }, { helm: "hunter", one: 150, two: 50 }, { helm: "hedgehog", one: 80, two: 0 }, { helm: "hedgehog", one: 60, two: 20 }];
     const c = FIGHTS.flatMap((f, k) => [{ fight: f.name, raider: 0.1 * k, trained: 0.1 * k + 0.2 }, { fight: f.name, raider: 0.5, trained: 0.6 }]), d = [{ raider: 40, screen: 180 }, { raider: 10, screen: 100 }];
@@ -66,8 +63,7 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace2.mjs"), "utf8"); const firstCall = "pairA(";
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-11-29, before any pair): 5 mutants. ALL 5 RED -- fight C on the training seeds, A's two arms the same sub, B's screen sailing one escort, credited
 // without the no-part-trails clause, C's lead reversed.

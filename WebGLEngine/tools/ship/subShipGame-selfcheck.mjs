@@ -348,3 +348,6 @@ process.exit(fails === 0 ? 0 : 1);
 // the dialogs once the note was long. THE TOUCH BUTTONS UNDER THE NOTE and THE NOTE OVER THE DIALOGS (each one guard off) were GREEN: each is one of two guards
 // that both keep the note off what you press (where it sits, and what draws on top), so either alone changes nothing a player sees. Section 8 now asks the outcome
 // -- every button topmost at its own centre with the note up -- and with BOTH guards off, each is red (2 red, 1 red).
+// SABOTAGE (2026-12-02, section 9): 8 mutants, all RED -- take over from the beginning (no fast-forward); take over still playing the recording; take over
+// without the recorded keys; no take-over button; the scores not grouped (two rows red); the scores sorted by score, not mission; the mate's fix silent; the cue
+// with no mate (the section throws). The take-over row scrubs to 60 s: the recorded game ends near 120 s, and a game already over has nothing to take over.

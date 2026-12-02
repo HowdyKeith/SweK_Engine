@@ -39,6 +39,21 @@ export function onceGuardFirst(src, firstCall) {
     return guard >= 0 && first > guard;
 }
 /** The seed ledger: every study's ranges in `here`, sorted, and the overlaps -- between two studies, or with a flown range. */
+/** THE STANDARD RULE (2026-12-02), the same four cases in every study's check: credited at a pooled z of 2 and no part at -2; not at 1.99; not with a part at -2;
+ *  credited with a part at -1.99. `credited(pooled, parts)` is the study's own; a part reads as {z, mean, se, n}. */
+export function ruleHolds(credited) {
+    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 }), cases = [[z(2), [z(0), z(5)], true], [z(1.99), [z(3), z(3)], false], [z(4), [z(5), z(-2)], false], [z(4), [z(5), z(-1.99)], true]];
+    const got = cases.map(([p, parts]) => !!credited(p, parts));
+    return { ok: got.every((g, i) => g === cases[i][2]), detail: `got ${JSON.stringify(got)}, want [true,false,false,true]` };
+}
+/** A study check's frame: its PASS/FAIL rows and its ending (exit 1 on any FAIL). */
+export function checker(title) {
+    let fails = 0; console.log(title + "\n");
+    const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
+    const done = () => { console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`); process.exit(fails === 0 ? 0 : 1); };
+    return { ok, done };
+}
+
 export function ledger(here, flown = FLOWN) {
     const seen = new Set(), rows = otherRanges(here, "\u0000").filter(([f, a, n]) => { const k = `${f} ${a} ${n}`; if (seen.has(k)) return false; seen.add(k); return true; }).map(([file, first, n]) => ({ file, first, last: first + n - 1 })).sort((a, b) => a.first - b.first || a.file.localeCompare(b.file)), overlaps = [];
     for (let i = 0; i < rows.length; i++) { for (let j = i + 1; j < rows.length && rows[j].first <= rows[i].last; j++) if (rows[j].file !== rows[i].file) overlaps.push([rows[i], rows[j]]); for (const [a, b] of flown) if (rows[i].first <= b && a <= rows[i].last) overlaps.push([rows[i], { file: "FLOWN", first: a, last: b }]); }

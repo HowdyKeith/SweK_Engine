@@ -18,9 +18,7 @@ import * as C from "../../brain/subShipCoTrain.mjs";
 import * as HELM from "../../brain/shipHelm.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipMate-selfcheck -- the trained-mate study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipMate-selfcheck -- the trained-mate study, before any pair");
 
 console.log("1. THE SEEDS");
 { const sc = SC.seedsClear(HERE, "takeSubShipMate", S.SEEDS); ok("!! 32 SEEDS, CLEAR OF EVERY OTHER STUDY'S AND EVERY FLOWN RANGE", S.SEEDS.length === 32 && new Set(S.SEEDS).size === 32 && sc.ok, sc.detail); }
@@ -37,16 +35,14 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE z AT 2 OR MORE AND NO SUB AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE z AT 2 OR MORE AND NO SUB AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const rows = ["a", "b"].flatMap((k) => [{ sub: k, def: 0, trained: 0.5 }, { sub: k, def: 1, trained: 1.1 }]), r = S.readingOf(rows);
     ok("!! THE READING'S ARITHMETIC: trained less default, by sub", Math.abs(r.pooled.mean - 0.3) < 1e-12 && Object.keys(r.parts).length === 2 && r.reasons.length === 1);
 }
 
 console.log("4. THE ONCE");
 { ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(fs.readFileSync(path.join(HERE, "takeSubShipMate.mjs"), "utf8"), "pairOf(")); }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-12-02, before any pair): 7 mutants, all RED at first:
 //   - exploration seeds;

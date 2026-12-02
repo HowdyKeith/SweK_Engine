@@ -17,9 +17,7 @@ import * as S from "./takeSubShipArmsRace.mjs";
 import * as SC from "./studyCheck.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipArmsRace-selfcheck -- the study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipArmsRace-selfcheck -- the study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -44,8 +42,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3), z(3)]) && !S.credited(z(4), [z(5), z(-2)]) && S.credited(z(4), [z(5), z(-1.99)]));
+    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const a = [{ cls: "corvette", hunter: 0, hedgehog: 1 }, { cls: "corvette", hunter: 0, hedgehog: 1.2 }, { cls: "destroyer", hunter: 0.5, hedgehog: 1 }, { cls: "destroyer", hunter: 0, hedgehog: 0.7 }];
     const b = [{ cls: "corvette", plain: { damage: 0 }, raider: { damage: 100 } }, { cls: "corvette", plain: { damage: 50 }, raider: { damage: 200 } }, { cls: "destroyer", plain: { damage: 0 }, raider: { damage: 120 } }, { cls: "destroyer", plain: { damage: 10 }, raider: { damage: 90 } }];
     const c = [{ plain: { damage: 100, lost: true }, raider: { damage: 50, lost: true } }, { plain: { damage: 0, lost: false }, raider: { damage: 0, lost: true } }];
@@ -59,8 +56,7 @@ console.log("4. THE ONCE");
     const firstCall = "pairA(";
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-11-29, before any pair): 6 mutants. 5 RED at first -- fight B's seeds overlapping fight A's, a seed range on the exploration's 401-464, credited without the
 // no-part-trails clause, B's lead reversed, the once-guard moved after the flying; the A pair's arms on TWO SCENARIOS (the hedgehog flying its own) was GREEN -- now red by

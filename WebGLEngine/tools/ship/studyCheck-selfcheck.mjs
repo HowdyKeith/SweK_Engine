@@ -9,6 +9,7 @@
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as SC from "./studyCheck.mjs";
@@ -43,6 +44,16 @@ console.log("4. THE LEDGER");
 {
     const L = SC.ledger(HERE), fake = SC.ledger(HERE, [[2011010, 2011012]]);
     ok("!! THE SEED LEDGER: every study's ranges, in order, none overlapping another's or a flown range; a flown range laid over one is reported", L.rows.length > 20 && L.rows.some((r) => r.file === "takeSubShipMate.mjs" && r.first === 2041001 && r.last === 2041032) && L.rows.every((r, i) => i === 0 || r.first >= L.rows[i - 1].first) && L.overlaps.length === 0 && fake.overlaps.some(([a, b]) => a.file === "takeSubShipPair.mjs" && b.file === "FLOWN"), `${L.rows.length} ranges, ${L.overlaps.length} overlaps`);
+}
+console.log("5. THE RULE AND THE FRAME (2026-12-02)");
+{
+    const right = (p, parts) => p.z >= 2 && parts.every((q) => q.z > -2), wrong = [["no part clause", (p) => p.z >= 2], ["the z at 1.99 credited", (p, parts) => p.z >= 1.99 && parts.every((q) => q.z > -2)],
+        ["a part at -2 allowed", (p, parts) => p.z >= 2 && parts.every((q) => q.z >= -2)], ["a part at -1.99 refused", (p, parts) => p.z >= 2 && parts.every((q) => q.z > -1.99)], ["never credited", () => false]];
+    const caught = wrong.filter(([, f]) => SC.ruleHolds(f).ok).map(([n]) => n);
+    ok("!! THE STANDARD RULE: the right rule holds; each of five wrong ones is caught", SC.ruleHolds(right).ok && caught.length === 0, caught.join(", ") || "");
+    const run = (rows) => spawnSync(process.execPath, ["--input-type=module", "-e", `import * as SC from ${JSON.stringify(new URL("./studyCheck.mjs", import.meta.url).href)}; const { ok, done } = SC.checker("t"); ${rows} done();`], { encoding: "utf8" });
+    const good = run('ok("a", true);'), bad = run('ok("a", true); ok("b", false, "why");');
+    ok("!! THE FRAME: all PASS exits 0; one FAIL row exits 1 and says so", good.status === 0 && /ALL PASS/.test(good.stdout) && bad.status === 1 && /  FAIL  b   why/.test(bad.stdout) && /1 FAILED/.test(bad.stdout), `${good.status} ${bad.status}`);
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

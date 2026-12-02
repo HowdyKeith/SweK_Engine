@@ -23,9 +23,7 @@ import * as EV from "../../brain/subChargeEvasion.mjs";
 import { makeSub } from "../../brain/subShipTrainedSub.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipArmsRace4-selfcheck -- the fourth study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipArmsRace4-selfcheck -- the fourth study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -49,8 +47,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const subs = Object.keys(C.SUBS), a = subs.flatMap((s, i) => [{ sub: s, def: 0, r4: 0.1 * i + 0.1 }, { sub: s, def: 0.5, r4: 0.6 }]);
     const b = [1, 2, 3, 4].flatMap((k) => [{ k, prev: 0, next: 0.2 }, { k, prev: 1, next: 1.4 }]), c = [{ hider: 1, wary: 0 }, { hider: 0, wary: 0 }, { hider: 1, wary: 1 }];
     const r = S.readingOf(a, b, c);
@@ -62,8 +59,7 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace4.mjs"), "utf8"); const firstCall = "pairA(";
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, firstCall));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-11-30, before any pair): 8 mutants. 6 RED at first:
 //   - fight A on exploration seeds;

@@ -23,9 +23,7 @@ import * as EV from "../../brain/subChargeEvasion.mjs";
 import { makeSub, TRAINED_THETA } from "../../brain/subShipTrainedSub.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipArmsRace5-selfcheck -- the fifth study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipArmsRace5-selfcheck -- the fifth study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -48,8 +46,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const ships = Object.keys(S.SHIPS), a = ships.flatMap((s) => [{ ship: s, trained: 0, co3: 0.3, trainedHurt: 1, co3Hurt: 0 }, { ship: s, trained: -1, co3: -0.9, trainedHurt: 0, co3Hurt: 1 }]);
     const b = ships.flatMap((s) => [{ ship: s, wary: 0, co3: 0.5, waryHurt: 0, co3Hurt: 1 }, { ship: s, wary: 0, co3: 1.5, waryHurt: 0, co3Hurt: 0 }]), r = S.readingOf(a, b);
     ok("!! THE READING'S ARITHMETIC: A co3 less trained (to the sub), B wary less co3 (to the ship: the wary sub the harder here), the hurts counted", Math.abs(r.A.pooled.mean - 0.2) < 1e-12 && Math.abs(r.B.pooled.mean + 1) < 1e-12 && !r.B.credited && r.A.hurt.trained === 2 && r.A.hurt.co3 === 2 && r.B.hurt.co3 === 2 && r.B.hurt.wary === 0 && Object.keys(r.A.parts).length === 2);
@@ -60,8 +57,7 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipArmsRace5.mjs"), "utf8");
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairA("));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-11-30, before any pair): 7 mutants, all RED at first:
 //   - A on exploration seeds;

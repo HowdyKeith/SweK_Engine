@@ -59,3 +59,6 @@ for (const [what, query, want, studies] of CHOICES) {
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-12-02): 5 mutants, all RED -- the hard ship without its mate; normal as the ship facing the knuckle; the convoy's default sub the raider
+// (two rows red); the hand-picked hedgehog without the K-gun; the pair study's reading flipped to not credited.

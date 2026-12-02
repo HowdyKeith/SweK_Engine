@@ -22,9 +22,7 @@ import * as EV from "../../brain/subChargeEvasion.mjs";
 import { makeSub, TRAINED_THETA } from "../../brain/subShipTrainedSub.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipAttacker-selfcheck -- the attacker study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipAttacker-selfcheck -- the attacker study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -48,8 +46,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const rows = Object.keys(S.SHIPS).flatMap((k) => [{ ship: k, other: 1, attacker: 0.5, otherHurt: 1, attackerHurt: 0, otherSunk: 1, attackerSunk: 0 }, { ship: k, other: 0, attacker: -0.3, otherHurt: 0, attackerHurt: 1, otherSunk: 0, attackerSunk: 0 }]);
     const r = S.readingOf(rows, rows.map((x) => ({ ...x, other: x.attacker - 1 })));
     ok("!! THE READING'S ARITHMETIC: the other's value less the attacker's (above 0: the attacker the harder), by ship; the hurts and sinkings counted", Math.abs(r.A.pooled.mean - 0.4) < 1e-12 && Math.abs(r.B.pooled.mean + 1) < 1e-12 && !r.B.credited && r.A.counts.otherSunk === 3 && r.A.counts.attackerHurt === 3 && Object.keys(r.A.parts).length === 3);
@@ -60,8 +57,7 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipAttacker.mjs"), "utf8");
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairOf("));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-12-01, before any pair): 7 mutants, all RED at first:
 //   - A on exploration seeds;

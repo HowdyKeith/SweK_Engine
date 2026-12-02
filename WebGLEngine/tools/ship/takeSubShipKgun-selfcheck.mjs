@@ -21,9 +21,7 @@ import * as T from "../../brain/subShipTrainer.mjs";
 import { makeSub } from "../../brain/subShipTrainedSub.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipKgun-selfcheck -- the K-gun study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipKgun-selfcheck -- the K-gun study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -47,8 +45,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE POOLED z AT 2 OR MORE AND NO PART AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const subs = Object.keys(C.SUBS), a = subs.flatMap((s, i) => [{ sub: s, off: 0, on: 0.1 * i + 0.1 }, { sub: s, off: 0.5, on: 0.6 }]), b = subs.flatMap((s) => [{ sub: s, off: 1, on: 0.8 }, { sub: s, off: 0, on: -0.2 }]);
     const r = S.readingOf(a, b, [{ off: 1, on: 1 }, { off: 0, on: 1 }, { off: 0, on: 0 }]);
     ok("!! THE READING'S ARITHMETIC: on less off, by sub; the hider's sinkings off and on", Math.abs(r.A.pooled.mean - 0.15) < 1e-12 && Math.abs(r.B.pooled.mean + 0.2) < 1e-12 && r.C.off === 1 && r.C.on === 2 && r.C.of === 3 && Object.keys(r.A.parts).length === 3 && r.reasons.length === 3);
@@ -59,8 +56,7 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipKgun.mjs"), "utf8");
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairOf("));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-11-30, before any pair): 7 mutants, all RED at first:
 //   - A on exploration seeds;

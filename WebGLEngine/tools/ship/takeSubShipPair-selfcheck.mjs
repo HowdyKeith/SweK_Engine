@@ -22,9 +22,7 @@ import * as T from "../../brain/subShipTrainer.mjs";
 import { makeSub, TRAINED_THETA, HIDER_THETA, CO3_THETA } from "../../brain/subShipTrainedSub.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-let fails = 0;
-const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
-console.log("takeSubShipPair-selfcheck -- the pair study, before any pair\n");
+const { ok, done } = SC.checker("takeSubShipPair-selfcheck -- the pair study, before any pair");
 
 console.log("1. THE SEEDS");
 {
@@ -48,8 +46,7 @@ console.log("2. THE PAIRS");
 
 console.log("3. THE RULES");
 {
-    const z = (v) => ({ z: v, mean: v, se: 1, n: 10 });
-    ok("!! CREDITED NEEDS THE z AT 2 OR MORE AND NO SUB AT -2 OR LESS", S.credited(z(2), [z(0), z(5)]) && !S.credited(z(1.99), [z(3)]) && !S.credited(z(4), [z(-2)]) && S.credited(z(4), [z(-1.99)]));
+    ok("!! CREDITED NEEDS THE z AT 2 OR MORE AND NO SUB AT -2 OR LESS", SC.ruleHolds(S.credited).ok, SC.ruleHolds(S.credited).detail);
     const rows = Object.keys(S.SUBS).flatMap((k) => [{ sub: k, one: 0, pair: 1, oneSunk: 0, pairSunk: 1, oneLost: 0, pairLost: 0 }, { sub: k, one: -1, pair: -1, oneSunk: 0, pairSunk: 0, oneLost: 1, pairLost: 1 }]), r = S.readingOf(rows);
     ok("!! THE READING'S ARITHMETIC: pair less one, by sub; the sinkings and the losses counted", Math.abs(r.pooled.mean - 0.5) < 1e-12 && r.by.hider.pairSunk === 1 && r.by.hider.oneSunk === 0 && r.by.wary.oneLost === 1 && Object.keys(r.parts).length === 5 && r.reasons.length === 1);
 }
@@ -59,8 +56,7 @@ console.log("4. THE ONCE");
     const src = fs.readFileSync(path.join(HERE, "takeSubShipPair.mjs"), "utf8");
     ok("!! A SECOND READING IS REFUSED: the program exits, before its first pair, when its reading is there", SC.onceGuardFirst(src, "pairOf("));
 }
-console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
-process.exit(fails === 0 ? 0 : 1);
+done();
 
 // SABOTAGE LOG (2026-12-01, before any pair): 7 mutants. 6 RED at first:
 //   - exploration seeds;
