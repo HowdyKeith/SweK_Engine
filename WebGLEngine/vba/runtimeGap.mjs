@@ -1358,8 +1358,8 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // v4934 -- the same merge: ES modules 5704 -> 5923, closures 5466 -> 5686, async/await 2436 -> 2500, typed arrays 1714 -> 1812, Promises 619 -> 683 (re-derived from the gate, not set).
     // v4935 -- the same two modules: ES modules 5923 -> 5925, closures 5686 -> 5688 (re-derived from the gate, not set).
     // 2026-11-27 -- the publish merge: ES modules 5925 -> 6158, closures 5688 -> 5908, async/await 2500 -> 2580, typed arrays 1812 -> 1895, Promises 683 -> 734 (re-derived from the gate, not set).
-    // 2026-12-02 -- the same merge: ES modules 6207 -> 6334, closures 5957 -> 6079, async/await 2594 -> 2625, typed arrays 1906 -> 1917, Promises 743 -> 763 (re-derived from the gate, not set).
-    esModules: 6334, closures: 6079, asyncAwait: 2625, typedArrays: 1917, promises: 763,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)
+    // 2026-12-02 -- the same merge: ES modules 6207 -> 6334, closures 5957 -> 6079, async/await 2594 -> 2625, typed arrays 1906 -> 1917, Promises 743 -> 763 (re-derived from the gate, not set); then async/await 2625 -> 2633, the merge's definitionGates rows (await import, top-level awaits in the study gates).
+    esModules: 6334, closures: 6079, asyncAwait: 2633, typedArrays: 1917, promises: 763,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)
     // v4920 -- tools/ship/orreryPost-selfcheck.mjs holds the orrery page's frame loop from an init script and so names requestAnimationFrame for the first time: 135 -> 136; the other rows held.
     // v4922 -- performance.now 282 -> 284 (the reservoir kernel's gate and its rig command time the device) and WebGPU 84 -> 86 (brain/reservoirGpu.mjs and its gate); the other rows held.
     // v4926 -- performance.now 284 -> 285 and WebGPU 86 -> 89 (brain/reservoirPilotGpu.mjs, render/subAquariumFlyCxGpu.mjs and the aquarium's GPU switch gate); the other rows held.

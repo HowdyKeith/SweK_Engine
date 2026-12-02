@@ -296,8 +296,10 @@ console.log("\n4. *** THE GATE GUARDING THE TABLE CHECKED budgetFor AGAINST budg
     // v4778 -- 12 -> 13 at the rtx merge: tools/ship/rigidBody6dofPage-selfcheck.mjs arrived with no cost
     // evidence and was measured into MEASURED_RUNS, four completions alone -- the row gateBudget-selfcheck says a
     // new entry owes. A PROVENANCED ROW ARRIVING moves this count; the bare count beside it is the ratchet.
-    ok("...and the thirteen entries that do carry runs are each the SLOWEST of them, computed here from the runs",
-        derived.length === 13 && derived.every((k) => MEASURED[k] === localMax(k)) &&
+    // 2026-11-30 -- 13 -> 14: tools/roundhouse/responseCensus-selfcheck.mjs left UNRESOLVED for a measured time limit, its runs recorded in MEASURED_RUNS
+    // (commit 7f3a49baa, this line; the count was not moved in that commit, and the gate went red with it; found by the v4937 publish merge's quick sweep).
+    ok("...and the fourteen entries that do carry runs are each the SLOWEST of them, computed here from the runs",
+        derived.length === 14 && derived.every((k) => MEASURED[k] === localMax(k)) &&
         derived.every((k) => MEASURED_RUNS[k].runs.every((r) => r.code === 0)),
         `${derived.length} rows, ${derived.reduce((n, k) => n + MEASURED_RUNS[k].runs.length, 0)} recorded runs, ` +
         "every one a completion. The maximum is re-implemented in this file rather than read back through " +
@@ -306,7 +308,7 @@ console.log("\n4. *** THE GATE GUARDING THE TABLE CHECKED budgetFor AGAINST budg
         spelledDerived.length === derived.length,
         `${spelledDerived.length} of ${derived.length} written as \`slowestRun("...")\` in the table text. A ` +
         "literal typed in its place would agree on the day it was typed and drift silently after -- which is the " +
-        "difference between these thirteen rows and the fifty that are bare numbers.");
+        "difference between these fourteen rows and the fifty that are bare numbers.");
 }
 
 // ---------------------------------------------------------------------------
@@ -406,7 +408,7 @@ console.log("\n6. *** WHAT THE TABLE'S NUMBERS ACTUALLY MEASURE UP TO, WHICH IS 
         // row beside this one holds the half that matters for safety, none lower. SABOTAGED v4871, each restored and md5-checked:
         // the band's lower edge at 1.0 -> 0 RED (39 of 64 sit at 1.0-1.5x, still a majority: aimed at nothing); its upper edge
         // at 1.2 -> 1 RED, this row; three in four asked rather than one in two -> 1 RED, this row.
-        band(0.7, 1.5) * 2 >= rows.length && Object.keys(MEASURED_RUNS).length === 13,
+        band(0.7, 1.5) * 2 >= rows.length && Object.keys(MEASURED_RUNS).length === 14,   // 2026-11-30: 13 -> 14, responseCensus (see section 4)
         `${band(0.7, 1.5)} of ${rows.length} within 1.5x. Four repeated keys, one 24x entry and a tautological ` +
         "guard are all real; 'the table is rotten' would not have survived being measured, and this row is what " +
         "stops the round claiming it.");
