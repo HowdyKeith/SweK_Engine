@@ -1,11 +1,12 @@
 {
  "id": "rig-h82",
- "at": "2026-12-02T22:36:34.816Z",
+ "at": "2026-12-02T22:39:14.613Z",
  "files": [
   "head-to-head82-search.jsonl",
   "head-to-head82-state-36001.json",
   "head-to-head82-state-36002.json",
   "head-to-head82-state-36003.json",
-  "head-to-head82-state-36004.json"
+  "head-to-head82-state-36004.json",
+  "head-to-head82.json"
  ]
 }
