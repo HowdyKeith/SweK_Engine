@@ -351,3 +351,8 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE (2026-12-02, section 9): 8 mutants, all RED -- take over from the beginning (no fast-forward); take over still playing the recording; take over
 // without the recorded keys; no take-over button; the scores not grouped (two rows red); the scores sorted by score, not mission; the mate's fix silent; the cue
 // with no mate (the section throws). The take-over row scrubs to 60 s: the recorded game ends near 120 s, and a game already over has nothing to take over.
+// SABOTAGE RE-SWEEP (2026-12-02, sections 1-4 against today's page): 17 mutants, rebuilt from the logs above on the page as it now stands (15 on the page,
+// 2 on brain/subShipDuel.mjs), ALL 17 RED -- the sub's depth step always done; the scores without the daily; the touch buttons for both sides; too small; the
+// hider alone; the hider not the campaign's last; how never stored; the mate ahead moved astern; ?mate= ignored; the mate's kill named the lead's; hard without
+// the mate; the mate's fixes not drawn; no tip; the summary without the first stage; the attacker flown as the co3 sub; the charge's kill without who; the
+// fixes the lead's own.
