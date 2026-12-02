@@ -16,6 +16,7 @@
 //   THE MODES IN USE (2026-12-02):
 //     co6 [--rounds 3]                 the attacker against the pair, POOLED FROM ROUND 0 on the ship's side (the sixth co-training)
 //     poolship [--iterations 30]       one ship against every sub of the fifth co-training at once (brain/subShipPoolShip.json)
+//     convoysub [--iterations 40]      a sub for convoys, from the attacker, against one escort and a two-corvette screen (2026-12-02)
 //     mate [--iterations 40] [--wide]  the mate of a pair, the lead the hard ship (brain/subShipMateTrained.json; --wide: out to 800 m either side)
 //     attack [--start co3|trained] [--weight 1] [--sunk-penalty 0] [--ships game|co4]   a sub trained with its damage counted beside its score (brain/subShipAttacker.json)
 //   THE MODES DONE -- kept so that each record can be made again, word for word, from its own command:
@@ -79,13 +80,15 @@ export const ESCORT = (seed) => D.scenario(seed, { cls: "freighter", helm: "zigz
 // THE PAIR (2026-12-01, tools/ship/takeSubShipPair.mjs credited): the ship hunting with a MATE -- a hedgehog corvette with the K-gun, PAIR_MATE_STATION [ahead, abeam]
 // from it unless `mate` says otherwise ({ station, opts }: its helm's numbers) -- no freighter; the value is the lead's, as alone
 export const PAIR_MATE_STATION = Object.freeze([-250, 250]), FIGHTS = Object.freeze(["alone", "escort"]);
+// THE SCREEN (2026-12-02): a zigzagging freighter screened by TWO hedgehog corvettes with the K-gun (brain/subShipDuel.mjs ESCORT_SCREEN), the first flying the ship's numbers
+export const SCREEN = (seed) => D.scenario(seed, { cls: "freighter", helm: "zigzag", escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: "hedgehog", station: st, opts: { kgun: true } })) });
 export const PAIR = (seed, mate = {}) => D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: mate.station || PAIR_MATE_STATION, opts: { kgun: true, ...(mate.opts || {}) } }] });
 /** One duel of a sub (a maker) against the ship (a theta), in fight "alone" or "escort": { ship (value to the ship), sub (the sub's score), subSunk }. */
 export function duelOf(makeSubFn, shipTheta, fight, seed, { mate } = {}) {
     const th = clampShip(shipTheta);
     if (fight === "alone" || fight === "pair") { const sc = fight === "pair" ? PAIR(seed, mate) : ALONE(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...th }) }), hp = SH.SHIP_CLASSES.corvette.hp;
         return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (r.winner === "sub" ? 1 : 0) - 0.5 * (hp - r.shipHp) / hp, sub: r.score, subSunk: r.subFate === "sunk", dealt: (hp - r.shipHp) / hp }; }
-    const sc = ESCORT(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { escortHelm: HELM.makeHelm("hedgehog", { base: sc.escort.heading, station: sc.escort.station, ...th }) });
+    const sc = fight === "screen" ? SCREEN(seed) : ESCORT(seed), r = D.duel({ tactics: makeSubFn(), pilot: AS.pilot() }, sc, { escortHelm: HELM.makeHelm("hedgehog", { base: sc.escort.heading, station: sc.escort.station, ...th }) });
     return { ship: (r.subFate === "sunk" ? 1 : 0) + 0.5 * r.taken / D.SUB_HP - (400 - r.shipHp) / 400 - (r.winner === "sub" ? 1 : 0), sub: r.score, subSunk: r.subFate === "sunk", dealt: (400 - r.shipHp) / 400 };
 }
 /** The ship's fitness: the mean value to it over `subs` (name -> maker), both fights, `seeds`. */
@@ -131,6 +134,9 @@ export function crossTable(pairs, { seeds = CO_HOLDOUT, fights = FIGHTS } = {}) 
 // THE FIFTH CO-TRAINING (2026-12-01, "the attacker against the pair"): pooled, the sub given 60 steps, in two fights -- ALONE and as a PAIR -- from the attacker
 // (brain/subShipAttacker.json) and the hard ship (the credited numbers with the K-gun, its K-gun numbers searched too), on its own seeds
 // THE SIXTH (2026-12-02, "pooled on both sides"): the fifth's way, but every ship trained against EVERY sub from round 0 on (poolFromZero), on its own seeds
+// THE CONVOY SUB (2026-12-02, "a sub trained for the convoy"): from the attacker, its score in the escort fight and against the screen, with the default and the hard
+// escort numbers; on its own seeds
+export const CONVOY_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3601 + i)), CONVOY_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3701 + i)), CONVOY_FIGHTS = Object.freeze(["escort", "screen"]);
 export const CO6_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3401 + i)), CO6_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3501 + i));
 export const CO5_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3001 + i)), CO5_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3101 + i)), CO5_FIGHTS = Object.freeze(["alone", "pair"]);
 // THE MATE TRAINED (2026-12-01, "a pair helm trained together"): the lead fixed (the hard ship), the MATE's numbers searched -- where it sails ([ahead, abeam], abeam on
@@ -173,6 +179,15 @@ if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.tes
         console.log(`HELD OUT (${MATE_HOLDOUT[0]}-${MATE_HOLDOUT.at(-1)}): the trained mate less the default ${lead_.mean.toFixed(3)} (z ${lead_.z.toFixed(2)}); ${Object.entries(by).map(([k, v]) => `${k} ${v.mean.toFixed(3)} (z ${v.z.toFixed(2)})`).join(", ")}`); console.log(`  the mate: ${JSON.stringify(theta)}`);
         const overFirst = wide ? paired(rows.map((x) => x.first), rows.map((x) => x.trained)) : null; if (wide) console.log(`  the wide mate less the first trained mate ${overFirst.mean.toFixed(3)} (z ${overFirst.z.toFixed(2)})`);
         if (out) { fs.writeFileSync(out, JSON.stringify({ tool: `brain/subShipCoTrain.mjs mate${wide ? " --wide" : ""}`, iterations, ...(wide ? { bounds: "wide", overFirst } : {}), train: [MATE_TRAIN[0], MATE_TRAIN.at(-1)], holdout: [MATE_HOLDOUT[0], MATE_HOLDOUT.at(-1)], subs: Object.keys(subs), theta, fitness: r.fitness, history: r.history, held: { lead: lead_, by } }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    } else if (mode === "convoysub") {
+        const A = JSON.parse(fs.readFileSync(new URL("./subShipAttacker.json", import.meta.url), "utf8")).theta, iterations = Number(opt("iterations", 40)), ships = { default: SHIP_DEFAULT, hard: { ...HELM.HEDGEHOG_CREDITED, kgun: true } };
+        const fit = (th) => { let s = 0, n = 0; for (const sh of Object.values(ships)) s += subFitness(th, CONVOY_TRAIN, sh, CONVOY_FIGHTS) * 1, n++; return s / n; };
+        console.log(`[subShipCoTrain convoysub] the sub from the attacker, ${iterations} steps, its score in ${CONVOY_FIGHTS.join(" and ")} against the default and the hard escort, seeds ${CONVOY_TRAIN[0]}-${CONVOY_TRAIN.at(-1)}`);
+        const r = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: clampSub(A), fit, iterations, seed: 701, log: (m) => console.log(m) }), theta = clampSub(r.theta);
+        const { makeScreenRaider, makeRaider } = await import("./subConvoyAttack.mjs"), held = {};
+        for (const [name, mk] of Object.entries({ convoy: () => makeSub(theta), attacker: () => makeSub(A), raider: makeRaider, "screen raider": makeScreenRaider })) { held[name] = {}; for (const f of CONVOY_FIGHTS) for (const [sn, sh] of Object.entries(ships)) { let sc = 0, dealt = 0, sunk = 0; for (const seed of CONVOY_HOLDOUT) { const d = duelOf(mk, sh, f, seed); sc += d.sub; dealt += d.dealt; sunk += d.subSunk ? 1 : 0; } held[name][`${f}/${sn}`] = { score: sc / CONVOY_HOLDOUT.length, dealt: dealt / CONVOY_HOLDOUT.length, sunk }; } }
+        console.log(`HELD OUT (${CONVOY_HOLDOUT[0]}-${CONVOY_HOLDOUT.at(-1)}): score / freighter damage / sunk, each fight and escort`); for (const [k, v] of Object.entries(held)) console.log(`  ${k.padEnd(14)} ${Object.entries(v).map(([f, x]) => `${f} ${x.score.toFixed(3)}/${x.dealt.toFixed(3)}/${x.sunk}`).join("   ")}`);
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs convoysub", iterations, fights: CONVOY_FIGHTS, train: [CONVOY_TRAIN[0], CONVOY_TRAIN.at(-1)], holdout: [CONVOY_HOLDOUT[0], CONVOY_HOLDOUT.at(-1)], theta, fitness: r.fitness, history: r.history, held }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else if (mode === "poolship") {
         // (2026-12-02, "a ship that doesn't forget") one ship trained against EVERY round's sub of the fifth co-training at once -- a fixed pool -- alone and as a pair,
         // from the hard ship; held out against each of those subs, beside the hard ship and the fifth co-training's ships
