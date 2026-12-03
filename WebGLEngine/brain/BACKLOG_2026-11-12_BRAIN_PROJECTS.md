@@ -275,7 +275,7 @@ cannot be told from a shuffle of it (p 0.78).** Most of the trainer's gain was i
   means 0.7494 and 0.7496); and that count-keeping shuffle beats the free one too (D3, p 0.0046). The difference is small: a
   thousandth of the score at the median, and 2 failed trainings of 32 free shuffles (expected 4 to 12; that guess missed).
   Nothing finer than each cell's counts was shown to matter. Not yet on the page.
-**OPEN, not registered:** the fish's circuit with memory, asked properly; real left and right eyes and receptive fields (that
+**OPEN, not registered:** the fish's circuit with memory, asked properly (**REGISTERED 2026-12-03 as escape round 12, `brain/FLY_ESCAPE_FISH_MEMORY_WIP.md`: FISH with and without memory and FLY with memory on draws 301 to 332; F1 a sign test, F2 a rank-sum**); real left and right eyes and receptive fields (that
 chat's `brain/FLY_RETINOTOPY_RF_WIP.md`); the published Giant Fiber model as a hand-written fly beside the reflex.
 
 Keith, 2026-11-16, after round 5: "Do we need to integrate more fly cells? ... What else could the fly do? 2 flies? We can check
