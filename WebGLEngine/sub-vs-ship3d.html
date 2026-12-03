@@ -319,6 +319,7 @@ function startLive(sc, ai) {
     $("end").hidden = true; $("sonar").hidden = false; $("touch").hidden = !matchMedia("(pointer: coarse)").matches && q.get("touch") !== "1";
     const moved = CANON.some(([c]) => binding[c] !== c) ? " &nbsp;(some keys moved in the settings)" : "";
     state.t = takeFrom ? (d.tick - 1) * D.DT : 0; const took = takeFrom; takeFrom = null; $("keys").hidden = false; $("keys").innerHTML = took ? `<b>you have it</b> from ${((d.tick - 1) * D.DT).toFixed(0)} s${took.race ? ", <b>racing the recorded run</b>" : ""}: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}` : rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b> <button id="race">race this run</button> <button id="takeOver">take over here</button> <button id="raceFrom">race from here</button>` : state.you === "both" ? `two players: ${KEYS_BOTH}` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}${moved}${live.ghost ? " &nbsp;<b>racing a ghost</b>" : ""}`;
+    if (live.ghost) { $("keys").insertAdjacentHTML("beforeend", `<div id="raceScore" aria-live="off"></div>`); showRaceScore(true); }   // (2026-12-04) the race scored as it goes
     if ($("race")) $("race").onclick = () => { location.hash = location.hash.replace(/&?ghost=1/, "") + "&ghost=1"; location.reload(); };
     if ($("takeOver")) $("takeOver").onclick = () => takeOverAt(state.t);
     if ($("raceFrom")) $("raceFrom").onclick = () => takeOverAt(state.t, true);
@@ -334,12 +335,20 @@ function startLive(sc, ai) {
     }
     return run;
 }
+/** THE RACE SCORED AS IT GOES (2026-12-04): your score and the ghost's so far, each as the end screen would count it now -- about twice a second of sim time. */
+function showRaceScore(now) {
+    const el = $("raceScore"); if (!el || !live || !live.ghost || (!now && live.d.tick - (live.raceShown || 0) < 10)) return; live.raceShown = live.d.tick;
+    const you = scoreOf(live.d.result(), state.you, state.cls), ghost = scoreOf(live.ghost.d.result(), state.you, state.cls);
+    el.dataset.you = you.toFixed(3); el.dataset.ghost = ghost.toFixed(3);
+    el.innerHTML = `so far: you <b>${you.toFixed(2)}</b>, the ghost <b>${ghost.toFixed(2)}</b> (${you > ghost + 1e-9 ? "you lead" : you < ghost - 1e-9 ? "the ghost leads" : "level"})`;
+}
 /** Step the live duel `seconds` of sim time on; when it ends, its result. */
 function advanceLive(seconds) {
     if (!live || live.d.done) return;
     live.acc += seconds; const n = Math.floor(live.acc / D.DT); live.acc -= n * D.DT;
     for (let i = 0; i < n && live.d.step(); i++);
     if (live.ghost) while (live.ghost.d.tick < live.d.tick && live.ghost.d.step());   // the ghost keeps the live game's time
+    if (live.ghost) showRaceScore(live.d.done);
     run.seconds = Math.max(0, (live.d.tick - 1) * D.DT); state.t = run.seconds;
     if (live.d.done && !run.r.winner) { run.r = live.d.result(); }
     if (live.d.done && !live.ended) { live.ended = true; showEnd(run.r); }
@@ -460,13 +469,21 @@ function bestList() {
         out.push(parts[0] === "daily" ? { mission: `today's challenge, ${parts.slice(1).join(".")}`, you: "", diff: "", score: v, key: k, how, mate, run } : { mission: (MISSIONS[parts[0]] || { label: parts[0] }).label, you: parts[1] || "", diff: parts[2] || "", score: v, key: k, how, mate, run }); } } catch { /* no storage: nothing kept */ }
     return out.sort((a, b) => a.mission.localeCompare(b.mission) || a.you.localeCompare(b.you) || a.diff.localeCompare(b.diff));
 }
+/** SHARE YOUR BEST (2026-12-04): the best run's watch link to the clipboard; where the clipboard is refused, shown to copy by hand. */
+function shareRun(btn) {
+    const url = `${location.origin}${location.pathname}?watch=1#${btn.dataset.run}`, done = (t) => { btn.textContent = t; btn.dataset.url = url; };
+    const byHand = () => { window.prompt("copy this link to your best run:", url); done("share"); };
+    try { navigator.clipboard.writeText(url).then(() => done("copied"), byHand); } catch (e) { byHand(); }
+}
 function drawScores() {
     const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
-        ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
+        ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a> <button class="share" data-run="${x.run}">share</button>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
         <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
     $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
+    for (const b of el.querySelectorAll("button.share")) b.onclick = () => shareRun(b);
+
 }
 function showBest() { const b = readBest(); $("best").textContent = state.you === "watch" ? "" : b === null ? "no best yet" : `best ${b.toFixed(2)}`; }
 /** In a replay, the player's observation at time t: the last look at or before t's trace row. */

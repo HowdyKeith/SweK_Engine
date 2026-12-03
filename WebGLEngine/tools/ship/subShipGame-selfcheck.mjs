@@ -14,6 +14,7 @@
 //   8  NOTHING COVERS WHAT YOU PRESS: the note, the end screen   (2026-12-02)
 //   9  TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD   (2026-12-02)
 //  10  RACE FROM HERE, YOUR BEST RUN TO WATCH AGAIN   (2026-12-04)
+//  11  THE RACE SCORED AS IT GOES, SHARE YOUR BEST   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -326,6 +327,36 @@ await section(async () => {
     const P = await newPage(kept.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#")), plain = await P.pg.evaluate(() => { const h = window.__subShip; h.at(60); document.getElementById("takeOver").click(); return !!h.live.ghost; }); await P.pg.close();
     ok("!! RACE FROM HERE: the replay raced from 60 s is yours from 60 s with the recorded run as the ghost, kept at your time; 10 s on, the ghost is where the replay had the sub at 70 s; TAKE OVER alone brings no ghost",
         rc.btn && rc.ghost && rc.g0 === rc.t0 && Math.abs(rc.t0 / 30 - 60) < 0.6 && rc.same && rc.keys && Math.hypot(rc.got.x - rc.want.x, rc.got.y - rc.want.y) < 6 && plain === false && B.errs.length + P.errs.length === 0, JSON.stringify({ ...rc, plain }));
+});
+console.log("11. THE RACE SCORED AS IT GOES, SHARE YOUR BEST (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // a game played as the sub to its end, so there is a run to race and a best to share
+    const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await A.pg.evaluate(() => localStorage.clear()); await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(20)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    const url = await A.pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
+    // share your best: the button copies the run's watch link; where the clipboard is refused, the link is shown to copy by hand
+    const sh = await A.pg.evaluate(async () => {
+        const got = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t) => { got.push(t); return Promise.resolve(); } } });
+        document.getElementById("scoresBtn").click(); const b = document.querySelector("#scores button.share"), a = document.querySelector("#scores a.run"); if (!b) return { btn: false };
+        b.click(); await new Promise((r) => setTimeout(r, 50)); const copied = b.textContent;
+        const shown = []; window.prompt = (m, t) => { shown.push(t); return null; }; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("denied")) } });
+        b.click(); await new Promise((r) => setTimeout(r, 50));
+        return { btn: true, got, copied, shown, run: b.dataset.run, href: a && a.href, want: `${location.origin}${location.pathname}?watch=1#${b.dataset.run}` }; });
+    await A.pg.close();
+    ok("!! SHARE YOUR BEST: each kept run's row has a share button; it copies the run's watch link (the same link \"watch\" opens), and where the clipboard is refused it shows the link to copy",
+        sh.btn && sh.got.length === 1 && sh.got[0] === sh.want && sh.want === sh.href && sh.copied === "copied" && sh.shown.length === 1 && sh.shown[0] === sh.want && url.endsWith("#" + sh.run) && A.errs.length === 0, JSON.stringify({ ...sh, want: (sh.want || "").slice(0, 60) }));
+    // the race scored as it goes: raced from 60 s, the two scores level at the start; then the sub turned hard for 30 s -- each score its own game's, so far
+    const B = await newPage(url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const r0 = await B.pg.evaluate(() => { const h = window.__subShip; h.at(60); document.getElementById("raceFrom").click(); const el = document.getElementById("raceScore"); return el ? { el: true, you: el.dataset.you, ghost: el.dataset.ghost, text: el.textContent } : { el: false }; });
+    await B.pg.keyboard.down("a"); await B.pg.evaluate(() => window.__subShip.advance(30)); await B.pg.keyboard.up("a");
+    const r1 = await B.pg.evaluate(() => { const h = window.__subShip, el = document.getElementById("raceScore"); h.advance(400); const at = (x) => x.toFixed(3); return { you: el.dataset.you, ghost: el.dataset.ghost, text: el.textContent,
+        liveYou: at(h.live.d.result().score), liveGhost: at(h.live.ghost.d.result().score), done: h.live.d.done, endText: document.getElementById("end").textContent }; });
+    await B.pg.close();
+    const P = await newPage(url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#")), plain = await P.pg.evaluate(() => { const h = window.__subShip; h.at(60); document.getElementById("takeOver").click(); return !!document.getElementById("raceScore"); }); await P.pg.close();
+    const word = (y, g) => (+y > +g ? /you lead/ : +y < +g ? /the ghost leads/ : /level/);
+    ok("!! THE RACE SCORED AS IT GOES: raced from 60 s, the two scores are shown and level at the start; at the end each is its own game's score (yours, the ghost's), they differ, and the lead is named; TAKE OVER alone shows none",
+        r0.el && r0.you === r0.ghost && /level/.test(r0.text) && r1.done && r1.you === r1.liveYou && r1.ghost === r1.liveGhost && r1.you !== r1.ghost && word(r1.you, r1.ghost).test(r1.text) && plain === false && B.errs.length + P.errs.length === 0, JSON.stringify({ r0, r1: { ...r1, endText: r1.endText.slice(0, 80) }, plain }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

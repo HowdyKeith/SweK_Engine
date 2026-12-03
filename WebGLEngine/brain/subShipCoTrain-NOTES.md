@@ -184,6 +184,18 @@ THE HARD SUB THAT ATTACKS (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --
   It attacks: the most damage to the pair and four ships sunk of 48. But it is sunk 42 times of 48 against the wary sub's 22 -- to a player on hard it would be easier
   prey, not a harder fight. Not registered; the wary sub stays. (Alone, no sub hurts the hard ship at all: it is the mate that gives a sub something to hit.)
 
+THE HARD SUB THAT ATTACKS, CHARGED MORE FOR BEING SUNK (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --attack 1 --sunk-penalty 2
+  --start attacker --out brain/subShipHardAttacker2.json`, 2 min 58 s): the same, with being sunk charged four times as much (2, not 0.5), to look for a sub both
+  dangerous and hard to sink. Fitness -1.882 to -1.477 (five improvements).
+  held out (4101-4148): score / damage dealt / sub sunk / ship sunk --   alone                    with the mate ahead
+    attacking hard sub, sunk charged 2                                  -0.442 / 0.000 / 13 / 0   -1.151 / 0.212 / 46 / 2
+    attacker                                                            -0.568 / 0.000 / 16 / 0   -1.242 / 0.097 / 45 / 1
+    wary sub                                                             0.000 / 0.000 /  0 / 0   -0.731 / 0.000 / 22 / 0
+  The heavier charge did not make it careful: it dealt the most damage yet (0.212) and was sunk 46 times of 48, more than the first (42) and twice the wary sub. On
+  16 training seeds a pass that lands one more hit outweighs a sinking it was going to suffer anyway: from the attacker, the search finds bolder, not safer. A sub
+  both dangerous and hard to sink was not found this way; it would want a start that already survives (the wary sub) and an attack term it can learn into.
+  Not registered; the wary sub stays.
+
 YOUR MATE ABEAM AGAINST THE HIDER (2026-12-04, tools/ship/takeSubShipPairAbeam.mjs, 128 seeds a stand-in): CREDITED, narrowly -- abeam less astern +0.078, z 2.10
   (the default stand-in z 0.30, the credited z 2.66); the hider sunk 76 times abeam against 56 astern, of 256. The 64-seed study's z 0.59 was a small sample of a
   small gain. Ahead (+0.203 there) stays the pair mission's start; abeam is a fair second, as it was for the hard ship's mate.
