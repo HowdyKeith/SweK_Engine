@@ -18,6 +18,11 @@
 // FORECAST, for the record (from exploration seeds 2301-2332, 32 a stand-in): neither credited on 32 seeds, both near it on 64 -- A +0.156 (z 1.80; default 0.47,
 //   hard 2.27), B +0.141 (z 1.54; default 0.89, hard 1.31). The value summed: astern 13, abeam 23, ahead 22 of 64. On 64 seeds, if the leads hold, about z 2.5 and 2.2.
 // REGISTERED 2026-12-03, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipPairStation-selfcheck.mjs.
+//
+// READ 2026-12-03 (tools/ship/takeSubShipPairStation.reading.json): B CREDITED, A NOT. Ahead less astern +0.203, z 3.50 (the default stand-in z 1.41, the credited
+//   z 3.48); abeam less astern +0.031, z 0.59 (0.62, 0.21). The hider sunk 29 times with your mate astern, 33 abeam, 55 ahead, of 128; your ship never lost.
+//   Unlike the hard ship's mate (tools/ship/takeSubShipMateStation.mjs: both credited, against five subs), against the hider only ahead helps -- by most for the
+//   stronger stand-in. So the pair mission's mate STARTS AHEAD (sub-vs-ship3d.html state.mate's default); the picker keeps all three.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

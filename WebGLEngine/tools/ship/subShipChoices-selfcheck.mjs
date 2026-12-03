@@ -39,7 +39,7 @@ export const CHOICES = Object.freeze([
     ["watching, the hedgehog screen and no sub named: the hedgehog-screen sub", "escort=screen-hh", (g) => g.sub === "hh-raider", [["takeSubShipHhSub2", null, true]]],
     ["the hedgehog helm picked by hand throws the K-gun", "helm=hedgehog&sub=plain", (g) => g.helm === "hedgehog" && g.numbers === '{"kgun":true}', [["takeSubShipKgun", "B", true]]],
     ["the hedgehog screen's corvettes throw the K-gun", "escort=screen-hh&sub=plain", (g) => g.escorts === '[["hedgehog","corvette",true,150,150],["hedgehog","corvette",true,-150,150]]', [["takeSubShipKgun", "B", true]]],
-    ["the pair's mate is the default mate, not the trained one", "mission=huntHider", (g) => g.escorts === '[["hedgehog","corvette",true,-250,250]]' && g.mateNumbers === "default", [["takeSubShipMate", null, false], ["takeSubShipHider", null, true]]]]);
+    ["the pair's mate is the default mate, not the trained one, and starts ahead", "mission=huntHider", (g) => g.escorts === '[["hedgehog","corvette",true,250,250]]' && g.mateNumbers === "default", [["takeSubShipMate", null, false], ["takeSubShipHider", null, true], ["takeSubShipPairStation", "A", false], ["takeSubShipPairStation", "B", true]]]]);
 
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json" };
 const srv = http.createServer((q, r) => { const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); return r.end(fs.readFileSync(f)); } r.writeHead(404); r.end(); });

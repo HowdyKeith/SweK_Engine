@@ -38,5 +38,10 @@
   "date": "2026-12-03",
   "text": "Hard, as the sub: the hedgehog ship's mate now sails ahead.",
   "study": "tools/ship/takeSubShipMateStation.mjs"
+ },
+ {
+  "date": "2026-12-03",
+  "text": "Hunt the hider, as a pair: your mate now starts ahead.",
+  "study": "tools/ship/takeSubShipPairStation.mjs"
  }
 ]
