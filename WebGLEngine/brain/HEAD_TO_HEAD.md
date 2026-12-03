@@ -2739,6 +2739,44 @@ Part A: TIES 50, IS BEHIND 25, BEATS 25 (`c02` was tuned at two thirds of this p
 ### 7. What this does NOT say
 It does not say 0.03 is the price that matters or that a 0.03 network is better than a 0.02 one at any other price. There is no stored network at 0.03 and no law at 0.03, so Parts B and C read against comparators of other prices: `q02` and `q04` are four-weight laws of the prices that bracket this one. Four seeds are four draws and a twin pairing across the same seed is not independent. It says nothing about H64 to H70.
 
+## Round H71, RESULT (2026-12-03): AT 0.03 THE SEARCH SAVES POWER BUT NOT SCORE -- ALL FOUR NETWORKS ARE BEHIND c02, THE CHAMPION IS BEHIND BOTH LAWS AND H32'S CHAMPION, AND THE HELD-OUT PICK CHOSE THE WORST OF ITS FOUR ON THE AUDIT (A THIRD TIME)
+Searched and flown on a peer, not in the sandbox: peer job `rig-h71` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The four seeds 26011-26014, 1800 iterations each, took 19,303 s with no resume, and the flight 100 s on ids 91200-91399, 160 s, dark and lit. The data was committed unread at `1f0779b27` (the job log was not opened) and read once with `node tools/ship/headToHead71Cmd.mjs fly --from-json brain/rig-results/head-to-head71.json`. **All 17 check rows pass.** The registration counts sixteen; the build carries one more, H32's stored kill-and-resume proof.
+
+**The verdict, as printed (8 parts):** THE CHAMPION IS BEHIND C02; THE CHAMPION IS BEHIND THE LAW OF 0.02, IS BEHIND THE LAW OF 0.04; THE CHAMPION IS BEHIND H32'S CHAMPION; TWINS: 0 AHEAD, 1 BEHIND, 3 TIED; LOST SUBS IN THE P03 NETWORKS: p03_26012 4, p03_26013 13, p03_26014 2; NETWORKS NOT BEHIND C02: 0 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H32'S CHAMPION'S: YES; AT 0.02 THE CHAMPION IS BEHIND C02, AT 0.04 THE CHAMPION IS BEHIND THE LAW OF 0.04.
+
+**The numbers** (penalised priced score at 0.03, paired by id, 200 ids). Every seed started at 0.6670 (`wip` at 0.03). The champion at 1800 is `p03_26013` (held-out 0.7217; it also led at 900 and 1200, `p03_26012` at 1500).
+- **The champion against:** `c02` -0.0340 (se 0.0075; better 72, worse 128), WORSE; `q02` -0.0327, WORSE; `q04` -0.0223 (se 0.0084), WORSE; H32's champion `s02_26011` -0.0328, WORSE.
+- **Twins (`p03_<seed>` minus `s02_<seed>` at 0.03):** 26011 -0.0201 (WORSE); 26012 +0.0073, 26013 +0.0109, 26014 +0.0029 (all TIES).
+  - Reported, not in the verdict: at 0.04, 26012 and 26014 BEAT their twins (+0.0184, +0.0110); at 0.02 none does.
+- **The audit at 0.03, in rank order:** `s02_26011` 0.7331, `p03_26014` 0.7185, `s02_26014` 0.7157, `p03_26012` 0.7136, `p03_26011` 0.7131, `s02_26012` 0.7063, **`p03_26013` (the champion) 0.7003**, `s02_26013` 0.6894.
+- **Power (dark and lit mean):** the four new networks draw 3.99 to 4.18 kW, against H32's four at 4.43 to 5.22 and `c02` at 4.39. The champion is 4.18, against H32's champion's 4.43 (-0.25).
+- **Lost runs:** the champion loses 13 of 400 (12 dark), the most of any arm; `c02`, `q02` and `q04` lose none. The losses fall on a few hard ids: five networks lose sb-91302, and four lose sb-91384.
+- **Generalisation gap of the champion:** 0.0346 at 1800, smaller than H32's champion's 0.0494 (at 0.02).
+
+**What this shows.**
+- **Raising the price to 0.03 made the search cheaper, not better.** All four new networks draw less than `c02` and than their 0.02 twins. None reaches `c02` at 0.03, at 0.02, or at 0.04.
+- **Against their twins they come out level at the price they were searched for.** They pull ahead only at 0.04, where their lower power is worth more.
+- **The held-out pick failed for the third peer round running.** The 40 held-out ids chose the network that is last of the four on the 200-id audit and loses the most runs, as in H84 and H85.
+- **The best of the new four on the audit (`p03_26014`) still trails H32's champion**, which remains the best of the eight at 0.03.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part E: at least one network loses a run (30).
+  - Part G: YES (80).
+  - Part H at 0.02: IS BEHIND `c02` (50).
+  - The champion's held-out value above `wip`'s start (90).
+- **Missed:**
+  - Part A: IS BEHIND (25), not TIES (50).
+  - Part B: behind `q02` (20) and behind `q04` (30), not TIES (45, 45).
+  - Part C: IS BEHIND H32's champion (5), not BEATS (50).
+  - Part D: 0 ahead (5), not the modal 3.
+  - Part F: 0 of 4 (10), not the modal 2.
+  - Part H at 0.04: IS BEHIND the law (35), not TIES (50).
+  - A container restart (25; none).
+  - **Every miss is in the same direction:** the 0.03 search did worse than registered, at every reading.
+
+**What this does NOT say.** The champion is picked on 40 held-out ids. Four seeds at one price show where these walks ended, not that 0.03 cannot do better with another budget or recipe. It says nothing about the other unread peer results (H74, H76-H82).
+
 ## Round H72, REGISTERED (2026-11-23, before anything is built or flown; every round through H63 is read; H64 to H71 are registered, H64 to H70 built, not flown): UNSEEN DISTURBANCES -- THE TWELVE STORED NETWORKS ON COMPASS DARK WINDOWS THEY WERE NEVER TRAINED ON, AND BEHIND THE TANK'S DEAD-RECKONING NAVIGATOR
 ### 1. Why
 Every network and law of the series was searched on ONE disturbance: the tank's compass dropout (the compass reports for 10 s, is dark for 16 s, every 40 s: `COMPASS` in `render/subAquariumSim.mjs`), and every audit flies that same schedule. **Nothing has asked whether a pilot that ties `c02` on that schedule is a general heading pilot or one fitted to that schedule.** The tank has a second compass event, `"navigator"` (the same pilot behind a dead-reckoning estimator, flown in the same windows), which hands the pilot a different heading signal, and the schedule is a frozen constant that a different dark pattern can replace. This round **runs no search**: it flies the twelve stored 1800-iteration networks of H68 and the comparators on **six conditions**: the registered schedule as the control, four other dark schedules, and the navigator on the registered schedule.
