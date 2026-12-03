@@ -12199,3 +12199,44 @@ section 197's addendum (the sign-flip test past 24 effects).
   6.51 %. Whether the chain and the page run it there -- an entry for the Intel class beside the 1080's in UTH_BY_ADAPTER -- is Keith's call.
 - **The quarter cut does cost quality.** U_TQ gives up about a third of U_TH's gain. So U_TH stays the 1080 class's, where it fits the frame,
   and U_TQ is for the class where U_TH does not.
+
+## 199. ROUND 90 -- U_TQ IN THE INTEL's DEVICE CHAIN: WHAT THE CHAIN COSTS WITH IT. FIXED BEFORE ITS CODE
+
+**Why.** Section 198 made U_TQ the Intel class's learned temporal upscaler, and Keith asked for it to be wired in. Round 88 timed U_TQ alone. In
+the chain it runs differently, as U_TH did for the 1080 (rounds 75-76):
+- Its 17 channels are packed straight from the chain's own buffers, so there is no full-size input buffer and no separate down pass.
+- It needs an unclamped twin of Bt's accumulation.
+- Its upsample-hold-composite takes the final pass's place.
+
+Round 75 found the chain with U_TH at 1.28 x the chain on the 1080, over its 1.25. Round 76's coalesced pack brought it under. Nothing of this
+has been measured for U_TQ or on the Intel.
+
+**ROUND 90's passes (render/denoiseUpscaleGPU.mjs), as round 76's chain with the network at a quarter of the size.**
+- **PACKQ_FAST_WGSL:** U_TQ's 17 channels from the chain's buffers, averaged over 4 x 4, one thread a quarter-size value; the sixteen summed row
+  by row and divided by 16, as quarterInput.
+- **The four layers** on the fast kernel at quarter size.
+- **UPHOLDQ_COMP_WGSL:** upQuarter's taps, the hold, and the light sources, in the final pass's place.
+- **Held to the CPU** at 64 x 64 as round 75's are:
+  - the packed input to quarterInput(temporalInput(...)), within 1e-5;
+  - the image to compositeEmitters(temporalUpscale(U_TQ, x)), within 1e-4.
+- **denoise.html's ?ut=q** runs U_TQ (round 87's net) where ?ut=1 runs U_TH.
+- **The gate times it at 1920 x 1080 on every adapter:** the line "section 199: U_TQ in the chain", read by readH90.
+
+**H90: on the Intel, the chain with its history and U_TQ costs at most 1.25 x the chain with its history**, in every run that counts (h75's rule,
+section 172's threshold).
+- **The 1080's ratio is reported, deciding nothing:** U_TH is the 1080's.
+- **The rig makes exactly two runs on each GPU, each written to its own GPU's file names.**
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the parity rows hold on SwiftShader and on both GPUs.
+- **P2:** H90 holds on the Intel, at 1.15-1.24. The twin accumulation (~44 ms on the Intel, section 98) is the largest new cost, then the
+  pack, the layers (~26 ms) and the upsample-hold-composite (~20 ms), less the final pass. I expect it to hold, but not by much.
+- **P3:** on the 1080 the ratio is 1.08-1.15.
+
+**What each outcome means, fixed now.**
+- **H90 holds:** U_TQ goes into the Intel's chain. UTH_BY_ADAPTER becomes a table of a net per GPU class: U_TH for the 1080 class, U_TQ for the
+  Intel class. denoise.html and the path-tracer page read it.
+- **H90 fails:** the twin accumulation is the cost to cut next. U_TQ is not entered in the chain yet; the page may still offer it by ?ut=q.
+
+**The runs, on Keith's rig, at the round's commit:** tools/render-qa's npm install first (Playwright), then two `realGpuRun --only denoise` on
+each GPU. Each is committed byte for byte before it is read, and section 200 reads them.
