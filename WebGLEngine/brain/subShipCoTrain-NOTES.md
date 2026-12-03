@@ -264,6 +264,8 @@ THE TWO-MODE HARD SUB (2026-12-04; explored, not registered). The plan was the w
   READ: NOT CREDITED, +0.170 z 1.81 -- the right way after all, against the forecast, but short. The two stand-ins split: the default z 0.18, the credited hard
   one z 2.28. Sunk 62 against 67 of 128; alone the same game on all 128. The game keeps the wary sub. If it is tried again, it is a new study against the hard
   stand-in alone, on fresh seeds.
+  TRIED AGAIN (tools/ship/takeSubShipFireHide2.mjs, the hard stand-in only, seeds 2191001-2191128): NOT CREDITED, +0.034 z 0.39, sunk 61 against 61. The
+  lead did not replicate. Closed: the wary sub stays.
 
 THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shipHelmReact-selfcheck.mjs; NOT in the game). The hedgehog helm, unchanged inside,
   keeping station ahead until it hears a contact closing fast (the loudest boat's level rising 0.2 dB a second, a straight-line fit over 30 s), then abeam. IT

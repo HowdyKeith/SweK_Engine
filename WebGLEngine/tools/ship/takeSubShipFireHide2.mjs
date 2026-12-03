@@ -15,6 +15,9 @@
 // FORECAST, for the record (exploration seeds 2301-2364, the hard stand-in): NOT CREDITED -- fire-hide less wary -0.026, z -0.19; sunk 32 (fire-hide) against
 //   24 (wary) of 64; alone the same game on 64 of 64. The first study's hard-stand-in lead does not show on the exploration seeds.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipFireHide2-selfcheck.mjs.
+// READ (tools/ship/takeSubShipFireHide2.reading.json): NOT CREDITED. Fire-hide less wary +0.034, z 0.39; sunk 61 against 61 of 128; alone the same game on 128
+//   of 128. The first study's hard-stand-in z 2.28 did not come back on fresh seeds: it was one stand-in's part of a reading, and a part is not a finding. The game
+//   keeps the wary sub; the fire-hide sub is closed against it on score.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
