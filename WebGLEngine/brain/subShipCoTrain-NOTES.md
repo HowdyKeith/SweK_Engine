@@ -256,4 +256,20 @@ THE TWO-MODE HARD SUB (2026-12-04; explored, not registered). The plan was the w
   for it (sunk no more than the wary sub) by one, and alone it is sunk as often as the attacker (16 of 48 against 0: its approach is the attacker's). Any retreat
   added to the approach (careful once a ship is close) took all its damage away. Not registered on this; it is the candidate for a registered study against the
   wary sub, on the score.
+  BUILT (2026-12-04): brain/subShipFireHide.mjs, with THE FIX FOR ALONE -- careful until it has heard TWO ships at once, so against one ship it is the wary sub,
+  game for game (64 of 64 on the exploration seeds). Held out on the hard ship's seeds with the mate ahead: -0.732 against the wary sub's -0.731, dealt 0.038,
+  sunk 25 of 48 (the unfixed one: -0.653, 23 -- waiting to hear two ships costs it a little). WHERE THE GAME COULD USE IT: you the ship on hard meet the wary sub,
+  and sail alone unless you take your mate -- alone the two play the same game, so the one game it could change is you on hard WITH YOUR MATE. Registered there:
+  tools/ship/takeSubShipFireHide.mjs (forecast: not credited, z -1.52 the wrong way).
+
+THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shipHelmReact-selfcheck.mjs; NOT in the game). The hedgehog helm, unchanged inside,
+  keeping station ahead until it hears a contact closing fast (the loudest boat's level rising 0.2 dB a second, a straight-line fit over 30 s), then abeam. IT
+  WORKS AS BUILT -- and in the hard ship's fight it CHANGES NOTHING: on the exploration seeds it reacted in 37 of 64 games against the trained and wary subs and the
+  outcome of every one was the plain mate's. The reason is in the helm: a mate keeps station only while it has nothing to hunt, and here it hears the sub from its
+  first look (a level near 11 dB) and hunts it from then on -- its station is only where it starts. So no study was registered: two helms that play the same game
+  have nothing to decide. What WOULD change the fight is how the mate hunts, not where it waits; the one such reaction tried (not chasing a contact that closes
+  fast, holding by the lead) let the cautious subs away more at every setting. SAID PLAINLY, an error found on the way: the first exploration's small differences
+  (-0.019) came from a bug in the exploration script -- its mate kept station on the starboard side on every seed, where the scenario mirrors half of them to port --
+  not from the reaction; and the first module moved its station point along the wrong sideways axis (its check measured with the same wrong axis). Both fixed; the
+  check now measures with the helm's own station-keeping.
 ```
