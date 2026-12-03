@@ -475,3 +475,7 @@ process.exit(fails === 0 ? 0 : 1);
 // copying the page, not the run; share without the copy-by-hand fallback; the share button not bound.
 // SABOTAGE (2026-12-04, section 12): 8 mutants, all RED -- the bar always drawn rightward; not scaled by the lead; never capped; the numbers back in its text;
 // no numbers for a screen reader; share as a race copying the watch link; the race link without ghost=1; no share-as-a-race button.
+// SABOTAGE (2026-12-04, section 13): 8 mutants, all RED -- no end bar (2 red); the end bar against half the ghost's score; the end bar in the running words; the
+// race never kept; the tally overwritten, not added; a win counted as a loss; the tally not listed; a plain game kept as a race (red in 11 sections: it throws on
+// every plain game's end -- loud, not quiet). (The first run of section 13 failed on the check, not the page: the same race URL opened twice is only a hash change,
+// so the second "race" was the first one's finished page. The row now opens a blank page between.)
