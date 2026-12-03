@@ -3332,6 +3332,43 @@ Part A: BEATS 92, TIES 6, IS BEHIND 2. Part B: BEATS 75, TIES 22, IS BEHIND 3. P
 It does not say the descent in power is smooth or a step: a search at one price shows where the walk ended at that price, the champions of H55 and H61 are each the best of four by a held-out value on 40 ids, and a middle point drawn once cannot tell a smooth curve from a narrow step. There is no stored law at 0.12, so Parts A and B read against comparators of other prices; Parts C and D read the flown champions at a price neither was searched at. It says nothing about H64 to H80.
 
 
+## Round H81, RESULT (2026-12-03): AT 0.12 THE SEARCH FALLS BETWEEN THE TWO THRIFTY PILOTS IN POWER (1.31-1.56 kW) -- A SMOOTH DESCENT, NOT A STEP; THE CHAMPION BEATS c02 AND q04, TIES H55'S CHAMPION AND IS BEHIND H61'S, EVEN AT 0.12
+Searched and flown on a peer, not in the sandbox: peer job `rig-h81` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The four seeds 26011-26014, 1800 iterations each, took 17,376 s; **every search resumed once, from its state at iteration 200** (a restart, recovered by the resumable state). The flight took 94 s on ids 101200-101399, 160 s, dark and lit. The data was committed unread at `48aff9089` (the job log was not opened) and read once with `node tools/ship/headToHead81Cmd.mjs fly --from-json brain/rig-results/head-to-head81.json`. **All 16 checks pass**: the fifteen registered rows plus H32's resume proof, which this build prints as a row.
+
+**The verdict, as printed (8 parts):** THE CHAMPION BEATS C02; THE CHAMPION BEATS THE LAW OF PRICE 0.04; THE CHAMPION TIES H55'S CHAMPION; THE CHAMPION IS BEHIND H61'S CHAMPION; LOST SUBS IN THE P12 NETWORKS: NONE; NETWORKS NOT BEHIND C02: 4 OF 4; THE CHAMPION'S MEAN POWER IS BETWEEN H55'S AND H61'S; AT 0.08 THE CHAMPION IS BEHIND H55'S CHAMPION, AT 0.16 THE CHAMPION IS BEHIND H61'S CHAMPION.
+
+**The numbers** (penalised priced score at 0.12, paired by id, 200 ids). Every seed started at 0.0858 (`wip` at 0.12). The champion at every checkpoint is `p12_26012` (held-out 0.5281 at 1800, gap 0.0400). It is second of the four on the audit; `p12_26013` is the best.
+- **The champion against:** `c02` +0.2130 (se 0.0104; better 186, worse 14), BETTER; `q04` +0.1054 (se 0.0095), BETTER; H55's champion `p08_26012` -0.0048 (se 0.0044), TIES; H61's champion `p16_26012` -0.0257 (se 0.0058; better 74, worse 126), WORSE.
+- **The audit at 0.12, in rank order:** **`p16_26012` 0.5504**, `p12_26013` 0.5320, `p08_26012` 0.5295, `p12_26012` 0.5247, `p12_26011` 0.5201, `p12_26014` 0.5139. The 0.16 search's champion is the best network at 0.12.
+- **The descent in power** (mean of dark and lit, kW): H55's champion 1.60, the four new 1.56, 1.42, 1.41 and 1.31, H61's champion 1.04. Every new network lies between the two flown champions, 0.05 to 0.29 kW below H55's and 0.27 to 0.52 kW above H61's. Their dark scores (0.686 to 0.707) also lie between H55's (0.723) and H61's (0.678).
+- **Other prices (reported):** at 0.08 the champion is behind H55's champion (-0.0126, se 0.0041); at 0.16 it is behind H61's (-0.0403, se 0.0062) and ties H55's. It beats `c02` and `q04` at both.
+- **Lost runs:** none in the four new networks, H55's or H61's champion; `s02_26011` loses one lit run.
+- **Generalisation gaps at 1800:** 0.0400 to 0.0511 (H55's champion 0.0486 at 0.08, H61's 0.0353 at 0.16).
+
+**What this shows.**
+- **Power falls smoothly with price from 0.08 to 0.16.** At 0.12 the search finds pilots between the 0.08 and 0.16 ones, in power and in dark score, not a jump to either.
+- **The searched pilots beat both laws by a wide margin at this price,** as at 0.08 and 0.16.
+- **The 0.16 network is better at 0.12 than the 0.12 search's own champion,** and the champion is behind H55's at 0.08 and H61's at 0.16. At these prices H61's one-kilowatt pilot is the strongest network read so far; the 0.12 search, from four seeds, did not reach it.
+- **The held-out pick chose the second best of four** on the audit.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: BEATS (92).
+  - Part B: BEATS (75).
+  - Part C: TIES (45).
+  - Part E: no network loses a run (a loss was 25).
+  - Part F: 4 of 4 (65).
+  - Part G: BETWEEN (60).
+  - The champion's power below 1.5 kW (55; 1.41).
+  - Its held-out value above `wip`'s start (99).
+- **Missed:**
+  - Part D: IS BEHIND H61's champion (30), not TIES (45).
+  - Part H at 0.08: IS BEHIND H55's champion (30), not TIES (50).
+  - Part H at 0.16: IS BEHIND H61's champion (30), not TIES (45).
+  - A container restart happened (25): every search resumed from iteration 200.
+
+**What this does NOT say.** "Smooth" rests on one draw of four seeds at 0.12 and one stored champion at each neighbouring price. That the 0.16 champion leads at 0.12 is one network on 200 ids. The champion is picked on 40 held-out ids. It says nothing about the last unread peer result (H82).
+
 ## Round H82, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H58's result included; H64 to H81 are registered and built, not flown): A DIFFERENT SEED SET -- FOUR NEW SEEDS OF H58'S SEARCH AT PRICE 0, DOES THE SEVENTEEN-KILOWATT PILOT REPLICATE?
 ### 1. Why
 H58 (price 0, seeds 26011-26014) removed the power penalty altogether and the search spent it: the four networks drew 14.4 to 17.4 kW (H32's champion 4.4, the autopilot 3.8), the champion `p00_26013` beat `c02` by 0.047 (155 ids of 200), the law of 0.005 by 0.024 and H32's champion by 0.052, every seed beat its 0.02 twin by 0.03 to 0.09, **and every one of the four lost runs (10, 5, 2 and 3 of 400)**, the only price round where every network lost subs. It is four seeds and one champion picked by a held-out value on 40 ids, and a pilot at 17 kW is the regime where a different draw is likeliest to lose the sub outright. H74, H76, H78 and H80 redraw the 0.02, 0.08, 0.16 and 0.01 searches; **nothing has redrawn the unpriced search**, the ceiling every priced round is read against. This round runs **four new seeds on H58's exact configuration** and flies them next to H58's four.
