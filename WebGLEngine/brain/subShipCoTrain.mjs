@@ -17,6 +17,7 @@
 //     co6 [--rounds 3]                 the attacker against the pair, POOLED FROM ROUND 0 on the ship's side (the sixth co-training)
 //     poolship [--iterations 30]       one ship against every sub of the fifth co-training at once (brain/subShipPoolShip.json)
 //     convoysub [--iterations 40]      a sub for convoys, from the attacker, against one escort and a two-corvette screen (2026-12-02)
+//     hhsub [--iterations 60]          a sub for the hedgehog screen, from the attacker, against the page's screen: two hedgehog corvettes with the K-gun (2026-12-03)
 //     mate [--iterations 40] [--wide]  the mate of a pair, the lead the hard ship (brain/subShipMateTrained.json; --wide: out to 800 m either side)
 //     attack [--start co3|trained] [--weight 1] [--sunk-penalty 0] [--ships game|co4]   a sub trained with its damage counted beside its score (brain/subShipAttacker.json)
 //   THE MODES DONE -- kept so that each record can be made again, word for word, from its own command:
@@ -137,6 +138,9 @@ export function crossTable(pairs, { seeds = CO_HOLDOUT, fights = FIGHTS } = {}) 
 // THE CONVOY SUB (2026-12-02, "a sub trained for the convoy"): from the attacker, its score in the escort fight and against the screen, with the default and the hard
 // escort numbers; on its own seeds
 export const CONVOY_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3601 + i)), CONVOY_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3701 + i)), CONVOY_FIGHTS = Object.freeze(["escort", "screen"]);
+// THE HEDGEHOG-SCREEN SUB (2026-12-03, "train a sub against the hedgehog screen"): from the attacker (the best stand-in on "break the hedgehog screen", 4 of 32), its
+// score against the page's screen -- two hedgehog corvettes with the K-gun at the default numbers, as sub-vs-ship3d.html flies "screen-hh"; on its own seeds
+export const HH_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3801 + i)), HH_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3901 + i));
 export const CO6_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3401 + i)), CO6_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3501 + i));
 export const CO5_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3001 + i)), CO5_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3101 + i)), CO5_FIGHTS = Object.freeze(["alone", "pair"]);
 // THE MATE TRAINED (2026-12-01, "a pair helm trained together"): the lead fixed (the hard ship), the MATE's numbers searched -- where it sails ([ahead, abeam], abeam on
@@ -188,6 +192,15 @@ if (typeof process !== "undefined" && process.argv && /subShipCoTrain\.mjs$/.tes
         for (const [name, mk] of Object.entries({ convoy: () => makeSub(theta), attacker: () => makeSub(A), raider: makeRaider, "screen raider": makeScreenRaider })) { held[name] = {}; for (const f of CONVOY_FIGHTS) for (const [sn, sh] of Object.entries(ships)) { let sc = 0, dealt = 0, sunk = 0; for (const seed of CONVOY_HOLDOUT) { const d = duelOf(mk, sh, f, seed); sc += d.sub; dealt += d.dealt; sunk += d.subSunk ? 1 : 0; } held[name][`${f}/${sn}`] = { score: sc / CONVOY_HOLDOUT.length, dealt: dealt / CONVOY_HOLDOUT.length, sunk }; } }
         console.log(`HELD OUT (${CONVOY_HOLDOUT[0]}-${CONVOY_HOLDOUT.at(-1)}): score / freighter damage / sunk, each fight and escort`); for (const [k, v] of Object.entries(held)) console.log(`  ${k.padEnd(14)} ${Object.entries(v).map(([f, x]) => `${f} ${x.score.toFixed(3)}/${x.dealt.toFixed(3)}/${x.sunk}`).join("   ")}`);
         if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs convoysub", iterations, fights: CONVOY_FIGHTS, train: [CONVOY_TRAIN[0], CONVOY_TRAIN.at(-1)], holdout: [CONVOY_HOLDOUT[0], CONVOY_HOLDOUT.at(-1)], theta, fitness: r.fitness, history: r.history, held }, null, 1) + "\n"); console.log(`wrote ${out}`); }
+    } else if (mode === "hhsub") {
+        const A = JSON.parse(fs.readFileSync(new URL("./subShipAttacker.json", import.meta.url), "utf8")).theta, iterations = Number(opt("iterations", 60));
+        const fit = (th) => subFitness(th, HH_TRAIN, SHIP_KG_DEFAULT, ["screen"]);
+        console.log(`[subShipCoTrain hhsub] the sub from the attacker, ${iterations} steps, its score against the hedgehog screen, seeds ${HH_TRAIN[0]}-${HH_TRAIN.at(-1)}`);
+        const r = es({ bounds: SUB_BOUNDS, names: SUB_NAMES, start: clampSub(A), fit, iterations, seed: 801, log: (m) => console.log(m) }), theta = clampSub(r.theta);
+        const { makeScreenRaider } = await import("./subConvoyAttack.mjs"), CV = JSON.parse(fs.readFileSync(new URL("./subShipConvoySub.json", import.meta.url), "utf8")).theta, held = {};
+        for (const [name, mk] of Object.entries({ hh: () => makeSub(theta), attacker: () => makeSub(A), convoy: () => makeSub(CV), "screen raider": makeScreenRaider })) { let sc = 0, dealt = 0, sunk = 0, won = 0; for (const seed of HH_HOLDOUT) { const d = duelOf(mk, SHIP_KG_DEFAULT, "screen", seed); sc += d.sub; dealt += d.dealt; sunk += d.subSunk ? 1 : 0; won += d.dealt >= 1 ? 1 : 0; } held[name] = { score: sc / HH_HOLDOUT.length, dealt: dealt / HH_HOLDOUT.length, sunk, won }; }
+        console.log(`HELD OUT (${HH_HOLDOUT[0]}-${HH_HOLDOUT.at(-1)}): score / freighter damage / freighters sunk / sub sunk`); for (const [k, v] of Object.entries(held)) console.log(`  ${k.padEnd(14)} ${v.score.toFixed(3)} / ${v.dealt.toFixed(3)} / ${v.won} / ${v.sunk}`);
+        if (out) { fs.writeFileSync(out, JSON.stringify({ tool: "brain/subShipCoTrain.mjs hhsub", iterations, fights: ["screen"], train: [HH_TRAIN[0], HH_TRAIN.at(-1)], holdout: [HH_HOLDOUT[0], HH_HOLDOUT.at(-1)], theta, fitness: r.fitness, history: r.history, held }, null, 1) + "\n"); console.log(`wrote ${out}`); }
     } else if (mode === "poolship") {
         // (2026-12-02, "a ship that doesn't forget") one ship trained against EVERY round's sub of the fifth co-training at once -- a fixed pool -- alone and as a pair,
         // from the hard ship; held out against each of those subs, beside the hard ship and the fifth co-training's ships
