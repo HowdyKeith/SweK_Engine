@@ -17,6 +17,7 @@
 //  11  THE RACE SCORED AS IT GOES, SHARE YOUR BEST   (2026-12-04)
 //  12  THE LEAD AS A BAR, SHARE AS A RACE   (2026-12-04)
 //  13  THE RACE'S END AS A BAR, THE RACES KEPT BESIDE THE BEST   (2026-12-04)
+//  14  REMATCH THE GHOST, THE RACES IN THE CAMPAIGN'S SUMMARY   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -413,6 +414,38 @@ await section(async () => {
     ok("!! THE RACES KEPT BESIDE THE BEST: each race's result is tallied under its mission's best (two races, two counted, the last one's side kept), the scores list shows the tally; a plain game keeps none and draws no bar",
         !!r1.kept && !!r2.kept && r1.kept.won + r1.kept.lost + r1.kept.tied === 1 && r2.kept.won === tally.won && r2.kept.lost === tally.lost && r2.kept.tied === tally.tied && r2.kept.last === r2.side
         && list === `races: ${tally.won} won, ${tally.lost} lost${tally.tied ? `, ${tally.tied} tied` : ""}` && plain.bar === false && plain.same, JSON.stringify({ k1: r1.kept, k2: r2.kept, list, plain }));
+});
+console.log("14. REMATCH THE GHOST, THE RACES IN THE CAMPAIGN'S SUMMARY (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => localStorage.clear()); await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p");
+    const url = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
+    const raceUrl = url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#") + "&ghost=1", replayUrl = url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#");
+    // a race run to its end, then REMATCH: the end screen goes, a new live race starts from the beginning with the ghost beside it; finished, it is tallied again
+    const rematch = () => pg.evaluate(() => { const h = window.__subShip, old = h.live, btn = document.getElementById("rematch"); if (!btn) return { btn: false }; btn.click(); const live = h.live;
+        return { btn: true, fresh: live !== old, ghost: !!(live && live.ghost), hidden: document.getElementById("end").hidden, tick: live.d.tick, gtick: live.ghost && live.ghost.d.tick, keys: document.getElementById("keys").textContent }; });
+    const tallyOf = () => pg.evaluate(() => { const k = window.__subShip.bestKey().replace("subShip.best.", "subShip.race."), t = JSON.parse(localStorage.getItem(k) || "null"); return t ? t.won + t.lost + t.tied : 0; });
+    await open(raceUrl); await pg.evaluate(() => window.__subShip.advance(500)); const n1 = await tallyOf(); const full = await rematch();
+    await pg.evaluate(() => window.__subShip.advance(500)); const n2 = await tallyOf(), ended = await pg.evaluate(() => !document.getElementById("end").hidden && !!document.getElementById("rematch"));
+    // a race taken over at 60 s and run to its end: REMATCH takes over at 60 s again, racing
+    await open(replayUrl); await pg.evaluate(() => { const h = window.__subShip; h.at(60); document.getElementById("raceFrom").click(); h.advance(500); }); const taken = await rematch();
+    // a plain game taken over (no race) ends with no rematch
+    await open(replayUrl); const plain = await pg.evaluate(() => { const h = window.__subShip; h.at(60); document.getElementById("takeOver").click(); h.advance(500); return { ended: !document.getElementById("end").hidden, btn: !!document.getElementById("rematch") }; });
+    // the campaign's summary: a races column -- the tally kept under each stage's best, a dash where none was raced
+    await open(`${base}?pause=1`);
+    const sum = await pg.evaluate(() => { localStorage.clear(); const h = window.__subShip; localStorage.setItem(`subShip.race.freighter.sub.${h.state.diff}`, JSON.stringify({ won: 3, lost: 1, tied: 0, last: "you" })); localStorage.setItem(`subShip.race.huntHider.ship.${h.state.diff}`, JSON.stringify({ won: 0, lost: 2, tied: 1, last: "level" }));
+        const d = document.createElement("div"); d.innerHTML = h.campaignSummary(); const head = [...d.querySelectorAll("tr")][0], rows = [...d.querySelectorAll("tr")].slice(1);
+        return { head: [...head.children].map((c) => c.textContent), rows: rows.map((tr) => { const c = tr.querySelector(".races"); return [tr.children[0].textContent, c ? c.textContent : null]; }) }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! REMATCH THE GHOST: a race's end offers it; it starts a new live race from the beginning with the ghost beside it, the end screen gone; that race ends and is tallied too",
+        full.btn && full.fresh && full.ghost && full.hidden && full.tick <= 1 && full.gtick === full.tick && n1 === 1 && n2 === 2 && ended && errs.length === 0, JSON.stringify({ full, n1, n2, ended }));
+    ok("!! A TAKEN-OVER RACE IS REMATCHED FROM WHERE IT WAS TAKEN OVER (60 s), racing; a plain take-over's end offers no rematch",
+        taken.btn && taken.fresh && taken.ghost && taken.hidden && Math.abs(taken.tick / 30 - 60) < 0.6 && taken.gtick === taken.tick && /racing the recorded run/.test(taken.keys) && plain.ended && !plain.btn && errs.length === 0, JSON.stringify({ taken, plain }));
+    const row = (name) => (sum.rows.find((r) => r[0] === name) || [])[1];
+    ok("!! THE RACES IN THE CAMPAIGN'S SUMMARY: a races column, each stage's tally as kept (a tie named only when there was one), a dash where none was raced",
+        sum.head.includes("races") && sum.rows.length === 7 && row("sink the freighter") === "3 won, 1 lost" && row("hunt the hider, as a pair") === "0 won, 2 lost, 1 tied" && sum.rows.filter((r) => r[1] === "-").length === 5, JSON.stringify(sum));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

@@ -371,8 +371,8 @@ function scoreOf(r, you, cls) { if (you === "sub") return r.score; const hp = SH
 function sunkBy(events, you = state.you, escort = state.escort) { const e = (events || []).find((x) => x.type === "loss" && x.who === "sub"); if (!e || e.by === undefined) return null;
     return e.by === D.SHIP_ID ? (you === "ship" ? "your ship" : "the ship") : escort === "pair" ? (you === "ship" ? "your mate" : "the mate") : `escort ${e.by - D.SHIP_ID}`; }
 /** The campaign won (2026-12-01): each stage's best as this browser keeps it, as a table. */
-function campaignSummary() { const rows = CAMPAIGN.map((name) => { const m = MISSIONS[name], you = (m.set && m.set.you) || state.you; let b = null; try { const v = localStorage.getItem(`subShip.best.${name}.${you}.${state.diff}`); b = v === null ? null : Number(v); } catch { /* none kept */ } return `<tr><td>${m.label}</td><td>${you}</td><td>${b === null ? "-" : b.toFixed(2)}</td></tr>`; });
-    return `<table id="campaignTable"><tr><th>stage</th><th>as</th><th>best (${state.diff})</th></tr>${rows.join("")}</table>`; }
+function campaignSummary() { const rows = CAMPAIGN.map((name) => { const m = MISSIONS[name], you = (m.set && m.set.you) || state.you; let b = null; try { const v = localStorage.getItem(`subShip.best.${name}.${you}.${state.diff}`); b = v === null ? null : Number(v); } catch { /* none kept */ } const v = readRace(`subShip.best.${name}.${you}.${state.diff}`); return `<tr><td>${m.label}</td><td>${you}</td><td>${b === null ? "-" : b.toFixed(2)}</td><td class="races">${v ? `${v.won} won, ${v.lost} lost${v.tied ? `, ${v.tied} tied` : ""}` : "-"}</td></tr>`; });
+    return `<table id="campaignTable"><tr><th>stage</th><th>as</th><th>best (${state.diff})</th><th>races</th></tr>${rows.join("")}</table>`; }   // races (2026-12-04): the tally kept beside each stage's best
 function showEnd(r) {
     const won = state.you === "sub" ? r.winner === "sub" : r.subFate === "sunk", lost = state.you === "sub" ? r.subFate === "sunk" : r.winner === "sub";
     const verdict = state.you === "both" ? (r.winner === "sub" ? "The sub wins" : r.subFate === "sunk" ? "The ship wins" : "Neither side sunk") : won ? "You win" : lost ? "You are sunk" : "Neither side sunk", sc = scoreOf(r, state.you === "both" ? "sub" : state.you, state.cls);
@@ -385,7 +385,7 @@ function showEnd(r) {
         if (done && k + 1 < CAMPAIGN.length) { setCampaignStage(k + 1); extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} done</div><button id="nextStage">Next mission: ${MISSIONS[CAMPAIGN[k + 1]].label}</button>`; }
         else if (done) extra += `<div id="campaignWon"><b>the campaign is won</b>${campaignSummary()}</div>`; else extra += `<div>campaign: stage ${k + 1} of ${CAMPAIGN.length} -- try again</div>`; }
     if (state.daily) extra += `<div>today's challenge (${state.daily})${state.escort === "pair" && MISSIONS[state.mission].set && MISSIONS[state.mission].set.escort === "none" ? ", with a mate" : ""}: share your replay to compare scores</div>`;
-    let raced = null; if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; raced = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div><div id="endRace"></div>`; }
+    let raced = null; if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; raced = gs; extra += `<div>the ghost scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div><div id="endRace"></div><button id="rematch">Race the ghost again</button>`; }
     $("end").insertAdjacentHTML("beforeend", extra);
     // (2026-12-04) the race's end: the bar as it finished, and the result kept beside this mission's best (the scores list shows the tally)
     if (raced !== null) { const side = raceBarInto($("endRace"), sc, raced, "at the end", ["you won the race", "the ghost won the race", "a tied race"]); writeRace(side); }
@@ -396,6 +396,8 @@ function showEnd(r) {
         if (newBest) try { localStorage.setItem(bestKey().replace("subShip.best.", "subShip.run."), h.toString()); } catch { /* not kept */ } }   // (2026-12-04) the best run, to watch again from the scores
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
+    // (2026-12-04) REMATCH THE GHOST: the same race again -- from the start, or from the moment it was taken over
+    if ($("rematch")) $("rematch").onclick = () => { $("end").hidden = true; if (raceFromT === null) runDuel(); else takeOverAt(raceFromT, true); };
     // (2026-12-02) PRACTISE: the same opponent and settings, as free play on the next seed -- out of the campaign or the daily challenge, scored as free play
     $("practice").onclick = () => { state.campaignStage = undefined; state.daily = undefined; state.mission = "free"; $("mission").value = "free"; state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); showBest(); };
 }
@@ -545,7 +547,8 @@ const HARD_MATE_STATION = "ahead";
 const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
 // the replay handed to the player at time t (s): the same game, live, the recorded keys up to t (2026-12-02)
 let takeFrom = null;
-function takeOverAt(t, race = false) { if (!REPLAY || state.you === "both") return; takeFrom = { bits: REPLAY, tick: Math.max(1, Math.round(t / D.DT)), race }; state.replaying = false; state.playing = false; $("play").textContent = "Play"; runDuel(); }   // race (2026-12-04): the recorded run goes on as a ghost
+let raceFromT = null;   // (2026-12-04) where the last race was taken over from (null: a race from the start), for the rematch
+function takeOverAt(t, race = false) { if (!REPLAY || state.you === "both") return; raceFromT = race ? t : null; takeFrom = { bits: REPLAY, tick: Math.max(1, Math.round(t / D.DT)), race }; state.replaying = false; state.playing = false; $("play").textContent = "Play"; runDuel(); }   // race (2026-12-04): the recorded run goes on as a ghost
 function runDuel() {
     const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : HARD_MATE_STATION], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
     const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "attacker" ? makeSub(ATTACKER.theta) : state.sub === "hh-raider" ? makeSub(HH_SUB.theta) : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());

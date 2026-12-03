@@ -18,6 +18,9 @@
 //   stand-in -0.323, z -1.88; the credited one -0.056, z -0.31); alone the same game on 64 of 64. On the hard AI ship's held-out seeds (4101-4148, the mate ahead) it
 //   scored -0.732 against the wary sub's -0.731, dealt 0.038 against 0, and was sunk 25 times against 22 of 48: dangerous, but not better.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipFireHide-selfcheck.mjs.
+// READ (tools/ship/takeSubShipFireHide.reading.json): NOT CREDITED. Fire-hide less wary +0.170, z 1.81 -- the other way from the forecast, and short of 2
+//   (the default stand-in +0.022, z 0.18; the credited hard stand-in +0.317, z 2.28); sunk 62 against the wary sub's 67 of 128; alone the same game on 128 of
+//   128. The game keeps the wary sub. The hard stand-in's z 2.28 is a lead for a NEW study (a new reading, never pooled with this one), not a credit here.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

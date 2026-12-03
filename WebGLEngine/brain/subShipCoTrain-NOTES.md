@@ -261,6 +261,9 @@ THE TWO-MODE HARD SUB (2026-12-04; explored, not registered). The plan was the w
   sunk 25 of 48 (the unfixed one: -0.653, 23 -- waiting to hear two ships costs it a little). WHERE THE GAME COULD USE IT: you the ship on hard meet the wary sub,
   and sail alone unless you take your mate -- alone the two play the same game, so the one game it could change is you on hard WITH YOUR MATE. Registered there:
   tools/ship/takeSubShipFireHide.mjs (forecast: not credited, z -1.52 the wrong way).
+  READ: NOT CREDITED, +0.170 z 1.81 -- the right way after all, against the forecast, but short. The two stand-ins split: the default z 0.18, the credited hard
+  one z 2.28. Sunk 62 against 67 of 128; alone the same game on all 128. The game keeps the wary sub. If it is tried again, it is a new study against the hard
+  stand-in alone, on fresh seeds.
 
 THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shipHelmReact-selfcheck.mjs; NOT in the game). The hedgehog helm, unchanged inside,
   keeping station ahead until it hears a contact closing fast (the loudest boat's level rising 0.2 dB a second, a straight-line fit over 30 s), then abeam. IT
