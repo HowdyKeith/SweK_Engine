@@ -3090,7 +3090,7 @@ Searched and flown on a peer, not in the sandbox: peer job `rig-h77` on Greener 
 - **The audit at 0.04, in rank order:** `p04_26014` 0.6707, **`p04_26011` (the champion) 0.6598**, `p08_26012` 0.6486, `p08_26014` 0.6380, `p08_26013` 0.6364, `p04_26013` 0.6329, `p08_26011` 0.6308, `p04_26012` 0.6131.
 - **Against `q04` in raw terms** (reported): each new network flies about the same dark heading (within 0.006, except `p04_26013` -0.026), a better lit one (+0.002 to +0.039), and draws 0.33 to 0.62 kW more. Only `p04_26013` draws less.
 - **Power:** the four draw 3.11 to 4.04 kW, about the autopilot's 3.76 (champion 4.04). That is below `c02`'s 4.49, well above `q04`'s 3.42, and far above H55's 0.08 networks (1.56 to 1.94).
-- **Lost runs:** `p04_26012` 36 and `p04_26013` 25 of 400, the most any searched network of this family has lost on a 200-id audit read here. `c02` and `q04` lose none. The same two seeds have the largest generalisation gaps (0.0867 and 0.0620; the champion's is 0.0355).
+- **Lost runs:** `p04_26012` 36 and `p04_26013` 25 of 400. `c02` and `q04` lose none. The same two seeds have the largest generalisation gaps (0.0867 and 0.0620; the champion's is 0.0355).
 
 **What this shows.**
 - **At 0.04 a 963-weight search does not beat the four-weight law tuned at that price.** It also does not reach `c02`, which was tuned near 0.02, at 0.04, 0.02 or 0.08.
