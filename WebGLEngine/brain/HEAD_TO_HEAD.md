@@ -3091,6 +3091,35 @@ Part A: TIES 50, BEATS 35, IS BEHIND 15. Part B: TIES 55, BEATS 30, IS BEHIND 15
 It does not say 0.005 is a price anyone should fly at, or that the power is monotone in price: four seeds at one price show where the walk ended, the champion is picked by a held-out value on 40 ids, and H58's and H50's champions are read at a price they were not searched at. The comparison with them is between searches run at different times with the same code. `q005` is a four-weight law tuned on H27's own train ids and budget. It says nothing about H64 to H84.
 
 
+## Round H85, RESULT (2026-12-03): AT 0.005 THE CHAMPION TIES c02, IS BEHIND THE LAW OF ITS PRICE AND BEHIND H50'S CHAMPION -- THE SEARCH BOUGHT POWER (9.6 kW) WITHOUT SCORE, AND THE HELD-OUT PICK CHOSE THE WORST OF ITS FOUR ON THE AUDIT
+Searched and flown on a peer, not in the sandbox: peer job `rig-h85` on Greener (Intel i7-6850K, 12 workers), pinned to commit 53681ece7. The four seeds 26011-26014, 1800 iterations each (checkpoints 900, 1200, 1500, 1800), took 14,968 s, and the flight 96 s on ids 105200-105399, 160 s, dark and lit. Read once with `node tools/ship/headToHead85Cmd.mjs fly --from-json brain/rig-results/head-to-head85.json`; the data was committed unread at `9cad26ce7`. **The job failed twice before it succeeded** (attempt 2: "the runner exited 1", 2026-11-30); seed 26012 resumed from iteration 300, the other three never resumed. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE CHAMPION TIES C02; THE CHAMPION IS BEHIND THE LAW OF PRICE 0.005; THE CHAMPION BEATS H58'S CHAMPION; THE CHAMPION IS BEHIND H50'S CHAMPION; NETWORKS NOT BEHIND C02: 4 OF 4; LOST SUBS IN THE P005 NETWORKS: p005_26011 3, p005_26013 3; THE CHAMPION'S MEAN POWER IS BELOW H58'S CHAMPION'S AND ABOVE H50'S: YES; AT 0.01 THE CHAMPION IS BEHIND H50'S CHAMPION, AT 0 THE CHAMPION IS BEHIND H58'S CHAMPION.
+
+**The numbers** (penalised priced score at 0.005, paired by id, 200 ids). Every seed started at 0.8284 (`wip` at 0.005). The champion at 1800 is `p005_26011` (held-out 0.8606; seed 26013 led at 900 and 1200).
+- Against `c02`: -0.0038 (se 0.0066; better 98, worse 102), TIES.
+- Against `q005`: -0.0202 (se 0.0064), WORSE.
+- Against H58's champion `p00_26013`: +0.0182 (se 0.0056), BETTER.
+- Against H50's champion `p01_26014`: -0.0157 (se 0.0054; better 74, worse 126), WORSE.
+
+The audit at 0.005, in rank order: `p01_26014` 0.8556, `p005_26012` 0.8536, `p005_26013` 0.8513, `p005_26014` 0.8462, **`p005_26011` (the champion) 0.8399**, `p00_26013` 0.8217. Mean power (dark and lit): `c02` 4.31 kW, H50's champion 6.43, the four new 7.35 to 9.69 (the champion 9.56), H58's champion 17.02. Reported, not in the verdict: at 0 the champion is +0.0225 over `c02` (BETTER) and ties H50's champion (-0.0000); at 0.01 and 0.02 it is behind `c02`, `q005` and H50's champion.
+
+**What this shows.**
+- **The walk at 0.005 stopped buying power well short of H58's 17 kW** (7.4 to 9.7 kW across the four), as the registration asked. **But the power it kept bought no score:** at price 0 the champion only ties H50's champion, which draws 3 kW less. So H50's champion, searched at 0.01, beats it even at 0.005, the price it was searched for.
+- **The held-out pick failed again.** The 40 held-out ids chose the seed that is last of the four on the 200-id audit, as in H84. Three of the four new networks are within 0.004 of H50's champion on the audit; the champion is 0.016 behind.
+- No network fell behind `c02` (4 of 4), but two of the four lost 3 runs each in 400 (all dark).
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:** Part A TIES (50); Part C BEATS (50); Part F, at least one network loses a run (55); Part G YES (55); Part H at 0, IS BEHIND H58's (55); the champion's power between 2 and 17 kW (90); its held-out value above `wip`'s start (98); an interruption at least once (35: the job failed twice, and 26012 resumed).
+- **Missed:**
+  - Part B: IS BEHIND the law (15), not TIES (55).
+  - Part D: IS BEHIND H50's (30), not TIES (45).
+  - Part E: 4 of 4 (23), not the modal 3.
+  - Part H at 0.01: IS BEHIND H50's (30), not TIES (50).
+  - Every miss is in the same direction: the 0.005 champion is weaker against the 0.01 pilots than expected.
+
+**What this does NOT say.** The champion is picked on 40 held-out ids. H50's and H58's champions are read at a price they were not searched at, and were searched at different times with the same code. Four seeds at one price show where these walks ended, not that power falls smoothly with price. It says nothing about the other unread peer results (H68, H71-H74, H76-H82).
+
 ## Round H86, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H36's result included; H64 to H85 are registered and built or registered, not flown): A DIFFERENT SEED SET -- FOUR NEW SEEDS OF H36'S (4+16) POPULATION SEARCH, DOES THE TIE WITH c02 AND THE LIFT OF THE WEAK SEEDS REPLICATE?
 ### 1. Why
 H36 ran a (4+16) evolution strategy with crossover at 0.02, spending H32's number of evaluations, on H32's seeds 26011-26014. Its champion `v02_26012` tied `c02` (-0.0043, se 0.0033), `q02` and H32's champion; three of four beat the (1+1) network of their own seed, the weakest (26013) gaining most (+0.0342); one of four was not behind `c02`; the champion's gap (0.0339) was below H32's (0.0494); one network lost one run of 400. That is **four seeds, one champion picked by held-out value on 40 ids**, and the twin gains are paired across a (1+1) search whose own seeds H74 is redrawing. H74 redraws the (1+1) search, H76, H78, H80 and H82 other prices, H84 the smaller networks; **nothing has redrawn the population search**, the one whose result was a reduction in spread and not a move in value. This round runs **four new seeds on H36's exact configuration** and flies them next to H36's four and H32's champion.
