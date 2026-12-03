@@ -3205,6 +3205,43 @@ Part A: BEATS 70, TIES 28, IS BEHIND 2. Part B: BEATS 55, TIES 38, IS BEHIND 7. 
 It does not say 0.06 is the price where the regime changes or that the change is sharp: a search at one price shows where the walk ended at that price, four seeds are four draws, and the champion is picked by a held-out value on 40 ids. There is no stored law at 0.06 and `q04` is the law of two thirds of it, so Parts A to C read against comparators of other prices. A twin pairing across the same seed is not independent. It says nothing about H64 to H78.
 
 
+## Round H79, RESULT (2026-12-03): AT 0.06 THE SEARCH FINDS A MIDDLE PILOT (2.3-2.6 kW, AN AUTOPILOT'S HEADING) -- ALL FOUR BEAT c02, THE CHAMPION BEATS H32'S CHAMPION AND TIES THE LAW OF 0.04; THE HELD-OUT PICK CHOSE THE BEST ON THE AUDIT
+Searched and flown on a peer, not in the sandbox: peer job `rig-h79` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The four seeds 26011-26014, 1800 iterations each, took 20,730 s with no resume, and the flight 113 s on ids 99200-99399, 160 s, dark and lit. The data was committed unread at `c40670022` (the job log was not opened) and read once with `node tools/ship/headToHead79Cmd.mjs fly --from-json brain/rig-results/head-to-head79.json`. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE CHAMPION BEATS C02; THE CHAMPION TIES THE LAW OF PRICE 0.04; THE CHAMPION BEATS H32'S CHAMPION; TWINS: 2 AHEAD, 1 BEHIND, 1 TIED; LOST SUBS IN THE P06 NETWORKS: p06_26013 16; NETWORKS NOT BEHIND C02: 4 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H55'S CHAMPION'S: NO; AT 0.02 THE CHAMPION IS BEHIND C02, AT 0.08 THE CHAMPION TIES H55'S CHAMPION.
+
+**The numbers** (penalised priced score at 0.06, paired by id, 200 ids). Every seed started at 0.4732 (`wip` at 0.06). The champion at every checkpoint is `p06_26014` (held-out 0.6250 at 1800), and it is also the best on the audit.
+- **The champion against:** `c02` +0.0360 (se 0.0054; better 148, worse 52), BETTER; `q04` -0.0034 (se 0.0059), TIES; H32's champion +0.0281, BETTER.
+- **Twins (`p06_<seed>` minus H55's `p08_<seed>` at 0.06):** 26011 +0.0145 and 26014 +0.0292 (BETTER), 26012 -0.0034 (TIES), 26013 -0.0198 (WORSE).
+- **The audit at 0.06, in rank order:** **`p06_26014` 0.6247**, `p08_26012` 0.6170, `p06_26012` 0.6136, `p06_26011` 0.6135, `p08_26013` 0.6063, `p08_26011` 0.5990, `p08_26014` 0.5955, `p06_26013` 0.5865.
+- **A third regime:** the four new networks draw 2.32 to 2.56 kW (thrust 0.17 to 0.20) and fly dark scores of 0.756 to 0.777, about the autopilot's 0.756. That sits between `c02` and the autopilot (4.43 and 3.84 kW) and H55's 0.08 pilots (1.54 to 1.94 kW, dark 0.70 to 0.72).
+- **Against `q04` in raw terms** (reported): the new networks give up 0.058 to 0.078 of dark score and 0.047 to 0.063 of lit score for 0.71 to 0.96 kW less. At 0.06 that trade comes out level.
+- **Other prices (reported):** at 0.08 the champion BEATS `c02` (+0.0753) and ties `q04` and H55's champion; at 0.02 it is behind `c02` (-0.0426).
+- **Lost runs:** `p06_26013` loses 16 of 400; the other three none. It is also the seed with the largest generalisation gap (0.0758) and the last on the audit.
+
+**What this shows.**
+- **Between 0.04 and 0.08 the search settles on an intermediate pilot.** It keeps the autopilot's heading for about two thirds of the autopilot's power. It is not `c02`'s high-power pilot (worse at 0.06 by 0.036) or H55's thrift pilot.
+- **Read with H77 and H55, the searched network crosses the law of 0.04 between 0.04 and 0.08:** behind it at 0.04 (H77), level at 0.06, ahead at 0.08 (H55). One draw of four seeds per price.
+- **Here the held-out pick worked:** the champion is the best of the eight on the audit.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: BEATS (70).
+  - Part C: BEATS (80).
+  - Part D: 2 AHEAD (30; the registered modal was "2 or 3").
+  - Part E: a network loses a run (30; it happened).
+  - Part F: 4 of 4 (55).
+  - Part G: NO (92).
+  - Part H at 0.02: IS BEHIND (70).
+  - The champion's power between 1.6 and 3.0 kW (65; 2.46).
+  - Its held-out value above `wip`'s start (98).
+- **Missed:**
+  - Part B: TIES `q04` (38), not BEATS (55).
+  - Part H at 0.08: TIES H55's champion (40), not IS BEHIND (55).
+  - A container restart (25; none).
+
+**What this does NOT say.** "A third regime" is four networks from one recipe at one price. The crossing of `q04` is three prices with one draw each. The champion is picked on 40 held-out ids. It says nothing about the other unread peer results (H80-H82).
+
 ## Round H80, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H50's result included; H64 to H79 are registered and built, not flown): A DIFFERENT SEED SET -- FOUR NEW SEEDS OF H50'S SEARCH AT PRICE 0.01, DOES THE TIE WITH c02 AND THE LAW OF ITS PRICE REPLICATE?
 ### 1. Why
 H50 (price 0.01, seeds 26011-26014) is the one price below 0.02 where a network search was read against **a law of its own price** and a stored 0.02 champion: the champion `p01_26014` tied `c02` (+0.0069, se 0.0039), tied `q01` (-0.0060, se 0.0031) and tied H32's champion, three of four networks were not behind `c02`, two of four lost 12 and 22 of 400 runs, and seed 26012 over-fitted (gap 0.0957 against the champion's 0.0179). That is **four seeds, one champion picked by held-out value on 40 ids**, with a champion that was not the best on the audit (`p01_26011` was, by 0.003): a result of the kind a redraw most often moves. H74 redraws the 0.02 baseline, H76 the 0.08 search and H78 the 0.16 one; **nothing has redrawn the 0.01 search**, the only one with a same-price law to lose to. This round runs **four new seeds on H50's exact configuration** and flies them next to H50's four.
