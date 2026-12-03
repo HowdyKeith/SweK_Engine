@@ -173,4 +173,18 @@ THE HARD SUB (2026-12-03, `node brain/subShipCoTrain.mjs hardsub --iterations 60
   Alone, every sub but the attacker keeps away and scores 0; against the pair the hard sub is sunk a little less. On exploration seeds 2301-2332 against the wary
   sub (the page's sub when you play the ship on hard): -0.021, z -0.28 (alone z -1.00; with the mate z 0.04) -- NO BETTER. Not registered: a study would read
   not credited, and nothing in the game would change. The wary sub stays.
+
+THE HARD SUB THAT ATTACKS (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --attack 1 --sunk-penalty 0.5 --start attacker
+  --out brain/subShipHardAttacker.json`, 2 min 19 s): the first hard sub only hid, so this one is paid for the damage it deals and charged for being sunk, from the
+  attacker. Fitness -0.907 to -0.886 (two improvements).
+  held out (4101-4148): score / damage dealt / sub sunk / ship sunk --   alone                    with the mate ahead
+    attacking hard sub                                                  -0.551 / 0.000 / 12 / 0   -1.085 / 0.148 / 42 / 4
+    attacker                                                            -0.568 / 0.000 / 16 / 0   -1.242 / 0.097 / 45 / 1
+    wary sub                                                             0.000 / 0.000 /  0 / 0   -0.731 / 0.000 / 22 / 0
+  It attacks: the most damage to the pair and four ships sunk of 48. But it is sunk 42 times of 48 against the wary sub's 22 -- to a player on hard it would be easier
+  prey, not a harder fight. Not registered; the wary sub stays. (Alone, no sub hurts the hard ship at all: it is the mate that gives a sub something to hit.)
+
+YOUR MATE ABEAM AGAINST THE HIDER (2026-12-04, tools/ship/takeSubShipPairAbeam.mjs, 128 seeds a stand-in): CREDITED, narrowly -- abeam less astern +0.078, z 2.10
+  (the default stand-in z 0.30, the credited z 2.66); the hider sunk 76 times abeam against 56 astern, of 256. The 64-seed study's z 0.59 was a small sample of a
+  small gain. Ahead (+0.203 there) stays the pair mission's start; abeam is a fair second, as it was for the hard ship's mate.
 ```

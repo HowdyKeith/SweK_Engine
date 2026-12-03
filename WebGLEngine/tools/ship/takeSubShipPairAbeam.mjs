@@ -16,6 +16,10 @@
 // FORECAST, for the record: NOT credited -- if the pair-station study's +0.031 holds, about z 0.8 (0.59 times the square root of 2); the hard stand-in near 0.3.
 //   The hard ship's mate gained against five subs, most against the hider (z 1.79 there) and the wary sub: a small real gain would read z 1-2.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipPairAbeam-selfcheck.mjs.
+//
+// READ 2026-12-04 (tools/ship/takeSubShipPairAbeam.reading.json): CREDITED, narrowly -- abeam less astern +0.078, z 2.10 (the default stand-in z 0.30, the credited
+//   z 2.66); the hider sunk 76 times abeam against 56 astern, of 256. Against the forecast (about z 0.8): the gain is small, real, and mostly the stronger stand-in's.
+//   The notes say so (brain/subShipCoTrain-NOTES.md); the page is unchanged -- your mate starts ahead.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
