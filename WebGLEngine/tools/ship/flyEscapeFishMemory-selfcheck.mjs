@@ -10,6 +10,7 @@
 //   2  THE TRAINING             a job is the factory's training with or without memory, tagged; memory changes it and adds no weight; the start is the reflex both ways
 //   3  THE RECORDS              made here, scores planted: F1 and F2 each better, worse and not told; the tests the sign test's and the rank-sum's; the broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   5  THE VERDICT              the results file as committed unread at 9df8c7a54, read from the file: the checks, the reading to the line, F1 and F2, the failures, re-scores, the expectations, the note
 // SABOTAGE LOG (2026-12-03) -- byte-safe runner, this gate alone, rows red: E1 draws from 200 5 | E2 WITHOUT given memory too 3 | E3 FLY trained without memory 4 | E4 F1 the pairs
 //   reversed 3 | E5 F1 pairs not by draw 0 | E6 F2 against FISH without memory 0 | E7 a tie counted for the claim 0 | E8 alpha 0.05 0 | E9 the recipe unchecked 1 | E10 the weight count
 //   unchecked 1 | E11 the floors without memory not asked 1 | E12 the untrained fly not the reflex 1 | E13 the recheck's score not compared 1 | E14 the failure mark 0.7 2 | E15 the command
@@ -18,6 +19,9 @@
 //   without memory above FISH with and FLY below (the other arm matters), and a gap told at 0.05 and not at 0.01 (alpha matters). Run again: E5 1, E6 1, E8 1 red. E7 WAS THE WRONG SABOTAGE,
 //   not a gap: with 32 pairs a told count is at least 24, so the other side and the ties together are at most 8, and the direction it changed can never decide a word; a tie counts against
 //   the claim in signTest's p, which is over all 32 (tools/ship/voxelHome.mjs, shared and not edited here).
+// THE VERDICT'S SABOTAGES (2026-12-03, after the reading, the same runner, this gate alone): V1 a record's score changed in the last place 2 | V2 F2's direction reversed 7 | V3 the failure
+//   mark 0.70 4 | V4 F1's pairs reversed 6 | V5 the note's F1 says HELPS 1 | V6 the note names another commit 1 | V7 the note drops what it does not mean 1 | V8 the note's F2 expectation 65 2 |
+//   V9 every re-score without memory 1 | V10 a training after the marker 1 | V11 the note says the failures are all of it 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,7 +38,8 @@ import * as V9 from "./flyEscapeHabituate.mjs";
 import * as V10 from "./flyEscapeCoact.mjs";
 import * as V11 from "./flyEscapeFibreOnly.mjs";
 import { signTest } from "./voxelHome.mjs";
-import { rankSum } from "./paintingFly.mjs";
+import { rankSum, unpackWeights } from "./paintingFly.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -132,8 +137,40 @@ section(() => {
     const calls = [...pre.matchAll(/C\.trainJob\(([^)]*)\)/g)].map((m) => m[1]), reads = [...pre.matchAll(/path\.join\(ENG, (C\.\w+)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE TRAINS ONLY DRAW 900 WITH THE TWO-ITERATION RECIPE, READS NO RECORD OF THE ROUND'S, and starts no process", parts.length === 2 && calls.length === 3 && calls.every((x) => /, OWN, TINY$/.test(x)) && reads.length === 0 &&
         !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    ok("!! AFTER THE VERDICT'S MARKER THE GATE TRAINS NOTHING: it re-scores three flies from their weights, reads the one results file, and starts no training", parts.length === 2 && !/train(Job|One)\(/.test(parts[1]) &&
+        (parts[1].match(/auditScore\(/g) || []).length === 1 && (parts[1].match(/path\.join\(ENG, C\.RESULTS\)/g) || []).length === 1);
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_FISH_MEMORY_WIP.md section 7): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 9df8c7a54 before it was read, and is read here from the file)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), G = R.groups;
+    const draws = lines.filter((r) => r.kind === "draw"), rec = (a, m, s) => draws.find((r) => r.arm === a && r.mem === m && r.s === s), near = (a, b, e = 5e-5) => Math.abs(a - b) < e;
+    ok("!! the results file is the one the run wrote: 99 records, sha256 547392b1fddaed67... (one start, 79.2 minutes, no restart)", lines.length === 99 && createHash("sha256").update(bytes).digest("hex") === "547392b1fddaed67e1d5d3d404e35140f66a1e1a7fbcf4b73518607f52cbba27");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "group      n   mean    median  sd      least   most    below the reflex  below 0.72  lives   feeds   caught by a strike",
+        "FISH+mem  32  0.7460  0.7475  0.0099  0.7230  0.7618   0                 0          193.5   0.525   0.015",
+        "FISH      32  0.7436  0.7418  0.0126  0.7129  0.7652   0                 1          193.8   0.519   0.014",
+        "FLY+mem   32  0.7020  0.7325  0.0642  0.5558  0.7584   7                11          187.9   0.464   0.027",
+        "F1 (FISH+mem against FISH, the same draw): 17 above, 15 below, 0 equal; exact two-sided p 8.601e-1",
+        "  MEMORY CANNOT BE TOLD APART FROM NONE FOR THE FISH'S CIRCUIT",
+        "F2 (FISH+mem against FLY+mem): FISH's ranks sum to 1329 (the middle is 1040), ties 0; exact two-sided p 6.303e-5",
+        "  WITH MEMORY THE FISH'S CIRCUIT ESCAPES BETTER THAN THE FLY'S"]));
+    ok("!! *** F1: MEMORY CANNOT BE TOLD APART FROM NONE FOR THE FISH'S CIRCUIT (17 above, 15 below, p 0.86) *** -- F2: WITH MEMORY THE FISH'S CIRCUIT ESCAPES BETTER THAN THE FLY'S (ranks 1329, p 6.3e-5)",
+        R.F1.word === C.WORDS.F1[2] && R.F1.above === 17 && R.F1.below === 15 && R.F1.ties === 0 && near(R.F1.p, 0.8601, 1e-4) && R.F2.word === C.WORDS.F2[0] && R.F2.sumA === 1329 && R.F2.ties === 0 && near(R.F2.p, 6.303e-5, 1e-8));
+    const fly = draws.filter((r) => r.arm === "FLY" && r.mem).map((r) => r.score), ok72 = fly.filter((x) => x >= C.FAIL_BELOW);
+    ok("!! MOSTLY THE FLY'S FAILED TRAININGS, NOT WHOLLY: FLY+mem 11 of 32 below 0.72 (7 below the reflex: 304 306 308 313 314 323 326), FISH+mem none; 5 of FLY's 32 above FISH+mem's median; FLY's 21 others average 0.7399",
+        G["FLY+mem"].failed === 11 && G["FISH+mem"].failed === 0 && J(draws.filter((r) => r.arm === "FLY" && r.score < C.FLOORS.reflex).map((r) => r.s).sort((a, b) => a - b)) === J([304, 306, 308, 313, 314, 323, 326]) &&
+        fly.filter((x) => x > G["FISH+mem"].median).length === 5 && ok72.length === 21 && near(ok72.reduce((a, b) => a + b, 0) / 21, 0.7399));
+    const again = (a, m, s) => { const r = rec(a, m, s), p = (m ? C.WITH : C.WITHOUT).policyOf(a, s); p.setParams(unpackWeights(r.weights)); return (m ? C.WITH : C.WITHOUT).auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING: FISH+mem draw 301, FISH draw 331 (its least) and FLY+mem draw 308 (its least) give their scores again from their weights to the bit",
+        again("FISH", true, 301) === rec("FISH", true, 301).score && again("FISH", false, 331) === G.FISH.min && again("FLY", true, 308) === G["FLY+mem"].min);
+    const note = src("brain/FLY_ESCAPE_FISH_MEMORY_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the expectations, written before the code, against what came: F1 BETTER (25) and WORSE (10) did not come, F1 came CANNOT; F2 BETTER (60) came",
+        /F1 BETTER: 25 \(round 4's 10 of 16 is no lean at all\)\. F1 WORSE: 10\. F2 BETTER: 60/.test(flat) && R.F1.word === C.WORDS.F1[2] && R.F2.word === C.WORDS.F2[0]);
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit the file was read at, the failures' share and what it does not mean",
+        /## 7\. The result/.test(note) && res.includes(`**F1: ${R.F1.word}**`) && res.includes(`**F2: ${R.F2.word}**`) && /9df8c7a54/.test(res) && /Mostly, not wholly/.test(res) && /\*\*What it does not mean\.\*\*/.test(res));
+});
+
 console.log(`\nflyEscapeFishMemory-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

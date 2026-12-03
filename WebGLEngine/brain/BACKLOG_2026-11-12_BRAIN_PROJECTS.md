@@ -275,7 +275,11 @@ cannot be told from a shuffle of it (p 0.78).** Most of the trainer's gain was i
   means 0.7494 and 0.7496); and that count-keeping shuffle beats the free one too (D3, p 0.0046). The difference is small: a
   thousandth of the score at the median, and 2 failed trainings of 32 free shuffles (expected 4 to 12; that guess missed).
   Nothing finer than each cell's counts was shown to matter. Not yet on the page.
-**OPEN, not registered:** the fish's circuit with memory, asked properly (**REGISTERED 2026-12-03 as escape round 12, `brain/FLY_ESCAPE_FISH_MEMORY_WIP.md`: FISH with and without memory and FLY with memory on draws 301 to 332; F1 a sign test, F2 a rank-sum**); real left and right eyes and receptive fields (that
+* **DONE (the fish's circuit with memory, escape round 12, 2026-12-03; `brain/FLY_ESCAPE_FISH_MEMORY_WIP.md` section 7):**
+  on draws 301 to 332, memory CANNOT BE TOLD APART from none for the fish's circuit (17 above, 15 below, p 0.86; round 4's lean
+  was chance), and with memory the fish's circuit escapes BETTER than the fly's (ranks 1329 of a middle 1040, p 6.3e-5). Mostly
+  the fly's failed trainings (11 of 32 below 0.72, the fish's none), not wholly (5 of the fly's 32 above the fish's median).
+**OPEN, not registered:** why the fly's circuit with memory fails a third of its trainings (escape round 12); real left and right eyes and receptive fields (that
 chat's `brain/FLY_RETINOTOPY_RF_WIP.md`); the published Giant Fiber model as a hand-written fly beside the reflex.
 
 Keith, 2026-11-16, after round 5: "Do we need to integrate more fly cells? ... What else could the fly do? 2 flies? We can check

@@ -50,3 +50,34 @@ the size of 16 draws' chance. Neither would say memory is how either animal esca
 96 trainings; round 6 took 64.7 minutes for 96, four at a time. `node tools/ship/takeFlyEscapeFishMemory.mjs run
 [--jobs N]` -> `brain/flyEscapeFishMemoryRound.jsonl`, committed byte for byte before `... read`. The verdict will be
 section 7, "The result".
+
+## 7. The result (read once, 2026-12-03, from `brain/flyEscapeFishMemoryRound.jsonl` as committed unread at 9df8c7a54)
+The checks hold: 96 trainings each once and whole, round 3's recipe, each arm's weights and wiring, FISH+mem draw 301 the
+same twice, both floors the registration's (the reflex 0.6465 with and without memory) and every untrained fly the reflex.
+99 records, sha256 547392b1fddaed67..., one start, 79.2 minutes, no restart.
+
+* **F1: MEMORY CANNOT BE TOLD APART FROM NONE FOR THE FISH'S CIRCUIT** -- 17 draws above, 15 below, 0 equal; exact two-sided
+  p 0.86. The mean gain is +0.0024 (FISH+mem 0.7460, FISH 0.7436).
+* **F2: WITH MEMORY THE FISH'S CIRCUIT ESCAPES BETTER THAN THE FLY'S** -- FISH's ranks sum to 1329 on a middle of 1040, no
+  ties; exact two-sided p 6.3e-5.
+
+Described, not tested (group: mean, median, sd, least, most; below the reflex; below 0.72):
+FISH+mem 0.7460, 0.7475, 0.0099, 0.7230, 0.7618; 0; 0. FISH 0.7436, 0.7418, 0.0126, 0.7129, 0.7652; 0; 1.
+FLY+mem 0.7020, 0.7325, 0.0642, 0.5558, 0.7584; 7; 11. FLY+mem lives 187.9 of 200 and is caught by 0.027 of strikes, the fish's
+circuits 193.5 and 193.8 and 0.015 and 0.014.
+
+**The expectations, against what came.** F1 BETTER (25) did not come; F1 WORSE (10) did not come; F1 came CANNOT. F2 BETTER
+(60) came. **Was it FLY's failed trainings more than FISH's best ones?** Mostly, not wholly. FISH+mem has no failed training
+and FLY+mem has 11 of 32 (7 of them below the reflex: draws 304, 306, 308, 313, 314, 323, 326), so the means are 0.044 apart
+and the medians only 0.015. But the gap does not vanish without the failures: only 5 of FLY's 32 draws score above FISH+mem's
+median, and FLY's 21 draws at 0.72 or more average 0.7399 against FISH+mem's 0.7460 (a rank-sum on those 21, chosen after the
+reading and not registered, gives p 0.04 -- not told at the registered 0.01, and only a description).
+
+**What it means.** Round 4's lean for memory (10 of 16) was the size of 16 draws' chance: on 32 new draws memory neither
+helps nor hurts the fish's circuit. Round 4's F2 (p 0.015 on 16 a side) is told on 32 a side: with memory, the fish's
+664-weight circuit trains to a surer escape than the fly's 824-weight one from the same start, and the larger part of that
+is that the fly's circuit sometimes fails to train at all.
+
+**What it does not mean.** It is of these circuits in this model and this trainer, not of the animals. It does not say
+memory is how either animal escapes, nor that the fish's wiring is better in any sense beyond training more surely here.
+Why the fly's circuit fails a third of its trainings is unread.
