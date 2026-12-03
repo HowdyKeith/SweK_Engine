@@ -12153,3 +12153,49 @@ tolerance -- and is now computed for 25 to 48 effects by meet in the middle (ren
 signed sums enumerated and sorted, one sweep counting the pairs that reach the observed sum). At 24 effects and fewer the old enumeration runs
 as before, so no earlier round's p can move. render/denoiseStats-selfcheck.mjs holds the two methods to the same p bit for bit up to 24, the
 split to a brute-force enumeration at 25, and a 48-scene verdict as this round calls it. The harvest is run again at the commit that carries this.
+
+## 198. ROUND 89's VERDICT -- BOTH HOLD ON 48 SCENES: U_TQ 6.51 % BELOW Bt, U_TH 9.54 %. THE GAIN IS THE NETS', AND U_TQ IS THE INTEL CLASS's -- AT A REAL COST AGAINST U_TH
+
+**The run.** render/denoise-results-upscale-temporal-r89.json (099a97c1...), from the second harvest at acac6b48, the commit that carries
+section 197's addendum (the sign-flip test past 24 effects).
+- It took 7.1 h. 17 of its 48 sequences came from its cache directory and 31 were rendered. The cache keys on the commit and the code, so the
+  17 are the same computation, from an earlier start of this harvest in that directory; which start is not recorded.
+- It read round 87's U_TQ (candidate seed 1, trained at 3b0075c2) and round 72's U_TH (candidate seed 1, 670c28bd) from their committed files.
+- **It came zipped and was committed unread** (3f6db88) before anything below was read.
+
+**The verdict: BOTH SUPPORTED** (verdict(), the exact sign-flip test over 48 effects, Holm, C1-C5 all holding: each net beat the noisy input on
+48 of 48 against the 44 needed; C2's shuffled-target U_TQ far worse, mean d -3.51).
+- **H89a SUPPORTED:** U_TQ's chain is **6.51 %** below Bt's, better on 39 of 48, p 2.9e-6 under Holm's 0.05.
+- **H89b SUPPORTED:** U_TH's chain is **9.54 %** below Bt's, better on 37 of 48, p 2.7e-7 under 0.025.
+
+**The description, deciding nothing.**
+
+| on round 89's 48 scenes | mean display relMSE | against Bt |
+|---|---|---|
+| Bt | 1.8844e-3 | |
+| B1 | 2.1049e-3 | Bt 10.47 % below it (39 of 48) |
+| U_TQ on Bt | 1.7617e-3 | 6.51 % below (39 of 48) |
+| U_TH on Bt | 1.7046e-3 | 9.54 % below (37 of 48) |
+
+- **Head to head, U_TH is the better net here.** U_TQ is 3.35 % above U_TH and lower on only 10 of 48. The one-sided sign-flip p that U_TH is
+  lower is 5.3e-7 (that U_TQ is lower, 1.00). U_TQ keeps 68 % of U_TH's gain over Bt.
+- **By family:**
+  - R: U_TQ 1.68 % below Bt (16 of 24), U_TH 5.24 % (15 of 24);
+  - C: U_TQ 7.63 % (23 of 24), U_TH 10.54 % (22 of 24).
+  - The correction is again C's more than R's.
+- U_TQ's mean correction is 0.80 %.
+
+**The predictions.**
+- **P1 HELD:** C1 and C3 hold.
+- **P2 MISSED:** H89b is supported, but U_TH's gain is 9.54 %, above the 3-8 % predicted.
+- **P3 HELD:** H89a is supported.
+- **P4 MISSED:** U_TQ keeps 68 % of U_TH's gain, just under the 70-95 % predicted.
+- **P5 MISSED:** U_TQ is 3.35 % above U_TH, not within 1.5 %.
+
+**What it means, as section 197 fixed it** (its "both hold" reading).
+- **The gain is the nets', not one set's.** On 48 new scenes both corrections beat Bt clearly. Round 87's 24, where neither did, was the
+  exception: across sets of 24 and 48, U_TH's gain over Bt has been 5.4, 11.2, 2.6 and 9.5 %.
+- **U_TQ is the Intel class's learned temporal upscaler.** Round 88 settled its cost (0.12-0.13 of the Intel's frame), and here it beats Bt by
+  6.51 %. Whether the chain and the page run it there -- an entry for the Intel class beside the 1080's in UTH_BY_ADAPTER -- is Keith's call.
+- **The quarter cut does cost quality.** U_TQ gives up about a third of U_TH's gain. So U_TH stays the 1080 class's, where it fits the frame,
+  and U_TQ is for the class where U_TH does not.

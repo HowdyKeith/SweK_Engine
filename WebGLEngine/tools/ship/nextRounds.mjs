@@ -2746,10 +2746,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fsr4-uth-utq-48",
-        blocker: "OPEN",
-        what: "Round 89 (section 197), set up and awaiting the rig: a test only, Keith's ask after section 196. Round 87's U_TQ and round 72's U_TH, unchanged, each against Bt on the same 48 new scenes (24 R 97000-97023, 24 C 98000-98023). H89a: U_TQ beats Bt; H89b: U_TH beats Bt (the 1 % rule, sign-flip, Holm, C1 at 44 of 48). U_TQ against U_TH paired, descriptive. Both hold: U_TQ is the Intel class's learned temporal upscaler (round 88 settled its cost); H89b alone: the quarter cut costs the gain; both fail: the correction's gain is not established in general, said wherever U_TH is.",
-        how: "On the rig at the round's commit, in a fresh clone: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 89 --cache <its own directory> (no training, no GPU; the nets are read from their committed files) -> render/denoise-results-upscale-temporal-r89.json, committed byte for byte before it is read; section 198 reads it.",
-        why: "Section 196: U_TQ failed H87a on 24 scenes where U_TH did no better (2.60 %, 14 of 24), and U_TH's gain over Bt has been 5.4, 11.2 and 2.6 % on three sets of 24 -- one set decides little.",
+        blocker: "CLOSED",
+        what: "CLOSED, BOTH SUPPORTED (section 198): on 48 new scenes U_TQ is 6.51 % below Bt (39 of 48, p 2.9e-6) and U_TH 9.54 % (37 of 48, p 2.7e-7) -- the gain is the nets', not one set's (round 87's 24 were the exception). Head to head U_TH is better: U_TQ is 3.35 % above it, lower on 10 of 48 (p 5.3e-7 that U_TH is lower), keeping 68 % of its gain. As section 197 fixed it, U_TQ is the Intel class's learned temporal upscaler (round 88: 0.12-0.13 of the Intel's frame) and U_TH stays the 1080 class's. Whether the chain and the page run U_TQ on the Intel (an entry in UTH_BY_ADAPTER) is Keith's call. P2, P4 and P5 missed. The file came zipped and was committed unread; the first harvest died in verdict() at 48 effects, fixed (the exact sign-flip test past 24 by meet in the middle) before any result existed.",
+        how: "render/denoise-results-upscale-temporal-r89.json (acac6b48), re-derived by render/learnedUpscaleTemporal-selfcheck.mjs section 10.",
+        why: "Section 196: U_TQ failed H87a on 24 scenes where U_TH did no better, and U_TH's gain over Bt had been 5.4, 11.2 and 2.6 % on three sets of 24.",
     },
     {
         id: "fsr4-utq-intel",
