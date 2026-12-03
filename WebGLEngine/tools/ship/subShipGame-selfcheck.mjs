@@ -381,3 +381,6 @@ process.exit(fails === 0 ? 0 : 1);
 // fixes the lead's own.
 // SABOTAGE (2026-12-03, the pair's mate now starts ahead): ?mate= ignored -- RED only because the row now opens with mate=abeam (it opened with mate=ahead, which
 // became the default: ignoring ?mate= would have passed); the pair's mate back astern -- RED here and in tools/ship/subShipChoices-selfcheck.mjs.
+// SABOTAGE (2026-12-04, section 10): 7 mutants, all RED -- race bringing no ghost; the ghost from the start, not the taken-over tick; race from here taking over
+// only; take over racing too; the best run never kept; the best run not linked; the watch link changing only the hash (the page would not load the replay).
+// (The first run of section 10 found the page itself broken: a comment added to takeOverAt swallowed the rest of its line. Every section timed out; fixed.)
