@@ -3008,7 +3008,7 @@ Searched and flown on a peer, not in the sandbox: peer job `rig-h75` on Greener 
 - **What it costs in score:** dark scores of 0.579 to 0.619, against the autopilot's 0.745 and the 0.16 networks' 0.651 to 0.681.
 - **Other prices (reported):** at 0.16 the champion ties H61's champion (-0.0141, se 0.0080) and beats `c02` and `q04`; at 0.02 every new network is behind its 0.16 twin and the champion is behind `c02` by 0.2087.
 - **Lost runs:** `p32_26012` loses one lit run; the other three none. (`s02_26011` loses two, `p16_26011` one.)
-- **The searches had not levelled off:** seeds 26011 and 26012 rose by 0.22 and 0.09 in held-out value between 900 and 1800 iterations, far more than at any price read before. Generalisation gaps at 1800 are 0.0261 to 0.0770.
+- **The searches had not levelled off:** seeds 26011 and 26012 rose by 0.22 and 0.09 in held-out value between 900 and 1800 iterations, where every seed of H81 (0.12) and H82 (0) moved by less than 0.02. Generalisation gaps at 1800 are 0.0261 to 0.0770.
 
 **What this shows.**
 - **Power keeps falling with price past 0.16.** Doubling the price buys a third less power (about 0.35 kW) for about 0.06 of dark score. At 0.32 that trade wins, and at 0.16 it is level with H61's pilot, so the descent has not reached a floor at 0.32.
