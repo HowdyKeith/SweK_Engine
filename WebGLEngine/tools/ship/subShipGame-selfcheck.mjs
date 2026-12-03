@@ -415,3 +415,5 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE (2026-12-04, section 10): 7 mutants, all RED -- race bringing no ghost; the ghost from the start, not the taken-over tick; race from here taking over
 // only; take over racing too; the best run never kept; the best run not linked; the watch link changing only the hash (the page would not load the replay).
 // (The first run of section 10 found the page itself broken: a comment added to takeOverAt swallowed the rest of its line. Every section timed out; fixed.)
+// SABOTAGE (2026-12-04, section 11): 7 mutants, all RED -- the race score never shown; never updated; the ghost scored as you; the lead named backwards; share
+// copying the page, not the run; share without the copy-by-hand fallback; the share button not bound.

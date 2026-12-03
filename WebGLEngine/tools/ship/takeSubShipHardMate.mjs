@@ -16,6 +16,12 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NEITHER credited -- abeam less ahead +0.019, z 0.40 (the hider 0.72, the co3 sub -0.57, the
 //   trained sub 0.33, the screen raider 1.00, the wary sub 0.00); the value summed abeam 98, ahead 95 of 160. On 128 seeds, if that holds, about z 0.8.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipHardMate-selfcheck.mjs.
+//
+// READ 2026-12-04 (tools/ship/takeSubShipHardMate.reading.json): A CREDITED, B NOT. Ahead less abeam +0.120, z 5.19 (the hider z 4.34, the co3 sub 2.17, the
+//   trained sub -1.68, the screen raider 1.61, the wary sub 4.12); the sub sunk 449 times ahead against 372 abeam, of 640; the lead lost 3 at each. FAR FROM THE
+//   FORECAST (abeam a hair ahead, z 0.40): the 32 exploration seeds a sub, and the mate-station study's 0.007 gap, both read the two as level; on 128 seeds a sub
+//   ahead is clearly better, against every sub but the trained one (which alone leans abeam, short of -2). The hard mate STAYS AHEAD (sub-vs-ship3d.html
+//   HARD_MATE_STATION, unchanged); no game change.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

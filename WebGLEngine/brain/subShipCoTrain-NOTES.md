@@ -199,4 +199,8 @@ THE HARD SUB THAT ATTACKS, CHARGED MORE FOR BEING SUNK (2026-12-04, `node brain/
 YOUR MATE ABEAM AGAINST THE HIDER (2026-12-04, tools/ship/takeSubShipPairAbeam.mjs, 128 seeds a stand-in): CREDITED, narrowly -- abeam less astern +0.078, z 2.10
   (the default stand-in z 0.30, the credited z 2.66); the hider sunk 76 times abeam against 56 astern, of 256. The 64-seed study's z 0.59 was a small sample of a
   small gain. Ahead (+0.203 there) stays the pair mission's start; abeam is a fair second, as it was for the hard ship's mate.
+
+THE HARD MATE ABEAM AGAINST AHEAD, HEAD TO HEAD (2026-12-04, tools/ship/takeSubShipHardMate.mjs, 128 seeds a sub, five subs): AHEAD CREDITED -- ahead less abeam
+  +0.120, z 5.19 (every sub but the trained one leans ahead; the trained sub z -1.68 the other way); the sub sunk 449 times ahead against 372 abeam, of 640.
+  Forecast level (z 0.40 on the exploration seeds; 0.007 apart against astern). "A fair second" was too kind for the hard ship's mate: ahead is the station.
 ```

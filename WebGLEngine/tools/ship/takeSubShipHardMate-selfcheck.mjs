@@ -39,3 +39,9 @@ console.log("3. THE RULES");
 console.log("4. THE ONCE");
 { ok("!! A SECOND READING IS REFUSED, before any pair", SC.onceGuardFirst(fs.readFileSync(path.join(HERE, "takeSubShipHardMate.mjs"), "utf8"), "pairOf(seed")); }
 done();
+
+
+
+// SABOTAGE LOG (2026-12-04, before any pair): 10 mutants, all RED -- the mate-station study's seeds; 64 seeds; astern flown for abeam (GREEN at first: on 2303 the
+// trained sub, astern and abeam agree -- the row now flies the hider there, sunk only abeam); credited without the no-sub clause; B reversed (2 red); A credited
+// moving the mate abeam; the game change on A; no once guard.
