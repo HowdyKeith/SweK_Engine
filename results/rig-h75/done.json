@@ -1,0 +1,16 @@
+{
+ "id": "rig-h75",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 22240.885,
+ "files": [
+  "peerjob.log",
+  "rig-out/H75-fly.log",
+  "rig-out/H75-search.log",
+  "rig-out/H75.zip"
+ ],
+ "skipped": [],
+ "finished": "2026-12-03T04:54:10.781Z",
+ "note": ""
+}
