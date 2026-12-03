@@ -123,6 +123,20 @@
    "note": "H75: 0.32, where the descent in power ends"
   },
   {
+   "round": "87",
+   "priority": -3,
+   "hours": 6,
+   "why": "continues H75's four searches at 0.32 from 1800 to 3600 iterations: two seeds were still climbing at 1800",
+   "note": "H87: continues H75's four searches at 0.32 from their stored states, 1800 to 3600 iterations: two seeds were still climbing at 1800"
+  },
+  {
+   "round": "88",
+   "priority": -3,
+   "hours": 6,
+   "why": "0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04",
+   "note": "H88: a search at price 0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04"
+  },
+  {
    "round": "65",
    "priority": -4,
    "hours": 20,
