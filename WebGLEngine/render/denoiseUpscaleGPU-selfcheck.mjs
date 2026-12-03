@@ -190,6 +190,11 @@
 // *** 0 RED at first *** (the fixture is square), then 1 with the 62 x 46 row added for it.
 // SECTION 175: V175c accumulate's default pack back to the loop -> 1 red (the row reads which pack each call dispatched: the two packs'
 // bits are the same, so the image alone cannot tell them apart).
+// ROUND 90 (section 199), U_TQ in the chain, each restored byte-identical: M3 the quarter upsample by 2 across, M6 the chain's U_TQ sum
+//   without its last layer, M7 the page ignoring ?ut=q, M8 U_TQ's steps without the twin, M10 the hold dispatched at half the frame -> 1
+//   red each; M5 the quarter pack dispatching the half pack -> 2 red; M1 the pack over 15, M2 the pack three rows, M9 packUniform
+//   ignoring its scale -> 3 red each; M4 setUT ignoring the scale -> 4 red. The ?ut=q pilot row was red on its first run: the page's
+//   upscaler switch answered "chain" before the URL was read (it knows ?ut=1 and ?ut=0 only), so ?ut=q is now read first.
 "use strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -661,7 +666,11 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                 // round 76 (section 174): the coalesced pack beside round 75's, and the chain with U_TH on it
                 K.temporalUTF ? "section 174: the coalesced pack -- " + ["packH", "packHF"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
                     `; the half-size chain with its history and U_TH ${K.temporalUTF.ms.toFixed(3)} ms, with its history ${K.temporal.ms.toFixed(3)} ms, ratio ${(K.temporalUTF.ms / K.temporal.ms).toFixed(3)} x`
-                    : `section 174: the coalesced pack -- U_TH off on this adapter (${K.pageKey || "no key"})`];
+                    : `section 174: the coalesced pack -- U_TH off on this adapter (${K.pageKey || "no key"})`,
+                // round 90 (section 199): U_TQ in the chain, where ?ut=q asked -- its passes, and the chain with it beside the chain with its history
+                K.temporalUTQ ? "section 199: U_TQ in the chain -- " + ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC", "final"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
+                    `; the half-size chain with its history and U_TQ ${K.temporalUTQ.ms.toFixed(3)} ms, with its history ${K.temporal.ms.toFixed(3)} ms, ratio ${(K.temporalUTQ.ms / K.temporal.ms).toFixed(3)} x on ${K.pageKey || "no key"}`
+                    : "section 199: U_TQ in the chain -- not asked (?ut=q)"];
         };
         ok("!! the page timed every step of the chain and both networks at its pilot size -- each a positive time on a named clock, the table shown, no page error",
             pg.ok && !!st && keys.every((k) => fine(st[k])) && fine(J.networkFull) && fine(J.networkHalf) && !!J.full && !!J.half && !!J.temporal && !!J.halfRing && !!J.temporalRing && !!J.halfTile && !!J.temporalTile && !!J.halfList && !!J.temporalList && !J.halfLTile && !J.temporalLTile && !!J.fullUnbound && !!J.halfUnbound && !!J.temporalUnbound && !J.fullBound && !J.halfBound && !J.temporalBound && J.fill === "listedTile" && J.coverage === "bound" && J.rest === "fused" && !!J.halfTwoPass && !!J.temporalTwoPass && J.accumulation === "tiled" && !!J.temporalUntiled && J.network === "shipped (asked by ?net=)" && J.params === 33329 && pg.result.shown && pg.result.rows === 34 && !pg.pageErrors.length,
@@ -773,6 +782,16 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                 !!J.temporalUTF && fine(st.packHF) && st.packHF.clock === st.hits.clock && Math.abs(J.temporalUTF.ms - (J.temporalUT.ms - st.packH.ms + st.packHF.ms)) < 1e-9 &&
                 /^section 174: the coalesced pack -- packH /.test(l174 || "") && n(/packHF ([0-9.]+) ms/, l174) === at3(st.packHF) && n(/with its history and U_TH ([0-9.]+) ms/, l174) === at3(J.temporalUTF) && n(/, with its history ([0-9.]+) ms/, l174) === at3(J.temporal),
                 l174);
+            // round 90 (section 199): the pilot again with ?ut=q -- U_TQ in the chain, its own seven passes and sum, and the rig's section 199 line
+            const pq = await drive("128x72", 540000, "&ut=q");
+            let JQ = null; try { JQ = JSON.parse(pq.result?.json || "null"); } catch {}
+            const sq = JQ && JQ.chain && JQ.chain.steps, UTQS = ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"], l199 = JQ ? rigLines(JQ)[15] : "";
+            ok("!! round 90: with ?ut=q the page runs round 87's U_TQ, and the chain with it is the chain with its history, the final pass out and U_TQ's seven passes in -- each one pass on the history's clock -- and the rig's section 199 line carries both sums; U_TH's sums are not made",
+                pq.ok && !!JQ && JQ.ut === "render/upscale-net-r87.json" && !!JQ.temporalUTQ && !JQ.temporalUT && !JQ.temporalUTF && UTQS.every((k) => fine(sq[k]) && sq[k].clock === sq.hits.clock) &&
+                Math.abs(JQ.temporalUTQ.ms - (JQ.temporal.ms - sq.final.ms + UTQS.reduce((q2, k) => q2 + sq[k].ms, 0))) < 1e-9 &&
+                /^section 199: U_TQ in the chain -- accumU/.test(l199) && n(/with its history and U_TQ ([0-9.]+) ms/, l199) === at3(JQ.temporalUTQ) && n(/, with its history ([0-9.]+) ms/, l199) === at3(JQ.temporal) &&
+                rigLines(J)[15] === "section 199: U_TQ in the chain -- not asked (?ut=q)",
+                pq.ok ? l199 : pq.reason);
             ok("  round 55: the chain with its history on the plain accumulation (temporalUntiled) is the default's sum with accum in accumT's place, and the rig's section 126 line carries accum, accumT and both chains",
                 !!J.temporalUntiled && Math.abs(J.temporalUntiled.ms - (J.temporal.ms - st.accumT.ms + st.accum.ms)) < 1e-9 && Math.abs(J.temporalUntiled.ms - (hb + hist.reduce((a, k) => a + st[k].ms, 0))) < 1e-9 &&
                 /^section 126: /.test(l126 || "") && n(/accum ([0-9.]+) ms/, l126) === at3(st.accum) && n(/accumT ([0-9.]+) ms/, l126) === at3(st.accumT) &&
@@ -797,6 +816,14 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             if (ks) {
                 for (const l of rigLines(K)) say(l);
             }
+            // round 90 (section 199): the rig's size once more with ?ut=q -- U_TQ in the chain on every adapter, the line readH90 reads
+            const rq = await drive("1920x1080", 1500000, "&ut=q");
+            let KQ = null; try { KQ = JSON.parse(rq.result?.json || "null"); } catch {}
+            const lq = KQ && KQ.temporalUTQ ? rigLines(KQ)[15] : null;
+            if (lq) say(lq);
+            ok("!! section 199: at 1920 x 1080 with ?ut=q the page ran U_TQ in the chain -- round 87's net, its seven passes timed -- and printed the line readH90 reads",
+                rq.ok && !!KQ && KQ.ut === "render/upscale-net-r87.json" && !!KQ.temporalUTQ && ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KQ.chain.steps[k])) && /with its history and U_TQ [0-9.]+ ms, with its history [0-9.]+ ms/.test(lq || ""),
+                rq.ok ? (lq || (rq.result?.status || "").slice(0, 200)) : rq.reason);
         }
     }
 }
@@ -1000,6 +1027,41 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
         ok("!! ...and the chain's U_TH image -- four layers, the upsample, the hold, the light sources -- is compositeEmitters(temporalUpscale(U_TH, x)) within 1e-4, and it is not Bt's",
             wy <= 1e-4 && moved > N * N, `worst ${wy.toExponential(2)}; ${moved} of ${N * N * 3} values corrected`);
     }
+    // ---- ROUND 90 (section 199): U_TQ in the chain -- a seeded U_TQ (scale 4), its head made non-zero, on the same fixture ---------------------
+    const Uq = T.makeUpscalerT(90, "quarter"); { let sq = 901; const rq = () => (sq = (sq * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+        for (const Lr of Uq.layers) { for (let i = 0; i < Lr.W.length; i++) Lr.W[i] += 0.2 * (rq() - 0.5); for (let i = 0; i < Lr.b.length; i++) Lr.b[i] += 0.1 * (rq() - 0.5); } }
+    const xq = T.quarterInput(x, N, N), yQ = compositeEmitters(T.temporalUpscale(Uq, x, N, N).y, full);
+    const qq = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 600000, args: { pl: { ...pl, net: enc(Uq) } }, script: `async (a) => {
+        const P = a.pl, { requestDevice } = await import("/gfx/device.js"), { DenoiseUpscaleGPU } = await import("/render/denoiseUpscaleGPU.mjs");
+        const cv = document.createElement("canvas"); cv.width = 8; cv.height = 8;
+        const dev = await requestDevice(cv, { backend: "webgpu", offscreen: true }), errs = [];
+        if (dev.gpu && dev.gpu.addEventListener) dev.gpu.addEventListener("uncapturederror", (e) => errs.push(String(e.error && e.error.message).slice(0, 200)));
+        const g = new DenoiseUpscaleGPU(dev), fr = P.frames.map((f) => ({ y: Float64Array.from(f.y), shift: f.shift }));
+        const geo = P.geo.map((x) => ({ pos: Float64Array.from(x.pos), nrm: Float64Array.from(x.nrm), obj: Int32Array.from(x.obj) })), full = { cov: Float64Array.from(P.full.cov), E: Float64Array.from(P.full.E) };
+        let badScale = null; try { g.setUT({ scale: 3, layers: P.net.map((L) => ({ ...L, W: Float64Array.from(L.W), b: Float64Array.from(L.b) })) }); } catch (e) { badScale = e.message; }
+        g.setUT({ scale: 4, layers: P.net.map((L) => ({ ...L, W: Float64Array.from(L.W), b: Float64Array.from(L.b) })) });
+        const r = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true }), plain = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full });
+        let odd = null; try { await g.accumulate(P.S, P.eyes, fr.map((f) => ({ y: Float64Array.from({ length: 62 * 46 * 3 }, () => 0.5), shift: f.shift })), 62, 46, { ut: true }); } catch (e) { odd = e.message; }
+        const A = (x) => Array.from(x);
+        return { y: A(r.ut.y), xh: A(r.ut.xh), plainY: A(plain.y), btY: A(r.y), pack: r.ut.pack, scale: r.ut.scale, odd, badScale, errs };
+    }` });
+    if (qq.skipped) console.log("  SKIP  " + qq.reason);
+    else if (!qq.ok || !qq.result) ok("!! section 199: the device ran U_TQ after the history", false, `${qq.reason || "no result"} ${JSON.stringify(qq.pageErrors || []).slice(0, 300)}`);
+    else {
+        const Q = qq.result, rel = (u, v) => { let w = 0; for (let i = 0; i < u.length; i++) w = Math.max(w, Math.abs(u[i] - v[i]) / (1 + Math.abs(v[i]))); return w; };
+        const wx = rel(Q.xh, xq), wy = rel(Q.y, yQ); let moved = 0; for (let i = 0; i < yQ.length; i++) if (Math.abs(Q.y[i] - Q.plainY[i]) > 1e-6) moved++;
+        ok("!! round 90: PACKQ_FAST_WGSL's quarter-size input is quarterInput of temporalInput's 17 channels within 1e-5, from the chain's own buffers; the pack dispatched is the quarter one",
+            !Q.errs.length && Q.scale === 4 && Q.pack === "quarter" && wx <= 1e-5 && Q.xh.length === (N / 4) * (N / 4) * 17, `packed input ${wx.toExponential(2)}; ${Q.errs.join("; ")}`);
+        ok("!! ...and the chain's U_TQ image -- four layers at quarter size, the upsample by 4, the hold, the light sources -- is compositeEmitters(temporalUpscale(U_TQ, x)) within 1e-4, not Bt's, and Bt's own composite is unchanged",
+            wy <= 1e-4 && moved > N * N && Q.btY.every((v, i) => Object.is(v, Q.plainY[i])), `worst ${wy.toExponential(2)}; ${moved} of ${N * N * 3} values corrected`);
+        ok("  ...a size that does not divide by 4 is refused for U_TQ, and a net naming a scale other than 4 by setUT", /divides by 4/.test(Q.odd || "") && /U_TQ \(scale 4\)/.test(Q.badScale || ""));
+    }
+    { const Sx = makeScene("R", 990000), ex = cameraPath(Sx).eyes[3], pu = UG.packUniform(Sx, ex, 64, 48, 4), u32 = new Uint32Array(pu.buffer), p2 = UG.packUniform(Sx, ex, 64, 48);
+      ok("  round 90: packUniform at scale 4 is the quarter and full sizes (the rest as at scale 2), and both new passes validate",
+          [16, 12, 64, 48].every((v, i) => u32[i] === v) && pu.slice(16).every((v, i) => v === p2[16 + i]) && validateWgsl(UG.PACKQ_FAST_WGSL).length === 0 && validateWgsl(UG.UPHOLDQ_COMP_WGSL).length === 0); }
+    ok("  round 90's passes: the quarter pack is PACKH_WGSL's bindings and chan() with sixteen taps summed and / 16; UPHOLDQ_COMP_WGSL is UPHOLD_COMP_WGSL with upQuarter's taps",
+        UG.PACKQ_FAST_WGSL.startsWith(UG.PACKH_SHARED) && /for \(var dy = 0u; dy < 4u; dy\+\+\) \{ for \(var dx = 0u; dx < 4u; dx\+\+\)/.test(UG.PACKQ_FAST_WGSL) && /xh\[i\] = s \/ 16\.0;/.test(UG.PACKQ_FAST_WGSL) &&
+        UG.UPHOLDQ_COMP_WGSL.replace(/\/ 4\.0 - 0\.5/g, "/ 2.0 - 0.5").replace("upQuarter's bilinear taps (round 90),", "upHalf's bilinear taps,") === UG.UPHOLD_COMP_WGSL);
     const [px, py] = UG.packFastGroups(540, 960);
     ok("  round 76: the coalesced pack's dispatch at 960 x 540 x 17 is within 65535 groups a dimension and covers every value; its text is PACKH_WGSL's up to the entry point",
         px <= 65535 && px * py * UG.PACKH_FAST_GROUP >= 960 * 540 * 17 && UG.PACKH_SHARED.length > 500 && UG.PACKH_FAST_WGSL.startsWith(UG.PACKH_SHARED) && UG.PACKH_WGSL.startsWith(UG.PACKH_SHARED) &&

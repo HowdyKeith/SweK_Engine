@@ -1306,6 +1306,11 @@ export const EXCLUDED = Object.freeze([
     Object.freeze({ id: "splatSH.SH_WGSL", kind: "render pass, graded through the device", why: "a function-body fragment (the SH colour) the splat renderer pastes into its vertex shader; graded through tools/ship/splatRendererGPU-selfcheck.mjs and tools/ship/splatSH-selfcheck.mjs against shRest" }),
     Object.freeze({ id: "volumetricFog.FOG_WGSL", kind: "render pass, graded through the device", why: "the fog's full-screen post pass; tools/ship/volumetricFog-selfcheck.mjs draws it on WebGPU and holds it to fogCPU" }),
     Object.freeze({ id: "volumetricFog.fogWGSL", kind: "render pass, graded through the device", why: "the generator of FOG_WGSL and of its shafts variant (the sun's shadow sampled per step, and since 2026-11-27 each spot light's shadowed in-scattering, clusteredLights' clInScatter); tools/ship/softShadows-selfcheck.mjs holds the shafts and the beams to fogCPU's march with the shadows cast on the CPU, on WebGL2 and WebGPU alike" }),
+    // round 90 (section 199) -- U_TQ in the chain: its pack and its upsample-hold-composite, first and last of its passes after the history
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_FAST_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "U_TQ's quarter-size 17 channels built from the history's two accumulations, the shifted frame and the first hits, which only the chain's passes before it write; render/denoiseUpscaleGPU-selfcheck.mjs holds it to quarterInput(temporalInput(...)) within 1e-5" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.UPHOLDQ_COMP_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "the upsample by 4, the hold on Bt's light and the composite, reading U_TQ's head output; held with the chain to compositeEmitters(temporalUpscale(U_TQ, x)) within 1e-4" }),
     // round 88 (section 195) -- U_TQ's own two passes, by 4: first and last of its six
     Object.freeze({ id: "learnedUpscaleTemporalGPU.DOWN4_FAST_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
         why: "U_TQ's first pass, the 17 channels averaged over 4 x 4 with one thread per quarter-size value, feeding the quarter-size layers after it; render/denoiseLearnedUpscaleGPU-selfcheck.mjs reads it back and holds it to quarterInput (within 1e-6)" }),

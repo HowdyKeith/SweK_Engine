@@ -299,6 +299,15 @@ export function h75(runs) {
 }
 /** Round 72's committed U_TH, the one the chain and the page run. */
 export const UTH_NET = "render/upscale-net-r72.json";
+/** Section 199 (round 90): round 87's committed U_TQ, which denoise.html's ?ut=q runs in the chain. */
+export const UTQ_NET = "render/upscale-net-r87.json";
+/** SECTION 199's RULE (H90): the chain with its history and U_TQ against the chain with its history, off the denoiseUpscaleGPU gate's section 199 line; h75 is its verdict rule. */
+export function readH90(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
+    let withUT = null, without = null;
+    for (const l of (g && g.measured) || []) { const m = l.match(/^section 199: U_TQ in the chain -- .*with its history and U_TQ ([\d.]+) ms, with its history ([\d.]+) ms/); if (m && +m[1] > 0 && +m[2] > 0) { withUT = +m[1]; without = +m[2]; break; } }
+    return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null };
+}
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs");

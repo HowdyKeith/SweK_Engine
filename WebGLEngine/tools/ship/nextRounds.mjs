@@ -2746,6 +2746,13 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "fsr4-utq-chain-intel",
+        blocker: "OPEN",
+        what: "Round 90 (section 199), set up and awaiting the rig: U_TQ in the device chain, for the Intel, after section 198 made it the Intel class's learned temporal upscaler. render/denoiseUpscaleGPU.mjs gains a coalesced quarter pack from the chain's own buffers (PACKQ_FAST_WGSL) and an upsample-by-4-hold-composite in the final pass's place (UPHOLDQ_COMP_WGSL); setUT takes U_TQ (scale 4); denoise.html's ?ut=q runs round 87's net. H90: on the Intel the chain with its history and U_TQ costs at most 1.25 x the chain with its history in every counting run (readH90, h75); the 1080's ratio reported. If it holds, UTH_BY_ADAPTER becomes a net per GPU class (U_TH the 1080's, U_TQ the Intel's) and the pages read it.",
+        how: "On the rig at the round's commit, a fresh clone, tools/render-qa's npm install first, then exactly two realGpuRun --only denoise on each GPU written to that GPU's names (render/denoise-rig-s199-{a,b}-{gtx1080,intel}.json); the chain gate's section 199 line. Each committed byte for byte before it is read; section 200 reads them.",
+        why: "Round 88 timed U_TQ alone; in the chain it packs from the chain's buffers and needs an unclamped twin of the accumulation, which on the 1080 took U_TH over its 1.25 at first (round 75).",
+    },
+    {
         id: "fsr4-uth-utq-48",
         blocker: "CLOSED",
         what: "CLOSED, BOTH SUPPORTED (section 198): on 48 new scenes U_TQ is 6.51 % below Bt (39 of 48, p 2.9e-6) and U_TH 9.54 % (37 of 48, p 2.7e-7) -- the gain is the nets', not one set's (round 87's 24 were the exception). Head to head U_TH is better: U_TQ is 3.35 % above it, lower on 10 of 48 (p 5.3e-7 that U_TH is lower), keeping 68 % of its gain. As section 197 fixed it, U_TQ is the Intel class's learned temporal upscaler (round 88: 0.12-0.13 of the Intel's frame) and U_TH stays the 1080 class's. Whether the chain and the page run U_TQ on the Intel (an entry in UTH_BY_ADAPTER) is Keith's call. P2, P4 and P5 missed. The file came zipped and was committed unread; the first harvest died in verdict() at 48 effects, fixed (the exact sign-flip test past 24 by meet in the middle) before any result existed.",

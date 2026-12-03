@@ -31,6 +31,8 @@
 //   its head zero -> 1 red each; E13 U_TH8's parity run on the loop down pass -> *** 0 RED at first *** (the two passes agree bit for bit,
 //   and the row read only the timed run's pass), then 1 with the parity run's own pass checked. Each restored byte-identical.
 // SECTION 191: Y9 an Intel run's U_TH gate printing a section 190 line -> 1 red. Restored byte-identical.
+// ROUND 90 (section 199): M11 readH90 reading round 75's line, M12 UTQ_NET round 84's net, M13 readH90's ratio inverted -> 1 red each, restored
+//   byte-identical. The readH90 row was red on its first run from my own fixture (the line in a second entry of the same gate's name).
 // SECTION 194 (round 85's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): X1 run e's
 //   U_TH8 typed 97.731 ms, X2 the 1080's crashed child typed exit 0, X4 the 1080's counting U_TH8 typed 3.959 ms, X5 run c's layer 0
 //   typed 29.408, X6 section 194 taking c and d alone, X7 it calling P5 held, X8 its layers typed 47-52 (what I first wrote), X9 it sending
@@ -106,6 +108,12 @@ console.log("1. ON THE CPU");
         G.readH88({ ...r88, gates: [r88.gates[0], { ...r88.gates[1], measured: ["section 195: U_TQ at 1920 x 1080 0.000 ms (device)"] }] }).U === null && T.scaleOfT(Uq) === 4 &&
         G.deviceLayersT(Uq).map((l) => `${l.Cin}-${l.Cout}-${l.k}`).join() === "17-16-3,16-16-3,16-16-3,16-3-1" && /fn k_down4_fast/.test(G.DOWN4_FAST_WGSL) && /Y\[i\] = s \/ 16\.0;/.test(G.DOWN4_FAST_WGSL) &&
         /fn k_uphold4/.test(G.UPHOLD4_WGSL) && /\/ 4\.0 - 0\.5/.test(G.UPHOLD4_WGSL));
+    // round 90 (section 199): readH90 reads the chain gate's U_TQ line, its ratio the chain with U_TQ over the chain; h75 is its rule; UTQ_NET is round 87's file
+    const l199 = "section 199: U_TQ in the chain -- accumU 40.000 ms (device); x; the half-size chain with its history and U_TQ 600.000 ms, with its history 500.000 ms, ratio 1.200 x on win32/intel/gen-9";
+    const r90 = (l) => { const b0 = rep("45.000"); return { commit: "x", gates: [{ ...b0.gates[0], measured: [...b0.gates[0].measured, l] }, b0.gates[1]] }; };
+    ok("!! readH90, section 199's rule: the chain with its history and U_TQ (600) over the chain with its history (500) off the section 199 line, h75 holding at 1.20 and failing past 1.25; the not-asked line reads nothing; UTQ_NET round 87's net",
+        G.readH90(r90(l199)).withUT === 600 && G.readH90(r90(l199)).without === 500 && Math.abs(G.readH90(r90(l199)).ratio - 1.2) < 1e-12 && G.h75([G.readH90(r90(l199))]) === "holds" &&
+        G.h75([G.readH90(r90(l199.replace("600.000", "640.000")))]) === "fails" && G.readH90(r90("section 199: U_TQ in the chain -- not asked (?ut=q)")).ratio === null && G.UTQ_NET === "render/upscale-net-r87.json");
     ok("  U_TH's device buffers: its input at full size is the largest, 141,004,800 bytes at 1920 x 1080 -- over the default binding too, so temporalDevice raises it",
         G.temporalBytes(1080, 1920, true) === 1920 * 1080 * 17 * 4 && G.temporalBytes(1080, 1920, true) > 134217728 && /fn k_down/.test(G.DOWN_WGSL) && /fn k_uphold/.test(G.UPHOLD_WGSL));
     // section 164: the rig's first 1080 runs printed 0.000 ms from passes that failed on the default binding limit, and readH71 read it
