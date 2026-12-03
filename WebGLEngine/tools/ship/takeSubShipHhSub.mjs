@@ -17,6 +17,10 @@
 // FORECAST, for the record (from exploration seeds 2301-2332): NOT credited -- +0.166 (z 1.30); the hedgehog screen +0.288 (z 1.22; the freighter sunk 6 times
 //   against 4), the hunters' screen +0.044 (z 0.44; 6 against 5). The trained sub leans ahead, on 32 seeds not by enough.
 // REGISTERED 2026-12-03, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipHhSub-selfcheck.mjs.
+//
+// READ 2026-12-03 (tools/ship/takeSubShipHhSub.reading.json): NOT CREDITED, by a hair -- hh less attacker +0.319, z 1.97 (the hedgehog screen z 1.76, the hunters'
+//   z 0.91); it sank the freighter 7 times against 3 on each screen. The rule asks 2 and was set before the flight, so sub-vs-ship3d.html keeps the attacker. It
+//   leads everywhere it was flown (training, held out, explored, here): a larger registered study, not a looser rule, is the way to settle it.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

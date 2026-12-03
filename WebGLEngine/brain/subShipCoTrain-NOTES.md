@@ -150,4 +150,14 @@ HOW HARD THE SUB'S MISSIONS ARE (2026-12-02, exploration seeds 2301-2332; the AI
   NO MISSION IS A WALL: each has a sub that wins it. The screens are the hard ones (the best stand-in wins about one in seven) -- the campaign's third and fourth
   stages -- and on hard, surviving the pair is a hider's game (the co3 sub 22 of 32, the attackers 1-3). (On 12-02 the convoy escorts at the hard ship's numbers
   sank every sub almost every time; the page never flies its escorts at those numbers, so that was the training's setting, not the game's.) Nothing changed.
+
+THE HEDGEHOG-SCREEN SUB (2026-12-03, `node brain/subShipCoTrain.mjs hhsub --iterations 60 --out brain/subShipHhSub.json`, 1 min 52 s):
+  from the attacker, its score against the page's hedgehog screen (two hedgehog corvettes with the K-gun, default numbers), seeds 3801-3816; fitness 0.497 by step 29.
+  held out (3901-3948): score / freighter damage / freighters sunk / sub sunk --
+    hedgehog-screen sub   -0.093 / 0.396 / 7 / 16
+    attacker              -0.415 / 0.281 / 5 / 26
+    convoy sub            -0.347 / 0.301 / 3 / 23
+    screen raider         -1.220 / 0.063 / 1 / 43
+  Registered (tools/ship/takeSubShipHhSub.mjs) against the attacker on both screens: NOT CREDITED, z 1.97 against the 2 asked (freighters 14 against 6). The page keeps
+  the attacker.
 ```
