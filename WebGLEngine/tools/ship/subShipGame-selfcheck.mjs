@@ -391,7 +391,7 @@ await section(async () => {
 console.log("13. THE RACE'S END AS A BAR, THE RACES KEPT BESIDE THE BEST (2026-12-04)");
 await section(async () => {
     const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-    const open = async (url) => { await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
     await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
     await pg.evaluate(() => localStorage.clear()); await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p");
     const url = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
