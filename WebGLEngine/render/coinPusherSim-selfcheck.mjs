@@ -11,9 +11,11 @@
 //                      the pile is frozen (FREEZE) -- the machine's speed depends on it.
 //   5  A TOWER         placed on the pile it stands (does not shatter) for 3 s; placed over the edge it shatters into its stacks, which pay out.
 //   6  DETERMINISM     the same seed gives the same score and the same poses, twice.
+//   8  PRIZES        dieFace reads the top face; every prize set on the pile stays put and sane for 4 s; every prize set at the edge falls off and
+//                      pays: chips, bills, a gold bar and cash their value, a die its face (1-6), a gold die nothing but a multiplier equal to its face.
 //   7  MUTANTS         the checks of 2 and 3 fail a broken tower and a broken pose list (a check that passes everything is no check).
 "use strict";
-import { COIN, CHUNK, MACHINE as M, createCoinPusher, pusherZAt, voxelsToTower, tiltOf } from "./coinPusherSim.mjs";
+import { COIN, CHUNK, MACHINE as M, PRIZES, PRIZE_KINDS, createCoinPusher, pusherZAt, voxelsToTower, tiltOf, dieFace } from "./coinPusherSim.mjs";
 
 let fails = 0, passes = 0;
 const ok = (c, msg) => { if (c) passes++; else { fails++; console.log("FAIL:", msg); } };
@@ -123,6 +125,32 @@ sim.destroy();
     const out = OUT(); out.coins.set([0, -0.5, -1, 0, 0, 0, 1]); ok(checkPoses(out, 1, "m") !== null, "a sunk coin is caught");
     out.coins.set([0, 2.5, -1, 0, 0, 0, 1]); ok(checkPoses(out, 1, "m") !== null, "a flying coin is caught");
     out.coins.set([NaN, 0.01, -1, 0, 0, 0, 1]); ok(checkPoses(out, 1, "m") !== null, "a NaN pose is caught");
+}
+
+// 8 PRIZES
+{
+    const rq = (ax, ang) => { const s = Math.sin(ang / 2); return [ax[0] * s, ax[1] * s, ax[2] * s, Math.cos(ang / 2)]; };
+    ok(dieFace([0, 0, 0, 1]) === 2 && dieFace(rq([0, 0, 1], Math.PI / 2)) === 1 && dieFace(rq([0, 0, 1], -Math.PI / 2)) === 6 && dieFace(rq([1, 0, 0], -Math.PI / 2)) === 3 && dieFace(rq([1, 0, 0], Math.PI / 2)) === 4 && dieFace(rq([1, 0, 0], Math.PI)) === 5,
+        "dieFace reads each of the six faces");
+    const s3 = createCoinPusher(Jolt, { rand: lcg(21) }); s3.fill(330);
+    PRIZE_KINDS.forEach((k, i) => s3.placePrize(k, -2 + (i % 5) * 1.0, -0.9 + Math.floor(i / 5) * 0.6));
+    s3.settle(4);
+    const out = { ...OUT(), maxPrizes: 64, prizes: new Float32Array(512) }, r = s3.read(out);
+    let sane = r.prizes === PRIZE_KINDS.length;
+    for (let i = 0; i < r.prizes; i++) { const o = i * 8; for (let j = 1; j < 8; j++) if (!Number.isFinite(out.prizes[o + j])) sane = false; const y = out.prizes[o + 2]; if (y < 0 || y > 0.4) sane = false; }
+    ok(sane, `every prize rests on the pile (${r.prizes} of ${PRIZE_KINDS.length})`);
+    s3.destroy();
+    const s4 = createCoinPusher(Jolt, { rand: lcg(23) }); s4.fill(330); s4.settle(1);
+    PRIZE_KINDS.forEach((k, i) => s4.placePrize(k, -2 + (i % 5) * 1.0, M.front - 0.05 + Math.floor(i / 5) * 0.1));
+    const got = {}; for (let k = 0; k < 360; k++) { s4.step(1 / 60, 1); for (const e of s4.drainEvents()) if (e.type === "won" && PRIZES[e.kind]) got[e.kind] = e; }
+    for (const k of PRIZE_KINDS) {
+        const e = got[k], P = PRIZES[k];
+        if (!e) { ok(false, `${k} set at the edge pays out`); continue; }
+        if (P.multiplier) ok(e.value === 0 && e.face >= 1 && e.face <= 6 && e.multiplier === e.face, `gold die gives a x${e.multiplier} multiplier and no coins`);
+        else if (P.die) ok(e.face >= 1 && e.face <= 6 && e.value === e.face, `die pays its face (${e.value})`);
+        else ok(e.value === P.value, `${k} pays ${P.value} (${e.value})`);
+    }
+    s4.destroy();
 }
 
 console.log(`coinPusherSim-selfcheck: ${passes} passed, ${fails} failed`);

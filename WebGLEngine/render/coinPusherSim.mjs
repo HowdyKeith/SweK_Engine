@@ -30,6 +30,28 @@ export const LIMITS = Object.freeze({ bodies: 1600, pieces: 1400 });
 // before anything can travel that far). A frozen coin cannot fall, so only coins already thawed by a push go over the edge.
 export const FREEZE = Object.freeze({ still_d: 0.012, still_s: 0.5, near: 0.45, hot_v: 0.25, hot_w: 2.0, reach: 0.3, shelfY: 0.6 });   // still = net drift under still_d for still_s (a resting pile jitters at up to ~0.1/s, so speed alone cannot tell)
 
+// PRIZES: things besides coins that ride the pile and pay when they go over the edge. Real sizes (1 unit = 10 cm), long axes along x.
+// shape: "cyl" [radius, half height] or "box" [half x, half y, half z]; round = the convex radius (rounded edges); value in coins (credits).
+// A DIE pays the number on its top face as it goes over; a GOLD DIE pays nothing itself and reports its face as a multiplier (the page applies it).
+export const PRIZES = Object.freeze({
+    chip5:   { shape: "cyl", dims: [0.195, 0.0165], round: 0.004, mass: 10, value: 5,   label: "$5 chip" },          // 39 mm casino chip, 3.3 mm thick
+    chip25:  { shape: "cyl", dims: [0.195, 0.0165], round: 0.004, mass: 10, value: 25,  label: "$25 chip" },
+    chip100: { shape: "cyl", dims: [0.195, 0.0165], round: 0.004, mass: 10, value: 100, label: "$100 chip" },
+    goldbar: { shape: "box", dims: [0.3, 0.06, 0.13], round: 0.01, mass: 240, value: 250, label: "gold bar" },     // a 6 x 2.6 x 1.2 cm ingot (mass capped like towers)
+    die:     { shape: "box", dims: [0.08, 0.08, 0.08], round: 0.016, mass: 5, value: 0, label: "die", die: true },  // a 16 mm die, rounded corners
+    golddie: { shape: "box", dims: [0.08, 0.08, 0.08], round: 0.016, mass: 12, value: 0, label: "gold die", die: true, multiplier: true },
+    bill5:   { shape: "box", dims: [0.78, 0.004, 0.33], round: 0.003, mass: 1, value: 5,  label: "$5 bill" },          // 156 x 66 mm; stiffer and thicker than paper (0.8 mm)
+    bill20:  { shape: "box", dims: [0.78, 0.004, 0.33], round: 0.003, mass: 1, value: 20, label: "$20 bill" },
+    bill100: { shape: "box", dims: [0.78, 0.004, 0.33], round: 0.003, mass: 1, value: 100, label: "$100 bill" },
+    cash:    { shape: "box", dims: [0.78, 0.06, 0.33], round: 0.008, mass: 90, value: 500, label: "stack of cash" },  // a banded bundle, 1.2 cm thick
+});
+export const PRIZE_KINDS = Object.freeze(Object.keys(PRIZES));
+/** The face (1-6) on top of a die with rotation q: +x 1, -x 6, +y 2, -y 5, +z 3, -z 4 (opposites sum to 7). */
+export function dieFace(q) {
+    const axes = [[[1, 0, 0], 1], [[-1, 0, 0], 6], [[0, 1, 0], 2], [[0, -1, 0], 5], [[0, 0, 1], 3], [[0, 0, -1], 4]];
+    let best = 0, face = 1; for (const [a, f] of axes) { const u = qrot(q, a)[1]; if (u > best) { best = u; face = f; } } return face;
+}
+
 const L_STATIC = 0, L_MOVING = 1;
 
 /** The pusher's centre z at time t (s): a sine sweep. */
@@ -96,6 +118,27 @@ export function createCoinPusher(Jolt, opts = {}) {
         if (bodyCount() >= LIMITS.pieces) return null;
         const p = { kind: "coin", body: addDynamic(coinShape, COIN.mass, x, y, z, q, v, w, cast), value: 1, color, born: t, landed: false, lastVy: 0 };
         pieces.push(p); version++; return p;
+    }
+    const prizeShapes = {};
+    for (const k of PRIZE_KINDS) { const P = PRIZES[k]; prizeShapes[k] = P.shape === "cyl" ? new Jolt.CylinderShape(P.dims[1], P.dims[0], P.round) : new Jolt.BoxShape(new Jolt.Vec3(P.dims[0], P.dims[1], P.dims[2]), P.round); }
+    function addPrize(kind, x, y, z, q = [0, 0, 0, 1], v = null, w = null, cast = true) {
+        const P = PRIZES[kind]; if (!P) throw new Error("coinPusherSim: unknown prize " + kind);
+        if (bodyCount() >= LIMITS.pieces) return null;
+        const p = { kind: "prize", prize: kind, body: addDynamic(prizeShapes[kind], Math.min(P.mass, TOWER_MASS_MAX), x, y, z, q, v, w, cast), value: P.value, born: t, landed: false, lastVy: 0 };
+        pieces.push(p); version++; return p;
+    }
+    /** Drop a prize like a coin, from above the shelf at x. */
+    function dropPrize(kind, x) {
+        const P = PRIZES[kind]; if (!P) throw new Error("coinPusherSim: unknown prize " + kind);
+        const half = P.dims[0], lim = M.halfW - half - 0.05, xc = Math.max(-lim, Math.min(lim, x)), a = (rand() - 0.5) * (P.die ? 3 : 0.4), s = Math.sin(a / 2);
+        const p = addPrize(kind, xc, M.dropY, M.dropZ, [s * 0.6, s * 0.4, s * 0.69, Math.cos(a / 2)], [(rand() - 0.5) * 0.3, -2, 0.4 + rand() * 0.4], [(rand() - 0.5) * (P.die ? 20 : 4), 0, (rand() - 0.5) * (P.die ? 20 : 4)]);
+        if (p) events.push({ type: "prizeDrop", value: 0, prize: kind, x: xc, z: M.dropZ });
+        return p;
+    }
+    /** Set a prize down on the floor pile at (x, z), from `lift` above the floor (it falls onto whatever is there). */
+    function placePrize(kind, x, z, lift = 0.25) {
+        const P = PRIZES[kind]; if (!P) throw new Error("coinPusherSim: unknown prize " + kind);
+        const lim = M.halfW - P.dims[0] - 0.05; return addPrize(kind, Math.max(-lim, Math.min(lim, x)), lift + P.dims[1], z, [0, 0, 0, 1], null, null, true);
     }
     function removePiece(i) { const p = pieces[i]; if (p.frozen) frozenN--; bi.RemoveBody(p.body.GetID()); bi.DestroyBody(p.body.GetID()); pieces.splice(i, 1); version++; }
 
@@ -173,8 +216,12 @@ export function createCoinPusher(Jolt, opts = {}) {
         // pieces: landings (for the clink), wins and losses
         for (let i = pieces.length - 1; i >= 0; i--) {
             const p = pieces[i], P = p.body.GetPosition(), y = P.GetY();
-            if (!p.landed) { const vy = p.body.GetLinearVelocity().GetY(); if (p.lastVy < -1.5 && vy > p.lastVy * 0.3) { p.landed = true; events.push({ type: "land", value: p.value, x: P.GetX(), z: P.GetZ(), speed: -p.lastVy }); } p.lastVy = vy; if (t - p.born > 3) p.landed = true; }
-            if (y < M.lostY) { const front = P.GetZ() > M.front - 0.05; if (front) won += p.value; else lost += p.value; events.push({ type: front ? "won" : "lost", value: p.value, x: P.GetX(), z: P.GetZ() }); removePiece(i); }
+            if (!p.landed) { const vy = p.body.GetLinearVelocity().GetY(); if (p.lastVy < -1.5 && vy > p.lastVy * 0.3) { p.landed = true; events.push({ type: "land", value: p.value, x: P.GetX(), z: P.GetZ(), speed: -p.lastVy, kind: p.kind === "prize" ? p.prize : p.kind }); } p.lastVy = vy; if (t - p.born > 3) p.landed = true; }
+            if (y < M.lostY) {
+                const front = P.GetZ() > M.front - 0.05, ev = { type: front ? "won" : "lost", value: p.value, x: P.GetX(), z: P.GetZ(), kind: p.kind === "prize" ? p.prize : p.kind };
+                if (p.kind === "prize" && PRIZES[p.prize].die) { const Q = p.body.GetRotation(); ev.face = p.face || dieFace([Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()]); if (PRIZES[p.prize].multiplier) ev.multiplier = ev.face; else ev.value = ev.face; }
+                if (front) won += ev.value; else lost += ev.value; events.push(ev); removePiece(i);
+            } else if (p.kind === "prize" && PRIZES[p.prize].die && y > 0 && P.GetZ() < M.front - 0.02) { const Q = p.body.GetRotation(); p.face = dieFace([Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()]); }   // the face it showed on the table, not mid-tumble
         }
         for (let i = towers.length - 1; i >= 0; i--) if (towers[i].body.GetPosition().GetY() < M.lostY) shatter(i);
         if (freezeOn) freezeStep(dt);
@@ -207,29 +254,30 @@ export function createCoinPusher(Jolt, opts = {}) {
      * Returns { coins, chunks, colors } counts and fills `out.chunkColor` ([r, g, b] or -1 for the default) in chunk order.
      */
     function read(out) {
-        let nc = 0, nk = 0;
+        let nc = 0, nk = 0, np = 0;
         const put = (arr, k, x, y, z, q) => { const o = k * 7; arr[o] = x; arr[o + 1] = y; arr[o + 2] = z; arr[o + 3] = q[0]; arr[o + 4] = q[1]; arr[o + 5] = q[2]; arr[o + 6] = q[3]; };
         for (const p of pieces) {
             const P = p.body.GetPosition(), Q = p.body.GetRotation(), q = [Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()];
             if (p.kind === "coin") { if (nc < out.maxCoins) put(out.coins, nc++, P.GetX(), P.GetY(), P.GetZ(), q); }
+            else if (p.kind === "prize") { if (out.prizes && np < out.maxPrizes) { out.prizes[np * 8] = PRIZE_KINDS.indexOf(p.prize); out.prizes.set([P.GetX(), P.GetY(), P.GetZ(), ...q], np * 8 + 1); np++; } }
             else if (nk < out.maxChunks) { out.chunkColor[nk] = p.color; put(out.chunks, nk++, P.GetX(), P.GetY(), P.GetZ(), q); }
         }
         for (const tw of towers) {
             const P = tw.body.GetPosition(), Q = tw.body.GetRotation(), q = [Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()], p = [P.GetX(), P.GetY(), P.GetZ()];
             for (const part of tw.parts) { if (nk >= out.maxChunks) break; const o = qrot(q, part.off); out.chunkColor[nk] = part.color; put(out.chunks, nk++, p[0] + o[0], p[1] + o[1], p[2] + o[2], q); }
         }
-        return { coins: nc, chunks: nk, pusherZ: pusherZAt(t) };
+        return { coins: nc, chunks: nk, prizes: np, pusherZ: pusherZAt(t) };
     }
 
     function stats() {
-        return { t, steps, won, lost, dropped, shattered, pieces: pieces.length, coins: pieces.filter((p) => p.kind === "coin").length, chunks: pieces.filter((p) => p.kind === "chunk").length,
+        return { t, steps, won, lost, dropped, shattered, pieces: pieces.length, coins: pieces.filter((p) => p.kind === "coin").length, chunks: pieces.filter((p) => p.kind === "chunk").length, prizes: pieces.filter((p) => p.kind === "prize").length,
             towers: towers.length, towerParts: towers.reduce((a, tw) => a + tw.parts.length, 0), awake: sys.GetNumActiveBodies(Jolt.EBodyType_RigidBody), frozen: frozenN, version };
     }
     function drainEvents() { return events.splice(0, events.length); }
     /** Run `seconds` of play with no drops, then zero the score and clear events: a fresh fill sheds its loose front coins before the player starts. */
     function settle(seconds = 3) { for (let k = 0, n = Math.round(seconds * 60); k < n; k++) step(1 / 60, 1); won = 0; lost = 0; events.length = 0; }
     function destroy() { Jolt.destroy(ji); }
-    return { fill, settle, drop, addTower, step, read, stats, drainEvents, destroy, get towers() { return towers; }, get pieces() { return pieces; } };
+    return { fill, settle, drop, dropPrize, placePrize, addTower, step, read, stats, drainEvents, destroy, get towers() { return towers; }, get pieces() { return pieces; } };
 }
 
 /**
