@@ -502,12 +502,14 @@ function showNews() { let seen = ""; try { seen = localStorage.getItem("subShip.
     $("newsOk").onclick = () => { try { localStorage.setItem("subShip.seenNews", newest); } catch { /* not kept */ } el.hidden = true; }; }
 /** HARD, AS THE SUB, AGAINST THE HEDGEHOG (2026-12-01, tools/ship/takeSubShipPair.mjs, credited z 7.78): the hard ship comes WITH A MATE -- a hedgehog corvette with the
  *  K-gun 250 m astern and abeam -- where no escort is named. */
+// (2026-12-03) THE HARD MATE SAILS AHEAD: tools/ship/takeSubShipMateStation.mjs credited abeam AND ahead over astern; ahead led by more (+0.138 against +0.131)
+const HARD_MATE_STATION = "ahead";
 const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
 // the replay handed to the player at time t (s): the same game, live, the recorded keys up to t (2026-12-02)
 let takeFrom = null;
 function takeOverAt(t) { if (!REPLAY || state.you === "both") return; takeFrom = { bits: REPLAY, tick: Math.max(1, Math.round(t / D.DT)) }; state.replaying = false; state.playing = false; $("play").textContent = "Play"; runDuel(); }
 function runDuel() {
-    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : "astern"], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
+    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : HARD_MATE_STATION], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
     const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "attacker" ? makeSub(ATTACKER.theta) : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     if (shipMesh) scene.remove(shipMesh); for (const m of escortMeshes) scene.remove(m); escortMeshes = []; escortMesh = null;
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);

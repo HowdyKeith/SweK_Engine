@@ -28,5 +28,10 @@
   "date": "2026-12-02",
   "text": "A convoy with no sub picked: the attacker raids it now, not the raider -- it did the freighter about four times the damage.",
   "study": "tools/ship/takeSubShipConvoyAttacker.mjs"
+ },
+ {
+  "date": "2026-12-03",
+  "text": "Hard, as the sub: the hedgehog ship's mate now sails ahead.",
+  "study": "tools/ship/takeSubShipMateStation.mjs"
  }
 ]

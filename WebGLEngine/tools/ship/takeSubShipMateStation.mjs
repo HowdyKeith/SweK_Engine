@@ -17,6 +17,11 @@
 // FORECAST, for the record (from exploration seeds 2301-2332): neither credited -- A +0.075 (z 1.61; hider z 2.27, co3 0.49, trained 0.00, screen raider 1.36,
 //   wary -0.25); B +0.056 (z 1.19; hider 1.31, co3 0.94, trained -0.37, screen raider 0.81, wary -0.30). The value summed: astern 86, abeam 98, ahead 95 of 160.
 // REGISTERED 2026-12-03, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateStation-selfcheck.mjs.
+//
+// READ 2026-12-03 (tools/ship/takeSubShipMateStation.reading.json): BOTH CREDITED, against the forecast. A abeam less astern +0.131 (z 3.30; hider 1.79, co3 1.41,
+//   trained 0.00, screen raider 0.00, wary 2.74); B ahead less astern +0.138 (z 3.07; hider 2.33, co3 1.31, trained -1.00, screen raider 0.00, wary 2.55). The sub
+//   sunk 86 times with the mate astern, 107 abeam, 108 ahead, of 160; the lead never lost. Ahead leads by more, so sub-vs-ship3d.html's hard mate SAILS AHEAD
+//   (HARD_MATE_STATION). The two leads are close (0.007 apart): abeam would serve about as well.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

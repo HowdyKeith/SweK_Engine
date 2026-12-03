@@ -142,8 +142,8 @@ await section(async () => {
     const hp = await Hd.pg.evaluate(() => { const h = window.__subShip, m = (sc) => (sc.escorts || []).map((e) => [e.helm, e.cls, !!(e.opts && e.opts.kgun), e.station[0], Math.abs(e.station[1])]); const out = { hard: m(h.run.sc), meshes: h.escortMeshes.length, numbers: !!h.state.helmNumbers };
         h.pick({ diff: "normal", helm: "hedgehog" }); out.normal = m(h.run.sc); h.pick({ diff: "hard", helm: "hedgehog", escort: "screen" }); out.screen = m(h.run.sc).length; return out; });
     await Hd.pg.close();
-    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 250 m astern and abeam, drawn); normal has none; an escort named keeps its own",
-        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,-250,250]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
+    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 250 m AHEAD and abeam -- tools/ship/takeSubShipMateStation.mjs -- drawn); normal has none; an escort named keeps its own",
+        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,250,250]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
     // the loss event's `by` is the ship whose weapon it was: node's duel, a charge by the lead alone, and the mate's in a pair
     const TA2 = await import("../../brain/subTactics.mjs"), HM2 = await import("../../brain/shipHelm.mjs");
     const one = D.duel({ tactics: TA2.makeTactician(), pilot: AS.pilot() }, D.scenario(1, { cls: "corvette", helm: "hunter" })), l1 = one.events.find((e) => e.type === "loss" && e.who === "sub");
