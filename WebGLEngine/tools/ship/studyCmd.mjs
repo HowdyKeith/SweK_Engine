@@ -79,6 +79,7 @@ const TOOLS = {
     buildSubShipChanges: () => import("./buildSubShipChanges.mjs"),   // 2026-12-02: the game's what-changed note, from the studies' readings   // 2026-12-02: the seed ledger -- every sub-against-ship study's seed ranges, and any overlap
     takeSubShipConvoySub: () => import("./takeSubShipConvoySub.mjs"),   // 2026-12-02: the convoy sub against the attacker, on the page's four convoys
     takeSubShipHhSub: () => import("./takeSubShipHhSub.mjs"),   // 2026-12-03: the hedgehog-screen sub against the attacker, on the page's two screens
+    takeSubShipHhSub2: () => import("./takeSubShipHhSub2.mjs"),   // 2026-12-03: the hedgehog-screen sub asked again, on 64 new seeds
     takeSubShipMateStation: () => import("./takeSubShipMateStation.mjs"),   // 2026-12-03: where the hard ship's mate sails -- abeam or ahead, each against astern
     takeSubShipRound6Ship: () => import("./takeSubShipRound6Ship.mjs"),   // 2026-12-02: the sixth co-training's last ship against the hard ship
     takeSubShipScreenRaid: () => import("./takeSubShipScreenRaid.mjs"),   // 2026-12-02: the attacker against the screen raider, against a two-corvette screen
