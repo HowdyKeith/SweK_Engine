@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SweK · Coin Pusher</title>
+<style>
+  :root { --gold:#ffd25a; --ink:#fff4d6; --dim:#c9a96a; --panel:rgba(30,8,14,0.88); --line:#7a2a3a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#12040a; color:var(--ink); font:13px system-ui,sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0; cursor:crosshair; touch-action:none; }
+  .hud { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:10px; z-index:10; pointer-events:none; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 14px; text-align:center; min-width:84px; }
+  .tile b { display:block; font-size:22px; color:var(--gold); font-variant-numeric:tabular-nums; }
+  .tile span { font-size:10px; letter-spacing:0.12em; color:var(--dim); text-transform:uppercase; }
+  .panel { position:fixed; left:10px; bottom:10px; width:250px; z-index:10; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .panel h1 { font-size:14px; margin:0 0 6px; color:var(--gold); }
+  .panel p { margin:0 0 8px; font-size:11px; color:var(--dim); line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  button, select { background:#3a0f1a; color:var(--ink); border:1px solid #a03a50; border-radius:6px; padding:6px 9px; cursor:pointer; font:12px system-ui,sans-serif; }
+  button:hover { background:#521626; }
+  button:disabled { opacity:0.45; cursor:default; }
+  select { flex:1; min-width:0; }
+  #msg { font-size:11px; color:var(--dim); min-height:15px; }
+  #perf { position:fixed; right:10px; bottom:8px; font:11px ui-monospace,monospace; color:#9a7a5a; z-index:10; }
+  #splash { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:30; background:rgba(18,4,10,0.75); font-size:16px; color:var(--gold); }
+  #pop { position:fixed; left:50%; top:22%; transform:translateX(-50%); font-size:34px; font-weight:800; color:var(--gold); text-shadow:0 2px 12px #000; opacity:0; transition:opacity .25s; pointer-events:none; z-index:12; }
+  a.back { position:fixed; top:12px; right:14px; z-index:11; color:var(--dim); text-decoration:none; font-size:12px; }
+  @media (max-width:600px) { .panel { width:auto; right:10px; bottom:84px; } .tile { min-width:64px; padding:4px 8px; } .tile b { font-size:17px; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<a class="back" href="/server.html">&larr; back to SweK</a>
+<div class="hud">
+  <div class="tile"><b id="credits">50</b><span>credits</span></div>
+  <div class="tile"><b id="won">0</b><span>won</span></div>
+  <div class="tile"><b id="played">0</b><span>played</span></div>
+</div>
+<div id="pop"></div>
+<div class="panel">
+  <h1>Coin Pusher</h1>
+  <p>Move to aim, click or press Space to drop a coin (1 credit). Coins pushed off the front edge pay out. Drag with the right button to look around.</p>
+  <label for="towerPick" style="font-size:11px;color:var(--dim)">Tower (10 credits) &mdash; built out of 4-coin stacks</label>
+  <div class="row"><select id="towerPick">
+    <option value="pyramid">Pyramid</option>
+    <option value="ring">Ring</option>
+    <option value="wall">Wall</option>
+    <option value="glb:GPU_Assets/RobotExpressive.glb">Robot (model)</option>
+    <option value="glb:vendor/kenney-city/models/building-small-a.glb">House A (model)</option>
+    <option value="glb:vendor/kenney-city/models/building-small-c.glb">House C (model)</option>
+    <option value="glb:vendor/kenney-city/models/building-garage.glb">Garage (model)</option>
+    <option value="glb:vendor/kenney-city/models/pavement-fountain.glb">Fountain (model)</option>
+  </select><button id="towerBtn">Place</button></div>
+  <div class="row"><button id="autoBtn">Auto-drop: off</button><button id="muteBtn">Sound: on</button><button id="resetBtn">New machine</button></div>
+  <div id="msg"></div>
+</div>
+<div id="perf"></div>
+<div id="splash">Loading the machine&hellip;</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/three/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "./vendor/three/jsm/loaders/GLTFLoader.js";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { COIN, CHUNK, MACHINE as M, voxelsToTower } from "./render/coinPusherSim.mjs";
+
+const $ = (id) => document.getElementById(id);
+const MAXI = 1600, TOWER_COST = 10, START = 50;
+let credits = START, wonTotal = 0, played = 0, auto = false, muted = false, ready = false, frame = null, lastAuto = 0, lastDrop = 0;
+
+// ---------- renderer, scene, camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+$("stage").appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x12040a);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.05, 200);
+camera.position.set(0, 5.2, 6.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.2, -1.4); controls.enablePan = false; controls.minDistance = 3; controls.maxDistance = 14; controls.maxPolarAngle = 1.35;
+controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
+controls.update();
+
+// a small light room baked to an environment map, so gold has something to reflect
+{
+    const pm = new THREE.PMREMGenerator(renderer), room = new THREE.Scene();
+    room.add(new THREE.Mesh(new THREE.BoxGeometry(20, 10, 20), new THREE.MeshBasicMaterial({ color: 0x7a4a3a, side: THREE.BackSide })));
+    const panel = (c, x, y, z, w, h, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); room.add(m); };
+    panel(0xffffff, 0, 4.9, 0, 14, 8, 0, Math.PI / 2); panel(0xfff0d0, 0, 3, 9.9, 14, 5); panel(0xff7a9a, -9.9, 2, 0, 8, 3, Math.PI / 2); panel(0x8ad0ff, 9.9, 2, 0, 8, 3, -Math.PI / 2); panel(0xffd080, 0, 2, -9.9, 12, 3);
+    scene.environment = pm.fromScene(room, 0.03).texture; pm.dispose();
+}
+scene.add(new THREE.HemisphereLight(0xffe8d0, 0x301018, 0.5));
+const key = new THREE.DirectionalLight(0xfff2dd, 2.2); key.position.set(3, 9, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 25 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
+scene.add(key);
+const fill = new THREE.PointLight(0xffd8a0, 30, 14, 1.6); fill.position.set(0, 3.2, 3.0); scene.add(fill);
+
+// ---------- textures ----------
+function canvasTex(w, h, draw, srgb = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const faceTex = canvasTex(256, 256, (g, w) => {
+    const r = w / 2; g.fillStyle = "#e7b947"; g.fillRect(0, 0, w, w);
+    const grd = g.createRadialGradient(r * 0.8, r * 0.7, 4, r, r, r); grd.addColorStop(0, "#ffe9a0"); grd.addColorStop(1, "#c8922e"); g.fillStyle = grd; g.beginPath(); g.arc(r, r, r - 2, 0, 7); g.fill();
+    g.strokeStyle = "#9a6a1c"; g.lineWidth = 6; g.beginPath(); g.arc(r, r, r - 16, 0, 7); g.stroke();
+    g.fillStyle = "#a8741f"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 34 : 78; g.lineTo(r + rr * Math.cos(a), r + rr * Math.sin(a)); } g.closePath(); g.fill();
+    g.fillStyle = "#ffe08a"; g.font = "bold 26px serif"; g.textAlign = "center"; g.fillText("SWEK", r, r + 104);
+});
+const rimTex = canvasTex(256, 8, (g, w, h) => { for (let x = 0; x < w; x += 4) { g.fillStyle = (x / 4) % 2 ? "#b8862a" : "#f1cb62"; g.fillRect(x, 0, 4, h); } });
+const stackTex = canvasTex(8, 64, (g, w, h) => { for (let i = 0; i < CHUNK; i++) { const y0 = i * h / CHUNK; g.fillStyle = "#ffffff"; g.fillRect(0, y0, w, h / CHUNK); g.fillStyle = "#6a6a6a"; g.fillRect(0, y0 + h / CHUNK - 2, w, 2); } }, true);
+
+// ---------- the machine ----------
+const field = new THREE.Group(); scene.add(field);
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const box = (w, h, d, mat, x, y, z, shadow = true) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.receiveShadow = shadow; m.castShadow = shadow; field.add(m); return m; };
+const floorLen = M.front - M.floorZ0;
+box(2 * M.halfW, 0.2, floorLen, std({ color: 0x8a96a8, metalness: 0.9, roughness: 0.28 }), 0, -0.1, (M.front + M.floorZ0) / 2);
+box(2 * M.halfW + 1.2, 0.08, 0.12, std({ color: 0xffc040, metalness: 1, roughness: 0.25 }), 0, -0.04, M.front + 0.06, false);   // brass lip on the payout edge
+const glass = std({ color: 0xbfe6ff, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false });
+for (const sx of [-1, 1]) { box(0.3, 2.2, floorLen + 0.6, glass, sx * (M.halfW + 0.15), 1.1, (M.front + M.floorZ0) / 2, false); box(0.34, 0.12, floorLen + 0.6, std({ color: 0xd03050, metalness: 0.6, roughness: 0.35 }), sx * (M.halfW + 0.15), 2.24, (M.front + M.floorZ0) / 2, false); }
+box(2 * M.halfW, 3.0, 0.3, std({ color: 0x5a1222, metalness: 0.3, roughness: 0.6 }), 0, M.wallBottom + 1.5, M.wallZ);
+// marquee bulbs on the back wall
+const bulbs = []; for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshStandardMaterial({ color: 0x331a00, emissive: 0xffc060, emissiveIntensity: 1 })); b.position.set(-M.halfW + 0.2 + i * (2 * M.halfW - 0.4) / 17, M.wallBottom + 2.75, M.wallZ + 0.17); field.add(b); bulbs.push(b); }
+const sign = canvasTex(512, 96, (g, w, h) => { g.fillStyle = "#2a0812"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd25a"; g.font = "bold 64px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = "#ff8040"; g.shadowBlur = 18; g.fillText("COIN PUSHER", w / 2, h / 2 + 4); });
+{ const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.68), new THREE.MeshBasicMaterial({ map: sign })); m.position.set(0, M.wallBottom + 2.15, M.wallZ + 0.16); field.add(m); }
+// the pusher: a chrome block whose top is the shelf
+const ph = M.pusherHalf;
+const pusher = new THREE.Group(); field.add(pusher);
+{ const b = new THREE.Mesh(new THREE.BoxGeometry(2 * ph[0], 2 * ph[1], 2 * ph[2]), [std({ color: 0xd8dde6, metalness: 1, roughness: 0.18 }), std({ color: 0xd8dde6, metalness: 1, roughness: 0.18 }), std({ color: 0x9aa4b4, metalness: 0.85, roughness: 0.35 }), std({ color: 0x9aa4b4, metalness: 0.85, roughness: 0.35 }), std({ color: 0xc02848, metalness: 0.5, roughness: 0.3, emissive: 0x400010 }), std({ color: 0xc02848 })]);
+  b.castShadow = b.receiveShadow = true; pusher.add(b); }
+pusher.position.y = ph[1];
+// drop guide: a ghost coin over the shelf
+const ghost = new THREE.Mesh(new THREE.CylinderGeometry(COIN.r, COIN.r, COIN.h, 32), new THREE.MeshBasicMaterial({ color: 0xffe07a, transparent: true, opacity: 0.55 }));
+ghost.position.set(0, M.dropY, M.dropZ); ghost.rotation.x = Math.PI / 2; scene.add(ghost);
+const guideLine = new THREE.Mesh(new THREE.BoxGeometry(0.01, M.dropY - 0.8, 0.01), new THREE.MeshBasicMaterial({ color: 0xffe07a, transparent: true, opacity: 0.35 })); scene.add(guideLine);
+
+// ---------- coins and stacks (instanced) ----------
+const goldRim = std({ color: 0xffd36a, metalness: 0.9, roughness: 0.3, map: rimTex });
+const goldFace = std({ color: 0xffffff, metalness: 0.85, roughness: 0.3, map: faceTex });
+const coinGeo = new THREE.CylinderGeometry(COIN.r, COIN.r, COIN.h, 36, 1);
+const coins = new THREE.InstancedMesh(coinGeo, [goldRim, goldFace, goldFace], MAXI); coins.castShadow = coins.receiveShadow = true; coins.count = 0; coins.frustumCulled = false; scene.add(coins);
+const stackGeo = new THREE.CylinderGeometry(COIN.r, COIN.r, CHUNK * COIN.h, 36, 1);
+const stackMat = [std({ color: 0xffffff, metalness: 0.75, roughness: 0.35, map: stackTex }), std({ color: 0xffffff, metalness: 0.75, roughness: 0.3, map: faceTex }), std({ color: 0xffffff, metalness: 0.75, roughness: 0.3, map: faceTex })];
+const stacks = new THREE.InstancedMesh(stackGeo, stackMat, MAXI); stacks.castShadow = stacks.receiveShadow = true; stacks.count = 0; stacks.frustumCulled = false;
+stacks.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXI * 3), 3); scene.add(stacks);
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
+const GOLD = new THREE.Color(0xffd36a);
+function applyFrame(f) {
+    for (let i = 0; i < f.nCoins; i++) { const o = i * 7; _p.set(f.coins[o], f.coins[o + 1], f.coins[o + 2]); _q.set(f.coins[o + 3], f.coins[o + 4], f.coins[o + 5], f.coins[o + 6]); coins.setMatrixAt(i, _m.compose(_p, _q, _s)); }
+    coins.count = f.nCoins; coins.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < f.nChunks; i++) {
+        const o = i * 7; _p.set(f.chunks[o], f.chunks[o + 1], f.chunks[o + 2]); _q.set(f.chunks[o + 3], f.chunks[o + 4], f.chunks[o + 5], f.chunks[o + 6]); stacks.setMatrixAt(i, _m.compose(_p, _q, _s));
+        const r = f.chunkColor[i * 3]; if (r < 0) _c.copy(GOLD); else _c.setRGB(r, f.chunkColor[i * 3 + 1], f.chunkColor[i * 3 + 2], THREE.SRGBColorSpace); stacks.setColorAt(i, _c);
+    }
+    stacks.count = f.nChunks; stacks.instanceMatrix.needsUpdate = true; if (stacks.instanceColor) stacks.instanceColor.needsUpdate = true;
+    pusher.position.z = f.pusherZ;
+}
+
+// ---------- sound (synthesised, no files) ----------
+let ac = null; const lastSound = { land: 0, won: 0 };
+function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; }
+function clink(gain = 0.15, pitch = 1) {
+    if (muted || !ac) return; const t = ac.currentTime, out = ac.createGain(); out.gain.value = gain; out.connect(ac.destination);
+    for (const [f, d] of [[2630, 0.22], [4180, 0.12], [5970, 0.08], [1460, 0.3]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * pitch * (0.97 + Math.random() * 0.06); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.02); }
+}
+function chime(n) { if (muted || !ac) return; for (let i = 0; i < Math.min(6, n); i++) setTimeout(() => clink(0.12, 0.5 + 0.08 * (i % 4)), i * 70); }
+function crash() { if (muted || !ac) return; const t = ac.currentTime, len = 0.5, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = "bandpass"; f.frequency.value = 3200; f.Q.value = 0.8; g.gain.value = 0.35; s.buffer = buf; s.connect(f).connect(g).connect(ac.destination); s.start(t); for (let i = 0; i < 6; i++) setTimeout(() => clink(0.08, 0.8 + Math.random() * 0.5), 40 + i * 55); }
+
+// ---------- HUD ----------
+let popT = 0;
+function pop(text) { const p = $("pop"); p.textContent = text; p.style.opacity = 1; clearTimeout(popT); popT = setTimeout(() => (p.style.opacity = 0), 900); }
+function hud() { $("credits").textContent = credits; $("won").textContent = wonTotal; $("played").textContent = played; $("towerBtn").disabled = credits < TOWER_COST; }
+function say(t) { $("msg").textContent = t; }
+
+// ---------- physics worker ----------
+let worker = null;
+function startMachine() {
+    if (worker) worker.terminate();
+    ready = false; frame = null; credits = START; wonTotal = 0; played = 0; hud(); $("splash").style.display = "flex";
+    worker = new Worker(new URL("./render/coinPusherWorker.mjs", import.meta.url), { type: "module" });
+    worker.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "ready") { ready = true; $("splash").style.display = "none"; say("Ready. Drop a coin!"); }
+        else if (m.type === "frame") {
+            frame = m; let paid = 0;
+            for (const ev of m.events) {
+                if (ev.type === "won") { credits += ev.value; wonTotal += ev.value; paid += ev.value; }
+                else if (ev.type === "land") { const now = performance.now(); if (now - lastSound.land > 25) { lastSound.land = now; clink(Math.min(0.2, 0.03 + ev.speed * 0.01), 1); } }
+                else if (ev.type === "shatter") { crash(); say(`The tower fell: ${ev.value} stacks of ${CHUNK} coins.`); }
+            }
+            if (paid) { chime(paid); pop(`+${paid}`); }
+            hud(); $("perf").textContent = `physics ${m.ms.toFixed(1)} ms/step · ${m.nCoins} coins · ${m.nChunks} stacks · ${m.stats.frozen} resting`;
+        } else if (m.type === "error") { say("Physics error: " + m.message.split("\n")[0]); console.error(m.message); $("splash").textContent = "The physics engine failed to start."; }
+    };
+    worker.onerror = (e) => { say("Worker error: " + e.message); console.error(e); };
+    worker.postMessage({ type: "init", seed: (Math.random() * 2 ** 31) | 0, fill: 330 });
+}
+
+// ---------- input ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), dropPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -M.dropZ), hit = new THREE.Vector3();
+let aimX = 0; const lim = M.halfW - COIN.r - 0.05;
+function aim(ev) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); if (ray.ray.intersectPlane(dropPlane, hit)) aimX = Math.max(-lim, Math.min(lim, hit.x)); }
+function dropCoin() {
+    if (!ready) return; const now = performance.now(); if (now - lastDrop < 180) return;
+    if (credits < 1) { say("Out of credits. Start a new machine, or wait for a payout."); return; }
+    lastDrop = now; credits--; played++; hud(); worker.postMessage({ type: "drop", x: aimX + (Math.random() - 0.5) * 0.02 });
+}
+renderer.domElement.addEventListener("pointermove", aim);
+renderer.domElement.addEventListener("pointerdown", (ev) => { audio(); if (ev.button === 0) { aim(ev); dropCoin(); } });
+renderer.domElement.addEventListener("contextmenu", (ev) => ev.preventDefault());
+addEventListener("keydown", (ev) => { if (ev.code === "Space") { ev.preventDefault(); audio(); dropCoin(); } else if (ev.code === "ArrowLeft") aimX = Math.max(-lim, aimX - 0.15); else if (ev.code === "ArrowRight") aimX = Math.min(lim, aimX + 0.15); });
+$("autoBtn").onclick = () => { audio(); auto = !auto; $("autoBtn").textContent = "Auto-drop: " + (auto ? "on" : "off"); };
+$("muteBtn").onclick = () => { muted = !muted; $("muteBtn").textContent = "Sound: " + (muted ? "off" : "on"); };
+$("resetBtn").onclick = () => startMachine();
+
+// ---------- towers: built-in shapes, or a model turned into voxels and then into coin stacks ----------
+function shapeVoxels(kind) {
+    const v = [], col = (h) => { const c = new THREE.Color().setHSL(h, 0.75, 0.55); return [c.r * 255, c.g * 255, c.b * 255]; };
+    if (kind === "pyramid") for (let y = 0; y < 5; y++) for (let x = y; x < 9 - y; x++) for (let z = y; z < 9 - y; z++) v.push([x, y, z, ...col(0.02 + y * 0.03), 0]);
+    if (kind === "ring") for (let x = 0; x < 9; x++) for (let z = 0; z < 9; z++) { const d = Math.hypot(x - 4, z - 4); if (d > 2.4 && d < 4.6) for (let y = 0; y < 4; y++) v.push([x, y, z, ...col(0.55 + (x + z) * 0.01), 0]); }
+    if (kind === "wall") for (let x = 0; x < 9; x++) for (let y = 0; y < 3 + (x % 2); y++) v.push([x, y, 0, ...col(0.0), 0]), v.push([x, y, 1, ...col(0.0), 0]);
+    return v;
+}
+const gltfCache = new Map();
+async function modelVoxels(url) {
+    if (!gltfCache.has(url)) gltfCache.set(url, new GLTFLoader().loadAsync(url).then((g) => g.scene));
+    const root = await gltfCache.get(url);
+    const vox = voxelizeObject(THREE, root, { resolution: 20, fill: true });
+    const data = vox.toJSON(); if (vox.dispose) vox.dispose();
+    return data.voxels;
+}
+$("towerBtn").onclick = async () => {
+    audio(); if (!ready || credits < TOWER_COST) return;
+    const pick = $("towerPick").value; $("towerBtn").disabled = true; say("Building the tower…");
+    try {
+        const voxels = pick.startsWith("glb:") ? await modelVoxels(pick.slice(4)) : shapeVoxels(pick);
+        const t = voxelsToTower(voxels, { maxCols: 6, maxChunks: 110 });
+        if (!t.chunks) { say("That model would not fit as a tower."); hud(); return; }
+        for (const c of t.cols) c.color = c.color.map((x) => x / 255);
+        credits -= TOWER_COST; hud();
+        const half = Math.max(...t.cols.map((c) => Math.abs(c.x))) + COIN.r, cx = Math.max(-M.halfW + half + 0.05, Math.min(M.halfW - half - 0.05, aimX));
+        worker.postMessage({ type: "tower", cols: t.cols, cx, cz: -0.45 });
+        say(`Tower placed: ${t.cols.length} columns, ${t.chunks} stacks (${t.chunks * CHUNK} coins). Push it over!`);
+    } catch (err) { console.error(err); say("Could not build that tower: " + err.message); }
+    hud();
+};
+
+// ---------- loop ----------
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const t0 = performance.now(); let shown = null;
+renderer.setAnimationLoop(() => {
+    const t = (performance.now() - t0) / 1000;
+    if (frame && frame !== shown) { applyFrame(frame); shown = frame; }
+    if (auto && ready && t - lastAuto > 0.6) { lastAuto = t; dropCoin(); }
+    ghost.position.x = aimX; guideLine.position.set(aimX, (M.dropY + 0.8) / 2, M.dropZ);
+    bulbs.forEach((b, i) => (b.material.emissiveIntensity = 0.4 + 1.6 * (0.5 + 0.5 * Math.sin(t * 5 - i * 0.7)) ** 3));
+    controls.update(); renderer.render(scene, camera);
+});
+startMachine();
+</script>
+</body>
+</html>
