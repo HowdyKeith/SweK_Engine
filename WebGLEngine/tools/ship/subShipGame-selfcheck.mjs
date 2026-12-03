@@ -13,6 +13,7 @@
 //   7  PRACTISE AGAINST THIS OPPONENT, THE MATE IN THE SCORES, WHAT CHANGED FROM THE READINGS   (2026-12-02)
 //   8  NOTHING COVERS WHAT YOU PRESS: the note, the end screen   (2026-12-02)
 //   9  TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD   (2026-12-02)
+//  10  RACE FROM HERE, YOUR BEST RUN TO WATCH AGAIN   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -303,6 +304,28 @@ await section(async () => {
     const mf = await M.pg.evaluate(() => { const h = window.__subShip; let at = null; for (let k = 0; k < 60 && at === null; k++) { h.advance(5); if (h.sound.log.includes("mateFix")) at = h.live.d.tick; } return { at, n: h.sound.log.filter((x) => x === "mateFix").length, first: h.live.lastMateFix }; }); await M.pg.close();
     const L1 = await newPage(`${base}?cls=corvette&seed=2&play=ship&pause=1`), lone = await L1.pg.evaluate(() => { const h = window.__subShip; h.advance(300); return h.sound.log.includes("mateFix"); }); await L1.pg.close();
     ok("!! YOUR MATE'S FIX HEARD: in the pair, the mate's first fix sounds (and is logged with the sound off); a lone ship hears none", mf.at !== null && mf.n >= 1 && Number.isFinite(mf.first) && lone === false && M.errs.length + L1.errs.length === 0, JSON.stringify({ mf, lone }));
+});
+console.log("10. RACE FROM HERE, YOUR BEST RUN TO WATCH AGAIN (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    // a game played as the sub and ended: a new best, so its run is kept beside it -- the scores list links it, and the link opens it as a replay
+    const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await A.pg.evaluate(() => localStorage.clear()); await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(20)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    const kept = await A.pg.evaluate(() => { const h = window.__subShip; h.advance(500); const key = h.bestKey().replace("subShip.best.", "subShip.run."), run = localStorage.getItem(key); document.getElementById("scoresBtn").click(); const a = document.querySelector("#scores a.run");
+        return { url: h.replayUrl, run, href: a && a.getAttribute("href"), ended: !document.getElementById("end").hidden }; });
+    await A.pg.close();
+    const W = await newPage(`${base}${kept.href ? kept.href.replace(/^.*sub-vs-ship3d\.html/, "") : "?none"}`), watched = await W.pg.evaluate(() => { const h = window.__subShip; return { replay: !!h.state.replaying, live: !!h.live && !h.run.replay }; }); await W.pg.close();
+    ok("!! YOUR BEST RUN TO WATCH AGAIN: a new best keeps its run (the replay link's own), the scores list links it (\"watch\"), and the link opens it as a replay",
+        kept.ended && !!kept.run && kept.url.endsWith("#" + kept.run) && /\?watch=1#r=/.test(kept.href || "") && kept.href.endsWith(kept.run) && watched.replay && W.errs.length === 0, JSON.stringify({ ...kept, url: !!kept.url, run: (kept.run || "").slice(0, 30), href: (kept.href || "").slice(0, 40), watched }));
+    // race from here: the replay scrubbed to 60 s and raced -- the game yours from 60 s, the recorded run going on beside it as the ghost, tick for tick
+    const B = await newPage(kept.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"));
+    const rc = await B.pg.evaluate(() => { const h = window.__subShip, at70 = h.at(70), want = { x: at70.sub.x, y: at70.sub.y }; h.at(60); const btn = document.getElementById("raceFrom"); if (!btn) return { btn: false }; btn.click();
+        const live = h.live, g0 = live.ghost && live.ghost.d.tick, t0 = live.d.tick, keys = document.getElementById("keys").textContent; h.advance(10); const gt = live.ghost.trace.at(-1);
+        return { btn: true, ghost: !!live.ghost, g0, t0, same: live.ghost.d.tick === live.d.tick, keys: /racing the recorded run/.test(keys), want, got: { x: gt.sub.x, y: gt.sub.y }, at: live.d.tick }; });
+    await B.pg.close();
+    const P = await newPage(kept.url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#")), plain = await P.pg.evaluate(() => { const h = window.__subShip; h.at(60); document.getElementById("takeOver").click(); return !!h.live.ghost; }); await P.pg.close();
+    ok("!! RACE FROM HERE: the replay raced from 60 s is yours from 60 s with the recorded run as the ghost, kept at your time; 10 s on, the ghost is where the replay had the sub at 70 s; TAKE OVER alone brings no ghost",
+        rc.btn && rc.ghost && rc.g0 === rc.t0 && Math.abs(rc.t0 / 30 - 60) < 0.6 && rc.same && rc.keys && Math.hypot(rc.got.x - rc.want.x, rc.got.y - rc.want.y) < 6 && plain === false && B.errs.length + P.errs.length === 0, JSON.stringify({ ...rc, plain }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
