@@ -218,4 +218,14 @@ YOUR MATE ABEAM AGAINST THE HIDER (2026-12-04, tools/ship/takeSubShipPairAbeam.m
 THE HARD MATE ABEAM AGAINST AHEAD, HEAD TO HEAD (2026-12-04, tools/ship/takeSubShipHardMate.mjs, 128 seeds a sub, five subs): AHEAD CREDITED -- ahead less abeam
   +0.120, z 5.19 (every sub but the trained one leans ahead; the trained sub z -1.68 the other way); the sub sunk 449 times ahead against 372 abeam, of 640.
   Forecast level (z 0.40 on the exploration seeds; 0.007 apart against astern). "A fair second" was too kind for the hard ship's mate: ahead is the station.
+
+THE HARD MATE'S THREE STATIONS AGAIN, ON A FRESH RANGE (2026-12-04, tools/ship/takeSubShipHardMate2.mjs, 128 seeds a sub, five subs): AHEAD AND ABEAM LEVEL --
+  ahead less abeam +0.033, z 1.31, not credited (the trained sub z -2.59 the other way). Abeam over astern credited (z 4.22); ahead over astern z 5.25 but not
+  credited, the trained sub z -2.67 against it. So the line above was too quick: of four readings of ahead against abeam, one (the head-to-head study) credits
+  ahead; three read them level. NOT a change in the simulation -- the mate-station study's rows flown again came back the same, 192 of 192. What every reading
+  agrees on: both stations beat astern; ahead gains against most subs and costs against the trained sub, which sinks the lead more often with the mate ahead. The
+  page keeps the mate ahead (the head-to-head credit stands as read); abeam is as good a choice, and better against the trained sub.
+
+YOUR MATE AHEAD AGAINST ABEAM IN THE PAIR MISSION (2026-12-04, tools/ship/takeSubShipPairMate.mjs, 128 seeds a stand-in): AHEAD CREDITED -- +0.105, z 2.50 (the
+  credited stand-in z 2.76, the default 0.79); the hider sunk 115 times ahead against 88 abeam, of 256. Against the hider ahead is the station; the mate stays ahead.
 ```

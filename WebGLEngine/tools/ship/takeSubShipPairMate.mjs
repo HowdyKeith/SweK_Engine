@@ -18,6 +18,10 @@
 //   the credited one +0.094, z 0.72); the value summed abeam 23, ahead 22 of 64. But the pair-station study's own rows had ahead over abeam +0.172 (z 3.09, the
 //   credited stand-in z 3.58), and the hard ship's mate read level on 32 seeds and ahead on 128: A credited, about z 2-3, would not surprise.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipPairMate-selfcheck.mjs.
+//
+// READ 2026-12-04 (tools/ship/takeSubShipPairMate.reading.json): A CREDITED, B NOT. Ahead less abeam +0.105, z 2.50 (the default stand-in z 0.79, the credited
+//   z 2.76); the hider sunk 115 times ahead against 88 abeam, of 256; your ship never lost. Against the forecast (neither, from the exploration seeds) and as the
+//   pair-station study's own rows had it: ahead is better, and most for the stronger stand-in. The pair mission's mate STAYS AHEAD (sub-vs-ship3d.html state.mate).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

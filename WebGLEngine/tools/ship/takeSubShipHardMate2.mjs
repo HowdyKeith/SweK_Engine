@@ -23,6 +23,13 @@
 // FORECAST, for the record: A and B credited (z 3.30 and 3.07 on 32 seeds a sub; about 6 on 128); C credited, about z 3-5, led by the hider and the wary sub, with
 //   the trained sub leaning the other way short of -2. Less sure of C than of A and B: two of the three readings had it level.
 // REGISTERED 2026-12-04, BEFORE ANY ROW WAS FLOWN. Held by tools/ship/takeSubShipHardMate2-selfcheck.mjs.
+//
+// READ 2026-12-04 (tools/ship/takeSubShipHardMate2.reading.json): A CREDITED; B AND C NOT. Abeam less astern +0.092, z 4.22; ahead less astern +0.125, z 5.25 but
+//   NOT credited -- the trained sub z -2.67 against it; ahead less abeam +0.033, z 1.31 (the hider 0.11, the co3 sub 1.99, the trained sub -2.59, the screen raider
+//   0.63, the wary sub 2.07). The sub sunk 344 times astern, 402 abeam, 428 ahead, of 640; the lead lost 1, 0 and 5. AGAINST THE FORECAST (C credited, z 3-5): on a
+//   fresh range of the same size the head-to-head study's lead does not hold. What does hold, on every reading: both stations beat astern, and ahead gains on most
+//   subs but costs against the trained sub, which sinks the lead more often with the mate ahead (5 of 128 here). THE NOTES SAY AHEAD AND ABEAM ARE LEVEL. The page
+//   is unchanged: its hard mate sails ahead (the head-to-head study's credit stands as read; this does not undo it, and does not pool with it).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
