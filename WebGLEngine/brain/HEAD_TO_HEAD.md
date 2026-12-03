@@ -3268,6 +3268,44 @@ Part A: TIES 70, BEATS 12, IS BEHIND 18. Part B: TIES 65, IS BEHIND 25, BEATS 10
 It does not say 0.01 is a price that matters or that a tie at one price is a tie at another: the 0.01 networks lose to the 0.02 pilot's price in H50's own cross-reading (the champion was behind `c02` at 0.02). Four new seeds are four more draws, the champion is picked by a held-out value on 40 ids (H49 and H51 read it ranking well, H34 and H35 read it failing), the comparison with H50's four is between searches run at different times with the same code, and the law of this price was tuned by H27's own search. It says nothing about H64 to H79.
 
 
+## Round H80, RESULT (2026-12-03): THE 0.01 SEARCH REPLICATES IN THE MEAN -- THE NEW CHAMPION TIES c02 AND H50'S CHAMPION BUT IS BEHIND q01, THE LAW OF ITS PRICE; ALL FOUR NEW NETWORKS LOSE RUNS
+Searched and flown on a peer, not in the sandbox: peer job `rig-h80` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The four seeds 35001-35004, 1800 iterations each, took 20,199 s with no resume, and the flight 114 s on ids 100200-100399, 160 s, dark and lit. The data was committed unread at `d4fe16a6f` (the job log was not opened) and read once with `node tools/ship/headToHead80Cmd.mjs fly --from-json brain/rig-results/head-to-head80.json`. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE NEW CHAMPION TIES C02; THE NEW CHAMPION IS BEHIND THE LAW OF PRICE 0.01; THE NEW CHAMPION TIES H50'S CHAMPION; NOT BEHIND C02: NEW 2 OF 4, H50 2 OF 4; LOST SUBS IN THE NEW NETWORKS: r01_35001 1, r01_35002 18, r01_35003 7, r01_35004 10; NEW MINUS H50 MEAN AUDIT VALUE: 0.0004 (se 0.0175); WITHIN 2 SE OF ZERO: YES; INDEX TWINS: 1 AHEAD, 2 BEHIND, 1 TIED; THE NEW CHAMPION'S MEAN POWER IS BELOW H50'S CHAMPION'S: YES.
+
+**The numbers** (penalised priced score at 0.01, paired by id, 200 ids). Every seed started at 0.7961 (`wip` at 0.01, H50's stored value). The champion was seed 35003 at 900 and 1200 and seed 35001 at 1500 and 1800; the flown champion is `r01_35001` (held-out 0.8231 at 1800, gap 0.0259), and it is the best of the four new networks on the audit.
+- **The champion against:** `c02` -0.0067 (se 0.0044; better 93, worse 107), TIES; `q01` -0.0123 (se 0.0042; better 68, worse 132), WORSE; H50's champion `p01_26014` -0.0053 (se 0.0038), TIES; H50's best on this audit, `p01_26011`, -0.0066 (se 0.0028), WORSE.
+- **Twins (`r01_<k-th seed>` minus `p01_<k-th seed>`):** 35003 vs 26013 +0.0366 (BETTER), 35002 vs 26012 +0.0045 (TIES), 35004 vs 26014 -0.0330 (WORSE), and the champion pair above (WORSE).
+- **The audit at 0.01, in rank order:** `p01_26011` 0.8161, `p01_26014` 0.8148, **`r01_35001` 0.8095**, `r01_35003` 0.8080, `r01_35004` 0.7818, `p01_26013` 0.7714, `r01_35002` 0.7671, `p01_26012` 0.7626. Group means: new 0.7916, H50 0.7912.
+- **Power:** the new networks draw 5.23 to 6.31 kW (H50's four 6.10 to 6.72; `c02` 4.37, `q01` 5.38). The champion's 5.80 kW is 0.68 kW below H50's champion.
+- **Lost runs:** all four new networks lose runs (1, 18, 7 and 10 of 400), as do H50's 26012 and 26013 (24 and 21). The four networks behind `c02` on this audit all lose runs. Unpenalised, `r01_35003` has the best priced gain of all twelve arms at 0.01 (+0.1000 against `q01`'s +0.0998), and its seven lost runs take it to +0.0860.
+- **Generalisation gaps at 1800:** 35001 0.0259, 35002 0.0599, 35003 0.0425, 35004 0.0505 (H50's champion 0.0179).
+- **At 0.02 (reported):** the champion is behind both `c02` (-0.0210) and `q01` (-0.0165) and ties H50's champion.
+
+**What this shows.**
+- **The 0.01 search replicates as a group:** the new four and H50's four differ by 0.0004 (se 0.0175) in mean audit value, and the champion ties H50's champion and `c02`, as H50's did.
+- **Against the law of its own price it now reads behind.** H50's champion tied `q01` (-0.0060, se 0.0031); the new champion is behind it (-0.0123, se 0.0042). Neither draw beats `q01`.
+- **H50 itself reads 2 of 4 not behind `c02` on this audit, not the 3 of 4 of its own read.** The ranking of networks near `c02` moves with the audit ids.
+- **The lost runs are the main cost at this price:** the networks fly at six to seven kilowatts and score well when they finish, but every new seed loses runs, and the losses cost the most where they are most frequent (`r01_35002` scores +0.0835 unpenalised and +0.0451 penalised).
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: TIES (70).
+  - Part C: TIES (75).
+  - Part E: at least one new network loses a run (65; all four did).
+  - Part F: WITHIN 2 SE, YES (85).
+  - Part H: YES (45).
+  - The champion's held-out value above `wip`'s start (97; 0.8231).
+  - It is not above H50's best 0.8295 (above was 35).
+  - At least one gap above 0.05 (55; 35002 0.0599 and 35004 0.0505).
+  - No container restart (a restart was 25).
+- **Missed:**
+  - Part B: IS BEHIND (25), not TIES (65).
+  - Part D: NEW 2 of 4 (29), not the modal 3 (36); H50 reads 2 of 4, not the 3 of 4 the registration carried from H50's read.
+  - Part G: 1 AHEAD (22), not the modal 2 (36).
+
+**What this does NOT say.** It is one more draw of four seeds at one price. The Part B reading against `q01` turns on 0.0123 at se 0.0042 and may move on other ids, as H50's 3 of 4 did here. The champion is picked on 40 held-out ids. It says nothing about the other unread peer results (H81-H82).
+
 ## Round H81, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H55's and H61's results included; H64 to H80 are registered and built, not flown): A DIFFERENT PRICE -- THE SEARCH AT 0.12, BETWEEN THE TWO THRIFTY SEARCHES THAT HAVE BEEN FLOWN (0.08 AND 0.16)
 ### 1. Why
 The two flown thrifty searches sit at 0.08 (H55: about 1.6 kW, margin over `c02` 0.085) and 0.16 (H61: about 1.0 kW, margin 0.34). H76 and H78 redraw those two; H79 asks about 0.06 below and H75 about 0.32 above. **Nothing is registered between them.** Whether the descent in power from 1.6 to 1.0 kW is smooth in the price, or the networks hold one regime to some price and then jump to the other, can only be read with a point in the middle: a pilot at 0.12 that draws about 1.3 kW says smooth; one that draws about 1.6 or about 1.0 says a step. This round runs **H32's search at 0.12** (price only) and flies the champion against both flown champions, read at the price in the middle.
