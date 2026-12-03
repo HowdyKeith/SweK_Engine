@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { DEVICE_NAMES } from "./devices.mjs";
+import { summaryOf } from "./libmSensitivity.mjs";
 
 const run = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -32,7 +33,7 @@ export const DEVICE_CAP_MS = 90000;
 
 export async function sensitivitySweepBudgeted({ capMs = DEVICE_CAP_MS, onDevice = null, devices = null } = {}) {
     const list = devices || DEVICE_NAMES;
-    const rows = [], cost = {}, overCap = [], errored = [];
+    const rows = [], cost = {}, overCap = [], errored = [], noModes = [];
     let determinismFailures = 0;
     for (const device of list) {
         const t0 = Date.now();
@@ -40,7 +41,9 @@ export async function sensitivitySweepBudgeted({ capMs = DEVICE_CAP_MS, onDevice
             const { stdout } = await run(process.execPath, [ONE, device],
                                          { timeout: capMs, maxBuffer: 64 * 1024 * 1024, killSignal: "SIGKILL" });
             const r = JSON.parse(stdout);
-            if (r.error) errored.push(device);
+            // UNNUMBERED (2026-11-28): a device the mode table holds no mode for is not an ERROR -- the in-process sweep never visits it -- so it is named on its own list
+            if (r.error === "no modes") noModes.push(device);
+            else if (r.error) errored.push(device);
             else { rows.push(...r.rows); determinismFailures += r.determinismFailures || 0; }
         } catch (e) {
             if (e.killed || e.signal === "SIGKILL") overCap.push(device);
@@ -49,16 +52,14 @@ export async function sensitivitySweepBudgeted({ capMs = DEVICE_CAP_MS, onDevice
         cost[device] = Date.now() - t0;
         if (onDevice) onDevice(device, cost[device], overCap.includes(device));
     }
-    const all = rows.flatMap((r) => r.fields.map((f) => ({ ...f, device: r.device, mode: r.mode })));
     return {
         rows, determinismFailures, cost,
         // NAMED, so a caller reports an absence instead of inferring the lab was covered.
-        overCap, errored,
+        overCap, errored, noModes,
+        // UNNUMBERED (2026-11-28): the summary is libmSensitivity's own summaryOf(rows), so a gate reading this sweep reads every count the in-process one gives
         summary: {
-            devicesRun: list.length - overCap.length - errored.length,
-            deviceModes: rows.length,
-            observables: all.length,
-            moved: all.filter((f) => f.moved).length,
+            ...summaryOf(rows),
+            devicesRun: list.length - overCap.length - errored.length - noModes.length,
             totalMs: Object.values(cost).reduce((a, b) => a + b, 0),
         },
     };

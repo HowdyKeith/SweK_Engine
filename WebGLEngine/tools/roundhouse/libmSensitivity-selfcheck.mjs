@@ -12,8 +12,10 @@
 //
 // v2905 -- THE CENSUS'S OWN CAVEAT, MEASURED.
 
-import { libmSensitivitySweep, sensitivityLines, SENSITIVITY_REGISTRATION, nextUp, ulpRel,
-         significantDigits, conditioningClass, FLOOR_DIGITS } from "./libmSensitivity.mjs";
+import { sensitivityLines, SENSITIVITY_REGISTRATION, nextUp, ulpRel,
+         significantDigits, conditioningClass, FLOOR_DIGITS, libmSensitivitySweep } from "./libmSensitivity.mjs";
+import { sensitivitySweepBudgeted } from "./sensitivitySweep.mjs";
+import { DEVICE_NAMES } from "./devices.mjs";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
@@ -30,7 +32,21 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
 }
 
 
-const s = await libmSensitivitySweep({});
+// UNNUMBERED (2026-11-28): THE SWEEP RUNS ONE CHILD PROCESS PER DEVICE (tools/roundhouse/sensitivitySweep.mjs), the arrangement v4488 measured as the only one that terminates.
+// In one process the instrumented Math deoptimises every callsite for the rest of the run, so each device paid for the ones before it: over 900 s with eight devices declined, and
+// this gate's own run at v4936 killed at a 2,000 s cap. The backlog's worry (libm-gate-still-unrunnable) was that the budgeted sweep's 90 s cap drops eight devices; the 2026-11-23
+// sweep found seven finish in 30 to 210 s and optics in 29 s, so the cap here is 1,200 s a device (twof measured 813 s alone on 2026-11-28) and the row below FAILS BY NAME if any device is capped or errors -- the population
+// is the whole lab or the gate is red. The summary is libmSensitivity's summaryOf over the same rows, so every count below is the in-process sweep's.
+// RUN 2026-11-28: the whole lab in 1,531 s, exit 1 -- 129 of 130 devices, none capped, none errored, lbm with no mode; prediction 2 FAILS (see nextRounds libm-prediction-2-adjoint),
+// a real failure, the assertion not edited. WHY, MEASURED 2026-11-29: the five amplifiers above chaos's 8.73e17 are the adjoint device's two error fractions, measured against a
+// FOUR-FIGURE record (MEASURED_V3615.shipped 27.51 for a device value of 27.509669, so the base is that rounding), and one FBP drift at the 1e-6 floor; chaos is seventh. Under them, the shipped
+// backProject's defect is a rounding-tie knife-edge (56 exact .5 ties at Math.round, all at pi/4 and 3pi/4). Disposition: a register entry at ship time, with that reason. SABOTAGED (byte-safe runner; the baseline's one red is prediction 2): M2 every device capped (a 1 s cap), M3 a device with no modes
+// counted as errored, M4 devicesRun counting it -- each turned the whole-lab row red by name. (A container restart killed the first M3 run; its line was restored by hand and checked against
+// the diff, and M3 and M4 were run again from a clean tree, each restored with sha256 identical.)
+const s = await sensitivitySweepBudgeted({ capMs: 1200000 });
+ok("!! THE WHOLE LAB RAN: no device was capped at 1,200 s and none errored, so every count below is over the population the predictions were registered on",
+    s.overCap.length === 0 && s.errored.length === 0 && s.summary.devicesRun === DEVICE_NAMES.length - s.noModes.length,
+    `${s.summary.devicesRun} of ${DEVICE_NAMES.length} devices (${s.noModes.length} with no declared mode, which the in-process sweep never visited either: ${s.noModes.join(", ") || "none"}); capped: ${s.overCap.join(", ") || "none"}; errored: ${s.errored.join(", ") || "none"}; ${(s.summary.totalMs / 1000).toFixed(1)} s`);
 console.log();
 sensitivityLines(s).forEach((l) => console.log("  " + l));
 console.log();
@@ -197,6 +213,12 @@ console.log("\n*** SURVIVING SIGNIFICANT DIGITS: THE MEASUREMENT THAT REPLACED A
         L.SLOW_DEVICES.join(", "));
 }
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): libmSensitivitySweep, the sweep sensitivityOne.mjs runs one device of, named by a row that calls it cheaply.
+{
+    const none = await libmSensitivitySweep({ modes: {}, skip: [] }), dev = DEVICE_NAMES[0], declined = await libmSensitivitySweep({ modes: { [dev]: ["x"] }, skip: [dev] });
+    ok("libmSensitivitySweep: an empty table gives no rows and no failures; a device in the skip list is declined BEFORE it is built (named in skipped, no row)",
+        none.rows.length === 0 && none.determinismFailures === 0 && none.skipped.length === 0 && declined.rows.length === 0 && JSON.stringify(declined.skipped) === JSON.stringify([dev]), JSON.stringify(declined.skipped));
+}
 console.log();
 if (fails) { console.log("libmSensitivity-selfcheck: " + fails + " FAILURES"); process.exit(1); }
 console.log("libmSensitivity-selfcheck: all checks pass");

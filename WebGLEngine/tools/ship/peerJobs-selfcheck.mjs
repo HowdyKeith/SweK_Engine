@@ -16,6 +16,11 @@
 // THIRD PASS (2026-11-26, the `study` kind: section 4b, the kinds row and the message row): Q1 study not a kind: 4 red. FIRST PASS: the gate THREW in 4b (argvFor of a refused job, outside a guard) and
 //   ended before its verdict line; 4b's command-line row now evaluates under a guard, and the re-run is 4 red with the verdict printed. Q2 study not a field: 3 red (the same guard, the same first pass).
 //   Q3 the name unchecked: 3 red. Q4 a study with rounds let through: 2 red. Q5 a non-study naming a study let through: 2 red. Q6 the study's workers not capped: 1 red. Q7 the note rides along: 1 red.
+// FOURTH PASS (2026-11-30, section 11: roundData, Q.replace, finish keeping a failed job's state, the command's worktree retry, no-data guard and --replace-unverified, rigRunner zipping a finished round):
+//   J1 a .tar.gz not counted 1 | J2 no flight JSON needed 1 | J3 every round's files attached 0 FIRST (no fixture had a zipped round's files present), 1 after | J4 a missing round forgotten 1 | K1 a verifying job
+//   overwritten 1 | K2 a result ignored 1 | K3 a fresh claim ignored 1 | K4 attempts kept 1 | K5 the old body kept 2 | K6 no key let through 1 | K7 state removed on a failure 2 | K8 state kept on ok 2 | K9 no id check 1
+//   | L1 no worktree retry 1 | L2 git's words dropped 1 | L3 missing data still ok 1 | L4 attached files dropped 1 | L5 replace without the flag 1 | R1 a finished round not zipped 1 | R2 zipped without --zip 1.
+//   L1-L5 are SOURCE rows over peerJobsCmd.mjs: runJob was run end to end by no gate here (it needs a real engine checkout and a job's commit), said plainly.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -196,7 +201,7 @@ sec("10. RESUME, WHAT THE PEERS SEE, AND THE ORDER OF A PLAN (Keith, 2026-11-23)
         const fo = { status: "failed", exit: 1, note: "the runner exited 1" }, F1 = Q.fail(io, A, "run-one", pa, fo, NOW + 1e6);
         const afterF1 = (() => { Q.sync(io, B); return Q.read(io, B); })(), keptAfterF1 = fs.existsSync(path.join(B.dir, "state", "run-one"));
         const F2 = Q.fail(io, B, "run-one", pb, fo, NOW + 2e6), F3 = Q.fail(io, B, "run-one", pb, fo, NOW + 3e6), afterF3 = (() => { Q.sync(io, A); return Q.read(io, A); })();
-        ok("!! a failed run counts an attempt and RELEASES the claim (the saved state stays for the next go), the third failure becomes the result (status failed, state removed), and the attempts record names the peer, the exit and the time", F1.ok && F1.final === false && F1.n === 1 && !afterF1.claims["run-one"] && afterF1.attempts["run-one"].n === 1 && afterF1.attempts["run-one"].peer === "peer-a" && afterF1.attempts["run-one"].exit === 1 && keptAfterF1 && F2.final === false && F2.n === 2 && F3.final === true && F3.n === 3 && afterF3.done["run-one"].status === "failed" && /failed 3 times/.test(afterF3.done["run-one"].note) && !fs.existsSync(path.join(A.dir, "state", "run-one")) && P.decide(afterF3.jobs[0].spec, pa, { claims: afterF3.claims, done: afterF3.done, attempts: afterF3.attempts, now: NOW }).action === "skip");
+        ok("!! a failed run counts an attempt and RELEASES the claim (the saved state stays for the next go), the third failure becomes the result (status failed, the state KEPT -- 2026-11-30: only an ok result removes it, so a failed job's data can still be taken), and the attempts record names the peer, the exit and the time", F1.ok && F1.final === false && F1.n === 1 && !afterF1.claims["run-one"] && afterF1.attempts["run-one"].n === 1 && afterF1.attempts["run-one"].peer === "peer-a" && afterF1.attempts["run-one"].exit === 1 && keptAfterF1 && F2.final === false && F2.n === 2 && F3.final === true && F3.n === 3 && afterF3.done["run-one"].status === "failed" && /failed 3 times/.test(afterF3.done["run-one"].note) && fs.existsSync(path.join(A.dir, "state", "run-one")) && P.decide(afterF3.jobs[0].spec, pa, { claims: afterF3.claims, done: afterF3.done, attempts: afterF3.attempts, now: NOW }).action === "skip");
         Q.submit(io, A, job({ id: "run-two", rounds: ["76"] }), KEY); Q.sync(io, A); const two = Q.read(io, A).jobs.find((j) => j.spec.id === "run-two").spec;
         Q.claim(io, A, two, pa, NOW); Q.saveState(io, A, "run-two", [{ from: f1, name: "head-to-head76-state-26011.json" }], NOW);
         const big = path.join(tmp, "big.bin"), fd = fs.openSync(big, "w"); fs.ftruncateSync(fd, P.RESULT_MAX_BYTES + 1); fs.closeSync(fd);
@@ -251,6 +256,70 @@ sec("9. SOURCE");
 {
     ok("!! the pure library reads nothing, writes nothing and starts no process (no fs, child_process, spawn, eval, Function, Math.random, Date.now); the signature is compared with timingSafeEqual", !/node:fs|\bfs\.|child_process|spawn\(|\beval\(|new Function|Math\.random|Date\.now/.test(code) && /timingSafeEqual/.test(code) && /createHmac\("sha256"/.test(code));
     ok("!! the queue operations push to ONE branch (HEAD:branch), never force, and do not run anything; the command checks every job against the key and the validator before it decides, builds the command line only through argvFor, runs a job in a git worktree of ITS commit, and its status never runs anything", !/--force|push -f| -f\b/.test(qsrc.replace(/rm", "-fdq|clean", "-fdq/g, "")) && /HEAD:\$\{q\.branch\}/.test(qsrc) && !/spawn|child_process/.test(qsrc) && /P\.verify\(j\.spec, key\(\)\)/.test(cmdsrc) && /j\.errors\.length/.test(cmdsrc) && /P\.argvFor\(job, c\)/.test(cmdsrc) && /"worktree", "add", "--detach", work, job\.commit/.test(cmdsrc) && (cmdsrc.match(/spawn\(/g) || []).length === 1 && !/shell: true|exec\(|execSync/.test(cmdsrc));
+}
+sec("11. 2026-11-30: A RESULT CARRIES ITS DATA, A FAILED RESULT KEEPS ITS STATE, A JOB NO KEY VERIFIES IS RE-SIGNED FROM THE PLAN (rig-h84, rig-h85, rig-h64 to rig-h82)");
+{
+    const rd = P.roundData, eq = (a, b) => J(a) === J(b);
+    const rr84 = ["head-to-head84.json", "head-to-head84-search.jsonl", "head-to-head84-state-Z02-38001.json", "head-to-head85.json", "rig-timings.jsonl", "head-to-head841.json"];
+    ok("!! roundData: a round with its zip (or .tar.gz) needs nothing more; with no zip its own data files are attached (its flight JSON, search and states -- not another round's, not the timings); with neither it is MISSING; every round of the job is asked about",
+        eq(rd(["84"], ["H84.zip"], rr84), { attach: [], missing: [] }) && eq(rd(["84"], ["H84.tar.gz", "H84-fly.log"], []), { attach: [], missing: [] })
+        && eq(rd(["84"], ["H84-fly.log"], rr84), { attach: ["head-to-head84-search.jsonl", "head-to-head84-state-Z02-38001.json", "head-to-head84.json"], missing: [] })
+        && eq(rd(["84"], [], ["head-to-head84-search.jsonl", "head-to-head84-state-Z02-38001.json"]), { attach: [], missing: ["84"] })
+        && eq(rd(["84", "85"], ["H85.zip"], ["head-to-head84.json"]), { attach: ["head-to-head84.json"], missing: [] }) && eq(rd(["84", "85"], ["H85.zip"], ["head-to-head84.json", "head-to-head85.json", "head-to-head85-search.jsonl"]), { attach: ["head-to-head84.json"], missing: [] })
+        && eq(rd(["84", "85"], null, undefined), { attach: [], missing: ["84", "85"] }) && eq(rd(["84"], ["H85.zip", "H8.zip"], ["head-to-head85.json"]), { attach: [], missing: ["84"] }),
+        J(rd(["84"], ["H84-fly.log"], rr84)));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "peerjobs-gate10-")), remote = path.join(tmp, "remote.git");
+    const io = { fs, git: (a, o = {}) => { const r = spawnSync("git", a, { cwd: o.cwd, encoding: "utf8" }); return { status: r.status === null ? 1 : r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; } };
+    try {
+        spawnSync("git", ["init", "-q", "--bare", remote]);
+        const A = Q.queueOf({ dir: path.join(tmp, "a") }), B = Q.queueOf({ dir: path.join(tmp, "b") }), pa = { name: "peer-a", host: "ha" }, pb = { name: "peer-b", host: "hb" }, OLD = "old-key-nobody-holds";
+        Q.init(io, A, remote); Q.init(io, B, remote);
+        for (const id of ["job-old", "job-res", "job-clm", "job-att"]) Q.submit(io, A, job({ id }), OLD);
+        const plan = (id, o = {}) => job({ id, priority: 4, created: "2026-11-30T10:00:00Z", note: "from the plan", ...o });
+        const r1 = Q.replace(io, A, plan("job-old"), KEY, NOW), stB = (() => { Q.sync(io, B); return Q.read(io, B); })(), nj = stB.jobs.find((j) => j.spec && j.spec.id === "job-old");
+        const subj = io.git(["log", "-1", "--format=%s"], { cwd: A.dir }).stdout.trim();
+        ok("!! replace re-signs a job its key cannot verify, under the same id, with the CALLER's spec (the plan's priority and note, not the old file's): it verifies under the new key and not the old, the other peer sees it, the commit says so",
+            r1.ok === true && !!nj && P.verify(nj.spec, KEY) && !P.verify(nj.spec, OLD) && nj.spec.priority === 4 && nj.spec.note === "from the plan" && subj === "job job-old re-signed", J({ r1, subj, priority: nj && nj.spec.priority }));
+        const r2 = Q.replace(io, A, plan("job-old", { priority: 9 }), KEY, NOW), r3 = Q.replace(io, A, plan("job-none"), KEY, NOW);
+        ok("!! a job that DOES verify is never overwritten (kept, its priority unchanged), and an id with no job is refused: replace is not a way to submit", r2.ok === false && /verifies under this key: kept/.test(r2.why) && r3.ok === false && /no job with this id/.test(r3.why)
+            && (() => { Q.sync(io, A); return Q.read(io, A).jobs.find((j) => j.spec && j.spec.id === "job-old").spec.priority === 4; })(), J({ r2: r2.why, r3: r3.why }));
+        Q.finish(io, B, "job-res", pb, { status: "ok", exit: 0, seconds: 1, files: [], note: "" }, NOW);
+        Q.sync(io, B); Q.claim(io, B, { id: "job-clm" }, pb, NOW);
+        const r4 = Q.replace(io, A, plan("job-res"), KEY, NOW), r5 = Q.replace(io, A, plan("job-clm"), KEY, NOW + 60e3), r5s = Q.replace(io, A, plan("job-clm"), KEY, NOW + 1e9);
+        ok("!! an id with a result is refused, and so is one another peer holds a FRESH claim on (a stale claim is not a hold)", r4.ok === false && /result/.test(r4.why) && r5.ok === false && /claimed by peer-b/.test(r5.why) && r5s.ok === true, J({ r4: r4.why, r5: r5.why, r5s: r5s.why }));
+        Q.sync(io, B); Q.fail(io, B, "job-att", pb, { status: "failed", exit: 1, note: "x" }, NOW);
+        const r6 = Q.replace(io, A, plan("job-att"), KEY, NOW), attGone = !fs.existsSync(path.join(A.dir, "attempts", "job-att.json"));
+        const r7 = Q.replace(io, A, plan("job-x"), "", NOW), r8 = Q.replace(io, A, plan("Bad/Id"), KEY, NOW);
+        ok("!! the old job's counted attempts are dropped with it (a new job starts at attempt 0); no key and an invalid spec are refused before anything is read", r6.ok === true && attGone && r7.ok === false && /no signing key/.test(r7.why) && r8.ok === false && r8.why.length > 0, J({ r6: r6.why, r7: r7.why, r8: r8.why }));
+        const sf = path.join(tmp, "head-to-head84.json"); fs.writeFileSync(sf, "{}");
+        Q.saveState(io, A, "job-old", [{ name: "head-to-head84.json", from: sf }], NOW); Q.finish(io, A, "job-old", pa, { status: "failed", exit: 1, seconds: 1, files: [], note: "no data for H84" }, NOW);
+        const keptFailed = fs.existsSync(path.join(A.dir, "state", "job-old", "head-to-head84.json"));
+        Q.saveState(io, A, "job-clm", [{ name: "head-to-head84.json", from: sf }], NOW); Q.finish(io, A, "job-clm", pa, { status: "ok", exit: 0, seconds: 1, files: [], note: "" }, NOW);
+        ok("!! finish keeps the saved state for a FAILED result and removes it only for an ok one", keptFailed && !fs.existsSync(path.join(A.dir, "state", "job-clm")));
+    } catch (e) { ok("section 10's queue rows ran to the end", false, String(e && e.message)); }
+    // the runner, on a temporary tree: a round whose flight is already there is zipped when --zip is given, and nothing is run
+    try {
+        const T = path.join(tmp, "eng"), rrd = path.join(T, "brain", "rig-results"); fs.mkdirSync(path.join(T, "tools", "ship"), { recursive: true }); fs.mkdirSync(rrd, { recursive: true });
+        fs.copyFileSync(new URL("./rigRunner.mjs", import.meta.url), path.join(T, "tools", "ship", "rigRunner.mjs"));
+        fs.writeFileSync(path.join(T, "tools", "ship", "headToHead99Cmd.mjs"), 'if (args[0] === "search") {} if (args[0] === "fly") {} throw new Error("must not run");\n');
+        fs.writeFileSync(path.join(rrd, "head-to-head99.json"), J({ report: ["BOTTOM LINE: VERDICT: X"] }));
+        const run = (extra) => spawnSync(process.execPath, ["tools/ship/rigRunner.mjs", "--rounds", "99", "--workers", "1", ...extra], { cwd: T, encoding: "utf8", timeout: 60000 });
+        const a = run([]), noZip = !fs.existsSync(path.join(T, "rig-out", "H99.zip")) && !fs.existsSync(path.join(T, "rig-out", "H99.tar.gz")), b = run(["--zip"]);
+        const zipped = fs.existsSync(path.join(T, "rig-out", "H99.zip")) || fs.existsSync(path.join(T, "rig-out", "H99.tar.gz"));
+        // A zip names its members uncompressed in its central directory, so the name is read from the bytes -- no `unzip`, which the Windows rig does not have
+        // (posixAssumption, at the v4937 publish merge).
+        const inZip = fs.existsSync(path.join(T, "rig-out", "H99.zip")) ? fs.readFileSync(path.join(T, "rig-out", "H99.zip")).includes("head-to-head99.json") : zipped;
+        ok("!! rigRunner: a round found finished is NOT run again, and with --zip it is still zipped with its flight JSON (without --zip nothing is written) -- rig-h84 came back with no zip because a finished round was skipped",
+            a.status === 0 && b.status === 0 && /already finished \(skipped\)/.test(b.stdout) && !/must not run/.test(a.stdout + a.stderr + b.stdout + b.stderr) && noZip && zipped && inZip, (b.stdout || "").split("\n").filter((l) => /plan|wrote|zip/.test(l)).join(" | ").slice(0, 300));
+    } catch (e) { ok("the runner's row ran to the end", false, String(e && e.message)); }
+    finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    const ccode = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
+    ok("!! the command: a refused `worktree add` is pruned and tried ONCE more, and a second refusal keeps git's own words in the note (rig-h85's first attempt kept none)",
+        /if \(wa\.status !== 0\) \{ io\.git\(\["worktree", "prune"\]/.test(ccode) && /wa = io\.git\(\["worktree", "add", "--detach", work, job\.commit\]/.test(ccode) && /"git worktree add failed: " \+ String\(wa\.stderr/.test(ccode) && (ccode.match(/"worktree", "add"/g) || []).length === 2);
+    ok("!! the command: a rounds job whose runner exited 0 is ok only when P.roundData finds no round missing; the attached files go under data/, and a missing round makes the job FAILED with the rounds named",
+        /P\.roundData\(job\.rounds/.test(ccode) && /files\.push\(\{ from: path\.join\(rr, n\), to: "data\/" \+ n \}\)/.test(ccode) && /if \(rd\.missing\.length\) \{ status = "failed"; note = "no data for "/.test(ccode) && /status === "ok" \? Q\.finish|outcome\.status === "ok" \? Q\.finish/.test(ccode));
+    ok("!! the command: plan --replace-unverified calls Q.replace with the PLAN's spec (from planJobs), only after submit says the id exists, and reads no job file to build it",
+        /if \(\/exists\/\.test\(r\.why\) && has\("--replace-unverified"\)\) \{ const rp = Q\.replace\(io, q, sp, k, Date\.now\(\)\)/.test(ccode) && /for \(const sp of specs\)/.test(ccode) && !/readFileSync\([^)]*jobs/.test(ccode));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

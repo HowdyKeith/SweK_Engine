@@ -333,6 +333,18 @@ export const MEASURED_RUNS = Object.freeze({
                                     { ms: 3225, code: 0 }, { ms: 3457, code: 0 }, { ms: 3288, code: 0 },
                                     { ms: 3375, code: 0 }]),   // v4778's seven
     }),
+    // *** MEASURED TO COMPLETION FOR THE FIRST TIME SINCE v3924, AND IT IS A RAISED LIMIT, APPROVED AS ONE. *** It sat in UNRESOLVED as "exceeded a 150s cap
+    // at v3924" and so ran on the default (1,987 s), which it cannot finish inside on this box: the full sweep killed it every time and that kill said nothing.
+    // ONE RUN ALONE (2026-11-28, `sweepRotation --gate`, which times the process and writes the reading to sweep-timings.json at 18:06:46Z): 3,548,698 ms,
+    // EXIT 0, all checks passing. One run is the least this table accepts and it is said so: a second reading can only raise the basis (slowestRun takes the
+    // largest), and it should be appended, not typed over. The budget is twice it (TAIL_HEADROOM), 7,097 s; the user approved giving this gate a measured
+    // limit above the default in so many words. Its cost is the registry-wide census its UNRESOLVED line described -- it grows with the device count.
+    // SABOTAGED through the byte-safe runner against gateBudget-selfcheck and budgetEvidence-selfcheck: the run recorded as a kill (code 124) 1 red; the basis typed
+    // as 1000 instead of derived 2 red; the gate left in UNRESOLVED as well 2 red. Restored, sha256 identical.
+    "tools/roundhouse/responseCensus-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "2026-11-28, one run alone",
+        runs: Object.freeze([{ ms: 3548698, code: 0 }]),
+    }),
 });
 
 /**
@@ -460,6 +472,9 @@ export const MEASURED = {
     // ceiling, and SEVEN RUNS ALONE, ALL EXIT 0, replaced the four (MEASURED_RUNS' comment says why replaced, not appended). Still
     // over the quick sweep's 3 s budget, so the entry stays.
     "tools/ship/rigidBody6dofPage-selfcheck.mjs": slowestRun("tools/ship/rigidBody6dofPage-selfcheck.mjs"),
+    // responseCensus MOVES OUT OF UNRESOLVED, as that table's header instructs: measured to completion (one run alone, 3,548,698 ms, exit 0; the row is in
+    // MEASURED_RUNS, which says why one run and why this is an approved raised limit). Its UNRESOLVED line is deleted, not edited.
+    "tools/roundhouse/responseCensus-selfcheck.mjs": slowestRun("tools/roundhouse/responseCensus-selfcheck.mjs"),
     // *** v4173 -- MEASURED TO COMPLETION FOR THE FIRST TIME, WHICH UNRESOLVED'S OWN HEADER INSTRUCTS. ***
     // 1140363 ms, EXIT 0, all checks passing -- 87 devices, 306 modes, every one built. It had been listed
     // as "exceeded a 150s cap at v3924" ever since, on the 309 s DEFAULT.
@@ -890,8 +905,6 @@ export const UNRESOLVED = {
         "perturbed rebuild), which is the same registry-scaling shape as corroborationCensus and responseCensus " +
         "below -- plantedCoverage was the same shape and has since been measured to completion, in MEASURED " +
         "above. Still not measured to completion",
-    "tools/roundhouse/responseCensus-selfcheck.mjs":
-        "exceeded a 150s cap at v3924. Another registry-wide census; cost grows with the device count",
 
     // *** v3941 -- A DIFFERENT REASON FOR THE SAME ANSWER: THESE TWO CANNOT BE MEASURED HERE AT ALL. ***
     // Everything above overran a cap. These two SKIP, for want of a rasteriser this box cannot supply, and

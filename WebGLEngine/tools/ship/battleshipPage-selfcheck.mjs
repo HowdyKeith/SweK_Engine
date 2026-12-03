@@ -90,7 +90,8 @@ import * as PB from "../../brain/peerBrain.mjs";
 import * as P6 from "../../brain/pilot6dofPolicy.mjs";
 import * as AP from "../../brain/autopilot6dof.mjs";
 import * as BS from "../../brain/battleshipFight.mjs";
-import * as RN from "./rockNavStudy.mjs";   // 2026-11-26: the NAV block holds the page to the study's arm L
+import * as RN from "./rockNavStudy.mjs";
+import * as NV from "../../brain/spaceNav.mjs";   // 2026-11-26: the NAV block holds the page to the study's arm L
 import * as SA from "../../brain/spaceArena.mjs";
 import * as CS from "../../physics/mechanics/capitalShip.mjs";
 import * as GS from "../../physics/mechanics/gunSeats.mjs";
@@ -452,6 +453,17 @@ else {
               set("rocknav", false); set("navcap", true); sel("navcap").dispatchEvent(new win.Event("change", { bubbles: true }));
               out.nav.cap.noNav = { cap: B.state().navCap, checked: sel("navcap").checked, disabled: sel("navcap").disabled };
               set("navcap", false); B.newFight({ ...base });
+              // the signal cap on the layer (2026-11-29, the space doctrine's Round 5)
+              const f9 = document.createElement("iframe"); f9.style.width = "1100px"; f9.style.height = "900px"; f9.src = "/space-battleship.html?rocks=1&nav=1&navsig=1&kind=bow&seed=1&gunners=ace"; document.body.appendChild(f9);
+              await new Promise((res) => { f9.onload = res; }); const t9 = performance.now(); while (performance.now() - t9 < 40000 && !f9.contentWindow.__battleship) await wait(200);
+              const B9 = f9.contentWindow.__battleship; await B9.ready; B9.hold(true); const s9 = B9.state(), d9 = f9.contentWindow.document;
+              out.nav.sig = { url: { sig: s9.navSig, cap: s9.navCap, checked: d9.getElementById("navsig").checked, capDisabled: d9.getElementById("navcap").disabled, logged: s9.log.some((l) => /capped by the SIGNAL/.test(l)) } };
+              B9.step(3600, false); const e9 = B9.state();
+              out.nav.sig.fight = { tally: B9.tally(), chose: e9.navSigChose, damage: e9.navSigDamage, choseLogged: e9.log.some((l) => /the SIGNAL chose cap 20/.test(l)), done: e9.done };
+              f9.remove();
+              set("rocknav", false); set("navsig", true); sel("navsig").dispatchEvent(new win.Event("change", { bubbles: true }));
+              out.nav.sig.noNav = { sig: B.state().nav ? B.state().navSig : false, checked: sel("navsig").checked, disabled: sel("navsig").disabled };
+              set("navsig", false); B.newFight({ ...base });
             }
             // ==== NAV-END (browser)
 
@@ -809,6 +821,8 @@ else {
         // run (struck 0 = 0), so the lane-fight row's teeth are the damage on the ship (226) and the layer's own counts.
         // THE CAP (2026-11-26, rock nav Round D on the page), sabotaged the same way: P7 the cap never applied -> 1 red (the capped-fight row); P8 the cap at 15 -> 1 red (the capped-fight row);
         // P9 the cap on without the layer -> 1 red (the cap-box row); P10 the cap box not wired -> 1 red (the cap-box row); P11 the cap's log words dropped -> 1 red (the cap-box row).
+        // THE SIGNAL CAP (2026-11-29), sabotaged the same way: P12 the signal never applied -> 1 red (the signal-fight row); P13 the signal on without the layer -> 1 red (the signal-box row);
+        // P14 the cap 12 box not set aside -> 1 red (the signal-box row); P15 the signal box not wired -> 1 red (the signal-box row); P16 the chosen-cap log line dropped -> 1 red (the signal-fight row).
         {
             const N = r.nav, ref = RN.flyOne({ seed: 2, kind: "bow", arm: "L" });   // the study's arm L: Round B's lane layer on the same fight (8 fighters, regular gunners, 24 rocks, the defaults)
             ok("!! ?rocks=1&nav=1 FLIES THE NAVIGATION LAYER: the box ticked, the field built, the pilot choice set aside and the log saying so; ticking it WITHOUT rocks does nothing; with rocks it starts a fight (tick 0) with the field; unticking it gives the pilot choice back",
@@ -828,6 +842,19 @@ else {
             ok("!! THE PAGE FLIES THE STUDY'S CAPPED LANE FIGHT: bow, seed 2 -- the page's struck fighters and damage on the ship equal rockNavStudy's arm LC, the cap cut thrust, and the cap moved the fight (the damage differs from the uncapped lane's)",
                 !!C && C.fight.done && C.fight.tally.struck === refC.struck && C.fight.tally.damageOnShip === refC.damageOnShip && C.fight.cut > 0 && !!r.nav && C.fight.tally.damageOnShip !== r.nav.fight.tally.damageOnShip,
                 C ? `page struck ${C.fight.tally.struck}, damage ${C.fight.tally.damageOnShip}; study ${refC.struck}, ${refC.damageOnShip}; cut ${C.fight.cut}; uncapped damage ${r.nav ? r.nav.fight.tally.damageOnShip : "-"}` : "");
+        }
+        {
+            const Sg = r.nav && r.nav.sig;
+            let arena = null, field = null; const probe = {}, nav = NV.navPilot(() => arena, () => field), pilot = NV.signalCap(nav, () => arena, { probe });   // the same pilot the page builds, composed here
+            // bow seed 1: 60 damage by 4 s, so the signal chooses 20 (FOUND WRITING IT: seed 2 takes no hit by 4 s with the layer, and the first draft of this row picked it)
+            arena = BS.build(1, "bow", { fighters: 8, gunners: "ace", behaviour: "face", cruise: 0.3, rocks: 24, pilot }).arena; field = NV.buildField(arena.rocks, [...NV.shipOf(arena).body.pos], SA.STRAFE_RANGE, { lane: true });
+            SA.runSpaceArena(arena); const refT = BS.tally(arena);
+            ok("!! ?nav=1&navsig=1 FLIES THE SIGNAL CAP: the box ticked, the cap 12 box set aside (off and disabled), the log saying so; the signal box does nothing (unticked, disabled) without the nav layer",
+                !!Sg && Sg.url.sig === true && Sg.url.cap === false && Sg.url.checked === true && Sg.url.capDisabled === true && Sg.url.logged === true && Sg.noNav.sig === false && Sg.noNav.checked === false && Sg.noNav.disabled === true,
+                Sg ? JSON.stringify({ url: Sg.url, noNav: Sg.noNav }) : "no result");
+            ok("!! THE PAGE FLIES THE SIGNAL CAP'S FIGHT: bow, seed 1, ace gunners -- the page chose the cap the composed pilot chose (20, on the damage it read), logged it, and its damage on the ship and struck fighters equal the composed fight's",
+                !!Sg && Sg.fight.done && Sg.fight.chose === 20 && probe.chosen === 20 && Sg.fight.damage === probe.damageAtDecision && Sg.fight.choseLogged && Sg.fight.tally.damageOnShip === refT.damageOnShip && Sg.fight.tally.struck === refT.struck,
+                Sg ? `page chose ${Sg.fight.chose} at damage ${Sg.fight.damage}, ship damage ${Sg.fight.tally.damageOnShip}; composed chose ${probe.chosen} at ${probe.damageAtDecision}, ${refT.damageOnShip}` : "");
         }
         // ==== NAV-END (node)
 

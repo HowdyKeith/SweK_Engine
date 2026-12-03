@@ -20,7 +20,8 @@ import { createCameraControls, bindCameraControls } from "./render/cameraControl
 import { perspective, lookAt } from "./render/gpuDriven.mjs";
 import { createClusteredLightingGPU, clusteredWGSL, ZO, makeCookieAtlas } from "./render/clusteredLights.mjs";
 import { sceneOf } from "./render/lightsDemoScene.mjs";
-import { createFogGPU } from "./render/volumetricFog.mjs";   // ?fog=1: the moonlit haze, with the moon's shafts and the spot lights' beams (&shafts=0 neither; &spots=0 no beams)
+import { createFogGPU } from "./render/volumetricFog.mjs";
+import { pickFogResolution, gpuAdapterName } from "./render/fogResolution.mjs";   // 2026-11-29: half on an integrated GPU by default   // ?fog=1: the moonlit haze, with the moon's shafts and the spot lights' beams (&shafts=0 neither; &spots=0 no beams; &fogres=half at half resolution)
 import { mat4Invert } from "./render/motionVectors.mjs";
 import { createGpuTimer } from "./render/gpuTimer.mjs";   // 2026-11-27: each pass on the card's own clock (shadows, lit, fog) where the adapter offers timestamps; ?gputimer=0 none
 
@@ -75,7 +76,8 @@ const camInput = bindCameraControls(cv, controls, { focusOn: () => ({ center: [0
 state.capture = () => new Promise((res) => { state._want = res; });
 const T0 = Q.has("t") ? Number(Q.get("t")) : null, start = performance.now();
 let last = performance.now(), depthTex = null, sceneTex = null;
-const fog = FOG ? createFogGPU(device, FORMAT, SHAFTS ? { lighting, ...(Q.get("spots") === "0" ? { fogLights: [] } : {}) } : {}) : null;
+const FOG_RES = pickFogResolution({ query: Q.get("fogres"), adapter: gpuAdapterName(adapter), software: state.software });   // ?fogres=half (2026-11-28): the fog marched at half resolution and put back with a depth-aware upsample
+const fog = FOG ? createFogGPU(device, FORMAT, { ...(SHAFTS ? { lighting, ...(Q.get("spots") === "0" ? { fogLights: [] } : {}) } : {}), resolution: FOG_RES }) : null; state.fogResolution = FOG_RES;
 async function frame() {
     const now = performance.now(); camInput.tick(Math.min(0.1, (now - last) / 1000)); last = now;
     const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
@@ -89,7 +91,7 @@ async function frame() {
     lighting.renderShadows(enc, (pass, face) => { pass.setPipeline(depthPipe); pass.setBindGroup(0, faceBGs[face.index]); pass.setVertexBuffer(0, vbuf); pass.draw(36, objects.length); }, { timer });
     const tex = ctx.getCurrentTexture(), pass = enc.beginRenderPass({ colorAttachments: [{ view: FOG ? sceneTex.createView() : tex.createView(), loadOp: "clear", clearValue: [0.027, 0.035, 0.055, 1], storeOp: "store" }], depthStencilAttachment: { view: depthTex.createView(), depthLoadOp: "clear", depthClearValue: 1, depthStoreOp: "store" }, ...(timer.supported ? { timestampWrites: timer.writes("lit") } : {}) });
     pass.setPipeline(lit); pass.setBindGroup(0, litBG0); pass.setBindGroup(1, litBG1); pass.setVertexBuffer(0, vbuf); pass.draw(36, objects.length); pass.end();
-    if (FOG) fog.encode(enc, tex.createView(), { colorView: sceneTex.createView(), depthView: depthTex.createView(), invViewProj: mat4Invert(vp), eye: pose.eye, params: FOG_PARAMS, zRange: "zo", timer: timer.supported ? timer : null });
+    if (FOG) fog.encode(enc, tex.createView(), { colorView: sceneTex.createView(), depthView: depthTex.createView(), invViewProj: mat4Invert(vp), eye: pose.eye, params: FOG_PARAMS, zRange: "zo", timer: timer.supported ? timer : null, size: [cv.width, cv.height] });
     let rb = null;
     if (state._want) { const row = 256 * Math.ceil(cv.width * 4 / 256); rb = { buf: device.createBuffer({ size: row * cv.height, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), row, w: cv.width, h: cv.height, res: state._want }; state._want = null; enc.copyTextureToBuffer({ texture: tex }, { buffer: rb.buf, bytesPerRow: row }, [cv.width, cv.height]); }
     timer.finish(enc); device.queue.submit([enc.finish()]);

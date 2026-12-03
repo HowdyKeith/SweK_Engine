@@ -43,6 +43,8 @@
 //
 // ---- THE 2026-11-26 MERGE (main's v4935 into the claude/code-review-nr3a0i line) -- 2 edits, 2 red by name -------------
 //   M1 OVERLAP set to 0 (the depthProject hit both lines settled counted twice): 1 red (the tranches account for the record's move).
+// ---- 2026-11-30 -- two undecided hits PAID and deleted (bomber.mjs, bomber.html): the record re-derived (undecided 189 -> 187, files 151 -> 149, total 296 -> 294) and the tranche row given PAID_AND_REMOVED;
+//   3 edits, all red by name: P1 the paid term 0 (1) | P2 the total left at 296 (1) | P3 undecided left at 189 (2).
 //   M2 the reach matcher made to name every file (unnamed emptied): 1 red (REACH). The row's size floor was lowered from 100 to > 0 at this
 //      merge, with its reason at the row; this edit shows the lowered row still refuses a matcher that names everything.
 //
@@ -324,8 +326,11 @@ sec("6. *** THIRTY NOTES READ, THIRTEEN ALREADY SETTLED -- EACH HELD AGAINST A D
     // tranche marked SETTLED at v3064 (the gl_FragDepth wiring, held to its declaration). The merge kept the declared line; the hit is counted once.
     const OVERLAP = 1;
     const BRANCH_LINE = D.SETTLED_TRANCHE_TWO.length + D.SETTLED_BY_BACKLOG.length - OVERLAP;
-    ok("the tranches account for the record's move EXACTLY: main's 13 plus the ledger pass's 12, plus this line's second tranche (5) and the backlog's 2, less the one hit both settled, from the counts v4906 left",
-        REC.satisfied - 8 === T.length + LEDGER_PASS_NEW + BRANCH_LINE && 217 - REC.undecided + V4934_NEW_UNDECIDED === T.length + LEDGER_PASS_NEW + BRANCH_LINE,
+    // 2026-11-30: TWO undecided hits left the class by being PAID and deleted, not by a SETTLED marker (satisfied unchanged): bomber.mjs's faster fighter class and bomber.html's trained gunner network
+    //   ('a later round' both; docs/BOMBER-FASTER-FIGHTER.md, docs/BOMBER-GUNNER-TRAINING.md). They are counted here by name, apart from the settled tranches.
+    const PAID_AND_REMOVED = 2;
+    ok("the tranches account for the record's move EXACTLY: main's 13 plus the ledger pass's 12, plus this line's second tranche (5) and the backlog's 2, less the one hit both settled, from the counts v4906 left (and the 2 paid and deleted on 2026-11-30 out of the undecided class apart)",
+        REC.satisfied - 8 === T.length + LEDGER_PASS_NEW + BRANCH_LINE && 217 - REC.undecided + V4934_NEW_UNDECIDED - PAID_AND_REMOVED === T.length + LEDGER_PASS_NEW + BRANCH_LINE,
         `satisfied 8 -> ${REC.satisfied}, undecided 217 -> ${REC.undecided}. The other seventeen were read and are still open; ` +
         "they stay undecided because nothing structural decides them, and the ones no entry named were filed as backlog entries");
 }

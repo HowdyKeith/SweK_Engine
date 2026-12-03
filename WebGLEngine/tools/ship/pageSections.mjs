@@ -745,8 +745,10 @@ export const SECTIONS = [
     // page is static markup and a shallow clone cannot read history; the gate checks the declaration against git instead (never later than git's earliest, and equal when the clone is full).
     // A page claimed by an earlier section keeps its anchor there and gets a clone here, as every duplicate does (v4778), so a page may be listed here AND in its drawer.
     { id: "recentnew", tab: "recentnew", label: "Recent New Pages", note: "new pages with no drawer yet, for a week from the day their file was first committed",
-      added: { "splat-gpu.html": "2026-11-21", "gizmo-demo.html": "2026-11-22", "lights-demo.html": "2026-11-22", "lights-gpu.html": "2026-11-22" },
-      pages: ["splat-gpu.html", "gizmo-demo.html", "lights-demo.html", "lights-gpu.html"] },
+      // 2026-12-02 (v4937): the first four's week ran out (added 2026-11-21 and 22); they wait in UNPLACED for a drawer, as the lease says. Three arrived with the publish
+      // merge's link of the pages epic-cori added: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html.
+      added: { "lights-three.html": "2026-11-28", "sub-vs-ship3d.html": "2026-11-28", "gl-timer-check.html": "2026-12-01" },
+      pages: ["lights-three.html", "sub-vs-ship3d.html", "gl-timer-check.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -778,6 +780,10 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["splat-gpu.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (Gaussian splats on the card)."],
+    ["gizmo-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (the gizmos, view cube and grid)."],
+    ["lights-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (clustered lights on WebGL2)."],
+    ["lights-gpu.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (clustered lights on WebGPU)."],
     // v4778-merge -- the four rtx-line pages that waited here (rtx-viewer, es-box3d-6dof, es-aircraft,
     // fly-connectome) were filed by Keith into their own RTX drawer above -- see that section's note.
     // fsr.html and fsr-three.html, which waited here from v4623 and v4776 for a drawer decision (the note below), were

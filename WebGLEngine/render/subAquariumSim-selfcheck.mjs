@@ -38,6 +38,9 @@
 //   ON THE FIRST RUN ELEVEN WENT 0 RED and the gate grew what separated them: N02 (a sea of its own for the same sub: eight distinct first goals in eight seas), N03 (a FRESH wandering target at once, checked after a 60 s sail, longer than a wander lasts), N06 and N17 and N19 (undefined and "" mean off and answer null),
 //   N24 (the snapshot's target is the navigator's), N26 (a courier SET DOWN on an island is in contact and the contact ends a second and a half after it is set down in open water: the tank hands the navigator its tick), N32 (a GOLDEN position after a courier is sent wandering again: its
 //   schedule's random draws were not spent while it sailed), N14 and N16 (the section died of a thrown error: it is guarded now).
+// 2026-11-30 -- FOLLOW-UP 19 (brain/SUB_FIELD_NAV_WIP.md: TURN-AWAY CUTS CONTACTS, the couriers turn away by default): 6 mutants of render/subAquariumSim.mjs, every one red by name (final pass): P1 the default
+//   off 3 | P2 startNav ignoring the switch 3 | P3 setTurnAway answering the new value 1 | P4 setTurnAway keeping the raw value 1 | P5 setTurnAway doing nothing 3 | P6 the getter always true 1. P6 WENT 0 RED
+//   FIRST (no row read the switch while it was off; the default row does now). The wander golden flies with the turn-away off: it holds the wander schedule after a navigation, and is the flight it was.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -270,7 +273,7 @@ try {
     const t2 = mkTank(2); t2.setScene(1);
     ok("!! setNav: an unknown arm throws and names the arms (BEFORE the id is looked up: for an unknown id too); an unknown id answers null; with no sea it throws 'start a sea first'; with one it answers the arm", new RegExp(`unknown arm "magnet" \\(${TN.TANK_ARMS.join(", ").replace(/\+/g, "\\+")}\\)`).test(thrown(() => t2.setNav("n0", "magnet"))) && /unknown arm/.test(thrown(() => t2.setNav("nobody", "magnet"))) && t2.setNav("nobody", "any") === null && /start a sea first/.test(thrown(() => mkTank(1).setNav("n0", "any"))) && t2.setNav("n0", "any+predict") === "any+predict");
     const s2 = t2.snapshot(), nv = s2.find((q) => q.id === "n0").nav;
-    ok("!! a courier's snapshot carries its navigation: { arm, goal { x, y, depth }, arrivals, hits, replans, noRoute, margin, travel, contact, subHits, subContact } (a goal and the time t exist only after its first step); the other sub's nav is null", s2.find((q) => q.id === "n1").nav === null && nv !== null && nv.arm === "any+predict" && nv.goal === null && Object.keys(nv).sort().join() === "arm,arrivals,contact,goal,hits,margin,noRoute,replans,subContact,subHits,t,travel");   // 2026-11-17: subHits and subContact added (nav-fleet-avoidance)
+    ok("!! a courier's snapshot carries its navigation: { arm, goal { x, y, depth }, arrivals, hits, replans, noRoute, margin, travel, contact, subHits, subContact, turnAway, fires, turns, stuck (FOLLOW-UP 19: the couriers turn away by default, so turnAway true) } (a goal and the time t exist only after its first step); the other sub's nav is null", s2.find((q) => q.id === "n1").nav === null && nv !== null && nv.arm === "any+predict" && nv.goal === null && Object.keys(nv).sort().join() === "arm,arrivals,contact,fires,goal,hits,margin,noRoute,replans,stuck,subContact,subHits,t,travel,turnAway,turns" && nv.turnAway === true);   // 2026-11-17: subHits and subContact added (nav-fleet-avoidance)
     run(t2, 300);
     const c2 = t2.snapshot().find((q) => q.id === "n0");
     ok("!! a courier's snapshot target is the NAVIGATOR'S (the goal's depth, the cruise speed 3), not a wandering one", c2.target.speed === 3 && Math.abs(c2.target.depth - c2.nav.goal.depth) < 1e-9);
@@ -294,8 +297,17 @@ try {
     const tx = mkTank(1); tx.setScene(1); tx.setNav("n0", "straight"); const isl1 = tx.sceneNow().find((o) => o.type === "island"), sx = tx.subs.get("n0"); sx.state = { ...sx.state, pos: [isl1.x, isl1.y, -20] }; run(tx, 0.2); const inIsl = tx.snapshot()[0].nav;
     sx.state = { ...sx.state, pos: [60, 60, -20] }; run(tx, 1.5); const outIsl = tx.snapshot()[0].nav;
     ok("!! a courier set down on an island is in CONTACT (hits 1, contact on); set down in open water and a second and a half later the contact is over (the tank hands the navigator the tick, so the clear second runs)", inIsl.hits === 1 && inIsl.contact === true && outIsl.hits === 1 && outIsl.contact === false);
-    const tn = mkTank(1); tn.setScene(1); tn.setNav("n0", "any"); run(tn, 120); tn.setNav("n0", null); run(tn, 60); const gq = tn.snapshot()[0];
+    // 2026-11-30: the turn-away off (FOLLOW-UP 19 moved the default to on): this row holds the WANDER schedule after a navigation, and its golden is the flight it always was
+    const tn = mkTank(1); tn.setTurnAway(false); tn.setScene(1); tn.setNav("n0", "any"); run(tn, 120); tn.setNav("n0", null); run(tn, 60); const gq = tn.snapshot()[0];
     ok("!! GOLDEN: a courier that sailed 120 s in sea 1 and was then sent wandering is at (191.4, 23.4) at 20.5 m after 60 s more -- the wander schedule and its random draws are not disturbed by the time it spent navigating", Math.abs(gq.x - 191.36) < 0.5 && Math.abs(gq.y - 23.4) < 0.5 && Math.abs(gq.depth - 20.45) < 0.3);
+    {   // 2026-11-30 (FOLLOW-UP 19 of brain/SUB_FIELD_NAV_WIP.md, TURN-AWAY CUTS CONTACTS): the page's default and its switch
+        const ta = mkTank(1), was = ta.turnAway; ta.setScene(1); ta.setNav("n0", "any+predict"); const r1 = ta.setTurnAway(false), mid = ta.turnAway, onNav = ta.snapshot()[0].nav.turnAway; ta.setNav("n0", "any+predict"); const offNav = ta.snapshot()[0].nav.turnAway, r2 = ta.setTurnAway(1);
+        ok("!! the couriers TURN AWAY by default (FOLLOW-UP 19's registered result): turnAway true, a courier's navigator has it on; setTurnAway(false) answers what it was, the switch then reads false, and the next navigator started has it off; a truthy value turns it on again",
+            was === true && onNav === true && r1 === true && mid === false && offNav === false && r2 === false && ta.turnAway === true, J({ was, onNav, r1, mid, offNav, r2 }));
+        const tw = mkTank(1); tw.setScene(1); tw.setNav("n0", "any+predict"); run(tw, 60); const nw = tw.snapshot()[0].nav, tv = mkTank(1); tv.setTurnAway(false); tv.setScene(1); tv.setNav("n0", "any+predict"); run(tv, 60); const nv0 = tv.snapshot()[0].nav;
+        ok("!! the default reaches the page's own loop: a courier flown 60 s in sea 1 by the tank itself fires the rule 902 times (454 turns, 448 stuck), and with setTurnAway(false) not once",
+            nw.turnAway === true && nw.fires === 902 && nw.turns === 454 && nw.stuck === 448 && nv0.turnAway === false && nv0.fires === 0, J({ on: [nw.fires, nw.turns, nw.stuck], off: nv0.fires }));
+    }
     const tw1 = mkTank(2), tw2 = mkTank(2); tw1.setScene(1); run(tw1, 30); run(tw2, 30); tw1.setScene(null); tw1.setNav("n0", null); run(tw1, 60); run(tw2, 60);
     ok("!! ending a navigation that was never started changes nothing: setScene(null) and setNav(id, null) on wanderers leave them swimming exactly as a tank where neither was called", J(tw1.snapshot().map((q) => [q.x, q.y, q.depth, q.heading])) === J(tw2.snapshot().map((q) => [q.x, q.y, q.depth, q.heading])));
     const tl = A.createTank(); tl.sync([entry("n0")]); run(tl, 40); tl.setScene(1); tl.setNav("n0", "any"); run(tl, 10);

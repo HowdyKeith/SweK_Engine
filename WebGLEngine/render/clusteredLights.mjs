@@ -245,7 +245,7 @@ export function cookieAt(A, l, p) {
 }
 
 /** The light rows both backends read: 9 vec4s a light. */
-function packLights(lights, A, maxLights) {
+export function packLights(lights, A, maxLights) {
     const ld = new Float32Array(36 * maxLights);
     lights.forEach((l, i) => {
         const o = i * 36, sun = isSun(l), spot = l.type === "spot", d = sun || spot ? norm(l.direction) : [0, 0, 0], s = A.byLight.get(i) || [0, 0], cookie = spot && l.cookie != null;
@@ -255,13 +255,14 @@ function packLights(lights, A, maxLights) {
     return ld;
 }
 /** The face rows: 6 vec4s a face (the view-projection, the tile's rect, (world bias, penumbra scale, near, far) -- near 0 for the sun's orthographic cascades). */
-function packFaces(A, maxFaces, transform = (m) => m) {
+export function packFaces(A, maxFaces, transform = (m) => m) {
     const fd = new Float32Array(24 * maxFaces);
     A.faces.forEach((f, k) => { fd.set(transform(f.viewProj), k * 24); fd.set(f.rect, k * 24 + 16); fd.set([f.worldBias, f.penumbra || 0, f.depthNear || 0, f.depthFar || 0], k * 24 + 20); });
     return fd;
 }
-const packCells = (C, N, maxPerCell, Typed) => { const cd = new Typed(N * (maxPerCell + 1)); for (let c = 0; c < N; c++) { cd[c * (maxPerCell + 1)] = C.counts[c]; for (let k = 0; k < C.counts[c]; k++) cd[c * (maxPerCell + 1) + 1 + k] = C.lists[c * maxPerCell + k]; } return cd; };
-const build = (O, lights, camera) => {
+export const packCells = (C, N, maxPerCell, Typed) => { const cd = new Typed(N * (maxPerCell + 1)); for (let c = 0; c < N; c++) { cd[c * (maxPerCell + 1)] = C.counts[c]; for (let k = 0; k < C.counts[c]; k++) cd[c * (maxPerCell + 1) + 1 + k] = C.lists[c * maxPerCell + k]; } return cd; };
+/** Clusters, atlas, sun and splits for a frame (exported 2026-11-28 for render/clusteredLightsThree.mjs, which uploads the very same rows through three.js). */
+export const build = (O, lights, camera) => {
     const C = O.space === "view" ? buildViewClusters(lights, camera, O) : buildClusters(lights, O), A = allocateAtlas(lights, { ...O, camera });
     const sun = sunIndexOf(lights), sunFaces = sun >= 0 ? A.byLight.get(sun) : null, splits = [0, 0, 0, 0]; if (sunFaces) for (let k = 0; k < sunFaces[1]; k++) splits[k] = A.faces[sunFaces[0] + k].splitFar;
     return { C, A, sun, cascades: sunFaces ? sunFaces[1] : 0, splits };
@@ -345,9 +346,11 @@ vec3 clOne(int i, vec3 p, vec3 n, vec3 v, vec3 albedo) {
 // FOR THE FOG (render/volumetricFog.mjs's shafts): light i's in-scattering at p for a ray going dir, per unit of scattering -- its radiance (window, cone, cookie) times its
 // shadow times 4 pi Henyey-Greenstein(g) -- and the sun's shadow at p. No surface: the shadow's bias is along the light alone.
 vec3 clInScatter(int i, vec3 p, vec3 dir, float g) {
-    vec4 a = texelFetch(uClusterLights, ivec2(0, i), 0), b = texelFetch(uClusterLights, ivec2(1, i), 0), c = texelFetch(uClusterLights, ivec2(2, i), 0), d = texelFetch(uClusterLights, ivec2(3, i), 0);
+    vec4 a = texelFetch(uClusterLights, ivec2(0, i), 0);   // the range first: past it the light is 0 and the other texels are not fetched (2026-11-28, as the WGSL's)
     vec3 dl = a.xyz - p; float dist = length(dl); vec3 L = dist > 0.0 ? dl / dist : vec3(0.0, 1.0, 0.0);
     float att = clWindow(dist, a.w);
+    if (att <= 0.0) return vec3(0.0);
+    vec4 b = texelFetch(uClusterLights, ivec2(1, i), 0), c = texelFetch(uClusterLights, ivec2(2, i), 0), d = texelFetch(uClusterLights, ivec2(3, i), 0);
     if (b.w > 0.5) { float t = clamp((dot(-L, c.xyz) - c.w) / max(d.x - c.w, 1e-6), 0.0, 1.0); att *= t * t * (3.0 - 2.0 * t); }
     if (att <= 0.0) return vec3(0.0);
     vec3 rad = b.rgb * att; if (d.w > 0.5) rad *= clCookie(i, p);
@@ -484,6 +487,14 @@ fn clCookie(l: CLLight, p: vec3f) -> vec3f {
     let h = 0.5 / f32(textureDimensions(clCookies).x); let r = l.cookieRect; let uv = clamp(r.xy + t * r.zw, r.xy + vec2f(h), r.xy + r.zw - vec2f(h));
     return textureSampleLevel(clCookies, clCookieSampler, uv, 0.0).rgb;
 }
+fn clCookieAt(i: u32, p: vec3f) -> vec3f {   // clCookie reading light i's matrix and rect alone (the fog's)
+    let q = clLights[i].cookie * vec4f(p, 1.0);
+    if (q.w <= 0.0) { return vec3f(0.0); }
+    let t = q.xy / q.w * 0.5 + 0.5;
+    if (any(t < vec2f(0.0)) || any(t > vec2f(1.0))) { return vec3f(0.0); }
+    let h = 0.5 / f32(textureDimensions(clCookies).x); let r = clLights[i].cookieRect; let uv = clamp(r.xy + t * r.zw, r.xy + vec2f(h), r.xy + r.zw - vec2f(h));
+    return textureSampleLevel(clCookies, clCookieSampler, uv, 0.0).rgb;
+}
 fn clOne(i: u32, p: vec3f, n: vec3f, v: vec3f, albedo: vec3f) -> vec3f {
     let l = clLights[i]; let sun = l.colorType.w > 1.5; var L = vec3f(0.0, 1.0, 0.0); var att = 1.0;
     if (sun) { L = -l.dirCosOuter.xyz; }
@@ -498,18 +509,24 @@ fn clOne(i: u32, p: vec3f, n: vec3f, v: vec3f, albedo: vec3f) -> vec3f {
     return (albedo * rad * nl + rad * sp) * clShadow(p, n, L, l.posRange.xyz, sun, u32(l.cosInnerFaces.y), u32(l.cosInnerFaces.z));
 }
 fn clInScatter(i: u32, p: vec3f, dir: vec3f, g: f32) -> vec3f {   // for the fog: as CLUSTERED_GLSL's
-    let l = clLights[i]; let dl = l.posRange.xyz - p; let dist = length(dl); var L = vec3f(0.0, 1.0, 0.0); if (dist > 0.0) { L = dl / dist; }
-    var att = clWindow(dist, l.posRange.w);
-    if (l.colorType.w > 0.5) { let t = clamp((dot(-L, l.dirCosOuter.xyz) - l.dirCosOuter.w) / max(l.cosInnerFaces.x - l.dirCosOuter.w, 1e-6), 0.0, 1.0); att = att * t * t * (3.0 - 2.0 * t); }
+    // FIELD BY FIELD, THE RANGE FIRST (2026-11-28, the GTX 1080's lighting cost: two spots' beams added 21 ms a frame on WebGPU against 5 on WebGL2, the same march): "let l =
+    // clLights[i]" copied the whole light -- 144 bytes, the cookie's matrix among them -- out of the storage buffer for every fog light at every step, before the range said
+    // whether the step was lit at all; CLUSTERED_GLSL's reads its texels as it needs them. clWindow is 0 at or past the range, so leaving there is the same light
+    let pr = clLights[i].posRange; let dl = pr.xyz - p; let dist = length(dl);
+    var att = clWindow(dist, pr.w);
     if (att <= 0.0) { return vec3f(0.0); }
-    var rad = l.colorType.rgb * att; if (l.cosInnerFaces.w > 0.5) { rad = rad * clCookie(l, p); }
+    var L = vec3f(0.0, 1.0, 0.0); if (dist > 0.0) { L = dl / dist; }
+    let ct = clLights[i].colorType; let ci = clLights[i].cosInnerFaces;
+    if (ct.w > 0.5) { let dc = clLights[i].dirCosOuter; let t = clamp((dot(-L, dc.xyz) - dc.w) / max(ci.x - dc.w, 1e-6), 0.0, 1.0); att = att * t * t * (3.0 - 2.0 * t); }
+    if (att <= 0.0) { return vec3f(0.0); }
+    var rad = ct.rgb * att; if (ci.w > 0.5) { rad = rad * clCookieAt(i, p); }
     let cs = dot(dir, L); let ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cs, 1.5);
-    return rad * ph * clShadow(p, vec3f(0.0), L, l.posRange.xyz, false, u32(l.cosInnerFaces.y), u32(l.cosInnerFaces.z));
+    return rad * ph * clShadow(p, vec3f(0.0), L, pr.xyz, false, u32(ci.y), u32(ci.z));
 }
 fn clSunShadowAt(p: vec3f) -> f32 {
     if (clP.sun.x < 0.0) { return 1.0; }
-    let l = clLights[u32(clP.sun.x)];
-    return clShadow(p, vec3f(0.0), -l.dirCosOuter.xyz, vec3f(0.0), true, u32(l.cosInnerFaces.y), u32(l.cosInnerFaces.z));
+    let si = u32(clP.sun.x); let ci = clLights[si].cosInnerFaces;   // two fields, not the whole light, at every step of the march (2026-11-28, as clInScatter)
+    return clShadow(p, vec3f(0.0), -clLights[si].dirCosOuter.xyz, vec3f(0.0), true, u32(ci.y), u32(ci.z));
 }
 fn clCell(p: vec3f) -> i32 {
     if (clP.sun.z > 0.5) {

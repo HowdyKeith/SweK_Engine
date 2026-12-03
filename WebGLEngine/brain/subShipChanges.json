@@ -1,0 +1,32 @@
+[
+ {
+  "date": "2026-11-30",
+  "text": "Hard, as the sub: the hedgehog ship flies the second co-training's round-4 numbers, pinging every 2 s.",
+  "study": "tools/ship/takeSubShipArmsRace4.mjs"
+ },
+ {
+  "date": "2026-11-30",
+  "text": "The \"trained\" sub is now the third co-training's: it hides rather than attacks.",
+  "study": "tools/ship/takeSubShipArmsRace5.mjs"
+ },
+ {
+  "date": "2026-11-30",
+  "text": "Hard, as the sub: the hedgehog ship now throws the K-gun too.",
+  "study": "tools/ship/takeSubShipKgun.mjs"
+ },
+ {
+  "date": "2026-12-01",
+  "text": "Normal, as the ship: you now meet the attacker, which is sunk less than the knuckling sub.",
+  "study": "tools/ship/takeSubShipAttacker.mjs"
+ },
+ {
+  "date": "2026-12-01",
+  "text": "Hard, as the sub: the hedgehog ship now comes with a mate.",
+  "study": "tools/ship/takeSubShipPair.mjs"
+ },
+ {
+  "date": "2026-12-02",
+  "text": "A convoy with no sub picked: the attacker raids it now, not the raider -- it did the freighter about four times the damage.",
+  "study": "tools/ship/takeSubShipConvoyAttacker.mjs"
+ }
+]

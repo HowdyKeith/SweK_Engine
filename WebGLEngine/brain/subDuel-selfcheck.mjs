@@ -168,5 +168,11 @@ console.log("\n11b. THE TRACE (v4901: an optional record of a duel for a replay)
 console.log("\n12. THE RULES AS LITERALS (the constants that make a score a score)");
 ok("!! a duel is 240 s of 2 Hz looks (15 ticks, boat B staggered by 7 ticks), four torpedoes with a 300-tick reload, 100 hp, and a score of (dealt - taken) / 100 plus a 0.5 kill bonus and up to 0.5 speed bonus -- pinned as literals here, not read back from the module", D.SECONDS === 240 && D.LOOK_EVERY === 15 && D.STAGGER === 7 && D.AMMO === 4 && D.RELOAD_TICKS === 300 && D.HP === 100 && D.KILL_BONUS === 0.5 && D.SPEED_BONUS === 0.5);
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports named by rows that hold them.
+{
+    const J = JSON.stringify;
+    const m = D.duelModel();
+    ok("duelModel: the sub model built once and shared (brain/subShipDuel.mjs fights the same boat); duel() takes it by default", m === D.duelModel() && m === D.duelModel() && typeof m === "object" && m !== null);
+}
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

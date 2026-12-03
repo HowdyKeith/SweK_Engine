@@ -1,0 +1,42 @@
+{
+ "q1": {
+  "per": {
+   "keel-wall": {
+    "n": 40,
+    "mainReached": 40,
+    "bReached": 29,
+    "mainOnly": 11,
+    "bOnly": 0,
+    "bGrounded": 0,
+    "verdict": "FALLS SHORT"
+   },
+   "ridge": {
+    "n": 40,
+    "mainReached": 40,
+    "bReached": 26,
+    "mainOnly": 14,
+    "bOnly": 0,
+    "bGrounded": 14,
+    "verdict": "FALLS SHORT"
+   },
+   "both": {
+    "n": 40,
+    "mainReached": 40,
+    "bReached": 21,
+    "mainOnly": 19,
+    "bOnly": 0,
+    "bGrounded": 15,
+    "verdict": "FALLS SHORT"
+   }
+  },
+  "reading": "SERIES B'S ARM DOES NOT CROSS MAIN'S WALLS"
+ },
+ "q2": {
+  "n": 57,
+  "ratio": 1.0409409835424142,
+  "mainReached": 60,
+  "bReached": 57,
+  "reading": "MAIN'S SCHEDULE MISSES SERIES B'S SHORTCUT"
+ },
+ "weighed": true
+}

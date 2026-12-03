@@ -127,7 +127,7 @@ export function stepArena(arena) {
     }
     for (const c of alive) {
         const p = plan.get(c), shot = G.fire(c.gun, c.state, !!p.fire, dt, c.id);
-        c.gun = shot.gun; fresh.push(...shot.rounds);
+        c.gun = shot.gun; for (const r of shot.rounds) fresh.push(Number.isFinite(c.spec.life) ? { ...r, life: c.spec.life } : r);   // 2026-11-30 (bomber-faster-fighter-class): a round lives as long as ITS gun says; it lived the FIRST craft's life (stepRounds' call), wrong for a jet's 1.5 s gun beside a 2 s one. Every fight before had one life throughout.
     }
     // the gun seats: each gunner is shown the enemy craft still flying (position, velocity, size) and answers with where to turn its seat and whether to fire, from the states the tick started with
     for (const c of alive) {

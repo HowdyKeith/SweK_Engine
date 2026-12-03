@@ -1,0 +1,29 @@
+{
+ "n": 60,
+ "same": 60,
+ "share": 1,
+ "pooled": {
+  "main": {
+   "subContacts": 31,
+   "arrivals": 527,
+   "seaHits": 246
+  },
+  "fleet": {
+   "subContacts": 31,
+   "arrivals": 527,
+   "seaHits": 246
+  },
+  "reference": {
+   "subContacts": 119,
+   "arrivals": 668,
+   "seaHits": 156
+  }
+ },
+ "differsOn": {
+  "subContacts": {},
+  "seaHits": {},
+  "arrivals": {}
+ },
+ "reading": "MAIN'S SHIPPED AVOIDANCE IS SERIES B'S FLEET ARM",
+ "weighed": true
+}

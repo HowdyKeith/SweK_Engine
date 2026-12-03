@@ -398,7 +398,12 @@ const ui = fs.readFileSync(path.join(ROOT, "server.html"), "utf8");
         !okGit ? "NOT GRADED: no git here" : (shallow ? "shallow clone: a shallow history can only make a first commit look LATER, so the date may not be later than git's" : "full clone: equal") + (bad.length ? ". WRONG: " + bad.join("; ") : ""));
     const j = toJSON().sections.find((x) => x.id === RECENT_ID);
     ok("...and the exported registry carries the dates", !!j && J(j.added) === J(rec.added) && toJSON().sections.every((x) => x.id === RECENT_ID || !("added" in x)));
-    ok("...and the four pages Keith's note named left UNPLACED for this section (a page is never in both)", ["splat-gpu.html", "gizmo-demo.html", "lights-demo.html", "lights-gpu.html"].every((p) => rec.pages.includes(p) && !UNPLACED.has(p)));
+    // 2026-12-02 (v4937): this row pinned the four to this section for good, which the lease row above forbids after their week -- the two could not both pass after
+    // 2026-11-29. It now holds what the lease says: each of the four is in exactly one of this section and UNPLACED, and in UNPLACED (with a reason) once its week is out. Sabotaged (byte-safe runner): L1 an expired page back here and still UNPLACED 6 red; L2 one dropped from UNPLACED 1 red, this row.
+    const FOUR = ["splat-gpu.html", "gizmo-demo.html", "lights-demo.html", "lights-gpu.html"], outOfLease = (p) => !rec.added[p];
+    ok("...and the four pages Keith's note named are never in both this section and UNPLACED, and are in UNPLACED with a reason once their week is out",
+        FOUR.every((p) => rec.pages.includes(p) !== UNPLACED.has(p)) && FOUR.filter(outOfLease).every((p) => UNPLACED.has(p) && String(UNPLACED.get(p)).length > 40),
+        FOUR.map((p) => p + (rec.pages.includes(p) ? " here" : " UNPLACED")).join(", "));
 }
 function J(x) { return JSON.stringify(x); }
 

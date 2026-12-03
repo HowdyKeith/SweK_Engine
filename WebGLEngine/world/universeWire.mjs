@@ -307,8 +307,15 @@ export const KEY_DRIFT_V4460 = Object.freeze({
                    "(its LICENSE is PlayCanvas's file again and SMAA's notice moved into PROVENANCE.md) and reach nothing, as `bytes` never has",
             control: "on the v4935 bake (75d804b9), ONLY today's male-cns gives 96d4da60 and ONLY santon2025 added gives bff892fc; putting male-cns's v4935 form back into today's gives bff892fc and taking santon2025 out gives 96d4da60 -- " +
                      "so the two move it together; ONLY today's smaa gives 75d804b9 and putting smaa's v4935 form back into today's leaves d4ce9a58" }),
+        // v4937 -- ONE BODY. claude/code-review-nr3a0i's fly Parts baked seven more files into vendor/male-cns (the eye lattice's landmarks, the Giant Fiber's inhibition and
+        // input signs, LPLC2's lobula-plate subfields and LPi inputs on both sides), 22 -> 29 files. That branch re-baked orrery.json and did not re-take this key, so it
+        // arrived red. MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks, against the committed v4936 bake), not read off the diff.
+        Object.freeze({ version: "v4937", commit: "ship", hash: "d16a5b3f", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "male-cns gained seven baked data files (cargo at max(1, round(bytes / 4096)) each); its `bytes` moved too (8,137,530 to 10,112,699) and reaches nothing, as recorded",
+            control: "on the v4936 bake (d4ce9a58), ONLY today's male-cns gives d16a5b3f, and putting male-cns's v4936 form back into today's gives d4ce9a58; no other body changed" }),
     ]),
-    current: "d4ce9a58",
+    current: "d16a5b3f",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made

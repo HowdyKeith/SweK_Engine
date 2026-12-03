@@ -1,0 +1,447 @@
+{
+ "about": "tools/denoiseLayers.mjs: where the denoiser's time goes on this adapter, layer by layer, and a kernel set aimed at the slowest",
+ "adapter": {
+  "name": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+  "software": false,
+  "timestamps": true
+ },
+ "software": false,
+ "compiler": "DXC",
+ "size": [
+  512,
+  512
+ ],
+ "network": {
+  "name": "shipped",
+  "file": "render/denoise-net-r11.json",
+  "layers": [
+   {
+    "Cin": 10,
+    "Cout": 32,
+    "k": 3
+   },
+   {
+    "Cin": 32,
+    "Cout": 32,
+    "k": 3
+   },
+   {
+    "Cin": 32,
+    "Cout": 32,
+    "k": 3
+   },
+   {
+    "Cin": 32,
+    "Cout": 32,
+    "k": 3
+   },
+   {
+    "Cin": 32,
+    "Cout": 81,
+    "k": 1
+   }
+  ]
+ },
+ "sets": [
+  "r12",
+  "r15",
+  "r18t",
+  "r18u",
+  "r27w",
+  "r40s",
+  "r57p"
+ ],
+ "whole": {
+  "r12": {
+   "gpuMs": 160.089696,
+   "perPass": [
+    {
+     "name": "layer 0 (tiled, 10 -> 32)",
+     "ms": 6.726656
+    },
+    {
+     "name": "layer 1 (tiled, 32 -> 32)",
+     "ms": 18.79552
+    },
+    {
+     "name": "layer 2 (tiled, 32 -> 32)",
+     "ms": 18.81088
+    },
+    {
+     "name": "layer 3 (tiled, 32 -> 32)",
+     "ms": 18.822144
+    },
+    {
+     "name": "layer 4 (direct, 32 -> 81)",
+     "ms": 87.10656
+    },
+    {
+     "name": "kernel (apply)",
+     "ms": 8.288256
+    }
+   ],
+   "passes": [
+    "layer 0 (tiled, 10 -> 32)",
+    "layer 1 (tiled, 32 -> 32)",
+    "layer 2 (tiled, 32 -> 32)",
+    "layer 3 (tiled, 32 -> 32)",
+    "layer 4 (direct, 32 -> 81)",
+    "kernel (apply)"
+   ]
+  },
+  "r15": {
+   "gpuMs": 9.370624,
+   "perPass": [
+    {
+     "name": "layer 0 (fast, 10 -> 32)",
+     "ms": 0.72192
+    },
+    {
+     "name": "layer 1 (fast, 32 -> 32)",
+     "ms": 2.164736
+    },
+    {
+     "name": "layer 2 (fast, 32 -> 32)",
+     "ms": 2.162688
+    },
+    {
+     "name": "layer 3 (fast, 32 -> 32)",
+     "ms": 2.162688
+    },
+    {
+     "name": "layer 4 and kernel (head_apply, 32 -> 81 -> 3)",
+     "ms": 2.153472
+    }
+   ],
+   "passes": [
+    "layer 0 (fast, 10 -> 32)",
+    "layer 1 (fast, 32 -> 32)",
+    "layer 2 (fast, 32 -> 32)",
+    "layer 3 (fast, 32 -> 32)",
+    "layer 4 and kernel (head_apply, 32 -> 81 -> 3)"
+   ]
+  },
+  "r18t": {
+   "gpuMs": 8.914944,
+   "perPass": [
+    {
+     "name": "layer 0 (tile_inline, 10 -> 32)",
+     "ms": 0.662528
+    },
+    {
+     "name": "layer 1 (tile_inline, 32 -> 32)",
+     "ms": 2.03776
+    },
+    {
+     "name": "layer 2 (tile_inline, 32 -> 32)",
+     "ms": 2.048
+    },
+    {
+     "name": "layer 3 (tile_inline, 32 -> 32)",
+     "ms": 2.03776
+    },
+    {
+     "name": "layer 4 and kernel (head_apply, 32 -> 81 -> 3)",
+     "ms": 2.13504
+    }
+   ],
+   "passes": [
+    "layer 0 (tile_inline, 10 -> 32)",
+    "layer 1 (tile_inline, 32 -> 32)",
+    "layer 2 (tile_inline, 32 -> 32)",
+    "layer 3 (tile_inline, 32 -> 32)",
+    "layer 4 and kernel (head_apply, 32 -> 81 -> 3)"
+   ]
+  },
+  "r18u": {
+   "gpuMs": 14.749696,
+   "perPass": [
+    {
+     "name": "layer 0 (fast_unroll, 10 -> 32)",
+     "ms": 1.050624
+    },
+    {
+     "name": "layer 1 (fast_unroll, 32 -> 32)",
+     "ms": 3.851264
+    },
+    {
+     "name": "layer 2 (fast_unroll, 32 -> 32)",
+     "ms": 3.851264
+    },
+    {
+     "name": "layer 3 (fast_unroll, 32 -> 32)",
+     "ms": 3.85024
+    },
+    {
+     "name": "layer 4 and kernel (head_apply, 32 -> 81 -> 3)",
+     "ms": 2.143232
+    }
+   ],
+   "passes": [
+    "layer 0 (fast_unroll, 10 -> 32)",
+    "layer 1 (fast_unroll, 32 -> 32)",
+    "layer 2 (fast_unroll, 32 -> 32)",
+    "layer 3 (fast_unroll, 32 -> 32)",
+    "layer 4 and kernel (head_apply, 32 -> 81 -> 3)"
+   ]
+  },
+  "r27w": {
+   "gpuMs": 29.195264,
+   "perPass": [
+    {
+     "name": "layer 0 (wino, 10 -> 32)",
+     "ms": 2.66752
+    },
+    {
+     "name": "layer 1 (wino, 32 -> 32)",
+     "ms": 8.114176
+    },
+    {
+     "name": "layer 2 (wino, 32 -> 32)",
+     "ms": 8.128512
+    },
+    {
+     "name": "layer 3 (wino, 32 -> 32)",
+     "ms": 8.13056
+    },
+    {
+     "name": "layer 4 and kernel (head_apply, 32 -> 81 -> 3)",
+     "ms": 2.147328
+    }
+   ],
+   "passes": [
+    "layer 0 (wino, 10 -> 32)",
+    "layer 1 (wino, 32 -> 32)",
+    "layer 2 (wino, 32 -> 32)",
+    "layer 3 (wino, 32 -> 32)",
+    "layer 4 and kernel (head_apply, 32 -> 81 -> 3)"
+   ]
+  },
+  "r40s": {
+   "gpuMs": 32.25088,
+   "perPass": [
+    {
+     "name": "layer 0 (fast, 10 -> 32)",
+     "ms": 0.722688
+    },
+    {
+     "name": "layer 1 (sub, 32 -> 32)",
+     "ms": 9.803776
+    },
+    {
+     "name": "layer 2 (sub, 32 -> 32)",
+     "ms": 9.791488
+    },
+    {
+     "name": "layer 3 (sub, 32 -> 32)",
+     "ms": 9.78432
+    },
+    {
+     "name": "layer 4 and kernel (head_apply, 32 -> 81 -> 3)",
+     "ms": 2.14528
+    }
+   ],
+   "passes": [
+    "layer 0 (fast, 10 -> 32)",
+    "layer 1 (sub, 32 -> 32)",
+    "layer 2 (sub, 32 -> 32)",
+    "layer 3 (sub, 32 -> 32)",
+    "layer 4 and kernel (head_apply, 32 -> 81 -> 3)"
+   ]
+  },
+  "r57p": {
+   "gpuMs": 9.327616,
+   "perPass": [
+    {
+     "name": "layer 0 (fast_unroll_p, 10 -> 32)",
+     "ms": 0.958464
+    },
+    {
+     "name": "layer 1 (fast_unroll_p, 32 -> 32)",
+     "ms": 2.055168
+    },
+    {
+     "name": "layer 2 (fast_unroll_p, 32 -> 32)",
+     "ms": 2.048
+    },
+    {
+     "name": "layer 3 (fast_unroll_p, 32 -> 32)",
+     "ms": 2.107392
+    },
+    {
+     "name": "layer 4 and kernel (head_apply, 32 -> 81 -> 3)",
+     "ms": 2.148352
+    }
+   ],
+   "passes": [
+    "layer 0 (fast_unroll_p, 10 -> 32)",
+    "layer 1 (fast_unroll_p, 32 -> 32)",
+    "layer 2 (fast_unroll_p, 32 -> 32)",
+    "layer 3 (fast_unroll_p, 32 -> 32)",
+    "layer 4 and kernel (head_apply, 32 -> 81 -> 3)"
+   ]
+  }
+ },
+ "aim": {
+  "best": "r18t",
+  "bestMs": 8.921088000000001,
+  "perLayer": [
+   {
+    "layer": 0,
+    "set": "r18t",
+    "kernel": "tile_inline",
+    "ms": 0.662528,
+    "fastest": "r18t",
+    "bySet": {
+     "r12": 6.726656,
+     "r15": 0.72192,
+     "r18t": 0.662528,
+     "r18u": 1.050624,
+     "r27w": 2.66752,
+     "r40s": 0.722688,
+     "r57p": 0.958464
+    }
+   },
+   {
+    "layer": 1,
+    "set": "r18t",
+    "kernel": "tile_inline",
+    "ms": 2.03776,
+    "fastest": "r18t",
+    "bySet": {
+     "r12": 18.79552,
+     "r15": 2.164736,
+     "r18t": 2.03776,
+     "r18u": 3.851264,
+     "r27w": 8.114176,
+     "r40s": 9.803776,
+     "r57p": 2.055168
+    }
+   },
+   {
+    "layer": 2,
+    "set": "r18t",
+    "kernel": "tile_inline",
+    "ms": 2.048,
+    "fastest": "r18t",
+    "bySet": {
+     "r12": 18.81088,
+     "r15": 2.162688,
+     "r18t": 2.048,
+     "r18u": 3.851264,
+     "r27w": 8.128512,
+     "r40s": 9.791488,
+     "r57p": 2.048
+    }
+   },
+   {
+    "layer": 3,
+    "set": "r18t",
+    "kernel": "tile_inline",
+    "ms": 2.03776,
+    "fastest": "r18t",
+    "bySet": {
+     "r12": 18.822144,
+     "r15": 2.162688,
+     "r18t": 2.03776,
+     "r18u": 3.85024,
+     "r27w": 8.13056,
+     "r40s": 9.78432,
+     "r57p": 2.107392
+    }
+   },
+   {
+    "layer": 4,
+    "set": "r18t",
+    "kernel": "head_apply",
+    "ms": 2.13504,
+    "fastest": "r18t",
+    "bySet": {
+     "r12": 95.394816,
+     "r15": 2.153472,
+     "r18t": 2.13504,
+     "r18u": 2.143232,
+     "r27w": 2.147328,
+     "r40s": 2.14528,
+     "r57p": 2.148352
+    }
+   }
+  ],
+  "mixed": [
+   "r18t",
+   "r18t",
+   "r18t",
+   "r18t",
+   "r18t"
+  ],
+  "predictedMs": 8.921088000000001,
+  "predictedGain": 1,
+  "slowest": [
+   {
+    "layer": 4,
+    "ms": 2.13504,
+    "share": 0.2393250688705234
+   },
+   {
+    "layer": 2,
+    "ms": 2.048,
+    "share": 0.22956841138659317
+   },
+   {
+    "layer": 1,
+    "ms": 2.03776,
+    "share": 0.2284205693296602
+   },
+   {
+    "layer": 3,
+    "ms": 2.03776,
+    "share": 0.2284205693296602
+   },
+   {
+    "layer": 0,
+    "ms": 0.662528,
+    "share": 0.0742653810835629
+   }
+  ],
+  "uniform": true
+ },
+ "headToHead": {
+  "rounds": 5,
+  "mixed": {
+   "median": 8.983552,
+   "p10": 8.93536,
+   "p90": 14.139392,
+   "n": 50
+  },
+  "best": {
+   "median": 8.958688,
+   "p10": 8.907776,
+   "p90": 10.437632,
+   "n": 50
+  },
+  "gain": 0.9972322751624303
+ },
+ "image": {
+  "worstVsF64": 0.0000023093323160207193,
+  "worstVsBest": 0,
+  "finite": true,
+  "tol": 0.001,
+  "within": true,
+  "built": [
+   "tile_inline",
+   "tile_inline",
+   "tile_inline",
+   "tile_inline",
+   "head_apply"
+  ],
+  "wanted": [
+   "tile_inline",
+   "tile_inline",
+   "tile_inline",
+   "tile_inline",
+   "head_apply"
+  ]
+ },
+ "at": "2026-11-27T14:08:57.577Z",
+ "package": "0.6.2"
+}

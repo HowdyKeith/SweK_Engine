@@ -1,6 +1,6 @@
 // WebGLEngine/brain/subTankNav-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/subTankNav-selfcheck.mjs      (~5.1 s)
+// Run: node brain/subTankNav-selfcheck.mjs      (~9 s)
 //
 // NAVIGATION IN THE SUB AQUARIUM'S TANK (brain/subTankNav.mjs), held to its word (design: "FOLLOW-UP 4" of brain/SUB_FIELD_NAV_WIP.md). These are checks of CODE; none of them measures navigation (the descriptive run T1 to T3 is a separate command).
 //   1  THE CONSTANTS   the tank's size and grid, the arms and the default, the depth range the tank wanders in (held against the tank's own), the scene's and the goal's numbers
@@ -11,6 +11,14 @@
 //                      goal; a contact counts once and again only after a clear second; passing beneath an iceberg is no contact; the travel adds up; the plans (none for straight, one a goal for any, every 3 s for the replan arms); the target (depth, speed, the bearing in an
 //                      open sea and not behind an island, back to the middle outside the tank)
 //   5  THE FLIGHT      the navigator flying the real vessel on the PD autopilot for five tank-minutes in the same sea: GOLDEN counts of arrivals, contacts and plans
+//   6  THE FLEET       the other subs as moving columns, their motion, the three-dimensional contact
+//   7  THE TURN-AWAY   FOLLOW-UP 19: off by default; on, the plan's heading through subAvoidNav's avoidHeadingArc (FOLLOW-UP 13's options, the tank's band, the tank's motion, the plan's shallower depth), turned and stuck,
+//                      by the wall (the band kept and priced), the depth rule, the fleet as ships only when avoided, nothing outside the tank, a GOLDEN flight of sea 3 with the rule on
+// 2026-11-30 -- FOLLOW-UP 19 (section 7): 21 mutants of brain/subTankNav.mjs, every one red by name (final pass): K1 on by default 5 | K2 the candidates' band off 1 | K3 the least-bad fallback off 2 | K4 the edge
+//   not priced 2 | K5 the open sea's region 3 | K6 the open sea's motion 3 | K7 the sub's depth only 1 | K8 the goal's depth only 1 | K9 no depth rule 2 | K10 the fleet not as ships 2 | K11 always avoided 1 |
+//   K12 never avoided 1 | K13 a sub held still 1 | K14 the lane ignored 3 | K15 the arc from the plan's heading 2 | K16 the heading not applied 3 | K17 turns counted on every fire 2 | K18 stuck not counted 2 |
+//   K19 the snapshot drops turnAway 2 | K20 the tank's region one side wrong 1 | K21 the rule asked outside the tank 3. K2 AND K4 WENT 0 RED FIRST: every case sat mid-tank, where the band never decides (and
+//   it never did in the 300 s golden); the two BY THE WALL rows came from a search of placements. K7 and K8 were separated by a row added before the pass (from 25 m to a deep goal it fires).
 //
 // SABOTAGE LOG -- 112 mutants of brain/subTankNav.mjs, each run against a copy of this gate, 4 at a time. ALL 112 RED: 107 BY A NAMED ROW and 5 BY A THROWN ERROR that the section guard reports by section (K24, K70, K82, K91, K101: each breaks a function the next
 //   rows call, so the section dies at its first call):
@@ -34,6 +42,7 @@ import * as AP from "./autopilotSub.mjs";
 import * as S from "../physics/mechanics/subModel6dof.mjs";
 import * as HL from "../physics/mechanics/subHulls.mjs";
 import * as A from "../render/subAquariumSim.mjs";
+import * as AV from "./subAvoidNav.mjs";   // FOLLOW-UP 19: the turn-away rule the navigator calls
 
 let fails = 0;
 const ok = (l, c, n = "") => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}${n ? "   " + n : ""}`); };
@@ -183,6 +192,61 @@ guard("6", () => {
     ok("!! fleetAt: a sub runs straight along its velocity from t0 (at t0 + 5 it is 5 v on); anything else is where sceneAt puts it", same(T.fleetAt(fo[0], 7), [100, 50]) && same(T.fleetAt(fo[0], 12), [110, 45]) && same(T.fleetAt(fo[1], 99), [300, 200]) && same(T.fleetAt(O({ x: 70, y: 80 }), 50), T.sceneAt(O({ x: 70, y: 80 }), 50)) && same(T.fleetAt(ship, 11), T.sceneAt(ship, 11)) && same(T.fleetAt(ship, 11), [83, 100]));
     const q = [{ x: 0, y: 0, depth: 20 }];
     ok("!! subTouch is three-dimensional: within 2 HULL_HALF on the plane AND SUB_CONTACT_DZ in depth; at either edge or beyond, or with no others, no touch", T.subTouch(7.9, 0, 21.9, q) && T.subTouch(3, 3, 18.5, q) && !T.subTouch(8, 0, 20, q) && !T.subTouch(0, 0, 22, q) && !T.subTouch(0, 0, 17.5, q) && !T.subTouch(0, 0, 20, null) && !T.subTouch(0, 0, 20, []));
+});
+
+console.log("\n7. FOLLOW-UP 19: THE TURN-AWAY RULE (off by default)");
+guard("7", () => {
+    const MODEL = HL.model("nominal"), at0 = (x, y, depth = 25, heading = 0) => S.createState({ depth, pos: [x, y, -depth], speed: 2, heading, model: MODEL });
+    const OPTS = { edge: true, least: true, leastEdge: true, region: T.TANK_REGION, at: T.turnAt };
+    ok("!! TANK_REGION is the tank (0..500 x 0..300), the band the candidates keep off is H.EDGE_EXTRA (20 m) inside it", same(T.TANK_REGION, { x0: 0, x1: 500, y0: 0, y1: 300 }) && Object.isFrozen(T.TANK_REGION) && H.EDGE_EXTRA === 20);
+    const others = [{ id: "b", x: 100, y: 50, vx: 2, vy: -1, depth: 20 }], sh = T.asShips(others, 7), lane = { type: "ship", group: 5, x: 50, y: 100, r: 8, keel: 6, lane: { axis: "x", fixed: 100, lo: 40, hi: 160, c0: 50, v: 3 } };
+    ok("!! asShips: the other subs as SHIPS (the rule's ship clearance), radius FLEET_R, full depth, stamped with t0, marked `sub`; turnAt runs a sub straight along its velocity and folds a lane ship back as sceneAt does (c0 50 + 3 x 50 = 200, folded at 160 to 120)",
+        same(sh, [{ type: "ship", id: "b", x: 100, y: 50, vx: 2, vy: -1, r: T.FLEET_R, keel: Infinity, t0: 7, sub: true }]) && same(T.turnAt(sh[0], 12), [110, 45]) && same(T.turnAt(lane, 50), T.sceneAt(lane, 50)) && same(T.turnAt(lane, 50), [120, 100]) && T.asShips(null, 0).length === 0);
+    // TURNED: a ship at (200, 130) coming west at 1 m/s along y 130, the sub at (100, 150) heading east; STUCK: a ship 60 m ahead on a lane across the sub's way (found by a search of placements, 2026-11-30)
+    const scene = mk([O({ type: "ship", group: 2000, x: 200, y: 130, r: 10, keel: Infinity, lane: Object.freeze({ axis: "x", fixed: 130, lo: 60, hi: 440, c0: 200, v: -1 }) })]);
+    const stuckScene = mk([O({ type: "ship", group: 2000, x: 160, y: 150, r: 10, keel: Infinity, lane: Object.freeze({ axis: "y", fixed: 160, lo: 60, hi: 240, c0: 150, v: -1.5 }) })]);
+    const pair = (sc) => { const a = T.createNavigator(sc, { arm: "any+predict", seed: 3 }), b = T.createNavigator(sc, { arm: "any+predict", seed: 3, turnAway: true }), s = at0(100, 150), ta = a.step(s, 0, S.DT), tb = b.step(s, 0, S.DT), g = b.snapshot().goal;
+        return { a, b, ta, tb, g, want: AV.avoidHeadingArc(100, 150, 0, S.attitude(s).heading, ta.heading, sc.obstacles, Math.min(25, g.depth), OPTS) }; };
+    const P = pair(scene), Q = pair(stuckScene), off = P.a, on = P.b, tOff = P.ta, tOn = P.tb, g = P.g, want = P.want;
+    ok("!! OFF by default: the snapshot says turnAway false and counts no fire, and the goal is the one the ON navigator draws (the same seed; the OFF flight itself is section 5's goldens)", off.snapshot().turnAway === false && off.snapshot().fires === 0 && off.snapshot().turns === 0 && off.snapshot().stuck === 0 && same(off.snapshot().goal, g));
+    ok("!! ON: the heading is avoidHeadingArc's on the plan's heading (FOLLOW-UP 13's options, the tank's region, turnAt, the plan's shallower depth), it differs from the plan's, depth and speed are the plan's, and the tick is counted",
+        want.fired && near(tOn.heading, want.heading, 0) && tOn.heading !== tOff.heading && tOn.depth === tOff.depth && tOn.speed === tOff.speed && on.snapshot().turnAway === true && on.snapshot().fires === 1 && on.snapshot().turns + on.snapshot().stuck === 1
+        && want.turned && on.snapshot().turns === 1 && on.snapshot().stuck === 0, JSON.stringify({ off: tOff.heading, on: tOn.heading, want }));
+    ok("!! ON and STUCK (a ship 60 m ahead on a crossing lane): the least-bad heading avoidHeadingArc gives, not the plan's; counted stuck, not turned",
+        Q.want.stuck && near(Q.tb.heading, Q.want.heading, 0) && Q.tb.heading !== Q.ta.heading && Q.b.snapshot().stuck === 1 && Q.b.snapshot().turns === 0 && Q.b.snapshot().fires === 1, JSON.stringify({ off: Q.ta.heading, on: Q.tb.heading, want: Q.want }));
+    const deep = T.createNavigator(mk([O({ type: "ship", group: 2000, x: 140, y: 150, r: 10, keel: 5, lane: Object.freeze({ axis: "y", fixed: 140, lo: 100, hi: 200, c0: 150, v: 1 }) })]), { arm: "any+predict", seed: 3, turnAway: true });
+    const td = deep.step(at0(100, 150, 30), 0, S.DT);
+    ok("!! the depth rule: a ship with a 5 m keel over a sub at 30 m (whose goal is deeper than 16 m) does not fire it", deep.snapshot().fires === 0 && deep.snapshot().goal.depth > 5 + H.VMARGIN, JSON.stringify(deep.snapshot()));
+    // BY THE WALL (found by a search of placements, 2026-11-30, after the band's mutants went 0 red on every mid-tank case): the rule must keep its candidates out of the TANK's band and price it when stuck
+    const wallA = mk([O({ type: "ship", group: 2000, x: 220, y: 30, r: 6, keel: Infinity, lane: Object.freeze({ axis: "y", fixed: 220, lo: 20, hi: 280, c0: 30, v: 1 }) })]);
+    const wallB = mk([O({ type: "ship", group: 2000, x: 290, y: 28, r: 6, keel: Infinity, lane: Object.freeze({ axis: "x", fixed: 28, lo: 60, hi: 440, c0: 290, v: -0.5 }) })]);
+    const wall = (sc, x, y, seed) => { const a = T.createNavigator(sc, { arm: "any+predict", seed }), b = T.createNavigator(sc, { arm: "any+predict", seed, turnAway: true }), s = at0(x, y), ta = a.step(s, 0, S.DT), tb = b.step(s, 0, S.DT), md = Math.min(25, b.snapshot().goal.depth);
+        const f = (o) => AV.avoidHeadingArc(x, y, 0, 0, ta.heading, sc.obstacles, md, { ...OPTS, ...o }); return { ta, tb, w: f({}), noBand: f({ edge: false }), unpriced: f({ leastEdge: false }) }; };
+    const WA = wall(wallA, 150, 30, 2), WB = wall(wallB, 250, 28, 1);
+    ok("!! by the wall, the candidates keep off the TANK's band: 30 m off it, a ship 70 m ahead, the rule is stuck and flies -90 degrees; the +30 degree turn it would take without the band runs into the band",
+        WA.w.stuck && near(WA.w.heading, -Math.PI / 2, 1e-9) && near(WA.tb.heading, WA.w.heading, 0) && WA.noBand.turned && near(WA.noBand.heading, Math.PI / 6, 1e-9)
+        && AV.conflictArc(150, 30, 0, 0, WA.noBand.heading, wallA.obstacles, 25, { ships: false, statics: false, edge: true, region: T.TANK_REGION }), JSON.stringify({ plan: WA.ta.heading, on: WA.tb.heading, noBand: WA.noBand.heading }));
+    ok("!! by the wall and stuck, the least-bad heading PRICES the band (FOLLOW-UP 13's leastEdge): 28 m off it behind a slow ship, the navigator flies the priced heading, not the one the unpriced measure picks",
+        WB.w.stuck && near(WB.tb.heading, WB.w.heading, 0) && WB.unpriced.stuck && WB.unpriced.heading !== WB.w.heading, JSON.stringify({ plan: WB.ta.heading, on: WB.tb.heading, priced: WB.w.heading, unpriced: WB.unpriced.heading }));
+    const keel22 = mk([O({ type: "ship", group: 2000, x: 200, y: 130, r: 10, keel: 22, lane: Object.freeze({ axis: "x", fixed: 130, lo: 60, hi: 440, c0: 200, v: -1 }) })]);
+    const kd = (seed, depth) => { const nv = T.createNavigator(keel22, { arm: "any+predict", seed, turnAway: true }); nv.step(at0(100, 150, depth), 0, S.DT); return nv.snapshot(); }, k2 = kd(2, 30), k1 = kd(1, 30), k1s = kd(1, 25);
+    ok("!! the SHALLOWER of the sub's depth and the goal's decides (a 22 m keel counts above 27 m): from 30 m to a goal at 19.2 m it fires; to one at 37.8 m it does not; from 25 m to that same 37.8 m goal it fires",
+        near(k2.goal.depth, 19.22, 0.01) && k2.fires === 1 && near(k1.goal.depth, 37.81, 0.01) && k1.fires === 0 && k1s.fires === 1, JSON.stringify([[k2.goal.depth, k2.fires], [k1.goal.depth, k1.fires], [k1s.goal.depth, k1s.fires]]));
+    const open = mk([]), mate = [{ id: "m", x: 130, y: 150, vx: 0, vy: 0, depth: 25 }];
+    const fa = T.createNavigator(open, { arm: "any+predict", seed: 3, turnAway: true }), fb = T.createNavigator(open, { arm: "any+predict", seed: 3, turnAway: true }), fc = T.createNavigator(open, { arm: "any+predict", seed: 3, turnAway: true });
+    fa.step(at0(100, 150), 0, S.DT, mate, true); fb.step(at0(100, 150), 0, S.DT, mate, false); fc.step(at0(100, 150), 0, S.DT);
+    ok("!! the fleet: another sub 30 m ahead fires the rule when the fleet is avoided, and not when it is not (nor with none given)", fa.snapshot().fires === 1 && fb.snapshot().fires === 0 && fc.snapshot().fires === 0, JSON.stringify([fa.snapshot().fires, fb.snapshot().fires, fc.snapshot().fires]));
+    const out = T.createNavigator(scene, { arm: "any+predict", seed: 3, turnAway: true }), to = out.step(at0(-5, 150), 0, S.DT);
+    ok("!! outside the tank the rule is not asked: the way back to the middle, no fire", out.snapshot().fires === 0 && near(to.heading, Math.atan2(0, 255), 1e-12) && to.speed === 2);
+    const fly = (seed, secs, turnAway) => {
+        const sc = T.tankScene(seed), nav = T.createNavigator(sc, { arm: "any+predict", seed: 5, turnAway });
+        let s = S.createState({ depth: 25, pos: [100, 150, -25], speed: 2, heading: 0, model: MODEL }), t = 0, lost = null;
+        for (let i = 0; i < Math.round(secs / S.DT); i++) { const tg = nav.step(s, t, S.DT), res = S.stepSub(MODEL, s, AP.decide(s, tg, [0, 0, 0]), S.DT, [0, 0, 0], 0); s = res.state; t += S.DT; if (res.status !== "submerged") { lost = res.status; break; } }
+        return { ...nav.snapshot(), lost };
+    };
+    const f3 = fly(3, 300, true), f3off = fly(3, 300, false);
+    ok("!! GOLDEN flight, sea 3, 300 tank-seconds, any+predict: ON arrives, contacts, fires, turns, stuck = 1, 1, 1585, 1032, 553 (OFF arrives 2, contacts 1); OFF is FOLLOW-UP 4's flight (no fire); neither is lost",
+        same([f3.arrivals, f3.hits, f3.fires, f3.turns, f3.stuck], [1, 1, 1585, 1032, 553]) && same([f3off.arrivals, f3off.hits], [2, 1]) && f3off.fires === 0 && f3.lost === null && f3off.lost === null, JSON.stringify([[f3.arrivals, f3.hits, f3.fires, f3.turns, f3.stuck], [f3off.arrivals, f3off.hits]]));
 });
 
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

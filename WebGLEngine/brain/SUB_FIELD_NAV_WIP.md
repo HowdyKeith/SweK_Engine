@@ -982,6 +982,47 @@ The module, the study command and their gates were committed and sabotaged first
 
 **What a result would not say.** The noise is FOLLOW-UP 14's (Gaussian, independent, once a second, equal for every ship, none missed or false); the detector looks at the position residual against the schedule only, with a threshold from a textbook level and not tuned, and flags for good; it cannot tell a ship that left its schedule from a ship whose schedule it was never told, and it is told the original route exactly. The mixed world is mine (half the ships wait, half hold) and so are the reactions (FOLLOW-UP 6's list stands: a ship knows the vessel's exact position and velocity, the vessel's own position is exact). The filter is FOLLOW-UP 14's single, untuned one, and a better filter (`nav-estimate-filter-variants`) is not this round. A cell of 60 scenarios moves by about nine flights between two sets of one arm (FOLLOW-UP 5), so a bar of 2 or 3 is inside the noise this set has, and S2's and S1's bars are within it by construction: they ask whether the switch stays close to the arm it is meant to follow.
 
+### DEV NOTE TO FOLLOW-UP 15 [SERIES B] (2026-11-30; made BEFORE HELD15 was read or flown; DEV is not a result and nothing registered above is changed)
+
+The DEV sanity run (`node tools/ship/subSwitchStudy.mjs --set dev`: seeds 1 to 30 of each of the four behaviours, 8 arms, 960 flights, and the 75 control flights) found the plumbing sound and **neither condition for the one allowed amendment**: the detector flagged ships that had stopped (react-stop, `switch@3`: 2.07 ships a flight of the 2.17 that truly left their schedule, median delay 5.0 s) and flagged no ship in `react-none` (0 flags, 0 false flags), so **the threshold constant 3.72 is NOT amended**. Read for sanity, not tuned on:
+* **The controls held**: all 75 control flights were the flights they must be.
+* **What DEV counts say about the registered tests (30 scenarios, so the bars of 60 are not tested on it; it can be wrong by about five flights between two sets)**: react-none: nominal, exact, `switch@3` and the oracle all reach 20 of 30 (`kf@3` 20, the plain replan 16). react-turn: nominal 21, `kf@3` 27, `switch@3` 21 (`switch@6` 24). react-stop: nominal 20, `kf@3` 26, `switch@3` 28, `switch@1.5` 29, `switch@6` 25, the oracle 29, the plain replan 30. react-mixed: nominal 22, `kf@3` 22, `switch@3` 26, the oracle 25.
+* **So DEV points at S1 (28 against 26), S2 (20 against 20) and S4 (+4 over both) holding, and at S3 being MISSED**: the three-world total is 69 for `switch@3` against 61 for the nominal arm (+8) but against 73 for `kf@3` (-4), because in react-turn the switch does not follow the filter (21 against 27: a ship that turns away is only flagged after its second exceedance, 8.5 s on DEV, by which time the vessel has acted on the schedule). I record this now so that a miss of S3 on HELD15 (verdict PARTLY SUPPORTED) is read as a measurement DEV had foreshadowed, not as a surprise; **the bars and the predictions are NOT moved.** E9 (the oracle at least as good as `switch@3` in react-stop and react-mixed) is also missed on DEV in react-mixed (25 against 26): the oracle's 5 m line flags later than the 3.72-sigma line when the ship has moved less than 5 m, so a perfect detector with a 5 m line is not the ceiling it is called; this is a property of how the ceiling was registered, not of the flights.
+* The detector's price in react-turn: flags 2.2 ships a flight with 0.0 to 0.2 false and a delay of 2 s (at 1.5 m) to 16.5 s (at 6 m); the delay grows with sigma as the threshold does.
+
+The module's gate (`brain/subSwitchNav-selfcheck.mjs`) and the study's (`tools/ship/subSwitchStudy-selfcheck.mjs`) were written and a serial mutation pass run on each before this DEV run (the module 169 mutants, 144 red on the first pass, 4 closed by rows and 21 left declared, 11 equivalent and 10 not reached; the study 108 mutants, 102 red, 4 closed and 2 left declared; both logged in the gate headers, commits `92394b617`, `884b77034` and `0e503c2b4`).
+
+## RESULT OF FOLLOW-UP 15 [SERIES B] (2026-12-01; `node tools/ship/subSwitchStudy.mjs --set held15 --write`, HELD15 = seeds 16,001 to 16,060 of hard-traffic in each of four ship behaviours, 8 arms, read once; every flight is in `brain/subSwitchHeld15.jsonl`, 1,920 records): **PARTLY SUPPORTED** (two of the four registered tests held: S1 and S2). The switch removes the filter's price where the schedule is true and keeps most of the filter's gain where ships stop, but it does not beat the filter's total (S3: +13 over the nominal arm, **0** over `kf@3`, bar +5 over both) and in the mixed world it beats the nominal arm by the bar and the filter by 2 (S4: +3 and **+2**, bar +3 over both).
+
+The module, the study command and their gates were committed and sabotaged first (module 169 mutants, 144 red on the first pass, 4 closed and 21 left declared; study 108 mutants, 102 red, 4 closed and 2 left declared; logged in the gate headers), the DEV note was written (`50612bc84`) and the set was flown once. The first two attempts to fly it were killed by container restarts before anything was written; the flight that produced the file is the third, started from the same code (nothing was read from an attempt that did not finish). **The controls held** (75 flights).
+
+Reached of 60 (collided; ships struck), by behaviour:
+
+| arm | react-none | react-turn | react-stop | react-mixed | three old worlds, total |
+|---|---|---|---|---|---|
+| any+replan (exact positions) | 33 | 43 | 59 | 40 | 135 |
+| **nominal** (the schedule) | **44** (14) | 45 (13) | 39 (19) | 46 (12) | 128 |
+| exact estimate | 44 | 50 | 56 | 51 | 150 |
+| kf@3 | 41 | **48** | **52** | 47 | 141 |
+| **switch@3 (designated)** | **44** (14) | 45 (11) | **52** (5) | 49 (7) | **141** |
+| oracle@3 (5 m line) | 44 | 47 | 57 | 51 | 148 |
+| switch@1.5, @6 (other noise levels) | 44, 44 | 47, 47 | 57, 51 | 51, 50 | 148, 142 |
+
+**The registered tests.** S1 (react-stop, `switch@3` at least `kf@3` minus 3): 52 against 52, **held**. S2 (react-none, at least the nominal minus 2): 44 against 44, **held** -- and exactly: in react-none `switch@3` flew the nominal arm's flights, because no ship was ever flagged (0 flags in 60 scenarios; false flags 0.00 a flight). S3 (three-world total at least 5 above both): 141 against the nominal 128 (+13) and `kf@3` 141 (**0**): **missed**. S4 (react-mixed at least 3 above both): 49 against 46 (+3) and 47 (**+2**): **missed**. Verdict: PARTLY SUPPORTED.
+
+**The predictions.** E1 (controls) held; E2 (S2) held; E3 (S1) held; **E4 (S3) missed and E5 (S4) missed, E6 (SUPPORTED) missed**; E7 (false flags in react-none under 0.05 a flight) held at 0.00; E8 (median delay in react-stop between 4 and 12 s) held at 5.0 s; E9 (the oracle at least `switch@3` in react-stop and react-mixed) held (57 against 52 and 51 against 49; on DEV it had missed in react-mixed); E10 (`switch@3` at least 5 above the nominal in react-stop) held (52 against 39, +13).
+
+**What the numbers say, post hoc (labelled; the sign tests are exact and paired by seed, uncorrected, 8 arms x 4 worlds x 3 comparisons):**
+* **The price is removed, the gain mostly kept.** In react-stop `switch@3` gained 15 flights over the nominal and lost 2 (p 0.002), against `kf@3` 5 and 5 (p 1.0): in the stop world it and the filter are indistinguishable. In react-none it equals the nominal arm in all 60 flights.
+* **The turning world is where it loses.** In react-turn `switch@3` gained 4 and lost 4 against the nominal and **gained 0 and lost 3 against `kf@3`** (p 0.25): a ship that turns away is flagged after its second exceedance (a median 7.0 s after it leaves its schedule at 3 m), by which time the vessel has acted on the schedule. This is what DEV had foreshadowed.
+* **The detector's delay costs about five flights in the stop world.** The oracle (told the truth, delay 0, 5 m line) reaches 57 against `switch@3`'s 52 in react-stop, 47 against 45 in react-turn and 51 against 49 in react-mixed: the gap between the realistic detector and a perfect one is 5, 2 and 2 flights of 60 (not tested; the oracle and `switch@3` are the same noise).
+* **The noise levels are different worlds, not settings of one arm.** `switch@1.5` (57 in react-stop, delay 1.0 s) and `switch@6` (51, delay 12 s) are flown at 1.5 m and 6 m of observation noise, so their counts differ from `switch@3`'s because the noise does, and the table does not say that a lower threshold is better at 3 m; the delay grows with the noise as the threshold does (1.0, 5.0 and 12.0 s).
+* The plain replan with exact positions reaches 59 of 60 in react-stop and 33 of 60 in react-none (the schedule it would have to trust is true there, and it chases the ship's current position with no look ahead).
+
+**What it does not say.** The detector is one rule (two exceedances of a 3.72-sigma line, flagged for good) fixed before the data, not tuned; a faster or smarter rule (an exceedance of the filter's own innovation, a sequential test, un-flagging) is a different arm. The noise is FOLLOW-UP 14's: Gaussian, independent, once a second, equal for every ship. The mixed world is mine (half the ships wait, half hold course). A 60-seed set can be wrong by about five flights between two sets, so a miss by 2 (S4) is within what a fresh set could change; S3's miss is not (0 over the filter against a bar of 5, with the filter's whole advantage being the turning world).
+
+**The honest summary.** A planner that does not know how the ships behave can choose between the schedule and a filter per ship from what it observes, and where the schedule is true it loses nothing; where ships stop it gets the filter's gain; where ships turn it lags the filter by a few flights; and at 3 m it is no better than always running the filter (141 against 141 over the three old worlds), though it is never worse than the worse of the two. What a better detector could buy is bounded by the oracle: about 5 flights in the stop world, 2 elsewhere.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
@@ -1473,3 +1514,263 @@ Checks 1 and 3 ran before any HELD88 flight, and all four passed: the reference 
 - 1 berg hit while stuck on a ship;
 - 1 timeout 34 m from the goal with the rule quiet.
 **What it says.** Pricing the edge into the fallback removed the stuck-ship exits without bringing back the collisions: the trade FOLLOW-UPS 10 to 12 kept making is gone on this set. One seed set, said plainly: FOLLOW-UP 11 showed how a first win can fail to replicate. What is left is mostly the class the rule never sees.
+
+## FOLLOW-UP 16 [SERIES B]: THE TWO DEPTH SERIES, RECONCILED (nextRounds entry `nav-series-reconcile`, its depth part; Keith, 2026-11-29: "lets do ... the nav series reconcile"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**The two rounds, read side by side (no run).** They do not contradict; they ask different questions on different worlds, and neither arm has been flown on the other's world.
+- **Main's HELD77** (`brain/NAV_3D_WIP.md`, `brain/subNav3d.mjs`): walls that span the region -- a curtain of bergs (keel 32-44 m) the vessel must pass under, a ridge (crest 18-30 m) it must pass over, or both -- over islands, start and goal at 18-28 m.
+  - Its arm `any+vertical` is a depth schedule computed once from the walls (window margin 5.6 m, the preview `|change| / 1 m/s x speed + 25 m` before each wall), flown by `subNavPlus.flyPlus`.
+  - SUPPORTED: 40, 40 and 39 of 40 reached, against the plain plan's 0, 23 and 0.
+- **Series B's HELD11** (`brain/subTerrain3dNav.mjs`): the hard-islands scenarios over a smooth seabed 47-105 m deep, where every berg can be dived under but none has to be.
+  - Its arm `any+3d` drops every passable berg from the plan, holds the vessel below a berg's keel when it is within 20 m of it or heading at it within 90 m, and clamps the depth to 10 m above the floor under the hull and 20 m ahead (the sonar).
+  - PARTLY SUPPORTED: the paired median path ratio 1.00 against a bar of 0.97, but shorter in 29 of 58 pairs and 4 % shorter summed.
+
+**The differences that matter, listed from the code:**
+- (a) Main's arm knows only the walls: with no wall in a scenario it asks the waypoint's depth, so it is the plain plan there (`subNav3d` says so and its gate holds it).
+- (b) Series B's arm looks for the floor only 20 m ahead and keeps 10 m above it, at the same 1 m/s climb. Main's ridges rise to 18-30 m from a deep floor, and a climb of 10 m or more takes more than 20 m of track at cruise.
+- (c) Series B's arm dives under a berg only when the berg is near or ahead, so a whole curtain is crossed as one berg seen 90 m ahead.
+
+**THE QUESTIONS.**
+- **Q1, series B's arm on main's world:** does `any+3d`, flown by its own loop (`flyTerrain`), cross main's walls as well as main's `any+vertical`?
+  - Main's world is given to it as the scenario (islands, the curtain as bergs) and a floor function: the crest inside a ridge's x-range, 1000 m elsewhere.
+  - Per kind it MATCHES iff it reaches at least 32 of 40 AND main's arm reaches at most 4 more of the paired scenarios than it does (main-only minus B-only at most 4).
+  - **Q1 reads "SERIES B'S ARM CROSSES MAIN'S WALLS" if it MATCHES in all three kinds, "IN PART" in one or two, "NOT" in none.**
+- **Q2, main's arm on series B's world:** does `any+vertical`, flown by its own loop (`flyPlus`, the plan at the shallower of the start and goal depths, the seabed as `groundAt`), take series B's dive-under shortcut?
+  - **It MISSES THE SHORTCUT iff,** over the scenarios both arms reach, the summed path of main's arm over the summed path of series B's `any+3d` is at least 1.02. Otherwise it TAKES IT.
+
+**THE SETS, fixed now (fresh; no nav set uses 16001-16330):**
+- Main's world HELD16A: seeds 16001-16040 of each of its three kinds (120 scenarios).
+- Series B's world HELD16B: seeds 16101-16160 of hard-islands over `terrainFor(seed)` (60 scenarios).
+- DEV (checks only, never a result): main's world 16201-16212 of each kind; series B's world 16301-16330.
+- Each arm is flown ONCE per scenario, and the files are committed before they are read.
+
+**THE CHECKS (a failure: NOT WEIGHED):**
+- Main's world: every wall inside the region, 130 m or more between the walls of `both`, every window feasible (Part 3's checks).
+- Series B's world: every scenario has at least one berg passable under.
+- Every flight has a finite path.
+- **The adapters change nothing by default:** `flyTerrain` with no scenario and no floor given flies HELD11's first DEV seed exactly as before, held by a gate row. Main's arm on a world with no walls flies its own `any`, to the digit.
+
+**EXPECTATIONS (written first):**
+- **Q1:**
+  - keel wall MATCHES, about 75 % (the curtain is passable and seen in time);
+  - ridge MATCHES, about 30 % ((b): the 20 m look-ahead is too short for a 10-20 m climb);
+  - both MATCHES, about 25 %;
+  - the reading "IN PART", about 60 %; "CROSSES", about 20 %; "NOT", about 20 %.
+- **Q2:** MISSES THE SHORTCUT, about 85 % ((a): with no walls main's arm is the plain plan, and HELD11's plain arm was about 4 % longer summed).
+
+**What a result would not say.**
+- Which arm is better in general: each was built for its own world.
+- Anything about a sensed seabed or keel: both worlds are exact.
+- Anything about the fleet rounds: they are the next part of this entry.
+
+## RESULT OF FOLLOW-UP 16 [SERIES B] (2026-11-29; `node tools/ship/subDepthReconcileCmd.mjs held`, HELD16A = seeds 16001-16040 of main's three kinds, HELD16B = seeds 16101-16160 of hard-islands over terrainFor(seed); committed unread at `435a631cc`, then read ONCE; `brain/rig-results/sub-depth-reconcile/`)
+
+**Before the read:**
+- The module's new options, the study, its command and its gate were sabotaged (13 mutants; D2, D5 and D13 went 0 red on the first pass and red after row 4 was strengthened; logged in the gate's header).
+- DEV (132 flights) passed its checks and was committed before HELD.
+- Said plainly: the gate's own fixture, main's old DEV seed 1 (keel wall, outside every set of this round), showed series B's arm colliding on the curtain before HELD was flown. The registration was already committed and nothing in it moved.
+
+**THE CHECKS: PASS.** The readings are weighed.
+
+| world | kind | main's `any+vertical` | series B's `any+3d` | main only / B only | Q1 |
+|---|---|---|---|---|---|
+| main's | keel wall | 40 reached | 29 reached, 11 collided | 11 / 0 | FALLS SHORT |
+| main's | ridge | 40 reached | 26 reached, 14 grounded | 14 / 0 | FALLS SHORT |
+| main's | both | 40 reached | 21 reached, 15 grounded, 4 collided | 19 / 0 | FALLS SHORT |
+| series B's | hard-islands | 60 reached | 57 reached, 3 collided | - | - |
+
+On series B's world, over the 57 seeds both reach, the summed path of main's arm over series B's is **1.0409**.
+
+**Q1: SERIES B'S ARM DOES NOT CROSS MAIN'S WALLS.**
+**Q2: MAIN'S SCHEDULE MISSES SERIES B'S SHORTCUT** (4.1 % longer, past the 1.02 line).
+
+**Against the expectations (written first):**
+- keel wall MATCHES, about 75: NO;
+- ridge MATCHES, about 30: NO;
+- both MATCHES, about 25: NO;
+- the reading "IN PART", about 60: NO; "CROSSES", about 20: NO; "NOT", about 20: YES;
+- Q2 MISSES THE SHORTCUT, about 85: YES.
+
+**What it says -- the two depth results, reconciled.** They never contradicted each other. Each arm is right for the world it was built on, and each fails in the other's world the way its design says it would.
+- **Series B's dive-under arm cannot be trusted with walls it MUST cross.**
+  - On the ridge it grounds in 14 of 40, read (b) of the registration: it looks for the floor only 20 m ahead and keeps 10 m above it at a 1 m/s climb, so a crest 18-30 m deep from a deep floor arrives faster than it can rise.
+  - On the keel curtain it collides in 11 of 40, all while diving (the failed flights dove about 750-820 ticks, the arrivals a median 1,291).
+  - The cause of those collisions was NOT bisected. The likely place is read (c): it treats the curtain berg by berg, each seen 90 m ahead or within 20 m, so it may not be deep enough at the curtain, or may release the depth between bergs.
+  - Main's schedule, which plans the whole wall from the map, crosses all 120.
+- **Main's schedule never dives on series B's world,** where no wall forces it: it is the plain plan there, as read (a) said, and flies 4 % farther than series B's arm. That is HELD11's 4 % gain, reproduced.
+- **But it reaches all 60, where series B's arm reaches 57** (3 collisions). This is NOT a registered reading and nothing is tested by it. It suggests diving under a berg carries a collision risk the plain plan does not, which HELD11 (59 and 59) did not show.
+
+**What it does not say.**
+- Which arm a real vessel should fly: both worlds are exact maps.
+- Why the curtain collisions happen: no trace was bisected.
+- Whether a longer sonar look-ahead fixes the ridge: none was flown.
+
+**What it leaves.**
+- The depth part of `nav-series-reconcile` is DONE: there is no contradiction, and the measured boundary of each arm is recorded.
+- Two follow-ons, if wanted:
+  - (1) series B's arm with the floor seen far enough ahead for its climb, re-flown on the ridge;
+  - (2) the curtain collisions bisected from their traces.
+- The fleet part of the entry is still open.
+
+## FOLLOW-UP 17 [SERIES B]: THE TWO FLEET SERIES, RECONCILED (nextRounds entry `nav-series-reconcile`, its fleet part; Keith, 2026-11-29: "lets do the fleet part next"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**The two, read side by side (no run).**
+- **Main, 2026-11-17** (`brain/subTankNav.mjs`, commit aa3035d32): fleet avoidance BUILT INTO the tank's shipped navigator.
+  - `step(state, t, dt, fleet, avoidFleet = true)` puts every other sub in the plan as a moving full-depth column of radius HULL_HALF (4 m), extrapolated along its velocity.
+  - It is measured only descriptively, never registered: six couriers, seas 1-4, 300 s, contacts 22 to 6 and arrivals 61 to 46 (0.75).
+- **Series B, FOLLOW-UP 12** (`brain/subFleetNav.mjs`, HELD12):
+  - its REFERENCE is main's navigator called as `step(state, t, dt)`, with the fleet unseen;
+  - its `fleet` arm is the same plan and goal logic WRITTEN OUT again, with every other sub a moving full-depth disc of 4 m at each replan;
+  - PARTLY SUPPORTED: contacts 102 to 29 (0.28), arrivals 0.75 of the reference's.
+- **The two measurements AGREE** (contacts cut by about 72 %, arrivals to 0.75). The rules differ only in how the obstacle is labelled (type "sub" with an id against type "ship" with a group) and in when the other subs are read (every step against every replan; the plan uses them only at a replan in both).
+- **What has never been measured:** whether main's SHIPPED avoidance, which the Sub Aquarium page runs, flies as series B's registered `fleet` arm.
+
+**THE MODULE CHANGE (default off).** `subFleetNav.flyFleet` accepts one more arm name, `main-fleet`, which is NOT added to FLEET_ARMS:
+- main's navigator (`subTankNav.createNavigator`, arm any+predict), stepped with the other live subs ({ id, x, y, vx, vy, depth }) and avoidFleet on, exactly as the page's sim passes them.
+- The two registered arms fly as before. A gate row holds a HELD12 record replayed to the digit.
+
+**THE QUESTION.** On fresh seas, is main's shipped fleet avoidance series B's `fleet` arm?
+- Per run (a sea and a fleet size), the two are THE SAME RUN iff their sub contacts, sea hits and arrivals are equal.
+- **"MAIN'S SHIPPED AVOIDANCE IS SERIES B'S FLEET ARM"** iff they are the same run in at least 90 % of runs, AND pooled sub contacts and pooled arrivals are each within 10 % of the `fleet` arm's.
+- **"THEY DIFFER"** otherwise, naming the measure and the size where they part.
+- Reported beside it: the reference (`any+predict`, the fleet unseen) on the same runs, so HELD12's effect is seen again on fresh seas.
+
+**THE SETS, fixed now (fresh; no nav set uses 16401-16530):**
+- HELD17: seeds 16401-16430, fleets of 4 and 8, three arms (180 runs), flown ONCE and committed before it is read.
+- DEV: seeds 16501-16505 (checks only).
+
+**THE CHECKS (a failure: NOT WEIGHED):** every start drawn (4 and 8 subs on every sea); no run loses a vessel in an arm the other arms keep; the reference has at least one sub contact somewhere at N = 8 (something to avoid).
+
+**EXPECTATION (written first):**
+- "IS SERIES B'S FLEET ARM": about 70 %. The plan sees the same discs at the same replans; a difference would come from planShapes treating a "sub" and a "ship" differently, or the moment the others are read.
+- The reference again has about three to four times the fleet arms' contacts, about 85 %.
+
+**What a result would not say.** That avoidance is a good design (HELD12's costs stand). Anything about vertical separation: both rules use full-depth columns. That the page's frame timing matches: the page's sim is not flown, its navigator is.
+
+## RESULT OF FOLLOW-UP 17 [SERIES B] (2026-11-29; `node tools/ship/subFleetReconcileCmd.mjs held`, HELD17 = seeds 16401-16430 at 4 and 8 subs, three arms, 240 s; committed unread at `3d7193311`, then read ONCE; `brain/rig-results/sub-fleet-reconcile/`)
+
+**Before the read:**
+- The `main-fleet` arm, the study, its command and its gate were sabotaged: 11 mutants, 10 red, and E4 declared equivalent (the fleet navigator's step ignores extra arguments).
+- E10 gave NO VERDICT on the first pass: without the guard, the command flew HELD17 into the gate's temp folder past the harness's limit. The orphaned run was stopped, the command row was bounded to 20 s, and it is red now.
+- DEV (30 runs) passed its checks and was committed before HELD.
+
+**THE CHECKS: PASS.**
+
+**THE VERDICT (registered): MAIN'S SHIPPED AVOIDANCE IS SERIES B'S FLEET ARM.**
+- `main-fleet` and `fleet` are the same run in **60 of 60** (100 %): sub contacts, sea hits and arrivals equal in every sea at both sizes.
+- Pooled: **31 sub contacts and 527 arrivals each** (sea hits 246 each).
+
+**The reference (the fleet unseen), reported:** 119 sub contacts, 668 arrivals, 156 sea hits. So on fresh seas avoidance again cuts sub contacts to **0.26** of the reference's (HELD12: 0.28), keeps **0.79** of the arrivals (HELD12: 0.75), and puts the subs into the sea's obstacles **1.58** times as often (HELD12: 2.0).
+
+**Against the expectations (written first):**
+- "IS SERIES B'S FLEET ARM", about 70: YES, and identically, not within a tolerance.
+- The reference with three to four times the fleet arms' contacts, about 85: YES (3.8 times).
+
+**What it says.**
+- The two fleet series are one rule written twice. The obstacle's label ("sub" with an id against "ship" with a group) and the moment the others are read change nothing a flight can show.
+- So HELD12's registered result is a result about the navigator the Sub Aquarium page actually runs: contacts cut by about three quarters, about a fifth to a quarter of the arrivals lost, and more hits on the sea's obstacles.
+- Main's descriptive run (22 to 6 contacts, arrivals 0.75) agreed with it already.
+
+**What it does not say.** That the page's sim, with its frame timing, flies these runs: its navigator does, through series B's harness. Anything about vertical separation: both rules are full-depth columns, which is `nav-fleet-vertical`'s question.
+
+**What it leaves.** The fleet part of `nav-series-reconcile` is DONE. With missions (FOLLOW-UP 13) and depth (FOLLOW-UP 16) done too, the entry keeps only its two small leftovers: the eight missions on which the two mission flyers differ (not bisected), and the slow arm's time limit, which differs between the series.
+
+## FOLLOW-UP 18 [SERIES B]: THE PLAN'S OWN ARC KEPT IN THE BAND, AND FOLLOW-UP 13 ON A FRESH SET (backlog `nav-avoid-plan-edge`; Keith, 2026-11-30: "all of it"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 13's least-edge arm reached 55 of 60 on HELD13 (LEAST-EDGE BEATS LEAST, 9 to 2, p 0.033), and all 3 of its exits were the audit's QUIET PLAN-EDGE class: the rule never fired, while the plan's own heading, along the 35 m turning arc, left the 20 m band mid-turn. The rule tests the plan's heading for SHIPS only. The backlog entry also asks that FOLLOW-UP 13 be replicated before more is built on it: FOLLOW-UP 10's first win did not replicate (FOLLOW-UP 11).
+
+**One change, in `brain/subAvoidNav.mjs`.** A new arm, `any+predict+edge+avoid-arc-edge-least-edge-plan`: FOLLOW-UP 13's designated arm exactly, except the TRIGGER. The rule now also fires when the PLAN'S OWN ARC leaves the band: `conflictArc` of the plan's heading with the edge test alone (no ships, no statics) at any whole second of the same 25 s look. When it fires (for a ship, for the edge, or both) the rest is unchanged: the same candidates in the same order, each refused on ships, statics and the band; the first that clears is flown; stuck, FOLLOW-UP 13's least-bad heading with the edge priced. FOLLOW-UPS 8 to 13's arms are not edited (their goldens stay). The record gains `edgeFires`, the ticks on which the rule fired for the edge alone.
+
+**Arms flown, on one set:** `any+predict+edge+avoid-arc-edge-least` (FOLLOW-UP 12's designated), `any+predict+edge+avoid-arc-edge-least-edge` (FOLLOW-UP 13's designated) and `any+predict+edge+avoid-arc-edge-least-edge-plan` (**designated**), HELD5's world (hard-traffic, ships hold course), the same pilot.
+
+**The set.** NEW: **HELD18, seeds 17701 to 17760 of hard-traffic (60 scenarios, 180 flights), flown ONCE** after the change and its gate rows are sabotaged, committed unread, read once. (The seed check: no file uses 17701 to 17760 as seeds; the numbers appear only in tools/ship/input-sets.json, a gate-input hash record, and as an unrelated id in brain/rig-results/head-to-head58.json.) DEV (seeds 1 to 30) once, the new arm and its reference, as a sanity run, not a result. The one amendment allowed before HELD18 is read: if DEV shows the change degenerate (`edgeFires` is 0, or the new arm flies exactly as its reference on every DEV seed), it is amended and written here. ALSO REPORTED FROM DEV: how many goals lie inside the band (a goal there would make the new trigger fire on the way in; the planner's field treats the band as a wall, so none is expected).
+
+**Two verdicts, each on REACHED, paired, the exact one-sided sign test at p at most 0.05 either way.**
+* **Q1 (the replication):** least-edge against least, word for word as FOLLOW-UP 13: LEAST-EDGE BEATS LEAST / LEAST BEATS LEAST-EDGE / NO DIFFERENCE SHOWN.
+* **Q2 (the change):** plan against least-edge: PLAN BEATS LEAST-EDGE / LEAST-EDGE BEATS PLAN / NO DIFFERENCE SHOWN.
+Reported: exits, collisions by kind, timeouts, fires / turns / stuck / edgeFires, and the designated arm's losses under the audit's classes (brain/subAvoidLossAudit.mjs, if it reads the new arm; else said).
+
+**Predictions (scored held or missed, moving nothing).**
+* **P1**: Q1 replicates (LEAST-EDGE BEATS LEAST). 45 percent.
+* **P2**: the designated arm's exits are at most half its reference's (or both 0). 55 percent.
+* **P3**: the designated arm reaches at least as many as its reference. 65 percent.
+* **P4**: Q2 is NO DIFFERENCE SHOWN (the class is about 3 flights in 60, too few for the bar). 65 percent.
+* **P5**: the designated arm's collisions are at most its reference's plus 2 (turning away from the edge sooner can turn into a ship). 60 percent.
+
+**What a result would not say.** The band is the plan's own 20 m, not swept; one set of 60; the world is HELD5's (ships hold course), not the aquarium's.
+
+### DEV NOTE TO FOLLOW-UP 18 [SERIES B] (2026-11-30; made BEFORE HELD18 was flown; DEV is not a result and nothing registered above is changed)
+**Built:** `avoidHeadingArc`'s `planEdge`, the `any+predict+edge+avoid-arc-edge-least-edge-plan` arm, `PLAN_ARMS`, `HELD18` and the record's `edgeFires`; FOLLOW-UPS 8 to 13's arms untouched (their goldens unchanged). Gated in `brain/subAvoidNav-selfcheck.mjs` section 9 (8 mutants, every one red; Z3, a ship fire counted as edge-only, went 0 red first and got a row) and `tools/ship/subPlanEdgeStudy-selfcheck.mjs` (9 mutants, every one red), flown by `tools/ship/subPlanEdgeCmd.mjs`.
+**DEV sanity run (seeds 1 to 30, the new arm and its reference; `brain/rig-results/sub-plan-edge/dev.json`):** NOT degenerate -- 10,656 edge-only fires, and the flights differ from the reference's -- so no amendment. No goal lies inside the band (none on HELD18 either). The reference reproduces FOLLOW-UP 13's DEV counts exactly (26,837 fires, 10,222 stuck, 29 of 30 reached). Read for sanity, not tuned on: the new arm reached 25 of 30 (4 timeouts, 1 berg, no exit), the reference 29 (1 exit).
+**Nothing was tuned.** HELD18 (17701 to 17760) is flown once, all three arms, in four parts to `brain/rig-results/sub-plan-edge/held.{0,1,2,3}.json`, committed unread, then read once.
+
+## RESULT OF FOLLOW-UP 18 (2026-11-30; `brain/rig-results/sub-plan-edge/held.{0,1,2,3}.json`, HELD18 = seeds 17701 to 17760, 180 flights, committed unread at `0735dae8f`, read ONCE): **Q1 LEAST-EDGE BEATS LEAST (FOLLOW-UP 13 REPLICATES); Q2 NO DIFFERENCE SHOWN**
+
+| arm | reached | exits | collided (with ships) | timeouts | fires | turns | stuck | edge-only fires |
+|---|---|---|---|---|---|---|---|---|
+| `avoid-arc-edge-least` (FOLLOW-UP 12's) | 42 / 60 | 15 | 3 (0) | 0 | 38,121 | 25,409 | 12,712 | 0 |
+| `avoid-arc-edge-least-edge` (FOLLOW-UP 13's, Q2's reference) | **51 / 60** | 5 | 4 (1) | 0 | 47,832 | 25,847 | 21,985 | 0 |
+| `avoid-arc-edge-least-edge-plan` (designated) | 49 / 60 | **2** | 3 (0) | **6** | 80,604 | 48,266 | 32,338 | 28,554 |
+
+**The verdicts (registered).** **Q1:** least-edge reached where least did not on 9 seeds and never the reverse -- p = 0.0020: **LEAST-EDGE BEATS LEAST.** FOLLOW-UP 13's result (9 to 2, p 0.033 on HELD13) replicates on a fresh set, more strongly. **Q2:** the plan arm reached where least-edge did not on 3 seeds, the reverse on 5 -- p 0.86 and 0.36: **NO DIFFERENCE SHOWN.**
+**Predictions.** **P1 held** (Q1 replicated, put at 45 percent). **P2 held** (2 exits, at most half of 5). **P3 MISSED** (49 against 51). **P4 held** (Q2 NO DIFFERENCE SHOWN). **P5 held** (3 collisions against 4).
+**What it says.** Pricing the edge into the stuck fallback is now a twice-shown gain (55 and 51 of 60 against 48 and 42): it is the turn-away rule to build on. Firing the rule when the plan's own arc leaves the band does what it was aimed at -- exits fall from 5 to 2 -- but the rule then fires for the edge 28,554 times and turns away from the plan's route near the sides, and 6 flights run out of time instead (none of the reference's did). The exits it saves are spent as timeouts, the same kind of one-term trade FOLLOW-UPS 10 to 12 kept making. Not tuned on, and not looked at flight by flight here: the loss audit (`brain/subAvoidLossAudit.mjs`) does not read the new arm, so where the 6 timeouts were is unread.
+**What it would not say.** One set; the band the plan's own 20 m; HELD5's world, not the aquarium's.
+
+## FOLLOW-UP 19 [SERIES B]: THE AQUARIUM'S COURIERS TURN AWAY (backlog `aquarium-courier-arc-edge`; Keith, 2026-11-30: "all of it" / "go"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 13's least-edge turn-away rule has now beaten the arm before it twice (HELD13 55 of 60, HELD18 51 of 60). It lives in `brain/subAvoidNav.mjs` only, flown in HELD5's open-sea world. The Sub Aquarium's couriers (`brain/subTankNav.mjs` `createNavigator`, used by `render/subAquariumSim.mjs`) fly the plan's heading straight (`H.hardTarget`) with no turn-away rule. In the tank a contact is COUNTED, not fatal (`hits`, a new contact after 1 s clear), and a sub outside the tank is steered back to the middle.
+
+**One change.** The navigator gains an option `turnAway` (OFF by default, so every existing tank golden stays). When it is on, every tick the sub is inside the tank, the plan's heading is passed through `avoidHeadingArc` with FOLLOW-UP 13's options exactly (`edge`, `least`, `leastEdge`; not FOLLOW-UP 18's `planEdge`), from the sub's own heading. Three things are new, and nothing else:
+* the region whose 20 m band the candidates keep off is the TANK (0..500 x 0..300), not `N.REGION`;
+* obstacles are placed by the tank's own motion (`sceneAt`: ships fold back at their lane ends), not `H.posAt`;
+* the other subs (when the fleet is avoided) count as SHIPS, each extrapolated along its velocity.
+`subAvoidNav.mjs`'s `conflictArc`, `minClearArc` and `avoidHeadingArc` get `region` and `at` options for this. Their defaults are today's values, so FOLLOW-UPS 8 to 18's arms are not changed (their goldens stay). The depth rule is the plan's (an obstacle whose keel the sub passes beneath, at the shallower of its depth and the goal's, is skipped). The snapshot gains `fires`, `turns` and `stuck`.
+
+**What is flown.** `tools/ship/tankNavRun.mjs`'s `flyCourier` exactly (one PD-autopilot sub from (100, 150) at 25 m, nominal hull, navigator seed 5, 600 tank-seconds, arm any+predict, no fleet), twice per sea: turnAway OFF (the reference) and ON (designated). Paired by sea.
+
+**The set.** NEW: **HELD19, tank seas 19001 to 19060 (60 seas, 120 flights), flown ONCE** after the change and its gate rows are sabotaged, committed unread, read once. (The seed check: tank seas so far are 1 to 12 (FOLLOW-UP 4), 1201 to 1230 (the fleet study) and the courier tasks' 175001 and up. The numbers 19001 to 19060 appear elsewhere only as seeds of other generators, e.g. `brain/PLAIN_THIRD_AUDIT_WIP.md`, and in `tools/ship/input-sets.json`, a gate-input hash record.) DEV: seas 1 to 12 (FOLLOW-UP 4's, already flown), both arms, as a sanity run, not a result. The one amendment allowed before HELD19 is read: if DEV shows the change degenerate (no fire at all, or the ON flight equal to the OFF flight in every DEV sea), it is amended and written here.
+
+**The verdict, on CONTACTS (`hits`), paired by sea, the exact one-sided sign test at p at most 0.05 either way.** A win is a sea where ON has fewer contacts than OFF; a loss, more; a tie is not counted. **TURN-AWAY CUTS CONTACTS / TURN-AWAY ADDS CONTACTS / NO DIFFERENCE SHOWN.**
+**The guard, on ARRIVALS:** ON's total arrivals at least 0.9 times OFF's. (Turning away costs distance; a rule that halves the deliveries to save a bump is not wanted.)
+Reported: arrivals, contacts, seas with a contact, seas with an arrival, travel, fires / turns / stuck, lost vessels.
+
+**The default.** The aquarium's couriers turn away by default ONLY if the verdict reads TURN-AWAY CUTS CONTACTS AND the guard holds. Otherwise the option stays in code, OFF, and the backlog says why. (The same rule as the captains: a default moves on a registered win, never on a choice.)
+
+**Predictions (scored held or missed, moving nothing).**
+* **R1**: TURN-AWAY CUTS CONTACTS. 45 percent. (Contacts are about 0.9 a sea on FOLLOW-UP 4's seas, so many seas tie at 0 or 1.)
+* **R2**: the guard holds. 70 percent.
+* **R3**: ON's total contacts are at most two thirds of OFF's. 45 percent.
+* **R4**: no vessel is lost in either arm. 85 percent.
+
+**What a result would not say.** One courier, no fleet (the fleet path is gated, not measured); one start; the PD autopilot only; 600 s; the tank's seas, not the open sea's.
+
+### DEV NOTE TO FOLLOW-UP 19 [SERIES B] (2026-11-30; made BEFORE HELD19 was flown; DEV is not a result and nothing registered above is changed)
+**Built:**
+* `subAvoidNav.mjs`: `conflictArc`, `minClearArc` and `avoidHeadingArc` take `region` and `at`. Their defaults are the open sea's, and FOLLOW-UPS 8 to 18's goldens are unchanged.
+* `subTankNav.mjs`: `createNavigator`'s `turnAway` (off by default), with `TANK_REGION`, `asShips` and `turnAt`. The snapshot gains `turnAway`, `fires`, `turns` and `stuck`.
+* `tankNavRun.mjs`: `flyCourier`'s `turnAway`.
+* The study `tools/ship/tankTurnAwayStudy.mjs` and its command `tankTurnAwayCmd.mjs`.
+
+**Gated:**
+* `subAvoidNav-selfcheck` section 10: 10 mutants, every one red.
+* `subTankNav-selfcheck` section 7: 21 mutants, every one red. K2 and K4, the band's two mutants, went 0 red first: every case sat mid-tank. Two by-the-wall rows were found by a search of placements.
+* `tankTurnAwayStudy-selfcheck`: 14 mutants, every one red.
+
+**DEV sanity run** (tank seas 1 to 12, off and on; `brain/rig-results/tank-turn-away/dev.json`): NOT degenerate. ON fired 19,497 times (14,260 turns, 5,237 stuck) and its flights differ from OFF's, so there is no amendment. OFF reproduces FOLLOW-UP 4's any+predict totals exactly (66 arrivals, 11 contacts). Read for sanity, not tuned on: ON had 64 arrivals and 10 contacts; no vessel was lost in either arm.
+
+**Found while gating, not this round's:** `tools/ship/subAquariumPage-selfcheck.mjs` has one standing red (the depth view's islands to the floor: `floorLand` 0). It is red the same at the commit before this round's code, and no register names it. It is written into the backlog, neither fixed nor registered here.
+
+**Nothing was tuned.** HELD19 (19001 to 19060) is flown once, off and on, in four parts to `brain/rig-results/tank-turn-away/held.{0,1,2,3}.json`, committed unread, then read once.
+
+## RESULT OF FOLLOW-UP 19 (2026-11-30; `brain/rig-results/tank-turn-away/held.{0,1,2,3}.json`, HELD19 = tank seas 19001 to 19060, 120 flights, committed unread at `00deb845a`, read ONCE): **TURN-AWAY CUTS CONTACTS; THE GUARD HOLDS; THE DEFAULT MOVES TO ON**
+
+| arm | arrivals | seas with an arrival | contacts | seas with a contact | travel | fires | turns | stuck | lost |
+|---|---|---|---|---|---|---|---|---|---|
+| turnAway OFF (the reference) | 326 | 60 / 60 | 72 | 40 | 104.4 km | 0 | 0 | 0 | 0 |
+| turnAway ON (designated) | 309 | 60 / 60 | **58** | 38 | 104.5 km | 90,908 | 56,922 | 33,986 | 0 |
+
+**The verdict (registered).** ON had fewer contacts than OFF in 17 seas and more in 7, with 36 ties. p = 0.032 (the reverse 0.989): **TURN-AWAY CUTS CONTACTS.** **The guard:** ON's 309 arrivals are 0.948 of OFF's 326, at least 0.9: **HOLDS.** So by the registered rule **the aquarium's couriers turn away by default.**
+**Predictions.** **R1 held** (put at 45 percent). **R2 held**. **R3 MISSED** (58 is 0.81 of 72, not two thirds). **R4 held** (no vessel lost).
+**What it says.** FOLLOW-UP 13's rule, carried into the tank, cuts a courier's contacts by about a fifth (72 to 58), on the third set it has been flown on and the first outside the open sea. It costs about 5 percent of the deliveries (17 arrivals in 60 seas of 600 s): the turn-away takes the sub off the plan's shortest route, and the distance sailed is the same. The rule fires on about 8 percent of the ticks. This was not tuned on and not looked at sea by sea here.
+**What it would not say.** One courier, no fleet (the fleet path is gated, not measured); one start; the PD autopilot only; 600 s. A contact is counted, not a loss, so "fewer contacts" is the whole of the gain. The 7 seas where ON did worse are unread.

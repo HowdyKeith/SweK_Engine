@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- WebGLEngine/gl-timer-check.html -- UNNUMBERED (the version is chosen at ship time)
+
+  IS THE WEBGL2 TIMER RIGHT ON THIS CARD? (Keith, 2026-12-01: the Intel UHD 620's WebGL2 timer read 326 ms of fog inside a 121 ms frame.) One pass whose cost is KNOWN
+  -- a full-screen quad whose fragment shader loops ?n times -- timed four ways, one way a load (two TIME_ELAPSED queries cannot run at once):
+    ?mode=raw    its own EXT_disjoint_timer_query_webgl2 query around the draw, nothing else on the page
+    ?mode=auto   render/gpuTimerAuto.js, the pass named with __gpuTimerAuto.time("pass", ...) -- as the lights pages are timed
+    ?mode=cpu    no query, and NOTHING DRAWN BETWEEN SAMPLES: every 10th frame the card's queue is emptied by a 1-pixel readPixels (a real wait: gl.finish() did not
+                 empty it under ANGLE on Direct3D 11, 2026-12-01 -- the stopwatch then read about 5 queued passes), then the draw and a 1-pixel readPixels, by
+                 performance.now() (the GPU's time plus the driver's)
+    (each)       the frame interval, from requestAnimationFrame -- REPORTED ONLY: on the Intel UHD 620 the frame clock ran at 60 Hz while the card fell behind
+  A right timer reads about what the CPU's stopwatch reads and grows with ?n as it does. window.__glTimerCheck reports
+  { ready, mode, n, size, frames, passMs, frameMs, cpuMs, samples, renderer, error }. Run by tools/glTimerCheck.mjs; held by tools/ship/glTimerCheck-selfcheck.mjs.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WebGL2 timer check</title><meta name="demo:desc" content="Is the WebGL2 GPU timer right on this card: one pass of known cost, timed by its own query, the auto timer and a CPU stopwatch">
+<script>if (new URLSearchParams(location.search).get("mode") === "auto") document.write('<script src="render/gpuTimerAuto.js"><\/script>');</script>
+<style>:root { color-scheme: dark; } html, body { margin: 0; height: 100%; background: #0b1a20; color: #d8eef3; font: 14px system-ui, sans-serif; } canvas { display: block; width: 100%; height: 100%; } #out { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 6px; white-space: pre; }</style>
+</head><body><canvas id="cv"></canvas><div id="out">starting</div>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search), MODE = ["raw", "auto", "cpu"].includes(Q.get("mode")) ? Q.get("mode") : "raw", N = Math.max(1, Math.min(1 << 16, Number(Q.get("n")) || 64));
+const SIZE = (Q.get("size") || "1920x1080").split("x").map(Number), cv = document.getElementById("cv"); cv.width = SIZE[0]; cv.height = SIZE[1];
+const state = window.__glTimerCheck = { ready: false, mode: MODE, n: N, size: SIZE, frames: 0, passMs: null, frameMs: null, cpuMs: null, samples: 0, renderer: null, error: null };
+try {
+    const gl = cv.getContext("webgl2", { antialias: false, preserveDrawingBuffer: false }); if (!gl) throw new Error("no WebGL2");
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info"); state.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }"));
+    // the known work: n steps of a small hash a pixel, its result kept (so no compiler drops the loop)
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision highp float; uniform int n; out vec4 o; void main(){ vec2 p = gl_FragCoord.xy; float a = 0.0; for (int i = 0; i < n; i++) { a = fract(sin(dot(p + a, vec2(12.9898, 78.233))) * 43758.5453); } o = vec4(a, a * 0.5, 0.2, 1.0); }"));
+    gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const uN = gl.getUniformLocation(prog, "n"), vao = gl.createVertexArray(), px = new Uint8Array(4);
+    const draw = () => { gl.viewport(0, 0, SIZE[0], SIZE[1]); gl.useProgram(prog); gl.uniform1i(uN, N); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const ext = MODE === "raw" ? gl.getExtension("EXT_disjoint_timer_query_webgl2") : null; if (MODE === "raw" && !ext) state.error = "this browser has no EXT_disjoint_timer_query_webgl2";
+    const pending = [], pass = [], cpu = []; let last = null; const gaps = [];
+    const sum = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+    function frame(t) {
+        if (last !== null && state.frames > 5) gaps.push(t - last); last = t;
+        if (MODE === "raw" && ext) {
+            for (let i = pending.length - 1; i >= 0; i--) { const q = pending[i]; if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) { if (!gl.getParameter(ext.GPU_DISJOINT_EXT) && state.frames > 5) pass.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(q); pending.splice(i, 1); } }
+            if (pending.length < 4) { const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); draw(); gl.endQuery(ext.TIME_ELAPSED_EXT); pending.push(q); } else draw();
+        } else if (MODE === "auto") {
+            window.__gpuTimerAuto.time("pass", draw);
+            const L = window.__gpuTimerAuto.lastLabels; if (state.frames > 5 && L && Number.isFinite(L.pass)) pass.push(L.pass);
+        } else if (MODE === "cpu") {
+            if (state.frames % 10 === 0 && state.frames > 5) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); cpu.push(performance.now() - t0); }
+            else if (state.frames < 5) draw();   // a few frames drawn at the start (the first draw compiles), then only the timed ones
+        } else draw();
+        state.frames++; state.passMs = pass.length ? sum(pass) : null; state.cpuMs = cpu.length ? sum(cpu) : null; state.frameMs = gaps.length ? sum(gaps) : null; state.samples = MODE === "cpu" ? cpu.length : pass.length;
+        if (state.frames > 3) state.ready = true;
+        document.getElementById("out").textContent = `${MODE}, n ${N}: pass ${state.passMs?.toFixed(2) ?? "-"} ms, cpu ${state.cpuMs?.toFixed(2) ?? "-"} ms, frame ${state.frameMs?.toFixed(1) ?? "-"} ms (${state.samples} samples)${state.error ? "\n" + state.error : ""}`;
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+} catch (e) { state.error = String(e.message || e); document.getElementById("out").textContent = state.error; }
+</script>
+</body></html>

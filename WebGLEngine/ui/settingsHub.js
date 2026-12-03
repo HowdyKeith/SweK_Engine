@@ -836,17 +836,21 @@ export function buildSettingsSchema(ctx) {    const gfx = (key, label, hint) => 
               get: () => ctx.flags?.get("voxelengine.comfyuiAutoStart") !== "0",
               set: (v) => ctx.flags?.set("voxelengine.comfyuiAutoStart", v ? "1" : "0") },
             { id: "llmDialect", label: "Local LLM backend", type: "select",
-              hint: "Ollama = native /api/*. LlamaStash = OpenAI-compatible /v1/* (also LM Studio / raw llama-server). Both default to :11434 — only the protocol changes.",
-              options: ["ollama", "llamastash"],
+              hint: "Ollama = native /api/*. LlamaStash = OpenAI-compatible /v1/* (also LM Studio / raw llama-server); both on your address (:11434 by default). openset-llm = opensetlabs/openset-llm, OpenAI-compatible on :8080, its own model.",
+              options: ["ollama", "llamastash", "openset-llm"],
               get: () => {
                   const o = (typeof window !== "undefined") ? window._ollama : null;
-                  const d = o?.getDialect?.() ?? (ctx.flags?.get("voxelengine.llmDialect") || "ollama");
-                  return d === "openai" ? "llamastash" : "ollama";
+                  if (o?.getBackend) return o.getBackend();
+                  const saved = ctx.flags?.get("voxelengine.llmBackend");
+                  if (saved === "openset-llm") return saved;
+                  return (ctx.flags?.get("voxelengine.llmDialect") || "ollama") === "openai" ? "llamastash" : "ollama";
               },
               set: (v) => {
-                  const d = v === "llamastash" ? "openai" : "ollama";
                   const o = (typeof window !== "undefined") ? window._ollama : null;
-                  if (o?.setDialect) o.setDialect(d); else ctx.flags?.set("voxelengine.llmDialect", d);
+                  if (o?.useBackend) { o.useBackend(v); return; }
+                  ctx.flags?.set("voxelengine.llmDialect", v === "ollama" ? "ollama" : "openai");
+                  ctx.flags?.set("voxelengine.llmBackend", v);
+                  if (v === "openset-llm") ctx.flags?.set("voxelengine.ollamaUrl", "http://127.0.0.1:8080");
               } },
             { id: "updates", type: "custom", label: "Tool & model updates",
               render: (box) => {

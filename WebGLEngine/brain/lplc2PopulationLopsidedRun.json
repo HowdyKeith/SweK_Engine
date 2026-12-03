@@ -1,0 +1,133 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 70",
+ "from": [
+  "brain/lplc2PopulationGeometryRun.json",
+  "brain/lplc2PopulationTerritoryRun.json",
+  "brain/flyLatticeCalibration48Run.json"
+ ],
+ "field": 46.90208812145708,
+ "rule": {
+  "radiusRule": 1.4142135623730951,
+  "moves": 2,
+  "fly": 46.3,
+  "near": 5
+ },
+ "counted": 87,
+ "variants": [
+  {
+   "name": "per-arm",
+   "arms": {
+    "+x": {
+     "layer": 1,
+     "offset": 12.278809883903723,
+     "radius": 13.79161472263995
+    },
+    "-x": {
+     "layer": 2,
+     "offset": 8.517146124312287,
+     "radius": 15.870697039751155
+    },
+    "+y": {
+     "layer": 3,
+     "offset": 6.744727573229562,
+     "radius": 14.262990347197295
+    },
+    "-y": {
+     "layer": 4,
+     "offset": 6.315165063774339,
+     "radius": 16.798947732796666
+    }
+   },
+   "peaks": [
+    {
+     "rv": 0.01,
+     "k": 112,
+     "tPeak": -0.021300523027613427,
+     "theta": 50.29748557274534,
+     "height": 956921664263.0145,
+     "inMotion": true
+    },
+    {
+     "rv": 0.02,
+     "k": 201,
+     "tPeak": -0.04660104605522686,
+     "theta": 46.45559188914704,
+     "height": 1500559307081.7336,
+     "inMotion": true
+    },
+    {
+     "rv": 0.04,
+     "k": 376,
+     "tPeak": -0.10020209211045372,
+     "theta": 43.52310252062435,
+     "height": 1764121116969.8262,
+     "inMotion": true
+    },
+    {
+     "rv": 0.08,
+     "k": 726,
+     "tPeak": -0.20740418422090745,
+     "theta": 42.185276941499865,
+     "height": 1654871427432.576,
+     "inMotion": true
+    }
+   ]
+  },
+  {
+   "name": "pair-averaged",
+   "arms": {
+    "+x": {
+     "offset": 10.397978004108005,
+     "radius": 14.831155881195553
+    },
+    "-x": {
+     "offset": 10.397978004108005,
+     "radius": 14.831155881195553
+    },
+    "+y": {
+     "offset": 6.529946318501951,
+     "radius": 15.53096903999698
+    },
+    "-y": {
+     "offset": 6.529946318501951,
+     "radius": 15.53096903999698
+    }
+   },
+   "peaks": [
+    {
+     "rv": 0.01,
+     "k": 112,
+     "tPeak": -0.021300523027613427,
+     "theta": 50.29748557274534,
+     "height": 1027158276964.1443,
+     "inMotion": true
+    },
+    {
+     "rv": 0.02,
+     "k": 201,
+     "tPeak": -0.04660104605522686,
+     "theta": 46.45559188914704,
+     "height": 1619589689898.656,
+     "inMotion": true
+    },
+    {
+     "rv": 0.04,
+     "k": 372,
+     "tPeak": -0.10420209211045373,
+     "theta": 42.00054102162694,
+     "height": 1922831295457.4614,
+     "inMotion": true
+    },
+    {
+     "rv": 0.08,
+     "k": 714,
+     "tPeak": -0.21940418422090735,
+     "theta": 40.066124205107194,
+     "height": 1808945862841.994,
+     "inMotion": true
+    }
+   ]
+  }
+ ]
+}

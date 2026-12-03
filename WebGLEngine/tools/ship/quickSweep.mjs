@@ -426,7 +426,14 @@ export const RECORD_HANDOVERS = Object.freeze([
         decidedBy: "Keith",
         evidence: "Keith's answer \"Hand over to 142c0d\" to the record-owner question on 2026-11-22. boxId() reads linux-x64-4c-16gb-142c0d at v4933 (the round's first verdict printed 'the record belongs to " +
                   "linux-x64-4c-16gb-46f962 and this box is linux-x64-4c-16gb-142c0d'); the shared record named 46f962, captured 2026-11-20T18:27:08Z. The untracked sweep-timings.local.json and its ledger are deleted at the handover, " +
-                  "as at v4818, v4838, v4850, v4877, v4880, v4897, v4912, v4913 and v4932; the tracked per-box record stays. 46f962 held the record from v4932 to v4933." }),
+                  "as at v4818, v4838, v4850, v4877, v4880, v4897, v4912, v4913 and v4932; the tracked per-box record stays. 46f962 held the record from v4932 to v4933." }),    // v4937 -- TO 46f962 AGAIN: the container restarted on 2026-12-02 onto the 2.30GHz host, and the publish merge of five branches brought 78 gates no shared record
+    // had read (recordDrift's sweep timings and closings); their alone readings would have gone to sweep-timings.local.json, which the rig's clone does not read.
+    Object.freeze({ at: "v4937", from: "linux-x64-4c-16gb-142c0d", to: "linux-x64-4c-16gb-46f962",
+        decidedBy: "Keith",
+        evidence: "Keith's answer \"Hand it over\" to the record-owner question on 2026-12-02. boxId() reads linux-x64-4c-16gb-46f962 (Xeon @ 2.30GHz) after the container restart of " +
+                  "2026-12-02 (the merge's quick sweep printed 'the record belongs to linux-x64-4c-16gb-142c0d and this box is linux-x64-4c-16gb-46f962'); the shared record named 142c0d, captured " +
+                  "2026-11-30T14:32:53Z. The untracked sweep-timings.local.json is deleted at the handover, as at v4818 and every row since; the tracked per-box record stays. 142c0d held the " +
+                  "record from v4933 to v4937." }),
 ]);
 
 /** The box that may write a record whose `host` reads `host`, after following every handover. */
@@ -541,11 +548,21 @@ export const MIN_CROSSINGS_TO_EVICT = 2;
  * a few sweeps while still calling itself corroboration. Pure and exported so the reset is driven on a
  * fixture: the first draft kept it inside the writer, where the only sabotage that mattered went 0 red.
  */
+// *** UNNUMBERED (2026-11-28) -- A GATE KILLED AT THE CAP ALONE IS EVICTED ON THAT READING, BECAUSE IT IS NOT THE
+// READING THIS RULE WAS WRITTEN FOR. *** The two-crossings rule protects a gate near the line from one hour's
+// drift, measured above at up to 1.36x. A gate the cap killed ALONE (its serial run timed out) read at least
+// capMs / budgetMs -- 6.7x at today's 20 s cap -- with nothing else running, which no drift explains. Left on
+// probation it was run again at the next verify and killed again: the rig's second clone-verify of v4936 (an
+// 8 GB 8-core Windows box choosing gates by the sandbox's record) failed on deviceReach-selfcheck exactly so, at
+// 20,746 ms and then 21,267 ms, each time "nothing timed out alone under the cap". So such a reading takes the
+// count straight to MIN_CROSSINGS_TO_EVICT. A LOADED kill, and an alone reading that finished over the line,
+// count one as before.
 export function countCrossings(prior, rows, budgetMs) {
     const out = { ...(prior || {}) };
     for (const r of rows) {
         const ms = r.serialMs ?? r.parallelMs;
-        if (ms > budgetMs) out[r.gate] = (out[r.gate] || 0) + 1;
+        const killedAlone = r.serialMs != null && r.serialTimedOut === true;
+        if (ms > budgetMs) out[r.gate] = killedAlone ? Math.max(MIN_CROSSINGS_TO_EVICT, (out[r.gate] || 0) + 1) : (out[r.gate] || 0) + 1;
         else delete out[r.gate];
     }
     return out;

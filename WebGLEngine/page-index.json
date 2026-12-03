@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 511,
+ "count": 514,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1449,6 +1449,13 @@
    "f": "gizmo-demo.html",
    "t": "gizmos",
    "d": "",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "gl-timer-check.html",
+   "t": "WebGL2 timer check",
+   "d": "Is the WebGL2 GPU timer right on this card: one pass of known cost, timed by its own query, the auto timer and a CPU stopwatch",
    "g": "recentnew",
    "p": 0
   },
@@ -1876,12 +1883,19 @@
    "f": "lights-demo.html",
    "t": "many lights",
    "d": "",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
    "f": "lights-gpu.html",
    "t": "many lights (WebGPU)",
+   "d": "",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "lights-three.html",
+   "t": "many lights (three.js)",
    "d": "",
    "g": "recentnew",
    "p": 0
@@ -3010,7 +3024,7 @@
    "f": "splat-gpu.html",
    "t": "Splats on the GPU",
    "d": "",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
@@ -3109,6 +3123,13 @@
    "t": "SweK &middot; Sub Tournament",
    "d": "Every submarine side against every other, from both seats, on the same geometries: the hand doctrine, the tuned and search-ping champions, two self-play leagues, each with the autopilot or the fruit fly network. A Bradley-Terry rating, a head-to-head matrix, the seat's measured worth, and a replay of any duel.",
    "g": "flightsim",
+   "p": 0
+  },
+  {
+   "f": "sub-vs-ship3d.html",
+   "t": "Sub vs Ship 3D",
+   "d": "A submarine against a surface ship, replayed in 3D over the physics sea: torpedoes one way, depth charges the other. Pick the ship's class, its helm and a seed.",
+   "g": "recentnew",
    "p": 0
   },
   {

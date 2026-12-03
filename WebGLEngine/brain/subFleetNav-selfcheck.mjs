@@ -1,4 +1,5 @@
 // WebGLEngine/brain/subFleetNav-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): M1 the refusal not listing MAIN_FLEET 1 | M2 MAIN_FLEET renamed 1.
 //
 // Run: node brain/subFleetNav-selfcheck.mjs      (about 30 s)
 //
@@ -129,6 +130,11 @@ console.log("\n5. THE FLEET");
     ok("!! the reference arm counts no no-route plans (it has none to count) and its plans are the tank navigator's", !!rr && rr.noRoutePlans === 0 && rr.plans >= 4);
     const gold = F.FLEET_ARMS.map((arm) => { const rs = [1, 2, 3].map((sd) => F.flyFleet(pilot, sd, 4, arm, { seconds: 60 })); return ["subContacts", "seaHits", "arrivals", "plans", "noRoutePlans", "lost"].map((k) => rs.reduce((a, x) => a + x[k], 0)).concat([Math.round(rs.reduce((a, x) => a + x.travel, 0))]); });
     ok("!! GOLDEN (a regression snapshot of this module's own runs on three seas at N = 4 for 60 s, not a hand derivation; a change detector): per arm the summed sub contacts, sea hits, arrivals, plans, no-route plans, lost and travel (m)", same(gold, [[0, 2, 1, 241, 0, 0, 2049], [0, 2, 0, 240, 31, 0, 2034]]), JSON.stringify(gold));
+}
+{   // 2026-11-30 (definitionGates): MAIN_FLEET by name
+    let msg = ""; try { F.flyFleet(null, 1, 4, "no-such-arm"); } catch (e) { msg = e.message; }
+    ok("MAIN_FLEET is main's shipped avoidance arm, \"main-fleet\": outside FLEET_ARMS, and named among the arms flyFleet accepts when it refuses an unknown one",
+        F.MAIN_FLEET === "main-fleet" && !F.FLEET_ARMS.includes(F.MAIN_FLEET) && msg.includes(F.MAIN_FLEET) && msg.includes("no-such-arm"), msg);
 }
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

@@ -1,0 +1,160 @@
+{
+ "q1": {
+  "ace": {
+   "verdict": "L BETTER",
+   "wins": 11,
+   "losses": 78,
+   "ties": 391,
+   "n": 89,
+   "p": 1.367383267102241e-13,
+   "median": -36
+  },
+  "perfect": {
+   "verdict": "L BETTER",
+   "wins": 4,
+   "losses": 27,
+   "ties": 449,
+   "n": 31,
+   "p": 0.0000339532271027565,
+   "median": -18
+  }
+ },
+ "q2": {
+  "ace": {
+   "verdict": "NO DIFFERENCE SHOWN",
+   "wins": 45,
+   "losses": 53,
+   "ties": 382,
+   "n": 98,
+   "p": 0.47969249956748705,
+   "median": -18
+  },
+  "perfect": {
+   "verdict": "NO DIFFERENCE SHOWN",
+   "wins": 17,
+   "losses": 17,
+   "ties": 446,
+   "n": 34,
+   "p": 1,
+   "median": 0
+  }
+ },
+ "a1": "HURTS",
+ "a2": "NOT SHOWN",
+ "bottom": "AGAINST STRONG GUNNERS: CAP 12 HURTS; CAP 20 NOT SHOWN",
+ "layer": {
+  "ace": {
+   "verdict": "NO DIFFERENCE SHOWN",
+   "wins": 72,
+   "losses": 59,
+   "ties": 349,
+   "n": 131,
+   "p": 0.29440615652351343,
+   "median": 18
+  },
+  "perfect": {
+   "verdict": "NO DIFFERENCE SHOWN",
+   "wins": 27,
+   "losses": 32,
+   "ties": 421,
+   "n": 59,
+   "p": 0.6029232012571504,
+   "median": -18
+  }
+ },
+ "totals": {
+  "ace D": {
+   "n": 480,
+   "meanR": 6.7125,
+   "withR": 65,
+   "struck": 534,
+   "approachStruck": 336,
+   "combatStruck": 198,
+   "approachShot": 1663,
+   "arrived": 1841,
+   "shipDead": 0
+  },
+  "ace L": {
+   "n": 480,
+   "meanR": 8.366666666666667,
+   "withR": 84,
+   "struck": 42,
+   "approachStruck": 13,
+   "combatStruck": 29,
+   "approachShot": 2439,
+   "arrived": 1388,
+   "shipDead": 0
+  },
+  "ace L12": {
+   "n": 480,
+   "meanR": 3.4916666666666667,
+   "withR": 14,
+   "struck": 16,
+   "approachStruck": 9,
+   "combatStruck": 7,
+   "approachShot": 3632,
+   "arrived": 199,
+   "shipDead": 0
+  },
+  "ace L20": {
+   "n": 480,
+   "meanR": 9.041666666666666,
+   "withR": 78,
+   "struck": 37,
+   "approachStruck": 13,
+   "combatStruck": 24,
+   "approachShot": 2712,
+   "arrived": 1115,
+   "shipDead": 0
+  },
+  "perfect D": {
+   "n": 480,
+   "meanR": 3.075,
+   "withR": 35,
+   "struck": 467,
+   "approachStruck": 315,
+   "combatStruck": 152,
+   "approachShot": 2242,
+   "arrived": 1283,
+   "shipDead": 0
+  },
+  "perfect L": {
+   "n": 480,
+   "meanR": 2.2333333333333334,
+   "withR": 29,
+   "struck": 20,
+   "approachStruck": 8,
+   "combatStruck": 12,
+   "approachShot": 3100,
+   "arrived": 732,
+   "shipDead": 0
+  },
+  "perfect L12": {
+   "n": 480,
+   "meanR": 1.525,
+   "withR": 6,
+   "struck": 9,
+   "approachStruck": 6,
+   "combatStruck": 3,
+   "approachShot": 3794,
+   "arrived": 40,
+   "shipDead": 0
+  },
+  "perfect L20": {
+   "n": 480,
+   "meanR": 2.533333333333333,
+   "withR": 23,
+   "struck": 18,
+   "approachStruck": 9,
+   "combatStruck": 9,
+   "approachShot": 3344,
+   "arrived": 487,
+   "shipDead": 0
+  }
+ },
+ "checks": {
+  "sameScenarios": true,
+  "allEnd": true
+ },
+ "notWeighed": false
+}

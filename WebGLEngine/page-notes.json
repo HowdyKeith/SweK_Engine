@@ -371,6 +371,23 @@
   "brain/SUB_EVADE_SPLIT_WIP.md": "the submarine duel's split read of the evade series: its registration and its DEV and HELD results (brain/subEvadeSplitDev.json, brain/subEvadeSplitHeld.json); nothing to run",
   "brain/SUB_EVADE_TOP_WIP.md": "the submarine duel's top read of the evade series: its registration and its DEV and HELD results (brain/subEvadeTopDev.json, brain/subEvadeTopHeld.json); nothing to run",
   "brain/SUB_EVADE_TRACK_WIP.md": "the submarine duel's track read of the evade series: its registration and its DEV and HELD results (brain/subEvadeTrackDev.json, brain/subEvadeTrackHeld.json); nothing to run",
-  "brain/SUB_LEAGUE_WIP.md": "the submarine duel's tournament runner and replicated league (item 7 of section E): its registration and its results (brain/subLeagueRuns/); nothing to run"
+  "brain/SUB_LEAGUE_WIP.md": "the submarine duel's tournament runner and replicated league (item 7 of section E): its registration and its results (brain/subLeagueRuns/); nothing to run",
+  "brain/FLY_AUDIT_LIFE_UNIT_WIP.md": "the life-unit audit's registration (the earlier fly verdicts re-read with the life as the unit: which survive?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_CORRECTION_TRACKS_WIP.md": "the correction-tracks round's registration (why the corrected tally helps in the 26-type scene and not the plain one) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_COURSE_LIFT_WIP.md": "the course-lift round's registration (do the course-chosen flies gain least from the richer scene?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_GAIN_FRESH_PAIR_WIP.md": "the fresh-pair round's registration (is the corrected tally's gain there on a fresh pair of life sets?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_GAIN_MANY_LIVES_WIP.md": "the many-lives round's registration (the corrected tally's gain on two sets of 1,200 lives) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_GAIN_WHICH_LIVES_WIP.md": "the which-lives round's registration (on which lives does the corrected tally gain?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_LIFE_SETS_EXCHANGEABLE_WIP.md": "the exchangeable-sets round's registration (do the fly rounds' life sets differ by where their seeds start?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_LIFE_SETS_FRESH_WIP.md": "the fresh-sets round's registration (do fresh life sets' own homes vary more than sampling allows?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_LIFE_SETS_WIP.md": "the life-sets round's registration (how often an arm comparison turns round between two sets of lives, and the two-sets rule) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_LIFE_UNIT_MEAN_WIP.md": "the life-unit mean round's registration (do the few-hundredths gains hold on the mean with the life as the unit?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_LIVES_CARRY_WIP.md": "the lives-carry round's registration (how much of a comparison is the lives and how much the flies) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_TALLY_CORRECT_WIP.md": "the tally-correct round's registration (can the fly's tally learn from its compass's corrections?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_TALLY_SHARE_WIP.md": "the tally-share round's registration (does the fly's own tally keep a fixed share of the perfect tally's home?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_TALLY_TRAINED_WIP.md": "the tally-trained round's registration (a fly trained with the corrected tally in the loop) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_TALLY_WIDE_WIP.md": "the tally-wide round's registration (the corrected tally past the grid's edge: does a larger g help more?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/HANDOFF_SERIES_B_NAV.md": "a hand-off: the submarine-navigation realism rounds (series B), where they stand on 2026-12-01 and the next suggested rounds; nothing for a reader to run",
+  "brain/subShipCoTrain-NOTES.md": "the sub-and-ship co-trainings: what each came back with, notes moved out of the study files; nothing for a reader to run"
  }
 }

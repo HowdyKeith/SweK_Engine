@@ -66,6 +66,28 @@ export function submit(io, q, spec, key) {
     const p = publish(io, q, `job ${spec.id}`);
     return p.ok ? { ok: true, why: "", spec: signed } : { ok: false, why: p.why };
 }
+/**
+ * 2026-11-30 -- REPLACES A JOB THIS PEER'S KEY CANNOT VERIFY with `spec`, signed under the key, under the same id (rig-h64 to rig-h82 were signed under a key
+ * no peer holds any more, so no peer runs them). Refused when the existing job DOES verify (a good job is never overwritten), when there is no job of that id
+ * to replace, when the id has a result, when another peer holds a fresh claim on it, and without a key. The spec comes from the caller (the command builds
+ * it from the tracked plan file), never from the unverified file, which is what a signature is for. Any attempts counted against the old job are dropped.
+ */
+export function replace(io, q, spec, key, now) {
+    if (!key) return { ok: false, why: "no signing key" };
+    const body = (({ sig, ...r }) => r)(spec), bad = P.validateJob(body);
+    if (bad.length) return { ok: false, why: bad[0] };
+    sync(io, q);
+    const f = path.join(q.dir, "jobs", spec.id + ".json"), old = readJson(io, f);
+    if (!old.ok) return { ok: false, why: "no job with this id to replace" };
+    if (P.verify(old.value, key)) return { ok: false, why: "the job verifies under this key: kept" };
+    if (io.fs.existsSync(path.join(q.dir, "results", spec.id))) return { ok: false, why: "a result with this id exists" };
+    const c = readJson(io, path.join(q.dir, "claims", spec.id + ".json"));
+    if (c.ok && P.claimFresh(c.value, now)) return { ok: false, why: "claimed by " + c.value.peer };
+    io.fs.writeFileSync(f, J({ ...body, sig: P.sign(body, key) }));
+    const at = path.join(q.dir, "attempts", spec.id + ".json"); if (io.fs.existsSync(at)) io.fs.rmSync(at);
+    const p = publish(io, q, `job ${spec.id} re-signed`);
+    return p.ok ? { ok: true, why: "" } : { ok: false, why: p.why };
+}
 /** Asks the peers to stop wanting a job (a request: a run that has begun is not killed by it). */
 export function cancel(io, q, id, by, now) {
     sync(io, q);
@@ -109,8 +131,10 @@ export function finish(io, q, id, peer, outcome, now) {
     io.fs.writeFileSync(path.join(dir, "done.json"), J({ id, peer: peer.name, status: outcome.status, exit: outcome.exit, seconds: outcome.seconds, files: (outcome.files || []).map((f) => f.to).filter((t) => !skipped.includes(t)), skipped, finished: new Date(now).toISOString(), note: String(outcome.note || "").slice(0, 200) }));
     const c = path.join(q.dir, "claims", id + ".json");
     if (io.fs.existsSync(c)) io.fs.rmSync(c);
+    // 2026-11-30: the saved state goes only with an ok result -- a failed result keeps what the runs saved, so the data can still be taken (rig-h84's was
+    // recovered from the queue's history after an "ok" with no data deleted it).
     const st = path.join(q.dir, "state", id);
-    if (io.fs.existsSync(st)) io.fs.rmSync(st, { recursive: true, force: true });
+    if (outcome.status === "ok" && io.fs.existsSync(st)) io.fs.rmSync(st, { recursive: true, force: true });
     return publish(io, q, `result ${id}: ${outcome.status}`);
 }
 /** A failed run: counts the attempt, releases the claim so a peer (this one after RETRY_S) tries again from the saved state; at MAX_ATTEMPTS it becomes the result (status failed). { ok, final, n, why }. */

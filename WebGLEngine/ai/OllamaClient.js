@@ -44,6 +44,8 @@ const DEFAULT_NUM_PREDICT = 32;     // ~1-2 sentences
 // Round 160 — narrative hint order matters: earlier wins. gemma3:4b
 // is a fast non-thinking model and is preferred over qwen3 (which is
 // a thinking model that needs much longer timeouts).
+import { planBackend, currentBackendId, requestModel, backendById } from "./llmBackends.js";   // 2026-11-29 -- named backends (openset-llm)
+
 export const TASK_RECOMMENDATION_HINTS = {
     obj:       ["c3d", "code", "cad", "3d", "coder", "deepseek-coder", "starcoder"],
     narrative: ["gemma", "llama", "mistral", "phi", "nemo", "qwen"],
@@ -109,7 +111,24 @@ export class OllamaClient {
         let restoredDialect = null;
         try { restoredDialect = localStorage.getItem("voxelengine.llmDialect"); } catch {}
         this.dialect = opts.dialect ?? restoredDialect ?? "ollama";
+        // 2026-11-29 -- a named backend with a fixed model (openset-llm serves one model under one name); restored with the dialect and address above.
+        let restoredBackend = null;
+        try { restoredBackend = localStorage.getItem("voxelengine.llmBackend"); } catch {}
+        const rb = backendById(opts.backend ?? restoredBackend);
+        this.backendModel = rb && rb.dialect === this.dialect ? rb.model : null;
     }
+
+    // 2026-11-29 -- switch to a named backend (ai/llmBackends.js: "ollama" | "llamastash" | "openset-llm"): its dialect, its address (or the user's own, kept),
+    // and its fixed model name if it has one. Persisted. Returns the backend id, or false for an unknown one.
+    useBackend(id) {
+        let plan; try { plan = planBackend(id, { baseUrl: this.baseUrl }); } catch { return false; }
+        this.setDialect(plan.dialect);
+        if (plan.baseUrl !== this.baseUrl) this.setBaseUrl(plan.baseUrl);
+        this.backendModel = plan.backendModel;
+        try { localStorage.setItem("voxelengine.llmBackend", id); } catch {}
+        return id;
+    }
+    getBackend() { return currentBackendId({ dialect: this.dialect, backendModel: this.backendModel }); }
 
     // v919 — switch protocol dialect ("ollama" | "openai"). Persisted; resets
     // the probe so the next call re-checks against the new endpoint shape.
@@ -117,6 +136,8 @@ export class OllamaClient {
         if (d !== "ollama" && d !== "openai") return false;
         this.dialect = d;
         try { localStorage.setItem("voxelengine.llmDialect", d); } catch {}
+        // 2026-11-29 -- a fixed-model backend speaks only its own dialect: leaving that dialect leaves the backend (useBackend is the way to change both)
+        if (this.backendModel && d !== "openai") { this.backendModel = null; try { localStorage.removeItem("voxelengine.llmBackend"); } catch {} }
         this.available = null;
         return true;
     }
@@ -162,7 +183,7 @@ export class OllamaClient {
             const messages = [];
             if (opts.system) messages.push({ role: "system", content: opts.system });
             messages.push({ role: "user", content: prompt });
-            const body = { model: opts.model || this.model, messages, stream: true };
+            const body = { model: requestModel(this.backendModel, opts.model, this.model), messages, stream: true };
             if (Number.isFinite(opts.temperature)) body.temperature = opts.temperature;
             resetIdle();
             const res = await fetch(`${this.baseUrl}/v1/chat/completions`, {

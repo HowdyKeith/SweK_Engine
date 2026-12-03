@@ -204,10 +204,14 @@ const DEG = 180 / Math.PI;
     ok(!/const dur=1\.05,\s*peak=14/.test(code), "and so are the constant flight time and constant apex");
     ok(/const GUN_V=/.test(code), "a muzzle velocity exists, which is the knob a gun actually has");
 
-    // *** THE THREE LINES THAT KEPT THIS PAGE BLACK SINCE IT WAS WRITTEN. ***
-    ok(!/Object\.assign\(sbox\([^)]*\),\s*\{\s*position:/.test(code),
+    // *** THE THREE LINES THAT KEPT THIS PAGE BLACK SINCE IT WAS WRITTEN. *** mkBridge moved with the hulls to render/shipHulls3d.mjs (2026-11-28), so it is held there, and the page to
+    // importing it; found at the merge that brought the hulls' move and this gate together. Sabotaged (byte-safe runner, 2026-12-02): M3 isle1 placed by copy 1 red,
+    // M4 the page defining mkBridge again 1 red.
+    const hulls = codeOnly(read("render/shipHulls3d.mjs"));
+    ok(/import \{ createShipModels \} from "\/render\/shipHulls3d\.mjs"/.test(quoted) && !/function mkBridge/.test(code) && /function mkBridge/.test(hulls), "the page's hulls, mkBridge among them, are render/shipHulls3d.mjs's");
+    ok(!/Object\.assign\(sbox\([^)]*\),\s*\{\s*position:/.test(code + hulls),
         "mkBridge no longer Object.assigns onto Object3D.position, which three.js has made read-only since r15x");
-    ok(/isle1\.position\.set\(/.test(code) && /isle3\.position\.set\(/.test(code),
+    ok(/isle1\.position\.set\(/.test(hulls) && /isle3\.position\.set\(/.test(hulls),
         "it uses .position.set() like every other mesh in the file");
 
     // The cannon's own numbers, with the page's own constants: the two roots must be tactically different.

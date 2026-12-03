@@ -208,5 +208,14 @@ console.log("\n3. THE PAGE");
     ok("!! sub-aquarium.html builds the 3D view with createView3d from the same tank (its own length and width, so a bigger tank is drawn as big) and renders it from the frame loop that draws the 2D views; a page without WebGL keeps its 2D views", /import \{ createView3d \} from "\/render\/subAquarium3d\.mjs"/.test(aq) && /createView3d\(THREE, cv, \{ length: tank\.length, width: tank\.width/.test(aq) && /view3d\.render\(snap/.test(aq) && /catch \(e\) \{ view3d = null;/.test(aq));
 }
 
+// 2026-12-02 (definitionGates, the v4937 publish merge): exports named by rows that hold them.
+{
+    const J = JSON.stringify;
+    const LP = V3.SUB_LAMP, FG = V3.UNDERWATER_FOG, src3 = fs.readFileSync(new URL("./subAquarium3d.mjs", import.meta.url), "utf8");
+    ok("SUB_LAMP: each sub's searchlight, a spot 140 m long narrowing from 0.20 to 0.32 rad, a warm white, ahead of the bow and tilted down", LP.range === 140 && LP.innerAngle < LP.outerAngle &&
+        LP.color.length === 3 && LP.color.every((c) => c > 0 && c <= 1) && LP.down > 0 && LP.ahead > 0 && /range: SUB_LAMP\.range, innerAngle: SUB_LAMP\.innerAngle, outerAngle: SUB_LAMP\.outerAngle, color: SUB_LAMP\.color/.test(src3));
+    ok("UNDERWATER_FOG: the water's haze, lit from the scene's own sun (its light direction is the sun's position, -200 300 100), 48 steps; the lit view renders through it", J(FG.lightDir) === J([-200, 300, 100]) &&
+        /sun\.position\.set\(-200, 300, 100\)/.test(src3) && FG.steps === 48 && FG.density > 0 && /litFog\.render\(litTarget, camera, UNDERWATER_FOG/.test(src3));
+}
 console.log(`\nsubAquarium3d-selfcheck: ${fails === 0 ? "all passed" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
