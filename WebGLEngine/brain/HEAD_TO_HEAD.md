@@ -2725,6 +2725,47 @@ First **a change to the tank**: `render/subAquariumSim.mjs` gets an optional per
 ### 7. What this does NOT say
 It does not say a network that ties `c02` on a schedule it was not trained on is a better pilot, or that the navigator's windows are a harder or an easier task (they are another signal). The five schedules are five points, not the space of failures a compass can have, and the tank has no other heading disturbance to fly (flood, sink and surface have no heading score). The conditions share the ids, so they are not independent draws. The networks are three groups of four that share a recipe; the correlations are over twelve points. It covers price 0.02 on the dark run alone and 160 s, and says nothing about H64 to H71.
 
+## Round H72, RESULT (2026-12-03): THE NETWORKS DO NOT CARRY TO LONG DARK WINDOWS -- AT 28 AND 32 S OF DARK THEY LOSE 74 AND 67 RUNS (c02 NONE) AND AT 80/20/32 ALL TWELVE ARE BEHIND c02; SHORT DARKS AND THE NAVIGATOR LEAVE THEM WHERE D1 DOES, AND BEHIND THE NAVIGATOR n72_26011 BEATS c02
+Flown on a peer, not in the sandbox: peer job `rig-h72` on Galaxina (Intel i5-8365U, 8 workers), pinned to commit 355929c46. The six conditions, 16 arms, ids 92200-92399, 160 s, dark run only, took 1,102 s in one run (no interruption). Read once with `node tools/ship/headToHead72Cmd.mjs fly --from-json brain/rig-results/head-to-head72.json`; the data was committed at `a9d61f38e` before that read. **One deviation from the discipline:** the peer job's own log prints the round's BOTTOM LINE, and it was seen while the result folder was inspected, before the import. The read above is the first run of the round's reader on the files, and nothing was changed after the log was seen. **All 14 checks pass**, the control's bit-identity with the series' `"dropout"` flight included.
+
+**The verdict, as printed (8 parts; parts E and H abridged here, in full in the reader's output):** NETWORKS NOT BEHIND C02: D1 3, D2 5, D3 3, D4 3, D5 0, N1 2 (OF 12); BEST OF THE TWELVE: D1 s02_26011, D2 s02_26011, D3 s02_26011, D4 n72_26011, D5 s02_26014, N1 n72_26011; RANK CORRELATION OF THE TWELVE WITH THEIR D1 RANKING: D2 0.60, D3 0.66, D4 0.71, D5 0.63, N1 0.72; MEAN MARGIN OVER C02 OF THE TWELVE: D1 -0.0203, D2 -0.0323, D3 -0.0146, D4 -0.0164, D5 -0.0476, N1 -0.0167; LOST SUBS: (17 in D1, 74 in D2, 2 in D3, 10 in D4, 67 in D5, 1 in N1, of 2,400 runs each; by network in the reader's output); MEAN POWER OF THE TWELVE (KW): D1 5.19, D2 6.66, D3 4.54, D4 4.76, D5 5.61, N1 4.34; C02 MINUS THE AUTOPILOT: BEATS in all six; NETWORKS WHOSE READING AGAINST C02 CHANGES FROM D1: 13 changes (below).
+
+**The numbers** (dark-only priced score at 0.02, paired by id against `c02`, 200 ids).
+- **D1, the control:** three ties (`s02_26011` -0.0022, `t02_26031` -0.0070, `n72_26011` -0.0134), nine behind. `s02_26011` reads as in the earlier rounds.
+- **D2 (40 / 10 / 28, 70 percent dark):** five ties, but the mean margin falls to -0.0323. The ties come with larger standard errors, not better flying. Lost runs: `t02_26033` 26, `s02_26012` 14, `s02_26013` 14, `n72_26012` 9, four others 1 to 4. `c02` lost none.
+- **D3 (8 s dark) and D4 (8 s dark, twice as often):** close to D1 (margins -0.0146 and -0.0164; 2 and 10 lost runs).
+- **D5 (80 / 20 / 32, a 32 s dark):** **all twelve are behind `c02`** (margins -0.0206 to -0.1221; mean -0.0476). Lost runs: `t02_26033` 24, `s02_26013` 15, `s02_26012` 11, five others 2 to 4.
+- **N1 (the navigator on D1):** **`n72_26011` BEATS `c02`** (+0.0078, se 0.0033; better 101, worse 99), the round's only BEATS. `s02_26011` ties; the other ten are behind. Lost runs fall to 1 in 2,400, and power to 4.34 kW.
+- **`c02` lost no run in any condition** (1,200 runs), and it BEATS the autopilot in all six.
+- The 13 changes from D1: toward IS BEHIND, `s02_26011` at D5; `t02_26031` at D3, D4, D5 and N1; `n72_26011` at D2 and D5. Toward TIES: `s02_26014`, `t02_26032` and `n72_26013` at D2; `n72_26014` at D3 and D4. Toward BEATS: `n72_26011` at N1.
+
+**What this shows.**
+- **The searched networks are fitted to the length of the dark they trained on.** Runs lost track the dark window: 2 and 10 at 8 s, 17 at 16 s (the trained schedule), 74 at 28 s, 67 at 32 s. `c02`'s four numbers lose none at any length.
+- **At a long dark the networks fall behind `c02` together.** At D5 none of the twelve holds, and the best D1 network (`s02_26011`) changes from TIES to IS BEHIND.
+- **Shorter darks and the navigator do not hurt them.** Margins at D3, D4 and N1 are a little closer to zero than at D1, and under the navigator one network beats `c02`. Behind the navigator the pilot is handed an estimated heading through the dark.
+- **The ranking is only partly kept** (correlations 0.60 to 0.72): which network is best depends on the condition (`s02_26011` for D1-D3, `n72_26011` for D4 and N1, `s02_26014` for D5).
+- **This qualifies every tie with `c02` in the series:** each was measured on the trained schedule, and a 28 s or 32 s dark turns the 0.02-priced tie into runs lost.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: D1 within 1 to 3 (80; it is 3), D4 within 2 of D1 (part of a 60).
+  - Part B: best at D1 `s02_26011` (50), best at D2 `s02_26011` (40).
+  - Part C: N1 above 0.7 (70), D4 above 0.7 (65).
+  - Part D: more negative at D2 (60), closer to zero at N1 (60).
+  - Part E: a network loses runs outside D1 it did not lose in D1 (35).
+  - Part F: power higher at D2 (55).
+  - Part G: `c02` BEATS the autopilot in all six (70).
+  - The control agrees with the earlier reading of `s02_26011` (80).
+- **Missed:**
+  - Part A: D2 lower than D1 (55; it is higher, 5); D3 higher (55; equal); D5 within 2 of D1 (60; it is 0, three below); N1 at least D1's (60; 2).
+  - Part B: best at N1 `s02_26011` (40; it is `n72_26011`).
+  - Part C: D2, D3 and D5 above 0.7 (65, 60, 65; 0.60, 0.66, 0.63).
+  - Part G: at N1 `c02` does not BEAT the autopilot (50; it beats it).
+  - Part H: NONE (25; 13 changes).
+  - A container restart (20; the peer ran it in one go).
+
+**What this does NOT say.** It does not say the networks are worse pilots than `c02` in general: on short darks and behind the navigator they hold, and one beats it. Five schedules are five points, the conditions share the ids, and the twelve are three groups of four that share a recipe. It covers price 0.02 on the dark run alone and 160 s, and says nothing about the other unread peer results (H68, H71, H73, H74, H76-H82).
+
 ## Round H73, REGISTERED (2026-11-23, before anything is built or flown; every round through H63 is read; H64 to H72 are registered, H64 to H70 built, not flown): WEIGHT NOISE -- HOW FAST DOES A SEARCHED PILOT DEGRADE WHEN ITS WEIGHTS ARE PERTURBED, AGAINST `c02`'S FOUR NUMBERS PERTURBED THE SAME WAY
 ### 1. Why
 A (1+1)-ES that keeps a child "when at least the parent's" can end on a sharp optimum (a weight vector whose train value falls off a cliff in some direction) or a flat one, and the series has no measure of which. The twelve networks tie `c02` at best, and a pilot that only ties on a sharp optimum is fragile, one that ties on a flat optimum is not; it is also the plain deployment question (a weight is a float that can be quantised, mistyped or drift). **Nothing has perturbed a stored network.** This round **runs no search**: it perturbs the 1800-iteration champions by multiplicative Gaussian noise of four sizes, flies them on one audit, and does the same to `c02`'s four numbers.
