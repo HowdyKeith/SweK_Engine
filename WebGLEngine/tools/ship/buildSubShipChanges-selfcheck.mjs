@@ -16,6 +16,11 @@ console.log("buildSubShipChanges-selfcheck -- the game's what-changed note\n");
 console.log("1. THE RULE");
 ok("!! CREDITED IN ITS FIGHT, OR THE STUDY'S OWN CREDIT WITH NO FIGHT NAMED; NOT WHEN THE FIGHT IS NOT CREDITED OR THE READING IS MISSING",
     B.creditedIn({ A: { credited: true }, B: { credited: false } }, "A") && !B.creditedIn({ A: { credited: true }, B: { credited: false } }, "B") && B.creditedIn({ credited: true }, null) && !B.creditedIn({ credited: false }, null) && !B.creditedIn(null, "A") && !B.creditedIn({ credited: true }, "A"));
+{   // (2026-12-03) rival changes of one study: the credited one shown; both credited, only the larger lead's; neither, none
+    const R = (a, ma, b, mb) => ({ A: { credited: a, pooled: { mean: ma } }, B: { credited: b, pooled: { mean: mb } } }), gA = { fight: "A", over: "B" }, gB = { fight: "B", over: "A" }, shown = (r) => [B.shownIn(r, gA), B.shownIn(r, gB)].join();
+    ok("!! RIVAL CHANGES: one credited, that one shown; both credited, only the larger lead's; neither, none; with no rival, credit alone decides",
+        shown(R(true, 0.2, false, 0.5)) === "true,false" && shown(R(false, 0.2, true, 0.1)) === "false,true" && shown(R(true, 0.3, true, 0.2)) === "true,false" && shown(R(true, 0.1, true, 0.4)) === "false,true" && shown(R(false, 0, false, 0)) === "false,false" && B.shownIn(R(true, 0.1, true, 0.4), { fight: "A" }), JSON.stringify([shown(R(true, 0.3, true, 0.2)), shown(R(true, 0.1, true, 0.4))]));
+}
 console.log("2. THE FILE");
 {
     const built = await B.build(), file = JSON.parse(fs.readFileSync(B.OUT, "utf8"));
