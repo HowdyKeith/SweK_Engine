@@ -7,6 +7,12 @@
 //   H75's stored checkpoints; defaults and flight counts)   3 CHAMPION / ARMS / AUDIT   4 STATS (the eight-part verdict in every branch, each part read at its own price)   5 CHECKS (sixteen rows, each broken once)   6 REPORT   7 SOURCE   8 GOLDEN LINES.
 // NOT CHECKED, said plainly: that 1800 more iterations change anything (the round's run); the real continuations and audit; the command file (smoke-run by hand: a 4-iteration search of H75's loop continued to 8 for each seed in 3 s, two real iterations past H75's stored state at 1800 for seed 26014,
 //   and a flight of the thirteen arms on 2 ids at 20 s through `fly` and `fly --from-json`).
+// SABOTAGE LOG (serial mutation pass of tools/ship/headToHead87.mjs, one mutant per code line and operator, each applied in place, the gate run, the file restored and compared byte for byte): 246 mutants; 211 red on the first pass; 35 survived. Section 9 was added for eleven of them
+//   (a continuation saved at exactly 1800; champion at a non-checkpoint and with one seed twice; a climb of exactly 0.01; lowestRun's tie; the one-sided wip fingerprint, law0 and scripted-value tolerances; a power of exactly 200 W; the event seen on one id only; a search with one seed twice),
+//   each rerun and now red. Final: 246 mutants, 222 red, 24 EQUIVALENT and declared: L60-o7 (the checkpoint clause of champion's refusal, implied by the later clause that every record has the checkpoint); L68-o12 (every -> some over a list of exactly one law, forced by the length check);
+//   L85-o8 (the key of the scripted lost run, which penObjective ignores); L107-o3 (<= -> < at a float tie |x| = 2 se exactly, which no audit reaches); L158-o2 and L192-o12 (the disjointness of the audit range, masked by `au.range.from > 106399`); L171-o2 and L173-o2 (< -> <= at a float tie
+//   of exactly 1e-6 or 1e-12); L178-o15 (the continuation row's catch, unreachable once the SEARCHES row holds); L182-o6, L182-o12 and L182-o15 (the champion row's test, true by construction of champion()); L169-o16, L173-o16, L176-o16, L177-o16, L178-o16, L181-o16, L183-o16, L185-o16,
+//   L186-o16, L187-o16, L189-o16, L195-o16 and L196-o16 (a `!!` removed where the value is read only for its truth).
 "use strict";
 import fs from "node:fs";
 let fails = 0, finished = false;
@@ -232,5 +238,19 @@ const GOLD = [
     ok("!! LOST lists every arm but the autopilot, law0 included, by condition; a lost autopilot run is not listed", (() => { const x = mkAu(); x.dark.law0[0].bad = true; x.lit.autopilot[1].bad = true; x.lit.q04[2].bad = true; const l = X.bottomLines(x)[5]; return l.endsWith("the lost runs: law0 dark k0, q04 lit k2") && l.includes("law0 1, c02 0") && l.includes("(runs lost of 400)"); })());
 }
 
+sec("9. ROWS ADDED BY THE MUTATION PASS");
+{
+    const fake75 = { version: X32.STATE_VERSION, seed: 26013, group: "P32", iters: 1800, iter: 1800, weights: Array.from(WIP), best: -0.8, accepted: 10, lost: 0, draws: 7000, startTrain: -1.2, resumes: [], checkpoints: X32.CHECKPOINTS.map((iter, k) => ({ iter, weights: Array.from(WIP), trainScore: -0.8, heldScore: -0.9, accepted: 2 + k })), price: 0.32, trainSize: 72 };
+    const at1800 = { ...X.liftState(fake75, 26013), resumes: [1800] }, files = new Map([["s.json", J(at1800)]]), io = { existsSync: (f) => files.has(f), readFileSync: (f) => files.get(f) };
+    ok("!! loadState accepts a continuation saved at exactly 1800 (iteration 1800, resumes [1800]: at least 1800)", J(X.loadState(io, "s.json", { seed: 26013 })) === J(at1800));
+    const a = mkAu();
+    ok("!! champion names its rule for an iteration that is not a checkpoint (600) even with four good records, and refuses four records in which one seed appears twice and another is missing", /needs one search for each of the seeds/.test(thr(() => X.champion(a.search, 600))) && (() => { const b = mkAu(); b.search[2] = { ...b.search[0] }; return /needs one search for each of the seeds/.test(thr(() => X.champion(b.search, 3600))); })());
+    ok("!! a seed whose train value rises by EXACTLY 0.01 from 3000 to 3600 (-0.007 to 0.003) is not climbing (more than 0.01)", (() => { const b = mkAu(); b.search[3].checkpoints[5].trainScore = -0.007; b.search[3].checkpoints[6].trainScore = 0.003; return J(X.climbing(b)) === "[26011]"; })());
+    ok("!! lowestRun keeps the FIRST of a tie (all four 3600 networks at 5 kW: p32l_26011)", X.lowestRun(mkAu()).id === "p32l_26011");
+    const T = (f) => { const b = mkAu(); f(b); return X.checksOf(b).filter((q) => !q.ok).map((q) => q.name); };
+    ok("!! the two-sided tolerances: a wip LOWERED by 5e-9 in one weight is not the shipped one; a law0 LOWER than the autopilot by 1e-3 is red; a scripted lost-run value 0.05 BELOW the expected one is red at 0.02 and at 0.32", T((b) => { b.wip = WIP.map((v, i) => (i === 7 ? v - 5e-9 : v)); }).includes("C02, WIP AND Q04 ARE THE REGISTERED ONES") && J(T((b) => { b.dark.law0[1].score -= 1e-3; })) === '["ZERO LAW IS THE AUTOPILOT"]' && T((b) => { b.fixture.scripted.pen -= 0.05; }).length === 1 && T((b) => { b.fixture.scripted32.pen -= 0.05; }).length === 1);
+    ok("!! the boundaries that pass: a mean power of exactly 200 W is clean; the autopilot's dark and lit scores differing on ONE id only is enough for the event row", T((b) => { b.lit.c02[0].watts = 200; }).length === 0 && T((b) => { b.lit.autopilot = b.dark.autopilot.map((r, i) => ({ ...r, score: i === 0 ? r.score + 0.01 : r.score })); b.lit.law0 = b.lit.autopilot.map((r) => ({ ...r })); }).length === 0);
+    ok("!! four search records in which one seed appears twice and another is missing turn the SEARCHES row red", T((b) => { b.search[2] = { ...b.search[0] }; }).includes("4 SEARCHES, EACH SEED ONCE, EACH WITH SEVEN CHECKPOINTS OF 963 FINITE WEIGHTS"));
+}
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;
