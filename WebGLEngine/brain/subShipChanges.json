@@ -31,6 +31,11 @@
  },
  {
   "date": "2026-12-03",
+  "text": "A screened convoy with no sub picked: the hedgehog-screen sub raids it now -- trained against the hedgehog screen, it did better than the attacker on 64 seeds.",
+  "study": "tools/ship/takeSubShipHhSub2.mjs"
+ },
+ {
+  "date": "2026-12-03",
   "text": "Hard, as the sub: the hedgehog ship's mate now sails ahead.",
   "study": "tools/ship/takeSubShipMateStation.mjs"
  }

@@ -158,6 +158,19 @@ THE HEDGEHOG-SCREEN SUB (2026-12-03, `node brain/subShipCoTrain.mjs hhsub --iter
     attacker              -0.415 / 0.281 / 5 / 26
     convoy sub            -0.347 / 0.301 / 3 / 23
     screen raider         -1.220 / 0.063 / 1 / 43
-  Registered (tools/ship/takeSubShipHhSub.mjs) against the attacker on both screens: NOT CREDITED, z 1.97 against the 2 asked (freighters 14 against 6). The page keeps
-  the attacker.
+  Registered (tools/ship/takeSubShipHhSub.mjs) against the attacker on both screens: NOT CREDITED, z 1.97 against the 2 asked (freighters 14 against 6). Asked
+  again on 64 new seeds (tools/ship/takeSubShipHhSub2.mjs): CREDITED, z 3.58 (the hedgehog screen z 3.27, 13 against 6). The page's default sub against a screen is
+  now the hedgehog-screen sub ("hh-raider").
+
+THE HARD SUB (2026-12-03, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --out brain/subShipHardSub.json`, 3 min 16 s):
+  from the co3 sub, its score against the hard ship (the credited numbers with the K-gun) alone and with its mate AHEAD (the fight "pairAhead"), seeds 4001-4016;
+  fitness -0.179 to -0.145 in 60 steps (three improvements).
+  held out (4101-4148): score / sub sunk / ship sunk --       alone              with the mate ahead
+    hard sub                                                 0.000 / 0 / 0      -0.634 / 19 / 0
+    co3 sub                                                  0.000 / 0 / 0      -0.779 / 23 / 0
+    wary sub                                                 0.000 / 0 / 0      -0.731 / 22 / 0
+    attacker                                                -0.568 / 16 / 0     -1.242 / 45 / 1
+  Alone, every sub but the attacker keeps away and scores 0; against the pair the hard sub is sunk a little less. On exploration seeds 2301-2332 against the wary
+  sub (the page's sub when you play the ship on hard): -0.021, z -0.28 (alone z -1.00; with the mate z 0.04) -- NO BETTER. Not registered: a study would read
+  not credited, and nothing in the game would change. The wary sub stays.
 ```

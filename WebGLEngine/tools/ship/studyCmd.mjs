@@ -81,6 +81,7 @@ const TOOLS = {
     takeSubShipHhSub: () => import("./takeSubShipHhSub.mjs"),   // 2026-12-03: the hedgehog-screen sub against the attacker, on the page's two screens
     takeSubShipHhSub2: () => import("./takeSubShipHhSub2.mjs"),   // 2026-12-03: the hedgehog-screen sub asked again, on 64 new seeds
     takeSubShipMateStation: () => import("./takeSubShipMateStation.mjs"),   // 2026-12-03: where the hard ship's mate sails -- abeam or ahead, each against astern
+    takeSubShipPairStation: () => import("./takeSubShipPairStation.mjs"),   // 2026-12-03: where your mate starts in the pair mission -- abeam or ahead, each against astern
     takeSubShipRound6Ship: () => import("./takeSubShipRound6Ship.mjs"),   // 2026-12-02: the sixth co-training's last ship against the hard ship
     takeSubShipScreenRaid: () => import("./takeSubShipScreenRaid.mjs"),   // 2026-12-02: the attacker against the screen raider, against a two-corvette screen
     takeSubShipPoolShip: () => import("./takeSubShipPoolShip.mjs"),   // 2026-12-02: the pooled-ship study, registered: the ship that does not forget against the hard ship

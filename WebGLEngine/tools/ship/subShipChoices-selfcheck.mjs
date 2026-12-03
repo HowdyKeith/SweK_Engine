@@ -35,7 +35,8 @@ export const CHOICES = Object.freeze([
     ["as the ship, hard: the wary sub", "play=ship&diff=hard", (g) => g.sub === "wary", [["takeSubShipAttacker", "B", false], ["takeSubShipArmsRace5", "B", false]]],
     ["watching, no escort and no sub named: the trained sub, which is the third co-training's", "pause=1", (g) => g.sub === "trained" && g.trainedIs === "co3", [["takeSubShipArmsRace5", "A", true], ["takeSubShipArmsRace6", "B", false]]],
     ["watching, one escort and no sub named: the attacker", "escort=corvette", (g) => g.sub === "attacker", [["takeSubShipConvoyAttacker", null, true], ["takeSubShipConvoySub", null, false]]],
-    ["watching, a screen and no sub named: the attacker", "escort=screen", (g) => g.sub === "attacker", [["takeSubShipScreenRaid", null, true], ["takeSubShipConvoySub", null, false]]],
+    ["watching, a screen and no sub named: the hedgehog-screen sub", "escort=screen", (g) => g.sub === "hh-raider", [["takeSubShipScreenRaid", null, true], ["takeSubShipConvoySub", null, false], ["takeSubShipHhSub", null, false], ["takeSubShipHhSub2", null, true]]],
+    ["watching, the hedgehog screen and no sub named: the hedgehog-screen sub", "escort=screen-hh", (g) => g.sub === "hh-raider", [["takeSubShipHhSub2", null, true]]],
     ["the hedgehog helm picked by hand throws the K-gun", "helm=hedgehog&sub=plain", (g) => g.helm === "hedgehog" && g.numbers === '{"kgun":true}', [["takeSubShipKgun", "B", true]]],
     ["the hedgehog screen's corvettes throw the K-gun", "escort=screen-hh&sub=plain", (g) => g.escorts === '[["hedgehog","corvette",true,150,150],["hedgehog","corvette",true,-150,150]]', [["takeSubShipKgun", "B", true]]],
     ["the pair's mate is the default mate, not the trained one", "mission=huntHider", (g) => g.escorts === '[["hedgehog","corvette",true,-250,250]]' && g.mateNumbers === "default", [["takeSubShipMate", null, false], ["takeSubShipHider", null, true]]]]);

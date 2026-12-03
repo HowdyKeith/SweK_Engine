@@ -13,6 +13,10 @@
 // FORECAST, for the record: credited -- if the first study's lead holds, about z 2.8 (1.97 times the square root of 2); the hedgehog screen nearer 2.5, the hunters'
 //   screen about 1.3. (No new exploration: the exploration seeds' +0.166, z 1.30, and the first study's +0.319 are what is known.)
 // REGISTERED 2026-12-03, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipHhSub2-selfcheck.mjs.
+//
+// READ 2026-12-03 (tools/ship/takeSubShipHhSub2.reading.json): CREDITED. hh less attacker +0.323, z 3.58 (the hedgehog screen z 3.27, the freighter sunk 13 times
+//   against 6; the hunters' screen z 1.58, 13 against 7) -- as forecast, a little stronger. So sub-vs-ship3d.html's default sub against a screen (either) is the
+//   hedgehog-screen sub ("hh-raider"). The first study's reading (not credited, z 1.97 on 32 seeds) stands as read; the two were not pooled.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
