@@ -2995,6 +2995,45 @@ Part A: BEATS 90, TIES 8, IS BEHIND 2 (at 0.32 the autopilot's 3.8 kW costs 1.2,
 It does not say 0.32 is a price anyone should fly at or that a pilot that draws a few hundred watts is usable; it says nothing about prices between 0.16 and 0.32 or above 0.32. There is no stored law or network at 0.32, so Parts B and C read against comparators of lower prices: `q04` is the law of an eighth of it, and `p16` the network of half. Four seeds are four draws and a twin pairing across the same seed is not independent. It says nothing about H64 to H74.
 
 
+## Round H75, RESULT (2026-12-03): AT 0.32 THE DESCENT IN POWER GOES ON -- THE CHAMPION DRAWS 0.67 kW, A THIRD LESS THAN H61'S CHAMPION, BEATS c02, q04 AND H61'S CHAMPION AT 0.32, AND TIES H61'S AT 0.16
+Searched and flown on a peer, not in the sandbox: peer job `rig-h75` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The four seeds 26011-26014, 1800 iterations each, took 22,093 s with no resume, and the flight 114 s on ids 95200-95399, 160 s, dark and lit. The data was committed unread at `ecca19cc0` (the job log was not opened) and read once with `node tools/ship/headToHead75Cmd.mjs fly --from-json brain/rig-results/head-to-head75.json`. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE CHAMPION BEATS C02; THE CHAMPION BEATS THE LAW OF PRICE 0.04; THE CHAMPION BEATS H61'S CHAMPION; TWINS: 2 AHEAD, 0 BEHIND, 2 TIED; LOST SUBS IN THE P32 NETWORKS: p32_26012 1; NETWORKS NOT BEHIND C02: 4 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H61'S CHAMPION'S: YES; AT 0.16 THE CHAMPION TIES H61'S CHAMPION, AT 0.02 THE CHAMPION IS BEHIND C02.
+
+**The numbers** (penalised priced score at 0.32, paired by id, 200 ids). Every seed started at -1.2058 (`wip` at 0.32). The champion at every checkpoint is `p32_26014` (held-out 0.3837 at 1800, gap 0.0458), and it is also the best on the audit.
+- **The champion against:** `c02` +0.9223 (se 0.0265; better 199, worse 1), BETTER; `q04` +0.6087 (se 0.0243), BETTER; H61's champion `p16_26012` +0.0443 (se 0.0094; better 129, worse 71), BETTER.
+- **Twins (`p32_<seed>` minus `p16_<seed>` at 0.32):** 26011 +0.1132 and 26014 +0.0856 (BETTER), 26012 +0.0098 and 26013 -0.0205 (TIES).
+- **The audit at 0.32, in rank order:** **`p32_26014` 0.3611**, `p32_26012` 0.3265, `p32_26011` 0.3181, `p16_26012` 0.3168, `p16_26013` 0.3126, `p32_26013` 0.2921, `p16_26014` 0.2755, `p16_26011` 0.2049.
+- **The descent in power** (mean of dark and lit, kW): the 0.16 networks 1.03 to 1.47, the four new 0.67 to 0.92; the champion 0.67, 0.37 kW below H61's champion. Mean dark thrust falls to 0.01 to 0.04, and `p32_26013`'s is negative (-0.05). The lowest mean power of any audit run among the four is 0.324 kW (`p32_26011`).
+- **What it costs in score:** dark scores of 0.579 to 0.619, against the autopilot's 0.745 and the 0.16 networks' 0.651 to 0.681.
+- **Other prices (reported):** at 0.16 the champion ties H61's champion (-0.0141, se 0.0080) and beats `c02` and `q04`; at 0.02 every new network is behind its 0.16 twin and the champion is behind `c02` by 0.2087.
+- **Lost runs:** `p32_26012` loses one lit run; the other three none. (`s02_26011` loses two, `p16_26011` one.)
+- **The searches had not levelled off:** seeds 26011 and 26012 rose by 0.22 and 0.09 in held-out value between 900 and 1800 iterations, far more than at any price read before. Generalisation gaps at 1800 are 0.0261 to 0.0770.
+
+**What this shows.**
+- **Power keeps falling with price past 0.16.** Doubling the price buys a third less power (about 0.35 kW) for about 0.06 of dark score. At 0.32 that trade wins, and at 0.16 it is level with H61's pilot, so the descent has not reached a floor at 0.32.
+- **At this price every searched network is far ahead of both laws,** as at every price from 0.08 up.
+- **The held-out pick chose the best network on the audit.**
+- **1800 iterations may be short at 0.32:** from a start of -1.21 two seeds were still climbing steeply at the end, so the champion's margin over H61's may be a lower bound.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: BEATS (90).
+  - Part B: BEATS (85).
+  - Part C: BEATS (55).
+  - Part E: a network loses a run (55; `p32_26012`, one).
+  - Part F: 4 of 4 (67).
+  - Part G: YES (85).
+  - Part H at 0.16: TIES (40, level with IS BEHIND at 40).
+  - Part H at 0.02: IS BEHIND `c02` (92).
+  - The champion's power below 0.8 kW (70; 0.67).
+  - Its held-out value above `wip`'s start (95), and `wip`'s start below -0.5 (70; -1.2058).
+  - No container restart (a restart was 25).
+- **Missed:**
+  - Part D: 2 AHEAD (13), not the modal 4 (45); the other two tie.
+
+**What this does NOT say.** It is one draw of four seeds at one price, with a champion picked on 40 held-out ids. "No floor yet" rests on this price alone; a dearer price, or longer searches here, would be needed to find where power stops falling. H64-H67, H69 and H70 are queued and not yet flown.
+
 ## Round H76, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H55's and H61's results included; H64 to H75 are registered and built, not flown): A DIFFERENT SEED SET -- FOUR NEW SEEDS OF H55'S SEARCH AT PRICE 0.08, DOES THE THRIFTY PILOT REPLICATE?
 ### 1. Why
 H55's result (price 0.08, seeds 26011-26014) is the cleanest effect the single-price searches have given: all four networks draw under two kilowatts, every one beats its own 0.02 twin by 0.07 to 0.17 at 0.08 on a fresh audit, the champion beats `c02` by 0.085 and the law of 0.04 by 0.035, none loses a run. It is **four seeds, one champion picked by held-out value on 40 ids**, and every earlier "win" in this series that was drawn again (H32's tie, by H34 and H49) moved. H74 redraws the 0.02 baseline; **nothing has redrawn a thrifty search**. This round runs **four new seeds on H55's exact configuration** and flies them next to H55's four.
