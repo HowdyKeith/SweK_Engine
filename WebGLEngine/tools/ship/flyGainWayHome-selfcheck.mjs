@@ -10,13 +10,18 @@
 //   2  THE FLYING               a fly's homes are the many-lives round's flight to the bit; its distances and closest ticks an independent re-computation's; the tie the audit's
 //   3  THE ARITHMETIC           the two ways round, the halves, E100 and the bootstrap, each held to an independent re-computation
 //   4  THE RECORDS              made here, accounts planted: gain and cost early, gain only, neither, gain on one set only, cost on one set only; the broken sets refused
-//   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score
+//   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score; after it, three lives flown again
+//   6  THE VERDICT              the results file as committed unread at 07d28a83b: the hash, the checks, the reading to the line, the note, three lives flown again to the bit
 // SABOTAGE LOG (2026-12-03) -- byte-safe runner, this gate alone, rows red: W1 G8 on the next block 1 | W2 the tie on G8 too 2 | W3 a median tie goes LOW 2 | W4 one way round only 1 |
 //   W5 E100 the corrected less the own 3 | W6 E100 read at 1,050 2 | W7 the distance over the true distance at the start 1 | W8 the closest tick the last of equals 0 -- A FINDING, LEFT
 //   SAID: two distances are floats and are never equal on the gate's lives, so the first-of-equals rule is not exercised; the closest tick is described only, never tested |
 //   W9 the distances at 1,100, 1,200, 1,300 2 | W10 the interval one place in 1 | W11 AHEAD on one set enough 1 | W12 the seed moved 1 | W13 the measured flies classify themselves 1 |
 //   W14 the weights unchecked 1 | W15 the recheck's distances not compared 1 | W16 the closest ticks unchecked 1 | W17 the corrected tally at tau 250 4 | W18 the command's recheck on G8 1 |
 //   W19 a round life flown before the verdict 1 | W20 an expectation moved 1. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-03, after the reading, the same runner, this gate alone): V1 a distance in one record moved in the last place 1 (the hash; the means to 4 places do
+//   not move) | V2 AHEAD needs the interval above 0.02 1 | V3 the bootstrap seed moved 2 | V4 E100 read at 1,200 2 | V5 the note's word CANNOT 1 | V6 the note names another commit 1 |
+//   V7 the note hides G8's miss 1 | V8 the corrected tally at tau 250 5 | V9 the first re-flight on G8's lives 2 | V10 a fourth life flown after the marker 1. None went 0 red.
+//   Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -180,8 +185,38 @@ section(() => {
     const calls = callsOf(pre).filter((x) => !/^\(|lives = SETS/.test(x)), reads = [...pre.matchAll(/path\.join\(ENG, (C\.\w+)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN LIVES (and the audit's tie), READS NO SCORE OF THIS ROUND'S, and starts no process", parts.length === 2 && calls.length === 2 && calls.every((x) => /TWO/.test(x)) &&
         reads.length === 0 && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const post = callsOf(parts[1] || "");
+    ok("!! AFTER THE VERDICT'S MARKER THE GATE FLIES THREE LIVES OF THE ROUND'S AGAIN AND NO MORE: two of G7 and one of G8, and reads the one results file", parts.length === 2 && post.length === 2 &&
+        /C\.G7\.slice\(0, 2\)/.test(post[0]) && /C\.G8\.slice\(0, 1\)/.test(post[1]) && ((parts[1] || "").match(/path\.join\(ENG, C\.RESULTS\)/g) || []).length === 1, J(post));
 });
 
 // === THE VERDICT (brain/FLY_GAIN_WAY_HOME_WIP.md section 7): the only flights of the round's lives and reads of its scores are below this line
+console.log("\n6. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = C.fileOf(fs.readFileSync(path.join(ENG, C.RESULTS)));
+    ok("!! the round's file is the one committed unread and read once: 97 records", RF.sha256 === "3cfe6888d3dadfff3e47602d6436a44ef7af79e2e2a2d63113cbe57346038146" && RF.lines.length === 97, RF.sha256.slice(0, 16));
+    const R = C.reading(RF.lines, ALL, AF), LL = C.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["  G7: T1 the LOW half's E100 +0.1058 99% [+0.0587, +0.1648] AHEAD; T2 the HIGH half's E100 -0.0802 99% [-0.1199, -0.0491] BEHIND",
+        "      described: LOW gain +0.1513, E50 +0.0396, E100 +0.1058, E200 +0.2283, E100 over the gain 0.699, closest tick own 1197.2 corrected 1251.3",
+        "      described: HIGH gain -0.0670, E50 -0.0465, E100 -0.0802, E200 -0.0956, E100 over the gain 1.197, closest tick own 1294.5 corrected 1264.9",
+        "      described: mean gain +0.0422 (t 5.92, p 4.114e-9)",
+        "  G8: T1 the LOW half's E100 +0.0627 99% [+0.0161, +0.1124] AHEAD; T2 the HIGH half's E100 -0.0864 99% [-0.1710, -0.0418] BEHIND",
+        "      described: LOW gain +0.1288, E50 +0.0193, E100 +0.0627, E200 +0.1591, E100 over the gain 0.487, closest tick own 1199.0 corrected 1247.6",
+        "      described: HIGH gain -0.0745, E50 -0.0412, E100 -0.0864, E200 -0.1162, E100 over the gain 1.160, closest tick own 1297.3 corrected 1267.4",
+        "      described: mean gain +0.0271 (t 3.98, p 7.357e-5)",
+        "-> THE GAIN AND THE COST ARE BOTH MADE IN THE FIRST 100 TICKS HOME"];
+    ok("!! THE READING IS THE NOTE'S: T1 AHEAD and T2 BEHIND on G7 and G8 -- THE GAIN AND THE COST ARE BOTH MADE IN THE FIRST 100 TICKS HOME", J(LL.slice(1)) === J(want) && R.word === 0 && R.sets.length === 2 && R.sets.every((x) => x.c1 === 0 && x.c2 === 0),
+        J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_WAY_HOME_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the commit, the word, G8's missed expectation, the gap still widening at 1,200", /## 7\. The result/.test(note) && note.includes("sha256 3cfe6888d3dadfff3e47602d6436a44ef7af79e2e2a2d63113cbe57346038146") && /committed unread at 07d28a83b/.test(note) &&
+        /\*\*THE GAIN AND THE COST ARE BOTH MADE IN THE FIRST 100 TICKS HOME\.\*\*/.test(note) && /missed on G8, 0\.487\*\*/.test(note) && /further ahead than its whole final gain/.test(note) && /\*\*What it does not mean\*\*/.test(note));
+    const a = C.flyWay("HOMEP", 1, 1, F, C.G7.slice(0, 2), null), b = C.flyWay("H16BYC", 12, 2, F, C.G8.slice(0, 1));
+    const ra = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === 1 && r.set === 1), rb = RF.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12 && r.set === 2);
+    const keys = ["corr", "own", "corrD", "ownD", "corrClose", "ownClose"], cut = (r, n) => keys.map((k) => r[k].slice(0, n));
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of G7 and H16BYC draw 12's first of G8 are the committed homes, distances and closest ticks, both ways", J(keys.map((k) => a[k])) === J(cut(ra, 2)) && J(keys.map((k) => b[k])) === J(cut(rb, 1)) &&
+        a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash, J([a.corrD, ra.corrD.slice(0, 2), b.own, rb.own.slice(0, 1)]));
+});
+
 console.log(`\nflyGainWayHome-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

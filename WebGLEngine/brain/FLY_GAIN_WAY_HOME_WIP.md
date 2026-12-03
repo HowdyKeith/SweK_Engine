@@ -64,3 +64,35 @@ question (the sign of the aim, or how the fly steers on it). Nothing here is of 
 96 jobs (48 flies on two sets) plus the recheck, about 6 minutes each, about 2.5 hours on four cores.
 `node tools/ship/takeFlyGainWayHome.mjs run [--jobs N]` -> `brain/flyGainWayHomeRound.jsonl`, committed byte for byte
 before `node tools/ship/takeFlyGainWayHome.mjs read`. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-03, from `brain/flyGainWayHomeRound.jsonl` as committed unread at 07d28a83b)
+97 records, sha256 3cfe6888d3dadfff3e47602d6436a44ef7af79e2e2a2d63113cbe57346038146; one start, 338.7 minutes (three runs
+shared four cores), no restart. The checks hold: the audit's file as committed, 48 flies on both sets once each with their
+committed weights, every life's home, three distances and closest tick both ways, the tie lives the audit's homes to the bit,
+HOMEP draw 1 the same twice.
+
+**THE GAIN AND THE COST ARE BOTH MADE IN THE FIRST 100 TICKS HOME.**
+* **G7**: T1 the LOW half's E100 +0.1058 99% [+0.0587, +0.1648] AHEAD; T2 the HIGH half's E100 -0.0802 99% [-0.1199,
+  -0.0491] BEHIND. Mean gain +0.0422 (t 5.92).
+* **G8**: T1 +0.0627 99% [+0.0161, +0.1124] AHEAD; T2 -0.0864 99% [-0.1710, -0.0418] BEHIND. Mean gain +0.0271 (t 3.98).
+
+Described (LOW, then HIGH; G7 / G8):
+* LOW: gain +0.1513 / +0.1288; E50 +0.0396 / +0.0193; E100 +0.1058 / +0.0627; E200 +0.2283 / +0.1591; E100 over the gain
+  0.699 / 0.487; closest tick own 1197.2 / 1199.0, corrected 1251.3 / 1247.6.
+* HIGH: gain -0.0670 / -0.0745; E50 -0.0465 / -0.0412; E100 -0.0802 / -0.0864; E200 -0.0956 / -0.1162; E100 over the gain
+  1.197 / 1.160; closest tick own 1294.5 / 1297.3, corrected 1264.9 / 1267.4.
+
+**The expectations, against what came.** T1 AHEAD on both (90): came. T2 BEHIND on both (75): came. The first word (70):
+came. **The LOW half's E100 at least half its gain on both sets (75): missed on G8, 0.487** (G7 0.699).
+
+**What the described numbers add.** On both halves the gap opens slowly in the first 50 ticks (E50 about a third of E100 or
+less) and is still widening at 1,200: **at 1,200 the LOW half's corrected fly is further ahead than its whole final gain
+(E200 1.5 and 1.2 times the gain), and the HIGH half's further behind than its whole final cost.** So the lead is made on
+setting off and part of it is given back late in the return; the end of the life is not where it is made. The own tally's fly
+on LOW lives comes closest earlier (about tick 1,198) than the corrected one (about 1,250) and the other way on HIGH lives:
+described, and the closest tick is not tested (the gate's W8 finding).
+
+**What it means.** What the correction does to a life is done where the fly sets off: by tick 1,100 the corrected fly is
+ahead on the lives the own tally homes poorly and behind on those it homes well, on both sets. **What it does not mean**: it
+does not say why the corrected fly sets off better on the LOW lives with the same mean |aim| at the turn (the homed-cost
+round), nor why it gives some of the lead back. Nothing here is of the animal.
