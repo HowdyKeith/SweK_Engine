@@ -2794,6 +2794,40 @@ It does not say a network that falls fast under multiplicative noise is a bad pi
 **Adaptive mutation step (the 1/5 success rule).** Not worth running now: H39 (sigma 0.1 and 0.9) found that changing the step size does not help (both end behind `c02` and neither beats H32's sigma-0.3 champion), H29 and H31 found four times and twice the iterations change nothing, and H49 and H45 found the spread between seeds and between train draws is the same size as every effect tried. A step that adapts moves the same walk along the same plateau; H67 (sigma 0.03 and 3.0) is built and unflown and, if it breaks the pattern, this is worth reopening. **A different penalty for a lost run.** Not worth running: lost runs are rare in the audits (a handful of runs in 400, most networks none), a lost run already scores 0 against a typical 0.8, and a negative score breaks the (0, 1) check that guards every flight; the search's own lost-flight counts are a few percent and a different penalty would move the walk only where it is already rare. **A different training horizon (80 s or 320 s).** Not yet: it costs twice as much at 320 s and is only worth asking if the ranking or the margin over `c02` moves with the horizon, which is H68's question and H68 is not flown. If H68 shows the margins move, register it then.
 
 
+## Round H73, RESULT (2026-12-03): THE CHAMPIONS SHRUG OFF 1 TO 3 PERCENT WEIGHT NOISE, BREAK BY DRAW AT 10 PERCENT AND COLLAPSE AT 30 PERCENT (UP TO 309 RUNS LOST OF 400); c02 PERTURBED BY 30 PERCENT LOSES NO RUN -- EVERY REGISTERED EXPECTATION HELD
+Flown on a peer, not in the sandbox: peer job `rig-h73` on Galaxina (Intel i5-8365U, 8 workers), pinned to commit 355929c46. 39 arms on ids 93200-93399, 160 s, dark and lit, took 655 s in one run (no interruption). The data was committed unread at `16979d277` (the job log was not opened) and read once with `node tools/ship/headToHead73Cmd.mjs fly --from-json brain/rig-results/head-to-head73.json`. **All 13 checks pass**, the perturbation recomputed from the stored weights included. **A slip in the registration, not in the build:** section 2 and Part B name H34's champion as `t02_26032`, but the registered rule ("the champion of each searching round by its own rule at 1800") picks `t02_26031`, which is H34's champion as its RESULT section reports. The build follows the rule, and the check row confirms it.
+
+**The verdict, as printed (8 parts; part E abridged here, in full in the reader's output):** MEAN FALL OF THE PERTURBED NETWORKS: S0.01 -0.0002, S0.03 -0.0022, S0.1 -0.0165, S0.3 -0.3512; FIRST SIZE AT WHICH A NETWORK'S FALL READS WORSE: s02_26011 S0.1, t02_26031 S0.3, n72_26011 S0.1; PERTURBED NETWORKS NOT BEHIND C02: S0.01 4, S0.03 5, S0.1 3, S0.3 0 (OF 6); MEAN FALL OF THE PERTURBED C02: S0.01 +0.0003, S0.03 +0.0002, S0.1 -0.0021, S0.3 -0.0186; LOST SUBS IN THE PERTURBED NETWORKS: 20 of the 24 lose at least one run (from 1 to 309 of 400); MEAN POWER OF THE PERTURBED NETWORKS (KW): S0.01 4.71, S0.03 4.71, S0.1 4.73, S0.3 5.43, UNPERTURBED 4.71; THE FALL GROWS WITH THE SIZE: YES; AT S0.1 THE NETWORKS FALL MORE THAN C02: YES.
+
+**The numbers** (penalised priced score at 0.02, paired by id, 200 ids; a fall is a perturbed arm minus its own unperturbed self).
+- **Unperturbed, against `c02`:** `s02_26011` +0.0008 (TIES), `n72_26011` +0.0017 (TIES), `t02_26031` -0.0123 (se 0.0051, WORSE). The unperturbed `s02_26011` and `t02_26031` already lose 3 and 4 runs of 400; `c02` loses none.
+- **S0.01 and S0.03:** every fall TIES its own network, or reads BETTER by +0.0025 (`t02_26031`'s S0.03_1 and S0.1_2). Lost runs stay at the unperturbed level (0 to 8).
+- **S0.1, set by the draw:** `s02_26011`'s first draw falls -0.0615 (se 0.0126) and loses 34 runs; its second falls -0.0051 and loses 6. `n72_26011`'s second draw falls -0.0231; its first only -0.0022.
+- **S0.3:** five of six fall between -0.18 and -0.69 and lose 82 to 309 runs of 400. The exception, `n72_26011_S0.3_1`, falls -0.0254 and loses none.
+- **`c02` perturbed the same way** falls at most -0.0327 (S0.3, draw 1, WORSE; draw 2 TIES) and loses no run in any of its 3,200 runs. One perturbed `c02` (S0.3_1) draws 8.58 kW for a lit score of 0.9145.
+
+**What this shows.**
+- **The searched pilots sit in a basin a few percent wide.** Relative noise of 1 to 3 percent per weight changes nothing measurable.
+- **At 10 percent, whether a pilot survives depends on the draw:** one of `s02_26011`'s two draws loses 34 runs, the other does not.
+- **At 30 percent the networks stop being pilots.** Their unpenalised gain over the autopilot turns negative, down to -0.62.
+- **`c02`'s four numbers are far more robust at the same relative size**, as Part H registered. But this is a 963-dimensional perturbation against a 4-dimensional one: at S0.3 the networks moved 37 to 52 in L1 and `c02` about 1.1. The registration's warning applies, so "more robust" is per weight, not per unit of disturbance.
+- **Some of the lost runs are not the perturbation's:** the unperturbed `s02_26011` and `t02_26031` already lose 3 and 4 runs on these ids. Part E's YES is partly their baseline.
+
+**Expectations, hit and missed (registered in section 5).**
+- **All held:**
+  - Part A: within 0.005 at S0.01 (85), below -0.02 at S0.3 (65).
+  - Part B: each first WORSE at S0.1 or S0.3 (70); one never WORSE at S0.03 (90; none was).
+  - Part C: at S0.01 the count, 4 of 6, matches the unperturbed count of 2 of 3 per draw (80); at S0.3 not above it (85; 0).
+  - Part D: `c02`'s fall at S0.1 within 0.01 (70; -0.0021).
+  - Part E: a perturbed network loses a run (40), at S0.3 among others (70).
+  - Part F: power higher at S0.3 (55).
+  - Part G: YES (75).
+  - Part H: YES (55).
+- **Missed:** none, except the 20-percent chance of a container restart, which did not happen.
+- Every part landing on its modal call is either luck or easy calls. Parts A, B, C and G were near-certain on this design.
+
+**What this does NOT say.** It does not say a network that falls under multiplicative noise is a bad pilot, or that real weights drift this way: it is one noise model (relative, Gaussian, independent, zeros kept), two draws per size, and three networks. It covers price 0.02 and 160 s, and says nothing about the other unread peer results (H68, H71, H74, H76-H82).
+
 ## Round H74, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read; H64 to H73 are registered and built, not flown): A DIFFERENT SEED SET -- FOUR NEW SEEDS OF H32'S SEARCH AT 72 IDS, THE BASELINE'S THIRD DRAW
 ### 1. Why
 H32's four 72-id networks (seeds 26011-26014) are the series' reference for what the single-price search finds at 0.02: its champion `s02_26011` is the comparator in H65, H69, H71 and H73's arms, and its numbers (held-out 0.7592 at 1800, gap 0.0494) are quoted as the baseline in every registration since H64. H34 and H49 drew new seeds and read the tie fall; H65 draws new seeds at 144 ids; **no round has drawn a new seed set at the 72-id baseline itself since the loop was frozen**, so the comparator everything else is read against is one draw of four. This round runs **four new seeds on H32's exact configuration** and flies them next to H32's four.
