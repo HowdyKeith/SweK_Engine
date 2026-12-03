@@ -10,11 +10,15 @@
 //   2  THE FLYING               a fly's homes are the many-lives round's flight to the bit; its aims an independent re-computation's; the tie lives the audit's committed homes
 //   3  THE ARITHMETIC           the two ways round, the halves, dA and the bootstrap, each held to an independent re-computation
 //   4  THE RECORDS              made here, accounts planted: more on homed lives, alike, none, more on one set only, turned on one set only; the broken sets refused
-//   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score
+//   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score; after it, exactly the re-flight
+//   6  THE VERDICT              the committed records as read in the note's section 7, its hash, its reading to the line, three of its lives flown again to the bit
 // SABOTAGE LOG (2026-12-03) -- byte-safe runner, this gate alone, rows red: H1 G6 on the next block 1 | H2 the tie on G6 too 2 | H3 a median tie goes LOW 2 | H4 one way round only 1 |
 //   H5 dA the corrected aim's size alone 3 | H6 the aim a tick early 1 | H7 the aim not rounded 1 | H8 T1 the LOW half 1 | H9 the interval one place in 1 | H10 TURNED on one set enough 2 |
 //   H11 the seed moved 1 | H12 the measured flies classify themselves 1 | H13 the weights unchecked 1 | H14 the recheck's aims not compared 1 | H15 the aims unchecked 1 |
 //   H16 the corrected tally at tau 250 4 | H17 the command's recheck on G6 1 | H18 a round life flown before the verdict 1 | H19 an expectation moved 1. Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-03) -- same runner, after the records were read: V1 the hash one digit off 1 | V2 a record fewer 1 | V3 the bootstrap seed moved 2 | V4 the note's
+//   word changed 1 | V5 G6's miss misstated 1 | V6 the re-flight on the next lives 2 | V7 the post-marker calls held to one call fewer 1 | V8 the re-flight's aims not compared 0 --
+//   A FINDING: nothing held the re-flight to its aims; section 5 now requires the comparison's keys to name both aims, and V8 run again went 1 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -175,8 +179,37 @@ section(() => {
     const calls = callsOf(pre).filter((x) => !/^\(|lives = SETS/.test(x)), reads = [...pre.matchAll(/path\.join\(ENG, (C\.\w+)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN LIVES (and the audit's tie), READS NO SCORE OF THIS ROUND'S, and starts no process", parts.length === 2 && calls.length === 2 && calls.every((x) => /TWO/.test(x)) &&
         reads.length === 0 && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const pc = callsOf(parts[1] || "");
+    ok("!! after the verdict marker, exactly the re-flight: HOMEP draw 1 on G5's first two lives (no tie) and H16BYC draw 12 on G6's first, compared on homes AND aims both ways", J(pc) === J(['"HOMEP", 1, 1, F, C.G5.slice(0, 2), null', '"H16BYC", 12, 2, F, C.G6.slice(0, 1)']) &&
+        (parts[1] || "").includes('const keys = ["corr", "own", "corrAim", "ownAim"]'), J(pc));
 });
 
 // === THE VERDICT (brain/FLY_GAIN_HOMED_COST_WIP.md section 7): the only flights of the round's lives and reads of its scores are below this line
+console.log("\n6. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = C.fileOf(fs.readFileSync(path.join(ENG, C.RESULTS)));
+    ok("!! the round's file is the one committed unread and read once: 97 records", RF.sha256 === "c5f9de007f1a9b082fd694b81277af44e3a7491f8984dfdb0d488049dc33a6ef" && RF.lines.length === 97, RF.sha256.slice(0, 16));
+    const R = C.reading(RF.lines, ALL, AF), LL = C.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["  G5: T1 the HIGH half's dA +0.0792 99% [+0.0472, +0.1120] TURNED AWAY; T2 D_aim +0.0675 99% [+0.0133, +0.1237] MORE",
+        "      described: LOW |own aim| 0.5445, |corrected aim| 0.5562, dA +0.0117, gain +0.1509; HIGH |own aim| 0.3368, |corrected aim| 0.4160, dA +0.0792, gain -0.0726",
+        "      described: mean gain +0.0391 (t 5.64, p 2.157e-8); r of a life's gain with its dA -0.3128",
+        "  G6: T1 the HIGH half's dA +0.0590 99% [+0.0258, +0.0938] TURNED AWAY; T2 D_aim +0.0559 99% [-0.0026, +0.1148] neither",
+        "      described: LOW |own aim| 0.5888, |corrected aim| 0.5919, dA +0.0030, gain +0.1488; HIGH |own aim| 0.3583, |corrected aim| 0.4172, dA +0.0590, gain -0.0783",
+        "      described: mean gain +0.0353 (t 4.78, p 2.006e-6); r of a life's gain with its dA -0.3045",
+        "-> CANNOT BE TOLD"];
+    ok("!! THE READING IS THE NOTE'S: T1 TURNED AWAY on G5 and G6, T2 MORE on G5 only -- CANNOT BE TOLD", J(LL.slice(1)) === J(want) && R.word === 3 && R.sets.length === 2 && R.sets.every((x) => x.c1 === 0) && R.sets[0].c2 === 0 && R.sets[1].c2 === 2,
+        J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_HOMED_COST_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the word, G6's miss, the low half's gain with its aim unchanged", /## 7\. The result/.test(note) && note.includes("sha256 c5f9de007f1a9b082fd694b81277af44e3a7491f8984dfdb0d488049dc33a6ef") &&
+        /\*\*CANNOT BE TOLD\*\*: on both sets the corrected tally aims the homed lives further from home/.test(note) && /\*\*G6's D_aim interval misses by 0\.0026\*\*/.test(note) &&
+        /\*\*The low half gains \+0\.15 of home with an aim at the turn almost unchanged\*\*/.test(note));
+    const a = C.flyAim("HOMEP", 1, 1, F, C.G5.slice(0, 2), null), b = C.flyAim("H16BYC", 12, 2, F, C.G6.slice(0, 1));
+    const ra = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === 1 && r.set === 1), rb = RF.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12 && r.set === 2);
+    const keys = ["corr", "own", "corrAim", "ownAim"], cut = (r, n) => keys.map((k) => r[k].slice(0, n));
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of G5 and H16BYC draw 12's first of G6 are the committed homes and aims, both ways", J(keys.map((k) => a[k])) === J(cut(ra, 2)) && J(keys.map((k) => b[k])) === J(cut(rb, 1)) &&
+        a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash, J([a.corrAim, ra.corrAim.slice(0, 2), b.own, rb.own.slice(0, 1)]));
+});
+
 console.log(`\nflyGainHomedCost-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

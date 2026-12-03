@@ -63,3 +63,39 @@ home, or by the shorter vector. DOES NOT CARRY would put the cost after the turn
 96 jobs (48 flies on two sets) plus the recheck, about 6 to 8 minutes each, about 2.5 hours on four cores.
 `node tools/ship/takeFlyGainHomedCost.mjs run [--jobs N]` -> `brain/flyGainHomedCostRound.jsonl`, committed byte for byte
 before `node tools/ship/takeFlyGainHomedCost.mjs read`. The verdict will be section 7, "The result".
+
+## 7. The result
+Run at commit 6f4c3f7bd: 97 jobs, 142.8 minutes on four cores, no restart. `brain/flyGainHomedCostRound.jsonl` (97
+records, sha256 c5f9de007f1a9b082fd694b81277af44e3a7491f8984dfdb0d488049dc33a6ef) was committed unread at 3f02e2696 and
+read once. **The checks hold**: the audit's file as committed and the files the flights rest on passing their rounds'
+checks; 48 flies on both sets once each, their committed weights, a home in [0, 1] and an aim in [-pi, pi] for every
+life; the tie lives the audit's committed homes to the bit; HOMEP draw 1 the same flown twice, homes and aims.
+
+| | T1: HIGH half's dA, 99% | T2: D_aim, 99% | call |
+|---|---|---|---|
+| G5 | +0.0792 [+0.0472, +0.1120] TURNED AWAY | +0.0675 [+0.0133, +0.1237] MORE | first word |
+| G6 | +0.0590 [+0.0258, +0.0938] TURNED AWAY | +0.0559 [-0.0026, +0.1148] neither | no word |
+
+**CANNOT BE TOLD**: on both sets the corrected tally aims the homed lives further from home at the turn than the own
+tally does, but the worsening is told to be larger than the other lives' on G5 only. **G6's D_aim interval misses by
+0.0026**, its point (+0.056) near G5's (+0.068); the two-sets rule asked for both, and it was not there on both. The
+word is not TURNS ... MORE, and it is not NO MORE THAN THE OTHERS' either (that wanted MORE on neither).
+
+**Described**, LOW then HIGH: |own aim| 0.5445 / 0.3368 (G5), 0.5888 / 0.3583 (G6); |corrected aim| 0.5562 / 0.4160,
+0.5919 / 0.4172; **dA +0.0117 / +0.0792 and +0.0030 / +0.0590**; gain +0.1509 / -0.0726 and +0.1488 / -0.0783. The
+mean gain is +0.0391 (t 5.64) and +0.0353 (t 4.78); r of a life's gain with its dA -0.313 and -0.305.
+
+**Against the expectations**: T1 TURNED AWAY on both (85) -- it was. The first word (45) -- not given: MORE on G5 only.
+r negative on both (85) -- it was. The LOW half's dA above zero on both (70) -- it was, but barely (+0.012, +0.003).
+
+**What it means.** At the turn for home the corrected tally's aim is no better than the own tally's on any life, and on
+the homed lives it is worse by about 0.06 to 0.08 radians: the homed lives are where the own tally aims best (0.34 to
+0.36 against 0.54 to 0.59), and the correction disturbs it there. Whether that worsening is more than on the others is
+told on one set and not the other. **The low half gains +0.15 of home with an aim at the turn almost unchanged**
+(+0.012, +0.003): what the correction wins it wins after the turn, on the way home, not in the aim it turns with. The
+scoping read that (a worse aim with a gain on the low half) and this round, on 2,400 fresh lives, says the same more
+sharply. Nothing here is of the animal.
+
+**Next** (backlog `fly-gain-way-home`): the correction's gain is made after the turn. On the way home, does the
+corrected tally's aim improve on the own tally's, and on which lives? A registered round on fresh lives, the aim
+recorded along the return.
