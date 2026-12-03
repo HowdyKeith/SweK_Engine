@@ -2624,6 +2624,44 @@ Part A: at 160 s, 2 of 12 are not behind `c02` (modal 1 to 3: 80 percent; the ea
 ### 7. What this does NOT say
 It does not say a longer horizon is a harder task or that the tank's scenario is meaningful over 320 s: the dropout event and the scoring window are the tank's and are not varied here, only the length flown, so a different ranking at 320 s may be about the tail of the flight and not about the dropout. The networks were trained at 160 s; a pilot that is good at 160 s and not at 320 s has not failed an exam it was set. Twelve networks are three groups of four that share a recipe, one of them (H45's) on other train ids; the ranking correlations are over twelve points. The three horizons are read on the same ids, so they are not independent draws of the ids. It covers price 0.02 and says nothing about H64 to H67.
 
+## Round H68, RESULT (2026-12-03): THE HORIZON BARELY MOVES THE RANKING (0.97 BOTH WAYS) -- n72_26011 IS THE BEST OF THE TWELVE AT 80, 160 AND 320 S AND TIES c02 AT EACH; THE MARGIN OVER c02 WIDENS AT 320 S, CARRIED BY THE TWO WEAKEST NETWORKS LOSING MORE RUNS (54 IN ALL AGAINST 22)
+Flown on a peer, not in the sandbox: peer job `rig-h68` on Galaxina (Intel i5-8365U, 8 workers), pinned to commit 355929c46. 16 arms on ids 88200-88399, dark and lit, at 80, 160 and 320 s, took 1,143 s in one run (no interruption). The data was committed unread at `fd8e11a35` (the job log was not opened) and read once with `node tools/ship/headToHead68Cmd.mjs fly --from-json brain/rig-results/head-to-head68.json`. **All 14 checks pass**, including the 160 s control (`s02_26011` within 0.02 of `c02`).
+
+**The verdict, as printed (8 parts; part E abridged here, in full in the reader's output):** AT 80 S NETWORKS NOT BEHIND C02: 2 OF 12; AT 160 S: 3 OF 12; AT 320 S: 2 OF 12; BEST OF THE TWELVE AT 80 S: n72_26011, AT 160 S: n72_26011, AT 320 S: n72_26011; RANK CORRELATION OF THE TWELVE WITH THEIR 160 S RANKING: 80 S 0.97, 320 S 0.97; MEAN MARGIN OVER C02 OF THE TWELVE: 80 S -0.0149, 160 S -0.0170, 320 S -0.0255; LOST SUBS: 13 runs at 80 s, 22 at 160 s, 54 at 320 s (of 4,800 each); MEAN POWER OF THE TWELVE (KW): 80 S 4.95, 160 S 4.82, 320 S 4.79; C02 MINUS THE AUTOPILOT: 80 S BEATS, 160 S BEATS, 320 S BEATS; NETWORKS WHOSE READING AGAINST C02 CHANGES BETWEEN 160 S AND THE OTHER HORIZONS: n72_26014 at 80 s TIES -> IS BEHIND, n72_26014 at 320 s TIES -> IS BEHIND.
+
+**The numbers** (penalised priced score at 0.02, paired by id against `c02`, 200 ids).
+- **`n72_26011` ties at every horizon:** +0.0048 (se 0.0040), +0.0063 (se 0.0032), -0.0028 (se 0.0040).
+- **`s02_26011` ties at every horizon:** +0.0016, -0.0012, -0.0050.
+- **`n72_26014`** ties only at 160 s (-0.0027); it is behind at 80 and 320 s.
+- **The other nine are behind at every horizon.**
+- **Margins widen most for the two weakest:** `s02_26013` goes -0.0306 / -0.0433 / -0.0715 and `t02_26033` -0.0284 / -0.0340 / -0.0601 at 80 / 160 / 320 s. They lose 3 / 7 / 19 and 3 / 5 / 16 runs of 400.
+- **Most networks' margins move by under 0.01 between horizons.**
+- **`c02` loses no run at any horizon** and BEATS the autopilot at all three.
+
+**What this shows.**
+- **The order of the twelve is a property of the networks, not of the 160 s horizon:** the rankings at 80 s and 320 s correlate 0.97 with 160 s, and the same network is best at all three.
+- **The one horizon effect is slow failure.** Doubling the flight to 320 s more than doubles the lost runs (22 to 54), almost all in `s02_26013` and `t02_26033`. These are the same two that lost most under H72's long dark windows, so a weak network's losses grow with exposure, whether that is a longer dark or a longer flight.
+- **The best searched networks hold a tie with `c02` from 80 to 320 s:** `n72_26011` and `s02_26011`, which H45 and H32 picked as champions.
+- **The held-out set behind every series reading was flown at 160 s, and that choice did not decide the ranking.**
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: 160 s count within 1 to 3 (80); 80 s and 320 s within 2 of it (75, 65).
+  - Part B: the best at 160 s stays the best at 80 s (60) and at 320 s (55).
+  - Part C: both correlations above 0.7 (75, 65).
+  - Part D: more negative at 320 s (55), less negative at 80 s (55).
+  - Part E: a network loses at 320 s that did not at 160 s (55; `t02_26034`); more lost runs at 320 s (70).
+  - Part G: BEATS at all three (90).
+  - The 160 s control agrees with the earlier reading of `s02_26011` (85).
+- **Missed:**
+  - Part B: the best at 160 s is `n72_26011` (20), not `s02_26011` (55).
+  - Part C: the 320 s correlation is not below the 80 s one (55; both 0.97).
+  - Part F: power at 320 s is not above 160 s (60; 4.79 against 4.82).
+  - Part H: not NONE (30; `n72_26014` changes at both other horizons).
+  - A container restart (30; none).
+
+**What this does NOT say.** Three horizons on one set of 200 ids are not independent draws, and the twelve are three groups of four that share a recipe. It covers price 0.02 and the series' dropout schedule (H72 varies the schedule), and says nothing about the other unread peer results (H71, H74, H76-H82).
+
 ## Round H69, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read; H64 to H67 are registered and built, not flown; H68 is registered and built, not flown): A DIFFERENT TRAIN SET -- THE 72 HARDEST IDS AND THE 72 EASIEST, NOT A RANDOM 72
 ### 1. Why
 Every train set of this series is a random draw of ids: H32's 72, H45's other 72, H41's 144 and 24, H56's 12 and 36, H64's 288. They vary the **size** and the **draw**; none varies the **composition**. The same task has hard ids (the autopilot's penalised score on the hardest fifth of ids is 0.55 in H54, on the easiest quartile 0.82) and easy ones, and a search that trains on one kind may learn a different pilot: on hard ids a candidate that lowers the heading error has a lot to win and a lost sub costs more; on easy ids almost everything scores high and the search has little to climb. H54 varied the *held-out* set by difficulty and found difficulty did not change which network a 40-id set picked; this round varies the *train* set by difficulty. **Two groups of four searches, the 72 hardest and the 72 easiest ids of the 800 H48 flew (53000-53799), H32's search otherwise, same seeds, price, iterations**, flown on a fresh audit next to H32's random-72 networks.
