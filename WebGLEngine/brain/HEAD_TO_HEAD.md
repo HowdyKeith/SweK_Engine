@@ -3395,6 +3395,43 @@ Part A: BEATS 92, TIES 7, IS BEHIND 1. Part B: BEATS 75, TIES 23, IS BEHIND 2. P
 It does not say price 0 is a price anyone should fly at, or that 17 kW is a pilot: H58's own reading at 0.02 had every network 0.145 to 0.230 behind. Four new seeds are four more draws, the champion is picked by a held-out value on 40 ids (H49 and H51 read it ranking well, H34 and H35 read it failing), the comparison with H58's four is between searches run at different times with the same code, and there is no law of price 0 (`q005` is the law of 0.005). It says nothing about H64 to H81.
 
 
+## Round H82, RESULT (2026-12-03): THE PRICE-0 SEARCH REPLICATES -- THE NEW CHAMPION DRAWS TWENTY KILOWATTS, BEATS c02 AND q005 AND TIES H58'S CHAMPION; TWO OF THE FOUR NEW NETWORKS LOSE RUNS, ALL IN THE DARK
+Searched and flown on a peer, not in the sandbox: peer job `rig-h82` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The four seeds 36001-36004, 1800 iterations each, took 16,240 s; **every search resumed twice, from its state at iterations 200 and 350** (two restarts, recovered by the resumable state). The flight took 122 s on ids 102200-102399, 160 s, dark and lit. The data was committed unread at `4ec534b33` (the job log was not opened) and read once with `node tools/ship/headToHead82Cmd.mjs fly --from-json brain/rig-results/head-to-head82.json`. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE NEW CHAMPION BEATS C02; THE NEW CHAMPION BEATS THE LAW OF PRICE 0.005; THE NEW CHAMPION TIES H58'S CHAMPION; NOT BEHIND C02: NEW 4 OF 4, H58 4 OF 4; LOST SUBS IN THE NEW NETWORKS: r00_36001 2, r00_36002 6; NEW MINUS H58 MEAN AUDIT VALUE: -0.0058 (se 0.0064); WITHIN 2 SE OF ZERO: YES; INDEX TWINS: 0 AHEAD, 1 BEHIND, 3 TIED; THE NEW CHAMPION'S MEAN POWER IS BELOW H58'S CHAMPION'S: NO.
+
+**The numbers** (penalised priced score at price 0, paired by id, 200 ids). Every seed started at 0.8607 (`wip` at 0, H58's stored value). The champion at every checkpoint is `r00_36004` (held-out 0.9106 at 1800, gap 0.0163), and it is the best of all eight networks on the audit.
+- **The champion against:** `c02` +0.0487 (se 0.0057; better 148, worse 52), BETTER; `q005` +0.0199 (se 0.0046), BETTER; H58's champion `p00_26013` +0.0021 (se 0.0036), TIES.
+- **Twins (`r00_<k-th seed>` minus `p00_<k-th seed>`):** 36001 -0.0008, 36002 -0.0112 and 36004 +0.0023 (TIES); 36003 -0.0137 (se 0.0043, WORSE).
+- **The audit at 0, in rank order:** **`r00_36004` 0.9153**, `p00_26013` 0.9132, `p00_26014` 0.9130, `p00_26011` 0.9020, `r00_36001` 0.9012, `p00_26012` 0.9004, `r00_36003` 0.8995, `r00_36002` 0.8892. Group means: new 0.9013, H58 0.9071.
+- **Power** (mean of dark and lit, kW): the new four 12.17, 12.51, 13.92 and **19.68** (the champion, thrust 0.90 in the dark); H58's four 14.47 to 17.39; `c02` 4.50, `q005` 6.37. The champion draws 2.76 kW more than H58's.
+- **Lost runs** (of 400): new `r00_36001` 2, `r00_36002` 6, the other two none; H58's four 5, 4, 2 and 1. Every lost run is in the dark, and id 102319 is lost by five networks of both groups.
+- **At 0.02 (reported):** the champion is behind `c02` by 0.2549 and `q005` by 0.2462 (198 of 200 ids worse), and behind H58's champion by 0.0532.
+
+**What this shows.**
+- **The price-0 search replicates.** Four new seeds land on high-power pilots (12 to 20 kW) that score about as H58's did (group difference -0.0058, se 0.0064), every one not behind `c02`, and the champion ties H58's.
+- **It is the price that makes these pilots, not the seeds.** With power free the search spends it, and a pilot drawing 4.4 times `c02`'s power is the best network on the audit at price 0 and far behind at 0.02.
+- **The lost runs come back, at about H58's rate** (8 of 1,600 new runs, 12 of 1,600 for H58's four on this audit), and all in the dark.
+- **The held-out pick chose the best network on the audit,** as it did not at 0.01 (H80) or 0.12 (H81).
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: BEATS (92).
+  - Part B: BEATS (75).
+  - Part C: TIES (65).
+  - Part D: NEW 4 of 4 (63), and H58 4 of 4 as read.
+  - Part E: at least one new network loses a run (92).
+  - Part F: WITHIN 2 SE, YES (80).
+  - Part H: NO (YES was 45).
+  - The champion's power above 10 kW (85; 19.68).
+  - Its held-out value above `wip`'s start (99), and not above H58's best 0.9122 (above was 40; 0.9106).
+- **Missed:**
+  - Part E: all four new networks lose a run (55); two did.
+  - Part G: 0 AHEAD (8), not the modal 2 (36); three twins tie and one is behind.
+  - A container restart happened (35): two, at iterations 200 and 350.
+
+**What this does NOT say.** It is one more draw of four seeds at one price, on one audit of 200 ids. The champion's lead on the audit over H58's is a tie (+0.0021, se 0.0036). The lost runs are few, so their rate is not well measured. With H82 every peer result returned so far is read. H75 is claimed by Greener and still running, and H64-H67, H69 and H70 are queued and not yet flown.
+
 ## Round H83, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H61's result included; H64 to H82 are registered and built, not flown): A DIFFERENT PRICE -- THE SEARCH AT 0.24, WHERE THE ONE-KILOWATT PILOT MEETS ITS FLOOR
 ### 1. Why
 The thrifty ladder so far: 0.08 (H55, about 1.6 kW), 0.12 (H81, registered), 0.16 (H61, about 1.0 kW, champion `p16_26012` at 1.04 kW) and 0.32 (H75, registered). Between H61's 0.16 and H75's 0.32 the pilot has little room left: the autopilot needs power to keep the compass-dropout task going, the readings check a floor of 200 W, and H61's champion already sits near 1 kW with a raw score 0.19 below `c02`'s. **At 0.24 a kilowatt costs 0.24, so the last kilowatt of H61's champion is worth more than a point of score**; the question is whether the search keeps trading score for power, stops at a floor, or starts losing subs. This round runs **H32's search at 0.24** (price only) and flies it against H61's champion, read at the price in the middle of 0.16 and 0.32.
