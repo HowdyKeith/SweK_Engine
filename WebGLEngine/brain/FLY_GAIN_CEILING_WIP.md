@@ -63,3 +63,40 @@ if there is one, is smaller than 1,200 lives a set can show. Nothing here is of 
 96 jobs (48 flies on two sets) plus the recheck, about 8 minutes each, about 3.5 hours on four cores.
 `node tools/ship/takeFlyGainCeiling.mjs run [--jobs N]` -> `brain/flyGainCeilingRound.jsonl`, committed byte for byte before
 `node tools/ship/takeFlyGainCeiling.mjs read`. The verdict will be section 7, "The result".
+
+## 7. The result
+Run at commit 2a4be9786: 97 jobs, 140.2 minutes on four cores, no restart. `brain/flyGainCeilingRound.jsonl` (97
+records, sha256 edc9949d0e630c4431350b12f1187edd22309ee738f1f4dcbb965ffc846b694d) was committed unread at 006dd37d8 and
+read once. **The checks hold**: the audit's file as committed and the files the flights rest on passing their rounds'
+checks; 48 flies on both sets once each, their committed weights, a home in [0, 1] for every life; the tie lives the
+audit's committed homes to the bit; HOMEP draw 1 the same flown twice.
+
+| | T1: HIGH half's gain, 99% | T2: D_loss, 99% | D_win, 99% (described) | word |
+|---|---|---|---|---|
+| G3 | -0.0733 [-0.0936, -0.0536] BELOW ZERO | +0.0314 [+0.0004, +0.0616] COSTS | -0.0116 [-0.0564, +0.0331] | COSTS |
+| G4 | -0.0851 [-0.1068, -0.0642] BELOW ZERO | +0.0473 [+0.0163, +0.0779] COSTS | +0.0018 [-0.0432, +0.0467] | COSTS |
+
+**THE CORRECTION COSTS THE LIVES IT FINDS HOMED**: on both sets the high half's gain is below zero and the loss share of
+the room below own home is higher on the high half than on the low. **G3's cost interval clears zero by 0.0004**: it is
+told at the registered alpha, and only just; G4's clears it by 0.016. The word needed both, and has both.
+
+**Described**: the halves, LOW then HIGH -- gain +0.1285 / -0.0733 (G3), +0.1244 / -0.0851 (G4); win share 0.2698 /
+0.2582, 0.2742 / 0.2761; loss share 0.1153 / 0.1467, 0.1070 / 0.1543. **The win share does not move with own home**
+(D_win -0.012 and +0.002, neither told); **the loss share does** (by about a quarter on G3 and nearly half on G4). The
+mean gain is +0.0276 (t 4.04, p 5.6e-5) and +0.0197 (t 2.84, p 4.6e-3); the which-lives slope -0.372 (t -17.1) and
+-0.394 (t -17.9), as the fresh pair found; the two-rooms line, pooled shares, crosses zero at own home 0.668 and 0.678.
+
+**Against the expectations**: T1 BELOW ZERO on both (95) -- it was. COSTS on both (40) -- it did. D_win not told on
+either (70) -- it was not. The mean gain BETTER on both by the fresh-pair rule (75) -- by its t, yes on both (p 5.6e-5,
+4.6e-3); this round's reading does not compute that rule's bootstrap and sign test, so the expectation is scored on the
+t alone, and G4's gain (+0.020) is the smallest of the four fresh sets so far.
+
+**What it means.** The falling gain is not the ceiling alone (the high half loses on average, which a share of the room
+above cannot do) and it is not only two fixed rooms: the correction wins the same share of the room above own home
+whatever the life, but loses a larger share of the room below on the lives the fly's own way already homes well on. On
+those lives the corrected tally undoes some of what the own way had. How much of the slope that cost is, and what the
+tally reads on those lives that makes it, this round does not say. Nothing here is of the animal.
+
+**Next** (backlog `fly-gain-homed-cost`): on the lives the fly homes well on, what does the correction change in the
+tally -- does the corrected tally's end error grow there while the own tally's is small, and is the cost on the lives
+where the compass's correction is largest? A registered round on fresh lives, the tally's own readings recorded.

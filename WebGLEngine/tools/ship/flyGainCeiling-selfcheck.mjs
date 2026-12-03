@@ -10,12 +10,15 @@
 //   2  THE FLYING               a fly's two ways a life at a time are the many-lives round's flight; the tie lives the audit's committed homes to the bit
 //   3  THE ARITHMETIC           the two ways round, the halves, the shares and the bootstrap, each held to an independent re-computation
 //   4  THE RECORDS              made here, accounts planted: a cost, two rooms, spared lives, the ceiling alone, a cost on one set only; the broken sets refused
-//   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score
+//   5  THE COMMAND              it is this round's; before the verdict no flight of the round's lives, no read of a score; after it, exactly the re-flight
+//   6  THE VERDICT              the committed records as read in the note's section 7, its hash, its reading to the line, three of its lives flown again to the bit
 // SABOTAGE LOG (2026-12-03) -- byte-safe runner, this gate alone, rows red: C1 G4 on the next block 1 | C2 the tie on G4 too 2 | C3 a median tie goes LOW 2 | C4 one way round only 1 |
 //   C5 the loss share over the room above 2 | C6 the win share over the room below 1 | C7 T1 the LOW half 3 | C8 the interval one place in 1 | C9 COSTS on one set enough 1 |
 //   C10 COSTS read off the interval's top 2 | C11 the seed moved 1 | C12 the measured flies classify themselves 1 | C13 the weights unchecked 1 | C14 the recheck's own not compared 1 |
 //   C15 the command's recheck on G4 1 | C16 a round life flown before the verdict 1 | C17 an expectation moved 1 | C18 the calls' labels swapped 1 | C19 the whole sample, not a resample 2.
 //   Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-03) -- same runner, after the records were read: V1 the hash one digit off 1 | V2 a record fewer 1 | V3 the bootstrap seed moved 2 | V4 the note's
+//   word changed 1 | V5 G3's margin overstated 1 | V6 the re-flight on the next lives 2 | V7 the post-marker calls held to one call fewer 1. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -162,8 +165,33 @@ section(() => {
     const calls = callsOf(pre).filter((x) => !/^\(|lives = SETS/.test(x)), reads = [...pre.matchAll(/path\.join\(ENG, (C\.\w+)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN LIVES (and the audit's tie), READS NO SCORE OF THIS ROUND'S, and starts no process", parts.length === 2 && calls.length === 2 && calls.every((x) => /TWO/.test(x)) &&
         reads.length === 0 && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const pc = callsOf(parts[1] || "");
+    ok("!! after the verdict marker, exactly the re-flight: HOMEP draw 1 on G3's first two lives (no tie) and H16BYC draw 12 on G4's first", J(pc) === J(['"HOMEP", 1, 1, F, C.G3.slice(0, 2), null', '"H16BYC", 12, 2, F, C.G4.slice(0, 1)']), J(pc));
 });
 
 // === THE VERDICT (brain/FLY_GAIN_CEILING_WIP.md section 7): the only flights of the round's lives and reads of its scores are below this line
+console.log("\n6. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = C.fileOf(fs.readFileSync(path.join(ENG, C.RESULTS)));
+    ok("!! the round's file is the one committed unread and read once: 97 records", RF.sha256 === "edc9949d0e630c4431350b12f1187edd22309ee738f1f4dcbb965ffc846b694d" && RF.lines.length === 97, RF.sha256.slice(0, 16));
+    const R = C.reading(RF.lines, ALL, AF), LL = C.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["  G3: T1 the HIGH half's gain -0.0733 99% [-0.0936, -0.0536] BELOW ZERO; T2 D_loss +0.0314 99% [+0.0004, +0.0616] COSTS",
+        "      described: LOW gain +0.1285, win share 0.2698, loss share 0.1153; HIGH gain -0.0733, win share 0.2582, loss share 0.1467; D_win -0.0116 99% [-0.0564, +0.0331]",
+        "      described: mean gain +0.0276 (t 4.04, p 5.612e-5); gain on own home slope -0.3718 (t -17.14); the two-rooms line crosses zero at own home 0.668",
+        "  G4: T1 the HIGH half's gain -0.0851 99% [-0.1068, -0.0642] BELOW ZERO; T2 D_loss +0.0473 99% [+0.0163, +0.0779] COSTS",
+        "      described: LOW gain +0.1244, win share 0.2742, loss share 0.1070; HIGH gain -0.0851, win share 0.2761, loss share 0.1543; D_win +0.0018 99% [-0.0432, +0.0467]",
+        "      described: mean gain +0.0197 (t 2.84, p 4.617e-3); gain on own home slope -0.3938 (t -17.94); the two-rooms line crosses zero at own home 0.678",
+        "-> THE CORRECTION COSTS THE LIVES IT FINDS HOMED"];
+    ok("!! THE READING IS THE NOTE'S: T1 BELOW ZERO and T2 COSTS on G3 and on G4 -- THE CORRECTION COSTS THE LIVES IT FINDS HOMED", J(LL.slice(1)) === J(want) && R.word === 0 && R.sets.length === 2 && R.sets.every((x) => x.c1 === 0 && x.c2 === 0), J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_CEILING_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the word, G3's margin, the flat win share", /## 7\. The result/.test(note) && note.includes("sha256 edc9949d0e630c4431350b12f1187edd22309ee738f1f4dcbb965ffc846b694d") &&
+        /\*\*THE CORRECTION COSTS THE LIVES IT FINDS HOMED\*\*: on both sets/.test(note) && /\*\*G3's cost interval clears zero by 0\.0004\*\*/.test(note) && /\*\*The win share does not move with own home\*\*/.test(note));
+    const a = C.flyCeiling("HOMEP", 1, 1, F, C.G3.slice(0, 2), null), b = C.flyCeiling("H16BYC", 12, 2, F, C.G4.slice(0, 1));
+    const ra = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === 1 && r.set === 1), rb = RF.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12 && r.set === 2);
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of G3 and H16BYC draw 12's first of G4 are the committed homes, both ways", J([a.corr, a.own]) === J([ra.corr.slice(0, 2), ra.own.slice(0, 2)]) && J([b.corr, b.own]) === J([rb.corr.slice(0, 1), rb.own.slice(0, 1)]) &&
+        a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash, J([a.corr, ra.corr.slice(0, 2), b.own, rb.own.slice(0, 1)]));
+});
+
 console.log(`\nflyGainCeiling-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
