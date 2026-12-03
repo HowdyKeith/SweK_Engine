@@ -276,3 +276,5 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   not from the reaction; and the first module moved its station point along the wrong sideways axis (its check measured with the same wrong axis). Both fixed; the
   check now measures with the helm's own station-keeping.
 ```
+  RECORDED (2026-12-04): the fight's numbers -- reacted in 17 of 32, the same outcome in all 32 -- are held as MEASURED_REACT_FIGHT in
+  tools/ship/shipHelmReactFight.mjs (`node tools/ship/studyCmd.mjs shipHelmReactFight`), re-derived by brain/shipHelmReact-selfcheck.mjs section 3.

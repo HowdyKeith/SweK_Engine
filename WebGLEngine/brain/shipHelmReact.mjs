@@ -16,6 +16,7 @@
 "use strict";
 import { makeHelm } from "./shipHelm.mjs";
 
+// WHAT IT CHANGES IN THE HARD SHIP'S FIGHT is measured, and the finding recorded, by tools/ship/shipHelmReactFight.mjs.
 export const REACT_DEFAULTS = Object.freeze({ ahead: Object.freeze([250, 250]), abeam: Object.freeze([0, 300]), rate: 0.2, win: 30 });
 /** The slope, dB a second, of the straight line through `hist` ([t, level] pairs); null with fewer than 6. Pure. */
 export function slopeOf(hist) {

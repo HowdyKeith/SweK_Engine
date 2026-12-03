@@ -76,6 +76,7 @@ const TOOLS = {
     lightingCost: () => import("../lightingCost.mjs"),
     glTimerCheck: () => import("../glTimerCheck.mjs"),   // 2026-12-01: is the WebGL2 timer right on this card (gl-timer-check.html, one pass of known cost, timed three ways)
     studyCheck: () => import("./studyCheck.mjs"),
+    shipHelmReactFight: () => import("./shipHelmReactFight.mjs"),   // 2026-12-04: what the reacting mate changes in the hard ship's fight (measured: nothing)
     buildSubShipChanges: () => import("./buildSubShipChanges.mjs"),   // 2026-12-02: the game's what-changed note, from the studies' readings   // 2026-12-02: the seed ledger -- every sub-against-ship study's seed ranges, and any overlap
     takeSubShipConvoySub: () => import("./takeSubShipConvoySub.mjs"),   // 2026-12-02: the convoy sub against the attacker, on the page's four convoys
     takeSubShipHhSub: () => import("./takeSubShipHhSub.mjs"),   // 2026-12-03: the hedgehog-screen sub against the attacker, on the page's two screens

@@ -512,3 +512,6 @@ process.exit(fails === 0 ? 0 : 1);
 // race never kept; the tally overwritten, not added; a win counted as a loss; the tally not listed; a plain game kept as a race (red in 11 sections: it throws on
 // every plain game's end -- loud, not quiet). (The first run of section 13 failed on the check, not the page: the same race URL opened twice is only a hash change,
 // so the second "race" was the first one's finished page. The row now opens a blank page between.)
+// SABOTAGE (2026-12-04, section 14): 8 mutants, 7 RED -- no rematch button (2 red); the rematch always from the start; a taken-over race rematched without
+// racing; where it was taken over never kept; no races column; a tie always named; no dash where none was raced. THE REMATCH LEAVING THE END SCREEN UP was
+// GREEN, and rightly: runDuel hides the end screen itself, so the rematch's own hide changed nothing a player sees. It was taken out of the page, not tested.

@@ -7,12 +7,8 @@
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import * as R from "./shipHelmReact.mjs";
+import * as FIGHT from "../tools/ship/shipHelmReactFight.mjs";
 import * as HELM from "./shipHelm.mjs";
-import * as D from "./subShipDuel.mjs";
-import * as AS from "./autopilotSub.mjs";
-import { makeSub, TRAINED_THETA } from "./subShipTrainedSub.mjs";
-import { makeWary } from "./subChargeEvasion.mjs";
-import * as TA from "./subTactics.mjs";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
@@ -51,13 +47,12 @@ console.log("2. THE REACTION");
 console.log("3. IN THE HARD SHIP'S FIGHT");
 {
     // the hard ship (the credited numbers with the K-gun) and its mate ahead, the trained and wary subs, exploration seeds 2301-2316: the reacting mate against the plain one
-    const HARD = { ...HELM.HEDGEHOG_CREDITED, kgun: true }; let reacted = 0, games = 0, same = 0;
-    for (const sub of [() => makeSub(TRAINED_THETA), () => makeWary(TA.makeTactician())]) for (let seed = 2301; seed <= 2316; seed++) {
-        const sc = D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: [250, 250], opts: { kgun: true } }] }), e = sc.escorts[0], lead = () => HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HARD });
-        const mate = R.makeReactingMate({ base: e.heading, station: e.station, ...(e.opts || {}) }), a = D.duel({ tactics: sub(), pilot: AS.pilot() }, sc, { helm: lead() }), b = D.duel({ tactics: sub(), pilot: AS.pilot() }, sc, { helm: lead(), escortHelm: mate });
-        games++; reacted += mate.reactedAt() !== null; same += a.subFate === b.subFate && a.winner === b.winner && a.ticks === b.ticks; }
+    const { reacted, games, same } = FIGHT.fightOf();
     ok("!! WHAT IT CHANGES THERE, SAID PLAINLY: it reacts in many games and changes the outcome of none -- the mate hears the sub from the first look and hunts it, so its station is only where it starts (brain/subShipCoTrain-NOTES.md)",
         reacted >= 8 && same === games, `reacted in ${reacted} of ${games}; the same outcome in ${same}`);
+    const M = FIGHT.MEASURED_REACT_FIGHT;
+    ok("!! AND THE RECORDED FINDING REPRODUCES EXACTLY (tools/ship/shipHelmReactFight.mjs MEASURED_REACT_FIGHT: the games, how many it reacted in, how many came out the same)",
+        M.games === games && M.reacted === reacted && M.sameOutcome === same && M.seeds[0] === 2301 && M.seeds[1] === 2316, JSON.stringify({ M, games, reacted, same }));
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

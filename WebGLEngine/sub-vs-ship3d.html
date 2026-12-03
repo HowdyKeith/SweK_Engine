@@ -397,7 +397,7 @@ function showEnd(r) {
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
     // (2026-12-04) REMATCH THE GHOST: the same race again -- from the start, or from the moment it was taken over
-    if ($("rematch")) $("rematch").onclick = () => { $("end").hidden = true; if (raceFromT === null) runDuel(); else takeOverAt(raceFromT, true); };
+    if ($("rematch")) $("rematch").onclick = () => { if (raceFromT === null) runDuel(); else takeOverAt(raceFromT, true); };
     // (2026-12-02) PRACTISE: the same opponent and settings, as free play on the next seed -- out of the campaign or the daily challenge, scored as free play
     $("practice").onclick = () => { state.campaignStage = undefined; state.daily = undefined; state.mission = "free"; $("mission").value = "free"; state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); showBest(); };
 }
