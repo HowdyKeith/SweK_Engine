@@ -44,6 +44,17 @@ console.log("2. THE REACTION");
     ok("!! THE SIDE IS KEPT: a mate stationed to port keeps station ahead to port, then moves abeam to port (not to starboard)",
         pa.length >= 20 && pb.length >= 20 && pa.every((o) => Math.abs(abeamPort(o.quiet).heading - o.react.heading) < 1e-9) && pb.every((o) => Math.abs(aheadPort(o.quiet).heading - o.react.heading) < 1e-9) && pa.some((o) => Math.abs(abeamNow(o.quiet).heading - o.react.heading) > 0.05), `${pa.length} ${pb.length}`);
 }
+console.log("2b. HOLDING ON A FAINT CONTACT");
+{
+    const self = { x: -300, y: 0, heading: 0, speed: 4, maxSpeed: 10, length: 70 }, guide = { x: 0, y: 400, heading: 0, speed: 5 }, boat = (snr) => ({ kind: "boat", bearing: 0.3, elevation: 0.01, snr });
+    const obsOf = (contacts, t = 5) => ({ t, self, guide, contacts, pings: [], echoes: [] }), plain = () => HELM.makeHelm("hedgehog", { base: 0, station: [250, 250] });
+    const h = R.makeReactingMate({ base: 0, station: [250, 250], faint: 9 }), faintOrder = h(obsOf([boat(8)])), quietOrder = plain()(obsOf([])), chaseOrder = plain()(obsOf([boat(8)]));
+    ok("!! ONE BOAT QUIETER THAN `faint`: kept from the helm -- the order is the station's (as with nothing heard), not the chase", JSON.stringify(faintOrder) === JSON.stringify(quietOrder) && Math.abs(chaseOrder.heading - quietOrder.heading) > 0.05 && h.heldLooks() === 1, JSON.stringify({ faintOrder, quietOrder, chaseOrder }));
+    const loud = R.makeReactingMate({ base: 0, station: [250, 250], faint: 9 }), two = R.makeReactingMate({ base: 0, station: [250, 250], faint: 9 }), none = R.makeReactingMate({ base: 0, station: [250, 250] });
+    const lo = loud(obsOf([boat(9.5)])), tw = two(obsOf([boat(8), boat(7)])), no = none(obsOf([boat(8)]));
+    ok("!! A LOUDER ONE (9.5 dB), OR TWO HEARD, OR NO `faint` GIVEN: chased as before, order for order", JSON.stringify(lo) === JSON.stringify(plain()(obsOf([boat(9.5)]))) && JSON.stringify(tw) === JSON.stringify(plain()(obsOf([boat(8), boat(7)])))
+        && JSON.stringify(no) === JSON.stringify(chaseOrder) && loud.heldLooks() === 0 && two.heldLooks() === 0 && none.heldLooks() === 0, JSON.stringify({ lo, tw, no }));
+}
 console.log("3. IN THE HARD SHIP'S FIGHT");
 {
     // the hard ship (the credited numbers with the K-gun) and its mate ahead, the trained and wary subs, exploration seeds 2301-2316: the reacting mate against the plain one
@@ -53,6 +64,9 @@ console.log("3. IN THE HARD SHIP'S FIGHT");
     const M = FIGHT.MEASURED_REACT_FIGHT;
     ok("!! AND THE RECORDED FINDING REPRODUCES EXACTLY (tools/ship/shipHelmReactFight.mjs MEASURED_REACT_FIGHT: the games, how many it reacted in, how many came out the same)",
         M.games === games && M.reacted === reacted && M.sameOutcome === same && M.seeds[0] === 2301 && M.seeds[1] === 2316, JSON.stringify({ M, games, reacted, same }));
+    const F = FIGHT.MEASURED_FAINT_FIGHT, f = FIGHT.fightOf(F.seeds[0], F.seeds[1], F.faint), r4 = (x) => Math.round(x * 1e4) / 1e4;
+    ok("!! HOLDING BELOW 9 dB, ITS STATION MATTERS: the outcome changes in many games now (MEASURED_FAINT_FIGHT reproduces: reacted, the same, by sub the games changed and the sub's score)",
+        f.games === F.games && f.reacted === F.reacted && f.same === F.sameOutcome && F.sameOutcome < F.games / 2 && ["trained", "wary"].every((k) => f.bySub[k].differ === F[k].differ && r4(f.bySub[k].subScore) === F[k].subScore), JSON.stringify(f));
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -65,3 +79,6 @@ process.exit(fails === 0 ? 0 : 1);
 // lay on one bearing from where the mate stood. The rows now look before anything is heard, and from off that line.
 // FOUND BY THIS CHECK, not by sabotage: the first moved guide used the opposite sideways axis to brain/shipHelm.mjs stationOf, so "abeam" fell on the far side;
 // the first row measured it with the same wrong axis and passed. It now measures with stationOf itself.
+// SABOTAGE (2026-12-04, the faint hold, section 2b and the fight's new row): 7 mutants, 6 RED -- the hold ignored (2 red); held at any level (2); held with two
+// heard; held up to 10 dB (2); the torpedoes withheld too (red in the fight); the held looks not counted. HELD WITHOUT `faint` GIVEN was GREEN, and is the same
+// helm: with no `faint`, `snr < undefined` is false, so the Number.isFinite guard only says in words what the comparison already does.

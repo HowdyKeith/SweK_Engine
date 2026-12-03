@@ -30,20 +30,25 @@ export function shiftedGuide(g, from, to) {
     const f = [Math.cos(g.heading), -Math.sin(g.heading)], r = [-Math.sin(g.heading), -Math.cos(g.heading)], da = to[0] - from[0], db = to[1] - from[1];   // stationOf's own axes
     return { ...g, x: g.x + f[0] * da + r[0] * db, y: g.y + f[1] * da + r[1] * db };
 }
-/** The reacting mate: makeHelm("hedgehog") options plus { ahead, abeam, rate, win }. The scenario's station's SIDE is kept (abeam to port stays to port).
+/** The reacting mate: makeHelm("hedgehog") options plus { ahead, abeam, rate, win, faint }. The scenario's station's SIDE is kept (abeam to port stays to port).
  *  `reactedAt()` on it is when it moved abeam (null: not yet). */
-export function makeReactingMate({ ahead, abeam, rate, win, station, ...opts } = {}) {
-    const P = { ...REACT_DEFAULTS, ...(ahead ? { ahead } : {}), ...(abeam ? { abeam } : {}), ...(Number.isFinite(rate) ? { rate } : {}), ...(Number.isFinite(win) ? { win } : {}) };
+export function makeReactingMate({ ahead, abeam, rate, win, faint, station, ...opts } = {}) {
+    const P = { ...REACT_DEFAULTS, ...(Number.isFinite(faint) ? { faint } : {}), ...(ahead ? { ahead } : {}), ...(abeam ? { abeam } : {}), ...(Number.isFinite(rate) ? { rate } : {}), ...(Number.isFinite(win) ? { win } : {}) };
     const side = station && station[1] < 0 ? -1 : 1, from = [P.ahead[0], side * Math.abs(P.ahead[1])], to = [P.abeam[0], side * Math.abs(P.abeam[1])];
     const inner = makeHelm("hedgehog", { ...opts, station: from });
-    let hist = [], reacted = null;
+    let hist = [], reacted = null, held = 0;
     const decide = (obs) => {
         const b = (obs.contacts || []).filter((c) => c.kind === "boat").sort((x, y) => y.snr - x.snr)[0];
         if (b) hist.push([obs.t, b.snr]); hist = hist.filter(([t]) => obs.t - t <= P.win);
         const old = hist[0], k = b && old && obs.t - old[0] >= P.win * 0.8 ? slopeOf(hist) : null;
         if (reacted === null && k !== null && k >= P.rate) reacted = obs.t;
-        return inner(reacted !== null && obs.guide ? { ...obs, guide: shiftedGuide(obs.guide, from, to) } : obs);
+        // HOLD ON A FAINT CONTACT (2026-12-04, opt-in: faint, dB): while it hears ONE boat and that one quieter than `faint`, the boat is kept from the helm, which
+        // then keeps its station (it chases a heard boat's bearing otherwise). Its fixes (pings, echoes) still reach it: a datum is hunted wherever it is.
+        const boats = (obs.contacts || []).filter((c) => c.kind === "boat"), hold = Number.isFinite(P.faint) && boats.length === 1 && boats[0].snr < P.faint;
+        if (hold) held++;
+        const o = hold ? { ...obs, contacts: obs.contacts.filter((c) => c.kind !== "boat") } : obs;
+        return inner(reacted !== null && o.guide ? { ...o, guide: shiftedGuide(o.guide, from, to) } : o);
     };
-    decide.reactedAt = () => reacted; decide.params = P;
+    decide.reactedAt = () => reacted; decide.heldLooks = () => held; decide.params = P;
     return decide;
 }

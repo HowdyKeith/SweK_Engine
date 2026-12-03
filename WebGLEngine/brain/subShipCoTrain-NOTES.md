@@ -280,3 +280,7 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
 ```
   RECORDED (2026-12-04): the fight's numbers -- reacted in 17 of 32, the same outcome in all 32 -- are held as MEASURED_REACT_FIGHT in
   tools/ship/shipHelmReactFight.mjs (`node tools/ship/studyCmd.mjs shipHelmReactFight`), re-derived by brain/shipHelmReact-selfcheck.mjs section 3.
+  MADE TO MATTER (2026-12-04): THE FAINT HOLD -- while the mate hears one boat quieter than `faint` dB (9), the boat is kept from its helm, so it keeps station
+  instead of chasing a far bearing (its fixes still reach it). Now the station decides games: on 2301-2316 the outcome changed in 22 of 32 (it changed in none
+  before). The sub's score, reacting less plain: trained +0.031 and wary -0.288 there; on 2317-2364 trained -0.057 (z -0.66), wary -0.058 (z -0.70). At 10.5 dB,
+  +0.013 and +0.017. Small and the right way at 9 dB against both subs, not enough to register. Recorded: MEASURED_FAINT_FIGHT, tools/ship/shipHelmReactFight.mjs.
