@@ -2930,6 +2930,45 @@ Part A: TIES 50, IS BEHIND 40, BEATS 10 (the 72-id networks tied or fell behind 
 It does not say the 72-id single-price search is the right recipe or that eight networks settle what it finds: four new seeds are four more draws, the champion is picked by a held-out value on 40 ids (H49 and H51 read it ranking well, H34 and H35 read it failing), and the comparison with H32's four is between searches run at different times with the same code. It covers price 0.02 and 72 ids only, and says nothing about H64 to H73.
 
 
+## Round H74, RESULT (2026-12-03): FOUR NEW SEEDS OF H32'S SEARCH AVERAGE EXACTLY WHAT H32'S FOUR DID (0.7572 AGAINST 0.7571), BUT NONE REACHES c02 -- H32'S CHAMPION, THE SERIES' BASELINE, IS THE BEST OF ALL EIGHT AND THE ONLY ONE NOT BEHIND c02
+Searched and flown on a peer, not in the sandbox: peer job `rig-h74` on Galaxina (Intel i5-8365U, 8 workers), pinned to commit 355929c46. The four new seeds 32001-32004, 1800 iterations each, took 61,956 s (17.2 h) with no resume, and the flight 231 s on ids 94200-94399, 160 s, dark and lit. The data was committed unread at `9142aacf1` (the job log was not opened) and read once with `node tools/ship/headToHead74Cmd.mjs fly --from-json brain/rig-results/head-to-head74.json`. **All 16 check rows pass.** The registration counts fifteen; the build carries H32's resume proof as one more, as in H71.
+
+**The verdict, as printed (8 parts):** THE NEW CHAMPION IS BEHIND C02; THE NEW CHAMPION IS BEHIND H32'S CHAMPION; NOT BEHIND C02: NEW 0 OF 4, H32 1 OF 4; LOST SUBS IN THE NEW NETWORKS: n02_32002 10, n02_32003 2, n02_32004 5; NEW MINUS H32 MEAN AUDIT VALUE: 0.0001 (se 0.0097); WITHIN 2 SE OF ZERO: YES; INDEX TWINS: 1 AHEAD, 1 BEHIND, 2 TIED; THE CHAMPION'S GAP IS SMALLER THAN H32'S: YES; ALL EIGHT: 1 OF 8 NOT BEHIND C02; THE BEST ON THE AUDIT IS H32'S.
+
+**The numbers** (penalised priced score at 0.02, paired by id, 200 ids). Every seed started at 0.7316 (`wip`, H32's start). The champion at 1800 is `n02_32004` (held-out 0.7652, above H32's champion's 0.7592; it also led at 900 and 1200, `n02_32002` at 1500).
+- **The champion against:** `c02` -0.0194 (se 0.0057; better 68, worse 132), WORSE; `q02` -0.0212, WORSE; H32's champion `s02_26011` -0.0196 (se 0.0076), WORSE.
+- **The audit at 0.02, in rank order:** **`s02_26011` 0.7776**, `s02_26014` 0.7620, `n02_32003` 0.7619, **`n02_32004` (the new champion) 0.7580**, `s02_26012` 0.7572, `n02_32001` 0.7570, `n02_32002` 0.7520, `s02_26013` 0.7319.
+- **The two groups:**
+  - New: mean 0.7572, range 0.7520-0.7619.
+  - H32's: mean 0.7571, range 0.7319-0.7776.
+  - Difference: +0.0001 (se 0.0097).
+- **Index twins** (an arbitrary pairing by seed order, registered anyway): one ahead (`n02_32003` +0.0300 over `s02_26013`), one behind, two tied.
+- **Power:** the new champion draws 3.81 kW, only +0.03 kW over the autopilot, against H32's champion's 4.36 (-0.56). Reported, not in the verdict: its unpenalised gain barely moves with price (+0.0776 / +0.0773 / +0.0769 at 0.02 / 0.03 / 0.04). The other three draw 4.07-5.01 kW.
+- **Lost runs:** the new networks lose 0, 10, 2 and 5 runs of 400. `c02` and `q02` lose none.
+- **Generalisation gap of the champion:** 0.0391, smaller than H32's champion's 0.0494.
+
+**What this shows.**
+- **H32's search, rerun on four new seeds, lands where it did on average.** But the best of eight draws is still H32's own champion, which is the only one of the eight not behind `c02`.
+- **The baseline the series reads every round against is the top draw of eight, not what the search typically gives.** H34 found the same with four more seeds. A typical 72-id search at 0.02 ends about 0.02 behind `c02`.
+- **The new seeds are less spread out** (0.010 against H32's 0.046). With four a side this is suggestive only.
+- **The held-out pick did not fail this time:** it chose the second-best new network on the audit, not the worst. That network is also the cheapest pilot any 0.02 search has produced here (3.81 kW).
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part D: a new network loses a run (45).
+  - Part E: WITHIN 2 SE (80).
+  - Part G: YES (50).
+  - Part H: the best of the eight is H32's (30; it happened).
+  - The new champion's held-out value above H32's 0.7592 (45; it happened).
+- **Missed:**
+  - Part A: IS BEHIND (40), not TIES (50).
+  - Part B: IS BEHIND H32's champion (15), not TIES (70).
+  - Part C: NEW 0 of 4 (25), not the modal 1.
+  - Part F: 1 AHEAD (20), not the modal 2.
+  - A container restart (30; none).
+
+**What this does NOT say.** It does not say H32's champion is better than a 72-id search can give: one draw in eight was this good. Each group's mean is over four networks, and the champion is picked on 40 held-out ids. It covers price 0.02 and 160 s, and says nothing about the other unread peer results (H76-H82).
+
 ## Round H75, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H55's and H61's results included; H64 to H74 are registered and built, not flown): A DIFFERENT PRICE -- THE SEARCH AT 0.32, TWICE THE DEAREST PRICE THE SERIES HAS SEARCHED
 ### 1. Why
 The single-price network searches sit on the ladder 0 (H58), 0.005 (H40), 0.01 (H50), 0.02 (H27 to H35 and kin), 0.03 (H71, registered and built), 0.04 (H30, H31), 0.08 (H55) and 0.16 (H61). H55's and H61's results say the networks follow the price down in power: about 1.6 kW at 0.08, about 1.0 to 1.4 kW at 0.16 (the autopilot draws 3.8 kW, `c02` 4.4), giving up 0.13 and 0.19 of raw score and winning the priced game at their own price by 0.085 and 0.34. **Nobody has asked where that stops.** The pilot has a power floor (every reading checks 200 W at least), a score that falls as it throttles, and a flight in which a pilot that throttles too far can lose the sub. This round runs **H32's search at 0.32**, twice H61's price, and flies it against H61's four 0.16 networks to see whether the descent continues, flattens or ends in lost runs.
