@@ -196,6 +196,21 @@ THE HARD SUB THAT ATTACKS, CHARGED MORE FOR BEING SUNK (2026-12-04, `node brain/
   both dangerous and hard to sink was not found this way; it would want a start that already survives (the wary sub) and an attack term it can learn into.
   Not registered; the wary sub stays.
 
+THE CAREFUL HARD SUB, FROM THE CO3 SUB (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --attack 1 --sunk-penalty 0.5 --start co3
+  --out brain/subShipHardCareful.json`, and the same with --attack 2 --sunk-penalty 1): the other way in -- start from a sub that already survives and pay it to
+  attack. (The wary sub itself is hand-written, brain/subChargeEvasion.mjs makeWary, not numbers a search can start from; the co3 sub is sunk about as often.)
+  Fitness -0.439 to -0.187 (the first) and -0.533 to -0.219 (the second), six improvements each.
+  held out (4101-4148): score / damage dealt / sub sunk / ship sunk --   alone                    with the mate ahead
+    careful hard sub (either run)                                        0.000 / 0.000 /  0 / 0   -0.817 / 0.000 / 24 / 0
+    co3 sub                                                              0.000 / 0.000 /  0 / 0   -0.779 / 0.000 / 23 / 0
+    wary sub                                                             0.000 / 0.000 /  0 / 0   -0.731 / 0.000 / 22 / 0
+  The two runs found THE SAME SUB, number for number (the second file was a copy and is not kept): from the co3 sub no training fight ever lands a hit, so the
+  attack term is zero everywhere the search looks and only the sunk charge steers it -- the same steps, scaled. It never attacks, and is sunk a little more than
+  the co3 sub. Not registered; the wary sub stays.
+  WHAT THE THREE TRIES SAY: from the attacker the search gets bolder (sunk 42, then 46); from the co3 sub it stays hidden (dealt 0). Neither end moves toward the
+  middle: the step from "never in range" to "in range and alive" is not one a small change to the numbers takes. A sub both dangerous and hard to sink would want
+  a different shape -- an attack mode switched on only when the mate is out of reach (the wary sub's evasion with the attacker's approach), not a retune of one.
+
 YOUR MATE ABEAM AGAINST THE HIDER (2026-12-04, tools/ship/takeSubShipPairAbeam.mjs, 128 seeds a stand-in): CREDITED, narrowly -- abeam less astern +0.078, z 2.10
   (the default stand-in z 0.30, the credited z 2.66); the hider sunk 76 times abeam against 56 astern, of 256. The 64-seed study's z 0.59 was a small sample of a
   small gain. Ahead (+0.203 there) stays the pair mission's start; abeam is a fair second, as it was for the hard ship's mate.

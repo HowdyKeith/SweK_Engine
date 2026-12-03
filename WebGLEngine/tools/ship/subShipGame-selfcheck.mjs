@@ -15,6 +15,7 @@
 //   9  TAKE OVER A REPLAY, THE SCORES BY MISSION, YOUR MATE'S FIX HEARD   (2026-12-02)
 //  10  RACE FROM HERE, YOUR BEST RUN TO WATCH AGAIN   (2026-12-04)
 //  11  THE RACE SCORED AS IT GOES, SHARE YOUR BEST   (2026-12-04)
+//  12  THE LEAD AS A BAR, SHARE AS A RACE   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -357,6 +358,34 @@ await section(async () => {
     const word = (y, g) => (+y > +g ? /you lead/ : +y < +g ? /the ghost leads/ : /level/);
     ok("!! THE RACE SCORED AS IT GOES: raced from 60 s, the two scores are shown and level at the start; at the end each is its own game's score (yours, the ghost's), they differ, and the lead is named; TAKE OVER alone shows none",
         r0.el && r0.you === r0.ghost && /level/.test(r0.text) && r1.done && r1.you === r1.liveYou && r1.ghost === r1.liveGhost && r1.you !== r1.ghost && word(r1.you, r1.ghost).test(r1.text) && plain === false && B.errs.length + P.errs.length === 0, JSON.stringify({ r0, r1: { ...r1, endText: r1.endText.slice(0, 80) }, plain }));
+});
+console.log("12. THE LEAD AS A BAR, SHARE AS A RACE (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, newPage = async (url) => { const pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message)); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); return { pg, errs }; };
+    const A = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await A.pg.evaluate(() => localStorage.clear()); await A.pg.keyboard.down("d"); await A.pg.evaluate(() => window.__subShip.advance(20)); await A.pg.keyboard.up("d"); await A.pg.keyboard.press("p");
+    // share as a race: a second button beside share; its link is the run with ghost=1, and it opens as a race (live, the recorded run its ghost), not a replay
+    const sh = await A.pg.evaluate(async () => { window.__subShip.advance(500);
+        const got = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t) => { got.push(t); return Promise.resolve(); } } });
+        document.getElementById("scoresBtn").click(); const b = document.querySelector("#scores button.share.race"), w = document.querySelector("#scores button.share:not(.race)"); if (!b || !w) return { btn: false };
+        b.click(); await new Promise((r) => setTimeout(r, 50)); w.click(); await new Promise((r) => setTimeout(r, 50));
+        return { btn: true, got, label: b.textContent, run: b.dataset.run, want: `${location.origin}${location.pathname}?race=1#${b.dataset.run}&ghost=1` }; });
+    await A.pg.close();
+    const R = await newPage((sh.got && sh.got[0] || base + "?none").replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base)), raced = await R.pg.evaluate(() => { const h = window.__subShip; return { racing: !!h.state.racing, replaying: !!h.state.replaying, ghost: !!(h.live && h.live.ghost), bar: !!document.querySelector("#raceScore .raceBar") }; }); await R.pg.close();
+    ok("!! SHARE AS A RACE: a second button copies the run's link with ghost=1 (share still copies the watch link), and that link opens straight into a race -- live, the run its ghost, the lead bar shown",
+        sh.btn && sh.got.length === 2 && sh.got[0] === sh.want && /\?watch=1#/.test(sh.got[1]) && !/ghost=1/.test(sh.got[1]) && sh.label === "copied" && raced.racing && !raced.replaying && raced.ghost && raced.bar && R.errs.length === 0, JSON.stringify({ ...sh, got: (sh.got || []).map((u) => u.slice(-30)), want: (sh.want || "").slice(-30), raced }));
+    // the lead as a bar: from the middle, right when you lead, left when the ghost does, its length the lead (a full half is one point); no score numbers in its text
+    const B = await newPage(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    const bar = await B.pg.evaluate(() => { const h = window.__subShip; h.live.ghost = { d: h.live.d, trace: [] }; document.getElementById("keys").insertAdjacentHTML("beforeend", `<div id="raceScore"></div>`); const el = document.getElementById("raceScore"), out = [];
+        // the ghost stood in for by the live duel itself, then its result shifted: the bar read at a lead of +0.3, -0.6 and 0
+        const real = h.live.d.result; for (const shift of [0.3, -0.6, 0, 1.7]) { h.live.d.result = () => ({ ...real(), score: real().score }); const g = h.live.ghost; g.d = { ...h.live.d, result: () => ({ ...real(), score: real().score - shift }), step: () => false, tick: h.live.d.tick };
+            h.live.raceShown = -1e9; h.advance(0.01); const i = el.querySelector(".raceBar i"); out.push({ side: el.dataset.side, lead: el.dataset.lead, left: parseFloat(i.style.left), width: parseFloat(i.style.width), text: el.textContent.trim(), aria: el.getAttribute("aria-label") }); }
+        return out; });
+    await B.pg.close();
+    const [p, m, z, big] = bar;
+    ok("!! THE LEAD AS A BAR: +0.3 runs right of the middle (15% of the bar), -0.6 left (30%), level none, a lead past one point a full half; the text names the lead without numbers; the numbers kept for a screen reader",
+        p.side === "you" && Math.abs(p.left - 50) < 1e-6 && Math.abs(p.width - 15) < 1e-6 && m.side === "ghost" && Math.abs(m.left - 20) < 1e-6 && Math.abs(m.width - 30) < 1e-6 && z.side === "level" && z.width === 0 && Math.abs(big.width - 50) < 1e-6
+        && p.text === "you lead" && m.text === "the ghost leads" && z.text === "level" && bar.every((b) => !/\d/.test(b.text) && /\d\.\d\d/.test(b.aria || "")) && B.errs.length === 0, JSON.stringify(bar));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

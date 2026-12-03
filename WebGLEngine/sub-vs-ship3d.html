@@ -70,6 +70,7 @@
   #touch { position:absolute; left:12px; right:12px; bottom:64px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; pointer-events:none; }
   #touch[hidden], #touch button[hidden] { display:none; }   /* the author display rules would otherwise beat the hidden attribute */
   #touch button { pointer-events:auto; min-width:56px; min-height:48px; font-size:16px; background:rgba(14,43,54,.85); color:var(--ink); border:1px solid var(--line); border-radius:10px; touch-action:none; }
+  .raceBar { display:inline-block; position:relative; width:120px; height:8px; vertical-align:middle; border:1px solid var(--line); border-radius:4px; overflow:hidden; } .raceBar i { position:absolute; top:0; bottom:0; } .raceBar::after { content:""; position:absolute; left:50%; top:-1px; bottom:-1px; border-left:1px solid var(--ink); }
   #keys { position:absolute; left:12px; bottom:12px; max-width:min(420px, calc(100vw - 24px)); font-size:12px; color:var(--dim); } #keys b { color:var(--ink); }
 </style>
 </head>
@@ -340,7 +341,10 @@ function showRaceScore(now) {
     const el = $("raceScore"); if (!el || !live || !live.ghost || (!now && live.d.tick - (live.raceShown || 0) < 10)) return; live.raceShown = live.d.tick;
     const you = scoreOf(live.d.result(), state.you, state.cls), ghost = scoreOf(live.ghost.d.result(), state.you, state.cls);
     el.dataset.you = you.toFixed(3); el.dataset.ghost = ghost.toFixed(3);
-    el.innerHTML = `so far: you <b>${you.toFixed(2)}</b>, the ghost <b>${ghost.toFixed(2)}</b> (${you > ghost + 1e-9 ? "you lead" : you < ghost - 1e-9 ? "the ghost leads" : "level"})`;
+    // (2026-12-04) THE LEAD AS A BAR, not numbers: from the middle, right when you lead, left when the ghost does; a full half is a lead of one point
+    const lead = you - ghost, side = lead > 1e-9 ? "you" : lead < -1e-9 ? "ghost" : "level", half = Math.min(1, Math.abs(lead)) * 50, word = side === "you" ? "you lead" : side === "ghost" ? "the ghost leads" : "level";
+    el.dataset.lead = lead.toFixed(3); el.dataset.side = side; el.setAttribute("aria-label", `so far you ${you.toFixed(2)}, the ghost ${ghost.toFixed(2)}: ${word}`);
+    el.innerHTML = `<span class="raceBar" aria-hidden="true"><i style="${side === "you" ? "left:50%" : `left:${50 - half}%`};width:${half}%;background:${side === "you" ? "var(--accent)" : "var(--dim)"}"></i></span> ${word}`;
 }
 /** Step the live duel `seconds` of sim time on; when it ends, its result. */
 function advanceLive(seconds) {
@@ -471,14 +475,15 @@ function bestList() {
 }
 /** SHARE YOUR BEST (2026-12-04): the best run's watch link to the clipboard; where the clipboard is refused, shown to copy by hand. */
 function shareRun(btn) {
-    const url = `${location.origin}${location.pathname}?watch=1#${btn.dataset.run}`, done = (t) => { btn.textContent = t; btn.dataset.url = url; };
-    const byHand = () => { window.prompt("copy this link to your best run:", url); done("share"); };
+    // (2026-12-04) "share as a race": the link opens straight into a race against the run (ghost=1), not a replay of it
+    const race = btn.classList.contains("race"), url = race ? `${location.origin}${location.pathname}?race=1#${btn.dataset.run}&ghost=1` : `${location.origin}${location.pathname}?watch=1#${btn.dataset.run}`, label = race ? "share as a race" : "share", done = (t) => { btn.textContent = t; btn.dataset.url = url; };
+    const byHand = () => { window.prompt(race ? "copy this link to race your best run:" : "copy this link to your best run:", url); done(label); };
     try { navigator.clipboard.writeText(url).then(() => done("copied"), byHand); } catch (e) { byHand(); }
 }
 function drawScores() {
     const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
-        ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a> <button class="share" data-run="${x.run}">share</button>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
+        ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a> <button class="share" data-run="${x.run}">share</button> <button class="share race" data-run="${x.run}">share as a race</button>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
         <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
     $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
