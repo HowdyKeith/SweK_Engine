@@ -3021,6 +3021,38 @@ Part A: BEATS 85, TIES 12, IS BEHIND 3 (H55's four all beat `c02` at this price)
 It does not say 0.08 is a price anyone should fly at or that a replication settles what the thrifty search finds: four new seeds are four more draws, the champion is picked by a held-out value on 40 ids (H49 and H51 read it ranking well, H34 and H35 read it failing), and the comparison with H55's four is between searches run at different times with the same code. There is no stored law at 0.08, so Parts A to C read against comparators of other prices. It covers price 0.08 and 72 ids only, and says nothing about H64 to H75.
 
 
+## Round H76, RESULT (2026-12-03): THE THRIFTY PILOT REPLICATES -- FOUR NEW SEEDS AT 0.08 ALL BEAT c02 AT THAT PRICE, THE CHAMPION BEATS THE LAW OF 0.04 AND TIES H55'S CHAMPION, AND THE NEW FOUR AVERAGE WHAT H55'S DID (0.5772 AGAINST 0.5764)
+Searched and flown on a peer, not in the sandbox: peer job `rig-h76` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. **The first attempt failed** ("the runner exited 1", 2026-12-01), and in the second seed 33003 resumed from iteration 200. The four new seeds 33001-33004, 1800 iterations each, took 15,488 s in the second attempt, and the flight 105 s on ids 96200-96399, 160 s, dark and lit. The data was committed unread at `81a73d573` (the job log was not opened) and read once with `node tools/ship/headToHead76Cmd.mjs fly --from-json brain/rig-results/head-to-head76.json`. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE NEW CHAMPION BEATS C02; THE NEW CHAMPION BEATS THE LAW OF PRICE 0.04; THE NEW CHAMPION TIES H55'S CHAMPION; NOT BEHIND C02: NEW 4 OF 4, H55 4 OF 4; LOST SUBS IN THE NEW NETWORKS: r08_33001 5; NEW MINUS H55 MEAN AUDIT VALUE: 0.0008 (se 0.0071); WITHIN 2 SE OF ZERO: YES; INDEX TWINS: 1 AHEAD, 1 BEHIND, 2 TIED; THE NEW CHAMPION'S MEAN POWER IS BELOW H55'S CHAMPION'S: YES.
+
+**The numbers** (penalised priced score at 0.08, paired by id, 200 ids). Every seed started at 0.3441 (`wip` at 0.08). The champion at every checkpoint is `r08_33001` (held-out 0.6072 at 1800, above H55's best of 0.5905).
+- **The champion against:** `c02` +0.0737 (se 0.0096; better 153, worse 47), BETTER; `q04` +0.0269 (se 0.0083), BETTER; H55's champion `p08_26012` -0.0116 (se 0.0077), TIES.
+- **The audit at 0.08, in rank order:** `p08_26012` 0.5905, `r08_33003` 0.5839, `p08_26013` 0.5817, **`r08_33001` (the new champion) 0.5790**, `r08_33004` 0.5745, `p08_26011` 0.5738, `r08_33002` 0.5713, `p08_26014` 0.5595. The two groups interleave: new mean 0.5772 (range 0.5713-0.5839), H55's 0.5764 (0.5595-0.5905).
+- **Power (dark and lit mean):** the new four draw 1.47 to 2.16 kW (the champion 1.48), H55's 1.58 to 1.96, `c02` 4.45, the autopilot 3.80. These pilots spend 1.6 to 2.3 kW less than the autopilot. Their dark scores (0.697 to 0.748) are **below the autopilot's 0.765**: they fly worse and pay much less for it.
+- **At 0.02 (reported, not in the verdict)** the champion is far behind `c02` (-0.1045): the thrift pays only at a high price.
+- **Lost runs:** only the champion loses any of the new four's runs (5 of 400). H55's four lose 0, 0, 1 and 0.
+
+**What this shows.**
+- **H55's result replicates on four new seeds, as a property of the search at 0.08.** Every network beats `c02` at that price, both groups average the same, and the new champion ties the old.
+- **The thrifty pilot is a different kind of pilot,** not a better heading-holder: about 40 percent of `c02`'s power for a worse heading than the autopilot's. Whether it is useful depends entirely on the price set on power.
+- **The held-out pick again chose a middling network:** fourth of eight on the audit, and the only one of the new four to lose runs.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: BEATS (85).
+  - Part B: BEATS (55).
+  - Part C: TIES (60).
+  - Part D: NEW 4 of 4 (58).
+  - Part E: a new network loses a run (25; it happened).
+  - Part F: WITHIN 2 SE (80).
+  - Part H: YES (45).
+  - The champion's held-out value above H55's 0.5905 (40; it happened) and above `wip`'s start (98).
+  - A container restart (25; the first attempt failed and seed 33003 resumed).
+- **Missed:** Part G, 1 AHEAD (22), not the modal 2.
+
+**What this does NOT say.** The index-twin pairing is arbitrary, and four a side is a small group. It covers price 0.08 and 160 s, and says nothing about the other unread peer results (H77-H82).
+
 ## Round H77, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read, H55's and H61's results included; H64 to H76 are registered and built, not flown): A DIFFERENT PRICE -- THE SEARCH AT 0.04 UNDER THE PENALISED OBJECTIVE, WHERE A STORED LAW OF THE SAME PRICE EXISTS
 ### 1. Why
 Every network search at a price above 0.02 so far (H55 at 0.08, H61 at 0.16, H75 at 0.32 registered, H71 at 0.03 registered) is read against comparators of other prices, and each result says so: "there is no stored law at 0.08", "`q04` is the law of half of it". **At 0.04 there is one**: `q04`, the champion of H27's stored `Q04` law search, is a four-weight law tuned at exactly this price, so a network searched at 0.04 can be read against a law **of its own price** for the first time. H30 and H31 searched at 0.04 under the old, unpenalised objective on 72 ids; nothing has searched there under the penalised objective that every later round uses. This round runs **H32's search at 0.04** (price only) and asks the question the thrifty results could not: at the price a law was tuned for, does the 963-weight network beat it?
