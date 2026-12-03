@@ -228,4 +228,32 @@ THE HARD MATE'S THREE STATIONS AGAIN, ON A FRESH RANGE (2026-12-04, tools/ship/t
 
 YOUR MATE AHEAD AGAINST ABEAM IN THE PAIR MISSION (2026-12-04, tools/ship/takeSubShipPairMate.mjs, 128 seeds a stand-in): AHEAD CREDITED -- +0.105, z 2.50 (the
   credited stand-in z 2.76, the default 0.79); the hider sunk 115 times ahead against 88 abeam, of 256. Against the hider ahead is the station; the mate stays ahead.
+
+WHY THE TRAINED SUB IS THE ONE THAT DOES BETTER AGAINST A MATE AHEAD (2026-12-04; diagnostic, not a study -- the fresh-range study's own seeds, 2161001-2161128,
+  flown again with who sank the sub and when). The mate's station works through what the SUB does when it meets the mate:
+    sub       station   sunk by the lead / by the mate   mean time sunk   lead lost
+    trained   astern    112 / 11                          129 s            0
+    trained   abeam      85 / 38                          129 s            0
+    trained   ahead      55 / 58                          113 s            5
+    wary      abeam      38 / 11                          222 s            0
+    wary      ahead      64 /  2                          152 s            0
+    hider     abeam      44 / 14                          234 s            0
+    hider     ahead      57 /  2                          147 s            0
+  A CAUTIOUS sub (the wary sub, the hider) backs off from the mate ahead -- into the lead's hedgehog: with the mate ahead the lead sinks it nearly every time, some
+  70-90 s sooner. A sub that CHARGES (the trained sub) does not back off: it meets the mate ahead first, which takes half the kills, and on the seeds where it
+  gets past it finds the lead with nothing between, and sinks it (5 of 128; 0 at the other stations). How close it gets is not the difference (within 60 m of the
+  lead on 23 of 128 seeds abeam and ahead alike); who meets it first is.
+  SHOULD THE HARD MATE PICK ITS STATION BY SUB? Not in the game: the hard mate sails when YOU are the sub, and the AI ship cannot know which sub you are. What it
+  could know is how you behave -- a mate that drops back abeam once a contact closes fast would cover a player who charges, and stay ahead against one who hides.
+  That is a new helm, not a station; noted, not built.
+
+THE TWO-MODE HARD SUB (2026-12-04; explored, not registered). The plan was the wary sub's caution with the attacker's approach, switched by what it hears. The
+  contacts carry bearing, elevation and loudness, no ids, so "the mate within reach" is two ships heard at a high elevation. Tried on the training seeds
+  (4001-4016): careful (the wary sub) whenever one or two ships were close, at four elevations and two hold times -- EVERY setting that kept it alive dealt
+  nothing; the damage comes only from the attacker's close approach. Then FIRE ONCE, THEN HIDE: the attacker until its first torpedo, the wary sub for the rest of
+  the game. Held out (4101-4148), with the mate ahead: score -0.653, damage dealt 0.038, sunk 23 of 48 -- against the wary sub's -0.731 / 0.000 / 22 and the
+  attacker's -1.242 / 0.097 / 45. The first sub that is both dangerous and nearly as hard to sink as the wary sub, with the better score; but it misses the bar set
+  for it (sunk no more than the wary sub) by one, and alone it is sunk as often as the attacker (16 of 48 against 0: its approach is the attacker's). Any retreat
+  added to the approach (careful once a ship is close) took all its damage away. Not registered on this; it is the candidate for a registered study against the
+  wary sub, on the score.
 ```

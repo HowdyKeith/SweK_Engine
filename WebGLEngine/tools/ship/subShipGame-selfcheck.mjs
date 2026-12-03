@@ -16,6 +16,7 @@
 //  10  RACE FROM HERE, YOUR BEST RUN TO WATCH AGAIN   (2026-12-04)
 //  11  THE RACE SCORED AS IT GOES, SHARE YOUR BEST   (2026-12-04)
 //  12  THE LEAD AS A BAR, SHARE AS A RACE   (2026-12-04)
+//  13  THE RACE'S END AS A BAR, THE RACES KEPT BESIDE THE BEST   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -386,6 +387,32 @@ await section(async () => {
     ok("!! THE LEAD AS A BAR: +0.3 runs right of the middle (15% of the bar), -0.6 left (30%), level none, a lead past one point a full half; the text names the lead without numbers; the numbers kept for a screen reader",
         p.side === "you" && Math.abs(p.left - 50) < 1e-6 && Math.abs(p.width - 15) < 1e-6 && m.side === "ghost" && Math.abs(m.left - 20) < 1e-6 && Math.abs(m.width - 30) < 1e-6 && z.side === "level" && z.width === 0 && Math.abs(big.width - 50) < 1e-6
         && p.text === "you lead" && m.text === "the ghost leads" && z.text === "level" && bar.every((b) => !/\d/.test(b.text) && /\d\.\d\d/.test(b.aria || "")) && B.errs.length === 0, JSON.stringify(bar));
+});
+console.log("13. THE RACE'S END AS A BAR, THE RACES KEPT BESIDE THE BEST (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    const open = async (url) => { await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => localStorage.clear()); await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p");
+    const url = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
+    const raceUrl = url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#") + "&ghost=1";
+    // a race run to its end: the end screen draws the bar as it finished, its side the two final scores'; the result is kept beside this mission's best
+    const endOf = () => pg.evaluate(() => { const h = window.__subShip; h.advance(500); const el = document.getElementById("endRace"), i = el && el.querySelector(".raceBar i"), key = h.bestKey().replace("subShip.best.", "subShip.race.");
+        return el ? { side: el.dataset.side, you: +el.dataset.you, ghost: +el.dataset.ghost, endScore: +document.getElementById("endScore").textContent, ghostScore: h.live.ghost.score, width: i && parseFloat(i.style.width), text: el.textContent.trim(), kept: JSON.parse(localStorage.getItem(key) || "null") } : { el: false }; });
+    await open(raceUrl); const r1 = await endOf();
+    await open(raceUrl); await pg.keyboard.down("a"); await pg.evaluate(() => window.__subShip.advance(40)); await pg.keyboard.up("a"); const r2 = await endOf();
+    const list = await pg.evaluate(() => { document.getElementById("scoresBtn").click(); const r = document.querySelector("#scores .races"); return r ? r.textContent : null; });
+    // a plain game's end keeps no race and draws no race bar
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); const plain = await pg.evaluate(() => { const h = window.__subShip, before = Object.keys(localStorage).filter((k) => k.startsWith("subShip.race.")).map((k) => localStorage.getItem(k)).join(); h.advance(500);
+        return { bar: !!document.getElementById("endRace"), same: Object.keys(localStorage).filter((k) => k.startsWith("subShip.race.")).map((k) => localStorage.getItem(k)).join() === before }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    const sideOf = (r) => (r.you > r.ghost + 1e-9 ? "you" : r.you < r.ghost - 1e-9 ? "ghost" : "level"), word = { you: "you won the race", ghost: "the ghost won the race", level: "a tied race" };
+    const tally = r2.kept ? { won: 0, lost: 0, tied: 0, [{ you: "won", ghost: "lost", level: "tied" }[r1.side]]: 0 } : null; if (tally) { for (const r of [r1, r2]) tally[{ you: "won", ghost: "lost", level: "tied" }[r.side]]++; }
+    ok("!! THE RACE'S END AS A BAR: at the end of a race the bar is drawn as it finished -- your end score against the ghost's, its side and length theirs, the result named in words, not numbers",
+        [r1, r2].every((r) => r.side && Math.abs(r.you - r.endScore) < 0.006 && Math.abs(r.ghost - r.ghostScore) < 0.0006 && r.side === sideOf(r) && Math.abs(r.width - Math.min(1, Math.abs(r.you - r.ghost)) * 50) < 0.1 && r.text === word[r.side] && !/\d/.test(r.text)) && errs.length === 0, JSON.stringify([r1, r2].map((r) => ({ ...r, kept: undefined }))));
+    ok("!! THE RACES KEPT BESIDE THE BEST: each race's result is tallied under its mission's best (two races, two counted, the last one's side kept), the scores list shows the tally; a plain game keeps none and draws no bar",
+        !!r1.kept && !!r2.kept && r1.kept.won + r1.kept.lost + r1.kept.tied === 1 && r2.kept.won === tally.won && r2.kept.lost === tally.lost && r2.kept.tied === tally.tied && r2.kept.last === r2.side
+        && list === `races: ${tally.won} won, ${tally.lost} lost${tally.tied ? `, ${tally.tied} tied` : ""}` && plain.bar === false && plain.same, JSON.stringify({ k1: r1.kept, k2: r2.kept, list, plain }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
