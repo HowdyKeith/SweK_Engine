@@ -15,6 +15,9 @@
 //   the trained sub -0.30, the screen raider -1.44, the wary sub 1.72); the sub sunk 97 against 96, the lead lost 1 against 1, of 160. On 128 seeds a sub, if
 //   that holds, about z 0.3: the station decides games now, but by this measure (sunk or not) they come out about even.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipFaintMate-selfcheck.mjs.
+// READ (tools/ship/takeSubShipFaintMate.reading.json): NOT CREDITED. Faint-hold less plain +0.019, z 1.34 (the hider 0.00, the co3 sub 1.09, the trained sub
+//   2.02, the screen raider -0.38, the wary sub 0.00); the sub sunk 429 against 418, the lead lost 2 against 3, of 640. The right way and larger than the forecast
+//   (z 0.16), short of 2. The hard ship's mate keeps the plain helm; the faint-hold helm is offered to YOUR mate as an experimental choice, not as the AI's.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

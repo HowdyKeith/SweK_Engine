@@ -284,3 +284,5 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   instead of chasing a far bearing (its fixes still reach it). Now the station decides games: on 2301-2316 the outcome changed in 22 of 32 (it changed in none
   before). The sub's score, reacting less plain: trained +0.031 and wary -0.288 there; on 2317-2364 trained -0.057 (z -0.66), wary -0.058 (z -0.70). At 10.5 dB,
   +0.013 and +0.017. Small and the right way at 9 dB against both subs, not enough to register. Recorded: MEASURED_FAINT_FIGHT, tools/ship/shipHelmReactFight.mjs.
+  REGISTERED AFTER ALL (tools/ship/takeSubShipFaintMate.mjs, the hard ship's mate, five subs, seeds 2201001-2201128): NOT CREDITED, +0.019 z 1.34 (the trained
+  sub alone z 2.02); sunk 429 against 418 of 640. The AI's mate stays plain. Offered in the game as YOUR mate's experimental helm (sub-vs-ship3d.html mateHelm).
