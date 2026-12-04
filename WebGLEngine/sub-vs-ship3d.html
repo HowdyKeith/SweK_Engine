@@ -55,6 +55,8 @@
   #log { position:absolute; right:12px; bottom:12px; max-width:min(360px, calc(100vw - 24px)); max-height:30vh; overflow:auto; font-size:12px; }
   #log div { color:var(--dim); } #log div.now { color:var(--ink); }
   #sonar { position:absolute; right:12px; top:140px; width:min(220px, 40vw); aspect-ratio:1; border-radius:50%; background:rgba(2,16,10,.85); border:1px solid #1f5a3a; }
+  #mateBox { position:absolute; right:12px; top:calc(150px + min(220px, 40vw)); width:min(140px, 28vw); font-size:12px; text-align:center; pointer-events:none; }   /* (2026-12-04) your mate's map */
+  #mateMap { width:100%; aspect-ratio:1; display:block; border-radius:8px; background:rgba(2,12,20,.8); border:1px solid #1f4a5a; }
   #tutor { position:absolute; left:50%; top:96px; transform:translateX(-50%); width:min(460px, calc(100vw - 32px)); }
   #tutor ol { margin:4px 0 0; padding-left:20px; } #tutor li.done { opacity:.55; text-decoration:line-through; } #tutor li.now { font-weight:bold; }
   #scores { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px, calc(100vw - 32px)); max-height:80vh; overflow:auto; }
@@ -110,6 +112,7 @@
 <div class="box" id="log"></div>
 <div class="box" id="keys" hidden></div>
 <canvas id="sonar" width="220" height="220" hidden aria-label="your sonar"></canvas>
+<div id="mateBox" hidden><canvas id="mateMap" width="140" height="140" aria-hidden="true"></canvas><div id="mateMode" role="status" aria-live="polite"></div></div>
 <div class="box" id="end" hidden role="dialog" aria-live="polite"></div>
 <div id="captions" aria-live="polite" hidden></div>
 <div class="box" id="settings" hidden role="dialog" aria-label="settings"></div>
@@ -217,8 +220,9 @@ const subMat = new THREE.MeshStandardMaterial({ color: 0x2d3a40, roughness: 0.55
 const subMesh = buildSub(THREE, subMat); scene.add(subMesh);
 // the ghost (2026-11-30): a see-through copy of the player's side, from the raced run
 const ghostMat = new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.35, depthWrite: false });
-// (2026-12-04) THE GHOST'S TRAIL: a faint line behind the 3D ghost along where it has been these last GHOST_TRAIL_S s, a point a second and the ghost's own (ghostPath on)
-const GHOST_TRAIL_S = 20, GHOST_TRAIL_MAX = GHOST_TRAIL_S + 2, ghostTrail = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(GHOST_TRAIL_MAX * 3), 3)), new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.5, depthWrite: false }));
+// (2026-12-04) THE GHOST'S TRAIL: a faint line behind the 3D ghost along where it has been these last ghostPath.trailS s, a point a second and the ghost's own (ghostPath on)
+const GHOST_TRAILS = [10, 20, 40], GHOST_TRAIL_MAX = 40 + 2,   // (2026-12-04) its length a setting: 10, 20 or 40 s (ghostPath.trailS)
+      ghostTrail = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(GHOST_TRAIL_MAX * 3), 3)), new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.5, depthWrite: false }));
 ghostTrail.frustumCulled = false; ghostTrail.visible = false; ghostTrail.geometry.setDrawRange(0, 0); scene.add(ghostTrail);
 let ghostMesh = null;
 const models = createShipModels(THREE);
@@ -283,6 +287,14 @@ state.racing = !!REPLAY && HASH.get("ghost") === "1";
 // link anyone can write, so the name is cut to NAME_MAX plain characters and only ever set as TEXT, never as HTML; the margin must be a number from 0 to 10.
 const NAME_MAX = 24, cleanName = (v) => String(v || "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, NAME_MAX);
 state.raceBy = state.racing ? cleanName(HASH.get("by")) : ""; { const w = Number(HASH.get("won")); state.raceWon = state.racing && HASH.has("won") && Number.isFinite(w) && w >= 0 && w <= 10 ? w : null; }
+// (2026-12-04) RACES AGAINST FRIENDS: each friend's run you have raced (a link with by= or won=), kept by the run itself (the link without by=/won=): their name and
+// margin, the mission, your tally against it and the last result -- the newest first, FRIENDS_MAX kept. Names go into the list as escaped text.
+const FRIENDS_MAX = 20, esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const friendKey = () => location.hash.slice(1).split("&").filter((p) => !/^(by|won)=/.test(p)).join("&");
+function readFriends() { try { const v = JSON.parse(localStorage.getItem("subShip.friends") || "[]"); return Array.isArray(v) ? v.filter((f) => f && typeof f.key === "string" && f.tally) : []; } catch { return []; } }
+function writeFriend(side, you, ghost) { if (!state.racing || !(state.raceBy || state.raceWon !== null)) return; try { const key = friendKey(), L = readFriends(), old = L.find((f) => f.key === key), f = old || { key, tally: { won: 0, lost: 0, tied: 0 } };
+    Object.assign(f, { by: state.raceBy, won: state.raceWon, mission: (MISSIONS[state.mission] || { label: state.mission }).label, you: state.you, last: side, lastYou: you, lastGhost: ghost, when: Date.now() }); f.tally[side === "you" ? "won" : side === "ghost" ? "lost" : "tied"]++;
+    localStorage.setItem("subShip.friends", JSON.stringify([f, ...L.filter((x) => x !== old)].slice(0, FRIENDS_MAX))); } catch { /* not kept */ } }
 function readName() { try { return cleanName(localStorage.getItem("subShip.name")); } catch { return ""; } }
 if (REPLAY) for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "mission", "diff", "daily", "mate", "mateHelm"]) if (HASH.has(k)) state[k] = k === "seed" ? Number(HASH.get(k)) : HASH.get(k);
 /** The two sides' players for a game: each looks at its own keys (the recorded ones in a replay), and takes only its own side's presses -- so two players at one keyboard
@@ -312,17 +324,18 @@ const sidesOf = (P, sc, ai) => ({ tactics: state.you === "sub" || state.you === 
  *  tools/ship/takeSubShipArmsRace4.mjs A); else the scenario's own. And EVERY AI HEDGEHOG SHIP THROWS THE K-GUN (2026-11-30, tools/ship/takeSubShipKgun.mjs: credited
  *  on the credited numbers, A, and on the default ones, B) -- the hard one, the hedgehog picked by hand, and (in runDuel) the hedgehog screen's corvettes. */
 function helmOf(P, sc) { state.helmNumbers = state.you === "sub" && state.diff === "hard" && sc.helm === "hedgehog" ? { ...HELM.HEDGEHOG_CREDITED, kgun: true } : sc.helm === "hedgehog" ? { kgun: true } : null;
-    const e = state.escort === "pair" && state.mateHelm === "faint" && sc.escorts ? sc.escorts[0] : null, mate = e ? { escortHelm: makeReactingMate({ base: e.heading, station: e.station, faint: MATE_FAINT_DB, ...(e.opts || {}) }) } : {};   // your mate's helm (2026-12-04)
+    // your mate's helm (2026-12-04): the faint-hold one if picked, else the one the duel would make itself (the same call, so the same game) -- either way watched
+    const e = state.escort === "pair" && sc.escorts ? sc.escorts[0] : null, mate = e ? { escortHelm: watchedMate(state.mateHelm === "faint" ? makeReactingMate({ base: e.heading, station: e.station, faint: MATE_FAINT_DB, ...(e.opts || {}) }) : HELM.makeHelm(e.helm, { base: e.heading, station: e.station, ...(e.opts || {}) }), e.station) } : {};
     return { ...(state.you === "ship" || state.you === "both" ? { helm: P.ship } : state.helmNumbers ? { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...state.helmNumbers }) } : {}), ...mate }; }
 function startLive(sc, ai) {
     const want = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed };
     const rec = { look: 0, bits: [], replay: takeFrom ? takeFrom.bits : REPLAY && state.replaying ? REPLAY : null, obsLog: null, ...(takeFrom ? { until: Infinity } : {}) }, trace = [];
     const P = makePlayers(rec, want, (o, side) => { if (side === "ship" && state.you === "both") return; if (live) { live.obs = o; if (o && o.mateFixes) (live.looks = live.looks || []).push(o); mateCue(o, rec); } if (rec.obsLog) rec.obsLog.push([trace.length, o]); });
-    const d = D.createDuel(sidesOf(P, sc, ai), sc, { trace, ...helmOf(P, sc) });
+    const helms = helmOf(P, sc), d = D.createDuel(sidesOf(P, sc, ai), sc, { trace, ...helms });
     while (trace.length === 0) d.step();
     // TAKE OVER HERE (2026-12-02): a replay handed to the player at the moment it showed -- the recorded keys play the game up to that tick, then the keyboard has it
     if (takeFrom) { while (d.tick < takeFrom.tick && d.step()); rec.until = rec.look; }   // the first row, so there is a scene to draw
-    live = { d, sc, want, acc: 0, obs: null, ended: false, rec, ghost: null };
+    live = { d, sc, want, acc: 0, obs: null, ended: false, rec, ghost: null, mate: helms.escortHelm || null };   // mate (2026-12-04): your mate's watched helm, for its map
     // THE GHOST RACE (2026-11-30): a replay link opened with ghost=1 is not played back but RACED -- the same game set up live, the recorded run stepped alongside
     // tick for tick and drawn as a ghost; the end screen sets the two scores side by side
     if (REPLAY && (state.racing || (takeFrom && takeFrom.race))) { const gRec = { look: 0, bits: [], replay: REPLAY, obsLog: null }, gWant = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed }, gTrace = [], GP = makePlayers(gRec, gWant, () => {});
@@ -405,7 +418,7 @@ function showEnd(r) {
     $("end").insertAdjacentHTML("beforeend", extra);
     if ($("ghostName")) $("ghostName").textContent = `${state.raceBy}'s run`;   // (2026-12-04) the sharer's name, as text
     // (2026-12-04) the race's end: the bar as it finished, and the result kept beside this mission's best (the scores list shows the tally)
-    if (raced !== null) { const side = raceBarInto($("endRace"), sc, raced, "at the end", ["you won the race", "the ghost won the race", "a tied race"]); writeRace(side); }
+    if (raced !== null) { const side = raceBarInto($("endRace"), sc, raced, "at the end", ["you won the race", "the ghost won the race", "a tied race"]); writeRace(side); writeFriend(side, sc, raced); }
     showBest();
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
     if (live && live.rec && (!live.rec.replay || live.rec.until !== undefined)) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.escort === "pair" ? { mate: state.mate, ...(state.mateHelm === "faint" ? { mateHelm: "faint" } : {}) } : {}), ...(state.daily ? { daily: state.daily } : {}) });
@@ -517,6 +530,7 @@ function drawScores() {
     const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
         ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a> <button class="share" data-run="${x.run}">share</button> <button class="share race" data-run="${x.run}">share as a race</button>` : ""}${x.race ? `<div class="races" style="font-size:12px;color:var(--dim)">${x.race}</div>` : ""}${x.raceRun ? `<div class="raceWin" style="font-size:12px"><a class="raceRun" href="${location.pathname}?watch=1#${x.raceRun.run}">your best race win</a> (by ${x.raceRun.margin.toFixed(2)}) <button class="share race" data-run="${x.raceRun.run}" data-margin="${x.raceRun.margin.toFixed(2)}">share your best race</button></div>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
+        ${(() => { const F = readFriends(); return F.length ? `<h3 style="margin:10px 0 4px;font-size:15px">Races against friends</h3><table id="friends"><tr><th>whose run</th><th>mission</th><th>you</th><th></th></tr>${F.map((f) => `<tr><td>${f.by ? esc(f.by) : "a shared run"}${Number.isFinite(f.won) ? ` <span style="color:var(--dim)">(won by ${f.won.toFixed(2)})</span>` : ""}</td><td>${esc(f.mission)}</td><td>${f.tally.won} won, ${f.tally.lost} lost${f.tally.tied ? `, ${f.tally.tied} tied` : ""}</td><td><a class="raceAgain" href="${location.pathname}?race=1#${esc(f.key)}${f.by ? `&amp;by=${encodeURIComponent(f.by)}` : ""}${Number.isFinite(f.won) ? `&amp;won=${f.won.toFixed(2)}` : ""}">race again</a></td></tr>`).join("")}</table>` : ""; })()}
         <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
     $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
@@ -526,6 +540,32 @@ function drawScores() {
 function showBest() { const b = readBest(); $("best").textContent = state.you === "watch" ? "" : b === null ? "no best yet" : `best ${b.toFixed(2)}`; }
 /** In a replay, the player's observation at time t: the last look at or before t's trace row. */
 function obsAt(t) { const L = run.obsLog, i = rowAt(t).i; let lo = 0, hi = L.length - 1, best = null; while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m][0] <= i) { best = L[m][1]; lo = m + 1; } else hi = m - 1; } return best; }
+// ---- YOUR MATE'S MAP (2026-12-04): where your mate is about you (your bow up, MATE_MAP_RANGE to the edge), where its station is, and what it is doing ----
+/** Watches a mate's helm without changing an order it gives: after each look, mode() is "holding on a faint contact" (the faint hold kept a boat from it this look),
+ *  "keeping station ahead"/"... abeam" (its order is the station-keeping one, brain/shipHelm.mjs stationOf, for the station it keeps now), or "hunting" (any other
+ *  order: chasing a bearing, running at a fix). `station()` is the station it keeps now ([ahead, abeam], m). */
+function watchedMate(helm, station) {
+    const P = helm.params, side = station[1] < 0 ? -1 : 1, from = P ? [P.ahead[0], side * Math.abs(P.ahead[1])] : station, to = P ? [P.abeam[0], side * Math.abs(P.abeam[1])] : station;
+    let mode = "keeping station", held = 0;
+    const now = () => (helm.reactedAt && helm.reactedAt() !== null ? to : from);
+    const decide = (obs) => { const o = helm(obs), h = helm.heldLooks ? helm.heldLooks() : 0, st = now();
+        if (h > held) mode = "holding on a faint contact"; else if (obs.self && obs.guide) { const k = HELM.stationOf(obs.self, obs.guide, st); mode = Math.abs(k.heading - o.heading) < 1e-9 && Math.abs(k.speed - o.speed) < 1e-9 ? `keeping station ${st[0] > 0 ? "ahead" : st[0] < 0 ? "astern" : "abeam"}` : "hunting"; }
+        held = h; return o; };
+    decide.mode = () => mode; decide.station = now; decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
+    return decide;
+}
+const MATE_MAP_RANGE = 800;
+function drawMateMap() {
+    const box = $("mateBox"), m = live && live.mate, row = run && run.live && run.trace.at(-1); box.hidden = !(m && state.you === "ship" && row && row.ships); if (box.hidden) return;
+    const cv = $("mateMap"), g = cv.getContext("2d"), W = cv.width, R = W / 2 - 8, you = row.ship, mate = row.ships[1]; g.clearRect(0, 0, W, W);
+    const at = (x, y) => { const dx = x - you.x, dy = y - you.y, d = Math.min(MATE_MAP_RANGE, Math.hypot(dx, dy)), rel = Math.atan2(-dy, dx) - you.heading; return [W / 2 + Math.sin(rel) * R * d / MATE_MAP_RANGE, W / 2 - Math.cos(rel) * R * d / MATE_MAP_RANGE]; };
+    g.fillStyle = "#7fe3a3"; g.beginPath(); g.moveTo(W / 2, W / 2 - 6); g.lineTo(W / 2 - 4, W / 2 + 5); g.lineTo(W / 2 + 4, W / 2 + 5); g.fill();   // you, bow up
+    const st = m.station(), f = [Math.cos(you.heading), -Math.sin(you.heading)], r = [-Math.sin(you.heading), -Math.cos(you.heading)], sp = at(you.x + f[0] * st[0] + r[0] * st[1], you.y + f[1] * st[0] + r[1] * st[1]);
+    g.strokeStyle = "#5fd7ff"; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.arc(sp[0], sp[1], 6, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);   // its station
+    const mp = at(mate.x, mate.y); g.fillStyle = mate.alive ? "#5fd7ff" : "#5a6a70"; g.beginPath(); g.arc(mp[0], mp[1], 4.5, 0, 2 * Math.PI); g.fill();
+    const text = mate.alive ? `mate: ${m.mode()}` : "mate: sunk"; if ($("mateMode").textContent !== text) $("mateMode").textContent = text;
+    cv.dataset.mate = `${mp[0].toFixed(2)},${mp[1].toFixed(2)}`; cv.dataset.station = `${sp[0].toFixed(2)},${sp[1].toFixed(2)}`;
+}
 function drawSonar() {
     const cv = $("sonar"); if (cv.hidden) return; const g = cv.getContext("2d"), W = cv.width, R = W / 2 - 6, o = run && run.replay ? obsAt(state.t) : live && live.obs; g.clearRect(0, 0, W, W);
     g.strokeStyle = "#1f5a3a"; g.lineWidth = 1; for (const k of [1 / 3, 2 / 3, 1]) { g.beginPath(); g.arc(W / 2, W / 2, R * k, 0, 2 * Math.PI); g.stroke(); }
@@ -623,9 +663,9 @@ function show(t) {
     if (live && live.ghost && live.ghost.trace.length) {
         if (!ghostMesh || ghostMesh.userData.side !== state.you) { if (ghostMesh) scene.remove(ghostMesh); ghostMesh = (state.you === "ship" ? models.shipForClass(state.cls) : buildSub(THREE, ghostMat)); ghostMesh.traverse((o) => { if (o.isMesh) o.material = ghostMat; }); ghostMesh.userData.side = state.you; scene.add(ghostMesh); }
         const g = live.ghost.trace[live.ghost.trace.length - 1], gv = state.you === "ship" ? g.ship : g.sub; ghostMesh.visible = true; ghostMesh.position.copy(toScene(gv.x, gv.y, state.you === "ship" ? 0 : gv.depth)); ghostMesh.rotation.set(0, gv.heading, 0);
-        // the trail: rows on the whole second (a trace row every 6 ticks) from GHOST_TRAIL_S s before the ghost's newest row, ending where the ghost is drawn
+        // the trail: rows on the whole second (a trace row every 6 ticks) from ghostPath.trailS s before the ghost's newest row, ending where the ghost is drawn
         const pos = ghostTrail.geometry.attributes.position; let n = 0;
-        if (ghostPath.on) for (const r of live.ghost.trace) { if (g.tick - r.tick > GHOST_TRAIL_S / D.DT || (r.tick % 30 !== 0 && r !== g) || n >= GHOST_TRAIL_MAX) continue; const v = state.you === "ship" ? r.ship : r.sub, q = toScene(v.x, v.y, state.you === "ship" ? 0 : v.depth); pos.setXYZ(n++, q.x, q.y, q.z); }
+        if (ghostPath.on) for (const r of live.ghost.trace) { if (g.tick - r.tick > ghostPath.trailS / D.DT || (r.tick % 30 !== 0 && r !== g) || n >= GHOST_TRAIL_MAX) continue; const v = state.you === "ship" ? r.ship : r.sub, q = toScene(v.x, v.y, state.you === "ship" ? 0 : v.depth); pos.setXYZ(n++, q.x, q.y, q.z); }
         pos.needsUpdate = true; ghostTrail.geometry.setDrawRange(0, n); ghostTrail.visible = n > 1;
     } else { if (ghostMesh) ghostMesh.visible = false; ghostTrail.visible = false; }
     if (row.ships) escortMeshes.forEach((m, k) => { const e = row.ships[k + 1], EC = SH.SHIP_CLASSES[e.cls]; m.position.set(e.x, sea.heightAt(e.x, e.y, t) * 0.5 - (e.alive ? 0 : EC.draft * 1.5), e.y); m.rotation.set(0, e.heading, e.alive ? 0 : -0.25); });
@@ -709,17 +749,19 @@ $("contrast").addEventListener("click", () => setContrast(document.documentEleme
 // MOTION -- no flash light, dimmer blasts, ping rings that do not grow -- on by itself when the system asks for it; the choices kept in this browser
 const calm = { on: false };
 // (2026-12-04) the ghost's path on the sonar and its trail in 3D: on unless turned off in the settings (kept in this browser)
-const ghostPath = { on: true }; { let kept = null; try { kept = localStorage.getItem("subShip.ghostPath"); } catch { /* none */ } ghostPath.on = kept !== "0"; }
+const ghostPath = { on: true, trailS: 20 }; { let kept = null, len = null; try { kept = localStorage.getItem("subShip.ghostPath"); len = Number(localStorage.getItem("subShip.ghostTrailS")); } catch { /* none */ } ghostPath.on = kept !== "0"; if (GHOST_TRAILS.includes(len)) ghostPath.trailS = len; }   // trailS (2026-12-04): 10, 20 or 40 s
 { let kept = null; try { kept = localStorage.getItem("subShip.calm"); } catch { /* none */ } calm.on = kept === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : kept === "1"; }
 const keyName = (k) => (k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k);
 function drawSettings() {
     const el = $("settings"); if (el.hidden) return;
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Settings</h2><div style="display:flex;flex-wrap:wrap;gap:4px 14px"><label><input type="checkbox" id="calmBox" ${calm.on ? "checked" : ""}> reduced motion</label>
-        <label><input type="checkbox" id="ghostPathBox" ${ghostPath.on ? "checked" : ""}> the ghost's path (sonar and trail)</label></div>
+        <label><input type="checkbox" id="ghostPathBox" ${ghostPath.on ? "checked" : ""}> the ghost's path (sonar and trail)</label>
+        <label>trail <select id="trailLen">${GHOST_TRAILS.map((v) => `<option value="${v}" ${v === ghostPath.trailS ? "selected" : ""}>${v} s</option>`).join("")}</select></label></div>
         <div><label>your name, on races you share <input id="nameBox" maxlength="${NAME_MAX}" autocomplete="nickname"></label></div>
         <table>${CANON.map(([c, what]) => `<tr><td>${what}</td><td><kbd>${rebinding === c ? "press a key" : keyName(binding[c])}</kbd></td><td><button data-rebind="${c === " " ? "space" : c}">change</button></td></tr>`).join("")}</table>
         <button id="keysReset">standard keys</button> <button id="settingsClose">close</button>`;
     $("nameBox").value = readName(); $("nameBox").onchange = (e) => { const v = cleanName(e.target.value); e.target.value = v; try { if (v) localStorage.setItem("subShip.name", v); else localStorage.removeItem("subShip.name"); } catch { /* not kept */ } };   // (2026-12-04)
+    $("trailLen").onchange = (e) => { const v = Number(e.target.value); if (GHOST_TRAILS.includes(v)) { ghostPath.trailS = v; try { localStorage.setItem("subShip.ghostTrailS", String(v)); } catch { /* not kept */ } } };
     $("ghostPathBox").onchange = (e) => { ghostPath.on = e.target.checked; try { localStorage.setItem("subShip.ghostPath", ghostPath.on ? "1" : "0"); } catch { /* not kept */ } };
     $("calmBox").onchange = (e) => { calm.on = e.target.checked; try { localStorage.setItem("subShip.calm", calm.on ? "1" : "0"); } catch { /* not kept */ } };
     for (const b of el.querySelectorAll("[data-rebind]")) b.onclick = () => { rebinding = b.dataset.rebind === "space" ? " " : b.dataset.rebind; drawSettings(); };
@@ -752,8 +794,8 @@ const handle = window.__subShip = {
     frames: 0, state, get run() { return run; }, scene, camera, renderer, subMesh, get shipMesh() { return shipMesh; }, get escortMesh() { return escortMesh; }, get escortMeshes() { return escortMeshes; }, pools, flash, sea, lit, draw,
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
-    advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); return row; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
@@ -767,7 +809,7 @@ function frame(ms) {
     else if (state.playing) { state.t += dt * state.speed; if (state.t > run.seconds) state.t = run.seconds; $("scrub").value = Math.round(1000 * state.t / Math.max(1e-6, run.seconds)); }
     sea.update(state.t);
     const row = show(state.t); aim(row);
-    draw(state.t); drawSonar(); soundTo(Math.floor(state.t / D.DT)); handle.frames++;
+    draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); handle.frames++;
     requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

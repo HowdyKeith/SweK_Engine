@@ -20,6 +20,7 @@
 //  14  REMATCH THE GHOST, THE RACES IN THE CAMPAIGN'S SUMMARY   (2026-12-04)
 //  15  YOUR BEST RACE WIN, THE GHOST'S PATH ON THE SONAR   (2026-12-04)
 //  16  YOUR MATE'S EXPERIMENTAL HELM, WHOSE RUN YOU RACE, THE GHOST'S PATH AS A SETTING AND A TRAIL   (2026-12-04)
+//  17  YOUR MATE'S MAP, RACES AGAINST FRIENDS, THE TRAIL'S LENGTH   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -549,6 +550,52 @@ await section(async () => {
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     ok("!! THE GHOST'S TRAIL IN 3D: on by default, 21 or 22 points (a point a second for the last 20 s, and the ghost's own), its last point at the ghost", on.on && on.visible && on.n >= 21 && on.n <= 22 && Math.hypot(...on.last) < 1e-3 && on.marks > 0 && errs.length === 0, JSON.stringify(on));
     ok("!! THE GHOST'S PATH IS A SETTING: turned off, kept in this browser -- no path on the sonar, no trail; the ghost itself still drawn", kept === "0" && !off.on && !off.visible && off.marks === "0" && off.mesh === true && errs.length === 0, JSON.stringify({ kept, off }));
+});
+console.log("17. YOUR MATE'S MAP, RACES AGAINST FRIENDS, THE TRAIL'S LENGTH (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const local = (url) => url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#");
+    // WATCHING YOUR MATE CHANGES NOTHING IT DOES: the plain mate watched, against the duel's own mate, and the faint-hold mate watched against itself unwatched -- the same games
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); await pg.evaluate(() => localStorage.clear());
+    const same = await pg.evaluate(async () => { const D = await import("/brain/subShipDuel.mjs"), HELM = await import("/brain/shipHelm.mjs"), AS = await import("/brain/autopilotSub.mjs"), TA = await import("/brain/subTactics.mjs"), R = await import("/brain/shipHelmReact.mjs"), h = window.__subShip, out = [];
+        for (let seed = 1; seed <= 4; seed++) { const sc = D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: [250, 250], opts: { kgun: true } }] }), e = sc.escorts[0], key = (r) => JSON.stringify([r.score, r.ticks, r.winner, r.subFate]);
+            const fly = (mate) => key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { ...(mate ? { escortHelm: mate } : {}) })), faint = () => R.makeReactingMate({ base: e.heading, station: e.station, faint: 9, kgun: true });
+            out.push(fly(null) === fly(h.watchedMate(HELM.makeHelm("hedgehog", { base: e.heading, station: e.station, kgun: true }), e.station)) && fly(faint()) === fly(h.watchedMate(faint(), e.station))); }
+        return out; });
+    // YOUR MATE'S MAP: hunt the hider as a pair, seed 6 -- shown as the ship with a mate, your mate where its station is at the start, its mode each second for two minutes
+    const modesOf = async (mh) => { await open(`${base}?mission=huntHider&seed=6&pause=1${mh ? `&mateHelm=${mh}` : ""}`); return pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("mateMap"), seen = [];
+        h.advance(1); const start = { shown: !document.getElementById("mateBox").hidden, mate: cv.dataset.mate.split(",").map(Number), station: cv.dataset.station.split(",").map(Number) };
+        for (let i = 0; i < 120; i++) { h.advance(1); const t = document.getElementById("mateMode").textContent; if (seen.at(-1) !== t) seen.push(t); } return { start, seen }; }); };
+    const plain = await modesOf(""), faint = await modesOf("faint");
+    // as the sub in the same pair game (the mate still there, your foe's now): no map
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); const asSub = await pg.evaluate(() => { const y = document.getElementById("you"); y.value = "sub"; y.dispatchEvent(new Event("change")); const h = window.__subShip; h.advance(5); return document.getElementById("mateBox").hidden && !!(h.live && h.live.mate); });
+    await open(`${base}?cls=corvette&seed=6&play=ship&pause=1`); const alone = await pg.evaluate(() => { window.__subShip.advance(5); return document.getElementById("mateBox").hidden; });
+    const near = (a, b, d) => Math.hypot(a[0] - b[0], a[1] - b[1]) < d, ok3 = (L) => L.every((t) => /^mate: (keeping station (ahead|abeam|astern)|hunting|holding on a faint contact|sunk)$/.test(t));
+    ok("!! WATCHING YOUR MATE CHANGES NOTHING IT DOES: the plain mate watched plays the duel's own mate's games, the faint-hold mate watched plays its own (seeds 1-4)", same.length === 4 && same.every(Boolean) && errs.length === 0, JSON.stringify(same));
+    ok("!! YOUR MATE'S MAP: shown when you are the ship with a mate (not as the sub, not alone); at the start your mate sits on its station's ring; its mode named as it changes -- keeping station ahead, hunting; the faint-hold mate also holding on a faint contact, the plain one never",
+        plain.start.shown && near(plain.start.mate, plain.start.station, 3) && ok3(plain.seen) && ok3(faint.seen) && plain.seen[0] === "mate: keeping station ahead" && plain.seen.includes("mate: hunting") && !plain.seen.includes("mate: holding on a faint contact")
+        && faint.seen.includes("mate: holding on a faint contact") && asSub && alone && errs.length === 0, JSON.stringify({ plain, faint: faint.seen, asSub, alone }));
+    // RACES AGAINST FRIENDS: a friend's run raced twice (the second from the list's "race again"); your own race is not kept as a friend's
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear()); await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p");
+    const run = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
+    await open(local(run) + "&ghost=1"); await pg.evaluate(() => window.__subShip.advance(500)); const own = await pg.evaluate(() => window.__subShip.readFriends().length);
+    await open(local(run) + "&ghost=1&by=" + encodeURIComponent("Tom &amp; Jerry") + "&won=1.25"); await pg.keyboard.down("a"); await pg.evaluate(() => window.__subShip.advance(30)); await pg.keyboard.up("a");
+    const first = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); document.getElementById("scoresBtn").click(); const a = document.querySelector("#friends a.raceAgain"); return { F: h.readFriends(), href: a && a.getAttribute("href"), row: [...(document.querySelector("#friends tr:nth-child(2)") || { children: [] }).children].map((td) => td.textContent) }; });
+    await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + first.href.replace("?race=1#", "?race=1&pause=1#")); await pg.evaluate(() => window.__subShip.advance(500));
+    const second = await pg.evaluate(() => { document.getElementById("scoresBtn").click(); return { F: window.__subShip.readFriends(), cells: [...document.querySelectorAll("#friends td")].map((td) => td.textContent), html: document.getElementById("friends").innerHTML }; });
+    const f1 = first.F[0], f2 = second.F[0];
+    ok("!! RACES AGAINST FRIENDS: a friend's run raced is kept (their name, their margin, the mission, your result); \"race again\" races it again with their name, and the tally grows (one entry, two races); your own race is not kept as a friend's",
+        own === 0 && first.F.length === 1 && f1.by === "Tom &amp; Jerry" && f1.won === 1.25 && f1.tally.won === 1 && f1.last === "you" && /by=Tom%20%26amp%3B%20Jerry/.test(first.href || "") && /won=1\.25/.test(first.href || "")
+        && second.F.length === 1 && f2.key === f1.key && f2.tally.won + f2.tally.lost + f2.tally.tied === 2 && f2.tally.won >= 1 && errs.length === 0, JSON.stringify({ own, f1, href: (first.href || "").slice(-60), f2: f2 && f2.tally }));
+    ok("!! THE LIST SHOWS IT AS TEXT: the name as written (\"Tom &amp; Jerry\", not \"Tom & Jerry\"), the margin, the mission, the tally",
+        first.row[0] === "Tom &amp; Jerry (won by 1.25)" && first.row[1] === "free play" && first.row[2] === "1 won, 0 lost" && second.cells[2] === "2 won, 0 lost" && second.cells[0] === "Tom &amp; Jerry (won by 1.25)" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
+    // THE TRAIL'S LENGTH: 10, 20 or 40 s, kept; 40 s gives 41 or 42 points 60.4 s in, 10 s gives 11 or 12
+    const trail = async (len) => { await open(local(run) + "&ghost=1"); await pg.evaluate((v) => { document.getElementById("settingsBtn").click(); const sel = document.getElementById("trailLen"); sel.value = String(v); sel.dispatchEvent(new Event("change")); document.getElementById("settingsBtn").click(); }, len);
+        await open(local(run) + "&ghost=1"); return pg.evaluate(() => new Promise((res) => { const h = window.__subShip; h.advance(60.4); requestAnimationFrame(() => requestAnimationFrame(() => res({ kept: localStorage.getItem("subShip.ghostTrailS"), s: h.ghostPath.trailS, n: h.ghostTrail.geometry.drawRange.count }))); })); };
+    const t40 = await trail(40), t10 = await trail(10);
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE TRAIL'S LENGTH IS A SETTING (10, 20 or 40 s), kept: at 40 s, 41 or 42 points; at 10 s, 11 or 12", t40.kept === "40" && t40.s === 40 && t40.n >= 41 && t40.n <= 42 && t10.kept === "10" && t10.s === 10 && t10.n >= 11 && t10.n <= 12 && errs.length === 0, JSON.stringify({ t40, t10 }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
