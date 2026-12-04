@@ -16,13 +16,17 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const OUT = path.join(HERE, "..", "..", "brain", "subShipChanges.json");
 /** Whether a reading credits `fight` (null: the reading's own `credited`). Pure. */
 export function creditedIn(reading, fight) { return fight ? !!(reading && reading[fight] && reading[fight].credited === true) : !!(reading && reading.credited === true); }
+/** Whether one GAME_CHANGE entry is shown (2026-12-03): its fight credited and, with `over` (a rival fight of the same study, whose change would replace it), the
+ *  rival not credited or leading by less. Pure. */
+export function shownIn(reading, gc) { return creditedIn(reading, gc.fight) && !(gc.over && creditedIn(reading, gc.over) && reading[gc.over].pooled.mean >= reading[gc.fight].pooled.mean); }
 /** The changes: every study in `here` with a GAME_CHANGE whose reading credits it. */
 export async function build(here = HERE) {
     const out = [];
     for (const f of fs.readdirSync(here).filter((f) => /^takeSubShip\w*\.mjs$/.test(f) && !f.includes("-selfcheck")).sort()) {
         const mod = await import(pathToFileURL(path.join(here, f)).href), gc = mod.GAME_CHANGE; if (!gc) continue;
         const rp = path.join(here, f.replace(/\.mjs$/, ".reading.json")); if (!fs.existsSync(rp)) continue;
-        if (creditedIn(JSON.parse(fs.readFileSync(rp, "utf8")), gc.fight)) out.push({ date: gc.date, text: gc.text, study: `tools/ship/${f}` });
+        const reading = JSON.parse(fs.readFileSync(rp, "utf8"));   // GAME_CHANGE may be a list (2026-12-03): one entry a fight, at most one shown where they rival
+        for (const g of Array.isArray(gc) ? gc : [gc]) if (shownIn(reading, g)) out.push({ date: g.date, text: g.text, study: `tools/ship/${f}` });
     }
     return out.sort((a, b) => a.date.localeCompare(b.date) || a.study.localeCompare(b.study));
 }

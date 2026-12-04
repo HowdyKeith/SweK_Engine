@@ -150,4 +150,157 @@ HOW HARD THE SUB'S MISSIONS ARE (2026-12-02, exploration seeds 2301-2332; the AI
   NO MISSION IS A WALL: each has a sub that wins it. The screens are the hard ones (the best stand-in wins about one in seven) -- the campaign's third and fourth
   stages -- and on hard, surviving the pair is a hider's game (the co3 sub 22 of 32, the attackers 1-3). (On 12-02 the convoy escorts at the hard ship's numbers
   sank every sub almost every time; the page never flies its escorts at those numbers, so that was the training's setting, not the game's.) Nothing changed.
+
+THE HEDGEHOG-SCREEN SUB (2026-12-03, `node brain/subShipCoTrain.mjs hhsub --iterations 60 --out brain/subShipHhSub.json`, 1 min 52 s):
+  from the attacker, its score against the page's hedgehog screen (two hedgehog corvettes with the K-gun, default numbers), seeds 3801-3816; fitness 0.497 by step 29.
+  held out (3901-3948): score / freighter damage / freighters sunk / sub sunk --
+    hedgehog-screen sub   -0.093 / 0.396 / 7 / 16
+    attacker              -0.415 / 0.281 / 5 / 26
+    convoy sub            -0.347 / 0.301 / 3 / 23
+    screen raider         -1.220 / 0.063 / 1 / 43
+  Registered (tools/ship/takeSubShipHhSub.mjs) against the attacker on both screens: NOT CREDITED, z 1.97 against the 2 asked (freighters 14 against 6). Asked
+  again on 64 new seeds (tools/ship/takeSubShipHhSub2.mjs): CREDITED, z 3.58 (the hedgehog screen z 3.27, 13 against 6). The page's default sub against a screen is
+  now the hedgehog-screen sub ("hh-raider").
+
+THE HARD SUB (2026-12-03, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --out brain/subShipHardSub.json`, 3 min 16 s):
+  from the co3 sub, its score against the hard ship (the credited numbers with the K-gun) alone and with its mate AHEAD (the fight "pairAhead"), seeds 4001-4016;
+  fitness -0.179 to -0.145 in 60 steps (three improvements).
+  held out (4101-4148): score / sub sunk / ship sunk --       alone              with the mate ahead
+    hard sub                                                 0.000 / 0 / 0      -0.634 / 19 / 0
+    co3 sub                                                  0.000 / 0 / 0      -0.779 / 23 / 0
+    wary sub                                                 0.000 / 0 / 0      -0.731 / 22 / 0
+    attacker                                                -0.568 / 16 / 0     -1.242 / 45 / 1
+  Alone, every sub but the attacker keeps away and scores 0; against the pair the hard sub is sunk a little less. On exploration seeds 2301-2332 against the wary
+  sub (the page's sub when you play the ship on hard): -0.021, z -0.28 (alone z -1.00; with the mate z 0.04) -- NO BETTER. Not registered: a study would read
+  not credited, and nothing in the game would change. The wary sub stays.
+
+THE HARD SUB THAT ATTACKS (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --attack 1 --sunk-penalty 0.5 --start attacker
+  --out brain/subShipHardAttacker.json`, 2 min 19 s): the first hard sub only hid, so this one is paid for the damage it deals and charged for being sunk, from the
+  attacker. Fitness -0.907 to -0.886 (two improvements).
+  held out (4101-4148): score / damage dealt / sub sunk / ship sunk --   alone                    with the mate ahead
+    attacking hard sub                                                  -0.551 / 0.000 / 12 / 0   -1.085 / 0.148 / 42 / 4
+    attacker                                                            -0.568 / 0.000 / 16 / 0   -1.242 / 0.097 / 45 / 1
+    wary sub                                                             0.000 / 0.000 /  0 / 0   -0.731 / 0.000 / 22 / 0
+  It attacks: the most damage to the pair and four ships sunk of 48. But it is sunk 42 times of 48 against the wary sub's 22 -- to a player on hard it would be easier
+  prey, not a harder fight. Not registered; the wary sub stays. (Alone, no sub hurts the hard ship at all: it is the mate that gives a sub something to hit.)
+
+THE HARD SUB THAT ATTACKS, CHARGED MORE FOR BEING SUNK (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --attack 1 --sunk-penalty 2
+  --start attacker --out brain/subShipHardAttacker2.json`, 2 min 58 s): the same, with being sunk charged four times as much (2, not 0.5), to look for a sub both
+  dangerous and hard to sink. Fitness -1.882 to -1.477 (five improvements).
+  held out (4101-4148): score / damage dealt / sub sunk / ship sunk --   alone                    with the mate ahead
+    attacking hard sub, sunk charged 2                                  -0.442 / 0.000 / 13 / 0   -1.151 / 0.212 / 46 / 2
+    attacker                                                            -0.568 / 0.000 / 16 / 0   -1.242 / 0.097 / 45 / 1
+    wary sub                                                             0.000 / 0.000 /  0 / 0   -0.731 / 0.000 / 22 / 0
+  The heavier charge did not make it careful: it dealt the most damage yet (0.212) and was sunk 46 times of 48, more than the first (42) and twice the wary sub. On
+  16 training seeds a pass that lands one more hit outweighs a sinking it was going to suffer anyway: from the attacker, the search finds bolder, not safer. A sub
+  both dangerous and hard to sink was not found this way; it would want a start that already survives (the wary sub) and an attack term it can learn into.
+  Not registered; the wary sub stays.
+
+THE CAREFUL HARD SUB, FROM THE CO3 SUB (2026-12-04, `node brain/subShipCoTrain.mjs hardsub --iterations 60 --attack 1 --sunk-penalty 0.5 --start co3
+  --out brain/subShipHardCareful.json`, and the same with --attack 2 --sunk-penalty 1): the other way in -- start from a sub that already survives and pay it to
+  attack. (The wary sub itself is hand-written, brain/subChargeEvasion.mjs makeWary, not numbers a search can start from; the co3 sub is sunk about as often.)
+  Fitness -0.439 to -0.187 (the first) and -0.533 to -0.219 (the second), six improvements each.
+  held out (4101-4148): score / damage dealt / sub sunk / ship sunk --   alone                    with the mate ahead
+    careful hard sub (either run)                                        0.000 / 0.000 /  0 / 0   -0.817 / 0.000 / 24 / 0
+    co3 sub                                                              0.000 / 0.000 /  0 / 0   -0.779 / 0.000 / 23 / 0
+    wary sub                                                             0.000 / 0.000 /  0 / 0   -0.731 / 0.000 / 22 / 0
+  The two runs found THE SAME SUB, number for number (the second file was a copy and is not kept): from the co3 sub no training fight ever lands a hit, so the
+  attack term is zero everywhere the search looks and only the sunk charge steers it -- the same steps, scaled. It never attacks, and is sunk a little more than
+  the co3 sub. Not registered; the wary sub stays.
+  WHAT THE THREE TRIES SAY: from the attacker the search gets bolder (sunk 42, then 46); from the co3 sub it stays hidden (dealt 0). Neither end moves toward the
+  middle: the step from "never in range" to "in range and alive" is not one a small change to the numbers takes. A sub both dangerous and hard to sink would want
+  a different shape -- an attack mode switched on only when the mate is out of reach (the wary sub's evasion with the attacker's approach), not a retune of one.
+
+YOUR MATE ABEAM AGAINST THE HIDER (2026-12-04, tools/ship/takeSubShipPairAbeam.mjs, 128 seeds a stand-in): CREDITED, narrowly -- abeam less astern +0.078, z 2.10
+  (the default stand-in z 0.30, the credited z 2.66); the hider sunk 76 times abeam against 56 astern, of 256. The 64-seed study's z 0.59 was a small sample of a
+  small gain. Ahead (+0.203 there) stays the pair mission's start; abeam is a fair second, as it was for the hard ship's mate.
+
+THE HARD MATE ABEAM AGAINST AHEAD, HEAD TO HEAD (2026-12-04, tools/ship/takeSubShipHardMate.mjs, 128 seeds a sub, five subs): AHEAD CREDITED -- ahead less abeam
+  +0.120, z 5.19 (every sub but the trained one leans ahead; the trained sub z -1.68 the other way); the sub sunk 449 times ahead against 372 abeam, of 640.
+  Forecast level (z 0.40 on the exploration seeds; 0.007 apart against astern). "A fair second" was too kind for the hard ship's mate: ahead is the station.
+
+THE HARD MATE'S THREE STATIONS AGAIN, ON A FRESH RANGE (2026-12-04, tools/ship/takeSubShipHardMate2.mjs, 128 seeds a sub, five subs): AHEAD AND ABEAM LEVEL --
+  ahead less abeam +0.033, z 1.31, not credited (the trained sub z -2.59 the other way). Abeam over astern credited (z 4.22); ahead over astern z 5.25 but not
+  credited, the trained sub z -2.67 against it. So the line above was too quick: of four readings of ahead against abeam, one (the head-to-head study) credits
+  ahead; three read them level. NOT a change in the simulation -- the mate-station study's rows flown again came back the same, 192 of 192. What every reading
+  agrees on: both stations beat astern; ahead gains against most subs and costs against the trained sub, which sinks the lead more often with the mate ahead. The
+  page keeps the mate ahead (the head-to-head credit stands as read); abeam is as good a choice, and better against the trained sub.
+
+YOUR MATE AHEAD AGAINST ABEAM IN THE PAIR MISSION (2026-12-04, tools/ship/takeSubShipPairMate.mjs, 128 seeds a stand-in): AHEAD CREDITED -- +0.105, z 2.50 (the
+  credited stand-in z 2.76, the default 0.79); the hider sunk 115 times ahead against 88 abeam, of 256. Against the hider ahead is the station; the mate stays ahead.
+
+WHY THE TRAINED SUB IS THE ONE THAT DOES BETTER AGAINST A MATE AHEAD (2026-12-04; diagnostic, not a study -- the fresh-range study's own seeds, 2161001-2161128,
+  flown again with who sank the sub and when). The mate's station works through what the SUB does when it meets the mate:
+    sub       station   sunk by the lead / by the mate   mean time sunk   lead lost
+    trained   astern    112 / 11                          129 s            0
+    trained   abeam      85 / 38                          129 s            0
+    trained   ahead      55 / 58                          113 s            5
+    wary      abeam      38 / 11                          222 s            0
+    wary      ahead      64 /  2                          152 s            0
+    hider     abeam      44 / 14                          234 s            0
+    hider     ahead      57 /  2                          147 s            0
+  A CAUTIOUS sub (the wary sub, the hider) backs off from the mate ahead -- into the lead's hedgehog: with the mate ahead the lead sinks it nearly every time, some
+  70-90 s sooner. A sub that CHARGES (the trained sub) does not back off: it meets the mate ahead first, which takes half the kills, and on the seeds where it
+  gets past it finds the lead with nothing between, and sinks it (5 of 128; 0 at the other stations). How close it gets is not the difference (within 60 m of the
+  lead on 23 of 128 seeds abeam and ahead alike); who meets it first is.
+  SHOULD THE HARD MATE PICK ITS STATION BY SUB? Not in the game: the hard mate sails when YOU are the sub, and the AI ship cannot know which sub you are. What it
+  could know is how you behave -- a mate that drops back abeam once a contact closes fast would cover a player who charges, and stay ahead against one who hides.
+  That is a new helm, not a station; noted, not built.
+
+THE TWO-MODE HARD SUB (2026-12-04; explored, not registered). The plan was the wary sub's caution with the attacker's approach, switched by what it hears. The
+  contacts carry bearing, elevation and loudness, no ids, so "the mate within reach" is two ships heard at a high elevation. Tried on the training seeds
+  (4001-4016): careful (the wary sub) whenever one or two ships were close, at four elevations and two hold times -- EVERY setting that kept it alive dealt
+  nothing; the damage comes only from the attacker's close approach. Then FIRE ONCE, THEN HIDE: the attacker until its first torpedo, the wary sub for the rest of
+  the game. Held out (4101-4148), with the mate ahead: score -0.653, damage dealt 0.038, sunk 23 of 48 -- against the wary sub's -0.731 / 0.000 / 22 and the
+  attacker's -1.242 / 0.097 / 45. The first sub that is both dangerous and nearly as hard to sink as the wary sub, with the better score; but it misses the bar set
+  for it (sunk no more than the wary sub) by one, and alone it is sunk as often as the attacker (16 of 48 against 0: its approach is the attacker's). Any retreat
+  added to the approach (careful once a ship is close) took all its damage away. Not registered on this; it is the candidate for a registered study against the
+  wary sub, on the score.
+  BUILT (2026-12-04): brain/subShipFireHide.mjs, with THE FIX FOR ALONE -- careful until it has heard TWO ships at once, so against one ship it is the wary sub,
+  game for game (64 of 64 on the exploration seeds). Held out on the hard ship's seeds with the mate ahead: -0.732 against the wary sub's -0.731, dealt 0.038,
+  sunk 25 of 48 (the unfixed one: -0.653, 23 -- waiting to hear two ships costs it a little). WHERE THE GAME COULD USE IT: you the ship on hard meet the wary sub,
+  and sail alone unless you take your mate -- alone the two play the same game, so the one game it could change is you on hard WITH YOUR MATE. Registered there:
+  tools/ship/takeSubShipFireHide.mjs (forecast: not credited, z -1.52 the wrong way).
+  READ: NOT CREDITED, +0.170 z 1.81 -- the right way after all, against the forecast, but short. The two stand-ins split: the default z 0.18, the credited hard
+  one z 2.28. Sunk 62 against 67 of 128; alone the same game on all 128. The game keeps the wary sub. If it is tried again, it is a new study against the hard
+  stand-in alone, on fresh seeds.
+  TRIED AGAIN (tools/ship/takeSubShipFireHide2.mjs, the hard stand-in only, seeds 2191001-2191128): NOT CREDITED, +0.034 z 0.39, sunk 61 against 61. The
+  lead did not replicate. Closed: the wary sub stays.
+
+THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shipHelmReact-selfcheck.mjs; NOT in the game). The hedgehog helm, unchanged inside,
+  keeping station ahead until it hears a contact closing fast (the loudest boat's level rising 0.2 dB a second, a straight-line fit over 30 s), then abeam. IT
+  WORKS AS BUILT -- and in the hard ship's fight it CHANGES NOTHING: on the exploration seeds it reacted in 37 of 64 games against the trained and wary subs and the
+  outcome of every one was the plain mate's. The reason is in the helm: a mate keeps station only while it has nothing to hunt, and here it hears the sub from its
+  first look (a level near 11 dB) and hunts it from then on -- its station is only where it starts. So no study was registered: two helms that play the same game
+  have nothing to decide. What WOULD change the fight is how the mate hunts, not where it waits; the one such reaction tried (not chasing a contact that closes
+  fast, holding by the lead) let the cautious subs away more at every setting. SAID PLAINLY, an error found on the way: the first exploration's small differences
+  (-0.019) came from a bug in the exploration script -- its mate kept station on the starboard side on every seed, where the scenario mirrors half of them to port --
+  not from the reaction; and the first module moved its station point along the wrong sideways axis (its check measured with the same wrong axis). Both fixed; the
+  check now measures with the helm's own station-keeping.
 ```
+  RECORDED (2026-12-04): the fight's numbers -- reacted in 17 of 32, the same outcome in all 32 -- are held as MEASURED_REACT_FIGHT in
+  tools/ship/shipHelmReactFight.mjs (`node tools/ship/studyCmd.mjs shipHelmReactFight`), re-derived by brain/shipHelmReact-selfcheck.mjs section 3.
+  MADE TO MATTER (2026-12-04): THE FAINT HOLD -- while the mate hears one boat quieter than `faint` dB (9), the boat is kept from its helm, so it keeps station
+  instead of chasing a far bearing (its fixes still reach it). Now the station decides games: on 2301-2316 the outcome changed in 22 of 32 (it changed in none
+  before). The sub's score, reacting less plain: trained +0.031 and wary -0.288 there; on 2317-2364 trained -0.057 (z -0.66), wary -0.058 (z -0.70). At 10.5 dB,
+  +0.013 and +0.017. Small and the right way at 9 dB against both subs, not enough to register. Recorded: MEASURED_FAINT_FIGHT, tools/ship/shipHelmReactFight.mjs.
+  REGISTERED AFTER ALL (tools/ship/takeSubShipFaintMate.mjs, the hard ship's mate, five subs, seeds 2201001-2201128): NOT CREDITED, +0.019 z 1.34 (the trained
+  sub alone z 2.02); sunk 429 against 418 of 640. The AI's mate stays plain. Offered in the game as YOUR mate's experimental helm (sub-vs-ship3d.html mateHelm).
+  THE TRAINED-SUB LEAD, ASKED AGAIN (tools/ship/takeSubShipFaintMate2.mjs, 256 fresh seeds): NOT CREDITED, 0.000 z 0.00, sunk 233 against 232. Gone entirely --
+  the second part-of-a-reading lead this round not to replicate (the fire-hide sub's hard stand-in was the first). Closed for the AI.
+  THE FAINT HOLD RETIRED as a candidate (2026-12-04): still offered to YOUR mate in the game, labelled "experimental, not credited".
+  HOLD UNTIL TWO LOOKS AGREE (2026-12-04; brain/shipHelmReact.mjs `agree`, 10 degrees): instead of loudness, a boat is chased only when the look before heard one
+  on the same true bearing, within 10 degrees -- a boat heard once, or on a jumping bearing, is not. Same pattern as the faint hold on 2301-2316 (21 of 32 changed;
+  MEASURED_AGREE_FIGHT). REGISTERED (tools/ship/takeSubShipAgreeMate.mjs, five subs, seeds 2221001-2221128; forecast z 0.16): NOT CREDITED, +0.027 z 1.56, sunk
+  465 against 447 of 640, the right way on four subs of five, none near 2. Both gates on what the mate hears -- how loud, how steady -- come out a little ahead
+  and not creditably. The station's value to the hard ship looks small however the mate decides to leave it.
+  THE HARD MATE'S STATION, ABEAM AGAINST AHEAD (2026-12-04; tools/ship/takeSubShipMateAbeam.mjs, five subs, seeds 2231001-2231128; astern against ahead was
+  decided already, ahead credited z 3.07): NOT CREDITED, THE OTHER WAY -- abeam less ahead -0.073, z -3.14 (the wary sub -3.17, the hider -2.06; the trained sub
+  +1.47 the other way); sunk 425 ahead against 375 abeam of 640. Ahead stays, now with direct evidence (the first study chose it over abeam on 0.007). The
+  forecast on 32 exploration seeds a sub said z 0.40: one more reading where 32 seeds pointed nowhere and 128 did.
+  THE HARD MATE'S STATION, 150 M AGAINST 250 M AHEAD (2026-12-04; tools/ship/takeSubShipMateNear.mjs, five subs, seeds 2241001-2241128): NOT CREDITED, THE
+  OTHER WAY -- near less ahead -0.056, z -2.46 (the co3 sub -2.81; the trained sub +1.58 the other way, as it was for abeam); sunk 390 near against 425 at 250 m of
+  640. 250 m ahead stays. With abeam (z -3.14) and astern both worse, the credited station looks to be near a local best: nearer, sideways and behind all lose.
+  THE HARD MATE'S STATION, 350 M AGAINST 250 M AHEAD (2026-12-04; tools/ship/takeSubShipMateFar.mjs, five subs, seeds 2251001-2251128): NOT CREDITED, THE
+  OTHER WAY -- far less ahead -0.091, z -3.78 (the wary sub -2.40, the co3 sub -2.25; no sub better further out); sunk 366 at 350 m against 422 at 250 m of 640.
+  250 m ahead is bracketed: 150 m (z -2.46) and 350 m (z -3.78) both lose, as abeam (z -3.14) and astern do. The credited station is a measured local best.

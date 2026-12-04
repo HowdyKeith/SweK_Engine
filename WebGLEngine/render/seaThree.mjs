@@ -17,11 +17,11 @@ export const CALM_OPTIONS = Object.freeze({ n: 6, longest: 40, shortest: 8, wind
 /**
  * @param THREE   the three.js namespace
  * @param surface physics/ocean/oceanSurface.mjs createSurface(...)
- * @param opts    { half (m), n (cells per side), color, foamColor, opacity, scale, shininess, t }
+ * @param opts    { half (m), n (cells per side), cx, cz (the grid's centre, m; 2026-12-04, for a near tier that follows the camera), color, foamColor, opacity, scale, shininess, t }
  * @returns { mesh, geometry, water, update(t), heightAt(x, z, t), dispose() }
  */
-export function createSeaMesh(THREE, surface, { half = 80, n = 48, color = 0x0a3b46, foamColor = 0xeaf6f4, opacity = 0.64, shininess = 90, t = 0, depthWrite = false } = {}) {
-    const water = buildWater(surface, { half, n, t });
+export function createSeaMesh(THREE, surface, { half = 80, n = 48, cx = 0, cz = 0, color = 0x0a3b46, foamColor = 0xeaf6f4, opacity = 0.64, shininess = 90, t = 0, depthWrite = false } = {}) {
+    const water = buildWater(surface, { half, n, t, cx, cz });
     const geometry = new THREE.BufferGeometry();
     const position = new THREE.BufferAttribute(water.positions, 3), normal = new THREE.BufferAttribute(water.normals, 3), colour = new THREE.BufferAttribute(new Float32Array(water.count * 3), 3);
     geometry.setAttribute("position", position); geometry.setAttribute("normal", normal); geometry.setAttribute("color", colour);
