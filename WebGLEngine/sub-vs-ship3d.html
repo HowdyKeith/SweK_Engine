@@ -180,7 +180,8 @@ const CAMPAIGN = Object.freeze(["freighter", "survive", "screen", "hedgehogScree
 const MATE_STATIONS = Object.freeze({ astern: Object.freeze([-250, 250]), abeam: Object.freeze([0, 300]), ahead: Object.freeze([250, 250]) }), MATES = Object.keys(MATE_STATIONS);
 // (2026-12-04) YOUR MATE'S HELM, EXPERIMENTAL: "plain" (the hedgehog helm, as always) or "faint" -- brain/shipHelmReact.mjs, holding its station while the one boat it
 // hears is quieter than MATE_FAINT_DB (tools/ship/shipHelmReactFight.mjs MEASURED_FAINT_FIGHT: its station decides games; no study has credited it for play)
-const MATE_HELMS = ["plain", "faint"], MATE_HELM_LABELS = Object.freeze({ plain: "plain", faint: "holds on a faint contact (experimental)" }), MATE_FAINT_DB = 9;
+// the faint hold is not credited (2026-12-04): tools/ship/takeSubShipFaintMate.mjs z 1.34, takeSubShipFaintMate2.mjs z 0.00 -- offered as an experiment, and labelled so
+const MATE_HELMS = ["plain", "faint"], MATE_HELM_LABELS = Object.freeze({ plain: "plain", faint: "holds on a faint contact (experimental, not credited)" }), MATE_FAINT_DB = 9;
 const PAIR_STATION = MATE_STATIONS.astern;
 // TODAY'S CHALLENGE (2026-11-30): one of the campaign's missions and one seed, the same for everyone on a UTC day (?daily=YYYY-MM-DD names another day); its best kept
 // for that day; its replay link is how two players compare
@@ -295,6 +296,32 @@ function readFriends() { try { const v = JSON.parse(localStorage.getItem("subShi
 function writeFriend(side, you, ghost) { if (!state.racing || !(state.raceBy || state.raceWon !== null)) return; try { const key = friendKey(), L = readFriends(), old = L.find((f) => f.key === key), f = old || { key, tally: { won: 0, lost: 0, tied: 0 } };
     Object.assign(f, { by: state.raceBy, won: state.raceWon, mission: (MISSIONS[state.mission] || { label: state.mission }).label, you: state.you, last: side, lastYou: you, lastGhost: ghost, when: Date.now() }); f.tally[side === "you" ? "won" : side === "ghost" ? "lost" : "tied"]++;
     localStorage.setItem("subShip.friends", JSON.stringify([f, ...L.filter((x) => x !== old)].slice(0, FRIENDS_MAX))); } catch { /* not kept */ } }
+// (2026-12-04) YOUR FRIENDS LIST MOVES WITH YOU: exported as a file, imported from one (in another browser). A file is anyone's: every entry is checked and cleaned
+// (the name as a shared link's name is, the numbers in range, the rest dropped) before it is kept. An entry already kept is replaced only by one with MORE races
+// (so importing your own file back changes nothing), the newer on a tie; the newest FRIENDS_MAX kept.
+const FRIENDS_FILE = "sub-vs-ship-friends.json", count = (x) => (Number.isInteger(x) && x >= 0 && x <= 1e6 ? x : null);
+/** One imported entry, cleaned, or null. Pure. */
+function cleanFriend(f) {
+    if (!f || typeof f !== "object" || typeof f.key !== "string" || !f.key || f.key.length > 4000 || /^(by|won)=/.test(f.key) || !f.tally) return null;
+    const t = { won: count(f.tally.won), lost: count(f.tally.lost), tied: count(f.tally.tied) }; if (t.won === null || t.lost === null || t.tied === null) return null;
+    const num = (x) => (Number.isFinite(x) ? x : null);
+    return { key: f.key, tally: t, by: f.by ? cleanName(f.by) || null : null, won: num(f.won), mission: String(f.mission || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 60), you: ["sub", "ship", "both"].includes(f.you) ? f.you : "sub",
+        last: ["you", "ghost", "tie"].includes(f.last) ? f.last : null, lastYou: num(f.lastYou), lastGhost: num(f.lastGhost), when: num(f.when) ?? 0 };
+}
+/** Your list and an imported one merged: by key, the entry with more races (the newer on a tie); newest first, FRIENDS_MAX kept. Pure. */
+function mergeFriends(mine, theirs) {
+    const races = (f) => f.tally.won + f.tally.lost + f.tally.tied, by = new Map(mine.map((f) => [f.key, f]));
+    for (const f of theirs) { const o = by.get(f.key); if (!o || races(f) > races(o) || (races(f) === races(o) && f.when > o.when)) by.set(f.key, f); }
+    return [...by.values()].sort((a, b) => b.when - a.when).slice(0, FRIENDS_MAX);
+}
+/** An exported file's text into the list: returns how many entries came in (new or with more races), or -1 for a file that is not a friends list. */
+function importFriends(text) {
+    let v; try { v = JSON.parse(text); } catch { return -1; } const L = v && v.kind === "subShip.friends" && Array.isArray(v.friends) ? v.friends.map(cleanFriend).filter(Boolean) : null; if (!L) return -1;
+    const before = readFriends(), merged = mergeFriends(before, L), came = merged.filter((f) => !before.includes(f)).length;
+    try { localStorage.setItem("subShip.friends", JSON.stringify(merged)); } catch { return -1; } return came;
+}
+function exportFriends() { const blob = new Blob([JSON.stringify({ kind: "subShip.friends", v: 1, friends: readFriends() }, null, 1)], { type: "application/json" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = FRIENDS_FILE; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 function readName() { try { return cleanName(localStorage.getItem("subShip.name")); } catch { return ""; } }
 if (REPLAY) for (const k of ["cls", "helm", "seed", "sub", "escort", "you", "mission", "diff", "daily", "mate", "mateHelm"]) if (HASH.has(k)) state[k] = k === "seed" ? Number(HASH.get(k)) : HASH.get(k);
 /** The two sides' players for a game: each looks at its own keys (the recorded ones in a replay), and takes only its own side's presses -- so two players at one keyboard
@@ -408,6 +435,7 @@ function showEnd(r) {
     $("end").innerHTML = `<h2>${verdict}</h2><div>${(r.ticks * D.DT).toFixed(0)} s &nbsp; score <b id="endScore">${sc.toFixed(2)}</b></div><div>ship ${r.shipHp.toFixed(0)} hp left, sub ${r.subHp.toFixed(0)} hp left</div><div>${r.fired} torpedoes, ${r.dropped} charges, ${r.salvos || 0} hedgehog salvos</div><button id="again">Play again (seed ${state.seed % 8 + 1})</button><div style="margin-top:6px"><button id="practice">Practise against this opponent</button></div>`;
     const m = MISSIONS[state.mission]; let extra = "";
     const killer = sunkBy(r.events || run.events); if (killer) extra += `<div id="sunkBy">the sub was sunk by <b>${killer}</b></div>`;
+    if (live && live.mate && state.you === "ship") extra += `<div id="mateDid">${mateDidText(live.mate.history())}</div>`;   // (2026-12-04) what your mate did
     if (m.goal) { const done = m.goal(r); $("end").dataset.mission = done ? "done" : "failed"; extra += `<div>mission: <b>${done ? "accomplished" : "failed"}</b> (${m.text})</div>`; } else delete $("end").dataset.mission;
     const prev = readBest(), newBest = prev === null || sc > prev; if (newBest) { writeBest(sc, howOf(r, state.you === "both" ? "sub" : state.you)); extra += `<div><b>a new best</b>${prev === null ? "" : ` (was ${prev.toFixed(2)})`}</div>`; } else extra += `<div>best ${prev.toFixed(2)}</div>`;
     if (state.mission === "campaign" || state.campaignStage !== undefined) { const k = state.campaignStage ?? campaignStage(), done = m.goal ? m.goal(r) : false;
@@ -531,9 +559,12 @@ function drawScores() {
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
         ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a> <button class="share" data-run="${x.run}">share</button> <button class="share race" data-run="${x.run}">share as a race</button>` : ""}${x.race ? `<div class="races" style="font-size:12px;color:var(--dim)">${x.race}</div>` : ""}${x.raceRun ? `<div class="raceWin" style="font-size:12px"><a class="raceRun" href="${location.pathname}?watch=1#${x.raceRun.run}">your best race win</a> (by ${x.raceRun.margin.toFixed(2)}) <button class="share race" data-run="${x.raceRun.run}" data-margin="${x.raceRun.margin.toFixed(2)}">share your best race</button></div>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
         ${(() => { const F = readFriends(); return F.length ? `<h3 style="margin:10px 0 4px;font-size:15px">Races against friends</h3><table id="friends"><tr><th>whose run</th><th>mission</th><th>you</th><th></th></tr>${F.map((f) => `<tr><td>${f.by ? esc(f.by) : "a shared run"}${Number.isFinite(f.won) ? ` <span style="color:var(--dim)">(won by ${f.won.toFixed(2)})</span>` : ""}</td><td>${esc(f.mission)}</td><td>${f.tally.won} won, ${f.tally.lost} lost${f.tally.tied ? `, ${f.tally.tied} tied` : ""}</td><td><a class="raceAgain" href="${location.pathname}?race=1#${esc(f.key)}${f.by ? `&amp;by=${encodeURIComponent(f.by)}` : ""}${Number.isFinite(f.won) ? `&amp;won=${f.won.toFixed(2)}` : ""}">race again</a></td></tr>`).join("")}</table>` : ""; })()}
-        <div style="font-size:12px;opacity:.8">kept in this browser only</div><button id="scoresClose">close</button>`;
+        <div id="friendsIO" style="margin-top:6px"><button id="friendsExport" ${readFriends().length ? "" : "disabled"}>Export friends</button> <button id="friendsImport">Import friends</button><input type="file" id="friendsFile" accept=".json,application/json" hidden> <span id="friendsMsg" role="status"></span></div>
+        <div style="font-size:12px;opacity:.8">kept in this browser only (export your friends to take them to another)</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
     $("scoresClose").onclick = () => { el.hidden = true; $("scoresBtn").focus(); };
+    $("friendsExport").onclick = exportFriends; $("friendsImport").onclick = () => $("friendsFile").click();
+    $("friendsFile").onchange = async (e) => { const file = e.target.files[0]; if (!file) return; const n = file.size > 200000 ? -1 : importFriends(await file.text()); drawScores(); $("friendsMsg").textContent = n < 0 ? "that is not a friends list" : n === 0 ? "nothing new" : `${n} ${n === 1 ? "friend" : "friends"} imported`; $("friendsImport").focus(); };
     for (const b of el.querySelectorAll("button.share")) b.onclick = () => shareRun(b);
 
 }
@@ -546,15 +577,23 @@ function obsAt(t) { const L = run.obsLog, i = rowAt(t).i; let lo = 0, hi = L.len
  *  order: chasing a bearing, running at a fix). `station()` is the station it keeps now ([ahead, abeam], m). */
 function watchedMate(helm, station) {
     const P = helm.params, side = station[1] < 0 ? -1 : 1, from = P ? [P.ahead[0], side * Math.abs(P.ahead[1])] : station, to = P ? [P.abeam[0], side * Math.abs(P.abeam[1])] : station;
-    let mode = "keeping station", held = 0;
+    let mode = "keeping station", prevMode = mode, held = 0, lastT = null, chase = null;
+    // (2026-12-04) WHAT IT DID, for the end screen: seconds in each mode (a look's time to the next look counted to the mode it was in) and how often it began to hold or hunt
+    const hist = { station: 0, hunting: 0, holding: 0, holds: 0, hunts: 0 }, kindOf = (m) => m.startsWith("keeping") ? "station" : m === "hunting" ? "hunting" : "holding";
     const now = () => (helm.reactedAt && helm.reactedAt() !== null ? to : from);
     const decide = (obs) => { const o = helm(obs), h = helm.heldLooks ? helm.heldLooks() : 0, st = now();
         if (h > held) mode = "holding on a faint contact"; else if (obs.self && obs.guide) { const k = HELM.stationOf(obs.self, obs.guide, st); mode = Math.abs(k.heading - o.heading) < 1e-9 && Math.abs(k.speed - o.speed) < 1e-9 ? `keeping station ${st[0] > 0 ? "ahead" : st[0] < 0 ? "astern" : "abeam"}` : "hunting"; }
-        held = h; return o; };
-    decide.mode = () => mode; decide.station = now; decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
+        // (2026-12-04) WHAT IT CHASES: hunting with a boat it heard (not held from it), that boat's true bearing from where the mate is -- the map draws it
+        const b = (obs.contacts || []).filter((c) => c.kind === "boat").sort((x, y) => y.snr - x.snr)[0]; chase = mode === "hunting" && h === held && b && obs.self ? { x: obs.self.x, y: obs.self.y, bearing: obs.self.heading + b.bearing } : null;
+        if (lastT !== null) hist[kindOf(prevMode)] += obs.t - lastT; if (mode !== prevMode || lastT === null) { if (mode === "hunting") hist.hunts++; else if (mode.startsWith("holding")) hist.holds++; }
+        lastT = obs.t; prevMode = mode; held = h; return o; };
+    decide.mode = () => mode; decide.station = now; decide.history = () => ({ ...hist }); decide.chase = () => chase; decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
     return decide;
 }
-const MATE_MAP_RANGE = 800;
+const MATE_MAP_RANGE = 800, CHASE_LINE = 300;
+/** (2026-12-04) What your mate did, in words: the seconds it kept station and hunted, and how often it held on a faint contact (and for how long). Pure. */
+function mateDidText(h) { const s = (x) => `${Math.round(x)} s`, times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+    return `your mate kept station ${s(h.station)}, hunted ${s(h.hunting)}${h.hunts ? ` (${times(h.hunts)})` : ""}${h.holds ? `, held on a faint contact ${times(h.holds)} (${s(h.holding)})` : ""}`; }
 function drawMateMap() {
     const box = $("mateBox"), m = live && live.mate, row = run && run.live && run.trace.at(-1); box.hidden = !(m && state.you === "ship" && row && row.ships); if (box.hidden) return;
     const cv = $("mateMap"), g = cv.getContext("2d"), W = cv.width, R = W / 2 - 8, you = row.ship, mate = row.ships[1]; g.clearRect(0, 0, W, W);
@@ -563,6 +602,8 @@ function drawMateMap() {
     const st = m.station(), f = [Math.cos(you.heading), -Math.sin(you.heading)], r = [-Math.sin(you.heading), -Math.cos(you.heading)], sp = at(you.x + f[0] * st[0] + r[0] * st[1], you.y + f[1] * st[0] + r[1] * st[1]);
     g.strokeStyle = "#5fd7ff"; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.arc(sp[0], sp[1], 6, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);   // its station
     const mp = at(mate.x, mate.y); g.fillStyle = mate.alive ? "#5fd7ff" : "#5a6a70"; g.beginPath(); g.arc(mp[0], mp[1], 4.5, 0, 2 * Math.PI); g.fill();
+    // (2026-12-04) what it chases: a faint line from your mate along the bearing of the boat it heard and hunts (CHASE_LINE m long), so you see why it left its station
+    const ch = mate.alive ? m.chase() : null; if (ch) { const ep = at(mate.x + Math.cos(ch.bearing) * CHASE_LINE, mate.y - Math.sin(ch.bearing) * CHASE_LINE); g.strokeStyle = "rgba(255,214,102,.7)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(mp[0], mp[1]); g.lineTo(ep[0], ep[1]); g.stroke(); cv.dataset.chase = `${ep[0].toFixed(2)},${ep[1].toFixed(2)}`; } else delete cv.dataset.chase;
     const text = mate.alive ? `mate: ${m.mode()}` : "mate: sunk"; if ($("mateMode").textContent !== text) $("mateMode").textContent = text;
     cv.dataset.mate = `${mp[0].toFixed(2)},${mp[1].toFixed(2)}`; cv.dataset.station = `${sp[0].toFixed(2)},${sp[1].toFixed(2)}`;
 }
@@ -795,7 +836,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */

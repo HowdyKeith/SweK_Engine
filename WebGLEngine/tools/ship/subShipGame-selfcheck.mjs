@@ -21,6 +21,7 @@
 //  15  YOUR BEST RACE WIN, THE GHOST'S PATH ON THE SONAR   (2026-12-04)
 //  16  YOUR MATE'S EXPERIMENTAL HELM, WHOSE RUN YOU RACE, THE GHOST'S PATH AS A SETTING AND A TRAIL   (2026-12-04)
 //  17  YOUR MATE'S MAP, RACES AGAINST FRIENDS, THE TRAIL'S LENGTH   (2026-12-04)
+//  18  THE FAINT HOLD NOT CREDITED, WHAT YOUR MATE DID, WHAT IT CHASES, YOUR FRIENDS EXPORTED AND IMPORTED   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -598,6 +599,64 @@ await section(async () => {
     const t40 = await trail(40), t10 = await trail(10);
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     ok("!! THE TRAIL'S LENGTH IS A SETTING (10, 20 or 40 s), kept: at 40 s, 41 or 42 points; at 10 s, 11 or 12", t40.kept === "40" && t40.s === 40 && t40.n >= 41 && t40.n <= 42 && t10.kept === "10" && t10.s === 10 && t10.n >= 11 && t10.n <= 12 && errs.length === 0, JSON.stringify({ t40, t10 }));
+});
+console.log("18. THE FAINT HOLD NOT CREDITED, WHAT YOUR MATE DID, WHAT IT CHASES, YOUR FRIENDS EXPORTED AND IMPORTED (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, acceptDownloads: true }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    // a pair game stalls for seconds (up to 30 seen) about a minute in -- the first of some effect drawn in the software renderer, on the page before this round
+    // too -- so a navigation after one is given longer than the default 30 s
+    pg.setDefaultNavigationTimeout(180000);
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    // WHAT YOUR MATE DOES, played to the end: hunt the hider as a pair, seed 6, the plain mate and the faint-hold one. Each second: its mode; the chase line's
+    // presence; and where the line is drawn against where it should point (the bearing of the boat it hunts, turned to your bow up), when it is all on the map
+    const play = async (mh) => { await open(`${base}?mission=huntHider&seed=6&pause=1${mh ? `&mateHelm=${mh}` : ""}`); return pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("mateMap"), seen = { hunting: 0, chase: 0, chaseNotHunting: 0, aimed: 0, off: [] };
+        for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) { h.advance(1); if (!document.getElementById("end").hidden) break; const mode = document.getElementById("mateMode").textContent, ch = cv.dataset.chase;
+            if (mode === "mate: hunting") seen.hunting++; if (ch) { seen.chase++; if (mode !== "mate: hunting") seen.chaseNotHunting++;
+                const c = h.live.mate.chase(), row = h.run.trace.at(-1), you = row.ship, m = row.ships[1], mp = cv.dataset.mate.split(",").map(Number), ep = ch.split(",").map(Number), ex = m.x + Math.cos(c.bearing) * 300, ey = m.y - Math.sin(c.bearing) * 300;
+                if (Math.hypot(ex - you.x, ey - you.y) < 790 && Math.hypot(m.x - you.x, m.y - you.y) < 790) { const want = c.bearing - you.heading, got = Math.atan2(ep[0] - mp[0], -(ep[1] - mp[1])), d = Math.abs(Math.atan2(Math.sin(got - want), Math.cos(got - want))); seen.aimed++; if (d > 0.02) seen.off.push(+d.toFixed(3)); } } }
+        const hist = h.live.mate.history(), secs = h.run.r.ticks * 0.0333333;
+        return { seen, hist, did: (document.getElementById("mateDid") || {}).textContent || null, ended: !document.getElementById("end").hidden, ticks: h.run.r.ticks, label: [...document.querySelectorAll("#mateHelm option")].map((o) => o.textContent) }; }); };
+    const plain = await play(""), faint = await play("faint");
+    const totalOk = (p) => Math.abs(p.hist.station + p.hist.hunting + p.hist.holding - p.ticks / 30) < 1.5;
+    ok("!! THE FAINT HOLD IS LABELLED NOT CREDITED where you choose your mate's helm", plain.label.includes("holds on a faint contact (experimental, not credited)") && plain.label.includes("plain"), JSON.stringify(plain.label));
+    ok("!! WHAT YOUR MATE DID, on the end screen: the seconds it kept station and hunted (adding up to the game's length), how often it began to hunt; the faint-hold mate's holds too, the plain mate's none",
+        plain.ended && faint.ended && totalOk(plain) && totalOk(faint) && plain.hist.holds === 0 && plain.hist.holding === 0 && faint.hist.holds > 0 && faint.hist.holding > 0 && plain.hist.hunts > 1
+        && plain.did === `your mate kept station ${Math.round(plain.hist.station)} s, hunted ${Math.round(plain.hist.hunting)} s (${plain.hist.hunts} times)` && /, held on a faint contact (once|twice|\d+ times) \(\d+ s\)$/.test(faint.did) && errs.length === 0,
+        JSON.stringify({ p: plain.did, f: faint.did, ph: plain.hist, fh: faint.hist, t: [plain.ticks, faint.ticks] }));
+    ok("!! WHAT IT CHASES: a line from your mate along the bearing of the boat it hunts -- drawn only while it hunts (most of those seconds), and pointing where the boat was heard",
+        plain.seen.chase > 10 && plain.seen.chase <= plain.seen.hunting && plain.seen.chaseNotHunting === 0 && faint.seen.chaseNotHunting === 0 && plain.seen.aimed > 5 && plain.seen.off.length === 0 && errs.length === 0, JSON.stringify({ p: plain.seen, f: faint.seen }));
+    // YOUR FRIENDS EXPORTED AND IMPORTED -- the merge and the cleaning first (the page's own functions), then through the scores dialog
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear());
+    const pure = await pg.evaluate(() => { const h = window.__subShip, f = (key, won, when, by) => ({ key, by, won: 1.5, mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when, tally: { won, lost: 0, tied: 0 } });
+        const file = (L) => JSON.stringify({ kind: "subShip.friends", v: 1, friends: L }), out = {};
+        out.notList = [h.importFriends("not json"), h.importFriends(JSON.stringify({ kind: "other", friends: [] })), h.importFriends(JSON.stringify([f("a=1", 1, 5, "Ann")]))];
+        out.first = h.importFriends(file([f("a=1", 1, 5, "<b>Ann</b>"), { ...f("b=1", 1, 6, "Bo"), tally: { won: -1, lost: 0, tied: 0 } }, { ...f("c=1", 1, 7, "Cy"), key: "by=Cy" }, { ...f("d=1", 2, 8, "Di"), tally: { won: 1.5, lost: 0, tied: 0 } }]));
+        out.afterFirst = h.readFriends(); out.again = h.importFriends(file(out.afterFirst));
+        out.more = h.importFriends(file([f("a=1", 3, 4, "Ann")])); out.fewer = h.importFriends(file([f("a=1", 2, 99, "Ann")])); out.afterMore = h.readFriends();
+        out.cap = h.mergeFriends([], Array.from({ length: 25 }, (_, i) => f(`k=${i}`, 1, i, "x"))).map((x) => x.when);
+        out.clean = h.cleanFriend({ ...f("e=1", 1, 1, "E\u0007ve"), mission: "x".repeat(80), you: "boat", last: "nobody", won: "1", extra: "<script>" }); localStorage.clear(); return out; });
+    ok("!! AN IMPORTED LIST IS CHECKED: not a friends list, refused (-1); an entry with a bad tally or a key holding by=, dropped; the name cleaned as a link's is; the rest of an entry put in range; nothing else kept",
+        pure.notList.every((n) => n === -1) && pure.first === 1 && pure.afterFirst.length === 1 && pure.afterFirst[0].by === "bAnn/b" && pure.afterFirst[0].key === "a=1"
+        && pure.clean.by === "Eve" && pure.clean.mission.length === 60 && pure.clean.you === "sub" && pure.clean.last === null && pure.clean.won === null && !("extra" in pure.clean) && errs.length === 0, JSON.stringify({ n: pure.notList, first: pure.first, a: pure.afterFirst, clean: pure.clean }));
+    ok("!! MERGED, NOT DOUBLED: your own list imported again brings in nothing; an entry with more races replaces yours, one with fewer does not (however new); the newest 20 kept",
+        pure.again === 0 && pure.more === 1 && pure.fewer === 0 && pure.afterMore.length === 1 && pure.afterMore[0].tally.won === 3 && pure.cap.length === 20 && pure.cap[0] === 24 && pure.cap[19] === 5, JSON.stringify({ again: pure.again, more: pure.more, fewer: pure.fewer, t: pure.afterMore[0] && pure.afterMore[0].tally, cap: [pure.cap.length, pure.cap[0], pure.cap.at(-1)] }));
+    // through the dialog: a friend's race kept, exported as a file; the list cleared; the file imported back -- the same list, shown
+    await pg.evaluate(() => { localStorage.setItem("subShip.friends", JSON.stringify([{ key: "r=0.2&seed=4&ghost=1", by: "Tom", won: 1.25, mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when: 5, tally: { won: 2, lost: 1, tied: 0 } }])); document.getElementById("scoresBtn").click(); });
+    const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#friendsExport")]), text = fs.readFileSync(await dl.path(), "utf8"), name = dl.suggestedFilename();
+    await pg.evaluate(() => { localStorage.removeItem("subShip.friends"); document.getElementById("scoresBtn").click(); document.getElementById("scoresBtn").click(); });
+    const emptyExport = await pg.evaluate(() => document.getElementById("friendsExport").disabled);
+    await pg.setInputFiles("#friendsFile", { name, mimeType: "application/json", buffer: Buffer.from(text) });
+    await pg.waitForFunction(() => document.getElementById("friendsMsg").textContent !== "");
+    const back = await pg.evaluate(() => ({ msg: document.getElementById("friendsMsg").textContent, F: window.__subShip.readFriends(), cells: [...document.querySelectorAll("#friends td")].map((td) => td.textContent) }));
+    await pg.setInputFiles("#friendsFile", { name: "x.json", mimeType: "application/json", buffer: Buffer.from("{\"kind\":\"nope\"}") });
+    await pg.waitForFunction(() => document.getElementById("friendsMsg").textContent === "that is not a friends list", null, { timeout: 5000 }).catch(() => {});
+    const bad = await pg.evaluate(() => document.getElementById("friendsMsg").textContent);
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    const exported = JSON.parse(text);
+    ok("!! EXPORT AND IMPORT THROUGH THE SCORES DIALOG: the file is your list (sub-vs-ship-friends.json); with no friends, nothing to export; the file imported into an empty list gives it back, shown (\"1 friend imported\"); a file that is not one is said to be not one",
+        name === "sub-vs-ship-friends.json" && exported.kind === "subShip.friends" && exported.friends.length === 1 && exported.friends[0].by === "Tom" && emptyExport === true
+        && back.msg === "1 friend imported" && back.F.length === 1 && back.F[0].key === "r=0.2&seed=4&ghost=1" && back.F[0].tally.lost === 1 && back.cells[0] === "Tom (won by 1.25)" && back.cells[2] === "2 won, 1 lost"
+        && bad === "that is not a friends list" && errs.length === 0, JSON.stringify({ name, n: exported.friends.length, emptyExport, back, bad }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
