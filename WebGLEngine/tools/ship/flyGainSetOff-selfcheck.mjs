@@ -16,6 +16,9 @@
 //   T11 the tie's CORR unchecked 1 | T12 the recheck's distances not compared 1 | T13 a negative distance let through 1 | T14 the HIGH half's tie to LOW 1 | T15 E100 the other way round 1 |
 //   T16 the command's recheck with its tie 1 | T17 a J1 life flown before the verdict 4 | T18 an expectation moved 1 | T19 the scoping lives the gated round's 1 | T20 a tie on J2 too 1.
 //   Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-04, after the read) -- same runner, rows red: V1 S1 against OWN in the reading 3 | V2 the seed moved 2 | V3 E100 the other way round 2 |
+//   V4 a tie on the cut LOW 2 | V5 AFTER's g 3 3 | V6 one value of the records changed 1 | V7 the note says S1 BETTER 1 | V8 the note forgets the restart 1 |
+//   V9 a third re-flight after the marker 1 | V10 the re-flight's J2 life from J1 1. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -172,8 +175,40 @@ section(() => {
     const callsOf = (txt, fn) => [...txt.matchAll(new RegExp(`C\\.${fn}\\(`, "g"))].map((m) => { let i = m.index + m[0].length, d = 1; for (; i < txt.length && d > 0; i++) d += txt[i] === "(" ? 1 : txt[i] === ")" ? -1 : 0; return txt.slice(m.index + m[0].length, i - 1); });
     const calls = callsOf(pre, "flyOne").filter((x) => !/^\(|lives = /.test(x)), reads = [...pre.matchAll(/path\.join\(ENG, (C\.\w+)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN LIVES, READS NO RECORD OF THE ROUND'S, and starts no process", parts.length === 2 && calls.length === 1 && calls.every((x) => /TWO/.test(x)) && reads.length === 0 && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const pcalls = callsOf(parts[1] || "", "flyOne");
+    ok("!! AFTER THE VERDICT'S MARKER THE GATE FLIES THREE LIVES: two re-flights, each on a slice of at most two lives, no tie", pcalls.length === 2 && pcalls.every((x) => /\.slice\(0, [12]\), null$/.test(x)), J(pcalls));
 });
 
 // === THE VERDICT (brain/FLY_GAIN_SET_OFF_WIP.md section 7): the only flights of J1's and J2's lives and reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = C.fileOf(fs.readFileSync(path.join(ENG, C.RESULTS)));
+    ok("!! the round's file is the one committed unread and read once: 97 records", RF.sha256 === "11040ccad322b273737000a35355bb9ecb93418268f775cb32da110d7cacf0d5" && RF.lines.length === 97, RF.sha256.slice(0, 16));
+    const R = C.reading(RF.lines, ALL, AUD), LL = C.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["  S1 AFTER less CORR on J1: mean +0.0119, sd 0.2101, t 1.97, p 4.956e-2 CANNOT | 99% [-0.0036, +0.0278] CANNOT: CANNOT",
+        "  S1 AFTER less CORR on J2: mean -0.0022, sd 0.2186, t -0.35, p 7.276e-1 CANNOT | 99% [-0.0184, +0.0140] CANNOT: CANNOT",
+        "  S2 AFTER less OWN on J1: mean +0.0368, sd 0.1382, t 9.22, p 1.347e-19 BETTER | 99% [+0.0265, +0.0471] BETTER: BETTER",
+        "  S2 AFTER less OWN on J2: mean +0.0328, sd 0.1328, t 8.55, p 3.580e-17 BETTER | 99% [+0.0230, +0.0427] BETTER: BETTER",
+        "      described J1: gain over OWN CORR +0.0248, BEFORE -0.0198, AFTER +0.0368 (BEFORE's t -3.22)",
+        "      described J1 LOW (600): gain CORR +0.1345, BEFORE +0.0539, AFTER +0.0800; E100 CORR +0.0867, BEFORE +0.0511, AFTER +0.0275",
+        "      described J1 HIGH (600): gain CORR -0.0849, BEFORE -0.0935, AFTER -0.0065; E100 CORR -0.0640, BEFORE -0.0694, AFTER -0.0083",
+        "      described J2: gain over OWN CORR +0.0350, BEFORE -0.0075, AFTER +0.0328 (BEFORE's t -1.20)",
+        "      described J2 LOW (600): gain CORR +0.1519, BEFORE +0.0732, AFTER +0.0714; E100 CORR +0.0849, BEFORE +0.0425, AFTER +0.0280",
+        "      described J2 HIGH (600): gain CORR -0.0819, BEFORE -0.0882, AFTER -0.0058; E100 CORR -0.0970, BEFORE -0.0897, AFTER -0.0089",
+        "-> S1: CANNOT BE TOLD",
+        "-> S2: CORRECTING ONLY AFTER THE TURN FINDS HOME BETTER THAN THE FLY'S OWN"];
+    ok("!! THE READING IS THE NOTE'S: S1 CANNOT BE TOLD on both sets; S2 BETTER on both", J(LL.slice(1)) === J(want) && R.s1 === 2 && R.s2 === 0, J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_GAIN_SET_OFF_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: the hash, the commit, the two starts, the words, S1's missed expectation", /## 7\. The result/.test(note) && note.includes("sha256 11040ccad322b273737000a35355bb9ecb93418268f775cb32da110d7cacf0d5") &&
+        /committed unread at 9af3410eb/.test(note) && /\*\*two starts\*\*/.test(note) && /\*\*S1: CANNOT BE TOLD\. S2: CORRECTING ONLY AFTER THE TURN FINDS HOME BETTER THAN THE FLY'S OWN\.\*\*/.test(note) &&
+        /S1 BETTER on both sets, 55: \*\*did not come\*\*/.test(note) && /\*\*What it does not mean\*\*/.test(note));
+    const a = C.flyOne("HOMEP", 1, 1, F, C.J1.slice(0, 2), null), b = C.flyOne("H16BYC", 12, 2, F, C.J2.slice(0, 1), null);
+    const ra = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === 1 && r.set === 1), rb = RF.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12 && r.set === 2);
+    const keys = W.flatMap((w) => [w, w + "D"]), cut = (r, n) => keys.map((k) => r[k].slice(0, n));
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of J1 (before the restart) and H16BYC draw 12's first of J2 (after it) are the committed homes and distances all four ways", J(keys.map((k) => a[k])) === J(cut(ra, 2)) && J(keys.map((k) => b[k])) === J(cut(rb, 1)) &&
+        a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash, J([a.after, ra.after.slice(0, 2), b.after, rb.after.slice(0, 1)]));
+});
+
 console.log(`\nflyGainSetOff-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

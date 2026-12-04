@@ -68,3 +68,43 @@ would say the two are within what two sets of 1,200 lives can tell. Nothing here
 96 jobs (48 flies on two sets, four ways) plus the recheck, about 12 minutes each: about five hours on four cores.
 `node tools/ship/takeFlyGainSetOff.mjs run [--jobs N]` -> `brain/flyGainSetOffRound.jsonl`, committed byte for byte
 before `node tools/ship/takeFlyGainSetOff.mjs read`. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-04, from `brain/flyGainSetOffRound.jsonl` as committed unread at 9af3410eb)
+97 records, sha256 11040ccad322b273737000a35355bb9ecb93418268f775cb32da110d7cacf0d5; **two starts**: the container
+restarted at 04:39 with 73 records written, and `run` went on from the file (24 jobs, 84.9 minutes). Every record is one
+job's whole output, and a job's homes depend on nothing but its fly and its lives, so the restart changes no record; the
+re-flight in the gate's verdict section checks two of them to the bit. The checks hold: the audit's file as committed, 48
+flies on both sets once each with their committed weights, a home and a distance for every life all four ways, the tie
+lives the audit's homes to the bit, HOMEP draw 1 the same twice.
+
+**S1: CANNOT BE TOLD. S2: CORRECTING ONLY AFTER THE TURN FINDS HOME BETTER THAN THE FLY'S OWN.**
+* **S1, AFTER less CORR**: J1 +0.0119 (t 1.97, 99% [-0.0036, +0.0278]) CANNOT; J2 -0.0022 (t -0.35, 99% [-0.0184,
+  +0.0140]) CANNOT.
+* **S2, AFTER less OWN**: J1 +0.0368 (t 9.22, 99% [+0.0265, +0.0471]) BETTER; J2 +0.0328 (t 8.55, 99% [+0.0230,
+  +0.0427]) BETTER.
+
+Described (J1 / J2):
+* Gain over OWN, all lives: CORR +0.0248 / +0.0350; BEFORE -0.0198 / -0.0075 (t -3.22 / -1.20); AFTER +0.0368 / +0.0328.
+* LOW half: gain CORR +0.1345 / +0.1519, BEFORE +0.0539 / +0.0732, AFTER +0.0800 / +0.0714; E100 CORR +0.0867 / +0.0849,
+  BEFORE +0.0511 / +0.0425, AFTER +0.0275 / +0.0280.
+* HIGH half: gain CORR -0.0849 / -0.0819, BEFORE -0.0935 / -0.0882, AFTER -0.0065 / -0.0058; E100 CORR -0.0640 / -0.0970,
+  BEFORE -0.0694 / -0.0897, AFTER -0.0083 / -0.0089.
+
+**The expectations, against what came.** S1 BETTER on both sets, 55: **did not come** (J1 +0.012, J2 -0.002). S1 WORSE on
+both, 10: did not come. S2 BETTER on both, 85: came. The HIGH half's AFTER gain within 0.02 of 0 on both sets, 65: came
+(-0.0065, -0.0058). The LOW half's E100 of BEFORE above AFTER's on both sets, 80: came (0.0511 / 0.0275, 0.0425 / 0.0280).
+
+**What the described numbers add.** The scoping's split holds on 2,400 fresh lives of 48 flies. **The cost on the homed
+lives is laid before the turn**: BEFORE costs the HIGH half as much as the full correction (-0.094 / -0.088 against -0.085
+/ -0.082), AFTER almost nothing (-0.006 on both sets). **The gain on the others is laid in both parts, and the two parts
+add**: BEFORE + AFTER on the LOW half is +0.134 / +0.145 against CORR's +0.135 / +0.152. The set-off lead (E100) on the LOW
+half is mostly BEFORE's, as the scoping said; AFTER makes its gain later in the return. So AFTER keeps a little over half
+of the LOW half's gain and almost none of the HIGH half's cost, and over all lives that comes to about the full
+correction's mean gain, not more: the trade the gated round found with a gate (K1 CANNOT, K2 BETTER), found here with a
+clock.
+
+**What it means.** On these flies the correction laid on the way out is where the cost on the homed lives comes from, and
+a tally corrected only on the way home finds home better than the fly's own on both sets. **What it does not mean**: it
+does not say AFTER is better than the full correction (S1 could not be told); it does not say why the correction laid on
+the way out costs the homed lives, nor that a fly corrects its tally only on the way home, nor that it holds outside these
+flies and this scene. Nothing here is of the animal.
