@@ -12240,3 +12240,39 @@ section 172's threshold).
 
 **The runs, on Keith's rig, at the round's commit:** tools/render-qa's npm install first (Playwright), then two `realGpuRun --only denoise` on
 each GPU. Each is committed byte for byte before it is read, and section 200 reads them.
+
+## 200. ROUND 90's VERDICT -- H90 HOLDS: THE CHAIN WITH U_TQ COSTS THE INTEL 1.23 AND 1.22 x THE CHAIN, UNDER 1.25. U_TQ GOES INTO THE INTEL's CHAIN
+
+**The runs.** Five realGpuRun reports at 5e6569ea, the round's commit, every one on Chromium 159.0.8154.6. All came zipped and were committed
+unread (c640d820, 3be4ab15).
+- **The 1080's a and b count.**
+- **The Intel's a and c count.** Its b does not: denoiseTiming-selfcheck measured the page's r27w set at 4 of its 6 sizes, a gate that is not
+  U_TQ's. Its U_TQ line read 1.233, and run c was made for it.
+
+**The verdict: H90 HOLDS** (h75 over the Intel's two counting runs; the 1080's reported, deciding nothing).
+
+| GPU | run | the chain with its history and U_TQ | the chain with its history | **ratio** |
+|---|---|---|---|---|
+| Intel | a | 523.881 ms | 426.104 ms | **1.230** |
+| Intel | c | 526.250 ms | 430.983 ms | **1.221** |
+| Intel | b (not counted) | 533.412 ms | 432.514 ms | 1.233 |
+| 1080 | a | 34.903 ms | 31.569 ms | 1.106 |
+| 1080 | b | 34.651 ms | 31.318 ms | 1.106 |
+
+**The description, deciding nothing.** Where the Intel's added 95-98 ms goes, in the counting runs:
+- the quarter pack 42.5-44.2 ms (the most: it computes every full-size value of the 17 channels from the chain's buffers);
+- the four layers 24.7-24.8;
+- the twin accumulation 23.4-23.6;
+- the upsample-hold-composite 20.7-20.9 in place of the final pass's 15.7-16.1.
+
+On the 1080 the same passes add 3.3 ms.
+
+**The predictions.**
+- **P1 HELD:** the parity rows held in every counting run on both GPUs, as on SwiftShader.
+- **P2 HELD:** H90 holds on the Intel, at 1.22-1.23 (1.15-1.24 predicted), by a margin of 0.02-0.03.
+- **P3 HELD:** the 1080's ratio is 1.106 (1.08-1.15).
+
+**What it means, as section 199 fixed it** (its "H90 holds" reading).
+- U_TQ goes into the Intel's chain. UTH_BY_ADAPTER becomes a table of a net per GPU class: U_TH for the 1080 class, U_TQ for the Intel class.
+  denoise.html reads it.
+- The margin is small. The quarter pack is the largest part of what U_TQ adds on the Intel, so it is where a later cut would look first.

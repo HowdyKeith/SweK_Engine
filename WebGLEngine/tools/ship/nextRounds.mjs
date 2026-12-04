@@ -2747,10 +2747,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fsr4-utq-chain-intel",
-        blocker: "OPEN",
-        what: "Round 90 (section 199), set up and awaiting the rig: U_TQ in the device chain, for the Intel, after section 198 made it the Intel class's learned temporal upscaler. render/denoiseUpscaleGPU.mjs gains a coalesced quarter pack from the chain's own buffers (PACKQ_FAST_WGSL) and an upsample-by-4-hold-composite in the final pass's place (UPHOLDQ_COMP_WGSL); setUT takes U_TQ (scale 4); denoise.html's ?ut=q runs round 87's net. H90: on the Intel the chain with its history and U_TQ costs at most 1.25 x the chain with its history in every counting run (readH90, h75); the 1080's ratio reported. If it holds, UTH_BY_ADAPTER becomes a net per GPU class (U_TH the 1080's, U_TQ the Intel's) and the pages read it.",
-        how: "On the rig at the round's commit, a fresh clone, tools/render-qa's npm install first, then exactly two realGpuRun --only denoise on each GPU written to that GPU's names (render/denoise-rig-s199-{a,b}-{gtx1080,intel}.json); the chain gate's section 199 line. Each committed byte for byte before it is read; section 200 reads them.",
-        why: "Round 88 timed U_TQ alone; in the chain it packs from the chain's buffers and needs an unclamped twin of the accumulation, which on the 1080 took U_TH over its 1.25 at first (round 75).",
+        blocker: "CLOSED",
+        what: "CLOSED, H90 HOLDS (section 200): in the Intel's device chain U_TQ costs 1.230 and 1.221 x the chain with its history in the two counting runs (523.9 / 426.1 and 526.3 / 431.0 ms), under 1.25; the 1080's 1.106 and 1.106. U_TQ goes into the Intel's chain: UTH_BY_ADAPTER now names the Intel class too, and UT_NET_BY_ADAPTER / utNetFor give each class its net (U_TH the 1080's, U_TQ the Intel's), which denoise.html's chain reads. The margin is small; the quarter pack (42.5-44.2 ms of the 95-98 added) is where a later cut would look. One Intel run did not count (denoiseTiming's r27w at 4 of 6 sizes), so a third was made. Every report came zipped and was committed unread.",
+        how: "render/denoise-rig-s199-{a,b}-gtx1080.json and -{a,b,c}-intel.json, re-derived by render/denoiseLearnedUpscaleGPU-selfcheck.mjs section 9; the table and the page by render/denoiseUpscaleGPU-selfcheck.mjs.",
+        why: "Section 198 made U_TQ the Intel class's learned temporal upscaler; in the chain it packs from the chain's buffers and needs an unclamped twin of the accumulation, which round 75 found costly for U_TH on the 1080.",
     },
     {
         id: "fsr4-uth-utq-48",

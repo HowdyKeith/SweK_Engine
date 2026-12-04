@@ -33,6 +33,11 @@
 // SECTION 191: Y9 an Intel run's U_TH gate printing a section 190 line -> 1 red. Restored byte-identical.
 // ROUND 90 (section 199): M11 readH90 reading round 75's line, M12 UTQ_NET round 84's net, M13 readH90's ratio inverted -> 1 red each, restored
 //   byte-identical. The readH90 row was red on its first run from my own fixture (the line in a second entry of the same gate's name).
+// SECTION 200 (round 90's verdict rows and the wiring, sabotaged in the committed reports, the registration, the table and the page, each
+//   restored byte-identical, against this gate and denoiseUpscaleGPU-selfcheck): N3 the Intel's run a's pack typed 49.159 ms, N4 section 200
+//   calling P2 missed, N5 it keeping U_TQ out of the chain, N6 its added time 95-101 (what I first wrote), N9 the page ignoring the class's
+//   net -> 1 red each; N1 run a with U_TQ typed 543.881 ms, N2 run c's chain typed 420.983 ms, N7 the Intel key out of UTH_BY_ADAPTER, N8 the
+//   Intel class's net U_TH -> 2 red each.
 // SECTION 194 (round 85's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): X1 run e's
 //   U_TH8 typed 97.731 ms, X2 the 1080's crashed child typed exit 0, X4 the 1080's counting U_TH8 typed 3.959 ms, X5 run c's layer 0
 //   typed 29.408, X6 section 194 taking c and d alone, X7 it calling P5 held, X8 its layers typed 47-52 (what I first wrote), X9 it sending
@@ -432,6 +437,29 @@ console.log("\n8. SECTION 196: ROUND 88's VERDICT, RE-DERIVED FROM ITS COMMITTED
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i196 = reg.indexOf("## 196."), s196 = reg.slice(i196, reg.indexOf("\n## ", i196 + 1) > 0 ? reg.indexOf("\n## ", i196 + 1) : undefined);
     ok("  section 196 says H88 holds, which runs count and why, P5 and P6 held, and that build 1255 failed once and worked once with the cause not established",
         i196 > 0 && /\*\*ROUND 88: H88 HOLDS\.\*\*/.test(s196) && /\*\*P5 HELD:\*\*/.test(s196) && /\*\*P6 HELD:\*\*/.test(s196) && /build 1255 failed once and worked once/.test(s196) && /is not established/.test(s196));
+}
+
+console.log("\n9. SECTION 200: ROUND 90's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
+{
+    const rd = (k) => JSON.parse(fs.readFileSync(path.join(ENG, "render", `denoise-rig-s199-${k}.json`), "utf8")), near = (x, y, e = 5e-4) => Math.abs(x - y) < e;
+    const ks = ["a-gtx1080", "b-gtx1080", "a-intel", "b-intel", "c-intel"], R = Object.fromEntries(ks.map((k) => [k, rd(k)])), Q = Object.fromEntries(ks.map((k) => [k, G.readH90(R[k])]));
+    ok("!! the five reports at 5e6569ea on Chromium 159: the 1080's a and b and the Intel's a and c count; the Intel's b does not -- denoiseTiming-selfcheck measured r27w at 4 of 6 sizes, not U_TQ's gate",
+        ks.every((k) => R[k].commit.startsWith("5e6569ea") && /Chromium 159\.0\.8154\.6/.test(R[k].browsers[0])) && ["a-gtx1080", "b-gtx1080", "a-intel", "c-intel"].every((k) => Q[k].counts && R[k].gates.every((x) => x.ok)) &&
+        Q["b-intel"].counts === false && R["b-intel"].gates.filter((x) => !x.ok).map((x) => x.gate).join() === "render/denoiseTiming-selfcheck.mjs" &&
+        R["b-intel"].gates.find((x) => x.gate === "render/denoiseTiming-selfcheck.mjs").fails.some((f) => /page r27w: the first size, 64 x 64, measured.*4 of 6 sizes/.test(f)));
+    ok("!! *** H90 HOLDS: the chain with U_TQ over the chain, 1.230 (523.881 / 426.104 ms) and 1.221 (526.250 / 430.983) on the Intel's counting runs -- h75 holds; the 1080 1.106 and 1.106; the uncounted Intel run 1.233 ***",
+        G.h75([Q["a-intel"], Q["c-intel"]]) === "holds" && Q["a-intel"].withUT === 523.881 && Q["a-intel"].without === 426.104 && Q["c-intel"].withUT === 526.25 && Q["c-intel"].without === 430.983 &&
+        near(Q["a-intel"].ratio, 1.2295) && near(Q["c-intel"].ratio, 1.2210) && near(Q["a-gtx1080"].ratio, 1.1056) && near(Q["b-gtx1080"].ratio, 1.1064) && near(Q["b-intel"].ratio, 1.2333) &&
+        G.h75([Q["a-gtx1080"], Q["b-gtx1080"]]) === "holds" && Math.max(Q["a-intel"].ratio, Q["c-intel"].ratio) < G.H75_RATIO);
+    const parts = ["a-intel", "c-intel"].map((k) => { const l = R[k].gates.find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs").measured.find((x) => /^section 199: U_TQ in the chain -- accumU/.test(x));
+        const v = (n) => +l.match(new RegExp(n + " ([\\d.]+) ms"))[1]; return { pack: v("packQF"), layers: v("ut0") + v("ut1") + v("ut2") + v("ut3"), twin: v("accumU"), hold: v("upholdQC"), fin: v("final"), add: v("accumU") + v("packQF") + v("ut0") + v("ut1") + v("ut2") + v("ut3") + v("upholdQC") - v("final") }; });
+    ok("  the description: on the Intel's counting runs U_TQ adds 95-98 ms -- the pack 42.5-44.2, the layers 24.7-24.8, the twin 23.4-23.6, the upsample-hold-composite 20.7-20.9 for a final of 15.7-16.1 -- and the added passes are the whole difference",
+        parts.every((x) => x.pack >= 42.4 && x.pack <= 44.2 && x.layers >= 24.7 && x.layers <= 24.8 && x.twin >= 23.4 && x.twin <= 23.61 && x.hold >= 20.7 && x.hold <= 20.91 && x.fin >= 15.6 && x.fin <= 16.1) &&
+        ["a-intel", "c-intel"].every((k, i) => near(parts[i].add, Q[k].withUT - Q[k].without, 0.01)), parts.map((x) => x.add.toFixed(2)).join(", "));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i200 = reg.indexOf("## 200."), s200 = reg.slice(i200, reg.indexOf("\n## ", i200 + 1) > 0 ? reg.indexOf("\n## ", i200 + 1) : undefined);
+    ok("  section 200 says H90 holds, which runs count and why, P1-P3 held, and that U_TQ goes into the Intel's chain through a net per GPU class -- which UTH_BY_ADAPTER and UT_NET_BY_ADAPTER now carry",
+        i200 > 0 && /\*\*The verdict: H90 HOLDS\*\*/.test(s200) && /\*\*P1 HELD:\*\*/.test(s200) && /\*\*P2 HELD:\*\*/.test(s200) && /\*\*P3 HELD:\*\*/.test(s200) && /U_TQ goes into the Intel's chain/.test(s200) && /committed\s+unread/.test(s200) && /added 95-98 ms goes, in the counting runs/.test(s200) &&
+        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTH_NET);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

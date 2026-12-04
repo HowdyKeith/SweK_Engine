@@ -1066,9 +1066,15 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
     ok("  round 76: the coalesced pack's dispatch at 960 x 540 x 17 is within 65535 groups a dimension and covers every value; its text is PACKH_WGSL's up to the entry point",
         px <= 65535 && px * py * UG.PACKH_FAST_GROUP >= 960 * 540 * 17 && UG.PACKH_SHARED.length > 500 && UG.PACKH_FAST_WGSL.startsWith(UG.PACKH_SHARED) && UG.PACKH_WGSL.startsWith(UG.PACKH_SHARED) &&
         /xh\[i\] = \(chan\(a, k\) \+ chan\(b, k\) \+ chan\(c, k\) \+ chan\(d, k\)\) \/ 4\.0;/.test(UG.PACKH_FAST_WGSL), `${px} x ${py} groups`);
-    ok("  UTH_BY_ADAPTER: on for the 1080 class (nvidia pascal, native and page keys, section 171), off for the Intel and for an unmeasured adapter; UTH_NET round 72's file",
-        TG.uthFor("win32/nvidia/pascal") && TG.uthFor("Windows/nvidia/pascal") && !TG.uthFor("win32/intel/gen-9") && !TG.uthFor("Windows/intel/gen-9") && !TG.uthFor("Linux/google/swiftshader") && !TG.uthFor(null) &&
-        TG.UTH_NET === "render/upscale-net-r72.json" && Object.keys(TG.UTH_BY_ADAPTER).length === 2);
+    // section 200 put the Intel class on, with U_TQ: this row read "off for the Intel" until then
+    ok("  UTH_BY_ADAPTER: on for the 1080 class (section 171) and, since section 200, the Intel class; off for an unmeasured adapter; UT_NET_BY_ADAPTER names U_TH for the 1080 and U_TQ for the Intel, a net for every key; UTH_NET round 72's file",
+        TG.uthFor("win32/nvidia/pascal") && TG.uthFor("Windows/nvidia/pascal") && TG.uthFor("win32/intel/gen-9") && TG.uthFor("Windows/intel/gen-9") &&
+        TG.utNetFor("win32/nvidia/pascal") === TG.UTH_NET && TG.utNetFor("Windows/nvidia/pascal") === TG.UTH_NET && TG.utNetFor("win32/intel/gen-9") === TG.UTQ_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQ_NET &&
+        TG.utNetFor("Linux/google/swiftshader") === null && TG.utNetFor(null) === null && Object.keys(TG.UTH_BY_ADAPTER).every((k) => TG.utNetFor(k) !== null) && Object.keys(TG.UT_NET_BY_ADAPTER).length === 4 && !TG.uthFor("Linux/google/swiftshader") && !TG.uthFor(null) &&
+        TG.UTH_NET === "render/upscale-net-r72.json" && Object.keys(TG.UTH_BY_ADAPTER).length === 4);
+    const dh = fs.readFileSync(path.join(ENG, "denoise.html"), "utf8");
+    ok("  section 200: denoise.html's chain runs the GPU class's net when the learned upscaler is on (utNetFor), U_TQ when ?ut=q asks, U_TH for a class with none",
+        /const utNet = askUT === "q" \? UTQ_NET : utNetFor\(key\) \|\| UTH_NET, useAny = useUT \|\| askUT === "q";/.test(dh) && /import \{ uthFor, UTH_NET, UTQ_NET, utNetFor \} from "\/render\/learnedUpscaleTemporalGPU\.mjs";/.test(dh));
 }
 
 console.log("\n7. SECTION 98: ROUND 33'S VERDICT, RE-DERIVED FROM THE FOUR REPORTS AS COMMITTED");
