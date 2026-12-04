@@ -286,3 +286,5 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   +0.013 and +0.017. Small and the right way at 9 dB against both subs, not enough to register. Recorded: MEASURED_FAINT_FIGHT, tools/ship/shipHelmReactFight.mjs.
   REGISTERED AFTER ALL (tools/ship/takeSubShipFaintMate.mjs, the hard ship's mate, five subs, seeds 2201001-2201128): NOT CREDITED, +0.019 z 1.34 (the trained
   sub alone z 2.02); sunk 429 against 418 of 640. The AI's mate stays plain. Offered in the game as YOUR mate's experimental helm (sub-vs-ship3d.html mateHelm).
+  THE TRAINED-SUB LEAD, ASKED AGAIN (tools/ship/takeSubShipFaintMate2.mjs, 256 fresh seeds): NOT CREDITED, 0.000 z 0.00, sunk 233 against 232. Gone entirely --
+  the second part-of-a-reading lead this round not to replicate (the fire-hide sub's hard stand-in was the first). Closed for the AI.

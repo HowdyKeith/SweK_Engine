@@ -15,6 +15,9 @@
 // FORECAST, for the record (exploration seeds 2301-2364, the trained sub): NOT CREDITED -- faint-hold less plain -0.016, z -0.24; the sub sunk 55 against 57,
 //   the lead lost 2 against 3, of 64. The first study's trained-sub lead does not show on the exploration seeds.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipFaintMate2-selfcheck.mjs.
+// READ (tools/ship/takeSubShipFaintMate2.reading.json): NOT CREDITED. Faint-hold less plain 0.000, z 0.00; the sub sunk 233 against 232, the lead lost 10
+//   against 9, of 256. The first study's trained-sub z 2.02 did not come back at all on fresh seeds. The hard ship's mate keeps the plain helm; the faint-hold
+//   helm stays your mate's experimental choice, and is closed as a candidate for the AI.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
