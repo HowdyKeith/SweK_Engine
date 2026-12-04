@@ -22,6 +22,7 @@
 //  16  YOUR MATE'S EXPERIMENTAL HELM, WHOSE RUN YOU RACE, THE GHOST'S PATH AS A SETTING AND A TRAIL   (2026-12-04)
 //  17  YOUR MATE'S MAP, RACES AGAINST FRIENDS, THE TRAIL'S LENGTH   (2026-12-04)
 //  18  THE FAINT HOLD NOT CREDITED, WHAT YOUR MATE DID, WHAT IT CHASES, YOUR FRIENDS EXPORTED AND IMPORTED   (2026-12-04)
+//  19  THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -664,6 +665,68 @@ await section(async () => {
         name === "sub-vs-ship-friends.json" && exported.kind === "subShip.friends" && exported.friends.length === 1 && exported.friends[0].by === "Tom" && emptyExport === true
         && back.msg === "1 friend imported" && back.F.length === 1 && back.F[0].key === "r=0.2&seed=4&ghost=1" && back.F[0].tally.lost === 1 && back.cells[0] === "Tom (won by 1.25)" && back.cells[2] === "2 won, 1 lost"
         && bad === "that is not a friends list" && errs.length === 0, JSON.stringify({ name, n: exported.friends.length, emptyExport, back, bad }));
+});
+console.log("19. THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const local = (url) => url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base);
+    // THE AGREE HOLD, played to the end (hunt the hider as a pair, seed 6): the picker, what the map says, where the mate sails against the plain one, the end line,
+    // the timeline whole, and the replay links
+    const game = async (mh) => { await open(`${base}?mission=huntHider&seed=6&pause=1${mh ? `&mateHelm=${mh}` : ""}`); return pg.evaluate(() => { const h = window.__subShip, modes = new Set(), strip = [], at60 = {};
+        for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) { h.advance(1); modes.add(document.getElementById("mateMode").textContent); if (i % 60 === 0) strip.push(+document.getElementById("mateStrip").dataset.segs); if (i === 60) { const m = h.run.trace.at(-1).ships[1]; at60.x = m.x; at60.y = m.y; } }
+        const tl = document.getElementById("mateTimeline"), segs = h.live.mate.timeline(), g = tl.getContext("2d"), cols = segs.filter((sg) => sg.to - sg.from > 6).slice(0, 6).map((sg) => { const x = Math.round(tl.width * ((sg.from + sg.to) / 2) / (h.run.r.ticks / 30)), p = g.getImageData(x, 7, 1, 1).data; return [sg.kind, `#${[...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("")}`]; });
+        return { modes: [...modes], strip, at60, segs, cols, end: h.run.r.ticks / 30, label: tl.getAttribute("aria-label"), words: h.timelineWords(segs), did: document.getElementById("mateDid").textContent, watch: document.getElementById("watchMate").getAttribute("href"), watchShown: !document.getElementById("watchMate").hidden,
+            replay: h.replayUrl, score: h.run.r.score, ticks: h.run.r.ticks, opts: [...document.querySelectorAll("#mateHelm option")].map((o) => [o.value, o.textContent]) }; }); };
+    const agree = await game("agree"), plain = await game("");
+    const KC = { station: "#5fd7ff", hunting: "#ffd666", holding: "#c49bff" };
+    ok("!! THE AGREE HOLD FOR YOUR MATE: a third choice, labelled not credited; its mate sails elsewhere than the plain one; the map says \"holding until two looks agree\" (never \"on a faint contact\"); the end line says how often it held",
+        agree.opts.some(([v, t]) => v === "agree" && t === "holds until two looks agree (experimental, not credited)") && agree.opts.length === 3 && Math.hypot(agree.at60.x - plain.at60.x, agree.at60.y - plain.at60.y) > 20
+        && agree.modes.includes("mate: holding until two looks agree") && !agree.modes.includes("mate: holding on a faint contact") && !plain.modes.includes("mate: holding until two looks agree") && / held until two looks agreed (once|twice|\d+ times) \(\d+ s\)$/.test(agree.did) && errs.length === 0,
+        JSON.stringify({ opts: agree.opts.length, a60: agree.at60, p60: plain.at60, modes: agree.modes, did: agree.did }));
+    const contiguous = (S, end) => S.length > 2 && S[0].from === 0 && S.every((sg, i) => i === 0 || (S[i - 1].to === sg.from && S[i - 1].kind !== sg.kind)) && Math.abs(S.at(-1).to - end) < 1;
+    ok("!! YOUR MATE'S GAME AS A TIMELINE: on the map as the game goes (its stretches growing), and whole on the end screen -- from 0 to the end without a gap, each stretch a change of what it did, each in its colour (station, hunting, holding), and said in words for a screen reader",
+        contiguous(agree.segs, agree.end) && contiguous(plain.segs, plain.end) && agree.strip.at(-1) > agree.strip[0] && agree.segs.some((sg) => sg.kind === "holding") && !plain.segs.some((sg) => sg.kind === "holding")
+        && agree.cols.length >= 3 && agree.cols.every(([k, c]) => c === KC[k]) && agree.label === agree.words && /^your mate's game: kept station 0 to \d+ s, (held|hunted) \d+ to /.test(agree.label) && errs.length === 0,
+        JSON.stringify({ n: agree.segs.length, first: agree.segs.slice(0, 3), cols: agree.cols, strip: agree.strip, label: (agree.label || "").slice(0, 120) }));
+    // the replay link carries the agree helm and plays the same game; "watch your mate's game" is that replay with the camera on your mate
+    await open(local(agree.replay).replace("#", "?pause=1#")); const again = await pg.evaluate(() => { const h = window.__subShip; h.advance(600); return { score: h.run.r.score, ticks: h.run.r.ticks, helm: document.getElementById("mateHelm").value }; });
+    await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + agree.watch.replace("?watch=1", "?watch=1&pause=1"));
+    // in the replay the map follows the replay's time: at 9.5, 10 and 30 s, what it says is what the mate's timeline says it was doing then
+    const watched = await pg.evaluate(() => { const h = window.__subShip, say = { station: "mate: keeping station", hunting: "mate: hunting", holding: "mate: holding until two looks agree" }, hits = [];
+        for (const t of [9.5, 10.5, 30]) { h.at(t); const k = h.live.mate.timeline().filter((sg) => sg.from <= h.state.t).at(-1).kind; hits.push([+h.state.t.toFixed(2), document.getElementById("mateMode").textContent, say[k]]); }
+        return { follow: document.getElementById("follow").value, replay: /a replay/.test(document.getElementById("keys").textContent), map: !document.getElementById("mateBox").hidden, helm: document.getElementById("mateHelm").value, hits, strip: +document.getElementById("mateStrip").dataset.segs }; });
+    ok("!! THE REPLAY: the link carries the agree helm and plays the same game again; \"watch your mate's game\" opens that replay with the camera on your mate, its map shown and saying what the mate was doing at the replay's time (its strip filled to then)",
+        /mateHelm=agree/.test(agree.replay) && again.helm === "agree" && again.score === agree.score && again.ticks === agree.ticks && agree.watchShown && /\?watch=1&follow=mate#r=/.test(agree.watch) && watched.follow === "mate" && watched.replay && watched.map && watched.helm === "agree" && watched.hits.every(([, got, want]) => got === want) && new Set(watched.hits.map((x) => x[2])).size >= 2 && watched.strip > 2 && watched.strip < agree.segs.length && errs.length === 0,
+        JSON.stringify({ again, a: [agree.score, agree.ticks], watch: (agree.watch || "").slice(0, 60), watched }));
+    // YOUR FRIENDS AS A LINK: encoded and decoded (a name with an accent survives), offered on opening and kept only on "Import them", the link gone after
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear());
+    const F = [{ key: "r=0.2&seed=4&ghost=1", by: "Zoë", won: 1.25, mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when: 5, tally: { won: 2, lost: 1, tied: 0 } }, { key: "r=0.3&seed=5&ghost=1", by: "<i>Al</i>", won: null, mission: "survive", you: "sub", last: "ghost", lastYou: 0, lastGhost: 1, when: 4, tally: { won: 0, lost: 1, tied: 0 } }];
+    const code = await pg.evaluate((F) => { const h = window.__subShip, c = h.friendsCode(F); return { c, back: JSON.parse(h.friendsText(c)), urlSafe: /^[A-Za-z0-9_-]+$/.test(c) }; }, F);
+    await open(`${base}?pause=1#friends=${code.c}`);
+    const offer = await pg.evaluate(() => ({ shown: !document.getElementById("friendsOffer").hidden, text: document.getElementById("friendsOfferText").textContent, before: window.__subShip.readFriends().length, take: !document.getElementById("friendsTake").hidden }));
+    await pg.click("#friendsTake"); const took = await pg.evaluate(() => ({ msg: document.getElementById("friendsOfferMsg").textContent, F: window.__subShip.readFriends() }));
+    await pg.click("#friendsSkip"); const after = await pg.evaluate(() => ({ hidden: document.getElementById("friendsOffer").hidden, hash: location.hash }));
+    await open(`${base}?pause=1#friends=${code.c.slice(0, 30)}`); const damaged = await pg.evaluate(() => ({ text: document.getElementById("friendsOfferText").textContent, take: !document.getElementById("friendsTake").hidden }));
+    await pg.evaluate(() => localStorage.clear()); await open(`${base}?pause=1#friends=${code.c}`); await pg.click("#friendsSkip"); const declined = await pg.evaluate(() => window.__subShip.readFriends().length);
+    ok("!! YOUR FRIENDS AS A LINK: the list encoded URL-safe and back (\"Zoë\" kept); opening the link OFFERS it -- whose races, how many -- and keeps nothing until \"Import them\" (then checked like a file: \"<i>Al</i>\" cleaned); declined, nothing kept; the link taken off the address after; a damaged link offers nothing",
+        code.urlSafe && code.back.friends[0].by === "Zoë" && offer.shown && offer.before === 0 && offer.take && offer.text === "This link holds races against 2 friends: Zoë, iAl/i. Add them to your list?"
+        && took.msg === "2 friends imported" && took.F.length === 2 && took.F[1].by === "iAl/i" && after.hidden && after.hash === "" && damaged.text === "This friends link is damaged -- nothing to import." && !damaged.take && declined === 0 && errs.length === 0,
+        JSON.stringify({ offer, took: took.msg, n: took.F.length, after, damaged, declined }));
+    // sharing it: the link copied (or shown to copy by hand) and the same list; a list too long for a link sent to the file; nothing to share with no friends
+    await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify(F)); document.getElementById("scoresBtn").click(); }, F);
+    let shown = null; pg.once("dialog", async (d) => { shown = d.defaultValue(); await d.accept(); });
+    await pg.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("no clipboard here")); }); await pg.click("#friendsLink"); await pg.waitForFunction(() => document.getElementById("friendsMsg").textContent !== "");
+    const shared = await pg.evaluate((u) => ({ msg: document.getElementById("friendsMsg").textContent, list: u ? JSON.parse(window.__subShip.friendsText(u.split("#friends=")[1])).friends.length : -1 }), shown);
+    const big = Array.from({ length: 20 }, (_, i) => ({ ...F[0], key: `r=${"x".repeat(500)}${i}`, when: i }));
+    await pg.evaluate((B) => { localStorage.setItem("subShip.friends", JSON.stringify(B)); const s = document.getElementById("scoresBtn"); s.click(); s.click(); document.getElementById("friendsLink").click(); }, big);
+    const tooBig = await pg.evaluate(() => document.getElementById("friendsMsg").textContent);
+    await pg.evaluate(() => { localStorage.removeItem("subShip.friends"); const s = document.getElementById("scoresBtn"); s.click(); s.click(); }); const none = await pg.evaluate(() => document.getElementById("friendsLink").disabled);
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! SHARING THE LINK: \"Share friends as a link\" gives the link (copied, or shown to copy by hand), holding your list; a list too long for a link is sent to the file; with no friends there is nothing to share",
+        shared.msg === "link ready" && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friends=[A-Za-z0-9_-]+$/.test(shown || "") && shared.list === 2 && tooBig === "too many races to share as a link -- export a file instead" && none === true && errs.length === 0,
+        JSON.stringify({ shared, url: (shown || "").slice(0, 70), tooBig, none }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
