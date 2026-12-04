@@ -23,6 +23,7 @@
 //  17  YOUR MATE'S MAP, RACES AGAINST FRIENDS, THE TRAIL'S LENGTH   (2026-12-04)
 //  18  THE FAINT HOLD NOT CREDITED, WHAT YOUR MATE DID, WHAT IT CHASES, YOUR FRIENDS EXPORTED AND IMPORTED   (2026-12-04)
 //  19  THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK   (2026-12-04)
+//  20  WHAT YOUR MATE CHASED IN A REPLAY, THE TOUR OF YOUR MATE'S GAME, ONE FRIEND'S LATEST RACE AS A SHORT LINK   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -730,6 +731,67 @@ await section(async () => {
     ok("!! SHARING THE LINK: \"Share friends as a link\" gives the link (copied, or shown to copy by hand), holding your list; a list too long for a link is sent to the file; with no friends there is nothing to share",
         shared.msg === "link ready" && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friends=[A-Za-z0-9_-]+$/.test(shown || "") && shared.list === 3 && tooBig === "too many races to share as a link -- export a file instead" && none === true && errs.length === 0,
         JSON.stringify({ shared, url: (shown || "").slice(0, 70), tooBig, none }));
+});
+console.log("20. WHAT YOUR MATE CHASED IN A REPLAY, THE TOUR OF YOUR MATE'S GAME, ONE FRIEND'S LATEST RACE AS A SHORT LINK (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const local = (url) => url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base);
+    // THE FIRST PAIR GAME YOU FINISH AS THE SHIP (a fresh browser): the tour, stepped through -- each step outlines one part, the one it speaks of -- and, while it
+    // plays, the chase line's place on your mate's map every 5 s (the hider as a pair, seed 6, the agree hold)
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear());
+    const play = async (url) => { await open(url); return pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("mateMap"), seen = [];
+        for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) { h.advance(1); if (i % 5 === 0) seen.push([h.state.t, cv.dataset.chase || null]); }
+        return { seen, replay: h.replayUrl, tour: !document.getElementById("mateTour").hidden, step: document.getElementById("mateTour").dataset.step || null }; }); };
+    const first = await play(`${base}?mission=huntHider&seed=6&pause=1&mateHelm=agree`);
+    const steps = await pg.evaluate(() => { const out = []; for (let i = 0; i < 6 && !document.getElementById("mateTour").hidden; i++) { const on = [...document.querySelectorAll(".tourOn")].map((e) => e.id);
+        out.push({ step: document.getElementById("mateTour").dataset.step, on, text: document.getElementById("mateTourText").textContent, btn: document.getElementById("mateTourNext").textContent, focus: document.activeElement && document.activeElement.id }); document.getElementById("mateTourNext").click(); }
+        return { out, hidden: document.getElementById("mateTour").hidden, left: document.querySelectorAll(".tourOn").length, kept: localStorage.getItem("subShip.mateTour") }; });
+    const want = ["mateTimeline", "watchMate"];
+    ok("!! THE TOUR, the first pair game you finish as the ship: shown on the end screen, each step outlining the part it speaks of -- your mate's whole game on the timeline, then the link to watch it -- the last step \"Done\"; then gone, nothing left outlined, and remembered",
+        first.tour && steps.out.filter((x) => want.includes(x.step)).map((x) => x.step).join() === want.join() && steps.out.every((x) => x.on.length === 1 && x.on[0] === x.step) && /whole game/.test(steps.out.find((x) => x.step === "mateTimeline").text) && /Watch your mate's game/.test(steps.out.find((x) => x.step === "watchMate").text)
+        && steps.out.at(-1).btn === "Done" && steps.out.slice(0, -1).every((x) => x.btn === "Next") && steps.out[0].focus === "mateTourNext" && steps.hidden && steps.left === 0 && steps.kept === "seen" && errs.length === 0, JSON.stringify({ tour: first.tour, steps }));
+    // shown ONCE: the next pair game, no tour; in a fresh browser, "Skip the tour" ends it at once and it is remembered too; a game as the sub (no mate) never shows it
+    const second = await play(`${base}?mission=huntHider&seed=7&pause=1`);
+    await pg.evaluate(() => localStorage.clear()); const third = await play(`${base}?mission=huntHider&seed=7&pause=1`); await pg.evaluate(() => document.getElementById("mateTourSkip").click());   // (in the page: a pg.click here once timed out in the once-after-opening wait)
+    const skipped = await pg.evaluate(() => ({ hidden: document.getElementById("mateTour").hidden, left: document.querySelectorAll(".tourOn").length, kept: localStorage.getItem("subShip.mateTour") }));
+    await pg.evaluate(() => localStorage.clear()); const asSub = await play(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    ok("!! THE TOUR IS SHOWN ONCE: not on the next pair game; \"Skip the tour\" ends it, nothing outlined, and remembered; never after a game without your mate",
+        !second.tour && third.tour && skipped.hidden && skipped.left === 0 && skipped.kept === "seen" && !asSub.tour && errs.length === 0, JSON.stringify({ second: second.tour, third: third.tour, skipped, asSub: asSub.tour }));
+    // WHAT IT CHASED, IN THE REPLAY: at each of those times the replay draws the chase line where the game drew it -- and none where the game drew none
+    await open(local(first.replay).replace("#", "?pause=1#"));
+    const back = await pg.evaluate((seen) => { const h = window.__subShip, cv = document.getElementById("mateMap"); return seen.map(([t]) => { h.at(t); return cv.dataset.chase || null; }); }, first.seen);
+    const near = (a, b) => (a === null) === (b === null) && (a === null || a.split(",").every((v, i) => Math.abs(+v - +b.split(",")[i]) < 1.5));
+    const lines = first.seen.filter(([, c]) => c).length, blank = first.seen.length - lines, same = first.seen.filter(([, c], i) => near(c, back[i])).length;
+    ok("!! WHAT YOUR MATE CHASED, IN THE REPLAY: the chase line drawn at each time where the game drew it (to 1.5 px), and not drawn where the game drew none",
+        lines >= 3 && blank >= 3 && same === first.seen.length && errs.length === 0, JSON.stringify({ lines, blank, same, n: first.seen.length, diff: first.seen.map(([t, c], i) => [t, c, back[i]]).filter(([, c, b]) => !near(c, b)).slice(0, 4) }));
+    // ONE FRIEND'S LATEST RACE AS A SHORT LINK: only that race (no tally, no date), much shorter than the list link of the same friend; read back the same, the tally
+    // that one race; opened, offered as that race, and imported on "Import them" (cleaned like a file); a damaged one offers nothing
+    const F = [{ key: "r=0.2.1*4.0*9&seed=4&ghost=1", by: "Zoë", won: 1.25, mission: "free play", you: "sub", last: "you", lastYou: 1.2345, lastGhost: 0.5, when: 5, tally: { won: 7, lost: 3, tied: 2 } }, { key: "r=0.3&seed=5&ghost=1", by: "<i>Al</i>", won: null, mission: "survive", you: "sub", last: "ghost", lastYou: 0, lastGhost: 1, when: 4, tally: { won: 0, lost: 1, tied: 0 } }];
+    await open(`${base}?pause=1`); await pg.evaluate(() => localStorage.clear());
+    const code = await pg.evaluate((F) => { const h = window.__subShip, c = h.friendCode(F[0]), c2 = h.friendCode(F[1]); return { c, c2, len: h.friendLink(F[0]).length, listLen: h.friendsCode([F[0]]).length, max: h.FRIEND_LINK_MAX, back: h.friendOf(c), back2: h.friendOf(c2), bad: h.friendOf(c.slice(0, 20)), urlSafe: /^[A-Za-z0-9_-]+$/.test(c) }; }, F);
+    ok("!! ONE FRIEND'S LATEST RACE, ENCODED: URL-safe, well short of the list link (and of FRIEND_LINK_MAX); read back the same run, name, mission, who won and the scores (to 2 places), the tally that one race; a cut code reads as nothing",
+        code.urlSafe && code.c.length < code.listLen * 0.8 && code.len < code.max && code.back.key === F[0].key && code.back.by === "Zoë" && code.back.won === 1.25 && code.back.mission === "free play" && code.back.last === "you" && code.back.lastYou === 1.23 && code.back.lastGhost === 0.5
+        && JSON.stringify(code.back.tally) === '{"won":1,"lost":0,"tied":0}' && code.back2.by === "iAl/i" && JSON.stringify(code.back2.tally) === '{"won":0,"lost":1,"tied":0}' && code.bad === null && errs.length === 0, JSON.stringify(code));
+    await open(`${base}?pause=1#friend=${code.c}`);
+    const offer = await pg.evaluate(() => ({ shown: !document.getElementById("friendsOffer").hidden, text: document.getElementById("friendsOfferText").textContent, before: window.__subShip.readFriends().length }));
+    await pg.click("#friendsTake"); const took = await pg.evaluate(() => ({ msg: document.getElementById("friendsOfferMsg").textContent, F: window.__subShip.readFriends() })); await pg.click("#friendsSkip"); const gone = await pg.evaluate(() => location.hash);
+    await open(`${base}?pause=1#friend=${code.c.slice(0, 20)}`); const damaged = await pg.evaluate(() => ({ text: document.getElementById("friendsOfferText").textContent, take: !document.getElementById("friendsTake").hidden }));
+    ok("!! A ONE-FRIEND LINK OPENED: offered as that race (whose, which mission, won or lost), nothing kept until \"Import them\" -- then that friend, the one race; the link taken off the address after; a damaged one offers nothing",
+        offer.shown && offer.before === 0 && offer.text === "This link holds the latest race against Zoë (free play): won. Add it to your list?" && took.msg === "1 friend imported" && took.F.length === 1 && took.F[0].key === F[0].key && took.F[0].tally.won === 1
+        && gone === "" && damaged.text === "This friends link is damaged -- nothing to import." && !damaged.take && errs.length === 0, JSON.stringify({ offer, took: took.msg, F: took.F, gone, damaged }));
+    // shared from the scores: each friend's row has "share this race", giving that friend's short link (copied, or shown to copy by hand); a run too long for a text says so
+    await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify(F)); navigator.clipboard.writeText = () => Promise.reject(new Error("no clipboard here")); document.getElementById("scoresBtn").click(); }, F);
+    let shown = null; pg.once("dialog", async (d) => { shown = d.defaultValue(); await d.accept(); });
+    const rows = await pg.evaluate(() => document.querySelectorAll("#friends button.friendShare").length);
+    await pg.click("#friends tr:nth-child(3) button.friendShare"); await pg.waitForFunction(() => document.querySelectorAll("#friends button.friendShare")[1].dataset.url);
+    const sharedKey = await pg.evaluate((u) => (u ? window.__subShip.friendOf(u.split("#friend=")[1]).key : null), shown);
+    await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify([{ ...F[0], key: `r=${"x".repeat(2000)}` }])); const s = document.getElementById("scoresBtn"); s.click(); s.click(); document.querySelector("#friends button.friendShare").click(); }, F);
+    const tooLong = await pg.evaluate(() => document.querySelector("#friends button.friendShare").textContent);
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! SHARING ONE FRIEND'S RACE: a \"share this race\" on each friend's row, giving that friend's short link (copied, or shown to copy by hand); a run too long for a text says to share the list",
+        rows === 2 && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friend=[A-Za-z0-9_-]+$/.test(shown || "") && sharedKey === F[1].key && tooLong === "too long for a text -- share the list" && errs.length === 0, JSON.stringify({ rows, url: (shown || "").slice(0, 80), sharedKey, tooLong }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

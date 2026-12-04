@@ -298,3 +298,6 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   decided already, ahead credited z 3.07): NOT CREDITED, THE OTHER WAY -- abeam less ahead -0.073, z -3.14 (the wary sub -3.17, the hider -2.06; the trained sub
   +1.47 the other way); sunk 425 ahead against 375 abeam of 640. Ahead stays, now with direct evidence (the first study chose it over abeam on 0.007). The
   forecast on 32 exploration seeds a sub said z 0.40: one more reading where 32 seeds pointed nowhere and 128 did.
+  THE HARD MATE'S STATION, 150 M AGAINST 250 M AHEAD (2026-12-04; tools/ship/takeSubShipMateNear.mjs, five subs, seeds 2241001-2241128): NOT CREDITED, THE
+  OTHER WAY -- near less ahead -0.056, z -2.46 (the co3 sub -2.81; the trained sub +1.58 the other way, as it was for abeam); sunk 390 near against 425 at 250 m of
+  640. 250 m ahead stays. With abeam (z -3.14) and astern both worse, the credited station looks to be near a local best: nearer, sideways and behind all lose.

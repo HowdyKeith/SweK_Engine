@@ -14,6 +14,9 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED -- near less ahead -0.031, z -0.71 (the hider 0.00, the co3 sub -0.83, the
 //   trained sub 0.37, the screen raider 0.00, the wary sub -0.83). On 128 seeds a sub, if that holds, about z -1.4: nearer looks no better.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateNear-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateNear.reading.json): NOT CREDITED -- THE OTHER WAY. Near less ahead -0.056, z -2.46 (the hider -1.08, the co3 sub -2.81, the
+//   trained sub +1.58, the screen raider -1.00, the wary sub -1.58); the sub sunk 390 at 150 m against 425 at 250 m, the lead lost 4 against 3, of 640. 250 m stays.
+//   The forecast's sign held (z -0.71 on 32 seeds a sub); on 128 the co3 sub alone is past -2.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
