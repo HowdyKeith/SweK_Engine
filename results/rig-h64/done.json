@@ -1,0 +1,11 @@
+{
+ "id": "rig-h64",
+ "peer": "Greener",
+ "status": "failed",
+ "exit": -1,
+ "seconds": 27.91,
+ "files": [],
+ "skipped": [],
+ "finished": "2026-12-04T09:43:45.324Z",
+ "note": "failed 3 times: git worktree add failed: fatal: packed object 25e2ffe8281a4669c8cb73f5168d9457a1b2e34a (stored in C:/Users/howdy/SweK_clone/.git/objects/pack/pack-9a3"
+}
