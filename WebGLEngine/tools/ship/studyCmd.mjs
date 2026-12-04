@@ -90,6 +90,7 @@ const TOOLS = {
     takeSubShipFireHide2: () => import("./takeSubShipFireHide2.mjs"),   // 2026-12-04: the fire-hide sub against the wary sub again, the hard stand-in only, fresh seeds
     takeSubShipFaintMate: () => import("./takeSubShipFaintMate.mjs"),   // 2026-12-04: the faint-hold mate against the plain mate, the hard ship's
     takeSubShipFaintMate2: () => import("./takeSubShipFaintMate2.mjs"),   // 2026-12-04: the faint-hold mate against the plain mate again, the trained sub only, fresh seeds
+    takeSubShipAgreeMate: () => import("./takeSubShipAgreeMate.mjs"),   // 2026-12-04: the agree-hold mate (two looks agree on a bearing) against the plain mate, the hard ship's
     takeSubShipPairStation: () => import("./takeSubShipPairStation.mjs"),   // 2026-12-03: where your mate starts in the pair mission -- abeam or ahead, each against astern
     takeSubShipRound6Ship: () => import("./takeSubShipRound6Ship.mjs"),   // 2026-12-02: the sixth co-training's last ship against the hard ship
     takeSubShipScreenRaid: () => import("./takeSubShipScreenRaid.mjs"),   // 2026-12-02: the attacker against the screen raider, against a two-corvette screen

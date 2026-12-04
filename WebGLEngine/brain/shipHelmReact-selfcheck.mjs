@@ -55,6 +55,24 @@ console.log("2b. HOLDING ON A FAINT CONTACT");
     ok("!! A LOUDER ONE (9.5 dB), OR TWO HEARD, OR NO `faint` GIVEN: chased as before, order for order", JSON.stringify(lo) === JSON.stringify(plain()(obsOf([boat(9.5)]))) && JSON.stringify(tw) === JSON.stringify(plain()(obsOf([boat(8), boat(7)])))
         && JSON.stringify(no) === JSON.stringify(chaseOrder) && loud.heldLooks() === 0 && two.heldLooks() === 0 && none.heldLooks() === 0, JSON.stringify({ lo, tw, no }));
 }
+console.log("2c. HOLDING UNTIL TWO LOOKS AGREE");
+{
+    // the mate at heading 0; a boat at relative bearing b is at true bearing b. Looks 0.5 s apart
+    const self = { x: -300, y: 0, heading: 0, speed: 4, maxSpeed: 10, length: 70 }, guide = { x: 0, y: 400, heading: 0, speed: 5 }, boat = (bearing, snr = 12) => ({ kind: "boat", bearing, elevation: 0.01, snr });
+    const obsOf = (contacts, t, heading = 0) => ({ t, self: { ...self, heading }, guide, contacts, pings: [], echoes: [] }), plain = () => HELM.makeHelm("hedgehog", { base: 0, station: [250, 250] }), mk = () => R.makeReactingMate({ base: 0, station: [250, 250], agree: 10 });
+    // the first boat dead ahead (0.05 rad: a first look has no bearing before it -- not a bearing of 0)
+    const quiet = plain()(obsOf([], 5)), h = mk(), first = h(obsOf([boat(0.05)], 5)), second = h(obsOf([boat(0.05 + 0.1)], 5.5)), p2 = plain(); p2(obsOf([boat(0.05)], 5)); const chase = p2(obsOf([boat(0.15)], 5.5));
+    ok("!! A BOAT HEARD ONCE IS KEPT FROM THE HELM (the station's order); HEARD AGAIN WITHIN 10 DEGREES (5.7 here), IT IS CHASED -- order for order the plain helm's", JSON.stringify(first) === JSON.stringify(quiet) && JSON.stringify(second) === JSON.stringify(chase) && h.heldLooks() === 1, JSON.stringify({ first, second, chase }));
+    const j = mk(); j(obsOf([boat(0.3)], 5)); const jumped = j(obsOf([boat(0.3 + 0.2)], 5.5)), g = mk(); g(obsOf([boat(0.3)], 5)); g(obsOf([], 5.5)); const afterGap = g(obsOf([boat(0.3)], 6));
+    // the station's order on the same looks (whether it pings depends on the looks before)
+    const q2 = plain(); q2(obsOf([], 5)); const quiet2 = q2(obsOf([], 5.5)), q3 = plain(); q3(obsOf([], 5)); q3(obsOf([], 5.5)); const quiet3 = q3(obsOf([], 6));
+    ok("!! A BEARING THAT JUMPS MORE THAN 10 DEGREES (11.5), OR A BOAT AFTER A LOOK THAT HEARD NONE: still kept from the helm", JSON.stringify(jumped) === JSON.stringify(quiet2) && JSON.stringify(afterGap) === JSON.stringify(quiet3) && j.heldLooks() === 2 && g.heldLooks() === 2, JSON.stringify({ jumped, afterGap }));
+    // the TRUE bearing: the mate turned 0.3 rad between looks, the boat's relative bearing 0.3 less (17 degrees) -- the same true bearing, so it agrees
+    const t = mk(); t(obsOf([boat(0.3)], 5, 0)); const turned = t(obsOf([boat(0)], 5.5, 0.3)), p3 = plain(); p3(obsOf([boat(0.3)], 5, 0)); const chase3 = p3(obsOf([boat(0)], 5.5, 0.3));
+    ok("!! THE BEARINGS COMPARED ARE TRUE ONES: the mate turned 0.3 rad and the boat's relative bearing moved 0.3 the other way -- it agrees, and is chased", JSON.stringify(turned) === JSON.stringify(chase3) && t.heldLooks() === 1, JSON.stringify({ turned, chase3 }));
+    const n = R.makeReactingMate({ base: 0, station: [250, 250] }), p4 = plain();
+    ok("!! NO `agree` GIVEN: chased on the first look, as before", JSON.stringify(n(obsOf([boat(0.3)], 5))) === JSON.stringify(p4(obsOf([boat(0.3)], 5))) && n.heldLooks() === 0);
+}
 console.log("3. IN THE HARD SHIP'S FIGHT");
 {
     // the hard ship (the credited numbers with the K-gun) and its mate ahead, the trained and wary subs, exploration seeds 2301-2316: the reacting mate against the plain one
@@ -67,6 +85,9 @@ console.log("3. IN THE HARD SHIP'S FIGHT");
     const F = FIGHT.MEASURED_FAINT_FIGHT, f = FIGHT.fightOf(F.seeds[0], F.seeds[1], F.faint), r4 = (x) => Math.round(x * 1e4) / 1e4;
     ok("!! HOLDING BELOW 9 dB, ITS STATION MATTERS: the outcome changes in many games now (MEASURED_FAINT_FIGHT reproduces: reacted, the same, by sub the games changed and the sub's score)",
         f.games === F.games && f.reacted === F.reacted && f.same === F.sameOutcome && F.sameOutcome < F.games / 2 && ["trained", "wary"].every((k) => f.bySub[k].differ === F[k].differ && r4(f.bySub[k].subScore) === F[k].subScore), JSON.stringify(f));
+    const A = FIGHT.MEASURED_AGREE_FIGHT, g = FIGHT.fightOf(A.seeds[0], A.seeds[1], undefined, A.agree);
+    ok("!! HOLDING UNTIL TWO LOOKS AGREE (10 degrees): MEASURED_AGREE_FIGHT reproduces -- reacted, the same, by sub the games changed and the sub's score",
+        g.games === A.games && g.reacted === A.reacted && g.same === A.sameOutcome && ["trained", "wary"].every((k) => g.bySub[k].differ === A[k].differ && r4(g.bySub[k].subScore) === A[k].subScore), JSON.stringify(g));
 }
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -82,3 +103,7 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE (2026-12-04, the faint hold, section 2b and the fight's new row): 7 mutants, 6 RED -- the hold ignored (2 red); held at any level (2); held with two
 // heard; held up to 10 dB (2); the torpedoes withheld too (red in the fight); the held looks not counted. HELD WITHOUT `faint` GIVEN was GREEN, and is the same
 // helm: with no `faint`, `snr < undefined` is false, so the Number.isFinite guard only says in words what the comparison already does.
+// SABOTAGE (2026-12-04, the agree hold, section 2c and the fight's new row): 6 mutants, all RED -- the hold ignored (4 red); degrees taken as radians; the held
+// looks not counted; a look that heard nothing not forgetting the bearing before. TWO RED ONLY IN THE SLOW FIGHT ROW at first: THE RELATIVE BEARING (the turned
+// row's bearings were 5.7 degrees apart either way -- the mate now turns 0.3 rad, 17 degrees: red) and ANY EARLIER LOOK COUNTING (a missing bearing reads as 0
+// in the arithmetic, and the first boat sat 17 degrees off it -- the first boat is now 3 degrees off dead ahead: red). Both now red in section 2c.
