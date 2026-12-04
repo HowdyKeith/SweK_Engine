@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h88",
+ "kind": "rounds",
+ "rounds": [
+  "88"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": -3,
+ "created": "2026-12-04T23:17:27Z",
+ "commit": "eba333f48131f99c6e7c7bae73402e2557880a22",
+ "by": "Galaxina",
+ "note": "H88: a search at price 0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04",
+ "sig": "c83129e7325ea528d7d1e3ccaa7e1809b1b27f079a0120814da7ed2e1b4bc54d"
+}
