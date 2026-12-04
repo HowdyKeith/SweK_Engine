@@ -2746,6 +2746,13 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "fsr4-r-family-gap",
+        blocker: "OPEN",
+        what: "Round 92 (section 203), set up and awaiting the rig: U_TH's gain over Bt has been C's far more than R's in every round that split it (round 89: 5.24 % on R, 10.54 % on C). Is that shared capacity (a 16-wide net trained on 100 R + 100 C fits C first) or R's lack of room? U_THR is U_TH's shape trained as round 72's on round 65's 100 R scenes alone, tested on 48 new scenes (24 R 101000-101023, 24 C 102000-102023). H92a: U_THR's chain beats Bt on R; H92b: it beats round 72's U_TH on R (the 1 % rule, the exact sign-flip test over 24, Holm, C1 at 22 of 24); C descriptive. H92b holds: shared capacity, and the next round is one net with room for both; otherwise R's room, and the family closes as a target.",
+        how: "On the rig at the round's commit, in one clone, each with its own --cache directory: node tools/denoiseStudy.mjs --harvest-upscale-temporal-train --round 92 (render/upscale-net-r92.json), then --harvest-upscale-temporal-test --round 92 (render/denoise-results-upscale-temporal-r92.json). Each committed byte for byte before it is read; section 204 reads them. Gated by render/learnedUpscaleTemporal-selfcheck.mjs section 6e.",
+        why: "The learned upscaler's gain on R scenes is a third to a half of C's; which explanation holds decides whether a wider net is worth a timing round or the family is done.",
+    },
+    {
         id: "denoise-retrained-d10",
         blocker: "OPEN",
         what: "Round 91 (section 201), set up and awaiting the rig: is round 86's unregistered 3.14 % (D_S over the shipped denoiser on uniform frames) the count channel, the training, or its set? D_10 is trained exactly as D_S without the count channel -- the shipped denoiser's shape, so new weights at the same device cost. The test runs the shipped denoiser, D_S (count 1 everywhere) and D_10 on the same traces through the same chain on 48 new still scenes (24 R 99000-99023, 24 C 100000-100023). H91a: D_S's Bt beats the shipped one's; H91b: D_10's does (the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48). Both hold or H91b alone: D_10 is the candidate to replace the shipped denoiser (Keith's call after a page and chain check); H91a alone: the channel is the gain (an eleven-channel timing round); both fail: round 86's figure was its set.",

@@ -379,6 +379,51 @@ console.log("\n6d. ROUND 89 (section 197): U_TQ AND U_TH, EACH AGAINST Bt, ON TH
         /c1Min: RD\.c1Min, h2: RD\.h2 \|\| "b1",/.test(br("--harvest-upscale-temporal-test")));
 }
 
+console.log("\n6e. ROUND 92 (section 203): U_THR AGAINST Bt AND AGAINST U_TH, THE HYPOTHESES ON ONE FAMILY'S SCENES");
+{
+    // SABOTAGED, each restored byte-identical (against this gate and denoiseScenes-selfcheck): P1 hypFamily ignored -> 3 red; P2 H2 against Bt,
+    //   P3 C2 over every scene, P4 the paired d reversed, P5 pU0Lower one way, P6 99 training scenes, P7 validation from C, P8 the R test seeds
+    //   shifted, P9 the split not reserved, P10 h2 "u0", P11 the hypotheses on C, P12 the command dropping hypFamily, P13 temporalRound 92 giving
+    //   89's round, P14 C1 at 44, P16 an empty family not refused, P17 "u0ref" without U0 allowed, P18 the variant quarter -> 1 red each.
+    //   P15 (the family's correction from every scene's) -> *** 0 RED at first ***; see the fixture's note below; then 2 red.
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C", "R"]), seeds: Object.freeze([990956, 990957, 990958]) }) });
+    // P15 (the family's correction from every scene's) first went 0 red: with only a head bias, U's correction is one constant on every scene.
+    //   One head weight non-zero makes it the scene's; the row below holds that, and P15 then went red.
+    const Ur = T.makeUpscalerT(51, "half"), U0 = T.makeUpscalerT(42, "half"), Uc = T.makeUpscalerT(53, "half"); Ur.layers[3].b[0] = 0.12; Ur.layers[3].W.fill(0.02); U0.layers[3].b[1] = -0.1; Uc.layers[3].b[2] = 0.3;
+    const o2 = { ...o, sppRef: 8, round: 92, c1Min: 0 }, mean = (x) => x.reduce((s2, v) => s2 + v, 0) / x.length, R_ = [0, 2], at = (a) => R_.map((i) => a[i]);
+    const a = LT.runTemporalTest({ splits: miniT, net, U: Ur, Uc2: Uc, U0, h2: "u0ref", hypFamily: "R", ...o2 }), Tb = a.tables, H = a.verdict.hypotheses, F = a.secondary.byFamily;
+    const all = LT.runTemporalTest({ splits: miniT, net, U: Ur, Uc2: Uc, U0, h2: "u0ref", ...o2 });
+    ok("!! with h2 \"u0ref\" and hypFamily \"R\": H1 is U against Bt and H2 U against U0 (U0's chain the reference), each on the R scenes alone; every scene is still graded",
+        same(H.H1.d, effects(at(Tb.bt), at(Tb.U))) && same(H.H2.d, effects(at(Tb.U0), at(Tb.U))) && H.H1.d.length === 2 && Tb.U.length === 3 && Tb.U0.length === 3 &&
+        same(all.verdict.hypotheses.H2.d, effects(all.tables.U0, all.tables.U)) && all.verdict.hypotheses.H2.d.length === 3 && same(all.tables.U, Tb.U));
+    ok("!! C2 is read on the hypotheses' family too: its mean d over the R scenes' Bt and C2 arms, not all three",
+        a.verdict.controls.C2.meanD === mean(effects(at(Tb.bt), at(Tb.c2))) && all.verdict.controls.C2.meanD === mean(effects(all.tables.bt, all.tables.c2)) && a.verdict.controls.C2.citedFrom === 92);
+    const dR = R_.map((i) => Tb.U0[i] - Tb.U[i]), mr = (k) => mean(R_.map((i) => Tb[k][i]));
+    ok("!! the description by family re-derives: each family's count and means, U's and U0's gains over Bt, U over U0, the paired d and both one-sided p's",
+        a.secondary.hypFamily === "R" && a.secondary.families.join() === "R,C,R" && Object.keys(F).sort().join() === "C,R" && F.R.n === 2 && F.C.n === 1 &&
+        F.R.bt === mr("bt") && F.R.b1 === mr("b1") && F.R.U === mr("U") && F.R.U0 === mr("U0") && F.C.bt === Tb.bt[1] && F.C.U0 === Tb.U0[1] &&
+        F.R.gainOverBt === 1 - mr("U") / mr("bt") && F.R.u0GainOverBt === 1 - mr("U0") / mr("bt") && F.R.overU0 === 1 - mr("U") / mr("U0") &&
+        F.R.correction === mean(R_.map((i) => a.secondary.correction[i])) && F.R.paired.meanD === mean(dR) && F.R.paired.uLower === R_.filter((i) => Tb.U[i] < Tb.U0[i]).length &&
+        F.R.paired.pULower === signFlipUpper(dR) && F.R.paired.pU0Lower === signFlipUpper(dR.map((v) => -v)) && !("byFamily" in all.secondary));
+    ok("  the fixture's corrections differ by scene, so a family's mean correction is its own", new Set(a.secondary.correction).size === 3 && F.R.correction !== mean(a.secondary.correction));
+    let e1 = null, e2 = null; try { LT.runTemporalTest({ splits: miniT, net, U: Ur, Uc2: Uc, h2: "u0ref", ...o2 }); } catch (e) { e1 = e.message; } try { LT.runTemporalTest({ splits: miniT, net, U: Ur, Uc2: Uc, U0, hypFamily: "Q", ...o2 }); } catch (e) { e2 = e.message; }
+    ok("  an H2 against U0 with no U0, or a family with no test scene, is refused", /and no U0/.test(e1 || "") && /no test scene of family "Q"/.test(e2 || ""));
+    const R92 = LT.ROUND_UPSCALE_TEMPORAL_92, S92 = D.SPLITS_UPSCALE_TEMPORAL_92, R72 = LT.ROUND_UPSCALE_TEMPORAL_72, L = D.SPLITS_UPSCALE_LEARNED;
+    const prev = new Set([...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_72.T1.seeds]);
+    ok("!! SPLITS_UPSCALE_TEMPORAL_92: training round 65's first 100 R (61000-61099) and validation its first 10 R (62000-62009), the same seeds, family R; a new test set of 24 R (101000-101023) then 24 C (102000-102023), reserved",
+        Object.isFrozen(S92) && S92.train.family === "R" && !S92.train.families && S92.train.seeds.length === 100 && S92.train.seeds.every((x, i) => x === L.train.seeds[i] && L.train.families[i] === "R") && S92.train.seeds[99] === 61099 &&
+        S92.val.family === "R" && S92.val.seeds.length === 10 && S92.val.seeds.every((x, i) => x === L.val.seeds[i] && L.val.families[i] === "R") &&
+        S92.T1.seeds.length === 48 && S92.T1.seeds.slice(0, 24).every((x, i) => x === 101000 + i && S92.T1.families[i] === "R") && S92.T1.seeds.slice(24).every((x, i) => x === 102000 + i && S92.T1.families[24 + i] === "C") &&
+        S92.T1.seeds.every((x) => D.isDatasetSeed(x) && !prev.has(x)));
+    ok("!! ROUND_UPSCALE_TEMPORAL_92: round 72's U_TH training (half size, its schedule, settings and seeds) on those splits, H2 against round 72's U_TH, hypotheses on R, C1 at 22 of 24; its own files; temporalRound 92",
+        R92.round === 92 && R92.variant === "half" && R92.splits === S92 && R92.h2 === "u0ref" && R92.hypFamily === "R" && R92.c1Min === 22 && !("testOnly" in R92) && !R92.moving &&
+        ["image", "sppIn", "sppRef", "sppRefTest", "test", "minGain", "seeds", "train"].every((k) => R92[k] === R72[k]) && R92.baseline === "render/upscale-net-r72.json" &&
+        R92.net === "render/upscale-net-r92.json" && R92.results === "render/denoise-results-upscale-temporal-r92.json" && LT.temporalRound(92) === R92);
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), b0 = cli.indexOf('} else if (args.includes("--harvest-upscale-temporal-test")) {'), br = cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "");
+    ok("  the test command hands the round's hypFamily to the runner, and reads its baseline as U0", /h2: RD\.h2 \|\| "b1", hypFamily: RD\.hypFamily \?\? null,/.test(br) && /RD\.baseline \? JSON\.parse/.test(br));
+}
+
 console.log("\n7. SECTION 170: ROUND 72's COMMITTED HARVESTS, READ BACK -- U_TH BEAT Bt BY 5.4 %");
 {
     const R = LT.ROUND_UPSCALE_TEMPORAL_72, tr = JSON.parse(fs.readFileSync(path.join(ENG, R.net), "utf8")), res = JSON.parse(fs.readFileSync(path.join(ENG, R.results), "utf8")), Tb = res.tables;

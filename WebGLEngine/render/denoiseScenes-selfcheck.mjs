@@ -655,6 +655,16 @@ console.log("\n18. ROUND 58: FAMILY P, path-tracer.html'S OWN SIX SCENES (pre-re
         Object.keys(D.SPLITS_UPSCALE_MOVING).join() === "T1" && Object.isFrozen(D.SPLITS_UPSCALE_MOVING) && T1.seeds.length === 24 && T1.seeds[0] === 77000 && T1.seeds[11] === 77011 && T1.seeds[12] === 78000 && T1.seeds[23] === 78011 &&
         T1.families.slice(0, 12).every((f) => f === "R") && T1.families.slice(12).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
 }
+{   // round 92 (section 203): U_THR's splits -- round 65's R training and validation scenes alone, and a new test set
+    // Added when definitionGates read the split unnamed by this gate. SABOTAGED, restored byte-identical: P6 99 training scenes, P7 validation
+    //   from C, P8 the R test seeds shifted, P9 the split not reserved -> 1 red each here (and in learnedUpscaleTemporal-selfcheck's 6e).
+    const S = D.SPLITS_UPSCALE_TEMPORAL_92, L = D.SPLITS_UPSCALE_LEARNED, T1 = S.T1, seen = new Set([...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds]);
+    ok("  SPLITS_UPSCALE_TEMPORAL_92: train and val are round 65's R scenes (61000-61099, 62000-62009), family R; the test 24 R at 101000-101023 then 24 C at 102000-102023, frozen, reserved, none an earlier test seed",
+        Object.keys(S).join() === "train,val,T1" && Object.isFrozen(S) && S.train.family === "R" && S.train.seeds.length === 100 && S.train.seeds.every((x, i) => x === 61000 + i && L.train.families[i] === "R") &&
+        S.val.family === "R" && S.val.seeds.length === 10 && S.val.seeds.every((x, i) => x === 62000 + i && L.val.families[i] === "R") &&
+        T1.seeds.length === 48 && T1.seeds[0] === 101000 && T1.seeds[23] === 101023 && T1.seeds[24] === 102000 && T1.seeds[47] === 102023 &&
+        T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
+}
 {   // round 91 (section 201): the retrained denoiser's test set
     // SABOTAGED, restored byte-identical: O10 its seeds not reserved -> 2 red (this row, and countDenoiser-selfcheck's round row).
     const T1 = D.SPLITS_COUNT_91.T1, seen = new Set([...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds, ...D.SPLITS_COUNT_86.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds]);

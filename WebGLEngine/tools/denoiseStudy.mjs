@@ -309,7 +309,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         console.log(`[denoiseStudy] wrote ${ROUND_FRAMEGEN_HOLES.results}`);
     } else if (args.includes("--harvest-upscale-temporal-train")) {
         // FSR4, round 70 (section 161): U_T trained on three seeds over the training sequences, the candidate by validation, and C2's U_T
-        // section 167: --round 72 trains U_TH (half size, 16 wide); section 190: --round 84 trains U_TH8 (half size, 8 wide); section 195: --round 87 trains U_TQ (quarter size, 16 wide); round 70's U_T otherwise
+        // section 167: --round 72 trains U_TH (half size, 16 wide); section 190: --round 84 trains U_TH8 (half size, 8 wide); section 195: --round 87 trains U_TQ (quarter size, 16 wide); section 203: --round 92 trains U_THR (U_TH's shape, R scenes alone); round 70's U_T otherwise
         const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), { encodeNet: enc } = await import("../render/denoiseDevice.mjs"), ri = args.indexOf("--round"), RD = LT.temporalRound(ri >= 0 ? +args[ri + 1] : null);
         if (RD.testOnly) { console.log(`[denoiseStudy] round ${RD.round} is a test only (section 197) -- it trains nothing; run --harvest-upscale-temporal-test --round ${RD.round}`); process.exit(2); }
         if (RD.moving && !RD.trainMoving) { console.log(`[denoiseStudy] round ${RD.round} is a test only (section 176) -- it trains nothing; run --harvest-upscale-temporal-test --round ${RD.round}`); process.exit(2); }
@@ -376,7 +376,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         const b0 = RD.baseline ? JSON.parse(fs.readFileSync(path.join(ENG, RD.baseline), "utf8")) : null, U0 = b0 ? decodeNet(b0.runs.find((x) => x.seed === b0.candidate).net) : null;
         // round 79 (section 180): the vectors test, round 72's U_TH read from RD.net
         // round 80 (section 182): the check test, its gamma the round's
-        const out = (RD.sampling ? LT.runSamplingTest : RD.speeds ? LT.runSpeedTest : RD.check ? LT.runCheckTest : RD.vectors ? LT.runVectorTest : RD.moving ? LT.runMovingTest : LT.runTemporalTest)({ U0, gamma: RD.moverGamma, lights: !!RD.lights, splits: RD.splits, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), U: decodeNet(cand.net), Uc2: decodeNet(tr.c2.net), c1Min: RD.c1Min, h2: RD.h2 || "b1", round: RD.round, harvest: true, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        const out = (RD.sampling ? LT.runSamplingTest : RD.speeds ? LT.runSpeedTest : RD.check ? LT.runCheckTest : RD.vectors ? LT.runVectorTest : RD.moving ? LT.runMovingTest : LT.runTemporalTest)({ U0, gamma: RD.moverGamma, lights: !!RD.lights, splits: RD.splits, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), U: decodeNet(cand.net), Uc2: decodeNet(tr.c2.net), c1Min: RD.c1Min, h2: RD.h2 || "b1", hypFamily: RD.hypFamily ?? null, round: RD.round, harvest: true, cache, log: (m) => console.log("[denoiseStudy] " + m) });
         out.trained = { file: RD.net, candidate: tr.candidate, commit: tr.commit };
         if (b0) out.baseline = { file: RD.baseline, candidate: b0.candidate, commit: b0.commit };
         out.round = RD.round;
