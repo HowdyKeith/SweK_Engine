@@ -18,6 +18,7 @@
 //  12  THE LEAD AS A BAR, SHARE AS A RACE   (2026-12-04)
 //  13  THE RACE'S END AS A BAR, THE RACES KEPT BESIDE THE BEST   (2026-12-04)
 //  14  REMATCH THE GHOST, THE RACES IN THE CAMPAIGN'S SUMMARY   (2026-12-04)
+//  15  YOUR BEST RACE WIN, THE GHOST'S PATH ON THE SONAR   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -447,6 +448,56 @@ await section(async () => {
     ok("!! THE RACES IN THE CAMPAIGN'S SUMMARY: a races column, each stage's tally as kept (a tie named only when there was one), a dash where none was raced",
         sum.head.includes("races") && sum.rows.length === 7 && row("sink the freighter") === "3 won, 1 lost" && row("hunt the hider, as a pair") === "0 won, 2 lost, 1 tied" && sum.rows.filter((r) => r[1] === "-").length === 5, JSON.stringify(sum));
 });
+console.log("15. YOUR BEST RACE WIN, THE GHOST'S PATH ON THE SONAR (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const hold = async (key, s) => { if (!key) return; await pg.keyboard.down(key); await pg.evaluate((n) => window.__subShip.advance(n), s); await pg.keyboard.up(key); };
+    const record = async (key, ping = true) => { await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear()); await hold(key, 20); if (ping) await pg.keyboard.press("p");
+        const url = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; }); return url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#"); };
+    // a recorded run that dives (the ghost scores -1.50), raced four times: a tie (nothing kept yet, nothing kept), a win by 0.63, a win by 1.50, a win by 0.63 again
+    // -- the widest win is kept
+    const dived = await record("d"), raced = [];
+    for (const key of ["d", "s", "a", "s"]) { await open(dived + "&ghost=1"); await hold(key, 30);
+        raced.push(await pg.evaluate(() => { const h = window.__subShip; h.advance(500); const el = document.getElementById("endRace"), kept = JSON.parse(localStorage.getItem(h.bestKey().replace("subShip.best.", "subShip.raceRun.")) || "null");
+            return { side: el.dataset.side, margin: +el.dataset.you - +el.dataset.ghost, run: h.replayUrl.split("#")[1], kept }; })); }
+    const list = await pg.evaluate(() => { const got = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t) => { got.push(t); return Promise.resolve(); } } });
+        const h = window.__subShip; localStorage.setItem(h.bestKey().replace("subShip.best.", "subShip.run."), "r=planted");   // the mission's best run, kept apart from the race win
+        document.getElementById("scoresBtn").click(); const w = document.querySelector("#scores .raceWin"), a = w && w.querySelector("a.raceRun"), b = w && w.querySelector("button.share.race"); if (b) b.click();
+        return { text: w && w.textContent, href: a && a.getAttribute("href"), btnRun: b && b.dataset.run, got }; });
+    // and where the clipboard is refused, the link is shown to copy by hand and the button keeps its own words
+    await new Promise((r) => setTimeout(r, 50)); const label = await pg.evaluate(() => { const shown = []; window.prompt = (m, t) => { shown.push(t); return null; }; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("denied")) } });
+        const b = document.querySelector("#scores .raceWin button.share.race"); b.click(); return new Promise((res) => setTimeout(() => res([b.textContent, b.dataset.url, shown[0]]), 50)); });
+    const [tie, w1, w2, w3] = raced;
+    ok("!! YOUR BEST RACE WIN: a won race keeps its run (with the margin), a tie keeps nothing, a wider win replaces it, a narrower one does not",
+        w1.side === "you" && Math.abs(w1.kept.margin - w1.margin) < 0.002 && w1.kept.run === w1.run && tie.side === "level" && tie.kept === null && w2.side === "you" && w2.margin > w1.margin + 0.1 && w2.kept.run === w2.run && w2.run !== w1.run
+        && w3.side === "you" && w3.margin < w2.margin && w3.kept.run === w2.run && errs.length === 0, JSON.stringify({ errs, m: raced.map((r) => ({ side: r.side, margin: r.margin, kept: r.kept && r.kept.margin, same: r.kept && r.kept.run === r.run })) }));
+    ok("!! THE SCORES LIST LINKS IT: \"your best race win\" (by the margin) opens that run to watch, and \"share your best race\" copies the link that races it (ghost=1), keeping its own label",
+        !!list.text && list.text.includes(`by ${w2.margin.toFixed(2)}`) && list.href === `/sub-vs-ship3d.html?watch=1#${w2.run}` && list.btnRun === w2.run && list.got.length === 1 && list.got[0].endsWith(`?race=1#${w2.run}&ghost=1`)
+        && label[0] === "share your best race" && label[1] === list.got[0] && label[2] === list.got[0], JSON.stringify({ ...list, href: (list.href || "").slice(0, 40), btnRun: !!list.btnRun, got: list.got.map((g) => g.slice(-30)), label: label && label[0] }));
+    // THE GHOST'S PATH: a run raced doing the same (nothing at all, not even a ping) -- the ghost is where you are, the sonar's centre, its path one point a second, at most a minute of it
+    const still = await record("", false); await open(still + "&ghost=1");   // no ping either: the race does exactly what the run did
+    // the points it should draw: the ghost's rows on a whole second, from a minute before the look (the tick before it: see the apart row) up to it, none past it
+    const same = await pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("sonar"), want = () => { const now = Math.round(h.live.obs.t * 30) - 1; return h.live.ghost.trace.filter((r) => r.tick % 30 === 0 && r.tick <= now && now - r.tick <= 1800).length; };
+        h.advance(10); const a = { marks: +cv.dataset.ghostMarks, want: want(), now: cv.dataset.ghostNow, W: cv.width }; h.advance(90); return { a, b: { marks: +cv.dataset.ghostMarks, want: want(), now: cv.dataset.ghostNow } }; });
+    // a run raced turning away: the ghost's mark at its distance from where you were at the last look (the ghost's trace between its two rows about the tick before:
+    // brain/subShipDuel.mjs takes a look before its tick's move and writes a trace row after it), 600 m to the rim
+    await open(dived + "&ghost=1"); await hold("a", 30);
+    const apart = await pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("sonar"), self = h.live.obs.self, look = Math.round(h.live.obs.t * 30) - 1, tr = h.live.ghost.trace, j0 = tr.findIndex((r) => r.tick > look), j = j0 < 0 ? tr.length - 1 : j0, a = tr[j - 1], b = tr[j];   // past the last row: carried on from the last two
+        const k = (look - a.tick) / (b.tick - a.tick), gx = a.sub.x + (b.sub.x - a.sub.x) * k, gy = a.sub.y + (b.sub.y - a.sub.y) * k, d = Math.hypot(gx - self.x, gy - self.y), [x, y] = cv.dataset.ghostNow.split(",").map(Number), R = cv.width / 2 - 6;
+        // where the sonar puts it: your bow up, right of the bow to the right (the convention every mark on it keeps)
+        const rel = Math.atan2(-(gy - self.y), gx - self.x) - self.heading, wx = cv.width / 2 + Math.sin(rel) * R * d / 600, wy = cv.width / 2 - Math.cos(rel) * R * d / 600;
+        return { same: j > 0 && a.tick <= look && k > 0.05, d, k, r: Math.hypot(x - cv.width / 2, y - cv.width / 2), want: R * d / 600, off: Math.hypot(x - wx, y - wy), marks: +cv.dataset.ghostMarks }; });
+    // no ghost: a plain game and a replay draw no path
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); const plain = await pg.evaluate(() => { window.__subShip.advance(20); return document.getElementById("sonar").dataset.ghostMarks; });
+    await open(dived); const replay = await pg.evaluate(() => { const h = window.__subShip; h.at(30); return document.getElementById("sonar").dataset.ghostMarks || "0"; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    const c = same.a.W / 2;
+    ok("!! THE GHOST'S PATH ON THE SONAR: raced doing the same, the ghost sits at the centre (where you are); its path a point a second up to the look and none past it (10 or so at 10 s), never more than a minute (60 or so at 100 s)",
+        same.a.now === `${c.toFixed(2)},${c.toFixed(2)}` && same.a.marks === same.a.want && same.a.want >= 10 && same.b.marks === same.b.want && same.b.want >= 60 && same.b.want <= 61 && same.b.now === same.a.now && errs.length === 0, JSON.stringify(same));
+    ok("!! APART, ITS MARK IS WHERE IT IS FROM YOU (its distance, to 600 m at the rim, and its bearing off your bow), placed at the look's own time; A PLAIN GAME AND A REPLAY DRAW NO PATH",
+        apart.same && apart.d > 20 && apart.d < 600 && Math.abs(apart.r - apart.want) < 0.01 && apart.off < 0.01 && apart.marks > 0 && plain === "0" && replay === "0" && errs.length === 0, JSON.stringify({ apart, plain, replay }));
+});
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -515,3 +566,15 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE (2026-12-04, section 14): 8 mutants, 7 RED -- no rematch button (2 red); the rematch always from the start; a taken-over race rematched without
 // racing; where it was taken over never kept; no races column; a tie always named; no dash where none was raced. THE REMATCH LEAVING THE END SCREEN UP was
 // GREEN, and rightly: runDuel hides the end screen itself, so the rematch's own hide changed nothing a player sees. It was taken out of the page, not tested.
+// SABOTAGE (2026-12-04, section 15; flown on the section alone): 14 mutants. 11 RED at first -- the race win never kept; a narrower win replacing it; no best
+// race in the list; shared as a watch link; the share label reset; no ghost path; the whole path, not a minute; every row, not a point a second; half scale; not
+// turned with your bow; the ghost's ship drawn when you are the sub. THREE GREEN: A TIE KEPT (the tie came after a win was kept, so it could not show -- the tie
+// is now raced first, with nothing kept: red); THE LINK TO THE BEST RUN, NOT THE RACE WIN (the two were the same run -- the row now plants another best run:
+// red); DRAWN IN REPLAYS TOO (a replay has no live game, so no ghost: the guard was redundant and is taken out of the page, the replay row still holds).
+// THE GHOST'S PATH, AGAIN (2026-12-04): the full run found the identical race's ghost 0.2 px off the centre, and only sometimes -- the recording had pinged and
+// the racer had not, at a moment real time decided (the still run now records no ping). With that gone it was still 0.02 px off, every time: a REAL ERROR IN
+// THE PAGE. The sonar draws about where you were at the last look, and the ghost was put at its newest trace row, a few ticks on; and a look is taken BEFORE its
+// tick's move while a trace row is written AFTER it. The ghost is now placed at the tick before the look, between its two rows about it, carried on from the last
+// two where the look is past them. Re-swept, 13 mutants, ALL RED: no path; the whole path; every row; half scale; not turned with your bow; mirrored; the
+// ghost's ship; the ghost at its newest row; at the row before, not between; not carried past the last row; the look's own tick; rows past the look drawn (GREEN
+// until the point counts were made exact: the ghost's whole-second rows up to the tick before the look); and the share label row's own.
