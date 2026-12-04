@@ -518,8 +518,8 @@ await section(async () => {
     // the AI hard ship's mate (you the sub on hard, hardPair()) is not yours: the picker leaves it plain
     await open(`${base}?cls=corvette&seed=6&play=sub&diff=hard&pause=1`); const aiPlain = await mateAt(60); await open(`${base}?cls=corvette&seed=6&play=sub&diff=hard&mateHelm=faint&pause=1`); const aiFaint = await mateAt(60);
     const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    ok("!! YOUR MATE'S HELM, EXPERIMENTAL: a picker (plain, or \"holds on a faint contact (experimental)\"); the faint-hold mate at the level measured (tools/ship/shipHelmReactFight.mjs, 9 dB) sails elsewhere than the plain one (seed 6, 120 s); the replay link carries it (the same game again, and without it the plain game); the best keeps it beside the station",
-        pick.v === "faint" && pick.n === 2 && pick.db === MEASURED_FAINT_FIGHT.faint && pick.label === "holds on a faint contact (experimental)" && plain && faint && far(plain, faint) > 10 && /mateHelm=faint/.test(ended.url) && far(again.at, ended.at) < 1e-9 && again.tick === ended.tick && far(without.at, ended.at) > 1
+    ok("!! YOUR MATE'S HELM, EXPERIMENTAL: a picker (plain, or \"holds on a faint contact (experimental, not credited)\"); the faint-hold mate at the level measured (tools/ship/shipHelmReactFight.mjs, 9 dB) sails elsewhere than the plain one (seed 6, 120 s); the replay link carries it (the same game again, and without it the plain game); the best keeps it beside the station",
+        pick.v === "faint" && pick.n === 2 && pick.db === MEASURED_FAINT_FIGHT.faint && pick.label === "holds on a faint contact (experimental, not credited)" && plain && faint && far(plain, faint) > 10 && /mateHelm=faint/.test(ended.url) && far(again.at, ended.at) < 1e-9 && again.tick === ended.tick && far(without.at, ended.at) > 1
         && ended.mate === "ahead, holds on faint" && errs.length === 0, JSON.stringify({ pick, plain, faint, ended: ended.at, again: again.at, without: without.at, mate: ended.mate }));
     ok("!! ONLY YOUR MATE: the hard AI ship's mate (you the sub on hard) sails the plain helm whatever the picker says", aiPlain && aiFaint && far(aiPlain, aiFaint) < 1e-9, JSON.stringify({ aiPlain, aiFaint }));
     // WHOSE RUN YOU RACE: a name set in the settings rides on the links you share as races; your best race win's carries what you won it by
@@ -613,18 +613,24 @@ await section(async () => {
         for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) { h.advance(1); if (!document.getElementById("end").hidden) break; const mode = document.getElementById("mateMode").textContent, ch = cv.dataset.chase;
             if (mode === "mate: hunting") seen.hunting++; if (ch) { seen.chase++; if (mode !== "mate: hunting") seen.chaseNotHunting++;
                 const c = h.live.mate.chase(), row = h.run.trace.at(-1), you = row.ship, m = row.ships[1], mp = cv.dataset.mate.split(",").map(Number), ep = ch.split(",").map(Number), ex = m.x + Math.cos(c.bearing) * 300, ey = m.y - Math.sin(c.bearing) * 300;
+                const sub = row.sub, toSub = Math.atan2(-(sub.y - m.y), sub.x - m.x); seen.toSub = (seen.toSub || 0) + 1; if (Math.abs(Math.atan2(Math.sin(c.bearing - toSub), Math.cos(c.bearing - toSub))) < 0.3) seen.onSub = (seen.onSub || 0) + 1;
                 if (Math.hypot(ex - you.x, ey - you.y) < 790 && Math.hypot(m.x - you.x, m.y - you.y) < 790) { const want = c.bearing - you.heading, got = Math.atan2(ep[0] - mp[0], -(ep[1] - mp[1])), d = Math.abs(Math.atan2(Math.sin(got - want), Math.cos(got - want))); seen.aimed++; if (d > 0.02) seen.off.push(+d.toFixed(3)); } } }
         const hist = h.live.mate.history(), secs = h.run.r.ticks * 0.0333333;
         return { seen, hist, did: (document.getElementById("mateDid") || {}).textContent || null, ended: !document.getElementById("end").hidden, ticks: h.run.r.ticks, label: [...document.querySelectorAll("#mateHelm option")].map((o) => o.textContent) }; }); };
     const plain = await play(""), faint = await play("faint");
+    // the seconds counted to the mode it was IN: a stand-in helm that keeps station (brain/shipHelm.mjs stationOf's order) for 10 s and then steers away, a look
+    // every 0.5 s to 20 s -- 10 s kept station, 10 s hunted, one hunt begun
+    const timed = await pg.evaluate(async () => { const HELM = await import("/brain/shipHelm.mjs"), self = { x: 0, y: 0, heading: 0, speed: 4, maxSpeed: 10 }, guide = { x: 100, y: 300, heading: 0, speed: 5 };
+        const w = window.__subShip.watchedMate((obs) => (obs.t < 10 ? HELM.stationOf(obs.self, obs.guide, [250, 250]) : { heading: 2, speed: 3 }), [250, 250]);
+        for (let t = 0; t <= 20; t += 0.5) w({ t, self, guide, contacts: [], pings: [], echoes: [] }); return w.history(); });
     const totalOk = (p) => Math.abs(p.hist.station + p.hist.hunting + p.hist.holding - p.ticks / 30) < 1.5;
     ok("!! THE FAINT HOLD IS LABELLED NOT CREDITED where you choose your mate's helm", plain.label.includes("holds on a faint contact (experimental, not credited)") && plain.label.includes("plain"), JSON.stringify(plain.label));
     ok("!! WHAT YOUR MATE DID, on the end screen: the seconds it kept station and hunted (adding up to the game's length), how often it began to hunt; the faint-hold mate's holds too, the plain mate's none",
-        plain.ended && faint.ended && totalOk(plain) && totalOk(faint) && plain.hist.holds === 0 && plain.hist.holding === 0 && faint.hist.holds > 0 && faint.hist.holding > 0 && plain.hist.hunts > 1
+        timed.station === 10 && timed.hunting === 10 && timed.hunts === 1 && timed.holds === 0 && plain.ended && faint.ended && totalOk(plain) && totalOk(faint) && plain.hist.holds === 0 && plain.hist.holding === 0 && faint.hist.holds > 0 && faint.hist.holding > 0 && plain.hist.hunts > 1
         && plain.did === `your mate kept station ${Math.round(plain.hist.station)} s, hunted ${Math.round(plain.hist.hunting)} s (${plain.hist.hunts} times)` && /, held on a faint contact (once|twice|\d+ times) \(\d+ s\)$/.test(faint.did) && errs.length === 0,
-        JSON.stringify({ p: plain.did, f: faint.did, ph: plain.hist, fh: faint.hist, t: [plain.ticks, faint.ticks] }));
-    ok("!! WHAT IT CHASES: a line from your mate along the bearing of the boat it hunts -- drawn only while it hunts (most of those seconds), and pointing where the boat was heard",
-        plain.seen.chase > 10 && plain.seen.chase <= plain.seen.hunting && plain.seen.chaseNotHunting === 0 && faint.seen.chaseNotHunting === 0 && plain.seen.aimed > 5 && plain.seen.off.length === 0 && errs.length === 0, JSON.stringify({ p: plain.seen, f: faint.seen }));
+        JSON.stringify({ timed, p: plain.did, f: faint.did, ph: plain.hist, fh: faint.hist, t: [plain.ticks, faint.ticks] }));
+    ok("!! WHAT IT CHASES: a line from your mate along the bearing of the boat it hunts -- drawn only while it hunts (most of those seconds), pointing where the boat was heard -- which is where the sub is (within 0.3 rad, 8 times in 10)",
+        plain.seen.chase > 10 && plain.seen.chase <= plain.seen.hunting && plain.seen.chaseNotHunting === 0 && faint.seen.chaseNotHunting === 0 && plain.seen.aimed > 5 && plain.seen.off.length === 0 && plain.seen.onSub >= 0.8 * plain.seen.toSub && faint.seen.onSub >= 0.8 * faint.seen.toSub && errs.length === 0, JSON.stringify({ p: plain.seen, f: faint.seen }));
     // YOUR FRIENDS EXPORTED AND IMPORTED -- the merge and the cleaning first (the page's own functions), then through the scores dialog
     await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear());
     const pure = await pg.evaluate(() => { const h = window.__subShip, f = (key, won, when, by) => ({ key, by, won: 1.5, mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when, tally: { won, lost: 0, tied: 0 } });
@@ -756,3 +762,12 @@ process.exit(fails === 0 ? 0 : 1);
 // (both of the row's races were wins -- the second is now flown with the friend's own keys, a tie, and the tally must read 1 won, 0 lost, 1 tied: red).
 // The plain mate's map flips between "keeping station ahead" and "hunting" every few seconds on seed 6: that is the helm, which turns on every boat it hears,
 // faint or not -- the chase the faint hold leaves out.
+// SABOTAGE (2026-12-04, section 18; flown on the section alone, one worker): 19 mutants. 17 RED at first -- the label without "not credited"; hunts not counted;
+// holds not counted; no end line; the holds left out of it; the chase line while holding too; mirrored; none; an imported name not cleaned; a bad tally kept
+// (2 red); a by= key kept (2); the newer winning over the more raced; the import replacing your list; unknown fields kept; export always enabled; no import
+// message (the section throws: red); imported but not kept (3). TWO GREEN, both rows that checked the page against itself: THE TIME COUNTED TO THE MODE IT WENT
+// TO (the end line is written from the same history it was compared with -- a stand-in helm now keeps station exactly 10 s and steers away 10 s, and the history
+// must read 10 and 10: red); THE CHASE ON THE RELATIVE BEARING (the line was compared with the chase's own bearing -- that bearing is now compared with the true
+// bearing from your mate to the sub, 8 times in 10 within 0.3 rad; it is 449 of 449: red).
+// FOUND WRITING IT: a pair game stalls for seconds about a minute in (up to 30 s seen; the page before this round does too), and the next navigation timed out
+// at Playwright's default 30 s -- the section gives navigations 180 s.
