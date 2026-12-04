@@ -809,10 +809,10 @@ export function albedoTable(scene) {
     scene.forEach((s, k) => { let c = [1, 1, 1]; if (!s.emit) { const src = s.roughness !== undefined ? (s.F0 ?? 1) : s.albedo; c = typeof src === "number" ? [src, src, src] : src; } out.set(c, k * 3); });
     return out;
 }
-/** PACKH_WGSL's uniform: the half and full sizes, then the newest eye and its forward axis (depth's), at W x H. */
-export function packUniform(S, eye, W, H) {
+/** PACKH_WGSL's uniform: the half and full sizes, then the newest eye and its forward axis (depth's), at W x H. Round 90 (section 199): `sc` 4 for U_TQ's quarter size. */
+export function packUniform(S, eye, W, H, sc = 2) {
     const B = cameraBasis({ ...S, eye }), b = new ArrayBuffer(48), u = new Uint32Array(b), f = new Float32Array(b);
-    u.set([W / 2, H / 2, W, H]); f.set([...B.eye, 0, ...B.fwd, 0], 4);
+    u.set([W / sc, H / sc, W, H]); f.set([...B.eye, 0, ...B.fwd, 0], 4);
     return new Uint8Array(b);
 }
 export const PACKH_WGSL = /* wgsl */`
@@ -864,6 +864,20 @@ fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(num_workgroups) nwg
     xh[i] = (chan(a, k) + chan(b, k) + chan(c, k) + chan(d, k)) / 4.0;
 }
 `;
+/**
+ * Round 90 (section 199): U_TQ's pack -- the same chan(), one thread per QUARTER-size value, the sixteen full-size values of its 4 x 4 block
+ * summed row by row and divided by 16, as render/learnedUpscaleTemporal.mjs's quarterInput. u.w and u.h are the quarter size (packUniform, sc 4).
+ */
+export const PACKQ_FAST_WGSL = PACKH_SHARED + `@compute @workgroup_size(${PACKH_FAST_GROUP},1,1)
+fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(num_workgroups) nwg:vec3<u32>) {
+    let i = g.x + g.y * nwg.x * ${PACKH_FAST_GROUP}u;
+    if (i >= u.w * u.h * ${UTH_CHANNELS}u) { return; }
+    let k = i % ${UTH_CHANNELS}u; let q = i / ${UTH_CHANNELS}u; let x = q % u.w; let y = q / u.w;
+    var s = 0.0;
+    for (var dy = 0u; dy < 4u; dy++) { for (var dx = 0u; dx < 4u; dx++) { s = s + chan((4u * y + dy) * u.W + 4u * x + dx, k); } }
+    xh[i] = s / 16.0;
+}
+`;
 /** PACKH_FAST_WGSL's dispatch for an h x w half-size pack: [x, y] groups, x at most 65535. */
 export function packFastGroups(h, w) { const n = Math.ceil(h * w * UTH_CHANNELS / PACKH_FAST_GROUP), x = Math.min(n, 65535); return [x, Math.ceil(n / x)]; }
 export const UPHOLD_COMP_WGSL = /* wgsl */`
@@ -890,6 +904,12 @@ fn main(@builtin(global_invocation_id) g:vec3<u32>) {
     }
 }
 `;
+
+/** Round 90 (section 199): UPHOLD_COMP_WGSL by 4 -- upQuarter's taps on U_TQ's quarter-size residual, the hold, the light sources. */
+export const UPHOLDQ_COMP_WGSL = UPHOLD_COMP_WGSL.replace("let uu = clamp((f32(g.x) + 0.5) / 2.0 - 0.5, 0.0, f32(u.w - 1u)); let vv = clamp((f32(g.y) + 0.5) / 2.0 - 0.5, 0.0, f32(u.h - 1u));",
+    "let uu = clamp((f32(g.x) + 0.5) / 4.0 - 0.5, 0.0, f32(u.w - 1u)); let vv = clamp((f32(g.y) + 0.5) / 4.0 - 0.5, 0.0, f32(u.h - 1u));")
+    .replace("// upHalf's bilinear taps,", "// upQuarter's bilinear taps (round 90),");
+if (UPHOLDQ_COMP_WGSL === UPHOLD_COMP_WGSL || !UPHOLDQ_COMP_WGSL.includes("/ 4.0 - 0.5")) throw new Error("denoiseUpscaleGPU: UPHOLDQ_COMP_WGSL's edit did not apply");
 
 const WG = 8;
 const groups = (w, h) => [Math.ceil(w / WG), Math.ceil(h / WG)];
@@ -951,7 +971,8 @@ export class DenoiseUpscaleGPU {
                                   ["list", FILL_LIST_WGSL], ["args", FILL_ARGS_WGSL], ["lring", FILL_LISTRING_WGSL], ["lleft", FILL_LISTLEFT_WGSL],
                                   ["tinit", FILL_TILEINIT_WGSL], ["tile", FILL_TILE_WGSL], ["tleft", FILL_TILELEFT_WGSL],
                                   ["ltinit", FILL_LTINIT_WGSL], ["ltargs", FILL_LTARGS_WGSL], ["ltile", FILL_LTILE_WGSL],
-                                  ["packH", PACKH_WGSL], ["packHF", PACKH_FAST_WGSL], ["upholdC", UPHOLD_COMP_WGSL]]) {
+                                  ["packH", PACKH_WGSL], ["packHF", PACKH_FAST_WGSL], ["upholdC", UPHOLD_COMP_WGSL],
+                                  ["packQF", PACKQ_FAST_WGSL], ["upholdQC", UPHOLDQ_COMP_WGSL]]) {
             const p = this.p[k] = device.compute({ wgsl });
             if (p && p.error) throw new Error(`render/denoiseUpscaleGPU: the ${k} kernel did not compile -- ${p.error}`);
         }
@@ -1183,6 +1204,9 @@ export class DenoiseUpscaleGPU {
     setUT(net) {
         if (!net || net.layers.length !== 4 || net.layers[0].Cin !== UTH_CHANNELS || net.layers[0].Cout !== 16 || net.layers[3].Cout !== 3)
             throw new Error("render/denoiseUpscaleGPU: setUT takes round 72's U_TH -- 17 channels in, 16 wide, a 3-channel head");
+        // round 90 (section 199): a net that names scale 4 is U_TQ -- U_TH's shapes at a quarter of the size
+        if (net.scale !== undefined && net.scale !== 4) throw new Error(`render/denoiseUpscaleGPU: setUT takes U_TH (no scale) or U_TQ (scale 4) -- got scale ${net.scale}`);
+        this.utScale = net.scale === 4 ? 4 : 2;
         this.ut = net.layers.map((L) => {
             const D = { Cin: L.Cin, Cout: L.Cout, k: L.k, act: L.act ?? "none", W: Float32Array.from(L.W), b: Float32Array.from(L.b) }, k = this.device.compute({ wgsl: conv2dFastWgsl(D), entryPoint: "k_conv_fast" });
             if (k && k.error) throw new Error(`render/denoiseUpscaleGPU: a U_TH layer did not compile -- ${k.error}`);
@@ -1192,20 +1216,22 @@ export class DenoiseUpscaleGPU {
     }
     // U_TH's buffers at W x H and its passes after the history: pack, four layers at half size, the upsample, hold and composite
     _utBufs(S, eye, W, H) {
-        const dev = this.device, w = W / 2, h = H / 2, mk = (k) => dev.buffer({ data: new Float32Array(k), usage: ["storage"] });
-        return { w, h, xh: mk(w * h * UTH_CHANNELS), outs: this.ut.map((u) => mk(w * h * u.L.Cout)), alb: dev.buffer({ data: albedoTable(S.scene), usage: ["storage"] }),
-                 uP: dev.buffer({ data: packUniform(S, eye, W, H), usage: "uniform" }), uU: dev.buffer({ data: u4(W, H, w, h), usage: "uniform" }),
+        const dev = this.device, sc = this.utScale, w = W / sc, h = H / sc, mk = (k) => dev.buffer({ data: new Float32Array(k), usage: ["storage"] });
+        return { w, h, sc, xh: mk(w * h * UTH_CHANNELS), outs: this.ut.map((u) => mk(w * h * u.L.Cout)), alb: dev.buffer({ data: albedoTable(S.scene), usage: ["storage"] }),
+                 uP: dev.buffer({ data: packUniform(S, eye, W, H, sc), usage: "uniform" }), uU: dev.buffer({ data: u4(W, H, w, h), usage: "uniform" }),
                  uL: this.ut.map((u) => dev.buffer({ data: new Uint8Array(packFastUniforms({ H: h, W: w, layer: u.L }).buffer), usage: "uniform" })) };
     }
     _utFree(b) { for (const x of [b.xh, ...b.outs, b.alb, b.uP, b.uU, ...b.uL]) x.destroy(); }
     // round 76: `fast` the coalesced pack, PACKH_FAST_WGSL; round 75's PACKH_WGSL otherwise
     _utPack(pass, b, histC, histU, cur, geo, fast = false) {
-        const k = fast ? this.p.packHF : this.p.packH;
+        // round 90: U_TQ has the coalesced quarter pack only
+        const k = b.sc === 4 ? this.p.packQF : fast ? this.p.packHF : this.p.packH;
+        if (b.sc === 4) fast = true;
         k.bind("histC", histC).bind("histU", histU).bind("cur", cur).bind("geo", geo).bind("alb", b.alb).bind("xh", b.xh).bind("u", b.uP);
         pass.dispatch(k, fast ? packFastGroups(b.h, b.w) : groups(b.w, b.h));
     }
     _utLayer(pass, b, i) { const u = this.ut[i]; u.k.bind("Y", b.outs[i]).bind("F", b.uL[i]).bind("X", i ? b.outs[i - 1] : b.xh); pass.dispatch(u.k, [...groups(b.w, b.h), u.z]); }
-    _utHold(pass, b, histC, cov, emis, dst) { this.p.upholdC.bind("hist", histC).bind("R", b.outs[3]).bind("cov", cov).bind("emis", emis).bind("dst", dst).bind("u", b.uU); pass.dispatch(this.p.upholdC, groups(2 * b.w, 2 * b.h)); }
+    _utHold(pass, b, histC, cov, emis, dst) { const k = b.sc === 4 ? this.p.upholdQC : this.p.upholdC; k.bind("hist", histC).bind("R", b.outs[3]).bind("cov", cov).bind("emis", emis).bind("dst", dst).bind("u", b.uU); pass.dispatch(k, groups(b.sc * b.w, b.sc * b.h)); }
 
     /**
      * render/denoiseTemporalUpscale.mjs's accumulateUpscaled on the device, and the composite after it. `frames[f]` is { y (W x H
@@ -1218,6 +1244,7 @@ export class DenoiseUpscaleGPU {
         if (!["loop", "fast"].includes(pack)) throw new Error(`render/denoiseUpscaleGPU.accumulate: the pack is "loop" (round 75's) or "fast" (round 76's) -- got ${JSON.stringify(pack)}`);
         if (ut && !this.ut) throw new Error("render/denoiseUpscaleGPU.accumulate: { ut: true } needs setUT(net) first");
         if (ut && (W % 2 || H % 2 || !clamp)) throw new Error("render/denoiseUpscaleGPU.accumulate: U_TH runs on Bt's clamped history at an even size");
+        if (ut && this.utScale === 4 && (W % 4 || H % 4)) throw new Error("render/denoiseUpscaleGPU.accumulate: U_TQ runs at a size that divides by 4");
         const acc = tile ? this.p.accumT : this.p.accum;   // round 48: the clamp read from a workgroup tile; round 55: by default
         const dev = this.device, n = W * H, F = frames.length;
         if (eyes.length !== F || (geo && geo.length !== F)) throw new Error(`denoiseUpscaleGPU.accumulate: ${F} frames against ${eyes.length} eyes and ${geo ? geo.length : 0} first-hit buffers`);
@@ -1259,7 +1286,7 @@ export class DenoiseUpscaleGPU {
         let utOut = null;
         if (ut) {
             const hu = new Float32Array(await dev.read(lastU)), Au = new Float64Array(n * 3); for (let p = 0; p < n; p++) for (let c = 0; c < 3; c++) Au[p * 3 + c] = hu[p * 4 + c];
-            utOut = { y: Float64Array.from(new Float32Array(await dev.read(dstU))), xh: new Float32Array(await dev.read(ub.xh)), rh: new Float32Array(await dev.read(ub.outs[3])), Au, pack };
+            utOut = { y: Float64Array.from(new Float32Array(await dev.read(dstU))), xh: new Float32Array(await dev.read(ub.xh)), rh: new Float32Array(await dev.read(ub.outs[3])), Au, pack: ub.sc === 4 ? "quarter" : pack, scale: ub.sc };
             for (const bb of [U0, U1, dstU, ...uAcU]) bb.destroy(); this._utFree(ub);
         }
         for (const bb of [bS, ...G, ...uCam, ...src, cur, ...uSh, ...uAc, H0, H1, dst, uF, fc, fE, sky]) bb.destroy();
@@ -1335,10 +1362,13 @@ export class DenoiseUpscaleGPU {
             accumU: (pass) => { this.p.accumT.bind("prevGeo", geoB).bind("curGeo", geoB).bind("prevHist", hU).bind("cur", curB).bind("outHist", hU2).bind("u", uAcU); pass.dispatch(this.p.accumT, groups(W, H)); },
             packH: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB),
             packHF: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true),
+            packQF: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true),
             ut0: (pass) => this._utLayer(pass, utB, 0), ut1: (pass) => this._utLayer(pass, utB, 1), ut2: (pass) => this._utLayer(pass, utB, 2), ut3: (pass) => this._utLayer(pass, utB, 3),
             upholdC: (pass) => this._utHold(pass, utB, hB, cF, eF, outB),
+            upholdQC: (pass) => this._utHold(pass, utB, hB, cF, eF, outB),
         });
-        const UT_STEPS = this.ut ? ["accumU", "packH", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"] : [];
+        // round 90 (section 199): U_TQ's steps are its own -- the twin, the quarter pack, four layers at quarter size, the upsample by 4
+        const UT_STEPS = !this.ut ? [] : this.utScale === 4 ? ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"] : ["accumU", "packH", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"];
         const step = { covHalf: [], covFull: [], fill: [], rest: [], whole: [], hits: [], shift: [], accum: [], final: [], fillList: [], wholeList: [], fillTile: [], wholeTile: [], fillLTile: [], wholeLTile: [], covHalfB: [], covFullB: [], restToT: [], restEasu: [], restComp: [], restToTFree: [], restEasuQ: [], restEasuComp: [], accumT: [], restF: [], ...Object.fromEntries(UT_STEPS.map((k) => [k, []])) }, clock = {};
         // round 42 (section 110): the rest steps record which of this runner's pipelines they dispatched, so a split step is held to its
         // one kernel -- through a thin wrapper on those steps alone, so no other step's timing changes
@@ -1454,7 +1484,9 @@ export async function timeHalfChain({ device, net, newAdapter, kernels, S, w, h,
              // round 33: the chain with round 32's history -- its four passes a frame added to the half-size chain
              temporal: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.final]),
              // section 172: the same with U_TH after the history -- its twin accumulation, pack, four layers and upsample-hold-composite, no final
-             ...(ut ? { temporalUT: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packH, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC]),
+             // round 90 (section 199): with U_TQ (scale 4), its own sum -- the twin, the quarter pack, four layers, the upsample by 4 -- and not U_TH's two
+             ...(ut && ut.scale === 4 ? { temporalUTQ: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packQF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC]) } : {}),
+             ...(ut && ut.scale !== 4 ? { temporalUT: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packH, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC]),
                         // round 76 (section 174): the same with the coalesced pack in round 75's pack's place
                         temporalUTF: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packHF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC]) } : {}),
              // round 55: the same with the plain accumulation, the default of round 54 and the reference

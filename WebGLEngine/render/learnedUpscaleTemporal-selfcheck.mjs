@@ -42,6 +42,10 @@
 //   round 87's, R10 the training not refusing a test-only round, R11 the test not passing h2, R12 the bad-h2 refusal dropped -> 1 red each;
 //   R7 its R seeds onto round 87's and R8 its seeds not reserved -> 2 red each. The command row was red on its first run from my own regex
 //   ([^}]* stopped at the message's ${RD.round}); the regex was fixed, not the command.
+// SECTION 198 (round 89's verdict rows, sabotaged in the committed file and the registration, each restored byte-identical): V1 H89a's
+//   count typed 40, V2 the cache hits typed 0, V3 the paired count typed 11, V7 the commit typed acac6b49, V8 section 198 calling P4 held,
+//   V9 it sending U_TH to the Intel too, V10 it deciding the Intel entry itself -> 1 red each; V6 a Bt grade nudged -> 2 red; V4 a U_TQ
+//   grade and V5 a U_TH grade nudged -> 3 red each.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -479,6 +483,31 @@ console.log("\n9. SECTION 196: ROUND 87's VERDICT, RE-DERIVED FROM ITS COMMITTED
     ok("  section 196 says H87a fails and H87b holds, P2 missed and P4 held, that U_TH does no better on these scenes, the cache, and the reading as fixed (not entered for the Intel)",
         i196 > 0 && /\*\*H87a NOT SUPPORTED:\*\*/.test(s196) && /\*\*H87b SUPPORTED:\*\*/.test(s196) && /\*\*P2 MISSED:\*\*/.test(s196) && /\*\*P4 HELD:\*\*/.test(s196) && /U_TH does no better on these scenes/.test(s196) &&
         /220 of 220 in the training and 24 of 24 in the test/.test(s196) && /U_TQ is not entered for the Intel/.test(s196) && /committed unread/.test(s196));
+}
+
+console.log("\n10. SECTION 198: ROUND 89's VERDICT, RE-DERIVED FROM ITS COMMITTED FILE");
+{
+    const R = LT.ROUND_UPSCALE_TEMPORAL_89, r = JSON.parse(fs.readFileSync(path.join(ENG, R.results), "utf8")), H = r.verdict.hypotheses, Tb = r.tables, sec = r.secondary;
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const mean = (q) => q.reduce((s2, v) => s2 + v, 0) / q.length, g = (u, v) => 1 - mean(u) / mean(v), near = (x, y, e = 5e-5) => Math.abs(x - y) < e, fewer = (u, v) => u.filter((x, i) => x < v[i]).length;
+    ok("!! the run: round 89 at acac6b48 (the commit with the sign-flip test past 24), 48 scenes, 17 from the cache and 31 rendered, U_TQ from round 87's file (seed 1, 3b0075c2) and U_TH from round 72's (seed 1, 670c28bd)",
+        r.round === 89 && r.commit === "acac6b48" && Tb.U.length === 48 && Tb.U0.length === 48 && r.cache.hits === 17 && r.cache.misses === 31 && r.determinism === true &&
+        r.trained.file === "render/upscale-net-r87.json" && r.trained.candidate === 1 && r.trained.commit === "3b0075c2" && r.baseline.file === "render/upscale-net-r72.json" && r.baseline.candidate === 1 && r.baseline.commit === "670c28bd");
+    ok("!! *** H89a SUPPORTED: U_TQ 6.51 % below Bt, 39 of 48, p 2.9e-6; H89b SUPPORTED: U_TH 9.54 % below Bt, 37 of 48, p 2.7e-7 -- each p the exact sign-flip over its own 48 effects ***",
+        H.H1.status === "supported" && H.H1.k === 39 && H.H1.n === 48 && same(H.H1.d, effects(Tb.bt, Tb.U)) && H.H1.p === signFlipUpper(effects(Tb.bt, Tb.U)) && near(H.H1.p, 2.897e-6, 1e-8) && near(g(Tb.U, Tb.bt), 0.0651) &&
+        H.H2.status === "supported" && H.H2.k === 37 && H.H2.n === 48 && same(H.H2.d, effects(Tb.bt, Tb.U0)) && H.H2.p === signFlipUpper(effects(Tb.bt, Tb.U0)) && near(H.H2.p, 2.722e-7, 1e-9) && near(g(Tb.U0, Tb.bt), 0.0954) &&
+        r.verdict.run === "reported" && r.verdict.controls.C1 && H.H1.c1.netWins === 48 && H.H2.c1.netWins === 48 && r.verdict.controls.C4 && r.verdict.controls.C5 && r.verdict.controls.C2.ok && near(r.verdict.controls.C2.meanD, -3.5126, 1e-4));
+    ok("!! head to head: U_TQ 3.35 % above U_TH, lower on 10 of 48, sign-flip p 5.3e-7 that U_TH is lower; U_TQ keeps 68 % of U_TH's gain -- P4 and P5 MISSED, P2 MISSED (U_TH 9.54 %)",
+        near(sec.overU0, -0.0335) && sec.paired.uLower === 10 && fewer(Tb.U, Tb.U0) === 10 && sec.paired.pU0Lower === signFlipUpper(effects(Tb.U, Tb.U0)) && near(sec.paired.pU0Lower, 5.326e-7, 1e-9) &&
+        near(sec.keep, 0.6825) && sec.keep < 0.70 && g(Tb.U, Tb.U0) < -0.015 && g(Tb.U0, Tb.bt) > 0.08);
+    ok("  the table and the families: Bt 1.8844e-3, B1 2.1049e-3, U_TQ 1.7617e-3, U_TH 1.7046e-3; R U_TQ 1.68 % (16 of 24) and U_TH 5.24 % (15), C 7.63 % (23) and 10.54 % (22)",
+        near(mean(Tb.bt), 1.8844e-3, 5e-8) && near(mean(Tb.b1), 2.1049e-3, 5e-8) && near(mean(Tb.U), 1.7617e-3, 5e-8) && near(mean(Tb.U0), 1.7046e-3, 5e-8) &&
+        near(g(Tb.U.slice(0, 24), Tb.bt.slice(0, 24)), 0.0168) && fewer(Tb.U.slice(0, 24), Tb.bt.slice(0, 24)) === 16 && near(g(Tb.U0.slice(0, 24), Tb.bt.slice(0, 24)), 0.0524) && fewer(Tb.U0.slice(0, 24), Tb.bt.slice(0, 24)) === 15 &&
+        near(g(Tb.U.slice(24), Tb.bt.slice(24)), 0.0763) && fewer(Tb.U.slice(24), Tb.bt.slice(24)) === 23 && near(g(Tb.U0.slice(24), Tb.bt.slice(24)), 0.1054) && fewer(Tb.U0.slice(24), Tb.bt.slice(24)) === 22);
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i198 = reg.indexOf("## 198."), s198 = reg.slice(i198, reg.indexOf("\n## ", i198 + 1) > 0 ? reg.indexOf("\n## ", i198 + 1) : undefined);
+    ok("  section 198 says both hold, P2, P4 and P5 missed, U_TQ for the Intel class as Keith's call, U_TH staying the 1080 class's, the cache, and that the file was committed unread",
+        i198 > 0 && /\*\*H89a SUPPORTED:\*\*/.test(s198) && /\*\*H89b SUPPORTED:\*\*/.test(s198) && /\*\*P2 MISSED:\*\*/.test(s198) && /\*\*P4 MISSED:\*\*/.test(s198) && /\*\*P5 MISSED:\*\*/.test(s198) &&
+        /\*\*U_TQ is the Intel class's learned temporal upscaler\.\*\*/.test(s198) && /is Keith's call/.test(s198) && /U_TH stays the 1080 class's/.test(s198) && /17 of its 48 sequences came from its cache/.test(s198) && /committed unread/.test(s198));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

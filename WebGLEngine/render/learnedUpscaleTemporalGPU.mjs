@@ -273,7 +273,9 @@ export const H71_RATIO = 0.25;
  * frame there); off elsewhere (the Intel measured 0.28-0.30, over budget; an unmeasured adapter is not assumed). Native keys are
  * "platform/vendor/architecture" from node, page keys the browser's ("Windows/..."), as render/denoiseDevice.mjs's tables are.
  */
-export const UTH_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": "section 171", "Windows/nvidia/pascal": "section 171" });
+export const UTH_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": "section 171", "Windows/nvidia/pascal": "section 171",
+    // section 200 (round 90): the Intel class runs a learned temporal upscaler too -- U_TQ, the quarter-size net (UT_NET_BY_ADAPTER says which)
+    "win32/intel/gen-9": "section 200", "Windows/intel/gen-9": "section 200" });
 export const uthFor = (key, table = UTH_BY_ADAPTER) => !!key && Object.hasOwn(table, key);
 /**
  * SECTION 172's RULE (H75) over a realGpuRun report: the chain with its history and U_TH against the chain with its history, both off
@@ -299,6 +301,21 @@ export function h75(runs) {
 }
 /** Round 72's committed U_TH, the one the chain and the page run. */
 export const UTH_NET = "render/upscale-net-r72.json";
+/** Section 199 (round 90): round 87's committed U_TQ, which denoise.html's ?ut=q runs in the chain. */
+export const UTQ_NET = "render/upscale-net-r87.json";
+/**
+ * Section 200: which learned temporal upscaler each GPU class's chain runs -- U_TH on the 1080 class (sections 171-175), U_TQ on the Intel
+ * class (sections 196, 198, 200). Every key of UTH_BY_ADAPTER has a net here; utNetFor gives null for a class with none.
+ */
+export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTH_NET, "Windows/nvidia/pascal": UTH_NET, "win32/intel/gen-9": UTQ_NET, "Windows/intel/gen-9": UTQ_NET });
+export const utNetFor = (key, table = UT_NET_BY_ADAPTER) => (key && Object.hasOwn(table, key) ? table[key] : null);
+/** SECTION 199's RULE (H90): the chain with its history and U_TQ against the chain with its history, off the denoiseUpscaleGPU gate's section 199 line; h75 is its verdict rule. */
+export function readH90(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
+    let withUT = null, without = null;
+    for (const l of (g && g.measured) || []) { const m = l.match(/^section 199: U_TQ in the chain -- .*with its history and U_TQ ([\d.]+) ms, with its history ([\d.]+) ms/); if (m && +m[1] > 0 && +m[2] > 0) { withUT = +m[1]; without = +m[2]; break; } }
+    return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null };
+}
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs");

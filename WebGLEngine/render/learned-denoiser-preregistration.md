@@ -12153,3 +12153,172 @@ tolerance -- and is now computed for 25 to 48 effects by meet in the middle (ren
 signed sums enumerated and sorted, one sweep counting the pairs that reach the observed sum). At 24 effects and fewer the old enumeration runs
 as before, so no earlier round's p can move. render/denoiseStats-selfcheck.mjs holds the two methods to the same p bit for bit up to 24, the
 split to a brute-force enumeration at 25, and a 48-scene verdict as this round calls it. The harvest is run again at the commit that carries this.
+
+## 198. ROUND 89's VERDICT -- BOTH HOLD ON 48 SCENES: U_TQ 6.51 % BELOW Bt, U_TH 9.54 %. THE GAIN IS THE NETS', AND U_TQ IS THE INTEL CLASS's -- AT A REAL COST AGAINST U_TH
+
+**The run.** render/denoise-results-upscale-temporal-r89.json (099a97c1...), from the second harvest at acac6b48, the commit that carries
+section 197's addendum (the sign-flip test past 24 effects).
+- It took 7.1 h. 17 of its 48 sequences came from its cache directory and 31 were rendered. The cache keys on the commit and the code, so the
+  17 are the same computation, from an earlier start of this harvest in that directory; which start is not recorded.
+- It read round 87's U_TQ (candidate seed 1, trained at 3b0075c2) and round 72's U_TH (candidate seed 1, 670c28bd) from their committed files.
+- **It came zipped and was committed unread** (3f6db88) before anything below was read.
+
+**The verdict: BOTH SUPPORTED** (verdict(), the exact sign-flip test over 48 effects, Holm, C1-C5 all holding: each net beat the noisy input on
+48 of 48 against the 44 needed; C2's shuffled-target U_TQ far worse, mean d -3.51).
+- **H89a SUPPORTED:** U_TQ's chain is **6.51 %** below Bt's, better on 39 of 48, p 2.9e-6 under Holm's 0.05.
+- **H89b SUPPORTED:** U_TH's chain is **9.54 %** below Bt's, better on 37 of 48, p 2.7e-7 under 0.025.
+
+**The description, deciding nothing.**
+
+| on round 89's 48 scenes | mean display relMSE | against Bt |
+|---|---|---|
+| Bt | 1.8844e-3 | |
+| B1 | 2.1049e-3 | Bt 10.47 % below it (39 of 48) |
+| U_TQ on Bt | 1.7617e-3 | 6.51 % below (39 of 48) |
+| U_TH on Bt | 1.7046e-3 | 9.54 % below (37 of 48) |
+
+- **Head to head, U_TH is the better net here.** U_TQ is 3.35 % above U_TH and lower on only 10 of 48. The one-sided sign-flip p that U_TH is
+  lower is 5.3e-7 (that U_TQ is lower, 1.00). U_TQ keeps 68 % of U_TH's gain over Bt.
+- **By family:**
+  - R: U_TQ 1.68 % below Bt (16 of 24), U_TH 5.24 % (15 of 24);
+  - C: U_TQ 7.63 % (23 of 24), U_TH 10.54 % (22 of 24).
+  - The correction is again C's more than R's.
+- U_TQ's mean correction is 0.80 %.
+
+**The predictions.**
+- **P1 HELD:** C1 and C3 hold.
+- **P2 MISSED:** H89b is supported, but U_TH's gain is 9.54 %, above the 3-8 % predicted.
+- **P3 HELD:** H89a is supported.
+- **P4 MISSED:** U_TQ keeps 68 % of U_TH's gain, just under the 70-95 % predicted.
+- **P5 MISSED:** U_TQ is 3.35 % above U_TH, not within 1.5 %.
+
+**What it means, as section 197 fixed it** (its "both hold" reading).
+- **The gain is the nets', not one set's.** On 48 new scenes both corrections beat Bt clearly. Round 87's 24, where neither did, was the
+  exception: across sets of 24 and 48, U_TH's gain over Bt has been 5.4, 11.2, 2.6 and 9.5 %.
+- **U_TQ is the Intel class's learned temporal upscaler.** Round 88 settled its cost (0.12-0.13 of the Intel's frame), and here it beats Bt by
+  6.51 %. Whether the chain and the page run it there -- an entry for the Intel class beside the 1080's in UTH_BY_ADAPTER -- is Keith's call.
+- **The quarter cut does cost quality.** U_TQ gives up about a third of U_TH's gain. So U_TH stays the 1080 class's, where it fits the frame,
+  and U_TQ is for the class where U_TH does not.
+
+## 199. ROUND 90 -- U_TQ IN THE INTEL's DEVICE CHAIN: WHAT THE CHAIN COSTS WITH IT. FIXED BEFORE ITS CODE
+
+**Why.** Section 198 made U_TQ the Intel class's learned temporal upscaler, and Keith asked for it to be wired in. Round 88 timed U_TQ alone. In
+the chain it runs differently, as U_TH did for the 1080 (rounds 75-76):
+- Its 17 channels are packed straight from the chain's own buffers, so there is no full-size input buffer and no separate down pass.
+- It needs an unclamped twin of Bt's accumulation.
+- Its upsample-hold-composite takes the final pass's place.
+
+Round 75 found the chain with U_TH at 1.28 x the chain on the 1080, over its 1.25. Round 76's coalesced pack brought it under. Nothing of this
+has been measured for U_TQ or on the Intel.
+
+**ROUND 90's passes (render/denoiseUpscaleGPU.mjs), as round 76's chain with the network at a quarter of the size.**
+- **PACKQ_FAST_WGSL:** U_TQ's 17 channels from the chain's buffers, averaged over 4 x 4, one thread a quarter-size value; the sixteen summed row
+  by row and divided by 16, as quarterInput.
+- **The four layers** on the fast kernel at quarter size.
+- **UPHOLDQ_COMP_WGSL:** upQuarter's taps, the hold, and the light sources, in the final pass's place.
+- **Held to the CPU** at 64 x 64 as round 75's are:
+  - the packed input to quarterInput(temporalInput(...)), within 1e-5;
+  - the image to compositeEmitters(temporalUpscale(U_TQ, x)), within 1e-4.
+- **denoise.html's ?ut=q** runs U_TQ (round 87's net) where ?ut=1 runs U_TH.
+- **The gate times it at 1920 x 1080 on every adapter:** the line "section 199: U_TQ in the chain", read by readH90.
+
+**H90: on the Intel, the chain with its history and U_TQ costs at most 1.25 x the chain with its history**, in every run that counts (h75's rule,
+section 172's threshold).
+- **The 1080's ratio is reported, deciding nothing:** U_TH is the 1080's.
+- **The rig makes exactly two runs on each GPU, each written to its own GPU's file names.**
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the parity rows hold on SwiftShader and on both GPUs.
+- **P2:** H90 holds on the Intel, at 1.15-1.24. The twin accumulation (~44 ms on the Intel, section 98) is the largest new cost, then the
+  pack, the layers (~26 ms) and the upsample-hold-composite (~20 ms), less the final pass. I expect it to hold, but not by much.
+- **P3:** on the 1080 the ratio is 1.08-1.15.
+
+**What each outcome means, fixed now.**
+- **H90 holds:** U_TQ goes into the Intel's chain. UTH_BY_ADAPTER becomes a table of a net per GPU class: U_TH for the 1080 class, U_TQ for the
+  Intel class. denoise.html and the path-tracer page read it.
+- **H90 fails:** the twin accumulation is the cost to cut next. U_TQ is not entered in the chain yet; the page may still offer it by ?ut=q.
+
+**The runs, on Keith's rig, at the round's commit:** tools/render-qa's npm install first (Playwright), then two `realGpuRun --only denoise` on
+each GPU. Each is committed byte for byte before it is read, and section 200 reads them.
+
+## 200. ROUND 90's VERDICT -- H90 HOLDS: THE CHAIN WITH U_TQ COSTS THE INTEL 1.23 AND 1.22 x THE CHAIN, UNDER 1.25. U_TQ GOES INTO THE INTEL's CHAIN
+
+**The runs.** Five realGpuRun reports at 5e6569ea, the round's commit, every one on Chromium 159.0.8154.6. All came zipped and were committed
+unread (c640d820, 3be4ab15).
+- **The 1080's a and b count.**
+- **The Intel's a and c count.** Its b does not: denoiseTiming-selfcheck measured the page's r27w set at 4 of its 6 sizes, a gate that is not
+  U_TQ's. Its U_TQ line read 1.233, and run c was made for it.
+
+**The verdict: H90 HOLDS** (h75 over the Intel's two counting runs; the 1080's reported, deciding nothing).
+
+| GPU | run | the chain with its history and U_TQ | the chain with its history | **ratio** |
+|---|---|---|---|---|
+| Intel | a | 523.881 ms | 426.104 ms | **1.230** |
+| Intel | c | 526.250 ms | 430.983 ms | **1.221** |
+| Intel | b (not counted) | 533.412 ms | 432.514 ms | 1.233 |
+| 1080 | a | 34.903 ms | 31.569 ms | 1.106 |
+| 1080 | b | 34.651 ms | 31.318 ms | 1.106 |
+
+**The description, deciding nothing.** Where the Intel's added 95-98 ms goes, in the counting runs:
+- the quarter pack 42.5-44.2 ms (the most: it computes every full-size value of the 17 channels from the chain's buffers);
+- the four layers 24.7-24.8;
+- the twin accumulation 23.4-23.6;
+- the upsample-hold-composite 20.7-20.9 in place of the final pass's 15.7-16.1.
+
+On the 1080 the same passes add 3.3 ms.
+
+**The predictions.**
+- **P1 HELD:** the parity rows held in every counting run on both GPUs, as on SwiftShader.
+- **P2 HELD:** H90 holds on the Intel, at 1.22-1.23 (1.15-1.24 predicted), by a margin of 0.02-0.03.
+- **P3 HELD:** the 1080's ratio is 1.106 (1.08-1.15).
+
+**What it means, as section 199 fixed it** (its "H90 holds" reading).
+- U_TQ goes into the Intel's chain. UTH_BY_ADAPTER becomes a table of a net per GPU class: U_TH for the 1080 class, U_TQ for the Intel class.
+  denoise.html reads it.
+- The margin is small. The quarter pack is the largest part of what U_TQ adds on the Intel, so it is where a later cut would look first.
+
+## 201. ROUND 91 -- A RETRAINED DENOISER: IS ROUND 86's 3.14 % THE COUNT CHANNEL, THE TRAINING, OR ITS SET? FIXED BEFORE ITS CODE
+
+**Why.** In round 86 (section 193), D_S on uniform 4-sample frames was 3.14 % below the shipped denoiser (16 of 24). That was not registered
+and decided nothing. D_S differs from the shipped denoiser in two ways at once:
+- its training images: twelve one-sample passes, averaged over a count that varies by disk share maps;
+- its eleventh input channel, the count.
+
+It is also one set of 24 scenes. The shipped denoiser runs in every frame of every chain, so a real gain there is the largest the arc has left.
+Keith asked for this round.
+
+**The nets.**
+- **S:** the shipped denoiser (render/denoise-net-r11.json), unchanged.
+- **D_S:** round 86's candidate (render/denoise-net-count-r86.json, seed 2), unchanged. On a uniform frame its count channel is 1 everywhere.
+- **D_10, new:** trained exactly as D_S, without the count channel.
+  - The same 192 + 8 count images (their passes, share maps and counts) and round 11's network, schedule, seeds 1-3, candidate by validation
+    and C2.
+  - Its input is the mask's ten channels: the shipped denoiser's shape, so on the device it is new weights at the same cost.
+  - File: render/denoise-net-count10-r91.json.
+
+**ROUND 91's test.** 48 new still scenes, 24 R (99000-99023) and 24 C (100000-100023), at round 72's settings (256 x 256, 4 samples a frame,
+eight frames, two 2,048-sample references).
+- **The same one-frame-at-a-time traces go through three denoisers:** S, D_S and D_10. Each arm's frames go through the chain as it is (the
+  emitter fill, EASU, Bt's history), and each is graded on Bt's image.
+- **H91a:** D_S's Bt beats S's, by section 159's rule (1 %), through verdict() (the exact sign-flip test over 48, Holm with H91b, C1 at 44 of 48).
+- **H91b:** D_10's Bt beats S's, by the same rule.
+- **C2:** D_10's shuffled-target network, on its arm.
+- **Descriptive:** D_S against D_10, paired by scene (the mean d, the count, the one-sided sign-flip p each way); each arm's B1; each by family.
+- File: render/denoise-results-count10-r91.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H91a is supported, at 1-4 %.
+- **P3:** H91b is supported, at 1-4 %.
+- **P4:** D_S's and D_10's Bt are within 1 % of each other. I expect the training noise, not the channel, to be the gain.
+
+**What each outcome means, fixed now.**
+- **Both hold:** the training is the gain. D_10, the shipped denoiser's shape, is the candidate to replace it. Its device cost is the shipped
+  one's, so the next step is a page and chain check and Keith's call, not a timing round.
+- **H91a holds and H91b fails:** the count channel is the gain. Replacing the shipped denoiser would take an eleven-channel net on the device:
+  a timing round of its own.
+- **H91b holds and H91a fails:** D_10 is the candidate, as in the first reading.
+- **Both fail:** round 86's 3.14 % was its set, and the shipped denoiser stays.
+
+**The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** `--harvest-count-train --round 91`,
+then `--harvest-count-test --round 91`. Each file is committed byte for byte before it is read. Section 202 reads them.
