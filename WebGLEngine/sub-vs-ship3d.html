@@ -151,6 +151,7 @@ import { buildSub, HULL_LENGTH } from "/render/subAquarium3d.mjs";
 import { createShipModels } from "/render/shipHulls3d.mjs";
 import { createSeaMesh, CALM_OPTIONS } from "/render/seaThree.mjs";
 import { createSurface, defaultComponents } from "/physics/ocean/oceanSurface.mjs";
+import { classifyAdapter } from "/ui/oceanTier.mjs";
 
 const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
 let chargeMat0 = null; function chargeMatLater() { if (!chargeMat0) { chargeMat0 = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x552200 }); chargeMat0.userData.clPatched = !!(new URLSearchParams(location.search).get("lights") === "1"); } return chargeMat0; }
@@ -215,7 +216,18 @@ for (const [id, list, v] of [["cls", CLASSES, state.cls], ["helm", HELM.HELMS, s
 const LIGHTS = q.get("lights") === "1", SHIP_LAMP = Object.freeze({ range: 260, innerAngle: 0.16, outerAngle: 0.26, intensity: 30000, color: [1, 0.96, 0.85], ahead: 0.25, up: 12, down: 0.32 }), BLAST_LAMP = Object.freeze({ range: 90, intensity: 60000, color: [1, 0.75, 0.4] });
 
 // ---- the scene ----
-const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+// (2026-12-04) THE SEA'S DETAIL, MEASURED: on a software rasteriser (headless Chromium's SwiftShader, 900x600) a frame cost 91-95 ms with the sea as it was (a 140-cell
+// grid under 4x antialiasing), 27-28 ms with no sea, 41 ms with a 70-cell grid and no antialiasing -- the sea's triangles and the antialiasing were the cost; its
+// per-frame refill (about 10 ms in node) and its material (Lambert 83 ms, one side 86 ms) were not. "light" is that cheaper sea; "auto" (the default) takes it
+// where the WebGL renderer names a software one (ui/oceanTier.mjs classifyAdapter), else "full". Chosen in the settings or by ?sea=; applies when the page opens.
+const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ n: 70, antialias: false }) }), SEA_PREFS = Object.freeze(["auto", "full", "light"]);
+/** The renderer's name as WebGL reports it ("" when it will not say), from a throwaway context. */
+function glRendererName() { try { const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl"); if (!gl) return ""; const x = gl.getExtension("WEBGL_debug_renderer_info"), name = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); return String(name || ""); } catch { return ""; } }
+/** The sea's detail for a preference and a renderer name. Pure. */
+function seaDetailOf(pref, name) { return pref === "full" || pref === "light" ? pref : classifyAdapter({ description: name }).kind === "fallback" ? "light" : "full"; }
+const seaPref = (() => { const u = q.get("sea"); if (SEA_PREFS.includes(u)) return u; try { const k = localStorage.getItem("subShip.sea"); if (SEA_PREFS.includes(k)) return k; } catch { /* none */ } return "auto"; })();
+const GL_NAME = seaPref === "auto" ? glRendererName() : "", SEA = seaDetailOf(seaPref, GL_NAME);
+const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true }); canvas.dataset.sea = SEA;
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b2a35); scene.fog = new THREE.Fog(0x0b2a35, 600, 2200);
 const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
@@ -225,7 +237,7 @@ if (LIGHTS) { scene.background = new THREE.Color(0x02080c); scene.fog = new THRE
 const SEABED = duelModel().spec.seabed;
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -SEABED; scene.add(floor);
 const grid = new THREE.GridHelper(4000, 40, 0x56604a, 0x46503c); grid.position.y = -SEABED + 0.05; scene.add(grid);
-const sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), { half: 900, n: 140, color: 0x0d4a58, opacity: 0.5 }); scene.add(sea.mesh);
+const sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), { half: 900, n: SEA_DETAILS[SEA].n, color: 0x0d4a58, opacity: 0.5 }); scene.add(sea.mesh);
 
 const subMat = new THREE.MeshStandardMaterial({ color: 0x2d3a40, roughness: 0.55, metalness: 0.3, emissive: 0x0a2430 });
 const subMesh = buildSub(THREE, subMat); scene.add(subMesh);
@@ -879,13 +891,16 @@ function drawSettings() {
     const el = $("settings"); if (el.hidden) return;
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Settings</h2><div style="display:flex;flex-wrap:wrap;gap:4px 14px"><label><input type="checkbox" id="calmBox" ${calm.on ? "checked" : ""}> reduced motion</label>
         <label><input type="checkbox" id="ghostPathBox" ${ghostPath.on ? "checked" : ""}> the ghost's path (sonar and trail)</label>
-        <label>trail <select id="trailLen">${GHOST_TRAILS.map((v) => `<option value="${v}" ${v === ghostPath.trailS ? "selected" : ""}>${v} s</option>`).join("")}</select></label></div>
+        <label>trail <select id="trailLen">${GHOST_TRAILS.map((v) => `<option value="${v}" ${v === ghostPath.trailS ? "selected" : ""}>${v} s</option>`).join("")}</select></label>
+        <label>sea <select id="seaPref">${SEA_PREFS.map((v) => `<option value="${v}" ${v === seaPref ? "selected" : ""}>${v === "auto" ? `auto (${seaDetailOf("auto", GL_NAME || glRendererName())} here)` : v === "full" ? "full detail" : "light (for slow computers)"}</option>`).join("")}</select></label> <span id="seaMsg" role="status"></span></div>
         <div><label>your name, on races you share <input id="nameBox" maxlength="${NAME_MAX}" autocomplete="nickname"></label></div>
         <table>${CANON.map(([c, what]) => `<tr><td>${what}</td><td><kbd>${rebinding === c ? "press a key" : keyName(binding[c])}</kbd></td><td><button data-rebind="${c === " " ? "space" : c}">change</button></td></tr>`).join("")}</table>
         <button id="keysReset">standard keys</button> <button id="settingsClose">close</button>`;
     $("nameBox").value = readName(); $("nameBox").onchange = (e) => { const v = cleanName(e.target.value); e.target.value = v; try { if (v) localStorage.setItem("subShip.name", v); else localStorage.removeItem("subShip.name"); } catch { /* not kept */ } };   // (2026-12-04)
     $("trailLen").onchange = (e) => { const v = Number(e.target.value); if (GHOST_TRAILS.includes(v)) { ghostPath.trailS = v; try { localStorage.setItem("subShip.ghostTrailS", String(v)); } catch { /* not kept */ } } };
     $("ghostPathBox").onchange = (e) => { ghostPath.on = e.target.checked; try { localStorage.setItem("subShip.ghostPath", ghostPath.on ? "1" : "0"); } catch { /* not kept */ } };
+    // (2026-12-04) the sea's detail: kept, and taken when the page next opens (the antialiasing is fixed when the renderer is made)
+    $("seaPref").onchange = (e) => { const v = e.target.value; if (!SEA_PREFS.includes(v)) return; try { localStorage.setItem("subShip.sea", v); } catch { /* not kept */ } const next = seaDetailOf(v, GL_NAME || glRendererName()); $("seaMsg").textContent = next === SEA ? "" : `the ${next} sea from the next time the page opens`; };
     $("calmBox").onchange = (e) => { calm.on = e.target.checked; try { localStorage.setItem("subShip.calm", calm.on ? "1" : "0"); } catch { /* not kept */ } };
     for (const b of el.querySelectorAll("[data-rebind]")) b.onclick = () => { rebinding = b.dataset.rebind === "space" ? " " : b.dataset.rebind; drawSettings(); };
     $("keysReset").onclick = () => { for (const [c] of CANON) binding[c] = c; saveBindings(); drawSettings(); };
@@ -918,7 +933,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, SEA, SEA_DETAILS, seaDetailOf, seaPref, get seaN() { return sea.water.n ?? null; }, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); drawMateMap(); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */

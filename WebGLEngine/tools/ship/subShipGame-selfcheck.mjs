@@ -24,6 +24,7 @@
 //  18  THE FAINT HOLD NOT CREDITED, WHAT YOUR MATE DID, WHAT IT CHASES, YOUR FRIENDS EXPORTED AND IMPORTED   (2026-12-04)
 //  19  THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK   (2026-12-04)
 //  20  WHAT YOUR MATE CHASED IN A REPLAY, THE TOUR OF YOUR MATE'S GAME, ONE FRIEND'S LATEST RACE AS A SHORT LINK   (2026-12-04)
+//  21  THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -793,6 +794,30 @@ await section(async () => {
     ok("!! SHARING ONE FRIEND'S RACE: a \"share this race\" on each friend's row, giving that friend's short link (copied, or shown to copy by hand); a run too long for a text says to share the list",
         rows === 2 && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friend=[A-Za-z0-9_-]+$/.test(shown || "") && sharedKey === F[1].key && tooLong === "too long for a text -- share the list" && errs.length === 0, JSON.stringify({ rows, url: (shown || "").slice(0, 80), sharedKey, tooLong }));
 });
+console.log("21. THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const sea = () => pg.evaluate(() => { const h = window.__subShip, gl = document.getElementById("view").getContext("webgl2") || document.getElementById("view").getContext("webgl"); return { sea: h.SEA, n: h.seaN, aa: gl.getContextAttributes().antialias, pref: h.seaPref, tag: document.getElementById("view").dataset.sea }; });
+    await open(`${base}?cls=corvette&seed=4`); await pg.evaluate(() => localStorage.clear()); await open(`${base}?cls=corvette&seed=4`);
+    const auto = await sea(), names = await pg.evaluate(() => { const f = window.__subShip.seaDetailOf; return [f("auto", "Google SwiftShader"), f("auto", "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)"), f("auto", "llvmpipe (LLVM 15.0.7, 256 bits)"), f("auto", "NVIDIA GeForce RTX 3060/PCIe/SSE2"), f("auto", "Intel(R) UHD Graphics 620"), f("auto", ""), f("full", "Google SwiftShader"), f("light", "NVIDIA GeForce RTX 3060")]; });
+    ok("!! THE SEA ON AUTO (this browser renders in software): light -- the 70-cell grid, no antialiasing; auto takes light only for a software renderer's name (SwiftShader, llvmpipe), full for a GPU or no name; a choice of full or light is kept whatever the name",
+        auto.pref === "auto" && auto.sea === "light" && auto.tag === "light" && auto.n === 70 && auto.aa === false && names.join() === "light,light,light,full,full,full,full,light" && errs.length === 0, JSON.stringify({ auto, names }));
+    // chosen in the settings: kept, said to apply when the page next opens, and taken then; ?sea= wins over what is kept
+    await pg.evaluate(() => document.getElementById("settingsBtn").click());
+    const opts = await pg.evaluate(() => [...document.querySelectorAll("#seaPref option")].map((o) => [o.value, o.textContent]));
+    await pg.selectOption("#seaPref", "full"); const said = await pg.evaluate(() => ({ msg: document.getElementById("seaMsg").textContent, kept: localStorage.getItem("subShip.sea"), still: window.__subShip.SEA }));
+    await open(`${base}?cls=corvette&seed=4`); const full = await sea(); await open(`${base}?cls=corvette&seed=4&sea=light`); const byUrl = await sea();
+    ok("!! THE SEA BY CHOICE: the setting offers auto (saying which it gives here), full and light; a change is kept and said to apply when the page next opens (not before), and then the full sea -- the 140-cell grid, antialiased; ?sea=light wins over what is kept",
+        opts.map((o) => o[0]).join() === "auto,full,light" && opts[0][1] === "auto (light here)" && said.kept === "full" && said.msg === "the full sea from the next time the page opens" && said.still === "light"
+        && full.sea === "full" && full.n === 140 && full.aa === true && full.pref === "full" && byUrl.sea === "light" && byUrl.n === 70 && byUrl.aa === false && errs.length === 0, JSON.stringify({ opts, said, full, byUrl }));
+    // WHAT IT SAVES: the frame time, light against full, here (software rendering): light under 80% of full (measured 41 ms against 91-95 ms)
+    const frameMs = async (v) => { await open(`${base}?cls=corvette&seed=4&sea=${v}`); await pg.waitForTimeout(4000); return pg.evaluate(async () => { const f0 = window.__subShip.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, 6000)); return (performance.now() - t0) / Math.max(1, window.__subShip.frames - f0); }); };
+    const msFull = await frameMs("full"), msLight = await frameMs("light");
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! WHAT THE LIGHT SEA SAVES: a frame under 80% of the full sea's, on this software renderer", msLight < msFull * 0.8 && errs.length === 0, JSON.stringify({ msFull: +msFull.toFixed(1), msLight: +msLight.toFixed(1) }));
+});
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
@@ -914,3 +939,12 @@ process.exit(fails === 0 ? 0 : 1);
 // makes both: red).
 // FOUND WRITING IT: a replay set the game from its link but left the pickers on the page's defaults (the agree replay showed "plain"); the mate's map showed
 // only in a live game; the timeline began at the first look, a few ticks in. All fixed in the page.
+// SABOTAGE LOG (2026-12-04, section 20): 15 mutants, ALL 15 RED:
+//   - the replay drawing no chase line; the kept chase read regardless of the time; only the chase lines kept, not the blanks between (the replay row);
+//   - the tour not remembered (2 red); the tour outlining nothing; its last step never "Done"; the old outline left on; "Skip" leaving it up (2 red);
+//   - one friend's scores unrounded; its tally every race won; its entry not cleaned (the encoding row);
+//   - the one-friend link not offered, no "share this race" button (each, the section threw at the click: counted red);
+//   - no length guard for a text; the first friend shared whichever row was pressed (the sharing row).
+// SABOTAGE LOG (2026-12-04, section 21): 11 mutants, ALL 11 RED -- auto always full; the light sea antialiased; the light sea's grid full; ?sea= ignored; the
+//   kept choice ignored; the choice not kept; the grid or the antialiasing fixed whatever the choice; the message without "the next time the page opens"; the
+//   auto option not saying which it gives; a light choice read as full.
