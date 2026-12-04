@@ -369,6 +369,10 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "jolt": Object.freeze([
         "physics/jolt/joltLoader.js",
         "tools/ship/artifactWeight.mjs",
+        // v4938 -- TWO ARRIVALS, EACH BY NAME: the coin pusher. render/coinPusherWorker.mjs (the page's physics worker) and its gate both import
+        // the vendored Jolt build directly rather than through joltLoader.js.
+        "render/coinPusherSim-selfcheck.mjs",
+        "render/coinPusherWorker.mjs",
     ]),
     "keyhunt": Object.freeze([
         "physics/crypto/secp256k1-selfcheck.mjs",
@@ -548,6 +552,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "lights-three.html",
         "sub-vs-ship3d.html",
         "tools/ship/shipHulls3d-selfcheck.mjs",
+        // v4938 -- ONE ARRIVAL: coin-pusher.html maps "three" to vendor/three/three.module.js and draws the machine with it.
+        "coin-pusher.html",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
