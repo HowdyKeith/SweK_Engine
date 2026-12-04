@@ -12322,3 +12322,56 @@ eight frames, two 2,048-sample references).
 
 **The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** `--harvest-count-train --round 91`,
 then `--harvest-count-test --round 91`. Each file is committed byte for byte before it is read. Section 202 reads them.
+
+## 203. ROUND 92 -- THE R-FAMILY GAP: IS U_TH's SMALL GAIN ON R SHARED CAPACITY, OR R's LACK OF ROOM? FIXED BEFORE ITS CODE
+
+(Section 202 is held for round 91's verdict, which is still on the rig.)
+
+**Why.** U_TH's gain over Bt has been C's far more than R's in every round that split it:
+- round 72, 0.18 % on R against 6.4 % on C;
+- round 89, 5.24 % on R (15 of 24) against 10.54 % on C (22 of 24);
+- U_TQ in round 89, 1.68 % on R against 7.63 % on C; in round 87, 3.91 % above Bt on R.
+
+U_TH was trained on round 65's 100 R and 100 C scenes together. Two readings fit:
+- **Shared capacity:** a 16-wide net fits C's corrections first, and R gets what is left.
+- **R's room:** Bt is already nearer the reference on R, or R's remaining error is not one a correction from Bt's own inputs can see.
+
+Round 92 separates them with an R-only net of the same shape. Keith asked for this round (the list, item 3).
+
+**The nets.**
+- **U_TH:** round 72's (render/upscale-net-r72.json, candidate seed 1), unchanged and read.
+- **U_THR, new:** U_TH's shape (half size, 16 wide) trained exactly as round 72 trained U_TH, on round 65's R scenes alone:
+  - training: its 100 R scenes (61000-61099); validation: its 10 R (62000-62009);
+  - round 72's schedule (UP_TRAIN), seeds, settings (256 x 256, 4 samples a frame, 512-sample training references), candidate by validation and C2.
+  - It sees half the scenes U_TH did, at the same number of steps. A gain on R is then not more data.
+  - File: render/upscale-net-r92.json.
+
+**ROUND 92's test.** 48 new still scenes, 24 R (101000-101023) and 24 C (102000-102023), at round 72's settings (eight frames, two
+2,048-sample references). Bt, U_TH on Bt and U_THR on Bt, all from the same traces, each graded on its own image.
+- **H92a:** U_THR's chain beats Bt on the 24 R scenes, by section 159's rule (1 %), through verdict() (the exact sign-flip test over 24, Holm
+  with H92b, C1 at 22 of 24).
+- **H92b:** U_THR's chain beats U_TH's on the 24 R scenes, by the same rule, U_TH's chain the reference.
+- **C2:** U_THR's shuffled-target network, on its arm.
+- **The C scenes decide nothing.** They show what U_THR gives up off its family: U_THR against U_TH and against Bt on C.
+- **Descriptive:**
+  - R's room: Bt's and B1's mean display relMSE on R and on C;
+  - U_THR against U_TH on R, paired by scene: the mean d, the count, the one-sided sign-flip p each way;
+  - each net's mean correction by family.
+- File: render/denoise-results-upscale-temporal-r92.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H92a is supported, at 3-8 % on R.
+- **P3:** H92b fails: U_THR's chain is within 1 % of U_TH's on R. I expect R's room, not shared capacity, to be the gap.
+- **P4:** Bt's display relMSE is lower on R than on C.
+- **P5:** U_THR is worse than U_TH on C by more than 2 %.
+
+**What each outcome means, fixed now.**
+- **H92b holds** (with or without H92a): shared capacity is the gap. U_THR does not ship by family, because a frame is not labelled R or C.
+  The next round is one net with the capacity for both: U_TH wider, or trained longer on the mix. Its device cost is a timing round of its own.
+- **H92a holds, H92b fails:** R's gain is what U_TH already gets. The gap is R's room, and no reshaping of the training closes it. The R
+  family closes as a target; what R's remaining error is (the description) is a reading, not a round.
+- **Both fail:** an R-only net does not even beat Bt on R. The gap is R's room, more firmly. The family closes as a target.
+
+**The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** a training harvest for round 92, then a
+test harvest. Each file is committed byte for byte before it is read. Section 204 reads them.
