@@ -2746,6 +2746,13 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "denoise-retrained-d10",
+        blocker: "OPEN",
+        what: "Round 91 (section 201), set up and awaiting the rig: is round 86's unregistered 3.14 % (D_S over the shipped denoiser on uniform frames) the count channel, the training, or its set? D_10 is trained exactly as D_S without the count channel -- the shipped denoiser's shape, so new weights at the same device cost. The test runs the shipped denoiser, D_S (count 1 everywhere) and D_10 on the same traces through the same chain on 48 new still scenes (24 R 99000-99023, 24 C 100000-100023). H91a: D_S's Bt beats the shipped one's; H91b: D_10's does (the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48). Both hold or H91b alone: D_10 is the candidate to replace the shipped denoiser (Keith's call after a page and chain check); H91a alone: the channel is the gain (an eleven-channel timing round); both fail: round 86's figure was its set.",
+        how: "On the rig at the round's commit, in one clone, each with its own --cache directory: node tools/denoiseStudy.mjs --harvest-count-train --round 91 (render/denoise-net-count10-r91.json), then --harvest-count-test --round 91 (render/denoise-results-count10-r91.json). Each committed byte for byte before it is read; section 202 reads them. Gated by render/countDenoiser-selfcheck.mjs section 5.",
+        why: "The shipped denoiser runs in every frame of every chain; a real gain there is the largest the arc has left, and round 86's figure was one unregistered set of 24.",
+    },
+    {
         id: "fsr4-utq-chain-intel",
         blocker: "CLOSED",
         what: "CLOSED, H90 HOLDS (section 200): in the Intel's device chain U_TQ costs 1.230 and 1.221 x the chain with its history in the two counting runs (523.9 / 426.1 and 526.3 / 431.0 ms), under 1.25; the 1080's 1.106 and 1.106. U_TQ goes into the Intel's chain: UTH_BY_ADAPTER now names the Intel class too, and UT_NET_BY_ADAPTER / utNetFor give each class its net (U_TH the 1080's, U_TQ the Intel's), which denoise.html's chain reads. The margin is small; the quarter pack (42.5-44.2 ms of the 95-98 added) is where a later cut would look. One Intel run did not count (denoiseTiming's r27w at 4 of 6 sizes), so a third was made. Every report came zipped and was committed unread.",

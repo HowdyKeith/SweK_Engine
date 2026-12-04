@@ -8,12 +8,17 @@
 // in four arms -- S_U and S_A through the shipped denoiser (uniform, adaptive), D_U and D_A through D_S -- and C2's D_S on the adaptive
 // passes; each through the chain as it is and graded on Bt's image. H1: D_A against D_U. H2: D_A against S_U.
 "use strict";
-import { SPLITS_R11, SPLITS_COUNT_86, familyOf, makeScene, IMAGE, SPP_REF } from "./denoiseScenes.mjs";
-import { countImage, withCounts, COUNT_STRIDE, COUNT_DISKS } from "./countDenoiser.mjs";
+import { SPLITS_R11, SPLITS_COUNT_86, SPLITS_COUNT_91, familyOf, makeScene, IMAGE, SPP_REF, guideBuffers, inputChannels } from "./denoiseScenes.mjs";
+import { countImage, withCounts, dropCount, COUNT_STRIDE, COUNT_DISKS } from "./countDenoiser.mjs";
+import { withMask, MASK_STRIDE } from "./denoiseMask.mjs";
+import { fillEmitters, upscale } from "./denoiseUpscale.mjs";
+import { cameraPath } from "./denoiseTemporal.mjs";
+import { JITTER } from "./denoiseTemporalUpscale.mjs";
+import { exampleFrames } from "./learnedUpscaleTemporal.mjs";
 import { trainDenoiser, denoise, TRAIN_LONG, INIT } from "./denoiseNet.mjs";
 import { SHUFFLE_SEED, derangement, gradeDisplay } from "./learnedUpscaleStudy.mjs";
 import { cached } from "./denoiseCache.mjs";
-import { relMSE, verdict, effects } from "./denoiseStats.mjs";
+import { relMSE, verdict, effects, signFlipUpper } from "./denoiseStats.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample } from "./learnedUpscaleTemporal.mjs";
 import { sceneMotion } from "./movingScenes.mjs";
@@ -25,8 +30,14 @@ import { FRAMES } from "./denoiseTemporal.mjs";
 export const ROUND_COUNT_86 = Object.freeze({ round: 86, trainSplits: SPLITS_R11, splits: SPLITS_COUNT_86, image: IMAGE, sppRef: SPP_REF, seeds: Object.freeze([1, 2, 3]), train: TRAIN_LONG,
     head: "kernel", size: "large", testImage: 256, sppIn: 4, sppRefTest: 2048, test: "signflip", c1Min: 22, sampling: SAMPLING,
     net: "render/denoise-net-count-r86.json", results: "render/denoise-results-count-r86.json" });
-/** The round a count harvest runs: 86 is the only one. */
-export const countRound = (n) => (n === 86 ? ROUND_COUNT_86 : (() => { throw new Error(`countDenoiserStudy: no count round ${n} -- 86`); })());
+/**
+ * Section 201's round: D_10, round 86's training without the count channel, and a test of the shipped denoiser, D_S (round 86's, read) and
+ * D_10 through the same chain on 48 new still scenes; C1 at 44 of 48.
+ */
+export const ROUND_COUNT_91 = Object.freeze({ ...ROUND_COUNT_86, round: 91, withCount: false, splits: SPLITS_COUNT_91, c1Min: 44, dsNet: ROUND_COUNT_86.net,
+    net: "render/denoise-net-count10-r91.json", results: "render/denoise-results-count10-r91.json" });
+/** The round a count harvest runs: 86 or 91. */
+export const countRound = (n) => (n === 91 ? ROUND_COUNT_91 : n === 86 ? ROUND_COUNT_86 : (() => { throw new Error(`countDenoiserStudy: no count round ${n} -- 86 or 91`); })());
 
 /** A count image's cache key: everything it depends on. */
 export const countKey = (family, seed, { w, sppRef, harvest = false }) => `count-image-${family}-${seed}-${w}-${sppRef}-${harvest ? "harvest" : "gate"}`;
@@ -42,8 +53,10 @@ export function countImages(split, { harvest = false, w = IMAGE, sppRef = SPP_RE
         if ((i + 1) % 32 === 0) log(`rendered ${i + 1} of ${split.seeds.length} at ${((Date.now() - t0) / 1000).toFixed(0)} s`); return e; });
 }
 
-export function runCountTraining({ splits = SPLITS_R11, harvest = false, w = IMAGE, sppRef = SPP_REF, seeds = ROUND_COUNT_86.seeds, train = TRAIN_LONG, cache = null, log = () => {} } = {}) {
-    const t0 = Date.now(), tr = countImages(splits.train, { harvest, w, sppRef, cache, log, t0 }), va = countImages(splits.val, { harvest, w, sppRef, cache, log, t0 });
+export function runCountTraining({ splits = SPLITS_R11, harvest = false, w = IMAGE, sppRef = SPP_REF, seeds = ROUND_COUNT_86.seeds, train = TRAIN_LONG, withCount = true, cache = null, log = () => {} } = {}) {
+    // section 201 (round 91): withCount false trains D_10 on the same count images with the count channel dropped -- the shipped denoiser's shape
+    const t0 = Date.now(), tr0 = countImages(splits.train, { harvest, w, sppRef, cache, log, t0 }), va0 = countImages(splits.val, { harvest, w, sppRef, cache, log, t0 });
+    const strip = (e) => (withCount ? e : { ...e, x: dropCount(e.x) }), tr = tr0.map(strip), va = va0.map(strip);
     const trainIm = tr.map((e) => ({ x: e.x, ref: e.ref, w: e.w, h: e.h }));
     const fit = (ims, seed) => trainDenoiser(ims, { seed, ...train, init: INIT, head: ROUND_COUNT_86.head, size: ROUND_COUNT_86.size });
     const runs = seeds.map((seed) => { const r = fit(trainIm, seed), val = va.map((e) => gradeImage(r.net, e));
@@ -54,7 +67,7 @@ export function runCountTraining({ splits = SPLITS_R11, harvest = false, w = IMA
     log(`C2's D_S trained at ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     const uniformShare = tr.filter((e) => e.disks.length === 0).length;
     return { candidate: best.seed, runs: runs.map((r) => ({ seed: r.seed, valMean: r.valMean, val: r.val, losses: r.losses, net: r.net })), c2: { seed: best.seed, shuffle: SHUFFLE_SEED, net: c2.net, losses: c2.losses },
-             config: { w, sppRef, train, head: ROUND_COUNT_86.head, size: ROUND_COUNT_86.size, stride: COUNT_STRIDE, disks: COUNT_DISKS, sampling: SAMPLING, splits: { train: tr.length, val: va.length }, uniformImages: uniformShare },
+             config: { w, sppRef, train, head: ROUND_COUNT_86.head, size: ROUND_COUNT_86.size, stride: withCount ? COUNT_STRIDE : MASK_STRIDE, withCount, disks: COUNT_DISKS, sampling: SAMPLING, splits: { train: tr.length, val: va.length }, uniformImages: uniformShare },
              ms: Date.now() - t0 };
 }
 
@@ -85,4 +98,49 @@ export function runCountTest({ splits = SPLITS_COUNT_86, net, ds, dsC2, round = 
              secondary: { c2: effects(T.dA, T.c2), gains: { dAoverdU: gain(T.dA, T.dU), dAoversU: gain(T.dA, T.sU), sAoversU: gain(T.sA, T.sU), dUoversU: gain(T.dU, T.sU),
                                                             b1: { dAoverdU: gain(T.b1dA, T.b1dU), sAoversU: gain(T.b1sA, T.b1sU) } },
                           rejected: { ...rej, gains: { dAoverdU: gain(rej.dA, rej.dU), sAoversU: gain(rej.sA, rej.sU) } } } };
+}
+
+/**
+ * Section 201: frames already traced (exampleFrames' { input, cov, y, shift }, of still scene S) denoised again by `dn` -- its input prep(x10)
+ * from the same trace, guides and light-source mask -- then the emitter fill and EASU, as exampleFrames does. With the shipped denoiser and no
+ * prep this is exampleFrames' own frames bit for bit (the gate holds that).
+ */
+export function redenoiseFrames(S, frames, dn, { W, prep = null }) {
+    const w = W / 2, path = cameraPath(S);
+    return frames.map((fr, f) => {
+        const Sf = { ...S, eye: path.eyes[f] }, g = guideBuffers(Sf, w, w, JITTER[f]), x10 = withMask(inputChannels(fr.input, g.albedo, g.normal, w, w), fr.cov);
+        const den = denoise(dn, prep ? prep(x10) : x10, w, w).y;
+        return { input: fr.input, cov: fr.cov, y: upscale(fillEmitters(den, fr.cov, w, w), w, w, W, W, "easu"), shift: fr.shift };
+    });
+}
+/** A round 91 scene's cache key: the temporal sequence's, marked as round 91's arms. */
+export const denoiserTestKey = (family, seed, o) => temporalKey(family, seed, o) + "-count91";
+
+/**
+ * Section 201's test: each still scene traced once (exampleFrames through the shipped denoiser `net`), its traces denoised again by D_S (the
+ * count channel 1, a uniform frame) and by D_10, and by D_10's C2; each arm through the chain and graded on Bt's image. H1 D_S against the
+ * shipped, H2 D_10 against the shipped; D_S against D_10 paired, descriptive.
+ */
+export function runDenoiserTest({ splits = SPLITS_COUNT_91, net, ds, d10, d10C2, round = 91, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 44, cache = null, log = () => {} } = {}) {
+    if (!net || !ds || !d10 || !d10C2) throw new Error("countDenoiserStudy: the denoiser test needs the shipped denoiser, D_S, D_10 and D_10's C2");
+    if (ds.layers[0].Cin !== COUNT_STRIDE || d10.layers[0].Cin !== MASK_STRIDE || d10C2.layers[0].Cin !== MASK_STRIDE) throw new Error(`countDenoiserStudy: D_S takes ${COUNT_STRIDE} channels, D_10 and its C2 ${MASK_STRIDE}`);
+    const t0 = Date.now(), T = { s: [], ds: [], d10: [], c2: [], b1s: [], b1ds: [], b1d10: [], noisy: [], floor: [] }, prep11 = (x10) => withCounts(x10, new Int32Array(x10.length / MASK_STRIDE).fill(4), 4);
+    splits.T1.seeds.forEach((sd, i) => {
+        const fam = familyOf(splits.T1, i), o = { harvest, W, sppIn, sppRef, ref2: true };
+        const arms = cached(cache, denoiserTestKey(fam, sd, o), () => {
+            const S = makeScene(fam, sd), fS = exampleFrames(S, net, { W, sppIn }), s = temporalExample(fam, sd, net, { ...o, frames: fS }), refs = { ref: s.ref, ref2: s.ref2 };
+            const ex = (fr) => temporalExample(fam, sd, net, { ...o, frames: fr, refs });
+            return { s, ds: ex(redenoiseFrames(S, fS, ds, { W, prep: prep11 })), d10: ex(redenoiseFrames(S, fS, d10, { W })), c2: ex(redenoiseFrames(S, fS, d10C2, { W })) }; });
+        for (const k of ["s", "ds", "d10"]) { T[k].push(gradeDisplay(arms[k].bt, arms[k])); T["b1" + k].push(gradeDisplay(arms[k].b1, arms[k])); }
+        T.c2.push(gradeDisplay(arms.c2.bt, arms.c2)); T.noisy.push(gradeDisplay(arms.s.noisy, arms.s)); T.floor.push(relMSE(toD(arms.s.ref2), toD(arms.s.ref)));
+        log(`sequence ${i + 1} of ${splits.T1.seeds.length} at ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    });
+    const probe = new Float64Array(16 * 16 * MASK_STRIDE).map((_, j) => ((j * 2654435761) >>> 0) / 4294967296), q0 = denoise(d10, probe, 16, 16).y, q1 = denoise(d10, probe, 16, 16).y;
+    const determinism = q0.every((v, j) => Object.is(v, q1[j])), c2meanD = mean(effects(T.d10, T.c2)), g = (u, b) => 1 - mean(u) / mean(b);
+    const sets = { H1: { noisy: T.noisy, filter: T.s, net: [T.ds], floor: T.floor }, H2: { noisy: T.noisy, filter: T.s, net: [T.d10], floor: T.floor } };
+    const V = verdict({ sets, shuffled: null, c2Prior: { round, meanD: c2meanD, ok: c2meanD <= 0 }, determinism, seedsDistinct: new Set(splits.T1.seeds).size === splits.T1.seeds.length, test, c1Of: "candidate", c1Min });
+    const dP = effects(T.d10, T.ds);
+    return { verdict: V, tables: T, determinism, ms: Date.now() - t0,
+             secondary: { c2: effects(T.d10, T.c2), gains: { dsOverS: g(T.ds, T.s), d10OverS: g(T.d10, T.s), dsOverD10: g(T.ds, T.d10), b1: { dsOverS: g(T.b1ds, T.b1s), d10OverS: g(T.b1d10, T.b1s) } },
+                          paired: { meanD: mean(dP), dsLower: T.ds.filter((v, i) => v < T.d10[i]).length, pDsLower: signFlipUpper(dP), pD10Lower: signFlipUpper(effects(T.ds, T.d10)) } } };
 }

@@ -35,6 +35,15 @@ export function withCounts(x10, counts, budget = SAMPLING.budget) {
     return x;
 }
 
+/** Section 201 (round 91): a count image's input without its count -- the mask's ten channels, the shipped denoiser's shape (n x MASK_STRIDE). */
+export function dropCount(x11) {
+    const n = x11.length / COUNT_STRIDE;
+    if (!Number.isInteger(n)) throw new Error(`countDenoiser: dropCount takes a ${COUNT_STRIDE}-channel input -- got ${x11.length} values`);
+    const x = new Float64Array(n * MASK_STRIDE);
+    for (let p = 0; p < n; p++) for (let k = 0; k < MASK_STRIDE; k++) x[p * MASK_STRIDE + k] = x11[p * COUNT_STRIDE + k];
+    return x;
+}
+
 /** A scene's share map at w x h (1 inside its disks, 0 elsewhere) and the disks themselves, from the scene's own stream. */
 export function shareMap(seed, w, h) {
     const r = rng((((seed >>> 0) * 3266489917) + COUNT_SALT) >>> 0), k = Math.floor(r() * (COUNT_DISKS.max + 1)), disks = [], s = new Float64Array(w * h);

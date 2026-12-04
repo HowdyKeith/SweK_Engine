@@ -332,7 +332,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.net} exists -- a harvest's results are never overwritten`); process.exit(2); }
         const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
         const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.net);
-        const r = CS.runCountTraining({ splits: RD.trainSplits, harvest: true, w: RD.image, sppRef: RD.sppRef, seeds: RD.seeds, train: RD.train, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        const r = CS.runCountTraining({ splits: RD.trainSplits, harvest: true, w: RD.image, sppRef: RD.sppRef, seeds: RD.seeds, train: RD.train, withCount: RD.withCount !== false, cache, log: (m) => console.log("[denoiseStudy] " + m) });
         const out = { candidate: r.candidate, runs: r.runs.map((x) => ({ seed: x.seed, valMean: x.valMean, val: x.val, losses: x.losses, net: enc(x.net) })),
                       c2: { seed: r.c2.seed, shuffle: r.c2.shuffle, losses: r.c2.losses, net: enc(r.c2.net) }, config: r.config, ms: r.ms, commit: startCommit,
                       round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
@@ -347,8 +347,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
         const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
         const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
-        const out = CS.runCountTest({ splits: RD.splits, W: RD.testImage, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), ds: decodeNet(cand.net), dsC2: decodeNet(tr.c2.net),
+        // section 201 (round 91): D_10 and its C2 from the round's file, D_S from round 86's (RD.dsNet), the shipped denoiser beside them
+        const dsTr = RD.dsNet ? JSON.parse(fs.readFileSync(path.join(ENG, RD.dsNet), "utf8")) : null;
+        const out = RD.dsNet
+            ? CS.runDenoiserTest({ splits: RD.splits, W: RD.testImage, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), ds: decodeNet(dsTr.runs.find((x) => x.seed === dsTr.candidate).net), d10: decodeNet(cand.net), d10C2: decodeNet(tr.c2.net),
+                                   round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, cache, log: (m) => console.log("[denoiseStudy] " + m) })
+            : CS.runCountTest({ splits: RD.splits, W: RD.testImage, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), ds: decodeNet(cand.net), dsC2: decodeNet(tr.c2.net),
                                       round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        if (dsTr) out.dsTrained = { file: RD.dsNet, candidate: dsTr.candidate, commit: dsTr.commit };
         out.trained = { file: RD.net, candidate: tr.candidate, commit: tr.commit };
         out.round = RD.round;
         out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };

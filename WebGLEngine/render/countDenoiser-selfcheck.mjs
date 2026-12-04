@@ -174,6 +174,63 @@ console.log("\n4. SECTION 193: ROUND 86's VERDICT, RE-DERIVED FROM ITS COMMITTED
         /\*\*History-guided sampling closes\*\*/.test(sX) && /Nothing was\s+pre-registered on this/.test(sX) && /Keith's call/.test(sX) && /committed unread/.test(sX));
 }
 
+console.log("\n5. ROUND 91 (section 201): D_10, AND THE SHIPPED DENOISER, D_S AND D_10 THROUGH THE SAME CHAIN");
+{
+    // SABOTAGED, each restored byte-identical (against this gate and denoiseScenes-selfcheck): O1 dropCount keeping the count and losing the mask,
+    //   O2 the training not dropping the count, O3 re-denoising with unjittered guides, O6 H2 D_10 against D_S, O8 the paired d reversed, O9
+    //   round 91's C1 at 22, O12 the test's D_10 from D_S's file, O13 the config's stride always 11 -> 1 red each; O10 its seeds not reserved
+    //   -> 2 red. O4 the re-denoise without the emitter fill, O5 D_S handed a count of 3, O7 C2 on D_S's arm and O11 the test command ignoring
+    //   dsNet -> *** 0 RED at first *** (a fixture with no light in view; rows that checked only that D_S differs, read no verdict C2, and did
+    //   not pin the branch), then 1 each with the rows below.
+    const x11 = Float64Array.from({ length: 3 * 11 }, (_, i) => i + 0.25), x10 = CD.dropCount(x11);
+    let bad = null; try { CD.dropCount(new Float64Array(10)); } catch (e) { bad = e.message; }
+    ok("  dropCount: each pixel's first ten channels, the count gone -- withCounts' inverse; a length not a multiple of 11 refused",
+        x10.length === 30 && [0, 1, 2].every((pp) => same(x10.slice(pp * 10, pp * 10 + 10), x11.slice(pp * 11, pp * 11 + 10))) && same(CD.dropCount(CD.withCounts(x10, Int32Array.of(3, 4, 5))), x10) && /takes a 11-channel input/.test(bad || ""));
+    const t10 = CS.runCountTraining({ splits: mini, w: 32, sppRef: 8, seeds: [1, 2], train: { steps: 3, batch: 2, crop: 16 }, withCount: false }), ims = CS.countImages(mini.train, { w: 32, sppRef: 8 });
+    const r1 = N.trainDenoiser(ims.map((e) => ({ x: CD.dropCount(e.x), ref: e.ref, w: e.w, h: e.h })), { seed: 1, steps: 3, batch: 2, crop: 16, init: N.INIT, head: "kernel", size: "large" });
+    ok("!! D_10's training is D_S's on the same count images with the count dropped: ten channels in (the shipped denoiser's shape), deterministic by seed, C2 ten-channel too, the config saying so",
+        t10.runs[0].net.layers.every((L, i) => same(L.W, r1.net.layers[i].W)) && t10.runs.every((x) => x.net.layers[0].Cin === 10) && t10.c2.net.layers[0].Cin === 10 &&
+        t10.config.stride === 10 && t10.config.withCount === false && tr.config.withCount === true && tr.config.stride === 11 && net.layers.map((L) => `${L.Cin}-${L.Cout}`).join() === t10.runs[0].net.layers.map((L) => `${L.Cin}-${L.Cout}`).join());
+    // re-denoising: the shipped denoiser on exampleFrames' own traces gives exampleFrames' frames bit for bit
+    // sabotage O4 (the re-denoise without its emitter fill) went 0 red on C 990967, which has no light source in view at 16 px: R 990950 has one
+    const S = D.makeScene("R", 990950), fS = T.exampleFrames(S, net, { W: 16, sppIn: 2 }), again = CS.redenoiseFrames(S, fS, net, { W: 16 });
+    ok("!! redenoiseFrames with the shipped denoiser and no prep is exampleFrames' frames bit for bit -- the same traces, guides, mask, fill and EASU -- so an arm differs from the shipped arm only by its denoiser (on a scene with a light source in view)",
+        again.every((f, k) => same(f.y, fS[k].y) && f.input === fS[k].input && f.cov === fS[k].cov && same(f.shift, fS[k].shift)) && again.length === fS.length && fS.some((f) => f.cov.some((v) => v > 0)));
+    const ds = tr.runs[0].net, d10 = t10.runs[0].net, prep11 = (q) => CD.withCounts(q, new Int32Array(q.length / 10).fill(4), 4), viaDs = CS.redenoiseFrames(S, fS, ds, { W: 16, prep: prep11 });
+    ok("  ...and through D_S the input carries the count channel at 1 (a uniform frame), the image differs from the shipped one's", !same(viaDs[7].y, fS[7].y) && viaDs[7].input === fS[7].input);
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C"]), seeds: Object.freeze([990966, 990967]) }) }), o = { W: 16, sppIn: 2, sppRef: 8 };
+    const res = CS.runDenoiserTest({ splits: miniT, net, ds, d10, d10C2: t10.c2.net, ...o, c1Min: 0 }), LTS = await imp("render/learnedUpscaleTemporalStudy.mjs");
+    const U = T.makeUpscalerT(5, "half"), base = LTS.runTemporalTest({ splits: miniT, net, U, Uc2: U, ...o, sppRef: 8, c1Min: 0 }), Tb = res.tables, H = res.verdict.hypotheses;
+    ok("!! *** the shipped arm is the standard temporal test's Bt bit for bit (runTemporalTest on the same scenes), and its noisy input and floor ***",
+        same(Tb.s, base.tables.bt) && same(Tb.b1s, base.tables.b1) && same(Tb.noisy, base.tables.noisy) && same(Tb.floor, base.tables.floor));
+    const mean = (x) => x.reduce((a, v) => a + v, 0) / x.length, g = (u, v) => 1 - mean(u) / mean(v), { signFlipUpper } = await imp("render/denoiseStats.mjs");
+    // sabotage O5 (D_S handed a count of 3, its channel 0.75) went 0 red: D_S's first grade rebuilt here with the count at 4, written out
+    const { gradeDisplay } = await imp("render/learnedUpscaleStudy.mjs"), S0 = D.makeScene("R", 990966), f0 = T.exampleFrames(S0, net, { W: 16, sppIn: 2 }), e0 = T.temporalExample("R", 990966, net, { ...o, ref2: true, frames: f0 });
+    const by4 = (q) => { const n = q.length / 10, x = new Float64Array(n * 11); for (let pp = 0; pp < n; pp++) { for (let k = 0; k < 10; k++) x[pp * 11 + k] = q[pp * 10 + k]; x[pp * 11 + 10] = 1; } return x; };
+    const eDs = T.temporalExample("R", 990966, net, { ...o, ref2: true, frames: CS.redenoiseFrames(S0, f0, ds, { W: 16, prep: by4 }), refs: { ref: e0.ref, ref2: e0.ref2 } });
+    ok("!! the D_S arm is D_S on its traces with the count channel at 1 everywhere (a uniform 4 of 4): its first grade rebuilt here with that channel written out", Tb.ds[0] === gradeDisplay(eDs.bt, eDs), `${Tb.ds[0]} against ${gradeDisplay(eDs.bt, eDs)}`);
+    // sabotage O7 (C2 on D_S's arm) went 0 red: the verdict's own C2 figure is now read
+    ok("!! H1 is D_S against the shipped, H2 D_10 against the shipped, C2 D_10's shuffled net against D_10 (the verdict's own C2 mean d too); the paired D_S against D_10 and the gains re-derive; the arms differ",
+        res.verdict.controls.C2.meanD === mean(effects(Tb.d10, Tb.c2)) && res.verdict.controls.C2.citedFrom === 91 &&
+        same(H.H1.d, effects(Tb.s, Tb.ds)) && same(H.H2.d, effects(Tb.s, Tb.d10)) && same(res.secondary.c2, effects(Tb.d10, Tb.c2)) && res.secondary.gains.dsOverS === g(Tb.ds, Tb.s) && res.secondary.gains.d10OverS === g(Tb.d10, Tb.s) &&
+        res.secondary.paired.meanD === mean(effects(Tb.d10, Tb.ds)) && res.secondary.paired.dsLower === Tb.ds.filter((v, i) => v < Tb.d10[i]).length && res.secondary.paired.pDsLower === signFlipUpper(effects(Tb.d10, Tb.ds)) &&
+        !same(Tb.ds, Tb.s) && !same(Tb.d10, Tb.s) && !same(Tb.c2, Tb.d10) && res.determinism === true);
+    let wrong = null; try { CS.runDenoiserTest({ splits: miniT, net, ds: d10, d10, d10C2: d10, ...o }); } catch (e) { wrong = e.message; }
+    ok("  a D_S that is not eleven-channel, or a D_10 that is not ten, is refused", /D_S takes 11 channels, D_10 and its C2 10/.test(wrong || ""));
+    const R = CS.ROUND_COUNT_91, Sp = D.SPLITS_COUNT_91, prior = new Set([...D.SPLITS_COUNT_86.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds]);
+    let r85 = null; try { CS.countRound(85); } catch (e) { r85 = e.message; }
+    ok("!! ROUND_COUNT_91: round 86's training (scenes, schedule, seeds, the large kernel head) without the count, D_S read from round 86's file, 48 new still scenes (99000-99023 R, 100000-100023 C), C1 at 44 of 48, its own two files; countRound 91",
+        R.round === 91 && R.withCount === false && R.dsNet === "render/denoise-net-count-r86.json" && R.c1Min === 44 && R.splits === Sp && R.trainSplits === D.SPLITS_R11 && R.train === CS.ROUND_COUNT_86.train &&
+        R.head === "kernel" && R.size === "large" && R.testImage === 256 && R.sppRefTest === 2048 && R.net === "render/denoise-net-count10-r91.json" && R.results === "render/denoise-results-count10-r91.json" &&
+        CS.countRound(91) === R && /86 or 91/.test(r85 || "") && Sp.T1.seeds.length === 48 && Sp.T1.seeds.slice(0, 24).every((x, i) => x === 99000 + i && Sp.T1.families[i] === "R") &&
+        Sp.T1.seeds.slice(24).every((x, i) => x === 100000 + i && Sp.T1.families[24 + i] === "C") && Sp.T1.seeds.every((x) => D.isDatasetSeed(x) && !prior.has(x)));
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), br = (flag) => { const b0 = cli.indexOf(`} else if (args.includes("${flag}")) {`); return b0 >= 0 ? cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "") : ""; };
+    ok("  the commands: the training passes the round's withCount; the test, for a round naming dsNet, runs runDenoiserTest with D_S's candidate from that file and D_10 and its C2 from the round's, and records where D_S came from",
+        // sabotage O11 (the branch condition made false) went 0 red: the condition is pinned
+        /withCount: RD\.withCount !== false,/.test(br("--harvest-count-train")) && /const out = RD\.dsNet\s*\n\s*\? CS\.runDenoiserTest\(\{ splits: RD\.splits,/.test(br("--harvest-count-test")) &&
+        /ds: decodeNet\(dsTr\.runs\.find\(\(x\) => x\.seed === dsTr\.candidate\)\.net\), d10: decodeNet\(cand\.net\), d10C2: decodeNet\(tr\.c2\.net\),/.test(br("--harvest-count-test")) && /out\.dsTrained = \{ file: RD\.dsNet,/.test(br("--harvest-count-test")));
+}
+
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
     "\nnot closed here: whether a denoiser told the counts makes history-guided sampling pay. That is round 86's harvest, section 193's.");
 process.exit(fails ? 1 : 0);
