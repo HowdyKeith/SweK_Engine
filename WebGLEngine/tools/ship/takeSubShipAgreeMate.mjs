@@ -17,6 +17,10 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED -- agree-hold less plain +0.006, z 0.16 (the hider 2.25, the co3 sub -0.33,
 //   the trained sub -0.83, the screen raider -1.00, the wary sub 0.37). On 128 seeds a sub, if that holds, about z 0.3. The hider's lead is the one to watch.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipAgreeMate-selfcheck.mjs.
+// READ (tools/ship/takeSubShipAgreeMate.reading.json): NOT CREDITED. Agree-hold less plain +0.027, z 1.56 (the hider 0.71, the co3 sub 1.18, the trained sub
+//   0.78, the screen raider -0.58, the wary sub 0.71); the sub sunk 465 against 447, the lead lost 6 against 5, of 640. Larger than the forecast (z 0.16) and the
+//   right way on four subs of five, short of 2; the hider's forecast lead (z 2.25) did not hold (0.71). The hard ship's mate keeps the plain helm; the game does
+//   not offer this one.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

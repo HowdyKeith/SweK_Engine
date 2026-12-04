@@ -288,3 +288,9 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   sub alone z 2.02); sunk 429 against 418 of 640. The AI's mate stays plain. Offered in the game as YOUR mate's experimental helm (sub-vs-ship3d.html mateHelm).
   THE TRAINED-SUB LEAD, ASKED AGAIN (tools/ship/takeSubShipFaintMate2.mjs, 256 fresh seeds): NOT CREDITED, 0.000 z 0.00, sunk 233 against 232. Gone entirely --
   the second part-of-a-reading lead this round not to replicate (the fire-hide sub's hard stand-in was the first). Closed for the AI.
+  THE FAINT HOLD RETIRED as a candidate (2026-12-04): still offered to YOUR mate in the game, labelled "experimental, not credited".
+  HOLD UNTIL TWO LOOKS AGREE (2026-12-04; brain/shipHelmReact.mjs `agree`, 10 degrees): instead of loudness, a boat is chased only when the look before heard one
+  on the same true bearing, within 10 degrees -- a boat heard once, or on a jumping bearing, is not. Same pattern as the faint hold on 2301-2316 (21 of 32 changed;
+  MEASURED_AGREE_FIGHT). REGISTERED (tools/ship/takeSubShipAgreeMate.mjs, five subs, seeds 2221001-2221128; forecast z 0.16): NOT CREDITED, +0.027 z 1.56, sunk
+  465 against 447 of 640, the right way on four subs of five, none near 2. Both gates on what the mate hears -- how loud, how steady -- come out a little ahead
+  and not creditably. The station's value to the hard ship looks small however the mate decides to leave it.
