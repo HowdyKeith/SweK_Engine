@@ -20,7 +20,7 @@
 // NOT HERE: the 80 trainings (the command runs them; tools/ship/flyEscape-selfcheck.mjs never does). Pure but for what trainOne costs.
 "use strict";
 import { trainDockES, FlightPolicy } from "../../brain/rl/dockPolicy.js";
-import { EscapeEnv, OBS_DIM, ACT_DIM, RULES } from "../../brain/rl/escapeEnv.mjs";
+import { EscapeEnv, OBS_DIM as PLAIN_OBS_DIM, SIDED_OBS_DIM, ACT_DIM, RULES } from "../../brain/rl/escapeEnv.mjs";
 import * as P from "../../brain/rl/paintCircuitPolicy.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
@@ -36,7 +36,11 @@ const RECIPE = Object.freeze({ maxSteps: 160, iters: 150, pop: 96, sigma: 0.14, 
 // time is the first of them.
 if (cfg.seeds !== undefined && !(Array.isArray(cfg.seeds) && cfg.seeds.length >= 2 && cfg.seeds.every((s) => Number.isInteger(s) && s > 0) && new Set(cfg.seeds).size === cfg.seeds.length)) throw new Error("flyEscape.makeEscapeRound: cfg.seeds is a list of distinct whole numbers above 0, at least two");
 const SEEDS = Object.freeze(cfg.seeds === undefined ? Array.from({ length: 16 }, (_, k) => k + 1) : [...cfg.seeds]), FIRST = SEEDS[0];
-const MEMORY = cfg.memory === true;   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
+const MEMORY = cfg.memory === true;
+// 2026-12-04 -- A ROUND MAY SEE WITH SIDES (cfg.sides: true; escape round 15, brain/FLY_ESCAPE_SIDES_WIP.md): every scene it builds is brain/rl/escapeEnv.mjs's with the sided view, 17 numbers. Without it
+// nothing changes.
+if (cfg.sides !== undefined && cfg.sides !== true) throw new Error("flyEscape.makeEscapeRound: cfg.sides is true or left out");
+const SIDES = cfg.sides === true, OBS_DIM = SIDES ? SIDED_OBS_DIM : PLAIN_OBS_DIM, SCENE = SIDES ? Object.freeze({ sides: true }) : Object.freeze({});   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
 // 2026-11-16 -- A ROUND MAY BRING ITS OWN ARMS (cfg.arms: { NAME: { weights, under, circuit(s) -> { units, edges }, make(s) -> ({ obsDim, actDim, seed }) -> policy } }; `under` is how many weights its
 // output reads, so the reflex start can zero them and the bias). Then cfg.lead is the arm T0 and the recheck are of (the first unless given), cfg.versus the arms T1 and T2 set it against, and
 // cfg.words may give T1's and T2's words. Without cfg.arms nothing changes: the five arms below, FLY the lead, against SHUF and PLAIN.
@@ -85,7 +89,7 @@ function policyOf(arm, s) {
 }
 /** See the header. `act` is act(obs, env) -> [number]; a policy is given as (o) => policy.act(o). */
 function auditScore(act, seeds = AUDIT, maxSteps = RECIPE.maxSteps) {
-    const env = new EscapeEnv({ maxSteps }); let sum = 0, alive = 0, fed = 0, strikes = 0, caught = 0, passes = 0, fledPass = 0;
+    const env = new EscapeEnv({ maxSteps, ...SCENE }); let sum = 0, alive = 0, fed = 0, strikes = 0, caught = 0, passes = 0, fledPass = 0;
     for (const seed of seeds) {
         let o = env.reset(seed), done = false, ret = 0; while (!done) { const r = env.step(act(o, env)); ret += r.reward; o = r.obs; done = r.done; }
         sum += ret; fed += env.fed / maxSteps; if (!env.caught) alive++;
@@ -97,7 +101,7 @@ function auditScore(act, seeds = AUDIT, maxSteps = RECIPE.maxSteps) {
 function trainOne(arm, s, recipe = RECIPE, audit = AUDIT) {
     if (!Number.isInteger(s) || s < 1) throw new Error(`flyEscape.trainOne: a draw is a whole number from 1 (got ${s})`);
     const fly = policyOf(arm, s), circuit = !CUSTOM && arm === "MLP" ? null : circuitOf(arm, s);
-    const res = trainDockES({ envFactory: (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...o }), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
+    const res = trainDockES({ envFactory: (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...SCENE, ...o }), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
         ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) });
     fly.setParams(res.params);
     const a = auditScore((o) => fly.act(o), audit, recipe.maxSteps);
@@ -187,7 +191,7 @@ function readingLines(R) {
     for (const [name, t] of [[`T1 (${LEAD} against ${VERSUS[0]})`, R.T1], [`T2 (${LEAD} against ${VERSUS[1]})`, R.T2]]) if (t) out.push("", `${name}: the fly's ranks sum to ${t.sumA} (the middle is ${t.n * (t.n + t.m + 1) / 2}), ties ${t.ties}; exact two-sided p ${t.p.toExponential(3)}`, `  ${t.word}`);
     return out;
 }
-return Object.freeze({ LEAD, VERSUS, MEMORY, START, REPORT, RECIPE, SEEDS, ARMS, MLP_HIDDEN, PLAIN_UNITS, WEIGHTS, AUDIT, ALPHA, RESULTS, FLOORS, WORDS, circuitOf, policyOf, auditScore, trainOne, floors, parseArgs, checkRecords, reading, readingLines });
+return Object.freeze({ LEAD, VERSUS, MEMORY, SIDES, OBS_DIM, START, REPORT, RECIPE, SEEDS, ARMS, MLP_HIDDEN, PLAIN_UNITS, WEIGHTS, AUDIT, ALPHA, RESULTS, FLOORS, WORDS, circuitOf, policyOf, auditScore, trainOne, floors, parseArgs, checkRecords, reading, readingLines });
 }
 
 /** Round 1 (brain/FLY_ESCAPE_WIP.md): a random start, and the trainer told which episodes LIVED. */
