@@ -279,7 +279,7 @@ cannot be told from a shuffle of it (p 0.78).** Most of the trainer's gain was i
   on draws 301 to 332, memory CANNOT BE TOLD APART from none for the fish's circuit (17 above, 15 below, p 0.86; round 4's lean
   was chance), and with memory the fish's circuit escapes BETTER than the fly's (ranks 1329 of a middle 1040, p 6.3e-5). Mostly
   the fly's failed trainings (11 of 32 below 0.72, the fish's none), not wholly (5 of the fly's 32 above the fish's median).
-**OPEN, not registered:** why the fly's circuit with memory fails a third of its trainings (escape round 12); real left and right eyes and receptive fields (that
+**REGISTERED 2026-12-04 (escape round 13, `brain/FLY_ESCAPE_MEMORY_STEP_WIP.md`):** why the fly's circuit with memory fails a third of its trainings -- a smaller step (S1, S2) and 300 iterations (L1) on draws 401 to 448. **OPEN, not registered:** real left and right eyes and receptive fields (that
 chat's `brain/FLY_RETINOTOPY_RF_WIP.md`); the published Giant Fiber model as a hand-written fly beside the reflex.
 
 Keith, 2026-11-16, after round 5: "Do we need to integrate more fly cells? ... What else could the fly do? 2 flies? We can check
