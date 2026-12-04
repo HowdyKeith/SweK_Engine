@@ -10,10 +10,14 @@
 //   2  THE TRAINING             a job is round 12's training of the fly's circuit with memory with the way's recipe, tagged; the smaller step changes it; a longer training is the same walk, longer
 //   3  THE RECORDS              made here, scores planted: S1, S2 and L1 each better, worse and not told; S2 and L1 McNemar's over the draws where one fails; the broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   5  THE VERDICT              the results file as committed unread at c819d4995: the checks, the reading to the line, S1, S2 and L1, the described failures, re-scores, the note
 // SABOTAGE LOG (2026-12-04) -- byte-safe runner, this gate alone, rows red: T1 the draws round 12's 5 | T2 SMALL with lr halved only 1 | T3 LONG 299 iterations 2 | T4 the round without
 //   memory 2 | T5 S1's pairs reversed 3 | T6 S2 over every draw 4 | T7 L1 against SMALL 2 | T8 S2 at alpha 0.05 1 | T9 the failure mark 0.70 1 | T10 LONG's walk unchecked 1 | T11 the recipe
 //   unchecked 1 | T12 the recheck's way unchecked 1 | T13 the untrained fly unchecked 1 | T14 the command rechecks BASE 1 | T15 the command leaves LONG out 1 | T16 a round draw trained before
 //   the verdict 2 | T17 an expectation moved 1 | T18 every history to BASE's last iteration 2. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-04, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading 23 above 1 | V3 the failure mark
+//   0.70 5 | V4 S1's pairs reversed 5 | V5 L1 against SMALL 4 | V6 L1 at alpha 0.05 3 | V7 the note names another commit 1 | V8 the note's walk 0 to 125 1 | V9 the note's S2 FEWER came 1 |
+//   V10 the re-scores with the fish's circuit 1 | V11 a training after the marker 1 | V12 the note drops what it means 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,6 +35,8 @@ import * as V9 from "./flyEscapeHabituate.mjs";
 import * as V10 from "./flyEscapeCoact.mjs";
 import * as V11 from "./flyEscapeFibreOnly.mjs";
 import { signTest } from "./voxelHome.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -147,5 +153,39 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_MEMORY_STEP_WIP.md section 7): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at c819d4995 before it was read, and is read here from the file; three flies re-scored, a minute)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines);
+    const trained = lines.filter((r) => r.kind !== "floors" && r.kind !== "recheck"), rec = (w, s) => trained.find((r) => r.way === w && r.s === s), near = (a, b, e = 5e-5) => Math.abs(a - b) < e;
+    ok("!! the results file is the one the run wrote: 146 records, sha256 843952c879b5c2fd... (one start, 120.3 minutes, no restart)", lines.length === 146 && createHash("sha256").update(bytes).digest("hex") === "843952c879b5c2fd731f24c6db1a95e391a794a2b7535b631e89f54890ea509a");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "way     n   mean    median  sd      least   most    below the reflex  below 0.72  battery at iteration 0 (all, failed, passed)",
+        "BASE   48  0.7199  0.7402  0.0487  0.5643  0.7654   7                11          0.6214, 0.5969, 0.6287",
+        "SMALL  48  0.7359  0.7367  0.0144  0.7056  0.7839   0                 7          0.6503, 0.6588, 0.6489",
+        "LONG   48  0.7487  0.7564  0.0383  0.5942  0.7870   4                 4          0.6214, 0.5942, 0.6239",
+        "S1 (SMALL against BASE, the same draw): 22 above, 26 below, 0 equal; exact two-sided p 6.655e-1",
+        "  A SMALLER STEP CANNOT BE TOLD APART FROM ROUND 3'S FOR THE FLY'S CIRCUIT WITH MEMORY",
+        "S2 (failures, SMALL against BASE): SMALL fails 7, BASE 11; of 18 draws where one fails, SMALL passes on 11 and BASE on 7; exact two-sided p 4.807e-1",
+        "  A SMALLER STEP'S FAILURES CANNOT BE TOLD APART FROM ROUND 3'S",
+        "L1 (failures, LONG against BASE): LONG fails 4, BASE 11; of 7 draws where one fails, LONG passes on 7 and BASE on 0; exact two-sided p 1.563e-2",
+        "  300 ITERATIONS' FAILURES CANNOT BE TOLD APART FROM 150'S",
+        "described: BASE fails draws 401, 404, 405, 409, 410, 419, 423, 434, 437, 442, 443; SMALL passes 11 of them (401, 404, 405, 409, 410, 419, 423, 434, 437, 442, 443) and fails 7 BASE passes (406, 407, 411, 415, 417, 429, 445); LONG passes 7 of them (401, 405, 409, 419, 423, 434, 437) and fails 0 BASE passes (none)"]));
+    ok("!! *** S1 AND S2: A SMALLER STEP CANNOT BE TOLD APART (22 above, 26 below, p 0.67; fails 7 against 11, 11 to 7, p 0.48) *** -- L1: CANNOT BE TOLD AT p 0.0156 (LONG fails 4 against 11, 7 to 0: the most 7 can say, short of 0.01)",
+        R.S1.word === C.WORDS.S1[2] && R.S1.above === 22 && R.S1.below === 26 && near(R.S1.p, 0.6655, 1e-4) && R.S2.word === C.WORDS.S2[2] && R.S2.above === 11 && R.S2.below === 7 && near(R.S2.p, 0.4807, 1e-4) &&
+        R.L1.word === C.WORDS.L1[2] && R.L1.above === 7 && R.L1.below === 0 && near(R.L1.p, 0.015625, 1e-9) && signTest([1, 1, 1, 1, 1, 1, 1, 1], 0).p <= C.ALPHA);
+    const fs7 = trained.filter((r) => r.way === "SMALL" && r.score < C.FAIL_BELOW).map((r) => r.score), deep = (w) => trained.filter((r) => r.way === w && r.score < C.FLOORS.reflex).length;
+    ok("!! DESCRIBED: SMALL passes all 11 of BASE's failures and fails 7 others, every one between 0.705 and 0.72; none of SMALL's below the reflex, 7 of BASE's, 4 of LONG's",
+        fs7.length === 7 && fs7.every((x) => x > 0.705 && x < 0.72) && deep("SMALL") === 0 && deep("BASE") === 7 && deep("LONG") === 4 && C.DRAWS.filter((s) => rec("BASE", s).score < C.FAIL_BELOW).every((s) => rec("SMALL", s).score >= C.FAIL_BELOW));
+    const again = (w, s) => { const r = rec(w, s), p = C.ROUND.policyOf("FLY", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    const least = (w) => trained.filter((r) => r.way === w).reduce((a, r) => (r.score < a.score ? r : a));
+    ok("!! RE-SCORED AFTER THE READING: BASE's least, SMALL's least and LONG draw 401 give their scores again from their weights to the bit",
+        again("BASE", least("BASE").s) === least("BASE").score && again("SMALL", least("SMALL").s) === least("SMALL").score && again("LONG", 401) === rec("LONG", 401).score);
+    const note = src("brain/FLY_ESCAPE_MEMORY_STEP_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the three words, the commit the file was read at, the iterations the walk was checked at, the expectations against what came, and what it means",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.S1.word}\``) && res.includes(`\`${R.S2.word}\``) && res.includes(`\`${R.L1.word}\``) && /c819d4995/.test(res) && /\(0, 50 and 100/.test(res) &&
+        /S2 FEWER \(40\): \*\*did not come\*\*/.test(res) && /L1 FEWER \(45\): \*\*did not come\*\*/.test(res) && /BASE fails 10 to 22 \(80\): \*\*came\*\*/.test(res) && /\(85\): \*\*came\*\*/.test(res) && /\*\*What it means\.\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeMemoryStep-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores three flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeMemoryStep-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

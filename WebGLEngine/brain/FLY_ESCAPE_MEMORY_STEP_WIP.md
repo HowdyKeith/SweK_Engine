@@ -65,3 +65,46 @@ the guess, not tested here). Of these circuits in this model and this trainer; n
 four at a time), about 2.7 hours on four cores. `node tools/ship/takeFlyEscapeMemoryStep.mjs run [--jobs N]` ->
 `brain/flyEscapeMemoryStepRound.jsonl`, committed byte for byte before `... read`. The verdict will be section 7, "The
 result".
+
+## 7. The result (the results file committed unread at c819d4995, sha256 843952c8...; then read once)
+146 records: the floors, 144 trainings and the recheck. The run took 120.3 minutes on four cores. **The checks hold.** One
+difference from section 3 is stated here: the code checks LONG's walk against BASE's at the iterations both histories hold
+(0, 50 and 100, since a history is kept every iters/6 iterations: every 25 at 150, every 50 at 300), not at 0 to 125.
+
+| way   | n  | mean   | median | sd     | least  | most   | below the reflex | below 0.72 | battery at iteration 0 (all, failed, passed) |
+|-------|----|--------|--------|--------|--------|--------|------------------|------------|----------------------------------------------|
+| BASE  | 48 | 0.7199 | 0.7402 | 0.0487 | 0.5643 | 0.7654 | 7                | 11         | 0.6214, 0.5969, 0.6287                       |
+| SMALL | 48 | 0.7359 | 0.7367 | 0.0144 | 0.7056 | 0.7839 | 0                | 7          | 0.6503, 0.6588, 0.6489                       |
+| LONG  | 48 | 0.7487 | 0.7564 | 0.0383 | 0.5942 | 0.7870 | 4                | 4          | 0.6214, 0.5942, 0.6239                       |
+
+* **S1: CANNOT BE TOLD.** SMALL is above BASE on 22 draws and below on 26 (p 0.666). `A SMALLER STEP CANNOT BE TOLD APART
+  FROM ROUND 3'S FOR THE FLY'S CIRCUIT WITH MEMORY`.
+* **S2: CANNOT BE TOLD.** SMALL fails 7 and BASE 11. Of the 18 draws where exactly one fails, SMALL passes 11 and BASE 7
+  (p 0.481). `A SMALLER STEP'S FAILURES CANNOT BE TOLD APART FROM ROUND 3'S`.
+* **L1: CANNOT BE TOLD, at p 0.0156.** LONG fails 4 and BASE 11. All 7 discordant draws go LONG's way: LONG rescues 7 of
+  BASE's 11 failures (401, 405, 409, 419, 423, 434, 437) and fails none that BASE passes. Seven of seven is the most this
+  round could see, and it is not enough at alpha 0.01: a two-sided exact test needs 8 of 8 (p 0.0078).
+  `300 ITERATIONS' FAILURES CANNOT BE TOLD APART FROM 150'S`.
+* **Described.** SMALL passes all 11 of BASE's failures. It fails 7 other draws (406, 407, 411, 415, 417, 429, 445) that BASE
+  passes, all of them only just below the mark (0.706 to 0.720). None of SMALL's trainings is below the reflex; 7 of
+  BASE's are. SMALL's sd is 0.0144, against BASE's 0.0487. **The smaller step removes the deep failures but not the shallow
+  ones.** BASE's failures run from 0.564 to 0.705; SMALL's lie in a band just under 0.72, and its best is no higher than
+  BASE's. The failure count, which is what was tested, cannot tell this apart. It is a description of 48 draws, not a
+  result. LONG's 4 remaining failures (0.594 to 0.646) are all at or below the reflex: walks that never climbed. **BASE's
+  failed trainings again start lower** after the first step (0.597 against 0.629), as in round 12.
+
+**Expectations against what came:**
+* BASE fails 10 to 22 (80): **came** (11).
+* S2 FEWER (40): **did not come**.
+* S1 BETTER (45): **did not come**.
+* S1 WORSE (5): **did not come**.
+* L1 FEWER (45): **did not come**, by the narrowest margin a 7-draw split allows.
+* SMALL's iteration-0 return nearer the reflex's on the mean (85): **came** (0.6503 against BASE's 0.6214; the reflex is
+  0.6465).
+
+**What it means.** At what 48 draws tell, neither cure is a result. Halving the step does not make the fly's circuit with
+memory train better or fail less often. Doubling the length rescued 7 of 11 failures and broke none, but that falls short
+of a result at this round's alpha. The described pattern fits section 1's guess: the large first step throws some walks
+into a bad place, and the small step does not. But the small step pays for that with a lower ceiling, so the failure
+count does not move. A round that wants L1 told needs more draws (or a registered one-sided test). A round that wants the
+deep failures counted needs "below the reflex" as its registered measure, not 0.72. Neither is registered here.
