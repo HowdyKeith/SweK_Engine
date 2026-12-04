@@ -1,0 +1,12 @@
+
+=== 2026-12-04T00:50:24.382Z node tools/ship/headToHead67Cmd.mjs search --workers 12
+[h67 search] 8 searches to run, 0 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h67\WebGLEngine\brain\rig-results\head-to-head67-search.jsonl, 12 workers
+[h67 search] G30 seed 26014: start 0.7316; 900: train 0.7923 held 0.7410 acc 73; 1200: train 0.7948 held 0.7473 acc 84; 1500: train 0.7954 held 0.7373 acc 94; 1800: train 0.7962 held 0.7446 acc 102; lost-flights 3009 (29079 s)
+[h67 search] G30 seed 26013: start 0.7316; 900: train 0.7926 held 0.7446 acc 86; 1200: train 0.7929 held 0.7421 acc 101; 1500: train 0.7932 held 0.7455 acc 107; 1800: train 0.7936 held 0.7459 acc 122; lost-flights 2596 (29210 s)
+[h67 search] G30 seed 26012: start 0.7316; 900: train 0.7854 held 0.7512 acc 82; 1200: train 0.7900 held 0.7493 acc 108; 1500: train 0.7913 held 0.7497 acc 129; 1800: train 0.7934 held 0.7499 acc 147; lost-flights 2236 (29215 s)
+[h67 search] G30 seed 26011: start 0.7316; 900: train 0.7632 held 0.7280 acc 44; 1200: train 0.7648 held 0.7283 acc 51; 1500: train 0.7651 held 0.7287 acc 59; 1800: train 0.7653 held 0.7299 acc 66; lost-flights 2363 (29376 s)
+[h67 search] F03 seed 26014: start 0.7316; 900: train 0.7551 held 0.7306 acc 202; 1200: train 0.7583 held 0.7333 acc 262; 1500: train 0.7596 held 0.7342 acc 310; 1800: train 0.7604 held 0.7348 acc 362; lost-flights 0 (29524 s)
+[h67 search] F03 seed 26013: start 0.7316; 900: train 0.7523 held 0.7312 acc 241; 1200: train 0.7570 held 0.7352 acc 330; 1500: train 0.7636 held 0.7404 acc 397; 1800: train 0.7643 held 0.7395 acc 438; lost-flights 0 (29565 s)
+[h67 search] F03 seed 26012: start 0.7316; 900: train 0.7582 held 0.7360 acc 277; 1200: train 0.7611 held 0.7329 acc 361; 1500: train 0.7652 held 0.7354 acc 429; 1800: train 0.7716 held 0.7359 acc 505; lost-flights 0 (29587 s)
+[h67 search] F03 seed 26011: start 0.7316; 900: train 0.7580 held 0.7359 acc 281; 1200: train 0.7590 held 0.7359 acc 338; 1500: train 0.7627 held 0.7351 acc 426; 1800: train 0.7740 held 0.7416 acc 514; lost-flights 0 (30326 s)
+[h67 search] done
