@@ -35,6 +35,11 @@ import { miniWorld } from "../../render/voxelDevice.mjs";
 import { homePlan, SITE, ORIGIN, BLOCKS } from "./buildEnv.mjs";
 
 export const OBS_DIM = 13, ACT_DIM = 1, MAX_STEPS = 160;
+// 2026-12-04 (escape round 15, brain/FLY_ESCAPE_SIDES_WIP.md) -- THE SIDED VIEW, an option off by default (`sides: true`): the fly has a FACING, the way it last walked (at the start, the way from the middle of
+// its room to its food), and the observation gains four numbers, 13 to 16: the size and the looming rate seen by the LEFT eye, then by the RIGHT -- obs[1] and obs[2] when the mover is on that side, 0
+// otherwise. Left is up x forward with y up: (dx, dz) . (fz, -fx) > 0; a product of 0 (dead ahead or behind) is both. They are copies, so the scene draws nothing new, and the first 13 numbers are the
+// same to the bit with the option on or off.
+export const SIDED_OBS_DIM = 17, SIZE_L = 13, LOOM_L = 14, SIZE_R = 15, LOOM_R = 16;
 export const YARD_LO = -4, YARD = SITE + 8;                       // cells YARD_LO .. YARD_LO + YARD - 1 each way: the site and four cells around it
 export const FLY_SPEED = 0.5, BIRD_RADIUS = 0.6, CATCH = 0.7, P_STRIKE = 0.5, RATE_NOISE = 0.2;
 export const BIRD_SPEED = Object.freeze([0.4, 0.7]), BIRD_START = Object.freeze([12, 16]), PASS_MISS = Object.freeze([3, 6]), GAP = Object.freeze([6, 14]), FOOD_WAY = Object.freeze([3, 8]), PASS_BEYOND = 6;
@@ -54,7 +59,9 @@ export function wayField(walk, targets) {
 
 export class EscapeEnv {
     constructor(opts = {}) {
-        this.obsDim = OBS_DIM; this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
+        if (opts.sides !== undefined && opts.sides !== true) throw new Error(`escapeEnv.EscapeEnv: sides is true or left out (got ${opts.sides})`);
+        this.sides = opts.sides === true;
+        this.obsDim = this.sides ? SIDED_OBS_DIM : OBS_DIM; this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
         this.report = opts.report || "lived";   // what the last step tells a trainer: see REPORT below
@@ -74,6 +81,7 @@ export class EscapeEnv {
         if (!spots.length) throw new Error(`escapeEnv.EscapeEnv: plan ${seed} has no place to feed within ${FOOD_WAY[0]} to ${FOOD_WAY[1]} steps of its room`);
         this.food = spots[Math.floor(r() * spots.length)]; this.foodWay = wayField(this.walk, [this.food]);
         this.x = this.food[0] + 0.5; this.z = this.food[1] + 0.5;
+        { const fx = this.x - p.w / 2, fz = this.z - p.d / 2, n = Math.hypot(fx, fz) || 1; this.facing = [fx / n, fz / n]; }   // it walked out from the middle of its room to its food
         this.t = 0; this.fed = 0; this.caught = false; this.mover = null; this.wait = this._gap(); this.log = []; this.ret = 0;
         this._n1 = r() * 2 - 1; this._n2 = r() * 2 - 1;
         return this._obs(null, null);
@@ -82,10 +90,12 @@ export class EscapeEnv {
     cellOf() { return [Math.floor(this.x), Math.floor(this.z)]; }
     inRoom() { const [x, z] = this.cellOf(); return inYard(x, z) && this.homeWay[idx(x, z)] === 0; }
     atFood() { return Math.abs(this.x - this.food[0] - 0.5) < 1e-9 && Math.abs(this.z - this.food[1] - 0.5) < 1e-9; }
+    /** The side a bearing lies on for the fly's facing: 1 left, -1 right, 0 dead ahead or behind (both). */
+    sideOf(bearing) { const c = Math.cos(bearing) * this.facing[1] - Math.sin(bearing) * this.facing[0]; return c > 0 ? 1 : c < 0 ? -1 : 0; }
     /** What an eye at the fly sees of the mover: its distance, its angular size and its bearing. */
     sight() { const m = this.mover; if (!m) return null; const dx = m.x - this.x, dz = m.z - this.z, d = Math.hypot(dx, dz); return { d, size: 2 * Math.atan(BIRD_RADIUS / Math.max(d, 1e-6)), bearing: Math.atan2(dz, dx) }; }
     _obs(before, now) {
-        const o = new Float32Array(OBS_DIM), [cx, cz] = this.cellOf();
+        const o = new Float32Array(this.obsDim), [cx, cz] = this.cellOf();
         if (now) {
             o[0] = 1; o[1] = clamp(now.size * 2, 0, 1); o[4] = Math.cos(now.bearing); o[5] = Math.sin(now.bearing);
             if (before) {
@@ -96,6 +106,7 @@ export class EscapeEnv {
         }
         o[6] = Math.min(1, this.homeWay[idx(cx, cz)] / 10); o[7] = Math.min(1, this.foodWay[idx(cx, cz)] / 10); o[8] = this.inRoom() ? 1 : 0; o[9] = this.atFood() ? 1 : 0;
         o[10] = this.maxSteps ? this.t / this.maxSteps : 0; o[11] = this._n1; o[12] = this._n2;
+        if (this.sides && now) { const side = this.sideOf(now.bearing); if (side >= 0) { o[SIZE_L] = o[1]; o[LOOM_L] = o[2]; } if (side <= 0) { o[SIZE_R] = o[1]; o[LOOM_R] = o[2]; } }
         return o;
     }
     _walk(field) {
@@ -103,6 +114,7 @@ export class EscapeEnv {
         for (const [dx, dz] of STEPS4) { const nx = cx + dx, nz = cz + dz; if (inYard(nx, nz) && this.walk[idx(nx, nz)] && field[idx(nx, nz)] < least) { least = field[idx(nx, nz)]; best = [nx, nz]; } }
         const tx = best[0] + 0.5, tz = best[1] + 0.5, dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz);
         if (d <= FLY_SPEED) { this.x = tx; this.z = tz; } else { this.x += dx / d * FLY_SPEED; this.z += dz / d * FLY_SPEED; }
+        if (d > 0) this.facing = [dx / d, dz / d];   // the way it last walked
     }
     _spawn() {
         const r = this._r, strike = r() < P_STRIKE, speed = BIRD_SPEED[0] + r() * (BIRD_SPEED[1] - BIRD_SPEED[0]), bearing = r() * 2 * Math.PI, far = BIRD_START[0] + r() * (BIRD_START[1] - BIRD_START[0]);
