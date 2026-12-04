@@ -693,17 +693,20 @@ await section(async () => {
     // the replay link carries the agree helm and plays the same game; "watch your mate's game" is that replay with the camera on your mate
     await open(local(agree.replay).replace("#", "?pause=1#")); const again = await pg.evaluate(() => { const h = window.__subShip; h.advance(600); return { score: h.run.r.score, ticks: h.run.r.ticks, helm: document.getElementById("mateHelm").value }; });
     await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + agree.watch.replace("?watch=1", "?watch=1&pause=1"));
-    // in the replay the map follows the replay's time: at 9.5, 10 and 30 s, what it says is what the mate's timeline says it was doing then
+    // in the replay the map follows the replay's time: at 9.5, 10.5, 30 and 200 s, what it says is what the mate's timeline says it was doing then, and it is
+    // drawn where it was then (on its station at 9.5 and 10.5 s, about you; away hunting at 30 and 200 s, in two places)
     const watched = await pg.evaluate(() => { const h = window.__subShip, say = { station: "mate: keeping station", hunting: "mate: hunting", holding: "mate: holding until two looks agree" }, hits = [];
-        for (const t of [9.5, 10.5, 30]) { h.at(t); const k = h.live.mate.timeline().filter((sg) => sg.from <= h.state.t).at(-1).kind; hits.push([+h.state.t.toFixed(2), document.getElementById("mateMode").textContent, say[k]]); }
+        for (const t of [9.5, 10.5, 30, 200]) { h.at(t); const k = h.live.mate.timeline().filter((sg) => sg.from <= h.state.t).at(-1).kind; hits.push([+h.state.t.toFixed(2), document.getElementById("mateMode").textContent, say[k], document.getElementById("mateMap").dataset.mate]); }
         return { follow: document.getElementById("follow").value, replay: /a replay/.test(document.getElementById("keys").textContent), map: !document.getElementById("mateBox").hidden, helm: document.getElementById("mateHelm").value, hits, strip: +document.getElementById("mateStrip").dataset.segs }; });
     ok("!! THE REPLAY: the link carries the agree helm and plays the same game again; \"watch your mate's game\" opens that replay with the camera on your mate, its map shown and saying what the mate was doing at the replay's time (its strip filled to then)",
-        /mateHelm=agree/.test(agree.replay) && again.helm === "agree" && again.score === agree.score && again.ticks === agree.ticks && agree.watchShown && /\?watch=1&follow=mate#r=/.test(agree.watch) && watched.follow === "mate" && watched.replay && watched.map && watched.helm === "agree" && watched.hits.every(([, got, want]) => got === want) && new Set(watched.hits.map((x) => x[2])).size >= 2 && watched.strip > 2 && watched.strip < agree.segs.length && errs.length === 0,
+        /mateHelm=agree/.test(agree.replay) && again.helm === "agree" && again.score === agree.score && again.ticks === agree.ticks && agree.watchShown && /\?watch=1&follow=mate#r=/.test(agree.watch) && watched.follow === "mate" && watched.replay && watched.map && watched.helm === "agree" && watched.hits.every(([, got, want]) => got === want) && new Set(watched.hits.map((x) => x[2])).size >= 2 && watched.hits[2][3] !== watched.hits[3][3] && watched.strip > 2 && watched.strip < agree.segs.length && errs.length === 0,
         JSON.stringify({ again, a: [agree.score, agree.ticks], watch: (agree.watch || "").slice(0, 60), watched }));
     // YOUR FRIENDS AS A LINK: encoded and decoded (a name with an accent survives), offered on opening and kept only on "Import them", the link gone after
     await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear());
-    const F = [{ key: "r=0.2&seed=4&ghost=1", by: "Zoë", won: 1.25, mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when: 5, tally: { won: 2, lost: 1, tied: 0 } }, { key: "r=0.3&seed=5&ghost=1", by: "<i>Al</i>", won: null, mission: "survive", you: "sub", last: "ghost", lastYou: 0, lastGhost: 1, when: 4, tally: { won: 0, lost: 1, tied: 0 } }];
-    const code = await pg.evaluate((F) => { const h = window.__subShip, c = h.friendsCode(F); return { c, back: JSON.parse(h.friendsText(c)), urlSafe: /^[A-Za-z0-9_-]+$/.test(c) }; }, F);
+    const F = [{ key: "r=0.2&seed=4&ghost=1", by: "Zoë", won: 1.25, mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when: 5, tally: { won: 2, lost: 1, tied: 0 } }, { key: "r=0.3&seed=5&ghost=1", by: "<i>Al</i>", won: null, mission: "survive", you: "sub", last: "ghost", lastYou: 0, lastGhost: 1, when: 4, tally: { won: 0, lost: 1, tied: 0 } },
+        { key: "r=0.4&seed=6&ghost=1", by: "Tom &amp; Jerry", won: 0.5, mission: "survive", you: "sub", last: "tie", lastYou: 0, lastGhost: 0, when: 3, tally: { won: 0, lost: 0, tied: 1 } }];
+    // ("???>>>~~~" makes "/" and "+" in plain base64: the link's code has neither)
+    const code = await pg.evaluate((F) => { const h = window.__subShip, c = h.friendsCode(F), odd = h.friendsCode([{ ...F[0], by: "???>>>~~~" }]); return { c, back: JSON.parse(h.friendsText(c)), urlSafe: /^[A-Za-z0-9_-]+$/.test(c) && /^[A-Za-z0-9_-]+$/.test(odd) && JSON.parse(h.friendsText(odd)).friends[0].by === "???>>>~~~" }; }, F);
     await open(`${base}?pause=1#friends=${code.c}`);
     const offer = await pg.evaluate(() => ({ shown: !document.getElementById("friendsOffer").hidden, text: document.getElementById("friendsOfferText").textContent, before: window.__subShip.readFriends().length, take: !document.getElementById("friendsTake").hidden }));
     await pg.click("#friendsTake"); const took = await pg.evaluate(() => ({ msg: document.getElementById("friendsOfferMsg").textContent, F: window.__subShip.readFriends() }));
@@ -711,8 +714,8 @@ await section(async () => {
     await open(`${base}?pause=1#friends=${code.c.slice(0, 30)}`); const damaged = await pg.evaluate(() => ({ text: document.getElementById("friendsOfferText").textContent, take: !document.getElementById("friendsTake").hidden }));
     await pg.evaluate(() => localStorage.clear()); await open(`${base}?pause=1#friends=${code.c}`); await pg.click("#friendsSkip"); const declined = await pg.evaluate(() => window.__subShip.readFriends().length);
     ok("!! YOUR FRIENDS AS A LINK: the list encoded URL-safe and back (\"Zoë\" kept); opening the link OFFERS it -- whose races, how many -- and keeps nothing until \"Import them\" (then checked like a file: \"<i>Al</i>\" cleaned); declined, nothing kept; the link taken off the address after; a damaged link offers nothing",
-        code.urlSafe && code.back.friends[0].by === "Zoë" && offer.shown && offer.before === 0 && offer.take && offer.text === "This link holds races against 2 friends: Zoë, iAl/i. Add them to your list?"
-        && took.msg === "2 friends imported" && took.F.length === 2 && took.F[1].by === "iAl/i" && after.hidden && after.hash === "" && damaged.text === "This friends link is damaged -- nothing to import." && !damaged.take && declined === 0 && errs.length === 0,
+        code.urlSafe && code.back.friends[0].by === "Zoë" && offer.shown && offer.before === 0 && offer.take && offer.text === "This link holds races against 3 friends: Zoë, iAl/i, Tom &amp; Jerry. Add them to your list?"
+        && took.msg === "3 friends imported" && took.F.length === 3 && took.F[1].by === "iAl/i" && after.hidden && after.hash === "" && damaged.text === "This friends link is damaged -- nothing to import." && !damaged.take && declined === 0 && errs.length === 0,
         JSON.stringify({ offer, took: took.msg, n: took.F.length, after, damaged, declined }));
     // sharing it: the link copied (or shown to copy by hand) and the same list; a list too long for a link sent to the file; nothing to share with no friends
     await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify(F)); document.getElementById("scoresBtn").click(); }, F);
@@ -725,7 +728,7 @@ await section(async () => {
     await pg.evaluate(() => { localStorage.removeItem("subShip.friends"); const s = document.getElementById("scoresBtn"); s.click(); s.click(); }); const none = await pg.evaluate(() => document.getElementById("friendsLink").disabled);
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     ok("!! SHARING THE LINK: \"Share friends as a link\" gives the link (copied, or shown to copy by hand), holding your list; a list too long for a link is sent to the file; with no friends there is nothing to share",
-        shared.msg === "link ready" && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friends=[A-Za-z0-9_-]+$/.test(shown || "") && shared.list === 2 && tooBig === "too many races to share as a link -- export a file instead" && none === true && errs.length === 0,
+        shared.msg === "link ready" && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friends=[A-Za-z0-9_-]+$/.test(shown || "") && shared.list === 3 && tooBig === "too many races to share as a link -- export a file instead" && none === true && errs.length === 0,
         JSON.stringify({ shared, url: (shown || "").slice(0, 70), tooBig, none }));
 });
 await browser.close(); srv.close();
@@ -839,3 +842,13 @@ process.exit(fails === 0 ? 0 : 1);
 // Finish() the GPU first -- and the software GPU still has the queued WebGL frames to draw, ~250 ms each: 2.6 s. It lands wherever the first frames do, and a
 // row that runs advance() for minutes in one evaluate holds them back. Compiling every shader at load first changed nothing (tried, and taken out); a minimal
 // three.js page shows no such wait, a page with a heavy frame does. On a real GPU the queue is milliseconds. Nothing in the game to fix; the 180 s stays.
+// SABOTAGE (2026-12-04, section 19; flown on the section alone, one worker): 24 mutants. 21 RED at first -- no agree choice (3 red); its label without "not
+// credited"; the agree choice playing the plain mate (2); its holds called faint; the replay link without it; the pickers not set by a replay; the timeline from
+// the first look; a stretch per look; the timeline in one colour; no words for it; no strip on the map (2); the watch link without follow; no map in a replay;
+// the replay map's mode the final one; its strip the whole game; the friends link taken unasked; imported unchecked; left on the address; a damaged link
+// offered; no length limit; the share button enabled with no friends. THREE GREEN: THE REPLAY MAP AT THE GAME'S END (its words came from the timeline, right;
+// where it drew the mate was not asked -- now on station at 9.5 and 10.5 s and in two places at 30 and 200 s: red); THE OFFER'S NAMES AS HTML (cleaned names
+// have no < or >, so text and HTML read alike -- a friend "Tom &amp; Jerry" now: red); NOT URL-SAFE (the list's code had no + or / to replace -- "???>>>~~~"
+// makes both: red).
+// FOUND WRITING IT: a replay set the game from its link but left the pickers on the page's defaults (the agree replay showed "plain"); the mate's map showed
+// only in a live game; the timeline began at the first look, a few ticks in. All fixed in the page.
