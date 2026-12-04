@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-11-25T03:41:36.099Z",
+ "captured": "2026-12-04T15:21:49.697Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -174,7 +174,36 @@
   "tools/ship/volumetricFog-selfcheck.mjs": 16777,
   "tools/splatPack-selfcheck.mjs": 872,
   "tools/ship/gpuTimerOverlay-selfcheck.mjs": 16206,
-  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": 929
+  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": 929,
+  "brain/shipHelmReact-selfcheck.mjs": 11694,
+  "render/coinPusherSim-selfcheck.mjs": 30573,
+  "tools/ship/flyEscapeFishMemory-selfcheck.mjs": 4312,
+  "tools/ship/flyEscapeGfModel-selfcheck.mjs": 569,
+  "tools/ship/flyEscapeMemoryStep-selfcheck.mjs": 4397,
+  "tools/ship/flyEscapeSides-selfcheck.mjs": 3682,
+  "tools/ship/flyGainCeiling-selfcheck.mjs": 84656,
+  "tools/ship/flyGainHomedCost-selfcheck.mjs": 79609,
+  "tools/ship/flyGainSetOff-selfcheck.mjs": 64649,
+  "tools/ship/flyGainWayHome-selfcheck.mjs": 200030,
+  "tools/ship/flyTallyGated-selfcheck.mjs": 66102,
+  "tools/ship/headToHead87-selfcheck.mjs": 1502,
+  "tools/ship/headToHead88-selfcheck.mjs": 1236,
+  "tools/ship/takeSubShipAgreeMate-selfcheck.mjs": 3880,
+  "tools/ship/takeSubShipFaintMate-selfcheck.mjs": 3646,
+  "tools/ship/takeSubShipFaintMate2-selfcheck.mjs": 1521,
+  "tools/ship/takeSubShipFireHide-selfcheck.mjs": 3433,
+  "tools/ship/takeSubShipFireHide2-selfcheck.mjs": 2177,
+  "tools/ship/takeSubShipHardMate-selfcheck.mjs": 2043,
+  "tools/ship/takeSubShipHardMate2-selfcheck.mjs": 1720,
+  "tools/ship/takeSubShipHhSub-selfcheck.mjs": 1912,
+  "tools/ship/takeSubShipHhSub2-selfcheck.mjs": 1915,
+  "tools/ship/takeSubShipMateAbeam-selfcheck.mjs": 1558,
+  "tools/ship/takeSubShipMateFar-selfcheck.mjs": 2050,
+  "tools/ship/takeSubShipMateNear-selfcheck.mjs": 2129,
+  "tools/ship/takeSubShipMateStation-selfcheck.mjs": 1693,
+  "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 2110,
+  "tools/ship/takeSubShipPairMate-selfcheck.mjs": 1897,
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1893
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -348,7 +377,36 @@
   "tools/ship/volumetricFog-selfcheck.mjs": "2026-11-22T19:37:15.899Z",
   "tools/splatPack-selfcheck.mjs": "2026-11-22T19:37:15.899Z",
   "tools/ship/gpuTimerOverlay-selfcheck.mjs": "2026-11-22T21:19:30.902Z",
-  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": "2026-11-22T21:19:30.902Z"
+  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": "2026-11-22T21:19:30.902Z",
+  "brain/shipHelmReact-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "render/coinPusherSim-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyEscapeFishMemory-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyEscapeGfModel-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyEscapeMemoryStep-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyEscapeSides-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyGainCeiling-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyGainHomedCost-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyGainSetOff-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyGainWayHome-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/flyTallyGated-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/headToHead87-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/headToHead88-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipAgreeMate-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipFaintMate-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipFaintMate2-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipFireHide-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipFireHide2-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipHardMate-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipHardMate2-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipHhSub-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipHhSub2-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipMateAbeam-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipMateFar-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipMateNear-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipMateStation-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipPairMate-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-04T15:21:49.697Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -522,7 +580,36 @@
   "tools/ship/volumetricFog-selfcheck.mjs": "alone",
   "tools/splatPack-selfcheck.mjs": "alone",
   "tools/ship/gpuTimerOverlay-selfcheck.mjs": "alone",
-  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": "alone"
+  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": "alone",
+  "brain/shipHelmReact-selfcheck.mjs": "alone",
+  "render/coinPusherSim-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeFishMemory-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeGfModel-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeMemoryStep-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeSides-selfcheck.mjs": "alone",
+  "tools/ship/flyGainCeiling-selfcheck.mjs": "alone",
+  "tools/ship/flyGainHomedCost-selfcheck.mjs": "alone",
+  "tools/ship/flyGainSetOff-selfcheck.mjs": "alone",
+  "tools/ship/flyGainWayHome-selfcheck.mjs": "capped",
+  "tools/ship/flyTallyGated-selfcheck.mjs": "alone",
+  "tools/ship/headToHead87-selfcheck.mjs": "alone",
+  "tools/ship/headToHead88-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipAgreeMate-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipFaintMate-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipFaintMate2-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipFireHide-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipFireHide2-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipHardMate-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipHardMate2-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipHhSub-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipHhSub2-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateAbeam-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateFar-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateNear-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateStation-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipPairMate-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -696,7 +783,36 @@
   "tools/ship/volumetricFog-selfcheck.mjs": 0,
   "tools/splatPack-selfcheck.mjs": 0,
   "tools/ship/gpuTimerOverlay-selfcheck.mjs": 0,
-  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": 0
+  "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": 0,
+  "brain/shipHelmReact-selfcheck.mjs": 0,
+  "render/coinPusherSim-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeFishMemory-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeGfModel-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeMemoryStep-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeSides-selfcheck.mjs": 0,
+  "tools/ship/flyGainCeiling-selfcheck.mjs": 0,
+  "tools/ship/flyGainHomedCost-selfcheck.mjs": 0,
+  "tools/ship/flyGainSetOff-selfcheck.mjs": 0,
+  "tools/ship/flyGainWayHome-selfcheck.mjs": null,
+  "tools/ship/flyTallyGated-selfcheck.mjs": 0,
+  "tools/ship/headToHead87-selfcheck.mjs": 0,
+  "tools/ship/headToHead88-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipAgreeMate-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipFaintMate-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipFaintMate2-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipFireHide-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipFireHide2-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipHardMate-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipHardMate2-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipHhSub-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipHhSub2-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateAbeam-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateFar-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateNear-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateStation-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipPairMate-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -1341,6 +1457,146 @@
   ],
   "tools/ship/takeSpaceEvadeSeat-selfcheck.mjs": [
    929
+  ],
+  "brain/shipHelmReact-selfcheck.mjs": [
+   11032,
+   12310,
+   11694
+  ],
+  "render/coinPusherSim-selfcheck.mjs": [
+   29873,
+   31392,
+   30573
+  ],
+  "tools/ship/flyEscapeFishMemory-selfcheck.mjs": [
+   3378,
+   3901,
+   4312
+  ],
+  "tools/ship/flyEscapeGfModel-selfcheck.mjs": [
+   387,
+   374,
+   569
+  ],
+  "tools/ship/flyEscapeMemoryStep-selfcheck.mjs": [
+   3777,
+   4377,
+   4397
+  ],
+  "tools/ship/flyEscapeSides-selfcheck.mjs": [
+   3971,
+   4721,
+   3682
+  ],
+  "tools/ship/flyGainCeiling-selfcheck.mjs": [
+   85477,
+   88160,
+   84656
+  ],
+  "tools/ship/flyGainHomedCost-selfcheck.mjs": [
+   85325,
+   85497,
+   79609
+  ],
+  "tools/ship/flyGainSetOff-selfcheck.mjs": [
+   70173,
+   68352,
+   64649
+  ],
+  "tools/ship/flyTallyGated-selfcheck.mjs": [
+   68535,
+   68274,
+   66102
+  ],
+  "tools/ship/headToHead87-selfcheck.mjs": [
+   1840,
+   1779,
+   1502
+  ],
+  "tools/ship/headToHead88-selfcheck.mjs": [
+   1475,
+   1468,
+   1236
+  ],
+  "tools/ship/takeSubShipAgreeMate-selfcheck.mjs": [
+   4324,
+   3812,
+   3880
+  ],
+  "tools/ship/takeSubShipFaintMate-selfcheck.mjs": [
+   3999,
+   3752,
+   3646
+  ],
+  "tools/ship/takeSubShipFaintMate2-selfcheck.mjs": [
+   1755,
+   1710,
+   1521
+  ],
+  "tools/ship/takeSubShipFireHide-selfcheck.mjs": [
+   3241,
+   3597,
+   3433
+  ],
+  "tools/ship/takeSubShipFireHide2-selfcheck.mjs": [
+   2362,
+   2414,
+   2177
+  ],
+  "tools/ship/takeSubShipHardMate-selfcheck.mjs": [
+   1959,
+   1951,
+   2043
+  ],
+  "tools/ship/takeSubShipHardMate2-selfcheck.mjs": [
+   1980,
+   1847,
+   1720
+  ],
+  "tools/ship/takeSubShipHhSub-selfcheck.mjs": [
+   1988,
+   1844,
+   1912
+  ],
+  "tools/ship/takeSubShipHhSub2-selfcheck.mjs": [
+   2105,
+   2129,
+   1915
+  ],
+  "tools/ship/takeSubShipMateAbeam-selfcheck.mjs": [
+   1853,
+   1666,
+   1558
+  ],
+  "tools/ship/takeSubShipMateFar-selfcheck.mjs": [
+   2389,
+   2496,
+   2050
+  ],
+  "tools/ship/takeSubShipMateNear-selfcheck.mjs": [
+   2449,
+   2353,
+   2129
+  ],
+  "tools/ship/takeSubShipMateStation-selfcheck.mjs": [
+   1716,
+   1869,
+   1693
+  ],
+  "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": [
+   2726,
+   2031,
+   2110
+  ],
+  "tools/ship/takeSubShipPairMate-selfcheck.mjs": [
+   2206,
+   2390,
+   1897
+  ],
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": [
+   2110,
+   1936,
+   1893
   ]
  }
 }

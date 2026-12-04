@@ -1004,8 +1004,13 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 1-6, Attacker, ConvoyAttacker, ConvoySub, Hider, Kgun, Mate, Pair, PoolShip, Round6Ship, ScreenRaid) take ok from tools/ship/studyCheck.mjs's
     // checker() by destructuring (`const { ok, done } = SC.checker(...)`), a spelling signatureOf does not read; checker's ok is name-first. That branch
     // never re-took this census, so it arrived red. distinctDefinitions and condFirst held. Read off the gate's own census over the merged tree.
-    gates: 2759, usesOk: 2728, definesOk: 2707, importsOk: 0,
-    distinctDefinitions: 55, nameFirst: 2594, condFirst: 99, unknownSignature: 35,
+    // 2026-12-04 -- +29 gates, the publish merge (v4938) of ccr-ca830954 (H87, H88, the coin pusher), epic-cori's mate studies, the denoiser's rounds 89-91
+    // and the fly escape and gain rounds: usesOk +29; nameFirst +12; unknownSignature 35 -> 51, the 16 being epic-cori's new takeSubShip study gates
+    // (AgreeMate, FaintMate 1-2, FireHide 1-2, HardMate 1-2, HhSub 1-2, MateAbeam, MateFar, MateNear, MateStation, PairAbeam, PairMate, PairStation), which
+    // take ok from studyCheck's checker() by destructuring, as the v4937 sixteen did, so definesOk is +13 not +29; condFirst 99 -> 100 and
+    // distinctDefinitions 55 -> 56 are render/coinPusherSim-selfcheck.mjs, whose ok(cond, name) is a new condition-first definition. Read off the gate's own census.
+    gates: 2788, usesOk: 2757, definesOk: 2720, importsOk: 0,
+    distinctDefinitions: 56, nameFirst: 2606, condFirst: 100, unknownSignature: 51,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

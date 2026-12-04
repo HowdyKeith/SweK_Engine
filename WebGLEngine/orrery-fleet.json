@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "c092ae83b2806b71e1daf883dda06bd4b12f2703",
+ "head": "feaf2f9afa016055c0d0343a77c13fd6dfd1cc77",
  "bodies": {
   "box3d": [
    {
@@ -497,7 +497,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 924928,
+    "bytes": 925318,
     "sha": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e"
    },
    {
@@ -516,6 +516,16 @@
     "path": "physics/jolt/joltLoader.js",
     "bytes": 16865,
     "sha": "8e5e02298b4172cc8b1c93b7403bea951b6b8c41"
+   },
+   {
+    "path": "render/coinPusherSim-selfcheck.mjs",
+    "bytes": 13783,
+    "sha": "5b06d5016e0e436e8c179d39567e200a77cf3657"
+   },
+   {
+    "path": "render/coinPusherWorker.mjs",
+    "bytes": 3547,
+    "sha": "5b06d5016e0e436e8c179d39567e200a77cf3657"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -895,8 +905,8 @@
    },
    {
     "path": "tools/ship/wgslCorpus.mjs",
-    "bytes": 165913,
-    "sha": "cfe6c4b998743c7bd7029775bb667e04ff33205d"
+    "bytes": 166771,
+    "sha": "5e6569ea29a6ed314025463230d64cc53ff97b6c"
    }
   ],
   "taichi-js": [
@@ -1001,6 +1011,11 @@
     "path": "codemap.html",
     "bytes": 12143,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
+   },
+   {
+    "path": "coin-pusher.html",
+    "bytes": 32474,
+    "sha": "5b06d5016e0e436e8c179d39567e200a77cf3657"
    },
    {
     "path": "cosmic-web.html",
@@ -1144,7 +1159,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3834469,
+    "bytes": 3835506,
     "sha": "c092ae83b2806b71e1daf883dda06bd4b12f2703"
    },
    {
@@ -1269,7 +1284,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 924928,
+    "bytes": 925318,
     "sha": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e"
    },
    {
@@ -1314,8 +1329,8 @@
    },
    {
     "path": "sub-vs-ship3d.html",
-    "bytes": 89066,
-    "sha": "22bf45365f9d099cacaa7af426c628f30547f2ce"
+    "bytes": 142848,
+    "sha": "670c814140c87cbf035e836bdb3ac12db293329a"
    },
    {
     "path": "svg-forge.html",

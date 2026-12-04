@@ -140,6 +140,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/battleshipSea-selfcheck.mjs",
         // 2026-11-28: tools/ship/subShipView-selfcheck.mjs opens sub-vs-ship3d.html (three.js, WebGL) in headless Chromium and reads its replay back
         "tools/ship/subShipView-selfcheck.mjs",
+        // v4938 (the merge of claude/epic-cori-2hm1my): tools/ship/subShipGame-selfcheck.mjs plays sub-vs-ship3d.html in headless Chromium with
+        // WEBGL_DEFAULT_ARGS and reads the canvas's webgl2 context back -- its sea rows ask what the light sea draws on a software renderer
+        "tools/ship/subShipGame-selfcheck.mjs",
         // v4926: tools/ship/subAquariumGpuSwitch-selfcheck.mjs opens sub-aquarium.html in headless Chromium with WebGPU on its software adapter and ticks the page's "fly circuit on the GPU" switch, which asks for a device: the switch's whole job is a GPU context
         "tools/ship/subAquariumGpuSwitch-selfcheck.mjs",
         // v4895: render/seaThree-selfcheck.mjs and ui/seaDepthTint-selfcheck.mjs and render/subAquarium3d-selfcheck.mjs build a three.js scene (WebGL through the headless browser) to draw the sea; tools/ship/snowDeformPage-selfcheck.mjs draws snow-deform.html in one; tools/ship/zoomBlurWiring-selfcheck.mjs reads a post-process pass on a context

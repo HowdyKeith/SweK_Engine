@@ -747,8 +747,9 @@ export const SECTIONS = [
     { id: "recentnew", tab: "recentnew", label: "Recent New Pages", note: "new pages with no drawer yet, for a week from the day their file was first committed",
       // 2026-12-02 (v4937): the first four's week ran out (added 2026-11-21 and 22); they wait in UNPLACED for a drawer, as the lease says. Three arrived with the publish
       // merge's link of the pages epic-cori added: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html.
-      added: { "lights-three.html": "2026-11-28", "sub-vs-ship3d.html": "2026-11-28", "gl-timer-check.html": "2026-12-01" },
-      pages: ["lights-three.html", "sub-vs-ship3d.html", "gl-timer-check.html"] },
+      // v4938: coin-pusher.html, this line's Jolt coin pusher, linked on server.html in the ship that published it; first committed 2026-12-03.
+      added: { "lights-three.html": "2026-11-28", "sub-vs-ship3d.html": "2026-11-28", "gl-timer-check.html": "2026-12-01", "coin-pusher.html": "2026-12-03" },
+      pages: ["lights-three.html", "sub-vs-ship3d.html", "gl-timer-check.html", "coin-pusher.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

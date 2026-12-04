@@ -329,7 +329,11 @@ export const POSIX_AT_V4485 = Object.freeze({
     // tree alone reads 225 / 158 (one more normalising caller since the catch-up round). Against it, diffed file by file: tools/glTimerCheck.mjs (epic-cori) normalises;
     // tools/ship/buildSubShipChanges.mjs and epic-cori's sixteen study commands (tools/ship/takeSubShip{ArmsRace,ArmsRace2..6,Attacker,ConvoyAttacker,ConvoySub,Hider,
     // Kgun,Mate,Pair,PoolShip,Round6Ship,ScreenRaid}.mjs) do not, and each only PRINTS the relative path ("wrote ...", "N changes -> ..."). Nothing un-normalised.
-    separator: Object.freeze({ callers: 243, calls: 356, normalised: 159, never: 84 }),
+    // v4938 (four open branches published together) -- 243 / 159 -> 259 / 159, calls 356 -> 372 (never 84 -> 100), taken with the gate's own scan and skip list and
+    // diffed file by file against origin/main's tree: the sixteen new callers are claude/epic-cori-2hm1my's mate study commands (tools/ship/takeSubShip{AgreeMate,
+    // FaintMate,FaintMate2,FireHide,FireHide2,HardMate,HardMate2,HhSub,HhSub2,MateAbeam,MateFar,MateNear,MateStation,PairAbeam,PairMate,PairStation}.mjs), one call each,
+    // and each only PRINTS the relative path ("wrote ..."). No file changed class; nothing un-normalised.
+    separator: Object.freeze({ callers: 259, calls: 372, normalised: 159, never: 100 }),
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +

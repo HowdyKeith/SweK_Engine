@@ -194,5 +194,18 @@ sec("9. ROWS ADDED BY THE MUTATION PASS");
     ok("!! the two-sided tolerances: a wip LOWERED by 5e-9 in one weight is not the shipped one; a law0 LOWER than the autopilot by 1e-3 is red; a scripted lost-run value 0.05 BELOW the expected one is red at 0.02 and at 0.64", T((a) => { a.wip = WIP.map((v, i) => (i === 7 ? v - 5e-9 : v)); }).includes("C02, WIP AND Q04 ARE THE REGISTERED ONES") && J(T((a) => { a.dark.law0[1].score -= 1e-3; })) === '["ZERO LAW IS THE AUTOPILOT"]' && T((a) => { a.fixture.scripted.pen -= 0.05; }).length === 1 && T((a) => { a.fixture.scripted64.pen -= 0.05; }).length === 1);
     ok("!! the boundaries that pass: a mean power of exactly 200 W is clean; the autopilot's dark and lit scores differing on ONE id only is enough for the event row", T((a) => { a.lit.c02[0].watts = 200; }).length === 0 && T((a) => { a.lit.autopilot = a.dark.autopilot.map((r, i) => ({ ...r, score: i === 0 ? r.score + 0.01 : r.score })); a.lit.law0 = a.lit.autopilot.map((r) => ({ ...r })); }).length === 0);
 }
+sec("10. THE EXPORTS THE DEFINITION CENSUS FOUND UNNAMED (v4938)");
+{
+    // definitionGates-selfcheck counted these exports as named by no gate. Each now has a row that exercises it.
+    // SABOTAGE, restored: meanPower dividing by 1000 -> RED (this row and GOLDEN); twinsOf with BETTER and WORSE swapped -> RED (this row,
+    // TWINS and GOLDEN); kwOf re-exported as H15.gainOf -> RED (the re-export row, the means rows and GOLDEN).
+    const re = [["netArm", X.netArm, X27.netArm], ["gainOf", X.gainOf, H15.gainOf], ["extraKw", X.extraKw, H15.extraKw], ["kwOf", X.kwOf, H15.kwOf], ["unpenGainAt", X.unpenGainAt, X27.unpenGainAt], ["lostBoth", X.lostBoth, X27.lostBoth], ["penRunsAt", X.penRunsAt, X27.penRunsAt], ["STATE_VERSION", X.STATE_VERSION, X32.STATE_VERSION]];
+    const odd = re.filter(([, a, b]) => a !== b).map(([n]) => n);
+    ok("!! the re-exports are the earlier rounds' own objects, not copies: " + re.map(([n]) => n).join(", "), odd.length === 0, odd.length ? "differs: " + odd.join(", ") : "");
+    const p0 = X.meanPower(mkAu(), "c02"), both = X.meanPower(watt(mkAu(), "c02", 400), "c02"), dk = mkAu(); dk.dark.c02.forEach((r) => { r.watts += 400; });
+    ok("!! meanPower is the mean of the dark and lit mean powers in kW: 5.00 at 5000 W, 5.40 with 400 W more in both, 5.20 with 400 W more in the dark only", near(p0, 5) && near(both, 5.4) && near(X.meanPower(dk, "c02"), 5.2), [p0, both, X.meanPower(dk, "c02")].map((v) => v.toFixed(3)).join(" "));
+    const S4 = X.SEEDS[X.GROUPS[0]], off = { ["p64_" + S4[0]]: 0.1, ["p64_" + S4[1]]: 0.1, ["p64_" + S4[2]]: -0.1 }, t = X.twinsOf(mkAu(off)), t0 = X.twinsOf(mkAu());
+    ok("!! twinsOf counts each new network against its own twin at the round's price: two far ahead, one far behind and one level read {ahead 2, behind 1, tied 1}; no offsets read all four tied", J(t) === J({ ahead: 2, behind: 1, tied: 1 }) && J(t0) === J({ ahead: 0, behind: 0, tied: 4 }), J(t) + " " + J(t0));
+}
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

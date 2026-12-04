@@ -239,6 +239,13 @@ export const MEASURED_RUNS = Object.freeze({
         runs: Object.freeze([{ ms: 20387, code: 0 }, { ms: 20480, code: 0 }, { ms: 15175, code: 0 },
                              { ms: 15405, code: 0 }, { ms: 13477, code: 0 }, { ms: 25309, code: 0 }]),
     }),
+    // v4938 -- claude/tier-2-keys-patch-4lwhzk's way-home gate, measured on this box alone. Three completions, all exit 0: 342 s from the merge's
+    // one-at-a-time pass over the new gates (timed in whole seconds), 304400 ms from the over-budget rotation, 295691 ms with `date +%s%3N` around
+    // the process. boxTimings' three readings are NOT here: its 200 s cap killed each one, and a kill is not a completion.
+    "tools/ship/flyGainWayHome-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4938",
+        runs: Object.freeze([{ ms: 342000, code: 0 }, { ms: 304400, code: 0 }, { ms: 295691, code: 0 }]),
+    }),
     // Run here at v4471, three each, `date +%s%N` around the process, exit status captured per run.
     "tools/ship/paintFields-selfcheck.mjs": Object.freeze({
         observedHere: true, at: "v4471",
@@ -867,6 +874,8 @@ export const MEASURED = {
     // census rather than any fixture of its own" -- never a hang, just never given room. Stopwatch-timed to
     // completion, alone on an otherwise-idle core: 941634ms (15m41s), exit 0, all checks pass.
     "tools/roundhouse/plantedCoverage-selfcheck.mjs": 941634,
+    // v4938 -- the sweep saw flyGainWayHome only killed at its cap, so budgetEvidence read it as seen-and-unevidenced. Its slowest of three completed runs alone.
+    "tools/ship/flyGainWayHome-selfcheck.mjs":       slowestRun("tools/ship/flyGainWayHome-selfcheck.mjs"),
 };
 
 export const TAIL_HEADROOM = 2;

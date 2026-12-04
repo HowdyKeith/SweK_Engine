@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 514,
+  "page": 515,
   "demo": 49,
   "builtin": 38
  },
@@ -799,6 +799,14 @@
    "id": "codemap.html",
    "display": "Codemap",
    "href": "/codemap.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "coin-pusher.html",
+   "display": "Coin Pusher",
+   "href": "/coin-pusher.html",
    "section": null,
    "collision": false
   },
@@ -1679,7 +1687,7 @@
    "id": "gizmo-demo.html",
    "display": "Gizmo Demo",
    "href": "/gizmo-demo.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -1687,7 +1695,7 @@
    "id": "gl-timer-check.html",
    "display": "Gl Timer Check",
    "href": "/gl-timer-check.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -2175,7 +2183,7 @@
    "id": "lights-demo.html",
    "display": "Lights Demo",
    "href": "/lights-demo.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -2183,7 +2191,7 @@
    "id": "lights-gpu.html",
    "display": "Lights Gpu",
    "href": "/lights-gpu.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -2191,7 +2199,7 @@
    "id": "lights-three.html",
    "display": "Lights Three",
    "href": "/lights-three.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3479,7 +3487,7 @@
    "id": "splat-gpu.html",
    "display": "Splat Gpu",
    "href": "/splat-gpu.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -3599,7 +3607,7 @@
    "id": "sub-vs-ship3d.html",
    "display": "Sub Vs Ship3d",
    "href": "/sub-vs-ship3d.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {

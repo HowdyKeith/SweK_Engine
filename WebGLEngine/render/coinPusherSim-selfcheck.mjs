@@ -15,7 +15,11 @@
 //                      pays: chips, bills, a gold bar and cash their value, a die its face (1-6), a gold die nothing but a multiplier equal to its face.
 //   7  MUTANTS         the checks of 2 and 3 fail a broken tower and a broken pose list (a check that passes everything is no check).
 "use strict";
-import { COIN, CHUNK, MACHINE as M, PRIZES, PRIZE_KINDS, createCoinPusher, pusherZAt, voxelsToTower, tiltOf, dieFace } from "./coinPusherSim.mjs";
+// v4938 SABOTAGE, restored, each red by name and alone: gravity at 0.9 G -> the free-fall row (1.4686 vs 1.6350); the tower mass cap
+// removed -> the cap row (960 vs 320); arming at half TOWER_ARM_S -> the arming row (armed at 1.483 s); addCoin stopping 5 short of
+// LIMITS.pieces -> the limit row (1395); qrot's first cross term negated -> the qrot row and dieFace. The two shatter thresholds have no
+// row: testing their thresholds needs the body interface, which the sim does not hand out.
+import { COIN, CHUNK, MACHINE as M, PRIZES, PRIZE_KINDS, createCoinPusher, pusherZAt, voxelsToTower, tiltOf, dieFace, qrot, G, LIMITS, TOWER_ARM_S, TOWER_MASS_MAX } from "./coinPusherSim.mjs";
 
 let fails = 0, passes = 0;
 const ok = (c, msg) => { if (c) passes++; else { fails++; console.log("FAIL:", msg); } };
@@ -95,7 +99,13 @@ const sim = createCoinPusher(Jolt, { rand: lcg(7) });
     const t = voxelsToTower(pyramid, { maxCols: 4, maxChunks: 60 });
     const tw = sim.addTower(t.cols, 0, -0.45, 0.35);
     ok(tw && sim.towers.length === 1, "tower added");
-    for (let k = 0; k < 180; k++) sim.step(1 / 60, 1);
+    // v4938 -- the rows below name TOWER_MASS_MAX and TOWER_ARM_S, which definitionGates found exported and named by no gate.
+    const twMass = 1 / tw.body.GetMotionProperties().GetInverseMass();
+    ok(t.chunks * CHUNK * COIN.mass > TOWER_MASS_MAX && Math.abs(twMass - TOWER_MASS_MAX) < 1e-3 * TOWER_MASS_MAX, `a tower heavier than TOWER_MASS_MAX is capped at it (${twMass.toFixed(3)} vs ${TOWER_MASS_MAX}, uncapped ${(t.chunks * CHUNK * COIN.mass).toFixed(3)})`);
+    const before = Math.floor(TOWER_ARM_S * 60) - 1;
+    for (let k = 0; k < before; k++) sim.step(1 / 60, 1);
+    ok(!tw.armed && tw.age < TOWER_ARM_S, `a tower is not armed before TOWER_ARM_S (${TOWER_ARM_S} s): age ${tw.age.toFixed(3)}, armed ${tw.armed}`);
+    for (let k = before; k < 180; k++) sim.step(1 / 60, 1);
     const sh = sim.drainEvents().filter((e) => e.type === "shatter");
     ok(sh.length === 0 && sim.towers.length === 1 && tw.armed, `a tower on the pile stands 3 s (shattered ${sh.length}, armed ${tw.armed})`);
     const Q = tw.body.GetRotation(); ok(tiltOf([Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW()]) < 0.3, "and stands upright");
@@ -104,7 +114,20 @@ const sim = createCoinPusher(Jolt, { rand: lcg(7) });
     const ev = {}; for (let k = 0; k < 240; k++) { sim2.step(1 / 60, 1); for (const e of sim2.drainEvents()) ev[e.type] = (ev[e.type] || 0) + e.value; }
     ok(ev.shatter === t.chunks, `a tower over the edge shatters into its ${t.chunks} stacks (${ev.shatter})`);
     ok(sim2.stats().won - won0 >= CHUNK * 3, `and its stacks pay out (${sim2.stats().won - won0})`);
+    // v4938 -- G and LIMITS, which definitionGates found exported and named by no gate.
+    const pc = sim2.drop(0), vy0 = pc.body.GetLinearVelocity().GetY(); sim2.step(1 / 60, 1); const dv = vy0 - pc.body.GetLinearVelocity().GetY();
+    ok(Math.abs(dv - G / 60) < 0.03 * G / 60, `a dropped coin in free fall gains G/60 of downward speed in a 1/60 s step (${dv.toFixed(4)} vs ${(G / 60).toFixed(4)})`);
+    let added = 0; while (added < 2 * LIMITS.pieces && sim2.drop(0)) added++;
+    const full = sim2.stats();
+    ok(full.pieces + sim2.towers.length === LIMITS.pieces && sim2.drop(0) === null, `drops stop at LIMITS.pieces (${full.pieces} pieces + ${sim2.towers.length} towers, limit ${LIMITS.pieces})`);
     sim2.destroy();
+}
+// v4938 -- qrot, exported and named by no gate
+{
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-12), h = Math.SQRT1_2;
+    const q = [0.1, -0.7, 0.3, 0.2], n = Math.hypot(...q), u = q.map((v) => v / n), r = qrot(u, [0.3, -1.2, 2.0]);
+    ok(near(qrot([0, 0, 0, 1], [1, 2, 3]), [1, 2, 3]) && near(qrot([0, 0, h, h], [1, 0, 0]), [0, 1, 0]) && near(qrot([h, 0, 0, h], [0, 1, 0]), [0, 0, 1]) && Math.abs(Math.hypot(...r) - Math.hypot(0.3, -1.2, 2.0)) < 1e-12,
+        "qrot: the identity leaves a vector alone, a quarter turn about z takes x to y and about x takes y to z, and a rotation keeps length");
 }
 sim.destroy();
 

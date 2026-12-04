@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 514,
+ "count": 515,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -680,6 +680,13 @@
    "t": "SweK &middot; Codemap &mdash; the tree as a city, aged by its own comments",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "coin-pusher.html",
+   "t": "Coin Pusher",
+   "d": "",
+   "g": "recentnew",
    "p": 0
   },
   {
