@@ -1,0 +1,12 @@
+
+=== 2026-12-03T16:09:17.347Z node tools/ship/headToHead69Cmd.mjs search --workers 12
+[h69 search] 8 searches to run, 0 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h69\WebGLEngine\brain\rig-results\head-to-head69-search.jsonl, 12 workers
+[h69 search] E72 seed 26011: start 0.8333; 900: train 0.8925 held 0.7511 acc 164; 1200: train 0.8931 held 0.7498 acc 187; 1500: train 0.8935 held 0.7464 acc 206; 1800: train 0.8937 held 0.7470 acc 216; lost-flights 2140 (30308 s)
+[h69 search] E72 seed 26012: start 0.8333; 900: train 0.8977 held 0.7456 acc 205; 1200: train 0.8998 held 0.7500 acc 233; 1500: train 0.9014 held 0.7548 acc 268; 1800: train 0.9022 held 0.7524 acc 298; lost-flights 3487 (30460 s)
+[h69 search] H72 seed 26012: start 0.5979; 900: train 0.6415 held 0.7199 acc 101; 1200: train 0.6418 held 0.7194 acc 117; 1500: train 0.6419 held 0.7193 acc 124; 1800: train 0.6447 held 0.7283 acc 139; lost-flights 440 (30524 s)
+[h69 search] H72 seed 26013: start 0.5979; 900: train 0.6540 held 0.7225 acc 113; 1200: train 0.6551 held 0.7225 acc 129; 1500: train 0.6554 held 0.7200 acc 140; 1800: train 0.6567 held 0.7196 acc 160; lost-flights 1935 (30601 s)
+[h69 search] E72 seed 26013: start 0.8333; 900: train 0.8937 held 0.7480 acc 180; 1200: train 0.8939 held 0.7497 acc 200; 1500: train 0.8941 held 0.7501 acc 213; 1800: train 0.8943 held 0.7500 acc 231; lost-flights 1209 (30748 s)
+[h69 search] H72 seed 26014: start 0.5979; 900: train 0.6483 held 0.7350 acc 108; 1200: train 0.6492 held 0.7356 acc 125; 1500: train 0.6518 held 0.7381 acc 151; 1800: train 0.6530 held 0.7377 acc 176; lost-flights 693 (30787 s)
+[h69 search] H72 seed 26011: start 0.5979; 900: train 0.6448 held 0.7297 acc 81; 1200: train 0.6467 held 0.7315 acc 100; 1500: train 0.6477 held 0.7354 acc 121; 1800: train 0.6486 held 0.7312 acc 140; lost-flights 2029 (30870 s)
+[h69 search] E72 seed 26014: start 0.8333; 900: train 0.8983 held 0.7450 acc 186; 1200: train 0.8994 held 0.7551 acc 223; 1500: train 0.8999 held 0.7384 acc 249; 1800: train 0.9008 held 0.7592 acc 284; lost-flights 1499 (31077 s)
+[h69 search] done
