@@ -5,7 +5,12 @@
  "cores": 12,
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
- "doing": null,
- "since": "2026-12-04T00:49:36.621Z",
- "seen": "2026-12-04T00:49:36.621Z"
+ "doing": {
+  "job": "rig-h67",
+  "rounds": [
+   "67"
+  ]
+ },
+ "since": "2026-12-04T00:50:16.918Z",
+ "seen": "2026-12-04T00:50:16.918Z"
 }
