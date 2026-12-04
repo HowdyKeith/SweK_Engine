@@ -603,8 +603,9 @@ await section(async () => {
 console.log("18. THE FAINT HOLD NOT CREDITED, WHAT YOUR MATE DID, WHAT IT CHASES, YOUR FRIENDS EXPORTED AND IMPORTED (2026-12-04)");
 await section(async () => {
     const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, acceptDownloads: true }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-    // a pair game stalls for seconds (up to 30 seen) about a minute in -- the first of some effect drawn in the software renderer, on the page before this round
-    // too -- so a navigation after one is given longer than the default 30 s
+    // the browser stalls for seconds once after the page opens (2.6 s traced; 30 s seen once, under load): it tears down a compositor and waits for the software
+    // GPU to finish the WebGL frames queued (~250 ms each). Long loops of advance() hold the frames back, so the wait lands later. Not the game's (a minimal
+    // three.js page has none); navigations are given 180 s
     pg.setDefaultNavigationTimeout(180000);
     const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
     // WHAT YOUR MATE DOES, played to the end: hunt the hider as a pair, seed 6, the plain mate and the faint-hold one. Each second: its mode; the chase line's
@@ -771,3 +772,7 @@ process.exit(fails === 0 ? 0 : 1);
 // bearing from your mate to the sub, 8 times in 10 within 0.3 rad; it is 449 of 449: red).
 // FOUND WRITING IT: a pair game stalls for seconds about a minute in (up to 30 s seen; the page before this round does too), and the next navigation timed out
 // at Playwright's default 30 s -- the section gives navigations 180 s.
+// (2026-12-04) THE STALL, TRACED (not "a minute in"): once, about a second after the page opens, the browser destroys a compositor (~LayerTreeHost) and must
+// Finish() the GPU first -- and the software GPU still has the queued WebGL frames to draw, ~250 ms each: 2.6 s. It lands wherever the first frames do, and a
+// row that runs advance() for minutes in one evaluate holds them back. Compiling every shader at load first changed nothing (tried, and taken out); a minimal
+// three.js page shows no such wait, a page with a heavy frame does. On a real GPU the queue is milliseconds. Nothing in the game to fix; the 180 s stays.
