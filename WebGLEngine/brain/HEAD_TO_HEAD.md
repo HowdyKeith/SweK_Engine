@@ -2471,6 +2471,41 @@ Part A: TIES 55, IS BEHIND 35, BEATS 10. Part B: TIES 70, IS BEHIND 20, BEATS 10
 ### 7. What this does NOT say
 It does not say 144 ids are the right size or that a replication of one champion settles anything: four new seeds are four more draws, the pick of each group is a held-out value of 40 ids (H49 and H51 read it ranking well, H34 and H35 read it failing), and a comparison with H41's four is between searches run at different times with the same code. The 144-id and 72-id train values are on different sets, so the gap in Part H compares a gap on 144 ids with one on 72. It covers price 0.02 only.
 
+## Round H65, RESULT (2026-12-04): H41'S TIE REPLICATES AS A GROUP -- ALL FOUR NEW 144-ID NETWORKS ARE LEVEL WITH c02, THE NEW CHAMPION TIES c02 AND H32'S CHAMPION, AND IS BEHIND H41'S CHAMPION
+Searched and flown on a peer, not in the sandbox: peer job `rig-h65` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. Every seed resumed once, three from iteration 1350 and 26074 from 1300; the logged search phase, the part after the resume, took 11,065 s. The flight took 136 s on ids 85200-85399, 160 s, dark and lit. The data was committed unread at `41853adfe` (the job log was not opened) and read once with `node tools/ship/headToHead65Cmd.mjs fly --from-json brain/rig-results/head-to-head65.json`. **All 16 checks pass.** (The registration says fifteen rows but lists sixteen; the gate has the sixteen listed.) Re-reporting writes the report back into the data file, and one row's text changed: the check that the seeds are new read 208 earlier seeds on the peer and 228 here, because more rounds' searches have come back since. It passes both ways, so the file was restored to the peer's version and nothing was flown again.
+
+**The verdict, as printed (8 parts):** THE NEW CHAMPION TIES C02; THE NEW CHAMPION IS BEHIND H41'S 144-ID CHAMPION; THE NEW CHAMPION TIES H32'S CHAMPION; NOT BEHIND C02: NEW 4 OF 4, H41 2 OF 4, 72-ID 1 OF 4; LOST SUBS IN THE NEW NETWORKS: r144_26071 6, r144_26073 2; NEW MINUS H41 MEAN AUDIT VALUE: -0.0039 (se 0.0058); WITHIN 2 SE OF ZERO: YES; NEW MINUS 72-ID MEAN AUDIT VALUE: +0.0099 (se 0.0073); WITHIN 2 SE OF ZERO: YES; THE CHAMPION'S GAP IS SMALLER THAN H32'S: YES.
+
+**The numbers** (penalised priced score at 0.02, paired by id, 200 ids). Every seed started at 0.7324 (`wip` on the 144 ids, as H41's). The champion at 1800 is `r144_26074` (held-out 0.7734, gap 0.0256 on the 144 ids); at 900, 1200 and 1500 the champions were 26074, 26071 and 26073.
+- **The new champion against:** `c02` -0.0054 (se 0.0028; better 89, worse 111), TIES; `q02` -0.0055 (se 0.0032), TIES; H32's champion `s02_26011` -0.0066 (se 0.0055), TIES; H41's champion `d144_26013` -0.0200 (se 0.0040; better 66, worse 134), WORSE.
+- **Each new network against H41's of the same index:** three tie (-0.0030, +0.0011, +0.0050); `r144_26073` is behind `d144_26013` (-0.0188, se 0.0048).
+- **Groups** (audit means at 0.02 of each group's four networks): new 0.7560 (sd 0.0029), H41's 0.7600 (sd 0.0112), H32's 72-id 0.7461 (sd 0.0142).
+- **The audit at 0.02, in rank order:** `d144_26013` 0.7765, `s02_26011` 0.7631, `r144_26072` 0.7581, `r144_26073` 0.7577, `d144_26012` 0.7570, **`r144_26074` 0.7565**, `d144_26011` 0.7548, `r144_26071` 0.7518, `d144_26014` 0.7515, `s02_26014` 0.7466, `s02_26012` 0.7463, `s02_26013` 0.7283. The held-out pick chose the third of the new four on the audit; the best new network is `r144_26072`.
+- **Power** (mean of dark and lit): the new four 4.53 to 4.85 kW, against `c02`'s 4.53 and H41's 4.45 to 4.67.
+- **Lost runs:** `r144_26071` six (all dark), `r144_26073` two; `d144_26013` one; H32's 72-id networks fourteen between them (`s02_26013` eight).
+
+**What this shows.**
+- **The 144-id result replicates as a group, not as a champion.** On four new seeds every 144-id network is level with `c02` and the group's mean is within noise of H41's. The new four are also the tightest of the three groups (sd 0.0029 against 0.0112 and 0.0142).
+- **H41's champion stays ahead of everything.** It is 0.02 above the new champion, so a draw like H41's 26013 is not typical of the 144-id search.
+- **More train ids narrow the spread, not the mean.** The new four sit 0.0099 above H32's 72-id four, inside 2 se (0.0146).
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: TIES (55).
+  - Part C: TIES (60).
+  - Part D: H41 2 of 4 as read, 72-ID 1 of 4.
+  - Part E: a new network loses a run (50).
+  - Part F: YES (75).
+  - Part G: YES (65).
+  - Part H: YES (90).
+  - The champion's held-out value above H32's best, 0.7592 (55; 0.7734).
+  - An interrupted search (35; every seed resumed).
+- **Missed:**
+  - Part B: IS BEHIND (20), not the modal TIES (70).
+  - Part D: NEW 4 of 4 (3), not the modal 1 of 4 (35).
+
+**What this does NOT say.** It is four more seeds at one price and one set size. It does not say 144 ids beat 72: the group difference is inside 2 se. The champion was picked on 40 held-out ids and was the fourth of its group on the audit. The gap in Part H compares a gap on 144 ids with one on 72.
+
 ## Round H66, REGISTERED (2026-11-22, before anything is built, searched or flown; H36 to H42, H44, H46, H49 to H51 and H54 to H63 are read; H43, H45, H47, H48, H52 and H53 are flown on the rig and their data is in hand, written up and read in no part of this registration; H64 and H65 are registered and not built): A DIFFERENT PRICE AT A DIFFERENT SET SIZE -- THE SEARCH AT 0.005 ON 144 IDS
 ### 1. Why
 H40 ran H32's search at 0.005: the networks spent about nine kilowatts and only tied `c02`; the champion was behind the law of its own price `q005` by 0.020 and behind H32's 0.02 champion read at 0.005. H41 showed the train set is a lever of its own: 144 ids narrowed the gap and gave the one tie with `c02` at 0.02. **No round has combined the two.** The price lever moved the power (H40, H50, H55, H58, H61), the set-size lever moved the gap and the audit (H41, H56); at 0.005, where power is nearly free and the search has the most room, a larger set might be what lets a network pass `q005`. This round runs H32's search at **0.005 on 144 ids** (H41's set), reads everything at 0.005, and sets it against H40's 72-id networks of the same seeds.
@@ -2587,6 +2622,43 @@ Part A: IS BEHIND 70, TIES 29, BEATS 1 (a step a tenth of H39's small one keeps 
 ### 7. What this does NOT say
 It does not say sigma is the only thing that matters or that 0.03 and 3.0 bracket anything: five step sizes are five values of one setting, four seeds each, and a difference from sigma 0.3 would be a direction and not a map. The step interacts with the number of weights changed (1 to 4), the acceptance rule (at least as good) and the 1800-iteration budget, none of which is varied, and a fixed sigma is not an adaptive one. A twin pairing across the same seed is not independent (the streams diverge from the first accepted candidate). H39's eight networks were flown on another audit in their own round; here all twenty are flown on one. It covers price 0.02 and the 72 train ids only and says nothing about H64 to H66.
 
+## Round H67, RESULT (2026-12-04): THE STEP SIZE IS A HILL WITH A FLAT TOP -- AT 0.03 AND AT 3.0 BOTH CHAMPIONS ARE BEHIND c02 AND H32'S CHAMPION, THE SMALL STEP BARELY LEAVES wip, AND THE GROUP MEANS PEAK AT 0.3 TO 0.9
+Searched and flown on a peer, not in the sandbox: peer job `rig-h67` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The eight searches, 1800 iterations each and never resumed, took 30,326 s; the flight took 166 s on ids 87200-87399, 160 s, dark and lit. The data was committed unread at `e68bbb5dc` (the job log was not opened) and read once with `node tools/ship/headToHead67Cmd.mjs fly --from-json brain/rig-results/head-to-head67.json`. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE SMALL-STEP CHAMPION IS BEHIND C02; THE LARGE-STEP CHAMPION IS BEHIND C02; THE SMALL-STEP CHAMPION IS BEHIND H32'S CHAMPION; THE LARGE-STEP CHAMPION IS BEHIND H32'S CHAMPION; SMALL-STEP TWINS: 0 AHEAD, 2 BEHIND, 2 TIED; LARGE-STEP TWINS: 2 AHEAD, 2 BEHIND, 0 TIED; LOST SUBS IN THE STEP-SIZE NETWORKS: g30_26013 5, g30_26014 18; THE SMALL-STEP CHAMPION IS BEHIND THE LARGE-STEP CHAMPION.
+
+**The numbers** (penalised priced score at 0.02, paired by id, 200 ids). Every search started at 0.7316 (`wip` on the 72 ids). The small-step champion at 1800 is `f03_26011` (held-out 0.7416), the large-step one `g30_26012` (held-out 0.7499, champion at every checkpoint); each is also the best of its group on the audit.
+- **The champions against:** `f03_26011` minus `c02` -0.0257 (se 0.0041), minus H32's champion `s02_26011` -0.0318 (se 0.0036), minus `g30_26012` -0.0130 (se 0.0031): WORSE each time. `g30_26012` minus `c02` -0.0127 (se 0.0028), minus `s02_26011` -0.0188 (se 0.0029): WORSE.
+- **Twins against H32's sigma-0.3 network of the same seed:** small step 26011 -0.0318 and 26014 -0.0259 (WORSE), 26012 -0.0041 and 26013 +0.0170 (TIES). Large step 26012 +0.0148 and 26013 +0.0328 (BETTER), 26011 -0.0520 and 26014 -0.0270 (WORSE; 26014 is better on 110 ids of 200 and behind on the mean through its 18 lost runs).
+- **Acceptance falls strictly with the step** (accepted of 1800, group mean): 0.03 0.253; 0.1 0.177 (H39's); 0.3 0.113 (H32's); 0.9 0.073 (H39's); 3.0 0.061. Lost flights in the searches: none at 0.03, 2,236 to 3,009 per seed at 3.0.
+- **The group means on the audit:** 0.03 0.7473; 0.1 0.7517; 0.3 0.7585; 0.9 0.7603; 3.0 0.7506. Not monotone in the step: best to worst 0.9, 0.3, 0.1, 3.0, 0.03.
+- **How far the searches moved** (L1 from `wip`): the small step 14.5 to 20.1, the large step 143 to 429.
+- **The audit, top of the rank order:** `s02_26011` 0.7875, `b02_26011` 0.7709, `g30_26012` 0.7687, `a02_26012` 0.7663; the best small-step network, `f03_26011`, is ninth (0.7557).
+- **Power** (extra over the autopilot, mean of dark and lit): the small-step networks +1.01 to +1.73 kW, as much as their twins or more (H32's four +0.72 to +1.44; only 26012 is level); the large step +0.64 to +2.23.
+- **Lost runs:** the four small-step networks none; `g30_26013` 5, `g30_26014` 18; H39's and H32's networks 0 to 15.
+
+**What this shows.**
+- **Neither extreme helps.** Both new champions are behind `c02` and behind H32's champion, the small one by 0.03 and the large one by 0.02.
+- **The small step cannot get away from `wip`.** It accepts a quarter of its candidates and never loses a flight, but moves 15 to 20 in L1 and gains only 0.03 to 0.04 in train value in 1800 iterations, less than the large step's 0.03 to 0.07.
+- **The large step is a lottery.** Two of its four networks beat their sigma-0.3 twins and two fall well behind, and one of its networks loses the most runs of any arm (`g30_26014`, 18).
+- **Across all five step sizes the curve is a hill with a flat top.** The means rise from 0.03 to 0.3 and 0.9, which differ by 0.0018, then fall at 3.0. H39's null between 0.1 and 0.9 is the top of that hill, and the series' 0.3 is on it.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Parts A to D: IS BEHIND (70, 65, 65, 60).
+  - Part E: 0 ahead (45, the modal).
+  - Part G: a network loses a run (65).
+  - Acceptance strictly falling with the step (85).
+  - Every small-step network within L1 30 of `wip` (65; 14.5 to 20.1).
+  - Neither champion's held-out value above 0.7592 (80 and 90; 0.7499 and 0.7416).
+  - The group means not monotone in the step (70).
+  - No container restart (60).
+- **Missed:**
+  - Part F: 2 ahead (20), not the modal 0 or 1.
+  - Part H: IS BEHIND (25), not the modal TIES (50).
+
+**What this does NOT say.** Five step sizes are five values of one setting, with four seeds each and 1800 iterations each. A small step may need a far longer search before it can be judged, and nothing here varies the budget, the number of weights changed or the acceptance rule. H32's and H39's networks were searched in their own rounds and are flown here on a new audit. It covers price 0.02 and the 72 train ids only.
+
 ## Round H47, RESULT (2026-11-22): A NEAR PAIR OF PRICES (0.01 AND 0.02) LETS ONE SEED OF FOUR TIE BOTH LAWS AND c02, WHERE THE FAR PAIR (H43) LET NONE; THE CHAMPION'S WORSE MARGIN IS STILL NOT ABOVE ZERO
 Searched and flown on the author's rig (`rigRunner.mjs`, Windows, node v24.15.0, i7-6850K, 4 workers; group R12, seeds 26011-26014, 1800 iterations, the objective the smaller of the margins over `q01` at 0.01 and `q02` at 0.02, never resumed, 43233 s; flight 247 s on ids 47200-47399, 160 s, dark and lit, read once). Data: `brain/rig-results/head-to-head47.json`, `-constants.json`, `-search.jsonl`, the state files. **All 17 checks PASS (0 FAIL).**
 
@@ -2686,6 +2758,48 @@ Part A: hard-set champion TIES 40, IS BEHIND 45, BEATS 15; easy-set champion IS 
 
 ### 7. What this does NOT say
 It does not say difficulty is the dimension that matters for a train set: hard and easy are one ranking by one pilot (the autopilot) on one task, and the ids that are hard for the autopilot may not be hard for a network. Two groups of four seeds are eight noisy searches; one draw of 800 ids supplied both sets. The hard 72 and the easy 72 may differ in other ways than difficulty (for example in the dropout's timing), which the round does not separate. Training on ids that H48 flew as an audit does not touch H48's result: no network of H48 was fitted to them, and the new audit is fresh. It covers price 0.02 and says nothing about H64 to H68.
+
+## Round H69, RESULT (2026-12-04): TRAINING ON THE HARDEST IDS BUYS A POWER-HUNGRY PILOT AND LOSES -- ALL FOUR HARD-SET NETWORKS ARE BEHIND THEIR EASY-SET TWINS AND c02; THE EASY-SET CHAMPION TIES c02 AND H32'S CHAMPION AT AUTOPILOT POWER
+Searched and flown on a peer, not in the sandbox: peer job `rig-h69` on Greener (Intel i7-6850K, 12 workers), pinned to commit 355929c46. The eight searches, 1800 iterations each and never resumed, took 31,078 s; the flight took 134 s on ids 89200-89399, 160 s, dark and lit. The data was committed unread at `bc53d2ad1` (the job log was not opened) and read once with `node tools/ship/headToHead69Cmd.mjs fly --from-json brain/rig-results/head-to-head69.json`. **All 18 checks pass.**
+
+**The verdict, as printed (8 parts):** HARD-SET CHAMPION IS BEHIND C02, EASY-SET CHAMPION TIES C02; HARD-SET CHAMPION IS BEHIND H32'S CHAMPION, EASY-SET CHAMPION TIES H32'S CHAMPION; HARD-SET CHAMPION IS BEHIND EASY-SET CHAMPION; NETWORKS NOT BEHIND C02: HARD 0 OF 4, EASY 1 OF 4, RANDOM (H32'S) 1 OF 4; LOST SUBS IN THE NEW NETWORKS: h72_26013 1, e72_26013 1, e72_26014 7; MEAN HELD-OUT VALUE AT 1800: HARD 0.7292, EASY 0.7521, RANDOM 0.7484; MARGIN OVER C02 ON THE AUDIT'S 50 HARDEST IDS / 50 EASIEST: HARD-SET CHAMPION -0.0221 / -0.0398, EASY-SET CHAMPION -0.0045 / -0.0127; HARD-SET NETWORKS AHEAD OF THEIR EASY-SET TWINS: 0 OF 4.
+
+**The numbers** (penalised priced score at 0.02, paired by id, 200 ids).
+- **The two train sets** (`d` = the autopilot's penalised score on H48's 800 ids, mean 0.6990): the hard 72 have `d` 0.3193 to 0.5384 (mean 0.4803), the easy 72 have 0.8311 to 0.9220 (mean 0.8580). `wip` starts at 0.5979 on the hard set and 0.8333 on the easy set.
+- **Champions at 1800:** `h72_26014` (held-out 0.7377; champion at every checkpoint, and the best hard-set network on the audit) and `e72_26014` (held-out 0.7592; the second-best easy-set network on the audit, after `e72_26012`).
+- **The champions against:** `h72_26014` minus `c02` -0.0319 (se 0.0042), minus H32's champion -0.0326 (se 0.0045), minus `e72_26014` -0.0237 (se 0.0070): WORSE each time. `e72_26014` minus `c02` -0.0082 (se 0.0061) and minus H32's champion -0.0089 (se 0.0070): TIES; minus `q02` -0.0119 (se 0.0058), WORSE.
+- **Twins:** every hard-set network is behind its easy-set twin, by 0.0237 to 0.0501 (each WORSE).
+- **Power is the whole story** (extra power over the autopilot, mean of dark and lit):
+  - **Hard set:** +2.86 to +4.09 kW (7.19 to 8.52 kW in the dark, mean dark thrust 0.43 to 0.49). Their lit scores are the highest of any arm (0.884 to 0.890), and their dark scores (0.866 to 0.870) are level with `c02`'s 0.868. At 0.005 they gain +0.0863 to +0.0939 over the autopilot, level with `c02`'s +0.0918, but the price cuts that to +0.0268 to +0.0511 at 0.02, and at 0.04 it is below zero.
+  - **Easy set:** -0.36 to +0.02 kW, about the autopilot's own power, with mean dark thrust 0.24 to 0.26. Their gain hardly changes with price (+0.0647 to +0.0757 at 0.005, +0.0702 to +0.0784 at 0.04).
+- **The audit at 0.02, in rank order:** `s02_26011` 0.7783, then all four easy-set networks (0.7715, 0.7694, 0.7653, 0.7648), then H32's other networks and the hard-set ones (`h72_26014` 0.7457 down to `h72_26012` 0.7214).
+- **By difficulty** (the audit's 50 hardest / 50 easiest ids by the autopilot's own score): the hard-set networks score 0.634 to 0.655 on the hardest 50, below `c02`'s 0.677, and 0.787 to 0.822 on the easiest 50, below the autopilot's 0.823. The easy-set networks are 0.655 to 0.673 and 0.849 to 0.860.
+- **Lost runs:** `e72_26014` 7, `h72_26013` 1, `e72_26013` 1; H32's networks 3, 5, 10 and 0. In the searches the hard and easy sets lost 440 to 3,487 flights per seed.
+- **How far the searches moved** (L1 from `wip`): the hard set 42 to 60, the easy set 74 to 104.
+
+**What this shows.**
+- **The hard ids teach the search to buy score with power.** On ids where the autopilot does badly, extra thrust wins back a lot of score, and the price at 0.02 is too small on those ids to stop it. The hard-set pilots spend 3 to 4 kW more than the autopilot. They then lose on random ids, where the score bought is small and the power is still spent, and even on the hardest audit ids they stay behind `c02`.
+- **The easy ids teach a thrifty pilot.** On ids where the autopilot already scores 0.86, the price dominates, so the search keeps the score and cuts power. Its pilots are as good as H32's random-72 networks on the audit: all four are above every network but H32's champion.
+- **The composition of the train set moves the pilot along the power axis** much as the price does (H55 to H75): here the hard set acts like a lower price and the easy set like a higher one.
+- **The held-out value on random ids ranked the groups correctly** (easy 0.7521, random 0.7484, hard 0.7292).
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: the hard-set champion IS BEHIND `c02` (45, the modal).
+  - Part D: HARD 0 of 4 (40, the modal); RANDOM 1 of 4.
+  - Part G: the hard-set champion's margin is larger on the hardest 50 than on the easiest 50 (55; -0.0221 against -0.0398).
+  - No container restart (60).
+- **Missed:**
+  - Part A: the easy-set champion TIES (35), not the modal IS BEHIND (60).
+  - Part B: the hard-set champion IS BEHIND (40), not the modal TIES (50); the easy-set champion TIES (30), not the modal IS BEHIND (65).
+  - Part C: IS BEHIND (10), not the modal BEATS (55).
+  - Part D: EASY 1 of 4 (30), not the modal 0.
+  - Part E: a new network loses a run (35, the less likely reading).
+  - Part F: HARD above EASY (70; it is below by 0.0229), and RANDOM above both (55; EASY is above it).
+  - Part G: the easy-set champion's margin is smaller on the hardest 50 (60; it is larger, -0.0045 against -0.0127).
+  - Part H: at least 3 of 4 hard-set networks ahead (60; none).
+
+**What this does NOT say.** Hard and easy are one ranking by one pilot, the autopilot, on one draw of 800 ids. The two sets may differ in more than difficulty (the dropout's timing, the ids' range), and the round does not separate these. Everything is read at the price 0.02, where the hard set's extra power is penalised. At 0.005 the hard-set networks are level with `c02` on the priced gain, and nothing here says how a hard set behaves at a higher price, or which set is better at a price chosen for each.
 
 ## Round H70, REGISTERED (2026-11-23, before anything is built or flown; every round through H63 is read; H64 to H67 are registered and built, not flown; H68 and H69 are registered and built, not flown): A DIFFERENT AUDIT SET SIZE -- THE SAME TWELVE NETWORKS READ ON 50, 100, 200, 400 AND 800 IDS
 ### 1. Why
