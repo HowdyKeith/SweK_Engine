@@ -12276,3 +12276,49 @@ On the 1080 the same passes add 3.3 ms.
 - U_TQ goes into the Intel's chain. UTH_BY_ADAPTER becomes a table of a net per GPU class: U_TH for the 1080 class, U_TQ for the Intel class.
   denoise.html reads it.
 - The margin is small. The quarter pack is the largest part of what U_TQ adds on the Intel, so it is where a later cut would look first.
+
+## 201. ROUND 91 -- A RETRAINED DENOISER: IS ROUND 86's 3.14 % THE COUNT CHANNEL, THE TRAINING, OR ITS SET? FIXED BEFORE ITS CODE
+
+**Why.** In round 86 (section 193), D_S on uniform 4-sample frames was 3.14 % below the shipped denoiser (16 of 24). That was not registered
+and decided nothing. D_S differs from the shipped denoiser in two ways at once:
+- its training images: twelve one-sample passes, averaged over a count that varies by disk share maps;
+- its eleventh input channel, the count.
+
+It is also one set of 24 scenes. The shipped denoiser runs in every frame of every chain, so a real gain there is the largest the arc has left.
+Keith asked for this round.
+
+**The nets.**
+- **S:** the shipped denoiser (render/denoise-net-r11.json), unchanged.
+- **D_S:** round 86's candidate (render/denoise-net-count-r86.json, seed 2), unchanged. On a uniform frame its count channel is 1 everywhere.
+- **D_10, new:** trained exactly as D_S, without the count channel.
+  - The same 192 + 8 count images (their passes, share maps and counts) and round 11's network, schedule, seeds 1-3, candidate by validation
+    and C2.
+  - Its input is the mask's ten channels: the shipped denoiser's shape, so on the device it is new weights at the same cost.
+  - File: render/denoise-net-count10-r91.json.
+
+**ROUND 91's test.** 48 new still scenes, 24 R (99000-99023) and 24 C (100000-100023), at round 72's settings (256 x 256, 4 samples a frame,
+eight frames, two 2,048-sample references).
+- **The same one-frame-at-a-time traces go through three denoisers:** S, D_S and D_10. Each arm's frames go through the chain as it is (the
+  emitter fill, EASU, Bt's history), and each is graded on Bt's image.
+- **H91a:** D_S's Bt beats S's, by section 159's rule (1 %), through verdict() (the exact sign-flip test over 48, Holm with H91b, C1 at 44 of 48).
+- **H91b:** D_10's Bt beats S's, by the same rule.
+- **C2:** D_10's shuffled-target network, on its arm.
+- **Descriptive:** D_S against D_10, paired by scene (the mean d, the count, the one-sided sign-flip p each way); each arm's B1; each by family.
+- File: render/denoise-results-count10-r91.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H91a is supported, at 1-4 %.
+- **P3:** H91b is supported, at 1-4 %.
+- **P4:** D_S's and D_10's Bt are within 1 % of each other. I expect the training noise, not the channel, to be the gain.
+
+**What each outcome means, fixed now.**
+- **Both hold:** the training is the gain. D_10, the shipped denoiser's shape, is the candidate to replace it. Its device cost is the shipped
+  one's, so the next step is a page and chain check and Keith's call, not a timing round.
+- **H91a holds and H91b fails:** the count channel is the gain. Replacing the shipped denoiser would take an eleven-channel net on the device:
+  a timing round of its own.
+- **H91b holds and H91a fails:** D_10 is the candidate, as in the first reading.
+- **Both fail:** round 86's 3.14 % was its set, and the shipped denoiser stays.
+
+**The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** `--harvest-count-train --round 91`,
+then `--harvest-count-test --round 91`. Each file is committed byte for byte before it is read. Section 202 reads them.
