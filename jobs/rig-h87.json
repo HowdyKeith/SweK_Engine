@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h87",
+ "kind": "rounds",
+ "rounds": [
+  "87"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": -3,
+ "created": "2026-12-04T23:17:26Z",
+ "commit": "eba333f48131f99c6e7c7bae73402e2557880a22",
+ "by": "Galaxina",
+ "note": "H87: continues H75's four searches at 0.32 from their stored states, 1800 to 3600 iterations: two seeds were still climbing at 1800",
+ "sig": "26c2b96df333302d5f9b1a0076d4d87e913c9db03c607c9dc659d92d31346306"
+}
