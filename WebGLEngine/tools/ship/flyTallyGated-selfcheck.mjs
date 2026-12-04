@@ -11,12 +11,17 @@
 //   3  THE FLYING               a HELD fly's own and corrected ways are the many-lives round's flight to the bit; a DEV fly's means the gated tally's on its lives
 //   4  THE CHOOSING             the highest 48-fly mean, a tie to the larger D; pi ends the round
 //   5  THE RECORDS              made here, differences planted: better, worse, one set only, each for K1 and K2; the stream; the broken sets refused
-//   6  THE COMMAND              it is this round's; before the verdict no flight of DEV's or HELD's lives, no read of their records
+//   6  THE COMMAND              it is this round's; before the verdict no flight of DEV's or HELD's lives, no read of their records; after it, three lives and no DEV setting
+//   7  THE VERDICT              both files' hashes and counts; the reading pinned line for line; the note's section 7; three lives flown again to the bit
 // SABOTAGE LOG (2026-12-03) -- byte-safe runner, this gate alone, rows red: T1 H2 on the next block 1 | T2 the switch at or above D 1 | T3 the switch decided again every tick 2 |
 //   T4 the own vector not integrated after the turn 1 | T5 the switch shows the corrected anyway 1 | T6 the disagreement against the reversed own 2 | T7 a tie to the smaller D 1 |
 //   T8 pi left out of the grid 2 | T9 K1 the corrected less the gated 3 | T10 the stream K2 first 1 | T11 one set's word enough 2 | T12 the seed moved 1 | T13 the D unchecked 1 |
 //   T14 pi not refused 1 | T15 the weights unchecked 1 | T16 the recheck's gated not compared 1 | T17 the corrected tally at tau 250 3 | T18 the command flies HELD at pi 1 |
 //   T19 a HELD life flown before the verdict 1 | T20 an expectation moved 1. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-04) -- same runner, this gate alone, rows red: V1 a home in one HELD record moved in the last place 1 (the hash) | V2 the bootstrap seed moved 2 |
+//   V3 the corrected tally at tau 250 4 | V4 the HIGH half's tie to LOW 2 | V5 the note's K1 word IMPROVES 1 | V6 the note names another commit 1 | V7 the note hides K1's miss 1 |
+//   V8 the second re-flight on H1's lives 1 | V9 a third life flown after the marker 2 | V10 K2's word read from K1's sets 2. V1-V9 restored by the runner; the container restarted
+//   during V10, which was left in place, restored from git and run again alone (restored, sha256 all identical).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -184,8 +189,40 @@ section(() => {
     const callsOf = (txt, fn) => [...txt.matchAll(new RegExp(`C\\.${fn}\\(`, "g"))].map((m) => { let i = m.index + m[0].length, d = 1; for (; i < txt.length && d > 0; i++) d += txt[i] === "(" ? 1 : txt[i] === ")" ? -1 : 0; return txt.slice(m.index + m[0].length, i - 1); });
     const calls = [...callsOf(pre, "heldOne"), ...callsOf(pre, "devOne")].filter((x) => !/^\(|lives = /.test(x)), reads = [...pre.matchAll(/path\.join\(ENG, (C\.\w+)\)/g)];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES ONLY ITS OWN LIVES, READS NO RECORD OF DEV'S OR HELD'S, and starts no process", parts.length === 2 && calls.length === 2 && calls.every((x) => /TWO/.test(x)) && reads.length === 0 && !/import[^;]*child_process/.test(me), J([calls, reads.map((m) => m[1])]));
+    const post = parts[1] || "", pcalls = [...callsOf(post, "heldOne"), ...callsOf(post, "devOne")];
+    ok("!! AFTER THE VERDICT'S MARKER THE GATE FLIES THREE LIVES AND NO DEV SETTING: two re-flights, each on a slice of at most two lives", pcalls.length === 2 && pcalls.every((x) => /\.slice\(0, [12]\)$/.test(x)) && callsOf(post, "devOne").length === 0, J(pcalls));
 });
 
 // === THE VERDICT (brain/FLY_TALLY_GATED_WIP.md section 7): the only flights of DEV's and HELD's lives and reads of their records are below this line
+console.log("\n7. THE VERDICT (the committed records, as read in the note's section 7)");
+section(() => {
+    const RF = C.fileOf(fs.readFileSync(path.join(ENG, C.RESULTS))), DF = C.fileOf(fs.readFileSync(path.join(ENG, C.DEV_RESULTS)));
+    ok("!! the round's files are the ones committed unread and read once: DEV's 48 records, HELD's 97", DF.sha256 === "18d10a999769aec5e875f0e21fcec157980ab3d9e5b4c99bde34ef9723b13a82" && DF.lines.length === 48 &&
+        RF.sha256 === "8a7775c2be6538d25cc10a34c247a27b1ad0bb31098302c834aeb0c61c17d757" && RF.lines.length === 97, `${DF.sha256.slice(0, 16)} ${RF.sha256.slice(0, 16)}`);
+    const R = C.reading(RF.lines, DF.lines, ALL), LL = C.readingLines(R);
+    ok("!! the checks hold on it", R.checks.length === 0, R.checks.slice(0, 2).join("; "));
+    const want = ["  DEV chose D = 0.3 (48-fly mean home by setting: 0.6172, 0.6167, 0.6141, 0.6146, 0.6120, 0.6111)",
+        "  K1 gated less corrected on H1: mean -0.0041, sd 0.1881, t -0.75, p 4.548e-1 CANNOT | 99% [-0.0181, +0.0099] CANNOT: CANNOT",
+        "  K1 gated less corrected on H2: mean -0.0100, sd 0.1953, t -1.78, p 7.521e-2 CANNOT | 99% [-0.0247, +0.0044] CANNOT: CANNOT",
+        "  K2 gated less own on H1: mean +0.0317, sd 0.1168, t 9.41, p 2.461e-20 BETTER | 99% [+0.0232, +0.0405] BETTER: BETTER",
+        "  K2 gated less own on H2: mean +0.0240, sd 0.1255, t 6.63, p 5.208e-11 BETTER | 99% [+0.0147, +0.0334] BETTER: BETTER",
+        "      described H1: switched to the own 40.4% of fly-lives; corrected less own +0.0358 (t 5.37)",
+        "      described H1: LOW gain corrected +0.1315, gated +0.0681, loss share 0.1065 / 0.0295; HIGH gain corrected -0.0599, gated -0.0046, loss share 0.1310 / 0.0449",
+        "      described H2: switched to the own 38.2% of fly-lives; corrected less own +0.0341 (t 4.91)",
+        "      described H2: LOW gain corrected +0.1291, gated +0.0640, loss share 0.1323 / 0.0358; HIGH gain corrected -0.0610, gated -0.0160, loss share 0.1286 / 0.0588",
+        "-> K1: CANNOT BE TOLD",
+        "-> K2: THE GATED TALLY FINDS HOME BETTER THAN THE FLY'S OWN"];
+    ok("!! THE READING IS THE NOTE'S: D 0.3; K1 CANNOT BE TOLD on both sets; K2 BETTER on both", J(LL.slice(1)) === J(want) && R.D === 0.3 && R.k1 === 2 && R.k2 === 0, J(LL.slice(1).filter((l, i) => l !== want[i])));
+    const note = src("brain/FLY_TALLY_GATED_WIP.md").replace(/\s+/g, " ");
+    ok("the note's section 7 says it: both hashes, both commits, the words, the grid's edge, K1's missed expectation", /## 7\. The result/.test(note) && note.includes("sha256 8a7775c2be6538d25cc10a34c247a27b1ad0bb31098302c834aeb0c61c17d757") &&
+        note.includes("sha256 18d10a999769aec5e875f0e21fcec157980ab3d9e5b4c99bde34ef9723b13a82") && /committed unread at 5807e70ec/.test(note) && /committed at 32ce076ea/.test(note) &&
+        /\*\*K1: CANNOT BE TOLD\. K2: THE GATED TALLY FINDS HOME BETTER THAN THE FLY'S OWN\.\*\*/.test(note) && /the smallest setting in the grid/.test(note) && /K1 BETTER on both sets, 55: \*\*did not come\*\*/.test(note) && /\*\*What it does not mean\.\*\*/.test(note));
+    const a = C.heldOne("HOMEP", 1, 1, F, R.D, C.H1.slice(0, 2)), b = C.heldOne("H16BYC", 12, 2, F, R.D, C.H2.slice(0, 1));
+    const ra = RF.lines.find((r) => r.kind === "fly" && r.arm === "HOMEP" && r.s === 1 && r.set === 1), rb = RF.lines.find((r) => r.kind === "fly" && r.arm === "H16BYC" && r.s === 12 && r.set === 2);
+    const keys = ["own", "corr", "gated", "switched"], cut = (r, n) => keys.map((k) => r[k].slice(0, n));
+    ok("!! FLOWN AGAIN TO THE BIT: HOMEP draw 1's first two lives of H1 and H16BYC draw 12's first of H2 are the committed homes all three ways and the switch", J(keys.map((k) => a[k])) === J(cut(ra, 2)) && J(keys.map((k) => b[k])) === J(cut(rb, 1)) &&
+        a.weightsHash === ra.weightsHash && b.weightsHash === rb.weightsHash && ra.D === 0.3 && rb.D === 0.3, J([a.gated, ra.gated.slice(0, 2), b.gated, rb.gated.slice(0, 1)]));
+});
+
 console.log(`\nflyTallyGated-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

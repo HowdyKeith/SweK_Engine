@@ -71,3 +71,45 @@ DEV: 48 flies x 200 lives x 6 settings. HELD: 48 flies x 2,400 lives x 3 ways, p
 about an hour for DEV and four hours for HELD on four cores. `node tools/ship/takeFlyTallyGated.mjs dev [--jobs N]` ->
 `brain/flyTallyGatedDev.jsonl`, committed before `... held`; `node tools/ship/takeFlyTallyGated.mjs held [--jobs N]` ->
 `brain/flyTallyGatedRound.jsonl`, committed byte for byte before `... read`. The verdict will be section 7, "The result".
+
+## 7. The result
+`brain/flyTallyGatedRound.jsonl` (97 records, sha256 8a7775c2be6538d25cc10a34c247a27b1ad0bb31098302c834aeb0c61c17d757)
+was committed unread at 5807e70ec, after DEV's file (48 records, sha256
+18d10a999769aec5e875f0e21fcec157980ab3d9e5b4c99bde34ef9723b13a82, committed at 32ce076ea), and read once with
+`node tools/ship/takeFlyTallyGated.mjs read`. The checks hold: DEV whole and as chosen, every fly once on each set at DEV's
+D with its committed weights, a home in [0, 1] for every life all three ways, and HOMEP draw 1 the same twice.
+
+**DEV chose D = 0.3**, the smallest setting in the grid. The 48-fly mean home on DEV fell as D rose, from 0.6172 at 0.3 to
+0.6111 at pi. So the best D may lie below the grid; nothing here tests that.
+
+| | H1 | H2 |
+|---|---|---|
+| K1 gated less corrected | -0.0041, 99% [-0.0181, +0.0099], p 0.45: CANNOT | -0.0100, 99% [-0.0247, +0.0044], p 0.075: CANNOT |
+| K2 gated less own | +0.0317, 99% [+0.0232, +0.0405], p 2.5e-20: BETTER | +0.0240, 99% [+0.0147, +0.0334], p 5.2e-11: BETTER |
+
+**K1: CANNOT BE TOLD. K2: THE GATED TALLY FINDS HOME BETTER THAN THE FLY'S OWN.**
+
+Described, and not weighed by the rule:
+* The gate switched to the own tally on 40.4% of fly-lives on H1 and 38.2% on H2.
+* The corrected tally's gain over the own was +0.0358 (t 5.37) on H1 and +0.0341 (t 4.91) on H2. This is the third time it
+  has come out ahead on fresh lives.
+* By half (lives cut at the median of their 48-fly own home):
+
+  | | LOW half, corrected | LOW half, gated | HIGH half, corrected | HIGH half, gated |
+  |---|---|---|---|---|
+  | gain over own, H1 | +0.1315 | +0.0681 | -0.0599 | -0.0046 |
+  | gain over own, H2 | +0.1291 | +0.0640 | -0.0610 | -0.0160 |
+  | loss share, H1 | 0.1065 | 0.0295 | 0.1310 | 0.0449 |
+  | loss share, H2 | 0.1323 | 0.0358 | 0.1286 | 0.0588 |
+
+**What it means.** The gate does what it was built to do on the homed lives: it gives back most of the correction's cost
+there. But it gives back about half of the gain on the lives the correction helps, so the two come out about even, and
+the gated tally cannot be told from the corrected one on either set. **Disagreement at the turn does not pick out the lives
+the correction costs**: it switches about as readily on the lives the correction would have saved. The gated tally still
+finds home better than the fly's own on both sets, by less than the corrected tally does, though that gap is not tested.
+
+**What it does not mean.** It does not say no gate can work, only that this signal, at these settings, does not separate
+the two kinds of life. It does not say anything about D below 0.3, about other flies, or about the animal.
+
+**Expectations, as registered:** DEV chooses a D below pi, 85: **came** (0.3). K1 BETTER on both sets, 55: **did not
+come** (CANNOT on both, with the point estimates below zero). K2 BETTER on both, 70: **came**.
