@@ -582,14 +582,16 @@ await section(async () => {
     await open(local(run) + "&ghost=1"); await pg.evaluate(() => window.__subShip.advance(500)); const own = await pg.evaluate(() => window.__subShip.readFriends().length);
     await open(local(run) + "&ghost=1&by=" + encodeURIComponent("Tom &amp; Jerry") + "&won=1.25"); await pg.keyboard.down("a"); await pg.evaluate(() => window.__subShip.advance(30)); await pg.keyboard.up("a");
     const first = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); document.getElementById("scoresBtn").click(); const a = document.querySelector("#friends a.raceAgain"); return { F: h.readFriends(), href: a && a.getAttribute("href"), row: [...(document.querySelector("#friends tr:nth-child(2)") || { children: [] }).children].map((td) => td.textContent) }; });
-    await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + first.href.replace("?race=1#", "?race=1&pause=1#")); await pg.evaluate(() => window.__subShip.advance(500));
+    await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + first.href.replace("?race=1#", "?race=1&pause=1#"));
+    // the second race flown with the friend's own keys: a tie, and the tally must say so
+    await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p"); await pg.evaluate(() => window.__subShip.advance(500));
     const second = await pg.evaluate(() => { document.getElementById("scoresBtn").click(); return { F: window.__subShip.readFriends(), cells: [...document.querySelectorAll("#friends td")].map((td) => td.textContent), html: document.getElementById("friends").innerHTML }; });
     const f1 = first.F[0], f2 = second.F[0];
-    ok("!! RACES AGAINST FRIENDS: a friend's run raced is kept (their name, their margin, the mission, your result); \"race again\" races it again with their name, and the tally grows (one entry, two races); your own race is not kept as a friend's",
+    ok("!! RACES AGAINST FRIENDS: a friend's run raced is kept (their name, their margin, the mission, your result); \"race again\" races it again with their name, and the tally grows (one entry, two races: a win, then a tie flown with the friend's own keys); your own race is not kept as a friend's",
         own === 0 && first.F.length === 1 && f1.by === "Tom &amp; Jerry" && f1.won === 1.25 && f1.tally.won === 1 && f1.last === "you" && /by=Tom%20%26amp%3B%20Jerry/.test(first.href || "") && /won=1\.25/.test(first.href || "")
-        && second.F.length === 1 && f2.key === f1.key && f2.tally.won + f2.tally.lost + f2.tally.tied === 2 && f2.tally.won >= 1 && errs.length === 0, JSON.stringify({ own, f1, href: (first.href || "").slice(-60), f2: f2 && f2.tally }));
+        && second.F.length === 1 && f2.key === f1.key && f2.tally.won === 1 && f2.tally.lost === 0 && f2.tally.tied === 1 && f2.last !== "you" && f2.last !== "ghost" && errs.length === 0, JSON.stringify({ own, f1, href: (first.href || "").slice(-60), f2: f2 && f2.tally }));
     ok("!! THE LIST SHOWS IT AS TEXT: the name as written (\"Tom &amp; Jerry\", not \"Tom & Jerry\"), the margin, the mission, the tally",
-        first.row[0] === "Tom &amp; Jerry (won by 1.25)" && first.row[1] === "free play" && first.row[2] === "1 won, 0 lost" && second.cells[2] === "2 won, 0 lost" && second.cells[0] === "Tom &amp; Jerry (won by 1.25)" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
+        first.row[0] === "Tom &amp; Jerry (won by 1.25)" && first.row[1] === "free play" && first.row[2] === "1 won, 0 lost" && second.cells[2] === "1 won, 0 lost, 1 tied" && second.cells[0] === "Tom &amp; Jerry (won by 1.25)" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
     // THE TRAIL'S LENGTH: 10, 20 or 40 s, kept; 40 s gives 41 or 42 points 60.4 s in, 10 s gives 11 or 12
     const trail = async (len) => { await open(local(run) + "&ghost=1"); await pg.evaluate((v) => { document.getElementById("settingsBtn").click(); const sel = document.getElementById("trailLen"); sel.value = String(v); sel.dispatchEvent(new Event("change")); document.getElementById("settingsBtn").click(); }, len);
         await open(local(run) + "&ghost=1"); return pg.evaluate(() => new Promise((res) => { const h = window.__subShip; h.advance(60.4); requestAnimationFrame(() => requestAnimationFrame(() => res({ kept: localStorage.getItem("subShip.ghostTrailS"), s: h.ghostPath.trailS, n: h.ghostTrail.geometry.drawRange.count }))); })); };
@@ -687,3 +689,11 @@ process.exit(fails === 0 ? 0 : 1);
 // (2026-12-04) THE FULL RUN AFTER SECTION 16 found section 8 red: the settings dialog, grown by the name and the ghost's-path lines, overflowed its 80vh by 58 px
 // at 900 x 600, so three buttons sat below the fold, under whatever was behind them. The rows are 1 px padded now (not 3) and the two checkboxes share a line;
 // it fits unscrolled at 900 x 600 and on a 390 x 664 phone. A real fault in the page, caught by an old row.
+// SABOTAGE (2026-12-04, section 17; flown on the section alone, ONE worker -- three browsers at once timed the section's page loads out, every mutant "threw"):
+// 15 mutants. 14 RED at first -- watching your mate alters its order; no faint-hold mode; everything called keeping station; the station ring on the wrong side;
+// the map shown as the sub too (GREEN until the row played the sub IN the pair game -- a sub game with no mate hid it anyway: red); the map hidden always
+// (the section throws: red); your own races kept as friends'; each race a new entry; the friend's key keeping by/won; the name as HTML; race again without the
+// name (2 red each, but HTML 1); the trail's length not kept; the trail ignoring it; the kept length not read. ONE GREEN: THE TALLY COUNTING EVERY RACE A WIN
+// (both of the row's races were wins -- the second is now flown with the friend's own keys, a tie, and the tally must read 1 won, 0 lost, 1 tied: red).
+// The plain mate's map flips between "keeping station ahead" and "hunting" every few seconds on seed 6: that is the helm, which turns on every boat it hears,
+// faint or not -- the chase the faint hold leaves out.
