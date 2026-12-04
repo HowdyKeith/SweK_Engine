@@ -65,3 +65,45 @@ animal.
 96 trainings plus the recheck, at about the cost of round 5's (a 42-cell net), on four cores: about an hour and a half.
 `node tools/ship/takeFlyEscapeSides.mjs run [--jobs N]` writes `brain/flyEscapeSidesRound.jsonl`, which is committed byte
 for byte before `... read`. The verdict will be section 7, "The result".
+
+## 7. The result (the results file committed unread at c51593d36, sha256 d1058d74...; then read once)
+98 records: the floors in the sided scene, 96 trainings and the recheck. The run took 61.0 minutes on four cores. **The checks
+hold.**
+
+| arm   | n  | mean   | median | sd     | least  | most   | below the reflex | below 0.72 |
+|-------|----|--------|--------|--------|--------|--------|------------------|------------|
+| SIDES | 32 | 0.7519 | 0.7525 | 0.0023 | 0.7450 | 0.7551 | 0                | 0          |
+| BOTH  | 32 | 0.7495 | 0.7494 | 0.0020 | 0.7436 | 0.7545 | 0                | 0          |
+| CROSS | 32 | 0.7513 | 0.7516 | 0.0024 | 0.7465 | 0.7554 | 0                | 0          |
+
+* **E1: BETTER.** SIDES is above BOTH on 26 draws and below on 6 (p 5.4e-4).
+  `A FLY WITH SIDED EYES ESCAPES BETTER THAN ONE THAT SEES WITH BOTH EYES IN EVERY CELL`.
+* **E2: CANNOT BE TOLD.** SIDES is above CROSS on 18 draws and below on 14 (p 0.60).
+  `THE REAL SIDES CANNOT BE TOLD APART FROM SWAPPED SIDES`.
+
+**What E1 is, and is not.** The gain is small: 0.0028 at the median of the paired differences, about a tenth of the reflex's
+distance below these flies. **And it is the sides, not the real sides.** E2 cannot tell the real assignment from the
+swapped one. Described, not tested: CROSS is above BOTH on 23 of the 32 draws (median difference 0.0021), so swapped sides
+gain most of what the real ones do. What helps is giving each half of the circuit its own half of the view, so that the two
+halves see different numbers. Which half sees which matters little or not at all, as expected of a circuit whose halves are
+near mirror images. In the audit (described, the means over each arm's 32 flies of 200 lives): sided flies are caught less
+(SIDES 4.2 and CROSS 4.4 a fly, against BOTH 5.9). They flee a few more passes (102.6 and 102.3 of about 349, against 95.5)
+and feed very slightly less (0.525 against 0.529). No training failed in any arm; this circuit trains surely here, as in
+round 5.
+On the audit lives with the reflex flying, a mover was on the fly's left on 0.483 of the 20,252 ticks that had one, and on
+its right on 0.517. None was ever dead ahead or behind.
+
+**Expectations against what came:**
+* E1 CANNOT (70): **did not come**.
+* E1 BETTER (15): **came**.
+* E1 WORSE (15): **did not come**.
+* E2 CANNOT (85): **came**.
+
+The reason I gave for E1 CANNOT ("one bit of side does not carry" the bearing's steadiness) was wrong at 32 draws, by a
+little. I do not know from this round why sides help. A guess, not tested: with sides, the two Giant Fibers are driven
+differently, and the side a mover is on changes as the fly turns or a pass goes by, which carries some of the bearing.
+
+**What it means.** Giving each of the real circuit's cells only its own side's view, the one fact of the eye the data
+holds, makes a slightly better escape fly than giving every cell the whole view. The gain comes from having two sides,
+not from which cells are on which. It says nothing of receptive fields within a side, which this round does not have. Of
+this circuit in this scene; nothing here is of the animal.

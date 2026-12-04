@@ -11,11 +11,15 @@
 //   3  THE ARMS                 SIDES gives each cell its own side, CROSS the other, BOTH is round 5's GF arm and trains to the bit as it does; the start is the reflex
 //   4  THE RECORDS              made here, scores planted: E1 and E2 each better, worse and not told, ties against the claim; the broken sets refused
 //   5  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   6  THE VERDICT              the results file as committed unread at c51593d36: the checks, the reading to the line, E1 and E2, what is described, re-scores, the note
 // SABOTAGE LOG (2026-12-04) -- byte-safe runner, this gate alone, rows red: T1 the draws round 13's 6 | T2 SIDES given both eyes 1 | T3 CROSS the real sides 1 | T4 left the other way 1 | T5 the
 //   facing never turns 2 | T6 the start faces home 1 | T7 dead ahead the left eye only 1 | T8 the sided view draws a new number 1 | T9 the round in the plain scene 3 | T10 the trainer's scene plain 1 |
 //   T11 E1 against CROSS 1 | T12 E1 not paired by draw 2 | T13 alpha 0.05 1 | T14 the recheck unchecked 1 | T15 the untrained flies unchecked 1 | T16 the command rechecks BOTH 1 | T17 a round draw
 //   trained before the verdict 1 | T18 an expectation moved 1. FINDING: T7 first went 0 red -- no mover is ever dead ahead on the gate's lives, and the check asked sideOf, not the view; section 2 now
 //   reads the view at bearings -90, 90 and 0 degrees. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-04, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading 25 above 1 | V3 E1 against CROSS 4 | V4 the
+//   pairs reversed 7 | V5 left the other way 3 | V6 the note names another commit 1 | V7 the note drops that it is the sides 1 | V8 the note's E1 CANNOT came 1 | V9 the re-scores in the plain scene 4 |
+//   V10 a training after the marker 1 | V11 the failure mark 0.75 3 | V12 the note drops what it means 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,6 +40,8 @@ import * as C12 from "./flyEscapeFishMemory.mjs";
 import * as C13 from "./flyEscapeMemoryStep.mjs";
 import { EscapeEnv, RULES, OBS_DIM, SIDED_OBS_DIM, SIZE_L, LOOM_L, SIZE_R, LOOM_R } from "../../brain/rl/escapeEnv.mjs";
 import * as T from "../../brain/gfVisualTopology.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -152,5 +158,35 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_SIDES_WIP.md section 7): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at c51593d36 before it was read, and is read here from the file; three flies re-scored and the sides counted again, under a minute)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines);
+    const draws = lines.filter((r) => r.kind === "draw"), rec = (a, s) => draws.find((r) => r.arm === a && r.s === s);
+    ok("!! the results file is the one the run wrote: 98 records, sha256 d1058d744dfc06a3... (one start, 61.0 minutes, no restart)", lines.length === 98 && createHash("sha256").update(bytes).digest("hex") === "d1058d744dfc06a3089e00ee6483ef74877301c29e3cf31381c0c2fec16979ca");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once (the sides counted again on the 200 audit lives)", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "arm     n   mean    median  sd      least   most    below the reflex  below 0.72",
+        "SIDES  32  0.7519  0.7525  0.0023  0.7450  0.7551   0                 0",
+        "BOTH   32  0.7495  0.7494  0.0020  0.7436  0.7545   0                 0",
+        "CROSS  32  0.7513  0.7516  0.0024  0.7465  0.7554   0                 0",
+        "E1 (SIDES against BOTH, the same draw): 26 above, 6 below, 0 equal; exact two-sided p 5.351e-4",
+        "  A FLY WITH SIDED EYES ESCAPES BETTER THAN ONE THAT SEES WITH BOTH EYES IN EVERY CELL",
+        "E2 (SIDES against CROSS, the same draw): 18 above, 14 below, 0 equal; exact two-sided p 5.966e-1",
+        "  THE REAL SIDES CANNOT BE TOLD APART FROM SWAPPED SIDES",
+        "described: of 20252 ticks with a mover on the audit lives (the reflex flying), 0.4827 on the left only, 0.5173 on the right only, 0.0000 on both"]));
+    ok("!! *** E1: A FLY WITH SIDED EYES ESCAPES BETTER THAN ONE THAT SEES WITH BOTH EYES IN EVERY CELL (26 above, 6 below, p 5.4e-4) *** -- E2: THE REAL SIDES CANNOT BE TOLD APART FROM SWAPPED SIDES (18 above, 14 below)",
+        R.E1.word === C.WORDS.E1[0] && R.E1.above === 26 && R.E1.below === 6 && R.E1.ties === 0 && R.E2.word === C.WORDS.E2[2] && R.E2.above === 18 && R.E2.below === 14);
+    const by = (a) => draws.filter((r) => r.arm === a).sort((x, y) => x.s - y.s), cr = by("CROSS"), bo = by("BOTH"), above = cr.filter((r, i) => r.score > bo[i].score).length, m = (a, k) => by(a).reduce((x, r) => x + r[k], 0) / 32;
+    ok("!! DESCRIBED: CROSS is above BOTH on 23 of 32 (the sides, not which); caught a fly SIDES 4.22, CROSS 4.44, BOTH 5.94; no training below 0.72 in any arm",
+        above === 23 && Math.abs(m("SIDES", "caught") - 4.219) < 1e-3 && Math.abs(m("CROSS", "caught") - 4.438) < 1e-3 && Math.abs(m("BOTH", "caught") - 5.938) < 1e-3 && draws.every((r) => r.score >= C.FAIL_BELOW));
+    const again = (a, s) => { const r = rec(a, s), p = C.ROUND.policyOf(a, s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING: SIDES draw 517, BOTH draw 501 and CROSS draw 532 give their scores again from their weights to the bit, in the sided scene",
+        again("SIDES", 517) === rec("SIDES", 517).score && again("BOTH", 501) === rec("BOTH", 501).score && again("CROSS", 532) === rec("CROSS", 532).score);
+    const note = src("brain/FLY_ESCAPE_SIDES_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, that it is the sides and not the real sides, the expectations against what came, and what it means",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.E1.word}\``) && res.includes(`\`${R.E2.word}\``) && /c51593d36/.test(res) && /\*\*And it is the sides, not the real sides\.\*\*/.test(res) &&
+        /E1 CANNOT \(70\): \*\*did not come\*\*/.test(res) && /E1 BETTER \(15\): \*\*came\*\*/.test(res) && /E2 CANNOT \(85\): \*\*came\*\*/.test(res) && /\*\*What it means\.\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeSides-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores three flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeSides-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
