@@ -26,7 +26,7 @@ console.log("2. THE FIGHT");
     const t = F1.pairOf(2303, S.SUB), h = F1.pairOf(2303, "hider");
     ok("!! THE SUB IS FLOWN: on 2303 the trained sub gives plain -1 and faint-hold +1; the hider does not", t.plain === -1 && t.faint === 1 && !(h.plain === -1 && h.faint === 1), JSON.stringify({ t, h }));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
-    ok("!! WHAT IT DECIDES: the hard ship's mate (hardPair()) sails the plain helm now -- the faint-hold helm only for YOUR mate (state.escort \"pair\")", /const e = state\.escort === "pair" && state\.mateHelm === "faint"/.test(page) && S.GAME_CHANGE.fight === null && /Hard, as the sub/.test(S.GAME_CHANGE.text));
+    ok("!! WHAT IT DECIDES: the hard ship's mate (hardPair()) sails the plain helm now -- the faint-hold helm only for YOUR mate (state.escort \"pair\")", /const e = state\.escort === "pair" && sc\.escorts \? sc\.escorts\[0\] : null/.test(page) && /state\.mateHelm === "faint" \? makeReactingMate\(/.test(page) && S.GAME_CHANGE.fight === null && /Hard, as the sub/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");
 {
