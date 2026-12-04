@@ -79,3 +79,64 @@ model in this scene; nothing here is of the animal.
 No training. 200 grid flies on 200 lives, then three flies on 400: about a minute on one core.
 `node tools/ship/takeFlyEscapeGfModel.mjs run` writes `brain/flyEscapeGfModelRound.jsonl`, which is committed byte for
 byte before `... read`. The verdict will be section 8, "The result".
+
+## 8. The result (the results file committed unread at 83c30db4a, sha256 cc203f8b...; then read once)
+204 records: the 200 grid flies, the choice and the three test flies. The run took 6 seconds. **The checks hold.**
+
+**The choice**: a threshold of 0.05 mV with a 20 ms tick, trial mean 0.5446. **The threshold is at the grid's lowest
+edge.** At every tick length the best threshold was 0.05 mV: 0.5070, 0.5327, 0.5446, 0.5356 and 0.5356 at 5, 10, 20, 40
+and 80 ms.
+
+| fly (400 test lives) | mean   | caught / strikes | fled passes | share of time fed |
+|----------------------|--------|------------------|-------------|-------------------|
+| GF (chosen)          | 0.5476 | 9 / 873          | 750 / 750   | 0.1178            |
+| reflex               | 0.6377 | 99 / 766         | 161 / 674   | 0.5230            |
+| fleeing everything   | 0.5352 | 6 / 933          | 784 / 784   | 0.0853            |
+
+* **G1: WORSE.** The GF fly is above the reflex on 107 lives and below on 293 (p 4.2e-21).
+  `THE PUBLISHED GIANT FIBER MODEL ESCAPES WORSE THAN THE REFLEX`.
+* **G2: BETTER.** It is above fleeing everything on 374 lives and below on 15, with 11 equal (p 4.1e-80).
+  `THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN FLEEING FROM EVERYTHING`.
+
+**What G2 is, said plainly: fleeing everything a little later.** A threshold of 0.05 mV is under the potential any
+visible disk gives the model once its delays have passed (0.109 mV for a still disk at 8 cells, and about 0.11 to 0.12
+for any small one). So the chosen fly flees every mover it sees. It fled 750 of 750 passes. It does not tell a strike
+from a pass. It goes home one or two ticks after first sight rather than at once, because until the tonic term's
+37.5 ms delay has passed the model's potential is near 0. Those ticks are spent feeding: it fed 0.118 of the time against
+fleeing everything's 0.085, and was caught 9 times against 6. G2's word is a result about that delay, not about the
+model telling looms apart. At every threshold that would ask the model to tell them apart, the scratch showed the fly
+jumping too late (section 2).
+
+**Described, the potential the model gives a strike** (computed from the geometry, the disk held until every delay has
+passed, at the chosen 20 ms tick; "closing" adds a strike's expansion at 0.55 cells a tick):
+
+| distance | size        | still    | closing  |
+|----------|-------------|----------|----------|
+| 16 cells | 4.3 degrees | 0.121 mV | 0.124 mV |
+| 12 cells | 5.7 degrees | 0.114 mV | 0.120 mV |
+| 8 cells  | 8.6 degrees | 0.109 mV | 0.121 mV |
+| 4 cells  | 17.1 degrees | 0.401 mV | 0.449 mV |
+| 2 cells  | 33.4 degrees | 1.976 mV | 2.156 mV |
+
+Out to 8 cells, where a strike must already be fled, the model's potential is flat and the closing term adds a hundredth
+of a millivolt. It rises only from about 4 cells, by which time a strike is a few ticks from the fly. The 2 cell row is
+above the observation's 28.6 degree cap; the fly itself never sees more than 28.6 degrees.
+
+**A correction to this note:** section 2 gave the far-disk potential as "about 0.12 to 0.13 mV". That was a hand
+estimate. The model gives 0.109 mV at 8 cells (the tonic term less a little of i2), and the gate pins 0.109.
+
+**Expectations against what came:**
+* G1 WORSE (95): **came**.
+* G2 WORSE (45): **did not come**.
+* G2 CANNOT (50): **did not come**.
+* G2 BETTER (5): **came**, for the reason above.
+* The chosen threshold under the model's potential for a far disk (85): **came** (0.05 mV, at the grid's edge).
+* The chosen tick 20 ms or longer (70): **came** (20 ms).
+
+**What it means.** Used as a trigger with one threshold, the published sub-threshold potential does not escape this
+scene's strikes as well as the steady-bearing reflex. The best it does on trial lives is to flee everything, slightly
+late. The reason is distance. The model is flat until a disk is about 15 degrees wide, and this scene needs the
+decision at under 9. The paper's model was fitted to looms that end in contact tens of milliseconds later, for an animal
+that takes off at once. This fly must walk 3 to 8 cells home. None of this says the Giant Fiber is a poor escape neuron,
+and it does not test the printed W_i1 against the original MATLAB. Of this model in this scene; nothing here is of the
+animal.

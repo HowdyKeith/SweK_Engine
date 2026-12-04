@@ -9,11 +9,16 @@
 //   2  THE FLY                  its potential IS brain/flyGfLoomModel.mjs's on the same disk sampled at the tick; it reads the observation as registered; it jumps at the threshold and stays jumped
 //   3  THE RECORDS              made here, returns planted: G1 and G2 each better, worse and not told, ties against the claim; the choice by rule; broken sets refused
 //   4  THE COMMAND              run | read; before the verdict no round life is scored and no record read
+//   5  THE VERDICT              the results file as committed unread at 83c30db4a: the checks, the reading to the line, G1 and G2, the chosen fly again, what G2 is, the note
 // SABOTAGE LOG (2026-12-04) -- byte-safe runner, this gate alone, rows red: T1 the test lives the trial's 1 | T2 a threshold missing 1 | T4 the rate not over the tick 1 | T5 theta not halved 1 |
 //   T6 no latch 1 | T7 the latch kept past the mover 1 | T8 W_i1 dropped 2 | T9 ties to the later point 1 | T10 G1 reversed 4 | T11 alpha 0.05 1 | T12 the choice unchecked 1 | T13 the test fly
 //   order unchecked 1 | T14 the command chooses on TEST 1 | T15 the command overwrites 1 | T16 a round life scored before the verdict 2 | T17 an expectation moved 1 | T18 the tie order the other way 2 |
 //   T3b LC4 read at i2's delay 1. FINDINGS: T4 and T5 first went 0 red -- the observation check fed one tick, when every component is still inside its delay and the potential is 0 both ways; it now
 //   feeds four. T3 (LC4 at LPLC2's delay) went 0 red and was the wrong sabotage: d1 and d2 are both 19 ms as printed, so it changes nothing; T3b moves it to d4. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-04, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading 108 above 1 | V3 G1 reversed 7 | V4 W_LC4
+//   doubled in the fly 3 | V5 the latch dropped 3 | V6 the note names another commit 1 | V7 the note drops what G2 is 1 | V8 the note's G2 CANNOT came 1 | V9 the note drops the correction 1 | V10 the
+//   re-score at another tick 1 | V12 the reflex recheck on fleeing everything 2 | V11b a call of runRecords after the marker 1. FINDING: V11 first went 0 red -- it named runRecords without
+//   calling it, which the check rightly does not count; V11b calls it. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +27,7 @@ import * as C from "./flyEscapeGfModel.mjs";
 import * as R3 from "./flyEscapeFresh.mjs";
 import * as M from "../../brain/flyGfLoomModel.mjs";
 import { RULES } from "../../brain/rl/escapeEnv.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -110,5 +116,35 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_GF_MODEL_WIP.md section 8): the only scores on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 83c30db4a before it was read, and is read here from the file; the chosen fly scored again on the test lives, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines);
+    ok("!! the results file is the one the run wrote: 204 records, sha256 cc203f8be5432... (one run, 6 seconds)", lines.length === 204 && createHash("sha256").update(bytes).digest("hex") === "cc203f8be54326eeba669871f257257072e7f0d5c8cd70b668f757225f12d031");
+    ok("!! THE CHECKS HOLD (three trial scores and the reflex's 400 test returns recomputed), and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "chosen: threshold 0.05 mV, tick 20 ms, trial mean 0.5446 -- AT THE GRID'S EDGE (threshold)",
+        "best on trial at each tick: 5 ms 0.05 mV 0.5070 | 10 ms 0.05 mV 0.5327 | 20 ms 0.05 mV 0.5446 | 40 ms 0.05 mV 0.5356 | 80 ms 0.05 mV 0.5356",
+        "fly      test mean  caught/strikes  fled passes  fed",
+        "GF       0.5476     9/873       750/750      0.1178",
+        "reflex   0.6377     99/766      161/674      0.5230",
+        "fleeAll  0.5352     6/933       784/784      0.0853",
+        "G1 (GF against the reflex, the same life): 107 above, 293 below, 0 equal; exact two-sided p 4.216e-21",
+        "  THE PUBLISHED GIANT FIBER MODEL ESCAPES WORSE THAN THE REFLEX",
+        "G2 (GF against fleeing everything): 374 above, 15 below, 11 equal; exact two-sided p 4.050e-80",
+        "  THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN FLEEING FROM EVERYTHING",
+        "described: the potential for a strike at 16 cells (4.3 deg): 0.121 still, 0.124 closing; 12 cells (5.7 deg): 0.114 still, 0.120 closing; 8 cells (8.6 deg): 0.109 still, 0.121 closing; 4 cells (17.1 deg): 0.401 still, 0.449 closing; 2 cells (33.4 deg): 1.976 still, 2.156 closing mV"]));
+    ok("!! *** G1: THE PUBLISHED GIANT FIBER MODEL ESCAPES WORSE THAN THE REFLEX (107 above, 293 below, p 4.2e-21) *** -- G2: BETTER THAN FLEEING FROM EVERYTHING (374 above, 15 below, 11 equal)",
+        R.G1.word === C.WORDS.G1[1] && R.G1.above === 107 && R.G1.below === 293 && R.G1.ties === 0 && R.G2.word === C.WORDS.G2[0] && R.G2.above === 374 && R.G2.below === 15 && R.G2.ties === 11);
+    const gf = lines.find((r) => r.kind === "test" && r.fly === "GF"), again = C.lifeReturns(() => C.gfFly(R.choice.volts, R.choice.tick), C.TEST);
+    ok("!! THE CHOSEN FLY (0.05 mV, 20 ms) SCORED AGAIN on the 400 test lives: its returns and counts to the bit", R.choice.volts === 0.05 && R.choice.tick === 0.02 && J(again.returns) === J(gf.returns) && again.caught === gf.caught && again.fledPass === gf.fledPass && again.fed === gf.fed);
+    ok("!! G2 IS FLEEING EVERYTHING A LITTLE LATE: the chosen threshold is under every visible disk's potential once its delays pass, it fled every pass it saw, and it fed more and was caught more than fleeing everything",
+        R.edge.volts && R.seen.every((s) => s.still > R.choice.volts) && R.flies.GF.fledPass === R.flies.GF.passes && R.flies.GF.fed > R.flies.fleeAll.fed && R.flies.GF.caught > R.flies.fleeAll.caught);
+    const note = src("brain/FLY_ESCAPE_GF_MODEL_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the commit, the edge, what G2 is, the correction of section 2's estimate, the expectations against what came, and what it means",
+        /## 8\. The result/.test(note) && res.includes(`\`${R.G1.word}\``) && res.includes(`\`${R.G2.word}\``) && /83c30db4a/.test(res) && /\*\*The threshold is at the grid's lowest edge\.\*\*/.test(res) &&
+        /\*\*What G2 is, said plainly: fleeing everything a little later\.\*\*/.test(res) && /\*\*A correction to this note:\*\*/.test(res) && /G1 WORSE \(95\): \*\*came\*\*/.test(res) &&
+        /G2 CANNOT \(50\): \*\*did not come\*\*/.test(res) && /G2 BETTER \(5\): \*\*came\*\*/.test(res) && /\*\*What it means\.\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeGfModel-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate runs nothing of the round's but the chosen fly once on the test lives, and starts no process", !/runRecords\(/.test(post) && (post.match(/C\.lifeReturns\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeGfModel-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
