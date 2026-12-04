@@ -846,14 +846,16 @@ await section(async () => {
     const code = await pg.evaluate((F) => window.__subShip.friendCode(F), F);
     await pg.goto("about:blank"); await pg.goto(`${base}?pause=1#friend=${code}`); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1 && /(^#|&)r=/.test(location.hash), null, { timeout: 120000 });
     const raced = await pg.evaluate(() => ({ racing: window.__subShip.state.racing, ghost: !!window.__subShip.live && !!window.__subShip.live.ghost, by: (document.getElementById("raceBy") || {}).textContent || "", offer: !document.getElementById("friendsOffer").hidden, text: document.getElementById("friendsOfferText").textContent, hash: location.hash, search: location.search }));
-    await pg.click("#friendsTake"); await pg.click("#friendsSkip");
+    // taken, and the race played to its end with the offer still open (its part still on the link): the race counted on the same friend -- one entry, two races
+    await pg.click("#friendsTake"); const ended = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); const F = h.readFriends(); return { over: !document.getElementById("end").hidden, n: F.length, races: F[0] ? F[0].tally.won + F[0].tally.lost + F[0].tally.tied : 0 }; });
+    await pg.click("#friendsSkip");
     const after = await pg.evaluate(() => ({ F: window.__subShip.readFriends(), hash: location.hash }));
     const plain = await pg.evaluate((F) => window.__subShip.friendCode({ ...F, key: "seed=3&mission=survive" }), F);
     await open(`${base}?pause=1#friend=${plain}`); const notRace = await pg.evaluate(() => ({ offer: !document.getElementById("friendsOffer").hidden, racing: window.__subShip.state.racing, hash: location.hash.slice(0, 8) }));
-    ok("!! A FRIEND'S LINK INTO THE RACE: opened, the race against that run (the ghost, \"racing Zoë's run -- they won its own race by 1.25\", the page's settings kept) with the offer over it; taken, the friend kept under the race's key; closed, the race's link stays without the offer; a friend that is not a race offered where it opened",
+    ok("!! A FRIEND'S LINK INTO THE RACE: opened, the race against that run (the ghost, \"racing Zoë's run -- they won its own race by 1.25\", the page's settings kept) with the offer over it; taken, the friend kept under the race's key, and the race once over counted on that same friend; closed, the race's link stays without the offer; a friend that is not a race offered where it opened",
         raced.racing && raced.ghost && raced.by === "racing Zoë's run -- they won its own race by 1.25" && raced.offer && /latest race against Zoë/.test(raced.text) && /&friend=/.test(raced.hash) && raced.search === "?pause=1"
-        && after.F.length === 1 && after.F[0].key === F.key && /(^#|&)r=/.test(after.hash) && /&ghost=1/.test(after.hash) && !/friend=/.test(after.hash) && notRace.offer && !notRace.racing && notRace.hash === "#friend=" && errs.length === 0,
-        JSON.stringify({ raced: { ...raced, hash: raced.hash.slice(0, 40) }, after: { n: after.F.length, key: after.F[0] && after.F[0].key === F.key, hash: after.hash.slice(-60) }, notRace }));
+        && ended.over && ended.n === 1 && ended.races === 2 && after.F.length === 1 && after.F[0].key === F.key && /(^#|&)r=/.test(after.hash) && /&ghost=1/.test(after.hash) && !/friend=/.test(after.hash) && notRace.offer && !notRace.racing && notRace.hash === "#friend=" && errs.length === 0,
+        JSON.stringify({ raced: { ...raced, hash: raced.hash.slice(0, 40) }, ended, after: { n: after.F.length, key: after.F[0] && after.F[0].key === F.key, hash: after.hash.slice(-60) }, notRace }));
     // MEASURE MY FRAME RATE: the button measures, keeps what it measured (and on which sea), and says what it means -- on the light sea, only its cost; on the full sea
     // (chosen), slow here, so choose light. A kept measurement on the full sea slower than 30 a second makes auto light; faster, or taken on the light sea, does not
     await open(`${base}?cls=corvette&seed=4`); await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.click("#seaMeasure");
@@ -870,13 +872,15 @@ await section(async () => {
     // (a stencil buffer asked for); the near tier follows the view, rebuilt when that point crosses a 100 m square
     await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
     const tiers = await pg.evaluate(() => { const h = window.__subShip, S = h.sea, gl = document.getElementById("view").getContext("webgl2"), T = window.__subShip.THREE || null, nm = S.near.material, fm = S.far.material, p = h.seaLookPoint(), cell = (w) => (2 * w.half) / w.n;
-        return { stencil: gl.getContextAttributes().stencil, near: [nm.stencilWrite, nm.stencilFunc, nm.stencilZPass, S.near.mesh.renderOrder], far: [fm.stencilWrite, fm.stencilFunc, fm.stencilZPass, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100) }; });
+        // where the camera's view meets the sea, worked here from the camera itself (its matrix's -z), capped at 600 m out
+        const c = h.camera.position, e = h.camera.matrixWorld.elements, dir = [-e[8], -e[9], -e[10]], fl = Math.hypot(dir[0], dir[2]), dd = dir[1] < -1e-3 ? Math.min(600, (c.y / -dir[1]) * fl) : 600, own = [c.x + (dir[0] / fl) * dd, c.z + (dir[2] / fl) * dd];
+        return { stencil: gl.getContextAttributes().stencil, near: [nm.stencilWrite, nm.stencilFunc, nm.stencilZPass, S.near.mesh.renderOrder], far: [fm.stencilWrite, fm.stencilFunc, fm.stencilZPass, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100), own: own.map((v) => Math.round(v / 100) * 100), fromCam: Math.hypot(own[0] - c.x, own[1] - c.z) }; });
     const moved = await pg.evaluate(() => { const h = window.__subShip, c0 = JSON.stringify(h.seaCentre); document.getElementById("follow").value = "sub"; document.getElementById("follow").dispatchEvent(new Event("change")); h.at(200); return new Promise((r) => setTimeout(() => r({ c0, c1: JSON.stringify(h.seaCentre), look: JSON.stringify(h.seaLookPoint().map((v) => Math.round(v / 100) * 100)) }), 1500)); });
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     // three's constants: AlwaysStencilFunc 519, NotEqualStencilFunc 517, ReplaceStencilOp 7681, KeepStencilOp 7680
     ok("!! THE LIGHT SEA'S TWO TIERS: a stencil buffer; the near tier (cells 12.9 m, the full sea's; 400 m about where the camera looks) writes the stencil and draws first, the far tier (60 m cells) draws only where the near did not; the near tier moves with the view",
         tiers.stencil === true && tiers.near.join() === "true,519,7681,2" && tiers.far.join() === "true,517,7680,3" && Math.abs(tiers.cells[0] - 1800 / 140) < 0.1 && tiers.cells[1] === 60 && tiers.half === 400
-        && JSON.stringify(tiers.centre) === JSON.stringify(tiers.look) && moved.c1 !== moved.c0 && moved.c1 === moved.look && errs.length === 0, JSON.stringify({ tiers, moved }));
+        && JSON.stringify(tiers.centre) === JSON.stringify(tiers.own) && tiers.fromCam > 50 && JSON.stringify(tiers.centre) === JSON.stringify(tiers.look) && moved.c1 !== moved.c0 && moved.c1 === moved.look && errs.length === 0, JSON.stringify({ tiers, moved }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
@@ -1008,3 +1012,13 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-12-04, section 21): 11 mutants, ALL 11 RED -- auto always full; the light sea antialiased; the light sea's grid full; ?sea= ignored; the
 //   kept choice ignored; the choice not kept; the grid or the antialiasing fixed whatever the choice; the message without "the next time the page opens"; the
 //   auto option not saying which it gives; a light choice read as full.
+// SABOTAGE LOG (2026-12-04, section 22): 18 mutants. 16 RED at first:
+//   - the replay's ring at the game's last station; the kept station read regardless of the time; only the first station kept (the station row);
+//   - the link not reopened as the race (the section threw at the wait); the page's settings dropped; whose run not carried; no offer over the race (the section
+//     threw at the click); closing the offer dropping the race's link (the race row);
+//   - the measurement not kept (the section threw reading it); kept as the full sea's whatever the sea; the rule blind to which sea; the light sea's message bare;
+//   - no stencil buffer; the far tier not masked; the near tier fixed at the middle; the near tier coarse (the tiers row).
+// THE RACE'S KEY KEEPING THE OFFER'S PART and THE LOOK POINT AT THE CAMERA were GREEN: the race row closed the offer (taking its part off the link) before any race
+// ended, and the tiers row checked the near tier against the page's own look point. The race row now plays the race to its end with the offer still open and
+// wants one friend with two races; the tiers row works the view's meeting with the sea from the camera itself. Both red now.
+// (Section 21 swept again for the two-tier light sea: 7 mutants, ALL 7 RED, among them the light sea drawn as one grid.)
