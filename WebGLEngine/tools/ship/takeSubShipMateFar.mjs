@@ -14,6 +14,9 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED, THE OTHER WAY -- far less ahead -0.125, z -2.73 (the hider -1.41, the co3 sub -2.27,
 //   the trained sub -0.30, the screen raider -0.81, the wary sub -1.16). If that holds, 250 m is a local best: 150 m and 350 m both worse.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateFar-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateFar.reading.json): NOT CREDITED -- THE OTHER WAY. Far less ahead -0.091, z -3.78 (the hider -1.93, the co3 sub -2.25, the
+//   trained sub -0.87, the screen raider 0.00, the wary sub -2.40); the sub sunk 366 at 350 m against 422 at 250 m, the lead lost 4 against 2, of 640. 250 m stays,
+//   now with both sides measured: 150 m (z -2.46) and 350 m (z -3.78) are both worse. The forecast's sign held (z -2.73 on 32 seeds a sub).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

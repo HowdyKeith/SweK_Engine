@@ -25,6 +25,7 @@
 //  19  THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK   (2026-12-04)
 //  20  WHAT YOUR MATE CHASED IN A REPLAY, THE TOUR OF YOUR MATE'S GAME, ONE FRIEND'S LATEST RACE AS A SHORT LINK   (2026-12-04)
 //  21  THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES   (2026-12-04)
+//  22  YOUR MATE'S STATION IN A REPLAY, A FRIEND'S LINK INTO THE RACE, MEASURE MY FRAME RATE, THE LIGHT SEA'S TWO TIERS   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -799,11 +800,11 @@ await section(async () => {
     const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
     pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
     const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
-    const sea = () => pg.evaluate(() => { const h = window.__subShip, gl = document.getElementById("view").getContext("webgl2") || document.getElementById("view").getContext("webgl"); return { sea: h.SEA, n: h.seaN, aa: gl.getContextAttributes().antialias, pref: h.seaPref, tag: document.getElementById("view").dataset.sea }; });
+    const sea = () => pg.evaluate(() => { const h = window.__subShip, gl = document.getElementById("view").getContext("webgl2") || document.getElementById("view").getContext("webgl"); return { sea: h.SEA, n: h.seaN, tris: h.seaTris, tiers: !!h.sea.near, aa: gl.getContextAttributes().antialias, pref: h.seaPref, tag: document.getElementById("view").dataset.sea }; });
     await open(`${base}?cls=corvette&seed=4`); await pg.evaluate(() => localStorage.clear()); await open(`${base}?cls=corvette&seed=4`);
     const auto = await sea(), names = await pg.evaluate(() => { const f = window.__subShip.seaDetailOf; return [f("auto", "Google SwiftShader"), f("auto", "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)"), f("auto", "llvmpipe (LLVM 15.0.7, 256 bits)"), f("auto", "NVIDIA GeForce RTX 3060/PCIe/SSE2"), f("auto", "Intel(R) UHD Graphics 620"), f("auto", ""), f("full", "Google SwiftShader"), f("light", "NVIDIA GeForce RTX 3060")]; });
-    ok("!! THE SEA ON AUTO (this browser renders in software): light -- the 70-cell grid, no antialiasing; auto takes light only for a software renderer's name (SwiftShader, llvmpipe), full for a GPU or no name; a choice of full or light is kept whatever the name",
-        auto.pref === "auto" && auto.sea === "light" && auto.tag === "light" && auto.n === 70 && auto.aa === false && names.join() === "light,light,light,full,full,full,full,light" && errs.length === 0, JSON.stringify({ auto, names }));
+    ok("!! THE SEA ON AUTO (this browser renders in software): light -- two tiers, under 12,000 triangles (the full sea's 39,200), no antialiasing; auto takes light only for a software renderer's name (SwiftShader, llvmpipe), full for a GPU or no name; a choice of full or light is kept whatever the name",
+        auto.pref === "auto" && auto.sea === "light" && auto.tag === "light" && auto.tiers && auto.tris < 12000 && auto.aa === false && names.join() === "light,light,light,full,full,full,full,light" && errs.length === 0, JSON.stringify({ auto, names }));
     // chosen in the settings: kept, said to apply when the page next opens, and taken then; ?sea= wins over what is kept
     await pg.evaluate(() => document.getElementById("settingsBtn").click());
     const opts = await pg.evaluate(() => [...document.querySelectorAll("#seaPref option")].map((o) => [o.value, o.textContent]));
@@ -811,12 +812,71 @@ await section(async () => {
     await open(`${base}?cls=corvette&seed=4`); const full = await sea(); await open(`${base}?cls=corvette&seed=4&sea=light`); const byUrl = await sea();
     ok("!! THE SEA BY CHOICE: the setting offers auto (saying which it gives here), full and light; a change is kept and said to apply when the page next opens (not before), and then the full sea -- the 140-cell grid, antialiased; ?sea=light wins over what is kept",
         opts.map((o) => o[0]).join() === "auto,full,light" && opts[0][1] === "auto (light here)" && said.kept === "full" && said.msg === "the full sea from the next time the page opens" && said.still === "light"
-        && full.sea === "full" && full.n === 140 && full.aa === true && full.pref === "full" && byUrl.sea === "light" && byUrl.n === 70 && byUrl.aa === false && errs.length === 0, JSON.stringify({ opts, said, full, byUrl }));
-    // WHAT IT SAVES: the frame time, light against full, here (software rendering): light under 80% of full (measured 41 ms against 91-95 ms)
+        && full.sea === "full" && full.n === 140 && !full.tiers && full.tris === 39200 && full.aa === true && full.pref === "full" && byUrl.sea === "light" && byUrl.tiers && byUrl.aa === false && errs.length === 0, JSON.stringify({ opts, said, full, byUrl }));
+    // WHAT IT SAVES: the frame time, light against full, here (software rendering): light under 80% of full (measured 41 ms against 91-95 ms for the 70-cell light
+    // sea; 57-76 ms against 154-167 ms for the two tiers, on a busier machine)
     const frameMs = async (v) => { await open(`${base}?cls=corvette&seed=4&sea=${v}`); await pg.waitForTimeout(4000); return pg.evaluate(async () => { const f0 = window.__subShip.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, 6000)); return (performance.now() - t0) / Math.max(1, window.__subShip.frames - f0); }); };
     const msFull = await frameMs("full"), msLight = await frameMs("light");
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     ok("!! WHAT THE LIGHT SEA SAVES: a frame under 80% of the full sea's, on this software renderer", msLight < msFull * 0.8 && errs.length === 0, JSON.stringify({ msFull: +msFull.toFixed(1), msLight: +msLight.toFixed(1) }));
+});
+console.log("22. YOUR MATE'S STATION IN A REPLAY, A FRIEND'S LINK INTO THE RACE, MEASURE MY FRAME RATE, THE LIGHT SEA'S TWO TIERS (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const local = (url) => url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base);
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // YOUR MATE'S STATION IN A REPLAY: a pair game (the hider, seed 6, the agree hold) played, the station ring's place on your mate's map and the station kept every
+    // 5 s; then its replay at the same times -- the ring where the game drew it, and the station the same, including after the mate moved to its second station
+    await open(`${base}?mission=huntHider&seed=6&pause=1&mateHelm=agree`);
+    const live = await pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("mateMap"), seen = [];
+        for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) { h.advance(1); if (i % 5 === 0) seen.push([h.state.t, cv.dataset.station || null, JSON.stringify(h.live.mate.station())]); }
+        return { seen, replay: h.replayUrl, raceHash: h.replayUrl.split("#")[1] }; });
+    await open(local(live.replay).replace("#", "?pause=1#"));
+    const back = await pg.evaluate((seen) => { const h = window.__subShip, cv = document.getElementById("mateMap"); return seen.map(([t]) => { h.at(t); return [cv.dataset.station || null, JSON.stringify(h.live.mate.stationAt(t))]; }); }, live.seen);
+    const near = (a, b) => a && b && a.split(",").every((v, i) => Math.abs(+v - +b.split(",")[i]) < 1.5), kinds = new Set(live.seen.map((x) => x[2]));
+    const same = live.seen.filter(([, ring, st], i) => near(ring, back[i][0]) && st === back[i][1]).length;
+    ok("!! YOUR MATE'S STATION, IN THE REPLAY: at each time the ring drawn where the game drew it (to 1.5 px) and the station the one the mate kept then -- across the change from its first station to its second",
+        kinds.size >= 2 && same === live.seen.length && errs.length === 0, JSON.stringify({ kinds: [...kinds], same, n: live.seen.length, diff: live.seen.map((x, i) => [x[0], x[1], back[i][0], x[2], back[i][1]]).filter((x, i) => !(near(x[1], x[2]) && x[3] === x[4])).slice(0, 3) }));
+    // A FRIEND'S LINK INTO THE RACE: one friend's latest race (a real run, raced) opened on its own reopens as that race -- the ghost, whose run, what they won by --
+    // with the offer over it; taken, that friend kept under the race's own key; closed, the race's link stays (only the offer's part gone). A friend's entry that is
+    // not a race is offered where it opened.
+    const F = { key: `${live.raceHash}&ghost=1`, by: "Zoë", won: 1.25, mission: "hunt the hider", you: "ship", last: "you", lastYou: 1, lastGhost: 0.5, when: 5, tally: { won: 1, lost: 0, tied: 0 } };
+    const code = await pg.evaluate((F) => window.__subShip.friendCode(F), F);
+    await pg.goto("about:blank"); await pg.goto(`${base}?pause=1#friend=${code}`); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1 && /(^#|&)r=/.test(location.hash), null, { timeout: 120000 });
+    const raced = await pg.evaluate(() => ({ racing: window.__subShip.state.racing, ghost: !!window.__subShip.live && !!window.__subShip.live.ghost, by: (document.getElementById("raceBy") || {}).textContent || "", offer: !document.getElementById("friendsOffer").hidden, text: document.getElementById("friendsOfferText").textContent, hash: location.hash, search: location.search }));
+    await pg.click("#friendsTake"); await pg.click("#friendsSkip");
+    const after = await pg.evaluate(() => ({ F: window.__subShip.readFriends(), hash: location.hash }));
+    const plain = await pg.evaluate((F) => window.__subShip.friendCode({ ...F, key: "seed=3&mission=survive" }), F);
+    await open(`${base}?pause=1#friend=${plain}`); const notRace = await pg.evaluate(() => ({ offer: !document.getElementById("friendsOffer").hidden, racing: window.__subShip.state.racing, hash: location.hash.slice(0, 8) }));
+    ok("!! A FRIEND'S LINK INTO THE RACE: opened, the race against that run (the ghost, \"racing Zoë's run -- they won its own race by 1.25\", the page's settings kept) with the offer over it; taken, the friend kept under the race's key; closed, the race's link stays without the offer; a friend that is not a race offered where it opened",
+        raced.racing && raced.ghost && raced.by === "racing Zoë's run -- they won its own race by 1.25" && raced.offer && /latest race against Zoë/.test(raced.text) && /&friend=/.test(raced.hash) && raced.search === "?pause=1"
+        && after.F.length === 1 && after.F[0].key === F.key && /(^#|&)r=/.test(after.hash) && /&ghost=1/.test(after.hash) && !/friend=/.test(after.hash) && notRace.offer && !notRace.racing && notRace.hash === "#friend=" && errs.length === 0,
+        JSON.stringify({ raced: { ...raced, hash: raced.hash.slice(0, 40) }, after: { n: after.F.length, key: after.F[0] && after.F[0].key === F.key, hash: after.hash.slice(-60) }, notRace }));
+    // MEASURE MY FRAME RATE: the button measures, keeps what it measured (and on which sea), and says what it means -- on the light sea, only its cost; on the full sea
+    // (chosen), slow here, so choose light. A kept measurement on the full sea slower than 30 a second makes auto light; faster, or taken on the light sea, does not
+    await open(`${base}?cls=corvette&seed=4`); await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.click("#seaMeasure");
+    await pg.waitForFunction(() => /a frame/.test(document.getElementById("seaMsg").textContent), null, { timeout: 30000 });
+    const onLight = await pg.evaluate(() => ({ msg: document.getElementById("seaMsg").textContent, kept: JSON.parse(localStorage.getItem("subShip.seaMs")) }));
+    await open(`${base}?cls=corvette&seed=4&sea=full`); await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.click("#seaMeasure");
+    await pg.waitForFunction(() => /a frame/.test(document.getElementById("seaMsg").textContent), null, { timeout: 30000 });
+    const onFull = await pg.evaluate(() => { const f = window.__subShip.seaDetailOf, G = "NVIDIA GeForce RTX 3060"; return { msg: document.getElementById("seaMsg").textContent, kept: JSON.parse(localStorage.getItem("subShip.seaMs")),
+        rule: [f("auto", G, { ms: 60, sea: "full" }), f("auto", G, { ms: 20, sea: "full" }), f("auto", G, { ms: 60, sea: "light" }), f("auto", G, null), f("full", G, { ms: 90, sea: "full" })] }; });
+    ok("!! MEASURE MY FRAME RATE: measured and kept with the sea it was measured on; on the light sea it says only that; on a chosen full sea, slow here, it says so and to choose light; auto goes light on a slow full-sea measurement only",
+        /^\d+ ms a frame \(\d+ a second\) on the light sea$/.test(onLight.msg) && onLight.kept.sea === "light" && onLight.kept.ms > 0 && /^\d+ ms a frame \(\d+ a second\): slow for the full sea -- choose light for a smoother game$/.test(onFull.msg)
+        && onFull.kept.sea === "full" && onFull.kept.ms > 1000 / 30 && onFull.rule.join() === "light,full,full,full,full" && errs.length === 0, JSON.stringify({ onLight, onFull }));
+    // THE LIGHT SEA'S TWO TIERS: a fine near tier (cells the full sea's) where the camera looks and a coarse far one, the near masked out of the far by the stencil
+    // (a stencil buffer asked for); the near tier follows the view, rebuilt when that point crosses a 100 m square
+    await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
+    const tiers = await pg.evaluate(() => { const h = window.__subShip, S = h.sea, gl = document.getElementById("view").getContext("webgl2"), T = window.__subShip.THREE || null, nm = S.near.material, fm = S.far.material, p = h.seaLookPoint(), cell = (w) => (2 * w.half) / w.n;
+        return { stencil: gl.getContextAttributes().stencil, near: [nm.stencilWrite, nm.stencilFunc, nm.stencilZPass, S.near.mesh.renderOrder], far: [fm.stencilWrite, fm.stencilFunc, fm.stencilZPass, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100) }; });
+    const moved = await pg.evaluate(() => { const h = window.__subShip, c0 = JSON.stringify(h.seaCentre); document.getElementById("follow").value = "sub"; document.getElementById("follow").dispatchEvent(new Event("change")); h.at(200); return new Promise((r) => setTimeout(() => r({ c0, c1: JSON.stringify(h.seaCentre), look: JSON.stringify(h.seaLookPoint().map((v) => Math.round(v / 100) * 100)) }), 1500)); });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    // three's constants: AlwaysStencilFunc 519, NotEqualStencilFunc 517, ReplaceStencilOp 7681, KeepStencilOp 7680
+    ok("!! THE LIGHT SEA'S TWO TIERS: a stencil buffer; the near tier (cells 12.9 m, the full sea's; 400 m about where the camera looks) writes the stencil and draws first, the far tier (60 m cells) draws only where the near did not; the near tier moves with the view",
+        tiers.stencil === true && tiers.near.join() === "true,519,7681,2" && tiers.far.join() === "true,517,7680,3" && Math.abs(tiers.cells[0] - 1800 / 140) < 0.1 && tiers.cells[1] === 60 && tiers.half === 400
+        && JSON.stringify(tiers.centre) === JSON.stringify(tiers.look) && moved.c1 !== moved.c0 && moved.c1 === moved.look && errs.length === 0, JSON.stringify({ tiers, moved }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

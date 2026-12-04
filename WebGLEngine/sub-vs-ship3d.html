@@ -220,14 +220,22 @@ const LIGHTS = q.get("lights") === "1", SHIP_LAMP = Object.freeze({ range: 260, 
 // grid under 4x antialiasing), 27-28 ms with no sea, 41 ms with a 70-cell grid and no antialiasing -- the sea's triangles and the antialiasing were the cost; its
 // per-frame refill (about 10 ms in node) and its material (Lambert 83 ms, one side 86 ms) were not. "light" is that cheaper sea; "auto" (the default) takes it
 // where the WebGL renderer names a software one (ui/oceanTier.mjs classifyAdapter), else "full". Chosen in the settings or by ?sea=; applies when the page opens.
-const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ n: 70, antialias: false }) }), SEA_PREFS = Object.freeze(["auto", "full", "light"]);
+// (2026-12-04) THE LIGHT SEA IN TWO TIERS: a fine grid (NEAR_HALF m about where the camera looks, cells the full sea's 12.9 m) where the eye sees waves, and a
+// coarse one (60 m cells) for the far water, the near tier masked out of it by the stencil so the two never draw over each other -- about the triangles of the
+// 70-cell grid it replaced. The near tier is rebuilt each time that point crosses a NEAR_SNAP m square (labels stay on the world's grid). Measured below.
+const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ near: 62, far: 30, antialias: false }) }), NEAR_HALF = 400, NEAR_SNAP = 100, SEA_PREFS = Object.freeze(["auto", "full", "light"]);
 /** The renderer's name as WebGL reports it ("" when it will not say), from a throwaway context. */
 function glRendererName() { try { const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl"); if (!gl) return ""; const x = gl.getExtension("WEBGL_debug_renderer_info"), name = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); return String(name || ""); } catch { return ""; } }
-/** The sea's detail for a preference and a renderer name. Pure. */
-function seaDetailOf(pref, name) { return pref === "full" || pref === "light" ? pref : classifyAdapter({ description: name }).kind === "fallback" ? "light" : "full"; }
+// (2026-12-04) MEASURE MY FRAME RATE (the settings): a slow computer that does not name a software renderer is found by its frame time -- measured on the full sea
+// and slower than SEA_BUDGET_MS a frame (30 a second), auto takes the light sea from then on. Kept in this browser ({ ms, sea, when }); a measurement on the light sea
+// says what the light sea costs and decides nothing.
+const SEA_BUDGET_MS = 1000 / 30, SEA_MEASURE_KEY = "subShip.seaMs", SEA_MEASURE_S = 3;
+function readSeaMeasure() { try { const v = JSON.parse(localStorage.getItem(SEA_MEASURE_KEY) || "null"); return v && Number.isFinite(v.ms) && v.ms > 0 && (v.sea === "full" || v.sea === "light") ? v : null; } catch { return null; } }
+/** The sea's detail for a preference, a renderer name and a kept measurement. Pure. */
+function seaDetailOf(pref, name, measured = null) { return pref === "full" || pref === "light" ? pref : classifyAdapter({ description: name }).kind === "fallback" ? "light" : measured && measured.sea === "full" && measured.ms > SEA_BUDGET_MS ? "light" : "full"; }
 const seaPref = (() => { const u = q.get("sea"); if (SEA_PREFS.includes(u)) return u; try { const k = localStorage.getItem("subShip.sea"); if (SEA_PREFS.includes(k)) return k; } catch { /* none */ } return "auto"; })();
-const GL_NAME = seaPref === "auto" ? glRendererName() : "", SEA = seaDetailOf(seaPref, GL_NAME);
-const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true }); canvas.dataset.sea = SEA;
+const GL_NAME = seaPref === "auto" ? glRendererName() : "", SEA = seaDetailOf(seaPref, GL_NAME, readSeaMeasure());
+const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true, stencil: true }); canvas.dataset.sea = SEA;
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b2a35); scene.fog = new THREE.Fog(0x0b2a35, 600, 2200);
 const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
@@ -237,7 +245,28 @@ if (LIGHTS) { scene.background = new THREE.Color(0x02080c); scene.fog = new THRE
 const SEABED = duelModel().spec.seabed;
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -SEABED; scene.add(floor);
 const grid = new THREE.GridHelper(4000, 40, 0x56604a, 0x46503c); grid.position.y = -SEABED + 0.05; scene.add(grid);
-const sea = createSeaMesh(THREE, createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), { half: 900, n: SEA_DETAILS[SEA].n, color: 0x0d4a58, opacity: 0.5 }); scene.add(sea.mesh);
+const seaSurface = createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), SEA_LOOK = { color: 0x0d4a58, opacity: 0.5 };
+/** The sea for a detail: the full one grid, or the light one's two tiers in a group with the same face (mesh, update, heightAt, water, recentre, tris). */
+function makeSea(detail) {
+    const D0 = SEA_DETAILS[detail], tris = (m) => m.geometry.index.count / 3;
+    if (!D0.near) { const one = createSeaMesh(THREE, seaSurface, { half: 900, n: D0.n, ...SEA_LOOK }); return Object.assign(one, { recentre() { return false; }, tris: () => tris(one), centre: null }); }
+    const group = new THREE.Group(), far = createSeaMesh(THREE, seaSurface, { half: 900, n: D0.far, ...SEA_LOOK });
+    Object.assign(far.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.KeepStencilOp }); far.mesh.renderOrder = 3; group.add(far.mesh);
+    let near = null, centre = null, lastT = 0;
+    const self = { mesh: group, far, get near() { return near; }, get centre() { return centre; }, water: null, heightAt: far.heightAt,
+        update(t) { lastT = t; far.update(t); near.update(t); return t; }, tris: () => tris(far) + tris(near),
+        /** keep the near tier about (x, z): rebuilt only when the NEAR_SNAP square changes. Returns whether it was rebuilt. */
+        recentre(x, z) { const c = [Math.round(x / NEAR_SNAP) * NEAR_SNAP, Math.round(z / NEAR_SNAP) * NEAR_SNAP]; if (centre && c[0] === centre[0] && c[1] === centre[1]) return false;
+            if (near) { group.remove(near.mesh); near.dispose(); } near = createSeaMesh(THREE, seaSurface, { half: NEAR_HALF, n: D0.near, cx: c[0], cz: c[1], t: lastT, ...SEA_LOOK });
+            Object.assign(near.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); near.mesh.renderOrder = 2; group.add(near.mesh);
+            centre = c; self.water = near.water; return true; } };
+    self.recentre(0, 0); return self;
+}
+const sea = makeSea(SEA); scene.add(sea.mesh);
+/** Where the camera looks on the sea: its view meeting the water, no further than NEAR_HALF * 1.5 from it (looking flat or up, that far along its heading). */
+const seaLookV = new THREE.Vector3();
+function seaLookPoint() { camera.getWorldDirection(seaLookV); const c = camera.position, reach = NEAR_HALF * 1.5, flat = Math.hypot(seaLookV.x, seaLookV.z) || 1;
+    const d = seaLookV.y < -1e-3 ? Math.min(reach, (c.y / -seaLookV.y) * flat) : reach; return [c.x + (seaLookV.x / flat) * d, c.z + (seaLookV.z / flat) * d]; }
 
 const subMat = new THREE.MeshStandardMaterial({ color: 0x2d3a40, roughness: 0.55, metalness: 0.3, emissive: 0x0a2430 });
 const subMesh = buildSub(THREE, subMat); scene.add(subMesh);
@@ -313,7 +342,7 @@ state.raceBy = state.racing ? cleanName(HASH.get("by")) : ""; { const w = Number
 // (2026-12-04) RACES AGAINST FRIENDS: each friend's run you have raced (a link with by= or won=), kept by the run itself (the link without by=/won=): their name and
 // margin, the mission, your tally against it and the last result -- the newest first, FRIENDS_MAX kept. Names go into the list as escaped text.
 const FRIENDS_MAX = 20, esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const friendKey = () => location.hash.slice(1).split("&").filter((p) => !/^(by|won)=/.test(p)).join("&");
+const friendKey = () => location.hash.slice(1).split("&").filter((p) => !/^(by|won|friend)=/.test(p)).join("&");   // (friend=, 2026-12-04: a one-friend link's offer, riding on its race)
 function readFriends() { try { const v = JSON.parse(localStorage.getItem("subShip.friends") || "[]"); return Array.isArray(v) ? v.filter((f) => f && typeof f.key === "string" && f.tally) : []; } catch { return []; } }
 function writeFriend(side, you, ghost) { if (!state.racing || !(state.raceBy || state.raceWon !== null)) return; try { const key = friendKey(), L = readFriends(), old = L.find((f) => f.key === key), f = old || { key, tally: { won: 0, lost: 0, tied: 0 } };
     Object.assign(f, { by: state.raceBy, won: state.raceWon, mission: (MISSIONS[state.mission] || { label: state.mission }).label, you: state.you, last: side, lastYou: you, lastGhost: ghost, when: Date.now() }); f.tally[side === "you" ? "won" : side === "ghost" ? "lost" : "tied"]++;
@@ -366,10 +395,14 @@ function shareFriends() { const url = friendsLink(), say = (t) => { $("friendsMs
     if (url.length > FRIENDS_LINK_MAX) return say("too many races to share as a link -- export a file instead");
     const byHand = () => { window.prompt("copy this link to share your friends list:", url); say("link ready"); };
     try { navigator.clipboard.writeText(url).then(() => say("link copied"), byHand); } catch { byHand(); } }
-function offerFriends() { const one = HASH.has("friend"); if (!(one || HASH.has("friends")) || HASH.has("r")) return; let text = null, L = null;
-    if (one) { const f = friendOf(HASH.get("friend")); L = f ? [f] : null; text = f ? JSON.stringify({ kind: "subShip.friends", v: 1, friends: L }) : null; }   // (2026-12-04) one friend's latest race, through the same import
+/** (2026-12-04) The race a one-friend entry opens: its run against you, with whose it is and what they won by -- the scores' "race again" link. */
+function friendRaceHash(f) { return `${f.key}${f.by ? `&by=${encodeURIComponent(f.by)}` : ""}${Number.isFinite(f.won) ? `&won=${f.won.toFixed(2)}` : ""}`; }
+function offerFriends() { const one = HASH.has("friend"); if (!(one || HASH.has("friends")) || (HASH.has("r") && !one)) return; let text = null, L = null;
+    if (one) { const f = friendOf(HASH.get("friend")); L = f ? [f] : null; text = f ? JSON.stringify({ kind: "subShip.friends", v: 1, friends: L }) : null;
+        // (2026-12-04) STRAIGHT INTO THE RACE: a one-friend link opened on its own reopens as that race, the offer riding along (friend=) and shown over it
+        if (f && !HASH.has("r") && /(^|&)r=/.test(f.key) && /(^|&)ghost=1(&|$)/.test(f.key)) { try { history.replaceState(null, "", `${location.pathname}${location.search}#${friendRaceHash(f)}&friend=${HASH.get("friend")}`); location.reload(); return; } catch { /* stay and offer */ } } }   // (2026-12-04) one friend's latest race, through the same import
     else { text = friendsText(HASH.get("friends")); try { const v = JSON.parse(text); L = v && v.kind === "subShip.friends" && Array.isArray(v.friends) ? v.friends.map(cleanFriend).filter(Boolean) : null; } catch { L = null; } }
-    const box = $("friendsOffer"), done = () => { box.hidden = true; try { history.replaceState(null, "", location.pathname + location.search); } catch { /* kept */ } };
+    const box = $("friendsOffer"), done = () => { box.hidden = true; try { history.replaceState(null, "", location.pathname + location.search + (HASH.has("r") ? `#${location.hash.slice(1).split("&").filter((p) => !/^friend=/.test(p)).join("&")}` : "")); } catch { /* kept */ } };   // a race keeps its own hash
     box.hidden = false; $("friendsTake").hidden = !L || !L.length;
     $("friendsOfferText").textContent = !L ? "This friends link is damaged -- nothing to import." : one ? `This link holds the latest race against ${L[0].by || "a shared run"} (${L[0].mission || "a mission"}): ${L[0].last === "you" ? "won" : L[0].last === "ghost" ? "lost" : "tied"}. Add it to your list?` : !L.length ? "This friends link holds no races." : `This link holds races against ${L.length} ${L.length === 1 ? "friend" : "friends"}: ${L.slice(0, 5).map((f) => f.by || "a shared run").join(", ")}${L.length > 5 ? ", ..." : ""}. Add them to your list?`;
     $("friendsTake").onclick = () => { const n = importFriends(text); $("friendsOfferMsg").textContent = n < 0 ? "could not keep them" : n === 0 ? "nothing new" : `${n} ${n === 1 ? "friend" : "friends"} imported`; $("friendsTake").hidden = true; $("friendsSkip").textContent = "close"; };
@@ -640,7 +673,7 @@ function obsAt(t) { const L = run.obsLog, i = rowAt(t).i; let lo = 0, hi = L.len
  *  order: chasing a bearing, running at a fix). `station()` is the station it keeps now ([ahead, abeam], m). */
 function watchedMate(helm, station, holdText = "holding on a faint contact") {
     const P = helm.params, side = station[1] < 0 ? -1 : 1, from = P ? [P.ahead[0], side * Math.abs(P.ahead[1])] : station, to = P ? [P.abeam[0], side * Math.abs(P.abeam[1])] : station;
-    let mode = "keeping station", prevMode = mode, held = 0, lastT = null, chase = null; const segs = [], chases = [];   // segs (2026-12-04): its game as a timeline, { from, kind }
+    let mode = "keeping station", prevMode = mode, held = 0, lastT = null, chase = null; const segs = [], chases = [], stations = [];   // segs (2026-12-04): its game as a timeline, { from, kind }
     // (2026-12-04) WHAT IT DID, for the end screen: seconds in each mode (a look's time to the next look counted to the mode it was in) and how often it began to hold or hunt
     const hist = { station: 0, hunting: 0, holding: 0, holds: 0, hunts: 0, holdWhat: holdText.replace(/^holding/, "held").replace(/agree$/, "agreed") }, kindOf = (m) => m.startsWith("keeping") ? "station" : m === "hunting" ? "hunting" : "holding";
     const now = () => (helm.reactedAt && helm.reactedAt() !== null ? to : from);
@@ -650,10 +683,12 @@ function watchedMate(helm, station, holdText = "holding on a faint contact") {
         const b = (obs.contacts || []).filter((c) => c.kind === "boat").sort((x, y) => y.snr - x.snr)[0]; chase = mode === "hunting" && h === held && b && obs.self ? { x: obs.self.x, y: obs.self.y, bearing: obs.self.heading + b.bearing } : null;
         // (2026-12-04) and KEPT, for a replay: [t, bearing or null] each time what it chases changes, so a replay draws the chase line as the game went
         const cb = chase ? chase.bearing : null; if (!chases.length || chases.at(-1)[1] !== cb) chases.push([obs.t, cb]);
+        // (2026-12-04) and the station it kept, each time it changes (the mate moves from its first station to its second when it has reacted), for a replay's ring
+        if (!stations.length || stations.at(-1)[1] !== st) stations.push([stations.length ? obs.t : 0, st]);
         // the first look's mode counts from the game's start (0), not from the look (a few ticks in)
         const first = lastT === null; if (first) { lastT = 0; prevMode = mode; } hist[kindOf(prevMode)] += obs.t - lastT; if (!segs.length || segs.at(-1).kind !== kindOf(mode)) segs.push({ from: first ? 0 : obs.t, kind: kindOf(mode) }); if (mode !== prevMode || first) { if (mode === "hunting") hist.hunts++; else if (mode.startsWith("holding")) hist.holds++; }
         lastT = obs.t; prevMode = mode; held = h; return o; };
-    decide.mode = () => mode; decide.station = now; decide.history = () => ({ ...hist }); decide.chase = () => chase; decide.chaseAt = (t) => { let lo = 0, hi = chases.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (chases[k][0] <= t) { b = chases[k][1]; lo = k + 1; } else hi = k - 1; } return b === null ? null : { bearing: b }; }; decide.timeline = () => segs.map((g, i) => ({ from: g.from, to: i + 1 < segs.length ? segs[i + 1].from : lastT, kind: g.kind })); decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
+    decide.mode = () => mode; decide.station = now; decide.history = () => ({ ...hist }); decide.chase = () => chase; decide.stationAt = (t) => { let lo = 0, hi = stations.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (stations[k][0] <= t) { b = stations[k][1]; lo = k + 1; } else hi = k - 1; } return b || from; }; decide.chaseAt = (t) => { let lo = 0, hi = chases.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (chases[k][0] <= t) { b = chases[k][1]; lo = k + 1; } else hi = k - 1; } return b === null ? null : { bearing: b }; }; decide.timeline = () => segs.map((g, i) => ({ from: g.from, to: i + 1 < segs.length ? segs[i + 1].from : lastT, kind: g.kind })); decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
     return decide;
 }
 const MATE_MAP_RANGE = 800, CHASE_LINE = 300;
@@ -685,13 +720,13 @@ function tourStep() { for (const el of document.querySelectorAll(".tourOn")) el.
 function endMateTour() { for (const el of document.querySelectorAll(".tourOn")) el.classList.remove("tourOn"); $("mateTour").hidden = true; delete $("mateTour").dataset.step; tourAt = -1; }
 function drawMateMap() {
     // (2026-12-04) in a REPLAY too (watch your mate's game): the game is flown whole before it is shown, so the mate is drawn where it was at the replay's time,
-    // what it was doing read from its timeline then, the strip filled to then, and the chase line from what it heard then (chaseAt)
+    // what it was doing read from its timeline then, the strip filled to then, the chase line from what it heard then (chaseAt), and its station ring where it was then (stationAt)
     const m = live && live.mate, replay = !!(run && run.replay && m), row = run && (run.live ? run.trace.at(-1) : replay ? run.trace[rowAt(state.t).i] : null), box = $("mateBox");
     box.hidden = !(m && state.you === "ship" && row && row.ships); if (box.hidden) return;
     const cv = $("mateMap"), g = cv.getContext("2d"), W = cv.width, R = W / 2 - 8, you = row.ship, mate = row.ships[1]; g.clearRect(0, 0, W, W);
     const at = (x, y) => { const dx = x - you.x, dy = y - you.y, d = Math.min(MATE_MAP_RANGE, Math.hypot(dx, dy)), rel = Math.atan2(-dy, dx) - you.heading; return [W / 2 + Math.sin(rel) * R * d / MATE_MAP_RANGE, W / 2 - Math.cos(rel) * R * d / MATE_MAP_RANGE]; };
     g.fillStyle = "#7fe3a3"; g.beginPath(); g.moveTo(W / 2, W / 2 - 6); g.lineTo(W / 2 - 4, W / 2 + 5); g.lineTo(W / 2 + 4, W / 2 + 5); g.fill();   // you, bow up
-    const st = m.station(), f = [Math.cos(you.heading), -Math.sin(you.heading)], r = [-Math.sin(you.heading), -Math.cos(you.heading)], sp = at(you.x + f[0] * st[0] + r[0] * st[1], you.y + f[1] * st[0] + r[1] * st[1]);
+    const st = replay ? m.stationAt(state.t) : m.station(), f = [Math.cos(you.heading), -Math.sin(you.heading)], r = [-Math.sin(you.heading), -Math.cos(you.heading)], sp = at(you.x + f[0] * st[0] + r[0] * st[1], you.y + f[1] * st[0] + r[1] * st[1]);
     g.strokeStyle = "#5fd7ff"; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.arc(sp[0], sp[1], 6, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);   // its station
     const mp = at(mate.x, mate.y); g.fillStyle = mate.alive ? "#5fd7ff" : "#5a6a70"; g.beginPath(); g.arc(mp[0], mp[1], 4.5, 0, 2 * Math.PI); g.fill();
     // (2026-12-04) what it chases: a faint line from your mate along the bearing of the boat it heard and hunts (CHASE_LINE m long), so you see why it left its station
@@ -887,12 +922,19 @@ const calm = { on: false };
 const ghostPath = { on: true, trailS: 20 }; { let kept = null, len = null; try { kept = localStorage.getItem("subShip.ghostPath"); len = Number(localStorage.getItem("subShip.ghostTrailS")); } catch { /* none */ } ghostPath.on = kept !== "0"; if (GHOST_TRAILS.includes(len)) ghostPath.trailS = len; }   // trailS (2026-12-04): 10, 20 or 40 s
 { let kept = null; try { kept = localStorage.getItem("subShip.calm"); } catch { /* none */ } calm.on = kept === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : kept === "1"; }
 const keyName = (k) => (k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k);
+/** Measure the frame time for SEA_MEASURE_S s, keep it, and say what it means for the sea. Resolves to { ms, sea }. */
+async function measureFrameRate() { const b = $("seaMeasure"), say = (t) => { if ($("seaMsg")) $("seaMsg").textContent = t; }; if (b) b.disabled = true; say("measuring...");
+    const f0 = handle.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, SEA_MEASURE_S * 1000)); const ms = (performance.now() - t0) / Math.max(1, handle.frames - f0), m = { ms: Math.round(ms * 10) / 10, sea: SEA, when: Date.now() };
+    try { localStorage.setItem(SEA_MEASURE_KEY, JSON.stringify(m)); } catch { /* not kept */ } if (b) b.disabled = false;
+    const head = `${Math.round(ms)} ms a frame (${(1000 / ms).toFixed(0)} a second)`, slow = ms > SEA_BUDGET_MS;
+    say(SEA === "light" ? `${head} on the light sea` : !slow ? `${head}: the full sea runs well here` : seaPref === "auto" ? `${head}: slow for the full sea -- the light sea from the next time the page opens` : `${head}: slow for the full sea -- choose light for a smoother game`);
+    return m; }
 function drawSettings() {
     const el = $("settings"); if (el.hidden) return;
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Settings</h2><div style="display:flex;flex-wrap:wrap;gap:4px 14px"><label><input type="checkbox" id="calmBox" ${calm.on ? "checked" : ""}> reduced motion</label>
         <label><input type="checkbox" id="ghostPathBox" ${ghostPath.on ? "checked" : ""}> the ghost's path (sonar and trail)</label>
         <label>trail <select id="trailLen">${GHOST_TRAILS.map((v) => `<option value="${v}" ${v === ghostPath.trailS ? "selected" : ""}>${v} s</option>`).join("")}</select></label>
-        <label>sea <select id="seaPref">${SEA_PREFS.map((v) => `<option value="${v}" ${v === seaPref ? "selected" : ""}>${v === "auto" ? `auto (${seaDetailOf("auto", GL_NAME || glRendererName())} here)` : v === "full" ? "full detail" : "light (for slow computers)"}</option>`).join("")}</select></label> <span id="seaMsg" role="status"></span></div>
+        <label>sea <select id="seaPref">${SEA_PREFS.map((v) => `<option value="${v}" ${v === seaPref ? "selected" : ""}>${v === "auto" ? `auto (${seaDetailOf("auto", GL_NAME || glRendererName(), readSeaMeasure())} here)` : v === "full" ? "full detail" : "light (for slow computers)"}</option>`).join("")}</select></label> <button id="seaMeasure">measure my frame rate</button> <span id="seaMsg" role="status"></span></div>
         <div><label>your name, on races you share <input id="nameBox" maxlength="${NAME_MAX}" autocomplete="nickname"></label></div>
         <table>${CANON.map(([c, what]) => `<tr><td>${what}</td><td><kbd>${rebinding === c ? "press a key" : keyName(binding[c])}</kbd></td><td><button data-rebind="${c === " " ? "space" : c}">change</button></td></tr>`).join("")}</table>
         <button id="keysReset">standard keys</button> <button id="settingsClose">close</button>`;
@@ -900,7 +942,8 @@ function drawSettings() {
     $("trailLen").onchange = (e) => { const v = Number(e.target.value); if (GHOST_TRAILS.includes(v)) { ghostPath.trailS = v; try { localStorage.setItem("subShip.ghostTrailS", String(v)); } catch { /* not kept */ } } };
     $("ghostPathBox").onchange = (e) => { ghostPath.on = e.target.checked; try { localStorage.setItem("subShip.ghostPath", ghostPath.on ? "1" : "0"); } catch { /* not kept */ } };
     // (2026-12-04) the sea's detail: kept, and taken when the page next opens (the antialiasing is fixed when the renderer is made)
-    $("seaPref").onchange = (e) => { const v = e.target.value; if (!SEA_PREFS.includes(v)) return; try { localStorage.setItem("subShip.sea", v); } catch { /* not kept */ } const next = seaDetailOf(v, GL_NAME || glRendererName()); $("seaMsg").textContent = next === SEA ? "" : `the ${next} sea from the next time the page opens`; };
+    $("seaPref").onchange = (e) => { const v = e.target.value; if (!SEA_PREFS.includes(v)) return; try { localStorage.setItem("subShip.sea", v); } catch { /* not kept */ } const next = seaDetailOf(v, GL_NAME || glRendererName(), readSeaMeasure()); $("seaMsg").textContent = next === SEA ? "" : `the ${next} sea from the next time the page opens`; };
+    $("seaMeasure").onclick = () => measureFrameRate();
     $("calmBox").onchange = (e) => { calm.on = e.target.checked; try { localStorage.setItem("subShip.calm", calm.on ? "1" : "0"); } catch { /* not kept */ } };
     for (const b of el.querySelectorAll("[data-rebind]")) b.onclick = () => { rebinding = b.dataset.rebind === "space" ? " " : b.dataset.rebind; drawSettings(); };
     $("keysReset").onclick = () => { for (const [c] of CANON) binding[c] = c; saveBindings(); drawSettings(); };
@@ -933,7 +976,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, SEA, SEA_DETAILS, seaDetailOf, seaPref, get seaN() { return sea.water.n ?? null; }, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, SEA, SEA_DETAILS, seaDetailOf, measureFrameRate, SEA_BUDGET_MS, seaPref, get seaN() { return sea.water.n ?? null; }, get seaTris() { return sea.tris(); }, get seaCentre() { return sea.centre; }, sea, seaLookPoint, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); drawMateMap(); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
@@ -945,7 +988,7 @@ function frame(ms) {
     const dt = lastMs === null ? 0 : Math.min(0.1, (ms - lastMs) / 1000); lastMs = ms;
     if (run.live) { if (state.playing) advanceLive(dt * Math.min(state.speed, 4)); }   // live: the player's time, at most four times real
     else if (state.playing) { state.t += dt * state.speed; if (state.t > run.seconds) state.t = run.seconds; $("scrub").value = Math.round(1000 * state.t / Math.max(1e-6, run.seconds)); }
-    sea.update(state.t);
+    { const at = seaLookPoint(); sea.recentre(at[0], at[1]); } sea.update(state.t);   // (2026-12-04) the light sea's near tier kept about where the camera looks
     const row = show(state.t); aim(row);
     draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); handle.frames++;
     requestAnimationFrame(frame);
