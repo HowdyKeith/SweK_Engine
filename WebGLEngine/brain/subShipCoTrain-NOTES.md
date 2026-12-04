@@ -294,3 +294,7 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   MEASURED_AGREE_FIGHT). REGISTERED (tools/ship/takeSubShipAgreeMate.mjs, five subs, seeds 2221001-2221128; forecast z 0.16): NOT CREDITED, +0.027 z 1.56, sunk
   465 against 447 of 640, the right way on four subs of five, none near 2. Both gates on what the mate hears -- how loud, how steady -- come out a little ahead
   and not creditably. The station's value to the hard ship looks small however the mate decides to leave it.
+  THE HARD MATE'S STATION, ABEAM AGAINST AHEAD (2026-12-04; tools/ship/takeSubShipMateAbeam.mjs, five subs, seeds 2231001-2231128; astern against ahead was
+  decided already, ahead credited z 3.07): NOT CREDITED, THE OTHER WAY -- abeam less ahead -0.073, z -3.14 (the wary sub -3.17, the hider -2.06; the trained sub
+  +1.47 the other way); sunk 425 ahead against 375 abeam of 640. Ahead stays, now with direct evidence (the first study chose it over abeam on 0.007). The
+  forecast on 32 exploration seeds a sub said z 0.40: one more reading where 32 seeds pointed nowhere and 128 did.

@@ -17,6 +17,11 @@
 //   trained sub 0.33, the screen raider 1.00, the wary sub 0.00); the value summed 98 abeam, 95 ahead, of 160. On 128 seeds a sub, if that holds, about z 0.8:
 //   the two stations look alike.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateAbeam-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateAbeam.reading.json): NOT CREDITED -- THE OTHER WAY. Abeam less ahead -0.073, z -3.14 (the hider -2.06, the co3 sub -1.76, the
+//   trained sub 1.47, the screen raider 0.82, the wary sub -3.17); the sub sunk 375 abeam against 425 ahead, the lead lost 0 against 3, of 640. Far from the
+//   forecast (+0.019, z 0.40). AHEAD IS THE BETTER STATION, clearly -- most of all against the wary sub, the one that won most this round. The hard ship's mate
+//   stays ahead; the first station study chose it on a lead of 0.007 over abeam, and this is the direct evidence it lacked. (The trained sub does better against
+//   a mate ahead, z 1.47 the other way: the one sub that charges, as brain/subShipCoTrain-NOTES.md has it.)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
