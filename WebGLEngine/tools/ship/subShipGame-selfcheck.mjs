@@ -19,6 +19,7 @@
 //  13  THE RACE'S END AS A BAR, THE RACES KEPT BESIDE THE BEST   (2026-12-04)
 //  14  REMATCH THE GHOST, THE RACES IN THE CAMPAIGN'S SUMMARY   (2026-12-04)
 //  15  YOUR BEST RACE WIN, THE GHOST'S PATH ON THE SONAR   (2026-12-04)
+//  16  YOUR MATE'S EXPERIMENTAL HELM, WHOSE RUN YOU RACE, THE GHOST'S PATH AS A SETTING AND A TRAIL   (2026-12-04)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -31,6 +32,7 @@ import * as D from "../../brain/subShipDuel.mjs";
 import * as TA from "../../brain/subTactics.mjs";
 import * as AS from "../../brain/autopilotSub.mjs";
 import * as EVA from "../../brain/subChargeEvasion.mjs";
+import { MEASURED_FAINT_FIGHT } from "./shipHelmReactFight.mjs";
 
 const require = createRequire(import.meta.url), { chromium } = resolvePlaywright(require), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -473,7 +475,7 @@ await section(async () => {
         w1.side === "you" && Math.abs(w1.kept.margin - w1.margin) < 0.002 && w1.kept.run === w1.run && tie.side === "level" && tie.kept === null && w2.side === "you" && w2.margin > w1.margin + 0.1 && w2.kept.run === w2.run && w2.run !== w1.run
         && w3.side === "you" && w3.margin < w2.margin && w3.kept.run === w2.run && errs.length === 0, JSON.stringify({ errs, m: raced.map((r) => ({ side: r.side, margin: r.margin, kept: r.kept && r.kept.margin, same: r.kept && r.kept.run === r.run })) }));
     ok("!! THE SCORES LIST LINKS IT: \"your best race win\" (by the margin) opens that run to watch, and \"share your best race\" copies the link that races it (ghost=1), keeping its own label",
-        !!list.text && list.text.includes(`by ${w2.margin.toFixed(2)}`) && list.href === `/sub-vs-ship3d.html?watch=1#${w2.run}` && list.btnRun === w2.run && list.got.length === 1 && list.got[0].endsWith(`?race=1#${w2.run}&ghost=1`)
+        !!list.text && list.text.includes(`by ${w2.margin.toFixed(2)}`) && list.href === `/sub-vs-ship3d.html?watch=1#${w2.run}` && list.btnRun === w2.run && list.got.length === 1 && list.got[0].endsWith(`?race=1#${w2.run}&ghost=1&won=${w2.margin.toFixed(2)}`)
         && label[0] === "share your best race" && label[1] === list.got[0] && label[2] === list.got[0], JSON.stringify({ ...list, href: (list.href || "").slice(0, 40), btnRun: !!list.btnRun, got: list.got.map((g) => g.slice(-30)), label: label && label[0] }));
     // THE GHOST'S PATH: a run raced doing the same (nothing at all, not even a ping) -- the ghost is where you are, the sonar's centre, its path one point a second, at most a minute of it
     const still = await record("", false); await open(still + "&ghost=1");   // no ping either: the race does exactly what the run did
@@ -497,6 +499,56 @@ await section(async () => {
         same.a.now === `${c.toFixed(2)},${c.toFixed(2)}` && same.a.marks === same.a.want && same.a.want >= 10 && same.b.marks === same.b.want && same.b.want >= 60 && same.b.want <= 61 && same.b.now === same.a.now && errs.length === 0, JSON.stringify(same));
     ok("!! APART, ITS MARK IS WHERE IT IS FROM YOU (its distance, to 600 m at the rim, and its bearing off your bow), placed at the look's own time; A PLAIN GAME AND A REPLAY DRAW NO PATH",
         apart.same && apart.d > 20 && apart.d < 600 && Math.abs(apart.r - apart.want) < 0.01 && apart.off < 0.01 && apart.marks > 0 && plain === "0" && replay === "0" && errs.length === 0, JSON.stringify({ apart, plain, replay }));
+});
+console.log("16. YOUR MATE'S EXPERIMENTAL HELM, WHOSE RUN YOU RACE, THE GHOST'S PATH AS A SETTING AND A TRAIL (2026-12-04)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    const local = (url) => url.replace(/^https?:\/\/[^/]+\/sub-vs-ship3d\.html/, base).replace("#", "?pause=1#");
+    // YOUR MATE'S HELM: hunt the hider as a pair (you the ship, your mate a hedgehog corvette), seed 6, 120 s with no keys: the faint-hold mate sails elsewhere
+    const mateAt = (s) => pg.evaluate((n) => { const h = window.__subShip; h.advance(n); const r = h.run.trace.at(-1); return r.ships ? [r.ships[1].x, r.ships[1].y] : null; }, s);
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); await pg.evaluate(() => localStorage.clear()); const plain = await mateAt(120);
+    await open(`${base}?mission=huntHider&seed=6&mateHelm=faint&pause=1`); const pick = await pg.evaluate(() => { const s = document.getElementById("mateHelm"); return { v: s.value, label: s.selectedOptions[0].textContent, n: s.options.length, db: window.__subShip.MATE_FAINT_DB }; });
+    const faint = await mateAt(120), endOf = () => pg.evaluate(() => { const h = window.__subShip; h.advance(600); const r = h.run.trace.at(-1); return { url: h.replayUrl, at: [r.ships[1].x, r.ships[1].y], tick: r.tick, mate: localStorage.getItem(h.bestKey().replace("subShip.best.", "subShip.mate.")) }; });
+    const ended = await endOf();
+    // the replay link carries it: played back, the same game to its end; with it taken off the link, another game (the plain mate's)
+    await open(local(ended.url)); const again = await endOf(); await open(local(ended.url).replace("&mateHelm=faint", "")); const without = await endOf();
+    // the AI hard ship's mate (you the sub on hard, hardPair()) is not yours: the picker leaves it plain
+    await open(`${base}?cls=corvette&seed=6&play=sub&diff=hard&pause=1`); const aiPlain = await mateAt(60); await open(`${base}?cls=corvette&seed=6&play=sub&diff=hard&mateHelm=faint&pause=1`); const aiFaint = await mateAt(60);
+    const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    ok("!! YOUR MATE'S HELM, EXPERIMENTAL: a picker (plain, or \"holds on a faint contact (experimental)\"); the faint-hold mate at the level measured (tools/ship/shipHelmReactFight.mjs, 9 dB) sails elsewhere than the plain one (seed 6, 120 s); the replay link carries it (the same game again, and without it the plain game); the best keeps it beside the station",
+        pick.v === "faint" && pick.n === 2 && pick.db === MEASURED_FAINT_FIGHT.faint && pick.label === "holds on a faint contact (experimental)" && plain && faint && far(plain, faint) > 10 && /mateHelm=faint/.test(ended.url) && far(again.at, ended.at) < 1e-9 && again.tick === ended.tick && far(without.at, ended.at) > 1
+        && ended.mate === "ahead, holds on faint" && errs.length === 0, JSON.stringify({ pick, plain, faint, ended: ended.at, again: again.at, without: without.at, mate: ended.mate }));
+    ok("!! ONLY YOUR MATE: the hard AI ship's mate (you the sub on hard) sails the plain helm whatever the picker says", aiPlain && aiFaint && far(aiPlain, aiFaint) < 1e-9, JSON.stringify({ aiPlain, aiFaint }));
+    // WHOSE RUN YOU RACE: a name set in the settings rides on the links you share as races; your best race win's carries what you won it by
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear()); await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p");
+    const run = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
+    await open(local(run) + "&ghost=1"); await pg.keyboard.down("a"); await pg.evaluate(() => window.__subShip.advance(30)); await pg.keyboard.up("a"); await pg.evaluate(() => window.__subShip.advance(500));
+    const shared = await pg.evaluate(() => { document.getElementById("settingsBtn").click(); const box = document.getElementById("nameBox"); box.value = "Ann <img src=x>"; box.dispatchEvent(new Event("change"));
+        const kept = localStorage.getItem("subShip.name"); document.getElementById("settingsBtn").click(); const got = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t) => { got.push(t); return Promise.resolve(); } } });
+        document.getElementById("scoresBtn").click(); for (const b of document.querySelectorAll("#scores button.share.race")) b.click(); return { kept, shown: box.value, got }; });
+    const raceWin = shared.got.find((u) => /&won=/.test(u)), best = shared.got.find((u) => !/&won=/.test(u));
+    ok("!! YOUR NAME, ON RACES YOU SHARE: kept from the settings with no markup in it, carried as by= on both race links; the best race win's also carries won= (what you won it by)",
+        shared.kept === "Ann img src=x" && shared.shown === shared.kept && shared.got.length === 2 && !!raceWin && !!best && raceWin.includes(`&by=${encodeURIComponent("Ann img src=x")}`) && best.includes(`&by=${encodeURIComponent("Ann img src=x")}`) && /&won=1\.50$/.test(raceWin) && errs.length === 0, JSON.stringify(shared));
+    // a friend's link opened: their name and margin over the race, as text; a link written to break the page draws no markup, and a margin out of reason is dropped
+    const raceOf = async (extra) => { await open(local(run) + "&ghost=1" + extra); return pg.evaluate(() => { const el = document.getElementById("raceBy"); return el ? { text: el.textContent, html: el.innerHTML, imgs: document.querySelectorAll("#keys img").length } : null; }); };
+    const friend = await raceOf("&by=Bo&won=1.25"), amp = await raceOf(`&by=${encodeURIComponent("Tom &amp; Jerry")}`), evil = await raceOf(`&by=${encodeURIComponent('<img src=x onerror="window.__pwned=1">')}&won=99`), plainRace = await raceOf("");
+    const endName = await (async () => { await open(local(run) + "&ghost=1&by=Bo"); return pg.evaluate(() => { window.__subShip.advance(500); const n = document.getElementById("ghostName"); return n && n.textContent; }); })();
+    const pwned = await pg.evaluate(() => !!window.__pwned);
+    ok("!! WHOSE RUN YOU RACE: a friend's link shows \"racing Bo's run -- they won its own race by 1.25\" and names the ghost at the end; markup in a name is text (and cut to 24 characters), a margin of 99 is dropped, \"&amp;\" stays as written; a link with neither shows nothing",
+        friend && friend.text === "racing Bo's run -- they won its own race by 1.25" && evil && evil.imgs === 0 && !/<img/i.test(evil.html) && evil.text === "racing img src=x onerror=\"windo's run" && plainRace === null && amp && amp.text === "racing Tom &amp; Jerry's run" && endName === "Bo's run" && !pwned && errs.length === 0,
+        JSON.stringify({ friend, evil, amp, plainRace, endName }));
+    // THE GHOST'S PATH AS A SETTING, AND ITS TRAIL IN 3D: on by default -- the trail a point a second, the last 20 s, ending at the ghost; off in the settings, neither the sonar's path nor the trail
+    await open(local(run) + "&ghost=1"); await pg.evaluate(() => localStorage.clear()); await open(local(run) + "&ghost=1");
+    // 40.4 s: not on a whole second, so the ghost's newest row is not one of the trail's own
+    const on = await pg.evaluate(() => new Promise((res) => { const h = window.__subShip; h.advance(40.4); requestAnimationFrame(() => requestAnimationFrame(() => { const t = h.ghostTrail, n = t.geometry.drawRange.count, p = t.geometry.attributes.position, m = h.ghostMesh.position;
+        res({ on: h.ghostPath.on, visible: t.visible, n, last: [p.getX(n - 1) - m.x, p.getZ(n - 1) - m.z], marks: +document.getElementById("sonar").dataset.ghostMarks }); })); }));
+    await pg.evaluate(() => { document.getElementById("settingsBtn").click(); const b = document.getElementById("ghostPathBox"); b.checked = false; b.dispatchEvent(new Event("change")); });
+    const kept = await pg.evaluate(() => localStorage.getItem("subShip.ghostPath")); await open(local(run) + "&ghost=1");
+    const off = await pg.evaluate(() => new Promise((res) => { const h = window.__subShip; h.advance(40); requestAnimationFrame(() => requestAnimationFrame(() => res({ on: h.ghostPath.on, visible: h.ghostTrail.visible, marks: document.getElementById("sonar").dataset.ghostMarks, mesh: h.ghostMesh && h.ghostMesh.visible }))); }));
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE GHOST'S TRAIL IN 3D: on by default, 21 or 22 points (a point a second for the last 20 s, and the ghost's own), its last point at the ghost", on.on && on.visible && on.n >= 21 && on.n <= 22 && Math.hypot(...on.last) < 1e-3 && on.marks > 0 && errs.length === 0, JSON.stringify(on));
+    ok("!! THE GHOST'S PATH IS A SETTING: turned off, kept in this browser -- no path on the sonar, no trail; the ghost itself still drawn", kept === "0" && !off.on && !off.visible && off.marks === "0" && off.mesh === true && errs.length === 0, JSON.stringify({ kept, off }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
@@ -578,3 +630,13 @@ process.exit(fails === 0 ? 0 : 1);
 // two where the look is past them. Re-swept, 13 mutants, ALL RED: no path; the whole path; every row; half scale; not turned with your bow; mirrored; the
 // ghost's ship; the ghost at its newest row; at the row before, not between; not carried past the last row; the look's own tick; rows past the look drawn (GREEN
 // until the point counts were made exact: the ghost's whole-second rows up to the tick before the look); and the share label row's own.
+// SABOTAGE (2026-12-04, section 16; flown on the section alone): 22 mutants. 19 RED at first -- your mate's faint helm never made; made for the AI's mate too;
+// ?mateHelm= ignored; the replay link without it; the replay ignoring it; no "experimental" label; the best without it; the name not carried; the margin not
+// carried; the name not cleaned (2 red); any margin taken; no banner; the ghost unnamed at the end; no trail; the trail the whole run; the trail and the sonar's
+// path regardless of the setting (one each); the setting never kept; off by default. THREE GREEN: FAINT AT 14 dB (seed 6 plays the same at 9 and 14 -- the row
+// now asks the page's level is the one measured, tools/ship/shipHelmReactFight.mjs: red); THE BANNER AS HTML (a cleaned name has no < or >, so it read the same
+// -- the row now races "Tom &amp; Jerry", which HTML would show as "Tom & Jerry": red); THE TRAIL NOT ENDING AT THE GHOST (40 s is a whole second, where the
+// ghost's newest row is one of the trail's own -- the row now stops at 40.4 s: red). Section 15's share row now expects won= on the best race win's link.
+// (2026-12-04) THE FULL RUN AFTER SECTION 16 found section 8 red: the settings dialog, grown by the name and the ghost's-path lines, overflowed its 80vh by 58 px
+// at 900 x 600, so three buttons sat below the fold, under whatever was behind them. The rows are 1 px padded now (not 3) and the two checkboxes share a line;
+// it fits unscrolled at 900 x 600 and on a 390 x 664 phone. A real fault in the page, caught by an old row.
