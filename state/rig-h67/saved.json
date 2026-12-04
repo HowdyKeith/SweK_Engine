@@ -1,6 +1,6 @@
 {
  "id": "rig-h67",
- "at": "2026-12-04T09:10:26.351Z",
+ "at": "2026-12-04T09:18:37.333Z",
  "files": [
   "head-to-head67-search.jsonl",
   "head-to-head67-state-F03-26011.json",
@@ -10,6 +10,7 @@
   "head-to-head67-state-G30-26011.json",
   "head-to-head67-state-G30-26012.json",
   "head-to-head67-state-G30-26013.json",
-  "head-to-head67-state-G30-26014.json"
+  "head-to-head67-state-G30-26014.json",
+  "head-to-head67.json"
  ]
 }
