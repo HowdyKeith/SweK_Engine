@@ -8,11 +8,15 @@
 //   2  THE VIEWS                REAL is round 15's flight; HELD and COIN rewrite only numbers 13 to 16, each mover's side fixed at its first tick; the fibres' difference is the two Giant Fibres'
 //   3  THE RECORDS              made here, scores planted: W1, W2 and W3 each better, worse and not told; the broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no flight on the audit lives, no read of this round's records
+//   5  THE VERDICT              the results file as committed unread at 597731a42: the checks, the reading to the line, W1 to W3, what is described, two views again, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 HELD follows the side each tick 1 | T2 the rewrite leaves the other eye 1 | T3 the coin unseeded by the draw 1 |
 //   T4 the fibres one and the same 1 | T5 W1 against COIN 2 | T6 W1 over the CROSS flies 1 | T7 W3 reversed 2 | T8 alpha 0.05 1 | T9 REAL not checked against round 15 1 | T10 the command takes
 //   another round 15 file 1 | T11 a flight on the audit lives before the verdict 2 | T12 an expectation moved 1. FINDINGS: T3 first went 0 red (nothing pinned the coin's seed); section 2 now does.
 //   And building section 2: flipping the side changes a SIDES fly's decision on only 5 of 4,290 ticks (draw 501, 40 lives), so a whole flight can come out the same in another view; the check
 //   compares the fibres' difference too. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading 7 above 1 | V3 W1 against COIN 5 | V4 HELD
+//   follows the side each tick 2 | V5 the note names another commit 1 | V6 the note keeps the scratch's conclusion 1 | V7 the note's W1 WORSE did not come 1 | V8 alpha 0.05 4 | V9 the whole round
+//   flown after the marker 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -93,5 +97,31 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_SIDES_WHY_WIP.md section 7): the only flights on the audit lives and reads of this round's records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 597731a42 before it was read, and is read here from the file; two flies flown again, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, r15), of = (a, s) => lines.find((r) => r.arm === a && r.s === s);
+    ok("!! the results file is the one the run wrote: 96 records, sha256 d12453986cbb76fa...", lines.length === 96 && createHash("sha256").update(bytes).digest("hex") === "d12453986cbb76fa003c696a30a2f976f871013546ffdad5d935b301d6991821");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R).slice(1)) === J([
+        "means: SIDES REAL 0.7519 HELD 0.7505 COIN 0.7509 | CROSS REAL 0.7513 HELD 0.7501 COIN 0.7503 | BOTH 0.7495",
+        "W1 (HELD against REAL, the same fly): 6 above, 26 below, 0 equal; exact two-sided p 5.351e-4",
+        "  HOLDING EACH MOVER'S SIDE FROM FIRST SIGHT MAKES THE SIDED FLIES ESCAPE WORSE",
+        "W2 (COIN against REAL, the same fly): 9 above, 23 below, 0 equal; exact two-sided p 2.006e-2",
+        "  A RANDOM SIDE FOR EACH MOVER CANNOT BE TOLD APART FROM THE REAL SIDED VIEW",
+        "W3 (the fibres' difference, SIDES against BOTH, the same draw): 11 above, 21 below, 0 equal; exact two-sided p 1.102e-1; means 0.2310 and 0.3167",
+        "  THE SIDED FLIES' GIANT FIBRES CANNOT BE TOLD APART FROM THE BOTH-EYED FLIES' IN HOW FAR APART THEY ARE DRIVEN",
+        "described: with the SIDES flies flying, 0.9735 of strikes and 0.6958 of passes switch side at least once; CROSS flies: HELD above REAL on 5 of 32, COIN below REAL on 18 of 32"]));
+    ok("!! *** W1: HOLDING EACH MOVER'S SIDE FROM FIRST SIGHT MAKES THE SIDED FLIES ESCAPE WORSE (6 above, 26 below, p 5.4e-4) *** -- W2 and W3 CANNOT BE TOLD (9 to 23, p 0.020; 11 to 21, p 0.11)",
+        R.W1.word === W.WORDS.W1[1] && R.W1.above === 6 && R.W1.below === 26 && R.W2.word === W.WORDS.W2[2] && R.W2.above === 9 && R.W2.below === 23 && R.W3.word === W.WORDS.W3[2] && R.W3.above === 11 && R.W3.below === 21);
+    const cross = lines.filter((r) => r.arm === "CROSS"), lost = (R.means.SIDES.REAL - R.means.SIDES.HELD) / (R.means.SIDES.REAL - R.means.BOTH.REAL);
+    ok("!! DESCRIBED: HELD loses about three-fifths of what sides gained over both eyes (0.0014 of 0.0024); the CROSS flies below REAL under HELD on 27 of 32", lost > 0.55 && lost < 0.65 && cross.filter((r) => r.HELD.score < r.REAL.score).length === 27, lost.toFixed(3));
+    const again = (s, v) => W.flyView("SIDES", rec("SIDES", s), v);
+    ok("!! FLOWN AGAIN AFTER THE READING: SIDES draw 517 HELD and draw 529 COIN give their records again to the bit", J(again(517, "HELD")) === J(of("SIDES", 517).HELD) && J(again(529, "COIN")) === J(of("SIDES", 529).COIN));
+    const note = src("brain/FLY_ESCAPE_SIDES_WHY_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the three words, the commit, that the scratch pointed the wrong way, the expectations against what came",
+        /## 7\. The result/.test(note) && [R.W1, R.W2, R.W3].every((x) => res.includes(`\`${x.word}\``)) && /597731a42/.test(res) && /\*\*The scratch pointed the wrong way, and the round corrects it\.\*\*/.test(res) &&
+        /W1 WORSE \(5\): \*\*came\*\*/.test(res) && /W1 BETTER \(50\): \*\*did not come\*\*/.test(res) && /W3 CANNOT \(60\): \*\*came\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeSidesWhy-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies two views again and nothing else, and starts no process", !/recordsOf\(/.test(post) && (post.match(/W\.flyView\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeSidesWhy-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

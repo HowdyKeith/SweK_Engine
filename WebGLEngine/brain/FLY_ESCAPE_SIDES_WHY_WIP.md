@@ -56,3 +56,45 @@ animal.
 No training: 32 flies three ways and 32 BOTH flies once, on 200 lives each, about two minutes.
 `node tools/ship/takeFlyEscapeSidesWhy.mjs run` writes `brain/flyEscapeSidesWhyRound.jsonl`, which is committed byte for byte
 before `... read`. The verdict will be section 7, "The result".
+
+## 7. The result (the results file committed unread at 597731a42, sha256 d1245398...; then read once)
+96 records: 32 SIDES and 32 CROSS flies three ways and 32 BOTH flies once. The run took 0.7 minutes. **The checks hold**:
+every REAL score is round 15's flight to the bit.
+
+| flies (round 15's, 200 audit lives) | REAL   | HELD   | COIN   |
+|-------------------------------------|--------|--------|--------|
+| SIDES                               | 0.7519 | 0.7505 | 0.7509 |
+| CROSS (described)                   | 0.7513 | 0.7501 | 0.7503 |
+| BOTH (REAL only)                    | 0.7495 |        |        |
+
+* **W1: WORSE.** HELD is above REAL on 6 flies and below on 26 (p 5.4e-4).
+  `HOLDING EACH MOVER'S SIDE FROM FIRST SIGHT MAKES THE SIDED FLIES ESCAPE WORSE`.
+* **W2: CANNOT BE TOLD.** COIN is above REAL on 9 flies and below on 23 (p 0.020, short of 0.01).
+  `A RANDOM SIDE FOR EACH MOVER CANNOT BE TOLD APART FROM THE REAL SIDED VIEW`.
+* **W3: CANNOT BE TOLD.** The sided flies' fibres are further apart than the both-eyed flies' on 11 draws and less on 21
+  (p 0.11; means 0.231 and 0.317).
+  `THE SIDED FLIES' GIANT FIBRES CANNOT BE TOLD APART FROM THE BOTH-EYED FLIES' IN HOW FAR APART THEY ARE DRIVEN`.
+
+**The scratch pointed the wrong way, and the round corrects it.** Section 1 said holding the side "did not hurt the first 8
+SIDES flies: 7 of 8 scored a little higher", and concluded "the switches are not what helps". On all 32 flies and round
+15's 200 audit lives, holding the side hurts 26 of 32. Eight flies on 80 scratch lives were too few for effects of a
+thousandth. So I take back section 1's conclusion.
+
+**What it says.** The sided flies use the side's switching. With each mover's side frozen at first sight, they lose about
+three-fifths of what sides gained over both eyes: 0.0014 of round 15's 0.0024. With the switching kept,
+**the guess round 15 made stands as a description**: the side a mover is on changes as the fly turns to run or as a pass
+goes by, and the trained flies use that change. In the described counts, with the SIDES flies flying, 97% of strikes and
+70% of passes switch side at least once. A random side at first sight cannot be told apart from the real view at 0.01,
+although it leans worse (23 of 32 flies). The fibres being driven further apart is not what sides do (W3, leaning the other
+way). The CROSS flies, described, lose the same way under HELD (below REAL on 27 of 32).
+
+**Expectations against what came:**
+* W1 BETTER (50): **did not come**.
+* W1 CANNOT (45): **did not come**.
+* W1 WORSE (5): **came**.
+* W2 WORSE (55): **did not come**.
+* W2 CANNOT (40): **came**.
+* W3 CANNOT (60): **came**.
+
+What this does not say: these are trained flies flown in views they were not trained in. It shows what these weights use,
+not what a fly trained with held sides would learn. Of this circuit in this scene; nothing here is of the animal.
