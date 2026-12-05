@@ -94,6 +94,7 @@ const TOOLS = {
     takeSubShipMateAbeam: () => import("./takeSubShipMateAbeam.mjs"),   // 2026-12-04: the hard ship's mate abeam against ahead (astern against ahead was decided)
     takeSubShipMateNear: () => import("./takeSubShipMateNear.mjs"),   // 2026-12-04: the hard ship's mate 150 m ahead against 250 m
     takeSubShipMateFar: () => import("./takeSubShipMateFar.mjs"),   // 2026-12-04: the hard ship's mate 350 m ahead against 250 m
+    takeSubShipMateClose: () => import("./takeSubShipMateClose.mjs"),   // 2026-12-04: the hard ship's mate 150 m off against 250 m off, at 250 m ahead
     takeSubShipPairStation: () => import("./takeSubShipPairStation.mjs"),   // 2026-12-03: where your mate starts in the pair mission -- abeam or ahead, each against astern
     takeSubShipRound6Ship: () => import("./takeSubShipRound6Ship.mjs"),   // 2026-12-02: the sixth co-training's last ship against the hard ship
     takeSubShipScreenRaid: () => import("./takeSubShipScreenRaid.mjs"),   // 2026-12-02: the attacker against the screen raider, against a two-corvette screen
