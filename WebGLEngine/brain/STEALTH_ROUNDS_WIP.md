@@ -867,3 +867,18 @@ Rounds 13, 29 and 30's C1 to C4, applied word for word to the ANIMAL's response 
 * **The data's power is as low as registered:** 6 responses in 95 trials; the pooled advantage of 4.65 has a bootstrap interval from -0.21 to 8.56 that only just includes 0. The direction is clear (97.5 % of the mass of the bootstrap is above -0.21), the evidence short of my line by 0.21 units.
 * **So the model's one demonstrated contrast-dependent shape is the static low-contrast drop** (also Round 31, Round 34 C2's static clause, Round 35's texture term chosen in all folds). It is the part the two-constant null cannot give, and the one cell where the data can test it; with about 4 responses behind it, it is suggestive, not established at this registered line.
 **Series position after Round 37.** The crab network with the drift gain and the contrast-scaled texture term (a) beats the plain rate on held-out crabs by 23.5 units (Round 35), (b) beats a two-constant stripes null by 2.9 units pooled (Round 36, not enough) and by 4.65 at contrast 0.2, from the static drop (Round 37, bootstrap interval -0.21 to 8.56), and (c) does not reproduce the moving stripes' low-contrast drop. NOT YET DONE: the moving stripes at 0.2 (a mechanism); a second geometry; the "on" and light-control gate; the receding alarm; a larger data set (the Dryad file has only 753 trials).
+
+## Round 38 REGISTRATION: a second geometry for the cross-validation (written 2026-12-05 BEFORE any run)
+**Question.** Rounds 35 to 37 used ONE geometry for the model's cells (azimuth 247.5, r/v 0.5). **Do their results replicate at another, unseen geometry?** **Geometry 2: azimuth 292.5 degrees (segment 13), r/v 0.6 s** (the combination is unused; 720 x 240, the paper's 14 degree start, light plain ellipse, polarity "both"). The same 21 settings, 105 runs (`brain/crabOrder34.mjs`), the same 11 folds and procedure; the same three rules, each judged as registered in its own round:
+* **A (Round 35's rule): SUPPORTED iff the model beats the plain-rate null by MORE than 10 units pooled AND wins at least 8 of 11 folds.**
+* **B (Round 36's rule): the stricter two-parameter null (s, f fitted on the training crabs): SUPPORTED iff the model beats it by more than 5 units AND wins at least 7 folds.**
+* **C (Round 37's rule): at contrast 0.2 only: SUPPORTED iff the pooled model - null 2 exceeds 3 units AND the bootstrap's (2000 crab resamples, seed 36) 2.5th percentile is above 0.**
+**Predictions (confidence), on geometry 2:**
+1. A holds (65 %: Round 35 gave 23.53 and 8 folds at geometry 1).
+2. B holds (25 %: Round 36 gave 2.94 and 6 folds at geometry 1).
+3. C holds (30 %: Round 37 gave 4.65 and -0.21).
+4. A texture term (h above 0) is chosen in at least 8 folds and g 100 in at least 8 folds (55 %).
+5. The model's mean predicted moving-stripe response at contrast 0.2 is at least 0.10 (the animals' 0.041; Round 37: 0.190) (70 %).
+6. The fitted pooled advantage over the plain null at geometry 2 is within 10 units of Round 35's 23.53 (50 %).
+**Verdict.** Three separate verdicts A, B, C by their rules (the round is a REPLICATION; "replicates" means A holds). The per-fold settings, the totals, both nulls, the ceiling and the contrast-0.2 table are reported.
+**Said before the run.** A pass of A at a second geometry says the result is not an accident of one geometry's alarm sizes; B and C stay weak by the same arithmetic as before (the same 497 and 95 trials), so a second miss of B or C would mean the contrast-dependent shape is not detectable in this data at these thresholds, not that it is absent.
