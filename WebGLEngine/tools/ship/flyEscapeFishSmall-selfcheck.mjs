@@ -10,10 +10,14 @@
 //   2  THE TRAINING             a job is round 12's training of its arm with the recipe given
 //   3  THE RECORDS              made here: H1 better, worse and not told by the exact rank-sum; broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   5  THE VERDICT              the results file as committed unread at becb93978: the checks, the reading to the line, H1, re-scores, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 the draws round 16's 4 | T2 round 3's recipe 3 | T3 without memory 2 | T4 H1 the other way round 2 | T5 alpha 0.05 1 |
 //   T6 the weight count unchecked 1 | T7 the untrained flies unchecked 1 | T8 the command rechecks FLY 1 | T9 a round draw trained before the verdict 2 | T10 an expectation moved 1. FINDINGS: T5 and
 //   T6 first went 0 red -- no planted gap lay between 0.01 and 0.05, and a FLY with the fish's count but the fly's weights was caught by the weights' length instead; section 3 now plants a gap at p
 //   0.015 and a FLY carrying the fish's whole weights. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading ranks 2464 1 | V3 H1 the other way round 5 |
+//   V4 alpha 0.5 4 | V5 the note names another commit 1 | V6 the note's H1 BETTER came 1 | V7 the note drops the training 1 | V8 a training after the marker 1. None went 0 red. Restored, sha256 all
+//   identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,6 +39,8 @@ import * as V8 from "./flyEscapeFibres.mjs";
 import * as V9 from "./flyEscapeHabituate.mjs";
 import * as V10 from "./flyEscapeCoact.mjs";
 import * as V11 from "./flyEscapeFibreOnly.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -101,5 +107,27 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_FISH_SMALL_WIP.md section 6): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at becb93978 before it was read, and is read here from the file; three flies re-scored, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (a, s) => lines.find((r) => r.kind === "draw" && r.arm === a && r.s === s);
+    ok("!! the results file is the one the run wrote: 98 records, sha256 0b48aba89652c14c... (one start, 94.5 minutes)", lines.length === 98 && createHash("sha256").update(bytes).digest("hex") === "0b48aba89652c14cd504c60a4ec7eba7660f4bd2ddc7ea727dc6d53d29003fdb");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "arm    n   mean    median  sd      least   most    below the reflex  below 0.72",
+        "FLY   48  0.7548  0.7557  0.0181  0.7079  0.7939   0                 2",
+        "FISH  48  0.7586  0.7580  0.0142  0.7232  0.7855   0                 0",
+        "H1 (FISH against FLY): FISH's ranks sum to 2463 (the middle is 2328), ties 0; exact two-sided p 3.259e-1",
+        "  TRAINED SURELY, THE FISH'S CIRCUIT WITH MEMORY CANNOT BE TOLD APART FROM THE FLY'S",
+        "described: 21 of FLY's 48 above FISH's median; paired by draw FISH above on 28, below on 20 (p 3.123e-1)"]));
+    ok("!! *** H1: TRAINED SURELY, THE FISH'S CIRCUIT WITH MEMORY CANNOT BE TOLD APART FROM THE FLY'S (ranks 2463 of a middle 2328, p 0.33) ***", R.H1.word === C.WORDS.H1[2] && R.H1.sumA === 2463 && R.H1.ties === 0 && R.groups.FLY.failed === 2 && R.groups.FISH.failed === 0);
+    const again = (a, s) => { const r = rec(a, s), p = C.ROUND.policyOf(a, s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    const least = lines.filter((r) => r.kind === "draw" && r.arm === "FLY").reduce((a, r) => (r.score < a.score ? r : a));
+    ok("!! RE-SCORED AFTER THE READING: FLY's least, FISH draw 801 and FISH draw 848 give their scores again from their weights to the bit", again("FLY", least.s) === least.score && again("FISH", 801) === rec("FISH", 801).score && again("FISH", 848) === rec("FISH", 848).score);
+    const note = src("brain/FLY_ESCAPE_FISH_SMALL_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 6. The result"));
+    ok("the registration's RESULT SECTION (section 6) carries the word, the commit, that round 12's finding was the training, every expectation against what came",
+        /## 6\. The result/.test(note) && res.includes(`\`${R.H1.word}\``) && /becb93978/.test(res) && /\*\*What it says\.\*\* Round 12's finding was the training\./.test(res) &&
+        /FLY fails 0 to 3 of 48 \(80\): \*\*came\*\*/.test(res) && /H1 CANNOT \(55\): \*\*came\*\*/.test(res) && /H1 BETTER \(35\): \*\*did not come\*\*/.test(res) && /H1 WORSE \(10\): \*\*did not come\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeFishSmall-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeFishSmall-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
