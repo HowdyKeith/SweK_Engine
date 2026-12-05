@@ -28,6 +28,7 @@
 //  22  YOUR MATE'S STATION IN A REPLAY, A FRIEND'S LINK INTO THE RACE, MEASURE MY FRAME RATE, THE LIGHT SEA'S TWO TIERS   (2026-12-04)
 //  23  THE SEA'S TIERS BLENDED, THE SEA OFFER AFTER A SLOW GAME, YOUR TALLY AGAINST A FRIEND ON THE END SCREEN   (2026-12-05)
 //  24  YOUR FRIENDS IN ORDER OF YOUR RECORD, THE FINE SEA GROWN ON A FAST COMPUTER, THE KEPT MEASUREMENT IN THE SETTINGS   (2026-12-05)
+//  25  THE HARD MATE'S STATION AT THE START, ONLY THE FRIENDS WHO BEAT YOU LAST TIME, THE FINE SEA SHOWN BOTH WAYS   (2026-12-05)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -992,6 +993,59 @@ await section(async () => {
         && words[3] === "last measured 1 day ago: 30 ms a frame (33 a second) on the light sea, the usual fine sea" && words[4] === "last measured 5 min ago: 30 ms a frame (33 a second) on the full sea"
         && before.btn === "measure my frame rate" && before.kept === words[0] && after.btn === "measure again" && /^last measured just now: \d+ ms a frame \(\d+ a second\) on the full sea$/.test(after.kept) && /ms a frame/.test(after.msg)
         && reopened.btn === "measure again" && /^last measured (just now|1 min ago): /.test(reopened.kept) && errs.length === 0, JSON.stringify({ words, before, after, reopened }));
+});
+
+console.log("25. THE HARD MATE'S STATION AT THE START, ONLY THE FRIENDS WHO BEAT YOU LAST TIME, THE FINE SEA SHOWN BOTH WAYS (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE HARD MATE'S STATION AT THE START: on hard as the sub against the hedgehog, the opening box says where the mate keeps station -- the station it is given --
+    // and when a registered study last moved it; not on normal, not with an escort named, not in a replay
+    const said = async (url) => { await open(url); return pg.evaluate(() => { const h = window.__subShip, el = document.getElementById("hardMate"), e = (h.run.sc.escorts || [])[0];
+        return { text: el ? el.textContent : null, inKeys: !!(el && el.closest("#keys")), station: e ? [e.station[0], Math.abs(e.station[1])].join() : null, line: h.hardMateLine(), replay: h.replayUrl }; }); };
+    const hard = await said(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`), normal = await said(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`), screen = await said(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&escort=screen&pause=1`);
+    await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); });
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`); const runUrl = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return h.replayUrl; });
+    await open(base + "?watch=1#" + runUrl.split("#")[1]); const inReplay = await pg.evaluate(() => !!document.getElementById("hardMate"));
+    ok("!! THE HARD MATE'S STATION AT THE START: hard as the sub against the hedgehog, the opening box says \"the hard ship's mate keeps station 200 m ahead and 150 m off (moved 2026-12-05 by a registered study)\" -- the station the mate is given; not on normal, with an escort named, or in a replay",
+        hard.text === "the hard ship's mate keeps station 200 m ahead and 150 m off (moved 2026-12-05 by a registered study)" && hard.inKeys && hard.station === "200,150" && hard.line === hard.text
+        && normal.text === null && screen.text === null && !inReplay && errs.length === 0, JSON.stringify({ hard, normal: normal.text, screen: screen.text, inReplay }));
+    // ONLY THE FRIENDS WHO BEAT YOU LAST TIME: a box above the list keeps to the friends whose run won the latest race (still in order of your record), kept for the
+    // next open; none of them, it says so; unticked, all again
+    const F = [["Ann", 3, 1, "you"], ["Bo", 0, 1, "ghost"], ["Cy", 1, 2, "ghost"], ["Di", 0, 0, "tie"], ["Ed", 0, 1, "you"]].map(([by, won, lost, last], i) => ({ key: `r=0.2.1*4.0*9&seed=${10 + i}&ghost=1`, by, won: 1, mission: "free play", you: "sub", last, tally: { won, lost, tied: 0 } }));
+    const rows = () => pg.evaluate(() => ({ names: [...document.querySelectorAll("#friends tr")].slice(1).map((r) => r.children[0].textContent.split(" ")[0]), box: !!document.getElementById("friendsBeatMe"), ticked: !!(document.getElementById("friendsBeatMe") || {}).checked, none: !!document.getElementById("friendsNone"), focus: document.activeElement && document.activeElement.id }));
+    await pg.evaluate((F) => { localStorage.clear(); localStorage.setItem("subShip.friends", JSON.stringify(F)); }, F); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => document.getElementById("scoresBtn").click()); const all = await rows();
+    await pg.evaluate(() => document.getElementById("friendsBeatMe").click()); const beat = await rows(); const kept = await pg.evaluate(() => localStorage.getItem("subShip.friendsBeatMe"));
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => document.getElementById("scoresBtn").click()); const reopened = await rows();
+    await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify(F.filter((f) => f.last !== "ghost"))); const s = document.getElementById("scoresBtn"); s.click(); s.click(); }, F); const noneBeat = await rows();
+    await pg.evaluate(() => document.getElementById("friendsBeatMe").click()); const unticked = await rows();
+    const pure = await pg.evaluate((F) => F.filter(window.__subShip.beatYouLast).map((f) => f.by).join(), F);
+    ok("!! ONLY THE FRIENDS WHO BEAT YOU LAST TIME: ticked, the list keeps to them (Cy, Bo -- still in order of your record), kept for the next open; none of them, it says so; unticked, all of them again",
+        all.names.join() === "Cy,Bo,Ed,Di,Ann" && all.box && !all.ticked && !all.none && beat.names.join() === "Cy,Bo" && beat.ticked && beat.focus === "friendsBeatMe" && kept === "1"
+        && reopened.names.join() === "Cy,Bo" && reopened.ticked && noneBeat.names.length === 0 && noneBeat.none && unticked.names.join() === "Ed,Di,Ann" && !unticked.ticked && pure === "Bo,Cy" && errs.length === 0,
+        JSON.stringify({ all, beat, kept, reopened, noneBeat, unticked, pure }));
+    // THE FINE SEA SHOWN BOTH WAYS: the first measurement on the light sea offers "show the difference" -- the fine sea switched to the wider one and back, said as it
+    // goes, both tiers fading at its edge each time, ending on the one in use; not after a later measurement, not on the full sea
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); }); await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
+    const tiers = () => pg.evaluate(() => { const S = window.__subShip.sea; return { half: S.nearHalf, tris: S.tris(), fades: [S.near.material, S.far.material].map((m) => m.userData.fade.uSeaH.value).join() }; });
+    const steps = await pg.evaluate(async () => { const h = window.__subShip, S = h.sea, out = []; out.push({ half: S.setNear("grown"), tris: S.tris(), fades: [S.near.material, S.far.material].map((m) => m.userData.fade.uSeaH.value).join() }); S.setNear("base"); return out; });
+    await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.evaluate(() => window.__subShip.measureFrameRate());
+    const offered = await pg.evaluate(() => { const d = document.getElementById("seaDemo"); return d ? d.textContent : null; });
+    const told = await pg.evaluate(async () => { const t = []; const shown = await window.__subShip.seaDemo(4, 50, (x) => t.push(x)); return { shown, t }; }); const after = await tiers();
+    await pg.evaluate(() => document.getElementById("seaDemo").click()); await pg.waitForFunction(() => !document.getElementById("seaDemo"), null, { timeout: 90000, polling: 500 });
+    const clicked = await pg.evaluate(() => document.getElementById("seaMsg").textContent); const afterClick = await tiers();
+    await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`); await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.evaluate(() => window.__subShip.measureFrameRate()); const second = await pg.evaluate(() => !!document.getElementById("seaDemo"));
+    await pg.evaluate(() => localStorage.removeItem("subShip.seaMs")); await open(`${base}?cls=corvette&seed=4&sea=full&pause=1`); await pg.evaluate(() => document.getElementById("settingsBtn").click());
+    const onFull = await pg.evaluate(async () => { await window.__subShip.measureFrameRate(); return { button: !!document.getElementById("seaDemo"), shown: (await window.__subShip.seaDemo(2, 10, () => {})).length }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE FINE SEA SHOWN BOTH WAYS: after the first light-sea measurement, \"show the difference\" switches the fine sea wider (600 m, twice the triangles, faded at its edge) and back, saying which, ending on the one in use; not after a later measurement, nor on the full sea",
+        steps[0].half === 600 && steps[0].tris === 19098 && steps[0].fades === "596,596" && offered === "show the difference" && told.shown.join() === "600,400,600,400"
+        && told.t.join("|") === "showing the wider fine sea (600 m)|showing the usual fine sea (400 m)|showing the wider fine sea (600 m)|showing the usual fine sea (400 m)|back to the usual fine sea (400 m), the one in use"
+        && after.half === 400 && after.tris === 9488 && after.fades === "396,396" && clicked === "back to the usual fine sea (400 m), the one in use" && afterClick.tris === 9488 && !second && !onFull.button && onFull.shown === 0 && errs.length === 0,
+        JSON.stringify({ steps, offered, told, after, clicked, afterClick, second, onFull }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
