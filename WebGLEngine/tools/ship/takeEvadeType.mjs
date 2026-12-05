@@ -32,18 +32,18 @@ export function rankTwice(xs) {
     return r;
 }
 
-/** The Spearman rank correlation of two vectors of the same length: { rho, sxy, sxx, syy } with the exact integer sums of the centred doubled ranks (rho is NaN when either vector is constant or a value is not finite). */
+/** The Spearman rank correlation of two vectors of the same length: { rho, sxy, sxx, syy } with the exact integer sums of the centred doubled ranks. A constant vector has Sxx (or Syy) 0 and Sxy 0, so rho is 0/0, NaN; a value that is not finite, vectors of different lengths and fewer than two values give NaN for rho and for the sums. */
 export function spearman(xs, ys) {
     const n = xs.length;
     if (n < 2 || ys.length !== n || ![...xs, ...ys].every(Number.isFinite)) return { rho: NaN, sxy: NaN, sxx: NaN, syy: NaN };
     const a = rankTwice(xs).map((r) => r - (n + 1)), b = rankTwice(ys).map((r) => r - (n + 1));
     let sxy = 0, sxx = 0, syy = 0;
     for (let i = 0; i < n; i++) { sxy += a[i] * b[i]; sxx += a[i] * a[i]; syy += b[i] * b[i]; }
-    return { rho: sxx === 0 || syy === 0 ? NaN : sxy / Math.sqrt(sxx * syy), sxy, sxx, syy };
+    return { rho: sxy / Math.sqrt(sxx * syy), sxy, sxx, syy };
 }
 
-/** FOLLOWS: +1 or -1 (the sign of rho) when |rho| >= 0.6, tested exactly (25 Sxy^2 >= 9 Sxx Syy), else 0 (also when rho is not defined). */
-export function followsOf(s) { return Number.isFinite(s.rho) && 25 * s.sxy * s.sxy >= 9 * s.sxx * s.syy ? Math.sign(s.sxy) : 0; }
+/** FOLLOWS: +1 or -1 (the sign of rho) when |rho| >= 0.6, tested exactly (25 Sxy^2 >= 9 Sxx Syy), else 0. For a constant vector the sums are 0 and the test holds, but the sign of Sxy = 0 is 0; for sums that are NaN the test is false. */
+export function followsOf(s) { return 25 * s.sxy * s.sxy >= 9 * s.sxx * s.syy ? Math.sign(s.sxy) : 0; }
 
 /** The cells of one round from its record: [{ id, round, hunter, value, seen, opponents: [{ opponent, speed, turn, baseEdge, effect }] or null when the record has no such cell }]. */
 export function cellsOf(round, rec) {
@@ -132,7 +132,8 @@ export function reportLines(mode, cellList, rules) {
     return L;
 }
 
-const readJson = (f) => (fs.existsSync(ENG + f) ? JSON.parse(fs.readFileSync(ENG + f, "utf8")) : null);
+/** A record of the brain directory as parsed JSON, or null when the file does not exist. */
+export const readJson = (f) => (fs.existsSync(ENG + f) ? JSON.parse(fs.readFileSync(ENG + f, "utf8")) : null);
 
 /** The command: argv (after the program), io { log, exists, write, read } (defaults: the console and the file system; `read(path)` gives parsed JSON or null). Returns the exit code. */
 export function command(argv, io = {}) {
@@ -157,7 +158,8 @@ export function command(argv, io = {}) {
     for (const l of reportLines(mode, cellList, rules)) log(l);
     for (const b of BOATS) log(`  OPPONENT ${b.padEnd(11)} ${OPPONENT_FEATURES.map((f) => `${f} ${boats[b][f].toFixed(3)}`).join(", ")}`);
     if (checks.length) log("  CHECKS FAILED, NOT WEIGHED: " + checks.join("; "));
-    if (mode === "dev") log(checks.length ? "  DEV: a check FAILED, the read is void; HELD is NOT read by this registration" : rules.replicates ? `  DEV: R0 holds; HELD may be read (node tools/ship/${TOOL}.mjs held --write), once the HELD records of the three rounds exist` : "  DEV: R0 FAILS; HELD is NOT read by this registration");
+    // R0 false always comes with a failed check (Amendment A 2d: a missing, short or non-finite cell fails the order or the rho check, a record that lists a failed check fails its own), so the DEV line has two cases
+    if (mode === "dev") log(checks.length ? "  DEV: a check FAILED, the read is void; HELD is NOT read by this registration" : `  DEV: R0 holds; HELD may be read (node tools/ship/${TOOL}.mjs held --write), once the HELD records of the three rounds exist`);
     if (wr) {
         const file = mode === "dev" ? DEV_FILE : HELD_FILE;
         write(file, JSON.stringify({ mode, set: mode, rules, checks }, null, 1) + "\n"); log(`  written ${file}`);
