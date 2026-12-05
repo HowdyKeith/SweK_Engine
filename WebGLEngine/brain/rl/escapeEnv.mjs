@@ -40,6 +40,10 @@ export const OBS_DIM = 13, ACT_DIM = 1, MAX_STEPS = 160;
 // otherwise. Left is up x forward with y up: (dx, dz) . (fz, -fx) > 0; a product of 0 (dead ahead or behind) is both. They are copies, so the scene draws nothing new, and the first 13 numbers are the
 // same to the bit with the option on or off.
 export const SIDED_OBS_DIM = 17, SIZE_L = 13, LOOM_L = 14, SIZE_R = 15, LOOM_R = 16;
+// 2026-12-05 (escape round 19, brain/FLY_ESCAPE_GF_NEAR_WIP.md) -- TAKE-OFF, an option off by default (`takeoff: true`): the fly does not walk. Above 0 it JUMPS: from that tick it is away -- out of
+// reach, not feeding, not at its food -- and a strike gives it up, as one gives up a fly in its room. It stays away AWAY ticks, and lands back at its food on the first tick after that on which it
+// does not ask to be away. Obs[8] (in the room) reads 1 while it is away and obs[9] (at the food) 0. Without the option nothing changes.
+export const AWAY = 8;
 export const YARD_LO = -4, YARD = SITE + 8;                       // cells YARD_LO .. YARD_LO + YARD - 1 each way: the site and four cells around it
 export const FLY_SPEED = 0.5, BIRD_RADIUS = 0.6, CATCH = 0.7, P_STRIKE = 0.5, RATE_NOISE = 0.2;
 export const BIRD_SPEED = Object.freeze([0.4, 0.7]), BIRD_START = Object.freeze([12, 16]), PASS_MISS = Object.freeze([3, 6]), GAP = Object.freeze([6, 14]), FOOD_WAY = Object.freeze([3, 8]), PASS_BEYOND = 6;
@@ -61,6 +65,8 @@ export class EscapeEnv {
     constructor(opts = {}) {
         if (opts.sides !== undefined && opts.sides !== true) throw new Error(`escapeEnv.EscapeEnv: sides is true or left out (got ${opts.sides})`);
         this.sides = opts.sides === true;
+        if (opts.takeoff !== undefined && opts.takeoff !== true) throw new Error(`escapeEnv.EscapeEnv: takeoff is true or left out (got ${opts.takeoff})`);
+        this.takeoff = opts.takeoff === true; this.away = 0;
         this.obsDim = this.sides ? SIDED_OBS_DIM : OBS_DIM; this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
@@ -82,14 +88,16 @@ export class EscapeEnv {
         this.food = spots[Math.floor(r() * spots.length)]; this.foodWay = wayField(this.walk, [this.food]);
         this.x = this.food[0] + 0.5; this.z = this.food[1] + 0.5;
         { const fx = this.x - p.w / 2, fz = this.z - p.d / 2, n = Math.hypot(fx, fz) || 1; this.facing = [fx / n, fz / n]; }   // it walked out from the middle of its room to its food
-        this.t = 0; this.fed = 0; this.caught = false; this.mover = null; this.wait = this._gap(); this.log = []; this.ret = 0;
+        this.away = 0; this.t = 0; this.fed = 0; this.caught = false; this.mover = null; this.wait = this._gap(); this.log = []; this.ret = 0;
         this._n1 = r() * 2 - 1; this._n2 = r() * 2 - 1;
         return this._obs(null, null);
     }
     _gap() { return GAP[0] + Math.floor(this._r() * (GAP[1] - GAP[0] + 1)); }
     cellOf() { return [Math.floor(this.x), Math.floor(this.z)]; }
-    inRoom() { const [x, z] = this.cellOf(); return inYard(x, z) && this.homeWay[idx(x, z)] === 0; }
-    atFood() { return Math.abs(this.x - this.food[0] - 0.5) < 1e-9 && Math.abs(this.z - this.food[1] - 0.5) < 1e-9; }
+    inRoom() { if (this.takeoff) return this.away > 0; const [x, z] = this.cellOf(); return inYard(x, z) && this.homeWay[idx(x, z)] === 0; }
+    atFood() { if (this.takeoff && this.away > 0) return false;
+        return this._atFood(); }
+    _atFood() { return Math.abs(this.x - this.food[0] - 0.5) < 1e-9 && Math.abs(this.z - this.food[1] - 0.5) < 1e-9; }
     /** The side a bearing lies on for the fly's facing: 1 left, -1 right, 0 dead ahead or behind (both). */
     sideOf(bearing) { const c = Math.cos(bearing) * this.facing[1] - Math.sin(bearing) * this.facing[0]; return c > 0 ? 1 : c < 0 ? -1 : 0; }
     /** What an eye at the fly sees of the mover: its distance, its angular size and its bearing. */
@@ -125,7 +133,9 @@ export class EscapeEnv {
     }
     step(action) {
         const home = Number.isFinite(action[0]) && action[0] > 0, before = this.sight();
-        this._walk(home ? this.homeWay : this.foodWay);
+        if (!this.takeoff) this._walk(home ? this.homeWay : this.foodWay);
+        else if (home && this.away === 0) this.away = 1;                     // the jump: away from this tick
+        else if (this.away > 0) { if (this.away >= AWAY && !home) this.away = 0; else this.away++; }   // away AWAY ticks, then it lands when it does not ask to stay
         let reward = 0; if (!home && this.atFood()) { this.fed++; reward += 0.5 / this.maxSteps; }
         let m = this.mover;
         if (m) {
