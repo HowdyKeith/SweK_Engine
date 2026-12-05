@@ -57,10 +57,11 @@ export function scenario(seed, { cls = "freighter", helm = "zigzag", escort = nu
     const made = list.map((e) => {
         if (!SH.SHIP_CLASSES[e.cls]) throw new Error(`subShipDuel.scenario: unknown escort class "${e.cls}"`);
         if (!HELM.HELMS.includes(e.helm)) throw new Error(`subShipDuel.scenario: unknown escort helm "${e.helm}"`);
+        // the open station (opts.openWhen, brain/shipHelm.mjs stationNow) is on the same side as the station: abeam positive on the sub's side, as above
         const st0 = e.station || ESCORT_STATION, station = Object.freeze([st0[0], st0[1] * side]);
         const epos = [start[0] + f[0] * station[0] + right[0] * station[1], start[1] + f[1] * station[0] + right[1] * station[1]];
         // (2026-11-30) an escort's own helm settings, `opts` (e.g. { kgun: true }: tools/ship/takeSubShipKgun.mjs B), handed to its helm; none, the helm's defaults as before
-        return Object.freeze({ cls: e.cls, helm: e.helm, station, pos: Object.freeze(epos), heading: laneHeading, speed: ship.speed, ...(e.opts ? { opts: Object.freeze({ ...e.opts }) } : {}) });
+        return Object.freeze({ cls: e.cls, helm: e.helm, station, pos: Object.freeze(epos), heading: laneHeading, speed: ship.speed, ...(e.opts ? { opts: Object.freeze({ ...e.opts, ...(e.opts.openWhen ? { openWhen: Object.freeze({ ...e.opts.openWhen, station: Object.freeze([e.opts.openWhen.station[0], e.opts.openWhen.station[1] * side]) }) } : {}) }) } : {}) });
     });
     const base = { seed, cls, helm, cpa: Math.abs(cpa), sub: Object.freeze({ depth: 30, heading: 0, speed: 2 }), ship, escort: made[0] };
     return Object.freeze(escorts && escorts.length ? { ...base, escorts: Object.freeze(made) } : base);

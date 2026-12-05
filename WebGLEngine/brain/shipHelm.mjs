@@ -85,6 +85,14 @@ export function stationOf(self, guide, station) {
 }
 
 /** A helm of kind `kind` on base course `base` (rad). Returns decide(obs). */
+/** THE STATION NOW (2026-12-05, opt-in: openWhen { within, station }): an escort's station is P.station, unless its mates' newest fix on the boat (obs.mateFixes,
+ *  what the other ships heard in the last 30 s) lies within `within` m of the ship it screens -- then openWhen.station. For the hard mate that keeps close in
+ *  and opens out when the boat is near the lead (brain/subShipCoTrain-NOTES.md: the trained sub closes under the pair). Without openWhen, P.station. Pure. */
+export function stationNow(P, obs) {
+    if (!P.openWhen || !obs.guide || !obs.mateFixes || !obs.mateFixes.length) return P.station;
+    const f = obs.mateFixes.reduce((a, b) => (b.t > a.t ? b : a));
+    return Math.hypot(f.x - obs.guide.x, f.y - obs.guide.y) <= P.openWhen.within ? P.openWhen.station : P.station;
+}
 export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
     if (!HELMS.includes(kind)) throw new Error(`shipHelm.makeHelm: unknown helm "${kind}" (${HELMS.join(", ")})`);
     const P = { ...HELM_DEFAULTS, ...opts };
@@ -131,7 +139,7 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
             }
             const boat = (obs.contacts || []).filter((c) => c.kind === "boat").sort((a, b) => b.snr - a.snr)[0];
             if (boat) return { heading: wrap(s.heading + boat.bearing), speed: cruise, ping };
-            if (P.station && obs.guide) return { ...stationOf(s, obs.guide, P.station), ping };   // an escort with nothing to hunt keeps its station on the ship it screens
+            if (P.station && obs.guide) return { ...stationOf(s, obs.guide, stationNow(P, obs)), ping };   // an escort with nothing to hunt keeps its station on the ship it screens
             const legNo = Math.floor(obs.t / P.leg);
             return { heading: wrap(base + (legNo % 2 === 0 ? P.angle : -P.angle)), speed: cruise, ping };   // searching: the zigzag, pinging
         }

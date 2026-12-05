@@ -98,6 +98,17 @@ console.log("4. STATION-KEEPING (the convoy's escort)");
     ok("!! FAR OFF IT STEERS FOR THE POINT, faster than the guide; ON STATION (20 m ahead of the point) it takes the guide's heading, a little slower", Math.abs(far.speed - Math.min(5, 1.8 + H.STATION_GAIN * 212.13)) < 0.01 && near(on.heading, 0.4) && on.speed < 1.8 && on.speed > 1.2, `far ${far.speed.toFixed(2)} m/s, on station ${on.heading.toFixed(3)} rad ${on.speed.toFixed(2)} m/s`);
     const hS = H.makeHelm("hunter", { base: 0, station: st }), idle = hS({ t: 0, self: { ...hs(0), x: 0, y: 0 }, contacts: [], echoes: [], guide: g0 }), hZ = H.makeHelm("hunter", { base: 0 }), zig = hZ({ t: 0, self: hs(0), contacts: [], echoes: [], guide: g0 });
     ok("!! A HUNTER GIVEN A STATION AND A GUIDE KEEPS STATION WHEN IT HAS NOTHING TO HUNT (still pinging); without a station it zigzags as before", near(idle.heading, far.heading) && idle.ping === true && near(zig.heading, 0.6), `${idle.heading.toFixed(3)} / ${zig.heading.toFixed(3)}`);
+    // THE STATION NOW (2026-12-05, opt-in openWhen): the NEWEST of its mates' fixes decides -- within `within` of the guide, the open station; otherwise, or with none, or without openWhen, its own
+    const OW = { station: [200, 100], openWhen: { within: 300, station: [200, 150] } }, fx = (x, y, t) => ({ x, y, t }), gd = { x: 1000, y: 1000 };
+    const sN = (P, fixes) => JSON.stringify(H.stationNow(P, { guide: gd, mateFixes: fixes }));
+    ok("!! THE STATION NOW: the newest mate fix within openWhen.within (300 m) of the guide opens the station out (299 m: 150 m off); beyond it (301 m), an older near fix, no fixes, no guide or no openWhen: its own (100 m off)",
+        sN(OW, [fx(1299, 1000, 5)]) === "[200,150]" && sN(OW, [fx(1301, 1000, 5)]) === "[200,100]" && sN(OW, [fx(1000, 1000, 1), fx(1400, 1000, 9)]) === "[200,100]" && sN(OW, [fx(1400, 1000, 1), fx(1000, 1000, 9)]) === "[200,150]"
+        && sN(OW, []) === "[200,100]" && JSON.stringify(H.stationNow(OW, { mateFixes: [fx(1000, 1000, 1)] })) === "[200,100]" && sN({ station: [200, 100] }, [fx(1000, 1000, 1)]) === "[200,100]");
+    // and the helm steers for it: a hedgehog escort with nothing to hunt, its mates' fix near the guide, heads where stationOf sends it for the open station
+    const hO = H.makeHelm("hedgehog", { base: 0, ...OW }), sf = { ...hs(0), x: 0, y: 0, maxSpeed: 5 }, g1 = { ...g0, x: 0, y: 400 };
+    const opened = hO({ t: 0, self: sf, contacts: [], echoes: [], guide: g1, mateFixes: [fx(0, 450, 0)] }), shut = H.makeHelm("hedgehog", { base: 0, ...OW })({ t: 0, self: sf, contacts: [], echoes: [], guide: g1, mateFixes: [fx(0, 900, 0)] });
+    ok("!! THE HELM KEEPS THE STATION NOW: the boat near the guide, it steers for the open station; far off, for its own", near(opened.heading, H.stationOf(sf, g1, [200, 150]).heading) && near(shut.heading, H.stationOf(sf, g1, [200, 100]).heading) && !near(opened.heading, shut.heading),
+        `${opened.heading.toFixed(3)} / ${shut.heading.toFixed(3)}`);
 }
 // 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
 {
@@ -119,3 +130,5 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-11-28, station-keeping): 2 mutants, BOTH RED -- the station put to port, a hunter ignoring its station.
 // SABOTAGE LOG (2026-11-29, the hedgehog helm): 4 mutants. ALL 4 RED -- throwing at any range, ignoring whether a salvo is ready, the hedgehog not a hunter, the across-track
 // window ignored.
+// SABOTAGE LOG (2026-12-05, the station now): 4 mutants, ALL 4 RED -- stationNow never opening, reading the oldest fix not the newest, a stricter range (< within - 2),
+// the helm steering for its own station whatever stationNow says.
