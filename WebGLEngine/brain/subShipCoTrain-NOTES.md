@@ -337,3 +337,14 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   with the analysis above in hand but before it was finished): CREDITED -- +0.042, z 2.15 (the screen raider 2.14, the co3 sub 1.78; the trained sub -0.28, the
   wary sub -0.15); sunk 478 against 451 of 640. The forecast said level (z 0.16). The hard ship's mate now keeps station 200 m ahead and 125 m off: most of
   100 m off's gain against the four, without the trained sub's close-quarters draws.
+  THE HARD MATE'S STATION, 110 M AGAINST 125 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateNarrow.mjs, five subs, seeds 2341001-2341128): NOT
+  CREDITED -- +0.005, z 0.29, every sub within 1.3 of level; sunk 485 against 482, the lead lost 2 against 2. Level, as forecast. 125 m off stays.
+  THE MATE THAT OPENS OUT, AGAINST A FIXED 125 M OFF (2026-12-05; tools/ship/takeSubShipMateOpen.mjs, five subs, seeds 2331001-2331128, flown with the narrow study):
+  the analysis above's idea, as a helm change (brain/shipHelm.mjs stationNow, opt-in opts.openWhen): the mate keeps 200 m ahead and 100 m off, and 150 m off while
+  the ships' newest fix on the boat is within 300 m of the lead. NOT CREDITED -- +0.033, z 1.69 (the hider 1.92, the screen raider 1.00; the trained sub -0.36, no
+  sub near the veto); sunk 499 against 481, the lead lost 2 against 5. Short of z 2; 125 m off stays.
+  - The opening seldom acts: the helm keeps station only with nothing to hunt, and a boat near the lead is mostly heard by the mate, which then hunts it. In the
+    forecast it changed 2 of 160 games, none's outcome. So most of this reading is 100 m off against 125 m off -- and the trained sub's veto at a plain 100 m off
+    (-2.59 against 150 m off) is gone against 125 m off (-0.36). Flying 100 m off plain against 125 m off would say whether the opening is doing anything.
+  - Found in building it: the scenario put the station on the sub's side (abeam negated) but not the open station, so the mate would have opened across the
+    lead's bow. brain/subShipDuel.mjs now puts both on the same side (held in brain/subShipDuel-selfcheck.mjs). Fixed before the study was registered.

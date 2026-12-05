@@ -15,6 +15,9 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED -- 110 m off less 125 m off +0.006, z 0.17 (the hider 0.30, the co3 sub 0.00, the trained
 //   sub 1.00, the screen raider 0.00, the wary sub -0.57). Level.
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateNarrow-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateNarrow.reading.json): NOT CREDITED. 110 m off less 125 m off +0.005, z 0.29 (the hider -0.75, the co3 sub 1.26, the trained sub -0.73,
+//   the screen raider -1.00, the wary sub 1.00); the sub sunk 485 at 110 m off against 482 at 125 m off, the lead lost 2 against 2, of 640. Level, as forecast.
+//   sub-vs-ship3d.html: the hard ship's mate stays at HARD_MATE_AT [200, 125].
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

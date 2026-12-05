@@ -22,6 +22,10 @@
 //   Against a plain 100 m off it changed 2 of the 160 forecast games (both the trained sub, 2301 and 2314), and no game's outcome. So this reads close to
 //   100 m off against 125 m off (tools/ship/takeSubShipMateTight.mjs read 100 against 150: led, z 2.59, the trained sub's veto -2.59).
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateOpen-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateOpen.reading.json): NOT CREDITED. Opening out less a fixed 125 m off +0.033, z 1.69 (the hider 1.92, the co3 sub 0.65, the trained
+//   sub -0.36, the screen raider 1.00, the wary sub 0.65); the sub sunk 499 opening out against 481 at 125 m off, the lead lost 2 against 5, of 640. Leaning the ships'
+//   way, no sub against it (the trained sub's -2.59 at a plain 100 m off gone to -0.36), short of z 2. sub-vs-ship3d.html: the hard ship's mate stays at HARD_MATE_AT
+//   [200, 125], no opening. A new reading would be a new study on new seeds.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
