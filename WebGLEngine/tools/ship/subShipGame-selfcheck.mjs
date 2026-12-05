@@ -1035,6 +1035,7 @@ await section(async () => {
     await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.evaluate(() => window.__subShip.measureFrameRate());
     const offered = await pg.evaluate(() => { const d = document.getElementById("seaDemo"); return d ? d.textContent : null; });
     const told = await pg.evaluate(async () => { const t = []; const shown = await window.__subShip.seaDemo(4, 50, (x) => t.push(x)); return { shown, t }; }); const after = await tiers();
+    const odd = await pg.evaluate(async () => (await window.__subShip.seaDemo(3, 50, () => {})).join()); const afterOdd = await tiers();   // (an odd count ends on the wider one: the demo itself must come back)
     await pg.evaluate(() => document.getElementById("seaDemo").click()); await pg.waitForFunction(() => !document.getElementById("seaDemo"), null, { timeout: 90000, polling: 500 });
     const clicked = await pg.evaluate(() => document.getElementById("seaMsg").textContent); const afterClick = await tiers();
     await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`); await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.evaluate(() => window.__subShip.measureFrameRate()); const second = await pg.evaluate(() => !!document.getElementById("seaDemo"));
@@ -1044,8 +1045,8 @@ await section(async () => {
     ok("!! THE FINE SEA SHOWN BOTH WAYS: after the first light-sea measurement, \"show the difference\" switches the fine sea wider (600 m, twice the triangles, faded at its edge) and back, saying which, ending on the one in use; not after a later measurement, nor on the full sea",
         steps[0].half === 600 && steps[0].tris === 19098 && steps[0].fades === "596,596" && offered === "show the difference" && told.shown.join() === "600,400,600,400"
         && told.t.join("|") === "showing the wider fine sea (600 m)|showing the usual fine sea (400 m)|showing the wider fine sea (600 m)|showing the usual fine sea (400 m)|back to the usual fine sea (400 m), the one in use"
-        && after.half === 400 && after.tris === 9488 && after.fades === "396,396" && clicked === "back to the usual fine sea (400 m), the one in use" && afterClick.tris === 9488 && !second && !onFull.button && onFull.shown === 0 && errs.length === 0,
-        JSON.stringify({ steps, offered, told, after, clicked, afterClick, second, onFull }));
+        && after.half === 400 && after.tris === 9488 && after.fades === "396,396" && odd === "600,400,600" && afterOdd.half === 400 && afterOdd.tris === 9488 && afterOdd.fades === "396,396" && clicked === "back to the usual fine sea (400 m), the one in use" && afterClick.tris === 9488 && !second && !onFull.button && onFull.shown === 0 && errs.length === 0,
+        JSON.stringify({ steps, offered, told, after, odd, afterOdd, clicked, afterClick, second, onFull }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
@@ -1203,3 +1204,10 @@ process.exit(fails === 0 ? 0 : 1);
 //     used; the tier a measurement was taken on not kept; a change of tier not said (the fine-sea row);
 //   - the kept measurement not said after measuring; the button never "measure again" (the section threw at the wait); the settings' button the same whatever is
 //     kept; the hours counted in minutes; the fine sea not named; the settings opened without the kept measurement (the settings row).
+// SABOTAGE LOG (2026-12-05, section 25): 21 mutants. 20 RED at first:
+//   - the station said as fixed numbers; without its date; dated by the oldest change; never said; said in any game; said in replays (the station row);
+//   - "beat you" read as you winning; the box ignored; not kept; no word when none; the filtered list unsorted; the focus lost (the friends row);
+//   - the far or the near tier's edge left at the old size; the near tier not rebuilt; the demo showing one tier only; not saying which; offered after a later
+//     measurement; offered on the full sea; its button left (the section threw at the wait) (the fine-sea row).
+// THE DEMO NOT COMING BACK was GREEN: four steps end on the tier in use anyway. The row now also runs three, which end on the wider one; the demo must come back
+// itself. Red now.
