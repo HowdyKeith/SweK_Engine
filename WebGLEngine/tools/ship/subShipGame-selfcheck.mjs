@@ -1356,3 +1356,6 @@ process.exit(fails === 0 ? 0 : 1);
 //   MATE BUILT WITHOUT ITS K-GUN (the row flew its own helm, not the page's; and the mate seldom throws -- no game of seeds 1-30 against the tactician, nor 1-6
 //   against the five study subs, turned on it) -- now red by the page's own helms (helmOf) against the duel's own mate, on seed 16 against the screen raider,
 //   where the mate throws; THE ENEMY WATCHED IN ANY SUB GAME WITH ESCORTS -- now red by a hard game against a screen.
+// SABOTAGE LOG (2026-12-05, section 28, with section 23's tally row): 10 mutants planted in sub-vs-ship3d.html, ALL 10 RED -- the enemy strip gone, labelled in
+//   your mate's words, drawn on a 1000 s scale, without its key; your mate's strip's words changed; the tally without its mission (section 23's row); the fixed
+//   keys' L shown as K, their table gone, Esc's text cut, their table above the standard-keys button.
