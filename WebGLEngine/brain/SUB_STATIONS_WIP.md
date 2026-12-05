@@ -1194,3 +1194,27 @@ Keith, 2026-12-05: the suggested rounds, "the stations learner change" second.
 **NOT TESTED, as registered:** the held blow as a third unit (the backlog's other candidate), and any price other than twice.
 
 **Status: round 24 CLOSED as registered; backlog `stations-learner-features` DONE.**
+
+## 54. ROUND 25, REGISTRATION: THE LEARNER WITH THE BLOW AS A THIRD UNIT (2026-12-05; backlog `stations-learner-blow`; committed before its code and before any of its runs)
+
+Keith, 2026-12-05: "all the suggested next rounds" -- the stations one was "the held blow as a third unit for the learner".
+
+**THE QUESTION.** Rounds 18 and 24 (sections 39 and 53) put the learned captain level with COND from opposite sides, with two units (SURFACE, DROP) over ten features. Round 16 showed the main tank's held blow keeps hard-leak boats, and round 19 that holding it for good costs half the goals. A learner that can blow the tank, and stop blowing it, when its features say so, has a third way to keep a boat. Does it beat COND on the registered value?
+
+**THE ONE CHANGE, FIXED NOW: a third logistic unit, BLOW,** over the same ten features as SURFACE and DROP (10 more weights; theta 30). On every tick it fires, the helm's command has its ballast forced to -1 (the main tank blown, as round 16's held blow forces it); on a tick it does not fire, the command is round 18's captain's, unchanged. The learner holds the blow by firing on consecutive ticks and lets it go by stopping. Built as `learnedCourier.learnedBlowCaptain`, wrapping `learnedCourierCaptain` (theta's first 20) without changing it. Everything else is round 18's:
+- the price, the mission's (2.42 goals per 1,200 s), in the training and the verdict (round 24's doubled price is NOT carried over: one change against round 18);
+- the ES, ES18's numbers (mu 4, lambda 8, sigma 0.5, 40 generations, sigma halving every 14), from zeros (all three units silent), with **seed 9025**;
+- the choice: the best of the last 4 parents on the SELECTION seeds;
+- frozen to `brain/learnedCourierBlow.json` and committed before any HELD seed is flown.
+
+**THE SETS.** TRAIN: 228001 to 228032. SELECTION: 228501 to 228516. HELD: 229001 to 229096. No stations file uses a seed from 228000 to 229999 (grep of the stations tasks, captains, the learned courier, section 52's block and this note, 2026-12-05).
+
+**THE VERDICT (HELD, once):** round 15's `verdict15` at the mission's price, BLOW against COND on the mission value: BLOW BEATS COND, COND BEATS BLOW, or NO DIFFERENCE SHOWN; goals and survival reported the same way.
+
+**Reported, not registered:** round 18's BUDGET and round 19's HOLD-C on the same HELD seeds (BLOW against each on value, goals and survival); the boats kept and how they were lost; how often each unit fired (the share of ticks BLOW fired, in runs kept and lost); the learned weights.
+
+**The HELD runs** are flown by `tools/ship/flyLearnedCourierHeld.mjs --round 25`: BLOW, COND, BUDGET and HOLD-C on each HELD seed, to `brain/blowHeld.jsonl`, committed unread, then read once.
+
+**EXPECTATION.** The ES may find a blow worth holding only near the end of a lost boat's run, which the training sees rarely. NO DIFFERENCE SHOWN about 55 percent; COND BEATS BLOW about 25 (a learned blow that fires too often holds boats up, as HOLD-C did); BLOW BEATS COND about 20.
+
+**Cost:** about 2 hours of training on 4 workers, then 384 HELD runs.

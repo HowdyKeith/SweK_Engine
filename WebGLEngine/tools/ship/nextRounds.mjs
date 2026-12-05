@@ -3516,6 +3516,13 @@ export const NEXT_ROUNDS = [
         why: "Two rounds say the hand rule is hard to beat; only worth doing if the learning question still matters.",
     },
     {
+        id: "stations-learner-blow",
+        blocker: "OPEN",
+        what: "Rounds 18 and 24 (brain/SUB_STATIONS_WIP.md sections 39 and 53) put the learned courier captain level with COND from opposite sides (spending boats; keeping them). The held blow (rounds 16 and 19) keeps boats but, held for good, costs half the goals.",
+        how: "Registered as round 25 (section 54): a third logistic unit BLOW over the same ten features forcing the main tank's ballast to -1 on the ticks it fires; round 18's price and ES numbers with seed 9025; sets 228001-228032 / 228501-228516 / 229001-229096; verdict15 against COND.",
+        why: "The last candidate named for the learner; after it the learning question is answered or closed.",
+    },
+    {
         id: "stealth-contrast-gain",
         blocker: "OPEN",
         what: "Stealth Round 30 (brain/STEALTH_ROUNDS_WIP.md) replicated Round 29's low-contrast miss on held-out numbers (C2 -0.078): the g 300 drift gain lowers MOVING stripes at low contrast but not STATIC ones, while the animal lowers both. The gap is systematic, so it is the mechanism, not noise.",
