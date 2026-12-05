@@ -33,7 +33,7 @@ const tmp = (p) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), p)); made.p
 
 // ---- the fixture: an engine directory with a target and a gate, as the evade gates have them
 const TARGET = ['"use strict";', '// comment: 7 "q" true', "export const LIMIT = 10;", 'export const NAME = "alpha";', "export const add = (a, b) => a + b;", "export const big = (n) => n >= LIMIT && n !== 13;", "export const flag = true;", "export const has = (xs) => xs.some((x) => x === 3);", "export const label = (n) => `n=${n}!`;", ""].join("\n");
-const GATE = ['import fs from "node:fs";', 'import * as T from "./target.mjs";', "let fails = 0;", 'const ok = (l, c) => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}`); };', 'ok("add", T.add(2, 3) === 5);', 'ok("limit and big", T.LIMIT === 10 && T.big(10) === true && T.big(9) === false && T.big(13) === false);', 'ok("name", T.NAME === "alpha");', 'ok("has", T.has([1, 3]) === true && T.has([1, 2]) === false);', 'ok("label", T.label(4) === "n=4!");', 'ok("data through the farm", JSON.parse(fs.readFileSync(new URL("../../brain/data.json", import.meta.url), "utf8")).k === 1);', 'console.log(fails ? `\\n${fails} FAIL` : "\\nall checks pass");', "process.exit(fails ? 1 : 0);", ""].join("\n");
+const GATE = ['import fs from "node:fs";', 'import * as T from "./target.mjs";', "let fails = 0;", 'const ok = (l, c) => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}`); };', 'ok("add", T.add(2, 3) === 5);', 'ok("limit and big", T.LIMIT === 10 && T.big(10) === true && T.big(9) === false && T.big(13) === false);', 'ok("name", T.NAME === "alpha");', 'ok("has", T.has([1, 3]) === true && T.has([1, 2]) === false);', 'ok("label", T.label(4) === "n=4!");', 'ok("data through the farm", JSON.parse(fs.readFileSync(new URL("../../brain/data.json", import.meta.url), "utf8")).k === 1);', 'ok("the working directory is the farm root", fs.existsSync("brain/data.json"));', 'console.log(fails ? `\\n${fails} FAIL` : "\\nall checks pass");', "process.exit(fails ? 1 : 0);", ""].join("\n");
 const RED_GATE = 'console.log("  FAIL  always"); console.log("\\n1 FAIL"); process.exit(1);\n';
 const HAND = [
     { name: "hang", find: "export const add = (a, b) => a + b;", replace: "export const add = (a, b) => { for (;;) {} };" },
@@ -46,13 +46,13 @@ function fixture(gateSrc = GATE) {
     fs.writeFileSync(path.join(eng, "tools", "ship", "target.mjs"), TARGET); fs.writeFileSync(path.join(eng, "tools", "ship", "target-selfcheck.mjs"), gateSrc); fs.writeFileSync(path.join(eng, "tools", "ship", "other.mjs"), "export const x = 1;\n"); fs.writeFileSync(path.join(eng, "brain", "data.json"), '{"k":1}');
     return eng;
 }
-const sample = ['const a1 = 12 + 3.5; // 99 "no" true', 'const s = "xy" + \'z\' + "\\"q\\"";', "const t = `a${f(7)}b${x ? \"w\" : 2}c`;", "if (!ok && !!no || a === 2 || b !== 3 || c != 4) { xs.some(f); ys.every(g); zs.somewhere(1); w.some; }", "true; false; trueish; 5x;"].join("\n");
+const sample = ['const a1 = 12 + 3.5 + .5; // 99 "no" true', 'const s = "xy" + \'z\' + "\\"q\\"";', "const t = `a${f(7)}b${x ? \"w\" : 2}c`;", "if (!ok && !!no || a === 2 || b !== 3 || c != 4) { xs.some(f); ys.every(g); zs.somewhere(1); w.some; }", "true; false; trueish; 5x;"].join("\n");
 
 try {
     console.log("1. THE TOKENS");
     {
         const tk = M.tokens(sample);
-        ok("!! the scanner finds, in order: 12, 3.5 (not the 1 of a1, not the 99 or the \"no\" or the true of the comment); the strings xy, z and the escaped one (text kept raw); the template's static parts a, b, c and the code inside its ${} (7, \"w\", 2); the unary ! (three, not the ! of != ), the operators && || === !==, the numbers 2, 3, 4 (not the 5 of 5x), the methods some and every (not somewhere, not a some with no paren), the bools true and false (not trueish)", tk.map((t) => t.kind + ":" + t.text).join(" ") === 'num:12 num:3.5 str:xy str:z str:\\"q\\" tmpl:a num:7 tmpl:b str:w num:2 tmpl:c not:! op:&& not:! not:! op:|| op:=== num:2 op:|| op:!== num:3 op:|| num:4 meth:some meth:every num:1 bool:true bool:false');
+        ok("!! the scanner finds, in order: 12, 3.5 (not the 1 of a1, not the 5 of .5, not the 99 or the \"no\" or the true of the comment); the strings xy, z and the escaped one (text kept raw); the template's static parts a, b, c and the code inside its ${} (7, \"w\", 2); the unary ! (three, not the ! of != ), the operators && || === !==, the numbers 2, 3, 4 (not the 5 of 5x), the methods some and every (not somewhere, not a some with no paren), the bools true and false (not trueish)", tk.map((t) => t.kind + ":" + t.text).join(" ") === 'num:12 num:3.5 str:xy str:z str:\\"q\\" tmpl:a num:7 tmpl:b str:w num:2 tmpl:c not:! op:&& not:! not:! op:|| op:=== num:2 op:|| op:!== num:3 op:|| num:4 meth:some meth:every num:1 bool:true bool:false');
         ok("every token's offsets cut its own text out of the source", tk.every((t) => sample.slice(t.start, t.end) === t.text) && tk.length === 28);
         ok("lineCol: offset 0 is L1:1, the second line's second character is L2:2, a third-line token L3:1", M.lineCol("ab\ncd", 0) === "L1:1" && M.lineCol("ab\ncd", 4) === "L2:2" && M.lineCol("a\nb\nc", 4) === "L3:1");
         const mo = (kind, text) => M.mutantOf({ kind, text });
@@ -79,7 +79,7 @@ try {
         const cl = (o, t) => M.classify({ code: 0, out: "", err: "", timedOut: false, ...o }, t);
         ok("!! a run that ends `all checks pass` with exit 0 is ALIVE; with a FAIL line it is RED (the count and the first label in the detail), whatever else it says; at exit 1 without a FAIL line, or at exit 0 without the sentence, it is a CRASH (the first Error line of stderr, else `exit <code>`); a run that did not end in time is a HANG (and says how long)", cl({ out: "  PASS  a\n\nall checks pass\n" }).status === "alive" && cl({ out: "  PASS  a\n  FAIL  two\n  FAIL  three\n\n2 FAIL\n", code: 1 }).detail === "2 FAIL; first: two" && cl({ out: "  FAIL  x\nall checks pass\n", code: 0 }).status === "red" && cl({ out: "  PASS  a\nall checks pass\n", code: 1 }).status === "crash" && cl({ out: "  PASS  a\n", code: 0 }).status === "crash" && cl({ code: 1, err: "foo\nTypeError: bad\n    at x" }).detail === "TypeError: bad" && cl({ code: 7 }).detail === "exit 7" && cl({ timedOut: true, out: "all checks pass\n" }, 1500).status === "hang" && cl({ timedOut: true }, 1500).detail === "no end in 1500 ms");
         const d = tmp("mutchk-");
-        ok("!! parses: a module that parses is true and a syntax error is false; the checked copy is removed", M.parses("export const a = 1;\n", d) === true && M.parses("export const a = ;\n", d) === false && fs.readdirSync(d).length === 0);
+        ok("!! parses: a module that parses is true (also one that would throw or never end if it were run: it is only checked) and a syntax error is false; the checked copy is removed", M.parses("export const a = 1;\n", d) === true && M.parses("null.x;\n", d) === true && M.parses("for (;;) {}\n", d) === true && M.parses("export const a = ;\n", d) === false && fs.readdirSync(d).length === 0);
     }
 
     console.log("\n4. THE FARM");
@@ -96,8 +96,8 @@ try {
         ok("!! runGate with no source (the control) runs the target as it is: ALIVE, and the gate reads the fixture's data file through the farm", r2.status === "alive" && r2.name === "control");
         const r3 = await run("export const LIMIT = ;\n", "bad");
         ok("!! an invalid mutant is `invalid` (it does not parse), the gate is not run for it, the target in the farm is still the symlink, and no checked copy is left", r3.status === "invalid" && r3.detail === "does not parse" && isLink(farm("tools", "ship", "target.mjs")) && fs.readdirSync(farm("tools", "ship")).length === 3);
-        const r4 = await run(TARGET.replace("export const add = (a, b) => a + b;", "export const add = (a, b) => { for (;;) {} };"), "spin", 1500);
-        ok("!! a mutant that never ends is killed at the time allowed and called a HANG; the symlink is put back after the kill", r4.status === "hang" && r4.detail === "no end in 1500 ms" && isLink(farm("tools", "ship", "target.mjs")));
+        const t4 = Date.now(), r4 = await run(TARGET.replace("export const add = (a, b) => a + b;", "export const add = (a, b) => { for (;;) {} };"), "spin", 1500), spent = Date.now() - t4;
+        ok("!! a mutant that never ends is killed at the time allowed (not before it, not much after) and called a HANG; the symlink is put back after the kill", r4.status === "hang" && r4.detail === "no end in 1500 ms" && spent >= 1400 && spent < 2900 && isLink(farm("tools", "ship", "target.mjs")));
     }
 
     console.log("\n5. THE RUN");
