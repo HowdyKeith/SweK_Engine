@@ -78,6 +78,20 @@ export function verdict15({ PRICED, COND }) {
     return { verdict: word(v, "PRICED", "COND"), goals: word(g, "PRICED", "COND"), survival: word(sv, "PRICED", "COND"), pairs: { value: v, goals: g, survived: sv },
         means: { PRICED: { value: mean(P, (r) => r.value), goals: mean(P, (r) => r.goals), survived: P.filter((r) => r.survived).length }, COND: { value: mean(C, (r) => r.value), goals: mean(C, (r) => r.goals), survived: C.filter((r) => r.survived).length } }, n: P.length };
 }
+/** ROUND 24 (brain/SUB_STATIONS_WIP.md section 52): round 18's learner and ES numbers with ONE change -- the TRAINING prices a lost boat at TWICE the mission's rate (4.84 goals per 1,200 s); the verdict stays verdict15 at PRICE. Fresh seeds, ES seed 9024. */
+export const DEAR_PRICE = Object.freeze({ goals: 2 * PRICE.goals, seconds: PRICE.seconds, rate: 2 * PRICE.rate });
+export const ES24 = Object.freeze({ ...ES18, seed: 9024 });
+export const R24_TRAIN_SET = Object.freeze(Array.from({ length: 32 }, (_, i) => 226001 + i)), R24_SELECTION_SET = Object.freeze(Array.from({ length: 16 }, (_, i) => 226501 + i)), R24_HELD_SET = Object.freeze(Array.from({ length: 96 }, (_, i) => 227001 + i));
+/** The mission value of a run record at a given price (a rate in goals per second of the boat's remaining time); missionValue is this at PRICE.rate. */
+export function missionValueAt(r, rate) {
+    if (!r || !Number.isFinite(r.goals) || typeof r.survived !== "boolean") throw new Error("learnedCourier.missionValueAt: a run record { goals, survived, lostAt } is needed");
+    if (!Number.isFinite(rate) || rate < 0) throw new Error("learnedCourier.missionValueAt: a price rate of zero or more is needed");
+    if (r.survived) return r.goals;
+    if (!Number.isFinite(r.lostAt)) throw new Error("learnedCourier.missionValueAt: a lost run needs its lostAt");
+    return r.goals - rate * Math.max(0, CT.SECONDS - r.lostAt);
+}
+/** Round 24's fitness over a set: the mission value at DEAR_PRICE, summed. */
+export function fitnessDear(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValueAt(runLearned(s, theta, opts), DEAR_PRICE.rate); return f; }
 /** Round 15's fitness over a set: the mission value summed. */
 export function fitnessPriced(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValue(runLearned(s, theta, opts)); return f; }
 

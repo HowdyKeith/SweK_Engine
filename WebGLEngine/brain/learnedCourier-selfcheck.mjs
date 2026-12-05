@@ -1,7 +1,7 @@
 // WebGLEngine/brain/learnedCourier-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). Run: node brain/learnedCourier-selfcheck.mjs
 //
 // THE GATE OF brain/learnedCourier.mjs (round 11 of the submarine stations, brain/SUB_STATIONS_WIP.md section 27) and of breachCourierTask.run's `make`.
-//   1  the ten features and the constants as registered; 2 the two units on hand-made ticks; 3 ALL-ZERO WEIGHTS ARE THE HELM AND DAMAGE CONTROL, flown through round 7's own loop; 4 the ES, pinned on a stub; 5 the frozen file; 6 round 15; 7 round 18
+//   1  the ten features and the constants as registered; 2 the two units on hand-made ticks; 3 ALL-ZERO WEIGHTS ARE THE HELM AND DAMAGE CONTROL, flown through round 7's own loop; 4 the ES, pinned on a stub; 5 the frozen file; 6 round 15; 7 round 18; 8 round 24
 // Flies no TRAIN, SELECTION or HELD seed of round 11 (its runs are round 7's DEV seeds).
 // SABOTAGED -- 12 mutants of brain/learnedCourier.mjs and breachCourierTask.mjs, each alone in place and restored, EVERY ONE RED BY NAME (final pass): M01 the need by the straight line always | M02 the need not less the charge |
 //   M03 a 10 s goal window | M04 a goal never noted | M05 charging counted as spent | M06 breached never latched | M07 DROP from the SURFACE weights | M08 the fitness without survival | M09 the seed 9010 |
@@ -152,6 +152,30 @@ await (async () => {
         ok("the frozen BUDGET captain is 20 finite weights, round 18's ES, round 15's price, 32 TRAIN and 16 SELECTION runs, its fitness and 40 generations of history",
             j.round === 18 && j.theta.length === 20 && j.theta.every(Number.isFinite) && J(j.es) === J(L.ES18) && J(j.price) === J(L.PRICE) && j.train === 32 && j.selection === 16 && j.history.length === 40 && Number.isFinite(j.selFit) && Number.isFinite(j.trainFit), J({ trainFit: j.trainFit, selFit: j.selFit }));
     } catch (e) { ok("section 7 ran to the end", false, "THREW " + String(e && e.message)); }
+})();
+
+sec("8. ROUND 24 (section 52): round 18's learner and ES numbers, a lost boat priced at TWICE the mission's rate in the training only");
+await (async () => {
+    try {
+        ok("round 24's ES is round 18's with the seed 9024 -- nothing else changed", J({ ...L.ES24, seed: 9018 }) === J(L.ES18) && L.ES24.seed === 9024 && Object.isFrozen(L.ES24), J(L.ES24));
+        ok("the training's price is twice the mission's (4.84 goals per 1,200 s), and the mission's own price is untouched", L.DEAR_PRICE.rate === 2 * L.PRICE.rate && L.DEAR_PRICE.goals === 4.84 && L.DEAR_PRICE.seconds === 1200 && L.PRICE.goals === 2.42 && Object.isFrozen(L.DEAR_PRICE), J(L.DEAR_PRICE));
+        const lost = { goals: 3, survived: false, lostAt: 600 }, kept = { goals: 3, survived: true, lostAt: null };
+        ok("the value at a price: a kept boat is its goals at any price; a boat lost at 600 s costs 600 s at the rate; at PRICE it is missionValue's own",
+            L.missionValueAt(kept, L.DEAR_PRICE.rate) === 3 && Math.abs(L.missionValueAt(lost, L.DEAR_PRICE.rate) - (3 - 4.84 / 2)) < 1e-12 && L.missionValueAt(lost, L.PRICE.rate) === L.missionValue(lost)
+            && /lostAt/.test(throws(() => L.missionValueAt({ goals: 1, survived: false }, 1)) || "") && /rate/.test(throws(() => L.missionValueAt(kept, NaN)) || ""), String(L.missionValueAt(lost, L.DEAR_PRICE.rate)));
+        const z = new Array(L.NW).fill(0), r = L.runLearned(189001, z);
+        ok("round 24's fitness is the value at the doubled price, summed -- on a run whose boat is lost (DEV 189001), so it is not round 15's", !r.survived && L.fitnessDear(z, [189001]) === L.missionValueAt(r, L.DEAR_PRICE.rate) && L.fitnessDear(z, [189001]) < L.fitnessPriced(z, [189001]), J({ lostAt: r.lostAt, goals: r.goals }));
+        const all = [L.TRAIN_SET, L.SELECTION_SET, L.HELD_SET, L.R15_TRAIN_SET, L.R15_SELECTION_SET, L.R15_HELD_SET, L.R18_TRAIN_SET, L.R18_SELECTION_SET, L.R18_HELD_SET];
+        ok("round 24's sets: TRAIN 226001-226032 (32), SELECTION 226501-226516, HELD 227001-227096, each consecutive and disjoint from rounds 11, 15 and 18",
+            L.R24_TRAIN_SET.length === 32 && L.R24_TRAIN_SET[0] === 226001 && L.R24_TRAIN_SET[31] === 226032 && L.R24_SELECTION_SET.length === 16 && L.R24_SELECTION_SET[0] === 226501 && L.R24_SELECTION_SET[15] === 226516
+            && L.R24_HELD_SET.length === 96 && L.R24_HELD_SET[0] === 227001 && L.R24_HELD_SET[95] === 227096 && [L.R24_TRAIN_SET, L.R24_SELECTION_SET, L.R24_HELD_SET].every((S) => S.every((x, i) => i === 0 || x === S[i - 1] + 1))
+            && ![...L.R24_TRAIN_SET, ...L.R24_SELECTION_SET, ...L.R24_HELD_SET].some((x) => all.some((S) => S.includes(x))));
+        const f = new URL("./learnedCourierDear.json", import.meta.url);
+        if (!fs.existsSync(f)) { console.log("  NOT YET  brain/learnedCourierDear.json is written by the training (tools/ship/trainLearnedCourier.mjs --round 24 --write) and committed before HELD is flown"); return; }
+        const j = JSON.parse(fs.readFileSync(f, "utf8"));
+        ok("the frozen DEAR captain is 20 finite weights, round 24's ES, the doubled price with the mission's for the verdict, 32 TRAIN and 16 SELECTION runs, its fitness and 40 generations of history",
+            j.round === 24 && j.theta.length === 20 && j.theta.every(Number.isFinite) && J(j.es) === J(L.ES24) && J(j.price) === J(L.DEAR_PRICE) && J(j.verdictPrice) === J(L.PRICE) && j.train === 32 && j.selection === 16 && j.history.length === 40 && Number.isFinite(j.selFit) && Number.isFinite(j.trainFit), J({ trainFit: j.trainFit, selFit: j.selFit }));
+    } catch (e) { ok("section 8 ran to the end", false, "THREW " + String(e && e.message)); }
 })();
 
 finished = true;
