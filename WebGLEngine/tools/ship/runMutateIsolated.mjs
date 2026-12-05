@@ -23,14 +23,16 @@ let mutants = tokenMutants(src);
 if (handFile) mutants = mutants.concat(handMutants(src, JSON.parse(fs.readFileSync(handFile, "utf8"))));
 if (onlyFile) { const want = new Set(JSON.parse(fs.readFileSync(onlyFile, "utf8"))); mutants = mutants.filter((m) => want.has(m.name)); }
 const own = !flag("--iso", null), iso = flag("--iso", null) || fs.mkdtempSync(path.join(os.tmpdir(), "mutiso-"));
+/** The files a run changed in the real tree, for the warning: the first 20 as `<change> <path>` and, if there are more, `, and N more`. */
+const listTouched = (t) => `${t.slice(0, 20).map((x) => `${x.change} ${x.path}`).join(", ")}${t.length > 20 ? `, and ${t.length - 20} more` : ""}`;
 const t0 = Date.now();
 console.log(`[mutate] gate ${gate}, target ${target}: ${mutants.length} mutants, ${jobs} jobs`);
 const res = await runMutants({ eng, iso, gate, target, mutants, jobs, timeout, guard: !noGuard, log: (l) => console.log(l) });
 if (own) fs.rmSync(iso, { recursive: true, force: true });
 console.log(`[mutate] control (the unmutated gate in the isolated tree): ${res.control.status}${res.control.detail ? " " + res.control.detail : ""}`);
-if (res.control.status !== "alive") { console.log("[mutate] the control is not green: every verdict would be garbage; refusing"); if (res.touched.length) console.log(`[mutate] THE REAL TREE CHANGED DURING THE RUN: ${res.touched.slice(0, 20).map((t) => `${t.change} ${t.path}`).join(", ")}`); process.exit(3); }
+if (res.control.status !== "alive") { console.log("[mutate] the control is not green: every verdict would be garbage; refusing"); if (res.touched.length) console.log(`[mutate] THE REAL TREE CHANGED DURING THE RUN: ${listTouched(res.touched)}`); process.exit(3); }
 const c = res.counts;
 console.log(`[mutate] ${c.total} mutants: ${c.red} red, ${c.crash} crash, ${c.hang} hang, ${c.alive} ALIVE, ${c.invalid} invalid (${Math.round((Date.now() - t0) / 1000)} s)`);
 for (const r of res.results.filter((x) => x.status === "alive")) console.log(`  ALIVE: ${r.name}`);
 if (outFile) fs.writeFileSync(outFile, JSON.stringify({ gate, target, control: res.control, counts: c, touched: res.touched, results: res.results }, null, 1));
-if (res.touched.length) { console.log(`[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): ${res.touched.slice(0, 20).map((t) => `${t.change} ${t.path}`).join(", ")}${res.touched.length > 20 ? `, and ${res.touched.length - 20} more` : ""}`); process.exit(4); }
+if (res.touched.length) { console.log(`[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): ${listTouched(res.touched)}`); process.exit(4); }
