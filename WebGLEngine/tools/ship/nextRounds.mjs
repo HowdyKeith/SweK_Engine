@@ -3566,10 +3566,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "noniv-atlantis-lift",
-        blocker: "OPEN",
+        blocker: "DONE 2026-12-05, NOT SEEN (vendor/atlantis at db852e84, tools/ship/atlantisPatch.mjs, atlantis-host.html, render/atlantisBackdrop.mjs): the bomber page's 'scenery' picker puts the city behind its main view, the main camera mapped from Z-up; the small windows keep the fields. tools/ship/atlantisPatch-selfcheck.mjs pins every file, rebuilds the page to the byte, runs each patch on its own and drives the bomber page with a ready flag standing in for the city, which this sandbox cannot draw (atlantis-seen-on-gpu). The music and lighting read is its own row (atlantis-music-and-light-read)",
         what: "noniv/atlantis (MIT): a procedural golden-hour garden city flown through in the browser, one WebGPU page in the same single-file style as abyssal-garden (city, layout, plants, collision, procedural music, lighting).",
         how: "As the Abyssal Garden lift: vendor byte for byte at a pinned commit, a recorded patch that gives a host the camera, and a backdrop for a flight page; separately, read its music and lighting code for anything the engine lacks.",
         why: "A second ready-made world for the flight pages, by the route the garden proved.",
+    },
+    {
+        id: "atlantis-seen-on-gpu",
+        blocker: "HARDWARE",
+        what: "The Atlantis lift (atlantis-host.html; the bomber page's 'Atlantis (WebGPU)' scenery) has never been seen drawing: this sandbox's software WebGPU loses its device while the city is built, at High and Low alike, as with the Abyssal Garden.",
+        how: "On a machine with a WebGPU GPU: open atlantis-host.html alone, then bomber.html with scenery Atlantis; check the city goes live behind the main view in each camera mode (overview, the chases, orbit), that north is toward where the page says, that the aircraft sit in front of it at a sensible scale, and the frame time; record what was seen in tools/ship/atlantisPatch-selfcheck.mjs's header.",
+        why: "A scenery shipped unseen is a claim; one look on real hardware settles it.",
+    },
+    {
+        id: "atlantis-music-and-light-read",
+        blocker: "OPEN",
+        what: "noniv/atlantis's music.js (a calm chiptune loop, four voices synthesised live) and sh_light.js (its sun, sky and haze) are vendored but not read for what the engine lacks; the backlog row that asked for the lift asked for that read too.",
+        how: "Read both against the engine's own (world/ProceduralMusic.js, the clustered lights and fog): write down what each does that ours does not, and lift what is worth it as our own credited module with a gate, as the sea sound was lifted from the garden's audio.",
+        why: "The lift brought the code in; the read decides whether any of it should be ours.",
     },
     {
         id: "noniv-deep-sea-jellyfish",

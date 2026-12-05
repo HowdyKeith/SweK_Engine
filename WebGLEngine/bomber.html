@@ -58,6 +58,7 @@
   <button id="pauseBtn">&#10074;&#10074; Pause</button><button id="stepBtn" title="one tick (1/30 s)">+1 tick</button>
   <label>speed <select id="timeScale"><option>1</option><option>2</option><option>4</option><option>8</option></select>x</label>
   <label>view <select id="camMode"><option value="overview">overview</option><option value="chase0">chase bomber</option><option value="chase1">chase fighter 1</option><option value="orbit">orbit</option></select></label>
+  <label title="What the main view flies over. Fields: the plain ground, grid and pylons, drawn by this page. Atlantis: the vendored garden city of noniv/atlantis (MIT; atlantis-host.html), drawn with WebGPU behind this page's canvas and seen from the main camera; the arena's middle is the city's, north toward the mountains. The small windows keep the fields (they look from elsewhere), and the aircraft are drawn in front of all of the city. Needs WebGPU; render/atlantisBackdrop.mjs.">scenery <select id="scenery"><option value="fields">fields</option><option value="atlantis">Atlantis (WebGPU)</option></select> <span id="sceneryState" class="sub"></span></label>
   <details id="planeModels" style="position:relative" title="Put a downloaded .glb on the bomber or the fighters (the drawn aircraft stay the fallback; the bomber keeps its drawn turrets and engines)"><summary style="cursor:pointer;color:#8fb6d0">model (.glb)</summary><div id="planeModelsPanel" style="position:absolute;top:22px;left:0;z-index:5;background:#0a1220f2;border:1px solid #2f486c;border-radius:8px;padding:8px"></div></details>
   <span id="stat" style="color:#9fe6c0"></span>
 </div>
@@ -71,6 +72,7 @@
 </script>
 <script type="module">
 import * as THREE from "/vendor/three/three.module.js";
+import { atlantisScenery, ATLANTIS } from "/render/atlantisBackdrop.mjs";   // 2026-12-05: Atlantis (noniv/atlantis, MIT) as the main view's scenery
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
 import * as RB from "/physics/mechanics/rigidBody6dof.mjs";
 import * as F from "/physics/mechanics/flightModel6dof.mjs";
@@ -164,16 +166,20 @@ document.body.appendChild(renderer.domElement);
 renderer.domElement.style.position = "fixed"; renderer.domElement.style.inset = "0";
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true; orbit.dampingFactor = 0.08; orbit.enabled = false;
+const FIELDS_OBJECTS = [];   // the fields scenery: hidden for the main view when Atlantis is the scenery
 scene.add(new THREE.HemisphereLight(0xdcecff, 0x5a6b4a, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(500, -300, 900); scene.add(sun);
 {
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000), new THREE.MeshStandardMaterial({ color: 0x5f7a45, roughness: 1 })));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000), new THREE.MeshStandardMaterial({ color: 0x5f7a45, roughness: 1 })); scene.add(ground);
   const grid = new THREE.GridHelper(30000, 150, 0x7c9a5a, 0x6c8a4c); grid.rotation.x = Math.PI / 2; grid.position.z = 0.2; scene.add(grid);
   let s = 4242; const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
   const pylons = new THREE.InstancedMesh(new THREE.BoxGeometry(6, 6, 1), new THREE.MeshStandardMaterial({ color: 0xd9d2c0 }), 260), m = new THREE.Matrix4();
   for (let i = 0; i < 260; i++) { const h = 20 + rnd() * 90; m.compose(new THREE.Vector3((rnd() - 0.5) * 9000, (rnd() - 0.5) * 9000, h / 2), new THREE.Quaternion(), new THREE.Vector3(1, 1, h)); pylons.setMatrixAt(i, m); }
   scene.add(pylons);
+  FIELDS_OBJECTS.push(ground, grid, pylons);
 }
+// the scenery: the fields above, or Atlantis behind the canvas for the main view (render/atlantisBackdrop.mjs)
+const scenery = atlantisScenery({ THREE, scene, renderer, fieldsObjects: FIELDS_OBJECTS, makeFrame: () => { const f = document.createElement("iframe"); f.title = "Atlantis (noniv/atlantis), behind the main view"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none"; document.body.insertBefore(f, renderer.domElement); return f; } });
 const HULL_DEAD = new THREE.MeshStandardMaterial({ color: 0x4a2020, roughness: 0.9 });
 const ENGINE_DEAD = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 1 });
 // 2026-11-29 -- THE AIRCRAFT MODELS (docs/BOMBER-GLB-MODEL-SWAP.md): a downloaded .glb for the bomber and for the fighters, through the dogfight's modules (render/planeModelsCore.mjs, render/planeModels3d.mjs; the
@@ -247,6 +253,7 @@ function spawnFlash(p, big = 1) { const m = new THREE.Mesh(new THREE.SphereGeome
 let gunnerHand = { id: "rule", label: "the hand gunner's rule", net: null };   // 2026-11-29: the gunners' hand of the fight that runs
 let fight = null, arena = null, bomberCfg = null, pilots = { f: null, b: null }, meshes = [], trails = [], trailN = [], deadShown = [], enginesShown = [], log = [], paused = false, held = false;
 const el = (id) => document.getElementById(id);
+el("scenery").addEventListener("change", (e) => { scenery.set(e.target.value); el("sceneryState").textContent = ""; });
 const nameOf = (c) => (c.bomber ? "bomber" : c.name.split(" · ")[0]);
 function clearFight() { for (const m of meshes) { if (planeHost) planeHost.release(m); scene.remove(m); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } for (const t of trails) { scene.remove(t); t.geometry.dispose(); } for (const f of flashes) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); } flashes.length = 0; meshes = []; trails = []; }
 function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 3, gunners = el("gunners").value, f = el("pilotF").value, b = el("pilotB").value, hold = el("hold").checked, hand = el("hand").value } = {}) {
@@ -440,7 +447,7 @@ addEventListener("keydown", (e) => { if (e.code === "Space" && !/^(INPUT|SELECT|
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (arena) buildWindows(); });
 
 let last = performance.now(), acc = 0;
-function renderFrame(dt = 0, snap = false) { syncScene(dt); updateCamera(snap); updateBoard(); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.render(scene, camera); renderWindows(); }
+function renderFrame(dt = 0, snap = false) { syncScene(dt); updateCamera(snap); updateBoard(); renderer.setViewport(0, 0, innerWidth, innerHeight); scenery.beforeMain(camera); renderer.render(scene, camera); scenery.afterMain(); renderWindows(); if (scenery.kind() === ATLANTIS) el("sceneryState").textContent = scenery.state() === "live" ? "" : "(waiting for the city: it needs WebGPU)"; }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (arena && !paused && !held) {
@@ -501,6 +508,7 @@ window.__bomber = {
   engineShown: () => meshes[0].userData.engines.map((e) => ({ out: e.nac.material === ENGINE_DEAD, disc: e.disc.visible })),
   spheresShown: () => meshes[0].userData.spheres.map((s) => s.visible),
   mainCamera: () => ({ pos: camera.position.toArray(), look: camLook.toArray() }),
+  scenery: () => ({ kind: scenery.kind(), state: scenery.state(), frame: !!scenery.frame(), fieldsShown: FIELDS_OBJECTS.every((o) => o.visible) }),
   settleCamera() { renderFrame(0, true); },
   mainView() { const v = new THREE.Vector3(); return arena.crafts.map((c) => { v.set(...c.state.pos).project(camera); return [v.x, v.y, v.z]; }); },
   get paused() { return paused; },
