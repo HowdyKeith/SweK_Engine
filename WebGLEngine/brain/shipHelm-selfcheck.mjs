@@ -141,3 +141,5 @@ process.exit(fails === 0 ? 0 : 1);
 // window ignored.
 // SABOTAGE LOG (2026-12-05, the station now): 4 mutants, ALL 4 RED -- stationNow never opening, reading the oldest fix not the newest, a stricter range (< within - 2),
 // the helm steering for its own station whatever stationNow says.
+// SABOTAGE LOG (2026-12-05, holding open): 5 mutants, ALL 5 RED -- never holding, holding whatever the station now, not holding on a datum, not on a boat heard,
+// holding without openWhen.hold.

@@ -47,3 +47,7 @@ console.log("3. THE RULES");
 console.log("4. THE ONCE");
 { ok("!! A SECOND READING IS REFUSED, before any pair", SC.onceGuardFirst(src, "pairOf(seed")); }
 done();
+// SABOTAGE LOG (2026-12-05, before any pair): 13 mutants planted in tools/ship/takeSubShipMateHundred.mjs, every one went red -- the trial station moved either way
+//   (the set-up row); NOW the mid study's old 150 m-off station (the set-up, same-fight and pair rows); seeds on the mid study's range, 127 seeds (the seeds row);
+//   the rule at z 1.5, no sub veto (the rule row); trial less now reversed, the sunk counts swapped (the arithmetic row); the fight blind to the station, the pair's
+//   stations swapped (the pair row); the once-guard gone (the once row); the game change's text without the new station (the decides row).

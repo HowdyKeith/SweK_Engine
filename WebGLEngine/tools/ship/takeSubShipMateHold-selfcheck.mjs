@@ -56,3 +56,10 @@ console.log("3. THE RULES");
 console.log("4. THE ONCE");
 { ok("!! A SECOND READING IS REFUSED, before any pair", SC.onceGuardFirst(src, "pairOf(seed")); }
 done();
+// SABOTAGE LOG (2026-12-05, before any pair): 16 mutants planted in tools/ship/takeSubShipMateHold.mjs, every one went red -- the trial's own station moved, the open
+//   station moved, the range moved, the opening not passed to the mate, the hold dropped (the set-up and hold rows); NOW the mid study's old 150 m-off station (the
+//   set-up, same-fight and pair rows); seeds on the mid study's range, 127 seeds (the seeds row); the rule at z 1.5, no sub veto (the rule row); trial less now
+//   reversed, the sunk counts swapped (the arithmetic row); the fight blind to its plan, the pair's plans swapped (the pair row); the once-guard gone (the once row);
+//   the change's text without the hold. And in brain/shipHelm.mjs, 5 mutants (never holding, holding whatever the station now, not holding on a datum, not on a
+//   boat heard, holding without openWhen.hold): four red here (the hold row) -- holding without the flag is the same game for a mate given hold true, red in
+//   brain/shipHelm-selfcheck.mjs, as are all five.
