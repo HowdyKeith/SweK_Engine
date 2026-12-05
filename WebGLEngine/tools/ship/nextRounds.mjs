@@ -3532,7 +3532,7 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-gain-short-tally-all-lives",
         blocker: "OPEN",
-        what: "From the other chat's fly rounds: the short-tally round (brain/FLY_GAIN_SHORT_TALLY_WIP.md section 7, length or direction?) read the first 600 lives of each set: on the poorly homed half both LEN and DIR CANNOT BE TOLD (each told on one set, not the other), the share moving from about 40/60 (J1) to 10/90 (J2); the two parts add to BEFORE within 0.005 on all four halves.",
+        what: "REGISTERED 2026-12-05 (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md): LEN and DIR on all 1,200 lives of the set-off mixed round's K1 and K2 (fresh lives; J1's and J2's first 600 are already read), OWN and BEFORE that round's committed homes; it runs after that round. From the other chat's fly rounds: the short-tally round (brain/FLY_GAIN_SHORT_TALLY_WIP.md section 7, length or direction?) read the first 600 lives of each set: on the poorly homed half both LEN and DIR CANNOT BE TOLD (each told on one set, not the other), the share moving from about 40/60 (J1) to 10/90 (J2); the two parts add to BEFORE within 0.005 on all four halves.",
         how: "Register first: the same LEN and DIR ways, questions and alpha, read on ALL 1,200 lives of each set (the set-off round's 600 not yet flown both ways, plus the 600 read), or on two fresh mixed-lives sets of 1,200; report whether the share settles.",
         why: "Which part of the correction carries the poorly homed lives' gain is still unsaid; twice the lives may tell it.",
     },
