@@ -10,9 +10,12 @@
 //   2  THE SCENE AND THE TRAINING   cfg.takeoff off changes nothing (a round without it trains round 5's GF to the bit); on, the trainer and the audit fly the take-off scene; the start is the reflex
 //   3  THE RECORDS              made here: T1 and T2 better, worse and not told against their floors; broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   5  THE VERDICT              the results file as committed unread at 1b8fe7a3e: the checks, the reading to the line, T1 and T2, what is described, re-scores, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 the round in the walking scene 3 | T2 the factory drops takeoff 2 | T3 the model fly at 1.0 mV 1 | T4 T2 against the reflex
 //   1 | T5 alpha 0.05 1 | T6 the untrained circuit unchecked 1 | T7 the walking-scene tag unchecked 1 | T8 the command rechecks another draw 1 | T9 a round draw trained before the verdict 1 | T10 an
 //   expectation moved 1. FINDING: T5 first went 0 red (no planted split lay between 0.01 and 0.05); section 3 now plants 32 to 16 and 34 to 14. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading 46 below 1 | V3 T2 against the told fly 5 | V4 AWAY
+//   6 2 | V5 the model fly at 1.0 mV 3 | V6 the note names another commit 1 | V7 the note's T2 CANNOT came 1 | V8 a training after the marker 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +25,8 @@ import * as V5 from "./flyEscapeVision.mjs";
 import * as C22 from "./flyEscapeFishSmall.mjs";
 import * as E1 from "./flyEscape.mjs";
 import { RULES } from "../../brain/rl/escapeEnv.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -91,5 +96,28 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 1b8fe7a3e before it was read, and is read here from the file; the floors' reflex and model and three flies flown again, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    ok("!! the results file is the one the run wrote: 50 records, sha256 a329675b56bf8c21... (one start, 26.6 minutes)", lines.length === 50 && createHash("sha256").update(bytes).digest("hex") === "a329675b56bf8c21bfcc26ab8bd89c296d0f03a23d308e726fb18bde5240cec6");
+    ok("!! THE CHECKS HOLD (the reflex and the model fly flown again on the audit lives), and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "floors (take-off scene, 200 audit lives): freeze 0.2840 hide 0.5000 fleeAll 0.6329 reflex 0.9183 model 0.9587 told 0.9345",
+        "trained (48): mean 0.9386 median 0.9353 least 0.9196 most 0.9590; a fly's mean caught 0.00 of 502.8 strikes, fled 22.0 of 394.8 passes, fed 0.8771",
+        "T1 (against the reflex's 0.9183): 48 above, 0 below, 0 equal; exact two-sided p 7.105e-15",
+        "  TRAINED IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES BETTER THAN THE REFLEX",
+        "T2 (against the model fly's 0.9587): 1 above, 47 below, 0 equal; exact two-sided p 3.482e-13",
+        "  TRAINED IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL"]));
+    ok("!! *** T1: BETTER THAN THE REFLEX (48 of 48) *** -- *** T2: WORSE THAN THE PUBLISHED GIANT FIBER MODEL (1 above, 47 below) ***", R.T1.word === C.WORDS.T1[0] && R.T1.above === 48 && R.T2.word === C.WORDS.T2[1] && R.T2.above === 1 && R.T2.below === 47);
+    ok("!! DESCRIBED: the model fly above the told fly; no trained fly caught anything", R.floors.model.score > R.floors.told.score && R.trained.caught === 0);
+    const again = (s) => { const r = rec(s), p = C.ROUND.policyOf("GF", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    const best = lines.filter((r) => r.kind === "draw").reduce((a, r) => (r.score > a.score ? r : a)), least = lines.filter((r) => r.kind === "draw").reduce((a, r) => (r.score < a.score ? r : a));
+    ok("!! RE-SCORED AFTER THE READING: the best, the least and draw 1001 give their scores again from their weights to the bit, in the take-off scene", again(best.s) === best.score && again(least.s) === least.score && again(1001) === rec(1001).score);
+    const note = src("brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 6. The result"));
+    ok("the registration's RESULT SECTION (section 6) carries both words, the commit, what it says, every expectation against what came",
+        /## 6\. The result/.test(note) && res.includes(`\`${R.T1.word}\``) && res.includes(`\`${R.T2.word}\``) && /1b8fe7a3e/.test(res) && /\*\*Described, not tested: the model fly beats the told fly/.test(res) &&
+        /T1 BETTER \(80\): \*\*came\*\*/.test(res) && /T2 WORSE \(40\): \*\*came\*\*/.test(res) && /T2 CANNOT \(35\): \*\*did not come\*\*/.test(res) && /T2 BETTER \(25\): \*\*did not come\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeTakeoffTrained-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

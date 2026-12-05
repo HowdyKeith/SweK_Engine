@@ -50,3 +50,39 @@ nothing here is of the animal.
 48 trainings plus the recheck, about 2.5 minutes each (round 5's): about half an hour on four cores, after round 22's run.
 `node tools/ship/takeFlyEscapeTakeoffTrained.mjs run [--jobs N]` writes `brain/flyEscapeTakeoffTrainedRound.jsonl`, which is
 committed byte for byte before `... read`. The verdict will be section 6, "The result".
+
+## 6. The result (the results file committed unread at 1b8fe7a3e, sha256 a329675b...; then read once)
+50 records: the floors, 48 trainings and the recheck. The run took 26.6 minutes on four cores. **The checks hold**: every
+training once and whole, draw 1001 the same twice, the untrained circuit the reflex, and the reflex and the model fly
+flown again to their floors.
+
+The floors in the take-off scene, 200 audit lives: freeze 0.2840, hide 0.5000, flee everything 0.6329, **reflex 0.9183**,
+**the model fly 0.9587**, the told fly 0.9345.
+
+The 48 trained flies: mean 0.9386, median 0.9353, least 0.9196, most 0.9590. None catches anything; a fly flees 22 of
+about 395 passes and feeds 0.877 of the time.
+
+* **T1: BETTER.** All 48 are above the reflex (p 7.1e-15).
+  `TRAINED IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES BETTER THAN THE REFLEX`.
+* **T2: WORSE.** 47 of 48 are below the model fly (p 3.5e-13). One, the best (0.9590), is above it by 0.0003.
+  `TRAINED IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`.
+
+**What it says.** Training finds part of the way from the reflex to the model, a little over half on the mean (0.9183 to
+0.9386, against 0.9587). It does not find all of it in 150 iterations. The model's shape fits this scene: a potential that
+is flat far away and steep near contact. With one threshold that shape makes the late jump, and a trained circuit on the
+same two inputs mostly does not.
+**Described, not tested: the model fly beats the told fly (0.9587 against 0.9345).** The told fly is told each mover's kind
+and jumps at a strike as soon as it appears. In this scene it is better to know nothing of the kind and jump late, because
+a late jump keeps the fly feeding through the approach. That is the scene's lesson, not the animal's.
+
+**Expectations against what came:**
+* T1 BETTER (80): **came**.
+* T1 CANNOT (17): **did not come**.
+* T1 WORSE (3): **did not come**.
+* T2 WORSE (40): **came**.
+* T2 CANNOT (35): **did not come**.
+* T2 BETTER (25): **did not come**.
+
+**What it does not say.** It does not say a longer or different training could not find the model's late jump (round 20's
+recipe was not tried here). Nor does it say why the trained circuits jump earlier than the model. The take-off scene's jump
+and its AWAY are invented. Of this circuit in this scene and this trainer; nothing here is of the animal.
