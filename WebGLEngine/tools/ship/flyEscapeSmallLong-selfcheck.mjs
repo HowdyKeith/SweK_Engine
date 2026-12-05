@@ -10,9 +10,13 @@
 //   2  THE TRAINING             the 150 point is round 13's SMALL training to the bit; the long point round 16's trainBoth with the smaller step
 //   3  THE RECORDS              made here against round 16's committed file: K1 and K2 fewer, more and not told; paired by draw; broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   5  THE VERDICT              the results file as committed unread at aadee98b1: the checks, the reading to the line, K1 and K2, what is described, re-scores, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 lr halved only 1 | T2 150 iterations 3 | T3 K1 against BASE150 1 | T4 K2 at 0.72 1 | T5 K1 reversed 2 | T6 not paired by
 //   draw 1 | T7 round 16's file unchecked 1 | T8 the way unchecked 1 | T9 the command rechecks another draw 1 | T10 a round draw trained before the verdict 2 | T11 an expectation moved 1. None went 0
 //   red. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading SMALL300 fails 2 1 | V3 K1 against BASE150 3 |
+//   V4 K2 reversed 5 | V5 alpha 0.005 3 | V6 the note names another commit 1 | V7 the note's K1 CANNOT came 1 | V8 the 150 re-score from the 300 point 1 | V9 a training after the marker 1. None went
+//   0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +24,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as C from "./flyEscapeSmallLong.mjs";
 import * as C13 from "./flyEscapeMemoryStep.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -87,5 +92,34 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_SMALL_LONG_WIP.md section 6): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at aadee98b1 before it was read, and is read here from the file; three flies re-scored, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, r16, r16sha), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    ok("!! the results file is the one the run wrote: 97 records, sha256 a690d70780f42f63... (one start, 126.3 minutes)", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "a690d70780f42f631cb99914467d604143d83e5774e62eacd9b65058bcc06179");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "fly       n   mean    median  least   most    below the reflex  below 0.72",
+        "SMALL150 96  0.7392  0.7411  0.6971  0.7758   0                12",
+        "SMALL300 96  0.7525  0.7520  0.7114  0.7911   0                 1",
+        "BASE150  96  0.7217  0.7363  0.5413  0.7613   9                20",
+        "BASE300  96  0.7413  0.7543  0.5412  0.7889   8                11",
+        "K1 (failures, SMALL300 against BASE300): SMALL300 fails 1, BASE300 11; of 12 draws where one fails, SMALL300 passes on 11 and BASE300 on 1; exact two-sided p 6.348e-3",
+        "  A SMALLER STEP FOR 300 ITERATIONS FAILS FEWER TRAININGS THAN ROUND 3'S STEP FOR 300",
+        "K2 (below the reflex, SMALL300 against BASE300): SMALL300 0, BASE300 8; of 8 draws where one is below, SMALL300 is above on 8 and BASE300 on 0; exact two-sided p 7.813e-3",
+        "  A SMALLER STEP FOR 300 ITERATIONS LEAVES FEWER TRAININGS BELOW THE REFLEX THAN ROUND 3'S STEP FOR 300",
+        "described: SMALL300 against SMALL150 in failures 1 and 12 (11 rescued, 0 broken); below the reflex SMALL150 none, SMALL300 none, BASE300 613, 621, 624, 628, 634, 654, 664, 675"]));
+    ok("!! *** K1: FEWER (1 against 11, 11 to 1, p 0.0063) *** -- *** K2: FEWER (0 against 8, 8 to 0, p 0.0078) ***",
+        R.K1.word === C.WORDS.K1[0] && R.K1.failsA === 1 && R.K1.failsB === 11 && R.K1.above === 11 && R.K1.below === 1 && R.K2.word === C.WORDS.K2[0] && R.K2.failsA === 0 && R.K2.failsB === 8 && R.K2.above === 8 && R.K2.below === 0);
+    ok("!! DESCRIBED: none of the smaller step's 192 points below the reflex; length rescues 11 of its 12 failures at 150 and breaks none", R.groups.SMALL150.deep === 0 && R.groups.SMALL300.deep === 0 && R.lengthSmall.above === 11 && R.lengthSmall.below === 0 && R.groups.SMALL150.failed === 12);
+    const again = (s, w) => { const r = rec(s), p = C.C16.ROUND.policyOf("FLY", s); p.setParams(unpackWeights(w === "long" ? r.weights : r.base.weights)); return C.C16.ROUND.auditScore((o) => p.act(o)).score; };
+    const least = lines.filter((r) => r.kind === "draw").reduce((a, r) => (r.score < a.score ? r : a));
+    ok("!! RE-SCORED AFTER THE READING: SMALL300's one failure (its least) and draw 613 at both lengths give their scores again from their weights to the bit",
+        again(least.s, "long") === least.score && least.score < 0.72 && again(613, "long") === rec(613).score && again(613, "base") === rec(613).base.score);
+    const note = src("brain/FLY_ESCAPE_SMALL_LONG_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 6. The result"));
+    ok("the registration's RESULT SECTION (section 6) carries both words, the commit, what it says, every expectation against what came",
+        /## 6\. The result/.test(note) && res.includes(`\`${R.K1.word}\``) && res.includes(`\`${R.K2.word}\``) && /aadee98b1/.test(res) && /\*\*one failure in 96 \(0\.7114\), and none below the reflex\.\*\*/.test(res) &&
+        /K2 FEWER \(45\): \*\*came\*\*/.test(res) && /K2 CANNOT \(54\): \*\*did not come\*\*/.test(res) && /K1 FEWER \(35\): \*\*came\*\*/.test(res) && /K1 CANNOT \(63\): \*\*did not come\*\*/.test(res) && /\(70\): \*\*came\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeSmallLong-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainBoth\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeSmallLong-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
