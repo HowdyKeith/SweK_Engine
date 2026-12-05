@@ -60,3 +60,41 @@ the correlation is described, not tested. Of these flies in this scene; nothing 
 96 jobs (48 flies on two sets), 1,200 flights each to tick 1,000, at about 0.12 s a flight: about an hour on four cores.
 `node tools/ship/takeFlyGainWayOut.mjs run [--jobs N]` writes `brain/flyGainWayOutRound.jsonl`, which is committed byte for
 byte before `... read`. The verdict will be section 7, "The result".
+
+## 7. The result (the results file committed unread at 6d02afcbc, sha256 89754f21...; then read once)
+97 records: 48 flies on two sets and the recheck. The run took 55.3 minutes on four cores. **The checks hold**: the set-off
+round's file as committed, every fly with its committed weights, an error and a length for every life both ways, and
+HOMEP draw 1 the same twice.
+
+* **E1, the HIGH half: LARGER on both sets.** BEFORE's error less OWN's: J1 +0.0614 rad (t 5.11, 99% [+0.031, +0.093]); J2
+  +0.0664 (t 5.23, 99% [+0.034, +0.100]).
+  `ON THE WELL-HOMED LIVES THE CORRECTION ON THE WAY OUT LEAVES THE TALLY POINTING FURTHER FROM HOME`.
+* **E2, the LOW half: CANNOT BE TOLD.** J1 -0.0115 (t -0.62, 99% [-0.060, +0.036]); J2 -0.0211 (t -1.22, 99% [-0.066,
+  +0.023]).
+
+Described (J1 / J2):
+
+| half | error OWN     | error BEFORE  | length OWN    | length BEFORE | BEFORE's error the larger | r(error change, home change) |
+|------|---------------|---------------|---------------|---------------|---------------------------|------------------------------|
+| LOW  | 0.555 / 0.577 | 0.544 / 0.556 | 1.332 / 1.352 | 1.188 / 1.210 | 53.0% / 51.3%             | -0.387 / -0.425              |
+| HIGH | 0.341 / 0.352 | 0.403 / 0.418 | 1.169 / 1.184 | 1.071 / 1.111 | 58.2% / 58.1%             | -0.288 / -0.315              |
+
+**What it says.** On the lives the fly's own tally homes well, the own tally already points within about 0.35 radians of
+home at the turn. The correction laid on the way out turns it about 0.06 radians further away, a sixth more error. Over
+lives, the more BEFORE turns the tally away, the more home it loses (r about -0.3 on both sets, described). **That is where
+the set-off round's cost on the homed lives begins.**
+On the other half, BEFORE's direction at the turn cannot be told from the own tally's. Yet the set-off round found BEFORE
+gains there (+0.054 and +0.073), so that gain is not made by pointing the tally better at the turn. Described, not tested:
+on both halves the correction shortens the tally, which the own tally overestimates (1.33 to 1.19 on the LOW half), and
+within the LOW half a life's home change still follows its error change (r about -0.4). Whether the LOW half's gain is the
+shorter tally is not asked here.
+
+**Expectations against what came:**
+* E1 LARGER on both sets (85): **came**.
+* E2 SMALLER on both sets (55): **did not come** (CANNOT on both).
+* Within the HIGH half the correlation below 0 on both sets (75): **came** (-0.288, -0.315).
+The scratch's LOW-half drop (0.602 to 0.523, on 4 flies and 150 mixed lives) did not hold on 48 flies and these sets.
+
+**What it does not say.** It does not say why the compass's corrections mislead the tally on those lives, nor that a fly's
+tally works so. The lives are the set-off round's arithmetic sets (the exception said in section 2), so this is a statement
+about that round's result on its own lives. Of these flies in this scene; nothing here is of the animal.
