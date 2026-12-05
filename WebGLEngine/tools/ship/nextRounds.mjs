@@ -3510,8 +3510,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "stations-learner-features",
-        blocker: "OPEN",
-        what: "Round 18 (section 39) learned to spend boats for goals and landed level with COND on the mission value (NO DIFFERENCE SHOWN). A bigger budget moved the learner as far as it went; the open question is the learner itself.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-05: DONE (brain/SUB_STATIONS_WIP.md sections 52-53, registered first, frozen before HELD, 288 runs committed unread, read once): a lost boat priced at twice the mission's rate in the training gave NO DIFFERENCE SHOWN against COND (value 36 to 43). It kept 74/96 boats (COND 76, round 18's BUDGET 40; survival beat BUDGET 36 to 2) at 2.38 goals a run (COND 2.52, BUDGET 2.44): the learner moved to COND's trade-off, not past it. Not tested: the held blow as a third unit. Was: Round 18 (section 39) learned to spend boats for goals and landed level with COND on the mission value (NO DIFFERENCE SHOWN). A bigger budget moved the learner as far as it went; the open question is the learner itself.",
         how: "Register first ONE change: a lost boat priced above the mission's own rate, or the held blow given to the learner as a third unit. Round 18's ES and sets as a template with fresh seed blocks; the same verdict against COND (learnedCourier.verdict15).",
         why: "Two rounds say the hand rule is hard to beat; only worth doing if the learning question still matters.",
     },

@@ -1170,3 +1170,27 @@ Keith, 2026-12-05: the suggested rounds, "the stations learner change" second.
 **EXPECTATION.** The doubled price should buy boats back; whether the goals hold is the question. NO DIFFERENCE SHOWN about 50 percent; COND BEATS DEAR about 35; DEAR BEATS COND about 15.
 
 **Cost:** about 2 hours of training on 4 workers (round 18's 7,112 s), then 288 HELD runs.
+
+## 53. ROUND 24 RESULT (2026-12-05; `brain/learnedCourierDear.json` frozen at `ede759bf5` before any HELD seed; `brain/dearHeld.jsonl`, 288 runs, committed unread at `85e9088b0`, then read ONCE): **NO DIFFERENCE SHOWN -- the dearer price bought the boats back and nothing more**
+
+**The training.** 40 generations, 7,009 s on 4 workers. The chosen parent: SELECTION fitness 34.27, TRAIN fitness 57.64 (both at the doubled price).
+
+**THE VERDICT (`verdict15` at the mission's price 2.42, 96 HELD pairs): NO DIFFERENCE SHOWN** on the mission value (DEAR more in 36 pairs, COND more in 43; p 0.82 for DEAR, 0.25 for COND). Goals: NO DIFFERENCE SHOWN (30 to 41). Survival: NO DIFFERENCE SHOWN (11 to 13).
+
+| crew | kept | lost (crushed / broached) | mean goals | mean value at 2.42 | at 4.84 | surfaced after the breach |
+|---|---|---|---|---|---|---|
+| DEAR | 74/96 | 17 / 5 | 2.375 | 2.134 | 1.894 | 494 s |
+| COND | 76/96 | 16 / 4 | 2.521 | 2.230 | 1.939 | 425 s |
+| BUDGET (round 18) | 40/96 | 49 / 7 | 2.438 | 1.896 | 1.354 | 256 s |
+
+**Reported, not registered: DEAR against round 18's BUDGET** -- value NO DIFFERENCE SHOWN (47 to 38), goals NO DIFFERENCE SHOWN (35 to 35), **survival DEAR BEATS BUDGET (36 to 2)**.
+
+**The weights** (SURFACE, then DROP; features charge, depth/60, vz, depthError/10, breached, air, dropped, legNeed-charge, goalJustReached, 1): [-2.23, -1.50, 2.59, -0.50, 1.62, -2.04, -1.44, 0.93, -0.80, 1.61] [0.30, -4.11, -1.13, 1.31, 0.20, -2.84, 1.10, -2.19, -0.46, 1.77].
+
+**Expectations against the printed numbers.** NO DIFFERENCE SHOWN (50) -- HIT. COND BEATS DEAR (35) and DEAR BEATS COND (15) -- not drawn. The stated hope, "the doubled price should buy boats back", HELD: 74 kept against BUDGET's 40 on the same seeds, survival won 36 to 2. "Whether the goals hold" -- against BUDGET they did (35 to 35, means 2.38 against 2.44); against COND the means are 0.15 goals lower, not shown.
+
+**What it says.** One change to the price moved the learner from BUDGET's corner (spend boats, keep the goals) to COND's (keep the boats, about the same goals). It landed beside the hand rule, not past it: the learner found COND's trade-off, not a better one. Two rounds (18 and 24) now put the learned captain level with COND from opposite sides, which says the mission value near COND is a ridge the ten features and two units do not climb over.
+
+**NOT TESTED, as registered:** the held blow as a third unit (the backlog's other candidate), and any price other than twice.
+
+**Status: round 24 CLOSED as registered; backlog `stations-learner-features` DONE.**
