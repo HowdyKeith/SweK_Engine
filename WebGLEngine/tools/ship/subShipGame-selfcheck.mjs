@@ -1359,3 +1359,6 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-12-05, section 28, with section 23's tally row): 10 mutants planted in sub-vs-ship3d.html, ALL 10 RED -- the enemy strip gone, labelled in
 //   your mate's words, drawn on a 1000 s scale, without its key; your mate's strip's words changed; the tally without its mission (section 23's row); the fixed
 //   keys' L shown as K, their table gone, Esc's text cut, their table above the standard-keys button.
+// SABOTAGE LOG (2026-12-05, section 28's keys moved to the buttons' line, after section 8 caught the panel running past a 600 px screen): 5 mutants, ALL 5 RED --
+//   L shown as K, the list gone, Esc's words cut, the list ahead of the buttons, and the first layout back (a heading, a row each, close on its own line: red in
+//   section 8, its close button covered, and in section 28, the panel scrolling).
