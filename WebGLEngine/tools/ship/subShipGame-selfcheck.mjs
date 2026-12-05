@@ -1142,3 +1142,10 @@ process.exit(fails === 0 ? 0 : 1);
 // THE FAR SHARE LINEAR and THE OFFER NOT ONCE were GREEN: nothing asked that the far tier's share keep the sea's opacity through the band, and the second slow
 // game still had the first's measurement kept, which alone held the offer back. The blend row now wants the compiled shader's opacity-keeping share, and the
 // offer row clears the kept measurement before the second game, so only the offer's own key holds it back. Both red now.
+// SABOTAGE LOG (2026-12-05, section 24): 19 mutants, ALL 19 RED:
+//   - the friends ordered best record first; ties with the fewer raced first; ties not as kept; the list not sorted at all; no word on the order; "rematch" not
+//     naming whose run (the friends row);
+//   - the fine sea grown at 30 a second, not 60; grown and never shrinking; grown on a full-sea measurement; grown with coarse cells; the tier worked out and not
+//     used; the tier a measurement was taken on not kept; a change of tier not said (the fine-sea row);
+//   - the kept measurement not said after measuring; the button never "measure again" (the section threw at the wait); the settings' button the same whatever is
+//     kept; the hours counted in minutes; the fine sea not named; the settings opened without the kept measurement (the settings row).
