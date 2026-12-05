@@ -1146,3 +1146,27 @@ Keith, 2026-11-30: "the bomber's trained gunner network and the two aquarium ent
 **NOT TESTED, as registered:** ROUTE (round 5), a courier's choice, not its default.
 
 **Status: round 23 CLOSED as registered; backlog `aquarium-captains-turn-away` DONE.**
+
+## 52. ROUND 24, REGISTRATION: THE LEARNER WITH A LOST BOAT PRICED AT TWICE THE MISSION'S RATE (2026-12-05; backlog `stations-learner-features`; committed before its code and before any of its runs)
+
+Keith, 2026-12-05: the suggested rounds, "the stations learner change" second.
+
+**THE QUESTION.** Round 18's learner (section 39) delivered as much as COND (2.64 goals a run against 2.52) and landed level on the mission value by spending boats: it kept 42 of 96 where COND kept 73. A learner that kept COND's survival while delivering BUDGET's goals would beat COND (section 39). If the training prices a lost boat higher than the mission's own rate, does the learner keep more boats without giving the deliveries back, and does it then beat COND on the registered value?
+
+**THE ONE CHANGE, FIXED NOW: the price of a lost boat IN THE TRAINING'S FITNESS is twice the mission's rate**, 2 x 2.42 = 4.84 goals per 1,200 s of the boat's remaining time. The principle, chosen before any run and not fitted: at the mission's rate a boat lost halfway through costs about 1.2 goals, half a run's deliveries; at twice the rate a boat lost halfway costs a whole run's deliveries (about 2.42, COND's own rate). Everything else is round 18's:
+- the learner, `learnedCourierCaptain`, unchanged (the same ten features, the SURFACE and DROP units);
+- the ES, ES18's numbers (mu 4, lambda 8, sigma 0.5, 40 generations, sigma halving every 14), from zeros, with **seed 9024**;
+- the training's fitness: the mission value at the doubled price, summed over the set; the choice: the best of the last 4 parents on the SELECTION seeds at the same doubled price;
+- frozen to `brain/learnedCourierDear.json` and committed before any HELD seed is flown.
+
+**THE SETS.** TRAIN: 226001 to 226032. SELECTION: 226501 to 226516. HELD: 227001 to 227096. **No stations file uses a seed from 226000 to 229999** (grep of the stations tasks, captains, the duel, the turn-away command and this note, 2026-12-05).
+
+**THE VERDICT (HELD, once), round 15's `verdict15` WITH THE REGISTERED PRICE (2.42, not the training's):** DEAR against COND on the mission value: DEAR BEATS COND, COND BEATS DEAR, or NO DIFFERENCE SHOWN; goals and survival reported the same way. The price the verdict uses is the mission's, as in rounds 15 and 18: the doubled price is the training's means, not the measure.
+
+**Reported, not registered:** round 18's BUDGET on the same HELD seeds (DEAR against BUDGET on value, goals and survival: did the dearer price buy boats back, and what did it cost in goals?); the mission value at the doubled price; the boats kept and how they were lost; the learned weights.
+
+**The HELD runs** are flown by a new command, `tools/ship/flyLearnedCourierHeld.mjs` (round 18's own flier was a script never committed): DEAR, COND and BUDGET on each HELD seed, written to `brain/dearHeld.jsonl`, committed unread, then read once.
+
+**EXPECTATION.** The doubled price should buy boats back; whether the goals hold is the question. NO DIFFERENCE SHOWN about 50 percent; COND BEATS DEAR about 35; DEAR BEATS COND about 15.
+
+**Cost:** about 2 hours of training on 4 workers (round 18's 7,112 s), then 288 HELD runs.
