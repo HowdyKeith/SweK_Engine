@@ -87,7 +87,9 @@ export function stationOf(self, guide, station) {
 /** A helm of kind `kind` on base course `base` (rad). Returns decide(obs). */
 /** THE STATION NOW (2026-12-05, opt-in: openWhen { within, station }): an escort's station is P.station, unless its mates' newest fix on the boat (obs.mateFixes,
  *  what the other ships heard in the last 30 s) lies within `within` m of the ship it screens -- then openWhen.station. For the hard mate that keeps close in
- *  and opens out when the boat is near the lead (brain/subShipCoTrain-NOTES.md: the trained sub closes under the pair). Without openWhen, P.station. Pure. */
+ *  and opens out when the boat is near the lead (brain/subShipCoTrain-NOTES.md: the trained sub closes under the pair). Without openWhen, P.station. Pure.
+ *  (2026-12-05) openWhen.hold true: while the open station is the station now, the helm keeps it EVEN WHEN IT HAS A BOAT TO HUNT -- it steers for the open station,
+ *  still pinging, and still throws a hedgehog salvo, a K-gun or a charge when the datum happens to lie where one would land; without hold, a mate with a boat hunts it. */
 export function stationNow(P, obs) {
     if (!P.openWhen || !obs.guide || !obs.mateFixes || !obs.mateFixes.length) return P.station;
     const f = obs.mateFixes.reduce((a, b) => (b.t > a.t ? b : a));
@@ -111,6 +113,8 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
             if (obs.t < evadeUntil) return hunts ? { heading: evadeHeading, speed: s.maxSpeed, ping } : { heading: evadeHeading, speed: s.maxSpeed };
         }
         if (hunts) {
+            // (2026-12-05, opt-in openWhen.hold) holding the open station: steering from it whatever the boat does (the weapons below still fire when it lies right)
+            const holdAt = P.openWhen && P.openWhen.hold && P.station && obs.guide && stationNow(P, obs) === P.openWhen.station ? P.openWhen.station : null;
             if (datum) {
                 const dx = datum.x - s.x, dy = datum.y - s.y, half = (s.length || 0) / 2;
                 // THE ATTACK RUN (2026-11-28): within runIn + half a hull of the datum the heading is LOCKED and the ship runs straight over it -- chasing the datum's bearing to
@@ -135,10 +139,11 @@ export function makeHelm(kind = "zigzag", { base = 0, ...opts } = {}) {
                     const vx = old ? (datum.x - old.x) / (datum.t - old.t) : 0, vy = old ? (datum.y - old.y) / (datum.t - old.t) : 0, px = datum.x + vx * ahead, py = datum.y + vy * ahead;
                     const bx = px - s.x, by = py - s.y, al = bx * Math.cos(s.heading) - by * Math.sin(s.heading), cr = -bx * Math.sin(s.heading) - by * Math.cos(s.heading);
                     if ((old || !P.kgPredict) && Math.abs(al) <= P.kgAlong && Math.abs(Math.abs(cr) - P.kgRange) <= P.kgWindow) out.kgun = { side: cr > 0 ? 1 : -1, depth: datum.depth }; }
+                if (holdAt) Object.assign(out, stationOf(s, obs.guide, holdAt));
                 return out;
             }
             const boat = (obs.contacts || []).filter((c) => c.kind === "boat").sort((a, b) => b.snr - a.snr)[0];
-            if (boat) return { heading: wrap(s.heading + boat.bearing), speed: cruise, ping };
+            if (boat) return holdAt ? { ...stationOf(s, obs.guide, holdAt), ping } : { heading: wrap(s.heading + boat.bearing), speed: cruise, ping };
             if (P.station && obs.guide) return { ...stationOf(s, obs.guide, stationNow(P, obs)), ping };   // an escort with nothing to hunt keeps its station on the ship it screens
             const legNo = Math.floor(obs.t / P.leg);
             return { heading: wrap(base + (legNo % 2 === 0 ? P.angle : -P.angle)), speed: cruise, ping };   // searching: the zigzag, pinging

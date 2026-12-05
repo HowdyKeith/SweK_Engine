@@ -109,6 +109,15 @@ console.log("4. STATION-KEEPING (the convoy's escort)");
     const opened = hO({ t: 0, self: sf, contacts: [], echoes: [], guide: g1, mateFixes: [fx(0, 450, 0)] }), shut = H.makeHelm("hedgehog", { base: 0, ...OW })({ t: 0, self: sf, contacts: [], echoes: [], guide: g1, mateFixes: [fx(0, 900, 0)] });
     ok("!! THE HELM KEEPS THE STATION NOW: the boat near the guide, it steers for the open station; far off, for its own", near(opened.heading, H.stationOf(sf, g1, [200, 150]).heading) && near(shut.heading, H.stationOf(sf, g1, [200, 100]).heading) && !near(opened.heading, shut.heading),
         `${opened.heading.toFixed(3)} / ${shut.heading.toFixed(3)}`);
+    // HOLDING OPEN (2026-12-05, openWhen.hold): with a boat to hunt -- heard passively, or an echo's datum -- the holding helm steers for the open station while it is
+    // the station now; without hold it hunts (the bearing; the datum); with hold but the boat far from the guide it hunts too
+    const HO = { station: [200, 100], openWhen: { within: 300, station: [200, 150], hold: true } }, nearF = [fx(0, 450, 0)], farF = [fx(0, 900, 0)], boat = [{ kind: "boat", bearing: 1.2, snr: 20 }], echo = [{ bearing: -0.9, range: 300, elevation: 0.05 }];
+    const at = (P, o) => H.makeHelm("hedgehog", { base: 0, ...P })({ t: 0, self: sf, guide: g1, contacts: [], echoes: [], ...o }), want = H.stationOf(sf, g1, [200, 150]);
+    const hb = at(HO, { contacts: boat, mateFixes: nearF }), pb = at(OW, { contacts: boat, mateFixes: nearF }), fb = at(HO, { contacts: boat, mateFixes: farF });
+    const he = at(HO, { echoes: echo, mateFixes: nearF }), pe = at(OW, { echoes: echo, mateFixes: nearF });
+    ok("!! HOLDING OPEN: a boat heard or an echo's datum, the boat near the guide -- the holding helm steers for the open station (still pinging); without hold it hunts; the boat far off, it hunts",
+        near(hb.heading, want.heading) && hb.ping === true && near(pb.heading, sf.heading + 1.2) && near(fb.heading, sf.heading + 1.2) && !near(pb.heading, want.heading)
+        && near(he.heading, want.heading) && !near(pe.heading, want.heading), `${hb.heading.toFixed(3)} ${pb.heading.toFixed(3)} ${fb.heading.toFixed(3)} ${he.heading.toFixed(3)} ${pe.heading.toFixed(3)} want ${want.heading.toFixed(3)}`);
 }
 // 2026-12-02 (definitionGates, the v4937 publish merge): exports the duel, the page and the studies read, each named by a row that holds it.
 {
