@@ -1174,10 +1174,10 @@ await section(async () => {
     // THE KEYS THAT STAY THE SAME: the settings list them under the ones you can change -- Esc, and L for your friends (the key the end screen answers to); L is
     // not one of the standard keys, so it never takes one's place
     await pg.evaluate(() => document.getElementById("settingsBtn").click());
-    const keys = await pg.evaluate(() => { const h = window.__subShip; return { rows: [...document.querySelectorAll("#fixedKeys tr")].map((r) => [...r.children].map((td) => td.textContent).join("=")), fixed: h.FIXED_KEYS.map(([k]) => k).join(), friendsKey: h.FRIENDS_KEY, standard: Object.keys(h.binding), after: !!(document.getElementById("keysReset") && document.getElementById("fixedKeys") && (document.getElementById("keysReset").compareDocumentPosition(document.getElementById("fixedKeys")) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+    const keys = await pg.evaluate(() => { const h = window.__subShip; return { rows: [...document.querySelectorAll("#fixedKeys .fixedKey")].map((r) => r.textContent), fixed: h.FIXED_KEYS.map(([k]) => k).join(), friendsKey: h.FRIENDS_KEY, standard: Object.keys(h.binding), after: !!(document.getElementById("keysReset") && document.getElementById("fixedKeys") && (document.getElementById("keysReset").compareDocumentPosition(document.getElementById("fixedKeys")) & Node.DOCUMENT_POSITION_FOLLOWING)), fits: (() => { const el = document.getElementById("settings"); return el.scrollHeight <= el.clientHeight; })() }; });
     await pg.evaluate(() => localStorage.clear()); await pg.close();
-    ok("!! THE KEYS THAT STAY THE SAME: the settings list Esc and L (your friends, on the end screen) after the keys you can change; L is the end screen's key and not a standard one",
-        keys.rows.length === 2 && keys.rows[0] === "close the end screen, the settings or the scores; while changing a key, keep the old one=Esc" && keys.rows[1] === "on the end screen: your friends (once you have raced one)=L"
+    ok("!! THE KEYS THAT STAY THE SAME: the settings list Esc and L (your friends, on the end screen) after the keys you can change, the whole panel still showing on a 600 px screen; L is the end screen's key and not a standard one",
+        keys.rows.length === 2 && keys.rows[0] === "Esc closes what is open" && keys.rows[1] === "L your friends, on the end screen" && keys.fits
         && keys.fixed === "Esc,L" && keys.friendsKey === "l" && !keys.standard.includes("l") && keys.after && errs.length === 0, JSON.stringify(keys));
 });
 await browser.close(); srv.close();

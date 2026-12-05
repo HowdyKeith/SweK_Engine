@@ -428,7 +428,7 @@ function openFriends() { const sc = $("scores"); sc.hidden = false; drawScores()
 /** (2026-12-05) THE END SCREEN'S KEY TO YOUR FRIENDS: L, only while the end screen is up, you have friends kept, no key is being rebound and no field has the keys. */
 const FRIENDS_KEY = "l";
 /** (2026-12-05) THE KEYS THAT CANNOT BE CHANGED, listed in the settings beside the ones that can: [key as shown, what it does]. */
-const FIXED_KEYS = Object.freeze([["Esc", "close the end screen, the settings or the scores; while changing a key, keep the old one"], [FRIENDS_KEY.toUpperCase(), "on the end screen: your friends (once you have raced one)"]]);
+const FIXED_KEYS = Object.freeze([["Esc", "closes what is open"], [FRIENDS_KEY.toUpperCase(), "your friends, on the end screen"]]);
 function friendsKeyOn(e) { return e.key.toLowerCase() === FRIENDS_KEY && !e.ctrlKey && !e.metaKey && !e.altKey && !$("end").hidden && rebinding === null && !["SELECT", "INPUT", "TEXTAREA"].includes(e.target.tagName) && readFriends().length > 0; }
 function friendTallyInto(el) { if (!state.racing || !(state.raceBy || state.raceWon !== null)) return null; const f = readFriends().find((x) => x.key === friendKey()); if (!el || !f) return null; const t = f.tally, n = t.won + t.lost + t.tied;
     const box = document.createElement("div"); box.id = "friendTally"; const line = document.createElement("div");
@@ -1044,9 +1044,7 @@ function drawSettings() {
         <label>sea <select id="seaPref">${SEA_PREFS.map((v) => `<option value="${v}" ${v === seaPref ? "selected" : ""}>${v === "auto" ? `auto (${seaDetailOf("auto", GL_NAME || glRendererName(), readSeaMeasure())} here)` : v === "full" ? "full detail" : "light (for slow computers)"}</option>`).join("")}</select></label> <button id="seaMeasure">${readSeaMeasure() ? "measure again" : "measure my frame rate"}</button> <span id="seaMsg" role="status"></span></div><div id="seaKept" style="font-size:12px;color:var(--dim)"></div>${SEA === "light" ? `<div><button id="seaDemo">show the two fine seas</button></div>` : ""}
         <div><label>your name, on races you share <input id="nameBox" maxlength="${NAME_MAX}" autocomplete="nickname"></label></div>
         <table>${CANON.map(([c, what]) => `<tr><td>${what}</td><td><kbd>${rebinding === c ? "press a key" : keyName(binding[c])}</kbd></td><td><button data-rebind="${c === " " ? "space" : c}">change</button></td></tr>`).join("")}</table>
-        <button id="keysReset">standard keys</button>
-        <h3 style="margin:10px 0 4px;font-size:15px">keys that stay the same</h3><table id="fixedKeys">${FIXED_KEYS.map(([k, what]) => `<tr><td>${what}</td><td><kbd>${k}</kbd></td></tr>`).join("")}</table>
-        <button id="settingsClose">close</button>`;
+        <button id="keysReset">standard keys</button> <button id="settingsClose">close</button> <span id="fixedKeys" style="font-size:12px;color:var(--dim)">always: ${FIXED_KEYS.map(([k, what]) => `<span class="fixedKey"><kbd>${k}</kbd> ${what}</span>`).join(" · ")}</span>`;   // (2026-12-05) the keys that stay the same, on the buttons' line: a 600 px screen still shows the whole panel
     $("nameBox").value = readName(); $("nameBox").onchange = (e) => { const v = cleanName(e.target.value); e.target.value = v; try { if (v) localStorage.setItem("subShip.name", v); else localStorage.removeItem("subShip.name"); } catch { /* not kept */ } };   // (2026-12-04)
     $("trailLen").onchange = (e) => { const v = Number(e.target.value); if (GHOST_TRAILS.includes(v)) { ghostPath.trailS = v; try { localStorage.setItem("subShip.ghostTrailS", String(v)); } catch { /* not kept */ } } };
     $("ghostPathBox").onchange = (e) => { ghostPath.on = e.target.checked; try { localStorage.setItem("subShip.ghostPath", ghostPath.on ? "1" : "0"); } catch { /* not kept */ } };
