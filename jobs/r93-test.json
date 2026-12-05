@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "r93-test",
+ "kind": "study",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-05T02:33:30Z",
+ "commit": "62eef95dc1493d896b35aab1c09aa1d6c0e5521c",
+ "by": "Greener",
+ "study": "denoise-r93-test",
+ "sig": "949da47a058dce08fe9d9150e57082205b0127b83897eb00ca79d16960425b27"
+}
