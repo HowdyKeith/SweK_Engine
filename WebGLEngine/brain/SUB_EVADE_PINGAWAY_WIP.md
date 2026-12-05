@@ -95,3 +95,39 @@ DEV is free to read. **HELD (137001 to 137096) is NOT flown by this note's work 
 * **No mechanism is read** (no event is read; a longer interval is quieter and gives a target less often: nothing here says what the hunters do with that).
 
 **What this does to HELD: nothing is changed.** HELD scores the registered rules. **On DEV two of my forecasts other than the two on R0 would have been wrong as the larger side:** "the effect of 30.0 HELPS against league7100 for at least one hunter" (25: it does, for both; the smoke had shown this, Amendment A item 1, and the forecast was scored as written) and "no opponent is HELPED at 30.0 by both hunters" (55: league7100 is). The other six (NARROW at 30.0 for both hunters, NARROW at 16.0 for both, GENERAL no, HURTS SOMEWHERE) are right on DEV as the larger side; they are scored on HELD only.
+
+## HELD RESULT (2026-12-05; `node tools/ship/takeEvadePingaway.mjs held --write`, geometries 137001 to 137096 (192 duels a matchup), flown ONCE, exit 0; record `brain/subEvadePingawayHeld.json`: 88 matchups, no check failed)
+
+**Process, said plainly: Keith's words were "fly HELD now" (2026-12-05), after my report on DEV in which I had offered that phrase for this round; round 9's HELD (`SUB_EVADE_SHORT_WIP.md`, 135001 to 135096) is a different set and was NOT flown.** The HELD record was written by the command and is the one read below; the numbers are the command's.
+
+**R0 holds on HELD.** OWN(30.0) PAYS for both hunters: **league7001 +0.760** (z 6.4, 104-32-56) and **exploit7204 +0.485** (z 3.3, 97-26-69). OWN(16.0), reported: +0.564 (z 5.4) and +0.286 (z 2.6), both PAY.
+
+**The registered readings on HELD (the rules are about this set):**
+* **RP1 THE REACH: all four cells are "NARROW".** HELPS against **3 of 14** (league7001 at 16.0: league7100, league7103, exploit7204), **2** (league7001 at 30.0: league7100, exploit7204), **4** (exploit7204 at 16.0: league7001, league7100, league7103, exploit7200) and **3** (exploit7204 at 30.0: league7001, league7100, league7103). HURTS against **3, 9, 5 and 9**. Over the 56 effects **12 HELP and 26 HURT** (DEV: 10 and 30).
+* **RP2 THE COST: HURTS SOMEWHERE.** The mean effect of 30.0 over the fourteen boats is **-0.174 (league7001) and -0.239 (exploit7204)**, over the twelve boats that are neither hunter nor league7100 **-0.316 and -0.449**; at 16.0 **-0.046 and -0.051**. The largest costs are **-0.764 (league7104, z -4.5)** and **-1.046 (league7105, z -5.1)** at 30.0.
+* **RP3 THE COMMON OPPONENTS: league7001: league7100 and exploit7204; exploit7204: league7001, league7100 and league7103; ACROSS (the registered list): league7001, league7100, exploit7204.** The literal "helped at 30.0 by both hunters" (Amendment A item 3a) is again **league7100 alone.**
+* **The effects against league7100 and against the other comparator** (reported): league7100 **+0.303 (z 2.8) and +0.793 (z 5.3)** for league7001 at 16.0 and 30.0, **+0.796 (z 5.8) and +1.414 (z 8.9)** for exploit7204; the other comparator **+0.571 and +0.573** (league7001 against exploit7204), **+0.375 and +0.631** (exploit7204 against league7001); **all decided HELPS.** The BASE edges against league7100 are -1.013 and -1.403.
+* **RP4 THE HEADLINE: "PINGAWAY: league7001 16.00 NARROW, 30.00 NARROW; exploit7204 16.00 NARROW, 30.00 NARROW, HURTS SOMEWHERE"**, the DEV headline word for word.
+* **The steps** (reported): the mean step from 16.0 to 30.0 is **-0.128 (league7001) and -0.188 (exploit7204)**; league7001 RISES against league7100 and FALLS against four boats; exploit7204 RISES against league7001 and league7100 and FALLS against five.
+* **The forecast quantities on HELD:** league7001 at 30.0 NARROW yes, GENERAL no; exploit7204 at 30.0 NARROW yes; league7001 at 16.0 NARROW yes; exploit7204 at 16.0 NARROW yes; hurts somewhere yes; the effect of 30.0 HELPS against league7100 for a hunter yes; no opponent HELPED at 30.0 by both hunters no. **The same as DEV.**
+
+**The forecasts of section 5, scored as the larger side (a forecast at 50 is not counted; none is):**
+
+| forecast | probability | result |
+|---|---|---|
+| R0 holds on DEV | 94 | **right** |
+| R0 holds on HELD | 93 | **right** |
+| league7001 at 30.0 is NARROW | 62 | **right** |
+| league7001 at 30.0 is GENERAL | 8 | **right** (it is not) |
+| exploit7204 at 30.0 is NARROW | 68 | **right** |
+| league7001 at 16.0 is NARROW | 72 | **right** |
+| exploit7204 at 16.0 is NARROW | 75 | **right** |
+| RP2 is "HURTS SOMEWHERE" | 88 | **right** |
+| the effect of 30.0 HELPS against league7100 for at least one hunter | 25 | **wrong** (for both) |
+| no opponent is HELPED at 30.0 by both hunters | 55 | **wrong** (league7100 is) |
+
+**8 of 10 right as the larger side; the two misses are the two the smoke had shown (Amendment A item 1) and the same on DEV and HELD.** The probabilities of the misses (25 and 55) were written without that look and are scored as written.
+
+**What replicates (post-hoc, labelled; DEV against HELD):** the headline word for word; **48 of the 56 effects have the same status on both sets and 55 of 56 the same sign**; OWN(16.0) and OWN(30.0) PAY on both for both hunters; the mean effect of 30.0 over the field is negative on both (-0.24 and -0.22 on DEV, -0.17 and -0.24 on HELD); every HELPS is against league7100, the other comparator, exploit7200 or league7103, every HURTS against a boat the hunter beats by +2.4 or more. **One refinement of the DEV note's wording:** on DEV every HELPS was against one of the three boats with the lowest base edge; **on HELD league7103 (base edge +1.16 and +1.40, the fourth lowest) is HELPED too** (at 16.0 by both hunters, at 30.0 by exploit7204). **The cleaner statement is that the fifteen boats fall in two clusters by base edge, four below +1.5 (league7100, exploit7200, league7103 and the other comparator) and ten above +2.4, with none between, and that on both sets an effect that HELPS is in the first cluster and one that HURTS in the second.** The correlation with the base edge: **Pearson -0.82, -0.88 (league7001 at 16.0 and 30.0), -0.91, -0.89 (exploit7204)** and **Spearman -0.44, -0.43, -0.71, -0.53** (DEV: Pearson -0.95, -0.86, -0.95, -0.88; Spearman -0.58, -0.67, -0.49, -0.47): **the Pearson values are large because of the two clusters and the Spearman values are not, because inside the cluster of ten the order of the base edges says little about the order of the effects.** By the statistic of `SUB_EVADE_TYPE_WIP.md` the base edge would FOLLOW in one of these four cells on HELD (exploit7204 at 16.0) and one on DEV (league7001 at 30.0).
+
+**What this says, inside the registered reading and no further.** On both sets the arms of league7001 and exploit7204 with pingEvery 16.0 and 30.0 are "NARROW" and HURT somewhere: **the gains they make against their own copies (+0.29 to +0.76 on this set, +0.35 to +0.71 on four earlier) do not carry to the other boats**, where the effect of 30.0 is a net cost; they carry only against the boats at the top of the ladder (league7100, the other comparator, and for HELD league7103 and exploit7200). **It does not say why** (no mechanism is read), **nothing about a boat other than the fifteen, a hunter other than the two, a value other than 16.0 and 30.0, or an interaction.**
