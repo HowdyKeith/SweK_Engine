@@ -87,6 +87,45 @@ console.log("\n3. THE ACCUMULATION");
         litP.length > 400 && litP.every((p) => c1.A[p * 3] === 1) && litP.every((p) => Math.abs(c0.A[p * 3] - 25.5) < 1e-9), `${litP.length} pixels with history`);
 }
 
+console.log("\n3b. ROUND 93 (section 205): Bt_L, THE LUMINANCE-CHANGE REJECTION");
+{
+    // SABOTAGED, each restored byte-identical: L3 r times tau -> 4 red; L4 the stored length Bt's -> 2 red; L6 the luminance weights swapped, L7 no clamp allowed, L30 the guard removed
+    //   -> 1 red each. L2 (no floor under mu) -> *** 0 RED at first ***, then 1 with the black-frame row. L1 (a restart counted where n' is 1) -> 0 red, an equivalent mutant (see below).
+    const S = D.makeScene("R", 990000), W = 24, H = 24, geo = Array.from({ length: FRAMES }, () => firstHits(S, S.eye, W, H)), N = W * H;
+    let sd = 11; const rnd = () => (sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const fr = Array.from({ length: FRAMES }, () => ({ y: Float64Array.from({ length: N * 3 }, () => 0.5 + rnd()), shift: [0, 0] }));
+    const bt = accumulateUpscaled(fr, geo, W, H), wide = accumulateUpscaled(fr, geo, W, H, { lumTau: 1e12 });
+    const dA = Math.max(...bt.A.map((v, i) => Math.abs(v - wide.A[i]))), dn = Math.max(...bt.n.map((v, i) => Math.abs(v - wide.n[i])));
+    ok("!! with a tau no change reaches, Bt_L is Bt to rounding (the light and the stored length), restarts nothing, and Bt's own result carries no `restarted`",
+        dA < 1e-12 && dn < 1e-12 && wide.restarted === 0 && !("restarted" in bt) && T.LUM_W.join() === "0.2126,0.7152,0.0722" && Math.abs(T.LUM_W.reduce((q, v) => q + v, 0) - 1) < 1e-15 && T.LUM_EPS === 1e-4,
+        `worst light ${dA.toExponential(1)}, length ${dn.toExponential(1)}`);
+    // a grey history of 1 for seven frames, then a checkerboard of 0.9 / 1.3: the clamp keeps the history (1 is inside every window), and only the luminance test can see the change
+    const grey = (v) => ({ y: new Float64Array(N * 3).fill(v), shift: [0, 0] }), board = { y: new Float64Array(N * 3), shift: [0, 0] };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) board.y[(y * W + x) * 3 + c] = (x + y) % 2 ? 1.3 : 0.9;
+    const seq = [...Array.from({ length: FRAMES - 1 }, () => grey(1)), board], at = (tau) => accumulateUpscaled(seq, geo, W, H, { lumTau: tau }), L10 = at(0.10), L25 = at(0.25), B = accumulateUpscaled(seq, geo, W, H);
+    // an interior pixel's window: 5 of its own colour and 4 of the other. Even (0.9): mu 1.0778, r 0.0722; odd (1.3): mu 1.1222, r 0.1089 -- worked by hand
+    const inner = [...Array(N).keys()].filter((p) => { const x = p % W, y = (p / W) | 0; return x > 0 && y > 0 && x < W - 1 && y < H - 1 && B.n[p] === FRAMES; });
+    const even = inner.filter((p) => ((p % W) + ((p / W) | 0)) % 2 === 0), odd = inner.filter((p) => ((p % W) + ((p / W) | 0)) % 2 === 1);
+    const muE = (5 * 0.9 + 4 * 1.3) / 9, muO = (5 * 1.3 + 4 * 0.9) / 9, rE = (muE - 1) / muE, rO = (muO - 1) / muO, near = (a, b) => Math.abs(a - b) < 1e-12;
+    ok("!! worked by hand: Bt keeps 7/8 of the history everywhere; at tau 0.10 an even pixel blends by r / tau = 0.72 and stores 1 / 0.72, an odd one (r 0.109 > tau) RESTARTS at 1.3 with length 1; at tau 0.25 both blend by r / tau",
+        even.length > 100 && odd.length > 100 &&
+        even.every((p) => near(B.A[p * 3], 1 + (0.9 - 1) / 8) && B.n[p] === FRAMES) &&
+        even.every((p) => near(L10.A[p * 3], 1 + (0.9 - 1) * (rE / 0.10)) && near(L10.n[p], 0.10 / rE)) && odd.every((p) => L10.A[p * 3] === 1.3 && L10.n[p] === 1) &&
+        even.every((p) => near(L25.A[p * 3], 1 + (0.9 - 1) * (rE / 0.25))) && odd.every((p) => near(L25.A[p * 3], 1 + (1.3 - 1) * (rO / 0.25)) && near(L25.n[p], 0.25 / rO)),
+        `${even.length} even and ${odd.length} odd interior pixels; r ${rE.toFixed(4)} and ${rO.toFixed(4)}`);
+    const validFrames = (FRAMES - 1) * inner.length;
+    ok("  `restarted` is the share of valid pixel-frames restarted: at tau 0.10 the odd pixels on the last frame and nothing before it (the grey frames change nothing); at tau 0.25 none",
+        L10.restarted > 0.9 * odd.length / ((FRAMES - 1) * N) && L10.restarted < 1 / (FRAMES - 1) && L25.restarted === 0, `${L10.restarted.toFixed(4)} of valid pixel-frames at 0.10 (inner odd alone: ${(odd.length / validFrames).toFixed(4)})`);
+    // L2 (no floor under mu) first went 0 red: no fixture had a black window. A lit history over a black frame: the clamp takes the history to 0, mu is 0, and r is 0 / LUM_EPS = 0, not 0 / 0
+    const dark = accumulateUpscaled([...Array.from({ length: FRAMES - 1 }, () => grey(1)), grey(0)], geo, W, H, { lumTau: 0.1 });
+    ok("  a black frame under a lit history: every value is a number (0 where there was history) and nothing restarts -- the floor under mu keeps r from being 0 / 0",
+        dark.A.every((v) => Number.isFinite(v)) && dark.n.every((v) => Number.isFinite(v)) && inner.every((p) => dark.A[p * 3] === 0) && dark.restarted === 0);
+    // L1 (counting a restart where n' is 1) went 0 red and stays so: an EQUIVALENT mutant -- a valid pixel has at least one tap with n >= 1, so n' = min(np + 1, 8) > 1 always
+    const thr = (o) => { try { accumulateUpscaled(seq, geo, W, H, o); return ""; } catch (e) { return e.message; } };
+    ok("  the rejection is a positive tau after the clamp: with the clamp off, or a tau of 0, -1 or NaN, it is refused",
+        /with no clamp/.test(thr({ lumTau: 0.1, clamp: false })) && [0, -1, NaN].every((t) => /positive tau after the clamp/.test(thr({ lumTau: t }))));
+}
+
 console.log("\n4. THE STUDY'S ARMS ON A TINY SEQUENCE");
 {
     const net = decodeNet(JSON.parse(fs.readFileSync(path.join(ENG, "render", "denoise-net-r11.json"), "utf8")).net);

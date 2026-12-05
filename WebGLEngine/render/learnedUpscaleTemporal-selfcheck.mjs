@@ -424,6 +424,66 @@ console.log("\n6e. ROUND 92 (section 203): U_THR AGAINST Bt AND AGAINST U_TH, TH
     ok("  the test command hands the round's hypFamily to the runner, and reads its baseline as U0", /h2: RD\.h2 \|\| "b1", hypFamily: RD\.hypFamily \?\? null,/.test(br) && /RD\.baseline \? JSON\.parse/.test(br));
 }
 
+console.log("\n6f. ROUND 93 (section 205): Bt_L AGAINST Bt WITH THE LIGHTS MOVING -- A TEST ONLY");
+{
+    // SABOTAGED, each restored byte-identical (against this gate, denoiseTemporalUpscale-selfcheck, denoiseScenes-selfcheck and studyJobs-selfcheck): L9 Bt_L's light Bt's, L10 H2 the
+    //   first tau, L12 C2 against Bt, L13 the still cost from the moving, L14 the still cost at 2 %, L16 the paired d reversed, L18 C1 at 22, L20 the command dropping the taus, L22 the fly
+    //   running round 92, L23 the fly producing another file, L24 the cache key without the taus, L28 the family's still gains from the moving, L29 the moving gains from the still -> 1 red
+    //   each; L17 the split not reserved, L19 taus 0.10 and 0.20, L21 temporalRound 93 giving round 83 -> 2 red each. L8 (U_T's input on Bt's length), L11 (C2 on Bt's history), L15 (the
+    //   condition taken strictly) and L27 (the still restarts from the moving) -> *** 0 RED at first ***; the rows marked below were added, and each then went 1 red.
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), TU = await imp("render/denoiseTemporalUpscale.mjs"), same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const mean = (x) => x.reduce((q, v) => q + v, 0) / x.length, J = JSON.stringify;
+    const e2 = T.temporalExample("R", 990950, net, { ...o, lumTaus: [1e12, 0.1] }), e0 = T.temporalExample("R", 990950, net, o);
+    const dBt = Math.max(...e2.lum[0].bt.map((v, i) => Math.abs(v - e0.bt[i]))), dX = Math.max(...e2.lum[0].x.map((v, i) => Math.abs(v - e0.x[i])));
+    ok("!! lumTaus adds one Bt_L per tau, in order: with a tau no change reaches it is Bt (its light and U_T's input on it) to rounding; at 0.1 it differs, stores a shorter mean history and restarts a share in (0, 1); the rest of the example is Bt's own, and without lumTaus there is no `lum`",
+        e2.lum.length === 2 && e2.lum[0].tau === 1e12 && e2.lum[1].tau === 0.1 && dBt < 1e-12 && dX < 1e-12 && e2.lum[0].restarted === 0 &&
+        e2.lum[1].bt.some((v, i) => Math.abs(v - e0.bt[i]) > 1e-6) && e2.lum[1].n < e2.lum[0].n && e2.lum[1].restarted > 0 && e2.lum[1].restarted < 1 &&
+        same(e2.bt, e0.bt) && same(e2.x, e0.x) && !("lum" in e0) && Math.abs(e2.lum[0].n - LT.meanHistory(e0)) < 1e-9,
+        `Bt_L(0.1): mean history ${e2.lum[1].n.toFixed(3)} against ${e2.lum[0].n.toFixed(3)}, ${(100 * e2.lum[1].restarted).toFixed(2)} % restarted; worst ${dBt.toExponential(1)}`);
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C", "R"]), seeds: Object.freeze([990956, 990957, 990958]) }) });
+    const Uc = T.makeUpscalerT(43, "half"); Uc.layers[3].b[2] = 0.3; Uc.layers[3].W.fill(0.02);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lum93-")), { openCache } = await imp("render/denoiseCache.mjs");
+    const r = LT.runLumRejectTest({ splits: miniT, net, Uc2: Uc, ...o, sppRef: 8, c1Min: 0, cache: openCache(dir, { t: 93 }) }), Tb = r.tables, St = r.still, H = r.verdict.hypotheses, sec = r.secondary;
+    ok("!! H93a is Bt_L at the first tau against Bt and H93b the second, both on the MOVING scenes; C2 is the shuffled U_TH on the first tau's history against that Bt_L; every arm is graded on every scene, moving and still",
+        same(H.H1.d, effects(Tb.bt, Tb.L[0])) && same(H.H2.d, effects(Tb.bt, Tb.L[1])) && r.verdict.controls.C2.meanD === mean(effects(Tb.L[0], Tb.c2)) && r.verdict.controls.C2.citedFrom === 93 &&
+        [Tb.bt, Tb.b1, Tb.noisy, Tb.floor, Tb.c2, ...Tb.L, St.bt, St.b1, ...St.L].every((a) => a.length === 3) && J(r.lumTaus) === J([0.1, 0.25]) && same(sec.c2, effects(Tb.L[0], Tb.c2)));
+    const pd = (b, l) => { const d = b.map((v, i) => v - l[i]); return { overBt: 1 - mean(l) / mean(b), meanD: mean(d), lLower: l.filter((v, i) => v < b[i]).length, pLLower: signFlipUpper(d), pBtLower: signFlipUpper(d.map((v) => -v)) }; };
+    ok("!! the description re-derives: each tau against Bt paired by scene, moving and still (the gain, mean d, count, the one-sided p each way); the still-twin cost and section 205's 1 % condition on it; Bt over B1 moving and still",
+        [0, 1].every((k) => J(sec.moving[k]) === J({ tau: r.lumTaus[k], ...pd(Tb.bt, Tb.L[k]) }) && J(sec.still[k]) === J({ tau: r.lumTaus[k], ...pd(St.bt, St.L[k]) }) &&
+            sec.stillCost[k].tau === r.lumTaus[k] && sec.stillCost[k].cost === mean(St.L[k]) / mean(St.bt) - 1 && sec.stillCost[k].qualifies === (sec.stillCost[k].cost <= 0.01)) &&
+        sec.btOverB1.moving === 1 - mean(Tb.bt) / mean(Tb.b1) && sec.btOverB1.still === 1 - mean(St.bt) / mean(St.b1) && LT.STILL_COST_MAX === 0.01);
+    const F = sec.byFamily, k = [0, 2], at = (a) => k.map((i) => a[i]);
+    ok("  ...by family (R is scenes 0 and 2), and the history: each arm's mean stored length and share restarted, moving and still, Bt_L's at most Bt's",
+        sec.families.join() === "R,C,R" && F.R.n === 2 && F.C.n === 1 && F.R.moving.bt === mean(at(Tb.bt)) && F.R.moving.L[1] === 1 - mean(at(Tb.L[1])) / mean(at(Tb.bt)) && F.C.still.L[0] === 1 - St.L[0][1] / St.bt[1] &&
+        sec.history.moving.L.length === 2 && sec.history.still.restarted.length === 2 && sec.history.moving.L.every((v) => v <= sec.history.moving.bt + 1e-9) && sec.history.moving.restarted.every((v) => v >= 0 && v <= 1));
+    // L8 (U_T's input on Bt's length), L11 (C2 on Bt's history) and L27 (the still twins' restarts from the moving) first went 0 red: the rows read the run's own tables. The
+    //   three scenes are built again here, moving and still, and the run's C2, history and restarts are re-derived from them
+    const { lightMotion } = await imp("render/movingScenes.mjs"), { gradeDisplay } = await imp("render/learnedUpscaleStudy.mjs"), oo = { ...o, sppRef: 8, ref2: true, lumTaus: LT.LUM_TAUS };
+    const pairs = miniT.T1.seeds.map((sd, i) => { const f = miniT.T1.families[i], st = T.temporalExample(f, sd, net, oo); return { st, mv: T.temporalExample(f, sd, net, { ...oo, motion: lightMotion(D.makeScene(f, sd)), refs: { ref: st.ref, ref2: st.ref2 } }) }; });
+    const nOf = (ex, k) => { let q = 0; for (let p = 0; p < ex.W * ex.H; p++) q += ex.lum[k].x[p * T.UT_CHANNELS + 9] * FRAMES; return q / (ex.W * ex.H); };
+    ok("!! re-derived from the scenes built again: C2 is the shuffled U_TH on Bt_L's input (not Bt's); each Bt_L's input carries its own stored length (channel 9); the history and restart shares, moving and still, are each arm's own",
+        pairs.every((q, i) => Tb.c2[i] === gradeDisplay(T.temporalChain(Uc, { ...q.mv, x: q.mv.lum[0].x }), q.mv) && Tb.c2[i] !== gradeDisplay(T.temporalChain(Uc, q.mv), q.mv)) &&
+        pairs.every((q) => [0, 1].every((k) => Math.abs(nOf(q.mv, k) - q.mv.lum[k].n) < 1e-9)) && pairs.some((q) => Math.abs(q.mv.lum[0].n - LT.meanHistory(q.mv)) > 1e-3) &&
+        [0, 1].every((k) => sec.history.moving.restarted[k] === mean(pairs.map((q) => q.mv.lum[k].restarted)) && sec.history.still.restarted[k] === mean(pairs.map((q) => q.st.lum[k].restarted)) &&
+            sec.history.moving.L[k] === mean(pairs.map((q) => q.mv.lum[k].n)) && sec.history.still.L[k] === mean(pairs.map((q) => q.st.lum[k].n))) &&
+        pairs.some((q) => q.mv.lum[0].restarted !== q.st.lum[0].restarted));
+    // L15 (the condition taken strictly) first went 0 red: only its edge tells them apart
+    ok("  section 205's still-twin condition at its edge: a cost of exactly 1 % qualifies, a hair over does not, a gain qualifies", LT.stillQualifies(0.01) && !LT.stillQualifies(0.0100001) && LT.stillQualifies(-0.05));
+    let e1 = null, e3 = null; try { LT.runLumRejectTest({ splits: miniT, net, Uc2: Uc, lumTaus: [0.1], ...o }); } catch (e) { e1 = e.message; } try { LT.runLumRejectTest({ splits: miniT, net, ...o }); } catch (e) { e3 = e.message; }
+    ok("  the test is two taus and needs round 72's C2 U_TH: one tau or no C2 is refused", /two taus/.test(e1 || "") && /C2 U_TH/.test(e3 || ""));
+    fs.rmSync(dir, { recursive: true, force: true });
+    const R93 = LT.ROUND_UPSCALE_LUMREJECT_93, S93 = D.SPLITS_UPSCALE_LUMREJECT_93, R83 = LT.ROUND_UPSCALE_LIGHTS;
+    const prev = new Set([...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds, ...D.SPLITS_UPSCALE_LIGHTS.T1.seeds]);
+    ok("!! ROUND_UPSCALE_LUMREJECT_93: a test only, round 83's moving lights and settings, taus 0.10 and 0.25 (frozen), C2 from round 72's U_TH file, C1 at 44 of 48, on 48 new scenes (103000-103023 R, 104000-104023 C), reserved; its own results file; temporalRound 93; the cache key names the taus",
+        R93.round === 93 && R93.testOnly === true && R93.lights === true && R93.moving === true && R93.lumTaus === LT.LUM_TAUS && J(LT.LUM_TAUS) === "[0.1,0.25]" && Object.isFrozen(LT.LUM_TAUS) && R93.c1Min === 44 &&
+        R93.net === "render/upscale-net-r72.json" && ["image", "sppIn", "sppRefTest", "test", "minGain", "variant"].every((q) => R93[q] === R83[q]) && R93.splits === S93 &&
+        S93.T1.seeds.length === 48 && S93.T1.seeds.slice(0, 24).every((x, i) => x === 103000 + i && S93.T1.families[i] === "R") && S93.T1.seeds.slice(24).every((x, i) => x === 104000 + i && S93.T1.families[24 + i] === "C") &&
+        S93.T1.seeds.every((x) => D.isDatasetSeed(x) && !prev.has(x)) && R93.results === "render/denoise-results-upscale-lumreject-r93.json" && LT.temporalRound(93) === R93 && LT.lumKey([0.1, 0.25]) === "-lum10-25");
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), b0 = cli.indexOf('} else if (args.includes("--harvest-upscale-temporal-test")) {'), br = cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "");
+    ok("  the test command runs the rejection test first for a round with taus, and hands it the round's taus",
+        /\(RD\.lumTaus \? LT\.runLumRejectTest : RD\.sampling \?/.test(br) && /lumTaus: RD\.lumTaus,/.test(br));
+}
+
 console.log("\n7. SECTION 170: ROUND 72's COMMITTED HARVESTS, READ BACK -- U_TH BEAT Bt BY 5.4 %");
 {
     const R = LT.ROUND_UPSCALE_TEMPORAL_72, tr = JSON.parse(fs.readFileSync(path.join(ENG, R.net), "utf8")), res = JSON.parse(fs.readFileSync(path.join(ENG, R.results), "utf8")), Tb = res.tables;

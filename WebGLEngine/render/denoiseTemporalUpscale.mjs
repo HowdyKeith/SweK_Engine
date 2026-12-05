@@ -80,9 +80,17 @@ export function shiftResample(img3, W, H, dx, dy) {
  * unjittered grid. `clamp` (on) holds the reprojected history inside the current frame's 3 x 3 per-channel range. Round 79 (section 180):
  * `vel` (by scene object, each mover's motion a frame) gives reproject the objects' own motion. Round 80 (section 182): `moverGamma`, at a pixel
  * whose current hit is a mover (and only there), clips the history again to the 3 x 3 neighbourhood's per-channel mean +- moverGamma sigma.
+ * Round 93 (section 205): `lumTau`, Bt_L's luminance-change rejection. At a valid pixel, after the clamp, r = |L(hist) - mu| / max(mu, LUM_EPS), mu the mean
+ * luminance of the current frame's 3 x 3 neighbourhood (the clamp's window); the current frame's blend weight is max(1 / n', min(1, r / lumTau)), n' Bt's
+ * capped length, and the stored length is 1 / that weight -- so a pixel whose shading changed by lumTau or more restarts from the current frame. With it the
+ * result also carries `restarted`, the share of valid pixel-frames that restarted (weight 1 where n' > 1). Without it, Bt exactly.
  */
-export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null, moverGamma = null } = {}) {
+export const LUM_W = Object.freeze([0.2126, 0.7152, 0.0722]);
+export const LUM_EPS = 1e-4;
+export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null, moverGamma = null, lumTau = null } = {}) {
     if (frames.length !== geo.length || !frames.length) throw new Error(`denoiseTemporalUpscale: ${frames.length} frames against ${geo.length} first-hit buffers`);
+    if (lumTau !== null && !(clamp && Number.isFinite(lumTau) && lumTau > 0)) throw new Error(`denoiseTemporalUpscale: the luminance rejection is a positive tau after the clamp -- got ${lumTau}${clamp ? "" : " with no clamp"}`);
+    let restartedN = 0, validN = 0;
     const N = W * H;
     let A = shiftResample(frames[0].y, W, H, frames[0].shift[0], frames[0].shift[1]), n = new Float64Array(N).fill(1);
     for (let f = 1; f < frames.length; f++) {
@@ -113,12 +121,26 @@ export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null
                 hist[c] = Math.min(Math.max(hist[c], mu - moverGamma * sd), mu + moverGamma * sd);
             }
             const nn = Math.min(np + 1, FRAMES);
+            if (lumTau !== null) {
+                let mu = 0, k = 0;
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    const qx = px + dx, qy = py + dy;
+                    if (qx < 0 || qy < 0 || qx >= W || qy >= H) continue;
+                    const q = (qy * W + qx) * 3; mu += LUM_W[0] * cur[q] + LUM_W[1] * cur[q + 1] + LUM_W[2] * cur[q + 2]; k++;
+                }
+                mu /= k;
+                const r = Math.abs(LUM_W[0] * hist[0] + LUM_W[1] * hist[1] + LUM_W[2] * hist[2] - mu) / Math.max(mu, LUM_EPS), a = Math.max(1 / nn, Math.min(1, r / lumTau));
+                validN++; if (a >= 1 && nn > 1) restartedN++;
+                n2[p] = 1 / a;
+                for (let c = 0; c < 3; c++) A2[p * 3 + c] = hist[c] + (cur[p * 3 + c] - hist[c]) * a;
+                continue;
+            }
             n2[p] = nn;
             for (let c = 0; c < 3; c++) A2[p * 3 + c] = hist[c] + (cur[p * 3 + c] - hist[c]) / nn;
         }
         A = A2; n = n2;
     }
-    return { A, n };
+    return lumTau === null ? { A, n } : { A, n, restarted: validN ? restartedN / validN : 0 };
 }
 
 /** The unjittered first hits of every frame of an image's sequence, at W x H: what accumulateUpscaled reprojects through. */

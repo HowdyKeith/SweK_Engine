@@ -2746,6 +2746,13 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "fsr4-lum-reject",
+        blocker: "OPEN",
+        what: "Round 93 (section 205), set up and awaiting the rig: with the lights moving, Bt's gain over one frame held on R and almost vanished on C (round 83: 7.15 % still, 0.68 % moving). Bt_L is Bt with a luminance-change rejection -- at a valid pixel after the clamp, r = |L(history) - mu(3 x 3)| / mu, the blend weight max(1 / n', min(1, r / tau)), the stored length 1 / that -- at tau 0.10 (H93a) and 0.25 (H93b), each against Bt on 48 new scenes with their lights moving (24 R 103000-103023, 24 C 104000-104023; the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48), the still twins descriptive. A tau goes into Bt only if it holds AND costs the still twins at most 1 %.",
+        how: "The first round through the Brain Job Repo Report Runner: the fly entry denoise-r93-test (tools/ship/studyJobs.mjs). At the round's commit: node tools/ship/peerJobsCmd.mjs submit --id r93-test --study denoise-r93-test --gpu any; the peer returns render/denoise-results-upscale-lumreject-r93.json as rig-out/denoise-r93-test--denoise-results-upscale-lumreject-r93.json with its sha-256, committed byte for byte, unread. Section 206 reads it. Gated by render/learnedUpscaleTemporal-selfcheck.mjs section 6f and render/denoiseTemporalUpscale-selfcheck.mjs section 3b.",
+        why: "Moving lights are the case where the history is geometrically right and its shading stale; the clamp let C's gain fall to almost nothing, and a rejection that reads the shading is the named next step.",
+    },
+    {
         id: "fsr4-r-family-gap",
         blocker: "OPEN",
         what: "Round 92 (section 203), set up and awaiting the rig: U_TH's gain over Bt has been C's far more than R's in every round that split it (round 89: 5.24 % on R, 10.54 % on C). Is that shared capacity (a 16-wide net trained on 100 R + 100 C fits C first) or R's lack of room? U_THR is U_TH's shape trained as round 72's on round 65's 100 R scenes alone, tested on 48 new scenes (24 R 101000-101023, 24 C 102000-102023). H92a: U_THR's chain beats Bt on R; H92b: it beats round 72's U_TH on R (the 1 % rule, the exact sign-flip test over 24, Holm, C1 at 22 of 24); C descriptive. H92b holds: shared capacity, and the next round is one net with room for both; otherwise R's room, and the family closes as a target.",

@@ -175,7 +175,9 @@ console.log("\n3. ROUND 77's STUDY CODE");
         R.image === 256 && R.sppIn === 4 && R.sppRefTest === 2048 && R.c1Min === 22 && R.minGain === 0.01 && R.test === "signflip" &&
         R.results === "render/denoise-results-upscale-moving-r77.json" && LT.temporalRound(77) === R && LT.temporalRound(72) === R72);
     let bad = null; try { LT.temporalRound(73); } catch (e) { bad = e.message; }
-    ok("  ...and temporalRound refuses any other round, naming 77 (and, since sections 178 and 180, 78 and 79)", /70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87 or 89/.test(bad || ""));
+    // 2026-12-05: the list grew with rounds 92 and 93. Round 92's commit (7f929e13) added 92 to the message and left this row red: this gate was not in that round's census.
+    //   And the sampling row's dispatch pattern now allows round 93's branch (RD.lumTaus ? LT.runLumRejectTest :) before RD.sampling, where it read "(RD.sampling" at the start.
+    ok("  ...and temporalRound refuses any other round, naming 77 (and, since sections 178 and 180, 78 and 79)", /70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92 or 93/.test(bad || ""));
     const o = { W: 256, sppIn: 4, sppRef: 2048, ref2: true, harvest: true };
     ok("  movingKey is the still sequence's key marked moving, so the two never share a cache entry", LT.movingKey("R", 77000, o) === LT.temporalKey("R", 77000, o) + "-moving");
     const y = Float64Array.from({ length: 12 }, (_, i) => 0.1 + i / 20), r = Float64Array.from({ length: 12 }, (_, i) => 0.12 + i / 21), m = Uint8Array.of(1, 0, 1, 0);
@@ -589,7 +591,7 @@ console.log("\n12. ROUND 82 (section 186): SAMPLES WHERE THE HISTORY IS SHORT");
     const s186 = reg.slice(reg.indexOf("## 186."), reg.indexOf("## 187.") > 0 ? reg.indexOf("## 187.") : undefined);
     let code = 0, said = ""; try { said = execFileSync(process.execPath, [path.join(ENG, "tools", "denoiseStudy.mjs"), "--harvest-upscale-temporal-train", "--round", "82"], { cwd: ENG, encoding: "utf8" }); } catch (err) { code = err.status; said = String(err.stdout); }
     ok("  it refuses a call without C2; the test dispatches it, training refuses round 82; section 186 states the rule (1 + 2s, 4 a pixel, 1-12), the paired passes and the seeds",
-        /round 72's U_TH and its C2/.test(r1 || "") && /\(RD\.sampling \? LT\.runSamplingTest : RD\.speeds \? LT\.runSpeedTest :/.test(cli) && code === 2 && /round 82 is a test only/.test(said) &&
+        /round 72's U_TH and its C2/.test(r1 || "") && /[(:] RD\.sampling \? LT\.runSamplingTest : RD\.speeds \? LT\.runSpeedTest :/.test(cli) && code === 2 && /round 82 is a test only/.test(said) &&
         /\*\*The weight:\*\* 1 \+ 2s/.test(s186) && /\*\*4 samples a half-size pixel\*\*/.test(s186) && /each pixel 1 to 12/.test(s186) && /12 one-sample passes/.test(s186) && /87000-87011/.test(s186) && /88000-88011/.test(s186) && s186.includes(R.results));
 }
 

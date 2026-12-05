@@ -5,7 +5,7 @@
 // sequences. runTemporalTest: the 24 test sequences, U_T's chain against Bt (H1) and against the single-frame chain B1 (H2), graded
 // in display space, with each scene's mean correction (P4).
 "use strict";
-import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
+import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
 import { sceneMotion, scaleMotion, SPEED_LEVELS, lightMotion } from "./movingScenes.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample, temporalChain, trainTemporal, temporalCorrection, shapeOfT, UT_CHANNELS } from "./learnedUpscaleTemporal.mjs";
@@ -57,8 +57,16 @@ export const ROUND_UPSCALE_TEMPORAL_89 = Object.freeze({ ...ROUND_UPSCALE_TEMPOR
  */
 export const ROUND_UPSCALE_TEMPORAL_92 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_72, splits: SPLITS_UPSCALE_TEMPORAL_92, round: 92, h2: "u0ref", hypFamily: "R", c1Min: 22,
     baseline: "render/upscale-net-r72.json", results: "render/denoise-results-upscale-temporal-r92.json", net: "render/upscale-net-r92.json" });
+/** Section 205, ROUND 93: Bt_L, the luminance-change rejection, at LUM_TAUS -- a test only, on moving-light scenes and their still twins; C2 is round 72's shuffled U_TH on Bt_L (the first tau). */
+export const LUM_TAUS = Object.freeze([0.10, 0.25]);
+export const ROUND_UPSCALE_LUMREJECT_93 = Object.freeze({ ...ROUND_UPSCALE_LIGHTS, splits: SPLITS_UPSCALE_LUMREJECT_93, round: 93, lumTaus: LUM_TAUS, testOnly: true, c1Min: 44,
+    results: "render/denoise-results-upscale-lumreject-r93.json" });
+/** Section 205: a tau goes into Bt only if its hypothesis holds AND it is at most STILL_COST_MAX worse than Bt on the still twins (the mean). */
+export const STILL_COST_MAX = 0.01;
+/** Section 205's condition on the still twins: a cost (Bt_L's mean over Bt's, less 1) of at most STILL_COST_MAX qualifies. */
+export const stillQualifies = (cost) => cost <= STILL_COST_MAX;
 /** The temporal round a harvest runs: 70 (section 161) unless --round 72 (section 167), 77 (176, a test only), 78 (178), 79 (180), 80 (182), 81 (184), 82 (186) or 83 (188), the last five tests only. */
-export const temporalRound = (n) => (n === 92 ? ROUND_UPSCALE_TEMPORAL_92 : n === 89 ? ROUND_UPSCALE_TEMPORAL_89 : n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89 or 92`); })());
+export const temporalRound = (n) => (n === 93 ? ROUND_UPSCALE_LUMREJECT_93 : n === 92 ? ROUND_UPSCALE_TEMPORAL_92 : n === 89 ? ROUND_UPSCALE_TEMPORAL_89 : n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92 or 93`); })());
 /** A sequence's cache key: everything it depends on. */
 export const temporalKey = (family, seed, { W, sppIn, sppRef, ref2 = false, harvest = false }) => `upscale-temporal-${family}-${seed}-${W}-${sppIn}-${sppRef}-${ref2 ? "ref2" : "ref1"}-${harvest ? "harvest" : "gate"}`;
 const cachedSeq = (cache, family, seed, net, o) => cached(cache, temporalKey(family, seed, o), () => temporalExample(family, seed, net, o));
@@ -141,6 +149,52 @@ export function maskedDisplay(y, ref, mask) {
 }
 /** Bt's mean history length over an example's pixels, read off U_T's input (channel 9 is n / FRAMES). */
 export function meanHistory(ex) { let s = 0; const n = ex.W * ex.H; for (let p = 0; p < n; p++) s += ex.x[p * UT_CHANNELS + 9] * FRAMES; return s / n; }
+
+/** Round 93: a lumTaus example's cache key suffix (its arms are part of what it holds). */
+export const lumKey = (taus) => "-lum" + taus.map((t) => Math.round(t * 100)).join("-");
+/**
+ * Round 93 (section 205): Bt_L against Bt with the lights moving. Each scene twice -- its lights moving (lightMotion) and its still twin, the twin's
+ * references shared -- each with Bt_L at every tau of `lumTaus`. H93a: Bt_L (the first tau) against Bt, moving; H93b: the second tau. C2: Uc2 (round 72's
+ * shuffled-target U_TH) on the first tau's history, against that Bt_L. The still twins, B1, the history and the families are descriptive; `stillCost`
+ * applies section 205's shipping condition to each tau (deciding nothing about the hypotheses).
+ */
+export function runLumRejectTest({ splits = SPLITS_UPSCALE_LUMREJECT_93, net, Uc2, lumTaus = LUM_TAUS, round = 93, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 44, cache = null, log = () => {} } = {}) {
+    if (!net || !Uc2) throw new Error("learnedUpscaleTemporalStudy: the rejection test needs the shipped denoiser and round 72's C2 U_TH");
+    if (!Array.isArray(lumTaus) || lumTaus.length !== 2) throw new Error("learnedUpscaleTemporalStudy: the rejection test is two taus (H93a, H93b)");
+    const t0 = Date.now(), K = lumTaus.length, sfx = lumKey(lumTaus);
+    const T = { bt: [], b1: [], noisy: [], floor: [], c2: [], L: lumTaus.map(() => []) }, still = { bt: [], b1: [], L: lumTaus.map(() => []) };
+    const hist = { moving: { bt: [], L: lumTaus.map(() => []), restarted: lumTaus.map(() => []) }, still: { bt: [], L: lumTaus.map(() => []), restarted: lumTaus.map(() => []) } }, fams = [];
+    let determinism = true;
+    splits.T1.seeds.forEach((sd, i) => {
+        const fam = familyOf(splits.T1, i), o = { harvest, W, sppIn, sppRef, ref2: true, lumTaus };
+        const s = cached(cache, temporalKey(fam, sd, o) + sfx, () => temporalExample(fam, sd, net, o)), motion = lightMotion(makeScene(fam, sd));
+        const e = cached(cache, movingKey(fam, sd, o) + "-lights" + sfx, () => temporalExample(fam, sd, net, { ...o, motion, refs: { ref: s.ref, ref2: s.ref2 } }));
+        fams.push(fam);
+        T.bt.push(gradeDisplay(e.bt, e)); T.b1.push(gradeDisplay(e.b1, e)); T.noisy.push(gradeDisplay(e.noisy, e)); T.floor.push(relMSE(toD(e.ref2), toD(e.ref)));
+        for (let k = 0; k < K; k++) { T.L[k].push(gradeDisplay(e.lum[k].bt, e)); still.L[k].push(gradeDisplay(s.lum[k].bt, s)); }
+        const ec = { ...e, x: e.lum[0].x }, y = temporalChain(Uc2, ec);
+        T.c2.push(gradeDisplay(y, e));
+        still.bt.push(gradeDisplay(s.bt, s)); still.b1.push(gradeDisplay(s.b1, s));
+        hist.moving.bt.push(meanHistory(e)); hist.still.bt.push(meanHistory(s));
+        for (let k = 0; k < K; k++) { hist.moving.L[k].push(e.lum[k].n); hist.moving.restarted[k].push(e.lum[k].restarted); hist.still.L[k].push(s.lum[k].n); hist.still.restarted[k].push(s.lum[k].restarted); }
+        if (i === 0) determinism = temporalChain(Uc2, ec).every((v, j) => Object.is(v, y[j]));
+        log(`sequence ${i + 1} of ${splits.T1.seeds.length} at ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    });
+    const c2meanD = mean(effects(T.L[0], T.c2));
+    const sets = { H1: { noisy: T.noisy, filter: T.bt, net: [T.L[0]], floor: T.floor }, H2: { noisy: T.noisy, filter: T.bt, net: [T.L[1]], floor: T.floor } };
+    const V = verdict({ sets, shuffled: null, c2Prior: { round, meanD: c2meanD, ok: c2meanD <= 0 }, determinism, seedsDistinct: new Set(splits.T1.seeds).size === splits.T1.seeds.length, test, c1Of: "candidate", c1Min });
+    // positive d: Bt_L lower than Bt
+    const paired = (b, l) => { const d = b.map((v, i) => v - l[i]); return { overBt: 1 - mean(l) / mean(b), meanD: mean(d), lLower: l.filter((v, i) => v < b[i]).length, pLLower: signFlipUpper(d), pBtLower: signFlipUpper(d.map((v) => -v)) }; };
+    const fam = (f) => { const k = fams.map((g, i) => (g === f ? i : -1)).filter((i) => i >= 0), at = (a) => k.map((i) => a[i]);
+        return { n: k.length, moving: { bt: mean(at(T.bt)), b1: mean(at(T.b1)), L: T.L.map((l) => 1 - mean(at(l)) / mean(at(T.bt))) }, still: { bt: mean(at(still.bt)), b1: mean(at(still.b1)), L: still.L.map((l) => 1 - mean(at(l)) / mean(at(still.bt))) } }; };
+    const stillCost = lumTaus.map((tau, k) => { const c = mean(still.L[k]) / mean(still.bt) - 1; return { tau, cost: c, qualifies: stillQualifies(c) }; });
+    return { verdict: V, tables: T, still, determinism, lumTaus: [...lumTaus], ms: Date.now() - t0,
+             secondary: { c2: effects(T.L[0], T.c2), families: fams,
+                          moving: lumTaus.map((tau, k) => ({ tau, ...paired(T.bt, T.L[k]) })), still: lumTaus.map((tau, k) => ({ tau, ...paired(still.bt, still.L[k]) })), stillCost,
+                          btOverB1: { moving: 1 - mean(T.bt) / mean(T.b1), still: 1 - mean(still.bt) / mean(still.b1) },
+                          history: { moving: { bt: mean(hist.moving.bt), L: hist.moving.L.map(mean), restarted: hist.moving.restarted.map(mean) }, still: { bt: mean(hist.still.bt), L: hist.still.L.map(mean), restarted: hist.still.restarted.map(mean) } },
+                          byFamily: Object.fromEntries([...new Set(fams)].map((f) => [f, fam(f)])) } };
+}
 
 /**
  * Round 77 (section 176): the 24 test scenes, each MOVING and STILL. The still example is runTemporalTest's; the moving one

@@ -10,7 +10,7 @@
 //               IDENTICAL or DIFFERS with the first differing row named. Timing fields (each entry's `ignore`) are taken out first, and each row is compared on the COMMITTED row's own fields (fields the code
 //               learned to record later are listed, not compared). Nothing is read: the verdict of the round is not recomputed.
 //   "fly"    -- fly a registered set for the first time into its committed folder, so the files come back to be committed unread and read once in the session that registered it. (None is registered yet:
-//               a new round adds its entry in the same commit that registers it.)
+//               a new round adds its entry in the same commit that registers it.) Round 93 is the first.
 //               2026-12-05 (Keith: "Can we enable the Brain Job Repo Report Runner to handle these reports?"): a fly entry is ONE part, a harvest command of FLY_COMMANDS (the denoiser and
 //               upscaler rounds' tools/denoiseStudy.mjs), given --cache <a folder the peer keeps between attempts, so a retried job resumes where it stopped>, and the files it PRODUCES
 //               (render/*.json). The runner copies each produced file flat to rig-out/<id>--<name> with its sha-256 in the report; a file not produced makes the study INCOMPLETE.
@@ -38,6 +38,13 @@ export const STUDIES = Object.freeze([
         what: "Rock nav Round C's DEV (space seeds 3501-3530 x 4 kinds, arms L and F: the field that follows the ship), flown again and compared row for row with brain/rig-results/rock-nav/devC-*of4.json",
         argv: (k, K, dir) => ["tools/ship/rockNavStudyCmd.mjs", "devC", "--part", `${k}/${K}`, "--dir", dir],
         committedDir: "brain/rig-results/rock-nav", files: partsOf("devC", 4), ignore: Object.freeze({ file: ["seconds"], row: [], probe: ["buildMs"] }),
+    }),
+    // 2026-12-05: the first fly entry -- round 93 (render/learned-denoiser-preregistration.md section 205), registered with the round
+    Object.freeze({
+        id: "denoise-r93-test", mode: "fly", parts: 1,
+        what: "Round 93's test (section 205): Bt_L, a luminance-change rejection in Bt's history at tau 0.10 and 0.25, against Bt on 48 new scenes with their lights moving and their still twins -- one CPU harvest, ~7 hours",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "93", "--cache", cache],
+        produces: Object.freeze(["render/denoise-results-upscale-lumreject-r93.json"]),
     }),
 ]);
 

@@ -135,6 +135,12 @@ row("13 THE RUNNER FLIES ONE: it caches outside the job's checkout (SWEK_STUDY_C
         /fs\.writeFileSync\(path\.join\(OUT, f\.to\), b\)/.test(src) && /sha256: crypto\.createHash\("sha256"\)\.update\(b\)\.digest\("hex"\)/.test(src) &&
         /: partsOk && results\.length === \(s\.produces \|\| \[\]\)\.length && results\.every\(\(r\) => r !== null\) \? "FLOWN" : "INCOMPLETE"/.test(src);
 });
+const LT93 = await import("../../render/learnedUpscaleTemporalStudy.mjs");
+row("14 ROUND 93's FLY ENTRY IS THE ROUND's OWN TEST: denoise-r93-test runs the upscale-temporal test harvest for round 93 with the runner's cache, produces exactly round 93's results file, and is a test the round's config marks test-only (it trains nothing)", () => {
+    const s = SJ.studyOf("denoise-r93-test"), R = LT93.temporalRound(93), a = s ? SJ.planFor(s, "d", "/c")[0].argv : [];
+    return !!s && s.mode === "fly" && SJ.flyProblems(s).length === 0 && J(a) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "93", "--cache", "/c"]) &&
+        J(s.produces) === J([R.results]) && R.round === 93 && R.testOnly === true && Object.isFrozen(s.produces);
+});
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;
 console.log(`[studyJobs-selfcheck] ${red ? red + " of " + rows.length + " checks FAIL" : "all " + rows.length + " checks pass"}`);
