@@ -3516,6 +3516,27 @@ export const NEXT_ROUNDS = [
         why: "Two rounds say the hand rule is hard to beat; only worth doing if the learning question still matters.",
     },
     {
+        id: "fly-gain-set-off-mixed",
+        blocker: "OPEN",
+        what: "From the other chat's fly rounds (branch claude/tier-2-keys-patch-4lwhzk, to be merged at publish): the set-off round (brain/FLY_GAIN_SET_OFF_WIP.md section 7: S1 AFTER less CORR CANNOT BE TOLD, S2 AFTER less OWN BETTER on both sets) drew its lives as arithmetic runs, which the mixed-lives round (brain/FLY_LIFE_SEEDS_MIXED_WIP.md) found lumpy in the compass scene (253 of 400 blocks of 150). Its verdict has not been re-read on mixed lives.",
+        how: "Register first: the set-off round's flies, ways and questions word for word, on two fresh sets drawn with brain/rl/mixedLives.mjs (fresh bases, 1,200 lives each); S1 and S2 read as before; say beside them whether each verdict held from the arithmetic sets.",
+        why: "Every gain round since the mixed-lives finding stands on arithmetic lives; the set-off verdict is the one the later rounds build on.",
+    },
+    {
+        id: "fly-escape-sides-receptive-fields",
+        blocker: "OPEN",
+        what: "From the other chat's escape rounds: round 15 (brain/FLY_ESCAPE_SIDES_WIP.md) gave each real cell only its own side's view, and the fly escaped slightly better, but it 'says nothing of receptive fields within a side'. A position within a side was left out because it rests on the unverified 5 degrees a lattice column. NOTE: on this branch the lattice is calibrated in part (brain/FLY_RETINOTOPY_RF_WIP.md Parts 46-50: every right and left LC4 and LPLC2 cell has an azimuth and elevation in brain/flyLatticeCalibration48Run.json, IN PART on the left's DRA), so a within-side round can use measured positions instead of 5 degrees a column.",
+        how: "Register first: round 15's arms with ONE change, each LC4 and LPLC2 cell seeing only its own receptive field (centred at its Part 48 azimuth and elevation, one stated width, not fitted), against round 15's SIDES arm on fresh draws; say plainly which side's calibration is IN PART.",
+        why: "Sides helped and no one knows why; receptive fields are the next fact of the eye the data holds.",
+    },
+    {
+        id: "fly-gain-short-tally-all-lives",
+        blocker: "OPEN",
+        what: "From the other chat's fly rounds: the short-tally round (brain/FLY_GAIN_SHORT_TALLY_WIP.md section 7, length or direction?) read the first 600 lives of each set: on the poorly homed half both LEN and DIR CANNOT BE TOLD (each told on one set, not the other), the share moving from about 40/60 (J1) to 10/90 (J2); the two parts add to BEFORE within 0.005 on all four halves.",
+        how: "Register first: the same LEN and DIR ways, questions and alpha, read on ALL 1,200 lives of each set (the set-off round's 600 not yet flown both ways, plus the 600 read), or on two fresh mixed-lives sets of 1,200; report whether the share settles.",
+        why: "Which part of the correction carries the poorly homed lives' gain is still unsaid; twice the lives may tell it.",
+    },
+    {
         id: "stations-learner-blow",
         blocker: "OPEN",
         what: "Rounds 18 and 24 (brain/SUB_STATIONS_WIP.md sections 39 and 53) put the learned courier captain level with COND from opposite sides (spending boats; keeping them). The held blow (rounds 16 and 19) keeps boats but, held for good, costs half the goals.",
