@@ -836,7 +836,10 @@ const HARD_MATE_STATION = "ahead";
 // (2026-12-05) AND, AT 150 M OFF, NEARER AHEAD: tools/ship/takeSubShipMateShort.mjs credited 200 m ahead over 250 m (+0.052, z 2.31; no sub at -2 or less);
 // tools/ship/takeSubShipMateCloser.mjs, flown alongside, did not credit 100 m off over 150 m (z 1.59). Each was flown at 150 m off and 250 m ahead respectively;
 // 200 m ahead with 100 m off together was not flown.
-const HARD_MATE_AT = Object.freeze([200, 150]);
+// (2026-12-05) AND A LITTLE CLOSER IN: at 200 m ahead, tools/ship/takeSubShipMateTight.mjs led at 100 m off (z 2.59) but the trained sub vetoed it (-2.59);
+// tools/ship/takeSubShipMateMid.mjs then credited 125 m off over 150 m (+0.042, z 2.15; the trained sub -0.28). tools/ship/takeSubShipMateShorter.mjs did not
+// credit 150 m ahead (z -0.50).
+const HARD_MATE_AT = Object.freeze([200, 125]);
 /** (2026-12-05) THE HARD MATE'S STATION, SAID AT THE START: where the hard ship's mate keeps station now, and when a registered study last moved it (the newest
  *  "the hedgehog ship's mate now keeps station" line in brain/subShipChanges.json). Pure on HARD_MATE_AT and CHANGES. */
 function hardMateLine() { const last = CHANGES.filter((c) => /the hedgehog ship's mate now keeps station/.test(c.text)).at(-1);

@@ -19,6 +19,8 @@ export function creditedIn(reading, fight) { return fight ? !!(reading && readin
 /** Whether one GAME_CHANGE entry is shown (2026-12-03): its fight credited and, with `over` (a rival fight of the same study, whose change would replace it), the
  *  rival not credited or leading by less. Pure. */
 export function shownIn(reading, gc) { return creditedIn(reading, gc.fight) && !(gc.over && creditedIn(reading, gc.over) && reading[gc.over].pooled.mean >= reading[gc.fight].pooled.mean); }
+/** The order of two changes: by date, then by when each study was read, then by name. Pure. */
+export function changeOrder(a, b) { return a.date.localeCompare(b.date) || (a.read || "").localeCompare(b.read || "") || a.study.localeCompare(b.study); }
 /** The changes: every study in `here` with a GAME_CHANGE whose reading credits it. */
 export async function build(here = HERE) {
     const out = [];
@@ -26,9 +28,10 @@ export async function build(here = HERE) {
         const mod = await import(pathToFileURL(path.join(here, f)).href), gc = mod.GAME_CHANGE; if (!gc) continue;
         const rp = path.join(here, f.replace(/\.mjs$/, ".reading.json")); if (!fs.existsSync(rp)) continue;
         const reading = JSON.parse(fs.readFileSync(rp, "utf8"));   // GAME_CHANGE may be a list (2026-12-03): one entry a fight, at most one shown where they rival
-        for (const g of Array.isArray(gc) ? gc : [gc]) if (shownIn(reading, g)) out.push({ date: g.date, text: g.text, study: `tools/ship/${f}` });
+        for (const g of Array.isArray(gc) ? gc : [gc]) if (shownIn(reading, g)) out.push({ date: g.date, text: g.text, study: `tools/ship/${f}`, read: String(reading.when || "") });
     }
-    return out.sort((a, b) => a.date.localeCompare(b.date) || a.study.localeCompare(b.study));
+    // (2026-12-05) two changes on one date in the order their studies were READ (the reading's `when`), so the later one is the newest -- not by file name
+    return out.sort(changeOrder).map(({ read, ...c }) => c);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const list = await build(); fs.writeFileSync(OUT, JSON.stringify(list, null, 1) + "\n");

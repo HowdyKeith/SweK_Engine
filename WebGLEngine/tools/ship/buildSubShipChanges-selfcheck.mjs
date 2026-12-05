@@ -21,6 +21,10 @@ ok("!! CREDITED IN ITS FIGHT, OR THE STUDY'S OWN CREDIT WITH NO FIGHT NAMED; NOT
     ok("!! RIVAL CHANGES: one credited, that one shown; both credited, only the larger lead's; neither, none; with no rival, credit alone decides",
         shown(R(true, 0.2, false, 0.5)) === "true,false" && shown(R(false, 0.2, true, 0.1)) === "false,true" && shown(R(true, 0.3, true, 0.2)) === "true,false" && shown(R(true, 0.1, true, 0.4)) === "false,true" && shown(R(false, 0, false, 0)) === "false,false" && B.shownIn(R(true, 0.1, true, 0.4), { fight: "A" }), JSON.stringify([shown(R(true, 0.3, true, 0.2)), shown(R(true, 0.1, true, 0.4))]));
 }
+{   // (2026-12-05) two changes on one date: the one read later comes after, whatever the names
+    const x = [{ date: "2026-12-05", read: "2026-12-05T07:00:00Z", study: "tools/ship/takeSubShipMateMid.mjs" }, { date: "2026-12-05", read: "2026-12-05T05:00:00Z", study: "tools/ship/takeSubShipMateShort.mjs" }, { date: "2026-12-04", read: "2026-12-05T08:00:00Z", study: "tools/ship/takeSubShipMateClose.mjs" }];
+    ok("!! ONE DATE, THE ORDER THEY WERE READ: by date first, then by the reading's time, then by name", [...x].sort(B.changeOrder).map((c) => c.study.slice(26, -4)).join() === "Close,Short,Mid", [...x].sort(B.changeOrder).map((c) => c.study).join());
+}
 console.log("2. THE FILE");
 {
     const built = await B.build(), file = JSON.parse(fs.readFileSync(B.OUT, "utf8"));
@@ -31,3 +35,5 @@ console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 
 // SABOTAGE LOG (2026-12-02): 2 mutants, both RED -- the fight ignored; not in date order.
+// SABOTAGE LOG (2026-12-05, two changes on one date): 3 mutants, all RED -- the reading's time ignored (the one-date row, and the file row: the file was built
+//   in read order); the reading's time left in the file (the file row); read order reversed (both rows).

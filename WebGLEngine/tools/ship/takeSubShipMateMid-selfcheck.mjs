@@ -33,8 +33,9 @@ console.log("2. THE FIGHT");
     ok("!! A PAIR IS THE SAME SEED AND SUB AT EACH STATION, the value +1 the sub sunk, -1 the lead lost (2317, the trained sub: 125 m off -1, 150 m off +1)",
         r.trial === -1 && r.trialLost === 1 && r.trialSunk === 0 && r.now === 1 && r.nowSunk === 1 && r.nowLost === 0, JSON.stringify(r));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
-    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT, now [200, 150] -- the station the hard game gives its mate; credited, it becomes [200, 125]",
-        /const HARD_MATE_AT = Object\.freeze\(\[200, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
+    // (2026-12-05, read: CREDITED) the page took it: HARD_MATE_AT [200, 125]
+    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT -- the station the hard game gives its mate; credited, 200 m ahead and 125 m off: [200, 125]",
+        /const HARD_MATE_AT = Object\.freeze\(\[200, 125\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
         && S.GAME_CHANGE.fight === null && /200 m ahead and 125 m off/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");
@@ -51,3 +52,5 @@ done();
 //   (the set-up and pair rows); NOW the short study's old 250 m-ahead station (the set-up, same-fight and pair rows); seeds on the short study's range, 127 seeds
 //   (the seeds row); the rule at z 1.5, no sub veto (the rule row); trial less now reversed, the sunk counts swapped (the arithmetic row); the fight blind to the
 //   station, the pair's stations swapped (the pair row); the once-guard gone (the once row); the game change's text without the new station (the decides row).
+// SABOTAGE LOG (2026-12-05, read and credited -- the decides row now holds the page to it): 2 mutants in sub-vs-ship3d.html, both RED -- HARD_MATE_AT back at
+//   [200, 150]; the hard game giving its mate [200, 150] instead of HARD_MATE_AT.

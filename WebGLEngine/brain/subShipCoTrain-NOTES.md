@@ -333,3 +333,7 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
     salvo thrown 200 m ahead cannot bear and the charges do not finish it. The co-trained sub learned to close; a mate 100 m off lets the pair end up over it.
   - What it suggests (not tested): a mate that opens out to 150 m off when the sub is inside, say, 300 m of the lead, and closes to 100 m off otherwise -- the
     closer station's gain against four subs without the close-quarters draw against the fifth. That would be a helm change, flown as its own study.
+  THE HARD MATE'S STATION, 125 M AGAINST 150 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateMid.mjs, five subs, seeds 2321001-2321128, registered
+  with the analysis above in hand but before it was finished): CREDITED -- +0.042, z 2.15 (the screen raider 2.14, the co3 sub 1.78; the trained sub -0.28, the
+  wary sub -0.15); sunk 478 against 451 of 640. The forecast said level (z 0.16). The hard ship's mate now keeps station 200 m ahead and 125 m off: most of
+  100 m off's gain against the four, without the trained sub's close-quarters draws.

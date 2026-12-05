@@ -16,13 +16,13 @@
  },
  {
   "date": "2026-12-01",
-  "text": "Normal, as the ship: you now meet the attacker, which is sunk less than the knuckling sub.",
-  "study": "tools/ship/takeSubShipAttacker.mjs"
+  "text": "Hard, as the sub: the hedgehog ship now comes with a mate.",
+  "study": "tools/ship/takeSubShipPair.mjs"
  },
  {
   "date": "2026-12-01",
-  "text": "Hard, as the sub: the hedgehog ship now comes with a mate.",
-  "study": "tools/ship/takeSubShipPair.mjs"
+  "text": "Normal, as the ship: you now meet the attacker, which is sunk less than the knuckling sub.",
+  "study": "tools/ship/takeSubShipAttacker.mjs"
  },
  {
   "date": "2026-12-02",
@@ -31,13 +31,13 @@
  },
  {
   "date": "2026-12-03",
-  "text": "A screened convoy with no sub picked: the hedgehog-screen sub raids it now -- trained against the hedgehog screen, it did better than the attacker on 64 seeds.",
-  "study": "tools/ship/takeSubShipHhSub2.mjs"
+  "text": "Hard, as the sub: the hedgehog ship's mate now sails ahead.",
+  "study": "tools/ship/takeSubShipMateStation.mjs"
  },
  {
   "date": "2026-12-03",
-  "text": "Hard, as the sub: the hedgehog ship's mate now sails ahead.",
-  "study": "tools/ship/takeSubShipMateStation.mjs"
+  "text": "A screened convoy with no sub picked: the hedgehog-screen sub raids it now -- trained against the hedgehog screen, it did better than the attacker on 64 seeds.",
+  "study": "tools/ship/takeSubShipHhSub2.mjs"
  },
  {
   "date": "2026-12-03",
@@ -53,5 +53,10 @@
   "date": "2026-12-05",
   "text": "Hard, as the sub: the hedgehog ship's mate now keeps station 200 m ahead and 150 m off, not 250 m ahead -- nearer ahead did better.",
   "study": "tools/ship/takeSubShipMateShort.mjs"
+ },
+ {
+  "date": "2026-12-05",
+  "text": "Hard, as the sub: the hedgehog ship's mate now keeps station 200 m ahead and 125 m off, not 150 m off -- a little closer in did better.",
+  "study": "tools/ship/takeSubShipMateMid.mjs"
  }
 ]

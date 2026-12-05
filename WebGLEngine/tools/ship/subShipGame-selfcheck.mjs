@@ -159,8 +159,8 @@ await section(async () => {
     const hp = await Hd.pg.evaluate(() => { const h = window.__subShip, m = (sc) => (sc.escorts || []).map((e) => [e.helm, e.cls, !!(e.opts && e.opts.kgun), e.station[0], Math.abs(e.station[1])]); const out = { hard: m(h.run.sc), meshes: h.escortMeshes.length, numbers: !!h.state.helmNumbers };
         h.pick({ diff: "normal", helm: "hedgehog" }); out.normal = m(h.run.sc); h.pick({ diff: "hard", helm: "hedgehog", escort: "screen" }); out.screen = m(h.run.sc).length; return out; });
     await Hd.pg.close();
-    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 200 m AHEAD and 150 m off -- tools/ship/takeSubShipMateStation.mjs, then takeSubShipMateClose.mjs and takeSubShipMateShort.mjs -- drawn); normal has none; an escort named keeps its own",
-        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,200,150]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
+    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 200 m AHEAD and 125 m off -- tools/ship/takeSubShipMateStation.mjs, then takeSubShipMateClose.mjs, takeSubShipMateShort.mjs and takeSubShipMateMid.mjs -- drawn); normal has none; an escort named keeps its own",
+        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,200,125]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
     // the loss event's `by` is the ship whose weapon it was: node's duel, a charge by the lead alone, and the mate's in a pair
     const TA2 = await import("../../brain/subTactics.mjs"), HM2 = await import("../../brain/shipHelm.mjs");
     const one = D.duel({ tactics: TA2.makeTactician(), pilot: AS.pilot() }, D.scenario(1, { cls: "corvette", helm: "hunter" })), l1 = one.events.find((e) => e.type === "loss" && e.who === "sub");
@@ -1009,8 +1009,8 @@ await section(async () => {
     await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); });
     await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`); const runUrl = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return h.replayUrl; });
     await open(base + "?watch=1#" + runUrl.split("#")[1]); const inReplay = await pg.evaluate(() => !!document.getElementById("hardMate"));
-    ok("!! THE HARD MATE'S STATION AT THE START: hard as the sub against the hedgehog, the opening box says \"the hard ship's mate keeps station 200 m ahead and 150 m off (moved 2026-12-05 by a registered study)\" -- the station the mate is given; not on normal, with an escort named, or in a replay",
-        hard.text === "the hard ship's mate keeps station 200 m ahead and 150 m off (moved 2026-12-05 by a registered study)" && hard.inKeys && hard.station === "200,150" && hard.line === hard.text
+    ok("!! THE HARD MATE'S STATION AT THE START: hard as the sub against the hedgehog, the opening box says \"the hard ship's mate keeps station 200 m ahead and 125 m off (moved 2026-12-05 by a registered study)\" -- the station the mate is given; not on normal, with an escort named, or in a replay",
+        hard.text === "the hard ship's mate keeps station 200 m ahead and 125 m off (moved 2026-12-05 by a registered study)" && hard.inKeys && hard.station === "200,125" && hard.line === hard.text
         && normal.text === null && screen.text === null && !inReplay && errs.length === 0, JSON.stringify({ hard, normal: normal.text, screen: screen.text, inReplay }));
     // ONLY THE FRIENDS WHO BEAT YOU LAST TIME: a box above the list keeps to the friends whose run won the latest race (still in order of your record), kept for the
     // next open; none of them, it says so; unticked, all again

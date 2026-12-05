@@ -33,8 +33,8 @@ console.log("2. THE FIGHT");
         r.trial === 1 && r.trialSunk === 1 && r.trialLost === 0 && r.now === -1 && r.nowLost === 1 && r.nowSunk === 0, JSON.stringify(r));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
     // (2026-12-05, read: NOT CREDITED) the page keeps 150 m off -- HARD_MATE_AT [., 150] (its distance ahead from tools/ship/takeSubShipMateShort.mjs, credited)
-    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT -- the station the hard game gives its mate; not credited, it stays 150 m off, not 100 m",
-        /const HARD_MATE_AT = Object\.freeze\(\[\d+, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
+    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT -- the station the hard game gives its mate; not credited, it is not 100 m off (125 m since, from tools/ship/takeSubShipMateMid.mjs)",
+        /const HARD_MATE_AT = Object\.freeze\(\[\d+, (?!100\])\d+\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
         && S.GAME_CHANGE.fight === null && /100 m off/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");
