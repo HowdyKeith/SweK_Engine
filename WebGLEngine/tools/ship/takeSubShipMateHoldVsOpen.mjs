@@ -17,6 +17,9 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED -- holding less opening out +0.000, z 0.00 (the hider 0.81, the co3 sub -0.57, the
 //   trained sub 0.00, the screen raider -1.00, the wary sub 0.00). Level.
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateHoldVsOpen-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateHoldVsOpen.reading.json): NOT CREDITED. Holding open less opening out -0.025, z -2.04 (the hider -1.47, the co3 sub -0.24, the
+//   trained sub -1.64, the screen raider -1.00, the wary sub -0.77); the sub sunk 474 holding open against 490 opening out, the lead lost 1 against 1, of 640. The
+//   hold TRAILS the open-out mate, though no sub reached -2 alone. Nothing in the game changes either way.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

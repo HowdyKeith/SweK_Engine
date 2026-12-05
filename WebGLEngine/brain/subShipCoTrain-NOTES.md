@@ -356,3 +356,9 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   - Read together (each on its own seeds, so a hint, not a finding): a plain 100 m off trails 125 m off (z -1.11), while both mates that open out from 100 m off
     lead it (z 1.69, 1.72) -- though the open-out mate's opening changed only 2 of 160 forecast games. Three readings, none credited; 125 m off stays. The next
     step, if any, is the hold flown again on new seeds, or the hold against the open-out mate, not another station.
+  THE HOLDING MATE FLOWN AGAIN (2026-12-05; tools/ship/takeSubShipMateHoldAgain.mjs, seeds 2371001-2371128): NOT CREDITED -- -0.017, z -0.96 (no sub above 0;
+  the trained sub -1.00); sunk 477 against 488, the lead lost 2 against 2. The first reading's z 1.72 did not hold up on new seeds.
+  THE HOLDING MATE AGAINST THE OPEN-OUT MATE (2026-12-05; tools/ship/takeSubShipMateHoldVsOpen.mjs, seeds 2381001-2381128, flown with the one above): NOT
+  CREDITED -- -0.025, z -2.04 (the hider -1.47, the trained sub -1.64); sunk 474 against 490. Holding adds nothing; if anything it costs.
+  - Five readings of the hard mate's station since the open-out study, none credited, the one lead not repeated. 125 m off stays, and the station question
+    looks spent: the hold and the opening are kept in brain/shipHelm.mjs as options, used by no game.

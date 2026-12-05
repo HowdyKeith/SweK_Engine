@@ -16,6 +16,9 @@
 // FORECAST, for the record: the hold study's own reading, +0.033, z 1.72 on 640 pairs (the hider 0.97, the co3 sub 1.24, the trained sub 0.21, the screen raider
 //   -0.45, the wary sub 1.09) -- NOT CREDITED if it comes again as it came; on the exploration seeds 2301-2332, +0.006, z 0.15.
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateHoldAgain-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateHoldAgain.reading.json): NOT CREDITED. Holding open less a fixed 125 m off -0.017, z -0.96 (the hider 0.00, the co3 sub -0.48, the
+//   trained sub -1.00, the screen raider -0.82, the wary sub -0.34); the sub sunk 477 holding open against 488 at 125 m off, the lead lost 2 against 2, of 640. The
+//   first reading's lead (z 1.72) did not come again. sub-vs-ship3d.html: the hard ship's mate stays at HARD_MATE_AT [200, 125], no hold.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
