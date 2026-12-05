@@ -348,3 +348,11 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
     (-2.59 against 150 m off) is gone against 125 m off (-0.36). Flying 100 m off plain against 125 m off would say whether the opening is doing anything.
   - Found in building it: the scenario put the station on the sub's side (abeam negated) but not the open station, so the mate would have opened across the
     lead's bow. brain/subShipDuel.mjs now puts both on the same side (held in brain/subShipDuel-selfcheck.mjs). Fixed before the study was registered.
+  A PLAIN 100 M OFF AGAINST 125 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateHundred.mjs, five subs, seeds 2351001-2351128): NOT CREDITED -- -0.020,
+  z -1.11 (the hider -1.26; the trained sub 0.20); sunk 467 against 481, the lead lost 3 against 4. Asked because the open-out mate's opening seldom acted.
+  THE MATE THAT HOLDS THE OPEN STATION EVEN WHILE IT HUNTS (2026-12-05; tools/ship/takeSubShipMateHold.mjs, seeds 2361001-2361128, flown with the plain study;
+  brain/shipHelm.mjs openWhen.hold): 100 m off, and 150 m off whatever it hears while the boat is within 300 m of the lead, still firing when the datum lies right.
+  NOT CREDITED -- +0.033, z 1.72 (the co3 sub 1.24, the wary sub 1.09; the screen raider -0.45, no sub near the veto); sunk 505 against 483, the lead lost 3 against 2.
+  - Read together (each on its own seeds, so a hint, not a finding): a plain 100 m off trails 125 m off (z -1.11), while both mates that open out from 100 m off
+    lead it (z 1.69, 1.72) -- though the open-out mate's opening changed only 2 of 160 forecast games. Three readings, none credited; 125 m off stays. The next
+    step, if any, is the hold flown again on new seeds, or the hold against the open-out mate, not another station.

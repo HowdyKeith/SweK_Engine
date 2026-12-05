@@ -21,6 +21,9 @@
 //   trained sub 1.00, the screen raider -1.00, the wary sub -1.16). Level. THE HOLD ACTS: against a plain 100 m off it changed 65 of the 160 forecast games and 18
 //   outcomes (10 each way, nearly) -- unlike the open-out mate's 2 and none.
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateHold-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateHold.reading.json): NOT CREDITED. Holding open less a fixed 125 m off +0.033, z 1.72 (the hider 0.97, the co3 sub 1.24, the trained
+//   sub 0.21, the screen raider -0.45, the wary sub 1.09); the sub sunk 505 holding open against 483 at 125 m off, the lead lost 3 against 2, of 640. Leaning the ships'
+//   way, no sub near the veto, short of z 2 -- as the open-out mate was. sub-vs-ship3d.html: the hard ship's mate stays at HARD_MATE_AT [200, 125], no hold.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

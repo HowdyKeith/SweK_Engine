@@ -17,6 +17,9 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED -- 100 m off less 125 m off +0.006, z 0.15 (the hider -0.53, the co3 sub 1.16, the trained
 //   sub 1.00, the screen raider 0.00, the wary sub -1.28). Level -- the open-out study's forecast to the game, as its opening seldom acted.
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateHundred-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateHundred.reading.json): NOT CREDITED. 100 m off less 125 m off -0.020, z -1.11 (the hider -1.26, the co3 sub -0.33, the trained sub 0.20,
+//   the screen raider 0.00, the wary sub -0.82); the sub sunk 467 at 100 m off against 481 at 125 m off, the lead lost 3 against 4, of 640. A plain 100 m off trails
+//   125 m off a little, where the open-out mate (its own seeds) led it, z 1.69. sub-vs-ship3d.html: the hard ship's mate stays at HARD_MATE_AT [200, 125].
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
