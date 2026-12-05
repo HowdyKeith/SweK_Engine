@@ -313,3 +313,10 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   closer study): CREDITED -- short less 250 m +0.052, z 2.31 (the screen raider 2.15; no sub below 0.67); sunk 489 against 457 of 640. The hard ship's mate now
   keeps station 200 m ahead and 150 m off. Last round 150 m ahead lost at 250 m off; at 150 m off, 200 m ahead wins -- the stations interact, so each step is flown
   from the station the game has now.
+  THE HARD MATE'S STATION, 100 M AGAINST 150 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateTight.mjs, five subs, seeds 2291001-2291128): NOT
+  CREDITED, BY THE VETO -- tight less now +0.053, pooled z 2.59, but the trained sub -2.59 (the hider and the co3 sub 1.78, the wary sub 2.25); sunk 494 against 461
+  of 640. The forecast said level (z 0.29 on 32 a sub). Closer in helps against four subs and hurts against the trained one: a station that suits most subs is not
+  taken while one sub is clearly worse off.
+  THE HARD MATE'S STATION, 150 M AGAINST 200 M AHEAD, 150 M OFF (2026-12-05; tools/ship/takeSubShipMateShorter.mjs, seeds 2311001-2311128, flown with the tight
+  study): NOT CREDITED -- -0.011, z -0.50, every sub within 0.7 of level; sunk 435 against 443. The forecast's z -3.13 on 32 a sub was not borne out. 200 m ahead
+  and 150 m off stays the hard ship's mate's station.
