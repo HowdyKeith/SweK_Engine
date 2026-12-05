@@ -99,6 +99,7 @@ const TOOLS = {
     takeSubShipMateShort: () => import("./takeSubShipMateShort.mjs"),   // 2026-12-05: the hard ship's mate 200 m ahead against 250 m ahead, at 150 m off
     takeSubShipMateTight: () => import("./takeSubShipMateTight.mjs"),   // 2026-12-05: the hard ship's mate 100 m off against 150 m off, at 200 m ahead
     takeSubShipMateShorter: () => import("./takeSubShipMateShorter.mjs"),   // 2026-12-05: the hard ship's mate 150 m ahead against 200 m ahead, at 150 m off
+    takeSubShipMateMid: () => import("./takeSubShipMateMid.mjs"),   // 2026-12-05: the hard ship's mate 125 m off against 150 m off, at 200 m ahead
     takeSubShipPairStation: () => import("./takeSubShipPairStation.mjs"),   // 2026-12-03: where your mate starts in the pair mission -- abeam or ahead, each against astern
     takeSubShipRound6Ship: () => import("./takeSubShipRound6Ship.mjs"),   // 2026-12-02: the sixth co-training's last ship against the hard ship
     takeSubShipScreenRaid: () => import("./takeSubShipScreenRaid.mjs"),   // 2026-12-02: the attacker against the screen raider, against a two-corvette screen
