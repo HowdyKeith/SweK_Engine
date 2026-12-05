@@ -4405,3 +4405,33 @@ Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model rou
 **What it would not say.** That PVLP011 is `V_i1` (a fit of peak times cannot); PVLP011's strength (its budget is borrowed from `V_i1`); anything about LC17's drive or the left side. Nothing in the default model changes.
 
 **The code, after this is committed.** `lplc2Population.gfWithPvlp011` and `pvlpGain110` (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pvlp011 [--write | --read]` writes `brain/lplc2PopulationGfPvlp011.json` once, committed unread, then read once.
+
+## Part 111. PVLP011 IN PLACE OF `V_i1`, RESULT OF PART 110 (2026-12-05; `brain/lplc2PopulationGfPvlp011.json`, run once, committed unread at `ad4e768bd`, then read ONCE): **AS THE FLY**, **CLOSER**, and by the rule **PVLP011 DOES V_i1'S JOB AS WELL OR BETTER** (3.8 ms against 4.3) -- but **WITH NO INHIBITION AT ALL THE FIT IS BETTER STILL (2.8 ms)**, so the job it does is not one the peak times need
+
+**The check before writing held:** Part 102's grid at (50, 11) is Part 97's (sigmoid, s_v, scale, delay), and the base's four peaks equal Part 97's committed ones exactly.
+
+**The gain, by the budget principle:** the largest -W_i1 V_i1 of the r/v 40 ms run is 1.067 mV; D = 0.736 in the term's units at L_pk 1.700; **DIV's b = 0.449**; SUB's a = 0.433 (W_LPLC2 x 0.567).
+
+| r/v | DIV | BASE (Part 97) | SUB | NONE | V_i1's shift (BASE - NONE) | Ache's model | THE FLY | margin |
+|---|---|---|---|---|---|---|---|---|
+| 10 ms | -0.3 | -1.3 | -0.3 | -1.3 | 0.0 | -2.3 | -2.0 | 6.0 |
+| 20 ms | -19.6 | -22.6 | -20.6 | -22.6 | 0.0 | -29.6 | -17.8 | 6.0 |
+| 40 ms | -63.2 | -70.2 | -66.2 | -67.2 | -3.0 | -81.2 | -64.1 | 13.8 |
+| 80 ms | -152.4 | -168.4 | -160.4 | -160.4 | -8.0 | -183.4 | -163.0 | 33.6 |
+
+(ms before contact.) **Mean |error| against the fly: DIV 3.8, BASE 4.3, SUB 2.3, NONE 2.8, Ache's model 12.4.** All four forms are AS THE FLY, and all four bring the fastest loom within its margin.
+
+**THE READINGS, BY THE RULES FIXED FIRST:**
+1. **AS THE FLY** (every r/v within its margin).
+2. **CLOSER TO THE FLY THAN ACHE'S MODEL** (3.8 against 12.4).
+3. **PVLP011 DOES V_i1'S JOB AS WELL OR BETTER** (3.8 against the base's 4.3).
+
+**Expectations against the printed numbers:** reading 3 "IT DOES NOT" (60) -- **missed**. Reading 1 AS THE FLY (50) -- hit. Reading 2 CLOSER (70) -- hit. "V_i1 moves the peaks by less than 3 ms at every r/v" (60) -- **missed**: it moves r/v 40 by 3.0 ms and r/v 80 by 8.0 ms, both EARLIER.
+
+**What it says, plainly:**
+- **Reading 3 passes on a weak bar.** On this coupling `V_i1` makes the fit WORSE: taking it out with nothing in its place (NONE) brings the mean error from 4.3 to 2.8 ms, because `V_i1` pulls the slow looms' peaks early (by 8 ms at r/v 80), away from the fly. So "as well as `V_i1`" is not hard to meet, and DIV (3.8) is worse than doing nothing.
+- **The best of the four is the plainest:** SUB, which is exactly a smaller LPLC2 weight (x 0.567), at 2.3 ms. A divisive PVLP011 is not needed to fit the peak times; a smaller excitatory weight does it better, with no new mechanism.
+- **What DIV does that SUB does not:** dividing flattens the population's term at its top, so DIV moves the slow looms' peaks later than SUB does by less (r/v 80: -152.4 against -160.4), past the fly. A saturating inhibition is the wrong shape for these four peak times.
+- **So the peak times cannot tell PVLP011 apart from a weight.** They do not ask for a size-tuned inhibition at all once the population carries the size term: the population's own recruitment already gives the slow looms' timing. Whether PVLP011 matters must be asked of something else -- the GF's response AMPLITUDE across sizes (`V_i1` was fitted to the tonic hyperpolarisation of a large disc, not to peak times), or LC17's share of its drive.
+
+**What it does not say.** That PVLP011 is or is not `V_i1`; PVLP011's real strength (its budget was borrowed). The default model is unchanged.
