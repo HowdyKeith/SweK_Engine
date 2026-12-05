@@ -5,7 +5,9 @@
  "cores": 12,
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
- "doing": null,
- "since": "2026-12-05T05:47:28.523Z",
- "seen": "2026-12-05T05:47:28.523Z"
+ "doing": {
+  "job": "r93-test"
+ },
+ "since": "2026-12-05T05:48:08.294Z",
+ "seen": "2026-12-05T05:48:08.294Z"
 }
