@@ -1,0 +1,16 @@
+{
+ "id": "r93-test",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 30955.06,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r93-test--denoise-results-upscale-lumreject-r93.json",
+  "rig-out/denoise-r93-test-part1.log",
+  "rig-out/denoise-r93-test-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-05T14:23:42.323Z",
+ "note": ""
+}

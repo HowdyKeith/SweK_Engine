@@ -1,0 +1,5 @@
+[study] denoise-r93-test (fly, 1 parts, 1 at once): Round 93's test (section 205): Bt_L, a luminance-change rejection in Bt's history at tau 0.10 and 0.25, against Bt on 48 new scenes with their lights moving and their still twins -- one CPU harvest, ~7 hours
+[study] denoise-r93-test part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 93 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r93-test
+[study] denoise-r93-test part 1/1 exit 0 in 30930.8 s
+[study] render/denoise-results-upscale-lumreject-r93.json: produced, 21726 bytes, returned as rig-out/denoise-r93-test--denoise-results-upscale-lumreject-r93.json
+[study] denoise-r93-test: FLOWN (30931 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r93-test-report.json
