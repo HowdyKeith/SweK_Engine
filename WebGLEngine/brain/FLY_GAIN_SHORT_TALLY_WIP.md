@@ -58,3 +58,44 @@ helps where it does. Of these flies in this scene; nothing here is of the animal
 escape round 20's run frees them. `node tools/ship/takeFlyGainShortTally.mjs run [--jobs N]` writes
 `brain/flyGainShortTallyRound.jsonl`, which is committed byte for byte before `... read`. The verdict will be section 7,
 "The result".
+
+## 7. The result (the results file committed unread at c9b239ae6, sha256 683e6e23...; then read once)
+97 records: 48 flies on two sets and the recheck. The run took 88.2 minutes on four cores. **The checks hold**: the
+set-off round's file as committed; every fly with its committed weights and a home for every life both ways. The tie lives
+remade as OWN and as BEFORE fly the set-off round's committed homes to the bit, and HOMEP draw 1 is the same twice.
+
+* **Q1, the LOW half, LEN less OWN: CANNOT BE TOLD.** J1 +0.0177 (t 3.91, 99% [+0.006, +0.030]) BETTER; J2 +0.0065 (t
+  1.29, 99% [-0.007, +0.020]) CANNOT.
+* **Q2, the LOW half, DIR less OWN: CANNOT BE TOLD.** J1 +0.0271 (t 2.40, p 0.017, 99% [-0.001, +0.057]) CANNOT; J2 +0.0615
+  (t 4.95, 99% [+0.030, +0.094]) BETTER.
+
+Each is told on one set and not on the other, so neither word is given. **The scratch's clean split did not hold.**
+
+Described, gain over OWN (the first 600 lives of each set; OWN's and BEFORE's homes the set-off round's committed ones):
+
+| set, half      | BEFORE  | LEN     | DIR     | LEN + DIR |
+|----------------|---------|---------|---------|-----------|
+| J1 LOW (301)   | +0.0421 | +0.0177 | +0.0271 | +0.0448   |
+| J1 HIGH (299)  | -0.0946 | -0.0183 | -0.0808 | -0.0991   |
+| J2 LOW (306)   | +0.0644 | +0.0065 | +0.0615 | +0.0680   |
+| J2 HIGH (294)  | -0.0826 | -0.0162 | -0.0698 | -0.0859   |
+
+**What the described numbers add.**
+* **The two parts add.** On all four halves LEN + DIR is within 0.005 of BEFORE, so the correction's effect on homing
+  splits cleanly into what its direction does and what its length does.
+* **On the well-homed half the cost is mostly direction** (DIR about 85% of BEFORE's cost on both sets), as the way-out
+  round found at the turn.
+* **On the poorly homed half the gain is shared, and the share is not steady**: about 40% length and 60% direction on J1,
+  and about 10% and 90% on J2. On 1,200 lives (600 of each set), it cannot be said which carries it.
+
+**Expectations against what came:**
+* Q2 BETTER on both sets (85): **did not come** (J1 CANNOT).
+* Q1 CANNOT (70): **came**.
+* Q1 BETTER on both (20): **did not come**.
+* Q1 WORSE (10): **did not come**.
+* Described, DIR at least four-fifths of BEFORE's LOW gain on both sets (70): **did not come** (J1 64%, J2 95%).
+The scratch's 4 flies on 150 lives (DIR +0.077, LEN +0.011) was one draw of a split that moves between sets.
+
+**What it does not say.** It does not say why the corrected direction turns some lives toward home. The lives are the
+first 600 of each of the set-off round's arithmetic sets (the way-out round's exception, kept). Of these flies in this
+scene; nothing here is of the animal.

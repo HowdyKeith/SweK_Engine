@@ -10,10 +10,14 @@
 //   2  THE TALLY                remade as OWN or BEFORE it flies the set-off round's committed homes to the bit; LEN and DIR are the lengths and directions registered
 //   3  THE RECORDS              made here on the set-off round's committed file: Q1 and Q2 each BETTER, WORSE and CANNOT on the LOW half; broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no LEN or DIR flight on the round's lives, no read of its records
+//   5  THE VERDICT              the results file as committed unread at c9b239ae6: the checks, the reading to the line, Q1 and Q2, what is described, one fly again, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 LEN at the plain length 1 | T2 DIR at the corrected length 1 | T3 g kept after the turn 2 | T4 OWN remade through
 //   the polar form 1 | T5 the remake a tick late 2 | T6 Q1 on the HIGH half 2 | T7 the cut on the first 600 only 1 | T8 the gain over BEFORE 1 | T9 one set decides 1 | T10 the tie unchecked 1 |
 //   T11 the command's recheck with a tie 1 | T12 a LEN flight before the verdict 1 | T13 an expectation moved 1. None went 0 red. And building section 3: planted homes clipped to [0, 1] biased the
 //   wobble of the 'nothing moved' case enough to be told; the wobble is kept clear of the bounds. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading another mean 1 | V3 one set decides 3 |
+//   V4 the bootstrap seed another 2 | V5 DIR at the corrected length 2 | V6 the note names another commit 1 | V7 the note keeps the scratch's split 1 | V8 the note's Q2 BETTER came 1 | V9 a second
+//   fly flown after the marker 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -25,6 +29,7 @@ import * as T from "./flyTrainedHome.mjs";
 import { TurnTally, HOWS } from "../../brain/rl/turnTally.mjs";
 import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
 import { HOME_AT } from "../../brain/rl/homeEnv.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -115,5 +120,32 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_GAIN_SHORT_TALLY_WIP.md section 7): the only LEN and DIR flights on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at c9b239ae6 before it was read, and is read here from the file; one fly flown again on 10 lives, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL, so);
+    ok("!! the results file is the one the run wrote: 97 records, sha256 683e6e2351bd7e54... (one start, 88.2 minutes)", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "683e6e2351bd7e54a1830fe5d8362a8be4eb1995945d2dadc1289a95eb53704d");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once (the bootstrap's stream the same)", R.checks.length === 0 && J(W.readingLines(R).slice(1)) === J([
+        "  Q1 LOW half, LEN less OWN on J1: mean +0.0177, sd 0.0784, t 3.91, p 1.142e-4 BETTER | 99% [+0.0064, +0.0297] BETTER: BETTER",
+        "  Q1 LOW half, LEN less OWN on J2: mean +0.0065, sd 0.0883, t 1.29, p 1.968e-1 CANNOT | 99% [-0.0066, +0.0196] CANNOT: CANNOT",
+        "  Q2 LOW half, DIR less OWN on J1: mean +0.0271, sd 0.1962, t 2.40, p 1.705e-2 CANNOT | 99% [-0.0014, +0.0567] CANNOT: CANNOT",
+        "  Q2 LOW half, DIR less OWN on J2: mean +0.0615, sd 0.2173, t 4.95, p 1.242e-6 BETTER | 99% [+0.0300, +0.0939] BETTER: BETTER",
+        "      described J1 LOW (301): gain over OWN BEFORE +0.0421, LEN +0.0177, DIR +0.0271; LEN + DIR +0.0448",
+        "      described J1 HIGH (299): gain over OWN BEFORE -0.0946, LEN -0.0183, DIR -0.0808; LEN + DIR -0.0991",
+        "      described J2 LOW (306): gain over OWN BEFORE +0.0644, LEN +0.0065, DIR +0.0615; LEN + DIR +0.0680",
+        "      described J2 HIGH (294): gain over OWN BEFORE -0.0826, LEN -0.0162, DIR -0.0698; LEN + DIR -0.0859",
+        "-> Q1: CANNOT BE TOLD",
+        "-> Q2: CANNOT BE TOLD"]));
+    ok("!! *** Q1 AND Q2: CANNOT BE TOLD -- each BETTER on one set only (LEN on J1, DIR on J2) ***", R.q1 === 2 && R.q2 === 2 && R.Q1[0].word === 0 && R.Q1[1].word === 2 && R.Q2[0].word === 2 && R.Q2[1].word === 0);
+    ok("!! DESCRIBED: LEN + DIR within 0.005 of BEFORE on all four halves; on the HIGH half DIR at least four-fifths of BEFORE's cost on both sets",
+        R.per.every((p) => ["lo", "hi"].every((h) => Math.abs(p.gain[h].LEN + p.gain[h].DIR - p.gain[h].BEFORE) < 0.005) && p.gain.hi.DIR / p.gain.hi.BEFORE > 0.8));
+    const rec = lines.find((r) => r.kind === "fly" && r.arm === "COURSE64" && r.s === 6 && r.set === 2), again = W.flyOne("COURSE64", 6, 2, F, W.J2.slice(0, 10));
+    ok("!! FLOWN AGAIN AFTER THE READING: COURSE64 draw 6 on J2's first 10 lives gives its record's LEN and DIR homes to the bit", J(again.len) === J(rec.len.slice(0, 10)) && J(again.dir) === J(rec.dir.slice(0, 10)));
+    const note = src("brain/FLY_GAIN_SHORT_TALLY_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both CANNOTs, the commit, that the scratch's split did not hold, the parts adding, every expectation against what came",
+        /## 7\. The result/.test(note) && /\*\*Q1, the LOW half, LEN less OWN: CANNOT BE TOLD\.\*\*/.test(res) && /\*\*Q2, the LOW half, DIR less OWN: CANNOT BE TOLD\.\*\*/.test(res) && /c9b239ae6/.test(res) &&
+        /\*\*The scratch's clean split did not hold\.\*\*/.test(res) && /\*\*The two parts add\.\*\*/.test(res) && /Q2 BETTER on both sets \(85\): \*\*did not come\*\*/.test(res) && /Q1 CANNOT \(70\): \*\*came\*\*/.test(res) && /\(70\): \*\*did not come\*\* \(J1 64%/.test(res));
+    const post = src("tools/ship/flyGainShortTally-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies one fly on 10 lives and nothing else, and starts no process", (post.match(/W\.flyOne\(/g) || []).length === 1 && /W\.J2\.slice\(0, 10\)/.test(post));
+});
 console.log(`\nflyGainShortTally-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
