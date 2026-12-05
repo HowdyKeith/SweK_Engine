@@ -4373,3 +4373,35 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
   - It should move each side by about 6 toward the other if the placement carries three quarters.
 - **A reported check of the two placements about Ache's position** (cheap, no loom): the counted cells' angular spacing (nearest-neighbour), density by distance from the loom, and the calibrated column spacing on each side.
   - It says what in the placement differs, before any exchange is built.
+
+## Part 110. PVLP011 IN PLACE OF ACHE'S SIZE INHIBITION `V_i1`, REGISTERED (2026-12-05; before its code and before any run)
+
+Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model round" (the round named at the end of `brain/FLY_VISUAL_INPUTS_WIP.md` FOLLOW-UP 3).
+
+**WHY.** FOLLOW-UP 3 found PVLP011: two GABAergic cells, each contacting every LPLC2 cell on its side, ALL at LPLC2's axon terminals (in the central brain, beside the Giant Fiber), driven in part by LPLC2 itself. Ache's `V_i1` is a fitted sigmoid of the disc's angle, tonic, with no source cell. Does an inhibition with PVLP011's shape -- driven by the LPLC2 population and acting on LPLC2's output -- do `V_i1`'s job in the coupled Giant Fiber, as well or better?
+
+**SEEN BEFORE THIS WAS WRITTEN:** Part 97's result (its four coupled peaks, mean |error| 4.3 ms against the fly), and, for this round, that Part 102's committed right grid (`brain/lplc2PopulationGfGridSigmoidRight.json`) keeps the population's traces at Ache's position (azimuth 50, elevation 11), with Part 97's scale and four peak times, equal to the bit. Nothing else of this round's arithmetic has been computed.
+
+**THE BASE (fixed now): Part 97's coupling** -- the right per-cell population at Ache's position, von Reyn's saturating LC4 (Part 96's sigmoid and s_v), the population's term delayed by d1 (19 ms), Ache's other components and weights -- **from Part 102's committed traces at (50, 11)**. A check before anything is read: the base's four peak times must equal Part 97's committed `rows` exactly; if not, the round STOPS and says so.
+
+**THE ONE CHANGE (fixed now), "DIV": `W_i1 V_i1` is removed, and the population's term is divided by PVLP011's inhibition at LPLC2's terminals:**
+- L_eff(t) = L(t) / (1 + b L(t)), with L(t) the population's term (s P, delayed by d1) as it stands; V_GF = W_LPLC2 L_eff + W_LC4 V_LC4 + W_i2 V_i2, smoothed by Ache's rule.
+- **Divisive, because PVLP011 acts presynaptically on LPLC2's terminals** (shunting at the output, not a separate input to the Giant Fiber), and its drive is the LPLC2 population's own activity (the term it divides; the LC17 drive that makes up 45 % of PVLP011's input is not modelled -- said here, not hidden).
+- **b by one principle, not fitted to any peak: THE SAME INHIBITION BUDGET AS `V_i1`.** On the r/v 40 ms run, at the population term's largest value L_pk, the divisive term removes exactly the largest inhibition `W_i1 V_i1` gives over that run, in the term's units: L_pk - L_pk / (1 + b L_pk) = max(-W_i1 V_i1) / W_LPLC2, so b = D / (L_pk (L_pk - D)) with D that quotient.
+
+**REPORTED BESIDE IT (no reading):** "NONE", `W_i1 V_i1` removed with nothing in its place (what `V_i1` does here at all); "SUB", the linear subtractive form at the same budget (-a L with a = D / L_pk) -- which is exactly a smaller LPLC2 weight, W_LPLC2 (1 - a), and is reported as that; Part 77's fastest-loom reading for each.
+
+**THE READINGS (fixed now), on DIV's four peaks against the fly (`brain/ache2019Fig4b.json`, as Part 97):**
+1. Part 57's: AS THE FLY / IN PART / NOT AS THE FLY.
+2. Part 57's CLOSER: DIV's mean |error| against Ache's model's.
+3. **NEW: "PVLP011 DOES V_i1'S JOB AS WELL OR BETTER"** if DIV's mean |error| against the fly is at most the base's (Part 97's, recomputed in the same run); **"IT DOES NOT"** otherwise. The numbers beside it, both in ms.
+
+**EXPECTATIONS.**
+- Reading 3: IT DOES NOT about 60 % (the base already fits within about 4 ms; any change to a late, size-driven term moves the slow looms most, and the divisive form flattens the term's peak).
+- Reading 1: AS THE FLY about 50 %, IN PART about 45 %.
+- Reading 2: CLOSER about 70 % (Part 97's base was).
+- NONE: `V_i1` moves the peaks by less than 3 ms at every r/v, about 60 %.
+
+**What it would not say.** That PVLP011 is `V_i1` (a fit of peak times cannot); PVLP011's strength (its budget is borrowed from `V_i1`); anything about LC17's drive or the left side. Nothing in the default model changes.
+
+**The code, after this is committed.** `lplc2Population.gfWithPvlp011` and `pvlpGain110` (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pvlp011 [--write | --read]` writes `brain/lplc2PopulationGfPvlp011.json` once, committed unread, then read once.
