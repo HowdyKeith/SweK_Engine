@@ -16,7 +16,25 @@ export const VERSION = 1, QUEUE_BRANCH = "peer-jobs", BEAT_S = 600, STALE_BEATS 
 export const MAX_ATTEMPTS = 3, RETRY_S = 600, RESULT_MAX_BYTES = 90e6, STATE_MAX_BYTES = 40e6, PRESENCE_FRESH_S = 1800;
 export const KINDS = Object.freeze(["rounds", "selftest", "study"]), GPU = Object.freeze(["any", "required", "forbidden"]);
 const ID = /^[a-z0-9][a-z0-9-]{2,62}$/, STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/, ROUND = /^\d{1,3}$/, SHA = /^[0-9a-f]{40}$/, ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/, PEER = /^[A-Za-z0-9][\w.-]{0,39}$/, TEXT = /^[\x20-\x7e]{0,200}$/, CPU = /^[\w .()@-]{1,40}$/;
-const FIELDS = new Set(["version", "id", "kind", "rounds", "study", "workers", "zip", "target", "priority", "created", "expires", "after", "commit", "by", "note", "sig"]), TARGET_FIELDS = new Set(["gpu", "minCores", "peers", "cpuMatch"]);
+const FIELDS = new Set(["version", "id", "kind", "rounds", "study", "workers", "zip", "target", "priority", "created", "expires", "after", "commit", "by", "note", "sig"]), TARGET_FIELDS = new Set(["gpu", "minCores", "peers", "cpuMatch", "adapter"]);
+// 2026-12-05 -- A GPU CLASS, PROVEN AT CLAIM TIME (Keith: "Would we need the peer to report having a gpu before accepting a rig job that requires a gpu?"). `gpu` says only
+// whether `nvidia-smi` lists a card, so the Intel box's integrated GPU reads as none, and a box with the card can still fail to run (the 1080's dxcompiler error 87). A target's
+// `adapter` names a class, "vendor/architecture" as the engine's per-adapter tables key it (render/denoiseDevice.mjs: "intel/gen-9", "nvidia/pascal"), and a peer matches it only with
+// a PROBE that ran a compute dispatch on that adapter and read back the right numbers within PROBE_FRESH_S (tools/ship/gpuProbe.mjs, in its own process). A software adapter never matches.
+export const PROBE_FRESH_S = 900;
+const ADAPTER = /^[a-z0-9][a-z0-9-]{0,23}\/[a-z0-9][a-z0-9-]{0,31}$/;
+/** The engine's native adapter key, "platform/vendor/architecture", from a probe's adapter info; null without a vendor. */
+export const adapterKey = (platform, info) => (info && info.vendor ? `${platform}/${String(info.vendor).toLowerCase()}/${String(info.architecture || "").toLowerCase()}` : null);
+/** { ok, why }: whether a peer's probe (`caps.probe` = { ok, key, software, at }) shows a working adapter of class `want` ("vendor/architecture") at `now`. */
+export function adapterMatches(probe, want, now) {
+    if (!probe) return { ok: false, why: `needs a ${want} GPU, and this peer has not probed one` };
+    if (probe.ok !== true) return { ok: false, why: `needs a ${want} GPU, and this peer's probe failed${probe.reason ? ": " + String(probe.reason).slice(0, 80) : ""}` };
+    if (probe.software === true) return { ok: false, why: `needs a ${want} GPU, and this peer's adapter is a software one` };
+    const at = typeof probe.at === "string" && ISO.test(probe.at) ? Date.parse(probe.at) : NaN;
+    if (!(Number.isFinite(at) && Number.isFinite(now) && (now - at) / 1000 <= PROBE_FRESH_S && now >= at)) return { ok: false, why: `needs a ${want} GPU, and this peer's probe is not from the last ${PROBE_FRESH_S} s` };
+    if (typeof probe.key !== "string" || !probe.key.toLowerCase().endsWith("/" + want)) return { ok: false, why: `needs a ${want} GPU, and this peer's is ${probe.key || "unnamed"}` };
+    return { ok: true, why: "" };
+}
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 /** JSON with the keys of every object sorted, so a signature does not depend on the order a file was written in. */
 export function canonical(v) {
@@ -58,6 +76,7 @@ export function validateJob(spec) {
         if (t.minCores !== undefined && !isInt(t.minCores, 1, 256)) e.push("target.minCores must be an integer from 1 to 256");
         if (t.peers !== undefined && t.peers !== null && !(Array.isArray(t.peers) && t.peers.length >= 1 && t.peers.length <= 16 && t.peers.every((p) => typeof p === "string" && PEER.test(p)))) e.push("target.peers must be null or 1 to 16 peer names");
         if (t.cpuMatch !== undefined && !(typeof t.cpuMatch === "string" && CPU.test(t.cpuMatch))) e.push("target.cpuMatch must be 1 to 40 plain characters");
+        if (t.adapter !== undefined && !(typeof t.adapter === "string" && ADAPTER.test(t.adapter))) e.push("target.adapter must be vendor/architecture in lower case, like intel/gen-9");
     }
     if (spec.priority !== undefined && !isInt(spec.priority, -9, 9)) e.push("priority must be an integer from -9 to 9");
     if (typeof spec.created !== "string" || !ISO.test(spec.created) || !Number.isFinite(Date.parse(spec.created))) e.push("created must be an ISO UTC time like 2026-11-23T12:00:00Z");
@@ -77,14 +96,15 @@ export function argvFor(spec, caps) {
     if (spec.kind === "study") return ["tools/ship/studyRunner.mjs", "--study", spec.study, "--workers", String(workers)];
     return ["tools/ship/rigRunner.mjs", "--rounds", spec.rounds.join(","), "--workers", String(workers), ...(spec.zip === false ? [] : ["--zip"])];
 }
-/** { ok, why }: whether a peer with `caps` = { name, cores, gpu, cpu } is one the target asks for. */
-export function matches(caps, target) {
+/** { ok, why }: whether a peer with `caps` = { name, cores, gpu, cpu, probe? } is one the target asks for; a target's `adapter` is read against the probe at `now` (adapterMatches). */
+export function matches(caps, target, now) {
     if (!caps || !target) return { ok: false, why: "no peer or no target" };
     if (target.gpu === "required" && caps.gpu !== true) return { ok: false, why: "needs a GPU" };
     if (target.gpu === "forbidden" && caps.gpu === true) return { ok: false, why: "wants a box without a GPU" };
     if (target.minCores !== undefined && !(caps.cores >= target.minCores)) return { ok: false, why: `needs ${target.minCores} cores` };
     if (target.peers && !target.peers.includes(caps.name)) return { ok: false, why: "names other peers" };
     if (target.cpuMatch && !String(caps.cpu || "").toLowerCase().includes(target.cpuMatch.toLowerCase())) return { ok: false, why: `needs a CPU matching ${target.cpuMatch}` };
+    if (target.adapter) { const a = adapterMatches(caps.probe, target.adapter, now); if (!a.ok) return a; }
     return { ok: true, why: "" };
 }
 /** A claim record. */
@@ -102,7 +122,7 @@ export function decide(job, caps, state) {
     if (cancels[job.id]) return { action: "skip", reason: "cancelled" };
     if (done[job.id]) return { action: "skip", reason: "already done" };
     if (job.expires && now > Date.parse(job.expires)) return { action: "skip", reason: "expired" };
-    const m = matches(caps, job.target);
+    const m = matches(caps, job.target, now);
     if (!m.ok) return { action: "skip", reason: "not for this peer: " + m.why };
     const after = job.after || [], failed = after.filter((a) => done[a] && done[a].status !== "ok"), unmet = after.filter((a) => !done[a]);
     if (failed.length) return { action: "skip", reason: "a job it comes after failed: " + failed.join(", ") };
@@ -165,7 +185,9 @@ export function progressOf(logTail) {
     const m = all[all.length - 1]; return { round: m[1], phase: m[2] };
 }
 /** A peer's presence record, one file per peer: who it is and what it is doing (`doing` null when idle, else { job, round, phase, rounds }). */
-export const makePresence = (caps, doing, now, extra = {}) => ({ version: VERSION, name: caps.name, host: caps.host || "", cores: caps.cores, cpu: caps.cpu || "", gpu: caps.gpu === true, doing: doing || null, since: extra.since || new Date(now).toISOString(), seen: new Date(now).toISOString() });
+export const makePresence = (caps, doing, now, extra = {}) => ({ version: VERSION, name: caps.name, host: caps.host || "", cores: caps.cores, cpu: caps.cpu || "", gpu: caps.gpu === true, doing: doing || null, since: extra.since || new Date(now).toISOString(), seen: new Date(now).toISOString(),
+    // 2026-12-05: what the peer's last GPU probe found, so `status` shows which class each peer can run (absent for a peer that has not probed)
+    ...(caps.probe ? { probe: { ok: caps.probe.ok === true, key: caps.probe.key || null, software: caps.probe.software === true, at: caps.probe.at || null } } : {}) });
 /** A presence record is fresh while it was seen within PRESENCE_FRESH_S seconds. */
 export function presenceFresh(rec, now) { const t = rec && typeof rec.seen === "string" && ISO.test(rec.seen) ? Date.parse(rec.seen) : NaN; return Number.isFinite(t) && (now - t) / 1000 <= PRESENCE_FRESH_S; }
 /** The lines that say what is running and where, from the folder's state ({ jobs: [{ spec }], claims, done, peers }): one per claim (job, peer, how long ago its last beat) and one per peer (idle, or what it runs; a stale one says so). */
@@ -174,7 +196,7 @@ export function whoLines(st, now) {
     for (const [id, c] of Object.entries(st.claims || {})) out.push(`running ${id}: on ${c.peer}${c.host ? " (" + c.host + ")" : ""}, since ${c.since}, last beat ${Math.round(claimAge(c, now))} s ago (${claimFresh(c, now) ? "alive" : "STALE"})`);
     for (const [name, r] of Object.entries(st.peers || {}).sort()) {
         const fresh = presenceFresh(r, now), d = r.doing;
-        out.push(`peer ${name}: ${r.cores} cores${r.gpu ? ", GPU" : ""}, ${fresh ? (d ? `running ${d.job}${d.round ? " H" + d.round + " " + d.phase : ""}` : "idle") : "NOT SEEN for " + Math.round((now - Date.parse(r.seen)) / 60000) + " min"}`);
+        out.push(`peer ${name}: ${r.cores} cores${r.gpu ? ", GPU" : ""}${r.probe ? (r.probe.ok && !r.probe.software ? `, probed ${r.probe.key}` : r.probe.ok ? `, software adapter ${r.probe.key}` : ", GPU probe failed") : ""}, ${fresh ? (d ? `running ${d.job}${d.round ? " H" + d.round + " " + d.phase : ""}` : "idle") : "NOT SEEN for " + Math.round((now - Date.parse(r.seen)) / 60000) + " min"}`);
     }
     return out;
 }

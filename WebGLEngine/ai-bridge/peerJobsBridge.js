@@ -19,6 +19,7 @@ const cp = require("child_process");
 const PREFIX = "/peerjobs";
 const ENGINE = path.join(__dirname, "..");
 const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/, PEER = /^[A-Za-z0-9][\w.-]{0,39}$/, URLRE = /^[A-Za-z0-9_\/~.\\][\w.\/:@~+\\-]{0,299}$/, JOBID = /^[a-z0-9][a-z0-9-]{2,62}$/, ROUND = /^\d{1,3}$/, TEXT = /^[\x20-\x7e]{0,200}$/, CPU = /^[\w .()@-]{1,40}$/, SHA = /^[0-9a-f]{40}$/;
+const ADAPTER = /^[a-z0-9][a-z0-9-]{0,23}\/[a-z0-9][a-z0-9-]{0,31}$/;
 const GPUS = ["auto", "yes", "no"], TARGETS = ["any", "required", "forbidden"];
 const DEFAULTS = Object.freeze({ enabled: false, url: "", name: "", gpu: "auto", intervalS: 120, engineUrl: "" });
 const LOG_MAX = 65536, RESTART_MS = 30000, MAX_FAST_FAILS = 5;
@@ -55,6 +56,8 @@ function submitArgs(b) {
     if (b.gpu !== undefined) { if (!TARGETS.includes(b.gpu)) return { error: "gpu must be one of " + TARGETS.join(", ") }; a.push("--gpu", b.gpu); }
     if (b.minCores !== undefined) { if (!Number.isInteger(b.minCores) || b.minCores < 1 || b.minCores > 256) return { error: "minCores must be a whole number from 1 to 256" }; a.push("--min-cores", String(b.minCores)); }
     if (b.cpuMatch !== undefined && b.cpuMatch !== "") { if (typeof b.cpuMatch !== "string" || !CPU.test(b.cpuMatch) || b.cpuMatch.startsWith("--")) return { error: "cpuMatch must be 1 to 40 plain characters" }; a.push("--cpu-match", b.cpuMatch); }
+    // 2026-12-05: a GPU class ("vendor/architecture", as tools/ship/peerJobs.mjs's target.adapter takes it); an empty box is left out
+    if (b.adapter !== undefined && b.adapter !== "") { if (typeof b.adapter !== "string" || !ADAPTER.test(b.adapter)) return { error: "adapter must be vendor/architecture in lower case, like intel/gen-9" }; a.push("--adapter", b.adapter); }
     if (b.peers !== undefined) { if (!Array.isArray(b.peers) || b.peers.length < 1 || b.peers.length > 16 || !b.peers.every((x) => typeof x === "string" && PEER.test(x))) return { error: "peers must be 1 to 16 peer names" }; a.push("--peers", b.peers.join(",")); }
     if (b.priority !== undefined) { if (!Number.isInteger(b.priority) || b.priority < -9 || b.priority > 9) return { error: "priority must be a whole number from -9 to 9" }; a.push("--priority", String(b.priority)); }
     if (b.after !== undefined) { if (!Array.isArray(b.after) || b.after.length < 1 || b.after.length > 8 || !b.after.every((x) => typeof x === "string" && JOBID.test(x))) return { error: "after must be 1 to 8 job ids" }; a.push("--after", b.after.join(",")); }

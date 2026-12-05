@@ -11,6 +11,11 @@
 //               learned to record later are listed, not compared). Nothing is read: the verdict of the round is not recomputed.
 //   "fly"    -- fly a registered set for the first time into its committed folder, so the files come back to be committed unread and read once in the session that registered it. (None is registered yet:
 //               a new round adds its entry in the same commit that registers it.)
+//               2026-12-05 (Keith: "Can we enable the Brain Job Repo Report Runner to handle these reports?"): a fly entry is ONE part, a harvest command of FLY_COMMANDS (the denoiser and
+//               upscaler rounds' tools/denoiseStudy.mjs), given --cache <a folder the peer keeps between attempts, so a retried job resumes where it stopped>, and the files it PRODUCES
+//               (render/*.json). The runner copies each produced file flat to rig-out/<id>--<name> with its sha-256 in the report; a file not produced makes the study INCOMPLETE.
+//               A round with a training and a test harvest is two entries: the test job is submitted at the commit that holds the committed training file, so the test reads the
+//               bytes that were committed unread, as the manual runs did.
 // What comes back: everything the runner writes flat into rig-out/ (the runner's job collector skips sub-folders): <id>-part<k>.log, <id>--<file> for each produced file, and <id>-report.json.
 // Pure: no I/O. The runner does the I/O.
 "use strict";
@@ -18,7 +23,9 @@
 export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
-/** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir), committedDir?, files?, ignore? }. argv is relative to WebGLEngine/ and runs under node. */
+/** The commands a fly entry may run (relative to WebGLEngine/, under node). */
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs"]);
+/** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
         id: "rock-nav-a-dev-replay", mode: "replay", parts: 4,
@@ -37,12 +44,34 @@ export const STUDIES = Object.freeze([
 /** The entry named `id`, or null. */
 export const studyOf = (id) => (typeof id === "string" && STUDY.test(id) ? STUDIES.find((s) => s.id === id) || null : null);
 
-/** The command lines of a study, one per part: [{ k, argv }]. Throws on an unknown study. */
-export function planOf(id, dir) {
+/** The command lines of a study, one per part: [{ k, argv }]. Throws on an unknown study. `cache` is the folder a fly entry's harvest caches in. */
+export function planOf(id, dir, cache = null) {
     const s = studyOf(id);
     if (!s) throw new Error(`studyJobs.planOf: no study ${JSON.stringify(id)} (known: ${STUDIES.map((x) => x.id).join(", ")})`);
-    return Array.from({ length: s.parts }, (_, i) => ({ k: i + 1, argv: s.argv(i + 1, s.parts, dir) }));
+    return planFor(s, dir, cache);
 }
+/** An entry's command lines, one per part: [{ k, argv }], each given the folder and (a fly's) the cache. Pure; planOf runs it on a registered entry. */
+export const planFor = (s, dir, cache = null) => Array.from({ length: s.parts }, (_, i) => ({ k: i + 1, argv: s.argv(i + 1, s.parts, dir, cache) }));
+/** What is wrong with a fly entry (an empty list: nothing). One part; its command one of FLY_COMMANDS and given --cache <the folder handed in>; 1 to 4 different render/*.json files produced. Pure. */
+export function flyProblems(s) {
+    const bad = [];
+    if (!s || s.mode !== "fly") return ["not a fly entry"];
+    if (s.parts !== 1) bad.push("a fly entry is one part");
+    let a = null; try { a = s.argv(1, 1, "some/dir", "some/cache"); } catch (e) { bad.push("its argv threw"); }
+    if (a) {
+        if (!Array.isArray(a) || !a.every((x) => typeof x === "string")) bad.push("its argv is not a list of strings");
+        else {
+            if (!FLY_COMMANDS.includes(a[0])) bad.push(`its command ${JSON.stringify(a[0])} is not one of ${FLY_COMMANDS.join(", ")}`);
+            const ci = a.indexOf("--cache");
+            if (ci < 0 || a[ci + 1] !== "some/cache") bad.push("its command is not given --cache <the runner's folder>");
+        }
+    }
+    const pr = s.produces;
+    if (!Array.isArray(pr) || pr.length < 1 || pr.length > 4 || !pr.every((f) => typeof f === "string" && /^render\/[\w.-]+\.json$/.test(f)) || new Set(pr).size !== pr.length) bad.push("produces must be 1 to 4 different render/*.json files");
+    return bad;
+}
+/** Where a fly entry's produced files go in rig-out/: [{ from, to }], `to` flat as <id>--<name>. Pure. */
+export const flyCollect = (s) => (s.produces || []).map((f) => ({ from: f, to: `${s.id}--${f.split("/").pop()}` }));
 
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);

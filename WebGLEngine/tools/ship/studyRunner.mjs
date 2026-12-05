@@ -9,6 +9,7 @@
 // (the report says IDENTICAL or DIFFERS -- a difference is a finding, not a failed job), 1 when a part failed or a file is missing, 2 for an unknown study or option.
 "use strict";
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,8 +27,11 @@ const id = cli.values["--study"] ?? "", s = SJ.studyOf(id);
 if (!s) { console.error(`[study] no study ${JSON.stringify(id)}; known: ${SJ.STUDIES.map((x) => x.id).join(", ")}`); process.exit(2); }
 const workers = cli.values["--workers"] === undefined ? os.cpus().length : Number(cli.values["--workers"]);
 if (!Number.isInteger(workers) || workers < 1 || workers > 64) { console.error("[study] --workers must be a whole number from 1 to 64"); process.exit(2); }
-const work = path.join(OUT, `${id}-work`), plan = SJ.planOf(id, path.relative(ENG, work).replace(/\\/g, "/"));
-if (cli.flags.has("--dry-run")) { say(`[study] ${id} (${s.mode}): ${s.what}`); for (const p of plan) say(`  part ${p.k}/${s.parts}: node ${p.argv.join(" ")}`); process.exit(0); }
+// 2026-12-05: a fly entry's harvest caches in a folder the peer keeps between attempts (SWEK_STUDY_CACHE, else ~/.swek/peerjobs/cache/<id>), outside the job's checkout, which is removed
+const cacheDir = process.env.SWEK_STUDY_CACHE ? path.resolve(process.env.SWEK_STUDY_CACHE, id) : path.join(os.homedir(), ".swek", "peerjobs", "cache", id);
+const work = path.join(OUT, `${id}-work`), plan = SJ.planOf(id, path.relative(ENG, work).replace(/\\/g, "/"), cacheDir);
+// a fly's dry run also names what it must produce
+if (cli.flags.has("--dry-run")) { say(`[study] ${id} (${s.mode}): ${s.what}`); for (const p of plan) say(`  part ${p.k}/${s.parts}: node ${p.argv.join(" ")}`); if (s.mode === "fly") say(`  produces: ${(s.produces || []).join(", ")}`); process.exit(0); }
 
 fs.mkdirSync(OUT, { recursive: true });
 if (fs.existsSync(work)) fs.rmSync(work, { recursive: true, force: true });   // a replay always starts from an empty scratch folder: it is the whole run or nothing
@@ -58,7 +62,17 @@ if (s.mode === "replay") {
         say(`[study] ${f}: ${r.verdict} (${r.same} of ${r.rows} rows the same${r.head ? "" : ", the file head differs"})${r.added.length ? `; fields recorded since, not compared: ${r.added.join(", ")}` : ""}${r.firstDiff ? ` -- first difference at row ${r.firstDiff.index} (seed ${r.firstDiff.seed}, ${r.firstDiff.kind}, arm ${r.firstDiff.arm}): ${r.firstDiff.keys.join(", ")}` : ""}`);
     }
 }
-const verdict = s.mode === "replay" ? SJ.verdictOf(results) : partsOk ? "FLOWN" : "INCOMPLETE";
+// 2026-12-05: a fly hands back what it produced, each file copied flat with its sha-256 and size (the bytes are committed unread; the hash says they are the ones flown); one missing is INCOMPLETE
+if (s.mode === "fly") {
+    for (const f of SJ.flyCollect(s)) {
+        const from = path.join(ENG, f.from);
+        if (!fs.existsSync(from)) { results.push(null); say(`[study] ${f.from}: NOT PRODUCED`); continue; }
+        const b = fs.readFileSync(from); fs.writeFileSync(path.join(OUT, f.to), b);
+        results.push({ file: f.from, returned: f.to, bytes: b.length, sha256: crypto.createHash("sha256").update(b).digest("hex") });
+        say(`[study] ${f.from}: produced, ${b.length} bytes, returned as rig-out/${f.to}`);
+    }
+}
+const verdict = s.mode === "replay" ? SJ.verdictOf(results) : partsOk && results.length === (s.produces || []).length && results.every((r) => r !== null) ? "FLOWN" : "INCOMPLETE";
 const report = { study: id, mode: s.mode, verdict, partsOk, exits: codes, seconds: (Date.now() - t0) / 1000, host: os.hostname(), cpu: (os.cpus()[0] || {}).model || "", cores: os.cpus().length, platform: process.platform, node: process.version, results };
 fs.writeFileSync(path.join(OUT, `${id}-report.json`), JSON.stringify(report, null, 1) + "\n");
 say(`[study] ${id}: ${verdict}${partsOk ? "" : " -- A PART FAILED"} (${report.seconds.toFixed(0)} s on ${report.cores} cores, node ${report.node}, ${report.platform}); wrote rig-out/${id}-report.json`);

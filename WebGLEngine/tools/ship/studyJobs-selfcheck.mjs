@@ -32,6 +32,7 @@ row("1 THE REGISTRY IS CLOSED AND WELL FORMED: frozen; ids unique and of the que
         if (!SJ.STUDY.test(s.id)) bad.push(`${s.id}: id`);
         if (!["replay", "fly"].includes(s.mode)) bad.push(`${s.id}: mode`);
         if (!Number.isInteger(s.parts) || s.parts < 1 || s.parts > 16) bad.push(`${s.id}: parts`);
+        if (s.mode === "fly") { for (const b of SJ.flyProblems(s)) bad.push(`${s.id}: ${b}`); continue; }   // 2026-12-05: a fly is a harvest, held by flyProblems (row 12)
         for (let k = 1; k <= s.parts; k++) {
             const a = s.argv(k, s.parts, "some/dir");
             if (!Array.isArray(a) || !a.every((x) => typeof x === "string") || !/^tools\/ship\/\w+\.mjs$/.test(a[0]) || !fs.existsSync(path.join(ENG, a[0]))) bad.push(`${s.id}: part ${k} command`);
@@ -108,6 +109,32 @@ row("11 THE PIECES BY NAME: projectOnto cuts a value to a shape and lists what i
         && SJ.STUDIES.every((x) => lines.some((l) => l.includes(x.id))), detail: J(p.extra) };
 });
 
+// 2026-12-05 (Keith: "Can we enable the Brain Job Repo Report Runner to handle these reports?"): a fly entry runs one harvest and hands back the files it produced
+const FLY = (o = {}) => Object.freeze({ id: "denoise-r99-test", what: "x", mode: "fly", parts: 1, argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "99", "--cache", cache], produces: ["render/denoise-results-x-r99.json"], ...o });
+// SABOTAGED (rows 12 and 13, with peerJobs-selfcheck section 12 and peerJobsBridge-selfcheck), each restored byte-identical: Q18 a fly of two parts, Q19 any command, Q20 no --cache,
+//   Q21 produces outside render/, Q22 the returned name without the id, Q23 a missing file counted, Q24 FLOWN on the parts alone, Q25 the cache inside the checkout, Q28 rigRunner a fly command
+//   -> 1 red each; Q26 planOf dropping the cache -> *** 0 RED at first *** (see the row), then red.
+row("12 A FLY ENTRY IS ONE HARVEST: one part; its command one of FLY_COMMANDS and given --cache <the runner's folder>; 1 to 4 different render/*.json files produced -- each defect refused by name; flyCollect returns each file flat as <id>--<name>; planOf hands the cache through", () => {
+    const P1 = (o) => SJ.flyProblems(FLY(o));
+    const cases = [[{ parts: 2 }, /one part/], [{ argv: () => ["tools/ship/rigRunner.mjs", "--cache", "some/cache"] }, /is not one of tools\/denoiseStudy\.mjs/], [{ argv: () => ["tools/denoiseStudy.mjs", "--harvest-count-test"] }, /not given --cache/],
+        [{ argv: () => ["tools/denoiseStudy.mjs", "--cache", "/elsewhere"] }, /not given --cache/], [{ argv: () => { throw new Error("x"); } }, /threw/], [{ argv: () => ["tools/denoiseStudy.mjs", 5, "--cache", "some/cache"] }, /not a list of strings/],
+        [{ produces: [] }, /produces must/], [{ produces: ["brain/x.json"] }, /produces must/], [{ produces: ["render/x.txt"] }, /produces must/], [{ produces: ["render/a.json", "render/a.json"] }, /produces must/],
+        [{ produces: ["render/a.json", "render/b.json", "render/c.json", "render/d.json", "render/e.json"] }, /produces must/], [{ produces: undefined }, /produces must/]];
+    const each = cases.map(([o, re]) => { const b = P1(o); return b.length === 1 && re.test(b[0]); });
+    const c = SJ.flyCollect(FLY({ produces: ["render/upscale-net-r99.json", "render/denoise-results-x-r99.json"] }));
+    return { ok: P1({}).length === 0 && each.every(Boolean) && J(SJ.flyProblems({ mode: "replay" })) === J(["not a fly entry"]) && J(SJ.FLY_COMMANDS) === J(["tools/denoiseStudy.mjs"]) && Object.isFrozen(SJ.FLY_COMMANDS) &&
+        J(c) === J([{ from: "render/upscale-net-r99.json", to: "denoise-r99-test--upscale-net-r99.json" }, { from: "render/denoise-results-x-r99.json", to: "denoise-r99-test--denoise-results-x-r99.json" }]) &&
+        J(SJ.planOf(SJ.STUDIES[0].id, "d", "/the/cache")) === J(SJ.planOf(SJ.STUDIES[0].id, "d")) &&
+        // Q26 (planOf dropping the cache) first went 0 red: only a replay, which takes no cache, went through it; planFor is now run on a fly fixture
+        J(SJ.planFor(FLY(), "d", "/the/cache")) === J([{ k: 1, argv: ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "99", "--cache", "/the/cache"] }]), detail: each.map((x, i) => (x ? "" : "case " + i + " ")).join("").trim() };
+});
+row("13 THE RUNNER FLIES ONE: it caches outside the job's checkout (SWEK_STUDY_CACHE, else ~/.swek/peerjobs/cache/<id>) and hands that to planOf; after the parts it copies each produced file to rig-out/ with its size and sha-256; a fly is FLOWN only when every part ran and every file came back, INCOMPLETE otherwise", () => {
+    const src = fs.readFileSync(path.join(HERE, "studyRunner.mjs"), "utf8").split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
+    return /const cacheDir = process\.env\.SWEK_STUDY_CACHE \? path\.resolve\(process\.env\.SWEK_STUDY_CACHE, id\) : path\.join\(os\.homedir\(\), "\.swek", "peerjobs", "cache", id\);/.test(src) &&
+        /SJ\.planOf\(id, [^;]*, cacheDir\)/.test(src) && /for \(const f of SJ\.flyCollect\(s\)\)/.test(src) && /if \(!fs\.existsSync\(from\)\) \{ results\.push\(null\);/.test(src) &&
+        /fs\.writeFileSync\(path\.join\(OUT, f\.to\), b\)/.test(src) && /sha256: crypto\.createHash\("sha256"\)\.update\(b\)\.digest\("hex"\)/.test(src) &&
+        /: partsOk && results\.length === \(s\.produces \|\| \[\]\)\.length && results\.every\(\(r\) => r !== null\) \? "FLOWN" : "INCOMPLETE"/.test(src);
+});
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;
 console.log(`[studyJobs-selfcheck] ${red ? red + " of " + rows.length + " checks FAIL" : "all " + rows.length + " checks pass"}`);
