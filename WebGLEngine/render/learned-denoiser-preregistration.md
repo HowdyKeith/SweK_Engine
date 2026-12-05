@@ -12375,3 +12375,65 @@ Round 92 separates them with an R-only net of the same shape. Keith asked for th
 
 **The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** a training harvest for round 92, then a
 test harvest. Each file is committed byte for byte before it is read. Section 204 reads them.
+
+## 205. ROUND 93 -- A LUMINANCE-CHANGE REJECTION FOR MOVING LIGHTS: DOES TRUSTING LESS HISTORY WHERE THE SHADING CHANGED WIN C BACK? FIXED BEFORE ITS CODE
+
+(Section 204 is held for round 92's verdict, which is still on the rig.)
+
+**Why.** In round 83 (section 189), with the lights moving, Bt still beat one frame (3.94 %), but by family the history's gain held on R
+(17.46 % still, 17.27 % moving) and almost vanished on C (7.15 % still, 0.68 % moving, 5 of 12). Bt's history length did not move (5.12
+against 5.13): reproject() keeps a history whose geometry is right and whose shading is stale, and the 3 x 3 clamp lets a slow drift through.
+Section 189 named a luminance-change rejection as a lead only, for a new registration on fresh scenes. Keith asked for this round (the list,
+item 4).
+
+**The rule, Bt_L (render/denoiseTemporalUpscale.mjs's accumulateUpscaled, a new `lumTau` option; Bt is unchanged without it).** At each pixel
+whose reprojection is valid, after the clamp:
+- L_h is the clamped history's luminance (0.2126 R + 0.7152 G + 0.0722 B), and mu is the mean luminance of the current frame's 3 x 3
+  neighbourhood (the clamp's own window);
+- r = |L_h - mu| / max(mu, 1e-4), the relative change;
+- the current frame's blend weight is alpha = max(1 / n', min(1, r / tau)), where n' is Bt's capped history length (min(n + 1, 8));
+- the stored history length is 1 / alpha, so a pixel whose shading changed by tau or more restarts from the current frame.
+Where r is small, alpha is Bt's 1 / n' and Bt_L is Bt. **Two tau, fixed now:** 0.10 and 0.25. Nothing is fitted; no scene is looked at first.
+
+**ROUND 93's test.** 48 new scenes, 24 R (103000-103023) and 24 C (104000-104023), each with its lights moving (round 83's lightMotion, its
+speeds) and its still twin (the same references), at round 72's settings (256 x 256, 4 samples a frame, eight frames, two 2,048-sample
+references), through the shipped denoiser, the emitter fill and EASU. Graded on display relMSE; nothing learned is in the arms.
+- **H93a:** with the lights moving, Bt_L at tau 0.10 beats Bt, by section 159's rule (1 %), through verdict() (the exact sign-flip test over
+  48, Holm with H93b, C1 at 44 of 48).
+- **H93b:** the same for tau 0.25.
+- **C2,** as round 80 (section 182) took it for a rule with no network of its own: round 72's shuffled-target U_TH on Bt_L's history (tau 0.10),
+  against Bt_L.
+- **Descriptive:**
+  - the cost where nothing moves: each Bt_L against Bt on the still twins (the mean, the count, the paired sign-flip p each way);
+  - by family, moving and still;
+  - each arm's mean history length, and the share of pixels restarted;
+  - B1 beside them, as round 83's H83b read it.
+- File: render/denoise-results-upscale-lumreject-r93.json.
+
+**What ships, fixed now.** A tau goes into Bt only if its hypothesis holds AND on the still twins it is no more than 1 % worse than Bt (the
+mean). If both qualify, the one with the larger gain on the moving scenes. The device pass and its timing are a round of their own after that.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H93a holds, at 1-4 %.
+- **P3:** H93b holds, smaller than H93a's gain.
+- **P4:** the gain is C's: on C each Bt_L takes more off Bt than on R.
+- **P5:** on the still twins, tau 0.10 costs Bt more than 1 % and tau 0.25 less than 1 %.
+
+**What each outcome means, fixed now.**
+- **A tau holds and qualifies on the still twins:** it goes into Bt (the CPU chain first; the device pass next).
+- **A tau holds but costs the still scenes more than 1 %:** the rejection pays with the lights moving and costs where they are still. Nothing
+  ships; a rejection gated on a detected light change would be the next question.
+- **Both fail:** the clamp already takes what a luminance test can see, and C's loss with the lights moving is the light's, not the history's.
+  Moving lights close as a target.
+
+**The run: the first through the Brain Job Repo Report Runner** (docs/PEER_JOBS.md, "Fly studies"). The round's commit registers a fly entry,
+`denoise-r93-test`, in tools/ship/studyJobs.mjs: `node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 93 --cache <the peer's
+cache folder>`, producing render/denoise-results-upscale-lumreject-r93.json.
+- Keith submits it at the round's commit: `node tools/ship/peerJobsCmd.mjs submit --id r93-test --study denoise-r93-test --gpu any`. Nothing
+  learned is trained and nothing runs on a GPU: one CPU harvest, about 7 hours (96 sequences).
+- The peer returns the file on the queue branch as rig-out/denoise-r93-test--denoise-results-upscale-lumreject-r93.json, its sha-256 in the
+  report. It is committed byte for byte, unread, to the working branch, its hash checked against the report's.
+- If the runner cannot take it (no peer watching, the job failing three times), the same command is run by hand in a fresh clone at the
+  round's commit, as before, and the section that reads it says which way it ran.
+- Section 206 reads it.
