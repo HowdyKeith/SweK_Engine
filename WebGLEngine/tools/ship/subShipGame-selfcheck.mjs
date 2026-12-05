@@ -32,6 +32,7 @@
 //  26  WHERE YOUR MATE KEPT STATION, THE FRIENDS FILTER BY MISSION   (2026-12-05)
 //  27  THE ENEMY MATE ON THE HARD END SCREEN, EACH FRIEND'S MISSION BESIDE THEIR NAME, L FOR YOUR FRIENDS   (2026-12-05)
 //  28  THE ENEMY MATE'S GAME AS A STRIP, THE MISSION ON YOUR TALLY, THE KEYS THAT STAY THE SAME   (2026-12-05)
+//  29  WATCH THE ENEMY MATE'S GAME, WHAT "WON BY" MEANS, ESC CLOSES THE DIALOG BEFORE THE END SCREEN   (2026-12-05)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -1179,6 +1180,52 @@ await section(async () => {
     ok("!! THE KEYS THAT STAY THE SAME: the settings list Esc and L (your friends, on the end screen) after the keys you can change, the whole panel still showing on a 600 px screen; L is the end screen's key and not a standard one",
         keys.rows.length === 2 && keys.rows[0] === "Esc closes what is open" && keys.rows[1] === "L your friends, on the end screen" && keys.fits
         && keys.fixed === "Esc,L" && keys.friendsKey === "l" && !keys.standard.includes("l") && keys.after && errs.length === 0, JSON.stringify(keys));
+});
+console.log("29. WATCH THE ENEMY MATE'S GAME, WHAT \"WON BY\" MEANS, ESC CLOSES THE DIALOG BEFORE THE END SCREEN (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    const toEnd = () => pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !document.getElementById("end").hidden; });
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // WATCH THE ENEMY MATE'S GAME: as the sub on hard, the map of the mate never shows while the game is played (what the enemy mate does is not yours to see then);
+    // the end screen links the game's replay with the camera on the enemy mate, and that replay shows the map saying "enemy mate: ..." -- what its timeline says
+    // it was doing at the replay's time, its strip filled to then; your own mate's map, as the ship, keeps "mate: ..."
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`);
+    const during = await pg.evaluate(() => { const h = window.__subShip; h.advance(30); return { box: document.getElementById("mateBox").hidden, enemy: !!h.live.enemyMate }; });
+    const ended = await toEnd(), link = await pg.evaluate(() => { const a = document.getElementById("watchEnemy"); return a ? { shown: !a.hidden, href: a.getAttribute("href"), inGame: !!a.closest("#enemyGame") } : null; });
+    let watched = null;
+    if (link && link.href) { await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + link.href.replace("?watch=1", "?watch=1&pause=1"));
+        watched = await pg.evaluate(() => { const h = window.__subShip, say = { station: "keeping station", hunting: "hunting" }, hits = [];
+            for (const t of [5, 30, 60, 120]) { h.at(t); const k = h.live.enemyMate.timeline().filter((sg) => sg.from <= h.state.t).at(-1).kind; hits.push([+h.state.t.toFixed(2), document.getElementById("mateMode").textContent, say[k] || null, +document.getElementById("mateStrip").dataset.segs]); }
+            return { follow: h.state.follow, box: !document.getElementById("mateBox").hidden, yours: !!h.live.mate, hits }; }); }
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); const mine = await pg.evaluate(() => { window.__subShip.advance(5); return document.getElementById("mateMode").textContent; });
+    ok("!! WATCH THE ENEMY MATE'S GAME: no mate map while a hard game is played as the sub; the end screen links its replay following the mate, and there the map says \"enemy mate: ...\", what its timeline says then; your own mate's map still says \"mate: ...\"",
+        during.enemy && during.box && ended && link && link.shown && link.inGame && /\?watch=1&follow=mate#r=/.test(link.href) && /diff=hard/.test(link.href)
+        && watched && watched.follow === "mate" && watched.box && !watched.yours && watched.hits.every(([, text, want]) => text.startsWith("enemy mate: ") && (want === null || text === `enemy mate: ${want}`))
+        && watched.hits.some(([, , want]) => want !== null) && /^mate: /.test(mine) && errs.length === 0,
+        JSON.stringify({ during, ended, link, watched, mine }));
+    // WHAT "WON BY" MEANS: under the friends list's order line, a line saying it is the points their run won its own race by, when they shared it -- only when a friend has one
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    const F = (won) => [{ key: "r=0.2&seed=4&ghost=1", by: "Tom", ...(won === null ? {} : { won }), mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when: 5, tally: { won: 2, lost: 1, tied: 0 } }];
+    const legend = async (won) => pg.evaluate((L) => { localStorage.setItem("subShip.friends", JSON.stringify(L)); const s = document.getElementById("scoresBtn"); document.getElementById("scores").hidden = true; s.click(); const el = document.getElementById("friendsWonBy"), T = document.getElementById("friendsOrder");
+        return { text: el ? el.textContent : null, afterList: !!(el && T && (T.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) }; }, F(won));
+    const withWon = await legend(1.25), without = await legend(null);
+    ok("!! WHAT \"WON BY\" MEANS: a line under your friends says what the margin is when a friend shared one, and none when no friend did",
+        withWon.text === "won by: the points their run won its own race by, when they shared it" && withWon.afterList && without.text === null && errs.length === 0, JSON.stringify({ withWon, without }));
+    // ESC CLOSES THE DIALOG FIRST: with your friends (L) or the settings open over the end screen, Esc closes that and leaves the end screen up, the focus back on it;
+    // a second Esc closes the end screen
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    const esc = async (open1) => { await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&pause=1`); const e = await toEnd();
+        await pg.evaluate((w) => { if (w === "friends") window.__subShip.openFriends(); else document.getElementById("settingsBtn").click(); }, open1);
+        const shown = await pg.evaluate((w) => !document.getElementById(w === "friends" ? "scores" : "settings").hidden, open1);
+        await pg.keyboard.press("Escape"); const one = await pg.evaluate((w) => ({ dialog: !document.getElementById(w === "friends" ? "scores" : "settings").hidden, end: !document.getElementById("end").hidden, focus: document.activeElement && document.activeElement.id }), open1);
+        await pg.keyboard.press("Escape"); const two = await pg.evaluate(() => !document.getElementById("end").hidden);
+        return { e, shown, one, two }; };
+    const fr = await esc("friends"), se = await esc("settings");
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! ESC CLOSES THE DIALOG FIRST: your friends or the settings open over the end screen -- Esc closes the dialog only (the focus back on the end screen's button), a second Esc the end screen",
+        [fr, se].every((x) => x.e && x.shown && !x.one.dialog && x.one.end && !x.two && ["friendsOpen", "again"].includes(x.one.focus)) && errs.length === 0, JSON.stringify({ fr, se }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
