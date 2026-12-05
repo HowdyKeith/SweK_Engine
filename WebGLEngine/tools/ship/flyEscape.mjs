@@ -98,11 +98,11 @@ function auditScore(act, seeds = AUDIT, maxSteps = RECIPE.maxSteps) {
     return { score: sum / seeds.length, alive, fed: fed / seeds.length, strikes, caught, passes, fledPass };
 }
 /** See the header. `recipe` and `audit` are the registration's unless a gate hands in its own. */
-function trainOne(arm, s, recipe = RECIPE, audit = AUDIT) {
+function trainOne(arm, s, recipe = RECIPE, audit = AUDIT, hooks = null) {   // 2026-12-05 (escape round 16): `hooks` { onPoint, onIter } are handed to the trainer as they are; without them nothing changes
     if (!Number.isInteger(s) || s < 1) throw new Error(`flyEscape.trainOne: a draw is a whole number from 1 (got ${s})`);
     const fly = policyOf(arm, s), circuit = !CUSTOM && arm === "MLP" ? null : circuitOf(arm, s);
     const res = trainDockES({ envFactory: (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...SCENE, ...o }), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
-        ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) });
+        ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}), ...(hooks && hooks.onPoint ? { onPoint: hooks.onPoint } : {}), ...(hooks && hooks.onIter ? { onIter: hooks.onIter } : {}) });
     fly.setParams(res.params);
     const a = auditScore((o) => fly.act(o), audit, recipe.maxSteps);
     return { kind: "draw", arm, s, recipe: { ...recipe }, units: circuit ? circuit.units : null, edges: circuit ? circuit.edges.length : null, edgesHash: circuit ? hashEdges(circuit.edges) : null,
