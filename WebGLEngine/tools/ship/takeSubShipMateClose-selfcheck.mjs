@@ -32,9 +32,10 @@ console.log("2. THE FIGHT");
     ok("!! A PAIR IS THE SAME SEED AND SUB AT EACH STATION, the value +1 the sub sunk, -1 the lead lost (2303, the trained sub: 150 m off +1, 250 m off -1)",
         r.close === 1 && r.closeSunk === 1 && r.closeLost === 0 && r.ahead === -1 && r.aheadLost === 1 && r.aheadSunk === 0, JSON.stringify(r));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
-    // (2026-12-05, read: CREDITED) the page took it: the hard ship's mate at HARD_MATE_AT [250, 150], the station the hard game's mate is given
+    // (2026-12-05, read: CREDITED) the page took it: the hard ship's mate at HARD_MATE_AT [., 150], the station the hard game's mate is given (its distance ahead
+    // since taken from tools/ship/takeSubShipMateShort.mjs: 200 m; this study holds the 150 m off)
     ok("!! WHAT IT DECIDES: the hard ship's mate keeps station ahead (HARD_MATE_STATION) -- and, credited, 150 m off: HARD_MATE_AT [250, 150], the station the hard game gives its mate",
-        /const HARD_MATE_STATION = "ahead";/.test(page) && /const HARD_MATE_AT = Object\.freeze\(\[250, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
+        /const HARD_MATE_STATION = "ahead";/.test(page) && /const HARD_MATE_AT = Object\.freeze\(\[\d+, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
         && S.CLOSE[0] === 250 && S.CLOSE[1] === 150 && S.GAME_CHANGE.fight === null && /150 m off/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");

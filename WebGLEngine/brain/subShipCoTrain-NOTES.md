@@ -307,3 +307,9 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   THE HARD MATE'S STATION, 150 M AGAINST 250 M OFF, 250 M AHEAD (2026-12-04, read 2026-12-05; tools/ship/takeSubShipMateClose.mjs, five subs, seeds
   2261001-2261128): CREDITED -- close less ahead +0.058, z 2.61 (the hider 2.57; the trained sub -0.51, the one sub the other way again, not past -2); sunk 451
   against 414 of 640. The hard ship's mate now keeps station 250 m ahead and 150 m off. After 150 m and 350 m on both lost, the gain was sideways: in closer.
+  THE HARD MATE'S STATION, 100 M AGAINST 150 M OFF, 250 M AHEAD (2026-12-05; tools/ship/takeSubShipMateCloser.mjs, five subs, seeds 2271001-2271128): NOT
+  CREDITED -- closer less close +0.034, z 1.59 (the trained sub 1.58; the screen raider -0.71); sunk 467 against 447 of 640. The forecast's z 2.24 on 32 a sub shrank.
+  THE HARD MATE'S STATION, 200 M AGAINST 250 M AHEAD, 150 M OFF (2026-12-05; tools/ship/takeSubShipMateShort.mjs, five subs, seeds 2281001-2281128, flown with the
+  closer study): CREDITED -- short less 250 m +0.052, z 2.31 (the screen raider 2.15; no sub below 0.67); sunk 489 against 457 of 640. The hard ship's mate now
+  keeps station 200 m ahead and 150 m off. Last round 150 m ahead lost at 250 m off; at 150 m off, 200 m ahead wins -- the stations interact, so each step is flown
+  from the station the game has now.

@@ -48,5 +48,10 @@
   "date": "2026-12-04",
   "text": "Hard, as the sub: the hedgehog ship's mate now keeps station 250 m ahead and 150 m off, not 250 m off -- closer in did better.",
   "study": "tools/ship/takeSubShipMateClose.mjs"
+ },
+ {
+  "date": "2026-12-05",
+  "text": "Hard, as the sub: the hedgehog ship's mate now keeps station 200 m ahead and 150 m off, not 250 m ahead -- nearer ahead did better.",
+  "study": "tools/ship/takeSubShipMateShort.mjs"
  }
 ]

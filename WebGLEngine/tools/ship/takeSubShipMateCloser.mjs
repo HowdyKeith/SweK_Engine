@@ -16,6 +16,9 @@
 // REGISTERED WITH tools/ship/takeSubShipMateShort.mjs (200 m ahead, 150 m off) against the same station now. If both are credited, the game takes the one with the larger
 //   pooled lead, and the two together wait on a study of their own.
 // REGISTERED 2026-12-05, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateCloser-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateCloser.reading.json): NOT CREDITED. 100 m off less 150 m off +0.034, z 1.59 (the hider 1.26, the co3 sub 1.00, the trained sub 1.58,
+//   the screen raider -0.71, the wary sub -0.14); the sub sunk 467 at 100 m off against 447 at 150 m off, the lead lost 4 against 6, of 640. The forecast (z 2.24 on 32 a
+//   sub) did not hold. sub-vs-ship3d.html: the hard ship's mate stays 150 m off.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

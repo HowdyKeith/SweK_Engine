@@ -32,8 +32,9 @@ console.log("2. THE FIGHT");
     ok("!! A PAIR IS THE SAME SEED AND SUB AT EACH STATION, the value +1 the sub sunk, -1 the lead lost (2331, the trained sub: 100 m off +1, 150 m off -1)",
         r.trial === 1 && r.trialSunk === 1 && r.trialLost === 0 && r.now === -1 && r.nowLost === 1 && r.nowSunk === 0, JSON.stringify(r));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
-    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT, now [250, 150] -- the station the hard game gives its mate; credited, it becomes [250, 100]",
-        /const HARD_MATE_AT = Object\.freeze\(\[250, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
+    // (2026-12-05, read: NOT CREDITED) the page keeps 150 m off -- HARD_MATE_AT [., 150] (its distance ahead from tools/ship/takeSubShipMateShort.mjs, credited)
+    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT -- the station the hard game gives its mate; not credited, it stays 150 m off, not 100 m",
+        /const HARD_MATE_AT = Object\.freeze\(\[\d+, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
         && S.GAME_CHANGE.fight === null && /100 m off/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");

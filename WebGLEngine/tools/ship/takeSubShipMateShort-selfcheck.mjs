@@ -32,8 +32,9 @@ console.log("2. THE FIGHT");
     ok("!! A PAIR IS THE SAME SEED AND SUB AT EACH STATION, the value +1 the sub sunk, -1 the lead lost (2317, the trained sub: 200 m ahead +1, 250 m ahead -1)",
         r.trial === 1 && r.trialSunk === 1 && r.trialLost === 0 && r.now === -1 && r.nowLost === 1 && r.nowSunk === 0, JSON.stringify(r));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
-    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT, now [250, 150] -- the station the hard game gives its mate; credited, it becomes [200, 150]",
-        /const HARD_MATE_AT = Object\.freeze\(\[250, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
+    // (2026-12-05, read: CREDITED) the page took it: HARD_MATE_AT [200, 150]
+    ok("!! WHAT IT DECIDES: the hard ship's mate's station, HARD_MATE_AT -- the station the hard game gives its mate; credited, 200 m ahead and 150 m off: [200, 150]",
+        /const HARD_MATE_AT = Object\.freeze\(\[200, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
         && S.GAME_CHANGE.fight === null && /200 m ahead and 150 m off/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");
@@ -50,3 +51,5 @@ done();
 //   (the set-up row); NOW the old 250 m-off station (the set-up, same-fight and pair rows); seeds on the close study's range, 127 seeds (the seeds row); the rule at
 //   z 1.5, no sub veto (the rule row); trial less now reversed, the sunk counts swapped (the arithmetic row); the fight blind to the station, the pair's stations
 //   swapped (the pair row); the once-guard gone (the once row); the game change's text without the new station (the decides row).
+// SABOTAGE LOG (2026-12-05, read and credited -- the decides row now holds the page to it): 2 mutants in sub-vs-ship3d.html, both RED -- HARD_MATE_AT back at
+//   [250, 150]; the hard game giving its mate [250, 150] instead of HARD_MATE_AT.
