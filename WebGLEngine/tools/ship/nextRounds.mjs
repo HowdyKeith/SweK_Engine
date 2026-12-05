@@ -3537,8 +3537,15 @@ export const NEXT_ROUNDS = [
         why: "Which part of the correction carries the poorly homed lives' gain is still unsaid; twice the lives may tell it.",
     },
     {
-        id: "stations-learner-blow",
+        id: "stations-learner-blow-stop",
         blocker: "OPEN",
+        what: "From round 25 (brain/SUB_STATIONS_WIP.md section 55): the learner given a third unit, BLOW, held it on 0.80 of ticks; it lost no boat on 96 HELD seeds (COND 11, HOLD-C 6) but made 0.83 goals against COND's 2.78. Its blow leans on dropped (3.50) and breached (2.32) with a bias of only -0.44: nothing in its ten features says how long it has been blowing, so it cannot learn to stop.",
+        how: "Register first: round 25 with ONE change, an eleventh feature, the seconds since the blow began (0 when not blowing, /600), new TRAIN, SELECTION and HELD blocks and a new ES seed; BLOW-STOP against COND on value by verdict15 at the mission's price, against round 25's BLOW reported.",
+        why: "Round 25 found the safest captain yet and the least useful; whether a learner can hold the blow only as long as the leak needs is the open half of rounds 16, 19 and 25.",
+    },
+    {
+        id: "stations-learner-blow",
+        blocker: "DONE 2026-12-05 (brain/SUB_STATIONS_WIP.md section 55: COND BEATS BLOW 80 to 8 on value; the learned blow kept all 96 boats but fired on 0.80 of ticks, 0.83 goals against COND's 2.78)",
         what: "Rounds 18 and 24 (brain/SUB_STATIONS_WIP.md sections 39 and 53) put the learned courier captain level with COND from opposite sides (spending boats; keeping them). The held blow (rounds 16 and 19) keeps boats but, held for good, costs half the goals.",
         how: "Registered as round 25 (section 54): a third logistic unit BLOW over the same ten features forcing the main tank's ballast to -1 on the ticks it fires; round 18's price and ES numbers with seed 9025; sets 228001-228032 / 228501-228516 / 229001-229096; verdict15 against COND.",
         why: "The last candidate named for the learner; after it the learning question is answered or closed.",

@@ -1218,3 +1218,22 @@ Keith, 2026-12-05: "all the suggested next rounds" -- the stations one was "the 
 **EXPECTATION.** The ES may find a blow worth holding only near the end of a lost boat's run, which the training sees rarely. NO DIFFERENCE SHOWN about 55 percent; COND BEATS BLOW about 25 (a learned blow that fires too often holds boats up, as HOLD-C did); BLOW BEATS COND about 20.
 
 **Cost:** about 2 hours of training on 4 workers, then 384 HELD runs.
+
+## 55. ROUND 25 RESULT (2026-12-05; `brain/learnedCourierBlow.json` frozen at the commit before any HELD seed; `brain/blowHeld.jsonl`, 384 runs, committed unread at `80bebfc81`, then read ONCE): **COND BEATS BLOW -- the learner found the blow, and held it nearly always**
+
+**THE VERDICT (verdict15 at the mission's price, 96 pairs): COND BEATS BLOW on the mission value.** COND is ahead on 80 seeds and BLOW on 8 (p for COND 2.3e-16). Goals: COND BEATS BLOW (85 to 1). Survival: **BLOW BEATS COND (11 to 0)**.
+
+| captain | kept | lost | mean goals | mean value | surfaced after the breach |
+|---------|------|------|------------|------------|---------------------------|
+| BLOW    | 96/96 | none | 0.833 | 0.833 | 774 s |
+| COND    | 85/96 | 9 crushed, 2 broached | 2.781 | 2.630 | 466 s |
+| BUDGET  | 42/96 | 48 crushed, 6 broached | 2.260 | 1.763 | 260 s |
+| HOLD-C  | 90/96 | 6 broached | 1.333 | 1.235 | 619 s |
+
+**Reported, not registered.** BLOW against BUDGET: BUDGET BEATS BLOW on value (62 to 29) and goals (70 to 8); BLOW BEATS BUDGET on survival (54 to 0). BLOW against HOLD-C: HOLD-C BEATS BLOW on value (44 to 24) and goals (47 to 18); BLOW BEATS HOLD-C on survival (6 to 0). **The blow fired in all 96 runs, on 0.797 of the ticks** (no run was lost, so there is no lost-run share). The weights: SURFACE [-3.15, 0.81, 2.30, 1.77, -0.24, -3.87, 0.28, 0.06, -0.72, -1.64]; DROP [-0.54, -3.97, -2.05, 0.90, -0.29, -1.49, 1.45, -2.08, -3.91, -3.37]; BLOW [-1.74, 0.66, 1.89, -1.18, 2.32, -2.42, 3.50, -0.06, 1.02, -0.44] (features charge, depth/60, vz, depthError/10, breached, air, dropped, legNeed-charge, goalJustReached, 1).
+
+**What it says.** Given a blow it can hold, the learner held it most of the time. It is the safest captain any round has made: no boat lost on 96 HELD seeds, where COND loses 11 and HOLD-C 6. And it is the least useful: 0.83 goals, under a third of COND's and below HOLD-C's 1.33, which holds its blow for good once breached. Its blow weights lean on `dropped` (3.50) and `breached` (2.32) and against `air` (-2.42) and the bias is only -0.44, so a boat that has dropped its weight or been breached blows almost whenever it still has air. That is a blow held far beyond the leak. The training's TRAIN fitness (33.0) against its SELECTION fitness (14.2) also says the choice carried a captain the training seeds favoured more than the selection seeds did.
+
+**Against the expectation (written first):** NO DIFFERENCE SHOWN about 55: NO. COND BEATS BLOW about 25: **YES**, and for the reason given ("a learned blow that fires too often holds boats up, as HOLD-C did"), more so than HOLD-C. BLOW BEATS COND about 20: NO.
+
+**What it does not say.** It does not say a learned blow cannot help: one ES run, one seed, ten features, at the mission's price. A price that charged lost boats less, or a feature that says how long the boat has been blowing, might let it learn to stop. Of this learner in this scene.
