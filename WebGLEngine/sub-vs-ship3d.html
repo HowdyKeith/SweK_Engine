@@ -221,9 +221,13 @@ const LIGHTS = q.get("lights") === "1", SHIP_LAMP = Object.freeze({ range: 260, 
 // per-frame refill (about 10 ms in node) and its material (Lambert 83 ms, one side 86 ms) were not. "light" is that cheaper sea; "auto" (the default) takes it
 // where the WebGL renderer names a software one (ui/oceanTier.mjs classifyAdapter), else "full". Chosen in the settings or by ?sea=; applies when the page opens.
 // (2026-12-04) THE LIGHT SEA IN TWO TIERS: a fine grid (NEAR_HALF m about where the camera looks, cells the full sea's 12.9 m) where the eye sees waves, and a
-// coarse one (60 m cells) for the far water, the near tier masked out of it by the stencil so the two never draw over each other -- about the triangles of the
-// 70-cell grid it replaced. The near tier is rebuilt each time that point crosses a NEAR_SNAP m square (labels stay on the world's grid). Measured below.
-const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ near: 62, far: 30, antialias: false }) }), NEAR_HALF = 400, NEAR_SNAP = 100, SEA_PREFS = Object.freeze(["auto", "full", "light"]);
+// coarse one (60 m cells) for the far water -- about the triangles of the 70-cell grid it replaced. (2026-12-05) BLENDED, not cut: over SEA_BLEND m inside
+// the near tier's edge it fades out and the far tier fades in (seaFade below), the far tier's share worked so the two layers together keep the sea's opacity;
+// inside that band the far tier is not drawn at all (it was a stencil until 2026-12-05, a hard edge).
+// (2026-12-05) TWO TIERS FOR THE FULL SEA TOO? Measured and NOT TAKEN: a full sea of two tiers (an 80-cell near tier, 10 m cells, and the far tier, antialiased) drew
+// 15,392 triangles against 39,200 but cost 76-87 ms a frame against 87-95 ms on the software renderer -- about 10%, the antialiasing and the fill being the cost there,
+// and on a GPU 39,200 triangles cost little -- while its far water lost the full sea's detail. The full sea stays one grid; two tiers are for the light sea. The near tier is rebuilt each time that point crosses a NEAR_SNAP m square (labels stay on the world's grid). Measured below.
+const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ near: 62, far: 30, antialias: false }) }), NEAR_HALF = 400, NEAR_SNAP = 100, SEA_BLEND = 60, SEA_EDGE_IN = 4, SEA_PREFS = Object.freeze(["auto", "full", "light"]);
 /** The renderer's name as WebGL reports it ("" when it will not say), from a throwaway context. */
 function glRendererName() { try { const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl"); if (!gl) return ""; const x = gl.getExtension("WEBGL_debug_renderer_info"), name = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); return String(name || ""); } catch { return ""; } }
 // (2026-12-04) MEASURE MY FRAME RATE (the settings): a slow computer that does not name a software renderer is found by its frame time -- measured on the full sea
@@ -235,7 +239,7 @@ function readSeaMeasure() { try { const v = JSON.parse(localStorage.getItem(SEA_
 function seaDetailOf(pref, name, measured = null) { return pref === "full" || pref === "light" ? pref : classifyAdapter({ description: name }).kind === "fallback" ? "light" : measured && measured.sea === "full" && measured.ms > SEA_BUDGET_MS ? "light" : "full"; }
 const seaPref = (() => { const u = q.get("sea"); if (SEA_PREFS.includes(u)) return u; try { const k = localStorage.getItem("subShip.sea"); if (SEA_PREFS.includes(k)) return k; } catch { /* none */ } return "auto"; })();
 const GL_NAME = seaPref === "auto" ? glRendererName() : "", SEA = seaDetailOf(seaPref, GL_NAME, readSeaMeasure());
-const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true, stencil: true }); canvas.dataset.sea = SEA;
+const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true }); canvas.dataset.sea = SEA;
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b2a35); scene.fog = new THREE.Fog(0x0b2a35, 600, 2200);
 const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
@@ -246,19 +250,29 @@ const SEABED = duelModel().spec.seabed;
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -SEABED; scene.add(floor);
 const grid = new THREE.GridHelper(4000, 40, 0x56604a, 0x46503c); grid.position.y = -SEABED + 0.05; scene.add(grid);
 const seaSurface = createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), SEA_LOOK = { color: 0x0d4a58, opacity: 0.5 };
+/** (2026-12-05) The blend at the near tier's edge, patched into a sea material: e, the larger of |x - cx| and |z - cz|, against the band ending SEA_EDGE_IN m inside the
+ *  near tier's edge (its vertices move a little sideways with the waves). The near tier draws f = 1 - smoothstep(band) of itself; the far tier (sign -1) draws the
+ *  share that makes 1 - (1 - opacity f)(1 - opacity g) = opacity, so the two together are as opaque as either alone, and nothing where g is 0. */
+function seaFade(mat, sign) { const fade = { uSeaC: { value: new THREE.Vector2() }, uSeaH: { value: NEAR_HALF - SEA_EDGE_IN }, uSeaB: { value: SEA_BLEND }, uSeaS: { value: sign } }; mat.userData.fade = fade;
+    mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, fade);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSeaXZ;").replace("#include <project_vertex>", "#include <project_vertex>\nvSeaXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vSeaXZ; uniform vec2 uSeaC; uniform float uSeaH, uSeaB, uSeaS;")
+            .replace("#include <color_fragment>", "#include <color_fragment>\n{ vec2 q = abs(vSeaXZ - uSeaC); float f = 1.0 - smoothstep(uSeaH - uSeaB, uSeaH, max(q.x, q.y)); float a = uSeaS > 0.0 ? f : (1.0 - (1.0 - opacity) / (1.0 - opacity * f)) / opacity; if (a <= 0.001) discard; diffuseColor.a *= a; }"); };
+    mat.customProgramCacheKey = () => "seaFade"; mat.needsUpdate = true; return fade; }
 /** The sea for a detail: the full one grid, or the light one's two tiers in a group with the same face (mesh, update, heightAt, water, recentre, tris). */
 function makeSea(detail) {
     const D0 = SEA_DETAILS[detail], tris = (m) => m.geometry.index.count / 3;
     if (!D0.near) { const one = createSeaMesh(THREE, seaSurface, { half: 900, n: D0.n, ...SEA_LOOK }); return Object.assign(one, { recentre() { return false; }, tris: () => tris(one), centre: null }); }
     const group = new THREE.Group(), far = createSeaMesh(THREE, seaSurface, { half: 900, n: D0.far, ...SEA_LOOK });
-    Object.assign(far.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.KeepStencilOp }); far.mesh.renderOrder = 3; group.add(far.mesh);
+    seaFade(far.material, -1); far.mesh.renderOrder = 3; group.add(far.mesh);
     let near = null, centre = null, lastT = 0;
     const self = { mesh: group, far, get near() { return near; }, get centre() { return centre; }, water: null, heightAt: far.heightAt,
         update(t) { lastT = t; far.update(t); near.update(t); return t; }, tris: () => tris(far) + tris(near),
         /** keep the near tier about (x, z): rebuilt only when the NEAR_SNAP square changes. Returns whether it was rebuilt. */
         recentre(x, z) { const c = [Math.round(x / NEAR_SNAP) * NEAR_SNAP, Math.round(z / NEAR_SNAP) * NEAR_SNAP]; if (centre && c[0] === centre[0] && c[1] === centre[1]) return false;
             if (near) { group.remove(near.mesh); near.dispose(); } near = createSeaMesh(THREE, seaSurface, { half: NEAR_HALF, n: D0.near, cx: c[0], cz: c[1], t: lastT, ...SEA_LOOK });
-            Object.assign(near.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); near.mesh.renderOrder = 2; group.add(near.mesh);
+            seaFade(near.material, 1); near.mesh.renderOrder = 2; group.add(near.mesh);
+            for (const m of [near.material, far.material]) m.userData.fade.uSeaC.value.set(c[0], c[1]);
             centre = c; self.water = near.water; return true; } };
     self.recentre(0, 0); return self;
 }
@@ -397,7 +411,8 @@ function shareFriends() { const url = friendsLink(), say = (t) => { $("friendsMs
     try { navigator.clipboard.writeText(url).then(() => say("link copied"), byHand); } catch { byHand(); } }
 /** (2026-12-05) YOUR TALLY AGAINST THIS FRIEND, on the end screen after a race against their run: won, lost and tied over every race kept against it, and a
  *  button to your friends list. The name only ever as text. Nothing when the race is not against a named or margin-carrying run (no friend kept). */
-function friendTallyInto(el) { const f = readFriends().find((x) => x.key === friendKey()); if (!el || !f) return null; const t = f.tally, n = t.won + t.lost + t.tied;
+// (only a race that was itself counted: writeFriend's rule)
+function friendTallyInto(el) { if (!state.racing || !(state.raceBy || state.raceWon !== null)) return null; const f = readFriends().find((x) => x.key === friendKey()); if (!el || !f) return null; const t = f.tally, n = t.won + t.lost + t.tied;
     const box = document.createElement("div"); box.id = "friendTally"; const line = document.createElement("div");
     line.textContent = `you against ${f.by || "this run"}: ${t.won} won, ${t.lost} lost${t.tied ? `, ${t.tied} tied` : ""} (${n} ${n === 1 ? "race" : "races"})`;
     const b = document.createElement("button"); b.id = "friendsOpen"; b.textContent = "your friends"; b.onclick = () => { const sc = $("scores"); sc.hidden = false; drawScores(); const T = $("friends"); (T || $("scoresClose")).scrollIntoView({ block: "nearest" }); $("scoresClose").focus(); };
@@ -548,7 +563,6 @@ function showEnd(r) {
     // (2026-12-04) the race's end: the bar as it finished, and the result kept beside this mission's best (the scores list shows the tally)
     if (raced !== null) { const side = raceBarInto($("endRace"), sc, raced, "at the end", ["you won the race", "the ghost won the race", "a tied race"]); writeRace(side); writeFriend(side, sc, raced); friendTallyInto($("endRace")); }
     showBest();
-    offerSeaMeasure();   // (2026-12-05) after a slow first game on the full sea, offered once
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
     if (live && live.rec && (!live.rec.replay || live.rec.until !== undefined)) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.escort === "pair" ? { mate: state.mate, ...(state.mateHelm !== "plain" ? { mateHelm: state.mateHelm } : {}) } : {}), ...(state.daily ? { daily: state.daily } : {}) });
         state.replayUrl = `${location.origin}${location.pathname}#${h}`; $("share").hidden = false;
@@ -557,7 +571,8 @@ function showEnd(r) {
         // (2026-12-04) YOUR BEST RACE WIN: a race won by more than the widest win kept for this mission keeps its run, to watch and to share as a race
         if (raced !== null && sc > raced + 1e-9) { const old = readRaceRun(); if (!old || sc - raced > old.margin + 1e-9) try { localStorage.setItem(bestKey().replace("subShip.best.", "subShip.raceRun."), JSON.stringify({ run: h.toString(), margin: sc - raced, you: sc, ghost: raced })); } catch { /* not kept */ } } }
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
-    if ($("mateGame") && !(run && run.replay)) startMateTour();   // (2026-12-04) the first pair game you finish as the ship: a short tour of your mate's game
+    if ($("mateGame") && !(run && run.replay)) startMateTour();
+    if (!(run && run.replay)) offerSeaMeasure();   // (2026-12-05) after a slow first game on the full sea, offered once (the end screen up first)   // (2026-12-04) the first pair game you finish as the ship: a short tour of your mate's game
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
     // (2026-12-04) REMATCH THE GHOST: the same race again -- from the start, or from the moment it was taken over
     if ($("rematch")) $("rematch").onclick = () => { if (raceFromT === null) runDuel(); else takeOverAt(raceFromT, true); };
@@ -1002,7 +1017,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, friendTallyInto, HARD_MATE_AT, SEA, SEA_DETAILS, seaDetailOf, measureFrameRate, SEA_BUDGET_MS, offerSeaMeasure, gameFrames, seaPref, get seaN() { return sea.water.n ?? null; }, get seaTris() { return sea.tris(); }, get seaCentre() { return sea.centre; }, sea, seaLookPoint, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, friendTallyInto, HARD_MATE_AT, SEA, SEA_DETAILS, seaDetailOf, measureFrameRate, SEA_BUDGET_MS, offerSeaMeasure, gameFrames, seaPref, get seaN() { return sea.water.n ?? null; }, get seaTris() { return sea.tris(); }, get seaCentre() { return sea.centre; }, sea, seaLookPoint, SEA_BLEND, NEAR_HALF, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); drawMateMap(); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */

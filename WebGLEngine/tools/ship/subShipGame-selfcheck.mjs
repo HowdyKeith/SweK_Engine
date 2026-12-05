@@ -26,6 +26,7 @@
 //  20  WHAT YOUR MATE CHASED IN A REPLAY, THE TOUR OF YOUR MATE'S GAME, ONE FRIEND'S LATEST RACE AS A SHORT LINK   (2026-12-04)
 //  21  THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES   (2026-12-04)
 //  22  YOUR MATE'S STATION IN A REPLAY, A FRIEND'S LINK INTO THE RACE, MEASURE MY FRAME RATE, THE LIGHT SEA'S TWO TIERS   (2026-12-04)
+//  23  THE SEA'S TIERS BLENDED, THE SEA OFFER AFTER A SLOW GAME, YOUR TALLY AGAINST A FRIEND ON THE END SCREEN   (2026-12-05)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -868,19 +869,78 @@ await section(async () => {
     ok("!! MEASURE MY FRAME RATE: measured and kept with the sea it was measured on; on the light sea it says only that; on a chosen full sea, slow here, it says so and to choose light; auto goes light on a slow full-sea measurement only",
         /^\d+ ms a frame \(\d+ a second\) on the light sea$/.test(onLight.msg) && onLight.kept.sea === "light" && onLight.kept.ms > 0 && /^\d+ ms a frame \(\d+ a second\): slow for the full sea -- choose light for a smoother game$/.test(onFull.msg)
         && onFull.kept.sea === "full" && onFull.kept.ms > 1000 / 30 && onFull.rule.join() === "light,full,full,full,full" && errs.length === 0, JSON.stringify({ onLight, onFull }));
-    // THE LIGHT SEA'S TWO TIERS: a fine near tier (cells the full sea's) where the camera looks and a coarse far one, the near masked out of the far by the stencil
-    // (a stencil buffer asked for); the near tier follows the view, rebuilt when that point crosses a 100 m square
+    // THE LIGHT SEA'S TWO TIERS: a fine near tier (cells the full sea's) where the camera looks and a coarse far one, the near drawn first and the far after it
+    // (2026-12-05: blended at the edge, section 23 -- the stencil that cut them is gone); the near tier follows the view, rebuilt when that point crosses a 100 m square
     await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
     const tiers = await pg.evaluate(() => { const h = window.__subShip, S = h.sea, gl = document.getElementById("view").getContext("webgl2"), T = window.__subShip.THREE || null, nm = S.near.material, fm = S.far.material, p = h.seaLookPoint(), cell = (w) => (2 * w.half) / w.n;
         // where the camera's view meets the sea, worked here from the camera itself (its matrix's -z), capped at 600 m out
         const c = h.camera.position, e = h.camera.matrixWorld.elements, dir = [-e[8], -e[9], -e[10]], fl = Math.hypot(dir[0], dir[2]), dd = dir[1] < -1e-3 ? Math.min(600, (c.y / -dir[1]) * fl) : 600, own = [c.x + (dir[0] / fl) * dd, c.z + (dir[2] / fl) * dd];
-        return { stencil: gl.getContextAttributes().stencil, near: [nm.stencilWrite, nm.stencilFunc, nm.stencilZPass, S.near.mesh.renderOrder], far: [fm.stencilWrite, fm.stencilFunc, fm.stencilZPass, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100), own: own.map((v) => Math.round(v / 100) * 100), fromCam: Math.hypot(own[0] - c.x, own[1] - c.z) }; });
+        return { stencil: [nm.stencilWrite, fm.stencilWrite], near: [nm.userData.fade.uSeaS.value, S.near.mesh.renderOrder], far: [fm.userData.fade.uSeaS.value, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100), own: own.map((v) => Math.round(v / 100) * 100), fromCam: Math.hypot(own[0] - c.x, own[1] - c.z) }; });
     const moved = await pg.evaluate(() => { const h = window.__subShip, c0 = JSON.stringify(h.seaCentre); document.getElementById("follow").value = "sub"; document.getElementById("follow").dispatchEvent(new Event("change")); h.at(200); return new Promise((r) => setTimeout(() => r({ c0, c1: JSON.stringify(h.seaCentre), look: JSON.stringify(h.seaLookPoint().map((v) => Math.round(v / 100) * 100)) }), 1500)); });
     await pg.evaluate(() => localStorage.clear()); await pg.close();
-    // three's constants: AlwaysStencilFunc 519, NotEqualStencilFunc 517, ReplaceStencilOp 7681, KeepStencilOp 7680
-    ok("!! THE LIGHT SEA'S TWO TIERS: a stencil buffer; the near tier (cells 12.9 m, the full sea's; 400 m about where the camera looks) writes the stencil and draws first, the far tier (60 m cells) draws only where the near did not; the near tier moves with the view",
-        tiers.stencil === true && tiers.near.join() === "true,519,7681,2" && tiers.far.join() === "true,517,7680,3" && Math.abs(tiers.cells[0] - 1800 / 140) < 0.1 && tiers.cells[1] === 60 && tiers.half === 400
+    ok("!! THE LIGHT SEA'S TWO TIERS: the near tier (cells 12.9 m, the full sea's; 400 m about where the camera looks) fading out at its edge and drawn first, the far tier (60 m cells) fading in there and drawn after; no stencil; the near tier moves with the view",
+        tiers.stencil.join() === "false,false" && tiers.near.join() === "1,2" && tiers.far.join() === "-1,3" && Math.abs(tiers.cells[0] - 1800 / 140) < 0.1 && tiers.cells[1] === 60 && tiers.half === 400
         && JSON.stringify(tiers.centre) === JSON.stringify(tiers.own) && tiers.fromCam > 50 && JSON.stringify(tiers.centre) === JSON.stringify(tiers.look) && moved.c1 !== moved.c0 && moved.c1 === moved.look && errs.length === 0, JSON.stringify({ tiers, moved }));
+});
+console.log("23. THE SEA'S TIERS BLENDED, THE SEA OFFER AFTER A SLOW GAME, YOUR TALLY AGAINST A FRIEND ON THE END SCREEN (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE TIERS BLENDED: the sea alone (everything else hidden, no fog), seen from 300 m straight above the near tier's edge, drawn and read at once -- the column
+    // brightness steps less across the cut's place with the blend than with the band cut to nothing; inside the near tier the far tier draws nothing (the near tier hidden: there, only the background -- read from a shot with no sea at all)
+    await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
+    const blend = await pg.evaluate(() => { const h = window.__subShip, S = h.sea, T = h.camera, sc = h.scene, keep = new Set([S.mesh]), hid = [];
+        for (const o of sc.children) if (!keep.has(o) && o.visible && !o.isLight) { o.visible = false; hid.push(o); } const fog = sc.fog; sc.fog = null;
+        const c = S.centre, edge = h.NEAR_HALF - 4 - h.SEA_BLEND / 2, cv = document.createElement("canvas"); cv.width = h.renderer.domElement.width; cv.height = h.renderer.domElement.height; const g = cv.getContext("2d");
+        const shoot = (x, z) => { T.position.set(x, 300, z); T.up.set(0, 0, -1); T.lookAt(x, 0, z); T.updateMatrixWorld(); h.renderer.render(sc, T); g.drawImage(h.renderer.domElement, 0, 0); return g.getImageData(0, 0, cv.width, cv.height).data; };
+        const cols = (px) => { const W = cv.width, H = cv.height, out = []; for (let b = 0; b < W / 16; b++) { let sum = 0, n = 0; for (let y = 0; y < H; y += 2) for (let x = b * 16; x < b * 16 + 16; x++) { const i = (y * W + x) * 4; sum += px[i] + px[i + 1] + px[i + 2]; n++; } out.push(sum / n); } return out; };
+        // the cut's own place on the screen (the band's outer end, SEA_EDGE_IN inside the near tier): the brightness just inside it against just outside it, over the
+        // whole height -- a hard cut is near water against far water there; blended, the near tier has faded out on both sides
+        const P = () => { const v = new (h.camera.position.constructor)(c[0] + h.NEAR_HALF - 4, 0, c[1]).project(T); return Math.round((v.x + 1) / 2 * cv.width); };
+        const step = (px) => { const W = cv.width, H = cv.height, p = P(), mean = (x0, x1) => { let sum = 0, n = 0; for (let y = 0; y < H; y += 2) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; sum += px[i] + px[i + 1] + px[i + 2]; n++; } return sum / n; }; return Math.abs(mean(p - 20, p - 4) - mean(p + 4, p + 20)); };
+        const F = [S.near.material.userData.fade, S.far.material.userData.fade], band = F[0].uSeaB.value;
+        const soft = step(shoot(c[0] + edge, c[1])); for (const f of F) f.uSeaB.value = 0.01; const hard = step(shoot(c[0] + edge, c[1])); for (const f of F) f.uSeaB.value = band;
+        // inside: the near tier hidden, the far tier alone over a patch well inside the band -- the background's colour (the scene's) everywhere there
+        S.mesh.visible = false; const ref = shoot(c[0] + 100, c[1]), bg = [ref[0], ref[1], ref[2]]; S.mesh.visible = true;   // the background as drawn
+        S.near.mesh.visible = false; const px = shoot(c[0] + 100, c[1]), W = cv.width, diff = (p, i) => Math.abs(p[i] - bg[0]) + Math.abs(p[i + 1] - bg[1]) + Math.abs(p[i + 2] - bg[2]); let off = 0, n = 0; for (let y = 200; y < 400; y += 7) for (let x = 300; x < 600; x += 7) { const i = (y * W + x) * 4; n++; if (diff(px, i) > 6) off++; }
+        const out = shoot(c[0] + h.NEAR_HALF + 120, c[1]); let seaOut = 0; for (let y = 200; y < 400; y += 7) for (let x = 300; x < 600; x += 7) { const i = (y * W + x) * 4; if (diff(out, i) > 6) seaOut++; }
+        S.near.mesh.visible = true; sc.fog = fog; for (const o of hid) o.visible = true;
+        return { soft: +soft.toFixed(1), hard: +hard.toFixed(1), band, inside: off / n, outside: seaOut / n, signs: F.map((f) => f.uSeaS.value), centres: F.map((f) => [f.uSeaC.value.x, f.uSeaC.value.y].join()), centre: c.join() }; });
+    ok("!! THE SEA'S TIERS BLENDED: across the near tier's edge the brightness steps under half as much as with the band cut to nothing; the far tier draws nothing well inside the near tier, and draws outside it; both blended about the near tier's centre",
+        blend.soft < blend.hard * 0.5 && blend.hard > 3 && blend.band === 60 && blend.inside === 0 && blend.outside > 0.9 && blend.signs.join() === "1,-1" && blend.centres.every((x) => x === blend.centre) && errs.length === 0, JSON.stringify(blend));
+    // THE SEA OFFER: on the full sea, a first game whose frames ran slower than 30 a second ends with the offer -- how fast it ran -- and "Measure and decide": slow
+    // here, "Use the light sea" takes the light sea from the next open. Once only: the next slow game, no offer; on the light sea, or with a measurement kept, none
+    const slowGame = async (url) => { await open(url); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 40; i++) h.gameFrames.push(100); for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1);
+        const o = document.getElementById("seaOffer"); return o ? { shown: true, text: document.getElementById("seaOfferText").textContent, go: !!document.getElementById("seaOfferGo") } : { shown: false }; }); };
+    const first = await slowGame(`${base}?cls=corvette&seed=4&play=sub&pause=1&sea=full`);
+    await pg.click("#seaOfferGo"); await pg.waitForFunction(() => /a frame/.test(document.getElementById("seaOfferText").textContent) || document.getElementById("seaOfferLight"), null, { timeout: 90000, polling: 500 });   // (polled: frames crawl in the once-after-opening wait)
+    const measured = await pg.evaluate(() => ({ text: document.getElementById("seaOfferText").textContent, light: !!document.getElementById("seaOfferLight"), kept: JSON.parse(localStorage.getItem("subShip.seaMs")) }));
+    await pg.click("#seaOfferLight"); const took = await pg.evaluate(() => ({ text: document.getElementById("seaOfferText").textContent, pref: localStorage.getItem("subShip.sea") }));
+    await pg.evaluate(() => localStorage.removeItem("subShip.sea")); const again = await slowGame(`${base}?cls=corvette&seed=5&play=sub&pause=1&sea=full`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); }); const onLight = await slowGame(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); localStorage.setItem("subShip.seaMs", JSON.stringify({ ms: 20, sea: "full", when: 1 })); }); const measuredBefore = await slowGame(`${base}?cls=corvette&seed=4&play=sub&pause=1&sea=full`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); }); const fast = await (async () => { await open(`${base}?cls=corvette&seed=4&play=sub&pause=1&sea=full`); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 40; i++) h.gameFrames.push(20); for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !!document.getElementById("seaOffer"); }); })();
+    // and the frame times are the game's own: a live game played unpaused records them
+    await pg.evaluate(() => localStorage.clear()); await open(`${base}?cls=corvette&seed=4&play=sub`); await pg.waitForTimeout(2500); const recorded = await pg.evaluate(() => window.__subShip.gameFrames.length);
+    ok("!! THE SEA OFFER: after a slow first game on the full sea (about 10 frames a second), offered on the end screen; measured, slow here, \"Use the light sea\" takes it from the next open; never again after; not on the light sea, nor with a measurement kept, nor after a game that ran fast; a live game records its frame times",
+        first.shown && first.text === "This game ran at about 10 frames a second. A lighter sea may run smoother." && first.go && measured.light && /slow for the full sea/.test(measured.text) && measured.kept.sea === "full"
+        && took.pref === "light" && took.text === "the light sea from the next time the page opens" && !again.shown && !onLight.shown && !measuredBefore.shown && !fast && recorded > 10 && errs.length === 0,
+        JSON.stringify({ first, measured: { ...measured, kept: measured.kept && measured.kept.sea }, took, again: again.shown, onLight: onLight.shown, measuredBefore: measuredBefore.shown, fast, recorded }));
+    // YOUR TALLY AGAINST A FRIEND: a race against a named run ends with your tally against it -- a race, then two -- and "your friends" opens the list; the name
+    // only as text; a race against a run with no name or margin (no friend kept) shows no tally
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); const runHash = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return h.replayUrl.split("#")[1]; });
+    const race = async (extra) => { await open(`${base}?pause=1#${runHash}&ghost=1${extra}`); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); const t = document.getElementById("friendTally"); return t ? { text: t.firstChild.textContent, html: t.innerHTML, btn: !!document.getElementById("friendsOpen") } : null; }); };
+    const one = await race("&by=%3Ci%3EZo%C3%AB%3C%2Fi%3E"), two = await race("&by=%3Ci%3EZo%C3%AB%3C%2Fi%3E");
+    await pg.click("#friendsOpen"); const list = await pg.evaluate(() => ({ shown: !document.getElementById("scores").hidden, rows: document.querySelectorAll("#friends tr").length, focus: document.activeElement && document.activeElement.id }));
+    const nameless = await race("");
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    const tallyRe = (n) => new RegExp(`^you against iZoë/i: \\d+ won, \\d+ lost(, \\d+ tied)? \\(${n === 1 ? "1 race" : `${n} races`}\\)$`);
+    ok("!! YOUR TALLY AGAINST A FRIEND: the race's end shows your tally against that run -- 1 race, then 2 -- its name as text (\"<i>Zoë</i>\" cleaned, no tag in the page); \"your friends\" opens the list; a race against a nameless run shows none",
+        one && two && tallyRe(1).test(one.text) && tallyRe(2).test(two.text) && !/<i>/.test(two.html) && one.btn && list.shown && list.rows === 2 && list.focus === "scoresClose" && nameless === null && errs.length === 0,
+        JSON.stringify({ one: one && one.text, two: two && two.text, list, nameless }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
