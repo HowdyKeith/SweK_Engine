@@ -8,10 +8,14 @@
 //   2  THE TAKE-OFF SCENE       off by default it changes nothing; on, a jump is away at once, out of reach, not feeding, for AWAY ticks, and a strike gives it up; it lands when it stops asking
 //   3  THE RECORDS              made here: G1 and G2 better, worse and not told; the choice by rule; broken sets refused
 //   4  THE COMMAND              run | read; before the verdict no round life is scored and no record read
+//   5  THE VERDICT              the results file as committed unread at 832787efa: the checks, the reading to the line, G1 and G2, the chosen fly again, what is described, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 the test lives round 14's 1 | T2 the round in the walking scene 1 | T3 AWAY 6 2 | T4 a jump a tick late 1 | T5 an
 //   away fly feeds 1 | T6 an away fly can be caught 4 | T7 it walks when it jumps 1 | T8 it lands while still asking 2 | T9 the option on by default 1 | T10 G1 reversed 2 | T11 the command another
 //   round's 1 | T12 a round life scored before the verdict 1 | T13 an expectation moved 1. FINDING: T12 first went 0 red -- the check looked for C.TEST) and missed C.TEST.slice(...); it now refuses
 //   any lifeReturns over the round's lives. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading 249 above 1 | V3 G1 reversed 5 | V4 AWAY 6 4 |
+//   V5 the round in the walking scene 3 | V6 the note names another commit 1 | V7 the note drops round 14 beside it 1 | V8 the note's G1 CANNOT came 1 | V9 the whole round run after the marker 1.
+//   FINDING: V8 first went 0 red -- the note check read only the expectations that came; it now reads every one. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +24,7 @@ import * as C from "./flyEscapeGfNear.mjs";
 import * as C14 from "./flyEscapeGfModel.mjs";
 import * as R3 from "./flyEscapeFresh.mjs";
 import { EscapeEnv, RULES, AWAY } from "../../brain/rl/escapeEnv.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -94,5 +99,34 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_GF_NEAR_WIP.md section 8): the only scores on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 832787efa before it was read, and is read here from the file; the chosen fly scored again on the test lives, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines);
+    ok("!! the results file is the one the run wrote: 204 records, sha256 3a188c2e863419632...", lines.length === 204 && createHash("sha256").update(bytes).digest("hex") === "3a188c2e863419632697f14bea2d0fef3ad4e2861305a446d21bed259f23f766");
+    ok("!! THE CHECKS HOLD (three trial scores and the reflex's 400 test returns recomputed), and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "chosen: threshold 1.2 mV, tick 10 ms, trial mean 0.9570",
+        "best on trial at each tick: 5 ms 0.4 mV 0.9245 | 10 ms 1.2 mV 0.9570 | 20 ms 1 mV 0.9558 | 40 ms 0.9 mV 0.9555 | 80 ms 0.95 mV 0.9557",
+        "fly      test mean  caught/strikes  fled passes  fed (take-off scene)",
+        "GF       0.9557     0/768       23/644       0.9115",
+        "reflex   0.9224     0/1183      38/878       0.8449",
+        "fleeAll  0.6322     0/1232      897/897      0.2645",
+        "G1 (GF against the reflex, the same life): 248 above, 66 below, 86 equal; exact two-sided p 1.826e-6",
+        "  IN THE TAKE-OFF SCENE THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN THE REFLEX",
+        "G2 (GF against fleeing everything): 400 above, 0 below, 0 equal; exact two-sided p 7.745e-121",
+        "  IN THE TAKE-OFF SCENE THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN FLEEING FROM EVERYTHING",
+        "described: the potential for a strike at 4 cells (17.1 deg): 0.401 still, 0.497 closing; 3 cells (22.6 deg): 0.851 still, 1.020 closing; 2.5 cells (27.0 deg): 1.300 still, 1.538 closing; 2 cells (33.4 deg): 1.976 still, 2.336 closing mV"]));
+    ok("!! *** G1: IN THE TAKE-OFF SCENE THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN THE REFLEX (248 above, 66 below, 86 equal) *** -- G2: BETTER THAN FLEEING FROM EVERYTHING (400 to 0)",
+        R.G1.word === C.WORDS.G1[0] && R.G1.above === 248 && R.G1.below === 66 && R.G1.ties === 86 && R.G2.word === C.WORDS.G2[0] && R.G2.above === 400);
+    const gf = lines.find((r) => r.kind === "test" && r.fly === "GF"), again = C.lifeReturns(() => C.gfFly(R.choice.volts, R.choice.tick), C.TEST);
+    ok("!! THE CHOSEN FLY (1.2 mV, 10 ms) SCORED AGAIN on the 400 test lives in the take-off scene: its returns and counts to the bit", R.choice.volts === 1.2 && R.choice.tick === 0.01 && J(again.returns) === J(gf.returns) && again.caught === gf.caught && again.fledPass === gf.fledPass && again.fed === gf.fed);
+    ok("!! DESCRIBED: neither fly caught; the model fly feeds more, flees a smaller share of passes and meets fewer strikes than the reflex; the choice not at the grid's edge",
+        R.flies.GF.caught === 0 && R.flies.reflex.caught === 0 && R.flies.GF.fed > R.flies.reflex.fed && R.flies.GF.fledPass / R.flies.GF.passes < R.flies.reflex.fledPass / R.flies.reflex.passes && R.flies.GF.strikes < R.flies.reflex.strikes && !R.edge.volts && !R.edge.tick);
+    const note = src("brain/FLY_ESCAPE_GF_NEAR_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the commit, what it is, round 14 beside it, the expectations against what came",
+        /## 8\. The result/.test(note) && res.includes(`\`${R.G1.word}\``) && res.includes(`\`${R.G2.word}\``) && /832787efa/.test(res) && /\*\*Round 14's trouble was the walk home, not the model\.\*\*/.test(res) &&
+        /G1 BETTER \(85\): \*\*came\*\*/.test(res) && /G1 CANNOT \(12\): \*\*did not come\*\*/.test(res) && /G1 WORSE \(3\): \*\*did not come\*\*/.test(res) && /G2 BETTER \(97\): \*\*came\*\*/.test(res) && /\*\*What it does not say\.\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeGfNear-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate runs nothing of the round's but the chosen fly once on the test lives, and starts no process", !/runRecords\(/.test(post) && (post.match(/C\.lifeReturns\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeGfNear-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

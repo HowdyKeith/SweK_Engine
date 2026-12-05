@@ -72,3 +72,45 @@ invented, and the model has no spatial term. Of this model in this scene; nothin
 No training. 200 grid flies on 200 lives, then three flies on 400: seconds.
 `node tools/ship/takeFlyEscapeGfNear.mjs run` writes `brain/flyEscapeGfNearRound.jsonl`, which is committed byte for byte
 before `... read`. The verdict will be section 8, "The result".
+
+## 8. The result (the results file committed unread at 832787efa, sha256 3a188c2e...; then read once)
+204 records: the 200 grid flies, the choice and the three test flies. The run took 6 seconds. **The checks hold.**
+
+**The choice**: a threshold of 1.2 mV with a 10 ms tick, trial mean 0.9570. Neither is at the grid's edge. The best on trial
+at each tick: 5 ms 0.4 mV 0.9245; 10 ms 1.2 mV 0.9570; 20 ms 1.0 mV 0.9558; 40 ms 0.9 mV 0.9555; 80 ms 0.95 mV 0.9557.
+
+| fly (400 test lives, take-off scene) | mean   | caught / strikes | fled passes | share of time fed |
+|--------------------------------------|--------|------------------|-------------|-------------------|
+| GF (chosen)                          | 0.9557 | 0 / 768          | 23 / 644    | 0.9115            |
+| reflex                               | 0.9224 | 0 / 1183         | 38 / 878    | 0.8449            |
+| fleeing everything                   | 0.6322 | 0 / 1232         | 897 / 897   | 0.2645            |
+
+* **G1: BETTER.** The model fly is above the reflex on 248 lives, below on 66, equal on 86 (p 1.8e-6).
+  `IN THE TAKE-OFF SCENE THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN THE REFLEX`.
+* **G2: BETTER.** It is above fleeing everything on all 400 lives (p 7.7e-121).
+  `IN THE TAKE-OFF SCENE THE PUBLISHED GIANT FIBER MODEL ESCAPES BETTER THAN FLEEING FROM EVERYTHING`.
+
+**What it is.** Neither fly is ever caught here. The model fly wins by feeding: 0.91 of the time against the reflex's 0.84.
+It jumps late. At the chosen threshold the potential of a strike closing on it reaches 1.2 mV a little inside 3 cells
+(described: 1.02 mV at 3 cells, 1.54 at 2.5). A pass misses by 3 to 6 cells, so it seldom gets that close: the model fly
+fled 23 of 644 passes, 3.6%, against the reflex's 4.3%. Because it waits, each strike takes its whole approach to end,
+so fewer movers come in a life (768 strikes against the reflex's 1183). The reflex jumps at first sight of a steady
+bearing, ending each strike early, and the next mover comes sooner.
+
+**Beside round 14.** The same fly, by the same rule of choice, lost to the reflex in the walking scene (p 4e-21) and beats
+it in the take-off scene (p 1.8e-6). The difference is when the decision can be made. In the walking scene a strike had to
+be fled at about 8 cells, where the model's potential is flat. Here it can be made at about 3 cells, where the model's size
+term rises steeply and a pass does not reach. **Round 14's trouble was the walk home, not the model.**
+
+**Expectations against what came:**
+* G1 BETTER (85): **came**.
+* G1 CANNOT (12): **did not come**.
+* G1 WORSE (3): **did not come**.
+* G2 BETTER (97): **came**.
+* The chosen threshold between 0.9 and 1.6 mV (80): **came** (1.2).
+* The chosen tick 10 ms or longer (90): **came** (10).
+
+**What it does not say.** The take-off scene's jump, its AWAY of 8 ticks and its movers are invented. A jump here has no
+latency beyond its tick. The model has no spatial term. The observation's size stops at 28.6 degrees, so thresholds above
+about 1.5 mV never fire: the chosen 1.2 is inside that range, not at it. Nothing here says the animal's take-off works so.
+Of this model in this scene; nothing here is of the animal.
