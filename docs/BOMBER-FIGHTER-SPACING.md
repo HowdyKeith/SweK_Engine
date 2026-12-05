@@ -26,3 +26,27 @@ Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model rou
 **Expectation (written first).** Reading 1: STOPS 40, FEWER 45, DOES NOT 15. Reading 2: NOT SHOWN 75 (the gunners kill most fighters before collisions matter).
 
 **Cost:** 64 fights, a few minutes. The tool is `tools/ship/bomberFighterSpacing.mjs`; its output (`brain/rig-results/bomber-fighter-spacing.json`) is committed unread, then read once.
+
+**Sabotage log (before the flight):** 5 mutants of `aimPart` in `dogfightArena.mjs`, swept against `brain/dogfightArena-selfcheck.mjs`, 5 red (ignored; on by default; the aim point standing still; an unknown part falling back; the trigger asking the aim point).
+
+## RESULT (2026-12-05; `brain/rig-results/bomber-fighter-spacing.json`, 64 fights, committed unread at `d1b99fcd7`, then read once with `--read`)
+
+| arm | fights with a hit (of 16) | rounds hit / fired | bomber down | to the gunners | collided with a fighter | with the bomber | to the ground | still flying |
+|---|---|---|---|---|---|---|---|---|
+| PARTS | 2 | 70 / 70 | 0 | 42 | 6 | 0 | 0 | 0 |
+| SPACED | 2 | 67 / 68 | 0 | 44 | 4 | 0 | 0 | 0 |
+| SILENT + PARTS | 16 | 960 / 1,136 | 16 | 0 | 12 | 0 | 0 | 36 |
+| SILENT + SPACED | 16 | 962 / 1,161 | 16 | 0 | 4 | 0 | 0 | 44 |
+
+**THE READINGS, BY THE RULES FIXED FIRST:**
+1. **FEWER COLLISIONS** (gunners silent: 4 of 48 against 12; not at or under 2, so not "STOPS").
+2. **NOT SHOWN** (gunners firing: a hit in 2 fights either way).
+
+**Expectations against the printed numbers:** reading 1 FEWER (45) -- hit; reading 2 NOT SHOWN (75) -- hit.
+
+**What it says.**
+- **Spacing removes two thirds of the collisions.** With the gunners silent, 6 of 16 fights lost a pair without it (seeds 302, 306, 307, 310, 312, 314); with it, 2 (306 and 307), each time fighter 1 (the centre) with fighter 2 (the left wing tip). Aim points 8.6 m apart at the bomber do not keep two fighters apart on the way in when their paths cross early; that would need spacing in the approach, not only at the target.
+- **Against the gunners it changes nothing that shows:** they shoot down 44 of 48 fighters (42 without spacing). The stern attack with the gunners firing is lost to the gunners, whatever the trigger or the spacing. The parts trigger and the spacing round both say so: the next thing that matters is how long a trainer lives inside the gunners' reach (its approach, its speed, or the attack's direction), not how it shoots or where it points once there.
+- With the gunners silent, every bomber went down in both arms; spaced fights ran a little longer on some seeds (306: 88.0 s against 74.4 s), the fighters aiming off the centre needing longer to line up.
+
+**Nothing in the default fight changes:** `aimPart` stays off by default, as `partsTrigger` does.
