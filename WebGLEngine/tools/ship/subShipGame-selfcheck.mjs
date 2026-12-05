@@ -1253,3 +1253,10 @@ process.exit(fails === 0 ? 0 : 1);
 //     measurement; offered on the full sea; its button left (the section threw at the wait) (the fine-sea row).
 // THE DEMO NOT COMING BACK was GREEN: four steps end on the tier in use anyway. The row now also runs three, which end on the wider one; the demo must come back
 // itself. Red now.
+// SABOTAGE LOG (2026-12-05, section 26, and section 25's demo row as changed): 18 mutants, ALL 18 RED:
+//   - astern said as ahead; abeam not named; each station's time counted from the start; only the first station said; the stations not kept; the line never
+//     shown (the station row);
+//   - the mission picker ignored; one box for every mission; ticking kept for all missions; the old "1" forgotten; the mission not kept; a mission no longer in the
+//     list kept; "none" without its mission; the picker dead (the mission row);
+//   - the demo button only once measured (the section threw reading it); shown on the full sea; left disabled after (the section threw at the wait); dead (the
+//     section threw at the wait) (section 25's demo row).
