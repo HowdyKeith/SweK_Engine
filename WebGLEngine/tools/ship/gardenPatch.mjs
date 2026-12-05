@@ -37,7 +37,7 @@ export const PINS = Object.freeze({
     "source/src/shaders.js": "a4744f7b16a2c3930e5097175937e6556fd3d82b668fbcb457154981eec87b29",
     "source/src/world.js": "7fc2821ecc95c4284a29fab3a6d6db77998be1872a65c2831de76ccb83719e73",
 });
-export const HOST_SHA256 = "7fe3b16a6b2ff310e339673cf065864bf07de8135d31bfed59a721cd62afd8c8";
+export const HOST_SHA256 = "a747ed047db7f5615cfc9b7d3d08d0e148774c25bfed660fb98273935aa9998c";
 /** Upstream's wrapper, as source/build.mjs writes it (the gate checks the vendored build.mjs holds this text). */
 export const WRAP_SRC = "const wrap = (body) => `(async()=>{${body}\\n})().catch(e=>{console.error(e);document.body.className='l e';document.getElementById('s').textContent=(e.cause?'':'Failed to start: ')+e.message});`;";
 export const wrap = (body) => `(async()=>{${body}\n})().catch(e=>{console.error(e);document.body.className='l e';document.getElementById('s').textContent=(e.cause?'':'Failed to start: ')+e.message});`;
@@ -47,13 +47,23 @@ export const PATCHES = Object.freeze([
     { id: "api", count: 1, find: "const F = new Float64Array(32), P6 = new Float64Array(6);\n",
         replace: "const F = new Float64Array(32), P6 = new Float64Array(6);\n" +
             "// SweK patch (tools/ship/gardenPatch.mjs): with ?host the page is a backdrop, and window.gardenApi is a parent's handle on its camera.\n" +
-            "const GA = new URLSearchParams(location.search).has('host') ? (window.gardenApi = { ready: false, camera: null, hosted: true }) : null;\n" },
+            "const GA = new URLSearchParams(location.search).has('host') ? (window.gardenApi = { ready: false, camera: null, hosted: true, wantDepth: false, depth: null }) : null;\n" },
     { id: "tanh", count: 1, find: "const TANH = 0.6, NEAR = 0.1, EXPO = 0.62, RAYS = 0.54;", replace: "let TANH = 0.6; const NEAR = 0.1, EXPO = 0.62, RAYS = 0.54; // SweK patch: TANH is a host's field of view" },
     { id: "camera", count: 1, find: "    collide();\n  }\n  render();",
         replace: "    collide();\n  }\n" +
             "  // SweK patch: a host's camera replaces upstream's movement (no collision), held under upstream's ceiling\n" +
             "  if (GA && GA.camera) { const c = GA.camera; F[CX] = c.x; F[CY] = c.y > -1.2 ? -1.2 : c.y; F[CZ] = c.z; F[YAW] = c.yaw; F[PIT] = c.pitch; F[VX] = F[VY] = F[VZ] = 0; if (c.fovY > 0 && c.fovY < 3) TANH = Math.tan(c.fovY / 2); }\n" +
             "  render();" },
+    // 2026-12-05 the depth composite (render/gardenDepth.mjs): a host that sets gardenApi.wantDepth gets the scene's forward distances on a small grid in gardenApi.depth
+    { id: "depth-tap", count: 1, find: "const Q = device.queue, HDR = 'rgba16float', DEPTH = 'depth32float';\n",
+        replace: "const Q = device.queue, HDR = 'rgba16float', DEPTH = 'depth32float';\n" +
+            "const TAP = GA ? (await import('/render/gardenDepth.mjs')).makeDepthTap(device) : null; // SweK patch: the depth tap, hosted only\n" },
+    { id: "depth-bind", count: 1, find: "  const vDp = tDp.createView(), vRes = tRes.createView(), vRay = tRay.createView(), vRay2 = tRay2.createView(), vBl = bl.map((t) => t.createView());\n",
+        replace: "  const vDp = tDp.createView(), vRes = tRes.createView(), vRay = tRay.createView(), vRay2 = tRay2.createView(), vBl = bl.map((t) => t.createView());\n" +
+            "  if (TAP) TAP.bind(vDp, W, H, AA > 1); // SweK patch: the tap reads this depth target\n" },
+    { id: "depth-frame", count: 1, find: "  submitList[0] = e.finish();\n  Q.submit(submitList);\n",
+        replace: "  if (TAP && GA.wantDepth) TAP.encode(e); // SweK patch: after the frame's passes\n  submitList[0] = e.finish();\n  Q.submit(submitList);\n" +
+            "  if (TAP) TAP.collect({ x: F[CX], y: F[CY], z: F[CZ], yaw: F[YAW], pitch: F[PIT] }, (g) => { GA.depth = g; });\n" },
     { id: "no-menu", count: 1, find: "ui(true);\nrequestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); });",
         replace: "ui(!GA); // SweK patch: hosted, straight into the scene\nrequestAnimationFrame((t) => { F[LAST] = t; if (GA) GA.ready = true; requestAnimationFrame(frame); });" },
 ]);

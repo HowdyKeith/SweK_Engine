@@ -9,13 +9,16 @@
 //   3  THE PATCHES              each anchors exactly as often as it says, a missing anchor throws by name; the generated page is garden-host.html to the byte and its pinned hash; it parses
 //   4  WHAT THE PATCHES DO      run on their own: without ?host no gardenApi and the camera untouched; with it, the host's camera replaces upstream's, held at or under -1.2 m, the field of view set,
 //                                the velocity zeroed; hosted the page skips the menu and says ready on its first frame
-//   5  NO NETWORK               the vendored sources and the generated page make no network request
+//                                and the depth patches: the tap only when hosted, bound to the scene's depth target, encoded only when asked, its grid handed over with its camera
+//   5  NO NETWORK               the vendored sources and the generated page make no network request, but the depth tap's one same-origin module (hosted only)
 //   6  THE AQUARIUM'S GARDEN    the tank's middle is the garden's, at half scale, surfaces level; the view's camera kept under a ceiling; the garden not offered to surface pages; the 3D view's wiring
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, rows red. tools/ship/gardenPatch.mjs (this gate): G01 the ceiling dropped 3 | G02 the velocity kept 3 | G03 the field of view as the whole angle 3 |
 //   G04 the api without ?host 3 | G05 the menu hosted 3 | G06 ready never said 3 | G07 the order changed 3 | G08 a pin one digit off 1 | G09 the camera's count 2 | G10 the yaw from x 3.
 //   render/seaStyles.mjs (this gate): S01 full scale 2 | S02 the offset the tank's corner 2 | S03 the garden among the surface seas 1 | S04 the surfaces not level 2. render/subAquarium3d.mjs (this
 //   gate): V01 the camera not mapped 1 | V02 no ceiling 1 | V03 the ceiling kept after the backdrop is off 1 | V04 always seaApi 1. sub-aquarium.html (render/seaPicker-selfcheck.mjs): H01 the
 //   garden's frame on the sea's URL 2 | H02 the standard tank always 1 | H03 the garden not offered 1 | H04 the garden never tried 3. Restored, sha256 all identical.
+//   2026-12-05 the depth patches (tools/ship/gardenPatch.mjs): G11 the tap made unhosted 3 | G12 bound as multisampled always 3 | G13 encoded unasked 3 |
+//   G14 the grid's camera with the yaw for the pitch 3 | G15 the depth fields missing from the api 3. The tap itself: render/gardenDepth-selfcheck.mjs.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -61,7 +64,7 @@ section(() => {
 console.log("\n3. THE PATCHES");
 section(() => {
     const js = G.joined(read), tpl = read("source/template.html"), n = (s, t) => s.split(t).length - 1;
-    ok("!! each patch anchors in upstream's text exactly as often as it says (script and template)", G.PATCHES.every((p) => n(js, p.find) === p.count) && G.HEAD_PATCHES.every((p) => n(tpl, p.find) === p.count) && G.PATCHES.length === 4 && G.HEAD_PATCHES.length === 1);
+    ok("!! each patch anchors in upstream's text exactly as often as it says (script and template)", G.PATCHES.every((p) => n(js, p.find) === p.count) && G.HEAD_PATCHES.every((p) => n(tpl, p.find) === p.count) && G.PATCHES.length === 7 && G.HEAD_PATCHES.length === 1);
     let threw = ""; try { G.applyPatches(js.replace("collide();\n  }\n  render();", "collide(); }\n  render();"), G.PATCHES); } catch (e) { threw = e.message; }
     ok("!! a moved anchor throws by name, and nothing is made", /patch "camera" anchors 0 times/.test(threw), threw);
     const html = G.buildHost(read), on = fs.readFileSync(path.join(ENG, G.HOST_PATH), "utf8");
@@ -75,7 +78,7 @@ section(() => {
     const api = G.PATCHES.find((p) => p.id === "api").replace.split("\n").filter((l) => l.startsWith("const GA"))[0];
     const mk = (search) => { const win = {}; const GA = new Function("location", "window", api + "\nreturn GA;")({ search }, win); return { GA, win }; };
     const a = mk(""), b = mk("?host");
-    ok("!! without ?host there is no gardenApi; with it, window.gardenApi is { ready: false, camera: null, hosted: true }", a.GA === null && !("gardenApi" in a.win) && b.GA === b.win.gardenApi && J(b.GA) === J({ ready: false, camera: null, hosted: true }));
+    ok("!! without ?host there is no gardenApi; with it, window.gardenApi is { ready: false, camera: null, hosted: true, wantDepth: false, depth: null }", a.GA === null && !("gardenApi" in a.win) && b.GA === b.win.gardenApi && J(b.GA) === J({ ready: false, camera: null, hosted: true, wantDepth: false, depth: null }));
     const cam = G.PATCHES.find((p) => p.id === "camera").replace.split("\n").filter((l) => l.trim().startsWith("if (GA && GA.camera)"))[0];
     const run = (GA) => { const F = new Float64Array(32).fill(7); const r = new Function("GA", "F", "CX", "CY", "CZ", "YAW", "PIT", "VX", "VY", "VZ", "let TANH = 0.6;\n" + cam + "\nreturn TANH;")(GA, F, 0, 1, 2, 3, 4, 13, 14, 15); return { F: [...F], TANH: r }; };
     const none = run(null), unset = run({ camera: null }), deep = run({ camera: { x: 1, y: -20, z: 3, yaw: 0.5, pitch: -0.2, fovY: 50 * Math.PI / 180 } }), high = run({ camera: { x: 1, y: 30, z: 3, yaw: 0, pitch: 0, fovY: 0 } });
@@ -84,6 +87,20 @@ section(() => {
         Math.abs(deep.TANH - Math.tan(25 * Math.PI / 180)) < 1e-12 && deep.F[5] === 7);
     ok("!! held at or under upstream's ceiling, -1.2 m; a field of view of 0 leaves upstream's", high.F[1] === -1.2 && high.TANH === 0.6);
     const nm = G.PATCHES.find((p) => p.id === "no-menu").replace;
+    // the depth patches (render/gardenDepth.mjs): the tap only when hosted, bound to the scene's depth target, encoded only when asked, and the grid handed over with the camera it was drawn with
+    const tapLine = G.PATCHES.find((p) => p.id === "depth-tap").replace.split("\n").filter((l) => l.startsWith("const TAP"))[0];
+    const imports = []; const mkTap = (GA) => new Function("GA", "device", "__imp", tapLine.replace("await import(", "__imp(") + "\nreturn TAP;")(GA, "DEV", (u) => { imports.push(u); return { makeDepthTap: (d) => ({ dev: d }) }; });
+    const t0 = mkTap(null), t1 = mkTap({});
+    ok("!! the tap is made only when hosted, on the garden's device, from /render/gardenDepth.mjs", t0 === null && t1 && t1.dev === "DEV" && J(imports) === J(["/render/gardenDepth.mjs"]) && /^const TAP = GA \? \(await import\('\/render\/gardenDepth\.mjs'\)\)\.makeDepthTap\(device\) : null;/.test(tapLine));
+    const bindLine = G.PATCHES.find((p) => p.id === "depth-bind").replace.split("\n").filter((l) => l.trim().startsWith("if (TAP)"))[0];
+    const bound = []; new Function("TAP", "vDp", "W", "H", "AA", bindLine)({ bind: (...a) => bound.push(a) }, "VDP", 640, 360, 4); new Function("TAP", "vDp", "W", "H", "AA", bindLine)({ bind: (...a) => bound.push(a) }, "VDP", 640, 360, 1); new Function("TAP", "vDp", "W", "H", "AA", bindLine)(null, "VDP", 640, 360, 4);
+    ok("!! the tap is bound to the scene's depth target at the canvas size, multisampled exactly when anti-aliased", J(bound) === J([["VDP", 640, 360, true], ["VDP", 640, 360, false]]));
+    const fr = G.PATCHES.find((p) => p.id === "depth-frame").replace;
+    const frame = (GA, TAP) => { const F = new Float64Array(32); F[0] = 1; F[1] = -5; F[2] = 3; F[3] = 0.25; F[4] = -0.5; const log = []; new Function("GA", "TAP", "F", "CX", "CY", "CZ", "YAW", "PIT", "e", "submitList", "Q", fr)(GA, TAP, F, 0, 1, 2, 3, 4, { finish: () => "CMD", toString: () => "ENC" }, [null], { submit: () => log.push("submit") }); return log; };
+    const mkT = (log) => ({ encode: (e) => log.push("encode " + e), collect: (cam, done) => { log.push("collect " + J(cam)); done("GRID"); } });
+    const L1 = [], GA1 = { wantDepth: true }; const s1 = frame(GA1, { encode: (e) => L1.push("encode " + e), collect: (cam, done) => { L1.push("collect " + J(cam)); done("GRID"); } });
+    const L2 = [], GA2 = { wantDepth: false }; frame(GA2, mkT(L2));
+    ok("!! a frame encodes the tap only when the host asks, before the frame is finished, and hands the grid over with the camera it was drawn with", J(L1) === J(["encode ENC", 'collect {"x":1,"y":-5,"z":3,"yaw":0.25,"pitch":-0.5}']) && GA1.depth === "GRID" && s1.length === 1 && fr.indexOf("TAP.encode(e)") < fr.indexOf("e.finish()") && fr.indexOf("Q.submit") < fr.indexOf("TAP.collect") && J(L2) === J(['collect {"x":1,"y":-5,"z":3,"yaw":0.25,"pitch":-0.5}']) && J(frame(null, null)) === J(["submit"]));
     ok("!! hosted the page skips the menu (ui(false)) and says ready when its first frame is scheduled; alone it opens the menu as upstream", /^ui\(!GA\);/.test(nm) && /if \(GA\) GA\.ready = true;/.test(nm) && G.PATCHES.find((p) => p.id === "tanh").replace.startsWith("let TANH = 0.6;"));
 });
 
@@ -92,7 +109,8 @@ section(() => {
     const net = /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\s*\(|https?:\/\/(?!github\.com\/Noniv\/abyssal-garden|ko-fi\.com\/noniv|www\.w3\.org)/;
     const srcHits = G.FILES.concat("dev.js").filter((f) => net.test(read(`source/src/${f}`)));
     const page = scriptOf(fs.readFileSync(path.join(ENG, G.HOST_PATH), "utf8"));
-    ok("!! the vendored sources and the generated page's script make no network request", srcHits.length === 0 && !net.test(page), J(srcHits));
+    const TAPIMP = "import('/render/gardenDepth.mjs')", dmod = fs.readFileSync(path.join(ENG, "render/gardenDepth.mjs"), "utf8");
+    ok("!! the vendored sources and the generated page's script make no network request, but for the depth tap's one same-origin module (hosted only), which makes none", srcHits.length === 0 && page.split(TAPIMP).length === 2 && !net.test(page.split(TAPIMP).join("")) && !net.test(dmod) && !/^\s*import\b/m.test(dmod), J(srcHits));
 });
 
 console.log("\n6. THE AQUARIUM'S GARDEN");

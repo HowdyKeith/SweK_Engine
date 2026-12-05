@@ -1762,6 +1762,7 @@ device.lost.then((l) => {
 });
 const ctx = canvas.getContext('webgpu'), FMT = navigator.gpu.getPreferredCanvasFormat();
 const Q = device.queue, HDR = 'rgba16float', DEPTH = 'depth32float';
+const TAP = GA ? (await import('/render/gardenDepth.mjs')).makeDepthTap(device) : null; // SweK patch: the depth tap, hosted only
 const TU = GPUTextureUsage, BU = GPUBufferUsage, SS = GPUShaderStage;
 
 const mod = (code) => device.createShaderModule({ code });
@@ -1966,7 +1967,7 @@ const flyPts = [];
 // per-frame float state lives in one preallocated array, so the frame loop allocates no heap numbers
 const F = new Float64Array(32), P6 = new Float64Array(6);
 // SweK patch (tools/ship/gardenPatch.mjs): with ?host the page is a backdrop, and window.gardenApi is a parent's handle on its camera.
-const GA = new URLSearchParams(location.search).has('host') ? (window.gardenApi = { ready: false, camera: null, hosted: true }) : null;
+const GA = new URLSearchParams(location.search).has('host') ? (window.gardenApi = { ready: false, camera: null, hosted: true, wantDepth: false, depth: null }) : null;
 const CX = 0, CY = 1, CZ = 2, YAW = 3, PIT = 4, FX = 5, FY = 6, FZ = 7, RX = 8, RZ = 9, UX = 10, UY = 11, UZ = 12, VX = 13, VY = 14, VZ = 15, TIME = 16, FLT = 17, LAST = 18, GPU = 19, HUDT = 20, SPL = 21, MX = 22, MY = 23, MZ = 24;
 // aim the camera from P6 = position + look-at point
 function aim() {
@@ -2082,6 +2083,7 @@ function resize() {
   const bl = [];
   for (let i = 0; i < NB; i++) { const t = tex(max(1, W >> (i + 1)), max(1, H >> (i + 1)), HDR, TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING); bl.push(t); targets.push(t); }
   const vDp = tDp.createView(), vRes = tRes.createView(), vRay = tRay.createView(), vRay2 = tRay2.createView(), vBl = bl.map((t) => t.createView());
+  if (TAP) TAP.bind(vDp, W, H, AA > 1); // SweK patch: the tap reads this depth target
   // without anti-aliasing (Low) the scene goes straight into the resolve target, and tMS is one unused column
   passScene = { colorAttachments: [{ view: AA > 1 ? tMS.createView() : vRes, resolveTarget: AA > 1 ? vRes : undefined, loadOp: 'clear', storeOp: AA > 1 ? 'discard' : 'store', clearValue: [0, 0, 0, 1] }],
     depthStencilAttachment: { view: vDp, depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' } };
@@ -2227,8 +2229,10 @@ function render() {
   passPost.colorAttachments[0].view = ctx.getCurrentTexture().createView();
   r = e.beginRenderPass(passPost); r.setPipeline(pPost); r.setBindGroup(0, bgPost); r.draw(3); r.end();
   if (slot) { e.resolveQuerySet(qs, 0, 2, qResolve, 0); e.copyBufferToBuffer(qResolve, 0, slot.b, 0, 16); }
+  if (TAP && GA.wantDepth) TAP.encode(e); // SweK patch: after the frame's passes
   submitList[0] = e.finish();
   Q.submit(submitList);
+  if (TAP) TAP.collect({ x: F[CX], y: F[CY], z: F[CZ], yaw: F[YAW], pitch: F[PIT] }, (g) => { GA.depth = g; });
   if (slot) { slot.busy = true; slot.b.mapAsync(GPUMapMode.READ).then(slot.done); }
 }
 

@@ -24,7 +24,7 @@ export const GARDEN = "garden", GARDEN_LABEL = "abyssal garden (noniv, MIT; need
 /** The backdrop options for a tank `length` by `width` m (render/subAquarium3d.mjs setBackdrop): the frame's handle, the scale, the offset that puts the tank's middle on the garden's, the ceiling. */
 export function gardenBackdrop(length, width) {
     if (!(length > 0 && width > 0)) throw new RangeError("seaStyles.gardenBackdrop: a tank has a length and a width above 0");
-    return Object.freeze({ api: "gardenApi", scale: GARDEN_SCALE, offset: Object.freeze([-length * GARDEN_SCALE / 2, 0, -width * GARDEN_SCALE / 2]), ceiling: GARDEN_CEILING });
+    return Object.freeze({ api: "gardenApi", scale: GARDEN_SCALE, offset: Object.freeze([-length * GARDEN_SCALE / 2, 0, -width * GARDEN_SCALE / 2]), ceiling: GARDEN_CEILING, depth: true });   // depth: the garden gives its depth (render/gardenDepth.mjs) and the view hides subs behind it
 }
 
 /** Is a name one the picker offers? */
