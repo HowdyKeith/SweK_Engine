@@ -189,6 +189,8 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         /** Orbit a scene point [X, Y, Z] (or null to stop): the centre eases to it like a follow. */
         setFocus(p) { focus = p ? { x: p[0], y: p[1], z: p[2] } : null; return focus; },
         getCentre: () => ({ ...centre }),
+        /** The camera's position in scene metres { x, y, z } (y up, 0 the surface): where the sea's sound is heard from. */
+        getCamera: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z }),
         getView: () => ({ ...view }),
         resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
         /** One frame. `pov` (optional) is { pos: [x, y, z], look: [x, y, z] } in scene coordinates and REPLACES the orbit camera for this frame (a first-person view; the follow centre keeps easing as before). */

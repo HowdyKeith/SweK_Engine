@@ -3559,7 +3559,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "abyssal-garden-soundscape",
-        blocker: "OPEN",
+        blocker: "DONE 2026-12-05 (audio/seaAmbience.mjs, adapted and credited; a 'sea sound' box on sub-aquarium.html, off by default, heard from the 3D camera; audio/seaAmbience-selfcheck.mjs renders it offline: finite, under full scale, repeatable, louder in the 600 Hz band when moving, louder near the surface, silent when muted; 17 of 17 mutants red. Not listened to by a person; the sub game pages are not wired)",
         what: "noniv/abyssal-garden's procedural underwater sound bed (source/src/audio.js, MIT, already vendored): rumble, surface wash, water rush that follows the camera's speed, drone, bubbles, chimes and distant whale calls, with no sample files.",
         how: "Lift audio.js's graph into a module the sub pages can switch on (sub-aquarium, the sub games), the rush following the followed sub's speed; off by default, muted on a hidden tab; a gate that builds the graph on an OfflineAudioContext, checks its level and that nothing is fetched.",
         why: "The sub pages have sound cues but no sea; this one is ready, small, and already vendored.",

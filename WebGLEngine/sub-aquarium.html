@@ -98,7 +98,7 @@
 </div>
 <main>
   <section class="panel p3d" aria-label="Three-dimensional view of the tank">
-    <h2>3D view <span class="hint"><label title="Click a sub in the list, then tick this: the camera follows it and comes in close enough to see its tower and tail fins"><input type="checkbox" id="followBox"> follow the selected sub</label> &nbsp; drag to orbit &middot; wheel to zoom</span></h2>
+    <h2>3D view <span class="hint"><label title="Click a sub in the list, then tick this: the camera follows it and comes in close enough to see its tower and tail fins"><input type="checkbox" id="followBox"> follow the selected sub</label> &nbsp;<label title="The sound of the sea, heard from the 3D camera: rumble, surface wash (louder near the surface), a water rush that follows how fast the camera moves, a drone, bubbles, chimes and distant whale calls. Made as it plays, no sound files: adapted from noniv/abyssal-garden (MIT; audio/seaAmbience.mjs). Off by default; a hidden tab silences it."><input type="checkbox" id="seaSoundBox"> sea sound</label> &nbsp; drag to orbit &middot; wheel to zoom</span></h2>
     <div class="canvasbox"><iframe id="seaFrame" title="GPU ocean (web-ocean), behind the 3D view" aria-hidden="true" tabindex="-1" style="display:none"></iframe><canvas id="view3d" width="1000" height="700" aria-label="Three-dimensional view of the tank: the physics sea above, the subs beneath it" style="cursor:grab"></canvas></div>
     <div class="tank-note" id="view3dNote">The sea is the physics surface a hull would float on (render/seaThree.mjs); subs are tinted toward the water colour by depth, and each sub&rsquo;s tail planes and rudder follow its pilot&rsquo;s command. A sub in an event shows its tank as a gauge on the hull, sheds bubbles when it blows, and a released weight falls to the floor.</div>
     <details id="subModels" title="Put a downloaded .glb submarine on the tank's boats (the procedural hull stays the fallback)"><summary>sub model (.glb)</summary><div id="subModelsPanel"></div></details>
@@ -138,6 +138,7 @@ import { ensureKinds, newKindState, pilotLabel } from "/render/subAquariumKinds.
 import { LABELS } from "/physics/mechanics/subHulls.mjs";
 import { createView3d } from "/render/subAquarium3d.mjs";
 import { readout } from "/render/subBallastCues.mjs";
+import { seaAmbience } from "/audio/seaAmbience.mjs";   // 2026-12-05: the sea's sound (noniv/abyssal-garden, MIT), off until ticked
 import { LABELS as SEA_LABELS, GPU, DEFAULT_STYLE, isStyle, gpuSeaAvailable, GARDEN, GARDEN_LABEL, GARDEN_HOST, gardenBackdrop } from "/render/seaStyles.mjs";
 import { hostUrl } from "/ui/seaFrame.mjs";
 import { subPanel, drawPanel } from "/render/brainPanel.mjs";
@@ -220,6 +221,9 @@ let selected = null, lastFrame = 0, listErr = false;
 // follow: the camera follows the selected sub when the box is ticked; ticking it with nothing selected picks the first sub in the list
 function syncFollow(fromBox) { if (!view3d) return; const on = $("followBox").checked; if (on && !selected && fromBox) { const f = tank.snapshot()[0]; if (f) { selected = f.id; renderList(); } } view3d.setFollow(on ? selected : null); }
 $("followBox").addEventListener("change", () => syncFollow(true));
+const seaSound = seaAmbience({ getPos: () => (view3d ? view3d.getCamera() : null) });
+$("seaSoundBox").addEventListener("change", (e) => { if (e.target.checked) seaSound.start(); else seaSound.stop(); });
+window.__seaSound = seaSound;   // for the gate
 // v4901 -- events on the selected sub (render/subAquariumSim.mjs setEvent): the tank, the emergency blow and the drop weight show in the 3D view and in the list
 function kickSub(sign) { if (!selected) { $("msg").textContent = "pick a sub in the list first"; return; } try { tank.kick(selected, sign); $("msg").textContent = "kick (" + (sign > 0 ? "nose down" : "nose up") + ") in " + KICK.at + " s on the selected sub"; } catch (e) { $("msg").textContent = String((e && e.message) || e).slice(0, 80); } }
 function setEvent(ev) { if (!selected) { $("msg").textContent = "pick a sub in the list first"; return; } try { const r = tank.setEvent(selected, ev); $("msg").textContent = r ? r + " on the selected sub" : "restored"; } catch (e) { $("msg").textContent = String((e && e.message) || e).slice(0, 80); } }
