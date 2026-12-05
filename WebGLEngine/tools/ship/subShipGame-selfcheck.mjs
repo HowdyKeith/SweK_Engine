@@ -30,6 +30,7 @@
 //  24  YOUR FRIENDS IN ORDER OF YOUR RECORD, THE FINE SEA GROWN ON A FAST COMPUTER, THE KEPT MEASUREMENT IN THE SETTINGS   (2026-12-05)
 //  25  THE HARD MATE'S STATION AT THE START, ONLY THE FRIENDS WHO BEAT YOU LAST TIME, THE FINE SEA SHOWN BOTH WAYS   (2026-12-05)
 //  26  WHERE YOUR MATE KEPT STATION, THE FRIENDS FILTER BY MISSION   (2026-12-05)
+//  27  THE ENEMY MATE ON THE HARD END SCREEN, EACH FRIEND'S MISSION BESIDE THEIR NAME, L FOR YOUR FRIENDS   (2026-12-05)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -600,7 +601,7 @@ await section(async () => {
         own === 0 && first.F.length === 1 && f1.by === "Tom &amp; Jerry" && f1.won === 1.25 && f1.tally.won === 1 && f1.last === "you" && /by=Tom%20%26amp%3B%20Jerry/.test(first.href || "") && /won=1\.25/.test(first.href || "")
         && second.F.length === 1 && f2.key === f1.key && f2.tally.won === 1 && f2.tally.lost === 0 && f2.tally.tied === 1 && f2.last !== "you" && f2.last !== "ghost" && errs.length === 0, JSON.stringify({ own, f1, href: (first.href || "").slice(-60), f2: f2 && f2.tally }));
     ok("!! THE LIST SHOWS IT AS TEXT: the name as written (\"Tom &amp; Jerry\", not \"Tom & Jerry\"), the margin, the mission, the tally",
-        first.row[0] === "Tom &amp; Jerry (won by 1.25)" && first.row[1] === "free play" && first.row[2] === "1 won, 0 lost" && second.cells[2] === "1 won, 0 lost, 1 tied" && second.cells[0] === "Tom &amp; Jerry (won by 1.25)" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
+        first.row[0] === "Tom &amp; Jerry (won by 1.25) · free play" && first.row[1] === "1 won, 0 lost" && second.cells[1] === "1 won, 0 lost, 1 tied" && second.cells[0] === "Tom &amp; Jerry (won by 1.25) · free play" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
     // THE TRAIL'S LENGTH: 10, 20 or 40 s, kept; 40 s gives 41 or 42 points 60.4 s in, 10 s gives 11 or 12
     const trail = async (len) => { await open(local(run) + "&ghost=1"); await pg.evaluate((v) => { document.getElementById("settingsBtn").click(); const sel = document.getElementById("trailLen"); sel.value = String(v); sel.dispatchEvent(new Event("change")); document.getElementById("settingsBtn").click(); }, len);
         await open(local(run) + "&ghost=1"); return pg.evaluate(() => new Promise((res) => { const h = window.__subShip; h.advance(60.4); requestAnimationFrame(() => requestAnimationFrame(() => res({ kept: localStorage.getItem("subShip.ghostTrailS"), s: h.ghostPath.trailS, n: h.ghostTrail.geometry.drawRange.count }))); })); };
@@ -670,7 +671,7 @@ await section(async () => {
     const exported = JSON.parse(text);
     ok("!! EXPORT AND IMPORT THROUGH THE SCORES DIALOG: the file is your list (sub-vs-ship-friends.json); with no friends, nothing to export; the file imported into an empty list gives it back, shown (\"1 friend imported\"); a file that is not one is said to be not one",
         name === "sub-vs-ship-friends.json" && exported.kind === "subShip.friends" && exported.friends.length === 1 && exported.friends[0].by === "Tom" && emptyExport === true
-        && back.msg === "1 friend imported" && back.F.length === 1 && back.F[0].key === "r=0.2&seed=4&ghost=1" && back.F[0].tally.lost === 1 && back.cells[0] === "Tom (won by 1.25)" && back.cells[2] === "2 won, 1 lost"
+        && back.msg === "1 friend imported" && back.F.length === 1 && back.F[0].key === "r=0.2&seed=4&ghost=1" && back.F[0].tally.lost === 1 && back.cells[0] === "Tom (won by 1.25) · free play" && back.cells[1] === "2 won, 1 lost"
         && bad === "that is not a friends list" && errs.length === 0, JSON.stringify({ name, n: exported.friends.length, emptyExport, back, bad }));
 });
 console.log("19. THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK (2026-12-04)");
@@ -1089,6 +1090,57 @@ await section(async () => {
         && free.names === "Ann,Di" && !free.ticked && back.names === "Ann,Bo" && back.ticked && reopenedAll.mission === "" && reopenedAll.ticked && reopenedHider.names === "Bo" && reopenedHider.ticked
         && freeBeat.names === "Ann" && freeBeat.ticked && noneHider.names === "" && noneHider.none === "none of your friends beat you last time in hunt the hider" && keptMission === "free play" && JSON.stringify(keptBeat) === '{"*":true,"free play":true}' && gone.mission === "" && gone.names === "Bo" && gone.ticked && errs.length === 0,
         JSON.stringify({ old, hider, hiderBeat, free, back, reopenedAll, reopenedHider, freeBeat, noneHider, keptMission, keptBeat, gone }));
+});
+console.log("27. THE ENEMY MATE ON THE HARD END SCREEN, EACH FRIEND'S MISSION BESIDE THEIR NAME, L FOR YOUR FRIENDS (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    const hard = `${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`, toEnd = () => pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !document.getElementById("end").hidden; });
+    await open(hard); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE ENEMY MATE, AS THE SUB ON HARD: watched as your own mate is (the same helm the duel makes, so the same games -- seeds 1-4, the hard ship and its mate at
+    // HARD_MATE_AT); the end screen says where it kept station and how long it kept it and hunted you; never shown as "your mate" (no live.mate, no map box)
+    const same = await pg.evaluate(async () => { const D = await import("/brain/subShipDuel.mjs"), HELM = await import("/brain/shipHelm.mjs"), AS = await import("/brain/autopilotSub.mjs"), TA = await import("/brain/subTactics.mjs"), h = window.__subShip, out = [];
+        for (let seed = 1; seed <= 4; seed++) { const sc = D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: h.HARD_MATE_AT, opts: { kgun: true } }] }), e = sc.escorts[0], key = (r) => JSON.stringify([r.score, r.ticks, r.winner, r.subFate]);
+            const fly = (mate) => key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HELM.HEDGEHOG_CREDITED, kgun: true }), ...(mate ? { escortHelm: mate } : {}) }));
+            out.push(fly(null) === fly(h.watchedMate(HELM.makeHelm("hedgehog", { base: e.heading, station: e.station, kgun: true }), e.station))); }
+        return out; });
+    const words = await pg.evaluate(() => { const h = window.__subShip; return [h.enemyMateText([200, -125], { station: 300.4, hunting: 120, hunts: 2 }), h.enemyMateText([200, 125], { station: 480, hunting: 0, hunts: 0 })]; });
+    await open(hard); const ended = await toEnd();
+    const end = await pg.evaluate(() => { const h = window.__subShip, el = document.getElementById("enemyMate"), m = h.live.enemyMate, hist = m && m.history();
+        return { text: el ? el.textContent : null, want: m ? h.enemyMateText(m.station(), hist) : null, station: m ? m.station() : null, sum: hist ? hist.station + hist.hunting + hist.holding : null, secs: h.run.r.ticks / 30, mate: h.live.mate, box: document.getElementById("mateBox") ? document.getElementById("mateBox").hidden : true }; });
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); await toEnd(); const asShip = await pg.evaluate(() => !!document.getElementById("enemyMate"));
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`); await toEnd(); const normal = await pg.evaluate(() => !!document.getElementById("enemyMate"));
+    ok("!! THE ENEMY MATE ON THE HARD END SCREEN: as the sub on hard, where it kept station (200 m ahead and 125 m off) and how long it kept it and hunted you, over the whole game; watching it changes no game (seeds 1-4); not \"your mate\"; not as the ship, not on normal",
+        same.length === 4 && same.every(Boolean) && words[0] === "the enemy mate kept station 200 m ahead and 125 m off: on station 300 s, hunting you 120 s (twice)" && words[1] === "the enemy mate kept station 200 m ahead and 125 m off: on station 480 s, hunting you 0 s"
+        && ended && end.text && end.text === end.want && /^the enemy mate kept station 200 m ahead and 125 m off: on station \d+ s, hunting you \d+ s/.test(end.text) && Math.abs(Math.abs(end.station[1]) - 125) < 1e-9 && end.station[0] === 200
+        && Math.abs(end.sum - end.secs) < 1 && end.mate === null && end.box !== false && !asShip && !normal && errs.length === 0, JSON.stringify({ same, words, ended, end, asShip, normal }));
+    // EACH FRIEND'S MISSION BESIDE THEIR NAME: in the all-missions view the name's cell carries the mission (" · free play") and the mission column is gone; one mission
+    // picked, the names alone (the mission is the picker's)
+    const F = [["Ann", "free play", "ghost"], ["Bo", "hunt the hider", "ghost"]].map(([by, mission, last], i) => ({ key: `r=0.2.1*4.0*9&seed=${30 + i}&ghost=1`, by, won: 1, mission, you: "sub", last, tally: { won: 0, lost: 1, tied: 0 } }));
+    const table = () => pg.evaluate(() => ({ head: [...document.querySelectorAll("#friends th")].map((t) => t.textContent).join("|"), cells: [...document.querySelectorAll("#friends tr")].slice(1).map((r) => [...r.children].map((td) => td.textContent).slice(0, 2).join("/")).sort().join(";") }));
+    await pg.evaluate((F) => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); localStorage.setItem("subShip.friends", JSON.stringify(F)); }, F); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => document.getElementById("scoresBtn").click()); const all = await table();
+    await pg.evaluate(() => { const s = document.getElementById("friendsMission"); s.value = "free play"; s.dispatchEvent(new Event("change")); }); const one = await table();
+    await pg.evaluate(() => { const s = document.getElementById("friendsMission"); s.value = ""; s.dispatchEvent(new Event("change")); document.getElementById("scores").hidden = true; });
+    ok("!! EACH FRIEND'S MISSION BESIDE THEIR NAME: with all missions, \"Ann (won by 1.00) · free play\", no mission column; with one mission, the names alone",
+        all.head === "whose run and mission|you|" && all.cells === "Ann (won by 1.00) · free play/0 won, 1 lost;Bo (won by 1.00) · hunt the hider/0 won, 1 lost"
+        && one.head === "whose run|you|" && one.cells === "Ann (won by 1.00)/0 won, 1 lost" && errs.length === 0, JSON.stringify({ all, one }));
+    // L FOR YOUR FRIENDS: on the end screen, with friends kept, it says so and L opens the list (focus on its close button; Escape shuts it); not before the end,
+    // not with no friends kept, not from a field, not while a key is being rebound; with a modifier held, nothing
+    const state = () => pg.evaluate(() => ({ scores: !document.getElementById("scores").hidden, list: !!document.getElementById("friends"), focus: document.activeElement && document.activeElement.id, hint: (document.getElementById("friendsKey") || {}).textContent || null }));
+    await pg.keyboard.press("l"); const before = await state();
+    await toEnd(); const atEnd = await state();
+    // (read while the end screen is up: Escape below shuts it with the list, as it always has)
+    const pure = await pg.evaluate(() => { const h = window.__subShip, k = (o) => h.friendsKeyOn({ key: "l", ctrlKey: false, metaKey: false, altKey: false, target: { tagName: "BUTTON" }, ...o });
+        return [k({}), k({ key: "L" }), k({ target: { tagName: "INPUT" } }), k({ target: { tagName: "SELECT" } }), k({ key: "k" }), k({ altKey: true }), h.FRIENDS_KEY]; });
+    await pg.keyboard.down("Control"); await pg.keyboard.press("l"); await pg.keyboard.up("Control"); const ctrl = await state();
+    await pg.keyboard.press("l"); const opened = await state(); await pg.keyboard.press("Escape"); const shut = await state();
+    await pg.evaluate(() => localStorage.removeItem("subShip.friends")); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await toEnd(); const noneHint = await state(); await pg.keyboard.press("l"); const none = await state();
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! L FOR YOUR FRIENDS: the end screen says \"press L for your friends\" and L opens the list, its close button focused, Escape shutting it; nothing before the end, with Ctrl held, from a field, for another key; no friends kept, no word and no list",
+        !before.scores && atEnd.hint === "press L for your friends" && !atEnd.scores && !ctrl.scores && opened.scores && opened.list && opened.focus === "scoresClose" && !shut.scores
+        && JSON.stringify(pure) === '[true,true,false,false,false,false,"l"]' && noneHint.hint === null && !none.scores && errs.length === 0, JSON.stringify({ before, atEnd, ctrl, opened, shut, pure, noneHint, none }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
