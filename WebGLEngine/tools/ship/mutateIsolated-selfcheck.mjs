@@ -8,8 +8,9 @@
 //   3 THE VERDICTS  classify (red, hang, alive, crash and the cases between) and parses
 //   4 THE FARM      the farm's shape (symlinks but for the target's directory, which is real with a symlink to each file), a run puts the mutant in as one real file and puts the symlink back, an invalid mutant leaves everything as it was
 //   4b THE SNAPSHOT the real tree's snapshot (every file's size and time, node_modules and .git skipped, symlinks by their target) and the changes between two (created, modified, removed), in path order
-//   5 THE RUN       runMutants on the fixture: the control, the exact verdict of every mutant (red, alive, crash, hang, invalid), the counts, the real fixture target unchanged, the farms removed, nothing touched in the real tree; a mutant that WRITES through a symlinked directory is reported (`touched`) and not deleted; a red or crashing control refuses and runs nothing
-//   6 THE COMMAND   the usage and error exits, a run with a hand file and --out and --only, the exit 3 of a red control, the exit 4 and the warning line when the real tree changed, the temp directory left empty
+//   4c THE GUARD   the write guard preload, run on a probe: every kind of write whose real path is inside the guarded root is refused (EROFS: sync, callback, promises, streams, write-opens, renames either way, copies INTO the root, symlinks, a file URL, a Buffer path, a named ESM import, a write through a symlink that points into the root), writes outside the root and reads inside it go through, a sibling directory whose name starts with the root's is outside
+//   5 THE RUN       runMutants on the fixture: the control, the exact verdict of every mutant (red, alive, crash, hang, invalid), the counts, the real fixture target unchanged, the farms removed, nothing touched in the real tree; a mutant that WRITES through a symlinked directory is refused by the write guard, and with the guard off (or by a child process the guard cannot see) it is reported (`touched`) and not deleted; a gate that writes into the real tree on purpose is refused at its control; a red or crashing control refuses and runs nothing
+//   6 THE COMMAND   the usage and error exits, a run with a hand file and --out and --only, the exit 3 of a red control, the exit 4 and the warning line when the real tree changed (guard off), the guarded run, --no-guard, the temp directory left empty
 //   7 THE SOURCE    the headers, ASCII, no clock and no Math.random in the library
 // NOT CHECKED, said plainly: that the harness is exhaustive (it knows the token kinds of its header and the hand mutants it is given, nothing else), that a regular-expression literal is scanned (it is not), and the evade gates' own sabotage logs (those are in their headers).
 //
@@ -21,7 +22,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as M from "./mutateIsolated.mjs";
 
 let fails = 0;
@@ -36,6 +37,7 @@ const tmp = (p) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), p)); made.p
 const TARGET = ['"use strict";', '// comment: 7 "q" true', "export const LIMIT = 10;", 'export const NAME = "alpha";', "export const add = (a, b) => a + b;", "export const big = (n) => n >= LIMIT && n !== 13;", "export const flag = true;", "export const has = (xs) => xs.some((x) => x === 3);", "export const label = (n) => `n=${n}!`;", ""].join("\n");
 const GATE = ['import fs from "node:fs";', 'import * as T from "./target.mjs";', "let fails = 0;", 'const ok = (l, c) => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}`); };', 'ok("add", T.add(2, 3) === 5);', 'ok("limit and big", T.LIMIT === 10 && T.big(10) === true && T.big(9) === false && T.big(13) === false);', 'ok("name", T.NAME === "alpha");', 'ok("has", T.has([1, 3]) === true && T.has([1, 2]) === false);', 'ok("label", T.label(4) === "n=4!");', 'ok("data through the farm", JSON.parse(fs.readFileSync(new URL("../../brain/data.json", import.meta.url), "utf8")).k === 1);', 'ok("the working directory is the farm root", fs.existsSync("brain/data.json"));', 'console.log(fails ? `\\n${fails} FAIL` : "\\nall checks pass");', "process.exit(fails ? 1 : 0);", ""].join("\n");
 const VIA_GATE = ["import { viaOther } from \"./other.mjs\";", "const ok = viaOther(2, 3) === 5;", "console.log(`  ${ok ? \"PASS\" : \"FAIL\"}  via a symlinked module`);", "console.log(ok ? \"\\nall checks pass\" : \"\\n1 FAIL\");", "process.exit(ok ? 0 : 1);", ""].join("\n");
+const WRITER_GATE = 'import fs from "node:fs";\nfs.writeFileSync(new URL("../../brain/legit.json", import.meta.url), "x");\nconsole.log("  PASS  wrote");\nconsole.log("\\nall checks pass");\n';
 const CRASH_GATE = 'throw new Error("boom");\n';
 const RED_GATE = 'console.log("  FAIL  always"); console.log("\\n1 FAIL"); process.exit(1);\n';
 const HAND = [
@@ -51,6 +53,60 @@ function fixture(gateSrc = GATE) {
     return eng;
 }
 const sample = ['const a1 = 12 + 3.5 + .5; // 99 "no" true', 'const s = "xy" + \'z\' + "\\"q\\"";', "const t = `a${f(7)}b${x ? \"w\" : 2}c`;", "if (!ok && !!no || a === 2 || b !== 3 || c != 4) { xs.some(f); ys.every(g); zs.somewhere(1); w.some; }", "true; false; trueish; 5x;"].join("\n");
+
+
+const PROBE = `
+import fs from "node:fs";
+import path from "node:path";
+import { writeFileSync as namedWrite } from "node:fs";
+import { writeFile as namedPromWrite } from "node:fs/promises";
+const [gr, go, gs] = process.argv.slice(2);
+const out = {};
+const t = (name, fn) => { try { fn(); out[name] = "ok"; } catch (e) { out[name] = e.code === "EROFS" ? "refused" : "error:" + e.code; } };
+t("writeFileSync new inside", () => fs.writeFileSync(gr + "/new.txt", "x"));
+t("writeFileSync existing inside", () => fs.writeFileSync(gr + "/exist.txt", "x"));
+t("appendFileSync inside", () => fs.appendFileSync(gr + "/exist.txt", "x"));
+t("mkdirSync inside", () => fs.mkdirSync(gr + "/newdir"));
+t("rmSync inside", () => fs.rmSync(gr + "/exist.txt", { force: true }));
+t("unlinkSync inside", () => fs.unlinkSync(gr + "/exist.txt"));
+t("rmdirSync inside", () => fs.rmdirSync(gr + "/sub"));
+t("truncateSync inside", () => fs.truncateSync(gr + "/exist.txt", 0));
+t("renameSync inside to inside", () => fs.renameSync(gr + "/exist.txt", gr + "/moved.txt"));
+t("renameSync outside to inside", () => fs.renameSync(go + "/src.txt", gr + "/moved2.txt"));
+t("renameSync inside to outside", () => fs.renameSync(gr + "/exist.txt", go + "/moved3.txt"));
+t("copyFileSync outside to inside", () => fs.copyFileSync(go + "/src.txt", gr + "/copy.txt"));
+t("symlinkSync inside", () => fs.symlinkSync("/x", gr + "/lnk2"));
+t("createWriteStream inside", () => fs.createWriteStream(gr + "/s.txt"));
+t("openSync w inside", () => fs.openSync(gr + "/o.txt", "w"));
+t("openSync a inside", () => fs.openSync(gr + "/o.txt", "a"));
+t("openSync r+ inside", () => fs.openSync(gr + "/exist.txt", "r+"));
+t("openSync numeric write inside", () => fs.openSync(gr + "/o2.txt", fs.constants.O_WRONLY | fs.constants.O_CREAT));
+t("named import writeFileSync inside", () => namedWrite(gr + "/n.txt", "x"));
+t("through an outside symlink into the root", () => fs.writeFileSync(go + "/lnk/viaLink.txt", "x"));
+t("a file URL inside", () => fs.writeFileSync(new URL("file://" + gr + "/u.txt"), "x"));
+t("a Buffer path inside", () => fs.writeFileSync(Buffer.from(gr + "/b.txt"), "x"));
+t("callback writeFile inside", () => fs.writeFile(gr + "/cb.txt", "x", () => {}));
+t("writeFileSync outside", () => fs.writeFileSync(go + "/new.txt", "x"));
+t("mkdirSync outside", () => fs.mkdirSync(go + "/newdir"));
+t("rmSync outside", () => fs.rmSync(go + "/a.txt"));
+t("renameSync outside to outside", () => fs.renameSync(go + "/new.txt", go + "/renamed.txt"));
+t("copyFileSync inside to outside", () => fs.copyFileSync(gr + "/exist.txt", go + "/copied.txt"));
+t("createWriteStream outside", () => fs.createWriteStream(go + "/s.txt").destroy());
+t("openSync w outside", () => fs.closeSync(fs.openSync(go + "/o.txt", "w")));
+t("a sibling whose name starts with the root's", () => fs.writeFileSync(gs + "/sib.txt", "x"));
+t("readFileSync inside", () => fs.readFileSync(gr + "/exist.txt"));
+t("existsSync inside", () => fs.existsSync(gr + "/exist.txt"));
+t("readdirSync inside", () => fs.readdirSync(gr));
+t("statSync inside", () => fs.statSync(gr + "/exist.txt"));
+t("openSync r inside", () => fs.closeSync(fs.openSync(gr + "/exist.txt", "r")));
+t("openSync no flags inside", () => fs.closeSync(fs.openSync(gr + "/exist.txt")));
+for (const [name, fn] of [["promises.writeFile inside", () => fs.promises.writeFile(gr + "/p.txt", "x")], ["fs/promises named writeFile inside", () => namedPromWrite(gr + "/pw.txt", "x")], ["promises.writeFile outside", () => fs.promises.writeFile(go + "/p.txt", "x")], ["promises.open w inside", () => fs.promises.open(gr + "/po.txt", "w")]]) {
+    try { await fn(); out[name] = "ok"; } catch (e) { out[name] = e.code === "EROFS" ? "refused" : "error:" + e.code; }
+}
+console.log(JSON.stringify(out));
+`;
+const PROBE_REFUSED = ["writeFileSync new inside", "writeFileSync existing inside", "appendFileSync inside", "mkdirSync inside", "rmSync inside", "unlinkSync inside", "rmdirSync inside", "truncateSync inside", "renameSync inside to inside", "renameSync outside to inside", "renameSync inside to outside", "copyFileSync outside to inside", "symlinkSync inside", "createWriteStream inside", "openSync w inside", "openSync a inside", "openSync r+ inside", "openSync numeric write inside", "named import writeFileSync inside", "through an outside symlink into the root", "a file URL inside", "a Buffer path inside", "callback writeFile inside", "promises.writeFile inside", "fs/promises named writeFile inside", "promises.open w inside"];
+const PROBE_OK = ["writeFileSync outside", "mkdirSync outside", "rmSync outside", "renameSync outside to outside", "copyFileSync inside to outside", "createWriteStream outside", "openSync w outside", "a sibling whose name starts with the root's", "readFileSync inside", "existsSync inside", "readdirSync inside", "statSync inside", "openSync r inside", "openSync no flags inside", "promises.writeFile outside"];
 
 try {
     console.log("1. THE TOKENS");
@@ -94,6 +150,7 @@ try {
         const cl = (o, t) => M.classify({ code: 0, out: "", err: "", timedOut: false, ...o }, t);
         ok("!! a run that ends `all checks pass` with exit 0 is ALIVE; with a FAIL line it is RED (the count and the first label in the detail), whatever else it says; at exit 1 without a FAIL line, or at exit 0 without the sentence, it is a CRASH (the first Error line of stderr, else `exit <code>`); a run that did not end in time is a HANG (and says how long)", cl({ out: "  PASS  a\n\nall checks pass\n" }).status === "alive" && cl({ out: "  PASS  a\n  FAIL  two\n  FAIL  three\n\n2 FAIL\n", code: 1 }).detail === "2 FAIL; first: two" && cl({ out: "  FAIL  x\nall checks pass\n", code: 0 }).status === "red" && cl({ out: "  PASS  a\nall checks pass\n", code: 1 }).status === "crash" && cl({ out: "  PASS  a\n", code: 0 }).status === "crash" && cl({ code: 1, err: "foo\nTypeError: bad\n    at x" }).detail === "TypeError: bad" && cl({ code: 7 }).detail === "exit 7" && cl({ timedOut: true, out: "all checks pass\n" }, 1500).status === "hang" && cl({ timedOut: true }, 1500).detail === "no end in 1500 ms");
         ok("!! the cuts: a hang without a time says `no end in 0 ms`; a FAIL label is cut at 112 characters after the 8 of `  FAIL  `; the first Error line of stderr is cut at 140 and, with no Error line, the start of stderr at 120", cl({ timedOut: true }).detail === "no end in 0 ms" && cl({ out: "  FAIL  " + "x".repeat(200) + "\n", code: 1 }).detail === "1 FAIL; first: " + "x".repeat(112) && cl({ code: 1, err: "Error: " + "e".repeat(200) }).detail === "Error: " + "e".repeat(133) && cl({ code: 1, err: "z".repeat(200) }).detail === "z".repeat(120));
+        ok("!! a crash's detail is the line that STARTS with an error name (`TypeError: bad`), not an earlier source line that merely mentions one (`const e = new Error(...)`); with no such line the first that mentions one; an error name in the middle of a line does not start it", cl({ code: 1, err: "file:///x.mjs:3\nconst e = new Error(\"boom\");\n          ^\n\nTypeError: bad\n    at y" }).detail === "TypeError: bad" && cl({ code: 1, err: "file:///x.mjs:3\nconst e = new Error(\"boom\");\nsomething" }).detail === 'const e = new Error("boom");' && cl({ code: 1, err: "a UnknownError here\nError: second" }).detail === "Error: second");
         const d = tmp("mutchk-");
         ok("!! parses: a module that parses is true (also one that would throw or never end if it were run: it is only checked) and a syntax error is false; the checked copy is removed", M.parses("export const a = 1;\n", d) === true && M.parses("null.x;\n", d) === true && M.parses("for (;;) {}\n", d) === true && M.parses("export const a = ;\n", d) === false && fs.readdirSync(d).length === 0);
     }
@@ -132,6 +189,22 @@ try {
         ok("!! the changes between two snapshots, in path order: a file whose size changed is `modified`, a new one `created`, a deleted one `removed`, a symlink pointed elsewhere `modified`", J(M.changes(s1, M.snapshot(sd))) === J([{ path: "a/b/f.txt", change: "modified" }, { path: "a/new.txt", change: "created" }, { path: "lnk", change: "modified" }, { path: "top.txt", change: "removed" }]) && J(M.changes({ a: "1:1" }, { a: "2:1" })) === '[{"path":"a","change":"modified"}]' && J(M.changes({ a: "1:1", b: "1:1" }, {})) === '[{"path":"a","change":"removed"},{"path":"b","change":"removed"}]' && J(M.changes({}, { b: "1:1", a: "1:1" })) === '[{"path":"a","change":"created"},{"path":"b","change":"created"}]');
     }
 
+    console.log("\n4c. THE GUARD");
+    {
+        const gr = tmp("mutgrd-"), go = tmp("mutgro-"), gd = tmp("mutgrs-"), gs = gr + "-sib"; made.push(gs); fs.mkdirSync(gs);
+        fs.writeFileSync(path.join(gr, "exist.txt"), "e"); fs.mkdirSync(path.join(gr, "sub")); fs.writeFileSync(path.join(gr, "sub", "f.txt"), "f");
+        fs.writeFileSync(path.join(go, "a.txt"), "a"); fs.writeFileSync(path.join(go, "src.txt"), "s"); fs.symlinkSync(gr, path.join(go, "lnk"));
+        const guardFile = path.join(gd, "guard.mjs"), probeFile = path.join(gd, "probe.mjs"); fs.writeFileSync(guardFile, M.GUARD_SOURCE); fs.writeFileSync(probeFile, PROBE);
+        const pr = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", env: { ...process.env, MUTATE_GUARD_ROOT: gr }, timeout: 30000 });
+        let got = null; try { got = JSON.parse(pr.stdout.trim().split("\n").pop()); } catch { got = null; }
+        const want = Object.fromEntries([...PROBE_REFUSED.map((n) => [n, "refused"]), ...PROBE_OK.map((n) => [n, "ok"])]);
+        ok("!! the guard refuses every write whose real path is inside the guarded root (26 kinds: sync, callback, promises, named imports, streams, write-opens by flag string and by number, renames and copies INTO the root, a rename OUT of it, symlinks, a file URL, a Buffer path, a write through a symlink outside that points in) and lets through the writes outside it, the reads inside it, and a sibling directory whose name starts with the root's (15 kinds)", pr.status === 0 && got !== null && J(Object.keys(got).sort()) === J(Object.keys(want).sort()) && Object.keys(want).every((k) => got[k] === want[k]), got === null ? pr.stderr.slice(0, 200) : Object.keys(want).filter((k) => got[k] !== want[k]).map((k) => `${k}: ${got[k]}`).join("; "));
+        ok("!! and nothing inside the guarded root changed (exist.txt still `e`, sub/f.txt, nothing new: only exist.txt and sub), while the outside writes happened (renamed.txt, copied.txt, p.txt exist next to a.txt's directory)", fs.readdirSync(gr).sort().join() === "exist.txt,sub" && fs.readFileSync(path.join(gr, "exist.txt"), "utf8") === "e" && fs.readdirSync(path.join(gr, "sub")).join() === "f.txt" && ["renamed.txt", "copied.txt", "p.txt"].every((f) => fs.existsSync(path.join(go, f))) && fs.existsSync(path.join(gs, "sib.txt")));
+        const envNo = { ...process.env }; delete envNo.MUTATE_GUARD_ROOT;
+        const pn = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", env: envNo, timeout: 30000 }), pn2 = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", env: { ...process.env, MUTATE_GUARD_ROOT: "" }, timeout: 30000 });
+        ok("!! the guard needs MUTATE_GUARD_ROOT: without it (unset, or empty) it stops the process with a message and does not run unguarded", pn.status !== 0 && pn2.status !== 0 && pn.stderr.includes("MUTATE_GUARD_ROOT is not set") && pn2.stderr.includes("MUTATE_GUARD_ROOT is not set"));
+    }
+
     console.log("\n5. THE RUN");
     {
         const eng = fixture(), iso = tmp("mutiso-"), mutants = [...M.tokenMutants(TARGET), ...M.handMutants(TARGET, HAND)], logs = [];
@@ -141,8 +214,16 @@ try {
         ok("!! the verdict of each mutant: the two that no row of the fixture gate could see are ALIVE (the directive `use strict`, and the untested `flag`); the hand mutants come back hang, crash and invalid; every other token mutant is RED", st('tok L1:2 str "use strict" -> "use stricu"') === "alive" && st('tok L7:21 bool "true" -> "false"') === "alive" && st("hand hang") === "hang" && st("hand crash") === "crash" && st("hand crash two") === "crash" && res.results.find((r) => r.name === "hand crash").detail.startsWith("TypeError: Cannot read properties of null") && st("hand invalid") === "invalid" && ['tok L3:22 num "10" -> "11"', 'tok L4:22 str "alpha" -> "alphb"', 'tok L6:38 op "&&" -> "||"', 'tok L6:43 op "!==" -> "==="', 'tok L6:47 num "13" -> "14"', 'tok L8:31 meth "some" -> "every"', 'tok L8:45 op "===" -> "!=="', 'tok L8:49 num "3" -> "4"', 'tok L9:30 tmpl "n=" -> "n>"'].every((n) => st(n) === "red"));
         ok("!! the log has one line per mutant, `  <STATUS padded to 7> <name>` with the detail after three spaces where there is one (a red one says its FAIL count)", logs.length === 15 && logs.every((l) => /^  [A-Z]{3,7} +(tok|hand) /.test(l)) && logs.some((l) => l.startsWith("  RED     tok L3:22 num \"10\" -> \"11\"   1 FAIL; first: ")) && logs.some((l) => l === '  ALIVE   tok L1:2 str "use strict" -> "use stricu"') && logs.some((l) => l === "  INVALID hand invalid   does not parse"));
         ok("!! nothing of the real fixture is touched (the target is the text it was; the run reports `touched` as an empty list), and the farms are removed (the iso directory holds no w0 or w1)", fs.readFileSync(path.join(eng, "tools", "ship", "target.mjs"), "utf8") === TARGET && fs.readdirSync(path.join(eng, "tools", "ship")).sort().join() === "other.mjs,target-selfcheck.mjs,target.mjs,via-selfcheck.mjs" && fs.readdirSync(iso).length === 0 && J(res.touched) === "[]");
-        const WRITE = 'import fs from "node:fs"; fs.writeFileSync(new URL("../../brain/stray.json", import.meta.url), "x");', engW = fixture(), isoW = tmp("mutiso-"), resW = await M.runMutants({ eng: engW, iso: isoW, gate: "target-selfcheck.mjs", target: "target.mjs", mutants: [{ name: "writes", source: TARGET.replace('"use strict";', WRITE) }], jobs: 1, timeout: 2500 });
-        ok("!! a mutant that WRITES through the farm's symlinked brain directory writes into the real tree, and the run SAYS so: `touched` is [{ path: brain/stray.json, change: created }], the file is there (nothing is deleted for the reader), the mutant itself is ALIVE (the gate cannot see a stray file), and the farms are removed", J(resW.touched) === '[{"path":"brain/stray.json","change":"created"}]' && fs.readFileSync(path.join(engW, "brain", "stray.json"), "utf8") === "x" && resW.results[0].status === "alive" && fs.readdirSync(isoW).length === 0);
+        const WRITE = 'import fs from "node:fs"; fs.writeFileSync(new URL("../../brain/stray.json", import.meta.url), "x");', SH = 'import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url"; spawnSync("sh", ["-c", "echo x > " + fileURLToPath(new URL("../../brain/stray2.json", import.meta.url))]);';
+        const wmut = (code) => [{ name: "writes", source: TARGET.replace('"use strict";', code) }];
+        const engW = fixture(), isoW = tmp("mutiso-"), resW = await M.runMutants({ eng: engW, iso: isoW, gate: "target-selfcheck.mjs", target: "target.mjs", mutants: wmut(WRITE), jobs: 1, timeout: 2500 });
+        ok("!! a mutant that WRITES through the farm's symlinked brain directory is REFUSED by the write guard: the verdict is `crash` with `Error: EROFS: the sabotage harness refuses writeFileSync on ...`, `touched` is [], the file is not there, and the farms and the guard file are removed", resW.results[0].status === "crash" && resW.results[0].detail.startsWith("Error: EROFS: the sabotage harness refuses writeFileSync on ") && J(resW.touched) === "[]" && !fs.existsSync(path.join(engW, "brain", "stray.json")) && fs.readdirSync(isoW).length === 0);
+        const engW2 = fixture(), isoW2 = tmp("mutiso-"), resW2 = await M.runMutants({ eng: engW2, iso: isoW2, gate: "target-selfcheck.mjs", target: "target.mjs", mutants: wmut(WRITE), jobs: 1, timeout: 2500, guard: false });
+        ok("!! with the guard OFF the same mutant writes into the real tree, and the run SAYS so: `touched` is [{ path: brain/stray.json, change: created }], the file is there (nothing is deleted for the reader), the mutant itself is ALIVE (the gate cannot see a stray file)", J(resW2.touched) === '[{"path":"brain/stray.json","change":"created"}]' && fs.readFileSync(path.join(engW2, "brain", "stray.json"), "utf8") === "x" && resW2.results[0].status === "alive" && fs.readdirSync(isoW2).length === 0);
+        const engW3 = fixture(), isoW3 = tmp("mutiso-"), resW3 = await M.runMutants({ eng: engW3, iso: isoW3, gate: "target-selfcheck.mjs", target: "target.mjs", mutants: wmut(SH), jobs: 1, timeout: 2500 });
+        ok("!! a write the guard cannot see (a child process: `sh -c \"echo x > ...\"`) gets through the guard and is caught by the SNAPSHOT: `touched` is [{ path: brain/stray2.json, change: created }] and the mutant is ALIVE", J(resW3.touched) === '[{"path":"brain/stray2.json","change":"created"}]' && fs.existsSync(path.join(engW3, "brain", "stray2.json")) && resW3.results[0].status === "alive");
+        const engL = fixture(WRITER_GATE), isoL = tmp("mutiso-"), resL = await M.runMutants({ eng: engL, iso: isoL, gate: "target-selfcheck.mjs", target: "target.mjs", mutants, jobs: 1, timeout: 2500 }), engL2 = fixture(WRITER_GATE), isoL2 = tmp("mutiso-"), resL2 = await M.runMutants({ eng: engL2, iso: isoL2, gate: "target-selfcheck.mjs", target: "target.mjs", mutants: [], jobs: 1, timeout: 2500, guard: false });
+        ok("!! a gate that writes into the real tree ON PURPOSE is refused at the control under the guard (`crash`, EROFS, nothing run, nothing written), and runs with the guard off (the control is alive and the snapshot reports the file it wrote: brain/legit.json created)", resL.control.status === "crash" && resL.control.detail.startsWith("Error: EROFS") && resL.results === undefined && J(resL.touched) === "[]" && !fs.existsSync(path.join(engL, "brain", "legit.json")) && resL2.control.status === "alive" && J(resL2.touched) === '[{"path":"brain/legit.json","change":"created"}]');
         const engC = fixture(CRASH_GATE), isoC = tmp("mutiso-"), resC = await M.runMutants({ eng: engC, iso: isoC, gate: "target-selfcheck.mjs", target: "target.mjs", mutants, jobs: 2, timeout: 2500 });
         ok("!! a gate that CRASHES before any mutation is refused too (the control is `crash`, not only `red`): nothing is run", resC.control.status === "crash" && resC.results === undefined && J(resC.touched) === "[]" && fs.readdirSync(isoC).length === 0);
         const spin = (extra) => ({ name: "spin" + extra.length, source: TARGET.replace("export const add = (a, b) => a + b;", "export const add = (a, b) => { for (;;) {} };" + extra) });
@@ -160,7 +241,7 @@ try {
         const run = (a, env = {}) => spawnSync(process.execPath, [...flags, ...a], { encoding: "utf8", timeout: 120000, env: { ...process.env, ...env } });
         const eng = fixture(), hand = path.join(tmp("muthand-"), "hand.json"); fs.writeFileSync(hand, J(HAND));
         const u = run([]), u2 = run(["onlyone"]), u3 = run(["nogate.mjs", "target.mjs", "--eng", eng]), u4 = run(["target-selfcheck.mjs", "nothere.mjs", "--eng", eng]), u5 = run(["target-selfcheck.mjs", "target.mjs", "--eng", eng, "--jobs", "0"]), u6 = run(["target-selfcheck.mjs", "target.mjs", "--eng", eng, "--timeout", "x"]);
-        const usage = "usage: node tools/ship/runMutateIsolated.mjs <gate> <target> [--hand f] [--jobs n] [--timeout ms] [--out f] [--only f] [--eng dir] [--iso dir]\n";
+        const usage = "usage: node tools/ship/runMutateIsolated.mjs <gate> <target> [--hand f] [--jobs n] [--timeout ms] [--out f] [--only f] [--eng dir] [--iso dir] [--no-guard]\n";
         ok("!! the usage exits: no argument and one argument exit 2 with the usage line; a gate or a target that does not exist exits 2 naming the missing file; --jobs 0 and a --timeout that is not a number exit 2 with their message", u.status === 2 && u.stdout === usage && u2.status === 2 && u2.stdout === usage && u3.status === 2 && u3.stdout === `runMutateIsolated: ${path.join(eng, "tools", "ship", "nogate.mjs")} does not exist\n` && u4.status === 2 && u4.stdout === `runMutateIsolated: ${path.join(eng, "tools", "ship", "nothere.mjs")} does not exist\n` && u5.status === 2 && u5.stdout === "runMutateIsolated: --jobs and --timeout must be positive numbers\n" && u6.status === 2 && u6.stdout === "runMutateIsolated: --jobs and --timeout must be positive numbers\n");
         const priv = tmp("muttmp-"), out = path.join(tmp("mutout-"), "report.json");
         const r = run(["target-selfcheck.mjs", "target.mjs", "--eng", eng, "--hand", hand, "--jobs", "2", "--timeout", "2500", "--out", out], { TMPDIR: priv });
@@ -172,8 +253,10 @@ try {
         const r2 = run(["target-selfcheck.mjs", "target.mjs", "--eng", eng, "--only", only, "--jobs", "1", "--timeout", "2500"]);
         ok("!! --only runs just the named mutants: two mutants, one ALIVE (the untested flag) and one RED", r2.status === 0 && r2.stdout.split("\n")[0] === "[mutate] gate target-selfcheck.mjs, target target.mjs: 2 mutants, 1 jobs" && /\[mutate\] 2 mutants: 1 red, 0 crash, 0 hang, 1 ALIVE, 0 invalid/.test(r2.stdout));
         const engT = fixture(), onlyT = path.join(tmp("mutonly-"), "only.json"), handT = path.join(tmp("muthand-"), "hand.json"); fs.writeFileSync(handT, J([{ name: "writes", find: '"use strict";', replace: 'import fs from "node:fs"; fs.writeFileSync(new URL("../../brain/stray.json", import.meta.url), "x");' }])); fs.writeFileSync(onlyT, J(["hand writes"]));
-        const outT = path.join(tmp("mutout-"), "report.json"), rT = run(["target-selfcheck.mjs", "target.mjs", "--eng", engT, "--hand", handT, "--only", onlyT, "--jobs", "1", "--timeout", "2500", "--out", outT]), linesT = rT.stdout.split("\n"), repT = fs.existsSync(outT) ? JSON.parse(fs.readFileSync(outT, "utf8")) : null;
-        ok("!! when the real tree changed during the run the command prints the summary and then `[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): created brain/stray.json` and exits 4; the report written with --out lists it in `touched`; a clean run's report has `touched: []`", rT.status === 4 && linesT.some((l) => /^\[mutate\] 1 mutants: 0 red, 0 crash, 0 hang, 1 ALIVE, 0 invalid \(\d+ s\)$/.test(l)) && linesT[linesT.length - 2] === "[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): created brain/stray.json" && repT !== null && J(repT.touched) === '[{"path":"brain/stray.json","change":"created"}]' && J(rep.touched) === "[]" && fs.existsSync(path.join(engT, "brain", "stray.json")));
+        const outT = path.join(tmp("mutout-"), "report.json"), rT = run(["target-selfcheck.mjs", "target.mjs", "--eng", engT, "--hand", handT, "--only", onlyT, "--jobs", "1", "--timeout", "2500", "--out", outT, "--no-guard"]), linesT = rT.stdout.split("\n"), repT = fs.existsSync(outT) ? JSON.parse(fs.readFileSync(outT, "utf8")) : null;
+        ok("!! with --no-guard, when the real tree changed during the run the command prints the summary and then `[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): created brain/stray.json` and exits 4; the report written with --out lists it in `touched`; a clean run's report has `touched: []`", rT.status === 4 && linesT.some((l) => /^\[mutate\] 1 mutants: 0 red, 0 crash, 0 hang, 1 ALIVE, 0 invalid \(\d+ s\)$/.test(l)) && linesT[linesT.length - 2] === "[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): created brain/stray.json" && repT !== null && J(repT.touched) === '[{"path":"brain/stray.json","change":"created"}]' && J(rep.touched) === "[]" && fs.existsSync(path.join(engT, "brain", "stray.json")));
+        const engG = fixture(), rG = run(["target-selfcheck.mjs", "target.mjs", "--eng", engG, "--hand", handT, "--only", onlyT, "--jobs", "1", "--timeout", "2500"]);
+        ok("!! the same writing mutant run WITHOUT --no-guard (the default) is killed by the guard: exit 0, the summary says `1 mutants: 0 red, 1 crash, 0 hang, 0 ALIVE, 0 invalid`, no warning about the real tree, and no stray file", rG.status === 0 && /\[mutate\] 1 mutants: 0 red, 1 crash, 0 hang, 0 ALIVE, 0 invalid \(\d+ s\)/.test(rG.stdout) && !rG.stdout.includes("THE REAL TREE CHANGED") && rG.stdout.includes("Error: EROFS") && !fs.existsSync(path.join(engG, "brain", "stray.json")));
         const engRed = fixture(RED_GATE), r3 = run(["target-selfcheck.mjs", "target.mjs", "--eng", engRed, "--jobs", "1", "--timeout", "2500"]);
         ok("!! a red control exits 3 with `the control is not green` and the red verdict, and prints no summary", r3.status === 3 && r3.stdout.includes("[mutate] control (the unmutated gate in the isolated tree): red 1 FAIL; first: always") && r3.stdout.includes("[mutate] the control is not green: every verdict would be garbage; refusing") && !/\[mutate\] \d+ mutants:/.test(r3.stdout));
     }

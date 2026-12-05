@@ -1,12 +1,13 @@
 // WebGLEngine/tools/ship/mutateIsolated.mjs -- UNNUMBERED (the version is chosen at ship time). THE SABOTAGE HARNESS of the evade gates, as a library; its command is tools/ship/runMutateIsolated.mjs (no exports, on purpose: the library is the gate's) and its gate tools/ship/mutateIsolated-selfcheck.mjs.
 // WHY IT EXISTS: a gate that cannot fail is decoration, and the evade rounds' gates are graded by changing the source they guard one token at a time (plus hand mutants) and counting what the gate does. The first harness lived in a session's scratchpad and was lost between sessions, so the sabotage logs in the gates' headers named a tool nobody could run again; this is that tool, kept.
-// HOW IT IS SAFE, AND WHERE IT IS NOT: the harness itself writes nothing into the real tree. For each worker it builds a FARM: a copy of the engine directory made of symlinks, except the directory of the target (tools/ship), which is real and holds a symlink to each of its files, and the target itself, which is replaced by ONE REAL FILE holding the mutant. The gate runs from the farm with --preserve-symlinks and --preserve-symlinks-main, so every import of the target (and the gate's own spawned programs, which must pass the same flags) resolves to the mutant. The unmutated gate is run in the farm FIRST and must be green: a gate that is red before any mutation makes every verdict garbage, and the run is refused. *** BUT A MUTANT CAN WRITE THROUGH THE SYMLINKS. *** The farm's directories other than the target's are symlinks to the real ones, so a mutant of a COMMAND that writes a record (a gate that calls it without a write stub, with a mutant that skips a refusal) writes into the REAL tree: that happened on 2026-12-05, when a mutant of takeEvadeType.mjs wrote brain/subEvadeTypeHeld.json. The harness therefore takes a SNAPSHOT of the real tree (every file's size and modification time, node_modules and .git skipped) before the run and again after it, and reports every file created, modified or removed in between (`touched`); the command says so loudly and exits 4. It does not delete or restore anything: what a mutant wrote is the reader's to remove. A file changed by a person during the run is reported too.
-// THE VERDICTS: a mutant is INVALID when it does not parse (node --check): nobody could ship it and it is counted neither as killed nor as alive; RED when the gate prints a line starting `  FAIL`; HANG when it does not end in the time allowed (killed); CRASH when it ends without a FAIL line and without `all checks pass` (a throw, a missing module: killed); ALIVE when it exits 0 and prints `all checks pass`. An ALIVE mutant is a hole in the gate or an EQUIVALENT mutant (one that changes nothing the gate could see): which, is judged by hand and said in the gate's header.
+// HOW IT IS SAFE, AND WHERE IT IS NOT: the harness itself writes nothing into the real tree. For each worker it builds a FARM: a copy of the engine directory made of symlinks, except the directory of the target (tools/ship), which is real and holds a symlink to each of its files, and the target itself, which is replaced by ONE REAL FILE holding the mutant. The gate runs from the farm with --preserve-symlinks and --preserve-symlinks-main, so every import of the target (and the gate's own spawned programs, which must pass the same flags) resolves to the mutant. The unmutated gate is run in the farm FIRST and must be green: a gate that is red before any mutation makes every verdict garbage, and the run is refused. *** BUT A MUTANT CAN WRITE THROUGH THE SYMLINKS. *** The farm's directories other than the target's are symlinks to the real ones, so a mutant of a COMMAND that writes a record (a gate that calls it without a write stub, with a mutant that skips a refusal) writes into the REAL tree: that happened on 2026-12-05, when a mutant of takeEvadeType.mjs wrote brain/subEvadeTypeHeld.json. The harness therefore (1) gives every gate process a WRITE GUARD, a preload (`GUARD_SOURCE`, written to the run's temp directory and loaded with NODE_OPTIONS --import) that refuses every file-system write, create, delete, rename, copy, symlink or write-open whose REAL path (symlinks resolved, also for a file that does not exist yet) is inside the real tree: a mutant that tries one gets `EROFS`, which kills it as a crash; the guard covers node's own fs functions (sync, callback, promises, streams, named ESM imports too) and NOT a child process that writes by itself (a shell redirect, `rm`): that is what (2) is for; and (3) takes a SNAPSHOT of the real tree (every file's size and modification time, node_modules and .git skipped) before the run and again after it, and reports every file created, modified or removed in between (`touched`); the command says so loudly and exits 4. It does not delete or restore anything: what a mutant wrote is the reader's to remove. A file changed by a person during the run is reported too. A gate that writes into the real tree ON PURPOSE is refused by the guard at the CONTROL run (nothing is run: `crash`, EROFS); `guard: false` (the command's --no-guard) runs it unguarded, the snapshot still watching.
+// THE VERDICTS: a mutant is INVALID when it does not parse (node --check): nobody could ship it and it is counted neither as killed nor as alive; RED when the gate prints a line starting `  FAIL`; HANG when it does not end in the time allowed (killed); CRASH when it ends without a FAIL line and without `all checks pass` (a throw, a missing module: killed; its detail is the first stderr line that starts with an error name, else the first that mentions one, else the start of stderr, else the exit code); ALIVE when it exits 0 and prints `all checks pass`. An ALIVE mutant is a hole in the gate or an EQUIVALENT mutant (one that changes nothing the gate could see): which, is judged by hand and said in the gate's header.
 // WHAT IT DOES NOT DO: it mutates ONE target file; it knows the tokens listed below and nothing else (the hand mutants carry the rest); its scanner skips line and block comments and understands strings, template literals (nested ones too) and the token kinds listed at `tokens`, and does NOT understand regular-expression literals (one with a quote or a double slash in it can make the scanner see a string where there is none: the mutants it then makes mostly do not parse and come back INVALID, which is the reason that verdict exists).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 const WORD = /[A-Za-z0-9_$]/;
 
@@ -62,6 +63,34 @@ function template(s, i, out) {
     out.push({ kind: "tmpl", start: seg, end: j, text: s.slice(seg, j) });
     return j + 1;
 }
+
+/** The write guard, as the source of the preload module each gate process gets (see the header): it needs MUTATE_GUARD_ROOT, the real tree. */
+export const GUARD_SOURCE = String.raw`
+import fs from "node:fs";
+import path from "node:path";
+import { syncBuiltinESMExports } from "node:module";
+import { fileURLToPath } from "node:url";
+if (!process.env.MUTATE_GUARD_ROOT) throw new Error("MUTATE_GUARD_ROOT is not set: the write guard does not run without a root");
+const ROOT = fs.realpathSync(process.env.MUTATE_GUARD_ROOT);
+const asPath = (p) => (p instanceof URL ? fileURLToPath(p) : Buffer.isBuffer(p) ? p.toString() : typeof p === "string" ? p : null);
+const real = (p) => { let q = path.resolve(p); const tail = []; for (;;) { try { return path.join(fs.realpathSync(q), ...tail.reverse()); } catch { const up = path.dirname(q); if (up === q) return path.resolve(p); tail.push(path.basename(q)); q = up; } } };
+const inside = (p) => { const r = real(p); return r === ROOT || r.startsWith(ROOT + path.sep); };
+const refuse = (name, p) => { const e = new Error("EROFS: the sabotage harness refuses " + name + " on " + p + ": it is inside the real tree " + ROOT); e.code = "EROFS"; throw e; };
+const POS = { writeFile: [0], appendFile: [0], truncate: [0], unlink: [0], rm: [0], rmdir: [0], mkdir: [0], rename: [0, 1], copyFile: [1], cp: [1], symlink: [1], link: [1], utimes: [0], chmod: [0], chown: [0], createWriteStream: [0], mkdtemp: [0] };
+const WRITES = (flags) => (typeof flags === "number" ? (flags & 3) !== 0 || (flags & 64) !== 0 || (flags & 512) !== 0 : /[wa+]/.test(String(flags === undefined ? "r" : flags)));
+const guard = (obj, name, pos, flagsAt) => {
+    const orig = obj[name];
+    if (typeof orig !== "function") return;
+    obj[name] = function (...a) {
+        for (const i of pos) { const p = asPath(a[i]); if (p !== null && inside(p)) refuse(name, p); }
+        if (flagsAt !== undefined) { const p = asPath(a[0]); if (p !== null && WRITES(a[flagsAt]) && inside(p)) refuse(name, p); }
+        return orig.apply(this, a);
+    };
+};
+for (const [base, pos] of Object.entries(POS)) { guard(fs, base, pos); guard(fs, base + "Sync", pos); guard(fs.promises, base, pos); }
+guard(fs, "openSync", [], 1); guard(fs, "open", [], 1); guard(fs.promises, "open", [], 1);
+syncBuiltinESMExports();
+`;
 
 /** The files under `dir` as { relative path: "<mtimeMs>:<size>" } (a symlink by "-> <its target>"; node_modules and .git are skipped). */
 export function snapshot(dir) {
@@ -128,7 +157,8 @@ export function classify({ code, out, err, timedOut }, timeout = 0) {
     const fl = out.split("\n").filter((l) => l.startsWith("  FAIL"));
     if (code === 0 && /all checks pass/.test(out) && !fl.length) return { status: "alive", detail: "" };
     if (fl.length) return { status: "red", detail: `${fl.length} FAIL; first: ${fl[0].slice(8, 120)}` };
-    return { status: "crash", detail: (err.split("\n").find((l) => /Error|error/.test(l)) || err.slice(0, 120) || `exit ${code}`).slice(0, 140) };
+    const lines = err.split("\n");
+    return { status: "crash", detail: (lines.find((l) => /^\w*Error\b/.test(l)) || lines.find((l) => /Error|error/.test(l)) || err.slice(0, 120) || `exit ${code}`).slice(0, 140) };
 }
 
 /** A farm of the engine directory `eng` for worker k under `iso`: symlinks to everything but the directory of the target (`shipRel`, default tools/ship, mirrored with a symlink to each file). Returns the farm's engine root. */
@@ -154,14 +184,15 @@ export function parses(source, dir) {
 }
 
 /** Runs the gate in a farm with the target replaced by `source` (null: the target as it is, the control) and returns { name, status, detail }. */
-export function runGate({ root, shipRel = "tools/ship", gate, target, source, name, timeout, realTarget }) {
+export function runGate({ root, shipRel = "tools/ship", gate, target, source, name, timeout, realTarget, guard = null, eng = null }) {
     return new Promise((resolve) => {
         const dir = path.join(root, shipRel), link = path.join(dir, target);
         if (source !== null) {
             if (!parses(source, dir)) { resolve({ name, status: "invalid", detail: "does not parse" }); return; }
             fs.rmSync(link); fs.writeFileSync(link, source);
         }
-        const p = spawn(process.execPath, ["--preserve-symlinks", "--preserve-symlinks-main", path.join(dir, gate)], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+        const env = guard ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ? process.env.NODE_OPTIONS + " " : ""}--import=${pathToFileURL(guard).href}`, MUTATE_GUARD_ROOT: eng } : process.env;
+        const p = spawn(process.execPath, ["--preserve-symlinks", "--preserve-symlinks-main", path.join(dir, gate)], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
         let out = "", err = "", done = false, timedOut = false;
         const finish = (v) => { if (done) return; done = true; clearTimeout(tm); if (source !== null) { fs.rmSync(link); fs.symlinkSync(realTarget, link); } resolve({ name, ...v }); };
         const tm = setTimeout(() => { timedOut = true; p.kill("SIGKILL"); finish(classify({ code: null, out, err, timedOut }, timeout)); }, timeout);
@@ -170,18 +201,20 @@ export function runGate({ root, shipRel = "tools/ship", gate, target, source, na
     });
 }
 
-/** The whole run: { eng, iso, gate, target (basenames in shipRel), mutants ([{ name, source }]), jobs, timeout, shipRel, log }. Returns { control, results, counts } or { control } with a control that is not alive (nothing else is run). The farms are removed at the end, and `touched` (see the header) lists what changed in the real tree `eng` meanwhile. */
-export async function runMutants({ eng, iso, gate, target, mutants, jobs = 4, timeout = 180000, shipRel = "tools/ship", log = () => {} }) {
-    const realTarget = path.join(eng, shipRel, target), before = snapshot(eng), roots = Array.from({ length: jobs }, (_, k) => makeFarm({ eng, iso, k, shipRel }));
+/** The whole run: { eng, iso, gate, target (basenames in shipRel), mutants ([{ name, source }]), jobs, timeout, shipRel, log }. Returns { control, results, counts } or { control } with a control that is not alive (nothing else is run). The write guard is on unless `guard` is false. The farms and the guard file are removed at the end, and `touched` (see the header) lists what changed in the real tree `eng` meanwhile. */
+export async function runMutants({ eng, iso, gate, target, mutants, jobs = 4, timeout = 180000, shipRel = "tools/ship", guard = true, log = () => {} }) {
+    const realTarget = path.join(eng, shipRel, target), before = snapshot(eng), guardFile = guard ? path.join(iso, "guard.mjs") : null;
+    if (guard) { fs.mkdirSync(iso, { recursive: true }); fs.writeFileSync(guardFile, GUARD_SOURCE); }
+    const opt = { guard: guardFile, eng: fs.realpathSync(eng) }, roots = Array.from({ length: jobs }, (_, k) => makeFarm({ eng, iso, k, shipRel }));
     let res;
     try {
-        const control = await runGate({ root: roots[0], shipRel, gate, target, source: null, name: "control", timeout, realTarget });
+        const control = await runGate({ root: roots[0], shipRel, gate, target, source: null, name: "control", timeout, realTarget, ...opt });
         if (control.status !== "alive") { res = { control }; return res; }
         const results = []; let next = 0;
         await Promise.all(roots.map(async (root) => {
             for (;;) {
                 const m = mutants[next++]; if (!m) return;
-                const r = await runGate({ root, shipRel, gate, target, source: m.source, name: m.name, timeout, realTarget }); results.push(r);
+                const r = await runGate({ root, shipRel, gate, target, source: m.source, name: m.name, timeout, realTarget, ...opt }); results.push(r);
                 log(`  ${r.status.toUpperCase().padEnd(7)} ${m.name}${r.detail ? "   " + r.detail : ""}`);
             }
         }));
@@ -190,6 +223,7 @@ export async function runMutants({ eng, iso, gate, target, mutants, jobs = 4, ti
         return res;
     } finally {
         for (let k = 0; k < jobs; k++) fs.rmSync(path.join(iso, `w${k}`), { recursive: true, force: true });
+        if (guardFile) fs.rmSync(guardFile, { force: true });
         if (res) res.touched = changes(before, snapshot(eng));
     }
 }
