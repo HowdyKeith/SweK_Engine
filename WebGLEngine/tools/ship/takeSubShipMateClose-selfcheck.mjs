@@ -32,7 +32,10 @@ console.log("2. THE FIGHT");
     ok("!! A PAIR IS THE SAME SEED AND SUB AT EACH STATION, the value +1 the sub sunk, -1 the lead lost (2303, the trained sub: 150 m off +1, 250 m off -1)",
         r.close === 1 && r.closeSunk === 1 && r.closeLost === 0 && r.ahead === -1 && r.aheadLost === 1 && r.aheadSunk === 0, JSON.stringify(r));
     const page = fs.readFileSync(path.join(HERE, "..", "..", "sub-vs-ship3d.html"), "utf8");
-    ok("!! WHAT IT DECIDES: the hard ship's mate keeps station ahead, 250 m, now (HARD_MATE_STATION) -- credited, 150 m off", /const HARD_MATE_STATION = "ahead";/.test(page) && S.GAME_CHANGE.fight === null && /150 m off/.test(S.GAME_CHANGE.text));
+    // (2026-12-05, read: CREDITED) the page took it: the hard ship's mate at HARD_MATE_AT [250, 150], the station the hard game's mate is given
+    ok("!! WHAT IT DECIDES: the hard ship's mate keeps station ahead (HARD_MATE_STATION) -- and, credited, 150 m off: HARD_MATE_AT [250, 150], the station the hard game gives its mate",
+        /const HARD_MATE_STATION = "ahead";/.test(page) && /const HARD_MATE_AT = Object\.freeze\(\[250, 150\]\);/.test(page) && /station: state\.escort === "pair" \? MATE_STATIONS\[state\.mate\] : HARD_MATE_AT/.test(page)
+        && S.CLOSE[0] === 250 && S.CLOSE[1] === 150 && S.GAME_CHANGE.fight === null && /150 m off/.test(S.GAME_CHANGE.text));
 }
 console.log("3. THE RULES");
 {
@@ -48,3 +51,5 @@ done();
 //   no K-gun on the mate (the set-up row, and the pair row for the station); seeds on the far study's range, 127 seeds (the seeds row); the rule at z 1.5, no sub
 //   veto (the rule row); close less ahead reversed, the sunk counts swapped (the arithmetic row); the value the sunk only (the 250 m and pair rows); the pair's
 //   stations swapped (the pair row); the once-guard gone (the once row); the game change's text without "150 m off" (the decides row).
+// SABOTAGE LOG (2026-12-05, read and credited -- the decides row now holds the page to it): 2 mutants in sub-vs-ship3d.html, both RED -- HARD_MATE_AT back at
+//   [250, 250]; the hard game not giving its mate HARD_MATE_AT.

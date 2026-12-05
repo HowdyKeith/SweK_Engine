@@ -43,5 +43,10 @@
   "date": "2026-12-03",
   "text": "Hunt the hider, as a pair: your mate now starts ahead.",
   "study": "tools/ship/takeSubShipPairStation.mjs"
+ },
+ {
+  "date": "2026-12-04",
+  "text": "Hard, as the sub: the hedgehog ship's mate now keeps station 250 m ahead and 150 m off, not 250 m off -- closer in did better.",
+  "study": "tools/ship/takeSubShipMateClose.mjs"
  }
 ]

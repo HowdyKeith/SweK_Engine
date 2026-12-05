@@ -28,8 +28,9 @@ const HARD = JSON.stringify({ ...H.HEDGEHOG_CREDITED, kgun: true });
 export const CHOICES = Object.freeze([
     ["as the sub, easy: a zigzagging ship", "play=sub&diff=easy", (g) => g.helm === "zigzag" && !g.numbers, []],
     ["as the sub, normal: the hunter", "play=sub&diff=normal", (g) => g.helm === "hunter" && !g.numbers, []],
-    ["as the sub, hard: the hedgehog ship with the credited numbers and the K-gun, and a mate sailing ahead", "play=sub&diff=hard", (g) => g.helm === "hedgehog" && g.numbers === HARD && g.escorts === '[["hedgehog","corvette",true,250,250]]',
-        [["takeSubShipArmsRace4", "A", true], ["takeSubShipKgun", "A", true], ["takeSubShipPair", null, true], ["takeSubShipPoolShip", null, false], ["takeSubShipRound6Ship", null, false], ["takeSubShipMate", null, false], ["takeSubShipArmsRace6", "A", false], ["takeSubShipMateStation", "A", true], ["takeSubShipMateStation", "B", true]]],
+    ["as the sub, hard: the hedgehog ship with the credited numbers and the K-gun, and a mate sailing 250 m ahead and 150 m off", "play=sub&diff=hard", (g) => g.helm === "hedgehog" && g.numbers === HARD && g.escorts === '[["hedgehog","corvette",true,250,150]]',
+        [["takeSubShipArmsRace4", "A", true], ["takeSubShipKgun", "A", true], ["takeSubShipPair", null, true], ["takeSubShipPoolShip", null, false], ["takeSubShipRound6Ship", null, false], ["takeSubShipMate", null, false], ["takeSubShipArmsRace6", "A", false], ["takeSubShipMateStation", "A", true], ["takeSubShipMateStation", "B", true],
+            ["takeSubShipMateAbeam", null, false], ["takeSubShipMateNear", null, false], ["takeSubShipMateFar", null, false], ["takeSubShipMateClose", null, true]]],   // (2026-12-05) where ahead: 250 m on, 150 m off
     ["as the ship, easy: the plain sub", "play=ship&diff=easy", (g) => g.sub === "plain", []],
     ["as the ship, normal: the attacker", "play=ship&diff=normal", (g) => g.sub === "attacker", [["takeSubShipAttacker", "A", true]]],
     ["as the ship, hard: the wary sub", "play=ship&diff=hard", (g) => g.sub === "wary", [["takeSubShipAttacker", "B", false], ["takeSubShipArmsRace5", "B", false]]],
@@ -73,3 +74,5 @@ process.exit(fails === 0 ? 0 : 1);
 // (two rows red); the hand-picked hedgehog without the K-gun; the pair study's reading flipped to not credited.
 // SABOTAGE LOG (2026-12-04, today's challenge and the follow camera): 6 mutants, all RED -- the daily never with a mate; the daily's mate astern; the daily's
 // seed ignored (3 red); the daily without the attacker hunt (3 red: every day's mission moves); the camera on the mate by default; ?follow= ignored.
+// SABOTAGE LOG (2026-12-05, the hard mate 150 m off): 2 mutants, both RED -- HARD_MATE_AT back at [250, 250]; the hard game giving its mate the station kind's
+//   [250, 250] instead of HARD_MATE_AT (the hard-as-the-sub row).

@@ -15,6 +15,9 @@
 // FORECAST, for the record (exploration seeds 2301-2332, 32 a sub): NOT CREDITED, BUT NEARLY -- close less ahead +0.087, z 1.92 (the hider 1.65, the co3 sub 0.90,
 //   the trained sub -0.53, the screen raider 0.00, the wary sub 2.03). On 128 seeds a sub, if that holds, about z 3.8: credited, unless the trained sub falls to -2.
 // REGISTERED 2026-12-04, BEFORE ANY PAIR WAS FLOWN. Held by tools/ship/takeSubShipMateClose-selfcheck.mjs.
+// READ (tools/ship/takeSubShipMateClose.reading.json): CREDITED. Close less ahead +0.058, z 2.61 (the hider 2.57, the co3 sub 0.94, the trained sub -0.51, the screen
+//   raider 0.90, the wary sub 1.65); the sub sunk 451 at 150 m off against 414 at 250 m off, the lead lost 4 against 4, of 640. The forecast held (z 1.92 on 32 a
+//   sub). sub-vs-ship3d.html: the hard ship's mate keeps station HARD_MATE_AT [250, 150] (2026-12-05).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

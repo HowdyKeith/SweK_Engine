@@ -304,3 +304,6 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   THE HARD MATE'S STATION, 350 M AGAINST 250 M AHEAD (2026-12-04; tools/ship/takeSubShipMateFar.mjs, five subs, seeds 2251001-2251128): NOT CREDITED, THE
   OTHER WAY -- far less ahead -0.091, z -3.78 (the wary sub -2.40, the co3 sub -2.25; no sub better further out); sunk 366 at 350 m against 422 at 250 m of 640.
   250 m ahead is bracketed: 150 m (z -2.46) and 350 m (z -3.78) both lose, as abeam (z -3.14) and astern do. The credited station is a measured local best.
+  THE HARD MATE'S STATION, 150 M AGAINST 250 M OFF, 250 M AHEAD (2026-12-04, read 2026-12-05; tools/ship/takeSubShipMateClose.mjs, five subs, seeds
+  2261001-2261128): CREDITED -- close less ahead +0.058, z 2.61 (the hider 2.57; the trained sub -0.51, the one sub the other way again, not past -2); sunk 451
+  against 414 of 640. The hard ship's mate now keeps station 250 m ahead and 150 m off. After 150 m and 350 m on both lost, the gain was sideways: in closer.
