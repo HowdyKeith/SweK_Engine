@@ -1084,3 +1084,12 @@ process.exit(fails === 0 ? 0 : 1);
 // ended, and the tiers row checked the near tier against the page's own look point. The race row now plays the race to its end with the offer still open and
 // wants one friend with two races; the tiers row works the view's meeting with the sea from the camera itself. Both red now.
 // (Section 21 swept again for the two-tier light sea: 7 mutants, ALL 7 RED, among them the light sea drawn as one grid.)
+// (Section 22's tiers row, the tiers since blended rather than masked: no stencil wanted, the near tier fading out and the far tier in, drawn near then far.)
+// SABOTAGE LOG (2026-12-05, section 23): 16 mutants. 14 RED at first:
+//   - the tiers cut hard; the far tier's centre left behind on a recentre; the far tier fading the near tier's way (the blend row);
+//   - no offer (the section threw at the click); the offer blind to a kept measurement, offered on the light sea, offered whatever the speed; "Use the light
+//     sea" not kept; the game's frames not kept; measuring nothing (the section threw at the wait) (the offer row);
+//   - a tally on any race; the tally's count wrong; "your friends" opening nothing; no tally shown (the section threw reading it) (the tally row).
+// THE FAR SHARE LINEAR and THE OFFER NOT ONCE were GREEN: nothing asked that the far tier's share keep the sea's opacity through the band, and the second slow
+// game still had the first's measurement kept, which alone held the offer back. The blend row now wants the compiled shader's opacity-keeping share, and the
+// offer row clears the kept measurement before the second game, so only the offer's own key holds it back. Both red now.
