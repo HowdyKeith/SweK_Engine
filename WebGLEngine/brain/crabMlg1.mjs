@@ -21,7 +21,7 @@ export const PARAMS = Object.freeze({
     Cw: 4, dc: 0.01, Tg: 30,
     ci1: 0.5, ci2: 0.3, ca: 0.3, tau: 0.04,
     Ts: 0.7, nsp: 4, Na: 1, aFfi1: 0.5, TF0: 15, aFfi: 0.02,
-    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
+    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null, textureScale: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
 });
 
 // the lateral inhibition kernel (eq. 5): the 8 neighbours, 1/8 at the corners and 1/4 at the edge midpoints, 0 at the centre
@@ -106,6 +106,12 @@ export function segmentTexture(L, w, h) {
     return v > 1e-9 && n ? (e / n) / v : 0;
 }
 
+/** Round 34 (brain/STEALTH_ROUNDS_WIP.md, registered first): the patch's ABSOLUTE texture energy T -- the mean squared VERTICAL luminance step (L(y+1) - L(y))^2 over the patch, in grey levels squared (scales as contrast squared; S^ = T / variance is its contrast-free form). 0 for a flat patch. */
+export function segmentTextureEnergy(L, w, h) {
+    let e = 0, n = 0; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) { const d = L[(y + 1) * w + x] - L[y * w + x]; e += d * d; n++; }
+    return n ? e / n : 0;
+}
+
 /** Eq. 17 and 18 with N_a = 1: F = a_1 F(t - 1) + (sum |P(t - 1)|) / n_cell and T_FFI = T_F0 + a_ffi T_FFI(t - 1). Returns { F, Tffi }. */
 export function ffiStep(F, Tffi, absP, ncell, { aFfi1, TF0, aFfi }) { return { F: aFfi1 * F + absP / ncell, Tffi: TF0 + aFfi * Tffi }; }
 
@@ -132,6 +138,7 @@ export function createNetwork({ W, H, params = {} }) {
     const P = { ...PARAMS, ...params }, n = P.segments;
     if (!["segment", "global"].includes(P.ffiPool)) throw new Error(`crabMlg1.createNetwork: ffiPool is segment or global, got ${JSON.stringify(P.ffiPool)}`);
     if (P.driftGain !== null && !(P.driftGain >= 0)) throw new Error(`crabMlg1.createNetwork: driftGain is null or a number at least 0, got ${P.driftGain}`);
+    if (P.textureScale !== null && !(P.textureScale > 0)) throw new Error(`crabMlg1.createNetwork: textureScale is null or a number above 0, got ${P.textureScale}`);
     if (P.textureGain !== null && !(P.textureGain >= 0)) throw new Error(`crabMlg1.createNetwork: textureGain is null or a number at least 0, got ${P.textureGain}`);
     if (!["segment", "global"].includes(P.driftScope)) throw new Error(`crabMlg1.createNetwork: driftScope is segment or global, got ${JSON.stringify(P.driftScope)}`);
     if (!["pooled", "sum", "max", "dominance"].includes(P.channels)) throw new Error(`crabMlg1.createNetwork: channels is pooled, sum, max or dominance, got ${JSON.stringify(P.channels)}`);
@@ -161,7 +168,7 @@ export function createNetwork({ W, H, params = {} }) {
             if (P.channels === "pooled") {
                 m = groupingM(Sg, sw, H, { Cw: P.Cw, dc: P.dc, Tg: P.Tg, thresholded: P.mFromThresholded, polarity: P.polarity }).m;   // eq. 7 to 12
                 s.c = adaptC(s.c, m, s.m1, s.m2, P);                                                      // eq. 14 to 16
-                const tex = P.textureGain === null ? 0 : P.textureGain * segmentTexture(L, sw, H);       // Round 33: + h S^, the static texture
+                const tex = P.textureGain === null ? 0 : P.textureGain * segmentTexture(L, sw, H) / (P.textureScale === null ? 1 : 1 + segmentTextureEnergy(L, sw, H) / P.textureScale);       // Round 33: + h S^, the static texture; Round 34: divided by 1 + T / kappa (masking that falls with contrast)
                 M = sigmoidM(s.c, m / (1 + (P.driftGain === null ? 0 : P.driftGain) * Dhat[j] + tex), ncell);   // eq. 13 (Round 24: the drive divided by 1 + g D^; Round 33: + h S^)
             } else {                                                                                      // Round 23: two channels, two adaptive coefficients
                 const gp = { Cw: P.Cw, dc: P.dc, Tg: P.Tg, thresholded: P.mFromThresholded };
