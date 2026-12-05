@@ -93,6 +93,36 @@ export function missionValueAt(r, rate) {
 /** Round 24's fitness over a set: the mission value at DEAR_PRICE, summed. */
 export function fitnessDear(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValueAt(runLearned(s, theta, opts), DEAR_PRICE.rate); return f; }
 /** Round 15's fitness over a set: the mission value summed. */
+/**
+ * ROUND 25 (section 54): THE BLOW AS A THIRD UNIT. theta of 30: round 18's captain on the first 20, unchanged, and a third logistic unit BLOW (weights 20-29) over the same ten features that, on every tick it fires, forces the
+ * helm's ballast to -1 (the main tank blown, as round 16's held blow forces it). The features are the inner captain's own, computed on the same tick before BLOW reads them. `.fired` adds `blow`.
+ */
+export const NW3 = 3 * NF;
+export function learnedBlowCaptain(ctx, theta, opts = {}) {
+    if (!theta || theta.length !== NW3 || !Array.from(theta).every(Number.isFinite)) throw new Error(`learnedCourier: a blow captain's theta must be ${NW3} finite numbers`);
+    const inner = learnedCourierCaptain(ctx, Array.from(theta).slice(0, NW), opts);
+    let blow = 0;
+    const out = (s, mission, current, aux) => {
+        let cmd = inner(s, mission, current, aux);
+        if (unit(theta, NW, inner.features)) { blow++; cmd = sanitize({ ...cmd, ballast: -1 }); }
+        return cmd;
+    };
+    Object.defineProperty(out, "log", { get: () => inner.log });
+    Object.defineProperty(out, "aux", { get: () => inner.aux });
+    Object.defineProperty(out, "fired", { get: () => ({ ...inner.fired, blow }) });
+    Object.defineProperty(out, "features", { get: () => inner.features });
+    return out;
+}
+/** One run of round 7's breached courier with the blow captain; the record adds `blowTicks` (the ticks BLOW fired) and `ticks` (the ticks flown). */
+export function runBlow(seed, theta, opts = {}) {
+    let cap = null, ticks = 0;
+    const r = BC.run(seed, "BLOW", { ...opts, make: (ctx) => { const c = learnedBlowCaptain(ctx, theta); cap = (s, m, cur, aux) => (ticks++, c(s, m, cur, aux)); Object.defineProperty(cap, "aux", { get: () => c.aux }); Object.defineProperty(cap, "fired", { get: () => c.fired }); return cap; } });
+    return { ...r, blowTicks: cap ? cap.fired.blow : 0, ticks };
+}
+export const ES25 = Object.freeze({ ...ES18, seed: 9025 });
+export const R25_TRAIN_SET = Object.freeze(Array.from({ length: 32 }, (_, i) => 228001 + i)), R25_SELECTION_SET = Object.freeze(Array.from({ length: 16 }, (_, i) => 228501 + i)), R25_HELD_SET = Object.freeze(Array.from({ length: 96 }, (_, i) => 229001 + i));
+/** Round 25's fitness: the mission value (at the mission's price, round 18's) of the blow captain, summed over the seeds. */
+export function fitnessBlow(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValue(runBlow(s, theta, opts)); return f; }
 export function fitnessPriced(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValue(runLearned(s, theta, opts)); return f; }
 
 /** The registered fitness over a set: goals + 2 x survived + 0.001 x the seconds lived. */
@@ -105,8 +135,8 @@ export function fitness(theta, seeds, opts = {}) {
 function normal(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
 /** THE TRAINING, as registered: (mu, lambda) ES from zeros on TRAIN. `fit` may be replaced (a gate's stub; the command's parallel evaluator, which must return the same numbers). */
-export async function train({ seeds = TRAIN_SET, es = ES, fit = async (th, sd) => fitness(th, sd), onGen = null } = {}) {
-    const rng = mulberry(es.seed >>> 0), history = [], zero = new Array(NW).fill(0);
+export async function train({ seeds = TRAIN_SET, es = ES, fit = async (th, sd) => fitness(th, sd), onGen = null, nw = NW } = {}) {   // nw: the theta's length (round 25: NW3)
+    const rng = mulberry(es.seed >>> 0), history = [], zero = new Array(nw).fill(0);
     let parents = [{ theta: zero, fit: await fit(zero, seeds) }];
     for (let g = 0; g < es.generations; g++) {
         const sigma = es.sigma0 * Math.pow(0.5, Math.floor(g / es.halveEvery)), thetas = [];

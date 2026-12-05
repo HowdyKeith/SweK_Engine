@@ -13,6 +13,8 @@
 //   R06 HELD on round 15's 211001 | R07 SELECTION on round 15's 210501.
 // 2026-12-05 -- ROUND 24 (section 8): 9 mutants of learnedCourier.mjs, every one red by name (first pass): D01 the seed 9018 | D02 round 15's ES numbers | D03 the price not doubled (3 red) |
 //   D04 the fitness at the mission's price | D05 the time left from 600 s (2) | D06 a lost boat with no lostAt free | D07 TRAIN from 226002 | D08 HELD on round 18's | D09 SELECTION 226502.
+// 2026-12-05 -- ROUND 25 (section 9): 9 mutants of learnedCourier.mjs, every one red by name (first pass): B01 the seed 9018 | B02 BLOW from SURFACE's weights (2 red) | B03 the ballast flooded, not blown |
+//   B04 the fitness at the doubled price | B05 nw ignored | B06 HELD from 229002 | B07 TRAIN on round 24's | B08 BLOW never counted | B09 the inner captain shown a changed weight.
 "use strict";
 import fs from "node:fs";
 import * as L from "./learnedCourier.mjs";
@@ -178,6 +180,35 @@ await (async () => {
         ok("the frozen DEAR captain is 20 finite weights, round 24's ES, the doubled price with the mission's for the verdict, 32 TRAIN and 16 SELECTION runs, its fitness and 40 generations of history",
             j.round === 24 && j.theta.length === 20 && j.theta.every(Number.isFinite) && J(j.es) === J(L.ES24) && J(j.price) === J(L.DEAR_PRICE) && J(j.verdictPrice) === J(L.PRICE) && j.train === 32 && j.selection === 16 && j.history.length === 40 && Number.isFinite(j.selFit) && Number.isFinite(j.trainFit), J({ trainFit: j.trainFit, selFit: j.selFit }));
     } catch (e) { ok("section 8 ran to the end", false, "THREW " + String(e && e.message)); }
+})();
+
+sec("9. ROUND 25 (section 54): round 18's learner, price and ES numbers, with the blow as a third unit");
+await (async () => {
+    try {
+        ok("round 25's ES is round 18's with the seed 9025 -- nothing else changed; the blow captain's theta is 30", J({ ...L.ES25, seed: 9018 }) === J(L.ES18) && L.ES25.seed === 9025 && Object.isFrozen(L.ES25) && L.NW3 === 30 && L.NW3 === 3 * L.NF, J(L.ES25));
+        ok("the blow captain refuses a theta of 20 (round 18's) and a theta with a NaN", /30 finite/.test(throws(() => L.learnedBlowCaptain({ read: () => ({}), nav: {}, pos: () => [0, 0] }, new Array(20).fill(0))) || "") && /30 finite/.test(throws(() => L.learnedBlowCaptain({ read: () => ({}), nav: {}, pos: () => [0, 0] }, [...new Array(29).fill(0), NaN])) || ""));
+        const z18 = new Array(L.NW).fill(0), z25 = new Array(L.NW3).fill(0), a = L.runLearned(189001, z18), b = L.runBlow(189001, z25);
+        ok("!! ALL-ZERO WEIGHTS ARE ROUND 18'S ALL-ZERO CAPTAIN: on DEV 189001 the blow captain with BLOW silent flies the same run (goals, status, the moment it was lost, the time surfaced) and BLOW never fires", a.goals === b.goals && a.status === b.status && a.lostAt === b.lostAt && a.surfacedAfterBreachS === b.surfacedAfterBreachS && b.blowTicks === 0 && b.ticks > 0, J({ status: b.status, lostAt: b.lostAt, ticks: b.ticks }));
+        const on = z25.slice(); on[L.NW + L.NF - 1] = 1;   // BLOW's bias: it fires on every tick
+        const c = L.runBlow(189001, on);
+        ok("!! BLOW FORCES THE BALLAST: with BLOW's bias weight 1 it fires on every tick flown, and the boat round 18's zero captain lost on 189001 is kept, surfaced far longer", c.blowTicks === c.ticks && c.ticks > 0 && c.survived && !a.survived && c.surfacedAfterBreachS > a.surfacedAfterBreachS + 60, J({ blowTicks: c.blowTicks, ticks: c.ticks, surfaced: c.surfacedAfterBreachS }));
+        const sur = z25.slice(); sur[L.NF - 1] = 1;   // SURFACE's bias, BLOW silent: the first 20 weights reach round 18's captain unchanged
+        const d = L.runBlow(189001, sur), e = L.runLearned(189001, sur.slice(0, L.NW));
+        ok("...and the first 20 weights are round 18's captain's own: SURFACE's bias on, BLOW silent, flies round 18's run with the same 20", d.goals === e.goals && d.status === e.status && d.lostAt === e.lostAt && d.surfacedAfterBreachS === e.surfacedAfterBreachS && d.blowTicks === 0, J({ status: d.status, goals: d.goals }));
+        ok("round 25's fitness is the mission value at the MISSION'S price of the blow captain's run, summed", L.fitnessBlow(z25, [189001]) === L.missionValue(b) && L.fitnessBlow(on, [189001]) === L.missionValue(c), String(L.fitnessBlow(z25, [189001])));
+        const tr = await L.train({ seeds: [1], es: { ...L.ES25, generations: 1, lambda: 4, mu: 2 }, fit: async (th) => th.reduce((x, w) => x + w, 0), nw: L.NW3 });
+        ok("the ES trains a theta of 30 when told nw (and 20, round 18's, when not)", tr.parents.every((p) => p.theta.length === 30) && (await L.train({ seeds: [1], es: { ...L.ES25, generations: 1, lambda: 4, mu: 2 }, fit: async () => 0 })).parents.every((p) => p.theta.length === 20));
+        const all = [L.TRAIN_SET, L.SELECTION_SET, L.HELD_SET, L.R15_TRAIN_SET, L.R15_SELECTION_SET, L.R15_HELD_SET, L.R18_TRAIN_SET, L.R18_SELECTION_SET, L.R18_HELD_SET, L.R24_TRAIN_SET, L.R24_SELECTION_SET, L.R24_HELD_SET];
+        ok("round 25's sets: TRAIN 228001-228032 (32), SELECTION 228501-228516, HELD 229001-229096, each consecutive and disjoint from rounds 11, 15, 18 and 24",
+            L.R25_TRAIN_SET.length === 32 && L.R25_TRAIN_SET[0] === 228001 && L.R25_TRAIN_SET[31] === 228032 && L.R25_SELECTION_SET.length === 16 && L.R25_SELECTION_SET[0] === 228501 && L.R25_SELECTION_SET[15] === 228516
+            && L.R25_HELD_SET.length === 96 && L.R25_HELD_SET[0] === 229001 && L.R25_HELD_SET[95] === 229096 && [L.R25_TRAIN_SET, L.R25_SELECTION_SET, L.R25_HELD_SET].every((S) => S.every((x, i) => i === 0 || x === S[i - 1] + 1))
+            && ![...L.R25_TRAIN_SET, ...L.R25_SELECTION_SET, ...L.R25_HELD_SET].some((x) => all.some((S) => S.includes(x))));
+        const f = new URL("./learnedCourierBlow.json", import.meta.url);
+        if (!fs.existsSync(f)) { console.log("  NOT YET  brain/learnedCourierBlow.json is written by the training (tools/ship/trainLearnedCourier.mjs --round 25 --write) and committed before HELD is flown"); return; }
+        const j = JSON.parse(fs.readFileSync(f, "utf8"));
+        ok("the frozen BLOW captain is 30 finite weights in three units, round 25's ES, the mission's price, 32 TRAIN and 16 SELECTION runs, its fitness and 40 generations of history",
+            j.round === 25 && j.theta.length === 30 && j.theta.every(Number.isFinite) && J(j.units) === J(["SURFACE", "DROP", "BLOW"]) && J(j.es) === J(L.ES25) && J(j.price) === J(L.PRICE) && j.verdictPrice === undefined && j.train === 32 && j.selection === 16 && j.history.length === 40 && Number.isFinite(j.selFit) && Number.isFinite(j.trainFit), J({ trainFit: j.trainFit, selFit: j.selFit }));
+    } catch (e) { ok("section 9 ran to the end", false, "THREW " + String(e && e.message)); }
 })();
 
 finished = true;
