@@ -21,7 +21,7 @@ export const PARAMS = Object.freeze({
     Cw: 4, dc: 0.01, Tg: 30,
     ci1: 0.5, ci2: 0.3, ca: 0.3, tau: 0.04,
     Ts: 0.7, nsp: 4, Na: 1, aFfi1: 0.5, TF0: 15, aFfi: 0.02,
-    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null, textureScale: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
+    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null, textureScale: null, textureMotion: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
 });
 
 // the lateral inhibition kernel (eq. 5): the 8 neighbours, 1/8 at the corners and 1/4 at the edge midpoints, 0 at the centre
@@ -138,6 +138,7 @@ export function createNetwork({ W, H, params = {} }) {
     const P = { ...PARAMS, ...params }, n = P.segments;
     if (!["segment", "global"].includes(P.ffiPool)) throw new Error(`crabMlg1.createNetwork: ffiPool is segment or global, got ${JSON.stringify(P.ffiPool)}`);
     if (P.driftGain !== null && !(P.driftGain >= 0)) throw new Error(`crabMlg1.createNetwork: driftGain is null or a number at least 0, got ${P.driftGain}`);
+    if (P.textureMotion !== null && !(P.textureMotion >= 0)) throw new Error(`crabMlg1.createNetwork: textureMotion is null or a number at least 0, got ${P.textureMotion}`);
     if (P.textureScale !== null && !(P.textureScale > 0)) throw new Error(`crabMlg1.createNetwork: textureScale is null or a number above 0, got ${P.textureScale}`);
     if (P.textureGain !== null && !(P.textureGain >= 0)) throw new Error(`crabMlg1.createNetwork: textureGain is null or a number at least 0, got ${P.textureGain}`);
     if (!["segment", "global"].includes(P.driftScope)) throw new Error(`crabMlg1.createNetwork: driftScope is segment or global, got ${JSON.stringify(P.driftScope)}`);
@@ -168,7 +169,7 @@ export function createNetwork({ W, H, params = {} }) {
             if (P.channels === "pooled") {
                 m = groupingM(Sg, sw, H, { Cw: P.Cw, dc: P.dc, Tg: P.Tg, thresholded: P.mFromThresholded, polarity: P.polarity }).m;   // eq. 7 to 12
                 s.c = adaptC(s.c, m, s.m1, s.m2, P);                                                      // eq. 14 to 16
-                const tex = P.textureGain === null ? 0 : P.textureGain * segmentTexture(L, sw, H) / (P.textureScale === null ? 1 : 1 + segmentTextureEnergy(L, sw, H) / P.textureScale);       // Round 33: + h S^, the static texture; Round 34: divided by 1 + T / kappa (masking that falls with contrast)
+                const tex = P.textureGain === null ? 0 : P.textureGain * segmentTexture(L, sw, H) * (P.textureMotion === null ? 1 : 1 + P.textureMotion * Dhat[j]) / (P.textureScale === null ? 1 : 1 + segmentTextureEnergy(L, sw, H) / P.textureScale);       // Round 33: + h S^, the static texture; Round 34: divided by 1 + T / kappa (masking that falls with contrast); Round 39: times (1 + q D^), moving texture masks more
                 M = sigmoidM(s.c, m / (1 + (P.driftGain === null ? 0 : P.driftGain) * Dhat[j] + tex), ncell);   // eq. 13 (Round 24: the drive divided by 1 + g D^; Round 33: + h S^)
             } else {                                                                                      // Round 23: two channels, two adaptive coefficients
                 const gp = { Cw: P.Cw, dc: P.dc, Tg: P.Tg, thresholded: P.mFromThresholded };
