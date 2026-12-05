@@ -366,3 +366,14 @@ layer and one column). It is the data of Part 93 of `brain/FLY_RETINOTOPY_RF_WIP
 every one with one layer and one column). It is the data of Part 67 of `brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched). **Fetched from Neuprint** (`POST /api/custom/custom`,
 dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-11-30, the token supplied by the session's network proxy and never seen, typed or stored. Made by
 `tools/maleCnsLplc2LpiInputs.py` (read-only). Column indices are the server's own, not degrees. Same licence and caution as the files above.
+
+## The inhibition onto LPLC2 and LC4 themselves -- lc-inhibition.json (2026-12-05)
+
+`lc-inhibition.json` holds, for every LPLC2 cell (185) and every LC4 cell (126) of both sides, every `ConnectsTo` row onto it: whole for the presynaptic cells whose `consensusNt` is GABA or
+glutamate (the cell, its type and transmitter, the target, the weight, and the weight in the lobula, the lobula plate and elsewhere from the row's `roiInfo`), and summed by presynaptic type,
+transmitter and superclass for the rest; and, for the inhibitory types FOLLOW-UP 3 asks about, every input they receive summed by presynaptic type and superclass. It is the data of FOLLOW-UP 3
+of `brain/FLY_VISUAL_INPUTS_WIP.md` (registered before it was fetched). **Fetched from Neuprint** (`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on
+2026-12-05, the token supplied by the session's network proxy and never seen, typed or stored. Made by `tools/maleCnsLcInhibition.py` (read-only). The first write kept every row whole (17 MB); it
+was rewritten in this compact form by the tool's own `--compact-in-place`, a pure transform, before anything in it was read. sha256 c7fc755a59efb0af99d571ffba0c9bb0850b81240e3c8abbb9ddef62a391928e.
+Same licence and caution as the files above.
+

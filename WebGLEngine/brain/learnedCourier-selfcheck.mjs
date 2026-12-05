@@ -11,6 +11,8 @@
 //   AND A ROW OF MINE CLAIMED TOO MUCH: it said the stub ES's best climbs. A (mu, lambda) ES keeps no parents, and on this stub the best falls after generation 0; the claim is gone and the comment says why.
 // 2026-11-25 -- ROUND 18 (section 7): 7 mutants of learnedCourier.mjs, every one red by name (final pass): R01 30 generations | R02 sigma halving every 7 | R03 the seed 9015 | R04 sigma0 1 | R05 16 TRAIN seeds |
 //   R06 HELD on round 15's 211001 | R07 SELECTION on round 15's 210501.
+// 2026-12-05 -- ROUND 24 (section 8): 9 mutants of learnedCourier.mjs, every one red by name (first pass): D01 the seed 9018 | D02 round 15's ES numbers | D03 the price not doubled (3 red) |
+//   D04 the fitness at the mission's price | D05 the time left from 600 s (2) | D06 a lost boat with no lostAt free | D07 TRAIN from 226002 | D08 HELD on round 18's | D09 SELECTION 226502.
 "use strict";
 import fs from "node:fs";
 import * as L from "./learnedCourier.mjs";
