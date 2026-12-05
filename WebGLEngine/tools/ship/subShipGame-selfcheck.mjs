@@ -790,12 +790,12 @@ await section(async () => {
     let shown = null; pg.once("dialog", async (d) => { shown = d.defaultValue(); await d.accept(); });
     const rows = await pg.evaluate(() => document.querySelectorAll("#friends button.friendShare").length);
     await pg.click("#friends tr:nth-child(3) button.friendShare"); await pg.waitForFunction(() => document.querySelectorAll("#friends button.friendShare")[1].dataset.url);
-    const sharedKey = await pg.evaluate((u) => (u ? window.__subShip.friendOf(u.split("#friend=")[1]).key : null), shown);
+    const sharedKey = await pg.evaluate((u) => (u ? window.__subShip.friendOf(u.split("#friend=")[1]).key : null), shown), rowKey = await pg.evaluate(() => document.querySelectorAll("#friends button.friendShare")[1].dataset.key);   // (the list in order of your record, 2026-12-05: the row's own friend)
     await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify([{ ...F[0], key: `r=${"x".repeat(2000)}` }])); const s = document.getElementById("scoresBtn"); s.click(); s.click(); document.querySelector("#friends button.friendShare").click(); }, F);
     const tooLong = await pg.evaluate(() => document.querySelector("#friends button.friendShare").textContent);
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     ok("!! SHARING ONE FRIEND'S RACE: a \"share this race\" on each friend's row, giving that friend's short link (copied, or shown to copy by hand); a run too long for a text says to share the list",
-        rows === 2 && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friend=[A-Za-z0-9_-]+$/.test(shown || "") && sharedKey === F[1].key && tooLong === "too long for a text -- share the list" && errs.length === 0, JSON.stringify({ rows, url: (shown || "").slice(0, 80), sharedKey, tooLong }));
+        rows === 2 && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friend=[A-Za-z0-9_-]+$/.test(shown || "") && sharedKey === rowKey && F.some((f) => f.key === rowKey) && tooLong === "too long for a text -- share the list" && errs.length === 0, JSON.stringify({ rows, url: (shown || "").slice(0, 80), sharedKey, tooLong }));
 });
 console.log("21. THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES (2026-12-04)");
 await section(async () => {
