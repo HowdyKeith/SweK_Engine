@@ -1,0 +1,8 @@
+
+=== 2026-12-05T02:31:48.824Z node tools/ship/headToHead87Cmd.mjs search --workers 12
+[h87 search] 4 searches to run, 0 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h87\WebGLEngine\brain\rig-results\head-to-head87-search.jsonl, 12 workers
+[h87 search] P32 seed 26012: start -1.2058; 900: train 0.3276 held 0.2260 acc 172; 1200: train 0.3304 held 0.2296 acc 185; 1500: train 0.3384 held 0.2788 acc 205; 1800: train 0.3636 held 0.3139 acc 227; 2400: train 0.4008 held 0.3381 acc 291; 3000: train 0.4160 held 0.3385 acc 337; 3600: train 0.4234 held 0.3101 acc 367; lost-flights 4489 (10636 s)
+[h87 search] P32 seed 26011: start -1.2058; 900: train 0.1555 held 0.1171 acc 157; 1200: train 0.2215 held 0.1686 acc 182; 1500: train 0.3039 held 0.3103 acc 214; 1800: train 0.3670 held 0.3409 acc 258; 2400: train 0.3990 held 0.3515 acc 302; 3000: train 0.4138 held 0.3704 acc 341; 3600: train 0.4218 held 0.3786 acc 385; lost-flights 2723 (10876 s)
+[h87 search] P32 seed 26013: start -1.2058; 900: train 0.3286 held 0.2479 acc 204; 1200: train 0.3314 held 0.2467 acc 213; 1500: train 0.3364 held 0.2613 acc 231; 1800: train 0.3409 held 0.2639 acc 243; 2400: train 0.3414 held 0.2643 acc 246; 3000: train 0.3425 held 0.2662 acc 253; 3600: train 0.3427 held 0.2642 acc 258; lost-flights 853 (11046 s)
+[h87 search] P32 seed 26014: start -1.2058; 900: train 0.4153 held 0.3806 acc 242; 1200: train 0.4224 held 0.3805 acc 277; 1500: train 0.4274 held 0.3824 acc 306; 1800: train 0.4294 held 0.3837 acc 330; 2400: train 0.4322 held 0.3863 acc 378; 3000: train 0.4330 held 0.3892 acc 413; 3600: train 0.4344 held 0.3895 acc 446; lost-flights 408 (11632 s)
+[h87 search] done
