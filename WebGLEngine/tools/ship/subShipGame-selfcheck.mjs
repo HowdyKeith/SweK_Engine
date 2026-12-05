@@ -1409,3 +1409,7 @@ process.exit(fails === 0 ? 0 : 1);
 // SABOTAGE LOG (2026-12-05, section 28's keys moved to the buttons' line, after section 8 caught the panel running past a 600 px screen): 5 mutants, ALL 5 RED --
 //   L shown as K, the list gone, Esc's words cut, the list ahead of the buttons, and the first layout back (a heading, a row each, close on its own line: red in
 //   section 8, its close button covered, and in section 28, the panel scrolling).
+// SABOTAGE LOG (2026-12-05, section 29): 12 mutants planted in sub-vs-ship3d.html, ALL 12 RED -- no link to watch the enemy mate; the link not following the
+//   mate; the enemy mate's map shown while the game is played; never shown; the enemy mate called "mate"; your own mate called "enemy mate"; the "won by" line
+//   with no margin kept; never; Esc closing the end screen under your friends; under the settings; the focus left in the closed friends list; in the closed
+//   settings (FOUND WRITING IT: the settings' Esc left the focus on a hidden field -- it now goes back to the end screen, as the friends list's does).
