@@ -4508,6 +4508,13 @@ export const NEXT_ROUNDS = [
         why: "The default fight's most natural attack does nothing, and nothing said so.",
     },
     {
+        id: "bomber-trainer-gunner-survival",
+        blocker: "OPEN",
+        what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
+        how: "Register first ONE change to how long a trainer lives inside the gunners' reach -- the approach (a climb or dive to the standoff), the closing speed, or the attack's direction (beam or head-on against the same seeds) -- with the parts trigger on in every arm; and separately decide whether the parts trigger becomes the trainers' default in bomberFight.build (it changes every bomber fight's numbers).",
+        why: "The stern attack still loses to the gunners, and that is now the only thing it loses to.",
+    },
+    {
         id: "bomber-default-scale",
         blocker: "OPEN",
         what: "The bomber's default scale stays 2 after the faster fighter class (docs/BOMBER-FASTER-FIGHTER.md). Jets reach the bomber at every scale and kill it from astern from scale 3; trainers never hit from astern. A page choice of fighter class, and the default scale that goes with it, is a decision, not a measurement.",
