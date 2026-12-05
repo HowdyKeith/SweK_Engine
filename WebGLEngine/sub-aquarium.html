@@ -138,7 +138,7 @@ import { ensureKinds, newKindState, pilotLabel } from "/render/subAquariumKinds.
 import { LABELS } from "/physics/mechanics/subHulls.mjs";
 import { createView3d } from "/render/subAquarium3d.mjs";
 import { readout } from "/render/subBallastCues.mjs";
-import { LABELS as SEA_LABELS, GPU, DEFAULT_STYLE, isStyle, gpuSeaAvailable } from "/render/seaStyles.mjs";
+import { LABELS as SEA_LABELS, GPU, DEFAULT_STYLE, isStyle, gpuSeaAvailable, GARDEN, GARDEN_LABEL, GARDEN_HOST, gardenBackdrop } from "/render/seaStyles.mjs";
 import { hostUrl } from "/ui/seaFrame.mjs";
 import { subPanel, drawPanel } from "/render/brainPanel.mjs";
 import { pickNeuron } from "/render/brainLens.mjs";
@@ -186,7 +186,7 @@ try {   // v4895: the tank in 3D. A page without WebGL keeps its two 2D views.
 // v4901 -- the sea picker: three physics styles (rebuild the surface in place) and the GPU ocean (sea-host.html in a frame behind the transparent canvas; the sea's camera follows the view's)
 {
     const sel = $("seaSel"), frame = $("seaFrame"), store = () => { try { return window.localStorage; } catch { return null; } };
-    for (const [name, label] of Object.entries(SEA_LABELS)) { const o = document.createElement("option"); o.value = name; o.textContent = label; sel.appendChild(o); }
+    for (const [name, label] of [...Object.entries(SEA_LABELS), [GARDEN, GARDEN_LABEL]]) { const o = document.createElement("option"); o.value = name; o.textContent = label; sel.appendChild(o); }   // 2026-12-05: and the abyssal garden, an underwater backdrop this page alone offers
     let current = DEFAULT_STYLE, watch = null;
     const stopWatch = () => { if (watch) { clearInterval(watch); watch = null; } };
     function physics(name) {
@@ -194,20 +194,24 @@ try {   // v4895: the tank in 3D. A page without WebGL keeps its two 2D views.
         if (view3d) { view3d.setBackdrop(null); view3d.setSeaStyle(name); }
         current = name; sel.value = name;
     }
-    function gpu() {
-        const a = gpuSeaAvailable(navigator, window.isSecureContext);
-        if (!a.ok) { $("msg").textContent = "GPU ocean: " + a.reason; sel.value = current; return false; }
-        if (!view3d) { $("msg").textContent = "GPU ocean needs the 3D view, which is not available here"; sel.value = current; return false; }
-        frame.style.display = "block"; frame.src = hostUrl({}); $("view3d").style.background = "transparent"; view3d.setBackdrop(frame); current = GPU; sel.value = GPU;
+    // the GPU ocean (sea-host.html) and, since 2026-12-05, the abyssal garden (garden-host.html, which builds its world first: it is given 60 s, and says why it failed in its own #s line)
+    const BACKDROPS = { [GPU]: { name: "GPU ocean", url: () => hostUrl({}), opts: () => ({}), err: "err", wait: 12000 },
+                        [GARDEN]: { name: "abyssal garden", url: () => GARDEN_HOST, opts: () => gardenBackdrop(tank.length, tank.width), err: "s", wait: 60000 } };
+    function backdropSea(kind) {
+        const B = BACKDROPS[kind], a = gpuSeaAvailable(navigator, window.isSecureContext);
+        if (!a.ok) { $("msg").textContent = B.name + ": " + a.reason; sel.value = current; return false; }
+        if (!view3d) { $("msg").textContent = B.name + " needs the 3D view, which is not available here"; sel.value = current; return false; }
+        frame.style.display = "block"; frame.src = B.url(); frame.title = B.name + ", behind the 3D view"; $("view3d").style.background = "transparent"; view3d.setBackdrop(frame, B.opts()); current = kind; sel.value = kind;
         const t0 = performance.now(); stopWatch();
         watch = setInterval(() => {
-          const st = view3d.backdropState(); $("seaState").textContent = "GPU ocean: " + st;
+          const st = view3d.backdropState(); $("seaState").textContent = B.name + ": " + st;
           if (st === "live") return;
-          if (performance.now() - t0 > 12000) { stopWatch(); let why = ""; try { const e = frame.contentDocument.getElementById("err"); why = e && e.textContent ? e.textContent.slice(0, 80) : ""; } catch (e) {} physics(DEFAULT_STYLE); $("msg").textContent = "the GPU ocean did not start" + (why ? " (" + why + ")" : " (no WebGPU adapter answered)") + "; back to the physics sea"; }
+          if (performance.now() - t0 > B.wait) { stopWatch(); let why = ""; try { const e = frame.contentDocument.getElementById(B.err); why = e && e.textContent ? e.textContent.slice(0, 80) : ""; } catch (e) {} physics(DEFAULT_STYLE); $("msg").textContent = "the " + B.name + " did not start" + (why ? " (" + why + ")" : " (no WebGPU adapter answered)") + "; back to the physics sea"; }
         }, 500);
         return true;
     }
-    function choose(name, remember = true) { if (!isStyle(name)) return; const ok = name === GPU ? gpu() : (physics(name), true); if (ok && remember) { try { store() && store().setItem("subAquarium.sea", name); } catch (e) {} } }
+    const gpu = () => backdropSea(GPU);
+    function choose(name, remember = true) { if (!isStyle(name) && name !== GARDEN) return; const ok = name === GPU || name === GARDEN ? backdropSea(name) : (physics(name), true); if (ok && remember) { try { store() && store().setItem("subAquarium.sea", name); } catch (e) {} } }
     sel.value = DEFAULT_STYLE; sel.addEventListener("change", () => choose(sel.value));
     let saved = null; try { saved = store() && store().getItem("subAquarium.sea"); } catch (e) {}
     if (saved && saved !== DEFAULT_STYLE) choose(saved, false);

@@ -126,10 +126,11 @@ console.log("\n3. THE VIEW");
 
             console.log("\n4. THE PAGE");
             const pg2 = await (await br.newContext()).newPage(); const errs2 = [];
-            pg2.on("pageerror", (e) => errs2.push(String(e.message))); pg2.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs2.push(m.text()); });
+            const gardenErrs = [];   // the garden frame's own errors are held apart and checked below: with no adapter it is RIGHT for it to say so
+            pg2.on("pageerror", (e) => errs2.push(String(e.message))); pg2.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) ((m.location() && /\/garden-host\.html/.test(m.location().url || "")) ? gardenErrs : errs2).push(m.text()); });
             await pg2.goto(base + "/sub-aquarium.html", { waitUntil: "load" }); await pg2.waitForTimeout(800);
             const opts = await pg2.evaluate(() => [...document.querySelectorAll("#seaSel option")].map((o) => o.value).join());
-            ok("!! the page offers the four seas, calm first and selected", opts === "calm,default,gpu,rough" || opts === Object.keys(SS.LABELS).join(), opts);
+            ok("!! the page offers the five seas -- the four of render/seaStyles.mjs LABELS and the abyssal garden after them -- calm first and selected", opts === [...Object.keys(SS.LABELS), SS.GARDEN].join() && opts === "calm,default,rough,gpu,garden", opts);
             await pg2.selectOption("#seaSel", "rough"); await pg2.waitForTimeout(300);
             const saved = await pg2.evaluate(() => localStorage.getItem("subAquarium.sea"));
             ok("!! choosing a physics sea is remembered, and a reload comes back to it", saved === "rough" && (await (async () => { await pg2.reload({ waitUntil: "load" }); await pg2.waitForTimeout(500); return pg2.evaluate(() => document.getElementById("seaSel").value); })()) === "rough");
@@ -149,8 +150,17 @@ console.log("\n3. THE VIEW");
             const g = await pg2.evaluate(() => ({ sel: document.getElementById("seaSel").value, msg: document.getElementById("msg").textContent, state: document.getElementById("seaState").textContent, hasGpu: !!navigator.gpu, frame: document.getElementById("seaFrame").style.display }));
             ok("!! the GPU ocean is either TRIED (a state line, the frame shown) or REFUSED with its reason and the select back where it was -- never a half state" + " (here: " + (g.hasGpu ? "navigator.gpu present" : "no navigator.gpu") + ")", (g.sel === "gpu" && /^GPU ocean: (waiting|live)/.test(g.state) && g.frame === "block") || (g.sel !== "gpu" && /GPU ocean: /.test(g.msg) && g.frame === "none"), JSON.stringify(g).slice(0, 220));
             const aq = fs.readFileSync(path.join(ENG, "sub-aquarium.html"), "utf8");
-            ok("!! the page's wiring, read from the source (a headless run cannot take both branches): the GPU ocean loads hostUrl() into the frame, is refused through gpuSeaAvailable with the select put back, falls back to the default physics sea after 12 s, and every physics choice takes the backdrop OFF before it sets the style",
-                /frame\.src = hostUrl\(\{\}\)/.test(aq) && /const a = gpuSeaAvailable\(navigator, window\.isSecureContext\);\s*if \(!a\.ok\) \{[^}]*sel\.value = current; return false;/.test(aq) && /> 12000\) \{[\s\S]{0,400}?physics\(DEFAULT_STYLE\)/.test(aq) && /view3d\.setBackdrop\(null\); view3d\.setSeaStyle\(name\)/.test(aq) && /view3d\.setBackdrop\(frame\)/.test(aq));
+            ok("!! the page's wiring, read from the source (a headless run cannot take both branches): the GPU ocean loads hostUrl() into the frame with no backdrop options and falls back after 12 s; the abyssal garden loads garden-host.html with the tank's own size mapped in and falls back after 60 s; both are refused through gpuSeaAvailable with the select put back, and every physics choice takes the backdrop OFF before it sets the style",
+                /\[GPU\]: \{ name: "GPU ocean", url: \(\) => hostUrl\(\{\}\), opts: \(\) => \(\{\}\), err: "err", wait: 12000 \}/.test(aq) &&
+                /\[GARDEN\]: \{ name: "abyssal garden", url: \(\) => GARDEN_HOST, opts: \(\) => gardenBackdrop\(tank\.length, tank\.width\), err: "s", wait: 60000 \}/.test(aq) &&
+                /frame\.src = B\.url\(\);/.test(aq) && /view3d\.setBackdrop\(frame, B\.opts\(\)\)/.test(aq) &&
+                /const B = BACKDROPS\[kind\], a = gpuSeaAvailable\(navigator, window\.isSecureContext\);\s*if \(!a\.ok\) \{[^}]*sel\.value = current; return false;/.test(aq) && /> B\.wait\) \{[\s\S]{0,400}?physics\(DEFAULT_STYLE\)/.test(aq) &&
+                /view3d\.setBackdrop\(null\); view3d\.setSeaStyle\(name\)/.test(aq) && /const ok = name === GPU \|\| name === GARDEN \? backdropSea\(name\)/.test(aq));
+            await pg2.selectOption("#seaSel", "garden"); await pg2.waitForTimeout(600);
+            const gd = await pg2.evaluate(() => ({ sel: document.getElementById("seaSel").value, state: document.getElementById("seaState").textContent, msg: document.getElementById("msg").textContent, frame: document.getElementById("seaFrame").style.display, src: document.getElementById("seaFrame").getAttribute("src") || "", hasGpu: !!navigator.gpu }));
+            ok("!! the abyssal garden is either TRIED (its frame on garden-host.html?host, a state line) or REFUSED with its reason and the select back -- never a half state", (gd.sel === "garden" && /^abyssal garden: (waiting|live)/.test(gd.state) && gd.frame === "block" && gd.src === "/garden-host.html?host") || (gd.sel !== "garden" && /^abyssal garden: /.test(gd.msg) && gd.frame !== "block"), JSON.stringify(gd).slice(0, 220));
+            await pg2.waitForTimeout(1500);
+            ok("!! the garden frame's own errors are none, or only its refusal when this browser's WebGPU has no adapter (upstream's own words)", gardenErrs.every((e) => /^Error: No WebGPU adapter found\./.test(e)) && gardenErrs.length <= 1, gardenErrs.join(" | ").slice(0, 200));
             ok("  no page or console error", errs2.length === 0, errs2.join(" | ").slice(0, 200));
         } finally { await br.close(); server.close(); }
     }

@@ -17,6 +17,16 @@ export const GPU = "gpu";
 export const LABELS = Object.freeze({ calm: "calm sea (physics)", default: "default sea (physics)", rough: "rough sea (physics)", [GPU]: "GPU ocean (web-ocean, needs WebGPU)" });
 export const DEFAULT_STYLE = "calm";
 
+// 2026-12-05 -- THE ABYSSAL GARDEN, an UNDERWATER backdrop the sub aquarium alone offers (it is not in LABELS: a surface page such as battleship3d has no use for a world seen from under the water).
+// garden-host.html (the vendored noniv/abyssal-garden, tools/ship/gardenPatch.mjs) behind the 3D view, its camera the view's: the tank's metres scaled by GARDEN_SCALE and centred on the garden's
+// middle, the surfaces level (the garden's surface is y 0, as the tank's is), and the view's camera kept GARDEN_CEILING m under the surface (the garden is drawn from below it). WebGPU only.
+export const GARDEN = "garden", GARDEN_LABEL = "abyssal garden (noniv, MIT; needs WebGPU)", GARDEN_HOST = "/garden-host.html?host", GARDEN_SCALE = 0.5, GARDEN_CEILING = -2;
+/** The backdrop options for a tank `length` by `width` m (render/subAquarium3d.mjs setBackdrop): the frame's handle, the scale, the offset that puts the tank's middle on the garden's, the ceiling. */
+export function gardenBackdrop(length, width) {
+    if (!(length > 0 && width > 0)) throw new RangeError("seaStyles.gardenBackdrop: a tank has a length and a width above 0");
+    return Object.freeze({ api: "gardenApi", scale: GARDEN_SCALE, offset: Object.freeze([-length * GARDEN_SCALE / 2, 0, -width * GARDEN_SCALE / 2]), ceiling: GARDEN_CEILING });
+}
+
 /** Is a name one the picker offers? */
 export const isStyle = (name) => Object.prototype.hasOwnProperty.call(LABELS, name);
 
