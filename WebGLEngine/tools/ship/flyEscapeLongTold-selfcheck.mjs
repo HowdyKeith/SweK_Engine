@@ -10,11 +10,15 @@
 //   2  THE TRAINING             the hooks change nothing; the point kept at the split IS the shorter training's to the bit; the long point is round 13's LONG
 //   3  THE RECORDS              made here, scores planted: L1 and L2 each fewer, more and not told, McNemar's over the discordant draws; the broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no training of the round's draws, no read of its records
+//   5  THE VERDICT              the results file as committed unread at 63fe4f53a: the checks, the reading to the line, L1 and L2, the shallow and deep failures, re-scores, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: T1 the draws round 15's 5 | T2 a tie at the split replaces 1 | T3 the split one late 1 | T4 the kept point the walk's
 //   last 2 | T5 the hooks not handed on 2 | T6 the round without memory 2 | T7 L2 at 0.72 1 | T8 L1 reversed 4 | T9 alpha 0.05 1 | T10 the 150 point's weights unchecked 1 | T11 the recheck's 150
 //   point unchecked 1 | T12 the split unchecked 1 | T13 the command rechecks another draw 1 | T14 a round draw trained before the verdict 2 | T15 an expectation moved 1 | T16 the recipe 299
 //   iterations 3. FINDINGS: T2 and T3 first went 0 red -- on the gate's 8-iteration training no battery score ties and the best falls before the split either way; the keeping rule is now its own
 //   function (keeper) and section 2 plants scores with a tie and a best just past the split. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-05, after the reading, the same runner, this gate alone): V1 the file's hash one digit off 1 | V2 the pinned reading BASE 21 1 | V3 L1 reversed 7 | V4 L2 at 0.72 4 |
+//   V5 the failure mark 0.70 8 | V6 the note names another commit 1 | V7 the note drops the shallow and deep 1 | V8 the note's L2 FEWER came 1 | V9 the 150 re-score from the 300 point 1 | V10 a
+//   training after the marker 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,6 +38,8 @@ import * as V8 from "./flyEscapeFibres.mjs";
 import * as V9 from "./flyEscapeHabituate.mjs";
 import * as V10 from "./flyEscapeCoact.mjs";
 import * as V11 from "./flyEscapeFibreOnly.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -110,5 +116,33 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_LONG_TOLD_WIP.md section 8): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 63fe4f53a before it was read, and is read here from the file; three flies re-scored, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), draws = lines.filter((r) => r.kind === "draw"), rec = (s) => draws.find((r) => r.s === s);
+    ok("!! the results file is the one the run wrote: 98 records, sha256 eedfa6e015a73416... (one start, 120.7 minutes, no restart)", lines.length === 98 && createHash("sha256").update(bytes).digest("hex") === "eedfa6e015a734161d27e047e75100ce52b1cf628a5c3b24c6c4fa1a6377b3c7");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "length  n   mean    median  sd      least   most    below the reflex  below 0.72",
+        "BASE   96  0.7217  0.7363  0.0473  0.5413  0.7613   9                20",
+        "LONG   96  0.7413  0.7543  0.0492  0.5412  0.7889   8                11",
+        "L1 (failures below 0.72, LONG against BASE): LONG fails 11, BASE 20; of 9 draws where one fails, LONG passes on 9 and BASE on 0; exact two-sided p 3.906e-3",
+        "  300 ITERATIONS FAIL FEWER TRAININGS THAN 150",
+        "L2 (below the reflex, LONG against BASE): LONG 8, BASE 9; of 1 draws where one is below, LONG is above on 1 and BASE on 0; exact two-sided p 1.000e+0",
+        "  300 ITERATIONS' DEEP FAILURES CANNOT BE TOLD APART FROM 150'S",
+        "described: LONG rescues 9 of BASE's failures (605, 608, 615, 636, 666, 668, 680, 683, 690), leaves 11 (613, 621, 624, 625, 628, 634, 654, 664, 673, 675, 695), breaks 0 (none); battery at iteration 0: rescued 0.5735, not rescued 0.6044"]));
+    ok("!! *** L1: 300 ITERATIONS FAIL FEWER TRAININGS THAN 150 (11 against 20, 9 to 0, p 0.0039) *** -- L2: THE DEEP FAILURES CANNOT BE TOLD APART (8 against 9, 1 to 0)",
+        R.L1.word === C.WORDS.L1[0] && R.L1.failsA === 11 && R.L1.failsB === 20 && R.L1.above === 9 && R.L1.below === 0 && R.L2.word === C.WORDS.L2[2] && R.L2.failsA === 8 && R.L2.failsB === 9 && R.L2.n === 1);
+    const fail = draws.filter((r) => r.base.score < C.FAIL_BELOW), deep = fail.filter((r) => r.base.score < C.FLOORS.reflex), shallow = fail.filter((r) => r.base.score >= C.FLOORS.reflex);
+    ok("!! DESCRIBED: of BASE's 20 failures, 11 shallow and 9 deep; 300 iterations rescue 8 of the shallow and 1 of the deep, and break no pass",
+        shallow.length === 11 && deep.length === 9 && shallow.filter((r) => r.score >= C.FAIL_BELOW).length === 8 && deep.filter((r) => r.score >= C.FAIL_BELOW).length === 1 && R.broken.length === 0);
+    const again = (s, w) => { const r = rec(s), p = C.ROUND.policyOf("FLY", s); p.setParams(unpackWeights(w === "long" ? r.weights : r.base.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING: draw 605 at both lengths and draw 613 at 300 give their scores again from their weights to the bit",
+        again(605, "long") === rec(605).score && again(605, "base") === rec(605).base.score && again(613, "long") === rec(613).score);
+    const note = src("brain/FLY_ESCAPE_LONG_TOLD_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the commit, the shallow and deep failures, every expectation against what came",
+        /## 8\. The result/.test(note) && res.includes(`\`${R.L1.word}\``) && res.includes(`\`${R.L2.word}\``) && /63fe4f53a/.test(res) && /\*\*The shallow failures are slow walks, which length mostly rescues\./.test(res) &&
+        /L1 FEWER \(80\): \*\*came\*\*/.test(res) && /L1 CANNOT \(19\): \*\*did not come\*\*/.test(res) && /L2 CANNOT \(54\): \*\*came\*\*/.test(res) && /L2 FEWER \(45\): \*\*did not come\*\*/.test(res) && /BASE fails 14 to 34 \(80\): \*\*came\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeLongTold-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainBoth\(|trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeLongTold-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

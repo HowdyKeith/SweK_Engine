@@ -51,3 +51,39 @@ is of the animal.
 96 trainings of 300 iterations plus the recheck, about 4.7 minutes each on one core: about two hours on four cores.
 `node tools/ship/takeFlyEscapeLongTold.mjs run [--jobs N]` writes `brain/flyEscapeLongToldRound.jsonl`, which is committed
 byte for byte before `... read`. The verdict will be section 8, "The result".
+
+## 8. The result (the results file committed unread at 63fe4f53a, sha256 eedfa6e0...; then read once)
+98 records: the floors, 96 trainings and the recheck. The run took 120.7 minutes on four cores. **The checks hold**,
+including draw 601 the same twice at both lengths.
+
+| length | n  | mean   | median | sd     | least  | most   | below the reflex | below 0.72 |
+|--------|----|--------|--------|--------|--------|--------|------------------|------------|
+| 150    | 96 | 0.7217 | 0.7363 | 0.0473 | 0.5413 | 0.7613 | 9                | 20         |
+| 300    | 96 | 0.7413 | 0.7543 | 0.0492 | 0.5412 | 0.7889 | 8                | 11         |
+
+* **L1: FEWER.** LONG fails 11 and BASE 20. On all 9 draws where exactly one fails, it is BASE that fails (p 0.0039).
+  `300 ITERATIONS FAIL FEWER TRAININGS THAN 150`.
+* **L2: CANNOT BE TOLD.** LONG has 8 below the reflex and BASE 9. Only 1 draw differs (p 1).
+  `300 ITERATIONS' DEEP FAILURES CANNOT BE TOLD APART FROM 150'S`.
+
+**What the two say together** (described): BASE's 20 failures are 11 shallow (between the reflex and 0.72) and 9 deep
+(below the reflex). LONG rescues 8 of the 11 shallow ones and 1 of the 9 deep ones, and breaks none of BASE's passes.
+**The shallow failures are slow walks, which length mostly rescues. The deep failures are lost walks, which length does
+not reach.** Round 13 said the same of 48 draws without being able to tell it (p 0.0156). The battery's return after the
+first step sorts them as round 12 and 13 found: the deep failures start lowest (0.577), the shallow next (0.602), and the
+trainings that pass highest (0.627).
+
+**Expectations against what came:**
+* BASE fails 14 to 34 (80): **came** (20).
+* L1 FEWER (80): **came**.
+* L1 MORE (1): **did not come**.
+* L1 CANNOT (19): **did not come**.
+* L2 CANNOT (54): **came**.
+* L2 FEWER (45): **did not come**.
+* L2 MORE (1): **did not come**.
+
+**What it means.** The fly's circuit with memory fails at 150 iterations in two ways. About half of the failures are walks
+that are still climbing, and twice the length rescues nearly all of them. The other half are walks that start badly after
+the first step and do not climb out, and length does nothing for them. Neither says why memory makes the first step land
+badly (round 13's smaller step removed the deep failures but not the shallow ones). Of this circuit in this model and this
+trainer; nothing here is of the animal.
