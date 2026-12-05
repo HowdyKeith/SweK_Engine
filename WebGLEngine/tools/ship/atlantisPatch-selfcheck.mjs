@@ -14,6 +14,12 @@
 //   7  THE BOMBER PAGE          the scenery picker is there with fields the default; choosing Atlantis makes one frame behind the canvas on the host's URL, the
 //                                main camera is handed to a ready city, and the fields are back for the windows after every draw
 //
+// SABOTAGE LOG (2026-12-05, each mutant in its own worktree; rows red): tools/ship/atlantisPatch.mjs -- P01 the api unhosted 3 | P02 no radius limit 3 |
+//   P03 no floor 3 | P04 the velocity kept 3 | P05 the field of view as the whole angle 3 | P06 the menu hosted 3 | P07 never ready 3 | P08 a pin one digit off 1 |
+//   P09 the order changed 3. render/atlantisBackdrop.mjs -- B01 north as +z 3 | B02 the field of view in radians 1 | B03 the sky kept 1 | B04 an opaque clear 1 |
+//   B05 the fields kept 1 | B06 nothing restored 3 | B07 every field shown after 1 | B08 a frame per switch 2 | B09 the frame never hidden 3 | B10 a camera
+//   for a city not ready 1. bomber.html -- M01 the main draw not bracketed 1 | M02 the frame after the canvas 1 | M03 the frame takes clicks 1 | M04 Atlantis the
+//   default 1 | M05 the grid left out of the fields: 0 at first, so the fields list was put on the page's hook and checked (1 after).
 // WHAT IS NOT CLAIMED: that the city has been seen behind the bomber. This sandbox's software WebGPU loses its device while the city is built (High
 // and Low alike), as the Abyssal Garden's does, so section 7 stands a ready flag in for the city. Seeing it is the backlog row atlantis-seen-on-gpu.
 "use strict";
@@ -161,6 +167,7 @@ if (!run.ok || !run.result || !run.result.booted) ok("!! the harness booted bomb
 else {
     const r = run.result, d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     ok("!! the scenery picker offers fields and Atlantis, fields chosen, no frame made", J(r.options) === J(["fields", "atlantis"]) && r.value === "fields" && r.before.kind === "fields" && r.before.frame === false && r.frames0 === 0 && r.fieldsAfterStep === true);
+    ok("!! the fields Atlantis takes away are exactly the ground, the grid and the pylons", J(r.before.fields) === J(["ground", "grid", "pylons"]), J(r.before.fields));
     ok("!! choosing Atlantis makes one frame on the host's URL, BEFORE the canvas (so the canvas draws over it), that takes no clicks", r.frame.src === "/atlantis-host.html?host" && r.frame.before === true && r.frame.pe === "none" && r.on.kind === "atlantis" && r.on.frame === true);
     ok("!! with the city ready, it is given the main camera, mapped (the look direction, not the camera's own target lerp)", r.live.state === "live" && r.cam && d(r.cam, r.want) < 1e-6 && Math.abs(r.cam.fovY - r.want.fovY) < 1e-12, r.cam ? `${d(r.cam, r.want).toExponential(1)} m` : "no camera");
     ok("!! the fields are back for the windows after every draw, and choosing fields hides the frame", r.live.fieldsShown === true && r.off.kind === "fields" && r.off.fieldsShown === true && r.frameShown === "none");

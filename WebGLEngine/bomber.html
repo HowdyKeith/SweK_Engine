@@ -508,7 +508,7 @@ window.__bomber = {
   engineShown: () => meshes[0].userData.engines.map((e) => ({ out: e.nac.material === ENGINE_DEAD, disc: e.disc.visible })),
   spheresShown: () => meshes[0].userData.spheres.map((s) => s.visible),
   mainCamera: () => ({ pos: camera.position.toArray(), look: camLook.toArray() }),
-  scenery: () => ({ kind: scenery.kind(), state: scenery.state(), frame: !!scenery.frame(), fieldsShown: FIELDS_OBJECTS.every((o) => o.visible) }),
+  scenery: () => ({ kind: scenery.kind(), state: scenery.state(), frame: !!scenery.frame(), fieldsShown: FIELDS_OBJECTS.every((o) => o.visible), fields: FIELDS_OBJECTS.map((o) => (o.isInstancedMesh ? "pylons" : o.type === "GridHelper" ? "grid" : o.geometry && o.geometry.type === "PlaneGeometry" ? "ground" : "other")) }),
   settleCamera() { renderFrame(0, true); },
   mainView() { const v = new THREE.Vector3(); return arena.crafts.map((c) => { v.set(...c.state.pos).project(camera); return [v.x, v.y, v.z]; }); },
   get paused() { return paused; },
