@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/mutateIsolated.mjs -- UNNUMBERED (the version is chosen at ship time). THE SABOTAGE HARNESS of the evade gates, as a library; its command is tools/ship/runMutateIsolated.mjs (no exports, on purpose: the library is the gate's) and its gate tools/ship/mutateIsolated-selfcheck.mjs.
 // WHY IT EXISTS: a gate that cannot fail is decoration, and the evade rounds' gates are graded by changing the source they guard one token at a time (plus hand mutants) and counting what the gate does. The first harness lived in a session's scratchpad and was lost between sessions, so the sabotage logs in the gates' headers named a tool nobody could run again; this is that tool, kept.
-// HOW IT IS SAFE: it never touches the real tree. For each worker it builds a FARM: a copy of the engine directory made of symlinks, except the directory of the target (tools/ship), which is real and holds a symlink to each of its files, and the target itself, which is replaced by ONE REAL FILE holding the mutant. The gate runs from the farm with --preserve-symlinks and --preserve-symlinks-main, so every import of the target (and the gate's own spawned programs, which must pass the same flags) resolves to the mutant. The unmutated gate is run in the farm FIRST and must be green: a gate that is red before any mutation makes every verdict garbage, and the run is refused.
+// HOW IT IS SAFE, AND WHERE IT IS NOT: the harness itself writes nothing into the real tree. For each worker it builds a FARM: a copy of the engine directory made of symlinks, except the directory of the target (tools/ship), which is real and holds a symlink to each of its files, and the target itself, which is replaced by ONE REAL FILE holding the mutant. The gate runs from the farm with --preserve-symlinks and --preserve-symlinks-main, so every import of the target (and the gate's own spawned programs, which must pass the same flags) resolves to the mutant. The unmutated gate is run in the farm FIRST and must be green: a gate that is red before any mutation makes every verdict garbage, and the run is refused. *** BUT A MUTANT CAN WRITE THROUGH THE SYMLINKS. *** The farm's directories other than the target's are symlinks to the real ones, so a mutant of a COMMAND that writes a record (a gate that calls it without a write stub, with a mutant that skips a refusal) writes into the REAL tree: that happened on 2026-12-05, when a mutant of takeEvadeType.mjs wrote brain/subEvadeTypeHeld.json. The harness therefore takes a SNAPSHOT of the real tree (every file's size and modification time, node_modules and .git skipped) before the run and again after it, and reports every file created, modified or removed in between (`touched`); the command says so loudly and exits 4. It does not delete or restore anything: what a mutant wrote is the reader's to remove. A file changed by a person during the run is reported too.
 // THE VERDICTS: a mutant is INVALID when it does not parse (node --check): nobody could ship it and it is counted neither as killed nor as alive; RED when the gate prints a line starting `  FAIL`; HANG when it does not end in the time allowed (killed); CRASH when it ends without a FAIL line and without `all checks pass` (a throw, a missing module: killed); ALIVE when it exits 0 and prints `all checks pass`. An ALIVE mutant is a hole in the gate or an EQUIVALENT mutant (one that changes nothing the gate could see): which, is judged by hand and said in the gate's header.
 // WHAT IT DOES NOT DO: it mutates ONE target file; it knows the tokens listed below and nothing else (the hand mutants carry the rest); its scanner skips line and block comments and understands strings, template literals (nested ones too) and the token kinds listed at `tokens`, and does NOT understand regular-expression literals (one with a quote or a double slash in it can make the scanner see a string where there is none: the mutants it then makes mostly do not parse and come back INVALID, which is the reason that verdict exists).
 "use strict";
@@ -61,6 +61,30 @@ function template(s, i, out) {
     }
     out.push({ kind: "tmpl", start: seg, end: j, text: s.slice(seg, j) });
     return j + 1;
+}
+
+/** The files under `dir` as { relative path: "<mtimeMs>:<size>" } (a symlink by "-> <its target>"; node_modules and .git are skipped). */
+export function snapshot(dir) {
+    const out = {};
+    const walk = (d, rel) => {
+        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+            if (e.name === "node_modules" || e.name === ".git") continue;
+            const r = rel ? `${rel}/${e.name}` : e.name, full = path.join(d, e.name);
+            if (e.isDirectory()) walk(full, r);
+            else if (e.isSymbolicLink()) out[r] = "-> " + fs.readlinkSync(full);
+            else { const st = fs.statSync(full); out[r] = `${st.mtimeMs}:${st.size}`; }
+        }
+    };
+    walk(dir, "");
+    return out;
+}
+
+/** What changed between two snapshots: [{ path, change }] in path order, change `created`, `modified` or `removed`. */
+export function changes(before, after) {
+    const out = [];
+    for (const k of Object.keys(after)) { if (!(k in before)) out.push({ path: k, change: "created" }); else if (before[k] !== after[k]) out.push({ path: k, change: "modified" }); }
+    for (const k of Object.keys(before)) if (!(k in after)) out.push({ path: k, change: "removed" });
+    return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 /** The place of an offset as `L<line>:<column>`. */
@@ -146,12 +170,13 @@ export function runGate({ root, shipRel = "tools/ship", gate, target, source, na
     });
 }
 
-/** The whole run: { eng, iso, gate, target (basenames in shipRel), mutants ([{ name, source }]), jobs, timeout, shipRel, log }. Returns { control, results, counts } or { control } with a control that is not alive (nothing else is run). The farms are removed at the end. */
+/** The whole run: { eng, iso, gate, target (basenames in shipRel), mutants ([{ name, source }]), jobs, timeout, shipRel, log }. Returns { control, results, counts } or { control } with a control that is not alive (nothing else is run). The farms are removed at the end, and `touched` (see the header) lists what changed in the real tree `eng` meanwhile. */
 export async function runMutants({ eng, iso, gate, target, mutants, jobs = 4, timeout = 180000, shipRel = "tools/ship", log = () => {} }) {
-    const realTarget = path.join(eng, shipRel, target), roots = Array.from({ length: jobs }, (_, k) => makeFarm({ eng, iso, k, shipRel }));
+    const realTarget = path.join(eng, shipRel, target), before = snapshot(eng), roots = Array.from({ length: jobs }, (_, k) => makeFarm({ eng, iso, k, shipRel }));
+    let res;
     try {
         const control = await runGate({ root: roots[0], shipRel, gate, target, source: null, name: "control", timeout, realTarget });
-        if (control.status !== "alive") return { control };
+        if (control.status !== "alive") { res = { control }; return res; }
         const results = []; let next = 0;
         await Promise.all(roots.map(async (root) => {
             for (;;) {
@@ -161,6 +186,10 @@ export async function runMutants({ eng, iso, gate, target, mutants, jobs = 4, ti
             }
         }));
         const count = (s) => results.filter((r) => r.status === s).length;
-        return { control, results, counts: { total: mutants.length, red: count("red"), crash: count("crash"), hang: count("hang"), alive: count("alive"), invalid: count("invalid") } };
-    } finally { for (let k = 0; k < jobs; k++) fs.rmSync(path.join(iso, `w${k}`), { recursive: true, force: true }); }
+        res = { control, results, counts: { total: mutants.length, red: count("red"), crash: count("crash"), hang: count("hang"), alive: count("alive"), invalid: count("invalid") } };
+        return res;
+    } finally {
+        for (let k = 0; k < jobs; k++) fs.rmSync(path.join(iso, `w${k}`), { recursive: true, force: true });
+        if (res) res.touched = changes(before, snapshot(eng));
+    }
 }
