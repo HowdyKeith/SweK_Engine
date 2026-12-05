@@ -2,7 +2,7 @@
 // WHY IT EXISTS: a gate that cannot fail is decoration, and the evade rounds' gates are graded by changing the source they guard one token at a time (plus hand mutants) and counting what the gate does. The first harness lived in a session's scratchpad and was lost between sessions, so the sabotage logs in the gates' headers named a tool nobody could run again; this is that tool, kept.
 // HOW IT IS SAFE: it never touches the real tree. For each worker it builds a FARM: a copy of the engine directory made of symlinks, except the directory of the target (tools/ship), which is real and holds a symlink to each of its files, and the target itself, which is replaced by ONE REAL FILE holding the mutant. The gate runs from the farm with --preserve-symlinks and --preserve-symlinks-main, so every import of the target (and the gate's own spawned programs, which must pass the same flags) resolves to the mutant. The unmutated gate is run in the farm FIRST and must be green: a gate that is red before any mutation makes every verdict garbage, and the run is refused.
 // THE VERDICTS: a mutant is INVALID when it does not parse (node --check): nobody could ship it and it is counted neither as killed nor as alive; RED when the gate prints a line starting `  FAIL`; HANG when it does not end in the time allowed (killed); CRASH when it ends without a FAIL line and without `all checks pass` (a throw, a missing module: killed); ALIVE when it exits 0 and prints `all checks pass`. An ALIVE mutant is a hole in the gate or an EQUIVALENT mutant (one that changes nothing the gate could see): which, is judged by hand and said in the gate's header.
-// WHAT IT DOES NOT DO: it mutates ONE target file; it knows the tokens listed below and nothing else (the hand mutants carry the rest); its scanner does not understand regular-expression literals (one with a quote or a double slash in it can make the scanner see a string where there is none: the mutants it then makes mostly do not parse and come back INVALID, which is the reason that verdict exists).
+// WHAT IT DOES NOT DO: it mutates ONE target file; it knows the tokens listed below and nothing else (the hand mutants carry the rest); its scanner skips line and block comments and understands strings, template literals (nested ones too) and the token kinds listed at `tokens`, and does NOT understand regular-expression literals (one with a quote or a double slash in it can make the scanner see a string where there is none: the mutants it then makes mostly do not parse and come back INVALID, which is the reason that verdict exists).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,44 +10,57 @@ import { spawn, spawnSync } from "node:child_process";
 
 const WORD = /[A-Za-z0-9_$]/;
 
-/** The mutable tokens of the code of a source, comments skipped: [{ kind, start, end, text }] (start and end are the offsets of the text to replace). Kinds: num, str (the text inside the quotes), tmpl (a static part of a template literal; the expressions in `${}` are scanned as code), op (=== !== && ||), not (a unary !), bool, meth (some / every after a dot). */
-export function tokens(s, off = 0, out = []) {
-    let i = 0;
+/** The mutable tokens of the code of a source, line comments and block comments skipped: [{ kind, start, end, text }] (start and end are the offsets of the text to replace). Kinds: num (digits, with a fraction when it has one; a name or a number with letters in it is not a number, and a bare fraction .5 is not a token), str (the text inside the quotes), tmpl (a static part of a template literal, raw; the code inside its ${} is scanned as code, nested templates, strings and braces included), op (=== !== && ||), not (a unary !, not the ! of != or !==), bool (the words true and false), meth (some or every after a dot and before a paren). */
+export function tokens(s) {
+    const out = [];
+    scan(s, 0, out, false);
+    return out;
+}
+
+/** The scanner: from index i to the end of the source, or (stop) to the `}` that closes the `${` it was called from, whose index it returns. */
+function scan(s, i, out, stop) {
+    let depth = 0;
     while (i < s.length) {
-        if (s.startsWith("//", i)) { const j = s.indexOf("\n", i); if (j < 0) break; i = j; continue; }
         const ch = s[i];
-        if (ch === '"' || ch === "'") { let j = i + 1; while (j < s.length && s[j] !== ch) { if (s[j] === "\\") j++; j++; } out.push({ kind: "str", start: off + i + 1, end: off + j, text: s.slice(i + 1, j) }); i = j + 1; continue; }
-        if (ch === "`") {
-            let j = i + 1, seg = j;
-            while (j < s.length && s[j] !== "`") {
-                if (s[j] === "\\") { j += 2; continue; }
-                if (s[j] === "$" && s[j + 1] === "{") {
-                    out.push({ kind: "tmpl", start: off + seg, end: off + j, text: s.slice(seg, j) });
-                    let d = 1, k = j + 2; while (k < s.length && d > 0) { if (s[k] === "{") d++; else if (s[k] === "}") d--; k++; }
-                    tokens(s.slice(j + 2, k - 1), off + j + 2, out); j = k; seg = j; continue;
-                }
-                j++;
-            }
-            out.push({ kind: "tmpl", start: off + seg, end: off + j, text: s.slice(seg, j) }); i = j + 1; continue;
-        }
+        if (s.startsWith("//", i)) { const j = s.indexOf("\n", i); if (j < 0) return s.length; i = j; continue; }
+        if (s.startsWith("/*", i)) { const j = s.indexOf("*/", i + 2); if (j < 0) return s.length; i = j + 2; continue; }
+        if (ch === '"' || ch === "'") { let j = i + 1; while (j < s.length && s[j] !== ch) { if (s[j] === "\\") j++; j++; } out.push({ kind: "str", start: i + 1, end: j, text: s.slice(i + 1, j) }); i = j + 1; continue; }
+        if (ch === "`") { i = template(s, i, out); continue; }
+        if (stop && ch === "{") depth++;
+        if (stop && ch === "}") { if (depth === 0) return i; depth--; }
         const m3 = s.slice(i, i + 3), m2 = s.slice(i, i + 2);
-        if (m3 === "===" || m3 === "!==") { out.push({ kind: "op", start: off + i, end: off + i + 3, text: m3 }); i += 3; continue; }
-        if (m2 === "&&" || m2 === "||") { out.push({ kind: "op", start: off + i, end: off + i + 2, text: m2 }); i += 2; continue; }
-        if (ch === "!" && s[i + 1] !== "=") { out.push({ kind: "not", start: off + i, end: off + i + 1, text: "!" }); i++; continue; }
-        if (/\d/.test(ch) && (i === 0 || (!WORD.test(s[i - 1]) && s[i - 1] !== "."))) {
-            const m = /^\d+(\.\d+)?/.exec(s.slice(i));
-            if (!WORD.test(s[i + m[0].length] || " ")) out.push({ kind: "num", start: off + i, end: off + i + m[0].length, text: m[0] });
-            i += m[0].length; continue;
-        }
-        if (/[A-Za-z_$]/.test(ch) && (i === 0 || !WORD.test(s[i - 1]))) {
+        if (m3 === "===" || m3 === "!==") { out.push({ kind: "op", start: i, end: i + 3, text: m3 }); i += 3; continue; }
+        if (m2 === "&&" || m2 === "||") { out.push({ kind: "op", start: i, end: i + 2, text: m2 }); i += 2; continue; }
+        if (ch === "!" && s[i + 1] !== "=") { out.push({ kind: "not", start: i, end: i + 1, text: "!" }); i++; continue; }
+        if (ch === "." && /\d/.test(s[i + 1] || "")) { i++; while (i < s.length && /\d/.test(s[i])) i++; continue; }
+        if (WORD.test(ch)) {
             let j = i; while (j < s.length && WORD.test(s[j])) j++;
-            const w = s.slice(i, j); if (w === "true" || w === "false") out.push({ kind: "bool", start: off + i, end: off + j, text: w });
+            const run = s.slice(i, j);
+            if (/\d/.test(ch)) {
+                let k = j;
+                if (/^\d+$/.test(run) && s[j] === "." && /\d/.test(s[j + 1] || "")) { k = j + 1; while (k < s.length && /\d/.test(s[k])) k++; }
+                if (/^\d+$/.test(run)) out.push({ kind: "num", start: i, end: k, text: s.slice(i, k) });
+                i = k; continue;
+            }
+            if (run === "true" || run === "false") out.push({ kind: "bool", start: i, end: j, text: run });
+            else if ((run === "some" || run === "every") && s[i - 1] === "." && s[j] === "(") out.push({ kind: "meth", start: i, end: j, text: run });
             i = j; continue;
         }
-        if (ch === ".") { const m = /^\.(some|every)\(/.exec(s.slice(i)); if (m) { out.push({ kind: "meth", start: off + i + 1, end: off + i + 1 + m[1].length, text: m[1] }); i += m[0].length; continue; } }
         i++;
     }
-    return out;
+    return i;
+}
+
+/** A template literal from its opening backtick at i: its static parts (raw) and the code of its ${} expressions are pushed; returns the index after the closing backtick. */
+function template(s, i, out) {
+    let j = i + 1, seg = j;
+    while (j < s.length && s[j] !== "`") {
+        if (s[j] === "\\") { j += 2; continue; }
+        if (s[j] === "$" && s[j + 1] === "{") { out.push({ kind: "tmpl", start: seg, end: j, text: s.slice(seg, j) }); j = scan(s, j + 2, out, true) + 1; seg = j; continue; }
+        j++;
+    }
+    out.push({ kind: "tmpl", start: seg, end: j, text: s.slice(seg, j) });
+    return j + 1;
 }
 
 /** The place of an offset as `L<line>:<column>`. */
