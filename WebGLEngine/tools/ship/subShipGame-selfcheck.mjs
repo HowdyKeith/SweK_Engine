@@ -1107,6 +1107,10 @@ await section(async () => {
         // and the page's own helms for this hard game (helmOf: the hard ship and the watched enemy mate) against the duel's own mate, the trained sub, seeds 1-4
         for (let seed = 1; seed <= 4; seed++) { const sc = D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: h.HARD_MATE_AT, opts: { kgun: true } }] }), key = (r) => JSON.stringify([r.score, r.ticks, r.winner, r.subFate]), helms = h.helmOf(null, sc);
             out.push(!!helms.enemyMate && key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, helms)) === key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HELM.HEDGEHOG_CREDITED, kgun: true }) }))); }
+        // seed 16 against the screen raider: a game where the mate throws its K-gun (most do not), event for event -- a mate built without it is another game
+        { const CA = await import("/brain/subConvoyAttack.mjs"), sc = D.scenario(16, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: h.HARD_MATE_AT, opts: { kgun: true } }] }), fly = (o) => D.duel({ tactics: CA.makeScreenRaider(), pilot: AS.pilot() }, sc, o).events;
+            const mine = fly(h.helmOf(null, sc)), theirs = fly({ helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HELM.HEDGEHOG_CREDITED, kgun: true }) });
+            out.push(theirs.some((e) => e.type === "kgun" && e.ship === 3) && JSON.stringify(mine) === JSON.stringify(theirs)); }
         return out; });
     const words = await pg.evaluate(() => { const h = window.__subShip; return [h.enemyMateText([200, -125], { station: 300.4, hunting: 120, hunts: 2 }), h.enemyMateText([200, 125], { station: 480, hunting: 0, hunts: 0 })]; });
     await open(hard); const ended = await toEnd();
@@ -1115,8 +1119,8 @@ await section(async () => {
     await open(`${base}?mission=huntHider&seed=6&pause=1`); await toEnd(); const asShip = await pg.evaluate(() => !!document.getElementById("enemyMate"));
     await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`); await toEnd(); const normal = await pg.evaluate(() => !!document.getElementById("enemyMate"));
     await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&escort=screen-hh&pause=1`); await toEnd(); const screen = await pg.evaluate(() => !!document.getElementById("enemyMate") || !!window.__subShip.live.enemyMate);
-    ok("!! THE ENEMY MATE ON THE HARD END SCREEN: as the sub on hard, where it kept station (200 m ahead and 125 m off) and how long it kept it and hunted you, over the whole game; watching it changes no game (seeds 1-4, and the page's own helms against the duel's); not \"your mate\"; not as the ship, not on normal, not against a screen",
-        same.length === 8 && same.every(Boolean) && words[0] === "the enemy mate kept station 200 m ahead and 125 m off: on station 300 s, hunting you 120 s (twice)" && words[1] === "the enemy mate kept station 200 m ahead and 125 m off: on station 480 s, hunting you 0 s"
+    ok("!! THE ENEMY MATE ON THE HARD END SCREEN: as the sub on hard, where it kept station (200 m ahead and 125 m off) and how long it kept it and hunted you, over the whole game; watching it changes no game (seeds 1-4, and the page's own helms against the duel's, one game where the mate throws its K-gun); not \"your mate\"; not as the ship, not on normal, not against a screen",
+        same.length === 9 && same.every(Boolean) && words[0] === "the enemy mate kept station 200 m ahead and 125 m off: on station 300 s, hunting you 120 s (twice)" && words[1] === "the enemy mate kept station 200 m ahead and 125 m off: on station 480 s, hunting you 0 s"
         && ended && end.text && end.text === end.want && /^the enemy mate kept station 200 m ahead and 125 m off: on station \d+ s, hunting you \d+ s/.test(end.text) && Math.abs(Math.abs(end.station[1]) - 125) < 1e-9 && end.station[0] === 200
         && Math.abs(end.sum - end.secs) < 1 && end.mate === null && end.box !== false && !asShip && !normal && !screen && errs.length === 0, JSON.stringify({ same, words, ended, end, asShip, normal, screen }));
     // EACH FRIEND'S MISSION BESIDE THEIR NAME: in the all-missions view the name's cell carries the mission (" · free play") and the mission column is gone; one mission
@@ -1316,3 +1320,9 @@ process.exit(fails === 0 ? 0 : 1);
 //     list kept; "none" without its mission; the picker dead (the mission row);
 //   - the demo button only once measured (the section threw reading it); shown on the full sea; left disabled after (the section threw at the wait); dead (the
 //     section threw at the wait) (section 25's demo row).
+// SABOTAGE LOG (2026-12-05, section 27): 16 mutants planted in sub-vs-ship3d.html. 14 RED at first -- the enemy mate shown as your mate, its note's hunting time
+//   dropped, its note gone; the mission always or never beside the name, the heading unchanged; the key K, the key before the end, with no friends kept, with Ctrl
+//   held, from a field; the word said with no friends kept; L opening nothing; the list opened without the focus on its close button. 2 GREEN at first: THE ENEMY
+//   MATE BUILT WITHOUT ITS K-GUN (the row flew its own helm, not the page's; and the mate seldom throws -- no game of seeds 1-30 against the tactician, nor 1-6
+//   against the five study subs, turned on it) -- now red by the page's own helms (helmOf) against the duel's own mate, on seed 16 against the screen raider,
+//   where the mate throws; THE ENEMY WATCHED IN ANY SUB GAME WITH ESCORTS -- now red by a hard game against a screen.
