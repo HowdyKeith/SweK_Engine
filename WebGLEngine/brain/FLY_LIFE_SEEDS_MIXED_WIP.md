@@ -33,3 +33,15 @@ Expectations: M1, M2 and M3 hold: 95. The gate fails if any rule fails.
 Holding would say that lives drawn this way are not lumpy by these measures, as random seeds are not. It says nothing of
 whether any committed verdict would read differently on such lives; that is not measured. The escape scene seeds through
 mulberry32 with a salt and needs none of this.
+
+## 5. The result (the gate, `tools/ship/mixedLives-selfcheck.mjs`)
+* **The measure sees the problem**: the arithmetic runs, 255 of 400 blocks of 150 past the 99.9th percentile on draw 0.
+* **M1 holds**: mixed lives, 0 of 400.
+* **M2 holds**: draws 1 to 5, 0, 0, 0, 1 and 1 of 400.
+* **M3 holds**: the two azimuths jointly, 0 of 100 blocks of 1200 (the arithmetic runs 25 of 100).
+* The expectation (95) came.
+* Found in the sabotages: a mix of ONE multiply also passes M1 to M3, so this measure alone cannot tell a weak mix from
+  murmur3's finaliser. The gate pins fmix32's published values, which can.
+
+**From here, a new compass-scene round draws its lives with `mixedLives(base, n)`, and its registration says so.** No
+committed round or file changes. Whether any earlier verdict would read differently on mixed lives is not measured.
