@@ -23,6 +23,8 @@ export const ROUNDS = Object.freeze([
 ]);
 
 const v2 = (v) => v.toFixed(2), f3 = (v) => signed(v, 3);
+/** Whether a rho is a number in [-1, 1] (false for NaN). With exact integer sums |rho| cannot leave the range (Cauchy-Schwarz), so in practice this flags an undefined rho; the bounds are a guard and are tested as such. */
+export const inRho = (r) => r >= -1 && r <= 1;
 
 /** Two times the mean rank of each value (ties share the mean rank): integers, so that sums of products of them are exact. */
 export function rankTwice(xs) {
@@ -90,8 +92,8 @@ export function rulesOf(cellList, records, boats) {
         baseCorr.push({ round: c.round, hunter: c.hunter, rho: Object.fromEntries(OPPONENT_FEATURES.map((f) => [f, src === null ? NaN : spearman(src.map((o) => o.baseEdge), src.map((o) => boats[o.opponent]?.[f])).rho])) });
     }
     const r0items = ROUNDS.map((r) => {
-        const rec = records[r.name], mine = cellList.filter((c) => c.round === r.name);
-        return { round: r.name, listsNoFailedCheck: Array.isArray(rec?.checks) && rec.checks.length === 0, cellsOk: mine.length > 0 && mine.every((c) => c.opponents !== null && c.opponents.length === 14 && c.opponents.every((o) => Number.isFinite(o.effect) && Number.isFinite(o.baseEdge))) };
+        const rec = records[r.name], mine = cellList.filter((c) => c.round === r.name), want = Object.values(r.hunters).reduce((n, v) => n + v.length, 0);
+        return { round: r.name, listsNoFailedCheck: Array.isArray(rec?.checks) && rec.checks.length === 0, cellsOk: mine.length === want && mine.every((c) => c.opponents !== null && c.opponents.length === 14 && c.opponents.every((o) => Number.isFinite(o.effect) && Number.isFinite(o.baseEdge))) };
     });
     const replicates = r0items.every((x) => x.listsNoFailedCheck && x.cellsOk);
     const out = { replicates, r0: { items: r0items }, cells, k, types, baseCorr, headline: types.length ? `TYPE: ${types.join(", ")}` : "NO TYPE" };
@@ -112,14 +114,14 @@ export function checksOf(cellList, records, boats, rules, set) {
         if (cell.opponents === null || !same(cell.opponents.map((o) => o.opponent), want)) c.push(`the cell ${cell.id} does not have the fourteen opponents of its hunter in the order of BOATS`);
         else if (cell.opponents.some((o) => boats[o.opponent].evadeSpeed !== o.speed || boats[o.opponent].evadeTurn !== o.turn)) c.push(`the cell ${cell.id} has an opponent whose evadeSpeed or evadeTurn is not the final of the files`);
     }
-    if (rules.cells.some((x) => FEATURES.some((f) => !(x.rho[f] >= -1 && x.rho[f] <= 1)))) c.push("a rho is not in [-1, 1] (or is not defined)");
-    if (rules.baseCorr.some((b) => OPPONENT_FEATURES.some((f) => !(b.rho[f] >= -1 && b.rho[f] <= 1)))) c.push("a feature's rho with the base edge is not in [-1, 1] (or is not defined)");
+    if (rules.cells.some((x) => FEATURES.some((f) => !inRho(x.rho[f])))) c.push("a rho is not in [-1, 1] (or is not defined)");
+    if (rules.baseCorr.some((b) => OPPONENT_FEATURES.some((f) => !inRho(b.rho[f])))) c.push("a feature's rho with the base edge is not in [-1, 1] (or is not defined)");
     return c;
 }
 
 /** The report of a read, one string a line. */
 export function reportLines(mode, cellList, rules) {
-    const L = [], nm = (a) => (a.length ? a.join(", ") : "none"), tag = (c) => (c.seen ? "seen" : "registered");
+    const L = [], tag = (c) => (c.seen ? "seen" : "registered");
     L.push(`[${TOOL}] ${mode} read of records (no geometry is flown): the ${mode.toUpperCase()} records of ${ROUNDS.map((r) => r.name).join(", ")}; ${cellList.filter((c) => !c.seen).length} registered cells and ${cellList.filter((c) => c.seen).length} seen cells; in each cell the effect of the arm against each of the hunter's fourteen opponents is correlated (Spearman, ties the mean rank) with ${FEATURES.join(", ")}; a feature FOLLOWS in a cell iff |rho| is 0.6 or more (+ or - the sign of rho)`);
     for (const c of rules.cells) L.push(`  CELL ${c.id.padEnd(26)} ${tag(cellList.find((x) => x.id === c.id)).padEnd(10)} ${FEATURES.map((f) => `${f} ${f3(c.rho[f])}${c.follows[f] > 0 ? " FOLLOWS+" : c.follows[f] < 0 ? " FOLLOWS-" : ""}`).join("; ")}`);
     L.push(`  R0 THE PREMISE: ${rules.r0.items.map((x) => `${x.round} ${x.listsNoFailedCheck ? "no failed check" : "FAILED CHECK LISTED"}, ${x.cellsOk ? "cells with 14 finite effects" : "CELLS MISSING OR NOT 14 FINITE"}`).join("; ")}: ${rules.replicates ? "yes" : "NO"}`);
