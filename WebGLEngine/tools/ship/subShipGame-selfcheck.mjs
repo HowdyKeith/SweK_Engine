@@ -31,6 +31,7 @@
 //  25  THE HARD MATE'S STATION AT THE START, ONLY THE FRIENDS WHO BEAT YOU LAST TIME, THE FINE SEA SHOWN BOTH WAYS   (2026-12-05)
 //  26  WHERE YOUR MATE KEPT STATION, THE FRIENDS FILTER BY MISSION   (2026-12-05)
 //  27  THE ENEMY MATE ON THE HARD END SCREEN, EACH FRIEND'S MISSION BESIDE THEIR NAME, L FOR YOUR FRIENDS   (2026-12-05)
+//  28  THE ENEMY MATE'S GAME AS A STRIP, THE MISSION ON YOUR TALLY, THE KEYS THAT STAY THE SAME   (2026-12-05)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -944,7 +945,7 @@ await section(async () => {
     await pg.click("#friendsOpen"); const list = await pg.evaluate(() => ({ shown: !document.getElementById("scores").hidden, rows: document.querySelectorAll("#friends tr").length, focus: document.activeElement && document.activeElement.id }));
     const nameless = await race("");
     await pg.evaluate(() => localStorage.clear()); await pg.close();
-    const tallyRe = (n) => new RegExp(`^you against iZoë/i: \\d+ won, \\d+ lost(, \\d+ tied)? \\(${n === 1 ? "1 race" : `${n} races`}\\)$`);
+    const tallyRe = (n) => new RegExp(`^you against iZoë/i in free play: \\d+ won, \\d+ lost(, \\d+ tied)? \\(${n === 1 ? "1 race" : `${n} races`}\\)$`);
     ok("!! YOUR TALLY AGAINST A FRIEND: the race's end shows your tally against that run -- 1 race, then 2 -- its name as text (\"<i>Zoë</i>\" cleaned, no tag in the page); \"your friends\" opens the list; a race against a nameless run shows none",
         one && two && tallyRe(1).test(one.text) && tallyRe(2).test(two.text) && !/<i>/.test(two.html) && one.btn && list.shown && list.rows === 2 && list.focus === "scoresClose" && nameless === null && errs.length === 0,
         JSON.stringify({ one: one && one.text, two: two && two.text, list, nameless }));
@@ -1149,6 +1150,35 @@ await section(async () => {
     ok("!! L FOR YOUR FRIENDS: the end screen says \"press L for your friends\" and L opens the list, its close button focused, Escape shutting it; nothing before the end, with Ctrl held, from a field, for another key; no friends kept, no word and no list",
         !before.scores && atEnd.hint === "press L for your friends" && !atEnd.scores && !ctrl.scores && opened.scores && opened.list && opened.focus === "scoresClose" && !shut.scores
         && JSON.stringify(pure) === '[true,true,false,false,false,false,"l"]' && noneHint.hint === null && !none.scores && errs.length === 0, JSON.stringify({ before, atEnd, ctrl, opened, shut, pure, noneHint, none }));
+});
+console.log("28. THE ENEMY MATE'S GAME AS A STRIP, THE MISSION ON YOUR TALLY, THE KEYS THAT STAY THE SAME (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    const toEnd = () => pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !document.getElementById("end").hidden; });
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE ENEMY MATE'S GAME AS A STRIP: as the sub on hard, under the note, its game coloured by what it did (kept station, hunted, held) over the whole game, with
+    // the key; its label says it in words, as "the enemy mate's game"; the strips' stretches add up to what the note says; your own mate's strip keeps its words
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`); const ended = await toEnd();
+    const strip = await pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("enemyTimeline"), m = h.live.enemyMate, segs = m.timeline(), hist = m.history(), d = cv && cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+        let painted = 0; if (d) for (let i = 3; i < d.length; i += 4) if (d[i] > 0) painted++;
+        const per = (k) => segs.filter((g) => g.kind === k).reduce((a, g) => a + (g.to - g.from), 0);
+        return { label: cv && cv.getAttribute("aria-label"), want: h.timelineWords(segs, "the enemy mate's game"), painted, size: cv ? cv.width * cv.height : 0, first: segs[0] && segs[0].from, station: per("station"), hunting: per("hunting"), hist, key: !!document.querySelector("#enemyGame .mateKey"), afterNote: !!(document.getElementById("enemyGame") && document.getElementById("enemyGame").previousElementSibling && document.getElementById("enemyGame").previousElementSibling.id === "enemyMate") }; });
+    const yours = await pg.evaluate(() => window.__subShip.timelineWords([{ from: 0, to: 10, kind: "station" }]));
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`); await toEnd(); const normal = await pg.evaluate(() => !!document.getElementById("enemyTimeline"));
+    ok("!! THE ENEMY MATE'S GAME AS A STRIP: as the sub on hard, under its note, painted over the whole game with the key; labelled \"the enemy mate's game: ...\"; its stretches the note's seconds; your own mate's label as it was; none on normal",
+        ended && strip.label && strip.label === strip.want && /^the enemy mate's game: /.test(strip.label) && strip.painted > strip.size * 0.9 && strip.first === 0 && strip.key && strip.afterNote
+        && Math.abs(strip.station - strip.hist.station) < 0.1 && Math.abs(strip.hunting - strip.hist.hunting) < 0.1 && yours === "your mate's game: kept station 0 to 10 s" && !normal && errs.length === 0,
+        JSON.stringify({ ended, strip: { ...strip, label: (strip.label || "").slice(0, 90) }, yours, normal }));
+    // THE KEYS THAT STAY THE SAME: the settings list them under the ones you can change -- Esc, and L for your friends (the key the end screen answers to); L is
+    // not one of the standard keys, so it never takes one's place
+    await pg.evaluate(() => document.getElementById("settingsBtn").click());
+    const keys = await pg.evaluate(() => { const h = window.__subShip; return { rows: [...document.querySelectorAll("#fixedKeys tr")].map((r) => [...r.children].map((td) => td.textContent).join("=")), fixed: h.FIXED_KEYS.map(([k]) => k).join(), friendsKey: h.FRIENDS_KEY, standard: Object.keys(h.binding), after: !!(document.getElementById("keysReset") && document.getElementById("fixedKeys") && (document.getElementById("keysReset").compareDocumentPosition(document.getElementById("fixedKeys")) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE KEYS THAT STAY THE SAME: the settings list Esc and L (your friends, on the end screen) after the keys you can change; L is the end screen's key and not a standard one",
+        keys.rows.length === 2 && keys.rows[0] === "close the end screen, the settings or the scores; while changing a key, keep the old one=Esc" && keys.rows[1] === "on the end screen: your friends (once you have raced one)=L"
+        && keys.fixed === "Esc,L" && keys.friendsKey === "l" && !keys.standard.includes("l") && keys.after && errs.length === 0, JSON.stringify(keys));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
