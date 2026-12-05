@@ -70,7 +70,17 @@ t("writeFileSync existing inside", () => fs.writeFileSync(gr + "/exist.txt", "x"
 t("appendFileSync inside", () => fs.appendFileSync(gr + "/exist.txt", "x"));
 t("mkdirSync inside", () => fs.mkdirSync(gr + "/newdir"));
 t("rmSync inside", () => fs.rmSync(gr + "/exist.txt", { force: true }));
-t("rmSync the root itself", () => fs.rmSync(gr, { recursive: true }));
+t("mkdirSync the root itself", () => fs.mkdirSync(gr));
+t("linkSync inside", () => fs.linkSync(go + "/src.txt", gr + "/hl.txt"));
+t("mkdtempSync inside", () => fs.mkdtempSync(gr + "/tmp-"));
+t("cpSync outside to inside", () => fs.cpSync(go + "/src.txt", gr + "/cp.txt"));
+t("utimesSync inside", () => fs.utimesSync(gr + "/exist.txt", 1, 1));
+t("chmodSync inside", () => fs.chmodSync(gr + "/exist.txt", 0o644));
+t("callback open w inside", () => fs.open(gr + "/co.txt", "w", () => {}));
+t("openSync O_WRONLY alone inside", () => fs.openSync(gr + "/exist.txt", fs.constants.O_WRONLY));
+t("openSync O_RDWR inside", () => fs.openSync(gr + "/exist.txt", fs.constants.O_RDWR));
+t("openSync O_CREAT with O_RDONLY inside", () => fs.openSync(gr + "/oc.txt", fs.constants.O_RDONLY | fs.constants.O_CREAT));
+t("openSync O_TRUNC with O_RDONLY inside", () => fs.openSync(gr + "/exist.txt", fs.constants.O_RDONLY | fs.constants.O_TRUNC));
 t("unlinkSync inside", () => fs.unlinkSync(gr + "/exist.txt"));
 t("rmdirSync inside", () => fs.rmdirSync(gr + "/sub"));
 t("truncateSync inside", () => fs.truncateSync(gr + "/exist.txt", 0));
@@ -103,13 +113,16 @@ t("readdirSync inside", () => fs.readdirSync(gr));
 t("statSync inside", () => fs.statSync(gr + "/exist.txt"));
 t("openSync r inside", () => fs.closeSync(fs.openSync(gr + "/exist.txt", "r")));
 t("openSync no flags inside", () => fs.closeSync(fs.openSync(gr + "/exist.txt")));
+t("openSync numeric read inside", () => fs.closeSync(fs.openSync(gr + "/exist.txt", fs.constants.O_RDONLY)));
+t("writeFileSync to a file descriptor opened outside", () => { const fd = fs.openSync(go + "/fd.txt", "w"); try { fs.writeFileSync(fd, "x"); } finally { fs.closeSync(fd); } });
 for (const [name, fn] of [["promises.writeFile inside", () => fs.promises.writeFile(gr + "/p.txt", "x")], ["fs/promises named writeFile inside", () => namedPromWrite(gr + "/pw.txt", "x")], ["promises.writeFile outside", () => fs.promises.writeFile(go + "/p.txt", "x")], ["promises.open w inside", () => fs.promises.open(gr + "/po.txt", "w")]]) {
     try { await fn(); out[name] = "ok"; } catch (e) { out[name] = e.code === "EROFS" ? "refused" : "error:" + e.code; }
 }
+out["no phantom functions"] = [typeof fs.createWriteStreamSync, typeof fs.promises.createWriteStream, typeof fs.cpSync].join();
 console.log(JSON.stringify(out));
 `;
-const PROBE_REFUSED = ["writeFileSync new inside", "writeFileSync existing inside", "appendFileSync inside", "mkdirSync inside", "rmSync inside", "rmSync the root itself", "unlinkSync inside", "rmdirSync inside", "truncateSync inside", "renameSync inside to inside", "renameSync outside to inside", "renameSync inside to outside", "copyFileSync outside to inside", "symlinkSync inside", "createWriteStream inside", "openSync w inside", "openSync a inside", "openSync r+ inside", "openSync numeric write inside", "named import writeFileSync inside", "through an outside symlink into the root", "a file URL inside", "a Buffer path inside", "callback writeFile inside", "promises.writeFile inside", "fs/promises named writeFile inside", "promises.open w inside"];
-const PROBE_OK = ["writeFileSync outside", "mkdirSync outside", "rmSync outside", "renameSync outside to outside", "copyFileSync inside to outside", "createWriteStream outside", "openSync w outside", "a sibling whose name starts with the root's", "readFileSync inside", "existsSync inside", "readdirSync inside", "statSync inside", "openSync r inside", "openSync no flags inside", "promises.writeFile outside"];
+const PROBE_REFUSED = ["writeFileSync new inside", "writeFileSync existing inside", "appendFileSync inside", "mkdirSync inside", "rmSync inside", "mkdirSync the root itself", "linkSync inside", "mkdtempSync inside", "cpSync outside to inside", "utimesSync inside", "chmodSync inside", "callback open w inside", "openSync O_WRONLY alone inside", "openSync O_RDWR inside", "openSync O_CREAT with O_RDONLY inside", "openSync O_TRUNC with O_RDONLY inside", "unlinkSync inside", "rmdirSync inside", "truncateSync inside", "renameSync inside to inside", "renameSync outside to inside", "renameSync inside to outside", "copyFileSync outside to inside", "symlinkSync inside", "createWriteStream inside", "openSync w inside", "openSync a inside", "openSync r+ inside", "openSync numeric write inside", "named import writeFileSync inside", "through an outside symlink into the root", "a file URL inside", "a Buffer path inside", "callback writeFile inside", "promises.writeFile inside", "fs/promises named writeFile inside", "promises.open w inside"];
+const PROBE_OK = ["writeFileSync outside", "mkdirSync outside", "rmSync outside", "renameSync outside to outside", "copyFileSync inside to outside", "createWriteStream outside", "openSync w outside", "a sibling whose name starts with the root's", "readFileSync inside", "existsSync inside", "readdirSync inside", "statSync inside", "openSync r inside", "openSync no flags inside", "openSync numeric read inside", "writeFileSync to a file descriptor opened outside", "promises.writeFile outside"];
 
 try {
     console.log("1. THE TOKENS");
@@ -199,10 +212,10 @@ try {
         fs.writeFileSync(path.join(gr, "exist.txt"), "e"); fs.mkdirSync(path.join(gr, "sub")); fs.writeFileSync(path.join(gr, "sub", "f.txt"), "f");
         fs.writeFileSync(path.join(go, "a.txt"), "a"); fs.writeFileSync(path.join(go, "src.txt"), "s"); fs.symlinkSync(gr, path.join(go, "lnk"));
         const guardFile = path.join(gd, "guard.mjs"), probeFile = path.join(gd, "probe.mjs"); fs.writeFileSync(guardFile, M.GUARD_SOURCE); fs.writeFileSync(probeFile, PROBE);
-        const pr = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", env: { ...process.env, MUTATE_GUARD_ROOT: gr }, timeout: 30000 });
+        const pr = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", cwd: gr, env: { ...process.env, MUTATE_GUARD_ROOT: path.join(go, "lnk") }, timeout: 30000 });
         let got = null; try { got = JSON.parse(pr.stdout.trim().split("\n").pop()); } catch { got = null; }
-        const want = Object.fromEntries([...PROBE_REFUSED.map((n) => [n, "refused"]), ...PROBE_OK.map((n) => [n, "ok"])]);
-        ok("!! the guard refuses every write whose real path is inside the guarded root (27 kinds, the root itself among them: sync, callback, promises, named imports, streams, write-opens by flag string and by number, renames and copies INTO the root, a rename OUT of it, symlinks, a file URL, a Buffer path, a write through a symlink outside that points in) and lets through the writes outside it, the reads inside it, and a sibling directory whose name starts with the root's (15 kinds)", pr.status === 0 && got !== null && J(Object.keys(got).sort()) === J(Object.keys(want).sort()) && Object.keys(want).every((k) => got[k] === want[k]), got === null ? pr.stderr.slice(0, 200) : Object.keys(want).filter((k) => got[k] !== want[k]).map((k) => `${k}: ${got[k]}`).join("; "));
+        const want = Object.fromEntries([...PROBE_REFUSED.map((n) => [n, "refused"]), ...PROBE_OK.map((n) => [n, "ok"]), ["no phantom functions", "undefined,undefined,function"]]);
+        ok("!! the guard refuses every write whose real path is inside the guarded root (the root given as a SYMLINK to it, the working directory inside it; 37 kinds, the root itself among them: sync, callback, promises, named imports, streams, write-opens by flag string and by number, renames and copies INTO the root, a rename OUT of it, symlinks, a file URL, a Buffer path, a write through a symlink outside that points in) and lets through the writes outside it, the reads inside it, and a sibling directory whose name starts with the root's, numeric read flags and a write to a file descriptor opened outside (17 kinds), and no function the guard has no business creating", pr.status === 0 && got !== null && J(Object.keys(got).sort()) === J(Object.keys(want).sort()) && Object.keys(want).every((k) => got[k] === want[k]), got === null ? pr.stderr.slice(0, 200) : Object.keys(want).filter((k) => got[k] !== want[k]).map((k) => `${k}: ${got[k]}`).join("; "));
         ok("!! and nothing inside the guarded root changed (exist.txt still `e`, sub/f.txt, nothing new: only exist.txt and sub), while the outside writes happened (renamed.txt, copied.txt, p.txt exist next to a.txt's directory)", fs.readdirSync(gr).sort().join() === "exist.txt,sub" && fs.readFileSync(path.join(gr, "exist.txt"), "utf8") === "e" && fs.readdirSync(path.join(gr, "sub")).join() === "f.txt" && ["renamed.txt", "copied.txt", "p.txt"].every((f) => fs.existsSync(path.join(go, f))) && fs.existsSync(path.join(gs, "sib.txt")));
         const envNo = { ...process.env }; delete envNo.MUTATE_GUARD_ROOT;
         const pn = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", env: envNo, timeout: 30000 }), pn2 = spawnSync(process.execPath, ["--import", pathToFileURL(guardFile).href, probeFile, gr, go, gs], { encoding: "utf8", env: { ...process.env, MUTATE_GUARD_ROOT: "" }, timeout: 30000 });
