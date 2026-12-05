@@ -43,7 +43,11 @@ if (cfg.sides !== undefined && cfg.sides !== true) throw new Error("flyEscape.ma
 // 2026-12-05 -- AND MAY BE IN THE TAKE-OFF SCENE (cfg.takeoff: true; escape round 23, brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md): every scene it builds has brain/rl/escapeEnv.mjs's take-off. Without it
 // nothing changes.
 if (cfg.takeoff !== undefined && cfg.takeoff !== true) throw new Error("flyEscape.makeEscapeRound: cfg.takeoff is true or left out");
-const SIDES = cfg.sides === true, TAKEOFF = cfg.takeoff === true, OBS_DIM = SIDES ? SIDED_OBS_DIM : PLAIN_OBS_DIM, SCENE = Object.freeze({ ...(SIDES ? { sides: true } : {}), ...(TAKEOFF ? { takeoff: true } : {}) });   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
+// 2026-12-05 -- AND MAY HAVE THE RECEPTIVE-FIELD VIEW (cfg.fields, a list of { az, reads }, only with cfg.sides; brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md): every scene it builds is brain/rl/escapeEnv.mjs's with
+// those fields after the sided view's 17 numbers. Without it nothing changes.
+if (cfg.fields !== undefined && !(cfg.sides === true && Array.isArray(cfg.fields) && cfg.fields.length >= 1)) throw new Error("flyEscape.makeEscapeRound: cfg.fields is a list of fields, and only with cfg.sides");
+const FIELDS = cfg.fields === undefined ? null : Object.freeze(cfg.fields.map((f) => Object.freeze({ az: f.az, reads: f.reads })));
+const SIDES = cfg.sides === true, TAKEOFF = cfg.takeoff === true, OBS_DIM = (SIDES ? SIDED_OBS_DIM : PLAIN_OBS_DIM) + (FIELDS ? FIELDS.length : 0), SCENE = Object.freeze({ ...(SIDES ? { sides: true } : {}), ...(TAKEOFF ? { takeoff: true } : {}), ...(FIELDS ? { fields: FIELDS } : {}) });   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
 // 2026-11-16 -- A ROUND MAY BRING ITS OWN ARMS (cfg.arms: { NAME: { weights, under, circuit(s) -> { units, edges }, make(s) -> ({ obsDim, actDim, seed }) -> policy } }; `under` is how many weights its
 // output reads, so the reflex start can zero them and the bias). Then cfg.lead is the arm T0 and the recheck are of (the first unless given), cfg.versus the arms T1 and T2 set it against, and
 // cfg.words may give T1's and T2's words. Without cfg.arms nothing changes: the five arms below, FLY the lead, against SHUF and PLAIN.
@@ -194,7 +198,7 @@ function readingLines(R) {
     for (const [name, t] of [[`T1 (${LEAD} against ${VERSUS[0]})`, R.T1], [`T2 (${LEAD} against ${VERSUS[1]})`, R.T2]]) if (t) out.push("", `${name}: the fly's ranks sum to ${t.sumA} (the middle is ${t.n * (t.n + t.m + 1) / 2}), ties ${t.ties}; exact two-sided p ${t.p.toExponential(3)}`, `  ${t.word}`);
     return out;
 }
-return Object.freeze({ LEAD, VERSUS, MEMORY, SIDES, TAKEOFF, OBS_DIM, START, REPORT, RECIPE, SEEDS, ARMS, MLP_HIDDEN, PLAIN_UNITS, WEIGHTS, AUDIT, ALPHA, RESULTS, FLOORS, WORDS, circuitOf, policyOf, auditScore, trainOne, floors, parseArgs, checkRecords, reading, readingLines });
+return Object.freeze({ LEAD, VERSUS, MEMORY, SIDES, TAKEOFF, FIELDS, OBS_DIM, START, REPORT, RECIPE, SEEDS, ARMS, MLP_HIDDEN, PLAIN_UNITS, WEIGHTS, AUDIT, ALPHA, RESULTS, FLOORS, WORDS, circuitOf, policyOf, auditScore, trainOne, floors, parseArgs, checkRecords, reading, readingLines });
 }
 
 /** Round 1 (brain/FLY_ESCAPE_WIP.md): a random start, and the trainer told which episodes LIVED. */

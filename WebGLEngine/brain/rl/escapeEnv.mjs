@@ -40,6 +40,15 @@ export const OBS_DIM = 13, ACT_DIM = 1, MAX_STEPS = 160;
 // otherwise. Left is up x forward with y up: (dx, dz) . (fz, -fx) > 0; a product of 0 (dead ahead or behind) is both. They are copies, so the scene draws nothing new, and the first 13 numbers are the
 // same to the bit with the option on or off.
 export const SIDED_OBS_DIM = 17, SIZE_L = 13, LOOM_L = 14, SIZE_R = 15, LOOM_R = 16;
+// 2026-12-05 (escape receptive-fields round, brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md) -- THE RECEPTIVE-FIELD VIEW, an option off by default (`fields: [{ az, reads }, ...]`, only with `sides: true`):
+// one number more for each field, after the sided view's 17. A field is a Gaussian in azimuth around `az` degrees (positive to the fly's right, 0 ahead), sigma FIELD_SIGMA degrees; its number is
+// exp(-0.5 (d / FIELD_SIGMA)^2) times obs[reads] (1 the size, 2 the looming rate), d the mover's azimuth less az wrapped to [-180, 180]; 0 with no mover. Products of numbers already drawn, so the scene
+// draws nothing new, and the first 17 numbers are the same to the bit with the option on or off.
+export const FIELD_SIGMA = 30;
+/** The mover's azimuth from a facing [fx, fz], in degrees, positive to the right (left is (dx, dz) . (fz, -fx) > 0), 0 ahead, in (-180, 180]. */
+export function azimuthOf(bearing, facing) { const dx = Math.cos(bearing), dz = Math.sin(bearing), fwd = dx * facing[0] + dz * facing[1], right = dz * facing[0] - dx * facing[1]; return Math.atan2(right, fwd) * 180 / Math.PI; }
+/** A field's weight for a mover at azimuth `az` degrees: the Gaussian of the wrapped difference. */
+export function fieldWeight(az, centre, sigma = FIELD_SIGMA) { let d = ((az - centre) % 360 + 540) % 360 - 180; return Math.exp(-0.5 * (d / sigma) ** 2); }
 // 2026-12-05 (escape round 19, brain/FLY_ESCAPE_GF_NEAR_WIP.md) -- TAKE-OFF, an option off by default (`takeoff: true`): the fly does not walk. Above 0 it JUMPS: from that tick it is away -- out of
 // reach, not feeding, not at its food -- and a strike gives it up, as one gives up a fly in its room. It stays away AWAY ticks, and lands back at its food on the first tick after that on which it
 // does not ask to be away. Obs[8] (in the room) reads 1 while it is away and obs[9] (at the food) 0. Without the option nothing changes.
@@ -67,7 +76,9 @@ export class EscapeEnv {
         this.sides = opts.sides === true;
         if (opts.takeoff !== undefined && opts.takeoff !== true) throw new Error(`escapeEnv.EscapeEnv: takeoff is true or left out (got ${opts.takeoff})`);
         this.takeoff = opts.takeoff === true; this.away = 0;
-        this.obsDim = this.sides ? SIDED_OBS_DIM : OBS_DIM; this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
+        if (opts.fields !== undefined && !(this.sides && Array.isArray(opts.fields) && opts.fields.length >= 1 && opts.fields.every((f) => f && Number.isFinite(f.az) && f.az >= -180 && f.az <= 180 && (f.reads === 1 || f.reads === 2)))) throw new Error("escapeEnv.EscapeEnv: fields is a list of { az in [-180, 180], reads 1 or 2 }, and only with sides: true");
+        this.fields = opts.fields === undefined ? null : Object.freeze(opts.fields.map((f) => Object.freeze({ az: f.az, reads: f.reads })));
+        this.obsDim = (this.sides ? SIDED_OBS_DIM : OBS_DIM) + (this.fields ? this.fields.length : 0); this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
         this.report = opts.report || "lived";   // what the last step tells a trainer: see REPORT below
@@ -115,6 +126,7 @@ export class EscapeEnv {
         o[6] = Math.min(1, this.homeWay[idx(cx, cz)] / 10); o[7] = Math.min(1, this.foodWay[idx(cx, cz)] / 10); o[8] = this.inRoom() ? 1 : 0; o[9] = this.atFood() ? 1 : 0;
         o[10] = this.maxSteps ? this.t / this.maxSteps : 0; o[11] = this._n1; o[12] = this._n2;
         if (this.sides && now) { const side = this.sideOf(now.bearing); if (side >= 0) { o[SIZE_L] = o[1]; o[LOOM_L] = o[2]; } if (side <= 0) { o[SIZE_R] = o[1]; o[LOOM_R] = o[2]; } }
+        if (this.fields && now) { const az = azimuthOf(now.bearing, this.facing); this.fields.forEach((f, i) => { o[SIDED_OBS_DIM + i] = fieldWeight(az, f.az) * o[f.reads]; }); }
         return o;
     }
     _walk(field) {
