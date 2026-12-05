@@ -3518,7 +3518,7 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-gain-set-off-mixed",
         blocker: "OPEN",
-        what: "From the other chat's fly rounds (branch claude/tier-2-keys-patch-4lwhzk, to be merged at publish): the set-off round (brain/FLY_GAIN_SET_OFF_WIP.md section 7: S1 AFTER less CORR CANNOT BE TOLD, S2 AFTER less OWN BETTER on both sets) drew its lives as arithmetic runs, which the mixed-lives round (brain/FLY_LIFE_SEEDS_MIXED_WIP.md) found lumpy in the compass scene (253 of 400 blocks of 150). Its verdict has not been re-read on mixed lives.",
+        what: "REGISTERED 2026-12-05 (brain/FLY_GAIN_SET_OFF_MIXED_WIP.md): the set-off round word for word on K1 = mixedLives(720000000, 1200) and K2 = mixedLives(730000000, 1200), with HELD / DID NOT HOLD beside each verdict. Was: From the other chat's fly rounds (branch claude/tier-2-keys-patch-4lwhzk, to be merged at publish): the set-off round (brain/FLY_GAIN_SET_OFF_WIP.md section 7: S1 AFTER less CORR CANNOT BE TOLD, S2 AFTER less OWN BETTER on both sets) drew its lives as arithmetic runs, which the mixed-lives round (brain/FLY_LIFE_SEEDS_MIXED_WIP.md) found lumpy in the compass scene (253 of 400 blocks of 150). Its verdict has not been re-read on mixed lives.",
         how: "Register first: the set-off round's flies, ways and questions word for word, on two fresh sets drawn with brain/rl/mixedLives.mjs (fresh bases, 1,200 lives each); S1 and S2 read as before; say beside them whether each verdict held from the arithmetic sets.",
         why: "Every gain round since the mixed-lives finding stands on arithmetic lives; the set-off verdict is the one the later rounds build on.",
     },
