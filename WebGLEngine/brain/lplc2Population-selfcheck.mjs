@@ -165,6 +165,9 @@
 //   own 10 ms 1. G9 AND G18 WENT 0 RED FIRST (a disc without partial coverage keeps its area and symmetry; every row handed in its own model); a row each was added (the disc against Part 5's drawing, pixel
 //   for pixel; runLoom's own model against a 1 ms and a 10 ms one). FIRST RUN (the gate's own error): the timeline row asked the last moving frame to be above 89 degrees, but near contact the disc grows about
 //   3 degrees a ms (88.3 at r/v 20 ms); it asks that the next step would pass 90. NOT GATED: the command's --write and --read on a real run (only its refusals and dry run).
+// 2026-12-05 PART 110 (section 38): 7 mutants of lplc2Population.mjs, every one red by name (final pass): Q01 the base without V_i1 3 | Q02 DIV multiplies 1 | Q03 the budget in LC4's weight 1 |
+//   Q04 b without the budget's own share 1 | Q05 the population undelayed 2 | Q06 the budget at r/v 20 1 | Q07 SUB adds 1. Q06 FIRST THREW THE GATE OUTSIDE ANY ROW (red, not by name); the gain is now
+//   computed under a catch and a row pins the budget's r/v.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -1092,6 +1095,29 @@ console.log("\n37. PART 108: THE CELLS' VARIATION REMOVED");
     const fp = { t: [-0.03, -0.02, -0.01], L: [1, 0, 0], C: [0, 1, 0], R: [0, 0, 0] }, g = { steps: 4, step: 0.5, ache: [1, 1] }, T = P.peakTable([fp, fp], g);
     ok("!! peakTable: for each parts set, the peak time at every (wL, wC) on the grid -- (steps + 1) rows of steps + 1, each peakOfWeights(parts, i x step, j x step).t", holds(() =>
         T.length === 2 && T[0].length === 5 && T[0].every((row) => row.length === 5) && T[0].every((row, i) => row.every((v, j) => v === P.peakOfWeights(fp, i * 0.5, j * 0.5).t)) && T[0][4][0] === -0.03 && T[0][0][4] === -0.02));
+}
+
+console.log("\n38. PART 110: PVLP011 IN PLACE OF ACHE'S V_i1 (synthetic traces only: nothing of the round is computed here)");
+{
+    const K = GF.CONSTANTS, bump = (rv, h = 1) => { const tl = P.loomTimeline(rv); return Array.from({ length: tl.n }, (_, k) => h * Math.exp(-(((k - 0.7 * tl.n) / (0.1 * tl.n)) ** 2))); };
+    const same = (a, b) => a.t.length === b.t.length && a.t.every((x, i) => x === b.t[i]) && a.v.every((x, i) => x === b.v[i]);
+    const tr = bump(0.02), sc = 1.3, base = P.gfWithPvlp011(0.02, tr, sc, { form: "base" }), old = P.gfWithPopulation(0.02, tr, sc, { delay: P.DELAY59 });
+    ok("!! THE BASE IS gfWithPopulation, TO THE BIT: Ache's W_i1 V_i1 kept, the population delayed by d1 -- every time and every value of the smoothed potential, and the peak", same(base, old) && base.peak.t === old.peak.t && base.peak.v === old.peak.v);
+    const lc4 = (t) => 0.3 * Math.max(0, t + 0.05), bl = P.gfWithPvlp011(0.02, tr, sc, { form: "base", lc4Of: lc4 }), ol = P.gfWithPopulation(0.02, tr, sc, { delay: P.DELAY59, lc4Of: lc4 });
+    ok("...and with an LC4 term handed in, still gfWithPopulation's", same(bl, ol));
+    const none = P.gfWithPvlp011(0.02, tr, sc, { form: "none" }), div0 = P.gfWithPvlp011(0.02, tr, sc, { form: "div", b: 0 }), sub0 = P.gfWithPvlp011(0.02, tr, sc, { form: "sub", a: 0 });
+    ok("!! DIV with b 0 and SUB with a 0 are NONE: W_i1 V_i1 gone, the population's term untouched", same(div0, none) && same(sub0, none));
+    const stim = GF.loomStimulus(0.02, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), tl = P.loomTimeline(0.02), half = Math.round(K.smoothSeconds / P.POP.step / 2);
+    const i1s = base.t.map((_, i) => { let s2 = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(base.t.length - 1, i + half); j++) { s2 += K.W_i1 * GF.components(stim, P.frameTime(tl, j), K).i1; c++; } return s2 / c; });
+    ok("...and BASE minus NONE is exactly W_i1 V_i1, smoothed by Ache's rule, at every time (to 1e-12)", base.v.every((x, i) => Math.abs(x - none.v[i] - i1s[i]) < 1e-12));
+    const flat = new Array(tl.n).fill(2), b = 0.4, dv = P.gfWithPvlp011(0.02, flat, 1, { form: "div", b }), nf = P.gfWithPvlp011(0.02, flat, 1, { form: "none" }), sb = P.gfWithPvlp011(0.02, flat, 1, { form: "sub", a: 0.25 });
+    ok("!! DIV DIVIDES THE TERM, SUB SCALES IT: a constant term of 2 loses W_LPLC2 (2 - 2 / 1.8) under b 0.4 and W_LPLC2 x 0.5 under a 0.25, at every time", dv.v.every((x, i) => Math.abs(nf.v[i] - x - K.W_LPLC2 * (2 - 2 / 1.8)) < 1e-12) && sb.v.every((x, i) => Math.abs(nf.v[i] - x - K.W_LPLC2 * 0.5) < 1e-12));
+    const t40 = bump(0.04, 1.7 / 1.3), g = (() => { try { return P.pvlpGain110(t40, 1.3); } catch (e) { return { budget: NaN, err: e.message }; } })(), st40 = GF.loomStimulus(0.04, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), tl40 = P.loomTimeline(0.04);
+    let bud = -Infinity; for (let k = 0; k < tl40.n; k++) bud = Math.max(bud, -K.W_i1 * GF.components(st40, P.frameTime(tl40, k), K).i1);
+    ok("!! the budget is read on the r/v 40 ms run (Part 44's scale run), the forms are base, div, sub and none, frozen", P.PVLP110.budgetRv === 0.04 && P.PVLP110.forms.join() === "base,div,sub,none" && Object.isFrozen(P.PVLP110) && Object.isFrozen(P.PVLP110.forms), g.err);
+    ok("!! THE BUDGET: the gain spends exactly the largest -W_i1 V_i1 of the r/v 40 ms run (about 1.07 mV), in the term's units, at the term's largest value -- by DIV's b and by SUB's a alike", Math.abs(g.budget - bud) < 1e-12 && g.budget > 1 && g.budget < 1.1 && Math.abs(g.Lpk - g.Lpk / (1 + g.b * g.Lpk) - g.budget / K.W_LPLC2) < 1e-12 && Math.abs(g.a * g.Lpk - g.budget / K.W_LPLC2) < 1e-12, JSON.stringify({ b: +g.b.toFixed(4), a: +g.a.toFixed(4), D: +g.D.toFixed(4) }));
+    ok("...a trace too small for the budget (its largest value under D) is refused, and so is a trace of another r/v's length", /no divisive gain/.test(MSG93(() => P.pvlpGain110(bump(0.04, 0.1), 1))) && /the trace has/.test(MSG93(() => P.pvlpGain110(bump(0.02), 1))));
+    ok("refusals: an unknown form; a trace of the wrong length; a negative delay", /the form is one of/.test(MSG93(() => P.gfWithPvlp011(0.02, tr, sc, { form: "shunt" }))) && /the trace has/.test(MSG93(() => P.gfWithPvlp011(0.04, tr, sc))) && /delay is seconds/.test(MSG93(() => P.gfWithPvlp011(0.02, tr, sc, { delay: -1 }))));
 }
 
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);

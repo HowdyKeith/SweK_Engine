@@ -765,3 +765,38 @@ export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
     if (gp <= g.variation * gap + 1e-12) return "THE VARIATION CARRIES THE GAP";
     return "BOTH CARRY IT";
 }
+
+// ==== PART 110 (registered first): PVLP011 -- a divisive, population-driven inhibition of LPLC2's output -- in place of Ache's W_i1 V_i1 ====
+export const PVLP110 = Object.freeze({ budgetRv: 0.04, forms: Object.freeze(["base", "div", "sub", "none"]) });
+/** The population's term L (s P delayed by `delay`) on the r/v's grid, unsmoothed. */
+function popTerm110(rv, trace, scale, delay) {
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPvlp011: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPvlp011: the delay is seconds >= 0, got ${delay}`);
+    const dk = Math.round(delay / POP.step); return { tl, L: trace.map((_, k) => scale * trace[Math.max(0, k - dk)]) };
+}
+/**
+ * PART 110's gain b, by the budget principle: on the r/v 40 ms run, at the population term's largest value L_pk, the divisive term removes the largest inhibition W_i1 V_i1 gives over that run, in the term's
+ * units: D = max(-W_i1 V_i1) / W_LPLC2 and b = D / (L_pk (L_pk - D)). Also a, the subtractive form's gain at the same budget (D / L_pk). Returns { b, a, D, Lpk, budget }. Refuses L_pk <= D (no such b).
+ */
+export function pvlpGain110(trace40, scale, { delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    const { tl, L } = popTerm110(PVLP110.budgetRv, trace40, scale, delay), stim = GF.loomStimulus(PVLP110.budgetRv, { theta0: POP.theta0, theta1: POP.theta1 });
+    let budget = -Infinity; for (let k = 0; k < tl.n; k++) budget = Math.max(budget, -K.W_i1 * GF.components(stim, frameTime(tl, k), K).i1);
+    const Lpk = Math.max(...L), D = budget / K.W_LPLC2;
+    if (!(budget > 0) || !(Lpk > D)) throw new Error(`lplc2Population.pvlpGain110: no divisive gain spends the budget (L_pk ${Lpk}, D ${D})`);
+    return { b: D / (Lpk * (Lpk - D)), a: D / Lpk, D, Lpk, budget };
+}
+/**
+ * PART 110's Giant Fiber: gfWithPopulation's coupling with the inhibition in one of four forms -- "base" (Ache's W_i1 V_i1, exactly gfWithPopulation), "div" (W_i1 V_i1 removed and the population's term divided:
+ * L / (1 + b L)), "sub" (removed and L (1 - a) in its place), "none" (removed, nothing in its place). `lc4Of(t)` as gfWithPopulation's. Returns { t, v, peak }.
+ */
+export function gfWithPvlp011(rv, trace, scale, { form = "div", b = 0, a = 0, delay = DELAY59, lc4Of = null, K = GF.CONSTANTS } = {}) {
+    if (!PVLP110.forms.includes(form)) throw new Error(`lplc2Population.gfWithPvlp011: the form is one of ${PVLP110.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    const { tl, L } = popTerm110(rv, trace, scale, delay), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), l4 = lc4Of ? lc4Of(tk) : c.lc4;
+        const lp = form === "div" ? L[k] / (1 + b * L[k]) : form === "sub" ? L[k] * (1 - a) : L[k], i1 = form === "base" ? K.W_i1 * c.i1 : 0;
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * l4 + i1 + K.W_i2 * c.i2);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
