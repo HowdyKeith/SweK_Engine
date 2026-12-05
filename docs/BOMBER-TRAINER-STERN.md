@@ -30,3 +30,28 @@ Keith, 2026-12-05: "Bomber stern first" (the suggested rounds: the bomber stern 
 **Expectation (written first):** THE GUIDANCE. A 10 m/s closing speed from 400-600 m takes most of a minute to reach the 220 m standoff the guidance holds, all of it inside the gunners' reach; the 12 fighters to the ground say the pursuit is flown low.
 
 **Cost:** 32 fights, a few minutes. The tool is `tools/ship/bomberTrainerStern.mjs`; its output is committed unread, then read once.
+
+## RESULT (2026-12-05; `brain/rig-results/bomber-trainer-stern.json`, 32 fights, committed unread at `d20da2267`, then read once with `--read`)
+
+| arm | fights with a hit | hits | bomber down | fighters to the gunners | collided | to the ground | still flying |
+|---|---|---|---|---|---|---|---|
+| BASE | 0/8 | 0 | 0 | 12 | 12 | 0 | 0 |
+| SILENT | 1/8 | 60 | 1 | 0 | 16 | 0 | 8 |
+| WIDE | 0/8 | 0 | 0 | 12 | 12 | 0 | 0 |
+| SILENT + WIDE | 1/8 | 60 | 1 | 0 | 16 | 0 | 8 |
+
+**THE READING, BY THE RULE FIXED FIRST: THE GUIDANCE** (no arm landed a hit in 6 of 8 fights, nor in 3 to 5). As expected.
+
+**But the log does not bear out the reading's gloss** ("the pursuit does not put the gun on the bomber"), and that has to be said plainly:
+- **The gun IS put on the bomber.** With the gunners silent, the fighter that survives each fight holds about 222 m astern (the guidance's 220 m standoff) for over a minute, its trigger says fire on 600 ticks, and it fires all 300 rounds. Its predicted miss gets as small as 2.2-2.7 m, and is within the 7.4 m aim radius 22-30 % of its time inside 450 m.
+- **And still nothing hits:** 0 hits from 300 rounds, in 7 of the 8 fights. The one exception (seed 104, fighter 2) landed 60 hits from 75 rounds, with a predicted miss as small as 1.8 m.
+- **Why, from the bomber's own numbers** (looked at after the read, unregistered): the trigger fires when the predicted miss is within 0.35 of the span, 7.4 m at scale 2. But the bomber is hit only through its parts' spheres, radius 0.9-1.7 m. From astern it presents the fuselage, a disc about 3 m across, with the wings as thin lines out to 10 m either side. **A round the trigger calls a hit, 2-7 m off the centre, from astern misses almost everything.** So the WIDE arm could only make it worse, and it changed nothing. The registered arms asked the wrong side of the trigger: it is already far too generous for a stern shot, and the guidance's aim, about 2 m at its standoff, is not fine enough for what the trigger lets it shoot at.
+- **Half the fighters are lost to each other, not to the ground.** In BASE, 12 of 24 fighters collide, in pairs, at the same tick, 310 m or more from the bomber: team-mates flying the same pursuit into the same point. **`docs/BOMBER-FASTER-FIGHTER.md`'s "12 to the ground" was these collisions**: its tally counted "collided" as grounded.
+- The hold-fire rule: in BASE it held one fighter's trigger on 179 ticks, in one fight. With the gunners silent it held most of seed 104's trigger pulls (1,813 ticks over two fighters), and that is the one fight with hits. Breaking off never happened (0 in every fighter).
+
+**So, answering the backlog's question:** it is the guidance and the trigger together, and not the gunners. The trigger's aim radius is the bomber's span, right for a beam shot and about five times too big for a stern shot, so the fighters fire from 220 m at a miss the hit volume cannot take. The guidance then holds that standoff and puts three fighters on one line, where they collide. The gunners only finish what is left: silenced, they change one fight of eight.
+
+**Nothing in the tree changes on this round.** Two candidate next steps, neither built:
+- a trigger that asks the bomber's PARTS (the predicted miss against the nearest part sphere, or the cross-section the bomber presents along the line of fire), not a span-sized sphere;
+- spacing for the fighters (a lateral or height offset per fighter in the pursuit), so team-mates stop flying into one point.
+Either is a change to the fight, and then `bomber-default-scale` can be decided against a stern attack that works.

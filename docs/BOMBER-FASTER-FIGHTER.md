@@ -69,3 +69,5 @@ Keith, 2026-11-30: "fly-lplc2-population-gf and bomber-faster-fighter-class".
 **The default scale is unchanged (2), as this note said it would be.** Two candidate next steps, neither built:
 - why the trainers' stern attack never lands a hit (backlog `bomber-trainer-stern-no-hit`);
 - a page choice of fighter class, and the default scale with it, as a decision (backlog `bomber-default-scale`).
+
+**Correction (2026-12-05, `docs/BOMBER-TRAINER-STERN.md`):** "12 to the ground" in the trainer's scale-2 stern cell were mid-air collisions between team-mates, not crashes. The tally counts "collided" with the ground losses.
