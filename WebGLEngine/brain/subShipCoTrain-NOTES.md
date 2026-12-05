@@ -320,3 +320,16 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   THE HARD MATE'S STATION, 150 M AGAINST 200 M AHEAD, 150 M OFF (2026-12-05; tools/ship/takeSubShipMateShorter.mjs, seeds 2311001-2311128, flown with the tight
   study): NOT CREDITED -- -0.011, z -0.50, every sub within 0.7 of level; sunk 435 against 443. The forecast's z -3.13 on 32 a sub was not borne out. 200 m ahead
   and 150 m off stays the hard ship's mate's station.
+  WHY THE TRAINED SUB GAINS WHEN THE MATE IS 100 M OFF (2026-12-05, an analysis of the tight study's own games, not a new reading: its seeds 2291001-2291128 flown
+  again with traces, the study's fight at 200 m ahead and 100 or 150 m off):
+  - Against the trained sub, closer in never helped: of 128 seeds, 7 went worse at 100 m off and none better (sunk 120 against 127; one lead lost against none).
+  - In those games, at 150 m off, ONE hedgehog bomb ends it (30 to 180 s in, five of seven), the first salvo landing 12-19 m from the sub -- inside the pattern's
+    15 m outer ring. At 100 m off the same seeds' salvos land 14-33 m off and miss, and the fight runs to the 480 s limit with both ships on top of the sub (2-15 m)
+    rolling charges it survives (22-76 hp left). Six draws and one sub win, against seven sinkings.
+  - Over all 128 seeds the AIM IS NOT WORSE at 100 m off: the miss median is 17 m at both, and more first salvos land within 15 m (46% against 39%). But fewer
+    salvos hit: 0.63 a salvo against 0.72. Nearly every sinking is a hedgehog hit (115 of 120, 121 of 127). Against the hider and the wary sub it goes the other
+    way: 0.17 against 0.16, and 0.18 against 0.14 -- which is why closer in led overall.
+  - So the trained sub loses less by surviving salvos that were well aimed, not by being aimed at worse; in the games that turn, it closes under the pair, where a
+    salvo thrown 200 m ahead cannot bear and the charges do not finish it. The co-trained sub learned to close; a mate 100 m off lets the pair end up over it.
+  - What it suggests (not tested): a mate that opens out to 150 m off when the sub is inside, say, 300 m of the lead, and closes to 100 m off otherwise -- the
+    closer station's gain against four subs without the close-quarters draw against the fifth. That would be a helm change, flown as its own study.
