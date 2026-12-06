@@ -4435,3 +4435,29 @@ Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model rou
 - **So the peak times cannot tell PVLP011 apart from a weight.** They do not ask for a size-tuned inhibition at all once the population carries the size term: the population's own recruitment already gives the slow looms' timing. Whether PVLP011 matters must be asked of something else -- the GF's response AMPLITUDE across sizes (`V_i1` was fitted to the tonic hyperpolarisation of a large disc, not to peak times), or LC17's share of its drive.
 
 **What it does not say.** That PVLP011 is or is not `V_i1`; PVLP011's real strength (its budget was borrowed). The default model is unchanged.
+
+## Part 112. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS THAT POP ON, REGISTERED (2026-12-06; backlog `fly-pvlp011-or-weight`; before its code, before the figure is read and before any run)
+
+Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three rounds"; this is the second.
+
+**WHY.** Part 111 found that the four looming peak times cannot tell PVLP011's divisive form (DIV, b 0.449) from a smaller LPLC2 weight (SUB, W_LPLC2 x 0.567): SUB fits them better (2.3 ms against 3.8) and NONE (no inhibition) fits them better than the base. A stimulus where the two forms part is needed. They part where the population's term L takes very different heights: DIV divides L by (1 + b L), so it takes a large share off a large L and almost nothing off a small one; SUB takes the same share (0.433) off every L. **Discs that appear at once at a fixed size** (Ache 2019's "pop-on", Figure S3B) drive the population by size alone: small discs give a small L, large discs a large one. And Ache measured the fly's Giant Fiber on them, with LPLC2 silenced as well as in control: "LPLC2 silencing reduces it above 20 degrees" (this note's line 71).
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 111, and line 71's summary of Figure S3B (about 1.3 mV at 5 degrees to 5 mV at 90 in control; LC4 silencing abolishes the pop-on almost completely). **Not seen:** the figure's points, read off it; any model run on a pop-on disc.
+
+**THE FLY'S NUMBERS (fixed now, read before the model is run):** Ache 2019 Figure S3B, the control series and the LPLC2-silenced series, the Giant Fiber's peak depolarisation at each disc size, **read off the figure by Part 57's method** (the axes' tick marks fitted, each marker's centre read, the reading's residual reported) into `brain/ache2019FigS3B.json`, with the supplement's sha256, committed before any model run. **LPLC2's share** at each size is control less LPLC2-silenced. If the supplement cannot be obtained here, the figure is read on the rig and this round waits; no number is typed from memory or from line 71's rounding.
+
+**THE MODEL (fixed now): Part 111's three forms, unchanged** -- DIV (b 0.449), SUB (W_LPLC2 x 0.567) and BASE (Part 97, with `V_i1`) -- at Ache's position (azimuth 50, elevation 11), on the right per-cell population, with von Reyn's saturating LC4 and Ache's other components and weights. The stimulus: a dark disc centred on the position, appearing at t = 0 at each size of Figure S3B and held for 200 ms; each form's Giant Fiber peak over the run, and its LPLC2 share (the peak less the same form's peak with W_LPLC2 = 0, "LPLC2 silenced" in the model as in the fly). Nothing is refitted: b, a, the weights and the delays are Part 111's.
+
+**THE READINGS (fixed now):**
+1. **DO THE FORMS PART?** On the LPLC2 share at the sizes of S3B, DIV and SUB **PART** if their shares differ by at least 0.3 mV at one size or more, or the size at which the share first passes half its largest value differs by at least one of S3B's size steps; else **THEY DO NOT PART ON POP-ON DISCS**. This reading needs no fly number and is read first.
+2. **WHICH IS NEARER THE FLY?** Only if reading 1 is PART: the mean |error| of each form's LPLC2 share against the fly's, over S3B's sizes. **DIV NEARER** or **SUB NEARER** if one is lower by at least 0.2 mV; else **NEITHER IS NEARER**.
+3. **Reported beside them (no reading):** each form's control peak against the fly's control series; BASE's share; NONE's (no inhibition).
+
+**EXPECTATIONS.**
+- Reading 1: PART about 65 % (L's range over pop-on sizes is wide, and DIV takes most off the top).
+- Reading 2, given PART: SUB NEARER about 40 %, DIV NEARER about 35 %, NEITHER about 25 %.
+- The model's control peaks within 1 mV of the fly's at every size: about 25 % (Ache's pop-on fit was to its own model, not this population).
+
+**What it would not say.** That PVLP011 is the inhibition (a fit of one figure cannot); anything of LC17's drive; anything of the left side. DIV NEARER would say a divisive form at LPLC2's output fits the pop-on series better than a smaller weight does; SUB NEARER that the pop-on series, too, asks for no divisive inhibition. Nothing in the default model changes.
+
+**The code, after this is committed and the figure is read:** a pop-on stimulus for the per-cell population (`lplc2Population.popOnRun`) and the three forms' peaks and shares (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on [--write | --read]` writes `brain/lplc2PopulationGfPopOn.json` once, committed unread, then read once.
