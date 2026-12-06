@@ -1,12 +1,14 @@
 // WebGLEngine/tools/ship/peerJobsCmd.mjs -- the command for tools/ship/peerJobs.mjs and tools/ship/peerJobsQueue.mjs (export-free on purpose). SweK PEER JOBS: a git branch as the queue for long runs.
 //   node tools/ship/peerJobsCmd.mjs init   --url <git url of the repo that holds the queue branch> [--dir <this peer's queue checkout>]
-//   node tools/ship/peerJobsCmd.mjs submit --id <job-id> --rounds 69,70 [--gpu any|required|forbidden] [--min-cores N] [--peers a,b] [--cpu-match Intel] [--priority N] [--after id,id] [--expires ISO] [--workers N] [--no-zip] [--commit <sha>] [--note "..."] | --selftest | --study <name>   (a study is one entry of tools/ship/studyJobs.mjs: node tools/ship/studyRunner.mjs --list)
+//   node tools/ship/peerJobsCmd.mjs submit --id <job-id> --rounds 69,70 [--gpu any|required|forbidden] [--adapter intel/gen-9] [--min-cores N] [--peers a,b] [--cpu-match Intel] [--priority N] [--after id,id] [--expires ISO] [--workers N] [--no-zip] [--commit <sha>] [--note "..."] | --selftest | --study <name>   (a study is one entry of tools/ship/studyJobs.mjs: node tools/ship/studyRunner.mjs --list)
 //   node tools/ship/peerJobsCmd.mjs plan --file tools/ship/rigOrder.json [--dry-run] [--commit <sha>] [--replace-unverified: re-sign, from the plan, jobs this key cannot verify]     submit a whole ORDERED plan: one job per round, priority = the order (peers take the highest priority first, free peers take different rounds at once)
 //   node tools/ship/peerJobsCmd.mjs status                  every job with what this peer would do with it, WHAT IS RUNNING AND ON WHICH PEER (claims and every peer's presence), the attempts, the results
 //   node tools/ship/peerJobsCmd.mjs cancel --id <job-id>    ask the peers to stop wanting it
 //   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
 // An engine that was installed from a zip is not a git checkout: such a peer gives --engine-dir (and --engine-url to have it cloned there) so a job can run in a worktree of its commit.
 // Shared: [--dir ~/.swek/peerjobs/queue] [--key-file ~/.swek/peerjobs.key] (or SWEK_PEERJOBS_KEY). The key is the secret every peer holds; a job whose signature does not verify under it is listed and never run.
+// A job with --adapter <vendor/architecture> runs only on a peer whose GPU PROBE (tools/ship/gpuProbe.mjs: one compute dispatch, read back and checked, in its own process) found that class, not a
+// software one, within the last 15 minutes; the probe runs when the watch starts, when it is stale, and again just before such a job is claimed.
 // A peer is a GPU box when --gpu is given, SWEK_PEER_GPU=1 is set, or `nvidia-smi -L` lists a card; --no-gpu says it is not. A job runs in a clean checkout (git worktree) of the commit it names, and its result files (rig-out/) go back to results/<id>/ on the queue branch.
 "use strict";
 import fs from "node:fs";
@@ -28,7 +30,21 @@ const engine = () => {
     const r = io.git(["rev-parse", "--show-toplevel"], { cwd: path.dirname(fileURLToPath(import.meta.url)) }); return r.status === 0 ? r.stdout.trim() : "";
 };
 const gpuHere = () => { if (has("--no-gpu")) return false; if (has("--gpu") || process.env.SWEK_PEER_GPU === "1") return true; const r = spawnSync("nvidia-smi", ["-L"], { encoding: "utf8" }); return r.status === 0 && /GPU \d/.test(r.stdout || ""); };
-const caps = () => ({ name: val("--name", os.hostname().replace(/[^\w.-]/g, "-").slice(0, 40)), host: os.hostname(), cores: os.cpus().length, cpu: (os.cpus()[0] || {}).model || "", gpu: gpuHere() });
+// 2026-12-05: the GPU probe (tools/ship/gpuProbe.mjs) in its own process, with a time limit, so a driver crash is a failed probe and not a dead peer. --no-gpu skips it (a failed probe).
+const PROBE_MS = 120000;
+function probeGpu() {
+    const at = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    if (has("--no-gpu")) return { ok: false, key: null, software: false, reason: "--no-gpu", at: at() };
+    const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), "gpuProbe.mjs")], { encoding: "utf8", timeout: PROBE_MS });
+    const line = String(r.stdout || "").trim().split("\n").filter((l) => l.startsWith("{")).pop();
+    let v = null; try { v = line ? JSON.parse(line) : null; } catch (e) { v = null; }
+    if (v && typeof v.ok === "boolean") return { ok: v.ok, key: v.key || null, software: v.software === true, reason: v.reason || "", at: v.at || at() };
+    return { ok: false, key: null, software: false, reason: r.error ? String(r.error.code || r.error.message) : `the probe exited ${r.status === null ? "on signal " + r.signal : r.status} with no verdict`, at: at() };
+}
+let probe = null;
+const reprobe = () => { probe = probeGpu(); say(`[peerjobs] GPU probe: ${probe.ok ? (probe.software ? "software adapter " : "") + probe.key : "FAILED (" + probe.reason + ")"}`); return probe; };
+const probeStale = (now) => !probe || !(now - Date.parse(probe.at) <= P.PROBE_FRESH_S * 1000);
+const caps = () => ({ name: val("--name", os.hostname().replace(/[^\w.-]/g, "-").slice(0, 40)), host: os.hostname(), cores: os.cpus().length, cpu: (os.cpus()[0] || {}).model || "", gpu: gpuHere(), ...(probe ? { probe } : {}) });
 const say = (s) => console.log(s);
 const table = (st, c, now, busy) => st.jobs.map((j) => {
     if (!j.spec || j.errors.length) return { file: j.file, ok: false, line: `${j.file}: NOT RUN (${j.errors[0]})` };
@@ -103,7 +119,7 @@ if (cmd === "init") {
 } else if (cmd === "submit") {
     const k = key(); if (!k) { console.error(`no signing key: put one in ${keyFile} or SWEK_PEERJOBS_KEY`); process.exit(2); }
     const c = caps(), head = io.git(["rev-parse", "HEAD"], { cwd: engine() }).stdout.trim();
-    const spec = { version: P.VERSION, id: val("--id", ""), kind: has("--selftest") ? "selftest" : val("--study") ? "study" : "rounds", target: { gpu: val("--gpu", "any"), ...(val("--min-cores") ? { minCores: Number(val("--min-cores")) } : {}), ...(val("--peers") ? { peers: val("--peers").split(",") } : {}), ...(val("--cpu-match") ? { cpuMatch: val("--cpu-match") } : {}) }, created: new Date().toISOString().replace(/\.\d+Z$/, "Z"), commit: val("--commit", head), by: c.name };
+    const spec = { version: P.VERSION, id: val("--id", ""), kind: has("--selftest") ? "selftest" : val("--study") ? "study" : "rounds", target: { gpu: val("--gpu", "any"), ...(val("--min-cores") ? { minCores: Number(val("--min-cores")) } : {}), ...(val("--peers") ? { peers: val("--peers").split(",") } : {}), ...(val("--cpu-match") ? { cpuMatch: val("--cpu-match") } : {}), ...(val("--adapter") ? { adapter: val("--adapter") } : {}) }, created: new Date().toISOString().replace(/\.\d+Z$/, "Z"), commit: val("--commit", head), by: c.name };
     if (spec.kind === "rounds") spec.rounds = val("--rounds", "").split(",").filter(Boolean);
     if (spec.kind === "study") spec.study = val("--study");
     if (val("--priority")) spec.priority = Number(val("--priority")); if (val("--after")) spec.after = val("--after").split(","); if (val("--expires")) spec.expires = val("--expires"); if (val("--workers")) spec.workers = Number(val("--workers")); if (has("--no-zip")) spec.zip = false; if (val("--note")) spec.note = val("--note");
@@ -124,7 +140,7 @@ if (cmd === "init") {
         say(`  ${sp.id}: not submitted: ${r.why}`); if (!/exists/.test(r.why)) process.exitCode = 1;
     }
 } else if (cmd === "status") {
-    Q.sync(io, q); const st = Q.read(io, q), c = caps(), now = Date.now();
+    reprobe(); Q.sync(io, q); const st = Q.read(io, q), c = caps(), now = Date.now();
     say(`this peer: ${c.name}, ${c.cores} cores, ${c.cpu}, GPU ${c.gpu ? "yes" : "no"}`);
     for (const t of table(st, c, now, false)) say("  " + t.line);
     for (const l of P.whoLines(st, now)) say("  " + l);
@@ -133,13 +149,20 @@ if (cmd === "init") {
 } else if (cmd === "cancel") {
     const id = val("--id", ""); const r = Q.cancel(io, q, id, caps().name, Date.now()); say(r.ok ? `cancel requested for ${id}` : `NOT cancelled: ${r.why}`); process.exitCode = r.ok ? 0 : 1;
 } else if (cmd === "watch") {
-    const c = caps(), interval = Number(val("--interval", 120)) * 1000; say(`[peerjobs] watching ${dir} as ${c.name} (${c.cores} cores, GPU ${c.gpu ? "yes" : "no"})${has("--dry-run") ? " (DRY RUN)" : ""}`);
+    reprobe(); let c = caps(); const interval = Number(val("--interval", 120)) * 1000; say(`[peerjobs] watching ${dir} as ${c.name} (${c.cores} cores, GPU ${c.gpu ? "yes" : "no"})${has("--dry-run") ? " (DRY RUN)" : ""}`);
     for (;;) {
+        if (probeStale(Date.now())) { reprobe(); c = caps(); }
         Q.sync(io, q); const st = Q.read(io, q), now = Date.now(), rows = table(st, c, now, false);
         for (const t of rows) say("  " + t.line);
         try { Q.presence(io, q, c, null, Date.now()); } catch (e) { say("[peerjobs] presence not pushed: " + e.message); }
         const next = P.pick(rows.filter((t) => t.ok));
         if (next && has("--dry-run")) { say(`[peerjobs] would run ${next.job.id}`); break; }
+        if (next && next.job.target.adapter) {
+            // 2026-12-05: a job that names a GPU class is claimed only on a probe taken NOW -- a driver or browser update since the last one is caught here, not mid-run
+            reprobe(); c = caps();
+            const d = P.decide(next.job, c, { claims: st.claims, done: st.done, cancels: st.cancels, attempts: st.attempts, busy: false, now: Date.now() });
+            if (d.action !== "run") { say(`[peerjobs] not claiming ${next.job.id}: ${d.reason}`); if (has("--once")) break; await sleep(interval); continue; }
+        }
         if (next) {
             const cl = Q.claim(io, q, next.job, c, Date.now());
             if (!cl.won) { say(`[peerjobs] did not get ${next.job.id}: ${cl.why}`); if (has("--once")) break; continue; }

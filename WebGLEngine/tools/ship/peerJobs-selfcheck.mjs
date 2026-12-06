@@ -321,5 +321,50 @@ sec("11. 2026-11-30: A RESULT CARRIES ITS DATA, A FAILED RESULT KEEPS ITS STATE,
     ok("!! the command: plan --replace-unverified calls Q.replace with the PLAN's spec (from planJobs), only after submit says the id exists, and reads no job file to build it",
         /if \(\/exists\/\.test\(r\.why\) && has\("--replace-unverified"\)\) \{ const rp = Q\.replace\(io, q, sp, k, Date\.now\(\)\)/.test(ccode) && /for \(const sp of specs\)/.test(ccode) && !/readFileSync\([^)]*jobs/.test(ccode));
 }
+sec("12. 2026-12-05: A GPU CLASS, PROVEN BY A PROBE AT CLAIM TIME (Keith: \"Would we need the peer to report having a gpu before accepting a rig job that requires a gpu?\")");
+{
+    // SABOTAGED, each restored byte-identical (against this gate, peerJobsBridge-selfcheck and studyJobs-selfcheck): Q1 matches ignoring the class, Q3 a software adapter allowed, Q4 the class
+    //   suffix without its slash, Q5 decide passing no time, Q6 the class pattern in any case, Q7 the key not lower-cased, Q8 presence dropping the probe, Q9 status hiding it, Q10 the probe
+    //   taking wrong numbers, Q11 SwiftShader not software, Q12 no probe before the claim, Q13 a claim despite the fresh no, Q14 the probe with no time limit, Q15 submit dropping --adapter,
+    //   Q16 the bridge not checking the class, Q17 --no-gpu not skipping the probe, Q27 a probe from the future -> 1 red each; Q2 a probe fresh for 9000 s -> 2 red.
+    const G = await import("./gpuProbe.mjs"), at = (dt) => new Date(NOW - dt * 1000).toISOString().replace(/\.\d+Z$/, "Z");
+    const pr = (o = {}) => ({ ok: true, key: "win32/intel/gen-9", software: false, at: at(60), ...o }), box = { name: "intel-box", cores: 8, cpu: "Intel(R) Core(TM) i7", gpu: false };
+    ok("!! target.adapter is a class, vendor/architecture in lower case: intel/gen-9 and nvidia/pascal are taken; a capital, no slash, two slashes, a space, an empty string or a number is refused, by its own message",
+        errs(job({ target: { gpu: "any", adapter: "intel/gen-9" } })).length === 0 && errs(job({ target: { gpu: "forbidden", adapter: "nvidia/pascal", cpuMatch: "Intel" } })).length === 0 &&
+        ["Intel/gen-9", "intel", "win32/intel/gen-9", "intel/gen 9", "", 5, "intel/"].every((a) => bad(job({ target: { gpu: "any", adapter: a } }), /^target\.adapter must be vendor\/architecture in lower case, like intel\/gen-9$/)));
+    ok("!! adapterKey is the engine's native key, platform/vendor/architecture, lower-cased; null with no vendor",
+        P.adapterKey("win32", { vendor: "Intel", architecture: "Gen-9" }) === "win32/intel/gen-9" && P.adapterKey("win32", { vendor: "nvidia" }) === "win32/nvidia/" && P.adapterKey("win32", {}) === null && P.adapterKey("win32", null) === null);
+    const am = (p, w = "intel/gen-9", now = NOW) => P.adapterMatches(p, w, now);
+    ok("!! a peer matches a class only with a probe that ran ok, on a hardware adapter of that class, taken within 900 s and not in the future; each refusal says which",
+        am(pr()).ok && am(pr({ at: at(900) })).ok && !am(pr({ at: at(901) })).ok && !am(pr({ at: at(-5) })).ok && !am(pr({ at: "yesterday" })).ok && !am(pr(), "intel/gen-9", NaN).ok &&
+        /has not probed/.test(am(null).why) && /probe failed: dxcompiler/.test(am(pr({ ok: false, reason: "dxcompiler error 87" })).why) && /software one/.test(am(pr({ software: true })).why) &&
+        /not from the last 900 s/.test(am(pr({ at: at(901) })).why) && /this peer's is win32\/nvidia\/pascal/.test(am(pr({ key: "win32/nvidia/pascal" })).why) &&
+        !am(pr(), "el/gen-9").ok && am(pr({ key: "Windows/intel/gen-9" })).ok && P.PROBE_FRESH_S === 900);
+    const withP = { ...box, probe: pr() }, T = { gpu: "any", adapter: "intel/gen-9" };
+    ok("!! matches reads the class against the probe at the time it is handed, and decide hands it its own `now`: the same peer is a run at NOW and a skip 20 min later; no class asked, no probe needed; the gpu flag stays nvidia-smi's (an Intel box asked for forbidden + intel/gen-9 runs)",
+        P.matches(withP, T, NOW).ok && !P.matches(withP, T, NOW + 1200e3).ok && !P.matches(box, T, NOW).ok && P.matches(box, { gpu: "any" }, NOW).ok && P.matches(withP, { gpu: "forbidden", adapter: "intel/gen-9", cpuMatch: "Intel" }, NOW).ok &&
+        P.decide(job({ target: T }), withP, { now: NOW }).action === "run" && P.decide(job({ target: T }), withP, { now: NOW + 1200e3 }).action === "skip" && /not from the last 900 s/.test(P.decide(job({ target: T }), withP, { now: NOW + 1200e3 }).reason));
+    const rp = P.makePresence(withP, null, NOW), who = (p) => P.whoLines({ peers: { b: P.makePresence({ ...box, name: "b", probe: p }, null, NOW) } }, NOW)[0];
+    ok("!! presence carries the last probe (ok, key, software, at), and status says each peer's class, a software adapter or a failed probe; a peer that never probed shows nothing new",
+        J(rp.probe) === J({ ok: true, key: "win32/intel/gen-9", software: false, at: at(60) }) && !("probe" in P.makePresence(box, null, NOW)) &&
+        who(pr()) === "peer b: 8 cores, probed win32/intel/gen-9, idle" && who(pr({ software: true, key: "linux/google/swiftshader" })) === "peer b: 8 cores, software adapter linux/google/swiftshader, idle" && who(pr({ ok: false })) === "peer b: 8 cores, GPU probe failed, idle");
+    const right = Array.from({ length: G.PROBE_N }, (_, i) => 3 * i + 1), ad = { vendor: "intel", architecture: "gen-9", description: "D3D12 backend" };
+    ok("!! the probe's verdict: ok only when the dispatch read back every one of its 64 numbers right and the adapter has a vendor; a wrong number, a short read, a failed run or no vendor is a failure with a reason; SwiftShader, llvmpipe and WARP are software",
+        J(G.probeVerdict({ ok: true, values: right, adapter: ad }, "win32")) === J({ ok: true, key: "win32/intel/gen-9", adapter: ad, software: false, reason: "" }) &&
+        !G.probeVerdict({ ok: true, values: right.map((v, i) => (i === 63 ? 0 : v)), adapter: ad }, "win32").ok && /wrong numbers \(63 values/.test(G.probeVerdict({ ok: true, values: right.slice(1), adapter: ad }, "win32").reason) &&
+        /dxc died/.test(G.probeVerdict({ ok: false, reason: "dxc died", adapter: ad }, "win32").reason) && /no vendor/.test(G.probeVerdict({ ok: true, values: right, adapter: {} }, "win32").reason) &&
+        ["SwiftShader driver", "llvmpipe (LLVM 15)", "Microsoft Basic Render Driver"].every((d) => G.probeVerdict({ ok: true, values: right, adapter: { vendor: "x", architecture: "y", description: d } }, "linux").software) && !G.probeVerdict({ ok: true, values: right, adapter: ad }, "win32").software);
+    const t0 = Date.now(), run = spawnSync(process.execPath, [(await import("node:url")).fileURLToPath(new URL("./gpuProbe.mjs", import.meta.url))], { encoding: "utf8", timeout: 120000 }), line = String(run.stdout || "").trim().split("\n").pop();
+    let live = null; try { live = JSON.parse(line); } catch (e) { live = null; }
+    ok("  the probe runs here as the peer runs it, in its own process: one JSON line with a verdict, a key or a reason, the time it took and when; exit 0 exactly when ok",
+        !!live && typeof live.ok === "boolean" && (live.ok ? typeof live.key === "string" : live.reason.length > 0) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(live.at) && (run.status === 0) === live.ok,
+        live ? `${live.ok ? live.key + (live.software ? " (software)" : "") : "failed: " + live.reason} in ${live.ms} ms (${Date.now() - t0} ms with the process)` : "no JSON line: " + String(run.stderr || "").slice(0, 200));
+    const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n"), cl = cc.indexOf("const cl = Q.claim(io, q, next.job, c, Date.now());"), rb = cc.indexOf("if (next && next.job.target.adapter) {");
+    ok("!! the command: the probe is a child process with a time limit (a crash is a failed probe); --no-gpu skips it; the watch probes when it starts and when its probe is stale, and probes AGAIN and re-decides just before claiming a job that names a class, claiming nothing when the fresh probe says no; submit takes --adapter",
+        /spawnSync\(process\.execPath, \[path\.join\(path\.dirname\(fileURLToPath\(import\.meta\.url\)\), "gpuProbe\.mjs"\)\], \{ encoding: "utf8", timeout: PROBE_MS \}\)/.test(cc) && /if \(has\("--no-gpu"\)\) return \{ ok: false/.test(cc) &&
+        /reprobe\(\); let c = caps\(\);/.test(cc) && /if \(probeStale\(Date\.now\(\)\)\) \{ reprobe\(\); c = caps\(\); \}/.test(cc) && rb > 0 && cl > rb &&
+        /reprobe\(\); c = caps\(\);\s*const d = P\.decide\(next\.job, c, \{[^}]*now: Date\.now\(\) \}\);\s*if \(d\.action !== "run"\) \{ say\(`\[peerjobs\] not claiming/.test(cc.slice(rb, cl)) &&
+        /\.\.\.\(val\("--adapter"\) \? \{ adapter: val\("--adapter"\) \} : \{\}\)/.test(cc) && /\.\.\.\(probe \? \{ probe \} : \{\}\)/.test(cc));
+}
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

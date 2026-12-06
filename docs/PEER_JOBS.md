@@ -61,8 +61,34 @@ A third job kind, `study`, runs one entry of a closed registry, `WebGLEngine/too
 - **Registered now:** `rock-nav-a-dev-replay` and `rock-nav-c-dev-replay` (`brain/ROCK_NAV_WIP.md`). The first was run by hand in the cloud session: 70 s on 4 cores, IDENTICAL on all 240 rows.
 - **A "fly" study** (a registered round flown for the first time on the rig) is added to the registry in the commit that registers the round.
 - **Limits:**
-  - A study does not resume. A failed run is retried from the start, which is fine for minutes-long studies.
+  - A replay study does not resume. A failed run is retried from the start, which is fine for minutes-long studies.
   - The `plan` command still makes only rounds jobs.
+
+## Fly studies: the denoiser and upscaler rounds' harvests (2026-12-05)
+Keith: "Can we enable the Brain Job Repo Report Runner to handle these reports?" A **fly** entry of `tools/ship/studyJobs.mjs` runs ONE harvest of a registered round on a peer and hands back the files it wrote.
+- **What an entry may be** (`flyProblems`, held by `studyJobs-selfcheck` row 12):
+  - one part;
+  - its command one of `FLY_COMMANDS` (`tools/denoiseStudy.mjs` only);
+  - given `--cache <folder>`;
+  - the files it produces, 1 to 4 `render/*.json`.
+- **The cache** is outside the job's checkout: `SWEK_STUDY_CACHE/<id>`, else `~/.swek/peerjobs/cache/<id>`. A retried job therefore picks up the sequences it already rendered, as `--cache` does by hand.
+- **What comes back:** each produced file as `rig-out/<study>--<file>`, with its size and sha-256 in `rig-out/<study>-report.json`. The verdict is FLOWN only when the harvest exited 0 and every file came back; otherwise INCOMPLETE.
+- **The bytes are committed unread,** as with a zip: they come off the queue branch's `results/<job>/rig-out/` and are committed to the working branch before anyone reads them.
+- **A round with a training and a test harvest is two entries.** The test job is submitted at the commit that holds the committed training file, so the test reads the bytes that were committed unread.
+- **Registered:** none yet. A round adds its entry in the commit that registers it, starting with round 93.
+
+## GPU classes, proven at claim time (2026-12-05)
+Keith: "Would we need the peer to report having a gpu before accepting a rig job that requires a gpu?" Yes. `gpu: required` means only that `nvidia-smi -L` lists a card, so:
+- the Intel box's integrated GPU reads as none;
+- a box can list its card and still fail to run (the 1080's `dxcompiler.dll` error 87).
+
+A target may now name a GPU **class**: `--adapter intel/gen-9`, `--adapter nvidia/pascal`. This is vendor/architecture as the engine's per-adapter tables key it, also in the panel's "GPU class" box.
+- **The probe:** a peer runs `tools/ship/gpuProbe.mjs` in its own process, with a 2-minute limit. It does one compute dispatch on the native adapter (Dawn, as the native gates use) and checks all 64 numbers it reads back. A crash or a timeout is a failed probe, not a dead peer.
+- **When it runs:** when `watch` starts, whenever its last probe is over 15 minutes old, and **again just before claiming a job that names a class**. If that fresh probe says no, the job is not claimed.
+- **What matches:** a probe that ran ok, within 15 minutes, on a hardware adapter of that class. A software adapter (SwiftShader, llvmpipe, WARP) never matches. `--no-gpu` makes the probe fail.
+- **`status` shows** each peer's last probe: `probed win32/intel/gen-9`, `software adapter ...`, or `GPU probe failed`.
+- **`gpu` is unchanged.** An Intel-box job is `--gpu forbidden --cpu-match Intel --adapter intel/gen-9`.
+- **What the probe does not prove:** that a browser on the box reaches the same adapter (a `realGpuRun` job's page). Such a failure fails the job, which is retried up to 3 times, and its log says why.
 
 ## Can the registered runs go through the GPU Brain interface? (measured 2026-11-23)
 **As peers, yes; as GPU compute, no.** A GPU box is already a peer (`--gpu required` targets it, `--gpu forbidden` keeps a job off it), and its CPU cores run the rounds like any other peer's. Sending the flights themselves to the GPU does not pay, for three measured reasons:
