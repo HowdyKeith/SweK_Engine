@@ -103,10 +103,18 @@ WORSE does not hold. I said a mover dead behind would be seen weakly or not at a
 poorly covered, and the best-covering cell averaged 0.93. So coverage does not explain a gap of about 0.10.
 
 **What it says, and what it does not.**
-* Training made the RF and SHIFT flies worse than the reflex they started from in 22 and 13 of 32 draws. Every SIDES fly
-  ended above the reflex.
-* So the 40 per-cell numbers hurt how this recipe trains, whatever their positions. Measured or rotated by one made no
-  difference that could be told.
+* The RF and SHIFT flies ended below the reflex (0.6465) on 22 and 13 of 32 draws. Every SIDES fly ended above it.
+* **CORRECTED 2026-12-06, the same day.** The two bullets as first written said training made these flies worse than the
+  reflex they started from. The training histories, from the same committed records and described after the reading, show
+  otherwise. The mean training return of all three arms starts at about 0.57 to 0.58 at iteration 0. Here it is at iterations
+  0, 25, 75 and 149:
+  * RF: 0.578, 0.643, 0.651, 0.654
+  * SHIFT: 0.581, 0.635, 0.647, 0.653
+  * SIDES: 0.567, 0.699, 0.734, 0.741
+
+  So the RF and SHIFT flies climbed and then stopped at about the reflex. SIDES went on climbing. The fault is that the
+  receptive-field inputs taught this recipe almost nothing beyond the reflex, not that they made it worse. Measured positions
+  or positions rotated by one made no difference that could be told.
 * This round does not say that receptive fields within a side carry nothing. It says this recipe, with these inputs, did worse
   with them than with whole sides.
 * Some possible causes, none tested:

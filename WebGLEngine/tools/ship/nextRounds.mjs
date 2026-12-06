@@ -3552,15 +3552,15 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-training-below-reflex",
-        blocker: "OPEN",
-        what: "From the receptive-fields round (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7): RF and SHIFT trained BELOW the reflex they started from on 22 and 13 of 32 draws, and SIDES on none, though the fields covered all but 4.3% of mover ticks well. So the per-cell inputs hurt the training, whatever their positions.",
+        blocker: "OPEN -- REGISTERED 2026-12-06 (brain/FLY_ESCAPE_RF_INPUTS_WIP.md): GAIN (RF times one scene-computed G), BOTH (each cell its SIDES and its RF number) and WIDE (sigma 60), each against RF and against SIDES, draws 1201-1232; no code yet",
+        what: "From the receptive-fields round (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7, as corrected): RF and SHIFT ended below the reflex on 22 and 13 of 32 draws, and SIDES on none, though the fields covered all but 4.3% of mover ticks well. Their training returns climbed from about 0.58 like SIDES, but stopped at about the reflex (0.654 and 0.653 at the last iteration, against 0.741). So the per-cell inputs taught this recipe almost nothing beyond the reflex, whatever their positions.",
         how: "Register first: round 15's recipe with ONE change at a time, each its own arm against RF on fresh draws: (a) each cell's field number scaled to the range SIDES's inputs take, (b) RF's 40 numbers given beside SIDES's (both views), (c) a wider stated field (sigma 60); the rule and the words fixed before any training.",
         why: "Until the training fault is found, the round cannot say whether receptive fields help; it can only say this recipe did worse with them.",
     },
     {
         id: "fly-escape-rf-positions-after-fix",
         blocker: "OPEN -- waits on fly-escape-rf-training-below-reflex",
-        what: "F2 (measured positions against shifted ones) was CANNOT BE TOLD, but with both arms trained below the reflex it was asked of flies the training had made worse.",
+        what: "F2 (measured positions against shifted ones) was CANNOT BE TOLD, but both arms learned almost nothing beyond the reflex, so it was asked of flies that had learned little from either.",
         how: "Register first, once the training fault is found: F2 again (measured against shifted positions) with the fixed recipe on fresh draws; the read round's draws 1101-1132 are not reused.",
         why: "Whether the measured positions matter is the question the round meant to ask.",
     },
