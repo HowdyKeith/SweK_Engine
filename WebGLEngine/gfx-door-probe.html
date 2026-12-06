@@ -1,9 +1,0 @@
-<!doctype html><title>door</title><body><pre id="o">…</pre><script type="module">
-import * as FD from "/gfx/frontDoor.mjs";
-const r = await FD.open({ canvas: document.createElement("canvas") });
-document.getElementById("o").textContent = JSON.stringify({
-  secure: window.isSecureContext, origin: r.origin.origin, state: r.state, detected: r.detected,
-  ready: r.ready, backend: r.backend, why: r.why,
-  diagnosis: r.diagnosis === null ? null : r.diagnosis }, null, 1);
-window.__door = r;
-</script></body>
