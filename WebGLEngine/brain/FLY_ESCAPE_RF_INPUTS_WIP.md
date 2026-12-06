@@ -103,3 +103,54 @@ Six tests, with no correction across them. That is said beside the verdicts.
 * `node tools/ship/takeFlyEscapeRfInputs.mjs run [--jobs N]` writes `brain/flyEscapeRfInputsRound.jsonl`.
 * That file is committed byte for byte before `... read`.
 * The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-06, from brain/flyEscapeRfInputsRound.jsonl as committed unread at a017e0fb3, sha256 ff140986...)
+**The checks hold.**
+* All 160 trainings ran once and whole, with round 15's recipe and each arm's inputs, on the real circuit.
+* Every record carries G (2.4664715389994343).
+* GAIN draw 1201 came out the same twice.
+* The floors are the plain scene's, and every untrained fly is the reflex.
+
+| arm | n | mean | median | sd | least | most | below the reflex | below 0.72 | mean return at it 0 / 25 / 75 / 149 |
+|---|---|---|---|---|---|---|---|---|---|
+| RF | 32 | 0.6599 | 0.6474 | 0.0191 | 0.6351 | 0.7160 | 15 | 32 | 0.586 / 0.634 / 0.652 / 0.654 |
+| SIDES | 32 | 0.7516 | 0.7519 | 0.0019 | 0.7479 | 0.7546 | 0 | 0 | 0.572 / 0.689 / 0.732 / 0.740 |
+| GAIN | 32 | 0.6708 | 0.6741 | 0.0373 | 0.5435 | 0.7220 | 10 | 30 | 0.539 / 0.534 / 0.600 / 0.634 |
+| BOTH | 32 | 0.7517 | 0.7516 | 0.0025 | 0.7448 | 0.7554 | 0 | 0 | 0.592 / 0.690 / 0.727 / 0.742 |
+| WIDE | 32 | 0.7193 | 0.7322 | 0.0275 | 0.6677 | 0.7517 | 0 | 12 | 0.586 / 0.677 / 0.696 / 0.710 |
+
+| test | above | below | p | word |
+|---|---|---|---|---|
+| R1 GAIN against RF | 19 | 13 | 0.377 | **GAIN CANNOT BE TOLD APART FROM RF** |
+| S1 GAIN against SIDES | 0 | 32 | 4.7e-10 | **GAIN ESCAPES WORSE THAN SIDES** |
+| R2 BOTH against RF | 32 | 0 | 4.7e-10 | **BOTH ESCAPES BETTER THAN RF** |
+| S2 BOTH against SIDES | 17 | 15 | 0.860 | **BOTH CANNOT BE TOLD APART FROM SIDES** |
+| R3 WIDE against RF | 32 | 0 | 4.7e-10 | **WIDE ESCAPES BETTER THAN RF** |
+| S3 WIDE against SIDES | 1 | 31 | 1.5e-8 | **WIDE ESCAPES WORSE THAN SIDES** |
+
+These are six tests at alpha 0.01 each, with no correction across them. The left side's positions rest on a calibration read
+IN PART (Part 49).
+
+**Described.** With sigma 60, WIDE's fields left no mover tick of the audit lives uncovered to 0.5, and the mean largest
+weight was 0.978. RF on these fresh draws repeats the read round's: mean 0.660 against 0.655, below the reflex on 15 of 32
+against 22, and its training return stops at 0.654 again.
+
+**Against the expectations.** Every one came:
+* R1 CANNOT (50).
+* R2 BETTER (75).
+* R3 BETTER (45).
+* S2 CANNOT (65).
+* S1 WORSE (80).
+* S3 WORSE (80).
+
+**What it says.**
+* **The fault was not the size of the numbers.** GAIN multiplied RF's numbers by 2.47, which brought their mean factor to
+  SIDES's. It could not be told from RF. Its training started lower (0.54) and climbed less.
+* **The whole side is what this recipe learns from.** Given its side's number beside its field's, each cell trains a fly as
+  good as SIDES (17 to 15). So the fields did no harm. They just did not carry what the side carries.
+* **Wider fields got part of the way.** At sigma 60 every fly ended above the reflex, at a mean of 0.719. That is 32 of 32
+  above RF but 31 of 32 below SIDES. A field twice as wide covers more of its side, and the fly does better the more of a side
+  each cell sees.
+* So within a side, this recipe in this scene uses how much of the side a cell sees, not where in the side it looks. Positions
+  were not tested here. The follow-up row now asks it of flies that train: BOTH, or a wide field.
+* Of this circuit in this scene. Nothing here is of the animal.
