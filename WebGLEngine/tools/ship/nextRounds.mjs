@@ -3196,7 +3196,7 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-lplc2-variation-removed",
         blocker: "CLOSED",
-        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 108 and 109 (registered first; run once each side, committed unread at 6b013a14b, read once; the right IS Part 80's per-arm populations frame for frame, the left's counted ARE Part 91's). BOTH CARRY IT: with every cell its side's median cell the five-position medians are right 41.13 and left 35.20, a gap of 5.93 against 7.97 with each cell's own shape -- 0.05 short of the PLACEMENT line (5.98). The placement carries about three quarters of the gap; the variation (6.0 on the right, 4.0 on the left) the rest. The left counts 3 to 5 more cells at every position. Was: Part 105 ruled out the median shapes.",
+        what: "CLOSED 2026-12-01: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 108 and 109 (registered first; run once each side, committed unread at 6b013a14b, read once; the right IS Part 80's per-arm populations frame for frame, the left's counted ARE Part 91's). BOTH CARRY IT: with every cell its side's median cell the five-position medians are right 41.13 and left 35.20, a gap of 5.93 against 7.97 with each cell's own shape -- 0.05 short of the PLACEMENT line (5.98). The placement carries about three quarters of the gap; the variation (6.0 on the right, 4.0 on the left) the rest. The left counts 3 to 5 more cells at every position. Was: Part 105 ruled out the median shapes. NOTE 2026-12-06: that attribution to the placement did not hold when tested (Parts 112 and 113, fly-lplc2-placement-exchanged): the cells carry the difference; the reading and numbers stand.",
         how: "Done as registered (Part 108).",
         why: "It put most of the sides' difference in the placement; the placement exchanged, or a check of the two placements, would say what in it.",
     },
@@ -3206,6 +3206,13 @@ export const NEXT_ROUNDS = [
         what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 110 and 111 (a reported check, registered first; no loom run; run once, committed unread at 8e390c8a8, read once; the counted ARE Parts 86 and 91's). ALIKE IN DENSITY; ALIKE ABOUT THE LOOM; ALIKE IN COLUMN SPACING: at all five positions the left's nearest-neighbour spacing is 1.03 to 1.07 of the right's (slightly sparser, not denser), the distances from the loom differ by D 0.04 to 0.07, and the degrees a column by 1 to 2 %. The mirrored placements pair at a median 5.58 degrees (largest 14.87); 5 left cells are left over, four within reach of Ache's position. Part 109's placement share, if it is the placement, is in the fine arrangement; Part 111 also found its attribution assumed the median shapes do not matter without the variation, which nothing has tested.",
         how: "Done as registered (Part 110).",
         why: "It found no gross difference between the placements, so the exchange (round 2) is the only test of Part 109's placement share, and the median cells crossed are needed to test its attribution.",
+    },
+    {
+        id: "fly-lplc2-placement-exchanged",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 112 and 113 (registered first; four runs, committed unread together at 7b0616a7b, read once; every counted number IS Parts 86, 91 and 108's). (I) IT DOES NOT: each side's cells, own shapes kept, at the other side's placement (paired by Part 110's mirrored Hungarian pairing) moved AWAY from the other side -- the right's cells 47.15 -> 50.84 at the left's placement, the left's 39.18 -> 36.87 at the right's. At both placements and at every position the right's cells sit 10 to 12 degrees above the left's. (II) BOTH CARRY IT: with every cell a median cell, the placement's effect is 2.07 and the median shape's 3.86 of the gap' 5.93. Part 109's attribution of three quarters to the placement does not hold: the difference is in the cells -- with the variation present, in their individual shapes about the medians (Part 105).",
+        how: "Done as registered (Part 112).",
+        why: "It put the sides' difference in the cells, not the placement, and corrected Part 109's interpretation; a check of the two sides' per-cell geometry, and the left reconstruction check, are the next questions.",
     },
     {
         id: "fly-lplc2-subunit-model",

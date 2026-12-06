@@ -4321,6 +4321,8 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
 
 ## Part 109. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2), RESULT OF PART 108 (2026-12-01; `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each run once, committed unread at `6b013a14b`, then read ONCE together): **BOTH CARRY IT** -- the placement carries about three quarters of the gap (5.93 of 7.97), 0.05 short of the PLACEMENT line
 
+**NOTE ADDED 2026-12-06 (Part 113):** the reading and every number below stand. Its interpretation, that the placement carries about three quarters of the gap, does not: Part 112 tested it. The cells carry the difference; the median-cell gap is about two thirds median shape (3.86) and one third placement (2.07). See Parts 111 and 113.
+
 **Before the runs:**
 - The code was sabotaged: M1 to M17, every one red by name. Part 103's N14 was re-anchored and is red.
 - Both sides ran detached, about ten minutes, and were committed unread together.
@@ -4573,3 +4575,96 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 **The code, after this commit.** In `tools/ship/takeLplc2Population.mjs`, each run is written once and both sides are read once, together:
 - `--gf --per-cell --exchange [--side L] [--write | --read]` writes `brain/lplc2PopulationExchangeAtRight.json` (A) and `...ExchangeAtLeft.json` ((B), with (B') in it).
 - `--gf --per-cell --crossed-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationCrossedMediansRight.json` (C) and `...Left.json` (D).
+
+## Part 113. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3), RESULT OF PART 112 (2026-12-06; `brain/lplc2PopulationExchangeAtRight.json`, `...ExchangeAtLeft.json`, `...CrossedMediansRight.json` and `...CrossedMediansLeft.json`, each run once, committed unread together at `7b0616a7b`, then read ONCE): (I) **IT DOES NOT** -- the placement does not carry the difference; the cells do. (II) **BOTH CARRY IT**, the median shape the larger share (3.86 of 5.93)
+
+**Before the runs:**
+- The code was sabotaged: Q1 to Q36, every one red by name.
+  - On the first pass Q25 and Q30 read 0 red: the read rows did not pin where the sides' own medians come from. Both rows now pin them, and the mutants on those rows were run again: red.
+  - The new blocks made eight earlier anchors ambiguous (Part 103's N6, N7, N14; Part 108's M8, M9, M15; Part 110's P27, P30). They were re-anchored and are red again.
+- The gate checks the mirror pixel for pixel: a cell's mirrored sub-fields and inhibitory territories ARE the mirror image of the original's.
+- The four runs went detached in parallel, about 35 minutes, and were committed unread together.
+
+**THE LIKE-FOR-LIKE CHECKS: PASSED.** (A)'s and (B)'s counted are Parts 86 and 91's at every position; (C)'s and (D)'s are Part 108's.
+
+**THE POPULATIONS' OWN THETA\* (fractions 0, 0.25, 0.5, 0.75, 1 of the way to Ache's position):**
+
+| placement | cells | 0 | 0.25 | 0.5 | 0.75 | 1 | median |
+|---|---|---|---|---|---|---|---|
+| right | the right's own (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right | **the left's (A)** | 43.11 | 36.87 | 36.87 | 43.47 | 36.53 | **36.87** |
+| left | the left's own (Part 91) | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left | **the right's (B)** | 51.05 | 51.05 | 48.67 | 50.84 | 40.46 | **50.84** |
+| right | the right's median cell (Part 108) | 41.13 | 41.26 | 41.40 | 39.19 | 39.07 | **41.13** |
+| right | **the left's median cell (C)** | 36.87 | 37.04 | 37.04 | 37.13 | 37.07 | **37.04** |
+| left | the left's median cell (Part 108) | 36.87 | 35.20 | 32.73 | 32.77 | 37.19 | **35.20** |
+| left | **the right's median cell (D)** | 38.94 | 38.83 | 36.34 | 36.43 | 38.94 | **38.83** |
+
+- **Counted:** (A) and (C) 87, 86, 85, 84, 83; (B) and (D) 92, 89, 88, 87, 86.
+- **(B)'s filled slots counted:** 5, 5, 4, 4, 4.
+- **(B'), reported, the 5 unpaired slots empty:** counted 87, 84, 84, 83, 82. Its theta\* are (B)'s at every position (51.05, 51.05, 48.67, 50.84, 40.46): the five slots changed no peak frame.
+- **Coupled theta\*** (Ache's linear LC4), reported:
+  - (A) 41.71, 35.70, 37.64, 41.89, 39.19;
+  - (B) 47.52, 47.52, 47.37, 41.11, 38.82;
+  - (C) 35.76, 37.78, 37.78, 35.76, 35.76;
+  - (D) 37.47, 37.51, 39.37, 37.45, 39.67.
+
+**(I)'S READING (fixed first): IT DOES NOT.**
+- The right's cells at the left's placement: 50.84, **up 3.70** from their own 47.15, away from the left.
+- The left's cells at the right's placement: 36.87, **down 2.30** from their own 39.18, away from the right.
+- Both moved away from the other side, so neither reached the quarter line (1.99 toward).
+
+**(II)'S READING (fixed first): BOTH CARRY IT.**
+- theta(R, R) 41.13, theta(L, L) 35.20, theta(R, L) 37.04, theta(L, R) 38.83; the gap' 5.93.
+- **The placement's effect 2.07; the shape's 3.86; the interaction 0.45.**
+- 2.07 is above the shape line (1.48) and under the placement line (4.45).
+
+**Computed after the read, from the printed values (not registered as reported):**
+- **The cells, at the same placement:** the right's cells sit above the left's at every position.
+  - At the right's placement: by 10.23, 11.57, 7.71, 1.22, 10.62 (medians 47.15 against 36.87, 10.28).
+  - At the left's placement: by 8.09, 14.47, 9.49, 9.78, 1.97 (medians 50.84 against 39.18, 11.66).
+- **The median cells, at the same placement:** the right's above the left's at every position: by 4.26, 4.22, 4.36, 2.06, 2.00 at the right's placement; by 2.07, 3.63, 3.61, 3.66, 1.75 at the left's.
+- **The placement, with the same cells, has no consistent sign:**
+  - the right's own cells, right placement minus left: 2.29, -2.61, -4.09, -6.15, 6.69;
+  - the left's own cells: 0.15, 0.29, -2.31, 2.41, -1.96;
+  - the right's median cell: 2.19, 2.43, 5.06, 2.76, 0.13;
+  - the left's median cell: 0.00, 1.84, 4.31, 4.36, -0.12.
+- **The same two-by-two with each cell's own shape:**
+  - the cells' effect 10.97 and the placement's -3.00 (they sum to 7.97);
+  - the interaction -1.38.
+- **The variation's lift depends on where the cells sit:**
+  - the right's cells over the right's median cell: 6.02 at the right's placement, 12.01 at the left's;
+  - the left's cells over the left's median cell: 3.98 at the left's placement, -0.17 at the right's.
+
+**Against the expectations (written first):**
+- **(I):** "IT DOES NOT", about 40 %: YES. "THE PLACEMENT CARRIES", about 20 %: NO, and the placement moved both sides the wrong way.
+- **(II):** "BOTH", about 40 %: YES, with the shape the larger share. The reason given (the left's median cell is smaller and less lopsided) fits the shape's 3.86.
+
+**What it says.**
+- **The difference between the sides is in the cells, not in where they sit.**
+  - Wherever they are placed, the right's cells give a theta\* 10 to 12 degrees above the left's: at every position, at both placements.
+  - Exchanging the placements moves each side about 2 to 4 degrees, and away from the other.
+  - That is the scale of Part 101's position-to-position spread, and its sign changes from position to position.
+- **Part 109's interpretation does not hold.**
+  - Its numbers and reading stand: BOTH, the median-cell gap 5.93.
+  - But "the placement carries about three quarters of the gap" was an attribution, never tested. Part 111 found the assumption behind it, and this round tests it.
+  - In the median cells, the placement carries about a third of the gap (2.07 of 5.93) and the median shape two thirds (3.86).
+  - With each cell's own shape, the placement's effect reverses sign (-3.00), and the cells carry more than the whole gap (10.97).
+- **Which part of the cells.**
+  - Part 105 exchanged the median shapes with each cell's deviation kept, and the sides hardly moved: right 46.16, left 38.71.
+  - Here the whole cells, exchanged, carry everything.
+  - So with the variation present, the sides' difference rides on the cells' individual shapes about their medians, not the medians. The median shape matters only where the variation is removed (here, 3.86).
+- **The variation's effect is not a constant lift.** The same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's. Which cells sit nearest the loom matters, not only how varied they are.
+
+**What it would not say.**
+- Which arm or which measure of the cells (offset, radius, lopsidedness) carries it.
+- Whether the left cells' shapes are the fly's or the reconstruction's. The left's measured sub-fields come from its synapses; fewer or less complete synapses would give different shapes.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**What it leaves (candidates, not registered):**
+- **A reported check of the two sides' per-cell geometry** (no loom, minutes):
+  - per arm, the spread of the cells' offsets and radii;
+  - their lopsidedness;
+  - how many cells take a layer from the median for want of synapses (Part 70's rule), on each side.
+- **`fly-left-reconstruction-check`** (the handoff's round 5) is now the pointed question: is the left cells' different shape the reconstruction?
+- **The deviations exchanged arm by arm**, or offsets apart from radii, if the check above points at one.
