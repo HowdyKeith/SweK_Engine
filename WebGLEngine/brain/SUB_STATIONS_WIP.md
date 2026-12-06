@@ -1237,3 +1237,27 @@ Keith, 2026-12-05: "all the suggested next rounds" -- the stations one was "the 
 **Against the expectation (written first):** NO DIFFERENCE SHOWN about 55: NO. COND BEATS BLOW about 25: **YES**, and for the reason given ("a learned blow that fires too often holds boats up, as HOLD-C did"), more so than HOLD-C. BLOW BEATS COND about 20: NO.
 
 **What it does not say.** It does not say a learned blow cannot help: one ES run, one seed, ten features, at the mission's price. A price that charged lost boats less, or a feature that says how long the boat has been blowing, might let it learn to stop. Of this learner in this scene.
+
+## 56. ROUND 26, REGISTRATION: THE LEARNED BLOW TOLD HOW LONG IT HAS BEEN BLOWING (2026-12-06; backlog `stations-learner-blow-stop`; committed before its code and before any of its runs)
+
+Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three rounds"; this is the first of them.
+
+**THE QUESTION.** Round 25 (section 55) gave the learner a third unit, BLOW, and it held the blow on 0.80 of the ticks: no boat lost on 96 HELD seeds, and 0.83 goals against COND's 2.78. Its blow leaned on `dropped` and `breached`, which once set stay set, with a bias of only -0.44: nothing among its ten features changes while it blows, so nothing could tell it to stop. Given one feature that does, does the learner beat COND on the registered value?
+
+**THE ONE CHANGE, FIXED NOW: an eleventh feature, for the BLOW unit only: HELD, the seconds the blow has been held, / 600.** On each tick HELD is the time (ticks x dt) over which BLOW fired on every tick up to and including the one before; 0 when BLOW did not fire on the tick before. BLOW reads round 25's ten features and HELD (11 weights); SURFACE and DROP are round 18's captain, unchanged, over their ten. theta 31: the first 20 are round 18's captain, 20-30 BLOW's. Built as `learnedCourier.learnedBlowStopCaptain`, wrapping `learnedCourierCaptain` without changing it, and leaving round 25's `learnedBlowCaptain` as it is. Everything else is round 25's:
+- the price, the mission's (2.42 goals per 1,200 s), in the training and the verdict;
+- the ES, ES18's numbers (mu 4, lambda 8, sigma 0.5, 40 generations, sigma halving every 14), from zeros, with **seed 9026**;
+- the choice: the best of the last 4 parents on the SELECTION seeds;
+- frozen to `brain/learnedCourierBlowStop.json` and committed before any HELD seed is flown.
+
+**THE SETS.** TRAIN: 230001 to 230032. SELECTION: 230501 to 230516. HELD: 231001 to 231096. No stations file uses a seed from 230000 to 231999 (grep of brain/*.mjs, the stations tools and this note, 2026-12-06: the only matches are a ModelDB number and digits inside lc10Places' table).
+
+**THE VERDICT (HELD, once):** round 15's `verdict15` at the mission's price, BLOW-STOP against COND on the mission value: BLOW-STOP BEATS COND, COND BEATS BLOW-STOP, or NO DIFFERENCE SHOWN; goals and survival reported the same way.
+
+**Reported, not registered:** round 25's BLOW (its frozen captain) on the same HELD seeds, against BLOW-STOP on value, goals and survival, and round 18's BUDGET and round 19's HOLD-C the same way; the boats kept and how they were lost; the share of ticks BLOW-STOP blew, in runs kept and lost, and the longest single hold in each run; the learned weights, HELD's among them.
+
+**The HELD runs** are flown by `tools/ship/flyLearnedCourierHeld.mjs --round 26`: BLOW-STOP, COND, BLOW, BUDGET and HOLD-C on each HELD seed, to `brain/blowStopHeld.jsonl`, committed unread, then read once.
+
+**EXPECTATION.** A negative weight on HELD is the way to stop, and the ES finds weights by the fitness alone; with 32 TRAIN seeds and few lost boats among them it may not. COND BEATS BLOW-STOP about 50; NO DIFFERENCE SHOWN about 35; BLOW-STOP BEATS COND about 15. BLOW-STOP blows on a smaller share of ticks than round 25's 0.80: about 65. BLOW-STOP's weight on HELD below 0: about 60.
+
+**Cost:** about 2 hours of training on 4 workers, then 480 HELD runs (about 1 hour). It runs after the three fly rounds, which use the same four cores.
