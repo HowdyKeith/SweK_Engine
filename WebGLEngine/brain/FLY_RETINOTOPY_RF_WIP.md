@@ -4758,3 +4758,57 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 - **So this Part's (I) is a statement about the sides as Part 48 calibrated them.** "The cells carry the difference" says the right's cells, as built under R0S, give the higher theta\*. Whether that difference survives a right eye under R0 is not tested. The left, which both calibrations share, is not in question.
 - **A cheap test exists.** Part 100 rebuilt the left under its runner-up calibration and found its layers pointing the wrong way. The same check on the right under R0 would say whether R0 is even a candidate before any loom is run.
 - Nothing above was computed: it is what Part 113's numbers imply for this line, written after both results were read.
+
+## Part 116. THE RIGHT EYE UNDER R0: DO ITS LAYERS POINT AS THE FLY'S? A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, suggested round 2a).
+
+**THE QUESTION.**
+- Part 113 put the right eye's orientation in doubt. Part 48 took R0S + (-20, -20), where the outline chose first. The DRA's own choice is R0 + (-18, -22) (Part 47, in Part 48's convention, the indices as the server gives them), and Part 113's method took it. The DRA barely separates the two (Part 113: 29 columns on against 28).
+- Part 65's geometry is in calibrated degrees, so the right's cells were built through R0S as well as its placement (Part 115's last section).
+- **A landmark neither the DRA nor the outline uses: the layers' directions.** Each LPLC2 arm extends along its layer's preferred direction; layer 1 prefers front-to-back, layer 2 back-to-front, layer 3 up, layer 4 down (Klapoetke et al. 2017, read in Parts 2 and 3). Part 100 used this to set aside the left's runner-up, R5 (the layers a quarter turn off). This round asks the same of R0 on the right.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 115. In particular:
+  - Part 66's right table under R0S: layer 1 east +11.8, layer 2 -7.9, layer 3 north +6.3, layer 4 -5.3 (east is increasing azimuth, which on the right eye is toward the back; north is up). So under R0S the right's layers point as the fly's, all four, signs included.
+  - Part 91's left under R0S points as the fly's, mirrored. Part 100's left R5: layers 1 and 2 up and down, 3 and 4 along azimuth.
+  - Part 47's R0 + (-18, -22); Part 113's numbers for it.
+- **Not seen:** any geometry, centre, cell direction or DRA count computed under R0 in this code.
+
+**THE DATA AND THE COMPUTATION (fixed now).**
+- **R0S, the control:** Part 48's right fit recomputed by `alignSide48` from the committed landmarks and Zhao's map (outside the repository). The tool stops unless it is the recorded R0S + (-20, -20). Then each of the 91 right LPLC2 cells' sub-fields (`vendor/male-cns/lplc2-lop-subfields.json`) by Part 65's `subfieldGeometry`, through Part 65's direction rule (no mirror). **The tool stops unless every cell's layers reproduce Part 66's committed `brain/lplc2PopulationGeometryRun.json` to 1e-9** (offset, RMS, east, north, sites, used). So the code path is Part 65's.
+- **R0:** the same, through R0 + (-18, -22) (the identity on the indices as given, then the shift). Each cell's sub-fields, then Part 65's `modelGeometry` (per layer, the medians over the cells with at least 30 sites in that layer).
+- **Which arm a layer takes:** Part 70's rule (the larger of the median east and north components picks the axis, its sign the side), without `armsFromLayers`' refusal when two layers share an arm.
+- **The fly's arms on the right eye:** layer 1 +x (toward the back), layer 2 -x (the front), layer 3 +y (up), layer 4 -y (down).
+
+**THE READING (fixed now), under R0, on the four median layers:**
+- "THE LAYERS POINT AS THE FLY'S" iff all four layers take the fly's arms;
+- "THE LAYERS ARE TURNED" iff layers 1 and 2 both take y arms and layers 3 and 4 both take x arms (Part 100's R5 was this);
+- "THE LAYERS ARE MIRRORED" iff every layer takes its own axis (1 and 2 on x, 3 and 4 on y) and at least one takes the opposite side;
+- else "THE LAYERS ARE SCATTERED".
+- The same reading of the R0S control is printed beside it (it is known from Part 66: AS THE FLY'S).
+
+**REPORTED (no line), both orientations side by side:**
+- per layer: its median offset, RMS, east and north, and the angle between its median direction (east, north) and the fly's arm;
+- per layer: the share of the cells using that layer whose own offset takes the fly's arm (by the same rule);
+- by Part 48's count, the DRA columns landing on Zhao's DRA, their mean distance, and the share of Zhao's columns covered;
+- the right centre (Part 50's rule: the mean `lop` centroid of the right LPLC2 cells, through the orientation);
+- each right LPLC2 cell's direction (its `lop` centroid) under R0 against R0S: the median and 90th percentile angle, and the share inside the map;
+- the sites outside the map, of all sites.
+
+**WHAT FOLLOWS (fixed now).**
+- **AS THE FLY'S:** the anatomy does not choose between R0 and R0S. R0 stays a candidate. The right's population then runs under R0 (its own round, registered next), and 2b compares the sides under both orientations.
+- **Any other reading:** the anatomy sets R0 aside, as it set aside the left's R5 (Part 100). The right stays on R0S, the only one of the two that puts the layers where the fly's point. Part 115's last section is then answered, and 2b runs on R0S.
+
+**EXPECTATIONS (written first).**
+- **The argument, before any number:** R0 is R0S with the index swap undone, and the swap is a reflection. A reflection reverses the cyclic order of the four arms (back, up, front, down). So if R0S puts them as the fly's, R0 can do so only if an arm sits near a diagonal, where Part 70's rule can tip either way. Part 66's arms are far from the diagonals (11.8 against 0.8, and so on).
+- If Part 3's lattice directions hold for these indices (up (+1, +1), down (-1, -1), back (-1, +1), front (+1, -1)), the swap's mirror line runs up and down. It would keep layers 3 and 4 and exchange 1 and 2: MIRRORED. Part 3's lattice is Part 1's, which may not be these indices, so TURNED keeps a share.
+- **MIRRORED about 60 %, TURNED 20 %, SCATTERED 15 %, AS THE FLY'S 5 %.**
+- The share of cells whose own layer 1 takes the fly's arm: above 80 % under R0S, below 20 % under R0, about 60 %.
+
+**WHAT IT WOULD NOT SAY.**
+- Whether R0S is right: only which of these two puts the layers as the fly's. Orientations other than these two are not tried.
+- The anatomy is a statement about LPLC2 cells in general (Klapoetke's light microscopy), not about male-cns's cells; this round assumes they share it.
+- Anything about the left eye, which both calibrations share.
+
+**The code.** `tools/ship/takeLplc2Population.mjs --calibrated --orientation [--write --eyemap <json> | --read]`, writing `brain/lplc2PopulationRightOrientation.json`. Committed unread, then read once.
