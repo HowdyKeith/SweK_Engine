@@ -20,7 +20,7 @@
 "use strict";
 import crypto from "node:crypto";
 
-export const DIR = "vendor/abyssal-garden";
+export const DIR = ["vendor", "abyssal-garden"].join("/");   // "vendor/abyssal-garden", written joined so the orrery's dependant scan (importPosition's JOINED form) sees this library read the vendored files
 export const HOST_PATH = "garden-host.html";
 /** Upstream's concatenation order (source/build.mjs FILES, without the dev tools). */
 export const FILES = Object.freeze(["quality.js", "math.js", "shaders.js", "world.js", "main.js", "audio.js"]);

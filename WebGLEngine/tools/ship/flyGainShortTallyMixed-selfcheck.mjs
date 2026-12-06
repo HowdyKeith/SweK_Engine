@@ -87,6 +87,7 @@ section(() => {
         ["a tie another flight", good.map((r) => (r.arm === "HOMEP" && r.s === 3 && r.set === 1 ? { ...r, tie: { ...r.tie, before: [0.5, 0.5, 0.5] } } : r))],
         ["a tie on K2", good.map((r) => (r.arm === "HOMEP" && r.s === 3 && r.set === 2 ? { ...r, tie: { own: [], before: [] } } : r))], ["the recheck another", good.map((r) => (r.kind === "recheck" ? { ...r, len: [0, ...r.len.slice(1)] } : r))], ["a record of no kind", [...good, { kind: "x" }]]];
     const R = broke.map(([n, L]) => [n, W.reading(L, ALL, so)]);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", W.checkRecords(good, ALL, so).length === 0 && broke.every(([, L]) => W.checkRecords(L, ALL, so).length > 0), broke.filter(([, L]) => W.checkRecords(L, ALL, so).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 8 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.Q1 === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
     ok("!! another set-off mixed file is refused before anything", W.reading(good, ALL, { ...so, sha256: "0" }).checks.length === 1);
     const L = W.readingLines(R1);

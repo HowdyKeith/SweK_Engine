@@ -81,6 +81,7 @@ section(() => {
         ["a REAL score not round 15's", good.map((r) => (r.arm === "CROSS" && r.s === 520 ? { ...r, REAL: { ...r.REAL, score: r.REAL.score + 1e-9 } } : r))], ["a view missing", good.map((r) => (r.arm === "SIDES" && r.s === 530 ? { ...r, COIN: undefined } : r))],
         ["a BOTH fly missing", good.filter((r) => !(r.arm === "BOTH" && r.s === 501))], ["a record of no kind", [...good, { kind: "draw" }]]];
     const R = broke.map(([n, L]) => [n, W.reading(L, r15)]);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", W.checkRecords(good, r15).length === 0 && broke.every(([, L]) => W.checkRecords(L, r15).length > 0), broke.filter(([, L]) => W.checkRecords(L, r15).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 6 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.W1 === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
     const L = W.readingLines(Ru);
     ok("readingLines prints the checks, the means, W1, W2 and W3 and their words, the switches", L.length === 9 && L.includes("  " + W.WORDS.W1[0]) && L.includes("  " + W.WORDS.W3[0]) && /^described: with the SIDES flies flying, 0\.9000 of strikes/.test(L.at(-1)));

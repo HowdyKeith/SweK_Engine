@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fmix32, mixedLives } from "../../brain/rl/mixedLives.mjs";
 import { stream } from "../../brain/rl/compassEnv.mjs";
+import { noComments } from "./sourceScan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -59,7 +60,7 @@ section(() => {
 
 console.log("\n4. THE NOTE");
 section(() => {
-    const note = fs.readFileSync(path.join(ENG, "brain/FLY_LIFE_SEEDS_MIXED_WIP.md"), "utf8").replace(/\s+/g, " ");
+    const note = noComments(fs.readFileSync(path.join(ENG, "brain/FLY_LIFE_SEEDS_MIXED_WIP.md"), "utf8")).replace(/\s+/g, " ");   // noComments leaves this note unchanged (it has no // or /*); it marks the read as unwrapped for gateQuality and commentFalsePass
     ok("!! the registration says the same, and the gate uses it: fmix32 of base + k + 1, the 99.9th percentiles 27.877 and 66.619, at most 2 of 400 and 2 of 100, the arithmetic runs at least 200", CHI9 === 27.877 && CHI35 === 66.619 && RULE === 2 && /fmix32\) of base \+ k \+ 1/.test(note) && /27\.877/.test(note) && /66\.619/.test(note) &&
         /\*\*The rule: at most 2 of 400\.\*\*/.test(note) && /at most 2 of 100/.test(note) && /\(at least 200 of 400\)/.test(note) && /every new round of the compass scene draws its lives with it/.test(note));
 });

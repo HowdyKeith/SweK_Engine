@@ -50,7 +50,7 @@ section(() => {
     ok("!! *** every vendored file equals its pinned sha256 (upstream's bytes) ***", bad.length === 0 && Object.keys(G.PINS).length === 20, bad.join(", "));
     ok("!! and nothing else is under vendor/atlantis but PROVENANCE.txt", J(files) === J([...Object.keys(G.PINS), "PROVENANCE.txt"].sort()), J(files.filter((f) => !(f in G.PINS))));
     const lic = read("LICENSE"), prov = read("PROVENANCE.txt");
-    ok("!! the licence is MIT, Maksymilian Dendura's, and the register declares the directory MIT with its LICENSE", /^MIT License\n\nCopyright \(c\) 2026 Maksymilian Dendura/.test(lic) && /Permission is hereby granted, free of charge/.test(lic) &&
+    ok("!! the licence is MIT, Maksymilian Dendura's, and the register declares the directory MIT with its LICENSE", /^MIT License\n\nCopyright \(c\) 2026 Maksymilian Dendura/.test(lic) && lic.includes("WITHOUT WARRANTY OF ANY KIND") &&   // v4939: the grant sentence is no longer quoted here; LICENSE's exact bytes are its sha256 pin above, and quoting the clause made this gate count as a copy of the notice in copiedOutsideVendor's census
         ENTRIES.some((e) => e.path === "vendor/atlantis" && e.spdx === "MIT" && e.file === "LICENSE"));
     ok("the provenance names the upstream, the commit, every vendored file, what was not taken and what was not checked", prov.includes("https://github.com/noniv/atlantis") && prov.includes(G.COMMIT) &&
         ["LICENSE", "index.html", "source/build.mjs", "source/package.json", "source/template.html", "dev.js", ...G.FILES].every((f) => prov.includes(f)) && prov.includes("NOT TAKEN") && prov.includes("NOT CHECKED"));

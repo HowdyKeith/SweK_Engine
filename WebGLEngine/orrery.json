@@ -3,6 +3,158 @@
  "source": "WebGLEngine/vendor",
  "bodies": [
   {
+   "name": "abyssal-garden",
+   "arrived": "2026-12-05",
+   "sha": "5c5a9095fb772abc49121280a966ae10b49a35ef",
+   "bytes": 266066,
+   "files": [
+    {
+     "path": "index.html",
+     "bytes": 99514
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1076
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 2311
+    },
+    {
+     "path": "source/build.mjs",
+     "bytes": 2289
+    },
+    {
+     "path": "source/package.json",
+     "bytes": 364
+    },
+    {
+     "path": "source/src/audio.js",
+     "bytes": 5692
+    },
+    {
+     "path": "source/src/dev.js",
+     "bytes": 2257
+    },
+    {
+     "path": "source/src/main.js",
+     "bytes": 46049
+    },
+    {
+     "path": "source/src/math.js",
+     "bytes": 13029
+    },
+    {
+     "path": "source/src/quality.js",
+     "bytes": 1130
+    },
+    {
+     "path": "source/src/shaders.js",
+     "bytes": 43579
+    },
+    {
+     "path": "source/src/world.js",
+     "bytes": 41049
+    },
+    {
+     "path": "source/template.html",
+     "bytes": 7727
+    }
+   ]
+  },
+  {
+   "name": "atlantis",
+   "arrived": "2026-12-05",
+   "sha": "cac0e6bc3d6dab895d4c8d46512e059bdd83b9e1",
+   "bytes": 460515,
+   "files": [
+    {
+     "path": "index.html",
+     "bytes": 95911
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1076
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 2804
+    },
+    {
+     "path": "source/build.mjs",
+     "bytes": 3884
+    },
+    {
+     "path": "source/package.json",
+     "bytes": 350
+    },
+    {
+     "path": "source/src/city.js",
+     "bytes": 39219
+    },
+    {
+     "path": "source/src/collide.js",
+     "bytes": 8737
+    },
+    {
+     "path": "source/src/dev.js",
+     "bytes": 12545
+    },
+    {
+     "path": "source/src/layout.js",
+     "bytes": 15528
+    },
+    {
+     "path": "source/src/main.js",
+     "bytes": 54870
+    },
+    {
+     "path": "source/src/math.js",
+     "bytes": 12576
+    },
+    {
+     "path": "source/src/meshes.js",
+     "bytes": 29993
+    },
+    {
+     "path": "source/src/music.js",
+     "bytes": 9314
+    },
+    {
+     "path": "source/src/plants.js",
+     "bytes": 36115
+    },
+    {
+     "path": "source/src/quality.js",
+     "bytes": 4140
+    },
+    {
+     "path": "source/src/sh_base.js",
+     "bytes": 28803
+    },
+    {
+     "path": "source/src/sh_fx.js",
+     "bytes": 27809
+    },
+    {
+     "path": "source/src/sh_light.js",
+     "bytes": 23151
+    },
+    {
+     "path": "source/src/sh_scene.js",
+     "bytes": 36191
+    },
+    {
+     "path": "source/src/world.js",
+     "bytes": 9254
+    },
+    {
+     "path": "source/template.html",
+     "bytes": 8245
+    }
+   ]
+  },
+  {
    "name": "box3d",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",
@@ -1426,7 +1578,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 10112699,
+   "bytes": 12017202,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1463,6 +1615,10 @@
     {
      "path": "giant-fiber-visual-retinotopy.json",
      "bytes": 68865
+    },
+    {
+     "path": "lc-inhibition.json",
+     "bytes": 1903216
     },
     {
      "path": "lc10-positions.json",
@@ -1538,7 +1694,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 30157
+     "bytes": 31444
     },
     {
      "path": "ring-compass-circuit.json",

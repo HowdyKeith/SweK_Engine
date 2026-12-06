@@ -43,6 +43,7 @@ console.log("flyGainShortTally-selfcheck -- the short-tally round (the correctio
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
     ok("!! the set-off round's results file as committed, its 48 flies, the first 600 lives of each of its sets", so.sha256 === W.SO_SHA256 && W.ARMS.length * W.SEEDS.length === 48 && W.N_LIVES === 600 && J(W.J1) === J(W.SO.J1.slice(0, 600)) && J(W.J2) === J(W.SO.J2.slice(0, 600)));
+    ok("!! SETS is the two sets by number, J1 and J2 themselves (v4939)", W.SETS[1] === W.J1 && W.SETS[2] === W.J2 && Object.keys(W.SETS).join() === "1,2");
     ok("!! g 2 and tau 175 (BEFORE's), the seed 20261206, the tie 3 lives, the recheck 50, the results file, the four ways", W.G === 2 && W.TAU === 175 && W.SEED === 20261206 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainShortTallyRound.jsonl" && J(HOWS) === J(["OWN", "BEFORE", "LEN", "DIR"]));
     ok("!! the words", J(W.WORDS.Q1) === J(["ON THE POORLY HOMED LIVES THE SHORTER TALLY ALONE FINDS HOME BETTER THAN THE FLY'S OWN", "ON THE POORLY HOMED LIVES THE SHORTER TALLY ALONE FINDS HOME WORSE THAN THE FLY'S OWN", "CANNOT BE TOLD"]) &&
         J(W.WORDS.Q2) === J(["ON THE POORLY HOMED LIVES THE CORRECTED DIRECTION ALONE FINDS HOME BETTER THAN THE FLY'S OWN", "ON THE POORLY HOMED LIVES THE CORRECTED DIRECTION ALONE FINDS HOME WORSE THAN THE FLY'S OWN", "CANNOT BE TOLD"]));
@@ -55,6 +56,7 @@ console.log("\n2. THE TALLY (HOMEP draw 1 and H16BYC draw 7)");
 section(() => {
     const tie = W.flyOne("H16BYC", 7, 1, F, [], W.J1.slice(0, 3)), s = so.lines.find((x) => x.kind === "fly" && x.arm === "H16BYC" && x.s === 7 && x.set === 1);
     ok("!! REMADE AS OWN AND AS BEFORE THE TALLY FLIES THE SET-OFF ROUND'S COMMITTED HOMES TO THE BIT (H16BYC draw 7, J1's first 3 lives: its tie)", J(tie.tie.own) === J(s.own.slice(0, 3)) && J(tie.tie.before) === J(s.before.slice(0, 3)));
+    ok("!! lifeOf, called directly on the same fly and life (v4939), is the committed home the tie holds", W.lifeOf(new TurnTally(T.flyOf("HOMEP", 7, N.committedOf("H16BYC", 7, F).weights), "OWN", W.G, W.TAU), W.J1[0]) === s.own[0]);
     const c = N.committedOf("HOMEP", 1, F), at = (how, L) => { const fly = new TurnTally(T.flyOf("HOMEP", 1, c.weights), how, 2, 175), env = new TypedHomeEnv("type"); let o = env.reset(L), pre = null;
         while (env.t <= HOME_AT) { if (env.t === HOME_AT) pre = { ox: fly.ox, oy: fly.oy, hx: fly.hx, hy: fly.hy }; o = env.step(fly.act(o)).obs; if (env.t === HOME_AT + 1) break; }
         return { pre, x: env.x, y: env.y }; };
@@ -100,6 +102,7 @@ section(() => {
         ["a life missing", good.map((r) => (r.arm === "COURSE64" && r.s === 3 && r.set === 1 ? { ...r, dir: r.dir.slice(1) } : r))], ["a tie another flight", good.map((r) => (r.arm === "HOMEP" && r.s === 3 && r.set === 1 ? { ...r, tie: { ...r.tie, before: [0.5, 0.5, 0.5] } } : r))],
         ["a tie on J2", good.map((r) => (r.arm === "HOMEP" && r.s === 3 && r.set === 2 ? { ...r, tie: { own: [], before: [] } } : r))], ["the recheck another", good.map((r) => (r.kind === "recheck" ? { ...r, len: [0, ...r.len.slice(1)] } : r))], ["a record of no kind", [...good, { kind: "x" }]]];
     const R = broke.map(([n, L]) => [n, W.reading(L, ALL, so)]);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", W.checkRecords(good, ALL, so).length === 0 && broke.every(([, L]) => W.checkRecords(L, ALL, so).length > 0), broke.filter(([, L]) => W.checkRecords(L, ALL, so).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 7 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.Q1 === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
     ok("!! another set-off file is refused before anything", W.reading(good, ALL, { ...so, sha256: "0" }).checks.length === 1);
     const L = W.readingLines(R1);

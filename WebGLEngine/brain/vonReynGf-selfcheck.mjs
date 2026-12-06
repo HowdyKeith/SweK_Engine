@@ -2,7 +2,7 @@
 //
 // Run: node brain/vonReynGf-selfcheck.mjs      (about 5 s)
 //
-// THE GATE OF brain/vonReynGf.mjs, the port of vendor/vonreyn2017/GF_loom_model.m. Written and run BEFORE the module was used for anything.
+// THE GATE OF brain/vonReynGf.mjs, the port of GF_loom_model.m (von Reyn's ModelDB file; removed from vendor/ at v4939 for want of a licence grant, see the module's header). Written and run BEFORE the module was used for anything.
 //   1 THE FOUR FUNCTIONS  at their own peaks and a few other points, against values from an INDEPENDENT numpy port written from the .m text (scratchpad vr_ref.py, run with python3 -I), literals below;
 //   2 THE DELAY           neural_delay shifts by round(delay / step) samples, zero fills, keeps the length; a 11.9 ms delay at 0.05 ms is 238 samples;
 //   3 THE STIMULI         sample counts, size range (10 to 90 degrees for a loom, 0 to 90 for constant velocity), size = 2 atan(rv / -t) exactly, 1000 ms of zeros before and a 90 degree hold after, thetaDot = diff / dt;

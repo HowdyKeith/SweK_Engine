@@ -22,6 +22,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as St from "./subCrabReplicateStudy.mjs";
+import * as AP from "../../brain/autopilotSub.mjs";
+import * as SM from "../../physics/mechanics/subModel6dof.mjs";
 import { signP } from "./subNoiseStudy.mjs";
 import * as C from "../../brain/subCurrentNav.mjs";
 
@@ -34,6 +36,7 @@ console.log("subCrabReplicateStudy-selfcheck -- does the told crab arm repeat\n"
 
 console.log("1. THE CONSTANTS");
 {
+    ok("!! pilot is the plain autopilot, unchanged: the same command as autopilotSub.decide for the same state, target and current (v4939)", (() => { const st = SM.createState({ depth: 30, speed: 2.5 }), tg = { depth: 42, heading: 0.4, speed: 2 }, cur = [0.15, -0.05, 0]; return JSON.stringify(St.pilot(st, tg, cur)) === JSON.stringify(AP.decide(st, tg, cur)) && Number.isFinite(St.pilot(st, tg, cur).pitch); })());
     ok("!! the output is brain/subCrabReplicateHeld17.jsonl, the earlier files are brain/subCurrentHeld7.jsonl and brain/subEstCurrentHeld16.jsonl", St.OUT === "brain/subCrabReplicateHeld17.jsonl" && St.HELD7_FILE === "brain/subCurrentHeld7.jsonl" && St.HELD16_FILE === "brain/subEstCurrentHeld16.jsonl");
     ok("!! two arms: any (the floor) and any+crab (the told arm); HELD17 is 120 seeds, 18001 to 18120, frozen; DEV is 1 to 30", same(St.ARMS, ["any", "any+crab"]) && Object.isFrozen(St.ARMS) && T === "any+crab" && F === "any" && St.HELD17.length === 120 && St.HELD17[0] === 18001 && St.HELD17[119] === 18120 && Object.isFrozen(St.HELD17) && St.SETS.held17 === St.HELD17 && St.SETS.dev.length === 30 && St.SETS.dev[0] === 1 && same(Object.keys(St.SETS), ["dev", "held17"]));
     ok("!! the thresholds: gain 8, slack 3; the control seeds are 701 to 703 of HELD7 and 17001 to 17003 of HELD16", same(St.THRESH, { gain: 8, slack: 3 }) && Object.isFrozen(St.THRESH) && same(St.CONTROL_SEEDS, { held7: [701, 702, 703], held16: [17001, 17002, 17003] }));

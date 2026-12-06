@@ -208,18 +208,23 @@
    },
    {
     "path": "brain/SUB_EVADE_SHORT_WIP.md",
-    "title": "The short round (submarine duel): HELD unflown",
-    "why": "DEV is read (4, 6 and 12 all NARROW); the HELD set 135001-135096 is flown once and only on the owner's word: node tools/ship/takeEvadeShort.mjs held --write."
+    "title": "The short round (submarine duel): HELD read",
+    "why": "DEV and HELD are both read (HELD 135001-135096, flown once 2026-12-06): 4, 6 and 12 all NARROW, 0 of 42 effects decided; the note's HELD RESULT says what it does and does not show."
    },
    {
     "path": "brain/SUB_EVADE_PINGAWAY_WIP.md",
-    "title": "Round 10, pingaway (submarine duel): paused",
-    "why": "Registered, not built: its command was removed at v4927 because it had no gate, and is rebuilt with one when the round resumes."
+    "title": "Round 10, pingaway (submarine duel): read",
+    "why": "Built and gated (tools/ship/takeEvadePingaway.mjs), DEV and HELD read (HELD 137001-137096, flown once 2026-12-05); the note's HELD RESULT is the reading."
    },
    {
     "path": "brain/SUB_EVADE_TYPE_WIP.md",
-    "title": "Round 11, type (submarine duel): paused",
-    "why": "Registered, not built: no command exists yet; it is built and gated when the round resumes."
+    "title": "Round 11, type (submarine duel): read",
+    "why": "Built and gated (tools/ship/takeEvadeType.mjs), DEV recorded and HELD read 2026-12-06 from the abroad, short and pingaway records (NO TYPE on both sets); nothing is flown."
+   },
+   {
+    "path": "brain/SUB_EVADE_CONTRAST_WIP.md",
+    "title": "Round 12, contrast (submarine duel): read",
+    "why": "Built and gated (tools/ship/takeEvadeContrast.mjs), DEV and HELD read (HELD 143001-143096, flown once 2026-12-06): UP in 4 of 6 cells; the note's HELD RESULT is the reading."
    }
   ],
   "space-duel.html": [
@@ -398,6 +403,20 @@
   "brain/FLY_TALLY_TRAINED_WIP.md": "the tally-trained round's registration (a fly trained with the corrected tally in the loop) and, once run in the sandbox, its result; nothing for a reader to run",
   "brain/FLY_TALLY_WIDE_WIP.md": "the tally-wide round's registration (the corrected tally past the grid's edge: does a larger g help more?) and, once run in the sandbox, its result; nothing for a reader to run",
   "brain/HANDOFF_SERIES_B_NAV.md": "a hand-off: the submarine-navigation realism rounds (series B), where they stand on 2026-12-01 and the next suggested rounds; nothing for a reader to run",
-  "brain/subShipCoTrain-NOTES.md": "the sub-and-ship co-trainings: what each came back with, notes moved out of the study files; nothing for a reader to run"
+  "brain/subShipCoTrain-NOTES.md": "the sub-and-ship co-trainings: what each came back with, notes moved out of the study files; nothing for a reader to run",
+  "brain/FLY_ESCAPE_LONG_TOLD_WIP.md": "the escape round 16's registration (does a longer training rescue the fly's circuit with memory?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_SIDES_WHY_WIP.md": "the escape round 17's registration (why do sided eyes help?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_GF_NEAR_WIP.md": "the escape round 19's registration (the Giant Fiber model where the decision is near contact) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_SMALL_LONG_WIP.md": "the escape round 20's registration (the smaller step and the longer training together) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_FISH_SMALL_WIP.md": "the escape round 22's registration (the fish's circuit against the fly's, trained surely) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md": "the escape round 23's registration (the real escape circuit trained in the take-off scene) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md": "the receptive-fields escape round's registration (each real cell given its measured receptive field within a side, against sided eyes and shifted positions) and its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_RF_INPUTS_WIP.md": "the receptive-field inputs round's registration (why the receptive-field inputs taught almost nothing: gain, both views, wider fields) and its result; nothing for a reader to run",
+  "brain/FLY_GAIN_SET_OFF_MIXED_WIP.md": "the set-off verdict on mixed lives: its registration and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_GAIN_WAY_OUT_WIP.md": "the way-out round's registration (what the correction on the way out does to the tally at the turn) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_GAIN_SHORT_TALLY_WIP.md": "the short-tally round's registration (the correction on the way out: length or direction?) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md": "the short-tally round on all the mixed lives: its registration and its result; nothing for a reader to run",
+  "brain/FLY_LIFE_SEEDS_MIXED_WIP.md": "the registration of a round's lives drawn from a mixed stream (fly-life-seeds-mixed), which later rounds draw from; nothing for a reader to run",
+  "brain/STEALTH_SERIES_SUMMARY.md": "the stealth series summarised for publication (49 rounds, 2026-11-15 to 2026-12-06): the question, the method, the models, what holds, the withdrawals and the open problems; the rounds themselves are brain/STEALTH_ROUNDS_WIP.md"
  }
 }

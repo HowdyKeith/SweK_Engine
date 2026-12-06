@@ -330,6 +330,6 @@ try {
         ok("!! the library has no clock and no Math.random; the command has no exports (the library is the gate's)", !/Math\.random|Date\.now|new Date|performance\.now/.test(code(lib)) && !/^export /m.test(code(cmd)) && /^export /m.test(code(lib)));
         ok("the headers name the files that go together (the library: the command and the gate; the command: the library and the gate), and both files are ASCII", /runMutateIsolated\.mjs/.test(lib) && /mutateIsolated-selfcheck\.mjs/.test(lib) && /mutateIsolated\.mjs/.test(cmd) && /mutateIsolated-selfcheck\.mjs/.test(cmd) && !/[^\x00-\x7F]/.test(lib) && !/[^\x00-\x7F]/.test(cmd));
     }
-} finally { for (const d of made) { try { spawnSync("pkill", ["-9", "-f", d], { stdio: "ignore" }); } catch { /* no pkill: nothing to kill */ } fs.rmSync(d, { recursive: true, force: true }); } }   // a mutant of the harness can lose its kill and leave a spinning fixture gate behind: kill whatever still runs from a temp directory of this gate
+} finally { for (const d of made) { if (process.platform !== "win32") { try { spawnSync("pkill", ["-9", "-f", d], { stdio: "ignore" }); } catch { /* no pkill: nothing to kill */ } } fs.rmSync(d, { recursive: true, force: true }); } }   // a mutant of the harness can lose its kill and leave a spinning fixture gate behind: kill whatever still runs from a temp directory of this gate
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

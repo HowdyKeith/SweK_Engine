@@ -94,6 +94,7 @@ section(() => {
         ["another fly's weights", good.map((r) => (r.arm === "HOMEP" && r.s === 2 && r.set === 1 ? { ...r, weightsHash: "x" } : r))], ["a life missing", good.map((r) => (r.arm === "COURSE64" && r.s === 3 && r.set === 1 ? { ...r, eB: r.eB.slice(1) } : r))],
         ["an error past pi", good.map((r) => (r.arm === "COURSE64" && r.s === 4 && r.set === 2 ? { ...r, eO: [4, ...r.eO.slice(1)] } : r))], ["the recheck another flight", good.map((r) => (r.kind === "recheck" ? { ...r, eB: [9, ...r.eB.slice(1)] } : r))], ["a record of no kind", [...good, { kind: "x" }]]];
     const R = broke.map(([n, L]) => [n, W.reading(L, ALL, so)]);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", W.checkRecords(good, ALL, so).length === 0 && broke.every(([, L]) => W.checkRecords(L, ALL, so).length > 0), broke.filter(([, L]) => W.checkRecords(L, ALL, so).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 7 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.E1 === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
     ok("!! another set-off file is refused before anything", W.reading(good, ALL, { ...so, sha256: "0" }).checks.length === 1 && W.reading(good, ALL, { ...so, sha256: "0" }).E1 === null);
     const L = W.readingLines(R1);

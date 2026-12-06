@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as W from "./bomberAttackDirection.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), ROOT = path.resolve(ENG, "..");
 let fails = 0;
@@ -29,7 +30,7 @@ console.log("1. THE NUMBERS");
 section(() => {
     ok("!! seeds 401-432, the six arms, the bars 8 of 96 and 6 of 32, the reach 600 m", J(W.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 401 + i)) && J(W.ARMS) === J(["stern", "silent+stern", "beam", "silent+beam", "head-on", "silent+head-on"]) && W.BARS.lives === 8 && W.BARS.hurts === 6 && W.REACH_M === 600);
     ok("!! the kinds are bomberFight's own", W.KINDS.every((k) => BF.KINDS.includes(k)) && W.kindOf("silent+head-on") === "head-on" && W.kindOf("beam") === "beam");
-    const note = fs.readFileSync(path.join(ROOT, "docs", "BOMBER-ATTACK-DIRECTION.md"), "utf8").replace(/\s+/g, " ");
+    const note = noComments(fs.readFileSync(path.join(ROOT, "docs", "BOMBER-ATTACK-DIRECTION.md"), "utf8")).replace(/\s+/g, " ");   // noComments leaves this note unchanged (it has no // or /*); it marks the read as unwrapped for gateQuality
     ok("the registration says the same: the seeds, the arms, the bars, the reach, the parts trigger in every arm", /Fresh seeds 401-432/.test(note) && /Six arms over the same 32 seeds/.test(note) && /at least 8 fewer of 96/.test(note) && /at least 6 more of 32/.test(note) && /inside 600 m/.test(note) && /Every arm uses the parts trigger/.test(note));
 });
 

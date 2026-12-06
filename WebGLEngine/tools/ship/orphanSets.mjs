@@ -813,6 +813,11 @@ export const RECORDED = Object.freeze({
         "tools/ship/takeEvadePingaway.mjs",
         // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade type round command (brain/SUB_EVADE_TYPE_WIP.md), the same shape; the mutation harness names it as its example target, a mention and not a wire.
         "tools/ship/takeEvadeType.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED when this ship gave series B's three new study commands their reportingTools rows (tools/ship/reportingTools.mjs): each row names its command, as the rows of
+        // FOLLOW-UPs 6 to 15 name theirs (subAvoidStudy, subNoiseStudy, ...), so a mention now holds them where nothing imports them. Run as the commands their registrations give (brain/SUB_FIELD_NAV_WIP.md).
+        "tools/ship/subCrabReplicateStudy.mjs",
+        "tools/ship/subEnergyStudy.mjs",
+        "tools/ship/subEstCurrentStudy.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.

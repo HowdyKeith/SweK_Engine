@@ -79,6 +79,7 @@ section(() => {
     const good = plant(up, base, dn), broke = [["a grid point missing", good.filter((r, i) => i !== 9)], ["another choice", good.map((r) => (r.kind === "choice" ? { ...r, volts: 1.5 } : r))], ["a test fly missing", good.slice(0, -1)],
         ["399 test lives", good.map((r) => (r.fly === "reflex" ? { ...r, returns: r.returns.slice(1) } : r))], ["a record of no kind", [...good, { kind: "draw" }]]];
     const refused = broke.map(([n, L]) => [n, C.reading(L, { deep: false })]);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", C.checkRecords(good, { deep: false }).length === 0 && broke.every(([, L]) => C.checkRecords(L, { deep: false }).length > 0), broke.filter(([, L]) => C.checkRecords(L, { deep: false }).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 5 broken record sets is refused by name, and nothing is weighed", refused.every(([, R]) => R.checks.length > 0 && R.G1 === null), J(refused.filter(([, R]) => !R.checks.length).map(([n]) => n)));
     const L = C.readingLines(R1);
     ok("readingLines prints the checks, the choice, the best at each tick, the three flies in the take-off scene, both tests and words, the potential at four distances", L.length === 12 && /\(take-off scene\)$/.test(L[3]) && L.includes("  " + C.WORDS.G1[0]) && /^described: the potential for a strike at 4 cells/.test(L.at(-1)));

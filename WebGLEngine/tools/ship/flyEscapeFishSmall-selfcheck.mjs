@@ -89,6 +89,8 @@ section(() => {
         ["a FLY with the fish's weight count", good.map((r) => (r.kind === "draw" && r.arm === "FLY" && r.s === 831 ? { ...r, weightCount: 664 } : r))], ["the recheck another", good.map((r) => (r.kind === "recheck" ? { ...r, score: 0.1 } : r))],
         ["an untrained fly not the reflex", good.map((r) => (r.kind === "floors" ? { ...r, untrained: { ...r.untrained, FISH: 0.6 } } : r))], ["a record of no kind", [...good, { kind: "x" }]]];
     const R = broke.map(([n, L]) => [n, C.reading(L)]);
+    ok("!! FAIL_BELOW is 0.72, the bar the described failures are counted under (v4939)", C.FAIL_BELOW === 0.72);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", C.checkRecords(good).length === 0 && broke.every(([, L]) => C.checkRecords(L).length > 0), broke.filter(([, L]) => C.checkRecords(L).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 7 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.H1 === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
     const L = C.readingLines(Rb);
     ok("readingLines prints the checks, both arms, H1 and its word, the described", L.length === 7 && L.includes("  " + C.WORDS.H1[0]) && /\(the middle is 2328\)/.test(L[4]) && /^described: \d+ of FLY's 48 above FISH's median/.test(L.at(-1)));

@@ -1363,7 +1363,7 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-02 -- the same merge: ES modules 6207 -> 6334, closures 5957 -> 6079, async/await 2594 -> 2625, typed arrays 1906 -> 1917, Promises 743 -> 763 (re-derived from the gate, not set); then async/await 2625 -> 2633, the merge's definitionGates rows (await import, top-level awaits in the study gates).
     // 2026-12-04 -- the v4938 merge: ES modules 6334 -> 6408, closures 6079 -> 6151, async/await 2633 -> 2646, typed arrays 1917 -> 1931, Promises 763 -> 773 (re-derived from the gate, not set).
     // 2026-12-06 -- the v4939 merge: files 6759 -> 6890, ES modules 6408 -> 6539, closures 6151 -> 6281, async/await 2646 -> 2672, typed arrays 1931 -> 1943, Promises 773 -> 791 (read off recordDrift, not set).
-    esModules: 6539, closures: 6281, asyncAwait: 2672, typedArrays: 1943, promises: 791,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)
+    esModules: 6539, closures: 6281, asyncAwait: 2673, typedArrays: 1943, promises: 791,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)   // v4939 verdict fixes: asyncAwait 2672 -> 2673, webgpu 100 -> 102 (the rows added to the merged gates), read off recordDrift
     // v4920 -- tools/ship/orreryPost-selfcheck.mjs holds the orrery page's frame loop from an init script and so names requestAnimationFrame for the first time: 135 -> 136; the other rows held.
     // v4922 -- performance.now 282 -> 284 (the reservoir kernel's gate and its rig command time the device) and WebGPU 84 -> 86 (brain/reservoirGpu.mjs and its gate); the other rows held.
     // v4926 -- performance.now 284 -> 285 and WebGPU 86 -> 89 (brain/reservoirPilotGpu.mjs, render/subAquariumFlyCxGpu.mjs and the aquarium's GPU switch gate); the other rows held.
@@ -1374,7 +1374,7 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-11-27 -- the publish merge: performance.now 290 -> 291, requestAnimationFrame 141 -> 142, WebGL 216 -> 217, one file each over the merged tree (fetch/XHR, WebGPU, threads and WebAssembly held).
     // 2026-12-04 -- the v4938 merge: performance.now 295 -> 297, requestAnimationFrame 144 -> 145, WebGL 217 -> 218 (the coin pusher's page among them); the other rows held. Read off recordDrift.
     // 2026-12-06 -- the v4939 merge: fetch/XHR 270 -> 273, performance.now 297 -> 298, requestAnimationFrame 145 -> 147, WebGPU 99 -> 100, threads 33 -> 34; WebGL and WebAssembly held. Read off recordDrift.
-    fetchXhr: 273, performanceNow: 298,   /* 2026-11-30: 268 and 291 -> 295, with files */ raf: 147, webgl: 218, webgpu: 100, threads: 34, wasm: 28,   /* 2026-12-02, the same merge: requestAnimationFrame 142 -> 144, WebGPU 98 -> 99, re-derived from the gate */
+    fetchXhr: 273, performanceNow: 298,   /* 2026-11-30: 268 and 291 -> 295, with files */ raf: 147, webgl: 218, webgpu: 102, threads: 34, wasm: 28,   /* 2026-12-02, the same merge: requestAnimationFrame 142 -> 144, WebGPU 98 -> 99, re-derived from the gate */
     // *** ALL TWELVE ARE CHECKED, NOT THREE. *** The gate's first draft re-derived the census and then
     // compared only files/threads/closures against it, so nine of these were decoration -- and asyncAwait was
     // already stale by one when this round's own note strings landed. Every row below is now a red if it drifts.

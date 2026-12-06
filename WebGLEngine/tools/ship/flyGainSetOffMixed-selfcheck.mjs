@@ -58,6 +58,7 @@ console.log("1. THE ROUND'S NUMBERS");
 section(() => {
     ok("!! K1 = mixedLives(720000000, 1200) and K2 = mixedLives(730000000, 1200), the sets 1 and 2",
         J(X.K1) === J(mixedLives(720000000, 1200)) && J(X.K2) === J(mixedLives(730000000, 1200)) && X.SETS[1] === X.K1 && X.SETS[2] === X.K2 && X.K1.length === 1200 && X.K2.length === 1200);
+        ok("!! BASES are the two streams' starts, 720000000 and 730000000, and the sets are drawn from them (v4939)", J(X.BASES) === J({ 1: 720000000, 2: 730000000 }) && J(X.K1) === J(mixedLives(X.BASES[1], 1200)) && J(X.K2) === J(mixedLives(X.BASES[2], 1200)));
     const earlier = [C.J1, C.J2, C.SCOPING, mixedLives(700000000, 150), mixedLives(710000000, 150),
         A.AUDIT, A.HELD_C, A.FRESH, G.DEV, TT.HELD_A, TT.HELD_B, TW.DEV, TW.HELD_A, TW.HELD_B, LS.LIVES, LC.LIVES, CT.LIVES, FS.FRESH, H.AUDIT, HO.AUDIT, CO.AUDIT, MU.AUDIT, MM.AUDIT, MO.AUDIT, RA.AUDIT, RA.SCOPING,
         PG.SET_1, PG.SET_2, ...LF.FRESH, FP.G1, FP.G2, GC.G3, GC.G4, HC.G5, HC.G6, HC.SCOPING, WH.G7, WH.G8, WH.SCOPING, GT.DEV, GT.H1, GT.H2, GT.SCOPING, [881421, 881422]];

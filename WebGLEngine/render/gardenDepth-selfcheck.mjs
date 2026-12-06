@@ -55,6 +55,8 @@ console.log("1. THE ARITHMETIC");
     ok("!! a camera sent above the garden's ceiling matches the grid drawn at the ceiling", GD.depthUsable({ ...c, y: GD.GARDEN_CAM_MAX_Y }, { ...c, y: 3 }) && GD.GARDEN_CAM_MAX_Y === -1.2);
     ok("!! moved 10 cm, or turned 0.01 rad, it is another viewpoint", !GD.depthUsable(c, { ...c, x: 10.1 }) && !GD.depthUsable(c, { ...c, yaw: 0.31 }) && !GD.depthUsable(c, { ...c, pitch: -0.11 }));
     ok("!! a yaw a whole turn round is the same yaw", GD.depthUsable(c, { ...c, yaw: 0.3 + 2 * Math.PI }));
+    ok("!! SAME_VIEW is the bound depthUsable reads by default: 5 cm and 0.002 rad (4 cm away is the same viewpoint, 6 cm is not; v4939)", JSON.stringify(GD.SAME_VIEW) === JSON.stringify({ pos: 0.05, angle: 0.002 }) && GD.depthUsable(c, { ...c, x: 10.04 }) && !GD.depthUsable(c, { ...c, x: 10.06 }) && GD.depthUsable(c, { ...c, x: 10.06 }, { ...GD.SAME_VIEW, pos: 0.07 }));
+    ok("!! tapWgsl reads a multisampled depth target when asked and a plain one otherwise, into a storage buffer of f32 (v4939)", GD.tapWgsl(true).includes("texture_depth_multisampled_2d") && GD.tapWgsl(false).includes("texture_depth_2d") && !GD.tapWgsl(false).includes("multisampled") && GD.tapWgsl(false).includes("array<f32>"));
 }
 
 console.log("\n2. THE TAP, 3. THE OCCLUDER, 4. THE VIEW (in a browser)");

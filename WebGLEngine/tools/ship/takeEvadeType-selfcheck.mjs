@@ -47,6 +47,7 @@ const naive = (x, y) => {
 console.log("1. THE STATISTIC");
 const P182 = [2, 7, 9, 6, 1, 4, 5, 10, 12, 3, 13, 8, 14, 11], P184 = [3, 1, 2, 6, 12, 8, 13, 4, 10, 5, 7, 11, 14, 9], ID = Array.from({ length: 14 }, (_, i) => i + 1);
 {
+    ok("!! the tool's name and its DEV record's path, as the round registered them and as committed (v4939)", X.TOOL === "takeEvadeType" && X.DEV_FILE === "brain/subEvadeTypeDev.json" && X.HELD_FILE === "brain/subEvadeTypeHeld.json" && fs.existsSync(new URL("../../" + X.DEV_FILE, import.meta.url)));
     ok("!! rankTwice is twice the mean rank: [3,1,2] -> [6,2,4]; ties share the mean rank ([5,5,1] -> [5,5,2]; a tie at the top [1,9,9] -> [2,5,5]; all equal [2,2,2] -> [4,4,4]; four values with the middle two tied [1,2,2,3] -> [2,5,5,8]); negative and decimal values order as numbers", J(X.rankTwice([3, 1, 2])) === "[6,2,4]" && J(X.rankTwice([5, 5, 1])) === "[5,5,2]" && J(X.rankTwice([1, 9, 9])) === "[2,5,5]" && J(X.rankTwice([2, 2, 2])) === "[4,4,4]" && J(X.rankTwice([1, 2, 2, 3])) === "[2,5,5,8]" && J(X.rankTwice([-1.5, 0.25, -3])) === "[4,6,2]" && J(X.rankTwice([10, 9])) === "[4,2]");
     const a = X.spearman([1, 2, 2, 3], [1, 2, 3, 4]);
     ok("!! the Spearman sums are the exact integers of the centred doubled ranks: for [1,2,2,3] against [1,2,3,4] (n = 4: doubled ranks [2,5,5,8] and [2,4,6,8], centred on n + 1 = 5) Sxy = 18, Sxx = 18, Syy = 20 and rho = 18 / sqrt(360) = 0.9486832980505138", a.sxy === 18 && a.sxx === 18 && a.syy === 20 && Math.abs(a.rho - 0.9486832980505138) < 1e-15);

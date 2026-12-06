@@ -197,6 +197,9 @@ export const SEPARATOR_SITES_AT_V4647 = Object.freeze({
             why: "expects path.join(real, \"f.txt\") against the join the shimmed child returns for a REAL root, which the shim deliberately leaves as the platform's own path.join (and its other hit is the text of a fixture, not a comparison the gate makes)" }),
         // 2026-11-05 -- the merge of the box3d line (six round gates whose results file is compared with the library's default) and the fish / fly line (two more): each pair is built by the same platform join over the same parts.
         // v4933 -- TWO GATES OF THE ROUND THAT SHIPPED AS v4933, each side built by path.join over the same parts.
+        // v4939 -- the mutation harness's gate (merged at v4939): the farm's root, which makeFarm builds as path.join(path.join(iso, "w" + k), path.basename(eng)), against the gate's path.join(iso, "w3", "EngFix") of the same parts.
+        Object.freeze({ at: "v4939", gate: "tools/ship/mutateIsolated-selfcheck.mjs",
+            why: "expects path.join(iso, \"w3\", \"EngFix\") against makeFarm's root, which tools/ship/mutateIsolated.mjs builds with path.join over the same iso, w3 and the engine directory's basename; both are the platform's own normalised path" }),
         Object.freeze({ at: "v4933", gate: "ai-bridge/aiUsageBridge-selfcheck.mjs",
             why: "expects path.join(home, \".claude\", \".credentials.json\") (and the codex and env-dir forms) against credentialPath, which ai-bridge/aiUsageBridge.js builds with path.join over the same parts" }),
         Object.freeze({ at: "v4933", gate: "ai-bridge/tvpipeBridge-selfcheck.mjs",
@@ -333,7 +336,9 @@ export const POSIX_AT_V4485 = Object.freeze({
     // diffed file by file against origin/main's tree: the sixteen new callers are claude/epic-cori-2hm1my's mate study commands (tools/ship/takeSubShip{AgreeMate,
     // FaintMate,FaintMate2,FireHide,FireHide2,HardMate,HardMate2,HhSub,HhSub2,MateAbeam,MateFar,MateNear,MateStation,PairAbeam,PairMate,PairStation}.mjs), one call each,
     // and each only PRINTS the relative path ("wrote ..."). No file changed class; nothing un-normalised.
-    separator: Object.freeze({ callers: 259, calls: 372, normalised: 159, never: 100 }),
+    // v4939 (seven open branches published together) -- 259 / 159 -> 277 / 159, calls 372 -> 390 (never 100 -> 118), taken with the gate's own scan and skip list: eighteen more files that join a path
+    // (the merged rounds' commands and gates: the fly escape and gain rounds, the evade rounds, the nav studies, the garden patches and the mutation harness), none of them normalising. Read off the gate, not typed.
+    separator: Object.freeze({ callers: 277, calls: 390, normalised: 159, never: 118 }),
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +

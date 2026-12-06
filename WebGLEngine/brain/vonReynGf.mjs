@@ -1,4 +1,6 @@
-// WebGLEngine/brain/vonReynGf.mjs -- a port of vendor/vonreyn2017/GF_loom_model.m (von Reyn et al. 2017, Neuron 94:1190; the MATLAB file is by Catherine von Reyn, ModelDB, 06/2017).
+// WebGLEngine/brain/vonReynGf.mjs -- a port of GF_loom_model.m (von Reyn et al. 2017, Neuron 94:1190; the MATLAB file is by Catherine von Reyn, ModelDB, 06/2017).
+// PROVENANCE: the .m file was supplied by Keith (upload, 2026-12-06) and was vendored beside this port until v4939, when it was REMOVED from the tree because it carries no licence
+// grant (the licence register requires one for third-party bytes, and a release would redistribute it). It remains in git history before v4939. The parameters below are the paper's fitted values as the file states them.
 // The Giant Fiber's membrane potential as a LINEAR sum of two delayed, fitted components of the stimulus' angular size theta (deg) and angular velocity thetaDot (deg per ms, as in the MATLAB, whose time step is in ms):
 //   non-LC4 = fe_nLC4(theta delayed 11.9 ms) + sf * fi_nLC4(theta delayed 37.5 ms);   LC4 = fe_LC4(thetaDot delayed 10.8 ms) + fi_LC4(theta delayed 24.8 ms);   Vm = non-LC4 + LC4.
 // Pure: no I/O. The MATLAB runs at 20 kHz (0.05 ms) with 1000 ms before and 1000 ms after the expansion; those are the defaults here.

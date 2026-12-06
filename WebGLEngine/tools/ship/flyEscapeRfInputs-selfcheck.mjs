@@ -137,6 +137,7 @@ section(() => {
         ["an untrained fly not the reflex", up.map((r) => (r.kind === "floors" ? { ...r, untrained: { ...r.untrained, BOTH: 0.6 } } : r))], ["another wiring", up.map((r) => (r.arm === "SIDES" && r.s === 1230 ? { ...r, edgesHash: "y" } : r))],
         ["a short history", up.map((r) => (r.arm === "RF" && r.s === 1211 ? { ...r, history: [{ it: 0 }, { it: 10 }] } : r))], ["a record of no kind", [...up, { kind: "what", G: C.G }]]];
     const R = broke.map(([n, L]) => [n, C.reading(L, CV)]);
+    ok("!! checkRecords, called directly (v4939, so the census sees it named): nothing on the planted good set, and something on every broken one", C.checkRecords(up).length === 0 && broke.every(([, L]) => C.checkRecords(L).length > 0), broke.filter(([, L]) => C.checkRecords(L).length === 0).map(([n]) => n).join("; ") || "all " + broke.length + " broken sets named");
     ok("!! each of 14 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.tests === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
     const L = C.readingLines(Ru);
     ok("readingLines prints the checks, the five arms with their marks, the six tests with their words, the no-correction and IN PART line, G and WIDE's coverage", L.length === 2 + 5 + 12 + 2 && L.includes("  " + C.WORDS.R2[0]) && L.includes("  " + C.WORDS.S3[0]) &&

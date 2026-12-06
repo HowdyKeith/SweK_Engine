@@ -159,6 +159,9 @@ export const FORMATTERS = Object.freeze([
     "tools/ship/subEstimatorStudyV6.mjs",   // v4922: rung 4a v6's study, reportLines(records); refuses bare (records.find of undefined)
     "tools/ship/lesionLeftSide.mjs",        // v4922: the left-side lesion round, reportLines(records, { plan, sha256 }); refuses bare
     // v4927: the submarine duel's seventeen evade reads (claude/fish-vestibular-helper), each reportLines(rows, rules, name, ...); each refuses bare (SETS[undefined].first), measured by calling
+    // v4939: two more evade reads merged at v4939 -- round 12 (contrast), reportLines(rows, rules, name), and round 11 (type), reportLines(mode, cellList, rules); each refuses bare (SETS[undefined].first; undefined.toUpperCase), measured by calling
+    "tools/ship/takeEvadeContrast.mjs",
+    "tools/ship/takeEvadeType.mjs",
     "tools/ship/takeEvadeAbroad.mjs",
     "tools/ship/takeEvadeAway.mjs",
     "tools/ship/takeEvadeDose.mjs",
@@ -257,6 +260,9 @@ export const STRICT_FORMATTERS = Object.freeze([
     "tools/ship/subEstimatorStudyV6.mjs",   // v4922: rung 4a v6's study, reportLines(records); refuses bare (records.find of undefined)
     "tools/ship/lesionLeftSide.mjs",        // v4922: the left-side lesion round, reportLines(records, { plan, sha256 }); refuses bare
     // v4927: the submarine duel's seventeen evade reads (claude/fish-vestibular-helper), each reportLines(rows, rules, name, ...); each refuses bare (SETS[undefined].first), measured by calling
+    // v4939: two more evade reads merged at v4939 -- round 12 (contrast), reportLines(rows, rules, name), and round 11 (type), reportLines(mode, cellList, rules); each refuses bare (SETS[undefined].first; undefined.toUpperCase), measured by calling
+    "tools/ship/takeEvadeContrast.mjs",
+    "tools/ship/takeEvadeType.mjs",
     "tools/ship/takeEvadeAbroad.mjs",
     "tools/ship/takeEvadeAway.mjs",
     "tools/ship/takeEvadeDose.mjs",

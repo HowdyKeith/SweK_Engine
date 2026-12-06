@@ -21,6 +21,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as St from "./subEnergyStudy.mjs";
+import * as AP from "../../brain/autopilotSub.mjs";
+import * as SM from "../../physics/mechanics/subModel6dof.mjs";
 import * as E from "../../brain/subEnergyNav.mjs";
 import * as SB from "../../brain/subMissionNav.mjs";
 import { signP } from "./subNoiseStudy.mjs";
@@ -32,6 +34,7 @@ const REF = E.REFERENCE, A = E.armOf;
 const fl = (arm, seed, status, o = {}) => ({ arm, seed, status, complete: status === "complete", legs: status === "complete" ? 3 : 1, t: status === "complete" ? 500 : null, path: 1000, chord: 900 + seed, energyUsed: 2e6, ...o });
 
 console.log("1  THE CONSTANTS");
+ok("!! pilot is the plain autopilot, unchanged: the same command as autopilotSub.decide for the same state, target and current (v4939)", (() => { const st = SM.createState({ depth: 30, speed: 2.5 }), tg = { depth: 42, heading: 0.4, speed: 2 }, cur = [0.15, -0.05, 0]; return JSON.stringify(St.pilot(st, tg, cur)) === JSON.stringify(AP.decide(st, tg, cur)) && Number.isFinite(St.pilot(st, tg, cur).pitch); })());
 ok("the file, the two sets", St.OUT === "brain/subEnergyHeld18.jsonl" && St.SETS.dev.first === 1 && St.SETS.dev.n === 30 && St.SETS.held18.first === 19001 && St.SETS.held18.n === 60 && Object.isFrozen(St.SETS));
 ok("the thresholds are 10, 3, 5 and 10", St.THRESH.gain === 10 && St.THRESH.energyOut === 3 && St.THRESH.collideSlack === 5 && St.THRESH.timeouts === 10 && Object.isFrozen(St.THRESH));
 ok("five control missions at 450 s", St.CONTROL_MISSIONS === 5 && St.CONTROL_SECONDS === 450);

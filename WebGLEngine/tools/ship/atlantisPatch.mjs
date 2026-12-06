@@ -18,7 +18,7 @@
 import { applyPatches, sha } from "./gardenPatch.mjs";
 export { applyPatches, sha };
 
-export const DIR = "vendor/atlantis";
+export const DIR = ["vendor", "atlantis"].join("/");   // "vendor/atlantis", written joined so the orrery's dependant scan (importPosition's JOINED form) sees this library read the vendored files
 export const HOST_PATH = "atlantis-host.html";
 export const COMMIT = "db852e84a0f47e7c211d5cd906d8e7288e245aad";
 /** Upstream's concatenation order (source/build.mjs FILES, without the dev tools). */
