@@ -209,4 +209,4 @@ Read from `vendor/male-cns/lc-inhibition.json` (built by `tools/maleCnsLcInhibit
 
 **What this does NOT say.** Predicted transmitters; GABA and glutamate read as inhibitory by inference; synapse counts, not strengths. "Wide-field" here is breadth over the target population at 3 or more synapses, not a measured receptive field. PVLP011 is only 2 cells and 2.7 % of LPLC2's input synapses -- small in count, though it reaches every LPLC2 cell. The untyped GABAergic inputs (0.9 % of LPLC2's) were not weighed. Nothing in `brain/flyGfLoomModel.mjs` or the population model changes.
 
-## FOLLOW-UP 3's MODEL ROUND (2026-12-05): registered as Part 110 of `brain/FLY_RETINOTOPY_RF_WIP.md` (PVLP011 as a divisive, population-driven inhibition of LPLC2's output, in place of Ache's `V_i1`), where the coupled Giant Fiber lives.
+## FOLLOW-UP 3's MODEL ROUND (2026-12-05): registered as Part 110 of `brain/FLY_RETINOTOPY_RF_WIP.md` (renumbered Part 117 at the publish merge of 2026-12-06; its result Part 111 is now Part 118) (PVLP011 as a divisive, population-driven inhibition of LPLC2's output, in place of Ache's `V_i1`), where the coupled Giant Fiber lives.

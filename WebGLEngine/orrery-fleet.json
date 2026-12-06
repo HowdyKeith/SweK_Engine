@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "feaf2f9afa016055c0d0343a77c13fd6dfd1cc77",
+ "head": "f9d7f93966c260dcf84dcc442831f75f33a6a60a",
  "bodies": {
   "box3d": [
    {
@@ -385,7 +385,7 @@
    },
    {
     "path": "sub-aquarium.html",
-    "bytes": 63541,
+    "bytes": 62796,
     "sha": "97f2dbf624aed7e439df4ea0e2fcf9ec7814d9e2"
    },
    {
@@ -497,8 +497,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 925318,
-    "sha": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e"
+    "bytes": 923986,
+    "sha": "7b266878900247690349d6f6223751f4f210e279"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -516,16 +516,6 @@
     "path": "physics/jolt/joltLoader.js",
     "bytes": 16865,
     "sha": "8e5e02298b4172cc8b1c93b7403bea951b6b8c41"
-   },
-   {
-    "path": "render/coinPusherSim-selfcheck.mjs",
-    "bytes": 13783,
-    "sha": "5b06d5016e0e436e8c179d39567e200a77cf3657"
-   },
-   {
-    "path": "render/coinPusherWorker.mjs",
-    "bytes": 3547,
-    "sha": "5b06d5016e0e436e8c179d39567e200a77cf3657"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -607,8 +597,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 47235,
-    "sha": "d1523f6490e29589c2b9f41402cb8194bc9eb724"
+    "bytes": 46585,
+    "sha": "da390ac522e3090c0a63a1fe0d72902a74b52d91"
    }
   ],
   "male-cns": [
@@ -629,8 +619,8 @@
    },
    {
     "path": "brain/flyLatticeCalibration-selfcheck.mjs",
-    "bytes": 40526,
-    "sha": "9bb34130d5defd4735812b64fb21c91d8f9b6a03"
+    "bytes": 39352,
+    "sha": "b10eaadeb214b1de883153fe545aad08d066db5e"
    },
    {
     "path": "brain/flySteering-selfcheck.mjs",
@@ -659,8 +649,8 @@
    },
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
-    "bytes": 207779,
-    "sha": "4f7f99083ce293939c6f4e34f74a05f7f85d9b9a"
+    "bytes": 234548,
+    "sha": "8c0a032e53a1123b3d2c84999dc5ac8e75866369"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -784,8 +774,8 @@
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",
-    "bytes": 175664,
-    "sha": "01c5643c1e7fa56a463fdb15667773c4959fc802"
+    "bytes": 195972,
+    "sha": "8c0a032e53a1123b3d2c84999dc5ac8e75866369"
    }
   ],
   "mikktspace": [
@@ -895,8 +885,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 47235,
-    "sha": "d1523f6490e29589c2b9f41402cb8194bc9eb724"
+    "bytes": 46585,
+    "sha": "da390ac522e3090c0a63a1fe0d72902a74b52d91"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -905,8 +895,8 @@
    },
    {
     "path": "tools/ship/wgslCorpus.mjs",
-    "bytes": 166771,
-    "sha": "5e6569ea29a6ed314025463230d64cc53ff97b6c"
+    "bytes": 165913,
+    "sha": "cfe6c4b998743c7bd7029775bb667e04ff33205d"
    }
   ],
   "taichi-js": [
@@ -969,7 +959,7 @@
    },
    {
     "path": "battleship3d.html",
-    "bytes": 64849,
+    "bytes": 58614,
     "sha": "68016415e357803e8eeda977d9f13a8dfa531336"
    },
    {
@@ -1011,11 +1001,6 @@
     "path": "codemap.html",
     "bytes": 12143,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
-   },
-   {
-    "path": "coin-pusher.html",
-    "bytes": 32474,
-    "sha": "5b06d5016e0e436e8c179d39567e200a77cf3657"
    },
    {
     "path": "cosmic-web.html",
@@ -1153,14 +1138,9 @@
     "sha": "e42a281a36cd5d4c329b3eba073186d2bc029fb2"
    },
    {
-    "path": "lights-three.html",
-    "bytes": 9275,
-    "sha": "ffb037a6d52cdfeed08ea1165f571b55bdac05fc"
-   },
-   {
     "path": "main.js",
-    "bytes": 3835506,
-    "sha": "c092ae83b2806b71e1daf883dda06bd4b12f2703"
+    "bytes": 3836320,
+    "sha": "3fb2accad757b32a0e0d8a97fe3c8e8ba282aa32"
    },
    {
     "path": "mpm3d.html",
@@ -1224,8 +1204,8 @@
    },
    {
     "path": "render/subAquarium3d-selfcheck.mjs",
-    "bytes": 26422,
-    "sha": "9bb34130d5defd4735812b64fb21c91d8f9b6a03"
+    "bytes": 25349,
+    "sha": "bbd504b618d435ef660a584ebb995bb02848a4ec"
    },
    {
     "path": "render/subAquarium3dDark-selfcheck.mjs",
@@ -1244,8 +1224,8 @@
    },
    {
     "path": "render/subModels3d-selfcheck.mjs",
-    "bytes": 36619,
-    "sha": "8a4562cde1446ad90d51923517bebb96b088640d"
+    "bytes": 36604,
+    "sha": "d30824314ae8427fd8c6c151131efb933dc57a3e"
    },
    {
     "path": "render/subModels3d.mjs",
@@ -1284,8 +1264,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 925318,
-    "sha": "f9731eb1c868b407b97d6c6c7706075fb9c98a3e"
+    "bytes": 923986,
+    "sha": "7b266878900247690349d6f6223751f4f210e279"
    },
    {
     "path": "shipavatar.html",
@@ -1324,13 +1304,8 @@
    },
    {
     "path": "sub-aquarium.html",
-    "bytes": 63541,
+    "bytes": 62796,
     "sha": "97f2dbf624aed7e439df4ea0e2fcf9ec7814d9e2"
-   },
-   {
-    "path": "sub-vs-ship3d.html",
-    "bytes": 142848,
-    "sha": "670c814140c87cbf035e836bdb3ac12db293329a"
    },
    {
     "path": "svg-forge.html",
@@ -1404,18 +1379,13 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 47235,
-    "sha": "d1523f6490e29589c2b9f41402cb8194bc9eb724"
+    "bytes": 46585,
+    "sha": "da390ac522e3090c0a63a1fe0d72902a74b52d91"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
     "bytes": 21726,
     "sha": "ced0bd6d468c8e072539b5315470ac842da18c0c"
-   },
-   {
-    "path": "tools/ship/shipHulls3d-selfcheck.mjs",
-    "bytes": 5437,
-    "sha": "c19a3a7f0ff76bd2a8422b8ce490214b700415af"
    },
    {
     "path": "tools/ship/spaceBattleshipModels-selfcheck.mjs",
@@ -1888,8 +1858,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 47235,
-    "sha": "d1523f6490e29589c2b9f41402cb8194bc9eb724"
+    "bytes": 46585,
+    "sha": "da390ac522e3090c0a63a1fe0d72902a74b52d91"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -1947,8 +1917,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 47235,
-    "sha": "d1523f6490e29589c2b9f41402cb8194bc9eb724"
+    "bytes": 46585,
+    "sha": "da390ac522e3090c0a63a1fe0d72902a74b52d91"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

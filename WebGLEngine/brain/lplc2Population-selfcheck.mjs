@@ -39,6 +39,26 @@
 //  35  PART 103      swapArms103; the reading's edges; the medians mirrored; the command's --swap-medians
 //  36  PART 104      von Reyn's Table S1 as read, and Ache's constants in it; the eight units; equation 7 as rendered and in Part 96's form; the unit check; the delayed term; the command's --table-s1
 //  37  PART 108      the reading's edges; the median cell IS Part 70's per-arm cell; the command's --median-cells, its like-for-like check against Parts 80 and 91
+//  38  PART 110      the measures and readings on fixtures; the Hungarian method against brute force; the mirrored pairing on fixtures and Part 48's counts; the command's --placements
+//  39  PART 112      (the note's Part 114 since the merge of 2026-12-06; the code keeps 112) both readings' edges; the two-by-two; the exchange plan on fixtures and Part 48's run; THE MIRROR pixel for pixel; the command's --exchange and --crossed-medians
+// 2026-12-06 -- PART 112 (section 39): 36 mutants, every one red by name: Q1 half at 0.6 2 | Q2 quarter at 0.3 2 | Q3 three quarters at 0.7 2 | Q4 a quarter at 0.3 for (II) 2 | Q5
+//   CARRIES on either side 1 | Q6 IT DOES NOT at a quarter 1 | Q7 the left's move reversed 1 | Q8 the placement's effect the shape's 2 | Q9 the interaction's sign 1 | Q10 SHAPE strict 1 |
+//   Q11 PLACEMENT strict 1 | Q12 the fill the farthest right cell 1 | Q13 the fill against the unmirrored left cell 1 | Q14 a right cell outside the map as a fill 2 | Q15 the fill not
+//   placed 2 | Q16 (A) not mirrored 1 | Q17 (B) not mirrored 1 | Q18 (B) the slot's own body 1 | Q19 (B') keeps the filled slots 1 | Q20 the exchange's left placed as the right 1 | Q21
+//   (A) the default field 1 | Q22 no slot filled 1 | Q23 (I)'s reading's arguments swapped 1 | Q24 (I)'s like-for-like not acted on 1 | Q25 (I)'s own medians from the run itself 1 |
+//   Q26 (I)'s counted not checked 1 | Q27 (II) each side's own median cell 1 | Q28 (II) not mirrored 1 | Q29 (II) the left's path to the right's Ache 1 | Q30 (II)'s Part 108 medians
+//   from the crossed runs 1 | Q31 (II)'s reading's arguments swapped 1 | Q32 (II)'s like-for-like not acted on 1 | Q33 the exchange's dry run without Part 112 1 | Q34 --exchange with
+//   --placements accepted 1 | Q35 the mirror exchanges +y and -y too 2 | Q36 (II) the default field 1. On the first pass Q25 and Q30 read 0 red: the read rows did not pin where each
+//   side's own medians come from. Both rows now do, and Q23 to Q26 and Q30 to Q32 were run again: red by name. Part 112's blocks repeat earlier lines, so eight earlier anchors became
+//   ambiguous and were re-anchored on their own blocks' text, each red again by name: Part 103's N6, N7 and N14; Part 108's M8, M9 and M15; Part 110's P27 and P30.
+// 2026-12-06 -- PART 110 (section 38): 34 mutants, every one red by name: P1 the 10 % line at 15 % 2 | P2 D at 0.25 2 | P3 2 of 5 positions 2 | P4 the edge at 40 1 | P5 a cell its
+//   own neighbour 1 | P6 the uncounted in the spacing 1 | P7 the first band without 0 1 | P8 the band's area a disc 1 | P9 the uncounted in the bands 1 | P10 D normalised by one sample 1 |
+//   P11 LOWER strict 1 | P12 HIGHER strict 1 | P13 NEARER and FARTHER swapped 1 | P14 D strict 1 | P15 HIGHER counted low 1 | P16 the first two words swapped 1 | P17 the potentials'
+//   sign 1 | P18 no augmenting path 1 | P19 the left not mirrored 1 | P20 the right's cells outside the map paired 2 | P21 the pair's sides swapped 1 | P22 the paired listed as left
+//   over 2 | P23 the left placed as the right 1 | P24 the right's path from the left centre 1 | P25 5 degrees a column for every cell 1 | P26 the left-over from the left's Ache 1 | P27
+//   the like-for-like check not acted on 1 | P28 the loom's sides swapped 1 | P29 density on the degrees a column 1 | P30 the counted not checked 1 | P31 --gf accepted 1 | P32 the dry
+//   run without Part 110 1 | P33 the spacing over every placed cell 1 | P34 the words crossed 1. On the first pass P9 crashed the gate (its fixture threw outside any row), so the
+//   section's fixtures are built through TRY110 and a throw fails its row; P5 to P9 and P17 to P22 were run again and are red by name. Every earlier mutant's anchor is still unique.
 // 2026-12-01 -- PART 108 (section 37): 17 mutants, every one red by name (first pass): M1 placement at 0.70 2 | M2 variation at 0.30 2 | M3 placement strict 1 | M4 variation strict 1 | M5 a
 //   reversed gap as its size 1 | M6 the own gap not checked 1 | M7 the left given the right's medians 1 | M8 each cell its own shape (variation kept) 1 | M9 no field 1 | M10 the left placed
 //   as the right 1 | M11 the like-for-like check not acted on 1 | M12 the right against the isotropic cell 1 | M13 the reading's arguments swapped 1 | M14 the upper quartile for the median
@@ -1097,7 +1117,122 @@ console.log("\n37. PART 108: THE CELLS' VARIATION REMOVED");
         T.length === 2 && T[0].length === 5 && T[0].every((row) => row.length === 5) && T[0].every((row, i) => row.every((v, j) => v === P.peakOfWeights(fp, i * 0.5, j * 0.5).t)) && T[0][4][0] === -0.03 && T[0][0][4] === -0.02));
 }
 
-console.log("\n38. PART 110: PVLP011 IN PLACE OF ACHE'S V_i1 (synthetic traces only: nothing of the round is computed here)");
+console.log("\n38. PART 110: THE TWO SIDES' PLACEMENTS ABOUT THE LOOM (a reported check)");
+{
+    const G = P.PLACE110, TRY110 = (f) => { try { return f(); } catch (e) { return null; } };
+    ok("!! as registered: bands to 15, 30, 45, 60 and 75; the loom's edge at 45; the 10 % line; D 0.20; 3 of the 5 positions", G.bands.join() === "15,30,45,60,75" && G.edge === 45 && G.ratio === 0.10 && G.ks === 0.20 && G.most === 3 && Object.isFrozen(G) && Object.isFrozen(G.bands));
+    const fx = [{ x: 0, y: 0, counted: true }, { x: 3, y: 4, counted: true }, { x: 10, y: 0, counted: true }, { x: 1, y: 0, counted: false }];
+    const nn = TRY110(() => P.nearestSpacing110(fx));
+    ok("!! nearest spacing: the counted cells only, in the plane as placed, never a cell to itself (5, 5, 8.06); one counted cell refused",
+        nn !== null && nn.length === 3 && nn[0] === 5 && nn[1] === 5 && Math.abs(nn[2] - Math.hypot(7, 4)) < 1e-12 && /at least two counted cells/.test(MSG93(() => P.nearestSpacing110([{ x: 0, y: 0, counted: true }, { x: 1, y: 1, counted: false }]))));
+    const bd = TRY110(() => P.bandsOf110([0, 15, 15.1, 44, 75, 80].map((d, i) => ({ d, counted: i < 5 }))));
+    ok("!! the bands: 0 and 15 in the first, 15.1 in the second, 44 in the third, none in the fourth, 75 in the last; the uncounted left out; densities per 1000 square degrees of the plane; a counted cell past 75 refused",
+        bd !== null && bd.map((b) => b.n).join() === "2,1,1,0,1" && bd[0].lo === 0 && bd[4].lo === 60 && Math.abs(bd[0].per1000 - 2000 / (Math.PI * 225)) < 1e-12 && Math.abs(bd[1].per1000 - 1000 / (Math.PI * (900 - 225))) < 1e-12
+        && /beyond the last band/.test(MSG93(() => P.bandsOf110([{ d: 75.5, counted: true }]))));
+    ok("!! Kolmogorov-Smirnov D: equal samples 0; disjoint 1; half-overlapping 0.5; ties; unequal sizes (1/3 against 1/2); empty refused",
+        P.ksD110([1, 2, 3], [3, 2, 1]) === 0 && P.ksD110([1, 2, 3], [4, 5, 6]) === 1 && P.ksD110([1, 2, 3, 4], [3, 4, 5, 6]) === 0.5 && P.ksD110([1, 1, 2], [1, 2, 2]) === 1 / 3 && Math.abs(P.ksD110([1, 2, 3], [2.5, 4]) - 2 / 3) < 1e-12
+        && /two non-empty samples/.test(MSG93(() => P.ksD110([], [1]))));
+    ok("!! a position's ratio at its edges: 9 of 10 LOWER, 9.01 ALIKE, 11 HIGHER, 10.99 ALIKE; a value of 0 refused",
+        P.ratioOf110(9, 10) === "LOWER" && P.ratioOf110(9.01, 10) === "ALIKE" && P.ratioOf110(11, 10) === "HIGHER" && P.ratioOf110(10.99, 10) === "ALIKE" && /two positive values/.test(MSG93(() => P.ratioOf110(0, 10))));
+    const a5 = [10, 20, 30, 40, 50], b5 = [20, 30, 40, 50, 60], a10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], b10 = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    ok("!! about the loom at its edge: D 0.20 with the left's median smaller NEARER, larger FARTHER; D 0.10 ALIKE; the medians given",
+        P.loomOf110(a5, b5).word === "NEARER" && Math.abs(P.loomOf110(a5, b5).D - 0.2) < 1e-12 && P.loomOf110(a5, b5).mL === 30 && P.loomOf110(a5, b5).mR === 40 && P.loomOf110(b5, a5).word === "FARTHER" && P.loomOf110(a10, b10).word === "ALIKE");
+    const W = P.WORDS110;
+    ok("!! the readings over five positions: 3 low the first word, 3 high the second, 2 and 2 the third; NEARER counts low and FARTHER high; four words refused; the words as registered",
+        P.readMost110(["LOWER", "LOWER", "LOWER", "HIGHER", "HIGHER"], W.density) === "THE LEFT IS DENSER" && P.readMost110(["HIGHER", "ALIKE", "HIGHER", "HIGHER", "LOWER"], W.density) === "THE LEFT IS SPARSER"
+        && P.readMost110(["LOWER", "LOWER", "HIGHER", "HIGHER", "ALIKE"], W.columns) === "ALIKE IN COLUMN SPACING" && P.readMost110(["NEARER", "NEARER", "ALIKE", "NEARER", "FARTHER"], W.loom) === "THE LEFT SITS NEARER THE LOOM"
+        && P.readMost110(["FARTHER", "FARTHER", "FARTHER", "ALIKE", "ALIKE"], W.loom) === "THE LEFT SITS FARTHER FROM THE LOOM" && /one word per position/.test(MSG93(() => P.readMost110(["LOWER", "LOWER", "LOWER", "LOWER"], W.density)))
+        && W.loom[2] === "ALIKE ABOUT THE LOOM" && W.columns[0] === "THE LEFT'S COLUMNS ARE FINER" && W.columns[1] === "THE LEFT'S COLUMNS ARE COARSER" && W.density[2] === "ALIKE IN DENSITY" && Object.isFrozen(W));
+    const brute = (a) => { const n0 = a.length, m0 = a[0].length; let best = Infinity; const go = (i, used, s) => { if (i === n0) { best = Math.min(best, s); return; } for (let j = 0; j < m0; j++) if (!used.has(j)) { used.add(j); go(i + 1, used, s + a[i][j]); used.delete(j); } }; go(0, new Set(), 0); return best; };
+    const rnd = P.mulberry32(110), hOk = TRY110(() => [[3, 3], [3, 5], [4, 6], [5, 5], [2, 7]].every(([r, c]) => { for (let k = 0; k < 20; k++) { const a = Array.from({ length: r }, () => Array.from({ length: c }, () => Math.round(rnd() * 50))), col = P.hungarian110(a); if (new Set(col).size !== r || col.some((j) => j < 0 || j >= c) || Math.abs(col.reduce((s, j, i) => s + a[i][j], 0) - brute(a)) > 1e-9) return false; } return true; }));
+    ok("!! the Hungarian method IS the least total by brute force (100 seeded fixtures, square and wide, ties included), each row its own column; more rows than columns refused", hOk === true && /0 < n <= m/.test(MSG93(() => P.hungarian110([[1], [2]]))));
+    ok("!! the great-circle angle: a quarter turn in azimuth and in elevation is 90; a direction to itself 0", Math.abs(P.angleBetween110({ az: 0, el: 0 }, { az: 90, el: 0 }) - 90) < 1e-9 && Math.abs(P.angleBetween110({ az: 30, el: 0 }, { az: 30, el: 90 }) - 90) < 1e-9 && P.angleBetween110({ az: 50, el: 11 }, { az: 50, el: 11 }) === 0);
+    const cx = (bodyId, side, az, el, extra = {}) => ({ bodyId, type: "LPLC2", side, at: "lop", az, el, inside: true, ...extra });
+    const fc = { cells: [cx(1, "R", 10, 0), cx(2, "R", 20, 0), cx(3, "R", 15, 0, { inside: false }), cx(9, "R", 12, 0, { type: "LC4", at: "lo" }), cx(4, "L", -20.5, 0), cx(5, "L", -10.2, 0), cx(6, "L", -50, 0), cx(7, "L", -11, 0, { at: "lo" })] };
+    const pm = TRY110(() => P.pairMirrored110(fc));
+    ok("!! the mirrored pairing on fixtures: the left mirrored (azimuth negated); 1 with 5 and 2 with 4; 6 left over at its mirrored azimuth; cells outside the map, LC4 and the lobula left out",
+        pm !== null && pm.nRight === 2 && pm.nLeft === 3 && pm.pairs.length === 2 && pm.pairs.some((q) => q.right === 1 && q.left === 5 && Math.abs(q.deg - 0.2) < 1e-9) && pm.pairs.some((q) => q.right === 2 && q.left === 4 && Math.abs(q.deg - 0.5) < 1e-9)
+        && pm.leftover.length === 1 && pm.leftover[0].bodyId === 6 && pm.leftover[0].side === "L" && pm.leftover[0].az === 50);
+    const cal48 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8"));
+    const pr = TRY110(() => P.pairMirrored110(cal48));
+    ok("!! on Part 48's run (counts only, seen before Part 110): 88 right with 93 left, 88 pairs, each body once, 5 left over on the left",
+        pr !== null && pr.nRight === 88 && pr.nLeft === 93 && pr.pairs.length === 88 && new Set(pr.pairs.map((q) => q.right)).size === 88 && new Set(pr.pairs.map((q) => q.left)).size === 88 && pr.leftover.length === 5 && pr.leftover.every((c) => c.side === "L" && !pr.pairs.some((q) => q.left === c.bodyId)));
+    const blk = SRC93.slice(SRC93.indexOf("// PART 110 (registered first)"), SRC93.indexOf('if (cli.flags.has("--median-cells")) {   // PART 108'));
+    const d0 = RUN93("--calibrated", "--placements"), dG = RUN93("--calibrated", "--placements", "--gf"), dA = RUN93("--placements"), dS = RUN93("--calibrated", "--placements", "--side", "L"), rd = RUN93("--calibrated", "--placements", "--read");
+    const has = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationPlacementCheck.json"));
+    ok("!! --calibrated --placements: the dry run names its file and Part 110; with --gf, without --calibrated, or with --side refused",
+        d0.status === 0 && /lplc2PopulationPlacementCheck\.json/.test(d0.stdout) && /Part 110 is registered/.test(d0.stdout) && dG.status === 2 && /--placements goes with --calibrated alone/.test(dG.stderr) && dA.status === 2 && dS.status === 2);
+    ok(has ? "!! --placements --read prints the like-for-like check and the three readings" : "!! --placements --read before the run is refused", has ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING: /.test(rd.stdout) : rd.status === 2 && /does not exist/.test(rd.stderr));
+    ok("!! the write (this block's own source): each side's own path and placement, as Part 108; every cell's degrees a column from Part 48's record; the pairing on Part 48's run, each left-over cell's distance from Ache's position",
+        blk.length > 0 && /const from = side === "L" \? leftCentre : cal\.population\.centre, to = side === "L" \? P\.LEFT89\.ache : \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, positions = \[\];/.test(blk)
+        && /leftCentre = JSON\.parse\(fs\.readFileSync\(path\.join\(ENG, "brain", "lplc2PopulationCalibratedLeftRun\.json"\), "utf8"\)\)\.centre;/.test(blk) && /for \(const f of P\.WHERE75\.fractions\)/.test(blk)
+        && /placed = P\.placeCellsCalibrated\(cal, side === "L" \? \{ side: "L", centre: loom \} : \{ centre: loom \}\);/.test(blk) && /degPerCol: degOf\.get\(c\.bodyId\)/.test(blk) && /\[c\.bodyId, c\.degPerCol\]/.test(blk)
+        && /const pairing = P\.pairMirrored110\(cal\), ache = \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el \};/.test(blk) && /fromAche: P\.angleBetween110\(c, ache\)/.test(blk));
+    ok("!! the read (this block's own source): the counted against Parts 86 and 91's at every position; NOT LIKE FOR LIKE makes no reading; the left against the right at the same fraction; density on the spacing, about the loom on the distances, columns on the degrees a column; the words in order",
+        /q\.f === own\[sd\]\.positions\[i\]\.f && q\.counted === own\[sd\]\.positions\[i\]\.counted/.test(blk) && /own = \{ R: JSON\.parse\(fs\.readFileSync\(RIGHT86, "utf8"\)\), L: JSON\.parse\(fs\.readFileSync\(LEFT91, "utf8"\)\) \}/.test(blk)
+        && /if \(!same\) \{ console\.log\("\[takeLplc2Population\] READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \}/.test(blk) && /const r = stats\.R\[i\], l = stats\.L\[i\], lo = P\.loomOf110\(l\.d, r\.d\);/.test(blk)
+        && /dens\.push\(P\.ratioOf110\(l\.nn, r\.nn\)\); loom\.push\(lo\.word\); cols\.push\(P\.ratioOf110\(l\.deg, r\.deg\)\);/.test(blk) && /nn: P\.quantile\(P\.nearestSpacing110\(q\.cells\), 0\.5\), d: c\.map\(\(x\) => x\.d\), deg: P\.quantile\(c\.map\(\(x\) => x\.degPerCol\), 0\.5\)/.test(blk)
+        && /P\.readMost110\(dens, P\.WORDS110\.density\)\}; \$\{P\.readMost110\(loom, P\.WORDS110\.loom\)\}; \$\{P\.readMost110\(cols, P\.WORDS110\.columns\)\}/.test(blk));
+}
+console.log("\n39. PART 112 (THE NOTE'S PART 114): THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED");
+{
+    const E = P.EXCH112, TRY112 = (f) => { try { return f(); } catch (e) { return null; } };
+    ok("!! as registered: Part 103's half and quarter for (I); Part 108's three quarters and a quarter for (II)", E.half === 0.5 && E.quarter === 0.25 && E.placement === 0.75 && E.shape === 0.25 && Object.isFrozen(E));
+    ok("!! (I)'s reading at its edges (own 48 and 40): both moved by 4 CARRIES; the right by 3.99 IN PART; both under 2 IT DOES NOT; the right by exactly 2 IN PART; both away IT DOES NOT; no gap refused; a missing median refused",
+        P.readExchange112(44, 44, 48, 40) === "THE PLACEMENT CARRIES THE DIFFERENCE" && P.readExchange112(44.01, 44, 48, 40) === "IN PART" && P.readExchange112(46.01, 41.99, 48, 40) === "IT DOES NOT" && P.readExchange112(46, 41.99, 48, 40) === "IN PART"
+        && P.readExchange112(49, 39, 48, 40) === "IT DOES NOT" && P.readExchange112(44, 43.99, 48, 40) === "IN PART" && /above the left's/.test(MSG93(() => P.readExchange112(40, 40, 40, 40))) && /both exchanged medians/.test(MSG93(() => P.readExchange112(NaN, 40, 48, 40))));
+    const ef = TRY112(() => P.crossedEffects112(41, 35, 38, 37));
+    ok("!! (II)'s two-by-two on a fixture (41, 35, 38, 37): the gap 6, the placement's effect 3.5, the shape's 2.5, summing to the gap; the interaction 1; a missing median refused",
+        ef !== null && ef.gap === 6 && ef.placement === 3.5 && ef.shape === 2.5 && ef.placement + ef.shape === ef.gap && ef.interaction === 1 && /four medians/.test(MSG93(() => P.crossedEffects112(41, 35, NaN, 37))));
+    ok("!! (II)'s reading at its edges (gap 8): the placement's effect 6 PLACEMENT; 5.99 BOTH; 2 SHAPE; 2.01 BOTH; negative SHAPE; no gap refused",
+        P.readCrossed112(48, 40, 46, 42) === "IN THE MEDIAN CELLS, THE PLACEMENT CARRIES THE GAP" && P.readCrossed112(48, 40, 45.99, 42) === "BOTH CARRY IT" && P.readCrossed112(48, 40, 42, 46) === "IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP"
+        && P.readCrossed112(48, 40, 42.02, 46) === "BOTH CARRY IT" && P.readCrossed112(48, 40, 40, 48) === "IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP" && /above theta\(L, L\)/.test(MSG93(() => P.readCrossed112(40, 40, 40, 40))));
+    const cx2 = (bodyId, side, az, el, extra = {}) => ({ bodyId, type: "LPLC2", side, at: "lop", az, el, inside: true, ...extra });
+    const pf = TRY112(() => P.exchangePlan112({ cells: [cx2(1, "R", 10, 0), cx2(2, "R", 20, 0), cx2(3, "R", 60, 0, { inside: false }), cx2(4, "L", -20.5, 0), cx2(5, "L", -10.2, 0), cx2(6, "L", -50, 0)] }));
+    ok("!! (I)'s plan on fixtures: right 1 holds left 5 and right 2 left 4; left 5 and 4 hold right 1 and 2; the unpaired left 6 holds the right cell nearest it (2, 30 degrees; the outside right cell at 60 is not one); a right larger than the left refused",
+        pf !== null && pf.leftOfRight.get(1) === 5 && pf.leftOfRight.get(2) === 4 && pf.leftOfRight.size === 2 && pf.rightOfLeft.get(5) === 1 && pf.rightOfLeft.get(4) === 2 && pf.rightOfLeft.get(6) === 2 && pf.fill.length === 1 && Math.abs(pf.fill[0].deg - 30) < 1e-9 && pf.leftover.join() === "6"
+        && /a left with more cells than the right/.test(MSG93(() => P.exchangePlan112({ cells: [cx2(1, "R", 10, 0), cx2(2, "R", 20, 0), cx2(5, "L", -10.2, 0)] }))));
+    const cal12 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8")), pl = TRY112(() => P.exchangePlan112(cal12));
+    ok("!! (I)'s plan on Part 48's run: every right slot a left cell, every left slot a right cell; the 5 filled slots ARE Part 111's left-over cells (520764, 22557, 33303, 29702, 25136), each holding a right cell",
+        pl !== null && pl.leftOfRight.size === 88 && pl.rightOfLeft.size === 93 && new Set(pl.leftOfRight.values()).size === 88 && pl.fill.length === 5 && pl.leftover.slice().sort((a, b) => a - b).join() === "22557,25136,29702,33303,520764"
+        && pl.fill.every((q) => pl.rightOfLeft.get(q.left) === q.right && pl.leftOfRight.has(q.right)));
+    const W = L.FRAME.w, mir = (idx) => idx.map((i) => Math.floor(i / W) * W + (W - 1 - (i % W))).sort((a, b) => a - b), eqSet = (a, b) => a.length === b.length && a.slice().sort((x, y) => x - y).every((v, i) => v === b[i]);
+    const GEO12 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), F12 = P.builtCellValues(GEO12, JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationTerritoryRun.json"), "utf8"))).field;
+    const mirOk = (arms) => { const a = P.cellOptionsWith({ arms, field: F12 }), b = P.cellOptionsWith({ arms: P.mirrorArms(arms), field: F12 }), sw = { "+x": "-x", "-x": "+x", "+y": "+y", "-y": "-y" };
+        return ["+x", "-x", "+y", "-y"].every((k) => eqSet(b.M[k], mir(a.M[sw[k]])) && eqSet(b.opts.lpi.territories[k], mir(a.opts.lpi.territories[sw[k]])) && eqSet(b.opts.tangential.territories[k], mir(a.opts.tangential.territories[sw[k]]))) && a.M["+x"].length > 0; };
+    const lop12 = GEO12.cells.find((c) => c.layers && Object.values(c.layers).every((q) => q && q.used));
+    ok("!! THE MIRROR: a cell with its arms mirrored (+x and -x exchanged) has sub-fields and inhibitory territories that ARE the original's mirror image, pixel for pixel -- the right's median cell (Part 70's per-arm cell) and a per-cell cell with all four layers its own; mirrored twice IS the original",
+        TRY112(() => mirOk(P.armsFromLayers(GEO12.model.perLayer))) === true && !!lop12 && TRY112(() => mirOk(P.perCellArms(lop12, GEO12.model.perLayer, "rule").arms)) === true
+        && JSON.stringify(P.mirrorArms(P.mirrorArms(P.armsFromLayers(GEO12.model.perLayer)))) === JSON.stringify(P.armsFromLayers(GEO12.model.perLayer)));
+    const bx = SRC93.slice(SRC93.indexOf("// PART 112 (I) (registered first)"), SRC93.indexOf('if (cli.flags.has("--crossed-medians")) {   // PART 112 (II)')), bc = SRC93.slice(SRC93.indexOf("// PART 112 (II) (registered first)"), SRC93.indexOf('if (cli.flags.has("--placements")) {   // PART 110'));
+    const xR = RUN93("--gf", "--per-cell", "--exchange"), xL = RUN93("--gf", "--per-cell", "--exchange", "--side", "L"), cR = RUN93("--gf", "--per-cell", "--crossed-medians"), cL = RUN93("--gf", "--per-cell", "--crossed-medians", "--side", "L");
+    const xP = RUN93("--gf", "--per-cell", "--exchange", "--placements"), xC = RUN93("--gf", "--per-cell", "--exchange", "--crossed-medians"), xG = RUN93("--per-cell", "--exchange"), xS = RUN93("--gf", "--per-cell", "--exchange", "--side", "L", "--read"), cS = RUN93("--gf", "--per-cell", "--crossed-medians", "--side", "L", "--read");
+    ok("!! the dry runs name their four files and Part 112; --exchange with --placements, with --crossed-medians or without --gf refused; a read with --side refused, both commands",
+        xR.status === 0 && /lplc2PopulationExchangeAtRight\.json/.test(xR.stdout) && /Part 112 is registered/.test(xR.stdout) && xL.status === 0 && /lplc2PopulationExchangeAtLeft\.json/.test(xL.stdout) && cR.status === 0 && /lplc2PopulationCrossedMediansRight\.json/.test(cR.stdout) && cL.status === 0 && /lplc2PopulationCrossedMediansLeft\.json/.test(cL.stdout)
+        && xP.status === 2 && /--exchange goes with --gf --per-cell \[--side L\] alone/.test(xP.stderr) && xC.status === 2 && xG.status === 2 && xS.status === 2 && /reads both placements at once/.test(xS.stderr) && cS.status === 2 && /reads both placements at once/.test(cS.stderr));
+    const hasX = ["ExchangeAtRight", "ExchangeAtLeft"].every((f) => fs.existsSync(path.join(ENG, "brain", `lplc2Population${f}.json`))), hasC = ["CrossedMediansRight", "CrossedMediansLeft"].every((f) => fs.existsSync(path.join(ENG, "brain", `lplc2Population${f}.json`)));
+    const rX = RUN93("--gf", "--per-cell", "--exchange", "--read"), rC = RUN93("--gf", "--per-cell", "--crossed-medians", "--read");
+    ok(hasX ? "!! --exchange --read prints the like-for-like check and a reading" : "!! --exchange --read before both runs is refused", hasX ? rX.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rX.stdout) && /READING: /.test(rX.stdout) : rX.status === 2 && /does not exist/.test(rX.stderr));
+    ok(hasC ? "!! --crossed-medians --read prints the like-for-like check and a reading" : "!! --crossed-medians --read before both runs is refused", hasC ? rC.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rC.stdout) && /READING: /.test(rC.stdout) : rC.status === 2 && /does not exist/.test(rC.stderr));
+    ok("!! (I)'s write (its block's own source): each right slot its paired left cell's own arms mirrored; each left slot its paired (or nearest) right cell's own arms mirrored; Part 68's field; each placement's own path and positions; (B') the filled slots removed; the filled slots counted",
+        bx.length > 0 && /const id = plan\.leftOfRight\.get\(c\.bodyId\); if \(id === undefined\) throw new Error\(`no left cell for right slot \$\{c\.bodyId\}`\); built\.set\(c\.bodyId, P\.cellOptionsWith\(\{ arms: P\.mirrorArms\(Lc\.armsOf\(id\)\), field: R\.field \}\)\);/.test(bx)
+        && /const id = plan\.rightOfLeft\.get\(c\.bodyId\), g = R\.byId\.get\(id\);/.test(bx) && /P\.cellOptionsWith\(\{ arms: P\.mirrorArms\(P\.perCellArms\(g, R\.perLayer, "rule"\)\.arms\), field: R\.field \}\)/.test(bx) && /Lc = leftPerCellOf93\(R\.field\), plan = P\.exchangePlan112\(cal\)/.test(bx)
+        && /const cellOf = side === "R"\n/.test(bx) && /to = side === "L" \? P\.LEFT89\.ache : \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, positions = \[\], dropped = \[\];/.test(bx) && /from = side === "L" \? JSON\.parse\(fs\.readFileSync\(path\.join\(ENG, "brain", "lplc2PopulationCalibratedLeftRun\.json"\), "utf8"\)\)\.centre : cal\.population\.centre, to/.test(bx)
+        && /placed = P\.placeCellsCalibrated\(cal, side === "L" \? \{ side: "L", centre: loom \} : \{ centre: loom \}\), r = perCellCoupled93\(placed, cellOf, `Part 112 \(\$\{side === "L" \? "B" : "A"\}\) f \$\{f\}`\);/.test(bx)
+        && /perCellCoupled93\(\{ \.\.\.placed, cells: placed\.cells\.filter\(\(c\) => !filled\.has\(c\.bodyId\)\) \}, cellOf, `Part 112 \(B'\) f \$\{f\}`\)/.test(bx) && /filledCounted: placed\.cells\.filter\(\(c\) => c\.counted && filled\.has\(c\.bodyId\)\)\.length/.test(bx) && /filled = new Set\(plan\.leftover\)/.test(bx));
+    ok("!! (I)'s read (its block's own source): the counted against Parts 86 and 91's at every position; NOT LIKE FOR LIKE makes no reading; the own medians from Parts 86 and 91; the reading's arguments in order (B the right's cells, A the left's)",
+        /q\.f === own\[sd\]\.positions\[i\]\.f && q\.counted === own\[sd\]\.positions\[i\]\.counted/.test(bx) && /own = \{ R: JSON\.parse\(fs\.readFileSync\(RIGHT86, "utf8"\)\), L: JSON\.parse\(fs\.readFileSync\(LEFT91, "utf8"\)\) \};/.test(bx)
+        && /if \(!same\) \{ console\.log\("\[takeLplc2Population\] READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \}/.test(bx) && /mx\[sd\] = P\.quantile\(th, 0\.5\); m\[sd\] = P\.quantile\(th0, 0\.5\);/.test(bx) && /th0 = own\[sd\]\.positions\.map\(\(q\) => thOf112\(q\.population\)\)/.test(bx) && /P\.readExchange112\(mx\.L, mx\.R, m\.R, m\.L\)/.test(bx));
+    ok("!! (II)'s write (its block's own source): the OTHER side's median cell (Part 70's rule) mirrored, one cell for every counted slot, Part 68's field; each placement's own path and positions",
+        bc.length > 0 && /const med = P\.mirrorArms\(side === "L" \? P\.armsFromLayers\(R\.perLayer\) : P\.armsFromLayers\(Lg\.model\.perLayer\)\), medCell = P\.cellOptionsWith\(\{ arms: med, field: R\.field \}\), cellOf = \(\) => medCell;/.test(bc)
+        && /from = side === "L" \? JSON\.parse\(fs\.readFileSync\(path\.join\(ENG, "brain", "lplc2PopulationCalibratedLeftRun\.json"\), "utf8"\)\)\.centre : cal\.population\.centre, to = side === "L" \? P\.LEFT89\.ache : \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \}, positions = \[\];\n    for/.test(bc)
+        && /placed = P\.placeCellsCalibrated\(cal, side === "L" \? \{ side: "L", centre: loom \} : \{ centre: loom \}\), r = perCellCoupled93\(placed, cellOf, `Part 112 \(\$\{side === "L" \? "D" : "C"\}\) f \$\{f\}`\);/.test(bc));
+    ok("!! (II)'s read (its block's own source): the counted against Part 108's at every position; NOT LIKE FOR LIKE makes no reading; theta(R, R) and theta(L, L) from Part 108's files; the reading's arguments in order",
+        /p108Of = \(sd\) => path\.join\(ENG, "brain", sd === "L" \? "lplc2PopulationMedianCellsLeft\.json" : "lplc2PopulationMedianCellsRight\.json"\)/.test(bc) && /q\.f === p108\[sd\]\.positions\[i\]\.f && q\.counted === p108\[sd\]\.positions\[i\]\.counted/.test(bc)
+        && /if \(!same\) \{ console\.log\("\[takeLplc2Population\] READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \}\n        const e = P\.crossedEffects112/.test(bc) && /mc\[sd\] = P\.quantile\(th, 0\.5\); m8\[sd\] = P\.quantile\(th8, 0\.5\);/.test(bc) && /th8 = p108\[sd\]\.positions\.map\(\(q\) => thOf112\(q\.population\)\)/.test(bc) && /P\.readCrossed112\(m8\.R, m8\.L, mc\.R, mc\.L\)/.test(bc));
+}
+
+console.log("\n40. PART 110 (THE NOTE'S PART 117): PVLP011 IN PLACE OF ACHE'S V_i1 (synthetic traces only: nothing of the round is computed here)");
 {
     const K = GF.CONSTANTS, bump = (rv, h = 1) => { const tl = P.loomTimeline(rv); return Array.from({ length: tl.n }, (_, k) => h * Math.exp(-(((k - 0.7 * tl.n) / (0.1 * tl.n)) ** 2))); };
     const same = (a, b) => a.t.length === b.t.length && a.t.every((x, i) => x === b.t[i]) && a.v.every((x, i) => x === b.v[i]);
@@ -1119,6 +1254,5 @@ console.log("\n38. PART 110: PVLP011 IN PLACE OF ACHE'S V_i1 (synthetic traces o
     ok("...a trace too small for the budget (its largest value under D) is refused, and so is a trace of another r/v's length", /no divisive gain/.test(MSG93(() => P.pvlpGain110(bump(0.04, 0.1), 1))) && /the trace has/.test(MSG93(() => P.pvlpGain110(bump(0.02), 1))));
     ok("refusals: an unknown form; a trace of the wrong length; a negative delay", /the form is one of/.test(MSG93(() => P.gfWithPvlp011(0.02, tr, sc, { form: "shunt" }))) && /the trace has/.test(MSG93(() => P.gfWithPvlp011(0.04, tr, sc))) && /delay is seconds/.test(MSG93(() => P.gfWithPvlp011(0.02, tr, sc, { delay: -1 }))));
 }
-
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
