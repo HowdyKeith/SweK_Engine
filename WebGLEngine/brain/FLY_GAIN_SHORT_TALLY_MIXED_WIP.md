@@ -96,14 +96,17 @@ The direction's share of the LOW half's gain is 0.653 on K1 and 0.721 on K2, so 
 * Q2 BETTER on both sets (I had given it 65).
 * Q1 BETTER on both sets (I had given it 30, against 60 for CANNOT).
 * The share SETTLES (50).
-* LEN + DIR within 0.01 of BEFORE on all four halves (85). The differences are 0.0041, 0.0069, 0.0043 and 0.0063, with
-  LEN + DIR always a little above BEFORE.
+* LEN + DIR within 0.01 of BEFORE on all four halves (85). LEN + DIR less BEFORE is +0.0041 (K1 LOW), -0.0069 (K1 HIGH),
+  +0.0043 (K2 LOW) and -0.0063 (K2 HIGH).
+  * **CORRECTED 2026-12-06, the same day, when the gate's verdict row was written.** As first written, this said LEN + DIR was
+    "always a little above BEFORE". On the HIGH halves it is below.
 
 **What it says, and what it does not.**
 * On twice the lives, each half of the correction alone helps the poorly homed lives on both sets.
 * The direction carries about two thirds of the gain (0.65 and 0.72). This settles what the first 600 lives left swinging
   between 40/60 and 10/90.
-* The two parts add up to a little more than the whole on every half, by 0.004 to 0.007. The overlap is small and always the
-  same sign. It is described here, not tested.
+* The two parts add up to a little more than the whole IN SIZE on every half: more help on the LOW halves (by 0.004) and more
+  harm on the HIGH halves (by 0.006 to 0.007). It is described here, not tested. (Corrected the same day; as first written, it
+  said the parts were above the whole on every half.)
 * On the well homed half, both parts cost, and the direction costs most.
 * Of this circuit and these lives. Nothing here is of the animal.

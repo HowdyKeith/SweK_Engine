@@ -10,12 +10,16 @@
 //   2  THE FLIGHT               the short-tally round's flyOne on the K sets; remade as OWN and BEFORE it flies the set-off mixed round's committed homes to the bit
 //   3  THE RECORDS              made here on the set-off mixed round's committed file: Q1 and Q2 each BETTER, WORSE and CANNOT on the LOW half; the share; broken sets refused
 //   4  THE COMMAND              it is this round's; no LEN or DIR flight on the round's lives, no read of its records
+//   5  THE VERDICT              the results file as committed unread at eb85f3f32: the checks, the reading to the line, the words and the share, the parts against the whole, one fly flown again, the note
 // SABOTAGE LOG (2026-12-06, after the set-off mixed file was committed and pinned, before any flight of this round; byte-safe worktree runner, this gate alone): T01 the seed 20261206 1 | T02 the first 600
 //   lives 3 | T03 a tie on K2 1 | T04 the cut at the first quarter 1 | T05 Q1 on the HIGH half 2 | T06 the gain over BEFORE 4 | T07 the share LEN's 2 | T08 settle at 0.3 2 | T09 one set decides 1 | T10 the tie
 //   unchecked 1 | T11 the pin unchecked 1 | T12 the share on the HIGH half 1. None went 0 red. And building it: the share row first tested 0.5 against 0.65, which is 0.15000000000000002 apart in floating point;
 //   the boundary is now tested at 0 and 0.15, exact.
+// THE VERDICT'S SABOTAGES (2026-12-06, after the reading, the same runner, this gate alone): V1 the bootstrap's seed 2 | V2 the cut one life lower 3 | V3 the share LEN's 4 | V4 DIR flown as LEN 7.
+//   Writing the verdict row FOUND an error in the result as first written (LEN + DIR is below BEFORE on the HIGH halves, not above); the note and the backlog are corrected and say so.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as W from "./flyGainShortTallyMixed.mjs";
@@ -96,9 +100,36 @@ section(() => {
     const c = src("tools/ship/takeFlyGainShortTallyMixed.mjs");
     ok("!! the command is this round's: every fly on both K sets, HOMEP draw 1 on K1's first 50 lives a second time with no tie, the set-off mixed round's file read, no score printed", /FP\.flyOne\(args\.arm, args\.s, args\.k, A\.flightF\(allFiles\(\)\)\)/.test(c) &&
         /FP\.flyOne\("HOMEP", FP\.SEEDS\[0\], 1, A\.flightF\(allFiles\(\)\), FP\.K1\.slice\(0, FP\.RECHECK\), null\)/.test(c) && /FP\.fileOf\(fs\.readFileSync\(path\.join\(ENG, FP\.SOM\.RESULTS\)\)\)/.test(c) && /import \* as FP from "\.\/flyGainShortTallyMixed\.mjs"/.test(c) && /no score is printed/.test(c) && !/\bJ1\b/.test(c));
-    const me = src("tools/ship/flyGainShortTallyMixed-selfcheck.mjs").replace(/\/\/.*$/gm, "");
-    ok("!! THIS GATE FLIES NO LEN OR DIR LIFE OF THE ROUND'S (one real flyOne, over no lives: its tie), READS NO RECORD OF THIS ROUND'S, and starts no process", (me.match(/W\.flyOne\("H16BYC"/g) || []).length === 1 && /W\.flyOne\("H16BYC", 7, 1, F, \[\]\)/.test(me) &&
-        !/path\.join\(ENG, W\.RESULTS\)/.test(me) && !/import[^;]*child_process/.test(me));
+    const parts = src("tools/ship/flyGainShortTallyMixed-selfcheck.mjs").split("// ==" + "= THE VERDICT"), me = parts[0].replace(/\/\/.*$/gm, "");
+    ok("!! BEFORE THE VERDICT THIS GATE FLIES NO LEN OR DIR LIFE OF THE ROUND'S (one real flyOne, over no lives: its tie), READS NO RECORD OF THIS ROUND'S, and starts no process", parts.length === 2 && (me.match(/W\.flyOne\("H16BYC"/g) || []).length === 1 && /W\.flyOne\("H16BYC", 7, 1, F, \[\]\)/.test(me) &&
+        !/path\.join\(ENG, W\.RESULTS\)/.test(me) && !/import[^;]*child_process/.test(parts.join("")));
+});
+// === THE VERDICT (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md section 7): the only read of the round's records and the only LEN and DIR flight of its lives are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at eb85f3f32 before it was read, and is read here from the file; one fly flown again on 10 lives, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL, so);
+    ok("!! the results file is the one the run wrote: 97 records, sha256 9f5daa34d9b464e5...", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "9f5daa34d9b464e5bce6a78713e86e5a15a830611dec18db2eed5fd0888c5691");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once (the bootstrap's stream the same)", R.checks.length === 0 && J(W.readingLines(R).slice(1)) === J([
+        "  Q1 LOW half, LEN less OWN on K1: mean +0.0198, sd 0.0832, t 5.82, p 9.483e-9 BETTER | 99% [+0.0112, +0.0287] BETTER: BETTER",
+        "  Q1 LOW half, LEN less OWN on K2: mean +0.0148, sd 0.0816, t 4.43, p 1.118e-5 BETTER | 99% [+0.0063, +0.0235] BETTER: BETTER",
+        "  Q2 LOW half, DIR less OWN on K1: mean +0.0372, sd 0.2145, t 4.25, p 2.451e-5 BETTER | 99% [+0.0150, +0.0598] BETTER: BETTER",
+        "  Q2 LOW half, DIR less OWN on K2: mean +0.0381, sd 0.2059, t 4.53, p 7.076e-6 BETTER | 99% [+0.0169, +0.0601] BETTER: BETTER",
+        "      described K1 LOW (600): gain over OWN BEFORE +0.0529, LEN +0.0198, DIR +0.0372; LEN + DIR +0.0570",
+        "      described K1 HIGH (600): gain over OWN BEFORE -0.0824, LEN -0.0125, DIR -0.0768; LEN + DIR -0.0893",
+        "      described K2 LOW (600): gain over OWN BEFORE +0.0485, LEN +0.0148, DIR +0.0381; LEN + DIR +0.0528",
+        "      described K2 HIGH (600): gain over OWN BEFORE -0.0845, LEN -0.0145, DIR -0.0763; LEN + DIR -0.0908",
+        "      described: the direction's share of the LOW half's gain, DIR / (LEN + DIR): K1 0.653, K2 0.721 -> SETTLES (within 0.15 is SETTLES; a description, not a word of the round)",
+        "-> Q1: ON THE POORLY HOMED LIVES THE SHORTER TALLY ALONE FINDS HOME BETTER THAN THE FLY'S OWN",
+        "-> Q2: ON THE POORLY HOMED LIVES THE CORRECTED DIRECTION ALONE FINDS HOME BETTER THAN THE FLY'S OWN"]));
+    ok("!! *** Q1 BETTER AND Q2 BETTER ON BOTH SETS; THE DIRECTION'S SHARE 0.653 AND 0.721, SETTLES ***", R.q1 === 0 && R.q2 === 0 && R.Q1.every((q) => q.word === 0) && R.Q2.every((q) => q.word === 0) && R.settle === 0 && Math.abs(R.share[0] - 0.653) < 5e-4 && Math.abs(R.share[1] - 0.721) < 5e-4);
+    ok("!! DESCRIBED: LEN + DIR is beyond BEFORE in size on all four halves: above it on the LOW halves by 0.004, below it on the HIGH halves by 0.006 to 0.007", R.per.every((p) => { const d = (h) => p.gain[h].LEN + p.gain[h].DIR - p.gain[h].BEFORE;
+        return d("lo") > 0.004 && d("lo") < 0.0045 && d("hi") < -0.006 && d("hi") > -0.007; }));
+    const rec = lines.find((r) => r.kind === "fly" && r.arm === "COURSE64" && r.s === 6 && r.set === 2), again = W.flyOne("COURSE64", 6, 2, F, W.K2.slice(0, 10), null);
+    ok("!! FLOWN AGAIN AFTER THE READING: COURSE64 draw 6 on K2's first 10 lives gives its record's LEN and DIR homes to the bit", J(again.len) === J(rec.len.slice(0, 10)) && J(again.dir) === J(rec.dir.slice(0, 10)));
+    const note = fs.readFileSync(path.join(ENG, "brain", "FLY_GAIN_SHORT_TALLY_MIXED_WIP.md"), "utf8").replace(/\s+/g, " "), res = note.slice(note.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the sha, the share, and every expectation against what came", /## 7\. The result/.test(note) && /eb85f3f32/.test(res) && /9f5daa34/.test(res) &&
+        /\*\*Q1: ON THE POORLY HOMED LIVES THE SHORTER TALLY ALONE FINDS HOME BETTER THAN THE FLY'S OWN\.\*\*/.test(res) && /\*\*Q2: ON THE POORLY HOMED LIVES THE CORRECTED DIRECTION ALONE FINDS HOME BETTER THAN THE FLY'S OWN\.\*\*/.test(res) &&
+        /so it \*\*SETTLES\*\*/.test(res) && /\*\*Against the expectations\.\*\* All four came/.test(res));
 });
 console.log(`\nflyGainShortTallyMixed-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
