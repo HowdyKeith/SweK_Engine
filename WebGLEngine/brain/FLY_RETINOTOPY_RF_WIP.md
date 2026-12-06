@@ -4496,3 +4496,80 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 **What it leaves (round 2, registered next as Part 112):**
 - **The placement exchanged:** each side's cells, own shapes kept, at the other side's placement, paired as here.
 - **The median cells crossed** (cheap, and it settles the assumption above): each side's placement with the other side's median cell. With Part 108's two runs this completes a two-by-two of placement against median shape, with the variation removed.
+
+## Part 112. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3): THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED, REGISTERED (2026-12-06; before its code and before any run)
+
+Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, suggested round 2, `fly-lplc2-placement-exchanged`).
+
+**THE QUESTION.**
+- Part 109: with every cell its side's median cell, the sides' gap is 5.93 of 7.97. It read that as the placement carrying about three quarters.
+- Part 111: the placements show no gross difference. It also found Part 109's attribution untested: with the variation removed, the median shapes were never exchanged.
+- **This round tests both:**
+  - **(I) The placements exchanged:** each side's cells, own shapes kept, at the other side's placement.
+  - **(II) The median cells crossed:** each side's placement with the other side's median cell. With Part 108's two runs it makes a two-by-two of placement against median shape.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 111, including Part 111's pairing.
+- Checked for this design (counts only): every inside cell has its own measured geometry, the right's 88 in Part 66's run (91 cells) and the left's 93 in Part 91's (94).
+- **Not seen:** any exchanged or crossed run.
+
+**THE PAIRING (fixed now): Part 110's.**
+- The left's cells mirrored into the right eye (azimuth negated), and the right's 88 paired one to one with the 93 mirrored left cells by least total great-circle distance (the Hungarian method on Part 48's run).
+- The 5 left cells left over: 520764, 22557, 33303, 29702 and 25136.
+
+**(I) THE PLACEMENTS EXCHANGED (fixed now).**
+- **(A) The left's cells at the right's placement:**
+  - the right's placement, path and five positions, exactly as Part 85 (Part 86's counted);
+  - each right slot holds its paired left cell, its own arms by Part 70's rule (Part 91's per-cell geometry), mirrored into the right's frame by exchanging +x and -x (as Parts 94 and 103);
+  - the 5 left-over left cells are not used.
+- **(B) The right's cells at the left's placement:**
+  - the left's placement, path and five positions, exactly as Part 89 (Part 91's counted);
+  - each left slot holds its paired right cell, its own arms by Part 70's rule (Part 85's), mirrored into the left's frame;
+  - **each of the 5 unpaired left slots** holds a second copy of the right cell nearest it (great-circle, mirrored). The left's count is kept, and no cell shape is invented.
+  - **A reported variant (B'):** the same with the 5 unpaired slots left empty (no cell placed). No reading is made on it.
+- Part 68's field for every cell, as Parts 89, 103 and 108. The coupling of Part 59 and Part 42's four looms, as there.
+- **The like-for-like check, before the reading:** (A)'s counted at each position must be Part 86's and (B)'s Part 91's. If not, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**(I)'S READING (fixed now).** M_A and M_B are the medians over the five positions of (A)'s and (B)'s own theta\*. M_R 47.15 and M_L 39.18 are the sides' own (Parts 86 and 91), computed at the read from their files; the gap is 7.97.
+- **"THE PLACEMENT CARRIES THE DIFFERENCE"** iff the right's cells at the left's placement fall by at least half the gap (M_B <= M_R - 3.99) AND the left's cells at the right's placement rise by at least half (M_A >= M_L + 3.99).
+- **"IT DOES NOT"** iff each moves by less than a quarter of the gap toward the other (under 1.99), or away.
+- Otherwise **"IN PART"**.
+- These are Part 103's lines, so the two exchanges read alike.
+
+**(II) THE MEDIAN CELLS CROSSED (fixed now).**
+- **(C)** the right's placement, path and five positions, every counted cell the LEFT's median cell (Part 108's left arms, mirrored into the right's frame);
+- **(D)** the left's placement, path and five positions, every counted cell the RIGHT's median cell (Part 108's right arms, mirrored into the left's frame).
+- Otherwise exactly as Part 108's two runs.
+- **The like-for-like check:** (C)'s counted must be Part 108's right and (D)'s Part 108's left.
+
+**(II)'S READING (fixed now).** theta(placement, median cell) over the five positions' medians:
+- From Part 108: theta(R, R) 41.13 and theta(L, L) 35.20, computed at the read from Part 108's files. The gap' is 5.93.
+- The new: theta(R, L) from (C) and theta(L, R) from (D).
+- **The placement's effect** = [(theta(R, R) - theta(L, R)) + (theta(R, L) - theta(L, L))] / 2. **The shape's effect** = [(theta(R, R) - theta(R, L)) + (theta(L, R) - theta(L, L))] / 2. The two sum to the gap'.
+- **"IN THE MEDIAN CELLS, THE PLACEMENT CARRIES THE GAP"** iff the placement's effect is at least 3/4 of the gap'.
+- **"IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP"** iff it is at most 1/4, a negative effect included.
+- Otherwise **"BOTH CARRY IT"**. These are Part 108's lines.
+- **Reported:** the interaction, theta(R, R) - theta(R, L) - theta(L, R) + theta(L, L).
+
+**ALSO REPORTED, for every run:** each population's theta\* at each position beside its own side's; the coupled theta\* (Ache's linear LC4); the counted number; and, for (B), how many filled slots are counted at each position.
+
+**THE MIRROR.** Every exchange and crossing mirrors a cell's arms by exchanging +x and -x, as Parts 94 and 103. The gate checks that the mirrored cell's sub-fields and inhibitory territories are the exact mirror image of the original's, pixel for pixel.
+
+**EXPECTATIONS.**
+- **(I):** Part 111 found no gross placement difference, and the shapes' variation carries a quarter or more.
+  - "THE PLACEMENT CARRIES THE DIFFERENCE", about 20 %;
+  - "IN PART", about 40 %;
+  - "IT DOES NOT", about 40 %.
+- **(II):** the left's median cell has smaller, less lopsided sub-fields (Part 91), and smaller sub-fields lower theta\* (Part 64). Part 105 found the shapes matter little when the variation is kept, but larger cells may dominate there.
+  - "THE SHAPE CARRIES THE GAP", about 35 %;
+  - "BOTH", about 40 %;
+  - "THE PLACEMENT CARRIES THE GAP", about 25 %.
+
+**What it would not say.**
+- Which aspect of the fine arrangement matters, if (I) reads that the placement carries the difference.
+- Whether the left's placement is the eye's or the calibration's, or the reconstruction's part.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**The code, after this commit.** In `tools/ship/takeLplc2Population.mjs`, each run is written once and both sides are read once, together:
+- `--gf --per-cell --exchange [--side L] [--write | --read]` writes `brain/lplc2PopulationExchangeAtRight.json` (A) and `...ExchangeAtLeft.json` ((B), with (B') in it).
+- `--gf --per-cell --crossed-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationCrossedMediansRight.json` (C) and `...Left.json` (D).
