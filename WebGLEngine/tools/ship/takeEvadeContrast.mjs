@@ -10,7 +10,7 @@ import { build, runIfMain, effectStatus, statusAt, BAR_EDGE } from "./takeEvadeP
 import { loadRuns, signed, FIND_EDGE, FIND_Z } from "./takeSubLeague.mjs";
 import { effectOf, opponentsOf } from "./takeEvadeAway.mjs";
 
-const ENG = fileURLToPath(new URL("../../", import.meta.url));
+export const ENG = fileURLToPath(new URL("../../", import.meta.url));   // the engine root: the default reader and the existence checks start here (the gate pins it)
 /** THE THRESHOLD of the groups (chosen after the type round's records were seen, said in the registration): HIGH is an opponent with an evadeTurn of this or more. The registered HIGH group of each hunter (the opponents of the hunter with such an evadeTurn, in the order of BOATS), and the two boats the registration reports apart (fast, and not turning). */
 export const SPLIT = 2.6;
 export const HIGH_NAMES = Object.freeze({ league7001: Object.freeze(["league7100", "league7103", "exploit7200", "exploit7204"]), exploit7204: Object.freeze(["league7001", "league7100", "league7103", "exploit7200"]), league7100: Object.freeze(["league7001", "league7103", "exploit7200", "exploit7204"]) });
@@ -116,7 +116,7 @@ export function reportLines(rows, rules, name) {
     return L;
 }
 
-const readJson = (f) => (fs.existsSync(ENG + f) ? JSON.parse(fs.readFileSync(ENG + f, "utf8")) : null);
+export const readJson = (f) => (fs.existsSync(ENG + f) ? JSON.parse(fs.readFileSync(ENG + f, "utf8")) : null);
 
 /** The command: argv (after the program), io { log, exists, write, read, fly, devSet, heldSet } (defaults: the console and the file system; `read(path)` gives parsed JSON or null; `fly` replaces the flying and `devSet` / `heldSet` name a smaller set to fly in the DEV / HELD mode, all for the gate, which never flies the registered sets). Returns the exit code. */
 export function command(argv, io = {}) {
