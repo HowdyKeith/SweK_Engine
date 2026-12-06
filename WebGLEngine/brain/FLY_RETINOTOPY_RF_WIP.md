@@ -1436,3 +1436,31 @@ Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGR
 
 ### What this does NOT say
 Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
+
+## Part 47. THE LATTICE CALIBRATED TO THE EYE, RESULT (2026-12-06): CALIBRATED -- 4.8 DEGREES A COLUMN, AND THE GIANT FIBER'S LOOMING CELLS LOOK FRONT-SIDEWAYS ON THE EQUATOR
+Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibration.py` from Zhao et al.'s four map files, sha256 as registered, and male-cns through Neuprint; run twice, the same bytes), committed before it was read and read once. Nothing was seen before the commit except that the tool's stop rule did not fire (all 42 DRA indices resolved to mapped columns).
+
+**The readings, as the tool printed them:** Q2 `THE LATTICE IS CALIBRATED`. Q3 `5 DEGREES A COLUMN HOLDS`.
+
+**Q1, the fit.** Right: the identity symmetry, offset (-18, -22); **29 of male-cns's 42 DRA columns land on Zhao's DRA (h = 0.69)**; 740 of Zhao's 778 columns are covered (o = 0.95; male-cns has 886 columns on this side). Left: **the swap symmetry (x, y) -> (y, x), a reflection**, offset (-20, -19); 24 of 41 DRA columns (h = 0.585); 769 of 778 covered (0.99; 875 columns). **The method chose freely among the 12 symmetries per side and picked a mirror for the left eye and none for the right**, which is what two mirror-image eyes on the same coordinates should give: a check the data passed, not an assumption it was given. (The left eye's DIRECTIONS are still the right eye's mirrored, by assumption.)
+
+**Q2, the calibration.** 97.1 % of the 311 LC4 and LPLC2 cells are interior (9 EDGE: LC4 right 3, LPLC2 right 5, LPLC2 left 1). The two methods -- one column to one column (A) and the stretched whole-eye map (B) -- agree to a **median 6.0 degrees** (90th percentile 15.2); by side, right 9.1, left 4.6. So the cells' directions are good to about 5 to 10 degrees, with the right side's nearer the registered 10-degree line: the right lattice has 108 more columns than Zhao's, and B spreads them where A drops them.
+
+**Q3, degrees a column.** The cells' local inter-ommatidial angle: **median 4.83 degrees** (10th to 90th percentile 4.03 to 5.84), the same on both sides. **Part 42's 5 degrees a column, flagged UNVERIFIED, holds** within the registered 4 to 6 degrees; `POP.degPerCol` is not changed by this round, and the flag can be lifted with this Part cited.
+
+**Q4, where the looming cells look** (azimuth positive to the fly's left; 5th percentile / median / 95th):
+
+| cells | azimuth | elevation | within 20 deg of Ache's loom |
+|---|---|---|---|
+| LC4 right (55) | -124 / **-57** / -11 | -51 / 3 / 53 | 8 |
+| LC4 left (71) | 5 / **62** / 125 | -45 / 5 / 55 | 10 |
+| LPLC2 right (91) | -129 / **-60** / -11 | -46 / 3 / 50 | 15 |
+| LPLC2 left (94) | 2 / **61** / 126 | -39 / 5 / 53 | 13 |
+
+**The Giant Fiber's looming cells cover each eye from near the front (about 10 degrees off the midline) to well behind (about 125 degrees), and from 45 degrees below the equator to 50 above, centred about 60 degrees to the side and just above the equator.** Ache et al.'s loom (50 degrees to the side, 11 up) sits close to the populations' centre; 46 cells (18 LC4, 28 LPLC2) look within 20 degrees of it. The right side's azimuths come out negative and the left's positive, as they must.
+
+**What this changes.** The lattice now has degrees: a loom anywhere on the eye can be placed on the LC4 and LPLC2 cells by its azimuth and elevation, which is what the Giant Fiber model (`brain/flyGfLoomModel.mjs`, no spatial term) and Part 42's population lacked. The population's 5 degrees a column was a good guess (4.8), and its loom centred on the population's mean position is close to Ache's (60 against 50 degrees azimuth).
+
+**Expectations, hit and missed (registered in Part 46).** Held: h >= 0.5 on both sides (50); 5 DEGREES HOLDS (55); at least 90 % of the cells interior (70: 97 %); the LPLC2 medians in the front half (70: about 60 degrees); at least 10 cells of each type within 20 degrees of Ache's loom (60: LC4 18, LPLC2 28). Missed: **Q2, I gave CALIBRATED 25 (ROUGHLY 45) and it read CALIBRATED** -- by the median 6.0 degrees against the 10-degree line; the right side alone (9.1) is close to it.
+
+**What this does NOT say.** One female eye (Zhao's, FAFB) carried onto one male lattice; the DRA anchors only 58 to 69 % of its columns exactly; the left eye's directions are a mirror by assumption; a cell's direction is its dendritic centroid's column, not its receptive field (Part 3's footprints are 2 to 3 columns, about 10 to 15 degrees, in radius). The EDGE cells' directions are extrapolated.
