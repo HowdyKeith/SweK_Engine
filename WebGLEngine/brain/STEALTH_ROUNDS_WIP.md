@@ -1230,3 +1230,21 @@ Chosen setting: g 30, h 1, kappa 300, q 0 in 21 of 22 folds (one fold g 30, h 3,
 **Predictions (confidence).** 1 B holds at both geometries (80 %: knee-free settings are in the pool). 2 **C holds at both (35 %).** 3 the mean predicted moving response at 0.2 is at most 0.12 at both (35 %). 4 a knee is chosen in at least 8 folds at both (50 %). 5 the full selection beats Round 50's pooled value by more than 1 at both (50 %).
 **Verdict.** **SUPPORTED iff B AND C hold at both geometries.**
 **Said before the runs.** Same 497 held-out trials as Rounds 35 to 50 (95 at contrast 0.2); the knee was designed after seeing the animals' contrast pattern (Round 48) and its grid after the stimulus' own contrast (above); each round selects among 75 or 65 settings; the two rounds share one mechanism, so a pass in one and a failure in the other is itself the finding (the knee is not a general law).
+
+## Rounds 51 and 52 RESULTS (2026-12-06; `brain/crabCV51Runs/` and `brain/crabCV52Runs/` committed unread, 480 runs, each round read ONCE by `brain/crabCV5152Agg.mjs`, written and committed before any run): **BOTH NOT SUPPORTED**
+**Reproduction check.** Inside the program the knee-free selections reproduce Round 45 (-310.42; model - null 2 -13.42, 2 folds) and Round 50 (-291.40 and -289.72) to the digit.
+**Round 51 (10 s exponential, polarity "both", 75 settings): NOT SUPPORTED (B).** Full selection pooled -310.42 -> **-305.67** (+4.74); model - plain null 11.91 (8 folds: A met); **model - null 2 -8.68 (3 folds): B not met** (Round 45: -13.42); contrast 0.2 vs null 2 -2.64 [-3.86, -1.19] (Round 45: -9.92): C not met; mean predicted moving at 0.2 **0.268** (Round 45: 0.382; observed 0.041). Chosen in every fold: g 1000, h 3, kappa 300, q 1000, **c50 0.08 (the TOP of the knee grid)**, n 8 (9 folds) or 4 (2). Predictions: 1 B MISSED (20 %); 2 A HELD (50 %); 3 C MISSED (20 %); 4 knee in at least 8 folds HELD, 11 (70 %); 5 moving at most 0.12 MISSED (25 %); 6 beat -310.42 by more than 5 MISSED, 4.74 (60 %).
+**Round 52 (collision course, polarity "on", 65 settings): NOT SUPPORTED (B and C at both).**
+| | G1 (r/v 0.5) | G2 (r/v 0.6) |
+|---|---|---|
+| pooled model (Round 50 knee-free) | -293.29 (-291.40) | -292.09 (-289.72) |
+| model - null 2 (folds) | 3.70 (6): B not met | 4.90 (8): B not met |
+| contrast 0.2 vs null 2 [95 %] | 6.78 [0.05, 12.22]: C met | 4.94 [-1.90, 10.39]: C not met |
+| mean predicted moving / static at 0.2 | **0.089** / 0.095 | 0.143 / 0.086 |
+| knee chosen in folds | 8 | 2 |
+Predictions: 1 B at both MISSED (80 %); 2 C at both MISSED (35 %); 3 moving at most 0.12 at both MISSED (G2 0.143; 35 %); 4 knee in at least 8 folds at both MISSED (50 %); 5 beat Round 50 by more than 1 MISSED (50 %).
+**What it says, plainly.**
+* **The knee does what it was built for at one geometry**: at G1 the predicted moving response at contrast 0.2 falls from 0.188 to 0.089 (observed 0.041) and the contrast-0.2 bootstrap clears zero. But the same selection is 1.9 units worse overall at G1 and 2.4 worse at G2 than the knee-free one, and B fails at both: the knee buys contrast 0.2 at the price of the other contrasts' fit, which is what Round 48 found for the strength sweep, now with a contrast-dependent term.
+* **On the exponential stimulus the knee helps in the right direction and is nowhere near enough**: +4.74 pooled and 0.382 -> 0.268 at contrast 0.2, still 8.7 below the two-constant null. The choice sat at the TOP of the knee grid (0.08) in every fold, and g, q at the top of their grids as well, so the edge is not explored (not run). That is a limit of this grid, not a result.
+* **Inference, not shown:** the animals' pattern (deep suppression only at 0.2) may come from the stimulus' detection threshold rather than a divisive term of the form tried; a threshold on the drive (Round 48's other candidate) is the untried structure.
+**Series position after Round 52.** The collision-course model (polarity "both" or "on", knee-free) remains the best-supported crab model (Rounds 40, 41, 50); the knee does not improve it in cross-validation; no model reproduces the exponential cells. NOT YET DONE: a drive threshold instead of a divisive knee; knee, g and q grids extended past their tops on the exponential; the Santon movies; the 4b-E weights.
