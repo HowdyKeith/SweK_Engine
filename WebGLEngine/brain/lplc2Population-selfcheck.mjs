@@ -40,7 +40,7 @@
 //  36  PART 104      von Reyn's Table S1 as read, and Ache's constants in it; the eight units; equation 7 as rendered and in Part 96's form; the unit check; the delayed term; the command's --table-s1
 //  37  PART 108      the reading's edges; the median cell IS Part 70's per-arm cell; the command's --median-cells, its like-for-like check against Parts 80 and 91
 //  38  PART 110      the measures and readings on fixtures; the Hungarian method against brute force; the mirrored pairing on fixtures and Part 48's counts; the command's --placements
-//  39  PART 112      both readings' edges; the two-by-two; the exchange plan on fixtures and Part 48's run; THE MIRROR pixel for pixel; the command's --exchange and --crossed-medians
+//  39  PART 112      (the note's Part 114 since the merge of 2026-12-06; the code keeps 112) both readings' edges; the two-by-two; the exchange plan on fixtures and Part 48's run; THE MIRROR pixel for pixel; the command's --exchange and --crossed-medians
 // 2026-12-06 -- PART 112 (section 39): 36 mutants, every one red by name: Q1 half at 0.6 2 | Q2 quarter at 0.3 2 | Q3 three quarters at 0.7 2 | Q4 a quarter at 0.3 for (II) 2 | Q5
 //   CARRIES on either side 1 | Q6 IT DOES NOT at a quarter 1 | Q7 the left's move reversed 1 | Q8 the placement's effect the shape's 2 | Q9 the interaction's sign 1 | Q10 SHAPE strict 1 |
 //   Q11 PLACEMENT strict 1 | Q12 the fill the farthest right cell 1 | Q13 the fill against the unmirrored left cell 1 | Q14 a right cell outside the map as a fill 2 | Q15 the fill not
@@ -1164,7 +1164,7 @@ console.log("\n38. PART 110: THE TWO SIDES' PLACEMENTS ABOUT THE LOOM (a reporte
         && /dens\.push\(P\.ratioOf110\(l\.nn, r\.nn\)\); loom\.push\(lo\.word\); cols\.push\(P\.ratioOf110\(l\.deg, r\.deg\)\);/.test(blk) && /nn: P\.quantile\(P\.nearestSpacing110\(q\.cells\), 0\.5\), d: c\.map\(\(x\) => x\.d\), deg: P\.quantile\(c\.map\(\(x\) => x\.degPerCol\), 0\.5\)/.test(blk)
         && /P\.readMost110\(dens, P\.WORDS110\.density\)\}; \$\{P\.readMost110\(loom, P\.WORDS110\.loom\)\}; \$\{P\.readMost110\(cols, P\.WORDS110\.columns\)\}/.test(blk));
 }
-console.log("\n39. PART 112: THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED");
+console.log("\n39. PART 112 (THE NOTE'S PART 114): THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED");
 {
     const E = P.EXCH112, TRY112 = (f) => { try { return f(); } catch (e) { return null; } };
     ok("!! as registered: Part 103's half and quarter for (I); Part 108's three quarters and a quarter for (II)", E.half === 0.5 && E.quarter === 0.25 && E.placement === 0.75 && E.shape === 0.25 && Object.isFrozen(E));

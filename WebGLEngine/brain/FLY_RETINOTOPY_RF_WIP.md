@@ -4321,7 +4321,7 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
 
 ## Part 109. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2), RESULT OF PART 108 (2026-12-01; `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each run once, committed unread at `6b013a14b`, then read ONCE together): **BOTH CARRY IT** -- the placement carries about three quarters of the gap (5.93 of 7.97), 0.05 short of the PLACEMENT line
 
-**NOTE ADDED 2026-12-06 (Part 113):** the reading and every number below stand. Its interpretation, that the placement carries about three quarters of the gap, does not: Part 112 tested it. The cells carry the difference; the median-cell gap is about two thirds median shape (3.86) and one third placement (2.07). See Parts 111 and 113.
+**NOTE ADDED 2026-12-06 (Part 115):** the reading and every number below stand. Its interpretation, that the placement carries about three quarters of the gap, does not: Part 114 tested it. The cells carry the difference; the median-cell gap is about two thirds median shape (3.86) and one third placement (2.07). See Parts 111 and 115.
 
 **Before the runs:**
 - The code was sabotaged: M1 to M17, every one red by name. Part 103's N14 was re-anchored and is red.
@@ -4495,11 +4495,94 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 - Whether the fine arrangement changes theta\* (round 2 runs that).
 - Whether the left's placement is the eye's or the calibration's.
 
-**What it leaves (round 2, registered next as Part 112):**
+**What it leaves (round 2, registered next as Part 114):**
 - **The placement exchanged:** each side's cells, own shapes kept, at the other side's placement, paired as here.
 - **The median cells crossed** (cheap, and it settles the assumption above): each side's placement with the other side's median cell. With Part 108's two runs this completes a two-by-two of placement against median shape, with the variation removed.
 
-## Part 112. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3): THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED, REGISTERED (2026-12-06; before its code and before any run)
+## Part 112. A SECOND LATTICE CALIBRATION, DRA FIRST, REGISTERED (2026-12-06, before any direction or angle of the eye map is read)
+
+**RENUMBERED AT THE MERGE, said plainly.** This Part and Part 113 were registered, run and read in a session whose clone did NOT have Parts 46 to 111 (the other chat's line, pushed to the same branch while this one worked from the 2026-11-30 handoff). They were written as "Part 46" and "Part 47", and `brain/flyLatticeCalibration.json`'s `registered` field still says Part 46 (the file is kept as it was committed unread). Their text below is as registered; only the headings and the cross-references are renumbered. Parts 46 to 49 had already calibrated the lattice another way; Part 113 sets the two side by side.
+
+### Why
+Every LC4 and LPLC2 cell here has a lattice position (`vendor/male-cns/giant-fiber-visual-retinotopy.json`, the lobula centroid `lo.x`, `lo.y`), but the lattice was never tied to visual angle: Part 42's population ran at **5 degrees a lattice column, a figure from memory, flagged UNVERIFIED**. Zhao et al. 2025 (Nature, doi 10.1038/s41586-025-09276-5) mapped each medulla column of the FAFB volume to the viewing direction of its ommatidium (micro-CT of the eye). This round carries that map onto the male-cns lattice and gives every LC4 and LPLC2 cell an azimuth and an elevation.
+
+### The data
+**The eye map:** `github.com/reiserlab/eyemap_T4`, commit 99d2a43 (2025-07-09), cloned read-only through the session's git proxy; its code is read, never run. Licence **GPL-3**: by Keith's decision (2026-11-30) the derived per-cell angles may be committed, credited to Zhao et al.; none of the repository's files are.
+
+| file | bytes | sha256 | what is used |
+|---|---|---|---|
+| `data/eyemap.RData` | 182,218 | `c3f63c69afdc3f381cdafabb1d376b8e25ec5a71bce67550ae42fcdd79cf618e` | `eyemap` (778 rows: [Mi1 index, lens index]), `ucl_rot_sm` (778 unit vectors, the smoothed ommatidial directions) |
+| `data/med_ixy.RData` | 2,337 | `4c2430e8e2b8e488d2d26643e141b1622d46b464ea3f43b016d0cb0b27bd5ff7` | `med_ixy` ([Mi1 index, hex x, hex y]) |
+| `data/hexnb_ind_dist.RData` | 44,853 | `6827b5c2005320152f029eff8f603249f4bd129f1b004976562fc40a69900d5c` | `nb_dist_ucl` (each column's angle to its six neighbours, radians), `nbco` (the neighbour offsets) |
+| `data/Mi1_ind.RData` | 561 | `6993aca23a14ecc66179f2d7ddbdf0035fd2ba5ede46cad344c1130ed1a0d6d8` | `Mi1_ind_DRA` (42 dorsal-rim columns, as Mi1 indices) |
+
+**Read before this registration, said plainly:** the objects' names and shapes; the authors' code for the frame and the hex axes; and two method checks on male-cns, not on the map: (1) male-cns lobula column ROIs `LO_<side>_col_x_y` ARE the medulla hex ids (Tm1, Tm2, Tm9: 95 to 97 % of cells have their top lobula column at their `assignedOlHex`, the misses one column off; 2026-11-30); (2) male-cns's hex neighbours are (+-1,0), (0,+-1), (1,1), (-1,-1) on both sides (Mi1 cells' spill into adjacent columns) -- exactly Zhao's `nbco`. No direction, angle or DRA position of the map was read.
+
+**The frame (the authors' own, `eyemap_func.R`):** z is the normal to the eye's equatorial plane (fitted to the ommatidial chirality rows), x the front, y the fly's LEFT. Elevation = 90 - theta (theta from +z); azimuth = atan2(y, x), **positive to the left**, in (-180, 180]. The map is the **right** eye. **male-cns:** the columns are the Mi1 cells with an `assignedOlHex1/2`, per `somaSide`; the dorsal-rim columns are the top medulla column ROI (`ME_<side>_col_x_y`, by synapses) of every R7d and R8d cell, per side. Both read through Neuprint with the environment's token.
+
+### The method
+Zhao's columns: each `eyemap` row with its hex (x, y) from `med_ixy` (by Mi1 index), its direction from `ucl_rot_sm`, and its local angle = the mean of its finite neighbour angles in `nb_dist_ucl`, in degrees. The DRA columns: `Mi1_ind_DRA` resolved through `med_ixy`; **if any of the 42 does not resolve to a mapped column, the tool stops** (the index's meaning is then not what this registration assumes). Hex coordinates embed in the plane as x a + y b with a = (1, 0), b = (-1/2, sqrt 3 / 2) (so (1,0), (1,1), (0,1) are unit neighbours).
+
+**Method A (the lattice, primary), per side:** over the 12 symmetries of the hex lattice (the integer maps that carry the six neighbour offsets onto themselves) and every integer offset t with |t_x|, |t_y| <= 60, map male-cns's columns onto Zhao's grid and score, in order: (1) the number of male-cns DRA columns landing ON a Zhao DRA column, (2) the number of male-cns columns landing on any Zhao column, (3) the smaller |t_x| + |t_y|, (4) the symmetry's index. The best is the alignment. **The left eye** is taken as the right eye's mirror: its directions are Zhao's with y negated (an assumption; Zhao mapped one eye). Each side gets its own symmetry and offset, so the lattice's handedness is the data's, not assumed.
+
+**Method B (stretch, reported against A):** the same symmetry as A, then the affine map that carries male-cns's column cloud's mean and covariance (embedded) onto Zhao's (A = C_z^(1/2) C_m^(-1/2), symmetric square roots). Male-cns has about 880 columns a side against FAFB's 778; A keeps columns one to one and lets the extra ones fall off the edge, B spreads them over the whole eye. Their difference is this round's measure of how much the answer depends on the choice.
+
+**A cell's direction:** its `lo` centroid through the method's map, then the inverse-distance mean of the unit vectors of the 3 nearest Zhao columns (embedded), normalised. **EDGE** (method A): the mapped centroid's nearest Zhao column is more than 1.0 lattice unit away. **The cell's local angle:** the local angle of that nearest column.
+
+### The questions and their readings
+**Q1, THE FIT (reported per side):** h = the share of male-cns DRA columns landing on a Zhao DRA column (method A); o = the male-cns columns landing on a Zhao column, as a share of Zhao's columns; the symmetry and offset chosen.
+
+**Q2, THE CALIBRATION.** `THE LATTICE IS CALIBRATED` when on both sides h >= 0.5, at least 90 % of the LC4 and LPLC2 cells are not EDGE, and the median angle between a cell's method A and method B directions is at most 10 degrees; `THE LATTICE IS CALIBRATED ROUGHLY` when h >= 0.3 on both sides and that median is at most 20 degrees; else `THE LATTICE IS NOT CALIBRATED`.
+
+**Q3, DEGREES A COLUMN.** The median, over the LC4 and LPLC2 cells (method A), of their local angle. Reading: `5 DEGREES A COLUMN HOLDS` when it is within 4 to 6 degrees, else `<x> DEGREES A COLUMN, NOT 5`. Part 42's `POP.degPerCol` is not changed here.
+
+**Q4, WHERE THE GIANT FIBER'S LOOMING CELLS LOOK (reported).** Per type and side: the azimuth and elevation ranges (5th to 95th percentile) and medians; the number of cells whose direction is within 20 degrees of Ache et al.'s loom (elevation 11 degrees, azimuth 50 degrees **to the cell's own side**, i.e. -50 in this frame for right-side cells and +50 for left).
+
+### What will be built
+`tools/flyLatticeCalibration.py` (reads the four map files by path with `rdata`, the male-cns columns and DRA through Neuprint, the retinotopy file; writes one JSON; prints only what it wrote) and `brain/flyLatticeCalibration.json`: the alignment per side, the readings, and every LC4 and LPLC2 cell's azimuth, elevation (both methods), EDGE flag and local angle. Committed before it is read, then read once here. Not gated (as the male-cns bakes).
+
+### Expectations, recorded BEFORE anything is read
+Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGREES HOLDS 55 (below 4: 25, above 6: 20). At least 90 % of the LC cells not EDGE 70. Q4: the LPLC2 medians lie in the front half (|azimuth| < 90) 70; at least 10 cells of each type within 20 degrees of Ache's loom 60.
+
+### What this does NOT say
+Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
+
+## Part 113. THE SECOND LATTICE CALIBRATION, RESULT (2026-12-06): CALIBRATED BY ITS OWN RULES -- BUT ON THE RIGHT EYE IT AND PART 48 DISAGREE BY A MIRROR, AND ITS RULES DID NOT TEST THAT (see the last section)
+Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibration.py` from Zhao et al.'s four map files, sha256 as registered, and male-cns through Neuprint; run twice, the same bytes), committed before it was read and read once. Nothing was seen before the commit except that the tool's stop rule did not fire (all 42 DRA indices resolved to mapped columns).
+
+**The readings, as the tool printed them:** Q2 `THE LATTICE IS CALIBRATED`. Q3 `5 DEGREES A COLUMN HOLDS`.
+
+**Q1, the fit.** Right: the identity symmetry, offset (-18, -22); **29 of male-cns's 42 DRA columns land on Zhao's DRA (h = 0.69)**; 740 of Zhao's 778 columns are covered (o = 0.95; male-cns has 886 columns on this side). Left: **the swap symmetry (x, y) -> (y, x), a reflection**, offset (-20, -19); 24 of 41 DRA columns (h = 0.585); 769 of 778 covered (0.99; 875 columns). **The method chose freely among the 12 symmetries per side and picked a mirror for the left eye and none for the right**, which is what two mirror-image eyes on the same coordinates should give: a check the data passed, not an assumption it was given. (The left eye's DIRECTIONS are still the right eye's mirrored, by assumption.)
+
+**Q2, the calibration.** 97.1 % of the 311 LC4 and LPLC2 cells are interior (9 EDGE: LC4 right 3, LPLC2 right 5, LPLC2 left 1). The two methods -- one column to one column (A) and the stretched whole-eye map (B) -- agree to a **median 6.0 degrees** (90th percentile 15.2); by side, right 9.1, left 4.6. So the cells' directions are good to about 5 to 10 degrees, with the right side's nearer the registered 10-degree line: the right lattice has 108 more columns than Zhao's, and B spreads them where A drops them.
+
+**Q3, degrees a column.** The cells' local inter-ommatidial angle: **median 4.83 degrees** (10th to 90th percentile 4.03 to 5.84), the same on both sides. **Part 42's 5 degrees a column holds AS A MEDIAN SPACING** within the registered 4 to 6 degrees (Part 49: 4.80). It does not hold as a step: Part 49 found the lattice's two diagonal steps at the right population's centre to be 3.0 and 8.1 degrees, so the scale is anisotropic, which this round's median does not see. `POP.degPerCol` is not changed.
+
+**Q4, where the looming cells look** (azimuth positive to the fly's left; 5th percentile / median / 95th):
+
+| cells | azimuth | elevation | within 20 deg of Ache's loom |
+|---|---|---|---|
+| LC4 right (55) | -124 / **-57** / -11 | -51 / 3 / 53 | 8 |
+| LC4 left (71) | 5 / **62** / 125 | -45 / 5 / 55 | 10 |
+| LPLC2 right (91) | -129 / **-60** / -11 | -46 / 3 / 50 | 15 |
+| LPLC2 left (94) | 2 / **61** / 126 | -39 / 5 / 53 | 13 |
+
+**The Giant Fiber's looming cells cover each eye from near the front (about 10 degrees off the midline) to well behind (about 125 degrees), and from 45 degrees below the equator to 50 above, centred about 60 degrees to the side and just above the equator.** Ache et al.'s loom (50 degrees to the side, 11 up) sits close to the populations' centre; 46 cells (18 LC4, 28 LPLC2) look within 20 degrees of it. The right side's azimuths come out negative and the left's positive, as they must.
+
+**What this changes.** The lattice now has degrees: a loom anywhere on the eye can be placed on the LC4 and LPLC2 cells by its azimuth and elevation, which is what the Giant Fiber model (`brain/flyGfLoomModel.mjs`, no spatial term) and Part 42's population lacked. The population's 5 degrees a column was a good guess (4.8), and its loom centred on the population's mean position is close to Ache's (60 against 50 degrees azimuth).
+
+**Expectations, hit and missed (registered in Part 112).** Held: h >= 0.5 on both sides (50); 5 DEGREES HOLDS (55); at least 90 % of the cells interior (70: 97 %); the LPLC2 medians in the front half (70: about 60 degrees); at least 10 cells of each type within 20 degrees of Ache's loom (60: LC4 18, LPLC2 28). Missed: **Q2, I gave CALIBRATED 25 (ROUGHLY 45) and it read CALIBRATED** -- by the median 6.0 degrees against the 10-degree line; the right side alone (9.1) is close to it.
+
+**What this does NOT say.** One female eye (Zhao's, FAFB) carried onto one male lattice; the DRA anchors only 58 to 69 % of its columns exactly; the left eye's directions are a mirror by assumption; a cell's direction is its dendritic centroid's column, not its receptive field (Part 3's footprints are 2 to 3 columns, about 10 to 15 degrees, in radius). The EDGE cells' directions are extrapolated.
+
+### AGAINST PARTS 46 TO 49 (written AFTER this result was read, at the merge that brought Parts 46 to 111 into this clone)
+- **The left eye: the two calibrations agree.** Part 48 took R0S + (-19, -19); this round took the swap (R0S) + (-20, -19). Cell by cell (`brain/flyLatticeCalibration.json` against `brain/flyLatticeCalibration48Run.json`, its frame mirrored into this one): **median 5.2 degrees apart, 90th percentile 8.8** -- inside this round's own method spread.
+- **The right eye: they do not.** Part 48 took R0S + (-20, -20) (the outline chose first, the DRA within the outline's set); this round took R0 + (-18, -22) (the DRA chose first) -- **exactly the "DRA's own choice" Part 47 already reported** (line "Fixing the convention alone ..."). On the right the DRA barely separates them: 29 DRA columns on Zhao's under R0 against 28 under R0S. The cells' directions differ by **a median 52.5 degrees (90th percentile 107)**: both put the population's centre about 60 degrees to the side and 3 to 5 up, but lay its cells out as mirror images about it.
+- **So this round's CALIBRATED is not a better reading than Part 49's IN PART.** Its criteria (DRA hits, cells inside, the stretch method's agreement) never asked whether a runner-up orientation was nearly as good, and on the right one is; the stretch method B shares A's orientation, so its 6-degree agreement could not catch it. What the round adds is a measurement: **the right eye's cell layout depends, by about 50 degrees a cell, on whether the outline or the DRA decides the orientation**, while the centre, the scale (4.8 degrees a column) and the left eye do not.
+- **For the line:** Parts 50 to 111 rest on Part 48's R0S. A round that re-ran a right-eye result under R0 would say how much of it is the orientation; the left (which the two calibrations share) is unaffected. Not done here.
+## Part 114. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3): THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED, REGISTERED (2026-12-06; before its code and before any run)
+
+**RENUMBERED AT THE MERGE, said plainly.** This Part and Part 115 were registered, coded, run and read as "Part 112" and "Part 113" (commits `903c29d02`, `8c0a032e5`, `7b0616a7b`, `b3094e152`), before the other chat's Parts 112 and 113 (the second lattice calibration) reached this clone; theirs reached the branch first, so these take the next numbers. Only the headings and the cross-references in this note, the backlog and the handoff are renumbered. **The code keeps the number it was registered under:** `EXCH112`, `exchangePlan112`, `readExchange112`, `crossedEffects112`, `readCrossed112`, the selfcheck's section 39 and its mutants Q1 to Q36, and the take tool's `--exchange` and `--crossed-medians` strings. **So do the four run files,** committed unread: their `registered` fields say "Part 112 (I)" and "Part 112 (II)". Their text below is as registered and read, with the numbers changed.
 
 Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, suggested round 2, `fly-lplc2-placement-exchanged`).
 
@@ -4576,7 +4659,7 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 - `--gf --per-cell --exchange [--side L] [--write | --read]` writes `brain/lplc2PopulationExchangeAtRight.json` (A) and `...ExchangeAtLeft.json` ((B), with (B') in it).
 - `--gf --per-cell --crossed-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationCrossedMediansRight.json` (C) and `...Left.json` (D).
 
-## Part 113. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3), RESULT OF PART 112 (2026-12-06; `brain/lplc2PopulationExchangeAtRight.json`, `...ExchangeAtLeft.json`, `...CrossedMediansRight.json` and `...CrossedMediansLeft.json`, each run once, committed unread together at `7b0616a7b`, then read ONCE): (I) **IT DOES NOT** -- the placement does not carry the difference; the cells do. (II) **BOTH CARRY IT**, the median shape the larger share (3.86 of 5.93)
+## Part 115. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3), RESULT OF PART 114 (2026-12-06; `brain/lplc2PopulationExchangeAtRight.json`, `...ExchangeAtLeft.json`, `...CrossedMediansRight.json` and `...CrossedMediansLeft.json`, each run once, committed unread together at `7b0616a7b`, then read ONCE): (I) **IT DOES NOT** -- the placement does not carry the difference; the cells do. (II) **BOTH CARRY IT**, the median shape the larger share (3.86 of 5.93)
 
 **Before the runs:**
 - The code was sabotaged: Q1 to Q36, every one red by name.
@@ -4668,3 +4751,10 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
   - how many cells take a layer from the median for want of synapses (Part 70's rule), on each side.
 - **`fly-left-reconstruction-check`** (the handoff's round 5) is now the pointed question: is the left cells' different shape the reconstruction?
 - **The deviations exchanged arm by arm**, or offsets apart from radii, if the check above points at one.
+
+### AGAINST PART 113 (written AFTER this result was read, at the merge that brought Parts 112 and 113 into this clone)
+- **Part 113 found the right eye's orientation in doubt.** Under the DRA's own choice (R0) instead of Part 48's (R0S), the right cells' directions move a median 52.5 degrees, a mirror image about the population's centre. The left eye, the centre and the scale do not depend on it.
+- **Parts 110 to 115 rest on Part 48's R0S, as every Part since 50.** That covers more than the placement: Part 65's geometry is in calibrated degrees, so the right's cells (each layer's offset and spread, and which layer takes which arm) were built through R0S too.
+- **So this Part's (I) is a statement about the sides as Part 48 calibrated them.** "The cells carry the difference" says the right's cells, as built under R0S, give the higher theta\*. Whether that difference survives a right eye under R0 is not tested. The left, which both calibrations share, is not in question.
+- **A cheap test exists.** Part 100 rebuilt the left under its runner-up calibration and found its layers pointing the wrong way. The same check on the right under R0 would say whether R0 is even a candidate before any loom is run.
+- Nothing above was computed: it is what Part 113's numbers imply for this line, written after both results were read.

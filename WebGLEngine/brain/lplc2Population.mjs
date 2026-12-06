@@ -842,6 +842,7 @@ export function pairMirrored110(cal) {
 }
 
 // ==== PART 112 (registered first): the placements exchanged (I), and the median cells crossed (II) ====
+// (Renumbered Parts 114 and 115 in brain/FLY_RETINOTOPY_RF_WIP.md at the merge of 2026-12-06, where the other chat's Parts 112 and 113 came first. The code and its run files keep the number it was registered under.)
 export const EXCH112 = Object.freeze({ half: 0.5, quarter: 0.25, placement: 0.75, shape: 0.25 });
 /** (I)'s plan on Part 48's run, from Part 110's pairing: each right slot's paired left cell; each left slot's paired right cell, and each unpaired left slot the right cell nearest it (mirrored). */
 export function exchangePlan112(cal) {
