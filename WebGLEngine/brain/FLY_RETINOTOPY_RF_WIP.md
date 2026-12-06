@@ -4548,6 +4548,8 @@ Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGR
 Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
 
 ## Part 113. THE SECOND LATTICE CALIBRATION, RESULT (2026-12-06): CALIBRATED BY ITS OWN RULES -- BUT ON THE RIGHT EYE IT AND PART 48 DISAGREE BY A MIRROR, AND ITS RULES DID NOT TEST THAT (see the last section)
+
+**NOTE ADDED 2026-12-06 (Part 117):** the layers' directions choose between the two right-eye orientations. Under R0 the right's layers 1 and 2 point the wrong way (MIRRORED: 0 of 89 cells' layer 1 on the back side); under Part 48's R0S all four point as the fly's. The right stays on R0S. The numbers below stand; the last section's question is answered in Part 117, and its note on the symmetries (a mirror on the left, none on the right) is read again there.
 Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibration.py` from Zhao et al.'s four map files, sha256 as registered, and male-cns through Neuprint; run twice, the same bytes), committed before it was read and read once. Nothing was seen before the commit except that the tool's stop rule did not fire (all 42 DRA indices resolved to mapped columns).
 
 **The readings, as the tool printed them:** Q2 `THE LATTICE IS CALIBRATED`. Q3 `5 DEGREES A COLUMN HOLDS`.
@@ -4753,6 +4755,7 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 - **The deviations exchanged arm by arm**, or offsets apart from radii, if the check above points at one.
 
 ### AGAINST PART 113 (written AFTER this result was read, at the merge that brought Parts 112 and 113 into this clone)
+- **ANSWERED BY PART 117 (2026-12-06):** under R0 the right's layers are MIRRORED (layers 1 and 2 point the wrong way); under R0S they point as the fly's. The right stays on R0S, and this Part's reading stands under it.
 - **Part 113 found the right eye's orientation in doubt.** Under the DRA's own choice (R0) instead of Part 48's (R0S), the right cells' directions move a median 52.5 degrees, a mirror image about the population's centre. The left eye, the centre and the scale do not depend on it.
 - **Parts 110 to 115 rest on Part 48's R0S, as every Part since 50.** That covers more than the placement: Part 65's geometry is in calibrated degrees, so the right's cells (each layer's offset and spread, and which layer takes which arm) were built through R0S too.
 - **So this Part's (I) is a statement about the sides as Part 48 calibrated them.** "The cells carry the difference" says the right's cells, as built under R0S, give the higher theta\*. Whether that difference survives a right eye under R0 is not tested. The left, which both calibrations share, is not in question.
@@ -4812,3 +4815,52 @@ Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, sugge
 - Anything about the left eye, which both calibrations share.
 
 **The code.** `tools/ship/takeLplc2Population.mjs --calibrated --orientation [--write --eyemap <json> | --read]`, writing `brain/lplc2PopulationRightOrientation.json`. Committed unread, then read once.
+
+## Part 117. THE RIGHT EYE UNDER R0, RESULT OF PART 116 (2026-12-06; `brain/lplc2PopulationRightOrientation.json`, run once, committed unread at `b196e99ae`, then read ONCE; a reported check, no loom): **THE LAYERS ARE MIRRORED** under R0 -- layers 1 and 2 point the wrong way -- so the anatomy sets R0 aside, and the right stays on Part 48's R0S
+
+**Before the read:**
+- The code was sabotaged: R1 to R52, every one red by name. On the first pass R8 (AS THE FLY'S judged on three layers) read 0 red: no fixture had layer 4 alone off its arm. One was added, and R8 to R12 were run again: red.
+- **Seen before the commit, said plainly:** only that the write did not refuse. So the four controls under Part 48's fit held: the right's geometry recomputed IS Part 66's committed geometry (to 1e-9), and the DRA count, the centre and every right cell ARE Part 48's run's.
+
+**THE READINGS, as printed:** R0S, the control: **THE LAYERS POINT AS THE FLY'S**. R0: **THE LAYERS ARE MIRRORED**.
+
+| layer (the fly's arm) | R0S: east, north | arm | off the fly's arm | cells as the fly's | R0: east, north | arm | off the fly's arm | cells as the fly's |
+|---|---|---|---|---|---|---|---|---|
+| 1 (+x, the back) | +11.8, -0.8 | +x | 3.9 | 81 of 89 | **-10.8**, +0.3 | **-x** | **178.3** | **0 of 89** |
+| 2 (-x, the front) | -7.9, -0.3 | -x | 2.2 | 78 of 91 | **+8.0**, -1.1 | **+x** | **172.3** | **1 of 91** |
+| 3 (+y, up) | +0.1, +6.3 | +y | 0.7 | 82 of 91 | +0.5, +6.1 | +y | 5.1 | 81 of 91 |
+| 4 (-y, down) | -0.1, -5.3 | -y | 0.6 | 64 of 90 | -0.5, -5.1 | -y | 5.3 | 60 of 90 |
+
+The layers' sizes barely change: offsets 12.3, 8.5, 6.7, 6.3 under R0S against 11.2, 8.8, 6.8, 6.8 under R0; RMS 9.8 to 11.9 against 9.9 to 11.4.
+
+**Reported beside it:**
+
+| | R0S + (-20, -20) | R0 + (-18, -22) |
+|---|---|---|
+| DRA columns on Zhao's DRA (of 42) | 28 | 29 |
+| their mean distance (columns) | 0.33 | 0.31 |
+| Zhao's columns covered (of 778) | 771 | 740 |
+| the right centre (azimuth, elevation) | 61.99, 4.59 | 60.93, 4.64 |
+| right LPLC2 cells inside the map (of 91) | 88 | 85 |
+| sub-field sites outside the map (of 90,278) | 6,327 | 10,961 |
+
+Each right LPLC2 cell's direction under R0 against R0S: **a median 51.7 degrees apart (90th percentile 106.6)**. Part 113 measured 52.5 and 107 from the `lo` centroids; these are the `lop` ones.
+
+**Against the expectations (written first):**
+- MIRRORED, about 60 %: YES. The handedness argument held: a reflection reverses the arms' cyclic order, so R0 and R0S cannot both put them as the fly's.
+- Part 3's lattice reading predicted which pair: the swap's mirror line runs up and down, keeping layers 3 and 4 and exchanging 1 and 2. That is what happened. So Part 3's lattice directions hold for these indices.
+- The share of cells whose own layer 1 takes the fly's arm: above 80 % under R0S (91 %) and below 20 % under R0 (0 %): YES.
+
+**What it says.**
+- **The layers' directions choose between the two right-eye orientations that the DRA cannot.** Under R0 no right cell's layer-1 sub-field takes the back side (0 of 89): the median layer 1 sits on the front side of the cell and the median layer 2 on the back, the reverse of LPLC2's known anatomy (each arm extends along its layer's preferred direction, layer 1 front-to-back). Under Part 48's R0S, 81 of 89 cells put layer 1 on the back side.
+- **So the right stays on R0S.** Part 115's last section is answered: its reading (the cells carry the sides' difference) holds under the only one of the two orientations that puts the layers where the fly's point. The same anatomy set aside the left's runner-up R5 (Part 100). Parts 50 to 115 stand on R0S on both sides.
+- **The DRA is no help here.** R0 puts one more DRA column on Zhao's (29 against 28) at about the same mean distance. The outline prefers R0S (771 of Zhao's columns covered against 740), as Part 48's rule did.
+- **On Part 113's reading of the symmetries.** Part 113 took a reflection on the left and none on the right as "a check the data passed". With the layers, the SAME symmetry on both sides (R0S) is what puts every side's layers as the fly's. Given the left's directions are Zhao's mirrored, that suggests male-cns lays out its two sides' column indices as mirror images of each other. Part 113's left alignment has Part 48's symmetry (R0S, a column apart); its right is the one the anatomy rejects.
+- **The centre and the scale do not depend on it:** the centres differ by about 1 degree, the sub-fields' sizes by about 1 degree. The orientation moves where each cell looks (a median 52 degrees), mirrored about the centre.
+
+**What it would not say.**
+- That R0S is the right orientation among all twelve. Only these two were tried here. Others nearly cover Zhao's eye too (Part 47: R5 and R2 cover 776 to 777 columns at their best shifts); the same anatomy set aside the left's R5 (Part 100), and the right's others are not checked.
+- Male-cns's cells are assumed to share Klapoetke's anatomy (light microscopy, other flies). On R0S, 64 to 82 of about 90 cells take each layer's arm with their own offsets; the rest point another way.
+- Anything new about the left eye.
+
+**What it leaves.** Round 2b (the two sides' per-cell geometry, a reported check) runs on R0S, as Part 116 fixed. Round 5 (the left reconstruction) is no longer competing with the right's orientation as an explanation.

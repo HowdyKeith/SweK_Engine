@@ -3211,10 +3211,17 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-lplc2-placement-exchanged",
         blocker: "CLOSED",
-        note: "2026-12-06, at the merge: Part 113 (the second lattice calibration) found the right eye's orientation in doubt (R0 against Part 48's R0S, a median 52.5 degrees a cell). Part 115's reading is about the sides as Part 48 calibrated them; Part 65's geometry is in calibrated degrees, so the right's cells, not only its placement, were built through R0S. Not tested under R0 (Part 115's last section).",
+        note: "2026-12-06, at the merge: Part 113 (the second lattice calibration) found the right eye's orientation in doubt (R0 against Part 48's R0S, a median 52.5 degrees a cell). Part 115's reading is about the sides as Part 48 calibrated them; Part 65's geometry is in calibrated degrees, so the right's cells, not only its placement, were built through R0S. Not tested under R0 (Part 115's last section). ANSWERED by Parts 116-117 (fly-right-orientation-layers): under R0 the right's layers are MIRRORED, so the anatomy sets R0 aside and the reading stands on R0S.",
         what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 114 and 115 (registered and read as Parts 112 and 113, renumbered at the merge with the second lattice calibration; its code and run files keep 112; registered first; four runs, committed unread together at 7b0616a7b, read once; every counted number IS Parts 86, 91 and 108's). (I) IT DOES NOT: each side's cells, own shapes kept, at the other side's placement (paired by Part 110's mirrored Hungarian pairing) moved AWAY from the other side -- the right's cells 47.15 -> 50.84 at the left's placement, the left's 39.18 -> 36.87 at the right's. At both placements and at every position the right's cells sit 10 to 12 degrees above the left's. (II) BOTH CARRY IT: with every cell a median cell, the placement's effect is 2.07 and the median shape's 3.86 of the gap' 5.93. Part 109's attribution of three quarters to the placement does not hold: the difference is in the cells -- with the variation present, in their individual shapes about the medians (Part 105).",
         how: "Done as registered (Part 114).",
         why: "It put the sides' difference in the cells, not the placement, and corrected Part 109's interpretation; a check of the two sides' per-cell geometry, and the left reconstruction check, are the next questions.",
+    },
+    {
+        id: "fly-right-orientation-layers",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 116 and 117 (a reported check, registered first; no loom run; run once, committed unread at b196e99ae, read once; under Part 48's fit the recomputation reproduced Part 66's geometry and Part 48's DRA count, centre and cells). THE LAYERS ARE MIRRORED under R0 + (-18, -22): layer 1's median offset points to the front (178.3 degrees off the fly's arm; 0 of 89 cells on the back side) and layer 2's to the back (172.3); layers 3 and 4 keep up and down. Under R0S all four point as the fly's (81, 78, 82 and 64 of about 90 cells). The DRA does not separate them (29 against 28 columns on); the cells move a median 51.7 degrees, mirrored about a centre that moves about 1 degree. The right stays on R0S; Part 115's reading stands.",
+        how: "Done as registered (Part 116).",
+        why: "Part 113 left the right eye's orientation open, and Part 65's geometry is in calibrated degrees, so every right-eye result since Part 50 rested on it; the layers' known directions are a landmark the DRA and the outline do not use.",
     },
     {
         id: "fly-lplc2-subunit-model",
