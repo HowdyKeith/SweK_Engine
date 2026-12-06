@@ -3635,8 +3635,15 @@ export const NEXT_ROUNDS = [
         why: "Sending a sub to a friend should not need both to run the bridge.",
     },
     {
+        id: "stations-learner-more-train-seeds",
+        blocker: "OPEN",
+        what: "From round 26 (brain/SUB_STATIONS_WIP.md section 57): the TRAIN fitness was 55 against SELECTION's 23 (round 25: 33 against 14), and the new HELD feature's weight came out +0.41, not the negative weight that would stop the blow. With 32 TRAIN seeds and few lost boats, the ES fits the training seeds and finds no reason to stop.",
+        how: "Register first: round 26 with ONE change, TRAIN of 128 seeds (fresh blocks for TRAIN, SELECTION and HELD, a new ES seed), BLOW-STOP against COND by verdict15 at the mission's price, round 26's captain reported on the same HELD seeds, HELD's weight's sign reported.",
+        why: "Whether the learner fails to stop because it cannot or because 32 seeds never showed it why is the next fact; more seeds is the cheapest test.",
+    },
+    {
         id: "stations-learner-blow-stop",
-        blocker: "OPEN -- REGISTERED 2026-12-06 as round 26 (brain/SUB_STATIONS_WIP.md section 56): HELD, the seconds the blow has been held, as BLOW's eleventh feature; ES seed 9026; sets 230001-230032 / 230501-230516 / 231001-231096; not yet trained or flown",
+        blocker: "DONE -- read 2026-12-06 as round 26 (brain/SUB_STATIONS_WIP.md section 57): COND BEATS BLOW-STOP on value (60 to 17, p 4.5e-7); BLOW-STOP BEATS round 25's BLOW (47 to 18; value 1.45 against 0.92), kept 94/96; it blew on 0.67 of kept runs' ticks, but HELD's weight came out +0.41, so it did not learn to stop by the clock; TRAIN 55 against SELECTION 23",
         what: "From round 25 (brain/SUB_STATIONS_WIP.md section 55): the learner given a third unit, BLOW, held it on 0.80 of ticks; it lost no boat on 96 HELD seeds (COND 11, HOLD-C 6) but made 0.83 goals against COND's 2.78. Its blow leans on dropped (3.50) and breached (2.32) with a bias of only -0.44: nothing in its ten features says how long it has been blowing, so it cannot learn to stop.",
         how: "Register first: round 25 with ONE change, an eleventh feature, the seconds since the blow began (0 when not blowing, /600), new TRAIN, SELECTION and HELD blocks and a new ES seed; BLOW-STOP against COND on value by verdict15 at the mission's price, against round 25's BLOW reported.",
         why: "Round 25 found the safest captain yet and the least useful; whether a learner can hold the blow only as long as the leak needs is the open half of rounds 16, 19 and 25.",

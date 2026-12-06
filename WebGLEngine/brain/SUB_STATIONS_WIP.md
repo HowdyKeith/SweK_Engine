@@ -1261,3 +1261,62 @@ Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three roun
 **EXPECTATION.** A negative weight on HELD is the way to stop, and the ES finds weights by the fitness alone; with 32 TRAIN seeds and few lost boats among them it may not. COND BEATS BLOW-STOP about 50; NO DIFFERENCE SHOWN about 35; BLOW-STOP BEATS COND about 15. BLOW-STOP blows on a smaller share of ticks than round 25's 0.80: about 65. BLOW-STOP's weight on HELD below 0: about 60.
 
 **Cost:** about 2 hours of training on 4 workers, then 480 HELD runs (about 1 hour). It runs after the three fly rounds, which use the same four cores.
+
+## 57. ROUND 26 RESULT (2026-12-06; `brain/learnedCourierBlowStop.json` frozen at `ff40752c8` before any HELD seed; `brain/blowStopHeld.jsonl`, 480 runs, committed unread at `4c8cb1156`, then read ONCE): **COND BEATS BLOW-STOP -- told how long it had blown, the learner blew less and scored more than round 25's, but not as much as COND**
+
+**THE VERDICT (verdict15 at the mission's price, 96 pairs): COND BEATS BLOW-STOP on the mission value.** COND is ahead on 60
+seeds and BLOW-STOP on 17 (p for COND 4.45e-7).
+* Goals: COND BEATS BLOW-STOP (62 to 10).
+* Survival: **BLOW-STOP BEATS COND (17 to 1)**.
+
+| captain | kept | lost | mean goals | mean value | surfaced after the breach |
+|---------|------|------|------------|------------|---------------------------|
+| BLOW-STOP | 94/96 | 2 crushed | 1.469 | 1.451 | 565 s |
+| COND    | 78/96 | 16 crushed, 2 broached | 2.448 | 2.241 | 430 s |
+| BLOW (round 25's) | 96/96 | none | 0.917 | 0.917 | 774 s |
+| BUDGET  | 42/96 | 44 crushed, 10 broached | 2.385 | 1.793 | 248 s |
+| HOLD-C  | 90/96 | 6 broached | 1.281 | 1.190 | 600 s |
+
+**Reported, not registered.**
+* BLOW-STOP against round 25's BLOW: BLOW-STOP BEATS BLOW on value (47 to 18) and on goals (48 to 17). Survival shows no
+  difference (0 to 2).
+* BLOW-STOP against BUDGET: value shows no difference (42 to 50). BUDGET BEATS BLOW-STOP on goals (56 to 15). BLOW-STOP BEATS
+  BUDGET on survival (53 to 1).
+* BLOW-STOP against HOLD-C: BLOW-STOP BEATS HOLD-C on value (42 to 21) and goals (39 to 21). Survival shows no difference
+  (5 to 1).
+* **BLOW-STOP blew in all 96 runs.** It blew on 0.674 of the ticks in kept runs and 0.391 in lost runs. Round 25's BLOW blew
+  on 0.80. The median longest single hold was 614 s (631 s in kept runs).
+* The training's TRAIN fitness was 55.0 against its SELECTION fitness of 23.1. Round 25's were 33.0 and 14.2.
+* The weights (features charge, depth/60, vz, depthError/10, breached, air, dropped, legNeed-charge, goalJustReached, 1; for
+  BLOW, then HELD):
+  * SURFACE [1.42, -0.81, 0.67, -2.34, 0.56, -2.11, -4.50, 6.67, -0.96, -0.86]
+  * DROP [0.37, 0.40, 1.94, 1.51, -0.03, -2.07, 0.32, -0.94, 0.25, -2.86]
+  * BLOW [1.73, 3.14, 4.89, 2.55, 6.76, -0.14, 3.67, -0.82, 0.09, -1.45, **HELD +0.41**]
+
+**What it says.**
+* The learner told how long it has blown is a better captain than round 25's: 1.45 against 0.92 in value, on the same 96
+  seeds. It lost 2 boats where round 25's lost none.
+* It still makes 1.47 goals against COND's 2.45. COND loses 18 boats to its 2, but the mission's price says COND's goals are
+  worth more.
+* **It did not learn to stop by the clock.** HELD's weight came out POSITIVE (+0.41): the longer it has blown, the more it
+  blows. It blew less than round 25's learner for some other reason:
+  * a bias of -1.45, against -0.44;
+  * and other weights.
+
+  The new feature was not used as the registration supposed.
+* The gap between TRAIN and SELECTION fitness (55 against 23) is wider than round 25's (33 against 14). The 32 TRAIN seeds
+  favour this captain much more than fresh seeds do.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| COND BEATS BLOW-STOP | about 50 | **YES** |
+| NO DIFFERENCE SHOWN | about 35 | no |
+| BLOW-STOP BEATS COND | about 15 | no |
+| BLOW-STOP blows on a smaller share of ticks than 0.80 | about 65 | **YES** (0.674 kept, 0.391 lost) |
+| HELD's weight below 0 | about 60 | **NO** (+0.41) |
+
+**What it does not say.** It does not say a learner cannot learn to stop. This was one ES run from one seed, with 32 TRAIN
+seeds, at the mission's price. A learner trained on more seeds, or with HELD's weight started negative, might learn to stop.
+Of this learner in this scene.
