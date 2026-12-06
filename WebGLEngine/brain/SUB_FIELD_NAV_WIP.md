@@ -1122,6 +1122,32 @@ The DEV sanity run (`node tools/ship/subCrabReplicateStudy.mjs --set dev`: seeds
 
 The study command's gate (`tools/ship/subCrabReplicateStudy-selfcheck.mjs`) was written and a serial mutation pass run on it before this DEV run (116 mutants, 106 red on the first pass, 9 closed by rows and 1 left declared; logged in the gate header, commits `06f0d040a` and the one after it). The flight code is `brain/subCurrentNav.mjs`, not edited and not part of this pass.
 
+## RESULT OF FOLLOW-UP 17 [SERIES B] (2026-12-06; `node tools/ship/subCrabReplicateStudy.mjs --set held17 --write`, HELD17 = seeds 18,001 to 18,120 of hard-current at two strengths, `any` and `any+crab`, read once; every flight is in `brain/subCrabReplicateHeld17.jsonl`, 480 records): **SUPPORTED** -- the told crab arm repeats. At x1.5 it gained 11 seeds and lost 1 (R1 bar: a net 8) and at x1.0 it reached more than the plain arm (115 against 111) with fewer collisions (4 against 7; R2 held with room). **FOLLOW-UP 16's x1.0 result (a loss, with four grazing collisions) was one set's, not a property of the arm.**
+
+The study command and its gate were committed and sabotaged first (116 mutants, 106 red on the first pass, 9 closed by rows and 1 declared; logged in the gate header), the DEV note was written and the set was flown once. **The controls held** (24 flights: `flyCurrent` reproduces the recorded flights of HELD7 and HELD16).
+
+Reached of 120 (collided; left; timed out), median arrival time and path over chord:
+
+| strength | arm | reached | collided | left | timeout | median time (s) | path / chord |
+|---|---|---|---|---|---|---|---|
+| x1.0 | any | 111 (93%) | 7 | 1 | 1 | 138.9 | 1.08 |
+| x1.0 | **any+crab (told)** | **115 (96%)** | 4 | 0 | 1 | 130.7 | 1.02 |
+| x1.5 | any | 86 (72%) | 19 | 0 | 15 | 138.8 | 1.12 |
+| x1.5 | **any+crab (told)** | **96 (80%)** | 7 | 0 | 17 | 123.7 | 1.03 |
+
+**The registered tests.** R1 (x1.5, gained minus lost at least 8): 11 gained, 1 lost, **+10, held** (exact sign p 0.006). R2 (x1.0, reached no fewer than `any`'s minus 3 and collisions no more than `any`'s plus 3): 115 against 111 and 4 against 7, **held**. Verdict: **SUPPORTED**.
+
+**The predictions.** E1 (the flights are the recorded flights) held. **E2 (R1) held. E3 (R2) held. E4 (SUPPORTED) held** (registered at 30 percent). E5 (pooled at x1.5 the crab gains more seeds than it loses) held. **E6 (pooled at x1.0 the crab gains no more than it loses) MISSED**: it gains slightly more (see below).
+
+**What the numbers say, post hoc (labelled; exact sign tests, the sets pooled as if one sample, which they are not):**
+* **The three sets together (240 scenarios at each strength).** At **x1.5 the told crab gained 28 seeds and lost 4 (p under 0.001)**: HELD7 10 and 0, HELD16 7 and 3, HELD17 11 and 1. At **x1.0 it gained 9 and lost 4 (p 0.27)**: HELD7 4 and 0, HELD16 1 and **4**, HELD17 4 and 0. The x1.0 effect is small, positive in two sets of three, and its one negative set is not distinguishable from chance on 60 seeds; the x1.5 effect is the same sign in all three and not small.
+* **HELD16's x1.0 loss was four grazing collisions** (the least clearance -0.0 or -0.1 m in seeds 17,010, 17,023, 17,028 and 17,042, scenarios where the plain arm cleared by 0.5 to 14 m). HELD17 lost no seed at x1.0 to the crab (the list is empty for it). Four touches in a 60-seed set against none in a 120-seed set is what the sets' own spread allows; it is not shown to be a mechanism and no mechanism is claimed.
+* **At x1.5 the crab cuts collisions from 19 to 7 and is faster** (path over chord 1.03 against 1.12; median 123.7 s against 138.8 s), **but timeouts rise (15 to 17) because the current averages about 2 m/s against a cruise of 3 m/s**: the arm turns collisions into arrivals and into timeouts, and the timeout ceiling (a fifth of the seeds at x1.5) is the same one FOLLOW-UP 7 and 16 found.
+
+**What it does not say.** The mean current is TOLD exactly in both arms (FOLLOW-UP 16: an estimate costs nothing at a sensor error of 0.07 m/s); the scenarios are one generator; the formula, its clamp of 0.9 and the plan made once are FOLLOW-UP 7's; pooling three sets treats them as one sample and they were flown on different seeds at different times. FOLLOW-UP 7's result section and FOLLOW-UP 16's are not changed; FOLLOW-UP 16's statement that the told arm "did not repeat" is true of its set and is answered by this one: **the crab gain at x1.5 is real and repeated, and the x1.0 result of FOLLOW-UP 16 was an outlier set.**
+
+**The honest summary.** Told or estimated, a crab angle in the aim point is a gain where the current is strong (a net +10 of 120 here, +28 over three sets pooled, against 4 lost) and about neutral to slightly good where it is weak. What it does not touch is the timeout wall at x1.5.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
