@@ -765,3 +765,78 @@ export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
     if (gp <= g.variation * gap + 1e-12) return "THE VARIATION CARRIES THE GAP";
     return "BOTH CARRY IT";
 }
+
+// ==== PART 110 (registered first): the two sides' placements about the loom compared -- a reported check, no loom run ====
+export const PLACE110 = Object.freeze({ bands: Object.freeze([15, 30, 45, 60, 75]), edge: 45, ratio: 0.10, ks: 0.20, most: 3 });
+/** (a) Each counted cell's distance to its nearest counted neighbour, in the loom's plane as placed (the whole-degree x and y the runs see). */
+export function nearestSpacing110(cells) {
+    const c = cells.filter((q) => q.counted); if (c.length < 2) throw new Error("lplc2Population.nearestSpacing110: at least two counted cells");
+    return c.map((a, i) => { let m = Infinity; for (let j = 0; j < c.length; j++) if (j !== i) m = Math.min(m, Math.hypot(a.x - c[j].x, a.y - c[j].y)); return m; });
+}
+/** The counted cells by angular distance from the loom's centre (the placement's own d): [0, 15], (15, 30], ... (60, 75]; each band's density per 1000 square degrees of the loom's plane. */
+export function bandsOf110(cells, g = PLACE110) {
+    const d = cells.filter((q) => q.counted).map((q) => q.d);
+    if (d.some((x) => x > g.bands[g.bands.length - 1] + 1e-9)) throw new Error("lplc2Population.bandsOf110: a counted cell beyond the last band");
+    return g.bands.map((hi, i) => { const lo = i ? g.bands[i - 1] : 0, n = d.filter((x) => (i ? x > lo : x >= 0) && x <= hi).length; return { lo, hi, n, per1000: (1000 * n) / (Math.PI * (hi * hi - lo * lo)) }; });
+}
+/** The two-sample Kolmogorov-Smirnov statistic: the largest gap between the two empirical distribution functions. */
+export function ksD110(a, b) {
+    if (!a.length || !b.length) throw new Error("lplc2Population.ksD110: two non-empty samples");
+    const A = a.slice().sort((x, y) => x - y), B = b.slice().sort((x, y) => x - y);
+    let i = 0, j = 0, D = 0;
+    while (i < A.length && j < B.length) { const t = Math.min(A[i], B[j]); while (i < A.length && A[i] <= t) i++; while (j < B.length && B[j] <= t) j++; D = Math.max(D, Math.abs(i / A.length - j / B.length)); }
+    return D;
+}
+/** One position's density or column-spacing comparison: LOWER iff the left's value is at most (1 - ratio) of the right's, HIGHER iff at least (1 + ratio), else ALIKE. */
+export function ratioOf110(l, r, g = PLACE110) {
+    if (!(l > 0) || !(r > 0)) throw new Error("lplc2Population.ratioOf110: two positive values");
+    if (l <= (1 - g.ratio) * r + 1e-12) return "LOWER";
+    if (l >= (1 + g.ratio) * r - 1e-12) return "HIGHER";
+    return "ALIKE";
+}
+/** One position's comparison about the loom: NEARER iff D >= ks and the left's median distance is the smaller, FARTHER iff D >= ks and it is the larger, else ALIKE. */
+export function loomOf110(dL, dR, g = PLACE110) {
+    const D = ksD110(dL, dR), mL = quantile(dL, 0.5), mR = quantile(dR, 0.5);
+    return { D, mL, mR, word: D >= g.ks - 1e-12 && mL !== mR ? (mL < mR ? "NEARER" : "FARTHER") : "ALIKE" };
+}
+/** A reading over the five positions: words[0] iff at least `most` positions read low (LOWER or NEARER), words[1] iff at least `most` read high, else words[2]. */
+export function readMost110(per, words, g = PLACE110) {
+    if (per.length !== WHERE75.fractions.length) throw new Error(`lplc2Population.readMost110: one word per position (${WHERE75.fractions.length})`);
+    const low = per.filter((w) => w === "LOWER" || w === "NEARER").length, high = per.filter((w) => w === "HIGHER" || w === "FARTHER").length;
+    return low >= g.most ? words[0] : high >= g.most ? words[1] : words[2];
+}
+export const WORDS110 = Object.freeze({
+    density: Object.freeze(["THE LEFT IS DENSER", "THE LEFT IS SPARSER", "ALIKE IN DENSITY"]),
+    loom: Object.freeze(["THE LEFT SITS NEARER THE LOOM", "THE LEFT SITS FARTHER FROM THE LOOM", "ALIKE ABOUT THE LOOM"]),
+    columns: Object.freeze(["THE LEFT'S COLUMNS ARE FINER", "THE LEFT'S COLUMNS ARE COARSER", "ALIKE IN COLUMN SPACING"]),
+});
+/** The least-total-cost assignment of every row to a distinct column (rows <= columns): the Hungarian method with potentials. Returns each row's column. */
+export function hungarian110(a) {
+    const n = a.length, m = n ? a[0].length : 0;
+    if (!n || n > m || a.some((r) => r.length !== m || r.some((x) => !Number.isFinite(x)))) throw new Error("lplc2Population.hungarian110: a finite n x m cost with 0 < n <= m");
+    const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+    for (let i = 1; i <= n; i++) {
+        p[0] = i; let j0 = 0; const minv = new Array(m + 1).fill(Infinity), used = new Array(m + 1).fill(false);
+        do {
+            used[j0] = true; const i0 = p[j0]; let delta = Infinity, j1 = 0;
+            for (let j = 1; j <= m; j++) if (!used[j]) { const cur = a[i0 - 1][j - 1] - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < delta) { delta = minv[j]; j1 = j; } }
+            for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+            j0 = j1;
+        } while (p[j0] !== 0);
+        do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const col = new Array(n).fill(-1); for (let j = 1; j <= m; j++) if (p[j]) col[p[j] - 1] = j - 1;
+    return col;
+}
+/** The great-circle angle between two directions, in degrees. */
+export function angleBetween110(a, b) { const u = unitOf(a), w = unitOf(b); return Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2]))) / DEG; }
+/** Part 48's right and left lobula-plate LPLC2 cells inside the map, the left mirrored into the right eye (azimuth negated, as Part 94), paired one to one by least total great-circle
+ *  distance; the larger side's cells left over are listed. */
+export function pairMirrored110(cal) {
+    const R = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop" && c.inside), Lm = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.at === "lop" && c.inside).map((c) => ({ ...c, az: -c.az }));
+    const rowsR = R.length <= Lm.length, rows = rowsR ? R : Lm, cols = rowsR ? Lm : R;
+    const col = hungarian110(rows.map((a) => cols.map((b) => angleBetween110(a, b))));
+    const pairs = rows.map((a, i) => { const b = cols[col[i]]; return rowsR ? { right: a.bodyId, left: b.bodyId, deg: angleBetween110(a, b) } : { right: b.bodyId, left: a.bodyId, deg: angleBetween110(a, b) }; });
+    const usedC = new Set(col), leftover = cols.filter((_, j) => !usedC.has(j)).map((c) => ({ side: rowsR ? "L" : "R", bodyId: c.bodyId, az: c.az, el: c.el }));
+    return { nRight: R.length, nLeft: Lm.length, pairs, leftover };
+}
