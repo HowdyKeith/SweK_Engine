@@ -3247,10 +3247,24 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-lplc2-placement-exchanged",
         blocker: "CLOSED",
-        note: "2026-12-06, at the merge: Part 113 (the second lattice calibration) found the right eye's orientation in doubt (R0 against Part 48's R0S, a median 52.5 degrees a cell). Part 115's reading is about the sides as Part 48 calibrated them; Part 65's geometry is in calibrated degrees, so the right's cells, not only its placement, were built through R0S. Not tested under R0 (Part 115's last section).",
+        note: "2026-12-06, at the merge: Part 113 (the second lattice calibration) found the right eye's orientation in doubt (R0 against Part 48's R0S, a median 52.5 degrees a cell). Part 115's reading is about the sides as Part 48 calibrated them; Part 65's geometry is in calibrated degrees, so the right's cells, not only its placement, were built through R0S. Not tested under R0 (Part 115's last section). ANSWERED by Parts 116-117 (fly-right-orientation-layers): under R0 the right's layers are MIRRORED, so the anatomy sets R0 aside and the reading stands on R0S.",
         what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 114 and 115 (registered and read as Parts 112 and 113, renumbered at the merge with the second lattice calibration; its code and run files keep 112; registered first; four runs, committed unread together at 7b0616a7b, read once; every counted number IS Parts 86, 91 and 108's). (I) IT DOES NOT: each side's cells, own shapes kept, at the other side's placement (paired by Part 110's mirrored Hungarian pairing) moved AWAY from the other side -- the right's cells 47.15 -> 50.84 at the left's placement, the left's 39.18 -> 36.87 at the right's. At both placements and at every position the right's cells sit 10 to 12 degrees above the left's. (II) BOTH CARRY IT: with every cell a median cell, the placement's effect is 2.07 and the median shape's 3.86 of the gap' 5.93. Part 109's attribution of three quarters to the placement does not hold: the difference is in the cells -- with the variation present, in their individual shapes about the medians (Part 105).",
         how: "Done as registered (Part 114).",
         why: "It put the sides' difference in the cells, not the placement, and corrected Part 109's interpretation; a check of the two sides' per-cell geometry, and the left reconstruction check, are the next questions.",
+    },
+    {
+        id: "fly-right-orientation-layers",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 116 and 117 (a reported check, registered first; no loom run; run once, committed unread at b196e99ae, read once; under Part 48's fit the recomputation reproduced Part 66's geometry and Part 48's DRA count, centre and cells). THE LAYERS ARE MIRRORED under R0 + (-18, -22): layer 1's median offset points to the front (178.3 degrees off the fly's arm; 0 of 89 cells on the back side) and layer 2's to the back (172.3); layers 3 and 4 keep up and down. Under R0S all four point as the fly's (81, 78, 82 and 64 of about 90 cells). The DRA does not separate them (29 against 28 columns on); the cells move a median 51.7 degrees, mirrored about a centre that moves about 1 degree. The right stays on R0S; Part 115's reading stands.",
+        how: "Done as registered (Part 116).",
+        why: "Part 113 left the right eye's orientation open, and Part 65's geometry is in calibrated degrees, so every right-eye result since Part 50 rested on it; the layers' known directions are a landmark the DRA and the outline do not use.",
+    },
+    {
+        id: "fly-lplc2-cell-geometry-compared",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 118 and 119 (a reported check, registered first; no loom run; run once, committed unread at 29700d2ff, read once; the cells counted at Ache's position ARE Parts 86 and 91's). Every cell with geometry (left 94, right 91), each built by Part 70's rule: ALIKE IN SIZE (the mean reach 0.99 of the right's; each layer's reach 0.95 to 0.97); THE LEFT CELLS VARY MORE (the mean reach's 10th-to-90th width 1.11 of the right's, against the 1.10 line; on the counted cells ALIKE, 1.09); NOT IN MOST LAYERS (the reach medians, all ALIKE); NOT IN MOST LAYERS (the widths, two HIGHER, one LOWER, one ALIKE). Reported: five of the eight offset and radius distributions differ (KS D at least 0.20; layer 4's radius 0.36), but no reach's does (0.14 to 0.17). The left splits its reach differently (layer 4: offset 1.41, radius 0.81). Its lopsidedness differs at the medians (azimuth 1.84 against 3.30; elevation -1.78 against 0.12), with D 0.18. Few layers are borrowed (8 of 376, 3 of 364). No per-cell summary of size or spread carries the sides' difference; Part 109's lift (4.0 on the left against 6.0) runs the other way to the left's slightly wider spread.",
+        how: "Done as registered (Part 118). It registered no consequence for VARY MORE; the nearest (ALIKE in both) is a shuffle-within-side round, suggested in docs/HANDOFF-2026-12-01.md as 2d.",
+        why: "Part 115 put the sides' difference in the cells; this asked which per-cell measure differs before any loom is run, and feeds the left reconstruction check.",
     },
     {
         id: "fly-lplc2-subunit-model",
@@ -3610,10 +3624,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-pvlp011-or-weight",
-        blocker: "OPEN -- REGISTERED 2026-12-06 as Part 119 (renumbered from 112 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): discs that pop on (Ache 2019 Figure S3B, read off the figure first), DIV against SUB on LPLC2's share; the figure not yet read, no code",
-        what: "From Part 118 (renumbered from 111 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): PVLP011 in V_i1's place (DIV, b 0.449) brings the Giant Fibre's peak times to 3.8 ms of the fly's, against the base's 4.3 -- but NONE (no inhibition at all) is 2.8 and SUB (W_LPLC2 x 0.567) 2.3. So the peak times do not need the inhibition, and the bar Part 111 cleared was weak.",
+        blocker: "OPEN -- REGISTERED 2026-12-06 as Part 122 (renumbered from 112 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): discs that pop on (Ache 2019 Figure S3B, read off the figure first), DIV against SUB on LPLC2's share; the figure not yet read, no code",
+        what: "From Part 121 (renumbered from 111 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): PVLP011 in V_i1's place (DIV, b 0.449) brings the Giant Fibre's peak times to 3.8 ms of the fly's, against the base's 4.3 -- but NONE (no inhibition at all) is 2.8 and SUB (W_LPLC2 x 0.567) 2.3. So the peak times do not need the inhibition, and the bar Part 111 cleared was weak.",
         how: "Register first: a test that can tell a divisive PVLP011 from a smaller excitatory weight -- a stimulus where they part (two looms at once, or a loom after a long dim, where divisive gain and a weight change predict different peak heights or times) -- with the forms, the fly's numbers to compare with, and the rule fixed before any run.",
-        why: "Part 118 says PVLP011 can do V_i1's job, not that the job needs doing; the next fact is which stimulus needs it.",
+        why: "Part 121 says PVLP011 can do V_i1's job, not that the job needs doing; the next fact is which stimulus needs it.",
     },
     {
         id: "abyssal-garden-seen-on-gpu",

@@ -913,3 +913,112 @@ export function readCrossed112(rr, ll, rl, lr, g = EXCH112) {
     if (e.placement <= g.shape * e.gap + 1e-12) return "IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP";
     return "BOTH CARRY IT";
 }
+
+// ==== PART 116 (registered first): the right eye under R0 -- do its layers point as the fly's? A reported check, no loom ====
+export const ORIENT116 = Object.freeze({ r0: Object.freeze({ g: "R0", t: Object.freeze([-18, -22]) }), fly: Object.freeze({ 1: "+x", 2: "-x", 3: "+y", 4: "-y" }), tol: 1e-9 });
+/** Part 70's rule for one layer's offset { east, north }: the larger component picks the axis (a tie goes to x), its sign the side (zero is +). Unlike armsFromLayers, two layers may share an arm. */
+export function armOf116(q) {
+    if (!q || !Number.isFinite(q.east) || !Number.isFinite(q.north)) throw new Error("lplc2Population.armOf116: a layer with a finite east and north");
+    const axis = Math.abs(q.east) >= Math.abs(q.north) ? "x" : "y", comp = axis === "x" ? q.east : q.north;
+    return (comp >= 0 ? "+" : "-") + axis;
+}
+/** Part 116's reading of the four median layers' arms against the fly's (layer 1 to the back, +x on the right eye; 2 the front; 3 up; 4 down). */
+export function readLayers116(perLayer, g = ORIENT116) {
+    const arms = {};
+    for (const L of [1, 2, 3, 4]) { if (!perLayer || !perLayer[L]) throw new Error(`lplc2Population.readLayers116: layer ${L} is missing`); arms[L] = armOf116(perLayer[L]); }
+    if ([1, 2, 3, 4].every((L) => arms[L] === g.fly[L])) return "THE LAYERS POINT AS THE FLY'S";
+    const ax = (L) => arms[L][1];
+    if (ax(1) === "y" && ax(2) === "y" && ax(3) === "x" && ax(4) === "x") return "THE LAYERS ARE TURNED";
+    if ([1, 2, 3, 4].every((L) => ax(L) === g.fly[L][1])) return "THE LAYERS ARE MIRRORED";
+    return "THE LAYERS ARE SCATTERED";
+}
+/** The angle in degrees, 0 to 180, between a layer's offset direction (east, north) and an arm's direction. */
+export function angleOff116(q, arm) {
+    const u = { "+x": [1, 0], "-x": [-1, 0], "+y": [0, 1], "-y": [0, -1] }[arm];
+    if (!u) throw new Error(`lplc2Population.angleOff116: no arm ${JSON.stringify(arm)}`);
+    const n = Math.hypot(q.east, q.north);
+    if (!(n > 0)) throw new Error("lplc2Population.angleOff116: a zero offset has no direction");
+    return Math.acos(Math.max(-1, Math.min(1, (q.east * u[0] + q.north * u[1]) / n))) / DEG;
+}
+/** Per layer, how many cells use it, and how many of those take the fly's arm with their own offset. cells: [{ layers: { L: { used, east, north } } }]. */
+export function shareAsFly116(cells, g = ORIENT116) {
+    const out = {};
+    for (const L of [1, 2, 3, 4]) { const used = cells.filter((c) => c.layers[L] && c.layers[L].used); out[L] = { n: used.length, asFly: used.filter((c) => armOf116(c.layers[L]) === g.fly[L]).length }; }
+    return out;
+}
+/** Do recomputed cells reproduce committed ones (Part 66's), cell for cell and layer for layer, to tol degrees? */
+export function sameGeometry116(a, b, g = ORIENT116) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((c, i) => {
+        const d = b[i];
+        if (c.bodyId !== d.bodyId || c.sites !== d.sites || c.outsideSites !== d.outsideSites) return false;
+        return [1, 2, 3, 4].every((L) => {
+            const p = c.layers[L], q = d.layers[L];
+            if (!p || !q || p.used !== q.used || p.sites !== q.sites) return false;
+            return !p.used || ["offset", "rms", "east", "north"].every((k) => Math.abs(p[k] - q[k]) <= g.tol);
+        });
+    });
+}
+/** The right LPLC2 cells (their lobula plate centroids) under an orientation `side` (Part 48's form: { asGiven, T }), as leftCellsUnder for the left, not mirrored. */
+export function rightCellsUnder116(C, map, side, data) {
+    return data.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.lop).map((c) => ({ bodyId: c.bodyId, type: "LPLC2", side: "R", at: "lop", ...C.cellAngles(map, side, [c.lop.x, c.lop.y], false) }));
+}
+/** By Part 48's count, under an orientation: the male-cns DRA columns landing on Zhao's DRA, their mean plane distance to it, and how many of Zhao's columns male-cns's columns cover. */
+export function draOf116(C, map, side, M, MD) {
+    if (!M.length || !MD.length || !map.FD.length) throw new Error("lplc2Population.draOf116: an empty set");
+    const at = (p) => C.mapPoint(side.T, C.conv(side, p)), FDset = new Set(map.FD.map((p) => C.key(p[0], p[1]))), tMD = MD.map(at);
+    const on = tMD.filter((p) => FDset.has(C.key(p[0], p[1]))).length, meanDist = tMD.reduce((s, p) => s + Math.min(...map.FD.map((q) => C.planeDist(p, q))), 0) / tMD.length;
+    const cover = new Set(M.map(at).map((p) => C.key(p[0], p[1])).filter((k) => map.byKey.has(k))).size;
+    return { on, of: MD.length, meanDist, cover, zhao: map.F.length };
+}
+
+// ==== PART 118 (registered first): what in the cells differs -- the two sides' per-cell geometry, a reported check, no loom ====
+export const GEOM118 = Object.freeze({ ratio: 0.10, ks: 0.20, most: 3, lo: 0.10, hi: 0.90 });
+/** One cell as the model builds it (Part 70's rule, cell by cell), by layer: offset, radius, reach (offset plus radius); its mean reach over the four layers; its lopsidedness (layer 1's offset minus 2's, 3's minus 4's); the layers it takes from the median. */
+export function cellMeasures118(geoCell, perLayer) {
+    const { arms, fromMedian } = perCellArms(geoCell, perLayer, "rule"), byLayer = {};
+    for (const a of Object.values(arms)) byLayer[a.layer] = { offset: a.offset, radius: a.radius, reach: a.offset + a.radius };
+    return { bodyId: geoCell.bodyId, byLayer, meanReach: (byLayer[1].reach + byLayer[2].reach + byLayer[3].reach + byLayer[4].reach) / 4, lopAz: byLayer[1].offset - byLayer[2].offset, lopEl: byLayer[3].offset - byLayer[4].offset, fromMedian };
+}
+/** A sample's median, its 10th and 90th percentiles (interpolated, as quantile) and the width between them. */
+export function spread118(xs, g = GEOM118) {
+    if (!Array.isArray(xs) || !xs.length) throw new Error("lplc2Population.spread118: a non-empty sample");
+    const p10 = quantile(xs, g.lo), p90 = quantile(xs, g.hi);
+    return { n: xs.length, median: median(xs), p10, p90, width: p90 - p10 };
+}
+/** The left against the right on one positive measure: each side's spread, the medians' and the widths' words by the 10 % line (Part 110's), and KS D (at least 0.20: the distributions differ). */
+export function compare118(l, r, g = GEOM118) {
+    const left = spread118(l, g), right = spread118(r, g), D = ksD110(l, r);
+    return { left, right, median: ratioOf110(left.median, right.median, g), width: ratioOf110(left.width, right.width, g), D, differ: D >= g.ks - 1e-12 };
+}
+export const WORDS118 = Object.freeze({
+    size: Object.freeze(["THE LEFT CELLS ARE SMALLER", "THE LEFT CELLS ARE LARGER", "ALIKE IN SIZE"]),
+    variation: Object.freeze(["THE LEFT CELLS VARY LESS", "THE LEFT CELLS VARY MORE", "ALIKE IN VARIATION"]),
+    reach: Object.freeze(["IN MOST LAYERS THE LEFT REACHES LESS", "IN MOST LAYERS THE LEFT REACHES FARTHER", "NOT IN MOST LAYERS"]),
+    varies: Object.freeze(["IN MOST LAYERS THE LEFT VARIES LESS", "IN MOST LAYERS THE LEFT VARIES MORE", "NOT IN MOST LAYERS"]),
+});
+/** A ratio word (LOWER, HIGHER, ALIKE) as one of a reading's three words. */
+export function wordOf118(w, words) {
+    const i = ["LOWER", "HIGHER", "ALIKE"].indexOf(w);
+    if (i < 0) throw new Error(`lplc2Population.wordOf118: not a ratio word ${JSON.stringify(w)}`);
+    return words[i];
+}
+/** (c): at least 3 of the 4 layers LOWER -> words[0]; at least 3 HIGHER -> words[1]; else words[2]. */
+export function readMostLayers118(per, words, g = GEOM118) {
+    if (!Array.isArray(per) || per.length !== 4) throw new Error("lplc2Population.readMostLayers118: one word per layer (4)");
+    const low = per.filter((w) => w === "LOWER").length, high = per.filter((w) => w === "HIGHER").length;
+    if (low >= g.most) return words[0];
+    return high >= g.most ? words[1] : words[2];
+}
+/** Part 118's comparison of two sides' cell measures (from cellMeasures118): per layer offset, radius and reach; the mean reach; the lopsidedness (spreads and D only: it can be negative); the borrowed layers; and the four readings. */
+export function compareSides118(L, R, g = GEOM118) {
+    if (!L.length || !R.length) throw new Error("lplc2Population.compareSides118: two non-empty sides");
+    const col = (cells, f) => cells.map(f), layers = {};
+    for (const Ly of [1, 2, 3, 4]) { layers[Ly] = {}; for (const k of ["offset", "radius", "reach"]) layers[Ly][k] = compare118(col(L, (c) => c.byLayer[Ly][k]), col(R, (c) => c.byLayer[Ly][k]), g); }
+    const meanReach = compare118(col(L, (c) => c.meanReach), col(R, (c) => c.meanReach), g), lop = {};
+    for (const k of ["lopAz", "lopEl"]) { const l = col(L, (c) => c[k]), r = col(R, (c) => c[k]); lop[k] = { left: spread118(l, g), right: spread118(r, g), D: ksD110(l, r) }; }
+    const borrowed = { left: L.reduce((a, c) => a + c.fromMedian.length, 0), right: R.reduce((a, c) => a + c.fromMedian.length, 0), leftOf: 4 * L.length, rightOf: 4 * R.length };
+    const readings = { size: wordOf118(meanReach.median, WORDS118.size), variation: wordOf118(meanReach.width, WORDS118.variation),
+        reach: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.median), WORDS118.reach, g), varies: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.width), WORDS118.varies, g) };
+    return { n: { left: L.length, right: R.length }, layers, meanReach, lop, borrowed, readings };
+}

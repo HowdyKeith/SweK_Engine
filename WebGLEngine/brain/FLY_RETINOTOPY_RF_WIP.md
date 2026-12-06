@@ -4548,6 +4548,8 @@ Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGR
 Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
 
 ## Part 113. THE SECOND LATTICE CALIBRATION, RESULT (2026-12-06): CALIBRATED BY ITS OWN RULES -- BUT ON THE RIGHT EYE IT AND PART 48 DISAGREE BY A MIRROR, AND ITS RULES DID NOT TEST THAT (see the last section)
+
+**NOTE ADDED 2026-12-06 (Part 117):** the layers' directions choose between the two right-eye orientations. Under R0 the right's layers 1 and 2 point the wrong way (MIRRORED: 0 of 89 cells' layer 1 on the back side); under Part 48's R0S all four point as the fly's. The right stays on R0S. The numbers below stand; the last section's question is answered in Part 117, and its note on the symmetries (a mirror on the left, none on the right) is read again there.
 Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibration.py` from Zhao et al.'s four map files, sha256 as registered, and male-cns through Neuprint; run twice, the same bytes), committed before it was read and read once. Nothing was seen before the commit except that the tool's stop rule did not fire (all 42 DRA indices resolved to mapped columns).
 
 **The readings, as the tool printed them:** Q2 `THE LATTICE IS CALIBRATED`. Q3 `5 DEGREES A COLUMN HOLDS`.
@@ -4753,6 +4755,7 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 - **The deviations exchanged arm by arm**, or offsets apart from radii, if the check above points at one.
 
 ### AGAINST PART 113 (written AFTER this result was read, at the merge that brought Parts 112 and 113 into this clone)
+- **ANSWERED BY PART 117 (2026-12-06):** under R0 the right's layers are MIRRORED (layers 1 and 2 point the wrong way); under R0S they point as the fly's. The right stays on R0S, and this Part's reading stands under it.
 - **Part 113 found the right eye's orientation in doubt.** Under the DRA's own choice (R0) instead of Part 48's (R0S), the right cells' directions move a median 52.5 degrees, a mirror image about the population's centre. The left eye, the centre and the scale do not depend on it.
 - **Parts 110 to 115 rest on Part 48's R0S, as every Part since 50.** That covers more than the placement: Part 65's geometry is in calibrated degrees, so the right's cells (each layer's offset and spread, and which layer takes which arm) were built through R0S too.
 - **So this Part's (I) is a statement about the sides as Part 48 calibrated them.** "The cells carry the difference" says the right's cells, as built under R0S, give the higher theta\*. Whether that difference survives a right eye under R0 is not tested. The left, which both calibrations share, is not in question.
@@ -4813,9 +4816,174 @@ Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, sugge
 
 **The code.** `tools/ship/takeLplc2Population.mjs --calibrated --orientation [--write --eyemap <json> | --read]`, writing `brain/lplc2PopulationRightOrientation.json`. Committed unread, then read once.
 
-## Part 117. PVLP011 IN PLACE OF ACHE'S SIZE INHIBITION `V_i1`, REGISTERED (2026-12-05; before its code and before any run)
+## Part 117. THE RIGHT EYE UNDER R0, RESULT OF PART 116 (2026-12-06; `brain/lplc2PopulationRightOrientation.json`, run once, committed unread at `b196e99ae`, then read ONCE; a reported check, no loom): **THE LAYERS ARE MIRRORED** under R0 -- layers 1 and 2 point the wrong way -- so the anatomy sets R0 aside, and the right stays on Part 48's R0S
 
-**RENUMBERED AT THE MERGE, said plainly.** Parts 117, 118 and 119 were registered, coded, run and read as "Part 110", "Part 111" and "Part 112" (commits `bdcf61ab3`, `69b5377b1`, `934be1523`, `85d58e4ff`) on a line that did not yet have the other chat's Parts 110 to 116 (the placements, the second lattice calibration, the placements exchanged and the right eye under R0); at the publish merge of 2026-12-06 those keep their numbers and these take the next ones. Only the headings and the cross-references in this note and the backlog are renumbered. **The code keeps the number it was registered under:** `PVLP110`, `popTerm110`, `pvlpGain110`, `gfWithPvlp011`, the take tool's `--pvlp011` and its `PART 110` lines, and the selfcheck's section (renumbered 40 there only because section 38 was taken twice). **So does the run file** `brain/lplc2PopulationGfPvlp011.json`, committed unread: its `registered` field says "Part 110". The text below is as registered and read, with the numbers changed.
+**Before the read:**
+- The code was sabotaged: R1 to R52, every one red by name. On the first pass R8 (AS THE FLY'S judged on three layers) read 0 red: no fixture had layer 4 alone off its arm. One was added, and R8 to R12 were run again: red.
+- **Seen before the commit, said plainly:** only that the write did not refuse. So the four controls under Part 48's fit held: the right's geometry recomputed IS Part 66's committed geometry (to 1e-9), and the DRA count, the centre and every right cell ARE Part 48's run's.
+
+**THE READINGS, as printed:** R0S, the control: **THE LAYERS POINT AS THE FLY'S**. R0: **THE LAYERS ARE MIRRORED**.
+
+| layer (the fly's arm) | R0S: east, north | arm | off the fly's arm | cells as the fly's | R0: east, north | arm | off the fly's arm | cells as the fly's |
+|---|---|---|---|---|---|---|---|---|
+| 1 (+x, the back) | +11.8, -0.8 | +x | 3.9 | 81 of 89 | **-10.8**, +0.3 | **-x** | **178.3** | **0 of 89** |
+| 2 (-x, the front) | -7.9, -0.3 | -x | 2.2 | 78 of 91 | **+8.0**, -1.1 | **+x** | **172.3** | **1 of 91** |
+| 3 (+y, up) | +0.1, +6.3 | +y | 0.7 | 82 of 91 | +0.5, +6.1 | +y | 5.1 | 81 of 91 |
+| 4 (-y, down) | -0.1, -5.3 | -y | 0.6 | 64 of 90 | -0.5, -5.1 | -y | 5.3 | 60 of 90 |
+
+The layers' sizes barely change: offsets 12.3, 8.5, 6.7, 6.3 under R0S against 11.2, 8.8, 6.8, 6.8 under R0; RMS 9.8 to 11.9 against 9.9 to 11.4.
+
+**Reported beside it:**
+
+| | R0S + (-20, -20) | R0 + (-18, -22) |
+|---|---|---|
+| DRA columns on Zhao's DRA (of 42) | 28 | 29 |
+| their mean distance (columns) | 0.33 | 0.31 |
+| Zhao's columns covered (of 778) | 771 | 740 |
+| the right centre (azimuth, elevation) | 61.99, 4.59 | 60.93, 4.64 |
+| right LPLC2 cells inside the map (of 91) | 88 | 85 |
+| sub-field sites outside the map (of 90,278) | 6,327 | 10,961 |
+
+Each right LPLC2 cell's direction under R0 against R0S: **a median 51.7 degrees apart (90th percentile 106.6)**. Part 113 measured 52.5 and 107 from the `lo` centroids; these are the `lop` ones.
+
+**Against the expectations (written first):**
+- MIRRORED, about 60 %: YES. The handedness argument held: a reflection reverses the arms' cyclic order, so R0 and R0S cannot both put them as the fly's.
+- Part 3's lattice reading predicted which pair: the swap's mirror line runs up and down, keeping layers 3 and 4 and exchanging 1 and 2. That is what happened. So Part 3's lattice directions hold for these indices.
+- The share of cells whose own layer 1 takes the fly's arm: above 80 % under R0S (91 %) and below 20 % under R0 (0 %): YES.
+
+**What it says.**
+- **The layers' directions choose between the two right-eye orientations that the DRA cannot.** Under R0 no right cell's layer-1 sub-field takes the back side (0 of 89): the median layer 1 sits on the front side of the cell and the median layer 2 on the back, the reverse of LPLC2's known anatomy (each arm extends along its layer's preferred direction, layer 1 front-to-back). Under Part 48's R0S, 81 of 89 cells put layer 1 on the back side.
+- **So the right stays on R0S.** Part 115's last section is answered: its reading (the cells carry the sides' difference) holds under the only one of the two orientations that puts the layers where the fly's point. The same anatomy set aside the left's runner-up R5 (Part 100). Parts 50 to 115 stand on R0S on both sides.
+- **The DRA is no help here.** R0 puts one more DRA column on Zhao's (29 against 28) at about the same mean distance. The outline prefers R0S (771 of Zhao's columns covered against 740), as Part 48's rule did.
+- **On Part 113's reading of the symmetries.** Part 113 took a reflection on the left and none on the right as "a check the data passed". With the layers, the SAME symmetry on both sides (R0S) is what puts every side's layers as the fly's. Given the left's directions are Zhao's mirrored, that suggests male-cns lays out its two sides' column indices as mirror images of each other. Part 113's left alignment has Part 48's symmetry (R0S, a column apart); its right is the one the anatomy rejects.
+- **The centre and the scale do not depend on it:** the centres differ by about 1 degree, the sub-fields' sizes by about 1 degree. The orientation moves where each cell looks (a median 52 degrees), mirrored about the centre.
+
+**What it would not say.**
+- That R0S is the right orientation among all twelve. Only these two were tried here. Others nearly cover Zhao's eye too (Part 47: R5 and R2 cover 776 to 777 columns at their best shifts); the same anatomy set aside the left's R5 (Part 100), and the right's others are not checked.
+- Male-cns's cells are assumed to share Klapoetke's anatomy (light microscopy, other flies). On R0S, 64 to 82 of about 90 cells take each layer's arm with their own offsets; the rest point another way.
+- Anything new about the left eye.
+
+**What it leaves.** Round 2b (the two sides' per-cell geometry, a reported check) runs on R0S, as Part 116 fixed. Round 5 (the left reconstruction) is no longer competing with the right's orientation as an explanation.
+
+## Part 118. WHAT IN THE CELLS DIFFERS: THE TWO SIDES' PER-CELL GEOMETRY, A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, suggested round 2b). Part 117 kept the right on R0S, so this check runs on R0S, as Part 116 fixed.
+
+**THE QUESTION.** Part 115 put the sides' difference in the cells: wherever they sit, the right's cells give a theta\* 10 to 12 degrees above the left's. Part 105 found the median shapes do not carry it while the cells vary; Part 78 found that the variation itself lifts theta\* (12.2 degrees, centred). So: how do the two sides' cells differ, as the model builds them? In size, in how much they vary, in their lopsidedness, or in how many layers they borrow from the median?
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 117. In particular:
+  - Part 91's table of the per-layer MEDIANS on both sides (offsets 10.4, 9.5, 7.0, 8.9 on the left against 12.3, 8.5, 6.7, 6.3 on the right; RMS 10.0, 10.3, 9.0, 9.6 against 9.8, 11.2, 10.1, 11.9) and its remarks (the left's azimuth pair less uneven, its elevation pair reversed, its radii smaller).
+  - **Computed from those medians before this registration, said plainly:** offset plus sqrt(2) times RMS gives the right 26.2, 24.3, 21.0, 23.1 against the left's 24.5, 24.1, 19.7, 22.5. The sides' medians differ by 1 to 7 % in that sum, inside a 10 % line.
+  - The layers each side takes from the median: the right 3 of 364 (Part 66: 89, 91, 91, 90 cells with a layer of their own), the left 8 of 376 (Part 91: 368 layers).
+  - Part 78's right per-arm 10th to 90th percentiles over its 87 counted cells.
+- **Not seen:** any left percentile or spread; any per-cell reach, lopsidedness or comparison of distributions between the sides.
+
+**THE CELLS AND THE MEASURES (fixed now).**
+- **The cells:** every cell with geometry, each side: the right's 91 (Part 66's committed geometry, R0S) and the left's 94 (Part 91's committed geometry). Each cell as the model builds it: Part 70's rule, cell by cell (`perCellArms`, "rule"), a layer without 30 sites taking its side's median. Compared LAYER BY LAYER, so the left's mirrored frame does not matter.
+- **Per layer, per cell:** the offset, the radius (sqrt(2) times RMS), and **the reach** (offset plus radius: how far out the arm's disc extends).
+- **Per cell:** **the mean reach** over its four layers (the cell's size); the azimuth lopsidedness (layer 1's offset minus layer 2's) and the elevation lopsidedness (layer 3's minus layer 4's).
+- **For each measure and side:** the median, the 10th and 90th percentiles, and the width between them (the variation). Between the sides: the ratio of medians, the ratio of widths, and the two-sample KS distance D.
+- Reported too: the same over the cells counted at Ache's position, and the layers each side takes from the median.
+
+**THE READINGS (fixed now), on the cells' mean reach, by Part 110's 10 % line:**
+- **(a) Size:** "THE LEFT CELLS ARE SMALLER" iff the left's median mean reach is at most 0.9 of the right's; "THE LEFT CELLS ARE LARGER" iff at least 1.1; else "ALIKE IN SIZE".
+- **(b) Variation:** "THE LEFT CELLS VARY LESS" iff the left's 10th-to-90th width of the mean reach is at most 0.9 of the right's; "THE LEFT CELLS VARY MORE" iff at least 1.1; else "ALIKE IN VARIATION".
+- **(c) Per layer:** each layer's reach, its median and its width, each LOWER, HIGHER or ALIKE by the 10 % line (left against right).
+  - (c1), the medians: "IN MOST LAYERS THE LEFT REACHES LESS" iff at least 3 of the 4 read LOWER; "IN MOST LAYERS THE LEFT REACHES FARTHER" iff at least 3 read HIGHER; else "NOT IN MOST LAYERS".
+  - (c2), the widths: "IN MOST LAYERS THE LEFT VARIES LESS", "IN MOST LAYERS THE LEFT VARIES MORE", else "NOT IN MOST LAYERS", the same way.
+- **The cells counted at Ache's position** are placed by Part 50's rule about each run's own fraction-1 loom (Parts 86 and 91); the tool stops unless the counted numbers are those runs'.
+- KS D at least 0.20 (Part 110's line) is reported as "the distributions differ"; it is not a reading.
+
+**WHAT FOLLOWS (fixed now).**
+- **VARY LESS (b):** the next round gives each left cell the right's spread about its own medians (each deviation scaled by the width ratio) and runs the left population, asking whether its theta\* rises toward the right's.
+- **SMALLER (a):** round 5 (the left reconstruction) asks whether the left's smaller sub-fields are the reconstruction.
+- **ALIKE in both:** no per-cell summary carries the difference. It then lies in which cells sit where (Part 115: the variation's lift depends on which cells sit nearest the loom). A round that keeps each side's cells and shuffles them among their own slots would test that.
+
+**EXPECTATIONS (written first).**
+- (a): ALIKE IN SIZE about 60 % (from the medians above), SMALLER 35 %, LARGER 5 %.
+- (b): VARY LESS 45 %, ALIKE 45 %, VARY MORE 10 %. The reason for LESS: the left borrows more layers from its median (8 against 3), and Part 91 found its radii smaller, but neither is large.
+- (c1): NOT IN MOST LAYERS about 70 %, REACHES LESS 25 %, FARTHER 5 %. (c2): NOT IN MOST LAYERS 55 %, VARIES LESS 35 %, MORE 10 %. The left's layer 4 offset (8.9 against 6.3) is the largest median difference seen.
+
+**WHAT IT WOULD NOT SAY.**
+- Anything about theta\*: no loom is run, so a difference here is a candidate cause, not a shown one.
+- Whether a difference is the fly's or the reconstruction's (round 5).
+- The cells' inhibitory fields (both sides use the right's median field, as Parts 89 to 115).
+
+**The code.** `tools/ship/takeLplc2Population.mjs --calibrated --cell-geometry [--write | --read]`, writing `brain/lplc2PopulationCellGeometry.json`. Committed unread, then read once.
+
+## Part 119. WHAT IN THE CELLS DIFFERS, RESULT OF PART 118 (2026-12-06; `brain/lplc2PopulationCellGeometry.json`, run once, committed unread at `29700d2ff`, then read ONCE; a reported check, no loom): **ALIKE IN SIZE**, **THE LEFT CELLS VARY MORE** (by 11 %, against a 10 % line, and not on the counted cells), **NOT IN MOST LAYERS** twice -- no per-cell summary of size or spread carries the sides' difference
+
+**Before the read:**
+- The code was sabotaged: S1 to S53 with S25b, 54 mutants, every one red by name. On the first pass S33, S36 and S37 read 0 red. The fixtures' sides were the same size, their offsets and reaches scaled together, and no fixture had layer 4 decide (c1). A row was added, and the three were run again: red.
+- **Seen before the commit, said plainly:** only that the write did not refuse. So the cells counted at Ache's position ARE Parts 86 and 91's (right 83, left 86, each at its run's fraction-1 loom), and every counted cell has geometry.
+
+**THE READINGS, as printed (every cell with geometry: left 94, right 91):** (a) **ALIKE IN SIZE**; (b) **THE LEFT CELLS VARY MORE**; (c1) **NOT IN MOST LAYERS**; (c2) **NOT IN MOST LAYERS**.
+
+| every cell (left 94, right 91) | left median (10th-90th; width) | right median (10th-90th; width) | medians L/R | widths L/R | KS D |
+|---|---|---|---|---|---|
+| **the mean reach (the cell's size)** | 23.08 (19.73-26.76; 7.04) | 23.40 (20.82-27.14; 6.32) | 0.99 ALIKE | **1.11 HIGHER** | 0.16 |
+| layer 1 reach | 24.78 (18.92-31.92; 13.00) | 26.00 (19.29-31.01; 11.72) | 0.95 ALIKE | 1.11 HIGHER | 0.14 |
+| layer 2 reach | 24.39 (18.80-28.39; 9.59) | 25.58 (20.00-29.34; 9.34) | 0.95 ALIKE | 1.03 ALIKE | 0.16 |
+| layer 3 reach | 20.29 (16.58-23.96; 7.38) | 21.00 (17.04-25.89; 8.85) | 0.97 ALIKE | 0.83 LOWER | 0.17 |
+| layer 4 reach | 22.26 (17.22-28.99; 11.77) | 23.11 (19.57-29.94; 10.37) | 0.96 ALIKE | 1.14 HIGHER | 0.15 |
+
+So (c1): every layer's reach median ALIKE (0.95 to 0.97). (c2): two widths HIGHER, one LOWER, one ALIKE.
+
+**Reported: the reach's two parts (every cell).**
+
+| layer | offset, medians L/R | offset D | radius, medians L/R | radius D |
+|---|---|---|---|---|
+| 1 | 10.41 / 12.28 = 0.85 LOWER | **0.21** | 14.17 / 13.79 = 1.03 ALIKE | 0.13 |
+| 2 | 9.47 / 8.52 = 1.11 HIGHER | 0.18 | 14.56 / 15.87 = 0.92 ALIKE | **0.25** |
+| 3 | 7.04 / 6.74 = 1.04 ALIKE | 0.07 | 12.69 / 14.26 = 0.89 LOWER | **0.23** |
+| 4 | 8.93 / 6.32 = 1.41 HIGHER | **0.24** | 13.59 / 16.80 = 0.81 LOWER | **0.36** |
+
+- The offset medians are Part 91's (10.4, 9.5, 7.0, 8.9 against 12.3, 8.5, 6.7, 6.3), as they must be.
+- Five of the eight parts have KS D at least 0.20 ("the distributions differ"). No reach and not the mean reach do: their D are 0.14 to 0.17.
+- **The lopsidedness:**
+  - Azimuth (layer 1's offset minus 2's): left median 1.84 (10th -3.81, 90th 5.68) against the right's 3.30 (-1.13, 7.77); D 0.18.
+  - Elevation (3's minus 4's): left -1.78 (-7.41, 3.55) against 0.12 (-7.68, 4.46); D 0.18.
+  - Part 91 saw this in the medians: the left's azimuth pair is less uneven and its elevation pair reversed. Per cell the distributions stay under the 0.20 line.
+- **Layers taken from the median:** left 8 of 376, right 3 of 364 (as Parts 66 and 91 counted).
+
+**Reported: the cells counted at Ache's position (left 86, right 83).**
+- The words: ALIKE IN SIZE (0.99), **ALIKE IN VARIATION (1.09)**, NOT IN MOST LAYERS, NOT IN MOST LAYERS. Only (b) differs from every cell's.
+- The same five parts have D at least 0.20: layer 1's offset 0.21, layer 2's radius 0.24, layer 3's radius 0.24, layer 4's offset 0.28 and layer 4's radius 0.37.
+- Layers taken from the median: left 3 of 344, right 1 of 332.
+
+**Against the expectations (written first):**
+- (a) ALIKE IN SIZE, about 60 %: YES. The medians' sums had said so before registration (1 to 7 %); per cell it is 1 %.
+- (b) VARY MORE, given 10 %: the least expected outcome. My reason for VARY LESS was wrong. The left borrows few layers (8 of 376), and smaller median radii (Part 91) do not narrow the cells' spread.
+  - **Said plainly:** the reading sits 0.014 over its line (7.04 against 6.32, 1.114), and on the counted cells it is under it (1.09).
+- (c1) NOT IN MOST LAYERS, about 70 %: YES. (c2) NOT IN MOST LAYERS, 55 %: YES. Layer 4's offset (1.41) is still the largest median difference, as foreseen.
+
+**What it says.**
+- **The two sides' cells, as the model builds them, are the same size.** The mean reach differs by 1 %, each layer's reach by 3 to 5 %, and no reach's distribution differs by the 0.20 line.
+- **They split the reach differently.** The left's discs are smaller in layers 2 to 4 (radius 0.92, 0.89 and 0.81 of the right's) and sit farther out in layers 2 and 4:
+  - layer 4: offset 1.41 times the right's, radius 0.81;
+  - layer 2: offset 1.11, radius 0.92;
+  - layer 1 runs the other way (offset 0.85, radius 1.03).
+  - The five parts whose distributions differ are among these: layer 1's offset, layer 2's radius, layer 3's radius, and layer 4's offset and radius. The reach, their sum, barely moves.
+- **The left varies as much as the right, or slightly more, yet its variation lifts theta\* less.**
+  - Part 109 measured the lift that removing the variation takes away: 6.0 on the right, 4.0 on the left.
+  - Here the left's spread in size is 11 % wider (9 % on the counted cells).
+  - So the amount of variation in the cells' size does not set the lift. This agrees with Part 115: the same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's, so which cells sit nearest the loom matters.
+- **So no per-cell summary measured here carries the sides' difference.** Size does not; spread does not, or runs the other way; the borrowed layers are too few (8 and 3). The lopsidedness differs at the medians, but its distributions do not cross the line.
+
+**What follows, as registered, and where this falls.**
+- Part 118 fixed a consequence for VARY LESS, for SMALLER, and for ALIKE in both. **It fixed none for VARY MORE**, and this result is ALIKE in size with VARY MORE (marginally, and ALIKE on the counted cells).
+- Of the three, the nearest is "ALIKE in both": the shuffle round, which keeps each side's cells and shuffles them among their own slots.
+- **Written after the read, a suggestion only:** that round, or 2c in the form "the left cells with the right's split of reach into offset and radius". 2c's own condition, "only if 2b points at one arm or one measure", is not met by the readings. The reported parts point at a measure, the split between offset and radius, not at one arm. Part 105 already found the median split does not carry it, so a 2c would have to exchange the deviations about the medians.
+
+**What it would not say.**
+- Anything about theta\*: no loom was run. That the variation's amount does not set the lift rests on Part 109's two runs set beside this check, not on a run of its own.
+- Whether the split's difference is the fly's or the reconstruction's (round 5). Nor whether the calibration's degrees a column carries any of it: Part 111 read the column spacing ALIKE, which bounds it, but this check did not test it.
+- The cells' inhibitory fields (both sides use the right's median field, as in Parts 89 to 115).
+
+## Part 120. PVLP011 IN PLACE OF ACHE'S SIZE INHIBITION `V_i1`, REGISTERED (2026-12-05; before its code and before any run)
+
+**RENUMBERED AT THE MERGE, said plainly.** Parts 120, 121 and 122 were registered, coded, run and read as "Part 110", "Part 111" and "Part 112" (commits `bdcf61ab3`, `69b5377b1`, `934be1523`, `85d58e4ff`) on a line that did not yet have the other chat's Parts 110 to 119 (the placements, the second lattice calibration, the placements exchanged, the right eye under R0 and the two sides' per-cell geometry); at the publish merge of 2026-12-06 those keep their numbers and these take the next ones. (They were first renumbered 117 to 119 at that merge, then 120 to 122 when the other line's Parts 116 to 119 arrived before the ship; the same day, said plainly.) Only the headings and the cross-references in this note and the backlog are renumbered. **The code keeps the number it was registered under:** `PVLP110`, `popTerm110`, `pvlpGain110`, `gfWithPvlp011`, the take tool's `--pvlp011` and its `PART 110` lines, and the selfcheck's section (renumbered 42 there, since sections 38 to 41 were taken). **So does the run file** `brain/lplc2PopulationGfPvlp011.json`, committed unread: its `registered` field says "Part 110". The text below is as registered and read, with the numbers changed.
 
 Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model round" (the round named at the end of `brain/FLY_VISUAL_INPUTS_WIP.md` FOLLOW-UP 3).
 
@@ -4847,7 +5015,7 @@ Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model rou
 
 **The code, after this is committed.** `lplc2Population.gfWithPvlp011` and `pvlpGain110` (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pvlp011 [--write | --read]` writes `brain/lplc2PopulationGfPvlp011.json` once, committed unread, then read once.
 
-## Part 118. PVLP011 IN PLACE OF `V_i1`, RESULT OF PART 117 (2026-12-05; `brain/lplc2PopulationGfPvlp011.json`, run once, committed unread at `ad4e768bd`, then read ONCE): **AS THE FLY**, **CLOSER**, and by the rule **PVLP011 DOES V_i1'S JOB AS WELL OR BETTER** (3.8 ms against 4.3) -- but **WITH NO INHIBITION AT ALL THE FIT IS BETTER STILL (2.8 ms)**, so the job it does is not one the peak times need
+## Part 121. PVLP011 IN PLACE OF `V_i1`, RESULT OF PART 120 (2026-12-05; `brain/lplc2PopulationGfPvlp011.json`, run once, committed unread at `ad4e768bd`, then read ONCE): **AS THE FLY**, **CLOSER**, and by the rule **PVLP011 DOES V_i1'S JOB AS WELL OR BETTER** (3.8 ms against 4.3) -- but **WITH NO INHIBITION AT ALL THE FIT IS BETTER STILL (2.8 ms)**, so the job it does is not one the peak times need
 
 **The check before writing held:** Part 102's grid at (50, 11) is Part 97's (sigmoid, s_v, scale, delay), and the base's four peaks equal Part 97's committed ones exactly.
 
@@ -4877,17 +5045,17 @@ Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model rou
 
 **What it does not say.** That PVLP011 is or is not `V_i1`; PVLP011's real strength (its budget was borrowed). The default model is unchanged.
 
-## Part 119. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS THAT POP ON, REGISTERED (2026-12-06; backlog `fly-pvlp011-or-weight`; before its code, before the figure is read and before any run)
+## Part 122. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS THAT POP ON, REGISTERED (2026-12-06; backlog `fly-pvlp011-or-weight`; before its code, before the figure is read and before any run)
 
 Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three rounds"; this is the second.
 
-**WHY.** Part 118 found that the four looming peak times cannot tell PVLP011's divisive form (DIV, b 0.449) from a smaller LPLC2 weight (SUB, W_LPLC2 x 0.567): SUB fits them better (2.3 ms against 3.8) and NONE (no inhibition) fits them better than the base. A stimulus where the two forms part is needed. They part where the population's term L takes very different heights: DIV divides L by (1 + b L), so it takes a large share off a large L and almost nothing off a small one; SUB takes the same share (0.433) off every L. **Discs that appear at once at a fixed size** (Ache 2019's "pop-on", Figure S3B) drive the population by size alone: small discs give a small L, large discs a large one. And Ache measured the fly's Giant Fiber on them, with LPLC2 silenced as well as in control: "LPLC2 silencing reduces it above 20 degrees" (this note's line 71).
+**WHY.** Part 121 found that the four looming peak times cannot tell PVLP011's divisive form (DIV, b 0.449) from a smaller LPLC2 weight (SUB, W_LPLC2 x 0.567): SUB fits them better (2.3 ms against 3.8) and NONE (no inhibition) fits them better than the base. A stimulus where the two forms part is needed. They part where the population's term L takes very different heights: DIV divides L by (1 + b L), so it takes a large share off a large L and almost nothing off a small one; SUB takes the same share (0.433) off every L. **Discs that appear at once at a fixed size** (Ache 2019's "pop-on", Figure S3B) drive the population by size alone: small discs give a small L, large discs a large one. And Ache measured the fly's Giant Fiber on them, with LPLC2 silenced as well as in control: "LPLC2 silencing reduces it above 20 degrees" (this note's line 71).
 
 **SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 111, and line 71's summary of Figure S3B (about 1.3 mV at 5 degrees to 5 mV at 90 in control; LC4 silencing abolishes the pop-on almost completely). **Not seen:** the figure's points, read off it; any model run on a pop-on disc.
 
 **THE FLY'S NUMBERS (fixed now, read before the model is run):** Ache 2019 Figure S3B, the control series and the LPLC2-silenced series, the Giant Fiber's peak depolarisation at each disc size, **read off the figure by Part 57's method** (the axes' tick marks fitted, each marker's centre read, the reading's residual reported) into `brain/ache2019FigS3B.json`, with the supplement's sha256, committed before any model run. **LPLC2's share** at each size is control less LPLC2-silenced. If the supplement cannot be obtained here, the figure is read on the rig and this round waits; no number is typed from memory or from line 71's rounding.
 
-**THE MODEL (fixed now): Part 118's three forms, unchanged** -- DIV (b 0.449), SUB (W_LPLC2 x 0.567) and BASE (Part 97, with `V_i1`) -- at Ache's position (azimuth 50, elevation 11), on the right per-cell population, with von Reyn's saturating LC4 and Ache's other components and weights. The stimulus: a dark disc centred on the position, appearing at t = 0 at each size of Figure S3B and held for 200 ms; each form's Giant Fiber peak over the run, and its LPLC2 share (the peak less the same form's peak with W_LPLC2 = 0, "LPLC2 silenced" in the model as in the fly). Nothing is refitted: b, a, the weights and the delays are Part 118's.
+**THE MODEL (fixed now): Part 121's three forms, unchanged** -- DIV (b 0.449), SUB (W_LPLC2 x 0.567) and BASE (Part 97, with `V_i1`) -- at Ache's position (azimuth 50, elevation 11), on the right per-cell population, with von Reyn's saturating LC4 and Ache's other components and weights. The stimulus: a dark disc centred on the position, appearing at t = 0 at each size of Figure S3B and held for 200 ms; each form's Giant Fiber peak over the run, and its LPLC2 share (the peak less the same form's peak with W_LPLC2 = 0, "LPLC2 silenced" in the model as in the fly). Nothing is refitted: b, a, the weights and the delays are Part 121's.
 
 **THE READINGS (fixed now):**
 1. **DO THE FORMS PART?** On the LPLC2 share at the sizes of S3B, DIV and SUB **PART** if their shares differ by at least 0.3 mV at one size or more, or the size at which the share first passes half its largest value differs by at least one of S3B's size steps; else **THEY DO NOT PART ON POP-ON DISCS**. This reading needs no fly number and is read first.
