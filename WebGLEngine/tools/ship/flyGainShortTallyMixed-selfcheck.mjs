@@ -10,6 +10,10 @@
 //   2  THE FLIGHT               the short-tally round's flyOne on the K sets; remade as OWN and BEFORE it flies the set-off mixed round's committed homes to the bit
 //   3  THE RECORDS              made here on the set-off mixed round's committed file: Q1 and Q2 each BETTER, WORSE and CANNOT on the LOW half; the share; broken sets refused
 //   4  THE COMMAND              it is this round's; no LEN or DIR flight on the round's lives, no read of its records
+// SABOTAGE LOG (2026-12-06, after the set-off mixed file was committed and pinned, before any flight of this round; byte-safe worktree runner, this gate alone): T01 the seed 20261206 1 | T02 the first 600
+//   lives 3 | T03 a tie on K2 1 | T04 the cut at the first quarter 1 | T05 Q1 on the HIGH half 2 | T06 the gain over BEFORE 4 | T07 the share LEN's 2 | T08 settle at 0.3 2 | T09 one set decides 1 | T10 the tie
+//   unchecked 1 | T11 the pin unchecked 1 | T12 the share on the HIGH half 1. None went 0 red. And building it: the share row first tested 0.5 against 0.65, which is 0.15000000000000002 apart in floating point;
+//   the boundary is now tested at 0 and 0.15, exact.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,7 +39,7 @@ section(() => {
         so.sha256 === W.SOM_SHA256 && so.lines.length === 97 && W.ARMS.length * W.SEEDS.length === 48 && W.N_LIVES === 1200 && J(W.K1) === J(mixedLives(720000000, 1200)) && J(W.K2) === J(mixedLives(730000000, 1200)), so.sha256.slice(0, 16));
     ok("!! the seed 20261211, the tie 3 lives, the recheck 50, the settle bound 0.15, the results file", W.SEED === 20261211 && W.TIE === 3 && W.RECHECK === 50 && W.SETTLE === 0.15 && W.RESULTS === "brain/flyGainShortTallyMixedRound.jsonl");
     ok("!! the words are the short-tally round's, and the share's two", W.WORDS === ST.WORDS && J(W.SHARE_WORDS) === J(["SETTLES", "DOES NOT SETTLE"]));
-    ok("!! the share: DIR / (LEN + DIR); SETTLES within 0.15 (0.15 itself in), DOES NOT SETTLE beyond, or when a share is not a number", W.shareOf({ LEN: 0.01, DIR: 0.03 }) === 0.75 && W.settleOf(0.5, 0.65) === 0 && W.settleOf(0.65, 0.5) === 0 && W.settleOf(0.5, 0.6501) === 1 && W.settleOf(NaN, 0.5) === 1 && W.settleOf(Infinity, Infinity) === 1);
+    ok("!! the share: DIR / (LEN + DIR); SETTLES within 0.15 (0.15 itself in), DOES NOT SETTLE beyond, or when a share is not a number", W.shareOf({ LEN: 0.01, DIR: 0.03 }) === 0.75 && W.settleOf(0, 0.15) === 0 && W.settleOf(0.15, 0) === 0 && W.settleOf(0.5, 0.64) === 0 && W.settleOf(0.5, 0.6501) === 1 && W.settleOf(NaN, 0.5) === 1 && W.settleOf(Infinity, Infinity) === 1);
     const note = src("brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md").replace(/\s+/g, " ");
     ok("the registration says the same: the lives, the seed, the settle bound, the expectations", /all 1,200 of K1 = mixedLives\(720000000, 1200\) and K2 = mixedLives\(730000000, 1200\)/.test(note) && /mulberry32 seed 20261211/.test(note) &&
         /within 0\.15 of each other/.test(note) && /\* Q2 BETTER on both sets: 65\. \* Q1 BETTER on both sets: 30\. Q1 CANNOT: 60\. Q1 WORSE: 10\./.test(note));

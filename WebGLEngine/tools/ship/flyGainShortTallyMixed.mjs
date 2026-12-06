@@ -19,7 +19,7 @@ import * as N from "./flyHomeCompassNoise.mjs";
 
 export { SOM };
 /** The set-off mixed round's results file, as committed (brain/flyGainSetOffMixedRound.jsonl). */
-export const SOM_SHA256 = "PENDING";
+export const SOM_SHA256 = "09d322a6ee47f4054192ac3c10d7ca416d23aafcc617af94963339d0e6d3cd07";
 export const N_LIVES = 1200, RESULTS = "brain/flyGainShortTallyMixedRound.jsonl", SEED = 20261211, TIE = 3, RECHECK = 50, SETTLE = 0.15;
 export const { ARMS, SEEDS } = SOM;
 export const K1 = SOM.K1, K2 = SOM.K2, SETS = SOM.SETS;

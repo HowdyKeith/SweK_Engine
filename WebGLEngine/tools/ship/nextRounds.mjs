@@ -3517,10 +3517,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-set-off-mixed",
-        blocker: "OPEN",
+        blocker: "DONE 2026-12-06 (brain/FLY_GAIN_SET_OFF_MIXED_WIP.md section 7, brain/flyGainSetOffMixedRound.jsonl committed unread at 7df6836b5): S1 CANNOT BE TOLD and S2 BETTER, BOTH HELD FROM THE ARITHMETIC SETS; the HIGH half's cost again laid before the turn",
         what: "REGISTERED 2026-12-05 (brain/FLY_GAIN_SET_OFF_MIXED_WIP.md): the set-off round word for word on K1 = mixedLives(720000000, 1200) and K2 = mixedLives(730000000, 1200), with HELD / DID NOT HOLD beside each verdict. Was: From the other chat's fly rounds (branch claude/tier-2-keys-patch-4lwhzk, to be merged at publish): the set-off round (brain/FLY_GAIN_SET_OFF_WIP.md section 7: S1 AFTER less CORR CANNOT BE TOLD, S2 AFTER less OWN BETTER on both sets) drew its lives as arithmetic runs, which the mixed-lives round (brain/FLY_LIFE_SEEDS_MIXED_WIP.md) found lumpy in the compass scene (253 of 400 blocks of 150). Its verdict has not been re-read on mixed lives.",
         how: "Register first: the set-off round's flies, ways and questions word for word, on two fresh sets drawn with brain/rl/mixedLives.mjs (fresh bases, 1,200 lives each); S1 and S2 read as before; say beside them whether each verdict held from the arithmetic sets.",
         why: "Every gain round since the mixed-lives finding stands on arithmetic lives; the set-off verdict is the one the later rounds build on.",
+    },
+    {
+        id: "fly-gain-after-vs-corr-power",
+        blocker: "OPEN",
+        what: "From the set-off mixed round (brain/FLY_GAIN_SET_OFF_MIXED_WIP.md section 7): S1, AFTER less CORR, has now been CANNOT BE TOLD on four sets (J1 +0.0119, J2 -0.0022, K1 +0.0064, K2 +0.0078; AFTER above CORR on three, the mean about 0.006). Neither round was sized to tell a difference that small.",
+        how: "Register first: the size of difference worth telling (about 0.006 a life), the sets and lives needed to tell it at alpha 0.01 from the four sets' spread (sd about 0.21 a life), fresh mixed-lives sets only, AFTER and CORR flown, the many-lives rule on each set; the four read sets are not pooled into it.",
+        why: "Whether correcting only on the way home is better than the full correction, or the same, is the question S1 has left open four times.",
     },
     {
         id: "fly-escape-sides-receptive-fields",
