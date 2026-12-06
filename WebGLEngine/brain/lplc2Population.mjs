@@ -936,3 +936,54 @@ export function draOf116(C, map, side, M, MD) {
     const cover = new Set(M.map(at).map((p) => C.key(p[0], p[1])).filter((k) => map.byKey.has(k))).size;
     return { on, of: MD.length, meanDist, cover, zhao: map.F.length };
 }
+
+// ==== PART 118 (registered first): what in the cells differs -- the two sides' per-cell geometry, a reported check, no loom ====
+export const GEOM118 = Object.freeze({ ratio: 0.10, ks: 0.20, most: 3, lo: 0.10, hi: 0.90 });
+/** One cell as the model builds it (Part 70's rule, cell by cell), by layer: offset, radius, reach (offset plus radius); its mean reach over the four layers; its lopsidedness (layer 1's offset minus 2's, 3's minus 4's); the layers it takes from the median. */
+export function cellMeasures118(geoCell, perLayer) {
+    const { arms, fromMedian } = perCellArms(geoCell, perLayer, "rule"), byLayer = {};
+    for (const a of Object.values(arms)) byLayer[a.layer] = { offset: a.offset, radius: a.radius, reach: a.offset + a.radius };
+    return { bodyId: geoCell.bodyId, byLayer, meanReach: (byLayer[1].reach + byLayer[2].reach + byLayer[3].reach + byLayer[4].reach) / 4, lopAz: byLayer[1].offset - byLayer[2].offset, lopEl: byLayer[3].offset - byLayer[4].offset, fromMedian };
+}
+/** A sample's median, its 10th and 90th percentiles (interpolated, as quantile) and the width between them. */
+export function spread118(xs, g = GEOM118) {
+    if (!Array.isArray(xs) || !xs.length) throw new Error("lplc2Population.spread118: a non-empty sample");
+    const p10 = quantile(xs, g.lo), p90 = quantile(xs, g.hi);
+    return { n: xs.length, median: median(xs), p10, p90, width: p90 - p10 };
+}
+/** The left against the right on one positive measure: each side's spread, the medians' and the widths' words by the 10 % line (Part 110's), and KS D (at least 0.20: the distributions differ). */
+export function compare118(l, r, g = GEOM118) {
+    const left = spread118(l, g), right = spread118(r, g), D = ksD110(l, r);
+    return { left, right, median: ratioOf110(left.median, right.median, g), width: ratioOf110(left.width, right.width, g), D, differ: D >= g.ks - 1e-12 };
+}
+export const WORDS118 = Object.freeze({
+    size: Object.freeze(["THE LEFT CELLS ARE SMALLER", "THE LEFT CELLS ARE LARGER", "ALIKE IN SIZE"]),
+    variation: Object.freeze(["THE LEFT CELLS VARY LESS", "THE LEFT CELLS VARY MORE", "ALIKE IN VARIATION"]),
+    reach: Object.freeze(["IN MOST LAYERS THE LEFT REACHES LESS", "IN MOST LAYERS THE LEFT REACHES FARTHER", "NOT IN MOST LAYERS"]),
+    varies: Object.freeze(["IN MOST LAYERS THE LEFT VARIES LESS", "IN MOST LAYERS THE LEFT VARIES MORE", "NOT IN MOST LAYERS"]),
+});
+/** A ratio word (LOWER, HIGHER, ALIKE) as one of a reading's three words. */
+export function wordOf118(w, words) {
+    const i = ["LOWER", "HIGHER", "ALIKE"].indexOf(w);
+    if (i < 0) throw new Error(`lplc2Population.wordOf118: not a ratio word ${JSON.stringify(w)}`);
+    return words[i];
+}
+/** (c): at least 3 of the 4 layers LOWER -> words[0]; at least 3 HIGHER -> words[1]; else words[2]. */
+export function readMostLayers118(per, words, g = GEOM118) {
+    if (!Array.isArray(per) || per.length !== 4) throw new Error("lplc2Population.readMostLayers118: one word per layer (4)");
+    const low = per.filter((w) => w === "LOWER").length, high = per.filter((w) => w === "HIGHER").length;
+    if (low >= g.most) return words[0];
+    return high >= g.most ? words[1] : words[2];
+}
+/** Part 118's comparison of two sides' cell measures (from cellMeasures118): per layer offset, radius and reach; the mean reach; the lopsidedness (spreads and D only: it can be negative); the borrowed layers; and the four readings. */
+export function compareSides118(L, R, g = GEOM118) {
+    if (!L.length || !R.length) throw new Error("lplc2Population.compareSides118: two non-empty sides");
+    const col = (cells, f) => cells.map(f), layers = {};
+    for (const Ly of [1, 2, 3, 4]) { layers[Ly] = {}; for (const k of ["offset", "radius", "reach"]) layers[Ly][k] = compare118(col(L, (c) => c.byLayer[Ly][k]), col(R, (c) => c.byLayer[Ly][k]), g); }
+    const meanReach = compare118(col(L, (c) => c.meanReach), col(R, (c) => c.meanReach), g), lop = {};
+    for (const k of ["lopAz", "lopEl"]) { const l = col(L, (c) => c[k]), r = col(R, (c) => c[k]); lop[k] = { left: spread118(l, g), right: spread118(r, g), D: ksD110(l, r) }; }
+    const borrowed = { left: L.reduce((a, c) => a + c.fromMedian.length, 0), right: R.reduce((a, c) => a + c.fromMedian.length, 0), leftOf: 4 * L.length, rightOf: 4 * R.length };
+    const readings = { size: wordOf118(meanReach.median, WORDS118.size), variation: wordOf118(meanReach.width, WORDS118.variation),
+        reach: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.median), WORDS118.reach, g), varies: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.width), WORDS118.varies, g) };
+    return { n: { left: L.length, right: R.length }, layers, meanReach, lop, borrowed, readings };
+}
