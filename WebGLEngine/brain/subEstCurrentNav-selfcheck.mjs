@@ -9,7 +9,12 @@
 //   4  THE ERROR       deterministic, its own stream, zero mean, the registered deviation (0.07 within 2 percent over 100,000 draws), independent axes
 //   5  THE FLIGHTS     any and any+crab are flyCurrent's flights, the record's fields, the number of measurements, the error recomputed independently, the limits, six pinned flights
 //
-// SABOTAGE LOG (serial mutation pass of brain/subEstCurrentNav.mjs, one mutant per code line and operator, at most four of each operator on a line): see the result line written under this header when the pass ran.
+// SABOTAGE LOG (serial mutation pass of brain/subEstCurrentNav.mjs, one mutant per code line and operator, at most four of each operator on a line): 84 mutants (run serially in throwaway copies of the tree); 69 red on the first pass and 15 survivors, none closed
+//   by a row, all declared. EQUIVALENT (9): `Math.max(1, ...)` as 2 in the measurement interval (a floor that never binds: 30 ticks); the plan made at t = 1 instead of 0 and the starting least clearance read at t = 1 (hard-current has only static
+//   obstacles, so no time changes a gap); `<` as `<=` in the least clearance and in the collision test (equality with 0 of a float, never) and in the region's four bounds (equality with a float edge, never).
+//   NOT REACHED, not equivalent (6): the sea floor 1000 as 1001 (no flight comes within a metre of it); `noRoute` in two operators (it is only recorded, and none of the scenarios flown has a start without a route); the region test's `||` turned
+//   into `&&` in three places (a flight that leaves the region: no scenario of hard-current at the two strengths does, and flyEst takes no start of its own; the same test is flyCurrent's, whose own gate holds it).
+//   A DISCLOSURE: one study mutant (below) made an injected-flight --write run write for real once into a throwaway copy of the tree; nothing was written to the real tree.
 //   NOT CHECKED, said plainly: that the estimate helps the vessel (that is the study's test, T1 to T3); the module only holds that the estimate is the one registered and that the controls are the flights they must be.
 "use strict";
 import * as EC from "./subEstCurrentNav.mjs";

@@ -9,7 +9,11 @@
 //   4  THE CONTROLS    any and any+crab against flyCurrent: what passes, what is named
 //   5  THE COMMAND     exact table and verdict text, arguments, the write and its refusal, a fake flight run, a real run in a child process
 //
-// SABOTAGE LOG (serial mutation pass of tools/ship/subEstCurrentStudy.mjs, one mutant per code line and operator, at most four of each operator on a line): see the result line written under this header when the pass ran.
+// SABOTAGE LOG (serial mutation pass of tools/ship/subEstCurrentStudy.mjs, one mutant per code line and operator, at most four of each operator on a line): 107 mutants (run serially in throwaway copies of the tree); 101 red on the first pass and 6
+//   survivors: 5 CLOSED by rows added after the pass (re-run: red): the pairing's strength test `===` as `!==` (the paired row), the default of the controls flag `true` as `false` (the default row), the paired block's filter in three operators
+//   (the one-strength, two-arm block row). 1 LEFT, said plainly: `process.argv[1]` as `process.argv[2]` in the entry guard, which differs only for a run with NO arguments at all (the full DEV set, 360 flights), which this gate does not fly:
+//   NOT REACHED, not equivalent. A DISCLOSURE: one mutant on the `writeFile` line made an injected-flight --write run write the held-set file for real once, in a throwaway copy of the tree (the runner deletes any file written to the held-set path after
+//   every mutant and found this one); nothing was written to the real tree.
 //   NOT CHECKED, said plainly: the full HELD16 flights themselves (the module's gate holds the estimator and the controls; the study is flown once).
 "use strict";
 import path from "node:path";
@@ -63,6 +67,13 @@ console.log("\n3. THE VERDICT");
     ok("!! E5 is SUPPORTED and nothing less; E1 is the controls flag", J().e5 && !J(mk("x1.5", D, { reached: 43, errLate: 0.1 })).e5 && !J(BASE(), false).e1 && J(BASE(), true).e1);
     ok("!! E6: est@30w at least est@30's count at x1.5 (46 holds, 45 misses); E7: est@30 at least est@1's (40 holds, 41 misses); E8: est@90 no more than est@30's (46 holds, 47 misses)", J(mk("x1.5", "est@30w", 46)).e6 && !J(mk("x1.5", "est@30w", 45)).e6 && J(mk("x1.5", "est@1", 46)).e7 && !J(mk("x1.5", "est@1", 47)).e7 && J(mk("x1.5", "est@90", 46)).e8 && !J(mk("x1.5", "est@90", 47)).e8);
     ok("!! E9: the late error of est@30 at x1.5 under 0.2 (0.19 holds, 0.2 misses, NaN and null misses)", J(mk("x1.5", D, { reached: 46, errLate: 0.19 })).e9 && !J(mk("x1.5", D, { reached: 46, errLate: 0.2 })).e9 && !J(mk("x1.5", D, { reached: 46, errLate: NaN })).e9 && !J(mk("x1.5", D, { reached: 46, errLate: null })).e9);
+    ok("!! the controls flag is TRUE when the caller says nothing about it (the default), and the flag given is the one reported", St.judge(SUM(BASE())).e1 === true && St.judge(SUM(BASE()), false).e1 === false && St.judge(SUM(BASE()), true).e1 === true);
+    {
+        const g = (strength, arm, seed, reached) => ({ strength, arm, seed, reached }), rs = [g("x1.5", D, 1, true), g("x1.5", D, 2, true), g("x1.5", D, 3, false), g("x1.5", REF, 1, false), g("x1.5", REF, 2, true), g("x1.5", REF, 3, true), g("x1.0", D, 1, false), g("x1.0", D, 2, false), g("x1.0", REF, 1, true), g("x1.0", REF, 2, true), g("x1.5", CE, 9, true)];
+        const p15 = St.paired(rs, "x1.5", D, REF), p10 = St.paired(rs, "x1.0", D, REF), pc = St.paired(rs, "x1.5", D, CE), blk = St.pairedBlock([g("x1.5", D, 1, true), g("x1.5", REF, 1, false)]).split("\n");
+        ok("!! paired counts only the flights of that strength and only the seeds both arms flew: x1.5 est@30 against any is 1 gained (seed 1), 1 lost (seed 3), seed 2 tied; at x1.0 0 gained and 2 lost; against an arm with no seed in common nothing; the sign test follows", p15.gained === 1 && p15.lost === 1 && p15.p === 1 && p10.gained === 0 && p10.lost === 2 && Math.abs(p10.p - 0.5) < 1e-12 && pc.gained === 0 && pc.lost === 0);
+        ok("!! the paired block lists only the strengths and arms that were flown: one strength and two arms are the announcement and two lines, in the strength and arm order", blk.length === 3 && blk[0] === "paired against any and against any+crab, gained / lost (exact sign test p; labelled post hoc):" && /^  x1\.5  any      vs any  0\/ 0/.test(blk[1]) && /^  x1\.5  est@30   vs any  1\/ 0/.test(blk[2]), blk.join(" || "));
+    }
     const miss = (() => { try { return St.judge({ cells: {} }, false); } catch { return null; } })();
     ok("!! a missing cell is a miss, never a throw: nothing flown is NOT SUPPORTED with every E missed", miss && miss.verdict === "NOT SUPPORTED" && ["t1", "t2", "t3", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"].every((k) => !miss[k]));
 }
