@@ -1199,3 +1199,16 @@ Restored at 0.2 (moving alarm at or above 55.1, or none while the plain ellipse 
 **Predictions (confidence).** 1. B holds at both geometries (35 %: "on" removes the stripes' dark-band OFF signal, so the stripes' effect may need lower h). 2. C holds at both (35 %). 3. A holds at both (70 %). 4. Mean predicted moving response at 0.2 at most 0.12 at both (40 %). 5. The chosen h is below 3 in at least 8 folds at both geometries (65 %). 6. Pooled held-out log-likelihood of "on" is below the "both" Round 40 values (-289.47, -288.00) at both geometries (60 %).
 **Verdict.** **SUPPORTED iff B holds at both geometries**; A, C and the comparison with Round 40 reported.
 **Said before the run.** Same 497 held-out trials as Rounds 35 to 40; the grid differs from Round 40's, so the comparison with "both" mixes the polarity and the grid; the 0.3 value was added after seeing Round 49 A.
+
+## Round 50 RESULTS (2026-12-06; `brain/crabCV50Runs/` committed unread, read ONCE by `brain/crabCV50Agg.mjs`, committed before any run): **SUPPORTED (B holds at both geometries)**
+| polarity "on", 29 settings | G1 (r/v 0.5) | G2 (r/v 0.6) |
+|---|---|---|
+| pooled held-out log-likelihood: model | -291.40 | -289.72 |
+| plain null / null 2 / per-cell ceiling | -317.58 / -296.99 / -291.90 | same |
+| model - plain null (folds won) | 26.17 (10) | 27.85 (8) |
+| model - null 2 (folds won) | 5.59 (7) | 7.27 (8) |
+| contrast 0.2 vs null 2 [bootstrap 95 %] | 4.75 [-0.09, 8.66] | 5.73 [0.20, 10.11] |
+| mean predicted moving / static at 0.2 | 0.188 / 0.095 | 0.167 / 0.083 |
+Chosen setting: g 30, h 1, kappa 300, q 0 in 21 of 22 folds (one fold g 30, h 3, kappa 30); q above 0 in no fold.
+**Predictions.** 1 B at both: TRUE (35 %). 2 C at both: FALSE (G1's lower bound -0.09) (35 %). 3 A at both: TRUE (70 %). 4 moving at 0.2 at most 0.12: FALSE (40 %). 5 chosen h below 3 in at least 8 folds: TRUE (65 %). 6 pooled below Round 40's "both" values (-289.47, -288.00): TRUE, by 1.9 and 1.7 (60 %).
+**Reading (inference).** With the constants re-chosen, polarity "on" beats the two-constant null at both geometries, so Round 49 A's failure was a constant-choice effect. It does it with the drift gain and texture masking alone (q never chosen) and is slightly worse than "both" (Round 40). The moving stripes at contrast 0.2 stay over-predicted (observed 0.041), and C fails at G1 by a hair. Same 497 held-out trials; the h 0.3 value was added after Round 49 A and was never chosen.
