@@ -4864,3 +4864,50 @@ Each right LPLC2 cell's direction under R0 against R0S: **a median 51.7 degrees 
 - Anything new about the left eye.
 
 **What it leaves.** Round 2b (the two sides' per-cell geometry, a reported check) runs on R0S, as Part 116 fixed. Round 5 (the left reconstruction) is no longer competing with the right's orientation as an explanation.
+
+## Part 118. WHAT IN THE CELLS DIFFERS: THE TWO SIDES' PER-CELL GEOMETRY, A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, suggested round 2b). Part 117 kept the right on R0S, so this check runs on R0S, as Part 116 fixed.
+
+**THE QUESTION.** Part 115 put the sides' difference in the cells: wherever they sit, the right's cells give a theta\* 10 to 12 degrees above the left's. Part 105 found the median shapes do not carry it while the cells vary; Part 78 found that the variation itself lifts theta\* (12.2 degrees, centred). So: how do the two sides' cells differ, as the model builds them? In size, in how much they vary, in their lopsidedness, or in how many layers they borrow from the median?
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 117. In particular:
+  - Part 91's table of the per-layer MEDIANS on both sides (offsets 10.4, 9.5, 7.0, 8.9 on the left against 12.3, 8.5, 6.7, 6.3 on the right; RMS 10.0, 10.3, 9.0, 9.6 against 9.8, 11.2, 10.1, 11.9) and its remarks (the left's azimuth pair less uneven, its elevation pair reversed, its radii smaller).
+  - **Computed from those medians before this registration, said plainly:** offset plus sqrt(2) times RMS gives the right 26.2, 24.3, 21.0, 23.1 against the left's 24.5, 24.1, 19.7, 22.5. The sides' medians differ by 1 to 7 % in that sum, inside a 10 % line.
+  - The layers each side takes from the median: the right 3 of 364 (Part 66: 89, 91, 91, 90 cells with a layer of their own), the left 8 of 376 (Part 91: 368 layers).
+  - Part 78's right per-arm 10th to 90th percentiles over its 87 counted cells.
+- **Not seen:** any left percentile or spread; any per-cell reach, lopsidedness or comparison of distributions between the sides.
+
+**THE CELLS AND THE MEASURES (fixed now).**
+- **The cells:** every cell with geometry, each side: the right's 91 (Part 66's committed geometry, R0S) and the left's 94 (Part 91's committed geometry). Each cell as the model builds it: Part 70's rule, cell by cell (`perCellArms`, "rule"), a layer without 30 sites taking its side's median. Compared LAYER BY LAYER, so the left's mirrored frame does not matter.
+- **Per layer, per cell:** the offset, the radius (sqrt(2) times RMS), and **the reach** (offset plus radius: how far out the arm's disc extends).
+- **Per cell:** **the mean reach** over its four layers (the cell's size); the azimuth lopsidedness (layer 1's offset minus layer 2's) and the elevation lopsidedness (layer 3's minus layer 4's).
+- **For each measure and side:** the median, the 10th and 90th percentiles, and the width between them (the variation). Between the sides: the ratio of medians, the ratio of widths, and the two-sample KS distance D.
+- Reported too: the same over the cells counted at Ache's position, and the layers each side takes from the median.
+
+**THE READINGS (fixed now), on the cells' mean reach, by Part 110's 10 % line:**
+- **(a) Size:** "THE LEFT CELLS ARE SMALLER" iff the left's median mean reach is at most 0.9 of the right's; "THE LEFT CELLS ARE LARGER" iff at least 1.1; else "ALIKE IN SIZE".
+- **(b) Variation:** "THE LEFT CELLS VARY LESS" iff the left's 10th-to-90th width of the mean reach is at most 0.9 of the right's; "THE LEFT CELLS VARY MORE" iff at least 1.1; else "ALIKE IN VARIATION".
+- **(c) Per layer:** each layer's reach, its median and its width, each LOWER, HIGHER or ALIKE by the 10 % line (left against right).
+  - (c1), the medians: "IN MOST LAYERS THE LEFT REACHES LESS" iff at least 3 of the 4 read LOWER; "IN MOST LAYERS THE LEFT REACHES FARTHER" iff at least 3 read HIGHER; else "NOT IN MOST LAYERS".
+  - (c2), the widths: "IN MOST LAYERS THE LEFT VARIES LESS", "IN MOST LAYERS THE LEFT VARIES MORE", else "NOT IN MOST LAYERS", the same way.
+- **The cells counted at Ache's position** are placed by Part 50's rule about each run's own fraction-1 loom (Parts 86 and 91); the tool stops unless the counted numbers are those runs'.
+- KS D at least 0.20 (Part 110's line) is reported as "the distributions differ"; it is not a reading.
+
+**WHAT FOLLOWS (fixed now).**
+- **VARY LESS (b):** the next round gives each left cell the right's spread about its own medians (each deviation scaled by the width ratio) and runs the left population, asking whether its theta\* rises toward the right's.
+- **SMALLER (a):** round 5 (the left reconstruction) asks whether the left's smaller sub-fields are the reconstruction.
+- **ALIKE in both:** no per-cell summary carries the difference. It then lies in which cells sit where (Part 115: the variation's lift depends on which cells sit nearest the loom). A round that keeps each side's cells and shuffles them among their own slots would test that.
+
+**EXPECTATIONS (written first).**
+- (a): ALIKE IN SIZE about 60 % (from the medians above), SMALLER 35 %, LARGER 5 %.
+- (b): VARY LESS 45 %, ALIKE 45 %, VARY MORE 10 %. The reason for LESS: the left borrows more layers from its median (8 against 3), and Part 91 found its radii smaller, but neither is large.
+- (c1): NOT IN MOST LAYERS about 70 %, REACHES LESS 25 %, FARTHER 5 %. (c2): NOT IN MOST LAYERS 55 %, VARIES LESS 35 %, MORE 10 %. The left's layer 4 offset (8.9 against 6.3) is the largest median difference seen.
+
+**WHAT IT WOULD NOT SAY.**
+- Anything about theta\*: no loom is run, so a difference here is a candidate cause, not a shown one.
+- Whether a difference is the fly's or the reconstruction's (round 5).
+- The cells' inhibitory fields (both sides use the right's median field, as Parts 89 to 115).
+
+**The code.** `tools/ship/takeLplc2Population.mjs --calibrated --cell-geometry [--write | --read]`, writing `brain/lplc2PopulationCellGeometry.json`. Committed unread, then read once.
