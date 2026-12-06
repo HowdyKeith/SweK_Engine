@@ -4648,8 +4648,15 @@ export const NEXT_ROUNDS = [
         why: "The default fight's most natural attack does nothing, and nothing said so.",
     },
     {
+        id: "bomber-head-on-second-pass",
+        blocker: "OPEN",
+        what: "From the attack-direction round (docs/BOMBER-ATTACK-DIRECTION.md RESULT): head-on trainers make one pass and leave -- 40 of 96 still flying at 90 s, only 1 of them fired, none came back; their 6 fights with a hit are the same with the gunners silent.",
+        how: "Register first: HEAD-ON with ONE change, the trainers turn back after the pass for a second head-on or stern attack (a stated rule, not fitted), against HEAD-ON on fresh seeds, gunners firing and silent; readings on fights with a hit and losses to the gunners, bars fixed first.",
+        why: "Head-on was the one direction the gunners did not stop, but it hurt the bomber no more; whether a second pass turns its survival into hits is the open half.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
-        blocker: "OPEN -- REGISTERED 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md): stern, beam and head-on with the parts trigger, gunners firing and silent, seeds 401-432; not yet flown. The parts trigger as the default stays Keith's call",
+        blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. The parts-trigger default is still Keith's call",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
         how: "Register first ONE change to how long a trainer lives inside the gunners' reach -- the approach (a climb or dive to the standoff), the closing speed, or the attack's direction (beam or head-on against the same seeds) -- with the parts trigger on in every arm; and separately decide whether the parts trigger becomes the trainers' default in bomberFight.build (it changes every bomber fight's numbers).",
         why: "The stern attack still loses to the gunners, and that is now the only thing it loses to.",

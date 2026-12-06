@@ -28,3 +28,56 @@ Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three roun
 **The separate decision, not this round's:** whether the parts trigger becomes the trainers' default in `bomberFight.build`. It changes every bomber fight's numbers and every gate golden that flies one, so it is Keith's call, asked when this round's result is in; nothing here changes the default.
 
 **Cost:** 192 fights, a few minutes. The tool will be `tools/ship/bomberAttackDirection.mjs`; its output (`brain/rig-results/bomber-attack-direction.json`) is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-06; `brain/rig-results/bomber-attack-direction.json`, 192 fights, committed unread at `4453a2a04`, sha256 638a20b4..., then read once with `--read`)
+
+| arm | fights with a hit | rounds hit / fired | bomber down | to the gunners | collided (fighter) | still flying | median s within 600 m |
+|---|---|---|---|---|---|---|---|
+| STERN | 5/32 | 159/159 | 0 | 80 | 16 | 0 | 35.7 |
+| BEAM | 0/32 | 0/0 | 0 | 80 | 16 | 0 | 32.7 |
+| HEAD-ON | 6/32 | 52/52 | 0 | 52 | 4 | 40 | 8.3 |
+| SILENT STERN | 32/32 | 1920/2272 | 32 | 0 | 38 | 58 | 51.9 |
+| SILENT BEAM | 32/32 | 1920/2267 | 32 | 0 | 56 | 40 | 48.3 |
+| SILENT HEAD-ON | 6/32 | 52/63 | 0 | 0 | 10 | 86 | 13.6 |
+
+No fighter collided with the bomber or hit the ground in any arm.
+
+**READING 1 (survival against the gunners):**
+* BEAM against STERN: **NOT SHOWN** (80 against 80).
+* HEAD-ON against STERN: **IT LIVES LONGER** (52 against 80, 28 fewer).
+
+**READING 2 (the bomber):**
+* BEAM against STERN: **NOT SHOWN** (0 fights with a hit against 5).
+* HEAD-ON against STERN: **NOT SHOWN** (6 against 5).
+
+**What the fights show.**
+* **HEAD-ON lives longer by leaving.**
+  * The 40 trainers still flying at 90 s were within 600 m for a median of 13.6 s, and only 1 of them fired.
+  * The fighters it lost fell at a median of 10.7 s, during the one pass.
+  * No trainer came back for a second pass within the fight's 90 s.
+  * With the gunners silent, HEAD-ON lands the same 52 hits in the same 6 fights and downs no bomber. So the head-on pass is
+    what limits it, not the gunners.
+* **BEAM never fired.**
+  * With the gunners firing, all 96 BEAM trainers were lost (80 to the gunners, 16 to collisions) before any of them fired.
+  * With the gunners silent, BEAM downs every bomber, as STERN does.
+  * So the gunners stop BEAM before it can shoot. They stop STERN after it has shot a little: 159 rounds, every one a hit, in
+    5 fights.
+* The parts trigger hit with every round it fired with the gunners firing (159/159 STERN, 52/52 HEAD-ON). With them silent it
+  hit 85% (1920/2272).
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| HEAD-ON reading 1 LIVES LONGER | 55 | **came** |
+| HEAD-ON reading 2 HURTS MORE | 40 | did not (6 against 5) |
+| BEAM reading 1 LIVES LONGER | 35 | did not (80 against 80) |
+| BEAM reading 2 HURTS MORE | 25 | did not (0 against 5) |
+| SILENT HEAD-ON downs fewer bombers than SILENT STERN | 60 | **came** (0 against 32) |
+
+**What it does not say.** Every arm is the trainer class, at scale 2, with three fighters, the `regular` gunners and 90 s, so
+this says nothing of other aircraft. HEAD-ON's survival is the survival of trainers that left the fight; it is not a better
+way to attack. Of these trainers in this arena.
+
+**The separate decision is still Keith's:** whether the parts trigger becomes the trainers' default in `bomberFight.build`.
+Nothing here changes the default.
