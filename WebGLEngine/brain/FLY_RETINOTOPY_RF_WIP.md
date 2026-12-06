@@ -4373,3 +4373,67 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
   - It should move each side by about 6 toward the other if the placement carries three quarters.
 - **A reported check of the two placements about Ache's position** (cheap, no loom): the counted cells' angular spacing (nearest-neighbour), density by distance from the loom, and the calibrated column spacing on each side.
   - It says what in the placement differs, before any exchange is built.
+
+## Part 110. WHAT IN THE PLACEMENT DIFFERS: THE TWO SIDES' PLACEMENTS ABOUT THE LOOM, A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, suggested rounds 1b and 2).
+
+**THE QUESTION.** Part 109 found that the placement carries about three quarters of the sides' gap (5.93 of 7.97 degrees of theta\*). "Placement" there is where each side's counted cells sit about the loom and how many are counted. This check says which aspect of the placement differs, before round 2 exchanges the placements. It runs no loom.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 109.
+- Part 48's run, while reading its structure for this registration:
+  - its counts: 88 right lobula-plate LPLC2 cells inside the map and 3 outside; 93 left inside and 1 outside. Parts 50 and 52 already gate these counts.
+  - the right's population summary: its centre at 3.78 degrees a column, and a median of 4.80 over Part 42's counted cells;
+  - one left cell's record (4.54 degrees a column);
+  - the left centre (Part 52's run): azimuth -62.3, elevation 8.2. The right centre is at 62.0, 4.6.
+- The counted cells per position, already in Part 109: right 87, 86, 85, 84, 83; left 92, 89, 88, 87, 86.
+- **Not seen:** any spacing, band count, distance distribution, per-position column spacing or pairing below.
+
+**THE PLACEMENTS (fixed now), exactly as the runs place them.**
+- Each side's own five positions: the fractions 0, 0.25, 0.5, 0.75 and 1 of the way from its calibrated centre to Ache's position (mirrored on the left), as Parts 85, 89 and 108.
+- At each position, `placeCellsCalibrated` on Part 48's run, counted within 75 degrees.
+- **The like-for-like check, before any reading:** the counted number at each position must be Parts 86 and 91's. If not, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**THE MEASURES, at each position, over the counted cells:**
+- **(a) Density:** each counted cell's distance to its nearest counted neighbour, in the loom's plane as placed (whole degrees, as the runs see them). The median of these.
+- **(b) About the loom:** each counted cell's angular distance from the loom's centre (the placement's own `d`).
+  - The median distance.
+  - The two-sample Kolmogorov-Smirnov statistic D between the sides' distances at the same fraction.
+- **(c) Column spacing:** each counted cell's calibrated degrees a column (Part 48's record). The median.
+
+**THE READINGS (fixed now), each over the five positions, the left against the right at the same fraction:**
+- **Density:**
+  - at a position, LOWER iff the left's median spacing is at most 0.90 of the right's; HIGHER iff at least 1.10; else ALIKE.
+  - **"THE LEFT IS DENSER"** iff at least 3 of the 5 positions read LOWER; **"THE LEFT IS SPARSER"** iff at least 3 read HIGHER; else **"ALIKE IN DENSITY"**.
+- **About the loom:**
+  - at a position, NEARER iff D >= 0.20 and the left's median distance is the smaller; FARTHER iff D >= 0.20 and it is the larger; else ALIKE.
+  - 0.20 is about the two-sample test's 5 % critical value for about 85 cells a side (1.36 sqrt(2/85) = 0.21). The cells are not independent samples, so it is used as a fixed line, not as a test.
+  - **"THE LEFT SITS NEARER THE LOOM"** iff at least 3 positions read NEARER; **"THE LEFT SITS FARTHER FROM THE LOOM"** iff at least 3 read FARTHER; else **"ALIKE ABOUT THE LOOM"**.
+- **Column spacing:**
+  - as density: LOWER iff at most 0.90 of the right's median, HIGHER iff at least 1.10.
+  - **"THE LEFT'S COLUMNS ARE FINER"** iff at least 3 read LOWER; **"COARSER"** iff at least 3 read HIGHER; else **"ALIKE IN COLUMN SPACING"**.
+- The 10 % line is a stated choice: a tenth in spacing is about a fifth in density.
+
+**REPORTED (no reading):**
+- At each position, the counted cells in the bands 0 to 15, 15 to 30, 30 to 45, 45 to 60 and 60 to 75 degrees from the loom, each with its density per 1000 square degrees of the loom's plane.
+- The count within 45 degrees: the loom's largest radius (90 degrees across).
+- The spacing and column-spacing medians of the cells within 45 degrees.
+- **The mirrored pairing, for round 2:**
+  - the left's cells mirrored into the right eye (azimuth negated, as Part 94);
+  - the right's 88 paired one to one with the 93 mirrored left cells, by least total great-circle distance (the Hungarian method);
+  - the median and the largest pair distance;
+  - the 5 left cells left unpaired, each with its angular distance from Ache's position (mirrored).
+
+**EXPECTATIONS.**
+- The left has 93 cells in the map against the right's 88. Over the same field of view that is about 3 % closer spacing, under the 10 % line.
+- **Density:** "ALIKE", about 55 %; "DENSER", about 35 %; "SPARSER", about 10 %.
+- **About the loom:** "ALIKE", about 50 %; "NEARER", about 40 %; "FARTHER", about 10 %.
+- **Column spacing:** both sides are placed through the same map, at mirrored positions. "ALIKE", about 70 %; "FINER", about 15 %; "COARSER", about 15 %.
+- If all three read ALIKE, the placement's share in Part 109 sits in the cells' exact arrangement and count, not in a gross difference. Round 2 is then the only test.
+
+**What it would not say.**
+- Whether any difference found changes theta\*: round 2 tests that.
+- Whether the left's placement is the eye's or the calibration's, or the reconstruction's part.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]` writes `brain/lplc2PopulationPlacementCheck.json` once (both sides, the pairing included); one read.
