@@ -1060,6 +1060,41 @@ The DEV sanity run (`node tools/ship/subEstCurrentStudy.mjs --set dev`: seeds 1 
 
 The module's gate (`brain/subEstCurrentNav-selfcheck.mjs`) and the study's (`tools/ship/subEstCurrentStudy-selfcheck.mjs`) were written and a serial mutation pass run on each before this DEV run (the module 84 mutants, 69 red on the first pass and 15 left declared, 9 equivalent and 6 not reached; the study 107 mutants, 101 red, 5 closed by rows and 1 left declared; both logged in the gate headers, commits `3ef849f37` and the one after it).
 
+## RESULT OF FOLLOW-UP 16 [SERIES B] (2026-12-06; `node tools/ship/subEstCurrentStudy.mjs --set held16 --write`, HELD16 = seeds 17,001 to 17,060 of hard-current at two strengths, 6 arms, read once; every flight is in `brain/subEstCurrentHeld16.jsonl`, 720 records): **PARTLY SUPPORTED by the registered rule (T2 held; T1 and T3 missed), and the reason is not the estimate: the TOLD crab arm itself did not repeat its FOLLOW-UP 7 gain on this set.** The estimating arm `est@30` reached exactly what the told arm reached at both strengths (42 and 42 at x1.5; 55 and 55 at x1.0), so what the vessel gives up by estimating the current is nothing that this set can see; but the ceiling it is measured against was +4 over `any` at x1.5 (42 against 38, where HELD7 had +10) and **worse than `any` at x1.0 (55 against 58, 4 collisions against 1, where HELD7 had 60 against 56 and 0 against 4)**.
+
+The module, the study command and their gates were committed and sabotaged first (module 84 mutants, 69 red on the first pass, 15 left declared, 9 equivalent and 6 not reached; study 107 mutants, 101 red, 5 closed and 1 declared; logged in the gate headers), the DEV note was written (`a6b3c9db5`) and the set was flown once. **The controls held** (20 flights: `any` and `any+crab` in this loop are `flyCurrent`'s).
+
+Reached of 60 (collided; timed out; left), the median estimate error and from 90 s on (m/s):
+
+| strength | arm | reached | collided | timeout | left | median time (s) | path / chord | estimate error median / from 90 s |
+|---|---|---|---|---|---|---|---|---|
+| x1.0 | any (floor) | **58** | 1 | 1 | 0 | 156.0 | 1.08 | |
+| x1.0 | any+crab (told, ceiling) | 55 | 4 | 0 | 1 | 142.4 | 1.01 | |
+| x1.0 | est@1 | 56 | 3 | 1 | 0 | 143.0 | 1.01 | 0.25 / 0.26 |
+| x1.0 | **est@30 (designated)** | 55 | 4 | 1 | 0 | 145.8 | 1.01 | 0.07 / 0.07 |
+| x1.0 | est@90 | 55 | 4 | 1 | 0 | 151.0 | 1.02 | 0.10 / 0.02 |
+| x1.0 | est@30w | 55 | 4 | 0 | 1 | 142.7 | 1.01 | 0.07 / 0.07 |
+| x1.5 | any (floor) | 38 | 12 | 9 | 1 | 160.4 | 1.17 | |
+| x1.5 | any+crab (told, ceiling) | 42 | 6 | 12 | 0 | 148.4 | 1.02 | |
+| x1.5 | est@1 | 41 | 5 | 14 | 0 | 140.9 | 1.02 | 0.36 / 0.36 |
+| x1.5 | **est@30 (designated)** | **42** | 4 | 14 | 0 | 143.3 | 1.03 | 0.11 / 0.10 |
+| x1.5 | est@90 | 42 | 4 | 14 | 0 | 148.4 | 1.04 | 0.09 / 0.03 |
+| x1.5 | est@30w | 40 | 6 | 14 | 0 | 145.4 | 1.03 | 0.11 / 0.10 |
+
+**The registered tests.** T1 (x1.5, `est@30` at least 5 above `any`): 42 against 38 (+4), **missed**. T2 (x1.5, at least the told arm's count minus 3): 42 against 42, **held**. T3 (x1.0, no fewer reached and no more collisions than `any`): 55 against 58 and 4 collisions against 1, **missed** on both counts. Verdict: PARTLY SUPPORTED (one of three).
+
+**The predictions.** E1 (controls) held; **E2 (T1) missed; E3 (T2) held; E4 (T3) missed; E5 (SUPPORTED) missed** (DEV had pointed the other way on all three); **E6** (`est@30w` at least `est@30`) **missed** (40 against 42; on DEV it had also missed, by one); E7 (`est@30` at least `est@1`) held (42 against 41); E8 (`est@90` no more than `est@30`) held (42 against 42); E9 (the error of `est@30` from 90 s on under 0.2 m/s) held at 0.10.
+
+**What the numbers say, post hoc (labelled; exact paired sign tests, uncorrected):**
+* **The estimate costs nothing this set can see.** `est@30` against the told arm: 3 gained, 3 lost at x1.5 (p 1.0) and 1 and 1 at x1.0; the same for `est@90` (2 and 2, 1 and 1). The estimate's median error is 0.11 m/s at x1.5 (0.10 from 90 s on) and 0.07 at x1.0, inside the crab formula's tolerance: a crab angle of 0.1 m/s in 3 m/s is two degrees.
+* **Averaging buys little.** `est@1`, the last measurement alone with a median error of 0.36 m/s, reached 41 and 56 against `est@30`'s 42 and 55: no flight-count difference worth the name at this size (1 gained, 2 lost against the told arm at x1.5). The zero-filled start also costs nothing visible: the warm start reached 40 and 55 (E6 missed twice).
+* **The told crab arm's gain from FOLLOW-UP 7 did not repeat on this set.** At x1.5 `any+crab` against `any` is 7 gained, 3 lost (p 0.34); HELD7 had 10 gained, 0 lost (p 0.002) on 60 other seeds. At x1.0 it is 1 gained and 4 LOST (p 0.375); HELD7 had 4 gained and 0 lost. The collisions at x1.0 went the other way (4 with the crab, 1 without; HELD7 0 and 4). The floor `any` itself reached 58 of 60 at x1.0 here against HELD7's 56, so this set is easier at x1.0 than that one. **This is a finding about FOLLOW-UP 7, said plainly: its x1.5 gain was real in sign and smaller than first read, and its x1.0 result (a gain in collisions) was not reproduced on a fresh set; two 60-seed sets can differ by this much, so neither number is a point estimate, but the crab arm should be re-read before it is built on.** FOLLOW-UP 7's result section is not changed; the nextRounds entry `nav-crab-replicate` is opened for it.
+* **What the crab does not touch is the largest loss at x1.5:** 12 to 14 timeouts of 60 against a current averaging about 2 m/s with a cruise of 3 m/s (9 for `any`): the estimating arms turn collisions (12 for `any`, 4 for `est@30`) into timeouts rather than arrivals.
+
+**What it does not say.** The current is uniform in space and varies only in time, the sensor error is white and unbiased (0.07 m/s), the plan is made once and the estimate only turns the nose, the weight error is not estimated, and the pilot still receives the true instantaneous current each tick. The windows are tied to this generator's periods (7 to 62 s). The verdict is a verdict against the registered bars, which were set from a gain this set did not reproduce: had the bar for T1 been the told arm's own gain on this set (+4) the arm would have held it.
+
+**The honest summary.** A vessel that estimates the current from the difference of two velocity readings, at a sensor error of 0.07 m/s and a 30 s average, flies the crab arm as well as one that is told the current: the estimate is not what limits it. What limits it is the crab arm, whose gain over ignoring the current was +4 of 60 at x1.5 and negative at x1.0 on this set against +10 and +4 on the last.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
