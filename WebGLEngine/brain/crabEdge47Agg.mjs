@@ -1,0 +1,13 @@
+// WebGLEngine/brain/crabEdge47Agg.mjs -- aggregates stealth Round 47 (brain/STEALTH_ROUNDS_WIP.md), written BEFORE any of its runs were read.
+//   node brain/crabEdge47Agg.mjs -> reads brain/crabEdge47Runs/<variant>_wc<c>.json (4 variants x contrasts 0.2 and 1.0) and prints the static and moving over plain alarm-size ratios and the verdict.
+import fs from "node:fs";
+const D = "brain/crabEdge47Runs/", V = ["base", "blur15", "blur30", "cycles1"], R = {};
+for (const v of V) for (const c of [0.2, 1]) { const j = JSON.parse(fs.readFileSync(`${D}${v}_wc${c}.json`, "utf8")); if (j.variant !== v || j.wc !== c) throw new Error(`crabEdge47Agg: ${v} ${c} does not match`); R[`${v}|${c}`] = j; }
+const sz = (x) => (x.size === null ? "none" : x.size.toFixed(1)), ratio = (a, p) => (a.size === null ? (p.size === null ? null : Infinity) : p.size === null ? null : a.size / p.size), f = (x) => (x === null ? "undefined (plain does not alarm)" : x === Infinity ? "no alarm" : x.toFixed(3));
+for (const c of [0.2, 1]) for (const v of V) { const j = R[`${v}|${c}`]; console.log(`contrast ${c} ${v.padEnd(8)}: plain ${sz(j.plain)} (frame ${j.plain.frame}) | static ${sz(j.static)} (frame ${j.static.frame}) ratio ${f(ratio(j.static, j.plain))} | moving ${sz(j.moving)} (frame ${j.moving.frame}) ratio ${f(ratio(j.moving, j.plain))}`); }
+// restored: the moving ratio is at least 1.0 (or the moving stripes do not alarm while the plain ellipse does); a plain ellipse that does not alarm makes the ratio undefined and counts as not restored unless the moving stripes ALSO do not alarm
+const restored = (j) => { if (j.moving.size === null) return true; if (j.plain.size === null) return false; return j.moving.size / j.plain.size >= 1.0; };
+const r = (v) => R[`${v}|0.2`], base = r("base"), rb = ratio(base.moving, base.plain), sb = ratio(base.static, base.plain), got = ["blur15", "blur30", "cycles1"].filter((v) => restored(r(v)));
+const stat30 = ratio(r("blur30").static, r("blur30").plain), hi = V.every((v) => { const j = R[`${v}|1`]; return j.moving.size === null || (j.plain.size !== null && j.moving.size >= 0.9 * j.plain.size); });
+console.log(`\\nP1 (base: moving ratio below 0.8 ${rb !== null && rb < 0.8}; static ratio below 0.95 ${sb !== null && sb < 0.95}) | P2 (blur30 ${restored(r("blur30"))}, blur15 ${restored(r("blur15"))}, cycles1 ${restored(r("cycles1"))}) | P3 (blur30 static ratio at least 0.95: ${f(stat30)}) ${stat30 !== null && stat30 !== Infinity && stat30 >= 0.95} | P4 (at least one) ${got.length > 0} | P5 (contrast 1.0 moving no earlier than 0.9 of plain in every variant) ${hi}`);
+console.log(`VERDICT: ${got.length > 0 ? "SUPPORTED" : "NOT SUPPORTED"} (restored by: ${got.join(", ") || "none"})`);
