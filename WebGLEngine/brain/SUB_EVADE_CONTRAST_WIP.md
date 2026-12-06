@@ -104,3 +104,46 @@ Why these: **the comparators' contrast was +0.56 to +1.26 with a z of 6 or more 
 **The cost, measured.** The flight began 13:45:28 and ended 14:02:35 UTC: **17 minutes 7 s for 25,344 duels, 0.041 s a duel,** under the registered 21 to 52 minutes and under the smoke's 0.047 s a duel (this machine, one core).
 
 **What waits.** HELD (143001 to 143096, `held --write`, flown ONCE; the command refuses without this DEV record, which replicates and lists no failed check) **waits for Keith's explicit word.** The rules are about HELD: a HELD read that disagrees with DEV is the reading, DEV is not.
+
+## HELD RESULT (2026-12-06; `node tools/ship/takeEvadeContrast.mjs held --write` on Keith's word "fly HELD now"; FLOWN ONCE; recorded in `brain/subEvadeContrastHeld.json`; exit 0, no check failed)
+
+**Process, said plainly.** Keith said "fly HELD now" after the DEV READ above. Before the flight the HELD record did not exist and the DEV record (`brain/subEvadeContrastDev.json`) was recorded once, replicating, with no failed check; the command refuses without either. **One flight: 132 matchups on geometries 143001 to 143096, both seats (192 duels a matchup, 25,344 duels), 15:35:50 to 15:53:09 UTC, 17 minutes 19 s, 0.041 s a duel.** Recorded once (398,634 bytes; mode held, set held, first 143001, count 96, 132 rows, an empty list of checks, R0 true). **Nothing of HELD was read before this flight; nothing was flown again; no rule, forecast or bar was changed after DEV.** The DEV record is untouched.
+
+**The headline (RC4): "CONTRAST: UP in 4 of 6 cells (league7001 16.00 UP, 30.00 UP; exploit7204 16.00 UP, 30.00 UP; league7100 16.00 FLAT, 30.00 FLAT); HIGH HELPS in 4 of 6, LOW HURTS in 3 of 6".** **R0 holds for all three hunters** (the base edge of LOW over HIGH: league7001 +2.585 +- 0.139, z 18.6; exploit7204 +2.862 +- 0.148, z 19.4; league7100 +1.398 +- 0.096, z 14.6); the groups are the registered ones and no check failed.
+
+| cell | CONTRAST (HIGH over LOW) | HIGH group effect | LOW group effect | leave-one-out, smallest .. largest | the two fast boats against the other eight LOW |
+|---|---|---|---|---|---|
+| league7001 16.00 | +0.577 +- 0.099 (z 5.9) **UP** | +0.420 (z 5.2) HELPS | -0.157 (z -3.5) NEUTRAL | +0.531 (without exploit7204) .. +0.633 (without exploit7200) | -0.153 (z -2.4) |
+| league7001 30.00 | +0.860 +- 0.116 (z 7.4) **UP** | +0.460 (z 5.6) HELPS | -0.400 (z -5.1) HURTS | +0.732 (without league7100) .. +1.000 (without exploit7200) | -0.201 (z -2.5) |
+| exploit7204 16.00 | +0.658 +- 0.100 (z 6.6) **UP** | +0.466 (z 5.7) HELPS | -0.192 (z -3.4) NEUTRAL | +0.618 (without league7100) .. +0.683 (without league7103) | -0.104 (z -2.1) |
+| exploit7204 30.00 | +1.128 +- 0.124 (z 9.1) **UP** | +0.621 (z 7.9) HELPS | -0.507 (z -5.1) HURTS | +1.028 (without league7100) .. +1.212 (without exploit7200) | -0.327 (z -3.9) |
+| league7100 16.00 | +0.146 +- 0.056 (z 2.6) FLAT | +0.078 (z 1.7) NEUTRAL | -0.068 (z -2.1) NEUTRAL | +0.133 (without league7103) .. +0.160 (without exploit7200) | +0.027 (z 0.7) |
+| league7100 30.00 | +0.227 +- 0.085 (z 2.7) FLAT | -0.163 (z -2.2) NEUTRAL | -0.390 (z -5.5) HURTS | +0.070 (without league7001) .. +0.323 (without league7103) | -0.034 (z -0.5) |
+
+**The contrast at 30.0 minus at 16.0 (reported):** league7001 +0.283 +- 0.085 (z 3.3), exploit7204 +0.470 +- 0.104 (z 4.5), league7100 +0.081 +- 0.077 (z 1.0): positive for all three. **The OWN edges:** league7001 +0.345 (16.0, PAYS) and +0.641 (30.0, PAYS); exploit7204 +0.629 (16.0, PAYS) and +0.762 (30.0, PAYS); league7100 +0.030 (16.0, NEUTRAL) and +0.238 (30.0, NEUTRAL: z 2.4, the edge 0.012 under the bar).
+
+**The forecasts, scored on HELD** (as the larger side; a forecast at exactly 50 is not counted; a forecast under 50 is scored as its complement):
+
+| forecast | probability | HELD | right |
+|---|---|---|---|
+| R0 holds on DEV | 97 | yes (DEV READ) | yes |
+| R0 holds on HELD | 97 | yes (z 14.6 to 19.4) | yes |
+| league7001 at 30.0: UP | 95 | UP (+0.860, z 7.4) | yes |
+| exploit7204 at 30.0: UP | 96 | UP (+1.128, z 9.1) | yes |
+| league7001 at 16.0: UP | 92 | UP (+0.577, z 5.9) | yes |
+| exploit7204 at 16.0: UP | 93 | UP (+0.658, z 6.6) | yes |
+| league7100 at 30.0: UP | 70 | **FLAT** (+0.227, z 2.7: the edge 0.023 under the bar) | **no** |
+| league7100 at 16.0: UP | 55 | **FLAT** (+0.146, z 2.6: the edge 0.104 under the bar) | **no** |
+| UP in all six cells | 40 (60 for "not all six") | not all six (4 of 6) | yes |
+| HIGH HELPS in all four comparator cells | 80 | yes (+0.420, +0.460, +0.466, +0.621) | yes |
+| LOW HURTS in both comparator cells at 30.0 | 90 | yes (-0.400, -0.507) | yes |
+| LOW HURTS in both comparator cells at 16.0 | 38 (62 for "not both") | not both: neither (-0.157, -0.192, both NEUTRAL, under the bar) | yes |
+| contrast at 30.0 larger than at 16.0 for each of the three hunters | 50 | yes (+0.283, +0.470, +0.081) | not counted |
+
+**10 of the 12 counted forecasts were right on their larger side and 2 wrong, both of them league7100's UP cells; the larger-side probabilities sum to 9.87, so about 9.9 right were expected.** The two misses are the two the forecasts called weakest, and in both the contrast has the sign and a z over 2 and misses the edge of 0.25.
+
+**What HELD says on its question** (does the pingEvery effect differ against the boats that turn best, and does it help against them and cost against the others), for these fifteen boats, these hunters and these two values, on new geometries: **for league7001 and exploit7204, yes, at both values: the effect is larger against the HIGH group (UP in 4 of 4 cells, z 5.9 to 9.1, no single HIGH boat carries it: the smallest leave-one-out contrast is +0.531, z 5.4), it HELPS against the HIGH group in 4 of 4 (+0.420 to +0.621), and it costs against the LOW group at 30.0 (HURTS in both, -0.400 and -0.507) and by less at 16.0 (NEUTRAL in both, -0.157 and -0.192, under the bar).** **For league7100 the registered answer is no: the contrast is FLAT at both values (+0.146 and +0.227), its HIGH group is not helped (+0.078 and -0.163, NEUTRAL) and its LOW group is hurt at 30.0 only (-0.390).** The same labels as DEV in all six contrasts and in 11 of the 12 group labels (the one that moved: the LOW group of exploit7204 at 16.0 was HURTS on DEV at -0.293 and is NEUTRAL on HELD at -0.192, which is why kL is 3 and was 4).
+
+**Readings of HELD, POST-HOC and labelled so; none is a rule.** (1) **league7100's small contrast repeats and stays under the bar:** +0.153 and +0.196 on DEV, +0.146 and +0.227 on HELD, positive on all four reads with a z of 2.1 to 2.7, the edge 0.10 to 0.23 under the bar of 0.25 (the registered label is FLAT and stays FLAT). **At 30.0 one boat carries it on both sets:** without league7001 it is +0.064 on DEV (z 0.7) and +0.070 on HELD (z 0.8); league7100 is helped by 30.0 against league7001 (+0.180 on DEV, +0.308 on HELD) and hurt against league7103 (-0.574, -0.448); its HIGH group is mixed. (2) **The two fast boats are not with the HIGH group for the comparators:** in all four of their HELD cells the effect against exploit7203 and exploit7205 is lower than against the other eight LOW boats (-0.104 to -0.327, z -2.1 to -3.9), as on DEV; for league7100 it is not different (+0.027, z 0.7, and -0.034, z -0.5), which on DEV was negative (-0.107 and -0.236). The speed of the groups (4.23 against 3.08) is not what the HIGH effect looks like for the comparators; **this does not separate the number evadeTurn from the rest (section 6 stands).** (3) **The LOW group's cost at 16.0 sits near the bar:** -0.157 and -0.192 on HELD, -0.219 and -0.293 on DEV; the forecast of 38 for "both HURTS" was right on both sets. (4) **The contrast grows with the value for all three hunters on both sets** (HELD +0.283, +0.470, +0.081; DEV +0.317, +0.411, +0.042), with a z over 2 for the two comparators and not for league7100.
+
+**What this does not say** (section 6, kept): that evadeTurn is the cause of anything (the groups differ in evadeSpeed, in strength and in other numbers; a graft, an opponent with its evadeTurn set to another value and nothing else changed, would be a further registration); that it holds beyond these fifteen boats, three hunters, two values and two sets; a mechanism; or that 2.6 is the right threshold (it lies in a gap of 0.07 and was chosen from the records).
