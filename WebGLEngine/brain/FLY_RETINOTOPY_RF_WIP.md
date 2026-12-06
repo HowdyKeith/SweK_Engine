@@ -4911,3 +4911,72 @@ Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, sugge
 - The cells' inhibitory fields (both sides use the right's median field, as Parts 89 to 115).
 
 **The code.** `tools/ship/takeLplc2Population.mjs --calibrated --cell-geometry [--write | --read]`, writing `brain/lplc2PopulationCellGeometry.json`. Committed unread, then read once.
+
+## Part 119. WHAT IN THE CELLS DIFFERS, RESULT OF PART 118 (2026-12-06; `brain/lplc2PopulationCellGeometry.json`, run once, committed unread at `29700d2ff`, then read ONCE; a reported check, no loom): **ALIKE IN SIZE**, **THE LEFT CELLS VARY MORE** (by 11 %, against a 10 % line, and not on the counted cells), **NOT IN MOST LAYERS** twice -- no per-cell summary of size or spread carries the sides' difference
+
+**Before the read:**
+- The code was sabotaged: S1 to S53 with S25b, 54 mutants, every one red by name. On the first pass S33, S36 and S37 read 0 red. The fixtures' sides were the same size, their offsets and reaches scaled together, and no fixture had layer 4 decide (c1). A row was added, and the three were run again: red.
+- **Seen before the commit, said plainly:** only that the write did not refuse. So the cells counted at Ache's position ARE Parts 86 and 91's (right 83, left 86, each at its run's fraction-1 loom), and every counted cell has geometry.
+
+**THE READINGS, as printed (every cell with geometry: left 94, right 91):** (a) **ALIKE IN SIZE**; (b) **THE LEFT CELLS VARY MORE**; (c1) **NOT IN MOST LAYERS**; (c2) **NOT IN MOST LAYERS**.
+
+| every cell (left 94, right 91) | left median (10th-90th; width) | right median (10th-90th; width) | medians L/R | widths L/R | KS D |
+|---|---|---|---|---|---|
+| **the mean reach (the cell's size)** | 23.08 (19.73-26.76; 7.04) | 23.40 (20.82-27.14; 6.32) | 0.99 ALIKE | **1.11 HIGHER** | 0.16 |
+| layer 1 reach | 24.78 (18.92-31.92; 13.00) | 26.00 (19.29-31.01; 11.72) | 0.95 ALIKE | 1.11 HIGHER | 0.14 |
+| layer 2 reach | 24.39 (18.80-28.39; 9.59) | 25.58 (20.00-29.34; 9.34) | 0.95 ALIKE | 1.03 ALIKE | 0.16 |
+| layer 3 reach | 20.29 (16.58-23.96; 7.38) | 21.00 (17.04-25.89; 8.85) | 0.97 ALIKE | 0.83 LOWER | 0.17 |
+| layer 4 reach | 22.26 (17.22-28.99; 11.77) | 23.11 (19.57-29.94; 10.37) | 0.96 ALIKE | 1.14 HIGHER | 0.15 |
+
+So (c1): every layer's reach median ALIKE (0.95 to 0.97). (c2): two widths HIGHER, one LOWER, one ALIKE.
+
+**Reported: the reach's two parts (every cell).**
+
+| layer | offset, medians L/R | offset D | radius, medians L/R | radius D |
+|---|---|---|---|---|
+| 1 | 10.41 / 12.28 = 0.85 LOWER | **0.21** | 14.17 / 13.79 = 1.03 ALIKE | 0.13 |
+| 2 | 9.47 / 8.52 = 1.11 HIGHER | 0.18 | 14.56 / 15.87 = 0.92 ALIKE | **0.25** |
+| 3 | 7.04 / 6.74 = 1.04 ALIKE | 0.07 | 12.69 / 14.26 = 0.89 LOWER | **0.23** |
+| 4 | 8.93 / 6.32 = 1.41 HIGHER | **0.24** | 13.59 / 16.80 = 0.81 LOWER | **0.36** |
+
+- The offset medians are Part 91's (10.4, 9.5, 7.0, 8.9 against 12.3, 8.5, 6.7, 6.3), as they must be.
+- Five of the eight parts have KS D at least 0.20 ("the distributions differ"). No reach and not the mean reach do: their D are 0.14 to 0.17.
+- **The lopsidedness:**
+  - Azimuth (layer 1's offset minus 2's): left median 1.84 (10th -3.81, 90th 5.68) against the right's 3.30 (-1.13, 7.77); D 0.18.
+  - Elevation (3's minus 4's): left -1.78 (-7.41, 3.55) against 0.12 (-7.68, 4.46); D 0.18.
+  - Part 91 saw this in the medians: the left's azimuth pair is less uneven and its elevation pair reversed. Per cell the distributions stay under the 0.20 line.
+- **Layers taken from the median:** left 8 of 376, right 3 of 364 (as Parts 66 and 91 counted).
+
+**Reported: the cells counted at Ache's position (left 86, right 83).**
+- The words: ALIKE IN SIZE (0.99), **ALIKE IN VARIATION (1.09)**, NOT IN MOST LAYERS, NOT IN MOST LAYERS. Only (b) differs from every cell's.
+- The same five parts have D at least 0.20: layer 1's offset 0.21, layer 2's radius 0.24, layer 3's radius 0.24, layer 4's offset 0.28 and layer 4's radius 0.37.
+- Layers taken from the median: left 3 of 344, right 1 of 332.
+
+**Against the expectations (written first):**
+- (a) ALIKE IN SIZE, about 60 %: YES. The medians' sums had said so before registration (1 to 7 %); per cell it is 1 %.
+- (b) VARY MORE, given 10 %: the least expected outcome. My reason for VARY LESS was wrong. The left borrows few layers (8 of 376), and smaller median radii (Part 91) do not narrow the cells' spread.
+  - **Said plainly:** the reading sits 0.014 over its line (7.04 against 6.32, 1.114), and on the counted cells it is under it (1.09).
+- (c1) NOT IN MOST LAYERS, about 70 %: YES. (c2) NOT IN MOST LAYERS, 55 %: YES. Layer 4's offset (1.41) is still the largest median difference, as foreseen.
+
+**What it says.**
+- **The two sides' cells, as the model builds them, are the same size.** The mean reach differs by 1 %, each layer's reach by 3 to 5 %, and no reach's distribution differs by the 0.20 line.
+- **They split the reach differently.** The left's discs are smaller in layers 2 to 4 (radius 0.92, 0.89 and 0.81 of the right's) and sit farther out in layers 2 and 4:
+  - layer 4: offset 1.41 times the right's, radius 0.81;
+  - layer 2: offset 1.11, radius 0.92;
+  - layer 1 runs the other way (offset 0.85, radius 1.03).
+  - The five parts whose distributions differ are among these: layer 1's offset, layer 2's radius, layer 3's radius, and layer 4's offset and radius. The reach, their sum, barely moves.
+- **The left varies as much as the right, or slightly more, yet its variation lifts theta\* less.**
+  - Part 109 measured the lift that removing the variation takes away: 6.0 on the right, 4.0 on the left.
+  - Here the left's spread in size is 11 % wider (9 % on the counted cells).
+  - So the amount of variation in the cells' size does not set the lift. This agrees with Part 115: the same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's, so which cells sit nearest the loom matters.
+- **So no per-cell summary measured here carries the sides' difference.** Size does not; spread does not, or runs the other way; the borrowed layers are too few (8 and 3). The lopsidedness differs at the medians, but its distributions do not cross the line.
+
+**What follows, as registered, and where this falls.**
+- Part 118 fixed a consequence for VARY LESS, for SMALLER, and for ALIKE in both. **It fixed none for VARY MORE**, and this result is ALIKE in size with VARY MORE (marginally, and ALIKE on the counted cells).
+- Of the three, the nearest is "ALIKE in both": the shuffle round, which keeps each side's cells and shuffles them among their own slots.
+- **Written after the read, a suggestion only:** that round, or 2c in the form "the left cells with the right's split of reach into offset and radius". 2c's own condition, "only if 2b points at one arm or one measure", is not met by the readings. The reported parts point at a measure, the split between offset and radius, not at one arm. Part 105 already found the median split does not carry it, so a 2c would have to exchange the deviations about the medians.
+
+**What it would not say.**
+- Anything about theta\*: no loom was run. That the variation's amount does not set the lift rests on Part 109's two runs set beside this check, not on a run of its own.
+- Whether the split's difference is the fly's or the reconstruction's (round 5). Nor whether the calibration's degrees a column carries any of it: Part 111 read the column spacing ALIKE, which bounds it, but this check did not test it.
+- The cells' inhibitory fields (both sides use the right's median field, as in Parts 89 to 115).
