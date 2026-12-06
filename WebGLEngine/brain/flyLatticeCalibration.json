@@ -1,0 +1,5752 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 46",
+ "eyemap": {
+  "source": "github.com/reiserlab/eyemap_T4",
+  "commit": "99d2a43",
+  "licence": "GPL-3 (derived angles only; credit Zhao et al. 2025, Nature, doi 10.1038/s41586-025-09276-5)",
+  "files": {
+   "eyemap.RData": "c3f63c69afdc3f381cdafabb1d376b8e25ec5a71bce67550ae42fcdd79cf618e",
+   "med_ixy.RData": "4c2430e8e2b8e488d2d26643e141b1622d46b464ea3f43b016d0cb0b27bd5ff7",
+   "hexnb_ind_dist.RData": "6827b5c2005320152f029eff8f603249f4bd129f1b004976562fc40a69900d5c",
+   "Mi1_ind.RData": "6993aca23a14ecc66179f2d7ddbdf0035fd2ba5ede46cad344c1130ed1a0d6d8"
+  },
+  "frame": "z up (equatorial normal), x front, y the fly's left; azimuth positive to the left; the map is the right eye, the left its mirror"
+ },
+ "maleCns": {
+  "dataset": "male-cns:v1.0",
+  "via": "Neuprint (environment token)",
+  "retinotopy": "vendor/male-cns/giant-fiber-visual-retinotopy.json",
+  "retinotopySha256": "b8ef9dc27c20320fb0782695352904f270877ce175e663a1ef778e86710f7c91"
+ },
+ "rules": {
+  "tMax": 60,
+  "edge": 1.0,
+  "acheLoom": {
+   "azimuthToOwnSide": 50.0,
+   "elevation": 11.0
+  }
+ },
+ "readings": {
+  "Q2": "THE LATTICE IS CALIBRATED",
+  "Q3": "5 DEGREES A COLUMN HOLDS"
+ },
+ "Q1": {
+  "R": {
+   "symmetry": [
+    [
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "offset": [
+    -18,
+    -22
+   ],
+   "maleColumns": 886,
+   "maleDraColumns": 42,
+   "zhaoColumns": 778,
+   "zhaoDraColumns": 42,
+   "draHits": 29,
+   "h": 0.69,
+   "overlap": 740,
+   "o": 0.951
+  },
+  "L": {
+   "symmetry": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "offset": [
+    -20,
+    -19
+   ],
+   "maleColumns": 875,
+   "maleDraColumns": 41,
+   "zhaoColumns": 778,
+   "zhaoDraColumns": 42,
+   "draHits": 24,
+   "h": 0.585,
+   "overlap": 769,
+   "o": 0.988
+  }
+ },
+ "Q2": {
+  "interiorShare": 0.971,
+  "medianMethodsDiffer": 5.973,
+  "p90MethodsDiffer": 15.181
+ },
+ "Q3": {
+  "medianLocalAngle": 4.827,
+  "p10": 4.027,
+  "p90": 5.838
+ },
+ "Q4": {
+  "LC4_R": {
+   "cells": 55,
+   "azimuth": {
+    "p5": -124.278,
+    "median": -57.151,
+    "p95": -10.976
+   },
+   "elevation": {
+    "p5": -51.332,
+    "median": 3.048,
+    "p95": 53.074
+   },
+   "within20OfAcheLoom": 8
+  },
+  "LC4_L": {
+   "cells": 71,
+   "azimuth": {
+    "p5": 5.242,
+    "median": 61.51,
+    "p95": 125.041
+   },
+   "elevation": {
+    "p5": -44.696,
+    "median": 5.338,
+    "p95": 55.123
+   },
+   "within20OfAcheLoom": 10
+  },
+  "LPLC2_R": {
+   "cells": 91,
+   "azimuth": {
+    "p5": -129.23,
+    "median": -60.292,
+    "p95": -10.657
+   },
+   "elevation": {
+    "p5": -45.627,
+    "median": 3.144,
+    "p95": 49.808
+   },
+   "within20OfAcheLoom": 15
+  },
+  "LPLC2_L": {
+   "cells": 94,
+   "azimuth": {
+    "p5": 1.873,
+    "median": 61.013,
+    "p95": 126.34
+   },
+   "elevation": {
+    "p5": -39.383,
+    "median": 4.855,
+    "p95": 53.058
+   },
+   "within20OfAcheLoom": 13
+  }
+ },
+ "cells": [
+  {
+   "bodyId": 11498,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    16.351,
+    3.701
+   ],
+   "azimuth": -2.328,
+   "elevation": -28.701,
+   "azimuthB": 1.188,
+   "elevationB": -23.549,
+   "methodsDiffer": 6.042,
+   "edge": true,
+   "nearestDistance": 1.125,
+   "localAngle": 4.463,
+   "fromAcheLoom": 64.242
+  },
+  {
+   "bodyId": 12032,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    33.47,
+    30.734
+   ],
+   "azimuth": 28.979,
+   "elevation": 62.191,
+   "azimuthB": 34.895,
+   "elevationB": 64.011,
+   "methodsDiffer": 3.235,
+   "edge": false,
+   "nearestDistance": 0.459,
+   "localAngle": 4.689,
+   "fromAcheLoom": 53.398
+  },
+  {
+   "bodyId": 12349,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    5.02,
+    6.895
+   ],
+   "azimuth": 50.339,
+   "elevation": -64.47,
+   "azimuthB": 58.679,
+   "elevationB": -54.821,
+   "methodsDiffer": 10.509,
+   "edge": false,
+   "nearestDistance": 0.116,
+   "localAngle": 5.37,
+   "fromAcheLoom": 75.471
+  },
+  {
+   "bodyId": 12384,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    11.577,
+    6.571
+   ],
+   "azimuth": 21.391,
+   "elevation": -38.953,
+   "azimuthB": 31.473,
+   "elevationB": -32.315,
+   "methodsDiffer": 10.534,
+   "edge": false,
+   "nearestDistance": 0.426,
+   "localAngle": 4.828,
+   "fromAcheLoom": 56.618
+  },
+  {
+   "bodyId": 12824,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    19.526,
+    14.05
+   ],
+   "azimuth": 30.04,
+   "elevation": -2.07,
+   "azimuthB": 33.319,
+   "elevationB": 1.816,
+   "methodsDiffer": 5.084,
+   "edge": false,
+   "nearestDistance": 0.501,
+   "localAngle": 4.492,
+   "fromAcheLoom": 23.77
+  },
+  {
+   "bodyId": 13132,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.805,
+    3.799
+   ],
+   "azimuth": 1.931,
+   "elevation": -38.835,
+   "azimuthB": 12.289,
+   "elevationB": -33.574,
+   "methodsDiffer": 9.866,
+   "edge": false,
+   "nearestDistance": 0.198,
+   "localAngle": 4.875,
+   "fromAcheLoom": 66.964
+  },
+  {
+   "bodyId": 13726,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    31.148,
+    20.486
+   ],
+   "azimuth": 3.985,
+   "elevation": 27.604,
+   "azimuthB": 9.732,
+   "elevationB": 29.72,
+   "methodsDiffer": 5.469,
+   "edge": false,
+   "nearestDistance": 0.431,
+   "localAngle": 4.303,
+   "fromAcheLoom": 46.17
+  },
+  {
+   "bodyId": 13764,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.575,
+    11.639
+   ],
+   "azimuth": 45.555,
+   "elevation": -26.062,
+   "azimuthB": 48.875,
+   "elevationB": -19.232,
+   "methodsDiffer": 7.485,
+   "edge": false,
+   "nearestDistance": 0.397,
+   "localAngle": 4.876,
+   "fromAcheLoom": 37.313
+  },
+  {
+   "bodyId": 14030,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    16.718,
+    6.292
+   ],
+   "azimuth": 5.19,
+   "elevation": -24.038,
+   "azimuthB": 12.453,
+   "elevationB": -18.523,
+   "methodsDiffer": 8.727,
+   "edge": false,
+   "nearestDistance": 0.497,
+   "localAngle": 4.594,
+   "fromAcheLoom": 56.062
+  },
+  {
+   "bodyId": 14102,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    18.273,
+    12.145
+   ],
+   "azimuth": 26.781,
+   "elevation": -8.846,
+   "azimuthB": 31.235,
+   "elevationB": -4.926,
+   "methodsDiffer": 5.908,
+   "edge": false,
+   "nearestDistance": 0.237,
+   "localAngle": 4.472,
+   "fromAcheLoom": 30.453
+  },
+  {
+   "bodyId": 14465,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    23.613,
+    11.503
+   ],
+   "azimuth": -131.829,
+   "elevation": -11.044,
+   "azimuthB": -113.534,
+   "elevationB": 1.764,
+   "methodsDiffer": 22.251,
+   "edge": false,
+   "nearestDistance": 0.452,
+   "localAngle": 7.078,
+   "fromAcheLoom": 84.239
+  },
+  {
+   "bodyId": 14888,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    17.487,
+    6.829
+   ],
+   "azimuth": 5.027,
+   "elevation": -21.548,
+   "azimuthB": 12.573,
+   "elevationB": -15.849,
+   "methodsDiffer": 9.138,
+   "edge": false,
+   "nearestDistance": 0.452,
+   "localAngle": 4.517,
+   "fromAcheLoom": 54.842
+  },
+  {
+   "bodyId": 15018,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    17.829,
+    33.616
+   ],
+   "azimuth": 133.038,
+   "elevation": 23.29,
+   "azimuthB": 135.614,
+   "elevationB": 25.98,
+   "methodsDiffer": 3.566,
+   "edge": false,
+   "nearestDistance": 0.333,
+   "localAngle": 6.391,
+   "fromAcheLoom": 79.354
+  },
+  {
+   "bodyId": 15804,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    18.178,
+    16.015
+   ],
+   "azimuth": 41.897,
+   "elevation": -1.673,
+   "azimuthB": 44.875,
+   "elevationB": 1.595,
+   "methodsDiffer": 4.42,
+   "edge": false,
+   "nearestDistance": 0.171,
+   "localAngle": 4.334,
+   "fromAcheLoom": 15.018
+  },
+  {
+   "bodyId": 16128,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    22.621,
+    10.081
+   ],
+   "azimuth": -132.583,
+   "elevation": -16.468,
+   "azimuthB": -115.18,
+   "elevationB": -2.914,
+   "methodsDiffer": 21.828,
+   "edge": true,
+   "nearestDistance": 1.342,
+   "localAngle": 5.865,
+   "fromAcheLoom": 86.133
+  },
+  {
+   "bodyId": 16138,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    17.894,
+    22.632
+   ],
+   "azimuth": -50.871,
+   "elevation": 5.891,
+   "azimuthB": -44.107,
+   "elevationB": 9.245,
+   "methodsDiffer": 7.496,
+   "edge": false,
+   "nearestDistance": 0.328,
+   "localAngle": 3.768,
+   "fromAcheLoom": 5.182
+  },
+  {
+   "bodyId": 16628,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    26.644,
+    14.767
+   ],
+   "azimuth": -130.58,
+   "elevation": 0.256,
+   "azimuthB": -115.689,
+   "elevationB": 12.572,
+   "methodsDiffer": 19.23,
+   "edge": false,
+   "nearestDistance": 0.313,
+   "localAngle": 6.411,
+   "fromAcheLoom": 80.706
+  },
+  {
+   "bodyId": 16809,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    6.455,
+    16.384
+   ],
+   "azimuth": 102.417,
+   "elevation": -34.718,
+   "azimuthB": 101.604,
+   "elevationB": -28.283,
+   "methodsDiffer": 6.472,
+   "edge": false,
+   "nearestDistance": 0.424,
+   "localAngle": 5.808,
+   "fromAcheLoom": 67.453
+  },
+  {
+   "bodyId": 16917,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    18.636,
+    29.249
+   ],
+   "azimuth": 100.48,
+   "elevation": 21.374,
+   "azimuthB": 101.896,
+   "elevationB": 23.626,
+   "methodsDiffer": 2.605,
+   "edge": false,
+   "nearestDistance": 0.534,
+   "localAngle": 5.242,
+   "fromAcheLoom": 49.365
+  },
+  {
+   "bodyId": 17054,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    15.622,
+    5.003
+   ],
+   "azimuth": -121.771,
+   "elevation": -32.83,
+   "azimuthB": -111.981,
+   "elevationB": -29.344,
+   "methodsDiffer": 9.075,
+   "edge": true,
+   "nearestDistance": 3.352,
+   "localAngle": 6.086,
+   "fromAcheLoom": 81.108
+  },
+  {
+   "bodyId": 17059,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    20.287,
+    10.815
+   ],
+   "azimuth": 13.777,
+   "elevation": -7.193,
+   "azimuthB": 18.894,
+   "elevationB": -2.879,
+   "methodsDiffer": 6.678,
+   "edge": false,
+   "nearestDistance": 0.412,
+   "localAngle": 4.278,
+   "fromAcheLoom": 40.379
+  },
+  {
+   "bodyId": 17266,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    33.176,
+    30.641
+   ],
+   "azimuth": -108.055,
+   "elevation": 57.974,
+   "azimuthB": -104.898,
+   "elevationB": 62.004,
+   "methodsDiffer": 4.327,
+   "edge": false,
+   "nearestDistance": 0.472,
+   "localAngle": 5.161,
+   "fromAcheLoom": 64.075
+  },
+  {
+   "bodyId": 17270,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.635,
+    16.443
+   ],
+   "azimuth": 49.443,
+   "elevation": -5.17,
+   "azimuthB": 51.935,
+   "elevationB": -1.006,
+   "methodsDiffer": 4.851,
+   "edge": false,
+   "nearestDistance": 0.49,
+   "localAngle": 4.297,
+   "fromAcheLoom": 16.179
+  },
+  {
+   "bodyId": 17340,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    8.35,
+    7.781
+   ],
+   "azimuth": 40.911,
+   "elevation": -48.895,
+   "azimuthB": 48.021,
+   "elevationB": -40.819,
+   "methodsDiffer": 9.51,
+   "edge": false,
+   "nearestDistance": 0.497,
+   "localAngle": 5.443,
+   "fromAcheLoom": 60.43
+  },
+  {
+   "bodyId": 17364,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    32.298,
+    23.185
+   ],
+   "azimuth": -130.128,
+   "elevation": 33.062,
+   "azimuthB": -127.194,
+   "elevationB": 41.868,
+   "methodsDiffer": 9.106,
+   "edge": false,
+   "nearestDistance": 0.261,
+   "localAngle": 5.838,
+   "fromAcheLoom": 75.81
+  },
+  {
+   "bodyId": 17478,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    28.936,
+    17.181
+   ],
+   "azimuth": 4.661,
+   "elevation": 17.065,
+   "azimuthB": 9.071,
+   "elevationB": 20.295,
+   "methodsDiffer": 5.28,
+   "edge": false,
+   "nearestDistance": 0.22,
+   "localAngle": 4.043,
+   "fromAcheLoom": 44.307
+  },
+  {
+   "bodyId": 17544,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    4.998,
+    14.766
+   ],
+   "azimuth": 107.67,
+   "elevation": -43.74,
+   "azimuthB": 105.469,
+   "elevationB": -35.137,
+   "methodsDiffer": 8.769,
+   "edge": false,
+   "nearestDistance": 0.233,
+   "localAngle": 5.655,
+   "fromAcheLoom": 75.679
+  },
+  {
+   "bodyId": 17548,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    16.578,
+    8.371
+   ],
+   "azimuth": -120.399,
+   "elevation": -31.235,
+   "azimuthB": -95.161,
+   "elevationB": -18.337,
+   "methodsDiffer": 26.194,
+   "edge": false,
+   "nearestDistance": 0.555,
+   "localAngle": 5.567,
+   "fromAcheLoom": 79.477
+  },
+  {
+   "bodyId": 17551,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.981,
+    13.635
+   ],
+   "azimuth": -142.773,
+   "elevation": -3.297,
+   "azimuthB": -123.626,
+   "elevationB": 10.108,
+   "methodsDiffer": 23.31,
+   "edge": false,
+   "nearestDistance": 0.356,
+   "localAngle": 7.025,
+   "fromAcheLoom": 93.347
+  },
+  {
+   "bodyId": 17608,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    11.152,
+    28.312
+   ],
+   "azimuth": 133.904,
+   "elevation": -1.622,
+   "azimuthB": 132.732,
+   "elevationB": 1.336,
+   "methodsDiffer": 3.182,
+   "edge": false,
+   "nearestDistance": 0.27,
+   "localAngle": 6.844,
+   "fromAcheLoom": 84.33
+  },
+  {
+   "bodyId": 17653,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    21.576,
+    8.953
+   ],
+   "azimuth": 1.58,
+   "elevation": -9.689,
+   "azimuthB": 7.926,
+   "elevationB": -4.348,
+   "methodsDiffer": 8.256,
+   "edge": false,
+   "nearestDistance": 0.403,
+   "localAngle": 3.918,
+   "fromAcheLoom": 52.406
+  },
+  {
+   "bodyId": 17668,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    28.164,
+    19.564
+   ],
+   "azimuth": -114.023,
+   "elevation": 17.272,
+   "azimuthB": -106.367,
+   "elevationB": 25.834,
+   "methodsDiffer": 11.13,
+   "edge": false,
+   "nearestDistance": 0.502,
+   "localAngle": 5.62,
+   "fromAcheLoom": 62.146
+  },
+  {
+   "bodyId": 17774,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    20.164,
+    7.671
+   ],
+   "azimuth": 0.433,
+   "elevation": -14.044,
+   "azimuthB": 6.978,
+   "elevationB": -8.979,
+   "methodsDiffer": 8.171,
+   "edge": false,
+   "nearestDistance": 0.435,
+   "localAngle": 4.335,
+   "fromAcheLoom": 55.159
+  },
+  {
+   "bodyId": 17775,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    28.597,
+    22.023
+   ],
+   "azimuth": 23.562,
+   "elevation": 29.335,
+   "azimuthB": 27.928,
+   "elevationB": 31.906,
+   "methodsDiffer": 4.552,
+   "edge": false,
+   "nearestDistance": 0.415,
+   "localAngle": 4.317,
+   "fromAcheLoom": 30.713
+  },
+  {
+   "bodyId": 17860,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    30.604,
+    31.037
+   ],
+   "azimuth": -80.682,
+   "elevation": 55.467,
+   "azimuthB": -75.072,
+   "elevationB": 58.298,
+   "methodsDiffer": 4.17,
+   "edge": false,
+   "nearestDistance": 0.416,
+   "localAngle": 4.945,
+   "fromAcheLoom": 50.524
+  },
+  {
+   "bodyId": 17880,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    15.888,
+    10.941
+   ],
+   "azimuth": 30.318,
+   "elevation": -17.404,
+   "azimuthB": 35.818,
+   "elevationB": -12.37,
+   "methodsDiffer": 7.319,
+   "edge": false,
+   "nearestDistance": 0.097,
+   "localAngle": 4.431,
+   "fromAcheLoom": 34.423
+  },
+  {
+   "bodyId": 17926,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    20.224,
+    12.08
+   ],
+   "azimuth": -113.026,
+   "elevation": -15.478,
+   "azimuthB": -94.75,
+   "elevationB": -2.127,
+   "methodsDiffer": 22.423,
+   "edge": false,
+   "nearestDistance": 0.197,
+   "localAngle": 6.279,
+   "fromAcheLoom": 67.779
+  },
+  {
+   "bodyId": 17987,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    9.464,
+    3.482
+   ],
+   "azimuth": -106.658,
+   "elevation": -55.666,
+   "azimuthB": -89.616,
+   "elevationB": -48.886,
+   "methodsDiffer": 12.387,
+   "edge": true,
+   "nearestDistance": 2.297,
+   "localAngle": 5.341,
+   "fromAcheLoom": 81.562
+  },
+  {
+   "bodyId": 17990,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    25.947,
+    19.14
+   ],
+   "azimuth": 24.634,
+   "elevation": 17.522,
+   "azimuthB": 28.148,
+   "elevationB": 21.028,
+   "methodsDiffer": 4.826,
+   "edge": false,
+   "nearestDistance": 0.173,
+   "localAngle": 4.072,
+   "fromAcheLoom": 25.407
+  },
+  {
+   "bodyId": 18127,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    22.797,
+    15.714
+   ],
+   "azimuth": -103.229,
+   "elevation": -0.47,
+   "azimuthB": -90.599,
+   "elevationB": 8.01,
+   "methodsDiffer": 15.181,
+   "edge": false,
+   "nearestDistance": 0.255,
+   "localAngle": 4.609,
+   "fromAcheLoom": 54.124
+  },
+  {
+   "bodyId": 18189,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    14.026,
+    10.752
+   ],
+   "azimuth": -92.498,
+   "elevation": -30.966,
+   "azimuthB": -73.31,
+   "elevationB": -18.749,
+   "methodsDiffer": 21.213,
+   "edge": false,
+   "nearestDistance": 0.262,
+   "localAngle": 5.984,
+   "fromAcheLoom": 58.505
+  },
+  {
+   "bodyId": 18396,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    22.998,
+    35.326
+   ],
+   "azimuth": 127.203,
+   "elevation": 42.115,
+   "azimuthB": 129.197,
+   "elevationB": 43.993,
+   "methodsDiffer": 2.377,
+   "edge": false,
+   "nearestDistance": 0.327,
+   "localAngle": 5.355,
+   "fromAcheLoom": 73.187
+  },
+  {
+   "bodyId": 18432,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    12.798,
+    18.851
+   ],
+   "azimuth": 76.866,
+   "elevation": -10.549,
+   "azimuthB": 78.244,
+   "elevationB": -5.166,
+   "methodsDiffer": 5.553,
+   "edge": false,
+   "nearestDistance": 0.181,
+   "localAngle": 5.044,
+   "fromAcheLoom": 34.316
+  },
+  {
+   "bodyId": 18478,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    32.539,
+    23.942
+   ],
+   "azimuth": 8.467,
+   "elevation": 37.433,
+   "azimuthB": 13.201,
+   "elevationB": 40.712,
+   "methodsDiffer": 4.924,
+   "edge": false,
+   "nearestDistance": 0.435,
+   "localAngle": 4.606,
+   "fromAcheLoom": 45.615
+  },
+  {
+   "bodyId": 18672,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    31.372,
+    20.226
+   ],
+   "azimuth": -135.166,
+   "elevation": 20.979,
+   "azimuthB": -130.552,
+   "elevationB": 33.189,
+   "methodsDiffer": 12.879,
+   "edge": false,
+   "nearestDistance": 0.325,
+   "localAngle": 6.3,
+   "fromAcheLoom": 81.63
+  },
+  {
+   "bodyId": 18900,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    21.246,
+    12.566
+   ],
+   "azimuth": 17.322,
+   "elevation": -1.605,
+   "azimuthB": 22.075,
+   "elevationB": 2.006,
+   "methodsDiffer": 5.968,
+   "edge": false,
+   "nearestDistance": 0.492,
+   "localAngle": 4.107,
+   "fromAcheLoom": 34.856
+  },
+  {
+   "bodyId": 18929,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    19.762,
+    6.927
+   ],
+   "azimuth": -128.86,
+   "elevation": -23.884,
+   "azimuthB": -120.081,
+   "elevationB": -16.767,
+   "methodsDiffer": 10.876,
+   "edge": true,
+   "nearestDistance": 2.678,
+   "localAngle": 5.561,
+   "fromAcheLoom": 84.482
+  },
+  {
+   "bodyId": 18936,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    25.869,
+    12.205
+   ],
+   "azimuth": -1.011,
+   "elevation": 3.961,
+   "azimuthB": 3.027,
+   "elevationB": 6.579,
+   "methodsDiffer": 4.798,
+   "edge": false,
+   "nearestDistance": 0.738,
+   "localAngle": 3.484,
+   "fromAcheLoom": 51.0
+  },
+  {
+   "bodyId": 19034,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    23.615,
+    18.508
+   ],
+   "azimuth": -94.163,
+   "elevation": 6.4,
+   "azimuthB": -84.363,
+   "elevationB": 14.507,
+   "methodsDiffer": 12.587,
+   "edge": false,
+   "nearestDistance": 0.448,
+   "localAngle": 4.606,
+   "fromAcheLoom": 43.858
+  },
+  {
+   "bodyId": 19146,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.34,
+    17.199
+   ],
+   "azimuth": -113.828,
+   "elevation": 7.42,
+   "azimuthB": -104.628,
+   "elevationB": 18.386,
+   "methodsDiffer": 14.156,
+   "edge": false,
+   "nearestDistance": 0.296,
+   "localAngle": 5.122,
+   "fromAcheLoom": 63.001
+  },
+  {
+   "bodyId": 19229,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    23.456,
+    15.23
+   ],
+   "azimuth": -108.58,
+   "elevation": -0.522,
+   "azimuthB": -96.305,
+   "elevationB": 7.969,
+   "methodsDiffer": 14.895,
+   "edge": false,
+   "nearestDistance": 0.395,
+   "localAngle": 5.328,
+   "fromAcheLoom": 59.338
+  },
+  {
+   "bodyId": 19249,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    11.599,
+    2.62
+   ],
+   "azimuth": -112.834,
+   "elevation": -49.568,
+   "azimuthB": -107.909,
+   "elevationB": -44.517,
+   "methodsDiffer": 6.062,
+   "edge": true,
+   "nearestDistance": 3.874,
+   "localAngle": 5.501,
+   "fromAcheLoom": 81.638
+  },
+  {
+   "bodyId": 19260,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    23.568,
+    19.54
+   ],
+   "azimuth": -89.869,
+   "elevation": 8.45,
+   "azimuthB": -80.266,
+   "elevationB": 16.589,
+   "methodsDiffer": 12.408,
+   "edge": false,
+   "nearestDistance": 0.447,
+   "localAngle": 4.697,
+   "fromAcheLoom": 39.352
+  },
+  {
+   "bodyId": 19420,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    26.909,
+    21.981
+   ],
+   "azimuth": -96.633,
+   "elevation": 21.431,
+   "azimuthB": -90.924,
+   "elevationB": 29.28,
+   "methodsDiffer": 9.389,
+   "edge": false,
+   "nearestDistance": 0.083,
+   "localAngle": 5.242,
+   "fromAcheLoom": 45.8
+  },
+  {
+   "bodyId": 19543,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    10.193,
+    16.45
+   ],
+   "azimuth": -44.327,
+   "elevation": -21.594,
+   "azimuthB": -35.304,
+   "elevationB": -15.012,
+   "methodsDiffer": 10.797,
+   "edge": false,
+   "nearestDistance": 0.391,
+   "localAngle": 4.876,
+   "fromAcheLoom": 33.066
+  },
+  {
+   "bodyId": 19549,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    6.912,
+    5.049
+   ],
+   "azimuth": -90.703,
+   "elevation": -65.802,
+   "azimuthB": -64.569,
+   "elevationB": -52.646,
+   "methodsDiffer": 18.499,
+   "edge": false,
+   "nearestDistance": 0.91,
+   "localAngle": 5.466,
+   "fromAcheLoom": 82.473
+  },
+  {
+   "bodyId": 19550,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    11.209,
+    7.166
+   ],
+   "azimuth": -106.464,
+   "elevation": -49.475,
+   "azimuthB": -75.828,
+   "elevationB": -34.753,
+   "methodsDiffer": 26.791,
+   "edge": false,
+   "nearestDistance": 0.191,
+   "localAngle": 5.45,
+   "fromAcheLoom": 78.033
+  },
+  {
+   "bodyId": 19589,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.173,
+    14.58
+   ],
+   "azimuth": -129.599,
+   "elevation": -0.185,
+   "azimuthB": -112.838,
+   "elevationB": 12.069,
+   "methodsDiffer": 20.663,
+   "edge": false,
+   "nearestDistance": 0.516,
+   "localAngle": 6.844,
+   "fromAcheLoom": 79.828
+  },
+  {
+   "bodyId": 19608,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    29.973,
+    22.422
+   ],
+   "azimuth": -113.082,
+   "elevation": 27.686,
+   "azimuthB": -109.315,
+   "elevationB": 36.204,
+   "methodsDiffer": 9.095,
+   "edge": false,
+   "nearestDistance": 0.436,
+   "localAngle": 5.473,
+   "fromAcheLoom": 61.172
+  },
+  {
+   "bodyId": 19634,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    25.765,
+    23.959
+   ],
+   "azimuth": -82.314,
+   "elevation": 23.6,
+   "azimuthB": -75.755,
+   "elevationB": 31.027,
+   "methodsDiffer": 9.436,
+   "edge": false,
+   "nearestDistance": 0.217,
+   "localAngle": 4.952,
+   "fromAcheLoom": 33.217
+  },
+  {
+   "bodyId": 19787,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    30.189,
+    28.701
+   ],
+   "azimuth": 40.907,
+   "elevation": 50.063,
+   "azimuthB": 45.542,
+   "elevationB": 52.254,
+   "methodsDiffer": 3.639,
+   "edge": false,
+   "nearestDistance": 0.426,
+   "localAngle": 4.656,
+   "fromAcheLoom": 39.778
+  },
+  {
+   "bodyId": 19794,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    7.277,
+    6.396
+   ],
+   "azimuth": -86.828,
+   "elevation": -63.769,
+   "azimuthB": -58.468,
+   "elevationB": -47.688,
+   "methodsDiffer": 22.307,
+   "edge": false,
+   "nearestDistance": 0.352,
+   "localAngle": 5.466,
+   "fromAcheLoom": 79.856
+  },
+  {
+   "bodyId": 19830,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    9.496,
+    3.733
+   ],
+   "azimuth": 8.69,
+   "elevation": -52.709,
+   "azimuthB": 20.467,
+   "elevationB": -44.132,
+   "methodsDiffer": 11.576,
+   "edge": false,
+   "nearestDistance": 0.437,
+   "localAngle": 5.68,
+   "fromAcheLoom": 72.847
+  },
+  {
+   "bodyId": 19842,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    16.052,
+    4.465
+   ],
+   "azimuth": -121.869,
+   "elevation": -32.693,
+   "azimuthB": -117.611,
+   "elevationB": -29.249,
+   "methodsDiffer": 5.018,
+   "edge": true,
+   "nearestDistance": 3.94,
+   "localAngle": 5.765,
+   "fromAcheLoom": 81.141
+  },
+  {
+   "bodyId": 19911,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    7.68,
+    16.056
+   ],
+   "azimuth": 93.113,
+   "elevation": -31.129,
+   "azimuthB": 92.279,
+   "elevationB": -25.201,
+   "methodsDiffer": 5.973,
+   "edge": false,
+   "nearestDistance": 0.351,
+   "localAngle": 5.984,
+   "fromAcheLoom": 59.018
+  },
+  {
+   "bodyId": 19954,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    14.404,
+    13.731
+   ],
+   "azimuth": -75.612,
+   "elevation": -21.418,
+   "azimuthB": -61.687,
+   "elevationB": -11.537,
+   "methodsDiffer": 16.592,
+   "edge": false,
+   "nearestDistance": 0.517,
+   "localAngle": 5.274,
+   "fromAcheLoom": 41.03
+  },
+  {
+   "bodyId": 20016,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    26.77,
+    27.57
+   ],
+   "azimuth": -72.405,
+   "elevation": 36.272,
+   "azimuthB": -65.105,
+   "elevationB": 41.204,
+   "methodsDiffer": 7.528,
+   "edge": false,
+   "nearestDistance": 0.373,
+   "localAngle": 5.225,
+   "fromAcheLoom": 32.377
+  },
+  {
+   "bodyId": 20047,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    24.71,
+    23.636
+   ],
+   "azimuth": -78.478,
+   "elevation": 20.935,
+   "azimuthB": -71.567,
+   "elevationB": 27.855,
+   "methodsDiffer": 9.349,
+   "edge": false,
+   "nearestDistance": 0.333,
+   "localAngle": 5.057,
+   "fromAcheLoom": 29.065
+  },
+  {
+   "bodyId": 20103,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    28.622,
+    18.731
+   ],
+   "azimuth": -119.778,
+   "elevation": 14.404,
+   "azimuthB": -113.221,
+   "elevationB": 25.562,
+   "methodsDiffer": 12.74,
+   "edge": false,
+   "nearestDistance": 0.337,
+   "localAngle": 6.115,
+   "fromAcheLoom": 67.908
+  },
+  {
+   "bodyId": 20162,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.811,
+    22.504
+   ],
+   "azimuth": -93.763,
+   "elevation": 22.617,
+   "azimuthB": -87.919,
+   "elevationB": 29.534,
+   "methodsDiffer": 8.68,
+   "edge": false,
+   "nearestDistance": 0.434,
+   "localAngle": 5.099,
+   "fromAcheLoom": 43.298
+  },
+  {
+   "bodyId": 20182,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    20.549,
+    20.711
+   ],
+   "azimuth": -69.049,
+   "elevation": 6.159,
+   "azimuthB": -61.136,
+   "elevationB": 12.246,
+   "methodsDiffer": 9.899,
+   "edge": false,
+   "nearestDistance": 0.396,
+   "localAngle": 4.432,
+   "fromAcheLoom": 19.44
+  },
+  {
+   "bodyId": 20240,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    28.419,
+    19.222
+   ],
+   "azimuth": 13.262,
+   "elevation": 22.059,
+   "azimuthB": 18.818,
+   "elevationB": 24.954,
+   "methodsDiffer": 5.859,
+   "edge": false,
+   "nearestDistance": 0.363,
+   "localAngle": 4.352,
+   "fromAcheLoom": 36.8
+  },
+  {
+   "bodyId": 20269,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    30.378,
+    29.251
+   ],
+   "azimuth": -89.759,
+   "elevation": 49.24,
+   "azimuthB": -85.123,
+   "elevationB": 53.321,
+   "methodsDiffer": 5.004,
+   "edge": false,
+   "nearestDistance": 0.333,
+   "localAngle": 4.987,
+   "fromAcheLoom": 50.416
+  },
+  {
+   "bodyId": 20282,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    7.245,
+    11.739
+   ],
+   "azimuth": -49.125,
+   "elevation": -44.205,
+   "azimuthB": -36.752,
+   "elevationB": -33.223,
+   "methodsDiffer": 14.589,
+   "edge": false,
+   "nearestDistance": 0.438,
+   "localAngle": 5.051,
+   "fromAcheLoom": 55.211
+  },
+  {
+   "bodyId": 20329,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    21.622,
+    17.546
+   ],
+   "azimuth": 34.68,
+   "elevation": 6.457,
+   "azimuthB": 38.946,
+   "elevationB": 8.695,
+   "methodsDiffer": 4.784,
+   "edge": false,
+   "nearestDistance": 0.421,
+   "localAngle": 3.713,
+   "fromAcheLoom": 15.804
+  },
+  {
+   "bodyId": 20334,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    18.501,
+    13.274
+   ],
+   "azimuth": -96.91,
+   "elevation": -14.212,
+   "azimuthB": -81.94,
+   "elevationB": -3.187,
+   "methodsDiffer": 18.433,
+   "edge": false,
+   "nearestDistance": 0.435,
+   "localAngle": 5.391,
+   "fromAcheLoom": 52.899
+  },
+  {
+   "bodyId": 20399,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    22.592,
+    25.807
+   ],
+   "azimuth": -58.436,
+   "elevation": 21.447,
+   "azimuthB": -52.074,
+   "elevationB": 25.936,
+   "methodsDiffer": 7.352,
+   "edge": false,
+   "nearestDistance": 0.354,
+   "localAngle": 4.827,
+   "fromAcheLoom": 13.21
+  },
+  {
+   "bodyId": 20440,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    28.161,
+    27.827
+   ],
+   "azimuth": 48.858,
+   "elevation": 43.236,
+   "azimuthB": 52.99,
+   "elevationB": 45.806,
+   "methodsDiffer": 3.909,
+   "edge": false,
+   "nearestDistance": 0.289,
+   "localAngle": 4.784,
+   "fromAcheLoom": 32.252
+  },
+  {
+   "bodyId": 20471,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    31.216,
+    34.644
+   ],
+   "azimuth": -60.871,
+   "elevation": 66.437,
+   "azimuthB": -55.664,
+   "elevationB": 67.235,
+   "methodsDiffer": 2.198,
+   "edge": false,
+   "nearestDistance": 0.5,
+   "localAngle": 4.861,
+   "fromAcheLoom": 55.925
+  },
+  {
+   "bodyId": 20535,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    29.117,
+    25.858
+   ],
+   "azimuth": -94.734,
+   "elevation": 36.897,
+   "azimuthB": -88.946,
+   "elevationB": 43.104,
+   "methodsDiffer": 7.623,
+   "edge": false,
+   "nearestDistance": 0.225,
+   "localAngle": 5.237,
+   "fromAcheLoom": 47.761
+  },
+  {
+   "bodyId": 20542,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    21.344,
+    22.825
+   ],
+   "azimuth": -65.056,
+   "elevation": 12.062,
+   "azimuthB": -57.821,
+   "elevationB": 16.868,
+   "methodsDiffer": 8.494,
+   "edge": false,
+   "nearestDistance": 0.457,
+   "localAngle": 4.411,
+   "fromAcheLoom": 14.789
+  },
+  {
+   "bodyId": 20572,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    22.55,
+    15.99
+   ],
+   "azimuth": 25.202,
+   "elevation": 5.338,
+   "azimuthB": 30.538,
+   "elevationB": 8.192,
+   "methodsDiffer": 6.018,
+   "edge": false,
+   "nearestDistance": 0.445,
+   "localAngle": 3.762,
+   "fromAcheLoom": 25.177
+  },
+  {
+   "bodyId": 20584,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    17.283,
+    8.406
+   ],
+   "azimuth": -122.081,
+   "elevation": -29.427,
+   "azimuthB": -98.887,
+   "elevationB": -16.546,
+   "methodsDiffer": 24.858,
+   "edge": false,
+   "nearestDistance": 0.664,
+   "localAngle": 5.765,
+   "fromAcheLoom": 80.253
+  },
+  {
+   "bodyId": 20588,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    7.609,
+    16.886
+   ],
+   "azimuth": -30.942,
+   "elevation": -26.255,
+   "azimuthB": -22.064,
+   "elevationB": -19.229,
+   "methodsDiffer": 10.783,
+   "edge": false,
+   "nearestDistance": 0.348,
+   "localAngle": 4.753,
+   "fromAcheLoom": 41.609
+  },
+  {
+   "bodyId": 20673,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    19.707,
+    26.573
+   ],
+   "azimuth": -43.065,
+   "elevation": 17.633,
+   "azimuthB": -37.418,
+   "elevationB": 19.891,
+   "methodsDiffer": 5.804,
+   "edge": false,
+   "nearestDistance": 0.378,
+   "localAngle": 4.216,
+   "fromAcheLoom": 9.438
+  },
+  {
+   "bodyId": 20694,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    21.231,
+    11.364
+   ],
+   "azimuth": -122.842,
+   "elevation": -16.253,
+   "azimuthB": -101.613,
+   "elevationB": -1.516,
+   "methodsDiffer": 25.58,
+   "edge": false,
+   "nearestDistance": 0.319,
+   "localAngle": 6.041,
+   "fromAcheLoom": 77.02
+  },
+  {
+   "bodyId": 20749,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    21.519,
+    9.175
+   ],
+   "azimuth": -130.674,
+   "elevation": -19.884,
+   "azimuthB": -115.812,
+   "elevationB": -7.085,
+   "methodsDiffer": 19.277,
+   "edge": true,
+   "nearestDistance": 1.174,
+   "localAngle": 5.561,
+   "fromAcheLoom": 85.142
+  },
+  {
+   "bodyId": 20799,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    21.687,
+    21.762
+   ],
+   "azimuth": 51.652,
+   "elevation": 13.379,
+   "azimuthB": 53.872,
+   "elevationB": 16.605,
+   "methodsDiffer": 3.873,
+   "edge": false,
+   "nearestDistance": 0.283,
+   "localAngle": 4.385,
+   "fromAcheLoom": 2.875
+  },
+  {
+   "bodyId": 20808,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    14.425,
+    22.331
+   ],
+   "azimuth": -39.651,
+   "elevation": 1.216,
+   "azimuthB": -32.179,
+   "elevationB": 4.332,
+   "methodsDiffer": 8.087,
+   "edge": false,
+   "nearestDistance": 0.387,
+   "localAngle": 4.018,
+   "fromAcheLoom": 14.189
+  },
+  {
+   "bodyId": 20859,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    24.169,
+    12.352
+   ],
+   "azimuth": 5.458,
+   "elevation": 3.043,
+   "azimuthB": 10.19,
+   "elevationB": 5.133,
+   "methodsDiffer": 5.162,
+   "edge": false,
+   "nearestDistance": 0.305,
+   "localAngle": 4.1,
+   "fromAcheLoom": 44.864
+  },
+  {
+   "bodyId": 20917,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    10.281,
+    10.816
+   ],
+   "azimuth": -72.283,
+   "elevation": -39.92,
+   "azimuthB": -54.824,
+   "elevationB": -27.512,
+   "methodsDiffer": 19.037,
+   "edge": false,
+   "nearestDistance": 0.406,
+   "localAngle": 5.568,
+   "fromAcheLoom": 54.957
+  },
+  {
+   "bodyId": 20967,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    19.606,
+    11.155
+   ],
+   "azimuth": 18.222,
+   "elevation": -7.352,
+   "azimuthB": 22.041,
+   "elevationB": -3.266,
+   "methodsDiffer": 5.581,
+   "edge": false,
+   "nearestDistance": 0.49,
+   "localAngle": 4.278,
+   "fromAcheLoom": 36.563
+  },
+  {
+   "bodyId": 20976,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    22.386,
+    19.281
+   ],
+   "azimuth": 38.454,
+   "elevation": 10.751,
+   "azimuthB": 41.706,
+   "elevationB": 13.395,
+   "methodsDiffer": 4.135,
+   "edge": false,
+   "nearestDistance": 0.346,
+   "localAngle": 3.896,
+   "fromAcheLoom": 11.341
+  },
+  {
+   "bodyId": 21045,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.729,
+    26.63
+   ],
+   "azimuth": -76.99,
+   "elevation": 33.453,
+   "azimuthB": -69.029,
+   "elevationB": 38.574,
+   "methodsDiffer": 8.222,
+   "edge": false,
+   "nearestDistance": 0.332,
+   "localAngle": 5.138,
+   "fromAcheLoom": 33.385
+  },
+  {
+   "bodyId": 21151,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    30.455,
+    25.667
+   ],
+   "azimuth": -104.53,
+   "elevation": 38.946,
+   "azimuthB": -99.855,
+   "elevationB": 44.991,
+   "methodsDiffer": 6.971,
+   "edge": false,
+   "nearestDistance": 0.476,
+   "localAngle": 5.458,
+   "fromAcheLoom": 55.739
+  },
+  {
+   "bodyId": 21165,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    25.092,
+    28.962
+   ],
+   "azimuth": -56.348,
+   "elevation": 36.023,
+   "azimuthB": -50.683,
+   "elevationB": 38.594,
+   "methodsDiffer": 5.186,
+   "edge": false,
+   "nearestDistance": 0.116,
+   "localAngle": 4.632,
+   "fromAcheLoom": 25.674
+  },
+  {
+   "bodyId": 21225,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    18.103,
+    13.64
+   ],
+   "azimuth": -93.32,
+   "elevation": -13.717,
+   "azimuthB": -77.811,
+   "elevationB": -3.015,
+   "methodsDiffer": 18.687,
+   "edge": false,
+   "nearestDistance": 0.421,
+   "localAngle": 5.101,
+   "fromAcheLoom": 49.567
+  },
+  {
+   "bodyId": 21287,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    27.647,
+    31.879
+   ],
+   "azimuth": -54.64,
+   "elevation": 49.462,
+   "azimuthB": -48.621,
+   "elevationB": 50.976,
+   "methodsDiffer": 4.136,
+   "edge": false,
+   "nearestDistance": 0.311,
+   "localAngle": 4.522,
+   "fromAcheLoom": 38.654
+  },
+  {
+   "bodyId": 21299,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    9.434,
+    10.042
+   ],
+   "azimuth": 50.257,
+   "elevation": -39.362,
+   "azimuthB": 54.316,
+   "elevationB": -32.493,
+   "methodsDiffer": 7.613,
+   "edge": false,
+   "nearestDistance": 0.415,
+   "localAngle": 5.148,
+   "fromAcheLoom": 50.363
+  },
+  {
+   "bodyId": 21313,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    16.467,
+    17.207
+   ],
+   "azimuth": -67.899,
+   "elevation": -6.856,
+   "azimuthB": -56.879,
+   "elevationB": -0.594,
+   "methodsDiffer": 12.65,
+   "edge": false,
+   "nearestDistance": 0.405,
+   "localAngle": 4.891,
+   "fromAcheLoom": 25.223
+  },
+  {
+   "bodyId": 21318,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    14.711,
+    6.96
+   ],
+   "azimuth": -116.765,
+   "elevation": -40.197,
+   "azimuthB": -95.551,
+   "elevationB": -26.212,
+   "methodsDiffer": 22.494,
+   "edge": false,
+   "nearestDistance": 0.93,
+   "localAngle": 6.086,
+   "fromAcheLoom": 80.059
+  },
+  {
+   "bodyId": 21336,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    14.828,
+    18.999
+   ],
+   "azimuth": -53.509,
+   "elevation": -6.252,
+   "azimuthB": -44.091,
+   "elevationB": -0.476,
+   "methodsDiffer": 11.031,
+   "edge": false,
+   "nearestDistance": 0.172,
+   "localAngle": 4.318,
+   "fromAcheLoom": 17.602
+  },
+  {
+   "bodyId": 21361,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    24.463,
+    13.411
+   ],
+   "azimuth": 7.44,
+   "elevation": 4.752,
+   "azimuthB": 13.153,
+   "elevationB": 6.834,
+   "methodsDiffer": 6.053,
+   "edge": false,
+   "nearestDistance": 0.439,
+   "localAngle": 3.682,
+   "fromAcheLoom": 42.578
+  },
+  {
+   "bodyId": 21562,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    23.655,
+    25.17
+   ],
+   "azimuth": -65.825,
+   "elevation": 23.113,
+   "azimuthB": -59.521,
+   "elevationB": 27.295,
+   "methodsDiffer": 7.07,
+   "edge": false,
+   "nearestDistance": 0.455,
+   "localAngle": 4.817,
+   "fromAcheLoom": 19.349
+  },
+  {
+   "bodyId": 21703,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    21.496,
+    14.256
+   ],
+   "azimuth": -105.351,
+   "elevation": -6.128,
+   "azimuthB": -90.662,
+   "elevationB": 3.234,
+   "methodsDiffer": 17.401,
+   "edge": false,
+   "nearestDistance": 0.43,
+   "localAngle": 5.619,
+   "fromAcheLoom": 57.687
+  },
+  {
+   "bodyId": 21721,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    30.195,
+    30.331
+   ],
+   "azimuth": 50.747,
+   "elevation": 54.884,
+   "azimuthB": 54.545,
+   "elevationB": 55.876,
+   "methodsDiffer": 2.374,
+   "edge": false,
+   "nearestDistance": 0.288,
+   "localAngle": 4.566,
+   "fromAcheLoom": 43.887
+  },
+  {
+   "bodyId": 21769,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    14.498,
+    10.439
+   ],
+   "azimuth": -97.726,
+   "elevation": -31.662,
+   "azimuthB": -76.038,
+   "elevationB": -17.815,
+   "methodsDiffer": 23.996,
+   "edge": false,
+   "nearestDistance": 0.471,
+   "localAngle": 5.947,
+   "fromAcheLoom": 62.491
+  },
+  {
+   "bodyId": 21804,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    4.288,
+    8.537
+   ],
+   "azimuth": -41.849,
+   "elevation": -63.521,
+   "azimuthB": -29.185,
+   "elevationB": -47.645,
+   "methodsDiffer": 17.341,
+   "edge": false,
+   "nearestDistance": 0.465,
+   "localAngle": 5.303,
+   "fromAcheLoom": 74.784
+  },
+  {
+   "bodyId": 21808,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    33.424,
+    29.346
+   ],
+   "azimuth": -116.05,
+   "elevation": 53.337,
+   "azimuthB": -114.158,
+   "elevationB": 58.907,
+   "methodsDiffer": 5.668,
+   "edge": false,
+   "nearestDistance": 0.391,
+   "localAngle": 4.936,
+   "fromAcheLoom": 66.984
+  },
+  {
+   "bodyId": 21862,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.292,
+    28.806
+   ],
+   "azimuth": -63.246,
+   "elevation": 38.634,
+   "azimuthB": -57.252,
+   "elevationB": 42.848,
+   "methodsDiffer": 6.193,
+   "edge": false,
+   "nearestDistance": 0.424,
+   "localAngle": 4.856,
+   "fromAcheLoom": 30.057
+  },
+  {
+   "bodyId": 21899,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    18.071,
+    10.692
+   ],
+   "azimuth": -112.92,
+   "elevation": -23.726,
+   "azimuthB": -91.235,
+   "elevationB": -10.159,
+   "methodsDiffer": 24.726,
+   "edge": false,
+   "nearestDistance": 0.349,
+   "localAngle": 6.24,
+   "fromAcheLoom": 70.59
+  },
+  {
+   "bodyId": 22034,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    18.911,
+    29.64
+   ],
+   "azimuth": -27.93,
+   "elevation": 22.217,
+   "azimuthB": -23.789,
+   "elevationB": 23.004,
+   "methodsDiffer": 3.903,
+   "edge": false,
+   "nearestDistance": 0.325,
+   "localAngle": 4.135,
+   "fromAcheLoom": 23.892
+  },
+  {
+   "bodyId": 22194,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    11.242,
+    20.393
+   ],
+   "azimuth": -34.573,
+   "elevation": -9.012,
+   "azimuthB": -25.671,
+   "elevationB": -5.529,
+   "methodsDiffer": 9.492,
+   "edge": false,
+   "nearestDistance": 0.343,
+   "localAngle": 4.236,
+   "fromAcheLoom": 25.218
+  },
+  {
+   "bodyId": 22218,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    15.509,
+    16.019
+   ],
+   "azimuth": -68.729,
+   "elevation": -11.371,
+   "azimuthB": -57.291,
+   "elevationB": -4.386,
+   "methodsDiffer": 13.303,
+   "edge": false,
+   "nearestDistance": 0.5,
+   "localAngle": 5.068,
+   "fromAcheLoom": 29.099
+  },
+  {
+   "bodyId": 22253,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    24.098,
+    23.507
+   ],
+   "azimuth": 47.456,
+   "elevation": 23.249,
+   "azimuthB": 51.91,
+   "elevationB": 25.712,
+   "methodsDiffer": 4.742,
+   "edge": false,
+   "nearestDistance": 0.466,
+   "localAngle": 4.639,
+   "fromAcheLoom": 12.487
+  },
+  {
+   "bodyId": 22261,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    17.257,
+    18.81
+   ],
+   "azimuth": -64.106,
+   "elevation": -1.846,
+   "azimuthB": -54.553,
+   "elevationB": 3.636,
+   "methodsDiffer": 11.01,
+   "edge": false,
+   "nearestDistance": 0.389,
+   "localAngle": 4.427,
+   "fromAcheLoom": 19.023
+  },
+  {
+   "bodyId": 22328,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    16.196,
+    25.429
+   ],
+   "azimuth": -34.774,
+   "elevation": 9.16,
+   "azimuthB": -28.845,
+   "elevationB": 10.549,
+   "methodsDiffer": 6.004,
+   "edge": false,
+   "nearestDistance": 0.372,
+   "localAngle": 3.713,
+   "fromAcheLoom": 15.101
+  },
+  {
+   "bodyId": 22557,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    30.241,
+    25.808
+   ],
+   "azimuth": 28.689,
+   "elevation": 41.526,
+   "azimuthB": 32.514,
+   "elevationB": 44.304,
+   "methodsDiffer": 3.944,
+   "edge": false,
+   "nearestDistance": 0.376,
+   "localAngle": 4.372,
+   "fromAcheLoom": 35.792
+  },
+  {
+   "bodyId": 22677,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    11.398,
+    5.695
+   ],
+   "azimuth": -111.588,
+   "elevation": -47.955,
+   "azimuthB": -85.161,
+   "elevationB": -37.571,
+   "methodsDiffer": 21.851,
+   "edge": true,
+   "nearestDistance": 1.131,
+   "localAngle": 5.416,
+   "fromAcheLoom": 80.148
+  },
+  {
+   "bodyId": 22772,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    28.256,
+    24.055
+   ],
+   "azimuth": 32.772,
+   "elevation": 33.955,
+   "azimuthB": 36.715,
+   "elevationB": 36.444,
+   "methodsDiffer": 4.071,
+   "edge": false,
+   "nearestDistance": 0.233,
+   "localAngle": 4.41,
+   "fromAcheLoom": 27.836
+  },
+  {
+   "bodyId": 22847,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    30.559,
+    35.394
+   ],
+   "azimuth": -48.883,
+   "elevation": 65.756,
+   "azimuthB": -44.709,
+   "elevationB": 65.684,
+   "methodsDiffer": 1.718,
+   "edge": false,
+   "nearestDistance": 0.497,
+   "localAngle": 4.342,
+   "fromAcheLoom": 54.761
+  },
+  {
+   "bodyId": 22922,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    24.908,
+    22.126
+   ],
+   "azimuth": 39.318,
+   "elevation": 21.604,
+   "azimuthB": 42.229,
+   "elevationB": 24.77,
+   "methodsDiffer": 4.145,
+   "edge": false,
+   "nearestDistance": 0.19,
+   "localAngle": 3.908,
+   "fromAcheLoom": 14.736
+  },
+  {
+   "bodyId": 22966,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    10.856,
+    27.787
+   ],
+   "azimuth": -4.969,
+   "elevation": 4.154,
+   "azimuthB": -0.269,
+   "elevationB": 2.604,
+   "methodsDiffer": 4.941,
+   "edge": false,
+   "nearestDistance": 0.188,
+   "localAngle": 3.663,
+   "fromAcheLoom": 45.111
+  },
+  {
+   "bodyId": 22975,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    9.609,
+    23.499
+   ],
+   "azimuth": -17.016,
+   "elevation": -5.027,
+   "azimuthB": -9.279,
+   "elevationB": -4.412,
+   "methodsDiffer": 7.735,
+   "edge": false,
+   "nearestDistance": 0.456,
+   "localAngle": 4.107,
+   "fromAcheLoom": 36.532
+  },
+  {
+   "bodyId": 23098,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    19.851,
+    17.173
+   ],
+   "azimuth": -82.129,
+   "elevation": -1.144,
+   "azimuthB": -71.106,
+   "elevationB": 5.138,
+   "methodsDiffer": 12.677,
+   "edge": false,
+   "nearestDistance": 0.279,
+   "localAngle": 4.644,
+   "fromAcheLoom": 34.176
+  },
+  {
+   "bodyId": 23202,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    19.752,
+    16.874
+   ],
+   "azimuth": 39.396,
+   "elevation": 2.434,
+   "azimuthB": 43.033,
+   "elevationB": 5.337,
+   "methodsDiffer": 4.647,
+   "edge": false,
+   "nearestDistance": 0.215,
+   "localAngle": 3.555,
+   "fromAcheLoom": 13.567
+  },
+  {
+   "bodyId": 23226,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    22.494,
+    26.676
+   ],
+   "azimuth": 70.107,
+   "elevation": 25.894,
+   "azimuthB": 72.908,
+   "elevationB": 28.347,
+   "methodsDiffer": 3.497,
+   "edge": false,
+   "nearestDistance": 0.444,
+   "localAngle": 4.928,
+   "fromAcheLoom": 24.136
+  },
+  {
+   "bodyId": 23247,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    15.674,
+    13.369
+   ],
+   "azimuth": 41.208,
+   "elevation": -13.463,
+   "azimuthB": 44.672,
+   "elevationB": -9.124,
+   "methodsDiffer": 5.511,
+   "edge": false,
+   "nearestDistance": 0.547,
+   "localAngle": 4.518,
+   "fromAcheLoom": 25.972
+  },
+  {
+   "bodyId": 23349,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    23.43,
+    19.993
+   ],
+   "azimuth": 37.11,
+   "elevation": 13.691,
+   "azimuthB": 40.693,
+   "elevationB": 17.257,
+   "methodsDiffer": 4.964,
+   "edge": false,
+   "nearestDistance": 0.434,
+   "localAngle": 4.08,
+   "fromAcheLoom": 12.874
+  },
+  {
+   "bodyId": 23392,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    19.154,
+    19.695
+   ],
+   "azimuth": -68.014,
+   "elevation": 3.048,
+   "azimuthB": -58.689,
+   "elevationB": 8.016,
+   "methodsDiffer": 10.525,
+   "edge": false,
+   "nearestDistance": 0.405,
+   "localAngle": 4.061,
+   "fromAcheLoom": 19.552
+  },
+  {
+   "bodyId": 23497,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    32.239,
+    25.842
+   ],
+   "azimuth": -118.928,
+   "elevation": 41.556,
+   "azimuthB": -115.398,
+   "elevationB": 48.738,
+   "methodsDiffer": 7.599,
+   "edge": false,
+   "nearestDistance": 0.346,
+   "localAngle": 5.281,
+   "fromAcheLoom": 67.003
+  },
+  {
+   "bodyId": 23550,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    18.336,
+    24.308
+   ],
+   "azimuth": 74.483,
+   "elevation": 11.061,
+   "azimuthB": 78.15,
+   "elevationB": 13.63,
+   "methodsDiffer": 4.408,
+   "edge": false,
+   "nearestDistance": 0.323,
+   "localAngle": 4.592,
+   "fromAcheLoom": 24.024
+  },
+  {
+   "bodyId": 23590,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    32.833,
+    32.106
+   ],
+   "azimuth": -95.914,
+   "elevation": 62.445,
+   "azimuthB": -93.745,
+   "elevationB": 66.304,
+   "methodsDiffer": 3.971,
+   "edge": false,
+   "nearestDistance": 0.238,
+   "localAngle": 5.192,
+   "fromAcheLoom": 60.981
+  },
+  {
+   "bodyId": 23665,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    14.361,
+    20.851
+   ],
+   "azimuth": 77.323,
+   "elevation": -2.786,
+   "azimuthB": 78.723,
+   "elevationB": 1.287,
+   "methodsDiffer": 4.307,
+   "edge": false,
+   "nearestDistance": 0.454,
+   "localAngle": 4.661,
+   "fromAcheLoom": 30.48
+  },
+  {
+   "bodyId": 23792,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    21.905,
+    30.115
+   ],
+   "azimuth": -36.723,
+   "elevation": 30.355,
+   "azimuthB": -32.793,
+   "elevationB": 30.919,
+   "methodsDiffer": 3.428,
+   "edge": false,
+   "nearestDistance": 0.182,
+   "localAngle": 4.358,
+   "fromAcheLoom": 22.95
+  },
+  {
+   "bodyId": 23878,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    22.115,
+    26.74
+   ],
+   "azimuth": -52.781,
+   "elevation": 23.32,
+   "azimuthB": -45.576,
+   "elevationB": 26.617,
+   "methodsDiffer": 7.314,
+   "edge": false,
+   "nearestDistance": 0.333,
+   "localAngle": 4.968,
+   "fromAcheLoom": 12.602
+  },
+  {
+   "bodyId": 23919,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    26.77,
+    36.172
+   ],
+   "azimuth": 121.623,
+   "elevation": 55.387,
+   "azimuthB": 123.461,
+   "elevationB": 55.456,
+   "methodsDiffer": 1.045,
+   "edge": false,
+   "nearestDistance": 0.349,
+   "localAngle": 5.208,
+   "fromAcheLoom": 70.56
+  },
+  {
+   "bodyId": 23929,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    6.611,
+    20.843
+   ],
+   "azimuth": -12.786,
+   "elevation": -17.404,
+   "azimuthB": -3.871,
+   "elevationB": -15.325,
+   "methodsDiffer": 8.802,
+   "edge": false,
+   "nearestDistance": 0.339,
+   "localAngle": 4.501,
+   "fromAcheLoom": 46.458
+  },
+  {
+   "bodyId": 24118,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    20.693,
+    23.724
+   ],
+   "azimuth": -57.942,
+   "elevation": 13.112,
+   "azimuthB": -51.821,
+   "elevationB": 17.067,
+   "methodsDiffer": 7.11,
+   "edge": false,
+   "nearestDistance": 0.293,
+   "localAngle": 4.309,
+   "fromAcheLoom": 8.048
+  },
+  {
+   "bodyId": 24187,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    28.406,
+    36.16
+   ],
+   "azimuth": -29.522,
+   "elevation": 61.275,
+   "azimuthB": -27.451,
+   "elevationB": 60.087,
+   "methodsDiffer": 1.562,
+   "edge": false,
+   "nearestDistance": 0.354,
+   "localAngle": 4.56,
+   "fromAcheLoom": 52.462
+  },
+  {
+   "bodyId": 24268,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    24.649,
+    35.717
+   ],
+   "azimuth": -16.317,
+   "elevation": 46.93,
+   "azimuthB": -15.851,
+   "elevationB": 45.812,
+   "methodsDiffer": 1.163,
+   "edge": false,
+   "nearestDistance": 0.322,
+   "localAngle": 4.703,
+   "fromAcheLoom": 45.797
+  },
+  {
+   "bodyId": 24308,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    10.858,
+    14.11
+   ],
+   "azimuth": 64.683,
+   "elevation": -25.613,
+   "azimuthB": 66.596,
+   "elevationB": -19.662,
+   "methodsDiffer": 6.207,
+   "edge": false,
+   "nearestDistance": 0.219,
+   "localAngle": 5.11,
+   "fromAcheLoom": 39.305
+  },
+  {
+   "bodyId": 24338,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    12.646,
+    24.331
+   ],
+   "azimuth": -24.786,
+   "elevation": 2.205,
+   "azimuthB": -18.407,
+   "elevationB": 3.393,
+   "methodsDiffer": 6.481,
+   "edge": false,
+   "nearestDistance": 0.56,
+   "localAngle": 3.95,
+   "fromAcheLoom": 26.519
+  },
+  {
+   "bodyId": 24401,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    23.0,
+    21.503
+   ],
+   "azimuth": -77.244,
+   "elevation": 11.9,
+   "azimuthB": -70.358,
+   "elevationB": 18.527,
+   "methodsDiffer": 9.381,
+   "edge": false,
+   "nearestDistance": 0.497,
+   "localAngle": 4.648,
+   "fromAcheLoom": 26.706
+  },
+  {
+   "bodyId": 24523,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.474,
+    10.963
+   ],
+   "azimuth": 27.811,
+   "elevation": -16.315,
+   "azimuthB": 33.192,
+   "elevationB": -10.583,
+   "methodsDiffer": 7.76,
+   "edge": false,
+   "nearestDistance": 0.494,
+   "localAngle": 4.431,
+   "fromAcheLoom": 35.043
+  },
+  {
+   "bodyId": 24568,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    20.632,
+    19.409
+   ],
+   "azimuth": 45.296,
+   "elevation": 7.222,
+   "azimuthB": 48.669,
+   "elevationB": 10.58,
+   "methodsDiffer": 4.731,
+   "edge": false,
+   "nearestDistance": 0.517,
+   "localAngle": 4.02,
+   "fromAcheLoom": 5.987
+  },
+  {
+   "bodyId": 24605,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    13.908,
+    8.644
+   ],
+   "azimuth": 26.049,
+   "elevation": -28.096,
+   "azimuthB": 32.036,
+   "elevationB": -21.436,
+   "methodsDiffer": 8.594,
+   "edge": false,
+   "nearestDistance": 0.32,
+   "localAngle": 4.931,
+   "fromAcheLoom": 45.451
+  },
+  {
+   "bodyId": 24800,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    21.378,
+    18.296
+   ],
+   "azimuth": -84.353,
+   "elevation": 3.144,
+   "azimuthB": -73.643,
+   "elevationB": 9.57,
+   "methodsDiffer": 12.428,
+   "edge": false,
+   "nearestDistance": 0.344,
+   "localAngle": 4.193,
+   "fromAcheLoom": 34.95
+  },
+  {
+   "bodyId": 24840,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    17.137,
+    20.097
+   ],
+   "azimuth": 60.995,
+   "elevation": 2.529,
+   "azimuthB": 63.952,
+   "elevationB": 4.85,
+   "methodsDiffer": 3.755,
+   "edge": false,
+   "nearestDistance": 0.122,
+   "localAngle": 4.027,
+   "fromAcheLoom": 13.81
+  },
+  {
+   "bodyId": 25027,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    15.27,
+    25.337
+   ],
+   "azimuth": 93.876,
+   "elevation": 5.723,
+   "azimuthB": 95.299,
+   "elevationB": 8.103,
+   "methodsDiffer": 2.767,
+   "edge": false,
+   "nearestDistance": 0.309,
+   "localAngle": 4.324,
+   "fromAcheLoom": 43.689
+  },
+  {
+   "bodyId": 25136,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    10.062,
+    25.854
+   ],
+   "azimuth": 124.667,
+   "elevation": -7.028,
+   "azimuthB": 122.867,
+   "elevationB": -2.264,
+   "methodsDiffer": 5.091,
+   "edge": false,
+   "nearestDistance": 0.185,
+   "localAngle": 6.731,
+   "fromAcheLoom": 76.451
+  },
+  {
+   "bodyId": 25209,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    16.951,
+    28.124
+   ],
+   "azimuth": 101.027,
+   "elevation": 14.459,
+   "azimuthB": 102.158,
+   "elevationB": 17.203,
+   "methodsDiffer": 2.953,
+   "edge": false,
+   "nearestDistance": 0.154,
+   "localAngle": 5.005,
+   "fromAcheLoom": 49.798
+  },
+  {
+   "bodyId": 25253,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    18.853,
+    25.561
+   ],
+   "azimuth": -43.793,
+   "elevation": 13.405,
+   "azimuthB": -37.97,
+   "elevationB": 16.136,
+   "methodsDiffer": 6.257,
+   "edge": false,
+   "nearestDistance": 0.387,
+   "localAngle": 4.27,
+   "fromAcheLoom": 6.525
+  },
+  {
+   "bodyId": 25267,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    7.309,
+    9.758
+   ],
+   "azimuth": -60.292,
+   "elevation": -51.702,
+   "azimuthB": -43.598,
+   "elevationB": -38.024,
+   "methodsDiffer": 17.999,
+   "edge": false,
+   "nearestDistance": 0.478,
+   "localAngle": 5.744,
+   "fromAcheLoom": 63.332
+  },
+  {
+   "bodyId": 25286,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    4.015,
+    10.125
+   ],
+   "azimuth": 88.672,
+   "elevation": -58.708,
+   "azimuthB": 87.416,
+   "elevationB": -50.199,
+   "methodsDiffer": 8.54,
+   "edge": false,
+   "nearestDistance": 0.118,
+   "localAngle": 5.763,
+   "fromAcheLoom": 76.408
+  },
+  {
+   "bodyId": 25316,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    3.993,
+    8.611
+   ],
+   "azimuth": -40.516,
+   "elevation": -63.299,
+   "azimuthB": -26.63,
+   "elevationB": -48.168,
+   "methodsDiffer": 16.947,
+   "edge": false,
+   "nearestDistance": 0.386,
+   "localAngle": 5.266,
+   "fromAcheLoom": 74.657
+  },
+  {
+   "bodyId": 25497,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    20.21,
+    15.3
+   ],
+   "azimuth": -93.211,
+   "elevation": -5.127,
+   "azimuthB": -80.134,
+   "elevationB": 2.593,
+   "methodsDiffer": 15.174,
+   "edge": false,
+   "nearestDistance": 0.267,
+   "localAngle": 5.108,
+   "fromAcheLoom": 45.93
+  },
+  {
+   "bodyId": 25511,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    16.874,
+    21.131
+   ],
+   "azimuth": -52.266,
+   "elevation": 2.586,
+   "azimuthB": -44.549,
+   "elevationB": 5.703,
+   "methodsDiffer": 8.302,
+   "edge": false,
+   "nearestDistance": 0.223,
+   "localAngle": 3.89,
+   "fromAcheLoom": 8.709
+  },
+  {
+   "bodyId": 25524,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    23.952,
+    18.282
+   ],
+   "azimuth": 29.672,
+   "elevation": 11.922,
+   "azimuthB": 32.904,
+   "elevationB": 15.598,
+   "methodsDiffer": 4.834,
+   "edge": false,
+   "nearestDistance": 0.309,
+   "localAngle": 4.294,
+   "fromAcheLoom": 19.939
+  },
+  {
+   "bodyId": 25572,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    30.655,
+    32.7
+   ],
+   "azimuth": 65.584,
+   "elevation": 61.919,
+   "azimuthB": 69.962,
+   "elevationB": 63.238,
+   "methodsDiffer": 2.409,
+   "edge": false,
+   "nearestDistance": 0.325,
+   "localAngle": 4.983,
+   "fromAcheLoom": 52.162
+  },
+  {
+   "bodyId": 25575,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    19.058,
+    14.627
+   ],
+   "azimuth": 33.52,
+   "elevation": -2.299,
+   "azimuthB": 37.53,
+   "elevationB": 1.484,
+   "methodsDiffer": 5.513,
+   "edge": false,
+   "nearestDistance": 0.405,
+   "localAngle": 4.217,
+   "fromAcheLoom": 21.11
+  },
+  {
+   "bodyId": 25584,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    12.348,
+    15.579
+   ],
+   "azimuth": -57.151,
+   "elevation": -19.819,
+   "azimuthB": -47.631,
+   "elevationB": -12.197,
+   "methodsDiffer": 11.902,
+   "edge": false,
+   "nearestDistance": 0.505,
+   "localAngle": 5.045,
+   "fromAcheLoom": 31.613
+  },
+  {
+   "bodyId": 25636,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    12.494,
+    15.098
+   ],
+   "azimuth": -59.972,
+   "elevation": -20.423,
+   "azimuthB": -49.359,
+   "elevationB": -13.629,
+   "methodsDiffer": 12.205,
+   "edge": false,
+   "nearestDistance": 0.453,
+   "localAngle": 5.045,
+   "fromAcheLoom": 32.918
+  },
+  {
+   "bodyId": 25854,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    25.185,
+    26.605
+   ],
+   "azimuth": 57.195,
+   "elevation": 33.426,
+   "azimuthB": 61.435,
+   "elevationB": 35.596,
+   "methodsDiffer": 4.112,
+   "edge": false,
+   "nearestDistance": 0.513,
+   "localAngle": 4.856,
+   "fromAcheLoom": 23.375
+  },
+  {
+   "bodyId": 26112,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    26.423,
+    33.88
+   ],
+   "azimuth": -36.446,
+   "elevation": 50.255,
+   "azimuthB": -32.279,
+   "elevationB": 50.681,
+   "methodsDiffer": 2.686,
+   "edge": false,
+   "nearestDistance": 0.494,
+   "localAngle": 4.547,
+   "fromAcheLoom": 40.812
+  },
+  {
+   "bodyId": 26147,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    19.365,
+    22.681
+   ],
+   "azimuth": -56.537,
+   "elevation": 8.603,
+   "azimuthB": -49.733,
+   "elevationB": 12.709,
+   "methodsDiffer": 7.846,
+   "edge": false,
+   "nearestDistance": 0.55,
+   "localAngle": 4.149,
+   "fromAcheLoom": 6.873
+  },
+  {
+   "bodyId": 26393,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    25.696,
+    33.227
+   ],
+   "azimuth": -36.13,
+   "elevation": 47.314,
+   "azimuthB": -32.755,
+   "elevationB": 47.001,
+   "methodsDiffer": 2.316,
+   "edge": false,
+   "nearestDistance": 0.461,
+   "localAngle": 4.54,
+   "fromAcheLoom": 38.151
+  },
+  {
+   "bodyId": 26416,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    7.989,
+    12.575
+   ],
+   "azimuth": 72.9,
+   "elevation": -39.423,
+   "azimuthB": 73.811,
+   "elevationB": -30.605,
+   "methodsDiffer": 8.849,
+   "edge": false,
+   "nearestDistance": 0.42,
+   "localAngle": 5.502,
+   "fromAcheLoom": 54.736
+  },
+  {
+   "bodyId": 26528,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    23.741,
+    33.2
+   ],
+   "azimuth": 107.272,
+   "elevation": 43.581,
+   "azimuthB": 109.418,
+   "elevationB": 44.19,
+   "methodsDiffer": 1.662,
+   "edge": false,
+   "nearestDistance": 0.399,
+   "localAngle": 5.208,
+   "fromAcheLoom": 58.936
+  },
+  {
+   "bodyId": 26730,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    10.794,
+    9.677
+   ],
+   "azimuth": -83.263,
+   "elevation": -43.298,
+   "azimuthB": -61.862,
+   "elevationB": -28.531,
+   "methodsDiffer": 22.649,
+   "edge": false,
+   "nearestDistance": 0.283,
+   "localAngle": 5.878,
+   "fromAcheLoom": 62.192
+  },
+  {
+   "bodyId": 26915,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    16.933,
+    23.479
+   ],
+   "azimuth": -43.818,
+   "elevation": 5.977,
+   "azimuthB": -37.664,
+   "elevationB": 9.268,
+   "methodsDiffer": 6.93,
+   "edge": false,
+   "nearestDistance": 0.491,
+   "localAngle": 3.676,
+   "fromAcheLoom": 7.911
+  },
+  {
+   "bodyId": 27023,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.84,
+    17.698
+   ],
+   "azimuth": 70.745,
+   "elevation": -12.655,
+   "azimuthB": 73.414,
+   "elevationB": -7.078,
+   "methodsDiffer": 6.165,
+   "edge": false,
+   "nearestDistance": 0.262,
+   "localAngle": 5.045,
+   "fromAcheLoom": 31.363
+  },
+  {
+   "bodyId": 27355,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    22.017,
+    35.401
+   ],
+   "azimuth": 131.668,
+   "elevation": 39.906,
+   "azimuthB": 132.971,
+   "elevationB": 40.235,
+   "methodsDiffer": 1.05,
+   "edge": false,
+   "nearestDistance": 0.393,
+   "localAngle": 5.517,
+   "fromAcheLoom": 76.613
+  },
+  {
+   "bodyId": 27399,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    19.435,
+    22.306
+   ],
+   "azimuth": 61.03,
+   "elevation": 9.938,
+   "azimuthB": 65.019,
+   "elevationB": 12.152,
+   "methodsDiffer": 4.498,
+   "edge": false,
+   "nearestDistance": 0.387,
+   "localAngle": 4.239,
+   "fromAcheLoom": 10.897
+  },
+  {
+   "bodyId": 27471,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    12.533,
+    12.376
+   ],
+   "azimuth": -74.151,
+   "elevation": -29.597,
+   "azimuthB": -59.272,
+   "elevationB": -18.715,
+   "methodsDiffer": 17.369,
+   "edge": false,
+   "nearestDistance": 0.474,
+   "localAngle": 5.287,
+   "fromAcheLoom": 46.797
+  },
+  {
+   "bodyId": 27566,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    10.1,
+    15.556
+   ],
+   "azimuth": -47.524,
+   "elevation": -24.344,
+   "azimuthB": -37.525,
+   "elevationB": -16.572,
+   "methodsDiffer": 12.163,
+   "edge": false,
+   "nearestDistance": 0.502,
+   "localAngle": 4.876,
+   "fromAcheLoom": 35.426
+  },
+  {
+   "bodyId": 27624,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    4.837,
+    16.43
+   ],
+   "azimuth": 115.045,
+   "elevation": -37.985,
+   "azimuthB": 113.085,
+   "elevationB": -32.556,
+   "methodsDiffer": 5.659,
+   "edge": false,
+   "nearestDistance": 0.508,
+   "localAngle": 6.086,
+   "fromAcheLoom": 77.937
+  },
+  {
+   "bodyId": 27716,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    18.331,
+    18.887
+   ],
+   "azimuth": 51.553,
+   "elevation": 2.707,
+   "azimuthB": 55.074,
+   "elevationB": 5.328,
+   "methodsDiffer": 4.382,
+   "edge": false,
+   "nearestDistance": 0.4,
+   "localAngle": 3.89,
+   "fromAcheLoom": 8.435
+  },
+  {
+   "bodyId": 27750,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    11.448,
+    25.225
+   ],
+   "azimuth": 111.83,
+   "elevation": -3.048,
+   "azimuthB": 110.965,
+   "elevationB": 0.958,
+   "methodsDiffer": 4.097,
+   "edge": false,
+   "nearestDistance": 0.388,
+   "localAngle": 5.749,
+   "fromAcheLoom": 63.089
+  },
+  {
+   "bodyId": 27796,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    18.013,
+    26.582
+   ],
+   "azimuth": 87.765,
+   "elevation": 14.553,
+   "azimuthB": 89.748,
+   "elevationB": 17.234,
+   "methodsDiffer": 3.29,
+   "edge": false,
+   "nearestDistance": 0.425,
+   "localAngle": 5.04,
+   "fromAcheLoom": 36.96
+  },
+  {
+   "bodyId": 27829,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    13.4,
+    15.459
+   ],
+   "azimuth": 59.402,
+   "elevation": -15.245,
+   "azimuthB": 60.6,
+   "elevationB": -10.197,
+   "methodsDiffer": 5.181,
+   "edge": false,
+   "nearestDistance": 0.433,
+   "localAngle": 4.914,
+   "fromAcheLoom": 27.848
+  },
+  {
+   "bodyId": 28003,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    17.961,
+    16.463
+   ],
+   "azimuth": -77.655,
+   "elevation": -6.932,
+   "azimuthB": -64.747,
+   "elevationB": 1.543,
+   "methodsDiffer": 15.42,
+   "edge": false,
+   "nearestDistance": 0.484,
+   "localAngle": 5.042,
+   "fromAcheLoom": 32.849
+  },
+  {
+   "bodyId": 28011,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    19.857,
+    29.031
+   ],
+   "azimuth": 94.209,
+   "elevation": 24.564,
+   "azimuthB": 95.834,
+   "elevationB": 26.895,
+   "methodsDiffer": 2.753,
+   "edge": false,
+   "nearestDistance": 0.161,
+   "localAngle": 5.099,
+   "fromAcheLoom": 44.006
+  },
+  {
+   "bodyId": 28044,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    27.961,
+    31.868
+   ],
+   "azimuth": -56.488,
+   "elevation": 50.376,
+   "azimuthB": -51.44,
+   "elevationB": 51.602,
+   "methodsDiffer": 3.405,
+   "edge": false,
+   "nearestDistance": 0.117,
+   "localAngle": 4.522,
+   "fromAcheLoom": 39.737
+  },
+  {
+   "bodyId": 28188,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    22.259,
+    24.569
+   ],
+   "azimuth": 60.78,
+   "elevation": 20.637,
+   "azimuthB": 63.074,
+   "elevationB": 23.432,
+   "methodsDiffer": 3.511,
+   "edge": false,
+   "nearestDistance": 0.493,
+   "localAngle": 4.52,
+   "fromAcheLoom": 14.146
+  },
+  {
+   "bodyId": 28741,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    14.447,
+    23.742
+   ],
+   "azimuth": -34.198,
+   "elevation": 3.722,
+   "azimuthB": -27.298,
+   "elevationB": 5.815,
+   "methodsDiffer": 7.187,
+   "edge": false,
+   "nearestDistance": 0.479,
+   "localAngle": 3.462,
+   "fromAcheLoom": 17.268
+  },
+  {
+   "bodyId": 28871,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    19.88,
+    30.92
+   ],
+   "azimuth": -25.671,
+   "elevation": 27.005,
+   "azimuthB": -20.673,
+   "elevationB": 26.913,
+   "methodsDiffer": 4.456,
+   "edge": false,
+   "nearestDistance": 0.106,
+   "localAngle": 4.279,
+   "fromAcheLoom": 27.924
+  },
+  {
+   "bodyId": 28945,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    22.613,
+    33.64
+   ],
+   "azimuth": -21.305,
+   "elevation": 38.083,
+   "azimuthB": -19.701,
+   "elevationB": 37.22,
+   "methodsDiffer": 1.535,
+   "edge": false,
+   "nearestDistance": 0.374,
+   "localAngle": 4.5,
+   "fromAcheLoom": 37.302
+  },
+  {
+   "bodyId": 28980,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    25.616,
+    29.386
+   ],
+   "azimuth": 70.025,
+   "elevation": 41.11,
+   "azimuthB": 74.866,
+   "elevationB": 43.382,
+   "methodsDiffer": 4.242,
+   "edge": false,
+   "nearestDistance": 0.537,
+   "localAngle": 5.111,
+   "fromAcheLoom": 34.88
+  },
+  {
+   "bodyId": 29014,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    26.537,
+    20.538
+   ],
+   "azimuth": -99.539,
+   "elevation": 16.94,
+   "azimuthB": -92.52,
+   "elevationB": 25.951,
+   "methodsDiffer": 11.124,
+   "edge": false,
+   "nearestDistance": 0.463,
+   "localAngle": 5.05,
+   "fromAcheLoom": 48.32
+  },
+  {
+   "bodyId": 29183,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    9.569,
+    12.043
+   ],
+   "azimuth": -59.882,
+   "elevation": -36.619,
+   "azimuthB": -46.19,
+   "elevationB": -26.531,
+   "methodsDiffer": 15.392,
+   "edge": false,
+   "nearestDistance": 0.454,
+   "localAngle": 5.512,
+   "fromAcheLoom": 48.519
+  },
+  {
+   "bodyId": 29216,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    14.221,
+    19.811
+   ],
+   "azimuth": -48.613,
+   "elevation": -5.194,
+   "azimuthB": -39.893,
+   "elevationB": -0.338,
+   "methodsDiffer": 9.97,
+   "edge": false,
+   "nearestDistance": 0.355,
+   "localAngle": 4.431,
+   "fromAcheLoom": 16.253
+  },
+  {
+   "bodyId": 29287,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    23.985,
+    29.512
+   ],
+   "azimuth": -47.778,
+   "elevation": 33.77,
+   "azimuthB": -43.28,
+   "elevationB": 35.753,
+   "methodsDiffer": 4.193,
+   "edge": false,
+   "nearestDistance": 0.481,
+   "localAngle": 4.474,
+   "fromAcheLoom": 22.861
+  },
+  {
+   "bodyId": 29319,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    15.548,
+    24.052
+   ],
+   "azimuth": 86.294,
+   "elevation": 4.633,
+   "azimuthB": 87.783,
+   "elevationB": 7.494,
+   "methodsDiffer": 3.22,
+   "edge": false,
+   "nearestDistance": 0.48,
+   "localAngle": 4.342,
+   "fromAcheLoom": 36.486
+  },
+  {
+   "bodyId": 29391,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    20.266,
+    32.916
+   ],
+   "azimuth": -17.708,
+   "elevation": 30.775,
+   "azimuthB": -13.164,
+   "elevationB": 29.764,
+   "methodsDiffer": 4.053,
+   "edge": false,
+   "nearestDistance": 0.316,
+   "localAngle": 4.201,
+   "fromAcheLoom": 35.846
+  },
+  {
+   "bodyId": 29417,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    14.218,
+    28.014
+   ],
+   "azimuth": 111.656,
+   "elevation": 7.528,
+   "azimuthB": 112.279,
+   "elevationB": 9.648,
+   "methodsDiffer": 2.208,
+   "edge": false,
+   "nearestDistance": 0.211,
+   "localAngle": 5.122,
+   "fromAcheLoom": 60.855
+  },
+  {
+   "bodyId": 29469,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    13.377,
+    24.375
+   ],
+   "azimuth": 96.722,
+   "elevation": 1.22,
+   "azimuthB": 98.449,
+   "elevationB": 4.055,
+   "methodsDiffer": 3.318,
+   "edge": false,
+   "nearestDistance": 0.376,
+   "localAngle": 4.749,
+   "fromAcheLoom": 47.402
+  },
+  {
+   "bodyId": 29514,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    21.506,
+    31.379
+   ],
+   "azimuth": 101.147,
+   "elevation": 33.401,
+   "azimuthB": 104.291,
+   "elevationB": 34.9,
+   "methodsDiffer": 3.002,
+   "edge": false,
+   "nearestDistance": 0.456,
+   "localAngle": 5.295,
+   "fromAcheLoom": 51.747
+  },
+  {
+   "bodyId": 29563,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    15.795,
+    29.096
+   ],
+   "azimuth": -18.174,
+   "elevation": 14.986,
+   "azimuthB": -14.019,
+   "elevationB": 14.612,
+   "methodsDiffer": 4.035,
+   "edge": false,
+   "nearestDistance": 0.266,
+   "localAngle": 4.217,
+   "fromAcheLoom": 31.239
+  },
+  {
+   "bodyId": 29598,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    7.248,
+    22.208
+   ],
+   "azimuth": -11.854,
+   "elevation": -12.431,
+   "azimuthB": -4.333,
+   "elevationB": -11.381,
+   "methodsDiffer": 7.433,
+   "edge": false,
+   "nearestDistance": 0.231,
+   "localAngle": 4.517,
+   "fromAcheLoom": 44.536
+  },
+  {
+   "bodyId": 29702,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    30.133,
+    35.937
+   ],
+   "azimuth": 104.63,
+   "elevation": 67.607,
+   "azimuthB": 110.297,
+   "elevationB": 66.722,
+   "methodsDiffer": 2.37,
+   "edge": false,
+   "nearestDistance": 0.173,
+   "localAngle": 5.324,
+   "fromAcheLoom": 66.866
+  },
+  {
+   "bodyId": 29753,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    14.662,
+    27.753
+   ],
+   "azimuth": 108.35,
+   "elevation": 7.802,
+   "azimuthB": 109.63,
+   "elevationB": 11.172,
+   "methodsDiffer": 3.599,
+   "edge": false,
+   "nearestDistance": 0.303,
+   "localAngle": 5.068,
+   "fromAcheLoom": 57.573
+  },
+  {
+   "bodyId": 29815,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    9.977,
+    17.091
+   ],
+   "azimuth": 83.549,
+   "elevation": -22.032,
+   "azimuthB": 83.657,
+   "elevationB": -15.331,
+   "methodsDiffer": 6.701,
+   "edge": false,
+   "nearestDistance": 0.104,
+   "localAngle": 5.431,
+   "fromAcheLoom": 46.624
+  },
+  {
+   "bodyId": 29873,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    15.047,
+    18.107
+   ],
+   "azimuth": -57.619,
+   "elevation": -7.189,
+   "azimuthB": -48.647,
+   "elevationB": -1.141,
+   "methodsDiffer": 10.797,
+   "edge": false,
+   "nearestDistance": 0.093,
+   "localAngle": 4.604,
+   "fromAcheLoom": 19.706
+  },
+  {
+   "bodyId": 29955,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    16.269,
+    30.591
+   ],
+   "azimuth": 117.979,
+   "elevation": 16.598,
+   "azimuthB": 120.092,
+   "elevationB": 19.011,
+   "methodsDiffer": 3.142,
+   "edge": false,
+   "nearestDistance": 0.513,
+   "localAngle": 5.62,
+   "fromAcheLoom": 65.97
+  },
+  {
+   "bodyId": 29986,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    16.583,
+    13.994
+   ],
+   "azimuth": -85.3,
+   "elevation": -16.993,
+   "azimuthB": -70.132,
+   "elevationB": -5.447,
+   "methodsDiffer": 18.809,
+   "edge": false,
+   "nearestDistance": 0.414,
+   "localAngle": 5.07,
+   "fromAcheLoom": 44.733
+  },
+  {
+   "bodyId": 30041,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    12.388,
+    21.126
+   ],
+   "azimuth": -36.521,
+   "elevation": -5.045,
+   "azimuthB": -28.393,
+   "elevationB": -1.579,
+   "methodsDiffer": 8.823,
+   "edge": false,
+   "nearestDistance": 0.343,
+   "localAngle": 4.157,
+   "fromAcheLoom": 20.915
+  },
+  {
+   "bodyId": 30087,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.512,
+    26.985
+   ],
+   "azimuth": 95.662,
+   "elevation": 10.375,
+   "azimuthB": 97.788,
+   "elevationB": 14.505,
+   "methodsDiffer": 4.622,
+   "edge": false,
+   "nearestDistance": 0.481,
+   "localAngle": 4.906,
+   "fromAcheLoom": 44.831
+  },
+  {
+   "bodyId": 30207,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    7.233,
+    13.747
+   ],
+   "azimuth": -40.511,
+   "elevation": -36.935,
+   "azimuthB": -30.27,
+   "elevationB": -27.222,
+   "methodsDiffer": 13.008,
+   "edge": false,
+   "nearestDistance": 0.421,
+   "localAngle": 4.924,
+   "fromAcheLoom": 48.758
+  },
+  {
+   "bodyId": 30480,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    25.914,
+    36.167
+   ],
+   "azimuth": -18.176,
+   "elevation": 52.049,
+   "azimuthB": -16.622,
+   "elevationB": 50.918,
+   "methodsDiffer": 1.488,
+   "edge": false,
+   "nearestDistance": 0.223,
+   "localAngle": 4.691,
+   "fromAcheLoom": 48.44
+  },
+  {
+   "bodyId": 30512,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    9.095,
+    22.596
+   ],
+   "azimuth": 114.21,
+   "elevation": -14.604,
+   "azimuthB": 112.546,
+   "elevationB": -9.325,
+   "methodsDiffer": 5.524,
+   "edge": false,
+   "nearestDistance": 0.459,
+   "localAngle": 6.177,
+   "fromAcheLoom": 68.582
+  },
+  {
+   "bodyId": 30803,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    18.974,
+    33.923
+   ],
+   "azimuth": -7.479,
+   "elevation": 28.392,
+   "azimuthB": -5.451,
+   "elevationB": 26.498,
+   "methodsDiffer": 2.612,
+   "edge": false,
+   "nearestDistance": 0.068,
+   "localAngle": 4.078,
+   "fromAcheLoom": 43.349
+  },
+  {
+   "bodyId": 30893,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    7.869,
+    23.561
+   ],
+   "azimuth": 129.446,
+   "elevation": -18.021,
+   "azimuthB": 124.92,
+   "elevationB": -11.61,
+   "methodsDiffer": 7.76,
+   "edge": false,
+   "nearestDistance": 0.39,
+   "localAngle": 5.865,
+   "fromAcheLoom": 83.572
+  },
+  {
+   "bodyId": 30895,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    9.885,
+    20.257
+   ],
+   "azimuth": 98.413,
+   "elevation": -16.381,
+   "azimuthB": 98.14,
+   "elevationB": -11.299,
+   "methodsDiffer": 5.089,
+   "edge": false,
+   "nearestDistance": 0.33,
+   "localAngle": 5.391,
+   "fromAcheLoom": 55.159
+  },
+  {
+   "bodyId": 30938,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    15.884,
+    22.812
+   ],
+   "azimuth": -42.77,
+   "elevation": 4.022,
+   "azimuthB": -36.44,
+   "elevationB": 6.345,
+   "methodsDiffer": 6.717,
+   "edge": false,
+   "nearestDistance": 0.164,
+   "localAngle": 3.426,
+   "fromAcheLoom": 10.001
+  },
+  {
+   "bodyId": 31105,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    15.153,
+    31.542
+   ],
+   "azimuth": 130.571,
+   "elevation": 13.043,
+   "azimuthB": 132.144,
+   "elevationB": 15.421,
+   "methodsDiffer": 2.825,
+   "edge": false,
+   "nearestDistance": 0.484,
+   "localAngle": 6.434,
+   "fromAcheLoom": 78.479
+  },
+  {
+   "bodyId": 31257,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    9.92,
+    18.644
+   ],
+   "azimuth": -35.201,
+   "elevation": -16.595,
+   "azimuthB": -26.414,
+   "elevationB": -11.577,
+   "methodsDiffer": 9.887,
+   "edge": false,
+   "nearestDistance": 0.324,
+   "localAngle": 4.408,
+   "fromAcheLoom": 31.236
+  },
+  {
+   "bodyId": 31262,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    4.304,
+    13.859
+   ],
+   "azimuth": -22.935,
+   "elevation": -42.336,
+   "azimuthB": -14.42,
+   "elevationB": -32.996,
+   "methodsDiffer": 11.505,
+   "edge": false,
+   "nearestDistance": 0.394,
+   "localAngle": 4.855,
+   "fromAcheLoom": 58.824
+  },
+  {
+   "bodyId": 31301,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    11.449,
+    20.902
+   ],
+   "azimuth": 92.022,
+   "elevation": -10.757,
+   "azimuthB": 92.785,
+   "elevationB": -4.825,
+   "methodsDiffer": 5.98,
+   "edge": false,
+   "nearestDistance": 0.505,
+   "localAngle": 5.15,
+   "fromAcheLoom": 47.093
+  },
+  {
+   "bodyId": 31308,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    22.973,
+    24.54
+   ],
+   "azimuth": 57.998,
+   "elevation": 21.321,
+   "azimuthB": 61.233,
+   "elevationB": 25.384,
+   "methodsDiffer": 5.032,
+   "edge": false,
+   "nearestDistance": 0.447,
+   "localAngle": 4.827,
+   "fromAcheLoom": 12.858
+  },
+  {
+   "bodyId": 31429,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    10.744,
+    16.93
+   ],
+   "azimuth": 78.124,
+   "elevation": -20.595,
+   "azimuthB": 79.883,
+   "elevationB": -14.385,
+   "methodsDiffer": 6.432,
+   "edge": false,
+   "nearestDistance": 0.229,
+   "localAngle": 5.274,
+   "fromAcheLoom": 41.988
+  },
+  {
+   "bodyId": 31563,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    27.489,
+    30.741
+   ],
+   "azimuth": 69.255,
+   "elevation": 48.958,
+   "azimuthB": 73.04,
+   "elevationB": 50.714,
+   "methodsDiffer": 3.007,
+   "edge": false,
+   "nearestDistance": 0.443,
+   "localAngle": 4.954,
+   "fromAcheLoom": 41.201
+  },
+  {
+   "bodyId": 31964,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    22.921,
+    31.532
+   ],
+   "azimuth": -34.737,
+   "elevation": 35.632,
+   "azimuthB": -30.175,
+   "elevationB": 36.791,
+   "methodsDiffer": 3.858,
+   "edge": false,
+   "nearestDistance": 0.434,
+   "localAngle": 4.419,
+   "fromAcheLoom": 28.253
+  },
+  {
+   "bodyId": 31988,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    18.375,
+    28.398
+   ],
+   "azimuth": -30.326,
+   "elevation": 19.388,
+   "azimuthB": -25.64,
+   "elevationB": 19.562,
+   "methodsDiffer": 4.421,
+   "edge": false,
+   "nearestDistance": 0.387,
+   "localAngle": 4.139,
+   "fromAcheLoom": 20.732
+  },
+  {
+   "bodyId": 32223,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    7.278,
+    18.765
+   ],
+   "azimuth": 108.534,
+   "elevation": -27.514,
+   "azimuthB": 106.539,
+   "elevationB": -20.649,
+   "methodsDiffer": 7.102,
+   "edge": false,
+   "nearestDistance": 0.445,
+   "localAngle": 6.102,
+   "fromAcheLoom": 68.512
+  },
+  {
+   "bodyId": 32237,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.042,
+    29.308
+   ],
+   "azimuth": 133.921,
+   "elevation": 1.646,
+   "azimuthB": 133.512,
+   "elevationB": 3.992,
+   "methodsDiffer": 2.382,
+   "edge": false,
+   "nearestDistance": 0.289,
+   "localAngle": 6.411,
+   "fromAcheLoom": 83.72
+  },
+  {
+   "bodyId": 32507,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    12.295,
+    18.161
+   ],
+   "azimuth": -47.442,
+   "elevation": -12.79,
+   "azimuthB": -38.009,
+   "elevationB": -7.033,
+   "methodsDiffer": 10.927,
+   "edge": false,
+   "nearestDistance": 0.256,
+   "localAngle": 4.481,
+   "fromAcheLoom": 23.925
+  },
+  {
+   "bodyId": 32597,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    26.834,
+    35.051
+   ],
+   "azimuth": 110.459,
+   "elevation": 54.833,
+   "azimuthB": 112.702,
+   "elevationB": 54.668,
+   "methodsDiffer": 1.305,
+   "edge": false,
+   "nearestDistance": 0.197,
+   "localAngle": 5.138,
+   "fromAcheLoom": 64.231
+  },
+  {
+   "bodyId": 32737,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    17.136,
+    22.244
+   ],
+   "azimuth": 70.838,
+   "elevation": 4.958,
+   "azimuthB": 73.158,
+   "elevationB": 7.636,
+   "methodsDiffer": 3.534,
+   "edge": false,
+   "nearestDistance": 0.212,
+   "localAngle": 4.182,
+   "fromAcheLoom": 21.491
+  },
+  {
+   "bodyId": 33137,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    11.146,
+    10.565
+   ],
+   "azimuth": 45.047,
+   "elevation": -32.427,
+   "azimuthB": 50.044,
+   "elevationB": -25.175,
+   "methodsDiffer": 8.469,
+   "edge": false,
+   "nearestDistance": 0.508,
+   "localAngle": 4.959,
+   "fromAcheLoom": 43.684
+  },
+  {
+   "bodyId": 33185,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    16.66,
+    25.947
+   ],
+   "azimuth": -34.814,
+   "elevation": 10.28,
+   "azimuthB": -28.557,
+   "elevationB": 12.978,
+   "methodsDiffer": 6.696,
+   "edge": false,
+   "nearestDistance": 0.317,
+   "localAngle": 4.102,
+   "fromAcheLoom": 14.94
+  },
+  {
+   "bodyId": 33303,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    26.642,
+    33.012
+   ],
+   "azimuth": 93.364,
+   "elevation": 51.804,
+   "azimuthB": 95.172,
+   "elevationB": 52.089,
+   "methodsDiffer": 1.15,
+   "edge": false,
+   "nearestDistance": 0.364,
+   "localAngle": 4.924,
+   "fromAcheLoom": 53.755
+  },
+  {
+   "bodyId": 33396,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    17.404,
+    30.698
+   ],
+   "azimuth": -17.762,
+   "elevation": 21.245,
+   "azimuthB": -12.938,
+   "elevationB": 20.485,
+   "methodsDiffer": 4.572,
+   "edge": false,
+   "nearestDistance": 0.516,
+   "localAngle": 4.298,
+   "fromAcheLoom": 32.54
+  },
+  {
+   "bodyId": 33406,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.504,
+    22.651
+   ],
+   "azimuth": 95.167,
+   "elevation": -4.189,
+   "azimuthB": 94.831,
+   "elevationB": -0.036,
+   "methodsDiffer": 4.167,
+   "edge": false,
+   "nearestDistance": 0.441,
+   "localAngle": 4.963,
+   "fromAcheLoom": 47.445
+  },
+  {
+   "bodyId": 33439,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    14.298,
+    27.41
+   ],
+   "azimuth": -18.98,
+   "elevation": 8.937,
+   "azimuthB": -13.677,
+   "elevationB": 9.248,
+   "methodsDiffer": 5.245,
+   "edge": false,
+   "nearestDistance": 0.367,
+   "localAngle": 3.855,
+   "fromAcheLoom": 30.608
+  },
+  {
+   "bodyId": 33694,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    14.526,
+    30.688
+   ],
+   "azimuth": -6.937,
+   "elevation": 14.178,
+   "azimuthB": -3.311,
+   "elevationB": 11.877,
+   "methodsDiffer": 4.215,
+   "edge": false,
+   "nearestDistance": 0.417,
+   "localAngle": 3.995,
+   "fromAcheLoom": 42.092
+  },
+  {
+   "bodyId": 33965,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    13.508,
+    25.373
+   ],
+   "azimuth": 100.697,
+   "elevation": 2.525,
+   "azimuthB": 100.932,
+   "elevationB": 5.272,
+   "methodsDiffer": 2.756,
+   "edge": false,
+   "nearestDistance": 0.456,
+   "localAngle": 4.609,
+   "fromAcheLoom": 50.98
+  },
+  {
+   "bodyId": 34051,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    11.133,
+    23.301
+   ],
+   "azimuth": 105.067,
+   "elevation": -6.619,
+   "azimuthB": 104.019,
+   "elevationB": -2.018,
+   "methodsDiffer": 4.717,
+   "edge": false,
+   "nearestDistance": 0.261,
+   "localAngle": 5.619,
+   "fromAcheLoom": 57.564
+  },
+  {
+   "bodyId": 34110,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    13.058,
+    24.869
+   ],
+   "azimuth": -24.783,
+   "elevation": 3.793,
+   "azimuthB": -17.527,
+   "elevationB": 4.753,
+   "methodsDiffer": 7.299,
+   "edge": false,
+   "nearestDistance": 0.168,
+   "localAngle": 3.682,
+   "fromAcheLoom": 26.005
+  },
+  {
+   "bodyId": 34372,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    9.663,
+    25.785
+   ],
+   "azimuth": -7.985,
+   "elevation": -0.881,
+   "azimuthB": -1.858,
+   "elevationB": -2.001,
+   "methodsDiffer": 6.227,
+   "edge": false,
+   "nearestDistance": 0.296,
+   "localAngle": 3.941,
+   "fromAcheLoom": 43.423
+  },
+  {
+   "bodyId": 34407,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    15.108,
+    18.54
+   ],
+   "azimuth": 63.595,
+   "elevation": -4.239,
+   "azimuthB": 66.487,
+   "elevationB": -0.734,
+   "methodsDiffer": 4.542,
+   "edge": false,
+   "nearestDistance": 0.495,
+   "localAngle": 4.643,
+   "fromAcheLoom": 20.379
+  },
+  {
+   "bodyId": 34655,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    18.403,
+    30.472
+   ],
+   "azimuth": 109.214,
+   "elevation": 22.821,
+   "azimuthB": 110.763,
+   "elevationB": 25.224,
+   "methodsDiffer": 2.788,
+   "edge": false,
+   "nearestDistance": 0.442,
+   "localAngle": 4.95,
+   "fromAcheLoom": 57.513
+  },
+  {
+   "bodyId": 34681,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    11.465,
+    22.448
+   ],
+   "azimuth": -28.431,
+   "elevation": -3.878,
+   "azimuthB": -20.194,
+   "elevationB": -1.411,
+   "methodsDiffer": 8.59,
+   "edge": false,
+   "nearestDistance": 0.457,
+   "localAngle": 4.582,
+   "fromAcheLoom": 26.117
+  },
+  {
+   "bodyId": 34845,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    9.004,
+    19.559
+   ],
+   "azimuth": 99.085,
+   "elevation": -19.294,
+   "azimuthB": 98.771,
+   "elevationB": -14.182,
+   "methodsDiffer": 5.121,
+   "edge": false,
+   "nearestDistance": 0.443,
+   "localAngle": 5.859,
+   "fromAcheLoom": 57.061
+  },
+  {
+   "bodyId": 35262,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.51,
+    24.372
+   ],
+   "azimuth": 82.723,
+   "elevation": 6.788,
+   "azimuthB": 85.612,
+   "elevationB": 9.986,
+   "methodsDiffer": 4.288,
+   "edge": false,
+   "nearestDistance": 0.457,
+   "localAngle": 4.342,
+   "fromAcheLoom": 32.584
+  },
+  {
+   "bodyId": 35294,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    13.674,
+    28.994
+   ],
+   "azimuth": 119.92,
+   "elevation": 5.608,
+   "azimuthB": 120.822,
+   "elevationB": 8.972,
+   "methodsDiffer": 3.481,
+   "edge": false,
+   "nearestDistance": 0.323,
+   "localAngle": 5.606,
+   "fromAcheLoom": 69.264
+  },
+  {
+   "bodyId": 35616,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    19.59,
+    19.724
+   ],
+   "azimuth": 50.792,
+   "elevation": 5.785,
+   "azimuthB": 53.361,
+   "elevationB": 8.517,
+   "methodsDiffer": 3.736,
+   "edge": false,
+   "nearestDistance": 0.362,
+   "localAngle": 3.768,
+   "fromAcheLoom": 5.274
+  },
+  {
+   "bodyId": 35632,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    4.737,
+    14.627
+   ],
+   "azimuth": -23.481,
+   "elevation": -38.903,
+   "azimuthB": -13.87,
+   "elevationB": -30.461,
+   "methodsDiffer": 11.551,
+   "edge": false,
+   "nearestDistance": 0.332,
+   "localAngle": 4.828,
+   "fromAcheLoom": 55.687
+  },
+  {
+   "bodyId": 35680,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    16.218,
+    28.123
+   ],
+   "azimuth": -24.306,
+   "elevation": 14.469,
+   "azimuthB": -18.861,
+   "elevationB": 13.77,
+   "methodsDiffer": 5.326,
+   "edge": false,
+   "nearestDistance": 0.189,
+   "localAngle": 4.222,
+   "fromAcheLoom": 25.287
+  },
+  {
+   "bodyId": 35838,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    8.181,
+    20.462
+   ],
+   "azimuth": -21.5,
+   "elevation": -14.264,
+   "azimuthB": -13.075,
+   "elevationB": -11.599,
+   "methodsDiffer": 8.633,
+   "edge": false,
+   "nearestDistance": 0.403,
+   "localAngle": 4.499,
+   "fromAcheLoom": 37.902
+  },
+  {
+   "bodyId": 35889,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    20.777,
+    28.745
+   ],
+   "azimuth": -38.628,
+   "elevation": 24.602,
+   "azimuthB": -33.251,
+   "elevationB": 26.044,
+   "methodsDiffer": 5.07,
+   "edge": false,
+   "nearestDistance": 0.241,
+   "localAngle": 4.103,
+   "fromAcheLoom": 17.363
+  },
+  {
+   "bodyId": 37431,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    19.393,
+    18.415
+   ],
+   "azimuth": -73.991,
+   "elevation": 0.688,
+   "azimuthB": -63.796,
+   "elevationB": 6.243,
+   "methodsDiffer": 11.591,
+   "edge": false,
+   "nearestDistance": 0.404,
+   "localAngle": 4.516,
+   "fromAcheLoom": 25.967
+  },
+  {
+   "bodyId": 37587,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    8.217,
+    22.466
+   ],
+   "azimuth": 120.882,
+   "elevation": -18.14,
+   "azimuthB": 118.369,
+   "elevationB": -12.666,
+   "methodsDiffer": 5.985,
+   "edge": false,
+   "nearestDistance": 0.404,
+   "localAngle": 6.107,
+   "fromAcheLoom": 75.753
+  },
+  {
+   "bodyId": 37613,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    7.264,
+    16.895
+   ],
+   "azimuth": -29.715,
+   "elevation": -26.716,
+   "azimuthB": -19.491,
+   "elevationB": -20.46,
+   "methodsDiffer": 11.259,
+   "edge": false,
+   "nearestDistance": 0.329,
+   "localAngle": 4.931,
+   "fromAcheLoom": 42.551
+  },
+  {
+   "bodyId": 37925,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    12.394,
+    29.592
+   ],
+   "azimuth": -3.072,
+   "elevation": 8.051,
+   "azimuthB": 1.406,
+   "elevationB": 5.636,
+   "methodsDiffer": 5.059,
+   "edge": false,
+   "nearestDistance": 0.522,
+   "localAngle": 3.788,
+   "fromAcheLoom": 46.332
+  },
+  {
+   "bodyId": 38065,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    17.804,
+    32.122
+   ],
+   "azimuth": -11.621,
+   "elevation": 24.092,
+   "azimuthB": -8.763,
+   "elevationB": 22.796,
+   "methodsDiffer": 2.925,
+   "edge": false,
+   "nearestDistance": 0.278,
+   "localAngle": 4.149,
+   "fromAcheLoom": 38.705
+  },
+  {
+   "bodyId": 38542,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    9.898,
+    23.085
+   ],
+   "azimuth": -18.742,
+   "elevation": -5.109,
+   "azimuthB": -11.333,
+   "elevationB": -3.695,
+   "methodsDiffer": 7.522,
+   "edge": false,
+   "nearestDistance": 0.162,
+   "localAngle": 4.056,
+   "fromAcheLoom": 35.034
+  },
+  {
+   "bodyId": 39620,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    18.127,
+    33.372
+   ],
+   "azimuth": -6.994,
+   "elevation": 26.303,
+   "azimuthB": -3.838,
+   "elevationB": 23.829,
+   "methodsDiffer": 3.781,
+   "edge": false,
+   "nearestDistance": 0.328,
+   "localAngle": 3.977,
+   "fromAcheLoom": 43.275
+  },
+  {
+   "bodyId": 40811,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    17.722,
+    33.297
+   ],
+   "azimuth": 131.708,
+   "elevation": 23.141,
+   "azimuthB": 132.46,
+   "elevationB": 25.434,
+   "methodsDiffer": 2.394,
+   "edge": false,
+   "nearestDistance": 0.498,
+   "localAngle": 5.946,
+   "fromAcheLoom": 78.161
+  },
+  {
+   "bodyId": 40841,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.192,
+    20.324
+   ],
+   "azimuth": 86.359,
+   "elevation": -9.045,
+   "azimuthB": 86.276,
+   "elevationB": -3.853,
+   "methodsDiffer": 5.192,
+   "edge": false,
+   "nearestDistance": 0.282,
+   "localAngle": 5.121,
+   "fromAcheLoom": 41.349
+  },
+  {
+   "bodyId": 41097,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    21.081,
+    31.03
+   ],
+   "azimuth": 101.135,
+   "elevation": 31.453,
+   "azimuthB": 104.175,
+   "elevationB": 33.302,
+   "methodsDiffer": 3.164,
+   "edge": false,
+   "nearestDistance": 0.071,
+   "localAngle": 5.295,
+   "fromAcheLoom": 51.316
+  },
+  {
+   "bodyId": 50287,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    11.441,
+    25.914
+   ],
+   "azimuth": -14.466,
+   "elevation": 2.323,
+   "azimuthB": -7.836,
+   "elevationB": 2.824,
+   "methodsDiffer": 6.642,
+   "edge": false,
+   "nearestDistance": 0.49,
+   "localAngle": 3.752,
+   "fromAcheLoom": 36.303
+  },
+  {
+   "bodyId": 55627,
+   "type": "LPLC2",
+   "side": "R",
+   "lo": [
+    12.743,
+    28.452
+   ],
+   "azimuth": -9.461,
+   "elevation": 7.706,
+   "azimuthB": -3.965,
+   "elevationB": 6.587,
+   "methodsDiffer": 5.566,
+   "edge": false,
+   "nearestDistance": 0.475,
+   "localAngle": 3.863,
+   "fromAcheLoom": 40.107
+  },
+  {
+   "bodyId": 77614,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    7.739,
+    13.029
+   ],
+   "azimuth": 76.757,
+   "elevation": -37.884,
+   "azimuthB": 77.192,
+   "elevationB": -31.333,
+   "methodsDiffer": 6.561,
+   "edge": false,
+   "nearestDistance": 0.277,
+   "localAngle": 5.502,
+   "fromAcheLoom": 54.926
+  },
+  {
+   "bodyId": 81112,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    8.371,
+    3.465
+   ],
+   "azimuth": 9.158,
+   "elevation": -58.308,
+   "azimuthB": 22.945,
+   "elevationB": -48.351,
+   "methodsDiffer": 12.87,
+   "edge": false,
+   "nearestDistance": 0.426,
+   "localAngle": 6.227,
+   "fromAcheLoom": 76.833
+  },
+  {
+   "bodyId": 95241,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    22.295,
+    9.399
+   ],
+   "azimuth": 1.765,
+   "elevation": -6.953,
+   "azimuthB": 7.258,
+   "elevationB": -1.705,
+   "methodsDiffer": 7.585,
+   "edge": false,
+   "nearestDistance": 0.358,
+   "localAngle": 3.918,
+   "fromAcheLoom": 51.25
+  },
+  {
+   "bodyId": 100103,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    25.219,
+    15.817
+   ],
+   "azimuth": 14.065,
+   "elevation": 9.341,
+   "azimuthB": 18.875,
+   "elevationB": 12.573,
+   "methodsDiffer": 5.722,
+   "edge": false,
+   "nearestDistance": 0.349,
+   "localAngle": 3.925,
+   "fromAcheLoom": 35.389
+  },
+  {
+   "bodyId": 100485,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    22.237,
+    28.908
+   ],
+   "azimuth": 83.076,
+   "elevation": 29.704,
+   "azimuthB": 87.188,
+   "elevationB": 32.312,
+   "methodsDiffer": 4.384,
+   "edge": false,
+   "nearestDistance": 0.294,
+   "localAngle": 5.017,
+   "fromAcheLoom": 36.0
+  },
+  {
+   "bodyId": 107513,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    21.08,
+    33.077
+   ],
+   "azimuth": 115.621,
+   "elevation": 35.043,
+   "azimuthB": 119.04,
+   "elevationB": 36.373,
+   "methodsDiffer": 3.078,
+   "edge": false,
+   "nearestDistance": 0.079,
+   "localAngle": 5.408,
+   "fromAcheLoom": 63.813
+  },
+  {
+   "bodyId": 111787,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    14.921,
+    21.957
+   ],
+   "azimuth": 79.625,
+   "elevation": 0.408,
+   "azimuthB": 81.21,
+   "elevationB": 3.555,
+   "methodsDiffer": 3.523,
+   "edge": false,
+   "nearestDistance": 0.069,
+   "localAngle": 4.22,
+   "fromAcheLoom": 31.279
+  },
+  {
+   "bodyId": 111903,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    6.02,
+    7.352
+   ],
+   "azimuth": 49.2,
+   "elevation": -58.358,
+   "azimuthB": 57.954,
+   "elevationB": -49.062,
+   "methodsDiffer": 10.622,
+   "edge": false,
+   "nearestDistance": 0.342,
+   "localAngle": 5.519,
+   "fromAcheLoom": 69.361
+  },
+  {
+   "bodyId": 112292,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    21.415,
+    14.998
+   ],
+   "azimuth": 25.315,
+   "elevation": 2.441,
+   "azimuthB": 30.541,
+   "elevationB": 5.375,
+   "methodsDiffer": 5.982,
+   "edge": false,
+   "nearestDistance": 0.416,
+   "localAngle": 4.075,
+   "fromAcheLoom": 25.942
+  },
+  {
+   "bodyId": 129687,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    13.923,
+    15.667
+   ],
+   "azimuth": 57.32,
+   "elevation": -13.935,
+   "azimuthB": 60.094,
+   "elevationB": -8.008,
+   "methodsDiffer": 6.522,
+   "edge": false,
+   "nearestDistance": 0.302,
+   "localAngle": 4.786,
+   "fromAcheLoom": 25.97
+  },
+  {
+   "bodyId": 134521,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    16.264,
+    16.317
+   ],
+   "azimuth": 51.151,
+   "elevation": -6.059,
+   "azimuthB": 53.286,
+   "elevationB": -2.216,
+   "methodsDiffer": 4.393,
+   "edge": false,
+   "nearestDistance": 0.294,
+   "localAngle": 4.291,
+   "fromAcheLoom": 17.097
+  },
+  {
+   "bodyId": 511914,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    13.654,
+    11.725
+   ],
+   "azimuth": 41.953,
+   "elevation": -22.692,
+   "azimuthB": 45.349,
+   "elevationB": -16.326,
+   "methodsDiffer": 7.124,
+   "edge": false,
+   "nearestDistance": 0.317,
+   "localAngle": 4.796,
+   "fromAcheLoom": 34.602
+  },
+  {
+   "bodyId": 512366,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    4.169,
+    10.67
+   ],
+   "azimuth": 90.392,
+   "elevation": -56.562,
+   "azimuthB": 88.628,
+   "elevationB": -47.622,
+   "methodsDiffer": 9.004,
+   "edge": false,
+   "nearestDistance": 0.44,
+   "localAngle": 5.491,
+   "fromAcheLoom": 75.36
+  },
+  {
+   "bodyId": 512705,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.994,
+    19.961
+   ],
+   "azimuth": 61.282,
+   "elevation": 1.853,
+   "azimuthB": 63.978,
+   "elevationB": 4.717,
+   "methodsDiffer": 3.93,
+   "edge": false,
+   "nearestDistance": 0.036,
+   "localAngle": 4.027,
+   "fromAcheLoom": 14.46
+  },
+  {
+   "bodyId": 514508,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    28.242,
+    32.747
+   ],
+   "azimuth": 80.673,
+   "elevation": 55.69,
+   "azimuthB": 86.754,
+   "elevationB": 56.513,
+   "methodsDiffer": 3.489,
+   "edge": false,
+   "nearestDistance": 0.429,
+   "localAngle": 4.945,
+   "fromAcheLoom": 50.691
+  },
+  {
+   "bodyId": 514670,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    28.485,
+    15.835
+   ],
+   "azimuth": 1.393,
+   "elevation": 12.603,
+   "azimuthB": 6.196,
+   "elevationB": 17.1,
+   "methodsDiffer": 6.462,
+   "edge": false,
+   "nearestDistance": 0.455,
+   "localAngle": 4.278,
+   "fromAcheLoom": 47.541
+  },
+  {
+   "bodyId": 514956,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.757,
+    31.411
+   ],
+   "azimuth": 121.606,
+   "elevation": 18.781,
+   "azimuthB": 124.195,
+   "elevationB": 22.343,
+   "methodsDiffer": 4.308,
+   "edge": false,
+   "nearestDistance": 0.513,
+   "localAngle": 6.007,
+   "fromAcheLoom": 69.225
+  },
+  {
+   "bodyId": 515476,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    24.53,
+    31.974
+   ],
+   "azimuth": 92.315,
+   "elevation": 42.78,
+   "azimuthB": 96.189,
+   "elevationB": 44.772,
+   "methodsDiffer": 3.433,
+   "edge": false,
+   "nearestDistance": 0.458,
+   "localAngle": 4.987,
+   "fromAcheLoom": 48.52
+  },
+  {
+   "bodyId": 515900,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    14.236,
+    3.846
+   ],
+   "azimuth": -0.556,
+   "elevation": -33.874,
+   "azimuthB": 8.324,
+   "elevationB": -29.186,
+   "methodsDiffer": 8.898,
+   "edge": false,
+   "nearestDistance": 0.34,
+   "localAngle": 4.413,
+   "fromAcheLoom": 65.705
+  },
+  {
+   "bodyId": 515971,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    32.557,
+    24.749
+   ],
+   "azimuth": 11.674,
+   "elevation": 40.694,
+   "azimuthB": 16.041,
+   "elevationB": 43.591,
+   "methodsDiffer": 4.344,
+   "edge": false,
+   "nearestDistance": 0.385,
+   "localAngle": 4.606,
+   "fromAcheLoom": 44.904
+  },
+  {
+   "bodyId": 516909,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    27.081,
+    20.472
+   ],
+   "azimuth": 24.164,
+   "elevation": 23.059,
+   "azimuthB": 28.058,
+   "elevationB": 25.488,
+   "methodsDiffer": 4.301,
+   "edge": false,
+   "nearestDistance": 0.437,
+   "localAngle": 4.157,
+   "fromAcheLoom": 27.421
+  },
+  {
+   "bodyId": 517078,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    17.648,
+    8.838
+   ],
+   "azimuth": 14.742,
+   "elevation": -17.342,
+   "azimuthB": 20.682,
+   "elevationB": -11.58,
+   "methodsDiffer": 8.139,
+   "edge": false,
+   "nearestDistance": 0.305,
+   "localAngle": 4.501,
+   "fromAcheLoom": 44.907
+  },
+  {
+   "bodyId": 517079,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    23.909,
+    30.151
+   ],
+   "azimuth": 83.963,
+   "elevation": 37.609,
+   "azimuthB": 86.28,
+   "elevationB": 40.14,
+   "methodsDiffer": 3.108,
+   "edge": false,
+   "nearestDistance": 0.212,
+   "localAngle": 5.161,
+   "fromAcheLoom": 40.41
+  },
+  {
+   "bodyId": 517752,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    19.656,
+    26.319
+   ],
+   "azimuth": 79.788,
+   "elevation": 17.745,
+   "azimuthB": 82.927,
+   "elevationB": 20.813,
+   "methodsDiffer": 4.264,
+   "edge": false,
+   "nearestDistance": 0.568,
+   "localAngle": 4.841,
+   "fromAcheLoom": 29.594
+  },
+  {
+   "bodyId": 517819,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    26.338,
+    23.381
+   ],
+   "azimuth": 38.769,
+   "elevation": 27.619,
+   "azimuthB": 41.073,
+   "elevationB": 30.205,
+   "methodsDiffer": 3.279,
+   "edge": false,
+   "nearestDistance": 0.361,
+   "localAngle": 4.103,
+   "fromAcheLoom": 19.683
+  },
+  {
+   "bodyId": 518016,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    15.177,
+    18.167
+   ],
+   "azimuth": 61.51,
+   "elevation": -4.944,
+   "azimuthB": 64.601,
+   "elevationB": -1.54,
+   "methodsDiffer": 4.593,
+   "edge": false,
+   "nearestDistance": 0.172,
+   "localAngle": 4.643,
+   "fromAcheLoom": 19.633
+  },
+  {
+   "bodyId": 518439,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    26.754,
+    36.376
+   ],
+   "azimuth": 122.994,
+   "elevation": 55.361,
+   "azimuthB": 124.949,
+   "elevationB": 55.7,
+   "methodsDiffer": 1.157,
+   "edge": false,
+   "nearestDistance": 0.543,
+   "localAngle": 5.208,
+   "fromAcheLoom": 71.327
+  },
+  {
+   "bodyId": 518544,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    19.84,
+    22.842
+   ],
+   "azimuth": 62.878,
+   "elevation": 11.344,
+   "azimuthB": 65.114,
+   "elevationB": 14.15,
+   "methodsDiffer": 3.553,
+   "edge": false,
+   "nearestDistance": 0.159,
+   "localAngle": 4.411,
+   "fromAcheLoom": 12.638
+  },
+  {
+   "bodyId": 518730,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    10.222,
+    13.279
+   ],
+   "azimuth": 64.016,
+   "elevation": -29.212,
+   "azimuthB": 65.552,
+   "elevationB": -23.016,
+   "methodsDiffer": 6.347,
+   "edge": false,
+   "nearestDistance": 0.255,
+   "localAngle": 5.303,
+   "fromAcheLoom": 42.426
+  },
+  {
+   "bodyId": 518731,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    33.681,
+    28.873
+   ],
+   "azimuth": 19.075,
+   "elevation": 56.047,
+   "azimuthB": 24.426,
+   "elevationB": 58.309,
+   "methodsDiffer": 3.676,
+   "edge": false,
+   "nearestDistance": 0.278,
+   "localAngle": 4.749,
+   "fromAcheLoom": 51.054
+  },
+  {
+   "bodyId": 518983,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    10.897,
+    7.085
+   ],
+   "azimuth": 27.767,
+   "elevation": -40.497,
+   "azimuthB": 35.687,
+   "elevationB": -33.182,
+   "methodsDiffer": 9.67,
+   "edge": false,
+   "nearestDistance": 0.163,
+   "localAngle": 4.934,
+   "fromAcheLoom": 55.455
+  },
+  {
+   "bodyId": 519650,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    21.927,
+    22.069
+   ],
+   "azimuth": 51.803,
+   "elevation": 14.7,
+   "azimuthB": 54.162,
+   "elevationB": 17.778,
+   "methodsDiffer": 3.821,
+   "edge": false,
+   "nearestDistance": 0.123,
+   "localAngle": 4.385,
+   "fromAcheLoom": 4.096
+  },
+  {
+   "bodyId": 519931,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    25.649,
+    26.151
+   ],
+   "azimuth": 53.362,
+   "elevation": 33.479,
+   "azimuthB": 57.133,
+   "elevationB": 35.963,
+   "methodsDiffer": 3.971,
+   "edge": false,
+   "nearestDistance": 0.446,
+   "localAngle": 4.592,
+   "fromAcheLoom": 22.69
+  },
+  {
+   "bodyId": 520449,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    13.999,
+    7.111
+   ],
+   "azimuth": 17.937,
+   "elevation": -30.519,
+   "azimuthB": 25.573,
+   "elevationB": -23.689,
+   "methodsDiffer": 9.631,
+   "edge": false,
+   "nearestDistance": 0.112,
+   "localAngle": 4.766,
+   "fromAcheLoom": 51.703
+  },
+  {
+   "bodyId": 520764,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    20.562,
+    27.503
+   ],
+   "azimuth": 81.701,
+   "elevation": 22.523,
+   "azimuthB": 85.691,
+   "elevationB": 24.815,
+   "methodsDiffer": 4.313,
+   "edge": false,
+   "nearestDistance": 0.47,
+   "localAngle": 4.952,
+   "fromAcheLoom": 32.375
+  },
+  {
+   "bodyId": 521115,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    20.962,
+    25.444
+   ],
+   "azimuth": 70.337,
+   "elevation": 18.673,
+   "azimuthB": 73.89,
+   "elevationB": 22.455,
+   "methodsDiffer": 5.036,
+   "edge": false,
+   "nearestDistance": 0.464,
+   "localAngle": 4.708,
+   "fromAcheLoom": 21.081
+  },
+  {
+   "bodyId": 524366,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    12.088,
+    26.358
+   ],
+   "azimuth": 113.89,
+   "elevation": 0.53,
+   "azimuthB": 114.506,
+   "elevationB": 2.929,
+   "methodsDiffer": 2.477,
+   "edge": false,
+   "nearestDistance": 0.323,
+   "localAngle": 5.612,
+   "fromAcheLoom": 64.294
+  },
+  {
+   "bodyId": 524899,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    31.201,
+    25.523
+   ],
+   "azimuth": 22.006,
+   "elevation": 42.156,
+   "azimuthB": 27.718,
+   "elevationB": 43.835,
+   "methodsDiffer": 4.501,
+   "edge": false,
+   "nearestDistance": 0.457,
+   "localAngle": 4.5,
+   "fromAcheLoom": 39.59
+  },
+  {
+   "bodyId": 525844,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    20.987,
+    33.213
+   ],
+   "azimuth": 117.654,
+   "elevation": 34.314,
+   "azimuthB": 119.576,
+   "elevationB": 36.335,
+   "methodsDiffer": 2.558,
+   "edge": false,
+   "nearestDistance": 0.22,
+   "localAngle": 5.408,
+   "fromAcheLoom": 65.429
+  },
+  {
+   "bodyId": 526286,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    16.216,
+    13.827
+   ],
+   "azimuth": 40.739,
+   "elevation": -11.225,
+   "azimuthB": 45.214,
+   "elevationB": -6.925,
+   "methodsDiffer": 6.165,
+   "edge": false,
+   "nearestDistance": 0.338,
+   "localAngle": 4.518,
+   "fromAcheLoom": 24.055
+  },
+  {
+   "bodyId": 527408,
+   "type": "LC4",
+   "side": "R",
+   "lo": [
+    12.93,
+    28.563
+   ],
+   "azimuth": -9.47,
+   "elevation": 7.883,
+   "azimuthB": -4.581,
+   "elevationB": 7.313,
+   "methodsDiffer": 4.879,
+   "edge": false,
+   "nearestDistance": 0.407,
+   "localAngle": 3.863,
+   "fromAcheLoom": 40.073
+  },
+  {
+   "bodyId": 530029,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    12.133,
+    28.464
+   ],
+   "azimuth": 127.089,
+   "elevation": 1.791,
+   "azimuthB": 126.284,
+   "elevationB": 4.676,
+   "methodsDiffer": 2.995,
+   "edge": false,
+   "nearestDistance": 0.414,
+   "localAngle": 5.964,
+   "fromAcheLoom": 76.986
+  },
+  {
+   "bodyId": 531014,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    32.751,
+    32.548
+   ],
+   "azimuth": 44.753,
+   "elevation": 66.1,
+   "azimuthB": 51.344,
+   "elevationB": 68.192,
+   "methodsDiffer": 3.302,
+   "edge": false,
+   "nearestDistance": 0.392,
+   "localAngle": 4.76,
+   "fromAcheLoom": 55.217
+  },
+  {
+   "bodyId": 532254,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    31.152,
+    34.29
+   ],
+   "azimuth": 76.856,
+   "elevation": 68.434,
+   "azimuthB": 82.047,
+   "elevationB": 67.51,
+   "methodsDiffer": 2.154,
+   "edge": false,
+   "nearestDistance": 0.251,
+   "localAngle": 5.219,
+   "fromAcheLoom": 60.042
+  },
+  {
+   "bodyId": 533129,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    25.894,
+    16.858
+   ],
+   "azimuth": 15.337,
+   "elevation": 12.267,
+   "azimuthB": 20.493,
+   "elevationB": 16.215,
+   "methodsDiffer": 6.369,
+   "edge": false,
+   "nearestDistance": 0.128,
+   "localAngle": 4.112,
+   "fromAcheLoom": 33.952
+  },
+  {
+   "bodyId": 533895,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    27.524,
+    27.518
+   ],
+   "azimuth": 49.975,
+   "elevation": 40.787,
+   "azimuthB": 54.654,
+   "elevationB": 43.315,
+   "methodsDiffer": 4.295,
+   "edge": false,
+   "nearestDistance": 0.479,
+   "localAngle": 4.784,
+   "fromAcheLoom": 29.787
+  },
+  {
+   "bodyId": 535341,
+   "type": "LC4",
+   "side": "L",
+   "lo": [
+    17.989,
+    23.645
+   ],
+   "azimuth": 73.644,
+   "elevation": 8.186,
+   "azimuthB": 76.587,
+   "elevationB": 11.937,
+   "methodsDiffer": 4.74,
+   "edge": false,
+   "nearestDistance": 0.35,
+   "localAngle": 4.592,
+   "fromAcheLoom": 23.476
+  },
+  {
+   "bodyId": 536444,
+   "type": "LPLC2",
+   "side": "L",
+   "lo": [
+    24.878,
+    28.65
+   ],
+   "azimuth": 69.735,
+   "elevation": 36.676,
+   "azimuthB": 73.175,
+   "elevationB": 40.147,
+   "methodsDiffer": 4.394,
+   "edge": false,
+   "nearestDistance": 0.308,
+   "localAngle": 5.225,
+   "fromAcheLoom": 31.238
+  }
+ ]
+}
