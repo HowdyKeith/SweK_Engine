@@ -1178,6 +1178,27 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** One battery and one hotel load, no recharge; the ships hold course and are told exactly (FOLLOW-UP 6 and 14 changed that in other rounds, not here); the cap is fixed for the whole mission, so an arm that slows only when the charge says it must (an adaptive one) is a different round; the mission's time limit is mine and a wider or tighter one moves the slow arms' timeouts; the window is one chord range. A SUPPORTED reading is "on 900 to 1,050 m missions with 1,200 s a slower vessel completes more", not "slower is better".
 
+## FOLLOW-UP 18 [SERIES B]: DEV NOTE (written after the DEV run, BEFORE HELD18 is flown)
+
+**Built.** `brain/subEnergyNav.mjs` (the flight loop of `subMissionNav.flyMission` written out with the cap and the limit as parameters, the mission placement over the window, the cap name, the designation rule), `tools/ship/subEnergyStudy.mjs` (the command, the summary, the pairs, the verdict, the controls), and their two gates (`brain/subEnergyNav-selfcheck.mjs`, `tools/ship/subEnergyStudy-selfcheck.mjs`). Serial mutation pass: the module 85 mutants (54 red, 8 more closed by rows after the pass, 23 left with reasons: 13 equivalent or unreachable, 10 not reached), the study 110 mutants (98 red, 10 more closed, 2 left). The SABOTAGE LOGs are in the gate headers. Nothing earlier was edited.
+
+**The checks held (E1).** The reference and the 2.5 arm at 450 s are `flyMission`'s flights field for field on ten flights (five DEV missions); a cap of 9 flies the reference's flight; the battery is the 3 MJ of the needs layer (used plus left add up to it).
+
+**DEV, 30 missions from seed 1 (chords 906 to 1,012 m, no seed skipped), flown once, 180 flights.**
+
+| arm | completed | energy-out | collided | left | timeout | median time | J/m realised |
+|---|---|---|---|---|---|---|---|
+| reference (uncapped) | 2 | 20 | 7 | 1 | 0 | 381 s | 2,731 |
+| @2.75 | 18 | 1 | 11 | 0 | 0 | 436 s | 2,303 |
+| @2.5 | 17 | 0 | 11 | 2 | 0 | 476 s | 1,947 |
+| @2.25 | 18 | 0 | 8 | 4 | 0 | 515 s | 1,620 |
+| @2.0 | 21 | 0 | 6 | 3 | 0 | 581 s | 1,326 |
+| @1.5 | 22 | 0 | 5 | 3 | 0 | 802 s | 823 |
+
+**What it shows, said as DEV and nothing more.** At these chords the battery does bind the uncapped vessel (20 of 30 energy-out, completed 2), and every cap removes it (energy-out 0 or 1). **The rule designates @1.5** (22 completed, the most), so the designated cap for HELD18 is **@1.5**, not the 2.5 or 2.25 that E6 predicted: E6 will be scored a miss. The completed count rises almost monotonely as the cap falls (18, 17, 18, 21, 22) and the collisions fall with it (11, 11, 8, 6, 5), the reverse of what E4 feared: at 1.5 m/s the vessel spent more time among the ships and collided less. There is NO timeout at 1,200 s in any arm (the slowest arm's median time is 802 s), so the limit was wide enough and E8 will be scored a miss. A lower cap did not cost a mission here.
+
+**What DEV does NOT say.** It chose one cap by the registered rule; it is not a result. The 1.5 m/s arm's lead over 2.0 is one mission in thirty. Nothing was tuned on it (the grid, the limit, the window and the thresholds are as registered). HELD18 (60 missions from seed 19,001) is flown next, once, with `--cap 1.5`.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
