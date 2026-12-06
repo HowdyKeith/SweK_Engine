@@ -840,3 +840,40 @@ export function pairMirrored110(cal) {
     const usedC = new Set(col), leftover = cols.filter((_, j) => !usedC.has(j)).map((c) => ({ side: rowsR ? "L" : "R", bodyId: c.bodyId, az: c.az, el: c.el }));
     return { nRight: R.length, nLeft: Lm.length, pairs, leftover };
 }
+
+// ==== PART 112 (registered first): the placements exchanged (I), and the median cells crossed (II) ====
+export const EXCH112 = Object.freeze({ half: 0.5, quarter: 0.25, placement: 0.75, shape: 0.25 });
+/** (I)'s plan on Part 48's run, from Part 110's pairing: each right slot's paired left cell; each left slot's paired right cell, and each unpaired left slot the right cell nearest it (mirrored). */
+export function exchangePlan112(cal) {
+    const pr = pairMirrored110(cal);
+    if (pr.leftover.some((c) => c.side !== "L")) throw new Error("lplc2Population.exchangePlan112: the plan is for a left with more cells than the right (Part 110)");
+    const R = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop" && c.inside);
+    const leftOfRight = new Map(pr.pairs.map((q) => [q.right, q.left])), rightOfLeft = new Map(pr.pairs.map((q) => [q.left, q.right])), fill = [];
+    for (const c of pr.leftover) {   // c is mirrored already (pairMirrored110)
+        let best = null, bd = Infinity;
+        for (const r of R) { const d = angleBetween110(c, r); if (d < bd) { bd = d; best = r.bodyId; } }
+        rightOfLeft.set(c.bodyId, best); fill.push({ left: c.bodyId, right: best, deg: bd });
+    }
+    return { leftOfRight, rightOfLeft, fill, leftover: pr.leftover.map((c) => c.bodyId) };
+}
+/** (I)'S READING over the five-position medians: mB the right's cells at the left's placement, mA the left's cells at the right's; mR, mL the sides' own (Parts 86 and 91). Part 103's lines. */
+export function readExchange112(mB, mA, mR, mL, g = EXCH112) {
+    const gap = mR - mL; if (!(gap > 0)) throw new Error("lplc2Population.readExchange112: the right's own median above the left's");
+    if (!Number.isFinite(mA) || !Number.isFinite(mB)) throw new Error("lplc2Population.readExchange112: both exchanged medians");
+    const downR = mR - mB, upL = mA - mL;
+    if (downR >= g.half * gap - 1e-12 && upL >= g.half * gap - 1e-12) return "THE PLACEMENT CARRIES THE DIFFERENCE";
+    if (downR < g.quarter * gap && upL < g.quarter * gap) return "IT DOES NOT";
+    return "IN PART";
+}
+/** (II)'s two-by-two, theta(placement, median cell): rr = theta(R, R), ll = theta(L, L) (Part 108), rl = theta(R, L) (C), lr = theta(L, R) (D). The two effects sum to the gap. */
+export function crossedEffects112(rr, ll, rl, lr) {
+    if (![rr, ll, rl, lr].every(Number.isFinite)) throw new Error("lplc2Population.crossedEffects112: four medians");
+    return { gap: rr - ll, placement: (rr - lr + (rl - ll)) / 2, shape: (rr - rl + (lr - ll)) / 2, interaction: rr - rl - lr + ll };
+}
+/** (II)'S READING: the placement's effect against the gap', Part 108's lines. */
+export function readCrossed112(rr, ll, rl, lr, g = EXCH112) {
+    const e = crossedEffects112(rr, ll, rl, lr); if (!(e.gap > 0)) throw new Error("lplc2Population.readCrossed112: theta(R, R) above theta(L, L)");
+    if (e.placement >= g.placement * e.gap - 1e-12) return "IN THE MEDIAN CELLS, THE PLACEMENT CARRIES THE GAP";
+    if (e.placement <= g.shape * e.gap + 1e-12) return "IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP";
+    return "BOTH CARRY IT";
+}
