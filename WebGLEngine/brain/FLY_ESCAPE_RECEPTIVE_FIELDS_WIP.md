@@ -78,3 +78,40 @@ in this scene; nothing here is of the animal.
 reads one number): about an hour on four cores, after the cores are free. `node tools/ship/takeFlyEscapeReceptiveFields.mjs run
 [--jobs N]` writes `brain/flyEscapeReceptiveFieldsRound.jsonl`, which is committed byte for byte before `... read`. The verdict
 will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-06, from brain/flyEscapeReceptiveFieldsRound.jsonl as committed unread at 55f531efe, sha256 28398ac8...)
+**The checks hold.** All 96 trainings ran once and whole with round 15's recipe, on the real circuit's 454 weights and
+wiring. RF draw 1101 came out the same twice. The floors are the plain scene's, and every untrained fly is the reflex.
+
+| arm | n | mean | median | sd | least | most | below the reflex | below 0.72 |
+|---|---|---|---|---|---|---|---|---|
+| RF | 32 | 0.6551 | 0.6465 | 0.0181 | 0.6379 | 0.7138 | 22 | 32 |
+| SIDES | 32 | 0.7516 | 0.7520 | 0.0021 | 0.7467 | 0.7553 | 0 | 0 |
+| SHIFT | 32 | 0.6651 | 0.6658 | 0.0193 | 0.6322 | 0.6992 | 13 | 32 |
+
+* **F1 (RF against SIDES, paired by draw):** 0 above, 32 below, 0 equal. Exact two-sided p is 4.657e-10.
+  **A FLY WHOSE CELLS SEE ONLY THEIR OWN RECEPTIVE FIELDS ESCAPES WORSE THAN ONE WITH SIDED EYES.** (The left side's
+  positions rest on a calibration read IN PART (Part 49).)
+* **F2 (RF against SHIFT):** 11 above, 21 below, 0 equal. p is 0.110.
+  **THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES.** (The left side's positions rest on a calibration read
+  IN PART (Part 49).)
+* **Described:** there were 20,252 mover ticks on the audit lives, with the reflex flying. On 0.0430 of them no field reached
+  0.5 (0.0511 on strikes, 0.0394 on passes). The mean largest weight was 0.9270.
+
+**Against the expectations.** F1 WORSE came; I had given it 35. F2 CANNOT came; I had given it 75. But the reason I gave for
+WORSE does not hold. I said a mover dead behind would be seen weakly or not at all. The fields left only 4.3% of mover ticks
+poorly covered, and the best-covering cell averaged 0.93. So coverage does not explain a gap of about 0.10.
+
+**What it says, and what it does not.**
+* Training made the RF and SHIFT flies worse than the reflex they started from in 22 and 13 of 32 draws. Every SIDES fly
+  ended above the reflex.
+* So the 40 per-cell numbers hurt how this recipe trains, whatever their positions. Measured or rotated by one made no
+  difference that could be told.
+* This round does not say that receptive fields within a side carry nothing. It says this recipe, with these inputs, did worse
+  with them than with whole sides.
+* Some possible causes, none tested:
+  * Each cell reads one product that is mostly small.
+  * SIDES's cells each read a whole side's numbers.
+  * The fixed width of 30 degrees.
+  * Training steps that suit 17 inputs and not 57.
+* Of this circuit in this scene. Nothing here is of the animal.

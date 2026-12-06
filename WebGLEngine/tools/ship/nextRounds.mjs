@@ -3531,10 +3531,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-sides-receptive-fields",
-        blocker: "OPEN",
+        blocker: "DONE -- read 2026-12-06 (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7): F1 RF WORSE than SIDES (0 of 32 above, p 4.7e-10; means 0.655 against 0.752); F2 the measured positions CANNOT BE TOLD from shifted ones (11 of 32 above, p 0.11). RF fell below the reflex on 22 of 32 draws and SHIFT on 13, SIDES on none; only 4.3% of mover ticks were poorly covered, so coverage does not explain it",
         what: "REGISTERED 2026-12-05 (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md): RF (each cell a Gaussian in azimuth, sigma 30, at its Part 48 azimuth) against round 15's SIDES and against SHIFT (positions rotated by one within type and side), draws 1101 to 1132. From the other chat's escape rounds: round 15 (brain/FLY_ESCAPE_SIDES_WIP.md) gave each real cell only its own side's view, and the fly escaped slightly better, but it 'says nothing of receptive fields within a side'. A position within a side was left out because it rests on the unverified 5 degrees a lattice column. NOTE: on this branch the lattice is calibrated in part (brain/FLY_RETINOTOPY_RF_WIP.md Parts 46-50: every right and left LC4 and LPLC2 cell has an azimuth and elevation in brain/flyLatticeCalibration48Run.json, IN PART on the left's DRA), so a within-side round can use measured positions instead of 5 degrees a column.",
         how: "Register first: round 15's arms with ONE change, each LC4 and LPLC2 cell seeing only its own receptive field (centred at its Part 48 azimuth and elevation, one stated width, not fitted), against round 15's SIDES arm on fresh draws; say plainly which side's calibration is IN PART.",
         why: "Sides helped and no one knows why; receptive fields are the next fact of the eye the data holds.",
+    },
+    {
+        id: "fly-escape-rf-training-below-reflex",
+        blocker: "OPEN",
+        what: "From the receptive-fields round (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7): RF and SHIFT trained BELOW the reflex they started from on 22 and 13 of 32 draws, and SIDES on none, though the fields covered all but 4.3% of mover ticks well. So the per-cell inputs hurt the training, whatever their positions.",
+        how: "Register first: round 15's recipe with ONE change at a time, each its own arm against RF on fresh draws: (a) each cell's field number scaled to the range SIDES's inputs take, (b) RF's 40 numbers given beside SIDES's (both views), (c) a wider stated field (sigma 60); the rule and the words fixed before any training.",
+        why: "Until the training fault is found, the round cannot say whether receptive fields help; it can only say this recipe did worse with them.",
+    },
+    {
+        id: "fly-escape-rf-positions-after-fix",
+        blocker: "OPEN -- waits on fly-escape-rf-training-below-reflex",
+        what: "F2 (measured positions against shifted ones) was CANNOT BE TOLD, but with both arms trained below the reflex it was asked of flies the training had made worse.",
+        how: "Register first, once the training fault is found: F2 again (measured against shifted positions) with the fixed recipe on fresh draws; the read round's draws 1101-1132 are not reused.",
+        why: "Whether the measured positions matter is the question the round meant to ask.",
     },
     {
         id: "fly-gain-short-tally-all-lives",
