@@ -21,7 +21,7 @@ export const PARAMS = Object.freeze({
     Cw: 4, dc: 0.01, Tg: 30,
     ci1: 0.5, ci2: 0.3, ca: 0.3, tau: 0.04,
     Ts: 0.7, nsp: 4, Na: 1, aFfi1: 0.5, TF0: 15, aFfi: 0.02,
-    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null, textureScale: null, textureMotion: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
+    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null, textureScale: null, textureMotion: null, contrastKnee: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
 });
 
 // the lateral inhibition kernel (eq. 5): the 8 neighbours, 1/8 at the corners and 1/4 at the edge midpoints, 0 at the centre
@@ -98,6 +98,12 @@ export function segmentDrift(L, Lprev, w, h) {
     return { s: n ? sum / n : 0, c2: Math.max(0, a2 / L.length - (a / L.length) * (a / L.length)) };
 }
 
+/** Round 51 (brain/STEALTH_ROUNDS_WIP.md, registered first): the patch's RMS luminance contrast rho = sqrt(variance) / 255 (a fraction of the full grey range; 0 for a flat patch). */
+export function segmentContrast(L) {
+    let a = 0, a2 = 0; for (let i = 0; i < L.length; i++) { a += L[i]; a2 += L[i] * L[i]; }
+    return Math.sqrt(Math.max(0, a2 / L.length - (a / L.length) * (a / L.length))) / 255;
+}
+
 /** Round 33 (brain/STEALTH_ROUNDS_WIP.md, registered first): the patch's static texture S^ -- its mean squared VERTICAL luminance step over its luminance variance (dimensionless, contrast-free). 0 for a flat patch. */
 export function segmentTexture(L, w, h) {
     let e = 0, n = 0; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) { const d = L[(y + 1) * w + x] - L[y * w + x]; e += d * d; n++; }
@@ -138,6 +144,7 @@ export function createNetwork({ W, H, params = {} }) {
     const P = { ...PARAMS, ...params }, n = P.segments;
     if (!["segment", "global"].includes(P.ffiPool)) throw new Error(`crabMlg1.createNetwork: ffiPool is segment or global, got ${JSON.stringify(P.ffiPool)}`);
     if (P.driftGain !== null && !(P.driftGain >= 0)) throw new Error(`crabMlg1.createNetwork: driftGain is null or a number at least 0, got ${P.driftGain}`);
+    if (P.contrastKnee !== null && !(Array.isArray(P.contrastKnee) && P.contrastKnee.length === 2 && P.contrastKnee[0] > 0 && P.contrastKnee[1] > 0)) throw new Error(`crabMlg1.createNetwork: contrastKnee is null or [c50, n] with both above 0, got ${JSON.stringify(P.contrastKnee)}`);
     if (P.textureMotion !== null && !(P.textureMotion >= 0)) throw new Error(`crabMlg1.createNetwork: textureMotion is null or a number at least 0, got ${P.textureMotion}`);
     if (P.textureScale !== null && !(P.textureScale > 0)) throw new Error(`crabMlg1.createNetwork: textureScale is null or a number above 0, got ${P.textureScale}`);
     if (P.textureGain !== null && !(P.textureGain >= 0)) throw new Error(`crabMlg1.createNetwork: textureGain is null or a number at least 0, got ${P.textureGain}`);
@@ -170,7 +177,8 @@ export function createNetwork({ W, H, params = {} }) {
                 m = groupingM(Sg, sw, H, { Cw: P.Cw, dc: P.dc, Tg: P.Tg, thresholded: P.mFromThresholded, polarity: P.polarity }).m;   // eq. 7 to 12
                 s.c = adaptC(s.c, m, s.m1, s.m2, P);                                                      // eq. 14 to 16
                 const tex = P.textureGain === null ? 0 : P.textureGain * segmentTexture(L, sw, H) * (P.textureMotion === null ? 1 : 1 + P.textureMotion * Dhat[j]) / (P.textureScale === null ? 1 : 1 + segmentTextureEnergy(L, sw, H) / P.textureScale);       // Round 33: + h S^, the static texture; Round 34: divided by 1 + T / kappa (masking that falls with contrast); Round 39: times (1 + q D^), moving texture masks more
-                M = sigmoidM(s.c, m / (1 + (P.driftGain === null ? 0 : P.driftGain) * Dhat[j] + tex), ncell);   // eq. 13 (Round 24: the drive divided by 1 + g D^; Round 33: + h S^)
+                const wK = P.contrastKnee === null ? 1 : 1 / (1 + Math.pow(segmentContrast(L) / P.contrastKnee[0], P.contrastKnee[1]));   // Round 51: the divisive terms are released as the patch's contrast rises past the knee c50, steeply (power n)
+                M = sigmoidM(s.c, m / (1 + wK * ((P.driftGain === null ? 0 : P.driftGain) * Dhat[j] + tex)), ncell);   // eq. 13 (Round 24: the drive divided by 1 + g D^; Round 33: + h S^)
             } else {                                                                                      // Round 23: two channels, two adaptive coefficients
                 const gp = { Cw: P.Cw, dc: P.dc, Tg: P.Tg, thresholded: P.mFromThresholded };
                 mOn = groupingM(Sg, sw, H, { ...gp, polarity: "on" }).m; mOff = groupingM(Sg, sw, H, { ...gp, polarity: "off" }).m;
