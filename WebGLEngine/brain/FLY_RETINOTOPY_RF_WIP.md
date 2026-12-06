@@ -1390,3 +1390,49 @@ Keith, 2026-11-30: "fly-lplc2-population-gf and bomber-faster-fighter-class". Pa
 **What it leaves.** The backlog entry `fly-lplc2-population-gf` is DONE. **Two candidates, neither registered:**
 - **Ache's Figure 4B data,** from the paper's figure or ModelDB 230400, so the population-driven model can be read against the fly rather than against Ache's fit.
 - **The degree calibration** (`fly-lattice-calibration`): theta\* and the lag both rest on 5 degrees a column.
+
+## Part 46. THE LATTICE CALIBRATED TO THE EYE, REGISTERED (2026-12-06, before any direction or angle of the eye map is read; backlog `fly-lattice-calibration`)
+
+### Why
+Every LC4 and LPLC2 cell here has a lattice position (`vendor/male-cns/giant-fiber-visual-retinotopy.json`, the lobula centroid `lo.x`, `lo.y`), but the lattice was never tied to visual angle: Part 42's population ran at **5 degrees a lattice column, a figure from memory, flagged UNVERIFIED**. Zhao et al. 2025 (Nature, doi 10.1038/s41586-025-09276-5) mapped each medulla column of the FAFB volume to the viewing direction of its ommatidium (micro-CT of the eye). This round carries that map onto the male-cns lattice and gives every LC4 and LPLC2 cell an azimuth and an elevation.
+
+### The data
+**The eye map:** `github.com/reiserlab/eyemap_T4`, commit 99d2a43 (2025-07-09), cloned read-only through the session's git proxy; its code is read, never run. Licence **GPL-3**: by Keith's decision (2026-11-30) the derived per-cell angles may be committed, credited to Zhao et al.; none of the repository's files are.
+
+| file | bytes | sha256 | what is used |
+|---|---|---|---|
+| `data/eyemap.RData` | 182,218 | `c3f63c69afdc3f381cdafabb1d376b8e25ec5a71bce67550ae42fcdd79cf618e` | `eyemap` (778 rows: [Mi1 index, lens index]), `ucl_rot_sm` (778 unit vectors, the smoothed ommatidial directions) |
+| `data/med_ixy.RData` | 2,337 | `4c2430e8e2b8e488d2d26643e141b1622d46b464ea3f43b016d0cb0b27bd5ff7` | `med_ixy` ([Mi1 index, hex x, hex y]) |
+| `data/hexnb_ind_dist.RData` | 44,853 | `6827b5c2005320152f029eff8f603249f4bd129f1b004976562fc40a69900d5c` | `nb_dist_ucl` (each column's angle to its six neighbours, radians), `nbco` (the neighbour offsets) |
+| `data/Mi1_ind.RData` | 561 | `6993aca23a14ecc66179f2d7ddbdf0035fd2ba5ede46cad344c1130ed1a0d6d8` | `Mi1_ind_DRA` (42 dorsal-rim columns, as Mi1 indices) |
+
+**Read before this registration, said plainly:** the objects' names and shapes; the authors' code for the frame and the hex axes; and two method checks on male-cns, not on the map: (1) male-cns lobula column ROIs `LO_<side>_col_x_y` ARE the medulla hex ids (Tm1, Tm2, Tm9: 95 to 97 % of cells have their top lobula column at their `assignedOlHex`, the misses one column off; 2026-11-30); (2) male-cns's hex neighbours are (+-1,0), (0,+-1), (1,1), (-1,-1) on both sides (Mi1 cells' spill into adjacent columns) -- exactly Zhao's `nbco`. No direction, angle or DRA position of the map was read.
+
+**The frame (the authors' own, `eyemap_func.R`):** z is the normal to the eye's equatorial plane (fitted to the ommatidial chirality rows), x the front, y the fly's LEFT. Elevation = 90 - theta (theta from +z); azimuth = atan2(y, x), **positive to the left**, in (-180, 180]. The map is the **right** eye. **male-cns:** the columns are the Mi1 cells with an `assignedOlHex1/2`, per `somaSide`; the dorsal-rim columns are the top medulla column ROI (`ME_<side>_col_x_y`, by synapses) of every R7d and R8d cell, per side. Both read through Neuprint with the environment's token.
+
+### The method
+Zhao's columns: each `eyemap` row with its hex (x, y) from `med_ixy` (by Mi1 index), its direction from `ucl_rot_sm`, and its local angle = the mean of its finite neighbour angles in `nb_dist_ucl`, in degrees. The DRA columns: `Mi1_ind_DRA` resolved through `med_ixy`; **if any of the 42 does not resolve to a mapped column, the tool stops** (the index's meaning is then not what this registration assumes). Hex coordinates embed in the plane as x a + y b with a = (1, 0), b = (-1/2, sqrt 3 / 2) (so (1,0), (1,1), (0,1) are unit neighbours).
+
+**Method A (the lattice, primary), per side:** over the 12 symmetries of the hex lattice (the integer maps that carry the six neighbour offsets onto themselves) and every integer offset t with |t_x|, |t_y| <= 60, map male-cns's columns onto Zhao's grid and score, in order: (1) the number of male-cns DRA columns landing ON a Zhao DRA column, (2) the number of male-cns columns landing on any Zhao column, (3) the smaller |t_x| + |t_y|, (4) the symmetry's index. The best is the alignment. **The left eye** is taken as the right eye's mirror: its directions are Zhao's with y negated (an assumption; Zhao mapped one eye). Each side gets its own symmetry and offset, so the lattice's handedness is the data's, not assumed.
+
+**Method B (stretch, reported against A):** the same symmetry as A, then the affine map that carries male-cns's column cloud's mean and covariance (embedded) onto Zhao's (A = C_z^(1/2) C_m^(-1/2), symmetric square roots). Male-cns has about 880 columns a side against FAFB's 778; A keeps columns one to one and lets the extra ones fall off the edge, B spreads them over the whole eye. Their difference is this round's measure of how much the answer depends on the choice.
+
+**A cell's direction:** its `lo` centroid through the method's map, then the inverse-distance mean of the unit vectors of the 3 nearest Zhao columns (embedded), normalised. **EDGE** (method A): the mapped centroid's nearest Zhao column is more than 1.0 lattice unit away. **The cell's local angle:** the local angle of that nearest column.
+
+### The questions and their readings
+**Q1, THE FIT (reported per side):** h = the share of male-cns DRA columns landing on a Zhao DRA column (method A); o = the male-cns columns landing on a Zhao column, as a share of Zhao's columns; the symmetry and offset chosen.
+
+**Q2, THE CALIBRATION.** `THE LATTICE IS CALIBRATED` when on both sides h >= 0.5, at least 90 % of the LC4 and LPLC2 cells are not EDGE, and the median angle between a cell's method A and method B directions is at most 10 degrees; `THE LATTICE IS CALIBRATED ROUGHLY` when h >= 0.3 on both sides and that median is at most 20 degrees; else `THE LATTICE IS NOT CALIBRATED`.
+
+**Q3, DEGREES A COLUMN.** The median, over the LC4 and LPLC2 cells (method A), of their local angle. Reading: `5 DEGREES A COLUMN HOLDS` when it is within 4 to 6 degrees, else `<x> DEGREES A COLUMN, NOT 5`. Part 42's `POP.degPerCol` is not changed here.
+
+**Q4, WHERE THE GIANT FIBER'S LOOMING CELLS LOOK (reported).** Per type and side: the azimuth and elevation ranges (5th to 95th percentile) and medians; the number of cells whose direction is within 20 degrees of Ache et al.'s loom (elevation 11 degrees, azimuth 50 degrees **to the cell's own side**, i.e. -50 in this frame for right-side cells and +50 for left).
+
+### What will be built
+`tools/flyLatticeCalibration.py` (reads the four map files by path with `rdata`, the male-cns columns and DRA through Neuprint, the retinotopy file; writes one JSON; prints only what it wrote) and `brain/flyLatticeCalibration.json`: the alignment per side, the readings, and every LC4 and LPLC2 cell's azimuth, elevation (both methods), EDGE flag and local angle. Committed before it is read, then read once here. Not gated (as the male-cns bakes).
+
+### Expectations, recorded BEFORE anything is read
+Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGREES HOLDS 55 (below 4: 25, above 6: 20). At least 90 % of the LC cells not EDGE 70. Q4: the LPLC2 medians lie in the front half (|azimuth| < 90) 70; at least 10 cells of each type within 20 degrees of Ache's loom 60.
+
+### What this does NOT say
+Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
