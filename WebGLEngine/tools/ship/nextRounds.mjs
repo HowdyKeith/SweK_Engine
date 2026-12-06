@@ -3201,6 +3201,13 @@ export const NEXT_ROUNDS = [
         why: "It put most of the sides' difference in the placement; the placement exchanged, or a check of the two placements, would say what in it.",
     },
     {
+        id: "fly-lplc2-placement-check",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-06: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 110 and 111 (a reported check, registered first; no loom run; run once, committed unread at 8e390c8a8, read once; the counted ARE Parts 86 and 91's). ALIKE IN DENSITY; ALIKE ABOUT THE LOOM; ALIKE IN COLUMN SPACING: at all five positions the left's nearest-neighbour spacing is 1.03 to 1.07 of the right's (slightly sparser, not denser), the distances from the loom differ by D 0.04 to 0.07, and the degrees a column by 1 to 2 %. The mirrored placements pair at a median 5.58 degrees (largest 14.87); 5 left cells are left over, four within reach of Ache's position. Part 109's placement share, if it is the placement, is in the fine arrangement; Part 111 also found its attribution assumed the median shapes do not matter without the variation, which nothing has tested.",
+        how: "Done as registered (Part 110).",
+        why: "It found no gross difference between the placements, so the exchange (round 2) is the only test of Part 109's placement share, and the median cells crossed are needed to test its attribution.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

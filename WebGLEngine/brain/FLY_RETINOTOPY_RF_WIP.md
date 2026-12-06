@@ -4437,3 +4437,62 @@ Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, 
 - Whether the left's placement is the eye's or the calibration's, or the reconstruction's part.
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]` writes `brain/lplc2PopulationPlacementCheck.json` once (both sides, the pairing included); one read.
+
+## Part 111. WHAT IN THE PLACEMENT DIFFERS, RESULT OF PART 110 (2026-12-06; `brain/lplc2PopulationPlacementCheck.json`, run once, committed unread at `8e390c8a8`, then read ONCE; a reported check): **ALIKE IN DENSITY**, **ALIKE ABOUT THE LOOM**, **ALIKE IN COLUMN SPACING** -- no gross difference between the two placements
+
+**Before the run:**
+- The code was sabotaged: P1 to P34, every one red by name.
+- On the first pass P9 crashed the gate instead of failing a row: its fixture threw outside any row. The section's fixtures are now built through a wrapper, so a throw fails its row; the eleven mutants on those rows were run again and are red by name.
+- Every earlier mutant's anchor is still unique.
+
+**THE LIKE-FOR-LIKE CHECK: PASSED.** The counted cells at every position are Parts 86 and 91's.
+
+**THE PLACEMENTS AT THE FIVE POSITIONS (each side's own path; fractions of the way to Ache's position):**
+
+| f | counted R / L | spacing median R / L (L/R) | distance from the loom, median R / L (D) | degrees a column, median R / L (L/R) | within 45 R / L |
+|---|---|---|---|---|---|
+| 0 | 87 / 92 | 9.43 / 9.92 (1.05) | 41.13 / 42.80 (0.06) | 4.88 / 4.81 (0.99) | 49 / 51 |
+| 0.25 | 86 / 89 | 9.35 / 9.90 (1.06) | 40.79 / 41.84 (0.07) | 4.88 / 4.78 (0.98) | 48 / 51 |
+| 0.5 | 85 / 88 | 9.22 / 9.87 (1.07) | 40.51 / 40.26 (0.04) | 4.88 / 4.77 (0.98) | 49 / 49 |
+| 0.75 | 84 / 87 | 9.22 / 9.85 (1.07) | 40.95 / 40.98 (0.07) | 4.86 / 4.75 (0.98) | 53 / 51 |
+| 1 | 83 / 86 | 9.22 / 9.49 (1.03) | 41.30 / 40.14 (0.06) | 4.85 / 4.73 (0.98) | 51 / 52 |
+
+- **Every position reads ALIKE on all three measures.** The largest spacing ratio is 1.07 against the 1.10 line. The largest D is 0.07 against 0.20. Column spacing is within 2 %.
+- **The bands** (counted cells at 0-15, 15-30, 30-45, 45-60 and 60-75 degrees from the loom):
+  - at Ache's position (f 1): right 7, 19, 25, 19, 13; left 9, 16, 27, 21, 13;
+  - at f 0: right 7, 18, 24, 25, 13; left 6, 19, 26, 24, 17.
+  - The left's extra counted cells are in the outer band at f 0 and 0.25 (17 against 13 and 15). At f 0.75 and 1 it has two more cells within 15 degrees of the loom (9 against 7) and three fewer at 15 to 30.
+- **Within 45 degrees** (the loom's largest radius): right 49, 48, 49, 53, 51; left 51, 51, 49, 51, 52. The spacing medians there: right 8.25, 8.77, 8.25, 8.25, 8.49; left 8.06, 8.06, 8.06, 8.60, 8.25.
+- **The left is not denser; it is slightly sparser.** Its spacing median is 3 to 7 % larger, although it counts 3 to 5 more cells. Its extra cells spread over a slightly wider field rather than packing closer.
+
+**THE MIRRORED PAIRING (reported, for round 2):**
+- The right's 88 cells paired with the 93 mirrored left cells: **median pair distance 5.58 degrees, largest 14.87**.
+  - Half the pairs sit within 5.6 degrees, against a spacing of about 9.2 to 9.9.
+  - The two arrangements are similar, but not the same, at the scale of one cell's spacing.
+- **The 5 left cells left over**, by angular distance from Ache's position (mirrored): 520764 at 36.55, 22557 at 37.03, 33303 at 58.30, 29702 at 72.22 and 25136 at 84.07. Four are within the 75-degree reach at Ache's position, two within the loom's 45.
+
+**THE READINGS (fixed first): ALIKE IN DENSITY; ALIKE ABOUT THE LOOM; ALIKE IN COLUMN SPACING.**
+
+**Against the expectations (written first):**
+- **Density:** "ALIKE", about 55 %: YES. "DENSER", about 35 %: NO; the left is, if anything, a little sparser.
+- **About the loom:** "ALIKE", about 50 %: YES.
+- **Column spacing:** "ALIKE", about 70 %: YES.
+- The registration said what this would mean: Part 109's placement share would sit in the cells' exact arrangement and count, not in a gross difference, and round 2 would then be the only test.
+
+**What it says.**
+- **No gross difference between the placements.** About the same loom, the two sides' counted cells are as dense, sit at the same distances, and have the same column spacing.
+- **If the placement carries Part 109's share, it is in the fine arrangement:**
+  - which cell sits where, at the scale of one spacing (the pairs are 5.6 degrees apart at the median);
+  - and the few extra counted cells (3 to 5, two of them near the loom at f 0.75 and 1).
+- **It also exposes an assumption in Part 109's attribution.**
+  - Part 109 compared each side's median cell at each side's own placement. Its "placement" share assumed the median shapes do not matter, from Part 105.
+  - But Part 105 exchanged the median shapes with each cell's variation kept. With the variation removed, the median shapes were never exchanged.
+  - So Part 109's 5.93 could be the median shapes acting where there is no variation, not the placement. Nothing yet tells the two apart.
+
+**What it would not say.**
+- Whether the fine arrangement changes theta\* (round 2 runs that).
+- Whether the left's placement is the eye's or the calibration's.
+
+**What it leaves (round 2, registered next as Part 112):**
+- **The placement exchanged:** each side's cells, own shapes kept, at the other side's placement, paired as here.
+- **The median cells crossed** (cheap, and it settles the assumption above): each side's placement with the other side's median cell. With Part 108's two runs this completes a two-by-two of placement against median shape, with the variation removed.
