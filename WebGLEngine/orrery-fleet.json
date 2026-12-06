@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "34938409af07d25e3804a714a52c66f99fd4d1c0",
+ "head": "e299b517bcbd8549c5c9d8dc188ade1c23a18ab5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -621,7 +621,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 51710,
+    "bytes": 52071,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    }
   ],
@@ -674,7 +674,7 @@
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
     "bytes": 272433,
-    "sha": "8c0a032e53a1123b3d2c84999dc5ac8e75866369"
+    "sha": "f1f88d7c96ed71a27df744d96db0a90183cf33ef"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -799,7 +799,7 @@
    {
     "path": "tools/ship/takeLplc2Population.mjs",
     "bytes": 217982,
-    "sha": "8c0a032e53a1123b3d2c84999dc5ac8e75866369"
+    "sha": "f1f88d7c96ed71a27df744d96db0a90183cf33ef"
    }
   ],
   "mikktspace": [
@@ -989,7 +989,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 51710,
+    "bytes": 52071,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    },
    {
@@ -1253,7 +1253,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3835586,
+    "bytes": 3836190,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    },
    {
@@ -1503,7 +1503,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 51710,
+    "bytes": 52071,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    },
    {
@@ -1987,7 +1987,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 51710,
+    "bytes": 52071,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    },
    {
@@ -2046,7 +2046,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 51710,
+    "bytes": 52071,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    },
    {

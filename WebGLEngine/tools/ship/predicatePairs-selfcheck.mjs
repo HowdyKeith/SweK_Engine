@@ -166,8 +166,9 @@ console.log("\n4. the widest rule in the tree, checked in the direction nobody c
     // v4880: 27 -> 28, vendor/web-ocean/LICENSE -- noniv/web-ocean's MIT grant with the author's name, vendored byte for byte by the ocean spike; a new body's licence, landing in the bake as this row expects.
     // v4895: 28 -> 29, the snowflow body's LICENSE -- Noniv/snowflow_demo's MIT grant, vendored byte for byte by the snow GPU lift; a new body's licence, landing in the bake as this row expects.
     // v4933: 29 -> 30, vendor/smaa/LICENSE -- PlayCanvas's MIT grant, beside the SMAA lookup tables the anti-aliasing pass reads (vendor/smaa/PROVENANCE.md); a new body's licence, landing in the bake as this row expects.
+    // v4939: 30 -> 32, vendor/atlantis/LICENSE and vendor/abyssal-garden/LICENSE -- noniv/atlantis's and the abyssal-garden's MIT grants, vendored byte for byte by the garden lift (world/reachedLicences.mjs names both); two new bodies' licences, landing in the bake as this row expects. vendor/vonreyn2017 left in the same round and carried no licence file, so it moves nothing here.
     ok("!! ...and the constraint costs the rule NOTHING: every vendored licence is still matched",
-        vendorLicences === 30, `${vendorLicences} of 30 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
+        vendorLicences === 32, `${vendorLicences} of 32 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
     ok("...and one owner holds the rule, so the two copies cannot drift",
         // NOT a source pattern -- the first version of this row matched the exact `export { x } from "y"` line
         // and went red the moment that had to become an import plus an export, which it did, because a

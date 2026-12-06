@@ -1,9 +1,9 @@
 {
  "gate": "tools/ship/exactHash-selfcheck.mjs",
- "at": "2026-12-02",
+ "at": "2026-12-06",
  "tables": [
   {
-   "title": "the six sites the record names, and which language each carries the idiom in",
+   "title": "the seven sites the record names, and which language each carries the idiom in",
    "columns": [
     "path",
     "on disk",
@@ -12,6 +12,13 @@
     "WGSL"
    ],
    "rows": [
+    [
+     "atlantis-host.html",
+     true,
+     1,
+     false,
+     true
+    ],
     [
      "atmosphere/AtmosphereSystem.js",
      true,
