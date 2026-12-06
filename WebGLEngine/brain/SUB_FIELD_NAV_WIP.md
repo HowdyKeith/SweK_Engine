@@ -1807,3 +1807,48 @@ Reported: arrivals, contacts, seas with a contact, seas with an arrival, travel,
 **CLARIFICATION OF N5 (2026-12-06, written with the code and before DEV or HELD20 is flown; it defines words, it moves no bar):** a flight the estimated arm LOSES IN THE FIRST WINDOW is one, among those it loses and the told arm reaches on the same seed and strength, that either ended (collided or left) before t = 63 s, or at t = 63 s was more than **30 m** from where the told arm was at t = 63 s (both arms fly the same plan from the same start, so the gap is the estimate's turn off the course). Every record carries its position at t = 63 s for this. And the estimator is named `subCurrentNav.currentEstimator`, not `estimatedCurrent`.
 
 **The code, after this is committed:** `subCurrentNav.estimatedCurrent` and the arm `any+crab-est`, gated and sabotaged in `brain/subCurrentNav-selfcheck.mjs`; `node tools/ship/subCurrentStudy.mjs --set held20 --write` writes `brain/subCurrentEstHeld20.jsonl`, committed unread, then read once.
+
+### DEV NOTE TO FOLLOW-UP 20 [SERIES B] (2026-12-06; made BEFORE HELD20 was flown; DEV is not a result, and nothing registered above is changed)
+`--set dev20`, 30 scenarios per strength, ran cleanly. At x1.5: `any` 16, `any+crab` 20, `any+crab-est` 21. At x1.0: 26, 28
+and 28. No amendment was made. N4 and N5 are counts sized for HELD20's 60 flights, so they miss on DEV's 30 by construction.
+
+## RESULT OF FOLLOW-UP 20 (2026-12-06; `brain/subCurrentEstHeld20.jsonl`, HELD20 = seeds 20001 to 20060 at x1.0 and x1.5, 360 flights, committed unread at `ba0809676`, sha256 dd778065..., read ONCE): **THE CRAB SURVIVES THE ESTIMATE**
+
+| strength | arm | reached | collided | left | timeout | median time (s) | median path/chord | median min clearance (m) |
+|---|---|---|---|---|---|---|---|---|
+| x1.0 | any | 55/60 | 4 | 1 | 0 | 158.03 | 1.09 | 11.91 |
+| x1.0 | any+crab (told) | 58/60 | 1 | 0 | 1 | 139.67 | 1.03 | 13.31 |
+| x1.0 | **any+crab-est** | **58/60** | 1 | 0 | 1 | 136.18 | 1.04 | 12.96 |
+| x1.5 | any | 40/60 | 8 | 2 | 10 | 144.93 | 1.10 | 9.21 |
+| x1.5 | any+crab (told) | 49/60 | 3 | 0 | 8 | 138.10 | 1.04 | 13.30 |
+| x1.5 | **any+crab-est** | **47/60** | 3 | 0 | 10 | 139.97 | 1.05 | 11.83 |
+
+**The verdict (registered).**
+* **E1:** at x1.5 the estimated crab reaches 47 against `any`'s 40, 7 more. At least 5 was needed: **HELD**.
+* **E2:** it reaches 2 fewer than the told crab's 49. At most 3 was allowed: **HELD**.
+* So **THE CRAB SURVIVES THE ESTIMATE**.
+
+**Predictions.**
+* **N1 held** (60).
+* **N2 held** (50).
+* **N3 held** (60): the same 3 collisions as the told crab.
+* **N4 held** (65): 58 of 60 at x1.0.
+* **N5 held** (55): of the 4 flights the estimated arm lost where the told arm reached, 2 were lost in the first window.
+
+**What it says.**
+* A crab that infers the mean current from its own drift, over one period of the current's slowest swing, keeps almost all of
+  what the told crab gains. At x1.5 it reaches 47 against 49, where `any` reaches 40.
+* At x1.0 it reaches as many as the told crab.
+* Its extra losses at x1.5 are timeouts (10 against 8), not collisions.
+* Half of the flights it lost where the told crab arrived went wrong inside the first 63 s, while its estimate was still
+  filling from zero.
+
+**What it would not say.** FOLLOW-UP 3's, 5's and 7's lists stand:
+* a perfect position fix and log;
+* an exact map;
+* one hull and one autopilot;
+* the current is one generator's;
+* x1.5 is of my own making.
+
+The window comes from one principle, and it was not tuned. A filter that knows the current's form, and a start that is not
+zero, are other rounds.

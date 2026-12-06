@@ -3855,8 +3855,15 @@ export const NEXT_ROUNDS = [
         why: "The documented failures in a current are collisions on the way, not arrival failures (follow-up 1). PARTLY DONE 2026-11-23 (unnumbered, working branch, nothing shipped): FOLLOW-UP 7 of brain/SUB_FIELD_NAV_WIP.md, registered before any code, flown once on HELD7 (seeds 701 to 760, two current strengths, four arms, 480 flights in brain/subCurrentHeld7.jsonl). The CRAB ANGLE works: at the HELD4 strength 56 of 60 became 60 of 60 and at 1.5 times it 38 became 48 (10 gained, 0 lost, p 0.002; collisions 12 to 1). The MARGIN raised by the quarter-turn drift did not help alone and made the crab worse (0 gained, 7 lost at x1.5), so the registered designated arm (crab + margin) was PARTLY SUPPORTED and the worse of the two. STILL OPEN here: the current IN THE COST (a cell costs more against the set, which needs the field solver's cost model changed) and the turn radius in the margin as its own term.",
     },
     {
+        id: "nav-current-estimate-warm-start",
+        blocker: "OPEN",
+        what: "From FOLLOW-UP 20 (brain/SUB_FIELD_NAV_WIP.md RESULT): the estimated crab kept the told crab's gain to within 2 of 60 at x1.5, and half of the flights it lost where the told crab arrived went wrong inside the first 63 s, while its estimate filled from zero.",
+        how: "Register first: the estimated crab with ONE change, a start that is not zero (the estimate over the first seconds' drift held before the plan is flown, a stated number of seconds, not tuned), against the zero-start estimate and the told crab at x1.5 on fresh seeds, the bars fixed first.",
+        why: "If the first window is where the estimate loses, a vessel that measures its drift before it sets off should close the last of the gap.",
+    },
+    {
         id: "nav-current-estimated",
-        blocker: "OPEN -- REGISTERED 2026-12-06 as FOLLOW-UP 20 [SERIES B] (brain/SUB_FIELD_NAV_WIP.md): the crab's current a 63 s running mean of the vessel's own drift, HELD20 seeds 20001-20060 at x1.0 and x1.5; not yet flown",
+        blocker: "DONE -- read 2026-12-06 as FOLLOW-UP 20 (brain/SUB_FIELD_NAV_WIP.md RESULT): THE CRAB SURVIVES THE ESTIMATE -- at x1.5 the estimated crab reaches 47 of 60 against any's 40 (E1) and the told crab's 49 (E2); 58 of 60 at x1.0; N1-N5 all held",
         what: "FOLLOW-UP 7's crab arm is TOLD the mean current exactly. A real vessel knows its water velocity and its ground velocity and has to infer the current from the difference, while the unsteady part moves under it.",
         how: "The crab arm with the mean current estimated as a running average of (ground velocity minus water velocity) over a window, started at zero, on fresh seeds at the same two strengths; the told-current arm is the ceiling and `any` the floor. A registered window, no tuning on the held set.",
         why: "The crab gain (63 to 80 percent at x1.5) is a ceiling until the current is something the vessel can estimate; whether it survives the estimate is the question.",
