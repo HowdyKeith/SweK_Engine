@@ -123,6 +123,44 @@ export const ES25 = Object.freeze({ ...ES18, seed: 9025 });
 export const R25_TRAIN_SET = Object.freeze(Array.from({ length: 32 }, (_, i) => 228001 + i)), R25_SELECTION_SET = Object.freeze(Array.from({ length: 16 }, (_, i) => 228501 + i)), R25_HELD_SET = Object.freeze(Array.from({ length: 96 }, (_, i) => 229001 + i));
 /** Round 25's fitness: the mission value (at the mission's price, round 18's) of the blow captain, summed over the seeds. */
 export function fitnessBlow(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValue(runBlow(s, theta, opts)); return f; }
+
+// ---- ROUND 26 (brain/SUB_STATIONS_WIP.md section 56): THE BLOW TOLD HOW LONG IT HAS BEEN HELD -------------------------------------------------------------------------------------------------------------------
+/**
+ * Round 25's blow captain with ONE change: BLOW reads an eleventh feature, HELD = the seconds over which BLOW fired on every tick up to and including the one before (ticks x dt), / 600; 0 when BLOW did
+ * not fire on the tick before. theta of 31: round 18's captain on the first 20, unchanged (SURFACE and DROP over their ten), BLOW's 11 weights after them (its ten features, then HELD). `.fired` adds
+ * `blow` and `longest` (the longest unbroken hold, in ticks). Round 25's learnedBlowCaptain is not changed.
+ */
+export const NW_STOP = NW + NF + 1, HELD_SCALE_S = 600;
+/** BLOW's eleven features in round 26: the ten (the bias "1" among them, as in round 25), then HELD. */
+export const BLOW_STOP_FEATURES = Object.freeze([...FEATURES, "held/600"]);
+export function learnedBlowStopCaptain(ctx, theta, opts = {}) {
+    if (!theta || theta.length !== NW_STOP || !Array.from(theta).every(Number.isFinite)) throw new Error(`learnedCourier: a blow-stop captain's theta must be ${NW_STOP} finite numbers`);
+    const inner = learnedCourierCaptain(ctx, Array.from(theta).slice(0, NW), opts), dt = opts.dt || 1 / 30;
+    let blow = 0, run = 0, longest = 0;
+    const out = (s, mission, current, aux) => {
+        let cmd = inner(s, mission, current, aux);
+        const x = [...inner.features, (run * dt) / HELD_SCALE_S];
+        let z = 0; for (let i = 0; i <= NF; i++) z += theta[NW + i] * x[i];
+        if (z > 0) { blow++; run++; if (run > longest) longest = run; cmd = sanitize({ ...cmd, ballast: -1 }); } else run = 0;
+        return cmd;
+    };
+    Object.defineProperty(out, "log", { get: () => inner.log });
+    Object.defineProperty(out, "aux", { get: () => inner.aux });
+    Object.defineProperty(out, "fired", { get: () => ({ ...inner.fired, blow, longest }) });
+    Object.defineProperty(out, "features", { get: () => inner.features });
+    Object.defineProperty(out, "heldS", { get: () => run * dt });
+    return out;
+}
+/** One run of round 7's breached courier with the blow-stop captain; the record adds `blowTicks`, `ticks` and `longestHold` (ticks). */
+export function runBlowStop(seed, theta, opts = {}) {
+    let cap = null, ticks = 0;
+    const r = BC.run(seed, "BLOW-STOP", { ...opts, make: (ctx) => { const c = learnedBlowStopCaptain(ctx, theta); cap = (s, m, cur, aux) => (ticks++, c(s, m, cur, aux)); Object.defineProperty(cap, "aux", { get: () => c.aux }); Object.defineProperty(cap, "fired", { get: () => c.fired }); return cap; } });
+    return { ...r, blowTicks: cap ? cap.fired.blow : 0, longestHold: cap ? cap.fired.longest : 0, ticks };
+}
+export const ES26 = Object.freeze({ ...ES18, seed: 9026 });
+export const R26_TRAIN_SET = Object.freeze(Array.from({ length: 32 }, (_, i) => 230001 + i)), R26_SELECTION_SET = Object.freeze(Array.from({ length: 16 }, (_, i) => 230501 + i)), R26_HELD_SET = Object.freeze(Array.from({ length: 96 }, (_, i) => 231001 + i));
+/** Round 26's fitness: the mission value (at the mission's price) of the blow-stop captain, summed over the seeds. */
+export function fitnessBlowStop(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValue(runBlowStop(s, theta, opts)); return f; }
 export function fitnessPriced(theta, seeds, opts = {}) { let f = 0; for (const s of seeds) f += missionValue(runLearned(s, theta, opts)); return f; }
 
 /** The registered fitness over a set: goals + 2 x survived + 0.001 x the seconds lived. */

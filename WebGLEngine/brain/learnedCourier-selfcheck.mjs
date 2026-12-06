@@ -13,6 +13,9 @@
 //   R06 HELD on round 15's 211001 | R07 SELECTION on round 15's 210501.
 // 2026-12-05 -- ROUND 24 (section 8): 9 mutants of learnedCourier.mjs, every one red by name (first pass): D01 the seed 9018 | D02 round 15's ES numbers | D03 the price not doubled (3 red) |
 //   D04 the fitness at the mission's price | D05 the time left from 600 s (2) | D06 a lost boat with no lostAt free | D07 TRAIN from 226002 | D08 HELD on round 18's | D09 SELECTION 226502.
+// 2026-12-06 -- ROUND 26 (section 10): 9 mutants of learnedCourier.mjs's round-26 code, byte-safe worktree runner, this gate alone: S01 the seed 9025 1 | S02 HELD counting this tick too 1 | S03 HELD not reset when the
+//   blow stops 1 | S04 HELD's weight ignored 1 | S05 HELD in minutes 2 | S06 the ballast flooded 1 | S07 BLOW's weights from DROP's 2 | S08 the held set overlapping round 25's 1 | S09 the fitness of round 25's
+//   captain 0 FIRST (both of the row's thetas are valued the same by either captain); a theta that blows on every other tick (HELD's weight -60000) was added to the row, and S09 re-ran RED (1).
 // 2026-12-05 -- ROUND 25 (section 9): 9 mutants of learnedCourier.mjs, every one red by name (first pass): B01 the seed 9018 | B02 BLOW from SURFACE's weights (2 red) | B03 the ballast flooded, not blown |
 //   B04 the fitness at the doubled price | B05 nw ignored | B06 HELD from 229002 | B07 TRAIN on round 24's | B08 BLOW never counted | B09 the inner captain shown a changed weight.
 "use strict";
@@ -209,6 +212,43 @@ await (async () => {
         ok("the frozen BLOW captain is 30 finite weights in three units, round 25's ES, the mission's price, 32 TRAIN and 16 SELECTION runs, its fitness and 40 generations of history",
             j.round === 25 && j.theta.length === 30 && j.theta.every(Number.isFinite) && J(j.units) === J(["SURFACE", "DROP", "BLOW"]) && J(j.es) === J(L.ES25) && J(j.price) === J(L.PRICE) && j.verdictPrice === undefined && j.train === 32 && j.selection === 16 && j.history.length === 40 && Number.isFinite(j.selFit) && Number.isFinite(j.trainFit), J({ trainFit: j.trainFit, selFit: j.selFit }));
     } catch (e) { ok("section 9 ran to the end", false, "THREW " + String(e && e.message)); }
+})();
+
+sec("10. ROUND 26 (section 56): round 25's blow captain with BLOW told how long it has been held");
+await (async () => {
+    try {
+        ok("round 26's ES is round 18's with the seed 9026; the blow-stop theta is 31 (20 + BLOW's 10 + HELD), HELD in units of 600 s, BLOW's features the ten then held/600", J({ ...L.ES26, seed: 9018 }) === J(L.ES18) && L.ES26.seed === 9026 && Object.isFrozen(L.ES26) && L.NW_STOP === 31 && L.HELD_SCALE_S === 600 && J(L.BLOW_STOP_FEATURES) === J([...L.FEATURES, "held/600"]));
+        ok("the blow-stop captain refuses round 25's theta of 30 and a theta with a NaN", /31 finite/.test(throws(() => L.learnedBlowStopCaptain({ read: () => ({}), nav: {}, pos: () => [0, 0] }, new Array(30).fill(0))) || "") && /31 finite/.test(throws(() => L.learnedBlowStopCaptain({ read: () => ({}), nav: {}, pos: () => [0, 0] }, [...new Array(30).fill(0), NaN])) || ""));
+        const z25 = new Array(L.NW3).fill(0), z26 = new Array(L.NW_STOP).fill(0);
+        const on25 = z25.slice(); on25[L.NW + L.NF - 1] = 1; const on26 = z26.slice(); on26[L.NW + L.NF - 1] = 1;
+        const a = L.runBlow(189001, on25), b = L.runBlowStop(189001, on26), a0 = L.runBlow(189001, z25), b0 = L.runBlowStop(189001, z26);
+        ok("!! WITH HELD'S WEIGHT 0 IT IS ROUND 25'S CAPTAIN: on DEV 189001, BLOW's bias on (fires every tick) and all zeros, the same runs as round 25's (goals, status, lost at, surfaced), the same ticks blown", J([a.goals, a.status, a.lostAt, a.surfacedAfterBreachS, a.blowTicks]) === J([b.goals, b.status, b.lostAt, b.surfacedAfterBreachS, b.blowTicks]) && J([a0.goals, a0.status, a0.lostAt, a0.blowTicks]) === J([b0.goals, b0.status, b0.lostAt, b0.blowTicks]) && b.longestHold === b.ticks && b0.longestHold === 0, J({ blow: b.blowTicks, ticks: b.ticks }));
+        const stop = on26.slice(); stop[L.NW_STOP - 1] = -60;   // 1 - 60 x held/600 > 0 while held < 10 s
+        const c = L.runBlowStop(189001, stop);
+        ok("!! HELD COUNTS THE SECONDS HELD AND CAN STOP THE BLOW: bias 1 and HELD's weight -60 hold it exactly 10 s (300 ticks) at a time, let go for one tick, and take it again", c.longestHold === 300 && c.blowTicks < c.ticks && c.blowTicks >= c.ticks - Math.ceil(c.ticks / 301) && c.blowTicks > 0, J({ longest: c.longestHold, blow: c.blowTicks, ticks: c.ticks }));
+        const pos = on26.slice(); pos[L.NW + L.NF - 1] = -1; pos[L.NW_STOP - 1] = 1000;   // fires only once held: never starts
+        const d = L.runBlowStop(189001, pos);
+        ok("!! HELD IS 0 WHEN THE BLOW WAS NOT HELD ON THE TICK BEFORE: a BLOW that fires only when already held never starts", d.blowTicks === 0 && d.longestHold === 0);
+        const sur = z26.slice(); sur[L.NF - 1] = 1; const e = L.runBlowStop(189001, sur), f = L.runLearned(189001, sur.slice(0, L.NW));
+        ok("...and the first 20 weights are round 18's captain's own: SURFACE's bias on, BLOW silent, flies round 18's run", e.goals === f.goals && e.status === f.status && e.lostAt === f.lostAt && e.surfacedAfterBreachS === f.surfacedAfterBreachS && e.blowTicks === 0);
+        const flick = on26.slice(); flick[L.NW_STOP - 1] = -60000;   // held for one tick at a time: blown on every other tick, which loses this boat where round 25's held blow keeps it
+        const g = L.runBlowStop(189001, flick);
+        ok("round 26's fitness is the mission value at the MISSION'S price of the blow-stop captain's run, summed -- and not round 25's captain's (a blow flicked on every other tick is valued below the held one)", L.fitnessBlowStop(z26, [189001]) === L.missionValue(b0) && L.fitnessBlowStop(stop, [189001]) === L.missionValue(c) && L.fitnessBlowStop(flick, [189001]) === L.missionValue(g) && L.missionValue(g) < L.missionValue(L.runBlow(189001, flick.slice(0, L.NW3))), String(L.missionValue(g)));
+        const tr = await L.train({ seeds: [1], es: { ...L.ES26, generations: 1, lambda: 4, mu: 2 }, fit: async (th) => th.reduce((x, w) => x + w, 0), nw: L.NW_STOP });
+        ok("the ES trains a theta of 31 when told nw", tr.parents.every((p) => p.theta.length === 31));
+        const all = [L.TRAIN_SET, L.SELECTION_SET, L.HELD_SET, L.R15_TRAIN_SET, L.R15_SELECTION_SET, L.R15_HELD_SET, L.R18_TRAIN_SET, L.R18_SELECTION_SET, L.R18_HELD_SET, L.R24_TRAIN_SET, L.R24_SELECTION_SET, L.R24_HELD_SET, L.R25_TRAIN_SET, L.R25_SELECTION_SET, L.R25_HELD_SET];
+        ok("round 26's sets: TRAIN 230001-230032, SELECTION 230501-230516, HELD 231001-231096, each consecutive and disjoint from rounds 11, 15, 18, 24 and 25",
+            L.R26_TRAIN_SET.length === 32 && L.R26_TRAIN_SET[0] === 230001 && L.R26_TRAIN_SET[31] === 230032 && L.R26_SELECTION_SET.length === 16 && L.R26_SELECTION_SET[0] === 230501 && L.R26_SELECTION_SET[15] === 230516
+            && L.R26_HELD_SET.length === 96 && L.R26_HELD_SET[0] === 231001 && L.R26_HELD_SET[95] === 231096 && [L.R26_TRAIN_SET, L.R26_SELECTION_SET, L.R26_HELD_SET].every((S) => S.every((x, i) => i === 0 || x === S[i - 1] + 1))
+            && ![...L.R26_TRAIN_SET, ...L.R26_SELECTION_SET, ...L.R26_HELD_SET].some((x) => all.some((S) => S.includes(x))));
+        const note = fs.readFileSync(new URL("./SUB_STATIONS_WIP.md", import.meta.url), "utf8").replace(/\s+/g, " ");
+        ok("the registration (section 56) says the same: HELD for BLOW only, seed 9026, the sets, the five crews", /an eleventh feature, for the BLOW unit only: HELD, the seconds the blow has been held, \/ 600/.test(note) && /seed 9026/.test(note) && /TRAIN: 230001 to 230032\. SELECTION: 230501 to 230516\. HELD: 231001 to 231096\./.test(note) && /BLOW-STOP, COND, BLOW, BUDGET and HOLD-C on each HELD seed/.test(note));
+        const fz = new URL("./learnedCourierBlowStop.json", import.meta.url);
+        if (!fs.existsSync(fz)) { console.log("  NOT YET  brain/learnedCourierBlowStop.json is written by the training (tools/ship/trainLearnedCourier.mjs --round 26 --write) and committed before HELD is flown"); return; }
+        const j = JSON.parse(fs.readFileSync(fz, "utf8"));
+        ok("the frozen BLOW-STOP captain is 31 finite weights, round 26's ES, the mission's price, 32 TRAIN and 16 SELECTION runs, its fitness and 40 generations of history",
+            j.round === 26 && j.theta.length === 31 && j.theta.every(Number.isFinite) && J(j.units) === J(["SURFACE", "DROP", "BLOW"]) && J(j.blowFeatures) === J(L.BLOW_STOP_FEATURES) && J(j.es) === J(L.ES26) && J(j.price) === J(L.PRICE) && j.train === 32 && j.selection === 16 && j.history.length === 40 && Number.isFinite(j.selFit) && Number.isFinite(j.trainFit), J({ trainFit: j.trainFit, selFit: j.selFit }));
+    } catch (e) { ok("section 10 ran to the end", false, "THREW " + String(e && e.message)); }
 })();
 
 finished = true;
