@@ -3457,7 +3457,7 @@ export const NEXT_ROUNDS = [
         id: "nav-current-estimated",
         blocker: "OPEN",
         what: "FOLLOW-UP 7's crab arm is TOLD the mean current exactly. A real vessel knows its water velocity and its ground velocity and has to infer the current from the difference, while the unsteady part moves under it.",
-        how: "The crab arm with the mean current estimated as a running average of (ground velocity minus water velocity) over a window, started at zero, on fresh seeds at the same two strengths; the told-current arm is the ceiling and `any` the floor. A registered window, no tuning on the held set.",
+        how: "[REGISTERED 2026-12-06 as FOLLOW-UP 16 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, before any code: sensor error 0.07 m/s, windows 1, 30 (designated), 90 s, zero-filled and one warm start, HELD16 = seeds 17,001 to 17,060.] The crab arm with the mean current estimated as a running average of (ground velocity minus water velocity) over a window, started at zero, on fresh seeds at the same two strengths; the told-current arm is the ceiling and `any` the floor. A registered window, no tuning on the held set.",
         why: "The crab gain (63 to 80 percent at x1.5) is a ceiling until the current is something the vessel can estimate; whether it survives the estimate is the question.",
     },
     {
