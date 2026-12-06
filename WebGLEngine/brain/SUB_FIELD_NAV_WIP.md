@@ -1095,6 +1095,27 @@ Reached of 60 (collided; timed out; left), the median estimate error and from 90
 
 **The honest summary.** A vessel that estimates the current from the difference of two velocity readings, at a sensor error of 0.07 m/s and a 30 s average, flies the crab arm as well as one that is told the current: the estimate is not what limits it. What limits it is the crab arm, whose gain over ignoring the current was +4 of 60 at x1.5 and negative at x1.0 on this set against +10 and +4 on the last.
 
+## FOLLOW-UP 17 [SERIES B]: DOES THE TOLD CRAB ARM REPEAT? (nextRounds entry `nav-crab-replicate`, picked up 2026-12-06; Keith: "register nav-crab-replicate"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 7's crab arm (`any+crab`: the nose turned so that the water velocity plus the TOLD mean current lies along the field's ground course) reached 48 of 60 at x1.5 against `any`'s 38 (10 gained, 0 lost, p 0.002) and 60 against 56 at x1.0 (4 gained, 0 lost) on HELD7 (seeds 701 to 760). On HELD16's fresh seeds (17,001 to 17,060, FOLLOW-UP 16) the same two arms reached 42 against 38 at x1.5 (7 gained, 3 lost, p 0.34) and **55 against 58 at x1.0 (1 gained, 4 LOST; collisions 4 against 1)**. The sign at x1.0 is different between two 60-seed sets, and the estimating arm of FOLLOW-UP 16 was measured against a ceiling that may not exist. Before anything is built on the crab arm it is read on a third, larger set.
+
+**Nothing new is built in the flight code.** `brain/subCurrentNav.mjs` (`flyCurrent`, `crabHeading`, `currentScenario`) is called unchanged; the only new things are a study command, `tools/ship/subCrabReplicateStudy.mjs`, and its gate. **Arms flown: `any` and `any+crab`, at x1.0 and x1.5 (the same two strengths), on HELD17 = seeds 18,001 to 18,120 of hard-current (120 scenarios, 480 flights), flown ONCE**, after the study command and its gate are sabotaged. DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result; nothing in the arms can be amended (there is nothing to tune).
+
+**Checks first (a failure: NOT WEIGHED).** THE FLIGHTS ARE THE FLIGHTS THAT WERE RECORDED: `flyCurrent` on seeds 701, 702 and 703 of HELD7 and 17,001, 17,002 and 17,003 of HELD16, both arms and both strengths (24 flights), reproduces the status, ticks and path in `brain/subCurrentHeld7.jsonl` and `brain/subEstCurrentHeld16.jsonl` (to a micrometre in path). If it does not, the code is not the code that flew those sets and nothing below is read.
+
+**The registered tests (paired by seed, over the 120 scenarios of HELD17).** *Gained* is a seed where `any+crab` arrives and `any` does not; *lost* the opposite.
+* **R1 THE X1.5 GAIN REPEATS**: at x1.5 gained minus lost is at least **8** (HELD16's own pace was +4 of 60, that is +8 of 120; HELD7's +10 of 60 would be +20).
+* **R2 THE X1.0 CRAB DOES NO HARM**: at x1.0 `any+crab` reaches **no fewer than `any` minus 3** AND collides **no more than `any` plus 3**.
+* **Verdict.** **SUPPORTED** iff R1 and R2 hold (the crab arm is a gain where the current is strong and harmless where it is weak); **PARTLY SUPPORTED** iff one holds; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's reached, collisions, exits, timeouts, median arrival time and path over chord; the paired gained and lost with the exact sign test (labelled post hoc) at each strength; **the POOLED reading over the three sets (HELD7 seeds 701 to 760, HELD16 seeds 17,001 to 17,060 and HELD17), 240 scenarios at each strength, gained and lost and the sign test, labelled post hoc and read from the three recorded files**; and, at x1.0, **the seeds the crab lost** (`any` arrived, `any+crab` did not) of HELD16 and HELD17 with their status (collided, left, timed out), the scenario's mean current and the least clearance of both flights: a list for the next round to look at, not a result.
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **E1**: the flights are the recorded flights. 95 percent. **E2**: R1 holds. 55 percent (the pooled sign of the gain is positive in both earlier sets; its size is what is in doubt). **E3**: R2 holds. 55 percent. **E4**: the verdict is SUPPORTED. 30 percent.
+* **E5**: pooled over the three sets at x1.5 the crab gains more seeds than it loses. 90 percent. **E6**: pooled over the three sets at x1.0 the crab gains no more seeds than it loses (not a gain where the current is weak). 55 percent.
+
+**What a result would not say.** The mean current is TOLD exactly in both arms (FOLLOW-UP 16 showed an estimate costs nothing at the sensor error it used); the scenarios are hard-current only, one generator; the crab is the formula of FOLLOW-UP 7 with its clamp of 0.9 and no margin. Three 60-to-120-seed sets pooled are not one random sample of anything but this generator at these seeds, and the pooled sign test treats them as if they were. A list of seeds the crab lost is a place to look, not a cause.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
