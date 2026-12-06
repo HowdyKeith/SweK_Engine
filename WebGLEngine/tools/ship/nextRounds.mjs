@@ -3538,7 +3538,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-pvlp011-or-weight",
-        blocker: "OPEN",
+        blocker: "OPEN -- REGISTERED 2026-12-06 as Part 112 (brain/FLY_RETINOTOPY_RF_WIP.md): discs that pop on (Ache 2019 Figure S3B, read off the figure first), DIV against SUB on LPLC2's share; the figure not yet read, no code",
         what: "From Part 111 (brain/FLY_RETINOTOPY_RF_WIP.md): PVLP011 in V_i1's place (DIV, b 0.449) brings the Giant Fibre's peak times to 3.8 ms of the fly's, against the base's 4.3 -- but NONE (no inhibition at all) is 2.8 and SUB (W_LPLC2 x 0.567) 2.3. So the peak times do not need the inhibition, and the bar Part 111 cleared was weak.",
         how: "Register first: a test that can tell a divisive PVLP011 from a smaller excitatory weight -- a stimulus where they part (two looms at once, or a loom after a long dim, where divisive gain and a weight change predict different peak heights or times) -- with the forms, the fly's numbers to compare with, and the rule fixed before any run.",
         why: "Part 111 says PVLP011 can do V_i1's job, not that the job needs doing; the next fact is which stimulus needs it.",
@@ -3601,7 +3601,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "stations-learner-blow-stop",
-        blocker: "OPEN",
+        blocker: "OPEN -- REGISTERED 2026-12-06 as round 26 (brain/SUB_STATIONS_WIP.md section 56): HELD, the seconds the blow has been held, as BLOW's eleventh feature; ES seed 9026; sets 230001-230032 / 230501-230516 / 231001-231096; not yet trained or flown",
         what: "From round 25 (brain/SUB_STATIONS_WIP.md section 55): the learner given a third unit, BLOW, held it on 0.80 of ticks; it lost no boat on 96 HELD seeds (COND 11, HOLD-C 6) but made 0.83 goals against COND's 2.78. Its blow leans on dropped (3.50) and breached (2.32) with a bias of only -0.44: nothing in its ten features says how long it has been blowing, so it cannot learn to stop.",
         how: "Register first: round 25 with ONE change, an eleventh feature, the seconds since the blow began (0 when not blowing, /600), new TRAIN, SELECTION and HELD blocks and a new ES seed; BLOW-STOP against COND on value by verdict15 at the mission's price, against round 25's BLOW reported.",
         why: "Round 25 found the safest captain yet and the least useful; whether a learner can hold the blow only as long as the leak needs is the open half of rounds 16, 19 and 25.",
@@ -3807,7 +3807,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-current-estimated",
-        blocker: "OPEN",
+        blocker: "OPEN -- REGISTERED 2026-12-06 as FOLLOW-UP 20 [SERIES B] (brain/SUB_FIELD_NAV_WIP.md): the crab's current a 63 s running mean of the vessel's own drift, HELD20 seeds 20001-20060 at x1.0 and x1.5; not yet flown",
         what: "FOLLOW-UP 7's crab arm is TOLD the mean current exactly. A real vessel knows its water velocity and its ground velocity and has to infer the current from the difference, while the unsteady part moves under it.",
         how: "The crab arm with the mean current estimated as a running average of (ground velocity minus water velocity) over a window, started at zero, on fresh seeds at the same two strengths; the told-current arm is the ceiling and `any` the floor. A registered window, no tuning on the held set.",
         why: "The crab gain (63 to 80 percent at x1.5) is a ceiling until the current is something the vessel can estimate; whether it survives the estimate is the question.",
@@ -4600,7 +4600,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trainer-gunner-survival",
-        blocker: "OPEN",
+        blocker: "OPEN -- REGISTERED 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md): stern, beam and head-on with the parts trigger, gunners firing and silent, seeds 401-432; not yet flown. The parts trigger as the default stays Keith's call",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
         how: "Register first ONE change to how long a trainer lives inside the gunners' reach -- the approach (a climb or dive to the standoff), the closing speed, or the attack's direction (beam or head-on against the same seeds) -- with the parts trigger on in every arm; and separately decide whether the parts trigger becomes the trainers' default in bomberFight.build (it changes every bomber fight's numbers).",
         why: "The stern attack still loses to the gunners, and that is now the only thing it loses to.",
