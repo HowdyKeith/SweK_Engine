@@ -309,7 +309,7 @@ let lost; try { lost = localStorage.atlantisLost; } catch {}
 
 // the graphics adapter comes first, because it decides the level of a first visit. The dedicated card first; when the
 // browser gives none for that, ask without a preference, then for the integrated one. ?gpu=low: the integrated adapter
-if (!navigator.gpu) fail('This scene needs WebGPU. Try a current Chrome or Edge.');
+if (!navigator.gpu) { const M0 = await import('/ui/webgpuProbe.mjs'), W0 = M0.describeWebGPU({ navigator, isSecureContext: window.isSecureContext, location }); if (W0.reason === 'insecure-origin') M0.showOriginBanner(W0); fail(W0.reason === 'insecure-origin' ? W0.message : 'This scene needs WebGPU. Try a current Chrome or Edge.'); } // SweK patch: ask whether the origin withheld WebGPU before blaming the browser (ui/webgpuOrigin-selfcheck)
 let adapter = null;
 for (const p of QP.get('gpu') === 'low' ? ['low-power'] : ['high-performance', '', 'low-power'])
   adapter ||= await navigator.gpu.requestAdapter(p ? { powerPreference: p } : {}).catch(() => null);

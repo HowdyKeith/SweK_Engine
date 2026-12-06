@@ -1747,8 +1747,8 @@ const say = (m, to, ms) => {
   return new Promise((r) => { a.ready.then(() => setTimeout(r)); setTimeout(r, document.hidden ? 0 : 1e3); });
 };
 const fail = (m) => { throw new Error(m, { cause: 1 }); }; // cause marks a message that is shown as it is
-if (!navigator.gpu) fail('This scene needs WebGPU. Try a current Chrome or Edge.');
-const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+if (!navigator.gpu) { const M0 = await import('/ui/webgpuProbe.mjs'), W0 = M0.describeWebGPU({ navigator, isSecureContext: window.isSecureContext, location }); if (W0.reason === 'insecure-origin') M0.showOriginBanner(W0); fail(W0.reason === 'insecure-origin' ? W0.message : 'This scene needs WebGPU. Try a current Chrome or Edge.'); } // SweK patch: ask whether the origin withheld WebGPU before blaming the browser (ui/webgpuOrigin-selfcheck)
+const adapter = await navigator.gpu.requestAdapter((await import('/ui/webgpuProbe.mjs')).adapterOptions('high-performance')); // SweK patch: no preference where the browser ignores it
 if (!adapter) fail('No WebGPU adapter found.');
 $('w').hidden = !!navigator.userAgentData; // only Chromium-based browsers have it
 const hasTS = adapter.features.has('timestamp-query');

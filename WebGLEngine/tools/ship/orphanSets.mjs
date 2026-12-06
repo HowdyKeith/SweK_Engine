@@ -338,6 +338,24 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSwitchStudy.mjs",
         "tools/bakeCompassRingTopology.mjs",
         "tools/bakeGfVisualTopology.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: inspiring-mayer's port of von Reyn 2017's Giant Fibre loom model (vendored with provenance beside it); nothing in the tree imports it yet, so only its gate calls it.
+        "brain/vonReynGf.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: this line's (epic-cori's) bomber attack-direction study command (docs/BOMBER-ATTACK-DIRECTION.md), run as the command its registration names; it exports its rules for its gate and nothing else imports it.
+        "tools/ship/bomberAttackDirection.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: ccr-6c3eeb7c's peer-runner probe that proves a GPU class at claim time; tools/ship/peerJobsCmd.mjs spawns it BY PATH in its own process with a time limit (so a driver crash takes the probe down, not the peer), which the import graph cannot see.
+        "tools/ship/gpuProbe.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: series B's FOLLOW-UP 22 command (registered as 17; brain/SUB_FIELD_NAV_WIP.md), run as the command its registration names and called by nothing but its own gate, as FOLLOW-UP 13 to 15 above.
+        "tools/ship/subCrabReplicateStudy.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: series B's FOLLOW-UP 23 command (registered as 18), the same shape.
+        "tools/ship/subEnergyStudy.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: series B's FOLLOW-UP 21 command (registered as 16), the same shape.
+        "tools/ship/subEstCurrentStudy.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade round 12 command (brain/SUB_EVADE_CONTRAST_WIP.md), run as its registration names; its exports are for its gate.
+        "tools/ship/takeEvadeContrast.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade pingaway command (brain/SUB_EVADE_PINGAWAY_WIP.md), the same shape.
+        "tools/ship/takeEvadePingaway.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade type round command (brain/SUB_EVADE_TYPE_WIP.md), the same shape; the mutation harness names it as its example target, a mention and not a wire.
+        "tools/ship/takeEvadeType.mjs",
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
     proseRescued: Object.freeze([
@@ -789,6 +807,12 @@ export const RECORDED = Object.freeze({
         "tools/ship/trainTurretSeatFleet2.mjs",
         "tools/ship/trainTurretSeatToday.mjs",
         "tools/splatPack.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: ccr-6c3eeb7c's peer-runner probe that proves a GPU class at claim time; tools/ship/peerJobsCmd.mjs spawns it BY PATH in its own process with a time limit (so a driver crash takes the probe down, not the peer), which the import graph cannot see.
+        "tools/ship/gpuProbe.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade pingaway command (brain/SUB_EVADE_PINGAWAY_WIP.md), the same shape.
+        "tools/ship/takeEvadePingaway.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade type round command (brain/SUB_EVADE_TYPE_WIP.md), the same shape; the mutation harness names it as its example target, a mention and not a wire.
+        "tools/ship/takeEvadeType.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.
@@ -859,6 +883,10 @@ export const RECORDED = Object.freeze({
         // v4895 -- VENDORED ORIGINALS KEPT UNLOADED ON PURPOSE: pinned byte-for-byte (vendor/snowflow, vendor/web-ocean) and READ by their gates for their rules and numbers; the engine runs the
         // adaptations in render/ and world/ocean/, never these. Not orphans to wire or delete -- deleting them loses the provenance the pins prove -- so they are recorded, with this reason.
         "vendor/web-ocean/js/main.js",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: ccr-6c3eeb7c's peer-runner probe that proves a GPU class at claim time; tools/ship/peerJobsCmd.mjs spawns it BY PATH in its own process with a time limit (so a driver crash takes the probe down, not the peer), which the import graph cannot see.
+        "tools/ship/gpuProbe.mjs",
+        // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade pingaway command (brain/SUB_EVADE_PINGAWAY_WIP.md), the same shape.
+        "tools/ship/takeEvadePingaway.mjs",
     ]),
 });
 

@@ -245,11 +245,13 @@ console.log("\n2. THE TRIGGER COUNTS CO-OCCURRENCE AND THE DECISION NEEDS 5");
     // CONVENTION with a generic-only shared-identifier list, exactly as the branch recorded for it at v4478 (2 -> 3 there): both halves are emitted by one reduceTree() call, so they cannot drift and an IR would buy nothing.
     // v4933 -- 9 / 5 -> 10 / 6, read before raising: render/volumetricFog.mjs is the new DUPLICATION (ign and sigmaAt in both halves, the march held to one CPU twin,
     // fogCPU, by design); render/infiniteGrid.mjs is the new CONVENTION (it shares the gridLine name and nothing computed twice that a twin does not already hold).
-    ok("*** of the files the trigger counts, TEN duplicate a computation and SIX share only a convention ***",
-        C.duplication.length === 10 && C.convention.length === 6,
+    // 2026-12-06 (v4939 publish merge) -- 10 / 6 -> 10 / 7, read before raising: render/gardenDepth.mjs is the new CONVENTION. Its WGSL tap turns the garden's depth
+    // into forward distances and its GLSL occluder discards open water; the two share only the SKY and NEAR constants, spliced from the one JS module, and compute nothing twice.
+    ok("*** of the files the trigger counts, TEN duplicate a computation and SEVEN share only a convention ***",
+        C.duplication.length === 10 && C.convention.length === 7,
         `${C.duplication.length} DUPLICATION, ${C.convention.length} CONVENTION out of ${census.both.length} -- and ${C.disjoint.length} DISJOINT, REPORTED rather than asserted because that class is the noise this gate exists to name. An IR replaces DUPLICATION; it can do nothing for a file whose two halves compute different things, and render/bloomFused.mjs exists precisely because WebGPU can fuse what WebGL2 cannot`);
     ok("  ...and the two that bear on the decision are exactly the two that survived a detector replacement",
-        C.duplication.length + C.convention.length === 16,   // v4526 merge: 7 -> 11; specularProbeLit: 11 -> 13; v4884: zoomBlurExact: 13 -> 14; v4933: volumetricFog and infiniteGrid: 14 -> 16
+        C.duplication.length + C.convention.length === 17,   // v4526 merge: 7 -> 11; specularProbeLit: 11 -> 13; v4884: zoomBlurExact: 13 -> 14; v4933: volumetricFog and infiniteGrid: 14 -> 16; v4939: gardenDepth: 16 -> 17
         `main's v4383 replaced shaderCensus's detector and \`both\` fell 14 -> ${census.both.length}, a 29% move in the headline number. DUPLICATION and CONVENTION did not change by one file. THIS IS A CONTROL THAT WAS RUN WITHOUT BEING PLANNED: the round predicted the count was measuring something other than the claim, and then an independent correction to the count left the claim untouched`);
     ok("  and the five are named, so the decision rests on a list rather than on a number",
         C.duplication.every((r) => r.real.length >= DUPLICATION_MIN),

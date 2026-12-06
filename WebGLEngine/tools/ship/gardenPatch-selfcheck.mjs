@@ -64,7 +64,7 @@ section(() => {
 console.log("\n3. THE PATCHES");
 section(() => {
     const js = G.joined(read), tpl = read("source/template.html"), n = (s, t) => s.split(t).length - 1;
-    ok("!! each patch anchors in upstream's text exactly as often as it says (script and template)", G.PATCHES.every((p) => n(js, p.find) === p.count) && G.HEAD_PATCHES.every((p) => n(tpl, p.find) === p.count) && G.PATCHES.length === 7 && G.HEAD_PATCHES.length === 1);
+    ok("!! each patch anchors in upstream's text exactly as often as it says (script and template)", G.PATCHES.every((p) => n(js, p.find) === p.count) && G.HEAD_PATCHES.every((p) => n(tpl, p.find) === p.count) && G.PATCHES.length === 9 && G.HEAD_PATCHES.length === 1);
     let threw = ""; try { G.applyPatches(js.replace("collide();\n  }\n  render();", "collide(); }\n  render();"), G.PATCHES); } catch (e) { threw = e.message; }
     ok("!! a moved anchor throws by name, and nothing is made", /patch "camera" anchors 0 times/.test(threw), threw);
     const html = G.buildHost(read), on = fs.readFileSync(path.join(ENG, G.HOST_PATH), "utf8");
@@ -110,7 +110,12 @@ section(() => {
     const srcHits = G.FILES.concat("dev.js").filter((f) => net.test(read(`source/src/${f}`)));
     const page = scriptOf(fs.readFileSync(path.join(ENG, G.HOST_PATH), "utf8"));
     const TAPIMP = "import('/render/gardenDepth.mjs')", dmod = fs.readFileSync(path.join(ENG, "render/gardenDepth.mjs"), "utf8");
-    ok("!! the vendored sources and the generated page's script make no network request, but for the depth tap's one same-origin module (hosted only), which makes none", srcHits.length === 0 && page.split(TAPIMP).length === 2 && !net.test(page.split(TAPIMP).join("")) && !net.test(dmod) && !/^\s*import\b/m.test(dmod), J(srcHits));
+    // 2026-12-06 (v4939): and the origin and adapter patches' same-origin ui/webgpuProbe.mjs (twice: the absent-WebGPU branch and the adapter request), which makes none and imports nothing.
+    const PROBEIMP = "import('/ui/webgpuProbe.mjs')", pmod = fs.readFileSync(path.join(ENG, "ui/webgpuProbe.mjs"), "utf8");
+    // SABOTAGED 2026-12-06: `export const __s = () => fetch("/x");` appended to ui/webgpuProbe.mjs -> this row red (1 FAILED), restored.
+    // the probe is read for request APIs only: its http(s) strings are the localhost and tunnel addresses it tells the reader to open, never requested by it.
+    const REQ = /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\s*\(/;
+    ok("!! the vendored sources and the generated page's script make no network request, but for the depth tap's one same-origin module (hosted only) and ui/webgpuProbe.mjs (the origin and adapter patches, twice), which make none", srcHits.length === 0 && page.split(TAPIMP).length === 2 && page.split(PROBEIMP).length === 3 && !net.test(page.split(TAPIMP).join("").split(PROBEIMP).join("")) && !net.test(dmod) && !/^\s*import\b/m.test(dmod) && !REQ.test(pmod) && !/^\s*import\b/m.test(pmod), J(srcHits));
 });
 
 console.log("\n6. THE AQUARIUM'S GARDEN");

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 515,
+ "count": 517,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -182,6 +182,13 @@
    "f": "asteroids.html",
    "t": "Asteroids (autopilot)",
    "d": "A self-playing UFO hunts drifting rocks and dodges to survive. Tap to add a rock.",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "atlantis-host.html",
+   "t": "SweK &middot; Atlantis host",
+   "d": "The vendored Atlantis (noniv, MIT), a garden city at golden hour drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
    "g": "",
    "p": 0
   },
@@ -1400,6 +1407,13 @@
    "f": "gallery.html",
    "t": "SweK &middot; Demo Gallery",
    "d": "",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "garden-host.html",
+   "t": "SweK &middot; Garden host",
+   "d": "The vendored Abyssal Garden (noniv, MIT), an underwater world drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
    "g": "",
    "p": 0
   },

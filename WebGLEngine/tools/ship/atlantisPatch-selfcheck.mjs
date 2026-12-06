@@ -69,7 +69,7 @@ section(() => {
 console.log("\n3. THE PATCHES");
 section(() => {
     const js = G.joined(read), tpl = read("source/template.html"), n = (s, t) => s.split(t).length - 1;
-    ok("!! each patch anchors in upstream's text exactly as often as it says (script and template)", G.PATCHES.every((p) => n(js, p.find) === p.count) && G.HEAD_PATCHES.every((p) => n(tpl, p.find) === p.count) && G.PATCHES.length === 4 && G.HEAD_PATCHES.length === 1);
+    ok("!! each patch anchors in upstream's text exactly as often as it says (script and template)", G.PATCHES.every((p) => n(js, p.find) === p.count) && G.HEAD_PATCHES.every((p) => n(tpl, p.find) === p.count) && G.PATCHES.length === 5 && G.HEAD_PATCHES.length === 1);
     let threw = ""; try { G.applyPatches(js.replace("  if (solid) { collide(", "  if (solid) {  collide("), G.PATCHES); } catch (e) { threw = e.message; }
     ok("!! a moved anchor throws by name, and nothing is made", /patch "camera" anchors 0 times/.test(threw), threw);
     const html = G.buildHost(read), on = fs.readFileSync(path.join(ENG, G.HOST_PATH), "utf8");
@@ -102,7 +102,12 @@ section(() => {
     const net = /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\s*\(|https?:\/\/(?!github\.com\/Noniv\/atlantis|ko-fi\.com\/noniv|www\.w3\.org)/;
     const srcHits = G.FILES.concat("dev.js").filter((f) => net.test(read(`source/src/${f}`)));
     const page = fs.readFileSync(path.join(ENG, G.HOST_PATH), "utf8");
-    ok("!! the vendored sources and the generated page make no network request (its only links are upstream's own two, in the menu)", srcHits.length === 0 && !net.test(scriptOf(page)) && !net.test(page.replace(scriptOf(page), "")), J(srcHits));
+    // 2026-12-06 (v4939): but for the origin patch's one same-origin ui/webgpuProbe.mjs (the absent-WebGPU branch only), which makes no request and imports nothing.
+    const PROBEIMP = "import('/ui/webgpuProbe.mjs')", pmod = fs.readFileSync(path.join(ENG, "ui/webgpuProbe.mjs"), "utf8");
+    // SABOTAGED 2026-12-06: `export const __s = () => fetch("/x");` appended to ui/webgpuProbe.mjs -> this row red (1 FAILED), restored.
+    // the probe is read for request APIs only: its http(s) strings are the localhost and tunnel addresses it tells the reader to open, never requested by it.
+    const REQ = /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\s*\(/;
+    ok("!! the vendored sources and the generated page make no network request (its only links are upstream's own two, in the menu), but for the origin patch's one same-origin ui/webgpuProbe.mjs, which makes none", srcHits.length === 0 && scriptOf(page).split(PROBEIMP).length === 2 && !net.test(scriptOf(page).split(PROBEIMP).join("")) && !net.test(page.replace(scriptOf(page), "")) && !REQ.test(pmod) && !/^\s*import\b/m.test(pmod), J(srcHits));
 });
 
 console.log("\n6. THE MAPPING AND THE SWITCH");

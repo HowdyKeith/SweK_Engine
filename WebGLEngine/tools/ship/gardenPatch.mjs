@@ -12,6 +12,8 @@
 //   camera    each frame, after upstream's own movement, a host's camera ({x, y, z, yaw, pitch, fovY}: radians, upstream's own convention, which is web-ocean's: yaw 0 looks along -z, positive yaw
 //             turns toward +x) replaces upstream's: no keys, no velocity, no rock collision; the height is held at or below upstream's own ceiling, -1.2 m (the garden is drawn from under the surface);
 //   no-menu   hosted, the page goes straight into the scene (no "Dive in" menu, no pointer lock) and says ready once its first frame is drawn;
+//   origin    an absent navigator.gpu is explained by ui/webgpuProbe.mjs's describeWebGPU (an insecure origin is named as such) before upstream's 'try Chrome or Edge' line;
+//   adapter   the high-performance preference goes through ui/webgpuProbe.mjs's adapterOptions() (dropped on Windows, where Chrome ignores it and says so);
 //   head      the template's title and SweK's page metadata (the census's demo:* lines) and a header comment.
 // WHAT THEY DO NOT DO: no depth composite (a page's objects drawn over the frame are in front of all of the garden), no sound unless the frame is clicked (upstream starts it on a click or key; a
 // backdrop frame takes neither). NOT SEEN HERE: any of it on a GPU (this sandbox has no WebGPU adapter).
@@ -37,7 +39,7 @@ export const PINS = Object.freeze({
     "source/src/shaders.js": "a4744f7b16a2c3930e5097175937e6556fd3d82b668fbcb457154981eec87b29",
     "source/src/world.js": "7fc2821ecc95c4284a29fab3a6d6db77998be1872a65c2831de76ccb83719e73",
 });
-export const HOST_SHA256 = "a747ed047db7f5615cfc9b7d3d08d0e148774c25bfed660fb98273935aa9998c";
+export const HOST_SHA256 = "88146afb2e027c40b099b59be3acd845327820037d6d4b10e1e4dabaf5f389de";
 /** Upstream's wrapper, as source/build.mjs writes it (the gate checks the vendored build.mjs holds this text). */
 export const WRAP_SRC = "const wrap = (body) => `(async()=>{${body}\\n})().catch(e=>{console.error(e);document.body.className='l e';document.getElementById('s').textContent=(e.cause?'':'Failed to start: ')+e.message});`;";
 export const wrap = (body) => `(async()=>{${body}\n})().catch(e=>{console.error(e);document.body.className='l e';document.getElementById('s').textContent=(e.cause?'':'Failed to start: ')+e.message});`;
@@ -66,6 +68,12 @@ export const PATCHES = Object.freeze([
             "  if (TAP) TAP.collect({ x: F[CX], y: F[CY], z: F[CZ], yaw: F[YAW], pitch: F[PIT] }, (g) => { GA.depth = g; });\n" },
     { id: "no-menu", count: 1, find: "ui(true);\nrequestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); });",
         replace: "ui(!GA); // SweK patch: hosted, straight into the scene\nrequestAnimationFrame((t) => { F[LAST] = t; if (GA) GA.ready = true; requestAnimationFrame(frame); });" },
+    // 2026-12-06 (the v4939 publish): the page asks ui/webgpuProbe.mjs about the origin before it blames the browser for an absent navigator.gpu (ui/webgpuOrigin-selfcheck)
+    { id: "origin", count: 1, find: "if (!navigator.gpu) fail('This scene needs WebGPU. Try a current Chrome or Edge.');",
+        replace: "if (!navigator.gpu) { const M0 = await import('/ui/webgpuProbe.mjs'), W0 = M0.describeWebGPU({ navigator, isSecureContext: window.isSecureContext, location }); if (W0.reason === 'insecure-origin') M0.showOriginBanner(W0); fail(W0.reason === 'insecure-origin' ? W0.message : 'This scene needs WebGPU. Try a current Chrome or Edge.'); } // SweK patch: ask whether the origin withheld WebGPU before blaming the browser (ui/webgpuOrigin-selfcheck)" },
+    // 2026-12-06 (the v4939 publish): the power preference goes through adapterOptions(), which drops it on Windows where Chrome logs it as ignored (ui/webgpuProbe-selfcheck)
+    { id: "adapter", count: 1, find: "const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });",
+        replace: "const adapter = await navigator.gpu.requestAdapter((await import('/ui/webgpuProbe.mjs')).adapterOptions('high-performance')); // SweK patch: no preference where the browser ignores it" },
 ]);
 /** Patches on the template. */
 export const HEAD_PATCHES = Object.freeze([
