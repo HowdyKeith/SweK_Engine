@@ -94,3 +94,40 @@ DEV is free to read. **HELD (135001 to 135096) is NOT flown by this note's work 
 * **No mechanism is read** (a shorter interval could be louder against some boats and find a target sooner against others: no event is read).
 
 **What this does to HELD: nothing is changed.** HELD scores the registered rules. **On DEV one of my forecasts other than the two on R0 would have been wrong as the larger side** ("HURTS SOMEWHERE" at 55: none); they are scored on HELD only.
+
+## HELD RESULT (2026-12-06; `node tools/ship/takeEvadeShort.mjs held --write`, geometries 135001 to 135096 (192 duels a matchup), flown ONCE, exit 0; record `brain/subEvadeShortHeld.json`: 59 matchups, no check failed)
+
+**Process, said plainly.** Keith said "release round 9" (2026-12-06). **That is not the phrase I have flown a HELD set on ("fly HELD now"), so I asked what it meant** (fly the HELD set, or publish a numbered release); **he chose "Fly HELD now".** The HELD record was written by the command and is the one read below; the numbers are the command's. The round's DEV (134001 to 134096) was read and described in the section above.
+
+**R0 holds on HELD.** league7100 over league7001 **+1.238** (z 13.3) and over exploit7204 **+1.450** (z 11.5), the BASE rows, both decided at the standard bar (DEV: +1.249 and +1.501).
+
+**The registered readings on HELD (the rules are about this set):**
+* **RS1 THE REACH: HELPS against 0 of 14 opponents at 4.0, at 6.0 and at 12.0: "NARROW" three times; the effect HURTS against none.** Over the 42 effects **none HELPS and none HURTS** (DEV: none and none). The largest are **-0.222 (league7103 at 4.0, z -2.8), +0.215 (league7104 at 4.0, z 2.6), -0.214 (league7103 at 6.0, z -2.1) and -0.201 (exploit7200 at 6.0, z -1.9)**: **the nearest to the bar of 0.25 is 0.028 under it**, and none has an edge and a z over the bar together (an edge of 0.25 or more and z of 2 or more).
+* **RS2 THE COST: none. RS3 THE COMMON OPPONENTS: none. RS4 THE HEADLINE: "SHORT: 4.00 NARROW, 6.00 NARROW, 12.00 NARROW"**, the DEV headline word for word.
+* **The OWN edges** (a value against league7100 itself): **4.0 -0.017 (z -0.6, 7-177-8), 6.0 -0.001 (z -0.1, 7-178-7), 12.0 +0.124 (z 1.8, 16-168-8): all NEUTRAL** (DEV -0.047, -0.002, +0.012); league7100 against itself draws 168 to 178 of 192 duels.
+* **The steps** (reported): 4.0 to 6.0 RISES and FALLS against none; 6.0 to 12.0 RISES against exploit7200 (**DEV: none**) and FALLS against none.
+* **The forecast quantities on HELD:** NARROW at 4.0 yes, at 6.0 yes, at 12.0 yes; hurts somewhere no; the effect of 4.0 HELPS against some opponent no; HURTS against some no; no common opponent yes; OWN(4.0) NEUTRAL yes. **The same as DEV.**
+
+**The forecasts of section 5, scored as the larger side (a forecast at 50 is not counted; none is):**
+
+| forecast | probability | result |
+|---|---|---|
+| R0 holds on DEV | 96 | **right** |
+| R0 holds on HELD | 95 | **right** |
+| RS1 at 4.0 is "NARROW" | 82 | **right** |
+| RS1 at 6.0 is "NARROW" | 88 | **right** |
+| RS1 at 12.0 is "NARROW" | 90 | **right** |
+| RS2 is "HURTS SOMEWHERE" | 55 | **wrong** (none HURTS) |
+| the effect of 4.0 HELPS against some opponent | 40 | **right** (it does not) |
+| the effect of 4.0 HURTS against some opponent | 40 | **right** (it does not) |
+| RS3 is empty | 85 | **right** |
+| OWN(4.0) is NEUTRAL | 80 | **right** |
+
+**9 of 10 right as the larger side; the one miss, "HURTS SOMEWHERE" at 55, is the one the DEV read had already shown, and the same on both sets.** The note's own estimate was that 42 effects at a bar of 0.25 give about one decided effect of each sign by chance: **on both sets none came, 0 of 42 twice: the effects of a shorter interval are smaller than the bar admits as noise.**
+
+**What replicates, and what does not (post-hoc, labelled; DEV against HELD):**
+* **Replicates:** the headline; that no effect is decided on either set (0 HELPS and 0 HURTS of 42, twice); OWN(4.0) and OWN(6.0) at zero (-0.047 and -0.017; -0.002 and -0.001); **at 4.0 the effect has the same sign as on DEV against all fourteen opponents** and the same two-group shape: the mean over the **four boats with the lowest base edge -0.145 (DEV -0.104)** and over the **other ten +0.118 (DEV +0.097)**, Pearson with the base edge **+0.80 (DEV +0.88)** (Spearman +0.30).
+* **Does not replicate:** at 6.0 the same sign against 8 of 14 (the four hardest -0.100 against DEV -0.082, the ten +0.009 against +0.097; Pearson +0.52 against +0.72), at 12.0 against **4 of 14** (Pearson **-0.76 against DEV +0.01**; the four hardest +0.054, the ten -0.054): **the effect at 12.0, which was flat on DEV, has a sign pattern on HELD that is the opposite of the 4.0 one, which is what noise of this size looks like.** The largest difference between a boat's DEV and HELD effect is 0.18, 0.22 and 0.23 at 4.0, 6.0 and 12.0.
+* **What this says about the DEV note's post-hoc claim** ("a value below league7100's own 8.30 helps a little against the weak boats and costs a little against the hardest"): it **holds at 4.0 on both sets and is not decided on either (the sizes are 0.1 to 0.2 against a bar of 0.25), and does not hold at 6.0 and 12.0 on HELD.** `SUB_EVADE_TYPE_WIP.md` reads this across cells; **this HELD is one of its registered cells' records and is not counted from here.**
+
+**What this says, inside the registered reading and no further.** **league7100 with pingEvery 4.0, 6.0 or 12.0 is not better or worse than league7100 as it is against any of the fourteen other boats at the bar of 0.25 and z of 2, on two sets of 96 geometries each: its own interval of 8.30 sits on a flat part of its dose to its shorter side** (and, from `SUB_EVADE_ABROAD_WIP.md`, on a decided loss at 25.0 to 40.0 on its longer side). **It does not say why** (no mechanism is read), **nothing about another hunter, a value between 12 and 25, an interaction with trackSpeed, pingAfter or searchPing, or the surface between the three values.**
