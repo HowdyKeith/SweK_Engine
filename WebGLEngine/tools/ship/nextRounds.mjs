@@ -3499,11 +3499,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-mission-energy-binds",
-        blocker: "OPEN",
+        blocker: "CLOSED",
         what: "FOLLOW-UP 10 found that on the 3 MJ battery a three-leg mission of 600 to 850 m uses 1.6 to 2.3 MJ and energy ended 1 mission in 60; collisions with ships decide. The metre's cost is real (the 2.5 m/s arm spends 0.65 MJ less) but it did not bind.",
         how: "[REGISTERED 2026-12-06 as FOLLOW-UP 18 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, before any code: chords [900, 1,050) m at the 3 MJ battery (no battery resizing), caps @2.75, @2.5, @2.25, @2.0, @1.5 against the uncapped reference, time limit 1,200 s, DEV picks the designated cap by a written rule, HELD18 = the first 60 missions placed from seed 19,001.] The same missions on a battery sized so the cruise reference ends at a registered fraction of its charge (1.0 MJ, where the chord window needs 1.6 to 2.3 MJ at cruise), the speed cap swept (2.0, 2.5, 3.0 m/s) on DEV and the chosen speed read once on a fresh held set against the reference, the paired test beside it.",
         why: "Whether a slower, cheaper vessel beats a faster one is only a question once the energy can run out.",
-        note: "2026-11-26: FOLLOW-UP 13 measured where energy binds on the 3 MJ battery: at cruise the reference ends energy-out on 0, 5, 17 and 24 of 30 missions at median chords of 702, 828, 935 and 1,060 m (half at about 935 m, next to the 927 m the needs model gives). So the design this entry asks for exists: chords of 900 to 1,050 m. What it still needs is a time limit wide enough that a slow arm is not cut off (series B's 450 s limit timed out the 2.5 m/s arm on 16 of 30 at 935 m).",
+        note: "CLOSED 2026-12-06 (FOLLOW-UP 18 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD18: 60 missions of 900 to 1,050 m on the 3 MJ battery, 1,200 s a mission): PARTLY SUPPORTED. The designated cap @1.5 completed 38 against the uncapped reference's 11 (Q1 +27, bar +10), ended energy-out on 0 (Q2, bar 3) and collided on 17 against the reference's 11 (Q3 FAILS by one: bar 16). Every cap beat the reference by 24 to 33 missions paired; post hoc the best count was @2.5 (44). The cost of the slowest cap is collisions, not the clock (no timeouts at 1,200 s). Opened nav-energy-adaptive-cap. ALSO 2026-11-26: FOLLOW-UP 13 measured where energy binds on the 3 MJ battery: at cruise the reference ends energy-out on 0, 5, 17 and 24 of 30 missions at median chords of 702, 828, 935 and 1,060 m (half at about 935 m, next to the 927 m the needs model gives). So the design this entry asks for exists: chords of 900 to 1,050 m. What it still needs is a time limit wide enough that a slow arm is not cut off (series B's 450 s limit timed out the 2.5 m/s arm on 16 of 30 at 935 m).",
+    },
+    {
+        id: "nav-energy-adaptive-cap",
+        blocker: "OPEN",
+        what: "FOLLOW-UP 18 fixed the speed cap for the whole mission. Where energy binds, a lower cap rescued the missions the cruise vessel lost to its battery (HELD18: 38 to 44 of 60 against 11) but the slowest cap cost collisions (17 against 11 at 1.5 m/s) and the counts from 2.75 to 1.5 m/s do not resolve a best fixed cap.",
+        how: "An arm that flies at cruise while the charge left covers the path left with a registered margin and slows to the cheapest speed that reaches the goal only as it must (the charge, the path left and the joules a metre by speed are all in hand: subEnergyNav.flyCapped with the cap a function of the state), against the best fixed cap and the reference on a fresh held set of 900 to 1,050 m missions (HELD18's seeds are spent); a second round could hold the grid of fixed caps on a fresh set to settle 2.5 against 1.5 and 2.0.",
+        why: "A vessel that is fast when it can afford to be and slow when it must should beat any fixed cap if the cost of the slow cap is time among the ships.",
     },
     {
         id: "nav-3d-terrain",

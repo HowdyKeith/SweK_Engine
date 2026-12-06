@@ -1199,6 +1199,36 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What DEV does NOT say.** It chose one cap by the registered rule; it is not a result. The 1.5 m/s arm's lead over 2.0 is one mission in thirty. Nothing was tuned on it (the grid, the limit, the window and the thresholds are as registered). HELD18 (60 missions from seed 19,001) is flown next, once, with `--cap 1.5`.
 
+## FOLLOW-UP 18 [SERIES B]: RESULT (HELD18 flown ONCE, 2026-12-06: 60 missions of 900 to 1,050 m from seed 19,001, chords 900 to 1,016 m, no seed skipped, 6 arms, 360 flights, `brain/subEnergyHeld18.jsonl`)
+
+**THE VERDICT AS REGISTERED: PARTLY SUPPORTED (Q1 holds, Q2 holds, Q3 FAILS BY ONE).** The designated cap was **@1.5** (DEV's rule), flown with `--cap 1.5`.
+
+| arm | completed | energy-out | collided | left | timeout | median time | median energy | J/m |
+|---|---|---|---|---|---|---|---|---|
+| reference (uncapped) | 11 | 32 | 11 | 6 | 0 | 376 s | 2.96 MJ | 2,739 |
+| @2.75 | 35 | 8 | 14 | 3 | 0 | 431 s | 2.61 MJ | 2,320 |
+| **@2.5** | **44** | 1 | 13 | 2 | 0 | 478 s | 2.23 MJ | 1,957 |
+| @2.25 | 38 | 1 | 18 | 3 | 0 | 524 s | 1.85 MJ | 1,627 |
+| @2.0 | 40 | 2 | 15 | 3 | 0 | 580 s | 1.52 MJ | 1,339 |
+| **@1.5 (designated)** | 38 | 0 | **17** | 5 | 0 | 786 s | 0.95 MJ | 822 |
+
+**Registered tests.**
+* **Q1 HOLDS.** @1.5 completed 38 against the reference's 11: **+27**, the bar was +10.
+* **Q2 HOLDS.** @1.5 ended energy-out on **0** of 60, the bar at most 3. (The reference ended it on 32 of 60.)
+* **Q3 FAILS, by one.** @1.5 collided on **17**, the bar the reference's 11 plus 5 = 16.
+* **Checks (E1) held:** the reference and @2.5 at 450 s are `flyMission`'s flights on ten flights.
+
+**Predictions, scored.** E1 held (85%). E2 held (70%). E3 held (80%). **E4 missed** (50%: 17 against a bar of 16). **E5 missed** (35%: the verdict is PARTLY SUPPORTED). **E6 missed** (60%: DEV designated 1.5, not 2.5 or 2.25). **E7 held** (65%: the completed count is not monotone in the cap: @2.5 completed 44, more than @1.5's 38 and the reference's 11). **E8 missed** (55%: the 1.5 arm timed out on none of 60; the 1,200 s limit was wide enough, the slowest median time 786 s). Held 4 of 8, with the stated probabilities summing to 4.8 expected held.
+
+**Labelled POST HOC (read after the result; the registered verdict above does not move).**
+* **Every cap beats the reference by a wide margin, paired by mission**: @2.75 24 gained 0 lost, @2.5 33 and 0, @2.25 28 and 1, @2.0 30 and 1, @1.5 29 and 2 (exact sign test p under 0.001 each). The uncapped vessel completed 11 of 60 because it spends 2,739 J/m and the 3 MJ carries it only 1,095 m of path, about the chord at these missions.
+* **The designation was a close call on DEV and the HELD18 curve is flat over a range**: DEV's completed counts were 18, 17, 18, 21, 22 (a one-mission lead for 1.5), HELD18's are 35, 44, 38, 40, 38. Between @2.0 and @1.5 the data cannot tell them apart (40 against 38, 3 gained and 2 lost); the interior @2.5 is the highest count, 44, and is also the cap the earlier series used. Had @2.5 been the designated arm, Q1 (+33), Q2 (1) and Q3 (13 collisions) would all have held. THAT IS NOT THE REGISTERED RESULT: the rule chose @1.5 before HELD18 and it is read as it was written.
+* **Where the collisions are**: every capped arm collided more than the reference (13 to 18 against 11). The reference's collisions are censored by its energy: 32 of its 60 missions ended energy-out before the vessel met the later ships. At 1.5 m/s the vessel is among the ships longer and the time among them cost it collisions on HELD18 (17), which DEV had not shown (5 of 30, fewer than the reference's 7).
+* **The battery stops binding below about 2.5 m/s**: energy-out is 8 at @2.75, 1 at @2.5 and 2 or fewer below; the 3 MJ carries a chord of about 1,311 m at @2.5, over the 900 to 1,050 m window. Below that, speed trades against exposure to the ships, not against the charge.
+* **By the chord (halves at the median 941 m)**: the reference completes 10 of 30 below the median and 1 of 30 above; the advantage of the caps is larger above it (@2.5 22 of 30 above, 22 below).
+
+**What this does NOT say.** One battery and one hotel load, no recharge; the ships hold course and are told exactly; the cap is fixed for the whole mission; one chord window. A cap's merit between 1.5 and 2.5 m/s is NOT resolved by 60 missions (the counts 38 to 44 are within what a sixty-mission sample moves). The honest reading is the registered one: **where energy binds, a lower fixed cap rescues the missions the cruise vessel loses to its battery, and the cost of the slowest cap is collisions, not the clock.** An adaptive arm (fast while the charge allows, slow only as it must) and a fresh HELD set for the cap grid are the next rounds this suggests.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
