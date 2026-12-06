@@ -98,3 +98,44 @@ No flights: the command reads six records and the thetas; its gate and a sabotag
 **What this does to the HELD read: nothing is changed.** The rules (NO TYPE or the TYPE list at 0.6 and 6 of 7) stand as registered; **a post-hoc threshold read (evadeTurn at about 2.6) is a different question and would be a new registration, not an amendment of this one.**
 
 **Update 2026-12-06 (a dated line, not an amendment; no rule is changed).** The HELD set of the short round (135001 to 135096) was flown on 2026-12-06 (`SUB_EVADE_SHORT_WIP.md`, HELD RESULT; same headline as its DEV, no effect decided), so **the HELD records of all three rounds this read needs now exist** (`subEvadeAbroadHeld.json`, `subEvadeShortHeld.json`, `subEvadePingawayHeld.json`). **The HELD read (`held --write`, once) and the recording of the DEV read (`dev --write`, once) still wait for Keith's word.**
+
+## DEV RECORDED AND HELD RESULT (2026-12-06; `node tools/ship/takeEvadeType.mjs dev --write`, then `held --write`, once each; exit 0 both, no check failed; records `brain/subEvadeTypeDev.json` and `brain/subEvadeTypeHeld.json`; nothing is flown)
+
+**Process, said plainly.** Keith said "lets do the next round" (2026-12-06). **That could have meant this round's reads or a new round, and the HELD read is once-only, so I asked; he chose "Run round 11" (record DEV, then read HELD once), which is his word for the HELD read.** The DEV record written is **identical to the free read of the section above** (the same 39 lines, NO TYPE: `dev --write` is deterministic). The HELD read reads the HELD records of the abroad, short and pingaway rounds (`brain/subEvadeAbroadHeld.json`, `subEvadeShortHeld.json`, `subEvadePingawayHeld.json`); the numbers below are the command's.
+
+**R0 holds on HELD** (the three HELD records list no failed check; the nine cells have 14 finite effects each). **RT2 THE HEADLINE: "NO TYPE".** The rule needs one sign in 6 or more of the 7 registered cells; **k+ and k- on HELD: baseEdge 0 and 2 (short at 12.0: -0.675; pingaway exploit7204 at 16.0: -0.714), pingEvery 0 and 0, trackSpeed 0 and 0, evadeSpeed 0 and 0, evadeTurn 3 and 0** (pingaway league7001 at 16.0 +0.601, exploit7204 at 16.0 +0.700 and at 30.0 +0.625). With the two seen cells: baseEdge 0 and 3 (abroad at 25.0: -0.723), evadeTurn 3 and 0.
+
+| cell (registered unless said) | baseEdge | pingEvery | trackSpeed | evadeSpeed | evadeTurn |
+|---|---|---|---|---|---|
+| short league7100 at 4.0 | +0.301 | +0.416 | +0.003 | -0.275 | -0.338 |
+| short league7100 at 6.0 | +0.081 | +0.127 | -0.182 | -0.222 | -0.183 |
+| short league7100 at 12.0 | **-0.675** | -0.056 | -0.156 | +0.301 | +0.572 |
+| pingaway league7001 at 16.0 | -0.442 | -0.157 | -0.238 | +0.218 | **+0.601** |
+| pingaway league7001 at 30.0 | -0.429 | -0.143 | -0.238 | +0.207 | +0.585 |
+| pingaway exploit7204 at 16.0 | **-0.714** | +0.106 | -0.543 | +0.328 | **+0.700** |
+| pingaway exploit7204 at 30.0 | -0.525 | -0.129 | -0.555 | +0.279 | **+0.625** |
+| abroad league7100 at 25.0 (SEEN) | **-0.723** | -0.319 | -0.033 | +0.218 | +0.519 |
+| abroad league7100 at 40.0 (SEEN) | -0.429 | -0.431 | -0.540 | -0.002 | +0.360 |
+
+**The forecasts of section 5, scored as the larger side on HELD (the set the rules are about; a forecast at 50 is not counted; none is):**
+
+| forecast | probability | result |
+|---|---|---|
+| R0 holds on DEV | 88 | **right** |
+| R0 holds on HELD | 88 | **right** |
+| the HELD headline is "NO TYPE" | 45 | **wrong** (it is NO TYPE: a TYPE was the likelier outcome) |
+| "TYPE" includes baseEdge | 38 | **right** (it does not) |
+| "TYPE" includes pingEvery | 12 | **right** |
+| "TYPE" includes trackSpeed | 12 | **right** |
+| "TYPE" includes evadeSpeed | 8 | **right** |
+| "TYPE" includes evadeTurn | 8 | **right** |
+| the base edge FOLLOWS in at least 4 of the 7 registered cells | 55 | **wrong** (2) |
+
+**7 of 9 right as the larger side; the two misses are the two the free DEV read had shown** (NO TYPE at 45 and the base edge at 55), and the same on DEV and HELD.
+
+**What this says, inside the registered reading and no further.** **No feature of the five is a TYPE for the pingEvery effect on either set**: the base edge follows in 1 of 7 (DEV) and 2 of 7 (HELD) cells, evadeTurn in 1 and 3, and pingEvery, trackSpeed and evadeSpeed in none. **The registered answer is NO TYPE on both; the rule needed 6 of 7.** It says nothing about a mechanism, a boat other than the fifteen, a hunter other than the three, a value other than those of the three rounds, or the five features' interactions.
+
+**What the two reads show beyond the registered reading (POST-HOC, labelled, not a rule of this note, and not counted):**
+* **evadeTurn is the one feature with a stable sign in the longer-interval cells, and the bar cuts it.** In the four pingaway cells its rho is **positive in all eight reads (DEV +0.594, +0.568, +0.523, +0.598; HELD +0.601, +0.585, +0.700, +0.625), 0.52 to 0.70, and at or over 0.6 in 3 of the 8** (all on HELD); in the shorter-interval cells of the short round its rho does not keep a sign (DEV -0.620, -0.594, +0.108; HELD -0.338, -0.183, +0.572). **The registered 6 of 7 is therefore missed by three cells on HELD and by six on DEV, and by rho values that sit 0.002 to 0.04 under the bar in five of the seven pingaway reads that are not over it.**
+* **The two clusters replicate on the HELD records:** in all four (record, hunter) lists **the four boats with the lowest base edge have an evadeTurn of 2.65 or more, and the other ten 2.58 or less** (the same boats as on DEV: league7100, league7001, league7103, exploit7200, exploit7204), with the fourth boat's base edge +1.16 to +1.88 and the fifth's +2.47 to +2.76. **The correlation of evadeTurn with the base edge is -0.84, -0.76, -0.72 and -0.70 on HELD (DEV -0.57, -0.75, -0.69, -0.82): the eight reads are -0.57 to -0.84.** pingEvery correlates with the base edge at -0.65 and -0.56 for the two comparators on HELD (DEV -0.35 and -0.44; not at the bar of 0.6 on DEV).
+* **What a rank statistic cannot see:** a threshold between two clusters with noise inside each. **A contrast of the effect between the boats with an evadeTurn of 2.65 or more and the others is a different question from this note's, chosen after seeing these records, and would be a new registration on new geometries; it is not an amendment of this one and nothing here counts it.** No mechanism is read.
