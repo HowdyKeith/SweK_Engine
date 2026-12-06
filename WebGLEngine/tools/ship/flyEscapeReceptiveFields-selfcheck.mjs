@@ -13,13 +13,17 @@
 //                                15's and trains to the bit as it does; the start is the reflex
 //   4  THE RECORDS              made here, scores planted: F1 and F2 better, worse and not told, paired by draw, ties against the claim; the broken sets refused; the IN PART line beside each word
 //   5  THE COMMAND              it is this round's; no training of the round's draws, no read of its records
+//   6  THE VERDICT              the results file as committed unread at 55f531efe: the checks, the reading to the line, F1 and F2, the training histories (section 7's correction), three re-scores, the note
 // SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red. The scene (brain/rl/escapeEnv.mjs): E1 the azimuth's sign flipped 1 | E2 no wrap at 180 1 | E3 every field reads
 //   the size 1 | E4 sigma 25 3 | E5 fields without the sided view 1 | E6 the fields one place early 3 | E7 the fields from a fixed facing 1. The library: L1 SHIFT reads its own field 2 | L2 the
 //   shift across groups 1 | L3 LC4 reads the size 1 | L4 the draws round 23's 6 | L5 F1 against SHIFT 1 | L6 the recheck's score unchecked 1 (FINDING: first 0 red -- no broken set changed
 //   only the recheck's score; one now does) | L7 no IN PART beside F1 1 | L8 the record untagged 3 | L9 left cells mirrored to the right 1 | L10 alpha dropped 1. The round factory
 //   (tools/ship/flyEscape.mjs): R1 the trainer's scene without fields 1 | R2 the observation's size without fields 3. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-06, after the reading, the same runner, this gate alone): V1 coverage at 0.4 1 | V2 F2 against SIDES 4 | V3 SHIFT given the previous cell 2 | V4 sigma 31 (the
+//   scene) 5.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./flyEscapeReceptiveFields.mjs";
@@ -27,6 +31,7 @@ import * as S15 from "./flyEscapeSides.mjs";
 import * as E1 from "./flyEscape.mjs";
 import { EscapeEnv, RULES, SIDED_OBS_DIM, FIELD_SIGMA, azimuthOf, fieldWeight } from "../../brain/rl/escapeEnv.mjs";
 import * as T from "../../brain/gfVisualTopology.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -148,10 +153,42 @@ section(() => {
     ok("!! the command is this round's: every arm of every draw, RF draw 1101 a second time, the floors once, its file, no score printed", /FP\.trainJob\(args\.arm, args\.s\)/.test(c) && /\{ \.\.\.FP\.trainJob\("RF", FP\.DRAWS\[0\]\), kind: "recheck" \}/.test(c) &&
         /JSON\.stringify\(FP\.floorsOf\(\)\) \+ "\\n"\);/.test(c) && /for \(const s of FP\.DRAWS\) for \(const a of FP\.ARM_NAMES\)/.test(c) && /import \* as FP from "\.\/flyEscapeReceptiveFields\.mjs"/.test(c) && /no score is printed/.test(c) &&
         /FILE = path\.join\(ENG, FP\.RESULTS\)/.test(c) && !/Sides/.test(c));
-    const me = src("tools/ship/flyEscapeReceptiveFields-selfcheck.mjs");
-    const calls = [...me.matchAll(/(?:C|S15)\.trainJob\(([^)]*)\)/g)].map((m) => m[1]), reads = [...me.matchAll(/path\.join\(ENG, (C\.RESULTS)\)/g)];
-    ok("!! THIS GATE TRAINS ONLY DRAW 900 WITH RECIPES OF A FEW ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", calls.length === 5 && calls.every((x) => /OWN, TINY$/.test(x)) && reads.length === 0 && !/import[^;]*child_process/.test(me), J(calls));
+    const me = src("tools/ship/flyEscapeReceptiveFields-selfcheck.mjs"), parts = me.split("// ==" + "= THE VERDICT"), pre = parts[0];
+    const calls = [...pre.matchAll(/(?:C|S15)\.trainJob\(([^)]*)\)/g)].map((m) => m[1]), reads = [...pre.matchAll(/path\.join\(ENG, (C\.RESULTS)\)/g)];
+    ok("!! BEFORE THE VERDICT THIS GATE TRAINS ONLY DRAW 900 WITH RECIPES OF A FEW ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", parts.length === 2 && calls.length === 5 && calls.every((x) => /OWN, TINY$/.test(x)) && reads.length === 0 && !/import[^;]*child_process/.test(me), J(calls));
 });
 
+// === THE VERDICT (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7): the only reads of the round's records are below this line, and it trains nothing
+console.log("\n6. THE VERDICT (the whole results file was committed at 55f531efe before it was read, and is read here from the file; three flies re-scored and the coverage counted again, under a minute)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines);
+    const draws = lines.filter((r) => r.kind === "draw"), rec = (a, s) => draws.find((r) => r.arm === a && r.s === s);
+    ok("!! the results file is the one the run wrote: 98 records, sha256 28398ac8f13189cc...", lines.length === 98 && createHash("sha256").update(bytes).digest("hex") === "28398ac8f13189cc53c293fa5e694f8a735c44771b21e439bd469e2f59152596");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once (the coverage counted again on the 200 audit lives)", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "arm     n   mean    median  sd      least   most    below the reflex  below 0.72",
+        "RF     32  0.6551  0.6465  0.0181  0.6379  0.7138  22                32",
+        "SIDES  32  0.7516  0.7520  0.0021  0.7467  0.7553   0                 0",
+        "SHIFT  32  0.6651  0.6658  0.0193  0.6322  0.6992  13                32",
+        "F1 (RF against SIDES, the same draw): 0 above, 32 below, 0 equal; exact two-sided p 4.657e-10",
+        "  A FLY WHOSE CELLS SEE ONLY THEIR OWN RECEPTIVE FIELDS ESCAPES WORSE THAN ONE WITH SIDED EYES",
+        "  (the left side's positions rest on a calibration read IN PART (Part 49))",
+        "F2 (RF against SHIFT, the same draw): 11 above, 21 below, 0 equal; exact two-sided p 1.102e-1",
+        "  THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES",
+        "  (the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: of 20252 ticks with a mover on the audit lives (the reflex flying), 0.0430 covered by no field to 0.5 (strikes 0.0511, passes 0.0394); the mean largest weight 0.9270"]));
+    ok("!! *** F1: A FLY WHOSE CELLS SEE ONLY THEIR OWN RECEPTIVE FIELDS ESCAPES WORSE THAN ONE WITH SIDED EYES (0 above, 32 below) *** -- F2: THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES (11 above, 21 below)",
+        R.F1.word === C.WORDS.F1[1] && R.F1.above === 0 && R.F1.below === 32 && R.F2.word === C.WORDS.F2[2] && R.F2.above === 11 && R.F2.below === 21);
+    const by = (a) => draws.filter((r) => r.arm === a), last = (a) => by(a).reduce((x, r) => x + r.history.at(-1).ret, 0) / 32, first = (a) => by(a).reduce((x, r) => x + r.history[0].ret, 0) / 32;
+    ok("!! DESCRIBED (the correction of section 7): every arm's mean training return starts at 0.57 to 0.58; RF and SHIFT end at 0.654 and 0.653, about the reflex; SIDES at 0.741",
+        ["RF", "SIDES", "SHIFT"].every((a) => first(a) > 0.565 && first(a) < 0.582) && Math.abs(last("RF") - 0.6544) < 5e-4 && Math.abs(last("SHIFT") - 0.6530) < 5e-4 && Math.abs(last("SIDES") - 0.7413) < 5e-4, J(["RF", "SIDES", "SHIFT"].map((a) => [first(a), last(a)])));
+    const again = (a, s) => { const r = rec(a, s), p = C.ROUND.policyOf(a, s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING: RF draw 1101, SIDES draw 1117 and SHIFT draw 1132 give their scores again from their weights to the bit, in the receptive-field scene",
+        again("RF", 1101) === rec("RF", 1101).score && again("SIDES", 1117) === rec("SIDES", 1117).score && again("SHIFT", 1132) === rec("SHIFT", 1132).score);
+    const note = src("brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the sha, the expectations against what came, and the correction", /## 7\. The result/.test(note) && /55f531efe/.test(res) && /28398ac8/.test(res) &&
+        res.includes(`**${R.F1.word}.**`) && res.includes(`**${R.F2.word}.**`) && /F1 WORSE came; I had given it 35/.test(res) && /F2 CANNOT came; I had given it 75/.test(res) && /\*\*CORRECTED 2026-12-06, the same day\.\*\*/.test(res));
+    const post = src("tools/ship/flyEscapeReceptiveFields-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores three flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeReceptiveFields-selfcheck: ${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
