@@ -1023,6 +1023,242 @@ Reached of 60 (collided; ships struck), by behaviour:
 
 **The honest summary.** A planner that does not know how the ships behave can choose between the schedule and a filter per ship from what it observes, and where the schedule is true it loses nothing; where ships stop it gets the filter's gain; where ships turn it lags the filter by a few flights; and at 3 m it is no better than always running the filter (141 against 141 over the three old worlds), though it is never worse than the worse of the two. What a better detector could buy is bounded by the oracle: about 5 flights in the stop world, 2 elsewhere.
 
+## FOLLOW-UP 21 [SERIES B]: A CURRENT THE VESSEL HAS TO ESTIMATE (nextRounds entry `nav-current-estimated`, picked up 2026-12-06; Keith: "nav-current-estimated"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**RENUMBERED AT THE MERGE, said plainly.** FOLLOW-UPs 21 to 24 [SERIES B] below were registered, run and read as FOLLOW-UPs 16 to 19 on the line `claude/wizardly-einstein-wr30pd`, whose clone did not have main's FOLLOW-UPs 16 to 19 (the two series reconciled, the plan's arc, the aquarium's couriers) or the other line's FOLLOW-UP 20. At the publish merge of 2026-12-06 those keep their numbers and these take the next ones; only the headings and cross-references here, in the backlog and in `brain/HANDOFF_SERIES_B_NAV.md` are renumbered. The code, the commands and the committed sets keep their registered names (`--set held16`, `subEstCurrentHeld16.jsonl`, `subCrabReplicateHeld17.jsonl`, `subEnergyHeld18.jsonl`): these HELD16 to HELD18 are this series' own seeds (17,001 to 17,060; 18,001 to 18,120; 19,001 to 19,060 of the mission generator), not main's sets of the same names. **FOLLOW-UP 21 and FOLLOW-UP 20 are the same backlog row (`nav-current-estimated`), registered and run independently on the two lines** with different estimators and seeds (HELD16 here, HELD20 there); both were read once, and both find that the estimate costs the crab little (here 42 and 42 of 60 at x1.5; there 47 against the told crab's 49). Neither was read before the other was flown.
+
+**What is open.** FOLLOW-UP 7's crab arm is TOLD the mean current exactly: the nose is turned so that the water velocity plus the mean current lies along the ground course the field asks for, and on HELD7 that arm reached 48 of 60 at x1.5 against `any`'s 38 (10 gained, 0 lost, p 0.002) and 60 of 60 against 56 at x1.0. A real vessel is told nothing: it measures its velocity through the water and its velocity over the ground, and the current is the difference, which carries the unsteady part (amplitudes up to 0.5 m/s at x1.0, 0.75 at x1.5, periods from 7 to 62 s, median 25 s) and the sensors' noise. The crab gain is a ceiling until the current is something the vessel can estimate; whether it survives the estimate, and how long it takes to start working, is the question.
+
+**One new thing, in a new module `brain/subEstCurrentNav.mjs` (`brain/subCurrentNav.mjs`, `brain/subHardNav.mjs`, `brain/subNoiseNav.mjs` and their gates are not edited; the scenario at a strength, the crab formula, the plan, the field and the vessel are theirs, CALLED, not copied; the flight loop is written out again, because what the aim point is told is what changes).** Once a second (`OBS_S` of FOLLOW-UP 14) the vessel takes one measurement of the current's horizontal velocity: **(ground velocity minus water velocity) = the true current at that instant plus an error of SIGMA_V = 0.07 m/s on each axis (Gaussian, independent, deterministic from the scenario's seed through `subNoiseNav.observe`, a stream of its own: two sensors of 0.05 m/s each).** The estimate the crab formula is given instead of the told mean is **the average of the last W measurements with the measurements not yet taken counted as ZERO (the entry's own design: it starts at zero and the average fills over W seconds)**; one arm, `warm`, divides by the number taken so far instead until W are in (no zero fill). Everything else is FOLLOW-UP 7's `any+crab`: the plan is built once at t = 0 with the ordinary ladder (the margin was shown to hurt the crab and is not used), the field gives the ground course, `crabHeading` turns the nose. The pilot still receives the true instantaneous current each tick, as in every flight of this series (it is how the autopilot reads its speed and angles relative to the water, which a real vessel measures with the same sensor).
+
+**Arms flown, at two strengths (x1.0 and x1.5 of FOLLOW-UP 7, the same `currentScenario`): 6.** `any` (the floor: HELD7's, the current ignored), `any+crab` (the ceiling: told the exact mean), **`est@1`** (the last measurement alone: no averaging, the unsteady part and the noise go straight into the aim), **`est@30`** (**designated**: one median period of the unsteady part, the shortest window that averages it), `est@90` (about one and a half of the longest period; costs 90 s of ramp in a 260 s flight), and **`est@30w`** (30 s, warm start). The windows are derived from the measured periods above (7, 25 and 62 s), **not tuned**.
+
+**The set.** NEW: **HELD16 = seeds 17,001 to 17,060 of hard-current at each strength (120 scenarios, 720 flights), flown ONCE**, after the module, the study command (`tools/ship/subEstCurrentStudy.mjs`) and their gates are sabotaged. DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD16 is read: if DEV shows the estimate degenerate (the crab clamp of 0.9 reached by the noise alone in a still sea, or every estimate zero for the whole flight) I amend the sensor error or the window and write it here; nothing is changed after.
+
+**Checks first (a failure: NOT WEIGHED).** (1) THE CONTROLS: `any` and `any+crab` in this loop are `flyCurrent`'s flights (status, ticks, path) on five DEV seeds at each strength. (2) THE ESTIMATOR: in a constant current with no error the estimate is zero before the first measurement, k/W of the current after k of W measurements, the current after W; the warm start is the current after one; the window forgets (a measurement leaves the average W measurements later); the error is deterministic and has zero mean and a standard deviation of 0.07 over 100,000 draws within 2 percent; the same seed gives the same estimate.
+
+**The registered tests (reached of 60, paired by seed).**
+* **T1 THE GAIN SURVIVES THE ESTIMATE (x1.5)**: `est@30` reaches at least **5 more** than `any` (the told arm had +10 on HELD7).
+* **T2 CLOSE TO THE CEILING (x1.5)**: `est@30` reaches at least `any+crab`'s count **minus 3**.
+* **T3 NO HARM (x1.0)**: `est@30` reaches **no fewer** than `any` AND collides **no more** than `any`.
+* **Verdict.** **SUPPORTED** iff T1, T2 and T3 hold; **PARTLY SUPPORTED** iff one or two hold; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's reached, collisions, exits, timeouts, median arrival time and path over chord; for the estimating arms the estimate's error against the true mean, the median over the flight's measurements and the median over those at 90 s or later (m/s); the paired gained and lost of each arm against `any` and against `any+crab` at each strength with the exact sign test (labelled post hoc).
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **E1**: the controls hold. 85 percent. **E2**: T1 holds. 65 percent. **E3**: T2 holds. 45 percent: the zero-filled start costs the first 30 s of a 260 s flight and the unsteady part is only half averaged. **E4**: T3 holds. 65 percent. **E5**: the verdict is SUPPORTED. 25 percent.
+* **E6**: `est@30w` reaches at least `est@30`'s count at x1.5 (the warm start does not hurt). 70 percent. **E7**: `est@30` reaches at least `est@1`'s count at x1.5 (averaging helps). 55 percent. **E8**: `est@90` reaches no more than `est@30` at x1.5 (the longer ramp costs more than the better average buys). 55 percent.
+* **E9**: the median error of `est@30` from 90 s on is under 0.2 m/s at x1.5. 75 percent.
+
+**What a result would not say.** The current is uniform in space and varies only in time; the planner plans once and the estimate only changes the nose, never the route or the margin; the sensors' error is white, Gaussian and unbiased (no DVL bias, no scale error, no loss of bottom lock); the weight error is still not estimated; the pilot is still given the true instantaneous current. A window tuned to the periods of THIS generator is not a window for a real tide.
+
+### DEV NOTE TO FOLLOW-UP 21 [SERIES B] (2026-12-06; made BEFORE HELD16 was read or flown; DEV is not a result and nothing registered above is changed)
+
+The DEV sanity run (`node tools/ship/subEstCurrentStudy.mjs --set dev`: seeds 1 to 30 at each of the two strengths, 6 arms, 360 flights, and the 20 control flights) found the plumbing sound and **neither condition for the one allowed amendment**: the estimate was not degenerate (the median error of `est@30` is 0.08 m/s at x1.0 and 0.12 at x1.5, from 90 s on 0.06 and 0.10; no flight sat at the crab clamp, and the estimates were not zero), so **the sensor error 0.07 m/s and the windows 1, 30 and 90 s are NOT amended**. Read for sanity, not tuned on:
+* **The controls held**: all 20 control flights were the flights they must be (`any` and `any+crab` in this loop are `flyCurrent`'s).
+* **What DEV counts say about the registered tests (30 scenarios, so the bars of 60 are not tested on it; it can be wrong by about five flights between two sets)**: at x1.5 `any` reached 16, the told `any+crab` 20, `est@1` 20, **`est@30` 21**, `est@90` 19, `est@30w` 20; at x1.0 `any` 26 (3 collisions), every crab arm 28 (2 collisions). **So DEV points at T1 (+5 of 30), T2 (21 against 20) and T3 holding**, the zero-filled start costing nothing visible at DEV's size. I record this now so that the first HELD16 reading is read against it: a SUPPORTED verdict is what DEV foreshadowed.
+* **Two things DEV shows that were not predicted**: (1) `est@1`, the last measurement alone, with a median error of 0.39 m/s at x1.5 (against 0.12 for the 30 s average), reached as many as the told arm (20); the crab angle needs the current only to a fraction of its size, so averaging may buy little. E7 (averaging helps) held on DEV by one flight and may not on HELD16. (2) The warm start reached one fewer than the zero-filled one (20 against 21): E6 MISSED on DEV, a difference of a flight that is inside what two sets can move.
+* The told arm still times out in 6 of 30 at x1.5 (the current averages 2.04 m/s against a cruise of 3), as FOLLOW-UP 7 found; the estimate cannot remove that.
+
+The module's gate (`brain/subEstCurrentNav-selfcheck.mjs`) and the study's (`tools/ship/subEstCurrentStudy-selfcheck.mjs`) were written and a serial mutation pass run on each before this DEV run (the module 84 mutants, 69 red on the first pass and 15 left declared, 9 equivalent and 6 not reached; the study 107 mutants, 101 red, 5 closed by rows and 1 left declared; both logged in the gate headers, commits `3ef849f37` and the one after it).
+
+## RESULT OF FOLLOW-UP 21 [SERIES B] (2026-12-06; `node tools/ship/subEstCurrentStudy.mjs --set held16 --write`, HELD16 = seeds 17,001 to 17,060 of hard-current at two strengths, 6 arms, read once; every flight is in `brain/subEstCurrentHeld16.jsonl`, 720 records): **PARTLY SUPPORTED by the registered rule (T2 held; T1 and T3 missed), and the reason is not the estimate: the TOLD crab arm itself did not repeat its FOLLOW-UP 7 gain on this set.** The estimating arm `est@30` reached exactly what the told arm reached at both strengths (42 and 42 at x1.5; 55 and 55 at x1.0), so what the vessel gives up by estimating the current is nothing that this set can see; but the ceiling it is measured against was +4 over `any` at x1.5 (42 against 38, where HELD7 had +10) and **worse than `any` at x1.0 (55 against 58, 4 collisions against 1, where HELD7 had 60 against 56 and 0 against 4)**.
+
+The module, the study command and their gates were committed and sabotaged first (module 84 mutants, 69 red on the first pass, 15 left declared, 9 equivalent and 6 not reached; study 107 mutants, 101 red, 5 closed and 1 declared; logged in the gate headers), the DEV note was written (`a6b3c9db5`) and the set was flown once. **The controls held** (20 flights: `any` and `any+crab` in this loop are `flyCurrent`'s).
+
+Reached of 60 (collided; timed out; left), the median estimate error and from 90 s on (m/s):
+
+| strength | arm | reached | collided | timeout | left | median time (s) | path / chord | estimate error median / from 90 s |
+|---|---|---|---|---|---|---|---|---|
+| x1.0 | any (floor) | **58** | 1 | 1 | 0 | 156.0 | 1.08 | |
+| x1.0 | any+crab (told, ceiling) | 55 | 4 | 0 | 1 | 142.4 | 1.01 | |
+| x1.0 | est@1 | 56 | 3 | 1 | 0 | 143.0 | 1.01 | 0.25 / 0.26 |
+| x1.0 | **est@30 (designated)** | 55 | 4 | 1 | 0 | 145.8 | 1.01 | 0.07 / 0.07 |
+| x1.0 | est@90 | 55 | 4 | 1 | 0 | 151.0 | 1.02 | 0.10 / 0.02 |
+| x1.0 | est@30w | 55 | 4 | 0 | 1 | 142.7 | 1.01 | 0.07 / 0.07 |
+| x1.5 | any (floor) | 38 | 12 | 9 | 1 | 160.4 | 1.17 | |
+| x1.5 | any+crab (told, ceiling) | 42 | 6 | 12 | 0 | 148.4 | 1.02 | |
+| x1.5 | est@1 | 41 | 5 | 14 | 0 | 140.9 | 1.02 | 0.36 / 0.36 |
+| x1.5 | **est@30 (designated)** | **42** | 4 | 14 | 0 | 143.3 | 1.03 | 0.11 / 0.10 |
+| x1.5 | est@90 | 42 | 4 | 14 | 0 | 148.4 | 1.04 | 0.09 / 0.03 |
+| x1.5 | est@30w | 40 | 6 | 14 | 0 | 145.4 | 1.03 | 0.11 / 0.10 |
+
+**The registered tests.** T1 (x1.5, `est@30` at least 5 above `any`): 42 against 38 (+4), **missed**. T2 (x1.5, at least the told arm's count minus 3): 42 against 42, **held**. T3 (x1.0, no fewer reached and no more collisions than `any`): 55 against 58 and 4 collisions against 1, **missed** on both counts. Verdict: PARTLY SUPPORTED (one of three).
+
+**The predictions.** E1 (controls) held; **E2 (T1) missed; E3 (T2) held; E4 (T3) missed; E5 (SUPPORTED) missed** (DEV had pointed the other way on all three); **E6** (`est@30w` at least `est@30`) **missed** (40 against 42; on DEV it had also missed, by one); E7 (`est@30` at least `est@1`) held (42 against 41); E8 (`est@90` no more than `est@30`) held (42 against 42); E9 (the error of `est@30` from 90 s on under 0.2 m/s) held at 0.10.
+
+**What the numbers say, post hoc (labelled; exact paired sign tests, uncorrected):**
+* **The estimate costs nothing this set can see.** `est@30` against the told arm: 3 gained, 3 lost at x1.5 (p 1.0) and 1 and 1 at x1.0; the same for `est@90` (2 and 2, 1 and 1). The estimate's median error is 0.11 m/s at x1.5 (0.10 from 90 s on) and 0.07 at x1.0, inside the crab formula's tolerance: a crab angle of 0.1 m/s in 3 m/s is two degrees.
+* **Averaging buys little.** `est@1`, the last measurement alone with a median error of 0.36 m/s, reached 41 and 56 against `est@30`'s 42 and 55: no flight-count difference worth the name at this size (1 gained, 2 lost against the told arm at x1.5). The zero-filled start also costs nothing visible: the warm start reached 40 and 55 (E6 missed twice).
+* **The told crab arm's gain from FOLLOW-UP 7 did not repeat on this set.** At x1.5 `any+crab` against `any` is 7 gained, 3 lost (p 0.34); HELD7 had 10 gained, 0 lost (p 0.002) on 60 other seeds. At x1.0 it is 1 gained and 4 LOST (p 0.375); HELD7 had 4 gained and 0 lost. The collisions at x1.0 went the other way (4 with the crab, 1 without; HELD7 0 and 4). The floor `any` itself reached 58 of 60 at x1.0 here against HELD7's 56, so this set is easier at x1.0 than that one. **This is a finding about FOLLOW-UP 7, said plainly: its x1.5 gain was real in sign and smaller than first read, and its x1.0 result (a gain in collisions) was not reproduced on a fresh set; two 60-seed sets can differ by this much, so neither number is a point estimate, but the crab arm should be re-read before it is built on.** FOLLOW-UP 7's result section is not changed; the nextRounds entry `nav-crab-replicate` is opened for it.
+* **What the crab does not touch is the largest loss at x1.5:** 12 to 14 timeouts of 60 against a current averaging about 2 m/s with a cruise of 3 m/s (9 for `any`): the estimating arms turn collisions (12 for `any`, 4 for `est@30`) into timeouts rather than arrivals.
+
+**What it does not say.** The current is uniform in space and varies only in time, the sensor error is white and unbiased (0.07 m/s), the plan is made once and the estimate only turns the nose, the weight error is not estimated, and the pilot still receives the true instantaneous current each tick. The windows are tied to this generator's periods (7 to 62 s). The verdict is a verdict against the registered bars, which were set from a gain this set did not reproduce: had the bar for T1 been the told arm's own gain on this set (+4) the arm would have held it.
+
+**The honest summary.** A vessel that estimates the current from the difference of two velocity readings, at a sensor error of 0.07 m/s and a 30 s average, flies the crab arm as well as one that is told the current: the estimate is not what limits it. What limits it is the crab arm, whose gain over ignoring the current was +4 of 60 at x1.5 and negative at x1.0 on this set against +10 and +4 on the last.
+
+## FOLLOW-UP 22 [SERIES B]: DOES THE TOLD CRAB ARM REPEAT? (nextRounds entry `nav-crab-replicate`, picked up 2026-12-06; Keith: "register nav-crab-replicate"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 7's crab arm (`any+crab`: the nose turned so that the water velocity plus the TOLD mean current lies along the field's ground course) reached 48 of 60 at x1.5 against `any`'s 38 (10 gained, 0 lost, p 0.002) and 60 against 56 at x1.0 (4 gained, 0 lost) on HELD7 (seeds 701 to 760). On HELD16's fresh seeds (17,001 to 17,060, FOLLOW-UP 21) the same two arms reached 42 against 38 at x1.5 (7 gained, 3 lost, p 0.34) and **55 against 58 at x1.0 (1 gained, 4 LOST; collisions 4 against 1)**. The sign at x1.0 is different between two 60-seed sets, and the estimating arm of FOLLOW-UP 21 was measured against a ceiling that may not exist. Before anything is built on the crab arm it is read on a third, larger set.
+
+**Nothing new is built in the flight code.** `brain/subCurrentNav.mjs` (`flyCurrent`, `crabHeading`, `currentScenario`) is called unchanged; the only new things are a study command, `tools/ship/subCrabReplicateStudy.mjs`, and its gate. **Arms flown: `any` and `any+crab`, at x1.0 and x1.5 (the same two strengths), on HELD17 = seeds 18,001 to 18,120 of hard-current (120 scenarios, 480 flights), flown ONCE**, after the study command and its gate are sabotaged. DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result; nothing in the arms can be amended (there is nothing to tune).
+
+**Checks first (a failure: NOT WEIGHED).** THE FLIGHTS ARE THE FLIGHTS THAT WERE RECORDED: `flyCurrent` on seeds 701, 702 and 703 of HELD7 and 17,001, 17,002 and 17,003 of HELD16, both arms and both strengths (24 flights), reproduces the status, ticks and path in `brain/subCurrentHeld7.jsonl` and `brain/subEstCurrentHeld16.jsonl` (to a micrometre in path). If it does not, the code is not the code that flew those sets and nothing below is read.
+
+**The registered tests (paired by seed, over the 120 scenarios of HELD17).** *Gained* is a seed where `any+crab` arrives and `any` does not; *lost* the opposite.
+* **R1 THE X1.5 GAIN REPEATS**: at x1.5 gained minus lost is at least **8** (HELD16's own pace was +4 of 60, that is +8 of 120; HELD7's +10 of 60 would be +20).
+* **R2 THE X1.0 CRAB DOES NO HARM**: at x1.0 `any+crab` reaches **no fewer than `any` minus 3** AND collides **no more than `any` plus 3**.
+* **Verdict.** **SUPPORTED** iff R1 and R2 hold (the crab arm is a gain where the current is strong and harmless where it is weak); **PARTLY SUPPORTED** iff one holds; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's reached, collisions, exits, timeouts, median arrival time and path over chord; the paired gained and lost with the exact sign test (labelled post hoc) at each strength; **the POOLED reading over the three sets (HELD7 seeds 701 to 760, HELD16 seeds 17,001 to 17,060 and HELD17), 240 scenarios at each strength, gained and lost and the sign test, labelled post hoc and read from the three recorded files**; and, at x1.0, **the seeds the crab lost** (`any` arrived, `any+crab` did not) of HELD16 and HELD17 with their status (collided, left, timed out), the scenario's mean current and the least clearance of both flights: a list for the next round to look at, not a result.
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **E1**: the flights are the recorded flights. 95 percent. **E2**: R1 holds. 55 percent (the pooled sign of the gain is positive in both earlier sets; its size is what is in doubt). **E3**: R2 holds. 55 percent. **E4**: the verdict is SUPPORTED. 30 percent.
+* **E5**: pooled over the three sets at x1.5 the crab gains more seeds than it loses. 90 percent. **E6**: pooled over the three sets at x1.0 the crab gains no more seeds than it loses (not a gain where the current is weak). 55 percent.
+
+**What a result would not say.** The mean current is TOLD exactly in both arms (FOLLOW-UP 21 showed an estimate costs nothing at the sensor error it used); the scenarios are hard-current only, one generator; the crab is the formula of FOLLOW-UP 7 with its clamp of 0.9 and no margin. Three 60-to-120-seed sets pooled are not one random sample of anything but this generator at these seeds, and the pooled sign test treats them as if they were. A list of seeds the crab lost is a place to look, not a cause.
+
+### DEV NOTE TO FOLLOW-UP 22 [SERIES B] (2026-12-06; made BEFORE HELD17 was read or flown; DEV is not a result and nothing registered above is changed)
+
+The DEV sanity run (`node tools/ship/subCrabReplicateStudy.mjs --set dev`: seeds 1 to 30 at each of the two strengths, 2 arms, 120 flights, and the 24 control flights) found the plumbing sound; **nothing in the arms could be amended (there is nothing to tune)**. **The controls held**: `flyCurrent` reproduced all 24 recorded flights of HELD7 and HELD16 (status, ticks and path to a micrometre), so the flight code is the code that flew those sets. Read for sanity, not tuned on (these are FOLLOW-UP 7's and 16's DEV seeds, flown with the same code, so they repeat FOLLOW-UP 21's DEV rows for these two arms): at x1.5 `any` reached 16 of 30 and `any+crab` 20 (4 gained, 0 lost); at x1.0 26 and 28 (2 gained, 0 lost; collisions 3 and 2). **DEV points at R1 (4 of 30 is +16 of 120) and R2 holding, and at E1 holding**; DEV agreed with HELD7 and disagreed with HELD16, so it does not predict HELD17 either way. One observation that is not a result: the four seeds of HELD16 the crab lost at x1.0 (17,010, 17,023, 17,028 and 17,042) are all collisions that touch the obstacle (the least clearance -0.0 or -0.1 m) in scenarios where the plain arm cleared by 0.5 to 14 m; the margin of the ladder is 3 to 12 m and the crab angle moves the track sideways by about a ship's beam, so HELD17's list of lost seeds is read for whether that repeats.
+
+The study command's gate (`tools/ship/subCrabReplicateStudy-selfcheck.mjs`) was written and a serial mutation pass run on it before this DEV run (116 mutants, 106 red on the first pass, 9 closed by rows and 1 left declared; logged in the gate header, commits `06f0d040a` and the one after it). The flight code is `brain/subCurrentNav.mjs`, not edited and not part of this pass.
+
+## RESULT OF FOLLOW-UP 22 [SERIES B] (2026-12-06; `node tools/ship/subCrabReplicateStudy.mjs --set held17 --write`, HELD17 = seeds 18,001 to 18,120 of hard-current at two strengths, `any` and `any+crab`, read once; every flight is in `brain/subCrabReplicateHeld17.jsonl`, 480 records): **SUPPORTED** -- the told crab arm repeats. At x1.5 it gained 11 seeds and lost 1 (R1 bar: a net 8) and at x1.0 it reached more than the plain arm (115 against 111) with fewer collisions (4 against 7; R2 held with room). **FOLLOW-UP 21's x1.0 result (a loss, with four grazing collisions) was one set's, not a property of the arm.**
+
+The study command and its gate were committed and sabotaged first (116 mutants, 106 red on the first pass, 9 closed by rows and 1 declared; logged in the gate header), the DEV note was written and the set was flown once. **The controls held** (24 flights: `flyCurrent` reproduces the recorded flights of HELD7 and HELD16).
+
+Reached of 120 (collided; left; timed out), median arrival time and path over chord:
+
+| strength | arm | reached | collided | left | timeout | median time (s) | path / chord |
+|---|---|---|---|---|---|---|---|
+| x1.0 | any | 111 (93%) | 7 | 1 | 1 | 138.9 | 1.08 |
+| x1.0 | **any+crab (told)** | **115 (96%)** | 4 | 0 | 1 | 130.7 | 1.02 |
+| x1.5 | any | 86 (72%) | 19 | 0 | 15 | 138.8 | 1.12 |
+| x1.5 | **any+crab (told)** | **96 (80%)** | 7 | 0 | 17 | 123.7 | 1.03 |
+
+**The registered tests.** R1 (x1.5, gained minus lost at least 8): 11 gained, 1 lost, **+10, held** (exact sign p 0.006). R2 (x1.0, reached no fewer than `any`'s minus 3 and collisions no more than `any`'s plus 3): 115 against 111 and 4 against 7, **held**. Verdict: **SUPPORTED**.
+
+**The predictions.** E1 (the flights are the recorded flights) held. **E2 (R1) held. E3 (R2) held. E4 (SUPPORTED) held** (registered at 30 percent). E5 (pooled at x1.5 the crab gains more seeds than it loses) held. **E6 (pooled at x1.0 the crab gains no more than it loses) MISSED**: it gains slightly more (see below).
+
+**What the numbers say, post hoc (labelled; exact sign tests, the sets pooled as if one sample, which they are not):**
+* **The three sets together (240 scenarios at each strength).** At **x1.5 the told crab gained 28 seeds and lost 4 (p under 0.001)**: HELD7 10 and 0, HELD16 7 and 3, HELD17 11 and 1. At **x1.0 it gained 9 and lost 4 (p 0.27)**: HELD7 4 and 0, HELD16 1 and **4**, HELD17 4 and 0. The x1.0 effect is small, positive in two sets of three, and its one negative set is not distinguishable from chance on 60 seeds; the x1.5 effect is the same sign in all three and not small.
+* **HELD16's x1.0 loss was four grazing collisions** (the least clearance -0.0 or -0.1 m in seeds 17,010, 17,023, 17,028 and 17,042, scenarios where the plain arm cleared by 0.5 to 14 m). HELD17 lost no seed at x1.0 to the crab (the list is empty for it). Four touches in a 60-seed set against none in a 120-seed set is what the sets' own spread allows; it is not shown to be a mechanism and no mechanism is claimed.
+* **At x1.5 the crab cuts collisions from 19 to 7 and is faster** (path over chord 1.03 against 1.12; median 123.7 s against 138.8 s), **but timeouts rise (15 to 17) because the current averages about 2 m/s against a cruise of 3 m/s**: the arm turns collisions into arrivals and into timeouts, and the timeout ceiling (a fifth of the seeds at x1.5) is the same one FOLLOW-UP 7 and 16 found.
+
+**What it does not say.** The mean current is TOLD exactly in both arms (FOLLOW-UP 21: an estimate costs nothing at a sensor error of 0.07 m/s); the scenarios are one generator; the formula, its clamp of 0.9 and the plan made once are FOLLOW-UP 7's; pooling three sets treats them as one sample and they were flown on different seeds at different times. FOLLOW-UP 7's result section and FOLLOW-UP 21's are not changed; FOLLOW-UP 21's statement that the told arm "did not repeat" is true of its set and is answered by this one: **the crab gain at x1.5 is real and repeated, and the x1.0 result of FOLLOW-UP 21 was an outlier set.**
+
+**The honest summary.** Told or estimated, a crab angle in the aim point is a gain where the current is strong (a net +10 of 120 here, +28 over three sets pooled, against 4 lost) and about neutral to slightly good where it is weak. What it does not touch is the timeout wall at x1.5.
+
+## FOLLOW-UP 23 [SERIES B]: WHERE ENERGY BINDS, DOES A SLOWER VESSEL WIN? (nextRounds entry `nav-mission-energy-binds`, picked up 2026-12-06; Keith: "register nav-mission-energy-binds"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 10 found that on the 3 MJ battery a three-leg mission of 600 to 850 m used 1.6 to 2.3 MJ and energy ended one mission in 60, so the 2.5 m/s arm's cheaper metre (1,891 J/m against 2,675 at cruise, by the vessel's own trim) did not matter. FOLLOW-UP 13 then found where energy does bind: the reference at cruise ends energy-out on **0, 5, 17 and 24 of 30** missions at median chords of 702, 828, 935 and 1,060 m, and the 2.5 m/s arm ended energy-out on none of them, **but timed out on 1, 7, 16 and 21 of 30 under series B's 450 s mission limit**, so at those chords the limit, not the battery, stopped the slow arm. The comparison has never been made with a limit that does not cut the slow arm: **on missions of 900 to 1,050 m, with a time limit wide enough, does a slower vessel complete more missions than one at cruise, how much slower is best, and what does the extra time among the ships cost in collisions?**
+
+**One new thing, in a new module `brain/subEnergyNav.mjs` (`brain/subMissionNav.mjs`, `brain/subReconcileNav.mjs`, `brain/subHardNav.mjs`, `physics/mechanics/subNeeds.mjs` and their gates are not edited; the mission generator, the plan, the field, the yield test, the vessel and the battery are theirs, CALLED, not copied).** Only the flight loop is written out again, because `flyMission` fixes each arm's speed cap in a table and the cap is what is swept: the loop is `flyMission`'s with the cap a parameter (the arm `any+predict+edge+yield@C` caps the planner's target speed at C m/s; the reference `any+predict+edge+yield` is uncapped) and the time limit a parameter. **Nothing else about the vessel changes: the same hotel load (200 W), the same battery (3 MJ), no recharge, a cap held for the whole mission (not adaptive).**
+
+**Arms flown, 6.** The reference (`any+predict+edge+yield`, uncapped, the planner's cruise of 3 m/s) and the caps **@2.75, @2.5, @2.25, @2.0 and @1.5**. By the vessel's own trim these cost 2,264, 1,891, 1,556, 1,259 and 785 J/m (the reference 2,675), and at a path over chord of 1.21 the 3 MJ carries a chord of 1,095, 1,311, 1,593, 1,969 and 3,157 m (the reference 927).
+
+**The time limit (registered, derived, NOT tuned): 1,200 s a mission.** The slowest arm (1.5 m/s) on the longest chord of the window (1,050 m, path over chord 1.21, 1,270 m of path) needs 847 s; the limit is that with about forty percent margin, so no arm is cut by the clock unless it is truly stuck. (Series B's 450 s and main's 780 s stay as they were for their own rounds.)
+
+**The missions.** Series B's generator (`subMissionNav.missionFor`), its chord window set to **[900, 1,050) m** (where the reference ended energy-out 17 of 30), 20,000 draws a seed. **HELD18 = the first 60 missions placed over seeds 19,001 upward (360 flights), flown ONCE**, after the module, the study command (`tools/ship/subEnergyStudy.mjs`) and their gates are sabotaged. **DEV = the first 30 missions placed over seeds 1 upward (180 flights), flown once as a sanity run and used for ONE thing: choosing the designated cap.**
+
+**The designated arm is CHOSEN BY A RULE written here, before DEV: the cap with the most completed missions on DEV (ties to the faster cap), the reference excluded from the choice** (the entry's own design: the grid swept on DEV, the chosen speed read once on a fresh set). Nothing else is chosen from DEV.
+
+**Checks first (a failure: NOT WEIGHED).** THE CONTROLS: with the time limit set to series B's 450 s, the reference in this loop and the `@2.5` arm are `flyMission`'s flights of the same arms (status, ticks, path, energy used) on five DEV missions. THE LOOP: a cap larger than the planner's cruise (say @9) flies the reference's flight; a cap of 0 or a negative one is refused; the energy used is the sum of the battery's draw (checked against the needs layer on a short flight).
+
+**The registered tests (completed missions of 60, paired by mission).**
+* **Q1 THE SLOWER VESSEL WINS WHERE ENERGY BINDS**: the designated arm completes at least **10 more** missions than the reference.
+* **Q2 ENERGY NO LONGER ENDS THE MISSION**: the designated arm ends energy-out on **at most 3** of 60 missions (the reference ended it on 17 of 30 in this window).
+* **Q3 THE EXTRA TIME AMONG THE SHIPS IS NOT FATAL**: the designated arm's collisions (ships and bergs) are **at most the reference's plus 5**.
+* **Verdict.** **SUPPORTED** iff Q1, Q2 and Q3; **PARTLY SUPPORTED** iff one or two; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's outcome counts (completed, energy-out, collided, left, timeout), median time and median energy of the completed missions, joules a metre realised (energy used over path), and the legs reached; the paired gained and lost of each cap against the reference with the exact sign test (labelled post hoc); the completed count by cap on HELD18 against DEV's (is the grid's peak where DEV chose); and the same readings by the mission's chord (two halves of the window, labelled post hoc).
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **E1**: the controls hold. 85 percent. **E2**: Q1 holds. 70 percent. **E3**: Q2 holds. 80 percent. **E4**: Q3 holds. 50 percent (the slower vessel is among the ships for longer; the ships hold course and the vessel yields to them at 2 m/s, a speed below the caps of 2.25 and over).
+* **E5**: the verdict is SUPPORTED. 35 percent. **E6**: DEV's chosen cap is 2.5 or 2.25. 60 percent. **E7**: on HELD18 the completed count is not monotone in the cap (some interior cap beats both @1.5 and the reference). 65 percent. **E8**: `@1.5` times out in at least 10 of 60 (the limit becomes the wall again). 55 percent.
+
+**What a result would not say.** One battery and one hotel load, no recharge; the ships hold course and are told exactly (FOLLOW-UP 6 and 14 changed that in other rounds, not here); the cap is fixed for the whole mission, so an arm that slows only when the charge says it must (an adaptive one) is a different round; the mission's time limit is mine and a wider or tighter one moves the slow arms' timeouts; the window is one chord range. A SUPPORTED reading is "on 900 to 1,050 m missions with 1,200 s a slower vessel completes more", not "slower is better".
+
+## FOLLOW-UP 23 [SERIES B]: DEV NOTE (written after the DEV run, BEFORE HELD18 is flown)
+
+**Built.** `brain/subEnergyNav.mjs` (the flight loop of `subMissionNav.flyMission` written out with the cap and the limit as parameters, the mission placement over the window, the cap name, the designation rule), `tools/ship/subEnergyStudy.mjs` (the command, the summary, the pairs, the verdict, the controls), and their two gates (`brain/subEnergyNav-selfcheck.mjs`, `tools/ship/subEnergyStudy-selfcheck.mjs`). Serial mutation pass: the module 85 mutants (54 red, 8 more closed by rows after the pass, 23 left with reasons: 13 equivalent or unreachable, 10 not reached), the study 110 mutants (98 red, 10 more closed, 2 left). The SABOTAGE LOGs are in the gate headers. Nothing earlier was edited.
+
+**The checks held (E1).** The reference and the 2.5 arm at 450 s are `flyMission`'s flights field for field on ten flights (five DEV missions); a cap of 9 flies the reference's flight; the battery is the 3 MJ of the needs layer (used plus left add up to it).
+
+**DEV, 30 missions from seed 1 (chords 906 to 1,012 m, no seed skipped), flown once, 180 flights.**
+
+| arm | completed | energy-out | collided | left | timeout | median time | J/m realised |
+|---|---|---|---|---|---|---|---|
+| reference (uncapped) | 2 | 20 | 7 | 1 | 0 | 381 s | 2,731 |
+| @2.75 | 18 | 1 | 11 | 0 | 0 | 436 s | 2,303 |
+| @2.5 | 17 | 0 | 11 | 2 | 0 | 476 s | 1,947 |
+| @2.25 | 18 | 0 | 8 | 4 | 0 | 515 s | 1,620 |
+| @2.0 | 21 | 0 | 6 | 3 | 0 | 581 s | 1,326 |
+| @1.5 | 22 | 0 | 5 | 3 | 0 | 802 s | 823 |
+
+**What it shows, said as DEV and nothing more.** At these chords the battery does bind the uncapped vessel (20 of 30 energy-out, completed 2), and every cap removes it (energy-out 0 or 1). **The rule designates @1.5** (22 completed, the most), so the designated cap for HELD18 is **@1.5**, not the 2.5 or 2.25 that E6 predicted: E6 will be scored a miss. The completed count rises almost monotonely as the cap falls (18, 17, 18, 21, 22) and the collisions fall with it (11, 11, 8, 6, 5), the reverse of what E4 feared: at 1.5 m/s the vessel spent more time among the ships and collided less. There is NO timeout at 1,200 s in any arm (the slowest arm's median time is 802 s), so the limit was wide enough and E8 will be scored a miss. A lower cap did not cost a mission here.
+
+**What DEV does NOT say.** It chose one cap by the registered rule; it is not a result. The 1.5 m/s arm's lead over 2.0 is one mission in thirty. Nothing was tuned on it (the grid, the limit, the window and the thresholds are as registered). HELD18 (60 missions from seed 19,001) is flown next, once, with `--cap 1.5`.
+
+## FOLLOW-UP 23 [SERIES B]: RESULT (HELD18 flown ONCE, 2026-12-06: 60 missions of 900 to 1,050 m from seed 19,001, chords 900 to 1,016 m, no seed skipped, 6 arms, 360 flights, `brain/subEnergyHeld18.jsonl`)
+
+**THE VERDICT AS REGISTERED: PARTLY SUPPORTED (Q1 holds, Q2 holds, Q3 FAILS BY ONE).** The designated cap was **@1.5** (DEV's rule), flown with `--cap 1.5`.
+
+| arm | completed | energy-out | collided | left | timeout | median time | median energy | J/m |
+|---|---|---|---|---|---|---|---|---|
+| reference (uncapped) | 11 | 32 | 11 | 6 | 0 | 376 s | 2.96 MJ | 2,739 |
+| @2.75 | 35 | 8 | 14 | 3 | 0 | 431 s | 2.61 MJ | 2,320 |
+| **@2.5** | **44** | 1 | 13 | 2 | 0 | 478 s | 2.23 MJ | 1,957 |
+| @2.25 | 38 | 1 | 18 | 3 | 0 | 524 s | 1.85 MJ | 1,627 |
+| @2.0 | 40 | 2 | 15 | 3 | 0 | 580 s | 1.52 MJ | 1,339 |
+| **@1.5 (designated)** | 38 | 0 | **17** | 5 | 0 | 786 s | 0.95 MJ | 822 |
+
+**Registered tests.**
+* **Q1 HOLDS.** @1.5 completed 38 against the reference's 11: **+27**, the bar was +10.
+* **Q2 HOLDS.** @1.5 ended energy-out on **0** of 60, the bar at most 3. (The reference ended it on 32 of 60.)
+* **Q3 FAILS, by one.** @1.5 collided on **17**, the bar the reference's 11 plus 5 = 16.
+* **Checks (E1) held:** the reference and @2.5 at 450 s are `flyMission`'s flights on ten flights.
+
+**Predictions, scored.** E1 held (85%). E2 held (70%). E3 held (80%). **E4 missed** (50%: 17 against a bar of 16). **E5 missed** (35%: the verdict is PARTLY SUPPORTED). **E6 missed** (60%: DEV designated 1.5, not 2.5 or 2.25). **E7 held** (65%: the completed count is not monotone in the cap: @2.5 completed 44, more than @1.5's 38 and the reference's 11). **E8 missed** (55%: the 1.5 arm timed out on none of 60; the 1,200 s limit was wide enough, the slowest median time 786 s). Held 4 of 8, with the stated probabilities summing to 4.8 expected held.
+
+**Labelled POST HOC (read after the result; the registered verdict above does not move).**
+* **Every cap beats the reference by a wide margin, paired by mission**: @2.75 24 gained 0 lost, @2.5 33 and 0, @2.25 28 and 1, @2.0 30 and 1, @1.5 29 and 2 (exact sign test p under 0.001 each). The uncapped vessel completed 11 of 60 because it spends 2,739 J/m and the 3 MJ carries it only 1,095 m of path, about the chord at these missions.
+* **The designation was a close call on DEV and the HELD18 curve is flat over a range**: DEV's completed counts were 18, 17, 18, 21, 22 (a one-mission lead for 1.5), HELD18's are 35, 44, 38, 40, 38. Between @2.0 and @1.5 the data cannot tell them apart (40 against 38, 3 gained and 2 lost); the interior @2.5 is the highest count, 44, and is also the cap the earlier series used. Had @2.5 been the designated arm, Q1 (+33), Q2 (1) and Q3 (13 collisions) would all have held. THAT IS NOT THE REGISTERED RESULT: the rule chose @1.5 before HELD18 and it is read as it was written.
+* **Where the collisions are**: every capped arm collided more than the reference (13 to 18 against 11). The reference's collisions are censored by its energy: 32 of its 60 missions ended energy-out before the vessel met the later ships. At 1.5 m/s the vessel is among the ships longer and the time among them cost it collisions on HELD18 (17), which DEV had not shown (5 of 30, fewer than the reference's 7).
+* **The battery stops binding below about 2.5 m/s**: energy-out is 8 at @2.75, 1 at @2.5 and 2 or fewer below; the 3 MJ carries a chord of about 1,311 m at @2.5, over the 900 to 1,050 m window. Below that, speed trades against exposure to the ships, not against the charge.
+* **By the chord (halves at the median 941 m)**: the reference completes 10 of 30 below the median and 1 of 30 above; the advantage of the caps is larger above it (@2.5 22 of 30 above, 22 below).
+
+**What this does NOT say.** One battery and one hotel load, no recharge; the ships hold course and are told exactly; the cap is fixed for the whole mission; one chord window. A cap's merit between 1.5 and 2.5 m/s is NOT resolved by 60 missions (the counts 38 to 44 are within what a sixty-mission sample moves). The honest reading is the registered one: **where energy binds, a lower fixed cap rescues the missions the cruise vessel loses to its battery, and the cost of the slowest cap is collisions, not the clock.** An adaptive arm (fast while the charge allows, slow only as it must) and a fresh HELD set for the cap grid are the next rounds this suggests.
+
+## FOLLOW-UP 24 [SERIES B]: A CAP THAT FOLLOWS THE CHARGE (nextRounds entry `nav-energy-adaptive-cap`, picked up 2026-12-06; Keith: "register nav-energy-adaptive-cap"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 23 (HELD18, 60 missions of 900 to 1,050 m, 3 MJ, 1,200 s) found that every fixed cap rescued the missions the cruise vessel loses to its battery (completed 35, 44, 38, 40, 38 at @2.75, 2.5, 2.25, 2.0, 1.5 against the reference's 11), that the lowest cap cost collisions (17 against 11) rather than time, and that the fixed caps from 2.5 to 1.5 are not told apart by sixty missions. A cap fixed for the whole mission is slow on the missions that did not need it. **Does a cap that follows the charge, fast while the battery can afford it and slow only as it must, complete as many missions as the best fixed cap and collide no more than the slowest one?**
+
+**One new thing, in a new module `brain/subEnergyAdaptiveNav.mjs` (`brain/subEnergyNav.mjs`, `brain/subMissionNav.mjs`, `brain/subHardNav.mjs`, `physics/mechanics/subNeeds.mjs` and their gates are not edited; called, not copied, except the flight loop, written out a third time because the cap becomes a function of the state).** The loop is `subEnergyNav.flyCapped`'s with the cap re-chosen every replan interval (`H.REPLAN_S`) by the rule below. Nothing else about the vessel changes (3 MJ, 200 W hotel, no recharge).
+
+**The rule (registered, not tuned).** At each replan, with `E` the charge left, `P` the path left estimated as the straight distance from the vessel to the current waypoint plus the straight chords of the legs after it, times **1.21** (the path over chord measured in FOLLOW-UP 13), and `J(v)` the joules a metre at speed v by the vessel's own trim (`subMissionNav.joulesPerMetre`: 2,675, 2,264, 1,891, 1,556, 1,259 and 785 J/m at 3.0, 2.75, 2.5, 2.25, 2.0 and 1.5 m/s): **the cap is the fastest speed v in that list with `m x J(v) x P <= E`, where m is the margin; the slowest, 1.5, if none qualifies.** Speeds above the planner's own are the reference (3.0 is uncapped). The cap may rise as well as fall; there is no memory.
+
+**Arms flown, 5 on HELD19.** The reference (uncapped), the fixed caps **@2.5, @2.0 and @1.5** (HELD18's best count, a middle one and the slowest), and **the adaptive arm at the margin DEV designates**. **The margin is CHOSEN BY A RULE written here, before DEV: of m = 1.1, 1.25 and 1.4 (three adaptive arms flown on DEV only), the one with the most completed missions on DEV, ties to the smaller margin.** Nothing else is chosen from DEV.
+
+**The missions.** Series B's generator, window **[900, 1,050) m**, 20,000 draws a seed, time limit **1,200 s** (as FOLLOW-UP 23). **HELD19 = the first 60 missions placed over seeds 20,001 upward (300 flights), flown ONCE** (seeds 19,001 to 19,060 are spent). **DEV = the first 30 placed over seeds 1 upward (240 flights: the five arms and the three margins), flown once, used for the margin only.** The study command is `tools/ship/subEnergyAdaptiveStudy.mjs`.
+
+**Checks first (a failure: NOT WEIGHED).** THE CONTROLS: the fixed arms in the new loop are `subEnergyNav.flyCapped`'s flights, field for field, on five DEV missions; the reference and `@2.5` at 450 s are `flyMission`'s. THE RULE: with a battery too large to bind (say 1e9 J) the adaptive arm flies the reference's flight; with a nearly empty one it flies the 1.5 floor; the cap chosen is the fastest that fits at the boundary (`m x J x P` equal to `E` fits) and falls one step when `E` is one joule short; a margin of zero or less is refused.
+
+**The registered tests (60 missions).**
+* **A1 AS MANY AS THE BEST FIXED CAP**: the adaptive arm completes **at least as many** missions as the best of the three fixed arms flown on HELD19 (ties hold).
+* **A2 NO MORE COLLISIONS THAN THE SLOWEST**: the adaptive arm's collisions (ships and bergs) are **at most @1.5's**.
+* **A3 ENERGY STILL DOES NOT END THE MISSION**: the adaptive arm ends energy-out on **at most 3** of 60.
+* **Verdict.** **SUPPORTED** iff A1, A2 and A3; **PARTLY SUPPORTED** iff one or two; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's outcome counts, median time and median energy of the completed missions, joules a metre realised, legs reached; the paired gained and lost of each arm against the reference and of the adaptive arm against each fixed cap with the exact sign test (labelled post hoc); the share of ticks the adaptive arm spent at each cap; DEV's completed count by margin; the same readings by the mission's chord (two halves, post hoc).
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **E1**: the controls and the rule's checks hold. 85 percent. **E2**: A1 holds. 45 percent (the best fixed cap on a sixty-mission set sits near the top of a noisy curve, as @2.5 did on HELD18). **E3**: A2 holds. 70 percent. **E4**: A3 holds. 85 percent.
+* **E5**: the verdict is SUPPORTED. 30 percent. **E6**: DEV designates m = 1.25 or 1.4. 60 percent. **E7**: the adaptive arm completes at least 20 more missions than the reference. 85 percent. **E8**: the adaptive arm's median time of the completed missions is shorter than @1.5's. 80 percent.
+
+**What a result would not say.** One battery, one hotel load, no recharge; the ships hold course and are told exactly; the rule uses the true position, the true charge and a path ratio measured on these missions (a worse estimate is a different round); the rule watches energy only, not the ships (a cap that slows near ships is a different arm); the missions are one chord window, and with a bigger battery the rule would never slow. A SUPPORTED reading is "on 900 to 1,050 m missions the charge-following cap matched the best fixed cap and collided no more than the slowest", not "adaptive is better than fixed".
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
