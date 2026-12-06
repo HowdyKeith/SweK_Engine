@@ -997,8 +997,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // and population, the bomber's classes and trained gunners, stations round 23): usesOk +17, definesOk +18, nameFirst +17, and distinctDefinitions 52 -> 55 (three ok() bodies the tree had not written: the
     // ones that call a function given as the condition -- whose 81 arrow conditions were then wrapped in holds(...) so every row's condition is evaluated where it is written; suspects back to 0); condFirst and
     // unknownSignature held. Read off the gate's own census.
-    gates: 2702, usesOk: 2671, definesOk: 2666, importsOk: 0,
-    distinctDefinitions: 55, nameFirst: 2553, condFirst: 99, unknownSignature: 19,
+    // 2026-12-01 -- +1 gate, brain/flyLatticeCalibration-selfcheck.mjs (the fly's Part 46, committed at fffa29bc3 after the census above was read): it defines ok() once and names first, so usesOk,
+    // definesOk and nameFirst each rose by 1; distinctDefinitions, condFirst and unknownSignature held. Left unrecorded for a day: that round's pre-filter never reached this gate; found by running it. Read off the gate.
+    gates: 2703, usesOk: 2672, definesOk: 2667, importsOk: 0,
+    distinctDefinitions: 55, nameFirst: 2554, condFirst: 99, unknownSignature: 19,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

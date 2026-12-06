@@ -1,0 +1,3610 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 67",
+ "from": [
+  "brain/flyLatticeCalibration48Run.json",
+  "vendor/male-cns/lplc2-lop-subfields.json",
+  "vendor/male-cns/lplc2-lpi-inputs.json",
+  "brain/lplc2PopulationGeometryRun.json"
+ ],
+ "rightFit": {
+  "g": "R0S",
+  "t": [
+   -20,
+   -20
+  ]
+ },
+ "rule": {
+  "opposing": [
+   "LPi12",
+   "LPi21",
+   "LPi34",
+   "LPi43"
+  ],
+  "fieldRule": 1.4142135623730951,
+  "window": 44.5,
+  "fly": 46.3,
+  "near": 5
+ },
+ "geometry": {
+  "offset": 8.261548816751093,
+  "radius": 15.110041293613168
+ },
+ "counted": 87,
+ "variants": [
+  {
+   "name": "opposing",
+   "types": [
+    "LPi12",
+    "LPi21",
+    "LPi34",
+    "LPi43"
+   ],
+   "model": {
+    "field": 46.90208812145708,
+    "cells": 91,
+    "left": 0,
+    "p10": 37.062611917712395,
+    "p90": 71.50404973067442,
+    "cut": true
+   },
+   "cells": [
+    {
+     "bodyId": 14465,
+     "field": {
+      "field": 52.11863490231976,
+      "rms": 36.85344016561618,
+      "partners": 9,
+      "weight": 65.00000000000045,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 3,
+       "LPi43": 39,
+       "LPi34": 8
+      },
+      "outsideSites": 15384
+     }
+    },
+    {
+     "bodyId": 17551,
+     "field": {
+      "field": 46.90208812145708,
+      "rms": 33.16478456249132,
+      "partners": 9,
+      "weight": 97.99999999999984,
+      "byType": {
+       "LPi21": 16,
+       "LPi43": 50,
+       "LPi34": 32
+      },
+      "outsideSites": 8086
+     }
+    },
+    {
+     "bodyId": 18672,
+     "field": {
+      "field": 55.02278809181609,
+      "rms": 38.90698657951357,
+      "partners": 11,
+      "weight": 72.00000000000057,
+      "byType": {
+       "LPi21": 17,
+       "LPi12": 2,
+       "LPi43": 31,
+       "LPi34": 22
+      },
+      "outsideSites": 15091
+     }
+    },
+    {
+     "bodyId": 18929,
+     "field": {
+      "field": 45.160871989459274,
+      "rms": 31.93355882804426,
+      "partners": 4,
+      "weight": 112.9999999999997,
+      "byType": {
+       "LPi21": 23,
+       "LPi43": 88,
+       "LPi34": 2
+      },
+      "outsideSites": 7896
+     }
+    },
+    {
+     "bodyId": 19034,
+     "field": {
+      "field": 41.17297033993172,
+      "rms": 29.11368652895831,
+      "partners": 13,
+      "weight": 89.99999999999983,
+      "byType": {
+       "LPi21": 18,
+       "LPi12": 2,
+       "LPi34": 26,
+       "LPi43": 44
+      },
+      "outsideSites": 9419
+     }
+    },
+    {
+     "bodyId": 19146,
+     "field": {
+      "field": 48.44686539120741,
+      "rms": 34.257107045354616,
+      "partners": 13,
+      "weight": 113.00000000000075,
+      "byType": {
+       "LPi21": 27,
+       "LPi12": 2,
+       "LPi43": 67,
+       "LPi34": 17
+      },
+      "outsideSites": 14964
+     }
+    },
+    {
+     "bodyId": 19229,
+     "field": {
+      "field": 38.71930149400317,
+      "rms": 27.37868064921606,
+      "partners": 13,
+      "weight": 113.99999999999996,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 3,
+       "LPi43": 69,
+       "LPi34": 26
+      },
+      "outsideSites": 14793
+     }
+    },
+    {
+     "bodyId": 19249,
+     "field": {
+      "field": 37.20149746467239,
+      "rms": 26.305431127564002,
+      "partners": 4,
+      "weight": 95.99999999999996,
+      "byType": {
+       "LPi21": 9,
+       "LPi43": 87
+      },
+      "outsideSites": 8810
+     }
+    },
+    {
+     "bodyId": 19549,
+     "field": {
+      "field": 45.40122025019183,
+      "rms": 32.10351071305464,
+      "partners": 9,
+      "weight": 123.99999999999984,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 5,
+       "LPi43": 106,
+       "LPi34": 1
+      },
+      "outsideSites": 17622
+     }
+    },
+    {
+     "bodyId": 19589,
+     "field": {
+      "field": 49.51901884282924,
+      "rms": 35.01523402146898,
+      "partners": 10,
+      "weight": 98.00000000000016,
+      "byType": {
+       "LPi21": 21,
+       "LPi12": 3,
+       "LPi43": 58,
+       "LPi34": 16
+      },
+      "outsideSites": 15125
+     }
+    },
+    {
+     "bodyId": 19608,
+     "field": {
+      "field": 64.71325858509347,
+      "rms": 45.75918397819815,
+      "partners": 8,
+      "weight": 88.0000000000004,
+      "byType": {
+       "LPi21": 24,
+       "LPi12": 11,
+       "LPi43": 37,
+       "LPi34": 16
+      },
+      "outsideSites": 15317
+     }
+    },
+    {
+     "bodyId": 19842,
+     "field": {
+      "field": 37.97155092094339,
+      "rms": 26.849941148369364,
+      "partners": 5,
+      "weight": 96.99999999999996,
+      "byType": {
+       "LPi21": 9,
+       "LPi43": 87,
+       "LPi34": 1
+      },
+      "outsideSites": 8434
+     }
+    },
+    {
+     "bodyId": 20047,
+     "field": {
+      "field": 44.79837814619937,
+      "rms": 31.677236973336807,
+      "partners": 14,
+      "weight": 96.00000000000054,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 8,
+       "LPi43": 69,
+       "LPi34": 9
+      },
+      "outsideSites": 17106
+     }
+    },
+    {
+     "bodyId": 20103,
+     "field": {
+      "field": 58.28453513149706,
+      "rms": 41.21339002978713,
+      "partners": 10,
+      "weight": 88.0000000000003,
+      "byType": {
+       "LPi21": 31,
+       "LPi12": 2,
+       "LPi43": 35,
+       "LPi34": 20
+      },
+      "outsideSites": 15052
+     }
+    },
+    {
+     "bodyId": 20162,
+     "field": {
+      "field": 54.75193505930294,
+      "rms": 38.71546456351858,
+      "partners": 11,
+      "weight": 72.9999999999997,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 6,
+       "LPi43": 45,
+       "LPi34": 6
+      },
+      "outsideSites": 17106
+     }
+    },
+    {
+     "bodyId": 20182,
+     "field": {
+      "field": 40.072298278124556,
+      "rms": 28.335393850191885,
+      "partners": 14,
+      "weight": 79.99999999999974,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 5,
+       "LPi43": 51,
+       "LPi34": 13
+      },
+      "outsideSites": 16577
+     }
+    },
+    {
+     "bodyId": 20269,
+     "field": {
+      "field": 72.13209445473856,
+      "rms": 51.0050931301342,
+      "partners": 11,
+      "weight": 52.000000000000426,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 7,
+       "LPi43": 12,
+       "LPi34": 18
+      },
+      "outsideSites": 17572
+     }
+    },
+    {
+     "bodyId": 20334,
+     "field": {
+      "field": 37.73971579146778,
+      "rms": 26.6860089561999,
+      "partners": 7,
+      "weight": 74.00000000000027,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 2,
+       "LPi43": 54,
+       "LPi34": 6
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 20471,
+     "field": {
+      "field": 103.92285077911677,
+      "rms": 73.48455250615115,
+      "partners": 7,
+      "weight": 33.000000000000306,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 18,
+       "LPi34": 6,
+       "LPi43": 5
+      },
+      "outsideSites": 18402
+     }
+    },
+    {
+     "bodyId": 20535,
+     "field": {
+      "field": 60.1055110911527,
+      "rms": 42.50101447923731,
+      "partners": 11,
+      "weight": 78.99999999999984,
+      "byType": {
+       "LPi21": 19,
+       "LPi12": 7,
+       "LPi43": 26,
+       "LPi34": 27
+      },
+      "outsideSites": 15361
+     }
+    },
+    {
+     "bodyId": 20584,
+     "field": {
+      "field": 48.85808472622444,
+      "rms": 34.54788302570018,
+      "partners": 9,
+      "weight": 72.99999999999994,
+      "byType": {
+       "LPi21": 18,
+       "LPi43": 47,
+       "LPi34": 8
+      },
+      "outsideSites": 8604
+     }
+    },
+    {
+     "bodyId": 20694,
+     "field": {
+      "field": 39.05924581565256,
+      "rms": 27.619057584280203,
+      "partners": 15,
+      "weight": 89.00000000000028,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 3,
+       "LPi43": 64,
+       "LPi34": 14
+      },
+      "outsideSites": 16092
+     }
+    },
+    {
+     "bodyId": 20749,
+     "field": {
+      "field": 49.32803639730874,
+      "rms": 34.88018903915384,
+      "partners": 9,
+      "weight": 69.00000000000009,
+      "byType": {
+       "LPi21": 16,
+       "LPi43": 39,
+       "LPi34": 14
+      },
+      "outsideSites": 8277
+     }
+    },
+    {
+     "bodyId": 21045,
+     "field": {
+      "field": 61.22231946908139,
+      "rms": 43.29071725655664,
+      "partners": 11,
+      "weight": 58.99999999999961,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 11,
+       "LPi43": 29,
+       "LPi34": 8
+      },
+      "outsideSites": 16987
+     }
+    },
+    {
+     "bodyId": 21318,
+     "field": {
+      "field": 41.2753263579521,
+      "rms": 29.186063163395776,
+      "partners": 9,
+      "weight": 84.00000000000038,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 1,
+       "LPi43": 71,
+       "LPi34": 2
+      },
+      "outsideSites": 16243
+     }
+    },
+    {
+     "bodyId": 21562,
+     "field": {
+      "field": 50.291976828683666,
+      "rms": 35.561797854838936,
+      "partners": 10,
+      "weight": 61.999999999999304,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 12,
+       "LPi34": 7,
+       "LPi43": 35
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 21703,
+     "field": {
+      "field": 50.536646751409286,
+      "rms": 35.73480561635061,
+      "partners": 13,
+      "weight": 74.99999999999898,
+      "byType": {
+       "LPi21": 21,
+       "LPi12": 5,
+       "LPi43": 36,
+       "LPi34": 13
+      },
+      "outsideSites": 16594
+     }
+    },
+    {
+     "bodyId": 21769,
+     "field": {
+      "field": 41.92024766551834,
+      "rms": 29.642091393307552,
+      "partners": 12,
+      "weight": 116.00000000000072,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 2,
+       "LPi43": 81,
+       "LPi34": 18
+      },
+      "outsideSites": 16755
+     }
+    },
+    {
+     "bodyId": 21808,
+     "field": {
+      "field": 72.40147435674905,
+      "rms": 51.19557348556118,
+      "partners": 12,
+      "weight": 55.00000000000041,
+      "byType": {
+       "LPi21": 18,
+       "LPi12": 2,
+       "LPi43": 14,
+       "LPi34": 21
+      },
+      "outsideSites": 16045
+     }
+    },
+    {
+     "bodyId": 21862,
+     "field": {
+      "field": 60.27499609856694,
+      "rms": 42.620858477289374,
+      "partners": 11,
+      "weight": 69.0000000000006,
+      "byType": {
+       "LPi21": 19,
+       "LPi12": 8,
+       "LPi43": 29,
+       "LPi34": 13
+      },
+      "outsideSites": 16987
+     }
+    },
+    {
+     "bodyId": 21899,
+     "field": {
+      "field": 43.906518694248454,
+      "rms": 31.046597106996998,
+      "partners": 15,
+      "weight": 84.0000000000002,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 3,
+       "LPi43": 53,
+       "LPi34": 18
+      },
+      "outsideSites": 16469
+     }
+    },
+    {
+     "bodyId": 22218,
+     "field": {
+      "field": 39.99872522439352,
+      "rms": 28.283369844986066,
+      "partners": 11,
+      "weight": 74.99999999999953,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 1,
+       "LPi34": 12,
+       "LPi43": 46
+      },
+      "outsideSites": 10018
+     }
+    },
+    {
+     "bodyId": 22261,
+     "field": {
+      "field": 38.885141068464016,
+      "rms": 27.495946936906417,
+      "partners": 12,
+      "weight": 76.00000000000007,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 6,
+       "LPi34": 13,
+       "LPi43": 45
+      },
+      "outsideSites": 9414
+     }
+    },
+    {
+     "bodyId": 22677,
+     "field": {
+      "field": 36.160022265028935,
+      "rms": 25.5689969514585,
+      "partners": 8,
+      "weight": 84,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 1,
+       "LPi43": 74,
+       "LPi34": 2
+      },
+      "outsideSites": 17257
+     }
+    },
+    {
+     "bodyId": 23497,
+     "field": {
+      "field": 65.86651616392184,
+      "rms": 46.57466023264248,
+      "partners": 10,
+      "weight": 71.00000000000031,
+      "byType": {
+       "LPi21": 23,
+       "LPi12": 2,
+       "LPi43": 33,
+       "LPi34": 13
+      },
+      "outsideSites": 15523
+     }
+    },
+    {
+     "bodyId": 23590,
+     "field": {
+      "field": 70.83821692370111,
+      "rms": 50.09018355391271,
+      "partners": 9,
+      "weight": 39.000000000000355,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 3,
+       "LPi43": 16,
+       "LPi34": 12
+      },
+      "outsideSites": 16571
+     }
+    },
+    {
+     "bodyId": 23878,
+     "field": {
+      "field": 57.387332827353774,
+      "rms": 40.578972196431216,
+      "partners": 10,
+      "weight": 59.99999999999952,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 9,
+       "LPi34": 10,
+       "LPi43": 26
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 24118,
+     "field": {
+      "field": 42.74363406931854,
+      "rms": 30.22431350297148,
+      "partners": 12,
+      "weight": 53.00000000000027,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 5,
+       "LPi34": 10,
+       "LPi43": 30
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 24187,
+     "field": {
+      "field": 100.56190697401995,
+      "rms": 71.10800635038026,
+      "partners": 8,
+      "weight": 32.00000000000025,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 9,
+       "LPi43": 5,
+       "LPi34": 8
+      },
+      "outsideSites": 19258
+     }
+    },
+    {
+     "bodyId": 24268,
+     "field": {
+      "field": 77.79146130326397,
+      "rms": 55.00686980594885,
+      "partners": 10,
+      "weight": 46.000000000000746,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 9,
+       "LPi43": 6,
+       "LPi34": 23
+      },
+      "outsideSites": 19305
+     }
+    },
+    {
+     "bodyId": 24401,
+     "field": {
+      "field": 54.62452803640287,
+      "rms": 38.625374193655155,
+      "partners": 9,
+      "weight": 30.000000000000213,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 4,
+       "LPi34": 6,
+       "LPi43": 9
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 24800,
+     "field": {
+      "field": 36.69799835333389,
+      "rms": 25.949403491615143,
+      "partners": 11,
+      "weight": 60.99999999999991,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 3,
+       "LPi34": 7,
+       "LPi43": 44
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 25253,
+     "field": {
+      "field": 40.296812443127095,
+      "rms": 28.494149338737614,
+      "partners": 11,
+      "weight": 68.00000000000041,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 4,
+       "LPi34": 14,
+       "LPi43": 43
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 25267,
+     "field": {
+      "field": 51.87953777497608,
+      "rms": 36.68437296550923,
+      "partners": 8,
+      "weight": 62.999999999999595,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 2,
+       "LPi43": 45,
+       "LPi34": 6
+      },
+      "outsideSites": 16906
+     }
+    },
+    {
+     "bodyId": 25316,
+     "field": {
+      "field": 40.35185888127242,
+      "rms": 28.53307304843034,
+      "partners": 8,
+      "weight": 57.99999999999991,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 2,
+       "LPi34": 2,
+       "LPi43": 51
+      },
+      "outsideSites": 18935
+     }
+    },
+    {
+     "bodyId": 25497,
+     "field": {
+      "field": 36.71763850095132,
+      "rms": 25.963291173178934,
+      "partners": 11,
+      "weight": 63.000000000000156,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 3,
+       "LPi34": 11,
+       "LPi43": 41
+      },
+      "outsideSites": 14767
+     }
+    },
+    {
+     "bodyId": 25511,
+     "field": {
+      "field": 42.74597056849341,
+      "rms": 30.22596565738227,
+      "partners": 12,
+      "weight": 90.00000000000031,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 7,
+       "LPi34": 13,
+       "LPi43": 54
+      },
+      "outsideSites": 16577
+     }
+    },
+    {
+     "bodyId": 25636,
+     "field": {
+      "field": 40.816583396408795,
+      "rms": 28.8616829044669,
+      "partners": 11,
+      "weight": 83.00000000000024,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 3,
+       "LPi34": 16,
+       "LPi43": 51
+      },
+      "outsideSites": 16577
+     }
+    },
+    {
+     "bodyId": 26147,
+     "field": {
+      "field": 43.72633413325027,
+      "rms": 30.91918738205006,
+      "partners": 12,
+      "weight": 74.99999999999999,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 7,
+       "LPi34": 8,
+       "LPi43": 49
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 26393,
+     "field": {
+      "field": 83.460227305255,
+      "rms": 59.01529268691647,
+      "partners": 9,
+      "weight": 36.00000000000032,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 10,
+       "LPi43": 8,
+       "LPi34": 10
+      },
+      "outsideSites": 17880
+     }
+    },
+    {
+     "bodyId": 26730,
+     "field": {
+      "field": 37.010602536676124,
+      "rms": 26.170448029483723,
+      "partners": 11,
+      "weight": 72.00000000000006,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 2,
+       "LPi43": 56,
+       "LPi34": 11
+      },
+      "outsideSites": 17357
+     }
+    },
+    {
+     "bodyId": 26915,
+     "field": {
+      "field": 50.32642440324907,
+      "rms": 35.586155968409564,
+      "partners": 11,
+      "weight": 49.000000000000654,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 2,
+       "LPi34": 8,
+       "LPi43": 26
+      },
+      "outsideSites": 16575
+     }
+    },
+    {
+     "bodyId": 27471,
+     "field": {
+      "field": 41.85136046455555,
+      "rms": 29.593380786369803,
+      "partners": 9,
+      "weight": 52.00000000000007,
+      "byType": {
+       "LPi21": 8,
+       "LPi43": 37,
+       "LPi34": 7
+      },
+      "outsideSites": 8816
+     }
+    },
+    {
+     "bodyId": 27566,
+     "field": {
+      "field": 44.33669485103586,
+      "rms": 31.35077758456614,
+      "partners": 10,
+      "weight": 66.0000000000004,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 5,
+       "LPi34": 5,
+       "LPi43": 49
+      },
+      "outsideSites": 17146
+     }
+    },
+    {
+     "bodyId": 28003,
+     "field": {
+      "field": 37.062611917712395,
+      "rms": 26.207224215499785,
+      "partners": 15,
+      "weight": 68.99999999999989,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 7,
+       "LPi43": 42,
+       "LPi34": 15
+      },
+      "outsideSites": 16577
+     }
+    },
+    {
+     "bodyId": 28044,
+     "field": {
+      "field": 74.4809200583259,
+      "rms": 52.66596364225539,
+      "partners": 8,
+      "weight": 50.00000000000037,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 6,
+       "LPi43": 29,
+       "LPi34": 2
+      },
+      "outsideSites": 17794
+     }
+    },
+    {
+     "bodyId": 28741,
+     "field": {
+      "field": 49.13500241931137,
+      "rms": 34.74369340431249,
+      "partners": 9,
+      "weight": 43.00000000000048,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 4,
+       "LPi34": 3,
+       "LPi43": 29
+      },
+      "outsideSites": 17205
+     }
+    },
+    {
+     "bodyId": 28871,
+     "field": {
+      "field": 71.50404973067442,
+      "rms": 50.560998446860005,
+      "partners": 8,
+      "weight": 28.00000000000017,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 6,
+       "LPi43": 14,
+       "LPi34": 3
+      },
+      "outsideSites": 18141
+     }
+    },
+    {
+     "bodyId": 29014,
+     "field": {
+      "field": 46.33055273395895,
+      "rms": 32.760648014303314,
+      "partners": 12,
+      "weight": 87.00000000000024,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 9,
+       "LPi43": 49,
+       "LPi34": 17
+      },
+      "outsideSites": 16701
+     }
+    },
+    {
+     "bodyId": 29183,
+     "field": {
+      "field": 39.5943940130766,
+      "rms": 27.997464503618502,
+      "partners": 8,
+      "weight": 44.000000000000036,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 1,
+       "LPi43": 36,
+       "LPi34": 2
+      },
+      "outsideSites": 9439
+     }
+    },
+    {
+     "bodyId": 29216,
+     "field": {
+      "field": 45.19981374736653,
+      "rms": 31.961094809131804,
+      "partners": 9,
+      "weight": 56.00000000000041,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 4,
+       "LPi34": 11,
+       "LPi43": 28
+      },
+      "outsideSites": 9414
+     }
+    },
+    {
+     "bodyId": 29287,
+     "field": {
+      "field": 62.45519958598312,
+      "rms": 44.16249514760791,
+      "partners": 8,
+      "weight": 34.00000000000005,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 7,
+       "LPi43": 18,
+       "LPi34": 4
+      },
+      "outsideSites": 17382
+     }
+    },
+    {
+     "bodyId": 29391,
+     "field": {
+      "field": 78.09896749749991,
+      "rms": 55.224309521149955,
+      "partners": 8,
+      "weight": 33.00000000000023,
+      "byType": {
+       "LPi21": 9,
+       "LPi12": 5,
+       "LPi43": 11,
+       "LPi34": 8
+      },
+      "outsideSites": 18188
+     }
+    },
+    {
+     "bodyId": 29598,
+     "field": {
+      "field": 41.95848123648111,
+      "rms": 29.66912661060431,
+      "partners": 6,
+      "weight": 50.999999999999936,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 1,
+       "LPi34": 4,
+       "LPi43": 43
+      },
+      "outsideSites": 19728
+     }
+    },
+    {
+     "bodyId": 29873,
+     "field": {
+      "field": 31.122002163502135,
+      "rms": 22.00657877391476,
+      "partners": 12,
+      "weight": 68.99999999999987,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 3,
+       "LPi34": 10,
+       "LPi43": 53
+      },
+      "outsideSites": 16577
+     }
+    },
+    {
+     "bodyId": 29986,
+     "field": {
+      "field": 32.76682549979057,
+      "rms": 23.169644508858195,
+      "partners": 8,
+      "weight": 53.9999999999999,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 1,
+       "LPi34": 10,
+       "LPi43": 39
+      },
+      "outsideSites": 14769
+     }
+    },
+    {
+     "bodyId": 30041,
+     "field": {
+      "field": 42.88322056148335,
+      "rms": 30.32301605814326,
+      "partners": 8,
+      "weight": 39.000000000000014,
+      "byType": {
+       "LPi21": 6,
+       "LPi34": 6,
+       "LPi43": 27
+      },
+      "outsideSites": 7604
+     }
+    },
+    {
+     "bodyId": 30207,
+     "field": {
+      "field": 41.924671336720316,
+      "rms": 29.64521940121221,
+      "partners": 9,
+      "weight": 51.0000000000001,
+      "byType": {
+       "LPi21": 5,
+       "LPi34": 7,
+       "LPi43": 39
+      },
+      "outsideSites": 9516
+     }
+    },
+    {
+     "bodyId": 30938,
+     "field": {
+      "field": 31.535421624007192,
+      "rms": 22.298910477912372,
+      "partners": 8,
+      "weight": 36.999999999999964,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 2,
+       "LPi34": 7,
+       "LPi43": 27
+      },
+      "outsideSites": 9412
+     }
+    },
+    {
+     "bodyId": 31257,
+     "field": {
+      "field": 42.316937402011995,
+      "rms": 29.922593396009322,
+      "partners": 12,
+      "weight": 57.00000000000008,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 2,
+       "LPi34": 9,
+       "LPi43": 42
+      },
+      "outsideSites": 18188
+     }
+    },
+    {
+     "bodyId": 31964,
+     "field": {
+      "field": 51.881383445055064,
+      "rms": 36.685678051337916,
+      "partners": 9,
+      "weight": 32.00000000000003,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 3,
+       "LPi43": 13,
+       "LPi34": 14
+      },
+      "outsideSites": 17916
+     }
+    },
+    {
+     "bodyId": 31988,
+     "field": {
+      "field": 67.46243467165002,
+      "rms": 47.70314503167818,
+      "partners": 9,
+      "weight": 34.99999999999989,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 11,
+       "LPi34": 6,
+       "LPi43": 13
+      },
+      "outsideSites": 17109
+     }
+    },
+    {
+     "bodyId": 32507,
+     "field": {
+      "field": 35.1750816181342,
+      "rms": 24.872538740972967,
+      "partners": 7,
+      "weight": 41.000000000000036,
+      "byType": {
+       "LPi21": 4,
+       "LPi34": 2,
+       "LPi43": 35
+      },
+      "outsideSites": 7628
+     }
+    },
+    {
+     "bodyId": 33185,
+     "field": {
+      "field": 45.967024385622274,
+      "rms": 32.5035946540409,
+      "partners": 9,
+      "weight": 50.00000000000035,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 5,
+       "LPi34": 5,
+       "LPi43": 33
+      },
+      "outsideSites": 17109
+     }
+    },
+    {
+     "bodyId": 33396,
+     "field": {
+      "field": 69.36288828890471,
+      "rms": 49.04696867176948,
+      "partners": 8,
+      "weight": 35.00000000000019,
+      "byType": {
+       "LPi21": 6,
+       "LPi12": 6,
+       "LPi43": 18,
+       "LPi34": 5
+      },
+      "outsideSites": 19824
+     }
+    },
+    {
+     "bodyId": 33439,
+     "field": {
+      "field": 54.722577963573876,
+      "rms": 38.694705962052616,
+      "partners": 11,
+      "weight": 56.00000000000031,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 4,
+       "LPi34": 12,
+       "LPi43": 30
+      },
+      "outsideSites": 20429
+     }
+    },
+    {
+     "bodyId": 33694,
+     "field": {
+      "field": 68.57150157517472,
+      "rms": 48.48737375995007,
+      "partners": 5,
+      "weight": 24.999999999999904,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 4,
+       "LPi43": 14,
+       "LPi34": 6
+      },
+      "outsideSites": 17791
+     }
+    },
+    {
+     "bodyId": 34110,
+     "field": {
+      "field": 49.74593359462437,
+      "rms": 35.175686981214575,
+      "partners": 9,
+      "weight": 41.99999999999994,
+      "byType": {
+       "LPi21": 6,
+       "LPi12": 2,
+       "LPi34": 5,
+       "LPi43": 29
+      },
+      "outsideSites": 12213
+     }
+    },
+    {
+     "bodyId": 34372,
+     "field": {
+      "field": 53.913069081628386,
+      "rms": 38.12229674219822,
+      "partners": 5,
+      "weight": 27.99999999999994,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 2,
+       "LPi34": 1,
+       "LPi43": 24
+      },
+      "outsideSites": 16905
+     }
+    },
+    {
+     "bodyId": 34681,
+     "field": {
+      "field": 39.30600742259084,
+      "rms": 27.79354438988275,
+      "partners": 7,
+      "weight": 33.99999999999995,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 1,
+       "LPi43": 29,
+       "LPi34": 1
+      },
+      "outsideSites": 10454
+     }
+    },
+    {
+     "bodyId": 35632,
+     "field": {
+      "field": 37.12617046855624,
+      "rms": 26.252166897803857,
+      "partners": 8,
+      "weight": 51.999999999999964,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 2,
+       "LPi34": 7,
+       "LPi43": 42
+      },
+      "outsideSites": 19865
+     }
+    },
+    {
+     "bodyId": 35680,
+     "field": {
+      "field": 54.76505050682443,
+      "rms": 38.72473858539932,
+      "partners": 8,
+      "weight": 40.999999999999645,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 7,
+       "LPi34": 4,
+       "LPi43": 27
+      },
+      "outsideSites": 17142
+     }
+    },
+    {
+     "bodyId": 35838,
+     "field": {
+      "field": 42.45431403635818,
+      "rms": 30.019733345732092,
+      "partners": 8,
+      "weight": 33.99999999999995,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 1,
+       "LPi34": 5,
+       "LPi43": 26
+      },
+      "outsideSites": 19752
+     }
+    },
+    {
+     "bodyId": 35889,
+     "field": {
+      "field": 56.87714925649878,
+      "rms": 40.218217933829685,
+      "partners": 13,
+      "weight": 50.999999999999766,
+      "byType": {
+       "LPi21": 6,
+       "LPi12": 6,
+       "LPi43": 32,
+       "LPi34": 7
+      },
+      "outsideSites": 17916
+     }
+    },
+    {
+     "bodyId": 37431,
+     "field": {
+      "field": 35.03322515023445,
+      "rms": 24.772231070565883,
+      "partners": 7,
+      "weight": 47.00000000000003,
+      "byType": {
+       "LPi21": 7,
+       "LPi43": 35,
+       "LPi34": 5
+      },
+      "outsideSites": 7606
+     }
+    },
+    {
+     "bodyId": 37613,
+     "field": {
+      "field": 47.77928904086501,
+      "rms": 33.78505928106774,
+      "partners": 11,
+      "weight": 46.99999999999981,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 3,
+       "LPi34": 8,
+       "LPi43": 32
+      },
+      "outsideSites": 21081
+     }
+    },
+    {
+     "bodyId": 37925,
+     "field": {
+      "field": 64.19822002397025,
+      "rms": 45.394996719055364,
+      "partners": 4,
+      "weight": 28.999999999999957,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 3,
+       "LPi34": 1,
+       "LPi43": 24
+      },
+      "outsideSites": 16984
+     }
+    },
+    {
+     "bodyId": 38542,
+     "field": {
+      "field": 45.10864769191615,
+      "rms": 31.89663067310881,
+      "partners": 7,
+      "weight": 36.99999999999994,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 2,
+       "LPi43": 32,
+       "LPi34": 1
+      },
+      "outsideSites": 17554
+     }
+    },
+    {
+     "bodyId": 39620,
+     "field": {
+      "field": 92.17328908236826,
+      "rms": 65.17635775441056,
+      "partners": 7,
+      "weight": 39.999999999999766,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 15,
+       "LPi43": 12,
+       "LPi34": 11
+      },
+      "outsideSites": 20576
+     }
+    },
+    {
+     "bodyId": 50287,
+     "field": {
+      "field": 57.72768354331751,
+      "rms": 40.81963649567087,
+      "partners": 7,
+      "weight": 28.99999999999998,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 1,
+       "LPi34": 4,
+       "LPi43": 19
+      },
+      "outsideSites": 13233
+     }
+    },
+    {
+     "bodyId": 55627,
+     "field": {
+      "field": 53.596019003599025,
+      "rms": 37.89810848204794,
+      "partners": 7,
+      "weight": 27.999999999999943,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 2,
+       "LPi34": 9,
+       "LPi43": 15
+      },
+      "outsideSites": 19204
+     }
+    }
+   ],
+   "peaks": [
+    {
+     "rv": 0.01,
+     "k": 112,
+     "tPeak": -0.021300523027613427,
+     "theta": 50.29748557274534,
+     "height": 1020639496409.4178,
+     "inMotion": true
+    },
+    {
+     "rv": 0.02,
+     "k": 198,
+     "tPeak": -0.04960104605522686,
+     "theta": 43.92028985684067,
+     "height": 1601865395119.3582,
+     "inMotion": true
+    },
+    {
+     "rv": 0.04,
+     "k": 366,
+     "tPeak": -0.11020209211045368,
+     "theta": 39.898707843546376,
+     "height": 1919921114187.2183,
+     "inMotion": true
+    },
+    {
+     "rv": 0.08,
+     "k": 703,
+     "tPeak": -0.23040418422090736,
+     "theta": 38.29563008051267,
+     "height": 1837057606656.728,
+     "inMotion": true
+    }
+   ]
+  },
+  {
+   "name": "all",
+   "types": null,
+   "model": {
+    "field": 51.77741777459385,
+    "cells": 91,
+    "left": 0,
+    "p10": 43.63873211816321,
+    "p90": 68.57760721613765,
+    "cut": true
+   },
+   "cells": [
+    {
+     "bodyId": 14465,
+     "field": {
+      "field": 49.462620467281276,
+      "rms": 34.97535434767111,
+      "partners": 20,
+      "weight": 81.9999999999997,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 3,
+       "LPi2b": 1,
+       "LPi43": 39,
+       "LPi2c": 8,
+       "LPi34": 8,
+       "LPi3412": 1,
+       "LPi2e": 3,
+       "LPi2d": 4
+      },
+      "outsideSites": 19157
+     }
+    },
+    {
+     "bodyId": 17551,
+     "field": {
+      "field": 48.60247291467726,
+      "rms": 34.36713818040379,
+      "partners": 21,
+      "weight": 119.00000000000043,
+      "byType": {
+       "LPi21": 16,
+       "LPi4b": 1,
+       "LPi2b": 2,
+       "LPi43": 50,
+       "LPi2c": 10,
+       "LPi3412": 4,
+       "LPi34": 32,
+       "LPi3b": 2,
+       "LPi3a": 2
+      },
+      "outsideSites": 16671
+     }
+    },
+    {
+     "bodyId": 18672,
+     "field": {
+      "field": 52.3385199900892,
+      "rms": 37.00892240225975,
+      "partners": 26,
+      "weight": 109.00000000000031,
+      "byType": {
+       "LPi21": 17,
+       "LPi12": 2,
+       "LPi4b": 3,
+       "LPi43": 31,
+       "LPi2c": 13,
+       "LPi3412": 15,
+       "LPi3b": 4,
+       "LPi34": 22,
+       "LPi2e": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 19990
+     }
+    },
+    {
+     "bodyId": 18929,
+     "field": {
+      "field": 43.63873211816321,
+      "rms": 30.857243403136398,
+      "partners": 14,
+      "weight": 137.99999999999966,
+      "byType": {
+       "LPi21": 23,
+       "LPi4b": 1,
+       "LPi43": 88,
+       "LPi2c": 9,
+       "LPi3412": 1,
+       "LPi34": 2,
+       "LPi2d": 13,
+       "LPi2e": 1
+      },
+      "outsideSites": 14326
+     }
+    },
+    {
+     "bodyId": 19034,
+     "field": {
+      "field": 45.84873635414109,
+      "rms": 32.41995238484735,
+      "partners": 30,
+      "weight": 124.9999999999996,
+      "byType": {
+       "LPi21": 18,
+       "LPi12": 2,
+       "LPi4b": 2,
+       "LPi2b": 7,
+       "LPi2c": 10,
+       "LPi34": 26,
+       "LPi43": 44,
+       "LPi3b": 5,
+       "LPi3412": 3,
+       "LPi2d": 8
+      },
+      "outsideSites": 17399
+     }
+    },
+    {
+     "bodyId": 19146,
+     "field": {
+      "field": 49.19190512581405,
+      "rms": 34.7839296939484,
+      "partners": 31,
+      "weight": 159.0000000000025,
+      "byType": {
+       "LPi21": 27,
+       "LPi12": 2,
+       "LPi4b": 2,
+       "LPi2b": 7,
+       "LPi43": 67,
+       "LPi2c": 15,
+       "LPi3412": 5,
+       "LPi34": 17,
+       "LPi3b": 2,
+       "LPi2d": 15
+      },
+      "outsideSites": 23071
+     }
+    },
+    {
+     "bodyId": 19229,
+     "field": {
+      "field": 43.07193059294211,
+      "rms": 30.456454201065675,
+      "partners": 35,
+      "weight": 165.00000000000148,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 3,
+       "LPi4b": 3,
+       "LPi2b": 7,
+       "LPi2c": 19,
+       "LPi43": 69,
+       "LPi34": 26,
+       "LPi3412": 6,
+       "LPi3b": 4,
+       "LPi2d": 12
+      },
+      "outsideSites": 23961
+     }
+    },
+    {
+     "bodyId": 19249,
+     "field": {
+      "field": 38.69343498117734,
+      "rms": 27.360390262591267,
+      "partners": 15,
+      "weight": 127.00000000000018,
+      "byType": {
+       "LPi21": 9,
+       "LPi4b": 1,
+       "LPi2b": 1,
+       "LPi43": 87,
+       "LPi2c": 11,
+       "LPi2d": 17,
+       "LPi3a": 1
+      },
+      "outsideSites": 19157
+     }
+    },
+    {
+     "bodyId": 19549,
+     "field": {
+      "field": 45.191477123140665,
+      "rms": 31.95519992560949,
+      "partners": 23,
+      "weight": 176.99999999999812,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 5,
+       "LPi2b": 1,
+       "LPi43": 106,
+       "LPi2c": 14,
+       "LPi34": 1,
+       "LPi2d": 35,
+       "LPi3a": 1,
+       "LPi3412": 1,
+       "LPi2e": 1
+      },
+      "outsideSites": 26426
+     }
+    },
+    {
+     "bodyId": 19589,
+     "field": {
+      "field": 46.94084315651128,
+      "rms": 33.192188510583264,
+      "partners": 30,
+      "weight": 137.0000000000017,
+      "byType": {
+       "LPi21": 21,
+       "LPi12": 3,
+       "LPi4b": 2,
+       "LPi43": 58,
+       "LPi2c": 15,
+       "LPi3412": 4,
+       "LPi34": 16,
+       "LPi2e": 1,
+       "LPi3b": 5,
+       "LPi4a": 1,
+       "LPi2d": 10,
+       "LPi3a": 1
+      },
+      "outsideSites": 20790
+     }
+    },
+    {
+     "bodyId": 19608,
+     "field": {
+      "field": 63.888653436563345,
+      "rms": 45.17610008587116,
+      "partners": 29,
+      "weight": 137.00000000000423,
+      "byType": {
+       "LPi21": 24,
+       "LPi12": 11,
+       "LPi4b": 1,
+       "LPi2b": 11,
+       "LPi43": 37,
+       "LPi2c": 11,
+       "LPi34": 16,
+       "LPi3b": 6,
+       "LPi3412": 7,
+       "LPi2e": 1,
+       "LPi2d": 9,
+       "LPi3a": 3
+      },
+      "outsideSites": 23190
+     }
+    },
+    {
+     "bodyId": 19842,
+     "field": {
+      "field": 38.76076839241311,
+      "rms": 27.408002174276504,
+      "partners": 17,
+      "weight": 116.00000000000091,
+      "byType": {
+       "LPi21": 9,
+       "LPi4b": 1,
+       "LPi43": 87,
+       "LPi2c": 11,
+       "LPi34": 1,
+       "LPi2d": 7
+      },
+      "outsideSites": 16195
+     }
+    },
+    {
+     "bodyId": 20047,
+     "field": {
+      "field": 48.28742873600775,
+      "rms": 34.144368305293234,
+      "partners": 33,
+      "weight": 138.000000000002,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 8,
+       "LPi4b": 3,
+       "LPi2b": 6,
+       "LPi43": 69,
+       "LPi2c": 6,
+       "LPi34": 9,
+       "LPi3b": 5,
+       "LPi2d": 10,
+       "LPi3412": 8,
+       "LPi3a": 4
+      },
+      "outsideSites": 24861
+     }
+    },
+    {
+     "bodyId": 20103,
+     "field": {
+      "field": 54.02573868321877,
+      "rms": 38.20196618151637,
+      "partners": 30,
+      "weight": 140.00000000000128,
+      "byType": {
+       "LPi21": 31,
+       "LPi12": 2,
+       "LPi4b": 2,
+       "LPi2b": 4,
+       "LPi43": 35,
+       "LPi2c": 13,
+       "LPi3b": 7,
+       "LPi34": 20,
+       "LPi3412": 6,
+       "LPi2d": 19,
+       "LPi3a": 1
+      },
+      "outsideSites": 22923
+     }
+    },
+    {
+     "bodyId": 20162,
+     "field": {
+      "field": 54.57300759814874,
+      "rms": 38.588943742395955,
+      "partners": 31,
+      "weight": 124.0000000000009,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 6,
+       "LPi4b": 7,
+       "LPi2b": 5,
+       "LPi43": 45,
+       "LPi2c": 8,
+       "LPi34": 6,
+       "LPi3b": 3,
+       "LPi3412": 6,
+       "LPi2d": 19,
+       "LPi4a": 1,
+       "LPi2e": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 24652
+     }
+    },
+    {
+     "bodyId": 20182,
+     "field": {
+      "field": 43.824310183607906,
+      "rms": 30.98846691165182,
+      "partners": 30,
+      "weight": 122.00000000000004,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 5,
+       "LPi4b": 2,
+       "LPi2b": 6,
+       "LPi2c": 13,
+       "LPi43": 51,
+       "LPi34": 13,
+       "LPi3412": 6,
+       "LPi2d": 11,
+       "LPi2e": 3,
+       "LPi3a": 1
+      },
+      "outsideSites": 24284
+     }
+    },
+    {
+     "bodyId": 20269,
+     "field": {
+      "field": 67.32684919883171,
+      "rms": 47.607271624417976,
+      "partners": 30,
+      "weight": 95.00000000000098,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 7,
+       "LPi4b": 4,
+       "LPi2b": 2,
+       "LPi43": 12,
+       "LPi2c": 3,
+       "LPi34": 18,
+       "LPi3b": 9,
+       "LPi3412": 12,
+       "LPi2d": 7,
+       "LPi2e": 4,
+       "LPi3a": 2
+      },
+      "outsideSites": 26022
+     }
+    },
+    {
+     "bodyId": 20334,
+     "field": {
+      "field": 42.60052766814353,
+      "rms": 30.12312199626943,
+      "partners": 24,
+      "weight": 119.99999999999996,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2b": 7,
+       "LPi2c": 19,
+       "LPi43": 54,
+       "LPi34": 6,
+       "LPi3412": 1,
+       "LPi2d": 15,
+       "LPi3a": 3
+      },
+      "outsideSites": 24664
+     }
+    },
+    {
+     "bodyId": 20471,
+     "field": {
+      "field": 98.10109446562493,
+      "rms": 69.36794913846546,
+      "partners": 25,
+      "weight": 63.000000000000774,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 18,
+       "LPi4b": 1,
+       "LPi2b": 4,
+       "LPi2c": 12,
+       "LPi34": 6,
+       "LPi43": 5,
+       "LPi3b": 5,
+       "LPi3412": 1,
+       "LPi2d": 3,
+       "LPi2e": 3,
+       "LPi3a": 1
+      },
+      "outsideSites": 27677
+     }
+    },
+    {
+     "bodyId": 20535,
+     "field": {
+      "field": 59.682418141752024,
+      "rms": 42.20184258564388,
+      "partners": 36,
+      "weight": 134.00000000000026,
+      "byType": {
+       "LPi21": 19,
+       "LPi12": 7,
+       "LPi4b": 2,
+       "LPi2b": 8,
+       "LPi43": 26,
+       "LPi2c": 5,
+       "LPi3b": 11,
+       "LPi34": 27,
+       "LPi3412": 7,
+       "LPi2d": 18,
+       "LPi2e": 2,
+       "LPi3a": 2
+      },
+      "outsideSites": 23422
+     }
+    },
+    {
+     "bodyId": 20584,
+     "field": {
+      "field": 46.69171218174003,
+      "rms": 33.0160263089189,
+      "partners": 23,
+      "weight": 111.99999999999994,
+      "byType": {
+       "LPi21": 18,
+       "LPi4b": 1,
+       "LPi2b": 2,
+       "LPi43": 47,
+       "LPi2c": 11,
+       "LPi34": 8,
+       "LPi2d": 23,
+       "LPi3a": 1,
+       "LPi2e": 1
+      },
+      "outsideSites": 17592
+     }
+    },
+    {
+     "bodyId": 20694,
+     "field": {
+      "field": 42.6635361796038,
+      "rms": 30.167675741995456,
+      "partners": 32,
+      "weight": 124.0000000000016,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 3,
+       "LPi4b": 4,
+       "LPi2b": 2,
+       "LPi43": 64,
+       "LPi2c": 17,
+       "LPi3412": 2,
+       "LPi34": 14,
+       "LPi3b": 3,
+       "LPi2d": 7
+      },
+      "outsideSites": 25986
+     }
+    },
+    {
+     "bodyId": 20749,
+     "field": {
+      "field": 50.43862453719648,
+      "rms": 35.665493443973816,
+      "partners": 23,
+      "weight": 99.00000000000057,
+      "byType": {
+       "LPi21": 16,
+       "LPi4b": 4,
+       "LPi2b": 3,
+       "LPi43": 39,
+       "LPi2c": 11,
+       "LPi3412": 5,
+       "LPi3b": 1,
+       "LPi34": 14,
+       "LPi2d": 5,
+       "LPi3a": 1
+      },
+      "outsideSites": 17419
+     }
+    },
+    {
+     "bodyId": 21045,
+     "field": {
+      "field": 61.135439037004716,
+      "rms": 43.229283513882805,
+      "partners": 27,
+      "weight": 92.99999999999935,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 11,
+       "LPi2b": 6,
+       "LPi2c": 8,
+       "LPi43": 29,
+       "LPi34": 8,
+       "LPi3b": 1,
+       "LPi3412": 10,
+       "LPi2d": 8,
+       "LPi3a": 1
+      },
+      "outsideSites": 20669
+     }
+    },
+    {
+     "bodyId": 21318,
+     "field": {
+      "field": 44.22306873500178,
+      "rms": 31.270431787398554,
+      "partners": 21,
+      "weight": 120.00000000000063,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 1,
+       "LPi4b": 1,
+       "LPi2b": 6,
+       "LPi43": 71,
+       "LPi2c": 8,
+       "LPi34": 2,
+       "LPi2d": 21
+      },
+      "outsideSites": 26030
+     }
+    },
+    {
+     "bodyId": 21562,
+     "field": {
+      "field": 53.25746459476989,
+      "rms": 37.658714363764254,
+      "partners": 26,
+      "weight": 122.99999999999932,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 12,
+       "LPi4b": 3,
+       "LPi2b": 12,
+       "LPi2c": 14,
+       "LPi34": 7,
+       "LPi43": 35,
+       "LPi2d": 15,
+       "LPi3412": 10,
+       "LPi3a": 7
+      },
+      "outsideSites": 24471
+     }
+    },
+    {
+     "bodyId": 21703,
+     "field": {
+      "field": 52.04641939121638,
+      "rms": 36.802376088008124,
+      "partners": 34,
+      "weight": 126.00000000000007,
+      "byType": {
+       "LPi21": 21,
+       "LPi12": 5,
+       "LPi4b": 3,
+       "LPi2b": 10,
+       "LPi2c": 15,
+       "LPi43": 36,
+       "LPi34": 13,
+       "LPi3412": 2,
+       "LPi3b": 4,
+       "LPi2d": 15,
+       "LPi2e": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 25141
+     }
+    },
+    {
+     "bodyId": 21769,
+     "field": {
+      "field": 44.17812227144423,
+      "rms": 31.238649838226653,
+      "partners": 28,
+      "weight": 174.00000000000117,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2b": 8,
+       "LPi2c": 13,
+       "LPi43": 81,
+       "LPi34": 18,
+       "LPi2d": 34,
+       "LPi3412": 2
+      },
+      "outsideSites": 25947
+     }
+    },
+    {
+     "bodyId": 21808,
+     "field": {
+      "field": 68.57760721613765,
+      "rms": 48.49169110007844,
+      "partners": 23,
+      "weight": 80.00000000000071,
+      "byType": {
+       "LPi21": 18,
+       "LPi12": 2,
+       "LPi4b": 3,
+       "LPi43": 14,
+       "LPi2c": 3,
+       "LPi34": 21,
+       "LPi3b": 4,
+       "LPi3412": 7,
+       "LPi2d": 6,
+       "LPi2e": 2
+      },
+      "outsideSites": 20848
+     }
+    },
+    {
+     "bodyId": 21862,
+     "field": {
+      "field": 62.38928551212224,
+      "rms": 44.11588685900526,
+      "partners": 31,
+      "weight": 119.00000000000047,
+      "byType": {
+       "LPi21": 19,
+       "LPi12": 8,
+       "LPi4b": 4,
+       "LPi2b": 8,
+       "LPi2c": 8,
+       "LPi43": 29,
+       "LPi34": 13,
+       "LPi3b": 3,
+       "LPi3412": 4,
+       "LPi2d": 14,
+       "LPi2e": 5,
+       "LPi3a": 4
+      },
+      "outsideSites": 25054
+     }
+    },
+    {
+     "bodyId": 21899,
+     "field": {
+      "field": 46.036449876388566,
+      "rms": 32.55268588934895,
+      "partners": 32,
+      "weight": 119.00000000000055,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 3,
+       "LPi4b": 2,
+       "LPi2b": 5,
+       "LPi43": 53,
+       "LPi2c": 13,
+       "LPi3412": 2,
+       "LPi34": 18,
+       "LPi2d": 11,
+       "LPi4a": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 25478
+     }
+    },
+    {
+     "bodyId": 22218,
+     "field": {
+      "field": 47.08633120822605,
+      "rms": 33.2950640985324,
+      "partners": 32,
+      "weight": 133.00000000000122,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 1,
+       "LPi4b": 2,
+       "LPi2b": 7,
+       "LPi2c": 25,
+       "LPi34": 12,
+       "LPi43": 46,
+       "LPi3b": 1,
+       "LPi2d": 19,
+       "LPi3412": 2,
+       "LPi3a": 1,
+       "LPi2e": 1
+      },
+      "outsideSites": 18097
+     }
+    },
+    {
+     "bodyId": 22261,
+     "field": {
+      "field": 47.40960797228217,
+      "rms": 33.52365529059652,
+      "partners": 28,
+      "weight": 122.99999999999949,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 6,
+       "LPi2b": 9,
+       "LPi2c": 16,
+       "LPi34": 13,
+       "LPi43": 45,
+       "LPi2d": 19,
+       "LPi3a": 2,
+       "LPi3b": 1
+      },
+      "outsideSites": 13664
+     }
+    },
+    {
+     "bodyId": 22677,
+     "field": {
+      "field": 41.51989924119011,
+      "rms": 29.359002307627716,
+      "partners": 23,
+      "weight": 129.0000000000012,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 1,
+       "LPi4b": 2,
+       "LPi2b": 5,
+       "LPi43": 74,
+       "LPi2c": 12,
+       "LPi2d": 25,
+       "LPi3412": 1,
+       "LPi34": 2
+      },
+      "outsideSites": 27849
+     }
+    },
+    {
+     "bodyId": 23497,
+     "field": {
+      "field": 64.10771018322123,
+      "rms": 45.33099659689761,
+      "partners": 23,
+      "weight": 109.00000000000021,
+      "byType": {
+       "LPi21": 23,
+       "LPi12": 2,
+       "LPi4b": 4,
+       "LPi2b": 2,
+       "LPi43": 33,
+       "LPi2c": 7,
+       "LPi34": 13,
+       "LPi3b": 5,
+       "LPi3412": 4,
+       "LPi2d": 15,
+       "LPi3a": 1
+      },
+      "outsideSites": 22995
+     }
+    },
+    {
+     "bodyId": 23590,
+     "field": {
+      "field": 77.72347347190409,
+      "rms": 54.958795149356106,
+      "partners": 19,
+      "weight": 61.00000000000026,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 3,
+       "LPi4b": 4,
+       "LPi2c": 5,
+       "LPi43": 16,
+       "LPi34": 12,
+       "LPi3412": 5,
+       "LPi3b": 5,
+       "LPi2e": 1,
+       "LPi3a": 2
+      },
+      "outsideSites": 21533
+     }
+    },
+    {
+     "bodyId": 23878,
+     "field": {
+      "field": 57.36707363004706,
+      "rms": 40.56464678063424,
+      "partners": 27,
+      "weight": 100.99999999999869,
+      "byType": {
+       "LPi21": 15,
+       "LPi12": 9,
+       "LPi4b": 2,
+       "LPi2b": 5,
+       "LPi2c": 10,
+       "LPi34": 10,
+       "LPi43": 26,
+       "LPi3b": 2,
+       "LPi2d": 8,
+       "LPi3412": 9,
+       "LPi3a": 4,
+       "LPi2e": 1
+      },
+      "outsideSites": 24342
+     }
+    },
+    {
+     "bodyId": 24118,
+     "field": {
+      "field": 49.25458744734431,
+      "rms": 34.82825278856296,
+      "partners": 28,
+      "weight": 96.99999999999964,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 5,
+       "LPi4b": 1,
+       "LPi2b": 8,
+       "LPi2c": 10,
+       "LPi34": 10,
+       "LPi43": 30,
+       "LPi3b": 4,
+       "LPi2d": 9,
+       "LPi3412": 3,
+       "LPi3a": 7,
+       "LPi2e": 2
+      },
+      "outsideSites": 24115
+     }
+    },
+    {
+     "bodyId": 24187,
+     "field": {
+      "field": 89.22913733767005,
+      "rms": 63.094528090892254,
+      "partners": 17,
+      "weight": 58.00000000000012,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 9,
+       "LPi2b": 3,
+       "LPi2c": 6,
+       "LPi43": 5,
+       "LPi34": 8,
+       "LPi2d": 3,
+       "LPi3412": 12,
+       "LPi2e": 2
+      },
+      "outsideSites": 24918
+     }
+    },
+    {
+     "bodyId": 24268,
+     "field": {
+      "field": 79.6692710926131,
+      "rms": 56.3346818417761,
+      "partners": 22,
+      "weight": 72.00000000000138,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 9,
+       "LPi4b": 3,
+       "LPi2b": 2,
+       "LPi43": 6,
+       "LPi2c": 9,
+       "LPi34": 23,
+       "LPi3b": 3,
+       "LPi2d": 6,
+       "LPi3412": 2,
+       "LPi2e": 1
+      },
+      "outsideSites": 29781
+     }
+    },
+    {
+     "bodyId": 24401,
+     "field": {
+      "field": 53.04449828202366,
+      "rms": 37.5081244398571,
+      "partners": 33,
+      "weight": 73.99999999999973,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 4,
+       "LPi4b": 2,
+       "LPi2b": 7,
+       "LPi2c": 14,
+       "LPi34": 6,
+       "LPi43": 9,
+       "LPi3412": 10,
+       "LPi2d": 6,
+       "LPi3b": 1,
+       "LPi4a": 1,
+       "LPi3a": 3
+      },
+      "outsideSites": 24753
+     }
+    },
+    {
+     "bodyId": 24800,
+     "field": {
+      "field": 44.83024998257824,
+      "rms": 31.699773764969173,
+      "partners": 30,
+      "weight": 95.00000000000156,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 3,
+       "LPi4b": 2,
+       "LPi2b": 5,
+       "LPi2c": 10,
+       "LPi34": 7,
+       "LPi43": 44,
+       "LPi3412": 2,
+       "LPi3b": 3,
+       "LPi2d": 12
+      },
+      "outsideSites": 24973
+     }
+    },
+    {
+     "bodyId": 25253,
+     "field": {
+      "field": 52.32330439517907,
+      "rms": 36.998163351919004,
+      "partners": 31,
+      "weight": 122.00000000000021,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 4,
+       "LPi4b": 4,
+       "LPi2b": 6,
+       "LPi2c": 13,
+       "LPi34": 14,
+       "LPi3b": 4,
+       "LPi43": 43,
+       "LPi2d": 19,
+       "LPi3a": 6,
+       "LPi3412": 2
+      },
+      "outsideSites": 25765
+     }
+    },
+    {
+     "bodyId": 25267,
+     "field": {
+      "field": 54.3087795638933,
+      "rms": 38.402106307594345,
+      "partners": 29,
+      "weight": 108.00000000000054,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2b": 2,
+       "LPi2c": 18,
+       "LPi43": 45,
+       "LPi34": 6,
+       "LPi2d": 16,
+       "LPi4a": 2,
+       "LPi3412": 3,
+       "LPi3c": 1,
+       "LPi3a": 2
+      },
+      "outsideSites": 30323
+     }
+    },
+    {
+     "bodyId": 25316,
+     "field": {
+      "field": 52.41826412262587,
+      "rms": 37.06531001913626,
+      "partners": 25,
+      "weight": 107.99999999999979,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2b": 1,
+       "LPi2c": 24,
+       "LPi34": 2,
+       "LPi43": 51,
+       "LPi2d": 19,
+       "LPi3412": 3,
+       "LPi2e": 1,
+       "LPi3b": 1
+      },
+      "outsideSites": 34228
+     }
+    },
+    {
+     "bodyId": 25497,
+     "field": {
+      "field": 44.55192093735386,
+      "rms": 31.50296540968984,
+      "partners": 29,
+      "weight": 101.00000000000004,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 3,
+       "LPi4b": 2,
+       "LPi2b": 11,
+       "LPi2c": 10,
+       "LPi34": 11,
+       "LPi43": 41,
+       "LPi3412": 5,
+       "LPi2d": 7,
+       "LPi2e": 1,
+       "LPi3b": 2
+      },
+      "outsideSites": 22452
+     }
+    },
+    {
+     "bodyId": 25511,
+     "field": {
+      "field": 47.39186216391715,
+      "rms": 33.51110710916399,
+      "partners": 29,
+      "weight": 134.00000000000128,
+      "byType": {
+       "LPi21": 16,
+       "LPi12": 7,
+       "LPi4b": 3,
+       "LPi2b": 3,
+       "LPi2c": 11,
+       "LPi34": 13,
+       "LPi43": 54,
+       "LPi2d": 20,
+       "LPi3412": 4,
+       "LPi2e": 1,
+       "LPi3a": 2
+      },
+      "outsideSites": 25033
+     }
+    },
+    {
+     "bodyId": 25636,
+     "field": {
+      "field": 47.71998927709721,
+      "rms": 33.74312801598477,
+      "partners": 27,
+      "weight": 135.00000000000088,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 3,
+       "LPi2b": 5,
+       "LPi2c": 20,
+       "LPi34": 16,
+       "LPi43": 51,
+       "LPi2d": 24,
+       "LPi3412": 2,
+       "LPi3a": 1
+      },
+      "outsideSites": 20925
+     }
+    },
+    {
+     "bodyId": 26147,
+     "field": {
+      "field": 48.16650158477897,
+      "rms": 34.0588598966298,
+      "partners": 28,
+      "weight": 112.00000000000144,
+      "byType": {
+       "LPi21": 11,
+       "LPi12": 7,
+       "LPi4b": 1,
+       "LPi2b": 8,
+       "LPi2c": 9,
+       "LPi34": 8,
+       "LPi43": 49,
+       "LPi2d": 12,
+       "LPi3412": 4,
+       "LPi3a": 1,
+       "LPi2e": 2
+      },
+      "outsideSites": 25012
+     }
+    },
+    {
+     "bodyId": 26393,
+     "field": {
+      "field": 72.64162261091623,
+      "rms": 51.365383944572905,
+      "partners": 24,
+      "weight": 76.00000000000018,
+      "byType": {
+       "LPi21": 8,
+       "LPi12": 10,
+       "LPi4b": 1,
+       "LPi2b": 2,
+       "LPi2c": 7,
+       "LPi43": 8,
+       "LPi34": 10,
+       "LPi3b": 3,
+       "LPi2d": 11,
+       "LPi3a": 2,
+       "LPi2e": 7,
+       "LPi3412": 7
+      },
+      "outsideSites": 27700
+     }
+    },
+    {
+     "bodyId": 26730,
+     "field": {
+      "field": 42.617030885293794,
+      "rms": 30.134791533027773,
+      "partners": 33,
+      "weight": 113.99999999999963,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 2,
+       "LPi4b": 2,
+       "LPi2b": 3,
+       "LPi2c": 14,
+       "LPi43": 56,
+       "LPi34": 11,
+       "LPi2d": 17,
+       "LPi3a": 4,
+       "LPi3412": 1,
+       "LPi2e": 1
+      },
+      "outsideSites": 28902
+     }
+    },
+    {
+     "bodyId": 26915,
+     "field": {
+      "field": 55.04921617400845,
+      "rms": 38.925674055645544,
+      "partners": 24,
+      "weight": 77.0000000000014,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 2,
+       "LPi4b": 3,
+       "LPi2b": 3,
+       "LPi2c": 8,
+       "LPi34": 8,
+       "LPi43": 26,
+       "LPi2d": 8,
+       "LPi3b": 1,
+       "LPi3412": 1,
+       "LPi3a": 1,
+       "LPi2e": 3
+      },
+      "outsideSites": 25156
+     }
+    },
+    {
+     "bodyId": 27471,
+     "field": {
+      "field": 45.394223803126444,
+      "rms": 32.098563477890494,
+      "partners": 26,
+      "weight": 91.99999999999959,
+      "byType": {
+       "LPi21": 8,
+       "LPi4b": 4,
+       "LPi2b": 1,
+       "LPi2c": 12,
+       "LPi43": 37,
+       "LPi34": 7,
+       "LPi2d": 16,
+       "LPi3412": 4,
+       "LPi2e": 2,
+       "LPi3a": 1
+      },
+      "outsideSites": 17701
+     }
+    },
+    {
+     "bodyId": 27566,
+     "field": {
+      "field": 53.68294859077164,
+      "rms": 37.95957698262344,
+      "partners": 25,
+      "weight": 98.00000000000078,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 5,
+       "LPi2b": 5,
+       "LPi2c": 11,
+       "LPi34": 5,
+       "LPi43": 49,
+       "LPi2d": 11,
+       "LPi3412": 1,
+       "LPi4a": 3,
+       "LPi3a": 1
+      },
+      "outsideSites": 23056
+     }
+    },
+    {
+     "bodyId": 28003,
+     "field": {
+      "field": 44.1637792043141,
+      "rms": 31.228507758195928,
+      "partners": 34,
+      "weight": 103.00000000000044,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 7,
+       "LPi4b": 2,
+       "LPi2b": 8,
+       "LPi2c": 13,
+       "LPi43": 42,
+       "LPi34": 15,
+       "LPi3412": 1,
+       "LPi3b": 4,
+       "LPi2d": 5,
+       "LPi3a": 1
+      },
+      "outsideSites": 25037
+     }
+    },
+    {
+     "bodyId": 28044,
+     "field": {
+      "field": 72.19614915663087,
+      "rms": 51.05038664420913,
+      "partners": 30,
+      "weight": 97.00000000000057,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 6,
+       "LPi4b": 2,
+       "LPi2b": 3,
+       "LPi2c": 6,
+       "LPi43": 29,
+       "LPi3b": 9,
+       "LPi34": 2,
+       "LPi3412": 9,
+       "LPi2d": 9,
+       "LPi2e": 8,
+       "LPi3a": 1
+      },
+      "outsideSites": 26797
+     }
+    },
+    {
+     "bodyId": 28741,
+     "field": {
+      "field": 52.95708993404481,
+      "rms": 37.44631740426894,
+      "partners": 25,
+      "weight": 87.00000000000098,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 4,
+       "LPi2b": 4,
+       "LPi2c": 9,
+       "LPi34": 3,
+       "LPi3b": 1,
+       "LPi43": 29,
+       "LPi2d": 23,
+       "LPi3a": 5,
+       "LPi3412": 2
+      },
+      "outsideSites": 21526
+     }
+    },
+    {
+     "bodyId": 28871,
+     "field": {
+      "field": 58.8753413440412,
+      "rms": 41.631153109044234,
+      "partners": 24,
+      "weight": 83.99999999999959,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 6,
+       "LPi4b": 1,
+       "LPi2b": 2,
+       "LPi43": 14,
+       "LPi2c": 9,
+       "LPi2e": 3,
+       "LPi3b": 1,
+       "LPi3412": 11,
+       "LPi34": 3,
+       "LPi2d": 26,
+       "LPi3a": 3
+      },
+      "outsideSites": 29053
+     }
+    },
+    {
+     "bodyId": 29014,
+     "field": {
+      "field": 47.058814452470806,
+      "rms": 33.275606813941614,
+      "partners": 31,
+      "weight": 133.0000000000022,
+      "byType": {
+       "LPi21": 12,
+       "LPi12": 9,
+       "LPi4b": 2,
+       "LPi2b": 1,
+       "LPi43": 49,
+       "LPi2c": 16,
+       "LPi34": 17,
+       "LPi3b": 7,
+       "LPi3412": 9,
+       "LPi2d": 11
+      },
+      "outsideSites": 24707
+     }
+    },
+    {
+     "bodyId": 29183,
+     "field": {
+      "field": 49.74509939022882,
+      "rms": 35.17509710962959,
+      "partners": 22,
+      "weight": 74.00000000000031,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 1,
+       "LPi2b": 3,
+       "LPi2c": 13,
+       "LPi43": 36,
+       "LPi34": 2,
+       "LPi2d": 12,
+       "LPi3c": 1,
+       "LPi3412": 1
+      },
+      "outsideSites": 14665
+     }
+    },
+    {
+     "bodyId": 29216,
+     "field": {
+      "field": 52.04302410025094,
+      "rms": 36.79997525474236,
+      "partners": 24,
+      "weight": 107.00000000000053,
+      "byType": {
+       "LPi21": 13,
+       "LPi12": 4,
+       "LPi4b": 2,
+       "LPi2b": 10,
+       "LPi2c": 20,
+       "LPi34": 11,
+       "LPi43": 28,
+       "LPi2d": 16,
+       "LPi3412": 2,
+       "LPi3a": 1
+      },
+      "outsideSites": 18184
+     }
+    },
+    {
+     "bodyId": 29287,
+     "field": {
+      "field": 62.237627142892684,
+      "rms": 44.008648197699344,
+      "partners": 18,
+      "weight": 53.00000000000029,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 7,
+       "LPi2b": 1,
+       "LPi2c": 6,
+       "LPi43": 18,
+       "LPi34": 4,
+       "LPi3b": 1,
+       "LPi2d": 6,
+       "LPi2e": 1,
+       "LPi3412": 4
+      },
+      "outsideSites": 21109
+     }
+    },
+    {
+     "bodyId": 29391,
+     "field": {
+      "field": 71.8485732300481,
+      "rms": 50.80461334954526,
+      "partners": 21,
+      "weight": 56.00000000000063,
+      "byType": {
+       "LPi21": 9,
+       "LPi12": 5,
+       "LPi2b": 1,
+       "LPi43": 11,
+       "LPi2e": 2,
+       "LPi2c": 6,
+       "LPi3b": 2,
+       "LPi34": 8,
+       "LPi2d": 7,
+       "LPi3412": 4,
+       "LPi3a": 1
+      },
+      "outsideSites": 25461
+     }
+    },
+    {
+     "bodyId": 29598,
+     "field": {
+      "field": 50.025996370700234,
+      "rms": 35.373721269335746,
+      "partners": 24,
+      "weight": 105.99999999999966,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 1,
+       "LPi2b": 2,
+       "LPi2c": 27,
+       "LPi34": 4,
+       "LPi43": 43,
+       "LPi2d": 18,
+       "LPi3a": 2,
+       "LPi3412": 5,
+       "LPi14": 1
+      },
+      "outsideSites": 33269
+     }
+    },
+    {
+     "bodyId": 29873,
+     "field": {
+      "field": 39.34803415506592,
+      "rms": 27.823261777406994,
+      "partners": 25,
+      "weight": 96.00000000000034,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 3,
+       "LPi4b": 1,
+       "LPi2b": 6,
+       "LPi2c": 7,
+       "LPi34": 10,
+       "LPi43": 53,
+       "LPi3412": 3,
+       "LPi2d": 9,
+       "LPi3a": 1
+      },
+      "outsideSites": 24615
+     }
+    },
+    {
+     "bodyId": 29986,
+     "field": {
+      "field": 40.55160339134831,
+      "rms": 28.674313746009783,
+      "partners": 21,
+      "weight": 79.99999999999966,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 1,
+       "LPi2b": 4,
+       "LPi2c": 10,
+       "LPi34": 10,
+       "LPi43": 39,
+       "LPi3412": 3,
+       "LPi3b": 1,
+       "LPi2d": 5,
+       "LPi2e": 1,
+       "LPi4a": 2
+      },
+      "outsideSites": 18708
+     }
+    },
+    {
+     "bodyId": 30041,
+     "field": {
+      "field": 50.757446738104434,
+      "rms": 35.89093478422865,
+      "partners": 25,
+      "weight": 80.0000000000006,
+      "byType": {
+       "LPi21": 6,
+       "LPi4b": 3,
+       "LPi2b": 5,
+       "LPi2c": 10,
+       "LPi34": 6,
+       "LPi43": 27,
+       "LPi2d": 13,
+       "LPi3b": 1,
+       "LPi3412": 3,
+       "LPi3a": 5,
+       "LPi3c": 1
+      },
+      "outsideSites": 16528
+     }
+    },
+    {
+     "bodyId": 30207,
+     "field": {
+      "field": 51.218403057219604,
+      "rms": 36.21688012330578,
+      "partners": 25,
+      "weight": 92.9999999999995,
+      "byType": {
+       "LPi21": 5,
+       "LPi4b": 2,
+       "LPi2b": 4,
+       "LPi2c": 13,
+       "LPi34": 7,
+       "LPi43": 39,
+       "LPi2d": 19,
+       "LPi3412": 1,
+       "LPi3a": 1,
+       "LPi3c": 1,
+       "LPi2e": 1
+      },
+      "outsideSites": 19644
+     }
+    },
+    {
+     "bodyId": 30938,
+     "field": {
+      "field": 48.18426678003843,
+      "rms": 34.07142178666686,
+      "partners": 21,
+      "weight": 75.00000000000072,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 2,
+       "LPi4b": 2,
+       "LPi2b": 6,
+       "LPi2c": 15,
+       "LPi34": 7,
+       "LPi43": 27,
+       "LPi2d": 10,
+       "LPi3412": 2,
+       "LPi2e": 1,
+       "LPi3a": 2
+      },
+      "outsideSites": 17682
+     }
+    },
+    {
+     "bodyId": 31257,
+     "field": {
+      "field": 51.786857906949415,
+      "rms": 36.6188384023481,
+      "partners": 31,
+      "weight": 100.00000000000007,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 2,
+       "LPi4b": 2,
+       "LPi2b": 4,
+       "LPi2c": 16,
+       "LPi34": 9,
+       "LPi43": 42,
+       "LPi2d": 13,
+       "LPi3412": 5,
+       "LPi2e": 1,
+       "LPi3a": 1,
+       "LPi3c": 1
+      },
+      "outsideSites": 30059
+     }
+    },
+    {
+     "bodyId": 31964,
+     "field": {
+      "field": 55.4660897635984,
+      "rms": 39.22044819774217,
+      "partners": 24,
+      "weight": 60.00000000000056,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 3,
+       "LPi2b": 2,
+       "LPi2c": 4,
+       "LPi43": 13,
+       "LPi34": 14,
+       "LPi3b": 5,
+       "LPi2d": 9,
+       "LPi3412": 4,
+       "LPi3a": 4
+      },
+      "outsideSites": 22973
+     }
+    },
+    {
+     "bodyId": 31988,
+     "field": {
+      "field": 62.436340687483934,
+      "rms": 44.14915989259343,
+      "partners": 24,
+      "weight": 63.99999999999995,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 11,
+       "LPi2b": 2,
+       "LPi2c": 5,
+       "LPi34": 6,
+       "LPi3b": 2,
+       "LPi43": 13,
+       "LPi2d": 14,
+       "LPi3412": 4,
+       "LPi2e": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 21581
+     }
+    },
+    {
+     "bodyId": 32507,
+     "field": {
+      "field": 47.138403097329615,
+      "rms": 33.33188448442672,
+      "partners": 22,
+      "weight": 69.00000000000001,
+      "byType": {
+       "LPi21": 4,
+       "LPi4b": 2,
+       "LPi2b": 4,
+       "LPi2c": 14,
+       "LPi34": 2,
+       "LPi43": 35,
+       "LPi2d": 6,
+       "LPi3412": 1,
+       "LPi2e": 1
+      },
+      "outsideSites": 16997
+     }
+    },
+    {
+     "bodyId": 33185,
+     "field": {
+      "field": 54.2479067568555,
+      "rms": 38.359062732948054,
+      "partners": 23,
+      "weight": 90.00000000000061,
+      "byType": {
+       "LPi21": 7,
+       "LPi12": 5,
+       "LPi4b": 2,
+       "LPi2b": 4,
+       "LPi2c": 13,
+       "LPi34": 5,
+       "LPi43": 33,
+       "LPi2d": 17,
+       "LPi3412": 4
+      },
+      "outsideSites": 26060
+     }
+    },
+    {
+     "bodyId": 33396,
+     "field": {
+      "field": 65.79469984961807,
+      "rms": 46.52387842979845,
+      "partners": 21,
+      "weight": 73.9999999999999,
+      "byType": {
+       "LPi21": 6,
+       "LPi12": 6,
+       "LPi4b": 1,
+       "LPi2b": 5,
+       "LPi43": 18,
+       "LPi2c": 14,
+       "LPi34": 5,
+       "LPi2d": 10,
+       "LPi3412": 9
+      },
+      "outsideSites": 30648
+     }
+    },
+    {
+     "bodyId": 33439,
+     "field": {
+      "field": 57.0328831392701,
+      "rms": 40.32833841839779,
+      "partners": 28,
+      "weight": 90.00000000000013,
+      "byType": {
+       "LPi21": 10,
+       "LPi12": 4,
+       "LPi4b": 2,
+       "LPi2b": 3,
+       "LPi2c": 10,
+       "LPi34": 12,
+       "LPi43": 30,
+       "LPi2d": 12,
+       "LPi3412": 5,
+       "LPi2e": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 31096
+     }
+    },
+    {
+     "bodyId": 33694,
+     "field": {
+      "field": 72.3592054820595,
+      "rms": 51.16568487763507,
+      "partners": 17,
+      "weight": 69.99999999999983,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 4,
+       "LPi4b": 1,
+       "LPi2b": 8,
+       "LPi43": 14,
+       "LPi2c": 10,
+       "LPi34": 6,
+       "LPi3412": 4,
+       "LPi2d": 20,
+       "LPi3a": 2
+      },
+      "outsideSites": 30660
+     }
+    },
+    {
+     "bodyId": 34110,
+     "field": {
+      "field": 51.77741777459385,
+      "rms": 36.612163220744186,
+      "partners": 22,
+      "weight": 72.9999999999998,
+      "byType": {
+       "LPi21": 6,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2c": 11,
+       "LPi2e": 3,
+       "LPi34": 5,
+       "LPi43": 29,
+       "LPi2d": 12,
+       "LPi3412": 1,
+       "LPi3a": 3
+      },
+      "outsideSites": 19049
+     }
+    },
+    {
+     "bodyId": 34372,
+     "field": {
+      "field": 52.69548934258581,
+      "rms": 37.261337852085866,
+      "partners": 15,
+      "weight": 53.00000000000078,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 2,
+       "LPi2b": 1,
+       "LPi2c": 9,
+       "LPi34": 1,
+       "LPi3412": 4,
+       "LPi43": 24,
+       "LPi2d": 9,
+       "LPi3a": 2
+      },
+      "outsideSites": 27261
+     }
+    },
+    {
+     "bodyId": 34681,
+     "field": {
+      "field": 48.6448280456441,
+      "rms": 34.39708778072849,
+      "partners": 21,
+      "weight": 67.00000000000017,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 1,
+       "LPi2b": 6,
+       "LPi2c": 11,
+       "LPi43": 29,
+       "LPi2d": 9,
+       "LPi34": 1,
+       "LPi3412": 4,
+       "LPi2e": 1,
+       "LPi3a": 2
+      },
+      "outsideSites": 15554
+     }
+    },
+    {
+     "bodyId": 35632,
+     "field": {
+      "field": 43.76995048206931,
+      "rms": 30.950028798070605,
+      "partners": 22,
+      "weight": 89.00000000000013,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2c": 12,
+       "LPi34": 7,
+       "LPi4a": 1,
+       "LPi2d": 19,
+       "LPi43": 42,
+       "LPi3a": 1,
+       "LPi3412": 1,
+       "LPi2e": 2
+      },
+      "outsideSites": 30951
+     }
+    },
+    {
+     "bodyId": 35680,
+     "field": {
+      "field": 62.77796968063873,
+      "rms": 44.390728070303126,
+      "partners": 21,
+      "weight": 77.00000000000058,
+      "byType": {
+       "LPi21": 3,
+       "LPi12": 7,
+       "LPi4b": 1,
+       "LPi2b": 8,
+       "LPi2c": 10,
+       "LPi3b": 1,
+       "LPi34": 4,
+       "LPi43": 27,
+       "LPi2d": 14,
+       "LPi3412": 1,
+       "LPi3a": 1
+      },
+      "outsideSites": 26186
+     }
+    },
+    {
+     "bodyId": 35838,
+     "field": {
+      "field": 48.54124528015412,
+      "rms": 34.32384370483647,
+      "partners": 21,
+      "weight": 65.00000000000014,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 1,
+       "LPi4b": 2,
+       "LPi2c": 11,
+       "LPi34": 5,
+       "LPi43": 26,
+       "LPi2d": 13,
+       "LPi3412": 4,
+       "LPi2e": 1
+      },
+      "outsideSites": 29146
+     }
+    },
+    {
+     "bodyId": 35889,
+     "field": {
+      "field": 56.88902747027136,
+      "rms": 40.22661709933666,
+      "partners": 33,
+      "weight": 109.99999999999923,
+      "byType": {
+       "LPi21": 6,
+       "LPi12": 6,
+       "LPi4b": 3,
+       "LPi2b": 3,
+       "LPi2c": 9,
+       "LPi43": 32,
+       "LPi34": 7,
+       "LPi3b": 2,
+       "LPi2d": 29,
+       "LPi2e": 4,
+       "LPi3a": 3,
+       "LPi3412": 6
+      },
+      "outsideSites": 26090
+     }
+    },
+    {
+     "bodyId": 37431,
+     "field": {
+      "field": 44.10178274385098,
+      "rms": 31.184669640592894,
+      "partners": 16,
+      "weight": 66.00000000000026,
+      "byType": {
+       "LPi21": 7,
+       "LPi4b": 5,
+       "LPi2b": 4,
+       "LPi2c": 4,
+       "LPi43": 35,
+       "LPi34": 5,
+       "LPi2d": 4,
+       "LPi3412": 2
+      },
+      "outsideSites": 15293
+     }
+    },
+    {
+     "bodyId": 37613,
+     "field": {
+      "field": 52.702359031447315,
+      "rms": 37.26619545566448,
+      "partners": 19,
+      "weight": 64.99999999999984,
+      "byType": {
+       "LPi21": 4,
+       "LPi12": 3,
+       "LPi2b": 3,
+       "LPi2c": 6,
+       "LPi34": 8,
+       "LPi43": 32,
+       "LPi2d": 9
+      },
+      "outsideSites": 26384
+     }
+    },
+    {
+     "bodyId": 37925,
+     "field": {
+      "field": 68.4975524027513,
+      "rms": 48.435083798666334,
+      "partners": 13,
+      "weight": 50.99999999999999,
+      "byType": {
+       "LPi21": 1,
+       "LPi12": 3,
+       "LPi2b": 4,
+       "LPi2c": 10,
+       "LPi34": 1,
+       "LPi3412": 3,
+       "LPi43": 24,
+       "LPi2d": 5
+      },
+      "outsideSites": 26769
+     }
+    },
+    {
+     "bodyId": 38542,
+     "field": {
+      "field": 48.846737691969615,
+      "rms": 34.53985946083224,
+      "partners": 19,
+      "weight": 60.00000000000038,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 2,
+       "LPi2b": 2,
+       "LPi2c": 10,
+       "LPi2e": 1,
+       "LPi43": 32,
+       "LPi34": 1,
+       "LPi2d": 7,
+       "LPi3412": 2,
+       "LPi3a": 1
+      },
+      "outsideSites": 26537
+     }
+    },
+    {
+     "bodyId": 39620,
+     "field": {
+      "field": 82.99752279772248,
+      "rms": 58.68811119195463,
+      "partners": 18,
+      "weight": 73.0000000000001,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 15,
+       "LPi4b": 1,
+       "LPi2b": 4,
+       "LPi43": 12,
+       "LPi2c": 11,
+       "LPi34": 11,
+       "LPi3412": 5,
+       "LPi2d": 8,
+       "LPi3a": 4
+      },
+      "outsideSites": 33375
+     }
+    },
+    {
+     "bodyId": 50287,
+     "field": {
+      "field": 58.40646746215025,
+      "rms": 41.299609207637886,
+      "partners": 23,
+      "weight": 74.00000000000034,
+      "byType": {
+       "LPi21": 5,
+       "LPi12": 1,
+       "LPi2b": 3,
+       "LPi2c": 12,
+       "LPi34": 4,
+       "LPi2d": 22,
+       "LPi43": 19,
+       "LPi3a": 8
+      },
+      "outsideSites": 23217
+     }
+    },
+    {
+     "bodyId": 55627,
+     "field": {
+      "field": 55.17412934589295,
+      "rms": 39.014001006544596,
+      "partners": 19,
+      "weight": 51.99999999999995,
+      "byType": {
+       "LPi21": 2,
+       "LPi12": 2,
+       "LPi4b": 1,
+       "LPi2b": 1,
+       "LPi2e": 1,
+       "LPi34": 9,
+       "LPi2c": 11,
+       "LPi2d": 6,
+       "LPi43": 15,
+       "LPi3a": 4
+      },
+      "outsideSites": 31124
+     }
+    }
+   ],
+   "peaks": [
+    {
+     "rv": 0.01,
+     "k": 112,
+     "tPeak": -0.021300523027613427,
+     "theta": 50.29748557274534,
+     "height": 1020639496409.4178,
+     "inMotion": true
+    },
+    {
+     "rv": 0.02,
+     "k": 198,
+     "tPeak": -0.04960104605522686,
+     "theta": 43.92028985684067,
+     "height": 1601865395119.3582,
+     "inMotion": true
+    },
+    {
+     "rv": 0.04,
+     "k": 366,
+     "tPeak": -0.11020209211045368,
+     "theta": 39.898707843546376,
+     "height": 1919921114187.2183,
+     "inMotion": true
+    },
+    {
+     "rv": 0.08,
+     "k": 703,
+     "tPeak": -0.23040418422090736,
+     "theta": 38.29563008051267,
+     "height": 1837057606656.728,
+     "inMotion": true
+    }
+   ]
+  }
+ ]
+}

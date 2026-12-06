@@ -321,3 +321,48 @@ The annotations and weights tables are the same files (same sha256) as the steer
 `giant-fiber-inhibition.json` holds, for every GABAergic and glutamatergic input of the two Giant Fibers, what that cell receives (by type and superclass), and the
 readings of FOLLOW-UP 2 of `brain/FLY_VISUAL_INPUTS_WIP.md` (registered before any of it was read). From the same three public tables as
 giant-fiber-input-signs.json above (same files, same sha256), no new download; baked by `tools/maleCnsGfInhibition.py` (same bytes on a second run).
+
+## The eye's column lattice and its DRA landmark -- eye-lattice-landmarks.json (2026-11-30)
+
+`eye-lattice-landmarks.json` holds the male-cns side of the lattice calibration (Part 46 of `brain/FLY_RETINOTOPY_RF_WIP.md`, registered before this file was made):
+for each side, every Mi1 cell's medulla column (`assignedOlHex1`, `assignedOlHex2`: 886 columns right from 887 cells, 875 left from the 875 of 886 left cells that
+have one), and the dorsal rim area (DRA) landmark: for each R7d and R8d cell, the medulla column ROI `ME_<side>_col_x_y` with the most synapses (pre plus post),
+its side from the ROI's name (157 cells: 42 columns right, 41 left; 1 cell with no medulla column ROI, listed by id and dropped). **Fetched from Neuprint**
+(`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-11-30, the token supplied by the session's network proxy and never
+seen, typed or stored. Made by `tools/maleCnsEyeLattice.py` (read-only). The hex indices are the server's own, NOT converted: Part 46 measured that male-cns's
+third hex neighbour is (1, -1), where Zhao et al. 2025's is (1, 1), and the calibration converts. Same licence and caution as the files above.
+
+**Not here:** Zhao et al. 2025's eye map (github.com/reiserlab/eyemap_T4, GPL-3) -- Keith decided 2026-11-30 that derived per-cell angles may be committed,
+credited, and none of that repository's files or values. `tools/flyEyemapRead.py` reads it from a clone OUTSIDE this repository and refuses a path inside it.
+
+## The LPLC2 cells' lobula-plate sub-fields, per site -- lplc2-lop-subfields.json (2026-11-30)
+
+`lplc2-lop-subfields.json` holds, for each of the 91 right-side LPLC2 cells of `giant-fiber-visual-retinotopy.json`, every postsynaptic site in the right lobula plate counted
+by its layer ROI (`LOP_R_layer_1` to `_4`) and its column ROI (`LOP_R_col_x_y`): 90,278 sites, every one with exactly one layer and one column. It is the data of Part 65 of
+`brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched): Part 1's per-synapse method for all 91 cells instead of 31. **Fetched from Neuprint** (`POST /api/custom/custom`,
+dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-11-30, the token supplied by the session's network proxy and never seen, typed or stored. Made by
+`tools/maleCnsLplc2Subfields.py` (read-only). Column indices are the server's own, not degrees. Same licence and caution as the files above.
+
+## The left LPLC2 cells' lobula-plate sub-fields, per site -- lplc2-lop-subfields-left.json (2026-12-01)
+
+`lplc2-lop-subfields-left.json` holds, for each of the 94 left-side LPLC2 cells of `giant-fiber-visual-retinotopy.json`, every postsynaptic site in the left lobula plate counted
+by its layer ROI (`LOP_L_layer_1` to `_4`) and its column ROI (`LOP_L_col_x_y`): 69,721 sites, every one with exactly one layer and one column. It is the data of Part 89 of
+`brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched): Part 65's rule, the left side. **Fetched from Neuprint** (`POST /api/custom/custom`, dataset `male-cns:v1.0`)
+from inside a Claude Code session on 2026-12-01, the token supplied by the session's network proxy and never seen, typed or stored. Made by `tools/maleCnsLplc2Subfields.py --side L`
+(read-only; the right file is its default and unchanged). Column indices are the left lobula plate's own, as the server gives them, not degrees. Same licence and caution as the files above.
+
+## The LPi cells presynaptic to the left LPLC2 cells, and where they take input -- lplc2-lpi-inputs-left.json (2026-12-01)
+
+`lplc2-lpi-inputs-left.json` holds, for the 94 left-side LPLC2 cells of `giant-fiber-visual-retinotopy.json`, every presynaptic cell whose type starts with "LPi" with its synapse count
+(2,062 LPLC2-LPi pairs, 290 LPi cells), and, for each of those LPi cells, every postsynaptic site in the left lobula plate counted by layer ROI and column ROI (567,358 sites, every one with one
+layer and one column). It is the data of Part 93 of `brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched): Part 67's rule, the left side. **Fetched from Neuprint**
+(`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-12-01, the token supplied by the session's network proxy and never seen, typed or stored. Made by
+`tools/maleCnsLplc2LpiInputs.py --side L` (read-only; the right file is its default and unchanged). Column indices are the left lobula plate's own, not degrees. Same licence and caution as the files above.
+
+## The LPi cells presynaptic to the right LPLC2 cells, and where they take input -- lplc2-lpi-inputs.json (2026-11-30)
+
+`lplc2-lpi-inputs.json` holds, for the 91 right-side LPLC2 cells of `giant-fiber-visual-retinotopy.json`, every presynaptic cell whose type starts with "LPi" with its synapse count
+(2,284 LPLC2-LPi pairs, 299 LPi cells of 15 types), and, for each of those LPi cells, every postsynaptic site in the right lobula plate counted by layer ROI and column ROI (689,944 sites,
+every one with one layer and one column). It is the data of Part 67 of `brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched). **Fetched from Neuprint** (`POST /api/custom/custom`,
+dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-11-30, the token supplied by the session's network proxy and never seen, typed or stored. Made by
+`tools/maleCnsLplc2LpiInputs.py` (read-only). Column indices are the server's own, not degrees. Same licence and caution as the files above.

@@ -1426,7 +1426,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 8653253,
+   "bytes": 10112699,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1439,6 +1439,10 @@
     {
      "path": "epg-compass-circuit.json",
      "bytes": 2643101
+    },
+    {
+     "path": "eye-lattice-landmarks.json",
+     "bytes": 26021
     },
     {
      "path": "giant-fiber-circuit.json",
@@ -1505,6 +1509,22 @@
      "bytes": 256170
     },
     {
+     "path": "lplc2-lop-subfields-left.json",
+     "bytes": 108337
+    },
+    {
+     "path": "lplc2-lop-subfields.json",
+     "bytes": 123198
+    },
+    {
+     "path": "lplc2-lpi-inputs-left.json",
+     "bytes": 567660
+    },
+    {
+     "path": "lplc2-lpi-inputs.json",
+     "bytes": 628698
+    },
+    {
      "path": "lplc2-positions.json",
      "bytes": 18447
     },
@@ -1518,7 +1538,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 24625
+     "bytes": 30157
     },
     {
      "path": "ring-compass-circuit.json",

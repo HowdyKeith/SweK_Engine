@@ -1391,7 +1391,3115 @@ Keith, 2026-11-30: "fly-lplc2-population-gf and bomber-faster-fighter-class". Pa
 - **Ache's Figure 4B data,** from the paper's figure or ModelDB 230400, so the population-driven model can be read against the fly rather than against Ache's fit.
 - **The degree calibration** (`fly-lattice-calibration`): theta\* and the lag both rest on 5 degrees a column.
 
-## Part 46. THE LATTICE CALIBRATED TO THE EYE, REGISTERED (2026-12-06, before any direction or angle of the eye map is read; backlog `fly-lattice-calibration`)
+## Part 46. THE LATTICE CALIBRATION, REGISTERED (2026-11-30; backlog `fly-lattice-calibration`; before its code and before any angle is computed)
+
+Keith, 2026-11-30, a new chat: "yes" to the handoff's round 1. Parts 42-45 rest on 5 degrees a column (from memory, unverified) and on the lattice turned 45 degrees. This round gives every LC4 and LPLC2 cell of `vendor/male-cns/giant-fiber-visual-retinotopy.json` an azimuth and an elevation from Zhao et al. 2025's eye map, and reports what that says about the 5 degrees. It is a calibration with a reading, not a model round: no model is re-run.
+
+**SEEN BEFORE THIS WAS WRITTEN (said plainly: structure and counts, no angle).**
+- **Zhao's repository** (github.com/reiserlab/eyemap_T4, commit 99d2a43, 2025-07-09, GPL-3), read as code and as file structure:
+  - `data/eyemap.RData`: `eyemap`, 778 rows [Mi1 index, lens index]; `ucl_rot_sm`, 778 unit viewing directions in the same row order.
+  - `data/med_ixy.RData`: `med_ixy`, 779 rows [Mi1 index, hex x, hex y].
+  - `data/Mi1_ind.RData`: `Mi1_ind_DRA`, 42 Mi1 indices. How they were chosen is not in the repository's code (`Fig_0.R` loads them as "special Mi1").
+  - No direction was turned into an angle.
+- **Zhao's frame** (`proc_uCT.R`, `Fig_0.R`): +z is the normal to the eye's equator (the plane of the ommatidia labelled UP and DOWN), pointing up; +x is the front (a principal axis of both eyes' lenses, made perpendicular to z); +y is to the left. Their figures negate y, so azimuth is positive to the right; their right-eye axes run from -45 to 180 degrees.
+- **Zhao's hex neighbours** are (+-1, 0), (0, +-1) and +-(1, 1) (`nbco`, `proc_eyemap.R`).
+- **Male-cns, counts only:**
+  - Mi1 with `assignedOlHex1/2`: 887 right, 875 left (of 886).
+  - R7d with a medulla column ROI: 42 right, 40 left. R8d: 41 right, 34 left, and 1 with none. Each touches one side only.
+- **THE MALE-CNS HEX CONVENTION, measured, not assumed.** The distance between neighbouring Mi1 cells' medulla synapse centroids, over an 11 x 11 block of columns (hex 14 to 24 on both indices) on each side:
+  - offsets (1, 0) and (0, 1): 840 to 930 voxels;
+  - (1, -1): 1150 to 1180;
+  - (1, 1): 1300 to 1330.
+  - In Zhao's FAFB Mi1 M10 positions (all 778, in nm): (1, 0) 5400, (0, 1) 5790, (1, 1) 7550, (1, -1) 8440.
+  - In both, one diagonal is shorter, and it is the third neighbour (neither medulla lattice is regular: that diagonal is 1.3 to 1.4 times the side). **Male-cns's third neighbour is (1, -1), Zhao's (1, 1).** So male-cns (a, b) is read as (a, -b) before anything else.
+
+**THE INPUTS (fixed now).**
+- **FAFB, Zhao's:**
+  - the 778 columns of `eyemap`, each at the hex index `med_ixy` gives its Mi1, with the viewing direction `ucl_rot_sm`;
+  - these are Zhao's matched map: the directions are those of the micro-CT eye that Zhao matched to FAFB's medulla by hex index, not FAFB's own eye;
+  - the FAFB DRA, F_D: the hex of each `Mi1_ind_DRA` Mi1 that is among the 778.
+- **Male-cns, per side** (Neuprint `male-cns:v1.0`, by a new read-only tool, written to `vendor/male-cns/`):
+  - the Mi1 columns M: each Mi1's (assignedOlHex1, assignedOlHex2);
+  - the DRA columns M_D: for each R7d and R8d cell, the medulla column ROI `ME_<side>_col_x_y` with the most synapses (pre plus post), its side from the ROI's name; a cell with none is dropped and counted.
+- **The cells:** the 311 LC4 and LPLC2 cells, each at the centroid the population rounds use: LC4 at its lobula centroid, LPLC2 at its lobula-plate centroid (LPLC2 also reported at its lobula centroid). A cell without that centroid is dropped and counted.
+  - The lobula's column ids are the medulla's hex ids (the backlog's method check: Tm1, Tm2, Tm9 at 95-97 %).
+  - The lobula plate's are TAKEN to be (Part 1: an LPLC2's two centroids agree to 0.8 columns, correlation 1.00); not checked against the medulla directly.
+- **Zhao's files are read from a clone outside this repository.** None of them, and no FAFB column's direction, is committed (Keith's licence decision). Only the per-cell angles and the fit's own numbers are, credited to Zhao et al. 2025.
+
+**THE ALIGNMENT (fixed now). Each side alone, onto Zhao's RIGHT eye.**
+- Male-cns (a, b) -> (a, -b), the convention above.
+- **The candidates,** T(c) = g(c) + t:
+  - g: the 12 symmetries of Zhao's hex lattice, R^k and R^k S for k = 0 to 5, with R(a, b) = (a - b, a) (a turn by 60 degrees) and S(a, b) = (b, a) (a reflection);
+  - t: every integer shift that puts at least one column on a column.
+- **THE DRA'S CHOICE (the fit).**
+  - For each g: the t with the most mapped DRA columns on FAFB DRA columns, |T(M_D) n F_D|.
+  - Ties go to the most mapped Mi1 columns on FAFB columns, |T(M) n F|; then to the smallest |t1| + |t2|; then to t in lexical order.
+  - g* is the g with the most DRA columns on, ties broken the same way. The fit is T* = (g*, t*).
+- **THE OUTLINE'S CHOICE (the check), which never sees the DRA:** for each g, the t with the most |T(M) n F| (then the same tie-breaks); g_O is the g with the most.
+- **The left side** is fitted the same way to the right eye's map, and its directions are then mirrored (azimuth negated). That assumes the two eyes are mirror images; nothing here tests it.
+
+**THE ANGLES (fixed now).**
+- **The plane:** hex (a, b) is placed at a (1, 0) + b (-1/2, sqrt(3)/2), so all six neighbours are 1 apart. Distances "in columns" below are distances in this plane.
+- **The triangle:** with a0, b0 the floors and fa, fb the fractional parts, a point lies in the triangle (a0, b0), (a0 + 1, b0), (a0 + 1, b0 + 1) if fa >= fb, else in (a0, b0), (a0, b0 + 1), (a0 + 1, b0 + 1). Its weights are its barycentric coordinates there.
+- **A cell's direction:** the weighted sum of its triangle's three corner directions, normalised.
+  - **Inside** iff all three corners are FAFB columns.
+  - **Outside:** no interpolated direction. The nearest FAFB column's direction (by plane distance) is given instead, flagged, with the distance.
+- **The angles, by Zhao's own conversion:** y negated; elevation = 90 - acos(z); azimuth = atan2(y, x); in degrees, azimuth in (-180, 180]. Left cells' azimuth is then negated.
+- **Local degrees a column:** at a cell, the mean of the three angles between its triangle's corner directions (inside cells only).
+
+**THE FIT'S ERROR (measured; reported per side).**
+- **The DRA:**
+  - how many mapped male-cns DRA columns land on a FAFB DRA column, of |M_D| and of |F_D|;
+  - THE DRA'S MEAN DISTANCE: the mean plane distance from each mapped male-cns DRA column to the nearest FAFB DRA column, in columns;
+  - in degrees: for each mapped male-cns DRA column that lands on a FAFB column, the angle from its direction to the nearest FAFB DRA column's direction; the mean.
+- **The outline:** the fraction of FAFB's 778 columns that receive a male-cns column; the number of male-cns columns that land on none.
+- **The agreement:** g* against g_O, and the plane length of t* - t_O(g*) (the outline's best shift for g*).
+
+**THE READING, fixed now.**
+- **"CALIBRATED"** iff on BOTH sides:
+  - (1) g* = g_O, and t* is within 2 columns of t_O(g*);
+  - (2) the DRA's mean distance is at most 1.0 column;
+  - (3) at least 90 % of FAFB's 778 columns receive a male-cns column;
+  - (4) at least 80 % of that side's LC4 and LPLC2 cells are inside.
+- **"NOT CALIBRATED"** iff on EITHER side g* differs from g_O, or the DRA's mean distance is above 2 columns.
+- **Otherwise "IN PART".**
+- The bands are stated choices. One column is about one ommatidium. 90 % because male-cns has about 110 more columns a side than FAFB's 778, so FAFB's map should sit inside it.
+
+**REPORTED, NOT READ.**
+- **Per cell:** azimuth, elevation, inside or not, local degrees a column (LPLC2 also at its lobula centroid).
+- **Per side:** g*, t*, every number of the fit's error, and the 12 g's DRA and outline scores.
+- **Part 42's population in degrees:**
+  - the median local degrees a column over its 77 counted right LPLC2 cells, against the 5 it used;
+  - the direction of its mean position (lattice 18.84, 20.97);
+  - at that point, the angle from the horizontal of the lattice's two diagonals, (+1, +1) and (-1, +1) in male-cns's own indices. Part 42 turned the lattice 45 degrees so that its diagonals became the frame's axes; it did not claim which is azimuth.
+
+**EXPECTATION:** "CALIBRATED", about 40 %; "IN PART", about 40 %; "NOT CALIBRATED", about 20 %.
+- The DRA is a narrow strip along the dorsal rim in both, and male-cns has about as many DRA photoreceptors a side (74 to 83) as FAFB has DRA columns (42, two photoreceptors a column).
+- But these are different flies, with about 110 more columns a side here. A rigid index map drifts where the two lattices differ, and the strip lies along one edge: the dorsal rim should fit best and the ventral eye least.
+- An oval eye's outline is nearly symmetric. The outline's choice may differ from the DRA's between near-mirror orientations, which reads NOT CALIBRATED even if the DRA's fit is right.
+
+**What it would not say.**
+- The male fly's own eye: the directions are the micro-CT eye's (another fly), matched by Zhao to FAFB's female medulla. Male and female eyes are not the same; said, not tested.
+- Whether the two eyes are mirror images.
+- The head's posture in Ache's or Klapoetke's rigs: Zhao's elevation is from the eye's own equator, not from a rig's horizon.
+- Anything about a cell's receptive field beyond its dendrite's centroid.
+- No model is re-run. A population on calibrated positions is its own round, registered first.
+
+**The code, after this commit:**
+- `tools/maleCnsEyeLattice.py`: the male-cns inputs, read-only, to `vendor/male-cns/`.
+- `tools/flyEyemapRead.py`: Zhao's three files to a JSON OUTSIDE this repository (it refuses a path inside it).
+- `brain/flyLatticeCalibration.mjs`: the alignment, the angles and the reading, with its gate.
+- `tools/ship/takeFlyLatticeCalibration.mjs`: --write once to `brain/flyLatticeCalibrationRun.json`, committed unread, then --read once.
+
+## Part 47. THE LATTICE CALIBRATION, RESULT (2026-11-30; `brain/flyLatticeCalibrationRun.json`, run once, committed unread at `ef4ced3cc`, then read ONCE): **NOT CALIBRATED**
+
+**Before the run:**
+- The code and its gate (`brain/flyLatticeCalibration-selfcheck.mjs`, 49 rows on synthetic maps, no FAFB value) were sabotaged: 38 mutants, every one red by name. Eight went 0 red first and got a row each (logged in the gate's header).
+- The gate's first run caught its own error: the outline's shift on a male-cns lattice fatter than Zhao's ties across shifts, and the registered tie-break takes the smaller one. The rows now ask for that.
+- The male-cns landmarks were committed first (`03e32158`, `vendor/male-cns/eye-lattice-landmarks.json`), and the orrery recorded them in a commit touching no vendor file.
+
+**THE READING (fixed first): NOT CALIBRATED.** On BOTH sides the DRA's choice of symmetry differs from the outline's, and on the right the DRA's mean distance is above 2 columns.
+
+| | right | left |
+|---|---|---|
+| the fit (the DRA's choice) | R3 + (38, -22) | R4S + (-55, -22) |
+| the outline's choice | R1 + (-37, -19) | R1 + (-37, -19) |
+| the outline's shift for g\* | (20, -19), 19.7 columns from t\* | (-37, -19), 16.7 columns from t\* |
+| DRA columns on Zhao's DRA | 15 of 42 | 14 of 41 |
+| the DRA's mean distance | **2.99 columns** | 1.96 columns |
+| the DRA's mean angle | 14.4 degrees (38 on the map) | 10.1 degrees (38 on the map) |
+| Zhao's columns that receive one | 41.0 % | 47.8 % |
+| male-cns columns on none | 567 of 886 | 503 of 875 |
+| cells inside | 28.8 % of 146 | 40.0 % of 165 |
+
+No cell was dropped.
+
+**Against the expectation (written first):** "CALIBRATED", about 40: NO. "IN PART", about 40: NO. "NOT CALIBRATED", about 20: YES.
+
+**Part 42's population, reported as registered, and meaningless under a rejected fit:** its mean position falls at azimuth 144.3, elevation 22.4 degrees, outside the map. 19 of its 77 counted cells are inside, with a median of 5.18 degrees a column (Zhao's spacing wherever this fit put them, not at the population). Neither diagonal's step is inside. **Nothing here replaces Parts 42-45's 5 degrees a column.**
+
+**FOUND AFTER THE READ (diagnosis, not a verdict; computed from the committed run, the committed landmarks and Zhao's map outside the repository; nothing above changes):**
+- **The DRA alone barely tells the orientations apart.** Across the 12 symmetries its best counts are 15, 14, 13, 13, 12, 12, 11, 10, 9, 9, 8, 7 of 42 on the right, and 14, 14, 13, 12, ... of 41 on the left.
+- **Both DRA sets look like rim strips** (not a mis-indexing of either):
+  - Zhao's: 42 columns, a main piece of 31 (6 pieces), 22 on the map's rim;
+  - male-cns right: 42 columns, a main piece of 35, 22 on its lattice's rim;
+  - male-cns left: 41 columns, a main piece of 35, 22 on its rim (40 of the 41 are Mi1 columns).
+- **Under the registered convention the outline fits badly too.** Its best covers 562 (right) and 561 (left) of Zhao's 778 columns (72 %), tied exactly across four orientations. Under the outline's choice the DRA lands 8.5 and 9.1 columns from Zhao's.
+- **THE CAUSE: THE REGISTERED CONVENTION STEP WAS WRONG.** With the male-cns indices taken as the server gives them (no (a, -b)):
+  - the outline's best covers **all 778** of Zhao's columns on both sides, by R0S (the index swap) at shift (-18, -18) right and (-19, -19) left;
+  - the DRA then lands **1.40 columns** (right) and **0.69** (left) from Zhao's DRA (1 and 15 exactly on);
+  - the next orientations still cover 776 to 777 (R5, R2), so the outline alone barely separates them either. At its own best shift under R0S the DRA puts 28 (right) and 24 (left) columns on, against 20 and 19 for R5.
+- **Why the measurement misled:** in the medulla neither diagonal is near the side's length. Both run 1.3 to 1.6 times it, in both volumes, and the shorter diagonal is not reliably the neighbour. (FAFB's was measured over all 778 columns; male-cns's over a central 11 x 11 block.) The registration rested on that measurement. **It is this round's fault, not the data's.**
+- **Fixing the convention alone would not have passed Part 46's reading.** With indices unconverted, the DRA's own choice is R0 + (-18, -22) on the right, not the outline's R0S. On the left it is R0S + (-20, -19), one column from the outline's. The DRA is too weak a landmark to choose the orientation by itself.
+
+**What it would not say.** Everything Part 46 listed. Also: the after-the-read numbers above were looked for once the reading was in. They are the reason for a next round, not a result.
+
+**What it leaves.** The backlog entry `fly-lattice-calibration` stays OPEN. **The next round, registered first, saying plainly that the numbers above were seen:**
+- male-cns indices as the server gives them: the third neighbour (1, 1), as the outline shows, the same as Zhao's;
+- the fit chosen by the outline (the share of Zhao's columns covered), with the DRA's mean distance under that fit as the check;
+- the bands fixed before the run, knowing that 1.40 and 0.69 were seen.
+
+Until then Parts 42-45 stay on 5 degrees a column, unverified.
+
+## Part 48. THE CORRECTED LATTICE CALIBRATION, REGISTERED (2026-11-30; backlog `fly-lattice-calibration`; before its code and before its run)
+
+Keith, 2026-11-30: "lets do the corrected calibration round". Part 47 read NOT CALIBRATED, and after the read found the registered convention step (a, -b) wrong. This round takes the male-cns indices as the server gives them, and lets the outline narrow the fits and the DRA choose among them.
+
+**SEEN BEFORE THIS WAS WRITTEN (said plainly; this round is NOT blind).** Everything in Part 47, and in particular, with the indices as given:
+- the outline's best covers all 778 of Zhao's columns on both sides, by R0S (the index swap), at shifts (-18, -18) right and (-19, -19) left (the registered tie-breaks);
+- other orientations cover 773 to 777 (R5, R2, R3S);
+- under the outline's best, the DRA's mean distance is 1.40 columns (right) and 0.69 (left);
+- at each orientation's own best DRA shift (with no outline constraint), R0S puts 28 (right) and 24 (left) DRA columns on, and R5 puts 20 and 19.
+- **Also seen before Part 46 and set aside then:** counting neighbouring pairs of columns, (1, 1) pairs outnumber (1, -1) pairs in all three lattices: male-cns right 849 against 819, left 839 against 809; Zhao's 743 against 717. That agrees with the outline, not with the medulla-distance measurement Part 46 used. Why male-cns's medulla distances point the other way is NOT known.
+- **Not seen:** where the DRA chooses within the outline's set; the margin to the next orientation; how many cells fall inside; every per-cell angle; and Part 42's scale.
+
+**THE INPUTS: Part 46's, unchanged** (Zhao's map at 99d2a43 from outside the repository; `vendor/male-cns/eye-lattice-landmarks.json`; the 311 cells at the same centroids). **The one change: male-cns (a, b) is used as given.**
+
+**THE ALIGNMENT (fixed now). Each side alone, onto Zhao's right eye.**
+- **The candidates:** T(c) = g(c) + t, with Part 46's 12 symmetries and every integer shift.
+- **THE OUTLINE'S SET:** every (g, t) under which at least 99 % of Zhao's 778 columns (771) receive a male-cns column.
+- **THE FIT:** in the outline's set, the (g, t) with the smallest DRA mean distance (Part 46's measure: the mean plane distance from each mapped male-cns DRA column to the nearest Zhao DRA column). Ties go to more DRA columns on, then to more of Zhao's columns covered, then to the smaller |t1| + |t2|, then to t in lexical order, then to g in Part 46's order.
+- **THE RUNNER-UP:** the best candidate of the set, by the same order, whose g differs from the fit's.
+- **The left side** is mirrored as in Part 46. Part 1 found the two sides' lattices indexed alike in lattice units while LPLC2's arms point in mirrored directions; so the left lattice is expected to take the SAME g as the right.
+
+**THE ANGLES:** Part 46's, unchanged (the plane, the triangle, the interpolation, inside and outside, Zhao's conversion, local degrees a column).
+
+**THE READING OF THE CALIBRATION, fixed now.**
+- **"CALIBRATED"** iff all of these hold:
+  - (1) on each side the outline's set is not empty, and (2) the fit's DRA mean distance is at most 1.0 column;
+  - (3) on each side the runner-up's DRA mean distance is at least 0.5 column more than the fit's (or there is no runner-up);
+  - (4) on each side at least 80 % of the LC4 and LPLC2 cells are inside;
+  - (5) the two sides' fits have the same g.
+- **"NOT CALIBRATED"** iff on either side the outline's set is empty or the fit's DRA mean distance is above 2.0 columns, or the two sides' g differ.
+- **Otherwise "IN PART".**
+
+**THE READING OF PART 42'S SCALE, fixed now** (read only if the calibration is not NOT CALIBRATED; the right side's fit):
+- **The steps:** at the right population's mean lobula-plate position (lattice 18.84, 20.97), the two diagonal steps Part 42 took as its axes, (+1, +1) and (-1, +1) in male-cns's own indices. Part 42 gave each 5 sqrt(2) = 7.07 degrees.
+- **"PART 42'S SCALE HOLDS"** iff both steps are between 5.3 and 8.8 degrees (7.07 +- 25 %). **Otherwise "PART 42'S SCALE DOES NOT HOLD".**
+- **Reported, not read:**
+  - the angle between the two steps (Part 42: 90 degrees) and each one's angle from the horizontal;
+  - the median local degrees a column over Part 42's 77 counted cells;
+  - the counted cells' largest angle from the population's centre (Part 42 counted to 75 degrees at 5 a column).
+- **A structural fact, not data:** with (1, 1) a neighbour, the (+1, +1) step is one column and (-1, +1) is sqrt(3) columns, at right angles in the plane. So on a locally even map the two steps differ by sqrt(3).
+
+**ALSO REPORTED:** per side, the outline's set's size, the number of shifts for the fit's g in the set and their largest plane distance from the fit's shift (how far the outline lets the lattice slide), the DRA's on-count, mean distance and mean angle, Zhao's columns covered, the 12 orientations' best cover, and every cell's angles.
+
+**EXPECTATIONS.**
+- **The calibration:** "CALIBRATED", about 45 %; "IN PART", about 40 %; "NOT CALIBRATED", about 15 %.
+  - (1) and (5) are close to known from Part 47, and (2) is near (1.40 and 0.69 were at one shift of the set).
+  - (3) and (4) are not known. R5 also covers almost everything, and the male lattice's extra ring may leave edge cells outside.
+- **Part 42's scale:** "DOES NOT HOLD", about 60 %. If a column is near 5 degrees, the (+1, +1) step falls below 5.3. 5.18 degrees a column was seen under Part 46's rejected fit, somewhere else on the map.
+
+**What it would not say.** Part 46's list. Also: the fit and much of the reading were shaped by numbers already seen (above). This round's evidence is the part not seen: the DRA's choice within the outline's set, its margin, the cells, the angles and Part 42's scale.
+
+**The code, after this commit.** `brain/flyLatticeCalibration.mjs` gains this round's functions beside Part 46's, which keep their registered behaviour. The command takes `--round 48` and writes `brain/flyLatticeCalibration48Run.json`, once, committed unread, then read once.
+
+## Part 49. THE CORRECTED LATTICE CALIBRATION, RESULT (2026-11-30; `brain/flyLatticeCalibration48Run.json`, run once, committed unread at `29a95be56`, then read ONCE): **IN PART**, and **PART 42'S SCALE DOES NOT HOLD**
+
+**Before the run:**
+- The round's code (`alignSide48`, `readCalibration48`, `readScale42`, `calibrate48`) and the command's `--round 48` were sabotaged: 27 mutants, every one red by name.
+- Three went 0 red first and one crashed the gate (a crash is not a red); each got a row.
+- Part 46's 38 mutants were re-run against the shared code: all red.
+
+**THE READING OF THE CALIBRATION (fixed first): IN PART.** Every criterion holds on both sides but ONE: (3) on the LEFT, the runner-up is 0.23 columns behind the fit, under the 0.5 margin.
+
+| | right | left |
+|---|---|---|
+| the outline's set | 18 candidates (at least 771 of 778) | 10 candidates |
+| **the fit** | **R0S + (-20, -20)** | **R0S + (-19, -19)** |
+| the DRA's mean distance | **0.33 columns** | **0.69 columns** |
+| DRA columns on Zhao's | 28 of 42 | 15 of 41 |
+| the DRA's mean angle | 1.3 degrees (40 on the map) | 2.9 degrees (31 on the map) |
+| Zhao's columns covered | 99.1 % | 100.0 % |
+| male-cns columns on none | 115 of 886 | 97 of 875 |
+| the runner-up | R5 + (-20, -1), 1.48: margin 1.15 | R5 + (-19, -1), 0.92: **margin 0.23** |
+| the fit's symmetry slides (the outline alone) | 7 shifts, up to 2.65 columns | 4 shifts, up to 1.00 column |
+| cells inside | 95.9 % of 146 | 98.8 % of 165 |
+
+- **Each symmetry's best cover** (right; the left within 2 of it): R0S 778, R5 776, R2 776, R3S 774, then 753 to 758.
+- No cell was dropped. Both sides take the same symmetry, R0S.
+
+**Against the expectation (written first):** "CALIBRATED", about 45: NO. "IN PART", about 40: YES. "NOT CALIBRATED", about 15: NO.
+
+**THE READING OF PART 42'S SCALE (fixed first): PART 42'S SCALE DOES NOT HOLD.** At the right population's mean position:
+- **the (+1, +1) step is 3.00 degrees** (below 5.3), at 87.7 degrees from the horizontal: **almost straight along elevation**;
+- **the (-1, +1) step is 8.10 degrees** (inside the band), at -3.5 degrees: **almost straight along azimuth**;
+- the angle between them is 91.2 degrees (Part 42: 90).
+
+**Against the expectation:** "DOES NOT HOLD", about 60: YES. It fails the way the expectation said (the (+1, +1) step low), but further: 3.0 degrees where an even map at the local 4.8 degrees a column would give about 4.8. The two steps differ by 2.7 times, not sqrt(3). The eye's lattice is stretched there.
+
+**Reported, not read.**
+- **Part 42's population:**
+  - its mean position looks at **azimuth 62.0, elevation 4.6 degrees** (inside);
+  - 75 of its 77 counted cells are inside, with a median of **4.80 degrees a column** (Part 42: 5);
+  - the farthest counted cell inside is 77.2 degrees from the centre (Part 42 counted to 75 by its own frame).
+- **What Part 42's frame got right and wrong.** Its turn by 45 degrees put its axes on elevation and azimuth to within 4 degrees. It scaled both at 7.07 degrees a step, where they are 3.0 vertically and 8.1 horizontally at the centre. So Parts 42-45's population is about 2.4 times too tall and about 1.15 times too narrow there, in degrees (a local figure: the map is not even).
+- **Where the cells look (inside cells):**
+  - right LC4: azimuth 4 to 135, elevation -67 to 65;
+  - right LPLC2: azimuth 7 to 139, elevation -68 to 69;
+  - left LC4: azimuth -142 to -5, elevation -63 to 71;
+  - left LPLC2: azimuth -139 to -6, elevation -56 to 76.
+- **Ache's loom position, said with its caveat:** Ache et al. 2019's disc was at azimuth 50, elevation 11 in their rig's frame. That is 13.5 degrees from the right population's centre IF the rig's frame were Zhao's and on the same side. Neither was checked.
+
+**What it says.**
+- **On the right, the calibration passes every registered criterion**: the DRA lands a third of a column from Zhao's, and 1.15 columns separate the next orientation.
+- **On the left, the same symmetry wins**, the DRA lands 0.69 columns off, and nearly every cell is inside. But the DRA prefers R0S over R5 by only 0.23 columns. What holds the left on R0S is the right's choice and the outline (778 against 777), not the left's own DRA.
+- **The registered convention error of Part 46 is confirmed in a registered run:** indices as given, both sides take R0S, and the fit is good.
+- **Parts 42-45's geometry is off in degrees, not in orientation.** The population's size coding (theta\* 38.2 degrees, Part 43) was measured in degrees that are not the eye's. Re-placing the population at these angles is its own round.
+
+**What it would not say.** Part 46's list (the male fly's own eye; whether the two eyes are mirror images; the rigs' head posture; receptive fields beyond dendrite centroids). Also:
+- the left side's orientation rests on the right's and the outline's agreement more than on its own DRA;
+- the fit's own numbers (1.40 and 0.69, R0S) were partly seen before this round was registered (Part 48 says which);
+- the scale and the angles were not seen.
+
+**What it leaves.**
+- The backlog entry `fly-lattice-calibration` is DONE, IN PART. The per-cell angles are `brain/flyLatticeCalibration48Run.json` (credited to Zhao et al. 2025; none of their values).
+- **The next round, registered first: Part 42's population re-placed at these angles** (`fly-lplc2-population-calibrated`). Each counted right LPLC2 at its calibrated azimuth and elevation, the frame a real angular map. Part 42's looms, readings and bands unchanged, so the size coding is re-measured in the eye's degrees.
+
+## Part 50. THE POPULATION AT ITS CALIBRATED ANGLES, REGISTERED (2026-11-30; backlog `fly-lplc2-population-calibrated`; before its code and before any loom is run under it)
+
+Keith, 2026-11-30: "register fly-lplc2-population-calibrated next, and fly". Part 49 gave every cell an azimuth and an elevation. It found Part 42's turn right and its scale wrong: at the population's centre a diagonal step is 3.0 degrees along elevation and 8.1 along azimuth, where Part 42 used 7.07 for both. This round re-runs Part 42's population with each cell at its calibrated angles. It re-measures the size coding (Part 43: theta\* 38.2 degrees, 11.3 ms later) in the eye's own degrees.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Everything in Part 49;
+- that 88 of the 91 right LPLC2 cells are inside the map (Part 48's run);
+- the centre's direction, azimuth 61.99, elevation 4.59 degrees.
+- **Not seen:** how many cells fall within the reach, where they fall, and any loom under this placement.
+
+**THE ONE CHANGE: WHERE THE CELLS ARE (fixed now).**
+- **The cells:** the right LPLC2 cells of Part 48's run (`brain/flyLatticeCalibration48Run.json`), each at the azimuth and elevation of its lobula-plate centroid. **Only cells inside the map are placed**; an outside cell is dropped and counted.
+- **The centre:** the direction of the population's mean lobula-plate position. That is Part 42's centre, now calibrated: Part 48's run, `population.centre`.
+- **The frame:** the azimuthal equidistant projection about the centre.
+  - A cell at angle rho from the centre, at bearing beta (from the local east, increasing azimuth, toward the local north, increasing elevation), is placed at x = rho cos(beta), y = rho sin(beta) degrees.
+  - Rounded to whole degrees, as Part 42 rounded.
+  - Distances from the centre are true angles, so the loom, centred on the centre, is a true disc in this frame.
+  - Distortion away from the centre (the frame's tangential stretch) is not modelled, as Part 42's flat frame modelled none.
+- **Counted:** a placed cell within 75 degrees of the centre (Part 42's reach: arms and territories reach 30 degrees, the disc 45), by its unrounded angle.
+- **The cell's axes:** the frame's axes, as in Part 42. Part 49 found the lattice diagonals (the sub-fields' axes, Part 1) within 4 degrees of elevation and azimuth at the centre. So the arms lie along the local azimuth and elevation, the same arrangement Part 42 had after its turn. **The cell is Part 41's, unchanged and in its own degrees.** Its geometry comes from Klapoetke's physiology in degrees, not from the lattice, so the calibration does not touch it.
+
+**EVERYTHING ELSE IS PART 42'S, UNCHANGED:**
+- Ache's looms at r/v 10, 20, 40 and 80 ms, from 10 to 90 degrees, with 20 ms and 150 ms holds;
+- the 240 x 240 degree frame at 1 degree a pixel, and layer 1 at 1 ms a frame;
+- each cell's 90 x 90 window;
+- P(t) the sum over counted cells;
+- the peak, the fit t_peak = a (r/v) + b, and theta\* = 2 atan(-1 / a).
+
+**THE READINGS, fixed now.**
+- **Part 42's reading, unchanged:**
+  - "A SIZE ENCODER" iff R^2 >= 0.95, a < 0, and theta\* is between 30 and 60 degrees;
+  - "NOT A SIZE ENCODER" iff R^2 < 0.8 or a >= 0;
+  - otherwise "IN PART".
+- **THE SIZE AGAINST PART 43** (read only if a < 0):
+  - "THE SIZE HELD" iff theta\* is within 5 degrees of Part 43's 38.2 (33.2 to 43.2 inclusive);
+  - "THE SIZE MOVED" otherwise.
+  - The 5 degrees is a stated choice: about one ommatidium, and smaller than Klapoetke's 35 to 50 band.
+- **Reported, not read:** the cells placed and counted (Part 42: 77 counted); each r/v's peak time, size and height against Part 43's; the delay b against Part 43's 11.3 ms.
+
+**EXPECTATIONS.**
+- **Part 42's reading:** "A SIZE ENCODER", about 65 %; "IN PART", about 25 %; "NOT A SIZE ENCODER", about 10 %.
+  - The straight line through the peak times came from the cell and the loom, not from the placement (R^2 1.0000 in Part 43).
+- **The size:** "THE SIZE HELD", about 50 %; "THE SIZE MOVED", about 50 %.
+  - The population is now about 2.4 times more crowded in elevation and slightly wider in azimuth. Crowding toward the centre should lower theta\*, and spreading should raise it; which wins is not known.
+
+**What it would not say.** Part 42's and Part 49's caveats:
+- one side;
+- a projection that is true only in distance from the centre;
+- a cell whose shape is not adapted to where it sits on the eye;
+- the left side's calibration IN PART (not used here);
+- the loom centred on the population, not at a rig's position;
+- no Giant Fiber (Part 44's coupling on these traces would be its own round).
+
+**The code, after this commit:** `brain/lplc2Population.mjs` gains `placeCellsCalibrated` beside Part 42's `placeCells`; `runLoom` is unchanged. `tools/ship/takeLplc2Population.mjs --calibrated [--write | --read]` writes `brain/lplc2PopulationCalibratedRun.json` once, committed unread, then read once.
+
+## Part 51. THE POPULATION AT ITS CALIBRATED ANGLES, RESULT (2026-11-30; `brain/lplc2PopulationCalibratedRun.json`, run once, committed unread at `52057ccb0`, then read ONCE): **A SIZE ENCODER**, and **THE SIZE HELD**
+
+**Before the run:** `placeCellsCalibrated` and `readSize50` and the command's `--calibrated` were sabotaged: 17 mutants, every one red by name on the first pass (logged in the gate's header). The gate printed only the counts seen before Part 50 (88 placed, 3 outside), not the counted number.
+
+**THE READINGS (fixed first):**
+- **Part 42's: A SIZE ENCODER.** R^2 **1.0000** (at least 0.95), a = -2.866 (below 0), **theta\* = 38.5 degrees** (between 30 and 60).
+- **The size against Part 43: THE SIZE HELD.** 38.5 is within 5 degrees of 38.2.
+
+| r/v | the population's peak, from contact (Part 43) | the disc then (Part 43) | peak height (Part 43) |
+|---|---|---|---|
+| 10 ms | -19.3 ms (-17.3) | 54.8 degrees (60.1) | 1.370e12 (6.08e11) |
+| 20 ms | -46.6 ms (-46.6) | 46.5 degrees (46.5) | 2.207e12 (9.62e11) |
+| 40 ms | -104.2 ms (-104.2) | 42.0 degrees (42.0) | 2.734e12 (1.18e12) |
+| 80 ms | -219.4 ms (-219.4) | 40.1 degrees (40.1) | 2.656e12 (1.16e12) |
+
+88 of the 91 right cells were placed (3 outside the map), and **87 were counted** (Part 42: 77). The fit is t_peak = -2.866 (r/v) + 10.1 ms: the population peaks **10.1 ms after** the disc reaches 38.5 degrees (Part 43: 11.3 ms; Ache's d2: 19 ms).
+
+**Against the expectation (written first):**
+- Part 42's reading: "A SIZE ENCODER", about 65: YES. "IN PART", about 25: NO. "NOT A SIZE ENCODER", about 10: NO.
+- The size: "THE SIZE HELD", about 50: YES. "THE SIZE MOVED", about 50: NO.
+
+**FOUND AFTER THE READ (comparison with Part 43's committed traces; not a verdict):**
+- **The traces have almost the same shape.** Each normalised to its own peak, they correlate 0.9996, 0.9988, 0.9972 and 0.9931 at r/v 10, 20, 40 and 80 ms. They differ by at most 0.03 to 0.18 of the peak, most at the slow looms. They reach half their peak on the same frame (r/v 10 and 20 ms) or 2 and 10 ms apart (40 and 80 ms).
+- **The calibrated population is about 2.3 times as large at every r/v** (2.25 to 2.31), with only 1.13 times as many cells counted. It is more crowded near the loom's centre (25 cells within 30 degrees against 19; median distance 41.1 against 43.4 degrees), and central cells answer a loom most.
+- **The peak times are Part 43's to the millisecond at r/v 20, 40 and 80 ms.** Only the fastest loom moved, 2 ms earlier (the disc 54.8 against 60.1 degrees). The size coding comes from the cell and the loom; where the cells sit scales it and barely times it.
+
+**What it says.**
+- **Part 43's result survives the calibration.** In the eye's own degrees the right LPLC2 population is still a size encoder at about 38 degrees, peaking about 10 ms later. Part 49's 2.4 times taller error in the old frame did not matter to it.
+- **The population is larger than Part 42 drew it** (about 2.3 times), because the calibrated cells crowd the centre. Part 45's Giant Fiber coupling fixed its scale at the population's own r/v 40 ms peak, so that scale would absorb the factor. Its timing comparison would be nearly unchanged, since the shapes nearly agree (not run: its own round if wanted).
+- **The fastest loom is the one place the placement shows:** a peak 2 ms earlier, at a smaller size (54.8 against 60.1 degrees). That is the r/v where layer 1 reads the edge weakest (Part 43).
+
+**What it would not say.** One side (the left's calibration is IN PART). A projection true only in distance from the centre. A cell not adapted to where it sits. The loom centred on the population, not at a rig's position. No Giant Fiber.
+
+**What it leaves.** The backlog entry `fly-lplc2-population-calibrated` is DONE. **Candidates, neither registered:**
+- **the loom off-centre:** the calibrated population lets a loom sit anywhere on the eye. Ache's disc at azimuth 50, elevation 11 is about 13.5 degrees from the centre, but only if the rig's frame were Zhao's, which nobody has checked;
+- **the left side's population:** its calibration is IN PART (Part 49).
+
+## Part 52. THE LEFT POPULATION AT ITS CALIBRATED ANGLES, REGISTERED (2026-11-30; before its code and before any loom is run under it)
+
+Keith, 2026-11-30: "lets do the Two follow-ups" (Part 51's: the left side's population, and a loom off-centre). This is the first. Part 50's round, on the LEFT eye's LPLC2 cells.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Part 49's left calibration: R0S + (-19, -19), the DRA 0.69 columns off, **IN PART** (the runner-up R5 only 0.23 columns behind), 98.8 % of the left cells inside;
+- that 93 of the 94 left LPLC2 cells are inside the map, at azimuth -139 to -6 and elevation -56 to 76;
+- Part 51's right result (theta\* 38.5 degrees).
+- **Not seen:** the left centre's direction, the cells counted, and any loom under this placement.
+
+**THE PLACEMENT (fixed now): Part 50's, for the left side.**
+- **The cells:** the left LPLC2 cells of Part 48's run inside the map, each at its lobula-plate centroid's azimuth and elevation (mirrored, so negative azimuth is the fly's left). Outside cells are dropped and counted.
+- **The centre:** the direction of the left population's mean lobula-plate lattice position, through Part 48's LEFT fit, mirrored. This is the right side's definition (Part 50) applied to the left.
+  - Part 48's run did not record it, so the command recomputes the left fit from Zhao's map (read from outside the repository, as before) and the committed landmarks.
+  - **It refuses to run unless that fit is Part 48's recorded one** (R0S + (-19, -19)).
+- **The frame, the counting and the cell:** Part 50's: the azimuthal equidistant projection about the centre, whole degrees, counted within 75 degrees; Part 41's cell with its arms along the local azimuth and elevation.
+  - The disc and the cell are four-fold symmetric, so the left frame's mirror image changes nothing.
+- **Everything else is Part 42's:** the looms, layer 1, the windows, the sum, the peak and the fit.
+
+**THE READINGS (fixed now): Part 50's two, unchanged.**
+- **Part 42's reading:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT A SIZE ENCODER" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **The size against Part 43:** "THE SIZE HELD" iff theta\* is within 5 degrees of 38.2; otherwise "THE SIZE MOVED".
+- **Reported, not read:** theta\* against the right's 38.5; the delay against 10.1 ms; the cells placed and counted; the heights.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 75 %; "IN PART", about 20 %; "NOT", about 5 %.
+- "THE SIZE HELD", about 70 %.
+- Part 51 found the size coding set by the cell and the loom and barely by where the cells sit.
+
+**What it would not say.**
+- **Whether the left's orientation is right.** Its calibration is IN PART, and Part 51 says a placement change mostly scales the population. So a result like the right's does not confirm R0S over R5 on the left.
+- Everything Part 50 would not say.
+
+**The code, after this commit.** `placeCellsCalibrated` takes a side and an explicit centre. `tools/ship/takeLplc2Population.mjs --calibrated --side L --eyemap <json> [--write]`, and `--calibrated --side L --read`, write and read `brain/lplc2PopulationCalibratedLeftRun.json`, once, committed unread.
+
+## Part 53. THE LEFT POPULATION AT ITS CALIBRATED ANGLES, RESULT (2026-11-30; `brain/lplc2PopulationCalibratedLeftRun.json`, run once, committed unread at `bd0e90ead`, then read ONCE): **A SIZE ENCODER**, and **THE SIZE HELD**
+
+**Before the run:**
+- The left placement and the command's `--side L` were sabotaged: 13 mutants, every one red by name. Part 50's 17 were re-run against the side-taking code: all red.
+- **At the run:** the left fit, recomputed from Zhao's map, was Part 48's recorded R0S + (-19, -19), so the command ran. The left centre was inside the map and on the left.
+
+**THE READINGS (fixed first):**
+- **Part 42's: A SIZE ENCODER.** R^2 **0.9997**, a = -2.847, **theta\* = 38.7 degrees**.
+- **The size against Part 43: THE SIZE HELD** (38.7 is within 5 of 38.2).
+
+| r/v | left peak, from contact (right, Part 51) | the disc then (right) | left height (right) |
+|---|---|---|---|
+| 10 ms | -21.3 ms (-19.3) | 50.3 degrees (54.8) | 1.582e12 (1.370e12) |
+| 20 ms | -46.6 ms (-46.6) | 46.5 degrees (46.5) | 2.604e12 (2.207e12) |
+| 40 ms | -104.2 ms (-104.2) | 42.0 degrees (42.0) | 3.280e12 (2.734e12) |
+| 80 ms | -219.4 ms (-219.4) | 40.1 degrees (40.1) | 3.253e12 (2.656e12) |
+
+- **The left centre:** azimuth **-62.3**, elevation **8.2** degrees. That is the right's (62.0, 4.6) mirrored, to 0.3 degrees in azimuth and 3.6 in elevation.
+- **The cells:** 93 placed (1 outside the map), **92 counted** (the right: 87).
+- **The fit:** t_peak = -2.847 (r/v) + 8.9 ms, so the left population peaks 8.9 ms after the disc reaches 38.7 degrees (the right: 10.1 ms; Part 43: 11.3).
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 75: YES. "THE SIZE HELD", about 70: YES.
+
+**What it says.**
+- **The two eyes' populations encode the same size:** 38.7 and 38.5 degrees, each peaking about 10 ms later. The left is about 1.2 times larger, with 92 cells counted against 87.
+- **Three placements now give the same peak times at r/v 20, 40 and 80 ms:** Part 43's frame, the right calibrated and the left calibrated, each to the millisecond. Only the fastest loom moves (-17.3, -19.3 and -21.3 ms).
+- The size coding is the cell's and the loom's. Where the cells sit sets the height and, a little, the fastest loom's timing.
+- **The left's two centres agree** (the mirrored right and the left's own) to a few degrees. That is consistent with the left fit's R0S, but per Part 52 it does not decide R0S over R5.
+
+**What it would not say.** Part 52's list. In particular, nothing here tests the left's orientation.
+
+**What it leaves.**
+- The left-side candidate of Part 51 is DONE.
+- **The loom off-centre (Part 51's other candidate) is BLOCKED.** It needs Ache et al. 2019's definition of their stimulus coordinates:
+  - where 0 azimuth and 0 elevation are, and the signs;
+  - the head's pitch;
+  - which side the disc was on relative to the recorded Giant Fiber.
+- **The paper could not be read from this session** (2026-11-30): cell.com, ScienceDirect and bioRxiv refused the fetch, and it is not in PubMed Central (PMID 30827912). Part 2's reading of it (from a copy Keith supplied) recorded the disc's position but not those definitions. Backlog `fly-lplc2-loom-off-centre`.
+
+## Part 54. ACHE ET AL. 2019'S STIMULUS FRAME, READ (2026-11-30; backlog `fly-lplc2-loom-off-centre`; a reading, no round)
+
+Read: the article and its Supplemental Information as Keith supplied them in this chat (two PDFs, the publisher's files: the 19-page article with STAR Methods and Figures S1 to S4, and the supplement alone). Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, published under CC BY 4.0. Quoted from the STAR Methods (pages e2-e3).
+
+**What it says.**
+- **The position.** "Visual stimulation for electrophysiology": "Dark on white looming disk stimuli were projected at 11 degrees elevation and 50 degrees azimuth relative to the fly's head position and expanded from 10 degrees to 90 degrees. For looming stimuli, the disk center remained constant while the disk radius increased."
+- **The side.** "Electrophysiology": "The right GF, which was ipsilateral to the visual stimulus spherical projection screen, was visually targeted ..." **So the disc was on the fly's RIGHT**, the side of the recorded Giant Fiber and of this note's right population.
+- **The display.** A DMD projector at 360 Hz, "back-projected at 768 x 768 resolution onto a 7-inch diameter hemisphere"; "All stimuli were corrected for distortion and irradiance differences due to projection."
+- **The fly.** "cold-anesthetized at 4 degrees C and mounted on a pyramidal fly holder using UV-glue". The methods are "previously described" (refs 13, 19, 47: von Reyn et al. 2014 and 2017, Maimon et al. 2010), and the projector "see [13] for details".
+- **Also:** the wild-type controls of Figure 2B and S1 were at "45 degrees azimuth and 45 degrees elevation". The FlyPEZ behaviour had the loom at "11 degrees elevation (fixed), and 51 +- 15 degrees azimuth" (LPLC2 x TNT, median and interquartile range), on domes covering 360 degrees of azimuth and 120 of elevation.
+
+**What it does NOT say.**
+- The head's pitch, and whether 0 elevation is the head's horizontal plane or the eye's equator.
+- Where 0 azimuth is beyond "relative to the fly's head position".
+- The refs it defers to were not read here (von Reyn 2014 and 2017 are not in PubMed Central).
+
+**Against Zhao's frame** (0 azimuth the front of the head, by the eyes; elevation from the eye's own equator):
+- the azimuth is the same kind of angle (from the head's front, to the side of the disc);
+- **the elevation can differ by the unknown angle between Ache's head horizontal and the eye's equator.** Klapoetke et al. 2017's imaging rig put the equator 55 degrees below the horizontal (Part 2), but that was a different rig and preparation, and it says nothing about Ache's.
+
+**Also in it, for later:** Figure 4B plots the Giant Fiber's peak times against r/v in the fly (LC11 x Kir controls, LPLC2 x Kir and LC4 x Kir), with the rho and eta model lines. These are the data Part 45 said this repository lacked. They can be read off the plot; nothing here does that.
+
+## Part 55. THE LOOM AT ACHE'S POSITION, REGISTERED (2026-11-30; backlog `fly-lplc2-loom-off-centre`; before its code and before any loom is run under it)
+
+Keith, 2026-11-30: "lets do the Two follow-ups" (the second), and he supplied Ache's paper (Part 54). Every population round so far centred the loom on the population. This one puts it where Ache et al. 2019 recorded the Giant Fiber: on the right, at azimuth 50 and elevation 11.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Part 54;
+- the right population's centre (azimuth 61.99, elevation 4.59: Part 48's run);
+- the three loom positions below lie 13.5, 18.1 and 28.7 degrees from it (computed from those two directions alone).
+- **Not seen:** the cells counted about any of the three, and any loom.
+
+**THE LOOM'S POSITION (fixed now).**
+- **Azimuth +50** (the fly's right), in Zhao's frame.
+- **Elevation 11 in Zhao's frame, AND at 11 - 20 = -9 and 11 + 20 = +31.** Part 54 found that Ache does not state the head's pitch or where 0 elevation is. So the elevation is run at Ache's number and 20 degrees either side.
+  - The 20 degrees is a stated choice that brackets an unknown pitch. It is NOT a measured offset.
+
+**THE PLACEMENT (fixed now): Part 50's, about the LOOM's centre instead of the population's.**
+- The right LPLC2 cells inside Part 48's map, at their lobula-plate centroids' calibrated angles.
+- The azimuthal equidistant frame about the loom's centre, so the disc is a true disc and a cell's distance from the frame's centre is its true angle from the loom's centre.
+- Whole degrees; **counted within 75 degrees of the loom's centre**, so the counted set can differ from Part 50's.
+- Part 41's cell, its arms along the local azimuth and elevation of the frame's centre, as before (not re-aligned per cell).
+- **Everything else is Part 42's:** the looms (r/v 10, 20, 40, 80 ms; 10 to 90 degrees), layer 1 at 1 ms, the windows, the sum, the peak and the fit.
+
+**THE READINGS (fixed now).**
+- **At Ache's elevation (11):**
+  - Part 42's reading, unchanged: "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT A SIZE ENCODER" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+  - **The size against the centred loom:** "THE SIZE HELD OFF-CENTRE" iff theta\* is within 5 degrees of Part 51's 38.5 (33.5 to 43.5 inclusive); otherwise "THE SIZE MOVED OFF-CENTRE".
+- **Across the three elevations:** "ROBUST TO THE PITCH" iff all three read A SIZE ENCODER AND their theta\* span at most 5 degrees (largest minus smallest); otherwise "PITCH-SENSITIVE".
+- **Reported, not read:** each elevation's cells counted, peak times, sizes, heights, theta\* and delay, against Part 51's centred loom.
+
+**EXPECTATIONS.**
+- At 11: "A SIZE ENCODER", about 80 %; "THE SIZE HELD OFF-CENTRE", about 70 %.
+- "ROBUST TO THE PITCH", about 60 %.
+- Parts 51 and 53 found the size coding set by the cell and the loom, barely by where the cells sit. But a loom 29 degrees off the centre leaves fewer cells around it on one side, and the fastest loom moved with every placement.
+
+**What it would not say.**
+- **Ache's own frame:** if their elevation is not within 20 degrees of Zhao's, none of the three is their position.
+- The rig's display geometry (a hemisphere, corrected; nothing here models a screen).
+- Part 50's list (a projection true only in distance from the centre; a cell not adapted to where it sits).
+- **No Giant Fiber.** Coupling these traces to Ache's model, at the position that model was fit at, is the next step and its own registration. So is reading Figure 4B's fly data off the plot.
+
+**The code, after this commit.** `placeCellsCalibrated` already takes a centre. A reading function for the size and the pitch is added. `tools/ship/takeLplc2Population.mjs --calibrated --ache [--write | --read]` writes `brain/lplc2PopulationAcheRun.json` (the three elevations), once, committed unread, then read once.
+
+## Part 56. THE LOOM AT ACHE'S POSITION, RESULT (2026-11-30; `brain/lplc2PopulationAcheRun.json`, run once, committed unread at `3d86e27e3`, then read ONCE): **A SIZE ENCODER**, **THE SIZE HELD OFF-CENTRE**, and **PITCH-SENSITIVE** (by 0.11 degrees)
+
+**Before the run:** `ACHE55`, `readSize55`, `readPitch55` and the command's `--ache` were sabotaged: 12 mutants, every one red by name on the first pass (logged in the gate's header).
+
+**THE READINGS (fixed first):**
+- **Part 42's, at Ache's elevation 11: A SIZE ENCODER.** R^2 0.99985, a = -2.656, **theta\* = 41.3 degrees**.
+- **The size against the centred loom: THE SIZE HELD OFF-CENTRE.** 41.3 is within 5 of Part 51's 38.5.
+- **Across the elevations: PITCH-SENSITIVE.** All three are size encoders, but their theta\* span **5.111 degrees** against the registered 5.
+  - **The reading turned on 0.11 degrees**, said plainly. The line was a stated choice (Part 55), and the result sits on it.
+
+| the loom at azimuth 50, elevation | from the population's centre | counted (centred: 87) | theta\* | delay | R^2 | peak times at r/v 10 / 20 / 40 / 80 ms |
+|---|---|---|---|---|---|---|
+| -9 | 18.1 degrees | 79 | 38.7 | 8.7 ms | 0.99987 | -19.3 / -49.6 / -104.2 / -219.4 |
+| **11 (Ache's)** | 13.5 degrees | 83 | **41.3** | 5.5 ms | 0.99985 | -22.3 / -46.6 / -100.2 / -207.4 |
+| 31 | 28.7 degrees | 76 | 36.2 | 13.5 ms | 0.99921 | -20.3 / -44.6 / -108.2 / -232.4 |
+| (centred, Part 51) | 0 | 87 | 38.5 | 10.1 ms | 1.0000 | -19.3 / -46.6 / -104.2 / -219.4 |
+
+- **Heights at r/v 40 ms:** 2.56e12 (-9), **3.80e12 (11)**, 2.20e12 (31). The centred loom gave 2.73e12.
+
+**Against the expectation (written first):**
+- At 11: "A SIZE ENCODER", about 80: YES. "THE SIZE HELD OFF-CENTRE", about 70: YES.
+- "ROBUST TO THE PITCH", about 60: NO (by 0.11 degrees).
+
+**What it says.**
+- **Wherever the loom sits in this range, the population is a size encoder.** R^2 is at least 0.999 at every position, and theta\* stays in 36 to 41 degrees.
+- **But the preferred size moves with the loom's position.** At Ache's position it is 41.3 degrees, 2.8 more than centred. At 20 degrees higher it is 36.2, 2.3 less. The size coding is no longer independent of placement once the loom is off the population's centre: the slow looms' peak times move too (r/v 80 ms: -207.4 at 11, -232.4 at 31, against -219.4 centred). Parts 51 and 53 moved only the fastest.
+- **At Ache's own position the response is the largest** (1.4 times the centred loom's at r/v 40 ms), with 83 cells counted.
+- **Reported, not read: at Ache's position, theta\* is 41.3 degrees, against the 42 degrees Ache's fitted LPLC2 term peaks at** (their C3, Part 2). No reading was registered on this, and the delay (5.5 ms) is far from their 19 ms.
+
+**What it would not say.**
+- **Whether elevation 11 in Zhao's frame is Ache's 11.** Part 54: their pitch is not stated. The bracket shows the answer moves by about 2.5 degrees of theta\* for 20 degrees of elevation.
+- The rig's screen geometry. Part 50's list. No Giant Fiber.
+
+**What it leaves.**
+- The backlog entry `fly-lplc2-loom-off-centre` is DONE.
+- **The next round, registered first (`fly-lplc2-population-gf-ache`):** Part 44's coupling (the population in place of Ache's V_LPLC2), now on the traces at Ache's own position (elevation 11). Read against Ache's Figure 4B fly data, read off the plot, as well as against their model.
+
+## Part 57. THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGAINST THE FLY, REGISTERED (2026-11-30; backlog `fly-lplc2-population-gf-ache`; before its code, before the fly's values are taken off the figure, and before any coupling is computed)
+
+Keith, 2026-11-30: "yes" to `fly-lplc2-population-gf-ache`. Part 45 coupled the population to Ache's Giant Fiber model and could read it only against that model: the fly's data were not in the repository. Ache's Figure 4B is now in hand (Part 54), and Part 56 gave the calibrated population's traces at Ache's own loom position.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Part 56's traces at elevation 11 (population peaks -22.3, -46.6, -100.2 and -207.4 ms; theta\* 41.3);
+- Part 45's numbers (Ache's model peaks at -2.3, -29.6, -81.2 and -183.4 ms on Part 42's grid; Part 45's coupled peaks);
+- **Figure 4B as a picture**, at the page's resolution when the PDF was read in this chat. The black controls' course was glimpsed; no value was read off it;
+- that the PDF draws Figure 4 as vector paths (page 8: 410 curves, no raster image).
+- **Not seen:** any value taken off Figure 4B, and the coupled Giant Fiber's peaks.
+
+**THE FLY'S PEAK TIMES (the method, fixed now).**
+- **The source:** the publisher's PDF Keith supplied, article page 1079 (PDF page 8). Figure 4B: "Time of peak GF looming response across looming r/v values for LC11 x Kir control (black) ... Time is relative to 'time to contact' when the virtual object would reach a 180 degree subtended retinal angle". That is this note's convention (peak times from contact, negative before it).
+- **The panel's frame:** from the PDF's own drawing coordinates.
+  - The y axis by its tick labels 50, 0, -50, -100, -150, -200; the x axis by 10, 20, 40, 80. Each is a least-squares line from a label's position (the tick mark's, if one is drawn there) to its value.
+  - **The read error, e_read,** is the larger of 1 ms and the largest residual of the y fit, in ms.
+- **The controls:** the black series of panel 4B (stroke and fill near black). At each of r/v 10, 20, 40 and 80, the series' marker centre, or its polyline vertex if it has no markers, nearest that r/v's x. Mapped to ms through the y fit.
+- **The extraction is a tool** (`tools/ache2019Fig4b.py`, read-only, the PDF given by path from outside the repository). It writes `brain/ache2019Fig4b.json` with the four values, e_read, the fits and the citation (CC BY 4.0, credited). That file is committed BEFORE the coupling is computed. If a series cannot be told apart unambiguously, the tool stops and says so; nothing is guessed.
+
+**THE COUPLING (fixed now): Part 44's, unchanged, on Part 56's elevation-11 traces.**
+- V_GF = W_LPLC2 s P + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, with Ache's components and weights and the module's 2.5 ms smoothing, on the population's own 1 ms grid (`gfWithPopulation`).
+- **s is fixed** so that the population's r/v 40 ms peak becomes Ache's C2 = 1.7 mV. One s for all four r/v.
+- The peak time is the frame of the largest smoothed V_GF.
+
+**THE READINGS, fixed now.**
+1. **Against the fly.** The margin at each r/v is the larger of 5 ms and a fifth of |t_fly|, plus e_read.
+   - "AS THE FLY" iff the coupled peak is within the margin of the fly's at every r/v.
+   - "NOT AS THE FLY" iff two or more r/v are beyond twice the margin.
+   - Otherwise "IN PART".
+2. **Against Ache's model (Part 44's reading, unchanged):** the margin is max(5 ms, |t_Ache| / 5), giving "AS ACHE'S MODEL", "NOT AS ACHE'S MODEL" or "IN PART" by the same rules.
+3. **Closer to the fly:** "CLOSER TO THE FLY THAN ACHE'S MODEL" iff the mean |t_GF - t_fly| over the four r/v is smaller than the mean |t_Ache - t_fly| (Ache's model on the same grid). Otherwise "NOT CLOSER".
+- **Reported, not read:** the peak heights; Part 45's coupled peaks against the fly; the population's own theta\* against the fly's line.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 30 %; "IN PART", about 45 %; "NOT AS THE FLY", about 25 %.
+  - Part 45's coupling peaked earlier than Ache's model at the slow looms, by 18 to 25 ms. At Ache's position the population's theta\* is nearer Ache's 42 degrees, but its lag is shorter (5.5 against 19 ms).
+- Against Ache's model: "IN PART", about 50 %.
+- Closer: "CLOSER", about 40 %.
+
+**What it would not say.**
+- The fly's spread: Figure 4B gives population means without error bars, so the margin is a stated choice, not a statistic.
+- Whether elevation 11 is Ache's elevation (Part 54); Part 56's PITCH-SENSITIVE result says theta\* moves about 2.5 degrees for 20 degrees of elevation.
+- The other three components are Ache's fits. The comparison is of peak times only, not of the potential's shape.
+
+**The code, after this commit.** `tools/ache2019Fig4b.py` writes `brain/ache2019Fig4b.json`, committed and read before the coupling. Then `tools/ship/takeLplc2Population.mjs --gf --ache [--write | --read]` writes `brain/lplc2PopulationGfAche.json` once, committed unread, then read once.
+
+## Part 58. THE POPULATION'S GIANT FIBER AT ACHE'S POSITION, AGAINST THE FLY, RESULT (2026-11-30; `brain/lplc2PopulationGfAche.json`, run once, committed unread at `34a07b487`, then read ONCE): **NOT AS THE FLY**, **IN PART** against Ache's model, **NOT CLOSER**
+
+**Before the run:**
+- **The fly's values were committed first** (`993887abf`, `brain/ache2019Fig4b.json`). `tools/ache2019Fig4b.py` took them off Figure 4B's vector drawing:
+  - the axes from their tick bars, checked against the labels' glyphs and minus bars;
+  - the four black circles over r/v 10, 20, 40 and 80 ms;
+  - the y fit's residual is 0.001 ms, so e_read is the registered 1 ms floor;
+  - the black polyline's nearest vertices agree with the circles to 1.2-2.0 ms, as expected of a filled line's outline.
+- **The fly's peak times: -2.0, -17.8, -64.1 and -163.0 ms.**
+- The readings and the command were sabotaged: 14 mutants, every one red by name. The gate's first run caught its own fixture error (logged).
+
+**THE READINGS (fixed first):**
+1. **Against the fly: NOT AS THE FLY.** Two r/v (20 and 40 ms) are beyond twice their margin.
+2. **Against Ache's model (Part 44's): IN PART.** One r/v (20 ms) is beyond twice its margin, r/v 10 ms sits exactly at twice (10.0 ms against 5.0), and r/v 40 and 80 are within.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 28.8 ms for the population-driven Giant Fiber and 12.4 ms for Ache's model.
+
+| r/v | coupled GF | Ache's model | THE FLY | coupled - fly | margin | (coupled - fly) / margin |
+|---|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.49 mV) | -2.3 ms | -2.0 ms | +9.7 | 6.0 | 1.62 |
+| 20 ms | -43.6 ms (2.16 mV) | -29.6 ms | -17.8 ms | -25.8 | 6.0 | **4.30** |
+| 40 ms | -98.2 ms (2.55 mV) | -81.2 ms | -64.1 ms | -34.1 | 13.8 | **2.46** |
+| 80 ms | -208.4 ms (2.41 mV) | -183.4 ms | -163.0 ms | -45.4 | 33.6 | 1.35 |
+
+The scale: s = 4.471e-13 mV per unit (the elevation-11 population's r/v 40 ms peak made 1.7 mV).
+
+**Against the expectation (written first):**
+- Against the fly: "AS THE FLY", about 30: NO. "IN PART", about 45: NO. "NOT AS THE FLY", about 25: YES.
+- Against Ache's model: "IN PART", about 50: YES.
+- "CLOSER", about 40: NO.
+
+**FOUND AFTER THE READ (Part 42's fit applied to each set of four peak times; not a verdict):**
+
+| | a | b (the lag after theta\*) | R^2 | theta\* |
+|---|---|---|---|---|
+| **the fly** | -2.337 | 25.9 ms | 0.9971 | **46.3 degrees** |
+| Ache's model | -2.580 | 22.6 ms | 0.9999 | 42.4 degrees |
+| the coupled GF | -2.974 | 25.9 ms | 0.9894 | 37.2 degrees |
+
+- **The fly's Giant Fiber behaves like a size encoder at about 46 degrees.** Ache's model is at 42, and the population-driven model at 37.
+- **Both models peak too early at the slow looms**, the population-driven one about twice as early (by 26 to 45 ms, against 12 to 20 for Ache's model).
+- At the fastest loom the population-driven model peaks 10 ms too late, where Ache's model is right. That is the population's weakness at r/v 10 ms (Part 43), which leaves the peak to LC4's velocity term.
+
+**What it says.**
+- **Against the fly itself, the connectome-placed LPLC2 population does worse than Ache's fitted Gaussian.** Its size threshold (41.3 degrees at Ache's position, Part 56) comes out about 37 degrees through the Giant Fiber model. The fly's is about 46.
+- **The population's lag is part of the gap.** It peaks 5.5 ms after its theta\* (Part 56), where Ache's fit carries a 19 ms delay for its size term (d2), and the coupling adds no transmission delay (Part 44's rule: P carries its own lag).
+
+**What it would not say.**
+- The fly's spread (Figure 4B gives means; the margin is a stated choice).
+- Whether elevation 11 is Ache's (Part 54). By Part 56 that moves theta\* about 2.5 degrees for 20 degrees of elevation, not 9.
+- That the population model is wrong rather than its coupling. Ache's other three components and their weights were fitted with Ache's own V_LPLC2 in place.
+
+**What it leaves.** The backlog entry `fly-lplc2-population-gf-ache` is DONE. **Candidates, none registered:**
+- a transmission delay between LPLC2 and the Giant Fiber, which the coupling does not have (Ache's d2 is 19 ms; the population's own lag is 5.5);
+- the population's size threshold under the fly's effective one: what in the cell (Part 41) sets 38 to 41 degrees;
+- refitting Ache's other weights with the population in place of their Gaussian. That is a fit, and would need its own held-out test.
+
+## Part 59. A TRANSMISSION DELAY BETWEEN THE POPULATION AND THE GIANT FIBER, REGISTERED (2026-11-30; before its code and before it is computed)
+
+Keith, 2026-11-30: "Let's do the next 3 options" (Part 58's candidates). This is the first: Part 57's coupling with the population's term delayed.
+
+**THIS ROUND WAS MOTIVATED BY PART 58'S MISS** (the population-driven Giant Fiber peaked 26 to 45 ms too early at the slow looms). Said plainly, so the delay must not be chosen to close that gap.
+- **The delay is not fitted. It is Ache's measured latency:** d1 = 19 ms, "measured from the latency from the time of disk appearance to the transient GF response in LPLC2 x Kir GF recordings" (STAR Methods, GF Model). Ache's model gives its size term the same delay ("set to 19 ms to match d1").
+- The population's layer 1 and cell model motion detection, but not phototransduction or the synapses on the way to the Giant Fiber. Part 44 added no delay, on the argument that P carries its own lag. That lag (5.5 ms after theta\*, Part 56) is the computation's, not the transport's.
+
+**SEEN BEFORE THIS WAS WRITTEN:** everything of Parts 56-58. **Not seen:** the delayed coupling's peaks.
+
+**THE ONE CHANGE (fixed now).**
+- V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2.
+  - P is Part 56's elevation-11 population trace, delayed by 19 frames of 1 ms. The first 19 frames take the trace's first value: the first hold, before any motion.
+  - s is as in Part 57: the population's r/v 40 ms peak made Ache's C2. Delaying does not change the peak's height, so s is Part 57's.
+- **Everything else is Part 57's:** Ache's other components, weights and smoothing; the 1 ms grid; the peak.
+
+**THE READINGS (fixed now): Part 57's three, unchanged.**
+- Against the fly (max(5 ms, |t_fly| / 5) + e_read, with Part 58's committed fly values).
+- Against Ache's model (Part 44's).
+- Closer to the fly than Ache's model.
+- **Reported, not read:** each peak's move from Part 58's; the fitted theta\* and lag of the four delayed peak times (Part 58's after-the-read method) against the fly's 46.3 degrees.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 25 %; "IN PART", about 50 %; "NOT AS THE FLY", about 25 %.
+- Closer: "CLOSER", about 45 %.
+- Where the population's term sets the peak (the slow looms), 19 ms moves it up to 19 ms later. Part 58's gaps were 26 to 45 ms, so r/v 40 should stay outside its margin. At r/v 10 ms LC4's term sets the peak, and the delay could move it either way.
+
+**What it would not say.** Part 58's list. Also: whether 19 ms is the LPLC2 path's latency. It is the LC4 path's latency, measured with LPLC2 silenced, which Ache assumed for both.
+
+**The code, after this commit.** `gfWithPopulation` takes an optional delay (default 0, Part 44 unchanged). `--gf --ache --delay` writes `brain/lplc2PopulationGfAcheDelay.json` once, committed unread, then read once.
+
+## Part 60. THE TRANSMISSION DELAY, RESULT (2026-11-30; `brain/lplc2PopulationGfAcheDelay.json`, run once, committed unread at `2bd686999`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**
+
+**Before the run:** the delay and the command's `--delay` were sabotaged: 9 mutants, every one red by name. D3 (floor for round) went 0 red first: 19 ms floors and rounds alike. A row with 7.6 ms was added.
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** Three r/v are outside their margin, none beyond twice it.
+2. **Against Ache's model: IN PART.** r/v 20, 40 and 80 are within. r/v 10 sits at exactly twice its margin (10.0 ms against 5.0), so it is outside, but not beyond twice.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 15.3 ms for the delayed coupling and 12.4 ms for Ache's model.
+
+| r/v | delayed coupling | moved from Part 58 | Ache's model | THE FLY | delayed - fly / margin |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.99 mV) | 0.0 | -2.3 | -2.0 | +9.7 / 6.0 = 1.62 |
+| 20 ms | -26.6 ms (2.43 mV) | +17.0 | -29.6 | -17.8 | -8.8 / 6.0 = 1.47 |
+| 40 ms | -80.2 ms (2.66 mV) | +18.0 | -81.2 | -64.1 | -16.1 / 13.8 = 1.17 |
+| 80 ms | -189.4 ms (2.46 mV) | +19.0 | -183.4 | -163.0 | -26.4 / 33.6 = 0.79 |
+
+- **Reported, as registered:** the four delayed peak times fit a = -2.781, b = 32.2 ms, R^2 0.9990, **theta\* 39.6 degrees** (the fly: 46.3; Part 58's undelayed coupling: 37.2).
+
+**Against the expectation (written first):** "AS THE FLY", about 25: NO. "IN PART", about 50: YES. "NOT AS THE FLY", about 25: NO. "CLOSER", about 45: NO.
+
+**What it says.**
+- **With Ache's own measured 19 ms latency, the connectome-placed population reproduces Ache's fitted model at the slow looms:** within 1 to 6 ms at r/v 20, 40 and 80, where Part 58 was 14 to 25 ms early.
+  - **The delay moved those peaks nearly its whole 19 ms** (17, 18, 19 ms): the population's term sets them.
+- **The fastest loom did not move at all** (+7.7 ms either way): LC4's velocity term sets that peak, after contact. That one r/v keeps the coupled model from being closer to the fly than Ache's: it is 9.7 ms late where Ache's is 0.3 early.
+- **Both models remain too early against the fly at the slow looms** (the fly's effective size threshold about 46 degrees; the delayed coupling 40, Ache's 42).
+
+**What it would not say.** Part 58's list. Also: that 19 ms is the LPLC2 path's latency (it is the LC4 path's, measured, and assumed for both by Ache). The delay was chosen as a measured number, but the round was motivated by Part 58's miss.
+
+**What it leaves.**
+- Part 58's first candidate is DONE.
+- The next registered rounds are Part 58's other two (Keith, 2026-11-30): the weights refitted with a held-out test, and what in the cell sets its size threshold.
+
+## Part 61. THE WEIGHTS REFITTED, WITH A HELD-OUT TEST, REGISTERED (2026-11-30; before its code and before any fit)
+
+Keith, 2026-11-30: "Let's do the next 3 options" (the second: Part 58's third candidate). Ache fitted the Giant Fiber model's two excitatory weights with their own Gaussian V_LPLC2 in place. With the population in place, those weights need not be right. This round refits them, and judges the result ONLY on peak times the fit did not see.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 56-60 (the population's traces at elevation 11, the fly's four peak times, the delayed and undelayed couplings' peaks, Ache's model's peaks).
+- **Chosen after seeing Part 60, said plainly:** the refit is done on Part 59's DELAYED coupling. The delay is Ache's measured latency, and Ache's own model delays every term.
+- **Not seen:** any refitted weight or held-out prediction.
+
+**THE MODELS AND WHAT IS FITTED (fixed now).**
+- **The population model:** V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, Part 59's coupling (s, the delay, Ache's components, smoothing and 1 ms grid).
+- **Ache's model, refitted the same way:** V_GF = W_LPLC2 V_LPLC2(Ache's Gaussian) + W_LC4 V_LC4 + W_i1 V_i1 + W_i2 V_i2, on the same frames, with the same smoothing.
+- **Fitted:** W_LPLC2 and W_LC4 only (the two Ache fitted). W_i1 = 2.27 and W_i2 = 1 stay Ache's.
+- **The grid:** each weight from 0 to 4 in steps of 0.05 (81 x 81 pairs; Ache's 1.45 and 1.62 lie on it).
+- **The fit's objective:** the sum of squared differences between the model's peak times (Part 44's peak) and the fly's (`brain/ache2019Fig4b.json`) over the r/v fitted.
+- **Ties:** the pair nearest Ache's (1.45, 1.62) in the weight plane; then the smaller W_LPLC2; then the smaller W_LC4.
+
+**THE HELD-OUT TEST (fixed now): leave one out.**
+- For each r/v h of 10, 20, 40 and 80 ms, the weights are fitted on the other three. The held-out error is the model's peak time at h with those weights, minus the fly's.
+- Both models go through the same four folds.
+
+**THE READINGS (fixed now), on the HELD-OUT errors only.**
+1. **The population model against the fly**, Part 57's margin (max(5 ms, |t_fly| / 5) + e_read):
+   - "PREDICTS THE FLY" iff every held-out error is within its margin;
+   - "DOES NOT PREDICT THE FLY" iff two or more are beyond twice it;
+   - otherwise "IN PART".
+2. **Against Ache's refitted model:** "CLOSER HELD OUT" iff the population model's mean held-out |error| is smaller than Ache's refitted model's; otherwise "NOT CLOSER HELD OUT".
+- **Reported, not read:** each fold's weights for both models; the fit on all four r/v (weights and in-sample errors); Ache's refitted model against the fly by the same margin.
+
+**EXPECTATIONS.**
+- "PREDICTS THE FLY", about 25 %; "IN PART", about 50 %; "DOES NOT", about 25 %.
+- "CLOSER HELD OUT", about 40 %.
+- Two weights fitted to three points will fit them closely. Whether that carries to the fourth is the question. The fastest loom, set by LC4's term, is the hardest to predict from the other three.
+
+**What it would not say.**
+- With four r/v, a leave-one-out test is small. Three points fit by two weights leave one degree of freedom, so a good held-out error at one r/v is weak evidence.
+- The fly's spread is not in Figure 4B.
+- Weights are fitted to peak TIMES only, not to the potential's shape (Ache fitted traces).
+- The grid's 0.05 step limits how finely a weight can move a peak.
+
+**The code, after this commit.** `brain/lplc2Population.mjs` gains the parts of the coupling (each component smoothed alone, so a weighted sum is one pass) and the leave-one-out fit. `--gf --ache --refit` writes `brain/lplc2PopulationGfAcheRefit.json` once, committed unread, then read once.
+
+## Part 62. THE WEIGHTS REFITTED, WITH A HELD-OUT TEST, RESULT (2026-11-30; `brain/lplc2PopulationGfAcheRefit.json`, run once, committed unread at `d454b6eaf`, then read ONCE): **DOES NOT PREDICT THE FLY**, **NOT CLOSER HELD OUT**
+
+**Before the run:**
+- The fit, its parts and the command were sabotaged: 15 mutants, every one red by name. R5 (the last largest frame for the first) went 0 red first; a flat-topped row was added.
+- A decorative clause (`|| true`) was found in a gate row while writing it, and replaced.
+- **A correction to Part 61, found while writing its gate, before any run:** Part 61 says Ache's 1.45 and 1.62 lie on the 0.05 grid. 1.62 does not (32.4 steps). The grid stands as registered, and ties still go toward (1.45, 1.62) by distance.
+
+**THE READINGS (fixed first), on the held-out errors:**
+1. **The population model against the fly: DOES NOT PREDICT THE FLY.** Three held-out errors are beyond twice their margin.
+2. **Against Ache's refitted model: NOT CLOSER HELD OUT.** The mean held-out |error| is 194.8 ms for the population model and 20.8 ms for Ache's.
+
+| held out | population model: fold weights (W_LPLC2, W_LC4) | its prediction / error | Ache's model: fold weights | its prediction / error | THE FLY | margin |
+|---|---|---|---|---|---|---|
+| r/v 10 ms | 0.00, 1.80 | +7.7 / +9.7 | 0.25, 2.95 | +7.7 / +9.7 | -2.0 | 6.0 |
+| r/v 20 ms | 0.00, 1.80 | -2.6 / +15.2 | 0.25, 2.95 | -2.6 / +15.2 | -17.8 | 6.0 |
+| r/v 40 ms | 0.00, 3.30 | -22.2 / +41.9 | 0.00, 3.30 | -22.2 / +41.9 | -64.1 | 13.8 |
+| r/v 80 ms | 0.00, 0.50 | **-875.4 / -712.4** | 0.35, 1.35 | -179.4 / -16.4 | -163.0 | 33.6 |
+
+- **Fitted on all four:**
+  - the population model W_LPLC2 **0.00**, W_LC4 1.80 (peaks +7.7, -2.6, -60.2, -172.4 ms);
+  - Ache's model W_LPLC2 **0.25**, W_LC4 2.95 (peaks +7.7, -2.6, -62.2, -172.4 ms).
+- **Reported:** by the same margin, Ache's refitted model also DOES NOT PREDICT THE FLY (r/v 20 and 40 beyond twice).
+
+**Against the expectation (written first):**
+- "PREDICTS THE FLY", about 25: NO. "IN PART", about 50: NO. "DOES NOT PREDICT", about 25: YES.
+- "CLOSER HELD OUT", about 40: NO.
+
+**What it says.**
+- **Fitted to peak times alone, both models give up their size term.** The population model's W_LPLC2 goes to 0 in every fold and in the fit on all four. Ache's own goes to 0 to 0.35, from their 1.45.
+  - The fly's peak times, later than both models' (Part 58: the fly's effective threshold about 46 degrees), are met more cheaply by LC4's velocity term than by any size term.
+  - **With W_LPLC2 at 0, the two models are the same model.** Their folds agree wherever both reached 0 (r/v 40), and where Ache's kept 0.25 (r/v 10 and 20) the peak did not move.
+- **Leave one out shows the fit is ill-posed.** Holding out r/v 80 ms, the population model's fit on the other three takes W_LC4 = 0.5. Its potential then peaks at -875 ms, on the small positive plateau of the inhibitory sigmoid V_i1 before the loom speeds up: a 712 ms miss.
+  - Ache's model keeps a little size term in that fold (0.35) and misses by 16 ms. That one fold decides the comparison.
+- **The refit does not rescue the population.** Part 60's unfitted delayed coupling (mean |error| 15.3 ms, IN PART) is closer to the fly than any of its refits held out.
+
+**What it would not say.**
+- Part 61's list: four r/v, so leave-one-out is small; no spread; a 0.05 grid.
+- **Above all, peak times only.** Ache fitted the membrane potential's time course. Peak times are too few, and too insensitive to the size term, to identify two weights. This round shows that. It does not show that the weights Ache fitted to traces are wrong.
+
+**What it leaves.**
+- Part 58's second candidate is DONE, and its answer is that the question was posed on too little data.
+- **A candidate, not registered:** Figure 4C's traces (the fly's mean control potential and Ache's model, by r/v) are drawn as vector paths in the same PDF. A refit of the two weights to those traces, with a held-out r/v, is what Ache did, and could be done for the population.
+
+## Part 63. WHAT IN THE CELL SETS ITS SIZE THRESHOLD: THE KNOBS CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-11-30; a reported check with one reading, not a model round)
+
+Keith, 2026-11-30: "Let's do the next 3 options" (the third: Part 58's second candidate). The calibrated population encodes size at theta\* 38.5 degrees centred (Part 51) and 41.3 at Ache's position (Part 56). The fly's Giant Fiber behaves as if at about 46 (Part 58, after the read). This check asks which of the model's parameters move theta\*, and how far.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- every committed population run (Parts 43, 51, 53, 56);
+- the timing of layer 1 (about 2 ms a frame on the 240 frame) and of one cell (0.3 ms a frame), both on blank frames: no loom.
+- **Not seen:** theta\* under any knob.
+
+**THE PROBE (fixed now): Part 50's population, unchanged but for one knob.** The right LPLC2 cells at their calibrated angles, the loom centred on the population, counted within 75 degrees; Part 42's four looms; Part 42's fit and theta\*.
+- **The baseline is re-run first, and must reproduce Part 51's committed peaks** (the four peak frames and heights exactly). If it does not, the check stops and says so.
+
+**THE KNOBS (fixed now): seven, each at 0.75 and 1.25 times its value, one at a time.**
+
+| knob | where | value |
+|---|---|---|
+| subunit offset | the cell's four sub-fields' distance from its centre (`SUBUNITS.offset`) | 10 degrees |
+| subunit radius | their radius (`SUBUNITS.radius`) | 15 degrees |
+| inhibitory field | the radius of the LPi territories (`LPI.field`) | 30 degrees |
+| inward weight | Part 19's inward (LPi) term | 1 |
+| tangential weight | Part 24's tangential term on the centre pairing | 1 |
+| low-pass time constant | layer 1's correlator delay (`tauLP`) | 0.05 s |
+| high-pass time constant | layer 1's input high-pass (`tauHP`) | 0.25 s |
+
+15 population runs in all: the baseline plus 14.
+
+**REPORTED, per knob:**
+- theta\* at 0.75 and 1.25 (with each fit's a, b and R^2, and Part 42's reading);
+- **the elasticity** e = ln(theta\*(1.25) / theta\*(0.75)) / ln(1.25 / 0.75);
+- whether either setting brings theta\* within 5 degrees of the fly's 46.3 (41.3 to 51.3).
+
+**THE ONE READING (fixed now):**
+- "THE SIZE IS SET BY <knob>" iff the knob with the largest |e| has |e| >= 0.5 AND at least twice the next largest |e|.
+- Otherwise "NO SINGLE KNOB SETS IT".
+- A setting whose fit has no theta\* (a >= 0) makes that knob's e undefined. It is reported, and the knob is left out of the ranking.
+
+**EXPECTATION:** "THE SIZE IS SET BY" one knob, about 35 % (the subunit geometry the likeliest); "NO SINGLE KNOB", about 65 %. Part 51 found the size coding set by the cell and the loom together.
+
+**What it would not say.**
+- Interactions: one knob at a time.
+- Larger changes than 25 %.
+- Whether any setting is the fly's: a knob that reaches 46 degrees is a candidate for a model round, registered first, not a fit.
+- The other knobs of layer 1 (the correlator's baseline, its spatial sampling) and of the cell (the cos^2 tuning's width) are not varied.
+
+**The code, after this commit.** `brain/lplc2Population.mjs` gains `cellOptionsWith(knobs)`, the cell's options from knob values (at none, Part 41's exactly), and `runLoom` takes a cell and layer 1 parameters. `tools/ship/takeLplc2Population.mjs --calibrated --knobs [--write | --read]` writes `brain/lplc2PopulationKnobs.json` once, committed unread, then read once.
+
+## Part 64. THE KNOBS CHECK, RESULT (2026-11-30; `brain/lplc2PopulationKnobs.json`, run once, committed unread at `4ed38ac2e`, then read ONCE; a reported check): **NO SINGLE KNOB SETS IT** -- the cell's GEOMETRY does
+
+**Before the run:**
+- The knobs' code and command were sabotaged: 15 mutants, 14 red by name. N10 was declared equivalent (a null elasticity ranks last either way).
+- The gate's first run caught its own error (a moved sub-field's pixel count; logged).
+- **At the run, the baseline reproduced Part 51's committed peaks exactly** (frames and heights), so the check went on.
+
+**THE READING (fixed first): NO SINGLE KNOB SETS IT.** The largest |e| (radius, 0.743) is not twice the next (the inhibitory field, 0.697).
+
+| knob (value) | theta\* at x0.75 | theta\* at x1.25 | elasticity | within 5 of the fly's 46.3 |
+|---|---|---|---|---|
+| **subunit radius (15 degrees)** | 31.4 (R^2 0.9997) | **45.9** (R^2 0.9975) | **+0.743** | at x1.25 |
+| **inhibitory field (30 degrees)** | **55.6** (R^2 0.9722) | 38.9 (R^2 0.9999) | **-0.697** | |
+| **subunit offset (10 degrees)** | 36.6 (R^2 0.9999) | 42.3 (R^2 0.9994) | **+0.286** | at x1.25 |
+| inward weight (1) | 38.5 | 38.5 | 0.000 | |
+| tangential weight (1) | 38.4 | 38.8 | +0.024 | |
+| low-pass tauLP (0.05 s) | 38.9 | 38.4 | -0.028 | |
+| high-pass tauHP (0.25 s) | 38.7 | 38.5 | -0.012 | |
+
+- The baseline theta\* is 38.5 degrees with 87 cells counted. Every one of the 14 settings reads A SIZE ENCODER.
+
+**Against the expectation (written first):** "THE SIZE IS SET BY" one knob, about 35: NO. "NO SINGLE KNOB", about 65: YES. The expectation named the subunit geometry as the likeliest, and it is the top knob, but not alone.
+
+**What it says.**
+- **The population's size threshold is set by the cell's SPATIAL GEOMETRY, and by nothing else varied here.** The subunits' radius and offset push theta\* up; the inhibitory territory's field pulls it down, strongly when it shrinks (to 55.6 degrees at 22.5) and hardly when it grows. The weights of the two inhibitory terms and layer 1's time constants move theta\* by under 0.5 degrees at +-25 %.
+  - **A threshold set by angles, not by time constants, is what a size encoder should be.**
+- **Reported, not read:** a subunit radius 1.25 times larger (18.75 degrees) gives theta\* 45.9 degrees, 0.4 from the fly's effective 46.3 (Part 58). No reading was registered on this, and one knob at a time says nothing of interactions.
+- **WHY IT MATTERS NOW: that geometry rests on the 5 degrees a column this note has just replaced.** Part 5 set the subunits at offset 10 and radius 15 degrees as "two lattice units at the 5 degrees a column the code already assumes, the middle of Part 1's measured 1.6 to 2.4". Part 49 found the eye's spacing at the population 3.0 degrees a diagonal step along elevation and 8.1 along azimuth. So the cell's own geometry in degrees was never measured, and it is the knob that sets the size.
+
+**What it would not say.** Interactions; changes beyond 25 %; the cos^2 tuning's width and layer 1's spatial sampling (not varied); whether any setting is the fly's.
+
+**What it leaves.**
+- Part 58's last candidate is DONE.
+- **The next round, registered first (`fly-lplc2-geometry-calibrated`):** the LPLC2 cells' sub-field offsets and radii, measured per cell from the connectome (Part 1's lobula-plate layer sub-fields) and turned into degrees through Part 48's calibrated map. That gives the cell's geometry with nothing fitted. Then theta\* is re-measured, against the fly's effective 46 degrees.
+
+## Part 65. THE CELL'S GEOMETRY FROM THE CONNECTOME, IN CALIBRATED DEGREES, REGISTERED (2026-11-30; backlog `fly-lplc2-geometry-calibrated`; before its data are fetched, before its code, and before any run)
+
+Keith, 2026-11-30: "Yes" to `fly-lplc2-geometry-calibrated`. Part 64 found the population's size threshold set by the cell's spatial geometry. Part 5 set that geometry (four sub-fields, offset 10, radius 15 degrees) as "two lattice units at the 5 degrees a column the code already assumes", which Part 49 has since replaced. This round measures the geometry per cell from the connectome, in the eye's degrees, with nothing fitted, and re-measures theta\*.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 64; in particular Part 1's mean layer sub-field offsets and RMS radii for 31 right cells, IN LATTICE UNITS (offsets 1.6 to 2.4, RMS 2.2 to 3.1);
+- Part 64's elasticities, and that a radius of 18.75 degrees gave theta\* 45.9;
+- the fly's effective 46.3 degrees, which was itself found after a read (Part 58).
+- **Not seen:** any sub-field in degrees, and any run with a measured geometry.
+
+**THE DATA (fixed now).**
+- **Every right LPLC2 cell of the retinotopy file (91):** each POSTsynaptic site in the right lobula plate that carries both a layer ROI (`LOP_R_layer_1` to `_4`) and a column ROI (`LOP_R_col_x_y`). This is Part 1's per-synapse method (`tools/maleCnsRetinotopy.py`'s layer_offsets), for all 91 cells instead of 31.
+- **Counted per (layer, column)** by a new read-only tool, written to `vendor/male-cns/`. The orrery records it, as before.
+
+**INTO DEGREES (fixed now).**
+- Each column (x, y) is taken through Part 48's RIGHT fit (indices as given, R0S + (-20, -20)) and Zhao's map, read from outside the repository. Inside the map that is the interpolated direction; outside, the nearest column's (counted and reported).
+- **Per cell:**
+  - its centre is the normalised count-weighted mean direction of all its counted sites;
+  - per layer with at least 30 sites (Part 1's threshold), the sub-field's centre is the same mean over that layer's sites;
+  - **its offset** is the angle from the cell's centre to the sub-field's centre;
+  - **its RMS radius** is the count-weighted root mean square of the sites' angles from the sub-field's centre.
+
+**INTO THE MODEL (fixed now).** Part 41's cell has four identical round sub-fields, so the measurement is reduced to two numbers.
+- **offset** = the median of every (cell, layer) offset;
+- **radius** = sqrt(2) x the median of every (cell, layer) RMS radius. A uniform disc of radius R has an RMS radius of R / sqrt(2) about its centre, so this is the disc with the measured spread.
+- If offset + radius exceeds the cell's 90 x 90 window (44.5 degrees), the sub-fields are cut by it, as `masks` always cuts; reported.
+- **Everything else is Part 50's:** the right population at its calibrated angles, the loom centred, Part 41's cell otherwise unchanged (the inhibitory field stays 30 degrees: no measurement of the LPi territories is made here), Part 42's looms, fit and theta\*.
+- **A second, reported variant:** radius = 1 x the median RMS. Part 5's 15 degrees was close to Part 1's RMS at 5 degrees a column, so this is that implicit rule. No reading is made on it.
+
+**THE READINGS (fixed now), on the sqrt(2) variant.**
+- **Part 42's:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **Against the fly:** "THE GEOMETRY GIVES THE FLY'S SIZE" iff theta\* is within 5 degrees of the fly's effective 46.3 (41.3 to 51.3 inclusive); otherwise "IT DOES NOT".
+- **Reported, not read:**
+  - the measured geometry (the medians; the per-layer medians; the anisotropy, as the sub-field offsets' components along the local azimuth and elevation);
+  - the sites outside the map;
+  - each variant's theta\*, delay and heights against Part 51's 38.5.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 85 %.
+- "THE GEOMETRY GIVES THE FLY'S SIZE", about 45 %.
+- Part 1's RMS (2.2 to 3.1 columns) at the median 4.8 degrees a column (Part 49) is about 11 to 15 degrees, so sqrt(2) x RMS is about 15 to 21 degrees. By Part 64's elasticities that is theta\* about 38 to 47. But the map is anisotropic, and a sub-field's spread in degrees need not follow the median column.
+
+**What it would not say.**
+- **The cell's sub-fields are round and identical in the model:** the measured anisotropy is reported, not modelled.
+- The inhibitory territory (a strong knob, Part 64) is not measured.
+- Dendritic sites are inputs, not receptive fields.
+- The sqrt(2) rule assumes a uniform disc.
+- One side; the loom centred.
+- The fly's 46.3 was found after a read; its margin (5 degrees) is a stated choice.
+
+**The code, after this commit.**
+- `tools/maleCnsLplc2Subfields.py`: the data, to `vendor/male-cns/lplc2-lop-subfields.json`; then the orrery.
+- `brain/lplc2Population.mjs`: the measurement in degrees, from the map handed in.
+- `tools/ship/takeLplc2Population.mjs --calibrated --geometry --eyemap <json> --write`: the measurement and both variants' runs, to `brain/lplc2PopulationGeometryRun.json`, once, committed unread; then `--read` once.
+
+## Part 66. THE CELL'S GEOMETRY FROM THE CONNECTOME, RESULT (2026-11-30; `brain/lplc2PopulationGeometryRun.json`, run once, committed unread at `952e17554`, then read ONCE): **A SIZE ENCODER**, and **IT DOES NOT** give the fly's size
+
+**Before the run:**
+- The data were fetched and committed first (`493986f3`): 90,278 sites, every one with one layer and one column. The orrery recorded them.
+- The code and command were sabotaged: 15 mutants, every one red by name. Four went 0 red first and got rows.
+- **At the run:** the right fit, recomputed from Zhao's map, was Part 48's (R0S + (-20, -20)).
+
+**THE MEASURED GEOMETRY (91 cells, 361 sub-fields with at least 30 sites):**
+
+| | offset from the cell's centre | RMS radius | the offset along azimuth / elevation |
+|---|---|---|---|
+| **all (the medians)** | **8.3 degrees** | **10.7 degrees** | |
+| layer 1 (89 cells) | 12.3 | 9.8 | +11.8 / -0.8 |
+| layer 2 (91 cells) | 8.5 | 11.2 | -7.9 / -0.3 |
+| layer 3 (91 cells) | 6.7 | 10.1 | +0.1 / +6.3 |
+| layer 4 (90 cells) | 6.3 | 11.9 | -0.1 / -5.3 |
+
+- **The model's numbers:** offset 8.3, radius sqrt(2) x 10.7 = **15.1 degrees**; the RMS-rule variant 10.7. Part 5 assumed 10 and 15. The window did not cut either variant.
+- **Sites outside the map:** 6,327 of 90,278 (7.0 %), given their nearest column's direction.
+
+**THE READINGS (fixed first), on the sqrt(2) variant:**
+- **Part 42's: A SIZE ENCODER.** R^2 1.0000, a = -3.006, **theta\* = 36.8 degrees**, the lag 10.1 ms.
+- **Against the fly: IT DOES NOT.** 36.8 is outside 41.3 to 51.3.
+- **The peaks:** -20.3, -49.6, -110.2 and -230.4 ms at r/v 10, 20, 40 and 80 ms.
+- **The RMS-rule variant, reported:** theta\* 27.5 degrees (R^2 0.9995, a = -4.092, b 12.6 ms).
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 85: YES. "THE GEOMETRY GIVES THE FLY'S SIZE", about 45: NO.
+
+**What it says.**
+- **The cell's geometry, measured from the connectome in the eye's degrees, is the geometry Part 5 assumed, within 2 degrees** (8.3 and 15.1 against 10 and 15).
+  - Part 5's 5 degrees a column was close to the calibrated median (4.8, Part 49), and the sub-fields' spread happens to match its disc.
+  - **So the population's size threshold (36.8 here, 38.5 with Part 5's numbers) stands, and the gap to the fly's 46 is NOT a mis-scaled cell.**
+- **The sub-fields lie on the eye's axes**, layers 1 and 2 along azimuth and 3 and 4 along elevation, confirming Part 49's turn from the cells' own synapses.
+  - **They are anisotropic:** the azimuth pair sits 10.4 degrees out on average, the elevation pair 6.5. The model's four identical round sub-fields cannot carry that.
+- **Reported:** a uniform-disc reading of the spread (sqrt 2) is what keeps theta\* near Part 51's. Taking the RMS itself as the radius (Part 5's implicit rule) would give 27.5.
+
+**What it would not say.**
+- The anisotropy (not modelled).
+- **The inhibitory territory:** Part 64's second-strongest knob, a 30 degree field never measured.
+- That dendritic sites are the receptive field.
+- One side; the loom centred.
+- The fly's 46.3 was found after a read; the 5 degree band is a stated choice.
+
+**What it leaves.**
+- The backlog entry `fly-lplc2-geometry-calibrated` is DONE.
+- **Candidates, not registered:**
+  - the inhibitory territory measured: the LPi cells presynaptic to each LPLC2, their arbors in calibrated degrees. Part 64 found theta\* rising sharply as the field shrinks (55.6 at 22.5 degrees);
+  - the measured anisotropy put into the cell: arms 10.4 degrees out along azimuth and 6.5 along elevation.
+
+## Part 67. THE INHIBITORY TERRITORY FROM THE CONNECTOME, IN CALIBRATED DEGREES, REGISTERED (2026-11-30; before its data are fetched, before its code, and before any run)
+
+Keith, 2026-11-30: "yes" to measuring the inhibitory territory (Part 66's first candidate). Part 19 gave each sub-field an inhibition by inward motion over its half of a 30 degree disc around the cell, "carried ... by the wide-field LPi" (Klapoetke's LPi4-3, "an inhibitory surround ... in a radially opposing manner"). The 30 was a choice. Part 64 found it the second-strongest knob (theta\* 55.6 at 22.5 degrees, 38.9 at 37.5). This round measures it.
+
+**SEEN BEFORE THIS WAS WRITTEN (counts only, from one Neuprint query):** the LPi types presynaptic to the 91 right LPLC2 cells, with cells, LPLC2 reached and synapses:
+- LPi43: 33 cells, 91 LPLC2, 3,462 synapses;
+- LPi2d: 26, 88, 1,149;
+- LPi2c: 27, 91, 1,030;
+- **LPi21: 1 cell, 91, 891;**
+- LPi34: 58, 90, 872;
+- LPi2b: 1, 82, 375;
+- **LPi12: 2 cells, 80, 370;**
+- LPi3412: 49, 83, 354;
+- LPi3b: 20, 46, 157;
+- LPi4b: 1, 70, 151;
+- LPi3a: 39, 64, 142;
+- LPi2e: 30, 47, 90;
+- LPi4a: 7, 8, 12;
+- LPi3c: 4, 5, 5;
+- LPi14: 1, 1, 1.
+- **Not seen:** where any LPi's sites are; any field; any run.
+
+**THE INHIBITORS (fixed now).**
+- **The radially opposing LPi** are the types whose two layer digits are an opposite pair of LPLC2's sub-fields (1 and 2, or 3 and 4, Part 1): **LPi12, LPi21, LPi34 and LPi43.** Part 19's term stands for them. Layer-pure types (LPi2b to 2e, 3a to 3c, 4a, 4b) and cross-axis types (LPi3412, LPi14) are not.
+- **A second, reported set:** every LPi type above.
+
+**THE DATA (fixed now).**
+- For each right LPLC2 cell, its presynaptic LPi cells and the synapse count of each (`ConnectsTo` weight).
+- For each such LPi cell, every POSTsynaptic site in the right lobula plate, counted by column (and layer): Part 65's rule.
+- One read-only tool writes both to `vendor/male-cns/`, and the orrery records it.
+
+**INTO DEGREES AND INTO THE MODEL (fixed now).**
+- Each column goes through Part 48's right fit and Zhao's map, as in Part 65 (outside the map: the nearest column, counted).
+- **Per LPLC2 cell c:**
+  - its centre is Part 65's: the mean direction of its own lobula-plate sites;
+  - its inhibitors' sites form one weighted distribution: each LPi j contributes its sites, each weighted by w_cj / N_j (w_cj its synapses onto c, N_j its own site total). A strong partner weighs more; a large cell does not weigh more for being large.
+  - **Its field** is sqrt(2) x the RMS angle of that distribution from c's centre. That is the uniform disc with the measured spread, Part 65's rule, since Part 19's territory is a disc about the cell's centre.
+  - A cell with no radially opposing partner is left out and counted.
+- **The model's field** = the median over cells.
+  - If it exceeds 44.5 degrees, the 90 x 90 window cuts the territories (as `lpiTerritories` always cuts). Reported.
+- **The run:** Part 50's population, the loom centred, Part 41's cell with **Part 66's measured geometry** (its committed offset and sqrt(2) radius) and **the measured field**. Part 42's looms, fit and theta\*.
+- **A second, reported variant:** the field from every LPi type.
+
+**THE READINGS (fixed now), on the radially opposing field.**
+- **Part 42's:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **Against the fly:** "THE TERRITORY GIVES THE FLY'S SIZE" iff theta\* is within 5 degrees of the fly's effective 46.3; otherwise "IT DOES NOT".
+- **Reported:**
+  - the field's distribution over cells, and each type's share of the weight;
+  - the sites outside the map;
+  - the all-LPi variant's field and theta\*;
+  - theta\* against Part 66's 36.8 (the same cell with the 30 degree field).
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 85 %.
+- "THE TERRITORY GIVES THE FLY'S SIZE", about 25 %.
+- Two of the four opposing types are one or two cells reaching nearly every LPLC2 (LPi21, LPi12). Wide cells spread their sites over much of the lobula plate, so the measured field is likely larger than 30. Part 64 found theta\* hardly moving as the field grows (38.9 at 37.5).
+- A field under 30, which would raise theta\*, needs the local LPi43 and LPi34 to dominate.
+
+**What it would not say.**
+- That an LPi's input sites are its receptive field, or that a wide cell integrates its whole arbor (compactness is not known).
+- That Part 19's half-disc is the territory's shape.
+- That the field is one number: it is a median over cells.
+- The fly's 46.3 was found after a read, and the 5 degree band is a stated choice.
+- One side; the loom centred; the sub-fields' anisotropy (Part 66) not modelled.
+
+**The code, after this commit.**
+- `tools/maleCnsLplc2LpiInputs.py`: the data, then the orrery.
+- `brain/lplc2Population.mjs`: the field measurement.
+- `tools/ship/takeLplc2Population.mjs --calibrated --territory --eyemap <json> --write`: the measurement and both variants' runs, to `brain/lplc2PopulationTerritoryRun.json`, once, committed unread; then `--read` once.
+
+## Part 68. THE INHIBITORY TERRITORY FROM THE CONNECTOME, RESULT (2026-11-30; `brain/lplc2PopulationTerritoryRun.json`, run once, committed unread at `d1ba1d617`, then read ONCE): **A SIZE ENCODER**, and **IT DOES NOT** give the fly's size
+
+**Before the run:**
+- The data were fetched and committed first (`c3822bc3`): 2,284 LPLC2-LPi pairs, 299 LPi cells, 689,944 sites, every one placed. The orrery recorded them.
+- The code and command were sabotaged: 15 mutants, every one red by name. T7 went 0 red first and got a case.
+- **At the run:** the right fit, recomputed from Zhao's map, was Part 48's.
+
+**THE MEASURED TERRITORY:**
+
+| set | field (median over 91 cells) | 10th to 90th percentile | the weight by type |
+|---|---|---|---|
+| **radially opposing** | **46.9 degrees** | 37.1 to 71.5 | LPi43 61.9 %, LPi21 15.9 %, LPi34 15.6 %, LPi12 6.6 % |
+| every LPi (reported) | 51.8 degrees | 43.6 to 68.6 | LPi43 38.2 %, LPi2d 12.7 %, LPi2c 11.4 %, LPi21 9.8 %, LPi34 9.6 %, the rest under 5 % each |
+
+- **Both are larger than the cell's window** (44.5 degrees), so its 90 x 90 frame cuts the territories (flagged).
+- **No cell was left out:** every right LPLC2 has an opposing partner.
+- **Outside the map:** 1,403,578 of 13,178,659 opposing site-uses (10.7 %; a site counted once per LPLC2 that uses its LPi) took their nearest column's direction.
+
+**THE READINGS (fixed first), on the radially opposing field:**
+- **Part 42's: A SIZE ENCODER.** R^2 0.9999, a = -2.996, **theta\* = 36.9 degrees**, the lag 9.5 ms.
+- **Against the fly: IT DOES NOT.** 36.9 is outside 41.3 to 51.3.
+- **The peaks:** -21.3, -49.6, -110.2 and -230.4 ms.
+- **The every-LPi variant, reported:** the same peaks, frame for frame and height for height. Past the window, a field of 46.9 and one of 51.8 give the same cell.
+
+**Against the expectation (written first):** "A SIZE ENCODER", about 85: YES. "THE TERRITORY GIVES THE FLY'S SIZE", about 25: NO. The expectation's reason held: the wide LPi made the field larger than 30, and a larger field barely moves theta\*.
+
+**What it says.**
+- **The LPLC2 cells' radially opposing inhibitors take their input over a field about 47 degrees in radius, half again Part 19's 30.** Most of it comes from the local LPi43 cells (62 % of the weight); the single wide LPi21 adds 16 %.
+- **With it, theta\* is 36.9 against 36.8 at 30.** As Part 64 found, the field matters when it shrinks below the sub-fields' reach, not when it grows.
+- **So neither the measured sub-fields (Part 66) nor the measured territory moves the population off about 37 degrees.**
+  - **The cell, built from the connectome in the eye's degrees, is a size encoder at about 37 degrees.**
+  - **The fly's Giant Fiber behaves as if at about 46** (Part 58). That figure is the Giant Fiber's, LC4 and the inhibitions included. **The population's own theta\* is not that number:** through Part 59's delayed coupling the same kind of population gave 39.6 (Part 60).
+
+**What it would not say.**
+- That LPi input sites are receptive fields, or that wide LPi integrate their whole arbor.
+- The territory's half-disc shape (Part 19's).
+- **The window:** the model cell cannot hold a field over 44.5, so the measured 46.9 is cut.
+- The sub-fields' anisotropy, still not modelled.
+- One side; the loom centred.
+- The fly's 46.3 was found after a read.
+
+**What it leaves.**
+- Part 66's first candidate is DONE.
+- **Candidates, not registered:**
+  - **The connectome-built cell's population through the Giant Fiber** (Part 59's delayed coupling, at Ache's position), against the fly's peak times (Part 57's readings). That compares like with like: both are Giant Fiber numbers.
+  - The measured anisotropy put into the cell (Part 66).
+
+## Part 69. THE CONNECTOME-BUILT CELL THROUGH THE GIANT FIBER, AGAINST THE FLY, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 68 left the like-for-like test. The fly's 46.3 degrees is a Giant Fiber number (Part 58), so the population built from the connectome is compared with it through the Giant Fiber, at the position the fly saw, against the fly's own peak times.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 56-68, in particular:
+  - Part 60's delayed coupling with Part 41's cell at Ache's position: IN PART against the fly, 15.3 ms mean |error|;
+  - the built cell's centred theta\* (36.9, Part 68);
+  - Part 56's theta\* at Ache's position with Part 41's cell (41.3).
+- **Not seen:** the built cell at Ache's position, and its coupling.
+
+**THE CELL (fixed now): the connectome-built cell.**
+- Part 41's form, with Part 66's measured sub-fields (its committed offset 8.3 and sqrt(2) radius 15.1 degrees) and Part 68's measured radially opposing field (its committed 46.9 degrees, cut by the window as the run cut it).
+- The values are read from the committed runs (`brain/lplc2PopulationGeometryRun.json`, `brain/lplc2PopulationTerritoryRun.json`), not typed.
+
+**THE POPULATION (fixed now): Part 55's, at Ache's elevation.** The right cells at their calibrated angles, on the frame about a loom at azimuth 50 and elevation 11, counted within 75 degrees; Part 42's four looms.
+
+**THE GIANT FIBER (fixed now): Part 59's coupling.**
+- V_GF = W_LPLC2 s P(t - 19 ms) + Ache's other components, weights and smoothing;
+- s makes this population's r/v 40 ms peak Ache's C2;
+- the delay is Ache's measured d1.
+
+**THE READINGS (fixed now): Part 57's three, unchanged.**
+1. Against the fly (max(5 ms, |t_fly| / 5) + 1 ms, with the committed Figure 4B values): "AS THE FLY", "NOT AS THE FLY" (two or more beyond twice) or "IN PART".
+2. Against Ache's model (Part 44's).
+3. "CLOSER TO THE FLY THAN ACHE'S MODEL" or "NOT CLOSER", by the mean |error|.
+- **Reported, not read:**
+  - the population's own theta\* here (against Part 56's 41.3);
+  - each coupled peak against Part 60's (Part 41's cell, the same coupling);
+  - the four coupled peaks' fitted theta\* (Part 58's after-the-read method) against the fly's 46.3.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 15 %; "IN PART", about 55 %; "NOT AS THE FLY", about 30 %.
+- "CLOSER", about 25 %.
+- The built cell's theta\* is 1.6 degrees below Part 41's when centred (36.9 against 38.5). If that carries to Ache's position, the coupled peaks move a little earlier than Part 60's, away from the fly.
+
+**What it would not say.**
+- Part 68's list: the anisotropy, still not modelled; LPi sites as receptive fields; the window.
+- Part 57's list: the fly's spread; elevation 11 as Ache's; Ache's fitted components.
+- The coupling's delay is the LC4 path's latency.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --built [--write | --read]`: the population run and the coupling, to `brain/lplc2PopulationGfAcheBuilt.json`, once, committed unread, then read once.
+
+## Part 70. THE MEASURED LOPSIDEDNESS IN THE CELL, REGISTERED (2026-12-01; committed while Part 69's run was still flying, before its result existed; before its code and before any run)
+
+Keith, 2026-12-01: "yes, and then the measured lopsidedness". Part 66 found the LPLC2 sub-fields lopsided. The azimuth pair (layers 1 and 2) sits 12.3 and 8.5 degrees from the cell's centre, the elevation pair (layers 3 and 4) 6.7 and 6.3. Their RMS spreads are 9.8, 11.2, 10.1 and 11.9 degrees. Part 41's cell has four identical round sub-fields. This round gives each sub-field its own measured offset and radius.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 68 (in particular Part 66's per-layer medians, above, and Part 68's theta\* 36.9 for the isotropic built cell);
+- Part 69's registration and code.
+- **Not seen:** Part 69's result, and any run of a lopsided cell.
+
+**THE CELL (fixed now): the connectome-built cell (Part 69's), each arm its own.**
+- **Which layer is which arm:** each layer goes to the arm along whose axis its median offset points. The axis is decided by the larger of its committed median components (east is the azimuth, x; north is the elevation, y), and the side by that component's sign.
+  - By Part 66's numbers: layer 1 to +x, layer 2 to -x, layer 3 to +y and layer 4 to -y. The code computes this and stops if two layers claim one arm.
+- **Each arm's sub-field:** a disc on its axis, at the layer's committed median offset (its magnitude), of radius sqrt(2) x the layer's committed median RMS (Part 65's rule). Built with `masks`' own rule, arm by arm.
+- **The territory:** Part 68's committed radially opposing field (46.9 degrees). Each arm's territory excludes its own disc, as always.
+- Everything else of Part 41's cell is unchanged.
+
+**THE POPULATION (fixed now): Part 50's.** The right cells at their calibrated angles, the loom centred, counted within 75 degrees; Part 42's four looms, fit and theta\*. The isotropic built cell on the same population is Part 68's run (theta\* 36.9), so the comparison is like for like.
+
+**A SECOND, REPORTED VARIANT:** the pairs averaged. Both azimuth arms at the mean of layers 1 and 2's offsets and radii, both elevation arms at the mean of layers 3 and 4's.
+
+**THE READINGS (fixed now), on the per-arm cell.**
+- **Part 42's:** "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **"THE LOPSIDEDNESS MOVES THE SIZE"** iff theta\* differs from Part 68's 36.9 by more than 2 degrees; otherwise "IT DOES NOT MOVE IT". 2 degrees is a stated choice, a little below the smallest geometric move Part 64 found at +-25 % (the offset's, about 3).
+- **Against the fly:** "THE LOPSIDED CELL GIVES THE FLY'S SIZE" iff theta\* is within 5 of 46.3; otherwise "IT DOES NOT".
+- **Reported:** the pair-averaged variant's theta\*; each arm's geometry as used.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 90 %.
+- "THE LOPSIDEDNESS MOVES THE SIZE", about 30 %. The azimuth arms move out (Part 64: a larger offset raises theta\*) while the elevation arms move in, so the two may largely cancel.
+- "GIVES THE FLY'S SIZE", about 10 %.
+
+**What it would not say.**
+- The sub-fields' shapes (still discs);
+- per-cell variation (medians);
+- the territory's half-disc shape;
+- the window;
+- one side;
+- the loom centred;
+- the fly's 46.3 found after a read.
+
+**The code, after this commit.** `cellOptionsWith` takes per-arm sub-fields. `tools/ship/takeLplc2Population.mjs --calibrated --lopsided [--write | --read]` writes `brain/lplc2PopulationLopsidedRun.json` once, committed unread, then read once.
+
+## Part 71. THE CONNECTOME-BUILT CELL THROUGH THE GIANT FIBER, RESULT OF PART 69 (2026-12-01; `brain/lplc2PopulationGfAcheBuilt.json`, run once, committed unread at `a5cdd5b33`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**
+
+**Before the run:**
+- The code and command were sabotaged: 9 mutants, every one red by name. BC2 (Part 41's cell in place of the built one) went 0 red first and got a row.
+- Part 70 was registered and committed while this run was still flying. Its result was not seen then; only the run's progress lines ("r/v ... done") were.
+
+**THE BUILT CELL, AS USED:** offset 8.3, radius 15.1, field 46.9 degrees, read from the committed runs. 83 right cells counted about the loom at azimuth 50, elevation 11.
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** All four r/v are outside their margin, none beyond twice it. r/v 20 comes closest to twice: 1.97 margins.
+2. **Against Ache's model: IN PART.** r/v 20, 40 and 80 are within. r/v 10 sits at exactly twice its margin (10.0 ms against 5.0), as in Part 60: outside, not beyond twice.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 20.0 ms for this coupling and 12.4 ms for Ache's model. Part 60's, with Part 41's cell, was 15.3.
+
+| r/v | built cell, coupled | Part 60 (Part 41's cell) | moved | Ache's model | THE FLY | coupled - fly / margin |
+|---|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.79 mV) | +7.7 | 0.0 | -2.3 | -2.0 | +9.7 / 6.0 = 1.62 |
+| 20 ms | -29.6 ms (2.34 mV) | -26.6 | -3.0 | -29.6 | -17.8 | -11.8 / 6.0 = 1.97 |
+| 40 ms | -85.2 ms (2.63 mV) | -80.2 | -5.0 | -81.2 | -64.1 | -21.1 / 13.8 = 1.52 |
+| 80 ms | -200.4 ms (2.44 mV) | -189.4 | -11.0 | -183.4 | -163.0 | -37.4 / 33.6 = 1.11 |
+
+- **Reported, as registered:**
+  - The population's own theta\* here: **39.2 degrees** (a = -2.809, R^2 0.9997). Part 56's, with Part 41's cell at the same position, was 41.3.
+  - The four coupled peaks fit a = -2.930, b = 33.0 ms, R^2 0.9986: **theta\* 37.7 degrees**. The fly's is 46.3; Part 60's 39.6.
+
+**Against the expectation (written first):**
+- "AS THE FLY", about 15: NO.
+- "IN PART", about 55: YES.
+- "NOT AS THE FLY", about 30: NO, but r/v 20 came within 0.03 margins of being the second beyond twice. The reading is not "NOT AS THE FLY" by that little.
+- "CLOSER", about 25: NO.
+- The expected direction held: the built cell's lower theta\* carried to Ache's position (2.1 below Part 41's there; 1.6 when centred). It moved the coupled peaks earlier than Part 60's at every r/v but the fastest, away from the fly.
+
+**What it says.**
+- **Like for like, through the Giant Fiber, the connectome-built population is further from the fly than Part 41's hand-set cell was.**
+  - The built cell is a smaller-threshold size encoder (39.2 at Ache's position against 41.3). So the coupled Giant Fiber fires earlier, by 3, 5 and 11 ms at the slow looms.
+  - The fly fires later still. Its effective threshold is 46.3; this coupling's is 37.7.
+- **The fastest loom is unmoved again** (+7.7 ms, as in Parts 58 and 60): LC4's velocity term sets that peak.
+- **So measuring the cell from the connectome (sub-field offset, radius, territory) does not close the gap to the fly. It widens it a little.** The gap is in what the model still leaves out, or in the coupling, not in the three measured numbers.
+
+**What it would not say.**
+- Part 69's list: the anisotropy, not modelled; LPi sites as receptive fields; the window; the fly's spread; elevation 11 as Ache's; Ache's fitted components; the delay as the LC4 path's latency.
+- That the margin is a hard edge: r/v 20 at 1.97 margins is a near thing either way.
+- The fly's 46.3 was found after a read (Part 58).
+
+**What it leaves.**
+- Part 68's first candidate is DONE.
+- **Next, already registered: Part 70, the measured lopsidedness in the cell** (its result will be Part 72). It runs on Part 50's centred population, against Part 68's 36.9.
+- **Candidates, not registered:**
+  - The lopsided cell through the Giant Fiber at Ache's position, if Part 72 finds it moves the size.
+  - Per-cell geometry (each cell its own measured sub-fields, not the medians).
+
+## Part 72. THE MEASURED LOPSIDEDNESS IN THE CELL, RESULT OF PART 70 (2026-12-01; `brain/lplc2PopulationLopsidedRun.json`, run once, committed unread at `b9c420ebd`, then read ONCE): **A SIZE ENCODER**, **THE LOPSIDEDNESS MOVES THE SIZE** (theta\* 41.1, up 4.2), and **IT DOES NOT** give the fly's size (by 0.17 degrees)
+
+**Before the run:**
+- The code and command were sabotaged: 18 mutants, every one red by name.
+  - L3 crashed the gate first (the gate's own error: a fixture call sat outside any row). The call is now caught and its row fails.
+  - L17's row was seen, before L17 ran, to match the same placement call in Parts 65 and 67's blocks. It now matches this block's own line.
+- Running the tree's gates for this round found assertionShape's census red since Part 46: Part 46's gate (`brain/flyLatticeCalibration-selfcheck.mjs`) was never recorded, because that round's pre-filter did not reach the census. It is recorded now, with its reason (`eb6509dc5`).
+
+**THE CELL, AS USED:** each arm its layer's committed median, the field Part 68's 46.9 degrees. 87 right cells counted, the loom centred (Part 50's).
+
+| arm | layer | offset | radius (sqrt 2 x RMS) |
+|---|---|---|---|
+| +x | 1 | 12.3 | 13.8 |
+| -x | 2 | 8.5 | 15.9 |
+| +y | 3 | 6.7 | 14.3 |
+| -y | 4 | 6.3 | 16.8 |
+
+**THE READINGS (fixed first), on the per-arm cell:**
+- **Part 42's: A SIZE ENCODER.** R^2 0.9999, a = -2.666, **theta\* = 41.1 degrees**, the lag 6.1 ms.
+- **Against the isotropic built cell: THE LOPSIDEDNESS MOVES THE SIZE.** 41.1 against Part 68's 36.9: up 4.2 degrees, twice the 2-degree line.
+- **Against the fly: IT DOES NOT,** by a hair. 41.1 is 5.17 below 46.3, against a band of 5: 0.17 degrees short of its edge.
+
+| r/v | per-arm | pair-averaged | isotropic (Part 68) |
+|---|---|---|---|
+| 10 ms | -21.3 ms (50.3 degrees) | -21.3 | -21.3 |
+| 20 ms | -46.6 ms (46.5) | -46.6 | -49.6 |
+| 40 ms | -100.2 ms (43.5) | -104.2 | -110.2 |
+| 80 ms | -207.4 ms (42.2) | -219.4 | -230.4 |
+| **theta\*** | **41.1** | **38.7** | **36.9** |
+
+- **Reported, as registered: the pair-averaged variant,** azimuth arms 10.4 out (radius 14.8), elevation arms 6.5 out (15.5): a = -2.847, R^2 0.9997, **theta\* 38.7**. That is up 1.8 from the isotropic cell, under the 2-degree line.
+
+**Against the expectation (written first):**
+- "A SIZE ENCODER", about 90: YES.
+- "THE LOPSIDEDNESS MOVES THE SIZE", about 30: YES.
+- "GIVES THE FLY'S SIZE", about 10: NO, at 0.17 degrees from the edge.
+- The expectation's reason (the azimuth arms out and the elevation arms in may largely cancel) held only for the pair-averaged cell, which moved 1.8. The per-arm cell moved more than twice as far.
+
+**What it says.**
+- **Putting the measured lopsidedness into the cell raises its size threshold from 36.9 to 41.1 degrees.** It is the first measured piece of the cell's geometry that moves the threshold beyond the 2-degree line. Part 66's medians (36.8) and Part 68's territory (36.9) did not.
+- **Most of the move is within each pair, not between the pairs.** Averaging layers 1 and 2, and 3 and 4, gives back 1.8 of the 4.2.
+  - The per-arm cell differs from the pair-averaged one only at the slow looms (4 and 12 ms at r/v 40 and 80).
+  - The fastest loom peaks at the same frame in all three cells.
+- **Found after the read, not tested:** the arm furthest out (layer 1's, 12.3 degrees) may hold the slow looms' peak until the disc is larger.
+- **The centred population's own threshold now sits within about 5 degrees of the fly's effective 46.3.** That 46.3 is a Giant Fiber number (Part 58), and this is the population alone. The like-for-like test is through the Giant Fiber, as in Part 71, and it has not been run.
+
+**What it would not say.**
+- The sub-fields' shapes (still discs);
+- per-cell variation (the medians);
+- the territory's half-disc shape;
+- the window;
+- one side;
+- the loom centred.
+- The 2-degree line is a stated choice; the move is twice it.
+- The fly's 46.3 was found after a read (Part 58), and 0.17 degrees from a band edge is a near thing either way.
+
+**What it leaves.**
+- Part 66's last measured piece is DONE: the cell now carries its measured offsets, radii, lopsidedness and territory.
+- **Candidates, not registered:**
+  - **The lopsided cell through the Giant Fiber at Ache's position,** against the fly's peak times (Part 69's population, coupling and readings, with this cell). Part 71 named it for the case where this round moved the size, and it did.
+  - Which arm moves it: each arm's measured values put in one at a time (a reported check, as Part 63's).
+  - Per-cell geometry (each cell its own measured sub-fields, not the medians).
+
+## Part 73. THE LOPSIDED CELL THROUGH THE GIANT FIBER, AGAINST THE FLY, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do the next round". Parts 71 and 72 both named it. Part 72 found the measured lopsidedness raises the centred population's theta\* from 36.9 to 41.1. The fly's 46.3 is a Giant Fiber number, so the lopsided cell is now compared with the fly as Part 69 compared the isotropic built cell: through the Giant Fiber, at the position the fly saw, against the fly's own peak times.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 72, in particular:
+  - Part 71: the isotropic built cell at Ache's position (the population's theta\* 39.2; the coupled peaks +7.7, -29.6, -85.2, -200.4 ms; the mean |error| 20.0 ms; the coupled theta\* 37.7);
+  - Part 72: the per-arm cell centred (theta\* 41.1, up 4.2 from 36.9; the pair-averaged 38.7);
+  - Part 60: Part 41's cell through the same coupling (15.3 ms, coupled theta\* 39.6).
+- **Not seen:** the lopsided cell at Ache's position, and its coupling.
+- **This round follows a read:** it is run because Part 72 moved the size. Said here so it is weighed that way.
+
+**THE CELL (fixed now): Part 70's per-arm cell, unchanged.**
+- Each arm its layer's committed median offset and sqrt(2) x RMS radius (`brain/lplc2PopulationGeometryRun.json`: +x layer 1, -x layer 2, +y layer 3, -y layer 4), by Part 70's rule.
+- Part 68's committed radially opposing field (46.9 degrees).
+- The values are computed from the committed runs, not typed. The gate checks they are the cell Part 70's run used.
+- Only the per-arm cell is run: not the pair-averaged variant.
+
+**THE POPULATION (fixed now): Part 69's.** The right cells at their calibrated angles, on the frame about a loom at azimuth 50 and elevation 11, counted within 75 degrees; Part 42's four looms.
+
+**THE GIANT FIBER (fixed now): Part 59's coupling, as in Part 69.**
+- V_GF = W_LPLC2 s P(t - 19 ms) + Ache's other components, weights and smoothing;
+- s makes this population's r/v 40 ms peak Ache's C2;
+- the delay is Ache's measured d1.
+
+**THE READINGS (fixed now): Part 57's three, unchanged.**
+1. Against the fly (max(5 ms, |t_fly| / 5) + 1 ms, with the committed Figure 4B values): "AS THE FLY", "NOT AS THE FLY" (two or more beyond twice) or "IN PART".
+2. Against Ache's model (Part 44's).
+3. "CLOSER TO THE FLY THAN ACHE'S MODEL" or "NOT CLOSER", by the mean |error|.
+- **Reported, not read:**
+  - the population's own theta\* here (against Part 71's 39.2 for the isotropic built cell);
+  - each coupled peak against Part 71's;
+  - the mean |error| against Part 71's 20.0 and Part 60's 15.3;
+  - the four coupled peaks' fitted theta\* (Part 58's after-the-read method) against the fly's 46.3.
+
+**EXPECTATIONS.**
+- Against the fly: "AS THE FLY", about 3 %. The fastest loom's coupled peak has sat at +7.7 ms in Parts 58, 60 and 71 (LC4's velocity term sets it), 9.7 ms from the fly's against a margin of 6.0. "IN PART", about 80 %. "NOT AS THE FLY", about 17 %.
+- Against Ache's model: "IN PART", about 80 % (the same fastest loom, at twice its margin in Parts 60 and 71).
+- "CLOSER", about 45 %. If the lopsidedness lifts the population's theta\* at Ache's position by about the 4.2 it did centred (to about 43), the coupled peaks at the slow looms move later, toward the fly.
+
+**What it would not say.**
+- Part 71's list: LPi sites as receptive fields; the window; the fly's spread; elevation 11 as Ache's; Ache's fitted components; the delay as the LC4 path's latency.
+- Part 72's list: the sub-fields' shapes (still discs); per-cell variation (the medians); the territory's half-disc shape; one side.
+- **The arms keep the frame's axes** (east and north about the loom's centre), not each cell's own local axes, as every placement since Part 50.
+- The fly's 46.3 was found after a read (Part 58).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --lopsided [--write | --read]`: the population run and the coupling, to `brain/lplc2PopulationGfAcheLopsided.json`, once, committed unread, then read once.
+
+## Part 74. THE LOPSIDED CELL THROUGH THE GIANT FIBER, RESULT OF PART 73 (2026-12-01; `brain/lplc2PopulationGfAcheLopsided.json`, run once, committed unread at `16ef06926`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**, and off-centre the lopsidedness does not move the size
+
+**Before the run:** the code and command were sabotaged: 11 mutants, every one red by name on the first pass. The write's rows read the block's own source, since its lines are Part 69's but for the cell.
+
+**THE CELL, AS USED:** Part 70's per-arm cell, computed from the committed runs and checked to be the one Part 70's run used. 83 right cells counted about the loom at azimuth 50, elevation 11.
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** All four r/v are outside their margin, none beyond twice it (the largest 1.62 margins, r/v 10).
+2. **Against Ache's model: IN PART.** r/v 20, 40 and 80 are within. r/v 10 sits at exactly twice its margin (10.0 ms against 5.0), as in Parts 60 and 71.
+3. **Closer: NOT CLOSER.** The mean |error| against the fly is 18.8 ms, against Ache's model's 12.4. Part 71's was 20.0, Part 60's 15.3.
+
+| r/v | the population's peak, per-arm (Part 71's isotropic) | coupled, per-arm | Part 71 | moved | Ache's model | THE FLY | coupled - fly / margin |
+|---|---|---|---|---|---|---|---|
+| 10 ms | -22.3 ms (-23.3) | +7.7 ms (2.83 mV) | +7.7 | 0.0 | -2.3 | -2.0 | +9.7 / 6.0 = 1.62 |
+| 20 ms | -49.6 (-49.6) | -26.6 ms (2.37 mV) | -29.6 | +3.0 | -29.6 | -17.8 | -8.8 / 6.0 = 1.47 |
+| 40 ms | -104.2 (-104.2) | -84.2 ms (2.63 mV) | -85.2 | +1.0 | -81.2 | -64.1 | -20.1 / 13.8 = 1.45 |
+| 80 ms | -219.4 (-219.4) | -199.4 ms (2.48 mV) | -200.4 | +1.0 | -183.4 | -163.0 | -36.4 / 33.6 = 1.08 |
+
+- **Reported, as registered:**
+  - The population's own theta\* here: **39.1 degrees** (a = -2.819, R^2 0.9998). Part 71's isotropic built cell gave 39.2.
+  - The four coupled peaks fit a = -2.933, b = 34.3 ms, R^2 0.9994: **theta\* 37.7 degrees**, as Part 71's. The fly's is 46.3.
+
+**Against the expectation (written first):**
+- "AS THE FLY", about 3: NO. "IN PART", about 80: YES. "NOT AS THE FLY", about 17: NO.
+- Against Ache's model "IN PART", about 80: YES.
+- "CLOSER", about 45: NO.
+- **The expectation's reason failed.** It assumed the lopsidedness would lift the population's theta\* at Ache's position by about the 4.2 it did centred. It moved it by -0.1.
+
+**What it says.**
+- **At Ache's position, the measured lopsidedness does not move the population's size threshold.**
+  - The per-arm population peaks at the same frame as the isotropic built cell's at r/v 20, 40 and 80, and 1 ms later at r/v 10.
+  - Centred (Part 72), the same cell moved theta\* from 36.9 to 41.1.
+  - **So Part 72's move is a property of the centred loom, not of the cell wherever the loom is.** Part 72's result stands as read, and is now known to be narrower than its sentence "raises its size threshold" suggests.
+- **The coupled Giant Fiber moved only through its scale.** The per-arm population's peaks are 4 to 6 % lower, so s is 5.7 % larger. That moved the coupled peaks 3, 1 and 1 ms later at the slow looms, and the mean |error| from 20.0 to 18.8 ms.
+- **The fastest loom is unmoved for the fourth time** (+7.7 ms in Parts 58, 60, 71 and here). LC4's velocity term sets it, 9.7 ms after the fly's. It keeps "AS THE FLY" out of reach whatever the LPLC2 cell is.
+- **With every measured piece of the cell in place** (the sub-fields' offset, radius and lopsidedness, the inhibitory territory), the connectome-built population through Part 59's coupling behaves like a Giant Fiber at about 38 degrees. Part 41's hand-set cell gave 39.6 (Part 60), and the fly behaves as if at 46. The gap is not in the LPLC2 cell's measured geometry.
+- **Found after the read, not tested:** why the centred move does not carry. Off-centre, the cells nearest the loom and the frame about it differ from Part 50's centred population.
+
+**What it would not say.**
+- Part 73's list: LPi sites as receptive fields; the window; the fly's spread; elevation 11 as Ache's; Ache's fitted components; the delay as the LC4 path's latency; the sub-fields' shapes; per-cell variation; the territory's half-disc shape; one side; the arms on the frame's axes.
+- The fly's 46.3 was found after a read (Part 58).
+- That the lopsidedness does nothing anywhere: one off-centre position was run.
+
+**What it leaves.**
+- Part 72's first candidate is DONE.
+- **Candidates, not registered:**
+  - **Where the lopsidedness acts:** the per-arm and isotropic cells at loom positions between the population's centre and Ache's, on one frame (a reported check). It would say whether Part 72's 4.2 degrees is the centre's alone.
+  - **The fastest loom: LC4's term.** Every coupling so far holds r/v 10 at +7.7 ms, against the fly's -2.0. That peak is set by Ache's fitted LC4 component, not by LPLC2. A connectome-placed LC4 population (Part 1's LC4 cells, at their calibrated angles) in place of Ache's LC4 term would test it.
+  - Per-cell geometry (each cell its own measured sub-fields, not the medians).
+
+## Part 75. WHERE THE LOPSIDEDNESS ACTS: A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with one reading, not a model round)
+
+Keith, 2026-12-01: "lets do all 3" (Part 74's three candidates). Centred, the per-arm cell moved theta\* from 36.9 to 41.1 (Part 72). At Ache's position it did not move it at all (39.1 against 39.2, Part 74). Ache's position is only 13.5 degrees from the population's centre. This check runs both cells at positions between the two.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 74, in particular Parts 68, 71, 72 and 74's four theta\* (36.9, 39.2, 41.1, 39.1);
+- the population's centre in Part 48's run (azimuth 62.0, elevation 4.6) and its 13.5 degrees from Ache's position;
+- the counted numbers there (87 centred, 83 at Ache's), and the cells within 20 degrees of the loom (13 and 14).
+- **Not seen:** any run at a position between them.
+
+**THE POSITIONS (fixed now).**
+- Five loom directions on the great circle from the population's centre (Part 48's run) to Ache's position (azimuth 50, elevation 11), at fractions 0, 0.25, 0.5, 0.75 and 1 of the way.
+- The ends are given exactly: the calibration's own centre, and Part 55's position.
+- At each: the right population placed on the frame about the loom (as Part 55 placed it), counted within 75 degrees; Part 42's four looms.
+
+**THE CELLS (fixed now):** the isotropic built cell (Part 69's values) and Part 70's per-arm cell, both from the committed runs.
+
+**THE CHECK BEFORE THE READING: the ends reproduce the committed runs, peak frame for peak frame.**
+- At fraction 0: the isotropic cell is Part 68's radially opposing run, and the per-arm cell Part 70's per-arm run.
+- At fraction 1: the isotropic cell is Part 69's population, and the per-arm cell Part 73's.
+- If any end differs, the check reads "NOT LIKE FOR LIKE", and no reading is made.
+
+**THE READING (fixed now).** Delta(f) = theta\*(per-arm) - theta\*(isotropic) at fraction f.
+- **"THE MOVE IS THE CENTRE'S ALONE"** iff Delta <= 2 degrees at fractions 0.25, 0.5 and 0.75;
+- otherwise **"IT FADES WITH DISTANCE"** iff Delta never rises from one fraction to the next, from 0 to 1;
+- otherwise **"IT VARIES WITH POSITION, NOT SMOOTHLY"**.
+- 2 degrees is Part 70's line.
+- **Reported:** both cells' theta\*, a, R^2 and peaks at each position; the counted number.
+
+**EXPECTATIONS.**
+- "THE CENTRE'S ALONE", about 20 %. "FADES", about 35 %. "VARIES", about 45 %.
+- The reason for the last: the positions are 3.4 degrees apart, cells are placed on whole degrees and peaks fall on 1 ms frames. Part 74 found the two cells' peaks on the very same frames at r/v 20 to 80, which looks like a frame-level coincidence as much as a property of the cell.
+
+**What it would not say.**
+- Other directions from the centre, or positions beyond Ache's;
+- the cause of whatever it finds;
+- the other side;
+- the cells' shapes (discs), the medians.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --where [--write | --read]` writes `brain/lplc2PopulationWhereCheck.json` once, committed unread, then read once.
+
+## Part 76. EACH CELL ITS OWN MEASURED SUB-FIELDS, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do all 3". Parts 70 to 74 gave every cell the population's median sub-fields. Part 66 measured each of the 91 right cells' own sub-fields. This round gives each cell its own.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 75 (Part 75's check registered, not run);
+- that Part 66's run holds each cell's per-layer offset, RMS and east and north components;
+- that three layer entries of 91 cells are left unused there (fewer than 30 sites): cell 19549's layer 4, 37925's layer 1 and 55627's layer 1.
+- **Not seen:** any run of a per-cell population, or the distribution of the per-cell values beyond those three.
+
+**THE CELL (fixed now): each counted cell its own sub-fields, from Part 66's committed per-cell values (`brain/lplc2PopulationGeometryRun.json`).**
+- **The main variant, Part 70's rule cell by cell:** each layer feeds the arm Part 70 gave it from the medians (layer 1 +x, 2 -x, 3 +y, 4 -y). Its disc sits on that arm's axis at the cell's own offset for that layer (the magnitude), with radius sqrt(2) x the cell's own RMS for that layer.
+- **The reported variant, where measured:** each layer's disc at the cell's own measured offset (east, north), not on the axis; the same radius, the same arm.
+- **A layer Part 66 left unused** for a cell takes Part 70's median for that layer (the three above; counted in the run).
+- A counted cell with no geometry is refused (none expected: all 91 have one).
+- **The territory:** Part 68's median field (46.9) for every cell, built on that cell's own discs (each arm's territory excludes its own disc).
+
+**THE POSITIONS (fixed now):** centred (Part 50's population) and at Ache's position (Part 69's); Part 42's four looms at each.
+
+**THE READINGS (fixed now), on the main variant.**
+- **Part 42's,** centred: "A SIZE ENCODER" iff R^2 >= 0.95, a < 0 and theta\* is in 30-60; "NOT" iff R^2 < 0.8 or a >= 0; otherwise "IN PART".
+- **"PER-CELL VARIATION MOVES THE SIZE"** iff the centred theta\* differs from Part 72's per-arm 41.1 by more than 2 degrees; otherwise "IT DOES NOT".
+- **"PER-CELL VARIATION MOVES IT AT ACHE'S POSITION"** iff theta\* there differs from Part 74's 39.1 by more than 2; otherwise "IT DOES NOT".
+- **Against the fly:** "THE PER-CELL POPULATION GIVES THE FLY'S SIZE" iff the centred theta\* is within 5 of 46.3; otherwise "IT DOES NOT".
+- The comparisons use the committed runs' exact values, not the rounded ones written here.
+- **Reported:**
+  - the where-measured variant at both positions;
+  - the per-cell offsets and radii used, per arm (median, 10th and 90th percentiles);
+  - the layers that took the median.
+
+**EXPECTATIONS.**
+- "A SIZE ENCODER", about 90 %.
+- "MOVES THE SIZE" centred, about 40 %. Summing 87 different cells may smooth the population's peak, or shift it.
+- "MOVES IT AT ACHE'S POSITION", about 30 %.
+- "GIVES THE FLY'S SIZE", about 10 %.
+
+**What it would not say.**
+- The sub-fields' shapes (discs);
+- each cell's own territory (the median field);
+- the window;
+- one side;
+- the arms on the frame's axes.
+- The fly's 46.3 was found after a read (Part 58).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --per-cell [--write | --read]` writes `brain/lplc2PopulationPerCellRun.json` once, committed unread, then read once.
+
+## Part 77. A CONNECTOME-PLACED LC4 POPULATION IN PLACE OF ACHE'S LC4 TERM, REGISTERED (2026-12-01; before its code and before any run; written while Parts 75 and 76 were running, before either result existed)
+
+Keith, 2026-12-01: "lets do all 3". In every coupling so far (Parts 58, 60, 71 and 74), the fastest loom's Giant Fiber peak sits at +7.7 ms, against the fly's -2.0. Ache's LC4 term is C1 x dtheta/dt(t - 19 ms), one number for the whole eye. This round puts in its place the right LC4 cells where the connectome puts them, each with its measured receptive field.
+
+**READ FOR THIS ROUND (2026-12-01):**
+- **Wu et al. 2016** (eLife 5:e21022, PMC5293491, CC BY), read in full from PubMed Central. LC4's anatomy: of the LC types, only LC4 has processes in lobula layer Lo1, and LC4 has none in Lo5. Its physiology was then unknown: "It is, however, currently not known whether LPLC1, LPLC2, LC4 and LC15 are indeed sensitive to looming stimuli". **No receptive-field size or tuning for LC4 is given there.**
+- **Ache et al. 2019** (Keith's PDFs, CC BY), on LC4:
+  - "LC4 input to the GF is directly proportional to the angular velocity of the looming stimulus": the LPLC2-silenced response is fitted through the origin (Figure 3B, R^2 = 0.66 pooled).
+  - **Per r/v, that fit is poorest at the fastest loom** (Figure 3B: r/v 10 R^2 = 0.23; 20, 0.77; 40, 0.91; 80, 0.86).
+  - It also says "Our previous analysis suggested that LC4 input to the GF encodes looming angular velocity as a high-pass filter".
+- **von Reyn et al. 2017** (Neuron, PMID 28641115) is not in PubMed Central and was not read.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 76, in particular Part 74's coupled peaks (+7.7, -26.6, -84.2, -199.4 ms);
+- the 55 right LC4 cells in Part 1's data (each with its lobula centroid and RMS footprint, in lattice units);
+- their calibrated directions in Part 48's run (52 inside the map), with the local degrees per column;
+- the receptive-field radii the rule below gives: median 20.2 degrees, 13.3 to 45.8 over the 52.
+- **Not seen:** any LC4 population run or coupling; Parts 75 and 76's results.
+
+**WHY THE FASTEST LOOM SITS AFTER CONTACT (a derivation from the models, written now).**
+- At r/v 10 ms, the LPLC2 population is about half as strong as at 40 (Part 43). So the coupled peak falls where Ache's LC4 term peaks.
+- That term is largest on the loom's last moving frame (dtheta/dt grows until the disc stops at 90 degrees, at -10 ms), 19 ms later: about +9 ms, +7.7 after the smoothing.
+- Ache's own model peaks at -2.3 there because its LPLC2 Gaussian does not weaken at fast looms.
+
+**THE LC4 POPULATION (fixed now).**
+- **The cells:** the right LC4 cells inside the map, each at its calibrated lobula direction (Part 48's run). They are placed on the azimuthal equidistant frame about the loom at Ache's position (azimuth 50, elevation 11), unrounded, and counted within 75 degrees of the loom, as the LPLC2 cells are.
+- **Each cell's receptive field:** a disc about its direction, radius sqrt(2) x its lobula RMS (Part 1's lattice units) x its local degrees per column (Part 48's run). That is Part 65's sqrt(2) rule, with the cell's local scale in place of the per-site mapping.
+- **Each cell's response, the sourced form made local:** r_i(t) = dtheta/dt(t) x l_i(t) / (2 R_i).
+  - l_i is the length of the disc's edge (the circle of radius theta/2 about the loom's centre, exact in this frame) inside the cell's receptive field, of radius R_i.
+  - So a cell responds to the expansion velocity only while the edge crosses its field, in proportion to how much of the edge does.
+  - The field is taken as a disc in the frame (the projection's distortion away from the centre is not corrected).
+- **The population:** P4(t) = the sum of r_i over the counted cells, on the stimulus's own theta(t) and dtheta/dt(t) (Ache's loom, 10 to 90 degrees, then held).
+- **What this implies (derived now, not seen):** P4(t) = dtheta/dt(t) x G(theta(t)), where G depends only on the geometry. Scaled to match Ache's term at the r/v 40 ms peak (theta 90), the LC4 term becomes Ache's C1 dtheta/dt x G(theta) / G(90). It equals Ache's at 90 degrees and differs before by G's profile, the same at every r/v.
+
+**THE GIANT FIBER (fixed now).**
+- V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 s4 P4(t - d1) + W_i1 V_i1 + W_i2 V_i2, smoothed over 2.5 ms, on the 1 ms grid.
+- **P:** Part 73's committed per-arm LPLC2 population traces at Ache's position, with Part 73's s (its r/v 40 ms peak made C2). So only the LC4 term changes from Part 74.
+- **s4:** makes the largest value of s4 P4 over the r/v 40 ms run equal the largest of Ache's C1 dtheta/dt over the same run.
+- **d1:** Ache's 19 ms.
+- Ache's own model is computed as before, for the readings against it.
+
+**THE READINGS (fixed now).**
+1. **Part 57's three, unchanged:** against the fly ("AS THE FLY", "NOT AS THE FLY", "IN PART"), against Ache's model (Part 44's), and "CLOSER" or "NOT CLOSER".
+2. **"THE FASTEST LOOM COMES WITHIN ITS MARGIN"** iff the coupled peak at r/v 10 ms is within the fly's margin there (max(5 ms, |t_fly| / 5) + e_read, 6.0 ms) of the fly's -2.0; otherwise "IT DOES NOT".
+- **Reported:**
+  - the counted LC4 cells and their radii;
+  - G(theta) / G(90) at 10, 20, 30, 42, 60 and 90 degrees;
+  - each coupled peak against Part 74's;
+  - the mean |error| against Part 74's 18.8;
+  - the coupled peaks' fitted theta\* against the fly's 46.3.
+
+**EXPECTATIONS.**
+- "THE FASTEST LOOM COMES WITHIN ITS MARGIN", about 10 %. By the derivation, the LC4 term still peaks on the last moving frame at r/v 10. A G that grows with theta makes it smaller before then, not earlier.
+- Against the fly: "AS THE FLY", about 5 %; "IN PART", about 70 %; "NOT AS THE FLY", about 25 %. If G grows with theta, LC4 contributes less early in the slow looms, which may move their peaks.
+- "CLOSER", about 20 %.
+
+**What it would not say.**
+- **LC4's dynamics:** no high-pass filter or adaptation is modelled. The form is Ache's linear velocity term made local. A dynamic LC4 is the likeliest thing this round leaves out, and Ache's poorest fit at r/v 10 points at it.
+- That LC4 is fed by motion detectors (no EMD is used for LC4: no source says what LC4's inputs compute);
+- the receptive field's shape;
+- the local scale as a stand-in for per-site mapping;
+- the left side;
+- the supralinear summation Ache found (the weights stay Ache's).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --ache --lc4 [--write | --read]` writes `brain/lplc2PopulationGfAcheLc4.json` once, committed unread, then read once.
+
+## Part 78. EACH CELL ITS OWN MEASURED SUB-FIELDS, RESULT OF PART 76 (2026-12-01; `brain/lplc2PopulationPerCellRun.json`, run once, committed unread at `9e8bf837d`, then read ONCE): **A SIZE ENCODER**, **PER-CELL VARIATION MOVES THE SIZE** (theta\* 53.3, up 12.2), **MOVES IT AT ACHE'S POSITION** (47.1, up 8.0), and **IT DOES NOT** give the fly's size (centred, 7.0 over)
+
+**Before the run:**
+- The code and command were sabotaged with Part 75's: 28 mutants, every one red by name (W4, W8 and P1 needed a gate repair first; logged in the gate).
+- Re-running the earlier sets on this code found six rows hidden behind copied blocks. They were repaired and every mutant is red again (the gate's header lists them).
+- Part 77's code was committed (`dcda618cf`) after this run finished and before this read.
+
+**THE CELLS, AS USED:** 87 cells, counted at either position. Per arm over the 87 (median, 10th to 90th percentile):
+
+| arm | layer | offset | radius |
+|---|---|---|---|
+| +x | 1 | 12.3 (7.0 to 15.4) | 13.8 (10.4 to 17.5) |
+| -x | 2 | 8.7 (5.2 to 12.4) | 15.8 (11.9 to 20.7) |
+| +y | 3 | 6.8 (3.3 to 10.1) | 14.2 (10.5 to 18.8) |
+| -y | 4 | 6.2 (2.2 to 14.8) | 16.8 (10.8 to 20.1) |
+
+- **Two layers took the median:** 19549's layer 4 and 55627's layer 1. The registration named three. The third (37925's layer 1) belongs to a cell counted at neither position, so it was never used.
+
+**THE READINGS (fixed first), on Part 70's rule cell by cell:**
+- **Part 42's, centred: A SIZE ENCODER.** R^2 1.0000, a = -1.991, **theta\* = 53.3 degrees**; the peaks -18.3, -37.6, -78.2 and -157.4 ms, all in motion.
+- **Centred, against Part 72: PER-CELL VARIATION MOVES THE SIZE.** 53.3 against the medians' 41.1: up 12.2, six times the line.
+- **At Ache's position, against Part 74: PER-CELL VARIATION MOVES IT AT ACHE'S POSITION.** **47.1** against 39.1: up 8.0. The peaks there are -20.3, -42.6, -90.2 and -180.4 ms.
+- **Against the fly: IT DOES NOT.** The centred 53.3 is 7.0 over 46.3: it overshoots.
+- **The where-measured variant, reported:** centred 51.0, at Ache's position 45.1. Its peaks match the rule's at r/v 10 to 40 and are later only at 80.
+
+**Against the expectation (written first):**
+- "A SIZE ENCODER", about 90: YES.
+- "MOVES THE SIZE" centred, about 40: YES.
+- "MOVES IT AT ACHE'S POSITION", about 30: YES.
+- "GIVES THE FLY'S SIZE", about 10: NO, but from above. Every earlier cell fell below the fly.
+
+**What it says.**
+- **Each cell's own sub-fields raise the population's size threshold far more than any median did.**
+  - Centred: 41.1 with the medians, 53.3 cell by cell.
+  - At Ache's position: 39.1 with the medians, 47.1 cell by cell.
+  - The peaks move later at every r/v (by 3 ms at r/v 10, by 50 ms at 80, centred).
+- **The medians do not stand for the cells.** The population of varied cells peaks later than a population of median cells.
+- **At Ache's position, where the fly saw the loom, the per-cell population's own theta\* is 47.1. The fly's Giant Fiber behaves as if at 46.3** (Part 58).
+  - That comparison is **not a registered reading.** The fly reading was registered on the centred theta\*, and 46.3 is a Giant Fiber number, not a population one.
+  - Through Part 59's coupling, a population's theta\* has come out 1.5 to 2 degrees lower at the Giant Fiber (Parts 60, 71, 74).
+  - **Said here because it was seen: it is the nearest any model in this note has come to the fly, and it was found after a read.**
+- **Found after the read, not tested:** why varied cells peak later. Cells with sub-fields further out or wider may hold their peak longer, and summing them shifts the population's peak toward theirs.
+
+**What it would not say.**
+- **Measurement noise:** each cell's per-layer values come from at least 30 sites, and their scatter is inside this result. How much of the 12 degrees is the cells' real variation and how much is sampling is not separated.
+- The sub-fields' shapes (discs); each cell's own territory (the median field); the window; one side; the arms on the frame's axes.
+- The fly's 46.3 was found after a read (Part 58).
+
+**What it leaves.**
+- Part 74's third candidate is DONE.
+- **Candidates, not registered:**
+  - **The per-cell population through the Giant Fiber** at Ache's position, against the fly's peak times (Part 69's coupling and readings). It is the like-for-like test of the 47.1.
+  - **How much is noise:** each cell's per-layer values resampled from its own sites (a bootstrap), the population run on resampled cells. It would bound the sampling part of the 12 degrees.
+
+## Part 79. A CONNECTOME-PLACED LC4 POPULATION IN PLACE OF ACHE'S LC4 TERM, RESULT OF PART 77 (2026-12-01; `brain/lplc2PopulationGfAcheLc4.json`, run once, committed unread at `7ef07b08f`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **NOT CLOSER**, and the fastest loom **DOES NOT** come within its margin: not one peak moved
+
+**Before the run:**
+- The code and command were sabotaged: 18 mutants, every one red by name. C4 crashed the gate twice first (gate repairs). C12 at r/v 80 is equivalent (the same last-frame size as r/v 40); at r/v 10 it is red.
+- Two gate rows first asked what the registration had written, and both were corrected:
+  - the median radius is 20.1, not 20.2 (that was the upper middle of 52);
+  - s4 equals C1 / G(90) only to 0.08 %, since the r/v 40 ms run's last moving frame is 89.7 degrees, not 90.
+- Part 76's result (Part 78) was read after this run was written and committed, before this read.
+
+**THE LC4 POPULATION, AS USED:** 47 of the 52 right LC4 cells inside the map are counted within 75 degrees of Ache's loom (3 are outside the map). Their radii run 13.3 to 30.0, median 19.5 degrees.
+
+| theta | 10 | 20 | 30 | 42 | 60 | 90 |
+|---|---|---|---|---|---|---|
+| G(theta) / G(90) | 0.195 | 0.323 | 0.503 | 0.685 | 0.861 | 1.000 |
+
+**THE READINGS (fixed first):**
+1. **Against the fly: IN PART.** The same four peaks as Part 74: none within its margin, none beyond twice.
+2. **Against Ache's model: IN PART** (r/v 10 at exactly twice its margin, as before).
+3. **Closer: NOT CLOSER.** The mean |error| is 18.8 ms, as Part 74's; Ache's model 12.4.
+4. **The fastest loom: IT DOES NOT** come within its margin. It stays at +7.7 ms against the fly's -2.0.
+
+| r/v | coupled, LC4 placed | Part 74 (Ache's LC4 term) | its height against Part 74's | the LC4 term's own peak | THE FLY |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.75 mV) | +7.7 (2.83) | -3.0 % | +8.7 | -2.0 |
+| 20 ms | -26.6 ms (2.25 mV) | -26.6 (2.37) | -4.7 % | -1.6 | -17.8 |
+| 40 ms | -84.2 ms (2.59 mV) | -84.2 (2.63) | -1.8 % | -21.2 | -64.1 |
+| 80 ms | -199.4 ms (2.45 mV) | -199.4 (2.48) | -0.9 % | -61.4 | -163.0 |
+
+- **Reported:** the coupled peaks' fitted theta\* is 37.7, as Part 74's (the fly's 46.3).
+
+**Against the expectation (written first):**
+- "THE FASTEST LOOM COMES WITHIN ITS MARGIN", about 10: NO.
+- "AS THE FLY", about 5: NO. "IN PART", about 70: YES. "NOT AS THE FLY", about 25: NO.
+- "CLOSER", about 20: NO.
+- **The derivation held:** G grows with theta (0.20 at 10 degrees to 1 at 90), so the LC4 term still peaks on the last moving frame, and is only smaller before it.
+
+**What it says.**
+- **Putting LC4 where the connectome puts it, each cell with its measured field, does not move a single Giant Fiber peak.** It lowers the peaks' heights by 1 to 5 %.
+  - The LC4 term is now Ache's times G(theta) / G(90): weaker while the disc is small, the same at 90 degrees.
+  - At the slow looms the coupled peak is the LPLC2 term's, long before LC4's.
+  - At the fastest loom it is LC4's, on the last moving frame. Both stay where they were.
+- **So the fastest loom's lateness is not a matter of where LC4 looks.** With a velocity term of any spatial weighting that grows with the disc, the peak stays on the last moving frame. To come earlier, it needs something in time:
+  - an LC4 that adapts or high-pass filters (Ache's own phrase, from von Reyn 2017);
+  - or an LPLC2 term that stays strong at r/v 10 ms (Ache's Gaussian does; the connectome population is half as strong there, Part 43).
+  - **Ache's own fit of LC4's input is poorest at exactly this loom** (Figure 3B: R^2 0.23 at r/v 10 against 0.77 to 0.91 at the others).
+
+**What it would not say.**
+- LC4's dynamics (none modelled; the form is Ache's linear velocity made local);
+- LC4's inputs (no motion detector used);
+- the fields' shape; the local scale for per-site mapping; the left side; the supralinear summation.
+
+**What it leaves.**
+- Part 74's second candidate is DONE.
+- **Candidates, not registered:**
+  - **A dynamic LC4:** a high-pass filtered velocity term (von Reyn 2017 would be its source, and has not been read here). It needs that paper's LC4 measurements first.
+  - **Why the LPLC2 population is weak at r/v 10 ms:** its motion detectors' speed tuning, the layer-1 parameters (Part 63's knobs check varied them by +-25 %) against the measured T4/T5 tuning.
+
+## Part 80. WHERE THE LOPSIDEDNESS ACTS, RESULT OF PART 75 (2026-12-01; `brain/lplc2PopulationWhereCheck.json`, run once, committed unread at `33d8e7bb1`, then read ONCE; a reported check): the ends reproduce, **IT VARIES WITH POSITION, NOT SMOOTHLY**, and the population's theta\* itself moves by 4.6 degrees over 13.5 degrees of loom position
+
+**Before the run:** the code was sabotaged with Part 76's (28 mutants, every one red by name; logged in the gate). Parts 76 and 77's results (Parts 78 and 79) were read while this check was still running. Their reads did not touch it.
+
+**THE ENDS:** all four reproduce the committed runs frame for frame (Part 68's and Part 70's at fraction 0, Part 69's and Part 73's at fraction 1). So the check is like for like.
+
+| fraction | the loom (azimuth, elevation) | counted | isotropic theta\* | per-arm theta\* | Delta |
+|---|---|---|---|---|---|
+| 0 | 62.0, 4.6 | 87 | 36.9 | 41.1 | **4.21** |
+| 0.25 | 59.0, 6.2 | 86 | 39.1 | 41.3 | **2.20** |
+| 0.5 | 56.0, 7.8 | 85 | 41.4 | 41.4 | **0.00** |
+| 0.75 | 53.0, 9.4 | 84 | 36.8 | 39.2 | **2.37** |
+| 1 | 50.0, 11.0 | 83 | 39.2 | 39.1 | **-0.12** |
+
+- **THE READING: IT VARIES WITH POSITION, NOT SMOOTHLY.** Delta exceeds 2 at fractions 0.25 and 0.75 and is 0 between them.
+
+**Against the expectation (written first):** "THE CENTRE'S ALONE", about 20: NO. "FADES", about 35: NO. "VARIES", about 45: YES. The expectation's reason (frame-level coincidences) is borne out by what follows.
+
+**What it says.**
+- **Part 72's 4.2 degrees is not a property of the per-arm cell.** Three degrees of loom away it is 2.2, at seven degrees 0.
+- **The bigger finding: the isotropic cell's own theta\* moves by 4.6 degrees** (36.8 to 41.4) as the loom moves 13.5 degrees, and not monotonically. The per-arm cell's moves by 2.3 (39.1 to 41.4).
+- **So on this frame, a population's theta\* carries a position jitter of a few degrees.** Every 2-degree line in Parts 66 to 76 sits inside it:
+  - Part 66's medians (36.8), Part 68's territory (36.9);
+  - Part 72's "MOVES THE SIZE" (4.2);
+  - Part 74's "does not move it" (-0.1).
+  - Those readings stand as read. What they measured was at most the size of the jitter.
+- **Part 78's per-cell moves (12.2 centred, 8.0 at Ache's position) are larger than this jitter.** They are not explained by it, though the per-cell population's own jitter was not measured.
+- **Found after the read, not tested: the slow looms' peaks fall on pixel steps of the drawn disc.**
+  - Across all ten runs, the r/v 40 ms peaks take only four values (-100.2, -104.2, -108.2 and -110.2 ms), at disc sizes 43.5, 42.0, 40.6 and 39.9 degrees.
+  - The r/v 80 peaks take five (-207.4, -208.4, -219.4, -230.4 and -232.4 ms), at 42.2, 42.0, 40.1, 38.3 and 38.0.
+  - The sizes cluster near even degrees: whole pixels of radius on the 1-degree-a-pixel frame.
+  - The disc's radius grows by 1 degree every 5.4 ms at r/v 40 there and every 11.9 ms at r/v 80, close to the steps seen (4 and about 11 ms).
+  - Moving the loom moves which pixel step the population's peak lands on, and the fit's theta\* follows.
+
+**What it would not say.**
+- The cause, beyond the pixel-step observation (found after the read);
+- other directions from the centre;
+- the per-cell population's jitter;
+- the left side.
+
+**What it leaves.**
+- Part 74's first candidate is DONE.
+- **Candidates, not registered:**
+  - **The frame's resolution (a reported check, first in line):** the same populations on a finer frame (half a degree a pixel), at Part 75's five positions. If the jitter shrinks, the frame sets it, and the 2-degree lines need the finer frame. It bears on every population reading since Part 42.
+  - The per-cell population through the Giant Fiber at Ache's position (Part 78's candidate), best after the resolution check, and at several positions.
+  - A bootstrap of each cell's sites (Part 78's candidate).
+
+## Part 81. THE DETECTOR LATTICE: A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with one reading)
+
+Keith, 2026-12-01: "1, 2, and 3" (Part 80's three candidates; this is the first). Part 80 found the isotropic cell's theta\* moving by 4.58 degrees over Part 75's five loom positions, with the slow looms' peaks falling on few disc sizes, near whole pixels of radius.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 80;
+- the code: the disc is already antialiased (16 subsamples a pixel, Part 42), so the drawing has no hard pixel steps; the motion detectors correlate neighbouring pixels, so they sit on a 1-degree lattice;
+- a timing of the model's parts on blank frames (one detector lattice of 240 x 240 takes 2.8 ms a frame; 87 cells take 79 ms). No loom was run.
+- **Not seen:** any run on a finer lattice.
+
+**THE FINE LATTICE (fixed now).**
+- The disc is drawn at half a degree a pixel on a 480 x 480 frame, by Part 42's rule (the same 16 subsamples a pixel).
+- It is split into four 240 x 240 lattices, each sampling every second pixel (one degree apart), offset from each other by half a degree: fine pixels (2a + i, 2b + j) for i, j in {0, 1}.
+- **Each runs the same motion-detector model,** with the same parameters and so the same one-degree baseline.
+- Their dh and dv maps are averaged into one 240 x 240 map, centred on the coarse pixels.
+- The cells, their windows, masks and territories are unchanged.
+- So the detectors keep their angle and timing, but sample the image four times as densely.
+
+**THE POSITIONS AND CELLS (fixed now):** Part 75's five loom positions, and its two cells (the isotropic built cell and Part 70's per-arm cell); Part 42's four looms.
+
+**THE READING (fixed now).** S = the largest minus the smallest of the isotropic cell's theta\* over the five positions.
+- With the coarse lattice it was 4.58 (Part 80's committed check).
+- **"THE DETECTOR LATTICE SETS THE JITTER"** iff S on the fine lattice is at most half of 4.58 (2.29);
+- **"IT DOES NOT"** iff it is at least 0.8 of it (3.67);
+- otherwise **"IN PART"**.
+- **Reported:**
+  - the per-arm cell's spread (coarse 2.33);
+  - Delta at each position;
+  - each position's fine theta\* against its coarse one;
+  - the number of distinct peak sizes at r/v 80 ms over the ten runs (coarse: five).
+
+**EXPECTATIONS.** "SETS THE JITTER", about 40 %; "IN PART", about 35 %; "DOES NOT", about 25 %. The antialiased disc makes a pure drawing effect unlikely. A lattice effect (edges crossing detectors one degree at a time) is what this tests.
+
+**What it would not say.**
+- A finer detector baseline (the detectors keep one degree);
+- the cells' own pixel grid (still one degree);
+- positions other than Part 75's.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --fine [--write | --read]` writes `brain/lplc2PopulationFineCheck.json` once, committed unread, then read once.
+
+## Part 82. HOW MUCH OF THE PER-CELL VARIATION IS SAMPLING: A SPLIT-HALF CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with two readings)
+
+Keith, 2026-12-01: "1, 2, and 3" (the third). Part 78 found each cell's own sub-fields lift theta\* from 41.1 to 53.3 (centred). Each cell's per-layer values come from at least 30 sites, so part of their spread is sampling.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 81, in particular Part 78's per-cell results and Part 65's measurement code (`subfieldGeometry`). **Not seen:** any half of any cell's sites.
+
+**THE SPLIT (fixed now).**
+- Each right LPLC2 cell's lobula-plate sites (Part 65's committed per-site counts, `vendor/male-cns/lplc2-lop-subfields.json`) are split in two.
+- Each [layer, column] count n goes k to half A and n - k to half B. k is a binomial draw (n, 1/2) from a seeded generator (mulberry32, seed 82), fixed now.
+- Each half is measured by Part 65's own rule (the same map, fit and 30-site minimum). A layer under 30 sites in a half is unused there.
+
+**THE RELIABILITY (fixed now).**
+- For each layer, over the cells with that layer used in both halves: the Pearson correlation r between the halves' offsets, and between their RMS values.
+- Each is stepped up to the whole cell by Spearman-Brown, R = 2r / (1 + r).
+
+**READING 1:**
+- **"THE PER-CELL VARIATION IS MOSTLY REAL"** iff all eight R (four layers, offset and RMS) are at least 0.7;
+- **"MOSTLY SAMPLING"** iff all eight are at most 0.3;
+- otherwise **"MIXED"**.
+
+**THE POPULATIONS (fixed now):** Part 76's centred per-cell population (Part 70's rule cell by cell, Part 68's median field, the same frame), once with every cell's half-A values and once with its half-B values. A layer unused in a half takes Part 70's median, as in Part 76.
+
+**READING 2:**
+- **"SAMPLING NOISE LIFTS THE SIZE"** iff both halves' theta\* exceed Part 78's 53.3 by more than 4.58 degrees (Part 80's position jitter, the smallest difference these runs can be said to resolve);
+- otherwise **"IT DOES NOT"**.
+- The reasoning: a half has twice the sampling variance of the whole. If noise is what lifts the size, the halves should lift it further.
+- **Reported:** both halves' theta\*; the eight r and R; the layers each half left unused.
+
+**EXPECTATIONS.**
+- Reading 1: "MOSTLY REAL", about 35 %; "MIXED", about 55 %; "MOSTLY SAMPLING", about 10 %.
+- Reading 2: "SAMPLING NOISE LIFTS THE SIZE", about 25 %.
+
+**What it would not say.**
+- Variation within a cell's arbor beyond its sites;
+- a split's own luck (one seed);
+- the position jitter of the per-cell population (Part 80 measured the isotropic cell's).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --split-half --eyemap <json> [--write | --read]` writes `brain/lplc2PopulationSplitHalf.json` once, committed unread, then read once.
+
+**The second candidate (the per-cell population through the Giant Fiber) is registered after Part 81's result,** so that it can use the lattice Part 81 shows is needed. Its registration will say so.
+
+## Part 83. HOW MUCH OF THE PER-CELL VARIATION IS SAMPLING, RESULT OF PART 82 (2026-12-01; `brain/lplc2PopulationSplitHalf.json`, run once, committed unread at `f425633fc`, then read ONCE; a reported check): **THE PER-CELL VARIATION IS MOSTLY REAL**, and sampling noise **DOES NOT** lift the size
+
+**Before the run:** the code was sabotaged with Part 81's (29 mutants, every one red by name). At the run, the right fit recomputed from Zhao's map was Part 48's.
+
+**THE RELIABILITY:** each cell's sites split by the seeded draw, each half measured by Part 65's rule.
+
+| layer | offset: cells, r, R | RMS: cells, r, R |
+|---|---|---|
+| 1 | 87, 0.958, **0.979** | 87, 0.892, **0.943** |
+| 2 | 90, 0.933, **0.965** | 90, 0.932, **0.965** |
+| 3 | 90, 0.923, **0.960** | 90, 0.955, **0.977** |
+| 4 | 85, 0.967, **0.983** | 85, 0.922, **0.959** |
+
+- **READING 1: THE PER-CELL VARIATION IS MOSTLY REAL.** All eight R are 0.94 or more, against the 0.7 line.
+
+**THE POPULATIONS (centred, Part 70's rule cell by cell, each cell from one half):**
+- half A: peaks -17.3, -36.6, -75.2, -156.4 ms, **theta\* 53.4**;
+- half B: peaks -18.3, -37.6, -78.2, -157.4 ms (the whole's, frame for frame), **theta\* 53.3**;
+- the whole (Part 78): 53.3.
+- Layers a half left under 30 sites, and so took the median: six in each half (half A: 19549, 22677 and 25316's layer 4, 31988's layer 3, 37613 and 55627's layer 1; half B: 19549, 22677 and 25316's layer 4, 21808's layer 2, 35680 and 55627's layer 1).
+- **READING 2: IT DOES NOT** lift the size. Neither half exceeds the whole by more than Part 80's 4.58; both are within 0.1 of it.
+
+**Against the expectation (written first):**
+- Reading 1: "MOSTLY REAL", about 35: YES. "MIXED", about 55: NO. "MOSTLY SAMPLING", about 10: NO.
+- Reading 2: "SAMPLING NOISE LIFTS THE SIZE", about 25: NO.
+
+**What it says.**
+- **The cells really differ in their sub-fields.** Two halves of each cell's sites give the same offsets and spreads to a correlation of 0.89 to 0.97, so the cell-to-cell spread Part 78 used is the cells', not the sampling's.
+- **Half the sites give the same theta\*:** 53.4 and 53.3, against 53.3 for all of them. Twice the sampling variance moves nothing, so sampling is not what lifts the per-cell population from the medians' 41.1.
+- **So Part 78's lift stands as a property of the measured cells,** at the centred position, on this frame.
+- Its position jitter is the remaining open question: Part 81 is running, and the per-cell population through the Giant Fiber is registered after it.
+
+**What it would not say.**
+- One seed (one split);
+- variation within a cell beyond its sites;
+- the per-cell population's position jitter;
+- what about the varied cells lifts the size (found after Part 78's read, not tested).
+
+**What it leaves.** Part 80's third candidate is DONE.
+
+## Part 84. THE DETECTOR LATTICE, RESULT OF PART 81 (2026-12-01; `brain/lplc2PopulationFineCheck.json`, run once, committed unread at `0be7ca3ad`, then read ONCE; a reported check): **IT DOES NOT** set the jitter
+
+**Before the run:** the code was sabotaged with Part 82's (29 mutants, every one red by name). Part 82's result (Part 83) was read while this check was running.
+
+| fraction | isotropic theta\*, fine (coarse) | per-arm theta\*, fine (coarse) | Delta, fine (coarse) |
+|---|---|---|---|
+| 0 | 37.1 (36.9) | 41.1 (41.1) | 3.99 (4.21) |
+| 0.25 | 39.1 (39.1) | 40.0 (41.3) | 0.81 (2.20) |
+| 0.5 | 40.7 (41.4) | 40.1 (41.4) | -0.61 (0.00) |
+| 0.75 | 36.9 (36.8) | 39.1 (39.2) | 2.17 (2.37) |
+| 1 | 37.4 (39.2) | 39.0 (39.1) | 1.58 (-0.12) |
+
+- **THE READING: IT DOES NOT.** The isotropic spread is 3.79 on the fine lattice against 4.58 on the coarse: 0.83 of it, over the 0.8 line.
+- **Reported:**
+  - the per-arm spread, 2.09 (coarse 2.33);
+  - the distinct r/v 80 ms peak sizes over the ten runs, 6 (coarse 5);
+  - every theta\* within 2.2 of its coarse value, most within 0.7.
+
+**Against the expectation (written first):** "SETS THE JITTER", about 40: NO. "IN PART", about 35: NO. "DOES NOT", about 25: YES.
+
+**What it says.**
+- **Sampling the image four times as densely leaves the jitter almost where it was** (3.79 against 4.58), with the same rise and fall over the five positions.
+- **So the detectors' one-degree lattice is not what makes a population's theta\* move with the loom.**
+- **Not tested; what is left:**
+  - the cells' own one-degree grid (whole-degree placement, one-degree masks);
+  - the population itself: about 85 cells at fixed places, so the loom meets a different arrangement of cells as it moves. If that is the cause, the jitter is a property of the real population, not of the method.
+- **For every reading since Part 42, a single position's theta\* carries a few degrees of position dependence.** Readings that differ by less than about 4 degrees at one position are within it.
+
+**What it would not say.**
+- A finer detector baseline (the detectors kept one degree);
+- which of the remaining two sources it is;
+- the left side.
+
+**What it leaves.**
+- Part 80's first candidate is DONE.
+- **The per-cell population through the Giant Fiber (registered next, Part 85)** stays on the coarse lattice: the fine one does not remove the jitter, and the coarse keeps Part 78's numbers comparable. It runs at all five of Part 75's positions, so the jitter is measured, not assumed.
+- **A candidate, not registered:** the cells placed off the whole-degree grid (sub-pixel windows), to tell the cells' grid from the population's own arrangement.
+
+## Part 85. THE PER-CELL POPULATION THROUGH THE GIANT FIBER, AGAINST THE FLY, REGISTERED (2026-12-01; after Part 84's result, which chose its lattice, and before its code and any run)
+
+Keith, 2026-12-01: "1, 2, and 3" (the second). Part 78 found the per-cell population's own theta\* at Ache's position is 47.1, near the fly's Giant Fiber 46.3. Part 83 found the per-cell variation real. This is the like-for-like test, through the Giant Fiber, against the fly's peak times.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 84, in particular:
+  - Part 78 (per-cell theta\* 53.3 centred, 47.1 at Ache's position);
+  - Part 83 (the halves give 53.4 and 53.3);
+  - Part 84 (the lattice does not set the jitter; the isotropic cell's theta\* spreads 3.8 to 4.6 over Part 75's positions);
+  - Parts 71 and 74's couplings (coupled theta\* 1.5 to 2 below the population's).
+- **Not seen:** the per-cell population at Part 75's three middle positions, and any coupling of it.
+- **This round follows reads** (Parts 78 and 84), and is weighed that way.
+
+**THE POPULATION (fixed now):** Part 76's per-cell population (Part 70's rule cell by cell, Part 68's median field, the coarse lattice) at Part 75's five loom positions, from the population's centre to Ache's position. Part 42's four looms.
+
+**THE GIANT FIBER (fixed now): Part 59's coupling, as in Parts 69 and 73.** V_GF = W_LPLC2 s P(t - 19 ms) + Ache's LC4 term and inhibitions, smoothed over 2.5 ms. s comes from each position's own r/v 40 ms peak. Ache's LC4 term is kept: Part 79 found its placement moves nothing.
+
+**THE READINGS (fixed now).**
+1. **Part 57's three, at Ache's position** (fraction 1): against the fly, against Ache's model, and "CLOSER" or "NOT CLOSER".
+2. **"THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE"** iff the four coupled peaks' fitted theta\* at Ache's position is within 5 of 46.3; otherwise "IT DOES NOT". Part 58's method, now a reading.
+3. **"IT HOLDS ACROSS POSITIONS"** iff the coupled theta\* is within 5 of 46.3 at all five positions; otherwise "IT DOES NOT".
+- **Reported:**
+  - the population's own theta\* at each position, and its spread (the per-cell population's jitter, which Part 78 left open);
+  - the coupled peaks at each position;
+  - the mean |error| at Ache's position against Part 74's 18.8 and Ache's 12.4.
+
+**EXPECTATIONS.**
+- At Ache's position, against the fly: "AS THE FLY", about 10 %; "IN PART", about 70 %; "NOT AS THE FLY", about 20 %.
+- The fastest loom should stay late (LC4's term sets it; Part 79).
+- "CLOSER", about 35 %.
+- Reading 2, about 55 %. The population's 47.1 less the 1.5 to 2 the coupling has taken gives about 45.
+- Reading 3, about 35 %. The centred per-cell population was 53.3, so the coupled theta\* near the centre may be over 51.3.
+
+**What it would not say.**
+- The fastest loom's cause (Part 79);
+- the sub-fields' shapes, each cell's own territory, the window, one side;
+- which of the jitter's remaining sources it is (Part 84);
+- the fly's 46.3 found after a read (Part 58).
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell [--write | --read]` writes `brain/lplc2PopulationGfPerCell.json` once, committed unread, then read once.
+
+## Part 86. THE PER-CELL POPULATION THROUGH THE GIANT FIBER, RESULT OF PART 85 (2026-12-01; `brain/lplc2PopulationGfPerCell.json`, run once, committed unread at `dca7bf889`, then read ONCE): **IN PART** against the fly, **IN PART** against Ache's model, **CLOSER TO THE FLY THAN ACHE'S MODEL** (6.5 ms against 12.4), **BEHAVES AT THE FLY'S SIZE** (43.7), and **IT HOLDS ACROSS POSITIONS**
+
+**Before the run:**
+- The code and command were sabotaged: 10 mutants, every one red by name on the first pass.
+- The new block repeated lines of Parts 76 and 82, so three of their anchors were re-anchored (each red) and Part 76's rows were held to its own block.
+- Parts 69, 73, 75, 77 and 81's sets were re-run on this code: every one red.
+
+**THE ENDS:** the centred and Ache's-position populations reproduce Part 76's runs frame for frame.
+
+| fraction | the loom | counted | the population's theta\* | the coupled peaks (ms) | coupled theta\* | against the fly's 46.3 |
+|---|---|---|---|---|---|---|
+| 0 | 62.0, 4.6 | 87 | 53.3 | +7.7, -16.6, -58.2, -144.4 | **49.7** | +3.4 |
+| 0.25 | 59.0, 6.2 | 86 | 48.4 | +7.7, -14.6, -62.2, -152.4 | **47.1** | +0.9 |
+| 0.5 | 56.0, 7.8 | 85 | 44.6 | +7.7, -15.6, -71.2, -168.4 | **43.1** | -3.2 |
+| 0.75 | 53.0, 9.4 | 84 | 44.7 | +7.7, -16.6, -74.2, -168.4 | **43.2** | -3.1 |
+| 1 (Ache's) | 50.0, 11.0 | 83 | 47.1 | +7.7, -21.6, -71.2, -168.4 | **43.7** | -2.6 |
+
+**THE READINGS (fixed first), at Ache's position:**
+1. **Against the fly: IN PART.** r/v 20, 40 and 80 are within their margins (0.64, 0.51 and 0.16 of them). r/v 10 is outside (1.62), not beyond twice.
+
+| r/v | coupled | THE FLY | margin | coupled - fly / margin | Ache's model | Part 74 |
+|---|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (3.10 mV) | -2.0 | 6.0 | +1.62 | -2.3 | +7.7 |
+| 20 ms | -21.6 ms (2.60 mV) | -17.8 | 6.0 | -0.64 | -29.6 | -26.6 |
+| 40 ms | -71.2 ms (2.67 mV) | -64.1 | 13.8 | -0.51 | -81.2 | -84.2 |
+| 80 ms | -168.4 ms (2.39 mV) | -163.0 | 33.6 | -0.16 | -183.4 | -199.4 |
+
+2. **Against Ache's model: IN PART.** r/v 40 and 80 are within. r/v 10 is at exactly twice its margin and r/v 20 at 1.35: outside, not beyond twice.
+3. **Closer: CLOSER TO THE FLY THAN ACHE'S MODEL.** The mean |error| is **6.5 ms**, against Ache's model's 12.4 (Part 74: 18.8; Part 60: 15.3). **It is the first model in this note closer to the fly than Ache's fitted one.**
+4. **The fly's size: THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE.** The coupled peaks' theta\* is 43.7 (R^2 0.9993), 2.6 under 46.3.
+5. **Across positions: IT HOLDS ACROSS POSITIONS.** The coupled theta\* is between 43.1 and 49.7 at all five, every one within 5 of 46.3.
+- **Reported:**
+  - the per-cell population's own theta\* spreads 8.76 over the five positions (53.3 to 44.6), twice the isotropic cell's 4.58 (Part 80);
+  - the coupled spread is 6.60.
+
+**Against the expectation (written first):**
+- At Ache's position, against the fly: "AS THE FLY", about 10: NO. "IN PART", about 70: YES. "NOT AS THE FLY", about 20: NO.
+- The fastest loom stayed late, as expected (+7.7 ms, the fifth time).
+- "CLOSER", about 35: YES.
+- Reading 2, about 55: YES.
+- Reading 3, about 35: YES. Its doubt (the centred coupled theta\* over 51.3) did not come true: the coupling took 3.6 off the centred 53.3, more than the 1.5 to 2 it took in Parts 60, 71 and 74.
+
+**What it says.**
+- **With each LPLC2 cell's own measured sub-fields** (Parts 65-66 and 76, shown real in Part 83), the connectome-placed population, through Ache's measured 19 ms latency and his other components, **puts the Giant Fiber's peaks within the fly's margins at the three slower looms.** At r/v 80 ms it is 5.4 ms from the fly's -163.0; at r/v 40, 7.1 ms; at r/v 20, 3.8 ms.
+- **The medians did not** (Part 74: 18.8 ms, the slow looms 9 to 36 ms early). The difference is the cells' variation, which the medians averaged away.
+- **The size threshold now matches the fly's at every position tried** (43.1 to 49.7 against 46.3), though it moves 6.6 degrees between them.
+- **What still misses is the fastest loom,** for the reason Part 79 found: at r/v 10 ms the LPLC2 population is weak, so Ache's LC4 velocity term sets a peak after contact. Its fix is in time, not in where cells look.
+- **Weighed honestly:**
+  - this round follows a chain of reads (Parts 78, 83 and 84);
+  - the fly's 46.3 was found after a read (Part 58);
+  - nothing was fitted. The cells are measured, the coupling is Ache's, the scale is set at r/v 40 as since Part 44, and the delay is Ache's measurement.
+
+**What it would not say.**
+- That the per-cell population is right at the fastest loom (it is not);
+- the jitter's source (Part 84 left two candidates);
+- the sub-fields' shapes, each cell's own territory, the window, the left side;
+- that 19 ms is the LPLC2 path's latency (it is the LC4 path's, measured);
+- the fly's spread across flies.
+
+**What it leaves.**
+- Part 80's second candidate is DONE. Every candidate Keith asked for in this run of rounds is DONE.
+- **Candidates, not registered:**
+  - **The fastest loom:** an LPLC2 population that stays strong at r/v 10 ms (the motion detectors' speed tuning against T4/T5's measured tuning), or a dynamic LC4 (von Reyn 2017, not yet read).
+  - **The jitter's source:** the cells placed off the whole-degree grid (Part 84's candidate). It now matters more: the per-cell population's own spread is 8.8.
+  - **The left side:** the per-cell population of the left cells, against Ache's right-eye loom mirrored, as a replication.
+
+## Part 87. THE FASTEST LOOM: IS THE MODEL'S LPLC2 WEAKER THERE THAN THE FLY'S? A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with two readings)
+
+Keith, 2026-12-01: "lets do all 3" (Part 86's three candidates; this is the first). At r/v 10 ms every coupling's Giant Fiber peak sits at +7.7 ms, after contact, against the fly's -2.0. Part 79 found LC4's placement does not move it. The other suspect is LPLC2 being too weak at fast looms.
+
+**THE SOURCE FOR THE FLY:** Klapoetke et al. 2017, read in Part 3 from Keith's copy (values read off the plots then).
+- **Single cells** (Extended Data 10d,e): the peak response is about 45 % of its maximum at r/v 10 ms, 70 % at 40, 85 % at 80, 95 % at 160 and 100 % at 320.
+- **The population** (Figure 2e): about 30 % at r/v 10 and about 80 % from 40 on. So its ratio of r/v 10 to 40 is 0.375.
+- No T4/T5 temporal tuning could be read here: the papers found are not in PubMed Central. The detectors' constants are Zhao et al. 2023's (an engineering model), not measured T4/T5 ones. LPLC2's own measured tuning is the more direct test.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 86. **Not seen:** any model cell's or population's peak height by r/v at the fastest loom. Part 85's run holds the population's heights, but they were never printed or read.
+
+**THE MODEL (fixed now).**
+- **A single cell:** Part 70's per-arm cell (the medians), one cell with the loom centred on it. Part 42's frame and detectors; looms of r/v 10, 20, 40, 80, 160 and 320 ms (10 to 90 degrees). Its peak response at each, as a fraction f of the largest of the six.
+- **The population:** Part 85's committed per-cell populations at Part 75's five positions. q = the r/v 10 ms peak height over the r/v 40 one, at each position; **the median over the five is read.** Klapoetke's population sat at a screen position (35, 0) under a 55-degree head pitch, which does not place it in this frame, so the five positions stand in for it.
+
+**THE READINGS (fixed now).**
+- **A, the single cell:** "AS WEAK AS THE FLY'S CELL" iff f(10) is within 0.15 of 0.45; "WEAKER THAN THE FLY'S" iff f(10) < 0.30; "STRONGER THAN THE FLY'S" iff f(10) > 0.60.
+- **B, the population:** "AS WEAK AS THE FLY'S POPULATION" iff q is within 0.15 of 0.375; "WEAKER" iff q < 0.225; "STRONGER" iff q > 0.525.
+- 0.15 is a stated allowance for values read off plots.
+- **What follows:** if neither reads WEAKER, the model's LPLC2 is not weaker at the fastest loom than the fly's, and the late peak is not LPLC2's doing. That leaves LC4's dynamics (von Reyn 2017, not yet read).
+- **Reported:** f at every r/v against Klapoetke's curve; q at each position.
+
+**EXPECTATIONS.**
+- A: "AS WEAK", about 50 %; "WEAKER", about 25 %; "STRONGER", about 25 %.
+- B: "AS WEAK", about 45 %; "WEAKER", about 30 %; "STRONGER", about 25 %.
+- Part 43 found the population about half as strong at r/v 10 as at 40, between the fly's single-cell (0.64) and population (0.375) ratios.
+
+**What it would not say.**
+- T4/T5's own tuning;
+- Klapoetke's exact stimulus (its final size and start are not in the pages read; this uses 10 to 90 degrees);
+- the calcium indicator's nonlinearity in the fly's numbers;
+- LC4.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --speed [--write | --read]` writes `brain/lplc2PopulationSpeedCheck.json` once (the single cell's six peaks, and q from Part 85's run), committed unread, then read once.
+
+## Part 88. THE JITTER'S SOURCE: THE CELLS OFF THE WHOLE-DEGREE GRID, A REPORTED CHECK, ITS METHOD WRITTEN BEFORE IT IS RUN (2026-12-01; a reported check with two readings)
+
+Keith, 2026-12-01: "lets do all 3" (the second). Part 84 found the detector lattice does not set the jitter. That leaves the cells' own whole-degree placement, or the population's real arrangement. The per-cell population's theta\* spreads 8.76 over Part 75's five positions (Part 86); the isotropic cell's 4.58 (Part 80).
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 87; that `placeCellsCalibrated` rounds each cell to whole degrees and `windowOf` reads whole-pixel windows. **Not seen:** any run with unrounded cells.
+
+**THE PLACEMENT (fixed now).**
+- Each cell at its exact (unrounded) position on the frame.
+- **Its window is read by bilinear interpolation:** the four whole-pixel windows around the exact position, weighted by the fractional parts. At a whole-degree position it is the whole-pixel window itself.
+- The interpolation also blurs the input by up to half a pixel. That is stated, not corrected.
+
+**THE RUNS (fixed now):** Part 75's five positions, with two populations: the isotropic built cell (against Part 80's 4.58) and Part 76's per-cell population (against Part 86's 8.76). Part 42's four looms, the coarse detector lattice.
+
+**THE READINGS (fixed now), one for each population.** S = the largest minus the smallest theta\* over the five positions.
+- **"THE CELLS' GRID SETS THE JITTER"** iff S unrounded is at most half its rounded value;
+- **"IT DOES NOT"** iff it is at least 0.8 of it;
+- otherwise **"IN PART"**.
+- **Reported:** each position's theta\* against its rounded value; the distinct r/v 80 ms peak sizes.
+- If neither reads that the grid sets it, the jitter is the population's own: about 85 cells at fixed places, which the loom meets differently as it moves.
+
+**EXPECTATIONS.**
+- The isotropic: "SETS THE JITTER", about 30 %; "IN PART", about 30 %; "DOES NOT", about 40 %.
+- The per-cell: about the same.
+
+**What it would not say.**
+- The cells' one-degree masks (still one degree);
+- other positions;
+- the left side.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --unrounded [--write | --read]` writes `brain/lplc2PopulationUnroundedCheck.json` once, committed unread, then read once.
+
+## Part 89. THE LEFT SIDE AS A REPLICATION OF PART 86, REGISTERED (2026-12-01; before its data are fetched, before its code, and before any run)
+
+Keith, 2026-12-01: "lets do all 3" (the third). Part 86 found the right per-cell population, through the Giant Fiber, closer to the fly than Ache's model. The left cells are an independent set of cells, measured the same way.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 88, in particular:
+  - Part 52's left placement;
+  - Part 53's left population (theta\* 38.7, its centre at azimuth -62.3, elevation 8.2 in Part 52's run);
+  - Part 48's left fit (IN PART: its DRA runner-up 0.23 columns behind).
+- **Not seen:** any left cell's lobula-plate sites.
+
+**THE DATA (fetched first, committed before any measurement):** every left LPLC2 cell's lobula-plate sites, by Part 65's tool and rule with the side switched: s.`LOP(L)`, one LOP_L_layer_* and one LOP_L_col_* flag. Written to `vendor/male-cns/lplc2-lop-subfields-left.json`, with its PROVENANCE entry and the orrery's record.
+
+**THE GEOMETRY (fixed now).**
+- Each left cell's sub-fields by Part 65's rule (30-site minimum, sqrt(2) x RMS), through Part 48's left fit and Zhao's map, mirrored as Part 52 mirrors (azimuth negated).
+- **The arms:** by Part 70's rule on the left's own per-layer medians. The rule finds each layer's arm from its median's direction, and stops if two layers claim one arm.
+- **Each cell its own** by Part 76's rule.
+- **The field:** Part 68's right median (46.9). No left LPi data is fetched.
+
+**THE POPULATION AND THE GIANT FIBER (fixed now).**
+- The left cells placed as Part 52 places them, about five loom positions on the great circle from the left population's centre (Part 52's run) to Ache's position mirrored (azimuth -50, elevation 11).
+- Part 42's four looms; Part 85's coupling (Part 59's, s from each position's own r/v 40 peak).
+
+**THE READINGS (fixed now), at the mirrored Ache's position.**
+1. Part 57's three, against the same fly values.
+2. **"THE PER-CELL GIANT FIBER BEHAVES AT THE FLY'S SIZE"** (Part 85's reading 2).
+3. **"IT HOLDS ACROSS POSITIONS"** (Part 85's reading 3).
+4. **"THE LEFT REPLICATES THE RIGHT"** iff the left reads both "CLOSER TO THE FLY THAN ACHE'S MODEL" and "BEHAVES AT THE FLY'S SIZE"; otherwise "IT DOES NOT".
+- **Reported:** the left's per-layer medians against the right's; the arm assignment; the left population's own theta\* at each position.
+
+**EXPECTATIONS.** "CLOSER", about 45 %; "BEHAVES AT THE FLY'S SIZE", about 55 %; "HOLDS ACROSS POSITIONS", about 35 %; "REPLICATES", about 35 %.
+
+**What it would not say.**
+- **Ache recorded the right Giant Fiber with the loom on the right.** The left comparison assumes the fly is left-right symmetric.
+- The left fit is IN PART (Part 49);
+- the left's own inhibitory field (the right's median is used);
+- the fastest loom (Part 79).
+
+**The code, after its data.** `tools/maleCnsLplc2Subfields.py --side L`; `tools/ship/takeLplc2Population.mjs --gf --per-cell --side L --eyemap <json> [--write | --read]` writes `brain/lplc2PopulationGfPerCellLeft.json` once, committed unread, then read once.
+
+## Part 90. THE FASTEST LOOM, RESULT OF PART 87 (2026-12-01; `brain/lplc2PopulationSpeedCheck.json`, run once, committed unread at `141297180`, then read ONCE; a reported check): the model's LPLC2 is **AS WEAK AS THE FLY'S** at the fastest loom, cell and population
+
+**Before the run:** the code was sabotaged with Part 88's (20 mutants, every one red by name). An anchor scan over every earlier set re-anchored 13 that the new functions had made ambiguous (each red).
+
+| r/v | 10 ms | 20 | 40 | 80 | 160 | 320 |
+|---|---|---|---|---|---|---|
+| the model cell (fraction of its largest) | **0.37** | 0.69 | 0.96 | 1.00 | 0.79 | 0.46 |
+| the fly's cell (Klapoetke, Part 3) | **0.45** | -- | 0.70 | 0.85 | 0.95 | 1.00 |
+
+- **READING A, the single cell: AS WEAK AS THE FLY'S CELL.** 0.37 against 0.45, within the 0.15 allowance.
+- **The population:** the r/v 10 over 40 ms peak height of Part 85's per-cell runs is 0.424, 0.392, 0.427, 0.466 and 0.537 at the five positions; the median **0.427**.
+- **READING B, the population: AS WEAK AS THE FLY'S POPULATION.** 0.427 against 30 / 80 = 0.375.
+
+**Against the expectation (written first):** A "AS WEAK", about 50: YES. B "AS WEAK", about 45: YES.
+
+**What it says.**
+- **At the fastest loom the model's LPLC2 is no weaker than the fly's,** by its single cells and by its population, as Klapoetke measured them.
+- **So the Giant Fiber's late peak at r/v 10 ms (+7.7 against the fly's -2.0) is not LPLC2's doing.**
+  - With Part 79 (LC4's placement moves nothing), what remains is LC4 in time: an adapting or high-pass LC4, as Ache describes it from von Reyn 2017.
+  - Ache's own linear fit of LC4's input is poorest there (R^2 0.23).
+- **Reported, found after the read, not tested:** the model cell's tuning is not the fly's at the slow end.
+  - It is strongest at r/v 80 ms and falls at 160 and 320 (0.79 and 0.46).
+  - The fly's keeps rising to 320 (0.95, 1.00).
+  - The detectors' 250 ms high-pass (Zhao et al. 2023's constant, not a measured one) is the likely cause.
+  - Ache's looms stop at r/v 80, so no reading so far has depended on it.
+
+**What it would not say.**
+- T4/T5's own tuning;
+- Klapoetke's exact stimulus (start and end sizes; 10 to 90 degrees used here);
+- the calcium indicator's nonlinearity;
+- the fly's values were read off plots (Part 3).
+
+**What it leaves.**
+- Part 86's first candidate is DONE, as far as it can go without von Reyn 2017.
+- **Candidates, not registered:**
+  - **A dynamic LC4,** once von Reyn et al. 2017 (Neuron 94:1190, PMID 28641115; not in PubMed Central) can be read. Keith's copy is the way.
+  - **The detectors' slow end:** the high-pass constant against the fly's rising tuning at r/v 160 and 320 ms, before any round uses slower looms.
+
+## Part 91. THE LEFT SIDE AS A REPLICATION, RESULT OF PART 89 (2026-12-01; `brain/lplc2PopulationGfPerCellLeft.json`, run once, committed unread at `781943b76`, then read ONCE): **IN PART** against the fly, **NOT CLOSER** (13.0 ms against Ache's 12.4), **IT DOES NOT** behave at the fly's size (39.3), and **THE LEFT DOES NOT REPLICATE THE RIGHT**
+
+**Before the run:**
+- The left cells' sites were fetched first and committed before any measurement (`755be5933`: 94 cells, 69,721 sites, every one placed), with their PROVENANCE entry. The orrery recorded them in a 2026-12-01 belt record (`eda445cc1`; sabotage B7 2 red by name).
+- The code was sabotaged: 11 mutants, every one red by name; Part 52's refit row was held to its own wording.
+- At the run, the left fit recomputed from Zhao's map was Part 48's (R0S + (-19, -19)).
+- Part 87's result (Part 90) was read before this run; Part 88's check was running.
+
+**THE LEFT GEOMETRY:** 94 cells, 368 layers with at least 30 sites.
+
+| layer | left offset (right) | left RMS (right) | left median east, north | left arm (right's) |
+|---|---|---|---|---|
+| 1 | 10.4 (12.3) | 10.0 (9.8) | -10.3, -0.4 | -x (+x) |
+| 2 | 9.5 (8.5) | 10.3 (11.2) | +9.0, -0.8 | +x (-x) |
+| 3 | 7.0 (6.7) | 9.0 (10.1) | -0.4, +6.2 | +y (+y) |
+| 4 | 8.9 (6.3) | 9.6 (11.9) | -0.6, -8.4 | -y (-y) |
+
+- **The arms come out mirrored, as they should:** layer 1 (front-to-back) points to -x on the left eye.
+- The lopsidedness differs:
+  - the azimuth pair is less uneven than the right's (10.4 and 9.5, against 12.3 and 8.5);
+  - the elevation pair is reversed (layer 4 out further than layer 3);
+  - the left radii are smaller (12.7 to 14.6, against 13.8 to 16.8).
+
+**THE POSITIONS:**
+
+| fraction | the loom | counted | the population's theta\* | coupled theta\* (the right's, Part 86) |
+|---|---|---|---|---|
+| 0 | -62.3, 8.2 | 92 | 43.0 | 41.5 (49.7) |
+| 0.25 | -59.3, 8.9 | 89 | 36.6 | 37.5 (47.1) |
+| 0.5 | -56.2, 9.6 | 88 | 39.2 | 37.9 (43.1) |
+| 0.75 | -53.1, 10.3 | 87 | 41.1 | 41.8 (43.2) |
+| 1 (Ache's mirrored) | -50.0, 11.0 | 86 | 38.5 | **39.3** (43.7) |
+
+**THE READINGS (fixed first), at Ache's position mirrored:**
+1. **Against the fly: IN PART.** r/v 20, 40 and 80 are within their margins (0.80, 0.80 and 0.79 of them); r/v 10 is outside (1.62), as on the right.
+2. **Against Ache's model: IN PART** (r/v 10 at exactly twice its margin, r/v 20 at 1.18).
+3. **Closer: NOT CLOSER.** The mean |error| is **13.0 ms** against Ache's model's 12.4 (the right's 6.5).
+4. **The fly's size: IT DOES NOT.** The coupled theta\* is 39.3, 7.0 under 46.3.
+5. **Across positions: IT DOES NOT.** Only fractions 0 and 0.75 (41.5, 41.8) are within 5 of 46.3.
+6. **THE REPLICATION: IT DOES NOT.**
+
+| r/v | left coupled | THE FLY | margin | left - fly / margin | right (Part 86) |
+|---|---|---|---|---|---|
+| 10 ms | +7.7 ms (2.98 mV) | -2.0 | 6.0 | +1.62 | +7.7 |
+| 20 ms | -22.6 ms (2.52 mV) | -17.8 | 6.0 | -0.80 | -21.6 |
+| 40 ms | -75.2 ms (2.67 mV) | -64.1 | 13.8 | -0.80 | -71.2 |
+| 80 ms | -189.4 ms (2.39 mV) | -163.0 | 33.6 | -0.79 | -168.4 |
+
+**Against the expectation (written first):**
+- "CLOSER", about 45: NO, by 0.6 ms.
+- "BEHAVES AT THE FLY'S SIZE", about 55: NO.
+- "HOLDS ACROSS POSITIONS", about 35: NO.
+- "REPLICATES", about 35: NO.
+
+**What it says.**
+- **Part 86's result does not replicate on the left.**
+  - The left per-cell population, measured and coupled the same way, puts the three slower looms within the fly's margins, as the right does.
+  - But it peaks earlier at r/v 40 and 80 (4 and 21 ms earlier than the right), and its size threshold sits about 39 against the right's 44 and the fly's 46.
+  - Its mean |error| (13.0) is Ache's (12.4), not better.
+- **So "closer to the fly than Ache's model" is the right side's, not yet the fly's.** Part 86 stands as read. Its weight is now one side of two.
+- **Why the sides differ is not tested.** Seen after the read:
+  - the left cells' sub-fields are less lopsided in azimuth, reversed in elevation, and smaller;
+  - Part 75 found lopsidedness and size move theta\*;
+  - the left fit is the weaker calibration (Part 49: its DRA runner-up 0.23 columns behind);
+  - the left's inhibitory field is the right's median, not its own;
+  - the fly's values are the right Giant Fiber's, with the loom on the right.
+  - Any of these, or the populations' own position jitter (6.4 degrees over the left's five positions), could carry the difference.
+
+**What it would not say.**
+- That the fly is asymmetric, or that the right result was luck;
+- the left's own LPi field;
+- the fastest loom (Parts 79 and 90).
+
+**What it leaves.**
+- Part 86's third candidate is DONE, and it qualifies Part 86.
+- **Candidates, not registered:**
+  - The left's own inhibitory field (its LPi partners, Part 67's rule).
+  - The left calibration's ambiguity: the left population with the DRA runner-up fit, as a sensitivity check.
+  - Both sides together, as one bilateral population (the fly's Giant Fiber pair sees both eyes).
+
+## Part 92. THE JITTER'S SOURCE, RESULT OF PART 88 (2026-12-01; `brain/lplc2PopulationUnroundedCheck.json`, run once, committed unread at `a0170e5c9`, then read ONCE; a reported check): the cells' grid **DOES NOT** set the isotropic cell's jitter, and sets the per-cell population's only **IN PART**
+
+**Before the run:** the code was sabotaged with Part 87's (20 mutants, every one red by name). Parts 87 and 89's results (Parts 90 and 91) were read while this check was running.
+
+| fraction | isotropic theta\*, unrounded (rounded) | per-cell theta\*, unrounded (rounded) |
+|---|---|---|
+| 0 | 36.6 (36.9) | 51.0 (53.3) |
+| 0.25 | 38.9 (39.1) | 48.7 (48.4) |
+| 0.5 | 41.4 (41.4) | 44.1 (44.6) |
+| 0.75 | 36.7 (36.8) | 44.7 (44.7) |
+| 1 | 39.2 (39.2) | 45.0 (47.1) |
+
+- **THE READING, the isotropic cell: IT DOES NOT.** Its spread is 4.81 unrounded against 4.58 rounded (1.05 of it).
+- **THE READING, the per-cell population: IN PART.** Its spread is 6.95 against 8.76 (0.79 of it, just under the 0.8 line).
+- **Reported:** six distinct r/v 80 ms peak sizes over the ten runs (Part 80's rounded runs: five).
+
+**Against the expectation (written first):**
+- The isotropic: "SETS THE JITTER", about 30: NO. "IN PART", about 30: NO. "DOES NOT", about 40: YES.
+- The per-cell, about the same: "IN PART".
+
+**What it says.**
+- **Placing every cell at its exact position leaves the isotropic population's jitter as it was** (36.6 to 41.4, rising and falling over the five positions as before).
+- **The per-cell population's spread shrinks by a fifth** (8.8 to 7.0). Its centred and Ache's-position values move by 2.3 and 2.1, toward each other.
+- **With Part 84** (the detector lattice does not set it either), **the jitter is mostly the population's own:**
+  - about 85 cells at fixed places, which the loom meets differently as it moves 13.5 degrees;
+  - the slow looms' peaks still fall on a few disc sizes.
+  - It is a property of a finite population of cells, as far as this model goes, not of the method's grids.
+- **For the readings:** a population's theta\* at one loom position carries about 5 (isotropic) to 7 (per-cell) degrees of position dependence. Comparisons at one position that differ by less than that are within it. Part 85's across-positions reading was the right way to read the per-cell population.
+- **Part 86 with unrounded cells, not re-run:** the per-cell population at Ache's position is 45.0 unrounded against 47.1 rounded. The coupled theta\* would likely move by about the same, and stay within 5 of 46.3. Not tested.
+
+**What it would not say.**
+- The cells' one-degree masks (still one degree);
+- the bilinear windows' half-pixel blur;
+- other positions;
+- the left side.
+
+**What it leaves.**
+- Part 86's second candidate is DONE. Every candidate Keith asked for in this run of rounds is DONE.
+- **A candidate, not registered:** the populations' theta\* over many loom positions (a grid, not one path), so that a population's size threshold is read as a distribution, not a value.
+
+## Part 93. WHY THE LEFT DIFFERS: ITS OWN INHIBITORY FIELD, AND THE RUNNER-UP CALIBRATION, REGISTERED (2026-12-01; before the left LPi data are fetched, before code, and before any run)
+
+Keith, 2026-12-01, supplying von Reyn et al. 2017: "lets do 1 through 4" (Part 92's four candidates). Part 91 found the left per-cell population does not replicate the right. Two of the differences listed there can be removed.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 92;
+- Part 48's left runner-up (R5 + (-19, -1), 0.23 columns behind the fit), which `alignSide48` returns.
+- **Not seen:** any left LPi data, or any left run under the runner-up.
+
+**(a) THE LEFT'S OWN INHIBITORY FIELD.**
+- **The data, fetched first:** every LPi cell presynaptic to the 94 left LPLC2 cells, with its left lobula-plate input sites, by Part 67's tool and rule with the side switched (`vendor/male-cns/lplc2-lpi-inputs-left.json`, its PROVENANCE entry, the orrery's record).
+- **The field:** Part 67's rule (the radially opposing types LPi12, LPi21, LPi34 and LPi43, weighted, sqrt(2) x RMS), through Part 48's left fit and Zhao's map, mirrored. The left median replaces the right's 46.9.
+- **The run:** Part 89's left per-cell population, unchanged but for the field, at its five positions; Part 85's coupling.
+- The territory is cut by the cell's window, so a field over 44.5 changes only the window's corners. It is run anyway.
+
+**(b) THE RUNNER-UP CALIBRATION.**
+- The left cells' directions, the left centre (Part 52's rule) and every left site are recomputed under R5 + (-19, -1) instead of R0S + (-19, -19).
+- Then Part 89's left per-cell population (its own geometry under the runner-up, the right's median field), at five positions from its own centre to Ache's position mirrored; Part 85's coupling.
+
+**THE READINGS (fixed now), each at Ache's position mirrored.**
+- **Part 85's five:** against the fly, against Ache's model, CLOSER, AT THE FLY'S SIZE, ACROSS POSITIONS.
+- **(a): "THE LEFT'S OWN FIELD MOVES IT"** iff the coupled theta\* differs from Part 91's 39.3 by more than 5; otherwise "IT DOES NOT".
+- **(b): "THE CALIBRATION MOVES THE LEFT"** iff it differs from 39.3 by more than 5; otherwise "IT DOES NOT".
+- 5 degrees is about the position jitter Part 92 measured (5 to 7).
+- **Both: Part 89's replication reading,** CLOSER and AT THE FLY'S SIZE together.
+
+**EXPECTATIONS.**
+- (a): "MOVES IT", about 10 % (Part 68: the field barely matters past the window); the replication, about 15 %.
+- (b): "MOVES THE LEFT", about 35 %; the replication, about 25 %.
+
+**What it would not say.** The fly's asymmetry; the left's LPi types beyond Part 67's set; a left fit better than both.
+
+**The code, after its data.** `tools/maleCnsLplc2LpiInputs.py --side L`; `tools/ship/takeLplc2Population.mjs --gf --per-cell --side L --left-field --eyemap <json>` and `--left-runner-up --eyemap <json>`, each `[--write | --read]`.
+
+## Part 94. BOTH SIDES' CELLS AS ONE POPULATION, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do 1 through 4" (the second).
+
+**A CORRECTION FIRST.** In the summary after Part 92 I wrote that "the fly's Giant Fibers receive from both sides". Part 1's own data says otherwise: the right Giant Fiber's LPLC2 partners are the right cells, and the left cells feed the left Giant Fiber. So this round does not model one Giant Fiber seeing both eyes. It pools the two sides' measured cells, by mirror symmetry, as two samples of one population of LPLC2 cells, and asks what that pooled population does at the fly's loom.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 93, in particular Parts 86 and 91 (right 43.7, left 39.3). **Not seen:** any pooled run.
+
+**THE POOL (fixed now).**
+- The right cells as in Part 85.
+- With them, the left cells mirrored into the right eye: azimuth negated, elevation kept; each its own sub-fields from Part 89's committed left geometry, its arms mirrored (+x and -x exchanged).
+- Part 68's median field for all.
+- Part 75's five positions (right centre to Ache's), Part 42's looms, Part 85's coupling (s from each position's own r/v 40 peak).
+
+**THE READINGS (fixed now):** Part 85's five at Ache's position. **Reported:** the pooled coupled theta\* at each position against the right's (Part 86) and the left's (Part 91).
+
+**EXPECTATIONS.** "CLOSER", about 40 %; "AT THE FLY'S SIZE", about 50 %; "ACROSS POSITIONS", about 30 %. A pooled theta\* between the two sides' is likely.
+
+**What it would not say.** That one Giant Fiber sees both eyes (it does not); the fly's asymmetry; the left calibration's ambiguity.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --pooled [--write | --read]` writes `brain/lplc2PopulationGfPooled.json` once.
+
+## Part 95. THE SIZE THRESHOLD AS A DISTRIBUTION OVER LOOM POSITIONS, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do 1 through 4" (the third). Part 92: a population's theta\* at one loom position carries 5 to 7 degrees of position dependence. This reads it over a grid.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 94. **Not seen:** any run off Part 75's path.
+
+**THE GRID (fixed now).**
+- 25 loom positions, every 5 degrees in azimuth and elevation about Ache's position: azimuth 40 to 60, elevation 1 to 21 on the right, and azimuth -60 to -40 on the left (mirrored).
+- At each, the side's per-cell population: Part 85's on the right, Part 89's on the left.
+- Part 42's four looms and Part 85's coupling.
+
+**THE READINGS (fixed now), per side.**
+- **"AT THE FLY'S SIZE AS A DISTRIBUTION"** iff the median over the 25 of the coupled theta\* is within 5 of 46.3; otherwise "IT DOES NOT".
+- **"CLOSER AS A DISTRIBUTION"** iff the median over the 25 of the mean |error| against the fly is under Ache's model's 12.4; otherwise "NOT CLOSER".
+- **Across sides: "THE SIDES AGREE AS DISTRIBUTIONS"** iff the two medians of the coupled theta\* differ by at most 5; otherwise "THEY DO NOT".
+- **Reported:** each distribution's 10th, 50th and 90th percentiles; the population's own theta\*; the position of the largest and smallest.
+
+**EXPECTATIONS.**
+- Right: "AT THE FLY'S SIZE", about 60 %; "CLOSER", about 45 %.
+- Left: about 30 % and 20 %.
+- "THE SIDES AGREE", about 40 %.
+
+**What it would not say.** Positions beyond the grid; the fastest loom; one Giant Fiber seeing both eyes.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --grid [--side L --eyemap <json>] [--write | --read]` writes `brain/lplc2PopulationGfGridRight.json` and `...Left.json`, each once.
+
+## Part 96. VON REYN'S SATURATING LC4 IN PLACE OF ACHE'S LINEAR TERM, REGISTERED (2026-12-01; before the figure is read, before its code, and before any run)
+
+Keith, 2026-12-01, supplying von Reyn, Nern, Williamson, Breads, Wu, Namiki and Card 2017, "Feature integration drives probabilistic behavior in the Drosophila escape response", Neuron 94:1190-1204, doi 10.1016/j.neuron.2017.05.036 (copyright 2017 Elsevier Inc.; not open access; read from Keith's copy, outside this repository): "lets do 1 through 4" (the fourth).
+
+**READ FOR THIS ROUND:**
+- **LC4's component is a SIGMOID of angular velocity:** equation 7 of the STAR Methods, Vm = C11 + C12 / (1 + e^(C14 (dtheta/dt(t - d2) - C13))). It is fitted "across r/v" to the LC4 component of the Giant Fiber's looming response (the control minus the LC4-silenced), Figure 7F, R^2 = 0.65 +- 0.12.
+- "Together, these data argue that LC4, as a population, act as a high-pass angular velocity filter"; "which start firing when looming passes a critical angular velocity threshold".
+- **"High-pass" here is a threshold in angular velocity, not a filter in time:** the sigmoid saturates.
+- **The constants C11 to C14 and the delay d2 are in their Table S1,** which is in the supplement, not in Keith's PDF. Figure 7F draws the fitted sigmoid as vector shapes (page 10; the flat top a rectangle at about 1.9 mV).
+- Ache 2019 later fitted LC4's input as LINEAR in angular velocity, in LPLC2-silenced flies (R^2 0.23 at r/v 10). The two papers estimate the same input differently.
+
+**SEEN BEFORE THIS WAS WRITTEN:** the text above; Figure 7 as rendered (the sigmoid rises between about 100 and 1,000 degrees/s on a log axis, flat from about 1,500); the drawing's structure (axes, ticks, the black shapes). No point of the curve has been measured.
+
+**THE SIGMOID (read first, committed before the coupling).**
+- `tools/vonReyn2017Fig7F.py` (read-only; the PDF given by path from outside this repository) finds panel F's axes and ticks from the drawing:
+  - x is logarithmic, the decades 10 to 10,000 degrees/s;
+  - y is -1 to 3 mV.
+- It takes the centre line of the black fitted curve (the black filled shapes and the plateau's rectangle inside the axes) and fits equation 7 to it by least squares, in LINEAR angular velocity as the equation is written.
+- It writes `brain/vonReyn2017Fig7F.json`: the four constants, the fit's largest residual, the PDF's sha256, and about 20 check points.
+- Anything ambiguous stops it.
+
+**THE LC4 TERM (fixed now).**
+- V_LC4(t) = s_v [sigmoid(dtheta/dt(t - d)) - sigmoid(0)], 0 until the stimulus has been on for d. The sigmoid's resting value is taken off, so the term is 0 with no motion, as Ache's.
+- **d is Ache's measured 19 ms** (von Reyn's d2 is in Table S1, not read).
+- **s_v makes the term at the r/v 40 ms run's largest dtheta/dt equal Ache's C1 dtheta/dt there** (Part 77's normalisation). So the shape is von Reyn's and the scale Ache's.
+
+**THE GIANT FIBER (fixed now):** Part 85's coupling at Ache's position, with the right per-cell population (recomputed; it must reproduce Part 85's peaks frame for frame) and this LC4 term in place of Ache's.
+
+**THE READINGS (fixed now).**
+1. **Part 77's: "THE FASTEST LOOM COMES WITHIN ITS MARGIN"** iff the r/v 10 ms coupled peak is within the fly's margin (6.0 ms) of -2.0; otherwise "IT DOES NOT".
+2. **Part 57's three:** against the fly, against Ache's model, CLOSER.
+- **Reported:**
+  - Ache's own model with this LC4 term in place of his (his other components unchanged), against the fly;
+  - each coupled peak against Part 86's.
+
+**EXPECTATIONS.**
+- Reading 1, about 40 %. At r/v 10 ms the disc passes 1,500 degrees/s about 26 ms before contact, so the term is flat for its last 16 ms. The coupled peak may come earlier, but the weak LPLC2 term may not hold it there.
+- Against the fly: "AS THE FLY", about 25 %; "IN PART", about 60 %.
+- "CLOSER", about 55 % (Part 86 was already closer).
+
+**What it would not say.**
+- von Reyn's own constants (Table S1) or delay: these are read off a figure;
+- that the sigmoid is LC4's own response (it is LC4's contribution to the Giant Fiber, estimated by subtraction);
+- the left side.
+
+**The code, after the figure is read.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-sigmoid [--write | --read]` writes `brain/lplc2PopulationGfSigmoidLc4.json` once, committed unread, then read once.
+
+## Part 97. VON REYN'S SATURATING LC4, RESULT OF PART 96 (2026-12-01; `brain/lplc2PopulationGfSigmoidLc4.json`, run once, committed unread at `5a5fd1664`, then read ONCE): **THE FASTEST LOOM COMES WITHIN ITS MARGIN**, **AS THE FLY**, IN PART against Ache's model, **CLOSER TO THE FLY THAN ACHE'S MODEL** (4.3 ms against 12.4)
+
+**Before the run:**
+- The sigmoid was read off Figure 7F's drawing first and committed before any coupling (`c3571cf08`): 104 centre points from 296 to 8,982 degrees/s, the largest residual 0.024 mV.
+
+| C11 | C12 | C13 | C14 |
+|---|---|---|---|
+| -0.644 mV | 2.539 mV | 490 degrees/s | -0.00285 s/degree |
+
+- The flat top is 1.90 mV. The drawing's black curve begins at about 296 degrees/s; below that only the coloured traces are drawn.
+- The code was sabotaged with Parts 93 to 95's: 31 mutants, every one red by name; two rows were tightened first.
+- **A gate went red and was pushed:** the commit carrying this code (`e01ba09c0`) left assertionShape red. A row's name slot held `hasF && hasR ? ...`. The push was not gated on that run's exit. It was fixed and re-gated before this run (`e72e42d58`).
+
+**THE TERM, AS USED:** s_v = 0.196, so the term equals Ache's C1 dtheta/dt at the r/v 40 ms run's largest angular velocity; the delay is Ache's 19 ms. **The population IS Part 85's at Ache's position, frame for frame.**
+
+**THE READINGS (fixed first):**
+1. **THE FASTEST LOOM COMES WITHIN ITS MARGIN.** The r/v 10 ms coupled peak is at **-1.3 ms**, against the fly's -2.0 (0.12 of its margin). It was +7.7 in every coupling before.
+2. **Against the fly: AS THE FLY.** Every r/v is within its margin. **It is the first "AS THE FLY" in this note.**
+3. **Against Ache's model: IN PART** (r/v 20 at 1.18 of its margin; the others within).
+4. **CLOSER TO THE FLY THAN ACHE'S MODEL:** the mean |error| is **4.3 ms**, against Ache's model's 12.4 (Part 86's 6.5).
+
+| r/v | coupled, von Reyn's LC4 | Part 86 (Ache's linear LC4) | THE FLY | margin | coupled - fly / margin | Ache's model |
+|---|---|---|---|---|---|---|
+| 10 ms | **-1.3 ms** (2.05 mV) | +7.7 | -2.0 | 6.0 | +0.12 | -2.3 |
+| 20 ms | -22.6 ms (2.67 mV) | -21.6 | -17.8 | 6.0 | -0.80 | -29.6 |
+| 40 ms | -70.2 ms (2.71 mV) | -71.2 | -64.1 | 13.8 | -0.44 | -81.2 |
+| 80 ms | -168.4 ms (2.39 mV) | -168.4 | -163.0 | 33.6 | -0.16 | -183.4 |
+
+- **Reported:**
+  - the coupled peaks fit a = -2.400, R^2 0.9996: **theta\* 45.2** (the fly's 46.3);
+  - **Ache's own model with this LC4 term** in place of his: peaks -6.3, -29.6, -80.2 and -183.4 ms, mean |error| 13.1, against the fly IN PART (r/v 20 at 1.97 margins). The sigmoid helps the connectome population, not Ache's fitted size term.
+
+**Against the expectation (written first):**
+- Reading 1, about 40: YES.
+- "AS THE FLY", about 25: YES. "IN PART", about 60: NO.
+- "CLOSER", about 55: YES.
+- The expectation's doubt (the weak LPLC2 term might not hold the peak early) did not come true.
+  - With LC4's term flat from about 26 ms before contact, the population's own term (strongest then) sets the peak at -1.3.
+  - With Ache's linear term, the LC4 term kept rising to the disc's stop and set it at +7.7.
+
+**What it says.**
+- **With each LPLC2 cell's measured sub-fields, the connectome-placed population, Ache's measured latency and von Reyn's saturating LC4, the modelled Giant Fiber's peak times are the fly's at every r/v tested, within the fly's own margins.** Nothing in the coupling was fitted to the fly.
+  - The cells are measured.
+  - The LC4 sigmoid's shape is von Reyn's, read off his figure.
+  - Its scale is set at r/v 40 ms to Ache's linear term there, as Part 77 set it.
+- **The fastest loom's lateness was LC4's linear form.** Parts 79 and 90 had cleared LC4's placement and LPLC2's speed tuning. Von Reyn's own description, a velocity threshold that saturates, is what moves it.
+- **Weighed honestly:**
+  - **one side.** The left per-cell population did not replicate the right with Ache's linear LC4 (Part 91), and the left with the sigmoid is not tested.
+  - **One loom position.** Part 92: a population's theta\* at one position carries 5 to 7 degrees of position dependence. Part 95's grid is running.
+  - **The sigmoid is read off a figure,** not von Reyn's Table S1. Its delay is Ache's 19 ms, not von Reyn's d2.
+  - **This round follows a chain of reads** (Parts 79, 86, 90). The fly's 46.3 was found after a read; the fly's peak times were not.
+
+**What it would not say.**
+- That von Reyn's sigmoid is LC4's own response (it is LC4's contribution to the Giant Fiber, by subtraction);
+- the left side;
+- other positions;
+- the Giant Fiber's spike (the model is its sub-threshold potential).
+
+**What it leaves.**
+- Part 92's fourth candidate is DONE.
+- **Candidates, not registered:**
+  - **The sigmoid with the left per-cell population** (Part 89's), and over Part 95's grid on both sides: is AS THE FLY the model's, or the right side's at one position?
+  - **Von Reyn's Table S1,** if Keith can supply the supplement: the constants and d2 as published, in place of the figure's reading.
+
+## Part 98. WHY THE LEFT DIFFERS (a), ITS OWN INHIBITORY FIELD, RESULT OF PART 93 (a) (2026-12-01; `brain/lplc2PopulationGfLeftField.json`, run once, committed unread at `7f6edfffa`, then read ONCE): **IT DOES NOT** move the left; **IT DOES NOT** replicate
+
+**Before the run:**
+- The left LPi data were fetched first and committed before any measurement (`85112bc2`: 2,062 pairs, 290 LPi cells, 567,358 sites, every one placed), with their PROVENANCE entry; the orrery recorded them (`9c01901e0`; sabotage B8 2 red by name).
+- The code was sabotaged with Parts 94 to 96's (31 mutants, every one red by name).
+- At the run, the left fit recomputed from Zhao's map was Part 48's, and the left cells recomputed under it were its run's, angle for angle.
+- Part 96's result (Part 97) was read while this was running.
+
+**THE LEFT'S OWN FIELD:** every one of the 94 left cells has a radially opposing LPi field. The median is **45.1 degrees** (10th to 90th percentile 34.9 to 73.0), against the right's 46.9; it is cut by the window too.
+
+**THE READINGS (fixed first), at Ache's position mirrored:**
+- Against the fly: IN PART. Against Ache's model: IN PART. CLOSER: NOT CLOSER (13.0 ms).
+- AT THE FLY'S SIZE: IT DOES NOT (39.3). ACROSS POSITIONS: IT DOES NOT.
+- **"THE LEFT'S OWN FIELD MOVES IT": IT DOES NOT.** The coupled theta\* is 39.3 at Ache's position mirrored, Part 91's to the tenth.
+- **The replication: IT DOES NOT.**
+- **Every population peak at every position is Part 91's, frame for frame and height for height** (20 of 20). The traces differ only off their peaks: the coupled r/v 10 ms peak is 2.980 mV against 2.976.
+
+**Against the expectation (written first):** "MOVES IT", about 10: NO. The replication, about 15: NO.
+
+**What it says.**
+- **The left's own inhibitory field is nearly the right's (45.1 against 46.9).** Past the cell's 44.5-degree window, the difference reaches only the window's corners, where it does not move a peak.
+- **So the right's field was not why the left differs.** Part 68 found the same for the right: past the window, the field barely matters.
+
+**What it would not say.** The territory's half-disc shape; LPi types outside Part 67's set; the left with von Reyn's LC4 (not run).
+
+**What it leaves.** Part 93's (b), the runner-up calibration, is running.
+
+## Part 99. BOTH SIDES' CELLS AS ONE POPULATION, RESULT OF PART 94 (2026-12-01; `brain/lplc2PopulationGfPooled.json`, run once, committed unread at `9951dda67`, then read ONCE): IN PART against the fly, **CLOSER TO THE FLY THAN ACHE'S MODEL** (10.0 ms), **AT THE FLY'S SIZE** (41.5), and **IT DOES NOT** hold across positions (41.2 at one position)
+
+**Before the run:** the code was sabotaged with Parts 93, 95 and 96's (31 mutants, every one red by name). Parts 96 and 93 (a)'s results (Parts 97 and 98) were read while this ran. It uses Ache's linear LC4 term, as registered.
+
+| fraction | the loom | counted (left among them) | the population's theta\* | coupled theta\* | the right's (Part 86) | the left's (Part 91) |
+|---|---|---|---|---|---|---|
+| 0 | 62.0, 4.6 | 175 (88) | 49.4 | **45.4** | 49.7 | 41.5 |
+| 0.25 | 59.0, 6.2 | 174 (88) | 44.9 | **43.3** | 47.1 | 37.5 |
+| 0.5 | 56.0, 7.8 | 172 (87) | 42.7 | **41.2** | 43.1 | 37.9 |
+| 0.75 | 53.0, 9.4 | 171 (87) | 45.4 | **42.2** | 43.2 | 41.8 |
+| 1 (Ache's) | 50.0, 11.0 | 169 (86) | 42.7 | **41.5** | 43.7 | 39.3 |
+
+**THE READINGS (fixed first), at Ache's position:**
+1. **Against the fly: IN PART.** r/v 20, 40 and 80 are within their margins (0.80, 0.73, 0.46); r/v 10 is outside (1.62), the linear LC4 term's +7.7 again.
+2. **Against Ache's model: IN PART.**
+3. **CLOSER TO THE FLY THAN ACHE'S MODEL:** the mean |error| is 10.0 ms against 12.4 (the right alone 6.5, the left alone 13.0).
+4. **AT THE FLY'S SIZE:** the coupled theta\* is 41.5, 4.8 under 46.3, within the band by 0.2.
+5. **ACROSS POSITIONS: IT DOES NOT.** At fraction 0.5 it is 41.2, 5.1 under.
+
+**Against the expectation (written first):** "CLOSER", about 40: YES. "AT THE FLY'S SIZE", about 50: YES, at the edge. "ACROSS POSITIONS", about 30: NO, at the edge.
+
+**What it says.**
+- **Pooled, the two sides' measured cells sit between the two sides**, nearer the right: coupled theta\* 41 to 45 against the right's 43 to 50 and the left's 37 to 42.
+- **The pooled population is closer to the fly than Ache's model,** without the right side alone, but it is held at two band edges either way (0.2 inside at Ache's position, 0.1 outside at another). So the readings say less than their words: the pool is about 4 to 5 degrees under the fly's 46.3 on this path.
+- **With Ache's linear LC4 term the fastest loom stays late (+7.7),** as in every linear coupling.
+- **Part 97's von Reyn sigmoid was not part of this round.** The pool with it is not tested.
+
+**What it would not say.** That one Giant Fiber sees both eyes (it does not; Part 94's correction); the fly's asymmetry; the pool with von Reyn's LC4.
+
+**What it leaves.** Part 93 (b) and Part 95's grids are running.
+
+## Part 100. WHY THE LEFT DIFFERS (b), THE RUNNER-UP CALIBRATION, RESULT OF PART 93 (b) (2026-12-01; `brain/lplc2PopulationGfLeftRunnerUp.json`, run once, committed unread at `f163e0d70`, then read ONCE): **IT DOES NOT** move the left by more than 5 (35.8 against 39.3); it fits the fly WORSE; and under it the layers point the wrong way
+
+**Before the run:** as Part 98's. At the run, the left cells recomputed under Part 48's fit were its run's, angle for angle, before the runner-up (R5 + (-19, -1)) was applied.
+
+**UNDER THE RUNNER-UP:** the left centre moves from azimuth -62.3, elevation 8.2 to -57.8, 10.9.
+
+| layer | offset | RMS | median east, north | arm |
+|---|---|---|---|---|
+| 1 | 10.4 | 10.1 | +4.3, **+8.6** | **+y** |
+| 2 | 9.2 | 10.5 | -2.2, **-8.4** | **-y** |
+| 3 | 7.4 | 9.5 | **-6.2**, +2.9 | **-x** |
+| 4 | 9.3 | 9.9 | **+8.5**, -1.4 | **+x** |
+
+| fraction | the loom | counted | coupled theta\* |
+|---|---|---|---|
+| 0 | -57.8, 10.9 | 92 | 39.7 |
+| 0.25 | -55.8, 10.9 | 91 | 35.6 |
+| 0.5 | -53.9, 11.0 | 91 | 35.7 |
+| 0.75 | -52.0, 11.0 | 89 | 37.9 |
+| 1 | -50.0, 11.0 | 89 | **35.8** |
+
+**THE READINGS (fixed first), at Ache's position mirrored:**
+- Against the fly: IN PART. r/v 20 is beyond twice its margin (2.30); r/v 40 (1.88), 80 (1.47) and 10 (1.62) are outside it.
+- Against Ache's model: IN PART. CLOSER: NOT CLOSER (24.8 ms against 12.4; Part 91's 13.0).
+- AT THE FLY'S SIZE: IT DOES NOT (35.8). ACROSS POSITIONS: IT DOES NOT.
+- **"THE CALIBRATION MOVES THE LEFT": IT DOES NOT.** 35.8 against 39.3 is 3.5, under the 5-degree line.
+- **The replication: IT DOES NOT.**
+
+**Against the expectation (written first):** "MOVES THE LEFT", about 35: NO, though it moves it 3.5, the wrong way. The replication, about 25: NO.
+
+**What it says.**
+- **The runner-up fit does not rescue the left; it makes it worse** (24.8 ms against 13.0), its theta\* 3.5 lower.
+- **Found after the read, and the stronger point:** under the runner-up, layers 1 and 2 point up and down, and layers 3 and 4 left and right. That is the lattice turned a quarter turn.
+  - Klapoetke (Part 3) has layer 1 front-to-back and layer 2 back-to-front: along azimuth, as Part 48's fit puts them on both sides (Parts 66 and 91).
+  - **So the runner-up contradicts the layers' known directions.** Part 49's left calibration, IN PART for a runner-up only 0.23 columns behind on the DRA, is now separated from it by anatomy: R0S puts the layers where the fly's layers point, and R5 does not.
+- **So the left calibration is not why the left differs either.** With Part 98, the two removable differences Part 91 listed are removed, and the left still does not replicate. What is left: the cells themselves (the left's sub-fields are less lopsided and smaller), position jitter, and the fly's data being the right Giant Fiber's.
+
+**What it would not say.** A fit other than these two; the left with von Reyn's LC4 (not run).
+
+**What it leaves.** Part 93 is DONE. Part 95's grids are running.
+
+## Part 101. THE SIZE THRESHOLD AS A DISTRIBUTION OVER LOOM POSITIONS, RESULT OF PART 95 (2026-12-01; `brain/lplc2PopulationGfGridRight.json` and `...Left.json`, each run once, committed unread at `c1749125c`, then read ONCE together): the right **AT THE FLY'S SIZE** and **CLOSER** as distributions; the left **IT DOES NOT** and **NOT CLOSER**; **THE SIDES DO NOT AGREE**
+
+**Before the runs:** the code was sabotaged with Parts 93, 94 and 96's (31 mutants, every one red by name). Both grids ran detached (about four hours on shared cores). Parts 97 to 100 were read while they ran. They use Ache's linear LC4 term, as registered.
+
+**THE DISTRIBUTIONS (25 loom positions each, every 5 degrees about Ache's position):**
+
+| side | coupled theta\*: 10th, median, 90th | positions within 5 of 46.3 | mean \|error\|: 10th, median, 90th | positions closer than 12.4 | at Ache's position |
+|---|---|---|---|---|---|
+| right | 37.6, **43.7**, 49.6 | 18 of 25 | 5.6, **8.0**, 21.1 ms | 20 of 25 | 43.7, 6.5 ms |
+| left | 35.4, **37.9**, 42.8 | 8 of 25 | 7.9, **17.3**, 23.3 ms | 6 of 25 | 39.3, 13.0 ms |
+
+- The extremes: right 34.0 (azimuth 40, elevation 11) to 49.7 (60, 16); left 33.9 (-60, 1) to 47.4 (-55, 21).
+- The population's own theta\*, median: right 45.4, left 39.0.
+- At every position on both sides, the fastest loom's coupled peak is after contact (the linear LC4 term).
+
+**THE READINGS (fixed first):**
+- **The right: AT THE FLY'S SIZE AS A DISTRIBUTION** (median 43.7) and **CLOSER AS A DISTRIBUTION** (median mean |error| 8.0 ms).
+- **The left: IT DOES NOT** (median 37.9) and **NOT CLOSER** (17.3 ms).
+- **THE SIDES: THEY DO NOT AGREE.** The medians are 5.8 apart.
+
+**Against the expectation (written first):**
+- Right "AT THE FLY'S SIZE", about 60: YES. Right "CLOSER", about 45: YES.
+- Left, about 30 and 20: NO and NO.
+- "THE SIDES AGREE", about 40: NO.
+
+**What it says.**
+- **On the right, Part 86 holds as a distribution, not only at one position.** Over a 20 x 20 degree patch of loom positions, the right per-cell population's Giant Fiber is closer to the fly than Ache's model at 20 of 25 positions, and within 5 degrees of the fly's size at 18.
+- **On the left it does not:** 6 of 25 and 8 of 25.
+- **The sides differ by about 6 degrees of size threshold over the whole patch.** It is not position jitter (the grid averages over it), not the left's inhibitory field (Part 98), and not its calibration (Part 100).
+  - It is in the left cells as measured: less lopsided, smaller sub-fields (Part 91), or in the left's reconstruction or mapping.
+  - Or the fly is not left-right symmetric where it matters: the fly's values are the right Giant Fiber's.
+- **The position dependence within a side spans about 12 to 16 degrees of theta\*** (right 34.0 to 49.7). It is larger than Part 75's path showed (6.6), and not smooth.
+
+**What it would not say.** Positions beyond the patch; the grids with von Reyn's LC4 (Part 97's right-side result at one position is not yet tested over the patch); one Giant Fiber seeing both eyes.
+
+**What it leaves.**
+- Parts 93 to 96 (Keith's 1 to 4) are DONE.
+- **Candidates, not registered:**
+  - **The grids with von Reyn's LC4,** both sides: is Part 97's AS THE FLY the right's over the patch, and does the sigmoid narrow the sides' gap?
+  - **What in the left cells lowers their threshold:** each side with the other side's per-layer medians, or the left's lopsidedness mirrored onto the right's cells, as a check.
+  - Von Reyn's Table S1, if the supplement can be supplied.
+
+## Part 102. THE GRIDS WITH VON REYN'S SATURATING LC4, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1" (Part 101's first two candidates). Part 97 found the right per-cell population, with von Reyn's LC4 sigmoid, AS THE FLY at Ache's position. Part 101 found the sides differ over a 25-position grid with Ache's linear term. This puts the sigmoid over both grids.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 101. **Not seen:** any grid position coupled with the sigmoid.
+
+**THE RUNS (fixed now).**
+- Part 95's grids, both sides, unchanged: the same 25 positions, cells and coupling.
+- Part 96's LC4 term (von Reyn's sigmoid as read off Figure 7F, s_v at r/v 40, Ache's 19 ms) in place of Ache's linear term.
+- The populations are run again, since Part 95 did not keep their traces. **They must reproduce Part 95's peaks, frame for frame** (checked at the read). This time the traces are kept.
+
+**THE READINGS (fixed now), per side.**
+- **Part 95's two:** "AT THE FLY'S SIZE AS A DISTRIBUTION" (the median coupled theta\* within 5 of 46.3) and "CLOSER AS A DISTRIBUTION" (the median mean |error| under 12.4).
+- **"AS THE FLY AT MOST POSITIONS"** iff at least 13 of the 25 positions read "AS THE FLY" by Part 57's reading; otherwise "NOT AT MOST POSITIONS".
+- **Across sides:** Part 95's "THE SIDES AGREE AS DISTRIBUTIONS" (medians within 5).
+- **Reported:** the positions where the fastest loom comes within its margin; the percentiles; each position against Part 101's.
+
+**EXPECTATIONS.**
+- The right: "AT THE FLY'S SIZE", about 70 %; "CLOSER", about 75 %; "AS THE FLY AT MOST POSITIONS", about 40 %.
+- The left: about 35 %, 35 % and 10 %.
+- "THE SIDES AGREE", about 35 %. The sigmoid moves the fastest loom, not the LPLC2 size threshold that separates the sides.
+
+**What it would not say.** von Reyn's own constants (Table S1; Keith is getting it); positions beyond the patch; one Giant Fiber seeing both eyes.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]` writes `brain/lplc2PopulationGfGridSigmoidRight.json` and `...Left.json`, each once; one read of both.
+
+## Part 103. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD: THE SIDES' MEDIAN SHAPES EXCHANGED, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do 1 and 2" (the second). Parts 98, 100 and 101: the left's lower threshold is not its inhibitory field, its calibration or position jitter. Two things remain in the cells: their median sub-field shape (the left's is less lopsided and smaller, Part 91), and their cell-to-cell variation and placement.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 102;
+- the two sides' per-layer medians (Part 91's table);
+- the five-position populations' own theta\* (Parts 86 and 91): right median 47.15, left 39.18, a gap of 7.97.
+- **Not seen:** any exchanged run.
+
+**THE EXCHANGE (fixed now), arm by arm in each side's own frame.**
+- The right's arms are its Part 70 assignment. The left's are its own (layer 1 at -x), mirrored to the right's frame by exchanging +x and -x, so that the arm carrying layer 1 matches.
+- **Right cells, left medians:** each right cell keeps its own deviation from the right's median, per arm, in offset and in RMS. The right's median is replaced by the left's (mirrored).
+  - offset_new = offset_cell - median_right(arm) + median_left(arm);
+  - RMS likewise; the radius sqrt(2) x RMS;
+  - a value under 0 is taken as 0, and counted.
+- **Left cells, right medians:** the same, the other way.
+- Everything else as Parts 85 and 89: each side's placement, its five positions to Ache's position (mirrored on the left), Part 68's field. **The populations' own theta\*** are read, so the LC4 term does not enter.
+
+**THE READING (fixed now).** M_RL = the median over the five positions of the right-with-left-medians population's theta\*; M_LR likewise for the left with the right's.
+- **"THE MEDIAN SHAPES CARRY THE DIFFERENCE"** iff the right moves down by at least half the gap (M_RL <= 47.15 - 3.99) AND the left moves up by at least half (M_LR >= 39.18 + 3.99);
+- **"THEY DO NOT"** iff each moves by less than a quarter of the gap toward the other (under 1.99), or away;
+- otherwise **"IN PART"**.
+- **Reported:** each exchanged population at each position; the coupled theta\* (Ache's linear term) beside it; the values taken to 0.
+
+**EXPECTATIONS.** "CARRY THE DIFFERENCE", about 35 %; "IN PART", about 40 %; "THEY DO NOT", about 25 %.
+
+**What it would not say.**
+- Which arm's change matters (all four are exchanged together);
+- the cells' variation by itself;
+- the fly's asymmetry.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationSwapRight.json` and `...Left.json`, each once; one read of both.
+
+## Part 104. VON REYN'S TABLE S1: THE UNIT OF ITS LC4 CONSTANTS, AND ITS LC4 DELAY THROUGH THE GIANT FIBER, REGISTERED (2026-12-01; before its code and before any run; Parts 102 and 103 are running, unread)
+
+Keith, 2026-12-01: "lets do 1 and 2, and i will get table S1"; then the supplement. It is von Reyn et al. 2017's Supplemental Information (Figures S1 to S8 and Table S1; copyright 2017 Elsevier Inc.; read from Keith's copy outside this repository). Only the table's numbers are kept here, credited.
+
+**READ FOR THIS ROUND (seen before this was written):**
+- **Table S1, "Parameters for linear models. Related to Figures 7 and 8."**
+  - **LC4 angular velocity excitation:** C11 -0.68, C12 2.6, C13 2.8, C14 0.48.
+  - **LC4 excitation neural delay:** delta2 = 10.8 ms.
+  - **The rest:**
+    - non-LC4 size excitation C1 1.7, C2 42, C3 0.52;
+    - non-LC4 velocity excitation C4 1.4, C5 -0.59, C6 1.7;
+    - LC4 size excitation C7 1.3, C8 -1.5, C9 -0.18, C10 44;
+    - non-LC4 size inhibition C15 -0.53, C16 0.59, C17 66, C18 -11;
+    - LC4 size inhibition C19 -0.52, C20 26, C21 7.8;
+    - delays delta1 11.9, delta3 37.5, delta4 24.6 ms.
+- **Equation 7 as rendered (page e4):** Vm = C11 + C12 / (1 + e^(-C14 (dtheta/dt(t - delta2) - C13))).
+  - **A correction to Part 96:** it quoted the equation without the minus sign, taken from the text layer, which drops minus signs.
+  - The figure read is unaffected: its C14 of -0.0028497 in Part 96's form is +0.0028497 in the paper's.
+- **The table does not state dtheta/dt's unit.** The methods give theta in radians and r/v in ms (equation 1). Figure 7F's axis is in degrees/s.
+- **Ache 2019's constants are von Reyn's,** number for number:
+  - Ache's size term (C2 to C4: 1.7, 42, 0.52) is von Reyn's non-LC4 size excitation (C1 to C3);
+  - Ache's i1 (C5 to C8, delay 37.5 ms) is C15 to C18 with delta3;
+  - Ache's i2 (C9 to C11) is C19 to C21.
+  - **Three delays differ:**
+
+    | term | Ache | von Reyn |
+    |---|---|---|
+    | size | 19 ms | delta1 11.9 ms |
+    | LC4 | 19 ms | delta2 10.8 ms |
+    | i2 | 11 ms | delta4 24.6 ms |
+
+**SAID PLAINLY, SEEN EARLY.** Before writing this I did rough arithmetic by hand on two of the figure read's committed check points (296 and 720 degrees/s).
+- **In degrees/s as written,** C13 2.8 and C14 0.48 put the sigmoid's midpoint at 2.8 degrees/s, so the curve is flat over all of Figure 7F.
+- **In degrees/ms or radians/s,** the midpoint and the slope miss the drawn curve's by factors of 3 to 6.
+- **A unit of about 170 to 180 degrees/s** would bring them together. I know of no such unit.
+- **The product C13 C14 (1.34)** is close to the figure read's (1.40), and does not depend on the unit.
+- No computation was run.
+
+**WHAT MATTERS TO THE COUPLED MODEL.** Part 96's term is s_v [f(dtheta/dt) - f(0)], with s_v fixed by Ache's C1 at r/v 40.
+- C11 cancels, and C12 is absorbed by s_v. Only C13, C14 and the delay change the Giant Fiber.
+- **So of the table's LC4 numbers, only delta2 stands free of the unit question.**
+
+**(a) THE UNIT (fixed now).**
+- **The check:** Table S1's C11 to C14 in equation 7 are evaluated at the figure read's 21 committed check points (the drawn curve, 296 to 8,982 degrees/s).
+- **The candidate units for dtheta/dt are eight,** and each RMS residual in mV against the drawn points is reported:
+  - the full velocity, or the edge velocity (dtheta/dt / 2, the paper's psi in equation 3);
+  - each in degrees/s, degrees/ms, radians/s and radians/ms.
+- **The reading:**
+  - **"A STATED UNIT RECONCILES THE TABLE WITH THE FIGURE"** iff the best of the eight has an RMS residual of at most 0.10 mV. The ceiling is twice the plateau's rounding: C12 2.6 spans 2.55 to 2.65.
+  - Otherwise, **"NO STATED UNIT DOES"**.
+- **Reported, NOT used:** the free scale (degrees/s per unit) that fits best, and its RMS.
+
+**(b) THE PUBLISHED DELAY (fixed now).**
+- **Part 96's run, repeated exactly with one change:** the LC4 term's delay is von Reyn's delta2 (10.8 ms, read from the committed table) instead of Ache's 19 ms.
+- **What stays:**
+  - the figure's constants;
+  - s_v, unchanged;
+  - the right per-cell population at Ache's position, which must be Part 97's frame for frame;
+  - Ache's other three terms and their delays.
+- **Readings:** Part 77's (the fastest loom); Part 57's three (against the fly, against Ache's model, CLOSER).
+- **Reported:** each peak against Part 97's; Ache's own model with this term.
+
+**(c) AS PUBLISHED (fixed now; run only if (a) reads "A STATED UNIT RECONCILES").**
+- (b) with Table S1's C13 and C14, in the reconciling unit, in place of the figure's. Same readings.
+- If (a) reads "NO STATED UNIT DOES", (c) is not run, and the file says so.
+
+**EXPECTATIONS.**
+- **(a):** "NO STATED UNIT DOES", about 85 % (from the arithmetic above).
+- **(b):** the term comes 8.2 ms earlier. Part 97's peaks at r/v 20, 40 and 80 were already early (-22.6, -70.2, -168.4 ms against the fly's -17.8, -64.1, -163.0), and the term coming earlier should make them earlier still.
+  - "AS THE FLY", about 35 %; "IN PART", about 55 %;
+  - the fastest loom within its margin, about 60 %;
+  - CLOSER (than Ache's 12.4 ms), about 75 %.
+
+**What it would not say.**
+- Whether von Reyn's delta2 and Ache's 19 ms measure the same thing. Von Reyn's is the latency of the LC4 component's peak after the stimulus stops; Ache's d1 was measured in LPLC2-silenced flies.
+- The left side.
+- Ache's i2 delay against von Reyn's delta4.
+- C13 and C14 in any unit beyond the eight.
+
+**The code, after this commit.**
+- **`tools/vonReyn2017TableS1.py`** (read-only; the supplement given by path from outside this repository) reads the table from the supplement's text layer. It writes `brain/vonReyn2017TableS1.json`: the 25 numbers, the supplement's sha256 and the citation. A number missing or found twice stops it.
+- **`tools/ship/takeLplc2Population.mjs --gf --per-cell --table-s1 [--write | --read]`** writes `brain/lplc2PopulationGfTableS1.json` once. It is committed unread, then read once.
+
+## Part 105. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD, RESULT OF PART 103 (2026-12-01; `brain/lplc2PopulationSwapRight.json` and `...Left.json`, each run once, committed unread at `69ff8107a`, then read ONCE together): **THEY DO NOT** -- the sides' median shapes do not carry the difference
+
+**Before the runs:** the code was sabotaged (N1 to N15, every one red by name). Both sides ran detached beside Part 102's grids, and were committed unread together. Part 104 was registered, built and sabotaged while they ran. The read came after the harness had finished, so the command read was the committed code.
+
+**THE EXCHANGED POPULATIONS (the populations' own theta\*, at the five positions from Part 85 and 89's placement to Ache's position; the column labels corrected in Part 108 from "f 1" to "f 5"):**
+
+| population | fraction 0 | 0.25 | 0.5 | 0.75 | 1 (Ache's) | median |
+|---|---|---|---|---|---|---|
+| right cells, their own medians (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right cells, **the left's medians** | 48.98 | 46.16 | 42.43 | 42.05 | 47.53 | **46.16** |
+| left cells, their own medians (Part 91) | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left cells, **the right's medians** | 34.52 | 38.71 | 41.47 | 38.61 | 42.59 | **38.71** |
+
+- **Coupled theta\*** (Ache's linear LC4), reported:
+  - the right with the left's medians: 47.60, 45.22, 41.55, 41.13, 45.57;
+  - the left with the right's: 41.51, 37.57, 39.59, 39.45, 41.42.
+- **Values taken to 0:** 1 on the right and 6 on the left. These are cells whose own deviation plus the other side's median fell under 0.
+- **The gap is 7.97.**
+  - The right moved 0.98 down; it needed 3.99 to carry, and anything from 1.99 was IN PART.
+  - The left moved 0.47 DOWN, away from the right.
+
+**THE READING (fixed first): THEY DO NOT.** Each side moved less than a quarter of the gap toward the other: the right by 0.98, the left by -0.47.
+
+**Against the expectation (written first):** "CARRY THE DIFFERENCE", about 35 %: NO. "IN PART", about 40 %: NO. "THEY DO NOT", about 25 %: YES.
+
+**Read off the printed numbers, NOT the reading:**
+- **The right with the left's medians moved down at four of its five positions,** by 4.36, 2.28, 2.15 and 2.64, and up 0.38 at the fifth: 2.21 down on average.
+- **The left with the right's medians moved both ways:** down 8.44 and 2.45, up 2.13, 2.29 and 4.10; 0.47 down on average.
+- So the left's medians lower the right's population a little, by about a quarter of the gap. The right's medians do not raise the left's at all.
+
+**What it says.**
+- **The sides' difference in the population's size threshold (8 degrees) is not in the per-layer median shapes** (each arm's offset and radius).
+- With Part 98 (the inhibitory field), Part 100 (the calibration) and Part 101 (position jitter) also ruled out, what is left is:
+  - the left cells' **variation about their medians**;
+  - their **placement** on the eye (where the cells sit and how densely, from the left's calibration and the eye map);
+  - the left's reconstruction itself.
+- The exchange changes single positions by up to 8 degrees (left, fraction 0), yet the medians barely move. Which cells sit near the loom matters more at one position than the side's typical shape does.
+
+**What it would not say.**
+- Which arm matters: all four were exchanged together.
+- That the medians do not matter at all: the right moved 2.2 on average.
+- Whether the left's 6 values taken to 0 damped its move: the exchange is not exact where a left cell's arm is much smaller than the right's median.
+- The fly's own asymmetry.
+
+**What it leaves (candidates, not registered):**
+- **The placement exchanged:** each side's cells placed at the other side's mirrored positions, shapes kept. This separates the placement from the cells' variation.
+- **The variation removed:** every cell given its own side's medians, each side's placement kept. If the gap survives, the placement carries it.
+
+## Part 106. VON REYN'S TABLE S1, RESULT OF PART 104 (2026-12-01; `brain/lplc2PopulationGfTableS1.json`, run once, committed unread at `1d30afecd`, then read ONCE): (a) **NO STATED UNIT DOES**; (b) with von Reyn's own LC4 delay, still **THE FASTEST LOOM COMES WITHIN ITS MARGIN**, **AS THE FLY**, IN PART against Ache's model, **CLOSER** (4.5 ms); (c) not run
+
+**Before the run:**
+- The table was committed first, read by its tool (79a7c7f63; the tool's ASCII escapes at 040b45a0e, its output byte for byte the same).
+- The code was sabotaged: T1 to T21, every one red by name.
+- The run took a few minutes beside Part 102's grids.
+- Part 105 was read and written while it ran.
+
+**(a) THE UNIT.** Table S1's C11 to C14 in equation 7 against the figure's 21 drawn points, the RMS residual in mV:
+
+| dtheta/dt as | degrees/s | degrees/ms | radians/s | radians/ms |
+|---|---|---|---|---|
+| the full velocity | 0.800 | 1.039 | 0.649 | 1.610 |
+| the edge velocity (half) | 0.800 | 1.286 | **0.281** | 1.616 |
+
+- **The best is the edge velocity in radians/s, at 0.281 mV,** almost three times the 0.10 ceiling.
+- **The free scale (reported, NOT used): 174.0 degrees/s per unit, RMS 0.016 mV.**
+  - **In that one unit, the table's four constants draw the figure's curve almost exactly.** The figure read's own fit was 0.004 mV RMS.
+  - In degrees/s they put the midpoint at 2.8 x 174 = 487 degrees/s and C14 at 0.48 / 174 = 0.00276 per degree/s. The figure read gave 490 and 0.00285.
+  - **So the table and the figure are the same sigmoid**, with dtheta/dt in a unit of about 174 degrees/s, which no stated unit is.
+  - That unit is not 1 radian/s (57.3), 2 for the edge (114.6), or 180 degrees/s.
+
+**THE READING (a, fixed first): NO STATED UNIT DOES.** So (c), the table's own C13 and C14, was not run, as registered.
+
+**(b) THE PUBLISHED DELAY** (Part 96's term, delayed by von Reyn's delta2 10.8 ms instead of Ache's 19; s_v 0.19564 unchanged; the population IS Part 97's, frame for frame):
+
+| r/v | coupled, delta2 10.8 ms | Part 97 (19 ms) | THE FLY | margin | coupled - fly / margin | Ache's model |
+|---|---|---|---|---|---|---|
+| 10 ms | **-1.3** | -1.3 | -2.0 | 6.0 | +0.12 | -2.3 |
+| 20 ms | **-23.6** | -22.6 | -17.8 | 6.0 | **-0.97** | -29.6 |
+| 40 ms | **-70.2** | -70.2 | -64.1 | 13.8 | -0.44 | -81.2 |
+| 80 ms | **-168.4** | -168.4 | -163.0 | 33.6 | -0.16 | -183.4 |
+
+- **Mean |error|:** 4.5 ms (Part 97: 4.3); Ache's model 12.4.
+- **Ache's own model with this term:** peaks -7.3, -29.6, -79.2 and -183.4 ms (Part 97: -6.3, -29.6, -80.2, -183.4), mean |error| 13.1, against the fly IN PART.
+
+**THE READINGS (b, fixed first):**
+1. **THE FASTEST LOOM COMES WITHIN ITS MARGIN** (-1.3 ms against -2.0).
+2. **Against the fly: AS THE FLY.** But r/v 20 is now at 0.97 of its margin (Part 97: 0.80); it holds by 0.2 ms.
+3. **Against Ache's model: IN PART.**
+4. **CLOSER TO THE FLY THAN ACHE'S MODEL** (4.5 ms against 12.4).
+
+**Against the expectation (written first):**
+- (a) "NO STATED UNIT DOES", about 85 %: YES.
+- (b) "AS THE FLY", about 35 %: YES. The fastest loom within its margin, about 60 %: YES. CLOSER, about 75 %: YES.
+- **The reason given was wrong.** I expected the term coming 8.2 ms earlier to pull the peaks earlier. Three of the four peaks did not move, and r/v 20 moved 1.0 ms.
+
+**What it says.**
+- **The LC4 delay hardly matters to where the coupled Giant Fiber peaks.**
+  - By the time the coupled peak forms, the saturating term is near its flat top. Moving it 8.2 ms earlier changes its value there little.
+  - The peak is set by the LPLC2 population and the inhibition.
+  - So Part 97's AS THE FLY does not rest on the borrowed 19 ms: it holds with von Reyn's own delay, though only just at r/v 20.
+- **Table S1 confirms Part 96's figure read, up to its unstated unit.** The table and the drawing agree to 0.016 mV in one unit of about 174 degrees/s.
+  - The figure read is the usable form; the table cannot be used as printed.
+  - What the Giant Fiber sees from the sigmoid (C13 and C14 after the scaling) differs between the two by under 1 % at the midpoint and about 3 % in slope.
+- **Ache's constants are von Reyn's,** except three delays (Part 104's table). Ache re-measured the delays and kept the shapes.
+
+**What it would not say.**
+- Why the table's unit is about 174 degrees/s. Possibly a display or analysis unit not stated in the paper; I have not found one, and I make no claim.
+- The table's own C13 and C14 through the Giant Fiber: (c) was not run, as registered.
+- The left side; Ache's i2 delay against von Reyn's delta4.
+
+**What it leaves (candidates, not registered):**
+- **The other two delays as von Reyn published them:** delta1 11.9 ms for the size term in place of Part 59's 19 ms, which is the LPLC2 coupling's transmission delay; delta4 24.6 ms for i2.
+  - The size delay is the one the peak should feel: Part 59 chose 19 ms from Ache.
+- **Asking the authors for the unit** of Table S1's C13 and C14. It is outside this repository's reach, and Keith's call.
+
+## Part 107. THE GRIDS WITH VON REYN'S SATURATING LC4, RESULT OF PART 102 (2026-12-01; `brain/lplc2PopulationGfGridSigmoidRight.json` and `...Left.json`, each run once, committed unread at `6100dac9d`, then read ONCE together): the right **AT THE FLY'S SIZE**, **CLOSER** and **AS THE FLY AT MOST POSITIONS** (17 of 25); the left none of the three (6 of 25); **THE SIDES DO NOT AGREE**
+
+**Before the runs:**
+- The code was sabotaged: N1 to N15, every one red by name.
+- Both grids ran detached, about three hours on shared cores.
+- Parts 104 to 106 were registered, run, read and written while they ran.
+- The populations ARE Part 95's on both sides, frame for frame (checked at the read).
+
+**THE DISTRIBUTIONS (25 positions each; Part 101's, with Ache's linear LC4, in brackets):**
+
+| side | coupled theta\*: 10th, median, 90th | mean \|error\|: 10th, median, 90th | AS THE FLY | the fastest loom within its margin |
+|---|---|---|---|---|
+| right | 38.9, **45.2**, 51.1 (37.6, 43.7, 49.6) | 3.1, **6.4**, 19.1 ms (5.6, 8.0, 21.1) | **17 of 25** | 25 of 25 (0) |
+| left | 36.5, **39.5**, 44.2 (35.4, 37.9, 42.8) | 6.1, **15.1**, 21.1 ms (7.9, 17.3, 23.3) | **6 of 25** | 25 of 25 (0) |
+
+**THE READINGS (fixed first):**
+- **The right:**
+  - **AT THE FLY'S SIZE AS A DISTRIBUTION** (median 45.2 against 46.3);
+  - **CLOSER AS A DISTRIBUTION** (6.4 ms against 12.4);
+  - **AS THE FLY AT MOST POSITIONS** (17 of 25; 13 needed).
+- **The left:** IT DOES NOT (39.5); NOT CLOSER (15.1 ms); NOT AT MOST POSITIONS (6 of 25).
+- **THE SIDES: THEY DO NOT AGREE.** The medians are 5.7 apart (Part 101: 5.8).
+
+**Against the expectation (written first):**
+- **The right:** AT THE FLY'S SIZE, about 70 %: YES. CLOSER, about 75 %: YES. AS THE FLY AT MOST POSITIONS, about 40 %: YES.
+- **The left:** about 35, 35 and 10 %: NO, NO, NO.
+- **THE SIDES AGREE,** about 35 %: NO. The reason given ("the sigmoid moves the fastest loom, not the LPLC2 size threshold that separates the sides") held.
+
+**EACH POSITION AGAINST PART 101'S (registered as reported).** The read printed only the summaries above, so this comparison was computed after it, by a separate script, from the four committed grid files. It changes no reading.
+- **The coupled theta\* rose at every position:**
+  - right by 1.15 to 3.74 (median 1.51);
+  - left by 1.04 to 1.71 (median 1.34).
+- **The mean |error| fell at 24 of 25 positions on the right** (median 2.0 ms; one unchanged, at 55, 16) **and at 25 of 25 on the left** (median 2.1 ms).
+- **At Ache's position (50, 11) on the right:** 43.7 to 45.2, 6.5 to 4.3 ms. That is Part 97's run, reproduced.
+- **The right's eight positions that are NOT AS THE FLY:**
+  - its five lowest theta\* (35.3 to 39.1, at (40 to 50, 6) and (40 and 45, 11));
+  - three more at 43.2 to 45.6: (50, 1), (40, 1) and (40, 16).
+- **The left's six AS THE FLY positions:**
+  - its three highest theta\* (49.0, 45.0, 44.7);
+  - four of the six at elevation 21;
+  - one at 40.7, at (-50, 11).
+
+**What it says.**
+- **Part 97's AS THE FLY is not one position's.** With von Reyn's saturating LC4, the right per-cell population is AS THE FLY at 17 of 25 positions over a 20 x 20 degree patch.
+  - The fastest loom comes within its margin at every position on both sides; with Ache's linear term it came at none.
+  - The fastest loom was the one thing every linear coupling missed, and the saturation fixes it everywhere.
+- **The sigmoid shifts both sides alike,** about 1.4 degrees of theta\* and 2 ms of error. So the 5.7 degree gap between the sides is untouched.
+  - It is the LPLC2 populations' (Part 105: not their median shapes).
+- **Failures gather where the coupled threshold is low:** the right's five lowest positions all fail, and the left's three highest all pass.
+  - Threshold alone does not decide it: the right fails three times at 43.2 to 45.6, and the left passes once at 40.7.
+
+**What it would not say.**
+- Positions beyond the patch.
+- Which side the fly's own (right Giant Fiber) data should be compared with, if the fly is not left-right symmetric.
+- Von Reyn's other delays (Part 106's candidates).
+
+**What it leaves (candidates, not registered):**
+- **What in the left lowers its threshold** (Part 105's two):
+  - the placement exchanged between the sides;
+  - the cells' variation removed.
+- **Von Reyn's other two delays** (Part 106): delta1 for the size term's transmission, and delta4 for i2.
+
+## Part 108. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2): THE CELLS' VARIATION REMOVED, REGISTERED (2026-12-01; before its code and before any run)
+
+Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested round 1, `fly-lplc2-variation-removed`).
+
+**THE QUESTION.**
+- With each cell's own shape, the five-position populations' own theta\* medians are right 47.15 and left 39.18, a gap of 7.97 (Parts 86 and 91).
+- Part 105 found the sides' median shapes do not carry the gap.
+- Two explanations remain: the cells' **variation** about their medians, or their **placement** (where and how densely they sit, with the reconstruction behind it).
+- **This round removes the variation:** every cell on a side gets that side's median shape, and the placement stays.
+
+**A CORRECTION TO PART 105.** Its table labelled the five positions "f 1" to "f 5". They are the fractions 0, 0.25, 0.5, 0.75 and 1 of the way from the population's calibrated centre to Ache's position, Ache's position last. Its "f 1" in the text is fraction 0. The numbers stand.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 107.
+- In particular: Part 70's per-arm cell IS the right's median cell, the same per-layer medians (`armsFromLayers` on the geometry run) and the same Part 68 field. Part 75 ran it along this same five-position path.
+- **So the right's answer is already known: Part 80's per-arm theta\* 41.1, 41.3, 41.4, 39.2, 39.1, median 41.1.** The right's own per-cell median is 47.15, so removing the variation lowers the right by about 6.
+- **Not seen:** any population of left median cells.
+
+**THE RUNS (fixed now).**
+- **Each side: every counted cell is its side's median cell.**
+  - Arm by arm: Part 70's rule, offset and radius from the side's own per-layer medians.
+  - The right's from the geometry run; the left's from Part 91's table, in the left's own frame.
+  - Part 68's field for both, as in Parts 89 and 103.
+- **Everything else as Parts 85, 89 and 103:** each side's own calibrated placement; its five positions to Ache's position (mirrored on the left); counted within 75 degrees; Part 42's four looms; the coupling of Part 59.
+- **THE LIKE-FOR-LIKE CHECK, before the reading:**
+  - the right's five populations must be Part 80's per-arm populations, peak frame for peak frame;
+  - the left's counted cells at each position must be Part 91's.
+  - If either fails, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**THE READING (fixed now).**
+- M_R' and M_L' are the medians over the five positions of each median-cell population's own theta\*. The gap' is M_R' - M_L'.
+- The gap it is set against is Parts 86 and 91's, computed at the read from their committed files (7.97).
+- **"THE PLACEMENT CARRIES THE GAP"** iff gap' is at least 3/4 of the gap (5.98).
+- **"THE VARIATION CARRIES THE GAP"** iff gap' is at most 1/4 of it (1.99), a reversed gap included.
+- Otherwise **"BOTH CARRY IT"**.
+- The thresholds were written in `docs/HANDOFF-2026-12-01.md` before Part 80's numbers were looked at in this chat.
+- **Reported:**
+  - each side's median-cell theta\* at each position, beside its own per-cell value;
+  - the coupled theta\* (Ache's linear LC4);
+  - the counted number.
+
+**EXPECTATIONS.**
+- M_R' is known (41.1), so the reading turns on the left alone: PLACEMENT needs M_L' at or under 35.1, VARIATION at or over 39.1.
+- On the right, the cells' variation raised theta\* by about 6. Part 91 found the left cells less lopsided, with smaller sub-fields, so their variation may raise it less.
+- **"THE VARIATION CARRIES THE GAP"**, about 45 %; **"BOTH"**, about 35 %; **"THE PLACEMENT"**, about 20 %.
+
+**What it would not say.**
+- Which cells' variation matters, or which arm.
+- The reconstruction's part, if the placement carries it.
+- The fly's own asymmetry.
+- Any coupled reading against the fly: the reading is the populations' own theta\*.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --median-cells [--side L] [--write | --read]` writes `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each once; one read of both.
+
+## Part 109. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2), RESULT OF PART 108 (2026-12-01; `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each run once, committed unread at `6b013a14b`, then read ONCE together): **BOTH CARRY IT** -- the placement carries about three quarters of the gap (5.93 of 7.97), 0.05 short of the PLACEMENT line
+
+**Before the runs:**
+- The code was sabotaged: M1 to M17, every one red by name. Part 103's N14 was re-anchored and is red.
+- Both sides ran detached, about ten minutes, and were committed unread together.
+
+**THE LIKE-FOR-LIKE CHECK: PASSED.**
+- The right's five median-cell populations ARE Part 80's per-arm populations, frame for frame.
+- The left's counted cells at each position ARE Part 91's.
+
+**THE POPULATIONS' OWN THETA\* (fractions 0, 0.25, 0.5, 0.75, 1 of the way to Ache's position):**
+
+| population | 0 | 0.25 | 0.5 | 0.75 | 1 | median |
+|---|---|---|---|---|---|---|
+| right, each cell its own shape (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right, **every cell the right's median cell** | 41.13 | 41.26 | 41.40 | 39.19 | 39.07 | **41.13** |
+| left, each cell its own shape (Part 91) | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left, **every cell the left's median cell** | 36.87 | 35.20 | 32.73 | 32.77 | 37.19 | **35.20** |
+
+- **Counted:** right 87, 86, 85, 84, 83; left 92, 89, 88, 87, 86. The left counts 3 to 5 more cells at every position.
+- **Coupled theta\*** (Ache's linear LC4), reported: right 39.55, 39.62, 39.70, 37.80, 37.66; left 35.63, 35.76, 37.50, 33.62, 35.89.
+
+**THE GAP:** 7.97 with each cell's own shape; **5.93 with the median cells.**
+- Removing the variation lowers the right by 6.02 and the left by 3.98.
+- The PLACEMENT line was 3/4 of 7.97 = 5.98: the gap with median cells misses it by 0.05. The VARIATION line was 1.99.
+
+**THE READING (fixed first): BOTH CARRY IT.** It is 0.05 degrees from "THE PLACEMENT CARRIES THE GAP", and stands as read.
+
+**Against the expectation (written first):**
+- "THE VARIATION CARRIES THE GAP", about 45 %: NO.
+- "BOTH", about 35 %: YES.
+- "THE PLACEMENT", about 20 %: NO, by 0.05.
+- The reason given was half right. The left's variation does lift it less than the right's (4.0 against 6.0), but far from enough to make the variation the main carrier.
+
+**What it says.**
+- **The placement carries about three quarters of the gap between the sides; the cells' variation the other quarter.**
+  - With every cell its side's median cell, the sides still differ by 5.93 degrees of theta\*.
+  - The variation adds 6.0 on the right and 4.0 on the left; that 2.0 difference is its share.
+- **With Part 105, "placement" here is where the cells sit and how many are counted, not the median shape.**
+  - It comes from each side's calibration and the eye map, or from the left eye's real layout.
+  - The left counts 3 to 5 more cells about the same loom.
+- **It is not the runner-up calibration** (Part 100), which moved the left less than 5 and rotated its layers. It is the left's placement under its best fit.
+
+**What it would not say.**
+- Which aspect of the placement: density, spacing, or where the cells sit relative to the loom.
+- Whether the left's placement is the eye's or the calibration's.
+- The reconstruction's part.
+- Anything against the fly: the reading is the populations' own theta\*.
+
+**What it leaves (candidates, not registered):**
+- **The placement exchanged** (the handoff's round 2, needed now that this reads BOTH): each side's cells, own shapes kept, at the other side's mirrored positions, paired by a rule fixed at registration.
+  - It should move each side by about 6 toward the other if the placement carries three quarters.
+- **A reported check of the two placements about Ache's position** (cheap, no loom): the counted cells' angular spacing (nearest-neighbour), density by distance from the loom, and the calibrated column spacing on each side.
+  - It says what in the placement differs, before any exchange is built.
+
+## Part 110. WHAT IN THE PLACEMENT DIFFERS: THE TWO SIDES' PLACEMENTS ABOUT THE LOOM, A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, suggested rounds 1b and 2).
+
+**THE QUESTION.** Part 109 found that the placement carries about three quarters of the sides' gap (5.93 of 7.97 degrees of theta\*). "Placement" there is where each side's counted cells sit about the loom and how many are counted. This check says which aspect of the placement differs, before round 2 exchanges the placements. It runs no loom.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 109.
+- Part 48's run, while reading its structure for this registration:
+  - its counts: 88 right lobula-plate LPLC2 cells inside the map and 3 outside; 93 left inside and 1 outside. Parts 50 and 52 already gate these counts.
+  - the right's population summary: its centre at 3.78 degrees a column, and a median of 4.80 over Part 42's counted cells;
+  - one left cell's record (4.54 degrees a column);
+  - the left centre (Part 52's run): azimuth -62.3, elevation 8.2. The right centre is at 62.0, 4.6.
+- The counted cells per position, already in Part 109: right 87, 86, 85, 84, 83; left 92, 89, 88, 87, 86.
+- **Not seen:** any spacing, band count, distance distribution, per-position column spacing or pairing below.
+
+**THE PLACEMENTS (fixed now), exactly as the runs place them.**
+- Each side's own five positions: the fractions 0, 0.25, 0.5, 0.75 and 1 of the way from its calibrated centre to Ache's position (mirrored on the left), as Parts 85, 89 and 108.
+- At each position, `placeCellsCalibrated` on Part 48's run, counted within 75 degrees.
+- **The like-for-like check, before any reading:** the counted number at each position must be Parts 86 and 91's. If not, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**THE MEASURES, at each position, over the counted cells:**
+- **(a) Density:** each counted cell's distance to its nearest counted neighbour, in the loom's plane as placed (whole degrees, as the runs see them). The median of these.
+- **(b) About the loom:** each counted cell's angular distance from the loom's centre (the placement's own `d`).
+  - The median distance.
+  - The two-sample Kolmogorov-Smirnov statistic D between the sides' distances at the same fraction.
+- **(c) Column spacing:** each counted cell's calibrated degrees a column (Part 48's record). The median.
+
+**THE READINGS (fixed now), each over the five positions, the left against the right at the same fraction:**
+- **Density:**
+  - at a position, LOWER iff the left's median spacing is at most 0.90 of the right's; HIGHER iff at least 1.10; else ALIKE.
+  - **"THE LEFT IS DENSER"** iff at least 3 of the 5 positions read LOWER; **"THE LEFT IS SPARSER"** iff at least 3 read HIGHER; else **"ALIKE IN DENSITY"**.
+- **About the loom:**
+  - at a position, NEARER iff D >= 0.20 and the left's median distance is the smaller; FARTHER iff D >= 0.20 and it is the larger; else ALIKE.
+  - 0.20 is about the two-sample test's 5 % critical value for about 85 cells a side (1.36 sqrt(2/85) = 0.21). The cells are not independent samples, so it is used as a fixed line, not as a test.
+  - **"THE LEFT SITS NEARER THE LOOM"** iff at least 3 positions read NEARER; **"THE LEFT SITS FARTHER FROM THE LOOM"** iff at least 3 read FARTHER; else **"ALIKE ABOUT THE LOOM"**.
+- **Column spacing:**
+  - as density: LOWER iff at most 0.90 of the right's median, HIGHER iff at least 1.10.
+  - **"THE LEFT'S COLUMNS ARE FINER"** iff at least 3 read LOWER; **"COARSER"** iff at least 3 read HIGHER; else **"ALIKE IN COLUMN SPACING"**.
+- The 10 % line is a stated choice: a tenth in spacing is about a fifth in density.
+
+**REPORTED (no reading):**
+- At each position, the counted cells in the bands 0 to 15, 15 to 30, 30 to 45, 45 to 60 and 60 to 75 degrees from the loom, each with its density per 1000 square degrees of the loom's plane.
+- The count within 45 degrees: the loom's largest radius (90 degrees across).
+- The spacing and column-spacing medians of the cells within 45 degrees.
+- **The mirrored pairing, for round 2:**
+  - the left's cells mirrored into the right eye (azimuth negated, as Part 94);
+  - the right's 88 paired one to one with the 93 mirrored left cells, by least total great-circle distance (the Hungarian method);
+  - the median and the largest pair distance;
+  - the 5 left cells left unpaired, each with its angular distance from Ache's position (mirrored).
+
+**EXPECTATIONS.**
+- The left has 93 cells in the map against the right's 88. Over the same field of view that is about 3 % closer spacing, under the 10 % line.
+- **Density:** "ALIKE", about 55 %; "DENSER", about 35 %; "SPARSER", about 10 %.
+- **About the loom:** "ALIKE", about 50 %; "NEARER", about 40 %; "FARTHER", about 10 %.
+- **Column spacing:** both sides are placed through the same map, at mirrored positions. "ALIKE", about 70 %; "FINER", about 15 %; "COARSER", about 15 %.
+- If all three read ALIKE, the placement's share in Part 109 sits in the cells' exact arrangement and count, not in a gross difference. Round 2 is then the only test.
+
+**What it would not say.**
+- Whether any difference found changes theta\*: round 2 tests that.
+- Whether the left's placement is the eye's or the calibration's, or the reconstruction's part.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]` writes `brain/lplc2PopulationPlacementCheck.json` once (both sides, the pairing included); one read.
+
+## Part 111. WHAT IN THE PLACEMENT DIFFERS, RESULT OF PART 110 (2026-12-06; `brain/lplc2PopulationPlacementCheck.json`, run once, committed unread at `8e390c8a8`, then read ONCE; a reported check): **ALIKE IN DENSITY**, **ALIKE ABOUT THE LOOM**, **ALIKE IN COLUMN SPACING** -- no gross difference between the two placements
+
+**Before the run:**
+- The code was sabotaged: P1 to P34, every one red by name.
+- On the first pass P9 crashed the gate instead of failing a row: its fixture threw outside any row. The section's fixtures are now built through a wrapper, so a throw fails its row; the eleven mutants on those rows were run again and are red by name.
+- Every earlier mutant's anchor is still unique.
+
+**THE LIKE-FOR-LIKE CHECK: PASSED.** The counted cells at every position are Parts 86 and 91's.
+
+**THE PLACEMENTS AT THE FIVE POSITIONS (each side's own path; fractions of the way to Ache's position):**
+
+| f | counted R / L | spacing median R / L (L/R) | distance from the loom, median R / L (D) | degrees a column, median R / L (L/R) | within 45 R / L |
+|---|---|---|---|---|---|
+| 0 | 87 / 92 | 9.43 / 9.92 (1.05) | 41.13 / 42.80 (0.06) | 4.88 / 4.81 (0.99) | 49 / 51 |
+| 0.25 | 86 / 89 | 9.35 / 9.90 (1.06) | 40.79 / 41.84 (0.07) | 4.88 / 4.78 (0.98) | 48 / 51 |
+| 0.5 | 85 / 88 | 9.22 / 9.87 (1.07) | 40.51 / 40.26 (0.04) | 4.88 / 4.77 (0.98) | 49 / 49 |
+| 0.75 | 84 / 87 | 9.22 / 9.85 (1.07) | 40.95 / 40.98 (0.07) | 4.86 / 4.75 (0.98) | 53 / 51 |
+| 1 | 83 / 86 | 9.22 / 9.49 (1.03) | 41.30 / 40.14 (0.06) | 4.85 / 4.73 (0.98) | 51 / 52 |
+
+- **Every position reads ALIKE on all three measures.** The largest spacing ratio is 1.07 against the 1.10 line. The largest D is 0.07 against 0.20. Column spacing is within 2 %.
+- **The bands** (counted cells at 0-15, 15-30, 30-45, 45-60 and 60-75 degrees from the loom):
+  - at Ache's position (f 1): right 7, 19, 25, 19, 13; left 9, 16, 27, 21, 13;
+  - at f 0: right 7, 18, 24, 25, 13; left 6, 19, 26, 24, 17.
+  - The left's extra counted cells are in the outer band at f 0 and 0.25 (17 against 13 and 15). At f 0.75 and 1 it has two more cells within 15 degrees of the loom (9 against 7) and three fewer at 15 to 30.
+- **Within 45 degrees** (the loom's largest radius): right 49, 48, 49, 53, 51; left 51, 51, 49, 51, 52. The spacing medians there: right 8.25, 8.77, 8.25, 8.25, 8.49; left 8.06, 8.06, 8.06, 8.60, 8.25.
+- **The left is not denser; it is slightly sparser.** Its spacing median is 3 to 7 % larger, although it counts 3 to 5 more cells. Its extra cells spread over a slightly wider field rather than packing closer.
+
+**THE MIRRORED PAIRING (reported, for round 2):**
+- The right's 88 cells paired with the 93 mirrored left cells: **median pair distance 5.58 degrees, largest 14.87**.
+  - Half the pairs sit within 5.6 degrees, against a spacing of about 9.2 to 9.9.
+  - The two arrangements are similar, but not the same, at the scale of one cell's spacing.
+- **The 5 left cells left over**, by angular distance from Ache's position (mirrored): 520764 at 36.55, 22557 at 37.03, 33303 at 58.30, 29702 at 72.22 and 25136 at 84.07. Four are within the 75-degree reach at Ache's position, two within the loom's 45.
+
+**THE READINGS (fixed first): ALIKE IN DENSITY; ALIKE ABOUT THE LOOM; ALIKE IN COLUMN SPACING.**
+
+**Against the expectations (written first):**
+- **Density:** "ALIKE", about 55 %: YES. "DENSER", about 35 %: NO; the left is, if anything, a little sparser.
+- **About the loom:** "ALIKE", about 50 %: YES.
+- **Column spacing:** "ALIKE", about 70 %: YES.
+- The registration said what this would mean: Part 109's placement share would sit in the cells' exact arrangement and count, not in a gross difference, and round 2 would then be the only test.
+
+**What it says.**
+- **No gross difference between the placements.** About the same loom, the two sides' counted cells are as dense, sit at the same distances, and have the same column spacing.
+- **If the placement carries Part 109's share, it is in the fine arrangement:**
+  - which cell sits where, at the scale of one spacing (the pairs are 5.6 degrees apart at the median);
+  - and the few extra counted cells (3 to 5, two of them near the loom at f 0.75 and 1).
+- **It also exposes an assumption in Part 109's attribution.**
+  - Part 109 compared each side's median cell at each side's own placement. Its "placement" share assumed the median shapes do not matter, from Part 105.
+  - But Part 105 exchanged the median shapes with each cell's variation kept. With the variation removed, the median shapes were never exchanged.
+  - So Part 109's 5.93 could be the median shapes acting where there is no variation, not the placement. Nothing yet tells the two apart.
+
+**What it would not say.**
+- Whether the fine arrangement changes theta\* (round 2 runs that).
+- Whether the left's placement is the eye's or the calibration's.
+
+**What it leaves (round 2, registered next as Part 112):**
+- **The placement exchanged:** each side's cells, own shapes kept, at the other side's placement, paired as here.
+- **The median cells crossed** (cheap, and it settles the assumption above): each side's placement with the other side's median cell. With Part 108's two runs this completes a two-by-two of placement against median shape, with the variation removed.
+
+## Part 112. A SECOND LATTICE CALIBRATION, DRA FIRST, REGISTERED (2026-12-06, before any direction or angle of the eye map is read)
+
+**RENUMBERED AT THE MERGE, said plainly.** This Part and Part 113 were registered, run and read in a session whose clone did NOT have Parts 46 to 111 (the other chat's line, pushed to the same branch while this one worked from the 2026-11-30 handoff). They were written as "Part 46" and "Part 47", and `brain/flyLatticeCalibration.json`'s `registered` field still says Part 46 (the file is kept as it was committed unread). Their text below is as registered; only the headings and the cross-references are renumbered. Parts 46 to 49 had already calibrated the lattice another way; Part 113 sets the two side by side.
 
 ### Why
 Every LC4 and LPLC2 cell here has a lattice position (`vendor/male-cns/giant-fiber-visual-retinotopy.json`, the lobula centroid `lo.x`, `lo.y`), but the lattice was never tied to visual angle: Part 42's population ran at **5 degrees a lattice column, a figure from memory, flagged UNVERIFIED**. Zhao et al. 2025 (Nature, doi 10.1038/s41586-025-09276-5) mapped each medulla column of the FAFB volume to the viewing direction of its ommatidium (micro-CT of the eye). This round carries that map onto the male-cns lattice and gives every LC4 and LPLC2 cell an azimuth and an elevation.
@@ -1437,7 +4545,7 @@ Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGR
 ### What this does NOT say
 Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
 
-## Part 47. THE LATTICE CALIBRATED TO THE EYE, RESULT (2026-12-06): CALIBRATED -- 4.8 DEGREES A COLUMN, AND THE GIANT FIBER'S LOOMING CELLS LOOK FRONT-SIDEWAYS ON THE EQUATOR
+## Part 113. THE SECOND LATTICE CALIBRATION, RESULT (2026-12-06): CALIBRATED BY ITS OWN RULES -- BUT ON THE RIGHT EYE IT AND PART 48 DISAGREE BY A MIRROR, AND ITS RULES DID NOT TEST THAT (see the last section)
 Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibration.py` from Zhao et al.'s four map files, sha256 as registered, and male-cns through Neuprint; run twice, the same bytes), committed before it was read and read once. Nothing was seen before the commit except that the tool's stop rule did not fire (all 42 DRA indices resolved to mapped columns).
 
 **The readings, as the tool printed them:** Q2 `THE LATTICE IS CALIBRATED`. Q3 `5 DEGREES A COLUMN HOLDS`.
@@ -1446,7 +4554,7 @@ Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibrat
 
 **Q2, the calibration.** 97.1 % of the 311 LC4 and LPLC2 cells are interior (9 EDGE: LC4 right 3, LPLC2 right 5, LPLC2 left 1). The two methods -- one column to one column (A) and the stretched whole-eye map (B) -- agree to a **median 6.0 degrees** (90th percentile 15.2); by side, right 9.1, left 4.6. So the cells' directions are good to about 5 to 10 degrees, with the right side's nearer the registered 10-degree line: the right lattice has 108 more columns than Zhao's, and B spreads them where A drops them.
 
-**Q3, degrees a column.** The cells' local inter-ommatidial angle: **median 4.83 degrees** (10th to 90th percentile 4.03 to 5.84), the same on both sides. **Part 42's 5 degrees a column, flagged UNVERIFIED, holds** within the registered 4 to 6 degrees; `POP.degPerCol` is not changed by this round, and the flag can be lifted with this Part cited.
+**Q3, degrees a column.** The cells' local inter-ommatidial angle: **median 4.83 degrees** (10th to 90th percentile 4.03 to 5.84), the same on both sides. **Part 42's 5 degrees a column holds AS A MEDIAN SPACING** within the registered 4 to 6 degrees (Part 49: 4.80). It does not hold as a step: Part 49 found the lattice's two diagonal steps at the right population's centre to be 3.0 and 8.1 degrees, so the scale is anisotropic, which this round's median does not see. `POP.degPerCol` is not changed.
 
 **Q4, where the looming cells look** (azimuth positive to the fly's left; 5th percentile / median / 95th):
 
@@ -1461,6 +4569,12 @@ Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibrat
 
 **What this changes.** The lattice now has degrees: a loom anywhere on the eye can be placed on the LC4 and LPLC2 cells by its azimuth and elevation, which is what the Giant Fiber model (`brain/flyGfLoomModel.mjs`, no spatial term) and Part 42's population lacked. The population's 5 degrees a column was a good guess (4.8), and its loom centred on the population's mean position is close to Ache's (60 against 50 degrees azimuth).
 
-**Expectations, hit and missed (registered in Part 46).** Held: h >= 0.5 on both sides (50); 5 DEGREES HOLDS (55); at least 90 % of the cells interior (70: 97 %); the LPLC2 medians in the front half (70: about 60 degrees); at least 10 cells of each type within 20 degrees of Ache's loom (60: LC4 18, LPLC2 28). Missed: **Q2, I gave CALIBRATED 25 (ROUGHLY 45) and it read CALIBRATED** -- by the median 6.0 degrees against the 10-degree line; the right side alone (9.1) is close to it.
+**Expectations, hit and missed (registered in Part 112).** Held: h >= 0.5 on both sides (50); 5 DEGREES HOLDS (55); at least 90 % of the cells interior (70: 97 %); the LPLC2 medians in the front half (70: about 60 degrees); at least 10 cells of each type within 20 degrees of Ache's loom (60: LC4 18, LPLC2 28). Missed: **Q2, I gave CALIBRATED 25 (ROUGHLY 45) and it read CALIBRATED** -- by the median 6.0 degrees against the 10-degree line; the right side alone (9.1) is close to it.
 
 **What this does NOT say.** One female eye (Zhao's, FAFB) carried onto one male lattice; the DRA anchors only 58 to 69 % of its columns exactly; the left eye's directions are a mirror by assumption; a cell's direction is its dendritic centroid's column, not its receptive field (Part 3's footprints are 2 to 3 columns, about 10 to 15 degrees, in radius). The EDGE cells' directions are extrapolated.
+
+### AGAINST PARTS 46 TO 49 (written AFTER this result was read, at the merge that brought Parts 46 to 111 into this clone)
+- **The left eye: the two calibrations agree.** Part 48 took R0S + (-19, -19); this round took the swap (R0S) + (-20, -19). Cell by cell (`brain/flyLatticeCalibration.json` against `brain/flyLatticeCalibration48Run.json`, its frame mirrored into this one): **median 5.2 degrees apart, 90th percentile 8.8** -- inside this round's own method spread.
+- **The right eye: they do not.** Part 48 took R0S + (-20, -20) (the outline chose first, the DRA within the outline's set); this round took R0 + (-18, -22) (the DRA chose first) -- **exactly the "DRA's own choice" Part 47 already reported** (line "Fixing the convention alone ..."). On the right the DRA barely separates them: 29 DRA columns on Zhao's under R0 against 28 under R0S. The cells' directions differ by **a median 52.5 degrees (90th percentile 107)**: both put the population's centre about 60 degrees to the side and 3 to 5 up, but lay its cells out as mirror images about it.
+- **So this round's CALIBRATED is not a better reading than Part 49's IN PART.** Its criteria (DRA hits, cells inside, the stretch method's agreement) never asked whether a runner-up orientation was nearly as good, and on the right one is; the stretch method B shares A's orientation, so its 6-degree agreement could not catch it. What the round adds is a measurement: **the right eye's cell layout depends, by about 50 degrees a cell, on whether the outline or the DRA decides the orientation**, while the centre, the scale (4.8 degrees a column) and the left eye do not.
+- **For the line:** Parts 50 to 111 rest on Part 48's R0S. A round that re-ran a right-eye result under R0 would say how much of it is the orientation; the left (which the two calibrations share) is unaffected. Not done here.

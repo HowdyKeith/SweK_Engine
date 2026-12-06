@@ -719,6 +719,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-11-30 -- TWO ARRIVED with this line's LPLC2 population round (named by orreryEjecta-selfcheck): its gate and its command read giant-fiber-visual-retinotopy.json.
         "brain/lplc2Population-selfcheck.mjs",
         "tools/ship/takeLplc2Population.mjs",
+        // 2026-11-30 -- TWO ARRIVED with the lattice calibration (Part 46 of brain/FLY_RETINOTOPY_RF_WIP.md): its gate reads eye-lattice-landmarks.json, and its command reads that and giant-fiber-visual-retinotopy.json.
+        "brain/flyLatticeCalibration-selfcheck.mjs",
+        "tools/ship/takeFlyLatticeCalibration.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
