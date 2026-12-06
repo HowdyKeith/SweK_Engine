@@ -1,5 +1,7 @@
 # Stealth, crab and fly looming: six rounds (2026-11-15; every number here was produced by code in this tree; predictions are written BEFORE the rounds that test them)
 
+**A short summary for readers new to this record: `brain/STEALTH_SERIES_SUMMARY.md`.**
+
 **CORRECTION NOTICE (2026-11-17, Round 21): the plain-ellipse control of Rounds 3 to 20 was DARK while Santon's Methods give the striped ellipse a LIGHT body and probably a light plain ellipse; Round 8 and the ON-less-array results of Rounds 11 and 13 are WITHDRAWN, and the crab "off" results are polarity-specific. See the Round 21 sections at the end of this file.**
 
 Papers (supplied by Keith): **Santon et al. 2025**, "Stealth and deception: Adaptive motion camouflage in hunting broadclub cuttlefish", Science Advances 11:eadr3686; **Luan et al. 2022**, "A Looming Spatial Localization Neural Network Inspired by MLG1 Neurons in the Crab Neohelice", Frontiers in Neuroscience 15:787256; **Zhao et al. 2023**, "A fly inspired solution to looming detection for collision avoidance", iScience 26:106337. Earlier fly material: `brain/FLY_VISUAL_INPUTS_WIP.md`, `brain/FLY_RETINOTOPY_RF_WIP.md`, `brain/flyGfLoomModel.mjs`.
