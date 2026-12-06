@@ -62,3 +62,48 @@ mixed draws, not the set-off round's own: a result here is of these flies on the
 set-off mixed round's file is committed. `node tools/ship/takeFlyGainShortTallyMixed.mjs run [--jobs N]` writes
 `brain/flyGainShortTallyMixedRound.jsonl`, which is committed byte for byte before `... read`. The verdict will be section 7,
 "The result".
+
+## 7. The result (read once, 2026-12-06, from brain/flyGainShortTallyMixedRound.jsonl as committed unread at eb85f3f32, sha256 9f5daa34...)
+**The checks hold.**
+* The set-off mixed round's file is as committed.
+* All 48 flies ran on both sets once each, with their committed weights.
+* Every one of the 1,200 lives has a home both ways.
+* The tie lives match the set-off mixed round's OWN and BEFORE homes to the bit.
+* HOMEP draw 1 came out the same twice.
+
+| LOW half | mean | sd | t | p | 99% interval | word |
+|---|---|---|---|---|---|---|
+| Q1 LEN less OWN, K1 | +0.0198 | 0.0832 | 5.82 | 9.5e-9 | [+0.0112, +0.0287] | BETTER |
+| Q1 LEN less OWN, K2 | +0.0148 | 0.0816 | 4.43 | 1.1e-5 | [+0.0063, +0.0235] | BETTER |
+| Q2 DIR less OWN, K1 | +0.0372 | 0.2145 | 4.25 | 2.5e-5 | [+0.0150, +0.0598] | BETTER |
+| Q2 DIR less OWN, K2 | +0.0381 | 0.2059 | 4.53 | 7.1e-6 | [+0.0169, +0.0601] | BETTER |
+
+* **Q1: ON THE POORLY HOMED LIVES THE SHORTER TALLY ALONE FINDS HOME BETTER THAN THE FLY'S OWN.**
+* **Q2: ON THE POORLY HOMED LIVES THE CORRECTED DIRECTION ALONE FINDS HOME BETTER THAN THE FLY'S OWN.**
+
+**Described:** each half's gain over OWN, with 600 lives in each half.
+
+| half | BEFORE | LEN | DIR | LEN + DIR |
+|---|---|---|---|---|
+| K1 LOW | +0.0529 | +0.0198 | +0.0372 | +0.0570 |
+| K1 HIGH | -0.0824 | -0.0125 | -0.0768 | -0.0893 |
+| K2 LOW | +0.0485 | +0.0148 | +0.0381 | +0.0528 |
+| K2 HIGH | -0.0845 | -0.0145 | -0.0763 | -0.0908 |
+
+The direction's share of the LOW half's gain is 0.653 on K1 and 0.721 on K2, so it **SETTLES**.
+
+**Against the expectations.** All four came:
+* Q2 BETTER on both sets (I had given it 65).
+* Q1 BETTER on both sets (I had given it 30, against 60 for CANNOT).
+* The share SETTLES (50).
+* LEN + DIR within 0.01 of BEFORE on all four halves (85). The differences are 0.0041, 0.0069, 0.0043 and 0.0063, with
+  LEN + DIR always a little above BEFORE.
+
+**What it says, and what it does not.**
+* On twice the lives, each half of the correction alone helps the poorly homed lives on both sets.
+* The direction carries about two thirds of the gain (0.65 and 0.72). This settles what the first 600 lives left swinging
+  between 40/60 and 10/90.
+* The two parts add up to a little more than the whole on every half, by 0.004 to 0.007. The overlap is small and always the
+  same sign. It is described here, not tested.
+* On the well homed half, both parts cost, and the direction costs most.
+* Of this circuit and these lives. Nothing here is of the animal.

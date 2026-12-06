@@ -3537,6 +3537,20 @@ export const NEXT_ROUNDS = [
         why: "Sides helped and no one knows why; receptive fields are the next fact of the eye the data holds.",
     },
     {
+        id: "fly-gain-len-dir-overlap",
+        blocker: "OPEN",
+        what: "From the short-tally mixed round (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md section 7): LEN + DIR was above BEFORE (both together) on all four halves of K1 and K2, by 0.004 to 0.007, always the same sign. The two parts of the correction add to a little more than the whole.",
+        how: "Register first: on fresh mixed-lives sets, LEN + DIR less BEFORE per life on each half as the measure, the many-lives rule on each set, the bar and words fixed before any fly; the read sets are not reused.",
+        why: "Whether the two parts get in each other's way (so the whole is less than its parts) is the next fact of how the correction works.",
+    },
+    {
+        id: "fly-gain-direction-on-high-half",
+        blocker: "OPEN",
+        what: "From the same round: on the well homed (HIGH) half, the direction costs -0.077 a life on both sets against the length's -0.013 to -0.015; the direction carries most of the correction's harm there as well as most of its help on the LOW half.",
+        how: "Register first: a gated direction (correct the direction only when the fly's own home is poor by a stated, unfitted measure) against BEFORE and OWN on fresh mixed sets, both halves read, the rule fixed before any fly.",
+        why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
+    },
+    {
         id: "fly-escape-rf-training-below-reflex",
         blocker: "OPEN",
         what: "From the receptive-fields round (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7): RF and SHIFT trained BELOW the reflex they started from on 22 and 13 of 32 draws, and SIDES on none, though the fields covered all but 4.3% of mover ticks well. So the per-cell inputs hurt the training, whatever their positions.",
@@ -3552,7 +3566,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-short-tally-all-lives",
-        blocker: "OPEN",
+        blocker: "DONE -- read 2026-12-06 (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md section 7): on the LOW half of K1 and K2, Q1 LEN BETTER (+0.0198, +0.0148) and Q2 DIR BETTER (+0.0372, +0.0381) than OWN on both sets; the direction's share 0.653 and 0.721, SETTLES; LEN + DIR above BEFORE by 0.004 to 0.007 on all four halves",
         what: "REGISTERED 2026-12-05 (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md): LEN and DIR on all 1,200 lives of the set-off mixed round's K1 and K2 (fresh lives; J1's and J2's first 600 are already read), OWN and BEFORE that round's committed homes; it runs after that round. From the other chat's fly rounds: the short-tally round (brain/FLY_GAIN_SHORT_TALLY_WIP.md section 7, length or direction?) read the first 600 lives of each set: on the poorly homed half both LEN and DIR CANNOT BE TOLD (each told on one set, not the other), the share moving from about 40/60 (J1) to 10/90 (J2); the two parts add to BEFORE within 0.005 on all four halves.",
         how: "Register first: the same LEN and DIR ways, questions and alpha, read on ALL 1,200 lives of each set (the set-off round's 600 not yet flown both ways, plus the 600 read), or on two fresh mixed-lives sets of 1,200; report whether the share settles.",
         why: "Which part of the correction carries the poorly homed lives' gain is still unsaid; twice the lives may tell it.",
