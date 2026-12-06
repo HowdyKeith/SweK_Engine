@@ -1,8 +1,8 @@
 {
  "generatedFrom": "tools/ship/boundaryLint-selfcheck.mjs",
  "note": "v3142 -- reported boundary tells AS FOUND, COUNTED PER file+rule. A baseline, not an approval: counts may SHRINK and may never GROW. Freeze deliberately with SWEK_FREEZE_BOUNDARY_REPORT=1.",
- "sites": 97,
- "total": 252,
+ "sites": 98,
+ "total": 253,
  "tally": {
   "agenda.html :: UNCHECKED_JSON_BODY": 2,
   "ai-bridge/agentCookieBridge.js :: KILL_NOT_VERIFIED": 1,
@@ -92,6 +92,7 @@
   "tools/roundhouse/androidRunner.mjs :: KILL_NOT_VERIFIED": 1,
   "tools/roundhouse/angularImpulseCensus.mjs :: KILL_NOT_VERIFIED": 2,
   "tools/ship/deadlineLeak.mjs :: KILL_NOT_VERIFIED": 1,
+  "tools/ship/mutateIsolated.mjs :: KILL_NOT_VERIFIED": 1,
   "tools/ship/quickSweep.mjs :: KILL_NOT_VERIFIED": 4,
   "tools/ship/recordInputs.mjs :: KILL_NOT_VERIFIED": 1,
   "tools/ship/redCensus.mjs :: KILL_NOT_VERIFIED": 2,

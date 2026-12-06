@@ -195,7 +195,16 @@ export function runGate({ root, shipRel = "tools/ship", gate, target, source, na
         const p = spawn(process.execPath, ["--preserve-symlinks", "--preserve-symlinks-main", path.join(dir, gate)], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
         let out = "", err = "", done = false, timedOut = false;
         const finish = (v) => { if (done) return; done = true; clearTimeout(tm); if (source !== null) { fs.rmSync(link); fs.symlinkSync(realTarget, link); } resolve({ name, ...v }); };
-        const tm = setTimeout(() => { timedOut = true; p.kill("SIGKILL"); finish(classify({ code: null, out, err, timedOut }, timeout)); }, timeout);
+        // v4939 -- A HUNG MUTANT'S VERDICT WAITS FOR ITS EXIT. This used to finish straight after p.kill(), so the farm's target was put back (and the next
+        // mutant could be written into the same farm) while the killed gate might still be running. The kill is now VERIFIED by the process's own
+        // 'exit' event, which fires once it has really ended even if a grandchild still holds its pipes (that is why 'close' is not used here).
+        // If the gate itself has already exited (its pipes held open by a grandchild), 'exit' will not fire again: it is dead, so the verdict is given now.
+        const tm = setTimeout(() => {
+            timedOut = true;
+            const hang = () => finish(classify({ code: null, out, err, timedOut }, timeout));
+            if (p.exitCode !== null || p.signalCode !== null) { hang(); return; }
+            p.once("exit", hang); p.kill("SIGKILL");
+        }, timeout);
         p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d));
         p.on("close", (code) => finish(classify({ code, out, err, timedOut }, timeout)));
     });

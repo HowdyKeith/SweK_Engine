@@ -837,3 +837,24 @@ export const COMMIT_BELT_DRIFT_20261201 = Object.freeze({
             why: COMMIT_BELT_DRIFT_20261130.arrivedSince4475["male-cns"].why + "; 2026-12-01 then added lplc2-lop-subfields-left.json and its PROVENANCE entry (Part 89's data: the left LPLC2 cells' lobula-plate sites; 755be593), and lplc2-lpi-inputs-left.json and its PROVENANCE entry (Part 93's data: the left LPLC2 cells' LPi inputs; 85112bc2)" }),
     }),
 });
+
+/**
+ * v4939 -- THREE BODIES: male-cns gained 7d6f2c85 (Fly FOLLOW-UP 3: lc-inhibition.json, the inhibition onto LPLC2 and LC4, and its PROVENANCE entry) in front of what it had, and
+ * atlantis (cac0e6bc, noniv/atlantis, MIT) and abyssal-garden (5c5a9095, noniv/abyssal-garden, MIT) arrived as new bodies through the garden lift, each in one commit. Read off git on
+ * a FULL clone (unshallowed for this reading: the first afterVerdict on the shallow clone said NOT GRADED, as it should). vendor/vonreyn2017 came and went inside the round and is in
+ * no bake. A new record rather than 2026-12-01's taken again in place, for that record's own reason. The fleet is 32 bodies. Everything else is 2026-12-01's object.
+ */
+export const COMMIT_BELT_DRIFT_V4939 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261201,
+    at: "v4939",
+    bodiesNow: 32,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261201.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["7d6f2c85", ...COMMIT_BELT_DRIFT_20261201.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_20261201.arrivedSince4475["male-cns"].why + "; v4939 then added lc-inhibition.json and its PROVENANCE entry (Fly FOLLOW-UP 3: the inhibition onto LPLC2 and LC4; 7d6f2c85)" }),
+        atlantis: Object.freeze({ now: Object.freeze(["cac0e6bc"]),
+            why: "noniv/atlantis (MIT, LICENSE beside it), the city the hosted atlantis page draws and the bomber's scenery; tools/ship/atlantisPatch.mjs patches it" }),
+        "abyssal-garden": Object.freeze({ now: Object.freeze(["5c5a9095"]),
+            why: "noniv/abyssal-garden (MIT, LICENSE beside it), the sub aquarium's underwater backdrop; tools/ship/gardenPatch.mjs patches it" }),
+    }),
+});
