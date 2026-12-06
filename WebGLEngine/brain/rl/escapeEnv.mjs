@@ -49,6 +49,13 @@ export const FIELD_SIGMA = 30;
 export function azimuthOf(bearing, facing) { const dx = Math.cos(bearing), dz = Math.sin(bearing), fwd = dx * facing[0] + dz * facing[1], right = dz * facing[0] - dx * facing[1]; return Math.atan2(right, fwd) * 180 / Math.PI; }
 /** A field's weight for a mover at azimuth `az` degrees: the Gaussian of the wrapped difference. */
 export function fieldWeight(az, centre, sigma = FIELD_SIGMA) { let d = ((az - centre) % 360 + 540) % 360 - 180; return Math.exp(-0.5 * (d / sigma) ** 2); }
+// 2026-12-06 (the receptive-field inputs round, brain/FLY_ESCAPE_RF_INPUTS_WIP.md) -- A FIELD MAY CARRY ITS OWN WIDTH AND A FACTOR, both off by default: `sigma` (degrees, above 0) in place of FIELD_SIGMA,
+// and `gain` (above 0), the number times it. A field with neither is computed exactly as before, so every scene without them is the same to the bit.
+const posNum = (x) => x === undefined || (Number.isFinite(x) && x > 0);
+/** Whether f is a field the scene takes: { az in [-180, 180], reads 1 or 2, sigma? above 0, gain? above 0 }. */
+export const fieldOk = (f) => !!f && Number.isFinite(f.az) && f.az >= -180 && f.az <= 180 && (f.reads === 1 || f.reads === 2) && posNum(f.sigma) && posNum(f.gain);
+/** A field's frozen copy: az and reads, and sigma and gain only when given. */
+export const fieldOf = (f) => Object.freeze({ az: f.az, reads: f.reads, ...(f.sigma !== undefined ? { sigma: f.sigma } : {}), ...(f.gain !== undefined ? { gain: f.gain } : {}) });
 // 2026-12-05 (escape round 19, brain/FLY_ESCAPE_GF_NEAR_WIP.md) -- TAKE-OFF, an option off by default (`takeoff: true`): the fly does not walk. Above 0 it JUMPS: from that tick it is away -- out of
 // reach, not feeding, not at its food -- and a strike gives it up, as one gives up a fly in its room. It stays away AWAY ticks, and lands back at its food on the first tick after that on which it
 // does not ask to be away. Obs[8] (in the room) reads 1 while it is away and obs[9] (at the food) 0. Without the option nothing changes.
@@ -76,8 +83,8 @@ export class EscapeEnv {
         this.sides = opts.sides === true;
         if (opts.takeoff !== undefined && opts.takeoff !== true) throw new Error(`escapeEnv.EscapeEnv: takeoff is true or left out (got ${opts.takeoff})`);
         this.takeoff = opts.takeoff === true; this.away = 0;
-        if (opts.fields !== undefined && !(this.sides && Array.isArray(opts.fields) && opts.fields.length >= 1 && opts.fields.every((f) => f && Number.isFinite(f.az) && f.az >= -180 && f.az <= 180 && (f.reads === 1 || f.reads === 2)))) throw new Error("escapeEnv.EscapeEnv: fields is a list of { az in [-180, 180], reads 1 or 2 }, and only with sides: true");
-        this.fields = opts.fields === undefined ? null : Object.freeze(opts.fields.map((f) => Object.freeze({ az: f.az, reads: f.reads })));
+        if (opts.fields !== undefined && !(this.sides && Array.isArray(opts.fields) && opts.fields.length >= 1 && opts.fields.every(fieldOk))) throw new Error("escapeEnv.EscapeEnv: fields is a list of { az in [-180, 180], reads 1 or 2, sigma? above 0, gain? above 0 }, and only with sides: true");
+        this.fields = opts.fields === undefined ? null : Object.freeze(opts.fields.map(fieldOf));
         this.obsDim = (this.sides ? SIDED_OBS_DIM : OBS_DIM) + (this.fields ? this.fields.length : 0); this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
@@ -126,7 +133,7 @@ export class EscapeEnv {
         o[6] = Math.min(1, this.homeWay[idx(cx, cz)] / 10); o[7] = Math.min(1, this.foodWay[idx(cx, cz)] / 10); o[8] = this.inRoom() ? 1 : 0; o[9] = this.atFood() ? 1 : 0;
         o[10] = this.maxSteps ? this.t / this.maxSteps : 0; o[11] = this._n1; o[12] = this._n2;
         if (this.sides && now) { const side = this.sideOf(now.bearing); if (side >= 0) { o[SIZE_L] = o[1]; o[LOOM_L] = o[2]; } if (side <= 0) { o[SIZE_R] = o[1]; o[LOOM_R] = o[2]; } }
-        if (this.fields && now) { const az = azimuthOf(now.bearing, this.facing); this.fields.forEach((f, i) => { o[SIDED_OBS_DIM + i] = fieldWeight(az, f.az) * o[f.reads]; }); }
+        if (this.fields && now) { const az = azimuthOf(now.bearing, this.facing); this.fields.forEach((f, i) => { o[SIDED_OBS_DIM + i] = f.sigma === undefined && f.gain === undefined ? fieldWeight(az, f.az) * o[f.reads] : fieldWeight(az, f.az, f.sigma ?? FIELD_SIGMA) * (f.gain ?? 1) * o[f.reads]; }); }
         return o;
     }
     _walk(field) {

@@ -20,7 +20,7 @@
 // NOT HERE: the 80 trainings (the command runs them; tools/ship/flyEscape-selfcheck.mjs never does). Pure but for what trainOne costs.
 "use strict";
 import { trainDockES, FlightPolicy } from "../../brain/rl/dockPolicy.js";
-import { EscapeEnv, OBS_DIM as PLAIN_OBS_DIM, SIDED_OBS_DIM, ACT_DIM, RULES } from "../../brain/rl/escapeEnv.mjs";
+import { EscapeEnv, OBS_DIM as PLAIN_OBS_DIM, SIDED_OBS_DIM, ACT_DIM, RULES, fieldOf } from "../../brain/rl/escapeEnv.mjs";
 import * as P from "../../brain/rl/paintCircuitPolicy.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
@@ -46,7 +46,7 @@ if (cfg.takeoff !== undefined && cfg.takeoff !== true) throw new Error("flyEscap
 // 2026-12-05 -- AND MAY HAVE THE RECEPTIVE-FIELD VIEW (cfg.fields, a list of { az, reads }, only with cfg.sides; brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md): every scene it builds is brain/rl/escapeEnv.mjs's with
 // those fields after the sided view's 17 numbers. Without it nothing changes.
 if (cfg.fields !== undefined && !(cfg.sides === true && Array.isArray(cfg.fields) && cfg.fields.length >= 1)) throw new Error("flyEscape.makeEscapeRound: cfg.fields is a list of fields, and only with cfg.sides");
-const FIELDS = cfg.fields === undefined ? null : Object.freeze(cfg.fields.map((f) => Object.freeze({ az: f.az, reads: f.reads })));
+const FIELDS = cfg.fields === undefined ? null : Object.freeze(cfg.fields.map(fieldOf));   // 2026-12-06: a field's sigma and gain, when given, go through (brain/FLY_ESCAPE_RF_INPUTS_WIP.md)
 const SIDES = cfg.sides === true, TAKEOFF = cfg.takeoff === true, OBS_DIM = (SIDES ? SIDED_OBS_DIM : PLAIN_OBS_DIM) + (FIELDS ? FIELDS.length : 0), SCENE = Object.freeze({ ...(SIDES ? { sides: true } : {}), ...(TAKEOFF ? { takeoff: true } : {}), ...(FIELDS ? { fields: FIELDS } : {}) });   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
 // 2026-11-16 -- A ROUND MAY BRING ITS OWN ARMS (cfg.arms: { NAME: { weights, under, circuit(s) -> { units, edges }, make(s) -> ({ obsDim, actDim, seed }) -> policy } }; `under` is how many weights its
 // output reads, so the reflex start can zero them and the bias). Then cfg.lead is the arm T0 and the recheck are of (the first unless given), cfg.versus the arms T1 and T2 set it against, and
