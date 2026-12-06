@@ -1774,3 +1774,34 @@ Reported: arrivals, contacts, seas with a contact, seas with an arrival, travel,
 **Predictions.** **R1 held** (put at 45 percent). **R2 held**. **R3 MISSED** (58 is 0.81 of 72, not two thirds). **R4 held** (no vessel lost).
 **What it says.** FOLLOW-UP 13's rule, carried into the tank, cuts a courier's contacts by about a fifth (72 to 58), on the third set it has been flown on and the first outside the open sea. It costs about 5 percent of the deliveries (17 arrivals in 60 seas of 600 s): the turn-away takes the sub off the plan's shortest route, and the distance sailed is the same. The rule fires on about 8 percent of the ticks. This was not tuned on and not looked at sea by sea here.
 **What it would not say.** One courier, no fleet (the fleet path is gated, not measured); one start; the PD autopilot only; 600 s. A contact is counted, not a loss, so "fewer contacts" is the whole of the gain. The 7 seas where ON did worse are unread.
+
+## FOLLOW-UP 20 [SERIES B]: THE CURRENT ESTIMATED FROM THE VESSEL'S OWN DRIFT (backlog `nav-current-estimated`; Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three rounds"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 7's crab arm reached 60 of 60 at x1.0 and 48 of 60 at x1.5 (against `any`'s 56 and 38), but its planner was TOLD the mean current exactly. A vessel knows its velocity through the water (its log) and over the ground (its position fix) and has to infer the current from the difference, while the unsteady part moves under it. Does the crab's gain survive an estimate?
+
+**The one change, in a new function of `brain/subCurrentNav.mjs` (the crab formula, the told arm and `brain/subHardNav.mjs` are not edited).** The crab's c is replaced by **c_est**, the mean of the horizontal (ground velocity minus water velocity) over the last **W = 63 s**, sampled once a second, from a buffer that **starts full of zeros** (so c_est starts at 0 and reaches a full window at t = 63 s). Ground velocity and water velocity are the vessel's true ones (a perfect log and fix, as FOLLOW-UP 3's list says); nothing else of the current is told.
+- **W by one principle, not tuned:** the slowest part of `subTask.currentAt`'s unsteady current has an angular frequency of 0.1 to 0.25 rad/s, so a period of up to 2 pi / 0.1 = 62.8 s; a window of one such period, rounded up to the second, averages it out at its slowest. The faster part (0.5 to 1.0 rad/s, periods of 6 to 13 s) is averaged within it.
+- The crab's clamp (0.9), V (3 m/s) and formula are FOLLOW-UP 7's; the margin is not raised (FOLLOW-UP 7 found the raised margin harmful).
+
+**Arms flown:** `any` (the floor, FOLLOW-UP 7's byte for byte), `any+crab` (the ceiling: told the mean, FOLLOW-UP 7's byte for byte), `any+crab-est` (**designated**). Plan once at t = 0; everything else as in `flyHard`.
+
+**Two strengths, FOLLOW-UP 7's:** x1.0 (`hardScenario(seed, "hard-current")` unchanged) and x1.5 (the mean and the unsteady amplitude both x 1.5).
+
+**The set.** NEW: **HELD20, seeds 20001 to 20060 in each strength (120 scenarios, 360 flights), flown ONCE**, after the function, the study command and their gates are sabotaged. No file in this series uses seeds 20000 to 20999 (grep of this note, 2026-12-06). DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result; the one amendment allowed before HELD20 is read is to the start of the buffer, if DEV shows the zero start degenerate (the estimated arm turning away from its goal in the first window).
+
+**Designated comparisons and verdict, paired on the same seeds.**
+* **E1, against the floor:** `any+crab-est` against `any` at x1.5: **GAIN** if it reaches at least 5 more (FOLLOW-UP 7's bar).
+* **E2, against the ceiling:** `any+crab-est` against `any+crab` at x1.5: **KEEPS THE GAIN** if it reaches at most 3 fewer.
+* **SURVIVES THE ESTIMATE** if E1 and E2 both hold; **PARTLY** if one; **DOES NOT** if neither.
+* At x1.0 the same two are reported (at 93 percent `any` has little room), not read.
+
+**Predictions, written before DEV and HELD20 (scored held or missed, moving nothing).**
+* **N1**: E1 holds. 60 percent.
+* **N2**: E2 holds. 50 percent.
+* **N3**: at x1.5 the estimated arm collides at most twice as often as the told arm. 60 percent.
+* **N4**: at x1.0 the estimated arm reaches at least 57 of 60. 65 percent.
+* **N5**: on the flights the estimated arm loses and the told arm reaches, the loss comes in the first 63 s (collision or a lasting turn off the course inside the first window) in at least half. 55 percent.
+
+**What a result would not say.** FOLLOW-UP 3's, 5's and 7's lists stand (a perfect position fix and log, an exact map, one hull and autopilot, the current one generator's, x1.5 of my own making). The window is one principle's, not the best one; a filter that knows the current's form (a Kalman filter) is another round. The current in the cost stays open (`nav-current-in-field`).
+
+**The code, after this is committed:** `subCurrentNav.estimatedCurrent` and the arm `any+crab-est`, gated and sabotaged in `brain/subCurrentNav-selfcheck.mjs`; `node tools/ship/subCurrentStudy.mjs --set held20 --write` writes `brain/subCurrentEstHeld20.jsonl`, committed unread, then read once.
