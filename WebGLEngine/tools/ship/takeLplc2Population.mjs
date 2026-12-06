@@ -33,6 +33,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --exchange [--side L] [--write | --read]   Part 112 (I): each side's cells at the other's placement (...ExchangeAtRight.json, ...ExchangeAtLeft.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --crossed-medians [--side L] [--write | --read]   Part 112 (II): each placement with the other side's median cell (...CrossedMediansRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]   Part 110: the two sides' placements about the loom compared, no loom run (brain/lplc2PopulationPlacementCheck.json)
+//   node tools/ship/takeLplc2Population.mjs --calibrated --orientation [--write --eyemap <json> | --read]   Part 116: the right eye under R0, do its layers point as the fly's? no loom run (brain/lplc2PopulationRightOrientation.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --median-cells [--side L] [--write | --read]   Part 108: the cells' variation removed (brain/lplc2PopulationMedianCellsRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --table-s1 [--write | --read]   Part 104: von Reyn's Table S1, the unit of its LC4 constants and its LC4 delay (brain/lplc2PopulationGfTableS1.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]   Part 102: the grids with von Reyn's LC4 (...GridSigmoidRight.json, ...Left.json)
@@ -47,7 +48,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--orientation"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -76,6 +77,55 @@ function leftPerCellOf93(field) {
 }
 const FLY93 = path.join(ENG, "brain", "ache2019Fig4b.json"), CAL93 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), LEFT91 = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), RIGHT86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
 
+if (cli.flags.has("--orientation")) {   // PART 116 (registered first): the right eye under R0 -- do its layers point as the fly's? A reported check, no loom
+    if (!cli.flags.has("--calibrated") || cli.values["--side"] !== undefined || ["--gf", "--per-cell", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --orientation goes with --calibrated alone (and --eyemap to write)"); process.exit(2); }
+    const out = path.join(ENG, "brain", "lplc2PopulationRightOrientation.json"), geoIn = path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), subIn = path.join(ENG, "vendor", "male-cns", "lplc2-lop-subfields.json"), lmIn = path.join(ENG, "vendor", "male-cns", "eye-lattice-landmarks.json"), O = P.ORIENT116;
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --calibrated --orientation --write --eyemap <json> and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(out, "utf8")), geo = JSON.parse(fs.readFileSync(geoIn, "utf8")), f1 = (x) => x.toFixed(1), f2 = (x) => x.toFixed(2);
+        console.log(`[takeLplc2Population] PART 116: the right eye under ${run.r0s.fit.g} + (${run.r0s.fit.t}) (Part 48's, the control; reproduced: ${Object.entries(run.r0s.reproduced).map(([k, v]) => `${k} ${v}`).join(", ")}) and under ${run.r0.T.g} + (${run.r0.T.t}) (the DRA's own choice, Part 47)`);
+        for (const [name, o, cells] of [["R0S", run.r0s, geo.cells], ["R0", run.r0, run.r0.cells]]) {
+            const sh = P.shareAsFly116(cells);
+            console.log(`  ${name}: the DRA ${o.dra.on} of ${o.dra.of} columns on Zhao's, mean distance ${f2(o.dra.meanDist)} columns; ${o.dra.cover} of Zhao's ${o.dra.zhao} columns covered; the right centre azimuth ${f2(o.centre.az)}, elevation ${f2(o.centre.el)}; sites outside the map ${o.outsideSites} of ${o.sites}`);
+            for (const L of [1, 2, 3, 4]) { const q = o.model.perLayer[L]; console.log(`    layer ${L}: ${q.n} cells, offset ${f1(q.offset)}, RMS ${f1(q.rms)}, east ${f1(q.east)}, north ${f1(q.north)}: the arm ${P.armOf116(q)} (the fly's ${O.fly[L]}), ${f1(P.angleOff116(q, O.fly[L]))} degrees off it; ${sh[L].asFly} of ${sh[L].n} cells' own offsets take the fly's arm`); }
+        }
+        console.log(`  each right LPLC2 cell under R0 against R0S: moved a median ${f1(run.move.median)} degrees (90th percentile ${f1(run.move.p90)}); inside the map ${run.move.insideR0S} (R0S) and ${run.move.insideR0} (R0) of ${run.move.n}`);
+        console.log(`[takeLplc2Population] READING (R0S, the control): ${P.readLayers116(run.r0s.model.perLayer)}`);
+        console.log(`[takeLplc2Population] READING (R0): ${P.readLayers116(run.r0.model.perLayer)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --calibrated --orientation: would rebuild the right's sub-field geometry (${rel(subIn)}) under Part 48's R0S (the control, which must reproduce ${rel(geoIn)}) and under ${O.r0.g} + (${O.r0.t}), through Zhao's map (--eyemap, outside this repository), and write ${rel(out)}; no loom is run; pass --write --eyemap <json> (once: Part 116 is registered)`); process.exit(0); }
+    const em = cli.values["--eyemap"];
+    if (!em) { console.error("[takeLplc2Population] REFUSED: --orientation --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
+    const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
+    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (Part 116)`); process.exit(2); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
+    if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
+    const cal = JSON.parse(fs.readFileSync(CAL93, "utf8")), lm = JSON.parse(fs.readFileSync(lmIn, "utf8")), map = C.makeMap(eyemap.columns), DATA = data(), geo = JSON.parse(fs.readFileSync(geoIn, "utf8")), sub = JSON.parse(fs.readFileSync(subIn, "utf8"));
+    const A = C.alignSide48(lm.mi1Columns.R, lm.draColumns.R, map), rec = cal.sides.R.fit;
+    if (!A.fit || A.fit.g !== rec.g || A.fit.t[0] !== rec.t[0] || A.fit.t[1] !== rec.t[1]) { console.error(`[takeLplc2Population] REFUSED: the recomputed right fit (Part 116) is not Part 48's recorded ${rec.g} + (${rec.t})`); process.exit(2); }
+    const g0 = C.SYMMETRIES.find((s) => s.name === O.r0.g);
+    if (!g0) { console.error(`[takeLplc2Population] REFUSED: no symmetry ${O.r0.g}`); process.exit(2); }
+    const B = { asGiven: true, T: { g: g0, t: [O.r0.t[0], O.r0.t[1]] } };
+    const dirUnder = (side) => { const memo = new Map(); return (x, y) => { const k = x + "," + y; if (!memo.has(k)) { const d = C.directionAt(map, C.mapPoint(side.T, C.conv(side, [x, y]))); memo.set(k, { dir: d.dir, inside: d.inside }); } return memo.get(k); }; };
+    const cellsOf = (side) => { const dirOf = dirUnder(side); return sub.cells.map((c) => ({ bodyId: c.bodyId, ...P.subfieldGeometry(c.counts, dirOf) })); };
+    const R2 = DATA.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.lop), cx = R2.reduce((a, c) => a + c.lop.x, 0) / R2.length, cy = R2.reduce((a, c) => a + c.lop.y, 0) / R2.length;
+    const sideOf = (side) => { const cells = cellsOf(side); return { cells, model: P.modelGeometry(cells), dra: P.draOf116(C, map, side, lm.mi1Columns.R, lm.draColumns.R), centre: C.cellAngles(map, side, [cx, cy], false), dirs: P.rightCellsUnder116(C, map, side, DATA), sites: cells.reduce((a, c) => a + c.sites, 0), outsideSites: cells.reduce((a, c) => a + c.outsideSites, 0) }; };
+    const S0 = sideOf(A), S1 = sideOf(B), committed = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop");
+    const reproduced = { geometry: P.sameGeometry116(S0.cells, geo.cells), dra: S0.dra.on === rec.draOn && S0.dra.cover === rec.cover && Math.abs(S0.dra.meanDist - rec.draMeanDist) <= O.tol,
+        centre: S0.centre.az === cal.population.centre.az && S0.centre.el === cal.population.centre.el, cells: S0.dirs.length === committed.length && S0.dirs.every((c, i) => c.bodyId === committed[i].bodyId && c.az === committed[i].az && c.el === committed[i].el && c.inside === committed[i].inside) };
+    if (!Object.values(reproduced).every(Boolean)) { console.error(`[takeLplc2Population] REFUSED: under Part 48's fit the recomputation does not reproduce the committed runs (${JSON.stringify(reproduced)})`); process.exit(2); }
+    if (S1.dirs.length !== S0.dirs.length || S1.dirs.some((c, i) => c.bodyId !== S0.dirs[i].bodyId)) { console.error("[takeLplc2Population] REFUSED: the right cells under R0 are not the same cells"); process.exit(2); }
+    const moved = S0.dirs.map((c, i) => C.azelAngle(c, S1.dirs[i]));
+    const move = { n: moved.length, median: P.median(moved), p90: P.quantile(moved, 0.9), insideR0S: S0.dirs.filter((c) => c.inside).length, insideR0: S1.dirs.filter((c) => c.inside).length };
+    const keep = (S) => ({ dra: S.dra, centre: S.centre, model: S.model, sites: S.sites, outsideSites: S.outsideSites });
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 116", from: [rel(CAL93), rel(subIn), rel(geoIn), rel(lmIn)], fly: O.fly,
+        r0s: { fit: { g: A.fit.g, t: A.fit.t }, reproduced, ...keep(S0) }, r0: { T: { g: O.r0.g, t: B.T.t }, ...keep(S1), cells: S1.cells, cellDirs: S1.dirs }, move }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--calibrated --orientation --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--exchange")) {   // PART 112 (I) (registered first): the placements exchanged -- each side's cells, own shapes kept, at the other side's placement
     const side = cli.values["--side"] === "L" ? "L" : "R";
     if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || (cli.values["--side"] !== undefined && cli.values["--side"] !== "L") || cli.values["--eyemap"] !== undefined || ["--crossed-medians", "--placements", "--median-cells", "--table-s1", "--swap-medians", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --exchange goes with --gf --per-cell [--side L] alone"); process.exit(2); }
