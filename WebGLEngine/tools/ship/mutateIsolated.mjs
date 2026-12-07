@@ -64,6 +64,10 @@ function template(s, i, out) {
     return j + 1;
 }
 
+/** Whether an open's flags write: a number by the PLATFORM's own constants (C is fs.constants: O_WRONLY or O_RDWR, O_CREAT or O_TRUNC -- O_CREAT is 64 on Linux and 256 on Windows), a string by w, a or +, none a read.
+ *  2026-12-07: the guard tested the numbers 3, 64 and 512, Linux's, so on Windows an O_RDONLY | O_CREAT open made a file inside the guarded root (Greener's gate request). The guard below carries this function's own source. */
+export function writesFlag(flags, C) { return typeof flags === "number" ? (flags & (C.O_WRONLY | C.O_RDWR)) !== 0 || (flags & C.O_CREAT) !== 0 || (flags & C.O_TRUNC) !== 0 : /[wa+]/.test(String(flags === undefined ? "r" : flags)); }
+
 /** The write guard, as the source of the preload module each gate process gets (see the header): it needs MUTATE_GUARD_ROOT, the real tree. */
 export const GUARD_SOURCE = String.raw`
 import fs from "node:fs";
@@ -77,7 +81,7 @@ const real = (p) => { let q = path.resolve(p); const tail = []; for (;;) { try {
 const inside = (p) => { const r = real(p); return r === ROOT || r.startsWith(ROOT + path.sep); };
 const refuse = (name, p) => { const e = new Error("EROFS: the sabotage harness refuses " + name + " on " + p + ": it is inside the real tree " + ROOT); e.code = "EROFS"; throw e; };
 const POS = { writeFile: [0], appendFile: [0], truncate: [0], unlink: [0], rm: [0], rmdir: [0], mkdir: [0], rename: [0, 1], copyFile: [1], cp: [1], symlink: [1], link: [1], utimes: [0], chmod: [0], chown: [0], createWriteStream: [0], mkdtemp: [0] };
-const WRITES = (flags) => (typeof flags === "number" ? (flags & 3) !== 0 || (flags & 64) !== 0 || (flags & 512) !== 0 : /[wa+]/.test(String(flags === undefined ? "r" : flags)));
+const WRITES = (flags) => (${writesFlag})(flags, fs.constants);
 const guard = (obj, name, pos, flagsAt) => {
     const orig = obj[name];
     if (typeof orig !== "function") return;
