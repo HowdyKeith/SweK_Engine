@@ -33,8 +33,8 @@
 //   M.writesFlag(flags, fs.constants), by the platform's own constants, and the guard carries that function's own source. A new 4c row runs it on Linux's and on Windows' constants (each writing open by both
 //   sets, 256 not a write by Linux's, 64 not a write by Windows'). (2) 4c's unseen-write row ran `sh -c "echo x > ..."` and Windows has no sh; it now runs `node -e` in a child with the guard taken off its
 //   NODE_OPTIONS, the same on every platform, and keeps its claim (the guard cannot see it, the snapshot catches it, the mutant is ALIVE). Sabotaged in copies (7 mutants), every one red by name: W1 O_CREAT
-//   as Linux's 64 1 | W2 O_TRUNC dropped 3 | W3 O_RDWR dropped 2 | W4 the guard's old numbers 1 | W5 the guard handed Linux's constants 1 | W6 no flag a write 2 | W7 `a` not a write 3. Run on Linux here;
-//   on Windows only by a new gate request.
+//   as Linux's 64 1 | W2 O_TRUNC dropped 3 | W3 O_RDWR dropped 2 | W4 the guard's old numbers 1 | W5 the guard handed Linux's constants 1 | W6 no flag a write 2 | W7 `a` not a write 3. Run on Linux here, and on
+//   Windows by gate request gate-mutateisolated-693d4702-tpoun8 at 693d47023: Greener, status ok, exit 0, 0 FAIL rows, 62 s (2026-12-07).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
