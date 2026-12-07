@@ -32,6 +32,11 @@ export const GATE_TIMEOUT_S = 600, GATE_MAX_TIMEOUT_S = 3600, PLATFORMS = Object
 // And (Keith: "we would also want to be able to initiate a new clone for the verdict and afterverdict to use.") a verify may run in a FRESH, FULL CLONE of the engine's origin (`freshClone: true`)
 // instead of a worktree of the peer's checkout: its own .git and the whole history, whatever that checkout is.
 export const VERIFY_TIMEOUT_S = 5400, VERIFY_AFTER_TIMEOUT_S = 9000, VERIFY_MAX_TIMEOUT_S = 14400, REQUEST_KINDS = Object.freeze(["gate", "verify"]), AFTER_VERDICT_ARGV = Object.freeze(["tools/ship/afterVerdict.mjs"]);
+// 2026-12-07 (Keith: "are we able to do the verify and afterverdict on the publish we are still doing?" -- not yet: the job's checkout lacked two things the ship skill's Windows route (7b, 7c) gives a
+// verified clone). LINKED_DIRS are what every job's checkout borrows from the peer's own engine checkout, paths under WebGLEngine/: node_modules, and tools/render-qa/node_modules, where Playwright
+// is installed and the browser gates find it (without it v4819's clone-verify went DO NOT SHIP on 103 reds that were that one fact). VERIFY_BOX_FILES are the box's own sweep records a verify
+// carries from one run to the next: both, not only the timings (v4935's verdict without them took 82 minutes, called 480 gates over budget and capped one).
+export const LINKED_DIRS = Object.freeze(["node_modules", "tools/render-qa/node_modules"]), VERIFY_BOX_FILES = Object.freeze(["tools/ship/sweep-timings.local.json", "tools/ship/sweep-rotation.local.json"]);
 const SHIP_VERSION = /^v\d{3,6}$/;
 const GATE = /^(?:[A-Za-z0-9_][\w.-]{0,63}\/){0,7}[A-Za-z0-9_][\w.-]{0,79}-selfcheck\.mjs$/;
 // 2026-12-05 -- A GPU CLASS, PROVEN AT CLAIM TIME (Keith: "Would we need the peer to report having a gpu before accepting a rig job that requires a gpu?"). `gpu` says only

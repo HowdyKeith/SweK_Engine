@@ -112,6 +112,9 @@ function saveStateOf(job, rr) {
     const r = files.length ? Q.saveState(io, q, job.id, files, Date.now()) : { ok: true, changed: 0 };
     return { files: files.length, ...r };
 }
+/** Takes the links a job's checkout borrowed (P.LINKED_DIRS) out of it before the checkout is removed, so no removal can follow one into the peer's own folders (2026-12-07: a junction is
+ *  unlinked as a link by node; this does not leave it to git's or the removal's handling of one). */
+function unlinkBorrowed(work) { for (const rel of P.LINKED_DIRS) { const to = path.join(work, "WebGLEngine", ...rel.split("/")); try { if (fs.lstatSync(to).isSymbolicLink()) fs.unlinkSync(to); } catch (e) {} } }
 async function runJob(job, c, opts = {}) {
     const eng = engine(), work = path.join(os.tmpdir(), "swek-peerjob-" + job.id), t0 = Date.now();
     const fail = (note, final = false) => ({ status: "failed", ...(final ? { final: true } : {}), exit: -1, seconds: (Date.now() - t0) / 1000, files: [], note });
@@ -120,7 +123,7 @@ async function runJob(job, c, opts = {}) {
     if (io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: eng }).status !== 0) return fail("the job's commit is not in this checkout");
     // 2026-12-07: an UNSIGNED request runs only a commit on a branch of origin: a commit fetched by its id alone could come from anywhere the host keeps objects (a fork's, on GitHub)
     if (opts.unsigned) { io.git(["fetch", "-q", "origin"], { cwd: eng }); if (!branchesWith(eng, job.commit).length) return fail(`an unsigned request runs only a commit on a branch of origin, and ${job.commit.slice(0, 10)} is on none`, true); }
-    if (fs.existsSync(work)) { io.git(["worktree", "remove", "--force", work], { cwd: eng }); fs.rmSync(work, { recursive: true, force: true }); }
+    if (fs.existsSync(work)) { unlinkBorrowed(work); io.git(["worktree", "remove", "--force", work], { cwd: eng }); fs.rmSync(work, { recursive: true, force: true }); }
     const fresh = job.kind === "verify" && job.freshClone === true;
     if (fresh) {
         // 2026-12-07 (Keith: "we would also want to be able to initiate a new clone for the verdict and afterverdict to use."): a NEW, FULL clone of this checkout's origin at the job's commit, not a
@@ -141,18 +144,21 @@ async function runJob(job, c, opts = {}) {
         if (wa.status !== 0) { io.git(["worktree", "prune"], { cwd: eng }); fs.rmSync(work, { recursive: true, force: true }); wa = io.git(["worktree", "add", "--detach", work, job.commit], { cwd: eng }); }
         if (wa.status !== 0) return fail("git worktree add failed: " + String(wa.stderr || wa.stdout || "").trim().split("\n").pop().slice(0, 150));
     }
-    // 2026-12-07: a JUNCTION on Windows (a directory symlink there needs a right an ordinary account lacks: the 2026-12-07 publish's EPERM), and a link that cannot be made is said, not thrown
-    const nm = path.join(eng, "WebGLEngine", "node_modules"); if (fs.existsSync(nm) && !fs.existsSync(path.join(work, "WebGLEngine", "node_modules"))) { try { fs.symlinkSync(nm, path.join(work, "WebGLEngine", "node_modules"), process.platform === "win32" ? "junction" : "dir"); } catch (e) { say("[peerjobs] node_modules not linked into the checkout: " + e.message); } }
+    // 2026-12-07: a JUNCTION on Windows (a directory symlink there needs a right an ordinary account lacks: the 2026-12-07 publish's EPERM), and a link that cannot be made is said, not thrown.
+    // Every one of P.LINKED_DIRS the peer's checkout has, into a checkout whose commit has its parent folder: node_modules and tools/render-qa/node_modules (Playwright, for the browser gates).
+    for (const rel of P.LINKED_DIRS) { const from = path.join(eng, "WebGLEngine", ...rel.split("/")), to = path.join(work, "WebGLEngine", ...rel.split("/")); if (fs.existsSync(from) && fs.existsSync(path.dirname(to)) && !fs.existsSync(to)) { try { fs.symlinkSync(from, to, process.platform === "win32" ? "junction" : "dir"); } catch (e) { say(`[peerjobs] ${rel} not linked into the checkout: ` + e.message); } } }
     // 2026-12-07: a GATE job runs its one gate with a time limit (P.GATE_TIMEOUT_S unless it names one); a gate that is not at the commit is a final failure, not a run to try again
     const gate = job.kind === "gate" || job.kind === "verify", limitS = P.limitOf(job);
     const script = path.join(work, "WebGLEngine", ...P.argvFor(job, c)[0].split("/"));
     if (gate && !fs.existsSync(script)) return { res: fail(`${job.kind === "gate" ? "the gate " + job.gate : "tools/ship/verify.mjs"} is not at commit ${job.commit.slice(0, 10)}`, true), work, eng };
     const andAfter = job.kind === "verify" && job.afterVerdict === true;
     if (andAfter && !fs.existsSync(path.join(work, "WebGLEngine", ...P.AFTER_VERDICT_ARGV[0].split("/")))) return { res: fail(`tools/ship/afterVerdict.mjs is not at commit ${job.commit.slice(0, 10)}`, true), work, eng };
-    // 2026-12-07: a verify keeps THIS box's sweep timings (tools/ship/sweep-timings.local.json, not tracked) from one run to the next, as a verify in one folder does: a gate it killed alone stays known
-    const timings = job.kind === "verify" ? { mine: path.join(home, "peerjobs", "box", "sweep-timings.local.json"), tree: path.join(work, "WebGLEngine", "tools", "ship", "sweep-timings.local.json") } : null;
-    if (timings && fs.existsSync(timings.mine)) fs.copyFileSync(timings.mine, timings.tree);
+    // 2026-12-07: a verify keeps THIS box's sweep records (P.VERIFY_BOX_FILES, not tracked) from one run to the next, as a verify in one folder does: a gate it killed alone stays known to the next.
+    // Each comes from the box's store, or, while the store has none, from the peer's own engine checkout (the last verify run there: the skill's "copy from the last verified clone"); the log says which.
+    const boxFiles = job.kind === "verify" ? P.VERIFY_BOX_FILES.map((rel) => ({ name: path.basename(rel), mine: path.join(home, "peerjobs", "box", path.basename(rel)), seed: path.join(eng, "WebGLEngine", ...rel.split("/")), tree: path.join(work, "WebGLEngine", ...rel.split("/")) })) : [];
+    const boxSaid = boxFiles.map((b) => { const src = fs.existsSync(b.mine) ? b.mine : fs.existsSync(b.seed) ? b.seed : null; if (src) fs.copyFileSync(src, b.tree); return `[peerjobs] ${b.name}: ${src === b.mine ? "this box's record" : src ? "seeded from " + b.seed : "NONE on this box: the sweep starts without it"}`; });
     const rr = path.join(work, "WebGLEngine", "brain", "rig-results"), argv = P.argvFor(job, c), logf = path.join(work, "peerjob.log"), out = fs.openSync(logf, "w");
+    for (const l of boxSaid) { say(l); fs.writeSync(out, l + "\n"); }
     let staged = 0; if (!gate) try { staged = stageState(job, rr); } catch (e) { say("[peerjobs] could not stage saved state: " + e.message); }
     say(`[peerjobs] running ${job.id}${opts.unsigned ? " (an unsigned request)" : ""}: node ${argv.join(" ")}${andAfter ? ", then node tools/ship/afterVerdict.mjs if ALL GREEN," : ""} in ${work}/WebGLEngine${fresh ? " (a fresh clone)" : ""}${staged ? ` (resuming from ${staged} saved file(s))` : ""}${limitS ? `, killed after ${limitS} s` : ""}`);
     const doing = () => { let tail = ""; try { const st = fs.statSync(logf); const fd = fs.openSync(logf, "r"), n = Math.min(st.size, 8192), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, st.size - n); fs.closeSync(fd); tail = b.toString("utf8"); } catch (e) {} const pr = P.progressOf(tail); return { job: job.id, rounds: job.rounds, ...(pr ? { round: pr.round, phase: pr.phase } : {}) }; };
@@ -170,7 +176,7 @@ async function runJob(job, c, opts = {}) {
     if (andAfter && code === 0 && !timedOut) { fs.writeSync(out, "\n[peerjobs] verify ALL GREEN: tools/ship/afterVerdict.mjs next, in this checkout\n"); after = { code: await runNode([...P.AFTER_VERDICT_ARGV], limitS * 1000 - (Date.now() - tRun)), timedOut }; }
     if (killer) clearTimeout(killer); if (limitS) { process.off("SIGTERM", onStop); process.off("SIGINT", onStop); }
     clearInterval(timer); fs.closeSync(out);
-    if (timings && fs.existsSync(timings.tree)) { fs.mkdirSync(path.dirname(timings.mine), { recursive: true }); fs.copyFileSync(timings.tree, timings.mine); }
+    for (const b of boxFiles) if (fs.existsSync(b.tree)) { fs.mkdirSync(path.dirname(b.mine), { recursive: true }); fs.copyFileSync(b.tree, b.mine); }
     if (gate) { const lg = readHead(logf, 16e6), g0 = P.gateOutcome(code, after ? false : timedOut, limitS, lg, job.kind === "gate" ? "the gate" : "verify"), g = andAfter ? P.afterVerdictOutcome(g0, after ? after.code : null, after ? after.timedOut : false, lg) : g0; return { res: { status: g.status, final: true, exit: after ? after.code : code, seconds: (Date.now() - t0) / 1000, files: [{ from: logf, to: "peerjob.log" }], note: g.note }, work, eng }; }
     try { const sv = saveStateOf(job, rr); say(`[peerjobs] saved ${sv.files} data file(s)${sv.ok === false ? ", NOT shared: " + sv.why : ""}`); } catch (e) { say("[peerjobs] final state save failed: " + e.message); }
     const files = [{ from: logf, to: "peerjob.log" }], ro = path.join(work, "WebGLEngine", "rig-out");
@@ -316,7 +322,7 @@ if (cmd === "init") {
             const fin = outcome.final || outcome.status === "ok" ? Q.finish(io, q, next.job.id, c, outcome, Date.now()) : Q.fail(io, q, next.job.id, c, outcome, Date.now());
             say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.final && outcome.note ? " (" + outcome.note + ")" : ""}${outcome.final || outcome.status === "ok" ? (fin.ok ? ", result pushed" : ", RESULT NOT PUSHED: " + fin.why) : (fin.final ? `, failed ${fin.n} times: the failure is the result` : `, attempt ${fin.n} of ${P.MAX_ATTEMPTS}: another go from the saved state after ${P.RETRY_S} s`)}`);
             try { Q.presence(io, q, c, null, Date.now(), 0); } catch (e) {}
-            if (r.work) { io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); }   // 2026-12-07: a fresh clone is no worktree: removed as a folder
+            if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); }   // 2026-12-07: a fresh clone is no worktree: removed as a folder
             if (has("--once")) break; continue;
         }
         if (has("--once")) { say("[peerjobs] nothing to run"); break; }
