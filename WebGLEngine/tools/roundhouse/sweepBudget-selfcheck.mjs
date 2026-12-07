@@ -113,15 +113,33 @@ console.log("\n3. THE DERIVED BUDGETS ACTUALLY COVER THE WORK -- RUN, NOT ASSUME
     // `took < budget` therefore graded the machine and not the budget, and it kept this gate in the pool, red and unread, on that box. What the
     // clause is for is a pass that RUNS AWAY past the budget it was handed, so it keeps a ceiling of ten budgets; 'nothing cut' is the claim.
     const OVERRUN_CEILING = 10;
+    // v4940 -- THE HOST SCALE IS MEASURED HERE, BECAUSE A FRESH CLONE HAS NONE. The rig (Windows, 8 GB, a fresh clone) read galaxy
+    // "0.8 s of 0.8 s, 0 cut" and went red: its budget was the Linux record's 0.75 s, because hostScale() reads
+    // tools/ship/host-timings.local.json, a per-box file nothing on the verify path writes, so every fresh clone scales by 1.
+    // On a box slower than the record's, the device then runs out of budget mid-probe and writes an OVER BUDGET note -- the
+    // budget was a Linux budget, and the row graded the machine again, v4907's defect by another door. So the gate does what
+    // hostScale would do with local evidence: it times each device ONCE unbounded on this box, takes the worst ratio to its
+    // recorded cost, floors it at 1 (never a tighter budget than the record's own, so a fast box is graded as before), and
+    // derives the budget with that scale. The claim is unchanged: with the budget the record derives for THIS host, nothing
+    // is cut and nothing is noted. The detail now prints the notes, so a red says why instead of "0 cut".
+    // SABOTAGED v4940, on a backup and restored byte-identical: the scale forced to 0.02 -> all three rows red by name, each detail naming its notes (galaxy OVER BUDGET, 6 cut; compose and nbench NOT ATTEMPTED).
     for (const set of [["galaxy"], ["compose"], ["fragmentRotation", "entropy", "nbench", "strokeMorph"]]) {
-        const b = sweepBudgetFor(set);
+        let hostRatio = 1;
+        for (const d of set) {
+            const rec = sweepCostFor(d);
+            if (!(rec > 0)) continue;
+            const t1 = Date.now(); await knobLiveness({ only: [d], budgetMs: Infinity }); const one = Date.now() - t1;
+            hostRatio = Math.max(hostRatio, one / rec);
+        }
+        const b = sweepBudgetFor(set, { scale: hostRatio });
         const t0 = Date.now();
         const { rows, notes } = await knobLiveness({ only: set, budgetMs: b.ms });
         const took = Date.now() - t0;
-        const cut = rows.filter((r) => r.incompleteKnobs || r.state === "budget-cut").length;
+        const cut = rows.filter((r) => r.incompleteKnobs || r.incomplete || r.state === "budget-cut").length;
         ok(`  ${set.join("+")} finishes inside its derived budget`,
             cut === 0 && notes.length === 0 && took < b.ms * OVERRUN_CEILING,
-            `${(took / 1000).toFixed(1)} s of ${(b.ms / 1000).toFixed(1)} s, ${rows.length} rows, ${cut} cut`);
+            `${(took / 1000).toFixed(1)} s of ${(b.ms / 1000).toFixed(1)} s (host x${hostRatio.toFixed(2)}, measured here), ${rows.length} rows, ${cut} cut` +
+            (notes.length ? `; notes: ${notes.join(" | ").slice(0, 300)}` : ""));
     }
     report("the recorded sweep cost is the EXHAUSTIVE one and these calls are not, so the record over-serves " +
            "them -- conservative in the safe direction, and worth saying rather than discovering later");
