@@ -3274,6 +3274,13 @@ export const NEXT_ROUNDS = [
         why: "It asks whether a side's theta* depends on which of its cells sit nearest the loom, as Part 115's lift (6.0 at the right's own placement, 12.0 at the left's) suggests, and whether the sides' gap is their sets of cells or their arrangement.",
     },
     {
+        id: "fly-lplc2-deviations-exchanged",
+        blocker: "OPEN -- REGISTERED 2026-12-07 as Part 125 (brain/FLY_RETINOTOPY_RF_WIP.md): each cell its own side's medians with its partner's deviations (Part 114's pairing), offsets (O), radii (R) and both (B), at each side's five positions; no code yet",
+        what: "Part 124 read NARROWS, and its registered consequence is 2c in Part 119's form. Part 115 put the sides' difference in the cells, and Part 105 found their median shapes do not carry it; Part 125 asks whether the cells' DEVIATIONS from their medians do, and which part: the offsets', the radii's or both. Part 103's lines on the five-position gap (7.97): (I) on both, (II) on the offsets, (III) on the radii, and (IV) which part by each variant's mean move against both's.",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --deviations [--side L] [--write | --read]; the two run files (brain/lplc2PopulationDeviationsRight.json, ...Left.json) committed unread together, read once.",
+        why: "It splits the cells' share of the difference (Parts 115 and 124) between the two parts of each layer's reach that Part 119 found the sides split differently.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

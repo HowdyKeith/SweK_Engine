@@ -5222,3 +5222,75 @@ Keith, 2026-12-07: "go ahead with 2d" (`docs/HANDOFF-2026-12-01.md`, suggested r
 - Which slot or which cell matters: the near cells' reach was reported, and it does not track theta\*.
 - Whether the arrangement is the fly's or the reconstruction's. The slots are the cells' own measured positions; only the pairing of shape to slot was shuffled.
 - Anything against the fly: the readings are the populations' own theta\*.
+
+## Part 125. WHICH PART OF THE CELLS' VARIATION: THE DEVIATIONS EXCHANGED, OFFSETS APART FROM RADII, REGISTERED (2026-12-07; before its code and before any run)
+
+Keith, 2026-12-07: "ok, then go ahead with 2c after 2d." Part 124 read NARROWS, and its registered consequence is this round, in Part 119's form: "the left cells with the right's split of reach into offset and radius", the deviations exchanged about the medians.
+
+**THE QUESTION.**
+- Part 115: the cells carry the sides' difference, not the placement. The left's cells at the right's placement give 36.87 (five-position median); the right's at the left's give 50.84.
+- Part 105: the sides' per-arm MEDIAN shapes do not carry it (the right with the left's medians moved 0.98 down; the left with the right's moved 0.47 away).
+- Part 119: the two sides' cells are the same size, but split each layer's reach differently between the disc's offset and its radius.
+- Part 124: at one position, about half the gap is how a side's cells are arranged, and half is the set of cells.
+- **So: is the difference in each cell's DEVIATION from its side's median, and if so in the offsets' deviations, the radii's, or both together?**
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 124, in particular Part 105's and Part 115's tables, and the five-position populations' own theta\* (Parts 86 and 91): right 47.15, left 39.18, **a gap of 7.97**.
+- Part 114's pairing: 88 pairs, and the 5 left cells left over (520764, 22557, 33303, 29702 and 25136), each nearest one right cell.
+- **Not seen:** any exchanged deviation, any value it would take to 0, any run.
+
+**THE PAIRING (fixed now): Part 114's, from Part 110's.** The left's cells mirrored into the right eye and paired one to one with the right's by least total great-circle distance (the Hungarian method on Part 48's run). Each right cell's partner is its paired left cell. Each left cell's partner is its paired right cell; each of the 5 left over takes the right cell nearest it (great-circle, mirrored), as Part 114's (B) filled its slots.
+
+**THE EXCHANGE (fixed now), arm by arm in each side's own frame, as Part 103's.**
+- A cell keeps its place, its counted status, Part 68's field and its own layer on each arm (Part 70's rule). Its side's per-arm medians are Part 103's (Part 66's on the right, Part 91's on the left). Its partner's arms and its partner's side's medians are mirrored into its frame by exchanging +x and -x.
+- **The partner's deviation** on arm a is its own value less its side's median on that arm.
+- **Three variants, on each side:**
+  - **(O) the offsets:** offset = the cell's side's median offset + the partner's offset deviation; the radius is the cell's own.
+  - **(R) the radii:** radius = the cell's side's median radius + the partner's radius deviation (radii as sqrt(2) x RMS, as Part 103); the offset is the cell's own.
+  - **(B) both:** both. This is the cell's own median shape with its partner's deviations.
+- A value under 0 is taken as 0, and counted per variant.
+- With a cell as its own partner, every variant gives the cell's own arms. The gate checks this.
+- Everything else as Parts 85 and 89: each side's own placement, its five positions from the calibrated centre to Ache's position (mirrored on the left), Part 59's coupling and Part 42's four looms. **The populations' own theta\*** are read.
+- **THE LIKE-FOR-LIKE CHECK, before the readings:** every run's counted must be Part 86's (right) or Part 91's (left) at every position, and the pairing must be Part 114's. If not: **"NOT LIKE FOR LIKE"** and no reading.
+
+**THE MEASURE: the five positions.** Part 124 found that at one position a side's theta\* moves 11 to 12 degrees with only which cell sits where, more than the gap. So this round reads the median over the five positions, as Parts 85 to 115 did, and makes no reading at one position.
+
+**THE READINGS (fixed now).** M_R 47.15 and M_L 39.18 are the sides' own, computed at the read from Parts 86 and 91's files; the gap G = M_R - M_L (7.97 as seen). For a variant V, M_R^V is the median over the five positions of the right's theta\* under V, and M_L^V the left's. down_V = M_R - M_R^V; up_V = M_L^V - M_L.
+- **Part 103's lines, for each variant:** it carries the difference iff down_V >= G / 2 AND up_V >= G / 2 (3.99 as seen); it does not iff down_V < G / 4 AND up_V < G / 4 (1.99 as seen), a move away included; otherwise in part.
+  - **(I), on (B):** **"THE DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+  - **(II), on (O):** **"THE OFFSETS' DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+  - **(III), on (R):** **"THE RADII'S DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+- **(IV) WHICH PART**, with s_V = (down_V + up_V) / 2, a variant's mean move toward the other side:
+  - if (I) reads THEY DO NOT: **"NO PART: THE DEVIATIONS DO NOT CARRY IT"**;
+  - else **"THE OFFSETS"** iff s_O >= 3/4 s_B AND s_R <= 1/4 s_B;
+  - else **"THE RADII"** iff s_R >= 3/4 s_B AND s_O <= 1/4 s_B;
+  - else **"BOTH PARTS"**.
+
+**ALSO REPORTED (no reading):**
+- each variant's theta\* at each position beside its side's own; the coupled theta\* (Ache's linear LC4);
+- the values taken to 0, per variant and side;
+- the interaction s_B - s_O - s_R (0 if the two parts add);
+- on the left, how many of the 5 filled partners' cells are counted at each position.
+
+**WHAT FOLLOWS (fixed now).**
+- **(IV) THE OFFSETS or THE RADII:** the difference is in that part's per-cell deviations. The next round takes that part arm by arm (2c's other form: which layer), on the five positions.
+- **(IV) BOTH PARTS:** the deviations carry it, and not one part of them alone. No further split of the per-cell shape is left to exchange in the model. Round 5 (`fly-left-reconstruction-check`) asks whether the left's deviations are the reconstruction's.
+- **(I) IN PART or THEY DO NOT:** the cells carry the difference as wholes (Part 115), but neither their medians (Part 105) nor their deviations do alone. It lies in how a cell's median shape and its own deviation combine. Round 5 is next, for the same reason.
+
+**EXPECTATIONS (written first).**
+- **(I):** if a cell's shape were its median plus its deviation, with no interaction, Part 115 less Part 105 would put (B)'s moves near 9 (the right) and 12 (the left): it would carry. Part 124's arrangement spread, and Part 105's moves of up to 8 at single positions, say the parts do interact.
+  - CARRY about 55 %;
+  - IN PART 35 %;
+  - THEY DO NOT 10 %.
+- **(II) and (III):** Part 119's differing distributions (KS D at least 0.20) are two offsets (layers 1 and 4) and three radii (layers 2, 3 and 4). Part 64: smaller sub-fields lower theta\*.
+  - (O): CARRY 20 %, IN PART 45 %, THEY DO NOT 35 %;
+  - (R): CARRY 25 %, IN PART 45 %, THEY DO NOT 30 %.
+- **(IV):** BOTH PARTS 50 %, THE RADII 30 %, THE OFFSETS 20 %.
+
+**What it would not say.**
+- Which arm or layer matters: all four arms are exchanged together in every variant.
+- Whether the left's deviations are the fly's or the reconstruction's (round 5).
+- Anything at a single position: the readings are the five-position medians.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --deviations [--side L] [--write | --read]` writes `brain/lplc2PopulationDeviationsRight.json` and `...DeviationsLeft.json` (the three variants at the five positions in each), each once; they are committed unread together and read once, both sides at once. About 15 position runs a side, under an hour with both sides in parallel.
