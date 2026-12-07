@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "c46c04e8e79ea96a8da02457629dc5d7b682e6f7",
+ "head": "2c65d96bd3be1c077e3c25c34f8dbabc9bef383e",
  "bodies": {
   "abyssal-garden": [
    {
