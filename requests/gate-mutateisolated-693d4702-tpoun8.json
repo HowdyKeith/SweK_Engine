@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "gate-mutateisolated-693d4702-tpoun8",
+ "kind": "gate",
+ "gate": "tools/ship/mutateIsolated-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-07T18:42:44Z",
+ "commit": "693d470237c4595c470cc2976c5eadd4a3d26a76",
+ "by": "vm"
+}
