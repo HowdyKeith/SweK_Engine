@@ -5295,3 +5295,71 @@ Keith, 2026-12-07: "ok, then go ahead with 2c after 2d." Part 124 read NARROWS, 
 - Anything against the fly: the readings are the populations' own theta\*.
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --deviations [--side L] [--write | --read]` writes `brain/lplc2PopulationDeviationsRight.json` and `...DeviationsLeft.json` (the three variants at the five positions in each), each once; they are committed unread together and read once, both sides at once. About 15 position runs a side, under an hour with both sides in parallel.
+
+## Part 126. WHICH PART OF THE CELLS' VARIATION, RESULT OF PART 125 (2026-12-07; `brain/lplc2PopulationDeviationsRight.json` and `...DeviationsLeft.json`, run once each, committed unread together at `8f328e5da`, then read ONCE, both sides at once): **THE DEVIATIONS CARRY THE DIFFERENCE**; the offsets' alone **DO NOT**; **THE RADII'S DEVIATIONS CARRY THE DIFFERENCE**; which part: **BOTH PARTS** -- the radii alone go 0.73 of the way, 0.15 below the three-quarter line
+
+**Before the read:**
+- The code was sabotaged: D1 to D57, 57 mutants, 56 red by name and 1 declared equivalent (D52, the block's own `--side` check removed: the command's general check refuses any `--side` but L without `--calibrated` first, and the block refuses `--calibrated`). The pass was run twice; the second also required each gate run to print its pass/fail line, and gave the same counts.
+- **Seen before the commit, said plainly:** that both runs exited 0, and that the gate's read row, run on the two files before the commit, passed (the read exits 0 and prints the like-for-like check and the four readings, which the gate does not show). Nothing else.
+- The right ran about 48 minutes and the left about 51, in parallel.
+
+**THE LIKE-FOR-LIKE CHECK:** the counted are Parts 86 and 91's at every position in every variant, and the pairing is Part 114's.
+
+**THE READINGS, as printed:** G = 7.97 (right 47.15, left 39.18); half 3.98, a quarter 1.99.
+
+| variant | right down | left up | mean move s | reading |
+|---|---|---|---|---|
+| (B) both | **10.72** | **8.08** | 9.40 | (I) **THE DEVIATIONS CARRY THE DIFFERENCE** |
+| (O) the offsets | 0.77 | -0.11 | 0.33 | (II) **THEY DO NOT** |
+| (R) the radii | **8.25** | **5.54** | 6.90 | (III) **THE RADII'S DEVIATIONS CARRY THE DIFFERENCE** |
+
+- **(IV) BOTH PARTS.** Three quarters of s_B is 7.05 and a quarter 2.35. s_O = 0.33 is under the quarter; s_R = 6.90 is under the three quarters by 0.15. So neither THE OFFSETS nor THE RADII; BOTH PARTS.
+- **The interaction** s_B - s_O - s_R = **2.17**.
+
+**Each position (theta\*; fractions 0, 0.25, 0.5, 0.75, 1 from the calibrated centre to Ache's position; the median in bold):**
+
+| | 0 | 0.25 | 0.5 | 0.75 | 1 | median |
+|---|---|---|---|---|---|---|
+| right, own | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right (O) | 46.69 | 42.55 | 45.01 | 46.38 | 49.41 | **46.38** |
+| right (R) | 45.23 | 36.82 | 39.31 | 36.93 | 38.90 | **38.90** |
+| right (B) | 36.29 | 39.07 | 36.69 | 36.43 | 36.38 | **36.43** |
+| left, own | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left (O) | 43.25 | 36.76 | 39.07 | 43.25 | 38.94 | **39.07** |
+| left (R) | 44.62 | 44.56 | 46.83 | 44.72 | 45.57 | **44.72** |
+| left (B) | 49.10 | 49.29 | 47.26 | 37.91 | 38.58 | **47.26** |
+
+**Reported (no reading):**
+- **The coupled theta\* (Ache's linear LC4):** right (O) 45.11, 41.22, 43.29, 45.16, 47.68; (R) 43.76, 37.62, 37.76, 37.65, 37.43; (B) 41.60, 37.72, 37.47, 39.39, 37.22. Left (O) 41.80, 35.50, 37.73, 41.80, 39.38; (R) 43.47, 43.34, 45.53, 43.43, 43.79; (B) 47.58, 45.56, 45.42, 45.26, 38.80. They follow the population's.
+- **Values taken to 0:** the right 6 in (O) and 6 in (B), the left 1 in (O) and 1 in (B); none in (R). Only offsets went below 0.
+- **The left's 5 filled partners' cells counted:** 5, 5, 4, 4, 4 at the five positions.
+- **The interaction, 2.17:** the offsets' deviations move the medians almost nothing alone (0.33), but with the radii's they add 2.50 to the radii's 6.90.
+- **(B) swaps the sides.** The right under (B), 36.43, is below the left's own 39.18; the left under (B), 47.26, is at the right's own 47.15. Part 115's whole cells, for comparison: the left's cells at the right's placement 36.87, the right's at the left's 50.84.
+- **The left under (B) is not even across positions:** 49.10, 49.29 and 47.26 at the first three, 37.91 and 38.58 (near its own) at 0.75 and 1. The right under (B) is within 2.8 at all five.
+- **The offsets alone move single positions** (the right's at fraction 0 by -6.65, at 1 by +2.26; the left's at 0.75 by +2.19), in both directions; the medians hardly move.
+
+**Against the expectations (written first):**
+- (I) CARRY, about 55 %: YES. The no-interaction guess put (B)'s moves near 9 (the right) and 12 (the left); they are 10.72 and 8.08.
+- (II) for the offsets: THEY DO NOT, 35 %. IN PART (45 %) was the expected one.
+- (III) for the radii: CARRY, 25 %, the least expected of the three.
+- (IV) BOTH PARTS, 50 %: YES, by 0.15.
+
+**What it says.**
+- **Each cell's deviation from its side's median shape carries the sides' difference.** With every cell given its partner's deviations about its own side's medians, the sides change places: the right falls 10.72, past the left, and the left rises 8.08, to the right. Part 105 found the medians do not carry it; this finds the deviations do.
+- **The offsets' deviations do not carry it alone; the radii's do.** Alone, the offsets' move the five-position medians 0.33 on average; the radii's 6.90, both sides past half the gap.
+- **By the registered rule the part is BOTH**, and narrowly: the radii alone take 0.73 of (B)'s mean move (6.90 of 9.40), the offsets alone 0.04, and the remaining 0.23 is the two together.
+
+**Said plainly.**
+- THE RADII missed its line by 0.15 degree. That is small beside Part 124's 11 to 12 degree spread from which cell sits where at one position, though the five-position medians' own spread was never measured. It is reported as the registration defined it, and BOTH PARTS stands.
+- The interaction is a difference of three five-position medians; it is reported, not read.
+- (O) takes some offsets below 0 (6 values on the right), and (R) none.
+
+**What follows, as registered (Part 125).**
+- **(IV) BOTH PARTS:** the deviations carry it, and not one part of them alone. No further split of the per-cell shape is left to exchange in the model. **Round 5 (`fly-left-reconstruction-check`) asks whether the left's deviations are the reconstruction's.**
+- **Not what follows by the registration, said so it is not lost:** had (IV) read THE RADII, the next round would have taken the radii's deviations arm by arm. With s_R at 0.73 of s_B, such a round would still say something, but it would need its own registration and Keith's go.
+
+**What it would not say.**
+- Which arm or layer matters: all four arms were exchanged together in every variant.
+- Whether the left's deviations are the fly's or the reconstruction's (round 5).
+- Anything at a single position: the readings are the five-position medians.
+- Anything against the fly: the readings are the populations' own theta\*.
