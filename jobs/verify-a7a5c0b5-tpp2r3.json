@@ -11,5 +11,6 @@
  "by": "vm",
  "afterVerdict": true,
  "freshClone": true,
- "note": "dry run of the branch before the next publish: no version number"
+ "note": "dry run of the branch before the next publish: no version number",
+ "sig": "6698fac156b5825bbf0addfd56ef0ba7c101be883ccb6a3be0d3df3ac54a05a4"
 }
