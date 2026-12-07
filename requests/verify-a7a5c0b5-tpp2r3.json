@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "verify-a7a5c0b5-tpp2r3",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-07T21:37:51Z",
+ "commit": "a7a5c0b583ff519e46a9675ebf8ba996d932373e",
+ "by": "vm",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "dry run of the branch before the next publish: no version number"
+}
