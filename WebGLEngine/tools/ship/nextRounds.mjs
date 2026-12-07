@@ -3267,6 +3267,13 @@ export const NEXT_ROUNDS = [
         why: "Part 115 put the sides' difference in the cells; this asked which per-cell measure differs before any loom is run, and feeds the left reconstruction check.",
     },
     {
+        id: "fly-lplc2-cells-shuffled",
+        blocker: "OPEN -- REGISTERED 2026-12-07 as Part 123 (brain/FLY_RETINOTOPY_RF_WIP.md): each side's counted cells shuffled among its own slots at Ache's position, seeds 1 to 10 a side; no code yet",
+        what: "Part 115 put the sides' difference in the cells (the right's 10 to 12 degrees above the left's wherever placed), and Part 119 found no per-cell summary of size or spread carries it. Part 123 keeps each side's counted cells and their slots at Ache's position and shuffles which cell sits in which slot (Fisher-Yates, Part 82's mulberry32, seeds 1 to 10 on each side). The identity arrangement must reproduce Parts 86 and 91's fraction-1 peaks exactly before any seed is run.",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read], gated in brain/lplc2Population-selfcheck.mjs section 43; the two run files (brain/lplc2PopulationShuffledRight.json, ...Left.json) committed unread together, read once. Readings: (I) the seeds' range against half and a quarter of the gap at Ache's position (8.66); (II) the seeds' medians' gap against a quarter and three quarters of it.",
+        why: "It asks whether a side's theta* depends on which of its cells sit nearest the loom, as Part 115's lift (6.0 at the right's own placement, 12.0 at the left's) suggests, and whether the sides' gap is their sets of cells or their arrangement.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

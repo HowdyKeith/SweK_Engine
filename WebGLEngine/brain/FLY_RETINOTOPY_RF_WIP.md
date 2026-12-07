@@ -5070,3 +5070,92 @@ Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three roun
 **What it would not say.** That PVLP011 is the inhibition (a fit of one figure cannot); anything of LC17's drive; anything of the left side. DIV NEARER would say a divisive form at LPLC2's output fits the pop-on series better than a smaller weight does; SUB NEARER that the pop-on series, too, asks for no divisive inhibition. Nothing in the default model changes.
 
 **The code, after this is committed and the figure is read:** a pop-on stimulus for the per-cell population (`lplc2Population.popOnRun`) and the three forms' peaks and shares (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on [--write | --read]` writes `brain/lplc2PopulationGfPopOn.json` once, committed unread, then read once.
+
+## Part 123. WHICH CELLS SIT WHERE: EACH SIDE'S CELLS SHUFFLED AMONG ITS OWN SLOTS, REGISTERED (2026-12-07; before its code and before any run)
+
+Keith, 2026-12-07: "go ahead with 2d" (`docs/HANDOFF-2026-12-01.md`, suggested round 2d). The handoff asked that this registration fix the number of seeds, the line, and what follows if the shuffled sides close the gap.
+
+**THE QUESTION.**
+- Part 115 put the sides' difference in the cells: wherever they sit, the right's cells give a theta\* 10 to 12 degrees above the left's.
+- Part 119 found that no per-cell summary carries it: the two sides' cells are alike in size, and the left's vary as much or more.
+- Part 115 also found that the variation's lift depends on where the cells sit: the same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's.
+- **So: does a side's theta\* depend on which of its cells sits in which slot?** And is the sides' gap a property of each side's SET of cells, or of how its cells happen to be arranged about the loom?
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 122. In particular, Part 115's table at fraction 1 (Ache's position):
+  - the sides' own: right 47.15 (Part 86), left 38.49 (Part 91), so **the gap at Ache's position is 8.66** (the five-position medians' 7.97 is not this round's line);
+  - the right's cells at the left's placement 40.46; the left's cells at the right's placement 36.53;
+  - the median cells: right 39.07, left 37.19.
+- **Checked for this design, said plainly:**
+  - Counts only: at Ache's position the right counts 83 cells (7 within 15 degrees of the loom, 26 within 30, 51 within 45), the left 86 (9, 25, 52). Every counted cell has its own geometry; body ids are whole numbers.
+  - The time: one position of one side, four looms, about 3 minutes (the r/v 10 ms loom 21 s).
+  - In timing it, this round's route ran the RIGHT's OWN arrangement at Ache's position for r/v 10 ms only. Its peak time (-20.30 ms) IS Part 86's committed value, bit for bit. Nothing else of any shuffled or own run was computed.
+- **Not seen:** any shuffled run.
+
+**THE SHUFFLE (fixed now).**
+- **The slots:** each side's counted cells at Ache's position, placed exactly as Parts 85 and 89 at fraction 1:
+  - the right about the slerp from Part 50's centre to azimuth 50, elevation 11;
+  - the left about the slerp from Part 52's centre to azimuth -50, elevation 11.
+  - Each slot keeps its own place (its x, y and distance from the loom), so the placement, the counted set and Part 68's field are unchanged.
+- **The cells:** the same side's counted cells, each with its own arms by Part 70's rule (Part 66's geometry on the right, Part 91's on the left). No mirroring: no cell changes side.
+- **A shuffle:** the slots sorted by body id, ascending; the same list shuffled by Fisher-Yates with Part 82's generator, mulberry32. Slot i then holds the shuffled list's cell i.
+  - The Fisher-Yates step: for i from n - 1 down to 1, j = floor(u (i + 1)) with u the generator's next number, and the two entries exchanged.
+  - Every counted cell is used exactly once: the multiset of cells in the run is the side's own, and only which cell sits where changes.
+- **THE SEEDS: 1 to 10, on each side** (twenty shuffled runs). The handoff asked for a few seeds; ten fit the time (about 35 minutes, both sides in parallel).
+- **THE IDENTITY CHECK, before any seed is run:**
+  - The identity arrangement (each slot its own cell), run through this round's route, must give Part 86's (right) and Part 91's (left) fraction-1 peak times exactly: the population's four, and the four coupled ones.
+  - If it does not, the tool writes nothing and says so; the round STOPS.
+- **THE LIKE-FOR-LIKE CHECK, at the read:** each run's counted must be Part 86's (83) or Part 91's (86), and every seed's arrangement must be a permutation of its side's counted cells.
+- The coupling is Part 59's (the delayed term, Ache's linear LC4), and the looms are Part 42's four, as Parts 86 and 91.
+
+**THE READINGS (fixed now), on the populations' own theta\* at Ache's position (as Parts 108 and 115).**
+- own_R and own_L are the sides' own, computed at the read from Parts 86 and 91's files (47.15 and 38.49 as seen). **G = own_R - own_L** (8.66 as seen).
+- For each side, the ten seeds' theta\*: their median m and their range r (largest less smallest).
+- **(I) DOES IT MATTER WHICH CELLS SIT WHERE?**
+  - **"WHICH CELLS SIT WHERE MATTERS"** iff on at least one side the seeds' range is at least half of G (r >= G / 2).
+  - **"IT HARDLY MATTERS"** iff on both sides the range is under a quarter of G (r < G / 4).
+  - Otherwise **"IT MATTERS A LITTLE"**.
+- **(II) DOES THE SHUFFLE CLOSE THE GAP?** G' = m_R - m_L, the seeds' medians.
+  - **"THE SHUFFLE CLOSES THE GAP"** iff G' <= G / 4, a reversed gap included.
+  - **"THE GAP STAYS"** iff G' >= 3 G / 4, a wider gap included.
+  - Otherwise **"THE SHUFFLE NARROWS THE GAP"**.
+  - These are Part 108's quarter and three-quarter lines.
+
+**ALSO REPORTED (no reading):**
+- each seed's theta\* and coupled theta\* (Ache's linear LC4), and how many cells it left in their own slot;
+- each side's own theta\* placed among its seeds (how many seeds lie above it and how many below);
+- m_R - own_R and m_L - own_L, each side's move under the shuffle;
+- the overlap: of the 100 pairs of a right seed and a left seed, how many have the right's theta\* at or below the left's;
+- **which cells sit nearest:** for each arrangement (the own and the ten seeds), the median of Part 118's mean reach over the counted cells within 30 degrees of the loom (26 cells on the right, 25 on the left), and Spearman's rho between it and theta\* over a side's eleven arrangements.
+
+**WHAT FOLLOWS (fixed now).**
+- **CLOSES:**
+  - At Ache's position, the sides' difference is in which of their cells sit where, not in the sides' sets of cells.
+  - Part 115's "the cells carry it" becomes "the cells' arrangement carries it".
+  - Round 5's question (is the left's set of cells the reconstruction?) loses its point at this position.
+  - The next round asks which slots matter, starting from the near cells' reach reported here.
+- **NARROWS:**
+  - Both the set and the arrangement carry part. The arrangement's share is 1 - G'/G.
+  - The next round takes the set's share as Part 119 suggested: 2c in the form "the left cells with the right's split of reach into offset and radius", the deviations exchanged about the medians.
+- **STAYS:**
+  - Each side's set of cells carries the gap however it is arranged: the difference is in what the cells are, which Part 119's summaries did not catch.
+  - The next rounds are that 2c and round 5.
+- **(I) MATTERS:** a comparison of two populations at one loom position carries an arrangement spread of that size. Later rounds that compare at one position give it as their noise floor, and the five-position median stays the measure, as since Part 85.
+
+**EXPECTATIONS (written first).**
+- **(I):** at a single position, theta\* already moves 9 degrees between Part 86's positions (53.34 to 44.58), and the right's cells at the left's placement gave 40.46 at fraction 1 against 50.84 at fraction 0.75. Moving the loom changes which cells sit near it, as a shuffle does.
+  - MATTERS about 65 %;
+  - A LITTLE 25 %;
+  - HARDLY 10 %.
+- **(II):** Part 115 found the right's cells above the left's at all 10 position-and-placement pairs. But at fraction 1 the right's cells at the left's placement came within 1.97 of the left's own.
+  - STAYS about 45 %;
+  - NARROWS 40 %;
+  - CLOSES 15 %.
+
+**What it would not say.**
+- Anything about the five-position medians: only Ache's position is run.
+- Which slot or which cell matters: the near cells' reach is reported, not read.
+- Whether the arrangement is the fly's or the reconstruction's. The slots are the cells' own measured positions; only the pairing of shape to slot is shuffled.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read]` writes `brain/lplc2PopulationShuffledRight.json` and `...ShuffledLeft.json`, each once; they are committed unread together and read once, both sides at once. Gated in `brain/lplc2Population-selfcheck.mjs`, section 43.
