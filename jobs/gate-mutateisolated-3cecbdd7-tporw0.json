@@ -10,5 +10,6 @@
  "created": "2026-12-07T17:43:12Z",
  "commit": "3cecbdd77f3f1d74f2465eeffb36198bf859512e",
  "by": "cloud-session",
- "note": "Keith's 2026-12-07 verify: this gate died on Windows (EPERM at mutsnap-*\\lnk); 4b/4c now use junctions there. Does it pass on win32?"
+ "note": "Keith's 2026-12-07 verify: this gate died on Windows (EPERM at mutsnap-*\\lnk); 4b/4c now use junctions there. Does it pass on win32?",
+ "sig": "a4bc8d3a77f9050e163747b143a4c1e627baadbbc012997329128fc4fffaf049"
 }
