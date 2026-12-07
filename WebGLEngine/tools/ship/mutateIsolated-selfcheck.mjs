@@ -185,7 +185,7 @@ try {
     console.log("\n4. THE FARM");
     {
         const eng = fixture(), iso = tmp("mutiso-"), root = M.makeFarm({ eng, iso, k: 3 }), real = (...p) => path.join(eng, ...p), farm = (...p) => path.join(root, ...p);
-        const isLink = (p) => fs.lstatSync(p).isSymbolicLink(), isDir = (p) => fs.lstatSync(p).isDirectory();
+        const isDir = (p) => fs.lstatSync(p).isDirectory();
         ok("!! the farm: its root is <iso>/w3/<the engine directory's own name> (here EngFix); brain is a symlink to the real brain; tools and tools/ship are REAL directories; every file in tools/ship (the target, its gate, the others) is a symlink to the real file", root === path.join(iso, "w3", "EngFix") && M.linkedTo(farm("brain"), real("brain")) && isDir(farm("tools")) && isDir(farm("tools", "ship")) && ["target.mjs", "target-selfcheck.mjs", "other.mjs", "via-selfcheck.mjs"].every((f) => M.linkedTo(farm("tools", "ship", f), real("tools", "ship", f))) && fs.readdirSync(farm("tools", "ship")).length === 4);
         // SABOTAGED v4939, on a backup of mutateIsolated.mjs and restored sha256-identical: linkInto COPYING files off win32 -> 5 red by name (the farm, this row, runGate's restore, the invalid mutant's, the hang's).
         // v4939 -- the rows above ask linkedTo, not isLink, because on Windows a farm file may be a COPY (no symlink rights) and a directory a JUNCTION. This row pins
@@ -207,7 +207,12 @@ try {
         const rv = await M.runGate({ root, gate: "via-selfcheck.mjs", target: "target.mjs", source: mut2, name: "via", timeout: 20000, realTarget: real("tools", "ship", "target.mjs") }), rv0 = await M.runGate({ root, gate: "via-selfcheck.mjs", target: "target.mjs", source: null, name: "via0", timeout: 20000, realTarget: real("tools", "ship", "target.mjs") });
         ok("!! a module that is itself a symlink in the farm and imports the target sees the MUTANT (the gate that reaches the target only through other.mjs goes red for a mutant of add, and is green for the control): this is what --preserve-symlinks is for", rv.status === "red" && rv0.status === "alive");
         const t4 = Date.now(), r4 = await run(TARGET.replace("export const add = (a, b) => a + b;", "export const add = (a, b) => { for (;;) {} };"), "spin", 1500), spent = Date.now() - t4;
-        ok("!! a mutant that never ends is killed at the time allowed (not before it, not much after) and called a HANG; the symlink is put back after the kill", r4.status === "hang" && r4.detail === "no end in 1500 ms" && spent >= 1400 && spent < 2900 && isLink(farm("tools", "ship", "target.mjs")));
+        // The last term asked isLink until v4941's Windows sweep: on a box whose account may not make symlinks, linkInto puts the target back as a COPY (see linkInto), so this row was
+        // red there every time while rows 202 and 206, which check the same put-back with linkedTo, passed. It now asks linkedTo too (on posix a copy is still refused), and says what it saw.
+        // SABOTAGED 2026-12-07, each on a backup of mutateIsolated.mjs and restored: H1 no put-back after a hang 1 red (this row) | H2 linkInto copying FILES off win32 5 red (v4939's five, this row among
+        // them: `put back as a copy, NOT standing for the real target`; copying directories too crashes the farm before any row) | H3 a hang put back as a link to another file 1 red (this row).
+        const back4 = M.linkedTo(farm("tools", "ship", "target.mjs"), real("tools", "ship", "target.mjs")), kind4 = fs.lstatSync(farm("tools", "ship", "target.mjs")).isSymbolicLink() ? "a symlink" : "a copy";
+        ok("!! a mutant that never ends is killed at the time allowed (not before it, not much after) and called a HANG; the target is put back after the kill (a symlink to the real target, or on win32 without symlink rights a byte-identical copy)", r4.status === "hang" && r4.detail === "no end in 1500 ms" && spent >= 1400 && spent < 2900 && back4, `${r4.status}, ${r4.detail}; ${spent} ms (allowed 1400 to 2899); put back as ${kind4}, ${back4 ? "standing for" : "NOT standing for"} the real target`);
     }
 
     console.log("\n4b. THE SNAPSHOT");
