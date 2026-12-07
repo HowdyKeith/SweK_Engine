@@ -1,0 +1,13 @@
+{
+ "id": "gate-mutateisolated-693d4702-tpoun8",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 62.02,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-07T18:45:03.178Z",
+ "note": ""
+}
