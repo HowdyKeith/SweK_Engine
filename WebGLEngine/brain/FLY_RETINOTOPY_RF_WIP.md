@@ -5110,6 +5110,7 @@ Keith, 2026-12-07: "go ahead with 2d" (`docs/HANDOFF-2026-12-01.md`, suggested r
 
 **THE READINGS (fixed now), on the populations' own theta\* at Ache's position (as Parts 108 and 115).**
 - own_R and own_L are the sides' own, computed at the read from Parts 86 and 91's files (47.15 and 38.49 as seen). **G = own_R - own_L** (8.66 as seen).
+  - **Said plainly, written before any run:** 8.66 is the difference of the two rounded values. Unrounded it is 8.65; a smoke test of the read on fabricated files printed it. The lines are computed from the files, so G / 2 is 4.33 and G / 4 2.16.
 - For each side, the ten seeds' theta\*: their median m and their range r (largest less smallest).
 - **(I) DOES IT MATTER WHICH CELLS SIT WHERE?**
   - **"WHICH CELLS SIT WHERE MATTERS"** iff on at least one side the seeds' range is at least half of G (r >= G / 2).

@@ -40,6 +40,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --table-s1 [--write | --read]   Part 104: von Reyn's Table S1, the unit of its LC4 constants and its LC4 delay (brain/lplc2PopulationGfTableS1.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]   Part 102: the grids with von Reyn's LC4 (...GridSigmoidRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]   Part 103: the sides' median shapes exchanged (...SwapRight.json, ...SwapLeft.json)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read]   Part 123: each side's counted cells shuffled among its own slots at Ache's position, seeds 1 to 10 (...ShuffledRight.json, ...ShuffledLeft.json)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -50,7 +51,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -79,6 +80,63 @@ function leftPerCellOf93(field) {
 }
 const FLY93 = path.join(ENG, "brain", "ache2019Fig4b.json"), CAL93 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), LEFT91 = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), RIGHT86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
 
+if (cli.flags.has("--shuffled")) {   // PART 123 (registered first): each side's cells shuffled among its own slots at Ache's position
+    const side = cli.values["--side"] === "L" ? "L" : "R";
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || (cli.values["--side"] !== undefined && cli.values["--side"] !== "L") || cli.values["--eyemap"] !== undefined || ["--pvlp011", "--exchange", "--crossed-medians", "--placements", "--orientation", "--cell-geometry", "--median-cells", "--table-s1", "--swap-medians", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --shuffled goes with --gf --per-cell [--side L] alone"); process.exit(2); }
+    const outOf = (sd) => path.join(ENG, "brain", sd === "L" ? "lplc2PopulationShuffledLeft.json" : "lplc2PopulationShuffledRight.json"), ownOf = (sd) => JSON.parse(fs.readFileSync(sd === "L" ? LEFT91 : RIGHT86, "utf8")).positions.find((q) => q.f === 1);
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    const thOf123 = (pop) => P.fitPeaks(pop.map((p) => ({ rv: p.rv, tPeak: p.tPeak }))).thetaStar;
+    if (cli.flags.has("--read")) {
+        if (cli.values["--side"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --shuffled --read reads both sides at once (no --side)"); process.exit(2); }
+        for (const sd of ["R", "L"]) if (!fs.existsSync(outOf(sd))) { console.error(`[takeLplc2Population] ${rel(outOf(sd))} does not exist -- run --gf --per-cell --shuffled${sd === "L" ? " --side L" : ""} --write and commit it first`); process.exit(2); }
+        const f2 = (x) => x.toFixed(2), run = { R: JSON.parse(fs.readFileSync(outOf("R"), "utf8")), L: JSON.parse(fs.readFileSync(outOf("L"), "utf8")) }, own = { R: ownOf("R"), L: ownOf("L") };
+        const geo = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGeometryRun.json"), "utf8")), lg = JSON.parse(fs.readFileSync(LEFT91, "utf8")).geometry;
+        const reachOf = { R: new Map(geo.cells.map((c) => [c.bodyId, P.cellMeasures118(c, geo.model.perLayer).meanReach])), L: new Map(lg.perCell.map((c) => [c.bodyId, P.cellMeasures118(c, lg.model.perLayer).meanReach])) };
+        const same = ["R", "L"].every((sd) => { const ids = run[sd].slots.map((s) => s.bodyId); return run[sd].side === sd && run[sd].identity.counted === own[sd].counted && ids.length === own[sd].counted && run[sd].seeds.length === P.SHUF123.seeds.length
+            && run[sd].seeds.every((q, i) => q.seed === P.SHUF123.seeds[i] && q.counted === own[sd].counted && P.isArrangement123(ids.slice().sort((a, b) => a - b), q.cells, ids)); });
+        const th = {}, sm = {}, thOwn = {};
+        for (const sd of ["R", "L"]) {
+            const ids = run[sd].slots.map((s) => s.bodyId);
+            thOwn[sd] = thOf123(own[sd].population); th[sd] = run[sd].seeds.map((q) => thOf123(q.population)); sm[sd] = P.seedSummary123(th[sd], thOwn[sd]);
+            const ct = run[sd].seeds.map((q) => coupledFit93(q.rows).thetaStar), byCell = (q) => { const m = new Map(ids.map((id, i) => [id, q.cells[i]])); return (id) => m.get(id); };
+            const near = [P.nearReach123(run[sd].slots, (id) => id, (c) => reachOf[sd].get(c)), ...run[sd].seeds.map((q) => P.nearReach123(run[sd].slots, byCell(q), (c) => reachOf[sd].get(c)))], thAll = [thOwn[sd], ...th[sd]];
+            console.log(`[takeLplc2Population] PART 123, the ${sd === "R" ? "right" : "left"} at Ache's position (${run[sd].slots.length} slots; counted ${run[sd].seeds.map((q) => q.counted).join(", ")}): the own arrangement ${f2(thOwn[sd])} (the identity run reproduced ${sd === "R" ? "Part 86" : "Part 91"}: ${run[sd].identity.reproduces})`);
+            for (const [i, q] of run[sd].seeds.entries()) console.log(`  seed ${q.seed}: theta* ${f2(th[sd][i])}; coupled (Ache's linear LC4) ${f2(ct[i])}; cells left in their own slot ${q.fixed}; the near cells' reach (median of ${near[i + 1].n}) ${f2(near[i + 1].median)}`);
+            console.log(`  the seeds: median ${f2(sm[sd].median)}, range ${f2(sm[sd].range)}; ${sm[sd].above} above the own and ${sm[sd].below} below; the move under the shuffle (median less own) ${f2(sm[sd].median - thOwn[sd])}; the own arrangement's near reach ${f2(near[0].median)}; Spearman's rho (near reach against theta*, ${thAll.length} arrangements) ${f2(P.spearman123(near.map((x) => x.median), thAll))}`);
+        }
+        const ov = P.overlap123(th.R, th.L);
+        console.log(`[takeLplc2Population] the overlap: ${ov.n} of ${ov.of} pairs have the right's seed at or below the left's`);
+        console.log(`[takeLplc2Population] THE LIKE-FOR-LIKE CHECK: the counted ${same ? "ARE Parts 86 and 91's in every run, and every seed is an arrangement of its side's counted cells" : "DIFFER from Parts 86 and 91's, or a seed is not an arrangement of its side's cells"}`);
+        if (!same) { console.log("[takeLplc2Population] READING: NOT LIKE FOR LIKE (no reading made)"); process.exit(0); }
+        const G = thOwn.R - thOwn.L;
+        console.log(`  the gap at Ache's position G ${f2(G)} (right ${f2(thOwn.R)}, left ${f2(thOwn.L)}); half ${f2(G * P.SHUF123.half)}, a quarter ${f2(G * P.SHUF123.quarter)}, three quarters ${f2(G * P.SHUF123.stays)}; the shuffled gap G' ${f2(sm.R.median - sm.L.median)} (${f2((sm.R.median - sm.L.median) / G)} of G)`);
+        console.log(`[takeLplc2Population] READING (I): ${P.readArrangement123(sm.R.range, sm.L.range, G)}`);
+        console.log(`[takeLplc2Population] READING (II): ${P.readGap123(sm.R.median, sm.L.median, G)}`);
+        process.exit(0);
+    }
+    const out = outOf(side);
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --shuffled${side === "L" ? " --side L" : ""}: would run the ${side === "L" ? "left" : "right"} per-cell population at Ache's position with its own arrangement (checked against ${side === "L" ? "Part 91" : "Part 86"} first), then with its counted cells shuffled among their own slots, seeds ${P.SHUF123.seeds.join(", ")}, and write ${rel(out)}; pass --write to run (once: Part 123 is registered)`); process.exit(0); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const cal = JSON.parse(fs.readFileSync(CAL93, "utf8")), R = rightPerCellOf93(), Lc = leftPerCellOf93(R.field), ownAt = ownOf(side), built = new Map();
+    const armsOf = side === "R" ? (id) => { const g = R.byId.get(id); if (!g) throw new Error(`no geometry for right cell ${id}`); return P.perCellArms(g, R.perLayer, "rule").arms; } : (id) => { if (!Lc.byId.has(id)) throw new Error(`no geometry for left cell ${id}`); return Lc.armsOf(id); };
+    const cellById = (id) => { if (!built.has(id)) built.set(id, P.cellOptionsWith({ arms: armsOf(id), field: R.field })); return built.get(id); };
+    const from = side === "L" ? JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationCalibratedLeftRun.json"), "utf8")).centre : cal.population.centre, to = side === "L" ? P.LEFT89.ache : { az: P.ACHE55.az, el: P.ACHE55.el, inside: true };
+    const loom = P.slerpDir(from, to, 1), placed = P.placeCellsCalibrated(cal, side === "L" ? { side: "L", centre: loom } : { centre: loom }), counted = placed.cells.filter((c) => c.counted), ids = counted.map((c) => c.bodyId);
+    const slots = counted.slice().sort((a, b) => a.bodyId - b.bodyId).map((c) => ({ bodyId: c.bodyId, d: c.d }));
+    const id0 = perCellCoupled93(placed, (c) => cellById(c.bodyId), `Part 123 (${side}) the own arrangement`);
+    const reproduces = id0.counted === ownAt.counted && id0.population.length === ownAt.population.length && id0.population.every((p, i) => p.rv === ownAt.population[i].rv && p.tPeak === ownAt.population[i].tPeak)
+        && id0.rows.length === ownAt.rows.length && id0.rows.every((r, i) => r.rv === ownAt.rows[i].rv && r.peak.t === ownAt.rows[i].peak.t);
+    if (!reproduces) { console.error(`[takeLplc2Population] REFUSED: THE IDENTITY CHECK FAILED -- the own arrangement through this route is not ${side === "L" ? "Part 91" : "Part 86"}'s at Ache's position, peak for peak; the round STOPS and nothing is written`); process.exit(1); }
+    console.log(`[takeLplc2Population] the identity check: the own arrangement IS ${side === "L" ? "Part 91" : "Part 86"}'s at Ache's position, peak for peak`);
+    const seeds = [];
+    for (const s of P.SHUF123.seeds) {
+        const sh = P.shuffle123(ids, s), at = new Map(sh.slots.map((id, i) => [id, sh.cells[i]])), r = perCellCoupled93(placed, (c) => cellById(at.get(c.bodyId)), `Part 123 (${side}) seed ${s}`);
+        seeds.push({ seed: s, cells: sh.cells, fixed: sh.slots.filter((id, i) => sh.cells[i] === id).length, counted: r.counted, scale: r.scale, population: noTraces93(r.population), rows: r.rows });
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 123", side, loom: { az: loom.az, el: loom.el }, field: R.field, slots, identity: { counted: id0.counted, scale: id0.scale, reproduces, population: noTraces93(id0.population), rows: id0.rows }, seeds }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--gf --per-cell --shuffled --read, once both sides are committed)`);
+    process.exit(0);
+}
 if (cli.flags.has("--pvlp011")) {   // PART 110 (registered first): PVLP011 -- divisive, population-driven, at LPLC2's terminals -- in place of Ache's W_i1 V_i1, on Part 97's coupling from Part 102's committed traces
     if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--placements", "--orientation", "--cell-geometry", "--exchange", "--crossed-medians", "--median-cells", "--table-s1", "--swap-medians", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --pvlp011 goes with --gf --per-cell alone"); process.exit(2); }
     const out = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), p97In = path.join(ENG, "brain", "lplc2PopulationGfSigmoidLc4.json");

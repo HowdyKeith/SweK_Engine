@@ -1022,3 +1022,69 @@ export function compareSides118(L, R, g = GEOM118) {
         reach: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.median), WORDS118.reach, g), varies: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.width), WORDS118.varies, g) };
     return { n: { left: L.length, right: R.length }, layers, meanReach, lop, borrowed, readings };
 }
+// ==== PART 123 (registered first): each side's cells shuffled among its own slots at Ache's position ====
+export const SHUF123 = Object.freeze({ seeds: Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), half: 0.5, quarter: 0.25, stays: 0.75, near: 30 });
+/** Part 123's shuffle of a side's counted cells: the slots (body ids) sorted ascending; the same list shuffled by Fisher-Yates with mulberry32(seed) (for i from n - 1 down to 1, j = floor(u (i + 1)), the two exchanged).
+ *  Returns { slots, cells }: slot slots[i] holds cell cells[i]. */
+export function shuffle123(ids, seed) {
+    if (!Array.isArray(ids) || ids.length < 2 || !ids.every((x) => Number.isInteger(x)) || new Set(ids).size !== ids.length) throw new Error("lplc2Population.shuffle123: at least two distinct whole-number body ids");
+    if (!Number.isInteger(seed)) throw new Error("lplc2Population.shuffle123: a whole-number seed");
+    const slots = ids.slice().sort((a, b) => a - b), cells = slots.slice(), u = mulberry32(seed);
+    for (let i = cells.length - 1; i >= 1; i--) { const j = Math.floor(u() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+    return { slots, cells };
+}
+/** Whether { slots, cells } is an arrangement of exactly `ids`: the slots ARE the ids sorted ascending, and every id is a cell exactly once. */
+export function isArrangement123(slots, cells, ids) {
+    if (!Array.isArray(slots) || !Array.isArray(cells) || !Array.isArray(ids) || slots.length !== ids.length || cells.length !== ids.length) return false;
+    const sorted = ids.slice().sort((a, b) => a - b);
+    if (!slots.every((x, i) => x === sorted[i])) return false;
+    const want = new Set(ids), seen = new Set();
+    for (const c of cells) { if (!want.has(c) || seen.has(c)) return false; seen.add(c); }
+    return seen.size === want.size;
+}
+/** (I): "WHICH CELLS SIT WHERE MATTERS" iff on either side the seeds' range is at least half the gap at Ache's position; "IT HARDLY MATTERS" iff on both it is under a quarter; else "IT MATTERS A LITTLE". */
+export function readArrangement123(rR, rL, G, g = SHUF123) {
+    if (![rR, rL, G].every(Number.isFinite) || rR < 0 || rL < 0) throw new Error("lplc2Population.readArrangement123: two ranges (not negative) and the gap");
+    if (!(G > 0)) throw new Error("lplc2Population.readArrangement123: the right's own theta* above the left's (a positive gap)");
+    if (rR >= g.half * G || rL >= g.half * G) return "WHICH CELLS SIT WHERE MATTERS";
+    if (rR < g.quarter * G && rL < g.quarter * G) return "IT HARDLY MATTERS";
+    return "IT MATTERS A LITTLE";
+}
+/** (II): G' = mR - mL, the seeds' medians. "THE SHUFFLE CLOSES THE GAP" iff G' <= G / 4 (a reversed gap included); "THE GAP STAYS" iff G' >= 3 G / 4 (a wider gap included); else "THE SHUFFLE NARROWS THE GAP". */
+export function readGap123(mR, mL, G, g = SHUF123) {
+    if (![mR, mL, G].every(Number.isFinite)) throw new Error("lplc2Population.readGap123: the two seeds' medians and the gap");
+    if (!(G > 0)) throw new Error("lplc2Population.readGap123: the right's own theta* above the left's (a positive gap)");
+    const Gp = mR - mL;
+    if (Gp <= g.quarter * G) return "THE SHUFFLE CLOSES THE GAP";
+    if (Gp >= g.stays * G) return "THE GAP STAYS";
+    return "THE SHUFFLE NARROWS THE GAP";
+}
+/** A side's seeds: their median, their range (largest less smallest), and how many lie above and below the side's own theta*. */
+export function seedSummary123(th, own) {
+    if (!Array.isArray(th) || !th.length || !th.every(Number.isFinite) || !Number.isFinite(own)) throw new Error("lplc2Population.seedSummary123: the seeds' theta* and the side's own");
+    return { median: quantile(th, 0.5), range: Math.max(...th) - Math.min(...th), above: th.filter((x) => x > own).length, below: th.filter((x) => x < own).length };
+}
+/** Of the pairs of a right seed and a left seed, how many have the right's theta* at or below the left's. */
+export function overlap123(thR, thL) {
+    if (!Array.isArray(thR) || !Array.isArray(thL) || !thR.length || !thL.length) throw new Error("lplc2Population.overlap123: two non-empty lists");
+    let n = 0; for (const r of thR) for (const l of thL) if (r <= l) n++;
+    return { n, of: thR.length * thL.length };
+}
+/** Ranks from 1, ties given their average rank. */
+export function ranks123(xs) {
+    const o = xs.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), r = new Array(xs.length);
+    for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1; i = j + 1; }
+    return r;
+}
+/** Spearman's rho: Pearson's r on the ranks (ties averaged). */
+export function spearman123(xs, ys) {
+    if (!Array.isArray(xs) || !Array.isArray(ys) || xs.length !== ys.length || xs.length < 3 || !xs.every(Number.isFinite) || !ys.every(Number.isFinite)) throw new Error("lplc2Population.spearman123: two lists of at least 3 numbers, the same length");
+    return pearson(ranks123(xs), ranks123(ys));
+}
+/** The near cells' reach: over the slots within `near` degrees of the loom (the placement's own d), the median of the mean reach (Part 118's) of the cell each slot holds. */
+export function nearReach123(slots, cellAt, meanReachOf, g = SHUF123) {
+    const v = [];
+    for (const s of slots) if (s.d <= g.near) { const c = cellAt(s.bodyId), m = meanReachOf(c); if (!Number.isFinite(m)) throw new Error(`lplc2Population.nearReach123: no mean reach for cell ${c} (slot ${s.bodyId})`); v.push(m); }
+    if (!v.length) throw new Error("lplc2Population.nearReach123: no slot within the near line");
+    return { median: quantile(v, 0.5), n: v.length };
+}
