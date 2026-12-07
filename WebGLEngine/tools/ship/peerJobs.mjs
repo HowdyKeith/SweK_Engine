@@ -5,7 +5,8 @@
 // THIS FILE IS THE PURE HALF: what a job is, who may run it, whether this peer should, and in what order. It reads and writes nothing; the queue operations hand it the files.
 //
 //   THE FOLDER (a dedicated branch, `peer-jobs`, never the working branch):   jobs/<id>.json   a signed job      claims/<id>.json   who is running it, with a heartbeat      cancel/<id>.json   a request to stop wanting it      results/<id>/done.json (+ the result files)   finished
-//   *** A JOB FILE IS NOT A COMMAND. *** Whoever can push to the branch could otherwise run anything on every peer. So a job names a KIND from a closed list (`rounds`: tools/ship/rigRunner.mjs --rounds ..., `selftest`, or `study`: tools/ship/studyRunner.mjs --study <a name from tools/ship/studyJobs.mjs's registry>), the round numbers (digits only), a target and a commit; THE PEER BUILDS THE
+//   *** A JOB FILE IS NOT A COMMAND. *** Whoever can push to the branch could otherwise run anything on every peer. So a job names a KIND from a closed list (`rounds`: tools/ship/rigRunner.mjs --rounds ..., `selftest`, `study`: tools/ship/studyRunner.mjs --study <a name from tools/ship/studyJobs.mjs's registry>,
+//   `gate`: one *-selfcheck.mjs of the engine, run with a time limit, or `verify`: tools/ship/verify.mjs, the ship's whole check), the round numbers (digits only), a target and a commit; THE PEER BUILDS THE
 //   COMMAND LINE ITSELF from those fields (argvFor), refuses any field it does not know, and refuses a job whose HMAC-SHA256 signature (a secret each peer holds) does not verify. A job text is data.
 //   THE CLAIM IS THE PUSH: two peers that both write claims/<id>.json and push cannot both succeed, so the one whose push is refused has lost and goes on to the next job. A claim carries a heartbeat; one that has missed STALE_BEATS beats is dead and may be taken over.
 "use strict";
@@ -14,9 +15,25 @@ import crypto from "node:crypto";
 export const VERSION = 1, QUEUE_BRANCH = "peer-jobs", BEAT_S = 600, STALE_BEATS = 3, MAX_ROUNDS = 8, MAX_AFTER = 8;
 // A failed run is tried again (the runner resumes where it stopped) up to MAX_ATTEMPTS times, RETRY_S apart; a result file above RESULT_MAX_BYTES is left out (a git host refuses 100 MB); a saved state file above STATE_MAX_BYTES is not shared.
 export const MAX_ATTEMPTS = 3, RETRY_S = 600, RESULT_MAX_BYTES = 90e6, STATE_MAX_BYTES = 40e6, PRESENCE_FRESH_S = 1800;
-export const KINDS = Object.freeze(["rounds", "selftest", "study"]), GPU = Object.freeze(["any", "required", "forbidden"]);
+export const KINDS = Object.freeze(["rounds", "selftest", "study", "gate", "verify"]), GPU = Object.freeze(["any", "required", "forbidden"]);
 const ID = /^[a-z0-9][a-z0-9-]{2,62}$/, STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/, ROUND = /^\d{1,3}$/, SHA = /^[0-9a-f]{40}$/, ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/, PEER = /^[A-Za-z0-9][\w.-]{0,39}$/, TEXT = /^[\x20-\x7e]{0,200}$/, CPU = /^[\w .()@-]{1,40}$/;
-const FIELDS = new Set(["version", "id", "kind", "rounds", "study", "workers", "zip", "target", "priority", "created", "expires", "after", "commit", "by", "note", "sig"]), TARGET_FIELDS = new Set(["gpu", "minCores", "peers", "cpuMatch", "adapter"]);
+const FIELDS = new Set(["version", "id", "kind", "rounds", "study", "gate", "timeoutS", "shipVersion", "afterVerdict", "freshClone", "workers", "zip", "target", "priority", "created", "expires", "after", "commit", "by", "note", "sig"]), TARGET_FIELDS = new Set(["gpu", "minCores", "peers", "cpuMatch", "adapter", "platform"]);
+// 2026-12-07 -- A GATE JOB, AND A REQUEST FOR ONE (Keith: "lets build the gate job kind for the peer runner"). A cloud session cannot see what a gate does on Keith's boxes (the 2026-12-07 publish went red on Windows
+// only, where a symlink needs a right the account lacks), so a gate job runs ONE *-selfcheck.mjs of the engine at the job's commit, with a time limit, and its verdict is the result. A session holds no key: it pushes an
+// UNSIGNED REQUEST (requests/<id>.json, only ever a gate), which runs nowhere until a holder of the key APPROVES it (signs it into jobs/<id>.json), except on a peer whose owner ticked "run gate requests without my
+// approval" (off by default; such a peer trusts everyone who can push to the repo, and still runs only a commit that is on a branch of origin). `target.platform` lets a request ask for a Windows, Linux or Mac box.
+export const GATE_TIMEOUT_S = 600, GATE_MAX_TIMEOUT_S = 3600, PLATFORMS = Object.freeze(["win32", "linux", "darwin"]);
+// 2026-12-07 -- A VERIFY JOB (Keith: "could we also push a Verify request through the peer rig jobs?"): tools/ship/verify.mjs, the ship's whole hard-fail check, at the job's commit on the peer's box, with a time limit
+// (VERIFY_TIMEOUT_S unless it names one, 60 to VERIFY_MAX_TIMEOUT_S) and, if it names one, the version it would ship as (`shipVersion`, passed as --version). Nothing else of verify's reaches its command line
+// (never --skip-qa). Requested and approved exactly as a gate; its verdict is final too. Keith ("afterverdict too."): a verify that asks for it (`afterVerdict: true`) goes on to the ritual's next step,
+// tools/ship/afterVerdict.mjs, IN THE SAME CHECKOUT and only after ALL GREEN: verify rewrites the timing record afterVerdict's gates read, so afterVerdict must see the tree verify left (v4815).
+// One limit covers both (VERIFY_AFTER_TIMEOUT_S unless the job names one); afterVerdict gets what verify left of it. The defaults were 3600 and 7200 until Keith's Windows box (12 cores) took 3025 s
+// for one verify (2026-12-07): 84% of an hour is too near the cap, and a verify killed at the limit is an hour thrown away, so 5400 and 9000.
+// And (Keith: "we would also want to be able to initiate a new clone for the verdict and afterverdict to use.") a verify may run in a FRESH, FULL CLONE of the engine's origin (`freshClone: true`)
+// instead of a worktree of the peer's checkout: its own .git and the whole history, whatever that checkout is.
+export const VERIFY_TIMEOUT_S = 5400, VERIFY_AFTER_TIMEOUT_S = 9000, VERIFY_MAX_TIMEOUT_S = 14400, REQUEST_KINDS = Object.freeze(["gate", "verify"]), AFTER_VERDICT_ARGV = Object.freeze(["tools/ship/afterVerdict.mjs"]);
+const SHIP_VERSION = /^v\d{3,6}$/;
+const GATE = /^(?:[A-Za-z0-9_][\w.-]{0,63}\/){0,7}[A-Za-z0-9_][\w.-]{0,79}-selfcheck\.mjs$/;
 // 2026-12-05 -- A GPU CLASS, PROVEN AT CLAIM TIME (Keith: "Would we need the peer to report having a gpu before accepting a rig job that requires a gpu?"). `gpu` says only
 // whether `nvidia-smi` lists a card, so the Intel box's integrated GPU reads as none, and a box with the card can still fail to run (the 1080's dxcompiler error 87). A target's
 // `adapter` names a class, "vendor/architecture" as the engine's per-adapter tables key it (render/denoiseDevice.mjs: "intel/gen-9", "nvidia/pascal"), and a peer matches it only with
@@ -36,6 +53,12 @@ export function adapterMatches(probe, want, now) {
     return { ok: true, why: "" };
 }
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+const limited = (kind) => kind === "gate" || kind === "verify";
+/** The time limit a job runs under, in seconds (a verify's covers its afterVerdict too): its own timeoutS, else its kind's default (a gate GATE_TIMEOUT_S, a verify VERIFY_TIMEOUT_S, or VERIFY_AFTER_TIMEOUT_S
+ *  when it goes on to afterVerdict); 0 (none) for the other kinds. */
+export const limitOf = (spec) => (!spec || !limited(spec.kind) ? 0 : spec.timeoutS || (spec.kind === "gate" ? GATE_TIMEOUT_S : spec.afterVerdict === true ? VERIFY_AFTER_TIMEOUT_S : VERIFY_TIMEOUT_S));
+/** Whether `x` is a job id (3 to 63 characters of a-z, 0-9 and -, starting with a letter or digit): what a command checks before it makes a file name of it. */
+export const isId = (x) => typeof x === "string" && ID.test(x);
 /** JSON with the keys of every object sorted, so a signature does not depend on the order a file was written in. */
 export function canonical(v) {
     if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
@@ -66,6 +89,26 @@ export function validateJob(spec) {
         if (typeof spec.study !== "string" || !STUDY.test(spec.study)) e.push("study must be 3 to 63 characters of a-z, 0-9 and -, starting with a letter or digit");
         if (spec.rounds !== undefined && !(Array.isArray(spec.rounds) && spec.rounds.length === 0)) e.push("a study takes no rounds");
     } else if (spec.study !== undefined) e.push("only a study job names a study");
+    // 2026-12-07 -- a GATE names one *-selfcheck.mjs as a plain path under WebGLEngine/ (no "." or ".." part, nothing starting with "-" or "/", no "\\"); it takes no rounds, workers or zip; only it has a time limit
+    if (spec.kind === "gate") {
+        if (typeof spec.gate !== "string" || spec.gate.length > 200 || !GATE.test(spec.gate)) e.push("gate must be a path under WebGLEngine/ ending in -selfcheck.mjs, like tools/ship/peerJobs-selfcheck.mjs (no . or .. part, no leading / or -, no \\)");
+        if (spec.rounds !== undefined && !(Array.isArray(spec.rounds) && spec.rounds.length === 0)) e.push("a gate takes no rounds");
+        if (spec.workers !== undefined || spec.zip !== undefined) e.push("a gate takes no workers and no zip");
+        if (spec.timeoutS !== undefined && !isInt(spec.timeoutS, 10, GATE_MAX_TIMEOUT_S)) e.push(`timeoutS must be an integer from 10 to ${GATE_MAX_TIMEOUT_S}`);
+    } else if (spec.gate !== undefined) e.push("only a gate job names a gate");
+    if (spec.kind === "verify") {
+        if (spec.rounds !== undefined && !(Array.isArray(spec.rounds) && spec.rounds.length === 0)) e.push("a verify takes no rounds");
+        if (spec.workers !== undefined || spec.zip !== undefined) e.push("a verify takes no workers and no zip");
+        if (spec.timeoutS !== undefined && !isInt(spec.timeoutS, 60, VERIFY_MAX_TIMEOUT_S)) e.push(`a verify's timeoutS must be an integer from 60 to ${VERIFY_MAX_TIMEOUT_S}`);
+        if (spec.shipVersion !== undefined && !(typeof spec.shipVersion === "string" && SHIP_VERSION.test(spec.shipVersion))) e.push("shipVersion must be v and 3 to 6 digits, like v4942");
+        if (spec.afterVerdict !== undefined && typeof spec.afterVerdict !== "boolean") e.push("afterVerdict must be true or false");
+        if (spec.freshClone !== undefined && typeof spec.freshClone !== "boolean") e.push("freshClone must be true or false");
+    } else {
+        if (spec.shipVersion !== undefined) e.push("only a verify job names a ship version");
+        if (spec.afterVerdict !== undefined) e.push("only a verify job runs afterVerdict after it");
+        if (spec.freshClone !== undefined) e.push("only a verify job runs in a fresh clone");
+    }
+    if (spec.timeoutS !== undefined && !limited(spec.kind)) e.push("only a gate or verify job has a time limit (timeoutS)");
     if (spec.workers !== undefined && !isInt(spec.workers, 1, 64)) e.push("workers must be an integer from 1 to 64");
     if (spec.zip !== undefined && typeof spec.zip !== "boolean") e.push("zip must be true or false");
     const t = spec.target;
@@ -77,6 +120,7 @@ export function validateJob(spec) {
         if (t.peers !== undefined && t.peers !== null && !(Array.isArray(t.peers) && t.peers.length >= 1 && t.peers.length <= 16 && t.peers.every((p) => typeof p === "string" && PEER.test(p)))) e.push("target.peers must be null or 1 to 16 peer names");
         if (t.cpuMatch !== undefined && !(typeof t.cpuMatch === "string" && CPU.test(t.cpuMatch))) e.push("target.cpuMatch must be 1 to 40 plain characters");
         if (t.adapter !== undefined && !(typeof t.adapter === "string" && ADAPTER.test(t.adapter))) e.push("target.adapter must be vendor/architecture in lower case, like intel/gen-9");
+        if (t.platform !== undefined && !PLATFORMS.includes(t.platform)) e.push(`target.platform must be one of ${PLATFORMS.join(", ")}`);
     }
     if (spec.priority !== undefined && !isInt(spec.priority, -9, 9)) e.push("priority must be an integer from -9 to 9");
     if (typeof spec.created !== "string" || !ISO.test(spec.created) || !Number.isFinite(Date.parse(spec.created))) e.push("created must be an ISO UTC time like 2026-11-23T12:00:00Z");
@@ -94,9 +138,11 @@ export function argvFor(spec, caps) {
     const workers = Math.max(1, Math.min(spec.workers || caps.cores, caps.cores));
     if (spec.kind === "selftest") return ["tools/ship/rigRunner.mjs", "--selftest"];
     if (spec.kind === "study") return ["tools/ship/studyRunner.mjs", "--study", spec.study, "--workers", String(workers)];
+    if (spec.kind === "gate") return [spec.gate];   // (a gate always runs in a worktree of the peer's checkout; only a verify may ask for a fresh clone)
+    if (spec.kind === "verify") return ["tools/ship/verify.mjs", ...(spec.shipVersion ? ["--version", spec.shipVersion] : [])];
     return ["tools/ship/rigRunner.mjs", "--rounds", spec.rounds.join(","), "--workers", String(workers), ...(spec.zip === false ? [] : ["--zip"])];
 }
-/** { ok, why }: whether a peer with `caps` = { name, cores, gpu, cpu, probe? } is one the target asks for; a target's `adapter` is read against the probe at `now` (adapterMatches). */
+/** { ok, why }: whether a peer with `caps` = { name, cores, gpu, cpu, platform?, probe? } is one the target asks for; a target's `adapter` is read against the probe at `now` (adapterMatches). */
 export function matches(caps, target, now) {
     if (!caps || !target) return { ok: false, why: "no peer or no target" };
     if (target.gpu === "required" && caps.gpu !== true) return { ok: false, why: "needs a GPU" };
@@ -105,7 +151,65 @@ export function matches(caps, target, now) {
     if (target.peers && !target.peers.includes(caps.name)) return { ok: false, why: "names other peers" };
     if (target.cpuMatch && !String(caps.cpu || "").toLowerCase().includes(target.cpuMatch.toLowerCase())) return { ok: false, why: `needs a CPU matching ${target.cpuMatch}` };
     if (target.adapter) { const a = adapterMatches(caps.probe, target.adapter, now); if (!a.ok) return a; }
+    if (target.platform && caps.platform !== target.platform) return { ok: false, why: `needs a ${target.platform} box` };
     return { ok: true, why: "" };
+}
+/** The reasons an unsigned REQUEST (requests/<id>.json) is not acceptable: a job's reasons, and a request is only ever a gate or a verify and carries no signature (approving it is what signs it). */
+export function validateRequest(spec) {
+    const e = validateJob(spec);
+    if (spec && typeof spec === "object" && !Array.isArray(spec)) {
+        if (!REQUEST_KINDS.includes(spec.kind)) e.push("a request is only for a gate or verify job");
+        if (spec.sig !== undefined) e.push("a request carries no signature (approving it signs it)");
+    }
+    return e;
+}
+/**
+ * Whether this peer may run one entry of the folder, `entry` = { from: "jobs" | "requests", spec, errors }: { ok, why }. A JOB only when it is valid and its signature verifies under `key`. An unsigned REQUEST only
+ * when it is a valid gate request, no job of its id exists (an approved request runs as its signed job), and this peer opted in (`runRequests` true: off by default).
+ */
+export function mayRun(entry, { key, runRequests = false, jobIds = new Set() } = {}) {
+    if (!entry || !entry.spec || (entry.errors && entry.errors.length)) return { ok: false, why: (entry && entry.errors && entry.errors[0]) || "unreadable" };
+    if (entry.from === "requests") {
+        const bad = validateRequest(entry.spec);
+        if (bad.length) return { ok: false, why: bad[0] };
+        if (jobIds.has(entry.spec.id)) return { ok: false, why: "approved: it runs as the signed job" };
+        if (runRequests !== true) return { ok: false, why: "waiting for approval (this peer runs no unsigned request)" };
+        return { ok: true, why: "" };
+    }
+    if (!verify(entry.spec, key)) return { ok: false, why: "the signature does not verify under this peer's key" };
+    return { ok: true, why: "" };
+}
+/**
+ * A gate job's verdict from how its process ended: { status: "ok" | "red" | "timeout", note }. `code` is the exit code, `timedOut` whether the time limit killed it, `log` its output (its FAIL rows are counted and the first
+ * quoted). Exit 0 is ok whatever the log says (a gate's exit code is its verdict). A gate's verdict is FINAL: a red gate is the answer, not a run to try again.
+ */
+export function gateOutcome(code, timedOut, timeoutS, log, what = "the gate") {
+    // 2026-12-07: verify's own rows are "[verify] FAIL  ...": those count too
+    const fails = String(log || "").split("\n").filter((l) => /^\s*(?:\[verify\]\s+)?FAIL\s/.test(l)), first = fails.length ? fails[0].trim().replace(/\s+/g, " ").slice(0, 120) : "";
+    if (timedOut) return { status: "timeout", note: `no end in ${timeoutS} s: killed${fails.length ? `; ${fails.length} FAIL row(s) before it, the first: ${first}` : ""}` };
+    if (code === 0) return { status: "ok", note: "" };
+    return { status: "red", note: `${what} exited ${code}${fails.length ? `; ${fails.length} FAIL row(s), the first: ${first}` : "; no FAIL row in its output"}` };
+}
+/**
+ * The verdict of a verify that asked for afterVerdict: `v` is gateOutcome's answer for verify; `code`, `timedOut` and `log` are afterVerdict's (`code` null when it did not run). A verify that is not ok is
+ * the answer, and afterVerdict was not run. Else afterVerdict's exit decides: 0 ok; 3 "not-graded" (a shallow clone cannot grade the gates that read history: never a pass, its own words kept);
+ * any other exit red, counting its RED rows; killed at the limit, "timeout".
+ */
+export function afterVerdictOutcome(v, code, timedOut, log) {
+    if (v.status !== "ok") return { status: v.status, note: `afterVerdict not run (it runs only after ALL GREEN); ${v.note}` };
+    const lines = String(log || "").split("\n"), reds = lines.filter((l) => /^\s*RED\s/.test(l)), last = lines.filter((l) => l.startsWith("[afterVerdict] ")).pop() || "";
+    const first = reds.length ? `; ${reds.length} RED row(s), the first: ${reds[0].trim().replace(/\s+/g, " ").slice(0, 100)}` : "";
+    if (timedOut) return { status: "timeout", note: `verify ALL GREEN; afterVerdict had no end within the limit: killed${first}` };
+    if (code === 0) return { status: "ok", note: "verify ALL GREEN; afterVerdict green" };
+    if (code === 3) return { status: "not-graded", note: `verify ALL GREEN; afterVerdict NOT GRADED: ${last.slice(15, 200)}` };
+    return { status: "red", note: `verify ALL GREEN; afterVerdict exited ${code}${first || "; no RED row in its output"}` };
+}
+/** A verify request's id when none is given: verify-<the commit's first 8>-<the time in seconds, base 36>. */
+export const verifyId = (commit, now) => `verify-${String(commit).slice(0, 8)}-${Math.floor(now / 1000).toString(36)}`;
+/** A request's id when none is given: gate-<the gate's name in lower case, up to 30>-<the commit's first 8>-<the time in seconds, base 36>. */
+export function gateId(gate, commit, now) {
+    const name = String(gate).split("/").pop().replace(/-selfcheck\.mjs$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "gate";
+    return `gate-${name}-${String(commit).slice(0, 8)}-${Math.floor(now / 1000).toString(36)}`;
 }
 /** A claim record. */
 export const makeClaim = (peer, job, now) => ({ version: VERSION, id: job.id, peer: peer.name, host: peer.host || "", commit: job.commit, since: new Date(now).toISOString(), beat: new Date(now).toISOString() });
@@ -185,7 +289,7 @@ export function progressOf(logTail) {
     const m = all[all.length - 1]; return { round: m[1], phase: m[2] };
 }
 /** A peer's presence record, one file per peer: who it is and what it is doing (`doing` null when idle, else { job, round, phase, rounds }). */
-export const makePresence = (caps, doing, now, extra = {}) => ({ version: VERSION, name: caps.name, host: caps.host || "", cores: caps.cores, cpu: caps.cpu || "", gpu: caps.gpu === true, doing: doing || null, since: extra.since || new Date(now).toISOString(), seen: new Date(now).toISOString(),
+export const makePresence = (caps, doing, now, extra = {}) => ({ version: VERSION, name: caps.name, host: caps.host || "", cores: caps.cores, cpu: caps.cpu || "", gpu: caps.gpu === true, ...(caps.platform ? { platform: caps.platform } : {}), doing: doing || null, since: extra.since || new Date(now).toISOString(), seen: new Date(now).toISOString(),
     // 2026-12-05: what the peer's last GPU probe found, so `status` shows which class each peer can run (absent for a peer that has not probed)
     ...(caps.probe ? { probe: { ok: caps.probe.ok === true, key: caps.probe.key || null, software: caps.probe.software === true, at: caps.probe.at || null } } : {}) });
 /** A presence record is fresh while it was seen within PRESENCE_FRESH_S seconds. */
@@ -196,7 +300,7 @@ export function whoLines(st, now) {
     for (const [id, c] of Object.entries(st.claims || {})) out.push(`running ${id}: on ${c.peer}${c.host ? " (" + c.host + ")" : ""}, since ${c.since}, last beat ${Math.round(claimAge(c, now))} s ago (${claimFresh(c, now) ? "alive" : "STALE"})`);
     for (const [name, r] of Object.entries(st.peers || {}).sort()) {
         const fresh = presenceFresh(r, now), d = r.doing;
-        out.push(`peer ${name}: ${r.cores} cores${r.gpu ? ", GPU" : ""}${r.probe ? (r.probe.ok && !r.probe.software ? `, probed ${r.probe.key}` : r.probe.ok ? `, software adapter ${r.probe.key}` : ", GPU probe failed") : ""}, ${fresh ? (d ? `running ${d.job}${d.round ? " H" + d.round + " " + d.phase : ""}` : "idle") : "NOT SEEN for " + Math.round((now - Date.parse(r.seen)) / 60000) + " min"}`);
+        out.push(`peer ${name}: ${r.platform ? r.platform + ", " : ""}${r.cores} cores${r.gpu ? ", GPU" : ""}${r.probe ? (r.probe.ok && !r.probe.software ? `, probed ${r.probe.key}` : r.probe.ok ? `, software adapter ${r.probe.key}` : ", GPU probe failed") : ""}, ${fresh ? (d ? `running ${d.job}${d.round ? " H" + d.round + " " + d.phase : ""}` : "idle") : "NOT SEEN for " + Math.round((now - Date.parse(r.seen)) / 60000) + " min"}`);
     }
     return out;
 }

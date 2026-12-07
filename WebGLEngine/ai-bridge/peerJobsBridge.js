@@ -21,7 +21,8 @@ const ENGINE = path.join(__dirname, "..");
 const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/, PEER = /^[A-Za-z0-9][\w.-]{0,39}$/, URLRE = /^[A-Za-z0-9_\/~.\\][\w.\/:@~+\\-]{0,299}$/, JOBID = /^[a-z0-9][a-z0-9-]{2,62}$/, ROUND = /^\d{1,3}$/, TEXT = /^[\x20-\x7e]{0,200}$/, CPU = /^[\w .()@-]{1,40}$/, SHA = /^[0-9a-f]{40}$/;
 const ADAPTER = /^[a-z0-9][a-z0-9-]{0,23}\/[a-z0-9][a-z0-9-]{0,31}$/;
 const GPUS = ["auto", "yes", "no"], TARGETS = ["any", "required", "forbidden"];
-const DEFAULTS = Object.freeze({ enabled: false, url: "", name: "", gpu: "auto", intervalS: 120, engineUrl: "" });
+// 2026-12-07: runRequests -- run the gate and verify REQUESTS cloud sessions push (unsigned; tools/ship/peerJobs.mjs) without waiting for Keith to approve each. OFF by default: on, this box trusts everyone who can push to the repo.
+const DEFAULTS = Object.freeze({ enabled: false, url: "", name: "", gpu: "auto", intervalS: 120, engineUrl: "", runRequests: false });
 const LOG_MAX = 65536, RESTART_MS = 30000, MAX_FAST_FAILS = 5;
 
 function owns(url) { return typeof url === "string" && (url === PREFIX || url.startsWith(PREFIX + "/") || url.startsWith(PREFIX + "?")); }
@@ -37,6 +38,7 @@ function validatePatch(p) {
     if (p.name !== undefined && !(p.name === "" || (typeof p.name === "string" && PEER.test(p.name)))) e.push("name must be a short name (letters, digits, . _ -)");
     if (p.gpu !== undefined && !GPUS.includes(p.gpu)) e.push("gpu must be one of " + GPUS.join(", "));
     if (p.intervalS !== undefined && !(Number.isInteger(p.intervalS) && p.intervalS >= 30 && p.intervalS <= 3600)) e.push("intervalS must be a whole number of seconds from 30 to 3600");
+    if (p.runRequests !== undefined && typeof p.runRequests !== "boolean") e.push("runRequests must be true or false");
     return e;
 }
 /** The argument list of a `submit` from a request body, or { error }: every field is checked before it can reach the command line. */
@@ -98,9 +100,9 @@ function createBridge(deps) {
         push("[peerjobs] init: " + ini.out.trim() + "\n");
         if (ini.code !== 0) { S.phase = "off"; return { ok: false, error: "init", message: "could not open the queue branch: " + ini.out.trim().slice(-200) }; }
         let ch;
-        try { ch = d.spawn(process.execPath, [cli, "watch", "--interval", String(c.intervalS), ...(c.gpu === "yes" ? ["--gpu"] : c.gpu === "no" ? ["--no-gpu"] : []), ...common(c)], { cwd: ENGINE, windowsHide: true, detached: d.platform !== "win32" }); }
+        try { ch = d.spawn(process.execPath, [cli, "watch", "--interval", String(c.intervalS), ...(c.gpu === "yes" ? ["--gpu"] : c.gpu === "no" ? ["--no-gpu"] : []), ...(c.runRequests === true ? ["--run-requests"] : []), ...common(c)], { cwd: ENGINE, windowsHide: true, detached: d.platform !== "win32" }); }
         catch (e) { S.phase = "off"; return { ok: false, error: "spawn", message: String(e && e.message) }; }
-        S.child = ch; S.startedAt = d.now(); S.phase = "watching";
+        S.child = ch; S.startedAt = d.now(); S.phase = "watching"; S.runRequests = c.runRequests === true;
         if (ch.stdout) ch.stdout.on("data", push); if (ch.stderr) ch.stderr.on("data", push);
         ch.on("error", (e) => { push("[peerjobs] error: " + (e && e.message) + "\n"); });
         ch.on("close", (code) => {
@@ -121,8 +123,10 @@ function createBridge(deps) {
     }
     function status() {
         const c = load();
+        // 2026-12-07: `restartNeeded` -- the watcher reads runRequests when it starts, so a change while it runs applies at the next start (it is not restarted for you: that would kill a run in progress)
         return { ok: true, config: c, keySet: keySet(), running: !!S.child, phase: S.child ? S.phase : "off", pid: S.child ? S.child.pid : 0, startedAt: S.startedAt, exit: S.exit, engineIsGit: isGit(), queueDir, home: d.home,
-                 note: "Off by default. On: this peer watches the queue branch for signed jobs, runs one at a time in a clean checkout of the job's commit, and pushes the result back. docs/PEER_JOBS.md." };
+                 restartNeeded: !!S.child && S.runRequests !== (c.runRequests === true),
+                 note: "Off by default. On: this peer watches the queue branch for signed jobs, runs one at a time in a clean checkout of the job's commit, and pushes the result back. Gate and verify requests from sessions (unsigned) run only once approved, unless runRequests is on. docs/PEER_JOBS.md." };
     }
     function readBody(req, limit) {
         return new Promise((resolve) => { let s = ""; req.on("data", (x) => { s += x; if (s.length > (limit || 16384)) { s = s.slice(0, limit || 16384); req.destroy(); } }); req.on("end", () => { try { resolve(s ? JSON.parse(s) : {}); } catch (e) { resolve({ __bad: true }); } }); req.on("error", () => resolve({ __bad: true })); });
