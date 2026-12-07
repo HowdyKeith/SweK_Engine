@@ -5160,3 +5160,65 @@ Keith, 2026-12-07: "go ahead with 2d" (`docs/HANDOFF-2026-12-01.md`, suggested r
 - Anything against the fly: the readings are the populations' own theta\*.
 
 **The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read]` writes `brain/lplc2PopulationShuffledRight.json` and `...ShuffledLeft.json`, each once; they are committed unread together and read once, both sides at once. Gated in `brain/lplc2Population-selfcheck.mjs`, section 43.
+
+## Part 124. WHICH CELLS SIT WHERE, RESULT OF PART 123 (2026-12-07; `brain/lplc2PopulationShuffledRight.json` and `...ShuffledLeft.json`, run once each, committed unread together at `c46c04e8e`, then read ONCE, both sides at once): **WHICH CELLS SIT WHERE MATTERS** and **THE SHUFFLE NARROWS THE GAP** -- each side's seeds spread 11 to 12 degrees, more than the gap itself, and shuffled the gap is 3.87, 0.45 of what it is
+
+**Before the read:**
+- The code was sabotaged: U1 to U72, 72 mutants, 71 red by name and 1 declared equivalent (U17: with the lengths equal and every cell one of the ids, a repeated cell leaves an id out, and the closing size check refuses it). On the first pass U70, a read before the left's run, read 0 red: the only fixture has neither file, so the right's refusal came first. The read's two-file check is now held by its block's source, and U70 run again: red.
+- **Seen before the commit, said plainly:** that both runs exited 0, that each file says `identity.reproduces: true`, and that each holds ten seeds. Nothing else.
+- The right ran 32 minutes and the left 33, in parallel.
+
+**THE IDENTITY CHECK:** the identity arrangement reproduced Part 86's (right) and Part 91's (left) fraction-1 peak times exactly, the population's four and the coupled four. **THE LIKE-FOR-LIKE CHECK:** the counted are Parts 86 and 91's in every run (83 and 86), and every seed is an arrangement of its side's counted cells.
+
+**THE READINGS, as printed:** G = 8.65 (right 47.15, left 38.49); half 4.33, a quarter 2.16, three quarters 6.49. (I) **WHICH CELLS SIT WHERE MATTERS**; (II) **THE SHUFFLE NARROWS THE GAP**.
+
+| seed | right theta\* | right coupled | right fixed | right near reach | left theta\* | left coupled | left fixed | left near reach |
+|---|---|---|---|---|---|---|---|---|
+| own | **47.15** | | 83 | 24.53 | **38.49** | | 86 | 23.70 |
+| 1 | 40.87 | 39.39 | 1 | 24.49 | 38.59 | 39.47 | 2 | 23.63 |
+| 2 | 42.84 | 41.51 | 1 | 23.25 | 39.03 | 37.61 | 3 | 23.17 |
+| 3 | 36.43 | 37.47 | 0 | 23.14 | 45.06 | 41.56 | 1 | 23.17 |
+| 4 | 45.01 | 43.76 | 2 | 23.09 | 42.65 | 41.65 | 2 | 23.17 |
+| 5 | 45.06 | 41.56 | 0 | 23.65 | 33.21 | 33.85 | 3 | 22.08 |
+| 6 | 47.36 | 45.51 | 2 | 23.48 | 42.31 | 41.08 | 2 | 21.84 |
+| 7 | 41.56 | 39.94 | 0 | 23.16 | 36.87 | 35.69 | 0 | 22.36 |
+| 8 | 47.37 | 45.63 | 3 | 22.71 | 40.64 | 39.08 | 1 | 23.93 |
+| 9 | 40.76 | 39.21 | 1 | 23.48 | 39.07 | 37.70 | 1 | 23.29 |
+| 10 | 44.61 | 43.38 | 1 | 22.48 | 41.66 | 39.71 | 1 | 23.25 |
+| **the seeds** | median **43.72**, range **10.94** | | | | median **39.85**, range **11.85** | | | |
+
+("fixed" is the cells a seed left in their own slot; "near reach" is the median of Part 118's mean reach over the counted cells within 30 degrees of the loom, 26 on the right and 25 on the left. The own arrangement's coupled theta\* is Parts 86 and 91's.)
+
+- **(I):** both ranges are well over half of G (10.94 and 11.85 against 4.33). Both are over G itself.
+- **(II):** G' = 43.72 - 39.85 = **3.87**, 0.45 of G: 1.71 above the CLOSES line and 2.62 below the STAYS line.
+
+**Reported (no reading):**
+- **Each side's own among its seeds:** the right's own (47.15) has 2 seeds above it and 8 below; the left's own (38.49) has 8 above and 2 below. The two own arrangements sit at OPPOSITE ends of their sides' seeds: the right's near the top, the left's near the bottom.
+- **Each side's move under the shuffle:** the right -3.42 (median less own), the left +1.36.
+- **The overlap:** 25 of the 100 pairs of a right seed and a left seed have the right's theta\* at or below the left's.
+- **Which cells sit nearest:** Spearman's rho between the near cells' reach and theta\*, over a side's eleven arrangements, is -0.02 on the right and -0.02 on the left. The right's own arrangement has the largest near reach of its eleven (24.53), and the left's own the second largest of its (23.70, below seed 8's 23.93); neither says where its theta\* falls.
+- The coupled theta\* (Ache's linear LC4) follows the population's seed by seed: on the right from 37.47 to 45.63, on the left from 33.85 to 41.65.
+
+**Against the expectations (written first):**
+- (I) MATTERS, about 65 %: YES. Its size was not expected: each side's range is larger than the gap between the sides.
+- (II) NARROWS, about 40 %: YES. STAYS (45 %) was the expected one. Part 115's "the right's cells above the left's at all 10 pairs" did not carry over to arrangements: a quarter of the pairs here reverse.
+
+**What it says.**
+- **At Ache's position, theta\* depends on which of a side's cells sits in which slot, by as much as 11 to 12 degrees**, with the cells, the slots, the field and the count unchanged.
+- **About half of the gap at Ache's position is the two own arrangements, and about half the sets of cells.** The arrangement's share is 1 - G'/G = 0.55. The right's own arrangement is one of its favourable ones and the left's one of its unfavourable ones; shuffled, each moves toward its seeds' middle (-3.42 and +1.36), and the gap falls from 8.65 to 3.87. The right's seeds still sit above the left's in 75 of 100 pairs, which is the set's share.
+- **The size of the cells nearest the loom does not say which arrangements are favourable** (rho -0.02 on both sides). Whatever an arrangement does to theta\*, the near cells' median reach does not measure it.
+
+**Said plainly.**
+- Ten seeds a side. The medians carry an uncertainty Part 123 did not fix a measure for, and with ranges of 11 to 12 degrees it is not small. G' sits 1.71 from one line and 2.62 from the other.
+- The share 0.55 is a ratio of two numbers each with that uncertainty; it is reported as Part 123 defined it, not as a measurement to two places.
+
+**What follows, as registered (Part 123).**
+- **NARROWS:** both the set and the arrangement carry part; the arrangement's share is 0.55. **The next round takes the set's share as Part 119 suggested: 2c in the form "the left cells with the right's split of reach into offset and radius", the deviations exchanged about the medians.**
+- **(I) MATTERS:** a comparison of two populations at one loom position carries an arrangement spread of this size, 11 to 12 degrees. Later rounds that compare at one position give it as their noise floor, and the five-position median stays the measure, as since Part 85.
+- **Written after the read, a note for 2c's registration only:** a 2c run at Ache's position alone would compare inside a spread wider than the gap. Its registration should say how it meets that: the five positions, or the shuffle's seeds.
+
+**What it would not say.**
+- Anything about the five-position medians: only Ache's position was run.
+- Which slot or which cell matters: the near cells' reach was reported, and it does not track theta\*.
+- Whether the arrangement is the fly's or the reconstruction's. The slots are the cells' own measured positions; only the pairing of shape to slot was shuffled.
+- Anything against the fly: the readings are the populations' own theta\*.
