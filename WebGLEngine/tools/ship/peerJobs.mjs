@@ -185,6 +185,27 @@ export function mayRun(entry, { key, runRequests = false, jobIds = new Set() } =
     return { ok: true, why: "" };
 }
 /**
+ * 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: git's CRLF warning filled the 200 characters kept, and its fatal line, the reason, was cut off): git's own words on one line, at most `n`
+ * characters, its "warning:" lines left out unless nothing else was said.
+ */
+export function gitWords(text, n = 300) {
+    const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean), said = lines.filter((l) => !/^warning:/i.test(l));
+    return (said.length ? said : lines).join(" | ").slice(0, n);
+}
+/**
+ * 2026-12-07 (the same job: its fresh clone filled the disk, the checkout failed, and the queue's own git could not then write its index): whether there is room for a fresh clone where it goes.
+ * It needs the peer checkout's packed history (`packBytes`; the clone borrows it and keeps its own copy), the commit's files (`treeBytes`), and FRESH_CLONE_SPARE_BYTES for what the verify
+ * writes and for the queue. A size that could not be measured (not a number, or below 0) blocks nothing and is said. { ok, why }.
+ */
+export const FRESH_CLONE_SPARE_BYTES = 2e9;
+export function cloneRoom(freeBytes, packBytes, treeBytes, spare = FRESH_CLONE_SPARE_BYTES) {
+    const gb = (b) => (b / 1e9).toFixed(1) + " GB", fine = (x) => Number.isFinite(x) && x >= 0;
+    if (![freeBytes, packBytes, treeBytes].every(fine)) return { ok: true, why: `not measured (free ${fine(freeBytes) ? gb(freeBytes) : "unknown"}, history ${fine(packBytes) ? gb(packBytes) : "unknown"}, files ${fine(treeBytes) ? gb(treeBytes) : "unknown"}): the clone goes ahead` };
+    const need = packBytes + treeBytes + spare;
+    if (freeBytes >= need) return { ok: true, why: `${gb(freeBytes)} free, ${gb(need)} needed` };
+    return { ok: false, why: `only ${gb(freeBytes)} free where the clone goes, and a fresh clone needs ${gb(need)} (${gb(packBytes)} of history, ${gb(treeBytes)} of files, ${gb(spare)} to spare): make room and it is tried again` };
+}
+/**
  * A gate job's verdict from how its process ended: { status: "ok" | "red" | "timeout", note }. `code` is the exit code, `timedOut` whether the time limit killed it, `log` its output (its FAIL rows are counted and the first
  * quoted). Exit 0 is ok whatever the log says (a gate's exit code is its verdict). A gate's verdict is FINAL: a red gate is the answer, not a run to try again.
  */

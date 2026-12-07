@@ -8,7 +8,8 @@ import * as P from "./peerJobs.mjs";
 
 const J = (x) => JSON.stringify(x, null, 1) + "\n";
 const git = (io, q, args) => io.git(args, { cwd: q.dir });
-const must = (io, q, args) => { const r = git(io, q, args); if (r.status !== 0) throw new Error(`peerJobsQueue: git ${args.join(" ")} failed: ${String(r.stderr || r.stdout).trim().slice(0, 200)}`); return r; };
+// 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener): git's own words through P.gitWords, its warnings left out -- a CRLF warning had filled the 200 characters, and the fatal line was cut off
+const must = (io, q, args) => { const r = git(io, q, args); if (r.status !== 0) throw new Error(`peerJobsQueue: git ${args.join(" ")} failed: ${P.gitWords(r.stderr || r.stdout, 300)}`); return r; };
 /** A queue handle: { dir, remote, branch }. */
 export const queueOf = ({ dir, remote = "origin", branch = P.QUEUE_BRANCH }) => ({ dir, remote, branch });
 /** Makes `dir` a checkout of the queue branch of `url`: clones it if it exists, else creates an empty branch there and pushes it. Idempotent. */

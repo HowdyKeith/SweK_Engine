@@ -115,6 +115,11 @@ function saveStateOf(job, rr) {
 /** Takes the links a job's checkout borrowed (P.LINKED_DIRS) out of it before the checkout is removed, so no removal can follow one into the peer's own folders (2026-12-07: a junction is
  *  unlinked as a link by node; this does not leave it to git's or the removal's handling of one). */
 function unlinkBorrowed(work) { for (const rel of P.LINKED_DIRS) { const to = path.join(work, "WebGLEngine", ...rel.split("/")); try { if (fs.lstatSync(to).isSymbolicLink()) fs.unlinkSync(to); } catch (e) {} } }
+/** 2026-12-07 (verify-a7a5c0b5-tpp2r3): the free bytes where `dir` is (NaN where they cannot be measured); the peer checkout's packed history in bytes; the commit's files in bytes (its own git call: the listing outgrows spawnSync's 1 MB default). */
+const freeAt = (dir) => { try { const st = fs.statfsSync(dir); return Number(st.bavail) * Number(st.bsize); } catch (e) { return NaN; } };
+const freeSaid = () => { const f = freeAt(os.tmpdir()); return Number.isFinite(f) ? ` (${(f / 1e9).toFixed(1)} GB free there now)` : ""; };
+const packOf = (eng) => { const m = io.git(["count-objects", "-v"], { cwd: eng }).stdout.match(/^size-pack: (\d+)\s*$/m); return m ? Number(m[1]) * 1024 : NaN; };
+const treeOf = (eng, commit) => { const r = spawnSync("git", ["ls-tree", "-r", "-l", commit], { cwd: eng, encoding: "utf8", maxBuffer: 512e6 }); if (r.status !== 0) return NaN; let b = 0; for (const l of String(r.stdout).split("\n")) { const m = l.match(/^\d+ blob [0-9a-f]+ +(\d+)\t/); if (m) b += Number(m[1]); } return b; };
 async function runJob(job, c, opts = {}) {
     const eng = engine(), work = path.join(os.tmpdir(), "swek-peerjob-" + job.id), t0 = Date.now();
     const fail = (note, final = false) => ({ status: "failed", ...(final ? { final: true } : {}), exit: -1, seconds: (Date.now() - t0) / 1000, files: [], note });
@@ -131,12 +136,17 @@ async function runJob(job, c, opts = {}) {
         // checkout is itself full, its objects are borrowed (--reference, then --dissociate: the clone keeps its own copy and needs nothing of this one), so nothing is downloaded twice.
         const url = io.git(["remote", "get-url", "origin"], { cwd: eng }).stdout.trim(), full = io.git(["rev-parse", "--is-shallow-repository"], { cwd: eng }).stdout.trim() === "false";
         if (!url) return fail("a fresh clone needs this checkout's origin, and it has none", true);
+        // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: its clone filled the disk): the room first, where the clone goes; too little is a failure to try again (room can be made), not final
+        const room = P.cloneRoom(freeAt(os.tmpdir()), packOf(eng), treeOf(eng, job.commit));
+        say(`[peerjobs] room for a fresh clone: ${room.why}`);
+        if (!room.ok) return fail(room.why);
         say(`[peerjobs] a fresh clone of ${url} for ${job.id}${full ? " (borrowing this checkout's objects)" : ""}`);
         const cl = io.git(["clone", "--quiet", "--no-checkout", "--config", "core.longpaths=true", ...(full ? ["--reference", eng, "--dissociate"] : []), url, work], { cwd: os.tmpdir() });
-        if (cl.status !== 0) { fs.rmSync(work, { recursive: true, force: true }); return fail("git clone failed: " + String(cl.stderr || cl.stdout || "").trim().split("\n").pop().slice(0, 150)); }
+        if (cl.status !== 0) { fs.rmSync(work, { recursive: true, force: true }); return fail("git clone failed: " + P.gitWords(cl.stderr || cl.stdout, 150) + freeSaid()); }
         let co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work });
         if (co.status !== 0) { io.git(["fetch", "--quiet", "origin", job.commit], { cwd: work }); co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work }); }
-        if (co.status !== 0) return { res: fail(`commit ${job.commit.slice(0, 10)} is not in a fresh clone of origin`, true), work, eng };
+        // 2026-12-07: final only when the commit is not in the clone; a checkout that failed with the commit there (a full disk, a name Windows refuses) is tried again, with git's words and the room left
+        if (co.status !== 0) return { res: io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: work }).status === 0 ? fail(`git checkout of ${job.commit.slice(0, 10)} failed in the fresh clone: ${P.gitWords(co.stderr || co.stdout, 150)}${freeSaid()}`) : fail(`commit ${job.commit.slice(0, 10)} is not in a fresh clone of origin`, true), work, eng };
     } else {
         // 2026-11-30: rig-h85's first attempt failed here with no reason kept. A worktree whose folder is gone but whose entry git still holds (a machine that went
         // down mid-run) refuses the add; so prune the stale entries and try once more, and keep git's own words in the note when it still fails.
@@ -157,7 +167,7 @@ async function runJob(job, c, opts = {}) {
     // Each comes from the box's store, or, while the store has none, from the peer's own engine checkout (the last verify run there: the skill's "copy from the last verified clone"); the log says which.
     const boxFiles = job.kind === "verify" ? P.VERIFY_BOX_FILES.map((rel) => ({ name: path.basename(rel), mine: path.join(home, "peerjobs", "box", path.basename(rel)), seed: path.join(eng, "WebGLEngine", ...rel.split("/")), tree: path.join(work, "WebGLEngine", ...rel.split("/")) })) : [];
     const boxSaid = boxFiles.map((b) => { const src = fs.existsSync(b.mine) ? b.mine : fs.existsSync(b.seed) ? b.seed : null; if (src) fs.copyFileSync(src, b.tree); return `[peerjobs] ${b.name}: ${src === b.mine ? "this box's record" : src ? "seeded from " + b.seed : "NONE on this box: the sweep starts without it"}`; });
-    const rr = path.join(work, "WebGLEngine", "brain", "rig-results"), argv = P.argvFor(job, c), logf = path.join(work, "peerjob.log"), out = fs.openSync(logf, "w");
+    const rr = path.join(work, "WebGLEngine", "brain", "rig-results"), argv = P.argvFor(job, c), logf = work + ".log", out = fs.openSync(logf, "w");   // 2026-12-07 (verify-a7a5c0b5-tpp2r3: rootLayout's NEW RED, "UNJUSTIFIED IN ROOT: peerjob.log"): BESIDE the checkout, never in it
     for (const l of boxSaid) { say(l); fs.writeSync(out, l + "\n"); }
     let staged = 0; if (!gate) try { staged = stageState(job, rr); } catch (e) { say("[peerjobs] could not stage saved state: " + e.message); }
     say(`[peerjobs] running ${job.id}${opts.unsigned ? " (an unsigned request)" : ""}: node ${argv.join(" ")}${andAfter ? ", then node tools/ship/afterVerdict.mjs if ALL GREEN," : ""} in ${work}/WebGLEngine${fresh ? " (a fresh clone)" : ""}${staged ? ` (resuming from ${staged} saved file(s))` : ""}${limitS ? `, killed after ${limitS} s` : ""}`);
@@ -319,10 +329,12 @@ if (cmd === "init") {
             const r = await runJob(next.job, c, { unsigned: next.unsigned === true });
             const outcome = r.res || r;
             // 2026-12-07: a FINAL outcome (a gate's verdict, or a failure no retry can mend) is the result at once; any other failure is an attempt
-            const fin = outcome.final || outcome.status === "ok" ? Q.finish(io, q, next.job.id, c, outcome, Date.now()) : Q.fail(io, q, next.job.id, c, outcome, Date.now());
-            say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.final && outcome.note ? " (" + outcome.note + ")" : ""}${outcome.final || outcome.status === "ok" ? (fin.ok ? ", result pushed" : ", RESULT NOT PUSHED: " + fin.why) : (fin.final ? `, failed ${fin.n} times: the failure is the result` : `, attempt ${fin.n} of ${P.MAX_ATTEMPTS}: another go from the saved state after ${P.RETRY_S} s`)}`);
+            // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: the queue's git could not write its index on a full disk, and the throw skipped saying why the job stopped and removing its clone):
+            // a publish that throws is said with the outcome and its note, and the job's folder is still removed; the claim stays this peer's, so its next watch runs the job again
+            let fin; try { fin = outcome.final || outcome.status === "ok" ? Q.finish(io, q, next.job.id, c, outcome, Date.now()) : Q.fail(io, q, next.job.id, c, outcome, Date.now()); } catch (e) { fin = { ok: false, threw: true, why: e.message }; process.exitCode = 1; }
+            if (fin.threw) say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.note ? " (" + outcome.note + ")" : ""}, RESULT NOT PUSHED: ${fin.why}. The claim is still this peer's: its next watch runs the job again`); else say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.final && outcome.note ? " (" + outcome.note + ")" : ""}${outcome.final || outcome.status === "ok" ? (fin.ok ? ", result pushed" : ", RESULT NOT PUSHED: " + fin.why) : (fin.final ? `, failed ${fin.n} times: the failure is the result` : `, attempt ${fin.n} of ${P.MAX_ATTEMPTS}: another go from the saved state after ${P.RETRY_S} s`)}`);
             try { Q.presence(io, q, c, null, Date.now(), 0); } catch (e) {}
-            if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); }   // 2026-12-07: a fresh clone is no worktree: removed as a folder
+            if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); fs.rmSync(r.work + ".log", { force: true }); }   // 2026-12-07: a fresh clone is no worktree: removed as a folder
             if (has("--once")) break; continue;
         }
         if (has("--once")) { say("[peerjobs] nothing to run"); break; }
