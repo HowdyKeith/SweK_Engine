@@ -22,7 +22,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as X from "./takeEvadeType.mjs";
 import { loadRuns } from "./takeSubLeague.mjs";
 import { opponentsOf, BOATS } from "./takeEvadeAway.mjs";
@@ -218,7 +218,8 @@ console.log("\n5. THE COMMAND");
     const prog = fileURLToPath(new URL("./takeEvadeType.mjs", import.meta.url)), flags = ["--preserve-symlinks", "--preserve-symlinks-main", prog];
     const pa = spawnSync(process.execPath, flags, { encoding: "utf8", timeout: 60000 }), pb = spawnSync(process.execPath, [...flags, "held"], { encoding: "utf8", timeout: 60000 }), pc = spawnSync(process.execPath, [...flags, "smoke"], { encoding: "utf8", timeout: 60000 });
     ok("!! run as a program (symlinks preserved so a mutant is the one that runs): no argument exits 2 with the usage; held without --write exits 2; an unknown mode exits 2 -- refusals that look at no record and write nothing (the program is never run with dev or a real held)", pa.status === 2 && /^usage: takeEvadeType\.mjs dev/.test(pa.stdout) && pb.status === 2 && /run held with --write/.test(pb.stdout) && pc.status === 2 && /^usage: takeEvadeType\.mjs/.test(pc.stdout), [pa.status, pb.status, pc.status].join());
-    const pd = spawnSync(process.execPath, ["--preserve-symlinks", "--input-type=module", "-e", `import(${J(prog)})`], { encoding: "utf8", timeout: 60000 });
+    // v4939: a file:// URL -- on Windows a bare C:\\ path is refused as an unknown URL scheme (the rig's verdict)
+    const pd = spawnSync(process.execPath, ["--preserve-symlinks", "--input-type=module", "-e", `import(${J(pathToFileURL(prog).href)})`], { encoding: "utf8", timeout: 60000 });
     ok("!! imported from `node -e` (no script path in argv) the command runs nothing, prints nothing and does not throw; importing it sets no exit code", pd.status === 0 && pd.stdout === "" && pd.stderr === "" && process.exitCode === undefined, String(pd.status) + " " + pd.stderr.slice(0, 120));
 }
 

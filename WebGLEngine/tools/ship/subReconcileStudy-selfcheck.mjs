@@ -22,7 +22,7 @@
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as St from "./subReconcileStudy.mjs";
 import * as R from "../../brain/subReconcileNav.mjs";
 import * as MN from "../../brain/navMission.mjs";
@@ -153,7 +153,8 @@ console.log("\n7. THE TEXT WORD FOR WORD, AND THE COMMAND'S ASSEMBLY (added afte
     ok("!! the per-mission agreement is read from the REFERENCE rows of each stored file (the other arm's rows say the opposite): A1 50% (7941 energy-out and flat agree, 7942 energy-out and collided do not), A2 100% (1001 and 1002 collided both ways)", /per-mission agreement on energy-out against not: A1 50%, A2 100%$/m.test(ra.o) && /E6 .*MISSED$/m.test(ra.o));
     ok("!! with no stored flights the agreement reads `n/a`, not 0% or 100%", /per-mission agreement on energy-out against not: A1 n\/a, A2 n\/a$/m.test(rd.o));
     ok("!! the break-even line is exact: a chord of 927 m for 2,675 J/m, to whole metres and whole joules", /battery 3\.0 MJ; cruise break-even chord 927 m \(J\/m 2675, path over chord 1\.21\)/.test(rd.o));
-    const im = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(path.join(HERE, "subReconcileStudy.mjs"))}).then(() => console.log("IMPORTED"))`], { encoding: "utf8", timeout: 60000 });
+    // v4939: a file:// URL, not a bare path -- on Windows import("C:\\...") is refused as an unknown URL scheme (the rig's verdict).
+    const im = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(pathToFileURL(path.join(HERE, "subReconcileStudy.mjs")).href)}).then(() => console.log("IMPORTED"))`], { encoding: "utf8", timeout: 60000 });
     ok("!! imported (not run as the command), the file prints nothing and flies nothing: the only output is the importer's own", im.status === 0 && im.stdout === "IMPORTED\n" && im.stderr === "", JSON.stringify(im.stdout.slice(0, 60)));
     const px = spawnSync(process.execPath, [path.join(HERE, "subReconcileStudy.mjs"), "--set", "dev", "--seeds", "1"], { encoding: "utf8", timeout: 180000 });
     ok("!! run as a process the command reads the stored flights itself and both flyers reproduce them (10 flights)", px.status === 0 && /drift check: both flyers reproduce their stored reference flights \(10 flights\)/.test(px.stdout));

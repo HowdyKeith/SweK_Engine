@@ -21,7 +21,7 @@
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as St from "./subNoiseStudy.mjs";
 import * as NZ from "../../brain/subNoiseNav.mjs";
 import * as R from "../../brain/subReactNav.mjs";
@@ -140,7 +140,8 @@ console.log("\n7. THE TEXT AND THE COMMAND");
     ok("!! the pairs: each line gives the arm's gained and lost against the nominal arm and against any+replan, with the sign test's p", pl("react-stop", "diff@3").includes(`vs nominal ${String(pg).padStart(2)}/${String(pl2).padStart(2)} (p ${St.signP(pg, pl2).toFixed(3)})`) && pl("react-stop", "diff@3").includes(`vs any+replan ${String(rg).padStart(2)}/${String(rl).padStart(2)} (p ${St.signP(rg, rl).toFixed(3)})`) && lines.filter((l) => /vs nominal/.test(l)).length === 30);
     ok("!! the controls line says the controls held over 30 flights, or names what did not and misses E1", /^controls: every control flight is the flight it must be \(30 flights\)$/m.test(rd.o) && /^E1 .*: HELD$/m.test(rd.o) && /^controls: NOT HELD kf@0 3, exact react-stop 2 \(30 flights\)$/m.test(run(["--set", "held14", "--seeds", "1"], { fly: fake, controls: () => ({ ok: false, checked: 30, bad: ["kf@0 3", "exact react-stop 2"] }) }).o) && /^E1 .*: MISSED$/m.test(run(["--set", "held14", "--seeds", "1"], { fly: fake, controls: () => ({ ok: false, checked: 30, bad: ["x"] }) }).o));
     ok("!! a dev run writes nothing and ends with the verdict block", run(["--set", "dev", "--seeds", "1"], { fly: fake }).w.length === 0 && /E9 the verdict is SUPPORTED: (HELD|MISSED)$/.test(run(["--set", "dev", "--seeds", "1"], { fly: fake }).o));
-    const im = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(path.join(HERE, "subNoiseStudy.mjs"))}).then(() => console.log("IMPORTED"))`], { encoding: "utf8", timeout: 60000 });
+    // v4939: a file:// URL, not a bare path -- on Windows import("C:\\...") is refused as an unknown URL scheme (the rig's verdict).
+    const im = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(pathToFileURL(path.join(HERE, "subNoiseStudy.mjs")).href)}).then(() => console.log("IMPORTED"))`], { encoding: "utf8", timeout: 60000 });
     ok("!! imported (not run as the command), the file prints nothing and flies nothing: the only output is the importer's own", im.status === 0 && im.stdout === "IMPORTED\n" && im.stderr === "", JSON.stringify(im.stdout.slice(0, 60)));
     const px = spawnSync(process.execPath, [path.join(HERE, "subNoiseStudy.mjs"), "--set", "dev", "--seeds", "1"], { encoding: "utf8", timeout: 240000 }), p2 = spawnSync(process.execPath, [path.join(HERE, "subNoiseStudy.mjs"), "--zzz"], { encoding: "utf8", timeout: 60000 });
     ok("!! run as a process: --set dev --seeds 1 flies the real controls (30 flights, every one the flight it must be) and the real flights and ends with the verdict block, exit 0; an unknown flag exits 2 with the reason on stderr", px.status === 0 && /controls: every control flight is the flight it must be \(30 flights\)/.test(px.stdout) && /E9 the verdict is SUPPORTED/.test(px.stdout) && p2.status === 2 && /unknown argument/.test(p2.stderr), `exit ${px.status} / ${p2.status}`);

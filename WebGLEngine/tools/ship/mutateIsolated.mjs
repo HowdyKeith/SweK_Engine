@@ -162,6 +162,29 @@ export function classify({ code, out, err, timedOut }, timeout = 0) {
 }
 
 /** A farm of the engine directory `eng` for worker k under `iso`: symlinks to everything but the directory of the target (`shipRel`, default tools/ship, mirrored with a symlink to each file). Returns the farm's engine root. */
+/**
+ * v4939 -- THE FARM ON WINDOWS. The rig's verdict died building a farm: a symlink to a DIRECTORY needs administrator rights (or Developer Mode) there,
+ * so `fs.symlinkSync` threw EPERM at the first one. On win32 a directory becomes a JUNCTION (no privilege needed; the write guard's realpath resolves it
+ * into the real tree like a symlink, and `fs.rmSync` removes the junction, not what it points at), and a file is symlinked when the account may, else
+ * COPIED -- a copy cannot write through to the real tree at all, so it is the safer of the two. Everywhere else nothing changes: a symlink, as before.
+ */
+export function linkInto(real, link, platform = process.platform) {
+    if (platform !== "win32") { fs.symlinkSync(real, link); return "symlink"; }
+    if (fs.statSync(real).isDirectory()) { fs.symlinkSync(real, link, "junction"); return "junction"; }
+    try { fs.symlinkSync(real, link, "file"); return "symlink"; }
+    catch (e) { if (e.code !== "EPERM") throw e; fs.copyFileSync(real, link); return "copy"; }
+}
+
+/** Whether the farm entry `link` stands for `real`: a symlink (or, on win32, a junction) naming it, or on win32 only a byte-identical copy of a file. Off win32 a copy is NOT accepted. */
+export function linkedTo(link, real, platform = process.platform) {
+    const st = fs.lstatSync(link);
+    if (st.isSymbolicLink()) {
+        const norm = (x) => { let y = path.resolve(x.replace(/^(\\\\\?\\|\\\?\?\\)/, "")); if (y.length > 1 && /[\\/]$/.test(y)) y = y.slice(0, -1); return platform === "win32" ? y.toLowerCase() : y; };
+        return norm(fs.readlinkSync(link)) === norm(real);
+    }
+    return platform === "win32" && st.isFile() && fs.readFileSync(link).equals(fs.readFileSync(real));
+}
+
 export function makeFarm({ eng, iso, k, shipRel = "tools/ship" }) {
     const top = path.join(iso, `w${k}`), root = path.join(top, path.basename(eng));
     fs.rmSync(top, { recursive: true, force: true });
@@ -169,10 +192,10 @@ export function makeFarm({ eng, iso, k, shipRel = "tools/ship" }) {
     let realDir = eng, farmDir = root;
     fs.mkdirSync(root, { recursive: true });
     for (const seg of segs) {
-        for (const e of fs.readdirSync(realDir)) if (e !== seg) fs.symlinkSync(path.join(realDir, e), path.join(farmDir, e));
+        for (const e of fs.readdirSync(realDir)) if (e !== seg) linkInto(path.join(realDir, e), path.join(farmDir, e));
         realDir = path.join(realDir, seg); farmDir = path.join(farmDir, seg); fs.mkdirSync(farmDir);
     }
-    for (const e of fs.readdirSync(realDir)) fs.symlinkSync(path.join(realDir, e), path.join(farmDir, e));
+    for (const e of fs.readdirSync(realDir)) linkInto(path.join(realDir, e), path.join(farmDir, e));
     return root;
 }
 
@@ -194,7 +217,7 @@ export function runGate({ root, shipRel = "tools/ship", gate, target, source, na
         const env = guard ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ? process.env.NODE_OPTIONS + " " : ""}--import=${pathToFileURL(guard).href}`, MUTATE_GUARD_ROOT: eng } : process.env;
         const p = spawn(process.execPath, ["--preserve-symlinks", "--preserve-symlinks-main", path.join(dir, gate)], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
         let out = "", err = "", done = false, timedOut = false;
-        const finish = (v) => { if (done) return; done = true; clearTimeout(tm); if (source !== null) { fs.rmSync(link); fs.symlinkSync(realTarget, link); } resolve({ name, ...v }); };
+        const finish = (v) => { if (done) return; done = true; clearTimeout(tm); if (source !== null) { fs.rmSync(link); linkInto(realTarget, link); } resolve({ name, ...v }); };
         // v4939 -- A HUNG MUTANT'S VERDICT WAITS FOR ITS EXIT. This used to finish straight after p.kill(), so the farm's target was put back (and the next
         // mutant could be written into the same farm) while the killed gate might still be running. The kill is now VERIFIED by the process's own
         // 'exit' event, which fires once it has really ended even if a grandchild still holds its pipes (that is why 'close' is not used here).

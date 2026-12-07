@@ -14,7 +14,7 @@
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as St from "./subReactStudy.mjs";
 import * as R from "../../brain/subReactNav.mjs";
 import * as H from "../../brain/subHardNav.mjs";
@@ -103,7 +103,8 @@ console.log("\n5. THE COMMAND");
     const here = path.dirname(fileURLToPath(import.meta.url)), cli = (args) => spawnSync(process.execPath, [path.join(here, "subReactStudy.mjs"), ...args], { encoding: "utf8", timeout: 60000 });
     const c1 = cli(["--bogus"]), c2 = cli(["--seeds", "0"]), c3 = cli(["--set", "dev", "--write"]);
     ok("!! run as a command (node subReactStudy.mjs ...) the file takes its arguments from the command line: an unknown flag exits 2 and says so on stderr, --seeds 0 exits 2, --write with DEV exits 2, and importing the file runs nothing (this gate imported it and printed nothing before its own first line)", c1.status === 2 && /unknown argument "--bogus"/.test(c1.stderr) && c2.status === 2 && /--seeds needs a positive whole number/.test(c2.stderr) && c3.status === 2 && /--write goes with --set held6 only/.test(c3.stderr) && c1.stdout === "");
-    const imp = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(path.join(here, "subReactStudy.mjs"))}.replace(/^/, "file://")).then(() => console.log("imported"))`], { encoding: "utf8", timeout: 20000 }), bare = spawnSync(process.execPath, [path.join(here, "subReactStudy.mjs")], { encoding: "utf8", timeout: 4000, killSignal: "SIGKILL" });
+    // v4939: pathToFileURL, not "file://" + a path -- "file://C:\\..." is no URL on Windows.
+    const imp = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(pathToFileURL(path.join(here, "subReactStudy.mjs")).href)}).then(() => console.log("imported"))`], { encoding: "utf8", timeout: 20000 }), bare = spawnSync(process.execPath, [path.join(here, "subReactStudy.mjs")], { encoding: "utf8", timeout: 4000, killSignal: "SIGKILL" });
     ok("!! importing the file from another program runs nothing (it prints `imported` and ends inside 20 s: a command run on import would fly the whole DEV set), and run with no arguments it starts the DEV set (its first line, `DEV set: 30 scenarios ...`, is written before the first flight; the run is stopped after 4 s)", imp.status === 0 && imp.stdout === "imported\n" && /^DEV set: 30 scenarios of hard-traffic x 3 ship behaviours, 3 arms/.test(bare.stdout || ""), JSON.stringify([imp.status, imp.stdout.slice(0, 40), (bare.stdout || "").slice(0, 60)]));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

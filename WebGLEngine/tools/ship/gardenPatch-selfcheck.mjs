@@ -40,7 +40,7 @@ console.log("gardenPatch-selfcheck -- the vendored Abyssal Garden and its hosted
 
 console.log("1. THE VENDORED FILES");
 section(() => {
-    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(path.join(ENG, G.DIR), path.join(d, e.name))]));
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(path.join(ENG, G.DIR), path.join(d, e.name)).split(path.sep).join("/")]));   // v4939: forward slashes on every platform -- the rig's verdict read source\\build.mjs against the pin's source/build.mjs
     const files = walk(path.join(ENG, G.DIR)).sort(), bad = Object.entries(G.PINS).filter(([f, h]) => !fs.existsSync(path.join(ENG, G.DIR, f)) || G.sha(fs.readFileSync(path.join(ENG, G.DIR, f))) !== h).map(([f]) => f);
     ok("!! *** every vendored file equals its pinned sha256 (upstream's bytes) ***", bad.length === 0 && Object.keys(G.PINS).length === 12, bad.join(", "));
     ok("!! and nothing else is under vendor/abyssal-garden but PROVENANCE.txt", J(files) === J([...Object.keys(G.PINS), "PROVENANCE.txt"].sort()), J(files.filter((f) => !(f in G.PINS))));
