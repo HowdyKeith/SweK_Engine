@@ -3281,6 +3281,13 @@ export const NEXT_ROUNDS = [
         why: "It splits the cells' share of the difference (Parts 115 and 124) between the two parts of each layer's reach that Part 119 found the sides split differently.",
     },
     {
+        id: "fly-left-reconstruction-check",
+        blocker: "OPEN -- REGISTERED 2026-12-07 as Part 127 (brain/FLY_RETINOTOPY_RF_WIP.md): a reported check, no loom; the fetch, its code and the read not yet made",
+        what: "Part 126 put the sides' difference in the cells' deviations from their medians, the radii's most, and its registered consequence is the handoff's round 5. Part 127 asks whether the left LPLC2 cells have fewer lobula-plate inputs, whether the left lobula plate's T4 and T5 cells share any deficit (a whole-side control), whether the two sides' cells are proofread alike, and whether a cell's radius follows its input count. Readings: (I) the left/right median LOP input against 0.85 and 1.15; (II) the same for T4 and T5; (III) each statusLabel's share within 10 points; (IV) Spearman's rho of LOP input against radius, per side (0.4 and 0.2); (V) the answer from the four.",
+        how: "tools/maleCnsLplc2Reconstruction.py --out vendor/male-cns/lplc2-reconstruction.json (read-only neuPrint fetch, once, committed unread with its PROVENANCE entry); tools/ship/takeLplc2Population.mjs --reconstruction [--read], gated in brain/lplc2Population-selfcheck.mjs section 45; read once.",
+        why: "Ache 2019's fly data are the right Giant Fiber's, and the model's left is read as a replication. If the left's different shapes are a deficit of the left lobula plate's reconstruction, the gap between the sides is not the fly's, and no model round should chase it.",
+    },
+    {
         id: "fly-lplc2-subunit-model",
         blocker: "CLOSED",
         what: "CLOSED 2026-11-26 (brain/FLY_RETINOTOPY_RF_WIP.md Parts 4-6): the stimuli read from the text (PMC7457385), the model registered, run once: NOT SUPPORTED (P7) -- six of seven predictions hold (outward not inward; single arms small but there, where Zhao's product gives 0; two arms more than the sum; orthogonal inward motion subtracts; no translation response; looming not receding), and a 60 degree diagonal bar drives it 9x a 10 degree one where the paper shows it falling. Was: brain/FLY_RETINOTOPY_RF_WIP.md proposes LPLC2 as four displaced subunits (the measured layer offsets, two opposite pairs at a right angle) with the published rule: each arm excited by outward motion along its layer's direction and inhibited by inward motion, the arms summed nonlinearly. Klapoetke's numbers are in the note (outward cross 100 %, inward cross about 0, one outward and one inward arm about 45 %; bars 10/20/40/60 degrees about 30/45/25/5 %).",

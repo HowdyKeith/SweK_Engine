@@ -5363,3 +5363,68 @@ Keith, 2026-12-07: "ok, then go ahead with 2c after 2d." Part 124 read NARROWS, 
 - Whether the left's deviations are the fly's or the reconstruction's (round 5).
 - Anything at a single position: the readings are the five-position medians.
 - Anything against the fly: the readings are the populations' own theta\*.
+
+## Part 127. IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION? THE TWO SIDES' LPLC2 INPUTS, PROOFREADING AND A WHOLE-SIDE CONTROL, A REPORTED CHECK, REGISTERED (2026-12-07; before its fetch, its code and any read; no loom is run)
+
+Keith, 2026-12-07: "go ahead with round 5" (`docs/HANDOFF-2026-12-01.md` round 5, `fly-left-reconstruction-check`). Part 126's registered consequence: the deviations carry the sides' difference, both parts, so round 5 asks whether the left's deviations are the reconstruction's.
+
+**THE QUESTION.** Parts 115 and 126 put the sides' difference in the cells' shapes, in their deviations from their sides' medians, the radii's most. The sub-fields are drawn from each cell's lobula-plate input synapses. **Are the left cells' inputs fewer, is that shared by the left lobula plate as a whole (its reconstruction, or this fly's left side) or LPLC2's own, and does a cell's radius follow its input count?**
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 126. In particular Part 119's per-layer radii (the left's 0.92, 0.89 and 0.81 of the right's in layers 2 to 4, 1.03 in layer 1) and Part 126's readings.
+- **The site tallies reported at the fetches:** the right's 91 cells 90,278 placed lobula-plate sites (Part 66), the left's 94 cells 69,721 (Part 91); the LPi files 689,944 sites over 299 LPi cells (right) and 567,358 over 290 (left).
+- **Computed from those tallies before this registration, said plainly:** the mean placed sites a cell, right 992 and left 742 (0.75); the LPi files' sites per LPi cell, 2,307 and 1,956 (0.85). These are means of placed sites, not medians of the cells' input counts, and the LPi files count LPLC2-LPi sites, not the LPi cells' inputs.
+- **The dataset's structure, fetched before this registration with no LPLC2 value:** a neuron's properties include `post`, `pre`, `upstream`, `size`, `status`, `statusLabel` and `roiInfo` (per ROI: `post`, `pre`, `upstream`, `downstream`, `synweight`); the roiInfo keys `LO(R)` and `LOP(R)` exist; the dataset's status vocabulary is Traced (labels Roughly traced, Reviewed, Prelim Roughly traced, Leaves, RT Hard to trace, RT Orphan, PRT Orphan), Anchor (Anchor, Partially traced, Sensory Anchor, Soma Anchor), Orphan (Orphan, Hard to trace, Orphan hotknife, Orphan-artifact), Assign (0.5assign), and none (Out of scope).
+- **Not seen:** any LPLC2 cell's `post`, `pre`, `upstream`, `size`, status or roiInfo; any T4 or T5 count; any ROI total.
+
+**THE FETCH (fixed now): `tools/maleCnsLplc2Reconstruction.py`, read-only, male-cns v1.0, once, committed unread as `vendor/male-cns/lplc2-reconstruction.json`.**
+- **The LPLC2 cells:** the right's 91 and the left's 94, the bodyIds of the committed sub-field files (`lplc2-lop-subfields.json`, `...-left.json`). For each: `post`, `pre`, `upstream`, `size`, `status`, `statusLabel`, `somaSide`, and from roiInfo its own side's `LOP(S)` and `LO(S)` post (S = R or L). A cell missing from the server, or without its side's LOP entry, stops the fetch.
+- **The control: every T4a, T4b, T4c, T4d, T5a, T5b, T5c and T5d cell** (the lobula plate's local motion cells, LPLC2's main lobula-plate inputs), with its `LOP(R)` and `LOP(L)` post. A cell's side is the lobula plate where it has more post synapses (somaSide is not used); a cell with neither is left out and counted. A type with no cell stops the fetch.
+- **The ROI totals:** the dataset's own `post` and `pre` for `LOP(R)`, `LOP(L)`, `LO(R)` and `LO(L)`.
+- The fetch prints only what it wrote and how many rows.
+
+**THE MEASURES (fixed now).**
+- **A cell's lobula-plate input** is its own side's `LOP(S)` post.
+- **A cell's radius** is the mean over its four layers of Part 118's per-layer radius (`brain/lplc2PopulationCellGeometry.json`, Part 70's rule: a layer under 30 sites takes its side's median).
+- Ratios are the left's median over the right's.
+
+**THE READINGS (fixed now), with Part 118's form and the handoff's 15 % line:**
+- **(I) LPLC2's lobula-plate inputs:** r_I = the left cells' median LOP input / the right's. **"THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS"** iff r_I <= 0.85; **"MORE"** iff r_I >= 1.15; else **"ALIKE IN LOBULA-PLATE INPUTS"**.
+- **(II) The control:** r_C = the left T4 and T5 cells' median LOP post / the right's (the eight types pooled). **"THE CONTROL HAS FEWER TOO"** iff r_C <= 0.85; **"THE CONTROL HAS MORE"** iff r_C >= 1.15; else **"THE CONTROL IS ALIKE"**.
+- **(III) Proofreading:** each side's share of its LPLC2 cells under each `statusLabel`. **"PROOFREAD ALIKE"** iff every label's shares differ by less than 10 percentage points; else **"PROOFREAD DIFFERENTLY"**, naming the label with the largest difference.
+- **(IV) Does the radius follow the input, on each side:** Spearman's rho between the cells' LOP input and their radius (average ranks for ties). **"THE RADII TRACK THE INPUTS"** iff rho >= 0.4; **"THE RADII TRACK THEM INVERSELY"** iff rho <= -0.4; **"THEY DO NOT"** iff |rho| < 0.2; else **"WEAKLY"**.
+- **(V) THE ANSWER:**
+  - (I) MORE: **"THE LEFT HAS MORE INPUTS"**;
+  - (I) ALIKE: **"NOT THE INPUT COUNTS"**;
+  - (I) FEWER and (II) FEWER TOO, with (IV) on the left TRACK: **"A WHOLE-SIDE DEFICIT THAT REACHES THE RADII"**;
+  - (I) FEWER and (II) FEWER TOO, otherwise: **"A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT"**;
+  - (I) FEWER and (II) not FEWER: **"LPLC2'S OWN DEFICIT"**.
+
+**ALSO REPORTED (no reading):**
+- per side, the medians and 10th to 90th percentiles of `post`, `pre`, `upstream`, `size`, the LOP input and the LO input, with their left/right ratios;
+- each side's placed share: the committed placed sites over the fetched LOP input, per cell (median);
+- the ROI totals' left/right ratios (LOP and LO, post and pre);
+- per T4/T5 type, each side's median LOP post and its ratio, and how many cells were left out;
+- on each side, rho between the LOP input and the mean reach, and between the LOP input and the mean absolute radius deviation from the side's per-layer medians;
+- the statuses (`status` and `statusLabel`) per side in full.
+
+**WHAT FOLLOWS (fixed now).**
+- **A WHOLE-SIDE DEFICIT THAT REACHES THE RADII:** the left's cells carry a deficit of the left lobula plate as a whole, and their radii follow it. The left is then read as a replication with that caveat (the handoff's open decision, "does the left side's miss matter?", is Keith's), and no model round is run on the sides' gap until Keith decides.
+- **A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT:** the deficit is there, but the shapes the model uses do not follow it. The gap is not put down to the input counts; the next fly round is the handoff's item 6 (the older thread), unless Keith chooses otherwise.
+- **LPLC2'S OWN DEFICIT:** only LPLC2's left cells have fewer lobula-plate inputs. With (III) PROOFREAD DIFFERENTLY, the left LPLC2's reconstruction is the suspect; with PROOFREAD ALIKE, it may be the fly's. Either way the next step is Keith's decision; no round follows by itself.
+- **NOT THE INPUT COUNTS** or **THE LEFT HAS MORE INPUTS:** the left cells are not short of inputs by this measure. The gap stays with the cells' shapes as the fly's (as far as this check reaches); the next fly round is item 6.
+
+**EXPECTATIONS (written first).**
+- (I): FEWER about 80 %, from the placed-site means (0.75); ALIKE 18 %; MORE 2 %.
+- (II): FEWER TOO 45 % (the LPi files' 0.85 hints at a whole-side effect, but they count LPLC2-LPi sites); ALIKE 50 %; MORE 5 %.
+- (III): PROOFREAD ALIKE 55 %, DIFFERENTLY 45 %.
+- (IV), on the left: TRACK 30 %, WEAKLY 30 %, DO NOT 35 %, INVERSELY 5 %; the right about the same.
+- (V): A WHOLE-SIDE DEFICIT THAT REACHES THE RADII 15 %; ...THE RADII DO NOT TRACK IT 30 %; LPLC2'S OWN DEFICIT 35 %; NOT THE INPUT COUNTS 18 %; MORE 2 %.
+
+**What it would not say.**
+- Anything about theta\*: no loom is run.
+- Whether a whole-side deficit is the reconstruction or this fly's left side: one fly, one connectome. A whole-side deficit points at the reconstruction's left side more than at LPLC2, but this check cannot tell the two apart.
+- Which synapses are missing, or where in the arbor.
+- Anything about the LPi or LC4 inputs beyond the counts reported.
+
+**The code, after this commit.** `tools/maleCnsLplc2Reconstruction.py --out vendor/male-cns/lplc2-reconstruction.json` (the fetch, once) and `tools/ship/takeLplc2Population.mjs --reconstruction [--read]` (the read, once), gated in `brain/lplc2Population-selfcheck.mjs` section 45 on fixtures. The fetched file is committed unread with its PROVENANCE entry, then read once.
