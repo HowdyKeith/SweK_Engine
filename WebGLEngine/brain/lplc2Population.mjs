@@ -1088,3 +1088,37 @@ export function nearReach123(slots, cellAt, meanReachOf, g = SHUF123) {
     if (!v.length) throw new Error("lplc2Population.nearReach123: no slot within the near line");
     return { median: quantile(v, 0.5), n: v.length };
 }
+
+// ==== PART 125 (registered first): the deviations exchanged, offsets apart from radii ====
+// Each cell keeps its own side's per-arm medians (Part 103's) and takes its partner's deviation from the partner's side's medians (Part 114's pairing), the partner's arms and medians already
+// mirrored into the cell's frame: (O) the offsets, (R) the radii, (B) both. The readings are Part 103's lines on the five-position gap, and (IV) which part by each variant's mean move.
+export const DEV125 = Object.freeze({ half: 0.5, quarter: 0.25, most: 0.75, least: 0.25, variants: Object.freeze(["O", "R", "B"]) });
+/** A cell's arms under variant v ("O", "R" or "B"): own medians + the partner's deviations, the cell's own layer on each arm; a value under 0 taken as 0 and counted. */
+export function exchangeDeviations125(own, ownMed, partner, partnerMed, v) {
+    if (!DEV125.variants.includes(v)) throw new Error(`lplc2Population.exchangeDeviations125: a variant O, R or B, not ${v}`);
+    const arms = {}; let zeroed = 0;
+    for (const a of ["+x", "-x", "+y", "-y"]) {
+        if (!own || !ownMed || !partner || !partnerMed || !own[a] || !ownMed[a] || !partner[a] || !partnerMed[a]) throw new Error(`lplc2Population.exchangeDeviations125: no ${a} arm`);
+        const o = v === "R" ? own[a].offset : ownMed[a].offset + (partner[a].offset - partnerMed[a].offset), r = v === "O" ? own[a].radius : ownMed[a].radius + (partner[a].radius - partnerMed[a].radius);
+        if (!Number.isFinite(o) || !Number.isFinite(r)) throw new Error(`lplc2Population.exchangeDeviations125: the ${a} arm is not a number`);
+        if (o < 0) zeroed++; if (r < 0) zeroed++;
+        arms[a] = { layer: own[a].layer, offset: Math.max(0, o), radius: Math.max(0, r) };
+    }
+    return { arms, zeroed };
+}
+/** Part 103's lines for one variant: down the right's fall, up the left's rise, G the five-position gap; `what` names the variant's part ("THE DEVIATIONS", "THE OFFSETS' DEVIATIONS", "THE RADII'S DEVIATIONS"). */
+export function readDeviations125(down, up, G, what, g = DEV125) {
+    if (!(G > 0)) throw new Error("lplc2Population.readDeviations125: a positive gap");
+    if (!Number.isFinite(down) || !Number.isFinite(up)) throw new Error("lplc2Population.readDeviations125: both moves");
+    if (down >= g.half * G - 1e-12 && up >= g.half * G - 1e-12) return `${what} CARRY THE DIFFERENCE`;
+    if (down < g.quarter * G && up < g.quarter * G) return "THEY DO NOT";
+    return "IN PART";
+}
+/** (IV) WHICH PART: readB is (I)'s reading; sO, sR, sB each variant's mean move toward the other side ((down + up) / 2). */
+export function readWhichPart125(readB, sO, sR, sB, g = DEV125) {
+    if (![sO, sR, sB].every(Number.isFinite)) throw new Error("lplc2Population.readWhichPart125: three mean moves");
+    if (readB === "THEY DO NOT") return "NO PART: THE DEVIATIONS DO NOT CARRY IT";
+    if (sO >= g.most * sB - 1e-12 && sR <= g.least * sB + 1e-12) return "THE OFFSETS";
+    if (sR >= g.most * sB - 1e-12 && sO <= g.least * sB + 1e-12) return "THE RADII";
+    return "BOTH PARTS";
+}

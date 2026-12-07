@@ -5260,6 +5260,7 @@ Keith, 2026-12-07: "ok, then go ahead with 2c after 2d." Part 124 read NARROWS, 
   - **(I), on (B):** **"THE DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
   - **(II), on (O):** **"THE OFFSETS' DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
   - **(III), on (R):** **"THE RADII'S DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+- **Said plainly, written before any run:** 3.99 and 1.99 are Part 105's halves of the rounded 7.97. Unrounded, G is 7.969, so G / 2 is 3.985 (it prints 3.98) and G / 4 1.992; a smoke test of the read on fabricated files printed them. The lines are computed from the files.
 - **(IV) WHICH PART**, with s_V = (down_V + up_V) / 2, a variant's mean move toward the other side:
   - if (I) reads THEY DO NOT: **"NO PART: THE DEVIATIONS DO NOT CARRY IT"**;
   - else **"THE OFFSETS"** iff s_O >= 3/4 s_B AND s_R <= 1/4 s_B;
