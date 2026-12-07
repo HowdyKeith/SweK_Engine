@@ -1,0 +1,85 @@
+1. THE TOKENS
+  PASS  !! the scanner finds, in order: 12, 3.5 (not the 1 of a1, not the 5 of .5, not the 99 or the "no" or the true of the comment); the strings xy, z and the escaped one (text kept raw); the template's static parts a, b, c and the code inside its ${} (7, "w", 2); the unary ! (three, not the ! of != ), the operators && || === !==, the numbers 2, 3, 4 (not the 5 of 5x), the methods some and every (not somewhere, not a some with no paren), the bools true and false (not trueish)
+  PASS  !! comments: a block comment (with an apostrophe, a quote, a number and a bool in it) is skipped, a line comment at the end of the source with no newline after it is skipped, an unterminated block comment ends the scan; nothing in them is a token
+  PASS  !! templates: a nested template in an expression (`a${`b${1}c`}d`), a string with a brace in an expression (`x${"}"}y`), an object literal in an expression (`p${{x:1}.x}q`), an escaped backtick (`p\`q${2}`) and a lone $ and a lone { in the static text (`a$b{c${3}`) each scan to the right static parts and code
+  PASS  !! a token right after another with no space between is found: "a"&&1, `a`||2, 'z'!==3, x===2&&y!==3||z, !a
+  PASS  !! the start of a source and what a name is: a number at index 0 (12;), a bool at index 0 (true;), a method name at index 0 is not a method (some(1) has only the 1), $1 and x$2=3 (a $ is part of a name: only the 3), 5x is no number, .5 is no token, 3.5 and 1. are numbers (3.5; 1), a.b5 is no number
+  PASS  !! the edges of the scanner: a stray closing brace at the top level does not end the scan (1 } 2 has both numbers); an empty block comment (/**/ 7) and a block comment that is followed at once by a token (/* c */7) end where they should; a block comment may not close on its own opener (/*/ 5 */ 6 has only the 6) and ends after its last character (/* a *//* b */ 8 has the 8: the second comment is not read as a line comment); an escaped backtick right before a ${} keeps the expression; a string that never ends runs to the end of the source; a ${} that never ends ends with the source
+  PASS  every token's offsets cut its own text out of the source
+  PASS  lineCol: offset 0 is L1:1, the second line's second character is L2:2, a third-line token L3:1
+  PASS  !! what a token becomes: 10 -> 11, 0 -> 1, 16.0 -> 17.0, 2.5 -> 3.5; a string or template text of two characters or more has its last character raised (ab -> ac, n= -> n>), a one-character one has no mutant; === !== && || swap; true false swap; ! is removed; some every swap; an unknown kind has none
+  PASS  !! the token mutants of the fixture target are these eleven, in order (the comment's 7, "q" and true are not tokens; the one-character template part ! has none)
+  PASS  !! each token mutant is the target with exactly that token replaced and nothing else (the same prefix and suffix around the one changed span)
+  PASS  !! names keep up to 28 characters of a token and cut a longer one to 25 and `...`: a 28-character string is named whole, a 29-character one is cut
+  PASS  a long string is named with its first 25 characters and `...`
+
+2. THE HAND MUTANTS
+  PASS  !! a hand mutant replaces its `find` once and is named `hand <name>`
+  PASS  !! a `find` that occurs twice overlapping (aa in aaa), or twice with the first at index 0 (X in XaX), is an Error; one that occurs once AT index 0 applies (X in Xab -> Yab)
+  PASS  !! a `find` that occurs 0 times is an Error naming the mutant (its index and name), and one that occurs twice likewise
+
+3. THE VERDICTS
+  PASS  !! a run that ends `all checks pass` with exit 0 is ALIVE; with a FAIL line it is RED (the count and the first label in the detail), whatever else it says; at exit 1 without a FAIL line, or at exit 0 without the sentence, it is a CRASH (the first Error line of stderr, else `exit <code>`); a run that did not end in time is a HANG (and says how long)
+  PASS  !! the cuts: a hang without a time says `no end in 0 ms`; a FAIL label is cut at 112 characters after the 8 of `  FAIL  `; the first Error line of stderr is cut at 140 and, with no Error line, the start of stderr at 120
+  PASS  !! a crash's detail is the line that STARTS with an error name (`TypeError: bad`), not an earlier source line that merely mentions one (`const e = new Error(...)`); with no such line the first that mentions one; an error name in the middle of a line does not start it
+  PASS  !! parses: a module that parses is true (also one that would throw or never end if it were run: it is only checked) and a syntax error is false; the checked copy is removed
+
+4. THE FARM
+  PASS  !! the farm: its root is <iso>/w3/<the engine directory's own name> (here EngFix); brain is a symlink to the real brain; tools and tools/ship are REAL directories; every file in tools/ship (the target, its gate, the others) is a symlink to the real file
+  PASS  !! linkedTo: a symlink naming the file stands for it, one naming another file does not, and a byte-identical COPY stands for it only on win32 (never here on posix, so the farm rows stay as strict as before off Windows)
+  PASS  !! making a farm twice for the same worker replaces the first (no error, the same shape, no stale file left from the first: a stray file put in the old farm is gone)
+  PASS  !! runGate with a mutant: the verdict is RED for that mutant; the target in the farm is a symlink to the real target again afterwards; the real target is byte for byte what it was
+  PASS  !! runGate with no source (the control) runs the target as it is: ALIVE, and the gate reads the fixture's data file through the farm
+  PASS  !! an invalid mutant is `invalid` (it does not parse), the gate is not run for it, the target in the farm is still the symlink, and no checked copy is left
+  PASS  !! a module that is itself a symlink in the farm and imports the target sees the MUTANT (the gate that reaches the target only through other.mjs goes red for a mutant of add, and is green for the control): this is what --preserve-symlinks is for
+  PASS  !! a mutant that never ends is killed at the time allowed (not before it, not much after) and called a HANG; the target is put back after the kill (a symlink to the real target, or on win32 without symlink rights a byte-identical copy)   hang, no end in 1500 ms; 1645 ms (allowed 1400 to 2899); put back as a copy, standing for the real target
+
+4b. THE SNAPSHOT
+  PASS  !! the snapshot lists every file under the directory with its modification time and size (`<ms>:<bytes>`), a symlink by `-> <target>`, and skips node_modules and .git: here exactly a/b/f.txt (5 bytes), lnk and top.txt (1 byte)
+  PASS  !! no change is `[]`: two snapshots with nothing between them
+  PASS  !! the changes between two snapshots, in path order: a file whose size changed is `modified`, a new one `created`, a deleted one `removed`, a symlink pointed elsewhere `modified`
+
+4c. THE GUARD
+  FAIL  !! the guard refuses every write whose real path is inside the guarded root (the root given as a SYMLINK to it, the working directory inside it; 37 kinds, the root itself among them: sync, callback, promises, named imports, streams, write-opens by flag string and by number, renames and copies INTO the root, a rename OUT of it, symlinks, a file URL, a Buffer path, a write through a symlink outside that points in) and lets through the writes outside it, the reads inside it, and a sibling directory whose name starts with the root's, numeric read flags and a write to a file descriptor opened outside (17 kinds), and no function the guard has no business creating   openSync O_CREAT with O_RDONLY inside: ok
+  FAIL  !! and nothing inside the guarded root changed (exist.txt still `e`, sub/f.txt, nothing new: only exist.txt and sub), while the outside writes happened (renamed.txt, copied.txt, p.txt exist next to a.txt's directory)
+  PASS  !! the guard needs MUTATE_GUARD_ROOT: without it (unset, or empty) it stops the process with a message and does not run unguarded
+
+5. THE RUN
+  PASS  !! the control is ALIVE and the counts are exact: 15 mutants, 9 red, 2 crash, 1 hang, 2 ALIVE, 1 invalid
+  PASS  !! the verdict of each mutant: the two that no row of the fixture gate could see are ALIVE (the directive `use strict`, and the untested `flag`); the hand mutants come back hang, crash and invalid; every other token mutant is RED
+  PASS  !! the log has one line per mutant, `  <STATUS padded to 7> <name>` with the detail after three spaces where there is one (a red one says its FAIL count)
+  PASS  !! nothing of the real fixture is touched (the target is the text it was; the run reports `touched` as an empty list), and the farms are removed (the iso directory holds no w0 or w1)
+  PASS  !! a mutant that WRITES through the farm's symlinked brain directory is REFUSED by the write guard: the verdict is `crash` with `Error: EROFS: the sabotage harness refuses writeFileSync on ...`, `touched` is [], the file is not there, and the farms and the guard file are removed
+  PASS  !! with the guard OFF the same mutant writes into the real tree, and the run SAYS so: `touched` is [{ path: brain/stray.json, change: created }], the file is there (nothing is deleted for the reader), the mutant itself is ALIVE (the gate cannot see a stray file)
+  FAIL  !! a write the guard cannot see (a child process: `sh -c "echo x > ..."`) gets through the guard and is caught by the SNAPSHOT: `touched` is [{ path: brain/stray2.json, change: created }] and the mutant is ALIVE
+  PASS  !! a gate that writes into the real tree ON PURPOSE is refused at the control under the guard (`crash`, EROFS, nothing run, nothing written), and runs with the guard off (the control is alive and the snapshot reports the file it wrote: brain/legit.json created)
+  PASS  !! a gate that CRASHES before any mutation is refused too (the control is `crash`, not only `red`): nothing is run
+  PASS  !! the workers run in parallel: two mutants that never end, two jobs, 1500 ms allowed each, both HANG and the run takes well under two time-outs in a row (under 2900 ms; one worker would need 3000 and more). A loaded box can make this row fail: run it again   1934 ms
+  PASS  !! with no jobs and no time given the defaults are 4 jobs and 180000 ms (a run is not cut at once: the one mutant comes back RED, not HANG)
+  PASS  !! the default is 4 jobs and the control is named `control`: while a run with no `jobs` goes, the iso directory holds the guard file and exactly four farms (w0 to w3); the control's own name is `control`
+  PASS  !! a mutant that hangs is not only called a HANG: the process is KILLED (the pid it wrote is no longer running after the run returns)
+  PASS  !! the environment of a guarded gate process: the rest of the environment is kept (FOO_TEST), the user's NODE_OPTIONS is kept and the guard import appended (`--no-warnings --import=file:///...guard.mjs`), MUTATE_GUARD_ROOT is the real tree; with no guard the environment is passed as it is (the same NODE_OPTIONS, no MUTATE_GUARD_ROOT)
+  PASS  !! a gate that is red before any mutation (the control) is refused: the result is the red control alone, nothing is run, the farms are removed
+
+6. THE COMMAND
+  PASS  !! the usage exits: no argument and one argument exit 2 with the usage line; a gate or a target that does not exist exits 2 naming the missing file; --jobs 0 and a --timeout that is not a number exit 2 with their message
+  PASS  !! a run with a hand file: exit 0; the first line says the gate, the target, 15 mutants and 2 jobs; the control line says alive; the summary line says `15 mutants: 9 red, 2 crash, 1 hang, 2 ALIVE, 1 invalid`; the two survivors are listed as `  ALIVE: <name>`
+  PASS  !! --out writes the report: the gate, the target, the control, the counts and 15 results; the temp directory the command was given (TMPDIR) holds nothing afterwards (its farms were removed)
+  PASS  !! --only runs just the named mutants: two mutants, one ALIVE (the untested flag) and one RED
+  PASS  !! with --no-guard, when the real tree changed during the run the command prints the summary and then `[mutate] THE REAL TREE CHANGED DURING THE RUN (a mutant may have written through a symlinked directory): created brain/stray.json` and exits 4; the report written with --out lists it in `touched`; a clean run's report has `touched: []`
+  PASS  !! the same writing mutant run WITHOUT --no-guard (the default) is killed by the guard: exit 0, the summary says `1 mutants: 0 red, 1 crash, 0 hang, 0 ALIVE, 0 invalid`, no warning about the real tree, and no stray file
+  PASS  !! flags may come BEFORE the positionals and --no-guard may be the first argument: `--no-guard --jobs 1 --timeout 2500 --eng <dir> --only <file> <gate> <target>` runs (exit 0, `1 mutants: 0 red, 0 crash, 0 hang, 1 ALIVE, 0 invalid`), and with no --jobs given the first line says `4 jobs` (the default)
+  PASS  !! --no-guard directly before the gate and the target is a switch, not a flag that takes the gate as its value: `--no-guard target-selfcheck.mjs target.mjs --eng ...` runs
+  PASS  !! --timeout 0 is refused (exit 2, `--jobs and --timeout must be positive numbers`) and --timeout 1 is accepted (the run is made and the control is cut at once: exit 3, `control ...: hang no end in 1 ms`)
+  PASS  !! --iso names the directory the farms are built in (one that does not exist yet is made, here nested two levels down) and KEEPS it (it exists afterwards, empty: the farms and the guard file are removed from it); without --iso the temp directory is removed
+  PASS  !! with no --eng the engine directory is the one two levels above the command (here this gate's own, whatever tree it runs in): a gate that does not exist there (with a target that does: this library) is named with that path
+  PASS  !! a gate that CRASHES before any mutation exits 3 as a red one does (`control ...: crash Error: boom`, `the control is not green`)
+  PASS  !! a gate that is red AND wrote into the real tree (guard off) exits 3 and still says so: `[mutate] THE REAL TREE CHANGED DURING THE RUN: created brain/legit.json`
+  PASS  !! the warning lists at most 20 files, in path order, as `created <path>` joined by `, `, and says the rest: 25 files end `, and 5 more`, 21 files end `, and 1 more`, exactly 20 files have no tail; each run exits 4; the report written with --out is JSON with an indent of 1 (it is its own `JSON.stringify(parsed, null, 1)`) and lists them all
+  PASS  !! a red control exits 3 with `the control is not green` and the red verdict, and prints no summary
+
+7. THE SOURCE
+  PASS  !! the library has no clock and no Math.random; the command has no exports (the library is the gate's)
+  PASS  the headers name the files that go together (the library: the command and the gate; the command: the library and the gate), and both files are ASCII
+
+3 FAIL
