@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-mutateisolated-3cecbdd7-tporw0",
+ "kind": "gate",
+ "gate": "tools/ship/mutateIsolated-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-07T17:43:12Z",
+ "commit": "3cecbdd77f3f1d74f2465eeffb36198bf859512e",
+ "by": "cloud-session",
+ "note": "Keith's 2026-12-07 verify: this gate died on Windows (EPERM at mutsnap-*\\lnk); 4b/4c now use junctions there. Does it pass on win32?"
+}
