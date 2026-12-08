@@ -1128,7 +1128,7 @@ export function readWhichPart125(readB, sO, sR, sB, g = DEV125) {
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
 export const REC127 = Object.freeze({ fewer: 0.85, more: 1.15, points: 10, track: 0.4, none: 0.2, lo: 0.10, hi: 0.90, types: Object.freeze(["T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d"]) });
 /** A left/right ratio of medians in three words: "FEWER" iff r <= 0.85, "MORE" iff r >= 1.15, else "ALIKE". */
-export function ratioWord127(r, g = REC127) {
+function ratioWord127(r, g = REC127) {   // module-private (v4942: no gate named it, and nothing outside this file uses it)
     if (!(Number.isFinite(r) && r >= 0)) throw new Error("lplc2Population.ratioWord127: a ratio of 0 or more");
     return r <= g.fewer + 1e-12 ? "FEWER" : r >= g.more - 1e-12 ? "MORE" : "ALIKE";
 }
@@ -1137,7 +1137,7 @@ export const readInputs127 = (r, g = REC127) => ({ FEWER: "THE LEFT CELLS HAVE F
 /** (II): the T4 and T5 control. */
 export const readControl127 = (r, g = REC127) => ({ FEWER: "THE CONTROL HAS FEWER TOO", MORE: "THE CONTROL HAS MORE", ALIKE: "THE CONTROL IS ALIKE" })[ratioWord127(r, g)];
 /** Each label's share of a side's cells, in percentage points ({ label: points }); a missing label is "(none)". */
-export function shares127(labels) {
+function shares127(labels) {   // module-private (v4942: no gate named it, and nothing outside this file uses it)
     if (!Array.isArray(labels) || !labels.length) throw new Error("lplc2Population.shares127: no cells");
     const out = {};
     for (const l of labels) { const k = l === null || l === undefined || l === "" ? "(none)" : String(l); out[k] = (out[k] || 0) + 100 / labels.length; }

@@ -1,28 +1,12 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-02T17:01:47.043Z",
- "poolAt": "2026-12-02T17:01:47.043Z",
- "poolHorizon": "2026-11-19T17:14:00.540Z",
+ "at": "2026-12-08T03:24:04.712Z",
+ "poolAt": "2026-12-08T01:52:31.339Z",
+ "poolHorizon": "2026-11-24T02:32:32.018Z",
  "budgetMs": 3000,
- "lastRun": 19,
+ "lastRun": 1,
  "heldOutliers": {
-  "tools/ship/spaceDoctrineStudy-selfcheck.mjs": {
-   "ms": 62649,
-   "at": "2026-11-27T17:58:53.294Z",
-   "side": "slow",
-   "since": "2026-11-27T17:58:53.294Z",
-   "count": 1,
-   "median": 3321
-  },
-  "render/subAquariumCaptain-selfcheck.mjs": {
-   "ms": 6342,
-   "at": "2026-11-27T17:58:53.294Z",
-   "side": "slow",
-   "since": "2026-11-27T17:58:53.294Z",
-   "count": 1,
-   "median": 3107
-  },
   "tools/ship/tvOut-selfcheck.mjs": {
    "ms": 487,
    "at": "2026-11-27T17:58:53.294Z",
@@ -85,10 +69,10 @@
   },
   {
    "gate": "ai-bridge/fingerprintCache-selfcheck.mjs",
-   "ms": 12433,
+   "ms": 10395,
    "code": 0,
-   "priorMs": 12494,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 12433,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "ai-bridge/freshMachine-selfcheck.mjs",
@@ -131,6 +115,13 @@
    "code": 0,
    "priorMs": 175,
    "at": "2026-12-02T14:54:24.094Z"
+  },
+  {
+   "gate": "audio/seaAmbience-selfcheck.mjs",
+   "ms": 3672,
+   "code": 0,
+   "priorMs": 4025,
+   "at": "2026-12-08T03:08:46.596Z"
   },
   {
    "gate": "brain/advisorChip-selfcheck.mjs",
@@ -299,10 +290,10 @@
   },
   {
    "gate": "brain/flySteering-selfcheck.mjs",
-   "ms": 12074,
+   "ms": 7595,
    "code": 0,
-   "priorMs": 12245,
-   "at": "2026-11-24T02:29:23.853Z"
+   "priorMs": 12074,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "brain/flyTracking-selfcheck.mjs",
@@ -760,6 +751,13 @@
    "at": "2026-12-02T14:54:44.859Z"
   },
   {
+   "gate": "brain/shipHelmReact-selfcheck.mjs",
+   "ms": 8845,
+   "code": 0,
+   "priorMs": 11528,
+   "at": "2026-12-08T03:08:55.604Z"
+  },
+  {
    "gate": "brain/shipHelmTrainer-selfcheck.mjs",
    "ms": 27325,
    "code": 0,
@@ -813,10 +811,10 @@
   },
   {
    "gate": "brain/subCountermeasures-selfcheck.mjs",
-   "ms": 17208,
+   "ms": 9888,
    "code": 0,
-   "priorMs": 16483,
-   "at": "2026-11-19T17:14:00.540Z"
+   "priorMs": 17208,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "brain/subDeepTransit-selfcheck.mjs",
@@ -843,6 +841,13 @@
    "ms": 32658,
    "code": 0,
    "at": "2026-11-19T15:39:10.961Z"
+  },
+  {
+   "gate": "brain/subEnergyNav-selfcheck.mjs",
+   "ms": 6343,
+   "code": 0,
+   "priorMs": 7282,
+   "at": "2026-12-08T03:09:02.081Z"
   },
   {
    "gate": "brain/subFieldNav-selfcheck.mjs",
@@ -1058,10 +1063,10 @@
   },
   {
    "gate": "fluid/multigrid3d-selfcheck.mjs",
-   "ms": 15482,
+   "ms": 10690,
    "code": 0,
-   "priorMs": 13220,
-   "at": "2026-11-20T05:40:26.914Z"
+   "priorMs": 15482,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "fx/fracture/debrisPhysics-selfcheck.mjs",
@@ -1072,10 +1077,10 @@
   },
   {
    "gate": "fx/fsr/fsr3Hold-selfcheck.mjs",
-   "ms": 13785,
+   "ms": 14998,
    "code": 0,
-   "priorMs": 15271,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 13785,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "fx/fsr/fsr3Late-selfcheck.mjs",
@@ -1198,10 +1203,10 @@
   },
   {
    "gate": "fx/fsr/fsrFrameGenScene-selfcheck.mjs",
-   "ms": 13622,
+   "ms": 13844,
    "code": 0,
-   "priorMs": 14978,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 13622,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "fx/fsr/fsrFrameGenTranslucent-selfcheck.mjs",
@@ -1574,10 +1579,10 @@
   },
   {
    "gate": "physics/mesh/manifoldAudit-selfcheck.mjs",
-   "ms": 12836,
+   "ms": 7424,
    "code": 0,
-   "priorMs": 11557,
-   "at": "2026-11-20T05:40:26.914Z"
+   "priorMs": 12836,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "physics/mesh/manifoldCensus-selfcheck.mjs",
@@ -1657,10 +1662,10 @@
   },
   {
    "gate": "physics/mesh/uvLscm-selfcheck.mjs",
-   "ms": 2223,
+   "ms": 3004,
    "code": 0,
-   "priorMs": 4118,
-   "at": "2026-11-27T17:58:53.294Z"
+   "priorMs": 3074,
+   "at": "2026-12-08T03:09:05.234Z"
   },
   {
    "gate": "physics/mesh/uvUnwrap-selfcheck.mjs",
@@ -2194,6 +2199,13 @@
    "at": "2026-09-09T17:59:42.840Z"
   },
   {
+   "gate": "render/coinPusherSim-selfcheck.mjs",
+   "ms": 25784,
+   "code": 0,
+   "priorMs": 20017,
+   "at": "2026-12-08T03:09:31.168Z"
+  },
+  {
    "gate": "render/compassView-selfcheck.mjs",
    "ms": 9915,
    "code": 0,
@@ -2599,6 +2611,13 @@
    "at": "2026-11-20T17:46:01.253Z"
   },
   {
+   "gate": "render/subAquariumCaptain-selfcheck.mjs",
+   "ms": 5797,
+   "code": 0,
+   "priorMs": 5219,
+   "at": "2026-12-08T01:52:31.339Z"
+  },
+  {
    "gate": "render/subAquariumCircuit-selfcheck.mjs",
    "ms": 694,
    "code": 0,
@@ -2722,10 +2741,10 @@
   },
   {
    "gate": "render/temporalLockTsl-selfcheck.mjs",
-   "ms": 13606,
+   "ms": 10924,
    "code": 0,
-   "priorMs": 15329,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 13606,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "render/temporalRejectGPU-selfcheck.mjs",
@@ -2799,10 +2818,10 @@
   },
   {
    "gate": "simulation/carrySpawn-selfcheck.mjs",
-   "ms": 18654,
+   "ms": 12481,
    "code": 0,
-   "priorMs": 17759,
-   "at": "2026-11-20T05:40:26.914Z"
+   "priorMs": 18654,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "simulation/lbm/inflow-selfcheck.mjs",
@@ -3732,10 +3751,10 @@
   },
   {
    "gate": "tools/roundhouse/seedSpreadModule-selfcheck.mjs",
-   "ms": 16317,
+   "ms": 10945,
    "code": 0,
-   "priorMs": 12815,
-   "at": "2026-11-20T05:40:26.914Z"
+   "priorMs": 16317,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/roundhouse/sensitivity-selfcheck.mjs",
@@ -3942,10 +3961,10 @@
   },
   {
    "gate": "tools/ship/aiPresenceOrbWidget-selfcheck.mjs",
-   "ms": 12999,
+   "ms": 12800,
    "code": 0,
-   "priorMs": 13617,
-   "at": "2026-11-19T21:56:11.052Z"
+   "priorMs": 12999,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/aircraftPage-selfcheck.mjs",
@@ -3981,6 +4000,13 @@
    "code": 0,
    "priorMs": 4530,
    "at": "2026-11-24T16:18:32.725Z"
+  },
+  {
+   "gate": "tools/ship/atlantisPatch-selfcheck.mjs",
+   "ms": 121372,
+   "code": 0,
+   "priorMs": 20017,
+   "at": "2026-12-08T03:11:32.684Z"
   },
   {
    "gate": "tools/ship/atmosphereMulti-selfcheck.mjs",
@@ -4259,10 +4285,10 @@
   },
   {
    "gate": "tools/ship/cartPolePage-selfcheck.mjs",
-   "ms": 14194,
+   "ms": 13625,
    "code": 0,
-   "priorMs": 14676,
-   "at": "2026-11-19T21:56:11.052Z"
+   "priorMs": 14194,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/carve-selfcheck.mjs",
@@ -4458,10 +4484,10 @@
   },
   {
    "gate": "tools/ship/crashDamage-selfcheck.mjs",
-   "ms": 12267,
+   "ms": 11388,
    "code": 0,
-   "priorMs": 14562,
-   "at": "2026-11-19T21:56:11.052Z"
+   "priorMs": 12267,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/crossBackend-selfcheck.mjs",
@@ -4934,16 +4960,121 @@
    "at": "2026-12-02T15:06:45.629Z"
   },
   {
+   "gate": "tools/ship/flyEscapeFishSmall-selfcheck.mjs",
+   "ms": 6372,
+   "code": 0,
+   "priorMs": 6017,
+   "at": "2026-12-08T03:11:39.209Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeLongTold-selfcheck.mjs",
+   "ms": 6736,
+   "code": 0,
+   "priorMs": 5875,
+   "at": "2026-12-08T03:11:46.111Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeReceptiveFields-selfcheck.mjs",
+   "ms": 5022,
+   "code": 0,
+   "priorMs": 4325,
+   "at": "2026-12-08T03:11:51.293Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeRfInputs-selfcheck.mjs",
+   "ms": 11664,
+   "code": 0,
+   "priorMs": 9991,
+   "at": "2026-12-08T03:12:03.127Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeSides-selfcheck.mjs",
+   "ms": 2857,
+   "code": 0,
+   "priorMs": 3399,
+   "at": "2026-12-08T03:12:06.132Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeSmallLong-selfcheck.mjs",
+   "ms": 4394,
+   "code": 0,
+   "priorMs": 4186,
+   "at": "2026-12-08T03:12:10.663Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs",
+   "ms": 3342,
+   "code": 0,
+   "priorMs": 3188,
+   "at": "2026-12-08T03:12:14.169Z"
+  },
+  {
+   "gate": "tools/ship/flyGainCeiling-selfcheck.mjs",
+   "ms": 70099,
+   "code": 0,
+   "priorMs": 20026,
+   "at": "2026-12-08T03:13:24.416Z"
+  },
+  {
    "gate": "tools/ship/flyGainFreshPair-selfcheck.mjs",
    "ms": 37012,
    "code": 0,
    "at": "2026-12-02T15:07:42.868Z"
   },
   {
+   "gate": "tools/ship/flyGainHomedCost-selfcheck.mjs",
+   "ms": 70392,
+   "code": 0,
+   "priorMs": 20031,
+   "at": "2026-12-08T03:14:34.959Z"
+  },
+  {
    "gate": "tools/ship/flyGainManyLives-selfcheck.mjs",
    "ms": 48567,
    "code": 0,
    "at": "2026-12-02T15:08:51.648Z"
+  },
+  {
+   "gate": "tools/ship/flyGainSetOff-selfcheck.mjs",
+   "ms": 52368,
+   "code": 0,
+   "priorMs": 20026,
+   "at": "2026-12-08T03:15:27.483Z"
+  },
+  {
+   "gate": "tools/ship/flyGainSetOffMixed-selfcheck.mjs",
+   "ms": 29612,
+   "code": 0,
+   "priorMs": 20017,
+   "at": "2026-12-08T03:15:57.267Z"
+  },
+  {
+   "gate": "tools/ship/flyGainShortTally-selfcheck.mjs",
+   "ms": 10378,
+   "code": 0,
+   "priorMs": 9293,
+   "at": "2026-12-08T03:16:07.821Z"
+  },
+  {
+   "gate": "tools/ship/flyGainShortTallyMixed-selfcheck.mjs",
+   "ms": 17572,
+   "code": 0,
+   "priorMs": 16731,
+   "at": "2026-12-08T03:16:25.569Z"
+  },
+  {
+   "gate": "tools/ship/flyGainWayHome-selfcheck.mjs",
+   "ms": 249972,
+   "code": 0,
+   "priorMs": 20030,
+   "at": "2026-12-08T03:20:35.686Z"
+  },
+  {
+   "gate": "tools/ship/flyGainWayOut-selfcheck.mjs",
+   "ms": 15929,
+   "code": 0,
+   "priorMs": 15044,
+   "at": "2026-12-08T03:20:51.769Z"
   },
   {
    "gate": "tools/ship/flyGainWhichLives-selfcheck.mjs",
@@ -4995,6 +5126,13 @@
    "code": 0,
    "priorMs": 120055,
    "at": "2026-12-02T15:56:40.724Z"
+  },
+  {
+   "gate": "tools/ship/flyTallyGated-selfcheck.mjs",
+   "ms": 56614,
+   "code": 0,
+   "priorMs": 20031,
+   "at": "2026-12-08T03:21:48.597Z"
   },
   {
    "gate": "tools/ship/flyTallyShare-selfcheck.mjs",
@@ -5214,10 +5352,10 @@
   },
   {
    "gate": "tools/ship/fsrThreeWorld-selfcheck.mjs",
-   "ms": 12110,
+   "ms": 13273,
    "code": 0,
-   "priorMs": 14592,
-   "at": "2026-11-19T21:56:11.052Z"
+   "priorMs": 4800,
+   "at": "2026-12-08T02:10:41.370Z"
   },
   {
    "gate": "tools/ship/galaxyProfile-selfcheck.mjs",
@@ -5242,10 +5380,10 @@
   },
   {
    "gate": "tools/ship/gateReport-selfcheck.mjs",
-   "ms": 16896,
+   "ms": 16439,
    "code": 0,
-   "priorMs": 16600,
-   "at": "2026-11-20T05:40:26.914Z"
+   "priorMs": 16896,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/gateSelection-selfcheck.mjs",
@@ -5743,10 +5881,10 @@
   },
   {
    "gate": "tools/ship/kenneyKit-selfcheck.mjs",
-   "ms": 12072,
+   "ms": 7962,
    "code": 0,
-   "priorMs": 12614,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 12072,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/kernelReach-selfcheck.mjs",
@@ -6129,6 +6267,13 @@
    "at": "2026-11-24T16:20:47.084Z"
   },
   {
+   "gate": "tools/ship/mutateIsolated-selfcheck.mjs",
+   "ms": 15639,
+   "code": 0,
+   "priorMs": 15513,
+   "at": "2026-12-08T03:22:04.410Z"
+  },
+  {
    "gate": "tools/ship/navWiringLive-selfcheck.mjs",
    "ms": 2776,
    "code": 0,
@@ -6315,10 +6460,10 @@
   },
   {
    "gate": "tools/ship/pageShot-selfcheck.mjs",
-   "ms": 12848,
+   "ms": 12604,
    "code": 0,
-   "priorMs": 13924,
-   "at": "2026-11-19T21:56:11.052Z"
+   "priorMs": 9857,
+   "at": "2026-12-08T02:10:27.885Z"
   },
   {
    "gate": "tools/ship/paintFields-selfcheck.mjs",
@@ -6710,10 +6855,10 @@
   },
   {
    "gate": "tools/ship/raceCar-selfcheck.mjs",
-   "ms": 12356,
+   "ms": 9189,
    "code": 0,
-   "priorMs": 12985,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 12356,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/raceKnob-selfcheck.mjs",
@@ -7115,10 +7260,10 @@
   },
   {
    "gate": "tools/ship/slugProjective-selfcheck.mjs",
-   "ms": 12110,
+   "ms": 8591,
    "code": 0,
-   "priorMs": 12808,
-   "at": "2026-11-20T02:31:47.592Z"
+   "priorMs": 12110,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/slugReupload-selfcheck.mjs",
@@ -7234,9 +7379,10 @@
   },
   {
    "gate": "tools/ship/spaceDoctrineStudy-selfcheck.mjs",
-   "ms": 2604,
+   "ms": 62013,
    "code": 0,
-   "at": "2026-11-20T02:25:03.248Z"
+   "priorMs": 3531,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/spaceDuelPage-selfcheck.mjs",
@@ -7402,6 +7548,13 @@
    "code": 0,
    "priorMs": 2494,
    "at": "2026-12-02T15:28:06.674Z"
+  },
+  {
+   "gate": "tools/ship/subEnergyStudy-selfcheck.mjs",
+   "ms": 10773,
+   "code": 0,
+   "priorMs": 10783,
+   "at": "2026-12-08T03:22:15.334Z"
   },
   {
    "gate": "tools/ship/subFieldNavStudy-selfcheck.mjs",
@@ -7698,10 +7851,10 @@
   },
   {
    "gate": "tools/ship/takeCounterfactual-selfcheck.mjs",
-   "ms": 18249,
+   "ms": 11572,
    "code": 0,
-   "priorMs": 13972,
-   "at": "2026-11-19T17:14:00.540Z"
+   "priorMs": 18249,
+   "at": "2026-12-08T01:52:31.339Z"
   },
   {
    "gate": "tools/ship/takeDecisionCircuit-selfcheck.mjs",
@@ -7728,6 +7881,13 @@
    "ms": 46638,
    "code": 0,
    "at": "2026-11-19T15:37:14.598Z"
+  },
+  {
+   "gate": "tools/ship/takeEvadeContrast-selfcheck.mjs",
+   "ms": 61153,
+   "code": 0,
+   "priorMs": 20012,
+   "at": "2026-12-08T03:23:16.682Z"
   },
   {
    "gate": "tools/ship/takeEvadeDose-selfcheck.mjs",
@@ -7777,6 +7937,13 @@
    "ms": 33603,
    "code": 0,
    "at": "2026-11-19T15:37:14.598Z"
+  },
+  {
+   "gate": "tools/ship/takeEvadePingaway-selfcheck.mjs",
+   "ms": 44174,
+   "code": 0,
+   "priorMs": 20021,
+   "at": "2026-12-08T03:24:01.047Z"
   },
   {
    "gate": "tools/ship/takeEvadeReach-selfcheck.mjs",
@@ -8223,6 +8390,13 @@
    "ms": 1390,
    "code": 0,
    "at": "2026-12-02T15:35:32.713Z"
+  },
+  {
+   "gate": "tools/ship/takeSubShipFaintMate-selfcheck.mjs",
+   "ms": 3511,
+   "code": 0,
+   "priorMs": 3209,
+   "at": "2026-12-08T03:24:04.712Z"
   },
   {
    "gate": "tools/ship/takeSubShipHider-selfcheck.mjs",

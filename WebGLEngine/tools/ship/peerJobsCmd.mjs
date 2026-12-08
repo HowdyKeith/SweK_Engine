@@ -46,6 +46,15 @@ const engine = () => {
 const gpuHere = () => { if (has("--no-gpu")) return false; if (has("--gpu") || process.env.SWEK_PEER_GPU === "1") return true; const r = spawnSync("nvidia-smi", ["-L"], { encoding: "utf8" }); return r.status === 0 && /GPU \d/.test(r.stdout || ""); };
 // 2026-12-05: the GPU probe (tools/ship/gpuProbe.mjs) in its own process, with a time limit, so a driver crash is a failed probe and not a dead peer. --no-gpu skips it (a failed probe).
 const PROBE_MS = 120000;
+// v4942 -- tools/ship/runnerBudget-selfcheck found this runner SILENT at the v4942 verdict (a time limit picked, the table neither read
+// nor refused in words). It refuses, and this is why. Not exported: this file is the command and has no exports on purpose.
+const budgetIsOwn =
+    "peerJobsCmd runs a JOB on a peer, not a gate on this host, so gateBudget's table -- per-gate times measured on the box that " +
+    "owns the record -- has nothing to say to it: a gate job's limit is the request's own timeoutS or P.GATE_TIMEOUT_S (600 s), a " +
+    "verify's covers the whole ship's check (P.VERIFY_TIMEOUT_S, or P.VERIFY_AFTER_TIMEOUT_S with afterVerdict), all through " +
+    "P.limitOf, and each is a SIGKILL ceiling on the process group whose stop is reported as `timeout`, never as red. PROBE_MS " +
+    "(120 s) bounds the GPU probe, which is not a gate.";
+void budgetIsOwn;
 function probeGpu() {
     const at = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
     if (has("--no-gpu")) return { ok: false, key: null, software: false, reason: "--no-gpu", at: at() };

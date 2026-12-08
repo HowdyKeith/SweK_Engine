@@ -69,6 +69,10 @@
 //   checkout 1 | Y40 the log beside not removed 3. EQUIVALENT: Y8 (gitWords splitting on "\n" alone): every line is trimmed after the split, which takes the "\r" of a "\r\n" away either way. Before the
 //   pass the publish row's job was made red on its first run, so its note must be said (Y36 would otherwise have had no note to drop). Held by source rows, not run here: the room's measurement on a real
 //   disk, a checkout that fails with its commit present, and the queue's words on a real CRLF warning.
+// SEVENTH PASS (v4942, section 14: peerJobsCmd's budgetIsOwn, by hand in the real tree, each restored and sha-checked): R1 the declaration renamed to budgetIsOwnX
+//   1 red | R2 PROBE_MS dropped from the reason 1 | R3 PROBE_MS set to 60000 with the reason left at 120 s 1. Before the row, on the declaration alone: D1 removed ->
+//   runnerBudget 1 red and runnerReach 1; D2 renamed to budgetIsOwnX -> BOTH GREEN (runnerBudget asks a substring; runnerReach's exact-name row lists five
+//   other runners), which is why section 14 asks the exact name itself.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -714,6 +718,17 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         /function unlinkBorrowed\(work\) \{ for \(const rel of P\.LINKED_DIRS\) \{ const to = path\.join\(work, "WebGLEngine", \.\.\.rel\.split\("\/"\)\); try \{ if \(fs\.lstatSync\(to\)\.isSymbolicLink\(\)\) fs\.unlinkSync\(to\); \} catch \(e\) \{\} \} \}/.test(cc) &&
         /if \(fs\.existsSync\(work\)\) \{ unlinkBorrowed\(work\); io\.git\(\["worktree", "remove", "--force", work\], \{ cwd: eng \}\); fs\.rmSync\(work,/.test(cc) && /if \(r\.work\) \{ unlinkBorrowed\(r\.work\); io\.git\(\["worktree", "remove", "--force", r\.work\], \{ cwd: r\.eng \}\); fs\.rmSync\(r\.work,/.test(cc) &&
         (cc.match(/io\.git\(\["worktree", "remove"/g) || []).length === 2 && (cc.match(/unlinkBorrowed\(/g) || []).length === 3);
+}
+sec("14. v4942: THE LIMITS THE COMMAND PICKS ARE DECLARED, BY NAME (runnerBudget-selfcheck found it SILENT at the v4942 verdict)");
+{
+    // runnerBudget asks `/budgetIsOwn/` of every runner, a SUBSTRING: renaming the declaration to budgetIsOwnX left it green there
+    // and in runnerReach (whose exact-name row covers five named runners, not this one) -- measured, sabotage D2 below. So the
+    // exact name is asked here, and the reason is read out of the DECLARATION, not out of the file, for each limit the code picks.
+    const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n"), m = cc.match(/\bconst budgetIsOwn\s*=\s*([\s\S]*?);\n/), why = m ? m[1] : "";
+    ok("!! peerJobsCmd declares its own limit under the exact name budgetIsOwn, and the reason names each limit it picks: P.limitOf (GATE_TIMEOUT_S, VERIFY_TIMEOUT_S, VERIFY_AFTER_TIMEOUT_S, a request's timeoutS), a SIGKILL ceiling reported as `timeout`, and PROBE_MS",
+        !!m && /P\.limitOf/.test(why) && /GATE_TIMEOUT_S/.test(why) && /VERIFY_TIMEOUT_S/.test(why) && /VERIFY_AFTER_TIMEOUT_S/.test(why) && /timeoutS/.test(why) &&
+        /SIGKILL/.test(why) && /`timeout`/.test(why) && /PROBE_MS/.test(why) && /const PROBE_MS = 120000;/.test(cc) && /limitS = P\.limitOf\(job\)/.test(cc),
+        m ? why.replace(/\s+/g, " ").slice(0, 120) : "no `const budgetIsOwn =` in tools/ship/peerJobsCmd.mjs");
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

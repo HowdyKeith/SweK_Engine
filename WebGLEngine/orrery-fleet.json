@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "c1f296e81951abb32a617e2a18112e820611814d",
+ "head": "1db6f93e0b708317634b4685c8b4d6487d9f81b7",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,8 +25,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1503704,
-    "sha": "bf268abc679b2f26911dcbf2198abf331517b8c1"
+    "bytes": 1505537,
+    "sha": "a184935e0e6ac9846e935b6b19990aae8221a0a3"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -501,8 +501,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1503704,
-    "sha": "bf268abc679b2f26911dcbf2198abf331517b8c1"
+    "bytes": 1505537,
+    "sha": "a184935e0e6ac9846e935b6b19990aae8221a0a3"
    },
    {
     "path": "clients.html",
@@ -511,8 +511,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 928338,
-    "sha": "287ab8ff9f4e362a7519f596b699bc38225522c7"
+    "bytes": 928373,
+    "sha": "380d744a93aa90012702c4e9436e2d60a8dd4e92"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -868,6 +868,16 @@
     "sha": "0259bed2425176963a947f9ef88830c96cf41a40"
    },
    {
+    "path": "brain/crabCV5556Agg.mjs",
+    "bytes": 10157,
+    "sha": "904b3bc75e5420f651d560dc4946b6451ec21337"
+   },
+   {
+    "path": "brain/crabCV5758Agg.mjs",
+    "bytes": 10170,
+    "sha": "a22aa8097115bbfe9d627e3bf1af699f9d70281e"
+   },
+   {
     "path": "brain/crabExp44Agg.mjs",
     "bytes": 6634,
     "sha": "5854b186fbb044660d19c52fac18165148a197d2"
@@ -1033,8 +1043,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1503704,
-    "sha": "bf268abc679b2f26911dcbf2198abf331517b8c1"
+    "bytes": 1505537,
+    "sha": "a184935e0e6ac9846e935b6b19990aae8221a0a3"
    },
    {
     "path": "aquarelle.html",
@@ -1253,7 +1263,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3839162,
+    "bytes": 3844843,
     "sha": "db8c15791ec4540a28ad789b43a080be33fd1012"
    },
    {
@@ -1383,8 +1393,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 928338,
-    "sha": "287ab8ff9f4e362a7519f596b699bc38225522c7"
+    "bytes": 928373,
+    "sha": "380d744a93aa90012702c4e9436e2d60a8dd4e92"
    },
    {
     "path": "shipavatar.html",
@@ -1538,7 +1548,7 @@
    },
    {
     "path": "tools/ship/webgpuHarness.mjs",
-    "bytes": 96829,
+    "bytes": 98321,
     "sha": "fae8c5f1975b868640578b43832b7002ed2f31b6"
    },
    {
@@ -1960,7 +1970,7 @@
    },
    {
     "path": "tools/ship/webgpuHarness.mjs",
-    "bytes": 96829,
+    "bytes": 98321,
     "sha": "fae8c5f1975b868640578b43832b7002ed2f31b6"
    },
    {

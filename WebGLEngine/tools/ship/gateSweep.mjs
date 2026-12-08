@@ -17076,7 +17076,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the 40 gate files the publish merge of 2026-12-06 brought (this line's fly escape and gain rounds, the stations, bomber and nav rounds and the garden items; code-review's fly Parts 110 to 116; wizardly's series B follow-ups 21 to 24; exported-functions' evade rounds and mutation harness; inspiring-mayer's von Reyn port; ccr-6c3eeb7c's denoiser rounds 92 and 93), each run alone once on this box, all green",
     }),
     since648: Object.freeze({
-        at: "the PDF Extract page (unshipped)", swept: 1, green: 1, red: 0,
+        at: "v4942", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "ai-bridge/pdfExtractBridge-selfcheck.mjs",
         ]),
