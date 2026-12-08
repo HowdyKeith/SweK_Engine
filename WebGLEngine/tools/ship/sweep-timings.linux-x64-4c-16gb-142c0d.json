@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-04T15:21:49.697Z",
+ "captured": "2026-12-08T16:25:50.216Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -203,7 +203,14 @@
   "tools/ship/takeSubShipMateStation-selfcheck.mjs": 1693,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 2110,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 1897,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1893
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1893,
+  "tools/ship/headToHead89-selfcheck.mjs": 1741,
+  "tools/ship/headToHead90-selfcheck.mjs": 1549,
+  "tools/ship/headToHead91-selfcheck.mjs": 1594,
+  "tools/ship/headToHead92-selfcheck.mjs": 1703,
+  "tools/ship/headToHead93-selfcheck.mjs": 496,
+  "tools/ship/headToHead94-selfcheck.mjs": 768,
+  "tools/ship/headToHead95-selfcheck.mjs": 714
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -406,7 +413,14 @@
   "tools/ship/takeSubShipMateStation-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-04T15:21:49.697Z"
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "tools/ship/headToHead89-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
+  "tools/ship/headToHead90-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
+  "tools/ship/headToHead91-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
+  "tools/ship/headToHead92-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
+  "tools/ship/headToHead93-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
+  "tools/ship/headToHead94-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
+  "tools/ship/headToHead95-selfcheck.mjs": "2026-12-08T16:25:50.216Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -609,7 +623,14 @@
   "tools/ship/takeSubShipMateStation-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "alone",
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone"
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone",
+  "tools/ship/headToHead89-selfcheck.mjs": "alone",
+  "tools/ship/headToHead90-selfcheck.mjs": "alone",
+  "tools/ship/headToHead91-selfcheck.mjs": "alone",
+  "tools/ship/headToHead92-selfcheck.mjs": "alone",
+  "tools/ship/headToHead93-selfcheck.mjs": "alone",
+  "tools/ship/headToHead94-selfcheck.mjs": "alone",
+  "tools/ship/headToHead95-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -812,7 +833,14 @@
   "tools/ship/takeSubShipMateStation-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 0,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0,
+  "tools/ship/headToHead89-selfcheck.mjs": 0,
+  "tools/ship/headToHead90-selfcheck.mjs": 0,
+  "tools/ship/headToHead91-selfcheck.mjs": 0,
+  "tools/ship/headToHead92-selfcheck.mjs": 0,
+  "tools/ship/headToHead93-selfcheck.mjs": 0,
+  "tools/ship/headToHead94-selfcheck.mjs": 0,
+  "tools/ship/headToHead95-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -1597,6 +1625,41 @@
    2110,
    1936,
    1893
+  ],
+  "tools/ship/headToHead89-selfcheck.mjs": [
+   1593,
+   1537,
+   1741
+  ],
+  "tools/ship/headToHead90-selfcheck.mjs": [
+   1449,
+   1453,
+   1549
+  ],
+  "tools/ship/headToHead91-selfcheck.mjs": [
+   1467,
+   1527,
+   1594
+  ],
+  "tools/ship/headToHead92-selfcheck.mjs": [
+   1429,
+   1384,
+   1703
+  ],
+  "tools/ship/headToHead93-selfcheck.mjs": [
+   524,
+   392,
+   496
+  ],
+  "tools/ship/headToHead94-selfcheck.mjs": [
+   555,
+   661,
+   768
+  ],
+  "tools/ship/headToHead95-selfcheck.mjs": [
+   666,
+   771,
+   714
   ]
  }
 }
