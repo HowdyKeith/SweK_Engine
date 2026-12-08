@@ -1578,7 +1578,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 12017202,
+   "bytes": 12270981,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1685,6 +1685,10 @@
      "bytes": 18447
     },
     {
+     "path": "lplc2-reconstruction.json",
+     "bytes": 252535
+    },
+    {
      "path": "mushroom-body-circuit.json",
      "bytes": 1769086
     },
@@ -1694,7 +1698,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 31444
+     "bytes": 32688
     },
     {
      "path": "ring-compass-circuit.json",

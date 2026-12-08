@@ -858,3 +858,18 @@ export const COMMIT_BELT_DRIFT_V4939 = Object.freeze({
             why: "noniv/abyssal-garden (MIT, LICENSE beside it), the sub aquarium's underwater backdrop; tools/ship/gardenPatch.mjs patches it" }),
     }),
 });
+
+/**
+ * 2026-12-08 -- ONE BODY GAINED ONE COMMIT: male-cns, 5261ec85 (Part 127 of brain/FLY_RETINOTOPY_RF_WIP.md: lplc2-reconstruction.json, the two sides' LPLC2 input counts and
+ * proofreading and a T4/T5 control, and its PROVENANCE entry), in front of what it had. Read off git on a FULL clone. A new record rather than v4939's taken again in place, for that
+ * record's own reason: its own row pins it to what was measured at v4939, and it should keep doing so. Everything else is v4939's object.
+ */
+export const COMMIT_BELT_DRIFT_20261208 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_V4939,
+    at: "2026-12-08",
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_V4939.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["5261ec85", ...COMMIT_BELT_DRIFT_V4939.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_V4939.arrivedSince4475["male-cns"].why + "; 2026-12-08 then added lplc2-reconstruction.json and its PROVENANCE entry (Part 127's data: the two sides' LPLC2 input counts and proofreading, and a T4/T5 control; 5261ec85)" }),
+    }),
+});

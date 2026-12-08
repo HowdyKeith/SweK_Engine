@@ -898,7 +898,8 @@ export const PROBE_AT_V4536 = Object.freeze({
     // v4933 -- 194 / 99 / 534 -> 194 / 100 / 535 and excluding 190 / 95 / 499 -> 190 / 96 / 500: NO new record; COMMIT_BELT_DRIFT_V4932 in world/orreryFleet.mjs was taken again IN PLACE (smaa arrived, male-cns carries the fly pathways line) and now names `bodiesNow: 29` itself instead of inheriting it by spread, so the census counts one field it did not before.
     // v4936 -- 194 / 100 / 535 -> 195 / 101 / 536 and excluding 190 / 96 / 500 -> 191 / 97 / 501: one more frozen record, COMMIT_BELT_DRIFT_V4936 in world/orreryFleet.mjs (male-cns, smaa and santon2025, read off git on a full clone), built by spreading v4932's, with one own field, bodiesNow; read off the gate.
     // v4939 -- 195 / 101 / 536 -> 196 / 102 / 537 and excluding 191 / 97 / 501 -> 192 / 98 / 502: one more frozen record, COMMIT_BELT_DRIFT_V4939 in world/orreryFleet.mjs (male-cns's 7d6f2c85, atlantis and abyssal-garden, read off git on a full clone), built by spreading 2026-12-01's, with one own field, bodiesNow; read off the gate.
-    currentIncludingModule: Object.freeze({ records: 196, withFields: 102, fields: 537 }),
+    // 2026-12-08 -- 196 / 102 / 537 -> 197 / 102 / 537 and excluding 192 / 98 / 502 -> 193 / 98 / 502: one more frozen record, COMMIT_BELT_DRIFT_20261208 in world/orreryFleet.mjs (male-cns's 5261ec85, Part 127's data, read off git on a full clone), built by spreading v4939's, no field of its own the census counts; read off the gate.
+    currentIncludingModule: Object.freeze({ records: 197, withFields: 102, fields: 537 }),
     // *** RE-TAKEN AT v4547, AND THIS ROUND IS NOT THE ROUND THAT MOVED IT. *** 90/37/146 -> 91/38/147, one
     // record: BUDGET_DRIFT_V4536, added by commit 4817a29b -- the SWEEP BUDGET round, ten rounds back -- which
     // did not re-take this reading. Nine committed rounds then shipped ALL GREEN over a stale census.
@@ -1125,7 +1126,8 @@ export const PROBE_AT_V4536 = Object.freeze({
     // v4932 -- 189 -> 190 with COMMIT_BELT_DRIFT_V4932 (world/orreryFleet.mjs), read off the gate.
     // v4933 -- 190 / 95 / 499 -> 190 / 96 / 500: see currentIncludingModule above (the one new own field, bodiesNow, of COMMIT_BELT_DRIFT_V4932).
     // v4936 -- 190 / 96 / 500 -> 191 / 97 / 501 with COMMIT_BELT_DRIFT_V4936 (world/orreryFleet.mjs), read off the gate.
-    excluding: Object.freeze({ records: 192, withFields: 98, fields: 502 }),   // v4939: COMMIT_BELT_DRIFT_V4939, see currentIncludingModule
+    // v4939 -- 191 / 97 / 501 -> 192 / 98 / 502 with COMMIT_BELT_DRIFT_V4939 (world/orreryFleet.mjs), see currentIncludingModule.
+    excluding: Object.freeze({ records: 193, withFields: 98, fields: 502 }),   // 2026-12-08: COMMIT_BELT_DRIFT_20261208, see currentIncludingModule
     // *** FOUR CLASSES, AND THEY MUST ADD UP. ***
     noticed: 83,
     unnoticed: 61,

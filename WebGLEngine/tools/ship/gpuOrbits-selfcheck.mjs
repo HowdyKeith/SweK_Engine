@@ -164,13 +164,25 @@ else {
     if (r2.ok) {
         const W2 = r2.result.records;
         const worst = { body: 0, satellite: 0, flyby: 0 }, worstName = { body: "", satellite: "", flyby: "" };
+        let satOf = { of: 0, abs: 0, bound: 0, aP: 0, aS: 0, rel: 0, name: "" };
         full.layout.forEach((L, i) => { const scale = Math.max(0.05, Math.hypot(cpu2[i * 4], cpu2[i * 4 + 1], cpu2[i * 4 + 2]));
             const d = Math.hypot(W2[i * 4] - cpu2[i * 4], W2[i * 4 + 1] - cpu2[i * 4 + 1], W2[i * 4 + 2] - cpu2[i * 4 + 2]) / scale;
-            const k = L.kind === O.KIND.body ? "body" : L.kind === O.KIND.satellite ? "satellite" : "flyby"; if (d > worst[k]) { worst[k] = d; worstName[k] = L.name; } });
+            const k = L.kind === O.KIND.body ? "body" : L.kind === O.KIND.satellite ? "satellite" : "flyby"; if (d > worst[k]) { worst[k] = d; worstName[k] = L.name; }
+            if (k === "satellite") { const aP = full.layout[L.parent].body.a, aS = L.sat.a, abs = d * scale, of = abs / (2e-4 * (aP + aS)); if (of > satOf.of) satOf = { of, abs, bound: 2e-4 * (aP + aS), aP, aS, rel: d, name: L.name }; } });
         // A satellite's error is the parent's (2e-4 of the parent's axis, the bound above) PLUS its own circle's (2e-4 of its own,
         // smaller, axis), both from SwiftShader's low-accuracy sin/cos, so the bound is the SUM: 2e-4 x (1 + a_sat / a_parent),
         // at most 3e-4 here. Measured 2.04e-4 at v4476 -- over the single-term bound, as two terms must be allowed to be.
-        ok("*** every satellite is within 3e-4 (two trig terms: the parent's 2e-4 and its own) of the twin -- the parent recomputed in the kernel, the circle about it ***", worst.satellite < 3e-4, `worst ${worst.satellite.toExponential(2)} on ${worstName.satellite}`);
+        // 2026-12-08 -- THE ROW NOW READS ITS OWN DERIVATION, RECORD BY RECORD. The two terms are 2e-4 of the parent's axis and 2e-4 of the satellite's own,
+        // so a satellite's error is bounded ABSOLUTELY by 2e-4 x (a_parent + a_sat). The row divided by the satellite's distance from the origin, which is
+        // a_parent only when the satellite sits near its parent's radius; "at most 3e-4 here" held while every circle was under half its parent's axis.
+        // When male-cns grew by a file (Part 127's lplc2-reconstruction.json) and orrery.json was re-baked, a male-cns satellite (axis 1.93 about a
+        // parent at 3) stood 1.21 from the origin: 4.41e-4 of that distance, over the fixed line, but 5.36e-4 absolute against its 9.86e-4 bound
+        // (0.54 of it). Every satellite was within 0.84 of its own bound. The kernel did not change; the line was the approximation.
+        // SABOTAGED 2026-12-08, each on a backup copy and restored sha256-identical, the gate printing its pass/fail line: S1 the kernel's satellite phase
+        // 1e-3 rad late -> 2 red by name (this row, and "minus its parent IS satelliteAt" at 2.02e-3); S2 the kernel's satellite circle 0.1 % long -> 2 red
+        // (the same two, 2.11e-3); S3 this row's per-satellite tracking switched off -> 1 red (this row: no satellite measured is not a pass).
+        ok("*** every satellite is within its two trig terms of the twin, 2e-4 x (a_parent + a_sat) in absolute terms (the parent's 2e-4 of its axis and its own 2e-4 of its circle's) -- the parent recomputed in the kernel, the circle about it ***",
+           satOf.of > 0 && satOf.of < 1, `worst ${satOf.of.toFixed(2)} of its bound on ${satOf.name} (${satOf.abs.toExponential(2)} against ${satOf.bound.toExponential(2)}: axes ${satOf.aP.toFixed(2)} and ${satOf.aS.toFixed(2)}); relative to the distance from the origin, worst ${worst.satellite.toExponential(2)} on ${worstName.satellite}`);
         ok("*** every flyby is within 2e-4 of its distance of flybyAt -- Barker in f32, the stable cube root ***", worst.flyby < 2e-4, `worst ${worst.flyby.toExponential(2)} on ${worstName.flyby}`);
         ok("  and the bodies still are", worst.body < 2e-4, `worst ${worst.body.toExponential(2)} on ${worstName.body}`);
         // a satellite minus its parent is satelliteAt, on the GPU as on the CPU
