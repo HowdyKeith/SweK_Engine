@@ -4111,3 +4111,5 @@ A: every median below 0.05, 50 percent. B: at least 6 OF 9 55. C: YES 60. D: YES
 
 ### 7. What this does NOT say
 NeDO was trained on its own scenes, resolutions and GPU float32; these sheets are smaller, the port is float64, and there is no self-contact, which DAT exists to handle -- so this is NeDO's optimiser without its collision half. CPU milliseconds say nothing about NeDO's CUDA speed. One checkpoint; the other (2026-12-05) is not run.
+
+**H97 AMENDED, before anything was built (2026-12-08):** section 2 says DAT keeps "every vertex within 0.02 m of its snapshot". That is wrong, read off NeDO's `query_radius` rather than DAT's `radius` property, which is gamma x query_radius x 0.5 = **0.0085 m**; 0.02 is the query radius. The port keeps every vertex within 0.0085 m of its snapshot and refreshes the snapshot at 0.0085 x (1 - 1e-6), as NeDO does. Nothing else changes.
