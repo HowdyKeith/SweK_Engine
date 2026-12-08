@@ -17084,6 +17084,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the one gate the PDF Extract page brought (pdf-extract.html, ai-bridge/pdfExtractBridge.js, pdf_tools.py extract-batch): green alone in 1.3 s on the sandbox, and red by name under three sabotages -- a failed PDF moved, the PDF Extracted folder scanned as a source, and the routes' trusted-request check removed.",
     }),
+    since649: Object.freeze({
+        at: "unnumbered line", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "ui/dockNotify-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the one gate the dock's notification cards brought (2026-12-08, Keith: \"a popup window notification that there was a request waiting for approval ... with approve and reject buttons on the popup\"): ui/dockNotify.js, ui/peerRequestNotify.js and their hooks in both docks, pure rows, the hooks' source and a live half in Chromium against a stub bridge; green alone in 13 s on the sandbox, and red by name under the sabotages its header logs.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

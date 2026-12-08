@@ -84,11 +84,17 @@
 //   the real tree, one mutant at a time, each restored and sha-checked, every run printed its pass/fail line): X1 the fix reverted (split on \n), a plain run: the new CRLF row 1 red (the old
 //   row stays green on Linux, which is why it never caught this) | X2 the fix reverted, autocrlf on: 2 red, Greener's row and the new one | X3 the FAIL rows trimmed of \r but the log's last
 //   lines not: 1 red.
+// ELEVENTH PASS (2026-12-08, the dock's card: specDigest, approvalLines, pendingOf, `pending --json --no-sync` and `approve --digest`; one mutant at a time in the real tree, each restored and
+//   sha-checked, every count from a run that printed its pass/fail line, against this gate as it stands): C1 the digest over JSON.stringify, not the canonical form 1 red | C2 an upper-case digest
+//   accepted 2 | C3 the note dropped from approvalLines 3 | C4 a request with a result still listed 1 | C5 a cancelled request approvable 1 | C6 `pending --no-sync` fetches anyway 1 | C7 the digest
+//   never compared 2 | C8 a refused digest exits 0 2 | C9 the spec carried in the JSON 1 | C10 the commit's lines left out 1 | C11 --digest without --yes accepted 1.
+//   FIRST RUN: C7 went red, then the gate THREW (the wrongly signed request was gone, and the next step read its file): that step now changes nothing when the request is gone, and C7 re-ran 2 red.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 let fails = 0, finished = false;
 const died = (e) => { console.log("  FAIL  !! THE GATE THREW before it finished: " + String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)); process.exitCode = 1; };
 process.on("uncaughtException", died); process.on("unhandledRejection", died);
@@ -735,6 +741,32 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         ok("!! the runner's log is kept BESIDE the job's checkout, never in it (verify-a7a5c0b5-tpp2r3: rootLayout's NEW RED, \"UNJUSTIFIED IN ROOT: peerjob.log\"): a gate that fails on a peerjob.log in its root is green, its output is the result's peerjob.log, and the log beside is removed after",
             !!rd && rd.status === "ok" && /^  PASS  nothing of the runner in the checkout root$/m.test(logOf("gate-root")) && !fs.existsSync(path.join(tmpd, "swek-peerjob-gate-root.log")) && !fs.existsSync(path.join(tmpd, "swek-peerjob-gate-root")) &&
             /logf = work \+ "\.log", out = fs\.openSync\(logf, "w"\);/.test(cmdsrc), rd ? J(rd).slice(0, 200) : rw.out.slice(-300));
+        // 2026-12-08 -- THE DOCK'S CARD, end to end: `pending` and `approve --digest` (the bridge's routes are graded in peerJobsBridge-selfcheck, the card in ui/dockNotify-selfcheck)
+        S(["request", "--gate", "tools/ship/pass-selfcheck.mjs", "--id", "gate-dock", "--note", "for the card"]); const dreq = onRemote("requests/gate-dock.json") ? remoteJson("requests/gate-dock.json") : null;
+        const pj = (r) => { try { return JSON.parse(r.out.split("\n").filter((l) => l.startsWith("{")).pop()); } catch (e) { return null; } };
+        const pd1 = O(["pending", "--json"]), pl1 = pj(pd1), it1 = pl1 && pl1.requests.find((x) => x.id === "gate-dock");
+        ok("!! `pending --json` lists a waiting request as approve shows it, in one line of JSON: its id, kind and approvable, P.specDigest of the request exactly as pushed, approve's own lines then what this checkout knows of the commit (its subject, the branches that hold it, the gate there, the change since origin/main), and when the queue was last fetched; never the request itself",
+            pd1.code === 0 && !!dreq && !!it1 && it1.kind === "gate" && it1.approvable === true && it1.digest === P.specDigest(dreq) && J(it1.lines.slice(0, 5)) === J(P.approvalLines(dreq)) && it1.lines[4] === "note     for the card" &&
+            /^that is  [0-9a-f]{7,} by t, \d{4}-\d\d-\d\d: gates$/.test(it1.lines[5]) && /^on       origin\/main/.test(it1.lines[6]) && it1.lines[7] === "the gate is at that commit" && it1.lines[8] === "since it left origin/main: no change" && it1.lines.length === 9 &&
+            /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(pl1.asOf) && !("spec" in it1), pd1.out.slice(0, 300).replace(/\n/g, " | "));
+        S(["request", "--gate", "tools/ship/pass-selfcheck.mjs", "--id", "gate-dock2"]);
+        const qo = path.join(T, "q-own"), url0 = g(qo, "remote", "get-url", "origin").stdout.trim(); g(qo, "remote", "set-url", "origin", path.join(T, "nowhere.git"));
+        const pd2 = O(["pending", "--json", "--no-sync"]), pl2 = pj(pd2), pd3 = O(["pending", "--json"]); g(qo, "remote", "set-url", "origin", url0); const pd4 = O(["pending", "--json"]), pl4 = pj(pd4);
+        ok("!! `pending --no-sync` FETCHES NOTHING (the bridge asks it every 20 s): with the queue's remote gone it still answers, from the checkout as last fetched (gate-dock, NOT gate-dock2 pushed since), while a plain `pending` fails; with the remote back a plain `pending` lists both",
+            pd2.code === 0 && !!pl2 && pl2.requests.some((x) => x.id === "gate-dock") && !pl2.requests.some((x) => x.id === "gate-dock2") && pd3.code !== 0 && pd4.code === 0 && !!pl4 && pl4.requests.some((x) => x.id === "gate-dock2"), [pd2.code, pd3.code, pd4.code].join(","));
+        const dg = it1 ? it1.digest : "", a1 = O(["approve", "--yes", "--id", "gate-dock", "--digest", "0".repeat(64)]), a2 = O(["approve", "--id", "gate-dock", "--digest", dg]), a3 = O(["approve", "--yes", "--id", "gate-dock", "--digest", dg.toUpperCase()]), a4 = O(["approve", "--yes", "--digest", dg]);
+        ok("!! `approve --digest` signs NOTHING for a digest that is not the waiting request's (exit 1, said in words; the request stays, no job), and needs --yes, --id and 64 lower-case hex characters (exit 2 otherwise)",
+            a1.code === 1 && /NOT approved: this is not the request that was shown \(it changed since, or another was shown\): nothing signed/.test(a1.out) && onRemote("requests/gate-dock.json") && !onRemote("jobs/gate-dock.json") &&
+            [a2, a3].every((r) => r.code === 2 && /approve --digest needs --yes, --id <id> and 64 lower-case hex characters/.test(r.out)) && a4.code === 2 && /approve --yes needs --id <id> \(or --all\)/.test(a4.out),
+            [a1, a2, a3, a4].map((r) => r.code).join(",") + " " + a4.out.trim().slice(-80));
+        const qs = path.join(T, "q-sess"); g(qs, "fetch", "-q", "origin", "peer-jobs"); g(qs, "reset", "-q", "--hard", "origin/peer-jobs");
+        // the request is gone only if a wrong digest signed it above (that row is red then): this step then changes nothing, so the gate still reaches its pass/fail line
+        const rf = path.join(qs, "requests", "gate-dock.json"), had = fs.existsSync(rf), changed = { ...(had ? JSON.parse(fs.readFileSync(rf, "utf8")) : {}), note: "changed after it was shown" };
+        if (had) { fs.writeFileSync(rf, JSON.stringify(changed, null, 1) + "\n"); g(qs, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "change"); g(qs, "push", "-q", "origin", "HEAD:peer-jobs"); }
+        const a5 = O(["approve", "--yes", "--id", "gate-dock", "--digest", dg]), nd = P.specDigest(changed), a6 = O(["approve", "--yes", "--id", "gate-dock", "--digest", nd]), a7 = O(["approve", "--yes", "--id", "gate-dock", "--digest", nd]), pl5 = pj(O(["pending", "--json"])), jd = onRemote("jobs/gate-dock.json") ? remoteJson("jobs/gate-dock.json") : null;
+        ok("!! a request CHANGED after the card was drawn is refused under the old digest (exit 1, nothing signed); under the digest of what is there now it is APPROVED (exit 0: jobs/<id>.json signed, verifying, the changed note in it; the request gone); approved again it is exit 1 (nothing waiting) and `pending` no longer lists it",
+            a5.code === 1 && /NOT approved: this is not the request that was shown/.test(a5.out) && !!jd === true && a6.code === 0 && /APPROVED: jobs\/gate-dock\.json, signed/.test(a6.out) && P.verify(jd, KEY) && jd.note === "changed after it was shown" && !onRemote("requests/gate-dock.json") &&
+            a7.code === 1 && /no request gate-dock is waiting/.test(a7.out) && !!pl5 && !pl5.requests.some((x) => x.id === "gate-dock") && pl5.requests.some((x) => x.id === "gate-dock2"), [a5.code, a6.code, a7.code].join(","));
     } finally { try { for (const w of fs.readdirSync(path.join(T, "tmp"))) fs.rmSync(path.join(T, "tmp", w), { recursive: true, force: true }); } catch (e) {} try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {} }
     const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
     ok("!! the command (source, for what a Linux box cannot run): on Windows the gate's tree is killed with `taskkill /pid <pid> /T /F`; elsewhere the gate leads its own group (detached only for a gate) and the group is killed; a stop of the watcher kills a running gate's tree too; the watch finishes a FINAL outcome at once; each of P.LINKED_DIRS is linked as a JUNCTION on Windows (a directory symlink needs a right an ordinary account lacks), and a link that fails is said, not thrown",
@@ -756,6 +788,26 @@ sec("14. v4942: THE LIMITS THE COMMAND PICKS ARE DECLARED, BY NAME (runnerBudget
         !!m && /P\.limitOf/.test(why) && /GATE_TIMEOUT_S/.test(why) && /VERIFY_TIMEOUT_S/.test(why) && /VERIFY_AFTER_TIMEOUT_S/.test(why) && /timeoutS/.test(why) &&
         /SIGKILL/.test(why) && /`timeout`/.test(why) && /PROBE_MS/.test(why) && /const PROBE_MS = 120000;/.test(cc) && /limitS = P\.limitOf\(job\)/.test(cc),
         m ? why.replace(/\s+/g, " ").slice(0, 120) : "no `const budgetIsOwn =` in tools/ship/peerJobsCmd.mjs");
+}
+sec("15. 2026-12-08: THE DOCK'S CARD -- WHAT WAS SHOWN, AS ONE HASH (Keith: \"a popup window notification that there was a request waiting for approval\" -- \"with approve and reject buttons on the popup\")");
+{
+    const rq = { version: 1, id: "gate-card", kind: "gate", gate: "tools/ship/x-selfcheck.mjs", target: { gpu: "any" }, created: "2026-12-08T10:00:00Z", commit: "a".repeat(40), by: "session-1" };
+    const shuffled = JSON.parse(JSON.stringify({ by: rq.by, commit: rq.commit, created: rq.created, target: rq.target, gate: rq.gate, kind: rq.kind, id: rq.id, version: rq.version }));
+    ok("!! specDigest is SHA-256 of the canonical request: 64 lower-case hex, the same whatever order the file was written in, and different for any change of any field (a note added, the commit, a nested target field, a limit); DIGEST takes 64 lower-case hex and nothing else",
+        P.DIGEST.test(P.specDigest(rq)) && P.specDigest(rq) === P.specDigest(shuffled) && P.specDigest(rq) === crypto.createHash("sha256").update(P.canonical(rq)).digest("hex") &&
+        [{ ...rq, note: "x" }, { ...rq, commit: "b".repeat(40) }, { ...rq, target: { gpu: "required" } }, { ...rq, timeoutS: 60 }].every((x) => P.specDigest(x) !== P.specDigest(rq)) &&
+        !P.DIGEST.test("A".repeat(64)) && !P.DIGEST.test("a".repeat(63)) && !P.DIGEST.test("a".repeat(65)) && !P.DIGEST.test(" " + "a".repeat(64)) && !P.DIGEST.test("a".repeat(64) + "\n"));
+    ok("!! approvalLines are approve's words, one per line: what runs (a gate; a verify with its version, afterVerdict and the fresh clone) with its limit (named, or the default said so), the commit, who asked and when, the target, and the note only when there is one",
+        J(P.approvalLines(rq)) === J(["gate     tools/ship/x-selfcheck.mjs, killed after " + P.GATE_TIMEOUT_S + " s (the default)", "commit   " + "a".repeat(40), "asked by session-1 at 2026-12-08T10:00:00Z", 'target   {"gpu":"any"}']) &&
+        P.approvalLines({ ...rq, kind: "verify", gate: undefined, shipVersion: "v4943", afterVerdict: true, freshClone: true, timeoutS: 600, note: "n" })[0] === "verify   tools/ship/verify.mjs --version v4943, then tools/ship/afterVerdict.mjs in the same checkout if ALL GREEN, in a fresh full clone of origin, killed after 600 s" &&
+        P.approvalLines({ ...rq, note: "n" })[4] === "note     n" && P.approvalLines({ ...rq, kind: "verify", gate: undefined })[0] === "verify   tools/ship/verify.mjs, killed after " + P.VERIFY_TIMEOUT_S + " s (the default)");
+    const st = { requests: [{ file: "gate-card.json", spec: rq, errors: [] }, { file: "gate-old.json", spec: { ...rq, id: "gate-old" }, errors: [] }, { file: "gate-bad.json", spec: { ...rq, id: "gate-bad" }, errors: ["e1", "e2", "e3", "e4"] },
+                         { file: "junk.json", spec: null, errors: ["not JSON: x"] }, { file: "gate-gone.json", spec: { ...rq, id: "gate-gone" }, errors: [] }], done: { "gate-old": { status: "ok" } }, cancels: { "gate-gone": {} } };
+    const pl = P.pendingOf(st);
+    ok("!! pendingOf lists every request WITHOUT a result, in file order: a valid one approvable with its digest; one that fails the checks NOT approvable, with its first three reasons; a file that is not JSON with no id and no digest; a cancelled one not approvable and marked cancelled; each carries the request itself (the command drops it before printing); nothing read is nothing listed",
+        J(pl.map((x) => [x.id, x.file, x.approvable])) === J([["gate-card", "gate-card.json", true], ["gate-bad", "gate-bad.json", false], [null, "junk.json", false], ["gate-gone", "gate-gone.json", false]]) &&
+        pl[0].digest === P.specDigest(rq) && J(pl[1].errors) === J(["e1", "e2", "e3"]) && pl[2].digest === null && pl[3].cancelled === true && !("cancelled" in pl[0]) && pl[0].spec === rq && J(P.pendingOf({})) === "[]" && J(P.pendingOf(null)) === "[]",
+        J(pl.map((x) => [x.id, x.approvable])));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

@@ -5,6 +5,7 @@
 // THE GATE OF ai-bridge/peerJobsBridge.js, ITS WIRING IN ai-bridge/server.js AND ITS PANEL AND BOOT-OPTIONS CHECKBOX IN server.html (the Brain Job Repo Report Runner).
 //   1 THE CONFIG   2 THE ARGUMENTS OF A SUBMIT   3 EVERY ROUTE IS TRUSTED-ONLY   4 THE KEY IS WRITE-ONLY   5 START, STOP, RESTART   6 OFF IS OFF   7 THE ONE-SHOT COMMANDS   8 THE WIRING (server.js, server.html, the chip group)   9 ROWS FROM THE MUTATION PASS
 //   10 (2026-12-07) REQUESTS RUN WITHOUT APPROVAL ONLY WHEN THE OWNER TICKED IT (runRequests, off by default; --run-requests; the restart notice; the panel's box)
+//   11 (2026-12-08) THE DOCK'S CARD: GET /requests (`pending --json --no-sync`, cached 20 s, one run shared), POST /approve (id and digest) and /reject (id)
 // SABOTAGE LOG (serial mutation pass of ai-bridge/peerJobsBridge.js, one mutant per code line and operator, one at a time in a worktree): 297 mutants; 188 red on the first pass; 109 survived. All were triaged and turned into rows (section 9: every limit at its edge and one bad entry among good ones, every refusal and
 //   config message word for word, every status code and ok flag, the body limit at 16384 and 16385 with the connection destroyed or not, the restart count (4 restarts, the 5th refused) and the 10000 ms boundary, the init and watcher spawn options (windowsHide, detached, --no-gpu), a spawn that throws, the one-shot timers
 //   (90000 and 120000), a key file of zero bytes, the config's one-space indentation, the init output cut to its last 200) and re-ran: 284 red, 13 survived. FINAL: 297 mutants, 284 red, 13 EQUIVALENT and declared: L66-o90 (the initial `stopping: true`: start() sets it false before it is read), L71-o90 (the catch of an existsSync, which never throws),
@@ -13,6 +14,11 @@
 // SECOND PASS (2026-12-07, section 10, one mutant at a time): B1 on by default 4 red | B2 runRequests unchecked 2 | B3 the flag never passed 1 | B4 the flag always passed 2 | B6 no restart notice 2 | B7 the box checked
 //   in the markup 1 | B8 the box not put back on a refusal 1 | B9 the box painted truthy 1 | B5 (`c.runRequests ?` for `c.runRequests === true ?` where start() builds the argument list) 0: EQUIVALENT and declared,
 //   load() refuses a config whose runRequests is not a boolean, so start() never sees a truthy value that is not true.
+// THIRD PASS (2026-12-08, section 11, one mutant at a time in the real tree, each restored and sha-checked): D1 /requests runs `pending` while inactive 1 red | D2 the cache kept at
+//   exactly 20 000 ms 2 | D3 `pending` without --no-sync 1 | D4 two pages not sharing one run 1 | D5 an upper-case digest let through 1 | D6 --digest not passed to approve 1 | D7 the cache not dropped after
+//   an action 1 | D8 /approve run with no key 1 | D9 a failed `pending` answered 200 1. FIRST RUN: D1, D4, D5 and D8 each made the bridge run a command the row says it must not; the scripted child of
+//   that command is finished by nobody, the await never settled, and the gate stopped without its pass/fail line (a FAIL row printed or not, it does not count). Every call in section 11 now gives up after
+//   2 s and answers HUNG (a call that settles clears its timer); re-run, all nine went red with the pass/fail line printed.
 // NOT CHECKED, said plainly: a real child process, a real git remote and a real click (the command and queue were run end to end by hand; the page's JavaScript is read, not run).
 // 2026-11-26, the `study` kind (two rows in section 2): Q8 a study with rounds passed: 1 red. Q9 a study sent as --rounds: 1 red. Q10 the panel never sends a study: 1 red. Q11 any study name taken: 1 red.
 "use strict";
@@ -225,6 +231,52 @@ sec("10. 2026-12-07: GATE REQUESTS RUN HERE WITHOUT APPROVAL ONLY WHEN THE OWNER
     ok("!! the panel has the box, NOT checked in the markup, whose only action is a POST of runRequests to /peerjobs/config (put back on a refusal); the panel paints it from the saved config and shows the restart notice; its hint says it runs without approval and that each request otherwise waits for `peerJobsCmd approve`",
         /<input id="pjReq" type="checkbox" style="cursor:pointer;vertical-align:middle;" \/>/.test(ui) && !/id="pjReq"[^>]*checked/.test(ui) && /\$\("pjReq"\)\.onchange=\(\)=>\{ const rq=\$\("pjReq"\), on=rq\.checked; post\("config",\{runRequests:on\}\)\.then\(\(j\)=>\{ if\(j&&j\.ok===false\)\{ rq\.checked=!on;/.test(ui) &&
         /rq\.checked=c\.runRequests===true; if\(rs\) rs\.textContent=j\.restartNeeded\?"saved: stop and start the runner to apply it":""/.test(ui) && /<b>without my approval<\/b>/.test(ui) && /each waits for <code>peerJobsCmd approve<\/code>/.test(ui) && ui.indexOf('id="pjReq"') > ui.indexOf('data-panel="peerjobs"') && ui.indexOf('id="pjReq"') < ui.indexOf('data-panel="roundhouse"'));
+}
+sec("11. 2026-12-08: THE DOCK'S CARD (Keith: \"a popup window notification that there was a request waiting for approval\" -- \"with approve and reject buttons on the popup\")");
+{
+    const cli = path.join(ENG, "tools", "ship", "peerJobsCmd.mjs"), D = "d".repeat(64);
+    // A route that runs a command it must not (a sabotaged bridge) waits on a fake child nobody finishes: with nothing else pending the gate would just stop, before its pass/fail line.
+    // So every call here gives up after 2 s and answers HUNG -- the row goes red, and the gate still finishes. A call that settles clears its timer, so a green run waits for none of them.
+    const HUNG = { code: 0, o: { hung: true } };
+    const c11 = (...args) => new Promise((res) => { const t = setTimeout(() => res(HUNG), 2000); call(...args).then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); res({ code: -1, o: { threw: String(e) } }); }); });
+    const on = (name, { key = true, url = "/tmp/q.git", enabled = true } = {}) => { const m = mk(name); fs.writeFileSync(path.join(m.home, "peerjobs.json"), J({ ...B.DEFAULTS, enabled, url })); if (key) fs.writeFileSync(path.join(m.home, "peerjobs.key"), "12345678\n"); return m; };
+    const shared = (m) => ["--dir", path.join(m.home, "peerjobs", "queue"), "--key-file", path.join(m.home, "peerjobs.key")];
+    reset(); const off = mk("d11off"), nourl = on("d11nourl", { url: "" }), nokey = on("d11nokey", { key: false });
+    const r0 = await c11(off.b, "GET", "/peerjobs/requests"), r1 = await c11(nourl.b, "GET", "/peerjobs/requests"), r2 = await c11(nokey.b, "GET", "/peerjobs/requests");
+    ok("!! /requests RUNS NOTHING while the runner is off, has no queue address, or holds no key (a box that cannot sign has nothing to offer): 200, not active, an empty list and the reason in words",
+        [r0, r1, r2].every((r) => r.code === 200 && r.o.ok === true && r.o.active === false && J(r.o.requests) === "[]") && r0.o.why === "the runner is off" && r1.o.why === "no queue address" && r2.o.why === "no signing key on this box" && SPAWNS.length === 0,
+        [r0, r1, r2].map((r) => r.o.why).join(" | "));
+    reset(); const a = on("d11a"), list = { ok: true, asOf: "2026-12-08T10:00:00.000Z", requests: [{ id: "gate-x", file: "gate-x.json", digest: D, errors: [], approvable: true, kind: "gate", lines: ["gate     tools/ship/x-selfcheck.mjs"] }] };
+    AUTO = [{ code: 0, out: "[peerjobs] a note first\n" + J(list) + "\n" }]; let p = c11(a.b, "GET", "/peerjobs/requests"); await settle(); const g1 = await p;
+    ok("!! on, it runs ONE `pending --json --no-sync` (no network: the queue checkout as the watcher last left it) with this peer's directory and key file, and answers active with the command's list and asOf (the JSON line read past any line before it)",
+        SPAWNS.length === 1 && J(SPAWNS[0].args) === J([cli, "pending", "--json", "--no-sync", ...shared(a)]) && g1.code === 200 && g1.o.ok === true && g1.o.active === true && J(g1.o.requests) === J(list.requests) && g1.o.asOf === list.asOf, J(SPAWNS[0] && SPAWNS[0].args));
+    NOW += 19999; const g2 = await c11(a.b, "GET", "/peerjobs/requests"), n2 = SPAWNS.length;
+    NOW += 1; AUTO = [{ code: 0, out: J(list) + "\n" }]; p = c11(a.b, "GET", "/peerjobs/requests"); await settle(); await p; const n3 = SPAWNS.length;
+    reset(); NOW += 20000; AUTO = [{ code: 0, out: J(list) + "\n" }]; const pa = c11(a.b, "GET", "/peerjobs/requests"), pb = c11(a.b, "GET", "/peerjobs/requests"); await settle(); const [ga, gb] = [await pa, await pb];
+    ok("!! every open page asks, and the command runs at most once per 20 s whoever asks: an answer 19 999 ms old is given again with nothing run; at 20 000 ms it runs again; two pages asking together share ONE run",
+        n2 === 1 && J(g2.o) === J(g1.o) && n3 === 2 && SPAWNS.length === 1 && J(ga.o) === J(gb.o) && ga.o.active === true, `runs ${n2}, ${n3}, together ${SPAWNS.length}`);
+    reset(); const f = on("d11f"); AUTO = [{ code: 1, out: "x".repeat(300) + "the queue checkout is gone\n" }]; p = c11(f.b, "GET", "/peerjobs/requests"); await settle(); const bad = await p;
+    NOW += 20000; AUTO = [{ code: 0, out: "not json\n" }]; p = c11(f.b, "GET", "/peerjobs/requests"); await settle(); const bad2 = await p;
+    ok("!! a `pending` that fails (exit 1) or answers no JSON list is 502, not ok, still active, error \"pending\", with the command's last 200 characters",
+        bad.code === 502 && bad.o.ok === false && bad.o.active === true && bad.o.error === "pending" && bad.o.message.length === 200 && bad.o.message.endsWith("the queue checkout is gone") && bad2.code === 502 && bad2.o.message === "not json");
+    reset(); const v = on("d11v"), vk = on("d11vk", { key: false });
+    const v0 = await c11(v.b, "GET", "/peerjobs/approve"), v1 = await c11(v.b, "POST", "/peerjobs/approve", { id: "BAD", digest: D }), v2 = await c11(v.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: "D".repeat(64) }),
+          v3 = await c11(v.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: "d".repeat(63) }), v4 = await c11(v.b, "POST", "/peerjobs/approve", { id: "gate-x" }), v5 = await c11(vk.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D }),
+          v6 = await c11(v.b, "POST", "/peerjobs/reject", { id: "--all" });
+    ok("!! /approve is a POST of a request id AND the 64 lower-case hex digest the card was given, on a box that holds the key: a GET is 405; a bad id, an upper-case, short or missing digest, and no key are 400 with the reason; /reject refuses a bad id; NONE runs anything",
+        v0.code === 405 && v1.code === 400 && v1.o.message === "id must be a request id" && [v2, v3, v4].every((r) => r.code === 400 && r.o.message === "digest must be the 64 hex characters the card was given") &&
+        v5.code === 400 && v5.o.message === "no signing key on this box: save it in the Brain Job Runner panel" && v6.code === 400 && v6.o.error === "reject" && SPAWNS.length === 0);
+    reset(); const w = on("d11w"); AUTO = [{ code: 0, out: J(list) + "\n" }]; p = c11(w.b, "GET", "/peerjobs/requests"); await settle(); await p;
+    AUTO = [{ code: 0, out: "request gate-x\n  gate     tools/ship/x-selfcheck.mjs\n  APPROVED: jobs/gate-x.json, signed\n" }]; p = c11(w.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D }); await settle(); const ap = await p;
+    AUTO = [{ code: 0, out: J({ ...list, requests: [] }) + "\n" }]; p = c11(w.b, "GET", "/peerjobs/requests"); await settle(); const after = await p;
+    AUTO = [{ code: 1, out: "  NOT approved: this is not the request that was shown\n" }]; p = c11(w.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D }); await settle(); const ap2 = await p;
+    AUTO = [{ code: 0, out: "rejected gate-y\n" }]; p = c11(w.b, "POST", "/peerjobs/reject", { id: "gate-y" }); await settle(); const rj = await p;
+    ok("!! an Approve runs `approve --yes --id <id> --digest <digest>` with the shared arguments (the command signs only while the request hashes to it); exit 0 is 200 ok with its words, exit 1 is 409 not ok; a Reject runs `reject --id <id>` and needs no key; each DROPS the cached list, so the next /requests runs again at once",
+        J(SPAWNS[1].args) === J([cli, "approve", "--yes", "--id", "gate-x", "--digest", D, ...shared(w)]) && ap.code === 200 && ap.o.ok === true && /APPROVED: jobs\/gate-x\.json, signed/.test(ap.o.out) &&
+        SPAWNS[2].args[1] === "pending" && J(after.o.requests) === "[]" && ap2.code === 409 && ap2.o.ok === false && /NOT approved/.test(ap2.o.out) &&
+        J(SPAWNS[4].args) === J([cli, "reject", "--id", "gate-y", ...shared(w)]) && rj.code === 200 && rj.o.out === "rejected gate-y" && SPAWNS.length === 5, SPAWNS.map((s) => s.args[1]).join(","));
+    reset(); const t = on("d11t"), t1 = await c11(t.b, "GET", "/peerjobs/requests", undefined, false), t2 = await c11(t.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D }, false), t3 = await c11(t.b, "POST", "/peerjobs/reject", { id: "gate-x" }, false);
+    ok("!! the three are owner-only like every route: a request the server does not trust is 403 and runs nothing", [t1, t2, t3].every((r) => r.code === 403 && r.o.error === "forbidden") && SPAWNS.length === 0);
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

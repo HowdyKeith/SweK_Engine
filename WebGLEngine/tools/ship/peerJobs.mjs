@@ -73,6 +73,31 @@ export function canonical(v) {
 const body = (spec) => { const { sig, ...rest } = spec || {}; return canonical(rest); };
 /** HMAC-SHA256 (hex) of the job without its `sig`. */
 export const sign = (spec, key) => crypto.createHmac("sha256", String(key)).update(body(spec)).digest("hex");
+// 2026-12-08 -- THE DOCK'S CARD (Keith: "a popup window notification that there was a request waiting for approval ... with approve and reject buttons on the popup"). The card shows a request in one
+// process and its Approve signs it in another, so what was SHOWN travels as one hash: specDigest of the request exactly as read (canonical, so the order a file was written in does not matter).
+// `approve --digest <it>` signs only while the waiting request still hashes to it; Q.approve then refuses one that changes between that read and the signature.
+/** SHA-256 (hex) of a request exactly as read: what an approver was shown, as one value a page can send back. */
+export const specDigest = (spec) => crypto.createHash("sha256").update(canonical(spec)).digest("hex");
+/** A digest's shape: 64 lower-case hex characters. */
+export const DIGEST = /^[0-9a-f]{64}$/;
+/** The words `approve` shows for a request, one line each (the dock's card shows the same): what runs, the commit, who asked and when, the target, and the note when there is one. */
+export function approvalLines(s) {
+    const what = s.kind === "gate" ? "gate     " + s.gate
+        : "verify   tools/ship/verify.mjs" + (s.shipVersion ? " --version " + s.shipVersion : "") + (s.afterVerdict ? ", then tools/ship/afterVerdict.mjs in the same checkout if ALL GREEN" : "") + (s.freshClone ? ", in a fresh full clone of origin" : "");
+    return [what + (s.timeoutS ? `, killed after ${s.timeoutS} s` : `, killed after ${limitOf(s)} s (the default)`), `commit   ${s.commit}`, `asked by ${s.by} at ${s.created}`, `target   ${JSON.stringify(s.target)}`, ...(s.note ? ["note     " + s.note] : [])];
+}
+/** The requests waiting for an approver, from a queue read (peerJobsQueue's read): every request file without a result, in file order, each with its id (null when it has none), its digest, its
+ *  first three refusals, and whether it may be approved (valid, not cancelled). A request that is not JSON is listed (it can still be rejected by its file's id) with a null digest. */
+export function pendingOf(st) {
+    const out = [];
+    for (const r of (st && st.requests) || []) {
+        const id = r.spec && isId(r.spec.id) ? r.spec.id : null;
+        if (id && st.done && st.done[id]) continue;
+        const errors = (r.errors || []).slice(0, 3), cancelled = !!(id && st.cancels && st.cancels[id]);
+        out.push({ id, file: r.file, digest: r.spec ? specDigest(r.spec) : null, errors, approvable: !!id && errors.length === 0 && !cancelled, ...(cancelled ? { cancelled: true } : {}), spec: r.spec });
+    }
+    return out;
+}
 /** True only for a 64-hex signature equal to the HMAC of the job under `key` (a missing or empty key never verifies). */
 export function verify(spec, key) {
     if (!spec || typeof spec.sig !== "string" || !/^[0-9a-f]{64}$/.test(spec.sig) || typeof key !== "string" || key.length === 0) return false;

@@ -13,6 +13,10 @@
 //        --fresh-clone runs them in a NEW FULL CLONE of the engine's origin at the commit (not a worktree of the peer's checkout), removed afterwards
 //   node tools/ship/peerJobsCmd.mjs approve [--id <id> | --all] [--yes]     shows each waiting request (gate, commit and its subject, branches, who asked) and on "y" signs it into a job; "r" rejects it
 //   node tools/ship/peerJobsCmd.mjs reject --id <id> [--note "..."]           the request's result becomes "rejected"
+// 2026-12-08 -- THE DOCK'S CARD (Keith: "a popup window notification that there was a request waiting for approval ... with approve and reject buttons on the popup"; ai-bridge/peerJobsBridge.js, ui/peerRequestNotify.js):
+//   node tools/ship/peerJobsCmd.mjs pending [--json] [--no-sync]     the waiting requests as approve shows them, each with its digest (P.specDigest); --no-sync reads the queue checkout as the watcher last left it
+//        (no network: nothing is fetched, nothing is cloned); --json is one line of JSON for the bridge
+//   node tools/ship/peerJobsCmd.mjs approve --yes --id <id> --digest <64 hex>     signs that request ONLY while it still hashes to the digest that was shown (exit 1 otherwise, and whenever nothing was signed)
 //   node tools/ship/peerJobsCmd.mjs result --id <id> [--wait [--wait-s 3600]] [--full]     the verdict, the log's FAIL rows and its end; exit 0 ok, 1 not ok, 3 no result yet
 //   A request runs nowhere until it is approved, except on a peer that watches with --run-requests (the Brain Job Runner's "run gate requests without my approval" box, off by default), which runs a valid gate
 //   request of a commit on a branch of origin unsigned. request, approve, reject, result, status and watch make a queue checkout of their own when --dir has none (from --url, else from the engine's origin).
@@ -38,9 +42,9 @@ const q = Q.queueOf({ dir });
 // 2026-12-07: with no key file of its own (and no --key-file), the command reads the Brain Job Runner's (ai-bridge/peerJobsBridge.js keeps it in ~/.voxelbridge, or SWEK_PEERJOBS_HOME), so `approve` works on a box the runner is set up on
 const bridgeKeyFile = path.join(process.env.SWEK_PEERJOBS_HOME || path.join(os.homedir(), ".voxelbridge"), "peerjobs.key");
 const key = () => (process.env.SWEK_PEERJOBS_KEY || (fs.existsSync(keyFile) ? fs.readFileSync(keyFile, "utf8").trim() : !has("--key-file") && fs.existsSync(bridgeKeyFile) ? fs.readFileSync(bridgeKeyFile, "utf8").trim() : ""));
-const engine = () => {
+const engine = (mayClone = true) => {   // 2026-12-08: `pending --no-sync` passes false: it reads, and a read never clones
     const given = val("--engine-dir", null), url = val("--engine-url", null);
-    if (given) { const d = path.resolve(given); if (url && !fs.existsSync(path.join(d, ".git"))) { fs.mkdirSync(path.dirname(d), { recursive: true }); io.git(["clone", "-q", url, d]); } return fs.existsSync(path.join(d, ".git")) ? d : ""; }
+    if (given) { const d = path.resolve(given); if (mayClone && url && !fs.existsSync(path.join(d, ".git"))) { fs.mkdirSync(path.dirname(d), { recursive: true }); io.git(["clone", "-q", url, d]); } return fs.existsSync(path.join(d, ".git")) ? d : ""; }
     const r = io.git(["rev-parse", "--show-toplevel"], { cwd: path.dirname(fileURLToPath(import.meta.url)) }); return r.status === 0 ? r.stdout.trim() : "";
 };
 const gpuHere = () => { if (has("--no-gpu")) return false; if (has("--gpu") || process.env.SWEK_PEER_GPU === "1") return true; const r = spawnSync("nvidia-smi", ["-L"], { encoding: "utf8" }); return r.status === 0 && /GPU \d/.test(r.stdout || ""); };
@@ -93,6 +97,11 @@ function ensureQueue() {
 }
 /** The branches of origin that hold a commit (refs/remotes/origin/*), as this checkout knows them. */
 const branchesWith = (eng, commit) => { const r = io.git(["for-each-ref", "--contains", commit, "--format=%(refname:short)", "refs/remotes/origin"], { cwd: eng }); return r.status === 0 ? r.stdout.trim().split("\n").filter(Boolean) : []; };
+/** 2026-12-08: what this checkout knows of a request's commit, one line each, as approve shows it and the dock's card repeats it (local git only: its subject, the branches of origin that hold it, whether what it runs is there, the change since origin/main). */
+const commitLines = (eng, s) => {
+    const lg = io.git(["log", "-1", "--date=short", "--format=%h by %an, %ad: %s", s.commit], { cwd: eng }), on = branchesWith(eng, s.commit), at = io.git(["cat-file", "-e", `${s.commit}:WebGLEngine/${s.kind === "gate" ? s.gate : "tools/ship/verify.mjs"}`], { cwd: eng }).status === 0, df = io.git(["diff", "--shortstat", `origin/main...${s.commit}`], { cwd: eng });
+    return [`that is  ${lg.status === 0 ? lg.stdout.trim() : "NOT IN THIS CHECKOUT"}`, `on       ${on.length ? on.slice(0, 4).join(", ") + (on.length > 4 ? ` and ${on.length - 4} more` : "") : "NO BRANCH OF ORIGIN"}`, `${s.kind === "gate" ? "the gate" : "verify  "} ${at ? "is at that commit" : "is NOT at that commit"}`, ...(df.status === 0 ? [`since it left origin/main: ${df.stdout.trim() || "no change"}`] : [])];
+};
 /** Kills a process and every process it started: taskkill /T on Windows, the process group elsewhere (a gate is started as the leader of its own group). */
 const killTree = (ch) => { try { if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(ch.pid), "/T", "/F"], { windowsHide: true }); else process.kill(-ch.pid, "SIGKILL"); } catch (e) { try { ch.kill("SIGKILL"); } catch (e2) {} } };
 /** Up to `max` bytes of a file from its start. */
@@ -279,6 +288,9 @@ if (cmd === "init") {
     // signed into a job only on "y". Q.approve signs exactly what was shown: a request that changed in between is refused.
     const k = key(); if (!k) { console.error(`no signing key: put one in ${keyFile} or SWEK_PEERJOBS_KEY`); process.exit(2); }
     const want = val("--id", null), yes = has("--yes"); if (yes && !want && !has("--all")) { console.error("approve --yes needs --id <id> (or --all)"); process.exit(2); }
+    // 2026-12-08: --digest, the dock's Approve: what the card showed, as P.specDigest; nothing is signed unless the waiting request still hashes to it, and the exit is 1 whenever nothing was signed
+    const digest = val("--digest", null); if (digest !== null && !(want && yes && P.DIGEST.test(digest))) { console.error("approve --digest needs --yes, --id <id> and 64 lower-case hex characters"); process.exit(2); }
+    let signed = 0;
     ensureQueue(); Q.sync(io, q); const st = Q.read(io, q), eng0 = engine(), list = st.requests.filter((x) => !want || (x.spec && x.spec.id === want));
     if (!list.length) say(want ? `no request ${want} is waiting` : "no request is waiting");
     if (eng0 && list.length) io.git(["fetch", "-q", "origin"], { cwd: eng0 });
@@ -286,18 +298,29 @@ if (cmd === "init") {
     for (const x of list) {
         const s = x.spec;
         if (!s || x.errors.length) { say(`request ${x.file}: NOT approvable (${x.errors[0]})`); continue; }
-        say(`\nrequest ${s.id}\n  ${s.kind === "gate" ? "gate     " + s.gate : "verify   tools/ship/verify.mjs" + (s.shipVersion ? " --version " + s.shipVersion : "") + (s.afterVerdict ? ", then tools/ship/afterVerdict.mjs in the same checkout if ALL GREEN" : "") + (s.freshClone ? ", in a fresh full clone of origin" : "")}${s.timeoutS ? `, killed after ${s.timeoutS} s` : `, killed after ${P.limitOf(s)} s (the default)`}\n  commit   ${s.commit}\n  asked by ${s.by} at ${s.created}\n  target   ${JSON.stringify(s.target)}${s.note ? "\n  note     " + s.note : ""}`);
+        say(`\nrequest ${s.id}\n  ${P.approvalLines(s).join("\n  ")}`);
         if (st.done[s.id]) { say(`  it has a result already (${st.done[s.id].status}): nothing to approve`); continue; }
-        if (eng0) {
-            const lg = io.git(["log", "-1", "--date=short", "--format=%h by %an, %ad: %s", s.commit], { cwd: eng0 }), on = branchesWith(eng0, s.commit), at = io.git(["cat-file", "-e", `${s.commit}:WebGLEngine/${s.kind === "gate" ? s.gate : "tools/ship/verify.mjs"}`], { cwd: eng0 }).status === 0, df = io.git(["diff", "--shortstat", `origin/main...${s.commit}`], { cwd: eng0 });
-            say(`  that is  ${lg.status === 0 ? lg.stdout.trim() : "NOT IN THIS CHECKOUT"}\n  on       ${on.length ? on.slice(0, 4).join(", ") + (on.length > 4 ? ` and ${on.length - 4} more` : "") : "NO BRANCH OF ORIGIN"}\n  ${s.kind === "gate" ? "the gate" : "verify  "} ${at ? "is at that commit" : "is NOT at that commit"}${df.status === 0 ? `\n  since it left origin/main: ${df.stdout.trim() || "no change"}` : ""}`);
-        }
+        if (eng0) say("  " + commitLines(eng0, s).join("\n  "));
+        if (digest !== null && P.specDigest(s) !== digest) { say("  NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed"); continue; }
         const a = yes ? "y" : await ask("  approve it (sign it into a job any peer may run)? [y approve / r reject / N leave it] ");
-        if (a === "y") { const r = Q.approve(io, q, s.id, k, s); say(r.ok ? `  APPROVED: jobs/${s.id}.json, signed` : `  NOT approved: ${r.why}`); if (!r.ok) process.exitCode = 1; }
+        if (a === "y") { const r = Q.approve(io, q, s.id, k, s); say(r.ok ? `  APPROVED: jobs/${s.id}.json, signed` : `  NOT approved: ${r.why}`); if (!r.ok) process.exitCode = 1; else signed++; }
         else if (a === "r") { const r = Q.reject(io, q, s.id, caps().name, "rejected by " + caps().name, Date.now()); say(r.ok ? "  rejected" : `  NOT rejected: ${r.why}`); }
         else say("  left waiting");
     }
     if (rl) rl.close();
+    if (digest !== null && !signed) process.exitCode = 1;
+} else if (cmd === "pending") {
+    // 2026-12-08 -- THE DOCK'S CARD: the waiting requests as approve shows them, each with its digest. --no-sync reads the queue checkout as the watcher last left it and the engine checkout as it is:
+    // nothing fetched, nothing cloned, so a page that asks every minute costs a read; the Approve that follows syncs, and signs only the request the card showed (--digest).
+    const nosync = has("--no-sync"), there = fs.existsSync(path.join(dir, ".git"));
+    if (!there && nosync) { if (has("--json")) console.log(JSON.stringify({ ok: true, asOf: null, requests: [], note: "no queue checkout yet" })); else say("no queue checkout yet"); }
+    else {
+        if (!there) ensureQueue(); if (!nosync) Q.sync(io, q);
+        const st = Q.read(io, q), eng0 = engine(!nosync), asOf = (() => { try { return fs.statSync(path.join(dir, ".git", "FETCH_HEAD")).mtime.toISOString(); } catch (e) { return null; } })();
+        const list = P.pendingOf(st).map(({ spec, ...p }) => ({ ...p, kind: spec && typeof spec.kind === "string" ? spec.kind : null, lines: p.approvable ? [...P.approvalLines(spec), ...(eng0 ? commitLines(eng0, spec) : [])] : p.errors.map((e) => "refused  " + e).concat(p.cancelled ? ["refused  cancelled"] : []) }));
+        if (has("--json")) console.log(JSON.stringify({ ok: true, asOf, requests: list }));
+        else { if (!list.length) say("no request is waiting"); for (const p of list) say(`\nrequest ${p.id || p.file}${p.approvable ? "" : " (NOT approvable)"}\n  ${p.lines.join("\n  ")}${p.digest ? "\n  digest   " + p.digest : ""}`); }
+    }
 } else if (cmd === "reject") {
     const id = val("--id", ""); ensureQueue(); const r = Q.reject(io, q, id, caps().name, val("--note", "rejected by " + caps().name), Date.now()); say(r.ok ? `rejected ${id}` : `NOT rejected: ${r.why}`); process.exitCode = r.ok ? 0 : 1;
 } else if (cmd === "result") {

@@ -222,6 +222,9 @@ export function mountPageGauges(opts = {}) {
     try { requestAnimationFrame(() => { measure(); setTimeout(measure, 400); }); } catch { setTimeout(measure, 400); }
 
     try { window.swekPageGauges = { root: () => root, set: () => set, robot: () => robot, show: showDock, hide: hideDock, scroll }; } catch {}
+    // 2026-12-08 (Keith: "a popup window notification that there was a request waiting for approval ... through the gauge/avatar mini dock"): the dock's cards (ui/dockNotify.js) and their first
+    // source, the peer job requests waiting for approval (ui/peerRequestNotify.js), loaded on their own so nothing in them can stop the dock
+    try { import("./peerRequestNotify.js").then((m) => m.startPeerRequestNotify()).catch(() => {}); } catch (e) {}
 
     // v1916 — the visitor-chat widget rides along with the dock, so it's present on ALL 51 pages that
     // mount page-gauges without a per-page script tag. The widget self-guards: it only renders for a

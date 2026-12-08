@@ -24,6 +24,11 @@ const GPUS = ["auto", "yes", "no"], TARGETS = ["any", "required", "forbidden"];
 // 2026-12-07: runRequests -- run the gate and verify REQUESTS cloud sessions push (unsigned; tools/ship/peerJobs.mjs) without waiting for Keith to approve each. OFF by default: on, this box trusts everyone who can push to the repo.
 const DEFAULTS = Object.freeze({ enabled: false, url: "", name: "", gpu: "auto", intervalS: 120, engineUrl: "", runRequests: false });
 const LOG_MAX = 65536, RESTART_MS = 30000, MAX_FAST_FAILS = 5;
+// 2026-12-08 -- THE DOCK'S CARD (Keith: "a popup window notification that there was a request waiting for approval ... with approve and reject buttons on the popup"; ui/peerRequestNotify.js asks).
+// GET /requests: the waiting requests as `approve` shows them (`pending --json --no-sync`: the queue checkout as the watcher last left it, so no network), only while the runner is on, has a queue address
+// and holds the key (a box that cannot sign has nothing to offer), and at most once per REQ_TTL_MS whoever asks (every open page asks; pages that ask together share one run).
+// POST /approve { id, digest }: signs that ONE request, and only while it still hashes to the digest the card showed (`approve --yes --id --digest`). POST /reject { id }: rejects it. Both drop the cached list.
+const REQ_TTL_MS = 20000, DIGEST = /^[0-9a-f]{64}$/;
 
 function owns(url) { return typeof url === "string" && (url === PREFIX || url.startsWith(PREFIX + "/") || url.startsWith(PREFIX + "?")); }
 
@@ -72,7 +77,7 @@ function createBridge(deps) {
     const d = Object.assign({ spawn: cp.spawn, home: process.env.SWEK_PEERJOBS_HOME || path.join(os.homedir(), ".voxelbridge"), now: Date.now, setTimeout, clearTimeout, platform: process.platform, kill: (pid, sig) => process.kill(pid, sig), isGit: null }, deps || {});
     const cfgFile = path.join(d.home, "peerjobs.json"), keyFile = path.join(d.home, "peerjobs.key"), queueDir = path.join(d.home, "peerjobs", "queue"), engineClone = path.join(d.home, "peerjobs", "engine");
     const cli = path.join(ENGINE, "tools", "ship", "peerJobsCmd.mjs");
-    const S = { child: null, startedAt: 0, exit: null, log: "", stopping: false, fastFails: 0, timer: null, phase: "off" };
+    const S = { child: null, startedAt: 0, exit: null, log: "", stopping: false, fastFails: 0, timer: null, phase: "off", req: null, reqP: null };
     const push = (t) => { S.log = (S.log + String(t)).slice(-LOG_MAX); };
     const load = () => { try { const j = JSON.parse(fs.readFileSync(cfgFile, "utf8")); return Object.assign({}, DEFAULTS, validatePatch(j).length ? {} : j); } catch (e) { return Object.assign({}, DEFAULTS); } };
     const save = (c) => { fs.mkdirSync(d.home, { recursive: true }); fs.writeFileSync(cfgFile + ".tmp", JSON.stringify(c, null, 1) + "\n"); fs.renameSync(cfgFile + ".tmp", cfgFile); };
@@ -128,6 +133,18 @@ function createBridge(deps) {
                  restartNeeded: !!S.child && S.runRequests !== (c.runRequests === true),
                  note: "Off by default. On: this peer watches the queue branch for signed jobs, runs one at a time in a clean checkout of the job's commit, and pushes the result back. Gate and verify requests from sessions (unsigned) run only once approved, unless runRequests is on. docs/PEER_JOBS.md." };
     }
+    /** The waiting requests for the dock's card: { ok, active, ... }. Inactive (nothing is run) while the runner is off, has no queue address or no key; otherwise one `pending --json --no-sync`, kept REQ_TTL_MS. */
+    async function requests() {
+        const c = load(), why = !c.enabled ? "the runner is off" : !c.url ? "no queue address" : !keySet() ? "no signing key on this box" : "";
+        if (why) return { ok: true, active: false, requests: [], why };
+        if (S.req && d.now() - S.req.at < REQ_TTL_MS) return S.req.body;
+        if (!S.reqP) S.reqP = once(["pending", "--json", "--no-sync", ...common(c)], 30000).then((r) => {
+            let j = null; try { j = JSON.parse(r.out.split("\n").filter((l) => l.startsWith("{")).pop()); } catch (e) { j = null; }
+            const body = r.code === 0 && j && Array.isArray(j.requests) ? { ok: true, active: true, asOf: j.asOf || null, requests: j.requests } : { ok: false, active: true, error: "pending", message: r.out.trim().slice(-200) };
+            S.req = { at: d.now(), body }; S.reqP = null; return body;
+        });
+        return S.reqP;
+    }
     function readBody(req, limit) {
         return new Promise((resolve) => { let s = ""; req.on("data", (x) => { s += x; if (s.length > (limit || 16384)) { s = s.slice(0, limit || 16384); req.destroy(); } }); req.on("end", () => { try { resolve(s ? JSON.parse(s) : {}); } catch (e) { resolve({ __bad: true }); } }); req.on("error", () => resolve({ __bad: true })); });
     }
@@ -138,7 +155,8 @@ function createBridge(deps) {
         if (route === "/status" || route === "/") return sendJson(status());
         if (route === "/log") return sendJson({ ok: true, running: !!S.child, log: S.log });
         if (route === "/queue") { const c = load(); const r = await once(["status", ...common(c)], 90000); return sendJson({ ok: r.code === 0, out: r.out }); }
-        if (!["/config", "/key", "/start", "/stop", "/submit", "/cancel"].includes(route)) return sendJson({ ok: false, error: "unknown-route", route }, 404);
+        if (route === "/requests") { const r = await requests(); return sendJson(r, r.ok ? 200 : 502); }
+        if (!["/config", "/key", "/start", "/stop", "/submit", "/cancel", "/approve", "/reject"].includes(route)) return sendJson({ ok: false, error: "unknown-route", route }, 404);
         if (!post) return sendJson({ ok: false, error: "method", message: "POST to " + PREFIX + route }, 405);
         const body = await readBody(req);
         if (body.__bad) return sendJson({ ok: false, error: "bad-json" }, 400);
@@ -157,12 +175,21 @@ function createBridge(deps) {
         if (route === "/start") { const r = await start(); return sendJson(r, r.ok ? 200 : 400); }
         if (route === "/stop") return sendJson(stop());
         if (route === "/submit") { const a = submitArgs(body); if (a.error) return sendJson({ ok: false, error: "submit", message: a.error }, 400); const r = await once(["submit", ...a.args, ...common(load())], 90000); return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 400); }
+        if (route === "/approve" || route === "/reject") {
+            const approve = route === "/approve", c = load();
+            if (typeof body.id !== "string" || !JOBID.test(body.id)) return sendJson({ ok: false, error: route.slice(1), message: "id must be a request id" }, 400);
+            if (approve && (typeof body.digest !== "string" || !DIGEST.test(body.digest))) return sendJson({ ok: false, error: "approve", message: "digest must be the 64 hex characters the card was given" }, 400);
+            if (approve && !keySet()) return sendJson({ ok: false, error: "approve", message: "no signing key on this box: save it in the Brain Job Runner panel" }, 400);
+            const r = await once(approve ? ["approve", "--yes", "--id", body.id, "--digest", body.digest, ...common(c)] : ["reject", "--id", body.id, ...common(c)], 120000);
+            S.req = null;
+            return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 409);
+        }
         if (route === "/cancel") { if (typeof body.id !== "string" || !JOBID.test(body.id)) return sendJson({ ok: false, error: "cancel", message: "id must be a job id" }, 400); const r = await once(["cancel", "--id", body.id, ...common(load())], 90000); return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 400); }
         return sendJson({ ok: false, error: "unknown-route", route }, 404);
     }
     /** At boot: starts the watcher ONLY when the saved config says enabled (the default is off). */
     function startIfEnabled() { if (load().enabled) return start().catch((e) => ({ ok: false, error: String(e && e.message) })); return Promise.resolve({ ok: true, started: false, reason: "disabled" }); }
-    return { owns, handle, status, start, stop, startIfEnabled, load, validatePatch, submitArgs, _state: S, PREFIX };
+    return { owns, handle, status, start, stop, startIfEnabled, load, validatePatch, submitArgs, requests, _state: S, PREFIX };
 }
 const bridge = createBridge();
 module.exports = Object.assign({}, bridge, { createBridge, validatePatch, submitArgs, DEFAULTS, PREFIX, owns });
