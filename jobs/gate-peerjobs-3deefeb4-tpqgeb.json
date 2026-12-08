@@ -11,5 +11,6 @@
  "commit": "3deefeb4c1db6e7cf15298e4f2e55760617744cf",
  "by": "vm",
  "timeoutS": 1500,
- "note": "v4942 afterVerdict on Greener went RED on this gate (exit 1, 397 s) with no rows shown: run it alone to read its FAIL rows"
+ "note": "v4942 afterVerdict on Greener went RED on this gate (exit 1, 397 s) with no rows shown: run it alone to read its FAIL rows",
+ "sig": "0824606447fb40b699e7d799bb7a65c4e73306a6b181e5e171de176883fd79a6"
 }
