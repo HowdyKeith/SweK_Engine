@@ -3515,10 +3515,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-ship-aware-speed",
-        blocker: "OPEN",
+        blocker: "CLOSED",
         what: "FOLLOW-UP 18 and 19 (HELD18, HELD19, 120 missions of 900 to 1,050 m on the 3 MJ battery): once a cap from 2.5 m/s down keeps the battery from binding, the fixed caps and a charge-following cap are not told apart (completed 73 to 82 of 120, collisions 29 to 31), and collisions with ships and bergs end 14 to 20 of every 60 missions at every capped arm.",
         how: "[REGISTERED 2026-12-08 as FOLLOW-UP 20 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, before any code: the yield range C in {20, 40, 60} m by the yield speed Y in {2.0, 1.5, 1.0} m/s on a fixed cap of 2.5 (control cell 20/2.0 = fixed @2.5), designated on DEV by a written rule, read on HELD20 = the first 60 missions placed from seed 20,061 against the reference, @2.5 and @1.5; S1 collisions at least 5 fewer than @2.5, S2 completed at least @2.5 less 2, S3 energy-out at most 3.] A speed rule that watches the ships rather than the charge (slow to the yield speed inside a registered range of a ship's predicted track, or give way earlier), on the same 900 to 1,050 m missions from a fresh seed (20,061 or later), against the best fixed cap and the reference; the cap rule of subEnergyAdaptiveNav.mjs can be kept as the energy floor. Register the tests (collisions down by a stated number at no loss of completed missions) before code.",
+        note: "CLOSED 2026-12-08 (FOLLOW-UP 20 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD20: 60 missions of 900 to 1,050 m, fixed cap 2.5 plus a yield range and speed): PARTLY SUPPORTED. The designated cell (ship@60/1.5, chosen on DEV) collided on 14 against fixed @2.5's 17 (S1 needs 5 fewer: fails by two), completed 44 against 42 (S2 holds) and ended energy-out on 0 (S3 holds). Paired it is not told apart from @2.5 or @1.5. What is left on the ship side is the route (the margin ladder, a turn to give way), not the speed. Opened nav-ship-aware-route.",
         why: "Energy is settled at 2.5 m/s and below; the cost left is the ships.",
+    },
+    {
+        id: "nav-ship-aware-route",
+        blocker: "OPEN",
+        what: "FOLLOW-UP 18 to 20 (HELD18 to HELD20, 180 missions of 900 to 1,050 m on the 3 MJ battery): with the battery settled, collisions with ships and bergs still end 11 to 17 of every 60 missions at every capped arm, and yielding from further or lower (HELD20) removed three of seventeen at 60 m and 1.5 m/s: inside noise.",
+        how: "A route rule that watches the ships, not the speed: widen the planner's margin ladder (subHardNav.MARGIN_LADDER 12, 8, 6, 3 m) around a ship's predicted track, or turn to give way (see nav-avoid-turn-radius), on a fixed 2.5 m/s cap, on the same 900 to 1,050 m missions from a fresh seed (20,121 or later) against fixed @2.5 and @1.5. Register the tests (collisions down by a stated number at no loss of completed missions) before code; read what the 14 collisions of HELD20's designated cell hit (12 ships, 2 bergs) to choose the lever.",
+        why: "Energy is settled at 2.5 m/s and below and speed does not buy the collisions back; the plan's route past a ship is what is left.",
     },
     {
         id: "nav-3d-terrain",

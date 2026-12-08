@@ -1374,6 +1374,34 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What DEV does NOT say.** It chose one cell by the registered rule; it is not a result. HELD20 (60 missions from seed 20,061) is flown next, once, with `--cell ship@60/1.5`.
 
+## FOLLOW-UP 20 [SERIES B]: RESULT (HELD20 flown ONCE, 2026-12-08: 60 missions of 900 to 1,050 m from seed 20,061, no seed skipped, 4 arms, 240 flights, `brain/subShipAwareHeld20.jsonl`)
+
+**THE VERDICT AS REGISTERED: PARTLY SUPPORTED (S2 and S3 hold; S1 FAILS, by two).** The designated cell was **ship@60/1.5** (DEV's rule), flown with `--cell ship@60/1.5`.
+
+| arm | completed | energy-out | collided (ship, berg) | left | timeout | median time | J/m | yield % of ticks |
+|---|---|---|---|---|---|---|---|---|
+| reference | 10 | 32 | 16 (14, 2) | 2 | 0 | 387 s | 2,734 | 0 |
+| fixed @2.5 | 42 | 0 | **17** (15, 2) | 1 | 0 | 477 s | 1,952 | 0 |
+| fixed @1.5 | 41 | 0 | 11 (8, 3) | 8 | 0 | 790 s | 822 | 0 |
+| **ship@60/1.5** | **44** | 0 | **14** (12, 2) | 2 | 0 | 506 s | 1,802 | 18.2 |
+
+**Registered tests.**
+* **S1 FAILS, by two.** The cell collided on **14**; @2.5 collided on 17: **3 fewer**, the bar 5 fewer.
+* **S2 HOLDS.** It completed **44**, @2.5 completed 42 (bar: at least 40).
+* **S3 HOLDS.** Energy-out on **0** (bar: at most 3).
+* **Checks (E1) held** on 35 flights.
+
+**Predictions, scored.** E1 held (85%). **E2 missed** (40%: S1). E3 held (75%). E4 held (90%). **E5 missed** (30%: PARTLY SUPPORTED). E6 held (70%: DEV designated a range of 60 m). E7 held (65%: 14 against 17, a reduction). E8 held (90%: median time 506 s against 477 s). Held 6 of 8.
+
+**Labelled POST HOC.**
+* **The cell is not told apart from either fixed cap**, paired by mission: against @2.5 7 gained and 5 lost (p 0.774), against @1.5 7 and 4 (p 0.549); against the reference 35 gained and 1 lost.
+* **DEV's picture did not repeat.** On DEV the cell collided 5 of 30, the same as the slow fixed arm and 6 fewer than @2.5; on HELD20 it collided 14 of 60, 3 fewer than @2.5 and 3 more than @1.5. Of the eight grid cells on DEV the designated one led by two missions of thirty, which a designation by the most completed missions will pick out of noise.
+* **It slows the vessel for about a fifth of its ticks (18.2 percent) and costs 29 seconds of median time** (506 s against 477 s) for a reduction of three collisions that sixty missions do not resolve. The ship collisions fell from 15 to 12 and the berg collisions stayed at 2: a longer, lower yield acts on the ships only, as it should, and by a little.
+* **Collisions are still 11 to 17 of every 60 missions at every capped arm and the fixed @1.5 is the lowest here (11) and the highest on HELD18 (17).** Pooled over HELD18, HELD19 and HELD20 (180 missions, labelled post hoc): fixed @2.5 collided 13 + 16 + 17 = 46, fixed @1.5 17 + 14 + 11 = 42; the difference is four in 180.
+* **The fixed @1.5 pays elsewhere**: it left the region on 8 of 60 (against 1 and 2 for the others) and takes 790 s a mission.
+
+**What this does NOT say.** One battery, one hotel load, no recharge; ships on course and told exactly; the vessel yields by slowing and not by turning; the base cap 2.5 is HELD18's best count; one window, one horizon (`HORIZON_S`), nine cells and one read on HELD20. It does not say yielding is useless: it says that yielding from further or lower than the reference's 20 m and 2.0 m/s removed three of seventeen collisions here, short of the five registered and inside the noise of sixty missions. **What is left on the ship side is the route, not the speed**: where the plan passes a ship (the margin ladder of the field, a turn to give way), not how fast the vessel passes it. That is a different round.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
