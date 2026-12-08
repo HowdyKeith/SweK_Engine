@@ -3617,10 +3617,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-direction-on-high-half",
-        blocker: "OPEN",
+        blocker: "OPEN -- TAKEN 2026-12-08 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice: scoping, then registration",
         what: "From the same round: on the well homed (HIGH) half, the direction costs -0.077 a life on both sets against the length's -0.013 to -0.015; the direction carries most of the correction's harm there as well as most of its help on the LOW half.",
         how: "Register first: a gated direction (correct the direction only when the fly's own home is poor by a stated, unfitted measure) against BEFORE and OWN on fresh mixed sets, both halves read, the rule fixed before any fly.",
         why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
+    },
+    {
+        id: "fly-escape-takeoff-long",
+        blocker: "OPEN -- TAKEN 2026-12-08 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 24 of that series (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md), draws 1301 to 1348",
+        what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
+        how: "Register first: round 23's circuit, scene and floors with round 20's SMALL300; the sign test against the model's committed floor and the rank-sum against round 23's flies.",
+        why: "Whether training that works for the fly's circuit with memory also finds the model's late jump.",
     },
     {
         id: "fly-escape-rf-training-below-reflex",
