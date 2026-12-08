@@ -12,5 +12,6 @@
  "shipVersion": "v4942",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4942 at 3deefeb4c: local SHIP and afterVerdict 74/74; watcher now fetches heads after its own pushes"
+ "note": "v4942 at 3deefeb4c: local SHIP and afterVerdict 74/74; watcher now fetches heads after its own pushes",
+ "sig": "5b9b56da5785a3c1ff87af528dce74cd9fdca835960db635c11033a121e80780"
 }
