@@ -46,3 +46,13 @@ corrected direction turns some lives toward home. Of these flies in this scene; 
 set-off-mixed round's run. `node tools/ship/takeFlyGainShortTallyAll.mjs run [--jobs N]` writes
 `brain/flyGainShortTallyAllRound.jsonl`, which is committed byte for byte before `... read`. The verdict will be section 6,
 "The result".
+
+## 6. Withdrawn before any code (2026-12-08)
+**This round was registered without checking main, and its question had already been answered there.** Another chat's
+short-tally mixed round (`brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md` section 7, read 2026-12-06; its row
+`fly-gain-short-tally-all-lives` in `tools/ship/nextRounds.mjs`) flew LEN and DIR on two fresh mixed sets of 1,200. That
+answers the same question on better lives than the second halves of J1 and J2 would: on the poorly homed half both LEN and
+DIR are BETTER than the fly's own on both sets, and the direction carries about two-thirds of the gain (0.65 and 0.72).
+Nothing of this round was built or flown, and it is withdrawn. My registration of the set-off round's S2 on mixed lives
+(commit 4cc71e554) duplicated another finished round the same way. It overwrote that round's files under the same names,
+and they were restored exactly as main has them (commit e665eed13).
