@@ -102,6 +102,15 @@ const { fail, report } = partition(all);
     // KILL_NOT_VERIFIED cannot become a hard fail from source alone -- it cannot tell a kill that needs
     // checking from one whose caller does not care. You cannot promote a rule you have never watched; now it
     // is watched.
+    // v4942 -- RAISED 98 -> 100 SITES (253 -> 256 tells), DELIBERATELY, AFTER EACH KILL WAS READ AND ITS EFFECT MADE OBSERVED.
+    // afterVerdict found this row red on two arrivals, both KILL_NOT_VERIFIED. tools/ship/peerJobsCmd.mjs (2 tells, one site:
+    // taskkill /T /F on Windows, the process-group SIGKILL elsewhere) kills a job at its time limit, and the job then WAITS for
+    // the child's own close event before it reports -- the effect is read off the process, as deadlineLeak's is, and that file
+    // is on this baseline for the same reason. ai-bridge/pdfExtractBridge.js (1 tell, the PDF Extract branch) killed pdf_tools at
+    // its timeout and answered at once; it now waits up to 5 s for the close event and says "still running 5 s after the kill"
+    // when it never comes (driven by hand at v4942: a child that obeys reads a plain timeout in 307 ms, one that ignores
+    // SIGTERM reads the still-running answer in 5,301 ms). The rule cannot see either check from source, which is why it
+    // reports and does not rule; the raise names both files, and nothing else moved (frozen from a run whose only NEW was these two).
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

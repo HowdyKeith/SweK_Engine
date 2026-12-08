@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "5540ea422cca8a6721cb7a51e973a1e1d8d7a409",
+ "head": "779969bf346e35e03abce52b60f3efc247e75258",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1263,8 +1263,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3844843,
-    "sha": "5540ea422cca8a6721cb7a51e973a1e1d8d7a409"
+    "bytes": 3848327,
+    "sha": "779969bf346e35e03abce52b60f3efc247e75258"
    },
    {
     "path": "mpm3d.html",
@@ -1483,7 +1483,7 @@
    },
    {
     "path": "tools/ship/boundaryLint-selfcheck.mjs",
-    "bytes": 19681,
+    "bytes": 20831,
     "sha": "cecc622dcf598eaa920957e6db533a8599d57546"
    },
    {

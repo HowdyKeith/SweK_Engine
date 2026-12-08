@@ -173,7 +173,17 @@ function _pyCmd() { const v = process.env.VOXEL_VENV_PY; return (v && fs.existsS
 function runPdf(args, timeoutMs) {
     return new Promise((resolve) => {
         let child, outBuf = "", errBuf = "", done = false;
-        const t = setTimeout(() => { if (!done) { done = true; try { child && child.kill(); } catch {} resolve({ ok: false, error: "pdf_tools timeout" }); } }, timeoutMs || 1800000);
+        // v4942: the timeout's kill is RE-CHECKED rather than assumed (tools/ship/boundaryLint's KILL_NOT_VERIFIED): the answer
+        // waits for the child's own close event, up to 5 s, and says so when it never came.
+        const t = setTimeout(() => {
+            if (done) return; done = true;
+            let answered = false;
+            const answer = (gone) => { if (answered) return; answered = true; resolve({ ok: false, error: "pdf_tools timeout" + (gone ? "" : " -- and still running 5 s after the kill") }); };
+            if (!child) return answer(true);
+            child.once("close", () => answer(true));
+            const w = setTimeout(() => answer(false), 5000); if (w.unref) w.unref();
+            try { child.kill(); } catch {}
+        }, timeoutMs || 1800000);
         try { child = spawn(_pyCmd(), [PDF_SCRIPT, ...args], { windowsHide: true }); }
         catch (e) { clearTimeout(t); return resolve({ ok: false, error: "spawn failed: " + (e && e.message) }); }
         child.stdout.on("data", d => outBuf += d); child.stderr.on("data", d => errBuf += d);

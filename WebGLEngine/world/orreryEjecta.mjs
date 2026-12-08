@@ -760,6 +760,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "brain/crabOrder42Agg.mjs",
         "brain/crabPolarity49Agg.mjs",
         "brain/crabTexture34Agg.mjs",
+        // v4942 -- TWO ARRIVED with the crab threshold line (claude/inspiring-mayer-9mdcut, rounds 55-58) merged at v4942, named by orreryEjecta-selfcheck in step 4b's run (dependantsOf run, not typed): the aggregation scripts of rounds 55-56 and 57-58 read Treadmill_data.csv.
+        "brain/crabCV5556Agg.mjs",
+        "brain/crabCV5758Agg.mjs",
     ]),
     // v4939 -- vendor/abyssal-garden and vendor/atlantis (noniv's two WebGPU pages, MIT) arrived with the garden lifts merged at v4939, with no entry; dependantsOf run, not typed. The sea ambience's gate reads the
     // garden's music source; the atlantis patch library reads every vendored file (its DIR is written joined so this scan can see it).

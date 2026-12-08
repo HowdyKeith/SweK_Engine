@@ -322,8 +322,17 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             cause: "male-cns gained one baked data file (cargo at max(1, round(bytes / 4096))) and atlantis and abyssal-garden arrived as new bodies with their files and arrival dates; male-cns's `bytes` moved too and reaches nothing, as recorded",
             control: "on the v4937 bake (d16a5b3f), ONLY today's male-cns gives 25d618e0, ONLY atlantis added 80c9dba6 and ONLY abyssal-garden added 2b2bed94; on today's, male-cns's v4937 form gives c02484af, " +
                      "taking out atlantis 89892c54, abyssal-garden 0518c885 and both 25d618e0 -- none is the previous key, so all three move it together" }),
+        // v4942 -- ONE BODY, MY OWN LINE'S. claude/code-review-nr3a0i's Round 5 (fly-left-reconstruction-check) and T4/T5 status check (Parts 129/130) baked two more files
+        // into vendor/male-cns, 30 -> 32. That branch re-baked orrery.json (c1f296e8, 5d2bbaba) and did not re-take this key -- v4937's miss, made again by the same line --
+        // so afterVerdict found it red past a SHIP verdict. MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks, against main's committed v4939 bake), not read off the diff.
+        Object.freeze({ version: "v4942", commit: "ship", hash: "218d821e", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "male-cns gained two baked data files, lplc2-reconstruction.json (252,535 bytes) and t4t5-status.json (174,596), cargo at max(1, round(bytes / 4096)) each; its `bytes` and PROVENANCE.md's size " +
+                   "moved too (31,444 -> 33,582, 8 tons either way) and reach nothing, as recorded",
+            control: "on main's v4939 bake (48b761e9), ONLY today's male-cns gives 218d821e and putting male-cns's v4939 form back into today's gives 48b761e9; ONLY lplc2-reconstruction.json added gives e1345ec3, " +
+                     "ONLY t4t5-status.json 4703e63d, and ONLY the two size changes 48b761e9 -- so the two files move it together and nothing else does; no other body differs from main" }),
     ]),
-    current: "48b761e9",
+    current: "218d821e",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
