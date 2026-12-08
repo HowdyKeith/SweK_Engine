@@ -57,7 +57,7 @@
     <textarea id="inputs" spellcheck="false" placeholder="D:\Scans\Issue 4.pdf&#10;D:\Scans\Magazines"></textarea>
     <div class="inline">
       <button id="bAddFiles">Browse for PDFs or a folder</button>
-      <label><input type="checkbox" id="recursive" checked> Include subfolders</label>
+      <label><input type="checkbox" id="recursive"> Include subfolders</label>
       <button id="bClear">Clear</button>
     </div>
   </section>
@@ -73,13 +73,13 @@
   <section>
     <h2>3. Options</h2>
     <div class="inline">
-      <label><input type="checkbox" id="shrink" checked> Shrink images over</label>
-      <input type="number" id="maxKB" min="50" step="64" value="1024"> KB
+      <label><input type="checkbox" id="shrink"> Shrink images over</label>
+      <input type="number" id="maxKB" min="50" step="64" placeholder="1024"> KB
       <span class="hint">re-saved as a JPG of about that size: quality first, then width and height</span>
     </div>
     <div class="inline">
       <label>Stop when free space drops below</label>
-      <input type="number" id="minFreeMB" min="0" step="100" value="500"> MB
+      <input type="number" id="minFreeMB" min="0" step="100" placeholder="500"> MB
       <span class="hint">checked before each PDF and before each image is written</span>
     </div>
     <div class="inline"><button id="bSave">Save as defaults</button><span id="saveMsg" class="hint"></span></div>
@@ -106,7 +106,11 @@
   <div class="bot"><span class="hint" id="dlgHint" style="flex:1"></span><button id="dlgCancel">Cancel</button><button id="dlgAddPdfs">Add ticked PDFs</button><button id="dlgPick" class="go">Use this folder</button></div>
 </div></div>
 
-<script>
+<script type="module">
+// Settings load from the engine and save back to it, so they go through ui/roundTrip.js: a field that never
+// loaded is shown as "not loaded" and LEFT OUT of the save, and the engine keeps what it had. A failed load
+// can then never write blank folders or a zero over the saved ones.
+import { applyLoaded, collectIfKnown, isKnown } from "/ui/roundTrip.js";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
@@ -115,20 +119,38 @@ async function api(p, body) {
   return r.json();
 }
 function inputs() { return $("inputs").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
-function addInput(p) { const cur = inputs(); if (!cur.includes(p)) { cur.push(p); $("inputs").value = cur.join("\n"); } }
+// The picked-paths list and the browse box are WORKING STATE, not saved settings: neither is loaded from the
+// engine's config nor saved back to it, so they do not go through ui/roundTrip.js. One setter for both.
+function showText(id, v) { $(id).value = v; }
+function addInput(p) { const cur = inputs(); if (!cur.includes(p)) { cur.push(p); showText("inputs", cur.join("\n")); } }
+const FIELDS = ["dest", "movedDir", "recursive", "minFreeMB"];
+// Only what the page KNOWS goes in; anything left out keeps the engine's saved value.
 function opts() {
-  return { inputs: inputs(), dest: $("dest").value.trim(), movedDir: $("movedDir").value.trim(), recursive: $("recursive").checked,
-           maxKB: $("shrink").checked ? Math.max(50, +$("maxKB").value || 1024) : 0, minFreeMB: Math.max(0, +$("minFreeMB").value || 0) };
+  const o = { inputs: inputs() };
+  for (const k of FIELDS) collectIfKnown(o, k, $(k));
+  if (typeof o.dest === "string") o.dest = o.dest.trim();
+  if (typeof o.movedDir === "string") o.movedDir = o.movedDir.trim();
+  if (isKnown($("shrink"))) {
+    if (!$("shrink").checked) o.maxKB = 0;                 // 0 = never shrink
+    else if (isKnown($("maxKB"))) collectIfKnown(o, "maxKB", $("maxKB"));
+  }
+  return o;
 }
 
 async function loadConfig() {
-  const c = await api("config");
-  if (!c.ok) { $("summary").textContent = c.error || "could not reach the engine"; return; }
-  $("dest").value = c.dest; $("movedDir").value = c.movedDir; $("recursive").checked = c.recursive !== false;
-  $("shrink").checked = c.maxKB > 0; if (c.maxKB > 0) $("maxKB").value = c.maxKB; $("minFreeMB").value = c.minFreeMB;
+  let c = null;
+  try { c = await api("config"); } catch {}
+  if (!c || !c.ok) {
+    for (const k of [...FIELDS, "shrink", "maxKB"]) applyLoaded($(k), undefined);
+    $("summary").textContent = (c && c.error) || "could not read the saved settings -- fields marked not loaded keep their saved values";
+    return;
+  }
+  for (const k of FIELDS) applyLoaded($(k), c[k]);
+  applyLoaded($("shrink"), c.maxKB === undefined ? undefined : c.maxKB > 0);
+  applyLoaded($("maxKB"), c.maxKB > 0 ? c.maxKB : undefined);
 }
 $("bSave").onclick = async () => { const o = opts(); delete o.inputs; const c = await api("config", o); $("saveMsg").textContent = c.ok ? "saved" : (c.error || "not saved"); setTimeout(() => $("saveMsg").textContent = "", 2500); };
-$("bClear").onclick = () => { $("inputs").value = ""; };
+$("bClear").onclick = () => showText("inputs", "");
 
 // ---- browse dialog ----
 let dlgMode = "", dlgDir = "";
@@ -136,7 +158,7 @@ async function dlgLoad(dir) {
   const r = await api("browse?dir=" + encodeURIComponent(dir || ""));
   $("dlgRoots").innerHTML = (r.roots || []).length > 1 ? r.roots.map(x => `<button data-root="${esc(x)}">${esc(x)}</button>`).join(" ") : "";
   if (!r.ok) { $("dlgList").innerHTML = `<div class="hint">${esc(r.error)}</div>`; return; }
-  dlgDir = r.dir; $("dlgPath").value = r.dir; $("dlgUp").disabled = !r.parent; $("dlgUp").dataset.to = r.parent || "";
+  dlgDir = r.dir; showText("dlgPath", r.dir); $("dlgUp").disabled = !r.parent; $("dlgUp").dataset.to = r.parent || "";
   const sep = r.sep || "/";
   const join = (n) => r.dir.endsWith(sep) ? r.dir + n : r.dir + sep + n;
   let h = r.dirs.map(d => `<div class="item" data-dir="${esc(join(d))}">&#128193; ${esc(d)}</div>`).join("");
