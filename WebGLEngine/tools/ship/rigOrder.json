@@ -137,6 +137,34 @@
    "note": "H88: a search at price 0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04"
   },
   {
+   "round": "89",
+   "priority": -3,
+   "hours": 6,
+   "why": "a warm start at 0.64: H88's search from H75's 0.32 networks instead of wip; was the start what lost two seeds",
+   "note": "H89: H88's search at 0.64 on seeds 26011-26014, each started from H75's 1800-iteration network of the same seed instead of wip: was the start what lost two seeds"
+  },
+  {
+   "round": "90",
+   "priority": -3,
+   "hours": 6,
+   "why": "four new seeds at 0.64: is H88's low-power champion a lucky draw",
+   "note": "H90: H88's search at 0.64 on four new seeds 40001-40004: is H88's low-power champion a lucky draw"
+  },
+  {
+   "round": "91",
+   "priority": -3,
+   "hours": 6,
+   "why": "continues H88's four searches at 0.64 from 1800 to 3600 iterations: were the failed seeds stuck or short",
+   "note": "H91: continues H88's four searches at 0.64 from their stored states, 1800 to 3600 iterations: were the failed seeds stuck or short"
+  },
+  {
+   "round": "92",
+   "priority": -3,
+   "hours": 6,
+   "why": "the search at 0.48, between H75's 0.32 and H88's 0.64: where does the search stop finding the low-power pilot",
+   "note": "H92: H88's search at price 0.48: where between 0.32 and 0.64 does the search stop finding the low-power pilot"
+  },
+  {
    "round": "65",
    "priority": -4,
    "hours": 20,
