@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-08T20:42:25.475Z",
+ "captured": "2026-12-08T20:54:51.365Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -131,7 +131,8 @@
   "render/subAquarium3dDark-selfcheck.mjs": 78,
   "render/subAquariumKinds-selfcheck.mjs": 97,
   "brain/sleighRun-selfcheck.mjs": 2178,
-  "tools/ship/sleighPage-selfcheck.mjs": 11160
+  "tools/ship/sleighPage-selfcheck.mjs": 17300,
+  "render/xmasPack-selfcheck.mjs": 45
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -262,7 +263,8 @@
   "render/subAquarium3dDark-selfcheck.mjs": "2026-11-20T17:23:50.511Z",
   "render/subAquariumKinds-selfcheck.mjs": "2026-11-20T17:23:50.511Z",
   "brain/sleighRun-selfcheck.mjs": "2026-12-08T20:42:25.475Z",
-  "tools/ship/sleighPage-selfcheck.mjs": "2026-12-08T20:42:25.475Z"
+  "tools/ship/sleighPage-selfcheck.mjs": "2026-12-08T20:54:51.365Z",
+  "render/xmasPack-selfcheck.mjs": "2026-12-08T20:54:51.365Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -393,7 +395,8 @@
   "render/subAquarium3dDark-selfcheck.mjs": "alone",
   "render/subAquariumKinds-selfcheck.mjs": "alone",
   "brain/sleighRun-selfcheck.mjs": "alone",
-  "tools/ship/sleighPage-selfcheck.mjs": "alone"
+  "tools/ship/sleighPage-selfcheck.mjs": "alone",
+  "render/xmasPack-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -524,7 +527,8 @@
   "render/subAquarium3dDark-selfcheck.mjs": 0,
   "render/subAquariumKinds-selfcheck.mjs": 0,
   "brain/sleighRun-selfcheck.mjs": 0,
-  "tools/ship/sleighPage-selfcheck.mjs": 0
+  "tools/ship/sleighPage-selfcheck.mjs": 0,
+  "render/xmasPack-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1080,9 +1084,14 @@
    2178
   ],
   "tools/ship/sleighPage-selfcheck.mjs": [
-   11678,
-   10772,
-   11160
+   16067,
+   16759,
+   17300
+  ],
+  "render/xmasPack-selfcheck.mjs": [
+   35,
+   57,
+   45
   ]
  }
 }
