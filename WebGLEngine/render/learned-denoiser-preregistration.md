@@ -12437,3 +12437,61 @@ cache folder>`, producing render/denoise-results-upscale-lumreject-r93.json.
 - If the runner cannot take it (no peer watching, the job failing three times), the same command is run by hand in a fresh clone at the
   round's commit, as before, and the section that reads it says which way it ran.
 - Section 206 reads it.
+
+## 206. ROUND 93's VERDICT -- BOTH FAIL: Bt_L IS WORSE THAN Bt WITH THE LIGHTS MOVING (12.03 % AT TAU 0.10, 8.15 % AT 0.25) AND JUST AS WORSE WHERE THEY ARE STILL. MOVING LIGHTS CLOSE AS A TARGET
+
+(Sections 202 and 204 are still held for rounds 91 and 92, whose runs are still on the rig.)
+
+**How it ran.** This was the first run through the Brain Job Repo Report Runner. Keith submitted job `r93-test` at the round's commit,
+62eef95d, and the peer Greener took it (i7-6850K, 12 cores, win32, node v24.15.0). The fly verdict was FLOWN, exit 0, in 30,931 s (8.6
+hours; section 205's estimate was about 7). The file came back on the `peer-jobs` branch (commit 2fd6b93f9) as
+rig-out/denoise-r93-test--denoise-results-upscale-lumreject-r93.json: 21,726 bytes, sha-256 f07deb6f...7105b2, matching the report. It was
+committed byte for byte and unread at afe10c533, and read after that. determinism: true.
+
+**The hypotheses** (verdict(), the exact sign-flip test over 48, Holm; display relMSE; effects are per scene, against Bt, and positive means
+Bt_L lower):
+
+| | mean effect | scenes where Bt_L is lower | p | status |
+|---|---|---|---|---|
+| H93a, tau 0.10 | **-12.03 %** | 8 of 48 | 0.99999 | not supported |
+| H93b, tau 0.25 | **-8.15 %** | 10 of 48 | 0.99994 | not supported |
+
+**The controls hold.** C1: Bt beats the noisy input on 48 of 48 and the filter on 46 of 48, against the 44 required. C3: no scene is near
+its floor. C2 (round 72's shuffled U_TH on Bt_L's history at tau 0.10) is 338 % worse than Bt_L. C4 and C5 hold. The run counts, and so
+the failure belongs to the rule.
+
+**Descriptive.**
+- **Ratio of the means, moving:** tau 0.10 is 5.49 % above Bt and tau 0.25 is 3.52 % above (the sign-flip test reads the per-scene mean
+  above). Bt_L is lower on 8 and 10 of 48.
+- **Still twins:** tau 0.10 is 8.15 % above Bt and tau 0.25 is 5.74 % above. Neither tau meets the shipping condition (at most 1 %).
+- **By family, moving** (mean per-scene effect):
+  - R: tau 0.10 -13.65 %, tau 0.25 -7.09 %.
+  - C: tau 0.10 -3.76 %, tau 0.25 -2.77 %.
+- **By family, still:**
+  - R: tau 0.10 -14.85 %, tau 0.25 -7.98 %.
+  - C: tau 0.10 -6.70 %, tau 0.25 -5.26 %.
+- **History:** Bt keeps 5.03 frames on average with the lights moving and 5.05 still. Bt_L keeps 3.57 and 4.27 moving, and 3.66 and 4.33
+  still. It restarts 8.41 % and 2.53 % of pixels with the lights moving, and 8.22 % and 2.49 % where they are still.
+- **Bt against one frame (B1):** 6.33 % better with the lights moving and 8.78 % still. As in round 83, moving lights take some of Bt's
+  gain. On C, Bt's own error is 3.0 % higher moving than still (0.003551 against 0.003448); on R it is 1.3 % higher.
+
+**What it says.** The rejection fires on noise rather than on light. It restarts as many pixels where nothing moves (8.22 %) as where the
+lights move (8.41 %). At 4 samples a frame, the 3 x 3 mean's own noise is larger than the shading change a moving light makes between frames,
+so r crosses tau about as often in both cases. Each restart throws away history (5.0 frames down to 3.6), and that costs more than the
+stale shading it removes, most of all on R, where the history has the most to give. On C, where the lights' effect on Bt is largest, Bt_L
+loses least, but it still loses.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H93a holds, at 1-4 %): missed. It went the other way, at -12.03 %.
+- **P3** (H93b holds, with a smaller gain than H93a's): missed. It did not hold. Tau 0.25 is less bad than tau 0.10, which matches only the
+  ordering.
+- **P4** (the gain is C's): missed as stated, because there is no gain on either family. C loses less than R.
+- **P5** (on the still twins, tau 0.10 costs more than 1 % and tau 0.25 less): half held. Tau 0.10 cost 8.15 %, but tau 0.25 cost 5.74 %,
+  not less than 1 %.
+
+**The outcome, as section 205 fixed it: "Both fail."** The clamp already takes what a luminance test can see at these sample counts, and
+C's loss with the lights moving belongs to the light, not to the history. **Moving lights close as a target.** Nothing goes into Bt, and
+accumulateUpscaled's `lumTau` stays an option off by default, kept for this record. A rejection gated on a detected light change was the
+next question only if a tau held but cost the still twins, so it is not opened. Any later look at a shading-aware history would need a
+denoised or many-frame estimate of mu, which would be a new registration on fresh scenes.
