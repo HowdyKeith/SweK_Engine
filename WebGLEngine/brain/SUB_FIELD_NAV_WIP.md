@@ -1257,6 +1257,34 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** One battery, one hotel load, no recharge; the ships hold course and are told exactly; the rule uses the true position, the true charge and a path ratio measured on these missions (a worse estimate is a different round); the rule watches energy only, not the ships (a cap that slows near ships is a different arm); the missions are one chord window, and with a bigger battery the rule would never slow. A SUPPORTED reading is "on 900 to 1,050 m missions the charge-following cap matched the best fixed cap and collided no more than the slowest", not "adaptive is better than fixed".
 
+## FOLLOW-UP 19 [SERIES B]: DEV NOTE (written after the DEV run, BEFORE HELD19 is flown)
+
+**Built.** `brain/subEnergyAdaptiveNav.mjs` (the flight loop written out a third time with the cap a function of the charge, the cap rule `capFor`, `pathLeft`, the arm names, the margin designation), `tools/ship/subEnergyAdaptiveStudy.mjs` (the command, the summary, the pairs, the cap share, the verdict, the controls) and their two gates. Serial mutation pass: the module 98 mutants (75 red, 4 more closed by rows, 19 left: all in the copied flight loop, 12 equivalent or unreachable and 7 not reached), the study 123 mutants (114 red, 7 more closed, 2 left). The SABOTAGE LOGs are in the gate headers. Nothing earlier was edited.
+
+**A registered check changed in the doing, said plainly.** The registration says the rule is checked with a battery "too large to bind (say 1e9 J)". The needs layer clamps the charge to the battery's capacity (3 MJ), so a bigger starting charge is not a bigger battery (the cap fell to 2.5 within seconds). The same check is done on the rule's two limits with a joules table of zero (every speed fits: the adaptive arm flies the reference's flight) and of 1e12 (none fits: it flies the 1.5 floor); both hold field for field. Nothing else in the registration moved.
+
+**The checks held (E1).** On five DEV missions the reference and the fixed arms in the new loop are `subEnergyNav.flyCapped`'s flights, the reference and @2.5 at 450 s are `flyMission`'s, and the two limits of the rule fly the reference and @1.5 (40 flights).
+
+**DEV, 30 missions from seed 1, flown once, 210 flights.**
+
+| arm | completed | energy-out | collided | left | timeout | median time | J/m |
+|---|---|---|---|---|---|---|---|
+| reference | 2 | 20 | 7 | 1 | 0 | 381 s | 2,731 |
+| fixed @2.5 | 17 | 0 | 11 | 2 | 0 | 476 s | 1,947 |
+| fixed @2.0 | 21 | 0 | 6 | 3 | 0 | 581 s | 1,326 |
+| fixed @1.5 | 22 | 0 | 5 | 3 | 0 | 802 s | 823 |
+| adaptive, m = 1.1 | 19 | 0 | 11 | 0 | 0 | 433 s | 2,381 |
+| adaptive, m = 1.25 | 16 | 0 | 12 | 2 | 0 | 442 s | 2,237 |
+| adaptive, m = 1.4 | 18 | 0 | 11 | 1 | 0 | 452 s | 2,140 |
+
+(The fixed rows are FOLLOW-UP 18's DEV flights again: the same missions and arms, the same numbers.)
+
+**The rule designates m = 1.1** (19 completed, the most; ties go to the smaller). E6 predicted 1.25 or 1.4: it will be scored a miss.
+
+**What it shows, said as DEV and nothing more.** The rule keeps the vessel fast: it spends 24 percent of its ticks at 3.0, 65 percent at 2.75 and 11 percent at 2.5 at m = 1.1, and at m = 1.4 only 14 percent at 2.25 and none lower. A path ratio of 1.21 and the charge left cover these missions at 2.5 or better until late, so the arm does not go slow except near the end. It ends energy-out on none (A3 looks safe) but it collides as much as fixed @2.5 (11 to 12 against @1.5's 5), so **A2 (collisions at most @1.5's) looks likely to fail on DEV**, and its completed count (16 to 19) is below the best fixed arm's (22). Nothing was changed because of that: the margins, the rule and the bars are as registered.
+
+**What DEV does NOT say.** It chose one margin by the registered rule; it is not a result. HELD19 (60 missions from seed 20,001) is flown next, once, with `--margin 1.1`.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
