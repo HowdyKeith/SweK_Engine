@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-08T22:11:36.962Z",
+ "captured": "2026-12-08T22:17:46.000Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -134,7 +134,8 @@
   "tools/ship/sleighPage-selfcheck.mjs": 17300,
   "render/xmasPack-selfcheck.mjs": 45,
   "tools/ship/bomberSecondPass-selfcheck.mjs": 1301,
-  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 1505
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 1505,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 1642
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -268,7 +269,8 @@
   "tools/ship/sleighPage-selfcheck.mjs": "2026-12-08T20:54:51.365Z",
   "render/xmasPack-selfcheck.mjs": "2026-12-08T20:54:51.365Z",
   "tools/ship/bomberSecondPass-selfcheck.mjs": "2026-12-08T21:47:43.354Z",
-  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-08T22:11:36.962Z"
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-08T22:11:36.962Z",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "2026-12-08T22:17:46.000Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -402,7 +404,8 @@
   "tools/ship/sleighPage-selfcheck.mjs": "alone",
   "render/xmasPack-selfcheck.mjs": "alone",
   "tools/ship/bomberSecondPass-selfcheck.mjs": "alone",
-  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "alone"
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -536,7 +539,8 @@
   "tools/ship/sleighPage-selfcheck.mjs": 0,
   "render/xmasPack-selfcheck.mjs": 0,
   "tools/ship/bomberSecondPass-selfcheck.mjs": 0,
-  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 0
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1110,6 +1114,11 @@
    1406,
    1501,
    1505
+  ],
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": [
+   1454,
+   1457,
+   1642
   ]
  }
 }
