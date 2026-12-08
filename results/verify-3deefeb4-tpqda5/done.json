@@ -1,0 +1,13 @@
+{
+ "id": "verify-3deefeb4-tpqda5",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 3495.27,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-08T15:29:34.885Z",
+ "note": "verify ALL GREEN; afterVerdict exited 1; 1 RED row(s), the first: RED 43/74 tools/ship/peerJobs-selfcheck.mjs exit 1 397173 ms -- reads the timing record the verdict "
+}
