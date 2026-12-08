@@ -1,8 +1,8 @@
 {
  "id": "r94-test",
- "n": 2,
+ "n": 3,
  "peer": "Greener",
  "exit": 2,
  "note": "the runner exited 2",
- "at": "2026-12-08T16:15:33.517Z"
+ "at": "2026-12-08T16:26:39.987Z"
 }

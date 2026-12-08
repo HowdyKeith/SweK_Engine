@@ -1,0 +1,13 @@
+{
+ "id": "r94-test",
+ "peer": "Greener",
+ "status": "failed",
+ "exit": 2,
+ "seconds": 30.614,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-08T16:26:39.987Z",
+ "note": "failed 3 times: the runner exited 2"
+}
