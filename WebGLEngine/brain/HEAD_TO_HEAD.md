@@ -3845,3 +3845,46 @@ Part A: BEATS 92, TIES 6, IS BEHIND 2. Part B: BEATS 88, TIES 10, IS BEHIND 2. P
 
 ### 7. What this does NOT say
 It does not say 0.64 is a price anyone should fly at, or that a pilot of a few hundred watts is usable; it says nothing about prices between 0.32 and 0.64 or above. There is no stored law or network at 0.64, so Parts B and C read against comparators of lower prices. Four seeds are four draws, and a twin pairing across the same seed is not independent. If H87 finds H75's searches short, H88's 1800-iteration networks are short too, and its comparison with H75 is of two searches stopped at the same point. It says nothing about H64 to H67, H69, H70 or H87.
+
+## Round H88, RESULT (2026-12-08): AT 0.64 THE DESCENT GOES ON FOR ONE SEED IN FOUR -- THE CHAMPION (0.51 KW) BEATS C02, THE LAW OF 0.04 AND H75'S CHAMPION, BUT TWO SEEDS END BEHIND THEIR 0.32 TWINS, DRAW MORE POWER AND LOSE SUBS; NO FLOOR IS REACHED, AND THE SEARCH NO LONGER FINDS THE LOW-POWER PILOT RELIABLY
+Searched and flown on a peer, not in the sandbox: peer job `rig-h88` on Greener (Intel i7-6850K, 12 workers), pinned to commit eba333f48. The four searches took 20,154 s and the flight 102 s on ids 108200-108399, 160 s, dark and lit. No seed was interrupted. The data was committed unread at `5b2f36047` (the job log was not opened) and read once with `node tools/ship/headToHead88Cmd.mjs fly --from-json brain/rig-results/head-to-head88.json`, which left the data file unchanged. **All 16 checks pass.**
+
+**The verdict, as printed (8 parts):** THE CHAMPION BEATS C02; THE CHAMPION BEATS THE LAW OF PRICE 0.04; THE CHAMPION BEATS H75'S CHAMPION; TWINS: 1 AHEAD, 2 BEHIND, 1 TIED; LOST SUBS IN THE P64 NETWORKS: p64_26011 8, p64_26012 22, p64_26014 1; NETWORKS NOT BEHIND C02: 4 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H75'S CHAMPION'S: YES; AT 0.32 THE CHAMPION TIES H75'S CHAMPION, AT 0.16 THE CHAMPION IS BEHIND H61'S CHAMPION.
+
+**The numbers** (penalised priced score at 0.64 unless named, paired by id, 200 ids).
+- **The champion is seed 26013**, the best held-out value at every checkpoint (0.1298, 0.1457, 0.1942, 0.2111 at 900 to 1800) and the best network on the audit (mean 0.1929). At 0.32 it was the weakest of H75's four.
+- **The champion against:** `c02` +2.2407 (se 0.0545; better 200 of 200), `q04` +1.5088 (se 0.0507), H75's champion `p32_26014` +0.0343 (se 0.0124; better 118, worse 82) and H61's champion `p16_26012` +0.1883 (se 0.0164), all BETTER.
+- **Twins (`p64_<seed>` minus `p32_<seed>` at 0.64):** 26013 +0.1781 (se 0.0114), BETTER; 26011 -0.0396 (se 0.0207), TIES; 26012 -0.2504 (se 0.0189) and 26014 -0.2103 (se 0.0152), WORSE. Read at 0.32 three of the four new networks are behind their twins and only 26013 ahead.
+- **Group:** the audit means at 0.64 average -0.0114 for the four new networks against +0.0692 for H75's four read at the same price (arithmetic on the printed means; no paired se is printed for the groups).
+- **Power** (mean of dark and lit, kW): the champion 0.51 against H75's champion's 0.66 (-0.15); its lowest audit run 0.368 kW, its mean dark thrust -0.11, and it loses no run. The other three draw 0.90 (26011, twin 0.93), 1.01 (26014, twin 0.66) and 1.16 (26012, twin 0.85).
+- **Score bought with that power:** the champion's dark / lit score is 0.5277 / 0.5160, against the autopilot's 0.7402 / 0.7522 and H75's champion's 0.5832 / 0.5834.
+- **The searches:** every one starts at `wip`'s value at 0.64, -3.2723. At 1800 the held-out values are 26013 0.2111, 26011 -0.0112, 26014 -0.0651, 26012 -0.2671. The champion's held-out value was still rising at the end (+0.0169 from 1500 to 1800); 26011's and 26012's fell over the same span. Flights lost during the searches: 26012 3,831, 26011 3,297, 26014 1,199, 26013 409.
+- **Lost runs on the audit:** `p64_26012` 22 of 400 (14 dark, 8 lit), `p64_26011` 8, `p64_26014` 1, the champion none.
+- **The generalisation gap** at 1800: the champion 0.0334 (H75's champion 0.0458 at 0.32); the other three 0.1053 to 0.1695.
+- **Other prices:** at 0.32 the champion ties H75's champion (-0.0136, se 0.0109); at 0.16 it is behind H61's champion (-0.0564, se 0.0121) and H75's (-0.0375, se 0.0105).
+
+**What this shows.**
+- **The descent in power has not found its floor.** The best network at 0.64 draws 0.51 kW, a further 0.15 kW below the 0.32 champion, with no lost run, a lowest run of 0.368 kW and a negative mean dark thrust. Its score falls with it (about 0.52 against 0.58 at 0.32), so the price is still buying power at the cost of score, as it has at every doubling since 0.08.
+- **But only one seed in four makes the descent.** At 0.32 all four of H75's networks sat between 0.66 and 0.93 kW; at 0.64 two of the four new ones draw MORE than their 0.32 twins, end with negative held-out values, and lose subs. The group at 0.64 is worse on average, at its own price, than H75's 0.32 networks read at 0.64. Doubling the price made the search's start much worse (-3.27) and the landscape harsher: the seeds that did not find a low-power pilot early spent the search in lost flights (3,297 and 3,831 of them) and never did.
+- **Which seed wins depends on the price.** 26013 was H75's weakest seed at 0.32 and is the champion at 0.64; 26014, H75's champion and H87's, is behind its twin here. Seeds are not a property of the network family that carries from one price to the next.
+- **The held-out pick worked this time.** The champion by held-out value is also the best on the audit, unlike H71 and H85.
+- **H87's answer does not carry to this price.** At 0.32, 1800 iterations were enough for the champion; at 0.64 the champion was still rising on held-out at 1800, and two seeds were nowhere near a good region. Whether 0.64 needs longer, or a better start, is not tested.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: BEATS (92).
+  - Part B: BEATS (88).
+  - Part C: BEATS (45, the modal call).
+  - Part E: at least one network loses a run (60; three do).
+  - Part F: 4 OF 4 (70).
+  - Part G: YES (80).
+  - Part H at 0.16: IS BEHIND (60).
+  - The champion's mean power is not below 0.5 kW (55 against 45; it is 0.51).
+  - The lowest audit run is not at or below 250 W (65 against 35; it is 368 W).
+  - The champion's held-out value at 1800 is above `wip`'s start (95), and `wip`'s start is below -2.0 (85; -3.27).
+  - No interruption (75 against 25).
+- **Missed:**
+  - Part D: 1 AHEAD (12), not the modal 3 (32); two seeds BEHIND.
+  - Part H at 0.32: TIES (40), not the modal IS BEHIND (45).
+
+**What this does NOT say.** Four seeds are four draws, and one good seed carries every champion reading; a different four could put the champion either side of H75's. It does not say whether the two failed seeds were short of iterations or stuck: H87's continuation was at 0.32, not here. It says nothing about prices between 0.32 and 0.64 or above 0.64, and nothing about whether a 0.5 kW pilot scoring about 0.52 is usable. H64, H66 and H70 are registered, built and not flown (their results on the queue branch are failed and must be cleared before they queue again).
