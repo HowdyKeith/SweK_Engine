@@ -3617,7 +3617,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-direction-on-high-half",
-        blocker: "OPEN -- TAKEN 2026-12-08 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice: scoping, then registration",
+        blocker: "OPEN -- TAKEN 2026-12-08 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_DIRECTION_GATE_WIP.md (the direction gated by the tallies' length ratio, on mixedLives 760000000 and 770000000)",
         what: "From the same round: on the well homed (HIGH) half, the direction costs -0.077 a life on both sets against the length's -0.013 to -0.015; the direction carries most of the correction's harm there as well as most of its help on the LOW half.",
         how: "Register first: a gated direction (correct the direction only when the fly's own home is poor by a stated, unfitted measure) against BEFORE and OWN on fresh mixed sets, both halves read, the rule fixed before any fly.",
         why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
