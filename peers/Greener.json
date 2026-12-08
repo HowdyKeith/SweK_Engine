@@ -10,7 +10,7 @@
   "job": "verify-25c9b5e5-tpqjsr"
  },
  "since": "2026-12-08T17:17:04.210Z",
- "seen": "2026-12-08T17:27:15.061Z",
+ "seen": "2026-12-08T17:37:12.248Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
