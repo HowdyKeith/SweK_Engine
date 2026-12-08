@@ -80,6 +80,14 @@ export const sign = (spec, key) => crypto.createHmac("sha256", String(key)).upda
 export const specDigest = (spec) => crypto.createHash("sha256").update(canonical(spec)).digest("hex");
 /** A digest's shape: 64 lower-case hex characters. */
 export const DIGEST = /^[0-9a-f]{64}$/;
+// 2026-12-08 -- Keith, of a watcher's "request <id>: NOT RUN (waiting for approval ...)" line: "it could also include the dos command to copy and run, to approve it". The lines a waiting
+// request's row carries: the folder of the checkout this command runs from (an approval needs a checkout whose peerJobsCmd has `approve`: Keith's first try was an older folder whose had not),
+// then `approve --id` for that ONE request -- interactive, so it still shows the request and asks y/r -- one line each, to copy. `id` is a request id the queue already checked (P.isId).
+export function approveHint(id, engDir, platform = process.platform) {
+    const dir = String(engDir), win = platform === "win32";
+    const quoted = win ? (/[\s"&()^%!<>|]/.test(dir) ? '"' + dir.replace(/"/g, "") + '"' : dir) : (/^[\w@%+=:,./-]+$/.test(dir) ? dir : "'" + dir.replace(/'/g, "'\\''") + "'");
+    return ["to approve it, copy and run these two lines (this runner's own checkout):", (win ? "cd /d " : "cd ") + quoted, "node tools/ship/peerJobsCmd.mjs approve --id " + id];
+}
 /** The words `approve` shows for a request, one line each (the dock's card shows the same): what runs, the commit, who asked and when, the target, and the note when there is one. */
 export function approvalLines(s) {
     const what = s.kind === "gate" ? "gate     " + s.gate

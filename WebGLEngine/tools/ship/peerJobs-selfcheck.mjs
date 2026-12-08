@@ -89,6 +89,11 @@
 //   accepted 2 | C3 the note dropped from approvalLines 3 | C4 a request with a result still listed 1 | C5 a cancelled request approvable 1 | C6 `pending --no-sync` fetches anyway 1 | C7 the digest
 //   never compared 2 | C8 a refused digest exits 0 2 | C9 the spec carried in the JSON 1 | C10 the commit's lines left out 1 | C11 --digest without --yes accepted 1.
 //   FIRST RUN: C7 went red, then the gate THREW (the wrongly signed request was gone, and the next step read its file): that step now changes nothing when the request is gone, and C7 re-ran 2 red.
+// TWELFTH PASS (2026-12-08, the lines that approve a waiting request -- Keith: "it could also include the dos command to copy and run, to approve it"; P.approveHint and the runner's
+//   listing; one mutant at a time in the real tree, each restored and sha-checked, every run printed its pass/fail line): H1 Windows `cd` without /d 1 red | H2 a Windows path never quoted 1 |
+//   H3 `&` not quoted on Windows 1 | H4 a POSIX path never quoted 1 | H5 a POSIX quote not escaped 1 | H6 the cd to the working folder, not this runner's checkout 1 | H7 the lines under a request
+//   whose result is in 1 | H8 the lines run together on one line 1 | H9 approve without --id 2 | H10 the lines never printed 1 | H11 the default platform fixed to linux 1 (graded here only
+//   because the row sets process.platform for one call; without that, a Linux run could not see it) | H12 the lines printed twice 1.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -616,6 +621,12 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         ok("!! a peer that did NOT opt in runs no request: it lists it as waiting for approval (with its gate and commit) and runs nothing; `result` says so and exits 3",
             w0.code === 0 && /request gate-pass: NOT RUN \(waiting for approval \(this peer runs no unsigned request\)\) \[gate tools\/ship\/pass-selfcheck\.mjs at [0-9a-f]{10}, priority 0, by session-1\]/.test(w0.out) && /nothing to run/.test(w0.out) && !onRemote("results/gate-pass/done.json") &&
             res0.code === 3 && /gate-pass: no result yet: waiting for approval/.test(res0.out), w0.out.split("\n").slice(-4).join(" | "));
+        // 2026-12-08 -- Keith, of that line on Greener: "it could also include the dos command to copy and run, to approve it" (his own approve had run in an older checkout, which has no `approve`)
+        const HINT_ENG = path.resolve(path.dirname(CMD), "..", ".."), hint0 = P.approveHint("gate-pass", HINT_ENG), cdLine = hint0[1] || "";
+        ok("!! the waiting request's listing carries, under it, the two lines that approve it from THIS runner's own checkout (the folder of the peerJobsCmd.mjs that printed it -- not --engine-dir, not the working folder): `cd` to it (with /d on Windows), then `approve --id <its id>`",
+            w0.out.includes(", priority 0, by session-1]\n      to approve it, copy and run these two lines (this runner's own checkout):\n      " + cdLine + "\n      node tools/ship/peerJobsCmd.mjs approve --id gate-pass\n") &&
+            cdLine.startsWith(process.platform === "win32" ? "cd /d " : "cd ") && (cdLine.endsWith(HINT_ENG) || cdLine.endsWith(HINT_ENG + '"') || cdLine.endsWith("'")) && !cdLine.includes(peer) && (w0.out.match(/to approve it, copy and run/g) || []).length === 1,
+            w0.out.split("\n").filter((l) => /gate-pass|approve|cd /.test(l)).join(" | ").slice(0, 400));
         const yesAll = O(["approve", "--yes"]), leave = O(["approve", "--id", "gate-pass"], "n\n");
         ok("!! `approve --yes` with neither --id nor --all is refused (exit 2); asked interactively, anything but y leaves the request waiting, and the request is SHOWN first: gate and limit, commit, who asked and when, target, note, the commit's subject, its branches, the gate at that commit, the change since origin/main",
             yesAll.code === 2 && /approve --yes needs --id/.test(yesAll.out) && leave.code === 0 && /left waiting/.test(leave.out) && onRemote("requests/gate-pass.json") && !onRemote("jobs/gate-pass.json") &&
@@ -632,6 +643,11 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         ok("!! a peer that OPTED IN (--run-requests) runs an unsigned request at once; a red gate is the result at once, RED, final (no attempt counted, not tried again), its note counting the FAIL rows and quoting the first; `result` lists the FAIL rows and exits 1",
             /RUNNING UNSIGNED GATE AND VERIFY REQUESTS/.test(w2.out) && /running gate-red \(an unsigned request\)/.test(w2.out) && /gate-red: red \(the gate exited 1; 2 FAIL row\(s\), the first: FAIL the second row detail\), result pushed/.test(w2.out) && d2 && d2.status === "red" && d2.exit === 1 && !onRemote("attempts/gate-red.json") &&
             res2.code === 1 && /--- 2 FAIL row\(s\) ---\n  FAIL  the second   row   detail\n  FAIL  third\n/.test(res2.out), w2.out.split("\n").slice(-3).join(" | "));
+        const w2b = W();
+        ok("!! NO approve lines where there is nothing to approve: not under a job (gate-pass, approved, run), not on a peer that opted in (it runs the request itself), not under a request whose result is in (listed DONE)",
+            !/to approve it/.test(w1.out) && !/approve --id/.test(w1.out) && !/to approve it/.test(w2.out) && !/approve --id/.test(w2.out) &&
+            /request gate-red: DONE \(red\) \[gate tools\/ship\/red-selfcheck\.mjs at [0-9a-f]{10}, priority 0, by session-1\]/.test(w2b.out) && !/to approve it/.test(w2b.out) && !/approve --id/.test(w2b.out),
+            [w1.out, w2.out, w2b.out].join(" || ").split("\n").filter((l) => /approve|DONE/.test(l)).join(" | ").slice(0, 400));
         // v4942, Greener (gate-peerjobs-3deefeb4-tpqgeb): the row above went RED on Windows ONLY. Git for Windows checks text out with CRLF (core.autocrlf) and the queue has no
         // .gitattributes, so the session's copy of peerjob.log ended its lines in \r\n and `result` printed every FAIL row with a \r still on it. Reproduced on Linux by running this
         // gate with core.autocrlf=true (that row, and only it, red). This row commits a log whose STORED bytes are CRLF (autocrlf off for that add and commit), so every platform reads CRLF.
@@ -808,6 +824,19 @@ sec("15. 2026-12-08: THE DOCK'S CARD -- WHAT WAS SHOWN, AS ONE HASH (Keith: \"a 
         J(pl.map((x) => [x.id, x.file, x.approvable])) === J([["gate-card", "gate-card.json", true], ["gate-bad", "gate-bad.json", false], [null, "junk.json", false], ["gate-gone", "gate-gone.json", false]]) &&
         pl[0].digest === P.specDigest(rq) && J(pl[1].errors) === J(["e1", "e2", "e3"]) && pl[2].digest === null && pl[3].cancelled === true && !("cancelled" in pl[0]) && pl[0].spec === rq && J(P.pendingOf({})) === "[]" && J(P.pendingOf(null)) === "[]",
         J(pl.map((x) => [x.id, x.approvable])));
+}
+sec("16. 2026-12-08: THE LINES THAT APPROVE A WAITING REQUEST (Keith, of the runner's \"NOT RUN (waiting for approval ...)\": \"it could also include the dos command to copy and run, to approve it\")");
+{
+    // the default is read at the call, so it is graded on both platforms wherever this runs (process.platform set for the one call, then put back)
+    const asPlatform = (pl, f) => { const d = Object.getOwnPropertyDescriptor(process, "platform"); Object.defineProperty(process, "platform", { configurable: true, enumerable: true, value: pl }); try { return f(); } finally { Object.defineProperty(process, "platform", d); } };
+    const H = "to approve it, copy and run these two lines (this runner's own checkout):", A = "node tools/ship/peerJobsCmd.mjs approve --id verify-25c9b5e5-tpqjsr", id = "verify-25c9b5e5-tpqjsr";
+    ok("!! approveHint is three lines: what they are for, a `cd` to the checkout (cmd's `cd /d`, which changes the drive too, on Windows; double quotes only around a Windows path with a space or a character cmd reads; on POSIX single quotes around anything not plain, a quote in it escaped), then `approve --id <id>`; the platform defaults to this one",
+        J(P.approveHint(id, "C:\\Swek_Src\\v4942\\WebGLEngine", "win32")) === J([H, "cd /d C:\\Swek_Src\\v4942\\WebGLEngine", A]) &&
+        P.approveHint(id, "C:\\Swek Src\\WebGLEngine", "win32")[1] === 'cd /d "C:\\Swek Src\\WebGLEngine"' && P.approveHint(id, "D:\\R&D\\WebGLEngine", "win32")[1] === 'cd /d "D:\\R&D\\WebGLEngine"' &&
+        J(P.approveHint(id, "/home/k/swek/WebGLEngine", "linux")) === J([H, "cd /home/k/swek/WebGLEngine", A]) && P.approveHint(id, "/home/k/my swek/Web'GL", "darwin")[1] === "cd '/home/k/my swek/Web'\\''GL'" &&
+        J(P.approveHint(id, "/x/WebGLEngine")) === J(P.approveHint(id, "/x/WebGLEngine", process.platform)) && P.approveHint("gate-a", "/x", "linux")[2] === "node tools/ship/peerJobsCmd.mjs approve --id gate-a" &&
+        asPlatform("win32", () => P.approveHint(id, "C:\\x")[1]) === "cd /d C:\\x" && asPlatform("linux", () => P.approveHint(id, "/x")[1]) === "cd /x",
+        J([P.approveHint(id, "C:\\Swek Src\\WebGLEngine", "win32")[1], P.approveHint(id, "/home/k/my swek/Web'GL", "darwin")[1]]));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

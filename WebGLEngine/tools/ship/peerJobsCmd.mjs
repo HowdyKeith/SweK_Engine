@@ -73,6 +73,7 @@ const reprobe = () => { probe = probeGpu(); say(`[peerjobs] GPU probe: ${probe.o
 const probeStale = (now) => !probe || !(now - Date.parse(probe.at) <= P.PROBE_FRESH_S * 1000);
 const caps = () => ({ name: val("--name", os.hostname().replace(/[^\w.-]/g, "-").slice(0, 40)), host: os.hostname(), cores: os.cpus().length, cpu: (os.cpus()[0] || {}).model || "", gpu: gpuHere(), platform: process.platform, ...(probe ? { probe } : {}) });
 const say = (s) => console.log(s);
+const SELF_ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");   // the WebGLEngine folder of THIS checkout: where an approval of what this runner lists is run from
 const kindOf = (s) => ` [${s.kind}${s.rounds ? " " + s.rounds.join(",") : ""}${s.gate ? " " + s.gate + " at " + String(s.commit).slice(0, 10) : ""}${s.kind === "verify" ? (s.shipVersion ? " " + s.shipVersion : "") + " at " + String(s.commit).slice(0, 10) : ""}, priority ${s.priority || 0}, by ${s.by}]`;
 // 2026-12-07: the jobs AND the requests; P.mayRun says which this peer may run (a job whose signature verifies; a request only with --run-requests), and only those are decided
 const table = (st, c, now, busy, runRequests = false) => {
@@ -81,7 +82,9 @@ const table = (st, c, now, busy, runRequests = false) => {
         const tag = j.from === "requests" ? "request " : "";
         if (!j.spec || j.errors.length) return { file: j.file, ok: false, line: `${tag}${j.file}: NOT RUN (${j.errors[0]})` };
         const m = P.mayRun(j, { key: key(), runRequests, jobIds });
-        if (!m.ok) return { file: j.file, ok: false, line: `${tag}${j.spec.id}: ${tag && st.done[j.spec.id] ? "DONE (" + st.done[j.spec.id].status + ")" : "NOT RUN (" + m.why + ")"}${tag ? kindOf(j.spec) : ""}` };
+        // 2026-12-08 (Keith): a request still waiting for approval carries the two lines that approve it, from this runner's own checkout (P.approveHint)
+        const waits = tag && !st.done[j.spec.id] && /^waiting for approval/.test(m.why), hint = waits ? "\n      " + P.approveHint(j.spec.id, SELF_ENG).join("\n      ") : "";
+        if (!m.ok) return { file: j.file, ok: false, line: `${tag}${j.spec.id}: ${tag && st.done[j.spec.id] ? "DONE (" + st.done[j.spec.id].status + ")" : "NOT RUN (" + m.why + ")"}${tag ? kindOf(j.spec) : ""}${hint}` };
         const d = P.decide(j.spec, c, { claims: st.claims, done: st.done, cancels: st.cancels, attempts: st.attempts, busy, now });
         return { file: j.file, ok: true, unsigned: j.from === "requests", job: j.spec, decision: d, line: `${tag}${j.spec.id}: ${d.action.toUpperCase()} (${d.reason})${kindOf(j.spec)}` };
     });
