@@ -32,6 +32,27 @@
    "note": "H86: redraws H36's population search on four new seeds: cheap (about 1.6 h), runs early"
   },
   {
+   "round": "93",
+   "priority": 7,
+   "hours": 0.5,
+   "why": "flight only: a second audit of H88's thirteen stored arms on 200 fresh ids; does H88's reading repeat",
+   "note": "H93: H88's thirteen arms on ids 109400-109599, H88's own audit, checks and verdict; part I counts how many of H88's eight printed parts repeat"
+  },
+  {
+   "round": "94",
+   "priority": 7,
+   "hours": 0.25,
+   "why": "flight only: traces of H88's champion against H75's champion, c02, the autopilot and H88's worst seed; where the power goes",
+   "note": "H94: five arms on ids 109600-109639, H15's flight with counters (speed, reverse and coasting shares, yaw, power on dark and lit ticks); descriptive"
+  },
+  {
+   "round": "95",
+   "priority": 7,
+   "hours": 0.75,
+   "why": "flight only: H88's networks in a 0.75 m/s cross-current against still water; does the low-power pilot keep its saving and its subs",
+   "note": "H95: nine arms on ids 109640-109839, dark and lit, still and in setCurrent([0, 0.75]); readings at 0.64"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
