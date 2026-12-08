@@ -1,28 +1,26 @@
 // WebGLEngine/tools/ship/takeFlyGainSetOffMixed.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// THE COMMAND OF THE SET-OFF ROUND ON MIXED LIVES (registered in brain/FLY_GAIN_SET_OFF_MIXED_WIP.md before this file existed). The arithmetic is tools/ship/flyGainSetOffMixed.mjs over
-// tools/ship/flyGainSetOff.mjs; this command is that round's, with the lives K1 and K2 and its own results file.
+// THE COMMAND OF THE SET-OFF-MIXED ROUND (registered in brain/FLY_GAIN_SET_OFF_MIXED_WIP.md before this file existed). The arithmetic is tools/ship/flyGainSetOffMixed.mjs.
 //
-//   node tools/ship/takeFlyGainSetOffMixed.mjs run [--jobs N]   every fly on K1 and K2, and HOMEP draw 1 on K1's first 50 lives a second time (those the file does not hold yet), into
+//   node tools/ship/takeFlyGainSetOffMixed.mjs run [--jobs N]   every fly on M1 and M2, and HOMEP draw 1 on M1's first 50 lives a second time (those the file does not hold yet), into
 //                                                            brain/flyGainSetOffMixedRound.jsonl. PRINTS NO SCORE: the file is committed before it is read.
 //   node tools/ship/takeFlyGainSetOffMixed.mjs read             the checks and the words
 //   node tools/ship/takeFlyGainSetOffMixed.mjs job ARM S K | recheck     one job's record on stdout (what `run` starts)
 //
-// About 12 minutes a job, 97 jobs. tools/ship/flyGainSetOff-selfcheck.mjs never runs any of this.
+// About 7 minutes a job, 97 jobs. tools/ship/flyGainSetOffMixed-selfcheck.mjs never runs any of this.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import * as FP from "./flyGainSetOff.mjs";
-import * as X from "./flyGainSetOffMixed.mjs";
+import * as FP from "./flyGainSetOffMixed.mjs";
 import * as A from "./flyAuditLifeUnit.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), FILE = path.join(ENG, X.RESULTS);
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), FILE = path.join(ENG, FP.RESULTS);
 const USAGE = "usage: node tools/ship/takeFlyGainSetOffMixed.mjs run [--jobs N] | read | job ARM S K | recheck";
 const linesOf = () => (fs.existsSync(FILE) ? fs.readFileSync(FILE, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
 const allFiles = () => A.loadFiles((p) => fs.readFileSync(path.join(ENG, p)));
-const args = X.parseArgs(process.argv.slice(2));
+const args = FP.parseArgs(process.argv.slice(2));
 
 function jobOnce(argv) {
     return new Promise((resolve, reject) => {
@@ -34,11 +32,11 @@ function jobOnce(argv) {
 }
 
 if (!args) { console.error(USAGE); process.exitCode = 2; }
-else if (args.cmd === "job") process.stdout.write(JSON.stringify(X.flyOne(args.arm, args.s, args.k, A.flightF(allFiles()))) + "\n");
-else if (args.cmd === "recheck") process.stdout.write(JSON.stringify(X.recheckOf(A.flightF(allFiles()))) + "\n");
+else if (args.cmd === "job") process.stdout.write(JSON.stringify(FP.flyOne(args.arm, args.s, args.k, A.flightF(allFiles()))) + "\n");
+else if (args.cmd === "recheck") process.stdout.write(JSON.stringify({ ...FP.flyOne("HOMEP", FP.SEEDS[0], 1, A.flightF(allFiles()), FP.M1.slice(0, FP.RECHECK), null), kind: "recheck" }) + "\n");
 else if (args.cmd === "read") {
-    if (!fs.existsSync(FILE)) { console.error(`${X.RESULTS} is not there: the round has not been run`); process.exitCode = 1; }
-    else { const R = X.reading(linesOf(), allFiles(), FP.fileOf(fs.readFileSync(path.join(ENG, A.RESULTS)))); for (const l of X.readingLines(R)) console.log(l); process.exitCode = R.checks.length ? 1 : 0; }
+    if (!fs.existsSync(FILE)) { console.error(`${FP.RESULTS} is not there: the round has not been run`); process.exitCode = 1; }
+    else { const R = FP.reading(linesOf(), allFiles(), FP.SO.fileOf(fs.readFileSync(path.join(ENG, FP.SO.RESULTS)))); for (const l of FP.readingLines(R)) console.log(l); process.exitCode = R.checks.length ? 1 : 0; }
 } else {
     const t0 = Date.now(), have = linesOf(), todo = [];
     for (const k of [1, 2]) for (const arm of FP.ARMS) for (const s of FP.SEEDS) if (!have.some((r) => r.kind === "fly" && r.arm === arm && r.s === s && r.set === k)) todo.push(["job", arm, String(s), String(k)]);
@@ -49,5 +47,5 @@ else if (args.cmd === "read") {
         fs.appendFileSync(FILE, JSON.stringify(rec) + "\n"); console.log(`  ${argv.join(" ")} done (${((Date.now() - t) / 60000).toFixed(1)} min)`); } catch (e) { failed = e; } } };
     await Promise.all(Array.from({ length: args.jobs }, worker));
     if (failed) { console.error(`stopped: ${failed.message}; run again to go on`); process.exitCode = 1; }
-    else console.log(`done in ${((Date.now() - t0) / 60000).toFixed(1)} min: ${X.RESULTS}. Commit it before reading it (node tools/ship/takeFlyGainSetOffMixed.mjs read).`);
+    else console.log(`done in ${((Date.now() - t0) / 60000).toFixed(1)} min: ${FP.RESULTS}. Commit it before reading it (node tools/ship/takeFlyGainSetOffMixed.mjs read).`);
 }
