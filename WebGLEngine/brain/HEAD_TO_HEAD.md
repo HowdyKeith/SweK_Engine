@@ -3988,3 +3988,75 @@ Part A: BEATS 97, TIES 2, IS BEHIND 1. Part B: BEATS 95. Part C: against H75's c
 
 ### 7. What this does NOT say
 One price between two is one point; it does not locate a threshold. Four seeds are four draws, and H88 showed the seed ranking changes with the price. It says nothing about warm starts or longer searches.
+
+## Round H93, REGISTERED (2026-12-08, before anything is built or flown; every round through H63 is read, and H68, H71 to H88 are read; H64, H66 and H70 are registered and built, not flown; H89 to H92 are registered and built, not flown; H94 and H95 are registered with this one): A SECOND AUDIT -- H88'S THIRTEEN ARMS ON 200 FRESH IDS, DOES H88'S READING REPEAT?
+### 1. Why
+H88's headline -- one seed in four (26013) keeps descending in power, beats `c02`, the law of 0.04 and H75's champion, while two seeds fall behind their 0.32 twins -- rests on one audit of 200 ids, read once. H88's champion beat H75's champion by +0.0343 (se 0.0124), 2.8 se, and every later round at 0.64 (H89 to H91) compares against these stored networks. This round flies **H88's audit again, unchanged, on 200 fresh ids**: no search, no new network.
+> (A) to (H) Do H88's eight verdict parts read the same on new ids? (I) How many of the eight repeat H88's printed reading?
+
+### 2. The arms and the audit
+**No search.** The arms are **H88's thirteen, exactly** (H88's library builds them from the stored searches): `autopilot`; `law0`; `c02`; `q04`; H61's champion `p16_26012`; H75's four `p32_26011` to `p32_26014`; H88's four `p64_26011` to `p64_26014` (the champion `p64_26013` by H88's rule). **The audit:** ids **109400-109599 (200), read once**, dark and lit, 160 s, H88's flight (`flyPen`), past every earlier audit (to 109199, H92's). Ids 109200-109399 are used by no round: ids 109300 and 109301 were flown (H88's champion and the autopilot, in still water and in a current) in a feasibility check for H95 before this registration was written, and the block is skipped so that no audit holds an id already seen. Every reading is H88's: the penalised priced score at 0.64 (and 0.32 and 0.16 where H88's part H reads them), paired by id.
+**The verdict, nine parts joined by `; `.** **A to H:** H88's eight parts, computed by H88's own `verdictOf` on this audit, word for word. **I:** `PARTS AS H88 READ THEM: n OF 8` -- a part repeats when its text on this audit equals H88's printed part (H88's printed verdict: `THE CHAMPION BEATS C02; THE CHAMPION BEATS THE LAW OF PRICE 0.04; THE CHAMPION BEATS H75'S CHAMPION; TWINS: 1 AHEAD, 2 BEHIND, 1 TIED; LOST SUBS IN THE P64 NETWORKS: p64_26011 8, p64_26012 22, p64_26014 1; NETWORKS NOT BEHIND C02: 4 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H75'S CHAMPION'S: YES; AT 0.32 THE CHAMPION TIES H75'S CHAMPION, AT 0.16 THE CHAMPION IS BEHIND H61'S CHAMPION`). Part E repeats only when the same networks lose the same numbers of runs, which a new audit almost never gives; the line reports it as read.
+
+### 3. The checks
+H88's sixteen check rows, computed by H88's own `checksOf` on this audit (the stored searches, the stored arms, the registered laws, H32's resume proof), with the audit past 109199 in place of H88's row about the audit's start; and two rows of this round's: (17) the arms are H88's, built by H88's `armsOf` from H88's stored search; (18) the audit ids are 109400-109599 and disjoint from every train, held-out and earlier audit id. A failure and the verdict are NOT WEIGHED. The gate reads the nine parts in every branch.
+
+### 4. The lines
+H88's bottom lines on this audit; `AGAINST H88` (each of H88's eight parts beside its reading here, and the champion's paired differences against `c02`, `q04` and H75's champion here beside H88's); `VERDICT`.
+
+### 5. Expectations, recorded BEFORE anything is flown
+A: BEATS 97. B: BEATS 95. C: BEATS 55, TIES 40, IS BEHIND 5. D: the same 1 AHEAD, 2 BEHIND, 1 TIED 45 percent. E: the champion loses no run 75 percent; `p64_26012` loses the most runs 80 percent. F: 4 OF 4 70 percent. G: YES 85 percent. H: the same text 40 percent. I: modal 6 OF 8 (8: 5, 7: 25, 6: 35, 5: 25, 4 or fewer: 10 percent).
+
+### 6. What will be built
+`tools/ship/headToHead93.mjs` (H88's library re-read on new ids: the arms, the audit, the checks and the eight parts are H88's functions; this round adds part I, the AGAINST H88 line and the two rows; reads nothing from disk), `headToHead93Cmd.mjs` (`fly --parts 4`, `fly --from-json`; every file named for H93), `headToHead93-selfcheck.mjs` with golden lines; an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+A second audit of the same networks tests the audit, not the search: it cannot say whether another four seeds would find a pilot like 26013's (H90 asks that). Two audits of 200 ids are still two samples of one id distribution.
+
+## Round H94, REGISTERED (2026-12-08, before anything is built or flown; the state of the series as at H93): WHAT THE LOW-POWER PILOT DOES -- SECOND-BY-SECOND TRACES OF H88'S CHAMPION AGAINST H75'S CHAMPION, c02 AND THE AUTOPILOT
+### 1. Why
+H88's champion draws 0.51 kW against H75's champion's 0.66, with a mean dark thrust of -0.11 and a score of about 0.52 against the autopilot's 0.74. The audit prints means; it does not say WHERE the power goes. This round is **descriptive**: it records what each pilot commands and how the boat moves, tick by tick, to see whether the saving is a cruise speed, reverse thrust, coasting, or steering given up.
+> (A) Is the champion slower than H75's champion? (B) Does it spend more of its time in reverse thrust than any other arm? (C) Does it draw less in the dark than in the light? (D) Does it steer worse (a larger heading error) than H75's champion? (E) Does H88's failed seed `p64_26012` go faster than the champion?
+
+### 2. The arms and the flights
+**No search.** **Arms (5):** `autopilot`; `c02`; H75's champion `p32_26014`; H88's champion `p64_26013`; H88's worst seed `p64_26012` (22 lost runs). The networks are the stored 1800-iteration weights. **Ids 109600-109639 (40)**, dark and lit, 160 s, read once. Each flight is H15's flight tick for tick (tick 1/30 s) with counters added: the mean speed, the mean thrust command, the share of ticks with a reverse thrust command (below 0), the share coasting (|thrust| below 0.05), the mean |yaw| command, the mean power, the mean heading error, and, for dark flights, the mean power on the ticks the compass is dark against the ticks it is not. A flight that loses the sub is recorded as lost (H28's rule) and its counters are reported over the ticks flown.
+**The verdict, five parts joined by `; `** (each a mean over the 40 ids, dark and lit flights together unless named). **A:** `THE CHAMPION'S MEAN SPEED IS BELOW H75'S CHAMPION'S: <YES|NO>`. **B:** `THE CHAMPION REVERSES ON MORE TICKS THAN ANY OTHER ARM: <YES|NO>`. **C:** `THE CHAMPION'S POWER IN THE DARK IS BELOW ITS POWER IN THE LIGHT: <YES|NO>` (its dark flights' mean power against its lit flights'). **D:** `THE CHAMPION'S MEAN HEADING ERROR IS ABOVE H75'S CHAMPION'S: <YES|NO>`. **E:** `P64_26012'S MEAN SPEED IS ABOVE THE CHAMPION'S: <YES|NO>`. Each is a plain comparison of means, reported with the paired difference and its se; no part is read at 2 se, because this round describes and does not rank.
+
+### 3. The checks
+(1) every arm flew 40 ids in both conditions; (2) the ids are aligned; (3) **the traced flight is H15's flight:** for every flight, the score, the lost flag, the mean power, the mean speed and the mean thrust of the trace equal those of `flyPen` on the same arm, id, seconds and event, to the last digit (the round flies both and compares); (4) the counters are consistent: shares in [0, 1], the coasting and reverse shares not summing above 1, the dark-tick and lit-tick powers averaging, weighted by their tick counts, to the flight's mean power; (5) the arms are the stored weights (H75's champion and H88's two by their stored searches, `c02` the registered law); (6) the ids are 109600-109639, disjoint from every train, held-out and audit id. A failure and the verdict are NOT WEIGHED.
+
+### 4. The lines
+`TRACE` (per arm and condition: every counter); `DARK AND LIGHT TICKS` (per arm: the dark flights' power on dark and on lit ticks); `PAIRED` (the champion against each other arm on speed, reverse share, power and heading error, with se); `VERDICT`. **REPORTED:** the five ids on which the champion draws least and most, with their counters.
+
+### 5. Expectations, recorded BEFORE anything is flown
+A: YES 80. B: YES 65. C: YES 45. D: YES 70. E: YES 65. The champion's coasting share is the largest of the five: 55 percent. On at least one id the champion's mean speed is below 1 m/s: 50 percent.
+
+### 6. What will be built
+`tools/ship/headToHead94.mjs` (the traced flight, the counters, the five parts, the six checks and the lines; reads nothing from disk), `headToHead94Cmd.mjs` (`fly`, `fly --from-json`), `headToHead94-selfcheck.mjs` with golden lines; an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+Means of counters describe a policy, they do not explain it: a network of 963 weights is not read here, only watched. Forty ids are a sample for description, not for ranking. It says nothing about other prices' champions.
+
+## Round H95, REGISTERED (2026-12-08, before anything is built or flown; the state of the series as at H93; one feasibility check WAS run before this registration and is reported here): A HARDER SEA -- H88'S NETWORKS IN A STEADY CROSS-CURRENT, DOES THE LOW-POWER PILOT KEEP ITS SAVING AND ITS SUBS?
+### 1. Why
+Every audit of the 0.64 series flew in still water. The tank takes a steady current (`setCurrent`, at most 1.5 m/s), and no round has used it. A pilot that saves power by thrusting little may be the first to lose a sub, or its saving, when the water moves. **The feasibility check, run before this registration and on ids no round uses:** H88's champion and the autopilot flew ids 109300-109301 at 160 s, dark and lit, in still water and in currents of 0.75 m/s across and along the tank and 1.5 m/s across; in still water the champion drew 0.44 to 0.54 kW, in the 0.75 m/s cross-current 1.53 to 1.66 kW, about the autopilot's 1.8 to 2.2 kW; no run was lost. The expectations below were written after seeing those numbers.
+> (A) In the current, does the champion still beat `c02` at 0.64? (B) H75's champion? (C) How much does its power rise? (D) Does it still draw less than the autopilot? (E) Which networks lose subs in the current? (F) How many of H88's four are not behind `c02` in the current? (G) Is the champion still the best of H88's four? (H) How much of its lead over `c02` does the current take away?
+
+### 2. The arms, the sea and the audit
+**No search.** **Arms (9):** `autopilot`; `law0`; `c02`; `q04`; H75's champion `p32_26014`; H88's four `p64_26011` to `p64_26014`. **Two seas:** still water (as every earlier audit), and **a steady current of 0.75 m/s across the tank** (`setCurrent([0, 0.75])`, half the tank's strongest), the pilots told the current as the tank tells them. **The audit:** ids **109640-109839 (200), read once**, each arm flown dark and lit in each sea, 160 s, H88's flight (`flyPen`) with the tank handed in. Readings: the penalised priced score at 0.64, paired by id within a sea; the table shows 0.32 too.
+**The verdict, eight parts joined by `; `.** **A:** `IN THE CURRENT THE CHAMPION <BEATS|TIES|IS BEHIND> C02`. **B:** `IN THE CURRENT THE CHAMPION <..> H75'S CHAMPION`. **C:** `THE CHAMPION'S MEAN POWER: x KW IN THE CURRENT AGAINST y KW STILL` (the mean of dark and lit mean powers). **D:** `IN THE CURRENT THE CHAMPION DRAWS LESS THAN THE AUTOPILOT: <YES|NO>` (strictly). **E:** `LOST SUBS IN THE CURRENT: <each network that lost a run of 400 in the current, as name n, or NONE>`. **F:** `NETWORKS NOT BEHIND C02 IN THE CURRENT: n OF 4`. **G:** `THE CHAMPION IS THE BEST OF H88'S FOUR IN THE CURRENT: <YES|NO>` (the largest mean audit value at 0.64 in the current). **H:** `THE CHAMPION'S LEAD OVER C02, CURRENT MINUS STILL: x (se s); WITHIN 2 SE OF ZERO: <YES|NO>` (per id the champion's paired difference over `c02` in the current minus that in still water; x the mean over the 200 ids of both conditions, s its standard error).
+
+### 3. The checks
+(1) every arm flew 200 ids in both conditions in both seas; (2) ids aligned; (3) no score outside (0, 1); (4) every power and thrust finite, power at least 200 W; (5) the autopilot's dark and lit scores differ in each sea; (6) `law0` equals the autopilot to 1e-6 in each sea; (7) the penalised objective is H27's (a fixture at 0.64); (8) **the current reaches the flight:** the autopilot's mean power differs between the seas, and a scripted tank shows the current set on every tank of the current sea and on none of the still sea; (9) the still sea is H88's flight exactly (a still-sea flight equals `flyPen` with the default tank, to the last digit); (10) the arms are the stored weights (H75's champion and H88's four by their stored searches and rules), `c02`, `wip` and `q04` the registered ones; (11) the current is [0, 0.75] and at most the tank's strongest; (12) the audit ids are 109640-109839, disjoint from every train, held-out and earlier audit id. A failure and the verdict are NOT WEIGHED. The gate reads the eight parts in every branch.
+
+### 4. The lines
+`AUDIT` (per sea: dark / lit score, power, thrust); `LOST` per sea with ids; `POWER` (per arm, still and current, and the rise); `PENALISED PRICED GAIN` at 0.32 and 0.64 per sea; `PAIRED AT 0.64 IN THE CURRENT`; `PAIRED AT 0.64 STILL`; `VERDICT`. **REPORTED:** the audit means at 0.64 in rank order per sea; the lowest mean power of any run of the champion in each sea.
+
+### 5. Expectations, recorded AFTER the feasibility check and BEFORE the audit is flown
+A: BEATS 75, TIES 15, IS BEHIND 10. B: BEATS 30, TIES 40, IS BEHIND 30. C: the champion's power in the current above 1.2 kW 80 percent. D: YES 60. E: at least one of H88's networks loses a run in the current 65 percent; the champion loses at least one 35 percent. F: 4 OF 4 55 percent. G: YES 55 percent. H: x negative 80 percent; WITHIN 2 SE 25 percent.
+
+### 6. What will be built
+`tools/ship/headToHead95.mjs` (the two seas, the tank with a current, the nine arms, the eight parts, the twelve checks and the lines; reads nothing from disk), `headToHead95Cmd.mjs` (`fly --parts 4`, `fly --from-json`), `headToHead95-selfcheck.mjs` with golden lines; an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+One current, in one direction, at one speed, is one harder sea; it does not map how the saving falls with the current. The networks were searched in still water: a pilot searched in a current might do quite differently. It says nothing about H89 to H92's networks.
