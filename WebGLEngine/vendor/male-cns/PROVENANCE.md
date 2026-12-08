@@ -377,3 +377,12 @@ of `brain/FLY_VISUAL_INPUTS_WIP.md` (registered before it was fetched). **Fetche
 was rewritten in this compact form by the tool's own `--compact-in-place`, a pure transform, before anything in it was read. sha256 c7fc755a59efb0af99d571ffba0c9bb0850b81240e3c8abbb9ddef62a391928e.
 Same licence and caution as the files above.
 
+
+## The two sides' LPLC2 input counts and proofreading, and a T4/T5 control -- lplc2-reconstruction.json (2026-12-08)
+
+`lplc2-reconstruction.json` holds, for the 91 right and 94 left LPLC2 cells of the committed sub-field files (`lplc2-lop-subfields.json`, `lplc2-lop-subfields-left.json`), each cell's `post`,
+`pre`, `upstream`, `size`, `status`, `statusLabel` and `somaSide`, and its `roiInfo` post in `LOP(R)`, `LOP(L)`, `LO(R)` and `LO(L)` (null where absent); for every T4a, T4b, T4c, T4d, T5a, T5b,
+T5c and T5d cell (13,580), `[bodyId, type index, LOP(R) post, LOP(L) post]` (0 where absent); and the dataset's own `post` and `pre` totals for those four ROIs. It is the data of Part 127 of
+`brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched). **Fetched from Neuprint** (`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on
+2026-12-08 (UTC), once, the token supplied by the session's network proxy and never seen, typed or stored. Made by `tools/maleCnsLplc2Reconstruction.py` (read-only), which printed only the counts
+above; committed before anything in it was read. sha256 935162dd38aa21ce11fdd4c3c2699a7f16f696b8cd78b9587d5a7ca50c88c715. Same licence and caution as the files above.
