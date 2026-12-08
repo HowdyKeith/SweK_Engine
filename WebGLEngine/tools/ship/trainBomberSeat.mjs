@@ -27,7 +27,7 @@ export function scoreOf(arena) {
 /** The network `net` with weights `w` (null: the hand gunner's rule) over `list`, behind `sight`: { score (the mean), killed, damage (mean bomber hit points lost), wins, rounds, hits, runs }. */
 export function evaluate(net, w, list = TRAIN_FIGHTS, { sight = SIGHT, seconds = SECONDS } = {}) {
     const runs = list.map(({ kind, seed }) => {
-        const b = BF.build(seed, kind, { gunners: sight, seconds, ...(w ? { network: { module: net, weights: w } } : {}) });
+        const b = BF.build(seed, kind, { gunners: sight, seconds, partsTrigger: false, ...(w ? { network: { module: net, weights: w } } : {}) });
         A.runArena(b.arena);
         const t = BF.tally(b.arena);
         return { kind, seed, score: scoreOf(b.arena), killed: t.killed, damage: t.bomber.taken, win: t.winner === "bomber", rounds: t.bomber.seatRounds, hits: t.bomber.hitsDealt };

@@ -21,7 +21,7 @@ export const WIDE_TOLERANCE = 3, REACH = D.MAX_RANGE, TRACE_EVERY = 15;   // the
 
 /** The arena for an arm: build()'s, changed only as the registration says, before its first tick. */
 export function armArena(seed, arm) {
-    const b = BF.build(seed, "stern", { fighterClass: "trainer", scale: 2, gunners: "regular" }), ar = b.arena;
+    const b = BF.build(seed, "stern", { fighterClass: "trainer", scale: 2, gunners: "regular", partsTrigger: false }), ar = b.arena;
     if (arm.includes("silent")) for (const st of ar.crafts[0].seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); }
     if (arm.includes("wide")) for (const c of ar.crafts.slice(1)) c.guide = { ...c.guide, fireTolerance: WIDE_TOLERANCE };
     return b;
