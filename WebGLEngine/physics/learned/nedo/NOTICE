@@ -1,0 +1,21 @@
+Neural Deformable Optimizer (NeDO) -- network weights and ported formulas
+
+The file nedo-2026-12-08.f32.bin holds the network weights of NeDO's released checkpoint
+checkpoints/2026-12-08.pt, converted to little-endian float32 arrays by tools/ship/nedoConvert.py
+without any other change (tensor names, shapes and offsets in nedo-2026-12-08.manifest.json).
+
+physics/learned/nedoNet.mjs, physics/learned/nedoSolver.mjs and physics/xpbd/incrementalPotential.mjs
+are JavaScript ports of NeDO's network, solver iteration and energy (nedo/nn/network.py,
+nedo/solver/solver.py, nedo/collision/dat.py, nedo/energy/kernels.py, nedo/energy/contact.py,
+nedo/model.py, nedo/collision/topology.py).
+
+Source:   https://github.com/zhojyu/nedo, commit 5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4
+Licence:  Apache License 2.0 (copy in LICENSE beside this file)
+Authors:  Jingyu Zhou, Chenyang Zhou, Junjie Cao, Miles Macklin and Anka He Chen
+Paper:    Neural Deformable Optimizer, 2026, https://zhoujingyu.com/nedo.pdf
+DAT (nedo/collision/dat.py) is itself adapted from Newton (https://github.com/newton-physics/newton),
+Copyright (c) 2025-2026 The Newton Developers, Apache-2.0.
+
+Changes made in SweK: the weights are stored as float32 arrays instead of a PyTorch checkpoint;
+the formulas are re-expressed in JavaScript in float64; cloth self-contact and the fused GPU
+kernels are not ported.

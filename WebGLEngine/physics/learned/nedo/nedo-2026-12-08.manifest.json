@@ -1,0 +1,216 @@
+{
+ "source": "github.com/zhojyu/nedo checkpoints/2026-12-08.pt",
+ "upstreamCommit": "5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4",
+ "licence": "Apache-2.0",
+ "checkpointSha256": "5df65e05d5b5f9247aa3b35abc78bd22505d395375afcaa14f8263476f85762a",
+ "binSha256": "4eb429bf55579814fc201f34aa91c38c2f42773f85517cb80ef628899edf6350",
+ "config": {
+  "width": 96,
+  "depth": 1,
+  "initial_scale": 0.0001
+ },
+ "parameters": 113574,
+ "tensors": [
+  {
+   "name": "input_encoder.0.weight",
+   "shape": [
+    96,
+    9
+   ],
+   "offset": 0,
+   "count": 864
+  },
+  {
+   "name": "input_encoder.0.bias",
+   "shape": [
+    96
+   ],
+   "offset": 864,
+   "count": 96
+  },
+  {
+   "name": "input_encoder.2.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 960,
+   "count": 9216
+  },
+  {
+   "name": "input_encoder.2.bias",
+   "shape": [
+    96
+   ],
+   "offset": 10176,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm1.weight",
+   "shape": [
+    96
+   ],
+   "offset": 10272,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm1.bias",
+   "shape": [
+    96
+   ],
+   "offset": 10368,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.projection.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 10464,
+   "count": 9216
+  },
+  {
+   "name": "blocks.0.projection.bias",
+   "shape": [
+    96
+   ],
+   "offset": 19680,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm2.weight",
+   "shape": [
+    96
+   ],
+   "offset": 19776,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm2.bias",
+   "shape": [
+    96
+   ],
+   "offset": 19872,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.mlp.0.weight",
+   "shape": [
+    384,
+    96
+   ],
+   "offset": 19968,
+   "count": 36864
+  },
+  {
+   "name": "blocks.0.mlp.0.bias",
+   "shape": [
+    384
+   ],
+   "offset": 56832,
+   "count": 384
+  },
+  {
+   "name": "blocks.0.mlp.2.weight",
+   "shape": [
+    96,
+    384
+   ],
+   "offset": 57216,
+   "count": 36864
+  },
+  {
+   "name": "blocks.0.mlp.2.bias",
+   "shape": [
+    96
+   ],
+   "offset": 94080,
+   "count": 96
+  },
+  {
+   "name": "output_norm.weight",
+   "shape": [
+    96
+   ],
+   "offset": 94176,
+   "count": 96
+  },
+  {
+   "name": "output_norm.bias",
+   "shape": [
+    96
+   ],
+   "offset": 94272,
+   "count": 96
+  },
+  {
+   "name": "direction_head.0.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 94368,
+   "count": 9216
+  },
+  {
+   "name": "direction_head.0.bias",
+   "shape": [
+    96
+   ],
+   "offset": 103584,
+   "count": 96
+  },
+  {
+   "name": "direction_head.2.weight",
+   "shape": [
+    3,
+    96
+   ],
+   "offset": 103680,
+   "count": 288
+  },
+  {
+   "name": "direction_head.2.bias",
+   "shape": [
+    3
+   ],
+   "offset": 103968,
+   "count": 3
+  },
+  {
+   "name": "scale_head.0.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 103971,
+   "count": 9216
+  },
+  {
+   "name": "scale_head.0.bias",
+   "shape": [
+    96
+   ],
+   "offset": 113187,
+   "count": 96
+  },
+  {
+   "name": "scale_head.2.weight",
+   "shape": [
+    3,
+    96
+   ],
+   "offset": 113283,
+   "count": 288
+  },
+  {
+   "name": "scale_head.2.bias",
+   "shape": [
+    3
+   ],
+   "offset": 113571,
+   "count": 3
+  }
+ ]
+}
