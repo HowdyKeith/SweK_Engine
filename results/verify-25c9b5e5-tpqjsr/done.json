@@ -1,0 +1,13 @@
+{
+ "id": "verify-25c9b5e5-tpqjsr",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 3827.812,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-08T18:19:59.025Z",
+ "note": "verify ALL GREEN; afterVerdict green"
+}
