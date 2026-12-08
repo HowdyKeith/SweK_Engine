@@ -1314,6 +1314,36 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What this does NOT say.** One battery, one hotel load, no recharge; true position and true charge; a path ratio of 1.21 measured on these missions; ships told exactly; one chord window; one margin read (the other two flew on DEV only). It does not say that no energy-aware rule could do better: it says THIS one, which watches the charge and not the ships, ties the fixed caps from 2.5 to 1.5 within sixty-mission noise and does not reduce collisions. The honest reading is the registered one: PARTLY SUPPORTED, and what is left to buy is on the ship side (give way earlier, slow near a ship), not the energy side.
 
+## FOLLOW-UP 20 [SERIES B]: SLOW EARLIER FOR THE SHIPS (nextRounds entry `nav-ship-aware-speed`, picked up 2026-12-08; Keith: "register nav-ship-aware-speed"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 18 and 19 (HELD18, HELD19, 120 missions of 900 to 1,050 m, 3 MJ, 1,200 s) found that from a cap of 2.5 m/s down the battery stops binding (energy-out 0 to 2 of 60), that the fixed caps and a charge-following cap are not told apart (completed 73 to 82 of 120, collisions 29 to 31), and that collisions with ships and bergs end 14 to 20 of every 60 missions at every capped arm. The reference arm already yields: `subHardNav.hardTarget` drops the speed to `YIELD_SPEED` (2.0 m/s) when the vessel and a ship, each on its position function, come within `YIELD_CLEAR` (20 m) in the next `HORIZON_S`. **Does yielding to the ships harder, from further away or to a lower speed, cut the collisions without losing completed missions?**
+
+**One new thing, in a new module `brain/subShipAwareNav.mjs` (`subEnergyNav`, `subEnergyAdaptiveNav`, `subMissionNav`, `subHardNav`, `subNeeds` and their gates are not edited; the flight loop is written out a fourth time because the yield range and the yield speed are parameters, and `shipConflict` is CALLED with its `clear` option).** The loop is `subEnergyNav.flyCapped`'s with a fixed cap of **2.5 m/s** as the energy floor (HELD18's best count; energy is settled at and below it) and, each tick, a second ship test: if `shipConflict(state, t, obstacles, { clear: C })` is true, the speed is limited to **Y**. `hardTarget` is given `yieldSpeed: Y` too, so its own test (at 20 m) yields at Y as well. With C = 20 and Y = 2.0 the arm is the fixed @2.5 arm exactly: the control.
+
+**The grid, 8 arms on DEV only:** the yield range **C in {20, 40, 60} m** and the yield speed **Y in {2.0, 1.5, 1.0} m/s**, less the control cell (20, 2.0). Arm names `ship@C/Y` (for example `ship@40/1.5`).
+
+**The designation is CHOSEN BY A RULE written here, before DEV: the cell with the most completed missions on DEV; ties to the fewer collisions; then to the smaller C; then to the higher Y.** Nothing else is chosen from DEV.
+
+**Arms flown on HELD20, 4:** the uncapped reference, the fixed **@2.5** (the base the new arm is read against), the fixed **@1.5** (the slow arm), and **the designated ship-aware arm**.
+
+**The missions.** Series B's generator, window **[900, 1,050) m**, 20,000 draws a seed, time limit **1,200 s** (as FOLLOW-UP 18 and 19). **HELD20 = the first 60 missions placed over seeds 20,061 upward (240 flights), flown ONCE** (19,001 to 19,060 and 20,001 to 20,060 are spent). **DEV = the first 30 placed over seeds 1 upward (the 8 grid arms, the reference, @2.5 and @1.5: 330 flights), flown once, used for the designation only.** The study command is `tools/ship/subShipAwareStudy.mjs`.
+
+**Checks first (a failure: NOT WEIGHED).** THE CONTROLS: the ship-aware arm at (20, 2.0) is `subEnergyNav.flyCapped`'s @2.5 flight, field for field, on five DEV missions; the reference and @2.5 and @1.5 in the new loop are `flyCapped`'s flights; the reference and @2.5 at 450 s are `flyMission`'s. THE RULE: a range of 0 m flies the arm with the extra test off (that is, @2.5 with `hardTarget`'s own yield at Y); a speed Y at or above 2.5 changes nothing; a range or speed of zero or less is refused; the extra test fires only when `shipConflict` says so at the arm's range (a fixture with a ship at 30 m: C = 20 passes it, C = 40 yields).
+
+**The registered tests (60 missions).**
+* **S1 FEWER COLLISIONS**: the designated arm's collisions (ships and bergs) are **at least 5 fewer** than the fixed @2.5's on HELD20.
+* **S2 NO LOSS OF MISSIONS**: it completes **at least as many as @2.5's, less 2** (sixty missions move a count by that much).
+* **S3 ENERGY STILL DOES NOT END THE MISSION**: it ends energy-out on **at most 3** of 60.
+* **Verdict.** **SUPPORTED** iff S1, S2 and S3; **PARTLY SUPPORTED** iff one or two; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's outcome counts, median time and median energy of the completed missions, joules a metre realised, legs reached; the paired gained and lost of each arm against the reference and of the designated arm against @2.5 and @1.5 with the exact sign test (labelled post hoc); DEV's completed and collided count for every grid cell (is the designated cell's lead real); the share of ticks the designated arm spent yielding; the collisions split by what was hit (ship, berg); the same readings by the mission's chord (two halves, post hoc).
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **E1**: the controls and the rule's checks hold. 85 percent. **E2**: S1 holds. 40 percent (the reference already yields; most of what a longer range buys may be spent on the ships that cross it fast, which no speed avoids). **E3**: S2 holds. 75 percent. **E4**: S3 holds. 90 percent.
+* **E5**: the verdict is SUPPORTED. 30 percent. **E6**: DEV designates a range of 40 or 60 m (not 20). 70 percent. **E7**: the designated arm collides less than @2.5 at all (any reduction). 65 percent. **E8**: its median time of the completed missions is longer than @2.5's. 90 percent.
+
+**What a result would not say.** One battery, one hotel load, no recharge; the ships hold course and their velocity is told exactly (the position function is the true one: the yield test is as good as a ship tracker can be, a noisy one is FOLLOW-UP 14's world); the vessel yields by slowing, not by turning (the planner's routes are the reference's); the base cap of 2.5 is HELD18's best count, not a tuned value; one window, one horizon (`HORIZON_S`); a grid of nine cells with one read on HELD20. A SUPPORTED reading is "on 900 to 1,050 m missions yielding from further or lower cut the collisions", not "collisions are a speed problem".
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
