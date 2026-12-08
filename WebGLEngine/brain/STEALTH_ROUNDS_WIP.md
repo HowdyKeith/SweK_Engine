@@ -1289,3 +1289,22 @@ Round 45's 51 settings (runs reused) PLUS 16: g in {100, 1000} x q in {100, 1000
 ### Round 56 (collision course, polarity "on")
 Round 50's 29 settings (runs reused) PLUS 24: g in {30, 100} x q in {0, 100, 1000} x theta (4), h 1, kappa 300, at G1 and G2; 240 runs into `brain/crabCV56Runs/G1|G2/`. The threshold-free selection must reproduce Round 50. **Predictions.** 1 B holds at both (70 %). 2 **C holds at both (20 %).** 3 moving at most 0.12 at both (25 %). 4 a threshold chosen in at least 8 folds at both (35 %). 5 beats Round 50's pooled value by more than 1 at both (25 %). **SUPPORTED iff B AND C hold at both.**
 **Said before the runs.** Same 497 held-out trials; the stage was chosen after Rounds 53 and 54 failed; no wider g, q or knee grids.
+
+## Rounds 55 and 56 RESULTS (2026-12-08; `brain/crabCV55Runs/` and `brain/crabCV56Runs/` committed unread, 320 runs, each round read ONCE by `brain/crabCV5556Agg.mjs`, written and committed before any run): **BOTH NOT SUPPORTED; but at G1 the threshold before the divisive terms is the best held-out result of the series, and at G2 it adds nothing**
+**Reproduction check.** The threshold-free selections reproduce Round 45 (-310.42) and Round 50 (-291.40, -289.72) to the digit.
+**Round 55 (10 s exponential, polarity "both", 67 settings): NOT SUPPORTED (B).** The full selection is the threshold-free one to the digit (-310.42; model - null 2 -13.42, 2 folds; contrast 0.2 -9.92; moving 0.382); a threshold was chosen in 0 of 11 folds. Predictions: 1 B MISSED (10 %); 2 A MISSED (50 %); 3 C MISSED (15 %); 4 threshold in at least 8 folds MISSED, 0 (55 %); 5 moving at most 0.12 MISSED (20 %); 6 beat -310.42 by more than 5 MISSED, 0.00 (40 %).
+**Round 56 (collision course, polarity "on", 53 settings): NOT SUPPORTED (C fails at G2).**
+| | G1 (r/v 0.5) | G2 (r/v 0.6) |
+|---|---|---|
+| pooled model (Round 50 threshold-free) | **-286.69** (-291.40) | -289.80 (-289.72) |
+| model - plain null (folds) | 30.89 (8) | 27.78 (8) |
+| model - null 2 (folds) | **10.31 (10): B met** | 7.20 (8): B met |
+| contrast 0.2 vs null 2 [95 %] | **9.29 [4.42, 13.19]: C met** | 6.07 [-0.66, 11.41]: C not met |
+| mean predicted moving / static at 0.2 | **0.066** / 0.114 (observed 0.041 / 0.087) | 0.144 / 0.067 |
+| threshold chosen in folds | 11 (g 30, q 100, theta 0.03 every fold) | 6 (theta 0.1) |
+Predictions: 1 B at both HELD (70 %); 2 C at both MISSED (20 %; G2's bound -0.66); 3 moving at most 0.12 at both MISSED (G1 0.066 held, G2 0.144; 25 %); 4 threshold in at least 8 folds at both MISSED (11 and 6; 35 %); 5 beat Round 50's pooled by more than 1 at both MISSED (G1 +4.72, G2 -0.07; 25 %). **My expectation before the run (no pass, the threshold acts mostly on the plain ellipse) was right for the exponential and wrong for G1.**
+**What it says, plainly.**
+* **At G1 (r/v 0.5) the stage-before threshold is the strongest result of the crab series on held-out crabs**: model - null 2 10.31 over 10 folds, contrast 0.2 9.29 with the bootstrap interval above 0, and the predicted moving response at 0.2 (0.066) next to the observed 0.041; one setting (g 30, q 100, theta 0.03) was chosen in all 11 folds. At G2 the same family neither helps nor hurts (-0.07 pooled) and C fails by a bootstrap lower bound of -0.66. **One geometry is not a law**: the series' own rule needs both, and the threshold's grid minimum (0.03) was chosen at G1, so a smaller theta may do more (not run).
+* **Not shown:** why G1 and G2 differ (the network is azimuth-invariant, Round 42; the geometries differ only in r/v 0.5 against 0.6, so the threshold's effect depends on the stimulus' speed); whether a G1 pass would survive a third geometry; the exponential is unchanged (threshold never chosen).
+* **Caution on the likelihood.** The pooled -286.69 is above the per-cell ceiling -291.90 (a smoothed per-cell rate clamped to [0.02, 0.98]); the ceiling is a reference, not an upper bound on held-out likelihood.
+**Series position after Round 56.** Four structures tried against the contrast-0.2 gap: strength sweep (48), contrast knee (51, 52), threshold after the divisive terms (53, 54), threshold before (55, 56). Only the last gives a pass at a geometry, and only at G1. NOT YET DONE: a third collision-course geometry (r/v 0.4 or 0.45) to test whether G1's pass generalises; a lower theta grid; the exponential remains unfit; the Santon movies (the user's download); the 4b-E weights (located in `brain/rig-results/fishVestibularStageA.4b-with-lambda.jsonl` and `fishVestibularGen3.jsonl`, not extracted).
