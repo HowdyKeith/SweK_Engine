@@ -4756,7 +4756,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-second-pass-angle",
-        blocker: "OPEN -- REGISTERED 2026-12-08 (docs/BOMBER-SECOND-PASS-ANGLE.md): the second pass from 300 m above or below the bomber, released at 45 degrees, against from behind; seeds 601-632, 400 s, gunners firing and silent; not yet flown",
+        blocker: "DONE -- read 2026-12-08 (docs/BOMBER-SECOND-PASS-ANGLE.md RESULT): ALL SIX READINGS NOT SHOWN -- from 300 m above or below, as from behind, every returning trainer is shot down before it fires (0 second-pass rounds in every firing arm); they come back later and last ~50 s in reach against 35, and with the gunners silent every height downs the bomber. Not recorded: whether they fell while held at height or after release.",
         what: "From the second-pass round (docs/BOMBER-HEAD-ON-SECOND-PASS.md RESULT): every head-on trainer comes back from behind and every one is shot down before it fires; the tail turret's cone (+-0.6 rad) and the four turrets' hemispheres all reach a level chase from behind.",
         how: "Registered: a pilot wrapper holds the chase at the bomber's altitude +-300 m until the horizontal range is under 300 m, then the pursuit unchanged; three arms (BEHIND, HIGH, LOW) x gunners firing and silent; readings on second-pass firing, second-pass hits and returners lost, bars fixed first.",
         why: "Whether getting outside the tail's cone lets the second pass fire, or whether the upper and lower turrets alone still stop it.",

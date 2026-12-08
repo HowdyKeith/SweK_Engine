@@ -67,3 +67,51 @@ Also: SILENT HIGH downs at least 24 of 32 bombers, 50. LOW's floor leaves less r
 - No occlusion is modelled: a turret can shoot through its own bomber's wing. If the arcs are generous, the gunners are too.
 
 **Cost:** 192 fights of up to 400 s, a minute or two on this box. The tool will be `tools/ship/bomberSecondPassAngle.mjs`. Its output, `brain/rig-results/bomber-second-pass-angle.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-08; `brain/rig-results/bomber-second-pass-angle.json`, 192 fights, committed unread at `6bbf9097f`, sha256 750c3c094c82fa3c..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, three fights on seed 9 (the gate's seed, not a round seed). In BEHIND and HIGH, all three trainers were shot down and none fired on a second pass.
+
+**The first-pass check holds.** Every fighter's first leave was the same in the three arms on every seed: 64 groups, firing and silent. The round is not void.
+
+| arm | fights with a hit (second-pass hit) | rounds hit, of them second pass / fired, of them second pass | bomber down | to the gunners | collided (fighter) | returners | returners fired | returners lost to the gunners |
+|---|---|---|---|---|---|---|---|---|
+| BEHIND | 10/32 (0) | 87 (0) / 101 (0) | 0 | 94 | 2 | 48 | 0 | 46 |
+| HIGH +300 m | 10/32 (0) | 87 (0) / 101 (0) | 0 | 96 | 0 | 48 | 0 | 48 |
+| LOW -300 m | 10/32 (0) | 87 (0) / 101 (0) | 0 | 94 | 2 | 48 | 0 | 46 |
+| SILENT BEHIND | 32/32 (32) | 1920 (1833) / 2289 (2165) | 32 | 0 | 20 | 93 | 33 | 0 |
+| SILENT HIGH | 32/32 (31) | 1870 (1783) / 2186 (2062) | 31 | 0 | 30 | 86 | 36 | 0 |
+| SILENT LOW | 32/32 (32) | 1920 (1833) / 2358 (2234) | 32 | 0 | 12 | 88 | 34 | 0 |
+
+No fighter hit the ground or the bomber in any arm.
+
+**READING 1 (guns in):** HIGH **NOT SHOWN**, LOW **NOT SHOWN**. No trainer fired on a second pass in any firing arm.
+
+**READING 2 (the bomber):** HIGH **NOT SHOWN**, LOW **NOT SHOWN**. No fight had a second-pass hit in any firing arm.
+
+**READING 3 (survival):** HIGH **NOT SHOWN** (48 returners lost against 46), LOW **NOT SHOWN** (46 against 46).
+
+**What the fights show.**
+- **The gunners stop the second pass from above and from below as they stop it from behind:** every returner lost to them, none fired.
+- **The height did change the fights.** HIGH and LOW firing fights differ from BEHIND's in 28 of 32 seeds; the totals happen to match. The other 4 seeds had no second pass in any arm.
+  - The returners came back later: median 208 s for HIGH and 151 s for LOW, against 136 s for BEHIND. The 300 m climb costs a chasing trainer speed.
+  - They lived longer once back within 600 m: median 50 s for HIGH and 48 s for LOW, against 35 s. They were still shot down before firing.
+- **With the gunners silent, every height brings the bomber down:** 32, 31 and 32 of 32.
+- **Not recorded, said plainly:** whether a returner was shot down while still held at its height or after its release into the dive or climb. The tool did not record the rule's phase. So this round cannot say whether the upper and lower turrets stop the approach itself or the attack run.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| HIGH reading 1, IT GETS TO FIRE | 55 | did not (0 against 0) |
+| LOW reading 1, IT GETS TO FIRE | 50 | did not (0 against 0) |
+| HIGH reading 2, IT HURTS THE BOMBER | 35 | did not |
+| LOW reading 2, IT HURTS THE BOMBER | 30 | did not |
+| HIGH reading 3, IT LIVES LONGER | 30 | did not (48 against 46) |
+| LOW reading 3, IT LIVES LONGER | 25 | did not (46 against 46) |
+| SILENT HIGH downs at least 24 of 32 bombers | 50 | **came** (31) |
+
+**What it does not say.**
+- It covers the trainer class only, at scale 2, against `regular` gunners.
+- Two heights and one release angle were tested.
+- No occlusion is modelled: a turret can fire through its own bomber. The arithmetic before the round counted the tail's cone, but it did not count how far the upper and lower turrets reach, and on this evidence the upper or lower pair alone is enough.
