@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-peerjobs-3deefeb4-tpqgeb",
+ "kind": "gate",
+ "gate": "tools/ship/peerJobs-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-08T15:30:11Z",
+ "commit": "3deefeb4c1db6e7cf15298e4f2e55760617744cf",
+ "by": "vm",
+ "timeoutS": 1500,
+ "note": "v4942 afterVerdict on Greener went RED on this gate (exit 1, 397 s) with no rows shown: run it alone to read its FAIL rows"
+}
