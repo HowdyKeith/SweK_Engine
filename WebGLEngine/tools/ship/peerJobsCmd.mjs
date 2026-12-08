@@ -310,7 +310,7 @@ if (cmd === "init") {
             say(JSON.stringify(d, null, 1));
             const lf = path.join(dir, "results", id, "peerjob.log");
             if (fs.existsSync(lf)) {
-                const text = fs.readFileSync(lf, "utf8"), ls = text.split("\n"), fl = ls.filter((l) => /^\s*FAIL\s/.test(l));
+                const text = fs.readFileSync(lf, "utf8"), ls = text.split(/\r?\n/), fl = ls.filter((l) => /^\s*FAIL\s/.test(l));   // CRLF too: Git for Windows checks the queue out with CRLF (v4942, Greener)
                 if (has("--full")) say(text); else { say(`--- ${fl.length} FAIL row(s)${fl.length > 40 ? ", the first 40" : ""} ---`); for (const l of fl.slice(0, 40)) say(l.slice(0, 400)); say(`--- the log's last 30 lines (--full for all ${ls.length}) ---\n` + ls.slice(-30).join("\n")); }
             }
             process.exitCode = d.status === "ok" ? 0 : 1; break;

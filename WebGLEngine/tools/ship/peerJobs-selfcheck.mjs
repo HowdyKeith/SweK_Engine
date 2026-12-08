@@ -79,6 +79,11 @@
 //   fresh clone): Greener's red, reproduced. B1 the fetch never run 1 red | B2 the fetch moved before the presence push 1 | B3 main's head alone fetched 1 | B4 fetched in the peer's checkout, not
 //   the job's (the fresh clone stays stale) 1 | B5b the line not written to the job's log 1 | B6 on a gate job, not a verify 1. B5 (the first spelling of B5b) matched the box-files loop's line too,
 //   a double mutant: 2 red, re-run as B5b on the one site.
+// TENTH PASS (v4942, after gate-peerjobs-3deefeb4-tpqgeb on Greener: afterVerdict's one RED was this gate, and alone on Windows its one FAIL row was the opted-in peer's red gate --
+//   `result` printed the FAIL rows with a \r on each, because Git for Windows checks the queue out with CRLF; reproduced here with core.autocrlf=true, that row and only it red; by hand in
+//   the real tree, one mutant at a time, each restored and sha-checked, every run printed its pass/fail line): X1 the fix reverted (split on \n), a plain run: the new CRLF row 1 red (the old
+//   row stays green on Linux, which is why it never caught this) | X2 the fix reverted, autocrlf on: 2 red, Greener's row and the new one | X3 the FAIL rows trimmed of \r but the log's last
+//   lines not: 1 red.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -621,6 +626,17 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         ok("!! a peer that OPTED IN (--run-requests) runs an unsigned request at once; a red gate is the result at once, RED, final (no attempt counted, not tried again), its note counting the FAIL rows and quoting the first; `result` lists the FAIL rows and exits 1",
             /RUNNING UNSIGNED GATE AND VERIFY REQUESTS/.test(w2.out) && /running gate-red \(an unsigned request\)/.test(w2.out) && /gate-red: red \(the gate exited 1; 2 FAIL row\(s\), the first: FAIL the second row detail\), result pushed/.test(w2.out) && d2 && d2.status === "red" && d2.exit === 1 && !onRemote("attempts/gate-red.json") &&
             res2.code === 1 && /--- 2 FAIL row\(s\) ---\n  FAIL  the second   row   detail\n  FAIL  third\n/.test(res2.out), w2.out.split("\n").slice(-3).join(" | "));
+        // v4942, Greener (gate-peerjobs-3deefeb4-tpqgeb): the row above went RED on Windows ONLY. Git for Windows checks text out with CRLF (core.autocrlf) and the queue has no
+        // .gitattributes, so the session's copy of peerjob.log ended its lines in \r\n and `result` printed every FAIL row with a \r still on it. Reproduced on Linux by running this
+        // gate with core.autocrlf=true (that row, and only it, red). This row commits a log whose STORED bytes are CRLF (autocrlf off for that add and commit), so every platform reads CRLF.
+        const qc = path.join(T, "q-crlf"); g(T, "clone", "-q", "-b", "peer-jobs", origin, qc); fs.mkdirSync(path.join(qc, "results", "gate-crlf"), { recursive: true });
+        fs.writeFileSync(path.join(qc, "results", "gate-crlf", "done.json"), JSON.stringify({ id: "gate-crlf", peer: "peer-a", status: "red", exit: 1, seconds: 1, files: ["peerjob.log"], skipped: [], finished: "2026-12-08T15:49:07.926Z", note: "the gate exited 1" }, null, 1) + "\n");
+        fs.writeFileSync(path.join(qc, "results", "gate-crlf", "peerjob.log"), "  PASS  a\r\n  FAIL  first   crlf   row\r\n  FAIL  second\r\nlast line\r\n");
+        g(qc, "-c", "core.autocrlf=false", "add", "-A"); g(qc, "-c", "core.autocrlf=false", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "a CRLF log"); g(qc, "push", "-q", "origin", "HEAD:peer-jobs");
+        const stored = g(T, "--git-dir", origin, "show", "peer-jobs:results/gate-crlf/peerjob.log").stdout, rc = S(["result", "--id", "gate-crlf"]);
+        ok("!! `result` reads a log whose lines end in CRLF (the queue as Git for Windows checks it out) as lines: the FAIL rows and the log's last lines come out with NO \\r left on them, counted the same (2 FAIL rows, 5 lines)",
+            stored.includes("\r\n") && rc.code === 1 && /--- 2 FAIL row\(s\) ---\n  FAIL  first   crlf   row\n  FAIL  second\n--- the log's last 30 lines \(--full for all 5\) ---\n  PASS  a\n  FAIL  first   crlf   row\n  FAIL  second\nlast line\n/.test(rc.out) && !rc.out.includes("\r"),
+            JSON.stringify(rc.out.slice(rc.out.indexOf("--- "), rc.out.indexOf("--- ") + 160)));
         S(["request", "--gate", "tools/ship/hang-selfcheck.mjs", "--id", "gate-hang", "--timeout-s", "10"]);
         const t0 = Date.now(), w3 = W(["--run-requests"]), spent = Date.now() - t0, d3 = onRemote("results/gate-hang/done.json") ? remoteJson("results/gate-hang/done.json") : null;
         const gpid = Number(fs.existsSync(env.HANG_PID_FILE) ? fs.readFileSync(env.HANG_PID_FILE, "utf8") : 0), alive = (pid) => { if (!pid) return true; if (process.platform === "linux") { try { return !/^\d+ \(.*\) Z/.test(fs.readFileSync(`/proc/${pid}/stat`, "utf8")); } catch (e) { return false; } } try { process.kill(pid, 0); return true; } catch (e) { return false; } };
