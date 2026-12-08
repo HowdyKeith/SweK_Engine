@@ -1,0 +1,13 @@
+{
+ "id": "gate-peerjobs-3deefeb4-tpqgeb",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 438.667,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-08T15:49:07.926Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! a peer that OPTED IN (--run-requests) runs an unsigned request at once; a red gate is the result at once, RED, f"
+}
