@@ -1402,6 +1402,36 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What this does NOT say.** One battery, one hotel load, no recharge; ships on course and told exactly; the vessel yields by slowing and not by turning; the base cap 2.5 is HELD18's best count; one window, one horizon (`HORIZON_S`), nine cells and one read on HELD20. It does not say yielding is useless: it says that yielding from further or lower than the reference's 20 m and 2.0 m/s removed three of seventeen collisions here, short of the five registered and inside the noise of sixty missions. **What is left on the ship side is the route, not the speed**: where the plan passes a ship (the margin ladder of the field, a turn to give way), not how fast the vessel passes it. That is a different round.
 
+## FOLLOW-UP 21 [SERIES B]: GIVE THE SHIPS A WIDER BERTH IN THE ROUTE (nextRounds entry `nav-ship-aware-route`, picked up 2026-12-08; Keith: "register nav-ship-aware-route"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 20 (HELD20) found that yielding from further or lower (60 m, 1.5 m/s) cut the collisions of fixed @2.5 from 17 to 14 of 60 (ships 15 to 12, bergs 2 to 2), short of the 5 registered and not told apart from either fixed cap when paired. Energy is settled at 2.5 m/s and below and speed does not buy the collisions back. What is left is the route: the plan (`subHardNav`, arm `any+predict+edge+yield`) blocks each ship as the capsule it sweeps in the next `HORIZON_S` (30 s) and plans with the margin ladder 12, 8, 6, 3 m. **Does a plan that gives the ships a wider berth, or looks further ahead at where they will be, cut the collisions without losing completed missions?**
+
+**Two new things, in a new module `brain/subShipRouteNav.mjs` (`subShipAwareNav`, `subEnergyNav`, `subMissionNav`, `subHardNav`, `subNeeds` and their gates are not edited; the flight loop is written out a fifth time because both levers are parameters).** The loop is `subEnergyNav.flyCapped`'s with a fixed cap of **2.5 m/s** and the reference's own yield (20 m, 2.0 m/s), and two changes to the shapes the plan blocks: **E**, metres added to the radius of every SHIP's capsule (bergs and the region's edge are untouched); **H**, the horizon in seconds over which a ship's swept capsule is built (the planner's `horizon` option; the yield test keeps `HORIZON_S`). With E = 0 and H = 30 the arm is the fixed @2.5 arm exactly: the control.
+
+**The grid, 8 arms on DEV only:** E in {0, 10, 20} m by H in {30, 45, 60} s, less the control cell (0, 30). Arm names `route@E/H` (for example `route@10/45`).
+
+**The designation is CHOSEN BY A RULE written here, before DEV: the cell with the most completed missions on DEV; ties to the fewer collisions; then to the smaller E; then to the smaller H.** Nothing else is chosen from DEV.
+
+**Arms flown on HELD21, 4:** the uncapped reference, the fixed **@2.5** (the base), the fixed **@1.5**, and **the designated route arm**.
+
+**The missions.** Series B's generator, window **[900, 1,050) m**, 20,000 draws a seed, time limit **1,200 s**. **HELD21 = the first 60 missions placed over seeds 20,121 upward (240 flights), flown ONCE** (19,001 to 19,060 and 20,001 to 20,120 are spent). **DEV = the first 30 placed over seeds 1 upward (the 8 grid arms, the reference, @2.5 and @1.5: 330 flights), flown once, used for the designation only.** The study command is `tools/ship/subShipRouteStudy.mjs`.
+
+**Checks first (a failure: NOT WEIGHED).** THE CONTROLS: `route@0/30` is `subEnergyNav.flyCapped`'s @2.5 flight, field for field, on five DEV missions; the reference, @2.5 and @1.5 in the new loop are `flyCapped`'s flights. THE RULE: E widens only ships (a fixture with a berg and a ship: the berg's shape is the same at E = 0 and E = 20, the ship's radius is 20 m larger); H changes only a ship's swept capsule length (a fixture: the capsule at H = 60 is twice the length of H = 30); an E below 0 or an H of 0 or less is refused; a plan whose ladder finds no free route at the vessel's start still flies (the ladder falls to its last field, as the reference's).
+
+**The registered tests (60 missions).**
+* **R1 FEWER COLLISIONS**: the designated arm's collisions (ships and bergs) are **at least 5 fewer** than the fixed @2.5's on HELD21.
+* **R2 NO LOSS OF MISSIONS**: it completes **at least as many as @2.5's, less 2**.
+* **R3 ENERGY STILL DOES NOT END THE MISSION**: it ends energy-out on **at most 3** of 60.
+* **Verdict.** **SUPPORTED** iff R1, R2 and R3; **PARTLY SUPPORTED** iff one or two; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Every cell's outcome counts, median time and energy of the completed missions, joules a metre, legs reached; the paired gained and lost of each arm against the reference and of the designated arm against @2.5 and @1.5 with the exact sign test (labelled post hoc); DEV's completed and collided count for every grid cell; the collisions split by what was hit (ship, berg); the arm's left-the-region and timeout counts (a wide berth can push the vessel to the edge or past the clock); the same readings by chord (two halves, post hoc); and, post hoc, the collisions of HELD18 to HELD21 pooled for the fixed arms.
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).**
+* **P1**: the controls and the rule's checks hold. 85 percent. **P2**: R1 holds. 35 percent (a wider berth moves the route, but a ship that crosses fast leaves little room; and the margin ladder already gives 12 m where the field allows it). **P3**: R2 holds. 65 percent (more room costs distance and timeouts). **P4**: R3 holds. 85 percent.
+* **P5**: the verdict is SUPPORTED. 20 percent. **P6**: DEV designates an E of 10 or 20 (not 0). 70 percent. **P7**: the designated arm collides less than @2.5 at all. 65 percent. **P8**: its median time of the completed missions is longer than @2.5's. 80 percent. **P9**: its left-the-region count is higher than @2.5's. 55 percent.
+
+**What a result would not say.** One battery, one hotel load, no recharge; ships on course and told exactly; the vessel does not turn to give way by a rule (the berth is a bigger obstacle in the planner, not a manoeuvre; a turn-radius-aware avoidance is `nav-avoid-turn-radius`); the speed is the fixed 2.5 cap and the reference's yield; bergs are not widened; one window; a grid of nine cells with one read on HELD21. A SUPPORTED reading is "on 900 to 1,050 m missions a wider berth or a longer look cut the collisions", not "collisions are a route problem".
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
