@@ -295,7 +295,7 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
            ". ORDER and COUNT are still compared exactly; only the LENGTH of each identity is tolerated.");
     }
 
-    const moved = F.COMMIT_BELT_DRIFT_20261208.movedSince4475;   // 2026-12-08: the newest record (v4939's with male-cns's 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
+    const moved = F.COMMIT_BELT_DRIFT_20261208.movedSince4475;   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
     const arrived = F.COMMIT_BELT_DRIFT_20261208.arrivedSince4475;
     const expectedFor = (n) => (moved[n] ? moved[n].now : arrived[n] ? arrived[n].now : (R.perBody[n] || []));
 
@@ -563,15 +563,17 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
            `arrived ${changed.join(", ")}; male-cns ${oc.length} -> ${mc.length} commits`);
         // SABOTAGED v4939 (full clone), on a backup copy of world/orreryFleet.mjs and restored sha256-identical: B9 7d6f2c85 left out of the record's male-cns list -> 2 red by name (BY HASH, this row).
     }
-    {   // 2026-12-08 -- the newest record by name: v4939's with ONE body changed (male-cns, 5261ec85 in front of every commit it had, in order); everything else v4939's own objects
+    {   // 2026-12-08 -- the newest record by name: v4939's with ONE body changed (male-cns, ced295e0 and 5261ec85 in front of every commit it had, in order); everything else v4939's own objects
         const O = F.COMMIT_BELT_DRIFT_V4939, N = F.COMMIT_BELT_DRIFT_20261208;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
         const mc = N.arrivedSince4475["male-cns"].now, oc = O.arrivedSince4475["male-cns"].now;
-        ok("!! the 2026-12-08 belt record is v4939's with ONE arrived body changed (male-cns: 5261ec85, Part 127's LPLC2 input counts and proofreading and their provenance, in front of every commit it had, in order); the fleet and its moves v4939's own",
-           changed.join(",") === "male-cns" && N.at === "2026-12-08" && N.bodiesNow === O.bodiesNow && N.movedSince4475 === O.movedSince4475 && mc[0] === "5261ec85" && mc.slice(1).join() === oc.join() && Object.isFrozen(N),
+        ok("!! the 2026-12-08 belt record is v4939's with ONE arrived body changed (male-cns: ced295e0, Part 129's T4/T5 statuses, and 5261ec85, Part 127's LPLC2 input counts and proofreading, each with its provenance, in front of every commit it had, in order); the fleet and its moves v4939's own",
+           changed.join(",") === "male-cns" && N.at === "2026-12-08" && N.bodiesNow === O.bodiesNow && N.movedSince4475 === O.movedSince4475 && mc[0] === "ced295e0" && mc[1] === "5261ec85" && mc.slice(2).join() === oc.join() && Object.isFrozen(N),
            `arrived ${changed.join(", ")}; male-cns ${oc.length} -> ${mc.length} commits`);
         // SABOTAGED 2026-12-08 (full clone), on a backup copy of world/orreryFleet.mjs and restored sha256-identical: B10 5261ec85 left out of the record's male-cns list -> 2 red by name
         // (BY HASH, this row), the gate printing its pass/fail line ("FAIL -- 2 check(s)").
+        // ced295e0 added in place the same day, and SABOTAGED again the same way: B11 ced295e0 left out -> 2 red by name; B10 again (5261ec85 left out) -> 2 red by name
+        // (BY HASH, this row each time), the gate printing its pass/fail line.
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's
     // entry renamed -> 3 red by name (BY HASH, the v4936 belt row, and THE WHOLE FLEET, santon2025 unaccounted). Restored, sha256 identical.

@@ -1578,7 +1578,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 12270981,
+   "bytes": 12446471,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1698,11 +1698,15 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 32688
+     "bytes": 33582
     },
     {
      "path": "ring-compass-circuit.json",
      "bytes": 135234
+    },
+    {
+     "path": "t4t5-status.json",
+     "bytes": 174596
     }
    ]
   },
