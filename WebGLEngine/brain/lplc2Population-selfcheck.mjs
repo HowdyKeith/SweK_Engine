@@ -47,6 +47,18 @@
 //  44  PART 125      the deviations exchanged (offsets, radii, both) on a fixture, a cell as its own partner on real cells, zeroing; the four readings' edges; the command's --deviations: dry runs, refusals, the write and the read from their source, a read before the runs
 //  45  PART 127      is the left's difference the reconstruction: the lines as registered; the ratio, status and rho words at their edges; the answer's five branches; a control cell's side; the whole read on
 //                   a fixture (medians, the placed share, rho against the radius, the reach and the absolute deviation, the control by side and type, the ROI ratios) and its refusals; the command's --reconstruction
+//  46  PART 129      is "Prelim" LPLC2's alone: the lines as registered; the share, cost and answer words at their edges; the whole read on a fixture (sides, shares, labels, the groups of 20,
+//                   r_P, the variants of (IV)) and its refusals; the command's --t4t5-status
+// 2026-12-08 -- PART 129 (section 46): 42 mutants, 42 red by name, each on a gate that printed its pass/fail line: Q1 mostly at 0.6 2 | Q2 not at 0.2 2 | Q3 groups of 19 5 | Q4 groups of 21 5 | Q5
+// fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
+// swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
+// compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
+// the sides swapped 6 | Q25 (I) on the right's share 1 | Q26 a group by its prelim cells alone 4 | Q27 a group by its other cells alone 4 | Q28 the ratio inverted 3 | Q29 r_P the mean 1 | Q30 r_P the
+// first pair's 2 | Q31 (II) the right against itself 1 | Q32 a missing label not (none) 1 | Q33 the statuses tallied from the labels 1 | Q34 an empty type's share not none 1 | Q35 prelim as not
+// Roughly traced 1 | Q36 --t4t5-status with any flag 1 | Q37 the dry run Part 128's 1 | Q38 the refusal without the fetch 1 | Q39 NOT LIKE FOR LIKE thrown on 1 | Q40 the status file elsewhere 3 | Q41
+// the control from the sub-field file 2 | Q42 (IV) not printed 1. On the first pass Q18 (the ids compared unsorted) read 0 red: the fixture's status file listed the cells in the control's order, but
+// the fetch sorts by bodyId and the control is in type order, so an unsorted compare would refuse the real read. A row with the status file reversed was added and Q18 run again: 1 red. One fixture
+// was added while the mutants were written, before the pass: a third qualifying group, so that r_P's median and mean differ (Q29).
 // 2026-12-07 -- PART 127 (section 45): 66 mutants, 66 red by name, each on a gate that printed its pass/fail line: E1 fewer at 0.8 2 | E2 more at 1.2 2 | E3 points at 15 2 | E4 track at 0.5 2 | E5
 // none at 0.3 2 | E6 the 10th at the 25th 2 | E7 the 90th at the 75th 2 | E8 no T5d 10 | E9 FEWER strict 1 | E10 MORE strict 1 | E11 a ratio under 0 accepted 1 | E12 (I)'s FEWER and MORE words
 // swapped 4 | E13 (II)'s FEWER and MORE words swapped 3 | E14 a missing label not (none) 1 | E15 shares as counts 3 | E16 ALIKE inclusive 1 | E17 the first label named, not the largest 3 | E18 the
@@ -1657,6 +1669,77 @@ console.log("\n45. PART 127: IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION?");
         && ["READING (I): r_I", "READING (II): r_C", "READING (III): ", "READING (IV): the right", "READING (V): "].every((w) => bs.includes(w)) && /r\.readings\.V/.test(bs));
     ok(has27 ? "!! --reconstruction --read prints the like-for-like check and the five readings" : "!! --reconstruction --read before the fetch is refused, naming the fetch",
         has27 ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING \(V\): /.test(rd.stdout) : rd.status === 2 && /does not exist -- run python3 tools\/maleCnsLplc2Reconstruction\.py --out vendor\/male-cns\/lplc2-reconstruction\.json/.test(rd.stderr));
+}
+console.log("\n46. PART 129: IS \"PRELIM\" LPLC2'S ALONE?");
+{
+    const G = P.STAT129, PR = "Prelim Roughly traced", RT = "Roughly traced";
+    ok("!! as registered: the left's preliminary share against 0.5 and 0.1, groups of 20, r_P against 0.85 and 1.15, the label \"Prelim Roughly traced\"",
+        G.mostly === 0.5 && G.not === 0.1 && G.group === 20 && G.fewer === 0.85 && G.more === 1.15 && G.prelim === PR && Object.isFrozen(G));
+    const W1 = P.readPrelim129, MOST = "THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO", NOTP = "THE LEFT'S T4 AND T5 ARE NOT PRELIM", SOME = "SOME OF THE LEFT'S T4 AND T5 ARE PRELIM";
+    ok("!! (I) at its edges: 0.5 MOSTLY and 0.4999 SOME; 0.1 NOT and 0.1001 SOME; 0 NOT and 1 MOSTLY; a share not a number, under 0 or over 1 refused",
+        W1(0.5) === MOST && W1(0.4999) === SOME && W1(0.1) === NOTP && W1(0.1001) === SOME && W1(0) === NOTP && W1(1) === MOST
+        && /a share in \[0, 1\]/.test(MSG93(() => W1(NaN))) && /a share in \[0, 1\]/.test(MSG93(() => W1(-0.1))) && /a share in \[0, 1\]/.test(MSG93(() => W1(1.1))));
+    const W3 = P.readPrelimCost129, FEWP = "PRELIM CELLS HAVE FEWER INPUTS", ALP = "PRELIM CELLS ARE ALIKE IN INPUTS";
+    ok("!! (III) at its edges: none NOT MEASURABLE; 0.85 FEWER and 0.8501 ALIKE; 1.15 MORE and 1.1499 ALIKE; a ratio not a number refused",
+        W3(null) === "NOT MEASURABLE" && W3(0.85) === FEWP && W3(0.8501) === ALP && W3(1.15) === "PRELIM CELLS HAVE MORE INPUTS" && W3(1.1499) === ALP && /a ratio of 0 or more/.test(MSG93(() => W3(NaN))));
+    const A = P.answer129;
+    ok("!! (IV), its four branches: NOT PRELIM whatever (III); MOSTLY PRELIM TOO whatever (III); SOME with FEWER; SOME with ALIKE, MORE or NOT MEASURABLE; an unknown (I) or (III) refused",
+        A(NOTP, FEWP) === "THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT" && A(MOST, FEWP) === "THE STAGE IS SHARED, THE DEFICIT IS NOT" && A(SOME, FEWP) === "PARTLY SHARED, AND THE STAGE COSTS INPUTS"
+        && A(SOME, ALP) === "PARTLY SHARED, NO COST SEEN" && A(SOME, "PRELIM CELLS HAVE MORE INPUTS") === "PARTLY SHARED, NO COST SEEN" && A(SOME, "NOT MEASURABLE") === "PARTLY SHARED, NO COST SEEN"
+        && /\(I\) is not one of its three readings/.test(MSG93(() => A("SOME", ALP))) && /\(III\) is not one of its four readings/.test(MSG93(() => A(SOME, "FEWER"))));
+    // THE FIXTURE: T4a right 25 prelim (input 30 to 54) and 25 others (40 to 64); T4a left 20 prelim and 19 others (not a group); T4b left 20 prelim (60 to 79) and 20 others (50 to 69);
+    // T4c left 5 others, status Anchor; T4d right 5 with no label; T5a right 19 prelim and 25 others (not a group); two ties. A cell's other side holds 1 post synapse (0 for the ties).
+    const fix129 = (o = {}) => {
+        let id = 1000; const cells = [], st = [];
+        const add = (t, S, inputs, label, status = "Traced") => { for (const v of inputs) { id++; cells.push(S === "R" ? [id, t, v, 1] : [id, t, 1, v]); st.push([id, status, label]); } };
+        const run = (a, n) => Array.from({ length: n }, (_, i) => a + i);
+        add(0, "R", run(30, 25), PR); add(0, "R", run(40, 25), RT);
+        add(0, "L", run(30, 20), o.leftLabel || PR); add(0, "L", run(40, 19), o.leftOther || RT);
+        add(1, "L", o.lowB ? run(30, 20) : run(60, 20), o.leftLabel || PR); add(1, "L", run(50, 20), o.leftOther || RT);
+        add(2, "L", run(45, 5), o.leftOther || RT, "Anchor"); add(3, "R", run(45, 5), null); add(4, "R", run(10, 19), PR); add(4, "R", run(100, 25), RT);
+        if (o.third) { add(5, "R", run(10, 20), PR); add(5, "R", run(50, 20), RT); }
+        id++; cells.push([id, 4, 7, 7]); st.push([id, "Traced", RT]); id++; cells.push([id, 5, 0, 0]); st.push([id, "Traced", PR]);
+        const statuses = [...new Set(st.map((x) => x[1]))].sort(), labels = [...new Set(st.map((x) => x[2]))];
+        return { rec: { control: { types: [...P.REC127.types], cells } }, stat: { statuses, labels, cells: st.map(([b, s1, l]) => [b, statuses.indexOf(s1), labels.indexOf(l)]) } };
+    };
+    const T9 = (x, g) => { try { return P.read129(x.rec, x.stat, g); } catch (e) { return { err: e.message, readings: {}, sides: {}, pairs: [], types: [] }; } };
+    const F9 = fix129(), r9 = T9(F9), near = (a, b) => Math.abs(a - b) < 1e-9;
+    ok("!! the read on the fixture: a cell's side where it has more LOP post, two ties left out; the right 99 cells (44 prelim, s_R 0.444), the left 84 (40 prelim, s_L 0.476): (I) SOME",
+        !r9.err && r9.leftOut === 2 && r9.sides.R.n === 99 && r9.sides.L.n === 84 && near(r9.readings.sR, 44 / 99) && near(r9.readings.sL, 40 / 84) && r9.readings.I === SOME, r9.err);
+    ok("!! the groups of 20: T4a on the right (25 and 25) and T4b on the left (20 and 20) qualify; T4a on the left (20 and 19) and T5a on the right (19 and 25) do not; each ratio on the own side's input",
+        !r9.err && r9.pairs.map((q) => `${q.type}${q.side} ${q.nP}/${q.nQ}`).join() === "T4aR 25/25,T4bL 20/20" && near(r9.pairs[0].medianP, 42) && near(r9.pairs[0].medianQ, 52) && near(r9.pairs[1].medianP, 69.5) && near(r9.pairs[1].medianQ, 59.5));
+    ok("!! r_P the median of the qualifying ratios (42/52 and 69.5/59.5: 0.988), (III) ALIKE, (IV) PARTLY SHARED, NO COST SEEN",
+        !r9.err && near(r9.readings.rP, (42 / 52 + 69.5 / 59.5) / 2) && r9.readings.III === ALP && r9.readings.IV === "PARTLY SHARED, NO COST SEEN");
+    ok("!! (II) on the pooled labels, Part 127's rule: prelim 44.4 and 47.6 points, Roughly traced 50.5 and 52.4, none 5.1 and 0: PROOFREAD ALIKE; the statuses and labels counted in full, per side and per type",
+        !r9.err && r9.readings.II === "PROOFREAD ALIKE" && near(r9.readings.status.points, 500 / 99) && r9.readings.status.label === "(none)" && r9.sides.L.statuses.Anchor === 5 && r9.sides.L.statuses.Traced === 79 && r9.sides.R.labels["(none)"] === 5
+        && r9.types[0].L.n === 39 && near(r9.types[0].L.prelimShare, 20 / 39) && r9.types[3].R.labels["(none)"] === 5 && r9.types[6].R.n === 0 && r9.types[6].R.prelimShare === null);
+    const all = T9(fix129({ leftOther: PR })), none = T9(fix129({ leftLabel: RT })), low = T9(fix129({ lowB: true })), big = T9(F9, { ...G, group: 100 });
+    ok("!! (IV) on the fixture's variants: every left cell prelim THE STAGE IS SHARED, THE DEFICIT IS NOT; none THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT; T4b's left prelim inputs 30 to 49 (r_P 0.736) PARTLY SHARED, AND THE STAGE COSTS INPUTS; no group of 100 NOT MEASURABLE",
+        all.readings.sL === 1 && all.readings.IV === "THE STAGE IS SHARED, THE DEFICIT IS NOT" && none.readings.sL === 0 && none.readings.IV === "THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT"
+        && near(low.readings.rP, (42 / 52 + 39.5 / 59.5) / 2) && low.readings.III === FEWP && low.readings.IV === "PARTLY SHARED, AND THE STAGE COSTS INPUTS" && big.readings.rP === null && big.readings.III === "NOT MEASURABLE" && big.pairs.length === 0);
+    const ro = fix129(); ro.stat.cells.reverse(); const rRo = T9(ro);
+    ok("!! the status file in another order than the control's (the fetch sorts by bodyId; the control is in type order) is like for like: the same read",
+        !rRo.err && JSON.stringify(rRo) === JSON.stringify(r9), rRo.err);
+    const th = T9(fix129({ third: true }));
+    ok("!! r_P is the MEDIAN of the qualifying ratios, not their mean: a third group (T5b on the right, 19.5 against 59.5) gives 0.808 (T4a's), the mean 0.768",
+        !th.err && th.pairs.length === 3 && near(th.readings.rP, 42 / 52) && th.readings.III === FEWP);
+    const RF9 = (mut) => { const x = fix129(); mut(x); return MSG93(() => P.read129(x.rec, x.stat)); };
+    ok("!! the read's refusals: NOT LIKE FOR LIKE when the status file lacks a control cell or has one more; an index outside the file's lists; a type index outside the types; no control cell on a side",
+        /NOT LIKE FOR LIKE: the status file's cells are not the control's/.test(RF9((x) => { x.stat.cells.pop(); })) && /NOT LIKE FOR LIKE/.test(RF9((x) => { x.stat.cells.push([99999, 0, 0]); }))
+        && /status or label index is outside the file's lists/.test(RF9((x) => { x.stat.cells[3][2] = 9; })) && /type index 8 is not one of the types/.test(RF9((x) => { x.rec.control.cells[0][1] = 8; }))
+        && /the control has no cell on a side/.test(RF9((x) => { x.rec.control.cells = x.rec.control.cells.filter((c) => !(c[3] > c[2])); x.stat.cells = x.stat.cells.filter((c) => x.rec.control.cells.some((d) => d[0] === c[0])); })));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 129 (registered first)"), SRC93.indexOf('if (cli.flags.has("--reconstruction")) {   // PART 127'));
+    const has29 = fs.existsSync(path.join(ENG, "vendor", "male-cns", "t4t5-status.json")), dry = RUN93("--t4t5-status"), rd = RUN93("--t4t5-status", "--read");
+    const rfs = [RUN93("--t4t5-status", "--write"), RUN93("--t4t5-status", "--read", "--gf"), RUN93("--t4t5-status", "--calibrated"), RUN93("--t4t5-status", "--read", "--reconstruction"), RUN93("--t4t5-status", "--calibrated", "--side", "L")];
+    ok("!! the command: the dry run names the status file, the control's file and Part 129; --t4t5-status with --write, --gf, --calibrated, --reconstruction or --side refused",
+        bs.length > 0 && dry.status === 0 && /vendor\/male-cns\/t4t5-status\.json/.test(dry.stdout) && /vendor\/male-cns\/lplc2-reconstruction\.json/.test(dry.stdout) && /Part 129 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--t4t5-status goes with --read alone/.test(x.stderr)));
+    ok("!! the read (its block's own source): the status file and Part 127's fetched file; read129 makes every reading; NOT LIKE FOR LIKE printed and no reading made; the readings (I) to (IV) printed",
+        /const recIn = path\.join\(ENG, "vendor", "male-cns", "lplc2-reconstruction\.json"\), statIn = path\.join\(ENG, "vendor", "male-cns", "t4t5-status\.json"\);/.test(bs)
+        && /try \{ r = P\.read129\(rec, stat\); \} catch \(e\) \{ if \(\/NOT LIKE FOR LIKE\/\.test\(e\.message\)\) \{/.test(bs) && /READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \} throw e; \}/.test(bs)
+        && ["READING (I): s_L", "READING (II): ", "READING (III): r_P", "READING (IV): "].every((w) => bs.includes(w)) && /r\.readings\.IV/.test(bs));
+    ok(has29 ? "!! --t4t5-status --read prints the like-for-like check and the four readings" : "!! --t4t5-status --read before the fetch is refused, naming the fetch",
+        has29 ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING \(IV\): /.test(rd.stdout) : rd.status === 2 && /does not exist -- run python3 tools\/maleCnsT4T5Status\.py --out vendor\/male-cns\/t4t5-status\.json/.test(rd.stderr));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

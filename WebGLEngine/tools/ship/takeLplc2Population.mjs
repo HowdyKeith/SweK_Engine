@@ -41,6 +41,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]   Part 102: the grids with von Reyn's LC4 (...GridSigmoidRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]   Part 103: the sides' median shapes exchanged (...SwapRight.json, ...SwapLeft.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read]   Part 123: each side's counted cells shuffled among its own slots at Ache's position, seeds 1 to 10 (...ShuffledRight.json, ...ShuffledLeft.json)
+//   node tools/ship/takeLplc2Population.mjs --t4t5-status [--read]   Part 129: the T4 and T5 cells' proofreading status, read from vendor/male-cns/t4t5-status.json (fetched by tools/maleCnsT4T5Status.py) with Part 127's control
 //   node tools/ship/takeLplc2Population.mjs --reconstruction [--read]   Part 127: the two sides' LPLC2 lobula-plate inputs, proofreading and a T4/T5 control, read from vendor/male-cns/lplc2-reconstruction.json (fetched by tools/maleCnsLplc2Reconstruction.py)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --deviations [--side L] [--write | --read]   Part 125: each cell its own side's medians with its partner's deviations (Part 114's pairing): the offsets (O), the radii (R), both (B), at the five positions (...DeviationsRight.json, ...DeviationsLeft.json)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
@@ -53,7 +54,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -82,6 +83,31 @@ function leftPerCellOf93(field) {
 }
 const FLY93 = path.join(ENG, "brain", "ache2019Fig4b.json"), CAL93 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), LEFT91 = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), RIGHT86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
 
+if (cli.flags.has("--t4t5-status")) {   // PART 129 (registered first): is "Prelim" LPLC2's alone? The T4 and T5 cells' proofreading status -- a reported check, no loom
+    const others = cli.flags.size - 1 - (cli.flags.has("--read") ? 1 : 0);
+    if (others || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --t4t5-status goes with --read alone (the fetch is tools/maleCnsT4T5Status.py)"); process.exit(2); }
+    const recIn = path.join(ENG, "vendor", "male-cns", "lplc2-reconstruction.json"), statIn = path.join(ENG, "vendor", "male-cns", "t4t5-status.json");
+    if (!cli.flags.has("--read")) { console.log(`[takeLplc2Population] --t4t5-status: would read ${rel(statIn)} with the control of ${rel(recIn)}, check the status file holds exactly the control's cells, and make Part 129's readings (I) to (IV); no loom is run; pass --read (once: Part 129 is registered)`); process.exit(0); }
+    if (!fs.existsSync(statIn)) { console.error(`[takeLplc2Population] ${rel(statIn)} does not exist -- run python3 tools/maleCnsT4T5Status.py --out ${rel(statIn)} and commit it first`); process.exit(2); }
+    const rec = JSON.parse(fs.readFileSync(recIn, "utf8")), stat = JSON.parse(fs.readFileSync(statIn, "utf8"));
+    let r;
+    try { r = P.read129(rec, stat); } catch (e) { if (/NOT LIKE FOR LIKE/.test(e.message)) { console.log(`[takeLplc2Population] THE LIKE-FOR-LIKE CHECK: ${e.message}`); console.log("[takeLplc2Population] READING: NOT LIKE FOR LIKE (no reading made)"); process.exit(0); } throw e; }
+    const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : "none"), pc = (x) => (Number.isFinite(x) ? (100 * x).toFixed(1) + " %" : "none"), side = { R: "right", L: "left" };
+    const counts = (m) => Object.entries(m).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k} ${n}`).join(", ");
+    console.log(`[takeLplc2Population] PART 129, from ${rel(statIn)} (fetched ${stat.fetchedAt}, ${stat.dataset}) with the control of ${rel(recIn)}: right ${r.sides.R.n} T4/T5 cells, left ${r.sides.L.n}; ${r.leftOut} left out (a tie)`);
+    console.log("[takeLplc2Population] THE LIKE-FOR-LIKE CHECK: the status file holds exactly the control's cells");
+    for (const S of ["R", "L"]) console.log(`  the ${side[S]}: "${P.STAT129.prelim}" ${pc(r.sides[S].prelimShare)}; statusLabel ${counts(r.sides[S].labels)}; status ${counts(r.sides[S].statuses)}`);
+    for (const t of r.types) console.log(`    ${t.type}: right ${pc(t.R.prelimShare)} prelim of ${t.R.n} (${counts(t.R.labels)}); left ${pc(t.L.prelimShare)} prelim of ${t.L.n} (${counts(t.L.labels)})`);
+    if (r.pairs.length) for (const q of r.pairs) console.log(`  (III) ${q.type} on the ${side[q.side]}: prelim median ${f2(q.medianP)} (${q.nP} cells), others ${f2(q.medianQ)} (${q.nQ} cells), ratio ${f2(q.ratio)}`);
+    else console.log(`  (III) no type on either side has ${P.STAT129.group} or more cells at each stage`);
+    const st = r.readings.status, keys = [...new Set([...Object.keys(st.sharesR), ...Object.keys(st.sharesL)])].sort();
+    console.log(`  statusLabel shares (points), right/left: ${keys.map((k) => `${k} ${(st.sharesR[k] || 0).toFixed(1)}/${(st.sharesL[k] || 0).toFixed(1)}`).join("; ")}; the largest difference ${st.label} ${st.points.toFixed(1)} points`);
+    console.log(`[takeLplc2Population] READING (I): s_L ${pc(r.readings.sL)} (s_R ${pc(r.readings.sR)}): ${r.readings.I}`);
+    console.log(`[takeLplc2Population] READING (II): ${r.readings.II}${r.readings.II === "PROOFREAD DIFFERENTLY" ? ` (${st.label}, ${st.points.toFixed(1)} points)` : ""}`);
+    console.log(`[takeLplc2Population] READING (III): r_P ${r.readings.rP === null ? "none" : f2(r.readings.rP)} over ${r.pairs.length} type(s) and side(s): ${r.readings.III}`);
+    console.log(`[takeLplc2Population] READING (IV): ${r.readings.IV}`);
+    process.exit(0);
+}
 if (cli.flags.has("--reconstruction")) {   // PART 127 (registered first): is the left's difference the reconstruction? The two sides' LPLC2 inputs, proofreading and a T4/T5 control -- a reported check, no loom
     const others = cli.flags.size - 1 - (cli.flags.has("--read") ? 1 : 0);
     if (others || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --reconstruction goes with --read alone (the fetch is tools/maleCnsLplc2Reconstruction.py)"); process.exit(2); }

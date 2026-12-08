@@ -1207,3 +1207,58 @@ export function read127(rec, geom, sub, g = REC127) {
     return out;
 }
 const J127 = (x) => JSON.stringify(x);
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * PART 129 (registered first, brain/FLY_RETINOTOPY_RF_WIP.md; fly-left-control-status-check): IS "PRELIM" LPLC2'S ALONE? The T4 and T5 cells' proofreading status. A reported check, no loom.
+ * The lines: the left's preliminary share against 0.5 and 0.1; Part 127's 10 points; groups of 20; the 15 % lines on r_P.
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
+export const STAT129 = Object.freeze({ mostly: 0.5, not: 0.1, group: 20, fewer: 0.85, more: 1.15, prelim: "Prelim Roughly traced" });
+/** (I): the left's preliminary share s in words. 0.5 and 0.1 are inclusive. */
+export function readPrelim129(s, g = STAT129) {
+    if (!(Number.isFinite(s) && s >= 0 && s <= 1)) throw new Error("lplc2Population.readPrelim129: a share in [0, 1]");
+    return s >= g.mostly - 1e-12 ? "THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO" : s <= g.not + 1e-12 ? "THE LEFT'S T4 AND T5 ARE NOT PRELIM" : "SOME OF THE LEFT'S T4 AND T5 ARE PRELIM";
+}
+/** (III): r_P in words; null (no type on either side qualifies) is "NOT MEASURABLE". */
+export function readPrelimCost129(r, g = STAT129) {
+    if (r === null) return "NOT MEASURABLE";
+    return ({ FEWER: "PRELIM CELLS HAVE FEWER INPUTS", MORE: "PRELIM CELLS HAVE MORE INPUTS", ALIKE: "PRELIM CELLS ARE ALIKE IN INPUTS" })[ratioWord127(r, { fewer: g.fewer, more: g.more })];
+}
+/** (IV): the answer from (I) and (III). */
+export function answer129(readI, readIII) {
+    if (readI === "THE LEFT'S T4 AND T5 ARE NOT PRELIM") return "THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT";
+    if (readI === "THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO") return "THE STAGE IS SHARED, THE DEFICIT IS NOT";
+    if (readI !== "SOME OF THE LEFT'S T4 AND T5 ARE PRELIM") throw new Error("lplc2Population.answer129: (I) is not one of its three readings");
+    if (!["PRELIM CELLS HAVE FEWER INPUTS", "PRELIM CELLS HAVE MORE INPUTS", "PRELIM CELLS ARE ALIKE IN INPUTS", "NOT MEASURABLE"].includes(readIII)) throw new Error("lplc2Population.answer129: (III) is not one of its four readings");
+    return readIII === "PRELIM CELLS HAVE FEWER INPUTS" ? "PARTLY SHARED, AND THE STAGE COSTS INPUTS" : "PARTLY SHARED, NO COST SEEN";
+}
+/**
+ * The whole read, from Part 127's fetched file (`rec`, its control) and the status file (`stat`: { statuses, labels, cells: [[bodyId, statusIndex, labelIndex]] }).
+ * Refuses NOT LIKE FOR LIKE unless the status file holds exactly the control's cells. A cell's side and input are Part 127's (sideOf127; a tie left out).
+ */
+export function read129(rec, stat, g = STAT129) {
+    const types = rec.control.types, ctl = rec.control.cells, J = (xs) => JSON.stringify(xs.slice().sort((a, b) => a - b));
+    if (J(ctl.map((c) => c[0])) !== J(stat.cells.map((c) => c[0]))) throw new Error("lplc2Population.read129: NOT LIKE FOR LIKE: the status file's cells are not the control's");
+    const of = new Map(stat.cells.map(([b, s, l]) => { if (!(s in stat.statuses) || !(l in stat.labels)) throw new Error(`lplc2Population.read129: cell ${b}'s status or label index is outside the file's lists`); return [b, { status: stat.statuses[s], label: stat.labels[l] }]; }));
+    const side = { R: [], L: [] }; let leftOut = 0;
+    for (const [b, t, r, l] of ctl) {
+        if (!(Number.isInteger(t) && t >= 0 && t < types.length)) throw new Error(`lplc2Population.read129: a control cell's type index ${t} is not one of the types`);
+        const s = sideOf127(r, l); if (!s) { leftOut++; continue; }
+        side[s].push({ bodyId: b, t, input: s === "R" ? r : l, ...of.get(b) });
+    }
+    if (!side.R.length || !side.L.length) throw new Error("lplc2Population.read129: the control has no cell on a side");
+    const isP = (c) => c.label === g.prelim, share = (xs) => xs.filter(isP).length / xs.length, tally = (xs, k) => xs.reduce((m, c) => { const v = c[k] === null || c[k] === undefined || c[k] === "" ? "(none)" : String(c[k]); m[v] = (m[v] || 0) + 1; return m; }, {});
+    const out = { leftOut, sides: {}, types: [], pairs: [] };
+    for (const S of ["R", "L"]) out.sides[S] = { n: side[S].length, prelimShare: share(side[S]), labels: tally(side[S], "label"), statuses: tally(side[S], "status") };
+    for (let t = 0; t < types.length; t++) {
+        const row = { type: types[t] };
+        for (const S of ["R", "L"]) {
+            const xs = side[S].filter((c) => c.t === t), P = xs.filter(isP).map((c) => c.input), Q = xs.filter((c) => !isP(c)).map((c) => c.input);
+            row[S] = { n: xs.length, prelimShare: xs.length ? P.length / xs.length : null, labels: tally(xs, "label") };
+            if (P.length >= g.group && Q.length >= g.group) { const mP = quantile(P, 0.5), mQ = quantile(Q, 0.5); out.pairs.push({ type: types[t], side: S, nP: P.length, nQ: Q.length, medianP: mP, medianQ: mQ, ratio: mP / mQ }); }
+        }
+        out.types.push(row);
+    }
+    const rP = out.pairs.length ? quantile(out.pairs.map((p) => p.ratio), 0.5) : null, st = readStatus127(side.R.map((c) => c.label), side.L.map((c) => c.label), REC127);
+    const I = readPrelim129(out.sides.L.prelimShare, g), III = readPrelimCost129(rP, g);
+    out.readings = { sL: out.sides.L.prelimShare, sR: out.sides.R.prelimShare, I, II: st.reading, status: st, rP, III, IV: answer129(I, III) };
+    return out;
+}
