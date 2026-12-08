@@ -1,99 +1,149 @@
 // WebGLEngine/tools/ship/flyGainSetOffMixed-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/flyGainSetOffMixed-selfcheck.mjs      (under a minute; IT NEVER RUNS THE ROUND -- before the verdict it flies only the set-off round's tie lives and reads no record of this round's)
+// Run: node tools/ship/flyGainSetOffMixed-selfcheck.mjs      (seconds; IT NEVER RUNS THE ROUND -- before the verdict it flies no life at all and reads no record of the round's; it starts no process)
 //
-// THE GATE OF THE SET-OFF-MIXED ROUND (registered in brain/FLY_GAIN_SET_OFF_MIXED_WIP.md before tools/ship/flyGainSetOffMixed.mjs and tools/ship/takeFlyGainSetOffMixed.mjs existed): the set-off
-// round's S2 again, on mixed lives.
+// THE GATE OF THE SET-OFF ROUND ON MIXED LIVES (registered in brain/FLY_GAIN_SET_OFF_MIXED_WIP.md before tools/ship/flyGainSetOffMixed.mjs and tools/ship/takeFlyGainSetOffMixed.mjs existed).
+// The set-off round's arithmetic is gated by tools/ship/flyGainSetOff-selfcheck.mjs and is called here unchanged; this gate holds only what this round changes.
 //
-//   1  THE ROUND'S NUMBERS      the set-off round's file and flies; M1 and M2 mixed, 1,200 each, disjoint from every set they could meet; the seed; the words; the registration says the same
-//   2  THE FLIGHT               OWN and AFTER are the set-off round's ways: its tie lives fly its committed homes to the bit
-//   3  THE RECORDS              made here: S2M BETTER, WORSE and CANNOT, a word on both sets; broken sets refused
-//   4  THE COMMAND              it is this round's; before the verdict no flight on the round's lives, no read of its records
-// SABOTAGE LOG (2026-12-08) -- byte-safe runner, this gate alone, rows red: T1 M2 the arithmetic J2 2 | T2 M1 at the scratch lives' base 2 | T3b AFTER at g 1 2 | T4 AFTER as CORR 1 | T5 S2M reversed
-//   2 | T6 one set decides 1 | T7 the tie unchecked 1 | T8 the set-off file unchecked 1 | T9 the command's recheck on J1 1 | T10 a round life flown before the verdict 1 | T11 an expectation moved 1.
-//   FINDING: T3 (AFTER at g 1 on the round's lives) went 0 red twice -- the tie flew its own copy of the code, so breaking the round's line left the tie whole. flyOne now flies the round's lives and the
-//   tie through one path (GA), and section 2 checks 20 of J1's lives for one fly; T3b breaks that path and goes red. Restored, sha256 all identical.
+//   1  THE ROUND'S NUMBERS      K1 and K2 the registered mixed draws, 2,400 distinct lives, none of any earlier fly round's (nor the way-out and short-tally scratch draws); the file; the words held
+//   2  THE FLYING               a spy in the set-off round's flyOne's place: K1 with the audit's 3 tie lives, K2 with none, the arm, draw and flight passed through; the recheck HOMEP draw 1 on K1's first 50
+//   3  THE READING              the held words on readings made here: S1 CANNOT and S2 BETTER held, any other word DID NOT HOLD; a failed check weighs nothing; the lines name K1 and K2, never J1 or J2
+//   4  THE COMMAND              it is this round's: this library's flyOne, recheck, reading and file, none of the set-off round's
+//   5  THE VERDICT              the results file as committed unread at 7df6836b5: the checks, the reading to the line, both words held, one fly again on 10 lives, the note
+// SABOTAGE LOG (2026-12-05) -- byte-safe runner, this gate alone, rows red: M01 K2 on the next base 1 | M02 K1 1,199 lives 2 | M03 the tie on K2 too 1 | M04 the tie 4 lives 1 |
+//   M05 set 2 flown on K1 1 | M06 the recheck on K2 1 | M07 the recheck with the tie 1 | M08 S1 held on BETTER 3 | M09 the held words swapped 2 | M10 held on a failed check 1 |
+//   M11 the lines keep J1 and J2 1 | M12 the set-off round's file 2 | M13 set 3 let through 2 | C01 the command's file the set-off round's 1 | C02 its flyOne 1 | C03 its reading 1 |
+//   C04 the recheck on J1 1. Restored, sha256 all identical.
+// THE VERDICT'S SABOTAGES (2026-12-06, after the reading, the same runner, this gate alone): V1 the held word on BETTER 5 | V2 K2 on the next base 2 (the re-flight among them) | V3 the lines keeping J1 and J2 2.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as W from "./flyGainSetOffMixed.mjs";
-import * as A from "./flyAuditLifeUnit.mjs";
-import * as N from "./flyHomeCompassNoise.mjs";
+import * as X from "./flyGainSetOffMixed.mjs";
+import * as C from "./flyGainSetOff.mjs";
 import { mixedLives } from "../../brain/rl/mixedLives.mjs";
+import * as GT from "./flyTallyGated.mjs";
+import * as WH from "./flyGainWayHome.mjs";
+import * as HC from "./flyGainHomedCost.mjs";
+import * as GC from "./flyGainCeiling.mjs";
+import * as FP from "./flyGainFreshPair.mjs";
+import * as PG from "./flyGainManyLives.mjs";
+import * as LF from "./flyLifeSetsFresh.mjs";
+import * as A from "./flyAuditLifeUnit.mjs";
+import * as G from "./flyTallyCorrect.mjs";
+import * as TT from "./flyTallyTrained.mjs";
+import * as TW from "./flyTallyWide.mjs";
+import * as LS from "./flyLifeSets.mjs";
+import * as LC from "./flyLivesCarry.mjs";
+import * as CT from "./flyCorrectionTracks.mjs";
+import * as FS from "./flyTallyShare.mjs";
+import * as H from "./flyHome.mjs";
+import * as HO from "./flyHomeOffset.mjs";
+import * as CO from "./flyCompass.mjs";
+import * as MU from "./flyMushroom.mjs";
+import * as MM from "./flyMushroomMany.mjs";
+import * as MO from "./flyMushroomOdours.mjs";
+import * as RA from "./flyRam.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
 function ok(name, cond, detail = "") { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "  -- " + detail : ""}`); if (!cond) fails++; }
 function section(fn) { try { fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n").slice(1, 3).join(" | ")); } }
 const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8");
-const ALL = A.loadFiles((p) => fs.readFileSync(path.join(ENG, p))), F = A.flightF(ALL), so = W.SO.fileOf(fs.readFileSync(path.join(ENG, W.SO.RESULTS)));
 
-console.log("flyGainSetOffMixed-selfcheck -- the set-off-mixed round (the set-off round's S2 on mixed lives): the numbers, the flight, the records, the command\n");
+console.log("flyGainSetOffMixed-selfcheck -- the set-off round on mixed lives: the numbers, the flying, the reading, the command\n");
 
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
-    ok("!! the set-off round's results file as committed, its 48 flies, tau 175", so.sha256 === W.SO_SHA256 && W.ARMS.length * W.SEEDS.length === 48 && W.TAU === 175);
-    ok("!! M1 and M2 are mixedLives(800000000, 1200) and mixedLives(810000000, 1200)", J(W.M1) === J(mixedLives(800000000, 1200)) && J(W.M2) === J(mixedLives(810000000, 1200)) && W.N_LIVES === 1200);
-    const others = new Set([...W.SO.J1, ...W.SO.J2, ...W.SO.SCOPING, ...A.HELD_C, ...mixedLives(700000000, 150), ...mixedLives(710000000, 150)]), mine = [...W.M1, ...W.M2];
-    ok("!! disjoint from each other, from J1, J2, the set-off round's scoping lives, the audit's held lives and the mixed scratch lives used so far", new Set(mine).size === 2400 && mine.every((s) => !others.has(s)));
-    ok("!! the seed 20261208, the tie 3 lives, the recheck 50, the results file, the words", W.SEED === 20261208 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainSetOffMixedRound.jsonl" &&
-        J(W.WORDS.S2M) === J(["ON MIXED LIVES, CORRECTING ONLY AFTER THE TURN FINDS HOME BETTER THAN THE FLY'S OWN", "ON MIXED LIVES, CORRECTING ONLY AFTER THE TURN FINDS HOME WORSE THAN THE FLY'S OWN", "CANNOT BE TOLD"]));
-    const note = src("brain/FLY_GAIN_SET_OFF_MIXED_WIP.md").replace(/\s+/g, " ");
-    ok("the registration says the same: the sets, the ways, the seed, the expectations", /\*\*M1 = `mixedLives\(800000000, 1200\)` and M2 = `mixedLives\(810000000, 1200\)`\*\*/.test(note) && /mulberry32 seed 20261208/.test(note) && /S2M BETTER on both sets: 85\./.test(note) && /within 0\.015 of the set-off round's \(\+0\.033 to \+0\.037\): 65/.test(note));
+    ok("!! K1 = mixedLives(720000000, 1200) and K2 = mixedLives(730000000, 1200), the sets 1 and 2",
+        J(X.K1) === J(mixedLives(720000000, 1200)) && J(X.K2) === J(mixedLives(730000000, 1200)) && X.SETS[1] === X.K1 && X.SETS[2] === X.K2 && X.K1.length === 1200 && X.K2.length === 1200);
+        ok("!! BASES are the two streams' starts, 720000000 and 730000000, and the sets are drawn from them (v4939)", J(X.BASES) === J({ 1: 720000000, 2: 730000000 }) && J(X.K1) === J(mixedLives(X.BASES[1], 1200)) && J(X.K2) === J(mixedLives(X.BASES[2], 1200)));
+    const earlier = [C.J1, C.J2, C.SCOPING, mixedLives(700000000, 150), mixedLives(710000000, 150),
+        A.AUDIT, A.HELD_C, A.FRESH, G.DEV, TT.HELD_A, TT.HELD_B, TW.DEV, TW.HELD_A, TW.HELD_B, LS.LIVES, LC.LIVES, CT.LIVES, FS.FRESH, H.AUDIT, HO.AUDIT, CO.AUDIT, MU.AUDIT, MM.AUDIT, MO.AUDIT, RA.AUDIT, RA.SCOPING,
+        PG.SET_1, PG.SET_2, ...LF.FRESH, FP.G1, FP.G2, GC.G3, GC.G4, HC.G5, HC.G6, HC.SCOPING, WH.G7, WH.G8, WH.SCOPING, GT.DEV, GT.H1, GT.H2, GT.SCOPING, [881421, 881422]];
+    const all = new Set(earlier.flat()), mine = [...X.K1, ...X.K2], clash = mine.filter((x) => all.has(x));
+    ok("!! 2,400 distinct lives, NONE OF ANY EARLIER FLY ROUND'S (the set-off round's J1, J2 and scoping lives, the way-out and short-tally scratch draws, every set the set-off gate names)",
+        clash.length === 0 && new Set(mine).size === 2400 && earlier.length === 51 && earlier.every((v) => Array.isArray(v) && v.length > 0), clash.slice(0, 3).join(", "));
+    ok("!! the file this round's, not the set-off round's; the arms, draws, tie and recheck the set-off round's",
+        X.RESULTS === "brain/flyGainSetOffMixedRound.jsonl" && X.RESULTS !== C.RESULTS && X.ARMS === C.ARMS && X.SEEDS === C.SEEDS && X.TIE === 3 && X.RECHECK === 50 && X.parseArgs === C.parseArgs);
+    const so = src("brain/FLY_GAIN_SET_OFF_WIP.md");
+    ok("!! the held words are the set-off round's verdict (S1 CANNOT BE TOLD, S2 BETTER THAN THE FLY'S OWN), as its note says them",
+        X.ARITHMETIC.s1 === 2 && X.ARITHMETIC.s2 === 0 && so.includes("**S1: CANNOT BE TOLD. S2: CORRECTING ONLY AFTER THE TURN FINDS HOME BETTER THAN THE FLY'S OWN.**") &&
+        J(X.HELD_WORDS) === J(["HELD FROM THE ARITHMETIC SETS", "DID NOT HOLD"]));
+    const reg = src("brain/FLY_GAIN_SET_OFF_MIXED_WIP.md");
+    ok("!! the registration says the same: the two bases, the tie, the recheck, the seed, the file", reg.includes("K1 = mixedLives(720000000, 1200)") && reg.includes("K2 = mixedLives(730000000, 1200)") &&
+        reg.includes("first 3") && reg.includes("first 50") && reg.includes("20261210") && reg.includes(X.RESULTS));
 });
 
-console.log("\n2. THE FLIGHT (the set-off round's tie lives)");
+console.log("\n2. THE FLYING (a spy in the set-off round's flyOne's place; no life is flown)");
 section(() => {
-    let tied = true;
-    for (const [arm, s] of [["HOMEP", 1], ["COURSE64", 2], ["H16BYC", 7]]) { const r = W.flyOne(arm, s, 1, F, []), c = so.lines.find((x) => x.kind === "fly" && x.arm === arm && x.s === s && x.set === 1);
-        if (J(r.tie.own) !== J(c.own.slice(0, 3)) || J(r.tie.after) !== J(c.after.slice(0, 3)) || r.weightsHash !== N.committedOf(arm, s, F).weightsHash) tied = false; }
-    ok("!! OWN AND AFTER ARE THE SET-OFF ROUND'S WAYS: three flies on J1's first 3 lives fly its committed OWN and AFTER homes to the bit", tied);
-    const wide = W.flyOne("HOME16", 5, 1, F, [], W.SO.J1.slice(0, 20)), c5 = so.lines.find((x) => x.kind === "fly" && x.arm === "HOME16" && x.s === 5 && x.set === 1);
-    ok("!! and on 20 of J1's lives (HOME16 draw 5) both ways fly the committed homes to the bit, AFTER differing from OWN on some", J(wide.tie.own) === J(c5.own.slice(0, 20)) && J(wide.tie.after) === J(c5.after.slice(0, 20)) && wide.tie.after.some((x, i) => x !== wide.tie.own[i]));
-    ok("!! only M1 carries the tie", W.flyOne("HOMEP", 1, 2, F, []).tie === undefined);
+    const calls = [], spy = (...a) => { calls.push(a); return { kind: "fly", got: a.length }; }, F = { tag: "F" };
+    const r1 = X.flyOne("HOMEP", 7, 1, F, spy), r2 = X.flyOne("DRIFT", 9, 2, F, spy);
+    ok("!! on set 1: the arm, the draw, the set, the flight, K1 and the audit's first 3 HELD lives as the tie", calls[0][0] === "HOMEP" && calls[0][1] === 7 && calls[0][2] === 1 && calls[0][3] === F &&
+        calls[0][4] === X.K1 && J(calls[0][5]) === J(A.HELD_C.slice(0, 3)) && r1.kind === "fly");
+    ok("!! on set 2: K2 and no tie", calls[1][0] === "DRIFT" && calls[1][1] === 9 && calls[1][2] === 2 && calls[1][3] === F && calls[1][4] === X.K2 && calls[1][5] === null && r2.kind === "fly");
+    let threw = 0; for (const k of [0, 3, "1"]) { try { X.flyOne("HOMEP", 1, k, F, spy); } catch { threw++; } }
+    ok("!! a set other than 1 or 2 refused, nothing flown", threw === 3 && calls.length === 2);
+    const rc = X.recheckOf(F, spy);
+    ok("!! the recheck: HOMEP draw 1 on K1's first 50 lives, no tie, marked recheck", J(calls[2].slice(0, 3)) === J(["HOMEP", C.SEEDS[0], 1]) && calls[2][3] === F &&
+        J(calls[2][4]) === J(X.K1.slice(0, 50)) && calls[2][5] === null && rc.kind === "recheck" && C.SEEDS[0] === 1);
 });
 
-console.log("\n3. THE RECORDS (made here)");
-const wob = (o, x, q) => { const v = o + x + (o > 0.06 && o < 0.94 ? 0.001 * Math.sin(q) : 0); return Math.min(1, Math.max(0, v)); };
-function planted(f) {
-    const out = [];
-    for (const k of [1, 2]) for (const arm of W.ARMS) for (const s of W.SEEDS) {
-        const c = N.committedOf(arm, s, F), base = so.lines.find((x) => x.kind === "fly" && x.arm === arm && x.s === s && x.set === k).own;
-        const r = { kind: "fly", arm, s, set: k, weightsHash: c.weightsHash, own: base.slice(), after: base.map((o, l) => wob(o, f(k, l), l * 3 + s)) };
-        if (k === 1) { const so1 = so.lines.find((x) => x.kind === "fly" && x.arm === arm && x.s === s && x.set === 1); r.tie = { own: so1.own.slice(0, 3), after: so1.after.slice(0, 3) }; }
-        out.push(r);
-    }
-    const first = out.find((r) => r.arm === "HOMEP" && r.s === W.SEEDS[0] && r.set === 1);
-    out.push({ kind: "recheck", own: first.own.slice(0, 50), after: first.after.slice(0, 50) });
-    return out;
-}
+console.log("\n3. THE READING (on readings made here)");
 section(() => {
-    const Rb = W.reading(planted(() => 0.03), ALL, so), Rw = W.reading(planted(() => -0.03), ALL, so), R0 = W.reading(planted(() => 0), ALL, so), Rh = W.reading(planted((k) => (k === 1 ? 0.03 : -0.03)), ALL, so);
-    ok("!! S2M: above on every life BETTER, below WORSE, none CANNOT; BETTER on M1 and WORSE on M2 is CANNOT (a word needs both sets)", Rb.checks.length === 0 && Rb.s2m === 0 && Rw.s2m === 1 && R0.s2m === 2 && Rh.S2M[0].word === 0 && Rh.S2M[1].word === 1 && Rh.s2m === 2, J(Rb.checks.slice(0, 2)));
-    const good = planted(() => 0.03), broke = [["a fly missing", good.filter((r) => !(r.arm === "HOME16" && r.s === 5 && r.set === 2))], ["another fly's weights", good.map((r) => (r.arm === "HOMEP" && r.s === 2 && r.set === 1 ? { ...r, weightsHash: "x" } : r))],
-        ["a life missing", good.map((r) => (r.arm === "COURSE64" && r.s === 3 && r.set === 1 ? { ...r, after: r.after.slice(1) } : r))], ["a tie another flight", good.map((r) => (r.arm === "HOMEP" && r.s === 3 && r.set === 1 ? { ...r, tie: { ...r.tie, after: [0.5, 0.5, 0.5] } } : r))],
-        ["a tie on M2", good.map((r) => (r.arm === "HOMEP" && r.s === 3 && r.set === 2 ? { ...r, tie: { own: [], after: [] } } : r))], ["the recheck another", good.map((r) => (r.kind === "recheck" ? { ...r, own: [0, ...r.own.slice(1)] } : r))], ["a record of no kind", [...good, { kind: "x" }]]];
-    const R = broke.map(([n, L]) => [n, W.reading(L, ALL, so)]);
-    ok("!! each of 7 broken record sets is refused by name, and nothing is weighed", R.every(([, x]) => x.checks.length > 0 && x.S2M === null), J(R.filter(([, x]) => !x.checks.length).map(([n]) => n)));
-    ok("!! another set-off file is refused before anything", W.reading(good, ALL, { ...so, sha256: "0" }).checks.length === 1);
-    const L = W.readingLines(Rb);
-    ok("readingLines prints the checks, S2M on each set, the halves, the word", L.length === 6 && L.at(-1) === `-> S2M: ${W.WORDS.S2M[0]}`);
+    const S = (word) => ({ mean: 0.01, sd: 0.1, t: 2, p: 0.01, wt: word, lo: -0.01, hi: 0.02, wb: word, word });
+    const h = { n: 600, gain: { corr: 0, before: 0, after: 0 }, e100: { corr: 0, before: 0, after: 0 } }, d = { gain: { corr: 0, before: 0, after: 0 }, beforeT: 1, lo: h, hi: h };
+    const R = (s1, s2) => ({ checks: [], S1: [S(s1), S(s1)], S2: [S(s2), S(s2)], s1, s2, desc: [d, d] });
+    const words = [[2, 0, 0, 0], [0, 0, 1, 0], [1, 0, 1, 0], [2, 2, 0, 1], [2, 1, 0, 1], [0, 1, 1, 1]].map(([s1, s2, w1, w2]) => { const x = X.heldOf(R(s1, s2)); return x.held1 === w1 && x.held2 === w2; });
+    ok("!! S1 CANNOT held, S1 BETTER or WORSE did not; S2 BETTER held, S2 CANNOT or WORSE did not", words.every(Boolean), J(words));
+    const bad = X.heldOf({ checks: ["broken"], S1: null, S2: null });
+    ok("!! a failed check weighs nothing: no held word", !("held1" in bad) && !("held2" in bad));
+    const L = X.readingLines(X.heldOf(R(2, 0))), Lb = X.readingLines(X.heldOf(R(0, 2))).join("\n"), t = L.join("\n");
+    ok("!! the lines name K1 and K2, never J1 or J2, and say both held words", /\bK1\b/.test(t) && /\bK2\b/.test(t) && !/\bJ[12]\b/.test(t) &&
+        t.includes("S1 beside the set-off round's CANNOT BE TOLD: HELD FROM THE ARITHMETIC SETS") && t.includes("S2 beside the set-off round's BETTER THAN THE FLY'S OWN: HELD FROM THE ARITHMETIC SETS") &&
+        Lb.includes("CANNOT BE TOLD: DID NOT HOLD") && Lb.includes("BETTER THAN THE FLY'S OWN: DID NOT HOLD"));
+    const Lf = X.readingLines(bad).join("\n");
+    ok("!! a failed check's lines say so and no held word", Lf.includes("A CHECK FAILED") && !Lf.includes("HELD FROM") && !Lf.includes("DID NOT HOLD"));
 });
 
 console.log("\n4. THE COMMAND");
 section(() => {
-    ok("!! the command's words: run (with --jobs N), read, job ARM S K, recheck -- and others are not words", J(W.parseArgs(["run"])) === J({ cmd: "run", jobs: 4 }) && J(W.parseArgs(["job", "HOME16", "5", "2"])) === J({ cmd: "job", arm: "HOME16", s: 5, k: 2 }) &&
-        [["job", "HOME16", "5", "3"], ["bogus"], [], ["read", "x"]].every((a) => W.parseArgs(a) === null));
     const c = src("tools/ship/takeFlyGainSetOffMixed.mjs");
-    ok("!! the command is this round's: every fly on both mixed sets, HOMEP draw 1 on M1's first 50 lives a second time with no tie, the set-off round's file read, no score printed", /FP\.flyOne\(args\.arm, args\.s, args\.k, A\.flightF\(allFiles\(\)\)\)/.test(c) &&
-        /FP\.flyOne\("HOMEP", FP\.SEEDS\[0\], 1, A\.flightF\(allFiles\(\)\), FP\.M1\.slice\(0, FP\.RECHECK\), null\)/.test(c) && /FP\.SO\.fileOf\(fs\.readFileSync\(path\.join\(ENG, FP\.SO\.RESULTS\)\)\)/.test(c) && /import \* as FP from "\.\/flyGainSetOffMixed\.mjs"/.test(c) && /no score is printed/.test(c));
-    const me = src("tools/ship/flyGainSetOffMixed-selfcheck.mjs"), parts = me.split("// ==" + "= THE VERDICT"), pre = parts[0].replace(/\/\/.*$/gm, "");
-    const flights = [...pre.matchAll(/W\.flyOne\(([^)]*)\)/g)].map((m) => m[1]);
-    ok("!! BEFORE THE VERDICT THIS GATE FLIES NO LIFE OF THE ROUND'S (every flyOne over no lives, the tie the set-off round's), READS NO RECORD OF THIS ROUND'S, and starts no process", parts.length === 2 && flights.length === 3 && flights.every((x) => /, F, \[\](, W\.SO\.J1\.slice\(0, 20)?$/.test(x)) &&
-        !/path\.join\(ENG, W\.RESULTS\)/.test(pre) && !/import[^;]*child_process/.test(me), J(flights));
+    ok("!! the command flies, rechecks, reads and writes this round's (X.flyOne, X.recheckOf, X.reading, X.readingLines, X.RESULTS), never the set-off round's",
+        /X\.flyOne\(/.test(c) && /X\.recheckOf\(/.test(c) && /X\.reading\(/.test(c) && /X\.readingLines\(/.test(c) && /path\.join\(ENG, X\.RESULTS\)/.test(c) &&
+        !/FP\.(flyOne|reading|readingLines|RESULTS|J1|J2|SETS)\b/.test(c) && c.includes("brain/FLY_GAIN_SET_OFF_MIXED_WIP.md"));
 });
 
-// === THE VERDICT (brain/FLY_GAIN_SET_OFF_MIXED_WIP.md section 6): the only flights on the round's lives and reads of its records are below this line
-console.log(`\nflyGainSetOffMixed-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
+// === THE VERDICT (brain/FLY_GAIN_SET_OFF_MIXED_WIP.md section 7): the only read of the round's records and the only flight of its lives are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 7df6836b5 before it was read, and is read here from the file; one fly flown again on 10 lives, seconds)");
+section(() => {
+    const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+    const bytes = fs.readFileSync(path.join(ENG, X.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    const ALL = A.loadFiles((p2) => fs.readFileSync(path.join(ENG, p2))), R = X.reading(lines, ALL, C.fileOf(fs.readFileSync(path.join(ENG, A.RESULTS))));
+    ok("!! the results file is the one the run wrote: 97 records, sha256 09d322a6ee47f405...", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "09d322a6ee47f4054192ac3c10d7ca416d23aafcc617af94963339d0e6d3cd07");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once (the bootstrap's stream the same)", R.checks.length === 0 && JSON.stringify(X.readingLines(R).slice(1)) === JSON.stringify([
+        "  S1 AFTER less CORR on K1: mean +0.0064, sd 0.2127, t 1.05, p 2.957e-1 CANNOT | 99% [-0.0093, +0.0223] CANNOT: CANNOT",
+        "  S1 AFTER less CORR on K2: mean +0.0078, sd 0.2130, t 1.27, p 2.027e-1 CANNOT | 99% [-0.0081, +0.0237] CANNOT: CANNOT",
+        "  S2 AFTER less OWN on K1: mean +0.0404, sd 0.1343, t 10.43, p 1.908e-24 BETTER | 99% [+0.0306, +0.0506] BETTER: BETTER",
+        "  S2 AFTER less OWN on K2: mean +0.0364, sd 0.1224, t 10.29, p 7.264e-24 BETTER | 99% [+0.0274, +0.0455] BETTER: BETTER",
+        "      described K1: gain over OWN CORR +0.0340, BEFORE -0.0148, AFTER +0.0404 (BEFORE's t -2.39)",
+        "      described K1 LOW (600): gain CORR +0.1366, BEFORE +0.0529, AFTER +0.0819; E100 CORR +0.0906, BEFORE +0.0616, AFTER +0.0329",
+        "      described K1 HIGH (600): gain CORR -0.0686, BEFORE -0.0824, AFTER -0.0011; E100 CORR -0.0570, BEFORE -0.0633, AFTER +0.0041",
+        "      described K2: gain over OWN CORR +0.0285, BEFORE -0.0180, AFTER +0.0364 (BEFORE's t -2.96)",
+        "      described K2 LOW (600): gain CORR +0.1347, BEFORE +0.0485, AFTER +0.0758; E100 CORR +0.1343, BEFORE +0.1012, AFTER +0.0369",
+        "      described K2 HIGH (600): gain CORR -0.0776, BEFORE -0.0845, AFTER -0.0030; E100 CORR -0.0602, BEFORE -0.0670, AFTER +0.0006",
+        "-> S1: CANNOT BE TOLD",
+        "-> S2: CORRECTING ONLY AFTER THE TURN FINDS HOME BETTER THAN THE FLY'S OWN",
+        "-> S1 beside the set-off round's CANNOT BE TOLD: HELD FROM THE ARITHMETIC SETS",
+        "-> S2 beside the set-off round's BETTER THAN THE FLY'S OWN: HELD FROM THE ARITHMETIC SETS"]));
+    ok("!! *** S1 CANNOT BE TOLD AND S2 BETTER, BOTH HELD FROM THE ARITHMETIC SETS ***", R.s1 === 2 && R.s2 === 0 && R.held1 === 0 && R.held2 === 0);
+    const rec = lines.find((r) => r.kind === "fly" && r.arm === "COURSE64" && r.s === 6 && r.set === 2), again = C.flyOne("COURSE64", 6, 2, A.flightF(ALL), X.K2.slice(0, 10), null);
+    ok("!! FLOWN AGAIN AFTER THE READING: COURSE64 draw 6 on K2's first 10 lives gives its record's homes all four ways to the bit", ["own", "corr", "before", "after"].every((w) => JSON.stringify(again[w]) === JSON.stringify(rec[w].slice(0, 10))));
+    const note = fs.readFileSync(path.join(ENG, "brain", "FLY_GAIN_SET_OFF_MIXED_WIP.md"), "utf8").replace(/\s+/g, " "), res = note.slice(note.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words held, the commit, the sha, every expectation against what came, and the follow-up", /## 7\. The result/.test(note) && /7df6836b5/.test(res) && /09d322a6ee47f405/.test(res) &&
+        /S1: CANNOT BE TOLD -- HELD FROM THE ARITHMETIC SETS/.test(res) && /S2 HELD \(BETTER on both sets\), 85: \*\*came\*\*/.test(res) && /S1 HELD \(CANNOT BE TOLD\), 70: \*\*came\*\*/.test(res) && /fly-gain-after-vs-corr-power/.test(res));
+});
+
+console.log(`\nflyGainSetOffMixed-selfcheck: ${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
