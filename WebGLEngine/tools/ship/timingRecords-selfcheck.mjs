@@ -82,8 +82,33 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(
     // 2x and the distribution straddles it. What survives is about thirteen gates, concentrated in undated
     // readings at sixteen times the dated rate. This row therefore COUNTS the disagreement and no longer
     // implies it is a defect; timingLoad-selfcheck holds the decomposition.
+    // *** v4942 -- THE SHARE MOVED WITH THE LOAD, WHICH IS WHAT THIS LABEL SAYS IT IS, AND THE ROW ASSERTED THE SHARE. ***
+    // The row asserted `over2 > real.length / 4` -- a magnitude -- under a label claiming an EXPLANATION. v4942's two
+    // verdict sweeps on linux-x64-4c-16gb-46f962 (the box that also wrote main's record, 2026-12-02) put the median
+    // loaded-sweep/full-suite ratio at 1.77x where main's record had 2.18x, and the share crossing 2x fell 886 of 2329
+    // (38%) -> 577 of 2326 (24.8%), red by 0.2 points. The gate-timings side did not change at all (byte-identical to
+    // main). So the magnitude is the load of whichever sweep wrote the file last, and a typed quarter is a coin flip
+    // against it. The note above v4647o's row says it: "a bar that a repair can break is measuring the repair."
+    // What the label claims, and what is asserted now, is WHERE the crossings are: the 2x disagreements are the
+    // 8-way readings (kind "loaded"), and a loaded reading crosses 2x many times as often as an alone one. Measured
+    // across five records: loaded share of the crossings 0.964 (now) / 0.976 (main) / 0.993 / 0.997 / 0.997 (v4860,
+    // 449664ad9, v4872), and the loaded crossing rate 15x / 26x / 65x / 168x / 220x the alone rate. The share stays
+    // in the label as a reported number. SABOTAGES, each restored md5-identical:
+    //   T1 every comparable reading counted as loaded               -> 1 red, this row (no alone reading left to compare)
+    //   T2 the two kinds swapped                                    -> 1 red, this row (20 of the 577 loaded)
+    //   T3 the kind counts' crossing line moved to 1000x            -> 1 red, this row (0 of the 577 loaded)
+    //   T4 the share clause removed AND the kinds swapped           -> 1 red, this row (the rate clause alone: 2.4% vs 37%)
+    const kindOf = (x) => (S.kinds || {})[x.k];
+    const loadedRows = rows.filter((x) => kindOf(x) === "loaded"), aloneRows = rows.filter((x) => kindOf(x) === "alone");
+    const crosses = (x) => x.r >= 2;
+    const loadedOver2 = loadedRows.filter(crosses).length, aloneOver2 = aloneRows.filter(crosses).length;
+    const loadedRate = loadedOver2 / Math.max(1, loadedRows.length), aloneRate = aloneOver2 / Math.max(1, aloneRows.length);
     ok(`*** ${over2} of ${real.length} gates (${(100 * over2 / real.length).toFixed(0)}%) have two records of their runtime that disagree by 2x or more -- v4576 measured the load factor at 2.15x, so MOST OF THIS IS THE THRESHOLD ***`,
-        over2 > real.length / 4, `worst ${rows[0].r.toFixed(0)}x: ${rows[0].k} recorded ${rows[0].g} and ${rows[0].s}`);
+        over2 > 0 && loadedRows.length > 0 && aloneRows.length > 0 &&
+        loadedOver2 >= 0.9 * over2 && loadedRate >= 5 * Math.max(aloneRate, 1 / Math.max(1, aloneRows.length)),
+        `${loadedOver2} of the ${over2} are 8-way readings; a loaded reading crosses 2x at ${(100 * loadedRate).toFixed(0)}% ` +
+        `(${loadedOver2} of ${loadedRows.length}) against ${(100 * aloneRate).toFixed(1)}% alone (${aloneOver2} of ${aloneRows.length}). ` +
+        `Worst ${rows[0].r.toFixed(0)}x: ${rows[0].k} recorded ${rows[0].g} and ${rows[0].s}`);
     // *** THE DIRECTION, AND THE FIRST VERSION OF THIS ROW GOT IT BACKWARDS. *** It asserted the
     // disagreement "runs both ways, so it is not growth and not parallel load" and PASSED on nine
     // counter-cases while printing 487 the other way. 98% in one direction is precisely what growth or an

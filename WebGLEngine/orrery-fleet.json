@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "1db6f93e0b708317634b4685c8b4d6487d9f81b7",
+ "head": "5540ea422cca8a6721cb7a51e973a1e1d8d7a409",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1264,7 +1264,7 @@
    {
     "path": "main.js",
     "bytes": 3844843,
-    "sha": "db8c15791ec4540a28ad789b43a080be33fd1012"
+    "sha": "5540ea422cca8a6721cb7a51e973a1e1d8d7a409"
    },
    {
     "path": "mpm3d.html",
@@ -1549,7 +1549,7 @@
    {
     "path": "tools/ship/webgpuHarness.mjs",
     "bytes": 98321,
-    "sha": "fae8c5f1975b868640578b43832b7002ed2f31b6"
+    "sha": "5540ea422cca8a6721cb7a51e973a1e1d8d7a409"
    },
    {
     "path": "toroidal-wave.html",
@@ -1971,7 +1971,7 @@
    {
     "path": "tools/ship/webgpuHarness.mjs",
     "bytes": 98321,
-    "sha": "fae8c5f1975b868640578b43832b7002ed2f31b6"
+    "sha": "5540ea422cca8a6721cb7a51e973a1e1d8d7a409"
    },
    {
     "path": "tsl-probe.html",

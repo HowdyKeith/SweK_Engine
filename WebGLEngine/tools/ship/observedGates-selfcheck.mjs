@@ -105,8 +105,13 @@ const SELF = "observedGates-selfcheck.mjs";
         // in gate-timings.json, which only a full or --resume-since run writes (selfchecks.mjs --affected never does, by design) -- the case v4926 and v4929 re-read for. 7 of v4934's 12 remain.
         // 2026-12-02 (the v4937 publish merge) -- RE-READ 28 -> 86 after observedGates --write (0 awaiting): the 78 gates the merge brought were timed ALONE into the sweep file by
         // the rotation's --gate (six under a 30-minute cap) and merged into observed-gates.json, and are not in gate-timings.json, which only a full or --resume-since run writes.
-        sweepOnly.length >= 0 && Math.abs(sweepOnly.length - 86) <= 10,
-        `${sweepOnly.length} of them, against 86 read 2026-12-02 after the rotation timed the publish merge's 78 new gates (28 read 2026-11-30 after the rotation timed this line's 21 new gates (12 at v4934 after the post-merge timing run (461 at v4933 after the timing run (532 before it; 428 at v4932) (414 at v4929) (403 at v4927) (379 at v4926) (347 at v4913) (285 at v4912) (172 at v4902) (148 at v4898) (107 at v4896) (96 at v4895) (68 at v4886) (55 at v4880) and ${M.evidenceOnlyFromScratch} measured at v4485. Any one, killed ` +
+        // 2026-12-08 (v4942) -- RE-READ 86 -> 156 (origin/main reads 87), computed set against set: 70 entered and 1 left. Of the 70, 69 were ON MAIN and never in its sweep
+        // file -- main's shared record is the owner box's of 2026-12-02, and v4941 was published from 142c0d, which writes only its own per-box file, so the gates of v4938-v4941
+        // (the fly gain and escape rounds, the takeSubShip mates, the sub studies, the garden and coin-pusher pages, mutateIsolated) were first swept on the owner box by v4942's
+        // verdicts. The 70th is ai-bridge/pdfExtractBridge-selfcheck.mjs, brought by the PDF Extract branch. The one that left is this gate, red in the sweep that took the
+        // reading; it returns on its next green sweep (157, inside the ten). The row read red at 156 against 86 in that verdict, which is its sabotage.
+        sweepOnly.length >= 0 && Math.abs(sweepOnly.length - 156) <= 10,
+        `${sweepOnly.length} of them, against 156 read 2026-12-08 at the v4942 verdict, the first owner-box sweep of v4938-v4941's 69 gates (86 read 2026-12-02 after the rotation timed the publish merge's 78 new gates) (28 read 2026-11-30 after the rotation timed this line's 21 new gates (12 at v4934 after the post-merge timing run (461 at v4933 after the timing run (532 before it; 428 at v4932) (414 at v4929) (403 at v4927) (379 at v4926) (347 at v4913) (285 at v4912) (172 at v4902) (148 at v4898) (107 at v4896) (96 at v4895) (68 at v4886) (55 at v4880) and ${M.evidenceOnlyFromScratch} measured at v4485. Any one, killed ` +
         "at the cap on a busy box, erased the wall's green -- and the sweep file's own note says it is not a " +
         "claim about the tree");
 

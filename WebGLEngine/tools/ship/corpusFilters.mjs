@@ -127,14 +127,35 @@ function filterSitesUncached(dir) {
     return out;
 }
 
+// *** v4942 -- ONE RUN PER SPELLING PER TREE, BECAUSE THE GATE RAN EACH ONE 6.6 TIMES. *** The merged tree has 1,091
+// filter sites and only 664 distinct spellings, and the selfcheck asks for census() three times and reportLines() once,
+// so 4,364 regexes ran over 15,950 files: 3.0-4.1 s alone on linux-x64-4c-16gb-46f962, over the 3,000 ms budget, and
+// the sweep evicted the gate. Each spelling's admitted list and hash are now kept per spelling, UNDER A KEY THAT
+// INCLUDES THE FILE LIST ITSELF -- the fixtures in the selfcheck pass their own lists, and a cache keyed on the
+// spelling alone would hand them the tree's answer. Each group gets its own copy of the list, as the memo above
+// gives each caller its own array. The counters are for the selfcheck row that proves both halves.
+const _admitted = new Map();
+const _admittedStats = { runs: 0, hits: 0 };
+export const admittedStats = () => ({ ..._admittedStats });
+const filesKey = (files) => files.length + ":" + crypto.createHash("sha256").update(files.join("\n")).digest("hex");
+function admittedBy(src, re, files, fk) {
+    const k = fk + "\u0000" + src;
+    if (_admitted.has(k)) { _admittedStats.hits++; return _admitted.get(k); }
+    _admittedStats.runs++;
+    const admitted = files.filter((f) => re.test(f));
+    const key = crypto.createHash("sha256").update(admitted.join("\n")).digest("hex").slice(0, 12);
+    const hit = { admitted, key };
+    _admitted.set(k, hit);
+    return hit;
+}
+
 /** Group by WHAT THEY ADMIT. The hash of the sorted admitted list is the identity of a filter. */
 export function groupByAdmitted(sites = filterSites(), files = treeFiles()) {
-    const groups = new Map();
+    const groups = new Map(), fk = filesKey(files);
     for (const s of sites) {
         let re; try { re = new RegExp(s.src); } catch { continue; }
-        const admitted = files.filter((f) => re.test(f));
-        const key = crypto.createHash("sha256").update(admitted.join("\n")).digest("hex").slice(0, 12);
-        if (!groups.has(key)) groups.set(key, { key, count: admitted.length, admitted, spellings: new Set(), files: new Set() });
+        const { admitted, key } = admittedBy(s.src, re, files, fk);
+        if (!groups.has(key)) groups.set(key, { key, count: admitted.length, admitted: admitted.slice(), spellings: new Set(), files: new Set() });
         const g = groups.get(key);
         g.spellings.add(s.src); g.files.add(s.file);
     }
