@@ -1317,3 +1317,31 @@ Predictions: 1 B at both HELD (70 %); 2 C at both MISSED (20 %; G2's bound -0.66
 ### Round 58: a lower theta grid at G1 and G2
 **Settings (FIXED NOW).** Round 50's 29 + Round 56's 24 (runs reused) PLUS 12: g {30,100} x q {0,100,1000} x theta {0.003, 0.01}, h 1, kappa 300; 120 runs into `brain/crabCV58Runs/G1|G2/`. 65 settings; tie-breaks as before. **Predictions.** 1 B holds at both (75 %). 2 **C holds at both (30 %).** 3 a theta below 0.03 is chosen in at least 6 of 11 folds at G1 (40 %). 4 the mean predicted moving response at 0.2 is at most 0.12 at both (35 %). 5 the full selection beats Round 56's pooled values (-286.69, -289.80) by more than 1 at both (25 %). **Verdict: SUPPORTED iff B AND C hold at both.**
 **Said before the runs.** Same 497 held-out trials; Round 57 spends the pass of G1 as a hypothesis, so a pass at both new geometries would be a replication of the form at new r/v, not a new test of the data; the geometry values 0.4 and 0.45 were fixed here, not chosen from results; Round 58 is a grid extension after seeing the edge choice at G1; the exponential is not touched.
+
+## Rounds 57 and 58 RESULTS (2026-12-08; `brain/crabCV57Runs/` and `brain/crabCV58Runs/` committed unread at `c14dda056`, 650 runs, each round read ONCE by `brain/crabCV5758Agg.mjs`): **BOTH NOT SUPPORTED; the threshold's benefit does not generalise across r/v**
+**A note on the aggregator.** Its first execution (after the runs were committed, nothing read) stopped with a ReferenceError (`rOf` undefined: my text surgery on the 5556 aggregator cut the helper block between the settings and the bootstrap's random generator); the block was restored from `crabCV5556Agg.mjs` and the program rerun. No result had been printed before the fix; the settings lists, the rules and the verdict code are the ones registered. The fix is in the commit that carries these results.
+**Reproduction check.** At G1 and G2 the threshold-free selections reproduce Round 50 (-291.40; -289.72; model - null 2 5.59 and 7.27) to the digit, and Round 56's 24 settings are read back unchanged.
+**Round 57 (new geometries, polarity "on", 53 settings each): NOT SUPPORTED.**
+| | G3 (r/v 0.4) | G4 (r/v 0.45) |
+|---|---|---|
+| pooled model (threshold-free selection) | -295.11 (-301.19) | -290.06 (-290.06) |
+| model - plain null (folds) | 22.46 (7) | 27.52 (9) |
+| model - null 2 (folds) | 1.88 (5): B not met | 6.93 (7): B met |
+| contrast 0.2 vs null 2 [95 %] | 7.20 [2.01, 11.38]: C met | 6.05 [-1.57, 11.88]: C not met |
+| mean predicted moving / static at 0.2 | 0.119 / 0.094 | 0.141 / 0.061 |
+| threshold chosen in folds | 11 (g 100, q 0, theta 0.3 every fold) | 0 |
+Predictions: 1 B at both MISSED (55 %); 2 C at both MISSED (25 %); 3 moving at most 0.12 at both MISSED (G3 0.119 held, G4 0.141; 30 %); 4 threshold in at least 8 folds at both MISSED (11 and 0; 40 %); 5 beat the threshold-free selection by more than 1 at both MISSED (+6.08 and 0.00; 50 %).
+**Round 58 (lower theta at G1 and G2, 65 settings): NOT SUPPORTED (C fails at G2).**
+| | G1 (r/v 0.5) | G2 (r/v 0.6) |
+|---|---|---|
+| pooled model (Round 56) | -287.29 (-286.69) | -289.80 (-289.80) |
+| model - null 2 (folds) | 9.71 (9): B met | 7.20 (8): B met |
+| contrast 0.2 vs null 2 [95 %] | 9.27 [4.29, 13.34]: C met | 6.07 [-0.66, 11.41]: C not met |
+| mean predicted moving at 0.2 | 0.065 | 0.144 |
+| theta below 0.03 chosen in folds | 1 (theta 0.01) | 0 |
+Predictions: 1 B at both HELD (75 %); 2 C at both MISSED (30 %); 3 theta below 0.03 chosen in at least 6 folds at G1 MISSED, 1 (40 %); 4 moving at most 0.12 at both MISSED (35 %); 5 beat Round 56's pooled by more than 1 at both MISSED, -0.60 and 0.00 (25 %). The lower grid is not the answer: the G1 optimum sits at 0.03, not at the old grid's edge.
+**What it says, plainly.**
+* **The threshold before the divisive terms helps where the stimulus is slow enough or fast enough for the threshold to matter, and not elsewhere**: it is chosen in all 11 folds at G1 (r/v 0.5, theta 0.03) and G3 (r/v 0.4, theta 0.3), in 6 at G2 (0.6) and in none at G4 (0.45), where its pooled value equals the threshold-free one to the digit. The best theta changes by a factor of 10 between G1 and G3, so the mechanism has no single constant, and its effect is not monotonic in r/v. **Four geometries, four different answers; no model-form pass at more than one geometry.**
+* **Contrast 0.2 passes at G1 and G3** (9.27, 7.20 with bootstrap intervals above 0) **and not at G2 or G4**; B passes at G1, G2, G4 and not at G3. No geometry passes B and C with the threshold-free model; with the threshold G1 does.
+* **Not shown:** why r/v changes which constant works (the network is azimuth-invariant; r/v changes the speed of growth, and with it the drive's rise through the threshold); whether any rule of theta against r/v would hold; the exponential stays unfit.
+**Series position after Round 58.** The crab model's verdicts are geometry-dependent. The honest summary for publication: the model (drift gain, texture masking, motion multiplier, with polarity "both" or "on") predicts the treadmill pattern in held-out crabs better than a plain rate at every collision-course geometry tried and better than a two-constant stripes null at most (B met at 7 of 8 geometry-polarity cells); the contrast-0.2 gap is closed only when a threshold is added, and then at one or two of four geometries. NOT YET DONE: the exponential stimulus; extracting the 4b-E weights; the Santon movies; an update of `brain/STEALTH_SERIES_SUMMARY.md` with Rounds 50 to 58.

@@ -13,6 +13,12 @@ for (const g of [30, 100]) for (const q of [0, 100, 1000]) for (const c of [0.03
 if (OLD.length !== 29 || KNEE.length !== 24) throw new Error("crabCV5758Agg: 29 + 24 settings expected");
 if (ROUND === "58") { for (const g of [30, 100]) for (const q of [0, 100, 1000]) for (const c of [0.003, 0.01]) KNEE.push({ g, h: 1, k: 300, q, c, n: 1, src: "new" }); if (KNEE.length !== 36) throw new Error("crabCV5758Agg: 12 new settings expected"); }
 const ALL = [...OLD, ...KNEE], GEOS = ROUND === "57" ? ["G3", "G4"] : ["G1", "G2"];
+const rOf = (size) => (size === null ? 0 : (74 - size) / 74), sig = (z) => 1 / (1 + Math.exp(-z)), ll = (p, y) => Math.log(Math.min(1 - 1e-9, Math.max(1e-9, y ? p : 1 - p))), clampP = (p) => Math.min(0.999, Math.max(0.001, p));
+const trials = fs.readFileSync("vendor/santon2025/Treadmill_data.csv", "utf8").trim().split("\n").slice(1).map((l) => l.split(",")).map((f) => ({ stim: f[0], c: Number(f[3]), crab: Number(f[4]), y: Number(f[6]) }));
+const crabs = [...new Set(trials.map((t) => t.crab))].sort((a, b) => a - b), foldOf = new Map(crabs.map((c, i) => [c, i % 11]));
+if (crabs.length !== 55) throw new Error(`crabCV5758Agg: ${crabs.length} crabs, not 55`);
+function fit(r, grey) { let a = 0, b = 0; for (let it = 0; it < 100; it++) { let ga = 0, gb = 0, haa = 0, hab = 0, hbb = 0; for (const t of grey) { const x = r.Grey[t.c], p = sig(a + b * x), w = p * (1 - p); ga += t.y - p; gb += (t.y - p) * x; haa += w; hab += w * x; hbb += w * x * x; } const det = haa * hbb - hab * hab; if (!(Math.abs(det) > 1e-12)) break; const da = (hbb * ga - hab * gb) / det, db = (haa * gb - hab * ga) / det; a += da; b += db; if (Math.abs(da) + Math.abs(db) < 1e-10) break; } return { a, b, P: (stim, c) => sig(a + b * r[stim][c]) }; }
+const better = (x, m) => { const a = x.s, b = m.s; if (x.L > m.L + 1e-9) return true; if (Math.abs(x.L - m.L) > 1e-9) return false; if (a.g !== b.g) return a.g < b.g; if (a.h !== b.h) return a.h < b.h; if (a.k !== b.k) return a.k > b.k; if (a.q !== b.q) return a.q < b.q; if (a.c !== b.c) return a.c === 0 ? true : b.c === 0 ? false : a.c < b.c; return false; };
 const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 function loadCells(geo) {
     const cells = {};
