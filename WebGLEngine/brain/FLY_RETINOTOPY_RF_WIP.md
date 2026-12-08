@@ -5498,3 +5498,63 @@ Keith, 2026-12-07: "go ahead with round 5" (`docs/HANDOFF-2026-12-01.md` round 5
 **What follows, as registered (Part 127).**
 - **LPLC2'S OWN DEFICIT, with (III) PROOFREAD DIFFERENTLY:** only LPLC2's left cells have fewer lobula-plate inputs, and **the left LPLC2's reconstruction is the suspect.** The next step is Keith's decision; no round follows by itself.
 - The handoff's open decision, "does the left side's miss matter?", is Keith's. It now has this behind it. The left's cells are at an earlier proofreading stage than the right's, with fewer inputs and the same outputs, while the rest of the left lobula plate is not short.
+
+## Part 129. IS "PRELIM" LPLC2'S ALONE? THE T4 AND T5 CELLS' PROOFREADING STATUS, A REPORTED CHECK, REGISTERED (2026-12-08; before its fetch, its code and any read; no loom is run)
+
+Keith, 2026-12-08: "go ahead with the T4/T5 status check" (the second of Part 128's ways on, in `docs/HANDOFF-2026-12-01.md` round 5).
+
+**THE QUESTION.** Part 128 found the left LPLC2 cells short of inputs (0.78) while the left lobula plate's T4 and T5 cells are not (0.96), and every left LPLC2 cell "Prelim Roughly traced" against every right one "Roughly traced". The control's statuses were not fetched. **Are the left's T4 and T5 cells at the preliminary stage too, are the two sides' T4 and T5 proofread alike, and, where a type has cells at both stages on one side, do the preliminary cells have fewer inputs?**
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 128, in particular Part 128's readings and the control's LOP post (`vendor/male-cns/lplc2-reconstruction.json`, read once).
+- The dataset's status vocabulary (Part 127's list).
+- **Not seen:** any T4 or T5 cell's `status` or `statusLabel`.
+
+**THE FETCH (fixed now): `tools/maleCnsT4T5Status.py`, read-only, male-cns v1.0, once, committed unread as `vendor/male-cns/t4t5-status.json`.**
+- For every control cell of `lplc2-reconstruction.json` (13,580; its bodyIds read from that file), its `status` and `statusLabel`.
+- A cell missing from the server stops the fetch; nothing is written.
+- The fetch prints only what it wrote and how many rows.
+
+**THE CELLS AND THEIR SIDES:** Part 127's control, as Part 128 read it. A cell's side is the lobula plate where it has more post synapses; a tie is left out (2 cells). A cell's input is its own side's `LOP` post.
+
+**THE READINGS (fixed now):**
+- **(I) The left's preliminary share:** s_L = the share of the left's T4 and T5 cells (the eight types pooled) whose `statusLabel` is "Prelim Roughly traced".
+  - **"THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO"** iff s_L >= 0.5;
+  - **"THE LEFT'S T4 AND T5 ARE NOT PRELIM"** iff s_L <= 0.1;
+  - else **"SOME OF THE LEFT'S T4 AND T5 ARE PRELIM"**.
+- **(II) The two sides' T4 and T5 proofread alike?** Part 127's (III) rule on the pooled cells: **"PROOFREAD ALIKE"** iff every `statusLabel`'s shares differ by less than 10 percentage points; else **"PROOFREAD DIFFERENTLY"**, naming the label with the largest difference.
+- **(III) Does the preliminary stage cost inputs?**
+  - For each type on each side with at least 20 "Prelim Roughly traced" cells and at least 20 others: the ratio of the two groups' median input (Prelim over others).
+  - r_P is the median of those ratios.
+  - **"PRELIM CELLS HAVE FEWER INPUTS"** iff r_P <= 0.85; **"PRELIM CELLS HAVE MORE INPUTS"** iff r_P >= 1.15; else **"PRELIM CELLS ARE ALIKE IN INPUTS"**.
+  - **"NOT MEASURABLE"** if no type on either side qualifies.
+- **(IV) THE ANSWER:**
+  - (I) NOT PRELIM: **"THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT"**;
+  - (I) MOSTLY PRELIM TOO: **"THE STAGE IS SHARED, THE DEFICIT IS NOT"**;
+  - (I) SOME, with (III) FEWER: **"PARTLY SHARED, AND THE STAGE COSTS INPUTS"**;
+  - (I) SOME, otherwise: **"PARTLY SHARED, NO COST SEEN"**.
+
+**ALSO REPORTED (no reading):**
+- each side's `status` and `statusLabel` counts in full, pooled and per type;
+- each type's "Prelim Roughly traced" share on each side;
+- each qualifying type and side's two medians, their ratio and the group sizes;
+- the right's preliminary share s_R, beside s_L.
+
+**WHAT FOLLOWS (fixed now).**
+- **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT:** the left lobula plate's T4 and T5 are not at the stage the left LPLC2 cells are, and are not short. Part 128's suspicion of the left LPLC2's reconstruction stands, unweakened. The next step is Keith's: the way on Part 128 named first is to read the left as provisional until its LPLC2 cells are proofread like the right's.
+- **THE STAGE IS SHARED, THE DEFICIT IS NOT:** T4 and T5 cells at the left LPLC2's stage have the right's inputs. The stage alone does not make a cell short, at least for these small cells, and does not by itself explain the left LPLC2's deficit. The deficit stays LPLC2's, its cause open (the reconstruction or the fly). Keith's decision; no round follows by itself.
+- **PARTLY SHARED, AND THE STAGE COSTS INPUTS:** where the stage varies within a type, preliminary cells have fewer inputs, which supports the proofreading explanation of the left LPLC2's deficit. Keith's decision; no round follows by itself.
+- **PARTLY SHARED, NO COST SEEN:** the stage varies but costs no inputs in T4 and T5. The same as THE STAGE IS SHARED, THE DEFICIT IS NOT.
+
+**EXPECTATIONS (written first).**
+- (I): NOT PRELIM 40 %, MOSTLY PRELIM TOO 40 %, SOME 20 %.
+- (II): PROOFREAD DIFFERENTLY 60 %.
+- (III): NOT MEASURABLE 45 % (if each side's types are each at one stage), ALIKE 30 %, FEWER 20 %, MORE 5 %.
+- (IV) follows (I): THE PRELIMINARY STAGE IS LPLC2'S 40 %, THE STAGE IS SHARED 40 %, PARTLY SHARED 20 % (with a cost 5 %).
+
+**What it would not say.**
+- What "Prelim Roughly traced" leaves out of a cell. The label's name is still the only evidence of the stage.
+- Whether T4 and T5 cells, small and many, show a stage's cost as a large cell would. A stage shared without a deficit does not clear LPLC2's reconstruction; it only takes away one explanation.
+- Anything about theta\*: no loom is run.
+
+**The code, after this commit.** `tools/maleCnsT4T5Status.py --out vendor/male-cns/t4t5-status.json` (the fetch, once) and `tools/ship/takeLplc2Population.mjs --t4t5-status [--read]` (the read, once), gated in `brain/lplc2Population-selfcheck.mjs` section 46 on fixtures. The fetched file is committed unread with its PROVENANCE entry, then read once.
