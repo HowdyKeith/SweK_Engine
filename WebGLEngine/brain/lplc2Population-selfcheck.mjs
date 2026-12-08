@@ -45,6 +45,23 @@
 //  41  PART 118      one cell's measures (Part 70's rule) on a fixture and the committed cells' borrowed layers; the spread; the comparison and KS D; the words; most layers; the two sides compared on fixtures; the command's --cell-geometry
 //  43  PART 123      the shuffle (Fisher-Yates, mulberry32) on fixtures and an independent copy; an arrangement; both readings' edges; a side's seeds, the overlap, Spearman's rho, the near cells' reach; the command's --shuffled, its identity check before any seed
 //  44  PART 125      the deviations exchanged (offsets, radii, both) on a fixture, a cell as its own partner on real cells, zeroing; the four readings' edges; the command's --deviations: dry runs, refusals, the write and the read from their source, a read before the runs
+//  45  PART 127      is the left's difference the reconstruction: the lines as registered; the ratio, status and rho words at their edges; the answer's five branches; a control cell's side; the whole read on
+//                   a fixture (medians, the placed share, rho against the radius, the reach and the absolute deviation, the control by side and type, the ROI ratios) and its refusals; the command's --reconstruction
+// 2026-12-07 -- PART 127 (section 45): 66 mutants, 66 red by name, each on a gate that printed its pass/fail line: E1 fewer at 0.8 2 | E2 more at 1.2 2 | E3 points at 15 2 | E4 track at 0.5 2 | E5
+// none at 0.3 2 | E6 the 10th at the 25th 2 | E7 the 90th at the 75th 2 | E8 no T5d 10 | E9 FEWER strict 1 | E10 MORE strict 1 | E11 a ratio under 0 accepted 1 | E12 (I)'s FEWER and MORE words
+// swapped 4 | E13 (II)'s FEWER and MORE words swapped 3 | E14 a missing label not (none) 1 | E15 shares as counts 3 | E16 ALIKE inclusive 1 | E17 the first label named, not the largest 3 | E18 the
+// shares' difference signed 2 | E19 the right's labels only 1 | E20 TRACK strict 1 | E21 INVERSELY strict 1 | E22 THEY DO NOT inclusive 1 | E23 THEY DO NOT one-sided 1 | E24 a rho beyond 1 accepted 1
+// | E25 MORE read as NOT THE INPUT COUNTS 1 | E26 (V) without the left's TRACK 2 | E27 (V) on the right's rho 1 | E28 the control's MORE as FEWER TOO 1 | E29 an unknown (I) accepted 1 | E30 an
+// unknown (II) accepted 1 | E31 a tie the right's 4 | E32 the control's other side's post 8 | E33 the ties kept 9 | E34 the left out all counted as T4a 1 | E35 a type index not checked 1 | E36 a side
+// without control accepted 1 | E37 the control's types not checked 1 | E38 the geometry's cells not compared 1 | E39 the sub-field cells not compared 1 | E40 the ids compared unsorted 1 | E41 a LOP
+// input of 0 accepted 1 | E42 the right's input from LOP(L) 10 | E43 the right's LO from LO(L) 10 | E44 the layers' radii not checked 1 | E45 the radius layer 1's alone 1 | E46 the deviation about
+// layer 1's median 1 | E47 the deviation signed 1 | E48 the medians the other side's 1 | E49 the reach's rho on the radius 1 | E50 the placed share the mean 1 | E51 the placed sites the first count 1
+// | E52 the placed share over post 1 | E53 the 10th at the 90th 1 | E54 r_I right over left 3 | E55 r_C right over left 3 | E56 the ROI ratios right over left 1 | E57 the ROIs' pre left out 1 | E58
+// (III) the right against itself 1 | E59 --reconstruction with any flag 1 | E60 the dry run Part 126's 1 | E61 the refusal without the fetch 1 | E62 NOT LIKE FOR LIKE thrown on 1 | E63 the sub-field
+// files swapped 1 | E64 the geometry Part 66's run 2 | E65 (V) not printed 1 | E66 the fetched file elsewhere 3. On the first pass E8, E32, E33, E42 and E43 printed FAIL rows but the gate threw
+// before its pass/fail line (the (V) variants' reads stood outside a row), so they were not counted; those reads now go through TRY127 and the five were run again: all red. Three fixtures were added
+// while the mutants were written, before the pass: a label on the left only with the largest difference (E19), the same cells in another order (E40), and placed shares that differ cell by cell (E50,
+// the mean).
 // 2026-12-07 -- PART 125 (section 44): 57 mutants, 56 red by name and 1 declared equivalent, each on a gate that printed its pass/fail line: D1 half at 0.6 2 | D2 a quarter at 0.3 2 | D3 (IV)
 //  most at 0.7 2 | D4 (IV) least at 0.3 2 | D5 no variant B 4 | D6 O keeps the offset 3 | D7 R keeps the radius 2 | D8 the offset deviation's sign 3 | D9 the offset deviation about the own median 1 |
 //  D10 the radius deviation about the own median 1 | D11 the partner's offset, not its deviation 1 | D12 the partner's layer 1 | D13 nothing taken to 0 1 | D14 a radius under 0 not counted 1 | D15 any
@@ -1552,6 +1569,94 @@ console.log("\n44. PART 125: THE DEVIATIONS EXCHANGED, OFFSETS APART FROM RADII"
     const has25 = ["DeviationsRight", "DeviationsLeft"].every((f) => fs.existsSync(path.join(ENG, "brain", `lplc2Population${f}.json`))), rD = RUN93("--gf", "--per-cell", "--deviations", "--read");
     ok(has25 ? "!! --deviations --read prints the like-for-like check and the four readings" : "!! --deviations --read before both runs is refused",
         has25 ? rD.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rD.stdout) && /READING \(I\): /.test(rD.stdout) && /READING \(IV\): /.test(rD.stdout) : rD.status === 2 && /does not exist -- run --gf --per-cell --deviations/.test(rD.stderr));
+}
+console.log("\n45. PART 127: IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION?");
+{
+    const G = P.REC127;
+    ok("!! as registered: the 15 % lines (0.85, 1.15), 10 points, rho 0.4 and 0.2, the 10th and 90th percentiles, the eight T4 and T5 types in order",
+        G.fewer === 0.85 && G.more === 1.15 && G.points === 10 && G.track === 0.4 && G.none === 0.2 && G.lo === 0.1 && G.hi === 0.9 && G.types.join() === "T4a,T4b,T4c,T4d,T5a,T5b,T5c,T5d" && Object.isFrozen(G) && Object.isFrozen(G.types));
+    ok("!! (I) and (II) at their edges: 0.85 FEWER and 0.8501 ALIKE; 1.15 MORE and 1.1499 ALIKE; each in its own words; a ratio not a number, or under 0, refused",
+        P.readInputs127(0.85) === "THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS" && P.readInputs127(0.8501) === "ALIKE IN LOBULA-PLATE INPUTS" && P.readInputs127(1.15) === "THE LEFT CELLS HAVE MORE LOBULA-PLATE INPUTS" && P.readInputs127(1.1499) === "ALIKE IN LOBULA-PLATE INPUTS"
+        && P.readControl127(0.85) === "THE CONTROL HAS FEWER TOO" && P.readControl127(0.8501) === "THE CONTROL IS ALIKE" && P.readControl127(1.15) === "THE CONTROL HAS MORE" && P.readControl127(1.1499) === "THE CONTROL IS ALIKE"
+        && /a ratio of 0 or more/.test(MSG93(() => P.readInputs127(NaN))) && /a ratio of 0 or more/.test(MSG93(() => P.readControl127(-0.1))));
+    const rep = (k, l) => Array(k).fill(l), sR10 = rep(10, "Roughly traced");
+    const a10 = P.readStatus127(sR10, [...rep(9, "Roughly traced"), "Anchor"]), a9 = P.readStatus127([...sR10, "Roughly traced"], [...sR10, "Anchor"]), a50 = P.readStatus127(rep(6, "Roughly traced"), [...rep(3, "Roughly traced"), "Anchor", "Anchor", null]);
+    ok("!! (III) at its edges: a difference of 10 points PROOFREAD DIFFERENTLY; 9.09 (1 of 11) PROOFREAD ALIKE; the largest difference named (Roughly traced, 50 points, against Anchor's 33.3 and none's 16.7); a missing label is \"(none)\"; no cells refused",
+        a10.reading === "PROOFREAD DIFFERENTLY" && Math.abs(a10.points - 10) < 1e-9 && a9.reading === "PROOFREAD ALIKE" && Math.abs(a9.points - 100 / 11) < 1e-9
+        && a50.reading === "PROOFREAD DIFFERENTLY" && a50.label === "Roughly traced" && Math.abs(a50.points - 50) < 1e-9 && Math.abs(a50.sharesL["(none)"] - 100 / 6) < 1e-9 && Math.abs(a50.sharesL.Anchor - 100 / 3) < 1e-9
+        && Math.abs(Object.values(a50.sharesL).reduce((x, y) => x + y, 0) - 100) < 1e-9 && /no cells/.test(MSG93(() => P.readStatus127([], sR10))));
+    const lo = P.readStatus127([...rep(5, "Roughly traced"), ...rep(5, "Anchor")], [...rep(4, "Roughly traced"), ...rep(4, "Anchor"), "Reviewed", "Reviewed"]);
+    ok("!! (III) a label on one side only counts: the right 5 Roughly traced and 5 Anchor, the left 4, 4 and 2 Reviewed: Reviewed, 20 points, the largest (against 10 and 10)",
+        lo.reading === "PROOFREAD DIFFERENTLY" && lo.label === "Reviewed" && Math.abs(lo.points - 20) < 1e-9);
+    const W = P.readRho127;
+    ok("!! (IV) at its edges: 0.4 TRACK and 0.3999 WEAKLY; -0.4 INVERSELY and -0.3999 WEAKLY; 0.2 and -0.2 WEAKLY; 0.1999 and -0.1999 THEY DO NOT; a rho not a number, or beyond 1, refused",
+        W(0.4) === "THE RADII TRACK THE INPUTS" && W(0.3999) === "WEAKLY" && W(-0.4) === "THE RADII TRACK THEM INVERSELY" && W(-0.3999) === "WEAKLY" && W(0.2) === "WEAKLY" && W(-0.2) === "WEAKLY" && W(0.1999) === "THEY DO NOT" && W(-0.1999) === "THEY DO NOT"
+        && /a rho in \[-1, 1\]/.test(MSG93(() => W(NaN))) && /a rho in \[-1, 1\]/.test(MSG93(() => W(1.01))));
+    const FEW = "THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS", TOO = "THE CONTROL HAS FEWER TOO", TR = "THE RADII TRACK THE INPUTS";
+    ok("!! (V), its five branches: MORE whatever else; ALIKE whatever else; FEWER with FEWER TOO and the left TRACK; FEWER with FEWER TOO and the left WEAKLY or INVERSELY; FEWER with the control ALIKE or MORE, even with TRACK; an unknown (I) or (II) refused",
+        P.answer127("THE LEFT CELLS HAVE MORE LOBULA-PLATE INPUTS", TOO, TR) === "THE LEFT HAS MORE INPUTS" && P.answer127("ALIKE IN LOBULA-PLATE INPUTS", TOO, TR) === "NOT THE INPUT COUNTS"
+        && P.answer127(FEW, TOO, TR) === "A WHOLE-SIDE DEFICIT THAT REACHES THE RADII" && P.answer127(FEW, TOO, "WEAKLY") === "A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT" && P.answer127(FEW, TOO, "THE RADII TRACK THEM INVERSELY") === "A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT"
+        && P.answer127(FEW, "THE CONTROL IS ALIKE", TR) === "LPLC2'S OWN DEFICIT" && P.answer127(FEW, "THE CONTROL HAS MORE", TR) === "LPLC2'S OWN DEFICIT"
+        && /\(I\) is not one of its three readings/.test(MSG93(() => P.answer127("FEWER", TOO, TR))) && /\(II\) is not one of its three readings/.test(MSG93(() => P.answer127(FEW, "FEWER", TR))));
+    ok("!! a control cell's side: where it has MORE LOP post (3 and 2 the right, 2 and 3 the left); a tie, both zero included, no side",
+        P.sideOf127(3, 2) === "R" && P.sideOf127(2, 3) === "L" && P.sideOf127(2, 2) === null && P.sideOf127(0, 0) === null);
+    // THE FIXTURE: 5 right cells (LOP 100 to 500, ids 1 to 5) and 6 left cells (LOP 60 to 360, ids 11 to 16); the radii by layer; the reach; the placed sites 0.8, 0.9, 0.5, 0.8 and 0.6 (right) and 0.5 (left) of the input.
+    const fix = (o = {}) => {
+        const lopR = [100, 200, 300, 400, 500], lopL = [60, 120, 180, 240, 300, 360], rR = o.rR || [10, 12, 11, 14, 13], rL = o.rL || [20, 19, 18, 17, 16, 15], idsR = [1, 2, 3, 4, 5], idsL = [11, 12, 13, 14, 15, 16];
+        const layers = (r, i) => ({ 1: { radius: r + 2 * i }, 2: { radius: r - 2 * i }, 3: { radius: r + 1 }, 4: { radius: r - 1 } });   // the mean over the four layers is r; layers 1 and 2 move against each other cell by cell
+        const lplc2 = { R: idsR.map((b, i) => ({ bodyId: b, post: lopR[i] + 50, pre: 10 + i, upstream: lopR[i] + 40, size: 1000 * (i + 1), statusLabel: "Roughly traced", status: "Traced", lopR: lopR[i], lopL: 0, loR: 20 + i, loL: null })),
+            L: idsL.map((b, i) => ({ bodyId: b, post: lopL[i] + 30, pre: 5 + i, upstream: lopL[i] + 20, size: 500 * (i + 1), statusLabel: ["Roughly traced", "Roughly traced", "Roughly traced", "Anchor", "Anchor", null][i], status: i < 3 ? "Traced" : "Anchor", lopR: 1, lopL: lopL[i], loR: null, loL: 10 + i })) };
+        const geom = { cells: { R: idsR.map((b, i) => ({ bodyId: b, byLayer: layers(rR[i], i), meanReach: [5, 4, 3, 2, 1][i] })), L: idsL.map((b, i) => ({ bodyId: b, byLayer: layers(rL[i], i), meanReach: 7 })) } };
+        const fR = [0.8, 0.9, 0.5, 0.8, 0.6], sub = { R: { cells: idsR.map((b, i) => ({ bodyId: b, counts: [[1, 0, 0, lopR[i] * fR[i] * 0.5], [3, 1, 1, lopR[i] * fR[i] * 0.5]] })) }, L: { cells: idsL.map((b, i) => ({ bodyId: b, counts: [[2, 0, 0, lopL[i] * 0.5]] })) } };
+        const control = { types: [...G.types], cells: o.control || [[101, 0, 100, 0], [102, 1, 200, 5], [103, 2, 300, 0], [201, 3, 0, 80], [202, 4, 1, 160], [203, 5, 0, 240], [301, 6, 7, 7], [302, 7, 0, 0], [303, 0, 0, 0]] };
+        const rois = { "LOP(R)": { post: 1000, pre: 100 }, "LOP(L)": { post: 800, pre: 90 }, "LO(R)": { post: 2000, pre: 300 }, "LO(L)": { post: 2000, pre: 330 } };
+        return { rec: { lplc2, control, rois }, geom, sub };
+    };
+    const F = fix(), r = (() => { try { return P.read127(F.rec, F.geom, F.sub); } catch (e) { return { err: e.message }; } })(), near = (a, b) => Math.abs(a - b) < 1e-9, S = r.sides || {};
+    ok("!! the read on the fixture: the LOP input's medians 300 and 210 (r_I 0.70, FEWER), each side's 10th and 90th percentiles (140 and 460; 90 and 330); post, pre, upstream, size and the own side's LO the same way, the absent LO left out",
+        !r.err && S.R.n === 5 && S.L.n === 6 && near(S.R.lop.median, 300) && near(S.L.lop.median, 210) && near(r.readings.rI, 0.7) && r.readings.I === FEW && near(S.R.lop.p10, 140) && near(S.R.lop.p90, 460) && near(S.L.lop.p10, 90) && near(S.L.lop.p90, 330)
+        && near(S.R.post.median, 350) && near(S.L.post.median, 240) && near(S.R.pre.median, 12) && near(S.L.pre.median, 7.5) && near(S.R.upstream.median, 340) && near(S.L.upstream.median, 230) && near(S.R.size.median, 3000) && near(S.L.size.median, 1750)
+        && near(S.R.lo.median, 22) && S.R.lo.n === 5 && near(S.L.lo.median, 12.5) && S.L.lo.n === 6, r.err);
+    ok("!! the placed share: each cell's committed placed sites (every layer's counts summed) over its fetched own-side LOP input, the median (not the mean, 0.72): 0.80 on the right, 0.50 on the left",
+        !r.err && near(S.R.placedShare, 0.8) && near(S.L.placedShare, 0.5));
+    ok("!! rho of the LOP input against the radius (the mean of the four layers): 0.80 on the right (TRACK), -1 on the left (INVERSELY); against the mean reach -1 and NaN-free on the right; (V) A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT",
+        !r.err && near(S.R.rhoRadius, 0.8) && near(S.L.rhoRadius, -1) && r.readings.IVR === TR && r.readings.IVL === "THE RADII TRACK THEM INVERSELY" && near(S.R.rhoReach, -1) && r.readings.II === TOO && r.readings.V === "A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT");
+    const absR = [0, 1, 2, 3, 4].map((i) => { const L1 = [10, 14, 15, 20, 21], L2 = [10, 10, 7, 8, 5], L3 = [11, 13, 12, 15, 14], L4 = [9, 11, 10, 13, 12], md = [15, 8, 13, 11]; return (Math.abs(L1[i] - md[0]) + Math.abs(L2[i] - md[1]) + Math.abs(L3[i] - md[2]) + Math.abs(L4[i] - md[3])) / 4; });
+    ok("!! rho against the mean absolute radius deviation: each layer's radius about the side's own per-layer median (not the cell's mean radius about the side's), averaged over the four layers",
+        !r.err && near(S.R.rhoAbsDev, P.spearman123([100, 200, 300, 400, 500], absR)) && !near(P.spearman123([100, 200, 300, 400, 500], absR), P.spearman123([100, 200, 300, 400, 500], [2, 0, 1, 2, 1])), `absR ${absR.join(",")}`);
+    ok("!! the control: a cell's side where it has more LOP post, its own side's post taken; the right's 100, 200, 300 (median 200), the left's 80, 160, 240 (median 160), r_C 0.80 FEWER TOO; three ties left out, counted by type (T4a 1, T5c 1, T5d 1); a type with no sided cell none",
+        !r.err && near(r.control.R.median, 200) && near(r.control.L.median, 160) && near(r.readings.rC, 0.8) && r.control.leftOut === 3 && r.control.types.map((t) => t.leftOut).join() === "1,0,0,0,0,0,1,1"
+        && r.control.types[0].R === 100 && r.control.types[0].nR === 1 && r.control.types[0].L === null && r.control.types[3].L === 80 && r.control.types[6].R === null && r.control.types[6].L === null && r.control.types.map((t) => t.type).join() === G.types.join());
+    ok("!! the ROI totals, left over right: LOP post 0.80, LOP pre 0.90, LO post 1.00, LO pre 1.10; (III) PROOFREAD DIFFERENTLY (Roughly traced, 50 points); the statuses kept in full",
+        !r.err && near(r.rois["LOP post"], 0.8) && near(r.rois["LOP pre"], 0.9) && near(r.rois["LO post"], 1) && near(r.rois["LO pre"], 1.1) && r.readings.III === "PROOFREAD DIFFERENTLY" && r.readings.status.label === "Roughly traced"
+        && S.L.statuses.join() === "Traced,Traced,Traced,Anchor,Anchor,Anchor" && S.L.labels[5] === null);
+    const TRY127 = (x) => { try { return P.read127(x.rec, x.geom, x.sub); } catch (e) { return { err: e.message, readings: {} }; } };
+    const up = fix({ rL: [15, 16, 17, 18, 19, 20] }), rUp = TRY127(up), al = fix({ control: [[101, 0, 100, 0], [201, 3, 0, 100]] }), rAl = TRY127(al);
+    ok("!! (V) on the fixture's variants: the left's radii rising with its inputs A WHOLE-SIDE DEFICIT THAT REACHES THE RADII; a control alike (100 and 100) LPLC2'S OWN DEFICIT",
+        !rUp.err && !rAl.err && rUp.readings.IVL === TR && rUp.readings.V === "A WHOLE-SIDE DEFICIT THAT REACHES THE RADII" && near(rAl.readings.rC, 1) && rAl.readings.II === "THE CONTROL IS ALIKE" && rAl.readings.V === "LPLC2'S OWN DEFICIT");
+    const re = fix(); re.geom.cells.R.reverse(); re.sub.L.cells.reverse(); const rRe = (() => { try { return P.read127(re.rec, re.geom, re.sub); } catch (e) { return { err: e.message }; } })();
+    ok("!! the same cells in another order are like for like: the geometry's right cells and the left sub-field file's cells reversed give the same read",
+        !rRe.err && JSON.stringify(rRe) === JSON.stringify(r), rRe.err);
+    const RF = (mut) => { const x = fix(); mut(x); return MSG93(() => P.read127(x.rec, x.geom, x.sub)); };
+    ok("!! the read's refusals: NOT LIKE FOR LIKE when a side's cells differ between the fetched file and the geometry, or the sub-field file (a cell missing or another in its place); no cells on a side",
+        /NOT LIKE FOR LIKE: the L cells differ/.test(RF((x) => { x.geom.cells.L[2].bodyId = 99; })) && /NOT LIKE FOR LIKE: the R cells differ/.test(RF((x) => { x.sub.R.cells.pop(); })) && /NOT LIKE FOR LIKE: the R cells differ/.test(RF((x) => { x.rec.lplc2.R.pop(); }))
+        && /no L cells in the fetched file/.test(RF((x) => { x.rec.lplc2.L = []; })));
+    ok("!! the read's refusals: a cell without its own side's LOP input (null, or 0) though it has the other's; a geometry cell without a layer's radius; the control's types not Part 127's; a type index outside the eight; no control cell on a side",
+        /R cell 3 has no lopR/.test(RF((x) => { x.rec.lplc2.R[2].lopR = null; })) && /L cell 11 has no lopL/.test(RF((x) => { x.rec.lplc2.L[0].lopL = 0; })) && /has no layer-4 radius in the geometry/.test(RF((x) => { delete x.geom.cells.R[1].byLayer[4]; }))
+        && /the control's types are not Part 127's/.test(RF((x) => { x.rec.control.types = [...G.types].reverse(); })) && /type index 8 is not one of the eight/.test(RF((x) => { x.rec.control.cells.push([999, 8, 5, 0]); }))
+        && /the control has no cell on a side/.test(RF((x) => { x.rec.control.cells = x.rec.control.cells.filter((c) => !(c[3] > c[2])); })));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 127 (registered first)"), SRC93.indexOf('if (cli.flags.has("--deviations")) {   // PART 125'));
+    const has27 = fs.existsSync(path.join(ENG, "vendor", "male-cns", "lplc2-reconstruction.json")), dry = RUN93("--reconstruction"), rd = RUN93("--reconstruction", "--read");
+    const rfs = [RUN93("--reconstruction", "--write"), RUN93("--reconstruction", "--read", "--gf"), RUN93("--reconstruction", "--calibrated"), RUN93("--reconstruction", "--read", "--deviations"), RUN93("--reconstruction", "--calibrated", "--side", "L")];
+    ok("!! the command: the dry run names the fetched file, the geometry and Part 127; --reconstruction with --write, --gf, --calibrated, --deviations or --side refused (--side by its own check with --calibrated)",
+        bs.length > 0 && dry.status === 0 && /vendor\/male-cns\/lplc2-reconstruction\.json/.test(dry.stdout) && /brain\/lplc2PopulationCellGeometry\.json/.test(dry.stdout) && /Part 127 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--reconstruction goes with --read alone/.test(x.stderr)));
+    ok("!! the read (its block's own source): the fetched file, Part 118's geometry and the two committed sub-field files; read127 makes every reading; NOT LIKE FOR LIKE printed and no reading made; the readings (I) to (V) printed",
+        /recIn = path\.join\(ENG, "vendor", "male-cns", "lplc2-reconstruction\.json"\), geomIn = path\.join\(ENG, "brain", "lplc2PopulationCellGeometry\.json"\), subIn = \{ R: path\.join\(ENG, "vendor", "male-cns", "lplc2-lop-subfields\.json"\), L: path\.join\(ENG, "vendor", "male-cns", "lplc2-lop-subfields-left\.json"\) \};/.test(bs)
+        && /try \{ r = P\.read127\(rec, geom, sub\); \} catch \(e\) \{ if \(\/NOT LIKE FOR LIKE\/\.test\(e\.message\)\) \{/.test(bs) && /READING: NOT LIKE FOR LIKE \(no reading made\)"\); process\.exit\(0\); \} throw e; \}/.test(bs)
+        && ["READING (I): r_I", "READING (II): r_C", "READING (III): ", "READING (IV): the right", "READING (V): "].every((w) => bs.includes(w)) && /r\.readings\.V/.test(bs));
+    ok(has27 ? "!! --reconstruction --read prints the like-for-like check and the five readings" : "!! --reconstruction --read before the fetch is refused, naming the fetch",
+        has27 ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING \(V\): /.test(rd.stdout) : rd.status === 2 && /does not exist -- run python3 tools\/maleCnsLplc2Reconstruction\.py --out vendor\/male-cns\/lplc2-reconstruction\.json/.test(rd.stderr));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

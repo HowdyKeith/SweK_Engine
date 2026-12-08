@@ -1122,3 +1122,88 @@ export function readWhichPart125(readB, sO, sR, sB, g = DEV125) {
     if (sR >= g.most * sB - 1e-12 && sO <= g.least * sB + 1e-12) return "THE RADII";
     return "BOTH PARTS";
 }
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * PART 127 (registered first, brain/FLY_RETINOTOPY_RF_WIP.md; round 5, fly-left-reconstruction-check): IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION? A reported check, no loom.
+ * The lines: the handoff's 15 % on the left/right medians (0.85, 1.15), 10 percentage points on each statusLabel's share, Spearman's rho 0.4 and 0.2.
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
+export const REC127 = Object.freeze({ fewer: 0.85, more: 1.15, points: 10, track: 0.4, none: 0.2, lo: 0.10, hi: 0.90, types: Object.freeze(["T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d"]) });
+/** A left/right ratio of medians in three words: "FEWER" iff r <= 0.85, "MORE" iff r >= 1.15, else "ALIKE". */
+export function ratioWord127(r, g = REC127) {
+    if (!(Number.isFinite(r) && r >= 0)) throw new Error("lplc2Population.ratioWord127: a ratio of 0 or more");
+    return r <= g.fewer + 1e-12 ? "FEWER" : r >= g.more - 1e-12 ? "MORE" : "ALIKE";
+}
+/** (I): LPLC2's lobula-plate inputs. */
+export const readInputs127 = (r, g = REC127) => ({ FEWER: "THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS", MORE: "THE LEFT CELLS HAVE MORE LOBULA-PLATE INPUTS", ALIKE: "ALIKE IN LOBULA-PLATE INPUTS" })[ratioWord127(r, g)];
+/** (II): the T4 and T5 control. */
+export const readControl127 = (r, g = REC127) => ({ FEWER: "THE CONTROL HAS FEWER TOO", MORE: "THE CONTROL HAS MORE", ALIKE: "THE CONTROL IS ALIKE" })[ratioWord127(r, g)];
+/** Each label's share of a side's cells, in percentage points ({ label: points }); a missing label is "(none)". */
+export function shares127(labels) {
+    if (!Array.isArray(labels) || !labels.length) throw new Error("lplc2Population.shares127: no cells");
+    const out = {};
+    for (const l of labels) { const k = l === null || l === undefined || l === "" ? "(none)" : String(l); out[k] = (out[k] || 0) + 100 / labels.length; }
+    return out;
+}
+/** (III): "PROOFREAD ALIKE" iff every label's shares differ by less than 10 points; else "PROOFREAD DIFFERENTLY", with the label of the largest difference and its size. */
+export function readStatus127(labelsR, labelsL, g = REC127) {
+    const sR = shares127(labelsR), sL = shares127(labelsL), keys = [...new Set([...Object.keys(sR), ...Object.keys(sL)])].sort();
+    let worst = null, d = -1;
+    for (const k of keys) { const x = Math.abs((sL[k] || 0) - (sR[k] || 0)); if (x > d + 1e-12) { d = x; worst = k; } }
+    return { reading: d < g.points - 1e-12 ? "PROOFREAD ALIKE" : "PROOFREAD DIFFERENTLY", label: worst, points: d, sharesR: sR, sharesL: sL };
+}
+/** (IV): Spearman's rho in words. 0.4 and -0.4 are inclusive; 0.2 is WEAKLY. */
+export function readRho127(rho, g = REC127) {
+    if (!Number.isFinite(rho) || Math.abs(rho) > 1 + 1e-12) throw new Error("lplc2Population.readRho127: a rho in [-1, 1]");
+    return rho >= g.track - 1e-12 ? "THE RADII TRACK THE INPUTS" : rho <= -g.track + 1e-12 ? "THE RADII TRACK THEM INVERSELY" : Math.abs(rho) < g.none - 1e-12 ? "THEY DO NOT" : "WEAKLY";
+}
+/** (V): the answer from (I), (II) and (IV) on the left. */
+export function answer127(readI, readII, readIVleft) {
+    if (readI === "THE LEFT CELLS HAVE MORE LOBULA-PLATE INPUTS") return "THE LEFT HAS MORE INPUTS";
+    if (readI === "ALIKE IN LOBULA-PLATE INPUTS") return "NOT THE INPUT COUNTS";
+    if (readI !== "THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS") throw new Error("lplc2Population.answer127: (I) is not one of its three readings");
+    if (readII === "THE CONTROL HAS FEWER TOO") return readIVleft === "THE RADII TRACK THE INPUTS" ? "A WHOLE-SIDE DEFICIT THAT REACHES THE RADII" : "A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT";
+    if (readII !== "THE CONTROL IS ALIKE" && readII !== "THE CONTROL HAS MORE") throw new Error("lplc2Population.answer127: (II) is not one of its three readings");
+    return "LPLC2'S OWN DEFICIT";
+}
+/** A control cell's side: the lobula plate where it has MORE post synapses; none (null) for a tie, both zero included. */
+export const sideOf127 = (lopR, lopL) => (lopR > lopL ? "R" : lopL > lopR ? "L" : null);
+const spread127 = (xs, g) => ({ median: quantile(xs, 0.5), p10: quantile(xs, g.lo), p90: quantile(xs, g.hi), n: xs.length });
+/**
+ * The whole read, from the fetched file (`rec`), Part 118's per-cell geometry (`geom`, brain/lplc2PopulationCellGeometry.json) and the two committed sub-field files (`sub`: { R, L }).
+ * Refuses unless each side's cells are the same set in all three (the right's 91, the left's 94), and unless every cell has its own side's LOP input.
+ */
+export function read127(rec, geom, sub, g = REC127) {
+    const own = { R: { lop: "lopR", lo: "loR" }, L: { lop: "lopL", lo: "loL" } }, out = { sides: {}, control: {}, rois: {} };
+    for (const S of ["R", "L"]) {
+        const cells = rec.lplc2[S], ids = (xs) => J127(xs.map((c) => c.bodyId).sort((a, b) => a - b));
+        if (!Array.isArray(cells) || !cells.length) throw new Error(`lplc2Population.read127: no ${S} cells in the fetched file`);
+        if (ids(cells) !== ids(geom.cells[S]) || ids(cells) !== ids(sub[S].cells)) throw new Error(`lplc2Population.read127: NOT LIKE FOR LIKE: the ${S} cells differ between the fetched file, the geometry and the sub-field file`);
+        for (const c of cells) if (!Number.isFinite(c[own[S].lop]) || c[own[S].lop] <= 0) throw new Error(`lplc2Population.read127: ${S} cell ${c.bodyId} has no ${own[S].lop}`);
+        for (const c of geom.cells[S]) for (const k of [1, 2, 3, 4]) if (!(c.byLayer && c.byLayer[k] && Number.isFinite(c.byLayer[k].radius))) throw new Error(`lplc2Population.read127: ${S} cell ${c.bodyId} has no layer-${k} radius in the geometry`);
+        const gOf = new Map(geom.cells[S].map((c) => [c.bodyId, c])), placedOf = new Map(sub[S].cells.map((c) => [c.bodyId, c.counts.reduce((s, q) => s + q[3], 0)]));
+        const lop = cells.map((c) => c[own[S].lop]), radius = cells.map((c) => [1, 2, 3, 4].reduce((s, k) => s + gOf.get(c.bodyId).byLayer[k].radius, 0) / 4);
+        const layerMed = [1, 2, 3, 4].map((k) => quantile(geom.cells[S].map((c) => c.byLayer[k].radius), 0.5));
+        const absDev = cells.map((c) => [1, 2, 3, 4].reduce((s, k, i) => s + Math.abs(gOf.get(c.bodyId).byLayer[k].radius - layerMed[i]), 0) / 4), reach = cells.map((c) => gOf.get(c.bodyId).meanReach);
+        const num = (k) => cells.map((c) => c[k]).filter(Number.isFinite);
+        out.sides[S] = {
+            n: cells.length, lop: spread127(lop, g), post: spread127(num("post"), g), pre: spread127(num("pre"), g), upstream: spread127(num("upstream"), g), size: spread127(num("size"), g), lo: spread127(num(own[S].lo), g),
+            placedShare: quantile(cells.map((c) => placedOf.get(c.bodyId) / c[own[S].lop]), 0.5),
+            rhoRadius: spearman123(lop, radius), rhoReach: spearman123(lop, reach), rhoAbsDev: spearman123(lop, absDev),
+            labels: cells.map((c) => c.statusLabel), statuses: cells.map((c) => c.status),
+        };
+    }
+    const types = rec.control.types, per = { R: types.map(() => []), L: types.map(() => []) }, all = { R: [], L: [] };
+    if (J127(types) !== J127(g.types)) throw new Error("lplc2Population.read127: the control's types are not Part 127's");
+    const outOf = types.map(() => 0);
+    for (const [, t, r, l] of rec.control.cells) {
+        if (!(Number.isInteger(t) && t >= 0 && t < types.length)) throw new Error(`lplc2Population.read127: a control cell's type index ${t} is not one of the eight`);
+        const s = sideOf127(r, l); if (!s) { outOf[t]++; continue; } const v = s === "R" ? r : l; per[s][t].push(v); all[s].push(v);
+    }
+    if (!all.R.length || !all.L.length) throw new Error("lplc2Population.read127: the control has no cell on a side");
+    out.control = { leftOut: outOf.reduce((a, b) => a + b, 0), R: spread127(all.R, g), L: spread127(all.L, g), types: types.map((t, i) => ({ type: t, R: per.R[i].length ? quantile(per.R[i], 0.5) : null, L: per.L[i].length ? quantile(per.L[i], 0.5) : null, nR: per.R[i].length, nL: per.L[i].length, leftOut: outOf[i] })) };
+    for (const k of ["LOP", "LO"]) for (const w of ["post", "pre"]) out.rois[`${k} ${w}`] = rec.rois[`${k}(L)`][w] / rec.rois[`${k}(R)`][w];
+    const rI = out.sides.L.lop.median / out.sides.R.lop.median, rC = out.control.L.median / out.control.R.median, st = readStatus127(out.sides.R.labels, out.sides.L.labels, g);
+    const I = readInputs127(rI, g), II = readControl127(rC, g), IVR = readRho127(out.sides.R.rhoRadius, g), IVL = readRho127(out.sides.L.rhoRadius, g);
+    out.readings = { rI, rC, I, II, III: st.reading, status: st, IVR, IVL, V: answer127(I, II, IVL) };
+    return out;
+}
+const J127 = (x) => JSON.stringify(x);

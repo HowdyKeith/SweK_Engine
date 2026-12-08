@@ -41,6 +41,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --lc4-sigmoid [--side L] [--write | --read]   Part 102: the grids with von Reyn's LC4 (...GridSigmoidRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --swap-medians [--side L] [--write | --read]   Part 103: the sides' median shapes exchanged (...SwapRight.json, ...SwapLeft.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read]   Part 123: each side's counted cells shuffled among its own slots at Ache's position, seeds 1 to 10 (...ShuffledRight.json, ...ShuffledLeft.json)
+//   node tools/ship/takeLplc2Population.mjs --reconstruction [--read]   Part 127: the two sides' LPLC2 lobula-plate inputs, proofreading and a T4/T5 control, read from vendor/male-cns/lplc2-reconstruction.json (fetched by tools/maleCnsLplc2Reconstruction.py)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --deviations [--side L] [--write | --read]   Part 125: each cell its own side's medians with its partner's deviations (Part 114's pairing): the offsets (O), the radii (R), both (B), at the five positions (...DeviationsRight.json, ...DeviationsLeft.json)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
@@ -52,7 +53,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -81,6 +82,35 @@ function leftPerCellOf93(field) {
 }
 const FLY93 = path.join(ENG, "brain", "ache2019Fig4b.json"), CAL93 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), LEFT91 = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), RIGHT86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
 
+if (cli.flags.has("--reconstruction")) {   // PART 127 (registered first): is the left's difference the reconstruction? The two sides' LPLC2 inputs, proofreading and a T4/T5 control -- a reported check, no loom
+    const others = cli.flags.size - 1 - (cli.flags.has("--read") ? 1 : 0);
+    if (others || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --reconstruction goes with --read alone (the fetch is tools/maleCnsLplc2Reconstruction.py)"); process.exit(2); }
+    const recIn = path.join(ENG, "vendor", "male-cns", "lplc2-reconstruction.json"), geomIn = path.join(ENG, "brain", "lplc2PopulationCellGeometry.json"), subIn = { R: path.join(ENG, "vendor", "male-cns", "lplc2-lop-subfields.json"), L: path.join(ENG, "vendor", "male-cns", "lplc2-lop-subfields-left.json") };
+    if (!cli.flags.has("--read")) { console.log(`[takeLplc2Population] --reconstruction: would read ${rel(recIn)} with ${rel(geomIn)} and the two sub-field files, check each side's cells are the same set in all three, and make Part 127's readings (I) to (V); no loom is run; pass --read (once: Part 127 is registered)`); process.exit(0); }
+    if (!fs.existsSync(recIn)) { console.error(`[takeLplc2Population] ${rel(recIn)} does not exist -- run python3 tools/maleCnsLplc2Reconstruction.py --out ${rel(recIn)} and commit it first`); process.exit(2); }
+    const rec = JSON.parse(fs.readFileSync(recIn, "utf8")), geom = JSON.parse(fs.readFileSync(geomIn, "utf8")), sub = { R: JSON.parse(fs.readFileSync(subIn.R, "utf8")), L: JSON.parse(fs.readFileSync(subIn.L, "utf8")) };
+    let r;
+    try { r = P.read127(rec, geom, sub); } catch (e) { if (/NOT LIKE FOR LIKE/.test(e.message)) { console.log(`[takeLplc2Population] THE LIKE-FOR-LIKE CHECK: ${e.message}`); console.log("[takeLplc2Population] READING: NOT LIKE FOR LIKE (no reading made)"); process.exit(0); } throw e; }
+    const f0 = (x) => (Number.isFinite(x) ? Math.round(x).toLocaleString("en-US") : "none"), f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : "none"), side = { R: "right", L: "left" };
+    const sp = (s) => `median ${f0(s.median)} (10th ${f0(s.p10)}, 90th ${f0(s.p90)}; ${s.n} cells)`;
+    console.log(`[takeLplc2Population] PART 127, from ${rel(recIn)} (fetched ${rec.fetchedAt}, ${rec.dataset}): right ${r.sides.R.n} LPLC2 cells, left ${r.sides.L.n}`);
+    console.log("[takeLplc2Population] THE LIKE-FOR-LIKE CHECK: each side's cells ARE the same set in the fetched file, Part 118's geometry and the committed sub-field file");
+    for (const [k, name] of [["lop", "the LOP input (own side's LOP post)"], ["lo", "the LO input (own side's LO post)"], ["post", "post"], ["pre", "pre"], ["upstream", "upstream"], ["size", "size"]]) console.log(`  ${name}: right ${sp(r.sides.R[k])}; left ${sp(r.sides.L[k])}; left/right ${f2(r.sides.L[k].median / r.sides.R[k].median)}`);
+    for (const S of ["R", "L"]) console.log(`  the ${side[S]}: the placed share (committed placed sites over the fetched LOP input, median) ${f2(r.sides[S].placedShare)}; rho of the LOP input against the radius ${f2(r.sides[S].rhoRadius)}, against the mean reach ${f2(r.sides[S].rhoReach)}, against the mean absolute radius deviation ${f2(r.sides[S].rhoAbsDev)}`);
+    console.log(`  the ROI totals, left/right: ${Object.entries(r.rois).map(([k, v]) => `${k} ${f2(v)}`).join("; ")}`);
+    console.log(`  the T4/T5 control (pooled, a cell's side where it has more LOP post): right ${sp(r.control.R)}; left ${sp(r.control.L)}; ${r.control.leftOut} cells left out (a tie)`);
+    for (const t of r.control.types) console.log(`    ${t.type}: right ${f0(t.R)} (${t.nR} cells), left ${f0(t.L)} (${t.nL} cells), left/right ${t.R && t.L !== null ? f2(t.L / t.R) : "none"}; ${t.leftOut} left out`);
+    const tally = (xs) => Object.entries(xs.reduce((m, x) => { const k = x === null || x === undefined || x === "" ? "(none)" : String(x); m[k] = (m[k] || 0) + 1; return m; }, {})).sort().map(([k, n]) => `${k} ${n}`).join(", ");
+    for (const S of ["R", "L"]) console.log(`  the ${side[S]}'s statuses: status ${tally(r.sides[S].statuses)}; statusLabel ${tally(r.sides[S].labels)}`);
+    const st = r.readings.status, keys = [...new Set([...Object.keys(st.sharesR), ...Object.keys(st.sharesL)])].sort();
+    console.log(`  statusLabel shares (points), right/left: ${keys.map((k) => `${k} ${(st.sharesR[k] || 0).toFixed(1)}/${(st.sharesL[k] || 0).toFixed(1)}`).join("; ")}; the largest difference ${st.label} ${st.points.toFixed(1)} points`);
+    console.log(`[takeLplc2Population] READING (I): r_I ${f2(r.readings.rI)}: ${r.readings.I}`);
+    console.log(`[takeLplc2Population] READING (II): r_C ${f2(r.readings.rC)}: ${r.readings.II}`);
+    console.log(`[takeLplc2Population] READING (III): ${r.readings.III}${r.readings.III === "PROOFREAD DIFFERENTLY" ? ` (${st.label}, ${st.points.toFixed(1)} points)` : ""}`);
+    console.log(`[takeLplc2Population] READING (IV): the right, rho ${f2(r.sides.R.rhoRadius)}: ${r.readings.IVR}; the left, rho ${f2(r.sides.L.rhoRadius)}: ${r.readings.IVL}`);
+    console.log(`[takeLplc2Population] READING (V): ${r.readings.V}`);
+    process.exit(0);
+}
 if (cli.flags.has("--deviations")) {   // PART 125 (registered first): the deviations exchanged -- each cell its own side's medians with its partner's deviations: the offsets (O), the radii (R), both (B)
     const side = cli.values["--side"] === "L" ? "L" : "R";
     if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || (cli.values["--side"] !== undefined && cli.values["--side"] !== "L") || cli.values["--eyemap"] !== undefined || ["--shuffled", "--pvlp011", "--exchange", "--crossed-medians", "--placements", "--orientation", "--cell-geometry", "--median-cells", "--table-s1", "--swap-medians", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--lc4", "--fine", "--split-half", "--speed", "--unrounded"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --deviations goes with --gf --per-cell [--side L] alone"); process.exit(2); }
