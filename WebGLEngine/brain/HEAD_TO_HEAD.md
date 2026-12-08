@@ -3781,6 +3781,46 @@ Part A: BEATS 40, TIES 50, IS BEHIND 10. Part B: modal 2 AHEAD (0: 6, 1: 18, 2: 
 ### 7. What this does NOT say
 It says whether H75's four searches were short, not what a search started at 0.32 with 3600 iterations from the beginning would do on other seeds. More iterations on 72 ids can over-fit, so a higher train value need not read higher on the audit. The 1800 networks it reads against are the same seeds' own earlier weights, not independent draws. It says nothing about H64 to H67, H69, H70 or H88.
 
+## Round H87, RESULT (2026-12-08): H75'S SEARCHES WERE MOSTLY DONE -- DOUBLING THEM TO 3600 ITERATIONS MOVES THE MEAN AUDIT VALUE BY 0.0165 (WITHIN 2 SE), THE CHAMPION IS THE SAME SEED AND TIES ITS OWN 1800 WEIGHTS, NO SEED IS STILL CLIMBING, AND ONE SEED OVER-FITS INTO 21 LOST RUNS
+Searched and flown on a peer, not in the sandbox: peer job `rig-h87` on Greener (Intel i7-6850K, 12 workers), pinned to commit eba333f48. The four continuations, iterations 1801 to 3600, took 11,633 s and the flight 100 s on ids 107200-107399, 160 s, dark and lit. Every seed was interrupted once and resumed from its saved state (26011, 26012 and 26013 from 2650, 26014 from 2600). The data was committed unread at `db055b6e6` (the job log was not opened) and read once with `node tools/ship/headToHead87Cmd.mjs fly --from-json brain/rig-results/head-to-head87.json`, which left the data file unchanged. **All 16 checks pass**, the continuation check among them: in every record the checkpoints 900 to 1800 and the start value equal H75's stored search exactly.
+
+**The verdict, as printed (8 parts):** THE 3600 CHAMPION TIES H75'S CHAMPION; TWINS: 1 AHEAD, 0 BEHIND, 3 TIED; THE 3600 CHAMPION BEATS H61'S CHAMPION; AT 0.16 THE 3600 CHAMPION TIES H61'S CHAMPION; LOST SUBS IN THE 3600 NETWORKS: p32l_26012 21; THE 3600 CHAMPION'S MEAN POWER IS BELOW H75'S CHAMPION'S: YES; SEEDS STILL CLIMBING AT 3600: 0 OF 4; 3600 MINUS 1800 MEAN AUDIT VALUE: 0.0165 (se 0.0117); WITHIN 2 SE OF ZERO: YES.
+
+**The numbers** (penalised priced score at 0.32, paired by id, 200 ids).
+- **The champion is the same seed.** Seed 26014 holds the best held-out value at every one of the seven checkpoints (0.3837 at 1800, 0.3895 at 3600), so the 3600 champion is `p32l_26014`, H75's champion continued. It is also the best 3600 network on the audit.
+- **The champion against:** its own 1800 weights `p32_26014` +0.0027 (se 0.0022; better 130, worse 70), TIES; H61's champion `p16_26012` +0.0655 (se 0.0095; better 149, worse 51), BETTER; `c02` +0.9421 and `q04` +0.6191, BETTER.
+- **Twins (`p32l_<seed>` minus `p32_<seed>` at 0.32):** 26011 +0.0510 (se 0.0055), BETTER; 26012 +0.0118 (se 0.0124), 26013 +0.0007 and 26014 +0.0027, TIES.
+- **The climb from 1800 to 3600 (train / held-out):** 26011 +0.0548 / +0.0377; 26012 +0.0598 / -0.0038; 26013 +0.0018 / +0.0003; 26014 +0.0049 / +0.0059. Between 3000 and 3600 no seed's train value rose by more than 0.0080, so none counts as climbing.
+- **How far each moved (L1 from its 1800 weights):** 26012 42.40, 26011 35.66, 26014 25.86, 26013 1.78. Seed 26013 accepted 15 mutations in 1800 iterations and barely moved.
+- **The audit at 0.32, in rank order:** `p32l_26014` 0.3843, `p32_26014` 0.3816, `p32l_26011` 0.3714, `p32l_26012` 0.3432, `p32_26012` 0.3314, `p32_26011` 0.3205, `p16_26012` 0.3188, `p32l_26013` 0.2947, `p32_26013` 0.2940.
+- **Power** (mean of dark and lit, kW): the champion 0.64 against H75's champion's 0.65 (-0.01); the four 3600 networks 0.61 to 0.91.
+- **Other prices:** at 0.16 the champion ties H61's champion (-0.0003, se 0.0085) and beats `c02` and `q04`; at 0.02 (reported) it is behind `c02` by 0.1901.
+- **Lost runs:** `p32l_26012` loses 21 of its 400 audit runs (10 dark, 11 lit), where its own 1800 weights lose 3 and the other three 3600 networks none. It also draws the least power of the four (0.61 kW), and its lowest audit run averages 0.320 kW.
+- **The generalisation gap** at 3600: the champion 0.0448 (0.0458 at 1800); 26012 0.1132, the widest of the four.
+
+**What this shows.**
+- **H75's searches were not stopped short in a way that matters.** Doubling the iterations moves the mean audit value of the four by 0.0165, within 2 se of zero, and leaves no seed climbing. H75's champion was already at its plateau: it gains 0.0059 held-out and ties its own continuation. H75's reading that its margin over H61's champion "may be a lower bound" is answered: it was not one, and on this audit the margin is +0.0655 for the continued champion against +0.063 for H75's (their audit means, 0.3843 and 0.3816 against 0.3188).
+- **One seed was short.** 26011, steepest at 1800 by H75's own record, gains 0.051 on the audit and beats its 1800 weights.
+- **More iterations can buy a worse pilot.** 26012's train value rose as much as 26011's, but its held-out value fell, its gap widened to 0.113, and its lost runs went from 3 to 21. On 72 train ids, the train value alone does not say whether a longer search helped.
+- **Power at a fixed price moves only where the search moves.** The champion's stays at 0.64 to 0.65 kW and 26013's at 0.91; the two seeds that moved furthest drew less (26011 0.96 to 0.82 kW, 26012 0.85 to 0.61), and 26012 paid for it in lost runs. The champion, which sets the series' reading of the price, did not move, so H75's reading of power at 0.32 stands. H88 (0.64) will be read against 1800-iteration searches too; on this evidence they are long enough for the champion, though one seed in four may not be.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: TIES (50).
+  - Part C: BEATS (85).
+  - Part D: TIES (50).
+  - Part E: a 3600 network loses a run (55; `p32l_26012`, 21).
+  - Part F: YES (60), by 0.01 kW.
+  - Part H: x above zero (85; 0.0165) and WITHIN 2 SE (55).
+  - The 3600 champion is H75's seed, 26014 (55, against 45 for a different seed).
+- **Missed:**
+  - Part B: 1 AHEAD (18), not the modal 2 (34).
+  - Part G: 0 OF 4 (25), not the modal 1 (35).
+  - The champion's power is not below 0.6 kW (that was 45; it is 0.64).
+  - The searches were interrupted (a restart was 25): all four resumed once, from 2600 or 2650.
+
+**What this does NOT say.** It continues four searches; it does not say what four new seeds searched for 3600 iterations from the start would do. The 1800 networks it reads against are the same seeds' earlier weights, not independent draws, so the twin pairings measure the continuation, not the search. 26012's lost runs are one seed's; whether longer searches over-fit in general at this price is not tested. H88 (0.64) is still running on Greener; H64, H66 and H70 are registered, built and not flown (their first attempts failed on a corrupt clone).
+
 ## Round H88, REGISTERED (2026-12-03, before anything is built, searched or flown; every round through H63 is read, and H68, H71 to H86 are read, H61's and H75's results included; H64 to H67, H69 and H70 are registered and built, not flown; H87 is registered): A DIFFERENT PRICE -- THE SEARCH AT 0.64, DOES THE DESCENT IN POWER FIND ITS FLOOR?
 ### 1. Why
 The searched networks follow the price down in power: about 1.6 kW at 0.08 (H55), 1.3 to 1.6 kW at 0.12 (H81), 1.0 to 1.5 kW at 0.16 (H61) and 0.67 to 0.92 kW at 0.32 (H75), where one audit run of `p32_26011` averaged 0.324 kW and `p32_26013`'s mean dark thrust was negative. H75 found no floor. Every reading checks 200 W at least, a pilot that throttles too far can lose the sub, and the score falls as power falls (dark 0.58 to 0.62 at 0.32, against the autopilot's 0.745). This round runs **H75's search at 0.64**, twice H75's price, and flies it against H75's four 0.32 networks to see whether power keeps falling, flattens near a floor, or ends in lost runs.
