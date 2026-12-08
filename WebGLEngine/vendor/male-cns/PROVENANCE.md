@@ -386,3 +386,11 @@ T5c and T5d cell (13,580), `[bodyId, type index, LOP(R) post, LOP(L) post]` (0 w
 `brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched). **Fetched from Neuprint** (`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on
 2026-12-08 (UTC), once, the token supplied by the session's network proxy and never seen, typed or stored. Made by `tools/maleCnsLplc2Reconstruction.py` (read-only), which printed only the counts
 above; committed before anything in it was read. sha256 935162dd38aa21ce11fdd4c3c2699a7f16f696b8cd78b9587d5a7ca50c88c715. Same licence and caution as the files above.
+
+## The T4 and T5 cells' proofreading status -- t4t5-status.json (2026-12-08)
+
+`t4t5-status.json` holds, for every T4a to T5d control cell of `lplc2-reconstruction.json` (13,580, sorted by bodyId), its `status` and `statusLabel`, as indices into the file's own lists
+(1 status value and 3 labels, null kept as a list entry). It is the data of Part 129 of `brain/FLY_RETINOTOPY_RF_WIP.md` (registered before it was fetched). **Fetched from Neuprint**
+(`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-12-08 (UTC), once, the token supplied by the session's network proxy and never seen, typed or stored.
+Made by `tools/maleCnsT4T5Status.py` (read-only), which printed only the counts above; committed before anything in it was read. sha256
+daa64b0272e1929d456560e229bac7f55f95846159a82b9c5046a1d1008e53aa. Same licence and caution as the files above.
