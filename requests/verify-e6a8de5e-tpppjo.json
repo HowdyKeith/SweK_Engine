@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-e6a8de5e-tpppjo",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-08T05:50:12Z",
+ "commit": "e6a8de5ea9db9ed098afd1ceb2c3c4ebfc09aa82",
+ "by": "vm",
+ "shipVersion": "v4942",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4942 ship verify on Windows: the local verdict says SHIP (1933 of 1933) and afterVerdict is 74 of 74 green on linux-x64-4c-16gb-46f962; main moves to this commit only after ALL GREEN here"
+}
