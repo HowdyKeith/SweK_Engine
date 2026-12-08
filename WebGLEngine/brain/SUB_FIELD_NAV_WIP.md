@@ -1344,6 +1344,36 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** One battery, one hotel load, no recharge; the ships hold course and their velocity is told exactly (the position function is the true one: the yield test is as good as a ship tracker can be, a noisy one is FOLLOW-UP 14's world); the vessel yields by slowing, not by turning (the planner's routes are the reference's); the base cap of 2.5 is HELD18's best count, not a tuned value; one window, one horizon (`HORIZON_S`); a grid of nine cells with one read on HELD20. A SUPPORTED reading is "on 900 to 1,050 m missions yielding from further or lower cut the collisions", not "collisions are a speed problem".
 
+## FOLLOW-UP 20 [SERIES B]: DEV NOTE (written after the DEV run, BEFORE HELD20 is flown)
+
+**Built.** `brain/subShipAwareNav.mjs` (the flight loop written out a fourth time with a fixed 2.5 m/s cap, the yield speed handed to `hardTarget` and a second `shipConflict` test at the yield range; the arm names `ship@C/Y`, the grid, the designation rule), `tools/ship/subShipAwareStudy.mjs` (the command, the summary with the ship and berg split and the yield share, the pairs, the verdict, the controls) and their two gates. Serial mutation pass: the module 99 mutants (72 red, 3 more closed by rows, 24 left: 16 equivalent or unreachable, 8 not reached), the study 125 mutants (118 red, 4 more closed, 3 left). The SABOTAGE LOGs are in the gate headers. Nothing earlier was edited.
+
+**A reading of the registration, said plainly.** It says a range or speed "of zero or less is refused" and also that a range of 0 m flies the arm with the extra test off. Both cannot hold for the range; a yield speed of zero or less is refused and a range of 0 m is allowed and adds no test (it is under `hardTarget`'s own 20 m). Nothing else moved.
+
+**The checks held (E1).** On five DEV missions the control cell (20 m, 2.0 m/s) is `flyCapped`'s @2.5 flight field for field, the reference, @2.5 and @1.5 in the new loop are `flyCapped`'s, the reference and @2.5 at 450 s are `flyMission`'s, and a range of 0 m flies the same flight as 20 m (35 flights).
+
+**DEV, 30 missions from seed 1, flown once, 330 flights** (the three base rows are FOLLOW-UP 18's DEV flights again).
+
+| arm | completed | collided (ship, berg) | left | median time | yield % of ticks |
+|---|---|---|---|---|---|
+| reference | 2 | 7 (5, 2) | 1 | 381 s | 0 |
+| fixed @2.5 | 17 | 11 (10, 1) | 2 | 476 s | 0 |
+| fixed @1.5 | 22 | 5 (4, 1) | 3 | 802 s | 0 |
+| ship@20/1.5 | 19 | 9 (7, 2) | 2 | 478 s | 0 |
+| ship@20/1 | 16 | 13 (10, 3) | 1 | 484 s | 0 |
+| ship@40/2 | 19 | 9 (9, 0) | 2 | 488 s | 13.1 |
+| ship@40/1.5 | 17 | 9 (8, 1) | 4 | 507 s | 16.1 |
+| ship@40/1 | 20 | 9 (7, 2) | 1 | 512 s | 11.2 |
+| ship@60/2 | 20 | 7 (7, 0) | 3 | 499 s | 22.3 |
+| **ship@60/1.5** | **22** | **5 (4, 1)** | 3 | 516 s | 22.0 |
+| ship@60/1 | 19 | 10 (8, 2) | 1 | 525 s | 16.7 |
+
+**The rule designates ship@60/1.5** (22 completed, the most; collisions 5). E6 (a range of 40 or 60 m) will be scored held.
+
+**What it shows, said as DEV and nothing more.** On DEV the 60 m range at 1.5 m/s matched the slow fixed arm's 22 completed and 5 collisions at a median time of 516 s against its 802 s, and collided less than @2.5 (5 against 11). The grid is noisy: cells at the same range differ by up to 6 completed and 5 collisions, the lead of the designated cell over the next (22 against 20) is two missions of thirty, and a 20 m range at 1.0 m/s is worse than the control. Nothing was changed because of it: the grid, the rule and the bars are as registered.
+
+**What DEV does NOT say.** It chose one cell by the registered rule; it is not a result. HELD20 (60 missions from seed 20,061) is flown next, once, with `--cell ship@60/1.5`.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
