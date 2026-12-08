@@ -4749,7 +4749,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-head-on-second-pass",
-        blocker: "OPEN -- REGISTERED 2026-12-08 (docs/BOMBER-HEAD-ON-SECOND-PASS.md): the pursuit ALREADY turns back after the pass, so the one change is the fight length, 90 s to 300 s, over fresh seeds 501-532; not yet flown",
+        blocker: "DONE -- read 2026-12-08 (docs/BOMBER-HEAD-ON-SECOND-PASS.md RESULT): THEY COME BACK (49 of 49 survivors re-enter 600 m, median 135 s) and ALL ARE SHOT DOWN BEFORE THEY FIRE (0 rounds after 90 s; 95 lost against 46); hits 11/32 either way; with the gunners silent the second pass downs all 32 bombers. The pursuit already turned back -- the change was the fight length.",
         what: "From the attack-direction round (docs/BOMBER-ATTACK-DIRECTION.md RESULT): head-on trainers make one pass and leave -- 40 of 96 still flying at 90 s, only 1 of them fired, none came back; their 6 fights with a hit are the same with the gunners silent.",
         how: "Register first: HEAD-ON with ONE change, the trainers turn back after the pass for a second head-on or stern attack (a stated rule, not fitted), against HEAD-ON on fresh seeds, gunners firing and silent; readings on fights with a hit and losses to the gunners, bars fixed first.",
         why: "Head-on was the one direction the gunners did not stop, but it hurt the bomber no more; whether a second pass turns its survival into hits is the open half.",

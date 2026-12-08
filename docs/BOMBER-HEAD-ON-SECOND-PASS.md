@@ -65,3 +65,44 @@ So the change this round can make is TIME: let the fight run long enough for the
 **What it will not say.** It covers the trainer class only, at scale 2, against `regular` gunners. A second HEAD-ON pass is not tested, for the reason above. And a longer fight is not a better tactic: if the trainers come back, they come back as stern attackers.
 
 **Cost:** 128 fights. The longest arm is 300 s, so a few minutes on this box. The tool will be `tools/ship/bomberSecondPass.mjs`. Its output, `brain/rig-results/bomber-head-on-second-pass.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-08; `brain/rig-results/bomber-head-on-second-pass.json`, 128 fights, committed unread at `79dc975e9`, sha256 2b2bed5362d0f656..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, a trial on seed 1, which is not a round seed, had one trainer come back and be shot down at 182 s. That was the only fight flown before the record.
+
+**The determinism check holds.** Every 300 s fight at 90 s is its 90 s fight's end, to the number: 64 pairs, firing and silent. The round is not void.
+
+| arm | fights with a hit | rounds hit / fired | bomber down | to the gunners | collided | still flying | flying at 90 s | came back within 600 m |
+|---|---|---|---|---|---|---|---|---|
+| HEAD-ON 90 s | 11/32 | 113/120 | 1 | 46 | 1 (bomber) | 49 | 49 | 0 |
+| HEAD-ON 300 s | 11/32 | 113/120 | 1 | 95 | 1 (bomber) | 0 | 49 | **49** |
+| SILENT 90 s | 11/32 | 113/122 | 1 | 0 | 2 (fighter), 1 (bomber) | 93 | 93 | 0 |
+| SILENT 300 s | **32/32** | 1873/2225 | **32** | 0 | 18 (fighter), 1 (bomber) | 77 | 93 | 89 |
+
+Hits after 90 s: none with the gunners firing; 1,760 with them silent. Nobody hit the ground.
+
+**READING 1 (the turn back): THEY COME BACK.** All 49 trainers still flying at 90 s re-entered 600 m. They came back at a median of 135 s, after a median of 118 s out of reach.
+
+**READING 2 (the bomber): NOT SHOWN.** It was 11 fights with a hit against 11; the bar was 6 more.
+
+**READING 3 (the cost): IT COSTS THE TRAINERS.** 95 lost to the gunners against 46, so 49 more. The bar was 8.
+
+**What the fights show.**
+- **Every trainer that came back was shot down before it fired.** Not one round was fired after 90 s with the gunners firing. The 49 returners fell a median of 35 s after coming back within 600 m, at a median of 169 s.
+- The second pass is the stern attack the registration predicted: a slow chase from behind, inside the tail and upper turrets' reach. These gunners stop it as they stopped STERN and BEAM in the attack-direction round. Every hit in the 300 s fights is a hit from the first, head-on pass.
+- **With the gunners silent, the second pass brings down every bomber.** Down in 32 of 32 against 1 of 32 at 90 s, with 1,760 hits after 90 s. So nothing stops the returning trainers from shooting except the gunners. The longer fight also brought 16 more fighter-with-fighter collisions with no one shooting back.
+- HEAD-ON had a hit in 11 of 32 fights on these seeds, against 6 of 32 on seeds 401-432. That gap is between seed sets, not arms; it is not a reading.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1 THEY COME BACK | 75 | **came** (49 of 49) |
+| Reading 2 THE SECOND PASS HURTS THE BOMBER | 30 | did not (11 against 11) |
+| Reading 3 IT COSTS THE TRAINERS | 70 | **came** (95 against 46) |
+| SILENT 300 s downs more bombers than SILENT 90 s | 60 | **came** (32 against 1) |
+
+**What it does not say.**
+- It covers the trainer class only, at scale 2, against `regular` gunners.
+- A second HEAD-ON pass was not tested. The registration gives the reason: this trainer cannot get back ahead of the bomber.
+- A different re-attack was not tested either: climbing above, or coming in from the side or low. Nothing here says the gunners stop those.
