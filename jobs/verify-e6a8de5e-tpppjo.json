@@ -12,5 +12,6 @@
  "shipVersion": "v4942",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4942 ship verify on Windows: the local verdict says SHIP (1933 of 1933) and afterVerdict is 74 of 74 green on linux-x64-4c-16gb-46f962; main moves to this commit only after ALL GREEN here"
+ "note": "v4942 ship verify on Windows: the local verdict says SHIP (1933 of 1933) and afterVerdict is 74 of 74 green on linux-x64-4c-16gb-46f962; main moves to this commit only after ALL GREEN here",
+ "sig": "4029a870b203c9ed9b532cefe7574791faa33ec8859fe698a387dc7a7cca74c3"
 }
