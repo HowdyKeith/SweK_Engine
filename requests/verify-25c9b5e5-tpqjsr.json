@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-25c9b5e5-tpqjsr",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-08T16:43:39Z",
+ "commit": "25c9b5e5ac764dc1c353523eb531910efa5d9642",
+ "by": "vm",
+ "shipVersion": "v4942",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4942 at 25c9b5e5a: the CRLF fix for the afterVerdict red in verify-3deefeb4-tpqda5 (peerJobs-selfcheck); local verdict SHIP, afterVerdict all 74 green"
+}
