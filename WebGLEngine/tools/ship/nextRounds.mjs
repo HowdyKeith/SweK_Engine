@@ -3507,10 +3507,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-energy-adaptive-cap",
-        blocker: "OPEN",
+        blocker: "CLOSED",
         what: "FOLLOW-UP 18 fixed the speed cap for the whole mission. Where energy binds, a lower cap rescued the missions the cruise vessel lost to its battery (HELD18: 38 to 44 of 60 against 11) but the slowest cap cost collisions (17 against 11 at 1.5 m/s) and the counts from 2.75 to 1.5 m/s do not resolve a best fixed cap.",
         how: "[REGISTERED 2026-12-06 as FOLLOW-UP 19 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, before any code: the cap is the fastest of 3.0 to 1.5 m/s with margin x J/m x (1.21 x chord left) <= charge left, re-chosen every replan; margin chosen on DEV from 1.1, 1.25, 1.4; arms reference, fixed @2.5, @2.0, @1.5 and adaptive; HELD19 = the first 60 missions placed from seed 20,001.] An arm that flies at cruise while the charge left covers the path left with a registered margin and slows to the cheapest speed that reaches the goal only as it must (the charge, the path left and the joules a metre by speed are all in hand: subEnergyNav.flyCapped with the cap a function of the state), against the best fixed cap and the reference on a fresh held set of 900 to 1,050 m missions (HELD18's seeds are spent); a second round could hold the grid of fixed caps on a fresh set to settle 2.5 against 1.5 and 2.0.",
+        note: "CLOSED 2026-12-08 (FOLLOW-UP 19 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD19: 60 missions of 900 to 1,050 m, 3 MJ, 1,200 s): PARTLY SUPPORTED. The charge-following cap (margin 1.1, chosen on DEV) completed 37 against the best fixed cap's 39 (A1 fails by two), collided on 20 against @1.5's 14 (A2 fails) and ended energy-out on 0 (A3 holds). Paired it is not told apart from fixed @2.5, @2.0 or @1.5; pooled over HELD18 and HELD19 the three fixed caps differ by 9 completed in 120 missions. What separates the arms below 2.5 m/s is the ships, not the charge. Opened nav-ship-aware-speed.",
         why: "A vessel that is fast when it can afford to be and slow when it must should beat any fixed cap if the cost of the slow cap is time among the ships.",
+    },
+    {
+        id: "nav-ship-aware-speed",
+        blocker: "OPEN",
+        what: "FOLLOW-UP 18 and 19 (HELD18, HELD19, 120 missions of 900 to 1,050 m on the 3 MJ battery): once a cap from 2.5 m/s down keeps the battery from binding, the fixed caps and a charge-following cap are not told apart (completed 73 to 82 of 120, collisions 29 to 31), and collisions with ships and bergs end 14 to 20 of every 60 missions at every capped arm.",
+        how: "A speed rule that watches the ships rather than the charge (slow to the yield speed inside a registered range of a ship's predicted track, or give way earlier), on the same 900 to 1,050 m missions from a fresh seed (20,061 or later), against the best fixed cap and the reference; the cap rule of subEnergyAdaptiveNav.mjs can be kept as the energy floor. Register the tests (collisions down by a stated number at no loss of completed missions) before code.",
+        why: "Energy is settled at 2.5 m/s and below; the cost left is the ships.",
     },
     {
         id: "nav-3d-terrain",
