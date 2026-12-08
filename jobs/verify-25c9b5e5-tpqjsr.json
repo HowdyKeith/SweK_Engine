@@ -12,5 +12,6 @@
  "shipVersion": "v4942",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4942 at 25c9b5e5a: the CRLF fix for the afterVerdict red in verify-3deefeb4-tpqda5 (peerJobs-selfcheck); local verdict SHIP, afterVerdict all 74 green"
+ "note": "v4942 at 25c9b5e5a: the CRLF fix for the afterVerdict red in verify-3deefeb4-tpqda5 (peerJobs-selfcheck); local verdict SHIP, afterVerdict all 74 green",
+ "sig": "91f42c095a393eac5f8b21a48dc5229235e192f5af8fd5b854538329b17194c1"
 }
