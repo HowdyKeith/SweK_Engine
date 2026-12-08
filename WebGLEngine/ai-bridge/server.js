@@ -2007,6 +2007,7 @@ try { assetHeights.init({}); } catch (e) { console.warn("[assetHeights] init:", 
 const flowHooksBridge = require("./flowHooksBridge.js");   // v1134 — outbound webhooks to Power Automate
 const bookloreBridge = require("./bookloreBridge.js");     // v1135 — self-hosted BookLore ebook/comics library
 const comicBridge = require("./comicBridge.js");           // v1138 — built-in cross-platform .cbz/.cbr viewer
+const pdfExtractBridge = require("./pdfExtractBridge.js"); // PDF Extract page: images out of PDFs / folders, then move the PDFs
 const autoInstall = require("./autoInstall.js");           // v1199 — Auto-Install registry: per-panel deps + global auto toggle
 const mlxInstallBridge = require("./mlxInstallBridge.js"); // v1139 — Mac MLX server install/detect
 const gpuTaskManBridge = require("./gpuTaskManBridge.js"); // UNNUMBERED -- gputaskman.html: install, snapshot and an Ollama session for github.com/shanselman/gputaskman
@@ -14990,6 +14991,7 @@ ${text.replace(/'/g, "''")}
         { id: "spectator",     title: "Spectator",          path: "/spectator.html",        hint: "watch the engine" },
         { id: "petfbi",        title: "PetFBI Board",       path: "/petfbi.html",           hint: "admin board" },
         { id: "comics",        title: "PDF / Comics",       path: "/comics.html",           hint: "cbz / cbr / pdf reader" },
+        { id: "pdf-extract",   title: "PDF Extract",        path: "/pdf-extract.html",      hint: "images out of PDFs / folders" },
         { id: "rich-status",   title: "Engine Status (rich)",   rich: "engine-status", hint: "version / tunnel / peers / Ollama list view" },
         { id: "rich-panels",   title: "Open Engine Panel (rich)", rich: "open-panel",  hint: "fuzzy-search every page" },
         { id: "rich-toast",    title: "Send Toast (rich)",      rich: "send-toast",    hint: "form → /kpop/toast" },
@@ -15422,6 +15424,20 @@ ${text.replace(/'/g, "''")}
     if (req.method === "GET" && req.url.split("?")[0] === "/comics/page-text") { const q = new URLSearchParams(req.url.split("?")[1] || ""); comicBridge.pageText(q.get("id"), q.get("i")).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
     if (req.method === "POST" && req.url === "/comics/export-images") { readJson(d => comicBridge.exportImages((d || {}).id, (d || {}).dir, d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     if (req.method === "POST" && req.url === "/comics/delete") { if (!(_isTrustedReq(req))) { sendJson({ ok: false, error: "local only" }, 403); return; } readJson(d => sendJson(comicBridge.deleteComic((d || {}).id))); return; }
+    // PDF Extract page (pdf-extract.html). Reads folders and MOVES files, so every route is local/trusted only.
+    if (req.url.split("?")[0].startsWith("/pdf-extract/")) {
+        if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; }
+        const pp = req.url.split("?")[0], q = new URLSearchParams(req.url.split("?")[1] || "");
+        if (req.method === "GET" && pp === "/pdf-extract/config") { sendJson(pdfExtractBridge.getConfig()); return; }
+        if (req.method === "POST" && pp === "/pdf-extract/config") { readJson(d => sendJson(pdfExtractBridge.setConfig(d || {}))); return; }
+        if (req.method === "GET" && pp === "/pdf-extract/browse") { sendJson(pdfExtractBridge.browse(q.get("dir"))); return; }
+        if (req.method === "POST" && pp === "/pdf-extract/preview") { readJson(d => sendJson(pdfExtractBridge.preview((d || {}).inputs, d || {}))); return; }
+        if (req.method === "POST" && pp === "/pdf-extract/start") { readJson(d => sendJson(pdfExtractBridge.start((d || {}).inputs, d || {}))); return; }
+        if (req.method === "GET" && pp === "/pdf-extract/status") { sendJson(pdfExtractBridge.status()); return; }
+        if (req.method === "POST" && pp === "/pdf-extract/stop") { sendJson(pdfExtractBridge.stop()); return; }
+        if (req.method === "POST" && pp === "/pdf-extract/install-pymupdf") { comicBridge.installPymupdf().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
+        sendJson({ ok: false, error: "unknown route" }, 404); return;
+    }
     if (req.method === "POST" && req.url === "/comics/install-pymupdf") { comicBridge.installPymupdf().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
 
     // ---- v1551 external-repo front-ends: codegraph / dev-browser / humanizer ----
