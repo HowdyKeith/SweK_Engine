@@ -12323,6 +12323,40 @@ eight frames, two 2,048-sample references).
 **The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** `--harvest-count-train --round 91`,
 then `--harvest-count-test --round 91`. Each file is committed byte for byte before it is read. Section 202 reads them.
 
+## 202. ROUND 91's VERDICT -- BOTH FAIL: NEITHER D_S (1.23 %, 29 OF 48) NOR D_10 (1.77 %, 25 OF 48) BEATS THE SHIPPED DENOISER BY THE RULE. ROUND 86's 3.14 % WAS ITS SET; THE SHIPPED DENOISER STAYS
+
+**How it ran.** Keith ran it by hand on the rig at the round's commit, 98b7172d (the file's `commit`), not through the peer runner. The test
+file came back zipped (the zip holds that one file) and was committed byte for byte and unread at be4b0878d: 16,919 bytes, sha-256
+5586e03a...8927. It names the D_10 it ran as render/denoise-net-count10-r91.json, candidate 2, trained at 98b7172d, but **that file was not
+uploaded**. It is asked for, for the record. Nothing here needs it, because the verdict keeps the shipped denoiser. determinism: true;
+32,847 s; 48 cache misses, 0 hits.
+
+**The hypotheses** (verdict(), the exact sign-flip test over 48, Holm; each arm graded on its Bt image; positive means the new net lower):
+
+| | mean effect | scenes lower | p | status |
+|---|---|---|---|---|
+| H91a, D_S against S | +1.23 % | 29 of 48 | 0.221 | not supported |
+| H91b, D_10 against S | +1.77 % | 25 of 48 | 0.071 | not supported |
+
+**The controls hold.** C1 is 47 and 47 of 48 for H91a, and 48 and 47 of 48 for H91b, against the 44 required. C3: no scene is near its
+floor. C2 (D_10's shuffled target) is 258 % worse. C4 and C5 hold.
+
+**Descriptive.**
+- **Ratio of the means, on Bt:** D_S is 2.38 % below S and D_10 is 3.71 % below. On B1 (one frame, no history), D_S is 5.36 % below and
+  D_10 7.01 % below.
+- **D_S against D_10, paired by scene:** the mean d is 0.54 %, with D_10 lower. D_S is lower on 23 of 48. The one-sided p is 0.64 for D_S
+  lower and 0.36 for D_10 lower.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H91a supported, at 1-4 %): missed. The mean falls in the range, but the test does not support it.
+- **P3** (H91b supported, at 1-4 %): missed in the same way, at p 0.071.
+- **P4** (D_S and D_10 within 1 % of each other): held on the registered paired mean, 0.54 %. On the ratio of the means they are 1.38 % apart.
+
+**The outcome, as section 201 fixed it: "Both fail."** Round 86's 3.14 % was its set, and **the shipped denoiser stays**. The retrained nets
+sit 1-2 % below it per scene, and further on one frame. That is a lean the 1 % rule over 48 scenes does not carry. It is recorded here and
+opens nothing. A later look would be a new registration with more scenes, and Keith's call.
+
 ## 203. ROUND 92 -- THE R-FAMILY GAP: IS U_TH's SMALL GAIN ON R SHARED CAPACITY, OR R's LACK OF ROOM? FIXED BEFORE ITS CODE
 
 (Section 202 is held for round 91's verdict, which is still on the rig.)
@@ -12375,6 +12409,65 @@ Round 92 separates them with an R-only net of the same shape. Keith asked for th
 
 **The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** a training harvest for round 92, then a
 test harvest. Each file is committed byte for byte before it is read. Section 204 reads them.
+
+## 204. ROUND 92's VERDICT -- BOTH HOLD: ON R, U_THR IS 5.70 % BELOW Bt AND 3.17 % BELOW U_TH. THE R GAP IS SHARED CAPACITY; THE NEXT ROUND IS ONE NET WITH ROOM FOR BOTH
+
+**How it ran.** Keith ran it by hand on the rig.
+- U_THR was trained at the round's commit, 7f929e13 (the file's `trained.commit`).
+- **The test ran at 62eef95d**, round 93's commit (the file's `commit`), not at the round's own commit as section 203 said. Between the two
+  commits, the code on the test's path gained only round 93's options:
+  - temporalExample's `lumTaus` and accumulateUpscaled's `lumTau` act only when set, and round 92's config sets neither;
+  - render/denoiseTemporalUpscale-selfcheck.mjs section 3b checks that Bt without `lumTau` is unchanged;
+  - the CLI's dispatch reaches runTemporalTest exactly as before.
+
+  This reading takes the run as round 92's, and says so.
+- The test file came back zipped (the zip holds that one file) and was committed byte for byte and unread at be4b0878d: 15,648 bytes,
+  sha-256 ed0b7404...cdbfd.
+- **render/upscale-net-r92.json (U_THR, candidate 1) was not uploaded.** It is asked for, for the record. No step below ships it.
+- determinism: true; 31,496 s; 48 cache misses, 0 hits.
+
+**The hypotheses** (verdict(), the exact sign-flip test over the 24 R scenes, Holm; positive means U_THR lower):
+
+| | mean effect | scenes lower | p | status |
+|---|---|---|---|---|
+| H92a, U_THR's chain against Bt, on R | **+5.70 %** | 19 of 24 | 0.000056 | supported |
+| H92b, U_THR's chain against U_TH's, on R | **+3.17 %** | 18 of 24 | 0.0072 | supported |
+
+**The controls hold.** C1: Bt beats the noisy input and the filter on 24 of 24, for both hypotheses, against the 22 required. C3: no scene
+is near its floor. C2 (U_THR's shuffled target) is 382 % worse. C4 and C5 hold.
+
+**Descriptive.**
+- **On R, ratio of the means:**
+
+  | Bt | B1 | U_TH | U_THR |
+  |---|---|---|---|
+  | 0.000618 | 0.000762 | 0.000602 | 0.000590 |
+
+  U_THR is 4.44 % below Bt, U_TH 2.59 % below, and U_THR 1.89 % below U_TH.
+- **The paired comparison on absolute differences** reads weaker. U_THR is lower than U_TH on 18 of 24 scenes, but the one-sided p is 0.058:
+  the small-error scenes, which the relative per-scene test weighs equally, carry the gain.
+- **On C (deciding nothing):**
+
+  | Bt | B1 | U_TH | U_THR |
+  |---|---|---|---|
+  | 0.003117 | 0.003456 | 0.002815 | 0.003034 |
+
+  U_TH is 9.69 % below Bt and U_THR only 2.67 % below. U_THR is 7.77 % worse than U_TH there, and lower on only 5 of 24 (p 0.0003 for U_TH
+  lower).
+- **Each net's mean correction:** U_THR's is 0.00572 on R and 0.00604 on C.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H92a supported, at 3-8 %): held, at 5.70 %.
+- **P3** (H92b fails; R's room is the gap): **missed**. H92b holds at 3.17 %, so the reading I expected is the one the test rejected.
+- **P4** (Bt lower on R than on C): held. R's Bt is 0.000618 against C's 0.003117, five times lower.
+- **P5** (U_THR worse than U_TH on C by more than 2 %): held, at 7.77 %.
+
+**The outcome, as section 203 fixed it: "H92b holds."** Shared capacity is the gap. A 16-wide net trained on R alone takes 3.17 % more off
+R than U_TH does, and gives up most of C's gain in exchange. **U_THR does not ship by family,** because a frame is not labelled R or C.
+**The next round is one net with the capacity for both:** U_TH wider, or trained longer on the mix. Its device cost needs a timing round of
+its own, and the Intel class's budget (U_TQ, section 200, with a 1.22-1.23 x chain against 1.25) leaves little room there. That round is
+registered on its own, on fresh scenes.
 
 ## 205. ROUND 93 -- A LUMINANCE-CHANGE REJECTION FOR MOVING LIGHTS: DOES TRUSTING LESS HISTORY WHERE THE SHADING CHANGED WIN C BACK? FIXED BEFORE ITS CODE
 
