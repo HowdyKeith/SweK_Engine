@@ -4763,7 +4763,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-second-pass-phase",
-        blocker: "OPEN -- REGISTERED 2026-12-08 (docs/BOMBER-SECOND-PASS-PHASE.md): the angle round's three firing arms again on fresh seeds 701-732, recording each loss's phase (held or released) and its angle off the bomber's tail; not yet flown",
+        blocker: "DONE -- read 2026-12-08 (docs/BOMBER-SECOND-PASS-PHASE.md RESULT): STOPPED IN THE RUN and OUTSIDE THE TAIL'S CONE for HIGH (40 of 40 released, 40 of 40 outside) and LOW (43 of 44, 35 of 44): held at height a trainer is almost never lost (1 of 84); released into the dive or climb it is shot down at ~270-310 m, ~215 m above or below, by the upper (or lower) turrets alone. BEHIND's losses are all inside the tail's cone.",
         what: "From the angle round (docs/BOMBER-SECOND-PASS-ANGLE.md RESULT): from above or below, as from behind, every returning trainer is shot down before it fires; the round did not record whether it fell on the approach or in the run.",
         how: "Registered: no change to the fight; record, at each loss to the gunners, the height rule's phase and the angle off the bomber's straight-back axis; readings on the share held vs released and the share outside the tail turret's 0.6 rad cone, bars fixed first.",
         why: "Whether the upper and lower turrets stop the approach or the attack run, and whether the tail turret could even reach those losses.",

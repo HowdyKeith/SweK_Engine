@@ -49,3 +49,48 @@ BEHIND's returners mostly inside the tail's cone (more than half): 65.
 **What it will not say.** It does not say which seat fired the killing round, only which seats could have. It covers the trainer class only, at scale 2, against `regular` gunners.
 
 **Cost:** 96 fights, under a minute. The tool will be `tools/ship/bomberSecondPassPhase.mjs`. Its output, `brain/rig-results/bomber-second-pass-phase.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-08; `brain/rig-results/bomber-second-pass-phase.json`, 96 fights, committed unread at `915d0a333`, sha256 1e5c6e54ac6b937f..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, three fights on seed 9 (the gate's seed, not a round seed). In HIGH, both returners were lost RELEASED, outside the tail's cone. The gate pins that.
+
+**The first-pass check holds** on all 32 seeds. The round is not void.
+
+| arm | lost to the gunners | first pass | second pass | held | released | returned (BEHIND) | outside the tail's cone | median angle off the tail | median range | median height vs the bomber |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BEHIND | 92 | 50 | 42 | 0 | 0 | 42 | 0 of 42 | 0.154 rad | 325 m | 0 m |
+| HIGH +300 m | 90 | 50 | 40 | 0 | **40** | 0 | **40 of 40** | 1.077 rad | 267 m | +214 m |
+| LOW -300 m | 94 | 50 | 44 | 1 | **43** | 0 | **35 of 44** | 0.649 rad | 312 m | -224 m |
+
+Rounds fired: 85 in each arm. Those are the first passes, which the check holds identical. No arm fired more.
+
+**READING 1 (where it is stopped):** HIGH **STOPPED IN THE RUN** (40 of 40 released); LOW **STOPPED IN THE RUN** (43 of 44 released).
+
+**READING 2 (which guns could reach):** HIGH **OUTSIDE THE TAIL'S CONE** (40 of 40); LOW **OUTSIDE THE TAIL'S CONE** (35 of 44).
+
+**What the fights show.**
+- **The approach is safe; the run is not.**
+  - Held 300 m above or below while it caught up, a trainer was almost never lost: 1 of 84.
+  - Once released into its dive (or climb), it was shot down on the way in. That was at a median range of 267 m from above and 312 m from below, still about 210-220 m above or below the bomber.
+  - The release happens at a slant range of at least 424 m (300 m across, 300 m up), so these trainers fell in the first part of the run, well short of firing.
+- **From above, every loss was where only the upper turrets reach.** The median was 1.08 rad (62 degrees) off the tail, and none was within the tail's 0.6 rad. So the two upper turrets alone stop the dive.
+- **From below, most were outside the tail's cone too (35 of 44), but less clearly.** The median was 0.65 rad, just past its edge: a climbing trainer comes up toward the bomber's tail axis.
+- **From behind, the chase is inside the tail's cone, as the angle round assumed.** All 42 were inside, at a median of 0.15 rad. That is about the bomber's own nose-up attitude, so they were nearly dead astern.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| HIGH reading 1 STOPPED ON THE APPROACH | 55 | did not (0 of 40 held) |
+| LOW reading 1 STOPPED ON THE APPROACH | 50 | did not (1 of 44 held) |
+| HIGH reading 1 STOPPED IN THE RUN | 25 | **came** (40 of 40) |
+| LOW reading 1 STOPPED IN THE RUN | 30 | **came** (43 of 44) |
+| HIGH reading 2 OUTSIDE THE TAIL'S CONE | 70 | **came** (40 of 40) |
+| LOW reading 2 OUTSIDE THE TAIL'S CONE | 70 | **came** (35 of 44) |
+| BEHIND's losses mostly inside the tail's cone | 65 | **came** (42 of 42) |
+
+**What it does not say.**
+- It does not say which seat fired the killing rounds, only that the tail could not reach them. From above that leaves the upper turrets, from below mostly the lower ones.
+- No occlusion is modelled, so a turret's view through its own bomber is not blocked.
+- It covers the trainer class only, at scale 2, against `regular` gunners.
+- **What would follow:** a faster or steeper run (release closer, or from higher), so less time is spent in the run before reaching firing range. It is not registered.
