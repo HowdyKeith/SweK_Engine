@@ -5558,3 +5558,47 @@ Keith, 2026-12-08: "go ahead with the T4/T5 status check" (the second of Part 12
 - Anything about theta\*: no loom is run.
 
 **The code, after this commit.** `tools/maleCnsT4T5Status.py --out vendor/male-cns/t4t5-status.json` (the fetch, once) and `tools/ship/takeLplc2Population.mjs --t4t5-status [--read]` (the read, once), gated in `brain/lplc2Population-selfcheck.mjs` section 46 on fixtures. The fetched file is committed unread with its PROVENANCE entry, then read once.
+
+## Part 130. IS "PRELIM" LPLC2'S ALONE? RESULT OF PART 129 (2026-12-08; `vendor/male-cns/t4t5-status.json`, fetched once, committed unread at `ced295e02`, then read ONCE): **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT. THE LEFT'S T4 AND T5 ARE NOT PRELIM (6 of 6,785); PROOFREAD DIFFERENTLY (the left's T4 and T5 "Reviewed", the right's "Roughly traced"); THE COST IS NOT MEASURABLE**
+
+**Before the read:**
+- The code was committed before the fetch (`b91fd2be2`), with gate section 46 on fixtures. It was sabotaged first: Q1 to Q42, 42 mutants, all 42 red by name, each on a gate that printed its pass/fail line.
+  - On the first pass Q18 (the ids compared unsorted) read 0 red: the fixture's status file kept the control's order, but the fetch sorts by bodyId. A row with the file reversed was added, and Q18 was run again: 1 red.
+- Before the fetch, the read's printing was run end to end once, in a scratch copy of the tree, on made-up statuses for the real control's bodyIds.
+- **Seen before the commit, said plainly:** only what the fetch printed (13,580 cells; 1 status value and 3 labels in its lists) and the file's sha256.
+
+**THE LIKE-FOR-LIKE CHECK:** the status file holds exactly the control's cells. The right has 6,793 sided cells and the left 6,785; 2 were left out on a tie.
+
+**THE READINGS, as printed:**
+
+| reading | value | words |
+|---|---|---|
+| (I) the left's preliminary share | s_L = 6 / 6,785 = **0.1 %** (s_R 0 of 6,793) | **THE LEFT'S T4 AND T5 ARE NOT PRELIM** |
+| (II) the two sides' T4/T5 labels | left: Reviewed 6,779, Prelim Roughly traced 6; right: Roughly traced 6,793 | **PROOFREAD DIFFERENTLY** (Roughly traced, 100 points) |
+| (III) does the stage cost inputs? | no type on either side has 20 cells at each stage | **NOT MEASURABLE** |
+| (IV) the answer | (I) NOT PRELIM | **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT** |
+
+**Reported (no reading):**
+- **By type, the left's preliminary cells:** T4a 0 of 834, T4b 1 of 844, T4c 1 of 895, T4d 0 of 850, T5a 1 of 826, T5b 0 of 863, T5c 1 of 862, T5d 2 of 811. Every other left T4/T5 cell is "Reviewed".
+- **The right:** every T4/T5 cell of every type is "Roughly traced".
+- **`status`** is Traced for every cell on both sides.
+
+**Against the expectations (written first):**
+- (I) NOT PRELIM, 40 %: YES, and by far: 0.1 % against the 10 % line.
+- (II) PROOFREAD DIFFERENTLY, 60 %: YES, but the other way round from LPLC2. The left's T4 and T5 carry the label that by name comes later ("Reviewed").
+- (III) NOT MEASURABLE, 45 %: YES.
+- (IV) THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT, 40 %: YES.
+
+**What it says.**
+- **On the left, LPLC2 alone is at the preliminary stage.** The left lobula plate's T4 and T5 cells are "Reviewed" (all but 6 of 6,785), while every left LPLC2 cell is "Prelim Roughly traced" (Part 128).
+- **On the right, LPLC2 and the T4/T5 cells share one label**, "Roughly traced".
+- With Part 128: the left cells that are short of inputs (LPLC2, 0.78) are the left cells at the preliminary stage. The left cells that are not short (T4 and T5, 0.96) are not at that stage.
+
+**Said plainly.**
+- **The order of the labels is read from their names alone** (Prelim Roughly traced, then Roughly traced, then Reviewed). Neither check shows what each stage adds to a cell.
+- **The left's "Reviewed" T4 and T5 have 0.96 of the right's "Roughly traced" inputs** (Part 128). These small cells show no more inputs at the later stage. That is reported beside this check, not read: (III) was registered for stages within one side, and found none to compare.
+- **This makes the reconstruction the likelier account of the left LPLC2's deficit; it does not prove it.** The deficit and the preliminary stage fall on the same cells, and on no others checked. That they are the same thing is not shown. The fly's own left side would still be the other account; one fly, one connectome.
+- Anything about theta\*: no loom was run.
+
+**What follows, as registered (Part 129).**
+- **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT:** Part 128's suspicion of the left LPLC2's reconstruction stands, unweakened. The next step is Keith's. The way on Part 128 named first is to read the left as provisional until its LPLC2 cells are proofread like the right's, and keep the right as the model's fly.

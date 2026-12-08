@@ -3289,8 +3289,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-left-control-status-check",
-        blocker: "OPEN -- REGISTERED 2026-12-08 as Part 129 (brain/FLY_RETINOTOPY_RF_WIP.md): a reported check, no loom; the fetch, its code and the read not yet made",
-        what: "Part 128 found the left LPLC2 cells short of inputs (0.78) and all 'Prelim Roughly traced', while the left lobula plate's T4 and T5 are not short (0.96); their statuses were not fetched. Part 129 asks whether the left's T4 and T5 are at the preliminary stage too ((I): the share s_L against 0.5 and 0.1), whether the two sides' T4 and T5 are proofread alike ((II): Part 127's 10-point rule), and whether preliminary cells have fewer inputs where a type has both stages on one side ((III): r_P against 0.85 and 1.15, groups of 20); (IV) the answer from (I) and (III).",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-08: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 129 and 130 (registered first; fetched once, committed unread at ced295e02, read once; like for like). THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT: the left's T4 and T5 are not Prelim (6 of 6,785; the rest Reviewed), the right's all Roughly traced (PROOFREAD DIFFERENTLY, the other way round from LPLC2); the cost of the stage NOT MEASURABLE (no type has 20 cells at each stage). With Part 128: the left cells short of inputs are the left cells at the preliminary stage. As registered, Part 128's suspicion of the left LPLC2's reconstruction stands; the next step is Keith's.",
         how: "tools/maleCnsT4T5Status.py --out vendor/male-cns/t4t5-status.json (read-only neuPrint fetch, once, committed unread with its PROVENANCE entry); tools/ship/takeLplc2Population.mjs --t4t5-status [--read], gated in brain/lplc2Population-selfcheck.mjs section 46; read once.",
         why: "Keith chose it from Part 128's ways on: if the preliminary stage is LPLC2's alone on the left, Part 128's suspicion of its reconstruction stands; if T4 and T5 share the stage without the deficit, the stage alone does not explain it.",
     },
