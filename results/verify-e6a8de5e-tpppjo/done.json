@@ -1,0 +1,13 @@
+{
+ "id": "verify-e6a8de5e-tpppjo",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 1725.553,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-08T13:23:27.035Z",
+ "note": "afterVerdict not run (it runs only after ALL GREEN); verify exited 1; 3 FAIL row(s), the first: [verify] FAIL version is not one origin/main already carries (main: v4941) — the branches this would che"
+}
