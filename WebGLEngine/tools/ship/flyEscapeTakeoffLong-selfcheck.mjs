@@ -13,6 +13,8 @@
 // SABOTAGE LOG (2026-12-08) -- byte-safe runner, this gate alone, rows red: T1 the draws the other chat's 4 | T2 round 3's recipe 3 | T3 the walking scene 2 | T4 L1 against the reflex 2 | T5 L2 the
 //   other way 2 | T6 alpha 0.05 1 | T7 round 23's file unchecked 1 | T8 the scene tag unchecked 1 | T9 the command rechecks another draw 1 | T10 a round draw trained before the verdict 2 | T11 an
 //   expectation moved 1. None went 0 red. Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-08, after the one read) -- same runner, rows red: V1 the L2 word the other way in the note 1 | V2 an expectation marked came 1 | V3 the shape not said as read
+//   after seeing 1 | V4 the row left open 1 | V5 L2 at alpha 0.7 3 | V6 the re-score from another fly 1 | V7 a training after the marker 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +24,7 @@ import * as C from "./flyEscapeTakeoffLong.mjs";
 import * as C20 from "./flyEscapeSmallLong.mjs";
 import * as RF from "./flyEscapeReceptiveFields.mjs";
 import * as RI from "./flyEscapeRfInputs.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -80,5 +83,27 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): the only trainings of the round's draws and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 329d4a828 before it was read, and is read here from the file; three flies flown again, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, r23, r23sha), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    ok("!! the results file is the one the run wrote: 49 records, sha256 0879cb2469ca93d7... (63.8 minutes)", lines.length === 49 && createHash("sha256").update(bytes).digest("hex") === "0879cb2469ca93d7f1ba9a6863241c464b02957de25b35ae2b94d9a6692cf6b1");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R).slice(1)) === J([
+        "trained longer (48): mean 0.9338 median 0.9276 least 0.9253 most 0.9576; above the reflex 48, above the model 0; a fly's mean caught 0.00, fled 23.3 of 418.2 passes, fed 0.8677; round 23's mean 0.9386",
+        "L1 (against the model fly's 0.9587): 0 above, 48 below, 0 equal; exact two-sided p 7.105e-15",
+        "  TRAINED LONGER IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "L2 (against round 23's 48): ranks sum to 2389.5 (the middle is 2328), ties 1; exact two-sided p 6.589e-1",
+        "  THE SMALLER STEP FOR 300 ITERATIONS CANNOT BE TOLD APART FROM ROUND 3'S RECIPE"]), J(C.readingLines(R).slice(1, 3)));
+    ok("!! *** L1: WORSE THAN THE PUBLISHED GIANT FIBER MODEL (0 above, 48 below) *** -- *** L2: CANNOT BE TOLD APART FROM ROUND 3'S RECIPE ***", R.L1.word === C.WORDS.L1[1] && R.L1.above === 0 && R.L1.below === 48 && R.L2.word === C.WORDS.L2[2]);
+    const again = (s) => { const r = rec(s), p = C.ROUND.policyOf("GF", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING: the best (1344), the least (1327) and draw 1301 give their scores again from their weights to the bit, in the take-off scene", again(1344) === rec(1344).score && again(1327) === rec(1327).score && again(1301) === rec(1301).score);
+    const note = src("brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the shape said as read after seeing, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.L1.word}\``) && res.includes(`\`${R.L2.word}\``) && /329d4a828/.test(res) && /\*\*Read after seeing the scores, and not tested\*\*/.test(res) &&
+        /L1 WORSE \(55\): \*\*came\*\*/.test(res) && /L1 CANNOT \(35\): \*\*did not come\*\*/.test(res) && /L1 BETTER \(10\): \*\*did not come\*\*/.test(res) && /L2 BETTER \(70\): \*\*did not come\*\*/.test(res) && /L2 CANNOT \(28\): \*\*came\*\*/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-takeoff-long"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and both words", /blocker: "DONE -- read 2026-12-08 \(brain\/FLY_ESCAPE_TAKEOFF_LONG_WIP\.md section 7\): L1 WORSE[^"]*L2 CANNOT BE TOLD/.test(row));
+    const post = src("tools/ship/flyEscapeTakeoffLong-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeTakeoffLong-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

@@ -50,3 +50,26 @@ scene and this trainer; nothing here is of the animal.
 48 trainings of 300 iterations plus the recheck, about 4.5 minutes each: about an hour on four cores.
 `node tools/ship/takeFlyEscapeTakeoffLong.mjs run [--jobs N]` writes `brain/flyEscapeTakeoffLongRound.jsonl`, which is
 committed byte for byte before `... read`. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-08, from `brain/flyEscapeTakeoffLongRound.jsonl` as committed unread at 329d4a828; sha256 0879cb24...)
+The checks held: round 23's file as committed and passing its checks, 48 SMALL300 trainings in the take-off scene each once
+and whole, and draw 1301 the same twice. The run took 63.8 minutes at three jobs.
+
+* **L1**: 0 above the model fly's 0.9587, 48 below, 0 equal; exact two-sided p 7.105e-15.
+  `TRAINED LONGER IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+* **L2**: the ranks sum to 2389.5 (the middle is 2328), 1 tie; exact two-sided p 0.659.
+  `THE SMALLER STEP FOR 300 ITERATIONS CANNOT BE TOLD APART FROM ROUND 3'S RECIPE`
+* **Described, not tested**: mean 0.9338, median 0.9276, least 0.9253, most 0.9576 (round 23: mean 0.9386, median
+  0.9353, least 0.9196, most 0.9590). All 48 above the reflex, none above the model; nothing caught, 23.3 of 418.2 passes
+  fled, fed 0.8677. **Read after seeing the scores, and not tested**: the two sets differ in shape, not in place. 28 of the
+  48 longer-trained flies end between 0.925 and 0.930 (round 23: 24 below 0.930), and only 7 pass 0.945 (round 23: 23).
+  Round 23's lowest flies sit lower than any of these. Each new fly beats each of round 23's in 52.7% of pairs.
+
+**Against the expectations**: L1 WORSE (55): **came**. L1 CANNOT (35): **did not come**. L1 BETTER (10): **did not
+come**. L2 BETTER (70): **did not come**. L2 CANNOT (28): **came**.
+
+**What it says**: round 20's recipe, which helped the fly's circuit with memory, does not help the real escape circuit in
+the take-off scene, and does not close the gap to the model. Every longer-trained fly ends below the model's late jump,
+not one of 48 reaching it (round 23's best had). I expected the surer trainer to find the model's shape, and it did not.
+WORSE twice, under two recipes, says the model's shape carries something this trainer does not find on this circuit's
+inputs; it does not say what. Of this circuit in this scene and this trainer; nothing here is of the animal.

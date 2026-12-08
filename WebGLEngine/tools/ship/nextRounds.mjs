@@ -3624,7 +3624,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-takeoff-long",
-        blocker: "OPEN -- TAKEN 2026-12-08 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 24 of that series (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md), draws 1301 to 1348",
+        blocker: "DONE -- read 2026-12-08 (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): L1 WORSE than the published Giant Fiber model (0 of 48 above its 0.9587); L2 CANNOT BE TOLD from round 23's flies (rank-sum p 0.659; mean 0.9338 against 0.9386). Round 20's SMALL300 does not close the gap to the model in the take-off scene",
         what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
         how: "Register first: round 23's circuit, scene and floors with round 20's SMALL300; the sign test against the model's committed floor and the rank-sum against round 23's flies.",
         why: "Whether training that works for the fly's circuit with memory also finds the model's late jump.",
