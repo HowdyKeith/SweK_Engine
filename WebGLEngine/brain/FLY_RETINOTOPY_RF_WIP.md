@@ -5428,3 +5428,73 @@ Keith, 2026-12-07: "go ahead with round 5" (`docs/HANDOFF-2026-12-01.md` round 5
 - Anything about the LPi or LC4 inputs beyond the counts reported.
 
 **The code, after this commit.** `tools/maleCnsLplc2Reconstruction.py --out vendor/male-cns/lplc2-reconstruction.json` (the fetch, once) and `tools/ship/takeLplc2Population.mjs --reconstruction [--read]` (the read, once), gated in `brain/lplc2Population-selfcheck.mjs` section 45 on fixtures. The fetched file is committed unread with its PROVENANCE entry, then read once.
+
+## Part 128. IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION? RESULT OF PART 127 (2026-12-08; `vendor/male-cns/lplc2-reconstruction.json`, fetched once, committed unread at `5261ec856`, then read ONCE): **LPLC2'S OWN DEFICIT. THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS (0.78); THE CONTROL IS ALIKE (0.96); PROOFREAD DIFFERENTLY (every right cell "Roughly traced", every left cell "Prelim Roughly traced"); THE RADII DO NOT TRACK THE INPUTS ON EITHER SIDE**
+
+**Before the read:**
+- The code was committed before the fetch (`cfd9979c9`), with gate section 45 on fixtures. It was sabotaged first: E1 to E66, 66 mutants, all 66 red by name, each on a gate that printed its pass/fail line. On the first pass 5 of them (E8, E32, E33, E42, E43) printed FAIL rows, but the gate then threw before its pass/fail line: two fixture reads stood outside a row. Those reads were moved inside a row, and the five were run again: all red.
+- Before the fetch, the read's printing was run end to end once, in a scratch copy of the tree, on a synthetic file with the real cell ids and made-up values. No fetched value was in it.
+- **Seen before the commit, said plainly:** only what the fetch printed (the right's 91 cells and the left's 94, 13,580 control cells, 4 ROI totals) and the file's sha256. The gate was not run on the file before the commit.
+
+**THE LIKE-FOR-LIKE CHECK:** each side's cells are the same set in the fetched file, Part 118's geometry and the committed sub-field file.
+
+**THE READINGS, as printed:**
+
+| reading | value | words |
+|---|---|---|
+| (I) LPLC2's lobula-plate inputs | r_I = 738 / 944 = **0.78** | **THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS** |
+| (II) the T4/T5 control, pooled | r_C = 48 / 50 = **0.96** | **THE CONTROL IS ALIKE** |
+| (III) proofreading | Prelim Roughly traced 0 % right, 100 % left; Roughly traced 100 % right, 0 % left | **PROOFREAD DIFFERENTLY** (Prelim Roughly traced, 100 points) |
+| (IV) the radius against the LOP input | right rho -0.10; left rho -0.16 | **THEY DO NOT** on both sides |
+| (V) the answer | (I) FEWER, (II) not FEWER | **LPLC2'S OWN DEFICIT** |
+
+**Per side (medians, with the 10th and 90th percentiles):**
+
+| measure | right (91) | left (94) | left/right |
+|---|---|---|---|
+| the LOP input (own side's `LOP` post) | 944 (669 to 1,321) | 738 (538 to 972) | **0.78** |
+| the LO input (own side's `LO` post) | 828 (594 to 1,180) | 623 (479 to 810) | **0.75** |
+| `post` | 2,158 (1,536 to 2,836) | 1,730 (1,332 to 2,120) | 0.80 |
+| `upstream` | 2,158 (1,536 to 2,836) | 1,730 (1,332 to 2,120) | 0.80 |
+| `pre` | 312 (238 to 409) | 323 (247 to 390) | 1.04 |
+| `size` | 499,192,857 (353,393,349 to 701,102,559) | 484,788,653 (379,072,150 to 648,746,092) | 0.97 |
+
+**Reported (no reading):**
+- **The placed share is 1.00 on both sides** (median): the committed sub-field files place every lobula-plate post synapse the server counts for each cell. The placed-site means seen before Part 127 (742 against 992, 0.75) are therefore the cells' own input counts. They are not a loss in placement.
+- **The ROI totals, left/right:** LOP post 0.98, LOP pre 0.98, LO post 1.04, LO pre 1.03.
+- **The control by type** (median LOP post, a cell's side where it has more; right/left, cells):
+
+  | | T4a | T4b | T4c | T4d | T5a | T5b | T5c | T5d |
+  |---|---|---|---|---|---|---|---|---|
+  | right | 50 (849) | 50 (846) | 49 (883) | 50 (859) | 52 (838) | 53 (852) | 49 (858) | 45 (808) |
+  | left | 46 (834) | 49 (844) | 47 (895) | 47 (850) | 48 (826) | 51 (863) | 47 (862) | 44 (811) |
+  | left/right | 0.92 | 0.98 | 0.96 | 0.94 | 0.92 | 0.96 | 0.96 | 0.98 |
+
+  Pooled: right 50 (34 to 65; 6,793 cells), left 48 (33 to 62; 6,785 cells). 2 cells were left out on a tie (T4a 1, T5d 1).
+- **Rho of the LOP input against the mean reach:** right 0.27, left 0.41. **Against the mean absolute radius deviation** from the side's per-layer medians: right -0.05, left -0.07.
+- **The statuses in full:** right `status` Traced 91 and `statusLabel` Roughly traced 91; left `status` Traced 94 and `statusLabel` Prelim Roughly traced 94.
+
+**Against the expectations (written first):**
+- (I) FEWER, about 80 %: YES. The ratio is 0.78, near the placed-site means' 0.75.
+- (II) ALIKE, 50 %: YES. The 0.85 of the LPi files did not carry over to the whole side.
+- (III) PROOFREAD DIFFERENTLY, 45 %: YES, and as far apart as it can be: no label is shared.
+- (IV) THEY DO NOT, 35 % on the left: YES, on both sides.
+- (V) LPLC2'S OWN DEFICIT, 35 % (the most expected of the five): YES.
+
+**What it says.**
+- **The left LPLC2 cells have about four fifths of the right's inputs, in the lobula plate (0.78) and in the lobula (0.75) alike.** Their outputs (`pre`, 1.04) and their size (0.97) are alike.
+- **The left lobula plate as a whole is not short.** Its synapse totals are 0.98 of the right's. Its T4 and T5 cells, type by type, have 0.92 to 0.98 of the right's lobula-plate inputs.
+- **The two sides' LPLC2 cells stand at different proofreading stages.** Every right cell is "Roughly traced"; every left cell is "Prelim Roughly traced". Both sides' `status` is Traced.
+- **Within each side, a cell's radius does not follow its input count** (rho -0.10 and -0.16). Its deviation from its side's medians does not follow it either (-0.05 and -0.07).
+
+**Said plainly.**
+- **The control's statuses were not fetched** (Part 127 fixed the fetch so). Whether the left's T4 and T5 cells are also "Prelim Roughly traced" is not known. If they are, the left's LPLC2 inputs and its control would share a stage but not a deficit.
+- **The label's name is the only evidence of what "Prelim" means here.** Read from the name alone, "Prelim Roughly traced" comes before "Roughly traced". This check does not show what that stage leaves out.
+  - Inputs fewer with outputs and size alike would fit an arbor whose fine input branches are less finished. That is an interpretation, not a reading. Part 127 said this check would not say which synapses are missing, or where in the arbor.
+- **(IV) does not say the left's smaller radii are the fly's.** Within a side, a cell with fewer inputs does not have a smaller radius. But a side short of synapses all over could shrink every cell's radius together, and no within-side rho would show it. Part 119's left radii are 0.92, 0.89 and 0.81 of the right's in layers 2 to 4. This check leaves open whether those come from the same missing synapses.
+- The left's rho against the mean reach (0.41) crosses Part 127's 0.4 line, but that measure was registered as reported only. It is not read.
+- One fly, one connectome.
+
+**What follows, as registered (Part 127).**
+- **LPLC2'S OWN DEFICIT, with (III) PROOFREAD DIFFERENTLY:** only LPLC2's left cells have fewer lobula-plate inputs, and **the left LPLC2's reconstruction is the suspect.** The next step is Keith's decision; no round follows by itself.
+- The handoff's open decision, "does the left side's miss matter?", is Keith's. It now has this behind it. The left's cells are at an earlier proofreading stage than the right's, with fewer inputs and the same outputs, while the rest of the left lobula plate is not short.
