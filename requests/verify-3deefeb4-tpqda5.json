@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-3deefeb4-tpqda5",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-08T14:22:53Z",
+ "commit": "3deefeb4c1db6e7cf15298e4f2e55760617744cf",
+ "by": "vm",
+ "shipVersion": "v4942",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4942 at 3deefeb4c: local SHIP and afterVerdict 74/74; watcher now fetches heads after its own pushes"
+}
