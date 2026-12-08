@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 517,
+  "page": 518,
   "demo": 49,
   "builtin": 38
  },
@@ -2656,6 +2656,14 @@
    "display": "Path Tracer",
    "href": "/path-tracer.html",
    "section": "Renders",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "pdf-extract.html",
+   "display": "Pdf Extract",
+   "href": "/pdf-extract.html",
+   "section": null,
    "collision": false
   },
   {

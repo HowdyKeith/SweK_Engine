@@ -8,6 +8,8 @@
 #   render <pdf> <page> <out.png> [dpi]  -> {ok, path, w, h, page}
 #   render-pages <pdf> <outdir> [dpi] [fmt] [quality]  -> {ok, count, dir, files, fmt, dpi, quality}
 #   extract-images <pdf> <outdir>    -> {ok, count, dir, files:[...]}  (original embedded images)
+#   extract-batch <pdf> <outdir> [maxBytes] [minFreeBytes] -> {ok, count, files, shrunk, diskLow?}
+#                                       (the PDF Extract page: shrinks big images, stops on low disk)
 #
 # Install (on the engine PC):  pip install PyMuPDF
 import sys, os, json, re
@@ -93,6 +95,154 @@ def cmd_extract_images(pdf, outdir):
     out({"ok": True, "count": n, "dir": outdir, "files": files, "mode": "embedded"})
 
 
+class DiskLow(Exception):
+    pass
+
+
+def _free_bytes(d):
+    try:
+        import shutil
+        return shutil.disk_usage(d).free
+    except Exception:
+        return -1
+
+
+def _flatten_rgb(img):
+    # JPEG has no alpha: put see-through areas on white; CMYK/P/L become RGB.
+    from PIL import Image
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        img = img.convert("RGBA")
+        bg = Image.new("RGB", img.size, (255, 255, 255))
+        bg.paste(img, mask=img.split()[-1])
+        return bg
+    return img.convert("RGB") if img.mode != "RGB" else img
+
+
+def _jpeg_under(data, max_bytes):
+    # Re-encode an image as a JPEG of at most max_bytes: first lower the quality, then the
+    # width and height. Returns the JPEG bytes, or None if no decoder could read the image
+    # (the caller then keeps the original). Pillow first; PyMuPDF's own pixmap as the fallback
+    # (it reads JPX and the odd colourspaces Pillow may not).
+    import io
+    try:
+        from PIL import Image
+        img = _flatten_rgb(Image.open(io.BytesIO(data)))
+        img.load()
+
+        def enc(im, q):
+            b = io.BytesIO()
+            im.save(b, "JPEG", quality=q, optimize=True)
+            return b.getvalue()
+    except Exception:
+        try:
+            pix = fitz.Pixmap(data)
+            if pix.alpha or pix.n - pix.alpha != 3:
+                pix = fitz.Pixmap(fitz.csRGB, pix, 0)
+            img = pix
+
+            def enc(im, q):
+                return im.tobytes("jpg", jpg_quality=q)
+        except Exception:
+            return None
+    best = None
+    for _ in range(12):
+        for q in (90, 82, 74, 66, 58):
+            b = enc(img, q)
+            if best is None or len(b) < len(best):
+                best = b
+            if len(b) <= max_bytes:
+                return b
+        # still too big at the lowest quality tried: shrink width and height and go again
+        f = max(0.5, min(0.92, (max_bytes / float(len(best))) ** 0.5))
+        w, h = img.width, img.height
+        nw, nh = max(1, int(w * f)), max(1, int(h * f))
+        if (nw, nh) == (w, h) or nw < 64 or nh < 64:
+            break
+        if isinstance(img, fitz.Pixmap):
+            img = fitz.Pixmap(img, nw, nh, None)
+        else:
+            from PIL import Image
+            img = img.resize((nw, nh), Image.LANCZOS)
+    return best
+
+
+def cmd_extract_batch(pdf, outdir, max_bytes=1048576, min_free=0):
+    # The PDF Extract page's worker. Like extract-images (ORIGINAL embedded images, named by
+    # the page they first appear on) with three differences:
+    #   * names use the PDF's own file name unchanged: "Issue 4_p003.jpg", "Issue 4_p003_2.png"
+    #   * an image over max_bytes is re-saved as a JPEG of about max_bytes (0 = never)
+    #   * before every write the free space under outdir is checked against min_free + the
+    #     image's size; too little, or a write that fails for space, stops this PDF with
+    #     {ok:false, diskLow:true} so the caller does not move it and stops the run.
+    max_bytes = int(max_bytes or 0)
+    min_free = int(min_free or 0)
+    d = fitz.open(pdf)
+    os.makedirs(outdir, exist_ok=True)
+    stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", os.path.splitext(os.path.basename(pdf))[0]).strip(" .") or "pdf"
+    seen = set()
+    files, shrunk, failed = [], [], 0
+    written = 0
+    try:
+        for pno in range(d.page_count):
+            try:
+                imgs = d.get_page_images(pno)
+            except Exception:
+                imgs = []
+            k = 0
+            for img in imgs:
+                xref = img[0]
+                if xref in seen:
+                    continue
+                seen.add(xref)
+                try:
+                    ext = d.extract_image(xref)
+                except Exception:
+                    failed += 1
+                    continue
+                data = ext["image"]
+                e = (ext.get("ext") or "png").lower()
+                k += 1
+                suffix = "" if (len(imgs) <= 1) else ("_%d" % k)
+                was = len(data)
+                sh = None
+                if max_bytes and was > max_bytes:
+                    j = _jpeg_under(data, max_bytes)
+                    if j is not None and len(j) < was:
+                        data, e = j, "jpg"
+                        sh = (was, len(j))
+                if e == "jpeg":
+                    e = "jpg"
+                name = "%s_p%03d%s.%s" % (stem, pno + 1, suffix, e)
+                free = _free_bytes(outdir)
+                if min_free and free >= 0 and free < min_free + len(data):
+                    raise DiskLow("only %d MB free under %s" % (free // 1048576, outdir))
+                try:
+                    with open(os.path.join(outdir, name), "wb") as f:
+                        f.write(data)
+                except OSError as oe:
+                    if getattr(oe, "errno", None) in (28, 122):   # ENOSPC, EDQUOT
+                        try:
+                            os.remove(os.path.join(outdir, name))
+                        except Exception:
+                            pass
+                        raise DiskLow("disk full writing " + name)
+                    raise
+                if sh:
+                    shrunk.append([name, sh[0], sh[1]])
+                files.append(name)
+                written += len(data)
+    except DiskLow as dl:
+        out({"ok": False, "diskLow": True, "error": str(dl), "count": len(files), "dir": outdir,
+             "files": files, "shrunk": shrunk, "bytes": written, "pages": d.page_count})
+    if not files:
+        try:
+            os.rmdir(outdir)   # no stored images: leave no empty folder behind
+        except OSError:
+            pass
+    out({"ok": True, "count": len(files), "dir": outdir, "files": files, "shrunk": shrunk,
+         "failed": failed, "bytes": written, "pages": d.page_count})
+
+
 def cmd_render_pages(pdf, outdir, dpi=200, fmt="png", quality=100):
     # Render EACH PAGE to its own image named <pdfstem>_pNNN.<fmt>. One file per page,
     # deterministic naming. PNG is lossless (= 100%). JPEG/WebP use the quality value.
@@ -159,7 +309,7 @@ def cmd_render_pages(pdf, outdir, dpi=200, fmt="png", quality=100):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if not a:
-        out({"ok": False, "error": "usage: info|render|render-pages|extract-images <pdf> ..."})
+        out({"ok": False, "error": "usage: info|render|render-pages|extract-images|extract-batch <pdf> ..."})
     c = a[0]
     try:
         if c == "info":
@@ -170,6 +320,8 @@ if __name__ == "__main__":
             cmd_render_pages(a[1], a[2], a[3] if len(a) > 3 else 200, a[4] if len(a) > 4 else "png", a[5] if len(a) > 5 else 100)
         elif c == "extract-images":
             cmd_extract_images(a[1], a[2])
+        elif c == "extract-batch":
+            cmd_extract_batch(a[1], a[2], a[3] if len(a) > 3 else 1048576, a[4] if len(a) > 4 else 0)
         elif c == "text":
             cmd_text(a[1], a[2] if len(a) > 2 else 0)
         else:

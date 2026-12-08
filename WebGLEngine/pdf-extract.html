@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080c">
+<title>PDF Extract</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #06080c; color: #cde; font: 15px system-ui, sans-serif; }
+  header { display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid #1d2736; }
+  header b { color: #9fd; letter-spacing: .5px; font-size: 17px; }
+  header span { color: #8b97a8; font-size: 13px; }
+  main { max-width: 980px; margin: 0 auto; padding: 14px 16px 40px; display: grid; gap: 14px; }
+  section { background: #0b0f16; border: 1px solid #1d2736; border-radius: 10px; padding: 12px 14px; }
+  h2 { margin: 0 0 10px; font-size: 14px; color: #9fd; text-transform: uppercase; letter-spacing: .6px; }
+  label.row { display: grid; grid-template-columns: 170px 1fr auto; gap: 8px; align-items: center; margin: 6px 0; }
+  @media (max-width: 640px) { label.row { grid-template-columns: 1fr auto; } label.row > span { grid-column: 1 / -1; } }
+  input[type=text], input[type=number], textarea { width: 100%; padding: 8px 10px; background: #0c0f14; color: #e8eef8; border: 1px solid #2a3340; border-radius: 8px; font: 13px ui-monospace, monospace; }
+  textarea { min-height: 84px; resize: vertical; }
+  button { padding: 8px 14px; background: #1c2a3a; color: #cfe; border: 1px solid #34506a; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  button:hover { background: #24384c; }
+  button.go { background: #2a4d3a; border-color: #4a7d5a; }
+  button.stop { background: #4d2a2a; border-color: #7d4a4a; }
+  button:disabled { opacity: .45; cursor: default; }
+  .hint { font-size: 12px; color: #8b97a8; margin: 4px 0; }
+  .inline { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .inline input[type=number] { width: 110px; }
+  .bar { height: 10px; background: #141b26; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .bar > div { height: 100%; width: 0; background: #4fd1c5; transition: width .3s; }
+  #summary { font-size: 14px; }
+  #stopped { margin: 8px 0; padding: 8px 10px; border-radius: 8px; display: none; }
+  #stopped.disk, #stopped.missing, #stopped.error { display: block; background: #3a1c1c; border: 1px solid #7d4a4a; color: #fcc; }
+  #stopped.stopped, #stopped.done { display: block; background: #16281e; border: 1px solid #3c6a4c; color: #cfe; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #172030; vertical-align: top; word-break: break-all; }
+  th { color: #8b97a8; font-weight: 600; }
+  td.ok { color: #9fd; } td.warn { color: #fd9; } td.bad { color: #f99; }
+  /* browse dialog */
+  #dlg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 5; }
+  #dlg.open { display: flex; }
+  #dlg .box { background: #0b0f16; border: 1px solid #2a3340; border-radius: 10px; width: min(720px, 100%); max-height: 86vh; display: flex; flex-direction: column; }
+  #dlg .top { padding: 10px 12px; border-bottom: 1px solid #1d2736; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #dlg .list { overflow-y: auto; padding: 6px 12px; flex: 1; }
+  #dlg .item { display: flex; gap: 8px; align-items: center; padding: 5px 4px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  #dlg .item:hover { background: #141b26; }
+  #dlg .bot { padding: 10px 12px; border-top: 1px solid #1d2736; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  #dlgPath { flex: 1; min-width: 200px; }
+</style>
+</head>
+<body>
+<header><b>PDF Extract</b><span>pulls the images stored inside PDFs, then moves each PDF to "PDF Extracted"</span></header>
+<main>
+  <section>
+    <h2>1. What to extract</h2>
+    <div class="hint">One path per line: a PDF, or a folder. Paths are on the engine PC. Use Browse to pick, or paste paths copied from Explorer.</div>
+    <textarea id="inputs" spellcheck="false" placeholder="D:\Scans\Issue 4.pdf&#10;D:\Scans\Magazines"></textarea>
+    <div class="inline">
+      <button id="bAddFiles">Browse for PDFs or a folder</button>
+      <label><input type="checkbox" id="recursive"> Include subfolders</label>
+      <button id="bClear">Clear</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Where it goes</h2>
+    <label class="row"><span>Destination folder</span><input type="text" id="dest" spellcheck="false"><button data-browse="dest">Browse</button></label>
+    <div class="hint">Each PDF gets its own folder named after the PDF. Folders picked above keep their subfolders: Magazines\2019\Issue 4.pdf goes to Destination\2019\Issue 4\.</div>
+    <label class="row"><span>"PDF Extracted" folder</span><input type="text" id="movedDir" spellcheck="false"><button data-browse="movedDir">Browse</button></label>
+    <div class="hint">After its images are out, each PDF is moved here, with the same subfolders. A PDF that fails is left where it is.</div>
+  </section>
+
+  <section>
+    <h2>3. Options</h2>
+    <div class="inline">
+      <label><input type="checkbox" id="shrink"> Shrink images over</label>
+      <input type="number" id="maxKB" min="50" step="64" placeholder="1024"> KB
+      <span class="hint">re-saved as a JPG of about that size: quality first, then width and height</span>
+    </div>
+    <div class="inline">
+      <label>Stop when free space drops below</label>
+      <input type="number" id="minFreeMB" min="0" step="100" placeholder="500"> MB
+      <span class="hint">checked before each PDF and before each image is written</span>
+    </div>
+    <div class="inline"><button id="bSave">Save as defaults</button><span id="saveMsg" class="hint"></span></div>
+  </section>
+
+  <section>
+    <h2>4. Run</h2>
+    <div class="inline">
+      <button id="bPreview">Preview</button>
+      <button id="bStart" class="go">Extract</button>
+      <button id="bStop" class="stop" disabled>Stop after this PDF</button>
+      <button id="bInstall" style="display:none">Install PyMuPDF</button>
+    </div>
+    <div class="bar"><div id="prog"></div></div>
+    <div id="summary" class="hint">Pick PDFs or folders, then Preview or Extract.</div>
+    <div id="stopped"></div>
+    <table id="tbl"><thead></thead><tbody></tbody></table>
+  </section>
+</main>
+
+<div id="dlg"><div class="box">
+  <div class="top"><button id="dlgUp">Up</button><input type="text" id="dlgPath" spellcheck="false"><button id="dlgGo">Go</button><span id="dlgRoots"></span></div>
+  <div class="list" id="dlgList"></div>
+  <div class="bot"><span class="hint" id="dlgHint" style="flex:1"></span><button id="dlgCancel">Cancel</button><button id="dlgAddPdfs">Add ticked PDFs</button><button id="dlgPick" class="go">Use this folder</button></div>
+</div></div>
+
+<script type="module">
+// Settings load from the engine and save back to it, so they go through ui/roundTrip.js: a field that never
+// loaded is shown as "not loaded" and LEFT OUT of the save, and the engine keeps what it had. A failed load
+// can then never write blank folders or a zero over the saved ones.
+import { applyLoaded, collectIfKnown, isKnown } from "/ui/roundTrip.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
+async function api(p, body) {
+  const r = await fetch("/pdf-extract/" + p, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}
+function inputs() { return $("inputs").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+// The picked-paths list and the browse box are WORKING STATE, not saved settings: neither is loaded from the
+// engine's config nor saved back to it, so they do not go through ui/roundTrip.js. One setter for both.
+function showText(id, v) { $(id).value = v; }
+function addInput(p) { const cur = inputs(); if (!cur.includes(p)) { cur.push(p); showText("inputs", cur.join("\n")); } }
+const FIELDS = ["dest", "movedDir", "recursive", "minFreeMB"];
+// Only what the page KNOWS goes in; anything left out keeps the engine's saved value.
+function opts() {
+  const o = { inputs: inputs() };
+  for (const k of FIELDS) collectIfKnown(o, k, $(k));
+  if (typeof o.dest === "string") o.dest = o.dest.trim();
+  if (typeof o.movedDir === "string") o.movedDir = o.movedDir.trim();
+  if (isKnown($("shrink"))) {
+    if (!$("shrink").checked) o.maxKB = 0;                 // 0 = never shrink
+    else if (isKnown($("maxKB"))) collectIfKnown(o, "maxKB", $("maxKB"));
+  }
+  return o;
+}
+
+async function loadConfig() {
+  let c = null;
+  try { c = await api("config"); } catch {}
+  if (!c || !c.ok) {
+    for (const k of [...FIELDS, "shrink", "maxKB"]) applyLoaded($(k), undefined);
+    $("summary").textContent = (c && c.error) || "could not read the saved settings -- fields marked not loaded keep their saved values";
+    return;
+  }
+  for (const k of FIELDS) applyLoaded($(k), c[k]);
+  applyLoaded($("shrink"), c.maxKB === undefined ? undefined : c.maxKB > 0);
+  applyLoaded($("maxKB"), c.maxKB > 0 ? c.maxKB : undefined);
+}
+$("bSave").onclick = async () => { const o = opts(); delete o.inputs; const c = await api("config", o); $("saveMsg").textContent = c.ok ? "saved" : (c.error || "not saved"); setTimeout(() => $("saveMsg").textContent = "", 2500); };
+$("bClear").onclick = () => showText("inputs", "");
+
+// ---- browse dialog ----
+let dlgMode = "", dlgDir = "";
+async function dlgLoad(dir) {
+  const r = await api("browse?dir=" + encodeURIComponent(dir || ""));
+  $("dlgRoots").innerHTML = (r.roots || []).length > 1 ? r.roots.map(x => `<button data-root="${esc(x)}">${esc(x)}</button>`).join(" ") : "";
+  if (!r.ok) { $("dlgList").innerHTML = `<div class="hint">${esc(r.error)}</div>`; return; }
+  dlgDir = r.dir; showText("dlgPath", r.dir); $("dlgUp").disabled = !r.parent; $("dlgUp").dataset.to = r.parent || "";
+  const sep = r.sep || "/";
+  const join = (n) => r.dir.endsWith(sep) ? r.dir + n : r.dir + sep + n;
+  let h = r.dirs.map(d => `<div class="item" data-dir="${esc(join(d))}">&#128193; ${esc(d)}</div>`).join("");
+  if (dlgMode === "inputs") h += r.pdfs.map(f => `<label class="item"><input type="checkbox" data-pdf="${esc(join(f))}"> &#128196; ${esc(f)}</label>`).join("");
+  else if (r.pdfs.length) h += `<div class="hint">${r.pdfs.length} PDF(s) here</div>`;
+  $("dlgList").innerHTML = h || `<div class="hint">(empty)</div>`;
+  $("dlgHint").textContent = dlgMode === "inputs" ? r.pdfs.length + " PDF(s) in this folder" : "";
+}
+function openDlg(mode, start) {
+  dlgMode = mode; $("dlgAddPdfs").style.display = mode === "inputs" ? "" : "none";
+  $("dlgPick").textContent = mode === "inputs" ? "Add this whole folder" : "Use this folder";
+  $("dlg").classList.add("open"); dlgLoad(start);
+}
+$("dlgList").onclick = (e) => { const d = e.target.closest("[data-dir]"); if (d) dlgLoad(d.dataset.dir); };
+$("dlgRoots").onclick = (e) => { const b = e.target.closest("[data-root]"); if (b) dlgLoad(b.dataset.root); };
+$("dlgUp").onclick = () => { if ($("dlgUp").dataset.to) dlgLoad($("dlgUp").dataset.to); };
+$("dlgGo").onclick = () => dlgLoad($("dlgPath").value);
+$("dlgPath").onkeydown = (e) => { if (e.key === "Enter") dlgLoad($("dlgPath").value); };
+$("dlgCancel").onclick = () => $("dlg").classList.remove("open");
+$("dlgPick").onclick = () => { if (dlgMode === "inputs") addInput(dlgDir); else $(dlgMode).value = dlgDir; $("dlg").classList.remove("open"); };
+$("dlgAddPdfs").onclick = () => { document.querySelectorAll("#dlgList [data-pdf]:checked").forEach(c => addInput(c.dataset.pdf)); $("dlg").classList.remove("open"); };
+$("bAddFiles").onclick = () => { const last = inputs().slice(-1)[0] || ""; openDlg("inputs", last.replace(/[\\/][^\\/]*\.pdf$/i, "")); };
+document.querySelectorAll("[data-browse]").forEach(b => b.onclick = () => openDlg(b.dataset.browse, $(b.dataset.browse).value));
+
+// ---- preview / run ----
+function head(cols) { $("tbl").tHead.innerHTML = "<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>"; }
+$("bPreview").onclick = async () => {
+  const r = await api("preview", opts());
+  if (!r.ok) { $("summary").textContent = r.error; return; }
+  $("stopped").className = ""; $("prog").style.width = "0";
+  $("summary").textContent = `${r.count} PDF(s), ${mb(r.bytes)} in all.` + (r.skipped.length ? ` ${r.skipped.length} skipped.` : "");
+  head(["PDF", "Images go to"]);
+  $("tbl").tBodies[0].innerHTML = r.items.map(i => `<tr><td>${esc(i.src)}</td><td>${esc(i.out)}</td></tr>`).join("")
+    + (r.more ? `<tr><td colspan="2" class="hint">... and ${r.more} more</td></tr>` : "")
+    + r.skipped.map(s => `<tr><td class="warn">${esc(s.src)}</td><td class="warn">skipped: ${esc(s.why)}</td></tr>`).join("");
+};
+let poll = 0;
+$("bStart").onclick = async () => {
+  const o = opts();
+  if (!o.inputs.length) { $("summary").textContent = "Add a PDF or a folder first."; return; }
+  const r = await api("start", o);
+  if (!r.ok) { $("summary").textContent = r.error; return; }
+  head(["PDF", "Images", "Shrunk", "Result"]); $("tbl").tBodies[0].innerHTML = "";
+  tick();
+};
+$("bStop").onclick = () => api("stop", {});
+$("bInstall").onclick = async () => { $("bInstall").disabled = true; $("summary").textContent = "Installing PyMuPDF..."; const r = await api("install-pymupdf", {}); $("bInstall").disabled = false; $("summary").textContent = r.ok ? "PyMuPDF installed. Press Extract again." : "Install failed: " + (r.error || r.log || ""); };
+
+function render(s) {
+  const running = !!s.running;
+  $("bStart").disabled = running; $("bPreview").disabled = running; $("bStop").disabled = !running || s.stopRequested;
+  if (s.idle) return;
+  $("prog").style.width = (s.total ? Math.round(100 * s.done / s.total) : 0) + "%";
+  $("summary").innerHTML = `${s.done} of ${s.total} PDF(s) &middot; ${s.images} image(s), ${mb(s.bytes)} &middot; ${s.shrunk} shrunk &middot; ${s.moved} moved`
+    + (s.noImages ? ` &middot; <span class="warn">${s.noImages} had no images</span>` : "") + (s.failed ? ` &middot; <span class="bad">${s.failed} failed</span>` : "")
+    + (running && s.current ? `<br>Now: ${esc(s.current)}` : "");
+  const st = $("stopped");
+  if (running) { st.className = ""; st.textContent = s.stopRequested ? "Stopping after this PDF..." : ""; if (s.stopRequested) st.className = "stopped"; }
+  else if (s.stopped) {
+    st.className = s.stopped.reason;
+    st.textContent = s.stopped.reason === "disk" ? "STOPPED: out of disk space. " + (s.stopped.detail || "") + " It stopped on " + s.stopped.at + ", which was not moved."
+      : s.stopped.reason === "missing" ? "STOPPED: " + (s.stopped.detail || "")
+      : s.stopped.reason === "stopped" ? "Stopped. Not started yet: " + s.stopped.at + " and the rest."
+      : "STOPPED: " + (s.stopped.detail || "");
+  } else { st.className = "done"; st.textContent = "Done. Images in " + s.dest + (s.movedDir ? "; PDFs moved to " + s.movedDir : "") + "."; }
+  $("bInstall").style.display = s.stopped && s.stopped.reason === "missing" ? "" : "none";
+  $("tbl").tBodies[0].innerHTML = (s.results || []).slice().reverse().map(x => {
+    const res = !x.ok ? `<td class="bad">${esc(x.error)}</td>`
+      : x.error ? `<td class="warn">${esc(x.error)}</td>`
+      : x.noImages ? `<td class="warn">no stored images${x.moved ? "; moved" : ""}</td>`
+      : `<td class="ok">${x.moved ? "moved to " + esc(x.moved) : "done"}</td>`;
+    return `<tr><td>${esc(x.src)}</td><td>${x.count}</td><td>${x.shrunk.length}</td>${res}</tr>`;
+  }).join("") + (s.skipped || []).map(k => `<tr><td class="warn">${esc(k.src)}</td><td></td><td></td><td class="warn">skipped: ${esc(k.why)}</td></tr>`).join("");
+}
+async function tick() {
+  clearTimeout(poll);
+  let s; try { s = await api("status"); } catch { s = null; }
+  if (s && s.ok) render(s);
+  if (s && s.running) poll = setTimeout(tick, 800);
+}
+loadConfig().then(tick);
+</script>
+</body>
+</html>

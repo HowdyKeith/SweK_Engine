@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 517,
+ "count": 518,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2304,6 +2304,13 @@
    "t": "Path Tracer",
    "d": "",
    "g": "renders",
+   "p": 0
+  },
+  {
+   "f": "pdf-extract.html",
+   "t": "PDF Extract",
+   "d": "",
+   "g": "",
    "p": 0
   },
   {
