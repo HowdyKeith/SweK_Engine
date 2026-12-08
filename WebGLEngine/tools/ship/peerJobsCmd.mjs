@@ -183,6 +183,10 @@ async function runJob(job, c, opts = {}) {
     const doing = () => { let tail = ""; try { const st = fs.statSync(logf); const fd = fs.openSync(logf, "r"), n = Math.min(st.size, 8192), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, st.size - n); fs.closeSync(fd); tail = b.toString("utf8"); } catch (e) {} const pr = P.progressOf(tail); return { job: job.id, rounds: job.rounds, ...(pr ? { round: pr.round, phase: pr.phase } : {}) }; };
     const tick = () => { try { const r = Q.beat(io, q, job.id, c, Date.now()); if (!r.ok) say(`[peerjobs] heartbeat not pushed: ${r.why}`); const sv = gate ? { ok: true } : saveStateOf(job, rr); if (sv.ok === false) say(`[peerjobs] state not shared: ${sv.why}`); Q.presence(io, q, c, doing(), Date.now(), 60); } catch (e) { say("[peerjobs] heartbeat failed: " + e.message); } };
     try { Q.presence(io, q, c, doing(), Date.now(), 60); } catch (e) {}
+    // 2026-12-08 (verify-e6a8de5e-tpppjo on Greener: verify's first row RED, "1 branch head(s) moved on the remote since this clone fetched (peer-jobs)"): the claim and the presence this peer pushes to
+    // peer-jobs come AFTER its checkout is made, so verify's version check read a stale view of the peer's own making. A verify's checkout fetches every branch head again after those pushes, right before
+    // it runs (every head, as versionPreflight's FETCH_ALL: a refspec, so a narrowed clone gets them too; no --depth, which would cut a shallow worktree's history further).
+    if (job.kind === "verify") { const fr = io.git(["fetch", "--quiet", "origin", "+refs/heads/*:refs/remotes/origin/*"], { cwd: work }), l = fr.status === 0 ? "[peerjobs] every branch head fetched again, after this peer's own pushes to peer-jobs" : "[peerjobs] could NOT fetch the branch heads again (verify's version check may see a stale view): " + P.gitWords(fr.stderr || fr.stdout, 150); say(l); fs.writeSync(out, l + "\n"); }
     const timer = setInterval(tick, P.BEAT_S * 1000);
     // a gate leads its own process group (Windows: taskkill /T), so the time limit, or a stop of this watcher, kills it with every process it started
     let ch = null, killer = null, timedOut = false;
