@@ -9,10 +9,11 @@
 //   4  THE CONTROLS    the registered flights reproduced, what is named when one is not, the real flights
 //   5  THE TEXT AND THE COMMAND   exact text, arguments, the write and its refusal, a fake flight run, a child process
 //
-// SABOTAGE LOG (serial, in place, a mutant at a time, 85 listed mutants of subAvoidEdgeStudy.mjs: the file and the sets, each threshold both ways, the arms, the summary's columns and counts, the pairs and their order, the chord halves, each test's comparison and boundary, the verdict counts, the prediction flags and P9's two parts, the null change, the controls, the arguments, refusals, text and write): 74 red on the first pass, 1 did not apply, 10 survived.
-//   Closed by rows added, all re-run RED: ship against berg counts, P6 against three tests holding, the reshuffle kind when only one of C1 and C2 holds, the paired lines' order, the text of C1, the `--seeds` message, the prediction line's held and missed, the DEV sanity's second condition (the plan keeps 40 m but the rule never fires), and the controls flag in the verdict: 10 of 10.
-//   LEFT, said plainly, both EQUIVALENT: `median(chords)` without the empty guard (median of nothing is NaN either way); the main guard -> true (killed by a worker restart on its run, EQUIVALENT under the import check: process.argv[1] is undefined for `node -e`).
-// 85 listed in all: 83 red, 2 left (2 equivalent). NOT CHECKED, said plainly: the HELD29 flights themselves (flown once); the flight code is brain/subAvoidEdgeMissionNav.mjs, held by its own gate; a real one-mission DEV run IS in this gate.
+// SABOTAGE LOG (serial, in place, a mutant at a time, in two lists of subAvoidEdgeStudy.mjs: 95 in the first, 7 in the second; the file and the sets, each threshold both ways, the arms, the summary's columns and counts incl. the efir column, the pairs and their order, the judge's C1-C4, kind and P1-P10, the control check with trigger false, the DEV sanity line, the text, the command).
+//   First list: 95 listed, 86 red, 2 survived, 7 matched nothing. Second list: 7 listed, 6 red, 1 survived (the efir column printed stuck for edgeFires).
+//   Closed by rows added, all re-run RED: the efir column shows edgeFires, not stuck (a row where the two differ: stuck 20 v edgeFires 15 and the table cell).
+//   LEFT, said plainly, both EQUIVALENT: `median(chords)` without the empty guard (median of nothing is NaN either way); the main guard -> true (EQUIVALENT under the import check).
+// 102 listed in all: 93 red on first pass or after a row, 7 matched nothing (pattern absent after generation), 2 left (2 equivalent). NOT CHECKED, said plainly: the HELD29 flights themselves (flown once); the flight code is brain/subAvoidEdgeMissionNav.mjs, held by its own gate.
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -38,7 +39,7 @@ ok("the sets fly the reference, @2.5, avoid@2.5 and avoidedge@2.5", JSON.stringi
 console.log("2  THE SUMMARY AND THE PAIRS");
 const runs = [
     fl(REF, 1, "collided"), fl(REF, 2, "complete", { t: 400, energyUsed: 2.4e6, path: 1200, chord: 1000 }), fl(REF, 3, "energy-out"), fl(REF, 4, "timeout"), fl(REF, 5, "left"), fl(REF, 6, "collided", { hit: "berg" }),
-    fl(ST, 1, "complete", { t: 600, energyUsed: 1.5e6, path: 1200, chord: 1000, fires: 100, turns: 60, stuck: 20, edgeFires: 20 }), fl(ST, 2, "complete", { t: 800, energyUsed: 1.7e6, path: 1500, chord: 1000, fires: 50, turns: 10, stuck: 10, edgeFires: 10 }), fl(ST, 3, "complete", { t: 700, energyUsed: 1.6e6, path: 1800, chord: 1000 }), fl(ST, 4, "collided", { hit: "berg" }), fl(ST, 5, "timeout"), fl(ST, 6, "collided"),
+    fl(ST, 1, "complete", { t: 600, energyUsed: 1.5e6, path: 1200, chord: 1000, fires: 100, turns: 60, stuck: 20, edgeFires: 15 }), fl(ST, 2, "complete", { t: 800, energyUsed: 1.7e6, path: 1500, chord: 1000, fires: 50, turns: 10, stuck: 10, edgeFires: 5 }), fl(ST, 3, "complete", { t: 700, energyUsed: 1.6e6, path: 1800, chord: 1000 }), fl(ST, 4, "collided", { hit: "berg" }), fl(ST, 5, "timeout"), fl(ST, 6, "collided"),
 ];
 const sum = St.summarize(runs), r0 = sum[REF], a0 = sum[ST];
 ok("only the arms flown have cells", Object.keys(sum).length === 2 && !sum[B] && !sum[AV]);
@@ -47,7 +48,7 @@ ok("the designated arm's counts", a0.n === 6 && a0.complete === 3 && a0.energyOu
 ok("median time and energy are of the completed missions only", r0.medianTime === 400 && r0.medianEnergy === 2.4e6 && a0.medianTime === 700 && a0.medianEnergy === 1.6e6);
 ok("joules a metre are energy over path of every flight; legs are the mean", near(r0.jPerM, (2.4e6 + 5 * 2e6) / (1200 + 5000)) && near(a0.jPerM, (1.5e6 + 1.7e6 + 1.6e6 + 3 * 2e6) / (1200 + 1500 + 1800 + 3000)) && near(r0.legs, 8 / 6) && near(a0.legs, 12 / 6));
 ok("path over chord is the median over the completed missions", near(r0.pathOverChord, 1.2) && near(a0.pathOverChord, 1.5));
-ok("fires, turns and stuck ticks are summed, the new trigger's ticks are summed; the stuck share is stuck over fires", a0.fires === 150 && a0.turns === 70 && a0.stuck === 30 && a0.edgeFires === 30 && near(a0.stuckShare, 0.2) && r0.fires === 0 && r0.edgeFires === 0 && Number.isNaN(r0.stuckShare));
+ok("fires, turns and stuck ticks are summed, the new trigger's ticks are summed; the stuck share is stuck over fires", a0.fires === 150 && a0.turns === 70 && a0.stuck === 30 && a0.edgeFires === 20 && near(a0.stuckShare, 0.2) && r0.fires === 0 && r0.edgeFires === 0 && Number.isNaN(r0.stuckShare));
 ok("one fire gives a stuck share of stuck over one; a flight with no counts recorded counts zero", near(St.summarize([fl(ST, 1, "collided", { fires: 1, turns: 1, stuck: 1 })])[ST].stuckShare, 1) && near(St.summarize([fl(ST, 1, "collided", { fires: 1, stuck: 0 })])[ST].stuckShare, 0) && (() => { const c = St.summarize([{ ...fl(REF, 1, "collided"), fires: undefined, turns: undefined, stuck: undefined, edgeFires: undefined }])[REF]; return c.fires === 0 && c.edgeFires === 0 && c.turns === 0 && c.stuck === 0; })());
 ok("a status of the vessel's own is counted in other; no completed missions gives NaN medians", St.summarize([fl(REF, 1, "capsized")])[REF].other === 1 && Number.isNaN(St.summarize([fl(REF, 1, "collided")])[REF].medianTime) && Number.isNaN(St.summarize([fl(REF, 1, "collided")])[REF].pathOverChord) && Number.isNaN(St.summarize([fl(REF, 1, "collided")])[REF].medianEnergy));
 const pr = St.paired(runs, ST);
@@ -105,7 +106,7 @@ console.log("5  THE TEXT AND THE COMMAND");
 const tab = St.table(sum, "TITLE").split("\n");
 ok("the table has a title, an exact header and a row per arm flown", tab.length === 4 && tab[0] === "TITLE" && tab[1] === `  ${"arm".padEnd(30)}   n done  nrg coll ship berg left  tmo   t(s)    MJ    J/m   p/c   fire   turn   stuk   efir`, JSON.stringify(tab[1]));
 ok("the reference row", tab[2] === `  ${REF.padEnd(30)}   6    1    1    2    1    1    1    1    400  2.40   2000  1.20      0      0      0      0`, JSON.stringify(tab[2]));
-ok("the designated row", tab[3] === `  ${ST.padEnd(30)}   6    3    0    2    1    1    0    1    700  1.60   1440  1.50    150     70     30     30`, JSON.stringify(tab[3]));
+ok("the designated row", tab[3] === `  ${ST.padEnd(30)}   6    3    0    2    1    1    0    1    700  1.60   1440  1.50    150     70     30     20`, JSON.stringify(tab[3]));
 ok("a missing median is a dash; no path gives NaN joules a metre, a short path the ratio", St.table(St.summarize([fl(REF, 1, "collided")]), "T").split("\n")[2].includes("     -     -") && Number.isNaN(St.summarize([fl(REF, 1, "collided", { path: 0 })])[REF].jPerM) && near(St.summarize([fl(REF, 1, "collided", { path: 0.5, energyUsed: 1 })])[REF].jPerM, 2));
 const all = [...runs, fl(B, 1, "complete"), fl(AV, 1, "complete")];
 const pl = St.pairedLines(all);
