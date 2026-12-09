@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h94",
+ "kind": "rounds",
+ "rounds": [
+  "94"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": 7,
+ "created": "2026-12-09T19:32:49Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H94: five arms on ids 109600-109639, H15's flight with counters (speed, reverse and coasting shares, yaw, power on dark and lit ticks); descriptive",
+ "sig": "323c7356cf4dc51e2c73288f2ad65db0a5d9afc7d2d1238f94592cf2be46d090"
+}
