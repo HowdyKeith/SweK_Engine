@@ -3523,10 +3523,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-ship-aware-route",
-        blocker: "OPEN",
+        blocker: "CLOSED",
         what: "FOLLOW-UP 18 to 20 (HELD18 to HELD20, 180 missions of 900 to 1,050 m on the 3 MJ battery): with the battery settled, collisions with ships and bergs still end 11 to 17 of every 60 missions at every capped arm, and yielding from further or lower (HELD20) removed three of seventeen at 60 m and 1.5 m/s: inside noise.",
         how: "A route rule that watches the ships, not the speed: widen the planner's margin ladder (subHardNav.MARGIN_LADDER 12, 8, 6, 3 m) around a ship's predicted track, or turn to give way (see nav-avoid-turn-radius), on a fixed 2.5 m/s cap, on the same 900 to 1,050 m missions from a fresh seed (20,121 or later) against fixed @2.5 and @1.5. Register the tests (collisions down by a stated number at no loss of completed missions) before code; read what the 14 collisions of HELD20's designated cell hit (12 ships, 2 bergs) to choose the lever.",
-        note: "[REGISTERED 2026-12-08 as FOLLOW-UP 21 of brain/SUB_FIELD_NAV_WIP.md: tests R1 to R3, grid E (ship radius added) by H (plan horizon), predictions P1 to P9; code not yet written]",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 21 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD21: 60 missions of 900 to 1,050 m, fixed cap 2.5 plus a ship radius E and a plan horizon H): PARTLY SUPPORTED. The designated cell (route@20/45, chosen on DEV) collided on 17 against fixed @2.5's 8 (R1 needs 5 fewer: fails the wrong way), completed 40 against 47 (R2 fails) and ended energy-out on 0 (R3 holds). DEV's lead for the cell did not repeat; a fixed cap's collision count swings by nine between sixty-mission sets. What is left on the ship side is a vessel that turns to give way (nav-avoid-turn-radius), not speed or berth.",
         why: "Energy is settled at 2.5 m/s and below and speed does not buy the collisions back; the plan's route past a ship is what is left.",
     },
     {

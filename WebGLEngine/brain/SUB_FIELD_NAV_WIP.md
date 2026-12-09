@@ -1462,6 +1462,34 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What DEV does NOT say.** It chose one cell by the registered rule; it is not a result. HELD21 (60 missions from seed 20,121) is flown next, once, with `--cell route@20/45`.
 
+## FOLLOW-UP 21 [SERIES B]: RESULT (HELD21 flown ONCE, 2026-12-09: 60 missions of 900 to 1,050 m from seed 20,121, no seed skipped, 4 arms, 240 flights, `brain/subShipRouteHeld21.jsonl`)
+
+**THE VERDICT AS REGISTERED: PARTLY SUPPORTED (R3 holds; R1 and R2 FAIL).** The designated cell was **route@20/45** (DEV's rule), flown with `--cell route@20/45`. **It did worse than the base it was meant to improve on.**
+
+| arm | completed | energy-out | collided (ship, berg) | left | timeout | median time | J/m |
+|---|---|---|---|---|---|---|---|
+| reference | 12 | 32 | 9 (5, 4) | 7 | 0 | 380 s | 2,731 |
+| fixed @2.5 | **47** | 0 | **8** (4, 4) | 5 | 0 | 476 s | 1,967 |
+| fixed @1.5 | 37 | 0 | 16 (9, 7) | 7 | 0 | 780 s | 822 |
+| **route@20/45** | **40** | 0 | **17** (12, 5) | 3 | 0 | 483 s | 1,955 |
+
+**Registered tests.**
+* **R1 FAILS, the wrong way.** The cell collided on **17**; @2.5 collided on 8: **9 more**, the bar 5 fewer.
+* **R2 FAILS.** It completed **40**, @2.5 completed 47 (bar: at least 45).
+* **R3 HOLDS.** Energy-out on **0** (bar: at most 3).
+* **Checks (P1) held** on 30 flights.
+
+**Predictions, scored.** P1 held (85%). **P2 missed** (35%: R1). **P3 missed** (65%: R2). P4 held (85%). **P5 missed** (20%: SUPPORTED). P6 held (70%: DEV designated an extra of 20 m). **P7 missed** (65%: any reduction: it collided more). P8 held (80%: median time 483 s against 476 s). **P9 missed** (55%: it left the region on 3, @2.5 on 5). Held 4 of 9.
+
+**Labelled POST HOC.**
+* **Paired by mission, completed:** against @2.5 5 gained and 12 lost (p 0.143), against @1.5 11 and 8 (p 0.648), against the reference 33 and 5. The direction against @2.5 is a loss; sixty missions do not resolve it at the usual line.
+* **Where the extra collisions are.** Ship collisions 12 for the cell against 4 for @2.5 (berg collisions 5 against 4). A wider berth in the plan did not reduce the ships hit; it hit more of them.
+* **DEV's picture did not repeat, again.** On DEV the cell collided 8 of 30 (@2.5: 11) and completed 22 (@2.5: 17), a lead of two to three missions over the cells beside it; on HELD21 it collided 17 of 60 (@2.5: 8) and completed 40 (@2.5: 47). The designation by most completed missions picks the best of eight noisy cells; as in FOLLOW-UP 20 the pick did not carry over.
+* **The base itself moved a lot between sets.** Fixed @2.5 collided on 8 here; on HELD18, HELD19 and HELD20 it collided on 13, 16 and 17 (pooled over the four sets: 54 of 240). Fixed @1.5 collided on 17, 14, 11 and 16 (58 of 240). The collision count of a fixed cap swings by nine across sixty-mission sets, which is the size of this result's gap; a single set cannot say more.
+* **Chord halves:** the cell collided 7 of 30 on the shorter half (@2.5: 3) and 10 of 30 on the longer (@2.5: 5).
+
+**What this does NOT say.** One battery, one hotel load, no recharge; ships on course and told exactly; the vessel gives way by a bigger obstacle in the planner and not by a manoeuvre; ONE cell of eight (the designated one) was read on HELD21, so it says nothing about route@10/30 or the others; bergs were not widened. It does not say a wider berth is harmful: it says the designated cell collided more than the base on these sixty missions and that DEV's lead for it was noise. A wider ship radius also shrinks the free corridors the ladder searches, which can push the route into the edge band or a closer pass behind a ship; this round did not look at where on the track the collisions fell. What the seven rounds from FOLLOW-UP 15 to 21 leave standing: the battery is settled below 2.5 m/s, speed and berth in the plan do not buy the collisions down in a way sixty missions can read, and the remaining lever listed is a vessel that turns to give way (`nav-avoid-turn-radius`).
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
