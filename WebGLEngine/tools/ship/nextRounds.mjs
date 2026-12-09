@@ -4825,6 +4825,27 @@ export const NEXT_ROUNDS = [
         why: "Whether the head-on jet's kills survive once it stops flying into the bomber.",
     },
     {
+        id: "bomber-jet-slide",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-JET-SLIDE.md): inside 350 m and closing, the head-on jet steers to pass 40 m to one side instead of at the bomber; against the jet as built; seeds 1601-1632; not yet flown",
+        what: "From the jet break-off round: breaking off at 300 m kills and rams, at 400 m neither; the kills and the rams both come from pressing in.",
+        how: "Registered: a pilot wrapper replaces only the heading inside 350 m (line of sight turned to pass 40 m aside); readings on rams, bombers shot down and the second pass, with the break-off round's bars.",
+        why: "Whether a pass offset to one side keeps the kills and drops the rams.",
+    },
+    {
+        id: "bomber-jet-second-pass",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-JET-SECOND-PASS.md): a diagnostic of the head-on jet's returners (ammunition, range, the trigger's closest miss ratio, gun-axis angle, closing speed, break), seeds 1701-1732, firing and silent; not yet run",
+        what: "0 of 140 returning jets fired after their first pass in two rounds; the cause was guessed, not measured.",
+        how: "Registered: no change to the fight; a recorder of the trigger's own arithmetic from each jet's first leave, checked against the rounds it fires.",
+        why: "To name what stops the second pass before designing a fix for it.",
+    },
+    {
+        id: "bomber-scale-today",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-SCALE-TODAY.md): trainer and jet, head-on and stern, at scales 2, 3 and 4 under the parts trigger, seeds 1801-1816, gunners firing; not yet flown",
+        what: "The faster-fighter round's scale sweep flew the span trigger; the parts trigger is the default since 2026-12-08, and the default scale is Keith's open decision.",
+        how: "Registered: twelve arms of the default fight; per arm THE BOMBER HOLDS (4 or fewer of 16 down), THE FIGHTERS WIN (12 or more), or CONTESTED.",
+        why: "To give the bomber-default-scale decision today's numbers.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
