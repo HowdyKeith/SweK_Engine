@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h93",
+ "kind": "rounds",
+ "rounds": [
+  "93"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": 7,
+ "created": "2026-12-09T19:32:48Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H93: H88's thirteen arms on ids 109400-109599, H88's own audit, checks and verdict; part I counts how many of H88's eight printed parts repeat",
+ "sig": "3e0d2421ef1642403d83fbc92db441fdea7c1b4a70d1b0c61f4e09dd8e8bf27c"
+}
