@@ -9,6 +9,9 @@ import { createState, step, datProject, datRadius, NEDO_SOLVER } from "../../phy
 import { meshGraph } from "../../physics/learned/nedoNet.mjs";
 
 export const STEPS = 300, ITERATIONS = 20, FOLD_STEPS = 240, LIFT = 0.001, AXIS_Y = 0.004, REFERENCE = "h101";
+// H108 (registered 2026-12-09): the same FOLD run graded under a stronger reference. h101 stays H107's.
+export const REFERENCES = Object.freeze({ h101: X96.REFERENCES.h101, h108: Object.freeze({ ...X96.LBFGS, memory: 100, restarts: 20 }) });
+const refOf = (opts) => { const k = opts.reference ?? REFERENCE; if (!REFERENCES[k]) throw new Error("no reference " + k); return REFERENCES[k]; };
 export const STEP_BOUND = 1e-5, MOVE_BOUND = 1e-6, COLD_BAR = 0.995, PIN_TOL = 1e-9;
 export const ARMS = Object.freeze(["NEDO-SC", "NEDO-NOSC", "REF-SC"]);
 
@@ -54,13 +57,13 @@ export function runArm(id, W, opts = {}) {
     const steps = opts.steps ?? STEPS, scene = foldScene(), model = X96.modelOf(scene), sc = selfContactOf(model), graph = meshGraph(model.n, model.edges);
     const rows = [];
     if (id === "REF-SC") {
-        const cfg = X96.REFERENCES[REFERENCE];
+        const cfg = refOf(opts);
         let x = Float64Array.from(scene.rest), v = new Float64Array(x.length);
         for (let n = 0; n < steps; n++) {
             const p = X96.stepProblem(scene, x, v, n);
             p.ctx.clothPairs = sc.detect(x);
             const r = X96.lbfgs(model, p.ctx, p.x0, cfg), it = SC.intersections(r.x, model.faces, model.edges, sc.filter);
-            rows.push({ ...it, finite: r.x.every(Number.isFinite), pins: pinsOn(scene, r.x, p.targets), converged: r.converged });
+            rows.push({ ...it, finite: r.x.every(Number.isFinite), pins: pinsOn(scene, r.x, p.targets), converged: r.converged, iterations: r.iterations });
             const vn = new Float64Array(x.length);
             for (let i = 0; i < x.length; i++) vn[i] = (r.x[i] - x[i]) / X96.DT;
             x = r.x; v = vn;
@@ -83,7 +86,7 @@ export function runArm(id, W, opts = {}) {
 // against the reference's solve of the same step, both with the pairs detected at x_n.
 export function gapAlong(W, opts = {}) {
     const steps = opts.steps ?? STEPS, scene = foldScene(), model = X96.modelOf(scene), sc = selfContactOf(model), graph = meshGraph(model.n, model.edges);
-    const cfg = X96.REFERENCES[REFERENCE], gaps = [];
+    const cfg = refOf(opts), gaps = [];
     let x = Float64Array.from(scene.rest), v = new Float64Array(x.length);
     for (let n = 0; n < steps; n++) {
         const p = X96.stepProblem(scene, x, v, n);

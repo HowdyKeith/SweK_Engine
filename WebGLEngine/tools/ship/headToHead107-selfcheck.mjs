@@ -15,6 +15,9 @@
 //   pairs NOT re-detected when DAT refreshes its snapshot -> went 0 red at first: the fixtures' detector returns every
 //     kept pair wherever the cloth is, so a stale pair list is invisible to them. Row 7 added (a detector spy on a step
 //     that must refresh); re-sabotaged -> row 7 red by name.
+//   H108: runArm ignoring the reference name -> row 8 red by name. h108 with memory 50 -> row 8 red by name. gapAlong ignoring
+//     the name -> went 0 red at first: the row called it with no weights, so it threw whatever the name. Now it is called
+//     with the real weights (a known name must run, an unknown one must throw); re-sabotaged -> row 8 red by name.
 import fs from "node:fs";
 import * as H from "./headToHead107.mjs";
 import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
@@ -91,6 +94,15 @@ const FX = JSON.parse(fs.readFileSync(new URL("./nedo-contact-solver-fixtures.js
   ok("7 pairs are re-detected at every snapshot refresh: the detector runs at the start and again, last on the snapshot the step ends with",
      calls.length >= 2 && Object.is(calls[0][1], s.rest[1]) && last.every((q, i) => Object.is(q, st.reference[i])) && !calls[1].every((q, i) => Object.is(q, calls[0][i])),
      `${calls.length} detections`); }
+
+{ // H108: the reference is chosen by name; H107's stays h101; h108 is H96's L-BFGS with memory 100 and 20 restarts, and reaches the solver
+  const J = JSON.stringify, d = H.runArm("REF-SC", null, { steps: 2 }), a = H.runArm("REF-SC", null, { steps: 2, reference: "h101" }), b = H.runArm("REF-SC", null, { steps: 2, reference: "h108" });
+  let threw = 0; for (const f of [() => H.runArm("REF-SC", null, { steps: 1, reference: "nope" }), () => H.gapAlong(W, { steps: 1, reference: "nope" })]) { try { f(); } catch { threw++; } }
+  const g1 = H.gapAlong(W, { steps: 1, reference: "h108" }); // the real weights, so only an unknown name can throw
+  ok("8 H108's reference: h101 is H107's default and H96's own; h108 = H96's L-BFGS with memory 100, restarts 20; it reaches the solver (2 FOLD steps differ in iterations); an unknown name throws",
+     H.REFERENCE === "h101" && H.REFERENCES.h101 === X96.REFERENCES.h101 && J(H.REFERENCES.h108) === J({ ...X96.LBFGS, memory: 100, restarts: 20 }) && Object.keys(H.REFERENCES).join() === "h101,h108" &&
+     J(d.rows) === J(a.rows) && a.rows.length === 2 && b.rows.length === 2 && a.rows.map((q) => q.iterations).join() !== b.rows.map((q) => q.iterations).join() && threw === 2 && g1.length === 1,
+     `h101 ${a.rows.map((q) => q.iterations).join("/")}, h108 ${b.rows.map((q) => q.iterations).join("/")}, threw ${threw}`); }
 
 console.log("headToHead107-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 process.exitCode = fails ? 1 : 0;
