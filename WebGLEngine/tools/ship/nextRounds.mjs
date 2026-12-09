@@ -4791,7 +4791,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-boom-zoom",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-BOOM-ZOOM.md): the gun dive plus a break-away rule (break under 250 m after firing, or under 150 m; zoom at +0.3 rad turned 0.6 rad away until over 600 m; then hold and dive again), against DIVE; seeds 1101-1132; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-BOOM-ZOOM.md RESULT): all three readings NOT SHOWN; checks pass. Breaking away does not save the trainer (46 of 46 returners lost, a median 4.9 s after the break, while zooming); 9 fired in two dives (bar 10); no bomber down. Silent, the rule breaks after about one round per re-dive and lands 512 second-pass hits against pressing's 1,813 (0 bombers down against 31). The tool's dives count is inflated (every craft starts at 1): the true re-dives are 10 and 176.",
         what: "From the gun-dive round (docs/BOMBER-GUN-DIVE.md RESULT): pointing the gun gets the second pass to fire and hit (37 of 39, 23 of 32 fights) but every returner is lost 6.7 s after its first round, pursuing down into the guns; no bomber down.",
         how: "Registered: a run pilot that dives (the gun-dive law), breaks, zooms and comes round again; BOOM against DIVE, gunners firing and silent; readings on returners lost, trainers firing in two or more dives, and bombers down; checks that the break happens and the rule flies.",
         why: "Whether a burst and a break keeps the second pass's hits and saves the trainer to come again.",

@@ -65,3 +65,58 @@ Each arm is flown with the gunners firing and SILENT. Everything else is the gun
 - A zoom at 17 degrees is gentle beside a real fighter's. The trainer's speed out of a 70 m/s dive is what it zooms on.
 
 **Cost:** 128 fights of up to 400 s, about a minute. The tool will be `tools/ship/bomberBoomZoom.mjs`. Its output, `brain/rig-results/bomber-boom-zoom.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-boom-zoom.json`, 128 fights, committed unread at `aa9cae9bf`, sha256 191106e87d8e7490..., then read once with `--read`)
+
+**Seen before the read, said plainly:** building the tool, the four arms on seed 9 (the gate's seed, not a round seed). That run found a counting bug before any round fight was flown: the first pass's rounds were counted as the first dive's, which could trigger an early break. It was fixed at `7feacc44b`, and the gate guards it (sabotage S3). On seed 9, BOOM's returners fired, broke, and were still shot down about 4 s after breaking.
+
+**All three checks pass:**
+- check 1, the first pass, in 64 groups
+- check 2, the break happens: 88 of 88 released trainers in SILENT BOOM broke
+- check 3, the rule flies: none on the ground or in the bomber
+
+**A reporting flaw in the tool, said plainly.** The `--read` line's "dives" counts every craft's dive counter, and that counter starts at 1 for every craft, whether or not it was ever released. So "dives 106" (BOOM) and "272" (SILENT BOOM) overstate the dives. The true numbers, from the same record:
+- BOOM: 45 first dives and 10 re-dives
+- SILENT BOOM: 88 first dives and 176 re-dives
+
+No reading uses the count.
+
+| arm | returners fired on the second pass | fights with a second-pass hit | second-pass rounds hit / fired | bomber down | returners lost to the gunners | re-dives | fired in two or more dives |
+|---|---|---|---|---|---|---|---|
+| DIVE | 44 of 46 | 28/32 | 176 / 176 | 0 | 46 of 46 | - | 0 |
+| BOOM | 45 of 46 | 28/32 | 188 / 189 | 0 | **46 of 46** | 10 | **9** |
+| SILENT DIVE | 87 of 88 | 32/32 | 1813 / 2363 | **31** | - | - | 0 |
+| SILENT BOOM | 88 of 88 | 32/32 | **512** / 513 | **0** | - | 176 | 82 |
+
+Both firing arms lost 94 trainers to the gunners and 2 to collisions.
+
+**READING 1 (survival): NOT SHOWN.** 46 of 46 returners were lost in BOOM, against 46 in DIVE.
+
+**READING 2 (passes): NOT SHOWN.** 9 trainers fired in two or more dives, one short of the bar of 10.
+
+**READING 3 (the bomber): NOT SHOWN.** 0 bombers down against 0.
+
+**What the fights show.**
+- **The break does not save the trainer.** 40 of BOOM's 45 released trainers broke off after their burst; the other 5 were lost before breaking.
+  - They were shot down a median of 4.9 s after the break, while zooming away inside the turrets' reach.
+  - Release to loss went from 9.1 s (DIVE) to 11.4 s (BOOM).
+  - The 10 that came round for a second dive were all lost too.
+- **With no one shooting back, breaking away costs the attack most of its fire.**
+  - SILENT BOOM's trainers fired a median of 4 rounds in their first dive. Then, re-diving inside 250 m with a round already counted, they broke after a median of 1 round per dive.
+  - So SILENT BOOM landed 512 second-pass hits and brought down no bomber. SILENT DIVE, pressing in, landed 1,813 and brought down 31 of 32.
+  - The rule as registered breaks at the first round inside 250 m. That is about one second's burst.
+- So against these gunners pressing the attack is what brings the bomber down, and only with the gunners silent. Breaking away buys about 2 s of life and loses the fire.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, IT LIVES LONGER | 45 | did not |
+| Reading 2, IT COMES BACK AGAIN | 35 | did not (9 against the bar of 10) |
+| Reading 3, IT BRINGS THE BOMBER DOWN | 20 | did not |
+| Check 2, the break happens | 85 | **came** |
+| Check 3, the rule flies | 75 | **came** |
+
+**What it does not say.**
+- It covers the trainer class only, at scale 2, against `regular` gunners.
+- It tests one break rule, and that rule breaks after about one round. A longer burst before the break (a fixed count, or a time) is the change it points to. Whether a trainer can survive the zoom at all inside about 300 m of these turrets is the harder question. It is not registered.
