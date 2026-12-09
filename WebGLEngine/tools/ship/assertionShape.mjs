@@ -1016,8 +1016,14 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
     // 2026-12-08 -- +1 gate, ui/dockNotify-selfcheck.mjs (the dock's cards and the peer job request waiting for approval), which defines its own name-first ok():
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
-    gates: 2830, usesOk: 2799, definesOk: 2750, importsOk: 0,
-    distinctDefinitions: 57, nameFirst: 2636, condFirst: 100, unknownSignature: 63,
+    // 2026-12-09 -- +23 gates, another chat's rounds on this branch since the dock card (b59287ad0..d65592334): the bomber series' 20 gates under
+    // tools/ship/ (bomberBoomZoom, DiveShape, GunDive, JetBreak, JetClass, JetReattack, JetSecondPass, JetSlide, ReattackApproach, ReattackHeading,
+    // ReattackLineup, ReattackRecord, ReattackStraight, ScaleToday, SecondPass, SecondPassAngle, SecondPassPhase, ShortDive, SyncDive, TurretReach),
+    // brain/sleighRun, render/xmasPack and tools/ship/sleighPage; each defines its own name-first function ok(name, ...), so usesOk, definesOk and
+    // nameFirst rose by 23 each; distinctDefinitions, condFirst and unknownSignature held. Those rounds never re-took this census, so the branch was
+    // red here since the first of them landed; found by running it before Part 131's registration. Read off the gate's own census.
+    gates: 2853, usesOk: 2822, definesOk: 2773, importsOk: 0,
+    distinctDefinitions: 57, nameFirst: 2659, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
