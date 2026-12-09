@@ -1516,6 +1516,27 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** One battery, one hotel load, no recharge; ships on course and told exactly (the arc test uses the ship's true velocity); the rule's arcs are at 3 m/s and a 35 m radius while the vessel flies at most 2.5 m/s (the speed of the test is the rule's, not retuned; a test at the flown speed would be another round); the rule's clearances (30 m ships, 12 m statics, 20 m edge band) and its 90 degree limit and 15 degree step are not swept; the one rule and one set of 60 (the series moves about nine flights from set to set); the plan has no yield here. A SUPPORTED reading is "in 900 to 1,050 m missions the turn-away rule cut the collisions", not "ships are solved"; the 36 m-wall exits and the rule's quiet plan-edge class (`nav-avoid-plan-edge`, open) are not in this round.
 
+## FOLLOW-UP 22 [SERIES B]: DEV NOTE (written after the DEV run, BEFORE HELD22 is flown)
+
+**Built.** `brain/subAvoidMissionNav.mjs` (the flight loop written out a sixth time with a fixed 2.5 m/s cap; the avoid arm `avoid@C` on the plan `any+predict+edge` with no yield and `subAvoidNav.avoidHeadingArc` called with FOLLOW-UP 13's options each tick; the fixed arms are `flyCapped`'s), `tools/ship/subAvoidMissionStudy.mjs` (the command, the summary with the ship and berg split, path over chord and the rule's fires, turns and stuck, the pairs, the verdict V1 to V3 and Q1 to Q9, the controls) and their two gates. Serial mutation pass: the module 75 mutants (54 red, 21 left: 12 equivalent, 9 not reached), the study 125 mutants (119 red, 3 more closed, 3 left). The SABOTAGE LOGs are in the gate headers. Nothing earlier was edited.
+
+**Said plainly.** The registration's rule check says "five fixture states" for the heading equality; the gate finds five states that FIRE the rule on seed 2 by search (the start pose, headings k pi/4, times 0 to 400 s) and compares `avoidChoice` with `avoidHeadingArc` field for field on them. None of the five is a state where the options (edge, least, leastEdge) change the answer; the pinned flight counts (stuck 1,364 on seed 2, 1,277 at cap 1.5) are what hold the options. Nothing else moved.
+
+**The checks held (Q1).** On five DEV missions the reference, @2.5 and @1.5 in the new loop are `flyCapped`'s flights field for field, and the reference and @2.5 at 450 s are `flyMission`'s (25 flights).
+
+**DEV, 30 missions from seed 1, flown once, 120 flights** (the three base rows are the earlier DEV flights again).
+
+| arm | completed | collided (ship, berg) | left | median time | path over chord | fires / turns / stuck |
+|---|---|---|---|---|---|---|
+| reference | 2 | 7 (5, 2) | 1 | 381 s | 1.19 | 0 |
+| fixed @2.5 | 17 | 11 (10, 1) | 2 | 476 s | 1.22 | 0 |
+| fixed @1.5 | 22 | 5 (4, 1) | 3 | 802 s | 1.25 | 0 |
+| **avoid@2.5** | **21** | **6 (2, 4)** | 3 | 484 s | 1.26 | 30,598 / 17,757 / 12,841 |
+
+**The rule is not degenerate** (it fires and turns), so the one amendment the registration allowed is not used. **What it shows, said as DEV and nothing more.** The avoid arm completed 21 against @2.5's 17 and collided on 6 against 11, trading ship collisions (10 to 2) for berg collisions (1 to 4) and 3 exits; paired against @2.5 10 gained and 6 lost (p 0.454). Stuck ticks are 42 percent of fires. Nothing was changed because of it: the arm, the bars and the options are as registered.
+
+**What DEV does NOT say.** It is a sanity run, not a result. HELD22 (60 missions from seed 20,181) is flown next, once.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

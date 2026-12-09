@@ -9,7 +9,10 @@
 //   4  THE CONTROLS    the registered flights reproduced, what is named when one is not, the real flights
 //   5  THE TEXT AND THE COMMAND   exact text, arguments, the write and its refusal, a fake flight run, a child process
 //
-// SABOTAGE LOG: SEE THE END OF THIS HEADER (filled after the serial mutation pass).
+// SABOTAGE LOG (serial mutation pass of tools/ship/subAvoidMissionStudy.mjs, one mutant per code line and operator, at most four of each operator on a line, in throwaway copies of the tree, two runs in parallel): 125 mutants; 119 red on the first pass and 6 survivors: 3 CLOSED by rows
+//   added after the pass (re-run: red): the stuck share over a flight with exactly one fire (`fires > 1`), and the DEV sanity text for a rule that fires once and turns once (`fires > 1`, `turns > 1`). 3 LEFT, said plainly: `fires >= 0` for `fires > 0` in the stuck share (EQUIVALENT: 0/0 is NaN
+//   either way), `checked > 1` for `checked > 0` in the controls (EQUIVALENT: the checks come five to a mission) and `process.argv[2]` for `process.argv[1]` in the entry guard (differs only for a run with NO arguments, the full DEV set, which this gate does not fly: NOT REACHED).
+//   NOT CHECKED, said plainly: the HELD22 flights themselves (flown once), the flight code (brain/subAvoidMissionNav.mjs, held by its own gate) and a real DEV run end to end in this gate (run by hand at 2 and at 30 missions; a child process here would add minutes a mutant).
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -45,6 +48,7 @@ ok("median time and energy are of the completed missions only", r0.medianTime ==
 ok("joules a metre are energy over path of every flight; legs are the mean", near(r0.jPerM, (2.4e6 + 5 * 2e6) / (1200 + 5000)) && near(a0.jPerM, (1.5e6 + 1.7e6 + 1.6e6 + 3 * 2e6) / (1200 + 1500 + 1800 + 3000)) && near(r0.legs, 8 / 6) && near(a0.legs, 12 / 6));
 ok("path over chord is the median over the completed missions", near(r0.pathOverChord, 1.2) && near(a0.pathOverChord, 1.5));
 ok("the rule's fires, turns and stuck are summed and the stuck share is stuck over fires", a0.fires === 150 && a0.turns === 70 && a0.stuck === 30 && near(a0.stuckShare, 0.2) && r0.fires === 0 && Number.isNaN(r0.stuckShare));
+ok("one fire gives a stuck share of stuck over one, not NaN", near(St.summarize([fl(AV, 1, "collided", { fires: 1, turns: 1, stuck: 1 })])[AV].stuckShare, 1) && near(St.summarize([fl(AV, 1, "collided", { fires: 1, turns: 0, stuck: 0 })])[AV].stuckShare, 0));
 ok("a flight with no fires recorded counts zero, not a throw", St.summarize([{ ...fl(REF, 1, "collided"), fires: undefined, turns: undefined, stuck: undefined }])[REF].fires === 0);
 ok("a mission whose chord is the split is in the low half only", (() => { const b = St.byChord([fl(REF, 1, "complete"), fl(REF, 2, "complete"), fl(REF, 3, "collided")]); return b.split === 902 && b.low[REF].n === 2 && b.high[REF].n === 1; })());
 ok("a status of the vessel's own is counted in other; no completed missions gives a NaN median and a NaN path over chord", St.summarize([fl(REF, 1, "capsized")])[REF].other === 1 && Number.isNaN(St.summarize([fl(REF, 1, "collided")])[REF].medianTime) && Number.isNaN(St.summarize([fl(REF, 1, "collided")])[REF].pathOverChord));
@@ -114,6 +118,7 @@ ok("DEV says the rule is not degenerate, prints no verdict and its set line", /D
 ok("the rule line gives its fires, turns, stuck and the stuck share", /the rule on avoid@2\.5: fires 20, turns 8, stuck 4 \(stuck over fires 20\.0 %\)/.test(d.out));
 const dd = run(["--set", "dev", "--seeds", "1"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), fires: 0, turns: 0, stuck: 0 }), missions: fakeMs });
 ok("a rule that never fires is called DEGENERATE on DEV, and so is one that never turns", /IS DEGENERATE \(it never fires or never turns\)/.test(dd.out) && /IS DEGENERATE/.test(run(["--set", "dev", "--seeds", "1"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), turns: 0 }), missions: fakeMs }).out) && /IS DEGENERATE/.test(run(["--set", "dev", "--seeds", "1"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), fires: 0 }), missions: fakeMs }).out));
+ok("a rule that fires once and turns once is not degenerate on DEV", /is NOT degenerate/.test(run(["--set", "dev", "--seeds", "1"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), fires: arm === AV ? 1 : 0, turns: arm === AV ? 1 : 0, stuck: 0 }), missions: fakeMs }).out));
 ok("the controls line says it passed; failed controls are named", /controls: the fixed arms are subEnergyNav.flyCapped's flights, the reference and @2.5 are subMissionNav.flyMission's \(10 flights\)/.test(d.out) && /controls FAILED \(2 of 10\): a, b/.test(run(["--seeds", "1"], { fly: fakeFly, missions: fakeMs, controls: () => ({ ok: false, checked: 10, bad: ["a", "b"] }) }).out));
 ok("a short set says SHORT", /\(skipped seeds: 1, SHORT\)/.test(run(["--seeds", "1"], { fly: fakeFly, missions: (f, n) => ({ ...fakeMs(f, n), short: true }) }).out));
 const h = run(["--set", "held22", "--seeds", "2"], { fly: fakeFly, missions: fakeMs });

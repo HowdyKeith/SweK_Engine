@@ -8,7 +8,12 @@
 //   3  THE RULE         avoidChoice is subAvoidNav.avoidHeadingArc with FOLLOW-UP 13's options; quiet with no ship in the look; the avoid plan has no yield
 //   4  THE FLIGHT       fixed arms are flyCapped's flights; the avoid arm's known flights field for field (fires, turns, stuck); a lower cap moves less far; the record
 //
-// SABOTAGE LOG: SEE THE END OF THIS HEADER (filled after the serial mutation pass).
+// SABOTAGE LOG (serial mutation pass of brain/subAvoidMissionNav.mjs, one mutant per code line and operator, at most four of each operator on a line, in throwaway copies of the tree, in one run): 75 mutants; 54 red on the first pass and 21 survivors, none closed by a row (every
+//   survivor is of a kind the earlier loops' logs name), 21 LEFT, said plainly, each with its reason. EQUIVALENT (12): the sea floor at 1,001 m (the flights stay at 20 to 35 m); the replan interval clamped at 2 (it is 30 ticks); `>=` for `>` on the cap, on the clearance minimum, on the
+//   collision test (two) and on the region edges (four; both sides of each measure zero); the energy test at 1 J for 0; `path >= 0` for `path > 0` in joules a metre (0/0 either way). NOT REACHED, flights tried and no difference seen (9): the first field built with the own-position pad at
+//   tick 0 and at t = 1 (two), the initial clearance at t = 1 s, the replan at tick 0 and `i > 1` for `i > 0` (two), the hit label's search at depth `s.pos[3]` or with a 1 m margin (two: label only), the field after a waypoint built without the pad, and the x exit of the region (`&&` for
+//   `||`: no flight tried leaves through x). The rule's heading, its options and its three counts are held by the known flights (seed 1 at 450 s, seed 2 at 450 s and complete, seed 2 at cap 1.5): a change to any of them moves a pinned number.
+//   NOT CHECKED, said plainly: the HELD22 flights themselves (flown once); the rule's own correctness (brain/subAvoidNav-selfcheck.mjs holds it), the plan, the field, the vessel and the battery (called, held by their own gates).
 "use strict";
 import * as A from "./subAvoidMissionNav.mjs";
 import * as AV from "./subAvoidNav.mjs";
