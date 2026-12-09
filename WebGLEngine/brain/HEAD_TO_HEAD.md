@@ -4456,3 +4456,32 @@ No arm is run and no arm gap is computed. Nothing here has been run before regis
 
 ### 8. What this does NOT say
 Six starts cannot prove a minimum is the lowest; a YES says only that these starts found nothing meaningfully lower. It judges the reference at H96's resolution on these three sheets. It does not re-grade any arm: if NO, the rounds whose verdicts depend on a gap within `low` of a threshold are named, and re-grading them is a new round.
+
+## Round H106, REGISTERED (2026-12-09, before anything is built or run; the user asked for this as item 5 of 8): NEDO'S SELF-CONTACT, PORTED -- STAGE A: THE PAIRS AND THE ENERGY, HELD TO NEDO'S OWN KERNELS
+
+### 1. Why
+The port leaves NeDO's self-contact out: `incrementalPotential` reads `cloth_contact` and `cloth_friction` as zero, and the solver implements the no-pairs path only. So no cloth scene in the lab can fold onto itself. NeDO's self-contact has three parts: a detector (vertex-triangle and edge-edge pairs within a query radius, minus pairs within `filter_rings` = 2 rings of each other on the mesh), the contact energy and its friction (`_cloth_contact_terms`: the cubic potential of `contact_potential`, radius 0.002 m, stiffness 1000, and lagged friction), and DAT, the step projection that keeps a step from passing through the cloth. Stage A (this round) ports the first two and holds them to NeDO's own code. Stage B (H107, registered separately once A is read) ports DAT into the solver and runs NeDO and the reference on a folding scene.
+
+### 2. What is built
+- `physics/xpbd/clothSelfContact.mjs`: the topology filter (NeDO's `topology.py`, 2 rings), a brute-force candidate search with a uniform-grid broad phase (NeDO uses a spatial hash in Triton; the PAIRS are compared, not the hash), the vertex-triangle and edge-edge closest points with NeDO's culls, and the energy, friction and both gradients ("nedo" with the load held, "exact" with it differentiated, as for the body terms).
+- `incrementalPotential.evaluate` takes `ctx.clothPairs`: absent or empty, it returns exactly what it returns today (byte-identical terms and gradient); present, `cloth_contact` and `cloth_friction` are filled.
+- `tools/ship/nedoFixtures.py` gains a `--self-contact` mode that runs NeDO's own detector and energy on three cases and writes `tools/ship/nedo-contact-fixtures.json`. NeDO's detector is Triton (GPU-only), so the mode runs its pairs through NeDO's own Python candidate filter (`topology.py`) over all pairs, and NeDO's Warp energy kernels on the CPU. This is disclosed in the file.
+
+### 3. The three fixture cases
+- FOLDED: a 9x9 sheet folded in half along a row, the two halves 1.5 mm apart (inside the 2 mm radius), slightly perturbed.
+- CROSSED: two 5x5 strips of one mesh crossing at 1 mm, at an angle, so edge-edge pairs dominate.
+- CLEAR: the FOLDED sheet with the halves 5 mm apart: no pair in range, both terms exactly zero.
+
+### 4. Pass conditions (all must hold; the result says PORTED or NOT PORTED, naming each failure)
+1. Pairs: the port's vertex-triangle and edge-edge pair SETS equal NeDO's on all three cases.
+2. Terms: `cloth_contact` and `cloth_friction` within 1e-5 relative or 1e-12 J of NeDO's (its float32), as H96 held the body terms.
+3. Gradient: the port's "nedo" gradient within 1e-6 of the largest component on every case, as H96.
+4. Exact gradient: the "exact" gradient against central differences (h = 1e-8) within 1e-6 relative on FOLDED and CROSSED.
+5. Nothing else moved: every existing H96 fixture, and a 3-step H96 HANG reference, are bit-identical with no pairs passed.
+
+### 5. Predictions (made before anything was built)
+- PORTED on the first full run: 55%. Most likely failure: the edge-edge pair set (NeDO's parallel-edge cull and its 40 * separation_eps cutoff), 25%.
+- Exact gradient within 1e-6: 80%.
+
+### 6. What this does NOT say
+Nothing about NeDO's behaviour with self-contact, or the reference's on a folding scene: that is stage B. The grid broad phase is checked only through the pairs it yields on these cases. No speed is claimed.
