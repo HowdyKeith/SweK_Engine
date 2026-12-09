@@ -2746,6 +2746,13 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "timing-rule-warmup-crash",
+        blocker: "CLOSED",
+        what: "DONE (section 209, a method): every timing round registered after it begins each GPU's commands with a warm-up run w that never counts; every other run counts (all gates green), crashed (a gate's own process died natively: NTSTATUS >= 0xC0000000, or SIGSEGV/SIGBUS/SIGILL/SIGABRT/SIGFPE) or is red; runs go a, b, c ... and stop at the second that counts or at six -- a stop on outcomes, never values; every counting run is used. Under it, the 21 committed reports of rounds 85, 87-88 and 90 count exactly as sections 194, 196 and 200 recorded (P1 held). Its limit: a native CHILD's crash that its gate catches and reports as a FAIL (round 88's Intel run a) is red, not crashed -- not counted either way.",
+        how: "render/timingRule.mjs (gateOutcome, runOutcome, countRuns), gated by render/timingRule-selfcheck.mjs. P2 (the warm-up reads slower than the counting runs) is read in the next timing round.",
+        why: "Round 85's cold first Intel run decided H85, and its 1080 lost its verdict to a native crash; the rule fixes, before any value is read, which runs a timing round reads.",
+    },
+    {
         id: "fsr4-wide-net",
         blocker: "OPEN",
         what: "Round 94 (section 207), set up and awaiting its runs: round 92 found U_TH's small R gain is shared capacity. Two arms, each trained as round 72's U_TH on round 65's 100 R + 100 C: U_TW, U_TH's shape 24 wide (\"half24\", 1,500 steps, its shuffled C2), and U_TL, U_TH's shape trained 3,000 steps. H94a: U_TW's chain beats U_TH's; H94b: U_TL's (48 new scenes, R 105000-105023 and C 106000-106023; the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48). A net ships only if its hypothesis holds AND neither family is more than 1 % worse than U_TH: U_TL replaces U_TH on the 1080 class (same cost), U_TW needs a timing round.",
