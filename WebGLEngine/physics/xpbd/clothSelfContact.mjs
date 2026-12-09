@@ -285,3 +285,174 @@ export function frictionGradientCS(x, cur, faces, edges, kind, p, q, ids, R, K, 
     }
     return g;
 }
+
+// ---------- DAT with pairs (H107): nedo/collision/dat.py and separators.py ----------
+// For each pair, a separating plane between the two primitives at the move's start; each vertex's move is cut short
+// (by gamma) where it would cross its plane. fractions[i] = the smallest cut over every pair vertex i is in (1 = none).
+const FP32_EPS = 1.1920929e-7, SEPARATION_EPS = 1e-6, ULP_FACTOR = 4, SMALL = 1e-9, MARGIN = 1 / 0.94;
+export const separationEps = (scale) => Math.max(SEPARATION_EPS, ULP_FACTOR * FP32_EPS * scale);
+const V = {
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+    scale: (s, a) => [s * a[0], s * a[1], s * a[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len2: (a) => a[0] * a[0] + a[1] * a[1] + a[2] * a[2], amax: (a) => Math.max(Math.abs(a[0]), Math.abs(a[1]), Math.abs(a[2])),
+};
+const pt = (x, i) => [x[3 * i], x[3 * i + 1], x[3 * i + 2]];
+
+export function expandBox(lo, hi, motion) {
+    const scale = Math.max(1, V.amax(lo), V.amax(hi)), extent = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+    const pad = (motion + 24 * separationEps(scale) + 0.01 * extent) * MARGIN + 1e-5 * scale;
+    return [[lo[0] - pad, lo[1] - pad, lo[2] - pad], [hi[0] + pad, hi[1] + pad, hi[2] + pad]];
+}
+const separated = (A, B) => A[1][0] < B[0][0] || B[1][0] < A[0][0] || A[1][1] < B[0][1] || B[1][1] < A[0][1] || A[1][2] < B[0][2] || B[1][2] < A[0][2];
+const boxOf = (ps, ds) => {
+    const lo = [0, 1, 2].map((q) => Math.min(...ps.map((p) => p[q]))), hi = [0, 1, 2].map((q) => Math.max(...ps.map((p) => p[q])));
+    return expandBox(lo, hi, Math.sqrt(Math.max(...ds.map(V.len2))));
+};
+
+function certify(raw, pos, neg) {
+    const length = Math.sqrt(V.len2(raw));
+    if (length <= SMALL) return { valid: false, n: [0, 0, 0], support: neg[0], gap: 0 };
+    const n = V.scale(1 / length, raw), origin = neg[0];
+    let posMin = V.dot(n, V.sub(pos[0], origin));
+    for (let i = 1; i < pos.length; i++) posMin = Math.min(posMin, V.dot(n, V.sub(pos[i], origin)));
+    let support = neg[0], negMax = 0;
+    for (let i = 1; i < neg.length; i++) { const p = V.dot(n, V.sub(neg[i], origin)); if (p > negMax) { negMax = p; support = neg[i]; } }
+    const gap = posMin - negMax;
+    return { valid: gap > 0, n, support, gap };
+}
+const certifyUnoriented = (axis, pos, neg) => { const r = certify(axis, pos, neg); return r.valid ? r : certify(V.scale(-1, axis), pos, neg); };
+function featureCross(u, v) {
+    const u2 = V.len2(u), v2 = V.len2(v);
+    if (u2 <= SMALL * SMALL || v2 <= SMALL * SMALL) return [0, 0, 0];
+    const c = V.cross(u, v), c2 = V.len2(c);
+    if (c2 <= 1e-8 * u2 * v2) return [0, 0, 0];
+    return V.scale(1 / Math.sqrt(c2), c);
+}
+function closestOnSegment(p, a, b) {
+    const d = V.sub(b, a), d2 = V.len2(d);
+    if (d2 <= SMALL * SMALL) return a;
+    if (V.len2(V.sub(p, a)) <= V.len2(V.sub(p, b))) return V.add(a, V.scale(Math.min(Math.max(V.dot(V.sub(p, a), d) / d2, 0), 1), d));
+    return V.sub(b, V.scale(Math.min(Math.max(V.dot(V.sub(p, b), V.scale(-1, d)) / d2, 0), 1), d));
+}
+export function vtSeparator(v, a, b, c, eps) {
+    const [u, s, t] = triangleClosest(...v, ...a, ...b, ...c);
+    const closest = [0, 1, 2].map((q) => u * a[q] + s * b[q] + t * c[q]);
+    let best = certifyUnoriented(V.sub(v, closest), [v], [a, b, c]);
+    if (best.valid && best.gap >= 2 * eps) return best;
+    if (!best.valid) best = { n: [0, 0, 0], support: a, gap: 0 };
+    const fn = featureCross(V.sub(b, a), V.sub(c, a));
+    for (let i = 0; i < 4; i++) {
+        const axis = i === 0 ? fn : i === 1 ? V.cross(fn, V.sub(b, a)) : i === 2 ? V.cross(fn, V.sub(c, a)) : V.cross(fn, V.sub(c, b));
+        const r = certifyUnoriented(axis, [v], [a, b, c]);
+        if (r.valid && r.gap > best.gap) best = r;
+    }
+    return best;
+}
+export function eeSeparator(a0, a1, b0, b1, eps) {
+    const da = V.sub(a1, a0), db = V.sub(b1, b0);
+    const [s, t] = edgeEdgeClosest(...a0, ...a1, ...b0, ...b1, SMALL * SMALL);
+    const axis0 = V.sub(V.add(a0, V.scale(s, da)), V.add(b0, V.scale(t, db)));
+    let best = certifyUnoriented(axis0, [a0, a1], [b0, b1]);
+    if (best.valid && best.gap >= 2 * eps) return best;
+    if (!best.valid) best = { ...best, gap: 0 };
+    const da2 = V.len2(da), db2 = V.len2(db), crossAxis = featureCross(db, da);
+    for (let i = 1; i < 8; i++) {
+        let axis = crossAxis;
+        if (i === 2) axis = V.sub(a0, closestOnSegment(a0, b0, b1));
+        else if (i === 3) axis = V.sub(a1, closestOnSegment(a1, b0, b1));
+        else if (i === 4) axis = V.sub(closestOnSegment(b0, a0, a1), b0);
+        else if (i === 5) axis = V.sub(closestOnSegment(b1, a0, a1), b1);
+        else if (i === 6) axis = da2 > SMALL * SMALL ? V.sub(axis0, V.scale(V.dot(axis0, da) / da2, da)) : [0, 0, 0];
+        else if (i === 7) axis = db2 > SMALL * SMALL ? V.sub(axis0, V.scale(V.dot(axis0, db) / db2, db)) : [0, 0, 0];
+        const r = certifyUnoriented(axis, [a0, a1], [b0, b1]);
+        if (r.valid && r.gap > best.gap) best = r;
+    }
+    return best;
+}
+export function divisionPlane(n, support, gap, posApproach, negApproach, eps) {
+    let ratio = 0.5;
+    if (gap >= 2 * eps) {
+        const total = posApproach + negApproach;
+        if (total > 0) ratio = negApproach / total;
+        const lo = Math.max(0.05, eps / gap);
+        ratio = Math.min(Math.max(ratio, lo), 1 - lo);
+    }
+    return V.add(support, V.scale(ratio * gap, n));
+}
+export function planeTruncationT(v, dv, n, d, gamma, minDist = 0) {
+    const s0 = V.dot(n, V.sub(v, d)) - minDist, s1 = s0 + V.dot(n, dv);
+    if (s0 < 0) return s1 >= s0 ? 1 : 0;
+    if (s1 >= 0) return 1;
+    return Math.min(Math.max(s0 / (s0 - s1) * gamma, 0), 1);
+}
+const pairEps = (a, b, c, d) => separationEps(Math.max(1, Math.max(V.amax(a), V.amax(b)), Math.max(V.amax(c), V.amax(d))));
+
+// origin: the positions the move starts from; disp: the proposed move. Returns fractions (Float64Array, 1 = no cut).
+export function datFractions(origin, disp, pairs, faces, edges, gamma) {
+    const n = origin.length / 3, fr = new Float64Array(n).fill(1);
+    const clip = (i, p, d, nrm, plane, eps) => { const t = planeTruncationT(p, d, nrm, plane, gamma, eps); if (t < 1) fr[i] = Math.min(fr[i], t); };
+    const zero = (ds) => ds.every((d) => V.len2(d) === 0);
+    for (const [v, f] of pairs.vt) {
+        const ids = [faces[3 * f], faces[3 * f + 1], faces[3 * f + 2]];
+        const pv = pt(origin, v), dv = pt(disp, v), P = ids.map((i) => pt(origin, i)), D = ids.map((i) => pt(disp, i));
+        if (separated(boxOf([pv], [dv]), boxOf(P, D)) || zero([dv, ...D])) continue;
+        const eps = pairEps(pv, P[0], P[1], P[2]), sep = vtSeparator(pv, P[0], P[1], P[2], eps);
+        if (!(sep.gap > 0)) continue;
+        const vApp = Math.max(-V.dot(sep.n, dv), 0), tApp = Math.max(V.dot(sep.n, D[0]), V.dot(sep.n, D[1]), V.dot(sep.n, D[2]), 0);
+        const plane = divisionPlane(sep.n, sep.support, sep.gap, vApp, tApp, eps), neg = V.scale(-1, sep.n);
+        clip(v, pv, dv, sep.n, plane, eps);
+        ids.forEach((i, k) => clip(i, P[k], D[k], neg, plane, eps));
+    }
+    for (const [ea, eb] of pairs.ee) {
+        const ids = [edges[2 * ea], edges[2 * ea + 1], edges[2 * eb], edges[2 * eb + 1]];
+        const P = ids.map((i) => pt(origin, i)), D = ids.map((i) => pt(disp, i));
+        if (separated(boxOf(P.slice(0, 2), D.slice(0, 2)), boxOf(P.slice(2), D.slice(2))) || zero(D)) continue;
+        const eps = pairEps(P[0], P[1], P[2], P[3]), sep = eeSeparator(P[0], P[1], P[2], P[3], eps);
+        if (!(sep.gap > 0)) continue;
+        const aApp = Math.max(-V.dot(sep.n, D[0]), -V.dot(sep.n, D[1]), 0), bApp = Math.max(V.dot(sep.n, D[2]), V.dot(sep.n, D[3]), 0);
+        const plane = divisionPlane(sep.n, sep.support, sep.gap, aApp, bApp, eps), neg = V.scale(-1, sep.n);
+        clip(ids[0], P[0], D[0], sep.n, plane, eps); clip(ids[1], P[1], D[1], sep.n, plane, eps);
+        clip(ids[2], P[2], D[2], neg, plane, eps); clip(ids[3], P[3], D[3], neg, plane, eps);
+    }
+    return fr;
+}
+
+// Edge-triangle intersections (H107's measure): a segment through a triangle, sharing no vertex with it. With a
+// filter (filterKeys), also counts those in DAT's scope: a crossing is OUT of scope when both of the edge's ends are
+// filtered against the triangle, since DAT never sees such a pair (H107, amendment 2). Returns { all, inScope }.
+export function intersections(x, faces, edges, filter = null) {
+    const nf = faces.length / 3, ne = edges.length / 2, cell = 0.03, grid = new Map(), key = (i, j, k) => `${i},${j},${k}`;
+    for (let f = 0; f < nf; f++) {
+        const P = [0, 1, 2].map((k) => pt(x, faces[3 * f + k])), lo = [0, 1, 2].map((q) => Math.min(...P.map((p) => p[q]))), hi = [0, 1, 2].map((q) => Math.max(...P.map((p) => p[q])));
+        for (let i = Math.floor(lo[0] / cell); i <= Math.floor(hi[0] / cell); i++) for (let j = Math.floor(lo[1] / cell); j <= Math.floor(hi[1] / cell); j++)
+            for (let k = Math.floor(lo[2] / cell); k <= Math.floor(hi[2] / cell); k++) { const kk = key(i, j, k); let l = grid.get(kk); if (!l) grid.set(kk, (l = [])); l.push(f); }
+    }
+    let count = 0, inScope = 0;
+    for (let e = 0; e < ne; e++) {
+        const a = edges[2 * e], b = edges[2 * e + 1], A = pt(x, a), B = pt(x, b), seen = new Set();
+        const lo = [0, 1, 2].map((q) => Math.min(A[q], B[q])), hi = [0, 1, 2].map((q) => Math.max(A[q], B[q]));
+        for (let i = Math.floor(lo[0] / cell); i <= Math.floor(hi[0] / cell); i++) for (let j = Math.floor(lo[1] / cell); j <= Math.floor(hi[1] / cell); j++)
+            for (let k = Math.floor(lo[2] / cell); k <= Math.floor(hi[2] / cell); k++) for (const f of grid.get(key(i, j, k)) || []) {
+                if (seen.has(f)) continue; seen.add(f);
+                const t = [faces[3 * f], faces[3 * f + 1], faces[3 * f + 2]];
+                if (t.includes(a) || t.includes(b)) continue;
+                if (segmentHitsTriangle(A, B, pt(x, t[0]), pt(x, t[1]), pt(x, t[2]))) {
+                    count++;
+                    if (filter && !(filter.vt.has(a * nf + f) && filter.vt.has(b * nf + f))) inScope++;
+                }
+            }
+    }
+    return { all: count, inScope: filter ? inScope : null };
+}
+// Moller-Trumbore on the segment A->B, parameter strictly inside (0, 1) and the hit strictly inside the triangle.
+export function segmentHitsTriangle(A, B, p0, p1, p2) {
+    const d = V.sub(B, A), e1 = V.sub(p1, p0), e2 = V.sub(p2, p0), h = V.cross(d, e2), det = V.dot(e1, h);
+    if (Math.abs(det) < 1e-20) return false;
+    const s = V.sub(A, p0), u = V.dot(s, h) / det;
+    if (u <= 0 || u >= 1) return false;
+    const q = V.cross(s, e1), v = V.dot(d, q) / det;
+    if (v <= 0 || u + v >= 1) return false;
+    const t = V.dot(e2, q) / det;
+    return t > 0 && t < 1;
+}

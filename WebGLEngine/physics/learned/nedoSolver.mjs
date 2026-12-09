@@ -20,6 +20,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 import { evaluate } from "../xpbd/incrementalPotential.mjs";
 import { forward } from "./nedoNet.mjs";
+import { datFractions } from "../xpbd/clothSelfContact.mjs";
 
 export const NEDO_SOLVER = Object.freeze({ queryRadius: 0.02, gamma: 0.85, initialScale: 1e-4, prepareRefreshes: 8 });
 
@@ -31,13 +32,16 @@ export function createState(positions, velocity) {
 }
 
 // DAT's _apply_truncation with every fraction 1 (no pairs): returns the positions and whether to refresh.
-export function datProject(reference, proposed, current, radius) {
+// H107: fractions (DAT's per-vertex cut from the pairs' separating planes) scale each move first; absent, every
+// fraction is 1 and nothing is multiplied, so the no-pairs path is the same arithmetic as before.
+export function datProject(reference, proposed, current, radius, fractions = null) {
     const n = current.length / 3, out = new Float64Array(current.length);
     let refresh = false;
     const refreshRadius = radius * (1 - 1e-6);
     for (let i = 0; i < n; i++) {
         const k = 3 * i;
-        const dx = proposed[k] - current[k], dy = proposed[k + 1] - current[k + 1], dz = proposed[k + 2] - current[k + 2];
+        let dx = proposed[k] - current[k], dy = proposed[k + 1] - current[k + 1], dz = proposed[k + 2] - current[k + 2];
+        if (fractions) { const f = fractions[i]; dx *= f; dy *= f; dz *= f; }
         const ox = current[k] - reference[k], oy = current[k + 1] - reference[k + 1], oz = current[k + 2] - reference[k + 2];
         const a = dx * dx + dy * dy + dz * dz, b = 2 * (ox * dx + oy * dy + oz * dz), c = ox * ox + oy * oy + oz * oz - radius * radius;
         let budget = 1;
@@ -94,20 +98,26 @@ function* stepBody(state, model, ctx, opts) {
         }
     }
     if (ctx.pinTargets) { placePins(model, inertial, ctx.pinTargets); if (target !== inertial) placePins(model, target, ctx.pinTargets); }
-    if (!state.reference) state.reference = Float64Array.from(x);
+    // H107: self-contact. sc = { faces, edges, filter, detect(x) -> pairs }. The pairs belong to the snapshot: detected
+    // with it, carried with it across steps, and re-detected whenever DAT refreshes it (Solver._truncate).
+    const sc = opts.selfContact || null;
+    const project = (proposed, from) => datProject(state.reference, proposed, from, radius,
+        sc && (state.pairs.vt.length || state.pairs.ee.length) ? datFractions(from, proposed.map((q, i) => q - from[i]), state.pairs, sc.faces, sc.edges, cfg.gamma) : null);
+    const refreshTo = (positions) => { state.reference = Float64Array.from(positions); if (sc) state.pairs = sc.detect(state.reference); };
+    if (!state.reference) refreshTo(x);
     let candidate;
     if (target !== inertial) {
         candidate = Float64Array.from(x);
         for (let r = 0; r < cfg.prepareRefreshes; r++) {
-            const p = datProject(state.reference, target, candidate, radius);
+            const p = project(target, candidate);
             candidate = p.positions;
             if (!p.refresh) break;
-            state.reference = Float64Array.from(candidate);
+            refreshTo(candidate);
         }
     } else {
-        const p = datProject(state.reference, inertial, x, radius);
+        const p = project(inertial, x);
         candidate = p.positions;
-        if (p.refresh) state.reference = Float64Array.from(candidate);
+        if (p.refresh) refreshTo(candidate);
     }
     if (!state.history) {
         const s = Math.log(cfg.initialScale);
@@ -115,13 +125,14 @@ function* stepBody(state, model, ctx, opts) {
     }
     const ectx = { inertial, current: x, planes: ctx.planes || null, dt, gravity: ctx.gravity };
     for (let it = 0; it < opts.iterations; it++) {
+        if (sc) ectx.clothPairs = state.pairs;
         const grad = evaluate(model, candidate, ectx, { gradient: "nedo" }).grad;
         const out = yield { input: { gradient: grad, lastGradient: state.history.lastGradient, lastUpdate: state.history.lastUpdate, logScale: state.history.logScale }, pinned: model.pinned, graph: opts.graph };
         const proposed = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) proposed[i] = candidate[i] + out.update[i];
         if (ctx.pinTargets) placePins(model, proposed, ctx.pinTargets);
-        const p = datProject(state.reference, proposed, candidate, radius);
-        if (p.refresh) state.reference = Float64Array.from(p.positions);
+        const p = project(proposed, candidate);
+        if (p.refresh) refreshTo(p.positions);
         const moved = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) moved[i] = p.positions[i] - candidate[i];
         state.history = { lastGradient: out.rawGradient, lastUpdate: moved, logScale: out.logScale.map((s) => Math.min(s, capLog)) };
