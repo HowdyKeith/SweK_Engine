@@ -66,3 +66,34 @@ this; it is a model with two tallies and a switch. Of these flies in this scene;
 (slower while escape round 24 of this series trains).
 `node tools/ship/takeFlyGainDirectionGate.mjs run [--jobs N]` writes `brain/flyGainDirectionGateRound.jsonl`, which is
 committed byte for byte before `... read`. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-09, from `brain/flyGainDirectionGateRound.jsonl` as committed unread at bff3c17df; sha256 6fba4c57...)
+The checks held: 48 flies on both sets once each, their committed weights, a home for every life all three ways and the
+gate's choice; where the gate chose the corrected direction its home is BEFORE's; HOMEP draw 1 the same twice. The run was
+stopped twice by container restarts (after 16 and 72 of 96 jobs) and resumed; the command runs only jobs not yet in the
+file, and the checks above read every record.
+
+| | G1 | G2 | word |
+|---|---|---|---|
+| D1 GATE less BEFORE | +0.0038, t 0.95, p 0.343, 99% [-0.0065, +0.0139]: CANNOT | +0.0107, t 2.69, p 0.0072, 99% [+0.0004, +0.0210]: BETTER | **CANNOT BE TOLD** |
+| D2 GATE less OWN | -0.0120, t -2.82, p 0.0049, 99% [-0.0231, -0.0011]: WORSE | -0.0074, t -1.74, p 0.081, 99% [-0.0184, +0.0034]: CANNOT | **CANNOT BE TOLD** |
+
+* **D1**: `CANNOT BE TOLD` (BETTER on G2 only; a word needs both sets).
+* **D2**: `CANNOT BE TOLD` (WORSE on G1 only).
+* **Described, not tested** (gain over OWN by half of the fly's own home; 600 lives a half):
+
+  | | LOW half BEFORE | LOW half GATE | HIGH half BEFORE | HIGH half GATE | gate chose the direction |
+  |---|---|---|---|---|---|
+  | G1 | +0.0460 | +0.0232 | -0.0775 | -0.0471 | 36.4% of fly-lives |
+  | G2 | +0.0459 | +0.0290 | -0.0822 | -0.0439 | 37.0% |
+
+**Against the expectations**: D1 BETTER on both sets (75): **did not come**. D2 BETTER on both sets (80): **did not come**.
+The HIGH half's gate cost within 0.03 of 0 (65): **did not come** (-0.047 and -0.044).
+
+**What it says**: the gate does not separate the direction's help from its cost. It took about 40% of the cost off the
+well homed half (-0.078 to -0.047, -0.082 to -0.044), and about 40-50% of the help off the poorly homed half (+0.046 to
++0.023 and +0.029) with it, so on all lives it lands about where BEFORE does, and still at or below the fly's own. The
+scratch's split (+0.054 kept, the cost down to -0.007) did not hold on fresh lives. That signal was chosen after seeing it,
+on 150 lives, as section 1 said; this is what that disclosure was for, and I expected it to hold at 75 and it did not. The
+length of the tally before the turn against after it marks lives where the correction is taken, not lives where it helps.
+Of these flies in this scene; nothing here is of the animal.

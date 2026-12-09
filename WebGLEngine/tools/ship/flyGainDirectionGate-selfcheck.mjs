@@ -15,9 +15,14 @@
 //   T11 an expectation moved 1. None went 0 red in the end. TWO DID AT FIRST: T5 and T8 went 0 red, because every planted record had BEFORE at OWN and no check flew flyOne's BEFORE against the
 //   tally's own. Added: flyOne on the gate's own lives must match TurnTally OWN and BEFORE to the bit (T8), and a planted case with BEFORE 0.03 below OWN, where D1 reads BETTER and D2 WORSE (T5).
 //   That case was first written expecting D2 CANNOT, which was wrong -- on the lives where the gate chose BEFORE it takes BEFORE's lower homes -- and the baseline said so. Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-09, after the one read) -- same runner, rows red: V1 the D1 word BETTER in the note 1 | V2 an expectation marked came 1 | V3 the restarts not said 1 |
+//   V4 the row left open 1 | V5 one set decides the pair 2 | V6 the gate's rule moved after the read 2 | V8 a flight on a whole set after the marker 1 | V7b the gate's choice recorded the
+//   other way 2 | V9 the re-flight's gate flown as BEFORE 1. V7 (the re-flight's comparison narrowed to OWN) WENT 0 RED: it weakened the check itself, and nothing checks the check's own
+//   field list; V7b and V9 break what that comparison guards instead, and both go red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as W from "./flyGainDirectionGate.mjs";
 import * as A from "./flyAuditLifeUnit.mjs";
@@ -107,5 +112,31 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_GAIN_DIRECTION_GATE_WIP.md section 7): the only flights on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at bff3c17df before it was read, and is read here from the file; three flies flown again on four lives each, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL);
+    ok("!! the results file is the one the run wrote: 97 records, sha256 6fba4c57322b2746... (resumed twice after container restarts)", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "6fba4c57322b2746ff6db9e99b93e25926b976c69dad554cd4a5a16dc7b9a0b8");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R).slice(1)) === J([
+        "  D1 GATE less BEFORE on G1: mean +0.0038, sd 0.1370, t 0.95, p 3.432e-1 CANNOT | 99% [-0.0065, +0.0139] CANNOT: CANNOT",
+        "  D1 GATE less BEFORE on G2: mean +0.0107, sd 0.1381, t 2.69, p 7.184e-3 BETTER | 99% [+0.0004, +0.0210] BETTER: BETTER",
+        "  D2 GATE less OWN on G1: mean -0.0120, sd 0.1474, t -2.82, p 4.913e-3 WORSE | 99% [-0.0231, -0.0011] WORSE: WORSE",
+        "  D2 GATE less OWN on G2: mean -0.0074, sd 0.1476, t -1.74, p 8.138e-2 CANNOT | 99% [-0.0184, +0.0034] CANNOT: CANNOT",
+        "      described G1: gain over OWN, LOW half BEFORE +0.0460 GATE +0.0232; HIGH half (600) BEFORE -0.0775 GATE -0.0471; the gate gave the corrected direction on 36.4% of fly-lives",
+        "      described G2: gain over OWN, LOW half BEFORE +0.0459 GATE +0.0290; HIGH half (600) BEFORE -0.0822 GATE -0.0439; the gate gave the corrected direction on 37.0% of fly-lives",
+        "-> D1: CANNOT BE TOLD",
+        "-> D2: CANNOT BE TOLD"]), J(W.readingLines(R).slice(1, 3)));
+    ok("!! *** D1: CANNOT BE TOLD (BETTER on G2 only) *** -- *** D2: CANNOT BE TOLD (WORSE on G1 only) ***", R.d1 === 2 && R.d2 === 2 && R.D1[0].word === 2 && R.D1[1].word === 0 && R.D2[0].word === 1 && R.D2[1].word === 2);
+    const again = (arm, s, k) => { const r = lines.find((x) => x.kind === "fly" && x.arm === arm && x.s === s && x.set === k), a = W.flyOne(arm, s, k, F, W.SETS[k].slice(0, 4));
+        return ["own", "before", "gate", "chose"].every((w) => J(a[w]) === J(r[w].slice(0, 4))); };
+    ok("!! FLOWN AGAIN AFTER THE READING: HOMEP draw 1 on G1, COURSE64 draw 7 on G2 and H16BYC draw 12 on G2 give their first four lives' homes all three ways and the gate's choices to the bit", again("HOMEP", 1, 1) && again("COURSE64", 7, 2) && again("H16BYC", 12, 2));
+    const note = src("brain/FLY_GAIN_DIRECTION_GATE_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the restarts, every expectation against what came",
+        /## 7\. The result/.test(note) && /\* \*\*D1\*\*: `CANNOT BE TOLD`/.test(res) && /\* \*\*D2\*\*: `CANNOT BE TOLD`/.test(res) && /bff3c17df/.test(res) && /stopped twice by container restarts/.test(res) &&
+        /D1 BETTER on both sets \(75\): \*\*did not come\*\*/.test(res) && /D2 BETTER on both sets \(80\): \*\*did not come\*\*/.test(res) && /within 0\.03 of 0 \(65\): \*\*did not come\*\*/.test(res) && /did not hold on fresh lives/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-gain-direction-on-high-half"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and both words", /blocker: "DONE -- read 2026-12-09 \(brain\/FLY_GAIN_DIRECTION_GATE_WIP\.md section 7\):[^"]*D1 \(against BEFORE\) CANNOT BE TOLD[^"]*D2 \(against OWN\) CANNOT BE TOLD/.test(row));
+    const post = src("tools/ship/flyGainDirectionGate-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies only the three re-flights, on four lives each, and starts no process", (post.match(/W\.flyOne\(/g) || []).length === 1 && /W\.SETS\[k\]\.slice\(0, 4\)/.test(post) && !/W\.lifeOf\(/.test(post));
+});
 console.log(`\nflyGainDirectionGate-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
