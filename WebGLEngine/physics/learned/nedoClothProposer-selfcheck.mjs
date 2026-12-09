@@ -58,13 +58,13 @@ console.log("1-2. THE ADJUDICATOR SAYS BOTH NO AND YES");
     ok("...the accepted run's reference converged on every one of its solves, and counts them", (() => { const y = C.adjudicateOn("HANG", C.candidateOf(2), { steps: SHORT }); return y.refConverged === SHORT; })());
     const tw = C.adjudicateOn("TWIST", C.candidateOf(2), { steps: SHORT });
     ok("NeDO on TWIST keeps its turning pins on their targets", tw.pins === true && tw.finite === true, tw.reason);
-    const vNaN = { iterations: 20, arm: { id: "VNAN", make: (sc, m) => { const st = C.nedoArm(20, W).make(sc, m); return (x, v, n) => { const r = st(x, v, n); return { x: r.x, v: Float64Array.from(r.v).fill(NaN) }; }; } } };
+    const vNaN = { iterations: 20, arm: { id: "VNAN", make: (sc, m) => { const st = C.nedoArm(20, W).make(sc, m); return (x, v, n) => { const r = st(x, v, n); const vv = Float64Array.from(r.v); vv[7] = NaN; return { x: r.x, v: vv }; }; } } };
     ok("a velocity that goes non-finite is refused too", /non-finite/.test(C.adjudicateOn("HANG", vNaN, { steps: SHORT }).reason));
     const zMover = { iterations: 20, arm: { id: "PIN-Z", make: (sc, m) => { const st = C.nedoArm(20, W).make(sc, m); return (x, v, n) => { const r = st(x, v, n); const y = Float64Array.from(r.x); y[3 * sc.pins[1] + 2] += 1e-9; return { x: y, v: r.v }; }; } } };
     const yMover = { iterations: 20, arm: { id: "PIN-Y", make: (sc, m) => { const st = C.nedoArm(20, W).make(sc, m); return (x, v, n) => { const r = st(x, v, n); const y = Float64Array.from(r.x); y[3 * sc.pins[1] + 1] -= 1e-9; return { x: y, v: r.v }; }; } } };
     ok("a pin moved a nanometre in z, or in y, is refused", /pin/.test(C.adjudicateOn("HANG", zMover, { steps: 1 }).reason) && /pin/.test(C.adjudicateOn("HANG", yMover, { steps: 1 }).reason));
     ok("another reference is used when asked, and recorded", C.adjudicateOn("HANG", C.candidateOf(2), { steps: 1, reference: "h96" }).reference === "h96" &&
-       C.adjudicateOn("HANG", C.candidateOf(2), { steps: 1, reference: "h7" }).reason === "no reference h7");
+       C.adjudicateOn("HANG", C.candidateOf(2), { steps: 1, reference: "h7" }).reason === "no reference h7" && C.adjudicateOn("HANG", C.candidateOf(2), { steps: 1, reference: "h7" }).pass === false);
     ok("no candidate is refused as no candidate", C.adjudicateOn("HANG", null).reason === "no candidate" && C.adjudicateOn("HANG", { iterations: 5, arm: null }).reason === C.adjudicateOn("HANG", { iterations: 10, arm: null }).reason);
     let e = null; try { C.setReference("h7"); } catch (x) { e = x.message; }
     ok("an unknown reference cannot be set", e === "nedoClothProposer: no reference h7" && C.reference() === "h101");
@@ -82,7 +82,8 @@ console.log("\n2b. THE KEY'S EDGES (judge(), the decision adjudicateOn() returns
     ok("a largest just above 0.1 is refused, named", J([0.001, 0.001, 0.1000001]).reason === "REFUSED: largest step gap 1.00e-1 > 0.1");
     ok("no gap at all is refused, named", J([null, null]).reason === "REFUSED: no step had a gap" && J([null, null]).leftOut === 2);
     ok("non-finite outranks the gap, and pins outrank it too", J([0], false).reason === "REFUSED: a position went non-finite" && J([0], true, false).reason === "REFUSED: a pin left its target" && J([0], true, false).pass === false);
-    ok("the weights load, and say so", (await C.ready()) === true);
+    ok("the weights load, and say so", (await C.ready()) === true && (C.setWeights(null), (await C.ready()) === true) && C.weights() !== null && C.weights() !== W);
+    C.setWeights(W);
     ok("the score's value is steps per second at the measured cost", C.score(C.candidateOf(0)) === 1000 / (5 * C.CPU_MS_PER_ITERATION));
     ok("the notes state the key's numbers", /median step gap <= 0\.01, largest <= 0\.1/.test(C.proposerSpecs()[0].notes));
 }

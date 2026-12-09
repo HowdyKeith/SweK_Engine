@@ -110,6 +110,26 @@ console.log("\n3. PART I AND PART II, RUN FOR REAL ON A SHORT WINDOW (HANG)");
     ok("...and it follows the cold solve's trajectory", r0.iterations === a.coldIt && r1.iterations === b.coldIt, `${r0.iterations}/${r1.iterations} against ${a.coldIt}/${b.coldIt}`);
 }
 
+console.log("\n3b. EDGES THE SECOND SABOTAGE PASS FOUND");
+{
+    const r = fabricated(), clone = (o) => JSON.parse(JSON.stringify(o));
+    const red = (x, n) => H.checksOf(x).find((c) => c.name.startsWith(n + " ")).pass === false;
+    const a = clone(r); a.partOne[1].table[20].reference = "h96";
+    ok("one count judged by another reference fails check 1", red(a, 1));
+    const b = clone(r); b.partOne[0].table[10].ran = 30;
+    ok("a finite adjudication that stopped short fails check 2", red(b, 2));
+    const c = clone(r); c.partOne[2].search.directionOk = false;
+    ok("a search whose direction is not the score's fails check 3", red(c, 3));
+    const d = clone(r); d.partTwo[1].rows = d.partTwo[1].rows.slice(0, 299);
+    ok("one sheet short a row fails check 4", red(d, 4));
+    const e = H.checksOf({ ...r, partOneStatus: "NOT RUN", partOneWhy: null, partOne: [] })[0];
+    ok("part I NOT RUN with no reason reads '?' in check 1's detail (the command refuses NOT RUN without --why), and the header prints the reason", e.detail === "not run: ?" && e.pass === true && H.report({ ...r, partOneStatus: "NOT RUN", partOneWhy: "H101 failed", partOne: [] })[0] === "[h102] reference h101; part I NOT RUN (H101 failed); part II 300 steps per sheet");
+    const row = (rel) => ({ coldIt: 1, warmIt: 1, coldOk: true, warmOk: true, rel, dist: 0, nedoMs: 0, coldMs: 0, warmMs: 0, warmFinite: true });
+    ok("AGREE needs a graded solve, and 1e-9 exactly is not agreement", H.partTwoSummary([{ rows: [] }]).agree === false && H.partTwoSummary([{ rows: [row(1e-9)] }]).disagree === 1 && H.partTwoSummary([{ rows: [row(0.99e-9)] }]).agree === true);
+    const W = C.weights(), p2 = H.partTwo("HANG", W, { steps: 1, reference: "h96" });
+    ok("part II uses the reference asked for, and rel is dE / den", p2.reference === "h96" && p2.rows[0].rel === p2.rows[0].dE / p2.rows[0].den, `${p2.rows[0].dE} / ${p2.rows[0].den}`);
+}
+
 console.log("\n4. THE COMMAND HANDS ITS CHILDREN EVERY FLAG'S VALUE");
 {
     const { childArgs } = await import("./headToHead102Cmd.mjs");
