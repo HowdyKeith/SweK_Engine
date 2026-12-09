@@ -4264,3 +4264,48 @@ Each change below was made while building; none follows a 60-step adjudication o
 8. **The triage row's provenance is `measured` from H99's run**, which drove the knob across all three values on all three sheets over 300 steps with H96's reference. Its numbers are in the row's key; H102's 60-step verdicts are added when Part I has run.
    - `physics/labScenes-selfcheck.mjs` could not see H98's cloth scene at all: its page parser wants params inline, and `cloth: labSceneDef(loadNedo)` has none. So "every scene on the page has a triage row" had held without it. It now reads module-built scenes' params from the module (pin 25 -> 26).
 9. **Shortened windows are refused by check 2.** The gate drives the route over 2 steps through `SWEK_NEDO_CLOTH_STEPS`. Every verdict records its window, and check 2 refuses any reading that is not 60 steps.
+
+## Round H101, RESULT (2026-12-09): WEIGHED IN ALL THREE -- THE STRONGER REFERENCE CLEARS THE BAR THE FIRST ONE MISSED
+**H101'S REFERENCE CONVERGED ON n OF m SOLVES: H96 8091 OF 8100 (99.89 PERCENT), H97 6282 OF 6300 (99.71), H99 8969 OF 9000 (99.66).** The bar is unchanged at 99.5. Every check in each round passes, so all three rounds are weighed. Their raw results are in `brain/rig-results/head-to-head9{6,7,9}-h101.json`, run here on the CPU with `--parts 3`.
+- **Where the failures were:** DRAPE is again the weak scene: 2691 of 2700 converged in H96, 2082 of 2100 in H97. HANG and TWIST converged on every solve in all three rounds.
+- **The reference's other conditions:** its energy estimate is below 1e-9 of every denominator, worst 7.19e-13. It is beaten on 0 steps.
+- **Expectation:** check 5 passing in all three, 55 percent. **It happened.**
+- **What the change did to the gaps:** nothing that shows. To the four digits printed, every arm's median gap is the same as in H99's run on H96's reference. For example, released NeDO at 5 on HANG is 0.0200 both times. The stronger reference reached the minima the weaker one stalled just short of, and the minima did not move.
+
+**What was blind.** H101 was registered after H99's run had printed the gaps of XPBD (matched) and both NeDO arms. Readings of those arms are therefore not blind: all of H97 and H99, and H96's A, B and E. **H96's shipped XPBD arms and both 200-iteration arms had never been run in full, so H96's C, D and F are the blind readings here.**
+
+**H96:**
+`VERDICT: XPBD (MATCHED) AT 5 ITERATIONS, MEDIAN STEP GAP: HANG 0.9558 / DRAPE 0.8613 / TWIST 0.9992; THE GAP FALLS FROM 5 TO 10 TO 20 ITERATIONS IN EVERY SCENE: NO; AT 20 ITERATIONS XPBD (MATCHED) IS WITHIN 2X OF ITS 200-ITERATION FLOOR IN 3 OF 3 SCENES; THE MATCHED COMPLIANCE HAS THE SMALLER GAP AT 5 ITERATIONS IN 2 OF 3 SCENES; DRIFT FROM IMPLICIT EULER AFTER 1 S, XPBD (MATCHED) AT 5: HANG 0.5794 / DRAPE 1.0163 / TWIST 0.0832; XPBD (SHIPPED) AT 200 ITERATIONS, MEDIAN STEP GAP: HANG 1.7569 / DRAPE 0.9809 / TWIST 1.0000`
+- **A** (every median above 0.1): hit, at 60 percent.
+- **B** (the gap falls from 5 to 10 to 20 in every scene): **miss**, at 75 percent; it reads NO.
+- **C** (blind): 3 OF 3 came out, the reading given 30 percent. It beat the 0 OF 3 given 35.
+- **D** (blind; at least 2 OF 3): hit, at 60 percent.
+- **E** (HANG drift above 0.02): hit, at 70 percent; it is 0.58.
+- **F** (blind; shipped at 200, every median above 0.1): hit, at 80 percent.
+- **The shipped arm gets worse with more iterations.** At 200 iterations its median gap is above 1 on HANG (1.76): further from the minimum than the inertial guess. Its 200-iteration gap is larger than its 5-iteration gap in all three scenes: HANG 1.76 against 0.97, DRAPE 0.98 against 0.84, TWIST 1.0000 against 0.9999. Rigid structural constraints converge to a different problem than NeDO's stretchy energy, so iterating harder takes the shipped arm further from that energy's minimum.
+- **The matched arm doesn't improve with iterations.** Its gap sits near 1 from 5 iterations to 200: HANG 0.93 to 0.96, TWIST 0.9992 to 0.9998.
+
+**H97:**
+`VERDICT: NEDO AT 5 ITERATIONS, MEDIAN STEP GAP: HANG 0.0200 / DRAPE 0.0501 / TWIST 0.0303; NEDO HAS THE SMALLER MEDIAN GAP THAN XPBD (MATCHED) AT THE SAME ITERATIONS IN 9 OF 9; NEDO'S GAP FALLS FROM 5 TO 10 TO 20 IN EVERY SCENE: NO; NEDO STAYS BOUNDED AT 5 ITERATIONS IN EVERY SCENE: YES; DRIFT FROM IMPLICIT EULER AFTER 1 S, NEDO AT 5: HANG 0.2503 / DRAPE 0.1477 / TWIST 9.99e-3; NEDO AT 5 IS CLOSER TO IMPLICIT EULER AFTER 1 S THAN XPBD (MATCHED) AT 5 IN 3 OF 3`
+- **A** (every median below 0.05): **miss** by a hair, at 50 percent; DRAPE is 0.0501.
+- **B**: hit, at 55 percent; 9 OF 9.
+- **C** (the gap falls in every scene): **miss**, at 60 percent. DRAPE rises from 0.0501 at 5 to 0.0512 at 10, then falls to 0.0166 at 20.
+- **D** (bounded): hit, at 75 percent.
+- **E** (HANG drift below XPBD's): hit, at 60 percent; 0.25 against 0.58.
+- **F**: hit, at 55 percent; 3 OF 3.
+
+**H99:**
+`VERDICT: OUR NEDO AT 5 ITERATIONS, MEDIAN STEP GAP: HANG 0.0681 / DRAPE 0.1581 / TWIST 0.1185; OURS HAVE THE SMALLER MEDIAN GAP THAN THE RELEASED WEIGHTS AT THE SAME ITERATIONS IN 0 OF 9; OURS HAVE THE SMALLER MEDIAN GAP THAN XPBD (MATCHED) AT THE SAME ITERATIONS IN 9 OF 9; OURS STAY BOUNDED AT 5 ITERATIONS IN EVERY SCENE: YES; OURS ARE WITHIN 2X OF THE RELEASED WEIGHTS' MEDIAN GAP AT 5 IN 0 OF 3`
+- **A** (every median below 0.2): hit, at 45 percent.
+- **B** (at most 3 OF 9): hit, at 75 percent; 0.
+- **C** (at least 5 OF 9): hit, at 40 percent; 9.
+- **D**: hit, at 60 percent.
+- **E** (at least 1 OF 3 within 2x): **miss**, at 45 percent; 0 OF 3.
+- The training's own expectation (20,000 steps on the first attempt, 70 percent) was graded in H99's RESULT.
+
+**What this settles, and what it does not:**
+- On NeDO's energy, XPBD at any iteration count or compliance lands about as far from each step's minimum as the inertial guess does. NeDO's released weights land within a few percent at 5 iterations and within about 1e-6 at 20 on HANG and TWIST.
+- DRAPE, with the sphere, is the exception for both NeDO arms: around 0.05 at 5 and 10 iterations, 0.017 at 20.
+- Our 20,000-step CPU training is bounded and beats XPBD everywhere. It is 2.4 to 4 times further from the minimum than the released weights at 5 iterations.
+- All of this is H96's yardstick: one material, one sheet size, one second, no self-contact.
+- **H102's precondition (§2) is met:** check 5 passes in all three rounds, so H102's Part I runs on H101's reference.
