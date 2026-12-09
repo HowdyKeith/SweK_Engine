@@ -1018,8 +1018,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // nameFirst +1 each; the rest held. Read off the gate's own census.
     // 2026-12-08 -- +1 gate, ui/dockNotify-selfcheck.mjs (the dock's cards and the peer job request waiting for approval), which defines its own name-first ok():
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
-    gates: 2830, usesOk: 2799, definesOk: 2750, importsOk: 0,
-    distinctDefinitions: 57, nameFirst: 2636, condFirst: 100, unknownSignature: 63,
+    // v4943 -- the merge of six chat branches and H96-H102: +61 gates, usesOk/definesOk/nameFirst +61 each, one new
+    // distinct definition (57 -> 58). Read off the gate's own census, not set.
+    gates: 2891, usesOk: 2860, definesOk: 2811, importsOk: 0,
+    distinctDefinitions: 58, nameFirst: 2697, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
