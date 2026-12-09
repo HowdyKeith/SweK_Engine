@@ -1352,3 +1352,18 @@ Predictions: 1 B at both HELD (75 %); 2 C at both MISSED (30 %); 3 theta below 0
 **Predictions (confidence).** 1 **theta_rule is within a factor of 3.16 of the CV-chosen theta at BOTH r/v 0.4 (0.3) and r/v 0.5 (0.03) (20 %).** 2 theta_rule is strictly monotone in r/v over the six (45 %). 3 the moving/plain raw drive ratio at S_p is at least 10 at every r/v (75 %). 4 the plain ellipse's alarm size at 0.2 rises strictly with r/v (55 %).
 **Verdict.** **SUPPORTED iff prediction 1 holds.** A SUPPORTED verdict licenses Round 60 (the rule's theta used as the only threshold at two NEW r/v, with the animals' data); a NOT SUPPORTED verdict means the threshold's constant is not set by this stimulus quantity and Round 60 will not be run in this form.
 **Said before the run.** The target thetas (0.3 and 0.03) come from the CV rounds, so the rule is tested against two numbers I already know; a pass at two points with one free definition is weak evidence, which is why Round 60 spends the rule on new r/v. The CV-chosen thetas are grid values (0.03, 0.1, 0.3, 1), so "within 3.16" is within one grid step.
+
+## Round 59 RESULTS (2026-12-09; `brain/crabDrive59Runs/` committed unread, 6 runs, read ONCE by `brain/crabDrive59Agg.mjs`, written and committed before any run): **NOT SUPPORTED (the threshold's constant is not the stripes' raw drive at the plain ellipse's alarm size)**
+| r/v | plain alarm size at 0.2 (at 1.0), deg | undivided moving alarm at 0.2 / 1.0 | theta_rule | moving/plain raw ratio at S_p |
+|---|---|---|---|---|
+| 0.35 | 23.7 (16.4) | 16.4 / 15.8 | 1.491 | 8.7 |
+| 0.4 | 25.4 (17.7) | 15.9 / 15.7 | 0.864 | 4.0 |
+| 0.45 | 26.0 (17.6) | 16.5 / 15.5 | 1.015 | 5.3 |
+| 0.5 | 27.7 (17.0) | 16.3 / 15.3 | 0.740 | 3.9 |
+| 0.55 | 26.5 (17.4) | 16.2 / 15.3 | 1.690 | 8.9 |
+| 0.6 | 27.6 (17.3) | 17.6 / 15.2 | 0.389 | 2.4 |
+theta_rule / theta_cv = 2.88 at r/v 0.4 (0.864 against 0.3) and 24.68 at r/v 0.5 (0.740 against 0.03). **Prediction 1 MISSED (20 %): the rule is within a factor of 3.16 at 0.4 and 25 times off at 0.5. 2 MISSED (monotone, 45 %). 3 MISSED (ratio at least 10 at every r/v; the ratios are 2.4 to 8.9; 75 %). 4 MISSED (the plain alarm size rises strictly with r/v: 27.7 at 0.5, 26.5 at 0.55; 55 %).**
+**What it says, plainly.**
+* **The rule's value is about 1, and the thetas the cross-validation chose are 0.03 to 0.3**: the CV thresholds are an order of magnitude or more BELOW the stripes' raw drive at the plain ellipse's alarm size, so the threshold is not holding the stripes back until the plain would alarm. At theta 0.03 to 0.3 it acts only on the stripes' earliest frames (the undivided stripes alarm at about 16 degrees at every r/v, essentially the starting size, with the plain at 24 to 28 degrees) and on the plain ellipse's own drive (which is of the order of 0.1).
+* **The ratio of moving to plain raw drive at the plain's alarm size is 2.4 to 8.9, not the 100-fold of the end of the exponential**: on the collision course the ellipse is small at the plain alarm, so the stripes' lead is smaller.
+* **Round 60 (the rule as the only threshold at two new r/v) is NOT RUN**: the registration said a NOT SUPPORTED verdict means the constant is not set by this quantity. The threshold's behaviour across r/v (0.3, 0.03, none, 0.1) remains unexplained; a different diagnostic would be needed (not tried): for example the alarm-frame changes at each theta of the grid on the plain and on the divided moving stripes, per r/v.
