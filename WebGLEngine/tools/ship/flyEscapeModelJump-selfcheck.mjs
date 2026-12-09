@@ -15,6 +15,9 @@
 //   scene 5. TWO WENT 0 RED AT FIRST: M6 (no planted case had a p between 0.01 and 0.05; now 32 of 48 above, p 0.029, must be CANNOT and 34 of 48 told) and M13 (the note check read only K1's
 //   expectations; it now reads K1-K3 and the described one). Baseline first pass: the count of flights before the marker was written 8; there are 7. Restored, sha256 all identical.
 //   SAID PLAINLY: section 2 prints the model fly's away ticks on the gate's own 12 lives (not the round's lives, and no trained fly's), so those were seen before the run.
+// VERDICT SABOTAGE LOG (2026-12-09, after the one read) -- same runner, rows red: V1 the K2 word SHORTER in the note 1 | V2 the correction to section 4 not said 1 | V3 an expectation marked
+//   otherwise 1 | V4 the row left open 1 | V5 the largest part the smallest 5 | V6 a re-flight from another fly 1 | V7 the whole round flown after the marker 1 | V8 the scene holds a jump 9 ticks 2.
+//   None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -115,5 +118,42 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md section 6): the only flights on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 81fba700f before it was read, and is read here from the file; three flights flown again on the round's lives, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, r23, r23sha, tl, tlsha);
+    ok("!! the results file is the one the run wrote: 100 records, sha256 45798677f08c4d6e...", lines.length === 100 && sha(bytes) === "45798677f08c4d6e4dd4b0e9eb895f8086a3fe956bea7baa639bb3bc132258d0");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R).slice(1)) === J([
+        "group      score   caught  away a life: strike  pass    none     jumps a life: strike  pass    none     strikes passes  distance at a strike jump",
+        "round 23   0.9378     0    2.5720  1.0093  16.3333   2.4371  0.0000  0.0000   2.5720  1.9545  8.9148",
+        "round 24   0.9333     0    2.7954  0.6897  17.8496   2.6591  0.0000  0.0000   2.7954  2.0916  11.4914",
+        "model      0.9558     0    1.9100  0.0750  12.1575   1.8125  0.0000  0.0000   1.9100  1.6000  1.4079",
+        "reflex     0.9191     0    3.0050  3.6900  19.1900   2.8625  0.0000  0.0000   3.0050  2.2150  13.4538",
+        "K1 (round 23's flies against the model, away on strikes): 48 above, 0 below, 0 equal; exact two-sided p 7.105e-15 LONGER",
+        "K1 (round 24's flies against the model, away on strikes): 47 above, 1 below, 0 equal; exact two-sided p 3.482e-13 LONGER",
+        "  THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL ON STRIKES",
+        "K2 (round 23's flies against the model, away on passs): 48 above, 0 below, 0 equal; exact two-sided p 7.105e-15 LONGER",
+        "K2 (round 24's flies against the model, away on passs): 48 above, 0 below, 0 equal; exact two-sided p 7.105e-15 LONGER",
+        "  THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL ON PASSES",
+        "K3 (round 23's flies against the model, away with no mover): 48 above, 0 below, 0 equal; exact two-sided p 7.105e-15 LONGER",
+        "K3 (round 24's flies against the model, away with no mover): 48 above, 0 below, 0 equal; exact two-sided p 7.105e-15 LONGER",
+        "  THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL WITH NO MOVER",
+        "  (three questions at alpha 0.01 each, a word on both rounds, no correction across them)",
+        "the gap in ticks away a life, all 96 trained flies less the model: strike 0.7737 (11.9%), pass 0.7745 (11.9%), none 4.9340 (76.1%); total 6.4821; the largest part: none"]), J(W.readingLines(R).slice(1, 3)));
+    ok("!! *** K1, K2, K3: THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL ON STRIKES, ON PASSES AND WITH NO MOVER (both rounds) *** -- *** THE LARGEST PART: NO MOVER (76.1%) ***", ["K1", "K2", "K3"].every((q) => R.K[q].word === 0 && R.K[q].by.every((t) => t.word === 0)) && R.largest === "none");
+    const g = R.groups, per = (x) => (x.away.strike + x.away.pass + x.away.none) / x.jumps.strike;
+    ok("!! DESCRIBED, AS SECTION 6 READS IT: away on strikes equals strikes a life in every group; no jump with a pass or nothing in sight; about 8 ticks away a jump for every group (7.80, 8.17, 8.02); the trained flies jump more often and at a farther strike", Object.values(g).every((x) => Math.abs(x.away.strike - x.strikes) < 1e-12 && x.jumps.pass === 0 && x.jumps.none === 0) &&
+        J([per(g.model), per(g["round 23"]), per(g["round 24"])].map((x) => x.toFixed(2))) === J(["7.80", "8.17", "8.02"]) && g["round 23"].jumps.strike > g.model.jumps.strike && g["round 24"].jumps.strike > g.model.jumps.strike && g["round 23"].dist > 5 * g.model.dist);
+    const again = (rec, act) => J({ kind: rec.kind, ...(rec.round ? { round: rec.round, s: rec.s, weightsHash: rec.weightsHash } : {}), ...W.flightOf(act, W.LIVES) }) === J(rec);
+    const m = lines.find((r) => r.kind === "model"), f1 = lines.find((r) => r.kind === "fly" && r.round === 23 && r.s === 1001), f2 = lines.find((r) => r.kind === "fly" && r.round === 24 && r.s === 1348);
+    ok("!! FLOWN AGAIN AFTER THE READING: the model, round 23's draw 1001 and round 24's draw 1348 give their records again on the 400 lives, to the bit", again(m, gfFly(1.2, 0.01)) && again(f1, W.flyOf(23, 1001, r23).act) && again(f2, W.flyOf(24, 1348, tl).act));
+    const note = src("brain/FLY_ESCAPE_MODEL_JUMP_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 6. The result"));
+    ok("the registration's RESULT SECTION (section 6) carries the three words, the commit, the largest part, the correction to section 4 said as read after seeing, every expectation against what came",
+        /## 6\. The result/.test(note) && ["K1", "K2", "K3"].every((q) => res.includes(`\`${W.WORDS[q][0]}\``)) && /81fba700f/.test(res) && /\*\*No mover\.\*\*/.test(res) && /\*\*That was wrong, and the table shows why\*\*; this reading was made after seeing the numbers, and is not tested/.test(res) &&
+        /K1 LONGER \(55\): \*\*came\*\*\. K2 LONGER \(60\): \*\*came\*\*\. K3 LONGER \(45\): \*\*came\*\*\. The largest part passes \(45\): \*\*did not come\*\*; strikes \(35\): \*\*did not come\*\*; no mover \(20\): \*\*came\*\*/.test(res) && /at a nearer strike \(65\): \*\*came\*\*/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-model-jump"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 6, the words and the late jump", /blocker: "DONE -- read 2026-12-09 \(brain\/FLY_ESCAPE_MODEL_JUMP_WIP\.md section 6\): the trained flies are away LONGER[^"]*The model's lead is its late jump"/.test(row));
+    const post = src("tools/ship/flyEscapeModelJump-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies only the three re-flights and starts nothing else", (post.match(/W\.flightOf\(/g) || []).length === 1 && !/W\.runAll\(/.test(post));
+});
 console.log(`\nflyEscapeModelJump-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

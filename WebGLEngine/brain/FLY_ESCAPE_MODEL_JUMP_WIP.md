@@ -65,3 +65,50 @@ rule. No correction across the three.
 98 flights of 400 lives each, a few seconds each: minutes. `node tools/ship/takeFlyEscapeModelJump.mjs run` writes
 `brain/flyEscapeModelJumpRound.jsonl`, committed byte for byte before `... read`. The verdict will be section 6, "The
 result".
+
+## 6. The result (read once, 2026-12-09, from `brain/flyEscapeModelJumpRound.jsonl` as committed unread at 81fba700f; sha256 45798677...)
+The checks held: both rounds' files as committed; the 96 trained flies once each from their committed weights, the model
+and the reflex, each on the 400 fresh lives; this loop's audit scores the committed ones (the model, the reflex and three
+flies); round 24's draw 1301 the same twice. The run took half a minute. Said before the run, in the gate's header: the
+gate prints the model fly's away ticks on its own 12 lives, so those were seen; no trained fly's were.
+
+| group | score | caught | away a life: strike / pass / none | jumps a life: strike / pass / none | strikes / passes a life | distance at a strike jump |
+|---|---|---|---|---|---|---|
+| round 23 (48) | 0.9378 | 0 | 2.572 / 1.009 / 16.333 | 2.437 / 0 / 0 | 2.572 / 1.955 | 8.91 |
+| round 24 (48) | 0.9333 | 0 | 2.795 / 0.690 / 17.850 | 2.659 / 0 / 0 | 2.795 / 2.092 | 11.49 |
+| model | 0.9558 | 0 | 1.910 / 0.075 / 12.158 | 1.813 / 0 / 0 | 1.910 / 1.600 | 1.41 |
+| reflex | 0.9191 | 0 | 3.005 / 3.690 / 19.190 | 2.863 / 0 / 0 | 3.005 / 2.215 | 13.45 |
+
+| question | round 23 | round 24 | word |
+|---|---|---|---|
+| K1 away on strikes | 48 above, 0 below, p 7.1e-15: LONGER | 47 above, 1 below, p 3.5e-13: LONGER | `THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL ON STRIKES` |
+| K2 away on passes | 48 above, 0 below, p 7.1e-15: LONGER | 48 above, 0 below, p 7.1e-15: LONGER | `THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL ON PASSES` |
+| K3 away with no mover | 48 above, 0 below, p 7.1e-15: LONGER | 48 above, 0 below, p 7.1e-15: LONGER | `THE TRAINED FLIES ARE AWAY LONGER THAN THE MODEL WITH NO MOVER` |
+
+Three questions at alpha 0.01 each, a word on both rounds, no correction across them. (The command's K2 lines print "on
+passs", a typo in a label; it is left as printed.)
+
+**The largest part:** of the gap in ticks away, 6.48 a life between all 96 trained flies and the model, strikes carry 0.77
+(11.9%), passes 0.77 (11.9%) and no mover 4.93 (76.1%). **No mover.**
+
+**Against the expectations:** K1 LONGER (55): **came**. K2 LONGER (60): **came**. K3 LONGER (45): **came**. The largest
+part passes (45): **did not come**; strikes (35): **did not come**; no mover (20): **came**. Described, the model jumping
+at a nearer strike (65): **came** (1.41 against 8.91 and 11.49).
+
+**What it says, and a correction to section 4.** Section 4 said that no mover the largest part "would say the circuit
+lands late". **That was wrong, and the table shows why**; this reading was made after seeing the numbers, and is not tested:
+* In this scene a strike is given up on the tick the fly jumps, so every strike accounts for exactly one tick away "on a
+  strike" (away on strikes equals strikes a life in every row). The ticks after the jump, which the scene holds at AWAY = 8,
+  count as no mover.
+* No fly of any group ever jumped with a pass or nothing in sight; the away ticks on passes are passes that came while it
+  was already away.
+* Ticks away per jump are about the scene's minimum for every group: the model 7.80, round 23 8.17, round 24 8.02. So the
+  trained flies do not land late. **They jump more often**: 2.44 and 2.66 times a life against the model's 1.81.
+* They also meet more strikes a life (2.57 and 2.80 against 1.91), and more passes. The model jumps when a strike is 1.4
+  away, the trained flies at 8.9 and 11.5. A strike given up early ends sooner, so the next mover comes sooner.
+
+So the model's lead is its late jump. Each jump, early or late, holds a fly away about the same eight ticks. But the model
+feeds while a strike closes in, and the scene, paced by the fly's own jumps, sends it fewer movers. The trained circuit
+jumps early, which ends each strike sooner and brings the next mover sooner, so it jumps more often. Whether training could find the late jump is not asked here. A circuit whose
+jump cannot wait until the strike is near could not match the model in this scene, whatever its recipe. Of this circuit in
+this scene; the scene's pacing (a gap after each mover) is invented, and nothing here is of the animal.

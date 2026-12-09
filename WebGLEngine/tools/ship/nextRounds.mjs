@@ -3646,7 +3646,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-model-jump",
-        blocker: "OPEN -- TAKEN 2026-12-09 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 26 of that series (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md): rounds 23 and 24's 96 flies and the model fly on 400 fresh lives, ticks away by kind of mover",
+        blocker: "DONE -- read 2026-12-09 (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md section 6): the trained flies are away LONGER than the model on strikes, on passes and with no mover (K1-K3, both rounds); 76% of the gap is ticks with no mover, which are the 8 ticks held away after each jump: the trained flies jump at a strike 8.9 to 11.5 away against the model's 1.4, so they jump more often (2.4-2.7 a life against 1.8) and meet more strikes. The model's lead is its late jump",
         what: "From takeoff-long (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): two recipes trained the real circuit in the take-off scene and neither reached the published Giant Fiber model (0 of 48 and 1 of 48 above its 0.9587). No trained fly was caught, so the gap is ticks away.",
         how: "Register first: count each fly's ticks away and jumps by the mover in sight (strike, pass, none), sign tests of each round's flies against the model on each kind, a word on both rounds.",
         why: "Whether the model's lead is fewer false alarms, a later jump on strikes, or landing sooner says what the trained circuit does not find.",
