@@ -2932,6 +2932,15 @@ export const INSTRUMENTS = [
       measures: "trainSeatGunner's procedure (its train, prune and qualifies called, not copied) on the bomber's fight: the trainer fighters, the bomber at scale 2, 90 s, behind the green sight; a network is written only if it beats the hand gunner on held-out and audit fights",
       key: "trainSeatGunner's RECIPE (2 runs of 300 iterations from seed 3000, sigma 0.3); train seeds 1-2, held-out 11-12, audit 21-23, no fight in two sets; a network that does not beat the hand gunner on held-out and audit is refused (not written).",
       gate: "tools/ship/trainBomberSeat-selfcheck.mjs" },
+    // v4943 -- the two modules the sleigh round brought (merged from another chat) export reportLines and had no row.
+    { id: "sleigh-run", page: "sleigh.html", name: "SANTA'S SLEIGH: ONE PRESENT DOWN EACH CHIMNEY, AIMED (brain/sleighRun.mjs)", area: "brain",
+      measures: "a seeded village of buildingGrammar houses flown by the bomber's existing brains; one present per chimney, released by a sight on the tick its prediction reaches the stack top",
+      key: "the gate's seeded villages (brain/sleighRun-selfcheck.mjs): the release prediction checked against tick-by-tick integration to a micrometre; every chimney delivered by exactly one present, each release inside the gate on the predicted tick.",
+      gate: "brain/sleighRun-selfcheck.mjs" },
+    { id: "xmas-pack", page: "sleigh.html", name: "THE CHRISTMAS MODELS FOR sleigh.html, IF DOWNLOADED (render/xmasPack.mjs)", area: "render",
+      measures: "reads a user-downloaded CC BY 4.0 model pack by node name into the sleigh page's roles (sleigh, reindeer, Santa, snowman, tree, sack, gift boxes) and fits each to a target size; nothing in the tree fetches or commits it",
+      key: "the gate's fixture scenes (render/xmasPack-selfcheck.mjs): each part found once by its own node, no group or child counted as a part, the scale fit, the credit naming pack, author and licence.",
+      gate: "render/xmasPack-selfcheck.mjs" },
 ];
 
 export const AREAS = [...new Set(INSTRUMENTS.map((i) => i.area))];

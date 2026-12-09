@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "18bc1cfa2f812aebf3b5bbaf4b54a8f57d9c053c",
+ "head": "964edf898fca0d871564a2ed1113a1b8483d24df",
  "bodies": {
   "abyssal-garden": [
    {
@@ -511,8 +511,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 928373,
-    "sha": "380d744a93aa90012702c4e9436e2d60a8dd4e92"
+    "bytes": 929016,
+    "sha": "321be94ce710d57e1ab88b082ccc9e177c8efd41"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -876,6 +876,11 @@
     "path": "brain/crabCV5758Agg.mjs",
     "bytes": 10170,
     "sha": "a22aa8097115bbfe9d627e3bf1af699f9d70281e"
+   },
+   {
+    "path": "brain/crabCV61Agg.mjs",
+    "bytes": 9060,
+    "sha": "eccbbed9b74e58e4d62bdc0d99bcdf2d187e0d60"
    },
    {
     "path": "brain/crabExp44Agg.mjs",
@@ -1263,8 +1268,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3848327,
-    "sha": "40bf4d104f18ea9aed7d1a161a0c7476f13b2559"
+    "bytes": 3841648,
+    "sha": "964edf898fca0d871564a2ed1113a1b8483d24df"
    },
    {
     "path": "mpm3d.html",
@@ -1377,6 +1382,11 @@
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
    },
    {
+    "path": "render/xmasPack.mjs",
+    "bytes": 8321,
+    "sha": "36ddac2d919765e5976ff8a374da1cfb09bdaa6f"
+   },
+   {
     "path": "rle-mesh-demo.html",
     "bytes": 4501,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
@@ -1393,8 +1403,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 928373,
-    "sha": "380d744a93aa90012702c4e9436e2d60a8dd4e92"
+    "bytes": 929016,
+    "sha": "321be94ce710d57e1ab88b082ccc9e177c8efd41"
    },
    {
     "path": "shipavatar.html",
@@ -1405,6 +1415,11 @@
     "path": "shipview.js",
     "bytes": 10037,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
+   },
+   {
+    "path": "sleigh.html",
+    "bytes": 23888,
+    "sha": "36ddac2d919765e5976ff8a374da1cfb09bdaa6f"
    },
    {
     "path": "snow-deform.html",
