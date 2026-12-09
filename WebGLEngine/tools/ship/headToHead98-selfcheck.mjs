@@ -7,7 +7,22 @@
 // physics-lab.html).
 //   1 CONSTANTS   2 THE KERNEL'S TEXT AND PACKING   3 THE KERNEL ON A DEVICE (and a broken one)   4 THE SOLVER STEP'S TWO DRIVERS
 //   5 THE LAB SCENE   6 THE PAGE   7 THE BROWSER RESULT   8 VERDICT AND CHECKS (each row broken)   9 REPORT AND GOLDEN LINES
-// SABOTAGE LOG: (filled in by the mutation pass)
+// SABOTAGE LOG (2026-12-09, serial mutation passes in isolated copies of the tree, one mutant per code line and operator, each file
+//   restored and compared byte for byte):
+//   headToHead98.mjs: 64 mutants, 48 red first. The pass showed this gate never ran timing() and never checked forwardCompare's
+//     scaling; rows now do both (a fake ticking clock; a network 1.001 times the port's), plus the 1e-5 and 1e-6 edges of checks 1
+//     and 2 and a NaN timing. Re-mutated: 4 alive, all equivalent (the timing input's wave values, a port loop's extra untimed call,
+//     the server-only filter's some/every over one pattern).
+//   nedoLabScene.mjs: 70 mutants, 40 red first. Rows added for the drawing edges, the pin and finite flags (and that a good step does
+//     not set them back), and the iteration switch. Re-mutated: 14 alive -- error-message text (2) and the page entry's 30 ms CPU
+//     throttle, busy flag, status text and loaded() (12): the page's frame loop is NOT CHECKED here beyond what check 5's browser run
+//     shows.
+//   nedoSolver.mjs (the step/stepAsync generator, lines 60-120, with H97's gate): 26 mutants, 24 red; the 2 alive write one past the end
+//     of a Float64Array, which JavaScript ignores.
+//   nedoWgsl.mjs: 204 mutants, 168 red. The 36 alive are NOT each classified: 25 move a WGSL loop or reduction bound by one (an extra
+//     write into scratch that a later phase overwrites, or one WebGPU's bounds rule discards), 4 a sign select at exactly 0, 4 the
+//     scratch layout offsets, 3 the JavaScript packing (buffer rounding, the cached size, the raw gradient's loop). The three
+//     sabotaged kernels below stay the gate's direct test of the kernel.
 // NOT CHECKED, said plainly: the 300-step lab runs and the browser load (headToHead98Cmd.mjs run does both; smoke-run here at 3
 //   steps, every check green); a hardware GPU (this box's adapter is SwiftShader; the rig's is the reading that times C); the
 //   kernel on a mesh large enough to need more than one workgroup's worth of patience.
