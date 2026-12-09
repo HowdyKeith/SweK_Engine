@@ -4875,10 +4875,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-reattack-heading",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-HEADING.md): the heading error from the turn-in to the approach window, against the commanded heading the pilot is handed; stops STILL REVERSING, LAG AFTER SETTLING and ON LINE AT ENTRY; seeds 2301-2332, wide and straight, gunners silent; not yet run",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-REATTACK-HEADING.md RESULT): WIDE re-attacks are STILL REVERSING (150 of 150, one 38 s turn); STRAIGHT re-attacks LAG AFTER SETTLING (104 of 104); first passes are ON LINE AT ENTRY (96 of 96). The common cause: at 650 m the commanded heading swings at about 0.07 rad/s against the first pass's 0.002, about as fast as the jet turns at a 40 to 45 degree bank, because a re-attack comes in crossing the bomber's track while the first pass flies down its reciprocal",
         what: "The approach round: every re-attack reaches 650 m with its heading 7 to 8 degrees short of the commanded heading (the first pass 1), so it misses by 3.5 to 5 part radii.",
         how: "Registered: no change to the fight; the pilot wrapped to capture the commanded heading, checked against the pursuit's; heading error every 0.5 s and the time it first settles.",
         why: "To tell an unfinished reversal from a lag behind a moving command, before a fix is chosen.",
+    },
+    {
+        id: "bomber-reattack-lineup",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-LINEUP.md): ATTACK -> EXTEND (10,000 ahead, 1,500 aside) -> LINE-UP (120 m/s to a carrot on the bomber's track line, 1,500 m nearer) -> ATTACK at 3,100 m; against REATTACK, firing and silent; seeds 2401-2432; not yet flown",
+        what: "The heading diagnostic: every re-attack comes in crossing the bomber's track, so the commanded heading swings about as fast as the jet turns; the first pass flies down the reciprocal track and fires.",
+        how: "Registered: a pilot wrapper that lines the jet up on the reciprocal track before handing back to the pursuit at the first pass's range; checks that it re-attacks, flies and lines up; readings on second-pass fire, bombers down and jets lost.",
+        why: "Whether a re-attack set up like the first pass fires like it.",
     },
     {
         id: "bomber-trainer-gunner-survival",
