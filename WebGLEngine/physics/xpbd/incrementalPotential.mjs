@@ -82,14 +82,9 @@ export function buildClothModel(rest, faces, pinned, material = NEDO_MATERIAL) {
         const a = hinges[4 * h + 2], b = hinges[4 * h + 3];
         bendingWeight[h] = material.edgeKe * Math.hypot(rest[3 * b] - rest[3 * a], rest[3 * b + 1] - rest[3 * a + 1], rest[3 * b + 2] - rest[3 * a + 2]);
     }
-    const restEdgeLength = new Float64Array(edges.length / 2);
-    for (let e = 0; e < restEdgeLength.length; e++) {
-        const a = edges[2 * e], b = edges[2 * e + 1];
-        restEdgeLength[e] = Math.hypot(rest[3 * b] - rest[3 * a], rest[3 * b + 1] - rest[3 * a + 1], rest[3 * b + 2] - rest[3 * a + 2]);
-    }
     return {
         n, rest: Float64Array.from(rest), faces: Int32Array.from(faces), edges, hinges, bendingWeight, dmInv, area,
-        vertexMass: vertexArea.map((v) => v * material.density), restEdgeLength,
+        vertexMass: vertexArea.map((v) => v * material.density),
         pinned: Uint8Array.from(pinned || new Uint8Array(n)), material,
     };
 }

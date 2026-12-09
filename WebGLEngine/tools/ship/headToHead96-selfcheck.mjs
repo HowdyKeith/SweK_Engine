@@ -254,6 +254,104 @@ sec("8. REPORT AND GOLDEN LINES");
 }
 
 sec("9. ROWS ADDED BY THE MUTATION PASS");
+{
+    // ---- runScene on a real run with probe arms: TWIST for 10 steps (the twist's angle, a minApart pass at n = 9) ----
+    const rec = [], vrec = []; let excess = 0;
+    const same = { id: "SAME", make: (sc, md) => (x, v, n) => { const q = X.stepProblem(sc, x, v, n), rr = X.lbfgs(md, q.ctx, q.x0), den = IP.difference(md, q.x0, rr.x, q.ctx); if (den >= X.GAP_FLOOR) excess = Math.max(excess, rr.excess / den); const nv = rr.x.map((u, i) => (u - x[i]) / X.DT); rec.push(rr.x); vrec.push(nv); return { x: rr.x, v: nv }; } };
+    const replay = { id: "REPLAY", make: () => (x, v, n) => { const nx = Float64Array.from(rec[n]), nv = Float64Array.from(vrec[n]); nx[3 * 220 + 1] += 0.01; nv[3 * 220] = 3; nv[3 * 220 + 1] = 4; nv[3 * 220 + 2] = 12; return { x: nx, v: nv }; } };
+    const bad = { id: "BAD", make: (sc) => (x, v, n) => { const nx = Float64Array.from(rec[n]); if (n === 2) nx[3 * sc.pins[5] + 1] += 1e-3; if (n === 4) nx[3 * 100 + 2] = NaN; return { x: nx, v: vrec[n] }; } };
+    const T0 = Date.now(), run = X.runScene("TWIST", [same, replay, bad], { steps: 10 }), T = Date.now() - T0, A = run.arms, md = X.modelOf(X.sceneOf("TWIST"));
+    ok("!! a real TWIST run of 10 steps: REF ran 10, pins at their targets (moving ones), finite, no contact; the arm that runs REF's own solve has every pin, is finite, drift 0",
+        run.ref.steps === 10 && run.ref.pins && run.ref.finite && run.ref.contact === 0 && A.SAME.pins && A.SAME.finite && A.SAME.ran === 10 && A.SAME.drift === 0 && A.SAME.gaps.every((g) => Math.abs(g) < 1e-9));
+    ok("!! the twist angle is the pinned columns': 2 x (pi/3) x 10/300 after 10 steps (to 1e-12)", near(run.twistAngle, 2 * (Math.PI / 3) * (10 / 300), 1e-12), String(run.twistAngle));
+    const adj = new Set(); for (let e = 0; e < md.edges.length / 2; e++) { adj.add(md.edges[2 * e] + "," + md.edges[2 * e + 1]); adj.add(md.edges[2 * e + 1] + "," + md.edges[2 * e]); }
+    let apart = Infinity; const x9 = rec[9]; for (let i = 0; i < 441; i++) for (let j = 0; j < 441; j++) if (i !== j && !adj.has(i + "," + j)) apart = Math.min(apart, Math.hypot(x9[3 * i] - x9[3 * j], x9[3 * i + 1] - x9[3 * j + 1], x9[3 * i + 2] - x9[3 * j + 2]));
+    ok("!! minApart is the smallest distance between vertices that share no edge, on REF's positions at step 9 (recomputed here by brute force, to the last digit); with apart off it is not measured (Infinity)", run.ref.minApart === apart && apart > 0.03 && apart < 0.04 && X.runScene("HANG", [], { steps: 1, apart: false }).ref.minApart === Infinity, `${run.ref.minApart} vs ${apart}`);
+    ok("!! the arm's energy estimate is its largest r.excess / den over the steps (recomputed in the arm, to the last digit)", A.SAME.excess === excess && excess > 0);
+    ok("!! drift is the largest vertex distance from REF at the end over the sheet's 0.5 m: an arm 1 cm off at one vertex reads 0.02; vmax is the fastest free vertex (3, 4, 12 -> 13 m/s)", near(A.REPLAY.drift, 0.02, 1e-12) && A.REPLAY.vmax === 13 && A.REPLAY.ran === 10, `${A.REPLAY.drift} ${A.REPLAY.vmax}`);
+    ok("!! a pin 1 mm off at step 2 makes pins false; a NaN at step 4 ends the arm there (ran 5, not finite, drift null) and every earlier pin is read", A.BAD.pins === false && A.BAD.ran === 5 && A.BAD.finite === false && A.BAD.drift === null && A.BAD.gaps.length === 4);
+    ok("!! the times are per step and bounded by the wall clock (REF and the arm), and positive", run.ref.ms > 0 && run.ref.ms * 10 <= T && A.SAME.ms > 0 && A.SAME.ms * A.SAME.ran <= T, `${run.ref.ms} ${A.SAME.ms} of ${T} ms`);
+    // ---- readings at their edges ----
+    ok("!! gapStats: a gap of exactly -1e-6 is not below the line", X.gapStats({ gaps: [-1e-6, 0.1] }).negative === 0 && X.gapStats({ gaps: [-1.0000001e-6] }).negative === 1);
+    const V = (edit) => X.verdictOf(mkAu(edit).results).split("; ");
+    ok("!! B NO on a tie between 5 and 10 alone (HANG's matched 10 equal to its 5)", V((a) => { a.results.HANG.arms["XPBD-MATCHED-10"].gaps = fill(0.3); })[1].endsWith(": NO"));
+    ok("!! C counts exactly 2x its floor as within (TWIST 0.12 against 0.06: 3 OF 3)", V((a) => { a.results.TWIST.arms["XPBD-MATCHED-200"].gaps = fill(0.06); })[2].includes("IN 3 OF 3"));
+    ok("!! D counts a tie as not smaller (HANG's matched 5 equal to its shipped 5: 2 OF 3)", V((a) => { a.results.HANG.arms["XPBD-MATCHED-5"].gaps = fill(0.5); })[3].includes("IN 2 OF 3"));
+    const R = X.report(mkAu((a) => { for (const s of X.SCENES) a.results[s].solves.iterations = [80, 50, 70, 60]; }));
+    ok("!! the REF line sorts the iterations before reading them (80, 50, 70, 60 -> median 65 largest 80)", R[0].includes("iterations median 65 largest 80"));
+    // ---- checks at their edges ----
+    const C = (edit) => X.checksOf(mkAu(edit));
+    ok("!! check 2 green at exactly 1e-5, check 3 at exactly 1e-6", C((a) => { a.energy.worst = 1e-5; a.gradient.worst = 1e-6; }).slice(1, 3).every((r) => r.ok));
+    ok("!! check 5 green at exactly 99.5 percent (199 of 200) and red at 198", C((a) => { a.results.HANG.solves = { count: 200, converged: 199, tight: 0, iterations: [1] }; for (const s of ["DRAPE", "TWIST"]) a.results[s].solves = { count: 0, converged: 0, tight: 0, iterations: [1] }; })[4].ok
+        && !C((a) => { a.results.HANG.solves = { count: 200, converged: 198, tight: 0, iterations: [1] }; for (const s of ["DRAPE", "TWIST"]) a.results[s].solves = { count: 0, converged: 0, tight: 0, iterations: [1] }; })[4].ok);
+    ok("!! check 6 red when no step was measured at all", (() => { const c = C((a) => { for (const s of X.SCENES) for (const id of X.ARM_IDS.slice(1)) a.results[s].arms[id].gaps = fill(null); }); return !c[5].ok && c.filter((r) => !r.ok).length === 1; })());
+    // ---- the agreements, recomputed ----
+    let ew = 0; for (const e of FX.energy) { const m = IP.buildClothModel(e.rest, e.faces, e.pinned), r = IP.evaluate(m, e.x, { inertial: e.inertial, current: e.current, planes: e.planes, dt: 1 / 300, gravity: 9.81 }); for (const t of IP.TERM_NAMES) { const d = Math.abs(r.terms[t] - e.terms[t]); if (d > 1e-12) ew = Math.max(ew, d / Math.abs(e.terms[t])); } }
+    ok("!! energyAgreement's worst is relative to NeDO's term (recomputed here, to the last digit), and NeDO's float32 shows (above 1e-8)", X.energyAgreement(FX).worst === ew && ew > 1e-8);
+    const copy = () => JSON.parse(JSON.stringify(FX)), e1 = copy(), e2 = copy(); e1.energy[2].edges[7] += 1; e2.energy[2].hinges[9] += 1;
+    ok("!! a single edge or hinge index off in the LAST fixture turns the structure red", X.energyAgreement(e1).structure === false && X.energyAgreement(e2).structure === false && X.energyAgreement(FX).structure === true);
+    const gc = FX.energy.find((c) => c.case === "contact"), gm = IP.buildClothModel(gc.rest, gc.faces, gc.pinned), gctx = { inertial: gc.inertial, current: gc.current, planes: gc.planes, dt: 1 / 300, gravity: 9.81 }, gg = IP.evaluate(gm, gc.x, gctx, { gradient: "exact" }).grad;
+    let gsc = 0, gw = 0; for (const v of gg) gsc = Math.max(gsc, Math.abs(v));
+    for (let i = 0; i < gg.length; i++) { const p = Float64Array.from(gc.x), q = Float64Array.from(gc.x); p[i] += 1e-8; q[i] -= 1e-8; gw = Math.max(gw, Math.abs((IP.evaluate(gm, p, gctx).total - IP.evaluate(gm, q, gctx).total) / 2e-8 - gg[i]) / gsc); }
+    ok("!! gradientAgreement's worst is relative to the largest component (recomputed here, to the last digit)", X.gradientAgreement(FX).worst === gw && X.gradientAgreement(FX).scale === gsc);
+    // ---- the measure on geometry the fixtures do not have: tilted, curved, sliding ----
+    const D = X.sceneOf("DRAPE"), keep = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) keep.push(r * 21 + c);
+    const idx = new Map(keep.map((v, i) => [v, i])), r5 = new Float64Array(75); keep.forEach((v, i) => r5.set(D.rest.slice(3 * v, 3 * v + 3), 3 * i));
+    const f5 = []; for (let f = 0; f < 800; f++) { const t = [D.faces[3 * f], D.faces[3 * f + 1], D.faces[3 * f + 2]]; if (t.every((v) => idx.has(v))) f5.push(...t.map((v) => idx.get(v))); }
+    let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 - 0.5; };
+    const [ca, sa, cb, sb] = [Math.cos(0.7), Math.sin(0.7), Math.cos(-1.1), Math.sin(-1.1)], rot = (p) => { const y = p[1] * ca - p[2] * sa, z = p[1] * sa + p[2] * ca; return [p[0] * cb + y * sb, -p[0] * sb + y * cb, z]; };
+    const tilt = new Float64Array(75); for (let i = 0; i < 25; i++) tilt.set(rot([r5[3 * i], r5[3 * i + 1], r5[3 * i + 2]]), 3 * i);
+    const m0 = IP.buildClothModel(r5, f5, null), mt = IP.buildClothModel(tilt, f5, null), cl = (a, b, t) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= t);
+    ok("!! the precompute does not care how the rest sheet is turned: rotated about two axes, its dm inverse, areas, masses and hinge weights agree within 1e-12 and its edges and hinges are the same",
+        cl(m0.dmInv, mt.dmInv, 1e-12) && cl(m0.area, mt.area, 1e-15) && cl(m0.vertexMass, mt.vertexMass, 1e-15) && cl(m0.bendingWeight, mt.bendingWeight, 1e-15) && J([...m0.edges]) === J([...mt.edges]) && J([...m0.hinges]) === J([...mt.hinges]) && tilt.some((v, i) => i % 3 === 1 && Math.abs(v) > 0.01));
+    ok("!! a rest triangle of area 1e-9 builds; a collapsed one throws", (() => { try { IP.buildClothModel([0, 0, 0, 1e-3, 0, 0, 0, 0, 2e-6], [0, 1, 2], null); } catch { return false; } try { IP.buildClothModel([0, 0, 0, 1e-3, 0, 0, 2e-3, 0, 0], [0, 1, 2], null); return false; } catch { return true; } })());
+    const fd = (m, x, ctx, h) => { const g = IP.evaluate(m, x, ctx, { gradient: "exact" }).grad; let s = 0, w = 0; for (const v of g) s = Math.max(s, Math.abs(v)); for (let i = 0; i < x.length; i++) { const p = Float64Array.from(x), q = Float64Array.from(x); p[i] += h; q[i] -= h; w = Math.max(w, Math.abs((IP.evaluate(m, p, ctx).total - IP.evaluate(m, q, ctx).total) / (2 * h) - g[i]) / s); } return { w, s }; };
+    const crumple = tilt.map((v) => v + 0.004 * rnd()), still = { inertial: tilt, current: tilt, planes: null, dt: 1 / 300, gravity: 0 };
+    const bend = fd(IP.buildClothModel(tilt, f5, null, { density: 1e-9, triKe: 0, triKa: 0, edgeKe: 1, friction: 0 }), crumple, still, 1e-7);
+    const str = fd(IP.buildClothModel(tilt, f5, null, { density: 1e-9, triKe: 10, triKa: 20, edgeKe: 0, friction: 0 }), crumple, still, 1e-7);
+    ok("!! each term's gradient alone on a crumpled tilted sheet (the others switched off, so none can hide it): bending and stretching within 1e-8 of their largest component by central differences", bend.w <= 1e-8 && str.w <= 1e-8 && bend.s > 0.1 && str.s > 0.1, `${bend.w.toExponential(2)} ${str.w.toExponential(2)}`);
+    const cur = new Float64Array(75), xx = new Float64Array(75);
+    for (let i = 0; i < 25; i++) { const d = [r5[3 * i] * 0.4, 0.15, r5[3 * i + 2] * 0.4], L = Math.hypot(...d), Rr = 0.1505 + 0.0004 * rnd(); for (let q = 0; q < 3; q++) cur[3 * i + q] = d[q] / L * Rr; for (let q = 0; q < 3; q++) xx[3 * i + q] = cur[3 * i + q] - 0.0015 * d[q] / L + (i % 3 ? 0.00002 : 0.0006) * rnd(); }
+    const P = X.spherePlanes(cur); P.displacement = P.displacement.map(() => 0.00001 * rnd());
+    const mc = IP.buildClothModel(r5, f5, null, { density: 1e-9, triKe: 0, triKa: 0, edgeKe: 0, friction: 0.6 }), cc = { inertial: cur, current: cur, planes: P, dt: 1 / 300, gravity: 0 }, ev = IP.evaluate(mc, xx, cc);
+    let bc = 0, bf = 0, stick = 0, slide = 0; const eps = 0.01 / 300;
+    for (let i = 0; i < 25; i++) {
+        const k = 3 * i, nv = [P.normals[k], P.normals[k + 1], P.normals[k + 2]], gap = (xx[k] - P.points[k]) * nv[0] + (xx[k + 1] - P.points[k + 1]) * nv[1] + (xx[k + 2] - P.points[k + 2]) * nv[2], pen = Math.max(0.002 - gap, 0);
+        if (pen <= 0) continue; const load = 1000 * pen * pen / 0.002; bc += load * pen / 3;
+        const rv = [0, 1, 2].map((q) => xx[k + q] - cur[k + q] - P.displacement[k + q]), rn = rv[0] * nv[0] + rv[1] * nv[1] + rv[2] * nv[2], t = Math.hypot(...rv.map((v, q) => v - rn * nv[q]));
+        if (t < eps) { stick++; bf += 0.6 * load * t * t / eps * (1 - t / (3 * eps)); } else { slide++; bf += 0.6 * load * (t - eps / 3); }
+    }
+    ok("!! on a sheet pressed into the sphere (curved normals, every vertex in contact, both friction branches): the contact and friction energies are k p^3 / 3r and mu load times NeDO's smoothed slip, summed here (1e-12 relative)", Math.abs(ev.terms.body_contact - bc) <= 1e-12 * bc && Math.abs(ev.terms.body_friction - bf) <= 1e-12 * bf && stick > 3 && slide > 3, `${stick} sticking, ${slide} sliding`);
+    const cg = fd(mc, xx, cc, 1e-9), dd = IP.difference(mc, xx, cur, cc), tot = IP.evaluate(mc, xx, cc).total - IP.evaluate(mc, cur, cc).total;
+    ok("!! there the exact gradient is the energy's (central differences at 1e-9, within 1e-7 of the largest component), and the difference is the totals' (1e-12 J)", cg.w <= 1e-7 && cg.s > 1 && Math.abs(dd - tot) <= 1e-12 && Math.abs(dd) > 1e-3, `${cg.w.toExponential(2)}`);
+    const nn = [0.36, 0.48, 0.8], rr = [3e-5, -2e-5, 5e-5];
+    const fwCheck = (e) => { const f = IP.frictionWork(...rr, ...nn, 2, e), rn = rr[0] * nn[0] + rr[1] * nn[1] + rr[2] * nn[2], t = rr.map((v, q) => v - rn * nn[q]), d = Math.hypot(...t), ratio = Math.min(d / e, 1), der = d < e ? 2 * ratio * (2 - ratio) : 2;
+        return Math.abs(f.gx * nn[0] + f.gy * nn[1] + f.gz * nn[2]) < 1e-15 && [f.gx, f.gy, f.gz].every((g, q) => Math.abs(g - der * t[q] / d) < 1e-14) && Math.abs(f.value - (d < e ? 2 * d * ratio * (1 - ratio / 3) : 2 * (d - e / 3))) < 1e-18; };
+    ok("!! frictionWork on a slanted plane: the gradient lies in the plane along the slip, its size the derivative, in both branches; with no slip at all it is exactly zero and finite",
+        fwCheck(1e-3) && fwCheck(1e-6) && (() => { const f = IP.frictionWork(0, 0, 0, ...nn, 2, 1e-4); return f.gx === 0 && f.gy === 0 && f.gz === 0 && f.value === 0; })());
+    const hx = Float64Array.from(tilt), H0 = mt.hinges; hx.set(hx.slice(3 * H0[2], 3 * H0[2] + 3), 3 * H0[0]);
+    ok("!! a hinge with one face collapsed reads 0 (NeDO skips it), not NaN; evaluate without a gradient returns none", IP.hingeAngle(hx, H0, 0) === 0 && IP.evaluate(m0, r5, still).grad === null && IP.evaluate(m0, r5, still, { gradient: "nedo" }).grad instanceof Float64Array);
+    // ---- h96a: scenes, the sphere, the stall rule, the frame witness ----
+    ok("!! an unknown scene's error names it", (() => { try { X.sceneOf("FLAG"); return false; } catch (e) { return e.message === "no scene FLAG"; } })());
+    const off = { centre: [0.1, -0.2, 0.3], radius: 0.5 }, px = Float64Array.from([0.4, 0.1, 0.2, -0.3, 0.2, 0.9, 0.1, 0.5, 0.3]), PO = X.spherePlanes(px, off);
+    ok("!! spherePlanes about any sphere: each point is the centre plus the radius along the unit direction to the vertex (three vertices, an offset centre, to 1e-15)", [0, 1, 2].every((i) => { const d = [0, 1, 2].map((q) => px[3 * i + q] - off.centre[q]), L = Math.hypot(...d); return [0, 1, 2].every((q) => near(PO.normals[3 * i + q], d[q] / L, 1e-15) && near(PO.points[3 * i + q], off.centre[q] + 0.5 * d[q] / L, 1e-15)); }));
+    const Tw = X.sceneOf("TWIST"), mtw = X.modelOf(Tw), stw = X.xpbdSetup(Tw, mtw, X.MATCHED), ball = { centre: [-0.25 + 1e-3, 0, -0.25 + 1e-3], radius: 0.05 };
+    const bb = { pos: Float64Array.from(Tw.rest), vel: new Float64Array(1323), pred: new Float64Array(1323), prev: new Float64Array(1323) };
+    X.xpbdFrame(bb, stw, { dt: X.DT, iterations: 5, gravity: [0, 0, 0], sphere: ball });
+    let inBall = 0; const dist = (i) => Math.hypot(bb.pos[3 * i] - ball.centre[0], bb.pos[3 * i + 1] - ball.centre[1], bb.pos[3 * i + 2] - ball.centre[2]);
+    for (let i = 0; i < 441; i++) if (!mtw.pinned[i] && dist(i) < 0.052 - 1e-12) inBall++;
+    ok("!! the sphere about an offset centre holding a pin: the pin stays where it is (pins are not projected), no free vertex ends inside radius + 0.002, the free ones it caught sit on that surface, and a far corner is untouched by it",
+        bb.pos[0] === Tw.rest[0] && bb.pos[1] === 0 && bb.pos[2] === Tw.rest[2] && inBall === 0 && near(dist(22), 0.052, 1e-12) && dist(440) > 0.5);
+    const D0 = X.sceneOf("DRAPE"), mD = X.modelOf(D0), pD = X.stepProblem(D0, D0.rest, new Float64Array(1323), 0), K = 12;
+    const gseq = [X.lbfgs(mD, pD.ctx, pD.x0, { ...X.LBFGS, tolerance: 0, stall: 1e9, maxIterations: 0 }).gmax];
+    for (let k = 1; k <= K; k++) gseq.push(X.lbfgs(mD, pD.ctx, pD.x0, { ...X.LBFGS, tolerance: 0, stall: 1e9, maxIterations: k }).gmax);
+    const stopAt = (st) => { let best = gseq[0], bestAt = 0; for (let it = 0; it < K; it++) { if (it - bestAt >= st) return it; if (gseq[it + 1] < 0.9 * best) { best = gseq[it + 1]; bestAt = it + 1; } } return K; };
+    ok("!! the stall rule as registered: no 10 percent fall in the best gradient for `stall` iterations stops the solve; replayed here from the gradient after 0..12 iterations, the stops at stall 0, 1, 2 and 3 are lbfgs's own",
+        [0, 1, 2, 3].every((st) => { const r = X.lbfgs(mD, pD.ctx, pD.x0, { ...X.LBFGS, tolerance: 0, stall: st, maxIterations: K }); return r.iterations === stopAt(st) && r.stalled === (stopAt(st) < K); }) && stopAt(0) === 0, J([0, 1, 2, 3].map(stopAt)));
+    const fi = (bump) => X.frameIdentity(2, 5, (buf, setup, o) => { X.xpbdFrame(buf, setup, o); bump(buf); });
+    ok("!! the frame witness can fail: a frame that moves one coordinate by 1e-12 is not the same, nor one that changes only a velocity; HANG's ten frames move the sheet about g t^2 / 2 (5.4 mm), not more than 1 cm",
+        fi((b) => { b.pos[7] += 1e-12; }).same === false && fi((b) => { b.vel[7] += 1e-12; }).same === false && fi(() => {}).same === true && X.frameIdentity().moved < 0.01 && X.frameIdentity().moved > 0.005);
+}
 
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

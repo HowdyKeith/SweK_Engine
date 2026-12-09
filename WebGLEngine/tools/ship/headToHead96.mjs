@@ -156,13 +156,14 @@ export function xpbdFrame(buf, setup, { dt, iterations, gravity, sphere }) {
     return buf;
 }
 
-// Check 4's witness: the frame without a sphere against clothFrame, byte for byte, on HANG.
-export function frameIdentity(frames = 10, iterations = 5) {
+// Check 4's witness: the frame without a sphere against clothFrame, byte for byte, on HANG. frame is the one tested
+// (xpbdFrame; the gate hands in a broken one to see the comparison fail).
+export function frameIdentity(frames = 10, iterations = 5, frame = xpbdFrame) {
     const scene = sceneOf("HANG"), model = modelOf(scene), setup = xpbdSetup(scene, model, SHIPPED);
     const mk = () => ({ pos: Float64Array.from(scene.rest), vel: new Float64Array(3 * model.n), pred: new Float64Array(3 * model.n), prev: new Float64Array(3 * model.n) });
     const a = mk(), b = mk();
     for (let f = 0; f < frames; f++) {
-        xpbdFrame(a, setup, { dt: DT, iterations, gravity: [0, -G, 0], sphere: null });
+        frame(a, setup, { dt: DT, iterations, gravity: [0, -G, 0], sphere: null });
         clothFrame(b, setup.invMass, setup.cons, setup.colors, { dt: DT, iterations, gravity: [0, -G, 0] });
     }
     let same = true;
@@ -308,19 +309,13 @@ export function gradientAgreement(fixtures, h = 1e-8) {
     return { worst, scale };
 }
 
-export function audit(fixtures, opts = {}) {
-    const scenes = opts.scenes || SCENES, results = {};
-    for (const s of scenes) results[s] = runScene(s, opts.arms ? opts.arms() : XPBD_ARMS(), opts);
-    return { results, energy: energyAgreement(fixtures), gradient: gradientAgreement(fixtures), frame: frameIdentity(), constants: constantsOf() };
-}
-
 export function constantsOf() {
     return { SIDE, SPACING, STEPS, DT, G, SPHERE: { centre: SPHERE.centre.slice(), radius: SPHERE.radius }, DRAPE_HEIGHT, CONTACT_RADIUS, TWIST_SPEED, SHIPPED: { ...SHIPPED }, MATCHED: { ...MATCHED }, ITERS: ITERS.slice(), LBFGS: { ...LBFGS }, material: { ...NEDO_MATERIAL }, physics: { ...NEDO_PHYSICS } };
 }
 
 const REGISTERED = { SIDE: 21, SPACING: 0.025, STEPS: 300, DT: 1 / 300, G: 9.81, radius: 0.15, DRAPE_HEIGHT: 0.16, CONTACT_RADIUS: 0.002, TWIST_SPEED: Math.PI / 3, matched: 1 / 15, tol: 1e-10, accept: 1e-8, stall: 100, mem: 20, maxIt: 20000 };
 
-// The ten registered checks. au: audit(...) output (results may come from parts).
+// The ten registered checks. au: { results (runScene's, by scene; may come from parts), energy, gradient, frame, constants }.
 export function checksOf(au, opts = {}) {
     const R = au.results, ids = opts.armIds || ARM_IDS.filter((a) => a !== "REF"), steps = opts.steps ?? STEPS;
     const allSolves = SCENES.reduce((a, s) => a + R[s].solves.count, 0), allOk = SCENES.reduce((a, s) => a + R[s].solves.converged, 0);

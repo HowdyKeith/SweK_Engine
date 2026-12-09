@@ -219,6 +219,23 @@ sec("9. ROWS ADDED BY THE MUTATION PASS");
     // L144: the iterations are sorted before they are read
     const R = X.report(mkAu((a) => { for (const k of X96.SCENES) a.results[k].solves.iterations = [80, 50, 70, 60]; }));
     ok("!! the REF line sorts the iterations it reads (80, 50, 70, 60 -> median 65, largest 80)", R[0] === "REF HANG: 2100 solves, 2100 converged at 1e-8 N, 2000 at 1e-10 N, iterations median 65 largest 80");
+    // ---- nedoNet and nedoSolver ----
+    ok("!! a weights file with bytes left over is refused, and the error says how many bytes for how many floats (a short one cannot be read at all)", (() => { try { NN.loadWeights(WI.manifest, Buffer.concat([WI.bytes, Buffer.alloc(4)])); return false; } catch (e) { return e.message === "weights: 454300 bytes for 113574 floats"; } })()
+        && (() => { try { NN.loadWeights(WI.manifest, WI.bytes.subarray(0, 8)); return false; } catch { return true; } })());
+    const rD = NS.datRadius(), z3 = new Float64Array(3), at = (d) => NS.datProject(z3, Float64Array.from([d, 0, 0]), z3, rD).refresh;
+    ok("!! DAT asks for a refresh from r (1 - 1e-6) on: at r (1 - 1e-7) yes, at r (1 - 2e-6) no", at(rD * (1 - 1e-7)) === true && at(rD * (1 - 2e-6)) === false);
+    const oo = [0.003, -0.002, 0.001], dv = [0.01, 0.012, -0.007], q = NS.datProject(z3, Float64Array.from(oo.map((v, i) => v + dv[i])), Float64Array.from(oo), rD), mv = [0, 1, 2].map((i) => q.positions[i] - oo[i]), t = mv[0] / dv[0];
+    ok("!! DAT from a point off the reference, in a slanted direction: the move is cut along itself to the ball's surface (|x - reference| = r to 1e-15, the same direction, a fraction in (0, 1))",
+        near(Math.hypot(...q.positions), rD, 1e-15) && near(mv[1], t * dv[1], 1e-15) && near(mv[2], t * dv[2], 1e-15) && t > 0 && t < 1 && q.refresh);
+    const c0 = FX.solver[0], m0 = buildClothModel(c0.rest, c0.faces, c0.pinned), fast = new Float64Array(c0.rest.length);
+    for (let i = 0; i < m0.n; i++) fast[3 * i + 2] = 30;
+    const sp = NS.createState(c0.rest, fast); NS.step(sp, m0, { dt: 1 / 300, gravity: 9.81, planes: null, pinTargets: c0.steps[0].targets }, { iterations: 0, weights: W, graph: NN.meshGraph(m0.n, m0.edges) });
+    const free = c0.pinned.findIndex((p) => !p);
+    ok("!! the prepare pass refreshes at most 8 times: a sheet aimed 0.1 m away in one step (30 m/s) gets 8 radii (0.068 m) and no further before any iteration",
+        near(sp.positions[3 * free + 2] - c0.rest[3 * free + 2], 8 * rD, 1e-12) && sp.positions[3 * free] === c0.rest[3 * free], String(sp.positions[3 * free + 2] - c0.rest[3 * free + 2]));
+    const planesAt = (dy) => ({ points: Float64Array.from(c0.rest, (v, i) => (i % 3 === 1 ? v + dy : v)), normals: Float64Array.from(c0.rest, (_, i) => (i % 3 === 1 ? 1 : 0)), displacement: new Float64Array(c0.rest.length) });
+    const one = (planes) => { const s1 = NS.createState(c0.rest, c0.velocity); NS.step(s1, m0, { dt: 1 / 300, gravity: c0.gravity, planes, pinTargets: c0.steps[0].targets }, { iterations: 1, weights: W, graph: NN.meshGraph(m0.n, m0.edges) }); return J([...s1.positions]); };
+    ok("!! the solver hands the body planes to the energy: a floor 1 mm above the sheet changes the step; one 1 m below it changes nothing", one(planesAt(0.001)) !== one(null) && one(planesAt(-1)) === one(null));
 }
 
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
