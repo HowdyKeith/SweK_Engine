@@ -1579,6 +1579,34 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** FOLLOW-UP 22's list stands: one battery, ships told exactly, the rule's 3 m/s arcs, one rule and one cap. Two sets of 60 are still 120 missions of one generator.
 
+## FOLLOW-UP 23 [SERIES B]: RESULT (HELD23 flown ONCE, 2026-12-09: 60 missions of 900 to 1,050 m from seed 20,241, no seed skipped, 4 arms, 240 flights, `brain/subAvoidMissionHeld23.jsonl`)
+
+**THE VERDICT AS REGISTERED: REPLICATES (V1, V2 and V3 hold again).** The study command prints the word SUPPORTED for the same three tests; the registered word for this round is REPLICATES.
+
+| arm | completed | energy-out | collided (ship, berg) | left | timeout | median time | J/m | path / chord |
+|---|---|---|---|---|---|---|---|---|
+| reference | 8 | 37 | 12 (8, 4) | 3 | 0 | 380 s | 2,740 | 1.15 |
+| fixed @2.5 | 41 | 0 | **17** (14, 3) | 2 | 0 | 480 s | 1,952 | 1.20 |
+| fixed @1.5 | 42 | 0 | 8 (8, 0) | 10 | 0 | 791 s | 822 | 1.24 |
+| **avoid@2.5** | **47** | 0 | **6** (2, 4) | **7** | 0 | 494 s | 2,004 | 1.24 |
+
+**Registered tests (FOLLOW-UP 22's, word for word).**
+* **V1 HOLDS.** `avoid@2.5` collided on **6**; @2.5 on 17: **11 fewer** (bar: at least 5).
+* **V2 HOLDS.** It completed **47**, @2.5 completed 41 (bar: at least 39).
+* **V3 HOLDS.** Energy-out on **0** (bar: at most 3).
+* **Checks held** on 25 flights.
+
+**Predictions, scored.** S1 held (90%). S2 held (60%). S3 held (90%). S4 held (55%: REPLICATES). **S5 MISSED** (75%: at least 8 exits: it left on **7**). S6 held (80%: paired completed against @2.5 not at p 0.05: 12 gained and 6 lost, p 0.238). Held 5 of 6. (The command also prints FOLLOW-UP 22's Q1 to Q9, of which Q8, "exits at most @2.5's plus 3", is missed again: 7 against 2.)
+
+**Labelled POST HOC.**
+* **The two sets pooled (HELD22 and HELD23, 120 missions).** `avoid@2.5` collided on 9 (3 + 6), fixed @2.5 on 35 (18 + 17); completed 90 (43 + 47) against 81 (40 + 41); left the region on 20 (13 + 7) against 4 (2 + 2); energy-out 1. Paired completed against @2.5 pooled: 23 gained and 14 lost (p 0.188): still not told apart; against @1.5 pooled 26 and 19.
+* **The trade is smaller on this set, and the same in kind.** Collisions fell 17 to 6 and exits rose 2 to 7 (HELD22: 18 to 3 and 2 to 13): about 11 collisions fewer, 5 exits more, 6 more completions.
+* **The fixed arms' collision swing continues.** Fixed @2.5 collided on 13, 16, 17, 8, 18 and 17 across HELD18 to HELD23 (89 of 360); fixed @1.5 17, 14, 11, 16, 12 and 8 (78 of 360); `avoid@2.5` 3 and 6 of 60, below every set of either fixed arm but the single 8s.
+* **The rule is stuck on 52 percent of its fires** (57,443 fires, 27,262 turns, 30,181 stuck): the same as HELD22's 53.
+* **Fixed @1.5 left the region on 10 missions** on this set (7 on HELD22; 2 for @2.5): the slow arm's own exits, from the drift of its longer 790 s missions.
+
+**What this does NOT say.** FOLLOW-UP 22's list stands: one battery, one hotel load, no recharge, ships told exactly, the rule's arcs at its own 3 m/s and 35 m radius, one rule and one cap. Two sets of 60 are 120 missions of one generator. REPLICATES is on the three registered tests; what did not change is that the completed missions are not told apart from @2.5's (p 0.188 pooled), because the collisions removed became exits. The 20 exits of the pooled 120 missions are FOLLOW-UP 24's.
+
 ## FOLLOW-UP 24 [SERIES B]: THE EXITS (nextRounds entry `nav-avoid-exits-in-missions`, picked up 2026-12-09; Keith: "lets do both"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN; built AFTER FOLLOW-UP 23 is read)
 
 **What is open.** In FOLLOW-UP 22 the vessel left the region on 13 of 60 `avoid@2.5` missions (fixed @2.5: 2) while its collisions fell from 18 to 3. The hard-traffic world's loss audit (`brain/subAvoidLossAudit.mjs`) found the same trade there and named a class the rule never sees: the plan's own heading, flown along the 35 m turn arc, leaves the 20 m edge band while the rule is QUIET (no ship in the look).

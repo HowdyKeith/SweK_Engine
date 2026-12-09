@@ -3547,8 +3547,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-in-missions-replicate",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 23 of brain/SUB_FIELD_NAV_WIP.md: FOLLOW-UP 22's arms, loop and tests word for word on HELD23 (seeds 20,241 upward, 60 missions), predictions S1 to S6; the only edit is the study command's new set held23]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 23 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD23: 60 missions from seed 20,241): REPLICATES. avoid@2.5 collided on 6 against fixed @2.5's 17 (V1), completed 47 against 41 (V2) and ended energy-out on 0 (V3). Pooled with HELD22: collisions 9 against 35, completed 90 against 81 (23 gained, 14 lost, p 0.188: not told apart), exits 20 against 4. FOLLOW-UP 24 (nav-avoid-exits-in-missions) is next.",
         what: "FOLLOW-UP 22 (HELD22) found avoid@2.5 SUPPORTED on one set of 60 (collisions 3 against 18, completed 43 against 40) with the collisions traded for exits; FOLLOW-UP 11 showed a first win in this series can fail to repeat.",
         how: "The same four arms and tests on a fresh set from seed 20,241, flown once; REPLICATES iff V1, V2 and V3 hold again.",
         why: "Before a second change goes on top of the rule it should hold on a second set.",
