@@ -1537,6 +1537,36 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What DEV does NOT say.** It is a sanity run, not a result. HELD22 (60 missions from seed 20,181) is flown next, once.
 
+## FOLLOW-UP 22 [SERIES B]: RESULT (HELD22 flown ONCE, 2026-12-09: 60 missions of 900 to 1,050 m from seed 20,181, no seed skipped, 4 arms, 240 flights, `brain/subAvoidMissionHeld22.jsonl`)
+
+**THE VERDICT AS REGISTERED: SUPPORTED (V1, V2 and V3 hold).** Read with the table below: the collisions are nearly gone and the completed missions are not told apart from the base, because most of the collisions became exits.
+
+| arm | completed | energy-out | collided (ship, berg) | left | timeout | median time | J/m | path / chord |
+|---|---|---|---|---|---|---|---|---|
+| reference | 12 | 27 | 16 (14, 2) | 5 | 0 | 366 s | 2,736 | 1.15 |
+| fixed @2.5 | 40 | 0 | **18** (13, 5) | 2 | 0 | 475 s | 1,952 | 1.20 |
+| fixed @1.5 | 41 | 0 | 12 (10, 2) | 7 | 0 | 801 s | 822 | 1.25 |
+| **avoid@2.5** | **43** | 1 | **3** (1, 2) | **13** | 0 | 490 s | 2,009 | 1.28 |
+
+**Registered tests.**
+* **V1 HOLDS.** `avoid@2.5` collided on **3**; @2.5 collided on 18: **15 fewer** (bar: at least 5).
+* **V2 HOLDS.** It completed **43**, @2.5 completed 40 (bar: at least 38).
+* **V3 HOLDS.** Energy-out on **1** (bar: at most 3).
+* **Checks (Q1) held** on 25 flights.
+
+**Predictions, scored.** Q1 held (85%). Q2 held (50%: V1). Q3 held (50%: V2). Q4 held (70%: V3). Q5 held (25%: SUPPORTED). Q6 held (70%: fewer collisions at all). Q7 held (80%: path over chord 1.28 against 1.20). **Q8 MISSED** (55%: left-the-region at most @2.5's plus 3: it left on **13**, @2.5 on 2). Q9 held (80%: median energy of the completed 2.42 MJ against 2.25). Held 8 of 9.
+
+**Labelled POST HOC.**
+* **The completed missions are not told apart from the base.** Paired by mission against @2.5: 11 gained and 8 lost (p 0.648); against @1.5: 13 and 11 (p 0.839); against the reference 32 and 1. 43 against 40 is inside the swing of sixty-mission sets.
+* **The collisions became exits.** Collisions fell 18 to 3 (ships 13 to 1, bergs 5 to 2) and the vessel left the region on 13 missions instead of 2: 15 fewer collisions, 11 more exits, 3 more completed. This is the trade FOLLOW-UPS 9 to 12 found in the hard-traffic world (arc rule: 0 collisions, 13 exits against 5), now in the energy missions. Where on the track the 13 exits happened was not read in this round.
+* **The rule is stuck on 53 percent of its fires** (55,360 fires, 26,015 turns, 29,345 stuck ticks; the hard-traffic world's was 17 to 36 percent), and the shorter chords were cleaner: on the shorter half it collided 2 and left 5, on the longer half 1 and 8 (the longer half also took a median 520 s and 2.56 MJ).
+* **One energy-out** (the longer path spends joules: median path over chord 1.28, 2,009 J/m against 1,952).
+* **Fixed arms pooled over HELD18 to HELD22** (300 missions): @2.5 collided 13 + 16 + 17 + 8 + 18 = 72, @1.5 17 + 14 + 11 + 16 + 12 = 70; `avoid@2.5` 3 of 60, below every single set of either fixed arm (the lowest was 8).
+
+**What this does NOT say.** One battery, one hotel load, no recharge; ships on course and told exactly; the rule's arcs are tested at its own 3 m/s and a 35 m radius, not at the 2.5 m/s flown; one rule (FOLLOW-UP 13's options), one cap, one set of 60 (the series moves about nine flights from set to set; FOLLOW-UP 11 showed a first win can fail to repeat: this has not been replicated on a second set). V2 is "no loss", and that is what held: the rule did not raise the number of missions finished, it traded 15 collisions for 11 exits and 3 more completions. A SUPPORTED reading is "in 900 to 1,050 m missions the turn-away rule cut the collisions", not "the missions are solved": 17 of 60 still ended outside the region or short of the goal.
+
+**What it leaves open.** The 13 exits. The hard-traffic world's loss audit found the quiet plan-edge class (the plan's own arc leaving the 20 m band mid-turn) was the second-largest loss (`nav-avoid-plan-edge`, OPEN there); whether the same holds in these missions has not been read. And a replication of this result on a fresh set (FOLLOW-UP 11's lesson).
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

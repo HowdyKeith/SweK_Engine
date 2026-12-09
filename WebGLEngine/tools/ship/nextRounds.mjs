@@ -3531,11 +3531,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-in-missions",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 22 of brain/SUB_FIELD_NAV_WIP.md: tests V1 to V3, one arm avoid@2.5 against fixed @2.5 and @1.5, predictions Q1 to Q9; code not yet written. Keith asked for nav-avoid-turn-radius, which was already CLOSED (FOLLOW-UP 9 [SERIES B]); this is the open round behind it.]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 22 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD22: 60 missions of 900 to 1,050 m, fixed cap 2.5 with the turn-away rule of FOLLOW-UPS 8 to 13): SUPPORTED as registered. avoid@2.5 collided on 3 against fixed @2.5's 18 (V1 holds), completed 43 against 40 (V2 holds, 11 gained and 8 lost, p 0.648: not told apart) and ended energy-out on 1 (V3 holds). The collisions became exits: it left the region on 13 missions against 2 (Q8 missed). Opened nav-avoid-exits-in-missions.",
         what: "The turn-away rule of FOLLOW-UPS 8 to 13 (brain/subAvoidNav.mjs, best arm avoid-arc-edge-least-edge: 55 of 60 reached, no ship collision on HELD13) has only been flown in the 260 s hard-traffic world at 3 m/s with no battery. The energy missions of FOLLOW-UP 18 to 21 (900 to 1,050 m, 3 MJ) still end 8 to 17 of 60 in a collision at every capped arm, and neither a slower yield nor a wider berth moved that.",
         how: "A new loop (brain/subAvoidMissionNav.mjs) with fixed cap 2.5 m/s and subAvoidNav.avoidHeadingArc with FOLLOW-UP 13's options, no yield; arms reference, fixed @2.5, fixed @1.5, avoid@2.5; HELD22 from seed 20,181; V1 five fewer collisions than @2.5, V2 completed within 2, V3 energy-out at most 3.",
         why: "It is the one lever on the ship side that has removed collisions anywhere in the series, and the battery is what its longer path costs.",
+    },
+    {
+        id: "nav-avoid-exits-in-missions",
+        blocker: "OPEN",
+        what: "FOLLOW-UP 22 (HELD22, 60 missions of 900 to 1,050 m): the turn-away rule cut the collisions 18 to 3 on a 2.5 m/s cap but the vessel left the region on 13 missions against 2, so the completed missions did not move (43 against 40, p 0.648). The rule is stuck on 53 percent of its fires.",
+        how: "First read where on the track the 13 exits happened and whether the rule was quiet (the hard-traffic audit's plan-edge class, brain/subAvoidLossAudit.mjs, nav-avoid-plan-edge) or stuck; then register one change (the rule also fires when the plan's own arc leaves the 20 m band, taking the first candidate whose arc stays in) on fresh seeds from 20,241, avoid@2.5 as the reference with fixed @2.5; also weigh a replication of FOLLOW-UP 22 on a fresh set.",
+        why: "The exits are now the whole of the rule's loss in these missions, as they were in FOLLOW-UP 9.",
     },
     {
         id: "nav-3d-terrain",
