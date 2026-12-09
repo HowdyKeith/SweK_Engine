@@ -4370,3 +4370,49 @@ Searched and flown on a peer, not in the sandbox: peer job `rig-h88` on Greener 
 **Expectations, hit and missed (registered in section 5).** Held: Part A BEATS (92); Part B BEATS (88); Part C BEATS (45); Part E a network loses a run (60); Part F 4 OF 4 (70); Part G YES (80); Part H at 0.16 IS BEHIND H61's (60); the champion's held-out above `wip`'s start (95) and that start below -2.0 (85); no restart (75). Missed: **Part D, modal 3 AHEAD (it read 1 AHEAD, 2 BEHIND, 1 TIED; I gave 1 AHEAD 12); Part H at 0.32, modal IS BEHIND H75's (45; it TIES, 40); the champion below 0.5 kW (45; it is 0.51); the lowest audit run at or below 250 W (35; it is 368 W).**
 
 **What this does NOT say.** It does not say 0.64 is a price to fly at, or that 0.51 kW is the floor: one seed reached it. Four seeds are four draws; the champion is picked on 40 held-out ids. One audit of 200 ids.
+
+## Round H103, REGISTERED (2026-12-09, before anything is built or run; the user asked for this round): H98 ON A REAL GPU -- THE WGSL NETWORK'S CHECKS AND ITS SPEED ON THE RIG, AT THREE SHEET SIZES
+### 1. Why
+H98's part C (339.5 ms for the WGSL network against 86.2 ms in JavaScript on a 21x21 sheet) was measured on SwiftShader, a GPU emulated on this box's CPU, and says nothing about a real GPU. H98 registered "the rig's GPU runs check 1 on real hardware" and never entered the rig order (its command has only `run`, a phase the rig runner does not call). This round is that run. A 441-vertex sheet is a small dispatch, so the speed is also asked at two larger sheets.
+> (A) On the rig's GPU, is the WGSL forward pass within float32 tolerance of the port on H97's three fixtures? (B) Is the GPU-driven solver on HANG within 1e-6 m of the port? (C) Per network call, is the GPU faster than JavaScript on sheets of 21x21, 41x41 and 81x81? (D) The smallest of the three sides at which it is.
+
+### 2. What is run
+H98's `forwardCompare` and `solverCompare` unchanged, with H98's tolerances. The timing is H98's `timing` generalised to a square sheet of side s (the same input waves, the same mesh graph from the sheet's triangles, H96's spacing), with 3 untimed warm-up calls and **20 timed calls** for each side in {21, 41, 81}, JavaScript first then the GPU, the GPU call awaited to its read-back (as the lab page uses it). **The adapter must be a hardware one:** if its name matches SwiftShader, llvmpipe, lavapipe, "Microsoft Basic Render" or "software", the round writes NOT RUN and stops. Run by `tools/ship/headToHead103Cmd.mjs read` (the rig runner's phase), writing `brain/rig-results/head-to-head103.json`; the rig order gives it `gpu: required`.
+
+### 3. The checks
+(1) the adapter is hardware (else NOT RUN, not a failure of the network); (2) A's three fixtures ran; (3) B's three HANG steps and TWIST's first step ran; (4) every timing is a finite positive number of milliseconds over 20 calls for each of the three sides; (5) the weights are H97's file (sha and count as its manifest). A failed check writes NOT WEIGHED.
+
+### 4. The lines
+**A:** `WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON n OF 3 FIXTURES`. **B:** `GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: <YES|NO>`. **C:** `GPU NETWORK PER CALL: 21X21 a MS / 41X41 b MS / 81X81 c MS AGAINST JAVASCRIPT d / e / f MS`. **D:** `SMALLEST SIDE AT WHICH THE GPU IS FASTER: <21|41|81|NONE>`. **REPORTED:** the adapter's vendor, architecture and description; the largest update difference per fixture; the TWIST three-step distance.
+
+### 5. Expectations, recorded BEFORE anything is built or run
+A: 3 OF 3, 85 percent. B: YES 80. D: NONE 50 (H98's kernel runs the whole network in ONE workgroup of 256 threads and reads back every call, so it does not use most of a GPU; a larger sheet adds work to that one workgroup); 21 at 15, 41 at 15, 81 at 20. The run finishing on the first attempt with every check green 70.
+
+### 6. What will be built
+`tools/ship/headToHead103.mjs` (the sheet input, the adapter rule, the timing, checks, report; reads nothing from disk), `tools/ship/headToHead103Cmd.mjs` (`read`, `--from-json`, and `--allow-software` for a smoke here that is written to `head-to-head103-smoke.json` and is never the result), `tools/ship/headToHead103-selfcheck.mjs`, and an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+The energy gradient stays on the CPU (as in H97 and H98), so this times the network alone, not a GPU cloth solver. It times one kernel shape, H98's single workgroup; a faster shape is a later round's. One rig, one GPU.
+
+## Round H104, REGISTERED (2026-12-09, before anything is built or run; the user asked for this round): H102'S ADJUDICATOR AT THE FULL 300 STEPS -- DOES THE ROUNDHOUSE STILL ACCEPT 10 ITERATIONS ON DRAPE?
+### 1. Why
+H102 Part I judged each iteration count over 60 steps (its registered `KEY.steps`) and accepted 10 on HANG and DRAPE and 20 on TWIST. H99's full 300-step run printed released-NeDO median gaps of 0.0501 / 0.0512 / 0.0166 on DRAPE at 5 / 10 / 20 iterations: **those numbers were seen before this registration**, against H96's reference rather than H101's, and they are why this round exists -- the cloth reaches the floor after step 60, and a 60-step judgement may not hold for a whole run. Wiring the proposer into the lab (the next item) waits on this.
+> (A) Over 300 steps, the cheapest count H102's adjudicator accepts on each sheet. (B) In how many of the three sheets is it the count it accepted over 60 steps?
+
+### 2. What is run
+H102's `partOne` unchanged except `steps: 300`, on H101's reference (H101's check 5 passed in all three rounds), released weights, the counts {5, 10, 20}, H102's thresholds unchanged (median gap at most **0.01** and largest gap at most **0.1**, every position finite, every pin at its target). One child process per sheet. Run by `tools/ship/headToHead104Cmd.mjs read`, writing `brain/rig-results/head-to-head104.json`.
+
+### 3. The checks
+(1) each count on each sheet ran its 300 steps or stopped on a non-finite position; (2) the reference is H101's and is recorded; (3) the weights are H97's file; (4) the thresholds and counts are H102's constants, read from `nedoClothProposer.mjs`, and the 60-step answers compared against are H102's recorded result (HANG 10, DRAPE 10, TWIST 20). A failed check writes NOT WEIGHED.
+
+### 4. The lines
+**A:** `OVER 300 STEPS THE ROUNDHOUSE ACCEPTS: HANG <k|NONE> / DRAPE <k|NONE> / TWIST <k|NONE>`. **B:** `THE SAME COUNT AS OVER 60 STEPS IN n OF 3`. **REPORTED:** for each sheet and count, the median and largest gap and the first step whose gap exceeds 0.1.
+
+### 5. Expectations, recorded BEFORE anything is built or run (H99's numbers above were seen; H101's reference is stronger, so they are a guide, not the answer)
+DRAPE: NONE 55, 20 at 30, 10 at 15. HANG: 10 at 70. TWIST: 20 at 65. B: 2 OF 3 at 45, 1 OF 3 at 25, 3 OF 3 at 20. Every check green on the first attempt 75.
+
+### 6. What will be built
+`tools/ship/headToHead104.mjs` (verdict, checks, report from H102's part-one tables; reads nothing from disk), `tools/ship/headToHead104Cmd.mjs` (`read`, `--from-json`, `--steps N` for a short smoke written to `head-to-head104-short.json`), `tools/ship/headToHead104-selfcheck.mjs`, and an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+It judges released NeDO only. A count accepted over 300 steps is accepted on these three sheets at H96's resolution; other scenes are not judged. It is not a speed measurement: the proposer's score stays H102's CPU figure.
