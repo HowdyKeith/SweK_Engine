@@ -4507,3 +4507,19 @@ Checks: 1 PASS, 2 PASS (terms within 4.2e-7 relative), **3 FAIL** (FOLDED 9.84e-
 **Predictions.** PORTED on the first run (55%): wrong. The likeliest failure I named was the edge-edge pair set (25%): wrong, the pairs and terms matched; the miss was the gradient's float32 conditioning, which I did not predict. Exact gradient within 1e-6 (80%): right.
 
 **What follows.** The port is usable for stage B: its terms match NeDO's, its gradient matches central differences, and with no pairs it changes nothing. Stage B (DAT and NeDO's solver on a folding scene) is registered separately; any comparison there against NeDO's float32 on folded cloth should expect this conditioning and say so before it runs.
+
+## Round H105, RESULT (2026-12-09): THE REFERENCE IS SAFE NEAR CONTACT: YES (largest low 7.35e-7, DRAPE step 73)
+
+`node tools/ship/headToHead105Cmd.mjs read`, 906 s here on four cores; `brain/rig-results/head-to-head105.json`. All four checks pass: the cold solve converged on 898 of 900 (DRAPE's two misses again), at least 3 starts converged on all 898 graded steps, no noise start was invalid (the contact potential is a penalty, so no start's energy is ever infinite), and HANG's first steps repeat bit for bit.
+
+| sheet | graded steps | disagree (low > 1e-9) | largest low | at | found by | distance |
+|---|---|---|---|---|---|---|
+| HANG | 300 | 0 | 2.94e-13 | step 127 | NOISE-1 | 0.000 mm |
+| DRAPE | 298 | **1** | **7.35e-7** | **step 73** | NOISE-2 | 0.983 mm |
+| TWIST | 300 | 0 | 3.53e-11 | step 290 | NOISE-3 | 0.000 mm |
+
+**What it says.** Away from contact, every start ends at the reference's minimum to rounding. Only one step in 898 has a lower minimum, DRAPE's step 73, where the sheet first meets the floor: 7.35e-7 of the step's denominator, a configuration under 1 mm away. That is about 13,600 times below H96's 0.01 median threshold, so no gap any round has read can have crossed a threshold through the reference sitting in the wrong minimum.
+
+**What it does not say.** Six starts are not a search. H102's warm start (NeDO's step) found a lower minimum on steps 73 AND 74, by up to 8e-6; H105's six starts found 7.35e-7 on step 73 and nothing on step 74. So the starts here missed the minimum NeDO's step reached, and the true worst case near contact is at least 8e-6 (H102), not 7.35e-7. That is still 1,250 times below 0.01, so the conclusion holds, but the number in the verdict is a lower bound.
+
+**Predictions.** SAFE (85%): right. DRAPE has a disagreeing step (80%): right. Inside steps 50-120 (60%): right, step 73. HANG and TWIST have none (50%): right. Every check passes (75%): right.
