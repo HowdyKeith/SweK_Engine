@@ -49,6 +49,7 @@
 // both land, the cost half should be built on ITS scale machinery rather than a second copy.
 "use strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -178,6 +179,32 @@ export function recordLocal(gates, { root = ENG, id = boxId(), capMs = 200000, r
     }
     fs.writeFileSync(abs, JSON.stringify(rec, null, 1) + "\n");
     return { file: rel, host: id, wrote, total: Object.keys(rec.timings).length };
+}
+
+// 2026-12-09 -- THE BOX'S SWEEP FILES IN THE USER PROFILE (Keith: "Isn't the prior sweep timing stored in local profile, instead of copying old timing from folder?"; "Yes, add the profile
+// fallback"). The sweep reads this box's readings from two git-ignored files IN THE CHECKOUT (BOX_FILES), so a new clone started with none and the Windows route had to copy them from the
+// last verified folder by hand (v4935's verdict without them: 82 minutes, 480 gates called over budget). The peer runner already kept them in the profile, at <SWEK_HOME or ~/.swek>/peerjobs/box/.
+// Now every entry point that reads them (shipVerdict, afterVerdict, sweepRotation) SEEDS a checkout that has none from that folder, and the two that write them (shipVerdict, sweepRotation)
+// SAVE them back when they finish, so a manual clone and a runner job share one copy per box. A checkout that has its own files keeps them: a seed never overwrites.
+export const BOX_FILES = Object.freeze(["tools/ship/sweep-timings.local.json", "tools/ship/sweep-rotation.local.json"]);
+export const profileBoxDir = (env = process.env) => path.join(env.SWEK_HOME || path.join(os.homedir(), ".swek"), "peerjobs", "box");
+/** Copies each BOX_FILES entry the checkout lacks from the profile folder; returns the names it copied. Never throws. */
+export function seedBoxFiles(root = ENG, dir = profileBoxDir()) {
+    const got = [];
+    for (const rel of BOX_FILES) {
+        const tree = path.join(root, ...rel.split("/")), mine = path.join(dir, path.basename(rel));
+        try { if (!fs.existsSync(tree) && fs.existsSync(mine)) { fs.copyFileSync(mine, tree); got.push(path.basename(rel)); } } catch (e) { /* a seed is a convenience: the sweep works without one */ }
+    }
+    return got;
+}
+/** Copies each BOX_FILES entry the checkout HAS to the profile folder; returns the names it saved. Never throws. */
+export function saveBoxFiles(root = ENG, dir = profileBoxDir()) {
+    const put = [];
+    for (const rel of BOX_FILES) {
+        const tree = path.join(root, ...rel.split("/"));
+        try { if (fs.existsSync(tree)) { fs.mkdirSync(dir, { recursive: true }); fs.copyFileSync(tree, path.join(dir, path.basename(rel))); put.push(path.basename(rel)); } } catch (e) { /* as above */ }
+    }
+    return put;
 }
 
 // *** RIG RUN 2 -- A COMMAND FOR IT. *** recordLocal had no front door, so a box whose readings a gate wants (recordReach's

@@ -378,6 +378,10 @@ export function mergeTimings(file, rows, stamp, capMs = null, { heldBefore = nul
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
+    // 2026-12-09: this box's sweep files from the profile when the checkout has none (boxTimings.seedBoxFiles), and back to it when the process ends
+    { const BT = await import("./boxTimings.mjs"), root = BT.ENG, seeded = BT.seedBoxFiles(root);
+      if (seeded.length) console.log(`[box] this box's sweep files from ${BT.profileBoxDir()}: ${seeded.join(", ")}`);
+      process.on("exit", () => { BT.saveBoxFiles(root); }); }
     // *** v4647g -- THIS IS THE TOOL MY TYPO RAN. *** I meant one gate and typed `--gates`, which is
     // failLines' and recordInputs' spelling of a LIST. The old `indexOf` arg reader matched nothing,
     // returned null, and the ROTATION RAN -- 21 gates instead of the one asked for -- and recorded eulerGpu

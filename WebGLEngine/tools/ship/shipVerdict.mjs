@@ -399,5 +399,10 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]).endsWith("shipVe
 if (isMain) {
     const eng = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
     parseOrExit("shipVerdict", VERIFY_ARGS);   // v4871 -- exit 2 on an option verify would refuse, before anything is run or fetched
-    await main({ eng, argv: process.argv.slice(2) });
+    // 2026-12-09: this box's sweep files from the profile when the checkout has none, and back to it at the end (boxTimings.seedBoxFiles / saveBoxFiles)
+    // (a tree without boxTimings.mjs -- shipVerdict-selfcheck's unprovisioned copy -- runs as before: the seed is a convenience, never a reason not to verify)
+    let BT = null; try { BT = await import("./boxTimings.mjs"); } catch (e) { BT = null; }
+    const seeded = BT ? BT.seedBoxFiles(eng) : [];
+    if (seeded.length) console.log(`[ship] this box's sweep files from ${BT.profileBoxDir()}: ${seeded.join(", ")}`);
+    await main({ eng, argv: process.argv.slice(2), exit: (c) => { const put = BT ? BT.saveBoxFiles(eng) : []; if (put.length) console.log(`[ship] this box's sweep files saved to ${BT.profileBoxDir()}: ${put.join(", ")}`); process.exit(c); } });
 }

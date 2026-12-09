@@ -134,6 +134,9 @@ export function runAll(list, { timeoutMs = 900000, cwd = ENG, out = (m) => conso
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
+    // 2026-12-09: this box's sweep files from the profile when the checkout has none (boxTimings.seedBoxFiles)
+    { const BT = await import("./boxTimings.mjs"), root = BT.ENG, seeded = BT.seedBoxFiles(root);
+      if (seeded.length) console.log(`[box] this box's sweep files from ${BT.profileBoxDir()}: ${seeded.join(", ")}`); }
     const cli = parseOrExit("afterVerdict", { values: { "--timeout-s": "number" }, flags: ["--list"] });
     const timeoutMs = (cli.values["--timeout-s"] || 900) * 1000;
     const p = plan(), shallow = isShallow();

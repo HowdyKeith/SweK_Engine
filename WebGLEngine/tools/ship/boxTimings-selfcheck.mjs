@@ -196,5 +196,31 @@ console.log("\nunchecked here: WHETHER A FOREIGN READING IS A GOOD ENOUGH ANSWER
     "purely for being named by a faster box. v4800 (task #87) made the sweep choose by this box's own record " +
     "when it has one; what it does NOT do is scale a foreign reading on a box's first sweep, which still chooses " +
     "by the shared record and says so -- origin/claude/v4672-relative-budget's scale machinery is the place for that.");
+
+// SABOTAGE (2026-12-09, in an isolated copy of tools/ship): the seed made to overwrite a checkout's own file -> 1 red, the profile row, by name.
+// 2026-12-09 -- THE PROFILE FALLBACK (Keith: "Isn't the prior sweep timing stored in local profile, instead of copying old timing from folder?"). A fake checkout and a fake profile folder.
+{
+    const t = fs.mkdtempSync(path.join(os.tmpdir(), "boxprof-")), root = path.join(t, "eng"), prof = path.join(t, "home", "peerjobs", "box");
+    try {
+        fs.mkdirSync(path.join(root, "tools", "ship"), { recursive: true }); fs.mkdirSync(prof, { recursive: true });
+        const T = path.join(root, "tools", "ship", "sweep-timings.local.json"), R = path.join(root, "tools", "ship", "sweep-rotation.local.json");
+        const none = BT.seedBoxFiles(root, path.join(t, "nowhere"));
+        fs.writeFileSync(path.join(prof, "sweep-timings.local.json"), '{"from":"profile"}'); fs.writeFileSync(path.join(prof, "sweep-rotation.local.json"), '{"rot":"profile"}');
+        fs.writeFileSync(R, '{"rot":"clone"}');
+        const seeded = BT.seedBoxFiles(root, prof), tAfter = fs.readFileSync(T, "utf8"), rAfter = fs.readFileSync(R, "utf8");
+        fs.writeFileSync(T, '{"from":"this run"}'); const saved = BT.saveBoxFiles(root, path.join(t, "home2", "peerjobs", "box"));
+        const back = fs.readFileSync(path.join(t, "home2", "peerjobs", "box", "sweep-timings.local.json"), "utf8");
+        ok("!! a checkout with NO sweep files takes them from the profile folder (<SWEK_HOME or ~/.swek>/peerjobs/box, the runner's), one it HAS is never overwritten, no profile folder seeds nothing; at the end both are saved back, the folder made if need be",
+            JSON.stringify(BT.BOX_FILES) === JSON.stringify(["tools/ship/sweep-timings.local.json", "tools/ship/sweep-rotation.local.json"]) && none.length === 0 &&
+            JSON.stringify(seeded) === JSON.stringify(["sweep-timings.local.json"]) && tAfter === '{"from":"profile"}' && rAfter === '{"rot":"clone"}' &&
+            JSON.stringify(saved) === JSON.stringify(["sweep-timings.local.json", "sweep-rotation.local.json"]) && back === '{"from":"this run"}' &&
+            BT.profileBoxDir({ SWEK_HOME: path.join(t, "h") }) === path.join(t, "h", "peerjobs", "box") && BT.profileBoxDir({}) === path.join(os.homedir(), ".swek", "peerjobs", "box"),
+            JSON.stringify({ none, seeded, saved }));
+        const sv = fs.readFileSync(path.join(BT.ENG, "tools", "ship", "shipVerdict.mjs"), "utf8"), av = fs.readFileSync(path.join(BT.ENG, "tools", "ship", "afterVerdict.mjs"), "utf8"), sr = fs.readFileSync(path.join(BT.ENG, "tools", "ship", "sweepRotation.mjs"), "utf8");
+        ok("!! source: shipVerdict seeds before verify and saves on its exit; afterVerdict seeds; sweepRotation seeds and saves when its process ends",
+            /BT \? BT\.seedBoxFiles\(eng\) : \[\]/.test(sv) && /exit: \(c\) => \{ const put = BT \? BT\.saveBoxFiles\(eng\) : \[\]/.test(sv) && /BT\.seedBoxFiles\(root\)/.test(av) && !/saveBoxFiles/.test(av) &&
+            /BT\.seedBoxFiles\(root\)/.test(sr) && /process\.on\("exit", \(\) => \{ BT\.saveBoxFiles\(root\); \}\)/.test(sr));
+    } finally { fs.rmSync(t, { recursive: true, force: true }); }
+}
 console.log(fails ? `\nboxTimings-selfcheck: ${fails} FAILED` : "\nboxTimings-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;

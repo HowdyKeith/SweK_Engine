@@ -299,9 +299,9 @@ The panel's buttons are these commands. Run them on the rig, in a NEW folder eac
     cd tools\render-qa && npm install --no-audit --no-fund && cd ..\..
     node tools/ship/ensureBrowserGatesCmd.mjs
     node tools/ship/ensureDxc.mjs --write
-    copy /Y <last verified clone>\WebGLEngine\tools\ship\sweep-timings.local.json tools\ship\
-    copy /Y <last verified clone>\WebGLEngine\tools\ship\sweep-rotation.local.json tools\ship\
-    dir tools\ship\*.local.json                                                        & rem BOTH must be listed
+    rem  (since 2026-12-09 shipVerdict, afterVerdict and sweepRotation take both .local.json files from %USERPROFILE%\.swek\peerjobs\box\
+    rem   when the clone has none, and save them back there; copy them by hand only if that folder is empty -- the first verdict prints which it used)
+    dir %USERPROFILE%\.swek\peerjobs\box\*.local.json                                   & rem BOTH should be listed; else copy from the last verified clone
     node tools/ship/shipVerdict.mjs --version vNNNN --markers "SweK Dictate,/dictate/type"
     echo exit=%ERRORLEVEL%
     node tools/ship/afterVerdict.mjs
