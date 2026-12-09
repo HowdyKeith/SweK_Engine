@@ -8,6 +8,8 @@
 //
 // SABOTAGE LOG: see the end of this header once the pass has run.
 import * as H from "./headToHead102.mjs";
+import * as X96 from "./headToHead96.mjs";
+import * as C from "../../physics/learned/nedoClothProposer.mjs";
 
 let fails = 0;
 const ok = (name, pass, detail = "") => { if (!pass) fails++; console.log(`  ${pass ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
@@ -35,6 +37,77 @@ console.log("1. THE VERDICTS, THE SUMMARY AND THE CHECKS");
        !H.checksOf({ ...full, partOneStatus: "NOT RUN" })[0].pass && H.report({ ...full, partOneStatus: "NOT RUN", partOneWhy: "H101 check 5", partOne: [] }).some((l) => l === "ROUNDHOUSE ON CLOTH: NOT RUN -- H101 check 5"));
     ok("a part I judged by another reference fails check 1", !H.checksOf({ ...full, reference: "h96" })[0].pass);
     ok("NOT WEIGHED prints no verdict", !H.report({ ...full, weightsOk: false }).some((l) => /^(ROUNDHOUSE|WARM START)/.test(l)) && H.report({ ...full, weightsOk: false }).includes("CHECKS 4 OF 5 (NOT WEIGHED)"));
+}
+
+
+console.log("\n2. GOLDEN LINES: A VARIED FABRICATED RUN (one sheet accepting at 10, one at nothing, one non-monotone)");
+// The fabricated run the golden lines are read from (copied verbatim into headToHead102-selfcheck.mjs).
+function fabricated() {
+    const t = (pass, k, median, max, extra = {}) => ({ pass, steps: 60, ran: 60, finite: true, reference: "h101", median, max, refConverged: 59, seconds: 12.4, iterations: k, ...extra });
+    const tables = {
+        HANG: { 5: t(false, 5, 0.0213, 0.152), 10: t(true, 10, 4.1e-4, 0.0643), 20: t(true, 20, 1.2e-6, 2.1e-4) },
+        DRAPE: { 5: t(false, 5, 0.0501, 0.519), 10: t(false, 10, 0.0512, 0.404), 20: t(false, 20, 0.0166, 0.543) },
+        TWIST: { 5: t(false, 5, 0.0303, 213.3), 10: t(true, 10, 3.6e-4, 0.0021), 20: t(false, 20, 6.4e-7, 0.21) },
+    };
+    const partOne = Object.entries(tables).map(([scene, table]) => ({ scene, table, search: H.searchFrom(scene, table) }));
+    const row = (c, w, rel, o = {}) => ({ coldIt: c, warmIt: w, coldOk: true, warmOk: true, den: 1e-3, dE: rel === null ? 0 : rel * 1e-3, rel, dist: 3e-10, nedoMs: 1800, coldMs: 140, warmMs: 90, warmFinite: true, ...o });
+    const rows = (s) => Array.from({ length: 300 }, (_, i) => i === 7 ? row(98, 300, 4e-9) : i === 8 ? row(120, 64, null, { den: 1e-17 }) : i === 9 ? row(400, 410, 0, { coldOk: false }) :
+        i === 10 ? row(77, 40, 0, { warmOk: false, warmFinite: s !== "DRAPE" }) : row(100 + (i % 7), 60 + (i % 5), (i % 2 ? 1 : -1) * 1e-12, { dist: i === 11 ? 2.5e-8 : 3e-10 }));
+    const partTwo = ["HANG", "DRAPE", "TWIST"].map((scene) => ({ scene, reference: "h101", steps: 300, rows: rows(scene) }));
+    const r = { reference: "h101", part2Steps: 300, part1Steps: 60, partOneStatus: "RUN", partOneWhy: null, partOne, partTwo, weightsOk: true, weightsSha: "4eb429bf" };
+    r.partTwoSummary = H.partTwoSummary(r.partTwo);
+    return r;
+}
+const GOLDEN = [
+    "[h102] reference h101; part I RUN; part II 300 steps per sheet",
+    "  HANG: 5 it: median 0.0213 max 0.1520 refused (59/60 ref solves converged, 12 s) | 10 it: median 4.10e-4 max 0.0643 PASS (59/60 ref solves converged, 12 s) | 20 it: median 1.20e-6 max 2.10e-4 PASS (59/60 ref solves converged, 12 s)",
+    "    the Roundhouse's search probed 5, 10, 20 and accepted 10; the table's cheapest passing count is 10 -- THE SAME",
+    "  DRAPE: 5 it: median 0.0501 max 0.5190 refused (59/60 ref solves converged, 12 s) | 10 it: median 0.0512 max 0.4040 refused (59/60 ref solves converged, 12 s) | 20 it: median 0.0166 max 0.5430 refused (59/60 ref solves converged, 12 s)",
+    "    the Roundhouse's search probed 5, 20 and accepted nothing; the table's cheapest passing count is none -- THE SAME",
+    "  TWIST: 5 it: median 0.0303 max 213.3000 refused (59/60 ref solves converged, 12 s) | 10 it: median 3.60e-4 max 2.10e-3 PASS (59/60 ref solves converged, 12 s) | 20 it: median 6.40e-7 max 0.2100 refused (59/60 ref solves converged, 12 s)",
+    "    the Roundhouse's search probed 5, 20 and accepted nothing; the table's cheapest passing count is 10 -- DIFFERENT (the search assumes the key is monotone in the count)",
+    "  part II: iterations total warm 57495 against cold 93558; worst energy difference 4.00e-9 of the denominator over 894 solves both converged (3 left out below the floor), 3 above 1e-9; worst vertex distance 2.50e-8 m",
+    "  part II, per step (median ms): NeDO 1800 -- cold solve 140, warm solve 90; NeDO non-finite 1. Wall time is printed, not weighed (H102 \u00a77).",
+    "    HANG: median iterations warm 62 cold 103; converged warm 299 cold 299 of 300",
+    "    DRAPE: median iterations warm 62 cold 103; converged warm 299 cold 299 of 300",
+    "    TWIST: median iterations warm 62 cold 103; converged warm 299 cold 299 of 300",
+    "  PASS  1 PART I RAN ON THE REGISTERED REFERENCE OR WAS NOT RUN BY THE PRECONDITION  -- reference h101",
+    "  PASS  2 EVERY ADJUDICATION RAN THE REGISTERED 60 STEPS (OR STOPPED ON A NON-FINITE POSITION)  -- HANG 60/60/60, DRAPE 60/60/60, TWIST 60/60/60",
+    "  PASS  3 THE SEARCH ADJUDICATED ONLY COUNTS THE PAGE OFFERS, CHEAP END FIRST BY ITS SCORE  -- HANG probed 5/10/20, DRAPE probed 5/20, TWIST probed 5/20",
+    "  PASS  4 PART II SOLVED EVERY STEP TWICE ON ALL THREE SHEETS  -- HANG 300, DRAPE 300, TWIST 300",
+    "  PASS  5 THE WEIGHTS ARE THE RELEASED ONES  -- 4eb429bf",
+    "CHECKS 5 OF 5",
+    "ROUNDHOUSE ON CLOTH (HANG): SEARCH WANTED 5 -- REFUSED; THE CHEAPEST ACCEPTED COUNT 10",
+    "ROUNDHOUSE ON CLOTH (DRAPE): SEARCH WANTED 5 -- REFUSED; THE CHEAPEST ACCEPTED COUNT NONE",
+    "ROUNDHOUSE ON CLOTH (TWIST): SEARCH WANTED 5 -- REFUSED; THE CHEAPEST ACCEPTED COUNT 10",
+    "WARM START: MEDIAN ITERATIONS 62 AGAINST COLD 103 -- FEWER; CONVERGED 897 AGAINST 897 OF 900; THE TWO MINIMISERS AGREE: NO",
+];
+{
+    const r = fabricated(), lines = H.report(r);
+    const bad = GOLDEN.map((g, i) => (lines[i] === g ? null : i)).filter((i) => i !== null);
+    ok("the report is the golden lines, every one", lines.length === GOLDEN.length && bad.length === 0, bad.length ? "line " + bad[0] + ": " + lines[bad[0]] : GOLDEN.length + " lines");
+    const s = r.partTwoSummary;
+    ok("the summary's counts: both converged, left out below the floor, above 1e-9, NeDO non-finite",
+       s.both === 894 && s.leftOut === 3 && s.disagree === 3 && s.warmNonFinite === 1 && s.worstRel === 4e-9 && s.worstDist === 2.5e-8 && s.coldTotal === 93558 && s.warmTotal === 57495, JSON.stringify(s));
+}
+
+console.log("\n3. PART I AND PART II, RUN FOR REAL ON A SHORT WINDOW (HANG)");
+{
+    await C.ready();
+    const W = C.weights(), p1 = H.partOne("HANG", W, { steps: 2, reference: "h101" });
+    ok("part I adjudicates all three counts on the window and reference asked", C.CLOTH_ITERS.every((k) => p1.table[k].iterations === k && p1.table[k].steps === 2 && p1.table[k].ran === 2 && p1.table[k].reference === "h101" && p1.table[k].seconds >= 0),
+       C.CLOTH_ITERS.map((k) => k + ":" + p1.table[k].pass).join(" "));
+    ok("...and the search is the Roundhouse's over that table", p1.search.greedy === 5 && p1.search.accepted === H.cheapestPassing(p1.table) && p1.search.directionOk === true, JSON.stringify(p1.search));
+    const p2 = H.partTwo("HANG", W, { steps: 2, reference: "h101" });
+    const [a, b] = p2.rows;
+    ok("part II: two rows, both minimisers converged, the warm one in fewer iterations, the same minimum",
+       p2.rows.length === 2 && p2.reference === "h101" && a.coldOk && a.warmOk && b.coldOk && b.warmOk && a.warmIt < a.coldIt && Math.abs(a.rel) < 1e-9 && a.dist < 1e-6 && a.warmFinite && a.den > 0,
+       `cold ${a.coldIt} warm ${a.warmIt}; rel ${a.rel?.toExponential(2)}; dist ${a.dist.toExponential(2)}`);
+    // the trajectory is the COLD solve's: step 1's cold solve from an independent cold step 0 takes the same iterations
+    const sc = X96.sceneOf("HANG"), m = X96.modelOf(sc), x0 = Float64Array.from(sc.rest), v0 = new Float64Array(x0.length);
+    const q0 = X96.stepProblem(sc, x0, v0, 0), r0 = X96.lbfgs(m, q0.ctx, q0.x0, X96.REFERENCES.h101), v1 = r0.x.map((xi, i) => (xi - x0[i]) / X96.DT);
+    const q1 = X96.stepProblem(sc, r0.x, v1, 1), r1 = X96.lbfgs(m, q1.ctx, q1.x0, X96.REFERENCES.h101);
+    ok("...and it follows the cold solve's trajectory", r0.iterations === a.coldIt && r1.iterations === b.coldIt, `${r0.iterations}/${r1.iterations} against ${a.coldIt}/${b.coldIt}`);
 }
 
 console.log(fails ? `\nheadToHead102-selfcheck: ${fails} FAILED` : "\nheadToHead102-selfcheck: all checks pass");

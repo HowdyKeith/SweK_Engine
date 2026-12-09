@@ -119,14 +119,19 @@ export function adjudicateOn(sceneName, c, opts = {}) {
         gaps.push(den < X96.GAP_FLOOR ? null : num / den);
         x = Float64Array.from(nx.x); v = Float64Array.from(nx.v);
     }
+    const j = judge({ gaps, finite, pins });
+    return { pass: j.pass, reason: j.reason, scene: sceneName, arm: c.arm.id, iterations: c.iterations ?? null,
+             steps, ran: gaps.length, median: j.median, max: j.max, leftOut: j.leftOut, finite, pins, reference: refName, refConverged: converged };
+}
+
+// THE KEY, on a run's readings: { gaps (null where the denominator is below the floor), finite, pins }.
+export function judge({ gaps, finite, pins }) {
     const s = X96.gapStats({ gaps }), median = s.median, max = s.max;
-    const gapOk = finite && median !== null && median <= KEY.medianGap && max <= KEY.maxGap;
-    const pass = gapOk && pins;
+    const pass = finite && pins && median !== null && median <= KEY.medianGap && max <= KEY.maxGap;
     const why = !finite ? "a position went non-finite" : !pins ? "a pin left its target" : median === null ? "no step had a gap" :
         median > KEY.medianGap ? `median step gap ${median.toExponential(2)} > ${KEY.medianGap}` :
         max > KEY.maxGap ? `largest step gap ${max.toExponential(2)} > ${KEY.maxGap}` : "within the key";
-    return { pass, reason: (pass ? "ACCEPTED: " : "REFUSED: ") + why, scene: sceneName, arm: c.arm.id, iterations: c.iterations ?? null,
-             steps, ran: gaps.length, median, max, leftOut: s.leftOut, finite, pins, reference: refName, refConverged: converged };
+    return { pass, reason: (pass ? "ACCEPTED: " : "REFUSED: ") + why, median, max, leftOut: s.leftOut };
 }
 
 // The three proposers' registration records (knobRegistry.registerAll hands each to registerProposer).
