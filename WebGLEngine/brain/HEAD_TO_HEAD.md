@@ -4599,3 +4599,17 @@ A replay of REF-SC's 300 steps (same reference, same trajectory, 214 s; `brain/r
 - **Effect on what H107 reported:** REF-SC had no intersections on these steps either. The gap leaves them out (null), so the 294 graded steps are unaffected.
 
 The bar is unchanged. A reference that weighs H107 would be registered as a new round (memory 100, 20 restarts, the 99.5% bar as is) before being run. That is for Keith to decide.
+
+## Round H108, REGISTERED (2026-12-09): H107 re-graded under a stronger reference
+
+**Why.** H107 came back NOT WEIGHED: its reference (H101's L-BFGS, memory 50, 5 restarts) converged on 294 of 300 FOLD steps, under the 99.5% bar. The diagnosis above found all six were line-search failures at about 1.0-1.4e-8 N, and that memory 100 with 20 restarts converged five of the six states when re-solved alone. Keith asked for this round on 2026-12-09.
+
+**NOT BLIND, AND SAID HERE.** H107's run has already printed every number. NEDO-SC and NEDO-NOSC do not use the reference, so their rows will be the same as H107's (both deterministic). Only REF-SC's trajectory, its convergence count and the gap pass can change. The six re-solved states were seen before this registration.
+
+**The reference.** `h108` = H96's L-BFGS with memory 100 and restarts 20; tolerance 1e-10, accept 1e-8, stall 100 and the 20,000-iteration cap all unchanged. It lives in `tools/ship/headToHead107.mjs` beside H107's `h101`, and H107's own run keeps `h101`.
+
+**The run.** `node tools/ship/headToHead107Cmd.mjs read --reference h108`, writing `brain/rig-results/head-to-head108.json`. The same three arms, the same gap pass, the same four checks. **Check 2's bar is unchanged: REF-SC converges on at least 99.5% of 300 steps (299 or more).**
+
+**Reading.** If all four checks pass, H107's verdict line is the result of H108: YES, NO or NOT A TEST as `verdictOf` prints it. If check 2 fails again, H108 is NOT WEIGHED and I will not try a third reference without asking.
+
+**Predictions.** Check 2 passes (299 or more): 55% (the five rescued states were tried alone; the trajectory will move and other steps may miss). The verdict line reads YES: 90% (NEDO-SC is unchanged). Weighed and YES together: 50%. The gap median stays within 10% of H107's 1.08: 80%. REF-SC has no intersection on any step: 90%.
