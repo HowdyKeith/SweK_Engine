@@ -63,6 +63,23 @@
    "note": "H100: prerequisites (GPU of 10 GB, CUDA PyTorch/Warp/Triton, NeDO at 5f9e94f, the four datasets, prepare_data's caches), then train.py unmodified, then NEDO-REPRO at 5/10/20 on H96's scenes"
   },
   {
+   "round": "103",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H98's WGSL NeDO network checked and timed on real hardware at 21, 41 and 81 a side (H98's speed was SwiftShader's)",
+   "note": "H103: H98's forward and solver checks on the rig's GPU, then 20 timed calls per side against JavaScript; NOT RUN on a software adapter"
+  },
+  {
+   "round": "104",
+   "priority": 7,
+   "hours": 1.5,
+   "why": "H102's cloth adjudicator over the full 300 steps: does the Roundhouse still accept 10 iterations on DRAPE?",
+   "note": "H104: H102 part I at 300 steps on H101's reference, three sheets in parallel; gates wiring the cloth proposer into the lab"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
