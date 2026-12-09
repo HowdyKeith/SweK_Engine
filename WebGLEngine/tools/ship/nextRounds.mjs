@@ -3555,11 +3555,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-stuck-direction",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 26 of brain/SUB_FIELD_NAV_WIP.md: an audit of the 15 stuck exits first (ROOM, GRAZES, LEAVES or BOXED by the best margin of an edge-only offset; gate: a class holds at least 8 of 15), then one change (avoiddir@2.5) if it opens; tests Z1 to Z4, predictions V1 to V9; not built]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 26 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md): direction audit of the stuck exits (12, not the registered 15): ROOM 0, GRAZES 1, LEAVES 11, BOXED 0 (gate opened; V1, V2 held): every ships-and-statics-clear arc leaves the region. avoiddir@2.5 (speed cap 1.5 m/s while stuck) on HELD26 from seed 20,361: PARTLY SUPPORTED by the registered rule (Z3, Z4 hold; Z1 left 5 against 6 and Z2 done 46 against 45 fail) but a reshuffle: 5 gained and 4 lost against avoid@2.5, two exits became collisions. Opened nav-avoid-plan-edge-margin.",
         what: "FOLLOW-UP 25: the 11 stuck exits were all EDGE-ONLY (an offset cleared ships and statics with the edge band off) but admitting such offsets with a 10 m band changed no outcome on HELD25 (0 gained, 0 lost). An offset refused only by the edge band may point toward the edge.",
         how: "Register first: an audit of which side of the heading the edge-only offsets lie on and whether they head toward or away from the nearest edge (post hoc on HELD22, HELD23 and HELD25's stuck exits, 15 in all), then one change if a class opens (for example, when stuck, take the clear-of-ships offset that heads most inward, or turn inward earlier by pricing the edge in the trigger as FOLLOW-UP 24's avoidedge@2.5 would). Fresh seeds from 20,361.",
         why: "Exits are the whole of the rule's remaining loss (26 on 180 missions); two registered changes on the stuck class and the quiet-edge class have not been tried against each other.",
+    },
+    {
+        id: "nav-avoid-plan-edge-margin",
+        blocker: "OPEN",
+        note: "[opened 2026-12-09 by FOLLOW-UP 26; not registered]",
+        what: "FOLLOW-UP 25 and 26 changed the rule's behaviour at the moment it is stuck (a looser edge band, a lower speed) and neither moved the exits: on 11 of the 12 stuck exits every arc that clears the ships leaves the region, so the vessel is already boxed by the edge and a ship when the rule fires. The 2 HELD26 exits the rule never stuck on (and 2 of HELD25's) are the quiet-edge kind of FOLLOW-UP 24.",
+        how: "Register first: where on the track the stuck states begin (distance of the vessel and of the plan's route from the region's edge 30, 60 and 120 s before the stuck run, post hoc on the 12 stuck exits and the 4 quiet ones), and whether the planned route itself runs inside the 20 m band the plan keeps; then one change upstream, for example a wider edge margin in the plan's field (subHardNav edgeExtra) or FOLLOW-UP 24's trigger on the plan's own arc. Fresh seeds from 20,421.",
+        why: "The stuck state is where the vessel already has no good option; the lever is where the plan puts it before a ship arrives.",
     },
     {
         id: "nav-avoid-in-missions-replicate",
