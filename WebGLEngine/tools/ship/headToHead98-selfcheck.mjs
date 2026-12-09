@@ -81,9 +81,9 @@ else {
     const off = await H.forwardCompare(FX, W, (i, p, g) => { const o = NN.forward(W, i, p, g); return { update: o.update.map((v) => v * 1.001), logScale: o.logScale.map((v) => v + 1e-4) }; });
     ok("!! the comparison's arithmetic: a network whose update is the port's times 1.001 and whose log scale is 1e-4 off reads 1e-3 of the largest and 1e-4 on each fixture",
         off.length === 3 && off.every((c) => Math.abs(c.update - 1e-3) < 1e-12 && Math.abs(c.logScale - 1e-4) < 1e-12), J(off.map((c) => [c.update, c.logScale])));
-    { let clock = 0, calls = 0; const tm = await H.timing(W, async () => { calls++; clock += 10; return null; }, 4, () => clock);
-      ok("!! the timing's arithmetic on a fake clock that only the network moves (10 a call): one warm-up then 4 calls each, the network 10 ms a call, the port 0, on HANG's 441 vertices",
-          calls === 5 && tm.gpuMs === 10 && tm.jsMs === 0 && tm.reps === 4 && tm.n === 441, J({ calls, ...tm })); }
+    { let clock = 0, calls = 0; const tm = await H.timing(W, async () => { calls++; clock += 10; return null; }, 4, () => clock++);
+      ok("!! the timing's arithmetic on a fake clock that ticks 1 a reading and 10 a network call: one warm-up then 4 calls each; the port (4 + 1 - 1) / 4 = 0.25 ms, the network (40 + 1) / 4 = 10.25 ms, on HANG's 441 vertices",
+          calls === 5 && tm.gpuMs === 10.25 && tm.jsMs === 0.25 && tm.reps === 4 && tm.n === 441, J({ calls, ...tm })); }
     const c0 = FX.network[1], g0 = NN.meshGraph(c0.n, c0.edges), inp = { gradient: c0.gradient, lastGradient: c0.lastGradient, lastUpdate: c0.lastUpdate, logScale: c0.logScale };
     const r0 = await network(inp, c0.pinned, g0);
     ok("!! the raw gradient handed back is the gradient with the pinned vertices zeroed, as the port's", J(Array.from(r0.rawGradient)) === J(Array.from(NN.forward(W, inp, c0.pinned, g0).rawGradient)));
@@ -137,6 +137,15 @@ sec("5. THE LAB SCENE");
     try { LS.makeCloth({ scene: "HANG", solver: "NEDO" }).step(); } catch (e) { e3 = e.message; }
     ok("!! 7 iterations, a scene that is not H96's, and NeDO with neither weights nor a network are refused by name",
         e1 === "nedoLabScene: iterations are 5, 10 or 20" && e2 === "nedoLabScene: no scene FLAG" && e3 === "nedoLabScene: NeDO needs the weights or a network");
+    { const m = X96.modelOf(X96.sceneOf("DRAPE")), d = LS.makeCloth({ scene: "DRAPE", solver: "XPBD" }), E = d.edges;
+      ok("!! the sheet's edges for drawing are the model's edge list in pairs, every one of them and no more", E.length === m.edges.length / 2 && J(E[0]) === J([m.edges[0], m.edges[1]]) && J(E[E.length - 1]) === J([m.edges[m.edges.length - 2], m.edges[m.edges.length - 1]]) && E.every((p) => Number.isInteger(p[0]) && Number.isInteger(p[1]))); }
+    { const mk = () => { const d = LS.makeCloth({ scene: "HANG", solver: "XPBD" }); d.step(); return d; }, sc = X96.sceneOf("HANG"), pin = sc.pins[0];
+      const feed = (d, edit, then) => { const real = d.xpbd; d.xpbd = (x, v, n) => { const r = real(x, v, n), y = Float64Array.from(r.x); edit(y); return { x: y, v: r.v }; }; d.step(); d.xpbd = real; if (then) d.step(); return d; };
+      const yOff = feed(mk(), (y) => { y[3 * pin + 1] += 1e-9; }, true), oneNaN = feed(mk(), (y) => { y[3 * 200 + 2] = NaN; }, false), fine = feed(mk(), () => {}, true);
+      ok("!! the scene's flags: a pin 1e-9 m off in y alone clears pinsOk and a good step after it does not set it back; one coordinate NaN (on the last step: NaN spreads to the pins on the next) clears finite alone; an untouched run keeps both",
+          !yOff.pinsOk && yOff.finite && yOff.frame === 3 && !oneNaN.finite && oneNaN.pinsOk && fine.pinsOk && fine.finite && fine.frame === 3); }
+    { const d = LS.makeCloth({ scene: "HANG", solver: "XPBD", iterations: 5 }); d.step(); const arm = d.xpbd; d.setIterations(5); const same = d.xpbd === arm; d.setIterations(10);
+      ok("!! the same iteration count keeps the XPBD arm; a new one rebuilds it", same && d.xpbd === null && d.iterations === 10); }
     // the page's entry
     let release; const gate = new Promise((r) => { release = r; });
     const def = LS.labSceneDef(() => gate.then(() => ({ weights: W, network: null })));
@@ -202,6 +211,7 @@ const R = {
         [(r) => { r.page.loader = false; }, "4"], [(r) => { r.browser.errors.push({ kind: "pageerror", message: "x" }); }, "5"],
     ];
     ok("!! each check broken goes red alone: 3 ways for 1, 3 for 2, 4 for 3, 1 each for 4 and 5", rows.every(([f, want]) => J(brk(f)) === J([want])));
+    ok("!! the edges are within: a fixture at exactly 1e-5 passes check 1, a HANG step at exactly 1e-6 m passes check 2", J(brk((r) => { r.forward[2].update = 1e-5; r.forward[0].logScale = 1e-5; r.solver.hang[2] = 1e-6; })) === "[]");
     ok("!! and check 3 counts the steps it was told: the same run read at 300 steps fails 3 alone", J(H.checksOf(R).filter((c) => !c.ok).map((c) => c.name[0])) === '["3"]');
     ok("!! the verdict, all three parts", H.verdictOf(R) === "WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON 3 OF 3 FIXTURES; GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: YES; GPU NETWORK PER ITERATION ON A 21X21 SHEET: 300.0 MS AGAINST JAVASCRIPT 80.0 MS -- SLOWER");
     const v = (f) => { const r = JSON.parse(J(R)); f(r); return H.verdictOf(r).split("; "); };
