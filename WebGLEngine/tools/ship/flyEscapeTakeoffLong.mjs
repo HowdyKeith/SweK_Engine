@@ -1,0 +1,82 @@
+// WebGLEngine/tools/ship/flyEscapeTakeoffLong.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// ESCAPE ROUND 24 OF THIS SERIES (registered in brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md before this file existed): round 23's real escape circuit in the take-off scene (tools/ship/flyEscapeTakeoffTrained.mjs)
+// trained with round 20's SMALL300 on draws 1301 to 1348. The floors are round 23's committed ones. L1 is the sign test against the model fly's floor, L2 the exact rank-sum against round 23's 48 flies.
+// The command is tools/ship/takeFlyEscapeTakeoffLong.mjs.
+//
+//   C23 (round 23's library), C23_SHA256, DRAWS, RECIPE, RESULTS, ROUND, WORDS
+//   trainJob(s, recipe), checkRecords(lines, r23lines, r23sha), reading(...), readingLines(R), parseArgs(argv)
+"use strict";
+import * as C23 from "./flyEscapeTakeoffTrained.mjs";
+import { makeEscapeRound } from "./flyEscape.mjs";
+import { ROUND5 } from "./flyEscapeVision.mjs";
+import { RECIPE as SMALL300 } from "./flyEscapeSmallLong.mjs";
+import { signTest } from "./voxelHome.mjs";
+import { rankSum, hashWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
+
+export { C23 };
+export const C23_SHA256 = "a329675b56bf8c21bfcc26ab8bd89c296d0f03a23d308e726fb18bde5240cec6", DRAWS = Object.freeze(Array.from({ length: 48 }, (_, k) => 1301 + k)), RESULTS = "brain/flyEscapeTakeoffLongRound.jsonl";
+export const ROUND = makeEscapeRound({ ...ROUND5, takeoff: true, seeds: DRAWS, results: RESULTS }), RECIPE = SMALL300, WEIGHT = ROUND.WEIGHTS.GF, ALPHA = ROUND.ALPHA;
+export const WORDS = Object.freeze({
+    L1: Object.freeze(["TRAINED LONGER IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES BETTER THAN THE PUBLISHED GIANT FIBER MODEL", "TRAINED LONGER IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL", "TRAINED LONGER IN THE TAKE-OFF SCENE, THE REAL ESCAPE CIRCUIT CANNOT BE TOLD APART FROM THE PUBLISHED GIANT FIBER MODEL"]),
+    L2: Object.freeze(["THE SMALLER STEP FOR 300 ITERATIONS TRAINS A BETTER TAKE-OFF FLY THAN ROUND 3'S RECIPE", "THE SMALLER STEP FOR 300 ITERATIONS TRAINS A WORSE TAKE-OFF FLY THAN ROUND 3'S RECIPE", "THE SMALLER STEP FOR 300 ITERATIONS CANNOT BE TOLD APART FROM ROUND 3'S RECIPE"]),
+});
+const J = JSON.stringify;
+
+/** One training of the real circuit in the take-off scene on draw s with SMALL300 (or a gate's recipe). */
+export function trainJob(s, recipe = RECIPE) { return { ...ROUND.trainOne("GF", s, recipe), takeoff: true }; }
+
+/** [] when round 23's file is the committed one and passes its checks, and every draw is there once and whole with SMALL300, the recheck the same. */
+export function checkRecords(lines, r23lines, r23sha) {
+    if (r23sha !== C23_SHA256) return [`round 23's results file is not the one committed (sha256 ${C23_SHA256.slice(0, 16)}...)`];
+    const bad = [], draws = lines.filter((r) => r && r.kind === "draw"), circ = ROUND.circuitOf("GF", DRAWS[0]);
+    if (C23.checkRecords(r23lines, { deep: false }).length) bad.push("round 23's records do not pass round 23's checks");
+    for (const s of DRAWS) { const c = draws.filter((r) => r.s === s).length; if (c !== 1) bad.push(`draw ${s} is there ${c} times (once is registered)`); }
+    for (const r of lines) {
+        if (!r || !["draw", "recheck"].includes(r.kind)) { bad.push("a record of no registered kind"); continue; }
+        if (r.kind !== "draw") continue;
+        const id = `draw ${r.s}`;
+        if (!DRAWS.includes(r.s) || r.arm !== "GF" || r.takeoff !== true) { bad.push(`${id} is not a registered training`); continue; }
+        if (J(r.recipe) !== J(RECIPE)) bad.push(`${id} was trained with another recipe`);
+        if (r.weightCount !== WEIGHT) bad.push(`${id} has ${r.weightCount} weights (the circuit has ${WEIGHT})`);
+        let w = null; try { w = unpackWeights(r.weights); } catch { /* said below */ }
+        if (!w || w.length !== r.weightCount || hashWeights(w) !== r.weightsHash || !w.every(Number.isFinite)) bad.push(`${id}'s weights are not ${r.weightCount} finite numbers with its hash`);
+        if (!Number.isFinite(r.score) || r.score < 0 || r.score > 1) bad.push(`${id} has no score that is a share`);
+        if (!(Array.isArray(r.history) && r.history.length >= 2 && r.history[0].it === 0 && r.history.at(-1).it === RECIPE.iters - 1)) bad.push(`${id} has no history from iteration 0 to ${RECIPE.iters - 1}`);
+        if (r.edgesHash !== hashEdges(circ.edges) || r.edges !== circ.edges.length || r.units !== circ.units) bad.push(`${id}'s wiring is not the real circuit's`);
+    }
+    const re = lines.filter((r) => r && r.kind === "recheck"), first = draws.find((r) => r.s === DRAWS[0]);
+    if (re.length !== 1 || !first || re[0].s !== DRAWS[0] || re[0].weightsHash !== first.weightsHash || re[0].score !== first.score) bad.push(`draw ${DRAWS[0]} trained a second time is not there once, the same`);
+    return bad;
+}
+const pick = (three, more, less) => three[more ? 0 : less ? 1 : 2];
+/** See the header. A failed check leaves the tests null. */
+export function reading(lines, r23lines, r23sha) {
+    const checks = checkRecords(lines, r23lines, r23sha);
+    if (checks.length) return { checks, L1: null, L2: null };
+    const fl = r23lines.find((r) => r.kind === "floors"), d = lines.filter((r) => r.kind === "draw").sort((a, b) => a.s - b.s), v = d.map((r) => r.score), old = r23lines.filter((r) => r.kind === "draw").map((r) => r.score);
+    const t1 = signTest(v, fl.model.score), L1 = { ...t1, ref: fl.model.score, word: pick(WORDS.L1, t1.p <= ALPHA && t1.above > t1.below, t1.p <= ALPHA && t1.below > t1.above) };
+    const t2 = rankSum(v, old), L2 = { ...t2, word: pick(WORDS.L2, t2.p <= ALPHA && t2.pHigher < t2.pLower, t2.p <= ALPHA && t2.pLower < t2.pHigher) };
+    const s = [...v].sort((a, b) => a - b), m = (k) => d.reduce((a, r) => a + r[k], 0) / d.length;
+    return { checks, L1, L2, floors: fl, trained: { mean: v.reduce((a, b) => a + b, 0) / v.length, median: (s[23] + s[24]) / 2, min: s[0], max: s[47], aboveReflex: v.filter((x) => x > fl.reflex.score).length, aboveModel: v.filter((x) => x > fl.model.score).length,
+        caught: m("caught"), fledPass: m("fledPass"), passes: m("passes"), fed: m("fed") }, oldMean: old.reduce((a, b) => a + b, 0) / old.length };
+}
+export function readingLines(R) {
+    const out = [], f = (x) => x.toFixed(4);
+    if (R.checks.length) { out.push("A CHECK FAILED, AND THE READING IS NOT WEIGHED:"); for (const c of R.checks) out.push("  " + c); return out; }
+    const t = R.trained;
+    out.push(`the checks hold: round 23's file as committed and passing its checks; ${DRAWS.length} SMALL300 trainings in the take-off scene, each once and whole; draw ${DRAWS[0]} the same twice`);
+    out.push(`trained longer (48): mean ${f(t.mean)} median ${f(t.median)} least ${f(t.min)} most ${f(t.max)}; above the reflex ${t.aboveReflex}, above the model ${t.aboveModel}; a fly's mean caught ${t.caught.toFixed(2)}, fled ${t.fledPass.toFixed(1)} of ${t.passes.toFixed(1)} passes, fed ${f(t.fed)}; round 23's mean ${f(R.oldMean)}`);
+    out.push(`L1 (against the model fly's ${f(R.L1.ref)}): ${R.L1.above} above, ${R.L1.below} below, ${R.L1.ties} equal; exact two-sided p ${R.L1.p.toExponential(3)}`, `  ${R.L1.word}`);
+    out.push(`L2 (against round 23's 48): ranks sum to ${R.L2.sumA} (the middle is ${R.L2.n * (R.L2.n + R.L2.m + 1) / 2}), ties ${R.L2.ties}; exact two-sided p ${R.L2.p.toExponential(3)}`, `  ${R.L2.word}`);
+    return out;
+}
+export function parseArgs(argv) {
+    if (!Array.isArray(argv)) return null;
+    const [cmd, ...rest] = argv, n = (x) => (/^[1-9]\d*$/.test(x) ? Number(x) : null);
+    if ((cmd === "read" || cmd === "recheck") && rest.length === 0) return { cmd };
+    if (cmd === "run" && rest.length === 0) return { cmd, jobs: 4 };
+    if (cmd === "run" && rest.length === 2 && rest[0] === "--jobs" && n(rest[1])) return { cmd, jobs: n(rest[1]) };
+    if (cmd === "job" && rest.length === 1 && DRAWS.includes(n(rest[0]))) return { cmd, s: n(rest[0]) };
+    return null;
+}

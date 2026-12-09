@@ -3617,10 +3617,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-direction-on-high-half",
-        blocker: "OPEN",
+        blocker: "DONE -- read 2026-12-09 (brain/FLY_GAIN_DIRECTION_GATE_WIP.md section 7): the direction gated by the tallies' length ratio, D1 (against BEFORE) CANNOT BE TOLD (BETTER on G2 only) and D2 (against OWN) CANNOT BE TOLD (WORSE on G1 only). It took about 40% of the cost off the HIGH half and about 40-50% of the help off the LOW half with it; the scratch's split did not hold on fresh lives",
         what: "From the same round: on the well homed (HIGH) half, the direction costs -0.077 a life on both sets against the length's -0.013 to -0.015; the direction carries most of the correction's harm there as well as most of its help on the LOW half.",
         how: "Register first: a gated direction (correct the direction only when the fly's own home is poor by a stated, unfitted measure) against BEFORE and OWN on fresh mixed sets, both halves read, the rule fixed before any fly.",
         why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
+    },
+    {
+        id: "fly-escape-takeoff-long",
+        blocker: "DONE -- read 2026-12-08 (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): L1 WORSE than the published Giant Fiber model (0 of 48 above its 0.9587); L2 CANNOT BE TOLD from round 23's flies (rank-sum p 0.659; mean 0.9338 against 0.9386). Round 20's SMALL300 does not close the gap to the model in the take-off scene",
+        what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
+        how: "Register first: round 23's circuit, scene and floors with round 20's SMALL300; the sign test against the model's committed floor and the rank-sum against round 23's flies.",
+        why: "Whether training that works for the fly's circuit with memory also finds the model's late jump.",
     },
     {
         id: "fly-escape-rf-training-below-reflex",
