@@ -12654,3 +12654,52 @@ mean of that family's per-scene effects). A gain bought from C to R is a trade, 
 
 Nothing runs on a GPU, so both jobs are `--gpu any`. If the runner cannot take a job, the same command is run by hand at the same commit,
 and the section that reads it says which way it ran. Section 208 reads the results.
+
+## 209. THE TIMING RULE -- A WARM-UP RUN, AND WHAT A CRASHED RUN IS. A METHOD, NOT A ROUND; FIXED BEFORE ITS CODE
+
+(Section 208 is held for round 94's verdict.)
+
+**Why.** Two kinds of run have decided, or nearly decided, timing verdicts for reasons that are not the round's:
+- **A cold first run.** In round 85 (section 194), the Intel's four runs in time order were e (15:47), f, c and d. Run e, the session's
+  first, read 0.274 against 0.184-0.198 for the other three, and U_TH was slow in it too (0.385 against 0.26-0.32). Because every counting run
+  must hold, run e decided H85. Each timed pass already has two untimed passes before it inside its process, so the cold start is the
+  session's (clocks, driver and shader caches), not the pass's.
+- **A native crash.** In round 85, the 1080's run a lost its `denoiseCompile` gate to a Windows access violation (exit 3221225477,
+  0xC0000005) in the native child processes. It did not count, and the 1080 got no verdict of its own. Other rounds have had runs that
+  were red for ordinary failures (rounds 87-88 and 90). The rule for those is right, but it does not say how many runs to make or when to stop.
+
+This section fixes both before the next timing round. Keith asked for it (the list, item 5).
+
+**The rule, for every timing round registered after this section:**
+1. **A warm-up run.** On each GPU, the commands begin with one run lettered **w**, made in the same session immediately before the counted
+   runs (no reboot and no other GPU work between). It runs the same command as the counted runs. Its report is committed like the others,
+   byte for byte and unread, but **it never counts**, whatever it reads, green or red. It is named in the commands before anything is run.
+2. **What a run is.** Every other run has an outcome, read from its realGpuRun report's gates:
+   - **counts:** every gate is green;
+   - **crashed:** some gate's process died natively. On Windows, its exit status is an NTSTATUS error code, 0xC0000000 or above (an access
+     violation is 0xC0000005, 3221225477). On POSIX, it ended on SIGSEGV, SIGBUS, SIGILL, SIGABRT or SIGFPE. This applies whatever FAIL lines
+     it printed first;
+   - **red:** no gate crashed, and some gate is not green.
+
+   Crashed and red runs never count, and both are reported with their gates.
+3. **How many runs, and when to stop.** The counted runs are lettered a, b, c and so on, and made in letter order. They stop at **the second
+   run that counts**, or at **six runs** (w not included), whichever comes first. The stopping point depends only on outcomes, never on a
+   value read. Every run that counts is used, including any made beyond the second (section 194's rule stands). If six runs leave fewer than
+   two that count, that GPU has no verdict, and the reason (crashes, reds, or both) is reported.
+4. **What it does not change:** each round's own hypothesis, threshold and "every counting run must hold". The rule says which runs are read,
+   not what they must show.
+
+**Code.** A pure module, render/timingRule.mjs:
+- `gateOutcome(gate)`, `runOutcome(report)` and `countRuns(runs, { need: 2, cap: 6 })`. The last takes the runs in letter order with w
+  marked, and returns the warm-up, the counting runs, the non-counting runs with their outcomes, and whether the GPU's runs are complete or
+  exhausted.
+- Its gate, render/timingRule-selfcheck.mjs, checks the rule on synthetic reports and **re-derives, from the committed reports, which runs
+  counted** in rounds 85, 87-88 and 90 (s190, s195, s199).
+  - Under the outcome part of the rule, those sets must come out as sections 194, 196 and 200 recorded them, so nothing already decided
+    changes.
+  - The warm-up part applies only from here on, so it is not applied to them.
+  - The 1080's s190 run a must classify as crashed, and every other non-counting run in those reports as red.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the re-derivation agrees with sections 194, 196 and 200 on every run.
+- **P2:** in the next timing round, each GPU's warm-up run reads slower than that GPU's counting runs on the round's own quantity.
