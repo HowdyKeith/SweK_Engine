@@ -12,6 +12,7 @@
 // SABOTAGE LOG (serial mutation pass of tools/ship/subAvoidMissionStudy.mjs, one mutant per code line and operator, at most four of each operator on a line, in throwaway copies of the tree, two runs in parallel): 125 mutants; 119 red on the first pass and 6 survivors: 3 CLOSED by rows
 //   added after the pass (re-run: red): the stuck share over a flight with exactly one fire (`fires > 1`), and the DEV sanity text for a rule that fires once and turns once (`fires > 1`, `turns > 1`). 3 LEFT, said plainly: `fires >= 0` for `fires > 0` in the stuck share (EQUIVALENT: 0/0 is NaN
 //   either way), `checked > 1` for `checked > 0` in the controls (EQUIVALENT: the checks come five to a mission) and `process.argv[2]` for `process.argv[1]` in the entry guard (differs only for a run with NO arguments, the full DEV set, which this gate does not fly: NOT REACHED).
+//   FOLLOW-UP 23 EDIT (the set held23 and its own output file, lines 18, 19, 102, 103, 113 and 115 of the study): a second mutation pass on those lines only, 12 mutants, 12 red, none left; rows added in the same edit (the set, its file, a HELD23 write beside an existing HELD22 file, the refusal naming HELD23, the seed it asks from).
 //   NOT CHECKED, said plainly: the HELD22 flights themselves (flown once), the flight code (brain/subAvoidMissionNav.mjs, held by its own gate) and a real DEV run end to end in this gate (run by hand at 2 and at 30 missions; a child process here would add minutes a mutant).
 "use strict";
 import path from "node:path";
@@ -31,6 +32,7 @@ const fl = (arm, seed, status, o = {}) => ({ arm, seed, status, complete: status
 
 console.log("1  THE CONSTANTS");
 ok("the file and the two sets", St.OUT === "brain/subAvoidMissionHeld22.jsonl" && St.SETS.dev.first === 1 && St.SETS.dev.n === 30 && St.SETS.held22.first === 20181 && St.SETS.held22.n === 60 && Object.isFrozen(St.SETS));
+ok("HELD23 is 60 missions from seed 20,241, with its own file, and the files differ", St.SETS.held23.first === 20241 && St.SETS.held23.n === 60 && St.HELD23_FIRST === 20241 && St.OUTS.held23 === "brain/subAvoidMissionHeld23.jsonl" && St.OUTS.held22 === St.OUT && St.OUTS.held23 !== St.OUTS.held22 && Object.isFrozen(St.OUTS) && St.SETS.held23.first > 20240);
 ok("the thresholds are 5 fewer collisions, 2 of slack and 3 energy-out; five control missions at 450 s", St.THRESH.fewer === 5 && St.THRESH.slack === 2 && St.THRESH.energyOut === 3 && Object.isFrozen(St.THRESH) && St.CONTROL_MISSIONS === 5 && St.CONTROL_SECONDS === 450);
 ok("the base arm is @2.5, the slow arm @1.5 and the designated arm avoid@2.5", St.BASE === B && St.SLOW === SL && St.DESIGNATED === "avoid@2.5");
 ok("both sets fly the reference, @2.5, @1.5 and avoid@2.5", JSON.stringify(St.armsFor()) === JSON.stringify([REF, B, SL, AV]) && St.armsFor().length === 4);
@@ -125,13 +127,19 @@ const h = run(["--set", "held22", "--seeds", "2"], { fly: fakeFly, missions: fak
 ok("HELD22 flies four arms, prints the verdict and the paired lines with the base arms", h.code === 0 && /HELD22 set: 2 missions .*4 arms/.test(h.out) && /avoid@2\.5: V1 /.test(h.out) && /avoid@2\.5 +against @2\.5 /.test(h.out));
 ok("by-chord tables are printed with the split", /by chord \(split at the median (900\.5|901) m/.test(h.out));
 ok("a bad set, seeds or argument is refused, and --cell is gone", run(["--set", "nope"]).code === 2 && run(["--seeds", "0"]).code === 2 && run(["--seeds", "1.5"]).code === 2 && run(["--seeds", "x"]).code === 2 && run(["--wat"]).code === 2 && run(["--cell", "avoid@2.5"]).code === 2);
-ok("--write goes with HELD22 only", run(["--set", "dev", "--write"], { fly: fakeFly, missions: fakeMs }).code === 2 && /goes with --set held22 only/.test(run(["--set", "dev", "--write"]).err));
+ok("--write goes with HELD22 or HELD23 only", run(["--set", "dev", "--write"], { fly: fakeFly, missions: fakeMs }).code === 2 && /goes with --set held22 or held23 only/.test(run(["--set", "dev", "--write"]).err));
 const writes = [];
 const w = run(["--set", "held22", "--seeds", "1", "--write"], { fly: fakeFly, missions: fakeMs, exists: () => false, writeFile: (p, c) => writes.push([p, c]) });
 ok("--write puts one line per flight in the file and says so", w.code === 0 && writes.length === 1 && /subAvoidMissionHeld22\.jsonl$/.test(writes[0][0]) && writes[0][1].trim().split("\n").length === 4 && /wrote 4 flights to brain\/subAvoidMissionHeld22\.jsonl/.test(w.out));
 ok("the lines are JSON with the set and the flight", JSON.parse(writes[0][1].split("\n")[0]).set === "held22" && JSON.parse(writes[0][1].split("\n")[0]).arm === REF && JSON.parse(writes[0][1].split("\n")[0]).draws === 7);
 const w2 = run(["--set", "held22", "--write"], { fly: fakeFly, missions: fakeMs, exists: () => true, writeFile: () => { throw new Error("must not write"); } });
-ok("a second --write is refused before any flight", w2.code === 2 && /is read once and is not flown again/.test(w2.err));
+ok("a second --write is refused before any flight, naming the set and its file", w2.code === 2 && /subAvoidMissionHeld22\.jsonl exists: HELD22 is read once and is not flown again/.test(w2.err));
+const w3 = [], hw = run(["--set", "held23", "--seeds", "1", "--write"], { fly: fakeFly, missions: fakeMs, exists: (p) => /Held22/.test(p), writeFile: (p, c) => w3.push([p, c]) });
+ok("HELD23 writes its own file even where HELD22's exists, and says so", hw.code === 0 && w3.length === 1 && /subAvoidMissionHeld23\.jsonl$/.test(w3[0][0]) && /wrote 4 flights to brain\/subAvoidMissionHeld23\.jsonl/.test(hw.out) && JSON.parse(w3[0][1].split("\n")[0]).set === "held23" && /HELD23 set: 1 missions/.test(hw.out));
+const hw2 = run(["--set", "held23", "--write"], { fly: fakeFly, missions: fakeMs, exists: (p) => /Held23/.test(p), writeFile: () => { throw new Error("must not write"); } });
+ok("a second HELD23 --write is refused naming HELD23 and its file", hw2.code === 2 && /subAvoidMissionHeld23\.jsonl exists: HELD23 is read once/.test(hw2.err));
+const seedsSeen = []; run(["--set", "held23", "--seeds", "2"], { fly: fakeFly, missions: (f, n) => { seedsSeen.push([f, n]); return fakeMs(f, n); } });
+ok("HELD23 asks for its missions from seed 20,241", JSON.stringify(seedsSeen) === "[[20241,2]]");
 const nf = flown; run(["--set", "held22", "--write"], { fly: fakeFly, missions: fakeMs, exists: () => true });
 ok("the refusal flies nothing", flown === nf);
 const cli = path.join(HERE, "subAvoidMissionStudy.mjs"), bad = spawnSync(process.execPath, [cli, "--set", "nope"], { encoding: "utf8", timeout: 60000 });

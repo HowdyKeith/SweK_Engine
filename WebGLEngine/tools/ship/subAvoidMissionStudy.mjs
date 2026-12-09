@@ -2,7 +2,7 @@
 //
 // THE TURN-AWAY RULE IN THE ENERGY MISSIONS: flies the reference, the fixed caps @2.5 and @1.5 and the arm avoid@2.5 of brain/subAvoidMissionNav.mjs on missions of 900 to 1,050 m with a 1,200 s limit and reads the registered verdict.
 //   node tools/ship/subAvoidMissionStudy.mjs --set dev [--seeds N]                    DEV (30 missions from seed 1; the four arms): the sanity run; not a result
-//   node tools/ship/subAvoidMissionStudy.mjs --set held22 [--seeds N] [--write]   HELD22 (60 missions from seed 20,181), READ ONCE; --write puts every flight in brain/subAvoidMissionHeld22.jsonl and refuses a second time
+//   node tools/ship/subAvoidMissionStudy.mjs --set held22|held23 [--seeds N] [--write]   HELD22 (60 missions from seed 20,181) or HELD23 (60 from seed 20,241, FOLLOW-UP 23), each READ ONCE; --write puts every flight in the set's own file (brain/subAvoidMissionHeld22.jsonl or ...Held23.jsonl) and refuses a second time
 // Pure apart from the file --write puts down. No clock, no Math.random.
 "use strict";
 import fs from "node:fs";
@@ -15,7 +15,8 @@ import * as AP from "../../brain/autopilotSub.mjs";
 import { signP, median } from "./subNoiseStudy.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
-export const OUT = "brain/subAvoidMissionHeld22.jsonl", SETS = Object.freeze({ dev: { first: A.DEV_FIRST, n: A.DEV_N }, held22: { first: A.HELD_FIRST, n: A.HELD_N } });
+export const OUT = "brain/subAvoidMissionHeld22.jsonl", OUTS = Object.freeze({ held22: OUT, held23: "brain/subAvoidMissionHeld23.jsonl" }), HELD23_FIRST = 20241;
+export const SETS = Object.freeze({ dev: { first: A.DEV_FIRST, n: A.DEV_N }, held22: { first: A.HELD_FIRST, n: A.HELD_N }, held23: { first: HELD23_FIRST, n: A.HELD_N } });
 export const DESIGNATED = A.DESIGNATED;
 export const THRESH = Object.freeze({ fewer: 5, slack: 2, energyOut: 3 }), CONTROL_MISSIONS = 5, CONTROL_SECONDS = 450, BASE = E.armOf(2.5), SLOW = E.armOf(1.5);
 export const pilot = (s, t, c) => AP.decide(s, t, c);
@@ -98,8 +99,8 @@ export function command(argv, io = {}) {
         else if (a === "--seeds") { const v = Number(argv[++i]); if (!Number.isInteger(v) || v <= 0) { err("subAvoidMissionStudy: --seeds needs a positive whole number"); return 2; } o.seeds = v; }
         else { err(`subAvoidMissionStudy: unknown argument ${JSON.stringify(a)}`); return 2; }
     }
-    if (o.write && o.set !== "held22") { err("subAvoidMissionStudy: --write goes with --set held22 only"); return 2; }
-    if (o.write && exists(path.join(ENG, OUT))) { err(`subAvoidMissionStudy: ${OUT} exists: HELD22 is read once and is not flown again`); return 2; }
+    if (o.write && !OUTS[o.set]) { err("subAvoidMissionStudy: --write goes with --set held22 or held23 only"); return 2; }
+    if (o.write && exists(path.join(ENG, OUTS[o.set]))) { err(`subAvoidMissionStudy: ${OUTS[o.set]} exists: ${o.set.toUpperCase()} is read once and is not flown again`); return 2; }
     const S0 = SETS[o.set], ms = (io.missions || E.missions)(S0.first, o.seeds || S0.n), arms = armsFor(), runs = [];
     out(`${o.set.toUpperCase()} set: ${ms.placed.length} missions of ${E.WINDOW[0]} to ${E.WINDOW[1]} m (skipped seeds: ${ms.skipped.length}${ms.short ? ", SHORT" : ""}), ${arms.length} arms, ${E.SECONDS_ENERGY} s a mission`);
     for (const m of ms.placed) for (const arm of arms) runs.push({ ...fly(pilot, m, arm), draws: m.draws });
@@ -109,9 +110,9 @@ export function command(argv, io = {}) {
     out("paired by mission, completed (exact sign test p; labelled post hoc):"); for (const l of pairedLines(runs)) out(l);
     const bc = byChord(runs); out(`by chord (split at the median ${f(bc.split)} m; labelled post hoc):`); out(table(bc.low, "  chord at or below the split")); out(table(bc.high, "  chord above the split"));
     out(`the rule on ${DESIGNATED}: fires ${cells[DESIGNATED].fires}, turns ${cells[DESIGNATED].turns}, stuck ${cells[DESIGNATED].stuck} (stuck over fires ${f(100 * cells[DESIGNATED].stuckShare, 1)} %)`);
-    if (o.set === "dev") out(`DEV sanity: the rule ${cells[DESIGNATED].fires > 0 && cells[DESIGNATED].turns > 0 ? "is NOT degenerate (it fires and turns)" : "IS DEGENERATE (it never fires or never turns): amend before HELD22 and write the amendment"}; DEV is not a result`);
+    if (o.set === "dev") out(`DEV sanity: the rule ${cells[DESIGNATED].fires > 0 && cells[DESIGNATED].turns > 0 ? "is NOT degenerate (it fires and turns)" : "IS DEGENERATE (it never fires or never turns): amend before the held set and write the amendment"}; DEV is not a result`);
     else { out(""); out(verdictText(judge(cells, ctl.ok)).join("\n")); }
-    if (o.write) { writeFile(path.join(ENG, OUT), runs.map((r) => JSON.stringify({ set: o.set, ...r })).join("\n") + "\n"); out(`wrote ${runs.length} flights to ${OUT}`); }
+    if (o.write) { writeFile(path.join(ENG, OUTS[o.set]), runs.map((r) => JSON.stringify({ set: o.set, ...r })).join("\n") + "\n"); out(`wrote ${runs.length} flights to ${OUTS[o.set]}`); }
     return 0;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = command(process.argv.slice(2));
