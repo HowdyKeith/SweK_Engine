@@ -47,7 +47,8 @@ export function flyArm(seed, arm, built = armArena(seed, arm)) {   // built: a p
     const tl = BF.tally(arena);
     return { seed, arm, t: arena.t, roundsHit, bomberStatus: tl.bomber.status, bomberDownAt: bomber.killedAt,
         fighters: tl.fighters.map((f) => ({ id: f.id, status: f.status, fired: f.fired, killedAt: f.killedAt, collidedWith: withWhom.has(f.id) ? (withWhom.get(f.id) === bomber.id ? "bomber" : "fighter") : null,
-            leftAt: leftAt.has(f.id) ? Math.round(leftAt.get(f.id) * 1000) / 1000 : null, firedAfterLeave: leftAt.has(f.id) ? f.fired - firedAtLeave.get(f.id) : 0, returned: reentries(series.get(f.id)).length > 0 })) };
+            leftAt: leftAt.has(f.id) ? Math.round(leftAt.get(f.id) * 1000) / 1000 : null, firedAfterLeave: leftAt.has(f.id) ? f.fired - firedAtLeave.get(f.id) : 0, returned: reentries(series.get(f.id)).length > 0,
+            ...(fighters.find((c) => c.id === f.id).extra ? { extra: fighters.find((c) => c.id === f.id).extra() } : {}) })) };   // extra: a craft's own record (2026-12-09, docs/BOMBER-JET-SLIDE.md)
 }
 
 const GROUND = new Set(["crashed", "touchdown"]);
