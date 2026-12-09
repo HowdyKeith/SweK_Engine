@@ -57,7 +57,7 @@ Bombers down of 16 (shot down + rammed), and the verdict:
 **Balanced scales:** only JET stern at scale 2. No other class and kind is CONTESTED at any of the three scales.
 
 **What the fights show.**
-- **Trainers never bring the bomber down by gunfire at any scale.** From astern at scales 3 and 4 they cannot even catch it. They lost none to the gunners there, and hit in 1-2 fights, from their start positions.
+- **Trainers never bring the bomber down by gunfire at any scale.** From astern at scales 3 and 4 they cannot even catch it. They lost none to the gunners there, and hit in 1-2 fights (where those hits came from is not recorded).
 - **SAID PLAINLY: the jets' head-on "wins" are mostly rams, more so as the bomber grows** (5, 10 and 13 of the downs at scales 2, 3 and 4). A bigger bomber is easier to fly into. By gunfire alone, head-on jets bring down 7, 2 and 1: fewer as the bomber grows, faster and higher.
 - **From astern, jets shoot the bomber down more as it grows:** 11, 14 and 16. That is a bigger target, chased at a closing speed the jet still has.
 - **For the `bomber-default-scale` decision (Keith's):** today's default, scale 2, is the only setting this sweep found CONTESTED, and only for jets from astern. Trainers hold nowhere near balance at any scale. Head-on jets win by ramming, which the jet slide round (`docs/BOMBER-JET-SLIDE.md`) shows can be removed, and then they rarely finish the bomber.
