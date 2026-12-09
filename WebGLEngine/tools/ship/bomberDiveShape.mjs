@@ -34,7 +34,7 @@ export const runPilotFor = (vsMax, pilot) => (vsMax === AF.AUTOPILOT_FLIGHT.vsMa
 export function armArena(seed, arm, seconds = SECONDS, shapes = SHAPES) {   // `shapes`: 2026-12-09, docs/BOMBER-SHORT-DIVE.md; the default is this round's
     const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0], sh = shapes[shapeOf(arm)];
     if (b.partsTrigger !== true) throw new Error("bomberDiveShape: the registered fight flies the parts trigger, the default");
-    for (const c of b.arena.crafts.slice(1)) { c.pilot = ANG.heightRule(c.pilot, bomber, sh.offset, ANG.REACH_M, sh.release, sh.runPilot ? sh.runPilot(bomber, c.pilot) : runPilotFor(sh.vsMax, c.pilot)); c.shape = sh; }   // runPilot (bomber, pilot) -> pilot: 2026-12-09, docs/BOMBER-GUN-DIVE.md
+    for (const c of b.arena.crafts.slice(1)) { c.pilot = ANG.heightRule(c.pilot, bomber, sh.offset, ANG.REACH_M, sh.release, sh.runPilot ? sh.runPilot(bomber, c.pilot, c) : runPilotFor(sh.vsMax, c.pilot)); c.shape = sh; if (sh.runPilot) c.clock = () => b.arena.t; }   // runPilot (bomber, pilot) -> pilot: 2026-12-09, docs/BOMBER-GUN-DIVE.md
     if (silentArm(arm)) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
     return b;
 }
@@ -71,7 +71,8 @@ export function flyArm(seed, arm, seconds = SECONDS, shapes = SHAPES) {
     return { seed, arm, t: arena.t, roundsHit, secondHits, bomberStatus: tl.bomber.status, losses,
         fighters: tl.fighters.map((f) => ({ id: f.id, status: f.status, fired: f.fired, killedAt: f.killedAt, collidedWith: withWhom.has(f.id) ? (withWhom.get(f.id) === bomber.id ? "bomber" : "fighter") : null,
             leftAt: leftAt.has(f.id) ? Math.round(leftAt.get(f.id) * 1e6) / 1e6 : null, backAt: r3(backAt.get(f.id)), releasedAt: r3(releasedAt.get(f.id)), firstSecondShot: r3(firstSecondShot.get(f.id)),
-            firedSecond: leftAt.has(f.id) ? f.fired - firedAtLeave.get(f.id) : 0, maxRunSpeed: maxRun.has(f.id) ? Math.round(maxRun.get(f.id) * 10) / 10 : null })) };
+            firedSecond: leftAt.has(f.id) ? f.fired - firedAtLeave.get(f.id) : 0, maxRunSpeed: maxRun.has(f.id) ? Math.round(maxRun.get(f.id) * 10) / 10 : null,
+            ...(fighters.find((c) => c.id === f.id).extra ? { extra: fighters.find((c) => c.id === f.id).extra() } : {}) })) };   // extra: a craft's own record (2026-12-09, docs/BOMBER-BOOM-ZOOM.md)
 }
 
 /** The first-pass check: each fighter's first leave is the same in the three firing arms, and in the three silent arms, on every seed. */
