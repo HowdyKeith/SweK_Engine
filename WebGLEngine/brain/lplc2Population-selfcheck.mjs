@@ -49,6 +49,20 @@
 //                   a fixture (medians, the placed share, rho against the radius, the reach and the absolute deviation, the control by side and type, the ROI ratios) and its refusals; the command's --reconstruction
 //  46  PART 129      is "Prelim" LPLC2's alone: the lines as registered; the share, cost and answer words at their edges; the whole read on a fixture (sides, shares, labels, the groups of 20,
 //                   r_P, the variants of (IV)) and its refusals; the command's --t4t5-status
+//  47  PART 131      von Reyn's other two delays: the lines as registered; the arms from the committed table; the coupled run on fixtures (Ache's own size term as the population: the base IS Ache's
+//                   published model, (b) IS it with i2 at delta4, (a) with the size term at whole frames); the published model the same for every arm; Ache's own model with the arm's delays; a spike
+//                   moved by the arm's frames; the refusals; the command's --vonreyn-delays: the dry run, refusals, the write and the read from their source, a read before the run
+// 2026-12-09 -- PART 131 (section 47): 46 mutants, 46 red by name, each on a gate that printed its pass/fail line: V1 the own lag 5 ms 5 | V2 (a') read 1 | V3 delta1 not in seconds 5 |
+// V4 the whole path delta1 plus the lag 4 | V5 the base at delta1 4 | V6 (a) with i2 at delta4 3 | V7 (b) at delta1 4 | V8 (c') with Ache's i2 2 | V9 (a') at delta1 3 | V10 delta4 not checked 1 |
+// V11 a whole path of 0 accepted 1 | V12 a delay of 0 or under accepted 1 | V13 the arms not frozen 1 | V14 i2's delay not in the constants 2 | V15 the size term at 19 ms in every arm 2 | V16 the
+// published model on the arm's constants 1 | V17 Ache's own size term at its own delay 1 | V18 Ache's own i2 at its own delay 1 | V19 Ache's own size term at whole frames 1 | V20 frames by floor 1 |
+// V21 an i2 delay not checked 1 | V22 a missing LC4 term not refused 1 | V23 acheArm the coupled peak 1 | V24 achePeak the arm's own 1 | T1 --table-s1 accepted 1 | T2 --side accepted 1 | T3
+// --gf --per-cell not required 1 | T4 --read with --write accepted 1 | T5 the dry run names Part 104 1 | T6 the dry run without Part 106's file 1 | T7 the frames not checked before the write 1 | T8 s_v
+// not checked 1 | T9 the base not checked against Part 106 1 | T10 LC4 at Ache's d1 1 | T11 the delays typed, not read from the table 1 | T12 the loom off Ache's position 1 | T13 run more than once
+// 1 | T14 the read's check skipped 1 | T15 the reported arms read 1 | T16 what follows on (a) 1 | T17 readings against Ache's own model with the arm's delays 1 | T18 that model reported as the coupled
+// 1 | T19 the base checked against Part 97's file 1 | T20 the reported arms not printed 1 | T21 the scale not the run's 1 | T22 the block taken only with --read 1. FIRST RUN OF SECTION 47 (the gate's
+// own error): the acheArm row asked (a)'s acheArm (11.9 ms) to differ from its coupled peak (12 frames) at r/v 10 ms, where the peak comes after the disc stops at 90 degrees and both delays see the same
+// size; the clause was moved to r/v 40 ms. One clause was added to the read row before the pass: each arm's rows straight from the file, so the readings are against Ache's PUBLISHED model (T17).
 // 2026-12-08 -- PART 129 (section 46): 42 mutants, 42 red by name, each on a gate that printed its pass/fail line: Q1 mostly at 0.6 2 | Q2 not at 0.2 2 | Q3 groups of 19 5 | Q4 groups of 21 5 | Q5
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
@@ -1740,6 +1754,59 @@ console.log("\n46. PART 129: IS \"PRELIM\" LPLC2'S ALONE?");
         && ["READING (I): s_L", "READING (II): ", "READING (III): r_P", "READING (IV): "].every((w) => bs.includes(w)) && /r\.readings\.IV/.test(bs));
     ok(has29 ? "!! --t4t5-status --read prints the like-for-like check and the four readings" : "!! --t4t5-status --read before the fetch is refused, naming the fetch",
         has29 ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING \(IV\): /.test(rd.stdout) : rd.status === 2 && /does not exist -- run python3 tools\/maleCnsT4T5Status\.py --out vendor\/male-cns\/t4t5-status\.json/.test(rd.stderr));
+}
+console.log("\n47. PART 131: VON REYN'S OTHER TWO DELAYS, THE SIZE TERM'S AND i2's");
+{
+    const G = P.VONREYN131, C = GF.CONSTANTS, TAB = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "vonReyn2017TableS1.json"), "utf8")), nr = (a, b) => Math.abs(a - b) < 1e-12;
+    ok("!! as registered: the population's own lag 5.5 ms (Part 56), taken off delta1 only in the reported arms; the arms read (a), (b) and (c); (a') and (c') reported, not read",
+        G.ownLag === 0.0055 && G.read.join() === "a,b,c" && G.reported.join() === "a',c'" && Object.isFrozen(G) && Object.isFrozen(G.read) && Object.isFrozen(G.reported));
+    const A = P.vonReynArms131(TAB.delaysMs), keys = Object.keys(A).join();
+    ok("!! the arms from the committed table (delta1 11.9 ms, delta4 24.6 ms): the base Part 59's 19 ms and Ache's 11 ms; (a) 11.9 with 11; (b) 19 with 24.6; (c) 11.9 with 24.6; (a') 6.4 with 11; (c') 6.4 with 24.6",
+        TAB.delaysMs.delta1 === 11.9 && TAB.delaysMs.delta4 === 24.6 && keys === "base,a,b,c,a',c'" && A.base.dSize === P.DELAY59 && P.DELAY59 === 0.019 && A.base.d4 === C.d4 && C.d4 === 0.011
+        && nr(A.a.dSize, 0.0119) && A.a.d4 === C.d4 && A.b.dSize === P.DELAY59 && nr(A.b.d4, 0.0246) && nr(A.c.dSize, 0.0119) && nr(A.c.d4, 0.0246) && nr(A["a'"].dSize, 0.0064) && A["a'"].d4 === C.d4 && nr(A["c'"].dSize, 0.0064) && nr(A["c'"].d4, 0.0246)
+        && Object.isFrozen(A) && Object.isFrozen(A.c));
+    ok("!! the arms' refusals: delta1 or delta4 missing, 0, under 0 or not a number; no table; delta1 at the own lag (5.5 ms, a whole path of 0) refused, 5.6 ms accepted",
+        ["delta1", "delta4"].every((k) => [undefined, 0, -1, NaN].every((v) => new RegExp(`the table's ${k} in ms above 0`).test(MSG93(() => P.vonReynArms131({ delta1: 11.9, delta4: 24.6, [k]: v })))))
+        && /delta1 in ms above 0/.test(MSG93(() => P.vonReynArms131(null))) && /less the population's own lag is not above 0/.test(MSG93(() => P.vonReynArms131({ delta1: 5.5, delta4: 24.6 }))) && MSG93(() => P.vonReynArms131({ delta1: 5.6, delta4: 24.6 })) === "");
+    // THE FIXTURE: the population is Ache's own size term UNDELAYED (each frame the Gaussian in ln theta(t), over C2), so s P delayed by 19 frames IS Ache's V_LPLC2; LC4 Ache's own linear term.
+    const fx = (rv) => { const tl = P.loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), t0 = P.frameTime(tl, 0), t1 = P.frameTime(tl, tl.n - 1) + 1e-9;
+        return { rv, tl, stim, trace: Array.from({ length: tl.n }, (_, k) => GF.components(stim, P.frameTime(tl, k) + C.d2).lplc2 / C.C2), lin: (t) => GF.components(stim, t).lc4, ache: (K) => GF.peak(GF.gfResponse(stim, { t0, t1, dt: P.POP.step, K: { ...C, ...K } })) }; };
+    const same = (x, y) => Math.abs(x.t - y.t) < 1e-12 && Math.abs(x.v - y.v) < 1e-12, F = [fx(0.01), fx(0.04)], Rg = F.map((f) => Object.fromEntries(Object.entries(A).map(([k, a]) => [k, P.gfVonReyn131(f.rv, f.trace, C.C2, a, f.lin)])));
+    ok("!! the coupled run on the fixture (r/v 10 and 40 ms), against GF's own model: the base IS Ache's published model; (b) IS it with i2 at 24.6 ms; (a) with the size term at 12 ms, (c) at 12 ms with i2 at 24.6, (a') at 6 ms (whole frames)",
+        F.every((f, i) => same(Rg[i].base.peak, f.ache({})) && same(Rg[i].b.peak, f.ache({ d4: 0.0246 })) && same(Rg[i].a.peak, f.ache({ d2: 0.012 })) && same(Rg[i].c.peak, f.ache({ d2: 0.012, d4: 0.0246 })) && same(Rg[i]["a'"].peak, f.ache({ d2: 0.006 })) && same(Rg[i]["c'"].peak, f.ache({ d2: 0.006, d4: 0.0246 })))
+        && F.every((f, i) => !same(Rg[i].b.peak, Rg[i].base.peak) && !same(Rg[i].a.peak, Rg[i].base.peak)));
+    ok("!! achePeak is Ache's PUBLISHED model for every arm, its own constants: the same peak, GF's own response; i2 at 24.6 ms would move it (r/v 40 ms: by 4 ms)",
+        F.every((f, i) => Object.values(Rg[i]).every((g) => same(g.achePeak, f.ache({})))) && F.every((f) => Math.abs(f.ache({ d4: 0.0246 }).t - f.ache({}).t) > 0.0015) && Math.abs(F[1].ache({ d4: 0.0246 }).t - F[1].ache({}).t - 0.004) < 1e-9);
+    ok("!! acheArm is Ache's own model with the arm's delays, continuous time: the size term at 11.9 ms in (a) (not the coupled run's 12 frames), at 11.9 ms with i2 at 24.6 in (c), i2 at 24.6 in (b), the base Ache's own; at r/v 40 ms (a)'s differs from its coupled peak",
+        F.every((f, i) => same(Rg[i].base.acheArm, f.ache({})) && same(Rg[i].a.acheArm, f.ache({ d2: 0.0119 })) && same(Rg[i].c.acheArm, f.ache({ d2: 0.0119, d4: 0.0246 })) && same(Rg[i].b.acheArm, f.ache({ d4: 0.0246 })))
+        && !same(Rg[1].a.acheArm, Rg[1].a.peak));   // r/v 40 ms: at r/v 10 ms the peak comes after the disc stops at 90 degrees, where 11.9 ms and 12 frames see the same size
+    const S = F[1], j = 200, sp = Array(S.tl.n).fill(0); sp[j] = 1; sp[j - 1] = 0.5; sp[j + 1] = 0.5;
+    const spk = Object.fromEntries(Object.entries(A).map(([k, a]) => [k, P.gfVonReyn131(0.04, sp, 1000, a, () => 0)]));
+    ok("!! the population's term moves by the arm's whole frames: 19 for the base and (b), 12 for (a) and (c) (11.9 ms), 6 for (a') and (c') (6.4 ms); a spike at frame 200 peaks at 200 plus those frames",
+        spk.base.frames === 19 && spk.b.frames === 19 && spk.a.frames === 12 && spk.c.frames === 12 && spk["a'"].frames === 6 && spk["c'"].frames === 6 && Object.values(spk).every((g) => g.peak.t === P.frameTime(S.tl, j + g.frames)));
+    ok("!! the coupled run's refusals: no arm, a size delay or an i2 delay of 0 or missing, an LC4 term that is not a function (Ache's own linear V_LC4 is NOT put back silently)",
+        [null, { d4: 0.011 }, { dSize: 0, d4: 0.011 }, { dSize: 0.019 }, { dSize: 0.019, d4: 0 }].every((a) => /an arm \{ dSize, d4 \} in seconds above 0/.test(MSG93(() => P.gfVonReyn131(0.04, S.trace, C.C2, a, S.lin))))
+        && /lc4Of, the LC4 term at a time/.test(MSG93(() => P.gfVonReyn131(0.04, S.trace, C.C2, A.c, null))) && /lc4Of, the LC4 term at a time/.test(MSG93(() => P.gfVonReyn131(0.04, S.trace, C.C2, A.c))));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 131 (registered first)"), SRC93.indexOf('if (cli.flags.has("--t4t5-status")) {   // PART 129'));
+    const has31 = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfVonReynDelays.json")), dry = RUN93("--gf", "--per-cell", "--vonreyn-delays"), rd = RUN93("--gf", "--per-cell", "--vonreyn-delays", "--read");
+    const rfs = [RUN93("--vonreyn-delays"), RUN93("--gf", "--vonreyn-delays"), RUN93("--gf", "--per-cell", "--vonreyn-delays", "--side", "L"), RUN93("--gf", "--per-cell", "--vonreyn-delays", "--table-s1"), RUN93("--gf", "--per-cell", "--vonreyn-delays", "--lc4-sigmoid"), RUN93("--gf", "--per-cell", "--vonreyn-delays", "--calibrated"), RUN93("--gf", "--per-cell", "--vonreyn-delays", "--grid")];
+    const both = RUN93("--gf", "--per-cell", "--vonreyn-delays", "--read", "--write");
+    ok("!! the command: the dry run names the table, the figure, Part 106 (b)'s file, brain/lplc2PopulationGfVonReynDelays.json and Part 131; without --gf --per-cell, with --side L, --table-s1, --lc4-sigmoid, --calibrated or --grid refused; --read with --write refused",
+        bs.length > 0 && dry.status === 0 && /brain\/vonReyn2017TableS1\.json/.test(dry.stdout) && /brain\/vonReyn2017Fig7F\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfTableS1\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfVonReynDelays\.json/.test(dry.stdout) && /Part 131 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--vonreyn-delays goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr));
+    ok("!! the write (its block's own source): the delays from the committed table through vonReynArms131; Part 96's term from the figure at delta2; the right per-cell population at Ache's position; it stops, writing nothing, unless the population and s_v are Part 106 (b)'s and the base reproduces its peaks; run once",
+        /d2 = tab\.delaysMs\.delta2 \/ 1000, arms = P\.vonReynArms131\(tab\.delaysMs\);/.test(bs) && /lc4For = \(stim\) => P\.sigmoidLc4Delayed104\(stim, fig\.fit, sv, d2\), r = perCellCoupled93\(placed, R\.cellOf, "Part 131", lc4For\);/.test(bs)
+        && /R = rightPerCellOf93\(\), placed = P\.placeCellsCalibrated\(cal, \{ centre: \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \} \}\);/.test(bs) && /const sv = P\.sigmoidScale96\(fig\.fit\)/.test(bs)
+        && /if \(!P\.sameFrames\(noTraces93\(r\.population\), p106\.population\) \|\| sv !== p106\.sv\) \{[^}]*process\.exit\(1\); \}/.test(bs) && /if \(!samePeaks\(armsOut\.base\.rows, r\.rows\) \|\| !samePeaks\(armsOut\.base\.rows, p106\.rows\)\) \{[^}]*process\.exit\(1\); \}/.test(bs)
+        && /g = P\.gfVonReyn131\(p\.rv, p\.trace, r\.scale, A, lc4For\(stim\)\)/.test(bs) && /if \(fs\.existsSync\(out\)\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: \$\{rel\(out\)\} exists -- the round is run once`\)/.test(bs)
+        && bs.indexOf("sameFrames(noTraces93(r.population)") < bs.indexOf("fs.writeFileSync(out") && bs.indexOf("!samePeaks(armsOut.base.rows, r.rows)") < bs.indexOf("fs.writeFileSync(out"));
+    ok("!! the read (its block's own source): Part 106 (b)'s file checked frame for frame and its peaks reproduced before any reading; (a), (b) and (c) READ by Parts 77 and 57 against Ache's PUBLISHED model; (a') and (c') REPORTED, NOT READ; WHAT FOLLOWS on (c)'s reading against the fly",
+        /same = P\.sameFrames\(run\.population, p106\.population\), baseSame = samePeaks\(run\.arms\.base\.rows, p106\.rows\);/.test(bs) && /if \(!same \|\| !baseSame\) \{[^}]*no reading made"\); process\.exit\(1\); \}/.test(bs)
+        && /read = P\.VONREYN131\.read\.includes\(k\), tag = read \? "READING" : "REPORTED, NOT READ:"/.test(bs) && /for \(const k of \[\.\.\.P\.VONREYN131\.read, \.\.\.P\.VONREYN131\.reported\]\) rowsOf\[k\] = arm\(k\);/.test(bs)
+        && /const A = run\.arms\[k\], rows = flyRows93\(A\.rows, fly\),/.test(bs) && /P\.readFastest77\(rows, eRead\)/.test(bs) && /P\.readFly57\(rows, eRead\)/.test(bs) && /P\.readGf\(rows\.map\(\(r\) => \(\{ tPop: r\.tGF, tAche: r\.tAche \}\)\)\)/.test(bs) && /P\.readCloser57\(rows\)/.test(bs)
+        && /const fc = P\.readFly57\(rowsOf\.c, eRead\), off = outside\(rowsOf\.c\);\n        if \(fc === "AS THE FLY"\)/.test(bs) && /tGF: x\.acheArm\.t, tAche: x\.acheArm\.t/.test(bs));
+    ok(has31 ? "!! --vonreyn-delays --read prints the base's check, the three arms' readings and what follows" : "!! --vonreyn-delays --read before the run is refused, naming the write",
+        has31 ? rd.status === 0 && /IS Part 106 \(b\)'s, frame for frame/.test(rd.stdout) && /READING \(c\) BOTH \(closer\)/.test(rd.stdout) && /WHAT FOLLOWS: /.test(rd.stdout) : rd.status === 2 && /does not exist -- run --gf --per-cell --vonreyn-delays --write and commit it first/.test(rd.stderr));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

@@ -5690,3 +5690,14 @@ Keith, 2026-12-09: "lets start 1, and 5". Round 1 of the suggestions made after 
 - **`brain/lplc2Population.mjs`:** the arms from the table, the reported variant's 5.5 ms, and i2's delay through the model's constants.
 - **`tools/ship/takeLplc2Population.mjs --gf --per-cell --vonreyn-delays [--write | --read]`:** writes `brain/lplc2PopulationGfVonReynDelays.json` once. The file is committed unread, then read once.
 - **The gate:** `brain/lplc2Population-selfcheck.mjs` section 47.
+
+**SEEN WHILE CODING (2026-12-09, before any run; nothing about the result).**
+- **The population's delay moves in whole frames.** The coupled model (Part 44's `gfWithPopulation`) delays the population's term by whole 1 ms frames, rounding.
+  - So delta1's 11.9 ms acts as 12 frames in (a) and (c), and the 6.4 ms of (a') and (c') as 6. Part 59's 19 ms is 19 frames, as before.
+  - Ache's own model takes delays in continuous time. So in "Ache's own model with each arm's delays" (reported), the size term is at 11.9 ms exactly. The gate shows the two differ at r/v 40 ms on a fixture.
+  - The arms are run as registered. The file records each arm's frames.
+- **Two checks are added to the run's stop.** The registration stops the run if the population is not Part 106 (b)'s frame for frame. The code also stops it, writing nothing, in two more cases:
+  - the s_v differs from Part 106 (b)'s;
+  - the base (19 ms, 11 ms) does not reproduce Part 106 (b)'s four coupled peaks and Ache's.
+  - These check the code, not the result. The read repeats both checks before any reading.
+- **Ache's published model is computed apart from the arms.** It uses its own constants, so i2 at delta4 does not move it. On a fixture, i2 at delta4 moves the published peak at r/v 40 ms by 4 ms. The gate holds `achePeak` to the published model for every arm.
