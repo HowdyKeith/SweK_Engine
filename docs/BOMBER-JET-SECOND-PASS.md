@@ -38,3 +38,34 @@ Keith, 2026-12-09: "1 and 2 and 5". This is #2, a diagnostic.
 - AMMUNITION: 5
 
 **Cost:** 64 fights, seconds. The tool will be `tools/ship/bomberJetSecondPass.mjs`. Its output, `brain/rig-results/bomber-jet-second-pass.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-jet-second-pass.json`, 64 fights, committed unread at `203ecef51`, sha256 07b856b407025217..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, seed 9 (not a diagnostic seed). Every returner was IN RANGE, GUN OFF, and its first-pass bursts lasted 0.9-1.7 s. The gate pins these.
+
+**The check holds:** the recorder's trigger agrees with the arena's on all 378,042 ticks.
+
+| arm | jets | left 600 m | came back | fired after leaving | **MAIN STOP** | ammunition at the leave (median) | median s within 650 m after leaving | closest miss ratio (median; at most 1 fires) | gun off the line of sight (median) | closing speed (median) | share of ticks in the break |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| firing | 96 | 29 | 29 | 0 | **IN RANGE, GUN OFF (29 of 29)** | 284 of 300 | 7.2 s | 7.76 | 0.086 rad (4.9 degrees) | 80.3 m/s | 0.38 |
+| silent | 96 | 29 | 29 | 0 | **IN RANGE, GUN OFF (29 of 29)** | 284 of 300 | 59.6 s | 3.46 | 2.395 rad (137 degrees) | -43.7 m/s (opening) | 0.19 |
+
+**Bursts (added at code time after Keith's remark, report only):** 120 bursts in each arm, at a median of **0.85 s** (about 13 rounds at 15 a second). The trigger already fires the jets in short bursts, all of them on the first pass.
+
+**What the record shows.**
+- **Not the magazine:** a median of 284 of 300 rounds is left at the leave.
+- **Not out of range:** every returner spends seconds within the trigger's 650 m. That is a median of 7.2 s with the gunners firing, and almost a minute with them silent.
+- **Not mainly the break:** under half its in-range ticks are in the pursuit's break.
+- **IN RANGE, GUN OFF is the stop**, but it is two different failures:
+  - **With the gunners firing**, the returning jet is closing at about 80 m/s with its gun only about 5 degrees off the bomber. Yet the trigger's closest miss is still nearly 8 times the part's radius. At 400 m, 5 degrees is about 35 m off a target whose parts are a few metres across. The pursuit flies the jet near the bomber, not along a firing line onto it.
+  - **With the gunners silent**, the jets that come back spend a minute in range with their guns pointing AWAY (137 degrees off) and the range OPENING. They are circling near the bomber, not attacking it.
+- **What it points to, a reading, not a finding:** the jet's second pass needs its gun put on the bomber, as the gun dive did for the trainer. The jet's pursuit, built for a duel, does not do it after the first pass.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| IN RANGE, GUN OFF is the main stop | 50 | **came** (29 of 29, both arms) |
+| IN RANGE, BREAKING | 25 | did not |
+| NEVER IN RANGE | 15 | did not |
+| AMMUNITION | 5 | did not |

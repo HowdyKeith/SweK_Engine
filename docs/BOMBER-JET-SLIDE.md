@@ -41,3 +41,38 @@ Keith, 2026-12-09: "1 and 2 and 5". This is #1.
 **What it will not say.** It tests one offset and one slide range, head-on only, at scale 2.
 
 **Cost:** 128 fights, under a minute. The tool will be `tools/ship/bomberJetSlide.mjs`. Its output, `brain/rig-results/bomber-jet-slide.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-jet-slide.json`, 128 fights, committed unread at `203ecef51`, sha256 33feade7a8140861..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, the four arms on seed 9 (the gate's seed, not a round seed). JET-SLIDE brought the bomber down with 60 hits and every jet flew on, while JET landed 58 hits and lost all three jets. The gate pins it.
+
+**The check holds:** 94 of 96 silent JET-SLIDE jets slid.
+
+| arm | fights with a hit | rounds hit / fired | bombers shot down | **rammed** | jets lost to the gunners | jets in the bomber | jets flying at the end | came back / fired after leaving |
+|---|---|---|---|---|---|---|---|---|
+| JET | 31/32 | 1290 / 1383 | 6 | **15** | 27 | 15 | 48 | 29 / 0 |
+| JET-SLIDE | 31/32 | 1349 / 1385 | 5 | **1** | **68** | 1 | 17 | 70 / 0 |
+| SILENT JET | 31/32 | 1290 / 1383 | 6 | 15 | 0 | 15 | 65 | 29 / 0 |
+| SILENT JET-SLIDE | 31/32 | 1349 / 1385 | 5 | 1 | 0 | 1 | 75 | 70 / 0 |
+
+**READING 1 (the rams): IT STOPS RAMMING** (15 to 1).
+
+**READING 2 (the gunfire): IT SHOOTS DOWN AT LEAST AS MANY** (5 against 6, within the registered slack of 2).
+
+**READING 3 (the second pass): NOT SHOWN** (0 of 70).
+
+**What the fights show.**
+- **The slide keeps the gunfire and drops the rams,** which the 400 m break-off did not. It lands slightly MORE hits than the jet as built (1,349 against 1,290): it fires all the way down to 350 m and a little while sliding.
+- **SAID PLAINLY: the bombers DOWN fall from 21 to 6.** On these seeds the jet as built SHOT DOWN only 6 of 32 (13 and 10 in the two earlier rounds). Its other 15 were rams. Without the rams, about 40 hits a fight (1,349 across 32) is short of the bomber's 60, so most bombers survive the first pass.
+- **And a surviving bomber costs the jets:** 68 lost to the gunners against 27, as in the break-off round. The jets come back 70 times and never fire.
+- The firing and SILENT arms are again identical in hits and bombers down.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, IT STOPS RAMMING | 60 | **came** |
+| Reading 2, IT SHOOTS DOWN AT LEAST AS MANY | 45 | **came** (5 against 6) |
+| Reading 3, ITS SECOND PASS FIRES | 15 | did not |
+
+**What it does not say.** With the rams gone, a single head-on pass by three jets at scale 2 is usually not enough to bring the bomber down. What would finish it is a second pass that fires, and `docs/BOMBER-JET-SECOND-PASS.md` measures why that does not happen.
