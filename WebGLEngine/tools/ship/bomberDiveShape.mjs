@@ -34,7 +34,7 @@ export const runPilotFor = (vsMax, pilot) => (vsMax === AF.AUTOPILOT_FLIGHT.vsMa
 export function armArena(seed, arm, seconds = SECONDS, shapes = SHAPES) {   // `shapes`: 2026-12-09, docs/BOMBER-SHORT-DIVE.md; the default is this round's
     const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0], sh = shapes[shapeOf(arm)];
     if (b.partsTrigger !== true) throw new Error("bomberDiveShape: the registered fight flies the parts trigger, the default");
-    for (const c of b.arena.crafts.slice(1)) { c.pilot = ANG.heightRule(c.pilot, bomber, sh.offset, ANG.REACH_M, sh.release, runPilotFor(sh.vsMax, c.pilot)); c.shape = sh; }
+    for (const c of b.arena.crafts.slice(1)) { c.pilot = ANG.heightRule(c.pilot, bomber, sh.offset, ANG.REACH_M, sh.release, sh.runPilot ? sh.runPilot(bomber, c.pilot) : runPilotFor(sh.vsMax, c.pilot)); c.shape = sh; }   // runPilot (bomber, pilot) -> pilot: 2026-12-09, docs/BOMBER-GUN-DIVE.md
     if (silentArm(arm)) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
     return b;
 }
@@ -42,7 +42,7 @@ export function armArena(seed, arm, seconds = SECONDS, shapes = SHAPES) {   // `
 /** One fight of an arm: per fighter its first leave, release, re-entries, rounds on the second pass, fate; per loss to the gunners its phase and where; the hits after their shooter's first leave. */
 export function flyArm(seed, arm, seconds = SECONDS, shapes = SHAPES) {
     const { arena } = armArena(seed, arm, seconds, shapes), bomber = arena.crafts[0], fighters = arena.crafts.slice(1), sh = shapes[shapeOf(arm)];
-    const reach = new Map(fighters.map((c) => [c.id, "never"])), leftAt = new Map(), backAt = new Map(), releasedAt = new Map(), firedAtLeave = new Map(), firstSecondShot = new Map(), losses = [], withWhom = new Map();
+    const maxRun = new Map(), reach = new Map(fighters.map((c) => [c.id, "never"])), leftAt = new Map(), backAt = new Map(), releasedAt = new Map(), firedAtLeave = new Map(), firstSecondShot = new Map(), losses = [], withWhom = new Map();
     let roundsHit = 0, secondHits = 0;
     while (!arena.done) {
         const before = new Map();
@@ -52,6 +52,7 @@ export function flyArm(seed, arm, seconds = SECONDS, shapes = SHAPES) {
             else if (st === "in" && r >= ANG.REACH_M) { reach.set(c.id, "out"); if (!leftAt.has(c.id)) { leftAt.set(c.id, arena.t); firedAtLeave.set(c.id, c.gun.fired); } }
             else if (st === "out" && r < ANG.REACH_M) { reach.set(c.id, "in"); if (!backAt.has(c.id)) backAt.set(c.id, arena.t); }
             if (c.pilot.phase() === "released" && !releasedAt.has(c.id)) releasedAt.set(c.id, arena.t);
+            if (c.pilot.phase() === "released") { const v = Math.hypot(c.state.vel[0], c.state.vel[1], c.state.vel[2]); if (!(maxRun.get(c.id) >= v)) maxRun.set(c.id, v); }
             before.set(c.id, { range: r, angle: offTail(bomber.state, p), rule: c.pilot.phase(), above: p[2] - q[2], fired: c.gun.fired });
         }
         A.stepArena(arena);
@@ -70,7 +71,7 @@ export function flyArm(seed, arm, seconds = SECONDS, shapes = SHAPES) {
     return { seed, arm, t: arena.t, roundsHit, secondHits, bomberStatus: tl.bomber.status, losses,
         fighters: tl.fighters.map((f) => ({ id: f.id, status: f.status, fired: f.fired, killedAt: f.killedAt, collidedWith: withWhom.has(f.id) ? (withWhom.get(f.id) === bomber.id ? "bomber" : "fighter") : null,
             leftAt: leftAt.has(f.id) ? Math.round(leftAt.get(f.id) * 1e6) / 1e6 : null, backAt: r3(backAt.get(f.id)), releasedAt: r3(releasedAt.get(f.id)), firstSecondShot: r3(firstSecondShot.get(f.id)),
-            firedSecond: leftAt.has(f.id) ? f.fired - firedAtLeave.get(f.id) : 0 })) };
+            firedSecond: leftAt.has(f.id) ? f.fired - firedAtLeave.get(f.id) : 0, maxRunSpeed: maxRun.has(f.id) ? Math.round(maxRun.get(f.id) * 10) / 10 : null })) };
 }
 
 /** The first-pass check: each fighter's first leave is the same in the three firing arms, and in the three silent arms, on every seed. */
