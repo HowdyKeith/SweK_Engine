@@ -53,3 +53,42 @@ Keith, 2026-12-09: "lets do the natural next step". This follows `docs/BOMBER-JE
 - It tests one break range. A break timed by closure (range over closing speed) would suit both head-on and stern, and is not tested.
 
 **Cost:** 128 fights of up to 300 s, under a minute. The tool will be `tools/ship/bomberJetBreak.mjs`. Its output, `brain/rig-results/bomber-jet-break.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-jet-break.json`, 128 fights, committed unread at `2660640a5`, sha256 d939211247b20be3..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, the four arms on seed 9 (the gate's seed, not a round seed). Breaking at 400 m cut the hits from 58 to 37. With the gunners silent, the BREAK jets all flew on. The gate pins these.
+
+**The check holds:** every BREAK fighter carried `breakRange` 400 and nothing else changed; every JET fighter carried `GUIDE_JET`.
+
+| arm | fights with a hit | rounds hit / fired | bombers shot down | **rammed** | jets lost to the gunners | jets in the bomber | jets flying at the end | came back / fired after leaving |
+|---|---|---|---|---|---|---|---|---|
+| JET | 32/32 | 1539 / 1653 | **13** | **11** | 20 | 11 | 61 | 20 / 0 |
+| JET-BREAK400 | 32/32 | 1247 / 1301 | **1** | **0** | **85** | 0 | 3 | 87 / 0 |
+| SILENT JET | 32/32 | 1539 / 1653 | 13 | 11 | 0 | 11 | 75 | 20 / 0 |
+| SILENT JET-BREAK400 | 32/32 | 1247 / 1301 | 1 | 0 | 0 | 0 | 80 | 87 / 0 |
+
+**READING 1 (the rams): IT STOPS RAMMING** (11 to 0).
+
+**READING 2 (the gunfire): IT SHOOTS DOWN FEWER** (13 to 1).
+
+**READING 3 (the second pass): NOT SHOWN** (0 of 87 returners fired).
+
+**What the fights show.**
+- **The ram and the kill come from the same thing: pressing in to 300 m.** Breaking at 400 m stops every ram, but shortens the head-on firing window enough that the jets land about 39 hits a fight (1,247 across 32), short of the bomber's 60. One bomber came down by gunfire, against 13.
+  - JET's 13 were shot down; its 11 rams are other fights, where a jet flew in before the hits reached 60.
+- **The bomber surviving costs the jets.** When the bomber goes down, the fight ends with the jets still flying (61 in JET). When it survives, the jets come round again and again (87 returns) without firing, and the gunners pick them off: 85 lost, against 20.
+- **The jet's second pass never fires**, in either arm: 0 of 107 returners. Its pursuit brings it back behind the bomber, and the jet's guidance does not get its gun on before it passes or breaks.
+- **As before, the gunners do not decide the bomber's fate:** the firing and SILENT arms are identical in hits and bombers down.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, IT STOPS RAMMING | 75 | **came** (11 to 0) |
+| Reading 2, IT SHOOTS DOWN AT LEAST AS MANY | 55 | did not (13 to 1) |
+| Reading 3, ITS SECOND PASS FIRES | 25 | did not (0) |
+
+**What it does not say.**
+- It covers head-on only, at scale 2, with `regular` gunners, and one break range.
+- Between 300 m (13 shot down, 11 rams) and 400 m (1 shot down, no rams) there may be a range that keeps most of the kills and drops most of the rams. A break timed by closure (range over closing speed), or a pass offset to one side of the bomber rather than a later break, are the next ways to try. None is registered.
+- What makes the jet's second pass fail to fire is not measured.

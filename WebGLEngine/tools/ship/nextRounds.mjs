@@ -4819,7 +4819,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet-break",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-JET-BREAK.md): the jet's breakRange 300 -> 400 m, head-on, against the jet as built; seeds 1501-1532, gunners firing and silent; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-JET-BREAK.md RESULT): IT STOPS RAMMING (11 to 0) but IT SHOOTS DOWN FEWER (13 to 1): the shorter firing window lands about 39 hits a fight against 60; with the bomber surviving, the jets come back 87 times without firing and lose 85 to the gunners (against 20). The jet's second pass never fires (0 of 107). Next, not registered: a break range between 300 and 400 m, a closure-timed break, or a pass offset to one side.",
         what: "From the jet-class round (docs/BOMBER-JET-CLASS.md RESULT): head-on jets bring down 21 of 32 bombers but 11 of those are rams; the jet breaks off ~1.6 s before impact at a 185 m/s closure, too late to clear the bomber.",
         how: "Registered: one guide field, breakRange 400 (about 2.2 s); readings on bombers rammed, bombers shot down (the shorter firing window's cost), and the second pass.",
         why: "Whether the head-on jet's kills survive once it stops flying into the bomber.",
