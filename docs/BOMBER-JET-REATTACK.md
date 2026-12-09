@@ -60,3 +60,48 @@ Keith, 2026-12-09: "lets do the next round". This follows `docs/BOMBER-JET-SLIDE
 - The bomber flies straight and level on its script. A bomber that turns toward the jets is not modelled.
 
 **Cost:** 128 fights of up to 300 s, a minute. The tool will be `tools/ship/bomberJetReattack.mjs`. Its output, `brain/rig-results/bomber-jet-reattack.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-jet-reattack.json`, 128 fights, committed unread at `e83866bda`, sha256 2c7b097bb1c613f3..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, seeds 8 to 15 (none in the round's set). On seeds 11 and 15 the bomber survived the first pass, and the jets re-attacked three more times each without firing a round. On the others the bomber went down on the first pass. The gate pins seed 11. That early look suggested reading 2 would fail, and it did.
+
+**Both checks pass:**
+- check 1, the re-attack happens: 49 of 49 silent jets that left 600 m began a second attack
+- check 2, the rule flies: 2 of 96 on the ground or in the bomber
+
+| arm | rounds hit / fired | hits after a first re-attack began | bombers shot down | rammed | jets lost to the gunners | jets flying at the end | re-attacks begun | jets firing in a re-attack |
+|---|---|---|---|---|---|---|---|---|
+| SLIDE | 1544 / 1606 | - | 13 | 2 | **47** | 43 | - | - |
+| SLIDE+REATTACK | 1544 / 1606 | **0** | 13 | 2 | **25** | 61 | 108 | **0** |
+| SILENT SLIDE | 1544 / 1606 | - | 13 | 2 | 0 | 86 | - | - |
+| SILENT SLIDE+REATTACK | 1544 / 1606 | 0 | 13 | 2 | 0 | 86 | 135 | 0 |
+
+**A reporting note, said plainly:** the `--read` line's "attacks" (204 and 231) counts every jet's first attack. The re-attacks proper are 204 - 96 = 108 and 231 - 96 = 135, as in the table.
+
+**READING 1 (the bomber): NOT SHOWN.** 13 against 13: no re-attack fired, so the bomber's outcomes are identical to SLIDE's, to the round.
+
+**READING 2 (the second pass): NOT SHOWN.** 0 jets fired in a re-attack, of 108 re-attacks (135 silent).
+
+**READING 3 (survival): IT LIVES LONGER.** 25 lost to the gunners against 47. Unlike the sync-dive round's, this is real: 61 jets are still flying at the end against 43, and collisions are 10 against 6.
+
+**What the fights show.**
+- **Extending wide saves the jets.** Flown out 1,500 m to the side and ahead, beyond the turrets' 400 m, the jets stop circling inside the gunners' reach. That circling cost the slide round 68 jets and this round's SLIDE 47.
+- **But the re-attack head-on pass does not fire, and it is not the first pass.** The first head-on pass from the scripted start fires and lands about 48 hits a fight here (1,544 across 32). Every re-attack, from 3,000 m ahead and 1,500 m to the side, fired nothing.
+  - Why is not measured. A reading of the geometry, not a finding: the re-attack comes in at about 27 degrees off the bomber's nose (atan(1,500 / 3,000)), with a long curving pursuit. The first pass starts within about 8 degrees of head-on (465 m aside at 3,100 m). The jet's pursuit and lead may never line its gun up on a crossing target before the slide or the break turns it.
+- **As before, the gunners do not decide the bomber's fate:** the firing and SILENT arms are identical in hits and bombers down.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, IT BRINGS THE BOMBER DOWN | 55 | did not |
+| Reading 2, ITS SECOND PASS FIRES | 65 | did not (0 of 108) |
+| Reading 3, IT LIVES LONGER | 50 | **came** (25 against 47) |
+| Check 1, the re-attack happens | 80 | **came** (49 of 49) |
+| Check 2, the rule flies | 85 | **came** |
+
+**What it does not say.**
+- It covers head-on only, at scale 2, with `regular` gunners, and one extension.
+- Next, not registered:
+  - a re-attack that turns in from nearly dead ahead: a smaller side offset, or turning in farther out so it lines up straight
+  - or the second-pass recorder run on the re-attacks, to measure why their trigger never fires, before changing the geometry

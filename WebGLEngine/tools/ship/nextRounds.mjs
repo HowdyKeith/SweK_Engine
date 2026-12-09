@@ -4847,7 +4847,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet-reattack",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-JET-REATTACK.md): after each head-on pass the jet extends to 3,500 m ahead and 1,500 m aside at 190 m/s, turns in at 3,000 m ahead and attacks head-on again (with the slide); against SLIDE; seeds 1901-1932; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-JET-REATTACK.md RESULT): the re-attack happens (49 of 49) but NO RE-ATTACK FIRES (0 of 108), so the bombers are as SLIDE's (13 shot down); IT LIVES LONGER, for real: extending 1,500 m aside keeps the jets out of the turrets' reach (25 lost against 47; 61 flying against 43). Why the re-attack does not fire is not measured; it comes in about 27 degrees off the nose, the first pass within about 8.",
         what: "From the slide and second-pass rounds: the slide keeps the head-on gunfire (about 40 hits a fight) without rams, short of 60; the returning jet comes from behind with its gun off and circles on a ~1 km turn radius.",
         how: "Registered: a pilot wrapper ATTACK -> EXTEND -> ATTACK; readings on bombers shot down, jets firing in a second attack, and jets lost to the gunners; checks that the re-attack happens and the rule flies.",
         why: "Whether a second head-on pass, the one that fires, finishes the bomber by gunfire.",
