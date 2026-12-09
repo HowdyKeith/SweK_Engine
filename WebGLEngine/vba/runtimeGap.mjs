@@ -1408,8 +1408,8 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-09 -- the approach diagnostic: ES modules 6586 -> 6588, closures 6329 -> 6331 (read off runtimeGap).
     // 2026-12-09 -- the heading diagnostic: ES modules 6588 -> 6590, closures 6331 -> 6333 (read off runtimeGap).
     // 2026-12-09 -- the line-up round: ES modules 6590 -> 6592, closures 6333 -> 6335 (read off runtimeGap).
-    // v4943 -- the same merge: ES modules 6592 -> 6692, closures 6335 -> 6434, async/await 2680 -> 2703, typed arrays 1944 -> 1971, Promises 795 -> 814, performance.now 299 -> 300, WebGPU 102 -> 104 (read off recordDrift).
-    esModules: 6692, closures: 6434, asyncAwait: 2703, typedArrays: 1971, promises: 814,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)   // v4939 verdict fixes: asyncAwait 2672 -> 2673, webgpu 100 -> 102 (the rows added to the merged gates), read off recordDrift
+    // v4943 -- the same merge: ES modules 6592 -> 6692, closures 6335 -> 6434, async/await 2680 -> 2703 (2704 with the session approval's peer-job rows), typed arrays 1944 -> 1971, Promises 795 -> 814, performance.now 299 -> 300, WebGPU 102 -> 104 (read off recordDrift).
+    esModules: 6692, closures: 6434, asyncAwait: 2704, typedArrays: 1971, promises: 814,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)   // v4939 verdict fixes: asyncAwait 2672 -> 2673, webgpu 100 -> 102 (the rows added to the merged gates), read off recordDrift
     // v4920 -- tools/ship/orreryPost-selfcheck.mjs holds the orrery page's frame loop from an init script and so names requestAnimationFrame for the first time: 135 -> 136; the other rows held.
     // v4922 -- performance.now 282 -> 284 (the reservoir kernel's gate and its rig command time the device) and WebGPU 84 -> 86 (brain/reservoirGpu.mjs and its gate); the other rows held.
     // v4926 -- performance.now 284 -> 285 and WebGPU 86 -> 89 (brain/reservoirPilotGpu.mjs, render/subAquariumFlyCxGpu.mjs and the aquarium's GPU switch gate); the other rows held.
