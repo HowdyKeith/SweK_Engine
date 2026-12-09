@@ -114,7 +114,10 @@ function call(url) {
     const L = await import("../../physics/labScenes.mjs");
     const P = await import("../../physics/proposers.mjs");
     const K = await import("../../physics/knobRegistry.mjs");
-    P.resetRegistry(); K.registerAll();
+    // H102 -- the route registers registerSlow()'s proposers too (the cloth scene's, minutes per candidate), so this
+    // join must: with registerAll() alone the cloth scene read as an unregistered candidate and this section
+    // called its route and ran all three of them -- a gate that sat for a quarter of an hour.
+    P.resetRegistry(); K.registerAll(); K.registerSlow();
     const openCand = L.joinRegistered(P.listProposers())
         .find((r) => r.eligible === "candidate" && !r.registered);
     if (openCand) {
@@ -133,6 +136,13 @@ function call(url) {
         ok("...so the no-proposer branch is unreachable for candidates, not untested",
            /no adjudicator has been written/.test(read("ai-bridge/fingerprintBridge.js")));
     }
+}
+{
+    // H102 -- ?sheet= narrows the cloth scene to one proposer; a sheet no proposer is for is refused BY NAME before any
+    // proposer runs (the route's cloth runs themselves are physics/learned/nedoClothProposer-selfcheck.mjs's).
+    const bad = await call("/roundhouse/lab-scene-run?scene=cloth&sheet=FOLD");
+    ok("cloth: a sheet no proposer is for is refused by name", bad.status === 400 && bad.body.error === "unknown-sheet" && bad.body.sheet === "FOLD",
+       JSON.stringify(bad.body).slice(0, 120));
 }
 {
     // THE TWO SCENES A PERSON CAN ACTUALLY PRESS TODAY.

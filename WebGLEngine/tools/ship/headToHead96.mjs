@@ -85,12 +85,15 @@ export function placePins(scene, x, targets) {
 }
 
 // The step problem from (x_n, v_n) at step n: the energy context and the start point x0.
-export function stepProblem(scene, x, v, n) {
+// H102: opts.warm is another start point for the minimiser (NeDO's step, say) -- pins placed on it, the energy (ctx)
+// untouched, so the problem and its minimum are the same; only x0 moves. Absent, x0 is the inertial prediction, as before.
+export function stepProblem(scene, x, v, n, opts = {}) {
     const inertial = new Float64Array(x.length);
     for (let i = 0; i < x.length; i++) inertial[i] = x[i] + DT * v[i];
     const targets = scene.pinTargets((n + 1) * DT);
     placePins(scene, inertial, targets);
-    return { ctx: { inertial, current: Float64Array.from(x), planes: scene.planesAt(x), dt: DT, gravity: scene.gravity }, x0: Float64Array.from(inertial), targets };
+    const x0 = opts.warm ? placePins(scene, Float64Array.from(opts.warm), targets) : Float64Array.from(inertial);
+    return { ctx: { inertial, current: Float64Array.from(x), planes: scene.planesAt(x), dt: DT, gravity: scene.gravity }, x0, targets };
 }
 
 // ---------- the converged reference: L-BFGS with Armijo backtracking over the free vertices ----------

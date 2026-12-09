@@ -21,6 +21,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
 import { registerProposer } from "./proposers.mjs";
+import { proposerSpecs as nedoClothSpecs } from "./learned/nedoClothProposer.mjs";
 import { adjudicate as gyroAdjudicate, score as gyroScore, propose as gyroPropose } from "./gyroKnob.mjs";
 import { adjudicate as pileAdjudicate, score as pileScore, propose as pilePropose } from "./pileKnob.mjs";
 import { adjudicate as vibAdjudicate, score as vibScore, propose as vibPropose } from "./vibrationKnob.mjs";
@@ -341,4 +342,13 @@ export function registerAll() {
                "rank 2 -- the fastest driver the tracks it never saw will stand behind.",
     });
 
+}
+
+// H102 -- THE PROPOSERS TOO COSTLY FOR registerAll(). The cloth scene's three (physics/learned/nedoClothProposer.mjs:
+// NeDO's iteration count on HANG, DRAPE and TWIST, adjudicated by H96's converged reference) cost minutes per
+// candidate, and a dozen gates run EVERY proposer registerAll() registers. The lab-scene route registers these too
+// (ai-bridge/fingerprintBridge.js), and physics/learned/nedoClothProposer-selfcheck.mjs holds them to the two-sided
+// rule those gates would have: a refusal it must give and an acceptance it must give, each shown.
+export function registerSlow() {
+    for (const spec of nedoClothSpecs()) registerProposer(spec);
 }

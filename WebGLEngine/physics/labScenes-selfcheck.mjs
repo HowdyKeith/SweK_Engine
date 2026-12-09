@@ -14,6 +14,7 @@ import { SCENE_TRIAGE, PROVENANCE, candidates, refused, joinRegistered, bySceneI
          MEASURED_V3587, reportLines } from "./labScenes.mjs";
 import { listProposers, resetRegistry } from "./proposers.mjs";
 import { registerAll, NOT_REGISTERED } from "./knobRegistry.mjs";
+import { labSceneDef } from "./learned/nedoLabScene.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0;
@@ -32,6 +33,11 @@ const pageScenes = new Map();
     const re = /\n {2,4}"?([a-zA-Z0-9_-]+)"?: \{[\s\S]*?params: \[([\s\S]*?)\],\n/g;
     let m;
     while ((m = re.exec(BODY))) pageScenes.set(m[1], [...m[2].matchAll(/name: "([^"]+)"/g)].map((x) => x[1]));
+    // H102 -- *** H98'S CLOTH SCENE WAS INVISIBLE HERE TOO, THE SAME WAY. *** It is `cloth: labSceneDef(loadNedo),`, a
+    // scene built by a module, so the regex above (which wants `cloth: {` with params inline) never saw it and
+    // "every scene on the page has a triage row" held without it. A scene entry built by labSceneDef is now read
+    // from the module the page imports, params and all.
+    if (/\n {2,4}"?cloth"?: labSceneDef\(/.test(BODY)) pageScenes.set("cloth", labSceneDef(() => null).params.map((q) => q.name));
 }
 
 console.log("labScenes-selfcheck -- can the roundhouse work on a lab scene, and what was claimed about it\n");
@@ -84,7 +90,7 @@ console.log("\n2. *** THE KNOB NAMES ARE THE PAGE'S, AND NINE OF TWELVE WERE NOT
         "says e -- typed from the LABELS. A claim about provenance is a claim like any other, and that one was " +
         "false in the same paragraph that made it.");
     ok("!! ...and this check parses the page rather than restating the table",
-        pageScenes.size === 25 && [...pageScenes.values()].every((v) => v.length > 0),   // v4527: 12 -> 13, the race scene (Racing city 4); v4586: 13 -> 25, the parser widened to the quoted, four-space scenes
+        pageScenes.size === 26 && [...pageScenes.values()].every((v) => v.length > 0),   // v4527: 12 -> 13, the race scene (Racing city 4); v4586: 13 -> 25, the parser widened to the quoted, four-space scenes; H102: 25 -> 26, H98's cloth scene (built by labSceneDef, which the parser could not see)
         "the scene ids and their params come out of physics-lab.html's own SCENES object. A gate holding its " +
         "own copy of the knob names would agree with the table by construction and catch nothing.");
     ok("every scene on the page has a triage row",

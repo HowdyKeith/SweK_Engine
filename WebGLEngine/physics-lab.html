@@ -986,7 +986,9 @@ document.getElementById("initiateBtn").onclick = async () => {
   const btn = document.getElementById("initiateBtn"), scene = sel.value;
   btn.disabled = true; rhRun.innerHTML = "<span class='hint'>running the proposer...</span>";
   try {
-    const res = await fetch("/roundhouse/lab-scene-run?scene=" + encodeURIComponent(scene), { cache: "no-store" });
+    // H102 -- the cloth scene has one proposer per sheet; when the cloth scene is the one running, ask for its sheet.
+    const sheet = (scene === "cloth" && sceneDef === SCENES.cloth) ? ["HANG", "DRAPE", "TWIST"][Math.round(params.scene ?? 0)] : null;
+    const res = await fetch("/roundhouse/lab-scene-run?scene=" + encodeURIComponent(scene) + (sheet ? "&sheet=" + sheet : ""), { cache: "no-store" });
     const j = await res.json();
     // A refusal from the route is RENDERED, not swallowed: the two error codes mean different things and a
     // bare "failed" would make an unwritten adjudicator look like a broken server.

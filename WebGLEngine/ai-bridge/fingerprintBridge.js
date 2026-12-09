@@ -511,8 +511,18 @@ function handle(req, res) {
                 const L = await import("../physics/labScenes.mjs");
                 const P = await import("../physics/proposers.mjs");
                 const K = await import("../physics/knobRegistry.mjs");
-                P.resetRegistry(); K.registerAll();
+                // H102 -- registerSlow() adds the proposers too costly for every gate that runs ALL of them (the
+                // cloth scene's three, minutes each); the route is where they are meant to run, so it registers both.
+                P.resetRegistry(); K.registerAll(); K.registerSlow();
                 const row = L.joinRegistered(P.listProposers()).find((r) => r.scene === scene);
+                // H102 -- ?sheet= narrows a scene with one proposer per sheet (cloth: HANG, DRAPE, TWIST) to the one the
+                // page is showing. Absent, every proposer runs, as before; a sheet no proposer is for is refused by name.
+                const sheet = new URL(req.url, "http://x").searchParams.get("sheet");
+                if (row && sheet) {
+                    const want = row.proposerIds.filter((id) => id.endsWith("-" + sheet.toLowerCase()));
+                    if (!want.length) return sendJson({ ok: false, error: "unknown-sheet", scene, sheet }, 400);
+                    row.proposerIds = want;
+                }
                 // Each refusal names itself. "unknown scene" and "no proposer" want opposite responses from
                 // whoever reads them, and one shared 400 would make them look like the same problem.
                 if (!row) return sendJson({ ok: false, error: "unknown-scene", scene }, 400);
