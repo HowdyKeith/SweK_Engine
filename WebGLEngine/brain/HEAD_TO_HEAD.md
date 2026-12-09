@@ -4625,3 +4625,5 @@ The bar is unchanged. A reference that weighs H107 would be registered as a new 
 **Predictions.** Check 2 passes (55%): wrong. The verdict line reads YES (90%): right. Weighed and YES (50%): wrong. Gap median within 10% of 1.08 (80%): right. REF-SC has no intersection (90%): right.
 
 **What follows.** As registered, no third reference without asking. Two rounds now put the FOLD reference at 98-99% under the 1e-8 N bar, every miss a line search at float64's limit next to a contact distance. A third reference of the same kind would be tuning until the count crosses the line. The question this leaves is whether 1e-8 N is a bar a contact-heavy scene can meet in float64 -- for Keith, not for me.
+
+**Decision (Keith, 2026-12-09):** H107 and H108 stay NOT WEIGHED, and the 1e-8 N bar is not loosened for contact scenes. No further reference is tried for FOLD.
