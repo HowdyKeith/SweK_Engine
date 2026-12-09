@@ -140,14 +140,17 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // v4938 -- 135 -> 138 (108 -> 110 in code; comment-only 27 -> 28): this line's coin pusher. render/coinPusherSim-selfcheck.mjs and
     // render/coinPusherWorker.mjs import vendor/jolt/jolt-physics.wasm-compat.js (in code); render/coinPusherSim.mjs names that file in a doc
     // comment (prose). Found by diffing the files that mention it against origin/main's tree; no other file moved.
-    ok("!! 138 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
-        mentions === 138, `${mentions} mention it`);
+    // v4943 -- 138 -> 139 (110 -> 111 in code; comment-only stays 28): tools/ship/headToHead98Cmd.mjs (H98), whose small static
+    // server maps .wasm to application/wasm for the physics lab it opens. Found by diffing the files that mention it against v4942's
+    // tree; one file, in code.
+    ok("!! 139 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
+        mentions === 139, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are
     // comments" while asserting only `inCode === 94`, so when comment-only went to 25 the row kept passing and
     // kept saying 24 -- a title reporting a moving quantity as a fixed one, beside a detail line printing the
     // true value. Both halves are asserted now, so the title cannot drift away from the check underneath it.
-    ok("!! ...but 28 of those are comments and prose only; 110 mention it in live code",
-        inCode === 110 && mentions - inCode === 28, `${inCode} in code, ${mentions - inCode} comment-only`);
+    ok("!! ...but 28 of those are comments and prose only; 111 mention it in live code",
+        inCode === 111 && mentions - inCode === 28, `${inCode} in code, ${mentions - inCode} comment-only`);
     // *** AND MY OWN GREP GAVE 12, WHICH WAS WRONG, FOR THE FOURTH TIME IN THIS CLASS. *** A raw search for
     // /WebAssembly\./ matched wasm-demo.html, where the text is a SENTENCE -- "executed by the bridge's own
     // Node WebAssembly. No Docker" -- and the full stop matched the escaped dot. Same shape as the licence

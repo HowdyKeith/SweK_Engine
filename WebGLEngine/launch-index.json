@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 518,
+  "page": 519,
   "demo": 49,
   "builtin": 38
  },
@@ -3328,6 +3328,14 @@
    "display": "Skyrim",
    "href": "/skyrim.html",
    "section": "Game Theory",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sleigh.html",
+   "display": "Sleigh",
+   "href": "/sleigh.html",
+   "section": null,
    "collision": false
   },
   {

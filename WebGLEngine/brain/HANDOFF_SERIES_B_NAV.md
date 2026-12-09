@@ -17,7 +17,7 @@ Series B rounds 13 to 23 are flown and written up (`[SERIES B]` headings in `bra
 * Data: `brain/subReconcileHeld13.jsonl`, `brain/subNoiseHeld14.jsonl`, `brain/subSwitchHeld15.jsonl`, `brain/subEstCurrentHeld16.jsonl`, `brain/subCrabReplicateHeld17.jsonl`, `brain/subEnergyHeld18.jsonl`, `brain/subEnergyHeld19.jsonl`, `brain/subShipAwareHeld20.jsonl`, `brain/subShipRouteHeld21.jsonl`, `brain/subAvoidMissionHeld22.jsonl`, `brain/subAvoidMissionHeld23.jsonl`, `brain/subAvoidStuckHeld25.jsonl`, `brain/subAvoidDirectionHeld26.jsonl`. **Never re-fly a HELD set**; the study commands refuse a second `--write`.
 
 ## Next suggested rounds (the "bigger realism cluster"; register each as a FOLLOW-UP in the WIP file BEFORE any code, as 13 to 15 were)
-*Two sessions numbered series B's follow-ups on separate lines, and the numbers collide (merged at the ship after v4942). Both lists are kept as written; a round is identified by its backlog name, not its number.*
+*Two sessions numbered series B's follow-ups on separate lines, and the numbers collide (merged at the ship after v4942). Both lists are kept as written. The mapping is fixed: the v4939 merge renumbered that session's FOLLOW-UPs 16 to 18 as 21 to 23 here, and it went on numbering from 19 on its own line, so its FOLLOW-UP N is this line's N + 5 (its 19 is this line's 24, its 29 is 34).*
 
 On the line that reached main first:
 

@@ -188,9 +188,9 @@ function showCredit() {
 }
 async function findPack() {
   const q = new URLSearchParams(location.search).get("pack");
-  for (const url of q ? [q] : XP.PACK_FILES) {
-    let ok = false; try { const h = await fetch(url, { method: "HEAD" }); ok = h.ok; } catch (e) { ok = false; }
-    if (ok) { pack.lastSource = url; return usePack(url, url.split("/").pop()); }
+  for (const src of q ? [q] : XP.PACK_FILES) {
+    let ok = false; try { const h = await fetch(src, { method: "HEAD" }); ok = h.ok; } catch (e) { ok = false; }
+    if (ok) { pack.lastSource = src; return usePack(src, src.split("/").pop()); }
   }
   showCredit(); return false;
 }

@@ -152,6 +152,14 @@ sec("8. REPORT AND GOLDEN LINES");
     ok("!! a failed check prints NOT WEIGHED in place of the verdict; a missing arm prints `missing`", B[B.length - 1] === "NOT WEIGHED: 2 check(s) failed -- 2, 5" && B.includes("GAP TWIST NEDO-OURS-10: missing") && !B.some((l) => l.startsWith("VERDICT")));
 }
 
+// v4943 (definitionGates named agreements as unnamed): the assembly the command runs, against the parts graded above.
+{
+    const FX96 = JSON.parse(rd("./nedo-fixtures.json"));
+    const ag = X.agreements({ fixturesOurs: FXO, fixtures: FX96, ours: OURS, trainText: TRAIN, sheetText: SHEETS });
+    ok("!! agreements() carries our weights' check, the two logs and our forward pass against PyTorch, unchanged from the parts",
+        ag.weights.binOk && J(ag.forward) === J(X97.forwardAgreement(FXO, WO)) && J(ag.train) === J(X.trainLog(TRAIN)) && J(ag.h99) === J(X.constantsOf()));
+}
+
 finished = true;
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 if (fails) process.exitCode = 1;

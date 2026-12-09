@@ -99,6 +99,12 @@ else {
     { let clock = 0, calls = 0; const tm = await H.timing(W, async () => { calls++; clock += 10; return null; }, 4, () => clock++);
       ok("!! the timing's arithmetic on a fake clock that ticks 1 a reading and 10 a network call: one warm-up then 4 calls each; the port (4 + 1 - 1) / 4 = 0.25 ms, the network (40 + 1) / 4 = 10.25 ms, on HANG's 441 vertices",
           calls === 5 && tm.gpuMs === 10.25 && tm.jsMs === 0.25 && tm.reps === 4 && tm.n === 441, J({ calls, ...tm })); }
+    // v4943 (definitionGates named these three exports as unnamed): the timing's input and repetitions, and what the browser check forgives.
+    { const ti = H.timingInput(), ti2 = H.timingInput();
+      ok("!! timingInput is H96's HANG sheet, 441 vertices, its log scale -9, and the same every call (a fixed input, not a random one)",
+          ti.n === 441 && J(ti.input.logScale) === J([-9, -9, -9]) && ti.input.gradient.length === 3 * 441 && J(Array.from(ti.input.gradient)) === J(Array.from(ti2.input.gradient)) && ti.pinned.length === 441);
+      ok("!! TIMING_REPS is the 5 the round registered, and SERVER_ONLY forgives the lab's own endpoint and nothing else",
+          H.TIMING_REPS === 5 && H.SERVER_ONLY.length === 1 && H.SERVER_ONLY[0].test("http://x/roundhouse/lab-scenes") && !H.SERVER_ONLY[0].test("http://x/physics/learned/nedo/nedo-2026-12-08.f32.bin")); }
     const c0 = FX.network[1], g0 = NN.meshGraph(c0.n, c0.edges), inp = { gradient: c0.gradient, lastGradient: c0.lastGradient, lastUpdate: c0.lastUpdate, logScale: c0.logScale };
     const r0 = await network(inp, c0.pinned, g0);
     ok("!! the raw gradient handed back is the gradient with the pinned vertices zeroed, as the port's", J(Array.from(r0.rawGradient)) === J(Array.from(NN.forward(W, inp, c0.pinned, g0).rawGradient)));

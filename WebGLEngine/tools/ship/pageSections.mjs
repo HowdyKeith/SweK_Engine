@@ -748,8 +748,10 @@ export const SECTIONS = [
       // 2026-12-02 (v4937): the first four's week ran out (added 2026-11-21 and 22); they wait in UNPLACED for a drawer, as the lease says. Three arrived with the publish
       // merge's link of the pages epic-cori added: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html.
       // v4938: coin-pusher.html, this line's Jolt coin pusher, linked on server.html in the ship that published it; first committed 2026-12-03.
-      added: { "lights-three.html": "2026-11-28", "sub-vs-ship3d.html": "2026-11-28", "gl-timer-check.html": "2026-12-01", "coin-pusher.html": "2026-12-03" },
-      pages: ["lights-three.html", "sub-vs-ship3d.html", "gl-timer-check.html", "coin-pusher.html"] },
+      // v4943: sleigh.html, Santa's Sleigh (merged from claude/code-review-nr3a0i), linked on server.html in the ship that published it; first committed 2026-12-08.
+      // v4943: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html left -- their week ran out (the lease), so they wait in UNPLACED for a drawer.
+      added: { "coin-pusher.html": "2026-12-03", "sleigh.html": "2026-12-08" },
+      pages: ["coin-pusher.html", "sleigh.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -781,6 +783,9 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
+    ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],
+    ["gl-timer-check.html", "its week in Recent New Pages ran out (added 2026-12-01, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the GPU timer query check)."],
     ["splat-gpu.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (Gaussian splats on the card)."],
     ["gizmo-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (the gizmos, view cube and grid)."],
     ["lights-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (clustered lights on WebGL2)."],

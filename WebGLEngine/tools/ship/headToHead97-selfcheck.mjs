@@ -254,5 +254,12 @@ sec("9. ROWS ADDED BY THE MUTATION PASS");
     ok("!! the solver hands the body planes to the energy: a floor 1 mm above the sheet changes the step; one 1 m below it changes nothing", one(planesAt(0.001)) !== one(null) && one(planesAt(-1)) === one(null));
 }
 
+// v4943 (definitionGates named agreements as unnamed): the assembly the command runs, against the parts graded above.
+{
+    const ag = X.agreements(FX, WI);
+    ok("!! agreements() carries the weights check and the forward agreement the rows above grade separately, unchanged",
+        ag.weights.binOk && ag.weights.checkpointOk && J(ag.forward) === J(X.forwardAgreement(FX, W)) && "solver" in ag && "energy" in ag);
+}
+
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

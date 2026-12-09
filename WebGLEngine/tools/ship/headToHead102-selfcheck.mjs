@@ -158,5 +158,9 @@ console.log("\n4. THE COMMAND HANDS ITS CHILDREN EVERY FLAG'S VALUE");
        JSON.stringify(childArgs(a)));
 }
 
+// v4943 (definitionGates named these as unnamed): the registered constants (H102 §4).
+ok("the registered constants: the warm start is NeDO's 20-iteration step, Part II runs 300 steps a sheet, AGREE is 1e-9",
+   H.WARM_ITERS === 20 && H.PART2_STEPS === 300 && H.AGREE === 1e-9, JSON.stringify([H.WARM_ITERS, H.PART2_STEPS, H.AGREE]));
+
 console.log(fails ? `\nheadToHead102-selfcheck: ${fails} FAILED` : "\nheadToHead102-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;

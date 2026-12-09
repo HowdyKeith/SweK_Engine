@@ -12,7 +12,7 @@
 // first seven adjudicators passed EVERY candidate they were given, and one refused every candidate; all four
 // were calibrated against measured breakpoints or withdrawn.
 
-import { registerAll, NOT_REGISTERED } from "./knobRegistry.mjs";
+import { registerAll, registerSlow, NOT_REGISTERED } from "./knobRegistry.mjs";
 import { listProposers, getProposer, runProposer, applyKnobs, grantLicence, resetRegistry } from "./proposers.mjs";
 import { INSTRUMENTS } from "./instruments.mjs";
 
@@ -109,6 +109,17 @@ const all = listProposers();
     }
     ok("!! one interface now governs knobs across several areas of the lab, not one corner of it",
        areas.size >= 3, [...areas].join(", ") + " — plus the LBM and the suite scheduler registered elsewhere");
+}
+
+// v4943 (definitionGates named registerSlow as unnamed): the proposers too slow for registerAll's callers.
+{
+    resetRegistry(); registerAll();
+    const before = listProposers().map((p) => p.id);
+    registerSlow();
+    const added = listProposers().map((p) => p.id).filter((id) => !before.includes(id)).sort();
+    ok("registerSlow adds exactly the cloth scene's three NeDO proposers, none of which registerAll registers",
+       JSON.stringify(added) === JSON.stringify(["nedo-cloth-drape", "nedo-cloth-hang", "nedo-cloth-twist"]) && !before.some((id) => /^nedo-cloth/.test(id)), JSON.stringify(added));
+    resetRegistry(); registerAll();
 }
 
 console.log(fails ? ("[knobRegistry-selfcheck] FAILED " + fails) : "[knobRegistry-selfcheck] all passed");

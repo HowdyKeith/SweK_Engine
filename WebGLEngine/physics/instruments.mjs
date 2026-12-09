@@ -2932,6 +2932,11 @@ export const INSTRUMENTS = [
       measures: "trainSeatGunner's procedure (its train, prune and qualifies called, not copied) on the bomber's fight: the trainer fighters, the bomber at scale 2, 90 s, behind the green sight; a network is written only if it beats the hand gunner on held-out and audit fights",
       key: "trainSeatGunner's RECIPE (2 runs of 300 iterations from seed 3000, sigma 0.3); train seeds 1-2, held-out 11-12, audit 21-23, no fight in two sets; a network that does not beat the hand gunner on held-out and audit is refused (not written).",
       gate: "tools/ship/trainBomberSeat-selfcheck.mjs" },
+    // v4943 -- H102's instrument: the cloth scene's proposers (physics/knobRegistry.mjs registerSlow) name it, and physics/labScenes.mjs's triage row.
+    { id: "nedo-cloth", page: "physics-lab.html", name: "NEDO'S ITERATION COUNT ON THE CLOTH SCENE, ADJUDICATED BY H96'S STEP GAP (physics/learned/nedoClothProposer.mjs, brain/HEAD_TO_HEAD.md H102)", area: "physics",
+      measures: "each of 60 steps from rest solved to H96's converged implicit-Euler reference (H101's stopping rule), NeDO's step graded as (E(x) - E*) / (E(x_inertial) - E*); one proposer per sheet (HANG, DRAPE, TWIST)",
+      key: "a count passes at median step gap <= 0.01 and largest <= 0.1, every position finite and every pin on target; anything else is refused by name. H102 measured: 5 iterations refused on all three sheets, 10 accepted on HANG and DRAPE, 20 on TWIST.",
+      gate: "physics/learned/nedoClothProposer-selfcheck.mjs" },
     // v4943 -- the two modules the sleigh round brought (merged from another chat) export reportLines and had no row.
     { id: "sleigh-run", page: "sleigh.html", name: "SANTA'S SLEIGH: ONE PRESENT DOWN EACH CHIMNEY, AIMED (brain/sleighRun.mjs)", area: "brain",
       measures: "a seeded village of buildingGrammar houses flown by the bomber's existing brains; one present per chimney, released by a sight on the tick its prediction reaches the stack top",
@@ -2939,7 +2944,7 @@ export const INSTRUMENTS = [
       gate: "brain/sleighRun-selfcheck.mjs" },
     { id: "xmas-pack", page: "sleigh.html", name: "THE CHRISTMAS MODELS FOR sleigh.html, IF DOWNLOADED (render/xmasPack.mjs)", area: "render",
       measures: "reads a user-downloaded CC BY 4.0 model pack by node name into the sleigh page's roles (sleigh, reindeer, Santa, snowman, tree, sack, gift boxes) and fits each to a target size; nothing in the tree fetches or commits it",
-      key: "the gate's fixture scenes (render/xmasPack-selfcheck.mjs): each part found once by its own node, no group or child counted as a part, the scale fit, the credit naming pack, author and licence.",
+      key: "the gate's fixture scenes (render/xmasPack-selfcheck.mjs): 6 parts (sleigh, reindeer, Santa, snowman, tree, sack) and 5 gift boxes found once each by their own node; a gift bag, an elf and the 9-present group WBA_Gifts_GRP are rejected as parts; the scale fit makes the largest dimension the target.",
       gate: "render/xmasPack-selfcheck.mjs" },
 ];
 

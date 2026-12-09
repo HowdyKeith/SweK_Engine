@@ -338,7 +338,10 @@ export const POSIX_AT_V4485 = Object.freeze({
     // and each only PRINTS the relative path ("wrote ..."). No file changed class; nothing un-normalised.
     // v4939 (seven open branches published together) -- 259 / 159 -> 277 / 159, calls 372 -> 390 (never 100 -> 118), taken with the gate's own scan and skip list: eighteen more files that join a path
     // (the merged rounds' commands and gates: the fly escape and gain rounds, the evade rounds, the nav studies, the garden patches and the mutation harness), none of them normalising. Read off the gate, not typed.
-    separator: Object.freeze({ callers: 277, calls: 390, normalised: 159, never: 118 }),
+    // v4943 (six chat branches merged with H89-H102) -- 277 / 159 -> 300 / 162, calls 390 -> 413 (never 118 -> 138), taken with the gate's own scan and skip list:
+    // twenty-three more callers, three more normalising.
+    // Read off scan(), not typed; which files contributed was not diffed file by file this time.
+    separator: Object.freeze({ callers: 300, calls: 413, normalised: 162, never: 138 }),
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +

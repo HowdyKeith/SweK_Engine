@@ -169,5 +169,12 @@ console.log("\n8. THE WARM START MOVES x0 AND NOTHING ELSE");
     ok("its x0 is the warm point with the pins placed on their targets", sc.pins.every((q, r) => warm.x0[3 * q + 1] === cold.targets[3 * r + 1]) && warm.x0[3 * 1] === 0.123 && warm0[3 * sc.pins[0] + 1] === 0.123);
 }
 
+// v4943 (definitionGates named these as unnamed): the per-sheet ids and the released weights' file names.
+ok("proposerId names one proposer per sheet, in lower case, under the scene's instrument prefix",
+   C.proposerId("HANG") === "nedo-cloth-hang" && C.proposerId("DRAPE") === "nedo-cloth-drape" && C.proposerId("TWIST") === "nedo-cloth-twist");
+ok("WEIGHTS_FILES are the released manifest and its float32 body, both present beside the module",
+   C.WEIGHTS_FILES.manifest === "nedo-2026-12-08.manifest.json" && C.WEIGHTS_FILES.bin === "nedo-2026-12-08.f32.bin" &&
+   [C.WEIGHTS_FILES.manifest, C.WEIGHTS_FILES.bin].every((f) => fs.existsSync(path.join(ENG, "physics/learned/nedo", f))));
+
 console.log(fails ? `\nnedoClothProposer-selfcheck: ${fails} FAILED` : "\nnedoClothProposer-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;

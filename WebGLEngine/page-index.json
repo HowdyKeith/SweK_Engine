@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 518,
+ "count": 519,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2892,6 +2892,13 @@
    "t": "🐉 Skyrim — SweK Engine",
    "d": "Live Skyrim SE/AE player stats (level, health/magicka/stamina, gold, location) via a Papyrus-written JSON file. Runs on the PC bridge.",
    "g": "gametheory",
+   "p": 0
+  },
+  {
+   "f": "sleigh.html",
+   "t": "Santa's Sleigh",
+   "d": "",
+   "g": "",
    "p": 0
   },
   {
