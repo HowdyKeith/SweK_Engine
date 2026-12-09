@@ -4882,7 +4882,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-reattack-lineup",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-LINEUP.md): ATTACK -> EXTEND (10,000 ahead, 1,500 aside) -> LINE-UP (120 m/s to a carrot on the bomber's track line, 1,500 m nearer) -> ATTACK at 3,100 m; against REATTACK, firing and silent; seeds 2401-2432; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-REATTACK-LINEUP.md RESULT): all three checks pass, and IT LINES UP 46 of 46, but 0 of 46 lined-up re-attacks fired; all three readings NOT SHOWN (bombers 11 against 11). Lining up removes the swinging command and not the miss. On seed 11 the lined-up jet held 0.018 rad off the line of sight with a predicted miss of 3 to 4 part radii at 116 to 126 m/s; that speed (angle of attack) is the cause is an unmeasured guess. Unregistered: 0 jets lost to the gunners against 25",
         what: "The heading diagnostic: every re-attack comes in crossing the bomber's track, so the commanded heading swings about as fast as the jet turns; the first pass flies down the reciprocal track and fires.",
         how: "Registered: a pilot wrapper that lines the jet up on the reciprocal track before handing back to the pursuit at the first pass's range; checks that it re-attacks, flies and lines up; readings on second-pass fire, bombers down and jets lost.",
         why: "Whether a re-attack set up like the first pass fires like it.",
