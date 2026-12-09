@@ -4565,3 +4565,25 @@ One scene, one resolution, released weights. NeDO's spatial hash is not ported o
 ### H107 AMENDMENTS (2026-12-09, while building, before the FOLD run or any arm has been run)
 1. **The solver fixture never cut a move.** At 0.5 m/s NeDO's network kept the halves apart on its own, so DAT's fractions were all 1 and check 1 would not have tested the separating planes. Added, under the same check 1 bounds: the same sheet at 3 m/s (`folded-fast`), and NeDO's `DAT.project` called directly on three proposed moves of the folded sheet (`through`: the halves pushed 4 mm and 1 mm through each other; `graze`: 1.2 mm; `apart`: moving away, a control that must cut nothing). Check 1 now also requires, on the direct cases, the SAME set of vertices cut as NeDO's and projected positions within 1e-6 m. (Seen while building: the port matches on all of them; the fast solver case still cut nothing.)
 2. **What the verdict counts.** NeDO's own DAT leaves 4 edge-triangle intersections on `through` and on `graze`, every one between an edge and a triangle that NeDO's 2-ring filter never pairs: rows two apart, laid over each other by a fold sharper than the mesh. DAT cannot act on a pair that is never detected, by NeDO's design. So the verdict now counts intersections **in DAT's scope**: an edge-triangle crossing is out of scope when both of the edge's ends are filtered against that triangle. The total, in and out of scope, is reported beside it for every arm. The rest of the verdict is unchanged.
+
+## Round H107, RESULT (2026-12-09): NOT WEIGHED (check 2: the reference converged on 294 of 300 steps) -- the line under it reads YES
+
+`node tools/ship/headToHead107Cmd.mjs read`, 769 s here; `brain/rig-results/head-to-head107.json`. Gate `tools/ship/headToHead107-selfcheck.mjs` (8 sabotages; one went 0 red at first and row 7 was added, see its header).
+
+**The registered result is NOT WEIGHED.** Check 2 requires the reference (REF-SC) to converge on at least 99.5% of its 300 steps; it converged on 294 (98.0%). The six it missed are steps 73, 175, 177, 284, 288 and 297. The rule is H96's, and the verdict is not weighed when a check fails, so the line below is reported, not concluded.
+
+**What the run shows, as reported:**
+
+| arm | steps with an intersection in DAT's scope | first | most at once | with any intersection | finite, pins |
+|---|---|---|---|---|---|
+| NEDO-SC (self-contact on) | **0** | - | 0 | **0** | yes, yes |
+| NEDO-NOSC (today's port) | 113 | step 188 | 540 | 113 | yes, yes |
+| REF-SC | 0 | - | 0 | 0 | yes, yes (294 converged) |
+
+- The verdict line under the checks reads `NEDO WITH SELF-CONTACT STAYS INTERSECTION-FREE: YES`. With self-contact on, NeDO never crossed the sheet, not even out of DAT's scope. Without it, the folding half passed through the lower half from step 188, and 273 crossings remained at step 300. So the scene does test self-contact.
+- **NeDO's step is far from the minimum while the cloth is in contact.** Along the reference's trajectory, NeDO's 20-iteration step has a gap with median 1.08 and largest 58 (steps 27-31). A gap above 1 means the step ends HIGHER in energy than the inertial start the reference begins from. Quartiles: 0.0051 / 0.046 / 1.08 / 10.9. On the cloth-only sheets (H99, H104) the gaps were mostly below 0.1. The floor contact over the whole sheet and the self-contact make NeDO's 20 iterations far from converged on this scene. Intersection-free is not accurate.
+- Check 1 passed: the port's DAT cuts exactly NeDO's vertices on NeDO's cases, and the solver with self-contact follows NeDO's for three steps within 5.8e-7 m. Check 3 and check 4 passed.
+
+**Predictions.** YES (70%): the line reads YES, but the round is NOT WEIGHED, so this is not counted as right. NEDO-NOSC intersects (75%): right. REF-SC has no intersecting step (60%): right. Check 1 passes (60%): right. The gap's median below 0.01 (50%): wrong, 1.08.
+
+**What follows.** The self-contact port is complete and agrees with NeDO's code; that does not depend on check 2. To WEIGH the intersection-free claim needs a reference that converges on FOLD. The six misses should be looked at (which stopping rule, how close) before any new reference is registered, as H101 did for DRAPE. I will not register one without asking.
