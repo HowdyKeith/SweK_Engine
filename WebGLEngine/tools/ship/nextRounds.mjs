@@ -3572,7 +3572,7 @@ export const NEXT_ROUNDS = [
     {
         id: "nav-avoid-route-edge",
         blocker: "OPEN",
-        note: "[Opened 2026-12-09 by FOLLOW-UP 27; not yet registered]",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 28 of brain/SUB_FIELD_NAV_WIP.md: a post hoc geometry audit of 300 missions (HELD22, 23, 25, 26, 27): the route edge (smallest distance of the start and waypoints to a side) of the 34 avoid@2.5 exits against the rest; NEAR under 40 m; gate: exit rate at least twice and at least 10 exits in NEAR; flies nothing; tests A1 to A5; not built]",
         what: "FOLLOW-UP 27 found the plan's own arc leaves the region in the last 30 s on 27 of 32 exits and a 40 m plan wall did not cut them (7 exits against 2 on HELD27). Three changes (25 to 27) have not moved the exits.",
         how: "Register first: an audit, post hoc, of how near the edge each mission's waypoints and chord lie (distance of every waypoint and of the straight route to the nearest side), set against the 32 exits and the missions that did not exit; if the exits are the missions whose route must run within the band, the lever is the mission (waypoint placement) or accepting the exits as the price of the collisions; otherwise stop the exit line. Fresh seeds from 20,481.",
         why: "Before a fifth change to the rule or the plan, learn whether the route itself is what forces the vessel to the wall.",
