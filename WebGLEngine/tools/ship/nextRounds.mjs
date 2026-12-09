@@ -4770,7 +4770,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-dive-shape",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-DIVE-SHAPE.md): the trainer's dive is a 4 m/s sink (the PD autopilot's vsMax); SHORTER (+150 m, released under 150 m) and STEEPER (vsMax 12 in the run) against HIGH; seeds 801-832, gunners firing and silent; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-DIVE-SHAPE.md RESULT): all six readings NOT SHOWN. STEEPER (sink 12 m/s) shortens the run from 22.8 s to 13.8 s and gets closer (227 m, 153 m above) but no trainer fires. SHORTER NEVER DIVED -- a design error: its 150 m release lay inside the pursuit's 220 m standoff ring (161 m out at 150 m up), so its trainers parked and were shot while held; a shorter dive is still untested.",
         what: "From the phase round (docs/BOMBER-SECOND-PASS-PHASE.md RESULT): trainers from above are lost in the run, never on the approach, at ~267 m and ~214 m above, by the upper turrets; the run is a 4 m/s sink lasting over a minute.",
         how: "Registered: heightRule gains a release distance and a run pilot (defaults reproduce the angle round); SHORTER halves the height to lose, STEEPER lets the pilot sink at 12 m/s after release; readings on second-pass firing, hits and returners lost, against HIGH.",
         why: "Whether less time in the run gets a returning trainer's guns in before the upper turrets stop it.",
