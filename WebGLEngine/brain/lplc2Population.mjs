@@ -765,3 +765,500 @@ export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
     if (gp <= g.variation * gap + 1e-12) return "THE VARIATION CARRIES THE GAP";
     return "BOTH CARRY IT";
 }
+
+// ==== PART 110 (registered first): PVLP011 -- a divisive, population-driven inhibition of LPLC2's output -- in place of Ache's W_i1 V_i1 ====
+export const PVLP110 = Object.freeze({ budgetRv: 0.04, forms: Object.freeze(["base", "div", "sub", "none"]) });
+/** The population's term L (s P delayed by `delay`) on the r/v's grid, unsmoothed. */
+function popTerm110(rv, trace, scale, delay) {
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPvlp011: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPvlp011: the delay is seconds >= 0, got ${delay}`);
+    const dk = Math.round(delay / POP.step); return { tl, L: trace.map((_, k) => scale * trace[Math.max(0, k - dk)]) };
+}
+/**
+ * PART 110's gain b, by the budget principle: on the r/v 40 ms run, at the population term's largest value L_pk, the divisive term removes the largest inhibition W_i1 V_i1 gives over that run, in the term's
+ * units: D = max(-W_i1 V_i1) / W_LPLC2 and b = D / (L_pk (L_pk - D)). Also a, the subtractive form's gain at the same budget (D / L_pk). Returns { b, a, D, Lpk, budget }. Refuses L_pk <= D (no such b).
+ */
+export function pvlpGain110(trace40, scale, { delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    const { tl, L } = popTerm110(PVLP110.budgetRv, trace40, scale, delay), stim = GF.loomStimulus(PVLP110.budgetRv, { theta0: POP.theta0, theta1: POP.theta1 });
+    let budget = -Infinity; for (let k = 0; k < tl.n; k++) budget = Math.max(budget, -K.W_i1 * GF.components(stim, frameTime(tl, k), K).i1);
+    const Lpk = Math.max(...L), D = budget / K.W_LPLC2;
+    if (!(budget > 0) || !(Lpk > D)) throw new Error(`lplc2Population.pvlpGain110: no divisive gain spends the budget (L_pk ${Lpk}, D ${D})`);
+    return { b: D / (Lpk * (Lpk - D)), a: D / Lpk, D, Lpk, budget };
+}
+/**
+ * PART 110's Giant Fiber: gfWithPopulation's coupling with the inhibition in one of four forms -- "base" (Ache's W_i1 V_i1, exactly gfWithPopulation), "div" (W_i1 V_i1 removed and the population's term divided:
+ * L / (1 + b L)), "sub" (removed and L (1 - a) in its place), "none" (removed, nothing in its place). `lc4Of(t)` as gfWithPopulation's. Returns { t, v, peak }.
+ */
+export function gfWithPvlp011(rv, trace, scale, { form = "div", b = 0, a = 0, delay = DELAY59, lc4Of = null, K = GF.CONSTANTS } = {}) {
+    if (!PVLP110.forms.includes(form)) throw new Error(`lplc2Population.gfWithPvlp011: the form is one of ${PVLP110.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    const { tl, L } = popTerm110(rv, trace, scale, delay), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), l4 = lc4Of ? lc4Of(tk) : c.lc4;
+        const lp = form === "div" ? L[k] / (1 + b * L[k]) : form === "sub" ? L[k] * (1 - a) : L[k], i1 = form === "base" ? K.W_i1 * c.i1 : 0;
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * l4 + i1 + K.W_i2 * c.i2);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
+
+// ==== PART 110 (registered first): the two sides' placements about the loom compared -- a reported check, no loom run ====
+export const PLACE110 = Object.freeze({ bands: Object.freeze([15, 30, 45, 60, 75]), edge: 45, ratio: 0.10, ks: 0.20, most: 3 });
+/** (a) Each counted cell's distance to its nearest counted neighbour, in the loom's plane as placed (the whole-degree x and y the runs see). */
+export function nearestSpacing110(cells) {
+    const c = cells.filter((q) => q.counted); if (c.length < 2) throw new Error("lplc2Population.nearestSpacing110: at least two counted cells");
+    return c.map((a, i) => { let m = Infinity; for (let j = 0; j < c.length; j++) if (j !== i) m = Math.min(m, Math.hypot(a.x - c[j].x, a.y - c[j].y)); return m; });
+}
+/** The counted cells by angular distance from the loom's centre (the placement's own d): [0, 15], (15, 30], ... (60, 75]; each band's density per 1000 square degrees of the loom's plane. */
+export function bandsOf110(cells, g = PLACE110) {
+    const d = cells.filter((q) => q.counted).map((q) => q.d);
+    if (d.some((x) => x > g.bands[g.bands.length - 1] + 1e-9)) throw new Error("lplc2Population.bandsOf110: a counted cell beyond the last band");
+    return g.bands.map((hi, i) => { const lo = i ? g.bands[i - 1] : 0, n = d.filter((x) => (i ? x > lo : x >= 0) && x <= hi).length; return { lo, hi, n, per1000: (1000 * n) / (Math.PI * (hi * hi - lo * lo)) }; });
+}
+/** The two-sample Kolmogorov-Smirnov statistic: the largest gap between the two empirical distribution functions. */
+export function ksD110(a, b) {
+    if (!a.length || !b.length) throw new Error("lplc2Population.ksD110: two non-empty samples");
+    const A = a.slice().sort((x, y) => x - y), B = b.slice().sort((x, y) => x - y);
+    let i = 0, j = 0, D = 0;
+    while (i < A.length && j < B.length) { const t = Math.min(A[i], B[j]); while (i < A.length && A[i] <= t) i++; while (j < B.length && B[j] <= t) j++; D = Math.max(D, Math.abs(i / A.length - j / B.length)); }
+    return D;
+}
+/** One position's density or column-spacing comparison: LOWER iff the left's value is at most (1 - ratio) of the right's, HIGHER iff at least (1 + ratio), else ALIKE. */
+export function ratioOf110(l, r, g = PLACE110) {
+    if (!(l > 0) || !(r > 0)) throw new Error("lplc2Population.ratioOf110: two positive values");
+    if (l <= (1 - g.ratio) * r + 1e-12) return "LOWER";
+    if (l >= (1 + g.ratio) * r - 1e-12) return "HIGHER";
+    return "ALIKE";
+}
+/** One position's comparison about the loom: NEARER iff D >= ks and the left's median distance is the smaller, FARTHER iff D >= ks and it is the larger, else ALIKE. */
+export function loomOf110(dL, dR, g = PLACE110) {
+    const D = ksD110(dL, dR), mL = quantile(dL, 0.5), mR = quantile(dR, 0.5);
+    return { D, mL, mR, word: D >= g.ks - 1e-12 && mL !== mR ? (mL < mR ? "NEARER" : "FARTHER") : "ALIKE" };
+}
+/** A reading over the five positions: words[0] iff at least `most` positions read low (LOWER or NEARER), words[1] iff at least `most` read high, else words[2]. */
+export function readMost110(per, words, g = PLACE110) {
+    if (per.length !== WHERE75.fractions.length) throw new Error(`lplc2Population.readMost110: one word per position (${WHERE75.fractions.length})`);
+    const low = per.filter((w) => w === "LOWER" || w === "NEARER").length, high = per.filter((w) => w === "HIGHER" || w === "FARTHER").length;
+    return low >= g.most ? words[0] : high >= g.most ? words[1] : words[2];
+}
+export const WORDS110 = Object.freeze({
+    density: Object.freeze(["THE LEFT IS DENSER", "THE LEFT IS SPARSER", "ALIKE IN DENSITY"]),
+    loom: Object.freeze(["THE LEFT SITS NEARER THE LOOM", "THE LEFT SITS FARTHER FROM THE LOOM", "ALIKE ABOUT THE LOOM"]),
+    columns: Object.freeze(["THE LEFT'S COLUMNS ARE FINER", "THE LEFT'S COLUMNS ARE COARSER", "ALIKE IN COLUMN SPACING"]),
+});
+/** The least-total-cost assignment of every row to a distinct column (rows <= columns): the Hungarian method with potentials. Returns each row's column. */
+export function hungarian110(a) {
+    const n = a.length, m = n ? a[0].length : 0;
+    if (!n || n > m || a.some((r) => r.length !== m || r.some((x) => !Number.isFinite(x)))) throw new Error("lplc2Population.hungarian110: a finite n x m cost with 0 < n <= m");
+    const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+    for (let i = 1; i <= n; i++) {
+        p[0] = i; let j0 = 0; const minv = new Array(m + 1).fill(Infinity), used = new Array(m + 1).fill(false);
+        do {
+            used[j0] = true; const i0 = p[j0]; let delta = Infinity, j1 = 0;
+            for (let j = 1; j <= m; j++) if (!used[j]) { const cur = a[i0 - 1][j - 1] - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < delta) { delta = minv[j]; j1 = j; } }
+            for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+            j0 = j1;
+        } while (p[j0] !== 0);
+        do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const col = new Array(n).fill(-1); for (let j = 1; j <= m; j++) if (p[j]) col[p[j] - 1] = j - 1;
+    return col;
+}
+/** The great-circle angle between two directions, in degrees. */
+export function angleBetween110(a, b) { const u = unitOf(a), w = unitOf(b); return Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2]))) / DEG; }
+/** Part 48's right and left lobula-plate LPLC2 cells inside the map, the left mirrored into the right eye (azimuth negated, as Part 94), paired one to one by least total great-circle
+ *  distance; the larger side's cells left over are listed. */
+export function pairMirrored110(cal) {
+    const R = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop" && c.inside), Lm = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "L" && c.at === "lop" && c.inside).map((c) => ({ ...c, az: -c.az }));
+    const rowsR = R.length <= Lm.length, rows = rowsR ? R : Lm, cols = rowsR ? Lm : R;
+    const col = hungarian110(rows.map((a) => cols.map((b) => angleBetween110(a, b))));
+    const pairs = rows.map((a, i) => { const b = cols[col[i]]; return rowsR ? { right: a.bodyId, left: b.bodyId, deg: angleBetween110(a, b) } : { right: b.bodyId, left: a.bodyId, deg: angleBetween110(a, b) }; });
+    const usedC = new Set(col), leftover = cols.filter((_, j) => !usedC.has(j)).map((c) => ({ side: rowsR ? "L" : "R", bodyId: c.bodyId, az: c.az, el: c.el }));
+    return { nRight: R.length, nLeft: Lm.length, pairs, leftover };
+}
+
+// ==== PART 112 (registered first): the placements exchanged (I), and the median cells crossed (II) ====
+// (Renumbered Parts 114 and 115 in brain/FLY_RETINOTOPY_RF_WIP.md at the merge of 2026-12-06, where the other chat's Parts 112 and 113 came first. The code and its run files keep the number it was registered under.)
+export const EXCH112 = Object.freeze({ half: 0.5, quarter: 0.25, placement: 0.75, shape: 0.25 });
+/** (I)'s plan on Part 48's run, from Part 110's pairing: each right slot's paired left cell; each left slot's paired right cell, and each unpaired left slot the right cell nearest it (mirrored). */
+export function exchangePlan112(cal) {
+    const pr = pairMirrored110(cal);
+    if (pr.leftover.some((c) => c.side !== "L")) throw new Error("lplc2Population.exchangePlan112: the plan is for a left with more cells than the right (Part 110)");
+    const R = cal.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.at === "lop" && c.inside);
+    const leftOfRight = new Map(pr.pairs.map((q) => [q.right, q.left])), rightOfLeft = new Map(pr.pairs.map((q) => [q.left, q.right])), fill = [];
+    for (const c of pr.leftover) {   // c is mirrored already (pairMirrored110)
+        let best = null, bd = Infinity;
+        for (const r of R) { const d = angleBetween110(c, r); if (d < bd) { bd = d; best = r.bodyId; } }
+        rightOfLeft.set(c.bodyId, best); fill.push({ left: c.bodyId, right: best, deg: bd });
+    }
+    return { leftOfRight, rightOfLeft, fill, leftover: pr.leftover.map((c) => c.bodyId) };
+}
+/** (I)'S READING over the five-position medians: mB the right's cells at the left's placement, mA the left's cells at the right's; mR, mL the sides' own (Parts 86 and 91). Part 103's lines. */
+export function readExchange112(mB, mA, mR, mL, g = EXCH112) {
+    const gap = mR - mL; if (!(gap > 0)) throw new Error("lplc2Population.readExchange112: the right's own median above the left's");
+    if (!Number.isFinite(mA) || !Number.isFinite(mB)) throw new Error("lplc2Population.readExchange112: both exchanged medians");
+    const downR = mR - mB, upL = mA - mL;
+    if (downR >= g.half * gap - 1e-12 && upL >= g.half * gap - 1e-12) return "THE PLACEMENT CARRIES THE DIFFERENCE";
+    if (downR < g.quarter * gap && upL < g.quarter * gap) return "IT DOES NOT";
+    return "IN PART";
+}
+/** (II)'s two-by-two, theta(placement, median cell): rr = theta(R, R), ll = theta(L, L) (Part 108), rl = theta(R, L) (C), lr = theta(L, R) (D). The two effects sum to the gap. */
+export function crossedEffects112(rr, ll, rl, lr) {
+    if (![rr, ll, rl, lr].every(Number.isFinite)) throw new Error("lplc2Population.crossedEffects112: four medians");
+    return { gap: rr - ll, placement: (rr - lr + (rl - ll)) / 2, shape: (rr - rl + (lr - ll)) / 2, interaction: rr - rl - lr + ll };
+}
+/** (II)'S READING: the placement's effect against the gap', Part 108's lines. */
+export function readCrossed112(rr, ll, rl, lr, g = EXCH112) {
+    const e = crossedEffects112(rr, ll, rl, lr); if (!(e.gap > 0)) throw new Error("lplc2Population.readCrossed112: theta(R, R) above theta(L, L)");
+    if (e.placement >= g.placement * e.gap - 1e-12) return "IN THE MEDIAN CELLS, THE PLACEMENT CARRIES THE GAP";
+    if (e.placement <= g.shape * e.gap + 1e-12) return "IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP";
+    return "BOTH CARRY IT";
+}
+
+// ==== PART 116 (registered first): the right eye under R0 -- do its layers point as the fly's? A reported check, no loom ====
+export const ORIENT116 = Object.freeze({ r0: Object.freeze({ g: "R0", t: Object.freeze([-18, -22]) }), fly: Object.freeze({ 1: "+x", 2: "-x", 3: "+y", 4: "-y" }), tol: 1e-9 });
+/** Part 70's rule for one layer's offset { east, north }: the larger component picks the axis (a tie goes to x), its sign the side (zero is +). Unlike armsFromLayers, two layers may share an arm. */
+export function armOf116(q) {
+    if (!q || !Number.isFinite(q.east) || !Number.isFinite(q.north)) throw new Error("lplc2Population.armOf116: a layer with a finite east and north");
+    const axis = Math.abs(q.east) >= Math.abs(q.north) ? "x" : "y", comp = axis === "x" ? q.east : q.north;
+    return (comp >= 0 ? "+" : "-") + axis;
+}
+/** Part 116's reading of the four median layers' arms against the fly's (layer 1 to the back, +x on the right eye; 2 the front; 3 up; 4 down). */
+export function readLayers116(perLayer, g = ORIENT116) {
+    const arms = {};
+    for (const L of [1, 2, 3, 4]) { if (!perLayer || !perLayer[L]) throw new Error(`lplc2Population.readLayers116: layer ${L} is missing`); arms[L] = armOf116(perLayer[L]); }
+    if ([1, 2, 3, 4].every((L) => arms[L] === g.fly[L])) return "THE LAYERS POINT AS THE FLY'S";
+    const ax = (L) => arms[L][1];
+    if (ax(1) === "y" && ax(2) === "y" && ax(3) === "x" && ax(4) === "x") return "THE LAYERS ARE TURNED";
+    if ([1, 2, 3, 4].every((L) => ax(L) === g.fly[L][1])) return "THE LAYERS ARE MIRRORED";
+    return "THE LAYERS ARE SCATTERED";
+}
+/** The angle in degrees, 0 to 180, between a layer's offset direction (east, north) and an arm's direction. */
+export function angleOff116(q, arm) {
+    const u = { "+x": [1, 0], "-x": [-1, 0], "+y": [0, 1], "-y": [0, -1] }[arm];
+    if (!u) throw new Error(`lplc2Population.angleOff116: no arm ${JSON.stringify(arm)}`);
+    const n = Math.hypot(q.east, q.north);
+    if (!(n > 0)) throw new Error("lplc2Population.angleOff116: a zero offset has no direction");
+    return Math.acos(Math.max(-1, Math.min(1, (q.east * u[0] + q.north * u[1]) / n))) / DEG;
+}
+/** Per layer, how many cells use it, and how many of those take the fly's arm with their own offset. cells: [{ layers: { L: { used, east, north } } }]. */
+export function shareAsFly116(cells, g = ORIENT116) {
+    const out = {};
+    for (const L of [1, 2, 3, 4]) { const used = cells.filter((c) => c.layers[L] && c.layers[L].used); out[L] = { n: used.length, asFly: used.filter((c) => armOf116(c.layers[L]) === g.fly[L]).length }; }
+    return out;
+}
+/** Do recomputed cells reproduce committed ones (Part 66's), cell for cell and layer for layer, to tol degrees? */
+export function sameGeometry116(a, b, g = ORIENT116) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((c, i) => {
+        const d = b[i];
+        if (c.bodyId !== d.bodyId || c.sites !== d.sites || c.outsideSites !== d.outsideSites) return false;
+        return [1, 2, 3, 4].every((L) => {
+            const p = c.layers[L], q = d.layers[L];
+            if (!p || !q || p.used !== q.used || p.sites !== q.sites) return false;
+            return !p.used || ["offset", "rms", "east", "north"].every((k) => Math.abs(p[k] - q[k]) <= g.tol);
+        });
+    });
+}
+/** The right LPLC2 cells (their lobula plate centroids) under an orientation `side` (Part 48's form: { asGiven, T }), as leftCellsUnder for the left, not mirrored. */
+export function rightCellsUnder116(C, map, side, data) {
+    return data.cells.filter((c) => c.type === "LPLC2" && c.side === "R" && c.lop).map((c) => ({ bodyId: c.bodyId, type: "LPLC2", side: "R", at: "lop", ...C.cellAngles(map, side, [c.lop.x, c.lop.y], false) }));
+}
+/** By Part 48's count, under an orientation: the male-cns DRA columns landing on Zhao's DRA, their mean plane distance to it, and how many of Zhao's columns male-cns's columns cover. */
+export function draOf116(C, map, side, M, MD) {
+    if (!M.length || !MD.length || !map.FD.length) throw new Error("lplc2Population.draOf116: an empty set");
+    const at = (p) => C.mapPoint(side.T, C.conv(side, p)), FDset = new Set(map.FD.map((p) => C.key(p[0], p[1]))), tMD = MD.map(at);
+    const on = tMD.filter((p) => FDset.has(C.key(p[0], p[1]))).length, meanDist = tMD.reduce((s, p) => s + Math.min(...map.FD.map((q) => C.planeDist(p, q))), 0) / tMD.length;
+    const cover = new Set(M.map(at).map((p) => C.key(p[0], p[1])).filter((k) => map.byKey.has(k))).size;
+    return { on, of: MD.length, meanDist, cover, zhao: map.F.length };
+}
+
+// ==== PART 118 (registered first): what in the cells differs -- the two sides' per-cell geometry, a reported check, no loom ====
+export const GEOM118 = Object.freeze({ ratio: 0.10, ks: 0.20, most: 3, lo: 0.10, hi: 0.90 });
+/** One cell as the model builds it (Part 70's rule, cell by cell), by layer: offset, radius, reach (offset plus radius); its mean reach over the four layers; its lopsidedness (layer 1's offset minus 2's, 3's minus 4's); the layers it takes from the median. */
+export function cellMeasures118(geoCell, perLayer) {
+    const { arms, fromMedian } = perCellArms(geoCell, perLayer, "rule"), byLayer = {};
+    for (const a of Object.values(arms)) byLayer[a.layer] = { offset: a.offset, radius: a.radius, reach: a.offset + a.radius };
+    return { bodyId: geoCell.bodyId, byLayer, meanReach: (byLayer[1].reach + byLayer[2].reach + byLayer[3].reach + byLayer[4].reach) / 4, lopAz: byLayer[1].offset - byLayer[2].offset, lopEl: byLayer[3].offset - byLayer[4].offset, fromMedian };
+}
+/** A sample's median, its 10th and 90th percentiles (interpolated, as quantile) and the width between them. */
+export function spread118(xs, g = GEOM118) {
+    if (!Array.isArray(xs) || !xs.length) throw new Error("lplc2Population.spread118: a non-empty sample");
+    const p10 = quantile(xs, g.lo), p90 = quantile(xs, g.hi);
+    return { n: xs.length, median: median(xs), p10, p90, width: p90 - p10 };
+}
+/** The left against the right on one positive measure: each side's spread, the medians' and the widths' words by the 10 % line (Part 110's), and KS D (at least 0.20: the distributions differ). */
+export function compare118(l, r, g = GEOM118) {
+    const left = spread118(l, g), right = spread118(r, g), D = ksD110(l, r);
+    return { left, right, median: ratioOf110(left.median, right.median, g), width: ratioOf110(left.width, right.width, g), D, differ: D >= g.ks - 1e-12 };
+}
+export const WORDS118 = Object.freeze({
+    size: Object.freeze(["THE LEFT CELLS ARE SMALLER", "THE LEFT CELLS ARE LARGER", "ALIKE IN SIZE"]),
+    variation: Object.freeze(["THE LEFT CELLS VARY LESS", "THE LEFT CELLS VARY MORE", "ALIKE IN VARIATION"]),
+    reach: Object.freeze(["IN MOST LAYERS THE LEFT REACHES LESS", "IN MOST LAYERS THE LEFT REACHES FARTHER", "NOT IN MOST LAYERS"]),
+    varies: Object.freeze(["IN MOST LAYERS THE LEFT VARIES LESS", "IN MOST LAYERS THE LEFT VARIES MORE", "NOT IN MOST LAYERS"]),
+});
+/** A ratio word (LOWER, HIGHER, ALIKE) as one of a reading's three words. */
+export function wordOf118(w, words) {
+    const i = ["LOWER", "HIGHER", "ALIKE"].indexOf(w);
+    if (i < 0) throw new Error(`lplc2Population.wordOf118: not a ratio word ${JSON.stringify(w)}`);
+    return words[i];
+}
+/** (c): at least 3 of the 4 layers LOWER -> words[0]; at least 3 HIGHER -> words[1]; else words[2]. */
+export function readMostLayers118(per, words, g = GEOM118) {
+    if (!Array.isArray(per) || per.length !== 4) throw new Error("lplc2Population.readMostLayers118: one word per layer (4)");
+    const low = per.filter((w) => w === "LOWER").length, high = per.filter((w) => w === "HIGHER").length;
+    if (low >= g.most) return words[0];
+    return high >= g.most ? words[1] : words[2];
+}
+/** Part 118's comparison of two sides' cell measures (from cellMeasures118): per layer offset, radius and reach; the mean reach; the lopsidedness (spreads and D only: it can be negative); the borrowed layers; and the four readings. */
+export function compareSides118(L, R, g = GEOM118) {
+    if (!L.length || !R.length) throw new Error("lplc2Population.compareSides118: two non-empty sides");
+    const col = (cells, f) => cells.map(f), layers = {};
+    for (const Ly of [1, 2, 3, 4]) { layers[Ly] = {}; for (const k of ["offset", "radius", "reach"]) layers[Ly][k] = compare118(col(L, (c) => c.byLayer[Ly][k]), col(R, (c) => c.byLayer[Ly][k]), g); }
+    const meanReach = compare118(col(L, (c) => c.meanReach), col(R, (c) => c.meanReach), g), lop = {};
+    for (const k of ["lopAz", "lopEl"]) { const l = col(L, (c) => c[k]), r = col(R, (c) => c[k]); lop[k] = { left: spread118(l, g), right: spread118(r, g), D: ksD110(l, r) }; }
+    const borrowed = { left: L.reduce((a, c) => a + c.fromMedian.length, 0), right: R.reduce((a, c) => a + c.fromMedian.length, 0), leftOf: 4 * L.length, rightOf: 4 * R.length };
+    const readings = { size: wordOf118(meanReach.median, WORDS118.size), variation: wordOf118(meanReach.width, WORDS118.variation),
+        reach: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.median), WORDS118.reach, g), varies: readMostLayers118([1, 2, 3, 4].map((Ly) => layers[Ly].reach.width), WORDS118.varies, g) };
+    return { n: { left: L.length, right: R.length }, layers, meanReach, lop, borrowed, readings };
+}
+// ==== PART 123 (registered first): each side's cells shuffled among its own slots at Ache's position ====
+export const SHUF123 = Object.freeze({ seeds: Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), half: 0.5, quarter: 0.25, stays: 0.75, near: 30 });
+/** Part 123's shuffle of a side's counted cells: the slots (body ids) sorted ascending; the same list shuffled by Fisher-Yates with mulberry32(seed) (for i from n - 1 down to 1, j = floor(u (i + 1)), the two exchanged).
+ *  Returns { slots, cells }: slot slots[i] holds cell cells[i]. */
+export function shuffle123(ids, seed) {
+    if (!Array.isArray(ids) || ids.length < 2 || !ids.every((x) => Number.isInteger(x)) || new Set(ids).size !== ids.length) throw new Error("lplc2Population.shuffle123: at least two distinct whole-number body ids");
+    if (!Number.isInteger(seed)) throw new Error("lplc2Population.shuffle123: a whole-number seed");
+    const slots = ids.slice().sort((a, b) => a - b), cells = slots.slice(), u = mulberry32(seed);
+    for (let i = cells.length - 1; i >= 1; i--) { const j = Math.floor(u() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+    return { slots, cells };
+}
+/** Whether { slots, cells } is an arrangement of exactly `ids`: the slots ARE the ids sorted ascending, and every id is a cell exactly once. */
+export function isArrangement123(slots, cells, ids) {
+    if (!Array.isArray(slots) || !Array.isArray(cells) || !Array.isArray(ids) || slots.length !== ids.length || cells.length !== ids.length) return false;
+    const sorted = ids.slice().sort((a, b) => a - b);
+    if (!slots.every((x, i) => x === sorted[i])) return false;
+    const want = new Set(ids), seen = new Set();
+    for (const c of cells) { if (!want.has(c) || seen.has(c)) return false; seen.add(c); }
+    return seen.size === want.size;
+}
+/** (I): "WHICH CELLS SIT WHERE MATTERS" iff on either side the seeds' range is at least half the gap at Ache's position; "IT HARDLY MATTERS" iff on both it is under a quarter; else "IT MATTERS A LITTLE". */
+export function readArrangement123(rR, rL, G, g = SHUF123) {
+    if (![rR, rL, G].every(Number.isFinite) || rR < 0 || rL < 0) throw new Error("lplc2Population.readArrangement123: two ranges (not negative) and the gap");
+    if (!(G > 0)) throw new Error("lplc2Population.readArrangement123: the right's own theta* above the left's (a positive gap)");
+    if (rR >= g.half * G || rL >= g.half * G) return "WHICH CELLS SIT WHERE MATTERS";
+    if (rR < g.quarter * G && rL < g.quarter * G) return "IT HARDLY MATTERS";
+    return "IT MATTERS A LITTLE";
+}
+/** (II): G' = mR - mL, the seeds' medians. "THE SHUFFLE CLOSES THE GAP" iff G' <= G / 4 (a reversed gap included); "THE GAP STAYS" iff G' >= 3 G / 4 (a wider gap included); else "THE SHUFFLE NARROWS THE GAP". */
+export function readGap123(mR, mL, G, g = SHUF123) {
+    if (![mR, mL, G].every(Number.isFinite)) throw new Error("lplc2Population.readGap123: the two seeds' medians and the gap");
+    if (!(G > 0)) throw new Error("lplc2Population.readGap123: the right's own theta* above the left's (a positive gap)");
+    const Gp = mR - mL;
+    if (Gp <= g.quarter * G) return "THE SHUFFLE CLOSES THE GAP";
+    if (Gp >= g.stays * G) return "THE GAP STAYS";
+    return "THE SHUFFLE NARROWS THE GAP";
+}
+/** A side's seeds: their median, their range (largest less smallest), and how many lie above and below the side's own theta*. */
+export function seedSummary123(th, own) {
+    if (!Array.isArray(th) || !th.length || !th.every(Number.isFinite) || !Number.isFinite(own)) throw new Error("lplc2Population.seedSummary123: the seeds' theta* and the side's own");
+    return { median: quantile(th, 0.5), range: Math.max(...th) - Math.min(...th), above: th.filter((x) => x > own).length, below: th.filter((x) => x < own).length };
+}
+/** Of the pairs of a right seed and a left seed, how many have the right's theta* at or below the left's. */
+export function overlap123(thR, thL) {
+    if (!Array.isArray(thR) || !Array.isArray(thL) || !thR.length || !thL.length) throw new Error("lplc2Population.overlap123: two non-empty lists");
+    let n = 0; for (const r of thR) for (const l of thL) if (r <= l) n++;
+    return { n, of: thR.length * thL.length };
+}
+/** Ranks from 1, ties given their average rank. */
+export function ranks123(xs) {
+    const o = xs.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), r = new Array(xs.length);
+    for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1; i = j + 1; }
+    return r;
+}
+/** Spearman's rho: Pearson's r on the ranks (ties averaged). */
+export function spearman123(xs, ys) {
+    if (!Array.isArray(xs) || !Array.isArray(ys) || xs.length !== ys.length || xs.length < 3 || !xs.every(Number.isFinite) || !ys.every(Number.isFinite)) throw new Error("lplc2Population.spearman123: two lists of at least 3 numbers, the same length");
+    return pearson(ranks123(xs), ranks123(ys));
+}
+/** The near cells' reach: over the slots within `near` degrees of the loom (the placement's own d), the median of the mean reach (Part 118's) of the cell each slot holds. */
+export function nearReach123(slots, cellAt, meanReachOf, g = SHUF123) {
+    const v = [];
+    for (const s of slots) if (s.d <= g.near) { const c = cellAt(s.bodyId), m = meanReachOf(c); if (!Number.isFinite(m)) throw new Error(`lplc2Population.nearReach123: no mean reach for cell ${c} (slot ${s.bodyId})`); v.push(m); }
+    if (!v.length) throw new Error("lplc2Population.nearReach123: no slot within the near line");
+    return { median: quantile(v, 0.5), n: v.length };
+}
+
+// ==== PART 125 (registered first): the deviations exchanged, offsets apart from radii ====
+// Each cell keeps its own side's per-arm medians (Part 103's) and takes its partner's deviation from the partner's side's medians (Part 114's pairing), the partner's arms and medians already
+// mirrored into the cell's frame: (O) the offsets, (R) the radii, (B) both. The readings are Part 103's lines on the five-position gap, and (IV) which part by each variant's mean move.
+export const DEV125 = Object.freeze({ half: 0.5, quarter: 0.25, most: 0.75, least: 0.25, variants: Object.freeze(["O", "R", "B"]) });
+/** A cell's arms under variant v ("O", "R" or "B"): own medians + the partner's deviations, the cell's own layer on each arm; a value under 0 taken as 0 and counted. */
+export function exchangeDeviations125(own, ownMed, partner, partnerMed, v) {
+    if (!DEV125.variants.includes(v)) throw new Error(`lplc2Population.exchangeDeviations125: a variant O, R or B, not ${v}`);
+    const arms = {}; let zeroed = 0;
+    for (const a of ["+x", "-x", "+y", "-y"]) {
+        if (!own || !ownMed || !partner || !partnerMed || !own[a] || !ownMed[a] || !partner[a] || !partnerMed[a]) throw new Error(`lplc2Population.exchangeDeviations125: no ${a} arm`);
+        const o = v === "R" ? own[a].offset : ownMed[a].offset + (partner[a].offset - partnerMed[a].offset), r = v === "O" ? own[a].radius : ownMed[a].radius + (partner[a].radius - partnerMed[a].radius);
+        if (!Number.isFinite(o) || !Number.isFinite(r)) throw new Error(`lplc2Population.exchangeDeviations125: the ${a} arm is not a number`);
+        if (o < 0) zeroed++; if (r < 0) zeroed++;
+        arms[a] = { layer: own[a].layer, offset: Math.max(0, o), radius: Math.max(0, r) };
+    }
+    return { arms, zeroed };
+}
+/** Part 103's lines for one variant: down the right's fall, up the left's rise, G the five-position gap; `what` names the variant's part ("THE DEVIATIONS", "THE OFFSETS' DEVIATIONS", "THE RADII'S DEVIATIONS"). */
+export function readDeviations125(down, up, G, what, g = DEV125) {
+    if (!(G > 0)) throw new Error("lplc2Population.readDeviations125: a positive gap");
+    if (!Number.isFinite(down) || !Number.isFinite(up)) throw new Error("lplc2Population.readDeviations125: both moves");
+    if (down >= g.half * G - 1e-12 && up >= g.half * G - 1e-12) return `${what} CARRY THE DIFFERENCE`;
+    if (down < g.quarter * G && up < g.quarter * G) return "THEY DO NOT";
+    return "IN PART";
+}
+/** (IV) WHICH PART: readB is (I)'s reading; sO, sR, sB each variant's mean move toward the other side ((down + up) / 2). */
+export function readWhichPart125(readB, sO, sR, sB, g = DEV125) {
+    if (![sO, sR, sB].every(Number.isFinite)) throw new Error("lplc2Population.readWhichPart125: three mean moves");
+    if (readB === "THEY DO NOT") return "NO PART: THE DEVIATIONS DO NOT CARRY IT";
+    if (sO >= g.most * sB - 1e-12 && sR <= g.least * sB + 1e-12) return "THE OFFSETS";
+    if (sR >= g.most * sB - 1e-12 && sO <= g.least * sB + 1e-12) return "THE RADII";
+    return "BOTH PARTS";
+}
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * PART 127 (registered first, brain/FLY_RETINOTOPY_RF_WIP.md; round 5, fly-left-reconstruction-check): IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION? A reported check, no loom.
+ * The lines: the handoff's 15 % on the left/right medians (0.85, 1.15), 10 percentage points on each statusLabel's share, Spearman's rho 0.4 and 0.2.
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
+export const REC127 = Object.freeze({ fewer: 0.85, more: 1.15, points: 10, track: 0.4, none: 0.2, lo: 0.10, hi: 0.90, types: Object.freeze(["T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d"]) });
+/** A left/right ratio of medians in three words: "FEWER" iff r <= 0.85, "MORE" iff r >= 1.15, else "ALIKE". */
+function ratioWord127(r, g = REC127) {   // module-private (v4942: no gate named it, and nothing outside this file uses it)
+    if (!(Number.isFinite(r) && r >= 0)) throw new Error("lplc2Population.ratioWord127: a ratio of 0 or more");
+    return r <= g.fewer + 1e-12 ? "FEWER" : r >= g.more - 1e-12 ? "MORE" : "ALIKE";
+}
+/** (I): LPLC2's lobula-plate inputs. */
+export const readInputs127 = (r, g = REC127) => ({ FEWER: "THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS", MORE: "THE LEFT CELLS HAVE MORE LOBULA-PLATE INPUTS", ALIKE: "ALIKE IN LOBULA-PLATE INPUTS" })[ratioWord127(r, g)];
+/** (II): the T4 and T5 control. */
+export const readControl127 = (r, g = REC127) => ({ FEWER: "THE CONTROL HAS FEWER TOO", MORE: "THE CONTROL HAS MORE", ALIKE: "THE CONTROL IS ALIKE" })[ratioWord127(r, g)];
+/** Each label's share of a side's cells, in percentage points ({ label: points }); a missing label is "(none)". */
+function shares127(labels) {   // module-private (v4942: no gate named it, and nothing outside this file uses it)
+    if (!Array.isArray(labels) || !labels.length) throw new Error("lplc2Population.shares127: no cells");
+    const out = {};
+    for (const l of labels) { const k = l === null || l === undefined || l === "" ? "(none)" : String(l); out[k] = (out[k] || 0) + 100 / labels.length; }
+    return out;
+}
+/** (III): "PROOFREAD ALIKE" iff every label's shares differ by less than 10 points; else "PROOFREAD DIFFERENTLY", with the label of the largest difference and its size. */
+export function readStatus127(labelsR, labelsL, g = REC127) {
+    const sR = shares127(labelsR), sL = shares127(labelsL), keys = [...new Set([...Object.keys(sR), ...Object.keys(sL)])].sort();
+    let worst = null, d = -1;
+    for (const k of keys) { const x = Math.abs((sL[k] || 0) - (sR[k] || 0)); if (x > d + 1e-12) { d = x; worst = k; } }
+    return { reading: d < g.points - 1e-12 ? "PROOFREAD ALIKE" : "PROOFREAD DIFFERENTLY", label: worst, points: d, sharesR: sR, sharesL: sL };
+}
+/** (IV): Spearman's rho in words. 0.4 and -0.4 are inclusive; 0.2 is WEAKLY. */
+export function readRho127(rho, g = REC127) {
+    if (!Number.isFinite(rho) || Math.abs(rho) > 1 + 1e-12) throw new Error("lplc2Population.readRho127: a rho in [-1, 1]");
+    return rho >= g.track - 1e-12 ? "THE RADII TRACK THE INPUTS" : rho <= -g.track + 1e-12 ? "THE RADII TRACK THEM INVERSELY" : Math.abs(rho) < g.none - 1e-12 ? "THEY DO NOT" : "WEAKLY";
+}
+/** (V): the answer from (I), (II) and (IV) on the left. */
+export function answer127(readI, readII, readIVleft) {
+    if (readI === "THE LEFT CELLS HAVE MORE LOBULA-PLATE INPUTS") return "THE LEFT HAS MORE INPUTS";
+    if (readI === "ALIKE IN LOBULA-PLATE INPUTS") return "NOT THE INPUT COUNTS";
+    if (readI !== "THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS") throw new Error("lplc2Population.answer127: (I) is not one of its three readings");
+    if (readII === "THE CONTROL HAS FEWER TOO") return readIVleft === "THE RADII TRACK THE INPUTS" ? "A WHOLE-SIDE DEFICIT THAT REACHES THE RADII" : "A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT";
+    if (readII !== "THE CONTROL IS ALIKE" && readII !== "THE CONTROL HAS MORE") throw new Error("lplc2Population.answer127: (II) is not one of its three readings");
+    return "LPLC2'S OWN DEFICIT";
+}
+/** A control cell's side: the lobula plate where it has MORE post synapses; none (null) for a tie, both zero included. */
+export const sideOf127 = (lopR, lopL) => (lopR > lopL ? "R" : lopL > lopR ? "L" : null);
+const spread127 = (xs, g) => ({ median: quantile(xs, 0.5), p10: quantile(xs, g.lo), p90: quantile(xs, g.hi), n: xs.length });
+/**
+ * The whole read, from the fetched file (`rec`), Part 118's per-cell geometry (`geom`, brain/lplc2PopulationCellGeometry.json) and the two committed sub-field files (`sub`: { R, L }).
+ * Refuses unless each side's cells are the same set in all three (the right's 91, the left's 94), and unless every cell has its own side's LOP input.
+ */
+export function read127(rec, geom, sub, g = REC127) {
+    const own = { R: { lop: "lopR", lo: "loR" }, L: { lop: "lopL", lo: "loL" } }, out = { sides: {}, control: {}, rois: {} };
+    for (const S of ["R", "L"]) {
+        const cells = rec.lplc2[S], ids = (xs) => J127(xs.map((c) => c.bodyId).sort((a, b) => a - b));
+        if (!Array.isArray(cells) || !cells.length) throw new Error(`lplc2Population.read127: no ${S} cells in the fetched file`);
+        if (ids(cells) !== ids(geom.cells[S]) || ids(cells) !== ids(sub[S].cells)) throw new Error(`lplc2Population.read127: NOT LIKE FOR LIKE: the ${S} cells differ between the fetched file, the geometry and the sub-field file`);
+        for (const c of cells) if (!Number.isFinite(c[own[S].lop]) || c[own[S].lop] <= 0) throw new Error(`lplc2Population.read127: ${S} cell ${c.bodyId} has no ${own[S].lop}`);
+        for (const c of geom.cells[S]) for (const k of [1, 2, 3, 4]) if (!(c.byLayer && c.byLayer[k] && Number.isFinite(c.byLayer[k].radius))) throw new Error(`lplc2Population.read127: ${S} cell ${c.bodyId} has no layer-${k} radius in the geometry`);
+        const gOf = new Map(geom.cells[S].map((c) => [c.bodyId, c])), placedOf = new Map(sub[S].cells.map((c) => [c.bodyId, c.counts.reduce((s, q) => s + q[3], 0)]));
+        const lop = cells.map((c) => c[own[S].lop]), radius = cells.map((c) => [1, 2, 3, 4].reduce((s, k) => s + gOf.get(c.bodyId).byLayer[k].radius, 0) / 4);
+        const layerMed = [1, 2, 3, 4].map((k) => quantile(geom.cells[S].map((c) => c.byLayer[k].radius), 0.5));
+        const absDev = cells.map((c) => [1, 2, 3, 4].reduce((s, k, i) => s + Math.abs(gOf.get(c.bodyId).byLayer[k].radius - layerMed[i]), 0) / 4), reach = cells.map((c) => gOf.get(c.bodyId).meanReach);
+        const num = (k) => cells.map((c) => c[k]).filter(Number.isFinite);
+        out.sides[S] = {
+            n: cells.length, lop: spread127(lop, g), post: spread127(num("post"), g), pre: spread127(num("pre"), g), upstream: spread127(num("upstream"), g), size: spread127(num("size"), g), lo: spread127(num(own[S].lo), g),
+            placedShare: quantile(cells.map((c) => placedOf.get(c.bodyId) / c[own[S].lop]), 0.5),
+            rhoRadius: spearman123(lop, radius), rhoReach: spearman123(lop, reach), rhoAbsDev: spearman123(lop, absDev),
+            labels: cells.map((c) => c.statusLabel), statuses: cells.map((c) => c.status),
+        };
+    }
+    const types = rec.control.types, per = { R: types.map(() => []), L: types.map(() => []) }, all = { R: [], L: [] };
+    if (J127(types) !== J127(g.types)) throw new Error("lplc2Population.read127: the control's types are not Part 127's");
+    const outOf = types.map(() => 0);
+    for (const [, t, r, l] of rec.control.cells) {
+        if (!(Number.isInteger(t) && t >= 0 && t < types.length)) throw new Error(`lplc2Population.read127: a control cell's type index ${t} is not one of the eight`);
+        const s = sideOf127(r, l); if (!s) { outOf[t]++; continue; } const v = s === "R" ? r : l; per[s][t].push(v); all[s].push(v);
+    }
+    if (!all.R.length || !all.L.length) throw new Error("lplc2Population.read127: the control has no cell on a side");
+    out.control = { leftOut: outOf.reduce((a, b) => a + b, 0), R: spread127(all.R, g), L: spread127(all.L, g), types: types.map((t, i) => ({ type: t, R: per.R[i].length ? quantile(per.R[i], 0.5) : null, L: per.L[i].length ? quantile(per.L[i], 0.5) : null, nR: per.R[i].length, nL: per.L[i].length, leftOut: outOf[i] })) };
+    for (const k of ["LOP", "LO"]) for (const w of ["post", "pre"]) out.rois[`${k} ${w}`] = rec.rois[`${k}(L)`][w] / rec.rois[`${k}(R)`][w];
+    const rI = out.sides.L.lop.median / out.sides.R.lop.median, rC = out.control.L.median / out.control.R.median, st = readStatus127(out.sides.R.labels, out.sides.L.labels, g);
+    const I = readInputs127(rI, g), II = readControl127(rC, g), IVR = readRho127(out.sides.R.rhoRadius, g), IVL = readRho127(out.sides.L.rhoRadius, g);
+    out.readings = { rI, rC, I, II, III: st.reading, status: st, IVR, IVL, V: answer127(I, II, IVL) };
+    return out;
+}
+const J127 = (x) => JSON.stringify(x);
+/* ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * PART 129 (registered first, brain/FLY_RETINOTOPY_RF_WIP.md; fly-left-control-status-check): IS "PRELIM" LPLC2'S ALONE? The T4 and T5 cells' proofreading status. A reported check, no loom.
+ * The lines: the left's preliminary share against 0.5 and 0.1; Part 127's 10 points; groups of 20; the 15 % lines on r_P.
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
+export const STAT129 = Object.freeze({ mostly: 0.5, not: 0.1, group: 20, fewer: 0.85, more: 1.15, prelim: "Prelim Roughly traced" });
+/** (I): the left's preliminary share s in words. 0.5 and 0.1 are inclusive. */
+export function readPrelim129(s, g = STAT129) {
+    if (!(Number.isFinite(s) && s >= 0 && s <= 1)) throw new Error("lplc2Population.readPrelim129: a share in [0, 1]");
+    return s >= g.mostly - 1e-12 ? "THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO" : s <= g.not + 1e-12 ? "THE LEFT'S T4 AND T5 ARE NOT PRELIM" : "SOME OF THE LEFT'S T4 AND T5 ARE PRELIM";
+}
+/** (III): r_P in words; null (no type on either side qualifies) is "NOT MEASURABLE". */
+export function readPrelimCost129(r, g = STAT129) {
+    if (r === null) return "NOT MEASURABLE";
+    return ({ FEWER: "PRELIM CELLS HAVE FEWER INPUTS", MORE: "PRELIM CELLS HAVE MORE INPUTS", ALIKE: "PRELIM CELLS ARE ALIKE IN INPUTS" })[ratioWord127(r, { fewer: g.fewer, more: g.more })];
+}
+/** (IV): the answer from (I) and (III). */
+export function answer129(readI, readIII) {
+    if (readI === "THE LEFT'S T4 AND T5 ARE NOT PRELIM") return "THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT";
+    if (readI === "THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO") return "THE STAGE IS SHARED, THE DEFICIT IS NOT";
+    if (readI !== "SOME OF THE LEFT'S T4 AND T5 ARE PRELIM") throw new Error("lplc2Population.answer129: (I) is not one of its three readings");
+    if (!["PRELIM CELLS HAVE FEWER INPUTS", "PRELIM CELLS HAVE MORE INPUTS", "PRELIM CELLS ARE ALIKE IN INPUTS", "NOT MEASURABLE"].includes(readIII)) throw new Error("lplc2Population.answer129: (III) is not one of its four readings");
+    return readIII === "PRELIM CELLS HAVE FEWER INPUTS" ? "PARTLY SHARED, AND THE STAGE COSTS INPUTS" : "PARTLY SHARED, NO COST SEEN";
+}
+/**
+ * The whole read, from Part 127's fetched file (`rec`, its control) and the status file (`stat`: { statuses, labels, cells: [[bodyId, statusIndex, labelIndex]] }).
+ * Refuses NOT LIKE FOR LIKE unless the status file holds exactly the control's cells. A cell's side and input are Part 127's (sideOf127; a tie left out).
+ */
+export function read129(rec, stat, g = STAT129) {
+    const types = rec.control.types, ctl = rec.control.cells, J = (xs) => JSON.stringify(xs.slice().sort((a, b) => a - b));
+    if (J(ctl.map((c) => c[0])) !== J(stat.cells.map((c) => c[0]))) throw new Error("lplc2Population.read129: NOT LIKE FOR LIKE: the status file's cells are not the control's");
+    const of = new Map(stat.cells.map(([b, s, l]) => { if (!(s in stat.statuses) || !(l in stat.labels)) throw new Error(`lplc2Population.read129: cell ${b}'s status or label index is outside the file's lists`); return [b, { status: stat.statuses[s], label: stat.labels[l] }]; }));
+    const side = { R: [], L: [] }; let leftOut = 0;
+    for (const [b, t, r, l] of ctl) {
+        if (!(Number.isInteger(t) && t >= 0 && t < types.length)) throw new Error(`lplc2Population.read129: a control cell's type index ${t} is not one of the types`);
+        const s = sideOf127(r, l); if (!s) { leftOut++; continue; }
+        side[s].push({ bodyId: b, t, input: s === "R" ? r : l, ...of.get(b) });
+    }
+    if (!side.R.length || !side.L.length) throw new Error("lplc2Population.read129: the control has no cell on a side");
+    const isP = (c) => c.label === g.prelim, share = (xs) => xs.filter(isP).length / xs.length, tally = (xs, k) => xs.reduce((m, c) => { const v = c[k] === null || c[k] === undefined || c[k] === "" ? "(none)" : String(c[k]); m[v] = (m[v] || 0) + 1; return m; }, {});
+    const out = { leftOut, sides: {}, types: [], pairs: [] };
+    for (const S of ["R", "L"]) out.sides[S] = { n: side[S].length, prelimShare: share(side[S]), labels: tally(side[S], "label"), statuses: tally(side[S], "status") };
+    for (let t = 0; t < types.length; t++) {
+        const row = { type: types[t] };
+        for (const S of ["R", "L"]) {
+            const xs = side[S].filter((c) => c.t === t), P = xs.filter(isP).map((c) => c.input), Q = xs.filter((c) => !isP(c)).map((c) => c.input);
+            row[S] = { n: xs.length, prelimShare: xs.length ? P.length / xs.length : null, labels: tally(xs, "label") };
+            if (P.length >= g.group && Q.length >= g.group) { const mP = quantile(P, 0.5), mQ = quantile(Q, 0.5); out.pairs.push({ type: types[t], side: S, nP: P.length, nQ: Q.length, medianP: mP, medianQ: mQ, ratio: mP / mQ }); }
+        }
+        out.types.push(row);
+    }
+    const rP = out.pairs.length ? quantile(out.pairs.map((p) => p.ratio), 0.5) : null, st = readStatus127(side.R.map((c) => c.label), side.L.map((c) => c.label), REC127);
+    const I = readPrelim129(out.sides.L.prelimShare, g), III = readPrelimCost129(rP, g);
+    out.readings = { sL: out.sides.L.prelimShare, sR: out.sides.R.prelimShare, I, II: st.reading, status: st, rP, III, IV: answer129(I, III) };
+    return out;
+}

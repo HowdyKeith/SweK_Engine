@@ -171,10 +171,13 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // PROVENANCE.txt and a world/vendoredLicences.mjs entry. The count moved because the vendor tree grew; nothing outside vendor/ gained one.
     // v4935 -- thirty-one: vendor/smaa/LICENSE (the SMAA anti-aliasing shaders, MIT) arrived with main's PlayCanvas rendering line at v4933, under vendor/ where a vendored copy's notice belongs. The count
     // moved because the vendor tree grew; nothing outside vendor/ gained an unregistered one (render/splatSortGPU.mjs, which carries PlayCanvas's notice in its header, is registered with noticeInFile).
-    ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895 and vendor/smaa at v4933), quoters and in-file copies aside",
-        preexisting.length === 31, preexisting.join(" ").slice(0, 120) + "...");
-    ok("*** and 30 of those 31 are under vendor/ -- the 31st is a packaged dependency, not engine code ***",
-        underVendor.length === 30 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
+    // v4939 -- thirty-three: vendor/atlantis/LICENSE and vendor/abyssal-garden/LICENSE (noniv/atlantis and noniv/abyssal-garden, MIT, Copyright (c) 2026 Maksymilian Dendura) arrived with the two
+    // garden lifts merged at v4939, under vendor/ where a vendored copy's notice belongs, each with its PROVENANCE.txt and a world/vendoredLicences.mjs entry. The count moved because the vendor tree grew;
+    // nothing outside vendor/ gained one (the two patch gates quoted the clause until v4939 and no longer do -- their LICENSE bytes are pinned by sha256).
+    ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, and vendor/atlantis and vendor/abyssal-garden at v4939), quoters and in-file copies aside",
+        preexisting.length === 33, preexisting.join(" ").slice(0, 120) + "...");
+    ok("*** and 32 of those 33 are under vendor/ -- the 33rd is a packaged dependency, not engine code ***",
+        underVendor.length === 32 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
         "tools/strict-libm-pkg/LICENSE",
         underVendor.length + " under vendor/, plus " + preexisting.filter((f) => !f.startsWith("vendor/")).join(" "));
     ok("  so NO engine-source copy outside vendor/ carried one",

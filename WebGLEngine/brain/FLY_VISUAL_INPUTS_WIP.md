@@ -145,3 +145,68 @@ Read from `vendor/male-cns/giant-fiber-inhibition.json` (built by `tools/maleCns
 **Expectations, hit and missed (registered above).** Held: Q2 no visually driven inhibitor (I gave existence 50, so the other half); the visual share of the inhibition not above 25 % (70: 6.1 %); the sensory share not above 10 % (55: 3.7 %); the recurrent share not above 1 % (80: 0.25 %); the LC4 two-step index under 10 % (75: 3.6 %). Missed: **Q1, an LC4-driven inhibitor exists -- I gave it 35 and it does (SAD023).**
 
 **What this does NOT say.** Predicted transmitters, not measured ones; GABA and glutamate read as inhibitory by inference; synapse counts, not strengths; "LC4-driven" means LC4 is a large share of the cell's input synapses, not that LC4 activity is what makes it fire. The inhibition of LPLC2 and LC4 themselves (where `V_i1` might live) was not read. Nothing in `brain/flyGfLoomModel.mjs` changes.
+
+## FOLLOW-UP 3, REGISTERED (2026-12-05, before any value of LPLC2's or LC4's inputs is read): WHERE COULD A SIZE-TUNED INHIBITION (`V_i1`) LIVE? THE INHIBITION ONTO LPLC2 AND LC4 THEMSELVES
+
+Keith, 2026-12-05: the suggested rounds, "a follow-on fly round on where the size-tuned inhibition could live" (docs/HANDOFF-2026-11-30.md item 4; docs/HANDOFF-2026-12-01.md item 6).
+
+### Why
+FOLLOW-UP 2 found no visually driven inhibitor among the Giant Fiber's direct inputs, so Ache's tonic, size-dependent `V_i1` (an inhibition that grows as the looming object passes about 66 degrees) has no candidate there. If it is real it acts before the Giant Fiber: on LPLC2 and LC4 themselves. A size-dependent inhibition needs a cell that pools many columns -- one that is silent for a small object and recruited by a large one -- so the question is whether LPLC2 or LC4 receive inhibition from a WIDE-FIELD cell.
+
+**What has been seen before this registration:** FOLLOW-UP 1 and 2's tables; Parts 65-67 and 93 of `brain/FLY_RETINOTOPY_RF_WIP.md`, which read the LPi cells presynaptic to the LPLC2 cells (their synapses and lobula-plate sites, used for LPLC2's own inhibitory field); and, for this round, only the property names of one LPLC2 node (no value). NOT seen: any other input of LPLC2, any input of LC4, any input type's breadth.
+
+### The data
+`male-cns:v1.0` through neuPrint's Cypher endpoint (the session's proxy holds the credential; no token in code, chat or files), read once by `tools/maleCnsLcInhibition.py` into `vendor/male-cns/lc-inhibition.json`, committed before it is read, then read once here. Not gated (as FOLLOW-UP 1 and 2).
+
+### The populations
+**The targets:** every `:Neuron` of type `LPLC2`, and every one of type `LC4`, both sides; a cell's side is its `somaSide` (else the `_R`/`_L` ending of its `instance`). **An input:** every `ConnectsTo` row onto a target (all weights; shares are of all input synapses). **A presynaptic cell's transmitter:** its `consensusNt` (as FOLLOW-UP 1), "unknown" where it has none. **Inhibitory:** `gaba` or `glutamate` (glutamate is read as inhibitory in the optic lobe by inference -- GluCl -- and every such type is named with its transmitter).
+
+### The questions and their readings
+**Q1 (reported, no verdict).** For each target type: the share of its input synapses by the presynaptic cells' transmitter; the ten largest inhibitory input types, each with its share and transmitter.
+
+**Q2, A WIDE-FIELD INHIBITOR (the candidate for `V_i1`).** For each inhibitory input type with at least 2 % of a target type's input synapses: each of its cells' BREADTH, the share of the target cells on that cell's side that it contacts with at least 3 synapses; the type's median breadth. Reading, per target type: `A WIDE-FIELD INHIBITOR OF <LPLC2|LC4> IS IN THE DATA: <types (transmitter, share, median breadth)>` naming every type whose median breadth is at least 25 %, else `NO WIDE-FIELD INHIBITOR OF <LPLC2|LC4> AT THE LINE`, with the broadest type below the line reported.
+
+**Q3 (reported).** For each type named in Q2, or, if none, the three largest inhibitory types: what drives it (its input shares by presynaptic superclass, its ten largest input types, and the share from LPLC2 and LC4 themselves -- a loop); and where its synapses onto the target land (the share in the lobula, the lobula plate and elsewhere, from the targets' `roiInfo`-free synapse rows: each ConnectsTo row's `roiInfo` summed by top-level ROI).
+
+### What will be built
+`tools/maleCnsLcInhibition.py` (read-only Cypher, one JSON, prints only what it wrote and the counts) and `vendor/male-cns/lc-inhibition.json`.
+
+### Expectations, recorded BEFORE anything is read
+Q2: a wide-field inhibitor of LPLC2 is in the data 55 (the LPi cells are known to inhibit it; whether any is wide is the question); of LC4, 40. Q1: the inhibitory share of LPLC2's input above 20 %, 50; of LC4's, 50. Q3: if a wide-field inhibitor exists, its largest input is a T4/T5 or other columnar motion type, 45.
+
+### What this does NOT say
+Predicted transmitters, not measured ones; a wide-field cell is a place a size-tuned inhibition COULD live, not a measurement of it; synapse counts are not strengths. Nothing in `brain/flyGfLoomModel.mjs` or the population model changes.
+
+## FOLLOW-UP 3, RESULT (2026-12-05): A WIDE-FIELD INHIBITOR OF EACH -- PVLP011 ON LPLC2'S TERMINALS, DRIVEN IN PART BY LPLC2 ITSELF; Li28 ON LC4'S DENDRITES IN THE LOBULA
+Read from `vendor/male-cns/lc-inhibition.json` (built by `tools/maleCnsLcInhibition.py`, committed unread at `7d6f2c85a`, sha256 c7fc755a...), read once with `--read`. The file was compacted by the tool's own transform before that commit; nothing in it was looked at first.
+
+**The populations:** 185 LPLC2 cells (91 right, 94 left), 354,150 input synapses; 126 LC4 cells (55 right, 71 left), 305,816.
+
+**Q1, the transmitters (reported).**
+- **LPLC2:** acetylcholine 76.2 %, glutamate 14.9 %, GABA 8.3 % -- **23.2 % inhibitory by inference.** The largest inhibitory types: PVLP011 (GABA) 2.73 %, TmY5a (glu) 2.62 %, Tm37 (glu) 2.53 %, LPi43 (glu) 1.69 %, Tm5c (glu) 1.28 %, Li17 (GABA) 0.92 %, untyped GABA 0.91 %, Tlp11 0.70 %, LPi2d 0.60 %, Y11 0.54 %.
+- **LC4:** acetylcholine 70.4 %, GABA 21.5 %, glutamate 7.9 % -- **29.4 % inhibitory.** The largest: Li28 (GABA) 2.42 %, MeLo8 (GABA) 2.03 %, LT35 (GABA) 1.47 %, Tm37 (glu) 1.39 %, PVLP046 (GABA) 1.23 %, Li17, Li25, TmY19a, Li29, Li39 (GABA, about 1 % each).
+- LC4's inhibition is mostly GABAergic and spread over many lobula types; LPLC2's is mostly glutamatergic and columnar (Tm, TmY), with the LPi cells Parts 65-67 used well down the list (LPi43 1.7 %, LPi2d 0.6 %).
+
+**Q2, THE READINGS:**
+- **`A WIDE-FIELD INHIBITOR OF LPLC2 IS IN THE DATA: PVLP011`** -- GABA, 2.7 % of LPLC2's input, **2 cells, each contacting every LPLC2 cell on its side** (median and widest breadth 100 %, at 3 or more synapses), and **none of it in the lobula or the lobula plate: all of it elsewhere, in the central brain**, where LPLC2's axons end (the PVLP, beside the Giant Fiber's dendrites). It acts on LPLC2's OUTPUT terminals, not its dendrites.
+  - Below the line (2 % or more of the input, narrow): Tm37 (552 cells, median breadth 2 %, in the lobula) and TmY5a (1,326 cells, 1 %, lobula and lobula plate). Columnar, one or two LPLC2 cells each: local, not size-pooling.
+- **`A WIDE-FIELD INHIBITOR OF LC4 IS IN THE DATA: Li28`** -- GABA, 2.4 % of LC4's input, **13 cells, median breadth 51 % of the side's LC4 cells** (widest 65 %), **all of it in the lobula**, on LC4's dendrites.
+  - Below the line: MeLo8 (GABA, 2.0 %, 47 cells, median breadth 17 %, widest 31 %, in the lobula).
+
+**Q3, what drives them.**
+- **PVLP011** (82,610 input synapses): 90 % from visual projection neurons -- **LC17 45.3 %, LPLC2 14.1 %, LLPC1 11.6 %, LPC1 8.0 %, LPLC1 6.0 %**, LC12 1.2 %, LC4 1.2 %. A looming and object-motion pool: the cells that feed it include LPLC2 itself, so **LPLC2 -> PVLP011 -> LPLC2's terminals is a loop**, an inhibition that grows with how many LPLC2 cells are active, that is, with the object's size.
+- **Li28** (57,319): 95 % optic-lobe intrinsic -- **Tm3 42.6 % and Tm2 40.5 %**, then TmY14 3.5 %, MeLo13 3.3 %. Columnar luminance and edge cells, pooled over half the eye's LC4 cells: an inhibition that grows with how much of the lobula is stimulated. Nothing from LPLC2 or LC4.
+
+**What it means for the model.** FOLLOW-UP 2 found no candidate for Ache's tonic, size-dependent `V_i1` among the Giant Fiber's direct inputs. **There are candidates one step earlier, and they have the shape the term needs:** a size-tuned inhibition needs a cell that pools many columns, and each looming cell type has one.
+- **For LPLC2, PVLP011:** two GABAergic cells, each covering its side's whole LPLC2 population at the axon terminals, driven by LC17 and by LPLC2 itself. The more LPLC2 cells a looming object drives, the more PVLP011 is driven, and it inhibits LPLC2's output just before the Giant Fiber. Presynaptic, population-wide, and recurrent -- a natural place for an inhibition that turns on with size.
+- **For LC4, Li28:** GABAergic lobula cells, each covering about half of the side's LC4 cells on their dendrites, driven by Tm2 and Tm3. A feedforward, area-pooling inhibition.
+- **Neither is shown to be `V_i1`.** Ache's term is one sigmoid in the object's angle with its own delay; these are cells whose wiring would let such a term arise. A model round could add PVLP011 as an LPLC2-population-driven inhibition of LPLC2's output (its size dependence would then come from the population model's own recruitment, not from a fitted sigmoid) and compare it with `V_i1` -- registered first.
+
+**Expectations, hit and missed (registered above).**
+- A wide-field inhibitor of LPLC2 (55): **yes**. Of LC4 (40): **yes, missed** at 40.
+- The inhibitory share above 20 %: LPLC2 (50) **yes, 23.2 %**; LC4 (50) **yes, 29.4 %**.
+- A wide-field inhibitor's largest input a T4/T5 or other columnar motion type (45): **no.** PVLP011's is LC17, a visual projection neuron; Li28's is Tm3, columnar but not a motion cell.
+
+**What this does NOT say.** Predicted transmitters; GABA and glutamate read as inhibitory by inference; synapse counts, not strengths. "Wide-field" here is breadth over the target population at 3 or more synapses, not a measured receptive field. PVLP011 is only 2 cells and 2.7 % of LPLC2's input synapses -- small in count, though it reaches every LPLC2 cell. The untyped GABAergic inputs (0.9 % of LPLC2's) were not weighed. Nothing in `brain/flyGfLoomModel.mjs` or the population model changes.
+
+## FOLLOW-UP 3's MODEL ROUND (2026-12-05): registered as Part 110 of `brain/FLY_RETINOTOPY_RF_WIP.md` (renumbered Part 120 at the publish merge of 2026-12-06; its result Part 111 is now Part 121) (PVLP011 as a divisive, population-driven inhibition of LPLC2's output, in place of Ache's `V_i1`), where the coupled Giant Fiber lives.

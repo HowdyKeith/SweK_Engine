@@ -8,7 +8,8 @@ import * as P from "./peerJobs.mjs";
 
 const J = (x) => JSON.stringify(x, null, 1) + "\n";
 const git = (io, q, args) => io.git(args, { cwd: q.dir });
-const must = (io, q, args) => { const r = git(io, q, args); if (r.status !== 0) throw new Error(`peerJobsQueue: git ${args.join(" ")} failed: ${String(r.stderr || r.stdout).trim().slice(0, 200)}`); return r; };
+// 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener): git's own words through P.gitWords, its warnings left out -- a CRLF warning had filled the 200 characters, and the fatal line was cut off
+const must = (io, q, args) => { const r = git(io, q, args); if (r.status !== 0) throw new Error(`peerJobsQueue: git ${args.join(" ")} failed: ${P.gitWords(r.stderr || r.stdout, 300)}`); return r; };
 /** A queue handle: { dir, remote, branch }. */
 export const queueOf = ({ dir, remote = "origin", branch = P.QUEUE_BRANCH }) => ({ dir, remote, branch });
 /** Makes `dir` a checkout of the queue branch of `url`: clones it if it exists, else creates an empty branch there and pushes it. Idempotent. */
@@ -19,7 +20,7 @@ export function init(io, q, url) {
     const has = git(io, q, ["fetch", "-q", q.remote, q.branch]).status === 0;
     if (has) { must(io, q, ["checkout", "-q", "-B", q.branch, `${q.remote}/${q.branch}`]); return { created: false }; }
     must(io, q, ["checkout", "-q", "--orphan", q.branch]);
-    io.fs.writeFileSync(path.join(q.dir, "README.md"), "The SweK peer job queue (tools/ship/peerJobs.mjs): jobs/, claims/, cancel/, results/. Written by peers; do not edit by hand.\n");
+    io.fs.writeFileSync(path.join(q.dir, "README.md"), "The SweK peer job queue (tools/ship/peerJobs.mjs): jobs/, requests/, claims/, cancel/, results/. Written by peers; do not edit by hand.\n");
     must(io, q, ["add", "-A"]); must(io, q, ["-c", "user.name=swek-peer", "-c", "user.email=peer@swek.invalid", "commit", "-q", "-m", "queue: create"]);
     must(io, q, ["push", "-q", "-u", q.remote, q.branch]);
     return { created: true };
@@ -30,10 +31,11 @@ export function sync(io, q) {
 }
 const readJson = (io, f) => { try { return { ok: true, value: JSON.parse(io.fs.readFileSync(f, "utf8")) }; } catch (e) { return { ok: false, error: String(e.message).slice(0, 80) }; } };
 const listJson = (io, dir) => (io.fs.existsSync(dir) ? io.fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : []);
-/** Reads the whole folder: { jobs: [{ file, spec, errors }], claims: { id: claim }, cancels: { id: record }, done: { id: record } }. A file that is not JSON is listed with its error and never run. */
+/** Reads the whole folder: { jobs: [{ file, spec, errors }], requests: [{ file, spec, errors }], claims: { id: claim }, cancels: { id: record }, done: { id: record } }. A file that is not JSON is listed with its error and never run. */
 export function read(io, q) {
-    const out = { jobs: [], claims: {}, cancels: {}, done: {}, attempts: {}, peers: {} };
+    const out = { jobs: [], requests: [], claims: {}, cancels: {}, done: {}, attempts: {}, peers: {} };
     for (const f of listJson(io, path.join(q.dir, "jobs"))) { const r = readJson(io, path.join(q.dir, "jobs", f)); out.jobs.push(r.ok ? { file: f, spec: r.value, errors: P.validateJob(r.value) } : { file: f, spec: null, errors: ["not JSON: " + r.error] }); }
+    for (const f of listJson(io, path.join(q.dir, "requests"))) { const r = readJson(io, path.join(q.dir, "requests", f)); out.requests.push(r.ok ? { file: f, spec: r.value, errors: P.validateRequest(r.value) } : { file: f, spec: null, errors: ["not JSON: " + r.error] }); }
     for (const f of listJson(io, path.join(q.dir, "claims"))) { const r = readJson(io, path.join(q.dir, "claims", f)); if (r.ok) out.claims[f.slice(0, -5)] = r.value; }
     for (const f of listJson(io, path.join(q.dir, "cancel"))) { const r = readJson(io, path.join(q.dir, "cancel", f)); if (r.ok) out.cancels[f.slice(0, -5)] = r.value; }
     for (const f of listJson(io, path.join(q.dir, "attempts"))) { const r = readJson(io, path.join(q.dir, "attempts", f)); if (r.ok) out.attempts[f.slice(0, -5)] = r.value; }
@@ -61,6 +63,7 @@ export function submit(io, q, spec, key) {
     sync(io, q);
     const f = path.join(q.dir, "jobs", spec.id + ".json");
     if (io.fs.existsSync(f) || io.fs.existsSync(path.join(q.dir, "results", spec.id))) return { ok: false, why: "a job or result with this id exists" };
+    if (io.fs.existsSync(path.join(q.dir, "requests", spec.id + ".json"))) return { ok: false, why: "a request with this id exists (approve it, or take another id)" };
     const signed = { ...body, sig: P.sign(body, key) };
     io.fs.mkdirSync(path.dirname(f), { recursive: true }); io.fs.writeFileSync(f, J(signed));
     const p = publish(io, q, `job ${spec.id}`);
@@ -87,6 +90,55 @@ export function replace(io, q, spec, key, now) {
     const at = path.join(q.dir, "attempts", spec.id + ".json"); if (io.fs.existsSync(at)) io.fs.rmSync(at);
     const p = publish(io, q, `job ${spec.id} re-signed`);
     return p.ok ? { ok: true, why: "" } : { ok: false, why: p.why };
+}
+const taken = (io, q, id) => io.fs.existsSync(path.join(q.dir, "jobs", id + ".json")) || io.fs.existsSync(path.join(q.dir, "requests", id + ".json")) || io.fs.existsSync(path.join(q.dir, "results", id));
+/**
+ * 2026-12-07 -- ADDS AN UNSIGNED GATE OR VERIFY REQUEST, requests/<id>.json. It needs no key (a cloud session writes it) and runs nowhere until a holder of the key approves it, except on a peer that opted in to running gate
+ * requests. Refused when it is not a valid gate or verify request, or when its id is taken by a job, a request or a result. { ok, why, spec }.
+ */
+export function request(io, q, spec) {
+    const bad = P.validateRequest(spec);
+    if (bad.length) return { ok: false, why: bad[0] };
+    sync(io, q);
+    if (taken(io, q, spec.id)) return { ok: false, why: "a job, request or result with this id exists" };
+    const f = path.join(q.dir, "requests", spec.id + ".json");
+    io.fs.mkdirSync(path.dirname(f), { recursive: true }); io.fs.writeFileSync(f, J(spec));
+    const p = publish(io, q, `request ${spec.id}: ${spec.kind === "gate" ? "gate " + spec.gate : "verify" + (spec.shipVersion ? " " + spec.shipVersion : "") + (spec.afterVerdict ? " then afterVerdict" : "") + (spec.freshClone ? " in a fresh clone" : "")}`);
+    return p.ok ? { ok: true, why: "", spec } : { ok: false, why: p.why };
+}
+/**
+ * APPROVES A REQUEST: signs it under `key` into jobs/<id>.json and removes the request, in one push. `shown` is the request as the approver read it, and approval is refused when the file now differs (it changed after
+ * it was shown), so what is signed is exactly what was read. Refused without a key, for an invalid request, and for an id that is cancelled or has a job or a result. { ok, why }.
+ */
+export function approve(io, q, id, key, shown) {
+    if (!P.isId(id)) return { ok: false, why: "not a job id" };
+    if (!key) return { ok: false, why: "no signing key" };
+    sync(io, q);
+    const f = path.join(q.dir, "requests", id + ".json"), r = readJson(io, f);
+    if (!r.ok) return { ok: false, why: "no request with this id" };
+    if (P.canonical(r.value) !== P.canonical(shown)) return { ok: false, why: "the request changed after it was shown: not approved" };
+    const bad = P.validateRequest(r.value);
+    if (bad.length) return { ok: false, why: bad[0] };
+    const jf = path.join(q.dir, "jobs", id + ".json");
+    if (io.fs.existsSync(jf) || io.fs.existsSync(path.join(q.dir, "results", id))) return { ok: false, why: "a job or result with this id exists" };
+    if (io.fs.existsSync(path.join(q.dir, "cancel", id + ".json"))) return { ok: false, why: "cancelled" };
+    io.fs.mkdirSync(path.dirname(jf), { recursive: true }); io.fs.writeFileSync(jf, J({ ...r.value, sig: P.sign(r.value, key) }));
+    io.fs.rmSync(f);
+    const p = publish(io, q, `approve ${id}`);
+    return p.ok ? { ok: true, why: "" } : { ok: false, why: p.why };
+}
+/** REJECTS A REQUEST: its result is written (results/<id>/done.json, status "rejected", where the session that asked reads a verdict) and the request removed. { ok, why }. */
+export function reject(io, q, id, by, note, now) {
+    if (!P.isId(id)) return { ok: false, why: "not a job id" };
+    sync(io, q);
+    const f = path.join(q.dir, "requests", id + ".json");
+    if (!io.fs.existsSync(f)) return { ok: false, why: "no request with this id" };
+    const dir = path.join(q.dir, "results", id);
+    if (io.fs.existsSync(dir)) return { ok: false, why: "a result with this id exists" };
+    io.fs.mkdirSync(dir, { recursive: true });
+    io.fs.writeFileSync(path.join(dir, "done.json"), J({ id, peer: by, status: "rejected", exit: null, seconds: 0, files: [], skipped: [], finished: new Date(now).toISOString(), note: String(note || "rejected").slice(0, 200) }));
+    io.fs.rmSync(f);
+    return publish(io, q, `reject ${id}`);
 }
 /** Asks the peers to stop wanting a job (a request: a run that has begun is not killed by it). */
 export function cancel(io, q, id, by, now) {

@@ -1,0 +1,111 @@
+# The stealth series, summarised (58 rounds, 2026-11-15 to 2026-12-08)
+
+**What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
+
+## 1. The question
+Santon et al. 2025 (Sci Adv 11:eadr3686) report that broadclub cuttlefish pass dark stripes DOWNWARD across their body when hunting crabs, and that in a treadmill experiment (55 crabs, an expanding ellipse with no stripes, static stripes or stripes moving down at 4 Hz, Weber contrast 0.2 to 1) moving stripes lower the crabs' response probability. **Can a looming-detector model of the fly or the crab reproduce that pattern, and by what mechanism?** The animal data (Dryad, `vendor/santon2025/Treadmill_data.csv`, 753 trials) became available in Round 31's lead-up; the earlier rounds read the effect off the paper's Figure 2.
+
+## 2. How the work was done (the method matters to how far to trust it)
+* **Predictions were registered before each run** (with confidences), the verdict rule was fixed in advance, and from Round 30 on the raw runs were **committed unread** and read once by an aggregator written and committed before the runs.
+* **Every module has a self-check gate and was mutation-tested** (mutants applied to scratch copies; survivors closed by new rows or argued equivalent in the gate header).
+* **Corrections are recorded, not buried:** Round 21 (a control's polarity), Round 43 (azimuth irrelevant), and several verdict withdrawals.
+* The series is mostly NOT SUPPORTED verdicts: that is the record, not an omission; the SUPPORTED ones are listed in section 4 with their caveats.
+
+## 3. Models built (all pure modules in `WebGLEngine/brain/`, each with `-selfcheck.mjs`)
+| module | what it is |
+|---|---|
+| `stealthMotion.mjs` | Santon's elementary-motion-detector analysis (R, M statistics) |
+| `flyEmdLplc2Gf.mjs` | Zhao 2023 fly model: EMD array, LPLC2 cross units, Giant Fiber integrate-and-fire; options for polarity, ON gain, surround, downward gain |
+| `flyGfLoomModel.mjs` | Ache 2019 Giant Fiber membrane model (size and velocity components) |
+| `oppLoom.mjs`, `gfGain.mjs` | downward-alignment inhibition and the contrast-normalised downward-drift output gain (fly) |
+| `crabMlg1.mjs` | Luan 2022 crab MLG1 looming-location network, with additions: polarity, combined ON/OFF channels, feed-forward pooling, the downward-drift gain (`driftGain`), texture masking (`textureGain`, `textureScale`), motion multiplier (`textureMotion`); Rounds 51 to 58 added `contrastKnee`, `driveThreshold` and `thresholdStage` |
+| `vonReynGf.mjs` | von Reyn 2017 Giant Fiber linear model (angular size and velocity only: it cannot see stripes); ported from `vendor/vonreyn2017/GF_loom_model.m`, gated against an independent numpy port, not against MATLAB |
+| `stealthLoomStimuli.mjs` | the cuttlefish ellipse as a looming sequence (collision course or any size law), light or dark plain ellipse, static or moving stripes, stripe delay and edge blur |
+Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 and Ache 2019 (earlier), Wu 2016 and von Reyn 2017 (read in the series; no LC4 receptive field in either). The earlier fish and fly connectome stages are in `FISH_VISUAL_INPUTS_WIP.md`, `FLY_VISUAL_INPUTS_WIP.md`, `FLY_RETINOTOPY_RF_WIP.md`.
+
+## 4. What holds (with the caveats that go with it)
+1. **The fly's looming array is not fooled by the stripes the way the crabs are** (Round 3; the fly arrays are symmetric in ON and OFF, so this survived the polarity correction). The Giant Fiber's velocity pathway (LC4) is barely touched by the stripes' speed (Round 12: at most 3.45 percent).
+2. **A downward-alignment signal separates moving stripes from a looming object on the slow stimulus** (Round 15, fly: R_down 0.85 to 0.92, matching the paper's 0.92) but not on fast collision courses (Round 14).
+3. **The crab network's receding alarm is a polarity effect of the printed grouping layer** (Rounds 4, 21, 22, 49): with both polarities it alarms on receding light and dark ellipses; restricting it to brightening pixels ("on") removes the alarm on a receding light ellipse and a light contraction (and keeps it for a dark one); "off" is the dual. The paper's statement that a receding object does not alarm is reproduced for a LIGHT ellipse with "on".
+4. **A crab-network model with three terms reproduces the animals' contrast pattern on collision-course stimuli near r/v 0.6** (Rounds 28 to 43): a contrast-normalised downward-drift gain on the output drive (the moving stripes' suppression, direction-specific: up-moving stripes untouched), contrast-scaled texture masking (the static stripes' low-contrast drop, with no static masking at high contrast), and a motion multiplier on that masking (the moving stripes' low-contrast drop), read through a logistic readout fitted on the PLAIN trials only. **Cross-validated over held-out crabs (11 folds), it beats the plain-rate null by 28 to 30 log-likelihood units and a two-constant stripes null by 7.5 and 9.0 units at two approach speeds (r/v 0.5 and 0.6), with the contrast-0.2 comparison clear of 0 by bootstrap (Rounds 35 to 41).** The optimum motion multiplier is bracketed (Round 41).
+5. **What makes the stripes alarm early on the exponential at contrast 0.2** (Rounds 46 and 47): not the onset, the ellipse's start size, the motion's speed (much), or an unbuilt drift signal; for STATIC stripes it is edge content (softening the edges removes it); for MOVING stripes it is their motion, which survives soft or fewer edges.
+
+6. **The crab model with polarity "on" and constants re-chosen by cross-validation beats the two-constant stripes null on held-out crabs at the two collision-course geometries of the model's calibration** (Round 50: model - null 2 of 5.59 and 7.27, contrast 0.2 not clearing its bootstrap at r/v 0.5). **A threshold on the RAW drive (before the divisive terms) closes the contrast-0.2 gap at r/v 0.5** (Round 56: contrast 0.2 9.29 with the bootstrap above 0, moving response 0.066 against 0.041 observed) **but not at 0.6, and its best constant moves tenfold with r/v** (Round 57: r/v 0.4 uses theta 0.3 in all folds and clears C but not B; r/v 0.45 never uses it). It is a geometry-dependent result, not a general law.
+
+## 5. Withdrawals and corrections (read these before quoting any number)
+* **Round 21: the plain-ellipse control of Rounds 3 to 20 was DARK while the animals' striped ellipse has a light body (and probably a light plain ellipse).** Round 8 (a fly array without its ON path is masked by the stripes) is **WITHDRAWN**; Round 11 (ON-gain sweep) and the ON-less rows of Round 13 are void; the crab "off" results of Rounds 7, 9, 10, 13 apply to dark stimuli only. The symmetric-array results (Round 3, the gain rounds) are unaffected.
+* **Round 43: azimuth is irrelevant to the crab network** (every azimuth at a segment centre gives identical cells), so the "geometries" of Rounds 28 to 42 differ in approach speed r/v only; the cross-geometry evidence is evidence across speeds.
+* **Round 21 and Round 22 re-ran** the crab rounds with the light control; Round 49 closed the "on" polarity gate (see section 6).
+* Several "SUPPORTED" or "near-pass" statements in intermediate rounds (for example Round 20's exploratory fit, Round 27's exploratory start size) were exploratory and are labelled so in the record; they are not registered successes.
+
+## 6. What does NOT hold (open problems, stated plainly)
+* **No model reproduces the animals' contrast pattern on the animals' OWN stimulus, the 10 s exponential expansion.** The full crab model (constants chosen on collision-course cells) fails it (Round 44: worse than the plain-rate null by 29.6 units, no moving-stripe suppression); re-choosing the constants by cross-validation on the exponential cells does not rescue it (Round 45: -13.4 against the two-constant null); and no strength of the existing terms restores the moving stripes at contrast 0.2 without breaking 0.4 and 1.0 (Round 48: structural). **The model works as a rate predictor in a window of collision-course speeds around r/v 0.6** (Round 43: passes at 0.6, loses C3 at 0.45, fails at 0.8).
+* **The "on" polarity (the one that gets the receding alarm right for light ellipses) fails the likelihood test at the constants chosen for "both":** the ordering criteria hold, but the moving stripes are over-suppressed (Round 49: -322.7 against -317.6 for the plain null). Re-choosing the constants for "on" by cross-validation (Round 50) repairs this at the two calibration geometries.
+* **Four structures against the moving stripes' drop at contrast 0.2 have been tried and none is general:** the divisive strength sweep (Round 48), a contrast knee on the divisive terms (Rounds 51, 52), a threshold after the divisive terms (Rounds 53, 54) and a threshold before them (Rounds 55 to 58, the one partial success, at r/v 0.5 and 0.4 only). On the exponential stimulus none helps enough (the knee: +4.7 units, still 8.7 below the two-constant null; the thresholds are never chosen).
+* **Not available:** the filmed hunting videos (Santon supplement S1 to S6, to be downloaded by the user), ModelDB for Ache's weights (only von Reyn 2017's `GF_loom_model.m` was supplied, now ported), Wu 2016's LC4 receptive field (not in the paper). The trained 4b-E pilot weights exist in the rig's result files and are extracted to `brain/rig-results/fishVestibular4bE-weights.json` (105 circuits; `tools/extractFish4bEWeights.mjs`); they belong to the fish vestibular study, not to this series.
+
+## 7. Limits
+* **One data file** (753 trials, 55 crabs; response counts at contrast 0.2: 4 of 46 static, 2 of 49 moving): every cross-validation round re-scores the SAME trials; the second "geometry" of Round 38 and the later rounds add model cells, not animals.
+* **The form of the mechanism was designed after the data were seen** (Rounds 37 and 39): cross-validation removes the choice of the constants from that exposure, not the form.
+* **Models, not mechanisms:** the crab network is a rate predictor tuned on these stimuli; nothing here shows how a crab, or a fly, actually does it; some terms are my designs (hard thresholds, a motion multiplier), not published circuits.
+
+## 8. Round index (verdict as registered; details and numbers in the record)
+| R | what | verdict |
+|---|---|---|
+| 1 | Santon's motion analysis on synthetic stimuli | agrees in order and size of R; ratio differs |
+| 2 | Zhao's fly model and a lattice variant | reproduces selectivity; first spike 49 deg not 34 |
+| 3 | stripes on the fly arrays | NOT SUPPORTED |
+| 4 | Luan's crab MLG1 model | built; receding alarm found (explained R49) |
+| 5 | stripes on the crab model | NOT SUPPORTED (stripes trigger it) |
+| 6 | warning margin against a camouflaged predator | NOT SUPPORTED |
+| 7 | held-out crab stripes ("off") | FAILS |
+| 8 | fly polarity | SUPPORTED, then **WITHDRAWN (R21)** |
+| 9 | exponential stimulus on the crab model | not animal-like |
+| 10 | feed-forward-inhibition variants | NOT SUPPORTED (0 of 8) |
+| 11 | ON-gain sweep | NOT SUPPORTED; void (R21) |
+| 12 | LC4 velocity pathway | NOT SUPPORTED by the letter; effect under 3.5 percent |
+| 13 | contrast ordering, all models | NOT SUPPORTED (best 3 of 4; the best was void, R21) |
+| 14 | downward-alignment inhibition (fly) | NOT SUPPORTED (gate did not engage) |
+| 15 | the same on the 10 s exponential | SUPPORTED |
+| 16 | divisive gain control (fly) | NOT SUPPORTED as registered |
+| 17 | a graded form | NOT SUPPORTED |
+| 18 | output-stage gain: the static artifact | NOT SUPPORTED; artifact fixed |
+| 19 | contrast-normalised drift | NOT SUPPORTED by one clause |
+| 20 | luminance scale as a fitted parameter | NOT SUPPORTED as registered |
+| 21 | polarity audit of the control | **CORRECTION** |
+| 22 | crab rounds with "on" and the light control | NOT SUPPORTED |
+| 23 | combined ON/OFF channels (crab) | NOT SUPPORTED |
+| 24 | downward-drift gain on the crab | NOT SUPPORTED |
+| 25, 26 | crab at 2x and 4x resolution | NOT SUPPORTED; 4x: exponential promising |
+| 27 | slower collision course | NOT SUPPORTED; exploratory: the paper's start size |
+| 28 | held-out test of that start size | NOT SUPPORTED by 0.003 |
+| 29 | contrast ordering at 4x | NOT SUPPORTED (3 of 4) |
+| 30 | held-out replication | A SUPPORTED, B NOT SUPPORTED |
+| 31 | probability readout from plain trials | NOT SUPPORTED (C3) |
+| 32 | gain strength on the probability scale | NOT SUPPORTED |
+| 33 | static-texture term | NOT SUPPORTED |
+| 34 | contrast-scaled texture masking | NOT SUPPORTED (C2 only) |
+| 35 | cross-validation over crabs | **SUPPORTED** |
+| 36 | stricter two-parameter null | NOT SUPPORTED (2.94) |
+| 37 | per-cell comparison at 0.2 | NOT SUPPORTED (bootstrap -0.21) |
+| 38 | a second (speed) geometry | A and C SUPPORTED, B NOT |
+| 39 | motion multiplier on texture masking | NOT SUPPORTED (C3 at 0.6); C2 holds |
+| 40 | cross-validation with q in the grid | **SUPPORTED** |
+| 41 | wider q grid | **SUPPORTED** (optimum bracketed) |
+| 42 | full model, contrast ordering, r/v 0.8 | NOT SUPPORTED |
+| 43 | the full model over 24 geometries | NOT SUPPORTED; azimuth irrelevant |
+| 44 | full model on the 10 s exponential | NOT SUPPORTED |
+| 45 | cross-validation with exponential cells | NOT SUPPORTED |
+| 46 | where the early alarm comes from | NOT SUPPORTED |
+| 47 | edge content | NOT SUPPORTED; static explained, moving not |
+| 48 | strength sweep | NOT SUPPORTED (structural) |
+| 49 | "on" gate with the light control; the receding alarm | gate NOT SUPPORTED; receding alarm SUPPORTED |
+| 50 | cross-validation with polarity "on", constants re-chosen | **SUPPORTED** (B 5.59 / 7.27) |
+| 51, 52 | contrast knee (exponential; collision course "on") | NOT SUPPORTED, NOT SUPPORTED |
+| 53, 54 | threshold after the divisive terms | NOT SUPPORTED, NOT SUPPORTED (never chosen on the exponential) |
+| 55, 56 | threshold before the divisive terms | NOT SUPPORTED, NOT SUPPORTED (but B and C pass at r/v 0.5) |
+| 57, 58 | the threshold at r/v 0.4 and 0.45; a lower theta grid | NOT SUPPORTED, NOT SUPPORTED (geometry-dependent) |
+
+## 9. Reproducing
+Rounds 50 to 58: `node brain/crabCV50Agg.mjs`, `crabCV5152Agg.mjs 51|52`, `crabCV5354Agg.mjs 53|54`, `crabCV5556Agg.mjs 55|56`, `crabCV5758Agg.mjs 57|58` read the committed runs in `brain/crabCV50Runs` to `crabCV58Runs`; workers `crabPolarity50.mjs`, `crabKnee51.mjs`, `crabThr53.mjs`, `crabThr55.mjs`. The von Reyn port: `node brain/vonReynGf-selfcheck.mjs`.
+Gates: `node WebGLEngine/brain/<module>-selfcheck.mjs` (for example `crabMlg1`, `flyEmdLplc2Gf`, `gfGain`, `oppLoom`, `stealthLoomStimuli`). Each round's runner and aggregator are named in its record section (for example `brain/crabCV40Agg.mjs` reads `brain/crabCV40Runs/` and `vendor/santon2025/Treadmill_data.csv`); the crab runs take minutes each at 720 x 240. The data file's provenance and checksum are in `vendor/santon2025/PROVENANCE.md`.

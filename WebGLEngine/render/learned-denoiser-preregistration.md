@@ -12322,3 +12322,118 @@ eight frames, two 2,048-sample references).
 
 **The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** `--harvest-count-train --round 91`,
 then `--harvest-count-test --round 91`. Each file is committed byte for byte before it is read. Section 202 reads them.
+
+## 203. ROUND 92 -- THE R-FAMILY GAP: IS U_TH's SMALL GAIN ON R SHARED CAPACITY, OR R's LACK OF ROOM? FIXED BEFORE ITS CODE
+
+(Section 202 is held for round 91's verdict, which is still on the rig.)
+
+**Why.** U_TH's gain over Bt has been C's far more than R's in every round that split it:
+- round 72, 0.18 % on R against 6.4 % on C;
+- round 89, 5.24 % on R (15 of 24) against 10.54 % on C (22 of 24);
+- U_TQ in round 89, 1.68 % on R against 7.63 % on C; in round 87, 3.91 % above Bt on R.
+
+U_TH was trained on round 65's 100 R and 100 C scenes together. Two readings fit:
+- **Shared capacity:** a 16-wide net fits C's corrections first, and R gets what is left.
+- **R's room:** Bt is already nearer the reference on R, or R's remaining error is not one a correction from Bt's own inputs can see.
+
+Round 92 separates them with an R-only net of the same shape. Keith asked for this round (the list, item 3).
+
+**The nets.**
+- **U_TH:** round 72's (render/upscale-net-r72.json, candidate seed 1), unchanged and read.
+- **U_THR, new:** U_TH's shape (half size, 16 wide) trained exactly as round 72 trained U_TH, on round 65's R scenes alone:
+  - training: its 100 R scenes (61000-61099); validation: its 10 R (62000-62009);
+  - round 72's schedule (UP_TRAIN), seeds, settings (256 x 256, 4 samples a frame, 512-sample training references), candidate by validation and C2.
+  - It sees half the scenes U_TH did, at the same number of steps. A gain on R is then not more data.
+  - File: render/upscale-net-r92.json.
+
+**ROUND 92's test.** 48 new still scenes, 24 R (101000-101023) and 24 C (102000-102023), at round 72's settings (eight frames, two
+2,048-sample references). Bt, U_TH on Bt and U_THR on Bt, all from the same traces, each graded on its own image.
+- **H92a:** U_THR's chain beats Bt on the 24 R scenes, by section 159's rule (1 %), through verdict() (the exact sign-flip test over 24, Holm
+  with H92b, C1 at 22 of 24).
+- **H92b:** U_THR's chain beats U_TH's on the 24 R scenes, by the same rule, U_TH's chain the reference.
+- **C2:** U_THR's shuffled-target network, on its arm.
+- **The C scenes decide nothing.** They show what U_THR gives up off its family: U_THR against U_TH and against Bt on C.
+- **Descriptive:**
+  - R's room: Bt's and B1's mean display relMSE on R and on C;
+  - U_THR against U_TH on R, paired by scene: the mean d, the count, the one-sided sign-flip p each way;
+  - each net's mean correction by family.
+- File: render/denoise-results-upscale-temporal-r92.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H92a is supported, at 3-8 % on R.
+- **P3:** H92b fails: U_THR's chain is within 1 % of U_TH's on R. I expect R's room, not shared capacity, to be the gap.
+- **P4:** Bt's display relMSE is lower on R than on C.
+- **P5:** U_THR is worse than U_TH on C by more than 2 %.
+
+**What each outcome means, fixed now.**
+- **H92b holds** (with or without H92a): shared capacity is the gap. U_THR does not ship by family, because a frame is not labelled R or C.
+  The next round is one net with the capacity for both: U_TH wider, or trained longer on the mix. Its device cost is a timing round of its own.
+- **H92a holds, H92b fails:** R's gain is what U_TH already gets. The gap is R's room, and no reshaping of the training closes it. The R
+  family closes as a target; what R's remaining error is (the description) is a reading, not a round.
+- **Both fail:** an R-only net does not even beat Bt on R. The gap is R's room, more firmly. The family closes as a target.
+
+**The runs, on Keith's rig, at the round's commit, in one clone, each with its own --cache directory:** a training harvest for round 92, then a
+test harvest. Each file is committed byte for byte before it is read. Section 204 reads them.
+
+## 205. ROUND 93 -- A LUMINANCE-CHANGE REJECTION FOR MOVING LIGHTS: DOES TRUSTING LESS HISTORY WHERE THE SHADING CHANGED WIN C BACK? FIXED BEFORE ITS CODE
+
+(Section 204 is held for round 92's verdict, which is still on the rig.)
+
+**Why.** In round 83 (section 189), with the lights moving, Bt still beat one frame (3.94 %), but by family the history's gain held on R
+(17.46 % still, 17.27 % moving) and almost vanished on C (7.15 % still, 0.68 % moving, 5 of 12). Bt's history length did not move (5.12
+against 5.13): reproject() keeps a history whose geometry is right and whose shading is stale, and the 3 x 3 clamp lets a slow drift through.
+Section 189 named a luminance-change rejection as a lead only, for a new registration on fresh scenes. Keith asked for this round (the list,
+item 4).
+
+**The rule, Bt_L (render/denoiseTemporalUpscale.mjs's accumulateUpscaled, a new `lumTau` option; Bt is unchanged without it).** At each pixel
+whose reprojection is valid, after the clamp:
+- L_h is the clamped history's luminance (0.2126 R + 0.7152 G + 0.0722 B), and mu is the mean luminance of the current frame's 3 x 3
+  neighbourhood (the clamp's own window);
+- r = |L_h - mu| / max(mu, 1e-4), the relative change;
+- the current frame's blend weight is alpha = max(1 / n', min(1, r / tau)), where n' is Bt's capped history length (min(n + 1, 8));
+- the stored history length is 1 / alpha, so a pixel whose shading changed by tau or more restarts from the current frame.
+Where r is small, alpha is Bt's 1 / n' and Bt_L is Bt. **Two tau, fixed now:** 0.10 and 0.25. Nothing is fitted; no scene is looked at first.
+
+**ROUND 93's test.** 48 new scenes, 24 R (103000-103023) and 24 C (104000-104023), each with its lights moving (round 83's lightMotion, its
+speeds) and its still twin (the same references), at round 72's settings (256 x 256, 4 samples a frame, eight frames, two 2,048-sample
+references), through the shipped denoiser, the emitter fill and EASU. Graded on display relMSE; nothing learned is in the arms.
+- **H93a:** with the lights moving, Bt_L at tau 0.10 beats Bt, by section 159's rule (1 %), through verdict() (the exact sign-flip test over
+  48, Holm with H93b, C1 at 44 of 48).
+- **H93b:** the same for tau 0.25.
+- **C2,** as round 80 (section 182) took it for a rule with no network of its own: round 72's shuffled-target U_TH on Bt_L's history (tau 0.10),
+  against Bt_L.
+- **Descriptive:**
+  - the cost where nothing moves: each Bt_L against Bt on the still twins (the mean, the count, the paired sign-flip p each way);
+  - by family, moving and still;
+  - each arm's mean history length, and the share of pixels restarted;
+  - B1 beside them, as round 83's H83b read it.
+- File: render/denoise-results-upscale-lumreject-r93.json.
+
+**What ships, fixed now.** A tau goes into Bt only if its hypothesis holds AND on the still twins it is no more than 1 % worse than Bt (the
+mean). If both qualify, the one with the larger gain on the moving scenes. The device pass and its timing are a round of their own after that.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H93a holds, at 1-4 %.
+- **P3:** H93b holds, smaller than H93a's gain.
+- **P4:** the gain is C's: on C each Bt_L takes more off Bt than on R.
+- **P5:** on the still twins, tau 0.10 costs Bt more than 1 % and tau 0.25 less than 1 %.
+
+**What each outcome means, fixed now.**
+- **A tau holds and qualifies on the still twins:** it goes into Bt (the CPU chain first; the device pass next).
+- **A tau holds but costs the still scenes more than 1 %:** the rejection pays with the lights moving and costs where they are still. Nothing
+  ships; a rejection gated on a detected light change would be the next question.
+- **Both fail:** the clamp already takes what a luminance test can see, and C's loss with the lights moving is the light's, not the history's.
+  Moving lights close as a target.
+
+**The run: the first through the Brain Job Repo Report Runner** (docs/PEER_JOBS.md, "Fly studies"). The round's commit registers a fly entry,
+`denoise-r93-test`, in tools/ship/studyJobs.mjs: `node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 93 --cache <the peer's
+cache folder>`, producing render/denoise-results-upscale-lumreject-r93.json.
+- Keith submits it at the round's commit: `node tools/ship/peerJobsCmd.mjs submit --id r93-test --study denoise-r93-test --gpu any`. Nothing
+  learned is trained and nothing runs on a GPU: one CPU harvest, about 7 hours (96 sequences).
+- The peer returns the file on the queue branch as rig-out/denoise-r93-test--denoise-results-upscale-lumreject-r93.json, its sha-256 in the
+  report. It is committed byte for byte, unread, to the working branch, its hash checked against the report's.
+- If the runner cannot take it (no peer watching, the job failing three times), the same command is run by hand in a fresh clone at the
+  round's commit, as before, and the section that reads it says which way it ran.
+- Section 206 reads it.

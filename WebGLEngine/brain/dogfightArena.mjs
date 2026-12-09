@@ -57,7 +57,7 @@ export function createArena({ crafts, dt = DT, seconds = D.SECONDS, model = AF.d
         const seats = bomber ? bomber.seats.map((seat, k) => ({ seat, state: GS.createSeatState(seat), decide: c.gunner ? c.gunner(seat, k) : GS.handGunner({ seed: c.id * 100 + k }), last: null })) : [];
         return { id: c.id, team: c.team ?? c.id, name: c.name || `craft ${c.id}`, guide: c.guide || guide, pilot: bomber ? SC.scalePilot(c.pilot, bomber.scale) : c.pilot, behaviour: c.behaviour || "hunt", script: c.script || null, fires: c.fires !== false, model: m, spec: sp, hp: c.hp ?? (bomber ? bomber.hp : sp.hp),
             state, gun: G.createGun(sp), hits: 0, taken: 0, friendlyHits: 0, friendlyTaken: 0, held: 0, holdFire: c.holdFire !== false, status: "airborne", firstHitAt: null, killedAt: null, minAltitude: Infinity, maxAlpha: 0, minV: Infinity, last: null,
-            bomber, seats, enginesRunning: bomber ? bomber.engines.length : 0, engineHp: new Map(bomber ? bomber.engines.map((id) => [id, bomber.parts[id].hp]) : []), aimRadius: c.aimRadius ?? (bomber ? 0.35 * bomber.span : sp.hitRadius), partHits: new Map() };
+            bomber, seats, enginesRunning: bomber ? bomber.engines.length : 0, engineHp: new Map(bomber ? bomber.engines.map((id) => [id, bomber.parts[id].hp]) : []), aimRadius: c.aimRadius ?? (bomber ? 0.35 * bomber.span : sp.hitRadius), partHits: new Map(), partsTrigger: c.partsTrigger === true, aimPart: c.aimPart ?? null };
     });
     return { dt, seconds, collisionRange: guide.collisionRange, t: 0, i: 0, crafts: made, rounds: [], events: [], closest: Infinity, done: false, over: null };
 }
@@ -104,6 +104,13 @@ export function friendInLine(arena, c, reach) {
     return best;
 }
 
+/** What a craft's pursuit steers for: the opponent's state, or -- with `aimPart` (docs/BOMBER-FIGHTER-SPACING.md, 2026-12-05; off by default) and a bomber opponent -- that state with the position of the named hull part's centre. */
+function aimStateOf(c, foe) {
+    if (c.aimPart === null || !foe.bomber) return foe.state;
+    const p = BM.partCentres(foe.bomber, foe.state).find((q) => q.name === c.aimPart);
+    if (!p) throw new Error(`dogfightArena: craft ${c.id} aims at "${c.aimPart}", which is not a part of the bomber`);
+    return { ...foe.state, pos: p.center };
+}
 /** One tick of every craft and every round. Mutates and returns the arena; a finished arena is returned untouched. `arena.events` is this tick's: [{ type: "hit" | "kill" | "ended" | "collision", ... }]. */
 export function stepArena(arena) {
     if (arena.done) return arena;
@@ -114,11 +121,11 @@ export function stepArena(arena) {
         const foe = nearestFoe(arena, c);
         let target, fire = false;
         if (c.behaviour === "script") target = c.script(t);
-        else if (foe) target = D.pursuit(c.state, foe.state, c.spec, c.guide).target;
+        else if (foe) target = D.pursuit(c.state, aimStateOf(c, foe), c.spec, c.guide).target;
         else target = { heading: F.attitude(c.state).heading, altitude: c.state.pos[2], airspeed: F.attitude(c.state).airspeed };
         let held = false;
         if (foe && c.fires) {
-            const fc = D.fireControl(c.state, foe.state, c.gun, c.spec, foe.aimRadius, c.guide); fire = fc.fire;
+            const fc = c.partsTrigger && foe.bomber ? D.fireControlParts(c.state, foe.state, BM.partCentres(foe.bomber, foe.state), c.gun, c.spec, c.guide) : D.fireControl(c.state, foe.state, c.gun, c.spec, foe.aimRadius, c.guide); fire = fc.fire;   // 2026-12-05 partsTrigger (docs/BOMBER-PARTS-TRIGGER.md): off by default
             if (fire && c.holdFire && friendInLine(arena, c, Math.min(c.spec.life, fc.range / c.spec.muzzleSpeed + 0.15))) { fire = false; held = true; c.held += 1; }
         }
         const controls = c.pilot(c.state, target, still);

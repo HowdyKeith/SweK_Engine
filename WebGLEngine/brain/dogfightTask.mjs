@@ -119,6 +119,25 @@ export function fireControl(me, foe, gun, spec = G.GUN, foeRadius = spec.hitRadi
     return { fire: miss <= K.fireTolerance * foeRadius, miss, range };
 }
 
+/**
+ * THE PARTS TRIGGER (docs/BOMBER-PARTS-TRIGGER.md, 2026-12-05): fireControl for a target made of spheres. `parts` are [{ center, radius }] at the tick's start and the target moves on `foe.vel`; for each part the same straight-line
+ * prediction as fireControl, the round's miss of THAT part's centre at its own time of flight, and the trigger is pulled when some part's miss is within fireTolerance times that part's own radius. Returns fireControl's
+ * { fire, miss, range } with `miss` the smallest miss over the parts (metres from that part's centre), and `part` the index of the part with the smallest miss relative to its radius.
+ */
+export function fireControlParts(me, foe, parts, gun, spec = G.GUN, K = GUIDE) {
+    if (gun.ammo <= 0) return { fire: false, miss: Infinity, range: Infinity, part: -1 };
+    const m = G.muzzleOf(me, spec), range = norm(sub(foe.pos, me.pos));
+    if (range > K.maxRange) return { fire: false, miss: Infinity, range, part: -1 };
+    let best = Infinity, bestMiss = Infinity, bestPart = -1;
+    for (let k = 0; k < parts.length; k++) {
+        const sol = G.aimSolution(m, parts[k].center, foe.vel, spec);
+        if (!sol) continue;
+        const c = clamp(dot(m.dir, sol.dir), -1, 1), miss = Math.sin(Math.acos(c)) * sol.t * spec.muzzleSpeed, rel = miss / parts[k].radius;
+        if (rel < best) { best = rel; bestMiss = miss; bestPart = k; }
+    }
+    return { fire: best <= K.fireTolerance, miss: bestMiss, range, part: bestPart };
+}
+
 /** The opponent's guidance target for a scripted kind at time t: straight holds what it started with; turn advances the heading at `rate`. (A hunting opponent uses pursuit().) */
 function scriptedTarget(sc, t) {
     const hdg = sc.opponent.kind === "turn" ? sc.b.heading + sc.opponent.rate * t : sc.b.heading;

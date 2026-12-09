@@ -136,8 +136,19 @@ export function softwareClaims(ok, r, say = (m) => console.log("  ----  " + m)) 
 // stack as Dawn's SwiftShader Vulkan for the canvas's texture to reach it. LAUNCH_ARGS is left as it was -- every gate's
 // numbers were taken under it -- and PRESENT_ARGS is what a gate or tool that wants a PRESENTED frame asks for. Measured
 // on Linux only; elsewhere it is LAUNCH_ARGS.
+// *** 2026-12-08 (v4942) -- THE COMPOSITOR'S FLAG CHANGED WITH THE BROWSER: --use-angle=swiftshader -> --use-angle=vulkan. *** The
+// over-budget rotation returned pageShot-selfcheck and fsrThreeWorld-selfcheck red, and devicePresent-selfcheck (in the quick sweep)
+// was red too: under the four flags above, this box's headless shell (Playwright's chromium build 1243) LOSES the device on a presented
+// pass again ("Instance dropped in popErrorScope", then createBuffer "too large for the implementation"). The same three gates are red
+// at v4941 and at main of 2026-11-19, when the record has them green, so the browser moved and not the tree. Measured with pageShot on
+// that build: adding --enable-unsafe-swiftshader, --in-process-gpu, or --use-webgpu-adapter=swiftshader in place of the Vulkan pair --
+// all still lost; --use-angle=vulkan in place of --use-angle=swiftshader PRESENTS (the control under LAUNCH_ARGS still loses it). Each
+// of --enable-unsafe-webgpu, --enable-features=Vulkan and --use-angle=vulkan, removed alone, loses the device again; --use-vulkan=swiftshader
+// is not needed on this box (no GPU: Vulkan is SwiftShader either way) and is kept so a Linux box with a card stays on the software stack
+// the numbers were taken on. The compositor now reaches Dawn's SwiftShader Vulkan through ANGLE's Vulkan backend instead of ANGLE's own
+// SwiftShader, which is the same requirement the v4739 note found -- one software stack -- met the way this browser build allows.
 export const PRESENT_ARGS = Object.freeze(
-    process.platform === "linux" ? ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-vulkan=swiftshader", "--use-angle=swiftshader"] : [...LAUNCH_ARGS]
+    process.platform === "linux" ? ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-vulkan=swiftshader", "--use-angle=vulkan"] : [...LAUNCH_ARGS]
 );
 
 /** *** NOT about:blank. *** See the header -- this is the whole reason the harness has a server in it. */

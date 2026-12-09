@@ -204,6 +204,47 @@
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 2110,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 1897,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1893,
+  "audio/seaAmbience-selfcheck.mjs": 4824,
+  "brain/subEnergyNav-selfcheck.mjs": 7275,
+  "brain/subEstCurrentNav-selfcheck.mjs": 1732,
+  "brain/vonReynGf-selfcheck.mjs": 179,
+  "render/gardenDepth-selfcheck.mjs": 995,
+  "tools/ship/atlantisPatch-selfcheck.mjs": 121816,
+  "tools/ship/bomberAttackDirection-selfcheck.mjs": 2258,
+  "tools/ship/flyEscapeFishSmall-selfcheck.mjs": 7593,
+  "tools/ship/flyEscapeGfNear-selfcheck.mjs": 458,
+  "tools/ship/flyEscapeLongTold-selfcheck.mjs": 7511,
+  "tools/ship/flyEscapeReceptiveFields-selfcheck.mjs": 5617,
+  "tools/ship/flyEscapeRfInputs-selfcheck.mjs": 13602,
+  "tools/ship/flyEscapeSidesWhy-selfcheck.mjs": 829,
+  "tools/ship/flyEscapeSmallLong-selfcheck.mjs": 5199,
+  "tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs": 4213,
+  "tools/ship/flyGainSetOffMixed-selfcheck.mjs": 34487,
+  "tools/ship/flyGainShortTally-selfcheck.mjs": 11943,
+  "tools/ship/flyGainShortTallyMixed-selfcheck.mjs": 22771,
+  "tools/ship/flyGainWayOut-selfcheck.mjs": 21040,
+  "tools/ship/gardenPatch-selfcheck.mjs": 92,
+  "tools/ship/mixedLives-selfcheck.mjs": 206,
+  "tools/ship/mutateIsolated-selfcheck.mjs": 17224,
+  "tools/ship/subCrabReplicateStudy-selfcheck.mjs": 2485,
+  "tools/ship/subEnergyStudy-selfcheck.mjs": 13368,
+  "tools/ship/subEstCurrentStudy-selfcheck.mjs": 2542,
+  "tools/ship/takeEvadeContrast-selfcheck.mjs": 78049,
+  "tools/ship/takeEvadePingaway-selfcheck.mjs": 49964,
+  "tools/ship/takeEvadeType-selfcheck.mjs": 770,
+  "tools/ship/takeSubShipMateClose-selfcheck.mjs": 2429,
+  "tools/ship/takeSubShipMateCloser-selfcheck.mjs": 2404,
+  "tools/ship/takeSubShipMateHold-selfcheck.mjs": 2485,
+  "tools/ship/takeSubShipMateHoldAgain-selfcheck.mjs": 2588,
+  "tools/ship/takeSubShipMateHoldVsOpen-selfcheck.mjs": 2472,
+  "tools/ship/takeSubShipMateHundred-selfcheck.mjs": 2357,
+  "tools/ship/takeSubShipMateMid-selfcheck.mjs": 2480,
+  "tools/ship/takeSubShipMateNarrow-selfcheck.mjs": 2030,
+  "tools/ship/takeSubShipMateOpen-selfcheck.mjs": 2411,
+  "tools/ship/takeSubShipMateShort-selfcheck.mjs": 2155,
+  "tools/ship/takeSubShipMateShorter-selfcheck.mjs": 2385,
+  "tools/ship/takeSubShipMateTight-selfcheck.mjs": 2200,
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": 1347,
   "tools/ship/headToHead89-selfcheck.mjs": 1741,
   "tools/ship/headToHead90-selfcheck.mjs": 1549,
   "tools/ship/headToHead91-selfcheck.mjs": 1594,
@@ -414,6 +455,47 @@
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-04T15:21:49.697Z",
+  "audio/seaAmbience-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "brain/subEnergyNav-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "brain/subEstCurrentNav-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "brain/vonReynGf-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "render/gardenDepth-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/atlantisPatch-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/bomberAttackDirection-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeFishSmall-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeGfNear-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeLongTold-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeReceptiveFields-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeRfInputs-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeSidesWhy-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeSmallLong-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyGainSetOffMixed-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyGainShortTally-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyGainShortTallyMixed-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/flyGainWayOut-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/gardenPatch-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/mixedLives-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/mutateIsolated-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/subCrabReplicateStudy-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/subEnergyStudy-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/subEstCurrentStudy-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeEvadeContrast-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeEvadePingaway-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeEvadeType-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateClose-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateCloser-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateHold-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateHoldAgain-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateHoldVsOpen-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateHundred-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateMid-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateNarrow-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateOpen-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateShort-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateShorter-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "tools/ship/takeSubShipMateTight-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": "2026-12-08T01:03:08.490Z",
   "tools/ship/headToHead89-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
   "tools/ship/headToHead90-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
   "tools/ship/headToHead91-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
@@ -624,6 +706,47 @@
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone",
+  "audio/seaAmbience-selfcheck.mjs": "alone",
+  "brain/subEnergyNav-selfcheck.mjs": "alone",
+  "brain/subEstCurrentNav-selfcheck.mjs": "alone",
+  "brain/vonReynGf-selfcheck.mjs": "alone",
+  "render/gardenDepth-selfcheck.mjs": "alone",
+  "tools/ship/atlantisPatch-selfcheck.mjs": "alone",
+  "tools/ship/bomberAttackDirection-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeFishSmall-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeGfNear-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeLongTold-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeReceptiveFields-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeRfInputs-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeSidesWhy-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeSmallLong-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs": "alone",
+  "tools/ship/flyGainSetOffMixed-selfcheck.mjs": "alone",
+  "tools/ship/flyGainShortTally-selfcheck.mjs": "alone",
+  "tools/ship/flyGainShortTallyMixed-selfcheck.mjs": "alone",
+  "tools/ship/flyGainWayOut-selfcheck.mjs": "alone",
+  "tools/ship/gardenPatch-selfcheck.mjs": "alone",
+  "tools/ship/mixedLives-selfcheck.mjs": "alone",
+  "tools/ship/mutateIsolated-selfcheck.mjs": "alone",
+  "tools/ship/subCrabReplicateStudy-selfcheck.mjs": "alone",
+  "tools/ship/subEnergyStudy-selfcheck.mjs": "alone",
+  "tools/ship/subEstCurrentStudy-selfcheck.mjs": "alone",
+  "tools/ship/takeEvadeContrast-selfcheck.mjs": "alone",
+  "tools/ship/takeEvadePingaway-selfcheck.mjs": "alone",
+  "tools/ship/takeEvadeType-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateClose-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateCloser-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateHold-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateHoldAgain-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateHoldVsOpen-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateHundred-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateMid-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateNarrow-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateOpen-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateShort-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateShorter-selfcheck.mjs": "alone",
+  "tools/ship/takeSubShipMateTight-selfcheck.mjs": "alone",
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": "alone",
   "tools/ship/headToHead89-selfcheck.mjs": "alone",
   "tools/ship/headToHead90-selfcheck.mjs": "alone",
   "tools/ship/headToHead91-selfcheck.mjs": "alone",
@@ -834,6 +957,47 @@
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0,
+  "audio/seaAmbience-selfcheck.mjs": 0,
+  "brain/subEnergyNav-selfcheck.mjs": 0,
+  "brain/subEstCurrentNav-selfcheck.mjs": 0,
+  "brain/vonReynGf-selfcheck.mjs": 0,
+  "render/gardenDepth-selfcheck.mjs": 0,
+  "tools/ship/atlantisPatch-selfcheck.mjs": 0,
+  "tools/ship/bomberAttackDirection-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeFishSmall-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeGfNear-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeLongTold-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeReceptiveFields-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeRfInputs-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeSidesWhy-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeSmallLong-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs": 0,
+  "tools/ship/flyGainSetOffMixed-selfcheck.mjs": 0,
+  "tools/ship/flyGainShortTally-selfcheck.mjs": 0,
+  "tools/ship/flyGainShortTallyMixed-selfcheck.mjs": 0,
+  "tools/ship/flyGainWayOut-selfcheck.mjs": 0,
+  "tools/ship/gardenPatch-selfcheck.mjs": 0,
+  "tools/ship/mixedLives-selfcheck.mjs": 0,
+  "tools/ship/mutateIsolated-selfcheck.mjs": 0,
+  "tools/ship/subCrabReplicateStudy-selfcheck.mjs": 0,
+  "tools/ship/subEnergyStudy-selfcheck.mjs": 0,
+  "tools/ship/subEstCurrentStudy-selfcheck.mjs": 0,
+  "tools/ship/takeEvadeContrast-selfcheck.mjs": 0,
+  "tools/ship/takeEvadePingaway-selfcheck.mjs": 0,
+  "tools/ship/takeEvadeType-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateClose-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateCloser-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateHold-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateHoldAgain-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateHoldVsOpen-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateHundred-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateMid-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateNarrow-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateOpen-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateShort-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateShorter-selfcheck.mjs": 0,
+  "tools/ship/takeSubShipMateTight-selfcheck.mjs": 0,
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": 0,
   "tools/ship/headToHead89-selfcheck.mjs": 0,
   "tools/ship/headToHead90-selfcheck.mjs": 0,
   "tools/ship/headToHead91-selfcheck.mjs": 0,
@@ -1625,6 +1789,211 @@
    2110,
    1936,
    1893
+  ],
+  "audio/seaAmbience-selfcheck.mjs": [
+   4629,
+   5984,
+   4824
+  ],
+  "brain/subEnergyNav-selfcheck.mjs": [
+   6759,
+   8884,
+   7275
+  ],
+  "brain/subEstCurrentNav-selfcheck.mjs": [
+   1834,
+   2095,
+   1732
+  ],
+  "brain/vonReynGf-selfcheck.mjs": [
+   172,
+   184,
+   179
+  ],
+  "render/gardenDepth-selfcheck.mjs": [
+   946,
+   1209,
+   995
+  ],
+  "tools/ship/atlantisPatch-selfcheck.mjs": [
+   121740,
+   122020,
+   121816
+  ],
+  "tools/ship/bomberAttackDirection-selfcheck.mjs": [
+   2408,
+   2450,
+   2258
+  ],
+  "tools/ship/flyEscapeFishSmall-selfcheck.mjs": [
+   7474,
+   7972,
+   7593
+  ],
+  "tools/ship/flyEscapeGfNear-selfcheck.mjs": [
+   388,
+   470,
+   458
+  ],
+  "tools/ship/flyEscapeLongTold-selfcheck.mjs": [
+   7704,
+   10762,
+   7511
+  ],
+  "tools/ship/flyEscapeReceptiveFields-selfcheck.mjs": [
+   6048,
+   6844,
+   5617
+  ],
+  "tools/ship/flyEscapeRfInputs-selfcheck.mjs": [
+   13704,
+   15682,
+   13602
+  ],
+  "tools/ship/flyEscapeSidesWhy-selfcheck.mjs": [
+   923,
+   954,
+   829
+  ],
+  "tools/ship/flyEscapeSmallLong-selfcheck.mjs": [
+   5342,
+   6209,
+   5199
+  ],
+  "tools/ship/flyEscapeTakeoffTrained-selfcheck.mjs": [
+   4400,
+   4429,
+   4213
+  ],
+  "tools/ship/flyGainSetOffMixed-selfcheck.mjs": [
+   37595,
+   37459,
+   34487
+  ],
+  "tools/ship/flyGainShortTally-selfcheck.mjs": [
+   13551,
+   13393,
+   11943
+  ],
+  "tools/ship/flyGainShortTallyMixed-selfcheck.mjs": [
+   22367,
+   23022,
+   22771
+  ],
+  "tools/ship/flyGainWayOut-selfcheck.mjs": [
+   23012,
+   19271,
+   21040
+  ],
+  "tools/ship/gardenPatch-selfcheck.mjs": [
+   114,
+   91,
+   92
+  ],
+  "tools/ship/mixedLives-selfcheck.mjs": [
+   201,
+   163,
+   206
+  ],
+  "tools/ship/mutateIsolated-selfcheck.mjs": [
+   17477,
+   17063,
+   17224
+  ],
+  "tools/ship/subCrabReplicateStudy-selfcheck.mjs": [
+   3469,
+   2553,
+   2485
+  ],
+  "tools/ship/subEnergyStudy-selfcheck.mjs": [
+   13389,
+   12686,
+   13368
+  ],
+  "tools/ship/subEstCurrentStudy-selfcheck.mjs": [
+   2777,
+   2545,
+   2542
+  ],
+  "tools/ship/takeEvadeContrast-selfcheck.mjs": [
+   82042,
+   76879,
+   78049
+  ],
+  "tools/ship/takeEvadePingaway-selfcheck.mjs": [
+   57095,
+   49914,
+   49964
+  ],
+  "tools/ship/takeEvadeType-selfcheck.mjs": [
+   786,
+   795,
+   770
+  ],
+  "tools/ship/takeSubShipMateClose-selfcheck.mjs": [
+   3162,
+   2377,
+   2429
+  ],
+  "tools/ship/takeSubShipMateCloser-selfcheck.mjs": [
+   2644,
+   1934,
+   2404
+  ],
+  "tools/ship/takeSubShipMateHold-selfcheck.mjs": [
+   2451,
+   2191,
+   2485
+  ],
+  "tools/ship/takeSubShipMateHoldAgain-selfcheck.mjs": [
+   2967,
+   2318,
+   2588
+  ],
+  "tools/ship/takeSubShipMateHoldVsOpen-selfcheck.mjs": [
+   2690,
+   2146,
+   2472
+  ],
+  "tools/ship/takeSubShipMateHundred-selfcheck.mjs": [
+   3031,
+   1948,
+   2357
+  ],
+  "tools/ship/takeSubShipMateMid-selfcheck.mjs": [
+   3160,
+   2243,
+   2480
+  ],
+  "tools/ship/takeSubShipMateNarrow-selfcheck.mjs": [
+   2949,
+   2027,
+   2030
+  ],
+  "tools/ship/takeSubShipMateOpen-selfcheck.mjs": [
+   3163,
+   2324,
+   2411
+  ],
+  "tools/ship/takeSubShipMateShort-selfcheck.mjs": [
+   2823,
+   2070,
+   2155
+  ],
+  "tools/ship/takeSubShipMateShorter-selfcheck.mjs": [
+   2755,
+   2180,
+   2385
+  ],
+  "tools/ship/takeSubShipMateTight-selfcheck.mjs": [
+   2752,
+   2261,
+   2200
+  ],
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": [
+   1270,
+   1336,
+   1347
   ],
   "tools/ship/headToHead89-selfcheck.mjs": [
    1593,

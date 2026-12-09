@@ -27,6 +27,13 @@
 //   A  the right half drawn red too                    -> exit=1, 1 red: all three WebGL2 readbacks disagree with the pattern.
 //   B  drawImage dropped (the compositor copy is blank) -> exit=1, 2 red: the source check and C against the pattern.
 //   C  the offscreen frame read without its draw        -> exit=1, 1 red: B against the pattern and A against B.
+//
+// 2026-12-08 (v4942) -- section 3's flags row now asks for --use-angle=vulkan, the flag that presents on this box's current
+// headless shell (Playwright's chromium build 1243; the measurement is in tools/ship/webgpuHarness.mjs's PRESENT_ARGS note). This gate
+// was RED in the quick sweep before the change: the old flag set lost the device. SABOTAGE, each applied to tools/ship/webgpuHarness.mjs,
+// gate run, exit read, file restored byte for byte (sha checked):
+//   S1  PRESENT_ARGS back to --use-angle=swiftshader     -> exit=1, 2 red: WebGPU presents, and the flags row (pageShot-selfcheck: 1 red).
+//   S2  --use-vulkan=swiftshader dropped from PRESENT_ARGS -> exit=1, 1 red: the flags row alone (this box presents without it).
 "use strict";
 
 import fs from "node:fs";
@@ -124,7 +131,7 @@ console.log("\n3. [v4739] UNDER PRESENT_ARGS, WebGPU PRESENTS ON THIS BOX -- AND
                G.state === "presented" && [G.A, G.B, G.C, G.AB, G.AC].every((c) => c && c.differing === 0) && G.C.n === W * H,
                "the canvas path is the product, and until v4739 nothing on this box could draw it on WebGPU");
             ok("  and the flags are the difference: under LAUNCH_ARGS -- the same box, the same routine -- section 2 lost the device",
-               LAUNCH_ARGS.length < PRESENT_ARGS.length && PRESENT_ARGS.includes("--use-angle=swiftshader") && PRESENT_ARGS.includes("--use-vulkan=swiftshader") && PRESENT_ARGS.includes("--enable-features=Vulkan"),
+               LAUNCH_ARGS.length < PRESENT_ARGS.length && PRESENT_ARGS.includes("--use-angle=vulkan") && PRESENT_ARGS.includes("--use-vulkan=swiftshader") && PRESENT_ARGS.includes("--enable-features=Vulkan"),
                "section 2 prints which it saw; the ablation that found the three flags is in tools/ship/webgpuHarness.mjs's note");
         }
     }

@@ -398,6 +398,13 @@ export const NO_MAIN = new Map([
      "writes brain/subNoiseHeld14.jsonl, the held-set record of ships observed with an error (FOLLOW-UP 14): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
     ["tools/ship/subSwitchStudy.mjs",
      "writes brain/subSwitchHeld15.jsonl, the held-set record of a belief that follows the ship's behaviour (FOLLOW-UP 15): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
+    // v4939 -- THREE MORE, SERIES B of brain/SUB_FIELD_NAV_WIP.md, merged from claude/wizardly-einstein-wr30pd (registered there as FOLLOW-UPs 16 to 18 and renumbered 21 to 23 at the merge; the files keep their registered names).
+    ["tools/ship/subEstCurrentStudy.mjs",
+     "writes brain/subEstCurrentHeld16.jsonl, the held-set record of the current estimated rather than told (FOLLOW-UP 21, registered as 16): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
+    ["tools/ship/subCrabReplicateStudy.mjs",
+     "writes brain/subCrabReplicateHeld17.jsonl, the held-set record of the crab arm replicated on fresh seeds (FOLLOW-UP 22, registered as 17): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
+    ["tools/ship/subEnergyStudy.mjs",
+     "writes brain/subEnergyHeld18.jsonl, the held-set record of what a mission costs in energy (FOLLOW-UP 23, registered as 18): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly them"],
     ["tools/ship/tankNavRun.mjs",
      "writes brain/tankNavRun.jsonl, the record of the tank navigation scene's registered run: the run is registered before it is flown and read once, so the door is the command its note gives and a page only READS the record"],
     ["tools/ship/controlDossier.mjs",

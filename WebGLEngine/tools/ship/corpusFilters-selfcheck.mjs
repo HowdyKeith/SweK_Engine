@@ -14,11 +14,19 @@
 // EVERY COUNT HERE IS A RELATION, NEVER A TYPED TOTAL. The census walks a tree that contains the census, so
 // totals move by one the moment this pair lands and again every round after. THE SHORTFALL (355 html) is the
 // invariant, and it is derived from the tree rather than typed.
+//
+// v4942 -- THE PER-SPELLING CACHE (section 1's "ONCE per file list" row). 3.0-4.1 s alone before, 1.23-1.33 s after,
+// and the grouping checked byte-identical to the uncached loop on the whole tree. SABOTAGES, each restored md5-identical:
+//   S1 the cache key made the spelling alone (`const k = src;`)            -> 1 red, this row (the fixture got the tree's answer)
+//   S2 the cache bypassed (`if (false && _admitted.has(k))`)                -> 1 red, this row (the second census re-ran 663)
+//   S3 a group handed the cached array itself (no .slice())                -> 2 red, this row and section 4's html-omission
+//      row, which read a list an earlier caller had emptied
 import fs from "node:fs";
 import path from "node:path";
 import { SOURCE_EXT } from "./moduleRefs.mjs";
 import {
     ENGINE, SELF, treeFiles, extOf, filterSites, groupByAdmitted, isPureExtension, census, MEASURED_V3614, reportLines,
+    admittedStats,
 } from "./corpusFilters.mjs";
 
 let fails = 0;
@@ -41,6 +49,24 @@ const files = treeFiles();
     ok("!! *** the census is computed once: a second ask returns the same site objects, in its own array ***",
        s1 !== s2 && s1.length === s2.length && s1.every((x, i) => x === s2[i]) && t1 !== t2 && t1.join() === t2.join(),
        "so one caller sorting its copy cannot reorder another's, and the tree is read once rather than per call");
+
+    // v4942: each spelling's admitted list is kept per (file list, spelling) -- see the note above admittedBy in
+    // corpusFilters.mjs. Three halves: a second census over the same tree runs no regex and gives the same answer; a
+    // fixture list asked AFTER the same spelling ran over the tree gets its own answer, not the tree's; and a caller
+    // emptying its group's list cannot empty the next caller's.
+    const a0 = admittedStats(), c1 = JSON.stringify(census(files)), a1 = admittedStats();
+    const c2 = JSON.stringify(census(files)), a2 = admittedStats();
+    const probe = [{ file: "x", src: "\\.(js|mjs)$" }];
+    const onTree = groupByAdmitted(probe, files)[0], onFixture = groupByAdmitted(probe, ["a.mjs", "b.js", "c.html"])[0];
+    const treeCount = onTree.count;
+    onTree.admitted.length = 0;
+    const again = groupByAdmitted(probe, files)[0];
+    ok("!! *** each spelling runs ONCE per file list: a second census runs no regex, and a fixture list gets its own answer ***",
+       a1.runs > a0.runs && a2.runs === a1.runs && a2.hits > a1.hits && c1 === c2 &&
+       treeCount > 2 && onFixture.admitted.join() === "a.mjs,b.js" && again.admitted.length === treeCount,
+       `the first census ran ${a1.runs - a0.runs} regexes, the second ${a2.runs - a1.runs} (${a2.hits - a1.hits} answered ` +
+       `from the cache); the probe admitted ${treeCount} tree files and ${onFixture.count} of the 3-file fixture after it, ` +
+       "and emptying one caller's list left the next caller's whole");
 }
 
 // ---- 2. GROUPING IS BY WHAT THEY ADMIT, PROVEN ON FIXTURES WHOSE ANSWERS WERE WORKED OUT FIRST -------------------------

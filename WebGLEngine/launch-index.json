@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 515,
+  "page": 518,
   "demo": 49,
   "builtin": 38
  },
@@ -231,6 +231,14 @@
    "id": "asteroids.html",
    "display": "Asteroids",
    "href": "/asteroids.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "atlantis-host.html",
+   "display": "Atlantis Host",
+   "href": "/atlantis-host.html",
    "section": null,
    "collision": false
   },
@@ -807,7 +815,7 @@
    "id": "coin-pusher.html",
    "display": "Coin Pusher",
    "href": "/coin-pusher.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1623,6 +1631,14 @@
    "id": "gallery.html",
    "display": "Gallery",
    "href": "/gallery.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "garden-host.html",
+   "display": "Garden Host",
+   "href": "/garden-host.html",
    "section": null,
    "collision": false
   },
@@ -2640,6 +2656,14 @@
    "display": "Path Tracer",
    "href": "/path-tracer.html",
    "section": "Renders",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "pdf-extract.html",
+   "display": "Pdf Extract",
+   "href": "/pdf-extract.html",
+   "section": null,
    "collision": false
   },
   {

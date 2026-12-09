@@ -12,6 +12,9 @@
 // SABOTAGE LOG (serial mutation pass of tools/ship/subCurrentStudy.mjs, one mutant per code line and operator, at most four of each operator on a line, one worktree): 86 mutants; 68 red on the first pass and 18 survivors read one by one: the table's column widths and decimals, its title line, the C1 line's text, the missing-cell ratio and the entry point.
 //   Rows were added (the exact cell line, the exact title, the exact C1 line, a missing designated cell with the reference present, the command run as a process with and without a good argument) and the pass was run again: 84 mutants, 82 red, 2 survivors, both EQUIVALENT: `process.argv[1] && ...` -> `||` (argv[1] is always set when a script runs) and `process.argv[1]` -> `argv[2]` in the same test (the process row passes arguments, so argv[2] is set; a run with NO arguments would differ and is the one thing not run here).
 //   NOT CHECKED, said plainly: the generator takes at most four mutants of an operator on a line; the DEV and HELD7 flights themselves are the module's gate's.
+//   6  FOLLOW-UP 20 E1, E2, the verdict and N1 to N5 on hand-made flights at each bar; the held20 and dev20 commands
+// FOLLOW-UP 20 SABOTAGE (2026-12-06, before DEV20 or HELD20; byte-safe worktree runner, this gate alone): M01 gain 4 2 | M02 E2 against any 1 | M03 E1 on x1.0 2 | M04 SURVIVES with either 1 | M05 N5 counting
+//   the told crab's losses 1 | M06 N5 off course at 3 m 1 | M07 HELD20 flown without --write 1 | M08 HELD20 printing the table 1 | M09 N4 at 56 2 | M10 N3 against any 1. None went 0 red.
 "use strict";
 import * as St from "./subCurrentStudy.mjs";
 import * as C from "../../brain/subCurrentNav.mjs";
@@ -96,6 +99,33 @@ console.log("\n5. THE COMMAND");
     ok("!! run as a command: `--set dev --seeds 1` exits 0 and prints the table; `--seeds 0` exits 2 and prints to stderr (the entry point is live and takes argv from the third place)", sp.status === 0 && /DEV set: 1 scenarios/.test(sp.stdout) && sb.status === 2 && /positive whole number/.test(sb.stderr), `${sp.status} ${sb.status}`);
     const w = go(["--set", "held7", "--seeds", "1", "--write"]);
     ok("!! --set held7 --seeds 1 --write puts brain/subCurrentHeld7.jsonl down with 8 JSON lines (1 seed x 2 strengths x 4 arms), each with set held7", w.code === 0 && w.wrote.length === 1 && /subCurrentHeld7\.jsonl$/.test(w.wrote[0][0]) && (() => { const ls = w.wrote[0][1].trim().split("\n"); return ls.length === 8 && ls.every((l) => JSON.parse(l).set === "held7" && JSON.parse(l).seed === 701); })());
+}
+console.log("\n6. FOLLOW-UP 20: THE VERDICT AND N1 TO N5 ON HAND-MADE FLIGHTS, AND THE COMMAND");
+{
+    const E = C.EST_DESIGNATED, T = C.EST_CEILING, F = C.REFERENCE;
+    ok("!! the bars: 5 more than any, at most 3 fewer than the told crab, collisions at most twice the told crab's, 57 at x1.0, 30 m off course, half; the output file", St.THRESH20.gain === 5 && St.THRESH20.keep === 3 && St.THRESH20.collideFactor === 2 && St.THRESH20.x10Reach === 57 && St.THRESH20.offCourseM === 30 && St.THRESH20.half === 0.5 && St.OUT20 === "brain/subCurrentEstHeld20.jsonl");
+    // 60 seeds a strength; `n` of each arm reached, the rest lost as `how`
+    const cell = (strength, arm, n, how = "timeout", o = {}) => Array.from({ length: 60 }, (_, i) => run(20001 + i, strength, arm, { posAtWindow: [0, 0], ticks: 7800, ...(i < n ? {} : lose(how, o)) }));
+    const flights = (est15, crab15, any15, est10 = 58, o = {}) => [...cell("x1.5", E, est15, o.how, o.lose), ...cell("x1.5", T, crab15, "collided", { ticks: 7800 }), ...cell("x1.5", F, any15), ...cell("x1.0", E, est10), ...cell("x1.0", T, 60), ...cell("x1.0", F, 56)];
+    const J = (rs) => St.judge20(St.summarize(rs, C.EST_ARMS), rs);
+    const a = J(flights(45, 48, 38)), e1at = J(flights(43, 46, 38)), e1off = J(flights(43, 46, 39)), e2off = J(flights(45, 49, 38)), z = J(flights(40, 48, 40));
+    ok("!! E1 at 5 more than any HELD and at 4 MISSED; E2 at 3 fewer than the told crab HELD and at 4 MISSED; SURVIVES with both, PARTLY with one, DOES NOT with neither",
+        a.e1 && a.e2 && a.verdict === "SURVIVES THE ESTIMATE" && e1at.e1 && e1at.e2 && !e1off.e1 && e1off.e2 && e1off.verdict === "PARTLY" && e2off.e1 && !e2off.e2 && e2off.verdict === "PARTLY" && !z.e1 && !z.e2 && z.verdict === "DOES NOT", JSON.stringify([a.verdict, e1off.verdict, e2off.verdict, z.verdict]));
+    const n3 = (ec, tc) => J([...cell("x1.5", E, 60 - ec, "collided"), ...cell("x1.5", T, 60 - tc, "collided"), ...cell("x1.5", F, 40), ...cell("x1.0", E, 58), ...cell("x1.0", T, 60), ...cell("x1.0", F, 56)]).n3;
+    ok("!! N3: the estimated arm's collisions at x1.5 at most twice the told crab's (4 against 2 HELD, 5 against 2 MISSED)", n3(4, 2) && !n3(5, 2));
+    ok("!! N4: 57 of 60 at x1.0 HELD, 56 MISSED", J(flights(45, 48, 38, 57)).n4 && !J(flights(45, 48, 38, 56)).n4);
+    const lostEarly = (offM, endedS) => J([...cell("x1.5", E, 50, "timeout", { posAtWindow: [offM, 0], ticks: 7800 }), ...cell("x1.5", T, 60), ...cell("x1.5", F, 40), ...cell("x1.0", E, 60), ...cell("x1.0", T, 60), ...cell("x1.0", F, 56)].map((r) => (r.arm === E && !r.reached && endedS ? { ...r, status: "collided", ticks: endedS * 30 } : r)));
+    const p = lostEarly(31, 0), q = lostEarly(29, 0), e = lostEarly(0, 62), f = lostEarly(0, 64);
+    ok("!! N5: a loss 31 m off the told crab at 63 s is early, 29 m is not; a collision at 62 s is early, at 64 s (on course) is not; only losses the told crab reaches are counted", p.n5 && p.lost === 10 && p.early === 10 && !q.n5 && q.early === 0 && e.n5 && !f.n5, JSON.stringify([p.early, q.early, e.early, f.early]));
+    const g2 = J([...cell("x1.5", E, 50, "timeout", { posAtWindow: [99, 0] }), ...cell("x1.5", T, 50), ...cell("x1.5", F, 40), ...cell("x1.0", E, 60), ...cell("x1.0", T, 60), ...cell("x1.0", F, 56)]);
+    ok("!! ...and when the told crab lost the same seeds, nothing is counted (N5 MISSED with no losses)", g2.lost === 0 && !g2.n5);
+    ok("!! a missing cell is a miss, never a throw", (() => { const x = safe(() => J([])); return !!x && !x.e1 && !x.e2 && x.verdict === "DOES NOT" && !x.n3 && !x.n4 && !x.n5; })());
+    ok("the verdict text names E1, E2, the verdict and N1 to N5", (() => { const t = St.verdictText20(a).split("\n"); return t.length === 6 && /THE CRAB SURVIVES THE ESTIMATE$/.test(t[0]) && /^N5 /.test(t[5]); })());
+    const go = (argv) => { const out = [], err = [], wrote = []; const code = safe(() => St.command(argv, { out: (m) => out.push(m), err: (m) => err.push(m), writeFile: (f2, c2) => wrote.push([f2, c2]) }), -1); return { code, out: out.join("\n"), err: err.join("\n"), wrote }; };
+    const h = go(["--set", "held20"]), r2 = go(["--read", "held7"]), r3 = go(["--read", "held20", "--set", "dev"]), w20 = go(["--set", "held20", "--seeds", "1", "--write"]), d20 = go(["--set", "dev20", "--seeds", "1"]);
+    ok("!! HELD20 is flown only with --write; --read takes held20 alone", h.code === 2 && /only with --write/.test(h.err) && r2.code === 2 && r3.code === 2);
+    ok("!! --set held20 --seeds 1 --write puts brain/subCurrentEstHeld20.jsonl down with 6 lines (1 seed x 2 strengths x 3 arms) and PRINTS NOTHING OF THEM", w20.code === 0 && w20.wrote.length === 1 && /subCurrentEstHeld20\.jsonl$/.test(w20.wrote[0][0]) && w20.wrote[0][1].trim().split("\n").length === 6 && w20.wrote[0][1].trim().split("\n").every((l) => JSON.parse(l).set === "held20" && JSON.parse(l).seed === 20001) && !/reached|E1|N[1-5]/.test(w20.out), w20.out);
+    ok("!! the DEV20 sanity run prints the three arms' table and the verdict lines", d20.code === 0 && /any\+crab-est/.test(d20.out) && /THE CRAB/.test(d20.out) && !/any\+margin/.test(d20.out));
 }
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

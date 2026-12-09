@@ -22,7 +22,7 @@
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as St from "./subSwitchStudy.mjs";
 import { signP } from "./subNoiseStudy.mjs";
 import * as SW from "../../brain/subSwitchNav.mjs";
@@ -136,7 +136,8 @@ console.log("\n5. THE TEXT AND THE COMMAND");
     ok("!! the paired block is announced in words: against the nominal belief, against kf@3 and against any+replan, gained / lost, with the sign test and the label post hoc", lines.includes("paired against the nominal belief, against kf@3 and against any+replan, gained / lost (exact sign test p; labelled post hoc):"));
     ok("!! the controls line says the controls held over 75 flights, or names what did not and misses E1", /^controls: every control flight is the flight it must be \(75 flights\)$/m.test(rd.o) && /^E1 .*: HELD$/m.test(rd.o) && /^controls: NOT HELD switch@0 3, kf@3 react-stop 4 \(75 flights\)$/m.test(run(["--set", "held15", "--seeds", "1"], { fly: fake, controls: () => ({ ok: false, checked: 75, bad: ["switch@0 3", "kf@3 react-stop 4"] }) }).o) && /^E1 .*: MISSED$/m.test(run(["--set", "held15", "--seeds", "1"], { fly: fake, controls: () => ({ ok: false, checked: 75, bad: ["x"] }) }).o));
     ok("!! a dev run writes nothing and ends with the verdict block", run(["--set", "dev", "--seeds", "1"], { fly: fake }).w.length === 0 && /E10 switch@3 reaches at least 5 more than any\+predict\+edge\+yield in react-stop: (HELD|MISSED)$/.test(run(["--set", "dev", "--seeds", "1"], { fly: fake }).o));
-    const im = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(path.join(HERE, "subSwitchStudy.mjs"))}).then(() => console.log("IMPORTED"))`], { encoding: "utf8", timeout: 60000 });
+    // v4939: a file:// URL, not a bare path -- on Windows import("C:\\...") is refused as an unknown URL scheme (the rig's verdict).
+    const im = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(pathToFileURL(path.join(HERE, "subSwitchStudy.mjs")).href)}).then(() => console.log("IMPORTED"))`], { encoding: "utf8", timeout: 60000 });
     ok("!! imported (not run as the command), the file prints nothing and flies nothing: the only output is the importer's own", im.status === 0 && im.stdout === "IMPORTED\n" && im.stderr === "", JSON.stringify(im.stdout.slice(0, 60)));
     const px = spawnSync(process.execPath, [path.join(HERE, "subSwitchStudy.mjs"), "--set", "dev", "--seeds", "1"], { encoding: "utf8", timeout: 400000 }), p2 = spawnSync(process.execPath, [path.join(HERE, "subSwitchStudy.mjs"), "--zzz"], { encoding: "utf8", timeout: 60000 });
     ok("!! run as a process: --set dev --seeds 1 flies the real controls (75 flights, every one the flight it must be) and the real flights and ends with the verdict block, exit 0; an unknown flag exits 2 with the reason on stderr", px.status === 0 && /controls: every control flight is the flight it must be \(75 flights\)/.test(px.stdout) && /E10 switch@3 reaches at least 5 more/.test(px.stdout) && p2.status === 2 && /unknown argument/.test(p2.stderr), `exit ${px.status} / ${p2.status}`);

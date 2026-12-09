@@ -4321,6 +4321,8 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
 
 ## Part 109. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (2), RESULT OF PART 108 (2026-12-01; `brain/lplc2PopulationMedianCellsRight.json` and `...Left.json`, each run once, committed unread at `6b013a14b`, then read ONCE together): **BOTH CARRY IT** -- the placement carries about three quarters of the gap (5.93 of 7.97), 0.05 short of the PLACEMENT line
 
+**NOTE ADDED 2026-12-06 (Part 115):** the reading and every number below stand. Its interpretation, that the placement carries about three quarters of the gap, does not: Part 114 tested it. The cells carry the difference; the median-cell gap is about two thirds median shape (3.86) and one third placement (2.07). See Parts 111 and 115.
+
 **Before the runs:**
 - The code was sabotaged: M1 to M17, every one red by name. Part 103's N14 was re-anchored and is red.
 - Both sides ran detached, about ten minutes, and were committed unread together.
@@ -4373,3 +4375,1230 @@ Keith, 2026-12-01: "lets do item 1" (`docs/HANDOFF-2026-12-01.md`, suggested rou
   - It should move each side by about 6 toward the other if the placement carries three quarters.
 - **A reported check of the two placements about Ache's position** (cheap, no loom): the counted cells' angular spacing (nearest-neighbour), density by distance from the loom, and the calibrated column spacing on each side.
   - It says what in the placement differs, before any exchange is built.
+
+## Part 110. WHAT IN THE PLACEMENT DIFFERS: THE TWO SIDES' PLACEMENTS ABOUT THE LOOM, A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, suggested rounds 1b and 2).
+
+**THE QUESTION.** Part 109 found that the placement carries about three quarters of the sides' gap (5.93 of 7.97 degrees of theta\*). "Placement" there is where each side's counted cells sit about the loom and how many are counted. This check says which aspect of the placement differs, before round 2 exchanges the placements. It runs no loom.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 109.
+- Part 48's run, while reading its structure for this registration:
+  - its counts: 88 right lobula-plate LPLC2 cells inside the map and 3 outside; 93 left inside and 1 outside. Parts 50 and 52 already gate these counts.
+  - the right's population summary: its centre at 3.78 degrees a column, and a median of 4.80 over Part 42's counted cells;
+  - one left cell's record (4.54 degrees a column);
+  - the left centre (Part 52's run): azimuth -62.3, elevation 8.2. The right centre is at 62.0, 4.6.
+- The counted cells per position, already in Part 109: right 87, 86, 85, 84, 83; left 92, 89, 88, 87, 86.
+- **Not seen:** any spacing, band count, distance distribution, per-position column spacing or pairing below.
+
+**THE PLACEMENTS (fixed now), exactly as the runs place them.**
+- Each side's own five positions: the fractions 0, 0.25, 0.5, 0.75 and 1 of the way from its calibrated centre to Ache's position (mirrored on the left), as Parts 85, 89 and 108.
+- At each position, `placeCellsCalibrated` on Part 48's run, counted within 75 degrees.
+- **The like-for-like check, before any reading:** the counted number at each position must be Parts 86 and 91's. If not, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**THE MEASURES, at each position, over the counted cells:**
+- **(a) Density:** each counted cell's distance to its nearest counted neighbour, in the loom's plane as placed (whole degrees, as the runs see them). The median of these.
+- **(b) About the loom:** each counted cell's angular distance from the loom's centre (the placement's own `d`).
+  - The median distance.
+  - The two-sample Kolmogorov-Smirnov statistic D between the sides' distances at the same fraction.
+- **(c) Column spacing:** each counted cell's calibrated degrees a column (Part 48's record). The median.
+
+**THE READINGS (fixed now), each over the five positions, the left against the right at the same fraction:**
+- **Density:**
+  - at a position, LOWER iff the left's median spacing is at most 0.90 of the right's; HIGHER iff at least 1.10; else ALIKE.
+  - **"THE LEFT IS DENSER"** iff at least 3 of the 5 positions read LOWER; **"THE LEFT IS SPARSER"** iff at least 3 read HIGHER; else **"ALIKE IN DENSITY"**.
+- **About the loom:**
+  - at a position, NEARER iff D >= 0.20 and the left's median distance is the smaller; FARTHER iff D >= 0.20 and it is the larger; else ALIKE.
+  - 0.20 is about the two-sample test's 5 % critical value for about 85 cells a side (1.36 sqrt(2/85) = 0.21). The cells are not independent samples, so it is used as a fixed line, not as a test.
+  - **"THE LEFT SITS NEARER THE LOOM"** iff at least 3 positions read NEARER; **"THE LEFT SITS FARTHER FROM THE LOOM"** iff at least 3 read FARTHER; else **"ALIKE ABOUT THE LOOM"**.
+- **Column spacing:**
+  - as density: LOWER iff at most 0.90 of the right's median, HIGHER iff at least 1.10.
+  - **"THE LEFT'S COLUMNS ARE FINER"** iff at least 3 read LOWER; **"COARSER"** iff at least 3 read HIGHER; else **"ALIKE IN COLUMN SPACING"**.
+- The 10 % line is a stated choice: a tenth in spacing is about a fifth in density.
+
+**REPORTED (no reading):**
+- At each position, the counted cells in the bands 0 to 15, 15 to 30, 30 to 45, 45 to 60 and 60 to 75 degrees from the loom, each with its density per 1000 square degrees of the loom's plane.
+- The count within 45 degrees: the loom's largest radius (90 degrees across).
+- The spacing and column-spacing medians of the cells within 45 degrees.
+- **The mirrored pairing, for round 2:**
+  - the left's cells mirrored into the right eye (azimuth negated, as Part 94);
+  - the right's 88 paired one to one with the 93 mirrored left cells, by least total great-circle distance (the Hungarian method);
+  - the median and the largest pair distance;
+  - the 5 left cells left unpaired, each with its angular distance from Ache's position (mirrored).
+
+**EXPECTATIONS.**
+- The left has 93 cells in the map against the right's 88. Over the same field of view that is about 3 % closer spacing, under the 10 % line.
+- **Density:** "ALIKE", about 55 %; "DENSER", about 35 %; "SPARSER", about 10 %.
+- **About the loom:** "ALIKE", about 50 %; "NEARER", about 40 %; "FARTHER", about 10 %.
+- **Column spacing:** both sides are placed through the same map, at mirrored positions. "ALIKE", about 70 %; "FINER", about 15 %; "COARSER", about 15 %.
+- If all three read ALIKE, the placement's share in Part 109 sits in the cells' exact arrangement and count, not in a gross difference. Round 2 is then the only test.
+
+**What it would not say.**
+- Whether any difference found changes theta\*: round 2 tests that.
+- Whether the left's placement is the eye's or the calibration's, or the reconstruction's part.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]` writes `brain/lplc2PopulationPlacementCheck.json` once (both sides, the pairing included); one read.
+
+## Part 111. WHAT IN THE PLACEMENT DIFFERS, RESULT OF PART 110 (2026-12-06; `brain/lplc2PopulationPlacementCheck.json`, run once, committed unread at `8e390c8a8`, then read ONCE; a reported check): **ALIKE IN DENSITY**, **ALIKE ABOUT THE LOOM**, **ALIKE IN COLUMN SPACING** -- no gross difference between the two placements
+
+**Before the run:**
+- The code was sabotaged: P1 to P34, every one red by name.
+- On the first pass P9 crashed the gate instead of failing a row: its fixture threw outside any row. The section's fixtures are now built through a wrapper, so a throw fails its row; the eleven mutants on those rows were run again and are red by name.
+- Every earlier mutant's anchor is still unique.
+
+**THE LIKE-FOR-LIKE CHECK: PASSED.** The counted cells at every position are Parts 86 and 91's.
+
+**THE PLACEMENTS AT THE FIVE POSITIONS (each side's own path; fractions of the way to Ache's position):**
+
+| f | counted R / L | spacing median R / L (L/R) | distance from the loom, median R / L (D) | degrees a column, median R / L (L/R) | within 45 R / L |
+|---|---|---|---|---|---|
+| 0 | 87 / 92 | 9.43 / 9.92 (1.05) | 41.13 / 42.80 (0.06) | 4.88 / 4.81 (0.99) | 49 / 51 |
+| 0.25 | 86 / 89 | 9.35 / 9.90 (1.06) | 40.79 / 41.84 (0.07) | 4.88 / 4.78 (0.98) | 48 / 51 |
+| 0.5 | 85 / 88 | 9.22 / 9.87 (1.07) | 40.51 / 40.26 (0.04) | 4.88 / 4.77 (0.98) | 49 / 49 |
+| 0.75 | 84 / 87 | 9.22 / 9.85 (1.07) | 40.95 / 40.98 (0.07) | 4.86 / 4.75 (0.98) | 53 / 51 |
+| 1 | 83 / 86 | 9.22 / 9.49 (1.03) | 41.30 / 40.14 (0.06) | 4.85 / 4.73 (0.98) | 51 / 52 |
+
+- **Every position reads ALIKE on all three measures.** The largest spacing ratio is 1.07 against the 1.10 line. The largest D is 0.07 against 0.20. Column spacing is within 2 %.
+- **The bands** (counted cells at 0-15, 15-30, 30-45, 45-60 and 60-75 degrees from the loom):
+  - at Ache's position (f 1): right 7, 19, 25, 19, 13; left 9, 16, 27, 21, 13;
+  - at f 0: right 7, 18, 24, 25, 13; left 6, 19, 26, 24, 17.
+  - The left's extra counted cells are in the outer band at f 0 and 0.25 (17 against 13 and 15). At f 0.75 and 1 it has two more cells within 15 degrees of the loom (9 against 7) and three fewer at 15 to 30.
+- **Within 45 degrees** (the loom's largest radius): right 49, 48, 49, 53, 51; left 51, 51, 49, 51, 52. The spacing medians there: right 8.25, 8.77, 8.25, 8.25, 8.49; left 8.06, 8.06, 8.06, 8.60, 8.25.
+- **The left is not denser; it is slightly sparser.** Its spacing median is 3 to 7 % larger, although it counts 3 to 5 more cells. Its extra cells spread over a slightly wider field rather than packing closer.
+
+**THE MIRRORED PAIRING (reported, for round 2):**
+- The right's 88 cells paired with the 93 mirrored left cells: **median pair distance 5.58 degrees, largest 14.87**.
+  - Half the pairs sit within 5.6 degrees, against a spacing of about 9.2 to 9.9.
+  - The two arrangements are similar, but not the same, at the scale of one cell's spacing.
+- **The 5 left cells left over**, by angular distance from Ache's position (mirrored): 520764 at 36.55, 22557 at 37.03, 33303 at 58.30, 29702 at 72.22 and 25136 at 84.07. Four are within the 75-degree reach at Ache's position, two within the loom's 45.
+
+**THE READINGS (fixed first): ALIKE IN DENSITY; ALIKE ABOUT THE LOOM; ALIKE IN COLUMN SPACING.**
+
+**Against the expectations (written first):**
+- **Density:** "ALIKE", about 55 %: YES. "DENSER", about 35 %: NO; the left is, if anything, a little sparser.
+- **About the loom:** "ALIKE", about 50 %: YES.
+- **Column spacing:** "ALIKE", about 70 %: YES.
+- The registration said what this would mean: Part 109's placement share would sit in the cells' exact arrangement and count, not in a gross difference, and round 2 would then be the only test.
+
+**What it says.**
+- **No gross difference between the placements.** About the same loom, the two sides' counted cells are as dense, sit at the same distances, and have the same column spacing.
+- **If the placement carries Part 109's share, it is in the fine arrangement:**
+  - which cell sits where, at the scale of one spacing (the pairs are 5.6 degrees apart at the median);
+  - and the few extra counted cells (3 to 5, two of them near the loom at f 0.75 and 1).
+- **It also exposes an assumption in Part 109's attribution.**
+  - Part 109 compared each side's median cell at each side's own placement. Its "placement" share assumed the median shapes do not matter, from Part 105.
+  - But Part 105 exchanged the median shapes with each cell's variation kept. With the variation removed, the median shapes were never exchanged.
+  - So Part 109's 5.93 could be the median shapes acting where there is no variation, not the placement. Nothing yet tells the two apart.
+
+**What it would not say.**
+- Whether the fine arrangement changes theta\* (round 2 runs that).
+- Whether the left's placement is the eye's or the calibration's.
+
+**What it leaves (round 2, registered next as Part 114):**
+- **The placement exchanged:** each side's cells, own shapes kept, at the other side's placement, paired as here.
+- **The median cells crossed** (cheap, and it settles the assumption above): each side's placement with the other side's median cell. With Part 108's two runs this completes a two-by-two of placement against median shape, with the variation removed.
+
+## Part 112. A SECOND LATTICE CALIBRATION, DRA FIRST, REGISTERED (2026-12-06, before any direction or angle of the eye map is read)
+
+**RENUMBERED AT THE MERGE, said plainly.** This Part and Part 113 were registered, run and read in a session whose clone did NOT have Parts 46 to 111 (the other chat's line, pushed to the same branch while this one worked from the 2026-11-30 handoff). They were written as "Part 46" and "Part 47", and `brain/flyLatticeCalibration.json`'s `registered` field still says Part 46 (the file is kept as it was committed unread). Their text below is as registered; only the headings and the cross-references are renumbered. Parts 46 to 49 had already calibrated the lattice another way; Part 113 sets the two side by side.
+
+### Why
+Every LC4 and LPLC2 cell here has a lattice position (`vendor/male-cns/giant-fiber-visual-retinotopy.json`, the lobula centroid `lo.x`, `lo.y`), but the lattice was never tied to visual angle: Part 42's population ran at **5 degrees a lattice column, a figure from memory, flagged UNVERIFIED**. Zhao et al. 2025 (Nature, doi 10.1038/s41586-025-09276-5) mapped each medulla column of the FAFB volume to the viewing direction of its ommatidium (micro-CT of the eye). This round carries that map onto the male-cns lattice and gives every LC4 and LPLC2 cell an azimuth and an elevation.
+
+### The data
+**The eye map:** `github.com/reiserlab/eyemap_T4`, commit 99d2a43 (2025-07-09), cloned read-only through the session's git proxy; its code is read, never run. Licence **GPL-3**: by Keith's decision (2026-11-30) the derived per-cell angles may be committed, credited to Zhao et al.; none of the repository's files are.
+
+| file | bytes | sha256 | what is used |
+|---|---|---|---|
+| `data/eyemap.RData` | 182,218 | `c3f63c69afdc3f381cdafabb1d376b8e25ec5a71bce67550ae42fcdd79cf618e` | `eyemap` (778 rows: [Mi1 index, lens index]), `ucl_rot_sm` (778 unit vectors, the smoothed ommatidial directions) |
+| `data/med_ixy.RData` | 2,337 | `4c2430e8e2b8e488d2d26643e141b1622d46b464ea3f43b016d0cb0b27bd5ff7` | `med_ixy` ([Mi1 index, hex x, hex y]) |
+| `data/hexnb_ind_dist.RData` | 44,853 | `6827b5c2005320152f029eff8f603249f4bd129f1b004976562fc40a69900d5c` | `nb_dist_ucl` (each column's angle to its six neighbours, radians), `nbco` (the neighbour offsets) |
+| `data/Mi1_ind.RData` | 561 | `6993aca23a14ecc66179f2d7ddbdf0035fd2ba5ede46cad344c1130ed1a0d6d8` | `Mi1_ind_DRA` (42 dorsal-rim columns, as Mi1 indices) |
+
+**Read before this registration, said plainly:** the objects' names and shapes; the authors' code for the frame and the hex axes; and two method checks on male-cns, not on the map: (1) male-cns lobula column ROIs `LO_<side>_col_x_y` ARE the medulla hex ids (Tm1, Tm2, Tm9: 95 to 97 % of cells have their top lobula column at their `assignedOlHex`, the misses one column off; 2026-11-30); (2) male-cns's hex neighbours are (+-1,0), (0,+-1), (1,1), (-1,-1) on both sides (Mi1 cells' spill into adjacent columns) -- exactly Zhao's `nbco`. No direction, angle or DRA position of the map was read.
+
+**The frame (the authors' own, `eyemap_func.R`):** z is the normal to the eye's equatorial plane (fitted to the ommatidial chirality rows), x the front, y the fly's LEFT. Elevation = 90 - theta (theta from +z); azimuth = atan2(y, x), **positive to the left**, in (-180, 180]. The map is the **right** eye. **male-cns:** the columns are the Mi1 cells with an `assignedOlHex1/2`, per `somaSide`; the dorsal-rim columns are the top medulla column ROI (`ME_<side>_col_x_y`, by synapses) of every R7d and R8d cell, per side. Both read through Neuprint with the environment's token.
+
+### The method
+Zhao's columns: each `eyemap` row with its hex (x, y) from `med_ixy` (by Mi1 index), its direction from `ucl_rot_sm`, and its local angle = the mean of its finite neighbour angles in `nb_dist_ucl`, in degrees. The DRA columns: `Mi1_ind_DRA` resolved through `med_ixy`; **if any of the 42 does not resolve to a mapped column, the tool stops** (the index's meaning is then not what this registration assumes). Hex coordinates embed in the plane as x a + y b with a = (1, 0), b = (-1/2, sqrt 3 / 2) (so (1,0), (1,1), (0,1) are unit neighbours).
+
+**Method A (the lattice, primary), per side:** over the 12 symmetries of the hex lattice (the integer maps that carry the six neighbour offsets onto themselves) and every integer offset t with |t_x|, |t_y| <= 60, map male-cns's columns onto Zhao's grid and score, in order: (1) the number of male-cns DRA columns landing ON a Zhao DRA column, (2) the number of male-cns columns landing on any Zhao column, (3) the smaller |t_x| + |t_y|, (4) the symmetry's index. The best is the alignment. **The left eye** is taken as the right eye's mirror: its directions are Zhao's with y negated (an assumption; Zhao mapped one eye). Each side gets its own symmetry and offset, so the lattice's handedness is the data's, not assumed.
+
+**Method B (stretch, reported against A):** the same symmetry as A, then the affine map that carries male-cns's column cloud's mean and covariance (embedded) onto Zhao's (A = C_z^(1/2) C_m^(-1/2), symmetric square roots). Male-cns has about 880 columns a side against FAFB's 778; A keeps columns one to one and lets the extra ones fall off the edge, B spreads them over the whole eye. Their difference is this round's measure of how much the answer depends on the choice.
+
+**A cell's direction:** its `lo` centroid through the method's map, then the inverse-distance mean of the unit vectors of the 3 nearest Zhao columns (embedded), normalised. **EDGE** (method A): the mapped centroid's nearest Zhao column is more than 1.0 lattice unit away. **The cell's local angle:** the local angle of that nearest column.
+
+### The questions and their readings
+**Q1, THE FIT (reported per side):** h = the share of male-cns DRA columns landing on a Zhao DRA column (method A); o = the male-cns columns landing on a Zhao column, as a share of Zhao's columns; the symmetry and offset chosen.
+
+**Q2, THE CALIBRATION.** `THE LATTICE IS CALIBRATED` when on both sides h >= 0.5, at least 90 % of the LC4 and LPLC2 cells are not EDGE, and the median angle between a cell's method A and method B directions is at most 10 degrees; `THE LATTICE IS CALIBRATED ROUGHLY` when h >= 0.3 on both sides and that median is at most 20 degrees; else `THE LATTICE IS NOT CALIBRATED`.
+
+**Q3, DEGREES A COLUMN.** The median, over the LC4 and LPLC2 cells (method A), of their local angle. Reading: `5 DEGREES A COLUMN HOLDS` when it is within 4 to 6 degrees, else `<x> DEGREES A COLUMN, NOT 5`. Part 42's `POP.degPerCol` is not changed here.
+
+**Q4, WHERE THE GIANT FIBER'S LOOMING CELLS LOOK (reported).** Per type and side: the azimuth and elevation ranges (5th to 95th percentile) and medians; the number of cells whose direction is within 20 degrees of Ache et al.'s loom (elevation 11 degrees, azimuth 50 degrees **to the cell's own side**, i.e. -50 in this frame for right-side cells and +50 for left).
+
+### What will be built
+`tools/flyLatticeCalibration.py` (reads the four map files by path with `rdata`, the male-cns columns and DRA through Neuprint, the retinotopy file; writes one JSON; prints only what it wrote) and `brain/flyLatticeCalibration.json`: the alignment per side, the readings, and every LC4 and LPLC2 cell's azimuth, elevation (both methods), EDGE flag and local angle. Committed before it is read, then read once here. Not gated (as the male-cns bakes).
+
+### Expectations, recorded BEFORE anything is read
+Q2: CALIBRATED 25, ROUGHLY 45, NOT 30. Q1: h >= 0.5 on both sides 50. Q3: 5 DEGREES HOLDS 55 (below 4: 25, above 6: 20). At least 90 % of the LC cells not EDGE 70. Q4: the LPLC2 medians lie in the front half (|azimuth| < 90) 70; at least 10 cells of each type within 20 degrees of Ache's loom 60.
+
+### What this does NOT say
+Zhao's eye is one female fly (FAFB) and male-cns one male fly: a lattice carried from one to the other assumes the column grid and the eye correspond, which this round tests only through the DRA and the two methods' agreement. The left eye is a mirror by assumption. A cell's direction is its dendritic centroid's column, not its receptive field.
+
+## Part 113. THE SECOND LATTICE CALIBRATION, RESULT (2026-12-06): CALIBRATED BY ITS OWN RULES -- BUT ON THE RIGHT EYE IT AND PART 48 DISAGREE BY A MIRROR, AND ITS RULES DID NOT TEST THAT (see the last section)
+
+**NOTE ADDED 2026-12-06 (Part 117):** the layers' directions choose between the two right-eye orientations. Under R0 the right's layers 1 and 2 point the wrong way (MIRRORED: 0 of 89 cells' layer 1 on the back side); under Part 48's R0S all four point as the fly's. The right stays on R0S. The numbers below stand; the last section's question is answered in Part 117, and its note on the symmetries (a mirror on the left, none on the right) is read again there.
+Read from `brain/flyLatticeCalibration.json` (built by `tools/flyLatticeCalibration.py` from Zhao et al.'s four map files, sha256 as registered, and male-cns through Neuprint; run twice, the same bytes), committed before it was read and read once. Nothing was seen before the commit except that the tool's stop rule did not fire (all 42 DRA indices resolved to mapped columns).
+
+**The readings, as the tool printed them:** Q2 `THE LATTICE IS CALIBRATED`. Q3 `5 DEGREES A COLUMN HOLDS`.
+
+**Q1, the fit.** Right: the identity symmetry, offset (-18, -22); **29 of male-cns's 42 DRA columns land on Zhao's DRA (h = 0.69)**; 740 of Zhao's 778 columns are covered (o = 0.95; male-cns has 886 columns on this side). Left: **the swap symmetry (x, y) -> (y, x), a reflection**, offset (-20, -19); 24 of 41 DRA columns (h = 0.585); 769 of 778 covered (0.99; 875 columns). **The method chose freely among the 12 symmetries per side and picked a mirror for the left eye and none for the right**, which is what two mirror-image eyes on the same coordinates should give: a check the data passed, not an assumption it was given. (The left eye's DIRECTIONS are still the right eye's mirrored, by assumption.)
+
+**Q2, the calibration.** 97.1 % of the 311 LC4 and LPLC2 cells are interior (9 EDGE: LC4 right 3, LPLC2 right 5, LPLC2 left 1). The two methods -- one column to one column (A) and the stretched whole-eye map (B) -- agree to a **median 6.0 degrees** (90th percentile 15.2); by side, right 9.1, left 4.6. So the cells' directions are good to about 5 to 10 degrees, with the right side's nearer the registered 10-degree line: the right lattice has 108 more columns than Zhao's, and B spreads them where A drops them.
+
+**Q3, degrees a column.** The cells' local inter-ommatidial angle: **median 4.83 degrees** (10th to 90th percentile 4.03 to 5.84), the same on both sides. **Part 42's 5 degrees a column holds AS A MEDIAN SPACING** within the registered 4 to 6 degrees (Part 49: 4.80). It does not hold as a step: Part 49 found the lattice's two diagonal steps at the right population's centre to be 3.0 and 8.1 degrees, so the scale is anisotropic, which this round's median does not see. `POP.degPerCol` is not changed.
+
+**Q4, where the looming cells look** (azimuth positive to the fly's left; 5th percentile / median / 95th):
+
+| cells | azimuth | elevation | within 20 deg of Ache's loom |
+|---|---|---|---|
+| LC4 right (55) | -124 / **-57** / -11 | -51 / 3 / 53 | 8 |
+| LC4 left (71) | 5 / **62** / 125 | -45 / 5 / 55 | 10 |
+| LPLC2 right (91) | -129 / **-60** / -11 | -46 / 3 / 50 | 15 |
+| LPLC2 left (94) | 2 / **61** / 126 | -39 / 5 / 53 | 13 |
+
+**The Giant Fiber's looming cells cover each eye from near the front (about 10 degrees off the midline) to well behind (about 125 degrees), and from 45 degrees below the equator to 50 above, centred about 60 degrees to the side and just above the equator.** Ache et al.'s loom (50 degrees to the side, 11 up) sits close to the populations' centre; 46 cells (18 LC4, 28 LPLC2) look within 20 degrees of it. The right side's azimuths come out negative and the left's positive, as they must.
+
+**What this changes.** The lattice now has degrees: a loom anywhere on the eye can be placed on the LC4 and LPLC2 cells by its azimuth and elevation, which is what the Giant Fiber model (`brain/flyGfLoomModel.mjs`, no spatial term) and Part 42's population lacked. The population's 5 degrees a column was a good guess (4.8), and its loom centred on the population's mean position is close to Ache's (60 against 50 degrees azimuth).
+
+**Expectations, hit and missed (registered in Part 112).** Held: h >= 0.5 on both sides (50); 5 DEGREES HOLDS (55); at least 90 % of the cells interior (70: 97 %); the LPLC2 medians in the front half (70: about 60 degrees); at least 10 cells of each type within 20 degrees of Ache's loom (60: LC4 18, LPLC2 28). Missed: **Q2, I gave CALIBRATED 25 (ROUGHLY 45) and it read CALIBRATED** -- by the median 6.0 degrees against the 10-degree line; the right side alone (9.1) is close to it.
+
+**What this does NOT say.** One female eye (Zhao's, FAFB) carried onto one male lattice; the DRA anchors only 58 to 69 % of its columns exactly; the left eye's directions are a mirror by assumption; a cell's direction is its dendritic centroid's column, not its receptive field (Part 3's footprints are 2 to 3 columns, about 10 to 15 degrees, in radius). The EDGE cells' directions are extrapolated.
+
+### AGAINST PARTS 46 TO 49 (written AFTER this result was read, at the merge that brought Parts 46 to 111 into this clone)
+- **The left eye: the two calibrations agree.** Part 48 took R0S + (-19, -19); this round took the swap (R0S) + (-20, -19). Cell by cell (`brain/flyLatticeCalibration.json` against `brain/flyLatticeCalibration48Run.json`, its frame mirrored into this one): **median 5.2 degrees apart, 90th percentile 8.8** -- inside this round's own method spread.
+- **The right eye: they do not.** Part 48 took R0S + (-20, -20) (the outline chose first, the DRA within the outline's set); this round took R0 + (-18, -22) (the DRA chose first) -- **exactly the "DRA's own choice" Part 47 already reported** (line "Fixing the convention alone ..."). On the right the DRA barely separates them: 29 DRA columns on Zhao's under R0 against 28 under R0S. The cells' directions differ by **a median 52.5 degrees (90th percentile 107)**: both put the population's centre about 60 degrees to the side and 3 to 5 up, but lay its cells out as mirror images about it.
+- **So this round's CALIBRATED is not a better reading than Part 49's IN PART.** Its criteria (DRA hits, cells inside, the stretch method's agreement) never asked whether a runner-up orientation was nearly as good, and on the right one is; the stretch method B shares A's orientation, so its 6-degree agreement could not catch it. What the round adds is a measurement: **the right eye's cell layout depends, by about 50 degrees a cell, on whether the outline or the DRA decides the orientation**, while the centre, the scale (4.8 degrees a column) and the left eye do not.
+- **For the line:** Parts 50 to 111 rest on Part 48's R0S. A round that re-ran a right-eye result under R0 would say how much of it is the orientation; the left (which the two calibrations share) is unaffected. Not done here.
+## Part 114. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3): THE PLACEMENTS EXCHANGED, AND THE MEDIAN CELLS CROSSED, REGISTERED (2026-12-06; before its code and before any run)
+
+**RENUMBERED AT THE MERGE, said plainly.** This Part and Part 115 were registered, coded, run and read as "Part 112" and "Part 113" (commits `903c29d02`, `8c0a032e5`, `7b0616a7b`, `b3094e152`), before the other chat's Parts 112 and 113 (the second lattice calibration) reached this clone; theirs reached the branch first, so these take the next numbers. Only the headings and the cross-references in this note, the backlog and the handoff are renumbered. **The code keeps the number it was registered under:** `EXCH112`, `exchangePlan112`, `readExchange112`, `crossedEffects112`, `readCrossed112`, the selfcheck's section 39 and its mutants Q1 to Q36, and the take tool's `--exchange` and `--crossed-medians` strings. **So do the four run files,** committed unread: their `registered` fields say "Part 112 (I)" and "Part 112 (II)". Their text below is as registered and read, with the numbers changed.
+
+Keith, 2026-12-06: "lets do 1b and then round 2" (`docs/HANDOFF-2026-12-01.md`, suggested round 2, `fly-lplc2-placement-exchanged`).
+
+**THE QUESTION.**
+- Part 109: with every cell its side's median cell, the sides' gap is 5.93 of 7.97. It read that as the placement carrying about three quarters.
+- Part 111: the placements show no gross difference. It also found Part 109's attribution untested: with the variation removed, the median shapes were never exchanged.
+- **This round tests both:**
+  - **(I) The placements exchanged:** each side's cells, own shapes kept, at the other side's placement.
+  - **(II) The median cells crossed:** each side's placement with the other side's median cell. With Part 108's two runs it makes a two-by-two of placement against median shape.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 111, including Part 111's pairing.
+- Checked for this design (counts only): every inside cell has its own measured geometry, the right's 88 in Part 66's run (91 cells) and the left's 93 in Part 91's (94).
+- **Not seen:** any exchanged or crossed run.
+
+**THE PAIRING (fixed now): Part 110's.**
+- The left's cells mirrored into the right eye (azimuth negated), and the right's 88 paired one to one with the 93 mirrored left cells by least total great-circle distance (the Hungarian method on Part 48's run).
+- The 5 left cells left over: 520764, 22557, 33303, 29702 and 25136.
+
+**(I) THE PLACEMENTS EXCHANGED (fixed now).**
+- **(A) The left's cells at the right's placement:**
+  - the right's placement, path and five positions, exactly as Part 85 (Part 86's counted);
+  - each right slot holds its paired left cell, its own arms by Part 70's rule (Part 91's per-cell geometry), mirrored into the right's frame by exchanging +x and -x (as Parts 94 and 103);
+  - the 5 left-over left cells are not used.
+- **(B) The right's cells at the left's placement:**
+  - the left's placement, path and five positions, exactly as Part 89 (Part 91's counted);
+  - each left slot holds its paired right cell, its own arms by Part 70's rule (Part 85's), mirrored into the left's frame;
+  - **each of the 5 unpaired left slots** holds a second copy of the right cell nearest it (great-circle, mirrored). The left's count is kept, and no cell shape is invented.
+  - **A reported variant (B'):** the same with the 5 unpaired slots left empty (no cell placed). No reading is made on it.
+- Part 68's field for every cell, as Parts 89, 103 and 108. The coupling of Part 59 and Part 42's four looms, as there.
+- **The like-for-like check, before the reading:** (A)'s counted at each position must be Part 86's and (B)'s Part 91's. If not, the result reads **"NOT LIKE FOR LIKE"** and no reading is made.
+
+**(I)'S READING (fixed now).** M_A and M_B are the medians over the five positions of (A)'s and (B)'s own theta\*. M_R 47.15 and M_L 39.18 are the sides' own (Parts 86 and 91), computed at the read from their files; the gap is 7.97.
+- **"THE PLACEMENT CARRIES THE DIFFERENCE"** iff the right's cells at the left's placement fall by at least half the gap (M_B <= M_R - 3.99) AND the left's cells at the right's placement rise by at least half (M_A >= M_L + 3.99).
+- **"IT DOES NOT"** iff each moves by less than a quarter of the gap toward the other (under 1.99), or away.
+- Otherwise **"IN PART"**.
+- These are Part 103's lines, so the two exchanges read alike.
+
+**(II) THE MEDIAN CELLS CROSSED (fixed now).**
+- **(C)** the right's placement, path and five positions, every counted cell the LEFT's median cell (Part 108's left arms, mirrored into the right's frame);
+- **(D)** the left's placement, path and five positions, every counted cell the RIGHT's median cell (Part 108's right arms, mirrored into the left's frame).
+- Otherwise exactly as Part 108's two runs.
+- **The like-for-like check:** (C)'s counted must be Part 108's right and (D)'s Part 108's left.
+
+**(II)'S READING (fixed now).** theta(placement, median cell) over the five positions' medians:
+- From Part 108: theta(R, R) 41.13 and theta(L, L) 35.20, computed at the read from Part 108's files. The gap' is 5.93.
+- The new: theta(R, L) from (C) and theta(L, R) from (D).
+- **The placement's effect** = [(theta(R, R) - theta(L, R)) + (theta(R, L) - theta(L, L))] / 2. **The shape's effect** = [(theta(R, R) - theta(R, L)) + (theta(L, R) - theta(L, L))] / 2. The two sum to the gap'.
+- **"IN THE MEDIAN CELLS, THE PLACEMENT CARRIES THE GAP"** iff the placement's effect is at least 3/4 of the gap'.
+- **"IN THE MEDIAN CELLS, THE SHAPE CARRIES THE GAP"** iff it is at most 1/4, a negative effect included.
+- Otherwise **"BOTH CARRY IT"**. These are Part 108's lines.
+- **Reported:** the interaction, theta(R, R) - theta(R, L) - theta(L, R) + theta(L, L).
+
+**ALSO REPORTED, for every run:** each population's theta\* at each position beside its own side's; the coupled theta\* (Ache's linear LC4); the counted number; and, for (B), how many filled slots are counted at each position.
+
+**THE MIRROR.** Every exchange and crossing mirrors a cell's arms by exchanging +x and -x, as Parts 94 and 103. The gate checks that the mirrored cell's sub-fields and inhibitory territories are the exact mirror image of the original's, pixel for pixel.
+
+**EXPECTATIONS.**
+- **(I):** Part 111 found no gross placement difference, and the shapes' variation carries a quarter or more.
+  - "THE PLACEMENT CARRIES THE DIFFERENCE", about 20 %;
+  - "IN PART", about 40 %;
+  - "IT DOES NOT", about 40 %.
+- **(II):** the left's median cell has smaller, less lopsided sub-fields (Part 91), and smaller sub-fields lower theta\* (Part 64). Part 105 found the shapes matter little when the variation is kept, but larger cells may dominate there.
+  - "THE SHAPE CARRIES THE GAP", about 35 %;
+  - "BOTH", about 40 %;
+  - "THE PLACEMENT CARRIES THE GAP", about 25 %.
+
+**What it would not say.**
+- Which aspect of the fine arrangement matters, if (I) reads that the placement carries the difference.
+- Whether the left's placement is the eye's or the calibration's, or the reconstruction's part.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**The code, after this commit.** In `tools/ship/takeLplc2Population.mjs`, each run is written once and both sides are read once, together:
+- `--gf --per-cell --exchange [--side L] [--write | --read]` writes `brain/lplc2PopulationExchangeAtRight.json` (A) and `...ExchangeAtLeft.json` ((B), with (B') in it).
+- `--gf --per-cell --crossed-medians [--side L] [--write | --read]` writes `brain/lplc2PopulationCrossedMediansRight.json` (C) and `...Left.json` (D).
+
+## Part 115. WHAT IN THE LEFT CELLS LOWERS THEIR THRESHOLD (3), RESULT OF PART 114 (2026-12-06; `brain/lplc2PopulationExchangeAtRight.json`, `...ExchangeAtLeft.json`, `...CrossedMediansRight.json` and `...CrossedMediansLeft.json`, each run once, committed unread together at `7b0616a7b`, then read ONCE): (I) **IT DOES NOT** -- the placement does not carry the difference; the cells do. (II) **BOTH CARRY IT**, the median shape the larger share (3.86 of 5.93)
+
+**Before the runs:**
+- The code was sabotaged: Q1 to Q36, every one red by name.
+  - On the first pass Q25 and Q30 read 0 red: the read rows did not pin where the sides' own medians come from. Both rows now pin them, and the mutants on those rows were run again: red.
+  - The new blocks made eight earlier anchors ambiguous (Part 103's N6, N7, N14; Part 108's M8, M9, M15; Part 110's P27, P30). They were re-anchored and are red again.
+- The gate checks the mirror pixel for pixel: a cell's mirrored sub-fields and inhibitory territories ARE the mirror image of the original's.
+- The four runs went detached in parallel, about 35 minutes, and were committed unread together.
+
+**THE LIKE-FOR-LIKE CHECKS: PASSED.** (A)'s and (B)'s counted are Parts 86 and 91's at every position; (C)'s and (D)'s are Part 108's.
+
+**THE POPULATIONS' OWN THETA\* (fractions 0, 0.25, 0.5, 0.75, 1 of the way to Ache's position):**
+
+| placement | cells | 0 | 0.25 | 0.5 | 0.75 | 1 | median |
+|---|---|---|---|---|---|---|---|
+| right | the right's own (Part 86) | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right | **the left's (A)** | 43.11 | 36.87 | 36.87 | 43.47 | 36.53 | **36.87** |
+| left | the left's own (Part 91) | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left | **the right's (B)** | 51.05 | 51.05 | 48.67 | 50.84 | 40.46 | **50.84** |
+| right | the right's median cell (Part 108) | 41.13 | 41.26 | 41.40 | 39.19 | 39.07 | **41.13** |
+| right | **the left's median cell (C)** | 36.87 | 37.04 | 37.04 | 37.13 | 37.07 | **37.04** |
+| left | the left's median cell (Part 108) | 36.87 | 35.20 | 32.73 | 32.77 | 37.19 | **35.20** |
+| left | **the right's median cell (D)** | 38.94 | 38.83 | 36.34 | 36.43 | 38.94 | **38.83** |
+
+- **Counted:** (A) and (C) 87, 86, 85, 84, 83; (B) and (D) 92, 89, 88, 87, 86.
+- **(B)'s filled slots counted:** 5, 5, 4, 4, 4.
+- **(B'), reported, the 5 unpaired slots empty:** counted 87, 84, 84, 83, 82. Its theta\* are (B)'s at every position (51.05, 51.05, 48.67, 50.84, 40.46): the five slots changed no peak frame.
+- **Coupled theta\*** (Ache's linear LC4), reported:
+  - (A) 41.71, 35.70, 37.64, 41.89, 39.19;
+  - (B) 47.52, 47.52, 47.37, 41.11, 38.82;
+  - (C) 35.76, 37.78, 37.78, 35.76, 35.76;
+  - (D) 37.47, 37.51, 39.37, 37.45, 39.67.
+
+**(I)'S READING (fixed first): IT DOES NOT.**
+- The right's cells at the left's placement: 50.84, **up 3.70** from their own 47.15, away from the left.
+- The left's cells at the right's placement: 36.87, **down 2.30** from their own 39.18, away from the right.
+- Both moved away from the other side, so neither reached the quarter line (1.99 toward).
+
+**(II)'S READING (fixed first): BOTH CARRY IT.**
+- theta(R, R) 41.13, theta(L, L) 35.20, theta(R, L) 37.04, theta(L, R) 38.83; the gap' 5.93.
+- **The placement's effect 2.07; the shape's 3.86; the interaction 0.45.**
+- 2.07 is above the shape line (1.48) and under the placement line (4.45).
+
+**Computed after the read, from the printed values (not registered as reported):**
+- **The cells, at the same placement:** the right's cells sit above the left's at every position.
+  - At the right's placement: by 10.23, 11.57, 7.71, 1.22, 10.62 (medians 47.15 against 36.87, 10.28).
+  - At the left's placement: by 8.09, 14.47, 9.49, 9.78, 1.97 (medians 50.84 against 39.18, 11.66).
+- **The median cells, at the same placement:** the right's above the left's at every position: by 4.26, 4.22, 4.36, 2.06, 2.00 at the right's placement; by 2.07, 3.63, 3.61, 3.66, 1.75 at the left's.
+- **The placement, with the same cells, has no consistent sign:**
+  - the right's own cells, right placement minus left: 2.29, -2.61, -4.09, -6.15, 6.69;
+  - the left's own cells: 0.15, 0.29, -2.31, 2.41, -1.96;
+  - the right's median cell: 2.19, 2.43, 5.06, 2.76, 0.13;
+  - the left's median cell: 0.00, 1.84, 4.31, 4.36, -0.12.
+- **The same two-by-two with each cell's own shape:**
+  - the cells' effect 10.97 and the placement's -3.00 (they sum to 7.97);
+  - the interaction -1.38.
+- **The variation's lift depends on where the cells sit:**
+  - the right's cells over the right's median cell: 6.02 at the right's placement, 12.01 at the left's;
+  - the left's cells over the left's median cell: 3.98 at the left's placement, -0.17 at the right's.
+
+**Against the expectations (written first):**
+- **(I):** "IT DOES NOT", about 40 %: YES. "THE PLACEMENT CARRIES", about 20 %: NO, and the placement moved both sides the wrong way.
+- **(II):** "BOTH", about 40 %: YES, with the shape the larger share. The reason given (the left's median cell is smaller and less lopsided) fits the shape's 3.86.
+
+**What it says.**
+- **The difference between the sides is in the cells, not in where they sit.**
+  - Wherever they are placed, the right's cells give a theta\* 10 to 12 degrees above the left's: at every position, at both placements.
+  - Exchanging the placements moves each side about 2 to 4 degrees, and away from the other.
+  - That is the scale of Part 101's position-to-position spread, and its sign changes from position to position.
+- **Part 109's interpretation does not hold.**
+  - Its numbers and reading stand: BOTH, the median-cell gap 5.93.
+  - But "the placement carries about three quarters of the gap" was an attribution, never tested. Part 111 found the assumption behind it, and this round tests it.
+  - In the median cells, the placement carries about a third of the gap (2.07 of 5.93) and the median shape two thirds (3.86).
+  - With each cell's own shape, the placement's effect reverses sign (-3.00), and the cells carry more than the whole gap (10.97).
+- **Which part of the cells.**
+  - Part 105 exchanged the median shapes with each cell's deviation kept, and the sides hardly moved: right 46.16, left 38.71.
+  - Here the whole cells, exchanged, carry everything.
+  - So with the variation present, the sides' difference rides on the cells' individual shapes about their medians, not the medians. The median shape matters only where the variation is removed (here, 3.86).
+- **The variation's effect is not a constant lift.** The same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's. Which cells sit nearest the loom matters, not only how varied they are.
+
+**What it would not say.**
+- Which arm or which measure of the cells (offset, radius, lopsidedness) carries it.
+- Whether the left cells' shapes are the fly's or the reconstruction's. The left's measured sub-fields come from its synapses; fewer or less complete synapses would give different shapes.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**What it leaves (candidates, not registered):**
+- **A reported check of the two sides' per-cell geometry** (no loom, minutes):
+  - per arm, the spread of the cells' offsets and radii;
+  - their lopsidedness;
+  - how many cells take a layer from the median for want of synapses (Part 70's rule), on each side.
+- **`fly-left-reconstruction-check`** (the handoff's round 5) is now the pointed question: is the left cells' different shape the reconstruction?
+- **The deviations exchanged arm by arm**, or offsets apart from radii, if the check above points at one.
+
+### AGAINST PART 113 (written AFTER this result was read, at the merge that brought Parts 112 and 113 into this clone)
+- **ANSWERED BY PART 117 (2026-12-06):** under R0 the right's layers are MIRRORED (layers 1 and 2 point the wrong way); under R0S they point as the fly's. The right stays on R0S, and this Part's reading stands under it.
+- **Part 113 found the right eye's orientation in doubt.** Under the DRA's own choice (R0) instead of Part 48's (R0S), the right cells' directions move a median 52.5 degrees, a mirror image about the population's centre. The left eye, the centre and the scale do not depend on it.
+- **Parts 110 to 115 rest on Part 48's R0S, as every Part since 50.** That covers more than the placement: Part 65's geometry is in calibrated degrees, so the right's cells (each layer's offset and spread, and which layer takes which arm) were built through R0S too.
+- **So this Part's (I) is a statement about the sides as Part 48 calibrated them.** "The cells carry the difference" says the right's cells, as built under R0S, give the higher theta\*. Whether that difference survives a right eye under R0 is not tested. The left, which both calibrations share, is not in question.
+- **A cheap test exists.** Part 100 rebuilt the left under its runner-up calibration and found its layers pointing the wrong way. The same check on the right under R0 would say whether R0 is even a candidate before any loom is run.
+- Nothing above was computed: it is what Part 113's numbers imply for this line, written after both results were read.
+
+## Part 116. THE RIGHT EYE UNDER R0: DO ITS LAYERS POINT AS THE FLY'S? A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, suggested round 2a).
+
+**THE QUESTION.**
+- Part 113 put the right eye's orientation in doubt. Part 48 took R0S + (-20, -20), where the outline chose first. The DRA's own choice is R0 + (-18, -22) (Part 47, in Part 48's convention, the indices as the server gives them), and Part 113's method took it. The DRA barely separates the two (Part 113: 29 columns on against 28).
+- Part 65's geometry is in calibrated degrees, so the right's cells were built through R0S as well as its placement (Part 115's last section).
+- **A landmark neither the DRA nor the outline uses: the layers' directions.** Each LPLC2 arm extends along its layer's preferred direction; layer 1 prefers front-to-back, layer 2 back-to-front, layer 3 up, layer 4 down (Klapoetke et al. 2017, read in Parts 2 and 3). Part 100 used this to set aside the left's runner-up, R5 (the layers a quarter turn off). This round asks the same of R0 on the right.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 115. In particular:
+  - Part 66's right table under R0S: layer 1 east +11.8, layer 2 -7.9, layer 3 north +6.3, layer 4 -5.3 (east is increasing azimuth, which on the right eye is toward the back; north is up). So under R0S the right's layers point as the fly's, all four, signs included.
+  - Part 91's left under R0S points as the fly's, mirrored. Part 100's left R5: layers 1 and 2 up and down, 3 and 4 along azimuth.
+  - Part 47's R0 + (-18, -22); Part 113's numbers for it.
+- **Not seen:** any geometry, centre, cell direction or DRA count computed under R0 in this code.
+
+**THE DATA AND THE COMPUTATION (fixed now).**
+- **R0S, the control:** Part 48's right fit recomputed by `alignSide48` from the committed landmarks and Zhao's map (outside the repository). The tool stops unless it is the recorded R0S + (-20, -20). Then each of the 91 right LPLC2 cells' sub-fields (`vendor/male-cns/lplc2-lop-subfields.json`) by Part 65's `subfieldGeometry`, through Part 65's direction rule (no mirror). **The tool stops unless every cell's layers reproduce Part 66's committed `brain/lplc2PopulationGeometryRun.json` to 1e-9** (offset, RMS, east, north, sites, used). So the code path is Part 65's.
+- **R0:** the same, through R0 + (-18, -22) (the identity on the indices as given, then the shift). Each cell's sub-fields, then Part 65's `modelGeometry` (per layer, the medians over the cells with at least 30 sites in that layer).
+- **Which arm a layer takes:** Part 70's rule (the larger of the median east and north components picks the axis, its sign the side), without `armsFromLayers`' refusal when two layers share an arm.
+- **The fly's arms on the right eye:** layer 1 +x (toward the back), layer 2 -x (the front), layer 3 +y (up), layer 4 -y (down).
+
+**THE READING (fixed now), under R0, on the four median layers:**
+- "THE LAYERS POINT AS THE FLY'S" iff all four layers take the fly's arms;
+- "THE LAYERS ARE TURNED" iff layers 1 and 2 both take y arms and layers 3 and 4 both take x arms (Part 100's R5 was this);
+- "THE LAYERS ARE MIRRORED" iff every layer takes its own axis (1 and 2 on x, 3 and 4 on y) and at least one takes the opposite side;
+- else "THE LAYERS ARE SCATTERED".
+- The same reading of the R0S control is printed beside it (it is known from Part 66: AS THE FLY'S).
+
+**REPORTED (no line), both orientations side by side:**
+- per layer: its median offset, RMS, east and north, and the angle between its median direction (east, north) and the fly's arm;
+- per layer: the share of the cells using that layer whose own offset takes the fly's arm (by the same rule);
+- by Part 48's count, the DRA columns landing on Zhao's DRA, their mean distance, and the share of Zhao's columns covered;
+- the right centre (Part 50's rule: the mean `lop` centroid of the right LPLC2 cells, through the orientation);
+- each right LPLC2 cell's direction (its `lop` centroid) under R0 against R0S: the median and 90th percentile angle, and the share inside the map;
+- the sites outside the map, of all sites.
+
+**WHAT FOLLOWS (fixed now).**
+- **AS THE FLY'S:** the anatomy does not choose between R0 and R0S. R0 stays a candidate. The right's population then runs under R0 (its own round, registered next), and 2b compares the sides under both orientations.
+- **Any other reading:** the anatomy sets R0 aside, as it set aside the left's R5 (Part 100). The right stays on R0S, the only one of the two that puts the layers where the fly's point. Part 115's last section is then answered, and 2b runs on R0S.
+
+**EXPECTATIONS (written first).**
+- **The argument, before any number:** R0 is R0S with the index swap undone, and the swap is a reflection. A reflection reverses the cyclic order of the four arms (back, up, front, down). So if R0S puts them as the fly's, R0 can do so only if an arm sits near a diagonal, where Part 70's rule can tip either way. Part 66's arms are far from the diagonals (11.8 against 0.8, and so on).
+- If Part 3's lattice directions hold for these indices (up (+1, +1), down (-1, -1), back (-1, +1), front (+1, -1)), the swap's mirror line runs up and down. It would keep layers 3 and 4 and exchange 1 and 2: MIRRORED. Part 3's lattice is Part 1's, which may not be these indices, so TURNED keeps a share.
+- **MIRRORED about 60 %, TURNED 20 %, SCATTERED 15 %, AS THE FLY'S 5 %.**
+- The share of cells whose own layer 1 takes the fly's arm: above 80 % under R0S, below 20 % under R0, about 60 %.
+
+**WHAT IT WOULD NOT SAY.**
+- Whether R0S is right: only which of these two puts the layers as the fly's. Orientations other than these two are not tried.
+- The anatomy is a statement about LPLC2 cells in general (Klapoetke's light microscopy), not about male-cns's cells; this round assumes they share it.
+- Anything about the left eye, which both calibrations share.
+
+**The code.** `tools/ship/takeLplc2Population.mjs --calibrated --orientation [--write --eyemap <json> | --read]`, writing `brain/lplc2PopulationRightOrientation.json`. Committed unread, then read once.
+
+## Part 117. THE RIGHT EYE UNDER R0, RESULT OF PART 116 (2026-12-06; `brain/lplc2PopulationRightOrientation.json`, run once, committed unread at `b196e99ae`, then read ONCE; a reported check, no loom): **THE LAYERS ARE MIRRORED** under R0 -- layers 1 and 2 point the wrong way -- so the anatomy sets R0 aside, and the right stays on Part 48's R0S
+
+**Before the read:**
+- The code was sabotaged: R1 to R52, every one red by name. On the first pass R8 (AS THE FLY'S judged on three layers) read 0 red: no fixture had layer 4 alone off its arm. One was added, and R8 to R12 were run again: red.
+- **Seen before the commit, said plainly:** only that the write did not refuse. So the four controls under Part 48's fit held: the right's geometry recomputed IS Part 66's committed geometry (to 1e-9), and the DRA count, the centre and every right cell ARE Part 48's run's.
+
+**THE READINGS, as printed:** R0S, the control: **THE LAYERS POINT AS THE FLY'S**. R0: **THE LAYERS ARE MIRRORED**.
+
+| layer (the fly's arm) | R0S: east, north | arm | off the fly's arm | cells as the fly's | R0: east, north | arm | off the fly's arm | cells as the fly's |
+|---|---|---|---|---|---|---|---|---|
+| 1 (+x, the back) | +11.8, -0.8 | +x | 3.9 | 81 of 89 | **-10.8**, +0.3 | **-x** | **178.3** | **0 of 89** |
+| 2 (-x, the front) | -7.9, -0.3 | -x | 2.2 | 78 of 91 | **+8.0**, -1.1 | **+x** | **172.3** | **1 of 91** |
+| 3 (+y, up) | +0.1, +6.3 | +y | 0.7 | 82 of 91 | +0.5, +6.1 | +y | 5.1 | 81 of 91 |
+| 4 (-y, down) | -0.1, -5.3 | -y | 0.6 | 64 of 90 | -0.5, -5.1 | -y | 5.3 | 60 of 90 |
+
+The layers' sizes barely change: offsets 12.3, 8.5, 6.7, 6.3 under R0S against 11.2, 8.8, 6.8, 6.8 under R0; RMS 9.8 to 11.9 against 9.9 to 11.4.
+
+**Reported beside it:**
+
+| | R0S + (-20, -20) | R0 + (-18, -22) |
+|---|---|---|
+| DRA columns on Zhao's DRA (of 42) | 28 | 29 |
+| their mean distance (columns) | 0.33 | 0.31 |
+| Zhao's columns covered (of 778) | 771 | 740 |
+| the right centre (azimuth, elevation) | 61.99, 4.59 | 60.93, 4.64 |
+| right LPLC2 cells inside the map (of 91) | 88 | 85 |
+| sub-field sites outside the map (of 90,278) | 6,327 | 10,961 |
+
+Each right LPLC2 cell's direction under R0 against R0S: **a median 51.7 degrees apart (90th percentile 106.6)**. Part 113 measured 52.5 and 107 from the `lo` centroids; these are the `lop` ones.
+
+**Against the expectations (written first):**
+- MIRRORED, about 60 %: YES. The handedness argument held: a reflection reverses the arms' cyclic order, so R0 and R0S cannot both put them as the fly's.
+- Part 3's lattice reading predicted which pair: the swap's mirror line runs up and down, keeping layers 3 and 4 and exchanging 1 and 2. That is what happened. So Part 3's lattice directions hold for these indices.
+- The share of cells whose own layer 1 takes the fly's arm: above 80 % under R0S (91 %) and below 20 % under R0 (0 %): YES.
+
+**What it says.**
+- **The layers' directions choose between the two right-eye orientations that the DRA cannot.** Under R0 no right cell's layer-1 sub-field takes the back side (0 of 89): the median layer 1 sits on the front side of the cell and the median layer 2 on the back, the reverse of LPLC2's known anatomy (each arm extends along its layer's preferred direction, layer 1 front-to-back). Under Part 48's R0S, 81 of 89 cells put layer 1 on the back side.
+- **So the right stays on R0S.** Part 115's last section is answered: its reading (the cells carry the sides' difference) holds under the only one of the two orientations that puts the layers where the fly's point. The same anatomy set aside the left's runner-up R5 (Part 100). Parts 50 to 115 stand on R0S on both sides.
+- **The DRA is no help here.** R0 puts one more DRA column on Zhao's (29 against 28) at about the same mean distance. The outline prefers R0S (771 of Zhao's columns covered against 740), as Part 48's rule did.
+- **On Part 113's reading of the symmetries.** Part 113 took a reflection on the left and none on the right as "a check the data passed". With the layers, the SAME symmetry on both sides (R0S) is what puts every side's layers as the fly's. Given the left's directions are Zhao's mirrored, that suggests male-cns lays out its two sides' column indices as mirror images of each other. Part 113's left alignment has Part 48's symmetry (R0S, a column apart); its right is the one the anatomy rejects.
+- **The centre and the scale do not depend on it:** the centres differ by about 1 degree, the sub-fields' sizes by about 1 degree. The orientation moves where each cell looks (a median 52 degrees), mirrored about the centre.
+
+**What it would not say.**
+- That R0S is the right orientation among all twelve. Only these two were tried here. Others nearly cover Zhao's eye too (Part 47: R5 and R2 cover 776 to 777 columns at their best shifts); the same anatomy set aside the left's R5 (Part 100), and the right's others are not checked.
+- Male-cns's cells are assumed to share Klapoetke's anatomy (light microscopy, other flies). On R0S, 64 to 82 of about 90 cells take each layer's arm with their own offsets; the rest point another way.
+- Anything new about the left eye.
+
+**What it leaves.** Round 2b (the two sides' per-cell geometry, a reported check) runs on R0S, as Part 116 fixed. Round 5 (the left reconstruction) is no longer competing with the right's orientation as an explanation.
+
+## Part 118. WHAT IN THE CELLS DIFFERS: THE TWO SIDES' PER-CELL GEOMETRY, A REPORTED CHECK, REGISTERED (2026-12-06; before its code and before any run; no loom is run)
+
+Keith, 2026-12-06: "lets do 2a and then 2b" (`docs/HANDOFF-2026-12-01.md`, suggested round 2b). Part 117 kept the right on R0S, so this check runs on R0S, as Part 116 fixed.
+
+**THE QUESTION.** Part 115 put the sides' difference in the cells: wherever they sit, the right's cells give a theta\* 10 to 12 degrees above the left's. Part 105 found the median shapes do not carry it while the cells vary; Part 78 found that the variation itself lifts theta\* (12.2 degrees, centred). So: how do the two sides' cells differ, as the model builds them? In size, in how much they vary, in their lopsidedness, or in how many layers they borrow from the median?
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 117. In particular:
+  - Part 91's table of the per-layer MEDIANS on both sides (offsets 10.4, 9.5, 7.0, 8.9 on the left against 12.3, 8.5, 6.7, 6.3 on the right; RMS 10.0, 10.3, 9.0, 9.6 against 9.8, 11.2, 10.1, 11.9) and its remarks (the left's azimuth pair less uneven, its elevation pair reversed, its radii smaller).
+  - **Computed from those medians before this registration, said plainly:** offset plus sqrt(2) times RMS gives the right 26.2, 24.3, 21.0, 23.1 against the left's 24.5, 24.1, 19.7, 22.5. The sides' medians differ by 1 to 7 % in that sum, inside a 10 % line.
+  - The layers each side takes from the median: the right 3 of 364 (Part 66: 89, 91, 91, 90 cells with a layer of their own), the left 8 of 376 (Part 91: 368 layers).
+  - Part 78's right per-arm 10th to 90th percentiles over its 87 counted cells.
+- **Not seen:** any left percentile or spread; any per-cell reach, lopsidedness or comparison of distributions between the sides.
+
+**THE CELLS AND THE MEASURES (fixed now).**
+- **The cells:** every cell with geometry, each side: the right's 91 (Part 66's committed geometry, R0S) and the left's 94 (Part 91's committed geometry). Each cell as the model builds it: Part 70's rule, cell by cell (`perCellArms`, "rule"), a layer without 30 sites taking its side's median. Compared LAYER BY LAYER, so the left's mirrored frame does not matter.
+- **Per layer, per cell:** the offset, the radius (sqrt(2) times RMS), and **the reach** (offset plus radius: how far out the arm's disc extends).
+- **Per cell:** **the mean reach** over its four layers (the cell's size); the azimuth lopsidedness (layer 1's offset minus layer 2's) and the elevation lopsidedness (layer 3's minus layer 4's).
+- **For each measure and side:** the median, the 10th and 90th percentiles, and the width between them (the variation). Between the sides: the ratio of medians, the ratio of widths, and the two-sample KS distance D.
+- Reported too: the same over the cells counted at Ache's position, and the layers each side takes from the median.
+
+**THE READINGS (fixed now), on the cells' mean reach, by Part 110's 10 % line:**
+- **(a) Size:** "THE LEFT CELLS ARE SMALLER" iff the left's median mean reach is at most 0.9 of the right's; "THE LEFT CELLS ARE LARGER" iff at least 1.1; else "ALIKE IN SIZE".
+- **(b) Variation:** "THE LEFT CELLS VARY LESS" iff the left's 10th-to-90th width of the mean reach is at most 0.9 of the right's; "THE LEFT CELLS VARY MORE" iff at least 1.1; else "ALIKE IN VARIATION".
+- **(c) Per layer:** each layer's reach, its median and its width, each LOWER, HIGHER or ALIKE by the 10 % line (left against right).
+  - (c1), the medians: "IN MOST LAYERS THE LEFT REACHES LESS" iff at least 3 of the 4 read LOWER; "IN MOST LAYERS THE LEFT REACHES FARTHER" iff at least 3 read HIGHER; else "NOT IN MOST LAYERS".
+  - (c2), the widths: "IN MOST LAYERS THE LEFT VARIES LESS", "IN MOST LAYERS THE LEFT VARIES MORE", else "NOT IN MOST LAYERS", the same way.
+- **The cells counted at Ache's position** are placed by Part 50's rule about each run's own fraction-1 loom (Parts 86 and 91); the tool stops unless the counted numbers are those runs'.
+- KS D at least 0.20 (Part 110's line) is reported as "the distributions differ"; it is not a reading.
+
+**WHAT FOLLOWS (fixed now).**
+- **VARY LESS (b):** the next round gives each left cell the right's spread about its own medians (each deviation scaled by the width ratio) and runs the left population, asking whether its theta\* rises toward the right's.
+- **SMALLER (a):** round 5 (the left reconstruction) asks whether the left's smaller sub-fields are the reconstruction.
+- **ALIKE in both:** no per-cell summary carries the difference. It then lies in which cells sit where (Part 115: the variation's lift depends on which cells sit nearest the loom). A round that keeps each side's cells and shuffles them among their own slots would test that.
+
+**EXPECTATIONS (written first).**
+- (a): ALIKE IN SIZE about 60 % (from the medians above), SMALLER 35 %, LARGER 5 %.
+- (b): VARY LESS 45 %, ALIKE 45 %, VARY MORE 10 %. The reason for LESS: the left borrows more layers from its median (8 against 3), and Part 91 found its radii smaller, but neither is large.
+- (c1): NOT IN MOST LAYERS about 70 %, REACHES LESS 25 %, FARTHER 5 %. (c2): NOT IN MOST LAYERS 55 %, VARIES LESS 35 %, MORE 10 %. The left's layer 4 offset (8.9 against 6.3) is the largest median difference seen.
+
+**WHAT IT WOULD NOT SAY.**
+- Anything about theta\*: no loom is run, so a difference here is a candidate cause, not a shown one.
+- Whether a difference is the fly's or the reconstruction's (round 5).
+- The cells' inhibitory fields (both sides use the right's median field, as Parts 89 to 115).
+
+**The code.** `tools/ship/takeLplc2Population.mjs --calibrated --cell-geometry [--write | --read]`, writing `brain/lplc2PopulationCellGeometry.json`. Committed unread, then read once.
+
+## Part 119. WHAT IN THE CELLS DIFFERS, RESULT OF PART 118 (2026-12-06; `brain/lplc2PopulationCellGeometry.json`, run once, committed unread at `29700d2ff`, then read ONCE; a reported check, no loom): **ALIKE IN SIZE**, **THE LEFT CELLS VARY MORE** (by 11 %, against a 10 % line, and not on the counted cells), **NOT IN MOST LAYERS** twice -- no per-cell summary of size or spread carries the sides' difference
+
+**Before the read:**
+- The code was sabotaged: S1 to S53 with S25b, 54 mutants, every one red by name. On the first pass S33, S36 and S37 read 0 red. The fixtures' sides were the same size, their offsets and reaches scaled together, and no fixture had layer 4 decide (c1). A row was added, and the three were run again: red.
+- **Seen before the commit, said plainly:** only that the write did not refuse. So the cells counted at Ache's position ARE Parts 86 and 91's (right 83, left 86, each at its run's fraction-1 loom), and every counted cell has geometry.
+
+**THE READINGS, as printed (every cell with geometry: left 94, right 91):** (a) **ALIKE IN SIZE**; (b) **THE LEFT CELLS VARY MORE**; (c1) **NOT IN MOST LAYERS**; (c2) **NOT IN MOST LAYERS**.
+
+| every cell (left 94, right 91) | left median (10th-90th; width) | right median (10th-90th; width) | medians L/R | widths L/R | KS D |
+|---|---|---|---|---|---|
+| **the mean reach (the cell's size)** | 23.08 (19.73-26.76; 7.04) | 23.40 (20.82-27.14; 6.32) | 0.99 ALIKE | **1.11 HIGHER** | 0.16 |
+| layer 1 reach | 24.78 (18.92-31.92; 13.00) | 26.00 (19.29-31.01; 11.72) | 0.95 ALIKE | 1.11 HIGHER | 0.14 |
+| layer 2 reach | 24.39 (18.80-28.39; 9.59) | 25.58 (20.00-29.34; 9.34) | 0.95 ALIKE | 1.03 ALIKE | 0.16 |
+| layer 3 reach | 20.29 (16.58-23.96; 7.38) | 21.00 (17.04-25.89; 8.85) | 0.97 ALIKE | 0.83 LOWER | 0.17 |
+| layer 4 reach | 22.26 (17.22-28.99; 11.77) | 23.11 (19.57-29.94; 10.37) | 0.96 ALIKE | 1.14 HIGHER | 0.15 |
+
+So (c1): every layer's reach median ALIKE (0.95 to 0.97). (c2): two widths HIGHER, one LOWER, one ALIKE.
+
+**Reported: the reach's two parts (every cell).**
+
+| layer | offset, medians L/R | offset D | radius, medians L/R | radius D |
+|---|---|---|---|---|
+| 1 | 10.41 / 12.28 = 0.85 LOWER | **0.21** | 14.17 / 13.79 = 1.03 ALIKE | 0.13 |
+| 2 | 9.47 / 8.52 = 1.11 HIGHER | 0.18 | 14.56 / 15.87 = 0.92 ALIKE | **0.25** |
+| 3 | 7.04 / 6.74 = 1.04 ALIKE | 0.07 | 12.69 / 14.26 = 0.89 LOWER | **0.23** |
+| 4 | 8.93 / 6.32 = 1.41 HIGHER | **0.24** | 13.59 / 16.80 = 0.81 LOWER | **0.36** |
+
+- The offset medians are Part 91's (10.4, 9.5, 7.0, 8.9 against 12.3, 8.5, 6.7, 6.3), as they must be.
+- Five of the eight parts have KS D at least 0.20 ("the distributions differ"). No reach and not the mean reach do: their D are 0.14 to 0.17.
+- **The lopsidedness:**
+  - Azimuth (layer 1's offset minus 2's): left median 1.84 (10th -3.81, 90th 5.68) against the right's 3.30 (-1.13, 7.77); D 0.18.
+  - Elevation (3's minus 4's): left -1.78 (-7.41, 3.55) against 0.12 (-7.68, 4.46); D 0.18.
+  - Part 91 saw this in the medians: the left's azimuth pair is less uneven and its elevation pair reversed. Per cell the distributions stay under the 0.20 line.
+- **Layers taken from the median:** left 8 of 376, right 3 of 364 (as Parts 66 and 91 counted).
+
+**Reported: the cells counted at Ache's position (left 86, right 83).**
+- The words: ALIKE IN SIZE (0.99), **ALIKE IN VARIATION (1.09)**, NOT IN MOST LAYERS, NOT IN MOST LAYERS. Only (b) differs from every cell's.
+- The same five parts have D at least 0.20: layer 1's offset 0.21, layer 2's radius 0.24, layer 3's radius 0.24, layer 4's offset 0.28 and layer 4's radius 0.37.
+- Layers taken from the median: left 3 of 344, right 1 of 332.
+
+**Against the expectations (written first):**
+- (a) ALIKE IN SIZE, about 60 %: YES. The medians' sums had said so before registration (1 to 7 %); per cell it is 1 %.
+- (b) VARY MORE, given 10 %: the least expected outcome. My reason for VARY LESS was wrong. The left borrows few layers (8 of 376), and smaller median radii (Part 91) do not narrow the cells' spread.
+  - **Said plainly:** the reading sits 0.014 over its line (7.04 against 6.32, 1.114), and on the counted cells it is under it (1.09).
+- (c1) NOT IN MOST LAYERS, about 70 %: YES. (c2) NOT IN MOST LAYERS, 55 %: YES. Layer 4's offset (1.41) is still the largest median difference, as foreseen.
+
+**What it says.**
+- **The two sides' cells, as the model builds them, are the same size.** The mean reach differs by 1 %, each layer's reach by 3 to 5 %, and no reach's distribution differs by the 0.20 line.
+- **They split the reach differently.** The left's discs are smaller in layers 2 to 4 (radius 0.92, 0.89 and 0.81 of the right's) and sit farther out in layers 2 and 4:
+  - layer 4: offset 1.41 times the right's, radius 0.81;
+  - layer 2: offset 1.11, radius 0.92;
+  - layer 1 runs the other way (offset 0.85, radius 1.03).
+  - The five parts whose distributions differ are among these: layer 1's offset, layer 2's radius, layer 3's radius, and layer 4's offset and radius. The reach, their sum, barely moves.
+- **The left varies as much as the right, or slightly more, yet its variation lifts theta\* less.**
+  - Part 109 measured the lift that removing the variation takes away: 6.0 on the right, 4.0 on the left.
+  - Here the left's spread in size is 11 % wider (9 % on the counted cells).
+  - So the amount of variation in the cells' size does not set the lift. This agrees with Part 115: the same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's, so which cells sit nearest the loom matters.
+- **So no per-cell summary measured here carries the sides' difference.** Size does not; spread does not, or runs the other way; the borrowed layers are too few (8 and 3). The lopsidedness differs at the medians, but its distributions do not cross the line.
+
+**What follows, as registered, and where this falls.**
+- Part 118 fixed a consequence for VARY LESS, for SMALLER, and for ALIKE in both. **It fixed none for VARY MORE**, and this result is ALIKE in size with VARY MORE (marginally, and ALIKE on the counted cells).
+- Of the three, the nearest is "ALIKE in both": the shuffle round, which keeps each side's cells and shuffles them among their own slots.
+- **Written after the read, a suggestion only:** that round, or 2c in the form "the left cells with the right's split of reach into offset and radius". 2c's own condition, "only if 2b points at one arm or one measure", is not met by the readings. The reported parts point at a measure, the split between offset and radius, not at one arm. Part 105 already found the median split does not carry it, so a 2c would have to exchange the deviations about the medians.
+
+**What it would not say.**
+- Anything about theta\*: no loom was run. That the variation's amount does not set the lift rests on Part 109's two runs set beside this check, not on a run of its own.
+- Whether the split's difference is the fly's or the reconstruction's (round 5). Nor whether the calibration's degrees a column carries any of it: Part 111 read the column spacing ALIKE, which bounds it, but this check did not test it.
+- The cells' inhibitory fields (both sides use the right's median field, as in Parts 89 to 115).
+
+## Part 120. PVLP011 IN PLACE OF ACHE'S SIZE INHIBITION `V_i1`, REGISTERED (2026-12-05; before its code and before any run)
+
+**RENUMBERED AT THE MERGE, said plainly.** Parts 120, 121 and 122 were registered, coded, run and read as "Part 110", "Part 111" and "Part 112" (commits `bdcf61ab3`, `69b5377b1`, `934be1523`, `85d58e4ff`) on a line that did not yet have the other chat's Parts 110 to 119 (the placements, the second lattice calibration, the placements exchanged, the right eye under R0 and the two sides' per-cell geometry); at the publish merge of 2026-12-06 those keep their numbers and these take the next ones. (They were first renumbered 117 to 119 at that merge, then 120 to 122 when the other line's Parts 116 to 119 arrived before the ship; the same day, said plainly.) Only the headings and the cross-references in this note and the backlog are renumbered. **The code keeps the number it was registered under:** `PVLP110`, `popTerm110`, `pvlpGain110`, `gfWithPvlp011`, the take tool's `--pvlp011` and its `PART 110` lines, and the selfcheck's section (renumbered 42 there, since sections 38 to 41 were taken). **So does the run file** `brain/lplc2PopulationGfPvlp011.json`, committed unread: its `registered` field says "Part 110". The text below is as registered and read, with the numbers changed.
+
+Keith, 2026-12-05: "Bomber parts-based trigger first, then the PVLP011 model round" (the round named at the end of `brain/FLY_VISUAL_INPUTS_WIP.md` FOLLOW-UP 3).
+
+**WHY.** FOLLOW-UP 3 found PVLP011: two GABAergic cells, each contacting every LPLC2 cell on its side, ALL at LPLC2's axon terminals (in the central brain, beside the Giant Fiber), driven in part by LPLC2 itself. Ache's `V_i1` is a fitted sigmoid of the disc's angle, tonic, with no source cell. Does an inhibition with PVLP011's shape -- driven by the LPLC2 population and acting on LPLC2's output -- do `V_i1`'s job in the coupled Giant Fiber, as well or better?
+
+**SEEN BEFORE THIS WAS WRITTEN:** Part 97's result (its four coupled peaks, mean |error| 4.3 ms against the fly), and, for this round, that Part 102's committed right grid (`brain/lplc2PopulationGfGridSigmoidRight.json`) keeps the population's traces at Ache's position (azimuth 50, elevation 11), with Part 97's scale and four peak times, equal to the bit. Nothing else of this round's arithmetic has been computed.
+
+**THE BASE (fixed now): Part 97's coupling** -- the right per-cell population at Ache's position, von Reyn's saturating LC4 (Part 96's sigmoid and s_v), the population's term delayed by d1 (19 ms), Ache's other components and weights -- **from Part 102's committed traces at (50, 11)**. A check before anything is read: the base's four peak times must equal Part 97's committed `rows` exactly; if not, the round STOPS and says so.
+
+**THE ONE CHANGE (fixed now), "DIV": `W_i1 V_i1` is removed, and the population's term is divided by PVLP011's inhibition at LPLC2's terminals:**
+- L_eff(t) = L(t) / (1 + b L(t)), with L(t) the population's term (s P, delayed by d1) as it stands; V_GF = W_LPLC2 L_eff + W_LC4 V_LC4 + W_i2 V_i2, smoothed by Ache's rule.
+- **Divisive, because PVLP011 acts presynaptically on LPLC2's terminals** (shunting at the output, not a separate input to the Giant Fiber), and its drive is the LPLC2 population's own activity (the term it divides; the LC17 drive that makes up 45 % of PVLP011's input is not modelled -- said here, not hidden).
+- **b by one principle, not fitted to any peak: THE SAME INHIBITION BUDGET AS `V_i1`.** On the r/v 40 ms run, at the population term's largest value L_pk, the divisive term removes exactly the largest inhibition `W_i1 V_i1` gives over that run, in the term's units: L_pk - L_pk / (1 + b L_pk) = max(-W_i1 V_i1) / W_LPLC2, so b = D / (L_pk (L_pk - D)) with D that quotient.
+
+**REPORTED BESIDE IT (no reading):** "NONE", `W_i1 V_i1` removed with nothing in its place (what `V_i1` does here at all); "SUB", the linear subtractive form at the same budget (-a L with a = D / L_pk) -- which is exactly a smaller LPLC2 weight, W_LPLC2 (1 - a), and is reported as that; Part 77's fastest-loom reading for each.
+
+**THE READINGS (fixed now), on DIV's four peaks against the fly (`brain/ache2019Fig4b.json`, as Part 97):**
+1. Part 57's: AS THE FLY / IN PART / NOT AS THE FLY.
+2. Part 57's CLOSER: DIV's mean |error| against Ache's model's.
+3. **NEW: "PVLP011 DOES V_i1'S JOB AS WELL OR BETTER"** if DIV's mean |error| against the fly is at most the base's (Part 97's, recomputed in the same run); **"IT DOES NOT"** otherwise. The numbers beside it, both in ms.
+
+**EXPECTATIONS.**
+- Reading 3: IT DOES NOT about 60 % (the base already fits within about 4 ms; any change to a late, size-driven term moves the slow looms most, and the divisive form flattens the term's peak).
+- Reading 1: AS THE FLY about 50 %, IN PART about 45 %.
+- Reading 2: CLOSER about 70 % (Part 97's base was).
+- NONE: `V_i1` moves the peaks by less than 3 ms at every r/v, about 60 %.
+
+**What it would not say.** That PVLP011 is `V_i1` (a fit of peak times cannot); PVLP011's strength (its budget is borrowed from `V_i1`); anything about LC17's drive or the left side. Nothing in the default model changes.
+
+**The code, after this is committed.** `lplc2Population.gfWithPvlp011` and `pvlpGain110` (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pvlp011 [--write | --read]` writes `brain/lplc2PopulationGfPvlp011.json` once, committed unread, then read once.
+
+## Part 121. PVLP011 IN PLACE OF `V_i1`, RESULT OF PART 120 (2026-12-05; `brain/lplc2PopulationGfPvlp011.json`, run once, committed unread at `ad4e768bd`, then read ONCE): **AS THE FLY**, **CLOSER**, and by the rule **PVLP011 DOES V_i1'S JOB AS WELL OR BETTER** (3.8 ms against 4.3) -- but **WITH NO INHIBITION AT ALL THE FIT IS BETTER STILL (2.8 ms)**, so the job it does is not one the peak times need
+
+**The check before writing held:** Part 102's grid at (50, 11) is Part 97's (sigmoid, s_v, scale, delay), and the base's four peaks equal Part 97's committed ones exactly.
+
+**The gain, by the budget principle:** the largest -W_i1 V_i1 of the r/v 40 ms run is 1.067 mV; D = 0.736 in the term's units at L_pk 1.700; **DIV's b = 0.449**; SUB's a = 0.433 (W_LPLC2 x 0.567).
+
+| r/v | DIV | BASE (Part 97) | SUB | NONE | V_i1's shift (BASE - NONE) | Ache's model | THE FLY | margin |
+|---|---|---|---|---|---|---|---|---|
+| 10 ms | -0.3 | -1.3 | -0.3 | -1.3 | 0.0 | -2.3 | -2.0 | 6.0 |
+| 20 ms | -19.6 | -22.6 | -20.6 | -22.6 | 0.0 | -29.6 | -17.8 | 6.0 |
+| 40 ms | -63.2 | -70.2 | -66.2 | -67.2 | -3.0 | -81.2 | -64.1 | 13.8 |
+| 80 ms | -152.4 | -168.4 | -160.4 | -160.4 | -8.0 | -183.4 | -163.0 | 33.6 |
+
+(ms before contact.) **Mean |error| against the fly: DIV 3.8, BASE 4.3, SUB 2.3, NONE 2.8, Ache's model 12.4.** All four forms are AS THE FLY, and all four bring the fastest loom within its margin.
+
+**THE READINGS, BY THE RULES FIXED FIRST:**
+1. **AS THE FLY** (every r/v within its margin).
+2. **CLOSER TO THE FLY THAN ACHE'S MODEL** (3.8 against 12.4).
+3. **PVLP011 DOES V_i1'S JOB AS WELL OR BETTER** (3.8 against the base's 4.3).
+
+**Expectations against the printed numbers:** reading 3 "IT DOES NOT" (60) -- **missed**. Reading 1 AS THE FLY (50) -- hit. Reading 2 CLOSER (70) -- hit. "V_i1 moves the peaks by less than 3 ms at every r/v" (60) -- **missed**: it moves r/v 40 by 3.0 ms and r/v 80 by 8.0 ms, both EARLIER.
+
+**What it says, plainly:**
+- **Reading 3 passes on a weak bar.** On this coupling `V_i1` makes the fit WORSE: taking it out with nothing in its place (NONE) brings the mean error from 4.3 to 2.8 ms, because `V_i1` pulls the slow looms' peaks early (by 8 ms at r/v 80), away from the fly. So "as well as `V_i1`" is not hard to meet, and DIV (3.8) is worse than doing nothing.
+- **The best of the four is the plainest:** SUB, which is exactly a smaller LPLC2 weight (x 0.567), at 2.3 ms. A divisive PVLP011 is not needed to fit the peak times; a smaller excitatory weight does it better, with no new mechanism.
+- **What DIV does that SUB does not:** dividing flattens the population's term at its top, so DIV moves the slow looms' peaks later than SUB does by less (r/v 80: -152.4 against -160.4), past the fly. A saturating inhibition is the wrong shape for these four peak times.
+- **So the peak times cannot tell PVLP011 apart from a weight.** They do not ask for a size-tuned inhibition at all once the population carries the size term: the population's own recruitment already gives the slow looms' timing. Whether PVLP011 matters must be asked of something else -- the GF's response AMPLITUDE across sizes (`V_i1` was fitted to the tonic hyperpolarisation of a large disc, not to peak times), or LC17's share of its drive.
+
+**What it does not say.** That PVLP011 is or is not `V_i1`; PVLP011's real strength (its budget was borrowed). The default model is unchanged.
+
+## Part 122. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS THAT POP ON, REGISTERED (2026-12-06; backlog `fly-pvlp011-or-weight`; before its code, before the figure is read and before any run)
+
+Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three rounds"; this is the second.
+
+**WHY.** Part 121 found that the four looming peak times cannot tell PVLP011's divisive form (DIV, b 0.449) from a smaller LPLC2 weight (SUB, W_LPLC2 x 0.567): SUB fits them better (2.3 ms against 3.8) and NONE (no inhibition) fits them better than the base. A stimulus where the two forms part is needed. They part where the population's term L takes very different heights: DIV divides L by (1 + b L), so it takes a large share off a large L and almost nothing off a small one; SUB takes the same share (0.433) off every L. **Discs that appear at once at a fixed size** (Ache 2019's "pop-on", Figure S3B) drive the population by size alone: small discs give a small L, large discs a large one. And Ache measured the fly's Giant Fiber on them, with LPLC2 silenced as well as in control: "LPLC2 silencing reduces it above 20 degrees" (this note's line 71).
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 111, and line 71's summary of Figure S3B (about 1.3 mV at 5 degrees to 5 mV at 90 in control; LC4 silencing abolishes the pop-on almost completely). **Not seen:** the figure's points, read off it; any model run on a pop-on disc.
+
+**THE FLY'S NUMBERS (fixed now, read before the model is run):** Ache 2019 Figure S3B, the control series and the LPLC2-silenced series, the Giant Fiber's peak depolarisation at each disc size, **read off the figure by Part 57's method** (the axes' tick marks fitted, each marker's centre read, the reading's residual reported) into `brain/ache2019FigS3B.json`, with the supplement's sha256, committed before any model run. **LPLC2's share** at each size is control less LPLC2-silenced. If the supplement cannot be obtained here, the figure is read on the rig and this round waits; no number is typed from memory or from line 71's rounding.
+
+**THE MODEL (fixed now): Part 121's three forms, unchanged** -- DIV (b 0.449), SUB (W_LPLC2 x 0.567) and BASE (Part 97, with `V_i1`) -- at Ache's position (azimuth 50, elevation 11), on the right per-cell population, with von Reyn's saturating LC4 and Ache's other components and weights. The stimulus: a dark disc centred on the position, appearing at t = 0 at each size of Figure S3B and held for 200 ms; each form's Giant Fiber peak over the run, and its LPLC2 share (the peak less the same form's peak with W_LPLC2 = 0, "LPLC2 silenced" in the model as in the fly). Nothing is refitted: b, a, the weights and the delays are Part 121's.
+
+**THE READINGS (fixed now):**
+1. **DO THE FORMS PART?** On the LPLC2 share at the sizes of S3B, DIV and SUB **PART** if their shares differ by at least 0.3 mV at one size or more, or the size at which the share first passes half its largest value differs by at least one of S3B's size steps; else **THEY DO NOT PART ON POP-ON DISCS**. This reading needs no fly number and is read first.
+2. **WHICH IS NEARER THE FLY?** Only if reading 1 is PART: the mean |error| of each form's LPLC2 share against the fly's, over S3B's sizes. **DIV NEARER** or **SUB NEARER** if one is lower by at least 0.2 mV; else **NEITHER IS NEARER**.
+3. **Reported beside them (no reading):** each form's control peak against the fly's control series; BASE's share; NONE's (no inhibition).
+
+**EXPECTATIONS.**
+- Reading 1: PART about 65 % (L's range over pop-on sizes is wide, and DIV takes most off the top).
+- Reading 2, given PART: SUB NEARER about 40 %, DIV NEARER about 35 %, NEITHER about 25 %.
+- The model's control peaks within 1 mV of the fly's at every size: about 25 % (Ache's pop-on fit was to its own model, not this population).
+
+**What it would not say.** That PVLP011 is the inhibition (a fit of one figure cannot); anything of LC17's drive; anything of the left side. DIV NEARER would say a divisive form at LPLC2's output fits the pop-on series better than a smaller weight does; SUB NEARER that the pop-on series, too, asks for no divisive inhibition. Nothing in the default model changes.
+
+**The code, after this is committed and the figure is read:** a pop-on stimulus for the per-cell population (`lplc2Population.popOnRun`) and the three forms' peaks and shares (gated in `brain/lplc2Population-selfcheck.mjs`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on [--write | --read]` writes `brain/lplc2PopulationGfPopOn.json` once, committed unread, then read once.
+
+## Part 123. WHICH CELLS SIT WHERE: EACH SIDE'S CELLS SHUFFLED AMONG ITS OWN SLOTS, REGISTERED (2026-12-07; before its code and before any run)
+
+Keith, 2026-12-07: "go ahead with 2d" (`docs/HANDOFF-2026-12-01.md`, suggested round 2d). The handoff asked that this registration fix the number of seeds, the line, and what follows if the shuffled sides close the gap.
+
+**THE QUESTION.**
+- Part 115 put the sides' difference in the cells: wherever they sit, the right's cells give a theta\* 10 to 12 degrees above the left's.
+- Part 119 found that no per-cell summary carries it: the two sides' cells are alike in size, and the left's vary as much or more.
+- Part 115 also found that the variation's lift depends on where the cells sit: the same right cells lift theta\* 6.0 at their own placement and 12.0 at the left's.
+- **So: does a side's theta\* depend on which of its cells sits in which slot?** And is the sides' gap a property of each side's SET of cells, or of how its cells happen to be arranged about the loom?
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 122. In particular, Part 115's table at fraction 1 (Ache's position):
+  - the sides' own: right 47.15 (Part 86), left 38.49 (Part 91), so **the gap at Ache's position is 8.66** (the five-position medians' 7.97 is not this round's line);
+  - the right's cells at the left's placement 40.46; the left's cells at the right's placement 36.53;
+  - the median cells: right 39.07, left 37.19.
+- **Checked for this design, said plainly:**
+  - Counts only: at Ache's position the right counts 83 cells (7 within 15 degrees of the loom, 26 within 30, 51 within 45), the left 86 (9, 25, 52). Every counted cell has its own geometry; body ids are whole numbers.
+  - The time: one position of one side, four looms, about 3 minutes (the r/v 10 ms loom 21 s).
+  - In timing it, this round's route ran the RIGHT's OWN arrangement at Ache's position for r/v 10 ms only. Its peak time (-20.30 ms) IS Part 86's committed value, bit for bit. Nothing else of any shuffled or own run was computed.
+- **Not seen:** any shuffled run.
+
+**THE SHUFFLE (fixed now).**
+- **The slots:** each side's counted cells at Ache's position, placed exactly as Parts 85 and 89 at fraction 1:
+  - the right about the slerp from Part 50's centre to azimuth 50, elevation 11;
+  - the left about the slerp from Part 52's centre to azimuth -50, elevation 11.
+  - Each slot keeps its own place (its x, y and distance from the loom), so the placement, the counted set and Part 68's field are unchanged.
+- **The cells:** the same side's counted cells, each with its own arms by Part 70's rule (Part 66's geometry on the right, Part 91's on the left). No mirroring: no cell changes side.
+- **A shuffle:** the slots sorted by body id, ascending; the same list shuffled by Fisher-Yates with Part 82's generator, mulberry32. Slot i then holds the shuffled list's cell i.
+  - The Fisher-Yates step: for i from n - 1 down to 1, j = floor(u (i + 1)) with u the generator's next number, and the two entries exchanged.
+  - Every counted cell is used exactly once: the multiset of cells in the run is the side's own, and only which cell sits where changes.
+- **THE SEEDS: 1 to 10, on each side** (twenty shuffled runs). The handoff asked for a few seeds; ten fit the time (about 35 minutes, both sides in parallel).
+- **THE IDENTITY CHECK, before any seed is run:**
+  - The identity arrangement (each slot its own cell), run through this round's route, must give Part 86's (right) and Part 91's (left) fraction-1 peak times exactly: the population's four, and the four coupled ones.
+  - If it does not, the tool writes nothing and says so; the round STOPS.
+- **THE LIKE-FOR-LIKE CHECK, at the read:** each run's counted must be Part 86's (83) or Part 91's (86), and every seed's arrangement must be a permutation of its side's counted cells.
+- The coupling is Part 59's (the delayed term, Ache's linear LC4), and the looms are Part 42's four, as Parts 86 and 91.
+
+**THE READINGS (fixed now), on the populations' own theta\* at Ache's position (as Parts 108 and 115).**
+- own_R and own_L are the sides' own, computed at the read from Parts 86 and 91's files (47.15 and 38.49 as seen). **G = own_R - own_L** (8.66 as seen).
+  - **Said plainly, written before any run:** 8.66 is the difference of the two rounded values. Unrounded it is 8.65; a smoke test of the read on fabricated files printed it. The lines are computed from the files, so G / 2 is 4.33 and G / 4 2.16.
+- For each side, the ten seeds' theta\*: their median m and their range r (largest less smallest).
+- **(I) DOES IT MATTER WHICH CELLS SIT WHERE?**
+  - **"WHICH CELLS SIT WHERE MATTERS"** iff on at least one side the seeds' range is at least half of G (r >= G / 2).
+  - **"IT HARDLY MATTERS"** iff on both sides the range is under a quarter of G (r < G / 4).
+  - Otherwise **"IT MATTERS A LITTLE"**.
+- **(II) DOES THE SHUFFLE CLOSE THE GAP?** G' = m_R - m_L, the seeds' medians.
+  - **"THE SHUFFLE CLOSES THE GAP"** iff G' <= G / 4, a reversed gap included.
+  - **"THE GAP STAYS"** iff G' >= 3 G / 4, a wider gap included.
+  - Otherwise **"THE SHUFFLE NARROWS THE GAP"**.
+  - These are Part 108's quarter and three-quarter lines.
+
+**ALSO REPORTED (no reading):**
+- each seed's theta\* and coupled theta\* (Ache's linear LC4), and how many cells it left in their own slot;
+- each side's own theta\* placed among its seeds (how many seeds lie above it and how many below);
+- m_R - own_R and m_L - own_L, each side's move under the shuffle;
+- the overlap: of the 100 pairs of a right seed and a left seed, how many have the right's theta\* at or below the left's;
+- **which cells sit nearest:** for each arrangement (the own and the ten seeds), the median of Part 118's mean reach over the counted cells within 30 degrees of the loom (26 cells on the right, 25 on the left), and Spearman's rho between it and theta\* over a side's eleven arrangements.
+
+**WHAT FOLLOWS (fixed now).**
+- **CLOSES:**
+  - At Ache's position, the sides' difference is in which of their cells sit where, not in the sides' sets of cells.
+  - Part 115's "the cells carry it" becomes "the cells' arrangement carries it".
+  - Round 5's question (is the left's set of cells the reconstruction?) loses its point at this position.
+  - The next round asks which slots matter, starting from the near cells' reach reported here.
+- **NARROWS:**
+  - Both the set and the arrangement carry part. The arrangement's share is 1 - G'/G.
+  - The next round takes the set's share as Part 119 suggested: 2c in the form "the left cells with the right's split of reach into offset and radius", the deviations exchanged about the medians.
+- **STAYS:**
+  - Each side's set of cells carries the gap however it is arranged: the difference is in what the cells are, which Part 119's summaries did not catch.
+  - The next rounds are that 2c and round 5.
+- **(I) MATTERS:** a comparison of two populations at one loom position carries an arrangement spread of that size. Later rounds that compare at one position give it as their noise floor, and the five-position median stays the measure, as since Part 85.
+
+**EXPECTATIONS (written first).**
+- **(I):** at a single position, theta\* already moves 9 degrees between Part 86's positions (53.34 to 44.58), and the right's cells at the left's placement gave 40.46 at fraction 1 against 50.84 at fraction 0.75. Moving the loom changes which cells sit near it, as a shuffle does.
+  - MATTERS about 65 %;
+  - A LITTLE 25 %;
+  - HARDLY 10 %.
+- **(II):** Part 115 found the right's cells above the left's at all 10 position-and-placement pairs. But at fraction 1 the right's cells at the left's placement came within 1.97 of the left's own.
+  - STAYS about 45 %;
+  - NARROWS 40 %;
+  - CLOSES 15 %.
+
+**What it would not say.**
+- Anything about the five-position medians: only Ache's position is run.
+- Which slot or which cell matters: the near cells' reach is reported, not read.
+- Whether the arrangement is the fly's or the reconstruction's. The slots are the cells' own measured positions; only the pairing of shape to slot is shuffled.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --shuffled [--side L] [--write | --read]` writes `brain/lplc2PopulationShuffledRight.json` and `...ShuffledLeft.json`, each once; they are committed unread together and read once, both sides at once. Gated in `brain/lplc2Population-selfcheck.mjs`, section 43.
+
+## Part 124. WHICH CELLS SIT WHERE, RESULT OF PART 123 (2026-12-07; `brain/lplc2PopulationShuffledRight.json` and `...ShuffledLeft.json`, run once each, committed unread together at `c46c04e8e`, then read ONCE, both sides at once): **WHICH CELLS SIT WHERE MATTERS** and **THE SHUFFLE NARROWS THE GAP** -- each side's seeds spread 11 to 12 degrees, more than the gap itself, and shuffled the gap is 3.87, 0.45 of what it is
+
+**Before the read:**
+- The code was sabotaged: U1 to U72, 72 mutants, 71 red by name and 1 declared equivalent (U17: with the lengths equal and every cell one of the ids, a repeated cell leaves an id out, and the closing size check refuses it). On the first pass U70, a read before the left's run, read 0 red: the only fixture has neither file, so the right's refusal came first. The read's two-file check is now held by its block's source, and U70 run again: red.
+- **Seen before the commit, said plainly:** that both runs exited 0, that each file says `identity.reproduces: true`, and that each holds ten seeds. Nothing else.
+- The right ran 32 minutes and the left 33, in parallel.
+
+**THE IDENTITY CHECK:** the identity arrangement reproduced Part 86's (right) and Part 91's (left) fraction-1 peak times exactly, the population's four and the coupled four. **THE LIKE-FOR-LIKE CHECK:** the counted are Parts 86 and 91's in every run (83 and 86), and every seed is an arrangement of its side's counted cells.
+
+**THE READINGS, as printed:** G = 8.65 (right 47.15, left 38.49); half 4.33, a quarter 2.16, three quarters 6.49. (I) **WHICH CELLS SIT WHERE MATTERS**; (II) **THE SHUFFLE NARROWS THE GAP**.
+
+| seed | right theta\* | right coupled | right fixed | right near reach | left theta\* | left coupled | left fixed | left near reach |
+|---|---|---|---|---|---|---|---|---|
+| own | **47.15** | | 83 | 24.53 | **38.49** | | 86 | 23.70 |
+| 1 | 40.87 | 39.39 | 1 | 24.49 | 38.59 | 39.47 | 2 | 23.63 |
+| 2 | 42.84 | 41.51 | 1 | 23.25 | 39.03 | 37.61 | 3 | 23.17 |
+| 3 | 36.43 | 37.47 | 0 | 23.14 | 45.06 | 41.56 | 1 | 23.17 |
+| 4 | 45.01 | 43.76 | 2 | 23.09 | 42.65 | 41.65 | 2 | 23.17 |
+| 5 | 45.06 | 41.56 | 0 | 23.65 | 33.21 | 33.85 | 3 | 22.08 |
+| 6 | 47.36 | 45.51 | 2 | 23.48 | 42.31 | 41.08 | 2 | 21.84 |
+| 7 | 41.56 | 39.94 | 0 | 23.16 | 36.87 | 35.69 | 0 | 22.36 |
+| 8 | 47.37 | 45.63 | 3 | 22.71 | 40.64 | 39.08 | 1 | 23.93 |
+| 9 | 40.76 | 39.21 | 1 | 23.48 | 39.07 | 37.70 | 1 | 23.29 |
+| 10 | 44.61 | 43.38 | 1 | 22.48 | 41.66 | 39.71 | 1 | 23.25 |
+| **the seeds** | median **43.72**, range **10.94** | | | | median **39.85**, range **11.85** | | | |
+
+("fixed" is the cells a seed left in their own slot; "near reach" is the median of Part 118's mean reach over the counted cells within 30 degrees of the loom, 26 on the right and 25 on the left. The own arrangement's coupled theta\* is Parts 86 and 91's.)
+
+- **(I):** both ranges are well over half of G (10.94 and 11.85 against 4.33). Both are over G itself.
+- **(II):** G' = 43.72 - 39.85 = **3.87**, 0.45 of G: 1.71 above the CLOSES line and 2.62 below the STAYS line.
+
+**Reported (no reading):**
+- **Each side's own among its seeds:** the right's own (47.15) has 2 seeds above it and 8 below; the left's own (38.49) has 8 above and 2 below. The two own arrangements sit at OPPOSITE ends of their sides' seeds: the right's near the top, the left's near the bottom.
+- **Each side's move under the shuffle:** the right -3.42 (median less own), the left +1.36.
+- **The overlap:** 25 of the 100 pairs of a right seed and a left seed have the right's theta\* at or below the left's.
+- **Which cells sit nearest:** Spearman's rho between the near cells' reach and theta\*, over a side's eleven arrangements, is -0.02 on the right and -0.02 on the left. The right's own arrangement has the largest near reach of its eleven (24.53), and the left's own the second largest of its (23.70, below seed 8's 23.93); neither says where its theta\* falls.
+- The coupled theta\* (Ache's linear LC4) follows the population's seed by seed: on the right from 37.47 to 45.63, on the left from 33.85 to 41.65.
+
+**Against the expectations (written first):**
+- (I) MATTERS, about 65 %: YES. Its size was not expected: each side's range is larger than the gap between the sides.
+- (II) NARROWS, about 40 %: YES. STAYS (45 %) was the expected one. Part 115's "the right's cells above the left's at all 10 pairs" did not carry over to arrangements: a quarter of the pairs here reverse.
+
+**What it says.**
+- **At Ache's position, theta\* depends on which of a side's cells sits in which slot, by as much as 11 to 12 degrees**, with the cells, the slots, the field and the count unchanged.
+- **About half of the gap at Ache's position is the two own arrangements, and about half the sets of cells.** The arrangement's share is 1 - G'/G = 0.55. The right's own arrangement is one of its favourable ones and the left's one of its unfavourable ones; shuffled, each moves toward its seeds' middle (-3.42 and +1.36), and the gap falls from 8.65 to 3.87. The right's seeds still sit above the left's in 75 of 100 pairs, which is the set's share.
+- **The size of the cells nearest the loom does not say which arrangements are favourable** (rho -0.02 on both sides). Whatever an arrangement does to theta\*, the near cells' median reach does not measure it.
+
+**Said plainly.**
+- Ten seeds a side. The medians carry an uncertainty Part 123 did not fix a measure for, and with ranges of 11 to 12 degrees it is not small. G' sits 1.71 from one line and 2.62 from the other.
+- The share 0.55 is a ratio of two numbers each with that uncertainty; it is reported as Part 123 defined it, not as a measurement to two places.
+
+**What follows, as registered (Part 123).**
+- **NARROWS:** both the set and the arrangement carry part; the arrangement's share is 0.55. **The next round takes the set's share as Part 119 suggested: 2c in the form "the left cells with the right's split of reach into offset and radius", the deviations exchanged about the medians.**
+- **(I) MATTERS:** a comparison of two populations at one loom position carries an arrangement spread of this size, 11 to 12 degrees. Later rounds that compare at one position give it as their noise floor, and the five-position median stays the measure, as since Part 85.
+- **Written after the read, a note for 2c's registration only:** a 2c run at Ache's position alone would compare inside a spread wider than the gap. Its registration should say how it meets that: the five positions, or the shuffle's seeds.
+
+**What it would not say.**
+- Anything about the five-position medians: only Ache's position was run.
+- Which slot or which cell matters: the near cells' reach was reported, and it does not track theta\*.
+- Whether the arrangement is the fly's or the reconstruction's. The slots are the cells' own measured positions; only the pairing of shape to slot was shuffled.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+## Part 125. WHICH PART OF THE CELLS' VARIATION: THE DEVIATIONS EXCHANGED, OFFSETS APART FROM RADII, REGISTERED (2026-12-07; before its code and before any run)
+
+Keith, 2026-12-07: "ok, then go ahead with 2c after 2d." Part 124 read NARROWS, and its registered consequence is this round, in Part 119's form: "the left cells with the right's split of reach into offset and radius", the deviations exchanged about the medians.
+
+**THE QUESTION.**
+- Part 115: the cells carry the sides' difference, not the placement. The left's cells at the right's placement give 36.87 (five-position median); the right's at the left's give 50.84.
+- Part 105: the sides' per-arm MEDIAN shapes do not carry it (the right with the left's medians moved 0.98 down; the left with the right's moved 0.47 away).
+- Part 119: the two sides' cells are the same size, but split each layer's reach differently between the disc's offset and its radius.
+- Part 124: at one position, about half the gap is how a side's cells are arranged, and half is the set of cells.
+- **So: is the difference in each cell's DEVIATION from its side's median, and if so in the offsets' deviations, the radii's, or both together?**
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 124, in particular Part 105's and Part 115's tables, and the five-position populations' own theta\* (Parts 86 and 91): right 47.15, left 39.18, **a gap of 7.97**.
+- Part 114's pairing: 88 pairs, and the 5 left cells left over (520764, 22557, 33303, 29702 and 25136), each nearest one right cell.
+- **Not seen:** any exchanged deviation, any value it would take to 0, any run.
+
+**THE PAIRING (fixed now): Part 114's, from Part 110's.** The left's cells mirrored into the right eye and paired one to one with the right's by least total great-circle distance (the Hungarian method on Part 48's run). Each right cell's partner is its paired left cell. Each left cell's partner is its paired right cell; each of the 5 left over takes the right cell nearest it (great-circle, mirrored), as Part 114's (B) filled its slots.
+
+**THE EXCHANGE (fixed now), arm by arm in each side's own frame, as Part 103's.**
+- A cell keeps its place, its counted status, Part 68's field and its own layer on each arm (Part 70's rule). Its side's per-arm medians are Part 103's (Part 66's on the right, Part 91's on the left). Its partner's arms and its partner's side's medians are mirrored into its frame by exchanging +x and -x.
+- **The partner's deviation** on arm a is its own value less its side's median on that arm.
+- **Three variants, on each side:**
+  - **(O) the offsets:** offset = the cell's side's median offset + the partner's offset deviation; the radius is the cell's own.
+  - **(R) the radii:** radius = the cell's side's median radius + the partner's radius deviation (radii as sqrt(2) x RMS, as Part 103); the offset is the cell's own.
+  - **(B) both:** both. This is the cell's own median shape with its partner's deviations.
+- A value under 0 is taken as 0, and counted per variant.
+- With a cell as its own partner, every variant gives the cell's own arms. The gate checks this.
+- Everything else as Parts 85 and 89: each side's own placement, its five positions from the calibrated centre to Ache's position (mirrored on the left), Part 59's coupling and Part 42's four looms. **The populations' own theta\*** are read.
+- **THE LIKE-FOR-LIKE CHECK, before the readings:** every run's counted must be Part 86's (right) or Part 91's (left) at every position, and the pairing must be Part 114's. If not: **"NOT LIKE FOR LIKE"** and no reading.
+
+**THE MEASURE: the five positions.** Part 124 found that at one position a side's theta\* moves 11 to 12 degrees with only which cell sits where, more than the gap. So this round reads the median over the five positions, as Parts 85 to 115 did, and makes no reading at one position.
+
+**THE READINGS (fixed now).** M_R 47.15 and M_L 39.18 are the sides' own, computed at the read from Parts 86 and 91's files; the gap G = M_R - M_L (7.97 as seen). For a variant V, M_R^V is the median over the five positions of the right's theta\* under V, and M_L^V the left's. down_V = M_R - M_R^V; up_V = M_L^V - M_L.
+- **Part 103's lines, for each variant:** it carries the difference iff down_V >= G / 2 AND up_V >= G / 2 (3.99 as seen); it does not iff down_V < G / 4 AND up_V < G / 4 (1.99 as seen), a move away included; otherwise in part.
+  - **(I), on (B):** **"THE DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+  - **(II), on (O):** **"THE OFFSETS' DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+  - **(III), on (R):** **"THE RADII'S DEVIATIONS CARRY THE DIFFERENCE"**, **"THEY DO NOT"**, or **"IN PART"**.
+- **Said plainly, written before any run:** 3.99 and 1.99 are Part 105's halves of the rounded 7.97. Unrounded, G is 7.969, so G / 2 is 3.985 (it prints 3.98) and G / 4 1.992; a smoke test of the read on fabricated files printed them. The lines are computed from the files.
+- **(IV) WHICH PART**, with s_V = (down_V + up_V) / 2, a variant's mean move toward the other side:
+  - if (I) reads THEY DO NOT: **"NO PART: THE DEVIATIONS DO NOT CARRY IT"**;
+  - else **"THE OFFSETS"** iff s_O >= 3/4 s_B AND s_R <= 1/4 s_B;
+  - else **"THE RADII"** iff s_R >= 3/4 s_B AND s_O <= 1/4 s_B;
+  - else **"BOTH PARTS"**.
+
+**ALSO REPORTED (no reading):**
+- each variant's theta\* at each position beside its side's own; the coupled theta\* (Ache's linear LC4);
+- the values taken to 0, per variant and side;
+- the interaction s_B - s_O - s_R (0 if the two parts add);
+- on the left, how many of the 5 filled partners' cells are counted at each position.
+
+**WHAT FOLLOWS (fixed now).**
+- **(IV) THE OFFSETS or THE RADII:** the difference is in that part's per-cell deviations. The next round takes that part arm by arm (2c's other form: which layer), on the five positions.
+- **(IV) BOTH PARTS:** the deviations carry it, and not one part of them alone. No further split of the per-cell shape is left to exchange in the model. Round 5 (`fly-left-reconstruction-check`) asks whether the left's deviations are the reconstruction's.
+- **(I) IN PART or THEY DO NOT:** the cells carry the difference as wholes (Part 115), but neither their medians (Part 105) nor their deviations do alone. It lies in how a cell's median shape and its own deviation combine. Round 5 is next, for the same reason.
+
+**EXPECTATIONS (written first).**
+- **(I):** if a cell's shape were its median plus its deviation, with no interaction, Part 115 less Part 105 would put (B)'s moves near 9 (the right) and 12 (the left): it would carry. Part 124's arrangement spread, and Part 105's moves of up to 8 at single positions, say the parts do interact.
+  - CARRY about 55 %;
+  - IN PART 35 %;
+  - THEY DO NOT 10 %.
+- **(II) and (III):** Part 119's differing distributions (KS D at least 0.20) are two offsets (layers 1 and 4) and three radii (layers 2, 3 and 4). Part 64: smaller sub-fields lower theta\*.
+  - (O): CARRY 20 %, IN PART 45 %, THEY DO NOT 35 %;
+  - (R): CARRY 25 %, IN PART 45 %, THEY DO NOT 30 %.
+- **(IV):** BOTH PARTS 50 %, THE RADII 30 %, THE OFFSETS 20 %.
+
+**What it would not say.**
+- Which arm or layer matters: all four arms are exchanged together in every variant.
+- Whether the left's deviations are the fly's or the reconstruction's (round 5).
+- Anything at a single position: the readings are the five-position medians.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+**The code, after this commit.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --deviations [--side L] [--write | --read]` writes `brain/lplc2PopulationDeviationsRight.json` and `...DeviationsLeft.json` (the three variants at the five positions in each), each once; they are committed unread together and read once, both sides at once. About 15 position runs a side, under an hour with both sides in parallel.
+
+## Part 126. WHICH PART OF THE CELLS' VARIATION, RESULT OF PART 125 (2026-12-07; `brain/lplc2PopulationDeviationsRight.json` and `...DeviationsLeft.json`, run once each, committed unread together at `8f328e5da`, then read ONCE, both sides at once): **THE DEVIATIONS CARRY THE DIFFERENCE**; the offsets' alone **DO NOT**; **THE RADII'S DEVIATIONS CARRY THE DIFFERENCE**; which part: **BOTH PARTS** -- the radii alone go 0.73 of the way, 0.15 below the three-quarter line
+
+**Before the read:**
+- The code was sabotaged: D1 to D57, 57 mutants, 56 red by name and 1 declared equivalent (D52, the block's own `--side` check removed: the command's general check refuses any `--side` but L without `--calibrated` first, and the block refuses `--calibrated`). The pass was run twice; the second also required each gate run to print its pass/fail line, and gave the same counts.
+- **Seen before the commit, said plainly:** that both runs exited 0, and that the gate's read row, run on the two files before the commit, passed (the read exits 0 and prints the like-for-like check and the four readings, which the gate does not show). Nothing else.
+- The right ran about 48 minutes and the left about 51, in parallel.
+
+**THE LIKE-FOR-LIKE CHECK:** the counted are Parts 86 and 91's at every position in every variant, and the pairing is Part 114's.
+
+**THE READINGS, as printed:** G = 7.97 (right 47.15, left 39.18); half 3.98, a quarter 1.99.
+
+| variant | right down | left up | mean move s | reading |
+|---|---|---|---|---|
+| (B) both | **10.72** | **8.08** | 9.40 | (I) **THE DEVIATIONS CARRY THE DIFFERENCE** |
+| (O) the offsets | 0.77 | -0.11 | 0.33 | (II) **THEY DO NOT** |
+| (R) the radii | **8.25** | **5.54** | 6.90 | (III) **THE RADII'S DEVIATIONS CARRY THE DIFFERENCE** |
+
+- **(IV) BOTH PARTS.** Three quarters of s_B is 7.05 and a quarter 2.35. s_O = 0.33 is under the quarter; s_R = 6.90 is under the three quarters by 0.15. So neither THE OFFSETS nor THE RADII; BOTH PARTS.
+- **The interaction** s_B - s_O - s_R = **2.17**.
+
+**Each position (theta\*; fractions 0, 0.25, 0.5, 0.75, 1 from the calibrated centre to Ache's position; the median in bold):**
+
+| | 0 | 0.25 | 0.5 | 0.75 | 1 | median |
+|---|---|---|---|---|---|---|
+| right, own | 53.34 | 48.44 | 44.58 | 44.69 | 47.15 | **47.15** |
+| right (O) | 46.69 | 42.55 | 45.01 | 46.38 | 49.41 | **46.38** |
+| right (R) | 45.23 | 36.82 | 39.31 | 36.93 | 38.90 | **38.90** |
+| right (B) | 36.29 | 39.07 | 36.69 | 36.43 | 36.38 | **36.43** |
+| left, own | 42.96 | 36.58 | 39.18 | 41.06 | 38.49 | **39.18** |
+| left (O) | 43.25 | 36.76 | 39.07 | 43.25 | 38.94 | **39.07** |
+| left (R) | 44.62 | 44.56 | 46.83 | 44.72 | 45.57 | **44.72** |
+| left (B) | 49.10 | 49.29 | 47.26 | 37.91 | 38.58 | **47.26** |
+
+**Reported (no reading):**
+- **The coupled theta\* (Ache's linear LC4):** right (O) 45.11, 41.22, 43.29, 45.16, 47.68; (R) 43.76, 37.62, 37.76, 37.65, 37.43; (B) 41.60, 37.72, 37.47, 39.39, 37.22. Left (O) 41.80, 35.50, 37.73, 41.80, 39.38; (R) 43.47, 43.34, 45.53, 43.43, 43.79; (B) 47.58, 45.56, 45.42, 45.26, 38.80. They follow the population's.
+- **Values taken to 0:** the right 6 in (O) and 6 in (B), the left 1 in (O) and 1 in (B); none in (R). Only offsets went below 0.
+- **The left's 5 filled partners' cells counted:** 5, 5, 4, 4, 4 at the five positions.
+- **The interaction, 2.17:** the offsets' deviations move the medians almost nothing alone (0.33), but with the radii's they add 2.50 to the radii's 6.90.
+- **(B) swaps the sides.** The right under (B), 36.43, is below the left's own 39.18; the left under (B), 47.26, is at the right's own 47.15. Part 115's whole cells, for comparison: the left's cells at the right's placement 36.87, the right's at the left's 50.84.
+- **The left under (B) is not even across positions:** 49.10, 49.29 and 47.26 at the first three, 37.91 and 38.58 (near its own) at 0.75 and 1. The right under (B) is within 2.8 at all five.
+- **The offsets alone move single positions** (the right's at fraction 0 by -6.65, at 1 by +2.26; the left's at 0.75 by +2.19), in both directions; the medians hardly move.
+
+**Against the expectations (written first):**
+- (I) CARRY, about 55 %: YES. The no-interaction guess put (B)'s moves near 9 (the right) and 12 (the left); they are 10.72 and 8.08.
+- (II) for the offsets: THEY DO NOT, 35 %. IN PART (45 %) was the expected one.
+- (III) for the radii: CARRY, 25 %, the least expected of the three.
+- (IV) BOTH PARTS, 50 %: YES, by 0.15.
+
+**What it says.**
+- **Each cell's deviation from its side's median shape carries the sides' difference.** With every cell given its partner's deviations about its own side's medians, the sides change places: the right falls 10.72, past the left, and the left rises 8.08, to the right. Part 105 found the medians do not carry it; this finds the deviations do.
+- **The offsets' deviations do not carry it alone; the radii's do.** Alone, the offsets' move the five-position medians 0.33 on average; the radii's 6.90, both sides past half the gap.
+- **By the registered rule the part is BOTH**, and narrowly: the radii alone take 0.73 of (B)'s mean move (6.90 of 9.40), the offsets alone 0.04, and the remaining 0.23 is the two together.
+
+**Said plainly.**
+- THE RADII missed its line by 0.15 degree. That is small beside Part 124's 11 to 12 degree spread from which cell sits where at one position, though the five-position medians' own spread was never measured. It is reported as the registration defined it, and BOTH PARTS stands.
+- The interaction is a difference of three five-position medians; it is reported, not read.
+- (O) takes some offsets below 0 (6 values on the right), and (R) none.
+
+**What follows, as registered (Part 125).**
+- **(IV) BOTH PARTS:** the deviations carry it, and not one part of them alone. No further split of the per-cell shape is left to exchange in the model. **Round 5 (`fly-left-reconstruction-check`) asks whether the left's deviations are the reconstruction's.**
+- **Not what follows by the registration, said so it is not lost:** had (IV) read THE RADII, the next round would have taken the radii's deviations arm by arm. With s_R at 0.73 of s_B, such a round would still say something, but it would need its own registration and Keith's go.
+
+**What it would not say.**
+- Which arm or layer matters: all four arms were exchanged together in every variant.
+- Whether the left's deviations are the fly's or the reconstruction's (round 5).
+- Anything at a single position: the readings are the five-position medians.
+- Anything against the fly: the readings are the populations' own theta\*.
+
+## Part 127. IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION? THE TWO SIDES' LPLC2 INPUTS, PROOFREADING AND A WHOLE-SIDE CONTROL, A REPORTED CHECK, REGISTERED (2026-12-07; before its fetch, its code and any read; no loom is run)
+
+Keith, 2026-12-07: "go ahead with round 5" (`docs/HANDOFF-2026-12-01.md` round 5, `fly-left-reconstruction-check`). Part 126's registered consequence: the deviations carry the sides' difference, both parts, so round 5 asks whether the left's deviations are the reconstruction's.
+
+**THE QUESTION.** Parts 115 and 126 put the sides' difference in the cells' shapes, in their deviations from their sides' medians, the radii's most. The sub-fields are drawn from each cell's lobula-plate input synapses. **Are the left cells' inputs fewer, is that shared by the left lobula plate as a whole (its reconstruction, or this fly's left side) or LPLC2's own, and does a cell's radius follow its input count?**
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 126. In particular Part 119's per-layer radii (the left's 0.92, 0.89 and 0.81 of the right's in layers 2 to 4, 1.03 in layer 1) and Part 126's readings.
+- **The site tallies reported at the fetches:** the right's 91 cells 90,278 placed lobula-plate sites (Part 66), the left's 94 cells 69,721 (Part 91); the LPi files 689,944 sites over 299 LPi cells (right) and 567,358 over 290 (left).
+- **Computed from those tallies before this registration, said plainly:** the mean placed sites a cell, right 992 and left 742 (0.75); the LPi files' sites per LPi cell, 2,307 and 1,956 (0.85). These are means of placed sites, not medians of the cells' input counts, and the LPi files count LPLC2-LPi sites, not the LPi cells' inputs.
+- **The dataset's structure, fetched before this registration with no LPLC2 value:** a neuron's properties include `post`, `pre`, `upstream`, `size`, `status`, `statusLabel` and `roiInfo` (per ROI: `post`, `pre`, `upstream`, `downstream`, `synweight`); the roiInfo keys `LO(R)` and `LOP(R)` exist; the dataset's status vocabulary is Traced (labels Roughly traced, Reviewed, Prelim Roughly traced, Leaves, RT Hard to trace, RT Orphan, PRT Orphan), Anchor (Anchor, Partially traced, Sensory Anchor, Soma Anchor), Orphan (Orphan, Hard to trace, Orphan hotknife, Orphan-artifact), Assign (0.5assign), and none (Out of scope).
+- **Not seen:** any LPLC2 cell's `post`, `pre`, `upstream`, `size`, status or roiInfo; any T4 or T5 count; any ROI total.
+
+**THE FETCH (fixed now): `tools/maleCnsLplc2Reconstruction.py`, read-only, male-cns v1.0, once, committed unread as `vendor/male-cns/lplc2-reconstruction.json`.**
+- **The LPLC2 cells:** the right's 91 and the left's 94, the bodyIds of the committed sub-field files (`lplc2-lop-subfields.json`, `...-left.json`). For each: `post`, `pre`, `upstream`, `size`, `status`, `statusLabel`, `somaSide`, and from roiInfo its own side's `LOP(S)` and `LO(S)` post (S = R or L). A cell missing from the server, or without its side's LOP entry, stops the fetch.
+- **The control: every T4a, T4b, T4c, T4d, T5a, T5b, T5c and T5d cell** (the lobula plate's local motion cells, LPLC2's main lobula-plate inputs), with its `LOP(R)` and `LOP(L)` post. A cell's side is the lobula plate where it has more post synapses (somaSide is not used); a cell with neither is left out and counted. A type with no cell stops the fetch.
+- **The ROI totals:** the dataset's own `post` and `pre` for `LOP(R)`, `LOP(L)`, `LO(R)` and `LO(L)`.
+- The fetch prints only what it wrote and how many rows.
+
+**THE MEASURES (fixed now).**
+- **A cell's lobula-plate input** is its own side's `LOP(S)` post.
+- **A cell's radius** is the mean over its four layers of Part 118's per-layer radius (`brain/lplc2PopulationCellGeometry.json`, Part 70's rule: a layer under 30 sites takes its side's median).
+- Ratios are the left's median over the right's.
+
+**THE READINGS (fixed now), with Part 118's form and the handoff's 15 % line:**
+- **(I) LPLC2's lobula-plate inputs:** r_I = the left cells' median LOP input / the right's. **"THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS"** iff r_I <= 0.85; **"MORE"** iff r_I >= 1.15; else **"ALIKE IN LOBULA-PLATE INPUTS"**.
+- **(II) The control:** r_C = the left T4 and T5 cells' median LOP post / the right's (the eight types pooled). **"THE CONTROL HAS FEWER TOO"** iff r_C <= 0.85; **"THE CONTROL HAS MORE"** iff r_C >= 1.15; else **"THE CONTROL IS ALIKE"**.
+- **(III) Proofreading:** each side's share of its LPLC2 cells under each `statusLabel`. **"PROOFREAD ALIKE"** iff every label's shares differ by less than 10 percentage points; else **"PROOFREAD DIFFERENTLY"**, naming the label with the largest difference.
+- **(IV) Does the radius follow the input, on each side:** Spearman's rho between the cells' LOP input and their radius (average ranks for ties). **"THE RADII TRACK THE INPUTS"** iff rho >= 0.4; **"THE RADII TRACK THEM INVERSELY"** iff rho <= -0.4; **"THEY DO NOT"** iff |rho| < 0.2; else **"WEAKLY"**.
+- **(V) THE ANSWER:**
+  - (I) MORE: **"THE LEFT HAS MORE INPUTS"**;
+  - (I) ALIKE: **"NOT THE INPUT COUNTS"**;
+  - (I) FEWER and (II) FEWER TOO, with (IV) on the left TRACK: **"A WHOLE-SIDE DEFICIT THAT REACHES THE RADII"**;
+  - (I) FEWER and (II) FEWER TOO, otherwise: **"A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT"**;
+  - (I) FEWER and (II) not FEWER: **"LPLC2'S OWN DEFICIT"**.
+
+**ALSO REPORTED (no reading):**
+- per side, the medians and 10th to 90th percentiles of `post`, `pre`, `upstream`, `size`, the LOP input and the LO input, with their left/right ratios;
+- each side's placed share: the committed placed sites over the fetched LOP input, per cell (median);
+- the ROI totals' left/right ratios (LOP and LO, post and pre);
+- per T4/T5 type, each side's median LOP post and its ratio, and how many cells were left out;
+- on each side, rho between the LOP input and the mean reach, and between the LOP input and the mean absolute radius deviation from the side's per-layer medians;
+- the statuses (`status` and `statusLabel`) per side in full.
+
+**WHAT FOLLOWS (fixed now).**
+- **A WHOLE-SIDE DEFICIT THAT REACHES THE RADII:** the left's cells carry a deficit of the left lobula plate as a whole, and their radii follow it. The left is then read as a replication with that caveat (the handoff's open decision, "does the left side's miss matter?", is Keith's), and no model round is run on the sides' gap until Keith decides.
+- **A WHOLE-SIDE DEFICIT; THE RADII DO NOT TRACK IT:** the deficit is there, but the shapes the model uses do not follow it. The gap is not put down to the input counts; the next fly round is the handoff's item 6 (the older thread), unless Keith chooses otherwise.
+- **LPLC2'S OWN DEFICIT:** only LPLC2's left cells have fewer lobula-plate inputs. With (III) PROOFREAD DIFFERENTLY, the left LPLC2's reconstruction is the suspect; with PROOFREAD ALIKE, it may be the fly's. Either way the next step is Keith's decision; no round follows by itself.
+- **NOT THE INPUT COUNTS** or **THE LEFT HAS MORE INPUTS:** the left cells are not short of inputs by this measure. The gap stays with the cells' shapes as the fly's (as far as this check reaches); the next fly round is item 6.
+
+**EXPECTATIONS (written first).**
+- (I): FEWER about 80 %, from the placed-site means (0.75); ALIKE 18 %; MORE 2 %.
+- (II): FEWER TOO 45 % (the LPi files' 0.85 hints at a whole-side effect, but they count LPLC2-LPi sites); ALIKE 50 %; MORE 5 %.
+- (III): PROOFREAD ALIKE 55 %, DIFFERENTLY 45 %.
+- (IV), on the left: TRACK 30 %, WEAKLY 30 %, DO NOT 35 %, INVERSELY 5 %; the right about the same.
+- (V): A WHOLE-SIDE DEFICIT THAT REACHES THE RADII 15 %; ...THE RADII DO NOT TRACK IT 30 %; LPLC2'S OWN DEFICIT 35 %; NOT THE INPUT COUNTS 18 %; MORE 2 %.
+
+**What it would not say.**
+- Anything about theta\*: no loom is run.
+- Whether a whole-side deficit is the reconstruction or this fly's left side: one fly, one connectome. A whole-side deficit points at the reconstruction's left side more than at LPLC2, but this check cannot tell the two apart.
+- Which synapses are missing, or where in the arbor.
+- Anything about the LPi or LC4 inputs beyond the counts reported.
+
+**The code, after this commit.** `tools/maleCnsLplc2Reconstruction.py --out vendor/male-cns/lplc2-reconstruction.json` (the fetch, once) and `tools/ship/takeLplc2Population.mjs --reconstruction [--read]` (the read, once), gated in `brain/lplc2Population-selfcheck.mjs` section 45 on fixtures. The fetched file is committed unread with its PROVENANCE entry, then read once.
+
+## Part 128. IS THE LEFT'S DIFFERENCE THE RECONSTRUCTION? RESULT OF PART 127 (2026-12-08; `vendor/male-cns/lplc2-reconstruction.json`, fetched once, committed unread at `5261ec856`, then read ONCE): **LPLC2'S OWN DEFICIT. THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS (0.78); THE CONTROL IS ALIKE (0.96); PROOFREAD DIFFERENTLY (every right cell "Roughly traced", every left cell "Prelim Roughly traced"); THE RADII DO NOT TRACK THE INPUTS ON EITHER SIDE**
+
+**Before the read:**
+- The code was committed before the fetch (`cfd9979c9`), with gate section 45 on fixtures. It was sabotaged first: E1 to E66, 66 mutants, all 66 red by name, each on a gate that printed its pass/fail line. On the first pass 5 of them (E8, E32, E33, E42, E43) printed FAIL rows, but the gate then threw before its pass/fail line: two fixture reads stood outside a row. Those reads were moved inside a row, and the five were run again: all red.
+- Before the fetch, the read's printing was run end to end once, in a scratch copy of the tree, on a synthetic file with the real cell ids and made-up values. No fetched value was in it.
+- **Seen before the commit, said plainly:** only what the fetch printed (the right's 91 cells and the left's 94, 13,580 control cells, 4 ROI totals) and the file's sha256. The gate was not run on the file before the commit.
+
+**THE LIKE-FOR-LIKE CHECK:** each side's cells are the same set in the fetched file, Part 118's geometry and the committed sub-field file.
+
+**THE READINGS, as printed:**
+
+| reading | value | words |
+|---|---|---|
+| (I) LPLC2's lobula-plate inputs | r_I = 738 / 944 = **0.78** | **THE LEFT CELLS HAVE FEWER LOBULA-PLATE INPUTS** |
+| (II) the T4/T5 control, pooled | r_C = 48 / 50 = **0.96** | **THE CONTROL IS ALIKE** |
+| (III) proofreading | Prelim Roughly traced 0 % right, 100 % left; Roughly traced 100 % right, 0 % left | **PROOFREAD DIFFERENTLY** (Prelim Roughly traced, 100 points) |
+| (IV) the radius against the LOP input | right rho -0.10; left rho -0.16 | **THEY DO NOT** on both sides |
+| (V) the answer | (I) FEWER, (II) not FEWER | **LPLC2'S OWN DEFICIT** |
+
+**Per side (medians, with the 10th and 90th percentiles):**
+
+| measure | right (91) | left (94) | left/right |
+|---|---|---|---|
+| the LOP input (own side's `LOP` post) | 944 (669 to 1,321) | 738 (538 to 972) | **0.78** |
+| the LO input (own side's `LO` post) | 828 (594 to 1,180) | 623 (479 to 810) | **0.75** |
+| `post` | 2,158 (1,536 to 2,836) | 1,730 (1,332 to 2,120) | 0.80 |
+| `upstream` | 2,158 (1,536 to 2,836) | 1,730 (1,332 to 2,120) | 0.80 |
+| `pre` | 312 (238 to 409) | 323 (247 to 390) | 1.04 |
+| `size` | 499,192,857 (353,393,349 to 701,102,559) | 484,788,653 (379,072,150 to 648,746,092) | 0.97 |
+
+**Reported (no reading):**
+- **The placed share is 1.00 on both sides** (median): the committed sub-field files place every lobula-plate post synapse the server counts for each cell. The placed-site means seen before Part 127 (742 against 992, 0.75) are therefore the cells' own input counts. They are not a loss in placement.
+- **The ROI totals, left/right:** LOP post 0.98, LOP pre 0.98, LO post 1.04, LO pre 1.03.
+- **The control by type** (median LOP post, a cell's side where it has more; right/left, cells):
+
+  | | T4a | T4b | T4c | T4d | T5a | T5b | T5c | T5d |
+  |---|---|---|---|---|---|---|---|---|
+  | right | 50 (849) | 50 (846) | 49 (883) | 50 (859) | 52 (838) | 53 (852) | 49 (858) | 45 (808) |
+  | left | 46 (834) | 49 (844) | 47 (895) | 47 (850) | 48 (826) | 51 (863) | 47 (862) | 44 (811) |
+  | left/right | 0.92 | 0.98 | 0.96 | 0.94 | 0.92 | 0.96 | 0.96 | 0.98 |
+
+  Pooled: right 50 (34 to 65; 6,793 cells), left 48 (33 to 62; 6,785 cells). 2 cells were left out on a tie (T4a 1, T5d 1).
+- **Rho of the LOP input against the mean reach:** right 0.27, left 0.41. **Against the mean absolute radius deviation** from the side's per-layer medians: right -0.05, left -0.07.
+- **The statuses in full:** right `status` Traced 91 and `statusLabel` Roughly traced 91; left `status` Traced 94 and `statusLabel` Prelim Roughly traced 94.
+
+**Against the expectations (written first):**
+- (I) FEWER, about 80 %: YES. The ratio is 0.78, near the placed-site means' 0.75.
+- (II) ALIKE, 50 %: YES. The 0.85 of the LPi files did not carry over to the whole side.
+- (III) PROOFREAD DIFFERENTLY, 45 %: YES, and as far apart as it can be: no label is shared.
+- (IV) THEY DO NOT, 35 % on the left: YES, on both sides.
+- (V) LPLC2'S OWN DEFICIT, 35 % (the most expected of the five): YES.
+
+**What it says.**
+- **The left LPLC2 cells have about four fifths of the right's inputs, in the lobula plate (0.78) and in the lobula (0.75) alike.** Their outputs (`pre`, 1.04) and their size (0.97) are alike.
+- **The left lobula plate as a whole is not short.** Its synapse totals are 0.98 of the right's. Its T4 and T5 cells, type by type, have 0.92 to 0.98 of the right's lobula-plate inputs.
+- **The two sides' LPLC2 cells stand at different proofreading stages.** Every right cell is "Roughly traced"; every left cell is "Prelim Roughly traced". Both sides' `status` is Traced.
+- **Within each side, a cell's radius does not follow its input count** (rho -0.10 and -0.16). Its deviation from its side's medians does not follow it either (-0.05 and -0.07).
+
+**Said plainly.**
+- **The control's statuses were not fetched** (Part 127 fixed the fetch so). Whether the left's T4 and T5 cells are also "Prelim Roughly traced" is not known. If they are, the left's LPLC2 inputs and its control would share a stage but not a deficit.
+- **The label's name is the only evidence of what "Prelim" means here.** Read from the name alone, "Prelim Roughly traced" comes before "Roughly traced". This check does not show what that stage leaves out.
+  - Inputs fewer with outputs and size alike would fit an arbor whose fine input branches are less finished. That is an interpretation, not a reading. Part 127 said this check would not say which synapses are missing, or where in the arbor.
+- **(IV) does not say the left's smaller radii are the fly's.** Within a side, a cell with fewer inputs does not have a smaller radius. But a side short of synapses all over could shrink every cell's radius together, and no within-side rho would show it. Part 119's left radii are 0.92, 0.89 and 0.81 of the right's in layers 2 to 4. This check leaves open whether those come from the same missing synapses.
+- The left's rho against the mean reach (0.41) crosses Part 127's 0.4 line, but that measure was registered as reported only. It is not read.
+- One fly, one connectome.
+
+**What follows, as registered (Part 127).**
+- **LPLC2'S OWN DEFICIT, with (III) PROOFREAD DIFFERENTLY:** only LPLC2's left cells have fewer lobula-plate inputs, and **the left LPLC2's reconstruction is the suspect.** The next step is Keith's decision; no round follows by itself.
+- The handoff's open decision, "does the left side's miss matter?", is Keith's. It now has this behind it. The left's cells are at an earlier proofreading stage than the right's, with fewer inputs and the same outputs, while the rest of the left lobula plate is not short.
+
+## Part 129. IS "PRELIM" LPLC2'S ALONE? THE T4 AND T5 CELLS' PROOFREADING STATUS, A REPORTED CHECK, REGISTERED (2026-12-08; before its fetch, its code and any read; no loom is run)
+
+Keith, 2026-12-08: "go ahead with the T4/T5 status check" (the second of Part 128's ways on, in `docs/HANDOFF-2026-12-01.md` round 5).
+
+**THE QUESTION.** Part 128 found the left LPLC2 cells short of inputs (0.78) while the left lobula plate's T4 and T5 cells are not (0.96), and every left LPLC2 cell "Prelim Roughly traced" against every right one "Roughly traced". The control's statuses were not fetched. **Are the left's T4 and T5 cells at the preliminary stage too, are the two sides' T4 and T5 proofread alike, and, where a type has cells at both stages on one side, do the preliminary cells have fewer inputs?**
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 128, in particular Part 128's readings and the control's LOP post (`vendor/male-cns/lplc2-reconstruction.json`, read once).
+- The dataset's status vocabulary (Part 127's list).
+- **Not seen:** any T4 or T5 cell's `status` or `statusLabel`.
+
+**THE FETCH (fixed now): `tools/maleCnsT4T5Status.py`, read-only, male-cns v1.0, once, committed unread as `vendor/male-cns/t4t5-status.json`.**
+- For every control cell of `lplc2-reconstruction.json` (13,580; its bodyIds read from that file), its `status` and `statusLabel`.
+- A cell missing from the server stops the fetch; nothing is written.
+- The fetch prints only what it wrote and how many rows.
+
+**THE CELLS AND THEIR SIDES:** Part 127's control, as Part 128 read it. A cell's side is the lobula plate where it has more post synapses; a tie is left out (2 cells). A cell's input is its own side's `LOP` post.
+
+**THE READINGS (fixed now):**
+- **(I) The left's preliminary share:** s_L = the share of the left's T4 and T5 cells (the eight types pooled) whose `statusLabel` is "Prelim Roughly traced".
+  - **"THE LEFT'S T4 AND T5 ARE MOSTLY PRELIM TOO"** iff s_L >= 0.5;
+  - **"THE LEFT'S T4 AND T5 ARE NOT PRELIM"** iff s_L <= 0.1;
+  - else **"SOME OF THE LEFT'S T4 AND T5 ARE PRELIM"**.
+- **(II) The two sides' T4 and T5 proofread alike?** Part 127's (III) rule on the pooled cells: **"PROOFREAD ALIKE"** iff every `statusLabel`'s shares differ by less than 10 percentage points; else **"PROOFREAD DIFFERENTLY"**, naming the label with the largest difference.
+- **(III) Does the preliminary stage cost inputs?**
+  - For each type on each side with at least 20 "Prelim Roughly traced" cells and at least 20 others: the ratio of the two groups' median input (Prelim over others).
+  - r_P is the median of those ratios.
+  - **"PRELIM CELLS HAVE FEWER INPUTS"** iff r_P <= 0.85; **"PRELIM CELLS HAVE MORE INPUTS"** iff r_P >= 1.15; else **"PRELIM CELLS ARE ALIKE IN INPUTS"**.
+  - **"NOT MEASURABLE"** if no type on either side qualifies.
+- **(IV) THE ANSWER:**
+  - (I) NOT PRELIM: **"THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT"**;
+  - (I) MOSTLY PRELIM TOO: **"THE STAGE IS SHARED, THE DEFICIT IS NOT"**;
+  - (I) SOME, with (III) FEWER: **"PARTLY SHARED, AND THE STAGE COSTS INPUTS"**;
+  - (I) SOME, otherwise: **"PARTLY SHARED, NO COST SEEN"**.
+
+**ALSO REPORTED (no reading):**
+- each side's `status` and `statusLabel` counts in full, pooled and per type;
+- each type's "Prelim Roughly traced" share on each side;
+- each qualifying type and side's two medians, their ratio and the group sizes;
+- the right's preliminary share s_R, beside s_L.
+
+**WHAT FOLLOWS (fixed now).**
+- **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT:** the left lobula plate's T4 and T5 are not at the stage the left LPLC2 cells are, and are not short. Part 128's suspicion of the left LPLC2's reconstruction stands, unweakened. The next step is Keith's: the way on Part 128 named first is to read the left as provisional until its LPLC2 cells are proofread like the right's.
+- **THE STAGE IS SHARED, THE DEFICIT IS NOT:** T4 and T5 cells at the left LPLC2's stage have the right's inputs. The stage alone does not make a cell short, at least for these small cells, and does not by itself explain the left LPLC2's deficit. The deficit stays LPLC2's, its cause open (the reconstruction or the fly). Keith's decision; no round follows by itself.
+- **PARTLY SHARED, AND THE STAGE COSTS INPUTS:** where the stage varies within a type, preliminary cells have fewer inputs, which supports the proofreading explanation of the left LPLC2's deficit. Keith's decision; no round follows by itself.
+- **PARTLY SHARED, NO COST SEEN:** the stage varies but costs no inputs in T4 and T5. The same as THE STAGE IS SHARED, THE DEFICIT IS NOT.
+
+**EXPECTATIONS (written first).**
+- (I): NOT PRELIM 40 %, MOSTLY PRELIM TOO 40 %, SOME 20 %.
+- (II): PROOFREAD DIFFERENTLY 60 %.
+- (III): NOT MEASURABLE 45 % (if each side's types are each at one stage), ALIKE 30 %, FEWER 20 %, MORE 5 %.
+- (IV) follows (I): THE PRELIMINARY STAGE IS LPLC2'S 40 %, THE STAGE IS SHARED 40 %, PARTLY SHARED 20 % (with a cost 5 %).
+
+**What it would not say.**
+- What "Prelim Roughly traced" leaves out of a cell. The label's name is still the only evidence of the stage.
+- Whether T4 and T5 cells, small and many, show a stage's cost as a large cell would. A stage shared without a deficit does not clear LPLC2's reconstruction; it only takes away one explanation.
+- Anything about theta\*: no loom is run.
+
+**The code, after this commit.** `tools/maleCnsT4T5Status.py --out vendor/male-cns/t4t5-status.json` (the fetch, once) and `tools/ship/takeLplc2Population.mjs --t4t5-status [--read]` (the read, once), gated in `brain/lplc2Population-selfcheck.mjs` section 46 on fixtures. The fetched file is committed unread with its PROVENANCE entry, then read once.
+
+## Part 130. IS "PRELIM" LPLC2'S ALONE? RESULT OF PART 129 (2026-12-08; `vendor/male-cns/t4t5-status.json`, fetched once, committed unread at `ced295e02`, then read ONCE): **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT. THE LEFT'S T4 AND T5 ARE NOT PRELIM (6 of 6,785); PROOFREAD DIFFERENTLY (the left's T4 and T5 "Reviewed", the right's "Roughly traced"); THE COST IS NOT MEASURABLE**
+
+**Before the read:**
+- The code was committed before the fetch (`b91fd2be2`), with gate section 46 on fixtures. It was sabotaged first: Q1 to Q42, 42 mutants, all 42 red by name, each on a gate that printed its pass/fail line.
+  - On the first pass Q18 (the ids compared unsorted) read 0 red: the fixture's status file kept the control's order, but the fetch sorts by bodyId. A row with the file reversed was added, and Q18 was run again: 1 red.
+- Before the fetch, the read's printing was run end to end once, in a scratch copy of the tree, on made-up statuses for the real control's bodyIds.
+- **Seen before the commit, said plainly:** only what the fetch printed (13,580 cells; 1 status value and 3 labels in its lists) and the file's sha256.
+
+**THE LIKE-FOR-LIKE CHECK:** the status file holds exactly the control's cells. The right has 6,793 sided cells and the left 6,785; 2 were left out on a tie.
+
+**THE READINGS, as printed:**
+
+| reading | value | words |
+|---|---|---|
+| (I) the left's preliminary share | s_L = 6 / 6,785 = **0.1 %** (s_R 0 of 6,793) | **THE LEFT'S T4 AND T5 ARE NOT PRELIM** |
+| (II) the two sides' T4/T5 labels | left: Reviewed 6,779, Prelim Roughly traced 6; right: Roughly traced 6,793 | **PROOFREAD DIFFERENTLY** (Roughly traced, 100 points) |
+| (III) does the stage cost inputs? | no type on either side has 20 cells at each stage | **NOT MEASURABLE** |
+| (IV) the answer | (I) NOT PRELIM | **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT** |
+
+**Reported (no reading):**
+- **By type, the left's preliminary cells:** T4a 0 of 834, T4b 1 of 844, T4c 1 of 895, T4d 0 of 850, T5a 1 of 826, T5b 0 of 863, T5c 1 of 862, T5d 2 of 811. Every other left T4/T5 cell is "Reviewed".
+- **The right:** every T4/T5 cell of every type is "Roughly traced".
+- **`status`** is Traced for every cell on both sides.
+
+**Against the expectations (written first):**
+- (I) NOT PRELIM, 40 %: YES, and by far: 0.1 % against the 10 % line.
+- (II) PROOFREAD DIFFERENTLY, 60 %: YES, but the other way round from LPLC2. The left's T4 and T5 carry the label that by name comes later ("Reviewed").
+- (III) NOT MEASURABLE, 45 %: YES.
+- (IV) THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT, 40 %: YES.
+
+**What it says.**
+- **On the left, LPLC2 alone is at the preliminary stage.** The left lobula plate's T4 and T5 cells are "Reviewed" (all but 6 of 6,785), while every left LPLC2 cell is "Prelim Roughly traced" (Part 128).
+- **On the right, LPLC2 and the T4/T5 cells share one label**, "Roughly traced".
+- With Part 128: the left cells that are short of inputs (LPLC2, 0.78) are the left cells at the preliminary stage. The left cells that are not short (T4 and T5, 0.96) are not at that stage.
+
+**Said plainly.**
+- **The order of the labels is read from their names alone** (Prelim Roughly traced, then Roughly traced, then Reviewed). Neither check shows what each stage adds to a cell.
+- **The left's "Reviewed" T4 and T5 have 0.96 of the right's "Roughly traced" inputs** (Part 128). These small cells show no more inputs at the later stage. That is reported beside this check, not read: (III) was registered for stages within one side, and found none to compare.
+- **This makes the reconstruction the likelier account of the left LPLC2's deficit; it does not prove it.** The deficit and the preliminary stage fall on the same cells, and on no others checked. That they are the same thing is not shown. The fly's own left side would still be the other account; one fly, one connectome.
+- Anything about theta\*: no loom was run.
+
+**What follows, as registered (Part 129).**
+- **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT:** Part 128's suspicion of the left LPLC2's reconstruction stands, unweakened. The next step is Keith's. The way on Part 128 named first is to read the left as provisional until its LPLC2 cells are proofread like the right's, and keep the right as the model's fly.

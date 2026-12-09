@@ -1009,8 +1009,13 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // (AgreeMate, FaintMate 1-2, FireHide 1-2, HardMate 1-2, HhSub 1-2, MateAbeam, MateFar, MateNear, MateStation, PairAbeam, PairMate, PairStation), which
     // take ok from studyCheck's checker() by destructuring, as the v4937 sixteen did, so definesOk is +13 not +29; condFirst 99 -> 100 and
     // distinctDefinitions 55 -> 56 are render/coinPusherSim-selfcheck.mjs, whose ok(cond, name) is a new condition-first definition. Read off the gate's own census.
-    gates: 2788, usesOk: 2757, definesOk: 2720, importsOk: 0,
-    distinctDefinitions: 56, nameFirst: 2606, condFirst: 100, unknownSignature: 51,
+    // 2026-12-06 -- +40 gates, the publish merge (v4939) of seven lines (this line's fly, stations, bomber, nav and garden rounds; code-review's fly Parts
+    // 110-116; wizardly's series B 21-24; exported-functions' evade rounds and mutation harness; inspiring-mayer's von Reyn port; the denoiser's 92-93):
+    // usesOk +40; definesOk +28; nameFirst +28; unknownSignature 51 -> 63 and distinctDefinitions 56 -> 57; condFirst held. Read off the gate's own census.
+    // 2026-12-08 -- +1 gate, ai-bridge/pdfExtractBridge-selfcheck.mjs (the PDF Extract page), which defines its own name-first ok():
+    // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
+    gates: 2829, usesOk: 2798, definesOk: 2749, importsOk: 0,
+    distinctDefinitions: 57, nameFirst: 2635, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

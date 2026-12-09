@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 515,
+ "count": 518,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -182,6 +182,13 @@
    "f": "asteroids.html",
    "t": "Asteroids (autopilot)",
    "d": "A self-playing UFO hunts drifting rocks and dodges to survive. Tap to add a rock.",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "atlantis-host.html",
+   "t": "SweK &middot; Atlantis host",
+   "d": "The vendored Atlantis (noniv, MIT), a garden city at golden hour drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
    "g": "",
    "p": 0
   },
@@ -1404,6 +1411,13 @@
    "p": 0
   },
   {
+   "f": "garden-host.html",
+   "t": "SweK &middot; Garden host",
+   "d": "The vendored Abyssal Garden (noniv, MIT), an underwater world drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
+   "g": "",
+   "p": 0
+  },
+  {
    "f": "gate-plan.html",
    "t": "the gate planner",
    "d": "The serial suite runs about twenty six minutes, so in practice a change is defended by whatever its author remembered to run. The planner picks which gates to spend a budget on: gates that DIRECTLY import a changed file first, then transitively reachable ones, then the rest, cheapest first inside each band. This page reads a snapshot rather than computing one, using the boot sidecar contract, so it can say plainly whether the plan it is showing is fresh, stale, or absent.",
@@ -2290,6 +2304,13 @@
    "t": "Path Tracer",
    "d": "",
    "g": "renders",
+   "p": 0
+  },
+  {
+   "f": "pdf-extract.html",
+   "t": "PDF Extract",
+   "d": "",
+   "g": "",
    "p": 0
   },
   {

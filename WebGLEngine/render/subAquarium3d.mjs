@@ -11,6 +11,7 @@
 import { createSeaMesh, CALM_OPTIONS } from "./seaThree.mjs";
 import { STYLES, DEFAULT_STYLE } from "./seaStyles.mjs";
 import { seaCameraFromView } from "../ui/seaFrame.mjs";
+import { makeOccluder, depthUsable } from "./gardenDepth.mjs";   // 2026-12-05: a backdrop that gives its depth hides the subs behind its rock and kelp
 import { createSurface, defaultComponents } from "../physics/ocean/oceanSurface.mjs";
 import { applyDepthTint } from "../ui/seaDepthTint.mjs";
 import { EXPLORER } from "../physics/mechanics/subModel6dof.mjs";
@@ -134,8 +135,9 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
     if (lighting) lighting.patch(floor.material);
     // v4901 -- the GPU sea as a backdrop: a same-origin frame (sea-host.html) sits BEHIND this canvas, which goes transparent; each frame the sea's camera is set to this camera's pose (ui/seaFrame.mjs). The physics sea and the floor are hidden
     // (the floor is opaque and would cover the sea). It is the documented approximation: the subs are drawn in front of all the water, the depth tint is what puts them under it.
-    let backdrop = null;
-    const backdropApi = () => { try { return backdrop && backdrop.contentWindow && backdrop.contentWindow.seaApi || null; } catch { return null; } };
+    let backdrop = null, bopts = { api: "seaApi", scale: 1, offset: [0, 0, 0], ceiling: null };   // 2026-12-05: the frame's handle, how this view's metres map into it, and a ceiling for the view's camera (render/seaStyles.mjs gardenBackdrop)
+    const occ = makeOccluder(THREE); scene.add(occ.mesh);   // drawn first, depth only, hidden until a usable grid comes
+    const backdropApi = () => { try { return backdrop && backdrop.contentWindow && backdrop.contentWindow[bopts.api] || null; } catch { return null; } };
     const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(length, depthMax, width)), new THREE.LineBasicMaterial({ color: 0x1c2c44 })); box.position.set(length / 2, -depthMax / 2, width / 2); scene.add(box); box.userData.noShadow = true;
     const camera = new THREE.PerspectiveCamera(50, canvas.width / canvas.height, 1, 4000);
     const view = { yaw: 0.6, pitch: 0.55, dist: 430 };   // v4899: closer, so the tank fills its panel
@@ -152,7 +154,7 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
     // v4899 -- FOLLOW: the camera orbits a centre, and the centre is the tank's middle unless a sub is being followed, when it eases toward that sub (and eases back when it is not).
     const home = { x: length / 2, y: -15, z: width / 2 };
     let centre = { ...home }, follow = null, distBefore = null, focus = null;   // focus: a scene point the camera orbits instead of a sub (the Sea OGRE's monster), overriding the follow
-    const place = () => { const q = cameraPose(centre, view); camera.position.set(q.pos[0], q.pos[1], q.pos[2]); camera.lookAt(q.look[0], q.look[1], q.look[2]); };
+    const place = () => { const q = cameraPose(centre, view); camera.position.set(q.pos[0], bopts.ceiling !== null ? Math.min(q.pos[1], bopts.ceiling) : q.pos[1], q.pos[2]); camera.lookAt(q.look[0], q.look[1], q.look[2]); };   // an underwater backdrop keeps the camera under its ceiling
     return {
         get sea() { return sea; }, subs, scene, camera, renderer,
         /** The physics sea's style (a key of render/seaStyles.mjs STYLES): rebuilds the surface and puts the mesh where the old one was. An unknown name throws and changes nothing. Returns the style now drawn. */
@@ -162,13 +164,17 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         },
         getSeaStyle: () => seaStyle,
         /** Turn the GPU sea backdrop on with its frame element (or off with null). On: the canvas clears transparent, the physics sea and the floor are hidden. Returns "on" or "off". */
-        setBackdrop(frame) {
+        setBackdrop(frame, opts = {}) {
             backdrop = frame || null;
+            bopts = { api: opts.api || "seaApi", scale: opts.scale ?? 1, offset: opts.offset ? [...opts.offset] : [0, 0, 0], ceiling: backdrop && Number.isFinite(opts.ceiling) ? opts.ceiling : null, depth: !!(backdrop && opts.depth) };
+            if (!bopts.depth) occ.clear();
             scene.background = backdrop ? null : new THREE.Color(0x03121c); renderer.setClearColor(0x03121c, backdrop ? 0 : 1);
             sea.mesh.visible = !backdrop; floor.visible = !backdrop;
             return backdrop ? "on" : "off";
         },
         /** "off" (no backdrop), "waiting" (the frame's sea is not ready) or "live" (the sea's camera follows this one). */
+        /** For a gate: is the backdrop's depth hiding things this frame (a usable grid came with the camera last sent)? */
+        occluding: () => occ.mesh.visible,
         backdropState() { if (!backdrop) return "off"; const a = backdropApi(); return a && a.ready ? "live" : "waiting"; },
         setView(yaw, pitch, dist) { view.yaw = yaw; view.pitch = Math.max(0.05, Math.min(1.5, pitch)); view.dist = Math.max(25, Math.min(1500, dist)); },
         /** Follow a sub by id (null stops). Following from far away moves in to FOLLOW_DIST and remembers where it was; stopping puts the distance back. Returns what is followed now. */
@@ -188,6 +194,8 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         /** Orbit a scene point [X, Y, Z] (or null to stop): the centre eases to it like a follow. */
         setFocus(p) { focus = p ? { x: p[0], y: p[1], z: p[2] } : null; return focus; },
         getCentre: () => ({ ...centre }),
+        /** The camera's position in scene metres { x, y, z } (y up, 0 the surface): where the sea's sound is heard from. */
+        getCamera: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z }),
         getView: () => ({ ...view }),
         resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
         /** One frame. `pov` (optional) is { pos: [x, y, z], look: [x, y, z] } in scene coordinates and REPLACES the orbit camera for this frame (a first-person view; the follow centre keeps easing as before). */
@@ -225,7 +233,8 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
             centre = followStep(centre, { x: tgt.x, y: tgt.y, z: tgt.z });
             place();
             if (pov) { camera.position.set(pov.pos[0], pov.pos[1], pov.pos[2]); camera.lookAt(pov.look[0], pov.look[1], pov.look[2]); }
-            if (backdrop) { const a = backdropApi(); if (a && a.ready) { const d = new THREE.Vector3(); camera.getWorldDirection(d); a.camera = seaCameraFromView([camera.position.x, camera.position.y, camera.position.z], [d.x, d.y, d.z], camera.fov); } }
+            if (backdrop) { const a = backdropApi(); if (a && a.ready) { const d = new THREE.Vector3(); camera.getWorldDirection(d); a.camera = seaCameraFromView([camera.position.x, camera.position.y, camera.position.z], [d.x, d.y, d.z], camera.fov, bopts.scale, bopts.offset); 
+                if (bopts.depth) { a.wantDepth = true; if (a.depth && depthUsable(a.depth.cam, a.camera)) occ.update(a.depth, bopts.scale, camera, renderer); else occ.clear(); } } else occ.clear(); } else occ.clear();
             if (!lighting) { renderer.render(scene, camera); return; }
             // the searchlights: from each hull's nose, down a little, taken from the drawn hull's own transform (so the beam points where the model points)
             scene.traverse((o) => { if ((o.isLine || o.isLineSegments || o.isPoints) && !o.userData.noShadow) o.userData.noShadow = true; });

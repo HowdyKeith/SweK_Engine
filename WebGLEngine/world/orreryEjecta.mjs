@@ -537,6 +537,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "space-duel.html",
         // 2026-11-30 -- NINE ARRIVED with this line's downloaded-model rounds (the dogfight, bomber and battleship pickers, the space battleship's rig, the model inspector),
         // named by orreryEjecta-selfcheck: each gate imports three to build or load a test model.
+        // v4939 -- ONE ARRIVED with the garden depth composite (named by orreryEjecta-selfcheck): its gate builds the three.js scene it composites against.
+        "render/gardenDepth-selfcheck.mjs",
         "render/modelRig3d-selfcheck.mjs",
         "render/planeModels3d-selfcheck.mjs",
         "render/planeModelsCore-selfcheck.mjs",
@@ -741,6 +743,34 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "brain/crabGain32Agg.mjs",
         "brain/crabReadout31Agg.mjs",
         "brain/crabTexture33Agg.mjs",
+        // v4939 -- SIXTEEN ARRIVED with the stealth line merged at v4939 (named by orreryEjecta-selfcheck, dependantsOf run, not typed): the aggregation scripts of crab rounds 34 to 54 each read Treadmill_data.csv.
+        "brain/crabCV35Agg.mjs",
+        "brain/crabCV36Agg.mjs",
+        "brain/crabCV37Agg.mjs",
+        "brain/crabCV38Agg.mjs",
+        "brain/crabCV40Agg.mjs",
+        "brain/crabCV41Agg.mjs",
+        "brain/crabCV45Agg.mjs",
+        "brain/crabCV50Agg.mjs",
+        "brain/crabCV5152Agg.mjs",
+        "brain/crabCV5354Agg.mjs",
+        "brain/crabExp44Agg.mjs",
+        "brain/crabGrid43Agg.mjs",
+        "brain/crabMotionTex39Agg.mjs",
+        "brain/crabOrder42Agg.mjs",
+        "brain/crabPolarity49Agg.mjs",
+        "brain/crabTexture34Agg.mjs",
+        // v4942 -- TWO ARRIVED with the crab threshold line (claude/inspiring-mayer-9mdcut, rounds 55-58) merged at v4942, named by orreryEjecta-selfcheck in step 4b's run (dependantsOf run, not typed): the aggregation scripts of rounds 55-56 and 57-58 read Treadmill_data.csv.
+        "brain/crabCV5556Agg.mjs",
+        "brain/crabCV5758Agg.mjs",
+    ]),
+    // v4939 -- vendor/abyssal-garden and vendor/atlantis (noniv's two WebGPU pages, MIT) arrived with the garden lifts merged at v4939, with no entry; dependantsOf run, not typed. The sea ambience's gate reads the
+    // garden's music source; the atlantis patch library reads every vendored file (its DIR is written joined so this scan can see it).
+    "abyssal-garden": Object.freeze([
+        "audio/seaAmbience-selfcheck.mjs",
+    ]),
+    "atlantis": Object.freeze([
+        "tools/ship/atlantisPatch.mjs",
     ]),
     // UNNUMBERED (the fish round) -- vendor/zebrafish arrived (the Fish1 TEN-analysis core, baked circuit JSON) with no entry, which importPosition-selfcheck's "every vendored body has an entry" turned red on. The list is dependantsOf() over
     // engineSources(), run, not typed: the command that writes it (tools/fishCircuit.mjs) and three files that read it (the fish circuit's gate, the fish pilot's gate, the aquarium bridge's gate, which writes a temp tree with a vendor/zebrafish/ in it).

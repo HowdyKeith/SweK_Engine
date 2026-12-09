@@ -1379,6 +1379,21 @@ export const REACHED_SOURCES = Object.freeze([
         citedPaths: ["tools/ship/snowflowVendor-selfcheck.mjs", "physics/instruments.mjs"],
         why: "The licence is permissive and the bytes are pinned; what the register adds is the plain statement of what was taken and what was measured against upstream's own comments (render/*-selfcheck.mjs print the findings).",
     },
+    // noniv/atlantis (MIT, Maksymilian Dendura) is vendored byte for byte under vendor/atlantis (21 files, one commit) and served as
+    // atlantis-host.html with the patches of tools/ship/atlantisPatch.mjs. Recorded at v4939, the round that lifted it, so the cited-sources
+    // debt does not rise by its header citation.
+    {
+        repo: "noniv/atlantis", sourceUrl: "https://github.com/noniv/atlantis",
+        grantorHoldsRights: true, licenceExists: true, publisher: "Maksymilian Dendura", year: 2026,
+        spdx: "MIT", licence: null,
+        licenceNote: "MIT, (c) 2026 Maksymilian Dendura. LICENSE vendored at vendor/atlantis/LICENSE, sha256 b108a76735ab7cc0eab686fc3e85ca668bdb8866977093846d01bac5b6440453, at commit db852e84a0f47e7c211d5cd906d8e7288e245aad.",
+        redistributable: true, posture: POSTURE.VENDORABLE,
+        taken: "The whole page: upstream's sources (source/src/*.js, the template and the build), vendored byte for byte and each pinned by sha256, built into atlantis-host.html " +
+             "as upstream's readable build with SweK's patches (a hosted camera, the WebGPU origin message). Not taken: the README, artstyle.md, prompt.txt, the concept art, .github and the lockfile.",
+        takenPaths: ["atlantis-host.html", "render/atlantisBackdrop.mjs"],
+        citedPaths: ["tools/ship/atlantisPatch.mjs", "tools/ship/atlantisPatch-selfcheck.mjs"],
+        why: "The licence is permissive and the bytes are pinned; the register adds the plain statement of what was taken and which patches SweK applies (tools/ship/atlantisPatch-selfcheck.mjs checks the pins and the patches).",
+    },
 ]);
 
 /** Everything wrong with one entry. Empty means it can be trusted as a record. */

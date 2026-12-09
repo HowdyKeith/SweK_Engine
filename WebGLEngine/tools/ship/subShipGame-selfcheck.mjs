@@ -26,6 +26,13 @@
 //  20  WHAT YOUR MATE CHASED IN A REPLAY, THE TOUR OF YOUR MATE'S GAME, ONE FRIEND'S LATEST RACE AS A SHORT LINK   (2026-12-04)
 //  21  THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES   (2026-12-04)
 //  22  YOUR MATE'S STATION IN A REPLAY, A FRIEND'S LINK INTO THE RACE, MEASURE MY FRAME RATE, THE LIGHT SEA'S TWO TIERS   (2026-12-04)
+//  23  THE SEA'S TIERS BLENDED, THE SEA OFFER AFTER A SLOW GAME, YOUR TALLY AGAINST A FRIEND ON THE END SCREEN   (2026-12-05)
+//  24  YOUR FRIENDS IN ORDER OF YOUR RECORD, THE FINE SEA GROWN ON A FAST COMPUTER, THE KEPT MEASUREMENT IN THE SETTINGS   (2026-12-05)
+//  25  THE HARD MATE'S STATION AT THE START, ONLY THE FRIENDS WHO BEAT YOU LAST TIME, THE FINE SEA SHOWN BOTH WAYS   (2026-12-05)
+//  26  WHERE YOUR MATE KEPT STATION, THE FRIENDS FILTER BY MISSION   (2026-12-05)
+//  27  THE ENEMY MATE ON THE HARD END SCREEN, EACH FRIEND'S MISSION BESIDE THEIR NAME, L FOR YOUR FRIENDS   (2026-12-05)
+//  28  THE ENEMY MATE'S GAME AS A STRIP, THE MISSION ON YOUR TALLY, THE KEYS THAT STAY THE SAME   (2026-12-05)
+//  29  WATCH THE ENEMY MATE'S GAME, WHAT "WON BY" MEANS, ESC CLOSES THE DIALOG BEFORE THE END SCREEN   (2026-12-05)
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
@@ -156,8 +163,8 @@ await section(async () => {
     const hp = await Hd.pg.evaluate(() => { const h = window.__subShip, m = (sc) => (sc.escorts || []).map((e) => [e.helm, e.cls, !!(e.opts && e.opts.kgun), e.station[0], Math.abs(e.station[1])]); const out = { hard: m(h.run.sc), meshes: h.escortMeshes.length, numbers: !!h.state.helmNumbers };
         h.pick({ diff: "normal", helm: "hedgehog" }); out.normal = m(h.run.sc); h.pick({ diff: "hard", helm: "hedgehog", escort: "screen" }); out.screen = m(h.run.sc).length; return out; });
     await Hd.pg.close();
-    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 250 m AHEAD and abeam -- tools/ship/takeSubShipMateStation.mjs -- drawn); normal has none; an escort named keeps its own",
-        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,250,250]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
+    ok("!! HARD, AS THE SUB, AGAINST THE HEDGEHOG: the hard ship and its MATE (a hedgehog corvette with the K-gun, 200 m AHEAD and 125 m off -- tools/ship/takeSubShipMateStation.mjs, then takeSubShipMateClose.mjs, takeSubShipMateShort.mjs and takeSubShipMateMid.mjs -- drawn); normal has none; an escort named keeps its own",
+        JSON.stringify(hp.hard) === '[["hedgehog","corvette",true,200,125]]' && hp.meshes === 1 && hp.numbers && JSON.stringify(hp.normal) === "[]" && hp.screen === 2 && Hd.errs.length === 0, JSON.stringify(hp));
     // the loss event's `by` is the ship whose weapon it was: node's duel, a charge by the lead alone, and the mate's in a pair
     const TA2 = await import("../../brain/subTactics.mjs"), HM2 = await import("../../brain/shipHelm.mjs");
     const one = D.duel({ tactics: TA2.makeTactician(), pilot: AS.pilot() }, D.scenario(1, { cls: "corvette", helm: "hunter" })), l1 = one.events.find((e) => e.type === "loss" && e.who === "sub");
@@ -581,7 +588,7 @@ await section(async () => {
     ok("!! YOUR MATE'S MAP: shown when you are the ship with a mate (not as the sub, not alone); at the start your mate sits on its station's ring; its mode named as it changes -- keeping station ahead, hunting; the faint-hold mate also holding on a faint contact, the plain one never",
         plain.start.shown && near(plain.start.mate, plain.start.station, 3) && ok3(plain.seen) && ok3(faint.seen) && plain.seen[0] === "mate: keeping station ahead" && plain.seen.includes("mate: hunting") && !plain.seen.includes("mate: holding on a faint contact")
         && faint.seen.includes("mate: holding on a faint contact") && asSub && alone && errs.length === 0, JSON.stringify({ plain, faint: faint.seen, asSub, alone }));
-    // RACES AGAINST FRIENDS: a friend's run raced twice (the second from the list's "race again"); your own race is not kept as a friend's
+    // RACES AGAINST FRIENDS: a friend's run raced twice (the second from the list's "rematch"); your own race is not kept as a friend's
     await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => localStorage.clear()); await pg.keyboard.down("d"); await pg.evaluate(() => window.__subShip.advance(20)); await pg.keyboard.up("d"); await pg.keyboard.press("p");
     const run = await pg.evaluate(() => { const h = window.__subShip; h.advance(500); return h.replayUrl; });
     await open(local(run) + "&ghost=1"); await pg.evaluate(() => window.__subShip.advance(500)); const own = await pg.evaluate(() => window.__subShip.readFriends().length);
@@ -596,7 +603,7 @@ await section(async () => {
         own === 0 && first.F.length === 1 && f1.by === "Tom &amp; Jerry" && f1.won === 1.25 && f1.tally.won === 1 && f1.last === "you" && /by=Tom%20%26amp%3B%20Jerry/.test(first.href || "") && /won=1\.25/.test(first.href || "")
         && second.F.length === 1 && f2.key === f1.key && f2.tally.won === 1 && f2.tally.lost === 0 && f2.tally.tied === 1 && f2.last !== "you" && f2.last !== "ghost" && errs.length === 0, JSON.stringify({ own, f1, href: (first.href || "").slice(-60), f2: f2 && f2.tally }));
     ok("!! THE LIST SHOWS IT AS TEXT: the name as written (\"Tom &amp; Jerry\", not \"Tom & Jerry\"), the margin, the mission, the tally",
-        first.row[0] === "Tom &amp; Jerry (won by 1.25)" && first.row[1] === "free play" && first.row[2] === "1 won, 0 lost" && second.cells[2] === "1 won, 0 lost, 1 tied" && second.cells[0] === "Tom &amp; Jerry (won by 1.25)" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
+        first.row[0] === "Tom &amp; Jerry (won by 1.25) · free play" && first.row[1] === "1 won, 0 lost" && second.cells[1] === "1 won, 0 lost, 1 tied" && second.cells[0] === "Tom &amp; Jerry (won by 1.25) · free play" && !/<b>|<img/i.test(second.html), JSON.stringify({ row: first.row, cells: second.cells.slice(0, 4) }));
     // THE TRAIL'S LENGTH: 10, 20 or 40 s, kept; 40 s gives 41 or 42 points 60.4 s in, 10 s gives 11 or 12
     const trail = async (len) => { await open(local(run) + "&ghost=1"); await pg.evaluate((v) => { document.getElementById("settingsBtn").click(); const sel = document.getElementById("trailLen"); sel.value = String(v); sel.dispatchEvent(new Event("change")); document.getElementById("settingsBtn").click(); }, len);
         await open(local(run) + "&ghost=1"); return pg.evaluate(() => new Promise((res) => { const h = window.__subShip; h.advance(60.4); requestAnimationFrame(() => requestAnimationFrame(() => res({ kept: localStorage.getItem("subShip.ghostTrailS"), s: h.ghostPath.trailS, n: h.ghostTrail.geometry.drawRange.count }))); })); };
@@ -666,7 +673,7 @@ await section(async () => {
     const exported = JSON.parse(text);
     ok("!! EXPORT AND IMPORT THROUGH THE SCORES DIALOG: the file is your list (sub-vs-ship-friends.json); with no friends, nothing to export; the file imported into an empty list gives it back, shown (\"1 friend imported\"); a file that is not one is said to be not one",
         name === "sub-vs-ship-friends.json" && exported.kind === "subShip.friends" && exported.friends.length === 1 && exported.friends[0].by === "Tom" && emptyExport === true
-        && back.msg === "1 friend imported" && back.F.length === 1 && back.F[0].key === "r=0.2&seed=4&ghost=1" && back.F[0].tally.lost === 1 && back.cells[0] === "Tom (won by 1.25)" && back.cells[2] === "2 won, 1 lost"
+        && back.msg === "1 friend imported" && back.F.length === 1 && back.F[0].key === "r=0.2&seed=4&ghost=1" && back.F[0].tally.lost === 1 && back.cells[0] === "Tom (won by 1.25) · free play" && back.cells[1] === "2 won, 1 lost"
         && bad === "that is not a friends list" && errs.length === 0, JSON.stringify({ name, n: exported.friends.length, emptyExport, back, bad }));
 });
 console.log("19. THE AGREE HOLD FOR YOUR MATE, YOUR MATE'S GAME AS A TIMELINE AND A REPLAY, YOUR FRIENDS AS A LINK (2026-12-04)");
@@ -788,12 +795,12 @@ await section(async () => {
     let shown = null; pg.once("dialog", async (d) => { shown = d.defaultValue(); await d.accept(); });
     const rows = await pg.evaluate(() => document.querySelectorAll("#friends button.friendShare").length);
     await pg.click("#friends tr:nth-child(3) button.friendShare"); await pg.waitForFunction(() => document.querySelectorAll("#friends button.friendShare")[1].dataset.url);
-    const sharedKey = await pg.evaluate((u) => (u ? window.__subShip.friendOf(u.split("#friend=")[1]).key : null), shown);
+    const sharedKey = await pg.evaluate((u) => (u ? window.__subShip.friendOf(u.split("#friend=")[1]).key : null), shown), rowKey = await pg.evaluate(() => document.querySelectorAll("#friends button.friendShare")[1].dataset.key);   // (the list in order of your record, 2026-12-05: the row's own friend)
     await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify([{ ...F[0], key: `r=${"x".repeat(2000)}` }])); const s = document.getElementById("scoresBtn"); s.click(); s.click(); document.querySelector("#friends button.friendShare").click(); }, F);
     const tooLong = await pg.evaluate(() => document.querySelector("#friends button.friendShare").textContent);
     await pg.evaluate(() => localStorage.clear()); await pg.close();
     ok("!! SHARING ONE FRIEND'S RACE: a \"share this race\" on each friend's row, giving that friend's short link (copied, or shown to copy by hand); a run too long for a text says to share the list",
-        rows === 2 && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friend=[A-Za-z0-9_-]+$/.test(shown || "") && sharedKey === F[1].key && tooLong === "too long for a text -- share the list" && errs.length === 0, JSON.stringify({ rows, url: (shown || "").slice(0, 80), sharedKey, tooLong }));
+        rows === 2 && /^http:\/\/127\.0\.0\.1:\d+\/sub-vs-ship3d\.html#friend=[A-Za-z0-9_-]+$/.test(shown || "") && sharedKey === rowKey && F.some((f) => f.key === rowKey) && tooLong === "too long for a text -- share the list" && errs.length === 0, JSON.stringify({ rows, url: (shown || "").slice(0, 80), sharedKey, tooLong }));
 });
 console.log("21. THE SEA'S DETAIL: LIGHT ON A SOFTWARE RENDERER, FULL OR LIGHT BY CHOICE, AND WHAT IT SAVES (2026-12-04)");
 await section(async () => {
@@ -868,19 +875,357 @@ await section(async () => {
     ok("!! MEASURE MY FRAME RATE: measured and kept with the sea it was measured on; on the light sea it says only that; on a chosen full sea, slow here, it says so and to choose light; auto goes light on a slow full-sea measurement only",
         /^\d+ ms a frame \(\d+ a second\) on the light sea$/.test(onLight.msg) && onLight.kept.sea === "light" && onLight.kept.ms > 0 && /^\d+ ms a frame \(\d+ a second\): slow for the full sea -- choose light for a smoother game$/.test(onFull.msg)
         && onFull.kept.sea === "full" && onFull.kept.ms > 1000 / 30 && onFull.rule.join() === "light,full,full,full,full" && errs.length === 0, JSON.stringify({ onLight, onFull }));
-    // THE LIGHT SEA'S TWO TIERS: a fine near tier (cells the full sea's) where the camera looks and a coarse far one, the near masked out of the far by the stencil
-    // (a stencil buffer asked for); the near tier follows the view, rebuilt when that point crosses a 100 m square
+    // THE LIGHT SEA'S TWO TIERS: a fine near tier (cells the full sea's) where the camera looks and a coarse far one, the near drawn first and the far after it
+    // (2026-12-05: blended at the edge, section 23 -- the stencil that cut them is gone); the near tier follows the view, rebuilt when that point crosses a 100 m square
     await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
     const tiers = await pg.evaluate(() => { const h = window.__subShip, S = h.sea, gl = document.getElementById("view").getContext("webgl2"), T = window.__subShip.THREE || null, nm = S.near.material, fm = S.far.material, p = h.seaLookPoint(), cell = (w) => (2 * w.half) / w.n;
         // where the camera's view meets the sea, worked here from the camera itself (its matrix's -z), capped at 600 m out
         const c = h.camera.position, e = h.camera.matrixWorld.elements, dir = [-e[8], -e[9], -e[10]], fl = Math.hypot(dir[0], dir[2]), dd = dir[1] < -1e-3 ? Math.min(600, (c.y / -dir[1]) * fl) : 600, own = [c.x + (dir[0] / fl) * dd, c.z + (dir[2] / fl) * dd];
-        return { stencil: gl.getContextAttributes().stencil, near: [nm.stencilWrite, nm.stencilFunc, nm.stencilZPass, S.near.mesh.renderOrder], far: [fm.stencilWrite, fm.stencilFunc, fm.stencilZPass, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100), own: own.map((v) => Math.round(v / 100) * 100), fromCam: Math.hypot(own[0] - c.x, own[1] - c.z) }; });
+        return { stencil: [nm.stencilWrite, fm.stencilWrite], near: [nm.userData.fade.uSeaS.value, S.near.mesh.renderOrder], far: [fm.userData.fade.uSeaS.value, S.far.mesh.renderOrder], cells: [cell(S.near.water), cell(S.far.water)], half: S.near.water.half, centre: h.seaCentre, look: p.map((v) => Math.round(v / 100) * 100), own: own.map((v) => Math.round(v / 100) * 100), fromCam: Math.hypot(own[0] - c.x, own[1] - c.z) }; });
     const moved = await pg.evaluate(() => { const h = window.__subShip, c0 = JSON.stringify(h.seaCentre); document.getElementById("follow").value = "sub"; document.getElementById("follow").dispatchEvent(new Event("change")); h.at(200); return new Promise((r) => setTimeout(() => r({ c0, c1: JSON.stringify(h.seaCentre), look: JSON.stringify(h.seaLookPoint().map((v) => Math.round(v / 100) * 100)) }), 1500)); });
     await pg.evaluate(() => localStorage.clear()); await pg.close();
-    // three's constants: AlwaysStencilFunc 519, NotEqualStencilFunc 517, ReplaceStencilOp 7681, KeepStencilOp 7680
-    ok("!! THE LIGHT SEA'S TWO TIERS: a stencil buffer; the near tier (cells 12.9 m, the full sea's; 400 m about where the camera looks) writes the stencil and draws first, the far tier (60 m cells) draws only where the near did not; the near tier moves with the view",
-        tiers.stencil === true && tiers.near.join() === "true,519,7681,2" && tiers.far.join() === "true,517,7680,3" && Math.abs(tiers.cells[0] - 1800 / 140) < 0.1 && tiers.cells[1] === 60 && tiers.half === 400
+    ok("!! THE LIGHT SEA'S TWO TIERS: the near tier (cells 12.9 m, the full sea's; 400 m about where the camera looks) fading out at its edge and drawn first, the far tier (60 m cells) fading in there and drawn after; no stencil; the near tier moves with the view",
+        tiers.stencil.join() === "false,false" && tiers.near.join() === "1,2" && tiers.far.join() === "-1,3" && Math.abs(tiers.cells[0] - 1800 / 140) < 0.1 && tiers.cells[1] === 60 && tiers.half === 400
         && JSON.stringify(tiers.centre) === JSON.stringify(tiers.own) && tiers.fromCam > 50 && JSON.stringify(tiers.centre) === JSON.stringify(tiers.look) && moved.c1 !== moved.c0 && moved.c1 === moved.look && errs.length === 0, JSON.stringify({ tiers, moved }));
+});
+console.log("23. THE SEA'S TIERS BLENDED, THE SEA OFFER AFTER A SLOW GAME, YOUR TALLY AGAINST A FRIEND ON THE END SCREEN (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE TIERS BLENDED: the sea alone (everything else hidden, no fog), seen from 300 m straight above the near tier's edge, drawn and read at once -- the column
+    // brightness steps less across the cut's place with the blend than with the band cut to nothing; inside the near tier the far tier draws nothing (the near tier hidden: there, only the background -- read from a shot with no sea at all)
+    await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
+    const blend = await pg.evaluate(() => { const h = window.__subShip, S = h.sea, T = h.camera, sc = h.scene, keep = new Set([S.mesh]), hid = [];
+        for (const o of sc.children) if (!keep.has(o) && o.visible && !o.isLight) { o.visible = false; hid.push(o); } const fog = sc.fog; sc.fog = null;
+        const c = S.centre, edge = h.NEAR_HALF - 4 - h.SEA_BLEND / 2, cv = document.createElement("canvas"); cv.width = h.renderer.domElement.width; cv.height = h.renderer.domElement.height; const g = cv.getContext("2d");
+        const shoot = (x, z) => { T.position.set(x, 300, z); T.up.set(0, 0, -1); T.lookAt(x, 0, z); T.updateMatrixWorld(); h.renderer.render(sc, T); g.drawImage(h.renderer.domElement, 0, 0); return g.getImageData(0, 0, cv.width, cv.height).data; };
+        const cols = (px) => { const W = cv.width, H = cv.height, out = []; for (let b = 0; b < W / 16; b++) { let sum = 0, n = 0; for (let y = 0; y < H; y += 2) for (let x = b * 16; x < b * 16 + 16; x++) { const i = (y * W + x) * 4; sum += px[i] + px[i + 1] + px[i + 2]; n++; } out.push(sum / n); } return out; };
+        // the cut's own place on the screen (the band's outer end, SEA_EDGE_IN inside the near tier): the brightness just inside it against just outside it, over the
+        // whole height -- a hard cut is near water against far water there; blended, the near tier has faded out on both sides
+        const P = () => { const v = new (h.camera.position.constructor)(c[0] + h.NEAR_HALF - 4, 0, c[1]).project(T); return Math.round((v.x + 1) / 2 * cv.width); };
+        const step = (px) => { const W = cv.width, H = cv.height, p = P(), mean = (x0, x1) => { let sum = 0, n = 0; for (let y = 0; y < H; y += 2) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; sum += px[i] + px[i + 1] + px[i + 2]; n++; } return sum / n; }; return Math.abs(mean(p - 20, p - 4) - mean(p + 4, p + 20)); };
+        const F = [S.near.material.userData.fade, S.far.material.userData.fade], band = F[0].uSeaB.value;
+        const soft = step(shoot(c[0] + edge, c[1])); for (const f of F) f.uSeaB.value = 0.01; const hard = step(shoot(c[0] + edge, c[1])); for (const f of F) f.uSeaB.value = band;
+        // inside: the near tier hidden, the far tier alone over a patch well inside the band -- the background's colour (the scene's) everywhere there
+        S.mesh.visible = false; const ref = shoot(c[0] + 100, c[1]), bg = [ref[0], ref[1], ref[2]]; S.mesh.visible = true;   // the background as drawn
+        S.near.mesh.visible = false; const px = shoot(c[0] + 100, c[1]), W = cv.width, diff = (p, i) => Math.abs(p[i] - bg[0]) + Math.abs(p[i + 1] - bg[1]) + Math.abs(p[i + 2] - bg[2]); let off = 0, n = 0; for (let y = 200; y < 400; y += 7) for (let x = 300; x < 600; x += 7) { const i = (y * W + x) * 4; n++; if (diff(px, i) > 6) off++; }
+        const out = shoot(c[0] + h.NEAR_HALF + 120, c[1]); let seaOut = 0; for (let y = 200; y < 400; y += 7) for (let x = 300; x < 600; x += 7) { const i = (y * W + x) * 4; if (diff(out, i) > 6) seaOut++; }
+        S.near.mesh.visible = true; sc.fog = fog; for (const o of hid) o.visible = true;
+        // the far tier's share keeps the sea's opacity through the band: near (opacity x f) over far adds to the sea's own opacity, not to more nor to less
+        const gl = h.renderer.getContext(), srcs = (h.renderer.info.programs || []).map((p) => (gl.getAttachedShaders(p.program) || []).map((sh) => gl.getShaderSource(sh)).join("\n")), keeps = srcs.some((t) => t.includes("(1.0 - (1.0 - opacity) / (1.0 - opacity * f)) / opacity"));
+        return { soft: +soft.toFixed(1), hard: +hard.toFixed(1), band, inside: off / n, outside: seaOut / n, keeps, signs: F.map((f) => f.uSeaS.value), centres: F.map((f) => [f.uSeaC.value.x, f.uSeaC.value.y].join()), centre: c.join() }; });
+    ok("!! THE SEA'S TIERS BLENDED: across the near tier's edge the brightness steps under half as much as with the band cut to nothing; the far tier draws nothing well inside the near tier, and draws outside it; both blended about the near tier's centre",
+        blend.soft < blend.hard * 0.5 && blend.hard > 3 && blend.band === 60 && blend.keeps && blend.inside === 0 && blend.outside > 0.9 && blend.signs.join() === "1,-1" && blend.centres.every((x) => x === blend.centre) && errs.length === 0, JSON.stringify(blend));
+    // THE SEA OFFER: on the full sea, a first game whose frames ran slower than 30 a second ends with the offer -- how fast it ran -- and "Measure and decide": slow
+    // here, "Use the light sea" takes the light sea from the next open. Once only: the next slow game, no offer; on the light sea, or with a measurement kept, none
+    const slowGame = async (url) => { await open(url); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 40; i++) h.gameFrames.push(100); for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1);
+        const o = document.getElementById("seaOffer"); return o ? { shown: true, text: document.getElementById("seaOfferText").textContent, go: !!document.getElementById("seaOfferGo") } : { shown: false }; }); };
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });   // (nothing kept from before: an earlier section measures the frame rate)
+    const first = await slowGame(`${base}?cls=corvette&seed=4&play=sub&pause=1&sea=full`);
+    await pg.evaluate(() => document.getElementById("seaOfferGo").click()); await pg.waitForFunction(() => /a frame/.test(document.getElementById("seaOfferText").textContent) || document.getElementById("seaOfferLight"), null, { timeout: 90000, polling: 500 });   // (polled: frames crawl in the once-after-opening wait)
+    const measured = await pg.evaluate(() => ({ text: document.getElementById("seaOfferText").textContent, light: !!document.getElementById("seaOfferLight"), kept: JSON.parse(localStorage.getItem("subShip.seaMs")) }));
+    await pg.evaluate(() => document.getElementById("seaOfferLight").click()); const took = await pg.evaluate(() => ({ text: document.getElementById("seaOfferText").textContent, pref: localStorage.getItem("subShip.sea") }));
+    await pg.evaluate(() => { localStorage.removeItem("subShip.sea"); localStorage.removeItem("subShip.seaMs"); }); const again = await slowGame(`${base}?cls=corvette&seed=5&play=sub&pause=1&sea=full`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); }); const onLight = await slowGame(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); localStorage.setItem("subShip.seaMs", JSON.stringify({ ms: 20, sea: "full", when: 1 })); }); const measuredBefore = await slowGame(`${base}?cls=corvette&seed=4&play=sub&pause=1&sea=full`);
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); }); const fast = await (async () => { await open(`${base}?cls=corvette&seed=4&play=sub&pause=1&sea=full`); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 40; i++) h.gameFrames.push(20); for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !!document.getElementById("seaOffer"); }); })();
+    // and the frame times are the game's own: a live game played unpaused records them
+    await pg.evaluate(() => localStorage.clear()); await open(`${base}?cls=corvette&seed=4&play=sub`); await pg.waitForTimeout(2500); const recorded = await pg.evaluate(() => window.__subShip.gameFrames.length);
+    ok("!! THE SEA OFFER: after a slow first game on the full sea (about 10 frames a second), offered on the end screen; measured, slow here, \"Use the light sea\" takes it from the next open; never again after; not on the light sea, nor with a measurement kept, nor after a game that ran fast; a live game records its frame times",
+        first.shown && first.text === "This game ran at about 10 frames a second. A lighter sea may run smoother." && first.go && measured.light && /slow for the full sea/.test(measured.text) && measured.kept.sea === "full"
+        && took.pref === "light" && took.text === "the light sea from the next time the page opens" && !again.shown && !onLight.shown && !measuredBefore.shown && !fast && recorded > 10 && errs.length === 0,
+        JSON.stringify({ first, measured: { ...measured, kept: measured.kept && measured.kept.sea }, took, again: again.shown, onLight: onLight.shown, measuredBefore: measuredBefore.shown, fast, recorded }));
+    // YOUR TALLY AGAINST A FRIEND: a race against a named run ends with your tally against it -- a race, then two -- and "your friends" opens the list; the name
+    // only as text; a race against a run with no name or margin (no friend kept) shows no tally
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); const runHash = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return h.replayUrl.split("#")[1]; });
+    const race = async (extra) => { await open(`${base}?pause=1#${runHash}&ghost=1${extra}`); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); const t = document.getElementById("friendTally"); return t ? { text: t.firstChild.textContent, html: t.innerHTML, btn: !!document.getElementById("friendsOpen") } : null; }); };
+    const one = await race("&by=%3Ci%3EZo%C3%AB%3C%2Fi%3E"), two = await race("&by=%3Ci%3EZo%C3%AB%3C%2Fi%3E");
+    await pg.click("#friendsOpen"); const list = await pg.evaluate(() => ({ shown: !document.getElementById("scores").hidden, rows: document.querySelectorAll("#friends tr").length, focus: document.activeElement && document.activeElement.id }));
+    const nameless = await race("");
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    const tallyRe = (n) => new RegExp(`^you against iZoë/i in free play: \\d+ won, \\d+ lost(, \\d+ tied)? \\(${n === 1 ? "1 race" : `${n} races`}\\)$`);
+    ok("!! YOUR TALLY AGAINST A FRIEND: the race's end shows your tally against that run -- 1 race, then 2 -- its name as text (\"<i>Zoë</i>\" cleaned, no tag in the page); \"your friends\" opens the list; a race against a nameless run shows none",
+        one && two && tallyRe(1).test(one.text) && tallyRe(2).test(two.text) && !/<i>/.test(two.html) && one.btn && list.shown && list.rows === 2 && list.focus === "scoresClose" && nameless === null && errs.length === 0,
+        JSON.stringify({ one: one && one.text, two: two && two.text, list, nameless }));
+});
+
+console.log("24. YOUR FRIENDS IN ORDER OF YOUR RECORD, THE FINE SEA GROWN ON A FAST COMPUTER, THE KEPT MEASUREMENT IN THE SETTINGS (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // YOUR FRIENDS IN ORDER: the friends who have beaten you most first (wins less losses, lowest first), then the more raced, then as kept; each row's "rematch"
+    // names whose run it is; the kept list keeps its own order
+    const F = [["Ann", 3, 1, 0], ["Bo", 0, 1, 0], ["Cy", 1, 2, 0], ["Di", 0, 0, 2], ["Ed", 0, 1, 0]].map(([by, won, lost, tied], i) => ({ key: `r=0.2.1*4.0*9&seed=${10 + i}&ghost=1`, by, won: 1, mission: "free play", you: "sub", last: "you", tally: { won, lost, tied } }));
+    const friends = await pg.evaluate((F) => { const h = window.__subShip; localStorage.setItem("subShip.friends", JSON.stringify(F)); const pure = h.friendsByRecord(F).map((f) => f.by); document.getElementById("scoresBtn").click();
+        const rows = [...document.querySelectorAll("#friends tr")].slice(1), a = rows.map((r) => r.querySelector("a.raceAgain"));
+        return { pure, shown: rows.map((r) => r.children[0].textContent.split(" ")[0]), text: a.map((x) => x && x.textContent), label: a.map((x) => x && x.getAttribute("aria-label")), firstHref: a[0] && a[0].getAttribute("href"), note: (document.getElementById("friendsOrder") || {}).textContent, kept: h.readFriends().map((f) => f.by), empty: h.friendsByRecord([]).length }; }, F);
+    ok("!! YOUR FRIENDS IN ORDER OF YOUR RECORD: the friends who have beaten you most first, then the more raced, then as kept (Cy, Bo, Ed, Di, Ann), said above the list; each a \"rematch\" naming whose run it races, into that race; the kept list not reordered",
+        friends.pure.join() === "Cy,Bo,Ed,Di,Ann" && friends.shown.join() === "Cy,Bo,Ed,Di,Ann" && friends.text.every((t) => t === "rematch") && friends.label[0] === "rematch Cy" && friends.label[4] === "rematch Ann"
+        && /seed=12&ghost=1&by=Cy/.test(friends.firstHref || "") && friends.note === "the friends who have beaten you most first" && friends.kept.join() === "Ann,Bo,Cy,Di,Ed" && friends.empty === 0 && errs.length === 0, JSON.stringify(friends));
+    // THE FINE SEA GROWN: the rule (a measurement on the light sea at 60 a second or quicker grows it; measured grown, it stays while under 30 a second), and the
+    // page under each -- the near tier 600 m with twice the cells (the same 12.9 m), faded at its own edge; the full sea untouched
+    const rule = await pg.evaluate(() => { const t = window.__subShip.nearTierOf, L = (ms, near) => ({ ms, sea: "light", when: 1, ...(near ? { near } : {}) });
+        return [t("light", null), t("light", { ms: 5, sea: "full", when: 1 }), t("light", L(12, 400)), t("light", L(16.6)), t("light", L(17, 400)), t("light", L(25, 600)), t("light", L(33, 600)), t("light", L(34, 600)), t("full", L(12, 400))].join(); });
+    const seaUnder = async (m, sea = "light") => { await pg.evaluate((m) => { if (m) localStorage.setItem("subShip.seaMs", JSON.stringify(m)); else localStorage.removeItem("subShip.seaMs"); }, m); await open(`${base}?cls=corvette&seed=4&sea=${sea}&pause=1`);
+        return pg.evaluate(() => { const h = window.__subShip, S = h.sea, fades = S.near ? [S.near.material, S.far.material].map((x) => x.userData.fade.uSeaH.value) : [];
+            return { tier: h.NEAR_TIER, half: h.NEAR_HALF, tris: S.tris(), cell: S.near ? +((2 * S.near.water.half) / S.near.water.n).toFixed(1) : null, fades: fades.join(), ds: document.getElementById("view").dataset.near }; }); };
+    const plain = await seaUnder(null), fast = await seaUnder({ ms: 12, sea: "light", when: Date.now(), near: 400 }), slowGrown = await seaUnder({ ms: 40, sea: "light", when: Date.now(), near: 600 }), full = await seaUnder({ ms: 12, sea: "light", when: Date.now(), near: 400 }, "full");
+    // measured on the grown tier here (a software renderer, slow): kept with the tier it was measured on, and the fine sea goes back from the next open
+    await seaUnder({ ms: 12, sea: "light", when: Date.now(), near: 400 }); const said = await pg.evaluate(async () => { const told = []; const m = await window.__subShip.measureFrameRate((t) => told.push(t)); return { near: m.near, slow: m.ms > 1000 / 30, msg: told[told.length - 1], kept: JSON.parse(localStorage.getItem("subShip.seaMs")).near }; });
+    const back = await pg.evaluate(() => window.__subShip.nearTierOf("light", JSON.parse(localStorage.getItem("subShip.seaMs"))));
+    ok("!! THE FINE SEA GROWN ON A FAST COMPUTER: a light-sea measurement at 60 a second or quicker grows the near tier (600 m, 12.9 m cells, about twice the triangles, faded at its own edge); measured grown it stays under 30 a second and goes back over; a full-sea measurement or the full sea, never",
+        rule === "base,base,grown,grown,base,grown,grown,base,base" && plain.tier === "base" && plain.half === 400 && plain.tris === 9488 && plain.cell === 12.9 && plain.fades === "396,396" && plain.ds === "base"
+        && fast.tier === "grown" && fast.half === 600 && fast.tris === 19098 && fast.cell === 12.9 && fast.fades === "596,596" && fast.ds === "grown" && slowGrown.tier === "base" && slowGrown.tris === 9488
+        && full.tier === "base" && full.tris === 39200 && full.ds === "" && said.near === 600 && said.kept === 600 && (said.slow ? back === "base" && / on the light sea -- the fine sea back to its usual size from the next time the page opens$/.test(said.msg) : back === "grown" && / on the light sea$/.test(said.msg)) && errs.length === 0,
+        JSON.stringify({ rule, plain, fast, slowGrown, full, said, back }));
+    // THE KEPT MEASUREMENT IN THE SETTINGS: what was measured, on which sea and fine sea, how long ago -- or that there is none; the button "measure again" once
+    // there is one, and a measurement taken there said at once
+    const words = await pg.evaluate(() => { const k = window.__subShip.seaKeptText, now = 1e12; return [k(null, now), k({ ms: 20, sea: "full", when: now - 2 * 3600000 }, now), k({ ms: 12.4, sea: "light", near: 600, when: now - 30000 }, now), k({ ms: 30, sea: "light", near: 400, when: now - 86400000 }, now), k({ ms: 30, sea: "full", when: now - 5 * 60000 }, now)]; });
+    await pg.evaluate(() => localStorage.removeItem("subShip.seaMs")); await open(`${base}?cls=corvette&seed=4&sea=full&pause=1`);
+    const before = await pg.evaluate(() => { document.getElementById("settingsBtn").click(); return { btn: document.getElementById("seaMeasure").textContent, kept: document.getElementById("seaKept").textContent }; });
+    await pg.evaluate(() => document.getElementById("seaMeasure").click()); await pg.waitForFunction(() => document.getElementById("seaMeasure").textContent === "measure again", null, { timeout: 90000, polling: 500 });
+    const after = await pg.evaluate(() => ({ btn: document.getElementById("seaMeasure").textContent, kept: document.getElementById("seaKept").textContent, msg: document.getElementById("seaMsg").textContent }));
+    await open(`${base}?cls=corvette&seed=4&sea=full&pause=1`); const reopened = await pg.evaluate(() => { document.getElementById("settingsBtn").click(); return { btn: document.getElementById("seaMeasure").textContent, kept: document.getElementById("seaKept").textContent }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE KEPT MEASUREMENT IN THE SETTINGS: how fast, on which sea (and fine sea), how long ago, or none yet; \"measure my frame rate\" until there is one, then \"measure again\"; a measurement there said at once and kept for the next open",
+        words[0] === "not measured yet: auto goes by what the computer says it is" && words[1] === "last measured 2 h ago: 20 ms a frame (50 a second) on the full sea" && words[2] === "last measured just now: 12 ms a frame (81 a second) on the light sea, the wider fine sea"
+        && words[3] === "last measured 1 day ago: 30 ms a frame (33 a second) on the light sea, the usual fine sea" && words[4] === "last measured 5 min ago: 30 ms a frame (33 a second) on the full sea"
+        && before.btn === "measure my frame rate" && before.kept === words[0] && after.btn === "measure again" && /^last measured just now: \d+ ms a frame \(\d+ a second\) on the full sea$/.test(after.kept) && /ms a frame/.test(after.msg)
+        && reopened.btn === "measure again" && /^last measured (just now|1 min ago): /.test(reopened.kept) && errs.length === 0, JSON.stringify({ words, before, after, reopened }));
+});
+
+console.log("25. THE HARD MATE'S STATION AT THE START, ONLY THE FRIENDS WHO BEAT YOU LAST TIME, THE FINE SEA SHOWN BOTH WAYS (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE HARD MATE'S STATION AT THE START: on hard as the sub against the hedgehog, the opening box says where the mate keeps station -- the station it is given --
+    // and when a registered study last moved it; not on normal, not with an escort named, not in a replay
+    const said = async (url) => { await open(url); return pg.evaluate(() => { const h = window.__subShip, el = document.getElementById("hardMate"), e = (h.run.sc.escorts || [])[0];
+        return { text: el ? el.textContent : null, inKeys: !!(el && el.closest("#keys")), station: e ? [e.station[0], Math.abs(e.station[1])].join() : null, line: h.hardMateLine(), replay: h.replayUrl }; }); };
+    const hard = await said(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`), normal = await said(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`), screen = await said(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&escort=screen&pause=1`);
+    await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); });
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`); const runUrl = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return h.replayUrl; });
+    await open(base + "?watch=1#" + runUrl.split("#")[1]); const inReplay = await pg.evaluate(() => !!document.getElementById("hardMate"));
+    ok("!! THE HARD MATE'S STATION AT THE START: hard as the sub against the hedgehog, the opening box says \"the hard ship's mate keeps station 200 m ahead and 125 m off (moved 2026-12-05 by a registered study)\" -- the station the mate is given; not on normal, with an escort named, or in a replay",
+        hard.text === "the hard ship's mate keeps station 200 m ahead and 125 m off (moved 2026-12-05 by a registered study)" && hard.inKeys && hard.station === "200,125" && hard.line === hard.text
+        && normal.text === null && screen.text === null && !inReplay && errs.length === 0, JSON.stringify({ hard, normal: normal.text, screen: screen.text, inReplay }));
+    // ONLY THE FRIENDS WHO BEAT YOU LAST TIME: a box above the list keeps to the friends whose run won the latest race (still in order of your record), kept for the
+    // next open; none of them, it says so; unticked, all again
+    const F = [["Ann", 3, 1, "you"], ["Bo", 0, 1, "ghost"], ["Cy", 1, 2, "ghost"], ["Di", 0, 0, "tie"], ["Ed", 0, 1, "you"]].map(([by, won, lost, last], i) => ({ key: `r=0.2.1*4.0*9&seed=${10 + i}&ghost=1`, by, won: 1, mission: "free play", you: "sub", last, tally: { won, lost, tied: 0 } }));
+    const rows = () => pg.evaluate(() => ({ names: [...document.querySelectorAll("#friends tr")].slice(1).map((r) => r.children[0].textContent.split(" ")[0]), box: !!document.getElementById("friendsBeatMe"), ticked: !!(document.getElementById("friendsBeatMe") || {}).checked, none: !!document.getElementById("friendsNone"), focus: document.activeElement && document.activeElement.id }));
+    await pg.evaluate((F) => { localStorage.clear(); localStorage.setItem("subShip.friends", JSON.stringify(F)); }, F); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => document.getElementById("scoresBtn").click()); const all = await rows();
+    await pg.evaluate(() => document.getElementById("friendsBeatMe").click()); const beat = await rows(); const kept = await pg.evaluate(() => localStorage.getItem("subShip.friendsBeatMe"));
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => document.getElementById("scoresBtn").click()); const reopened = await rows();
+    await pg.evaluate((F) => { localStorage.setItem("subShip.friends", JSON.stringify(F.filter((f) => f.last !== "ghost"))); const s = document.getElementById("scoresBtn"); s.click(); s.click(); }, F); const noneBeat = await rows();
+    await pg.evaluate(() => document.getElementById("friendsBeatMe").click()); const unticked = await rows();
+    const pure = await pg.evaluate((F) => F.filter(window.__subShip.beatYouLast).map((f) => f.by).join(), F);
+    ok("!! ONLY THE FRIENDS WHO BEAT YOU LAST TIME: ticked, the list keeps to them (Cy, Bo -- still in order of your record), kept for the next open; none of them, it says so; unticked, all of them again",
+        all.names.join() === "Cy,Bo,Ed,Di,Ann" && all.box && !all.ticked && !all.none && beat.names.join() === "Cy,Bo" && beat.ticked && beat.focus === "friendsBeatMe" && kept === '{"*":true}'
+        && reopened.names.join() === "Cy,Bo" && reopened.ticked && noneBeat.names.length === 0 && noneBeat.none && unticked.names.join() === "Ed,Di,Ann" && !unticked.ticked && pure === "Bo,Cy" && errs.length === 0,
+        JSON.stringify({ all, beat, kept, reopened, noneBeat, unticked, pure }));
+    // THE FINE SEA SHOWN BOTH WAYS: "show the two fine seas" in the settings on the light sea, at any time (2026-12-05: it was offered once, after the first
+    // measurement) -- the fine sea switched to the wider one and back, said as it goes, both tiers fading at its edge each time, ending on the one in use; still
+    // there after a measurement; not on the full sea
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); }); await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`);
+    const tiers = () => pg.evaluate(() => { const S = window.__subShip.sea; return { half: S.nearHalf, tris: S.tris(), fades: [S.near.material, S.far.material].map((m) => m.userData.fade.uSeaH.value).join() }; });
+    const steps = await pg.evaluate(async () => { const h = window.__subShip, S = h.sea, out = []; out.push({ half: S.setNear("grown"), tris: S.tris(), fades: [S.near.material, S.far.material].map((m) => m.userData.fade.uSeaH.value).join() }); S.setNear("base"); return out; });
+    await pg.evaluate(() => document.getElementById("settingsBtn").click());
+    const offered = await pg.evaluate(() => { const d = document.getElementById("seaDemo"); return d ? d.textContent : null; });
+    const told = await pg.evaluate(async () => { const t = []; const shown = await window.__subShip.seaDemo(4, 50, (x) => t.push(x)); return { shown, t }; }); const after = await tiers();
+    const odd = await pg.evaluate(async () => (await window.__subShip.seaDemo(3, 50, () => {})).join()); const afterOdd = await tiers();   // (an odd count ends on the wider one: the demo itself must come back)
+    await pg.evaluate(() => document.getElementById("seaDemo").click()); await pg.waitForFunction(() => !document.getElementById("seaDemo").disabled && /^back to/.test(document.getElementById("seaMsg").textContent), null, { timeout: 90000, polling: 500 });
+    const clicked = await pg.evaluate(() => document.getElementById("seaMsg").textContent); const afterClick = await tiers();
+    await open(`${base}?cls=corvette&seed=4&sea=light&pause=1`); await pg.evaluate(() => document.getElementById("settingsBtn").click()); await pg.evaluate(() => window.__subShip.measureFrameRate()); const second = await pg.evaluate(() => !!document.getElementById("seaDemo") && !document.getElementById("seaDemo").disabled);
+    await pg.evaluate(() => localStorage.removeItem("subShip.seaMs")); await open(`${base}?cls=corvette&seed=4&sea=full&pause=1`); await pg.evaluate(() => document.getElementById("settingsBtn").click());
+    const onFull = await pg.evaluate(async () => { await window.__subShip.measureFrameRate(); return { button: !!document.getElementById("seaDemo"), shown: (await window.__subShip.seaDemo(2, 10, () => {})).length }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE FINE SEA SHOWN BOTH WAYS: \"show the two fine seas\" in the settings on the light sea, at any time, switches the fine sea wider (600 m, twice the triangles, faded at its edge) and back, saying which, ending on the one in use; still there after a measurement; not on the full sea",
+        steps[0].half === 600 && steps[0].tris === 19098 && steps[0].fades === "596,596" && offered === "show the two fine seas" && told.shown.join() === "600,400,600,400"
+        && told.t.join("|") === "showing the wider fine sea (600 m)|showing the usual fine sea (400 m)|showing the wider fine sea (600 m)|showing the usual fine sea (400 m)|back to the usual fine sea (400 m), the one in use"
+        && after.half === 400 && after.tris === 9488 && after.fades === "396,396" && odd === "600,400,600" && afterOdd.half === 400 && afterOdd.tris === 9488 && afterOdd.fades === "396,396" && clicked === "back to the usual fine sea (400 m), the one in use" && afterClick.tris === 9488 && second && !onFull.button && onFull.shown === 0 && errs.length === 0,
+        JSON.stringify({ steps, offered, told, after, odd, afterOdd, clicked, afterClick, second, onFull }));
+});
+
+console.log("26. WHERE YOUR MATE KEPT STATION, THE FRIENDS FILTER BY MISSION (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // WHERE YOUR MATE KEPT STATION: the end screen of a pair game as the ship says the station your mate kept -- or each in turn, with how long, when it moved
+    // (the faint-hold mate moves from its first station to its second once it has reacted); the words pure on the stations its watcher kept
+    const words = await pg.evaluate(() => { const h = window.__subShip; return [h.stationWords([250, 250]), h.stationWords([-250, -250]), h.stationWords([0, 300]), h.mateStationText([[0, [250, 250]]], 100), h.mateStationText([[0, [250, 250]], [42.3, [0, 300]]], 100), h.mateStationText([[0, [250, 250]], [10, [0, 300]], [30, [-250, 250]]], 50), h.mateStationText([], 10)]; });
+    const pair = async (mh) => { await open(`${base}?mission=huntHider&seed=6&pause=1${mh ? `&mateHelm=${mh}` : ""}`); return pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1);
+        const el = document.getElementById("mateStation"), st = h.live.mate.stations(); return { text: el ? el.textContent : null, stations: st, want: h.mateStationText(st, h.run.r.ticks / 30), afterDid: !!(el && el.previousElementSibling && el.previousElementSibling.id === "mateDid") }; }); };
+    const plain = await pair(""), faint = await pair("faint");
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`); const asSub = await pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !!document.getElementById("mateStation"); });
+    ok("!! WHERE YOUR MATE KEPT STATION: a pair game's end screen says it, after what your mate did -- one station, or each in turn with how long; the words (ahead, astern, abeam; metres off); not as the sub",
+        words[0] === "250 m ahead and 250 m off" && words[1] === "250 m astern and 250 m off" && words[2] === "abeam, 300 m off" && words[3] === "your mate kept station 250 m ahead and 250 m off"
+        && words[4] === "your mate kept station 250 m ahead and 250 m off for 42 s, then abeam, 300 m off for 58 s" && words[5] === "your mate kept station 250 m ahead and 250 m off for 10 s, abeam, 300 m off for 20 s, then 250 m astern and 250 m off for 20 s" && words[6] === null
+        && plain.text && plain.text === plain.want && plain.afterDid && faint.text === faint.want && faint.stations.length >= 1 && !asSub && errs.length === 0,
+        JSON.stringify({ words, plain, faint: { text: faint.text, n: faint.stations.length }, asSub }));
+    // THE FRIENDS FILTER BY MISSION: a mission picker over the list (all missions, or one -- kept), and the "beat you last time" box kept for each choice on its own;
+    // the earlier kept "1" read as all missions ticked
+    const F = [["Ann", "free play", "ghost"], ["Bo", "hunt the hider", "ghost"], ["Cy", "hunt the hider", "you"], ["Di", "free play", "you"]].map(([by, mission, last], i) => ({ key: `r=0.2.1*4.0*9&seed=${20 + i}&ghost=1`, by, won: 1, mission, you: "sub", last, tally: { won: 0, lost: 0, tied: 0 } }));
+    const view = () => pg.evaluate(() => ({ names: [...document.querySelectorAll("#friends tr")].slice(1).map((r) => r.children[0].textContent.split(" ")[0]).sort().join(), mission: (document.getElementById("friendsMission") || {}).value, options: [...document.querySelectorAll("#friendsMission option")].map((o) => o.textContent).join("|"), ticked: !!(document.getElementById("friendsBeatMe") || {}).checked, none: (document.getElementById("friendsNone") || {}).textContent || null }));
+    const pick = (v) => pg.evaluate((v) => { const s = document.getElementById("friendsMission"); s.value = v; s.dispatchEvent(new Event("change")); }, v), tick = () => pg.evaluate(() => document.getElementById("friendsBeatMe").click());
+    await pg.evaluate((F) => { localStorage.clear(); localStorage.setItem("subShip.friends", JSON.stringify(F)); localStorage.setItem("subShip.friendsBeatMe", "1"); }, F); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => document.getElementById("scoresBtn").click()); const old = await view();
+    await pick("hunt the hider"); const hider = await view(); await tick(); const hiderBeat = await view();
+    await pick("free play"); const free = await view(); await pick(""); const back = await view();
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => document.getElementById("scoresBtn").click()); const reopenedAll = await view(); await pick("hunt the hider"); const reopenedHider = await view();
+    await tick(); await pick("free play"); await tick(); const freeBeat = await view();
+    await pg.evaluate((F) => localStorage.setItem("subShip.friends", JSON.stringify(F.filter((f) => f.by !== "Bo"))), F); await pick("hunt the hider"); await tick(); const noneHider = await view(); await tick(); await pick("free play");
+    const keptMission = await pg.evaluate(() => localStorage.getItem("subShip.friendsMission")), keptBeat = await pg.evaluate(() => JSON.parse(localStorage.getItem("subShip.friendsBeatMe")));
+    await pg.evaluate((F) => localStorage.setItem("subShip.friends", JSON.stringify(F.filter((f) => f.mission !== "free play"))), F); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => document.getElementById("scoresBtn").click()); const gone = await view();
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE FRIENDS FILTER BY MISSION: a picker of all missions or one (kept); the box kept for each on its own (ticked for one mission, not the others; the old \"1\" read as all ticked); none who beat you in that mission said so; a kept mission no longer in the list shows all",
+        old.ticked && old.names === "Ann,Bo" && old.mission === "" && old.options === "all missions|free play|hunt the hider" && hider.names === "Bo,Cy" && !hider.ticked && hiderBeat.names === "Bo" && hiderBeat.ticked
+        && free.names === "Ann,Di" && !free.ticked && back.names === "Ann,Bo" && back.ticked && reopenedAll.mission === "" && reopenedAll.ticked && reopenedHider.names === "Bo" && reopenedHider.ticked
+        && freeBeat.names === "Ann" && freeBeat.ticked && noneHider.names === "" && noneHider.none === "none of your friends beat you last time in hunt the hider" && keptMission === "free play" && JSON.stringify(keptBeat) === '{"*":true,"free play":true}' && gone.mission === "" && gone.names === "Bo" && gone.ticked && errs.length === 0,
+        JSON.stringify({ old, hider, hiderBeat, free, back, reopenedAll, reopenedHider, freeBeat, noneHider, keptMission, keptBeat, gone }));
+});
+console.log("27. THE ENEMY MATE ON THE HARD END SCREEN, EACH FRIEND'S MISSION BESIDE THEIR NAME, L FOR YOUR FRIENDS (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    const hard = `${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`, toEnd = () => pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !document.getElementById("end").hidden; });
+    await open(hard); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE ENEMY MATE, AS THE SUB ON HARD: watched as your own mate is (the same helm the duel makes, so the same games -- seeds 1-4, the hard ship and its mate at
+    // HARD_MATE_AT); the end screen says where it kept station and how long it kept it and hunted you; never shown as "your mate" (no live.mate, no map box)
+    const same = await pg.evaluate(async () => { const D = await import("/brain/subShipDuel.mjs"), HELM = await import("/brain/shipHelm.mjs"), AS = await import("/brain/autopilotSub.mjs"), TA = await import("/brain/subTactics.mjs"), h = window.__subShip, out = [];
+        for (let seed = 1; seed <= 4; seed++) { const sc = D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: h.HARD_MATE_AT, opts: { kgun: true } }] }), e = sc.escorts[0], key = (r) => JSON.stringify([r.score, r.ticks, r.winner, r.subFate]);
+            const fly = (mate) => key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HELM.HEDGEHOG_CREDITED, kgun: true }), ...(mate ? { escortHelm: mate } : {}) }));
+            out.push(fly(null) === fly(h.watchedMate(HELM.makeHelm("hedgehog", { base: e.heading, station: e.station, kgun: true }), e.station))); }
+        // and the page's own helms for this hard game (helmOf: the hard ship and the watched enemy mate) against the duel's own mate, the trained sub, seeds 1-4
+        for (let seed = 1; seed <= 4; seed++) { const sc = D.scenario(seed, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: h.HARD_MATE_AT, opts: { kgun: true } }] }), key = (r) => JSON.stringify([r.score, r.ticks, r.winner, r.subFate]), helms = h.helmOf(null, sc);
+            out.push(!!helms.enemyMate && key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, helms)) === key(D.duel({ tactics: TA.makeTactician(), pilot: AS.pilot() }, sc, { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HELM.HEDGEHOG_CREDITED, kgun: true }) }))); }
+        // seed 16 against the screen raider: a game where the mate throws its K-gun (most do not), event for event -- a mate built without it is another game
+        { const CA = await import("/brain/subConvoyAttack.mjs"), sc = D.scenario(16, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: h.HARD_MATE_AT, opts: { kgun: true } }] }), fly = (o) => D.duel({ tactics: CA.makeScreenRaider(), pilot: AS.pilot() }, sc, o).events;
+            const mine = fly(h.helmOf(null, sc)), theirs = fly({ helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...HELM.HEDGEHOG_CREDITED, kgun: true }) });
+            out.push(theirs.some((e) => e.type === "kgun" && e.ship === 3) && JSON.stringify(mine) === JSON.stringify(theirs)); }
+        return out; });
+    const words = await pg.evaluate(() => { const h = window.__subShip; return [h.enemyMateText([200, -125], { station: 300.4, hunting: 120, hunts: 2 }), h.enemyMateText([200, 125], { station: 480, hunting: 0, hunts: 0 })]; });
+    await open(hard); const ended = await toEnd();
+    const end = await pg.evaluate(() => { const h = window.__subShip, el = document.getElementById("enemyMate"), m = h.live.enemyMate, hist = m && m.history();
+        return { text: el ? el.textContent : null, want: m ? h.enemyMateText(m.station(), hist) : null, station: m ? m.station() : null, sum: hist ? hist.station + hist.hunting + hist.holding : null, secs: h.run.r.ticks / 30, mate: h.live.mate, box: document.getElementById("mateBox") ? document.getElementById("mateBox").hidden : true }; });
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); await toEnd(); const asShip = await pg.evaluate(() => !!document.getElementById("enemyMate"));
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`); await toEnd(); const normal = await pg.evaluate(() => !!document.getElementById("enemyMate"));
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&escort=screen-hh&pause=1`); await toEnd(); const screen = await pg.evaluate(() => !!document.getElementById("enemyMate") || !!window.__subShip.live.enemyMate);
+    ok("!! THE ENEMY MATE ON THE HARD END SCREEN: as the sub on hard, where it kept station (200 m ahead and 125 m off) and how long it kept it and hunted you, over the whole game; watching it changes no game (seeds 1-4, and the page's own helms against the duel's, one game where the mate throws its K-gun); not \"your mate\"; not as the ship, not on normal, not against a screen",
+        same.length === 9 && same.every(Boolean) && words[0] === "the enemy mate kept station 200 m ahead and 125 m off: on station 300 s, hunting you 120 s (twice)" && words[1] === "the enemy mate kept station 200 m ahead and 125 m off: on station 480 s, hunting you 0 s"
+        && ended && end.text && end.text === end.want && /^the enemy mate kept station 200 m ahead and 125 m off: on station \d+ s, hunting you \d+ s/.test(end.text) && Math.abs(Math.abs(end.station[1]) - 125) < 1e-9 && end.station[0] === 200
+        && Math.abs(end.sum - end.secs) < 1 && end.mate === null && end.box !== false && !asShip && !normal && !screen && errs.length === 0, JSON.stringify({ same, words, ended, end, asShip, normal, screen }));
+    // EACH FRIEND'S MISSION BESIDE THEIR NAME: in the all-missions view the name's cell carries the mission (" · free play") and the mission column is gone; one mission
+    // picked, the names alone (the mission is the picker's)
+    const F = [["Ann", "free play", "ghost"], ["Bo", "hunt the hider", "ghost"]].map(([by, mission, last], i) => ({ key: `r=0.2.1*4.0*9&seed=${30 + i}&ghost=1`, by, won: 1, mission, you: "sub", last, tally: { won: 0, lost: 1, tied: 0 } }));
+    const table = () => pg.evaluate(() => ({ head: [...document.querySelectorAll("#friends th")].map((t) => t.textContent).join("|"), cells: [...document.querySelectorAll("#friends tr")].slice(1).map((r) => [...r.children].map((td) => td.textContent).slice(0, 2).join("/")).sort().join(";") }));
+    await pg.evaluate((F) => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); localStorage.setItem("subShip.friends", JSON.stringify(F)); }, F); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    await pg.evaluate(() => document.getElementById("scoresBtn").click()); const all = await table();
+    await pg.evaluate(() => { const s = document.getElementById("friendsMission"); s.value = "free play"; s.dispatchEvent(new Event("change")); }); const one = await table();
+    await pg.evaluate(() => { const s = document.getElementById("friendsMission"); s.value = ""; s.dispatchEvent(new Event("change")); document.getElementById("scores").hidden = true; });
+    ok("!! EACH FRIEND'S MISSION BESIDE THEIR NAME: with all missions, \"Ann (won by 1.00) · free play\", no mission column; with one mission, the names alone",
+        all.head === "whose run and mission|you|" && all.cells === "Ann (won by 1.00) · free play/0 won, 1 lost;Bo (won by 1.00) · hunt the hider/0 won, 1 lost"
+        && one.head === "whose run|you|" && one.cells === "Ann (won by 1.00)/0 won, 1 lost" && errs.length === 0, JSON.stringify({ all, one }));
+    // L FOR YOUR FRIENDS: on the end screen, with friends kept, it says so and L opens the list (focus on its close button; Escape shuts it); not before the end,
+    // not with no friends kept, not from a field, not while a key is being rebound; with a modifier held, nothing
+    const state = () => pg.evaluate(() => ({ scores: !document.getElementById("scores").hidden, list: !!document.getElementById("friends"), focus: document.activeElement && document.activeElement.id, hint: (document.getElementById("friendsKey") || {}).textContent || null }));
+    await pg.keyboard.press("l"); const before = await state();
+    await toEnd(); const atEnd = await state();
+    // (read while the end screen is up: Escape below shuts it with the list, as it always has)
+    const pure = await pg.evaluate(() => { const h = window.__subShip, k = (o) => h.friendsKeyOn({ key: "l", ctrlKey: false, metaKey: false, altKey: false, target: { tagName: "BUTTON" }, ...o });
+        return [k({}), k({ key: "L" }), k({ target: { tagName: "INPUT" } }), k({ target: { tagName: "SELECT" } }), k({ key: "k" }), k({ altKey: true }), h.FRIENDS_KEY]; });
+    await pg.keyboard.down("Control"); await pg.keyboard.press("l"); await pg.keyboard.up("Control"); const ctrl = await state();
+    await pg.keyboard.press("l"); const opened = await state(); await pg.keyboard.press("Escape"); const shut = await state();
+    await pg.evaluate(() => localStorage.removeItem("subShip.friends")); await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await toEnd(); const noneHint = await state(); await pg.keyboard.press("l"); const none = await state();
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! L FOR YOUR FRIENDS: the end screen says \"press L for your friends\" and L opens the list, its close button focused, Escape shutting it; nothing before the end, with Ctrl held, from a field, for another key; no friends kept, no word and no list",
+        !before.scores && atEnd.hint === "press L for your friends" && !atEnd.scores && !ctrl.scores && opened.scores && opened.list && opened.focus === "scoresClose" && !shut.scores
+        && JSON.stringify(pure) === '[true,true,false,false,false,false,"l"]' && noneHint.hint === null && !none.scores && errs.length === 0, JSON.stringify({ before, atEnd, ctrl, opened, shut, pure, noneHint, none }));
+});
+console.log("28. THE ENEMY MATE'S GAME AS A STRIP, THE MISSION ON YOUR TALLY, THE KEYS THAT STAY THE SAME (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    const toEnd = () => pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !document.getElementById("end").hidden; });
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // THE ENEMY MATE'S GAME AS A STRIP: as the sub on hard, under the note, its game coloured by what it did (kept station, hunted, held) over the whole game, with
+    // the key; its label says it in words, as "the enemy mate's game"; the strips' stretches add up to what the note says; your own mate's strip keeps its words
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`); const ended = await toEnd();
+    const strip = await pg.evaluate(() => { const h = window.__subShip, cv = document.getElementById("enemyTimeline"), m = h.live.enemyMate, segs = m.timeline(), hist = m.history(), d = cv && cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+        let painted = 0; if (d) for (let i = 3; i < d.length; i += 4) if (d[i] > 0) painted++;
+        const per = (k) => segs.filter((g) => g.kind === k).reduce((a, g) => a + (g.to - g.from), 0);
+        return { label: cv && cv.getAttribute("aria-label"), want: h.timelineWords(segs, "the enemy mate's game"), painted, size: cv ? cv.width * cv.height : 0, first: segs[0] && segs[0].from, station: per("station"), hunting: per("hunting"), hist, key: !!document.querySelector("#enemyGame .mateKey"), afterNote: !!(document.getElementById("enemyGame") && document.getElementById("enemyGame").previousElementSibling && document.getElementById("enemyGame").previousElementSibling.id === "enemyMate") }; });
+    const yours = await pg.evaluate(() => window.__subShip.timelineWords([{ from: 0, to: 10, kind: "station" }]));
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=normal&pause=1`); await toEnd(); const normal = await pg.evaluate(() => !!document.getElementById("enemyTimeline"));
+    ok("!! THE ENEMY MATE'S GAME AS A STRIP: as the sub on hard, under its note, painted over the whole game with the key; labelled \"the enemy mate's game: ...\"; its stretches the note's seconds; your own mate's label as it was; none on normal",
+        ended && strip.label && strip.label === strip.want && /^the enemy mate's game: /.test(strip.label) && strip.painted > strip.size * 0.9 && strip.first === 0 && strip.key && strip.afterNote
+        && Math.abs(strip.station - strip.hist.station) < 0.1 && Math.abs(strip.hunting - strip.hist.hunting) < 0.1 && yours === "your mate's game: kept station 0 to 10 s" && !normal && errs.length === 0,
+        JSON.stringify({ ended, strip: { ...strip, label: (strip.label || "").slice(0, 90) }, yours, normal }));
+    // THE KEYS THAT STAY THE SAME: the settings list them under the ones you can change -- Esc, and L for your friends (the key the end screen answers to); L is
+    // not one of the standard keys, so it never takes one's place
+    await pg.evaluate(() => document.getElementById("settingsBtn").click());
+    const keys = await pg.evaluate(() => { const h = window.__subShip; return { rows: [...document.querySelectorAll("#fixedKeys .fixedKey")].map((r) => r.textContent), fixed: h.FIXED_KEYS.map(([k]) => k).join(), friendsKey: h.FRIENDS_KEY, standard: Object.keys(h.binding), after: !!(document.getElementById("keysReset") && document.getElementById("fixedKeys") && (document.getElementById("keysReset").compareDocumentPosition(document.getElementById("fixedKeys")) & Node.DOCUMENT_POSITION_FOLLOWING)), fits: (() => { const el = document.getElementById("settings"); return el.scrollHeight <= el.clientHeight; })() }; });
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! THE KEYS THAT STAY THE SAME: the settings list Esc and L (your friends, on the end screen) after the keys you can change, the whole panel still showing on a 600 px screen; L is the end screen's key and not a standard one",
+        keys.rows.length === 2 && keys.rows[0] === "Esc closes what is open" && keys.rows[1] === "L your friends, on the end screen" && keys.fits
+        && keys.fixed === "Esc,L" && keys.friendsKey === "l" && !keys.standard.includes("l") && keys.after && errs.length === 0, JSON.stringify(keys));
+});
+console.log("29. WATCH THE ENEMY MATE'S GAME, WHAT \"WON BY\" MEANS, ESC CLOSES THE DIALOG BEFORE THE END SCREEN (2026-12-05)");
+await section(async () => {
+    const base = `http://127.0.0.1:${srv.address().port}/sub-vs-ship3d.html`, pg = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 }), errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+    pg.setDefaultNavigationTimeout(180000);   // the once-after-opening wait, section 18's note
+    const open = async (url) => { await pg.goto("about:blank"); await pg.goto(url); await pg.waitForFunction(() => window.__subShip && window.__subShip.frames > 1, null, { timeout: 120000, polling: 500 }); };
+    const toEnd = () => pg.evaluate(() => { const h = window.__subShip; for (let i = 0; i < 600 && document.getElementById("end").hidden; i++) h.advance(1); return !document.getElementById("end").hidden; });
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    // WATCH THE ENEMY MATE'S GAME: as the sub on hard, the map of the mate never shows while the game is played (what the enemy mate does is not yours to see then);
+    // the end screen links the game's replay with the camera on the enemy mate, and that replay shows the map saying "enemy mate: ..." -- what its timeline says
+    // it was doing at the replay's time, its strip filled to then; your own mate's map, as the ship, keeps "mate: ..."
+    await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&diff=hard&pause=1`);
+    const during = await pg.evaluate(() => { const h = window.__subShip; h.advance(30); return { box: document.getElementById("mateBox").hidden, enemy: !!h.live.enemyMate }; });
+    const ended = await toEnd(), link = await pg.evaluate(() => { const a = document.getElementById("watchEnemy"); return a ? { shown: !a.hidden, href: a.getAttribute("href"), inGame: !!a.closest("#enemyGame") } : null; });
+    let watched = null;
+    if (link && link.href) { await open(base.replace(/\/sub-vs-ship3d\.html$/, "") + link.href.replace("?watch=1", "?watch=1&pause=1"));
+        watched = await pg.evaluate(() => { const h = window.__subShip, say = { station: "keeping station", hunting: "hunting" }, hits = [];
+            for (const t of [5, 30, 60, 120]) { h.at(t); const k = h.live.enemyMate.timeline().filter((sg) => sg.from <= h.state.t).at(-1).kind; hits.push([+h.state.t.toFixed(2), document.getElementById("mateMode").textContent, say[k] || null, +document.getElementById("mateStrip").dataset.segs]); }
+            return { follow: h.state.follow, box: !document.getElementById("mateBox").hidden, yours: !!h.live.mate, hits }; }); }
+    await open(`${base}?mission=huntHider&seed=6&pause=1`); const mine = await pg.evaluate(() => { window.__subShip.advance(5); return document.getElementById("mateMode").textContent; });
+    ok("!! WATCH THE ENEMY MATE'S GAME: no mate map while a hard game is played as the sub; the end screen links its replay following the mate, and there the map says \"enemy mate: ...\", what its timeline says then; your own mate's map still says \"mate: ...\"",
+        during.enemy && during.box && ended && link && link.shown && link.inGame && /\?watch=1&follow=mate#r=/.test(link.href) && /diff=hard/.test(link.href)
+        && watched && watched.follow === "mate" && watched.box && !watched.yours && watched.hits.every(([, text, want]) => text.startsWith("enemy mate: ") && (want === null || text === `enemy mate: ${want}`))
+        && watched.hits.some(([, , want]) => want !== null) && /^mate: /.test(mine) && errs.length === 0,
+        JSON.stringify({ during, ended, link, watched, mine }));
+    // WHAT "WON BY" MEANS: under the friends list's order line, a line saying it is the points their run won its own race by, when they shared it -- only when a friend has one
+    await open(`${base}?cls=corvette&seed=4&play=sub&pause=1`);
+    const F = (won) => [{ key: "r=0.2&seed=4&ghost=1", by: "Tom", ...(won === null ? {} : { won }), mission: "free play", you: "sub", last: "you", lastYou: 1, lastGhost: 0, when: 5, tally: { won: 2, lost: 1, tied: 0 } }];
+    const legend = async (won) => pg.evaluate((L) => { localStorage.setItem("subShip.friends", JSON.stringify(L)); const s = document.getElementById("scoresBtn"); document.getElementById("scores").hidden = true; s.click(); const el = document.getElementById("friendsWonBy"), T = document.getElementById("friendsOrder");
+        return { text: el ? el.textContent : null, afterList: !!(el && T && (T.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) }; }, F(won));
+    const withWon = await legend(1.25), without = await legend(null);
+    ok("!! WHAT \"WON BY\" MEANS: a line under your friends says what the margin is when a friend shared one, and none when no friend did",
+        withWon.text === "won by: the points their run won its own race by, when they shared it" && withWon.afterList && without.text === null && errs.length === 0, JSON.stringify({ withWon, without }));
+    // ESC CLOSES THE DIALOG FIRST: with your friends (L) or the settings open over the end screen, Esc closes that and leaves the end screen up, the focus back on it;
+    // a second Esc closes the end screen
+    await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("subShip.mateTour", "seen"); });
+    const esc = async (open1) => { await open(`${base}?cls=corvette&helm=hedgehog&seed=2&play=sub&pause=1`); const e = await toEnd();
+        await pg.evaluate((w) => { if (w === "friends") window.__subShip.openFriends(); else document.getElementById("settingsBtn").click(); }, open1);
+        const shown = await pg.evaluate((w) => !document.getElementById(w === "friends" ? "scores" : "settings").hidden, open1);
+        await pg.keyboard.press("Escape"); const one = await pg.evaluate((w) => ({ dialog: !document.getElementById(w === "friends" ? "scores" : "settings").hidden, end: !document.getElementById("end").hidden, focus: document.activeElement && document.activeElement.id }), open1);
+        await pg.keyboard.press("Escape"); const two = await pg.evaluate(() => !document.getElementById("end").hidden);
+        return { e, shown, one, two }; };
+    const fr = await esc("friends"), se = await esc("settings");
+    await pg.evaluate(() => localStorage.clear()); await pg.close();
+    ok("!! ESC CLOSES THE DIALOG FIRST: your friends or the settings open over the end screen -- Esc closes the dialog only (the focus back on the end screen's button), a second Esc the end screen",
+        [fr, se].every((x) => x.e && x.shown && !x.one.dialog && x.one.end && !x.two && ["friendsOpen", "again"].includes(x.one.focus)) && errs.length === 0, JSON.stringify({ fr, se }));
 });
 await browser.close(); srv.close();
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
@@ -1022,3 +1367,49 @@ process.exit(fails === 0 ? 0 : 1);
 // ended, and the tiers row checked the near tier against the page's own look point. The race row now plays the race to its end with the offer still open and
 // wants one friend with two races; the tiers row works the view's meeting with the sea from the camera itself. Both red now.
 // (Section 21 swept again for the two-tier light sea: 7 mutants, ALL 7 RED, among them the light sea drawn as one grid.)
+// (Section 22's tiers row, the tiers since blended rather than masked: no stencil wanted, the near tier fading out and the far tier in, drawn near then far.)
+// SABOTAGE LOG (2026-12-05, section 23): 16 mutants. 14 RED at first:
+//   - the tiers cut hard; the far tier's centre left behind on a recentre; the far tier fading the near tier's way (the blend row);
+//   - no offer (the section threw at the click); the offer blind to a kept measurement, offered on the light sea, offered whatever the speed; "Use the light
+//     sea" not kept; the game's frames not kept; measuring nothing (the section threw at the wait) (the offer row);
+//   - a tally on any race; the tally's count wrong; "your friends" opening nothing; no tally shown (the section threw reading it) (the tally row).
+// THE FAR SHARE LINEAR and THE OFFER NOT ONCE were GREEN: nothing asked that the far tier's share keep the sea's opacity through the band, and the second slow
+// game still had the first's measurement kept, which alone held the offer back. The blend row now wants the compiled shader's opacity-keeping share, and the
+// offer row clears the kept measurement before the second game, so only the offer's own key holds it back. Both red now.
+// SABOTAGE LOG (2026-12-05, section 24): 19 mutants, ALL 19 RED:
+//   - the friends ordered best record first; ties with the fewer raced first; ties not as kept; the list not sorted at all; no word on the order; "rematch" not
+//     naming whose run (the friends row);
+//   - the fine sea grown at 30 a second, not 60; grown and never shrinking; grown on a full-sea measurement; grown with coarse cells; the tier worked out and not
+//     used; the tier a measurement was taken on not kept; a change of tier not said (the fine-sea row);
+//   - the kept measurement not said after measuring; the button never "measure again" (the section threw at the wait); the settings' button the same whatever is
+//     kept; the hours counted in minutes; the fine sea not named; the settings opened without the kept measurement (the settings row).
+// SABOTAGE LOG (2026-12-05, section 25): 21 mutants. 20 RED at first:
+//   - the station said as fixed numbers; without its date; dated by the oldest change; never said; said in any game; said in replays (the station row);
+//   - "beat you" read as you winning; the box ignored; not kept; no word when none; the filtered list unsorted; the focus lost (the friends row);
+//   - the far or the near tier's edge left at the old size; the near tier not rebuilt; the demo showing one tier only; not saying which; offered after a later
+//     measurement; offered on the full sea; its button left (the section threw at the wait) (the fine-sea row).
+// THE DEMO NOT COMING BACK was GREEN: four steps end on the tier in use anyway. The row now also runs three, which end on the wider one; the demo must come back
+// itself. Red now.
+// SABOTAGE LOG (2026-12-05, section 26, and section 25's demo row as changed): 18 mutants, ALL 18 RED:
+//   - astern said as ahead; abeam not named; each station's time counted from the start; only the first station said; the stations not kept; the line never
+//     shown (the station row);
+//   - the mission picker ignored; one box for every mission; ticking kept for all missions; the old "1" forgotten; the mission not kept; a mission no longer in the
+//     list kept; "none" without its mission; the picker dead (the mission row);
+//   - the demo button only once measured (the section threw reading it); shown on the full sea; left disabled after (the section threw at the wait); dead (the
+//     section threw at the wait) (section 25's demo row).
+// SABOTAGE LOG (2026-12-05, section 27): 16 mutants planted in sub-vs-ship3d.html. 14 RED at first -- the enemy mate shown as your mate, its note's hunting time
+//   dropped, its note gone; the mission always or never beside the name, the heading unchanged; the key K, the key before the end, with no friends kept, with Ctrl
+//   held, from a field; the word said with no friends kept; L opening nothing; the list opened without the focus on its close button. 2 GREEN at first: THE ENEMY
+//   MATE BUILT WITHOUT ITS K-GUN (the row flew its own helm, not the page's; and the mate seldom throws -- no game of seeds 1-30 against the tactician, nor 1-6
+//   against the five study subs, turned on it) -- now red by the page's own helms (helmOf) against the duel's own mate, on seed 16 against the screen raider,
+//   where the mate throws; THE ENEMY WATCHED IN ANY SUB GAME WITH ESCORTS -- now red by a hard game against a screen.
+// SABOTAGE LOG (2026-12-05, section 28, with section 23's tally row): 10 mutants planted in sub-vs-ship3d.html, ALL 10 RED -- the enemy strip gone, labelled in
+//   your mate's words, drawn on a 1000 s scale, without its key; your mate's strip's words changed; the tally without its mission (section 23's row); the fixed
+//   keys' L shown as K, their table gone, Esc's text cut, their table above the standard-keys button.
+// SABOTAGE LOG (2026-12-05, section 28's keys moved to the buttons' line, after section 8 caught the panel running past a 600 px screen): 5 mutants, ALL 5 RED --
+//   L shown as K, the list gone, Esc's words cut, the list ahead of the buttons, and the first layout back (a heading, a row each, close on its own line: red in
+//   section 8, its close button covered, and in section 28, the panel scrolling).
+// SABOTAGE LOG (2026-12-05, section 29): 12 mutants planted in sub-vs-ship3d.html, ALL 12 RED -- no link to watch the enemy mate; the link not following the
+//   mate; the enemy mate's map shown while the game is played; never shown; the enemy mate called "mate"; your own mate called "enemy mate"; the "won by" line
+//   with no margin kept; never; Esc closing the end screen under your friends; under the settings; the focus left in the closed friends list; in the closed
+//   settings (FOUND WRITING IT: the settings' Esc left the focus on a hidden field -- it now goes back to the end screen, as the friends list's does).

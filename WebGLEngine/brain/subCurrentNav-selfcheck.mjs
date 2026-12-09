@@ -13,6 +13,10 @@
 //   and the pass was run again: 64 mutants, 50 red, 14 survivors, every one declared EQUIVALENT or NOT REACHED: seabed 1000 -> 1001 (the model's floor does not touch a flight at depth; the flyHard identity row holds); `k === 1` -> `k === 2` (scaling by 1 is the identity); the first plan built at t = 1 for t = 0 and the first clearance read at t = 1 (hard-current has no ship, so nothing moves);
 //   `<` -> `<=` on a float tie (the clearance against the minimum so far, against 0, the exit test at the region's edge, three of them); `dist < BIG` -> `<=` and `&&` -> `||` in noRoute (no scenario of DEV or HELD4 has no route, so no flight reaches that branch: NOT REACHED, said so); `&&` for `||` on the x lower edge and on the y lower edge of the region test (every DEV exit is through an upper edge or the y side that the other rows hold: NOT REACHED).
 //   NOT CHECKED, said plainly: the generator takes at most four mutants of an operator on a line; the numbers 35 and 0.9 are in rows only through the hand-computed headings.
+//   6  FOLLOW-UP 20 the estimator (zero start, the window's mean, the oldest out), the estimated arm flown on seed 5 (in no set), the position at 63 s
+// FOLLOW-UP 20 SABOTAGE (2026-12-06, before DEV20 or HELD20; byte-safe worktree runner, this gate alone): N01 the window 60 2 | N02 the estimate told the mean 1 | N03 water less ground 3 | N04 the mean over the
+//   samples so far 1 | N05 sampled every tick 1 | N06 the oldest never drops 2 | N08 HELD20 overlapping HELD7 1 | N09 the estimated arm as the plain crab 1 | N07 the window position taken at 62 s 0 FIRST: the record now
+//   carries the moment it was taken (posAtWindowT), a row checks it is 63 s, and N07 re-ran RED (1).
 "use strict";
 import * as C from "./subCurrentNav.mjs";
 import * as H from "./subHardNav.mjs";
@@ -85,6 +89,20 @@ console.log("\n5. THE FLIGHT");
     ok("!! across DEV at x1.5 the margin arm leaves the region in at least one flight (the exit test is live) and ends only in reached, collided, left or timeout", dev.some((x) => x.status === "left") && dev.every((x) => ["reached", "collided", "left", "timeout"].includes(x.status)), `${dev.filter((x) => x.status === "left").length} left`);
     const dev2 = C.SETS.dev.map((sd) => safe(() => C.flyCurrent(pilot, sd, "x1.5", "any")) || { status: "?", minClearance: NaN });
     ok("!! a flight collided exactly when its minimum clearance went below zero (DEV x1.5 any: every collided flight has minClearance < 0, every other one >= 0, and some collided)", dev2.some((x) => x.status === "collided") && dev2.every((x) => (x.status === "collided") === (x.minClearance < 0)), `${dev2.filter((x) => x.status === "collided").length} collided`);
+}
+console.log("\n6. FOLLOW-UP 20: THE CURRENT ESTIMATED FROM THE VESSEL'S OWN DRIFT");
+{
+    ok("!! the arms any, any+crab, any+crab-est; the window 63 s; HELD20 seeds 20001-20060, DEV20 FOLLOW-UP 7's DEV; FOLLOW-UP 7's own arms unchanged", same(C.EST_ARMS, ["any", "any+crab", "any+crab-est"]) && C.EST_DESIGNATED === "any+crab-est" && C.EST_CEILING === "any+crab" && C.EST_WINDOW_S === 63 && C.SETS.held20.length === 60 && C.SETS.held20[0] === 20001 && C.SETS.held20[59] === 20060 && same(C.SETS.dev20, C.SETS.dev) && same(C.CURRENT_ARMS, ["any", "any+crab", "any+margin", "any+crab+margin"]));
+    ok("!! the window is one period of the slowest unsteady part (2 pi / 0.1 rad/s), rounded up to the second", C.EST_WINDOW_S === Math.ceil(2 * Math.PI / 0.1));
+    const e = C.currentEstimator(4);
+    ok("!! THE ESTIMATE STARTS AT ZERO, from a buffer full of zeros: no sample reads [0, 0]; one sample of drift [4, -8] reads a quarter of it", same(e.value(), [0, 0]) && (e.push([5, -6], [1, 2]), same(e.value(), [1, -2])) && e.n() === 1);
+    e.push([4, -8], [0, 0]); e.push([4, -8], [0, 0]); e.push([4, -8], [0, 0]);
+    const full = e.value(); e.push([0, 0], [0, 0]); const after = e.value();
+    ok("!! a full window is the mean of the last 4 drifts (ground less water), and the oldest drops out first", near(full[0], 4) && near(full[1], -8) && near(after[0], 3) && near(after[1], -6));
+    ok("!! a window that is not a whole number of samples is refused", safe(() => C.currentEstimator(2.5), "threw") === "threw" && safe(() => C.currentEstimator(0), "threw") === "threw");
+    const r = C.flyCurrent(pilot, 5, "x1.5", "any+crab-est"), t = C.flyCurrent(pilot, 5, "x1.5", "any+crab"), m = C.meanOf(C.currentScenario(5, "x1.5"));
+    ok("!! FLOWN (seed 5, x1.5, in no set of the round): the arm samples once a second, its estimate at the end is within 0.1 m/s of the mean current it was NOT told, and it is not the told arm's flight", r.est === true && r.samples === Math.floor((r.ticks - 1) * S.DT) + 1 && Math.hypot(r.estAtEnd[0] - m[0], r.estAtEnd[1] - m[1]) < 0.1 && r.path !== t.path, JSON.stringify([r.estAtEnd, m, r.samples, r.ticks]));
+    ok("!! every flight records where it was at 63 s, taken after exactly 63 s of ticks (null when it ended sooner)", Array.isArray(r.posAtWindow) && Array.isArray(t.posAtWindow) && near(r.posAtWindowT, 63, 1e-9) && near(t.posAtWindowT, 63, 1e-9) && C.flyCurrent(pilot, 5, "x1.5", "any", { seconds: 10 }).posAtWindow === null);
 }
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

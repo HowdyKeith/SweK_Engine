@@ -1146,3 +1146,177 @@ Keith, 2026-11-30: "the bomber's trained gunner network and the two aquarium ent
 **NOT TESTED, as registered:** ROUTE (round 5), a courier's choice, not its default.
 
 **Status: round 23 CLOSED as registered; backlog `aquarium-captains-turn-away` DONE.**
+
+## 52. ROUND 24, REGISTRATION: THE LEARNER WITH A LOST BOAT PRICED AT TWICE THE MISSION'S RATE (2026-12-05; backlog `stations-learner-features`; committed before its code and before any of its runs)
+
+Keith, 2026-12-05: the suggested rounds, "the stations learner change" second.
+
+**THE QUESTION.** Round 18's learner (section 39) delivered as much as COND (2.64 goals a run against 2.52) and landed level on the mission value by spending boats: it kept 42 of 96 where COND kept 73. A learner that kept COND's survival while delivering BUDGET's goals would beat COND (section 39). If the training prices a lost boat higher than the mission's own rate, does the learner keep more boats without giving the deliveries back, and does it then beat COND on the registered value?
+
+**THE ONE CHANGE, FIXED NOW: the price of a lost boat IN THE TRAINING'S FITNESS is twice the mission's rate**, 2 x 2.42 = 4.84 goals per 1,200 s of the boat's remaining time. The principle, chosen before any run and not fitted: at the mission's rate a boat lost halfway through costs about 1.2 goals, half a run's deliveries; at twice the rate a boat lost halfway costs a whole run's deliveries (about 2.42, COND's own rate). Everything else is round 18's:
+- the learner, `learnedCourierCaptain`, unchanged (the same ten features, the SURFACE and DROP units);
+- the ES, ES18's numbers (mu 4, lambda 8, sigma 0.5, 40 generations, sigma halving every 14), from zeros, with **seed 9024**;
+- the training's fitness: the mission value at the doubled price, summed over the set; the choice: the best of the last 4 parents on the SELECTION seeds at the same doubled price;
+- frozen to `brain/learnedCourierDear.json` and committed before any HELD seed is flown.
+
+**THE SETS.** TRAIN: 226001 to 226032. SELECTION: 226501 to 226516. HELD: 227001 to 227096. **No stations file uses a seed from 226000 to 229999** (grep of the stations tasks, captains, the duel, the turn-away command and this note, 2026-12-05).
+
+**THE VERDICT (HELD, once), round 15's `verdict15` WITH THE REGISTERED PRICE (2.42, not the training's):** DEAR against COND on the mission value: DEAR BEATS COND, COND BEATS DEAR, or NO DIFFERENCE SHOWN; goals and survival reported the same way. The price the verdict uses is the mission's, as in rounds 15 and 18: the doubled price is the training's means, not the measure.
+
+**Reported, not registered:** round 18's BUDGET on the same HELD seeds (DEAR against BUDGET on value, goals and survival: did the dearer price buy boats back, and what did it cost in goals?); the mission value at the doubled price; the boats kept and how they were lost; the learned weights.
+
+**The HELD runs** are flown by a new command, `tools/ship/flyLearnedCourierHeld.mjs` (round 18's own flier was a script never committed): DEAR, COND and BUDGET on each HELD seed, written to `brain/dearHeld.jsonl`, committed unread, then read once.
+
+**EXPECTATION.** The doubled price should buy boats back; whether the goals hold is the question. NO DIFFERENCE SHOWN about 50 percent; COND BEATS DEAR about 35; DEAR BEATS COND about 15.
+
+**Cost:** about 2 hours of training on 4 workers (round 18's 7,112 s), then 288 HELD runs.
+
+## 53. ROUND 24 RESULT (2026-12-05; `brain/learnedCourierDear.json` frozen at `ede759bf5` before any HELD seed; `brain/dearHeld.jsonl`, 288 runs, committed unread at `85e9088b0`, then read ONCE): **NO DIFFERENCE SHOWN -- the dearer price bought the boats back and nothing more**
+
+**The training.** 40 generations, 7,009 s on 4 workers. The chosen parent: SELECTION fitness 34.27, TRAIN fitness 57.64 (both at the doubled price).
+
+**THE VERDICT (`verdict15` at the mission's price 2.42, 96 HELD pairs): NO DIFFERENCE SHOWN** on the mission value (DEAR more in 36 pairs, COND more in 43; p 0.82 for DEAR, 0.25 for COND). Goals: NO DIFFERENCE SHOWN (30 to 41). Survival: NO DIFFERENCE SHOWN (11 to 13).
+
+| crew | kept | lost (crushed / broached) | mean goals | mean value at 2.42 | at 4.84 | surfaced after the breach |
+|---|---|---|---|---|---|---|
+| DEAR | 74/96 | 17 / 5 | 2.375 | 2.134 | 1.894 | 494 s |
+| COND | 76/96 | 16 / 4 | 2.521 | 2.230 | 1.939 | 425 s |
+| BUDGET (round 18) | 40/96 | 49 / 7 | 2.438 | 1.896 | 1.354 | 256 s |
+
+**Reported, not registered: DEAR against round 18's BUDGET** -- value NO DIFFERENCE SHOWN (47 to 38), goals NO DIFFERENCE SHOWN (35 to 35), **survival DEAR BEATS BUDGET (36 to 2)**.
+
+**The weights** (SURFACE, then DROP; features charge, depth/60, vz, depthError/10, breached, air, dropped, legNeed-charge, goalJustReached, 1): [-2.23, -1.50, 2.59, -0.50, 1.62, -2.04, -1.44, 0.93, -0.80, 1.61] [0.30, -4.11, -1.13, 1.31, 0.20, -2.84, 1.10, -2.19, -0.46, 1.77].
+
+**Expectations against the printed numbers.** NO DIFFERENCE SHOWN (50) -- HIT. COND BEATS DEAR (35) and DEAR BEATS COND (15) -- not drawn. The stated hope, "the doubled price should buy boats back", HELD: 74 kept against BUDGET's 40 on the same seeds, survival won 36 to 2. "Whether the goals hold" -- against BUDGET they did (35 to 35, means 2.38 against 2.44); against COND the means are 0.15 goals lower, not shown.
+
+**What it says.** One change to the price moved the learner from BUDGET's corner (spend boats, keep the goals) to COND's (keep the boats, about the same goals). It landed beside the hand rule, not past it: the learner found COND's trade-off, not a better one. Two rounds (18 and 24) now put the learned captain level with COND from opposite sides, which says the mission value near COND is a ridge the ten features and two units do not climb over.
+
+**NOT TESTED, as registered:** the held blow as a third unit (the backlog's other candidate), and any price other than twice.
+
+**Status: round 24 CLOSED as registered; backlog `stations-learner-features` DONE.**
+
+## 54. ROUND 25, REGISTRATION: THE LEARNER WITH THE BLOW AS A THIRD UNIT (2026-12-05; backlog `stations-learner-blow`; committed before its code and before any of its runs)
+
+Keith, 2026-12-05: "all the suggested next rounds" -- the stations one was "the held blow as a third unit for the learner".
+
+**THE QUESTION.** Rounds 18 and 24 (sections 39 and 53) put the learned captain level with COND from opposite sides, with two units (SURFACE, DROP) over ten features. Round 16 showed the main tank's held blow keeps hard-leak boats, and round 19 that holding it for good costs half the goals. A learner that can blow the tank, and stop blowing it, when its features say so, has a third way to keep a boat. Does it beat COND on the registered value?
+
+**THE ONE CHANGE, FIXED NOW: a third logistic unit, BLOW,** over the same ten features as SURFACE and DROP (10 more weights; theta 30). On every tick it fires, the helm's command has its ballast forced to -1 (the main tank blown, as round 16's held blow forces it); on a tick it does not fire, the command is round 18's captain's, unchanged. The learner holds the blow by firing on consecutive ticks and lets it go by stopping. Built as `learnedCourier.learnedBlowCaptain`, wrapping `learnedCourierCaptain` (theta's first 20) without changing it. Everything else is round 18's:
+- the price, the mission's (2.42 goals per 1,200 s), in the training and the verdict (round 24's doubled price is NOT carried over: one change against round 18);
+- the ES, ES18's numbers (mu 4, lambda 8, sigma 0.5, 40 generations, sigma halving every 14), from zeros (all three units silent), with **seed 9025**;
+- the choice: the best of the last 4 parents on the SELECTION seeds;
+- frozen to `brain/learnedCourierBlow.json` and committed before any HELD seed is flown.
+
+**THE SETS.** TRAIN: 228001 to 228032. SELECTION: 228501 to 228516. HELD: 229001 to 229096. No stations file uses a seed from 228000 to 229999 (grep of the stations tasks, captains, the learned courier, section 52's block and this note, 2026-12-05).
+
+**THE VERDICT (HELD, once):** round 15's `verdict15` at the mission's price, BLOW against COND on the mission value: BLOW BEATS COND, COND BEATS BLOW, or NO DIFFERENCE SHOWN; goals and survival reported the same way.
+
+**Reported, not registered:** round 18's BUDGET and round 19's HOLD-C on the same HELD seeds (BLOW against each on value, goals and survival); the boats kept and how they were lost; how often each unit fired (the share of ticks BLOW fired, in runs kept and lost); the learned weights.
+
+**The HELD runs** are flown by `tools/ship/flyLearnedCourierHeld.mjs --round 25`: BLOW, COND, BUDGET and HOLD-C on each HELD seed, to `brain/blowHeld.jsonl`, committed unread, then read once.
+
+**EXPECTATION.** The ES may find a blow worth holding only near the end of a lost boat's run, which the training sees rarely. NO DIFFERENCE SHOWN about 55 percent; COND BEATS BLOW about 25 (a learned blow that fires too often holds boats up, as HOLD-C did); BLOW BEATS COND about 20.
+
+**Cost:** about 2 hours of training on 4 workers, then 384 HELD runs.
+
+## 55. ROUND 25 RESULT (2026-12-05; `brain/learnedCourierBlow.json` frozen at the commit before any HELD seed; `brain/blowHeld.jsonl`, 384 runs, committed unread at `80bebfc81`, then read ONCE): **COND BEATS BLOW -- the learner found the blow, and held it nearly always**
+
+**THE VERDICT (verdict15 at the mission's price, 96 pairs): COND BEATS BLOW on the mission value.** COND is ahead on 80 seeds and BLOW on 8 (p for COND 2.3e-16). Goals: COND BEATS BLOW (85 to 1). Survival: **BLOW BEATS COND (11 to 0)**.
+
+| captain | kept | lost | mean goals | mean value | surfaced after the breach |
+|---------|------|------|------------|------------|---------------------------|
+| BLOW    | 96/96 | none | 0.833 | 0.833 | 774 s |
+| COND    | 85/96 | 9 crushed, 2 broached | 2.781 | 2.630 | 466 s |
+| BUDGET  | 42/96 | 48 crushed, 6 broached | 2.260 | 1.763 | 260 s |
+| HOLD-C  | 90/96 | 6 broached | 1.333 | 1.235 | 619 s |
+
+**Reported, not registered.** BLOW against BUDGET: BUDGET BEATS BLOW on value (62 to 29) and goals (70 to 8); BLOW BEATS BUDGET on survival (54 to 0). BLOW against HOLD-C: HOLD-C BEATS BLOW on value (44 to 24) and goals (47 to 18); BLOW BEATS HOLD-C on survival (6 to 0). **The blow fired in all 96 runs, on 0.797 of the ticks** (no run was lost, so there is no lost-run share). The weights: SURFACE [-3.15, 0.81, 2.30, 1.77, -0.24, -3.87, 0.28, 0.06, -0.72, -1.64]; DROP [-0.54, -3.97, -2.05, 0.90, -0.29, -1.49, 1.45, -2.08, -3.91, -3.37]; BLOW [-1.74, 0.66, 1.89, -1.18, 2.32, -2.42, 3.50, -0.06, 1.02, -0.44] (features charge, depth/60, vz, depthError/10, breached, air, dropped, legNeed-charge, goalJustReached, 1).
+
+**What it says.** Given a blow it can hold, the learner held it most of the time. It is the safest captain any round has made: no boat lost on 96 HELD seeds, where COND loses 11 and HOLD-C 6. And it is the least useful: 0.83 goals, under a third of COND's and below HOLD-C's 1.33, which holds its blow for good once breached. Its blow weights lean on `dropped` (3.50) and `breached` (2.32) and against `air` (-2.42) and the bias is only -0.44, so a boat that has dropped its weight or been breached blows almost whenever it still has air. That is a blow held far beyond the leak. The training's TRAIN fitness (33.0) against its SELECTION fitness (14.2) also says the choice carried a captain the training seeds favoured more than the selection seeds did.
+
+**Against the expectation (written first):** NO DIFFERENCE SHOWN about 55: NO. COND BEATS BLOW about 25: **YES**, and for the reason given ("a learned blow that fires too often holds boats up, as HOLD-C did"), more so than HOLD-C. BLOW BEATS COND about 20: NO.
+
+**What it does not say.** It does not say a learned blow cannot help: one ES run, one seed, ten features, at the mission's price. A price that charged lost boats less, or a feature that says how long the boat has been blowing, might let it learn to stop. Of this learner in this scene.
+
+## 56. ROUND 26, REGISTRATION: THE LEARNED BLOW TOLD HOW LONG IT HAS BEEN BLOWING (2026-12-06; backlog `stations-learner-blow-stop`; committed before its code and before any of its runs)
+
+Keith, 2026-12-05: "yes, register 1 and 2, and 3, 4, and 5, after the three rounds"; this is the first of them.
+
+**THE QUESTION.** Round 25 (section 55) gave the learner a third unit, BLOW, and it held the blow on 0.80 of the ticks: no boat lost on 96 HELD seeds, and 0.83 goals against COND's 2.78. Its blow leaned on `dropped` and `breached`, which once set stay set, with a bias of only -0.44: nothing among its ten features changes while it blows, so nothing could tell it to stop. Given one feature that does, does the learner beat COND on the registered value?
+
+**THE ONE CHANGE, FIXED NOW: an eleventh feature, for the BLOW unit only: HELD, the seconds the blow has been held, / 600.** On each tick HELD is the time (ticks x dt) over which BLOW fired on every tick up to and including the one before; 0 when BLOW did not fire on the tick before. BLOW reads round 25's ten features and HELD (11 weights); SURFACE and DROP are round 18's captain, unchanged, over their ten. theta 31: the first 20 are round 18's captain, 20-30 BLOW's. Built as `learnedCourier.learnedBlowStopCaptain`, wrapping `learnedCourierCaptain` without changing it, and leaving round 25's `learnedBlowCaptain` as it is. Everything else is round 25's:
+- the price, the mission's (2.42 goals per 1,200 s), in the training and the verdict;
+- the ES, ES18's numbers (mu 4, lambda 8, sigma 0.5, 40 generations, sigma halving every 14), from zeros, with **seed 9026**;
+- the choice: the best of the last 4 parents on the SELECTION seeds;
+- frozen to `brain/learnedCourierBlowStop.json` and committed before any HELD seed is flown.
+
+**THE SETS.** TRAIN: 230001 to 230032. SELECTION: 230501 to 230516. HELD: 231001 to 231096. No stations file uses a seed from 230000 to 231999 (grep of brain/*.mjs, the stations tools and this note, 2026-12-06: the only matches are a ModelDB number and digits inside lc10Places' table).
+
+**THE VERDICT (HELD, once):** round 15's `verdict15` at the mission's price, BLOW-STOP against COND on the mission value: BLOW-STOP BEATS COND, COND BEATS BLOW-STOP, or NO DIFFERENCE SHOWN; goals and survival reported the same way.
+
+**Reported, not registered:** round 25's BLOW (its frozen captain) on the same HELD seeds, against BLOW-STOP on value, goals and survival, and round 18's BUDGET and round 19's HOLD-C the same way; the boats kept and how they were lost; the share of ticks BLOW-STOP blew, in runs kept and lost, and the longest single hold in each run; the learned weights, HELD's among them.
+
+**The HELD runs** are flown by `tools/ship/flyLearnedCourierHeld.mjs --round 26`: BLOW-STOP, COND, BLOW, BUDGET and HOLD-C on each HELD seed, to `brain/blowStopHeld.jsonl`, committed unread, then read once.
+
+**EXPECTATION.** A negative weight on HELD is the way to stop, and the ES finds weights by the fitness alone; with 32 TRAIN seeds and few lost boats among them it may not. COND BEATS BLOW-STOP about 50; NO DIFFERENCE SHOWN about 35; BLOW-STOP BEATS COND about 15. BLOW-STOP blows on a smaller share of ticks than round 25's 0.80: about 65. BLOW-STOP's weight on HELD below 0: about 60.
+
+**Cost:** about 2 hours of training on 4 workers, then 480 HELD runs (about 1 hour). It runs after the three fly rounds, which use the same four cores.
+
+## 57. ROUND 26 RESULT (2026-12-06; `brain/learnedCourierBlowStop.json` frozen at `ff40752c8` before any HELD seed; `brain/blowStopHeld.jsonl`, 480 runs, committed unread at `4c8cb1156`, then read ONCE): **COND BEATS BLOW-STOP -- told how long it had blown, the learner blew less and scored more than round 25's, but not as much as COND**
+
+**THE VERDICT (verdict15 at the mission's price, 96 pairs): COND BEATS BLOW-STOP on the mission value.** COND is ahead on 60
+seeds and BLOW-STOP on 17 (p for COND 4.45e-7).
+* Goals: COND BEATS BLOW-STOP (62 to 10).
+* Survival: **BLOW-STOP BEATS COND (17 to 1)**.
+
+| captain | kept | lost | mean goals | mean value | surfaced after the breach |
+|---------|------|------|------------|------------|---------------------------|
+| BLOW-STOP | 94/96 | 2 crushed | 1.469 | 1.451 | 565 s |
+| COND    | 78/96 | 16 crushed, 2 broached | 2.448 | 2.241 | 430 s |
+| BLOW (round 25's) | 96/96 | none | 0.917 | 0.917 | 774 s |
+| BUDGET  | 42/96 | 44 crushed, 10 broached | 2.385 | 1.793 | 248 s |
+| HOLD-C  | 90/96 | 6 broached | 1.281 | 1.190 | 600 s |
+
+**Reported, not registered.**
+* BLOW-STOP against round 25's BLOW: BLOW-STOP BEATS BLOW on value (47 to 18) and on goals (48 to 17). Survival shows no
+  difference (0 to 2).
+* BLOW-STOP against BUDGET: value shows no difference (42 to 50). BUDGET BEATS BLOW-STOP on goals (56 to 15). BLOW-STOP BEATS
+  BUDGET on survival (53 to 1).
+* BLOW-STOP against HOLD-C: BLOW-STOP BEATS HOLD-C on value (42 to 21) and goals (39 to 21). Survival shows no difference
+  (5 to 1).
+* **BLOW-STOP blew in all 96 runs.** It blew on 0.674 of the ticks in kept runs and 0.391 in lost runs. Round 25's BLOW blew
+  on 0.80. The median longest single hold was 614 s (631 s in kept runs).
+* The training's TRAIN fitness was 55.0 against its SELECTION fitness of 23.1. Round 25's were 33.0 and 14.2.
+* The weights (features charge, depth/60, vz, depthError/10, breached, air, dropped, legNeed-charge, goalJustReached, 1; for
+  BLOW, then HELD):
+  * SURFACE [1.42, -0.81, 0.67, -2.34, 0.56, -2.11, -4.50, 6.67, -0.96, -0.86]
+  * DROP [0.37, 0.40, 1.94, 1.51, -0.03, -2.07, 0.32, -0.94, 0.25, -2.86]
+  * BLOW [1.73, 3.14, 4.89, 2.55, 6.76, -0.14, 3.67, -0.82, 0.09, -1.45, **HELD +0.41**]
+
+**What it says.**
+* The learner told how long it has blown is a better captain than round 25's: 1.45 against 0.92 in value, on the same 96
+  seeds. It lost 2 boats where round 25's lost none.
+* It still makes 1.47 goals against COND's 2.45. COND loses 18 boats to its 2, but the mission's price says COND's goals are
+  worth more.
+* **It did not learn to stop by the clock.** HELD's weight came out POSITIVE (+0.41): the longer it has blown, the more it
+  blows. It blew less than round 25's learner for some other reason:
+  * a bias of -1.45, against -0.44;
+  * and other weights.
+
+  The new feature was not used as the registration supposed.
+* The gap between TRAIN and SELECTION fitness (55 against 23) is wider than round 25's (33 against 14). The 32 TRAIN seeds
+  favour this captain much more than fresh seeds do.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| COND BEATS BLOW-STOP | about 50 | **YES** |
+| NO DIFFERENCE SHOWN | about 35 | no |
+| BLOW-STOP BEATS COND | about 15 | no |
+| BLOW-STOP blows on a smaller share of ticks than 0.80 | about 65 | **YES** (0.674 kept, 0.391 lost) |
+| HELD's weight below 0 | about 60 | **NO** (+0.41) |
+
+**What it does not say.** It does not say a learner cannot learn to stop. This was one ES run from one seed, with 32 TRAIN
+seeds, at the mission's price. A learner trained on more seeds, or with HELD's weight started negative, might learn to stop.
+Of this learner in this scene.

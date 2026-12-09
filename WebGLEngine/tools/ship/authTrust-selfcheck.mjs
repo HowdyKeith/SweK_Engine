@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/authTrust-selfcheck.mjs
 //
-// Run: node tools/ship/authTrust-selfcheck.mjs   (~0.2s -- MEASURED 0.15 s alone at v4905; the shared record reads 172 ms)
+// Run: node tools/ship/authTrust-selfcheck.mjs   (~0.1s -- MEASURED 101-111 ms alone at v4942, after 0.15 s alone at v4905)
 // Gated by tools/ship/selfchecks.mjs (auto-discovered).
 //
 // v3246 -- THE SERVER ENFORCED ONE TRUST RULE AND REPORTED A NARROWER ONE.

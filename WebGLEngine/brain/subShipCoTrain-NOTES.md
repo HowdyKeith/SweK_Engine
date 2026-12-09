@@ -304,3 +304,61 @@ THE REACTING MATE (2026-12-04; built, brain/shipHelmReact.mjs, held by brain/shi
   THE HARD MATE'S STATION, 350 M AGAINST 250 M AHEAD (2026-12-04; tools/ship/takeSubShipMateFar.mjs, five subs, seeds 2251001-2251128): NOT CREDITED, THE
   OTHER WAY -- far less ahead -0.091, z -3.78 (the wary sub -2.40, the co3 sub -2.25; no sub better further out); sunk 366 at 350 m against 422 at 250 m of 640.
   250 m ahead is bracketed: 150 m (z -2.46) and 350 m (z -3.78) both lose, as abeam (z -3.14) and astern do. The credited station is a measured local best.
+  THE HARD MATE'S STATION, 150 M AGAINST 250 M OFF, 250 M AHEAD (2026-12-04, read 2026-12-05; tools/ship/takeSubShipMateClose.mjs, five subs, seeds
+  2261001-2261128): CREDITED -- close less ahead +0.058, z 2.61 (the hider 2.57; the trained sub -0.51, the one sub the other way again, not past -2); sunk 451
+  against 414 of 640. The hard ship's mate now keeps station 250 m ahead and 150 m off. After 150 m and 350 m on both lost, the gain was sideways: in closer.
+  THE HARD MATE'S STATION, 100 M AGAINST 150 M OFF, 250 M AHEAD (2026-12-05; tools/ship/takeSubShipMateCloser.mjs, five subs, seeds 2271001-2271128): NOT
+  CREDITED -- closer less close +0.034, z 1.59 (the trained sub 1.58; the screen raider -0.71); sunk 467 against 447 of 640. The forecast's z 2.24 on 32 a sub shrank.
+  THE HARD MATE'S STATION, 200 M AGAINST 250 M AHEAD, 150 M OFF (2026-12-05; tools/ship/takeSubShipMateShort.mjs, five subs, seeds 2281001-2281128, flown with the
+  closer study): CREDITED -- short less 250 m +0.052, z 2.31 (the screen raider 2.15; no sub below 0.67); sunk 489 against 457 of 640. The hard ship's mate now
+  keeps station 200 m ahead and 150 m off. Last round 150 m ahead lost at 250 m off; at 150 m off, 200 m ahead wins -- the stations interact, so each step is flown
+  from the station the game has now.
+  THE HARD MATE'S STATION, 100 M AGAINST 150 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateTight.mjs, five subs, seeds 2291001-2291128): NOT
+  CREDITED, BY THE VETO -- tight less now +0.053, pooled z 2.59, but the trained sub -2.59 (the hider and the co3 sub 1.78, the wary sub 2.25); sunk 494 against 461
+  of 640. The forecast said level (z 0.29 on 32 a sub). Closer in helps against four subs and hurts against the trained one: a station that suits most subs is not
+  taken while one sub is clearly worse off.
+  THE HARD MATE'S STATION, 150 M AGAINST 200 M AHEAD, 150 M OFF (2026-12-05; tools/ship/takeSubShipMateShorter.mjs, seeds 2311001-2311128, flown with the tight
+  study): NOT CREDITED -- -0.011, z -0.50, every sub within 0.7 of level; sunk 435 against 443. The forecast's z -3.13 on 32 a sub was not borne out. 200 m ahead
+  and 150 m off stays the hard ship's mate's station.
+  WHY THE TRAINED SUB GAINS WHEN THE MATE IS 100 M OFF (2026-12-05, an analysis of the tight study's own games, not a new reading: its seeds 2291001-2291128 flown
+  again with traces, the study's fight at 200 m ahead and 100 or 150 m off):
+  - Against the trained sub, closer in never helped: of 128 seeds, 7 went worse at 100 m off and none better (sunk 120 against 127; one lead lost against none).
+  - In those games, at 150 m off, ONE hedgehog bomb ends it (30 to 180 s in, five of seven), the first salvo landing 12-19 m from the sub -- inside the pattern's
+    15 m outer ring. At 100 m off the same seeds' salvos land 14-33 m off and miss, and the fight runs to the 480 s limit with both ships on top of the sub (2-15 m)
+    rolling charges it survives (22-76 hp left). Six draws and one sub win, against seven sinkings.
+  - Over all 128 seeds the AIM IS NOT WORSE at 100 m off: the miss median is 17 m at both, and more first salvos land within 15 m (46% against 39%). But fewer
+    salvos hit: 0.63 a salvo against 0.72. Nearly every sinking is a hedgehog hit (115 of 120, 121 of 127). Against the hider and the wary sub it goes the other
+    way: 0.17 against 0.16, and 0.18 against 0.14 -- which is why closer in led overall.
+  - So the trained sub loses less by surviving salvos that were well aimed, not by being aimed at worse; in the games that turn, it closes under the pair, where a
+    salvo thrown 200 m ahead cannot bear and the charges do not finish it. The co-trained sub learned to close; a mate 100 m off lets the pair end up over it.
+  - What it suggests (not tested): a mate that opens out to 150 m off when the sub is inside, say, 300 m of the lead, and closes to 100 m off otherwise -- the
+    closer station's gain against four subs without the close-quarters draw against the fifth. That would be a helm change, flown as its own study.
+  THE HARD MATE'S STATION, 125 M AGAINST 150 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateMid.mjs, five subs, seeds 2321001-2321128, registered
+  with the analysis above in hand but before it was finished): CREDITED -- +0.042, z 2.15 (the screen raider 2.14, the co3 sub 1.78; the trained sub -0.28, the
+  wary sub -0.15); sunk 478 against 451 of 640. The forecast said level (z 0.16). The hard ship's mate now keeps station 200 m ahead and 125 m off: most of
+  100 m off's gain against the four, without the trained sub's close-quarters draws.
+  THE HARD MATE'S STATION, 110 M AGAINST 125 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateNarrow.mjs, five subs, seeds 2341001-2341128): NOT
+  CREDITED -- +0.005, z 0.29, every sub within 1.3 of level; sunk 485 against 482, the lead lost 2 against 2. Level, as forecast. 125 m off stays.
+  THE MATE THAT OPENS OUT, AGAINST A FIXED 125 M OFF (2026-12-05; tools/ship/takeSubShipMateOpen.mjs, five subs, seeds 2331001-2331128, flown with the narrow study):
+  the analysis above's idea, as a helm change (brain/shipHelm.mjs stationNow, opt-in opts.openWhen): the mate keeps 200 m ahead and 100 m off, and 150 m off while
+  the ships' newest fix on the boat is within 300 m of the lead. NOT CREDITED -- +0.033, z 1.69 (the hider 1.92, the screen raider 1.00; the trained sub -0.36, no
+  sub near the veto); sunk 499 against 481, the lead lost 2 against 5. Short of z 2; 125 m off stays.
+  - The opening seldom acts: the helm keeps station only with nothing to hunt, and a boat near the lead is mostly heard by the mate, which then hunts it. In the
+    forecast it changed 2 of 160 games, none's outcome. So most of this reading is 100 m off against 125 m off -- and the trained sub's veto at a plain 100 m off
+    (-2.59 against 150 m off) is gone against 125 m off (-0.36). Flying 100 m off plain against 125 m off would say whether the opening is doing anything.
+  - Found in building it: the scenario put the station on the sub's side (abeam negated) but not the open station, so the mate would have opened across the
+    lead's bow. brain/subShipDuel.mjs now puts both on the same side (held in brain/subShipDuel-selfcheck.mjs). Fixed before the study was registered.
+  A PLAIN 100 M OFF AGAINST 125 M OFF, 200 M AHEAD (2026-12-05; tools/ship/takeSubShipMateHundred.mjs, five subs, seeds 2351001-2351128): NOT CREDITED -- -0.020,
+  z -1.11 (the hider -1.26; the trained sub 0.20); sunk 467 against 481, the lead lost 3 against 4. Asked because the open-out mate's opening seldom acted.
+  THE MATE THAT HOLDS THE OPEN STATION EVEN WHILE IT HUNTS (2026-12-05; tools/ship/takeSubShipMateHold.mjs, seeds 2361001-2361128, flown with the plain study;
+  brain/shipHelm.mjs openWhen.hold): 100 m off, and 150 m off whatever it hears while the boat is within 300 m of the lead, still firing when the datum lies right.
+  NOT CREDITED -- +0.033, z 1.72 (the co3 sub 1.24, the wary sub 1.09; the screen raider -0.45, no sub near the veto); sunk 505 against 483, the lead lost 3 against 2.
+  - Read together (each on its own seeds, so a hint, not a finding): a plain 100 m off trails 125 m off (z -1.11), while both mates that open out from 100 m off
+    lead it (z 1.69, 1.72) -- though the open-out mate's opening changed only 2 of 160 forecast games. Three readings, none credited; 125 m off stays. The next
+    step, if any, is the hold flown again on new seeds, or the hold against the open-out mate, not another station.
+  THE HOLDING MATE FLOWN AGAIN (2026-12-05; tools/ship/takeSubShipMateHoldAgain.mjs, seeds 2371001-2371128): NOT CREDITED -- -0.017, z -0.96 (no sub above 0;
+  the trained sub -1.00); sunk 477 against 488, the lead lost 2 against 2. The first reading's z 1.72 did not hold up on new seeds.
+  THE HOLDING MATE AGAINST THE OPEN-OUT MATE (2026-12-05; tools/ship/takeSubShipMateHoldVsOpen.mjs, seeds 2381001-2381128, flown with the one above): NOT
+  CREDITED -- -0.025, z -2.04 (the hider -1.47, the trained sub -1.64); sunk 474 against 490. Holding adds nothing; if anything it costs.
+  - Five readings of the hard mate's station since the open-out study, none credited, the one lead not repeated. 125 m off stays, and the station question
+    looks spent: the hold and the opening are kept in brain/shipHelm.mjs as options, used by no game.

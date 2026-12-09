@@ -314,18 +314,35 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             field: "files", bodiesTouched: 1,
             cause: "male-cns gained seven baked data files (cargo at max(1, round(bytes / 4096)) each); its `bytes` moved too (8,137,530 to 10,112,699) and reaches nothing, as recorded",
             control: "on the v4936 bake (d4ce9a58), ONLY today's male-cns gives d16a5b3f, and putting male-cns's v4936 form back into today's gives d4ce9a58; no other body changed" }),
+        // v4939 -- THREE BODIES, TWO OF THEM NEW. The publish merge baked one more file into vendor/male-cns (lc-inhibition.json, 29 -> 30 files) and the garden lift vendored
+        // vendor/atlantis (21 files) and vendor/abyssal-garden (13 files) as new bodies, each arriving 2026-12-05. vendor/vonreyn2017 came and went inside the round and is in neither bake.
+        // MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks, against main's committed v4937 bake), not read off the diff; found by afterVerdict, past a SHIP verdict, as step 4b exists to.
+        Object.freeze({ version: "v4939", commit: "ship", hash: "48b761e9", file: "orrery.json",
+            field: "files", bodiesTouched: 3,
+            cause: "male-cns gained one baked data file (cargo at max(1, round(bytes / 4096))) and atlantis and abyssal-garden arrived as new bodies with their files and arrival dates; male-cns's `bytes` moved too and reaches nothing, as recorded",
+            control: "on the v4937 bake (d16a5b3f), ONLY today's male-cns gives 25d618e0, ONLY atlantis added 80c9dba6 and ONLY abyssal-garden added 2b2bed94; on today's, male-cns's v4937 form gives c02484af, " +
+                     "taking out atlantis 89892c54, abyssal-garden 0518c885 and both 25d618e0 -- none is the previous key, so all three move it together" }),
+        // v4942 -- ONE BODY, MY OWN LINE'S. claude/code-review-nr3a0i's Round 5 (fly-left-reconstruction-check) and T4/T5 status check (Parts 129/130) baked two more files
+        // into vendor/male-cns, 30 -> 32. That branch re-baked orrery.json (c1f296e8, 5d2bbaba) and did not re-take this key -- v4937's miss, made again by the same line --
+        // so afterVerdict found it red past a SHIP verdict. MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks, against main's committed v4939 bake), not read off the diff.
+        Object.freeze({ version: "v4942", commit: "ship", hash: "218d821e", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "male-cns gained two baked data files, lplc2-reconstruction.json (252,535 bytes) and t4t5-status.json (174,596), cargo at max(1, round(bytes / 4096)) each; its `bytes` and PROVENANCE.md's size " +
+                   "moved too (31,444 -> 33,582, 8 tons either way) and reach nothing, as recorded",
+            control: "on main's v4939 bake (48b761e9), ONLY today's male-cns gives 218d821e and putting male-cns's v4939 form back into today's gives 48b761e9; ONLY lplc2-reconstruction.json added gives e1345ec3, " +
+                     "ONLY t4t5-status.json 4703e63d, and ONLY the two size changes 48b761e9 -- so the two files move it together and nothing else does; no other body differs from main" }),
     ]),
-    current: "d16a5b3f",
+    current: "218d821e",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
     // again in the same file four moves later. `sha` reaches NOTHING: each of the 18 bodies' sha set to
     // forty zeros in turn, one at a time, and the hash never moved. A DIFF NAMES WHAT CHANGED, NOT WHAT
     // COUNTED, and the only way to tell them apart is to run it.
-    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 30, movedTheHash: 0,
+    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 32, movedTheHash: 0,
         note: "against `arrived`, the same probe on the same 22 bodies: 22 of 22 moved the hash. 18 at " +
               "v4534; xatlas made it 19 at v4560; draco-encoder made it 20 at v4535; male-cns and mikktspace " +
-              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936, and the probe is re-run rather than the count adjusted" }),
+              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939, and the probe is re-run rather than the count adjusted" }),
     // WHY THE 2026-09-07 DRIFT SHIPPED ANYWAY, read from tools/ship/sweep-timings.json rather than argued:
     // the gate is over the ship-time budget, so quickSweep does not run it, so its recorded verdict is a
     // snapshot of a tree that no longer exists. The RELATION (gate slower than budget) is asserted live in

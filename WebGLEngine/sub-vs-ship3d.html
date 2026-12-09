@@ -221,9 +221,13 @@ const LIGHTS = q.get("lights") === "1", SHIP_LAMP = Object.freeze({ range: 260, 
 // per-frame refill (about 10 ms in node) and its material (Lambert 83 ms, one side 86 ms) were not. "light" is that cheaper sea; "auto" (the default) takes it
 // where the WebGL renderer names a software one (ui/oceanTier.mjs classifyAdapter), else "full". Chosen in the settings or by ?sea=; applies when the page opens.
 // (2026-12-04) THE LIGHT SEA IN TWO TIERS: a fine grid (NEAR_HALF m about where the camera looks, cells the full sea's 12.9 m) where the eye sees waves, and a
-// coarse one (60 m cells) for the far water, the near tier masked out of it by the stencil so the two never draw over each other -- about the triangles of the
-// 70-cell grid it replaced. The near tier is rebuilt each time that point crosses a NEAR_SNAP m square (labels stay on the world's grid). Measured below.
-const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ near: 62, far: 30, antialias: false }) }), NEAR_HALF = 400, NEAR_SNAP = 100, SEA_PREFS = Object.freeze(["auto", "full", "light"]);
+// coarse one (60 m cells) for the far water -- about the triangles of the 70-cell grid it replaced. (2026-12-05) BLENDED, not cut: over SEA_BLEND m inside
+// the near tier's edge it fades out and the far tier fades in (seaFade below), the far tier's share worked so the two layers together keep the sea's opacity;
+// inside that band the far tier is not drawn at all (it was a stencil until 2026-12-05, a hard edge).
+// (2026-12-05) TWO TIERS FOR THE FULL SEA TOO? Measured and NOT TAKEN: a full sea of two tiers (an 80-cell near tier, 10 m cells, and the far tier, antialiased) drew
+// 15,392 triangles against 39,200 but cost 76-87 ms a frame against 87-95 ms on the software renderer -- about 10%, the antialiasing and the fill being the cost there,
+// and on a GPU 39,200 triangles cost little -- while its far water lost the full sea's detail. The full sea stays one grid; two tiers are for the light sea. The near tier is rebuilt each time that point crosses a NEAR_SNAP m square (labels stay on the world's grid). Measured below.
+const SEA_DETAILS = Object.freeze({ full: Object.freeze({ n: 140, antialias: true }), light: Object.freeze({ near: true, far: 30, antialias: false }) }), NEAR_SNAP = 100, SEA_BLEND = 60, SEA_EDGE_IN = 4, SEA_PREFS = Object.freeze(["auto", "full", "light"]);
 /** The renderer's name as WebGL reports it ("" when it will not say), from a throwaway context. */
 function glRendererName() { try { const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl"); if (!gl) return ""; const x = gl.getExtension("WEBGL_debug_renderer_info"), name = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); return String(name || ""); } catch { return ""; } }
 // (2026-12-04) MEASURE MY FRAME RATE (the settings): a slow computer that does not name a software renderer is found by its frame time -- measured on the full sea
@@ -235,7 +239,14 @@ function readSeaMeasure() { try { const v = JSON.parse(localStorage.getItem(SEA_
 function seaDetailOf(pref, name, measured = null) { return pref === "full" || pref === "light" ? pref : classifyAdapter({ description: name }).kind === "fallback" ? "light" : measured && measured.sea === "full" && measured.ms > SEA_BUDGET_MS ? "light" : "full"; }
 const seaPref = (() => { const u = q.get("sea"); if (SEA_PREFS.includes(u)) return u; try { const k = localStorage.getItem("subShip.sea"); if (SEA_PREFS.includes(k)) return k; } catch { /* none */ } return "auto"; })();
 const GL_NAME = seaPref === "auto" ? glRendererName() : "", SEA = seaDetailOf(seaPref, GL_NAME, readSeaMeasure());
-const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true, stencil: true }); canvas.dataset.sea = SEA;
+// (2026-12-05) THE FINE SEA GROWS ON A FAST COMPUTER: the light sea's near tier is NEAR_TIERS.base (400 m about the look point) unless the frame rate, measured on
+// the light sea, says there is room -- SEA_GROW_MS a frame or quicker (60 a second) on the base tier, and it takes NEAR_TIERS.grown (600 m, the same 12.9 m
+// cells: about twice the light sea's triangles) from the next open. Measured on the grown tier, it keeps it while under SEA_BUDGET_MS and goes back if slower.
+const NEAR_TIERS = Object.freeze({ base: Object.freeze({ half: 400, n: 62 }), grown: Object.freeze({ half: 600, n: 93 }) }), SEA_GROW_MS = 1000 / 60;
+/** The near tier for a sea and a kept measurement: "base" or "grown". Pure. */
+function nearTierOf(sea, m) { if (sea !== "light" || !m || m.sea !== "light") return "base"; return m.near === NEAR_TIERS.grown.half ? (m.ms <= SEA_BUDGET_MS ? "grown" : "base") : (m.ms <= SEA_GROW_MS ? "grown" : "base"); }
+const NEAR_TIER = nearTierOf(SEA, readSeaMeasure()), NEAR_HALF = NEAR_TIERS[NEAR_TIER].half;
+const canvas = $("view"), renderer = new THREE.WebGLRenderer({ canvas, antialias: SEA_DETAILS[SEA].antialias, preserveDrawingBuffer: true }); canvas.dataset.sea = SEA; canvas.dataset.near = SEA === "light" ? NEAR_TIER : "";
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b2a35); scene.fog = new THREE.Fog(0x0b2a35, 600, 2200);
 const camera = new THREE.PerspectiveCamera(50, 1, 1, 6000);
@@ -246,20 +257,34 @@ const SEABED = duelModel().spec.seabed;
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x3a3a2a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -SEABED; scene.add(floor);
 const grid = new THREE.GridHelper(4000, 40, 0x56604a, 0x46503c); grid.position.y = -SEABED + 0.05; scene.add(grid);
 const seaSurface = createSurface({ components: defaultComponents(1, CALM_OPTIONS) }), SEA_LOOK = { color: 0x0d4a58, opacity: 0.5 };
+/** (2026-12-05) The blend at the near tier's edge, patched into a sea material: e, the larger of |x - cx| and |z - cz|, against the band ending SEA_EDGE_IN m inside the
+ *  near tier's edge (its vertices move a little sideways with the waves). The near tier draws f = 1 - smoothstep(band) of itself; the far tier (sign -1) draws the
+ *  share that makes 1 - (1 - opacity f)(1 - opacity g) = opacity, so the two together are as opaque as either alone, and nothing where g is 0. */
+function seaFade(mat, sign) { const fade = { uSeaC: { value: new THREE.Vector2() }, uSeaH: { value: NEAR_HALF - SEA_EDGE_IN }, uSeaB: { value: SEA_BLEND }, uSeaS: { value: sign } }; mat.userData.fade = fade;
+    mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, fade);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSeaXZ;").replace("#include <project_vertex>", "#include <project_vertex>\nvSeaXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vSeaXZ; uniform vec2 uSeaC; uniform float uSeaH, uSeaB, uSeaS;")
+            .replace("#include <color_fragment>", "#include <color_fragment>\n{ vec2 q = abs(vSeaXZ - uSeaC); float f = 1.0 - smoothstep(uSeaH - uSeaB, uSeaH, max(q.x, q.y)); float a = uSeaS > 0.0 ? f : (1.0 - (1.0 - opacity) / (1.0 - opacity * f)) / opacity; if (a <= 0.001) discard; diffuseColor.a *= a; }"); };
+    mat.customProgramCacheKey = () => "seaFade"; mat.needsUpdate = true; return fade; }
 /** The sea for a detail: the full one grid, or the light one's two tiers in a group with the same face (mesh, update, heightAt, water, recentre, tris). */
 function makeSea(detail) {
     const D0 = SEA_DETAILS[detail], tris = (m) => m.geometry.index.count / 3;
     if (!D0.near) { const one = createSeaMesh(THREE, seaSurface, { half: 900, n: D0.n, ...SEA_LOOK }); return Object.assign(one, { recentre() { return false; }, tris: () => tris(one), centre: null }); }
     const group = new THREE.Group(), far = createSeaMesh(THREE, seaSurface, { half: 900, n: D0.far, ...SEA_LOOK });
-    Object.assign(far.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.KeepStencilOp }); far.mesh.renderOrder = 3; group.add(far.mesh);
-    let near = null, centre = null, lastT = 0;
+    seaFade(far.material, -1); far.mesh.renderOrder = 3; group.add(far.mesh);
+    let near = null, centre = null, lastT = 0, spec = NEAR_TIERS[NEAR_TIER];
     const self = { mesh: group, far, get near() { return near; }, get centre() { return centre; }, water: null, heightAt: far.heightAt,
         update(t) { lastT = t; far.update(t); near.update(t); return t; }, tris: () => tris(far) + tris(near),
         /** keep the near tier about (x, z): rebuilt only when the NEAR_SNAP square changes. Returns whether it was rebuilt. */
         recentre(x, z) { const c = [Math.round(x / NEAR_SNAP) * NEAR_SNAP, Math.round(z / NEAR_SNAP) * NEAR_SNAP]; if (centre && c[0] === centre[0] && c[1] === centre[1]) return false;
-            if (near) { group.remove(near.mesh); near.dispose(); } near = createSeaMesh(THREE, seaSurface, { half: NEAR_HALF, n: D0.near, cx: c[0], cz: c[1], t: lastT, ...SEA_LOOK });
-            Object.assign(near.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); near.mesh.renderOrder = 2; group.add(near.mesh);
-            centre = c; self.water = near.water; return true; } };
+            if (near) { group.remove(near.mesh); near.dispose(); } near = createSeaMesh(THREE, seaSurface, { half: spec.half, n: spec.n, cx: c[0], cz: c[1], t: lastT, ...SEA_LOOK });
+            seaFade(near.material, 1); near.mesh.renderOrder = 2; group.add(near.mesh);
+            for (const m of [near.material, far.material]) m.userData.fade.uSeaC.value.set(c[0], c[1]);
+            centre = c; self.water = near.water; return true; },
+        /** (2026-12-05) the near tier at another size now (the fine-sea demo): rebuilt about the same centre, both tiers fading at its new edge. Returns the size. */
+        setNear(name) { if (!NEAR_TIERS[name]) return spec.half; spec = NEAR_TIERS[name]; far.material.userData.fade.uSeaH.value = spec.half - SEA_EDGE_IN;
+            const c = centre || [0, 0]; centre = null; self.recentre(c[0], c[1]); near.material.userData.fade.uSeaH.value = spec.half - SEA_EDGE_IN; return spec.half; },
+        get nearHalf() { return spec.half; } };
     self.recentre(0, 0); return self;
 }
 const sea = makeSea(SEA); scene.add(sea.mesh);
@@ -303,7 +328,7 @@ const keys = new Set(), once = new Set();
 // KEYBOARD MENUS (2026-11-30): a focused control keeps its own keys (Space on a button presses it, arrows on a picker move it); a button clicked with the MOUSE gives
 // its focus back, so Space fires again; Escape closes the end screen; the end screen takes the focus when it opens
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button"); if (b && e.detail > 0) b.blur(); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("end").hidden) { $("end").hidden = true; return; } });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("end").hidden && $("scores").hidden && $("settings").hidden && rebinding === null) { $("end").hidden = true; return; } });   // (2026-12-05) a dialog over it is closed first
 // KEY REMAPPING (2026-11-30): the one-player keys can be moved in the settings; a pressed key is turned into the key it stands for as it comes in, so the game (and its
 // recordings) always see the standard keys. A standard key that has been moved away does nothing; any other key (the arrows, the second player's) passes as it is
 const CANON = Object.freeze([["a", "turn left"], ["d", "turn right"], ["w", "shallower (sub)"], ["s", "deeper (sub)"], ["q", "slower"], ["e", "faster"], [" ", "fire / roll a charge"], ["p", "ping"], ["h", "hedgehog salvo (ship)"], ["r", "charges shallower (ship)"], ["f", "charges deeper (ship)"], ["j", "K-gun to port (ship)"], ["k", "K-gun to starboard (ship)"]]);
@@ -395,7 +420,33 @@ function shareFriends() { const url = friendsLink(), say = (t) => { $("friendsMs
     if (url.length > FRIENDS_LINK_MAX) return say("too many races to share as a link -- export a file instead");
     const byHand = () => { window.prompt("copy this link to share your friends list:", url); say("link ready"); };
     try { navigator.clipboard.writeText(url).then(() => say("link copied"), byHand); } catch { byHand(); } }
-/** (2026-12-04) The race a one-friend entry opens: its run against you, with whose it is and what they won by -- the scores' "race again" link. */
+/** (2026-12-05) YOUR TALLY AGAINST THIS FRIEND, on the end screen after a race against their run: won, lost and tied over every race kept against it, and a
+ *  button to your friends list. The name only ever as text. Nothing when the race is not against a named or margin-carrying run (no friend kept). */
+// (only a race that was itself counted: writeFriend's rule)
+/** (2026-12-05) OPEN YOUR FRIENDS LIST: the scores dialog, scrolled to the list, its close button focused (the end screen's button, and its key, L). */
+function openFriends() { const sc = $("scores"); sc.hidden = false; drawScores(); const T = $("friends"); (T || $("scoresClose")).scrollIntoView({ block: "nearest" }); $("scoresClose").focus(); }
+/** (2026-12-05) THE END SCREEN'S KEY TO YOUR FRIENDS: L, only while the end screen is up, you have friends kept, no key is being rebound and no field has the keys. */
+const FRIENDS_KEY = "l";
+/** (2026-12-05) THE KEYS THAT CANNOT BE CHANGED, listed in the settings beside the ones that can: [key as shown, what it does]. */
+const FIXED_KEYS = Object.freeze([["Esc", "closes what is open"], [FRIENDS_KEY.toUpperCase(), "your friends, on the end screen"]]);
+function friendsKeyOn(e) { return e.key.toLowerCase() === FRIENDS_KEY && !e.ctrlKey && !e.metaKey && !e.altKey && !$("end").hidden && rebinding === null && !["SELECT", "INPUT", "TEXTAREA"].includes(e.target.tagName) && readFriends().length > 0; }
+function friendTallyInto(el) { if (!state.racing || !(state.raceBy || state.raceWon !== null)) return null; const f = readFriends().find((x) => x.key === friendKey()); if (!el || !f) return null; const t = f.tally, n = t.won + t.lost + t.tied;
+    const box = document.createElement("div"); box.id = "friendTally"; const line = document.createElement("div");
+    line.textContent = `you against ${f.by || "this run"}${f.mission ? ` in ${f.mission}` : ""}: ${t.won} won, ${t.lost} lost${t.tied ? `, ${t.tied} tied` : ""} (${n} ${n === 1 ? "race" : "races"})`;
+    const b = document.createElement("button"); b.id = "friendsOpen"; b.textContent = "your friends"; b.onclick = openFriends;
+    box.append(line, b); el.append(box); return f; }
+/** (2026-12-05) YOUR FRIENDS IN ORDER OF YOUR RECORD AGAINST THEM: the friends who have beaten you most first (your wins less your losses, lowest first), then the
+ *  more raced, then as kept -- a rematch to hand against whoever you most need one with. A new list; the kept one is not reordered. Pure. */
+/** (2026-12-05) ONLY THOSE WHO BEAT YOU LAST TIME: the friends list filtered to the friends whose latest race against you their run won (kept in this browser). */
+// (2026-12-05) PER MISSION: the list shows one mission's friends or all ("" -- kept as subShip.friendsMission), and the box is kept for each choice on its own
+// ({ "<mission>" or "*" for all: true }, subShip.friendsBeatMe; the earlier "1" read as all missions ticked).
+const friendsBeatMe = { read() { try { const v = localStorage.getItem("subShip.friendsBeatMe"); if (v === "1") return { "*": true }; const o = JSON.parse(v || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch { return {}; } },
+    on(mission = friendsMission.get()) { return this.read()[mission || "*"] === true; },
+    set(mission, on) { const o = this.read(); if (on) o[mission || "*"] = true; else delete o[mission || "*"]; try { localStorage.setItem("subShip.friendsBeatMe", JSON.stringify(o)); } catch { /* not kept */ } } };
+const friendsMission = { get() { try { return localStorage.getItem("subShip.friendsMission") || ""; } catch { return ""; } }, set(m) { try { if (m) localStorage.setItem("subShip.friendsMission", m); else localStorage.removeItem("subShip.friendsMission"); } catch { /* not kept */ } } };
+const beatYouLast = (f) => f.last === "ghost";
+function friendsByRecord(F) { const net = (f) => f.tally.won - f.tally.lost, n = (f) => f.tally.won + f.tally.lost + (f.tally.tied || 0); return F.map((f, i) => [f, i]).sort((a, b) => net(a[0]) - net(b[0]) || n(b[0]) - n(a[0]) || a[1] - b[1]).map((x) => x[0]); }
+/** (2026-12-04) The race a one-friend entry opens: its run against you, with whose it is and what they won by -- the scores' "rematch" link. */
 function friendRaceHash(f) { return `${f.key}${f.by ? `&by=${encodeURIComponent(f.by)}` : ""}${Number.isFinite(f.won) ? `&won=${f.won.toFixed(2)}` : ""}`; }
 function offerFriends() { const one = HASH.has("friend"); if (!(one || HASH.has("friends")) || (HASH.has("r") && !one)) return; let text = null, L = null;
     if (one) { const f = friendOf(HASH.get("friend")); L = f ? [f] : null; text = f ? JSON.stringify({ kind: "subShip.friends", v: 1, friends: L }) : null;
@@ -441,6 +492,8 @@ const sidesOf = (P, sc, ai) => ({ tactics: state.you === "sub" || state.you === 
  *  on the credited numbers, A, and on the default ones, B) -- the hard one, the hedgehog picked by hand, and (in runDuel) the hedgehog screen's corvettes. */
 function helmOf(P, sc) { state.helmNumbers = state.you === "sub" && state.diff === "hard" && sc.helm === "hedgehog" ? { ...HELM.HEDGEHOG_CREDITED, kgun: true } : sc.helm === "hedgehog" ? { kgun: true } : null;
     // your mate's helm (2026-12-04): the faint-hold one if picked, else the one the duel would make itself (the same call, so the same game) -- either way watched
+    // (2026-12-05) as the sub on hard, THE ENEMY MATE watched the same way -- the same helm the duel would make itself, so the same game -- for the end screen's note
+    const he = hardPair() && sc.escorts ? sc.escorts[0] : null; if (he) return { ...(state.helmNumbers ? { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...state.helmNumbers }) } : {}), escortHelm: watchedMate(HELM.makeHelm(he.helm, { base: he.heading, station: he.station, ...(he.opts || {}) }), he.station), enemyMate: true };
     const e = state.escort === "pair" && sc.escorts ? sc.escorts[0] : null, mate = e ? { escortHelm: watchedMate(state.mateHelm === "faint" ? makeReactingMate({ base: e.heading, station: e.station, faint: MATE_FAINT_DB, ...(e.opts || {}) })
         : state.mateHelm === "agree" ? makeReactingMate({ base: e.heading, station: e.station, agree: MATE_AGREE_DEG, ...(e.opts || {}) }) : HELM.makeHelm(e.helm, { base: e.heading, station: e.station, ...(e.opts || {}) }), e.station, MATE_HOLDS[state.mateHelm]) } : {};
     return { ...(state.you === "ship" || state.you === "both" ? { helm: P.ship } : state.helmNumbers ? { helm: HELM.makeHelm("hedgehog", { base: sc.ship.heading, ...state.helmNumbers }) } : {}), ...mate }; }
@@ -452,7 +505,7 @@ function startLive(sc, ai) {
     while (trace.length === 0) d.step();
     // TAKE OVER HERE (2026-12-02): a replay handed to the player at the moment it showed -- the recorded keys play the game up to that tick, then the keyboard has it
     if (takeFrom) { while (d.tick < takeFrom.tick && d.step()); rec.until = rec.look; }   // the first row, so there is a scene to draw
-    live = { d, sc, want, acc: 0, obs: null, ended: false, rec, ghost: null, mate: helms.escortHelm || null };   // mate (2026-12-04): your mate's watched helm, for its map
+    live = { d, sc, want, acc: 0, obs: null, ended: false, rec, ghost: null, mate: helms.enemyMate ? null : helms.escortHelm || null, enemyMate: helms.enemyMate ? helms.escortHelm : null };   // enemyMate (2026-12-05): never live.mate, whose mode the map would show   // mate (2026-12-04): your mate's watched helm, for its map
     // THE GHOST RACE (2026-11-30): a replay link opened with ghost=1 is not played back but RACED -- the same game set up live, the recorded run stepped alongside
     // tick for tick and drawn as a ghost; the end screen sets the two scores side by side
     if (REPLAY && (state.racing || (takeFrom && takeFrom.race))) { const gRec = { look: 0, bits: [], replay: REPLAY, obsLog: null }, gWant = { depth: sc.sub.depth, speed: sc.sub.speed, setDepth: 30, shipSpeed: sc.ship.speed }, gTrace = [], GP = makePlayers(gRec, gWant, () => {});
@@ -464,6 +517,7 @@ function startLive(sc, ai) {
     $("end").hidden = true; $("sonar").hidden = false; $("touch").hidden = !matchMedia("(pointer: coarse)").matches && q.get("touch") !== "1";
     const moved = CANON.some(([c]) => binding[c] !== c) ? " &nbsp;(some keys moved in the settings)" : "";
     state.t = takeFrom ? (d.tick - 1) * D.DT : 0; const took = takeFrom; takeFrom = null; $("keys").hidden = false; $("keys").innerHTML = took ? `<b>you have it</b> from ${((d.tick - 1) * D.DT).toFixed(0)} s${took.race ? ", <b>racing the recorded run</b>" : ""}: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}` : rec.replay ? `a replay: the recorded keys at the controls of the <b>${state.you}</b> <button id="race">race this run</button> <button id="takeOver">take over here</button> <button id="raceFrom">race from here</button>` : state.you === "both" ? `two players: ${KEYS_BOTH}` : `you are the <b>${state.you}</b>: ${state.you === "sub" ? KEYS_SUB : KEYS_SHIP}${moved}${live.ghost ? " &nbsp;<b>racing a ghost</b>" : ""}`;
+    if (hardPair() && !rec.replay) { const el = document.createElement("div"); el.id = "hardMate"; el.textContent = hardMateLine(); $("keys").append(el); }   // (2026-12-05) where the hard mate sails
     if (live.ghost) { $("keys").insertAdjacentHTML("beforeend", `<div id="raceScore" aria-live="off"></div>`); showRaceScore(true); }   // (2026-12-04) the race scored as it goes
     if (live.ghost && state.racing && (state.raceBy || state.raceWon !== null)) { const el = document.createElement("div"); el.id = "raceBy";   // (2026-12-04) whose run, as text
         el.textContent = `racing ${state.raceBy ? `${state.raceBy}'s` : "a shared"} run${state.raceWon !== null ? ` -- ${state.raceBy ? "they" : "it"} won its own race by ${state.raceWon.toFixed(2)}` : ""}`; $("keys").prepend(el); }
@@ -525,7 +579,8 @@ function showEnd(r) {
     $("end").innerHTML = `<h2>${verdict}</h2><div>${(r.ticks * D.DT).toFixed(0)} s &nbsp; score <b id="endScore">${sc.toFixed(2)}</b></div><div>ship ${r.shipHp.toFixed(0)} hp left, sub ${r.subHp.toFixed(0)} hp left</div><div>${r.fired} torpedoes, ${r.dropped} charges, ${r.salvos || 0} hedgehog salvos</div><button id="again">Play again (seed ${state.seed % 8 + 1})</button><div style="margin-top:6px"><button id="practice">Practise against this opponent</button></div>`;
     const m = MISSIONS[state.mission]; let extra = "";
     const killer = sunkBy(r.events || run.events); if (killer) extra += `<div id="sunkBy">the sub was sunk by <b>${killer}</b></div>`;
-    if (live && live.mate && state.you === "ship") extra += `<div id="mateDid">${mateDidText(live.mate.history())}</div>`;   // (2026-12-04) what your mate did
+    if (live && live.enemyMate && state.you === "sub") extra += `<div id="enemyMate">${enemyMateText(live.enemyMate.station(), live.enemyMate.history())}</div><div id="enemyGame"><canvas id="enemyTimeline" width="300" height="14" role="img"></canvas><div class="mateKey" style="font-size:12px">${Object.values(MATE_KINDS).map((k) => `<span style="background:${k.colour}"></span>${k.words}`).join("")}</div><a id="watchEnemy" hidden>watch the enemy mate's game</a></div>`;   // (2026-12-05) and its game as a strip, and its replay   // (2026-12-05) the enemy mate, as the sub on hard
+    if (live && live.mate && state.you === "ship") extra += `<div id="mateDid">${mateDidText(live.mate.history())}</div>`; if (live && live.mate && state.you === "ship" && live.mate.stations) { const w = mateStationText(live.mate.stations(), r.ticks * D.DT); if (w) extra += `<div id="mateStation">${w}</div>`; }   // (2026-12-04) what your mate did
     // (2026-12-04) YOUR MATE'S GAME: the timeline whole, its key, and the replay watched following your mate (the link set once the replay link is made, below)
     if (live && live.mate && state.you === "ship") extra += `<div id="mateGame"><canvas id="mateTimeline" width="300" height="14" role="img"></canvas><div class="mateKey" style="font-size:12px">${Object.values(MATE_KINDS).map((k) => `<span style="background:${k.colour}"></span>${k.words}`).join("")}</div><a id="watchMate" hidden>watch your mate's game</a></div>`;
     if (m.goal) { const done = m.goal(r); $("end").dataset.mission = done ? "done" : "failed"; extra += `<div>mission: <b>${done ? "accomplished" : "failed"}</b> (${m.text})</div>`; } else delete $("end").dataset.mission;
@@ -536,20 +591,25 @@ function showEnd(r) {
     if (state.daily) extra += `<div>today's challenge (${state.daily})${state.escort === "pair" && MISSIONS[state.mission].set && MISSIONS[state.mission].set.escort === "none" ? ", with a mate" : ""}: share your replay to compare scores</div>`;
     let raced = null; if (live && live.ghost) { const gd = live.ghost.d; while (gd.step()); const gs = scoreOf(gd.result(), state.you, state.cls); live.ghost.score = gs; raced = gs; extra += `<div>the ghost${state.racing && state.raceBy ? ` (<span id="ghostName"></span>)` : ""} scored <b>${gs.toFixed(2)}</b>: ${sc > gs + 1e-9 ? "<b>you beat it</b>" : sc < gs - 1e-9 ? "it beat you" : "a tie"}</div><div id="endRace"></div><button id="rematch">Race the ghost again</button>`; }
     $("end").insertAdjacentHTML("beforeend", extra);
+    if ($("enemyTimeline")) { const segs = live.enemyMate.timeline(); drawTimeline($("enemyTimeline"), segs, Math.max(1, r.ticks * D.DT)); $("enemyTimeline").setAttribute("aria-label", timelineWords(segs, "the enemy mate's game")); }   // (2026-12-05)
     if ($("mateTimeline")) { const segs = live.mate.timeline(); drawTimeline($("mateTimeline"), segs, Math.max(1, r.ticks * D.DT)); $("mateTimeline").setAttribute("aria-label", timelineWords(segs)); }
     if ($("ghostName")) $("ghostName").textContent = `${state.raceBy}'s run`;   // (2026-12-04) the sharer's name, as text
     // (2026-12-04) the race's end: the bar as it finished, and the result kept beside this mission's best (the scores list shows the tally)
-    if (raced !== null) { const side = raceBarInto($("endRace"), sc, raced, "at the end", ["you won the race", "the ghost won the race", "a tied race"]); writeRace(side); writeFriend(side, sc, raced); }
+    if (raced !== null) { const side = raceBarInto($("endRace"), sc, raced, "at the end", ["you won the race", "the ghost won the race", "a tied race"]); writeRace(side); writeFriend(side, sc, raced); friendTallyInto($("endRace")); }
+    // (2026-12-05) the end screen's key to your friends, said once a race just flown is kept (so after writeFriend)
+    if (readFriends().length) { const k = document.createElement("div"); k.id = "friendsKey"; k.style.cssText = "font-size:12px;color:var(--dim)"; k.textContent = `press ${FRIENDS_KEY.toUpperCase()} for your friends`; $("end").append(k); }
     showBest();
     if ($("nextStage")) $("nextStage").onclick = () => startCampaign();
     if (live && live.rec && (!live.rec.replay || live.rec.until !== undefined)) { const h = new URLSearchParams({ r: encodeLooks(live.rec.bits), cls: state.cls, helm: state.helm, seed: String(state.seed), sub: state.sub, escort: state.escort, you: state.you, mission: state.mission, diff: state.diff, ...(state.escort === "pair" ? { mate: state.mate, ...(state.mateHelm !== "plain" ? { mateHelm: state.mateHelm } : {}) } : {}), ...(state.daily ? { daily: state.daily } : {}) });
         state.replayUrl = `${location.origin}${location.pathname}#${h}`; $("share").hidden = false;
-        if ($("watchMate")) { $("watchMate").href = `${location.pathname}?watch=1&follow=mate#${h}`; $("watchMate").hidden = false; }   // (2026-12-04) the replay, the camera on your mate
+        if ($("watchMate")) { $("watchMate").href = `${location.pathname}?watch=1&follow=mate#${h}`; $("watchMate").hidden = false; }
+        if ($("watchEnemy")) { $("watchEnemy").href = `${location.pathname}?watch=1&follow=mate#${h}`; $("watchEnemy").hidden = false; }   // (2026-12-05) the hard game's replay, the camera on the enemy mate   // (2026-12-04) the replay, the camera on your mate
         if (newBest) try { localStorage.setItem(bestKey().replace("subShip.best.", "subShip.run."), h.toString()); } catch { /* not kept */ }   // (2026-12-04) the best run, to watch again from the scores
         // (2026-12-04) YOUR BEST RACE WIN: a race won by more than the widest win kept for this mission keeps its run, to watch and to share as a race
         if (raced !== null && sc > raced + 1e-9) { const old = readRaceRun(); if (!old || sc - raced > old.margin + 1e-9) try { localStorage.setItem(bestKey().replace("subShip.best.", "subShip.raceRun."), JSON.stringify({ run: h.toString(), margin: sc - raced, you: sc, ghost: raced })); } catch { /* not kept */ } } }
     $("end").dataset.verdict = won ? "win" : lost ? "lost" : "draw"; $("end").hidden = false; ($("nextStage") || $("again")).focus();
-    if ($("mateGame") && !(run && run.replay)) startMateTour();   // (2026-12-04) the first pair game you finish as the ship: a short tour of your mate's game
+    if ($("mateGame") && !(run && run.replay)) startMateTour();
+    if (!(run && run.replay)) offerSeaMeasure();   // (2026-12-05) after a slow first game on the full sea, offered once (the end screen up first)   // (2026-12-04) the first pair game you finish as the ship: a short tour of your mate's game
     $("again").onclick = () => { state.seed = state.seed % 8 + 1; $("seed").value = String(state.seed); runDuel(); };
     // (2026-12-04) REMATCH THE GHOST: the same race again -- from the start, or from the moment it was taken over
     if ($("rematch")) $("rematch").onclick = () => { if (raceFromT === null) runDuel(); else takeOverAt(raceFromT, true); };
@@ -653,7 +713,7 @@ function drawScores() {
     const el = $("scores"); if (el.hidden) return; const L = bestList(), k = campaignStage();
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Your best scores</h2><div>campaign: stage ${k + 1} of ${CAMPAIGN.length} (${MISSIONS[CAMPAIGN[k]].label})</div>
         ${L.length ? `<table><tr><th>as</th><th>difficulty</th><th>best</th><th>how</th><th>mate</th></tr>${L.map((x, i) => `${i === 0 || L[i - 1].mission !== x.mission ? `<tr class="group"><th colspan="5" style="text-align:left;padding-top:8px">${x.mission}</th></tr>` : ""}<tr><td>${x.you}</td><td>${x.diff}</td><td>${x.score.toFixed(2)}</td><td>${x.how}${x.run ? ` <a class="run" href="${location.pathname}?watch=1#${x.run}">watch</a> <button class="share" data-run="${x.run}">share</button> <button class="share race" data-run="${x.run}">share as a race</button>` : ""}${x.race ? `<div class="races" style="font-size:12px;color:var(--dim)">${x.race}</div>` : ""}${x.raceRun ? `<div class="raceWin" style="font-size:12px"><a class="raceRun" href="${location.pathname}?watch=1#${x.raceRun.run}">your best race win</a> (by ${x.raceRun.margin.toFixed(2)}) <button class="share race" data-run="${x.raceRun.run}" data-margin="${x.raceRun.margin.toFixed(2)}">share your best race</button></div>` : ""}</td><td>${x.mate || ""}</td></tr>`).join("")}</table>` : "<div>no scores yet: play a mission</div>"}
-        ${(() => { const F = readFriends(); return F.length ? `<h3 style="margin:10px 0 4px;font-size:15px">Races against friends</h3><table id="friends"><tr><th>whose run</th><th>mission</th><th>you</th><th></th></tr>${F.map((f) => `<tr><td>${f.by ? esc(f.by) : "a shared run"}${Number.isFinite(f.won) ? ` <span style="color:var(--dim)">(won by ${f.won.toFixed(2)})</span>` : ""}</td><td>${esc(f.mission)}</td><td>${f.tally.won} won, ${f.tally.lost} lost${f.tally.tied ? `, ${f.tally.tied} tied` : ""}</td><td><a class="raceAgain" href="${location.pathname}?race=1#${esc(f.key)}${f.by ? `&amp;by=${encodeURIComponent(f.by)}` : ""}${Number.isFinite(f.won) ? `&amp;won=${f.won.toFixed(2)}` : ""}">race again</a> <button class="friendShare" data-key="${esc(f.key)}">share this race</button></td></tr>`).join("")}</table>` : ""; })()}
+        ${(() => { const all = friendsByRecord(readFriends()), missions = [...new Set(all.map((f) => f.mission))], mi = missions.includes(friendsMission.get()) ? friendsMission.get() : "", inMission = mi ? all.filter((f) => f.mission === mi) : all, beatOn = friendsBeatMe.on(mi), F = beatOn ? inMission.filter(beatYouLast) : inMission; return all.length ? `<h3 style="margin:10px 0 4px;font-size:15px">Races against friends</h3><div id="friendsOrder" style="font-size:12px;color:var(--dim)">the friends who have beaten you most first</div>${all.some((f) => Number.isFinite(f.won)) ? `<div id="friendsWonBy" style="font-size:12px;color:var(--dim)">won by: the points their run won its own race by, when they shared it</div>` : ""}<label>mission <select id="friendsMission"><option value="">all missions</option>${missions.map((m) => `<option value="${esc(m)}" ${m === mi ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label> <label><input type="checkbox" id="friendsBeatMe" ${beatOn ? "checked" : ""}> only those who beat you last time</label>${F.length ? "" : `<div id="friendsNone">none of your friends beat you last time${mi ? ` in ${esc(mi)}` : ""}</div>`}<table id="friends"><tr><th>whose run${mi ? "" : " and mission"}</th><th>you</th><th></th></tr>${F.map((f) => `<tr><td>${f.by ? esc(f.by) : "a shared run"}${Number.isFinite(f.won) ? ` <span style="color:var(--dim)">(won by ${f.won.toFixed(2)})</span>` : ""}${mi ? "" : `<span class="friendMission" style="color:var(--dim)"> · ${esc(f.mission)}</span>`}</td><td>${f.tally.won} won, ${f.tally.lost} lost${f.tally.tied ? `, ${f.tally.tied} tied` : ""}</td><td><a class="raceAgain" href="${location.pathname}?race=1#${esc(f.key)}${f.by ? `&amp;by=${encodeURIComponent(f.by)}` : ""}${Number.isFinite(f.won) ? `&amp;won=${f.won.toFixed(2)}` : ""}" aria-label="rematch ${f.by ? esc(f.by) : "a shared run"}">rematch</a> <button class="friendShare" data-key="${esc(f.key)}">share this race</button></td></tr>`).join("")}</table>` : ""; })()}
         <div id="friendsIO" style="margin-top:6px"><button id="friendsExport" ${readFriends().length ? "" : "disabled"}>Export friends</button> <button id="friendsLink" ${readFriends().length ? "" : "disabled"}>Share friends as a link</button> <button id="friendsImport">Import friends</button><input type="file" id="friendsFile" accept=".json,application/json" hidden> <span id="friendsMsg" role="status"></span></div>
         <div style="font-size:12px;opacity:.8">kept in this browser only (export your friends to take them to another)</div><button id="scoresClose">close</button>`;
     el.dataset.rows = String(L.length);
@@ -661,7 +721,9 @@ function drawScores() {
     $("friendsExport").onclick = exportFriends; $("friendsLink").onclick = shareFriends; $("friendsImport").onclick = () => $("friendsFile").click();
     $("friendsFile").onchange = async (e) => { const file = e.target.files[0]; if (!file) return; const n = file.size > 200000 ? -1 : importFriends(await file.text()); drawScores(); $("friendsMsg").textContent = n < 0 ? "that is not a friends list" : n === 0 ? "nothing new" : `${n} ${n === 1 ? "friend" : "friends"} imported`; $("friendsImport").focus(); };
     for (const b of el.querySelectorAll("button.share")) b.onclick = () => shareRun(b);
-    for (const b of el.querySelectorAll("button.friendShare")) b.onclick = () => shareFriend(b);   // (2026-12-04) one friend's latest race, as a short link
+    for (const b of el.querySelectorAll("button.friendShare")) b.onclick = () => shareFriend(b);
+    if ($("friendsBeatMe")) $("friendsBeatMe").onchange = (e) => { friendsBeatMe.set($("friendsMission").value, e.target.checked); drawScores(); $("friendsBeatMe").focus(); };
+    if ($("friendsMission")) $("friendsMission").onchange = (e) => { friendsMission.set(e.target.value); drawScores(); $("friendsMission").focus(); };   // (2026-12-05) one mission's friends, its own box   // (2026-12-04) one friend's latest race, as a short link
 
 }
 function showBest() { const b = readBest(); $("best").textContent = state.you === "watch" ? "" : b === null ? "no best yet" : `best ${b.toFixed(2)}`; }
@@ -688,7 +750,7 @@ function watchedMate(helm, station, holdText = "holding on a faint contact") {
         // the first look's mode counts from the game's start (0), not from the look (a few ticks in)
         const first = lastT === null; if (first) { lastT = 0; prevMode = mode; } hist[kindOf(prevMode)] += obs.t - lastT; if (!segs.length || segs.at(-1).kind !== kindOf(mode)) segs.push({ from: first ? 0 : obs.t, kind: kindOf(mode) }); if (mode !== prevMode || first) { if (mode === "hunting") hist.hunts++; else if (mode.startsWith("holding")) hist.holds++; }
         lastT = obs.t; prevMode = mode; held = h; return o; };
-    decide.mode = () => mode; decide.station = now; decide.history = () => ({ ...hist }); decide.chase = () => chase; decide.stationAt = (t) => { let lo = 0, hi = stations.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (stations[k][0] <= t) { b = stations[k][1]; lo = k + 1; } else hi = k - 1; } return b || from; }; decide.chaseAt = (t) => { let lo = 0, hi = chases.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (chases[k][0] <= t) { b = chases[k][1]; lo = k + 1; } else hi = k - 1; } return b === null ? null : { bearing: b }; }; decide.timeline = () => segs.map((g, i) => ({ from: g.from, to: i + 1 < segs.length ? segs[i + 1].from : lastT, kind: g.kind })); decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
+    decide.mode = () => mode; decide.station = now; decide.stations = () => stations.map(([t, st]) => [t, [st[0], st[1]]]); decide.history = () => ({ ...hist }); decide.chase = () => chase; decide.stationAt = (t) => { let lo = 0, hi = stations.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (stations[k][0] <= t) { b = stations[k][1]; lo = k + 1; } else hi = k - 1; } return b || from; }; decide.chaseAt = (t) => { let lo = 0, hi = chases.length - 1, b = null; while (lo <= hi) { const k = (lo + hi) >> 1; if (chases[k][0] <= t) { b = chases[k][1]; lo = k + 1; } else hi = k - 1; } return b === null ? null : { bearing: b }; }; decide.timeline = () => segs.map((g, i) => ({ from: g.from, to: i + 1 < segs.length ? segs[i + 1].from : lastT, kind: g.kind })); decide.heldLooks = helm.heldLooks; decide.reactedAt = helm.reactedAt; decide.params = helm.params;
     return decide;
 }
 const MATE_MAP_RANGE = 800, CHASE_LINE = 300;
@@ -699,9 +761,18 @@ function drawTimeline(cv, segs, total) { const g = cv.getContext("2d"), W = cv.w
     for (const sg of segs) { const x0 = W * sg.from / total, x1 = W * Math.min(total, sg.to) / total; g.fillStyle = MATE_KINDS[sg.kind].colour; g.fillRect(x0, 0, Math.max(1, x1 - x0), H); }
     cv.dataset.segs = String(segs.length); }
 /** The timeline in words, for a screen reader: the first eight stretches, then how many more. Pure. */
-function timelineWords(segs) { const one = (sg) => `${MATE_KINDS[sg.kind].words} ${Math.round(sg.from)} to ${Math.round(sg.to)} s`;
-    return `your mate's game: ${segs.slice(0, 8).map(one).join(", ")}${segs.length > 8 ? `, and ${segs.length - 8} more changes` : ""}`; }
+function timelineWords(segs, whose = "your mate's game") { const one = (sg) => `${MATE_KINDS[sg.kind].words} ${Math.round(sg.from)} to ${Math.round(sg.to)} s`;
+    return `${whose}: ${segs.slice(0, 8).map(one).join(", ")}${segs.length > 8 ? `, and ${segs.length - 8} more changes` : ""}`; }
+/** (2026-12-05) A station in words: "250 m ahead and 250 m off", "abeam, 300 m off", "250 m astern and 250 m off". Pure. */
+function stationWords(st) { const [a, b] = st, off = `${Math.round(Math.abs(b))} m off`; return a === 0 ? `abeam, ${off}` : `${Math.round(Math.abs(a))} m ${a > 0 ? "ahead" : "astern"} and ${off}`; }
+/** (2026-12-05) WHERE YOUR MATE KEPT STATION, on the end screen: the station it kept, or each one in turn with how long, to `end` s. Pure. */
+function mateStationText(stations, end) { if (!stations || !stations.length) return null; if (stations.length === 1) return `your mate kept station ${stationWords(stations[0][1])}`;
+    const parts = stations.map(([t, st], i) => `${stationWords(st)} for ${Math.round(Math.max(0, (i + 1 < stations.length ? stations[i + 1][0] : end) - t))} s`);
+    return `your mate kept station ${parts.slice(0, -1).join(", ")}, then ${parts.at(-1)}`; }
 /** (2026-12-04) What your mate did, in words: the seconds it kept station and hunted, and how often it held on a faint contact (and for how long). Pure. */
+/** (2026-12-05) WHERE THE ENEMY MATE KEPT STATION, on the end screen as the sub on hard: its station, and how long it kept it and hunted you. Pure. */
+function enemyMateText(st, h) { const s = (x) => `${Math.round(x)} s`, times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+    return `the enemy mate kept station ${stationWords(st)}: on station ${s(h.station)}, hunting you ${s(h.hunting)}${h.hunts ? ` (${times(h.hunts)})` : ""}`; }
 function mateDidText(h) { const s = (x) => `${Math.round(x)} s`, times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
     return `your mate kept station ${s(h.station)}, hunted ${s(h.hunting)}${h.hunts ? ` (${times(h.hunts)})` : ""}${h.holds ? `, ${h.holdWhat || "held on a faint contact"} ${times(h.holds)} (${s(h.holding)})` : ""}`; }
 // (2026-12-04) A SHORT TOUR OF YOUR MATE'S GAME, the first time you finish a pair game as the ship: the strip under its map, the timeline on the end screen, and the
@@ -721,8 +792,9 @@ function endMateTour() { for (const el of document.querySelectorAll(".tourOn")) 
 function drawMateMap() {
     // (2026-12-04) in a REPLAY too (watch your mate's game): the game is flown whole before it is shown, so the mate is drawn where it was at the replay's time,
     // what it was doing read from its timeline then, the strip filled to then, the chase line from what it heard then (chaseAt), and its station ring where it was then (stationAt)
-    const m = live && live.mate, replay = !!(run && run.replay && m), row = run && (run.live ? run.trace.at(-1) : replay ? run.trace[rowAt(state.t).i] : null), box = $("mateBox");
-    box.hidden = !(m && state.you === "ship" && row && row.ships); if (box.hidden) return;
+    // (2026-12-05) and in a hard game's REPLAY, the ENEMY mate (never while the game is played: then what it does is not yours to see) -- the map on its lead ship
+    const enemy = !!(live && !live.mate && live.enemyMate && run && run.replay), m = live && (live.mate || (enemy ? live.enemyMate : null)), replay = !!(run && run.replay && m), row = run && (run.live ? run.trace.at(-1) : replay ? run.trace[rowAt(state.t).i] : null), box = $("mateBox");
+    box.hidden = !(m && (state.you === "ship" || enemy) && row && row.ships); if (box.hidden) return;
     const cv = $("mateMap"), g = cv.getContext("2d"), W = cv.width, R = W / 2 - 8, you = row.ship, mate = row.ships[1]; g.clearRect(0, 0, W, W);
     const at = (x, y) => { const dx = x - you.x, dy = y - you.y, d = Math.min(MATE_MAP_RANGE, Math.hypot(dx, dy)), rel = Math.atan2(-dy, dx) - you.heading; return [W / 2 + Math.sin(rel) * R * d / MATE_MAP_RANGE, W / 2 - Math.cos(rel) * R * d / MATE_MAP_RANGE]; };
     g.fillStyle = "#7fe3a3"; g.beginPath(); g.moveTo(W / 2, W / 2 - 6); g.lineTo(W / 2 - 4, W / 2 + 5); g.lineTo(W / 2 + 4, W / 2 + 5); g.fill();   // you, bow up
@@ -732,7 +804,7 @@ function drawMateMap() {
     // (2026-12-04) what it chases: a faint line from your mate along the bearing of the boat it heard and hunts (CHASE_LINE m long), so you see why it left its station
     const ch = !mate.alive ? null : replay ? m.chaseAt(state.t) : m.chase(); if (ch) { const ep = at(mate.x + Math.cos(ch.bearing) * CHASE_LINE, mate.y - Math.sin(ch.bearing) * CHASE_LINE); g.strokeStyle = "rgba(255,214,102,.7)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(mp[0], mp[1]); g.lineTo(ep[0], ep[1]); g.stroke(); cv.dataset.chase = `${ep[0].toFixed(2)},${ep[1].toFixed(2)}`; } else delete cv.dataset.chase;
     const then = replay ? m.timeline().filter((sg) => sg.from <= state.t).at(-1) : null, modeThen = then ? (then.kind === "station" ? "keeping station" : then.kind === "hunting" ? "hunting" : MATE_HOLDS[state.mateHelm] || "holding") : "keeping station";
-    const text = mate.alive ? `mate: ${replay ? modeThen : m.mode()}` : "mate: sunk"; if ($("mateMode").textContent !== text) $("mateMode").textContent = text;
+    const who = enemy ? "enemy mate" : "mate", text = mate.alive ? `${who}: ${replay ? modeThen : m.mode()}` : `${who}: sunk`; if ($("mateMode").textContent !== text) $("mateMode").textContent = text;
     drawTimeline($("mateStrip"), replay ? m.timeline().filter((sg) => sg.from <= state.t).map((sg) => ({ ...sg, to: Math.min(sg.to, state.t) })) : m.timeline(), D.SECONDS);   // (2026-12-04) its game so far
     cv.dataset.mate = `${mp[0].toFixed(2)},${mp[1].toFixed(2)}`; cv.dataset.station = `${sp[0].toFixed(2)},${sp[1].toFixed(2)}`;
 }
@@ -789,13 +861,27 @@ function showNews() { let seen = ""; try { seen = localStorage.getItem("subShip.
  *  K-gun 250 m astern and abeam -- where no escort is named. */
 // (2026-12-03) THE HARD MATE SAILS AHEAD: tools/ship/takeSubShipMateStation.mjs credited abeam AND ahead over astern; ahead led by more (+0.138 against +0.131)
 const HARD_MATE_STATION = "ahead";
+// (2026-12-05) AND CLOSER IN: tools/ship/takeSubShipMateClose.mjs credited 150 m off over 250 m off, 250 m ahead still (+0.058, z 2.61; no sub at -2 or less); 150 m
+// and 350 m ahead (takeSubShipMateNear.mjs, takeSubShipMateFar.mjs) had both done worse than 250 m. The hard ship's mate keeps station HARD_MATE_AT.
+// (2026-12-05) AND, AT 150 M OFF, NEARER AHEAD: tools/ship/takeSubShipMateShort.mjs credited 200 m ahead over 250 m (+0.052, z 2.31; no sub at -2 or less);
+// tools/ship/takeSubShipMateCloser.mjs, flown alongside, did not credit 100 m off over 150 m (z 1.59). Each was flown at 150 m off and 250 m ahead respectively;
+// 200 m ahead with 100 m off together was not flown.
+// (2026-12-05) AND A LITTLE CLOSER IN: at 200 m ahead, tools/ship/takeSubShipMateTight.mjs led at 100 m off (z 2.59) but the trained sub vetoed it (-2.59);
+// tools/ship/takeSubShipMateMid.mjs then credited 125 m off over 150 m (+0.042, z 2.15; the trained sub -0.28). tools/ship/takeSubShipMateShorter.mjs did not
+// credit 150 m ahead (z -0.50).
+const HARD_MATE_AT = Object.freeze([200, 125]);
+/** (2026-12-05) THE HARD MATE'S STATION, SAID AT THE START: where the hard ship's mate keeps station now, and when a registered study last moved it (the newest
+ *  "the hedgehog ship's mate now keeps station" line in brain/subShipChanges.json). Pure on HARD_MATE_AT and CHANGES. */
+function hardMateLine() { const last = CHANGES.filter((c) => /the hedgehog ship's mate now keeps station/.test(c.text)).at(-1);
+    return `the hard ship's mate keeps station ${HARD_MATE_AT[0]} m ahead and ${HARD_MATE_AT[1]} m off${last ? ` (moved ${last.date} by a registered study)` : ""}`; }
 const hardPair = () => state.you === "sub" && state.diff === "hard" && state.helm === "hedgehog" && state.escort === "none";
 // the replay handed to the player at time t (s): the same game, live, the recorded keys up to t (2026-12-02)
 let takeFrom = null;
 let raceFromT = null;   // (2026-12-04) where the last race was taken over from (null: a race from the start), for the rematch
 function takeOverAt(t, race = false) { if (!REPLAY || state.you === "both") return; raceFromT = race ? t : null; takeFrom = { bits: REPLAY, tick: Math.max(1, Math.round(t / D.DT)), race }; state.replaying = false; state.playing = false; $("play").textContent = "Play"; runDuel(); }   // race (2026-12-04): the recorded run goes on as a ghost
 function runDuel() {
-    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: MATE_STATIONS[state.escort === "pair" ? state.mate : HARD_MATE_STATION], opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
+    gameFrames.length = 0;   // (2026-12-05) this game's frame times, for the sea offer
+    const sc = D.scenario(state.seed, { cls: state.cls, helm: state.helm, ...(state.escort === "screen" || state.escort === "screen-hh" ? { escorts: D.ESCORT_SCREEN.map((st) => ({ cls: "corvette", helm: state.escort === "screen-hh" ? "hedgehog" : "hunter", station: st, ...(state.escort === "screen-hh" ? { opts: { kgun: true } } : {}) })) } : state.escort === "pair" || hardPair() ? { escorts: [{ cls: "corvette", helm: "hedgehog", station: state.escort === "pair" ? MATE_STATIONS[state.mate] : HARD_MATE_AT, opts: { kgun: true } }] } : state.escort !== "none" ? { escort: { cls: state.escort, helm: "hunter" } } : {}) }), trace = [];
     const ai = () => (state.sub === "trained" ? makeCo3Sub() : state.sub === "hider" ? makeHider() : state.sub === "attacker" ? makeSub(ATTACKER.theta) : state.sub === "hh-raider" ? makeSub(HH_SUB.theta) : state.sub === "screen-raider" ? makeScreenRaider() : state.sub === "wary" ? makeWary(TA.makeTactician()) : state.sub === "raider" ? makeRaider() : state.sub === "knuckle" ? withChargeEvasion(TA.makeTactician()) : TA.makeTactician());
     if (shipMesh) scene.remove(shipMesh); for (const m of escortMeshes) scene.remove(m); escortMeshes = []; escortMesh = null;
     shipMesh = models.shipForClass(state.cls); scene.add(shipMesh);
@@ -923,36 +1009,62 @@ const ghostPath = { on: true, trailS: 20 }; { let kept = null, len = null; try {
 { let kept = null; try { kept = localStorage.getItem("subShip.calm"); } catch { /* none */ } calm.on = kept === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : kept === "1"; }
 const keyName = (k) => (k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k);
 /** Measure the frame time for SEA_MEASURE_S s, keep it, and say what it means for the sea. Resolves to { ms, sea }. */
-async function measureFrameRate() { const b = $("seaMeasure"), say = (t) => { if ($("seaMsg")) $("seaMsg").textContent = t; }; if (b) b.disabled = true; say("measuring...");
-    const f0 = handle.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, SEA_MEASURE_S * 1000)); const ms = (performance.now() - t0) / Math.max(1, handle.frames - f0), m = { ms: Math.round(ms * 10) / 10, sea: SEA, when: Date.now() };
-    try { localStorage.setItem(SEA_MEASURE_KEY, JSON.stringify(m)); } catch { /* not kept */ } if (b) b.disabled = false;
+// (2026-12-05) THE SEA OFFER: the frame times of the game being played (a frame's real time, while it plays), and once -- after a game on the full sea whose
+// median frame was slower than SEA_BUDGET_MS, with no measurement kept -- the end screen offers to measure; slow, a button takes the light sea from the next open.
+const gameFrames = [], SEA_OFFER_KEY = "subShip.seaOffer", GAME_FRAMES_MAX = 1200;
+const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+function offerSeaMeasure() { const med = median(gameFrames); if (SEA !== "full" || gameFrames.length < 30 || !(med > SEA_BUDGET_MS) || !$("end") || $("end").hidden) return false;
+    try { if (localStorage.getItem(SEA_OFFER_KEY) || readSeaMeasure()) return false; localStorage.setItem(SEA_OFFER_KEY, "1"); } catch { return false; }
+    const box = document.createElement("div"); box.id = "seaOffer"; box.innerHTML = `<div id="seaOfferText"></div><button id="seaOfferGo">Measure and decide</button> <button id="seaOfferNo">No thanks</button>`; $("end").append(box);
+    $("seaOfferText").textContent = `This game ran at about ${Math.round(1000 / med)} frames a second. A lighter sea may run smoother.`;
+    $("seaOfferNo").onclick = () => box.remove();
+    $("seaOfferGo").onclick = async () => { $("seaOfferGo").disabled = true; const m = await measureFrameRate((t) => { $("seaOfferText").textContent = t; });
+        if (m.ms > SEA_BUDGET_MS) { $("seaOfferGo").remove(); $("seaOfferNo").textContent = "keep the full sea"; const use = document.createElement("button"); use.id = "seaOfferLight"; use.textContent = "Use the light sea";
+            use.onclick = () => { try { localStorage.setItem("subShip.sea", "light"); } catch { /* not kept */ } $("seaOfferText").textContent = "the light sea from the next time the page opens"; use.remove(); $("seaOfferNo").textContent = "close"; }; $("seaOfferNo").before(use, " "); }
+        else { $("seaOfferGo").remove(); $("seaOfferNo").textContent = "close"; } };
+    return true; }
+/** (2026-12-05) THE KEPT MEASUREMENT, said in the settings: how fast, on which sea (and, on the light sea, which fine sea), and how long ago; or that there is none. Pure but for the clock. */
+function seaKeptText(m, now = Date.now()) { if (!m) return "not measured yet: auto goes by what the computer says it is"; const d = Math.max(0, now - (m.when || now)), ago = d < 60000 ? "just now" : d < 3600000 ? `${Math.round(d / 60000)} min ago` : d < 86400000 ? `${Math.round(d / 3600000)} h ago` : `${Math.round(d / 86400000)} ${Math.round(d / 86400000) === 1 ? "day" : "days"} ago`;
+    return `last measured ${ago}: ${Math.round(m.ms)} ms a frame (${Math.round(1000 / m.ms)} a second) on the ${m.sea} sea${m.sea === "light" ? (m.near === NEAR_TIERS.grown.half ? ", the wider fine sea" : ", the usual fine sea") : ""}`; }
+/** (2026-12-05) THE FINE SEA, SHOWN BOTH WAYS: "show the two fine seas" (the settings, on the light sea) switches the fine sea between its usual
+ *  size and the wider one, `steps` times, `ms` apart, saying which is showing, and ends on the one in use. Resolves to the sizes shown, in order. */
+async function seaDemo(steps = 4, ms = 2500, say = (t) => { if ($("seaMsg")) $("seaMsg").textContent = t; }) { if (SEA !== "light" || !sea.setNear) return [];
+    const other = NEAR_TIER === "grown" ? "base" : "grown", word = (n) => n === "grown" ? `the wider fine sea (${NEAR_TIERS.grown.half} m)` : `the usual fine sea (${NEAR_TIERS.base.half} m)`, shown = [];
+    for (let i = 0; i < steps; i++) { const n = i % 2 === 0 ? other : NEAR_TIER; shown.push(sea.setNear(n)); say(`showing ${word(n)}`); await new Promise((r) => setTimeout(r, ms)); }
+    sea.setNear(NEAR_TIER); say(`back to ${word(NEAR_TIER)}, the one in use`); return shown; }
+async function measureFrameRate(sayTo = null) { const b = $("seaMeasure"), say = sayTo || ((t) => { if ($("seaMsg")) $("seaMsg").textContent = t; }); if (b) b.disabled = true; say("measuring...");
+    const f0 = handle.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, SEA_MEASURE_S * 1000)); const ms = (performance.now() - t0) / Math.max(1, handle.frames - f0), m = { ms: Math.round(ms * 10) / 10, sea: SEA, when: Date.now(), ...(SEA === "light" ? { near: NEAR_HALF } : {}) };
+    try { localStorage.setItem(SEA_MEASURE_KEY, JSON.stringify(m)); } catch { /* not kept */ } if (b) { b.disabled = false; b.textContent = "measure again"; } if ($("seaKept")) $("seaKept").textContent = seaKeptText(m);
     const head = `${Math.round(ms)} ms a frame (${(1000 / ms).toFixed(0)} a second)`, slow = ms > SEA_BUDGET_MS;
-    say(SEA === "light" ? `${head} on the light sea` : !slow ? `${head}: the full sea runs well here` : seaPref === "auto" ? `${head}: slow for the full sea -- the light sea from the next time the page opens` : `${head}: slow for the full sea -- choose light for a smoother game`);
+    const tier = SEA === "light" ? nearTierOf(SEA, m) : null; say(SEA === "light" ? `${head} on the light sea${tier === NEAR_TIER ? "" : tier === "grown" ? " -- room to spare: a wider fine sea from the next time the page opens" : " -- the fine sea back to its usual size from the next time the page opens"}` : !slow ? `${head}: the full sea runs well here` : seaPref === "auto" ? `${head}: slow for the full sea -- the light sea from the next time the page opens` : `${head}: slow for the full sea -- choose light for a smoother game`);
     return m; }
 function drawSettings() {
     const el = $("settings"); if (el.hidden) return;
     el.innerHTML = `<h2 style="margin:0 0 8px;font-size:17px">Settings</h2><div style="display:flex;flex-wrap:wrap;gap:4px 14px"><label><input type="checkbox" id="calmBox" ${calm.on ? "checked" : ""}> reduced motion</label>
         <label><input type="checkbox" id="ghostPathBox" ${ghostPath.on ? "checked" : ""}> the ghost's path (sonar and trail)</label>
         <label>trail <select id="trailLen">${GHOST_TRAILS.map((v) => `<option value="${v}" ${v === ghostPath.trailS ? "selected" : ""}>${v} s</option>`).join("")}</select></label>
-        <label>sea <select id="seaPref">${SEA_PREFS.map((v) => `<option value="${v}" ${v === seaPref ? "selected" : ""}>${v === "auto" ? `auto (${seaDetailOf("auto", GL_NAME || glRendererName(), readSeaMeasure())} here)` : v === "full" ? "full detail" : "light (for slow computers)"}</option>`).join("")}</select></label> <button id="seaMeasure">measure my frame rate</button> <span id="seaMsg" role="status"></span></div>
+        <label>sea <select id="seaPref">${SEA_PREFS.map((v) => `<option value="${v}" ${v === seaPref ? "selected" : ""}>${v === "auto" ? `auto (${seaDetailOf("auto", GL_NAME || glRendererName(), readSeaMeasure())} here)` : v === "full" ? "full detail" : "light (for slow computers)"}</option>`).join("")}</select></label> <button id="seaMeasure">${readSeaMeasure() ? "measure again" : "measure my frame rate"}</button> <span id="seaMsg" role="status"></span></div><div id="seaKept" style="font-size:12px;color:var(--dim)"></div>${SEA === "light" ? `<div><button id="seaDemo">show the two fine seas</button></div>` : ""}
         <div><label>your name, on races you share <input id="nameBox" maxlength="${NAME_MAX}" autocomplete="nickname"></label></div>
         <table>${CANON.map(([c, what]) => `<tr><td>${what}</td><td><kbd>${rebinding === c ? "press a key" : keyName(binding[c])}</kbd></td><td><button data-rebind="${c === " " ? "space" : c}">change</button></td></tr>`).join("")}</table>
-        <button id="keysReset">standard keys</button> <button id="settingsClose">close</button>`;
+        <button id="keysReset">standard keys</button> <button id="settingsClose">close</button> <span id="fixedKeys" style="font-size:12px;color:var(--dim)">always: ${FIXED_KEYS.map(([k, what]) => `<span class="fixedKey"><kbd>${k}</kbd> ${what}</span>`).join(" · ")}</span>`;   // (2026-12-05) the keys that stay the same, on the buttons' line: a 600 px screen still shows the whole panel
     $("nameBox").value = readName(); $("nameBox").onchange = (e) => { const v = cleanName(e.target.value); e.target.value = v; try { if (v) localStorage.setItem("subShip.name", v); else localStorage.removeItem("subShip.name"); } catch { /* not kept */ } };   // (2026-12-04)
     $("trailLen").onchange = (e) => { const v = Number(e.target.value); if (GHOST_TRAILS.includes(v)) { ghostPath.trailS = v; try { localStorage.setItem("subShip.ghostTrailS", String(v)); } catch { /* not kept */ } } };
     $("ghostPathBox").onchange = (e) => { ghostPath.on = e.target.checked; try { localStorage.setItem("subShip.ghostPath", ghostPath.on ? "1" : "0"); } catch { /* not kept */ } };
     // (2026-12-04) the sea's detail: kept, and taken when the page next opens (the antialiasing is fixed when the renderer is made)
     $("seaPref").onchange = (e) => { const v = e.target.value; if (!SEA_PREFS.includes(v)) return; try { localStorage.setItem("subShip.sea", v); } catch { /* not kept */ } const next = seaDetailOf(v, GL_NAME || glRendererName(), readSeaMeasure()); $("seaMsg").textContent = next === SEA ? "" : `the ${next} sea from the next time the page opens`; };
-    $("seaMeasure").onclick = () => measureFrameRate();
+    // (2026-12-05) the two fine seas shown one then the other, from the settings at any time on the light sea (it was offered once, after the first measurement)
+    if ($("seaDemo")) $("seaDemo").onclick = async () => { const d = $("seaDemo"); d.disabled = true; await seaDemo(); if ($("seaDemo")) { $("seaDemo").disabled = false; $("seaDemo").focus(); } };
+    $("seaMeasure").onclick = () => measureFrameRate(); $("seaKept").textContent = seaKeptText(readSeaMeasure());
     $("calmBox").onchange = (e) => { calm.on = e.target.checked; try { localStorage.setItem("subShip.calm", calm.on ? "1" : "0"); } catch { /* not kept */ } };
     for (const b of el.querySelectorAll("[data-rebind]")) b.onclick = () => { rebinding = b.dataset.rebind === "space" ? " " : b.dataset.rebind; drawSettings(); };
     $("keysReset").onclick = () => { for (const [c] of CANON) binding[c] = c; saveBindings(); drawSettings(); };
     $("settingsClose").onclick = () => { el.hidden = true; $("settingsBtn").focus(); };
 }
 $("settingsBtn").addEventListener("click", () => { const el = $("settings"); el.hidden = !el.hidden; drawSettings(); if (!el.hidden) $("calmBox").focus(); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape" && rebinding === null && !$("settings").hidden) { $("settings").hidden = true; } });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && rebinding === null && !$("settings").hidden) { $("settings").hidden = true; if (!$("end").hidden) ($("friendsOpen") || $("again")).focus(); } });   // (2026-12-05) back on the end screen, where you were
 $("scoresBtn").addEventListener("click", () => { const el = $("scores"); el.hidden = !el.hidden; drawScores(); if (!el.hidden) $("scoresClose").focus(); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("scores").hidden) { $("scores").hidden = true; } });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("scores").hidden) { $("scores").hidden = true; if (!$("end").hidden) ($("friendsOpen") || $("again")).focus(); } });   // (2026-12-05) back on the end screen, where you were
+window.addEventListener("keydown", (e) => { if ($("scores").hidden && friendsKeyOn(e)) { e.preventDefault(); openFriends(); } });   // (2026-12-05) L on the end screen: your friends
 $("captionsBtn").addEventListener("click", () => { captions.on = !captions.on; $("captionsBtn").textContent = captions.on ? "captions on" : "captions off"; $("captionsBtn").setAttribute("aria-pressed", String(captions.on)); if (!captions.on) $("captions").hidden = true; });
 $("share").addEventListener("click", async () => { try { await navigator.clipboard.writeText(state.replayUrl); $("share").textContent = "link copied"; } catch { prompt("the replay's link", state.replayUrl); } });
 $("mute").addEventListener("click", () => { sound.on = !sound.on; $("mute").textContent = sound.on ? "sound on" : "sound off"; $("mute").setAttribute("aria-pressed", String(!sound.on)); if (sound.on && sound.ctx) sound.ctx.resume(); });
@@ -976,7 +1088,7 @@ const handle = window.__subShip = {
     get live() { return live; }, keys, once,
     /** PLAY: step the live duel `seconds` of sim time (the gate's way to play without waiting on frames) and draw; returns the latest trace row */
     advance(seconds) { advanceLive(seconds); const row = show(state.t); aim(row); draw(state.t); drawSonar(); drawMateMap(); soundTo(Math.floor(state.t / D.DT)); return row; },
-    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, SEA, SEA_DETAILS, seaDetailOf, measureFrameRate, SEA_BUDGET_MS, seaPref, get seaN() { return sea.water.n ?? null; }, get seaTris() { return sea.tris(); }, get seaCentre() { return sea.centre; }, sea, seaLookPoint, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
+    sound, soundTo, MISSIONS, bestKey, readBest, captions, CAMPAIGN, campaignStage, startCampaign, startDaily, dailyOf, obsAt, drawSonar, binding, mapKey, calm, takeOverAt, TUTOR_STEPS, tutorOf, bestList, howOf, sunkBy, MATE_STATIONS, campaignSummary, DAILY, CHANGES, showNews, get tutor() { return live && live.tutor; }, get ghost() { return live && live.ghost; }, get ghostMesh() { return ghostMesh; }, ghostTrail, ghostPath, MATE_FAINT_DB, watchedMate, readFriends, importFriends, mergeFriends, cleanFriend, mateDidText, friendsCode, friendCode, friendOf, nearTierOf, NEAR_TIERS, NEAR_TIER, SEA_GROW_MS, seaKeptText, hardMateLine, beatYouLast, friendsBeatMe, seaDemo, stationWords, mateStationText, enemyMateText, helmOf, FIXED_KEYS, openFriends, FRIENDS_KEY, friendsKeyOn, friendsMission, friendsByRecord, friendTallyInto, HARD_MATE_AT, SEA, SEA_DETAILS, seaDetailOf, measureFrameRate, SEA_BUDGET_MS, offerSeaMeasure, gameFrames, seaPref, get seaN() { return sea.water.n ?? null; }, get seaTris() { return sea.tris(); }, get seaCentre() { return sea.centre; }, sea, seaLookPoint, SEA_BLEND, NEAR_HALF, friendLink, FRIEND_LINK_MAX, startMateTour, MATE_TOUR, MATE_TOUR_KEY, friendsText, friendsLink, timelineWords, MATE_AGREE_DEG, encodeLooks, decodeLooks, get replayUrl() { return state.replayUrl; },
     /** hold the replay at time t (s) and draw it; returns the trace row shown */
     at(t) { state.playing = false; $("play").textContent = "Play"; state.t = t; $("scrub").value = Math.round(1000 * t / Math.max(1e-6, run.seconds)); const row = show(t); aim(row); draw(t); drawMateMap(); return row; },
     /** rerun with { cls, helm, seed } as the pickers would */
@@ -985,6 +1097,7 @@ const handle = window.__subShip = {
 };
 let lastMs = null;
 function frame(ms) {
+    if (lastMs !== null && run && run.live && state.playing && gameFrames.length < GAME_FRAMES_MAX) gameFrames.push(ms - lastMs);   // (2026-12-05) the sea offer's frame times
     const dt = lastMs === null ? 0 : Math.min(0.1, (ms - lastMs) / 1000); lastMs = ms;
     if (run.live) { if (state.playing) advanceLive(dt * Math.min(state.speed, 4)); }   // live: the player's time, at most four times real
     else if (state.playing) { state.t += dt * state.speed; if (state.t > run.seconds) state.t = run.seconds; $("scrub").value = Math.round(1000 * state.t / Math.max(1e-6, run.seconds)); }

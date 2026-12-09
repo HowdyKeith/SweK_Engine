@@ -213,9 +213,11 @@ export function exampleFrames(S, net, { W, sppIn, motion = null }) {
  * unchanged, and adds `mover`, the measured frame's mover pixels; `refs` hands in the still twin's references instead of
  * rendering them again. Round 79 (section 180): `vectors` (with a motion) adds `mv`, the same frames accumulated with the movers' exact
  * velocities -- Bt_MV's input `x` and its composited light `bt`. Round 80 (section 182): `moverGamma` with them adds `mvc`, Bt_MVC's.
+ * Round 93 (section 205): `lumTaus` adds `lum`, one Bt_L per tau, in order: { tau, x (U_T's input on it, Bt's unclamped twin), bt (its composited light),
+ * n (its mean stored history length), restarted (the share of pixel-frames it restarted) }.
  * *** THROWS FOR A DATASET SEED WITHOUT { harvest: true }. ***
  */
-export function temporalExample(family, seed, net, { harvest = false, W = 256, sppIn = 4, sppRef = 32, ref2 = false, motion = null, refs = null, vectors = false, moverGamma = null, frames: given = null } = {}) {
+export function temporalExample(family, seed, net, { harvest = false, W = 256, sppIn = 4, sppRef = 32, ref2 = false, motion = null, refs = null, vectors = false, moverGamma = null, lumTaus = null, frames: given = null } = {}) {
     if (moverGamma !== null && !vectors) throw new Error("learnedUpscaleTemporal: the mover clip runs on the vectors' history (section 182)");
     if (vectors && !motion) throw new Error("learnedUpscaleTemporal: object motion vectors need a motion (section 180)");
     if (isDatasetSeed(seed) && !harvest) throw new Error(`learnedUpscaleTemporal: seed ${seed} is a dataset seed -- rendering it needs { harvest: true }`);
@@ -240,6 +242,9 @@ export function temporalExample(family, seed, net, { harvest = false, W = 256, s
                  const mc = moverGamma === null ? null : accumulateUpscaled(frames, geo, W, H, { vel, moverGamma });
                  return { mv: { x: temporalInput(am.A, aum, C, am.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(am.A, full) },
                           ...(mc ? { mvc: { x: temporalInput(mc.A, aum, C, mc.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(mc.A, full) } } : {}) }; })() : {}),
+             // round 93 (section 205): Bt_L at each tau, from the same frames and hits as Bt
+             ...(lumTaus ? { lum: lumTaus.map((tau) => { const L = accumulateUpscaled(frames, geo, W, H, { lumTau: tau });
+                 return { tau, x: temporalInput(L.A, Au, C, L.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(L.A, full), n: L.n.reduce((q, v) => q + v, 0) / L.n.length, restarted: L.restarted }; }) } : {}),
              bt: compositeEmitters(acc.A, full), b1: compositeEmitters(C, full),
              noisy: compositeEmitters(shiftResample(upscale(noisyHalf, w, h, W, H, "bilinear"), W, H, ...last.shift), full) };
 }

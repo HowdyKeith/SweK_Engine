@@ -98,7 +98,7 @@
 </div>
 <main>
   <section class="panel p3d" aria-label="Three-dimensional view of the tank">
-    <h2>3D view <span class="hint"><label title="Click a sub in the list, then tick this: the camera follows it and comes in close enough to see its tower and tail fins"><input type="checkbox" id="followBox"> follow the selected sub</label> &nbsp; drag to orbit &middot; wheel to zoom</span></h2>
+    <h2>3D view <span class="hint"><label title="Click a sub in the list, then tick this: the camera follows it and comes in close enough to see its tower and tail fins"><input type="checkbox" id="followBox"> follow the selected sub</label> &nbsp;<label title="The sound of the sea, heard from the 3D camera: rumble, surface wash (louder near the surface), a water rush that follows how fast the camera moves, a drone, bubbles, chimes and distant whale calls. Made as it plays, no sound files: adapted from noniv/abyssal-garden (MIT; audio/seaAmbience.mjs). Off by default; a hidden tab silences it."><input type="checkbox" id="seaSoundBox"> sea sound</label> &nbsp; drag to orbit &middot; wheel to zoom</span></h2>
     <div class="canvasbox"><iframe id="seaFrame" title="GPU ocean (web-ocean), behind the 3D view" aria-hidden="true" tabindex="-1" style="display:none"></iframe><canvas id="view3d" width="1000" height="700" aria-label="Three-dimensional view of the tank: the physics sea above, the subs beneath it" style="cursor:grab"></canvas></div>
     <div class="tank-note" id="view3dNote">The sea is the physics surface a hull would float on (render/seaThree.mjs); subs are tinted toward the water colour by depth, and each sub&rsquo;s tail planes and rudder follow its pilot&rsquo;s command. A sub in an event shows its tank as a gauge on the hull, sheds bubbles when it blows, and a released weight falls to the floor.</div>
     <details id="subModels" title="Put a downloaded .glb submarine on the tank's boats (the procedural hull stays the fallback)"><summary>sub model (.glb)</summary><div id="subModelsPanel"></div></details>
@@ -138,7 +138,8 @@ import { ensureKinds, newKindState, pilotLabel } from "/render/subAquariumKinds.
 import { LABELS } from "/physics/mechanics/subHulls.mjs";
 import { createView3d } from "/render/subAquarium3d.mjs";
 import { readout } from "/render/subBallastCues.mjs";
-import { LABELS as SEA_LABELS, GPU, DEFAULT_STYLE, isStyle, gpuSeaAvailable } from "/render/seaStyles.mjs";
+import { seaAmbience } from "/audio/seaAmbience.mjs";   // 2026-12-05: the sea's sound (noniv/abyssal-garden, MIT), off until ticked
+import { LABELS as SEA_LABELS, GPU, DEFAULT_STYLE, isStyle, gpuSeaAvailable, GARDEN, GARDEN_LABEL, GARDEN_HOST, gardenBackdrop } from "/render/seaStyles.mjs";
 import { hostUrl } from "/ui/seaFrame.mjs";
 import { subPanel, drawPanel } from "/render/brainPanel.mjs";
 import { pickNeuron } from "/render/brainLens.mjs";
@@ -186,7 +187,7 @@ try {   // v4895: the tank in 3D. A page without WebGL keeps its two 2D views.
 // v4901 -- the sea picker: three physics styles (rebuild the surface in place) and the GPU ocean (sea-host.html in a frame behind the transparent canvas; the sea's camera follows the view's)
 {
     const sel = $("seaSel"), frame = $("seaFrame"), store = () => { try { return window.localStorage; } catch { return null; } };
-    for (const [name, label] of Object.entries(SEA_LABELS)) { const o = document.createElement("option"); o.value = name; o.textContent = label; sel.appendChild(o); }
+    for (const [name, label] of [...Object.entries(SEA_LABELS), [GARDEN, GARDEN_LABEL]]) { const o = document.createElement("option"); o.value = name; o.textContent = label; sel.appendChild(o); }   // 2026-12-05: and the abyssal garden, an underwater backdrop this page alone offers
     let current = DEFAULT_STYLE, watch = null;
     const stopWatch = () => { if (watch) { clearInterval(watch); watch = null; } };
     function physics(name) {
@@ -194,20 +195,24 @@ try {   // v4895: the tank in 3D. A page without WebGL keeps its two 2D views.
         if (view3d) { view3d.setBackdrop(null); view3d.setSeaStyle(name); }
         current = name; sel.value = name;
     }
-    function gpu() {
-        const a = gpuSeaAvailable(navigator, window.isSecureContext);
-        if (!a.ok) { $("msg").textContent = "GPU ocean: " + a.reason; sel.value = current; return false; }
-        if (!view3d) { $("msg").textContent = "GPU ocean needs the 3D view, which is not available here"; sel.value = current; return false; }
-        frame.style.display = "block"; frame.src = hostUrl({}); $("view3d").style.background = "transparent"; view3d.setBackdrop(frame); current = GPU; sel.value = GPU;
+    // the GPU ocean (sea-host.html) and, since 2026-12-05, the abyssal garden (garden-host.html, which builds its world first: it is given 60 s, and says why it failed in its own #s line)
+    const BACKDROPS = { [GPU]: { name: "GPU ocean", url: () => hostUrl({}), opts: () => ({}), err: "err", wait: 12000 },
+                        [GARDEN]: { name: "abyssal garden", url: () => GARDEN_HOST, opts: () => gardenBackdrop(tank.length, tank.width), err: "s", wait: 60000 } };
+    function backdropSea(kind) {
+        const B = BACKDROPS[kind], a = gpuSeaAvailable(navigator, window.isSecureContext);
+        if (!a.ok) { $("msg").textContent = B.name + ": " + a.reason; sel.value = current; return false; }
+        if (!view3d) { $("msg").textContent = B.name + " needs the 3D view, which is not available here"; sel.value = current; return false; }
+        frame.style.display = "block"; frame.src = B.url(); frame.title = B.name + ", behind the 3D view"; $("view3d").style.background = "transparent"; view3d.setBackdrop(frame, B.opts()); current = kind; sel.value = kind;
         const t0 = performance.now(); stopWatch();
         watch = setInterval(() => {
-          const st = view3d.backdropState(); $("seaState").textContent = "GPU ocean: " + st;
+          const st = view3d.backdropState(); $("seaState").textContent = B.name + ": " + st;
           if (st === "live") return;
-          if (performance.now() - t0 > 12000) { stopWatch(); let why = ""; try { const e = frame.contentDocument.getElementById("err"); why = e && e.textContent ? e.textContent.slice(0, 80) : ""; } catch (e) {} physics(DEFAULT_STYLE); $("msg").textContent = "the GPU ocean did not start" + (why ? " (" + why + ")" : " (no WebGPU adapter answered)") + "; back to the physics sea"; }
+          if (performance.now() - t0 > B.wait) { stopWatch(); let why = ""; try { const e = frame.contentDocument.getElementById(B.err); why = e && e.textContent ? e.textContent.slice(0, 80) : ""; } catch (e) {} physics(DEFAULT_STYLE); $("msg").textContent = "the " + B.name + " did not start" + (why ? " (" + why + ")" : " (no WebGPU adapter answered)") + "; back to the physics sea"; }
         }, 500);
         return true;
     }
-    function choose(name, remember = true) { if (!isStyle(name)) return; const ok = name === GPU ? gpu() : (physics(name), true); if (ok && remember) { try { store() && store().setItem("subAquarium.sea", name); } catch (e) {} } }
+    const gpu = () => backdropSea(GPU);
+    function choose(name, remember = true) { if (!isStyle(name) && name !== GARDEN) return; const ok = name === GPU || name === GARDEN ? backdropSea(name) : (physics(name), true); if (ok && remember) { try { store() && store().setItem("subAquarium.sea", name); } catch (e) {} } }
     sel.value = DEFAULT_STYLE; sel.addEventListener("change", () => choose(sel.value));
     let saved = null; try { saved = store() && store().getItem("subAquarium.sea"); } catch (e) {}
     if (saved && saved !== DEFAULT_STYLE) choose(saved, false);
@@ -216,6 +221,9 @@ let selected = null, lastFrame = 0, listErr = false;
 // follow: the camera follows the selected sub when the box is ticked; ticking it with nothing selected picks the first sub in the list
 function syncFollow(fromBox) { if (!view3d) return; const on = $("followBox").checked; if (on && !selected && fromBox) { const f = tank.snapshot()[0]; if (f) { selected = f.id; renderList(); } } view3d.setFollow(on ? selected : null); }
 $("followBox").addEventListener("change", () => syncFollow(true));
+const seaSound = seaAmbience({ getPos: () => (view3d ? view3d.getCamera() : null) });
+$("seaSoundBox").addEventListener("change", (e) => { if (e.target.checked) seaSound.start(); else seaSound.stop(); });
+window.__seaSound = seaSound;   // for the gate
 // v4901 -- events on the selected sub (render/subAquariumSim.mjs setEvent): the tank, the emergency blow and the drop weight show in the 3D view and in the list
 function kickSub(sign) { if (!selected) { $("msg").textContent = "pick a sub in the list first"; return; } try { tank.kick(selected, sign); $("msg").textContent = "kick (" + (sign > 0 ? "nose down" : "nose up") + ") in " + KICK.at + " s on the selected sub"; } catch (e) { $("msg").textContent = String((e && e.message) || e).slice(0, 80); } }
 function setEvent(ev) { if (!selected) { $("msg").textContent = "pick a sub in the list first"; return; } try { const r = tank.setEvent(selected, ev); $("msg").textContent = r ? r + " on the selected sub" : "restored"; } catch (e) { $("msg").textContent = String((e && e.message) || e).slice(0, 80); } }

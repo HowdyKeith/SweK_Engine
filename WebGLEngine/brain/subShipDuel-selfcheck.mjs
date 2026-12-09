@@ -72,6 +72,11 @@ console.log("5. THE CONVOY (a freighter and its escort)");
     const a = conv(3, null), b = conv(3, "corvette"), e = b.escort, f = SH.forwardOf(b.ship.heading), r = [-Math.sin(b.ship.heading), -Math.cos(b.ship.heading)];
     const rel = [e.pos[0] - b.ship.pos[0], e.pos[1] - b.ship.pos[1]], ahead = rel[0] * f[0] + rel[1] * f[1], abeam = rel[0] * r[0] + rel[1] * r[1], subSide = -(b.ship.pos[0] * r[0] + b.ship.pos[1] * r[1]);
     ok("!! THE ESCORT STARTS ON STATION: 150 m ahead of the freighter and 150 m abeam ON THE SUB'S SIDE of the lane, at its speed; the freighter's own start is the single ship's", JSON.stringify(a.ship) === JSON.stringify(b.ship) && Math.abs(ahead - 150) < 1e-6 && Math.abs(Math.abs(abeam) - 150) < 1e-6 && Math.sign(abeam) === Math.sign(subSide) && e.speed === b.ship.speed, `${ahead.toFixed(1)} ahead, ${abeam.toFixed(1)} abeam (the sub's side ${Math.sign(subSide) > 0 ? "starboard" : "port"})`);
+    // the open station (opts.openWhen, 2026-12-05) goes to the sub's side with the station: on every seed, its abeam has the station's sign; the rest of the opts as given
+    const ow = SEEDS.map((s) => D.scenario(s, { cls: "corvette", helm: "hedgehog", escorts: [{ cls: "corvette", helm: "hedgehog", station: [200, 100], opts: { kgun: true, openWhen: { within: 300, station: [200, 150] } } }] }).escorts[0]);
+    ok("!! THE OPEN STATION IS ON THE STATION'S SIDE: [200, 150] given, [200, 150 x the side] kept, the station [200, 100 x the side], on all 8 seeds; within and the K-gun as given",
+        ow.every((e) => e.opts.openWhen.station[0] === 200 && e.opts.openWhen.station[1] === 1.5 * e.station[1] && Math.abs(e.station[1]) === 100 && e.opts.openWhen.within === 300 && e.opts.kgun === true)
+        && new Set(ow.map((e) => Math.sign(e.station[1]))).size === 2, ow.map((e) => e.opts.openWhen.station[1]).join(" "));
     const x = D.duel(side(), conv(4, "corvette")), y = D.duel(side(), conv(4, "corvette"));
     ok("!! DETERMINISTIC, AND THE CONVOY IS REPORTED: two ships, the target and its escort, each with its hit points; the escort's events name it", JSON.stringify(x.events) === JSON.stringify(y.events) && x.ships.length === 2 && x.ships[0].role === "target" && x.ships[1].role === "escort" && x.events.filter((ev) => ev.type === "shipPing").every((ev) => ev.ship === 3), `${x.ships.map((q) => `${q.role} ${q.cls} ${q.hp}`).join(", ")}`);
     const alone = SEEDS.map((s) => D.duel(side(), conv(s, null))), guarded = SEEDS.map((s) => D.duel(side(), conv(s, "corvette")));
@@ -157,3 +162,4 @@ process.exit(fails === 0 ? 0 : 1);
 // was GREEN (no helm asked for more than four) -- now red by a greedy helm that asks at every look and must get exactly four.
 // SABOTAGE LOG (2026-11-29, two escorts): 3 mutants. 2 RED at first -- only the first escort sailing, the screen's astern station put ahead; THE STATION'S SIDE IGNORED was
 // GREEN (seed 3's sub is on the default side) -- now red by the row that checks the side on seeds 1-8, where it is starboard on some and port on others.
+// SABOTAGE LOG (2026-12-05, the open station): 1 mutant, RED -- opts.openWhen's station left as given, not put on the sub's side (the open-station row).

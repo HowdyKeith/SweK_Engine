@@ -1,0 +1,303 @@
+{
+ "mode": "held",
+ "set": "held",
+ "rules": {
+  "replicates": true,
+  "r0": {
+   "items": [
+    {
+     "round": "abroad",
+     "listsNoFailedCheck": true,
+     "cellsOk": true
+    },
+    {
+     "round": "short",
+     "listsNoFailedCheck": true,
+     "cellsOk": true
+    },
+    {
+     "round": "pingaway",
+     "listsNoFailedCheck": true,
+     "cellsOk": true
+    }
+   ]
+  },
+  "cells": [
+   {
+    "id": "short:league7100@4.00",
+    "round": "short",
+    "hunter": "league7100",
+    "value": 4,
+    "seen": false,
+    "rho": {
+     "baseEdge": 0.3010989010989011,
+     "pingEvery": 0.4162013238286198,
+     "trackSpeed": 0.002561367520589138,
+     "evadeSpeed": -0.27472527472527475,
+     "evadeTurn": -0.33775163616880427
+    },
+    "follows": {
+     "baseEdge": 0,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 0
+    }
+   },
+   {
+    "id": "short:league7100@6.00",
+    "round": "short",
+    "hunter": "league7100",
+    "value": 6,
+    "seen": false,
+    "rho": {
+     "baseEdge": 0.08131868131868132,
+     "pingEvery": 0.1265641452578259,
+     "trackSpeed": -0.1818570939618288,
+     "evadeSpeed": -0.22197802197802197,
+     "evadeTurn": -0.18322474380399187
+    },
+    "follows": {
+     "baseEdge": 0,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 0
+    }
+   },
+   {
+    "id": "short:league7100@12.00",
+    "round": "short",
+    "hunter": "league7100",
+    "value": 12,
+    "seen": false,
+    "rho": {
+     "baseEdge": -0.6747252747252748,
+     "pingEvery": -0.055980295017884533,
+     "trackSpeed": -0.15624341875593742,
+     "evadeSpeed": 0.3010989010989011,
+     "evadeTurn": 0.5717495017498059
+    },
+    "follows": {
+     "baseEdge": -1,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 0
+    }
+   },
+   {
+    "id": "pingaway:league7001@16.00",
+    "round": "pingaway",
+    "hunter": "league7001",
+    "value": 16,
+    "seen": false,
+    "rho": {
+     "baseEdge": -0.44175824175824174,
+     "pingEvery": -0.1572471042478079,
+     "trackSpeed": -0.23820717941478983,
+     "evadeSpeed": 0.2178219139868761,
+     "evadeTurn": 0.6006604294789614
+    },
+    "follows": {
+     "baseEdge": 0,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 1
+    }
+   },
+   {
+    "id": "pingaway:league7001@30.00",
+    "round": "pingaway",
+    "hunter": "league7001",
+    "value": 30,
+    "seen": false,
+    "rho": {
+     "baseEdge": -0.42857142857142855,
+     "pingEvery": -0.14316527401666093,
+     "trackSpeed": -0.23820717941478983,
+     "evadeSpeed": 0.20682080721986212,
+     "evadeTurn": 0.5852588800051418
+    },
+    "follows": {
+     "baseEdge": 0,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 0
+    }
+   },
+   {
+    "id": "pingaway:exploit7204@16.00",
+    "round": "pingaway",
+    "hunter": "exploit7204",
+    "value": 16,
+    "seen": false,
+    "rho": {
+     "baseEdge": -0.7142857142857143,
+     "pingEvery": 0.10561372673360232,
+     "trackSpeed": -0.5427654690864456,
+     "evadeSpeed": 0.3278329816570155,
+     "evadeTurn": 0.6997860697092219
+    },
+    "follows": {
+     "baseEdge": -1,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 1
+    }
+   },
+   {
+    "id": "pingaway:exploit7204@30.00",
+    "round": "pingaway",
+    "hunter": "exploit7204",
+    "value": 30,
+    "seen": false,
+    "rho": {
+     "baseEdge": -0.5252747252747253,
+     "pingEvery": -0.12908344378551395,
+     "trackSpeed": -0.5549350984381597,
+     "evadeSpeed": 0.27942811188215416,
+     "evadeTurn": 0.6247301505605988
+    },
+    "follows": {
+     "baseEdge": 0,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 1
+    }
+   },
+   {
+    "id": "abroad:league7100@25.00",
+    "round": "abroad",
+    "hunter": "league7100",
+    "value": 25,
+    "seen": true,
+    "rho": {
+     "baseEdge": -0.7230769230769231,
+     "pingEvery": -0.3188442890149075,
+     "trackSpeed": -0.03329777776765879,
+     "evadeSpeed": 0.2175824175824176,
+     "evadeTurn": 0.5187688529390131
+    },
+    "follows": {
+     "baseEdge": -1,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 0
+    }
+   },
+   {
+    "id": "abroad:league7100@40.00",
+    "round": "abroad",
+    "hunter": "league7100",
+    "value": 40,
+    "seen": true,
+    "rho": {
+     "baseEdge": -0.42857142857142855,
+     "pingEvery": -0.4308048790506766,
+     "trackSpeed": -0.5404485468443081,
+     "evadeSpeed": -0.002197802197802198,
+     "evadeTurn": 0.3598269065066346
+    },
+    "follows": {
+     "baseEdge": 0,
+     "pingEvery": 0,
+     "trackSpeed": 0,
+     "evadeSpeed": 0,
+     "evadeTurn": 0
+    }
+   }
+  ],
+  "k": {
+   "baseEdge": {
+    "plus": 0,
+    "minus": 2,
+    "plusAll": 0,
+    "minusAll": 3
+   },
+   "pingEvery": {
+    "plus": 0,
+    "minus": 0,
+    "plusAll": 0,
+    "minusAll": 0
+   },
+   "trackSpeed": {
+    "plus": 0,
+    "minus": 0,
+    "plusAll": 0,
+    "minusAll": 0
+   },
+   "evadeSpeed": {
+    "plus": 0,
+    "minus": 0,
+    "plusAll": 0,
+    "minusAll": 0
+   },
+   "evadeTurn": {
+    "plus": 3,
+    "minus": 0,
+    "plusAll": 3,
+    "minusAll": 0
+   }
+  },
+  "types": [],
+  "baseCorr": [
+   {
+    "round": "short",
+    "hunter": "league7100",
+    "rho": {
+     "pingEvery": -0.3894281392548489,
+     "trackSpeed": -0.11526153842651121,
+     "evadeSpeed": -0.5472527472527473,
+     "evadeTurn": -0.8410677998713361
+    }
+   },
+   {
+    "round": "pingaway",
+    "hunter": "league7001",
+    "rho": {
+     "pingEvery": -0.6501111623379521,
+     "trackSpeed": -0.21259350420889847,
+     "evadeSpeed": -0.4290431639135438,
+     "evadeTurn": -0.7590763669239621
+    }
+   },
+   {
+    "round": "pingaway",
+    "hunter": "exploit7204",
+    "rho": {
+     "pingEvery": -0.5609262375406879,
+     "trackSpeed": 0.1679408850536536,
+     "evadeSpeed": -0.4620464842145856,
+     "evadeTurn": -0.7174462859794862
+    }
+   },
+   {
+    "round": "abroad",
+    "hunter": "league7100",
+    "rho": {
+     "pingEvery": -0.07788562785096978,
+     "trackSpeed": -0.19210256404418535,
+     "evadeSpeed": -0.3054945054945055,
+     "evadeTurn": -0.704201123776788
+    }
+   }
+  ],
+  "headline": "NO TYPE",
+  "forecast": {
+   "noType": true,
+   "typeBaseEdge": false,
+   "typePingEvery": false,
+   "typeTrackSpeed": false,
+   "typeEvadeSpeed": false,
+   "typeEvadeTurn": false,
+   "baseEdge4": false
+  }
+ },
+ "checks": []
+}

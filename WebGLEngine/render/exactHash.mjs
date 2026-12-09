@@ -141,7 +141,10 @@ export const SHADER_SINHASH_V4578 = Object.freeze({
     // the wrong number on each line made it look checked rather than copied.
     // v4580: render/skyRenderer.js left too -- it splices render/skyStars.mjs now, so the THRESHOLD class is
     // empty. Every remaining site averages its hash away.
-    threshold: Object.freeze([]),
+    // 2026-12-06 (v4939): garden-host.html is the first threshold site since v4580, and it is upstream's (noniv/abyssal-garden, vendored byte for byte and
+    // built by tools/ship/takeGardenPatch.mjs): its WGSL hs() is the sin-hash, and `pr.x = step(hs(s1 * 91.7 + s2 * 37.1 + i.b.x), pr.x)` decides whether a
+    // plant instance carries its feature at all -- a threshold. Recorded, not changed: the page is upstream's picture, and SweK patches only its hosting.
+    threshold: Object.freeze(["garden-host.html"]),
     starfieldSharedAtV4579: Object.freeze(["blackhole.html", "flight-gpu.html", "wormhole.html"]),
     backendSharedAtV4582: Object.freeze(["nebula-device.html"]),
     cutsWereNeverIdentical: Object.freeze({ "blackhole.html": 0.986, "flight-gpu.html": 0.987, "wormhole.html": 0.985 }),
@@ -170,6 +173,7 @@ export const SHADER_SINHASH_V4578 = Object.freeze({
     // backend, everything else is written once". Two transcriptions of one hash, two compilers, and nothing
     // comparing them; both splice exactHash's exported text now.
     continuous: Object.freeze([
+        "atlantis-host.html",              // 2026-12-06 (v4939): upstream's (noniv/atlantis, vendored): h11 scales petal radii, offsets and a brick-line phase -- sizes and positions, never a yes/no
         "atmosphere/AtmosphereSystem.js",   // vertical jitter on a lightning streak, through a smoothstep
         "demos_code/ant_colony.js",         // a heading nudge on the tie-break branch only
         "demos_code/slime_mold.js",         // the same nudge, the same branch
