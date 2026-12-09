@@ -3631,6 +3631,13 @@ export const NEXT_ROUNDS = [
         why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
     },
     {
+        id: "fly-gain-oracle-ceiling",
+        blocker: "OPEN -- TAKEN 2026-12-09 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_ORACLE_WIP.md (the better of BEFORE and LEN a fly-life, against the same with a mirrored swerve, on mixedLives 780000000 and 790000000)",
+        what: "From the direction-gate round (brain/FLY_GAIN_DIRECTION_GATE_WIP.md section 7): the tally-length gate between BEFORE and LEN could not be told from BEFORE; it took about as much help off the poorly homed half as cost off the well homed half.",
+        how: "Register first: per fly-life the better of BEFORE and LEN (the oracle), against the better of BEFORE and a same-size swerve the other way (the null), and the oracle's gain over BEFORE against a stated bar, on fresh mixed sets, the many-lives rule on each.",
+        why: "Before looking for a better signal at the turn, whether any choice between those two could gain enough to be worth one, beyond the luck of two ways parting.",
+    },
+    {
         id: "fly-escape-takeoff-long",
         blocker: "DONE -- read 2026-12-08 (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): L1 WORSE than the published Giant Fiber model (0 of 48 above its 0.9587); L2 CANNOT BE TOLD from round 23's flies (rank-sum p 0.659; mean 0.9338 against 0.9386). Round 20's SMALL300 does not close the gap to the model in the take-off scene",
         what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
@@ -3646,7 +3653,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-width",
-        blocker: "OPEN",
+        blocker: "OPEN -- TAKEN 2026-12-09 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 25 of that series (brain/FLY_ESCAPE_RF_WIDTH_WIP.md): W60, W90 and W120 against SIDES on draws 1401 to 1432",
         what: "From the inputs round (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7): fields of sigma 60 lifted every fly above the reflex (mean 0.719 against RF's 0.660 at sigma 30) but stayed below SIDES on 31 of 32 draws (0.752). The fly does better the more of a side each cell sees.",
         how: "Register first: a stated ladder of widths (for example 90 and 120 degrees), each against SIDES on fresh draws, with the width at which a field fly cannot be told from SIDES as the reading; the read widths' draws not reused.",
         why: "If only a field as wide as a side matches a side, a cell's position adds nothing this recipe can use; if a narrower one does, there is a width the scene needs.",
