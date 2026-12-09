@@ -404,6 +404,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "tools/export/usdz.mjs", why: "v4936 -- reached only through swekExport.usdz()'s lazy import in main.js (claude/epic-cori-2hm1my's USDZ export, merged for this publish): loaded on the console call, not at boot." }),
     Object.freeze({ module: "tools/export/glbConformance.mjs", why: "v4936 -- reached through tools/export/usdz.mjs, which imports its GLB reader (splitGlb, readAccessor) to turn a .glb into USDZ; lazy, as above." }),
     Object.freeze({ module: "ai/llmBackends.js", why: "v4937 -- reached through ai/OllamaClient.js, which imports it (claude/code-review-nr3a0i, merged for this publish): the table of local LLM backends the client chooses among; measured against origin/main's walk of 781 modules, where it was the one module missing." }),
+    Object.freeze({ module: "ui/peerRequestNotify.js", why: "v4943 -- reached through ui/dockedGauges.js's lazy import (claude/code-review-nr3a0i, merged for this publish): the dock card for peer job requests waiting for approval, with Approve and Reject. Measured against origin/main's walk (695 -> 697)." }),
+    Object.freeze({ module: "ui/dockNotify.js", why: "v4943 -- reached through ui/peerRequestNotify.js, which imports it: the dock's generic notification card the peer request card is built on." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 
