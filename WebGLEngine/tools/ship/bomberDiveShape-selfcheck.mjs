@@ -64,6 +64,7 @@ const plant = (spec) => T.ARMS.flatMap((a) => Array.from({ length: 12 }, (_, i) 
 let R = T.reading(plant({ high: { lost: 30 }, steeper: { fire: 10, hit: 6, lost: 22 }, shorter: { fire: 9, hit: 5, lost: 23 } }));
 ok("STEEPER at exactly the bars -> all three readings", R.steeper.fire === "IT GETS TO FIRE" && R.steeper.hurts === "IT HURTS THE BOMBER" && R.steeper.lives === "IT LIVES LONGER", J(R.steeper));
 ok("SHORTER one short of each bar -> NOT SHOWN three times", R.shorter.fire === "NOT SHOWN" && R.shorter.hurts === "NOT SHOWN" && R.shorter.lives === "NOT SHOWN", J(R.shorter));
+ok("report is the readings' per-arm table, for any arm list (2026-12-09: the short-dive round reads its own arms with it)", J(T.report(plant({ high: { lost: 30 } }))) === J(T.reading(plant({ high: { lost: 30 } })).per) && Object.keys(T.report(plant({}), ["high"])).join() === "high");
 ok("the run's length: release to loss (10 s here)", R.per.high.medianRunS === 10 && R.void.length === 0);
 
 console.log("\n6. THE COMMAND");

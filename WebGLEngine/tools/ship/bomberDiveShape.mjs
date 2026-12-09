@@ -31,8 +31,8 @@ export const silentArm = (arm) => arm.startsWith("silent+");
 export const runPilotFor = (vsMax, pilot) => (vsMax === AF.AUTOPILOT_FLIGHT.vsMax ? pilot : (s, t, w) => AF.decide(s, t, w, { vsMax }).controls);
 
 /** The arena for an arm: build()'s default head-on fight at SECONDS, every fighter's pilot wrapped by the angle round's height rule with the arm's shape; silent arms' seats never fire. */
-export function armArena(seed, arm, seconds = SECONDS) {
-    const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0], sh = SHAPES[shapeOf(arm)];
+export function armArena(seed, arm, seconds = SECONDS, shapes = SHAPES) {   // `shapes`: 2026-12-09, docs/BOMBER-SHORT-DIVE.md; the default is this round's
+    const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0], sh = shapes[shapeOf(arm)];
     if (b.partsTrigger !== true) throw new Error("bomberDiveShape: the registered fight flies the parts trigger, the default");
     for (const c of b.arena.crafts.slice(1)) { c.pilot = ANG.heightRule(c.pilot, bomber, sh.offset, ANG.REACH_M, sh.release, runPilotFor(sh.vsMax, c.pilot)); c.shape = sh; }
     if (silentArm(arm)) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
@@ -40,8 +40,8 @@ export function armArena(seed, arm, seconds = SECONDS) {
 }
 
 /** One fight of an arm: per fighter its first leave, release, re-entries, rounds on the second pass, fate; per loss to the gunners its phase and where; the hits after their shooter's first leave. */
-export function flyArm(seed, arm, seconds = SECONDS) {
-    const { arena } = armArena(seed, arm, seconds), bomber = arena.crafts[0], fighters = arena.crafts.slice(1), sh = SHAPES[shapeOf(arm)];
+export function flyArm(seed, arm, seconds = SECONDS, shapes = SHAPES) {
+    const { arena } = armArena(seed, arm, seconds, shapes), bomber = arena.crafts[0], fighters = arena.crafts.slice(1), sh = shapes[shapeOf(arm)];
     const reach = new Map(fighters.map((c) => [c.id, "never"])), leftAt = new Map(), backAt = new Map(), releasedAt = new Map(), firedAtLeave = new Map(), firstSecondShot = new Map(), losses = [], withWhom = new Map();
     let roundsHit = 0, secondHits = 0;
     while (!arena.done) {
@@ -74,9 +74,9 @@ export function flyArm(seed, arm, seconds = SECONDS) {
 }
 
 /** The first-pass check: each fighter's first leave is the same in the three firing arms, and in the three silent arms, on every seed. */
-export function firstPass(fights) {
+export function firstPass(fights, arms = ARMS) {
     const bad = [];
-    for (const group of [ARMS.slice(0, 3), ARMS.slice(3)]) for (const seed of new Set(fights.map((f) => f.seed))) {
+    for (const group of [arms.slice(0, 3), arms.slice(3)]) for (const seed of new Set(fights.map((f) => f.seed))) {
         const sig = group.map((a) => { const f = fights.find((x) => x.arm === a && x.seed === seed); return f ? JSON.stringify(f.fighters.map((x) => x.leftAt)) : "missing"; });
         if (new Set(sig).size !== 1 || sig.includes("missing")) bad.push(`${group[0]} seed ${seed}`);
     }
@@ -86,8 +86,9 @@ export function firstPass(fights) {
 const GROUND = new Set(["crashed", "touchdown"]);
 const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 /** The registered report and readings. */
-export function reading(fights) {
-    const per = Object.fromEntries(ARMS.map((a) => {
+/** The per-arm report for any arm list (arms: the round's six); readings below are this round's. */
+export function report(fights, arms = ARMS) {
+    return Object.fromEntries(arms.map((a) => {
         const F = fights.filter((f) => f.arm === a), all = F.flatMap((f) => f.fighters), ret = all.filter((x) => x.backAt !== null), L = F.flatMap((f) => f.losses).filter((x) => x.phase !== "FIRST");
         const runEnd = all.filter((x) => x.releasedAt !== null).map((x) => { const ends = [x.firstSecondShot, x.status === "destroyed" ? x.killedAt : null].filter((v) => v !== null); return ends.length ? Math.min(...ends) - x.releasedAt : null; }).filter((v) => v !== null);
         return [a, { fightsWithHit: F.filter((f) => f.roundsHit > 0).length, fightsSecondHit: F.filter((f) => f.secondHits > 0).length, of: F.length, hits: F.reduce((s, f) => s + f.roundsHit, 0),
@@ -98,6 +99,9 @@ export function reading(fights) {
             lossesHeld: L.filter((x) => x.phase === "HELD").length, lossesReleased: L.filter((x) => x.phase === "RELEASED").length, lossesOutsideTail: L.filter((x) => x.outsideTail).length, secondLosses: L.length,
             medianLossRange: median(L.map((x) => x.range)), medianLossAbove: median(L.map((x) => x.above)), medianRunS: median(runEnd) }];
     }));
+}
+export function reading(fights) {
+    const per = report(fights);
     const H = per.high, r = (k) => ({ fire: per[k].firedSecondAny >= H.firedSecondAny + BARS.fire ? "IT GETS TO FIRE" : "NOT SHOWN",
         hurts: per[k].fightsSecondHit >= H.fightsSecondHit + BARS.hurts ? "IT HURTS THE BOMBER" : "NOT SHOWN",
         lives: per[k].returnersToGunners <= H.returnersToGunners - BARS.lives ? "IT LIVES LONGER" : "NOT SHOWN" });
