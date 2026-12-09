@@ -17084,6 +17084,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the one gate the PDF Extract page brought (pdf-extract.html, ai-bridge/pdfExtractBridge.js, pdf_tools.py extract-batch): green alone in 1.3 s on the sandbox, and red by name under three sabotages -- a failed PDF moved, the PDF Extracted folder scanned as a source, and the routes' trusted-request check removed.",
     }),
+    since650: Object.freeze({
+        at: "the record round after v4942 (unshipped)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/serverZoom-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze(["tools/ship/runnerBudget-selfcheck.mjs"]),
+        verdict: "the one gate the server-zoom fix brought (server.html's automatic text scale re-read on resize while nobody has picked one): green alone in about 6 s, red by name under two sabotages. runnerBudget-selfcheck widened to ask for the budgetIsOwn DECLARATION by its exact name, which turned gateSweep.mjs silent until it declared its two limits; renaming the declaration in gateSweep, peerJobsCmd and realGpuRun each went red by name.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
@@ -17274,6 +17283,15 @@ export function enumerateGates(root = ENG) {
     })(root);
     return out.sort();
 }
+
+// 2026-12-09 -- runnerBudget-selfcheck now asks for the DECLARATION by its exact name (`budgetIsOwn =`), and this file
+// was counted as declaring only because the word sat in its ledger prose. It picks two limits of its own and says why here.
+const budgetIsOwn =   // read from the source by runnerBudget-selfcheck, not imported (gateProfile's form: an export with no importer is a referenceKind orphan)
+    "phase 2 re-runs each phase-1 candidate ALONE to settle it, under runOnce's 180 s default and the CLI's --timeout " +
+    "300 s; neither is gateBudget's, on purpose: the candidates are by construction the gates the parallel pass could " +
+    "not settle, several measured far past any per-gate budget, and TIMEOUT above says a kill is not a verdict -- so " +
+    "the limit is a ceiling against a hang, and a gate it kills stays unconfirmed rather than red";
+void budgetIsOwn;
 
 /** One gate, once, with the wall time -- the same shape phase 1 and phase 2 both record. */
 export function runOnce(rel, { timeoutMs = 180000, root = ENG } = {}) {

@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-08T01:03:08.490Z",
+ "captured": "2026-12-09T05:47:56.181Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -244,7 +244,8 @@
   "tools/ship/takeSubShipMateShort-selfcheck.mjs": 2155,
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": 2385,
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 2200,
-  "ai-bridge/pdfExtractBridge-selfcheck.mjs": 1347
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": 1347,
+  "tools/ship/serverZoom-selfcheck.mjs": 6711
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -488,7 +489,8 @@
   "tools/ship/takeSubShipMateShort-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
-  "ai-bridge/pdfExtractBridge-selfcheck.mjs": "2026-12-08T01:03:08.490Z"
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": "2026-12-08T01:03:08.490Z",
+  "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T05:47:56.181Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -732,7 +734,8 @@
   "tools/ship/takeSubShipMateShort-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": "alone",
-  "ai-bridge/pdfExtractBridge-selfcheck.mjs": "alone"
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": "alone",
+  "tools/ship/serverZoom-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -976,7 +979,8 @@
   "tools/ship/takeSubShipMateShort-selfcheck.mjs": 0,
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": 0,
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 0,
-  "ai-bridge/pdfExtractBridge-selfcheck.mjs": 0
+  "ai-bridge/pdfExtractBridge-selfcheck.mjs": 0,
+  "tools/ship/serverZoom-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -1966,6 +1970,11 @@
    1270,
    1336,
    1347
+  ],
+  "tools/ship/serverZoom-selfcheck.mjs": [
+   6693,
+   6896,
+   6711
   ]
  }
 }
