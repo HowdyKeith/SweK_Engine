@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberShortDive-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberShortDive.mjs (docs/BOMBER-SHORT-DIVE.md).
-// Run: node tools/ship/bomberShortDive-selfcheck.mjs      (~3 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberShortDive-selfcheck.mjs      (~8 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration   2 THE FIX: a release outside the standoff ring   3 SIX FIGHTS (seed 9): both checks   4 THE READINGS and the VOID, planted   5 THE COMMAND
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   U1 SHORTER released at 150 m again (the dive-shape round's error) -> 4 red
@@ -10,6 +10,7 @@
 //   U4 reading 1's bar at 5, not 10                                  -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberShortDive.mjs";
@@ -27,7 +28,7 @@ ok("!! the shapes: HIGH as the dive-shape round's, SHORTER +150/200 at 4 m/s, SH
     J(T.SHAPES) === J({ high: { offset: 300, release: 300, vsMax: 4 }, shorter: { offset: 150, release: 200, vsMax: 4 }, "shorter+steeper": { offset: 150, release: 200, vsMax: 12 } }) && T.SHAPES.high === DS.SHAPES.high &&
     J(T.ARMS) === J(["high", "shorter", "shorter+steeper", "silent+high", "silent+shorter", "silent+shorter+steeper"]) && T.BARS === DS.BARS && T.DIVE_SHARE === 0.5);
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SHORT-DIVE.md"), "utf8");
-ok("the registration says the same", /Fresh seeds 901-932/.test(note) && /release under 200 m horizontally, not 150/.test(note) && /\*\*12 m\/s\*\*/.test(note) && /at least half of the trainers that come back must be released/.test(note) && /at least 10 more trainers/.test(note));
+ok("the registration says the same", /Fresh seeds 901-932/.test(note) && /release under 200 m horizontally, not 150/.test(note) && /\*\*12 m\/s\*\*/.test(note) && /at least half of the trainers that come back must be released/.test(note.replace(/\s+/g, " ")) && /at least 10 more trainers/.test(note));
 
 console.log("\n2. THE FIX");
 ok(`!! every arm's release lies outside the pursuit's ${STANDOFF} m standoff ring (slant at release over it), so a closing trainer reaches it`, Object.values(T.SHAPES).every((s) => Math.hypot(s.offset, s.release) > STANDOFF) && Math.hypot(150, 150) < STANDOFF,
@@ -51,7 +52,7 @@ ok("!! an arm whose silent twin never released is VOID, however good its numbers
 
 console.log("\n5. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberShortDive.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-short-dive.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-short-dive.json")));
+ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-short-dive.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-short-dive.json")));
 ok("it flies the dive-shape round's flyArm with its own shapes, not a copy", /DS\.flyArm\(seed, arm, DS\.SECONDS, SHAPES\)/.test(src) && !/function armArena/.test(src));
 ok("this gate flies no seed of the round (only seed 9)", ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 

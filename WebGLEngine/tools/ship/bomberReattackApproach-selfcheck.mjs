@@ -8,6 +8,7 @@
 //   P4 the straight arm flown in the wide geometry         -> 2 red (STRAIGHT as flown, the source row)
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberReattackApproach.mjs";
@@ -20,7 +21,7 @@ const used = [[1, 5], [101, 108], [201, 216], [301, 316], [401, 432], [501, 532]
 ok("!! seeds 2201-2232, fresh; arms wide and straight, both silent; NOSE OFF over 0.2 rad", J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 2201 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) &&
     J(T.ARMS) === J(["silent+wide", "silent+straight"]) && T.NOSE_OFF === 0.2);
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-REATTACK-APPROACH.md"), "utf8");
-ok("the registration says the same", /Fresh seeds 2201-2232/.test(note) && /NO CHANGE TO THE FIGHT/.test(note) && /over 0\.2 rad/.test(note) && /NOSE ON, MISSING/.test(note));
+ok("the registration says the same", /Fresh seeds 2201-2232/.test(note) && /NO CHANGE TO THE FIGHT/.test(note.replace(/\s+/g, " ")) && /over 0\.2 rad/.test(note) && /NOSE ON, MISSING/.test(note));
 const s1 = T.gunSplit([1, 0, 0], [0, 0, 0], [100, 0, 0]), s2 = T.gunSplit([Math.cos(0.1), 0, Math.sin(0.1)], [0, 0, 0], [100, 0, 0]), s3 = T.gunSplit([Math.cos(0.1), -Math.sin(0.1), 0], [0, 0, 0], [100, 0, 0]);
 ok("!! the split: on the line 0/0; gun pitched up 0.1 -> elevation +0.1; gun turned right (heading +0.1) -> azimuth +0.1", Math.abs(s1.azimuth) < 1e-12 && Math.abs(s1.elevation) < 1e-12 && Math.abs(s2.elevation - 0.1) < 1e-12 && Math.abs(s2.azimuth) < 1e-12 &&
     Math.abs(s3.azimuth - 0.1) < 1e-12 && Math.abs(s3.elevation) < 1e-12, J([s1, s2, s3]));
@@ -40,6 +41,6 @@ ok("the reading: re-attacks and first passes apart; the larger part named; held 
     R.per["silent+wide"].firstPasses.heldAttacks === 1 && R.per["silent+wide"].reattacks.main === "NOSE ON, MISSING" && R.void === false, J(R.per["silent+wide"].reattacks));
 const src = fs.readFileSync(path.join(HERE, "bomberReattackApproach.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("it records with triggerView and the straight round's STRAIGHT, imported; refuses to run twice; this gate runs no diagnostic seed", /JSP\.triggerView\(/.test(src) && /RS\.STRAIGHT/.test(src) && RS.STRAIGHT.turnIn === 5000 &&
-    /if \(fs\.existsSync\(OUT\)\)[^\n]*not run again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+    /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

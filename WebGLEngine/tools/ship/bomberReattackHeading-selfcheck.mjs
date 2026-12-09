@@ -8,6 +8,7 @@
 //   Q4 the check passes any heading                          -> 1 red (the check)
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberReattackHeading.mjs";
@@ -35,7 +36,7 @@ const R = T.reading(two);
 ok("the reading: re-attacks and first passes apart, by arm", R.per["silent+wide"].reattacks.main === "STILL REVERSING" && R.per["silent+straight"].reattacks.main === "LAG AFTER SETTLING" && R.per["silent+wide"].firstPasses.main === "ON LINE AT ENTRY" &&
     R.per["silent+wide"].reattacks.attacks === 9 && R.per["silent+wide"].reattacks.settled === 0 && R.void === false, J(R.per["silent+straight"].reattacks));
 const src = fs.readFileSync(path.join(HERE, "bomberReattackHeading.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it flies the approach round's arenas, imported; refuses to run twice; this gate runs no diagnostic seed", /AP\.armArena\(seed, arm\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not run again/.test(src) &&
+ok("it flies the approach round's arenas, imported; refuses to run twice; this gate runs no diagnostic seed", /AP\.armArena\(seed, arm\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) &&
     ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

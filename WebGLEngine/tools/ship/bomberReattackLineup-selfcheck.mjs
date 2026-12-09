@@ -9,6 +9,7 @@
 //   L5 rounds in re-attacks summed over the first attack too -> 1 red (report)
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberReattackLineup.mjs";
@@ -49,6 +50,6 @@ const P = T.report(plant(10, 5, 11, 20, 28));
 ok("report: re-attacks counted without the first attack; rounds in re-attacks summed; hits after a first re-attack began", P.lineup.reattacks === 96 && P.lineup.roundsInReattacks === 20 && P.lineup.firedInReattack === 10 && P.lineup.hitsAfterFirstReattack === 32 * 7 && P.reattack.toGunners === 20, J(P.lineup));
 const src = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("REATTACK is the re-attack round's own arena, imported; it refuses to fly twice; this gate flies no seed of the round", /RA\.armArena\(seed, \(arm\.startsWith\("silent\+"\) \? "silent\+" : ""\) \+ "slide\+reattack"\)/.test(src) &&
-    /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+    /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

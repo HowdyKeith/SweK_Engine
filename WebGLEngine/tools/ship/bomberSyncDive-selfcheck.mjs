@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberSyncDive-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberSyncDive.mjs (docs/BOMBER-SYNC-DIVE.md).
-// Run: node tools/ship/bomberSyncDive-selfcheck.mjs      (~2 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberSyncDive-selfcheck.mjs      (~6 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   Q1 a trainer on its way counted as waiting (the bug this gate was written beside) -> 2 red
 //   Q2 GO when ANY trainer waits, not every one                                      -> 4 red
@@ -9,6 +9,7 @@
 //   Q4 check 2 never voids                                                           -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSyncDive.mjs";
@@ -25,7 +26,7 @@ ok("!! hold +300, wait under 340 m, station 320 m at 0.05 per metre, go at 45 s;
     T.HOLD === 300 && T.WAIT_RANGE === 340 && T.WAIT_POINT === 320 && T.WAIT_GAIN === 0.05 && T.WAIT_MAX === 45 && T.SHAPES.dive === GD.SHAPES.dive && T.SHAPES.sync.release === 340 &&
     J(T.ARMS) === J(["dive", "sync", "silent+dive", "silent+sync"]) && J(T.BARS) === J({ lives: 8, moreHits: 1.5, moreHitsMin: 20, down: 4 }) && T.TOGETHER_SHARE === 0.5 && T.CRASH_SHARE === 0.25);
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SYNC-DIVE.md"), "utf8");
-ok("the registration says the same", /Fresh seeds 1201-1232/.test(note) && /WAIT_RANGE = 340 m/.test(note) && /WAIT_POINT = 320 m/.test(note) && /WAIT_MAX = 45 s/.test(note) && /at least half again as many second-pass hits/.test(note));
+ok("the registration says the same", /Fresh seeds 1201-1232/.test(note) && /WAIT_RANGE = 340 m/.test(note) && /WAIT_POINT = 320 m/.test(note) && /WAIT_MAX = 45 s/.test(note) && /at least half again as many second-pass hits/.test(note.replace(/\s+/g, " ")));
 
 console.log("\n2. THE COORDINATOR (planted crafts)");
 const craft = (id, phase, mode, status = "airborne") => ({ id, status, pilot: { phase: () => phase }, sync: { mode } });
@@ -68,7 +69,7 @@ ok("!! check 2: if SYNC's trainers dive seconds apart, SYNC is VOID", R.r1 === "
 
 console.log("\n5. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberSyncDive.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly again once its record exists; it dives with the gun-dive law, imported", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && /GD\.diveLaw\(bomber\)/.test(src));
+ok("it refuses to fly again once its record exists; it dives with the gun-dive law, imported", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && /GD\.diveLaw\(bomber\)/.test(src));
 ok("this gate flies no seed of the round (only seed 9)", ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

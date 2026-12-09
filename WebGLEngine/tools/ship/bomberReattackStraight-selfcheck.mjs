@@ -7,6 +7,7 @@
 //   I3 check 1 never voids                                    -> 1 red (at the bars: VOID)
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberReattackStraight.mjs";
@@ -35,6 +36,6 @@ ok("at the bars -> all three; the first attack's rounds never count for reading 
     T.reading(plant(9, 5, 10, 20, 27)).r1 === "NOT SHOWN" && T.reading(plant(10, 5, 11, 20, 28, false)).r1 === "VOID", J([R.r1, R.r2, R.r3]));
 ok("report: re-attacks counted without the first attack; hits after a first re-attack began", R.per["reattack-straight"].reattacks === 96 && R.per["reattack-straight"].hitsAfterFirstReattack === 32 * 7);
 const src = fs.readFileSync(path.join(HERE, "bomberReattackStraight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+ok("it refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

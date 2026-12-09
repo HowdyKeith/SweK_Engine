@@ -191,6 +191,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (cli.errors.length) { for (const l of refusalLines("boxTimings", cli.errors, CLI)) console.error(l); process.exit(2); }
     const gates = String(cli.values["--record"] || "").split(",").map((g) => g.trim().split(path.sep).join("/")).filter(Boolean);
     if (!gates.length) { console.log("boxTimings: usage: node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N]"); process.exit(2); }
+    // v4943: a name that is not a file was timed as a failed launch (~35 ms) and written as if it were the gate's cost. Refuse it.
+    const missing = gates.filter((g) => !fs.existsSync(path.join(ENG, g)));
+    if (missing.length) { console.log("boxTimings: no such gate (give the path from WebGLEngine/): " + missing.join(", ")); process.exit(2); }
     const times = cli.values["--times"] || 3;
     let res = null;
     for (let k = 0; k < times; k++) {

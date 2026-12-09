@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberBoomZoom-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberBoomZoom.mjs (docs/BOMBER-BOOM-ZOOM.md).
-// Run: node tools/ship/bomberBoomZoom-selfcheck.mjs      (~2 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberBoomZoom-selfcheck.mjs      (~6 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration   2 THE RULE, on a planted bomber and craft   3 FOUR FIGHTS (seed 9)   4 THE READINGS, CHECKS AND VOID, planted   5 THE COMMAND
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   S1 BREAK_RANGE 100 m, not 250                                   -> 5 red
@@ -10,6 +10,7 @@
 //   S4 reading 2 counts trainers firing in ONE dive or more           -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberBoomZoom.mjs";
@@ -69,7 +70,7 @@ ok("break to re-release is reported (30 s here)", R.per.boom.breakToRelease === 
 
 console.log("\n5. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberBoomZoom.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-boom-zoom.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-boom-zoom.json")));
+ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-boom-zoom.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-boom-zoom.json")));
 ok("it dives with the gun-dive round's law, imported, not a copy", /GD\.diveLaw\(bomber\)/.test(src) && !/export function diveLaw/.test(src));
 ok("this gate flies no seed of the round (only seed 9)", ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 

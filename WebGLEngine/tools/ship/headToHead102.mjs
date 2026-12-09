@@ -147,3 +147,7 @@ export function report(r) {
     }
     return L;
 }
+
+// The arguments a per-sheet child of the command is spawned with: only a leading "run" verb is dropped, never a flag's value
+// (moved here from headToHead102Cmd.mjs at v4943 so the command keeps no exports and the orphan census has nothing to record).
+export function childArgs(a) { return a[0] === "run" ? a.slice(1) : a.slice(); }

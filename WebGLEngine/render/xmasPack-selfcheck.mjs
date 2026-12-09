@@ -3,7 +3,7 @@
 // The gate for render/xmasPack.mjs's pure half: which node of the Christmas pack plays which part. The pack itself is never in the tree (GPU_Assets/xmas/ is git-ignored), so the rows hold the
 // rules against THE PACK'S OWN NODE NAMES, written out below as a fixture (read from the file Keith downloaded, 2026-12-08: names only, no geometry), and, on a box that HAS the download, against
 // the file itself -- reported, not failed, where it is absent.
-// Run: node render/xmasPack-selfcheck.mjs      (~0.1 s)
+// Run: node render/xmasPack-selfcheck.mjs      (~50 ms)
 //
 // SABOTAGED 2026-12-08, each restored after:
 //   X1 no CONTAINER rule (a _GRP node can be a part)          -> 3 red

@@ -45,7 +45,6 @@ function sheet(name, file) {
 // The child's arguments: the parent's without its leading `run` verb. (The first build filtered out every "run",
 // which took the value of `--part1 run` with it: the children read --part1 as missing, skipped part I, and the
 // report fell over on the empty sheets. Only the verb in first place is the verb.)
-export function childArgs(a) { return a[0] === "run" ? a.slice(1) : a.slice(); }
 
 async function run() {
     if (!["run", "not-run"].includes(P1)) throw new Error("--part1 is run or not-run");
@@ -55,7 +54,7 @@ async function run() {
     const t0 = Date.now();
     const kids = X96.SCENES.map((s) => new Promise((resolve, reject) => {
         const file = path.join(tmp, s + ".json");
-        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), "--sheet", s, "--to-file", file, ...childArgs(args)], { stdio: ["ignore", "inherit", "inherit"] });
+        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), "--sheet", s, "--to-file", file, ...H.childArgs(args)], { stdio: ["ignore", "inherit", "inherit"] });
         c.on("exit", (code) => (code === 0 ? resolve(JSON.parse(fs.readFileSync(file, "utf8"))) : reject(new Error(s + " exited " + code))));
     }));
     const parts = await Promise.all(kids);

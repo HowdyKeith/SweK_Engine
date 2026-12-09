@@ -152,7 +152,7 @@ console.log("\n3b. EDGES THE SECOND SABOTAGE PASS FOUND");
 
 console.log("\n4. THE COMMAND HANDS ITS CHILDREN EVERY FLAG'S VALUE");
 {
-    const { childArgs } = await import("./headToHead102Cmd.mjs");
+    const { childArgs } = await import("./headToHead102.mjs");
     const a = ["run", "--reference", "h101", "--part1", "run", "--steps", "300"];
     ok("only the leading verb is dropped; `--part1 run` keeps its value", JSON.stringify(childArgs(a)) === JSON.stringify(["--reference", "h101", "--part1", "run", "--steps", "300"]) && JSON.stringify(childArgs(["read"])) === JSON.stringify(["read"]),
        JSON.stringify(childArgs(a)));

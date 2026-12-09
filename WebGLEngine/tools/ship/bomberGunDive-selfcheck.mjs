@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberGunDive-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberGunDive.mjs (docs/BOMBER-GUN-DIVE.md).
-// Run: node tools/ship/bomberGunDive-selfcheck.mjs      (~3 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberGunDive-selfcheck.mjs      (~8 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration   2 THE DIVE LAW, against the autopilot it replaces one channel of   3 SIX FIGHTS (seed 9)   4 THE READINGS, CHECKS AND VOIDS, planted   5 THE COMMAND
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   T1 K_GAMMA 0.5, not 1.5                                -> 3 red
@@ -10,6 +10,7 @@
 //   T4 check 3 never voids                                  -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberGunDive.mjs";
@@ -28,7 +29,7 @@ ok("!! K_GAMMA 1.5, gamma clamped to [-1.1, 0.3]; HIGH the dive-shape round's; D
     T.K_GAMMA === 1.5 && J(T.GAMMA_LIMITS) === J([-1.1, 0.3]) && T.SHAPES.high === DS.SHAPES.high && T.SHAPES.dive.offset === 300 && T.SHAPES.dive.release === 300 && T.SHAPES["dive-far"].release === 450 &&
     typeof T.SHAPES.dive.runPilot === "function" && J(T.ARMS) === J(["high", "dive", "dive-far", "silent+high", "silent+dive", "silent+dive-far"]) && T.BARS === DS.BARS && T.DIVE_SHARE === 0.5 && T.CRASH_SHARE === 0.25);
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-GUN-DIVE.md"), "utf8");
-ok("the registration says the same", /Fresh seeds 1001-1032/.test(note) && /`K_GAMMA` = 1\.5/.test(note) && /clamped to \[-1\.1, \+0\.3\]/.test(note) && /released under \*\*450 m\*\*/.test(note) && /fewer than a quarter of the released trainers/.test(note));
+ok("the registration says the same", /Fresh seeds 1001-1032/.test(note) && /`K_GAMMA` = 1\.5/.test(note) && /clamped to \[-1\.1, \+0\.3\]/.test(note) && /released under \*\*450 m\*\*/.test(note) && /fewer than a quarter of the released trainers/.test(note.replace(/\s+/g, " ")));
 
 console.log("\n2. THE DIVE LAW");
 ok("the line-of-sight elevation: 45 degrees down at 300 m out and 300 m above; level ahead is 0; steep up is clamped to +0.3, straight down to -1.1",
@@ -60,7 +61,7 @@ ok("the top speed in the run is reported per arm", R.per.dive.medianMaxRunSpeed 
 
 console.log("\n5. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberGunDive.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-gun-dive.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-gun-dive.json")));
+ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-gun-dive.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-gun-dive.json")));
 ok("it flies the dive-shape round's flyArm with its own shapes; brain/autopilotFlight.mjs is not edited by it", /DS\.flyArm\(seed, arm, DS\.SECONDS, SHAPES\)/.test(src) && !/fs\.writeFileSync\([^)]*autopilot/.test(src));
 ok("this gate flies no seed of the round (only seed 9)", ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 

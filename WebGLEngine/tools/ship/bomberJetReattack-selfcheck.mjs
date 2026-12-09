@@ -10,6 +10,7 @@
 //   K5 (2026-12-09, the geometry argument) the extension point ignores the given geometry -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberJetReattack.mjs";
@@ -48,6 +49,6 @@ ok("at the bars -> all three readings; one short -> NOT SHOWN", R.r1 === "IT BRI
 ok("!! check 1: if the silent jets never attack twice, the arm is VOID", Object.values(T.reading(plant(5, 11, 10, 60, 52, 0))).slice(2).every((v) => v === "VOID"));
 ok("report: attacks counted, hits after the first re-attack from the bomber's hits at that moment", R.per["slide+reattack"].attacks === 192 && R.per["slide+reattack"].hitsAfterFirstReattack === 32 * 6);
 const src = fs.readFileSync(path.join(HERE, "bomberJetReattack.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly twice; it uses the slide round's slidePilot; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && /JS\.slidePilot\(/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+ok("it refuses to fly twice; it uses the slide round's slidePilot; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && /JS\.slidePilot\(/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

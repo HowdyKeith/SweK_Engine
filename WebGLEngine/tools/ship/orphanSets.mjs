@@ -356,6 +356,28 @@ export const RECORDED = Object.freeze({
         "tools/ship/takeEvadePingaway.mjs",
         // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade type round command (brain/SUB_EVADE_TYPE_WIP.md), the same shape; the mutation harness names it as its example target, a mention and not a wire.
         "tools/ship/takeEvadeType.mjs",
+        // 2026-12-09 (v4943) -- ARRIVED through the publish merge of six chat branches: the bomber line's re-attack, dive and zoom study commands (docs/BOMBER-*.md)
+        // and series B's FOLLOW-UP 19-29 study and audit commands (brain/HANDOFF_SERIES_B_NAV.md; registered there as 14-24 on their own numbering). Each is run as the
+        // command its registration names and is called by nothing but its own gate; recorded by name, a rise said as one, the disposition v4934-v4939 gave the same class.
+        // This line's own arrival (tools/ship/headToHead102Cmd.mjs) was not recorded: its one export moved into tools/ship/headToHead102.mjs instead.
+        "tools/ship/bomberBoomZoom.mjs",
+        "tools/ship/bomberReattackHeading.mjs",
+        "tools/ship/bomberReattackLineup.mjs",
+        "tools/ship/bomberReattackRecord.mjs",
+        "tools/ship/bomberScaleToday.mjs",
+        "tools/ship/bomberShortDive.mjs",
+        "tools/ship/bomberSyncDive.mjs",
+        "tools/ship/bomberTurretReach.mjs",
+        "tools/ship/subAvoidDirectionStudy.mjs",
+        "tools/ship/subAvoidEdgeStudy.mjs",
+        "tools/ship/subAvoidMissionStudy.mjs",
+        "tools/ship/subAvoidRouteAudit.mjs",
+        "tools/ship/subAvoidSteerStudy.mjs",
+        "tools/ship/subAvoidStuckAudit.mjs",
+        "tools/ship/subAvoidStuckStudy.mjs",
+        "tools/ship/subEnergyAdaptiveStudy.mjs",
+        "tools/ship/subShipAwareStudy.mjs",
+        "tools/ship/subShipRouteStudy.mjs",
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
     proseRescued: Object.freeze([
@@ -820,6 +842,17 @@ export const RECORDED = Object.freeze({
         "tools/ship/subCrabReplicateStudy.mjs",
         "tools/ship/subEnergyStudy.mjs",
         "tools/ship/subEstCurrentStudy.mjs",
+        // 2026-12-09 (v4943) -- ARRIVED in the prose-rescued population through the same merge: the same commands, held by the reportingTools rows and registrations
+        // that name them rather than by an import. Recorded by name; headToHead102Cmd.mjs was paid down instead (no exports left).
+        "tools/ship/bomberReattackRecord.mjs",
+        "tools/ship/subAvoidDirectionStudy.mjs",
+        "tools/ship/subAvoidEdgeStudy.mjs",
+        "tools/ship/subAvoidMissionStudy.mjs",
+        "tools/ship/subAvoidSteerStudy.mjs",
+        "tools/ship/subAvoidStuckStudy.mjs",
+        "tools/ship/subEnergyAdaptiveStudy.mjs",
+        "tools/ship/subShipAwareStudy.mjs",
+        "tools/ship/subShipRouteStudy.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.

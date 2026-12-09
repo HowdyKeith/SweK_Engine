@@ -8,6 +8,7 @@
 //   R3 the reach read at 20 s, not 10                         -> 2 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberTurretReach.mjs";
@@ -44,7 +45,7 @@ ok("the median over seeds (one slow seed does not move it); not killed is never;
 
 console.log("\n5. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberTurretReach.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to run again once its record exists; it silences the target's gun", /if \(fs\.existsSync\(OUT\)\)[^\n]*not run again/.test(src) && /tgt\.fires = false/.test(src));
+ok("it refuses to run again once its record exists; it silences the target's gun", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && /tgt\.fires = false/.test(src));
 ok("this gate runs no grid seed", ![...me.matchAll(/(?:holdTarget|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

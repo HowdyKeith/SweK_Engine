@@ -12,6 +12,7 @@
 //   Z5 reading 3's bar the wrong way (more lost reads as living longer) -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSecondPassAngle.mjs";
@@ -67,7 +68,7 @@ ok("a planted set with the same first leaves everywhere is not void", R.void.len
 
 console.log("\n6. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberSecondPassAngle.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-second-pass-angle.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-second-pass-angle.json")));
+ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-second-pass-angle.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-second-pass-angle.json")));
 ok("this gate flies no seed of the round (only seed 9)", ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

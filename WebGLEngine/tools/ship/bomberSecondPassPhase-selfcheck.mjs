@@ -10,6 +10,7 @@
 //   W4 the readings' share at a half, not two thirds             -> 2 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSecondPassPhase.mjs";
@@ -26,7 +27,7 @@ const used = [[1, 5], [101, 108], [201, 216], [301, 316], [401, 432], [501, 532]
 ok("!! seeds 701-732, fresh: none in any earlier bomber round's set", J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 701 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)));
 ok("!! the three firing arms of the angle round, the tail's cone 0.6 rad, the share two thirds", J(T.ARMS) === J(["behind", "high", "low"]) && T.ARMS.every((a) => ANG.ARMS.includes(a)) && T.TAIL_CONE === 0.6 && T.SHARE === 2 / 3);
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SECOND-PASS-PHASE.md"), "utf8");
-ok("the registration says the same", /Fresh seeds 701-732/.test(note) && /NO CHANGE TO THE FIGHT/.test(note) && /at least two thirds/.test(note) && /more than 0\.6 rad off/.test(note));
+ok("the registration says the same", /Fresh seeds 701-732/.test(note) && /NO CHANGE TO THE FIGHT/.test(note.replace(/\s+/g, " ")) && /at least two thirds/.test(note) && /more than 0\.6 rad off/.test(note));
 
 console.log("\n2. THE ANGLE OFF THE TAIL (seed 9's bomber, heading 2.08 rad, nose 0.16 rad up)");
 const st = BF.build(9, "head-on").arena.crafts[0].state, at = F.attitude(st), f = [Math.cos(at.heading), -Math.sin(at.heading)], ang = (d) => T.offTail(st, [st.pos[0] + d[0], st.pos[1] + d[1], st.pos[2] + d[2]]);
@@ -56,7 +57,7 @@ ok("one of each -> BOTH; no second-pass losses -> BOTH and NOT SHOWN", R.high.wh
 
 console.log("\n6. THE COMMAND");
 const src = fs.readFileSync(path.join(HERE, "bomberSecondPassPhase.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-second-pass-phase.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-second-pass-phase.json")));
+ok("it refuses to fly again once its record exists, and writes to brain/rig-results/bomber-second-pass-phase.json", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && T.OUT.endsWith(path.join("brain", "rig-results", "bomber-second-pass-phase.json")));
 ok("it flies the angle round's arena, imported, not a copy", /ANG\.armArena\(seed, arm\)/.test(src) && !/function armArena/.test(src));
 ok("this gate flies no seed of the round (only seed 9)", ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 

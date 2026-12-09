@@ -7,6 +7,7 @@
 //   L3 rams left out of bombers down            -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScaleToday.mjs";
@@ -28,6 +29,6 @@ const plant = T.ARMS.flatMap((a, k) => Array.from({ length: 16 }, (_, i) => ({ s
 const R = T.reading(plant);
 ok("rams count as down and are split out; the balanced scales are the contested ones", R.per[T.ARMS[3]].down === 3 && R.per[T.ARMS[3]].rammed === 1 && R.per[T.ARMS[3]].shotDown === 2 && J(R.balanced["trainer/stern"]) === J([4]) && J(R.balanced["jet/stern"]) === J([2, 3, 4]))   // planted: arm k has k down -- trainer/stern 3, 4, 5; jet/stern 9, 10, 11;
 const src = fs.readFileSync(path.join(HERE, "bomberScaleToday.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+ok("it refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

@@ -7,6 +7,7 @@
 //   N3 the slide also replaces the target altitude    -> 1 red
 "use strict";
 import fs from "node:fs";
+import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberJetSlide.mjs";
@@ -36,6 +37,6 @@ const R = T.reading(plant(11, 13, 1, 12));
 ok("rams 11 -> 1, shot 13 -> 12: IT STOPS RAMMING, AT LEAST AS MANY; a slide arm that never slid is VOID", R.r1 === "IT STOPS RAMMING" && R.r2 === "IT SHOOTS DOWN AT LEAST AS MANY" && R.r3 === "NOT SHOWN" &&
     T.reading(plant(11, 13, 1, 12).map((f) => ({ ...f, fighters: f.fighters.map(({ extra, ...x }) => x) }))).r1 === "VOID", J([R.r1, R.r2]));
 const src = fs.readFileSync(path.join(HERE, "bomberJetSlide.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+ok("it refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*process\.exit\(1\)/.test(codeOnly(src)) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

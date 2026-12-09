@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-09T09:27:48.341Z",
+ "captured": "2026-12-09T10:44:24.683Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -273,20 +273,20 @@
   "tools/ship/headToHead95-selfcheck.mjs": 819,
   "brain/sleighRun-selfcheck.mjs": 3686,
   "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 14336,
-  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": 20719,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": 18010,
   "brain/subAvoidMissionNav-selfcheck.mjs": 15226,
   "brain/subAvoidSteerMissionNav-selfcheck.mjs": 23893,
   "brain/subAvoidStuckMissionNav-selfcheck.mjs": 15848,
   "brain/subEnergyAdaptiveNav-selfcheck.mjs": 17455,
-  "brain/subShipAwareNav-selfcheck.mjs": 23423,
+  "brain/subShipAwareNav-selfcheck.mjs": 18309,
   "brain/subShipRouteNav-selfcheck.mjs": 13113,
-  "physics/learned/nedoClothProposer-selfcheck.mjs": 60072,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": 52021,
   "render/xmasPack-selfcheck.mjs": 55,
   "tools/ship/bomberSecondPass-selfcheck.mjs": 2397,
   "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 2817,
   "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 2758,
   "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": 2445,
-  "tools/ship/flyGainDirectionGate-selfcheck.mjs": 84065,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": 71671,
   "tools/ship/headToHead102-selfcheck.mjs": 15148,
   "tools/ship/headToHead96-selfcheck.mjs": 19412,
   "tools/ship/headToHead97-selfcheck.mjs": 6794,
@@ -300,7 +300,7 @@
   "tools/ship/subAvoidExitAudit-selfcheck.mjs": 16964,
   "tools/ship/subAvoidMissionStudy-selfcheck.mjs": 4620,
   "tools/ship/subAvoidRouteAudit-selfcheck.mjs": 514,
-  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": 26393,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": 21656,
   "tools/ship/subAvoidSteerStudy-selfcheck.mjs": 2532,
   "tools/ship/subAvoidStuckAudit-selfcheck.mjs": 17082,
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 2479,
@@ -579,20 +579,20 @@
   "tools/ship/headToHead95-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "brain/sleighRun-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": "2026-12-09T10:44:24.683Z",
   "brain/subAvoidMissionNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "brain/subAvoidSteerMissionNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "brain/subAvoidStuckMissionNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "brain/subEnergyAdaptiveNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "brain/subShipAwareNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "brain/subShipAwareNav-selfcheck.mjs": "2026-12-09T10:44:24.683Z",
   "brain/subShipRouteNav-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "physics/learned/nedoClothProposer-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "physics/learned/nedoClothProposer-selfcheck.mjs": "2026-12-09T10:44:24.683Z",
   "render/xmasPack-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberSecondPass-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/flyGainDirectionGate-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": "2026-12-09T10:44:24.683Z",
   "tools/ship/headToHead102-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/headToHead96-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/headToHead97-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
@@ -606,7 +606,7 @@
   "tools/ship/subAvoidExitAudit-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subAvoidMissionStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subAvoidRouteAudit-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": "2026-12-09T10:44:24.683Z",
   "tools/ship/subAvoidSteerStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subAvoidStuckAudit-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
@@ -2356,9 +2356,9 @@
    14336
   ],
   "brain/subAvoidEdgeMissionNav-selfcheck.mjs": [
-   20353,
    21130,
-   20719
+   20719,
+   18010
   ],
   "brain/subAvoidMissionNav-selfcheck.mjs": [
    14897,
@@ -2381,9 +2381,9 @@
    17455
   ],
   "brain/subShipAwareNav-selfcheck.mjs": [
-   22184,
    18840,
-   23423
+   23423,
+   18309
   ],
   "brain/subShipRouteNav-selfcheck.mjs": [
    14060,
@@ -2391,9 +2391,9 @@
    13113
   ],
   "physics/learned/nedoClothProposer-selfcheck.mjs": [
-   64763,
    57372,
-   60072
+   60072,
+   52021
   ],
   "render/xmasPack-selfcheck.mjs": [
    56,
@@ -2421,9 +2421,9 @@
    2445
   ],
   "tools/ship/flyGainDirectionGate-selfcheck.mjs": [
-   78016,
    80174,
-   84065
+   84065,
+   71671
   ],
   "tools/ship/headToHead102-selfcheck.mjs": [
    14408,
@@ -2491,9 +2491,9 @@
    514
   ],
   "tools/ship/subAvoidSteerAudit-selfcheck.mjs": [
-   23595,
    23262,
-   26393
+   26393,
+   21656
   ],
   "tools/ship/subAvoidSteerStudy-selfcheck.mjs": [
    2145,
