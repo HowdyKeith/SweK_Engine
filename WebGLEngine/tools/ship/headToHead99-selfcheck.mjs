@@ -6,7 +6,12 @@
 // trainer on the CPU on procedural sheets, graded against the released weights and XPBD on H96's scenes).
 //   1 CONSTANTS AND ARMS   2 OUR WEIGHTS   3 THE LOGS   4 OUR FORWARD PASS AGAINST PYTORCH   5 A REAL RUN (two steps)
 //   6 READINGS (the five parts in every branch)   7 CHECKS (each row broken)   8 REPORT AND GOLDEN LINES
-// SABOTAGE LOG: (filled in by the mutation pass)
+// SABOTAGE LOG (2026-12-09, a serial mutation pass in an isolated copy of the tree, one mutant per code line and operator, the file
+//   restored and compared byte for byte after each): headToHead99.mjs, 60 mutants, 50 red on the first pass. Of the 10 alive, three
+//   were gaps and got rows: the last loss window's edge (step end - 1000 is outside it), a sheet with only one side 21 (not H96's
+//   21x21), and the forward bound at exactly 1e-12 (within). Re-mutated, those lines are red. The 7 left are equivalent: `!!`
+//   dropped where only truthiness is read (5), `1e-12` and `2000` inside a check's name, and `&&` -> `||` in the loss filter,
+//   which differs only on a NaN loss, which JSON cannot carry.
 // NOT CHECKED, said plainly: the 300-step run (headToHead99Cmd.mjs run; smoke-run here at 3 steps, every row green but
 //   H96's 4.9 and 4.10, which 3 steps are meant to turn red); the training itself (tools/ship/nedoTrainCpu.py ran once,
 //   here; its log and sheet log are what this gate reads); NeDO's Python (nedoFixtures.py ran once with our checkpoint).
@@ -52,11 +57,11 @@ sec("3. THE LOGS");
     const t = X.trainLog(TRAIN), s = X.sheetLog(SHEETS);
     ok("!! the training log reaches step 20000 (201 rows, every 100 steps from step 1), with losses in both 1000-step windows", t.lastStep === 20000 && t.rows === 201 && Number.isFinite(t.first) && Number.isFinite(t.last), `first ${t.first.toFixed(4)}, last ${t.last.toFixed(4)}, ${t.resets} resets, ${t.seconds.toFixed(0)} s`);
     ok("!! the sheet log: every sheet 8 to 16 a side and none of them 21x21", s.sheets > 0 && s.minSide === 8 && s.maxSide === 16 && s.h96 === 0, `${s.sheets} sheets`);
-    const T = X.trainLog('{"step": 1, "loss": 1}\n{"event": "x"}\n{"step": 100, "loss": 3}\n{"step": 1000, "loss": 5}\n{"step": 1100, "loss": null}\n{"step": 2100, "loss": 7, "resets": 4, "seconds": 9}\n');
-    ok("!! the windows by hand: the first is steps up to 1000 (1, 3, 5 -> 3), the last is the 1000 steps before the end (2100 only -> 7; a null loss is skipped); event lines are not steps",
-        T.rows === 5 && T.lastStep === 2100 && T.first === 3 && T.last === 7 && T.resets === 4 && T.seconds === 9);
-    const S = X.sheetLog('{"W": 21, "H": 21}\n{"W": 7, "H": 30}\n');
-    ok("!! a 21x21 sheet is counted, and the sides' range is read from both W and H", S.h96 === 1 && S.minSide === 7 && S.maxSide === 30 && S.sheets === 2 && X.sheetLog("").sheets === 0 && X.sheetLog("").minSide === null);
+    const T = X.trainLog('{"step": 1, "loss": 1}\n{"event": "x"}\n{"step": 100, "loss": 3}\n{"step": 1000, "loss": 5}\n{"step": 1100, "loss": 9}\n{"step": 2000, "loss": null}\n{"step": 2100, "loss": 7, "resets": 4, "seconds": 9}\n');
+    ok("!! the windows by hand: the first is steps up to 1000 (1, 3, 5 -> 3), the last is the 1000 steps after step end - 1000 (step 1100 is not in it, 2000's null loss is skipped: 7); event lines are not steps",
+        T.rows === 6 && T.lastStep === 2100 && T.first === 3 && T.last === 7 && T.resets === 4 && T.seconds === 9);
+    const S = X.sheetLog('{"W": 21, "H": 21}\n{"W": 7, "H": 30}\n{"W": 21, "H": 8}\n');
+    ok("!! a 21x21 sheet is counted (a 21x8 one is not), and the sides' range is read from both W and H", S.h96 === 1 && S.minSide === 7 && S.maxSide === 30 && S.sheets === 3 && X.sheetLog("").sheets === 0 && X.sheetLog("").minSide === null);
 }
 
 sec("4. OUR FORWARD PASS AGAINST PYTORCH");
@@ -128,6 +133,7 @@ sec("7. CHECKS");
     ];
     const missed = rows.filter(([f, n]) => !red(f, n)).map(([, n], i) => `${i}:${n}`);
     ok("!! each check broken goes red alone (17 breakages: 3 of 1, 6 of 2, 2 of 3, three of H96's, one of 5, two of 6)", missed.length === 0, missed.join(" "));
+    ok("!! 1e-12 exactly is within (check 3 green)", red((a) => { a.forward.f64 = 1e-12; }, ""));
     ok("!! and a NeDO arm of ours that is not finite is a finding for D, not a failed check (H96's checks run on XPBD's arms)", red((a) => { a.results.TWIST.arms["NEDO-OURS-5"].finite = false; }, ""));
 }
 

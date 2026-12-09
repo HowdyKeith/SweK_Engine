@@ -78,6 +78,12 @@ else {
     const fw = await H.forwardCompare(FX, W, network);
     ok("!! check 1 on this box's adapter: every network fixture's update within 1e-5 of the largest, its log scale within 1e-5", fw.length === 3 && fw.every((c) => c.update <= 1e-5 && c.logScale <= 1e-5), fw.map((c) => `${c.case} ${c.update.toExponential(2)}/${c.logScale.toExponential(2)}`).join(", "));
     ok("!! and not by accident: every update differs from the port's by more than zero (float32 against float64)", fw.every((c) => c.update > 0));
+    const off = await H.forwardCompare(FX, W, (i, p, g) => { const o = NN.forward(W, i, p, g); return { update: o.update.map((v) => v * 1.001), logScale: o.logScale.map((v) => v + 1e-4) }; });
+    ok("!! the comparison's arithmetic: a network whose update is the port's times 1.001 and whose log scale is 1e-4 off reads 1e-3 of the largest and 1e-4 on each fixture",
+        off.length === 3 && off.every((c) => Math.abs(c.update - 1e-3) < 1e-12 && Math.abs(c.logScale - 1e-4) < 1e-12), J(off.map((c) => [c.update, c.logScale])));
+    { let clock = 0, calls = 0; const tm = await H.timing(W, async () => { calls++; clock += 10; return null; }, 4, () => clock);
+      ok("!! the timing's arithmetic on a fake clock that only the network moves (10 a call): one warm-up then 4 calls each, the network 10 ms a call, the port 0, on HANG's 441 vertices",
+          calls === 5 && tm.gpuMs === 10 && tm.jsMs === 0 && tm.reps === 4 && tm.n === 441, J({ calls, ...tm })); }
     const c0 = FX.network[1], g0 = NN.meshGraph(c0.n, c0.edges), inp = { gradient: c0.gradient, lastGradient: c0.lastGradient, lastUpdate: c0.lastUpdate, logScale: c0.logScale };
     const r0 = await network(inp, c0.pinned, g0);
     ok("!! the raw gradient handed back is the gradient with the pinned vertices zeroed, as the port's", J(Array.from(r0.rawGradient)) === J(Array.from(NN.forward(W, inp, c0.pinned, g0).rawGradient)));
@@ -204,6 +210,8 @@ const R = {
         v((r) => { r.solver.hang[1] = 1.01e-6; })[1].endsWith("NO") && v((r) => { r.solver.hang = [1e-6, 1e-6]; })[1].endsWith("NO") && v((r) => { r.solver.hang = [1e-6, 1e-6, 1e-6]; })[1].endsWith("YES") && v((r) => { delete r.solver; })[1].endsWith("NO"));
     ok("!! C is FASTER only when the GPU's milliseconds are below JavaScript's; a tie or no timing reads SLOWER with ? for what is missing",
         v((r) => { r.timing.gpuMs = 79.9; })[2].endsWith("79.9 MS AGAINST JAVASCRIPT 80.0 MS -- FASTER") && v((r) => { r.timing.gpuMs = 80; })[2].endsWith("-- SLOWER") && v((r) => { delete r.timing; })[2] === "GPU NETWORK PER ITERATION ON A 21X21 SHEET: ? MS AGAINST JAVASCRIPT ? MS -- SLOWER");
+    ok("!! a NaN millisecond count is no timing (?), and with no forward results A reads 0 OF 3",
+        v((r) => { r.timing.gpuMs = NaN; })[2] === "GPU NETWORK PER ITERATION ON A 21X21 SHEET: ? MS AGAINST JAVASCRIPT ? MS -- SLOWER" && v((r) => { r.forward = []; })[0].endsWith("ON 0 OF 3 FIXTURES") && v((r) => { delete r.forward; })[0].endsWith("ON 0 OF 3 FIXTURES"));
 }
 
 sec("9. REPORT AND GOLDEN LINES");

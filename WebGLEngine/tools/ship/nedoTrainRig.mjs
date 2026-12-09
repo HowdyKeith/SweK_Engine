@@ -107,7 +107,7 @@ export function verdictOf(res, lastStep) {
 /** The checks of a run that trained. (1) is the prerequisite check, which a run that got this far passed; a box without them never gets here (NOT RUN). */
 export function checksOf(au, opts = {}) {
     const steps = opts.steps ?? X96.STEPS, w = au.weights, t = au.train, fw = au.forward, pre = au.prereqs || [];
-    const h96 = au.results ? X96.checksOf(au, { armIds: XPBD_IDS, steps }).filter((r) => /^(1|4|5|6|7|8|9|10) /.test(r.name)) : [{ name: "4 H96'S CHECKS", ok: false, detail: "no scene results" }];
+    const h96 = au.results ? X96.checksOf(au, { armIds: XPBD_IDS, steps }).filter((r) => /^(1|4|5|6|7|8|9|10) /.test(r.name)) : [{ name: "1-10 H96'S CHECKS", ok: false, detail: "no scene results" }];
     const sameFns = !!au.results && X96.SCENES.every((s) => au.results[s] && REPRO_IDS.every((id) => { const a = au.results[s].arms[id]; return a && Array.isArray(a.gaps) && "drift" in a && "excess" in a; }));
     return [
         { name: "1 THE PREREQUISITE CHECK REPORTED ALL FIVE ITEMS, EACH PRESENT", ok: pre.length === 5 && pre.every((i) => i.ok === true), detail: `${pre.filter((i) => i.ok).length} of ${pre.length}` },

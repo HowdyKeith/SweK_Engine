@@ -6,7 +6,12 @@
 // NeDO's own data, graded as NEDO-REPRO on H96's scenes).
 //   1 CONSTANTS AND ARMS   2 THE GPU LIST   3 THE FAKE TREE, EACH ITEM MISSING IN TURN   4 NOT RUN
 //   5 THE WEIGHTS AND THE LOG   6 A REAL RUN (two steps, H99's weights standing in)   7 READINGS   8 CHECKS   9 REPORT
-// SABOTAGE LOG: (filled in by the mutation pass)
+// SABOTAGE LOG (2026-12-09, a serial mutation pass in an isolated copy, one mutant per code line and operator, restored and compared
+//   byte for byte): nedoTrainRig.mjs, 82 mutants, 68 red on the first pass. Of the 14 alive, six were gaps and got rows: the Python
+//   line's text (CUDA or not, `missing`), the 0.01 display boundary (the drift is now 0.0100 in the golden line), a run with no scene
+//   results (it now fails as `4.4.1-10` rather than borrowing H96's check-4 label, a name the first pass showed was ambiguous), and the
+//   1e-12 edge. Re-run whole: 74 of 82 red. The 8 left are equivalent: `!!` dropped where only truthiness is read (6), `&&` inside the
+//   clone command's text, and `1e-12` inside a check's name.
 // NOT CHECKED, said plainly: the training (no GPU and no licensed data here: headToHead100Cmd.mjs check on this box
 //   prints NOT RUN with items 1, 2, 4 and 5 missing, which is the right answer here); the command's nvidia-smi and Python
 //   probes (they run only in the command); nedoStamp.py (its lines stamped H99's manifest by hand, here, once).
@@ -87,6 +92,9 @@ sec("4. NOT RUN");
     const L = X.notRunLines(its);
     ok("!! the NOT RUN message names the missing items and gives each its fix; present items print ok without one",
         L[0] === "NOT RUN: 4 of 5 prerequisite(s) missing -- 1, 2, 4, 5" && L.length === 6 && L[3] === "PREREQ ok   3 NEDO: HEAD 5f9e94f" && L[1].startsWith("PREREQ MISSING 1 GPU: nvidia-smi lists no GPU -- an NVIDIA GPU with at least 10 GB") && /smpl\.is\.tue\.mpg\.de/.test(L[4]) && /prepare_data\.py --config train\.yaml/.test(L[5]), L.join(" | "));
+    const py = (python) => X.prereqs({ ...GOOD, python })[1].what;
+    ok("!! the Python line says what it found: versions, CUDA or not, and `missing` for each absent one",
+        py(GOOD.python) === "torch 2.9.0+cu128 (CUDA), warp 1.10.0, triton 3.5.0" && py({ cuda: false, warp: "1" }) === "torch missing (no CUDA), warp 1, triton missing", py({ cuda: false, warp: "1" }));
     ok("!! and none when everything is there", X.notRunLines(items({ ...GOOD, datasets: Object.fromEntries(X.DATASETS.map((d) => [d, true])), caches: { ...X.CACHES } })) === null);
     const R = X.report({ prereqs: its, notRun: true });
     ok("!! a NOT RUN run's report is the NOT RUN message and nothing else (no verdict, no NOT WEIGHED); no prerequisite list at all is NOT RUN too",
@@ -122,7 +130,7 @@ function mkAu(edit) {
         X97.NEDO_ITERS.forEach((k, i) => {
             arms[`XPBD-MATCHED-${k}`] = { gaps: fill(BASE[s].M[i]), excess: 1e-13, ran: 300, finite: true, pins: true, ms: 1.5, drift: 0.02, vmax: 0.5 };
             arms[`NEDO-${k}`] = { gaps: fill(BASE[s].N[i]), excess: 1e-13, ran: 300, finite: true, pins: true, ms: 4 * k, drift: 0.01, vmax: 0.6 };
-            arms[`NEDO-REPRO-${k}`] = { gaps: fill(BASE[s].R[i]), excess: 1e-13, ran: 300, finite: true, pins: true, ms: 4 * k, drift: 0.015, vmax: 0.65 };
+            arms[`NEDO-REPRO-${k}`] = { gaps: fill(BASE[s].R[i]), excess: 1e-13, ran: 300, finite: true, pins: true, ms: 4 * k, drift: 0.01, vmax: 0.65 };
         });
         results[s] = { scene: s, ref: { id: "REF", ms: 100, pins: true, finite: true, steps: 300, contact: s === "DRAPE" ? 1e-6 : 0, minApart: 0.03 }, arms, solves: { count: 3000, converged: 3000, tight: 2900, iterations: [50, 60] } };
     }
@@ -161,6 +169,8 @@ sec("8. CHECKS");
     ];
     const missed = rows.map(([f, n], i) => [i, n, names(C(f))]).filter(([, n, got]) => got !== n);
     ok("!! each check broken goes red alone (12 breakages)", missed.length === 0, J(missed));
+    ok("!! the edges: 1e-12 exactly is within (4.3 green); a run with no scene results fails H96's checks and 4.5 rather than throwing",
+        red((a) => { a.forward.f64 = 1e-12; }, "") && names(C((a) => { a.results = undefined; })) === "4.4.1-10,4.5", names(C((a) => { a.results = undefined; })));
     ok("!! a reproduced arm that is not finite is a finding, not a failed check", red((a) => { a.results.HANG.arms["NEDO-REPRO-20"].finite = false; }, ""));
 }
 
@@ -169,7 +179,7 @@ sec("9. REPORT");
     const L = X.report(mkAu());
     ok("!! the lines: the box, the training, 27 gaps, 13 checks, the verdict",
         L.length === 1 + 1 + 27 + 13 + 1 && L[0] === "BOX NVIDIA GeForce RTX 4090, 24564 MiB; torch 2.9.0+cu128, warp 1.10.0, triton 3.5.0" && L[1] === "TRAINING 500000 steps in 2900.0000 s of wall time; final loss 0.0123"
-        && L[4] === "GAP HANG NEDO-REPRO-5: median 0.3000 p90 0.3000; DRIFT 0.0150; ran 300; fastest vertex 0.6500 m/s" && L[L.length - 1] === "VERDICT: " + X.verdictOf(mkAu().results, 500000), L.slice(0, 5).join(" | "));
+        && L[4] === "GAP HANG NEDO-REPRO-5: median 0.3000 p90 0.3000; DRIFT 0.0100; ran 300; fastest vertex 0.6500 m/s" && L[L.length - 1] === "VERDICT: " + X.verdictOf(mkAu().results, 500000), L.slice(0, 5).join(" | "));
     const B = X.report(mkAu((a) => { a.train.lastStep = 400000; delete a.results.HANG.arms["XPBD-MATCHED-5"]; }));
     ok("!! a failed check prints NOT WEIGHED in place of the verdict; a missing arm prints `missing`", B[B.length - 1].startsWith("NOT WEIGHED: ") && /-- 3\b/.test(B[B.length - 1]) && B.includes("GAP HANG XPBD-MATCHED-5: missing") && !B.some((l) => l.startsWith("VERDICT")), B[B.length - 1]);
 }
