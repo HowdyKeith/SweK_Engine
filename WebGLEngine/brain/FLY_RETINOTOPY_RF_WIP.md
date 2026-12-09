@@ -5602,3 +5602,14 @@ Keith, 2026-12-08: "go ahead with the T4/T5 status check" (the second of Part 12
 
 **What follows, as registered (Part 129).**
 - **THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT:** Part 128's suspicion of the left LPLC2's reconstruction stands, unweakened. The next step is Keith's. The way on Part 128 named first is to read the left as provisional until its LPLC2 cells are proofread like the right's, and keep the right as the model's fly.
+
+## Keith's decision on the left side, 2026-12-09 (not a Part: nothing is run)
+
+Keith, 2026-12-09: "Treat the left as provisional until its LPLC2 cells are proofread like the right's, and keep the right as the model's fly." This is the first way on named after Part 128, chosen once Part 130 found the preliminary stage is the left LPLC2 cells' alone.
+
+What it means for this line from now on:
+- **The right side is the model's fly.** Ache 2019's data are the right Giant Fiber's, and the right per-cell population is what the model is held to (Parts 85-92 and 96-97, AS THE FLY with von Reyn's LC4).
+- **The left is PROVISIONAL.**
+  - Its LPLC2 cells are "Prelim Roughly traced", with 0.75-0.78 of the right's inputs (Part 128). Every other cell type checked on the left is reviewed (Part 130).
+  - Its results stay in this file as measured, but are no longer read as a failed replication of the fly. No further round chases the left-right gap on the present reconstruction.
+- **What would reopen it:** a male-cns release in which the left LPLC2 cells are proofread like the right's ("Roughly traced" or better). Then re-fetch them (Part 127's tools) and re-run the left per-cell population once. Until then the left is not a question this line asks.

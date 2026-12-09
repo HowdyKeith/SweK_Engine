@@ -130,6 +130,12 @@
   "brain/stealthMotion-selfcheck.mjs": 2679,
   "render/subAquarium3dDark-selfcheck.mjs": 78,
   "render/subAquariumKinds-selfcheck.mjs": 97,
+  "brain/sleighRun-selfcheck.mjs": 2178,
+  "tools/ship/sleighPage-selfcheck.mjs": 17300,
+  "render/xmasPack-selfcheck.mjs": 45,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": 1301,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 1505,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 1642,
   "tools/ship/headToHead96-selfcheck.mjs": 11770,
   "tools/ship/headToHead97-selfcheck.mjs": 4277
  },
@@ -261,6 +267,12 @@
   "brain/stealthMotion-selfcheck.mjs": "2026-11-20T17:23:50.511Z",
   "render/subAquarium3dDark-selfcheck.mjs": "2026-11-20T17:23:50.511Z",
   "render/subAquariumKinds-selfcheck.mjs": "2026-11-20T17:23:50.511Z",
+  "brain/sleighRun-selfcheck.mjs": "2026-12-08T20:42:25.475Z",
+  "tools/ship/sleighPage-selfcheck.mjs": "2026-12-08T20:54:51.365Z",
+  "render/xmasPack-selfcheck.mjs": "2026-12-08T20:54:51.365Z",
+  "tools/ship/bomberSecondPass-selfcheck.mjs": "2026-12-08T21:47:43.354Z",
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-08T22:11:36.962Z",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "2026-12-08T22:17:46.000Z",
   "tools/ship/headToHead96-selfcheck.mjs": "2026-12-09T02:48:24.855Z",
   "tools/ship/headToHead97-selfcheck.mjs": "2026-12-09T02:48:24.855Z"
  },
@@ -392,6 +404,12 @@
   "brain/stealthMotion-selfcheck.mjs": "alone",
   "render/subAquarium3dDark-selfcheck.mjs": "alone",
   "render/subAquariumKinds-selfcheck.mjs": "alone",
+  "brain/sleighRun-selfcheck.mjs": "alone",
+  "tools/ship/sleighPage-selfcheck.mjs": "alone",
+  "render/xmasPack-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPass-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "alone",
   "tools/ship/headToHead96-selfcheck.mjs": "alone",
   "tools/ship/headToHead97-selfcheck.mjs": "alone"
  },
@@ -523,6 +541,12 @@
   "brain/stealthMotion-selfcheck.mjs": 0,
   "render/subAquarium3dDark-selfcheck.mjs": 0,
   "render/subAquariumKinds-selfcheck.mjs": 0,
+  "brain/sleighRun-selfcheck.mjs": 0,
+  "tools/ship/sleighPage-selfcheck.mjs": 0,
+  "render/xmasPack-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 0,
   "tools/ship/headToHead96-selfcheck.mjs": 0,
   "tools/ship/headToHead97-selfcheck.mjs": 0
  },
@@ -1073,6 +1097,36 @@
    94,
    92,
    97
+  ],
+  "brain/sleighRun-selfcheck.mjs": [
+   2272,
+   2233,
+   2178
+  ],
+  "tools/ship/sleighPage-selfcheck.mjs": [
+   16067,
+   16759,
+   17300
+  ],
+  "render/xmasPack-selfcheck.mjs": [
+   35,
+   57,
+   45
+  ],
+  "tools/ship/bomberSecondPass-selfcheck.mjs": [
+   1362,
+   1411,
+   1301
+  ],
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": [
+   1406,
+   1501,
+   1505
+  ],
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": [
+   1454,
+   1457,
+   1642
   ],
   "tools/ship/headToHead96-selfcheck.mjs": [
    11451,

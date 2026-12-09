@@ -705,10 +705,29 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // follow-up 15 and this line's fly rounds): files 6558 -> 6685, read off the gate (recordDrift's report), not set.
     // 2026-12-04 -- the v4938 publish merge (ccr-ca830954's H87, H88, the coin pusher and its Jolt page, the denoiser's rounds 89-91, epic-cori's mate studies,
     // the fly escape and gain rounds): files 6685 -> 6759, read off the gate (recordDrift's report), not set.
+    // 2026-12-08 -- the dock's cards: ui/dockNotify.js, ui/peerRequestNotify.js and ui/dockNotify-selfcheck.mjs: files 6896 -> 6899, read off recordDrift.
     // 2026-12-08 -- the v4942 merge (crab rounds 55-58: brain/crabThr55.mjs, tools/extractFish4bEWeights.mjs and two more): files 6892 -> 6896, read off recordDrift.
     // 2026-12-08 -- the PDF Extract page: ai-bridge/pdfExtractBridge.js and its gate: files 6890 -> 6892, read off recordDrift.
     // 2026-12-09 -- tools/ship/serverZoom-selfcheck.mjs: files 6896 -> 6897, read off recordDrift.
-    files: 6897,                              // was 6896 (the server zoom gate); was 6892 (the v4942 merge); was 6890 (the PDF Extract page); was 6759 (the v4939 merge); was 6685; was 6558; 2026-11-30 (the catch-up round; was 6509: +49, this line's rounds since v4926 -- the LPLC2 population, the bomber classes and seat-gunner training, the downloaded-model pickers and rigs, the aquarium and stations rounds, series B follow-ups 16 to 19; read off the census, not typed); v4926 (was 5586: +67, this round's modules, gates and the eight study commands); v4912 (was 5201 at v4911; see the line above); v4911 (Rounds 11-13: the planner seat, its audit libraries, the perturbed twin and the tolerance sweep, their commands and gates -- 5180 -> 5193, ES modules 4871 -> 4884, closures 4682 -> 4695, async/await 1986 -> 1987, Promises 501 -> 502). v4910 (the FSR4 branch's rounds 70-76 merged over v4908 -- 5142 -> 5150: the temporal modules, study, GPU pass, live page and their gates (ES modules +8, closures +8, async/await +5, typed arrays +7, Promises +1, fetch +1, WebGPU +1, workers +1: path-tracer.html's temporal worker). v4901 -- RE-DERIVED over the Sea OGRE round on the merged tree (+54 files: the sub round, the Sea OGRE, the bridge, the squad, the 3D view and the merged FSR4 and rung 4a lines). v4897 -- RE-DERIVED over the beauty-pass round (+14 files). v4895 -- RE-DERIVED over the snow/sea round (+39 files; threads 26 and wasm 28 did not move). v4776 -- RE-DERIVED over the merged tree: 4316 on this line, 4453 on the exported-functions-mesh line, 4494 merged (they share files). ten rows moved, three held (fetch/XHR, threads, WebAssembly).
+    // 2026-12-08 -- Santa's sleigh (brain/sleighRun.mjs, its gate, sleigh.html, its page gate): files 6899 -> 6902, read off recordDrift.
+    // 2026-12-08 -- the Christmas models (render/xmasPack.mjs and its gate): files 6902 -> 6904, read off runtimeGap.
+    // 2026-12-08 -- the head-on second-pass round's tool and gate: files 6904 -> 6906, read off runtimeGap.
+    // 2026-12-08 -- the second-pass-angle round's tool and gate: files 6906 -> 6908, read off runtimeGap.
+    // 2026-12-08 -- the second-pass-phase round's tool and gate: files 6908 -> 6910, read off runtimeGap.
+    // 2026-12-09 -- the dive-shape round's tool and gate: files 6910 -> 6912, read off runtimeGap.
+    // 2026-12-09 -- the short-dive round's tool and gate: files 6912 -> 6914, read off runtimeGap.
+    // 2026-12-09 -- the gun-dive round's tool and gate: files 6914 -> 6916, read off runtimeGap.
+    // 2026-12-09 -- the boom-and-zoom round's tool and gate: files 6916 -> 6918, read off runtimeGap.
+    // 2026-12-09 -- the sync-dive and turret-reach tools and gates: files 6918 -> 6922, read off runtimeGap.
+    // 2026-12-09 -- the jet-class round's tool and gate: files 6922 -> 6924, read off runtimeGap.
+    // 2026-12-09 -- the jet break-off round's tool and gate: files 6924 -> 6926, read off runtimeGap.
+    // 2026-12-09 -- the jet slide, jet second-pass and scale-today tools and gates: files 6926 -> 6932, read off runtimeGap.
+    // 2026-12-09 -- the jet re-attack round's tool and gate: files 6932 -> 6934, read off runtimeGap.
+    // 2026-12-09 -- the re-attack recorder and the straight re-attack, tools and gates: files 6934 -> 6938, read off runtimeGap.
+    // 2026-12-09 -- the re-attack approach tool and gate: files 6938 -> 6940, read off runtimeGap.
+    // 2026-12-09 -- the re-attack heading tool and gate: files 6940 -> 6942, read off runtimeGap.
+    // 2026-12-09 -- the line-up tool and gate: files 6942 -> 6944, read off runtimeGap.
+    files: 6944,                              // was 6942 (the line-up round); was 6940 (the heading diagnostic); was 6938 (the approach diagnostic); was 6934 (the recorder and the straight re-attack); was 6932 (the re-attack tool); was 6926 (three tools); was 6924 (the jet-break tool); was 6922 (the jet-class tool); was 6918 (sync dive, turret reach); was 6916 (the boom-zoom tool); was 6914 (the gun-dive tool); was 6912 (the short-dive tool); was 6910 (the dive-shape tool); was 6908 (the phase tool); was 6906 (the angle tool); was 6904 (the second-pass tool); was 6902 (the Christmas models); was 6899 (the sleigh); was 6896 (the dock's cards); was 6892 (the v4942 merge); was 6890 (the PDF Extract page); was 6759 (the v4939 merge); was 6685; was 6558; 2026-11-30 (the catch-up round; was 6509: +49, this line's rounds since v4926 -- the LPLC2 population, the bomber classes and seat-gunner training, the downloaded-model pickers and rigs, the aquarium and stations rounds, series B follow-ups 16 to 19; read off the census, not typed); v4926 (was 5586: +67, this round's modules, gates and the eight study commands); v4912 (was 5201 at v4911; see the line above); v4911 (Rounds 11-13: the planner seat, its audit libraries, the perturbed twin and the tolerance sweep, their commands and gates -- 5180 -> 5193, ES modules 4871 -> 4884, closures 4682 -> 4695, async/await 1986 -> 1987, Promises 501 -> 502). v4910 (the FSR4 branch's rounds 70-76 merged over v4908 -- 5142 -> 5150: the temporal modules, study, GPU pass, live page and their gates (ES modules +8, closures +8, async/await +5, typed arrays +7, Promises +1, fetch +1, WebGPU +1, workers +1: path-tracer.html's temporal worker). v4901 -- RE-DERIVED over the Sea OGRE round on the merged tree (+54 files: the sub round, the Sea OGRE, the bridge, the squad, the 3D view and the merged FSR4 and rung 4a lines). v4897 -- RE-DERIVED over the beauty-pass round (+14 files). v4895 -- RE-DERIVED over the snow/sea round (+39 files; threads 26 and wasm 28 did not move). v4776 -- RE-DERIVED over the merged tree: 4316 on this line, 4453 on the exported-functions-mesh line, 4494 merged (they share files). ten rows moved, three held (fetch/XHR, threads, WebAssembly).
     // (v4691 note, carried)                               // v4691 -- RE-DERIVED: tools/ship/textureInProbe.mjs arrived, one ES module with a closure and top-level await -- four rows moved (files, ES modules, closures, async/await) and eight held.
                                // v4639: 4260 -> 4261 for tools/ship/fsrPage-selfcheck.mjs, named by the pre-flight before the verify rather than after
                           // ROUNDS, THREE RE-TAKES, each caught by the ship gate rather than by me.
@@ -1366,10 +1385,29 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-02 -- the same merge: ES modules 6207 -> 6334, closures 5957 -> 6079, async/await 2594 -> 2625, typed arrays 1906 -> 1917, Promises 743 -> 763 (re-derived from the gate, not set); then async/await 2625 -> 2633, the merge's definitionGates rows (await import, top-level awaits in the study gates).
     // 2026-12-04 -- the v4938 merge: ES modules 6334 -> 6408, closures 6079 -> 6151, async/await 2633 -> 2646, typed arrays 1917 -> 1931, Promises 763 -> 773 (re-derived from the gate, not set).
     // 2026-12-06 -- the v4939 merge: files 6759 -> 6890, ES modules 6408 -> 6539, closures 6151 -> 6281, async/await 2646 -> 2672, typed arrays 1931 -> 1943, Promises 773 -> 791 (read off recordDrift, not set).
+    // 2026-12-08 -- the dock's cards (two modules and their gate): ES modules 6544 -> 6547, closures 6287 -> 6290, async/await 2675 -> 2678, Promises 792 -> 793 (read off recordDrift, not set).
     // 2026-12-08 -- the v4942 merge (the crab rounds 55-58): ES modules 6540 -> 6544, closures 6283 -> 6287 (read off recordDrift, not set).
     // 2026-12-08 -- the PDF Extract page (the bridge and its gate): ES modules 6539 -> 6540, closures 6281 -> 6283, async/await 2673 -> 2675, Promises 791 -> 792 (read off recordDrift, not set).
     // 2026-12-09 -- tools/ship/serverZoom-selfcheck.mjs: ES modules 6544 -> 6545, closures 6287 -> 6288, async/await 2675 -> 2676, Promises 792 -> 793 (read off recordDrift, not set).
-    esModules: 6545, closures: 6288, asyncAwait: 2676, typedArrays: 1943, promises: 793,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)   // v4939 verdict fixes: asyncAwait 2672 -> 2673, webgpu 100 -> 102 (the rows added to the merged gates), read off recordDrift
+    // 2026-12-08 -- the sleigh: ES modules 6547 -> 6550, closures 6290 -> 6293, async/await 2678 -> 2679, Promises 793 -> 794, fetch 273 -> 274, performance.now 298 -> 299 (read off runtimeGap, not set).
+    // 2026-12-08 -- the Christmas models: ES modules 6550 -> 6552, closures 6293 -> 6295, async/await 2679 -> 2680, typed arrays 1943 -> 1944, Promises 794 -> 795, fetch 274 -> 275 (read off runtimeGap).
+    // 2026-12-08 -- the second-pass tool: ES modules 6552 -> 6554, closures 6295 -> 6297 (read off runtimeGap).
+    // 2026-12-08 -- the angle tool: ES modules 6554 -> 6556, closures 6297 -> 6299 (read off runtimeGap).
+    // 2026-12-08 -- the phase tool: ES modules 6556 -> 6558, closures 6299 -> 6301 (read off runtimeGap).
+    // 2026-12-09 -- the dive-shape tool: ES modules 6558 -> 6560, closures 6301 -> 6303 (read off runtimeGap).
+    // 2026-12-09 -- the short-dive tool: ES modules 6560 -> 6562, closures 6303 -> 6305 (read off runtimeGap).
+    // 2026-12-09 -- the gun-dive tool: ES modules 6562 -> 6564, closures 6305 -> 6307 (read off runtimeGap).
+    // 2026-12-09 -- the boom-zoom tool: ES modules 6564 -> 6566, closures 6307 -> 6309 (read off runtimeGap).
+    // 2026-12-09 -- sync dive and turret reach: ES modules 6566 -> 6570, closures 6309 -> 6313 (read off runtimeGap).
+    // 2026-12-09 -- the jet-class tool: ES modules 6570 -> 6572, closures 6313 -> 6315 (read off runtimeGap).
+    // 2026-12-09 -- the jet-break tool: ES modules 6572 -> 6574, closures 6315 -> 6317 (read off runtimeGap).
+    // 2026-12-09 -- three tools: ES modules 6574 -> 6580, closures 6317 -> 6323 (read off runtimeGap).
+    // 2026-12-09 -- the re-attack tool: ES modules 6580 -> 6582, closures 6323 -> 6325 (read off runtimeGap).
+    // 2026-12-09 -- the recorder and the straight re-attack: ES modules 6582 -> 6586, closures 6325 -> 6329 (read off runtimeGap).
+    // 2026-12-09 -- the approach diagnostic: ES modules 6586 -> 6588, closures 6329 -> 6331 (read off runtimeGap).
+    // 2026-12-09 -- the heading diagnostic: ES modules 6588 -> 6590, closures 6331 -> 6333 (read off runtimeGap).
+    // 2026-12-09 -- the line-up round: ES modules 6590 -> 6592, closures 6333 -> 6335 (read off runtimeGap).
+    esModules: 6592, closures: 6335, asyncAwait: 2680, typedArrays: 1944, promises: 795,   // 2026-11-30: 6158, 5908, 2580, 1895, 734 -> these, with files (see it)   // v4939 verdict fixes: asyncAwait 2672 -> 2673, webgpu 100 -> 102 (the rows added to the merged gates), read off recordDrift
     // v4920 -- tools/ship/orreryPost-selfcheck.mjs holds the orrery page's frame loop from an init script and so names requestAnimationFrame for the first time: 135 -> 136; the other rows held.
     // v4922 -- performance.now 282 -> 284 (the reservoir kernel's gate and its rig command time the device) and WebGPU 84 -> 86 (brain/reservoirGpu.mjs and its gate); the other rows held.
     // v4926 -- performance.now 284 -> 285 and WebGPU 86 -> 89 (brain/reservoirPilotGpu.mjs, render/subAquariumFlyCxGpu.mjs and the aquarium's GPU switch gate); the other rows held.
@@ -1380,7 +1418,7 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-11-27 -- the publish merge: performance.now 290 -> 291, requestAnimationFrame 141 -> 142, WebGL 216 -> 217, one file each over the merged tree (fetch/XHR, WebGPU, threads and WebAssembly held).
     // 2026-12-04 -- the v4938 merge: performance.now 295 -> 297, requestAnimationFrame 144 -> 145, WebGL 217 -> 218 (the coin pusher's page among them); the other rows held. Read off recordDrift.
     // 2026-12-06 -- the v4939 merge: fetch/XHR 270 -> 273, performance.now 297 -> 298, requestAnimationFrame 145 -> 147, WebGPU 99 -> 100, threads 33 -> 34; WebGL and WebAssembly held. Read off recordDrift.
-    fetchXhr: 273, performanceNow: 298,   /* 2026-11-30: 268 and 291 -> 295, with files */ raf: 147, webgl: 218, webgpu: 102, threads: 34, wasm: 28,   /* 2026-12-02, the same merge: requestAnimationFrame 142 -> 144, WebGPU 98 -> 99, re-derived from the gate */
+    fetchXhr: 275, performanceNow: 299,   /* 2026-11-30: 268 and 291 -> 295, with files */ raf: 147, webgl: 218, webgpu: 102, threads: 34, wasm: 28,   /* 2026-12-02, the same merge: requestAnimationFrame 142 -> 144, WebGPU 98 -> 99, re-derived from the gate */
     // *** ALL TWELVE ARE CHECKED, NOT THREE. *** The gate's first draft re-derived the census and then
     // compared only files/threads/closures against it, so nine of these were decoration -- and asyncAwait was
     // already stale by one when this round's own note strings landed. Every row below is now a red if it drifts.

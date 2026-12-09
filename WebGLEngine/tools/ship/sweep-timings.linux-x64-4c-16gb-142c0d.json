@@ -245,6 +245,24 @@
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": 2385,
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 2200,
   "ai-bridge/pdfExtractBridge-selfcheck.mjs": 1347,
+  "ui/dockNotify-selfcheck.mjs": 12368,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": 2325,
+  "tools/ship/bomberShortDive-selfcheck.mjs": 4777,
+  "tools/ship/bomberGunDive-selfcheck.mjs": 4270,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": 3276,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": 2700,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": 269,
+  "tools/ship/bomberJetClass-selfcheck.mjs": 2490,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": 2317,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 1262,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": 1339,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": 855,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": 2445,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": 2072,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": 3621,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": 2466,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 2671,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 3922,
   "tools/ship/serverZoom-selfcheck.mjs": 6711,
   "tools/ship/headToHead89-selfcheck.mjs": 1741,
   "tools/ship/headToHead90-selfcheck.mjs": 1549,
@@ -497,6 +515,24 @@
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": "2026-12-06T17:23:23.170Z",
   "ai-bridge/pdfExtractBridge-selfcheck.mjs": "2026-12-08T01:03:08.490Z",
+  "ui/dockNotify-selfcheck.mjs": "2026-12-08T14:46:21.724Z",
+  "tools/ship/bomberDiveShape-selfcheck.mjs": "2026-12-09T00:33:07.053Z",
+  "tools/ship/bomberShortDive-selfcheck.mjs": "2026-12-09T00:40:33.316Z",
+  "tools/ship/bomberGunDive-selfcheck.mjs": "2026-12-09T00:47:54.083Z",
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": "2026-12-09T00:55:27.872Z",
+  "tools/ship/bomberSyncDive-selfcheck.mjs": "2026-12-09T01:13:48.456Z",
+  "tools/ship/bomberTurretReach-selfcheck.mjs": "2026-12-09T01:13:48.456Z",
+  "tools/ship/bomberJetClass-selfcheck.mjs": "2026-12-09T01:26:07.352Z",
+  "tools/ship/bomberJetBreak-selfcheck.mjs": "2026-12-09T01:34:38.870Z",
+  "tools/ship/bomberJetSlide-selfcheck.mjs": "2026-12-09T01:46:06.790Z",
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": "2026-12-09T01:46:06.790Z",
+  "tools/ship/bomberScaleToday-selfcheck.mjs": "2026-12-09T01:46:06.790Z",
+  "tools/ship/bomberJetReattack-selfcheck.mjs": "2026-12-09T02:05:10.077Z",
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": "2026-12-09T02:04:02.326Z",
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T02:04:02.326Z",
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T04:23:41.164Z",
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T04:29:10.618Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-09T04:35:36.883Z",
   "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T05:47:56.181Z",
   "tools/ship/headToHead89-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
   "tools/ship/headToHead90-selfcheck.mjs": "2026-12-08T16:25:50.216Z",
@@ -749,6 +785,24 @@
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": "alone",
   "ai-bridge/pdfExtractBridge-selfcheck.mjs": "alone",
+  "ui/dockNotify-selfcheck.mjs": "alone",
+  "tools/ship/bomberDiveShape-selfcheck.mjs": "alone",
+  "tools/ship/bomberShortDive-selfcheck.mjs": "alone",
+  "tools/ship/bomberGunDive-selfcheck.mjs": "alone",
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": "alone",
+  "tools/ship/bomberSyncDive-selfcheck.mjs": "alone",
+  "tools/ship/bomberTurretReach-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetClass-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetBreak-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetSlide-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": "alone",
+  "tools/ship/bomberScaleToday-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetReattack-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "alone",
   "tools/ship/serverZoom-selfcheck.mjs": "alone",
   "tools/ship/headToHead89-selfcheck.mjs": "alone",
   "tools/ship/headToHead90-selfcheck.mjs": "alone",
@@ -1001,6 +1055,24 @@
   "tools/ship/takeSubShipMateShorter-selfcheck.mjs": 0,
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 0,
   "ai-bridge/pdfExtractBridge-selfcheck.mjs": 0,
+  "ui/dockNotify-selfcheck.mjs": 0,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": 0,
+  "tools/ship/bomberShortDive-selfcheck.mjs": 0,
+  "tools/ship/bomberGunDive-selfcheck.mjs": 0,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": 0,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": 0,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": 0,
+  "tools/ship/bomberJetClass-selfcheck.mjs": 0,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": 0,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 0,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": 0,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": 0,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 0,
   "tools/ship/serverZoom-selfcheck.mjs": 0,
   "tools/ship/headToHead89-selfcheck.mjs": 0,
   "tools/ship/headToHead90-selfcheck.mjs": 0,
@@ -1998,6 +2070,96 @@
    1270,
    1336,
    1347
+  ],
+  "ui/dockNotify-selfcheck.mjs": [
+   12414,
+   12385,
+   12368
+  ],
+  "tools/ship/bomberDiveShape-selfcheck.mjs": [
+   2455,
+   2347,
+   2325
+  ],
+  "tools/ship/bomberShortDive-selfcheck.mjs": [
+   4920,
+   4696,
+   4777
+  ],
+  "tools/ship/bomberGunDive-selfcheck.mjs": [
+   4327,
+   4377,
+   4270
+  ],
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": [
+   3236,
+   3334,
+   3276
+  ],
+  "tools/ship/bomberSyncDive-selfcheck.mjs": [
+   2815,
+   2943,
+   2700
+  ],
+  "tools/ship/bomberTurretReach-selfcheck.mjs": [
+   276,
+   280,
+   269
+  ],
+  "tools/ship/bomberJetClass-selfcheck.mjs": [
+   2616,
+   2573,
+   2490
+  ],
+  "tools/ship/bomberJetBreak-selfcheck.mjs": [
+   1999,
+   2316,
+   2317
+  ],
+  "tools/ship/bomberJetSlide-selfcheck.mjs": [
+   1273,
+   1352,
+   1262
+  ],
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": [
+   1364,
+   1333,
+   1339
+  ],
+  "tools/ship/bomberScaleToday-selfcheck.mjs": [
+   845,
+   911,
+   855
+  ],
+  "tools/ship/bomberJetReattack-selfcheck.mjs": [
+   2510,
+   2334,
+   2445
+  ],
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": [
+   2191,
+   2168,
+   2072
+  ],
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": [
+   3293,
+   3386,
+   3621
+  ],
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": [
+   2258,
+   2449,
+   2466
+  ],
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": [
+   2530,
+   2654,
+   2671
+  ],
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": [
+   3896,
+   4083,
+   3922
   ],
   "tools/ship/serverZoom-selfcheck.mjs": [
    6693,

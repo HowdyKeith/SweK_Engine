@@ -33,7 +33,7 @@ if (!cli.flags.has("--write")) { console.log(`[bomberScaleSweep] would fly ${cel
 if (fs.existsSync(out)) { console.error(`[bomberScaleSweep] REFUSED: ${rel(out)} exists -- the sweep is flown once`); process.exit(2); }
 const rows = [];
 for (const fc of CLASSES) for (const sc of SCALES) for (const k of KINDS) for (const sd of SEEDS) {
-    const t = BF.fight(sd, k, { fighterClass: fc, scale: sc });
+    const t = BF.fight(sd, k, { fighterClass: fc, scale: sc, partsTrigger: false });
     rows.push({ fighterClass: fc, scale: sc, kind: k, seed: sd, winner: t.winner, t: t.t, hitsOnBomber: t.hitsOnBomber, killed: t.killed, grounded: t.grounded, enginesLost: 4 - t.bomber.enginesRunning, bomberStatus: t.bomber.status, friendlyHits: t.friendlyHits });
 }
 fs.mkdirSync(path.dirname(out), { recursive: true });

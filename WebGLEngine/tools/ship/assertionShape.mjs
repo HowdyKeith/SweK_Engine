@@ -1016,6 +1016,8 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
     // 2026-12-09 -- +1 gate, tools/ship/serverZoom-selfcheck.mjs, which defines its own name-first ok(): usesOk, definesOk and
     // nameFirst +1 each; the rest held. Read off the gate's own census.
+    // 2026-12-08 -- +1 gate, ui/dockNotify-selfcheck.mjs (the dock's cards and the peer job request waiting for approval), which defines its own name-first ok():
+    // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
     gates: 2830, usesOk: 2799, definesOk: 2750, importsOk: 0,
     distinctDefinitions: 57, nameFirst: 2636, condFirst: 100, unknownSignature: 63,
     suspects: 0,

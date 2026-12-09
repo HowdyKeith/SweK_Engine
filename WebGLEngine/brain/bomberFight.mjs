@@ -39,6 +39,10 @@ export function fighterClass(name) {
 
 export const KINDS = Object.freeze(["stern", "beam", "head-on", "mixed"]);
 export const BOMBER_ID = 1, SECONDS = 90, FIGHTERS = 3;
+/** 2026-12-08 (Keith: "turn on the parts trigger by default"): every fighter of a bomber fight fires when a round would hit one of the bomber's PART spheres
+ *  (dogfightArena's partsTrigger, docs/BOMBER-PARTS-TRIGGER.md: 85-96 % of rounds hit, against the span trigger's 4 %), not its span-sized aim sphere. `partsTrigger: false` is the span trigger,
+ *  as every bomber round before this date was flown; those rounds' tools pass it explicitly, so their committed results still reproduce. */
+export const DEFAULT_PARTS_TRIGGER = true;
 /** The gunner settings (see the header: chosen, not measured). Each is the options of gunSeats.handGunner. */
 export const GUNNERS = Object.freeze({
     perfect: Object.freeze({ delay: 0.25, sigma: 0.012 }),
@@ -79,7 +83,8 @@ export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBo
  * that the only trained seat-gunner weights were the space battleship's, trained against its sight. A network's HAND weights are the rule written into the net, and a fight with them
  * is the rule's fight to the bit (the gate flies both).
  */
-export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null } = {}) {
+export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null, partsTrigger = DEFAULT_PARTS_TRIGGER } = {}) {
+    if (typeof partsTrigger !== "boolean") throw new Error(`bomberFight.build: partsTrigger must be true or false (got ${partsTrigger})`);
     const opts = typeof gunners === "string" ? GUNNERS[gunners] : gunners;
     if (!opts || typeof opts !== "object") throw new Error(`bomberFight.build: gunners must be one of ${Object.keys(GUNNERS).join(", ")} or a handGunner options object (got ${gunners})`);
     if (network !== null && !(network && typeof network.module?.gunnerFactory === "function" && network.weights?.length === network.module.WEIGHT_COUNT))
@@ -92,8 +97,8 @@ export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNE
     const crafts = [{ id: BOMBER_ID, team: 1, name: "bomber", bomber, pilot: bomberPilot, behaviour: "script", script: () => ({ heading: hB, altitude: alt, airspeed: cv }), fires: false, state: sc.bomber,
         gunner: gunnerOf }];
     sc.fighters.forEach((s, i) => crafts.push({ id: BOMBER_ID + 1 + i, team: 2, name: `fighter ${i + 1}`, pilot: Array.isArray(pilots) ? pilots[i % pilots.length] : pilots, behaviour: "hunt", fires: true, holdFire, state: { pos: s.pos, speed: s.speed, heading: s.heading, pitch: s.pitch },
-        ...(FC.model ? { model: FC.model } : {}), ...(FC.spec ? { spec: FC.spec } : {}), ...(FC.guide ? { guide: FC.guide } : {}) }));
-    return { arena: A.createArena({ crafts, seconds }), bomber, scenario: sc, gunners: opts, network, fighterClass: FC.name };
+        ...(FC.model ? { model: FC.model } : {}), ...(FC.spec ? { spec: FC.spec } : {}), ...(FC.guide ? { guide: FC.guide } : {}), ...(partsTrigger ? { partsTrigger: true } : {}) }));
+    return { arena: A.createArena({ crafts, seconds }), bomber, scenario: sc, gunners: opts, network, fighterClass: FC.name, partsTrigger };
 }
 
 const GROUNDED = new Set(["crashed", "touchdown", "collided"]);

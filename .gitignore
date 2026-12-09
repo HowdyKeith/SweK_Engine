@@ -67,6 +67,9 @@ EngineProject_*/
 # v4910 -- downloaded submarine models stay on the machine that has them: a Sketchfab file carries its OWN licence, and a model must not reach the repository or the release zip by accident
 WebGLEngine/GPU_Assets/subs/*
 !WebGLEngine/GPU_Assets/subs/README.md
+# 2026-12-08 -- the Christmas models for sleigh.html (Stylized Christmas Pack, WillowBoxArt, CC BY 4.0): you download them; they never reach the repository or the release zip
+WebGLEngine/GPU_Assets/xmas/*
+!WebGLEngine/GPU_Assets/xmas/README.md
 
 # OS / editor junk
 .DS_Store

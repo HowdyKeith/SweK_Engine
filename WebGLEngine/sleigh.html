@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- sleigh.html -- UNNUMBERED (the version is chosen at ship time): SANTA'S SLEIGH -- ONE PRESENT DOWN EACH CHIMNEY, AIMED, AND A PRESENT TANKER TO DOCK WITH WHEN THE SACK IS EMPTY.
+
+     The run is brain/sleighRun.mjs's (brain/sleighRun-selfcheck.mjs is its gate): a village of world/buildingGrammar.mjs houses laid out from a seed; a chimney on every house the grammar gave a roof
+     accessory; the sleigh flown by any pilot of the roster (the PD autopilot, the fruit-fly network, the GPU network; hand or trained weights) through the trainer aircraft's flight model -- it is DRAWN
+     as a sleigh, it does not fly like one, and the reindeer are drawn, not modelled. A bombsight steers it down a run line and lets go of ONE present on the tick its prediction reaches the chimney,
+     only if the prediction is within the release gate; otherwise it goes round. With "present tanker" on the sack holds 3, and when it is empty the sleigh calls the tanker, which flies a racetrack
+     over the village, trails a hose and basket, and the sleigh's pilot has to put its probe in the basket on a straight leg and hold it there while the presents come across.
+     THE CHRISTMAS MODELS: "Stylized Christmas Pack" by WillowBoxArt (CC BY 4.0) replaces the drawn sleigh, reindeer, sack and presents and adds Santa, trees and snowmen round the village --
+     IF YOU HAVE DOWNLOADED IT into GPU_Assets/xmas/ (README there) or pick the .glb with "models". Nothing fetches it from Sketchfab and nothing commits it; render/xmasPack.mjs reads it.
+     The page draws what the module computes and computes nothing itself (the trees and snowmen are scenery only; the run never sees them). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa's Sleigh</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#0b1426; font:13px/1.35 system-ui, sans-serif; color:#dfe8f5; }
+  #hud { position:fixed; top:8px; left:8px; right:8px; z-index:1; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; background:#0a1220d0; border-radius:8px; padding:6px 10px; }
+  #hud input[type=number] { width:60px; } #hud select { max-width:230px; }
+  #stat { color:#9fe6c0; font-variant-numeric:tabular-nums; }
+  #log { position:fixed; bottom:10px; left:10px; z-index:1; color:#f6d36b; background:#0a1220c0; border-radius:6px; padding:4px 9px; white-space:pre; max-width:calc(100vw - 40px); overflow:hidden; font-size:12px; }
+  #dock { position:fixed; top:84px; right:10px; z-index:1; background:#0a1220c0; border-radius:6px; padding:4px 9px; white-space:pre; font-size:12px; color:#cfe0f5; display:none; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <b style="color:#ff6b6b">&#127877; Santa's Sleigh</b>
+  <label>village seed <input id="seed" type="number" min="1" max="99999" value="1"></label>
+  <label>houses <input id="houses" type="number" min="1" max="40" value="10"></label>
+  <label>the sleigh flies <select id="pilot"></select></label>
+  <label title="a sack of 3, and a tanker to dock with when it is empty"><input id="tanker" type="checkbox"> present tanker</label>
+  <label title="steady wind, m/s from the west (the sight knows it exactly)">wind <input id="wind" type="number" min="0" max="10" step="1" value="0"></label>
+  <button id="newBtn">&#8635; New run</button>
+  <button id="pauseBtn">&#10074;&#10074; Pause</button>
+  <label>speed <select id="timeScale"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select>x</label>
+  <label>view <select id="cam"><option value="chase">chase the sleigh</option><option value="close">close behind</option><option value="beside">beside the sleigh</option><option value="chimney">at the chimney</option><option value="over">over the village</option></select></label>
+  <label title="the Christmas models from a .glb anywhere on this computer (the page also finds them in GPU_Assets/xmas/ by itself)">models <input id="packFile" type="file" accept=".glb" style="width:170px"></label>
+  <button id="packFlip" title="the pack's sleigh, Santa and reindeer face the other way">&#8644; flip models</button>
+  <span id="stat"></span>
+</div>
+<div id="credit" style="position:fixed;top:50px;left:10px;z-index:1;font-size:12px;color:#cfe0f5;background:#0a1220c0;border-radius:6px;padding:2px 8px"></div>
+<div id="dock"></div>
+<div id="log"></div>
+
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from "/vendor/three/three.module.js";
+import * as F from "/physics/mechanics/flightModel6dof.mjs";
+import * as AF from "/brain/autopilotFlight.mjs";
+import * as PF from "/brain/pilotFlightPolicy.mjs";
+import * as MF from "/brain/pilotFlightMlp.mjs";
+import * as PB from "/brain/peerBrain.mjs";
+import * as S from "/brain/sleighRun.mjs";
+import * as XP from "/render/xmasPack.mjs";
+
+const el = (id) => document.getElementById(id);
+// ---- the pilots: the roster the bomber page offers, measured over villages 1-3 in brain/sleighRun.mjs's header
+const CHOICES = [
+  { id: "pd", label: "PD autopilot", policy: null },
+  { id: "hand", label: "fruit fly, hand weights", policy: PF, policyId: "pilotFlightPolicy", hand: () => PF.handWeights() },
+  { id: "flight", label: "fruit fly trained to FLY", policy: PF, policyId: "pilotFlightPolicy", file: "/brain/pilotFlightWeightsDefault.json" },
+  { id: "dogfight", label: "fruit fly trained to FIGHT (crashes here)", policy: PF, policyId: "pilotFlightPolicy", file: "/brain/pilotDogfightWeightsDefault.json" },
+  { id: "gpuHand", label: "GPU Brain, hand weights (CPU twin)", policy: MF, policyId: "pilotFlightMlp", hand: () => MF.handWeights() },
+  { id: "gpuFlight", label: "GPU Brain trained to FLY (CPU twin)", policy: MF, policyId: "pilotFlightMlp", file: "/brain/pilotFlightMlpWeightsDefault.json" },
+  { id: "gpuDogfight", label: "GPU Brain trained to FIGHT (cannot dock)", policy: MF, policyId: "pilotFlightMlp", file: "/brain/pilotDogfightMlpWeightsDefault.json" },
+];
+const DESC = { pilotFlightPolicy: PB.describePolicy("pilotFlightPolicy", PF), pilotFlightMlp: PB.describePolicy("pilotFlightMlp", MF) };
+const loaded = new Map(), errors = new Map();
+for (const c of CHOICES) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.label; el("pilot").appendChild(o); }
+async function pilotOf(id) {
+  const c = CHOICES.find((x) => x.id === id) || CHOICES[0];
+  if (!c.policy) return { fn: S.pdPilot, label: c.label };
+  if (c.hand) return { fn: c.policy.pilotFor(c.hand()), label: c.label };
+  if (!loaded.has(c.id)) {
+    try { const r = await fetch(c.file); if (!r.ok) throw new Error("HTTP " + r.status); const b = PB.importBrain(DESC[c.policyId], await r.json()); if (!b.ok) throw new Error(b.reason); loaded.set(c.id, b.weights); }
+    catch (e) { errors.set(c.id, e.message); }
+  }
+  return loaded.has(c.id) ? { fn: c.policy.pilotFor(loaded.get(c.id)), label: c.label } : { fn: S.pdPilot, label: `PD autopilot (${c.label}: ${errors.get(c.id)})` };
+}
+
+// ---- the scene. The run's world is x east, y north, z up; three.js is y up: (x, y, z) -> (x, z, -y)
+const W = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1426); scene.fog = new THREE.Fog(0x0b1426, 900, 4200);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, 9000);
+scene.add(new THREE.HemisphereLight(0xbfd6ff, 0x30384a, 1.1)); const moon = new THREE.DirectionalLight(0xdfe8ff, 1.2); moon.position.set(-600, 900, 400); scene.add(moon);
+const snow = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshLambertMaterial({ color: 0xe8eef8 })); snow.rotation.x = -Math.PI / 2; scene.add(snow);
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+{ const g = new THREE.BufferGeometry(), n = 1500, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const t = Math.random() * Math.PI * 2, u = Math.random() * 0.9 + 0.1; a.set([Math.cos(t) * 6000 * Math.sqrt(1 - u * u), 6000 * u, Math.sin(t) * 6000 * Math.sqrt(1 - u * u)], i * 3); } g.setAttribute("position", new THREE.BufferAttribute(a, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false }))); }
+
+const box = (w, h, d, color) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+const WALL = [0xc9a27e, 0xb5835a, 0xd9c7a3], ROOF = [0x7a2e2e, 0x8f3a32], DONE = 0x3ddc84;
+let village = null, houseObjs = [];
+function drawVillage(V) {
+  for (const o of houseObjs) scene.remove(o); houseObjs = [];
+  for (const h of V.houses) {
+    const g = new THREE.Group(), T = S.TILE;
+    for (const p of h.placements) {   // a box per perimeter cell, coloured by the grammar's variant; roof caps as a slab
+      if (p.role === "interior") continue;
+      const m = p.role === "roofCap" ? box(T, 0.6, T, ROOF[p.variant % 2]) : box(T, T, T, p.blank ? 0x8a8a8a : WALL[p.variant % 3]);
+      m.position.copy(W([h.x + (p.cell[0] + 0.5) * T, h.y + (p.cell[1] + 0.5) * T, p.role === "roofCap" ? (p.cell[2] + 1) * T - 0.3 : (p.cell[2] + 0.5) * T]));
+      g.add(m);
+      if (p.role === "corner" && p.floor === "last") { const cap = box(T, 0.6, T, ROOF[0]); cap.position.copy(m.position); cap.position.y = (p.cell[2] + 1) * T - 0.3 + 0.3; g.add(cap); }
+    }
+    for (const p of h.placements) if ((p.role === "wall") && p.floor === "last") { const cap = box(T, 0.6, T, ROOF[0]); cap.position.copy(W([h.x + (p.cell[0] + 0.5) * T, h.y + (p.cell[1] + 0.5) * T, (p.cell[2] + 1) * T])); g.add(cap); }
+    if (h.chimney) {
+      const c = h.chimney, st = box(2 * S.CHIMNEY_HALF, S.CHIMNEY_HEIGHT + 0.6, 2 * S.CHIMNEY_HALF, 0x9b3b2a); st.position.copy(W([c.x, c.y, c.top - (S.CHIMNEY_HEIGHT + 0.6) / 2])); g.add(st);
+      const glow = box(2 * S.CHIMNEY_HALF - 0.2, 0.05, 2 * S.CHIMNEY_HALF - 0.2, 0x111111); glow.position.copy(W([c.x, c.y, c.top + 0.03])); g.add(glow); h.glow = glow;
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 30, 6), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.35 })); beacon.position.copy(W([c.x, c.y, c.top + 15])); g.add(beacon); h.beacon = beacon;
+    }
+    scene.add(g); houseObjs.push(g);
+  }
+}
+// the sleigh: a red body, gold runners, a sack; four reindeer in front (drawn only)
+const sleigh = new THREE.Group(), drawnSleigh = new THREE.Group(), drawnDeer = new THREE.Group(); sleigh.add(drawnSleigh, drawnDeer);
+{ const body = box(3.2, 1.2, 1.8, 0xc0262d); body.position.y = 0.4; drawnSleigh.add(body); const back = box(0.5, 1.4, 1.8, 0xc0262d); back.position.set(-1.4, 1.2, 0); drawnSleigh.add(back);
+  for (const z of [-0.8, 0.8]) { const r = box(4.0, 0.15, 0.15, 0xe8c547); r.position.set(0.2, -0.4, z); drawnSleigh.add(r); const tip = box(0.15, 0.7, 0.15, 0xe8c547); tip.position.set(2.2, -0.1, z); drawnSleigh.add(tip); }
+  const sack = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), new THREE.MeshLambertMaterial({ color: 0x7a5230 })); sack.position.set(-0.6, 1.3, 0); drawnSleigh.add(sack); sleigh.userData.sack = sack;
+  for (let i = 0; i < 4; i++) { const d = box(1.4, 0.8, 0.5, 0x6b4a2b); d.position.set(5 + 2.2 * Math.floor(i / 2), 0.6, i % 2 ? 0.7 : -0.7); drawnDeer.add(d); const hd = box(0.5, 0.5, 0.4, 0x6b4a2b); hd.position.set(5.9 + 2.2 * Math.floor(i / 2), 1.2, i % 2 ? 0.7 : -0.7); drawnDeer.add(hd); }
+  const probe = box(S.PROBE_LENGTH, 0.12, 0.12, 0x999999); probe.position.set(S.PROBE_LENGTH / 2 + 1.0, 1.2, 0.95); sleigh.add(probe); sleigh.userData.probe = probe; }
+scene.add(sleigh);
+// the present tanker: a big drawn transport, its hose and basket
+const tanker = new THREE.Group();
+{ const fus = box(26, 4, 4, 0x2f7d4f); tanker.add(fus); const wing = box(6, 0.5, 34, 0xe6e6e6); tanker.add(wing); const tail = box(3, 5, 0.4, 0x2f7d4f); tail.position.set(-12, 3, 0); tanker.add(tail);
+  const ribbon = box(26.2, 4.2, 0.6, 0xd4243a); tanker.add(ribbon); }
+scene.add(tanker);
+const hose = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x222222 })); scene.add(hose);
+const basket = new THREE.Mesh(new THREE.TorusGeometry(S.BASKET_RADIUS, 0.08, 6, 16), new THREE.MeshLambertMaterial({ color: 0xdddddd })); scene.add(basket);
+let presentMeshes = [];
+const PRESENT_COLORS = [0xd4243a, 0x2f9e44, 0x1c7ed6, 0xf59f00, 0xae3ec9];
+const trail = []; const trailLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd166 })); scene.add(trailLine);
+
+// ---- the Christmas models, if you have downloaded them (render/xmasPack.mjs; GPU_Assets/xmas/README.md): the drawn boxes above are the fallback and stay for any role the pack does not name
+const pack = { loaded: false, source: null, names: null, error: null, gifts: [], flip: false, decor: new THREE.Group() };
+scene.add(pack.decor);
+try { pack.flip = localStorage.getItem("sleigh.packFlip") === "1"; } catch (e) { /* private window: unflipped */ }
+async function usePack(source, label) {
+  let P;
+  try { P = await XP.loadPack(source); } catch (e) { pack.error = `${label}: ${e.message}`; showCredit(); return false; }
+  const fit = (role, i = 0, o = {}) => XP.fitted(THREE, P.roles[role][i], role, o);
+  pack.loaded = true; pack.source = label; pack.names = P.names; pack.error = null; pack.P = P;
+  for (const g of [...sleigh.children]) if (g.userData.fromPack) sleigh.remove(g);
+  if (P.roles.sleigh.length) {
+    drawnSleigh.visible = false;
+    const m = fit("sleigh", 0, { flip: pack.flip }); m.userData.fromPack = true; m.position.y = -0.6; sleigh.add(m);
+    if (P.roles.santa.length) { const sa = fit("santa", 0, { flip: pack.flip }); sa.userData.fromPack = true; sa.position.set(-0.4, -0.2, 0); sleigh.add(sa); }
+    if (P.roles.sack.length) { const sk = fit("sack"); sk.userData.fromPack = true; sk.position.set(-1.6, 0.2, 0); sleigh.add(sk); sleigh.userData.sack = sk; }
+  }
+  if (P.roles.reindeer.length) {
+    drawnDeer.visible = false;
+    for (let i = 0; i < 4; i++) { const d = fit("reindeer", 0, { flip: pack.flip }); d.userData.fromPack = true; d.position.set(5 + 2.6 * Math.floor(i / 2), -0.6, i % 2 ? 0.8 : -0.8); sleigh.add(d); }
+  }
+  pack.gifts = P.roles.gift.map((_, i) => fit("gift", i));
+  for (const m of presentMeshes) scene.remove(m); presentMeshes = [];
+  decorate();
+  showCredit();
+  return true;
+}
+// trees and snowmen round the village: DRAWN ONLY, placed from the village seed, never on a house (the run knows nothing of them)
+function decorate() {
+  pack.decor.clear();
+  if (!pack.loaded || !village) return;
+  let a = (village.seed * 2654435761) >>> 0; const R = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const clear = (x, y) => village.houses.every((h) => x < h.x - 8 || x > h.x + h.nx * S.TILE + 8 || y < h.y - 8 || y > h.y + h.ny * S.TILE + 8);
+  const put1 = (role, x, y) => { const m = XP.fitted(THREE, pack.P.roles[role][0], role); m.position.copy(W([x, y, 0])); m.rotation.y = R() * Math.PI * 2; m.scale.setScalar(0.7 + 0.6 * R()); pack.decor.add(m); };
+  if (pack.P.roles.tree.length) for (const h of village.houses) for (let k = 0, put = 0; put < 3 && k < 30; k++) {   // a few in each garden
+    const t = R() * Math.PI * 2, d = 12 + R() * 25, x = h.x + (h.nx * S.TILE) / 2 + Math.cos(t) * d, y = h.y + (h.ny * S.TILE) / 2 + Math.sin(t) * d;
+    if (clear(x, y)) { put1("tree", x, y); put++; }
+  }
+  for (const [role, n] of [["tree", 60], ["snowman", 12]]) {
+    if (!pack.P.roles[role].length) continue;
+    for (let k = 0, put = 0; put < n && k < n * 20; k++) {
+      const x = -400 + R() * (S.FIELD.length + 800), y = -S.FIELD.width / 2 - 300 + R() * (S.FIELD.width + 600);
+      if (!clear(x, y)) continue;
+      const m = XP.fitted(THREE, pack.P.roles[role][0], role); m.position.copy(W([x, y, 0])); m.rotation.y = R() * Math.PI * 2; m.scale.setScalar(0.7 + 0.6 * R()); pack.decor.add(m); put++;
+    }
+  }
+}
+function showCredit() {
+  const c = el("credit");
+  if (pack.loaded) c.innerHTML = `models: <a href="${XP.PACK.url}" target="_blank" rel="noopener">${XP.PACK.title}</a> by ${XP.PACK.author}, <a href="${XP.PACK.licenceUrl}" target="_blank" rel="noopener">${XP.PACK.licence}</a>` +
+    ` · found ${Object.entries(pack.names).filter(([, v]) => v.length).map(([k, v]) => k + (v.length > 1 ? " x" + v.length : "")).join(", ")}`;
+  else c.innerHTML = pack.error ? `Christmas models: ${pack.error}` : `drawn models · <a href="${XP.PACK.url}" target="_blank" rel="noopener">Christmas models (free, CC BY 4.0)</a>: download the GLB into GPU_Assets/xmas/ (see its README)`;
+}
+async function findPack() {
+  const q = new URLSearchParams(location.search).get("pack");
+  for (const url of q ? [q] : XP.PACK_FILES) {
+    let ok = false; try { const h = await fetch(url, { method: "HEAD" }); ok = h.ok; } catch (e) { ok = false; }
+    if (ok) { pack.lastSource = url; return usePack(url, url.split("/").pop()); }
+  }
+  showCredit(); return false;
+}
+el("packFile").onchange = async (e) => { const f = e.target.files[0]; if (f) { pack.lastSource = await f.arrayBuffer(); await usePack(pack.lastSource.slice(0), f.name); } };
+el("packFlip").onclick = () => { pack.flip = !pack.flip; try { localStorage.setItem("sleigh.packFlip", pack.flip ? "1" : "0"); } catch (e) { /* not kept */ } if (pack.P) usePack(typeof pack.lastSource === "string" ? pack.lastSource : pack.lastSource.slice(0), pack.source); };
+
+// ---- the run
+let run = null, paused = false, label = "";
+async function newRun() {
+  const p = await pilotOf(el("pilot").value); label = p.label;
+  const tankerOn = el("tanker").checked;
+  run = S.createRun(Math.max(1, Number(el("seed").value) | 0), { houses: Math.max(1, Math.min(40, Number(el("houses").value) | 0)), pilot: p.fn, tanker: tankerOn, wind: [Number(el("wind").value) || 0, 0, 0], seconds: 3600 });
+  village = run.village; drawVillage(village); decorate();
+  for (const m of presentMeshes) scene.remove(m); presentMeshes = []; trail.length = 0;
+  tanker.visible = tankerOn; hose.visible = false; basket.visible = false;
+}
+el("newBtn").onclick = newRun; el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").innerHTML = paused ? "&#9654; Run" : "&#10074;&#10074; Pause"; };
+for (const id of ["seed", "houses", "pilot", "tanker", "wind"]) el(id).onchange = newRun;
+
+function draw() {
+  const s = run.state, a = F.attitude(s);
+  sleigh.position.copy(W(s.pos));
+  sleigh.quaternion.setFromEuler(new THREE.Euler(a.bank, -a.heading, a.pitch, "YZX"));   // heading about up, pitch about the wing, bank about the nose
+  { const sk = sleigh.userData.sack; if (sk.userData.base === undefined) sk.userData.base = sk.scale.x; sk.scale.setScalar(sk.userData.base * (0.4 + 0.6 * Math.min(1, run.sack / Math.max(1, run.capacity)))); }
+  if (run.tick % 6 === 0) { trail.push(W(s.pos)); if (trail.length > 600) trail.shift(); trailLine.geometry.setFromPoints(trail); }
+  while (presentMeshes.length < run.presents.length) { const k = presentMeshes.length, m = pack.gifts.length ? pack.gifts[k % pack.gifts.length].clone(true) : box(0.3, 0.3, 0.3, PRESENT_COLORS[k % PRESENT_COLORS.length]); if (!pack.gifts.length) m.scale.setScalar(4); m.userData.base = m.scale.x; scene.add(m); presentMeshes.push(m); }
+  run.presents.forEach((p, i) => { presentMeshes[i].position.copy(W(p.pos)); if (p.landed) presentMeshes[i].scale.setScalar(p.landed.kind === "chimney" ? 0.001 : presentMeshes[i].userData.base * 0.5); });
+  for (const h of village.houses) if (h.chimney) { const done = run.delivered.has(h.id), aim = run.nav && run.nav.id === h.id; h.glow.material.color.setHex(done ? DONE : 0x111111); h.beacon.material.color.setHex(done ? DONE : aim ? 0xff6b6b : 0xffd166); h.beacon.visible = !run.skipped.has(h.id); }
+  if (run.tanker) {
+    const tk = S.tankerAt(run.t); tanker.position.copy(W(tk.pos)); tanker.rotation.set(0, tk.heading, 0);
+    if (run.basketPos) { hose.visible = basket.visible = true; const B = W(run.basketPos); basket.position.copy(B); basket.rotation.set(0, tk.heading + Math.PI / 2, 0); const tail = W([tk.pos[0] - tk.track[0] * 12, tk.pos[1] - tk.track[1] * 12, tk.pos[2] - 1]); hose.geometry.setFromPoints([tail, B]); }
+    else hose.visible = basket.visible = false;
+  }
+  const n = run.nav, r = run.summary();
+  el("stat").textContent = `${run.t.toFixed(0)} s  ·  ${label}  ·  delivered ${r.delivered}/${r.chimneys}  ·  sack ${run.sack}${run.tanker ? `/${run.capacity}` : ""}  ·  ${r.roof + r.snow + r.again} missed  ·  ${r.skipped} skipped` +
+    (run.tanker ? `  ·  refuels ${r.refuels}, contacts ${r.contacts}, breakaways ${r.breakaways}` : "") + `  ·  ${run.done ? "DONE: " + run.endReason : n ? n.phase + (n.id !== undefined ? " house " + n.id : "") : ""}`;
+  const dk = el("dock");
+  if (n && ["join", "precontact", "contact", "docked"].includes(n.phase)) {
+    dk.style.display = "block";
+    dk.textContent = n.phase === "docked" ? `DOCKED  pushed in ${n.push?.toFixed(2)} m (${S.PUSH_IN.min}..${S.PUSH_IN.max})\n        off the hose line ${n.off?.toFixed(2)} m (max ${S.HOSE_SLACK})\n        presents across ${n.loaded}`
+      : `${n.phase.toUpperCase()}  basket ${n.ahead?.toFixed(1)} m ahead\n        ${n.side?.toFixed(2)} m right, ${n.up?.toFixed(2)} m up\n        closing ${n.closure?.toFixed(2)} m/s (max ${S.MAX_CLOSURE})\n        straight left ${S.straightLeft(run.t).toFixed(0)} s`;
+  } else dk.style.display = "none";
+  el("log").textContent = run.log.slice(-7).join("\n");
+  // the camera
+  const mode = el("cam").value, f = [Math.cos(a.heading), -Math.sin(a.heading)];
+  if (mode === "chase") { camera.position.copy(W([s.pos[0] - f[0] * 40, s.pos[1] - f[1] * 40, s.pos[2] + 10])); camera.lookAt(W([s.pos[0] + f[0] * 30, s.pos[1] + f[1] * 30, s.pos[2] - 4])); }
+  else if (mode === "close") { camera.position.copy(W([s.pos[0] - f[0] * 16, s.pos[1] - f[1] * 16, s.pos[2] + 4])); camera.lookAt(W([s.pos[0] + f[0] * 6, s.pos[1] + f[1] * 6, s.pos[2]])); }
+  else if (mode === "beside") { const rt = [-Math.sin(a.heading), -Math.cos(a.heading)]; camera.position.copy(W([s.pos[0] + rt[0] * 14 + f[0] * 3, s.pos[1] + rt[1] * 14 + f[1] * 3, s.pos[2] + 2])); camera.lookAt(W([s.pos[0] + f[0] * 3, s.pos[1] + f[1] * 3, s.pos[2]])); }
+  else if (mode === "chimney") { const h = n && n.id !== undefined ? village.houses[n.id] : village.houses[0], c = h.chimney || { x: h.x, y: h.y, top: h.top }; camera.position.copy(W([c.x + 25, c.y - 25, c.top + 12])); camera.lookAt(W([c.x, c.y, c.top])); }
+  else { camera.position.copy(W([S.FIELD.length / 2, -2600, 1500])); camera.lookAt(W([S.FIELD.length / 2, 0, 0])); }
+}
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (run && !paused && !run.done) { acc += dt * Number(el("timeScale").value); let k = 0; while (acc >= F.DT && k < 2000 && !run.done) { run.step(); acc -= F.DT; k++; } }
+  if (run) draw();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+newRun().then(() => { requestAnimationFrame(frame); findPack(); });
+window.__sleigh = () => run;   // for a page gate: the run the page is stepping
+window.__sleighPack = () => ({ loaded: pack.loaded, source: pack.source, names: pack.names, error: pack.error, drawnSleigh: drawnSleigh.visible, drawnDeer: drawnDeer.visible, decor: pack.decor.children.length, credit: el("credit").textContent, gifts: pack.gifts.length, presentKinds: presentMeshes.map((m) => m.userData.role || "drawn") });
+</script>
+</body>
+</html>
