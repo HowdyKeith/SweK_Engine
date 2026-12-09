@@ -10,8 +10,9 @@
 // that counts is used, beyond the second too (section 194). Fewer than two that count in six: no verdict on that GPU.
 //
 // What a crash is here: the GATE's own process ended natively -- on Windows an NTSTATUS error (0xC0000000 or above; an access violation
-// is 0xC0000005, 3221225477), on POSIX one of CRASH_SIGNALS. A native CHILD's crash that the gate caught and reported as a FAIL is the
-// gate's red, as section 209 worded it (round 88's Intel run a is such a run; see the selfcheck).
+// is 0xC0000005, 3221225477), on POSIX one of CRASH_SIGNALS -- or, section 210's amendment, one of its FAIL lines reports a process that
+// ended so (childCrashIn): "exit", "status" or "code", a space, and such a number in decimal or 0x-hex, or a crash signal named as a word.
+// Section 209 alone left a caught child's crash red (round 88's Intel run a); which runs count is the same either way.
 // Pure: no I/O, no clock.
 "use strict";
 
@@ -25,11 +26,20 @@ export const RUNS_CAP = 6;
 /** The warm-up run's letter. */
 export const WARMUP = "w";
 
-/** A gate of a realGpuRun report ({ ok, exit: { status, signal } }): green, crashed or red. */
+/** Section 210: does a FAIL line report a process that ended natively? "exit", "status" or "code", a space, then a number at or above
+ *  NTSTATUS_ERROR_MIN (ten decimal digits, or 0x and eight hex digits); or a crash signal named as a word. */
+export function childCrashIn(line) {
+    if (typeof line !== "string") return false;
+    for (const m of line.matchAll(/\b(?:exit|status|code) (?:(\d{10})|0x([0-9a-fA-F]{8}))\b/g)) { const v = m[1] !== undefined ? Number(m[1]) : parseInt(m[2], 16); if (v >= NTSTATUS_ERROR_MIN) return true; }
+    return CRASH_SIGNALS.some((s) => new RegExp(`\\b${s}\\b`).test(line));
+}
+
+/** A gate of a realGpuRun report ({ ok, exit: { status, signal }, fails }): green, crashed (its own process, or section 210 a child in a FAIL line) or red. */
 export function gateOutcome(gate) {
     if (!gate || typeof gate !== "object") throw new Error("timingRule: a gate is an object from a realGpuRun report");
     const exit = gate.exit || {}, status = exit.status, signal = exit.signal;
     if ((typeof signal === "string" && CRASH_SIGNALS.includes(signal)) || (Number.isInteger(status) && status >= NTSTATUS_ERROR_MIN)) return "crashed";
+    if (Array.isArray(gate.fails) && gate.fails.some(childCrashIn)) return "crashed";
     return gate.ok === true ? "green" : "red";
 }
 

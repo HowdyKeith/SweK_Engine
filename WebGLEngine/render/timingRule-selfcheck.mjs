@@ -3,6 +3,7 @@
 //   1. a gate's outcome: green, crashed (its process died natively: NTSTATUS >= 0xC0000000, or a crash signal) or red
 //   2. a run's outcome: counts (every gate green), crashed, red
 //   3. a GPU's runs: the warm-up never counts; a, b, c ... in order; the stop at the second that counts or at six; every counting run used
+//   1b. section 210's amendment: a FAIL line reporting a native child's end (childCrashIn) makes the gate crashed
 //   4. the committed reports of rounds 85, 87-88 and 90 (s190, s195, s199): the outcome part of the rule gives the counting runs sections
 //      194, 196 and 200 recorded, run for run. The warm-up part is not applied to them: it binds only rounds registered after section 209.
 //
@@ -33,6 +34,20 @@ ok("!! the edge: 0xC0000000 itself is a crash and 0xBFFFFFFF is not; a crash sta
     R.gateOutcome(G(false, 0xC0000000)) === "crashed" && R.gateOutcome(G(false, 0xBFFFFFFF)) === "red" && R.gateOutcome(G(true, 3221225477)) === "crashed" &&
     R.gateOutcome({ ok: false, exit: { status: 3221225477, signal: null }, fails: ["FAIL x"] }) === "crashed");
 ok("  a gate that is not an object is refused", throws(() => R.gateOutcome(null), /a gate is an object/));
+
+console.log("\n1b. SECTION 210: A NATIVE CHILD's CRASH IN A FAIL LINE");
+ok("!! childCrashIn: exit / status / code, a space, then 0xC0000000 or above in ten decimal digits or 0x and eight hex digits; or a crash signal named as a word",
+    R.childCrashIn("x   exit 3221225477; the gate's own pick") && R.childCrashIn("exit 0xC0000005") && R.childCrashIn("status 0xc0000409") && R.childCrashIn("code 3221225472") &&
+    R.childCrashIn("died on SIGSEGV") && R.childCrashIn("SIGABRT") &&
+    !R.childCrashIn("code 3221225471") && !R.childCrashIn("exit 1") && !R.childCrashIn("exit 32212254770") && !R.childCrashIn("exit0xC0000005") &&
+    !R.childCrashIn("NOSIGSEGV") && !R.childCrashIn("SIGTERM") && !R.childCrashIn("3221225477 alone") && !R.childCrashIn(null));
+ok("!! a gate whose own exit is ordinary is crashed when a FAIL line reports a child's native end, and red when none does; its own native exit is a crash as before",
+    R.gateOutcome({ ok: false, exit: { status: 1, signal: null }, fails: ["FAIL  a child   exit 3221225477"] }) === "crashed" &&
+    R.gateOutcome({ ok: false, exit: { status: 1, signal: null }, fails: ["FAIL  a value 0.3 against 0.25"] }) === "red" &&
+    R.gateOutcome({ ok: false, exit: { status: 1, signal: null } }) === "red" && R.gateOutcome(G(false, 3221225477)) === "crashed" &&
+    // A11 (FAIL lines read only on a gate not marked ok) first went 0 red: section 210 reads any FAIL line, so a gate marked ok that
+    //   reports a child's native end is crashed too
+    R.gateOutcome({ ok: true, exit: { status: 0, signal: null }, fails: ["FAIL  a child   exit 0xC0000005"] }) === "crashed");
 
 console.log("\n2. A RUN");
 ok("!! a run counts when every gate is green; any crashed gate makes it crashed, even beside a red one; otherwise any red gate makes it red",
@@ -70,7 +85,8 @@ const RECORDED = Object.freeze({
     "denoise-rig-s190-e-intel.json": "counts", "denoise-rig-s190-f-intel.json": "counts",
     "denoise-rig-s195-a-gtx1080.json": "red", "denoise-rig-s195-b-gtx1080.json": "red", "denoise-rig-s195-c-gtx1080.json": "red",
     "denoise-rig-s195-e-gtx1080.json": "counts", "denoise-rig-s195-f-gtx1080.json": "counts",
-    "denoise-rig-s195-a-intel.json": "red", "denoise-rig-s195-b-intel.json": "counts", "denoise-rig-s195-c-intel.json": "counts",
+    // section 210: the Intel's s195 run a is crashed (a native child, in its FAIL line); section 209 alone read it red
+    "denoise-rig-s195-a-intel.json": "crashed", "denoise-rig-s195-b-intel.json": "counts", "denoise-rig-s195-c-intel.json": "counts",
     "denoise-rig-s199-a-gtx1080.json": "counts", "denoise-rig-s199-b-gtx1080.json": "counts",
     "denoise-rig-s199-a-intel.json": "counts", "denoise-rig-s199-b-intel.json": "red", "denoise-rig-s199-c-intel.json": "counts",
 });
@@ -84,23 +100,33 @@ ok("  by round and GPU: s190 the 1080's b and the Intel's c, d, e, f; s195 the 1
     counts("s190", "gtx1080") === "b" && counts("s190", "intel") === "c,d,e,f" && counts("s195", "gtx1080") === "e,f" && counts("s195", "intel") === "b,c" &&
     counts("s199", "gtx1080") === "a,b" && counts("s199", "intel") === "a,c");
 const s190a = read("denoise-rig-s190-a-gtx1080.json").gates.find((g) => !g.ok), s195a = read("denoise-rig-s195-a-intel.json").gates.find((g) => !g.ok);
-ok("!! the one crash: the 1080's s190 run a, its denoiseCompile gate's own exit 3221225477 (section 194's access violation)",
+ok("!! section 210's two crashes, exactly: the 1080's s190 run a (its denoiseCompile gate's own exit 3221225477) and the Intel's s195 run a",
     s190a.gate === "render/denoiseCompile-selfcheck.mjs" && s190a.exit.status === 3221225477 && R.gateOutcome(s190a) === "crashed" &&
-    there.filter((f) => got[f] === "crashed").join() === "denoise-rig-s190-a-gtx1080.json");
-// round 88's Intel run a: section 196 called it a native crash -- a CHILD of denoiseDevice-selfcheck exited 3221225477 -- but the gate caught
-// it, wrote it in a FAIL line and exited 1. Section 209 reads the gate's own exit, so the run is red: it does not count either way.
-ok("  the limit, shown: the Intel's s195 run a lost a native CHILD (3221225477 in its FAIL line) and its gate exited 1 -- red under section 209's wording, not counted either way",
-    s195a.gate === "render/denoiseDevice-selfcheck.mjs" && s195a.exit.status === 1 && /exit 3221225477/.test(s195a.fails.join(" ")) && R.gateOutcome(s195a) === "red");
+    there.filter((f) => got[f] === "crashed").join() === "denoise-rig-s190-a-gtx1080.json,denoise-rig-s195-a-intel.json");
+// round 88's Intel run a: a CHILD of denoiseDevice-selfcheck exited 3221225477; the gate caught it, wrote it in a FAIL line and exited 1.
+// Section 209 read the gate's own exit alone and called the run red; section 210 reads the FAIL line too, as section 196 described it.
+ok("  the case section 210 was written for: the Intel's s195 run a, its gate's own exit 1, a native child's exit 3221225477 in its FAIL line -- crashed",
+    s195a.gate === "render/denoiseDevice-selfcheck.mjs" && s195a.exit.status === 1 && /exit 3221225477/.test(s195a.fails.join(" ")) && R.gateOutcome(s195a) === "crashed" &&
+    R.gateOutcome({ ...s195a, fails: [] }) === "red");
 const prereg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), s209 = prereg.slice(prereg.indexOf("## 209. "));
 ok("  section 209 is registered and fixes these numbers: the warm-up lettered w, NTSTATUS 0xC0000000, the five signals, the second counting run or six",
     prereg.indexOf("## 209. ") > 0 && /lettered \*\*w\*\*/.test(s209) && /0xC0000000 or above/.test(s209) && /SIGSEGV, SIGBUS, SIGILL, SIGABRT or SIGFPE/.test(s209) &&
     /\*\*the second\s+run that counts\*\*, or at \*\*six runs\*\*/.test(s209));
+const s210 = prereg.slice(prereg.indexOf("## 210. "));
+ok("  section 210 is registered after 209 and fixes the amendment's terms: exit, status or code; 0xC0000000 in ten decimal digits or 0x and eight hex digits; the five signals; two crashed runs",
+    prereg.indexOf("## 210. ") > prereg.indexOf("## 209. ") && /`exit`, `status` or `code`/.test(s210) && /\(ten digits\) or as\s+0x and eight hex digits/.test(s210) &&
+    /SIGSEGV, SIGBUS, SIGILL, SIGABRT or SIGFPE/.test(s210) && /exactly two crashed runs/.test(s210));
 
 // SABOTAGED, each restored byte-identical: R2 crashes from above 0xC0000000 (not at it), R4 signals ignored, R5 ok read before the crash,
 //   R6 red ranked over crashed, R8 the warm-up counted as run a, R11 only the runs up to the stop used, R12 letters unchecked, R13 a warm-up
 //   allowed anywhere, R15 the stop past the cap, R17 two warm-ups allowed, R18 a crash status on an ok gate green -> 1 red each; R1 NTSTATUS
 //   from 0xC0000001, R3 SIGABRT not a crash, R10 the cap 8, R16 complete at one -> 2 red each; R7 a run counting with one green gate and R19
-//   a child's crash in a FAIL line called a crash (a widening section 209 did not register) -> 3 red each; R9 the stop at the first -> 5 red.
+//   a child's crash in a FAIL line called a crash (a widening section 209 did not register -- section 210 then registered it) -> 3 red each;
+//   R9 the stop at the first -> 5 red.
+// SECTION 210, each restored byte-identical: A2 any number after "exit", A3 the threshold above 0xC0000000 (not at), A4 hex not read, A5 no
+//   word boundary after the number, A6 signals matched inside words, A7 signals not read, A8 a bare number with no keyword, A9 "code" not a
+//   keyword, A10 a non-string line a crash -> 1 red each; A1 FAIL lines not read -> 4 red. A11 (FAIL lines read only on a gate not marked ok)
+//   -> *** 0 RED at first ***; the ok-gate case was added to section 1b's row, then 1 red.
 //   R14 (exhausted at five runs) -> *** 0 RED at first ***: no case had five runs made; the five-run case was added, then 1 red.
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)`);
 process.exit(fails ? 1 : 0);
