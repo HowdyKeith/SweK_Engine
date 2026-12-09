@@ -1856,6 +1856,14 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **What a result would not say.** One battery, ships told exactly, the rule's 3 m/s arcs and 35 m radius, a 20 m band that is the plan's own, one set of 60. A SUPPORTED reading is "this trigger cut the exits in 900 to 1,050 m missions", not "the edge is solved"; a failure closes this trigger, not the exits as a problem.
 
+## FOLLOW-UP 29 [SERIES B]: DEV NOTE (written BEFORE HELD29 is flown; DEV is not a result and nothing registered above is changed)
+
+**Gates.** `brain/subAvoidEdgeMissionNav-selfcheck.mjs` and `tools/ship/subAvoidEdgeStudy-selfcheck.mjs` pass; serial in-place mutation passes closed (module: 95 listed, 75 red of the 90 applied, the rest equivalent or not reached, said in its header; study: 102 listed, 93 red after rows, 2 equivalent left).
+
+**DEV (30 missions from seed 1, 4 arms, flown once, about 4 min).** The controls held (20 flights). The new trigger fires (23,373 ticks beside the old rule's 59,620 fires), so the registered sanity condition holds and nothing is amended. Outcomes: reference 2 done, @2.5 17, **`avoid@2.5` 21 done, 6 collided, 3 left, 0 energy-out; `avoidedge@2.5` 16 done, 5 collided, 4 left, 9 energy-out**. Against `avoid@2.5`: 3 gained, 8 lost. The new trigger turns the boat so often (fires 59,620 against 30,598, turns 39,407 against 17,757) that 9 missions run the 1,200 s battery out with the goal unreached: the cost P10 and P8 named, on the first look. Exits went from 3 to 4, so C1 is not in sight on DEV.
+
+**What this changes.** Nothing registered. The set is flown as registered. The DEV reading is a reason to expect P8 and P10 to hold and P4/P5 to be at risk (C4 allows 3 energy-out; DEV shows 9 of 30), and it is written here so the result is read against it.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
