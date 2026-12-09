@@ -2956,7 +2956,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 1674,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 1437,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 1507,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1401
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1401,
+  "brain/sleighRun-selfcheck.mjs": 2319,
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 12410
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -5791,7 +5793,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 0,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0,
+  "brain/sleighRun-selfcheck.mjs": 0,
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
@@ -8626,7 +8630,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-08T05:32:00.519Z"
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
+  "brain/sleighRun-selfcheck.mjs": "2026-12-09T16:01:24.066Z",
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T16:01:36.680Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -11436,7 +11442,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": 20000,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": 20000,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 20000,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 20000
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": 20000,
+  "brain/sleighRun-selfcheck.mjs": 300000,
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -14266,7 +14274,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": true,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": true,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": true,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": true
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": true,
+  "brain/sleighRun-selfcheck.mjs": true,
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -17391,7 +17401,9 @@
   "tools/ship/headToHead87-selfcheck.mjs": 1095,
   "tools/ship/headToHead88-selfcheck.mjs": 919,
   "tools/ship/mixedLives-selfcheck.mjs": 123,
-  "tools/ship/takeEvadeType-selfcheck.mjs": 509
+  "tools/ship/takeEvadeType-selfcheck.mjs": 509,
+  "brain/sleighRun-selfcheck.mjs": 2319,
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 12410
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-11-28T03:23:20.690Z",
@@ -20119,7 +20131,9 @@
   "tools/ship/headToHead87-selfcheck.mjs": "2026-12-08T05:31:45.102Z",
   "tools/ship/headToHead88-selfcheck.mjs": "2026-12-08T05:31:45.102Z",
   "tools/ship/mixedLives-selfcheck.mjs": "2026-12-08T02:35:39.043Z",
-  "tools/ship/takeEvadeType-selfcheck.mjs": "2026-12-08T02:35:39.043Z"
+  "tools/ship/takeEvadeType-selfcheck.mjs": "2026-12-08T02:35:39.043Z",
+  "brain/sleighRun-selfcheck.mjs": "2026-12-09T16:01:24.066Z",
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T16:01:36.680Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -33371,6 +33385,12 @@
   ],
   "tools/ship/takeEvadeType-selfcheck.mjs": [
    509
+  ],
+  "brain/sleighRun-selfcheck.mjs": [
+   2319
+  ],
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": [
+   12410
   ]
  },
  "contended": {
@@ -36099,7 +36119,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": false,
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": false,
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": false,
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": false
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": false,
+  "brain/sleighRun-selfcheck.mjs": false,
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -38934,7 +38956,9 @@
   "tools/ship/takeSubShipMateTight-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairAbeam-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "alone",
-  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone"
+  "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone",
+  "brain/sleighRun-selfcheck.mjs": "alone",
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

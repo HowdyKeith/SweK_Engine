@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-08T03:30:20.454Z",
+ "at": "2026-12-09T16:01:36.680Z",
  "poolAt": "2026-12-08T01:52:31.339Z",
  "poolHorizon": "2026-11-24T02:32:32.018Z",
  "budgetMs": 3000,
@@ -764,6 +764,12 @@
    "at": "2026-12-02T14:55:32.445Z"
   },
   {
+   "gate": "brain/sleighRun-selfcheck.mjs",
+   "ms": 2319,
+   "code": 0,
+   "at": "2026-12-09T16:01:24.066Z"
+  },
+  {
    "gate": "brain/spaceArena-selfcheck.mjs",
    "ms": 3097,
    "code": 0,
@@ -789,6 +795,12 @@
    "code": 0,
    "priorMs": 3588,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "brain/subAvoidDirectionMissionNav-selfcheck.mjs",
+   "ms": 12410,
+   "code": 0,
+   "at": "2026-12-09T16:01:36.680Z"
   },
   {
    "gate": "brain/subAvoidNav-selfcheck.mjs",
