@@ -77,7 +77,7 @@ Keith, 2026-12-09: "lets do the natural next step". This follows `docs/BOMBER-JE
 - **The ram and the kill come from the same thing: pressing in to 300 m.** Breaking at 400 m stops every ram, but shortens the head-on firing window enough that the jets land about 39 hits a fight (1,247 across 32), short of the bomber's 60. One bomber came down by gunfire, against 13.
   - JET's 13 were shot down; its 11 rams are other fights, where a jet flew in before the hits reached 60.
 - **The bomber surviving costs the jets.** When the bomber goes down, the fight ends with the jets still flying (61 in JET). When it survives, the jets come round again and again (87 returns) without firing, and the gunners pick them off: 85 lost, against 20.
-- **The jet's second pass never fires**, in either arm: 0 of 107 returners. Its pursuit brings it back behind the bomber, and the jet's guidance does not get its gun on before it passes or breaks.
+- **The jet's second pass never fires**, in either arm: 0 of 107 returners. Why is not measured. A guess, not a finding: the pursuit brings it back behind the bomber, and its guidance does not get its gun on before it passes or breaks.
 - **As before, the gunners do not decide the bomber's fate:** the firing and SILENT arms are identical in hits and bombers down.
 
 **Against the expectations (written first):**
