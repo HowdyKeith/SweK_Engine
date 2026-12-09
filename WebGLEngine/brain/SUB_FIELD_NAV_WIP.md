@@ -1684,6 +1684,25 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **DEV (30 missions from seed 1, 4 arms, flown once, 1 m 40 s; a sanity run, not a result).** The controls held (20 flights: the reference, @2.5 and `avoid@2.5` are the earlier module's flights and `avoidstuck@2.5` with its branch off is `avoid@2.5`'s). The branch is taken (**705 half-band turns on 30 missions**), so the registered sanity condition holds and nothing is amended. The outcomes: reference 2 done / 7 collided / 1 left, @2.5 17 / 11 / 2, **`avoid@2.5` 21 done, 6 collided, 3 left; `avoidstuck@2.5` 21 done, 6 collided, 3 left, field for field the same outcome on every one of the 30 missions (0 gained, 0 lost).** The change moved 705 ticks of the rule's 12,127 stuck ticks and no outcome. **A reading before HELD25, written down so it is not made afterwards:** on this DEV the new branch is a null change; if HELD25 reads the same, Y1 and Y2 will fail and the likely cause is that the offsets the half band admits are not the ones that matter near the edge, not that the audit was wrong about the blocker. Nothing about HELD25 is changed by this note.
 
+## FOLLOW-UP 25 [SERIES B]: RESULT (HELD25 flown ONCE, 2026-12-09: 60 missions of 900 to 1,050 m from seed 20,301, no seed skipped, 4 arms, 240 flights, `brain/subAvoidStuckHeld25.jsonl`)
+
+**Verdict by the registered rule: PARTLY SUPPORTED, and the reading that matters is that `avoidstuck@2.5` changed no outcome.** The controls held (20 flights).
+
+| arm | done | energy-out | collided (ship / berg) | left | median time |
+|---|---|---|---|---|---|
+| reference | 9 | 36 | 11 (11 / 0) | 4 | 389 s |
+| fixed @2.5 | 45 | 0 | 13 (13 / 0) | 2 | 482 s |
+| `avoid@2.5` | 50 | 1 | 3 (2 / 1) | 6 | 517 s |
+| **`avoidstuck@2.5`** | **50** | **1** | **3 (2 / 1)** | **6** | **517 s** |
+
+**The registered tests (against `avoid@2.5`).** **Y1 FAILS** (left 6 against 6; the bar was at least 4 fewer). **Y2 FAILS** (completed 50 against 50; the bar was at least 3 more). **Y3 HOLDS** (collisions 3 against 3, bar at most +3). **Y4 HOLDS** (energy-out 1, bar at most 3). Y3 and Y4 are no-harm tests: they hold because nothing moved. **Paired, post hoc:** `avoidstuck@2.5` against `avoid@2.5` **0 gained, 0 lost** (p 1.000); against fixed @2.5 11 gained, 6 lost (p 0.332), the same as `avoid@2.5`'s own. By chord (post hoc) the two arms tie in both halves.
+
+**Predictions, scored.** U1 held (the audit gate opened, 60 percent). U2 held (the class was EDGE-ONLY, 40 percent). U3 held (controls, 85 percent). **U4 missed** (Y1, 45 percent). **U5 missed** (Y2, 35 percent). U6 held (Y3, 70 percent). U7 held (Y4, 80 percent). **U8 missed** (SUPPORTED, 15 percent). The DEV note's reading (a null change) held.
+
+**Post hoc, labelled so.** The branch was taken on **18 of 60 missions** (3,439 half-band ticks of the rule's 31,409 stuck ticks), and it changed the flight on 11 (a different tick count), yet **no mission changed outcome: 0 differ in status**. The 6 exits of `avoid@2.5` are 20310, 20318, 20328, 20333, 20334 and 20350. Four were stuck (61, 99, 181 and 71 stuck ticks under `avoid@2.5`) and two were not (20328 and 20333: the rule never stuck, so they are the QUIET-EDGE kind). On the two stuck exits where the new branch fired (20310: 30 half-band turns, 20334: 67) the vessel still left the region; on 20318 and 20350 it never fired. So the half band admitted an offset on some of the stuck ticks and the vessel left anyway.
+
+**What this says, and does not.** The audit named the blocker correctly in its own terms (an offset existed with the band off on every stuck tick) and the registered change, loosening the band to 10 m, did not turn one exit into anything else. That the blocker is "the edge band" is not the same as "a looser band is the way out": an offset refused only by the edge band may well be one that heads toward the edge, which would make it the wrong offset however it is admitted. The audit did not look at that, and this round does not either. It does not say the stuck class is unfixable, only that this one change on this one set did not move it. One battery, ships told exactly, one set of 60. **`avoid@2.5` itself, now on a third fresh set:** collisions 3 against fixed @2.5's 13, completed 50 against 45, exits 6 against 2; pooled over HELD22, HELD23 and HELD25 (180 missions) collisions 12 against 48, completed 140 against 126 (34 gained, 20 lost, p 0.076: not told apart at 0.05), exits 26 against 6.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

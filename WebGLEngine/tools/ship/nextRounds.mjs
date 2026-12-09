@@ -3547,11 +3547,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-stuck-exits",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 25 of brain/SUB_FIELD_NAV_WIP.md: an audit of the 11 stuck exits first (EDGE-ONLY, WIDE or BOXED; gate: a class holds at least 6 of 11), then one change (avoidstuck@2.5) if it opens; tests Y1 to Y4, predictions U1 to U8; not built]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 25 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md): audit of the 11 stuck exits: EDGE-ONLY 11, WIDE 0, BOXED 0 (gate opened; U1, U2 held). avoidstuck@2.5 (edge band at 10 m when stuck) on HELD25 from seed 20,301: PARTLY SUPPORTED by the registered rule (Y3 and Y4 hold, Y1 left 6 against 6 and Y2 done 50 against 50 fail) but it changed no outcome (0 gained, 0 lost against avoid@2.5; the branch fired on 18 of 60 missions and two stuck exits still left). Opened nav-avoid-stuck-direction.",
         what: "FOLLOW-UP 24 classed the 20 exits of avoid@2.5 in HELD22 and HELD23: STUCK 11, QUIET-EDGE 9. The rule is stuck when no candidate arc is clear of the ships, the statics and the edge; its fallback (FOLLOW-UP 13's least-bad) is what flies out of the region on these 11.",
         how: "Register first: where the 11 stuck exits were stuck (ship, berg or edge blocking the last candidate), whether a wider candidate set or a different fallback ordering is the one change, fresh seeds from 20,301; also weigh the 9 QUIET-EDGE exits as a second change (avoidedge@2.5 as registered in FOLLOW-UP 24, whose gate missed by one exit).",
         why: "Exits are the whole of the rule's remaining loss in 900 to 1,050 m missions; the larger class is the one the rule already sees and cannot clear.",
+    },
+    {
+        id: "nav-avoid-stuck-direction",
+        blocker: "OPEN",
+        note: "[opened 2026-12-09 by FOLLOW-UP 25; not registered]",
+        what: "FOLLOW-UP 25: the 11 stuck exits were all EDGE-ONLY (an offset cleared ships and statics with the edge band off) but admitting such offsets with a 10 m band changed no outcome on HELD25 (0 gained, 0 lost). An offset refused only by the edge band may point toward the edge.",
+        how: "Register first: an audit of which side of the heading the edge-only offsets lie on and whether they head toward or away from the nearest edge (post hoc on HELD22, HELD23 and HELD25's stuck exits, 15 in all), then one change if a class opens (for example, when stuck, take the clear-of-ships offset that heads most inward, or turn inward earlier by pricing the edge in the trigger as FOLLOW-UP 24's avoidedge@2.5 would). Fresh seeds from 20,361.",
+        why: "Exits are the whole of the rule's remaining loss (26 on 180 missions); two registered changes on the stuck class and the quiet-edge class have not been tried against each other.",
     },
     {
         id: "nav-avoid-in-missions-replicate",
