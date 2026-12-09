@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "rig-h70b",
+ "kind": "rounds",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-09T01:26:59Z",
+ "commit": "9d87b01d52033d45f9e95f3d38181cfcf2deae92",
+ "by": "Greener",
+ "rounds": [
+  "70"
+ ],
+ "priority": -9,
+ "sig": "7ae990754eb7c45f692f9847c965b2834155e71bc6556c73d612630035d054ed"
+}
