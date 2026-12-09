@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "r94-train",
+ "kind": "study",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-09T21:41:45Z",
+ "commit": "c4d52857937c7c1062a0814718e5dcb543abb38e",
+ "by": "Greener",
+ "study": "denoise-r94-train",
+ "sig": "0844724423379e62bbf1d79894c351c70e2a2997ae779dfd087706735d6c68f5"
+}
