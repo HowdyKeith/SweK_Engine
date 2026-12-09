@@ -12,5 +12,6 @@
  "shipVersion": "v4943",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4943: merge of six chat branches + H96-H102; verdict and afterVerdict on a real GPU (this box's SwiftShader loses the WebGPU device)"
+ "note": "v4943: merge of six chat branches + H96-H102; verdict and afterVerdict on a real GPU (this box's SwiftShader loses the WebGPU device)",
+ "sig": "e655633134b25032efd85ebfbaefa5cfec748a25dbb62d5e13bf7be25c571327"
 }
