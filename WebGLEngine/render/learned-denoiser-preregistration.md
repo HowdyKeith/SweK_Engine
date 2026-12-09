@@ -12703,3 +12703,32 @@ This section fixes both before the next timing round. Keith asked for it (the li
 **Predictions, fixed now, deciding nothing.**
 - **P1:** the re-derivation agrees with sections 194, 196 and 200 on every run.
 - **P2:** in the next timing round, each GPU's warm-up run reads slower than that GPU's counting runs on the round's own quantity.
+
+## 210. AN AMENDMENT TO SECTION 209 -- A NATIVE CHILD's CRASH, REPORTED IN A FAIL LINE, IS A CRASH. FIXED BEFORE ITS CODE
+
+(Section 208 is held for round 94's verdict.)
+
+**Why.** Section 209 called a gate crashed only when its own process died natively. Its gate (render/timingRule-selfcheck.mjs) found the
+limit in round 88's Intel run a (denoise-rig-s195-a-intel.json): a native child of denoiseDevice-selfcheck exited 3221225477 (0xC0000005,
+an access violation), and the gate caught it, wrote it in a FAIL line ("... exit 3221225477; ...") and exited 1. Section 196 called that run
+a native crash, but section 209's wording calls it red. Both kinds of run go uncounted, so no verdict turns on the difference. It matters
+for the report: a GPU that runs out of runs should say it ran out on crashes when it did. Keith asked for this amendment.
+
+**The amendment.** A gate is **crashed** if either of these holds:
+- its own process died natively, as in section 209; or
+- one of its FAIL lines reports a process that ended natively:
+  - the words `exit`, `status` or `code`, followed by a space and a number at or above 0xC0000000, written in decimal (ten digits) or as
+    0x and eight hex digits; or
+  - one of the signals SIGSEGV, SIGBUS, SIGILL, SIGABRT or SIGFPE, named as a word.
+
+Nothing else in section 209 changes. In particular, which runs count does not change: a crashed run and a red run are equally uncounted.
+
+**Its code and check.** render/timingRule.mjs's gateOutcome reads the FAIL lines as above (a pure test on the strings,
+`childCrashIn(line)`). The gate re-derives the 21 reports of rounds 85, 87-88 and 90 again, and fixes now what it must find:
+- the same counting runs as before;
+- exactly two crashed runs: the 1080's s190 run a (its gate's own exit) and the Intel's s195 run a (its FAIL line);
+- every other non-counting run red.
+
+**Scope, read before this section.** Across all 135 committed rig reports that list gates, the new clause matches FAIL lines in exactly
+two gates: s195-a-intel's, above, and denoise-rig-r24-b-intel-gen9.json's denoiseDevice-selfcheck ("exit 3221225477"). The second is an
+older report, from before section 209, and is described here, not re-counted. No FAIL line names a crash signal.
