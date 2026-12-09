@@ -4523,3 +4523,41 @@ Checks: 1 PASS, 2 PASS (terms within 4.2e-7 relative), **3 FAIL** (FOLDED 9.84e-
 **What it does not say.** Six starts are not a search. H102's warm start (NeDO's step) found a lower minimum on steps 73 AND 74, by up to 8e-6; H105's six starts found 7.35e-7 on step 73 and nothing on step 74. So the starts here missed the minimum NeDO's step reached, and the true worst case near contact is at least 8e-6 (H102), not 7.35e-7. That is still 1,250 times below 0.01, so the conclusion holds, but the number in the verdict is a lower bound.
 
 **Predictions.** SAFE (85%): right. DRAPE has a disagreeing step (80%): right. Inside steps 50-120 (60%): right, step 73. HANG and TWIST have none (50%): right. Every check passes (75%): right.
+
+## Round H107, REGISTERED (2026-12-09, before anything is built or run; the user asked for stage B of item 5): NEDO'S SELF-CONTACT, STAGE B -- DAT WITH PAIRS IN THE SOLVER, AND A SHEET FOLDED ONTO ITSELF
+
+### 1. Why
+H106 ported the pairs and the energy. NeDO's solver also needs DAT with pairs (`nedo/collision/dat.py` and `separators.py`): for every vertex-triangle and edge-edge pair it finds a separating plane between the two primitives at the start of the move, splits the gap by how fast each side approaches, and cuts each vertex's move short (by gamma = 0.85) where it would cross its plane. That is what makes NeDO's steps intersection-free. Today's port has DAT's ball only (every fraction 1). Stage B adds the fractions, re-detects pairs whenever DAT refreshes its snapshot (as `Solver._truncate` does), feeds the pairs to the network's gradient, and runs the result on a sheet that folds onto itself.
+
+### 2. What is built
+- `physics/xpbd/clothSelfContact.mjs` gains DAT's fractions: `_expand_box` and the box cull, the zero-move skip, `vt_separator` and `ee_separator` (with `_certify_separator` and the candidate axes), `division_plane`, `plane_truncation_t` and `_pair_eps`, as written in NeDO.
+- `physics/learned/nedoSolver.mjs` takes `opts.selfContact = { faces, edges, filter, detect }`. Absent, the step is exactly today's (bit-identical). Present: pairs detected at the snapshot, the gradient with those pairs, DAT with fractions, and a re-detect at every refresh.
+- `tools/ship/nedoFixtures.py --self-contact-solver`: NeDO's own `Solver.step` on the CPU, 3 steps of 5 iterations, on a 7x7 sheet folded with its halves 1.5 mm apart and the upper half moving down at 0.5 m/s. NeDO's detector is Triton, so in this fixture BOTH sides use a detector that returns every pair the filter keeps (H106's, which the energy cannot tell from a radius search; DAT's box cull then decides). Disclosed in the file.
+- `tools/ship/headToHead107.mjs`, `headToHead107Cmd.mjs`, `headToHead107-selfcheck.mjs` (sabotaged before it is trusted).
+
+### 3. The scene: FOLD
+H96's 21x21 sheet at 25 mm, lying 1 mm above a floor (a plane at y = 0 through NeDO's body planes, as DRAPE's sphere). The far edge (row 20, all 21 vertices) is pinned and carried over on a half circle about the line y = 4 mm, z = the sheet's middle, from angle 0 to pi over the first 240 steps (0.8 s), then held, 7 mm above row 0. Gravity on, 300 steps, dt 1/300.
+
+### 4. The arms (each runs its own trajectory, 300 steps)
+- **NEDO-SC**: released NeDO, 20 iterations, self-contact on (radius detector, 0.02 m).
+- **NEDO-NOSC**: the same without self-contact (today's port).
+- **REF-SC**: H101's reference with the self-contact energy, pairs detected at x_n each step.
+Measured at every step's end: edge-triangle intersections (a segment through a triangle, no shared vertex), finiteness, pins on targets. Also, along REF-SC's trajectory, NEDO-SC's step from the reference's state (fresh history, as H102 part II), graded by H96's gap against REF-SC's solve.
+
+### 5. The verdict (one line)
+`NEDO WITH SELF-CONTACT STAYS INTERSECTION-FREE: YES` iff NEDO-SC has 0 intersections at all 300 steps, every position finite and every pin on target, AND NEDO-NOSC has at least one intersecting step. If NEDO-NOSC never intersects, the line reads `NOT A TEST` (the scene did not need self-contact). Otherwise NO, naming the first intersecting step. Beside it, reported: REF-SC's intersecting steps, and the gap's median and largest.
+
+### 6. Checks (all must pass, or NOT WEIGHED)
+1. NeDO's solver, step for step: the port's three steps within 1e-5 m of NeDO's (float32, folded cloth: H106 showed its conditioning); and every iteration's proposal, run from NeDO's own recorded state, within 1e-6 m.
+2. REF-SC's solve converges on at least 99.5% of its 300 steps.
+3. Without `selfContact`, a 3-step HANG solver run is bit-identical to the tree before this round, and H97's gate is green.
+4. Determinism: NEDO-SC's first 3 steps, run twice, bit-identical.
+
+### 7. Predictions (made before anything was built)
+- YES: 70%. NEDO-NOSC intersects at some step: 75%.
+- REF-SC has no intersecting step (it has no DAT; a line-search step could pass through the sheet): 60%.
+- Check 1 passes: 60%.
+- The gap's median below 0.01: 50%.
+
+### 8. What this does NOT say
+One scene, one resolution, released weights. NeDO's spatial hash is not ported or compared; the radius detector stands in for it. No speed claim. Contact between the cloth and a mesh body is not in this (the floor is a plane).
