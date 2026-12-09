@@ -65,3 +65,53 @@ Otherwise each is "**NOT SHOWN**". If SYNC is void, each is "VOID".
 - How the hand gunner chooses among several targets is the gunner model's, unchanged and unexamined here.
 
 **Cost:** 128 fights of up to 400 s, about a minute. The tool will be `tools/ship/bomberSyncDive.mjs`. Its output, `brain/rig-results/bomber-sync-dive.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-sync-dive.json`, 128 fights, committed unread at `82b110c4e`, sha256 a574209c9e08d05d..., then read once with `--read`)
+
+**Seen before the read, said plainly:**
+- Building the tool, I flew seed 9 (the gate's seed, not a round seed). It found a bug: a trainer still on its way was counted as waiting, so the GO came at once. That was fixed before any round fight, at `871c2125b`, and the gate guards it (sabotage Q1).
+- After the fix, on seed 9, SYNC grouped two returners into one dive, and both were lost about 11 s later.
+- In SILENT SYNC two waiters collided with each other. The registered rule does not space waiters, and it was not changed.
+
+**All three checks pass:**
+- check 1, the first pass, in 64 groups
+- check 2, they go together: 11 of 11 fights with two or more diving had two dive within a second
+- check 3, the rule flies: none of 81 on the ground or in the bomber
+
+| arm | returners | shot down | **collided with a fighter** | still flying | fired on the second pass | second-pass rounds hit / fired | fights with a second-pass hit | bomber down |
+|---|---|---|---|---|---|---|---|---|
+| DIVE | 43 | 43 | 0 | 0 | 43 | 171 / 173 | 26/32 | 0 |
+| SYNC | 43 | 31 | **12** (4 still waiting) | 0 | 38 | 149 / 149 | 26/32 | 0 |
+| SILENT DIVE | 82 | 0 | (22 all fighters) | - | 79 | 1871 / 2482 | 32/32 | 32 |
+| SILENT SYNC | 82 | 0 | **50** (38 still waiting) | 32 | 42 | 1860 / 2569 | 32/32 | 31 |
+
+**READING 1 (survival): IT LIVES LONGER -- BY ITS LETTER ONLY, AND SAID PLAINLY.**
+- The reading counted returners lost TO THE GUNNERS: 31 against 43, which is 12 fewer, so the bar of 8 is met.
+- But the 12 that the gunners did not get COLLIDED WITH EACH OTHER, 4 of them while still waiting. No returner in either arm was flying at the end.
+- The reading as I registered it counted one cause of death. The true count is that SYNC loses 43 of 43, as DIVE does.
+
+**READING 2 (more fire on the bomber): NOT SHOWN.** 149 second-pass hits against 171; fewer, not more.
+
+**READING 3 (the bomber): NOT SHOWN.** 0 against 0.
+
+**What the fights show.**
+- **Most dives were not together.** Of 38 SYNC trainers that dove, 26 waited no time at all. They reached the wait ring with no other trainer back (the rest were lost on the first pass or still coming), so the rule released them at once.
+  - A group dive happened in only 11 of 32 fights. Those that waited waited a median of 13 s.
+- **Waiting together is dangerous to the trainers themselves.** The rule sends every waiter to the same station, 320 m behind and 300 m up, so they collide. That was 12 in the firing arm, and 50 with the gunners silent, where waiters lived long enough to meet.
+  - With the gunners silent, SYNC still brought down 31 of 32 bombers. DIVE brought down 32.
+- **A group dive did not save its trainers.** In the 11 fights with a group, the returners were still shot down.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, IT LIVES LONGER | 20 | came by its letter; **not in substance** (collisions, not survival) |
+| Reading 2, IT HURTS THE BOMBER MORE | 45 | did not (149 against 171) |
+| Reading 3, IT BRINGS THE BOMBER DOWN | 25 | did not |
+| Check 2, they go together | 70 | **came** (11 of 11) |
+| Check 3, the rule flies | 80 | **came** |
+
+**What it does not say.**
+- It covers the trainer class only, at scale 2, against `regular` gunners.
+- A sync rule that spaces its waiters (different stations, or different directions) was not tested.
+- The turret-reach diagnostic (`docs/BOMBER-TURRET-REACH.md`) puts the killing reach at about 200-250 m, and finds the beam, level, to be the gunners' weak spot. A beam-level attack that points its gun is the design that measurement points to. It is not registered.

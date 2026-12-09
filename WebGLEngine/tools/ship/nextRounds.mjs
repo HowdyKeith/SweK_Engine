@@ -4798,14 +4798,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-sync-dive",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-SYNC-DIVE.md): returning trainers wait 300 m up, ~320 m behind, and dive together (all waiting, or 45 s), against DIVE one at a time; seeds 1201-1232; checks that they go together and that the rule flies; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-SYNC-DIVE.md RESULT): reading 1 IT LIVES LONGER BY ITS LETTER ONLY -- 31 returners lost to the gunners against 43, but the other 12 collided with each other (waiters share one station); none survived in either arm. Readings 2 and 3 NOT SHOWN (149 second-pass hits against 171; no bomber down). 26 of 38 dives waited no time: a group dive happened in 11 of 32 fights.",
         what: "From the gun-dive and boom-and-zoom rounds: a returning trainer that points its gun fires and hits but is always lost, and every trainer so far has come back alone, facing every turret that reaches it.",
         how: "Registered: a shared coordinator holds each returner at a wait point and releases them together into the gun-dive law; SYNC against DIVE, gunners firing and silent; readings on returners lost, second-pass hits, bombers down.",
         why: "Whether splitting the upper turrets between two or three diving trainers saves any of them or brings the bomber down.",
     },
     {
         id: "bomber-turret-reach",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-TURRET-REACH.md): a diagnostic, a non-firing target held at fixed offsets in the bomber's frame (7 directions x 9 ranges x 3 seeds), seconds to kill; not yet run",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-TURRET-REACH.md RESULT): a held target is killed within 10 s out to 200-250 m (behind 30 up 250 m; above, below, behind 45 up and down 200 m; behind level 150 m), never beyond 400 m; at 300 m it lasts 12-36 s. ABEAM LEVEL IS THE WEAK SPOT: nothing killed at 150 m, slowly at 200-250 m.",
         what: "Seven rounds inferred the gunners' killing reach (about 300 m) from where moving trainers fell.",
         how: "Registered: one fighter placed each tick at a fixed offset with the bomber's velocity, its gun silent; the arena untouched; median seconds to kill per direction and range, and the reach (largest range killed within 10 s).",
         why: "A measured reach for every later attack design to work against.",
