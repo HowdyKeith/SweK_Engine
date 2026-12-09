@@ -3645,6 +3645,13 @@ export const NEXT_ROUNDS = [
         why: "Whether training that works for the fly's circuit with memory also finds the model's late jump.",
     },
     {
+        id: "fly-escape-model-jump",
+        blocker: "OPEN -- TAKEN 2026-12-09 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 26 of that series (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md): rounds 23 and 24's 96 flies and the model fly on 400 fresh lives, ticks away by kind of mover",
+        what: "From takeoff-long (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): two recipes trained the real circuit in the take-off scene and neither reached the published Giant Fiber model (0 of 48 and 1 of 48 above its 0.9587). No trained fly was caught, so the gap is ticks away.",
+        how: "Register first: count each fly's ticks away and jumps by the mover in sight (strike, pass, none), sign tests of each round's flies against the model on each kind, a word on both rounds.",
+        why: "Whether the model's lead is fewer false alarms, a later jump on strikes, or landing sooner says what the trained circuit does not find.",
+    },
+    {
         id: "fly-escape-rf-training-below-reflex",
         blocker: "DONE -- read 2026-12-06 (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7): GAIN CANNOT BE TOLD from RF (19 to 13) and WORSE than SIDES; BOTH BETTER than RF (32 to 0) and CANNOT BE TOLD from SIDES (17 to 15); WIDE (sigma 60) BETTER than RF (32 to 0) and WORSE than SIDES (1 to 31). Not scale: the whole side is what this recipe learns from, and wider fields get part of the way",
         what: "From the receptive-fields round (brain/FLY_ESCAPE_RECEPTIVE_FIELDS_WIP.md section 7, as corrected): RF and SHIFT ended below the reflex on 22 and 13 of 32 draws, and SIDES on none, though the fields covered all but 4.3% of mover ticks well. Their training returns climbed from about 0.58 like SIDES, but stopped at about the reflex (0.654 and 0.653 at the last iteration, against 0.741). So the per-cell inputs taught this recipe almost nothing beyond the reflex, whatever their positions.",
