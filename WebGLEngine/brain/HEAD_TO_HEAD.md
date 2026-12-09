@@ -4416,3 +4416,43 @@ DRAPE: NONE 55, 20 at 30, 10 at 15. HANG: 10 at 70. TWIST: 20 at 65. B: 2 OF 3 a
 
 ### 7. What this does NOT say
 It judges released NeDO only. A count accepted over 300 steps is accepted on these three sheets at H96's resolution; other scenes are not judged. It is not a speed measurement: the proposer's score stays H102's CPU figure.
+
+## Round H105, REGISTERED (2026-12-09, before anything is built or run; the user asked for this round as item 4 of 8): IS THE REFERENCE THE LOWEST MINIMUM NEAR CONTACT? MULTI-START ALONG H101'S TRAJECTORY
+
+### 1. Why
+H102's part II solved every step twice, once from the inertial prediction (cold) and once from NeDO's step (warm). On DRAPE steps 73 and 74, where the sheet meets the floor, the warm solve found a LOWER minimum than the reference, by up to 8e-6 of that step's denominator and under 1 mm apart. Every gap in H96-H104 is measured against the cold solve. If the cold solve can sit above another minimum, a gap can read smaller than it is by (E_ref - E_lowest) / den. H105 measures how often that happens, and by how much, over all three sheets and all 300 steps.
+
+### 2. What runs
+H101's reference config (`REFERENCES.h101`: memory 50, up to 5 restarts) along its own cold trajectory, on HANG, DRAPE and TWIST, 300 steps each, at H96's resolution. At each step, from the same state (x_n, v_n) and the same energy (`stepProblem`'s ctx, unchanged), six starts:
+- **COLD**: the inertial prediction. This is the reference, and the trajectory follows it.
+- **STILL**: x_n itself, with pins placed on the step's targets.
+- **NOISE-1..4**: the inertial prediction plus uniform noise in [-a, a] on every free coordinate, a = 2.5 mm (one tenth of the 25 mm spacing), from a seeded generator (mulberry32, seed = 100000*scene + 10*step + k). If the energy at a noisy start is not finite (a vertex pushed through a contact plane), the noise is halved, at most 3 times; a start still not finite is recorded as INVALID and not solved.
+
+No arm is run and no arm gap is computed. Nothing here has been run before registration.
+
+### 3. What is measured, per step
+- den = difference(x0_cold, x_ref) (H96's denominator); steps with den < 1e-15 are not graded, as in H96.
+- E_best = the lowest energy among CONVERGED starts (H96's 1e-8 N acceptance).
+- low = difference(x_ref, x_best) / den, >= 0 by construction. A step DISAGREES if low > 1e-9 (H102's AGREE).
+- dist = the largest vertex distance between x_ref and x_best.
+
+### 4. The verdict (one line)
+`THE REFERENCE IS SAFE NEAR CONTACT: YES` iff the largest `low` over every graded step of all three sheets is below 1e-3, ten times under H96's median threshold of 0.01. Otherwise NO, with the scene and step named. Beside it, per sheet: the count of disagreeing steps, the largest `low`, and the steps where it occurs.
+
+### 5. Checks (all must pass, or the report says NOT WEIGHED)
+1. The cold solve converges on at least 99.5% of its 900 solves (H101's bar on H101's reference).
+2. At least 3 of the 6 starts converge on at least 95% of graded steps.
+3. INVALID starts are at most 5% of the noise starts.
+4. Determinism: the first 3 steps of HANG, run twice, give bit-identical energies for every start.
+
+### 6. Predictions (made before anything was built)
+- SAFE: YES, 85%.
+- DRAPE has at least one disagreeing step: 80%. Its disagreements fall inside steps 50-120, where the sheet reaches the floor: 60%.
+- HANG and TWIST have no disagreeing steps: 50%.
+- Every check passes: 75%.
+
+### 7. What will be built
+`tools/ship/headToHead105.mjs` (starts, per-step rows, verdict, checks, report; reads nothing from disk), `tools/ship/headToHead105Cmd.mjs` (`read [--steps N]`, one child process per sheet; a short run writes `brain/rig-results/head-to-head105-short.json`, the full run `head-to-head105.json`), and `tools/ship/headToHead105-selfcheck.mjs`, sabotaged before it is trusted. Runs here (about 30 minutes on four cores), not on the rig: it needs no GPU and no weights.
+
+### 8. What this does NOT say
+Six starts cannot prove a minimum is the lowest; a YES says only that these starts found nothing meaningfully lower. It judges the reference at H96's resolution on these three sheets. It does not re-grade any arm: if NO, the rounds whose verdicts depend on a gap within `low` of a threshold are named, and re-grading them is a new round.
