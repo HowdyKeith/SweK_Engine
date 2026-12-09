@@ -4613,3 +4613,15 @@ The bar is unchanged. A reference that weighs H107 would be registered as a new 
 **Reading.** If all four checks pass, H107's verdict line is the result of H108: YES, NO or NOT A TEST as `verdictOf` prints it. If check 2 fails again, H108 is NOT WEIGHED and I will not try a third reference without asking.
 
 **Predictions.** Check 2 passes (299 or more): 55% (the five rescued states were tried alone; the trajectory will move and other steps may miss). The verdict line reads YES: 90% (NEDO-SC is unchanged). Weighed and YES together: 50%. The gap median stays within 10% of H107's 1.08: 80%. REF-SC has no intersection on any step: 90%.
+
+## Round H108, RESULT (2026-12-09): NOT WEIGHED (check 2: the stronger reference converged on 296 of 300 steps)
+
+`node tools/ship/headToHead107Cmd.mjs read --reference h108`, 718 s here; `brain/rig-results/head-to-head108.json`. Gate `tools/ship/headToHead107-selfcheck.mjs` row 8 (three sabotages; one null at first, logged in its header).
+
+- **Check 2 failed again: 296 of 300 (98.7%), against the bar of 299.** Better than H107's 294, not enough. The misses are now steps 162, 173, 284 and 298. Only 284 was also a miss under H101's reference. The five states the diagnosis rescued were rescued, but the stronger reference takes a slightly different path and misses elsewhere: the risk the registration named.
+- **Everything else is as H107 had it.** NEDO-SC and NEDO-NOSC are identical to H107's rows, checked byte for byte. The verdict line again reads YES: NeDO with self-contact never intersected; without it 113 steps did, from step 188. REF-SC never intersected. Checks 1, 3 and 4 pass.
+- **The gap is unchanged:** median 1.08, largest 58.0, over 296 graded steps (H107: 1.08, 58.0, over 294).
+
+**Predictions.** Check 2 passes (55%): wrong. The verdict line reads YES (90%): right. Weighed and YES (50%): wrong. Gap median within 10% of 1.08 (80%): right. REF-SC has no intersection (90%): right.
+
+**What follows.** As registered, no third reference without asking. Two rounds now put the FOLD reference at 98-99% under the 1e-8 N bar, every miss a line search at float64's limit next to a contact distance. A third reference of the same kind would be tuning until the count crosses the line. The question this leaves is whether 1e-8 N is a bar a contact-heavy scene can meet in float64 -- for Keith, not for me.
