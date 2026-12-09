@@ -4868,7 +4868,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-reattack-approach",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-APPROACH.md): the approach window (within 650 m and closing) of every attack, first passes as the control; gun angle split into azimuth and elevation, heading error, height; seeds 2201-2232, wide and straight, gunners silent; not yet run",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-REATTACK-APPROACH.md RESULT): all 265 re-attacks NOSE ON, MISSING, in both geometries. Every one closes inside 650 m, but the gun is a median 0.105 rad off on the approach (the first pass 0.012) and the predicted miss is 3.5 to 5.1 part radii (the first pass 0.07). The error is in AZIMUTH: the jet arrives with its heading still 7 to 8 degrees short of the commanded heading (the first pass 1). The registered name understates it, since 6 degrees is under the 0.2 rad line but nine times the first pass. Why the heading still lags is not measured",
         what: "Two rounds on 2026-12-09: no re-attack fires, wide or straight; in range the gun is 78 degrees off on a mostly opening range, and the closing part of the approach was not separated out.",
         how: "Registered: no change to the fight; triggerView on the closing ticks within 650 m, checked against the arena's trigger; each attack's approach stop named; the first pass recorded the same way as the control.",
         why: "To find where the re-attack's approach goes wrong, against a first pass that fires.",
