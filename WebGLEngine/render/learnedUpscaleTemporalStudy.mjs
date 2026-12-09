@@ -5,7 +5,7 @@
 // sequences. runTemporalTest: the 24 test sequences, U_T's chain against Bt (H1) and against the single-frame chain B1 (H2), graded
 // in display space, with each scene's mean correction (P4).
 "use strict";
-import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
+import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
 import { sceneMotion, scaleMotion, SPEED_LEVELS, lightMotion } from "./movingScenes.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample, temporalChain, trainTemporal, temporalCorrection, shapeOfT, UT_CHANNELS } from "./learnedUpscaleTemporal.mjs";
@@ -65,8 +65,25 @@ export const ROUND_UPSCALE_LUMREJECT_93 = Object.freeze({ ...ROUND_UPSCALE_LIGHT
 export const STILL_COST_MAX = 0.01;
 /** Section 205's condition on the still twins: a cost (Bt_L's mean over Bt's, less 1) of at most STILL_COST_MAX qualifies. */
 export const stillQualifies = (cost) => cost <= STILL_COST_MAX;
+/**
+ * Section 207, ROUND 94: one net with room for both families. Two arms, each trained as round 72's U_TH on its training and validation, and tested
+ * against round 72's U_TH (`baseline`) on 48 new scenes: U_TW (H94a), U_TH's shape 24 wide ("half24") at round 72's 1,500 steps, with C2 (its
+ * shuffled-target net); U_TL (H94b), U_TH's shape exactly at 3,000 steps, no C2. `net` is null: each arm names its own file. C1 at 44 of 48.
+ */
+export const WIDE_ARMS = Object.freeze([
+    Object.freeze({ name: "U_TW", variant: "half24", train: UP_TRAIN, c2: true, net: "render/upscale-net-r94w.json" }),
+    Object.freeze({ name: "U_TL", variant: "half", train: Object.freeze({ ...UP_TRAIN, steps: 2 * UP_TRAIN.steps }), c2: false, net: "render/upscale-net-r94l.json" }),
+]);
+export const ROUND_UPSCALE_WIDE_94 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_72, splits: SPLITS_UPSCALE_WIDE_94, round: 94, arms: WIDE_ARMS, net: null, c1Min: 44,
+    baseline: "render/upscale-net-r72.json", results: "render/denoise-results-upscale-wide-r94.json" });
+/** Section 207: a net qualifies only if its hypothesis holds AND on each family alone it is at most FAMILY_COST_MAX worse than U_TH (the mean of that
+ *  family's per-scene effects, log U_TH's relMSE over the net's: below -FAMILY_COST_MAX is worse). */
+export const FAMILY_COST_MAX = 0.01;
+export const familyQualifies = (meanD) => meanD >= -FAMILY_COST_MAX;
+/** Section 207: every family qualifies -- given each family's mean d against U_TH. */
+export const familiesQualify = (meanDs) => meanDs.length > 0 && meanDs.every(familyQualifies);
 /** The temporal round a harvest runs: 70 (section 161) unless --round 72 (section 167), 77 (176, a test only), 78 (178), 79 (180), 80 (182), 81 (184), 82 (186) or 83 (188), the last five tests only. */
-export const temporalRound = (n) => (n === 93 ? ROUND_UPSCALE_LUMREJECT_93 : n === 92 ? ROUND_UPSCALE_TEMPORAL_92 : n === 89 ? ROUND_UPSCALE_TEMPORAL_89 : n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92 or 93`); })());
+export const temporalRound = (n) => (n === 94 ? ROUND_UPSCALE_WIDE_94 : n === 93 ? ROUND_UPSCALE_LUMREJECT_93 : n === 92 ? ROUND_UPSCALE_TEMPORAL_92 : n === 89 ? ROUND_UPSCALE_TEMPORAL_89 : n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92, 93 or 94`); })());
 /** A sequence's cache key: everything it depends on. */
 export const temporalKey = (family, seed, { W, sppIn, sppRef, ref2 = false, harvest = false }) => `upscale-temporal-${family}-${seed}-${W}-${sppIn}-${sppRef}-${ref2 ? "ref2" : "ref1"}-${harvest ? "harvest" : "gate"}`;
 const cachedSeq = (cache, family, seed, net, o) => cached(cache, temporalKey(family, seed, o), () => temporalExample(family, seed, net, o));
@@ -88,18 +105,19 @@ export function sequenceSet(split, net, { harvest = false, W = 256, sppIn = 4, s
     return still.concat(mv);
 }
 
-export function runTemporalTraining({ splits = SPLITS_UPSCALE_TEMPORAL, net, harvest = false, W = 256, sppIn = 4, sppRef = 512, seeds = UPSCALE_SEEDS, train = UP_TRAIN, variant = "full", moving = false, cache = null, log = () => {} } = {}) {
+export function runTemporalTraining({ splits = SPLITS_UPSCALE_TEMPORAL, net, harvest = false, W = 256, sppIn = 4, sppRef = 512, seeds = UPSCALE_SEEDS, train = UP_TRAIN, variant = "full", moving = false, cache = null, log = () => {}, examples = null, c2: withC2 = true } = {}) {
     if (!net) throw new Error("learnedUpscaleTemporalStudy: training needs the shipped denoiser, decoded by its caller");
+    // round 94 (section 207): `examples` ({ train, val }) are sequences already rendered, shared by the round's arms; `c2` false trains no shuffled net
     const t0 = Date.now(), ex = (split) => sequenceSet(split, net, { harvest, W, sppIn, sppRef, moving, cache, log, t0 });
-    const trainEx = ex(splits.train), valEx = ex(splits.val);
+    const trainEx = examples ? examples.train : ex(splits.train), valEx = examples ? examples.val : ex(splits.val);
     const runs = seeds.map((seed) => { const r = trainTemporal(trainEx, { seed, ...train, variant }), val = valEx.map((e) => gradeDisplay(temporalChain(r.net, e), e));
         log(`seed ${seed} trained at ${((Date.now() - t0) / 1000).toFixed(0)} s, validation ${mean(val).toExponential(4)}`);
         return { seed, net: r.net, losses: r.losses, val, valMean: mean(val) }; });
     const best = runs.reduce((b, r) => (r.valMean < b.valMean ? r : b));
     const perm = derangement(trainEx.length, SHUFFLE_SEED), shuffled = trainEx.map((e, i) => ({ ...e, ref: trainEx[perm[i]].ref }));
-    const c2 = trainTemporal(shuffled, { seed: best.seed, ...train, variant });
-    log(`C2's U_T trained at ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-    return { candidate: best.seed, runs: runs.map((r) => ({ seed: r.seed, valMean: r.valMean, val: r.val, losses: r.losses, net: r.net })), c2: { seed: best.seed, shuffle: SHUFFLE_SEED, net: c2.net, losses: c2.losses },
+    const c2 = withC2 ? trainTemporal(shuffled, { seed: best.seed, ...train, variant }) : null;
+    if (c2) log(`C2's U_T trained at ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    return { candidate: best.seed, runs: runs.map((r) => ({ seed: r.seed, valMean: r.valMean, val: r.val, losses: r.losses, net: r.net })), c2: c2 ? { seed: best.seed, shuffle: SHUFFLE_SEED, net: c2.net, losses: c2.losses } : null,
              config: { W, sppIn, sppRef, train, variant, moving, shape: shapeOfT(variant), splits: { train: trainEx.length, val: valEx.length } }, ms: Date.now() - t0 };
 }
 
@@ -137,6 +155,53 @@ export function runTemporalTest({ splits = SPLITS_UPSCALE_TEMPORAL, net, U, Uc2,
                      ...(U0 ? { U0: m(T.U0), u0GainOverBt: 1 - m(T.U0) / m(T.bt), overU0: 1 - m(T.U) / m(T.U0),
                                 paired: { meanD: mean(d), uLower: k.filter((i) => T.U[i] < T.U0[i]).length, pULower: signFlipUpper(d), pU0Lower: signFlipUpper(d.map((v) => -v)) } } : {}) }]; }));
     return { verdict: V, tables: T, secondary: { c2: effects(T.bt, T.c2), correction, gainOverBt: gain, ...base, ...(byFamily ? { hypFamily, families: fams, byFamily } : {}) }, determinism, ms: Date.now() - t0 };
+}
+
+/**
+ * Round 94 (section 207): each arm of `arms` trained by runTemporalTraining on the same training and validation sequences, rendered once. Returns
+ * [{ name, ...that arm's training }], in the arms' order.
+ */
+export function runWideTraining({ splits = SPLITS_UPSCALE_WIDE_94, arms = WIDE_ARMS, net, harvest = false, W = 256, sppIn = 4, sppRef = 512, seeds = UPSCALE_SEEDS, cache = null, log = () => {} } = {}) {
+    if (!net) throw new Error("learnedUpscaleTemporalStudy: training needs the shipped denoiser, decoded by its caller");
+    if (!arms.length || new Set(arms.map((a) => a.name)).size !== arms.length) throw new Error("learnedUpscaleTemporalStudy: round 94 trains named arms, each once");
+    const t0 = Date.now(), ex = (split) => sequenceSet(split, net, { harvest, W, sppIn, sppRef, cache, log, t0 }), examples = { train: ex(splits.train), val: ex(splits.val) };
+    return arms.map((a) => { const r = runTemporalTraining({ splits, net, harvest, W, sppIn, sppRef, seeds, train: a.train, variant: a.variant, examples, c2: a.c2, log: (m) => log(`${a.name}: ${m}`) });
+        log(`${a.name} trained at ${((Date.now() - t0) / 1000).toFixed(0)} s, candidate seed ${r.candidate}`); return { name: a.name, ...r }; });
+}
+
+/**
+ * Round 94 (section 207): U_TW (`UW`) and U_TL (`UL`) against round 72's U_TH (`UH`) on every test scene. H94a: U_TW's chain against U_TH's (U_TH's
+ * the reference, `filter`); H94b: U_TL's. C2: Uc2 (U_TW's shuffled-target net) on Bt, against Bt. Descriptive, each arm: against U_TH and against Bt,
+ * overall and by family (the mean d, how often the arm is lower, the one-sided sign-flip p each way), its correction by family, and section 207's
+ * family condition (`qualifies`, deciding nothing about the hypotheses); U_TW against U_TL, paired by scene.
+ */
+export function runWideTest({ splits = SPLITS_UPSCALE_WIDE_94, net, UH, UW, UL, Uc2, round = 94, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 44, cache = null, log = () => {} } = {}) {
+    if (!net || !UH || !UW || !UL || !Uc2) throw new Error("learnedUpscaleTemporalStudy: round 94's test needs the shipped denoiser, U_TH, U_TW, U_TL and C2's U_TW");
+    const t0 = Date.now(), T = { bt: [], b1: [], noisy: [], floor: [], UH: [], UW: [], UL: [], c2: [] }, correction = { UH: [], UW: [], UL: [] }, nets = { UH, UW, UL };
+    let determinism = true;
+    splits.T1.seeds.forEach((sd, i) => {
+        const e = cachedSeq(cache, familyOf(splits.T1, i), sd, net, { harvest, W, sppIn, sppRef, ref2: true });
+        T.bt.push(gradeDisplay(e.bt, e)); T.b1.push(gradeDisplay(e.b1, e)); T.noisy.push(gradeDisplay(e.noisy, e)); T.floor.push(relMSE(toD(e.ref2), toD(e.ref)));
+        for (const k of ["UH", "UW", "UL"]) { const y = temporalChain(nets[k], e); T[k].push(gradeDisplay(y, e)); correction[k].push(temporalCorrection(nets[k], e));
+            if (i === 0 && k === "UW") determinism = temporalChain(UW, e).every((v, j) => Object.is(v, y[j])); }
+        T.c2.push(gradeDisplay(temporalChain(Uc2, e), e));
+        log(`sequence ${i + 1} of ${splits.T1.seeds.length} at ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    });
+    const c2meanD = mean(effects(T.bt, T.c2));
+    const sets = { H1: { noisy: T.noisy, filter: T.UH, net: [T.UW], floor: T.floor }, H2: { noisy: T.noisy, filter: T.UH, net: [T.UL], floor: T.floor } };
+    const V = verdict({ sets, shuffled: null, c2Prior: { round, meanD: c2meanD, ok: c2meanD <= 0 }, determinism, seedsDistinct: new Set(splits.T1.seeds).size === splits.T1.seeds.length, test, c1Of: "candidate", c1Min });
+    const fams = splits.T1.seeds.map((_, i) => familyOf(splits.T1, i)), famList = [...new Set(fams)], idx = (f) => fams.map((g, i) => (g === f ? i : -1)).filter((i) => i >= 0);
+    // one comparison, `a` against the reference `ref`, over the scenes `k`: d positive where a is lower
+    const cmp = (ref, a, k) => { const d = effects(k.map((i) => ref[i]), k.map((i) => a[i])); return { meanD: mean(d), lower: k.filter((i) => a[i] < ref[i]).length, n: k.length, pLower: signFlipUpper(d), pRefLower: signFlipUpper(d.map((v) => -v)) }; };
+    const every = fams.map((_, i) => i), m = (a, k) => mean(k.map((i) => a[i]));
+    const arm = (k) => ({ overUH: cmp(T.UH, T[k], every), overBt: cmp(T.bt, T[k], every), ratioOverUH: 1 - mean(T[k]) / mean(T.UH), ratioOverBt: 1 - mean(T[k]) / mean(T.bt),
+        byFamily: Object.fromEntries(famList.map((f) => { const kk = idx(f), o = cmp(T.UH, T[k], kk);
+            return [f, { mean: m(T[k], kk), overUH: o, overBt: cmp(T.bt, T[k], kk), ratioOverUH: 1 - m(T[k], kk) / m(T.UH, kk), correction: m(correction[k], kk), qualifies: familyQualifies(o.meanD) }]; })) });
+    const arms = { UW: arm("UW"), UL: arm("UL") };
+    // section 207's shipping condition: the arm's hypothesis holds (H1 U_TW's, H2 U_TL's) AND every family qualifies
+    for (const [k, h] of [["UW", "H1"], ["UL", "H2"]]) { arms[k].qualifiesFamilies = familiesQualify(famList.map((f) => arms[k].byFamily[f].overUH.meanD)); arms[k].ships = V.hypotheses[h].reject === true && arms[k].qualifiesFamilies; }
+    const byFamily = Object.fromEntries(famList.map((f) => { const kk = idx(f); return [f, { n: kk.length, bt: m(T.bt, kk), b1: m(T.b1, kk), UH: m(T.UH, kk), UW: m(T.UW, kk), UL: m(T.UL, kk), uhCorrection: m(correction.UH, kk) }]; }));
+    return { verdict: V, tables: T, secondary: { c2: effects(T.bt, T.c2), correction, families: fams, arms, wOverL: cmp(T.UL, T.UW, every), byFamily }, determinism, ms: Date.now() - t0 };
 }
 
 /** Pixels' display relMSE over a mask (1 = in): y and ref are W x H x 3. null where the mask is empty. */

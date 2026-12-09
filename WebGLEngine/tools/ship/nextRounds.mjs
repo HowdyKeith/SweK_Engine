@@ -2748,8 +2748,8 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-wide-net",
         blocker: "OPEN",
-        what: "Not yet registered. Round 92 (section 204) found U_TH's small R gain is shared capacity: an R-only net of U_TH's shape takes 3.17 % more off R and gives up most of C. The next round is one net with room for both -- U_TH wider, or trained longer on the R + C mix -- tested on fresh scenes against U_TH on both families, then its device cost in a timing round of its own (the Intel's chain is at 1.22-1.23 x against 1.25 with U_TQ).",
-        how: "A new pre-registration section, on fresh reserved scenes, before any code; trained and tested through the peer runner's fly entries where it can.",
+        what: "Round 94 (section 207), set up and awaiting its runs: round 92 found U_TH's small R gain is shared capacity. Two arms, each trained as round 72's U_TH on round 65's 100 R + 100 C: U_TW, U_TH's shape 24 wide (\"half24\", 1,500 steps, its shuffled C2), and U_TL, U_TH's shape trained 3,000 steps. H94a: U_TW's chain beats U_TH's; H94b: U_TL's (48 new scenes, R 105000-105023 and C 106000-106023; the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48). A net ships only if its hypothesis holds AND neither family is more than 1 % worse than U_TH: U_TL replaces U_TH on the 1080 class (same cost), U_TW needs a timing round.",
+        how: "Two peer-runner fly jobs. First the training at the round's code commit: node tools/ship/peerJobsCmd.mjs submit --id r94-train --study denoise-r94-train --gpu any; its rig-out returns render/upscale-net-r94w.json and -r94l.json with their sha-256, committed byte for byte, unread. Then the test at that commit: submit --id r94-test --study denoise-r94-test --gpu any, returning render/denoise-results-upscale-wide-r94.json. Section 208 reads it. Gated by render/learnedUpscaleTemporal-selfcheck.mjs section 6g, render/denoiseScenes-selfcheck.mjs and tools/ship/studyJobs-selfcheck.mjs row 15.",
         why: "R is half the scenes and gets a third to a half of C's gain; section 204 says that is capacity, which a bigger or longer-trained net can buy.",
     },
     {
