@@ -3556,7 +3556,7 @@ export const NEXT_ROUNDS = [
     {
         id: "nav-avoid-stuck-direction",
         blocker: "OPEN",
-        note: "[opened 2026-12-09 by FOLLOW-UP 25; not registered]",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 26 of brain/SUB_FIELD_NAV_WIP.md: an audit of the 15 stuck exits first (ROOM, GRAZES, LEAVES or BOXED by the best margin of an edge-only offset; gate: a class holds at least 8 of 15), then one change (avoiddir@2.5) if it opens; tests Z1 to Z4, predictions V1 to V9; not built]",
         what: "FOLLOW-UP 25: the 11 stuck exits were all EDGE-ONLY (an offset cleared ships and statics with the edge band off) but admitting such offsets with a 10 m band changed no outcome on HELD25 (0 gained, 0 lost). An offset refused only by the edge band may point toward the edge.",
         how: "Register first: an audit of which side of the heading the edge-only offsets lie on and whether they head toward or away from the nearest edge (post hoc on HELD22, HELD23 and HELD25's stuck exits, 15 in all), then one change if a class opens (for example, when stuck, take the clear-of-ships offset that heads most inward, or turn inward earlier by pricing the edge in the trigger as FOLLOW-UP 24's avoidedge@2.5 would). Fresh seeds from 20,361.",
         why: "Exits are the whole of the rule's remaining loss (26 on 180 missions); two registered changes on the stuck class and the quiet-edge class have not been tried against each other.",
