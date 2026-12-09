@@ -51,3 +51,50 @@ Otherwise each is "**NOT SHOWN**".
 - The jet's starts are the trainer's scaled by 3.1. Its guidance was built for a duel, not for a bomber.
 
 **Cost:** 256 fights of up to 300 s, a few minutes. The tool will be `tools/ship/bomberJetClass.mjs`. Its output, `brain/rig-results/bomber-jet-class.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-jet-class.json`, 256 fights, committed unread at `9b7bc6866`, sha256 e00a8201ba4bdeae..., then read once with `--read`)
+
+**Seen before the read, said plainly:** while building the tool, the eight arms on seed 9 (the gate's seed, not a round seed). Jets from astern brought the bomber down at 14 s and lost none. Jets head-on landed 58 hits, and all three were lost without firing after leaving. Trainers head-on landed 6. The gate pins these.
+
+| arm | fights with a hit | rounds hit / fired | bomber down | lost to the gunners | collided (fighter / **bomber**) | flying at the end | left 600 m / came back / fired after leaving |
+|---|---|---|---|---|---|---|---|
+| TRAINER head-on | 5/32 | 42 / 42 | 0 | 94 | 2 / 0 | 0 | 47 / 47 / 0 |
+| **JET head-on** | **32/32** | 1404 / 1533 | **21** (10 shot down, **11 rammed**) | **31** | 2 / **11** | 52 | 33 / 33 / 0 |
+| TRAINER stern | 5/32 | 103 / 108 | 1 | 81 | 12 / 0 | 3 | 0 / 0 / 0 |
+| **JET stern** | 29/32 | 1365 / 1475 | **14** (all shot down) | **57** | 2 / 0 | 37 | 8 / 6 / 0 |
+| SILENT TRAINER head-on | 32/32 | 1920 / 2285 | 32 | 0 | 26 / 0 | 70 | 92 / 88 / 32 |
+| SILENT JET head-on | 32/32 | 1404 / 1533 | 21 | 0 | 6 / 11 | 79 | 33 / 33 / 0 |
+| SILENT TRAINER stern | 32/32 | 1920 / 2266 | 32 | 0 | 22 / 0 | 74 | 0 / 0 / 0 |
+| SILENT JET stern | 29/32 | 1365 / 1475 | 14 | 0 | 6 / 0 | 90 | 54 / 50 / 0 |
+
+**READING 1 (the bomber):**
+- HEAD-ON **THE JET BRINGS THE BOMBER DOWN** (21 against 0). Said plainly: 11 of the 21 were a jet flying into the bomber, which the reading counts as down. By gunfire alone it is still 10 against 0, past the bar of 8.
+- STERN **THE JET BRINGS THE BOMBER DOWN** (14 against 1, all by gunfire).
+
+**READING 2 (survival):** HEAD-ON **THE JET LIVES LONGER** (31 lost to the gunners against 94); STERN **THE JET LIVES LONGER** (57 against 81).
+
+**READING 3 (the second pass, head-on):** **NOT SHOWN.** 33 jets came back within 600 m, and none fired after leaving.
+
+**What the fights show.**
+- **It was the trainer, not the tactic.** The same attacks, by a fighter three times as fast, hit in every head-on fight and in 29 of 32 stern fights.
+  - The bombers they brought down by gunfire fell fast: a median of 15.4 s head-on and 13.1 s from astern, each with the full 60 hits.
+  - So a jet closes through the turrets' 200-250 m reach (`docs/BOMBER-TURRET-REACH.md`) in seconds, where a trainer lingered for tens of seconds.
+- **The bomber's fate is settled before the gunners matter.** The firing and SILENT jet arms are identical in hits, rounds and bombers down, to the round.
+  - The gunners take their toll on the jets afterwards: a median of 72 s into the fight head-on, and 17 s from astern. Jets survive more when they come head-on (52 still flying, against 37 from astern).
+- **The head-on jet rams.** In 11 of 32 head-on fights a jet and the bomber collided. With the gunners silent, too, so it is the jet's guidance at 180+ m/s of closure, not the gunners. The jet's break-off (`dogfightTask.pursuit`'s break, built for a duel) does not keep it out of a target this size at this speed. That is a reading of the code, not measured.
+- **The jet's second pass does not fire** (0 of 33 returners), as with the trainer's before the dive law.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| HEAD-ON reading 1, THE JET BRINGS THE BOMBER DOWN | 55 | **came** (21; 10 by gunfire) |
+| STERN reading 1, THE JET BRINGS THE BOMBER DOWN | 70 | **came** (14) |
+| HEAD-ON reading 2, THE JET LIVES LONGER | 50 | **came** (31 against 94) |
+| STERN reading 2, THE JET LIVES LONGER | 45 | **came** (57 against 81) |
+| HEAD-ON reading 3, THE JET'S SECOND PASS FIRES | 65 | did not (0) |
+
+**What it does not say.**
+- It covers scale 2 only, with `regular` gunners, and the jet's guidance as built for a duel.
+- The rams are a guidance limit, not a tactic: a real pilot would not count a collision as a kill.
+- Not registered: a jet break-off that keeps it out of the bomber. Then whether head-on still brings bombers down by gunfire alone, and whether a jet's second pass can be made to fire (the gun-dive law is the trainer's, written for its gains).

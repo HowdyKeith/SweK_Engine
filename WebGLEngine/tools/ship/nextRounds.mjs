@@ -4812,7 +4812,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet-class",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-JET-CLASS.md): the jet class against the trainer, head-on and stern, gunners firing and silent, the default fight under the parts trigger, seeds 1401-1432, 300 s; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-JET-CLASS.md RESULT): IT WAS THE TRAINER, NOT THE TACTIC. Jets bring the bomber down head-on 21 of 32 (10 by gunfire, 11 RAMMED -- a jet flying into it) and from astern 14 (all gunfire), against the trainer's 0 and 1, a median 13-15 s in; they lose 31 and 57 to the gunners against 94 and 81. Firing and silent jet arms are identical: the bomber's fate is settled before the gunners matter. The jet's second pass does not fire (0 of 33). Next, not registered: a jet break-off that does not ram.",
         what: "Eight trainer rounds: no trainer tactic brings the bomber down with the gunners firing; the turrets kill within 200-250 m and a trainer lingers there. The faster-fighter round's jets (span trigger, stern) hit in every fight; head-on was never flown with jets.",
         how: "Registered: fighterClass trainer -> jet, nothing else; readings on bombers down, fighters lost to the gunners, and (head-on) jets firing on a second pass.",
         why: "Whether the problem of the last eight rounds is the trainer or the tactic.",
