@@ -28,16 +28,17 @@ export const silentArm = (arm) => arm.startsWith("silent+");
 
 /**
  * The rule, as a pilot wrapper: the pilot is shown the pursuit's target with its ALTITUDE replaced by the bomber's + offset from the tick the trainer has first left `reach` (after being within it)
- * until its horizontal range is under |offset|; before and after, the target unchanged. Offset 0 is the identity. Returns the wrapped pilot; its `phase()` says "first", "held" or "released".
+ * until its horizontal range is under `release` (default |offset|); before and after, the target unchanged. Offset 0 is the identity. After release the pilot is `runPilot` (default the
+ * pilot itself) -- 2026-12-09, docs/BOMBER-DIVE-SHAPE.md; both defaults reproduce the angle round. Returns the wrapped pilot; its `phase()` says "first", "held" or "released".
  */
-export function heightRule(pilot, bomber, offset, reach = REACH_M) {
+export function heightRule(pilot, bomber, offset, reach = REACH_M, release = Math.abs(offset), runPilot = pilot) {
     let state = "never", phase = "first";
     const wrapped = (s, target, wind) => {
         const q = bomber.state.pos, p = s.pos, r = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), h = Math.hypot(p[0] - q[0], p[1] - q[1]);
         if (state === "never" && r < reach) state = "in";
         else if (state === "in" && r >= reach) { state = "out"; if (offset !== 0) phase = "held"; }
-        if (phase === "held" && h < Math.abs(offset)) phase = "released";
-        return pilot(s, phase === "held" ? { ...target, altitude: q[2] + offset } : target, wind);
+        if (phase === "held" && h < release) phase = "released";
+        return (phase === "released" ? runPilot : pilot)(s, phase === "held" ? { ...target, altitude: q[2] + offset } : target, wind);
     };
     wrapped.phase = () => phase;
     return wrapped;
