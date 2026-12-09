@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h91",
+ "kind": "rounds",
+ "rounds": [
+  "91"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": -3,
+ "created": "2026-12-09T19:33:09Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H91: continues H88's four searches at 0.64 from their stored states, 1800 to 3600 iterations: were the failed seeds stuck or short",
+ "sig": "5b9847748715311cbf32f2d0fa60608383c3657fd3afb271bd598aee7329ec3b"
+}
