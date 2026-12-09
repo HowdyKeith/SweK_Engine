@@ -4783,6 +4783,13 @@ export const NEXT_ROUNDS = [
         why: "Whether a dive that starts closer, and so lasts less, gets a returning trainer's guns in.",
     },
     {
+        id: "bomber-gun-dive",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-GUN-DIVE.md): a dive law (the pitch stick steers the flight path down the line of sight to the bomber, K_GAMMA 1.5) after release, at 300 m and at 450 m, against HIGH; seeds 1001-1032; checks that the dive happens and that the law flies; not yet flown",
+        what: "From the short-dive round (docs/BOMBER-SHORT-DIVE.md RESULT): no returning trainer has fired in five rounds; the PD autopilot's altitude law never points the nose (and the fixed gun) at the bomber.",
+        how: "Registered: the run pilot is the PD autopilot with the pitch channel replaced by a flight-path-angle law toward the bomber; DIVE (release under 300 m) and DIVE-FAR (under 450 m) against HIGH, gunners firing and silent; readings on second-pass firing, hits and returners lost.",
+        why: "Whether pointing the gun at the bomber is what the second pass was missing.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
