@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h95",
+ "kind": "rounds",
+ "rounds": [
+  "95"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": 7,
+ "created": "2026-12-09T19:32:50Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H95: nine arms on ids 109640-109839, dark and lit, still and in setCurrent([0, 0.75]); readings at 0.64",
+ "sig": "6b9112b0b425722f9ca54934c3fc072e2632abfe8af32c42af029a8ee6f38d10"
+}
