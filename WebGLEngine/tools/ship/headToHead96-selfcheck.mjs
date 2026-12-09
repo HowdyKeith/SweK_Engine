@@ -6,7 +6,31 @@
 // before any run: XPBD graded by NeDO's implicit-Euler incremental potential against a converged reference).
 //   1 CONSTANTS   2 THE MEASURE (NeDO's fixtures, the stable density, the difference, the two gradients)   3 SCENES   4 XPBD   5 THE REFERENCE (a closed-form
 //   minimiser, the two exact gaps)   6 READINGS (the six parts in every branch)   7 CHECKS (ten rows, each broken)   8 REPORT AND GOLDEN LINES   9 ROWS ADDED BY THE MUTATION PASS.
-// SABOTAGE LOG: (filled in by the mutation pass)
+// SABOTAGE LOG (2026-12-09; every pass in an isolated copy of the tree, one operator mutant per code line, the gate run
+//   whole, the file restored and compared byte for byte; the full pass first, then a targeted rerun of every surviving
+//   line once its rows were written):
+//   tools/ship/headToHead96.mjs, full pass: 319 mutants in two halves (159 with 45 surviving, 160 with 63). The survivors
+//     that were gaps got section 9's rows (the TWIST probe with SAME/REPLAY/BAD arms, minApart by brute force, excess,
+//     drift, vmax, the time bounds, the readings' and checks' edges, the H96a rows). Rerun of the 64 surviving lines: 195
+//     mutants, 45 surviving, and two of those were gaps the rerun found -- the sphere push-out (line 152) survived `&&`
+//     -> `||` and a mirrored push, because the pin-ball row's "far corner" (vertex 440) is a TWIST pin and its distance
+//     test cannot see a direction. The row now also holds free vertex 220 off the ball and the caught vertex's
+//     direction; both mutants then went red BY NAME (that row alone), and the clean copy stayed green.
+//   physics/xpbd/incrementalPotential.mjs, full pass: 345 mutants (124 with 26, 221 with 20); rows added (tilt, tiny area,
+//     bending and stretching FD, the sphere contact's sticking and sliding vertices, FD at 1e-9, frictionWork, the
+//     collapsed hinge); the dead `restEdgeLength` was removed. Rerun of 33 lines: 69 mutants, 22 surviving, all below.
+//   WHAT SURVIVES, AND WHY EACH IS EQUIVALENT OR UNREACHABLE: loop bounds `<` -> `<=` on typed arrays (the extra read is
+//   undefined and the extra write is dropped); boundary flips (`<` / `<=`, `>` / `>=`) at values a float never equals
+//   (d === rr, den === GAP_FLOOR, determinant === 1e-20, A === 1e-12); d10 = 0 and gex = 0 by construction (their
+//   terms vanish whatever the operator); cos^2 + sin^2 = 1 (the bending scale's denominator); a normal scaled before it
+//   is normalised away (line 51); TWIST's rest has y = 0 and it turns about x, so no pin's x ever changes (the TWIST
+//   rotation's y-terms and placePins' first index); L-BFGS's internals (direction scaling, memory, the line search's
+//   constants, the stall bookkeeping) change only the path, and the solve is graded where it stops (check 5 and the
+//   closed-form row); frameIdentity's `||` -> `&&` (an XPBD frame's velocity is (pos - prev)/dt, so the two differ
+//   together); one more frame in frameIdentity (both sides run it); how often minApart is sampled (lines 210, cost
+//   only). UNREACHABLE: REF's pin flag (line 209 `&&` -> `||`) -- the reference places its own pins every step, so no
+//   input here can make it false; it guards a future solver change, and is logged rather than given a row that would
+//   have to break the solver to fire.
 // NOT CHECKED, said plainly: the real 300-step run (the round's run on the rig); the command file (smoke-run by hand at 4 steps in 3 parts: every row green but 9 and 10, which
 //   4 steps are meant to turn red -- the sheet has not reached the sphere and the twist has turned 1.6 degrees); NeDO's Python (tools/ship/nedoFixtures.py ran it once).
 "use strict";
@@ -340,8 +364,11 @@ sec("9. ROWS ADDED BY THE MUTATION PASS");
     X.xpbdFrame(bb, stw, { dt: X.DT, iterations: 5, gravity: [0, 0, 0], sphere: ball });
     let inBall = 0; const dist = (i) => Math.hypot(bb.pos[3 * i] - ball.centre[0], bb.pos[3 * i + 1] - ball.centre[1], bb.pos[3 * i + 2] - ball.centre[2]);
     for (let i = 0; i < 441; i++) if (!mtw.pinned[i] && dist(i) < 0.052 - 1e-12) inBall++;
-    ok("!! the sphere about an offset centre holding a pin: the pin stays where it is (pins are not projected), no free vertex ends inside radius + 0.002, the free ones it caught sit on that surface, and a far corner is untouched by it",
-        bb.pos[0] === Tw.rest[0] && bb.pos[1] === 0 && bb.pos[2] === Tw.rest[2] && inBall === 0 && near(dist(22), 0.052, 1e-12) && dist(440) > 0.5);
+    // the push is along the vertex's own direction from the centre (vertex 22 started at +x and +z of it), and vertex 220,
+    // FREE and 0.35 m from the ball, is not pulled onto it (440 is a TWIST pin, so it could not show that)
+    const dirCos = (i) => { const p = [0, 1, 2].map((q) => bb.pos[3 * i + q] - ball.centre[q]), r = [0, 1, 2].map((q) => Tw.rest[3 * i + q] - ball.centre[q]); return (p[0] * r[0] + p[1] * r[1] + p[2] * r[2]) / (Math.hypot(...p) * Math.hypot(...r)); };
+    ok("!! the sphere about an offset centre holding a pin: the pin stays where it is (pins are not projected), no free vertex ends inside radius + 0.002, the free ones it caught sit on that surface, a far corner is untouched by it, a free vertex 0.35 m away is not drawn onto it, and the caught vertex is pushed along its own direction from the centre",
+        bb.pos[0] === Tw.rest[0] && bb.pos[1] === 0 && bb.pos[2] === Tw.rest[2] && inBall === 0 && near(dist(22), 0.052, 1e-12) && dist(440) > 0.5 && dist(220) > 0.3 && dirCos(22) > 0.99);
     const D0 = X.sceneOf("DRAPE"), mD = X.modelOf(D0), pD = X.stepProblem(D0, D0.rest, new Float64Array(1323), 0), K = 12;
     const gseq = [X.lbfgs(mD, pD.ctx, pD.x0, { ...X.LBFGS, tolerance: 0, stall: 1e9, maxIterations: 0 }).gmax];
     for (let k = 1; k <= K; k++) gseq.push(X.lbfgs(mD, pD.ctx, pD.x0, { ...X.LBFGS, tolerance: 0, stall: 1e9, maxIterations: k }).gmax);

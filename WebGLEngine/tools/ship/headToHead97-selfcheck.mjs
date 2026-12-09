@@ -6,7 +6,21 @@
 // first and amended twice before any run: NeDO's released weights run in SweK as a third solver on H96's scenes, held to NeDO's own Python).
 //   1 CONSTANTS   2 THE WEIGHTS   3 THE NETWORK (PyTorch in float64 and float32, the pieces)   4 THE SOLVER (DAT, NeDO's steps and iterations)   5 THE ARM
 //   6 READINGS (the six parts in every branch)   7 CHECKS (each row broken)   8 REPORT AND GOLDEN LINES   9 ROWS ADDED BY THE MUTATION PASS.
-// SABOTAGE LOG: (filled in by the mutation pass)
+// SABOTAGE LOG (2026-12-09; every pass in an isolated copy, as tools/ship/headToHead96-selfcheck.mjs describes):
+//   tools/ship/headToHead97.mjs: 78 mutants, 11 surviving -- 10 gaps, each given a row in section 9 (TWIST pin targets
+//     at (n+1) dt, the relative readings recomputed, bounded(undefined), C on a tie, check 3's edges and HANG's second
+//     step alone, the REF line's sort), and one dead export (`audit`), removed.
+//   physics/learned/nedoSolver.mjs: 79 mutants, 21 surviving; rows added (DAT's refresh edge, the slanted cut from off
+//     the reference and from (0.008, 0, 0) moving +0.002 m, the prepare cap, the planes passthrough). Rerun: 48 + 3
+//     mutants, 15 surviving, all below.
+//   physics/learned/nedoNet.mjs: 149 mutants, 22 surviving; the weights-size message got a row (a buffer 4 bytes long,
+//     so the size check and not the DataView throws); rerun of line 34: 3 of 3 red. The other 21 are below.
+//   WHAT SURVIVES, AND WHY: loop bounds `<` -> `<=` (typed arrays; NeDO's 96-wide loops read undefined -> NaN only past
+//   the end of a Float64Array that is not read); boundary flips at values a float never equals; erf's series and
+//   continued-fraction internals (break tests, the Lentz `tiny` guards, `delta - 1`): they decide how many terms are
+//   summed, not the sum to float64, and the forward pass is held to PyTorch at 1e-12; the sign of erf(x) at x === 0;
+//   DAT's `|| a > 0` and `budget < 1 &&` (the cut is applied only to a move that leaves the radius, which both
+//   operands then agree on).
 // NOT CHECKED, said plainly: the real 300-step run (the round's run on the rig); NeDO's Python (tools/ship/nedoFixtures.py ran it once, on this box's CPU,
 //   with triton stubbed, Warp launched on the CPU, the fused path off and no contact pairs); NeDO on a GPU; self-contact (not ported).
 "use strict";
@@ -227,6 +241,8 @@ sec("9. ROWS ADDED BY THE MUTATION PASS");
     const oo = [0.003, -0.002, 0.001], dv = [0.01, 0.012, -0.007], q = NS.datProject(z3, Float64Array.from(oo.map((v, i) => v + dv[i])), Float64Array.from(oo), rD), mv = [0, 1, 2].map((i) => q.positions[i] - oo[i]), t = mv[0] / dv[0];
     ok("!! DAT from a point off the reference, in a slanted direction: the move is cut along itself to the ball's surface (|x - reference| = r to 1e-15, the same direction, a fraction in (0, 1))",
         near(Math.hypot(...q.positions), rD, 1e-15) && near(mv[1], t * dv[1], 1e-15) && near(mv[2], t * dv[2], 1e-15) && t > 0 && t < 1 && q.refresh);
+    const far = NS.datProject(z3, Float64Array.from([0.010, 0, 0]), Float64Array.from([0.008, 0, 0]), rD);
+    ok("!! DAT from a point 0.008 m out, moving 0.002 m further out: the move is cut at the surface (0.0085 m), though the same move backwards would stay inside", near(far.positions[0], rD, 1e-15) && far.refresh);
     const c0 = FX.solver[0], m0 = buildClothModel(c0.rest, c0.faces, c0.pinned), fast = new Float64Array(c0.rest.length);
     for (let i = 0; i < m0.n; i++) fast[3 * i + 2] = 30;
     const sp = NS.createState(c0.rest, fast); NS.step(sp, m0, { dt: 1 / 300, gravity: 9.81, planes: null, pinTargets: c0.steps[0].targets }, { iterations: 0, weights: W, graph: NN.meshGraph(m0.n, m0.edges) });
