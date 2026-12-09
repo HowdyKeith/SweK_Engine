@@ -4818,6 +4818,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the problem of the last eight rounds is the trainer or the tactic.",
     },
     {
+        id: "bomber-jet-break",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-JET-BREAK.md): the jet's breakRange 300 -> 400 m, head-on, against the jet as built; seeds 1501-1532, gunners firing and silent; not yet flown",
+        what: "From the jet-class round (docs/BOMBER-JET-CLASS.md RESULT): head-on jets bring down 21 of 32 bombers but 11 of those are rams; the jet breaks off ~1.6 s before impact at a 185 m/s closure, too late to clear the bomber.",
+        how: "Registered: one guide field, breakRange 400 (about 2.2 s); readings on bombers rammed, bombers shot down (the shorter firing window's cost), and the second pass.",
+        why: "Whether the head-on jet's kills survive once it stops flying into the bomber.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
