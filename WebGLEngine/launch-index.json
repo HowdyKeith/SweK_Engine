@@ -1711,7 +1711,7 @@
    "id": "gl-timer-check.html",
    "display": "Gl Timer Check",
    "href": "/gl-timer-check.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -2215,7 +2215,7 @@
    "id": "lights-three.html",
    "display": "Lights Three",
    "href": "/lights-three.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -3335,7 +3335,7 @@
    "id": "sleigh.html",
    "display": "Sleigh",
    "href": "/sleigh.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3639,7 +3639,7 @@
    "id": "sub-vs-ship3d.html",
    "display": "Sub Vs Ship3d",
    "href": "/sub-vs-ship3d.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
