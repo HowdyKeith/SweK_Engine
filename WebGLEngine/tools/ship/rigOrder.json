@@ -53,24 +53,12 @@
    "note": "H95: nine arms on ids 109640-109839, dark and lit, still and in setCurrent([0, 0.75]); readings at 0.64"
   },
   {
-   "round": "96",
-   "priority": 7,
-   "hours": 0.25,
-   "why": "no flight: SweK's XPBD cloth graded by NeDO's implicit-Euler energy against a converged reference on three scenes; minutes on the CPU",
-   "note": "H96: HANG, DRAPE and TWIST, 300 steps at 1/300; REF (L-BFGS to 1e-8 N) and XPBD shipped and matched at 5/10/20/200; the step gap and the drift at 1 s"
-  },
-  {
-   "round": "97",
-   "priority": 7,
-   "hours": 0.75,
-   "why": "no flight: NeDO's released weights run in SweK as a third solver on H96's scenes, held to NeDO's own Python first",
-   "note": "H97: REF, XPBD (matched) and NEDO at 5/10/20 on H96's three scenes; the forward pass and the solver against NeDO's fixtures; the gap and drift H96's"
-  },
-  {
    "round": "100",
    "priority": 7,
    "hours": 1.5,
-   "target": { "gpu": "required" },
+   "target": {
+    "gpu": "required"
+   },
    "why": "GPU only: NeDO's own training (500,000 steps on its garments, SMPL bodies and VTO motions) on the rig's CUDA card; NOT RUN until the owner has done the five setup steps",
    "note": "H100: prerequisites (GPU of 10 GB, CUDA PyTorch/Warp/Triton, NeDO at 5f9e94f, the four datasets, prepare_data's caches), then train.py unmodified, then NEDO-REPRO at 5/10/20 on H96's scenes"
   },

@@ -25,6 +25,10 @@ export const SHIPPED = Object.freeze({ structural: 0.0, shear: 0.001, bending: 0
 export const MATCHED = Object.freeze({ structural: 2 / (NEDO_MATERIAL.triKe + NEDO_MATERIAL.triKa), shear: 2 / (NEDO_MATERIAL.triKe + NEDO_MATERIAL.triKa), bending: 0.01 });
 export const ITERS = Object.freeze([5, 10, 20, 200]);
 export const LBFGS = Object.freeze({ memory: 20, tolerance: 1e-10, accept: 1e-8, stall: 100, maxIterations: 20000 });
+// H101 (brain/HEAD_TO_HEAD.md): a stronger reference, registered after H99's run failed check 5 on H96's. Memory 50, and on a line
+// search with no acceptable step the memory is cleared and the step retried, at most 5 times per solve. H96's is the default.
+export const REFERENCES = Object.freeze({ h96: LBFGS, h101: Object.freeze({ ...LBFGS, memory: 50, restarts: 5 }) });
+const REGISTERED_REFS = { h96: { mem: 20, restarts: 0 }, h101: { mem: 50, restarts: 5 } };
 export const GAP_FLOOR = 1e-15, NEGATIVE = -1e-6;
 export const ARM_IDS = Object.freeze(["REF", ...ITERS.map((k) => `XPBD-SHIPPED-${k}`), ...ITERS.map((k) => `XPBD-MATCHED-${k}`)]);
 
@@ -95,7 +99,7 @@ export function lbfgs(model, ctx, x0, cfg = LBFGS) {
     let ev = evaluate(model, x, ctx, { gradient: "exact" }), g = freeGradient(model, ev.grad), E = ev.total;
     const S = [], Y = [], R = [];
     const gmax = (v) => { let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(v[i])); return m; };
-    let it = 0, best = gmax(g), bestAt = 0, stalled = false;
+    let it = 0, best = gmax(g), bestAt = 0, stalled = false, restarts = 0;
     for (; it < cfg.maxIterations && gmax(g) > cfg.tolerance; it++) {
         // The float64 floor: no 10 percent fall in the best gradient for cfg.stall iterations.
         if (it - bestAt >= cfg.stall) { stalled = true; break; }
@@ -117,7 +121,7 @@ export function lbfgs(model, ctx, x0, cfg = LBFGS) {
             if (difference(model, xt, x, ctx) <= 1e-4 * step * slope) { accepted = { xt, et: evaluate(model, xt, ctx, { gradient: "exact" }) }; break; }
             step *= 0.5;
         }
-        if (!accepted) break;
+        if (!accepted) { if (S.length && restarts < (cfg.restarts || 0)) { restarts++; S.length = Y.length = R.length = 0; continue; } break; }
         const gn = freeGradient(model, accepted.et.grad), s = new Float64Array(N), y = new Float64Array(N);
         let sy = 0;
         for (let i = 0; i < N; i++) { s[i] = accepted.xt[i] - x[i]; y[i] = gn[i] - g[i]; sy += s[i] * y[i]; }
@@ -193,7 +197,9 @@ export const XPBD_ARMS = () => [...ITERS.map((k) => xpbdArm(`XPBD-SHIPPED-${k}`,
 export function runScene(name, arms = XPBD_ARMS(), opts = {}) {
     const scene = sceneOf(name), model = modelOf(scene), steps = opts.steps ?? STEPS;
     const solves = [];
-    const solve = (x, v, n) => { const p = stepProblem(scene, x, v, n), r = lbfgs(model, p.ctx, p.x0); solves.push({ it: r.iterations, ok: r.converged, tight: r.atTolerance }); return { p, r }; };
+    const refName = opts.reference || "h96", refCfg = REFERENCES[refName];
+    if (!refCfg) throw new Error("runScene: no reference " + refName);
+    const solve = (x, v, n) => { const p = stepProblem(scene, x, v, n), r = lbfgs(model, p.ctx, p.x0, refCfg); solves.push({ it: r.iterations, ok: r.converged, tight: r.atTolerance }); return { p, r }; };
     const finite = (a) => a.every(Number.isFinite);
     const pinsAt = (x, n) => { const t = scene.pinTargets((n + 1) * DT); return scene.pins.every((v, r) => x[3 * v] === t[3 * r] && x[3 * v + 1] === t[3 * r + 1] && x[3 * v + 2] === t[3 * r + 2]); };
     // REF
@@ -237,6 +243,7 @@ export function runScene(name, arms = XPBD_ARMS(), opts = {}) {
         if (fin) for (let i = 0; i < model.n; i++) drift = Math.max(drift, Math.hypot(ax[3 * i] - x[3 * i], ax[3 * i + 1] - x[3 * i + 1], ax[3 * i + 2] - x[3 * i + 2]));
         out.arms[arm.id] = { gaps, excess, ran, finite: fin, pins, ms: ms / Math.max(ran, 1), drift: fin ? drift / ((SIDE - 1) * SPACING) : null, vmax };
     }
+    out.reference = refName;
     out.solves = { count: solves.length, converged: solves.filter((s) => s.ok).length, tight: solves.filter((s) => s.tight).length, iterations: solves.map((s) => s.it) };
     if (name === "TWIST") {
         const col = (c) => { const a = x.slice(3 * c, 3 * c + 3), b = x.slice(3 * ((SIDE - 1) * SIDE + c), 3 * ((SIDE - 1) * SIDE + c) + 3); return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; };
@@ -309,8 +316,8 @@ export function gradientAgreement(fixtures, h = 1e-8) {
     return { worst, scale };
 }
 
-export function constantsOf() {
-    return { SIDE, SPACING, STEPS, DT, G, SPHERE: { centre: SPHERE.centre.slice(), radius: SPHERE.radius }, DRAPE_HEIGHT, CONTACT_RADIUS, TWIST_SPEED, SHIPPED: { ...SHIPPED }, MATCHED: { ...MATCHED }, ITERS: ITERS.slice(), LBFGS: { ...LBFGS }, material: { ...NEDO_MATERIAL }, physics: { ...NEDO_PHYSICS } };
+export function constantsOf(reference = "h96") {
+    return { reference, SIDE, SPACING, STEPS, DT, G, SPHERE: { centre: SPHERE.centre.slice(), radius: SPHERE.radius }, DRAPE_HEIGHT, CONTACT_RADIUS, TWIST_SPEED, SHIPPED: { ...SHIPPED }, MATCHED: { ...MATCHED }, ITERS: ITERS.slice(), LBFGS: { ...REFERENCES[reference] }, material: { ...NEDO_MATERIAL }, physics: { ...NEDO_PHYSICS } };
 }
 
 const REGISTERED = { SIDE: 21, SPACING: 0.025, STEPS: 300, DT: 1 / 300, G: 9.81, radius: 0.15, DRAPE_HEIGHT: 0.16, CONTACT_RADIUS: 0.002, TWIST_SPEED: Math.PI / 3, matched: 1 / 15, tol: 1e-10, accept: 1e-8, stall: 100, mem: 20, maxIt: 20000 };
@@ -331,7 +338,7 @@ export function checksOf(au, opts = {}) {
         { name: "5 THE REFERENCE CONVERGED (1e-8 N) ON AT LEAST 99.5 PERCENT OF ITS SOLVES, ITS ENERGY ESTIMATE BELOW 1e-9 OF EVERY DENOMINATOR", ok: allSolves > 0 && allOk >= 0.995 * allSolves && worstExcess < 1e-9, detail: `${allOk} of ${allSolves}; worst estimate ${worstExcess.toExponential(2)}` },
         { name: "6 THE REFERENCE IS NOT BEATEN (AT MOST 0.5 PERCENT OF STEPS BELOW -1e-6)", ok: measured > 0 && negatives <= 0.005 * measured, detail: `${negatives} of ${measured}` },
         { name: "7 EVERY PIN AT ITS TARGET AT EVERY STEP IN EVERY ARM", ok: SCENES.every((s) => R[s].ref.pins && ids.every((id) => R[s].arms[id] && R[s].arms[id].pins)) },
-        { name: "8 THE MATERIAL, dt, SIZES AND SPEEDS ARE THE REGISTERED ONES", ok: c.SIDE === REGISTERED.SIDE && c.SPACING === REGISTERED.SPACING && c.STEPS === REGISTERED.STEPS && c.DT === REGISTERED.DT && c.G === REGISTERED.G && c.SPHERE.radius === REGISTERED.radius && c.DRAPE_HEIGHT === REGISTERED.DRAPE_HEIGHT && c.CONTACT_RADIUS === REGISTERED.CONTACT_RADIUS && c.TWIST_SPEED === REGISTERED.TWIST_SPEED && Math.abs(c.MATCHED.structural - REGISTERED.matched) < 1e-15 && c.MATCHED.shear === c.MATCHED.structural && c.MATCHED.bending === 0.01 && c.SHIPPED.structural === 0 && c.SHIPPED.shear === 0.001 && c.SHIPPED.bending === 0.01 && c.LBFGS.tolerance === REGISTERED.tol && c.LBFGS.accept === REGISTERED.accept && c.LBFGS.stall === REGISTERED.stall && c.LBFGS.memory === REGISTERED.mem && c.LBFGS.maxIterations === REGISTERED.maxIt && m.density === 0.2 && m.triKe === 10 && m.triKa === 20 && m.edgeKe === 0.001 && m.friction === 0.6 && c.physics.bodyStiffness === 1000 && c.physics.bodyRadius === 0.002 && c.physics.frictionEps === 0.01 && c.physics.dt === 1 / 300 && c.ITERS.join() === "5,10,20,200" },
+        { name: "8 THE MATERIAL, dt, SIZES AND SPEEDS ARE THE REGISTERED ONES", ok: c.SIDE === REGISTERED.SIDE && c.SPACING === REGISTERED.SPACING && c.STEPS === REGISTERED.STEPS && c.DT === REGISTERED.DT && c.G === REGISTERED.G && c.SPHERE.radius === REGISTERED.radius && c.DRAPE_HEIGHT === REGISTERED.DRAPE_HEIGHT && c.CONTACT_RADIUS === REGISTERED.CONTACT_RADIUS && c.TWIST_SPEED === REGISTERED.TWIST_SPEED && Math.abs(c.MATCHED.structural - REGISTERED.matched) < 1e-15 && c.MATCHED.shear === c.MATCHED.structural && c.MATCHED.bending === 0.01 && c.SHIPPED.structural === 0 && c.SHIPPED.shear === 0.001 && c.SHIPPED.bending === 0.01 && c.LBFGS.tolerance === REGISTERED.tol && c.LBFGS.accept === REGISTERED.accept && c.LBFGS.stall === REGISTERED.stall && !!REGISTERED_REFS[c.reference || "h96"] && c.LBFGS.memory === REGISTERED_REFS[c.reference || "h96"].mem && (c.LBFGS.restarts || 0) === REGISTERED_REFS[c.reference || "h96"].restarts && SCENES.every((s) => (R[s].reference || "h96") === (c.reference || "h96")) && c.LBFGS.maxIterations === REGISTERED.maxIt && m.density === 0.2 && m.triKe === 10 && m.triKa === 20 && m.edgeKe === 0.001 && m.friction === 0.6 && c.physics.bodyStiffness === 1000 && c.physics.bodyRadius === 0.002 && c.physics.frictionEps === 0.01 && c.physics.dt === 1 / 300 && c.ITERS.join() === "5,10,20,200" },
         { name: "9 THE SPHERE REACHES THE RUN (REF'S CONTACT ENERGY IS POSITIVE IN DRAPE)", ok: R.DRAPE.ref.contact > 0 },
         { name: "10 THE TWIST REACHES 120 DEGREES BETWEEN THE PINNED COLUMNS AT 1 S", ok: Math.abs(R.TWIST.twistAngle - 2 * Math.PI / 3) < 1e-9, detail: `${(R.TWIST.twistAngle * 180 / Math.PI).toFixed(6)} deg` },
     ];

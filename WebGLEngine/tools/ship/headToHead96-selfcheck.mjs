@@ -381,4 +381,25 @@ sec("9. ROWS ADDED BY THE MUTATION PASS");
 }
 
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
+sec("H101. THE STRONGER REFERENCE (registered after H99's run; brain/HEAD_TO_HEAD.md)");
+{
+    ok("!! two references: H96's is LBFGS itself (memory 20, no restarts) and stays the default; H101's is memory 50 with 5 restarts, the rest H96's",
+        X.REFERENCES.h96 === X.LBFGS && !("restarts" in X.LBFGS) && J(X.REFERENCES.h101) === J({ ...X.LBFGS, memory: 50, restarts: 5 }) && X.constantsOf().reference === "h96" && X.constantsOf().LBFGS.memory === 20 && X.constantsOf("h101").LBFGS.restarts === 5);
+    const st = JSON.parse(fs.readFileSync(new URL("./h101-drape46.json", import.meta.url), "utf8")), scene = X.sceneOf("DRAPE"), model = X.modelOf(scene);
+    const p = X.stepProblem(scene, Float64Array.from(st.x), Float64Array.from(st.v), 46);
+    const a = X.lbfgs(model, p.ctx, p.x0), a2 = X.lbfgs(model, p.ctx, p.x0, X.REFERENCES.h96), b = X.lbfgs(model, p.ctx, p.x0, X.REFERENCES.h101);
+    ok("!! DRAPE's step 46 on the reference's own trajectory (tools/ship/h101-drape46.json): H96's reference stops on a failed line search at 1.06e-8 N after 151 iterations, unconverged, exactly as before H101 (the default and h96 agree to the bit)",
+        !a.converged && !a.stalled && a.iterations === 151 && Math.abs(a.gmax - 1.0578886417962494e-8) < 1e-20 && a2.gmax === a.gmax && a2.iterations === a.iterations, `${a.gmax} after ${a.iterations}`);
+    ok("!! and H101's converges there (3.27e-9 N after 153)", b.converged && b.gmax < 1e-8 && b.iterations === 153, `${b.gmax} after ${b.iterations}`);
+    let err = ""; try { X.runScene("HANG", [], { steps: 1, reference: "h99" }); } catch (e) { err = e.message; }
+    ok("!! a reference that is not registered is refused by name", err === "runScene: no reference h99");
+    const r = X.runScene("HANG", [], { steps: 1, reference: "h101", apart: false });
+    { const C = (edit) => X.checksOf(mkAu(edit)).filter((r) => !r.ok).map((r) => r.name.split(" ")[0]).join();
+      const h101 = (a) => { a.constants = X.constantsOf("h101"); for (const s of X.SCENES) a.results[s].reference = "h101"; };
+      ok("!! check 8 reads the reference: a run on H101's with H101's constants is green; H101's runs under H96's constants, one scene on H96's, an unregistered name, or H101's with memory 20 are each red on 8 alone",
+          C(h101) === "" && C((a) => { h101(a); a.constants = X.constantsOf(); }) === "8" && C((a) => { h101(a); a.results.DRAPE.reference = "h96"; }) === "8" && C((a) => { h101(a); a.constants.reference = "h99"; }) === "8" && C((a) => { h101(a); a.constants.LBFGS.memory = 20; }) === "8" && C() === "",
+          [C(h101), C((a) => { h101(a); a.constants = X.constantsOf(); })].join(" | ")); }
+    ok("!! a run records the reference it used", r.reference === "h101" && X.runScene("HANG", [], { steps: 1, apart: false }).reference === "h96");
+}
+
 finished = true; if (fails) process.exitCode = 1;
