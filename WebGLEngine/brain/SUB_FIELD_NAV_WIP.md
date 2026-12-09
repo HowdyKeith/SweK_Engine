@@ -1632,6 +1632,25 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** One battery, ships told exactly, the rule's 3 m/s arcs and 35 m radius, a 20 m band that is the plan's own, one rule and one set of 60. A SUPPORTED reading is "this trigger cut the exits in 900 to 1,050 m missions", not "the edge is solved".
 
+## FOLLOW-UP 24 [SERIES B]: RESULT (Step 1, the exit audit, run ONCE 2026-12-09 on the 20 exits of HELD22 and HELD23; POST HOC and labelled so; no flight added to any set; Step 2 NOT built)
+
+**The gate did not open.** `node tools/ship/subAvoidExitAudit.mjs` re-flew `avoid@2.5` on the 20 missions recorded `left` (13 in HELD22, 7 in HELD23). **Every one of the 20 reproduced its record** (status `left` and the recorded tick count). The classes, by the rule's state in the last 10 s before the vessel crossed the edge:
+
+| class | exits | seeds |
+|---|---|---|
+| QUIET-EDGE | **9** | HELD22 20181, 20199, 20209, 20215, 20224, 20239; HELD23 20258, 20259, 20269 |
+| STUCK | **11** | HELD22 20184, 20190, 20193, 20195, 20202, 20217, 20230; HELD23 20246, 20255, 20264, 20279 |
+| TURNING | 0 | |
+| OTHER | 0 | |
+
+QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 50 percent**. **STEP 2 STAYS CLOSED: `avoidedge@2.5` is not built, no HELD24 is flown, tests W1 to W4 are not run.** The larger class is **STUCK**: on 11 of the 20 exits the rule was stuck (no candidate arc clear of the ships, the statics and the edge) on at least one tick of the last 10 s.
+
+**Predictions.** T1 (the gate opens, 55 percent) **MISSED** by one exit (10 of 20 would have opened it). T2 to T8 are moot (nothing built).
+
+**What this does not say.** It is post hoc on two spent sets; the 10 s window and the QUIET-EDGE definition (the plan's own 35 m arc within 20 m of the edge in the 25 s look, ships and statics off) are the registration's, and a different window could move the split. A 9 to 11 split of 20 does not separate the two classes. It does NOT say the quiet plan-edge trigger would not help (9 exits are that class), only that the registration's bar for building it was not met. STUCK here is the rule's own fallback (FOLLOW-UPS 12 and 13 priced it in the hard-traffic world); this audit does not say whether the stuck exits were avoidable.
+
+**Instrument.** The loop gained an optional `onTick` hook (read-only, null by default; the module gate has four rows for it). `tools/ship/subAvoidExitAudit.mjs` is read-only and takes no arguments; its gate holds the classes, the exits, the tally at the gate, one exit re-flown on injected flights and the command.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

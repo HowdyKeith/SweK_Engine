@@ -33,8 +33,8 @@ const navModel = () => MODEL || (MODEL = S.createSubModel(Object.freeze({ ...S.E
 /** The heading the avoid arm flies at a state: subAvoidNav.avoidHeadingArc with FOLLOW-UP 13's options. Returns its { heading, fired, turned, stuck }. */
 export const avoidChoice = (s, t, h0, sc) => AV.avoidHeadingArc(s.pos[0], s.pos[1], t, S.attitude(s).heading, h0, sc.obstacles, sc.minDepth, OPTIONS);
 
-/** subEnergyNav.flyCapped with the arm either fixed (the same flight) or "avoid@C". Returns flyCapped's record plus `turn` (true for an avoid arm), `fires`, `turns` and `stuck` (ticks; 0 for a fixed arm). */
-export function flyAvoidMission(pilot, mission, armName, { seconds = E.SECONDS_ENERGY, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, horizon = H.HORIZON_S, energy = NS.CLASSES[CLASS].capacityJ } = {}) {
+/** subEnergyNav.flyCapped with the arm either fixed (the same flight) or "avoid@C". `onTick` (FOLLOW-UP 24's audit; default none, no effect on the flight) is called on every tick of an avoid arm, before the step, with { tick, x, y, hc (the current heading), h0 (the plan's heading), choice (avoidChoice's answer) }. Returns flyCapped's record plus `turn` (true for an avoid arm), `fires`, `turns` and `stuck` (ticks; 0 for a fixed arm). */
+export function flyAvoidMission(pilot, mission, armName, { seconds = E.SECONDS_ENERGY, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, horizon = H.HORIZON_S, energy = NS.CLASSES[CLASS].capacityJ, onTick = null } = {}) {
     const avoidCap = parseAvoid(armName), turn = avoidCap !== null, cap = turn ? avoidCap : E.capOf(armName);
     if (mission.dropped) throw new Error("subAvoidMissionNav.flyAvoidMission: the mission was dropped (no waypoints)");
     const arm = turn ? AVOID_PLAN : E.BASE_ARM, spec = H.ARM_SPEC[arm], sc = mission.scenario, st = sc.start, total = Math.round(seconds / dt), every = Math.max(1, Math.round(H.REPLAN_S / dt)), mode = spec.replan === "predict" ? "predict" : "now";
@@ -49,7 +49,8 @@ export function flyAvoidMission(pilot, mission, armName, { seconds = E.SECONDS_E
         if (spec.replan !== "none" && i > 0 && i % every === 0) field = build(i * dt, { x: s.pos[0], y: s.pos[1] }, true);
         let target = H.hardTarget(arm, s, field, wps[leg], { obstacles: sc.obstacles, t: i * dt, at: H.posAt, minDepth: sc.minDepth });
         if (turn) {
-            const a = avoidChoice(s, i * dt, target.heading, sc);
+            const h0 = target.heading, a = avoidChoice(s, i * dt, h0, sc);
+            if (onTick) onTick({ tick: i, x: s.pos[0], y: s.pos[1], hc: S.attitude(s).heading, h0, choice: a });
             if (a.fired) fires++; if (a.turned) turns++; if (a.stuck) stuck++;
             target = { ...target, heading: a.heading };
         }

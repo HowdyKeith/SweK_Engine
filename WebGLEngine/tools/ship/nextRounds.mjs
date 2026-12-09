@@ -3539,11 +3539,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-exits-in-missions",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 24 of brain/SUB_FIELD_NAV_WIP.md: an audit of the exits of HELD22 and HELD23 first (gate: QUIET-EDGE at least half), then one change (avoidedge@2.5) if it opens; tests W1 to W4, predictions T1 to T8; not built, to be built after FOLLOW-UP 23 is read]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 as an AUDIT (FOLLOW-UP 24 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, Step 1, post hoc on the 20 exits of HELD22 and HELD23, every flight reproduced): QUIET-EDGE 9, STUCK 11, TURNING 0, OTHER 0; QUIET-EDGE 45.0 percent against a gate of 50, so avoidedge@2.5 was NOT built (T1 missed). The larger class is STUCK (11 of 20: the rule was stuck on at least one tick of the last 10 s). Opened nav-avoid-stuck-exits.",
         what: "FOLLOW-UP 22 (HELD22, 60 missions of 900 to 1,050 m): the turn-away rule cut the collisions 18 to 3 on a 2.5 m/s cap but the vessel left the region on 13 missions against 2, so the completed missions did not move (43 against 40, p 0.648). The rule is stuck on 53 percent of its fires.",
         how: "First read where on the track the 13 exits happened and whether the rule was quiet (the hard-traffic audit's plan-edge class, brain/subAvoidLossAudit.mjs, nav-avoid-plan-edge) or stuck; then register one change (the rule also fires when the plan's own arc leaves the 20 m band, taking the first candidate whose arc stays in) on fresh seeds from 20,241, avoid@2.5 as the reference with fixed @2.5; also weigh a replication of FOLLOW-UP 22 on a fresh set.",
         why: "The exits are now the whole of the rule's loss in these missions, as they were in FOLLOW-UP 9.",
+    },
+    {
+        id: "nav-avoid-stuck-exits",
+        blocker: "OPEN",
+        note: "[opened 2026-12-09 by FOLLOW-UP 24's audit; not registered]",
+        what: "FOLLOW-UP 24 classed the 20 exits of avoid@2.5 in HELD22 and HELD23: STUCK 11, QUIET-EDGE 9. The rule is stuck when no candidate arc is clear of the ships, the statics and the edge; its fallback (FOLLOW-UP 13's least-bad) is what flies out of the region on these 11.",
+        how: "Register first: where the 11 stuck exits were stuck (ship, berg or edge blocking the last candidate), whether a wider candidate set or a different fallback ordering is the one change, fresh seeds from 20,301; also weigh the 9 QUIET-EDGE exits as a second change (avoidedge@2.5 as registered in FOLLOW-UP 24, whose gate missed by one exit).",
+        why: "Exits are the whole of the rule's remaining loss in 900 to 1,050 m missions; the larger class is the one the rule already sees and cannot clear.",
     },
     {
         id: "nav-avoid-in-missions-replicate",
