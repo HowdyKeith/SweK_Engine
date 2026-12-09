@@ -3018,7 +3018,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 5258,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 3321,
   "tools/ship/subShipRouteStudy-selfcheck.mjs": 3476,
-  "ui/dockNotify-selfcheck.mjs": 12596
+  "ui/dockNotify-selfcheck.mjs": 12730
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -5915,7 +5915,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 0,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 0,
   "tools/ship/subShipRouteStudy-selfcheck.mjs": 0,
-  "ui/dockNotify-selfcheck.mjs": 1
+  "ui/dockNotify-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
@@ -8812,7 +8812,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T16:08:47.569Z",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T16:08:51.055Z",
   "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T16:08:54.699Z",
-  "ui/dockNotify-selfcheck.mjs": "2026-12-09T16:09:07.557Z"
+  "ui/dockNotify-selfcheck.mjs": "2026-12-09T17:00:08.674Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -17763,7 +17763,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 5258,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 3321,
   "tools/ship/subShipRouteStudy-selfcheck.mjs": 3476,
-  "ui/dockNotify-selfcheck.mjs": 12596
+  "ui/dockNotify-selfcheck.mjs": 12730
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-11-28T03:23:20.690Z",
@@ -20553,7 +20553,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T16:08:47.569Z",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T16:08:51.055Z",
   "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T16:08:54.699Z",
-  "ui/dockNotify-selfcheck.mjs": "2026-12-09T16:09:07.557Z"
+  "ui/dockNotify-selfcheck.mjs": "2026-12-09T17:00:08.674Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -33990,7 +33990,8 @@
    3476
   ],
   "ui/dockNotify-selfcheck.mjs": [
-   12596
+   12596,
+   12730
   ]
  },
  "contended": {

@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberTurretReach-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberTurretReach.mjs (docs/BOMBER-TURRET-REACH.md).
-// Run: node tools/ship/bomberTurretReach-selfcheck.mjs      (~1 s; it runs seed 9 only, no seed of the grid, and reads no record)
+// Run: node tools/ship/bomberTurretReach-selfcheck.mjs      (~0.6 s alone, measured 419-718 ms; it runs seed 9 only, no seed of the grid, and reads no record)
 // SABOTAGED 2026-12-09, before the grid was run, each restored after:
 //   R1 the offset in the world's frame, not the bomber's     -> 2 red
 //   R2 the target's gun left firing                           -> 1 red

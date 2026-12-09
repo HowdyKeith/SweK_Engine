@@ -110,8 +110,12 @@ const SELF = "observedGates-selfcheck.mjs";
         // (the fly gain and escape rounds, the takeSubShip mates, the sub studies, the garden and coin-pusher pages, mutateIsolated) were first swept on the owner box by v4942's
         // verdicts. The 70th is ai-bridge/pdfExtractBridge-selfcheck.mjs, brought by the PDF Extract branch. The one that left is this gate, red in the sweep that took the
         // reading; it returns on its next green sweep (157, inside the ten). The row read red at 156 against 86 in that verdict, which is its sabotage.
-        sweepOnly.length >= 0 && Math.abs(sweepOnly.length - 156) <= 10,
-        `${sweepOnly.length} of them, against 156 read 2026-12-08 at the v4942 verdict, the first owner-box sweep of v4938-v4941's 69 gates (86 read 2026-12-02 after the rotation timed the publish merge's 78 new gates) (28 read 2026-11-30 after the rotation timed this line's 21 new gates (12 at v4934 after the post-merge timing run (461 at v4933 after the timing run (532 before it; 428 at v4932) (414 at v4929) (403 at v4927) (379 at v4926) (347 at v4913) (285 at v4912) (172 at v4902) (148 at v4898) (107 at v4896) (96 at v4895) (68 at v4886) (55 at v4880) and ${M.evidenceOnlyFromScratch} measured at v4485. Any one, killed ` +
+        // 2026-12-09 (v4943, Keith's call) -- RE-READ 156 -> 208, computed set against set: the 62 gates the merge of six chats' branches brought entered (timed ALONE into the
+        // sweep file by boxTimings --record on the owner box) and none left: 157 -> 219. A selfchecks --resume-since run, started as a plan and run for real because --select-only
+        // was ignored on that path (now refused), then put 11 of the 219 into gate-timings.json before it was stopped: 208. The other 203 wait on a full timing run (~2.8 h here).
+        // The row read red at 218 and 208 against 156 in the afterVerdict that found it, which is its sabotage.
+        sweepOnly.length >= 0 && Math.abs(sweepOnly.length - 208) <= 10,
+        `${sweepOnly.length} of them, against 208 read 2026-12-09 at v4943's afterVerdict after the merge's 62 gates were timed alone (156 read 2026-12-08 at the v4942 verdict, the first owner-box sweep of v4938-v4941's 69 gates (86 read 2026-12-02 after the rotation timed the publish merge's 78 new gates) (28 read 2026-11-30 after the rotation timed this line's 21 new gates (12 at v4934 after the post-merge timing run (461 at v4933 after the timing run (532 before it; 428 at v4932) (414 at v4929) (403 at v4927) (379 at v4926) (347 at v4913) (285 at v4912) (172 at v4902) (148 at v4898) (107 at v4896) (96 at v4895) (68 at v4886) (55 at v4880) and ${M.evidenceOnlyFromScratch} measured at v4485. Any one, killed ` +
         "at the cap on a busy box, erased the wall's green -- and the sweep file's own note says it is not a " +
         "claim about the tree");
 

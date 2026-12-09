@@ -231,8 +231,10 @@ if (CLI.flags.has("--count-only")) {
 let RESUME_SINCE = null;
 if ("--resume-since" in CLI.values) {
     RESUME_SINCE = String(CLI.values["--resume-since"]);
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(RESUME_SINCE) || CLI.flags.has("--affected") || "--budget" in CLI.values) {
-        console.log("[selfchecks] --resume-since takes one UTC time as 2026-10-15T16:48:00Z, and composes with neither --affected nor --budget.");
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(RESUME_SINCE) || CLI.flags.has("--affected") || "--budget" in CLI.values || CLI.flags.has("--select-only") || CLI.flags.has("--count-only")) {
+        // v4943 -- --select-only and --count-only are honoured only on the --affected path, so with --resume-since they were IGNORED and a
+        // "plan" really ran gates (11 timed before it was stopped). Refused here rather than ignored on the way past.
+        console.log("[selfchecks] --resume-since takes one UTC time as 2026-10-15T16:48:00Z, and composes with none of --affected, --budget, --select-only, --count-only.");
         process.exit(2);
     }
     let prevAt = {};
