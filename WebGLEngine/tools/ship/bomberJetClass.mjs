@@ -29,8 +29,8 @@ export function armArena(seed, arm) {
 }
 
 /** One fight: each fighter's fate, rounds fired, its first leave of REACH_M (after being within it), its re-entries, and the rounds it fired after the first leave. */
-export function flyArm(seed, arm) {
-    const { arena } = armArena(seed, arm), bomber = arena.crafts[0], fighters = arena.crafts.slice(1), series = new Map(fighters.map((c) => [c.id, []])), reach = new Map(fighters.map((c) => [c.id, "never"]));
+export function flyArm(seed, arm, built = armArena(seed, arm)) {   // built: a prebuilt arena (2026-12-09, docs/BOMBER-JET-BREAK.md); the default is this round's
+    const { arena } = built, bomber = arena.crafts[0], fighters = arena.crafts.slice(1), series = new Map(fighters.map((c) => [c.id, []])), reach = new Map(fighters.map((c) => [c.id, "never"]));
     const leftAt = new Map(), firedAtLeave = new Map(), withWhom = new Map();
     let roundsHit = 0;
     while (!arena.done) {
