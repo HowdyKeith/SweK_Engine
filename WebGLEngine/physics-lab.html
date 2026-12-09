@@ -119,6 +119,22 @@ import { renderWhole as rnWhole3, distributedRender as rnDist3, sliceRows as rnS
 import { planWork as rcPlan, honestTransport as rcHonest, faultyTransport as rcFaulty, renderCluster as rcCluster } from "./tools/render/renderCluster.js";
 import { scanScreen as hoScan, twoSources as hoSources, fringeSpacing as hoSpacing, recoverSeparation as hoRecover } from "./physics/hologram.js";
 import { PRESETS, CONTRASTS } from "./physics/labPresets.js";
+// H98 -- H96's sheets with an XPBD / NeDO switch; NeDO's network on WebGPU where the browser has it
+import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";
+import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
+import { makeNedoGpu } from "./physics/learned/nedoWgsl.mjs";
+async function loadNedo() {
+  const base = "./physics/learned/nedo/nedo-2026-12-08";
+  const manifest = await (await fetch(base + ".manifest.json")).json();
+  const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
+  const weights = nedoLoadWeights(manifest, bytes);
+  let network = null;
+  try {
+    const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
+    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpu(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g); }
+  } catch (e) { network = null; }
+  return { weights, network };
+}
 import { encodeScene, decodeScene } from "./physics/presetCodec.js";
 
 const cvs = document.getElementById("stage"), ctx = cvs.getContext("2d");
@@ -200,6 +216,7 @@ const SCENES = {
     step(s, p) { for (const c of s.cons) if (c.dir === "weft") c.compliance = p.weft; anisotropicSubstep(s.state, s.cons, s.batches, { dt: 0.016, iterations: 14, force: [0, 0, 3] }); },
     status(s) { return "warp " + extent(s.state.pos, s.n, 0).toFixed(2) + "  weft " + extent(s.state.pos, s.n, 2).toFixed(2) + "  (soft dir stretches more)"; },
   },
+  cloth: labSceneDef(loadNedo),
   swirl: {
     label: "Swirl  (sampled vector field)",
     desc: "Particles carried by an external volumetric field, sampled trilinearly at each point -- the OpenStorm coupling. Here the field is a rotation, so the particles circulate as if caught in an eddy.",

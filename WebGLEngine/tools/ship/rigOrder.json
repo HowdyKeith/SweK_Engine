@@ -67,6 +67,14 @@
    "note": "H97: REF, XPBD (matched) and NEDO at 5/10/20 on H96's three scenes; the forward pass and the solver against NeDO's fixtures; the gap and drift H96's"
   },
   {
+   "round": "100",
+   "priority": 7,
+   "hours": 1.5,
+   "target": { "gpu": "required" },
+   "why": "GPU only: NeDO's own training (500,000 steps on its garments, SMPL bodies and VTO motions) on the rig's CUDA card; NOT RUN until the owner has done the five setup steps",
+   "note": "H100: prerequisites (GPU of 10 GB, CUDA PyTorch/Warp/Triton, NeDO at 5f9e94f, the four datasets, prepare_data's caches), then train.py unmodified, then NEDO-REPRO at 5/10/20 on H96's scenes"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

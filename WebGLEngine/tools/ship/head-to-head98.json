@@ -1,0 +1,101 @@
+{
+ "steps": 300,
+ "adapter": "google / swiftshader / SwiftShader driver 5.0.0",
+ "forward": [
+  {
+   "case": "pinned-fresh",
+   "n": 16,
+   "update": 0.0000043424092033377296,
+   "logScale": 0.0000020137423817345734
+  },
+  {
+   "case": "free-history",
+   "n": 30,
+   "update": 0.000008674682470082763,
+   "logScale": 8.588249409413606e-7
+  },
+  {
+   "case": "zero-gradient",
+   "n": 9,
+   "update": 0.000005192089938333043,
+   "logScale": 8.983648953631018e-7
+  }
+ ],
+ "solver": {
+  "hang": [
+   4.187745246278865e-9,
+   1.5566969876611592e-8,
+   3.954888676380337e-8
+  ],
+  "twist": [
+   1.3767179044658364e-9,
+   3.6062710456752356e-9,
+   2.426306969872732e-8
+  ],
+  "fast": [
+   7.87949997263504e-9,
+   1.8172243557157408e-8,
+   1.2720479553723907e-7
+  ]
+ },
+ "timing": {
+  "jsMs": 86.18875340000004,
+  "gpuMs": 339.49151700000004,
+  "n": 441,
+  "reps": 5
+ },
+ "lab": {
+  "HANG/XPBD": {
+   "frames": 300,
+   "finite": true,
+   "pinsOk": true,
+   "path": "xpbd"
+  },
+  "HANG/NEDO": {
+   "frames": 300,
+   "finite": true,
+   "pinsOk": true,
+   "path": "cpu"
+  },
+  "DRAPE/XPBD": {
+   "frames": 300,
+   "finite": true,
+   "pinsOk": true,
+   "path": "xpbd"
+  },
+  "DRAPE/NEDO": {
+   "frames": 300,
+   "finite": true,
+   "pinsOk": true,
+   "path": "cpu"
+  },
+  "TWIST/XPBD": {
+   "frames": 300,
+   "finite": true,
+   "pinsOk": true,
+   "path": "xpbd"
+  },
+  "TWIST/NEDO": {
+   "frames": 300,
+   "finite": true,
+   "pinsOk": true,
+   "path": "cpu"
+  }
+ },
+ "page": {
+  "imported": true,
+  "inScenes": true,
+  "loader": true
+ },
+ "browser": {
+  "errors": [
+   {
+    "kind": "http",
+    "url": "http://127.0.0.1:46285/roundhouse/lab-scenes",
+    "status": 404
+   }
+  ],
+  "status": "cloth  |  frame 127  |  HANG  NeDO on WebGPU, 5 it  t 0.027 s  0 ms/step",
+  "path": "webgpu"
+ }
+}

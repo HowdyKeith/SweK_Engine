@@ -1,0 +1,119 @@
+// WebGLEngine/physics/learned/nedoLabScene.mjs -- H98
+// ---------------------------------------------------------------------------------------------------------------
+// H96'S THREE SHEETS AS A PHYSICS LAB SCENE, WITH A SWITCH BETWEEN XPBD AND NEDO.
+//
+// The sheets are H96's (tools/ship/headToHead96.mjs: 21x21 at 0.025 m, NeDO's material, dt 1/300 s; HANG from two
+// corners, DRAPE onto a sphere, TWIST between two turning columns). XPBD is H96's matched-compliance arm; NeDO is
+// H97's solver (physics/learned/nedoSolver.mjs) with NeDO's released weights. The network runs on WebGPU when the
+// page has it (physics/learned/nedoWgsl.mjs) and on H97's float64 JavaScript port when it does not; the scene says
+// which. The energy gradient is on the CPU either way (H98 section 2).
+//
+// Switching the solver mid-run carries the sheet's positions and velocities over (NeDO starts a fresh history);
+// switching the iteration count keeps everything; switching the scene starts it again from rest.
+//
+// makeCloth() is the simulation and nothing else, so a gate runs it headless; labSceneDef() wraps it in the shape
+// physics-lab.html's SCENES entries have (build / step / status, sliders as params).
+// ---------------------------------------------------------------------------------------------------------------
+
+import * as X96 from "../../tools/ship/headToHead96.mjs";
+import { meshGraph } from "./nedoNet.mjs";
+import { createState, step, stepAsync } from "./nedoSolver.mjs";
+
+export const LAB_SCENES = Object.freeze(["HANG", "DRAPE", "TWIST"]);
+export const LAB_ITERS = Object.freeze([5, 10, 20]);
+export const SOLVERS = Object.freeze(["XPBD", "NEDO"]);
+
+// One sheet. opts: { scene, solver, iterations, weights (Float64 tensors, for the CPU path), network (async, the GPU
+// path, or null) }. step() advances one dt; for NEDO with a network it returns a promise.
+export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null } = {}) {
+    // weights and network can be handed in later (setWeights / setNetwork): the page loads them after the scene starts
+    if (!LAB_SCENES.includes(scene)) throw new Error("nedoLabScene: no scene " + scene);
+    const sc = X96.sceneOf(scene), model = X96.modelOf(sc), graph = meshGraph(model.n, model.edges);
+    const edges = [];
+    for (let e = 0; e < model.edges.length / 2; e++) edges.push([model.edges[2 * e], model.edges[2 * e + 1]]);
+    const c = { scene, solver, iterations, n: model.n, edges, pinned: model.pinned, sphere: sc.sphere, x: Float64Array.from(sc.rest), v: new Float64Array(3 * model.n), frame: 0, path: null, nedo: null, xpbd: null, pinsOk: true, finite: true };
+    const pinsAt = (x, n) => { const t = sc.pinTargets((n + 1) * X96.DT); return sc.pins.every((v, r) => x[3 * v] === t[3 * r] && x[3 * v + 1] === t[3 * r + 1] && x[3 * v + 2] === t[3 * r + 2]); };
+    const after = (x, v) => {
+        c.pinsOk = c.pinsOk && pinsAt(x, c.frame);
+        c.finite = c.finite && x.every(Number.isFinite);
+        c.x = Float64Array.from(x); c.v = Float64Array.from(v); c.frame++;
+    };
+    c.setWeights = (w) => { weights = w; };
+    c.setNetwork = (net) => { if (net !== network) { network = net; } };
+    c.setSolver = (s) => { if (!SOLVERS.includes(s)) throw new Error("nedoLabScene: no solver " + s); if (s !== c.solver) { c.solver = s; c.nedo = null; c.xpbd = null; } };
+    c.setIterations = (k) => { if (!LAB_ITERS.includes(k)) throw new Error("nedoLabScene: iterations are 5, 10 or 20"); if (k !== c.iterations) { c.iterations = k; c.xpbd = null; } };
+    c.step = () => {
+        const n = c.frame;
+        if (c.solver === "XPBD") {
+            if (!c.xpbd) c.xpbd = X96.xpbdArm("XPBD-MATCHED-" + c.iterations, X96.MATCHED, c.iterations).make(sc, model);
+            c.path = "xpbd";
+            const r = c.xpbd(c.x, c.v, n); after(r.x, r.v); return null;
+        }
+        if (!c.nedo) c.nedo = createState(c.x, c.v);
+        const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
+        if (network) {
+            c.path = "webgpu";
+            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
+        }
+        if (!weights) throw new Error("nedoLabScene: NeDO needs the weights or a network");
+        c.path = "cpu";
+        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph });
+        after(c.nedo.positions, c.nedo.velocity);
+        return null;
+    };
+    return c;
+}
+
+// The lab page's scene entry. load() -> Promise<{ weights, network }> is the page's: it fetches the weights and asks
+// for WebGPU (network null without it). Until it resolves, or if it fails, the scene runs XPBD and says why.
+export function labSceneDef(load) {
+    let loaded = null, loadErr = null, started = false;
+    const now = () => (typeof performance !== "undefined" ? performance : Date).now();
+    const begin = () => { if (started) return; started = true; Promise.resolve().then(load).then((r) => { loaded = r; }, (e) => { loadErr = String((e && e.message) || e); }); };
+    const read = (p) => ({ scene: LAB_SCENES[Math.round(p.scene ?? 0)] || "HANG", solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: LAB_ITERS[Math.round(p.iters ?? 0)] || 5 });
+    const show = (s) => { const k = 4; for (let i = 0; i < 3 * s.n; i++) s.state.pos[i] = k * s.cloth.x[i]; };
+    const fresh = (want) => {
+        const cloth = makeCloth({ scene: want.scene, solver: "XPBD", iterations: want.iterations });
+        const invMass = new Float64Array(cloth.n).fill(1); for (let i = 0; i < cloth.n; i++) if (cloth.pinned[i]) invMass[i] = 0;
+        const s = { cloth, n: cloth.n, edges: cloth.edges, state: { pos: new Float64Array(3 * cloth.n), vel: new Float64Array(3 * cloth.n), invMass }, busy: false, ms: 0, want, err: null };
+        show(s); return s;
+    };
+    return {
+        label: "Cloth: XPBD or NeDO  (H96's sheets, a learned optimiser)",
+        desc: "H96's 21x21 sheet at NeDO's material, one step of 1/300 s per tick (slow motion). Solver 0 is XPBD at the matched compliance; 1 is NeDO, a learned optimiser (Zhou et al., Apache-2.0) that minimises the same implicit-Euler energy H96 grades. Its network runs on WebGPU where the browser has it, else in JavaScript; the status line says which. Scene: 0 hang, 1 drape onto a sphere (not drawn), 2 twist.",
+        params: [
+            { name: "scene", label: "Hang / Drape / Twist", min: 0, max: 2, default: 0, step: 1 },
+            { name: "solver", label: "XPBD 0 / NeDO 1", min: 0, max: 1, default: 1, step: 1 },
+            { name: "iters", label: "Iterations 5 / 10 / 20", min: 0, max: 2, default: 0, step: 1 },
+        ],
+        pointR: 1.6,
+        build() { begin(); return fresh(read({})); },
+        step(s, p) {
+            if (s.busy) return;
+            // the page calls step twice a frame; a NeDO step on the CPU takes a few hundred ms, so one per 30 ms at most
+            if (s.cloth.solver === "NEDO" && s.cloth.path === "cpu" && now() - (s.lastCpu || 0) < 30) return;
+            const want = read(p);
+            s.want = want;
+            if (want.scene !== s.cloth.scene) Object.assign(s, fresh(want));
+            const nedo = want.solver === "NEDO" && loaded && (loaded.network || loaded.weights);
+            s.cloth.setSolver(nedo ? "NEDO" : "XPBD");
+            s.cloth.setIterations(want.iterations);
+            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); }
+            const t0 = now(), r = s.cloth.step();
+            if (r && r.then) {
+                s.busy = true;
+                r.then(() => { s.busy = false; s.ms = now() - t0; show(s); },
+                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = { ...loaded, network: null }; s.cloth.setNetwork(null); });
+                return;
+            }
+            s.ms = now() - t0; s.lastCpu = now(); show(s);
+        },
+        status(s) {
+            const c = s.cloth, asked = s.want && s.want.solver === "NEDO";
+            const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
+            const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
+            return `${c.scene}  ${path}, ${c.iterations} it  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
+        },
+        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), loadErr }),
+    };
+}

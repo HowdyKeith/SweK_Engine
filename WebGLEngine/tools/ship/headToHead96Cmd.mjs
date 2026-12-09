@@ -26,10 +26,10 @@ if (has("--part")) {
     const results = {};
     X.SCENES.forEach((s, i) => { if (i % P === p) results[s] = plain(X.runScene(s, X.XPBD_ARMS(), { steps })); });
     fs.writeFileSync(file, JSON.stringify(results));
-} else if (args[0] === "run" && has("--from-json")) {
+} else if ((args[0] === "run" || args[0] === "read") && has("--from-json")) {
     const j = JSON.parse(fs.readFileSync(path.resolve(val("--from-json", "")), "utf8"));
     finish(j, path.resolve(val("--out", RR)));
-} else if (args[0] === "run") {
+} else if (args[0] === "run" || args[0] === "read") {   // "read" is the phase tools/ship/rigRunner.mjs runs
     const parts = Number(val("--parts", 3)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "h96-")), files = Array.from({ length: parts }, (_, p) => path.join(tmp, `part${p}.json`));
     console.log(`[h96] ${X.SCENES.length} scenes x ${X.ARM_IDS.length} arms, ${steps} steps at dt 1/300, in ${parts} parts`);
     const codes = await Promise.all(files.map((f, p) => new Promise((resolve) => {

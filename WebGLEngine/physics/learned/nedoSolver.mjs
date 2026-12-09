@@ -59,7 +59,25 @@ const placePins = (model, x, targets) => {
 
 // One step. ctx: { dt, gravity, planes (or null), pinTargets (3 per pinned vertex, in vertex order) }.
 // opts: { iterations, weights, graph, trace } -- trace(k, candidate) is called after every iteration.
+// The step's body is ONE generator that yields each network call ({ input, pinned, graph }) and is resumed with its
+// output; step() answers with the float64 port, stepAsync() with an awaited network (H98: the WGSL one), so the two
+// share every line of NeDO's iteration and differ only in who runs the network.
 export function step(state, model, ctx, opts) {
+    const g = stepBody(state, model, ctx, opts);
+    let r = g.next();
+    while (!r.done) r = g.next(forward(opts.weights, r.value.input, r.value.pinned, r.value.graph));
+    return r.value;
+}
+
+// opts.network(input, pinned, graph) -> Promise<{ update, logScale, rawGradient }>.
+export async function stepAsync(state, model, ctx, opts) {
+    const g = stepBody(state, model, ctx, opts);
+    let r = g.next();
+    while (!r.done) r = g.next(await opts.network(r.value.input, r.value.pinned, r.value.graph));
+    return r.value;
+}
+
+function* stepBody(state, model, ctx, opts) {
     const cfg = opts.config || NEDO_SOLVER, radius = datRadius(cfg), capLog = maxLogScale(cfg);
     const dt = ctx.dt, n = model.n, x = state.positions, v = state.velocity;
     const prev = state.previousVelocity || Float64Array.from(v);
@@ -98,7 +116,7 @@ export function step(state, model, ctx, opts) {
     const ectx = { inertial, current: x, planes: ctx.planes || null, dt, gravity: ctx.gravity };
     for (let it = 0; it < opts.iterations; it++) {
         const grad = evaluate(model, candidate, ectx, { gradient: "nedo" }).grad;
-        const out = forward(opts.weights, { gradient: grad, lastGradient: state.history.lastGradient, lastUpdate: state.history.lastUpdate, logScale: state.history.logScale }, model.pinned, opts.graph);
+        const out = yield { input: { gradient: grad, lastGradient: state.history.lastGradient, lastUpdate: state.history.lastUpdate, logScale: state.history.logScale }, pinned: model.pinned, graph: opts.graph };
         const proposed = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) proposed[i] = candidate[i] + out.update[i];
         if (ctx.pinTargets) placePins(model, proposed, ctx.pinTargets);
