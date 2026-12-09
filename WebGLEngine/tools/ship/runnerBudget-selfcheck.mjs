@@ -19,6 +19,12 @@
 // or to SAY WHY IT DOES NOT. androidRunner.mjs is the second kind and now carries budgetIsOwn -- an Android
 // device is a different machine class and importing host timings would apply a limit to a thing it was never
 // measured against. Refusing is a decision; carrying a bare 180000 is not.
+//
+// 2026-12-09 -- A DECLARATION IS ASKED FOR BY ITS EXACT NAME (DECLARES_OWN, `budgetIsOwn =`), NOT THE SUBSTRING.
+// v4942 found the substring: peerJobsCmd's declaration renamed budgetIsOwnX left this gate green, and gateSweep.mjs
+// passed only on the word in its ledger prose. The exact test made gateSweep SILENT, so it now declares its two
+// limits (runOnce's 180 s, the CLI's 300 s). SABOTAGED by hand, each file restored and sha-checked: the declaration
+// renamed budgetIsOwnX in gateSweep.mjs, peerJobsCmd.mjs and realGpuRun.mjs -> 1 red each, naming that file.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -133,10 +139,14 @@ for (let grew = true; grew;) {
     }
 }
 
+// The DECLARATION, by its exact name -- `budgetIsOwn =` -- never the substring. v4942 measured the substring: a
+// declaration renamed budgetIsOwnX still matched, and gateSweep.mjs was counted as declaring only because the word
+// sits in its ledger prose ("budgetIsOwn says why"). runnerReach already asked it this way; now both do.
+const DECLARES_OWN = /\bbudgetIsOwn\s*=/;
 const rows = [];
 for (const { f, src } of scanned) {
     if (!isRunner.has(f)) continue;
-    if (!HAS_LIMIT.test(src) && !/budgetIsOwn/.test(src)) continue;
+    if (!HAS_LIMIT.test(src) && !DECLARES_OWN.test(src)) continue;
     // A MODULE NAMING ITSELF IS NOT A MODULE RUNNING THE SUITE. freshMachine-selfcheck.mjs and
     // boot-trace-selfcheck.mjs matched /-selfcheck/ because that is THEIR OWN BASENAME, printed in their own
     // output lines -- and the first version of this scan let them in while the paragraph below claimed they
@@ -156,7 +166,7 @@ for (const { f, src } of scanned) {
     // Detected from the argument's own spelling: a literal, or a module-level CONSTANT, is chosen; a lowercase
     // local identifier is passed in.
     const picks = /timeout:\s*(?:\d|[A-Z][A-Z0-9_]*\b)/.test(src) || /SIGKILL/.test(src);
-    rows.push({ rel, reads: IMPORTS_TABLE.test(src), own: /budgetIsOwn/.test(src), picks });
+    rows.push({ rel, reads: IMPORTS_TABLE.test(src), own: DECLARES_OWN.test(src), picks });
 }
 
 // ---- 1. THE POPULATION IS DERIVED, AND WHAT IT EXCLUDES IS NAMED ------------------------------------------

@@ -1014,8 +1014,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // usesOk +40; definesOk +28; nameFirst +28; unknownSignature 51 -> 63 and distinctDefinitions 56 -> 57; condFirst held. Read off the gate's own census.
     // 2026-12-08 -- +1 gate, ai-bridge/pdfExtractBridge-selfcheck.mjs (the PDF Extract page), which defines its own name-first ok():
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
-    gates: 2829, usesOk: 2798, definesOk: 2749, importsOk: 0,
-    distinctDefinitions: 57, nameFirst: 2635, condFirst: 100, unknownSignature: 63,
+    // 2026-12-09 -- +1 gate, tools/ship/serverZoom-selfcheck.mjs, which defines its own name-first ok(): usesOk, definesOk and
+    // nameFirst +1 each; the rest held. Read off the gate's own census.
+    gates: 2830, usesOk: 2799, definesOk: 2750, importsOk: 0,
+    distinctDefinitions: 57, nameFirst: 2636, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

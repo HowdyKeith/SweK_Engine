@@ -3553,6 +3553,14 @@ A password fetches a token from the list server; an unregistered callsign needs 
       up.onclick=function(){ cur=apply(cur+STEP,true); };
       // click the % readout to reset to the auto default for this screen
       val.onclick=function(){ try{ localStorage.removeItem(KEY); }catch(e){} cur=apply(autoDefault(),false); };
+      // 2026-12-09 (nextRounds server-zoom-on-resize) -- the auto default was read ONCE at load: measured in Chromium,
+      // a 1900 px load resized to 1400 kept 100% where a fresh 1400 load gives 90%. While nobody has picked a scale
+      // (nothing saved), re-read the auto default when the window or screen changes; a scale picked with A-/A+ stays.
+      var rzT=0;
+      window.addEventListener("resize",function(){ clearTimeout(rzT); rzT=setTimeout(function(){
+        var saved=null; try{ saved=localStorage.getItem(KEY); }catch(e){}
+        if(saved===null){ var a=autoDefault(); if(a!==cur) cur=apply(a,false); }
+      },150); });
     })();
   })();
 
