@@ -1792,6 +1792,23 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **DEV (30 missions from seed 1, 4 arms, flown once, about 2 min; a sanity run, not a result).** The controls held (20 flights). The plan keeps 40 m and the rule fires (35,855 fires, 15,060 stuck ticks on 30 missions), so the registered sanity condition holds and nothing is amended. Outcomes: reference 2 done, @2.5 17, **`avoid@2.5` 21 done, 6 collided, 3 left; `avoidsteer@2.5` 22 done, 5 collided, 3 left** (3 gained and 2 lost against `avoid@2.5`, p 1.000). **A reading before HELD27, written down so it is not made afterwards:** on DEV the exits do not move (3 and 3) and one more mission completes; the rule fires more often (35,855 against 30,598), which is what a plan that hugs the wall less would be expected to do and not a sign of harm. If HELD27 reads the same, B1 fails and the round is a reshuffle or a null change by the registered reading. Nothing about HELD27 is changed by this note.
 
+## FOLLOW-UP 27 [SERIES B]: RESULT (HELD27 flown ONCE, 2026-12-09: 60 missions of 900 to 1,050 m from seed 20,421, no seed skipped, 4 arms, 240 flights, `brain/subAvoidSteerHeld27.jsonl`, the flight file committed in the commit "HELD27 flights (240), read once" after the one reading): **PARTLY SUPPORTED by the registered rule, and a RESHUFFLE that is worse than none**
+
+| arm | done | energy-out | collided (ship, berg) | left | median t (s) | J/m |
+|---|---|---|---|---|---|---|
+| uncapped reference | 9 | 36 | 14 (7, 7) | 1 | 382 | 2728 |
+| fixed @2.5 | 45 | 0 | 12 (9, 3) | 3 | 478 | 1961 |
+| `avoid@2.5` | 50 | 1 | 7 (1, 6) | 2 | 486 | 2005 |
+| **`avoidsteer@2.5`** | **46** | 0 | 7 (0, 7) | **7** | 485 | 2010 |
+
+**Registered tests.** **B1 FAILS**: exits 7 against 2, registered at least 4 fewer. **B2 FAILS**: done 46 against 50, registered at least 3 more. **B3 HOLDS**: collisions 7 against 7 (slack 3). **B4 HOLDS**: energy-out 0. **PARTLY SUPPORTED** (two of four), and by the registered reading a **RESHUFFLE** (15 missions differ in outcome from `avoid@2.5` and neither B1 nor B2 holds). The controls held (20 flights).
+
+**Predictions scored.** R1 held (audit gate opens, 60 percent), R2 missed (the class was PLAN-OUT, 30 percent; RULE-OUT, 40 percent, held none), R3 held (85), **R4 missed** (B1, 30), **R5 missed** (B2, 25), R6 held (70), R7 held (80), R8 missed (SUPPORTED, 8), **R9 held** (a null change, a reshuffle or an audit that opens no gate, 70).
+
+**Post hoc (labelled post hoc).** Against `avoid@2.5`: 4 gained and 8 lost on completions (p 0.388). The 15 missions that differ: complete to collided 5, complete to left 3, collided to left 3, collided to complete 2, left to complete 1, energy-out to complete 1. Keeping 40 m off the wall did not turn the 32 audited exit kinds into room: it moved three collisions to exits and three completions to exits, and the two exits `avoid@2.5` had (20439, 20444) became one that completes and one that still leaves. The rule fires more (73,966 fires against 65,563) and is stuck on 48.4 percent of its fires. Pooled over the five sets (HELD22, 23, 25, 26, 27; 300 missions), `avoid@2.5` ended: complete 235, collided 26, left 34, energy-out 5.
+
+**What this says.** The audit's reading, that the plan's own arc heads out in the last 30 s on 27 of 32 exits, was right about where the exit begins and wrong about the lever: a plan that keeps 40 m off the wall instead of 20 does not stay in the region, and by squeezing its free space makes the tight missions harder. Three registered changes (25, 26, 27) have now moved the exits not at all (25, 26) or the wrong way (27). **What it does NOT say:** one battery, ships told exactly, one set of 60; the post hoc transitions are labelled so; the 5 DRIFT exits were not examined and the missions' waypoint positions (how near the edge the route must run) were never measured, which is the next audit.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

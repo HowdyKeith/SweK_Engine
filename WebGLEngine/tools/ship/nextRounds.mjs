@@ -3563,11 +3563,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-plan-edge-margin",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 27 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md): steering audit of the 32 exits: PLAN-OUT 27, RULE-OUT 0, DRIFT 5 (gate opened for PLAN-OUT; R1 held, R2 missed). avoidsteer@2.5 (the plan keeps 40 m off the wall) on HELD27 from seed 20,421: PARTLY SUPPORTED by the registered rule (B3, B4 hold; B1 exits 7 against 2 and B2 done 46 against 50 fail) and a reshuffle worse than none: 4 gained, 8 lost, 15 missions differ. Opened nav-avoid-route-edge.",
+        what: "FOLLOW-UP 27 found the plan's own arc leaves the region in the last 30 s on 27 of 32 exits and a 40 m plan wall did not cut them (7 exits against 2 on HELD27). Three changes (25 to 27) have not moved the exits.",
+        how: "Register first: an audit, post hoc, of how near the edge each mission's waypoints and chord lie (distance of every waypoint and of the straight route to the nearest side), set against the 32 exits and the missions that did not exit; if the exits are the missions whose route must run within the band, the lever is the mission (waypoint placement) or accepting the exits as the price of the collisions; otherwise stop the exit line. Fresh seeds from 20,481.",
+        why: "Before a fifth change to the rule or the plan, learn whether the route itself is what forces the vessel to the wall.",
+    },
+    {
+        id: "nav-avoid-route-edge",
         blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 27 of brain/SUB_FIELD_NAV_WIP.md: an audit of who steers the vessel out in the last 30 s of the 32 exits (PLAN-OUT, RULE-OUT or DRIFT; gate: a class holds more than half), then one change (avoidsteer@2.5: the plan keeps 40 m off the wall, or the rule looks 15 s) if it opens; tests B1 to B4, predictions R1 to R9; not built]",
-        what: "FOLLOW-UP 25 and 26 changed the rule's behaviour at the moment it is stuck (a looser edge band, a lower speed) and neither moved the exits: on 11 of the 12 stuck exits every arc that clears the ships leaves the region, so the vessel is already boxed by the edge and a ship when the rule fires. The 2 HELD26 exits the rule never stuck on (and 2 of HELD25's) are the quiet-edge kind of FOLLOW-UP 24.",
-        how: "Register first: where on the track the stuck states begin (distance of the vessel and of the plan's route from the region's edge 30, 60 and 120 s before the stuck run, post hoc on the 12 stuck exits and the 4 quiet ones), and whether the planned route itself runs inside the 20 m band the plan keeps; then one change upstream, for example a wider edge margin in the plan's field (subHardNav edgeExtra) or FOLLOW-UP 24's trigger on the plan's own arc. Fresh seeds from 20,421.",
-        why: "The stuck state is where the vessel already has no good option; the lever is where the plan puts it before a ship arrives.",
+        note: "[Opened 2026-12-09 by FOLLOW-UP 27; not yet registered]",
+        what: "FOLLOW-UP 27 found the plan's own arc leaves the region in the last 30 s on 27 of 32 exits and a 40 m plan wall did not cut them (7 exits against 2 on HELD27). Three changes (25 to 27) have not moved the exits.",
+        how: "Register first: an audit, post hoc, of how near the edge each mission's waypoints and chord lie (distance of every waypoint and of the straight route to the nearest side), set against the 32 exits and the missions that did not exit; if the exits are the missions whose route must run within the band, the lever is the mission (waypoint placement) or accepting the exits as the price of the collisions; otherwise stop the exit line. Fresh seeds from 20,481.",
+        why: "Before a fifth change to the rule or the plan, learn whether the route itself is what forces the vessel to the wall.",
     },
     {
         id: "nav-avoid-in-missions-replicate",
