@@ -4777,7 +4777,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-short-dive",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-SHORT-DIVE.md): the fair shorter dive (+150 m, released under 200 m, outside the 220 m standoff ring) and it with a 12 m/s sink, against HIGH; a registered check that the dive happens; seeds 901-932; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-SHORT-DIVE.md RESULT): all six readings NOT SHOWN; both checks pass. With the gunners silent the fair shorter dive is released (65 of 81) and halves the run (42 s against 82 s to the first second-pass round); with them firing NO shorter trainer reaches its release -- all 43 shot down while held 150 m up at ~297 m. Held at +300 m no trainer is lost; at +150 m every one is: the upper turrets reach ~300 m.",
         what: "From the dive-shape round (docs/BOMBER-DIVE-SHAPE.md RESULT): SHORTER never dived (its 150 m release lay inside the pursuit's standoff ring); STEEPER shortened the run to 13.8 s and still no trainer fired.",
         how: "Registered: the dive-shape tool with its shapes as an argument; SHORTER +150/200 at 4 m/s, SHORTER+STEEPER at 12 m/s, HIGH +300/300; readings on second-pass firing, hits and returners lost against HIGH; an arm whose silent trainers are mostly never released is void.",
         why: "Whether a dive that starts closer, and so lasts less, gets a returning trainer's guns in.",
