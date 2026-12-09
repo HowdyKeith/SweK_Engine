@@ -3540,9 +3540,18 @@ export const NEXT_ROUNDS = [
     {
         id: "nav-avoid-exits-in-missions",
         blocker: "OPEN",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 24 of brain/SUB_FIELD_NAV_WIP.md: an audit of the exits of HELD22 and HELD23 first (gate: QUIET-EDGE at least half), then one change (avoidedge@2.5) if it opens; tests W1 to W4, predictions T1 to T8; not built, to be built after FOLLOW-UP 23 is read]",
         what: "FOLLOW-UP 22 (HELD22, 60 missions of 900 to 1,050 m): the turn-away rule cut the collisions 18 to 3 on a 2.5 m/s cap but the vessel left the region on 13 missions against 2, so the completed missions did not move (43 against 40, p 0.648). The rule is stuck on 53 percent of its fires.",
         how: "First read where on the track the 13 exits happened and whether the rule was quiet (the hard-traffic audit's plan-edge class, brain/subAvoidLossAudit.mjs, nav-avoid-plan-edge) or stuck; then register one change (the rule also fires when the plan's own arc leaves the 20 m band, taking the first candidate whose arc stays in) on fresh seeds from 20,241, avoid@2.5 as the reference with fixed @2.5; also weigh a replication of FOLLOW-UP 22 on a fresh set.",
         why: "The exits are now the whole of the rule's loss in these missions, as they were in FOLLOW-UP 9.",
+    },
+    {
+        id: "nav-avoid-in-missions-replicate",
+        blocker: "OPEN",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 23 of brain/SUB_FIELD_NAV_WIP.md: FOLLOW-UP 22's arms, loop and tests word for word on HELD23 (seeds 20,241 upward, 60 missions), predictions S1 to S6; the only edit is the study command's new set held23]",
+        what: "FOLLOW-UP 22 (HELD22) found avoid@2.5 SUPPORTED on one set of 60 (collisions 3 against 18, completed 43 against 40) with the collisions traded for exits; FOLLOW-UP 11 showed a first win in this series can fail to repeat.",
+        how: "The same four arms and tests on a fresh set from seed 20,241, flown once; REPLICATES iff V1, V2 and V3 hold again.",
+        why: "Before a second change goes on top of the rule it should hold on a second set.",
     },
     {
         id: "nav-3d-terrain",

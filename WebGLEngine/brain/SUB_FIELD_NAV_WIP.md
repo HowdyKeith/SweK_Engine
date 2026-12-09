@@ -1567,6 +1567,43 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What it leaves open.** The 13 exits. The hard-traffic world's loss audit found the quiet plan-edge class (the plan's own arc leaving the 20 m band mid-turn) was the second-largest loss (`nav-avoid-plan-edge`, OPEN there); whether the same holds in these missions has not been read. And a replication of this result on a fresh set (FOLLOW-UP 11's lesson).
 
+## FOLLOW-UP 23 [SERIES B]: DOES THE TURN-AWAY RESULT REPEAT? (nextRounds entry `nav-avoid-in-missions-replicate`, picked up 2026-12-09; Keith: "lets do both"; REGISTERED BEFORE ITS SEEDS ARE FLOWN, and flown BEFORE FOLLOW-UP 24 is built so that its reference is not touched)
+
+**What is open.** FOLLOW-UP 22 found `avoid@2.5` SUPPORTED on HELD22 (collisions 3 against fixed @2.5's 18, completed 43 against 40, energy-out 1) with the collisions traded for exits (13 against 2). FOLLOW-UP 10 found EDGE BEATS ARC on one set and FOLLOW-UP 11 did not replicate it; the series moves about nine flights from set to set. **Does FOLLOW-UP 22 hold on a fresh set?**
+
+**What is run.** The same four arms (the reference, fixed @2.5, fixed @1.5, `avoid@2.5`), the same loop (`brain/subAvoidMissionNav.mjs`, not edited), the same missions generator, window [900, 1,050) m and 1,200 s limit, on **HELD23 = the first 60 missions placed over seeds 20,241 upward (240 flights), flown ONCE** (20,181 to 20,240 are spent). **No DEV and no flight code is written.** The one edit is to the study command: `tools/ship/subAvoidMissionStudy.mjs` gets the set `held23` (seed 20,241, 60 missions) and its own output file `brain/subAvoidMissionHeld23.jsonl` (a second set must not share HELD22's file); the gate gets rows for it; a mutation pass is run on the changed lines and logged in the gate header.
+
+**The registered tests are FOLLOW-UP 22's, word for word (60 missions).** V1: `avoid@2.5`'s collisions at least 5 fewer than fixed @2.5's. V2: it completes at least @2.5's count less 2. V3: it ends energy-out on at most 3. **Verdict: REPLICATES** iff V1, V2 and V3 all hold; **PARTLY REPLICATES** iff one or two; **DOES NOT REPLICATE** otherwise. Reported beside it: the same table, the paired lines, the exits, the rule's fires, turns and stuck, the two sets pooled (post hoc), and FOLLOW-UP 22's unregistered readings (the collisions-to-exits trade, completed paired against @2.5).
+
+**Predictions, written before the set is flown (scored held or missed, moving nothing).** **S1**: V1 holds. 90 percent (the gap was 15 against a bar of 5 and the fixed arm's count swings by nine). **S2**: V2 holds. 60 percent (the gain over @2.5 was 3 completions on the seed set that gave it). **S3**: V3 holds. 90 percent. **S4**: the verdict is REPLICATES. 55 percent. **S5**: `avoid@2.5` leaves the region on at least 8 missions (against @2.5's fewer). 75 percent. **S6**: the paired completed missions of `avoid@2.5` against @2.5 do not reach p 0.05 either way. 80 percent.
+
+**What a result would not say.** FOLLOW-UP 22's list stands: one battery, ships told exactly, the rule's 3 m/s arcs, one rule and one cap. Two sets of 60 are still 120 missions of one generator.
+
+## FOLLOW-UP 24 [SERIES B]: THE EXITS (nextRounds entry `nav-avoid-exits-in-missions`, picked up 2026-12-09; Keith: "lets do both"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN; built AFTER FOLLOW-UP 23 is read)
+
+**What is open.** In FOLLOW-UP 22 the vessel left the region on 13 of 60 `avoid@2.5` missions (fixed @2.5: 2) while its collisions fell from 18 to 3. The hard-traffic world's loss audit (`brain/subAvoidLossAudit.mjs`) found the same trade there and named a class the rule never sees: the plan's own heading, flown along the 35 m turn arc, leaves the 20 m edge band while the rule is QUIET (no ship in the look).
+
+**Step 1, an audit, post hoc and labelled so (no flight is added to any set).** A new tool `tools/ship/subAvoidExitAudit.mjs` re-flies `avoid@2.5` on the missions whose recorded outcome in HELD22 and HELD23 is `left` (the loop is deterministic: the flight reproduces the record, which the tool checks) and, for each, classes the exit by the rule's state in the last 10 s before the vessel crossed the region's edge: **QUIET-EDGE** (the rule never fired in the last 10 s and the plan's own heading arc came within 20 m of the edge in the look), **STUCK** (the rule was stuck on at least one of those ticks), **TURNING** (it turned and was never stuck), **OTHER**. **THE GATE FOR STEP 2: it is built only if QUIET-EDGE is at least half of the exits of HELD22 and HELD23 together.** If not, FOLLOW-UP 24 is closed as an audit with its counts, and the entry names the class that is larger.
+
+**Step 2, one change, if the gate opens: a new module `brain/subAvoidEdgeMissionNav.mjs`** (`subAvoidMissionNav` and `subAvoidNav` not edited; the loop written out a seventh time). The arm `avoidedge@2.5` is `avoid@2.5` with one added trigger: the rule also fires when the plan's own heading arc (from the current heading, at the rule's 3 m/s and 35 m radius) comes within `H.EDGE_EXTRA` (20 m) of the region's edge in the 25 s look (`conflictArc` with ships and statics off and the edge on, called), and then takes the first candidate offset whose arc clears the ships, the statics and the edge, in the rule's order, with FOLLOW-UP 13's least-bad fallback. Nothing else changes.
+
+**Arms flown on HELD24, 4:** the uncapped reference, fixed **@2.5**, `avoid@2.5` (the reference of the comparison) and **`avoidedge@2.5`** (designated). **HELD24 = the first 60 missions placed over seeds 20,301 upward (240 flights), flown ONCE** (20,241 to 20,300 are FOLLOW-UP 23's). DEV: 30 missions from seed 1, flown once, a sanity run (the new trigger fires on at least one flight; otherwise amended and written here, the only amendment allowed). The study command is `tools/ship/subAvoidEdgeStudy.mjs`.
+
+**Checks first (a failure: NOT WEIGHED).** The controls: `avoidedge@2.5`'s heading equals `avoid@2.5`'s on states where the plan's arc is clear of the edge (five fixtures), and the other three arms are FOLLOW-UP 22's flights field for field on five DEV missions. The rule: a state whose plan arc leaves the band and has no ship near fires the new trigger and takes a candidate whose arc is clear of the edge (a fixture); the old trigger alone leaves it quiet.
+
+**The registered tests (60 missions), the designated arm against `avoid@2.5` on HELD24.**
+* **W1 FEWER EXITS**: `avoidedge@2.5`'s left-the-region count is **at least 5 fewer** than `avoid@2.5`'s.
+* **W2 MORE MISSIONS**: it completes **at least 3 more** than `avoid@2.5`.
+* **W3 THE COLLISIONS STAY GONE**: its collisions are **at most `avoid@2.5`'s plus 3**.
+* **W4 THE BATTERY HOLDS**: energy-out on at most 3 of 60.
+* **Verdict.** **SUPPORTED** iff W1 to W4; **PARTLY SUPPORTED** iff one to three; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Outcome counts of every arm, the paired gained and lost (post hoc, exact sign test) of the designated arm against `avoid@2.5` and against fixed @2.5, the collisions by ship and berg, the rule's fires, turns and stuck with the new trigger's own count, median time, energy and path over chord, the same readings by chord (post hoc).
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).** **T1**: the audit's gate opens (QUIET-EDGE at least half of the exits). 55 percent. **T2** (if built): the controls and the rule checks hold. 85 percent. **T3**: W1 holds. 55 percent. **T4**: W2 holds. 40 percent (exits turned into completions need the vessel to also reach the goal; FOLLOW-UP 13 converted 9 of 12). **T5**: W3 holds. 70 percent. **T6**: W4 holds. 80 percent. **T7**: the verdict is SUPPORTED. 20 percent. **T8**: the designated arm's collisions are higher than `avoid@2.5`'s. 55 percent (the hard-traffic edge rule cost collisions: 3 to 6).
+
+**What a result would not say.** One battery, ships told exactly, the rule's 3 m/s arcs and 35 m radius, a 20 m band that is the plan's own, one rule and one set of 60. A SUPPORTED reading is "this trigger cut the exits in 900 to 1,050 m missions", not "the edge is solved".
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
