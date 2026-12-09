@@ -1375,3 +1375,20 @@ theta_rule / theta_cv = 2.88 at r/v 0.4 (0.864 against 0.3) and 24.68 at r/v 0.5
 **Predictions (confidence).** 1 **a good theta exists at r/v 0.4 AND at 0.5 (35 %).** 2 a good theta exists at at least 3 of the 6 r/v (30 %). 3 a good theta exists at 0.35 (30 %). 4 theta 0 (no threshold) is good at no r/v (85 %).
 **Verdict.** **SUPPORTED iff prediction 1 holds.** Reported, not judged: every cell's alarm sizes, and which thetas are good.
 **Said before the run.** Two settings and five thetas is a small grid; "good" is Round 48's criterion with the plain-alarm requirement added (a threshold that silences the plain ellipse is not good); Round 48 found no good setting for the divisive terms alone on the exponential, so a good theta here is evidence for the threshold, on the collision course only; the CV rounds' held-out likelihood is a different test (animal data), not repeated.
+
+## Round 60 RESULTS (2026-12-09; `brain/crabDiag60Runs/` committed unread, 180 runs, read ONCE by `brain/crabDiag60Agg.mjs`, written and committed before any run): **SUPPORTED by the registered letter, but the criterion does not discriminate (prediction 4 failed): the threshold is not what makes alarm sizes "good" at r/v 0.45 to 0.6**
+**GOOD thetas per r/v** (plain alarms at 0.2, 0.4, 1; moving at 0.2 restored; moving at 0.4 and 1 within 1.5 x plain):
+| r/v | setting A (g 30, q 100) | setting B (g 100, q 0) |
+|---|---|---|
+| 0.35 | 0.3 only | none |
+| 0.4 | 0, 0.03, 0.1, 0.3 | 0.3 only |
+| 0.45 | 0, 0.03, 0.1, 0.3 | 0, 0.03, 0.1, 0.3 |
+| 0.5 | 0, 0.03, 0.1 | 0, 0.03, 0.1 |
+| 0.55 | 0, 0.03, 0.1 | 0, 0.03, 0.1 |
+| 0.6 | 0, 0.03, 0.1 | 0, 0.03, 0.1 |
+Predictions: 1 **a good theta at 0.4 AND 0.5 HELD (35 %)**; 2 at least 3 of 6 r/v HELD, 6 of 6 (30 %); 3 at 0.35 HELD (30 %); **4 theta 0 good at no r/v MISSED (85 %): theta 0 is good at r/v 0.4 (A), 0.45, 0.5, 0.55 and 0.6.** The verdict (P1) is SUPPORTED, but P1 was met trivially: the divisive terms alone already pass Round 48's criterion on the collision course at r/v 0.4 to 0.6; the criterion never needed the threshold there.
+**What the alarm sizes do show (reported from the printed cells).**
+* **At r/v 0.35 and 0.4 the threshold is what makes "kept" true**: with no threshold the moving stripes alarm far later than 1.5 x the plain at 0.4 and 1 (r/v 0.35, A: moving 32.6 and 26.9 against plain 20.6 and 17.1), and theta 0.3 delays the PLAIN ellipse more than the moving one (plain 25.2 and 19.0, moving 37.5 and 26.9), which brings the ratio inside 1.5. The threshold acts mostly on the plain ellipse's drive, as Round 59 inferred.
+* **At r/v 0.5 to 0.6 a threshold of 0.3 or more breaks "restored"** (the plain ellipse is delayed past the moving stripes' alarm: r/v 0.5, A, theta 0.3: plain 44.6 against moving 38.7), and theta 1 silences the plain at 0.2 (no alarm). Thetas of 0.03 and 0.1 leave the criterion as it was.
+* **The CV result (Rounds 56 and 57) is a likelihood result, not an alarm-size one**: the thresholds chosen there (0.03 at G1) do not change which side of Round 48's criterion a setting falls, so the criterion does not explain G1's gain; a graded measure (response probability by contrast) does, and it is what the cross-validation scores.
+**Series position after Round 60.** The threshold's constant (theta) is explained at r/v 0.35 to 0.4 as a way of delaying the plain ellipse's alarm so the divided stripes' alarm sits within 1.5 x of it; for r/v 0.45 to 0.6 the alarm sizes do not need it and the CV choices (0.03 to 0.1) are of the size at which it has no effect on this criterion. NOT YET DONE: a graded diagnostic (predicted response by contrast against the animals' observed rates) per theta and r/v, which would explain the CV choices; the exponential stimulus; the Santon movies.
