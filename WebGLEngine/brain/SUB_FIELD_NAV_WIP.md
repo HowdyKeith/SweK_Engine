@@ -1864,6 +1864,27 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **What this changes.** Nothing registered. The set is flown as registered. The DEV reading is a reason to expect P8 and P10 to hold and P4/P5 to be at risk (C4 allows 3 energy-out; DEV shows 9 of 30), and it is written here so the result is read against it.
 
+## FOLLOW-UP 29 [SERIES B]: RESULT (HELD29 flown ONCE, 2026-12-09: 60 missions of 900 to 1,050 m from seed 20,481, no seed skipped, 4 arms, 240 flights, `brain/subAvoidEdgeHeld29.jsonl`, committed in the commit "HELD29 flights (240), read once" after the one reading): **PARTLY SUPPORTED by the registered rule: the exits are gone, and the battery is what the change spends**
+
+| arm | done | energy-out | collided (ship, berg) | left | median t (s) | J/m |
+|---|---|---|---|---|---|---|
+| uncapped reference | 6 | 35 | 14 (12, 2) | 5 | 365 | 2746 |
+| fixed @2.5 | 42 | 0 | 13 (10, 3) | 5 | 476 | 1956 |
+| `avoid@2.5` | 44 | 0 | 9 (3, 6) | 7 | 476 | 2003 |
+| **`avoidedge@2.5`** | 41 | **10** | 9 (3, 6) | **0** | 481 | 2011 |
+
+**The registered tests, the designated arm against `avoid@2.5`.** **C1 FEWER EXITS holds** (0 against 7, 7 fewer, 4 asked). **C2 MORE MISSIONS fails** (41 against 44, 3 fewer, 3 more asked). **C3 THE COLLISIONS STAY GONE holds** (9 against 9, at most 12). **C4 THE BATTERY HOLDS fails** (energy-out on 10 of 60, at most 3 asked). **Verdict: PARTLY SUPPORTED** (two of four). C1 holds, so this is neither a null change nor a reshuffle in the sense registered (that reading is for C1 and C2 both failing).
+
+**Checks first.** The controls held (20 flights: the other arms are `subAvoidMissionNav`'s flights, and the new arm with its trigger off is `avoid@2.5`'s) and the rule checks held; P1 held.
+
+**Predictions scored.** P1 held (85). **P2 held** (C1, registered at 15 percent: the first lever of the exit line to cut the exits). P3 missed (C2, 15). P4 held (C3, 60). **P5 missed** (C4, 80: 10 energy-out against at most 3). P6 missed (SUPPORTED, 3). **P7 missed** (collisions higher than `avoid@2.5`'s, 45: equal, 9 and 9). **P8 held** (completions fewer, 55: 41 against 44). **P9 missed** (null change or reshuffle, 80: C1 held). **P10 missed** (the new trigger on more than twice the old trigger's ticks, 70: 41,902 new against 58,164 old). The DEV run (3 gained, 8 lost, 9 energy-out of 30) had shown the energy cost; it did not show that the exits would go.
+
+**Post hoc, labelled (outcome transitions against `avoid@2.5`, 60 missions, 18 differ).** done to done 34; **done to energy-out 9**; **left to done 6**; left to energy-out 1; done to berg 1; berg to done 1; berg to berg 5; ship to ship 3. Paired by mission on completion: 7 gained, 10 lost (exact sign test p 0.629: not told apart); against fixed @2.5 12 gained, 13 lost. The rule fires 100,066 ticks against 49,880, turns 68,545 against 26,001, stuck 31,521 against 23,879 (the new trigger's own 41,902). By chord: the energy-out is on 6 of the 30 shorter and 4 of the 30 longer missions, the exits gone in both halves (4 and 3 before).
+
+**Reading.** The quiet-edge trigger does what it was built for: all seven exits are gone, six of them now complete the mission. But it turns the boat more than twice as often, and nine missions that `avoid@2.5` completed (the median time 476 s) now run out the 1,200 s battery without the goal. Collisions did not move. So the exit line ends with a lever that works on its own count and loses on the battery: the exits traded for energy-out (7 for 10). One set, one battery, the 20 m band; this does not say the edge is solved, nor that a rate-limited or cheaper form of the trigger would not hold C4. Not registered here.
+
+**`avoid@2.5` pooled over the six sets (post hoc, 360 missions: HELD22, 23, 25, 26, 27 and 29):** complete 279, collided 35, left 41, energy-out 5.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

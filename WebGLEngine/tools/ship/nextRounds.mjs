@@ -3579,8 +3579,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-quiet-edge",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 29 of brain/SUB_FIELD_NAV_WIP.md: FOLLOW-UP 24's avoidedge@2.5 built with no gate (the audit gate had missed at 45 percent): avoid@2.5 plus a trigger on the plan's own arc coming within 20 m of the edge; tests C1 to C4 on HELD29 from seed 20,481; predictions P1 to P10; not built]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 29 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD29: 60 missions from seed 20,481): avoidedge@2.5 PARTLY SUPPORTED (C1 holds: exits 0 against 7; C3 holds: collisions 9 against 9; C2 fails: done 41 against 44; C4 fails: energy-out 10 of 60). Post hoc: 6 of the 7 exits now complete, 9 completions become energy-out, 18 missions differ; the trigger turns the boat 68,545 ticks against 26,001. The exit line ends: the quiet-edge trigger works on its own count and spends the battery. avoid@2.5 pooled over six sets (360): complete 279, collided 35, left 41, energy-out 5.",
         what: "The quiet-edge exits: the rule silent while the plan's arc runs out of the region. Rule (25, 26), plan wall (27) and route (28) are ruled out; this trigger is the one change of the exit line not yet flown.",
         how: "Build brain/subAvoidEdgeMissionNav.mjs and tools/ship/subAvoidEdgeStudy.mjs with gates and serial mutation passes; DEV once; DEV NOTE; HELD29 once.",
         why: "Closes the exit line honestly: either the trigger works or the last registered lever is gone.",
