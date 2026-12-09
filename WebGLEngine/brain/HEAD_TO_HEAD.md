@@ -4587,3 +4587,15 @@ One scene, one resolution, released weights. NeDO's spatial hash is not ported o
 **Predictions.** YES (70%): the line reads YES, but the round is NOT WEIGHED, so this is not counted as right. NEDO-NOSC intersects (75%): right. REF-SC has no intersecting step (60%): right. Check 1 passes (60%): right. The gap's median below 0.01 (50%): wrong, 1.08.
 
 **What follows.** The self-contact port is complete and agrees with NeDO's code; that does not depend on check 2. To WEIGH the intersection-free claim needs a reference that converges on FOLD. The six misses should be looked at (which stopping rule, how close) before any new reference is registered, as H101 did for DRAPE. I will not register one without asking.
+
+### H107, DIAGNOSIS OF THE SIX MISSES (2026-12-09, after the result; not a registered round, changes no verdict)
+
+A replay of REF-SC's 300 steps (same reference, same trajectory, 214 s; `brain/rig-results/head-to-head107-misses.json`), stopping at each step that did not converge, then re-solving those six states alone under other stopping rules. The steps are 0-based here (72, 174, 176, 283, 287, 296), which the result names 1-based.
+
+- **All six are the same failure: the line search found no step after the restarts were used up.** None stalled and none hit the iteration cap. Each ended with its largest gradient between 1.01e-8 and 1.38e-8, just above the 1e-8 bar, and an estimated energy above the minimum of about 3e-17 to 5e-17. They are near misses at float64's limit, the same kind as H99's DRAPE misses.
+- **It is the floor, not the self-contact.** The three misses while folding (72, 174, 176) had no self-contact pairs at all. In five of six the worst vertex sits at y = 0.00199-0.00200, exactly at the floor's 2 mm contact radius; in the sixth (296) it sits at 3.99 mm, resting on the lower layer one contact radius up.
+- **Starting again from where it stopped does nothing:** a second solve from the stopped point fails its first line search (0 iterations). A stall limit of 1000 and 50 restarts give results identical to the original, step for step.
+- **A different path does get there:** memory 100 with 20 restarts converges five of the six (gradient 1.1e-9 to 6.6e-9). Step 287 still misses (1.21e-8). Applied to the run, that would be 299 of 300 (99.7%), over the 99.5% bar, if the trajectory did not move. It was tried on the six states alone, so that is not shown.
+- **Effect on what H107 reported:** REF-SC had no intersections on these steps either. The gap leaves them out (null), so the 294 graded steps are unaffected.
+
+The bar is unchanged. A reference that weighs H107 would be registered as a new round (memory 100, 20 restarts, the 99.5% bar as is) before being run. That is for Keith to decide.
