@@ -86,7 +86,7 @@ export const SCENE_TRIAGE = [
     // independent measurable: H96's converged implicit-Euler minimiser of the same energy, which NeDO never sees.
     // Registered only by knobRegistry.registerSlow() (minutes per candidate), which the lab-scene route calls.
     // `measured` on H99's run, which drove the knob across all three values on all three sheets (300 steps, H96's
-    // reference, the released weights); H102 part I's own 60-step verdicts are added when it has run.
+    // reference, the released weights); H102 part I's own 60-step verdicts are at the end of the key.
     { scene: "cloth", knob: "iters", instrument: "nedo-cloth", eligible: "candidate", provenance: PROVENANCE.MEASURED, responds: "yes",
       key: "H96'S STEP GAP: each of 60 steps from rest is solved to H96's converged reference (H101's stopping rule) and " +
            "NeDO's step graded as (E(x) - E*) / (E(x_inertial) - E*); a count passes at median <= 0.01 and largest <= 0.1, " +
@@ -94,7 +94,10 @@ export const SCENE_TRIAGE = [
            "is handed no page parameters; the page sends ?sheet= for the one it shows. Registered: H102. MEASURED (H99, 300 " +
            "steps): median gap at 5 / 10 / 20 iterations HANG 0.01996 / 0.000372 / 1.20e-6, DRAPE 0.05011 / 0.05116 / " +
            "0.01658, TWIST 0.03026 / 0.000363 / 6.44e-7 -- the knob moves the key by four orders on HANG and TWIST and " +
-           "hardly at all on DRAPE." },
+           "hardly at all on DRAPE. H102 PART I (60 steps from rest, H101's reference): the greedy 5 is refused on all " +
+           "three; the cheapest accepted count is 10 on HANG (median 3.62e-5, largest 9.70e-4) and DRAPE (4.31e-3, " +
+           "8.82e-2), 20 on TWIST (10 refused: largest 4.28 in the first turn of the pins); the search's answer matched " +
+           "the table on every sheet." },
     { scene: "swirl", knob: "strength", eligible: "refused", provenance: PROVENANCE.ASSESSED, responds: "n/a",
       key: null, reason: "a sampled vector field advects particles correctly by construction; there is nothing " +
            "for a knob search to be right or wrong about" },

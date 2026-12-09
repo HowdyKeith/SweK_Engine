@@ -15,7 +15,17 @@
 //   (H102's verdict lines, Part II summary and checks are tools/ship/headToHead102-selfcheck.mjs's)
 //
 // SABOTAGE LOG (each in an isolated copy, restored; the reds named are the rows that went red):
-//   (written when the sabotage pass has run -- see the end of this header)
+//   Three passes of single-operator mutants over physics/learned/nedoClothProposer.mjs (comparisons, arithmetic,
+//   && / ||, every / some, true / false, !!), the gate run in a tarred copy of the engine for each, never the live tree.
+//   pass 1: 51 mutants, 22 survived -- the judge's exact thresholds, a non-finite velocity, a pin moved in y or z,
+//           the step-count override, ready()'s return and the notes were untested. Rows added for each.
+//   pass 2: 5 survived -- ready()'s return, judge's pass:false, a single NaN velocity (every -> some): rows added.
+//   pass 3: 3 survived, then 1 row added and re-sabotaged:
+//     L114 nx.x every -> some: the NaN row filled every coordinate. Row "a single non-finite position coordinate"
+//       added (one NaN on a free vertex); the mutant re-applied by hand goes red BY NAME ("REFUSED: within the key").
+//     L100 `&&` -> `||` in envSteps: EQUIVALENT in node (process and process.env always exist).
+//     L119 `den < GAP_FLOOR` -> `<=`: EQUIVALENT on every reachable input (a denominator exactly at the floor, 1e-12 J,
+//       does not occur on the three sheets; the floor itself is H96's and is held by H96's gate).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +61,11 @@ console.log("1-2. THE ADJUDICATOR SAYS BOTH NO AND YES");
     const nan = { iterations: 20, arm: { id: "NAN", make: () => (x, v) => ({ x: Float64Array.from(x).fill(NaN), v }) } };
     const nv = C.adjudicateOn("HANG", nan, { steps: SHORT });
     ok("a candidate that goes non-finite is refused for it and stops", nv.pass === false && /non-finite/.test(nv.reason) && nv.ran === 0, nv.reason);
+    // third sabotage pass: every -> some on the POSITION check survived, because the row above makes every coordinate
+    // NaN. One non-finite coordinate on a free vertex (11: not a pin on any sheet's corner) must be enough.
+    const oneNaN = { iterations: 20, arm: { id: "ONE-NAN", make: (sc, m) => { const st = C.nedoArm(20, W).make(sc, m); return (x, v, n) => { const r = st(x, v, n); const xx = Float64Array.from(r.x); xx[3 * 11 + 1] = NaN; return { x: xx, v: r.v }; }; } } };
+    const o1 = C.adjudicateOn("HANG", oneNaN, { steps: SHORT });
+    ok("a single non-finite position coordinate is refused too", o1.pass === false && /non-finite/.test(o1.reason) && o1.ran === 0, o1.reason);
 }
 
 {

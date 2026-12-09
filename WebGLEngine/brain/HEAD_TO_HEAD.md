@@ -4309,3 +4309,40 @@ Each change below was made while building; none follows a 60-step adjudication o
 - Our 20,000-step CPU training is bounded and beats XPBD everywhere. It is 2.4 to 4 times further from the minimum than the released weights at 5 iterations.
 - All of this is H96's yardstick: one material, one sheet size, one second, no self-contact.
 - **H102's precondition (§2) is met:** check 5 passes in all three rounds, so H102's Part I runs on H101's reference.
+
+## Round H102, RESULT (2026-12-09): RUN, ALL FIVE CHECKS PASS -- THE ROUNDHOUSE ACCEPTS 10 ITERATIONS ON HANG AND DRAPE AND 20 ON TWIST; THE WARM START IS NOT FEWER AND THE TWO MINIMISERS DO NOT ALWAYS AGREE
+`node tools/ship/headToHead102Cmd.mjs run --reference h101 --part1 run`, 1182 s, three sheets in parallel on this box; `brain/rig-results/head-to-head102.json`. H101's check 5 passed in all three rounds, so by §2 Part I ran on H101's reference.
+**What was seen before this reading:** H99's 300-step gaps, from which §3's thresholds were set (said there). There were also the build's 3- and 10-step XPBD adjudications (amendment 5) and a 2-step smoke run of the whole command. A first full run exited 1: its children never received `--part1 run`'s value, so Part I did not run there and the report crashed. Its Part II numbers were written to a log that was not opened before this run. The fix (`childArgs`, with a gate row) and the relaunch were whole-run, not partial.
+### Checks
+1 reference h101 -- 2 every adjudication ran 60/60 steps -- 3 the search probed only 5/10/20, cheap end first -- 4 Part II 300 steps on all three sheets -- 5 the released weights (sha 4eb429bf...). **5 of 5.**
+### Verdict I (60 steps from rest; pass at median <= 0.01 and largest <= 0.1)
+| sheet | 5 iterations | 10 | 20 | search's answer | table's cheapest |
+|---|---|---|---|---|---|
+| HANG | 0.0114 / 0.0397 refused | 3.62e-5 / 9.70e-4 PASS | 3.63e-7 / 3.82e-6 PASS | 10 | 10, THE SAME |
+| DRAPE | 9.98e-3 / 0.1386 refused | 4.31e-3 / 0.0882 PASS | 2.85e-3 / 0.0861 PASS | 10 | 10, THE SAME |
+| TWIST | 7.14e-3 / 213.3 refused | 5.96e-5 / 4.28 refused | 1.43e-7 / 1.21e-3 PASS | 20 | 20, THE SAME |
+
+(median / largest step gap.) The reference converged on 59 of DRAPE's 60 solves at 5 iterations and 58 at 10; every other cell was 60/60.
+- `ROUNDHOUSE ON CLOTH (HANG): SEARCH WANTED 5 -- REFUSED; THE CHEAPEST ACCEPTED COUNT 10`
+- `ROUNDHOUSE ON CLOTH (DRAPE): SEARCH WANTED 5 -- REFUSED; THE CHEAPEST ACCEPTED COUNT 10`
+- `ROUNDHOUSE ON CLOTH (TWIST): SEARCH WANTED 5 -- REFUSED; THE CHEAPEST ACCEPTED COUNT 20`
+
+**The adjudicator said both yes and no on every sheet.** That is the property registerProposer asks of it, now shown on measured readings rather than argued.
+### Verdict II (300 steps x 3 sheets, every step solved cold and warm)
+`WARM START: MEDIAN ITERATIONS 104 AGAINST COLD 99 -- NOT FEWER; CONVERGED 895 AGAINST 898 OF 900; THE TWO MINIMISERS AGREE: NO`
+- **Per sheet, the warm start splits.** HANG: median 68 against 93, fewer on 284 of 300 steps. DRAPE: 148.5 against 176.5, fewer on 213. TWIST: **137 against 73**, fewer on only 116. TWIST's turning pins leave NeDO's 20-iteration step farther from the minimum, in L-BFGS's terms, than the inertial prediction is. That puts the pooled median above cold.
+- **Totals go the other way:** 99,586 warm against 106,426 cold iterations (6.4% fewer). The registered verdict is on the median, so it reads NOT FEWER; the total is printed, not substituted.
+- **Convergence:** warm missed 5 (HANG steps 106 and 120; DRAPE 58, 67 and 71); cold missed 2 (DRAPE 71 and 75).
+- **Disagreement:** both solves converged on 894 steps, with none left out below the floor. Two exceed 1e-9: DRAPE steps 73 and 74, energy difference -2.9e-6 and -8.1e-6 of the denominator, vertices up to 0.98 mm apart. **Both are negative: the warm solve found the LOWER minimum.** Both also sit between the two steps where the cold solve did not converge (71 and 75). That is where DRAPE's sheet meets the plane, and the step's energy has more than one minimum there; §5 named this as how AGREE could say NO. Everywhere else the worst distance is 3.4e-9 m (HANG) and 4.8e-10 m (TWIST).
+- **Wall time** (printed, not weighed, §7): median NeDO step 1,853 ms, cold solve 180 ms, warm solve 246.5 ms. On this CPU the warm start costs ten times what it could save. It is not a speed-up for the reference here at any iteration count.
+### Expectations (§5)
+- I: the greedy 5 refused on all three, 75 percent -- **happened.**
+- I: DRAPE's cheapest accepted count NONE, 60 percent -- **missed: 10.** H99's 300-step medians (0.05 at 5 and 10) came mostly from steps after the first 60. Over the adjudicator's 0.2 s window, DRAPE's medians are 4e-3 to 1e-2, and its largest gap at 10 iterations (0.0882) stays under 0.1.
+- (not registered, but implied by the thresholds' note in §3) "10 accepted on HANG and TWIST": TWIST refused 10 on its largest gap, 4.28, in the first turn of the pins. H99's 300-step median could not show a transient that large. The 60-step window and the max-gap rule are what refused it.
+- II: FEWER, 80 percent -- **missed** (TWIST).
+- II: warm converged at least as often as cold, 60 percent -- **missed** (895 against 898).
+- II: AGREE YES, 85 percent -- **missed** (two DRAPE steps, the warm side lower).
+### What this changes
+- The cloth scene's triage row now carries H102's 60-step verdicts in its key (`physics/labScenes.mjs`).
+- **The warm start is not adopted for the reference.** On H101's stopping rule, the cold reference converged on DRAPE steps 73 and 74 to a minimum that the warm solve beat by up to 8e-6 of the denominator. That is far below every threshold the step gap is read at (0.01 and 0.1), so no H96, H97, H99 or H102 verdict moves on it. It does mean the reference is "a converged local minimiser", not "the minimiser", at contact. H96's §7 said the same.
+- **Sabotage:** three passes over both files. Classified survivors and two post-pass kills (a single non-finite position coordinate; AGREE at exactly 1e-9) are logged in each gate's header.

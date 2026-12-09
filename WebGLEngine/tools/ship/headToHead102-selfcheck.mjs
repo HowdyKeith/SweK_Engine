@@ -6,7 +6,24 @@
 // reference fails, and NOT WEIGHED prints no verdict. The cloth proposers themselves are
 // physics/learned/nedoClothProposer-selfcheck.mjs's.
 //
-// SABOTAGE LOG: see the end of this header once the pass has run.
+// SABOTAGE LOG (single-operator mutants over tools/ship/headToHead102.mjs, each in a tarred copy, never the live tree):
+//   pass 1: 87 mutants, 58 survived -- Part I and Part II were never run by any gate and the report text was
+//           unchecked. Golden report lines from a varied fabricated run, summary counts and a real short Part I/II
+//           on HANG were added.
+//   pass 2: 29 survived -- one count on another reference, a short adjudication, a search run backwards, a sheet
+//           missing a row, AGREE at exactly 1e-9, childArgs dropping a flag's value: section 3b rows added.
+//   pass 3: 18 survived, classified (none reaches a verdict, a check or a counted total):
+//     TIMING, printed and not weighed (H102 §7): L31 seconds, L59 nedoMs, L60 coldMs, L61 warmMs (- -> +, / -> *).
+//     KILLED after the pass: L87 agree's `<` -> `<=` -- row "an energy difference of exactly 1e-9 is not agreement"
+//       added; the mutant re-applied by hand goes red by that name.
+//     EQUIVALENT: L39 find === -> !== (three specs, one per sheet; the !== finds another sheet's spec whose
+//       adjudicate is replaced by the table lookup, so the search runs the same); L44 and L108 `!!` dropped (the
+//       values are already booleans); L69 `<` -> `<=` (writes vn[length], a no-op on a typed array); L126 the display formatter's boundary (0.01 prints the same either way).
+//     UNREACHABLE: L41 the table-lookup's fallback branch (the search probes only the three counts the table holds).
+//     MASKED: L58 pinTargets' time in Part II's NeDO step -- NeDO places its pins from the argument but the warm point
+//       is re-pinned by stepProblem's warm option before L-BFGS sees it, so the solve is unchanged.
+//     WEAK, said here: L66 `den >= GAP_FLOOR` -> `>` (no denominator at the floor), L67 warmFinite every -> some
+//       (a counted-only field: the full run printed "NeDO non-finite 0"; no row drives Part II's NeDO to one NaN).
 import * as H from "./headToHead102.mjs";
 import * as X96 from "./headToHead96.mjs";
 import * as C from "../../physics/learned/nedoClothProposer.mjs";
@@ -27,6 +44,9 @@ console.log("1. THE VERDICTS, THE SUMMARY AND THE CHECKS");
     ok("Part II: medians, totals and AGREE YES", H.verdictTwo(s1) === "WARM START: MEDIAN ITERATIONS 50 AGAINST COLD 70 -- FEWER; CONVERGED 3 AGAINST 3 OF 3; THE TWO MINIMISERS AGREE: YES" && s1.warmTotal === 180, H.verdictTwo(s1));
     const s2 = H.partTwoSummary([{ rows: [row(60, 60, 2e-9), { ...row(70, 70, 0.5), warmOk: false }] }]);
     ok("...NOT FEWER, a solve that did not converge left out of AGREE, and AGREE NO above 1e-9", /NOT FEWER; CONVERGED 1 AGAINST 2 OF 2; THE TWO MINIMISERS AGREE: NO$/.test(H.verdictTwo(s2)) && s2.disagree === 1, H.verdictTwo(s2));
+    // third sabotage pass: agree's `<` -> `<=` survived. §4: YES only when every energy difference is BELOW 1e-9.
+    const sB = H.partTwoSummary([{ rows: [row(60, 50, 1e-9)] }]);
+    ok("an energy difference of exactly 1e-9 is not agreement", sB.agree === false && sB.disagree === 1, `agree ${sB.agree}, disagree ${sB.disagree}`);
     const full = { reference: "h101", part2Steps: 300, partOneStatus: "RUN", partOne: ["HANG", "DRAPE", "TWIST"].map((s) => ({ scene: s, table, search: p1.search })),
                    partTwo: ["HANG", "DRAPE", "TWIST"].map((s) => ({ scene: s, reference: "h101", rows: Array(300).fill(row(1, 1, 0)) })), weightsOk: true };
     ok("a run as registered passes all five checks", H.checksOf(full).every((c) => c.pass), H.checksOf(full).filter((c) => !c.pass).map((c) => c.name).join("; "));
