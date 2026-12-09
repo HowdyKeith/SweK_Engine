@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h89",
+ "kind": "rounds",
+ "rounds": [
+  "89"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": -3,
+ "created": "2026-12-09T19:33:07Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H89: H88's search at 0.64 on seeds 26011-26014, each started from H75's 1800-iteration network of the same seed instead of wip: was the start what lost two seeds",
+ "sig": "68ca9dc6a23743839c0027b08562712729319a7f2866f2fcb7c2b9eaa331377c"
+}
