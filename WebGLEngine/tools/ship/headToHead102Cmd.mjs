@@ -42,6 +42,11 @@ function sheet(name, file) {
     fs.writeFileSync(file, JSON.stringify(out));
 }
 
+// The child's arguments: the parent's without its leading `run` verb. (The first build filtered out every "run",
+// which took the value of `--part1 run` with it: the children read --part1 as missing, skipped part I, and the
+// report fell over on the empty sheets. Only the verb in first place is the verb.)
+export function childArgs(a) { return a[0] === "run" ? a.slice(1) : a.slice(); }
+
 async function run() {
     if (!["run", "not-run"].includes(P1)) throw new Error("--part1 is run or not-run");
     if (P1 === "not-run" && !WHY) throw new Error("--part1 not-run needs --why (H102 §2: part I goes back to the user, and the reason is printed)");
@@ -50,7 +55,7 @@ async function run() {
     const t0 = Date.now();
     const kids = X96.SCENES.map((s) => new Promise((resolve, reject) => {
         const file = path.join(tmp, s + ".json");
-        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), "--sheet", s, "--to-file", file, ...args.filter((a) => a !== "run")], { stdio: ["ignore", "inherit", "inherit"] });
+        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), "--sheet", s, "--to-file", file, ...childArgs(args)], { stdio: ["ignore", "inherit", "inherit"] });
         c.on("exit", (code) => (code === 0 ? resolve(JSON.parse(fs.readFileSync(file, "utf8"))) : reject(new Error(s + " exited " + code))));
     }));
     const parts = await Promise.all(kids);
@@ -69,7 +74,9 @@ async function run() {
     console.log(`[h102] ${r.seconds.toFixed(0)} s; written ${path.relative(ENG, OUT)}`);
 }
 
-if (flag("--sheet")) sheet(val("--sheet"), val("--to-file"));
+const MAIN = !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (!MAIN) { /* imported by a gate: nothing runs */ }
+else if (flag("--sheet")) sheet(val("--sheet"), val("--to-file"));
 else if (args[0] === "run") await run();
 else if (args[0] === "read" || flag("--from-json")) { const f = val("--from-json") || OUT; const r = JSON.parse(fs.readFileSync(f, "utf8")); for (const l of H.report(r)) console.log(l); }
 else { console.log("usage: headToHead102Cmd.mjs run [--reference h101|h96] [--part1 run|not-run --why <reason>] [--steps N] [--part1-steps N] | read | --from-json [file]"); process.exitCode = 2; }

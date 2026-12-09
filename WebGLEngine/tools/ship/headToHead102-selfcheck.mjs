@@ -110,5 +110,13 @@ console.log("\n3. PART I AND PART II, RUN FOR REAL ON A SHORT WINDOW (HANG)");
     ok("...and it follows the cold solve's trajectory", r0.iterations === a.coldIt && r1.iterations === b.coldIt, `${r0.iterations}/${r1.iterations} against ${a.coldIt}/${b.coldIt}`);
 }
 
+console.log("\n4. THE COMMAND HANDS ITS CHILDREN EVERY FLAG'S VALUE");
+{
+    const { childArgs } = await import("./headToHead102Cmd.mjs");
+    const a = ["run", "--reference", "h101", "--part1", "run", "--steps", "300"];
+    ok("only the leading verb is dropped; `--part1 run` keeps its value", JSON.stringify(childArgs(a)) === JSON.stringify(["--reference", "h101", "--part1", "run", "--steps", "300"]) && JSON.stringify(childArgs(["read"])) === JSON.stringify(["read"]),
+       JSON.stringify(childArgs(a)));
+}
+
 console.log(fails ? `\nheadToHead102-selfcheck: ${fails} FAILED` : "\nheadToHead102-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;
