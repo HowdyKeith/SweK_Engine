@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-09T04:29:10.618Z",
+ "captured": "2026-12-09T04:35:36.883Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -261,7 +261,8 @@
   "tools/ship/bomberReattackRecord-selfcheck.mjs": 2072,
   "tools/ship/bomberReattackStraight-selfcheck.mjs": 3621,
   "tools/ship/bomberReattackApproach-selfcheck.mjs": 2466,
-  "tools/ship/bomberReattackHeading-selfcheck.mjs": 2671
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 2671,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 3922
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -522,7 +523,8 @@
   "tools/ship/bomberReattackRecord-selfcheck.mjs": "2026-12-09T02:04:02.326Z",
   "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T02:04:02.326Z",
   "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T04:23:41.164Z",
-  "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T04:29:10.618Z"
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T04:29:10.618Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-09T04:35:36.883Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -783,7 +785,8 @@
   "tools/ship/bomberReattackRecord-selfcheck.mjs": "alone",
   "tools/ship/bomberReattackStraight-selfcheck.mjs": "alone",
   "tools/ship/bomberReattackApproach-selfcheck.mjs": "alone",
-  "tools/ship/bomberReattackHeading-selfcheck.mjs": "alone"
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1044,7 +1047,8 @@
   "tools/ship/bomberReattackRecord-selfcheck.mjs": 0,
   "tools/ship/bomberReattackStraight-selfcheck.mjs": 0,
   "tools/ship/bomberReattackApproach-selfcheck.mjs": 0,
-  "tools/ship/bomberReattackHeading-selfcheck.mjs": 0
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -2119,6 +2123,11 @@
    2530,
    2654,
    2671
+  ],
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": [
+   3896,
+   4083,
+   3922
   ]
  }
 }
