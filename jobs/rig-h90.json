@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h90",
+ "kind": "rounds",
+ "rounds": [
+  "90"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": -3,
+ "created": "2026-12-09T19:33:08Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H90: H88's search at 0.64 on four new seeds 40001-40004: is H88's low-power champion a lucky draw",
+ "sig": "3d076b6ca176578d3755c69b9120c7bb5b107f74902713c8099f9c6131b2e126"
+}
