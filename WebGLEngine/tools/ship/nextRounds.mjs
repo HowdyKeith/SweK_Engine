@@ -3564,7 +3564,7 @@ export const NEXT_ROUNDS = [
     {
         id: "nav-avoid-plan-edge-margin",
         blocker: "OPEN",
-        note: "[opened 2026-12-09 by FOLLOW-UP 26; not registered]",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 27 of brain/SUB_FIELD_NAV_WIP.md: an audit of who steers the vessel out in the last 30 s of the 32 exits (PLAN-OUT, RULE-OUT or DRIFT; gate: a class holds more than half), then one change (avoidsteer@2.5: the plan keeps 40 m off the wall, or the rule looks 15 s) if it opens; tests B1 to B4, predictions R1 to R9; not built]",
         what: "FOLLOW-UP 25 and 26 changed the rule's behaviour at the moment it is stuck (a looser edge band, a lower speed) and neither moved the exits: on 11 of the 12 stuck exits every arc that clears the ships leaves the region, so the vessel is already boxed by the edge and a ship when the rule fires. The 2 HELD26 exits the rule never stuck on (and 2 of HELD25's) are the quiet-edge kind of FOLLOW-UP 24.",
         how: "Register first: where on the track the stuck states begin (distance of the vessel and of the plan's route from the region's edge 30, 60 and 120 s before the stuck run, post hoc on the 12 stuck exits and the 4 quiet ones), and whether the planned route itself runs inside the 20 m band the plan keeps; then one change upstream, for example a wider edge margin in the plan's field (subHardNav edgeExtra) or FOLLOW-UP 24's trigger on the plan's own arc. Fresh seeds from 20,421.",
         why: "The stuck state is where the vessel already has no good option; the lever is where the plan puts it before a ship arrives.",
