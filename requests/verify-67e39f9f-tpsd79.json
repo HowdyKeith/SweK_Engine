@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-67e39f9f-tpsd79",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-09T16:16:21Z",
+ "commit": "67e39f9f7bbb678b48b9824ec0cb3120a0309aea",
+ "by": "claude-session-ca830954",
+ "shipVersion": "v4943",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4943: merge of six chat branches + H96-H102; verdict and afterVerdict on a real GPU (this box's SwiftShader loses the WebGPU device)"
+}
