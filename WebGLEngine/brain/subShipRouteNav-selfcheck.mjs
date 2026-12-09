@@ -9,7 +9,14 @@
 //   4  THE FLIGHT       the control cell is flyCapped's @2.5 flight; fixed arms are flyCapped's; a wider berth or a longer look changes the flight; known flights field for field; the record
 //   5  THE DESIGNATION  most completed, then fewer collisions, then the smaller extra, then the smaller horizon
 //
-// SABOTAGE LOG: SEE THE END OF THIS HEADER (filled after the serial mutation pass).
+// SABOTAGE LOG (serial mutation pass of brain/subShipRouteNav.mjs, one mutant per code line and operator, at most four of each operator on a line, in throwaway copies of the tree, three runs in parallel): 106 mutants; 78 red on the first pass and 28 survivors. Rows added after the pass (a
+//   plan horizon of 1 or 0.5 s is read and not refused, in parseRoute and in routeShapes; a berg whose keel plus the vessel's margin equals the minimum depth is not blocked and the ship after it is still widened): 3 CLOSED (re-run: red). 25 LEFT, said plainly, each with its reason.
+//   EQUIVALENT (15): the text of an error message (L33); the sea floor at 1,001 m (the flights stay at 20 to 35 m); the replan interval clamped at 2 (it is 30 ticks); `>=` for `>` on the cap, on the clearance minimum, on the collision test (two), and on the region edges (four; both sides
+//   of each measure zero); the energy test at 1 J for 0; `path >= 0` for `path > 0` in joules a metre (0/0 either way); and the three clauses of the designation rule below the first (the grid is walked by extra up and by horizon up, so a later cell never has a smaller extra or horizon at the
+//   same extra and the clauses are dead; the rows hold the rule's outcomes). NOT REACHED, flights tried and no difference seen (10): the first field built with the own-position pad at tick 0 and at t = 1 (two), the initial clearance at t = 1 s, the replan at tick 0 and `i > 1` for
+//   `i > 0` (two), the hit label's search at depth `s.pos[3]` or with a 1 m margin (two: label only), the field after a waypoint built without the pad, and the x exit of the region (`&&` for `||`: no flight tried leaves through x).
+//   NOT CHECKED, said plainly: the HELD21 flights themselves (flown once); the field, the ladder, the yield test, the vessel and the battery (called, held by their own gates); a plan whose ladder finds no free route at the vessel's start (the registration asks that it still fly: the loop is
+//   flyCapped's and the ladder's last field is what it uses, but no fixture here forces that case).
 "use strict";
 import * as A from "./subShipRouteNav.mjs";
 import * as E from "./subEnergyNav.mjs";
@@ -37,6 +44,7 @@ console.log("2  THE ARM NAMES");
 ok("routeArm writes extra and horizon", A.routeArm(10, 45) === "route@10/45" && A.routeArm(0, 30) === "route@0/30" && A.routeArm(20, 60) === "route@20/60");
 ok("parseRoute reads them back", JSON.stringify(A.parseRoute("route@10/45")) === '{"extra":10,"horizon":45}' && JSON.stringify(A.parseRoute("route@0/30")) === '{"extra":0,"horizon":30}' && A.parseRoute("route@2.5/12.5").horizon === 12.5 && A.parseRoute("route@2.5/12.5").extra === 2.5);
 ok("another arm's name, or a malformed one, is not a route arm", ["any", E.REFERENCE, E.armOf(2.5), "route@10", "route@/1", "route@10/", "xroute@10/30", "route@10/30x", "route@-1/30", "route@10/-1", "route 10/30", "ship@40/1.5", undefined].every((a) => A.parseRoute(a) === null));
+ok("a plan horizon of 1 or 0.5 s is read, not refused", A.parseRoute("route@10/1").horizon === 1 && A.parseRoute("route@10/0.5").horizon === 0.5);
 ok("a plan horizon of zero is refused", throws(() => A.parseRoute("route@10/0")) && throws(() => A.parseRoute("route@10/0.0")));
 ok("the grid is the eight cells but the control, extra then horizon", JSON.stringify(A.GRID) === JSON.stringify(["route@0/45", "route@0/60", "route@10/30", "route@10/45", "route@10/60", "route@20/30", "route@20/45", "route@20/60"]) && Object.isFrozen(A.GRID) && !A.GRID.includes(A.routeArm(0, 30)));
 
@@ -54,6 +62,9 @@ const shallow = { ...ber, obstacles: [{ ...ber.obstacles[0], keel: 1 }, ber.obst
 ok("a blind plan also blocks a shallow berg, without widening it; the sighted plan blocks the ship alone, widened", blind.length === 2 && blind[0].r === 15 && blind[1].r === 17 && seen.length === 1 && seen[0].r === 17);
 ok("mode now has no swept length, and the extra still widens", A.routeShapes(sc2, 3, { mode: "now", extra: 5 }).every((s, i) => len(s) === 0 && near(s.r, H.planShapes(sc2, 3, { mode: "now" })[i].r + 5, 1e-12)));
 ok("a time moves the ships (t = 10 s: the start is the position function's)", A.routeShapes(sc2, 10).every((s, i) => near(s.ax, H.planShapes(sc2, 10)[i].ax, 1e-12) && s.ax !== plain[i].ax || (sc2.obstacles.filter((o) => o.type === "ship")[i].vx === 0)));
+const edge = { ...ber, obstacles: [{ type: "berg", x: 100, y: 100, vx: 0, vy: 0, r: 15, keel: 15 }, ber.obstacles[1]], minDepth: 20 }, es = A.routeShapes(edge, 0, { extra: 9 });
+ok("a berg whose keel plus the vessel's margin equals the minimum depth is not blocked, and the ship after it is still widened", es.length === 1 && es[0].r === 19 && H.planShapes(edge, 0, { mode: "predict" }).length === 1);
+ok("a horizon of 1 or 0.5 s is a plan, not a refusal", A.routeShapes(sc2, 0, { horizon: 1 }).length === 4 && A.routeShapes(sc2, 0, { horizon: 0.5 }).length === 4);
 ok("an extra under 0, a horizon of 0 or less, or an unknown mode is refused", throws(() => A.routeShapes(sc2, 0, { extra: -1 })) && throws(() => A.routeShapes(sc2, 0, { horizon: 0 })) && throws(() => A.routeShapes(sc2, 0, { horizon: -5 })) && throws(() => A.routeShapes(sc2, 0, { mode: "x" })) && !throws(() => A.routeShapes(sc2, 0, { extra: 0 })));
 
 console.log("4  THE FLIGHT");

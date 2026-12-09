@@ -1432,6 +1432,36 @@ Reached of 120 (collided; left; timed out), median arrival time and path over ch
 
 **What a result would not say.** One battery, one hotel load, no recharge; ships on course and told exactly; the vessel does not turn to give way by a rule (the berth is a bigger obstacle in the planner, not a manoeuvre; a turn-radius-aware avoidance is `nav-avoid-turn-radius`); the speed is the fixed 2.5 cap and the reference's yield; bergs are not widened; one window; a grid of nine cells with one read on HELD21. A SUPPORTED reading is "on 900 to 1,050 m missions a wider berth or a longer look cut the collisions", not "collisions are a route problem".
 
+## FOLLOW-UP 21 [SERIES B]: DEV NOTE (written after the DEV run, BEFORE HELD21 is flown)
+
+**Built.** `brain/subShipRouteNav.mjs` (the flight loop written out a fifth time with a fixed 2.5 m/s cap and the reference's own yield; `routeShapes`, which is `subHardNav.planShapes` with every ship's radius E m larger and its swept capsule H s long; the arm names `route@E/H`, the grid, the designation rule), `tools/ship/subShipRouteStudy.mjs` (the command, the summary with the ship and berg split, the pairs, the verdict R1 to R3 and P1 to P9, the controls) and their two gates. Serial mutation pass: the module 106 mutants (78 red, 3 more closed by rows, 25 left: 15 equivalent, 10 not reached), the study 114 mutants (111 red, 1 more closed, 2 left). The SABOTAGE LOGs are in the gate headers. Nothing earlier was edited.
+
+**Said plainly.** (1) The registration asks for a check that a plan whose ladder finds no free route at the start still flies. The loop is `flyCapped`'s and uses the ladder's last field as the reference does, but no fixture forces that case; the SABOTAGE LOG says so. (2) The registered "an E below 0 is refused" is held in `routeShapes` (an arm name cannot spell a negative). (3) The ship's capsule is widened by E in the plan only; the yield test and the collision test use the ship's true radius. Nothing else moved.
+
+**The checks held (P1).** On five DEV missions the control cell (0 m, 30 s) is `flyCapped`'s @2.5 flight field for field, the reference, @2.5 and @1.5 in the new loop are `flyCapped`'s, and the reference and @2.5 at 450 s are `flyMission`'s (30 flights).
+
+**DEV, 30 missions from seed 1, flown once, 330 flights** (the three base rows are FOLLOW-UP 18's and 20's DEV flights again).
+
+| arm | completed | collided (ship, berg) | left | median time |
+|---|---|---|---|---|
+| reference | 2 | 7 (5, 2) | 1 | 381 s |
+| fixed @2.5 | 17 | 11 (10, 1) | 2 | 476 s |
+| fixed @1.5 | 22 | 5 (4, 1) | 3 | 802 s |
+| route@0/45 | 16 | 13 (9, 4) | 1 | 481 s |
+| route@0/60 | 18 | 11 (10, 1) | 1 | 490 s |
+| route@10/30 | 19 | 10 (8, 2) | 1 | 478 s |
+| route@10/45 | 20 | 10 (8, 2) | 0 | 490 s |
+| route@10/60 | 15 | 14 (12, 2) | 1 | 485 s |
+| route@20/30 | 19 | 10 (8, 2) | 1 | 484 s |
+| **route@20/45** | **22** | **8 (8, 0)** | 0 | 493 s |
+| route@20/60 | 16 | 13 (11, 2) | 1 | 482 s |
+
+**The rule designates route@20/45** (22 completed, the most). P6 (an extra of 10 or 20) will be scored held.
+
+**What it shows, said as DEV and nothing more.** The designated cell matched the slow fixed arm's 22 completed at a median time of 493 s against 802 s, and collided on 8 against @2.5's 11. The grid is noisy: cells at the same extra differ by up to 7 completed and 6 collisions (route@10/45 against route@10/60), the lead over the next cells (22 against 20 and 19) is two to three missions of thirty, and a longer look at the same extra does not move the count in one direction (0 m: 16, 18; 20 m: 19, 22, 16). Nothing was changed because of it: the grid, the rule and the bars are as registered.
+
+**What DEV does NOT say.** It chose one cell by the registered rule; it is not a result. HELD21 (60 missions from seed 20,121) is flown next, once, with `--cell route@20/45`.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

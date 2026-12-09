@@ -9,12 +9,10 @@
 //   4  THE CONTROLS    the registered flights reproduced, what is named when one is not, the real flights
 //   5  THE TEXT AND THE COMMAND   exact text, arguments, the write and its refusal, a fake flight run, a child process
 //
-// SABOTAGE LOG (serial mutation pass of tools/ship/subShipRouteStudy.mjs, one mutant per code line and operator, at most four of each operator on a line, in throwaway copies of the tree; cut once by a worker restart and resumed from its checkpoint): 125 mutants (run in two
-//   chunks); 118 red on the first pass and 7 survivors: 4 CLOSED by rows added after the pass (re-run: red): the yield share over one tick (`ticks > 1`), the chord equal to the split in the low half only (`>=`), and the two digits of "a range of 0 m is a range of 20 m" in the
-//   controls line (the exact line). 3 LEFT, said plainly: `ticks >= 0` for `ticks > 0` in the yield share (EQUIVALENT: 0/0 is NaN either way), `checked > 1` for `checked > 0` in the controls (EQUIVALENT: the checks come seven to a mission) and `process.argv[2]` for
-//   `process.argv[1]` in the entry guard (differs only for a run with NO arguments, the full DEV set, which this gate does not fly: NOT REACHED). A DISCLOSURE: three mutants on the lines that write the file (L93, L94 and L104, in the first pass) made an injected-flight run write
-//   the held-set file for real in a throwaway copy of the tree (the runner deletes any file written to the held-set path after every mutant and found these); nothing was written to the real tree. NOT CHECKED, said plainly: the HELD21 flights themselves (flown once), the flight
-//   code (brain/subShipRouteNav.mjs, held by its own gate) and a real DEV run end to end in this gate (run by hand at 2 and at 30 missions; a child process here would add minutes a mutant).
+// SABOTAGE LOG (serial mutation pass of tools/ship/subShipRouteStudy.mjs, one mutant per code line and operator, at most four of each operator on a line, in throwaway copies of the tree, two runs in parallel): 114 mutants; 111 red on the first pass and 3 survivors: 1 CLOSED by a row
+//   added after the pass (re-run: red): `>=` for `>` in P9 (a left count equal to @2.5's). 2 LEFT, said plainly: `checked > 1` for `checked > 0` in the controls (EQUIVALENT: the checks come six to a mission) and `process.argv[2]` for `process.argv[1]` in the entry guard (differs only
+//   for a run with NO arguments, the full DEV set, which this gate does not fly: NOT REACHED). NOT CHECKED, said plainly: the HELD21 flights themselves (flown once), the flight code (brain/subShipRouteNav.mjs, held by its own gate) and a real DEV run end to end in this gate (run by hand at 2
+//   and at 30 missions; a child process here would add minutes a mutant).
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -74,6 +72,7 @@ ok("the designated cell names the arm read", J(base, C1).s1 && !J(base, A.routeA
 ok("P1 is the controls flag, defaulting to held; P2 to P4 are R1 to R3; P5 is SUPPORTED", J(base, C1, false).e.P1 === false && J(base).e.P1 === true && St.judge(base, C1).e.P1 === true && J(base).e.P2 === J(base).s1 && J(base).e.P3 === J(base).s2 && J(base).e.P4 === J(base).s3 && J(base).e.P5 === (J(base).verdict === "SUPPORTED") && J(base).e.P5);
 ok("P6 holds for an extra of 10 or 20 m only", J(cells({ [A.routeArm(10, 60)]: mk(38) }), A.routeArm(10, 60)).e.P6 && J(cells({ [A.routeArm(20, 30)]: mk(38) }), A.routeArm(20, 30)).e.P6 && !J(cells({ [A.routeArm(0, 60)]: mk(38) }), A.routeArm(0, 60)).e.P6 && !J(base, B).e.P6);
 ok("P7: the cell collides less than @2.5, by any amount, not equal", J(cells({ [C1]: mk(38, { collided: 15 }) })).e.P7 && !J(cells({ [C1]: mk(38, { collided: 16 }) })).e.P7);
+ok("P9: its left-the-region count is higher than @2.5's, not equal", J(cells({ [C1]: mk(38, { collided: 11, left: 3 }), [B]: mk(38, { left: 2 }) })).e.P9 && !J(cells({ [C1]: mk(38, { collided: 11, left: 2 }), [B]: mk(38, { left: 2 }) })).e.P9 && !J(cells({ [C1]: mk(38, { collided: 11, left: 1 }), [B]: mk(38, { left: 2 }) })).e.P9);
 ok("P8: its median time is longer than @2.5's, not equal", J(cells({ [C1]: mk(38, { collided: 11, medianTime: 481 }) })).e.P8 && !J(cells({ [C1]: mk(38, { collided: 11, medianTime: 480 }) })).e.P8 && !J(cells({ [C1]: mk(38, { collided: 11, medianTime: NaN }) })).e.P8);
 const empty = St.judge({}, C1, true), noB = St.judge({ [C1]: base[C1] }, C1, true);
 ok("empty cells are a miss and NOT SUPPORTED, never a throw (P6 reads the cell's name alone)", empty.verdict === "NOT SUPPORTED" && !empty.s1 && !empty.s2 && !empty.s3 && empty.e.P6 && !empty.e.P7 && !empty.e.P8 && !empty.e.P9 && empty.e.P1);
