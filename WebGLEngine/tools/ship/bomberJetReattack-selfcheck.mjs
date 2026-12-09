@@ -7,6 +7,7 @@
 //   K2 turn in at 300 m ahead, not 3,000                 -> 2 red
 //   K3 rounds of the extension counted to the attack     -> 0 red at first: the planted route fired none during the extension. It now fires 2 there; re-sabotaged: 1 red
 //   K4 check 1 never voids                               -> 1 red
+//   K5 (2026-12-09, the geometry argument) the extension point ignores the given geometry -> 1 red
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +33,8 @@ const modes = [step(900, 0, 0), step(400, 50, 5), step(-700, 50, 9), step(1500, 
 ok("!! ATTACK -> (in, then out past 600 m) EXTEND -> (3,000 ahead) ATTACK; rounds fired in the extension are not the attack's; the bomber's hits recorded at the second attack",
     J(modes) === J(["attack", "attack", "extend", "extend", "attack", "attack"]) && J(craft.extra().firedPerAttack) === J([9, 1]) && craft.extra().attacks === 2 && craft.extra().takenAtSecond === 7, J([modes, craft.extra()]));
 ok("in EXTEND the inner pilot is asked for the bearing to the point, the bomber's altitude and 190 m/s; in ATTACK the pursuit's own target", asked[2].airspeed === 190 && asked[2].altitude === 500 && asked[0].heading === 9 && asked[4].heading === 9);
+ok("!! the geometry is an argument (2026-12-09, for docs/BOMBER-REATTACK-STRAIGHT.md): GEOMETRY is 3,500 / 1,500 / 3,000; given another, the point moves and the turn-in is recorded where it happened",
+    J(T.GEOMETRY) === J({ ahead: 3500, side: 1500, turnIn: 3000 }) && Object.isFrozen(T.GEOMETRY) && J(T.extendPoint([-500, -200, 500], bs, { ahead: 5500, side: 500, turnIn: 5000 })) === J([5500, -500]) && craft.turnIns.length === 1 && J(craft.turnIns[0]) === J({ pos: [3100, 1400, 500], bomber: [0, 0, 500], vel: [43, 0, 0] }), J(craft.turnIns));
 const four = T.ARMS.map((a) => T.flyArm(11, a));
 ok("!! seed 11 as flown when this gate was written: the bomber survives the first pass (46 hits); the re-attacking jets begin 4 attacks and fire in none after the first", four[1].roundsHit === 46 && four[1].bomberStatus === "airborne" &&
     J(four[1].fighters.map((x) => x.extra.firedPerAttack)) === J([[0, 0, 0, 0], [22, 0, 0, 0], [24, 0, 0, 0]]), J(four[1].fighters.map((x) => x.extra.firedPerAttack)));

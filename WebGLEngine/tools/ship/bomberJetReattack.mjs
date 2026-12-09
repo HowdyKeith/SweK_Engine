@@ -23,15 +23,16 @@ const bearing = (from, to) => Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
 /** The bomber's track: its forward and right unit vectors on the ground, from its velocity. */
 export function trackOf(bomberState) { const v = bomberState.vel, h = Math.atan2(-v[1], v[0]); return { f: [Math.cos(h), -Math.sin(h)], r: [-Math.sin(h), -Math.cos(h)] }; }
 /** The EXTEND point for a jet at `pos` against a bomber state: EXTEND_AHEAD ahead along the track and EXTEND_SIDE to the jet's own side (right if exactly on the track). */
-export function extendPoint(pos, bomberState) {
+export const GEOMETRY = Object.freeze({ ahead: EXTEND_AHEAD, side: EXTEND_SIDE, turnIn: TURN_IN });   // 2026-12-09 (docs/BOMBER-REATTACK-STRAIGHT.md): the geometry as an argument; this is this round's
+export function extendPoint(pos, bomberState, geo = GEOMETRY) {
     const { f, r } = trackOf(bomberState), q = bomberState.pos, lat = (pos[0] - q[0]) * r[0] + (pos[1] - q[1]) * r[1], side = lat < 0 ? -1 : 1;
-    return [q[0] + f[0] * EXTEND_AHEAD + r[0] * side * EXTEND_SIDE, q[1] + f[1] * EXTEND_AHEAD + r[1] * side * EXTEND_SIDE];
+    return [q[0] + f[0] * geo.ahead + r[0] * side * geo.side, q[1] + f[1] * geo.ahead + r[1] * side * geo.side];
 }
 /** How far ahead of the bomber along its track a point is (m). */
 export function aheadOf(pos, bomberState) { const { f } = trackOf(bomberState), q = bomberState.pos; return (pos[0] - q[0]) * f[0] + (pos[1] - q[1]) * f[1]; }
 
 /** The re-attack wrapper over `inner` (the slide pilot). Records on the craft: attacks begun, rounds fired in each, and the bomber's hits taken when this jet began its second attack. */
-export function reattackPilot(inner, bomber, craft) {
+export function reattackPilot(inner, bomber, craft, geo = GEOMETRY) {
     let mode = "attack", reach = "never", last = null;
     const rec = { attacks: 1, firedPerAttack: [0], takenAtSecond: null }, slideExtra = craft.extra;
     craft.extra = () => ({ ...(slideExtra ? slideExtra() : {}), ...JSON.parse(JSON.stringify(rec)) });
@@ -43,19 +44,20 @@ export function reattackPilot(inner, bomber, craft) {
         if (mode === "attack") {
             if (reach === "never" && r < REACH_M) reach = "in";
             else if (reach === "in" && r >= REACH_M) mode = "extend";
-        } else if (aheadOf(p, bomber.state) >= TURN_IN) {
+        } else if (aheadOf(p, bomber.state) >= geo.turnIn) {
             mode = "attack"; reach = "never"; rec.attacks += 1; rec.firedPerAttack.push(0);
+            craft.turnIns = craft.turnIns || []; craft.turnIns.push({ pos: [...p], bomber: [...q], vel: [...bomber.state.vel] });   // read by tools/ship/bomberReattackRecord.mjs
             if (rec.takenAtSecond === null) rec.takenAtSecond = bomber.taken;
         }
         if (mode === "attack") return inner(state, target, wind);
-        return inner(state, { heading: bearing(p, extendPoint(p, bomber.state)), altitude: q[2], airspeed: EXTEND_SPEED }, wind);
+        return inner(state, { heading: bearing(p, extendPoint(p, bomber.state, geo)), altitude: q[2], airspeed: EXTEND_SPEED }, wind);
     };
 }
 
-export function armArena(seed, arm) {
+export function armArena(seed, arm, geo = GEOMETRY) {
     const b = BF.build(seed, "head-on", { fighterClass: "jet", scale: 2, gunners: "regular", seconds: SECONDS }), bomber = b.arena.crafts[0];
     if (b.partsTrigger !== true) throw new Error("bomberJetReattack: the registered fight flies the parts trigger, the default");
-    for (const c of b.arena.crafts.slice(1)) { c.pilot = JS.slidePilot(c.pilot, bomber, c); if (arm.includes("reattack")) c.pilot = reattackPilot(c.pilot, bomber, c); }
+    for (const c of b.arena.crafts.slice(1)) { c.pilot = JS.slidePilot(c.pilot, bomber, c); if (arm.includes("reattack")) c.pilot = reattackPilot(c.pilot, bomber, c, geo); }
     if (arm.startsWith("silent+")) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
     return b;
 }
