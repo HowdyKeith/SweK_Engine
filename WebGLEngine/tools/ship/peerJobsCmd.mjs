@@ -188,8 +188,12 @@ async function runJob(job, c, opts = {}) {
         say(`[peerjobs] a fresh clone of ${url} for ${job.id}${full ? " (borrowing this checkout's objects)" : ""}`);
         const cl = io.git(["clone", "--quiet", "--no-checkout", "--config", "core.longpaths=true", ...(full ? ["--reference", eng, "--dissociate"] : []), url, work], { cwd: os.tmpdir() });
         if (cl.status !== 0) { fs.rmSync(work, { recursive: true, force: true }); return fail("git clone failed: " + P.gitWords(cl.stderr || cl.stdout, 150) + freeSaid()); }
-        let co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work });
-        if (co.status !== 0) { io.git(["fetch", "--quiet", "origin", job.commit], { cwd: work }); co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work }); }
+        let co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work }), first = "";
+        // 2026-12-09 (verify-67e39f9f-tpsd79 on Greener): a first checkout that fails PART WAY leaves the files it wrote (".claude/..." sorts first), and the second then failed on those
+        // ("untracked working tree files would be overwritten"), which was all the note kept. The clone is this job's own and holds nothing else, so the second try is forced, and the
+        // first try's words are kept in the note whenever both fail.
+        if (co.status !== 0) { first = P.gitWords(co.stderr || co.stdout, 150); io.git(["fetch", "--quiet", "origin", job.commit], { cwd: work }); co = io.git(["checkout", "--quiet", "--force", "--detach", job.commit], { cwd: work }); }
+        if (co.status !== 0 && first) co = { ...co, stderr: `first try: ${first}; forced retry: ${P.gitWords(co.stderr || co.stdout, 150)}` };
         // 2026-12-07: final only when the commit is not in the clone; a checkout that failed with the commit there (a full disk, a name Windows refuses) is tried again, with git's words and the room left
         if (co.status !== 0) return { res: io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: work }).status === 0 ? fail(`git checkout of ${job.commit.slice(0, 10)} failed in the fresh clone: ${P.gitWords(co.stderr || co.stdout, 150)}${freeSaid()}`) : fail(`commit ${job.commit.slice(0, 10)} is not in a fresh clone of origin`, true), work, eng };
     } else {
