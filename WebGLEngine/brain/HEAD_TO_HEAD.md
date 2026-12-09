@@ -4485,3 +4485,25 @@ The port leaves NeDO's self-contact out: `incrementalPotential` reads `cloth_con
 
 ### 6. What this does NOT say
 Nothing about NeDO's behaviour with self-contact, or the reference's on a folding scene: that is stage B. The grid broad phase is checked only through the pairs it yields on these cases. No speed is claimed.
+
+## Round H106, RESULT (2026-12-09): STAGE A: NOT PORTED -- check 3, and the miss is NeDO's float32 on near-parallel edges
+
+`node tools/ship/headToHead106Cmd.mjs read`, `brain/rig-results/head-to-head106.json`. Gate: `tools/ship/headToHead106-selfcheck.mjs` (8 sabotages; one was null and is replaced, see its header).
+
+**Amendment made while building, before any comparison ran.** Check 1 was registered as "the port's pair sets equal NeDO's". NeDO's detector is Triton and cannot run on a CPU, so there is no NeDO pair set. Check 1 became: the port's filter keys equal NeDO's own (from `topology.py`, written into the fixtures), and the port's grid search returns exactly the brute-force set. NeDO's energy was handed every pair its filter keeps.
+
+**A second thing found while building.** NeDO's `Energy` sizes its contact-gradient launch as `sm_count * 16 * 256`, and a CPU device reports 0 SMs, so the gradient kernels for self-contact launched no threads and NeDO's gradient left self-contact out entirely (the first fixtures showed it: identical gradients with and without pairs). The fixture maker now sets the launch to cover every pair, which is a grid stride and gives the same sums; it is listed as switch (5) in `nedoFixtures.py`.
+
+| case | pairs vt / ee | cloth_contact, port vs NeDO | cloth_friction, port vs NeDO | 'nedo' gradient vs NeDO (without pairs / self-contact part) | 'exact' vs central differences |
+|---|---|---|---|---|---|
+| FOLDED | 400 / 1068 | 6.054753e-2 vs 6.054755e-2 | 5.107848e-3 vs 5.107851e-3 | 9.84e-6 (7.97e-9 / 9.85e-6) | 1.54e-8 |
+| CROSSED | 297 / 747 | 2.489689e-2 vs 2.489690e-2 | 1.272535e-3 vs 1.272536e-3 | 8.26e-7 (1.47e-8 / 8.19e-7) | 8.65e-9 |
+| CLEAR | 400 / 1068 | 0 vs 0 | 0 vs 0 | 2.12e-6 (2.12e-6 / 0) | - |
+
+Checks: 1 PASS, 2 PASS (terms within 4.2e-7 relative), **3 FAIL** (FOLDED 9.84e-6 and CLEAR 2.12e-6 against 1e-6), 4 PASS, 5 PASS (H96's gate green; a 3-step HANG reference bit-identical to the tree before the port).
+
+**Why check 3 misses, measured after the result (not a registered test).** On FOLDED, every bit of the 9.85e-6 is in the self-contact part; without pairs the port matches NeDO to 8e-9. The fold lays edges almost exactly over each other: the smallest (ae - b^2)/(ae) in Warp's edge-edge closest point is 5.5e-6. Redoing those closest points with every operation rounded to float32 moves s and t by up to 6.8e-4 from the float64 values, which moves the friction's corner weights; the port's float64 gradient is the one central differences agree with (check 4, 1.5e-8). CLEAR's 2.12e-6 has no self-contact in it at all: it is the existing elastic port against NeDO's float32 on a sharply folded sheet whose largest gradient component is only 0.088, so the same absolute rounding is a larger fraction. Neither is a defect found in the port, but the registered bound was 1e-6 and it is missed, so the verdict stands as NOT PORTED. The bound is not moved.
+
+**Predictions.** PORTED on the first run (55%): wrong. The likeliest failure I named was the edge-edge pair set (25%): wrong, the pairs and terms matched; the miss was the gradient's float32 conditioning, which I did not predict. Exact gradient within 1e-6 (80%): right.
+
+**What follows.** The port is usable for stage B: its terms match NeDO's, its gradient matches central differences, and with no pairs it changes nothing. Stage B (DAT and NeDO's solver on a folding scene) is registered separately; any comparison there against NeDO's float32 on folded cloth should expect this conditioning and say so before it runs.

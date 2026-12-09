@@ -1,6 +1,7 @@
 # tools/ship/nedoFixtures.py -- H96/H97. Run ONCE, by hand, on the CPU; no gate and no rig step runs it.
 #
 #   python -I tools/ship/nedoFixtures.py <nedo-repo> <checkpoint.pt> <out.json>
+#   python -I tools/ship/nedoFixtures.py --self-contact <nedo-repo> tools/ship/nedo-contact-fixtures.json   (H106)
 #
 # Runs NeDO's own code (github.com/zhojyu/nedo, commit 5f9e94f, Apache-2.0) on small inputs and writes what it
 # returns, so the JavaScript ports can be held to it:
@@ -241,6 +242,95 @@ def solver_fixtures(torch, network_cls, weights):
     return out
 
 
+def contact_fixtures(torch):
+    """H106: NeDO's self-contact, on the CPU. NeDO's detector is Triton (GPU only), so the pairs handed to NeDO's
+    Warp energy are EVERY vertex-triangle pair (vertex not on the face) and EVERY unordered edge-edge pair (no shared
+    vertex) that NeDO's own filter keys (model.vertex_triangle_filter / edge_edge_filter, from topology.py) keep. The
+    energy kernels cull at the contact radius themselves, so the energy equals what any detector that misses no pair
+    within the 0.02 m query radius would give. The filter keys are written out too, so the port's filter is compared
+    with NeDO's directly."""
+    from nedo.model import ModelBuilder
+    from nedo.energy import Energy
+    from nedo.config import SolverConfig
+    from nedo.state import ContactPairs
+    g = torch.Generator().manual_seed(10601)
+    s = 0.025
+    out = []
+    for case in ["folded", "crossed", "clear"]:
+        if case in ("folded", "clear"):
+            W, H = 9, 9
+            rest, faces = grid(W, H, s, torch.float32)
+            gap = 0.0015 if case == "folded" else 0.005
+            x = rest.clone()
+            for r in range(5, H):
+                for c in range(W):
+                    x[r * W + c] = torch.tensor([c * s, gap, (8 - r) * s])
+            x = x + 0.0003 * torch.randn(x.shape, generator=g)
+        else:
+            W, H = 5, 5
+            ra, fa = grid(W, H, s, torch.float32)
+            rb = ra.clone()
+            ang = 0.6
+            cx = cz = 2 * s
+            for i in range(len(rb)):
+                px, pz = float(ra[i, 0]) - cx, float(ra[i, 2]) - cz
+                rb[i] = torch.tensor([cx + px * torch.cos(torch.tensor(ang)) - pz * torch.sin(torch.tensor(ang)), 0.001,
+                                      cz + px * torch.sin(torch.tensor(ang)) + pz * torch.cos(torch.tensor(ang))])
+            rest = torch.cat([ra, ra + torch.tensor([0.0, 0.0, 0.2])])
+            faces = torch.cat([fa, fa + len(ra)])
+            x = torch.cat([ra, rb]) + 0.0002 * torch.randn(2 * len(ra), 3, generator=g)
+        n = len(rest)
+        pinned = torch.zeros(n, dtype=torch.bool)
+        slip = torch.randn(n, 3, generator=g)
+        slip = slip / slip.norm(dim=1, keepdim=True) * (1.0e-4 * torch.rand(n, 1, generator=g))
+        current = x - slip
+        inertial = x + 0.0005 * torch.randn(x.shape, generator=g)
+        model = ModelBuilder(rest, faces, pinned=pinned).build()
+        nf, ne = len(model.faces), len(model.edges)
+        vtf = set(int(k) for k in model.vertex_triangle_filter.tolist())
+        eef = set(int(k) for k in model.edge_edge_filter.tolist())
+        F, E = model.faces.tolist(), model.edges.tolist()
+        vt = [(v, f) for v in range(n) for f in range(nf) if v not in F[f] and v * nf + f not in vtf]
+        ee = [(a, b) for a in range(ne) for b in range(a + 1, ne)
+              if not (set(E[a]) & set(E[b])) and a * ne + b not in eef]
+        pairs = ContactPairs(torch.tensor([p[0] for p in vt], dtype=torch.int32), torch.tensor([p[1] for p in vt], dtype=torch.int32),
+                             torch.tensor([p[0] for p in ee], dtype=torch.int32), torch.tensor([p[1] for p in ee], dtype=torch.int32))
+        energy = Energy(model, SolverConfig(cuda_graph=False))
+        # (5) Energy sizes its contact-gradient launch as sm_count * 16 * 256, and a CPU device has sm_count 0, so the
+        # pair gradient kernels would launch no threads and the gradient would silently leave self-contact out. The
+        # launch is a grid stride: any positive size gives the same sums, so it is set to cover every pair.
+        energy.contact_launch_size = max(len(vt), len(ee), 1)
+        total, terms = energy.evaluate(x, inertial, current, None, cloth_pairs=pairs)
+        grad = energy.gradient(x, inertial, current, None, cloth_pairs=pairs)
+        nopairs = energy.gradient(x, inertial, current, None, cloth_pairs=None)
+        out.append({
+            "case": case, "rest": flat(rest), "faces": [int(v) for v in faces.reshape(-1).tolist()],
+            "pinned": [int(v) for v in pinned.tolist()],
+            "x": flat(x), "inertial": flat(inertial), "current": flat(current),
+            "edges": [int(v) for v in model.edges.reshape(-1).tolist()],
+            "vtFilter": sorted(vtf), "eeFilter": sorted(eef), "vtPairs": len(vt), "eePairs": len(ee),
+            "total": float(total), "terms": {k: float(v) for k, v in terms.items()},
+            "grad": flat(grad), "gradNoPairs": flat(nopairs),
+        })
+    return out
+
+
+def contact_main(repo, target):
+    sys.path.insert(0, repo)
+    stub_triton()
+    import torch
+    run_on_cpu()
+    doc = {"about": "Made once by tools/ship/nedoFixtures.py --self-contact from NeDO's own code (github.com/zhojyu/nedo, "
+                    "commit 5f9e94f, Apache-2.0) on the CPU. NeDO's Triton detector cannot run on a CPU: the pairs are every "
+                    "pair NeDO's own filter keeps (see contact_fixtures); the energy and gradient are NeDO's Warp kernels, with the "
+                    "contact-gradient launch sized to cover every pair (a CPU has no SMs; see (5) in contact_fixtures).",
+           "torch": torch.__version__, "contact": contact_fixtures(torch)}
+    with open(target, "w") as handle:
+        json.dump(doc, handle, separators=(",", ":"))
+        handle.write("\n")
+    print("contact", [(c["case"], c["vtPairs"], c["eePairs"], c["terms"]["cloth_contact"], c["terms"]["cloth_friction"]) for c in doc["contact"]])
+
+
 def main(repo, checkpoint, target):
     sys.path.insert(0, repo)
     stub_triton()
@@ -266,4 +356,7 @@ def main(repo, checkpoint, target):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    if sys.argv[1] == "--self-contact":
+        contact_main(*sys.argv[2:4])
+    else:
+        main(*sys.argv[1:4])

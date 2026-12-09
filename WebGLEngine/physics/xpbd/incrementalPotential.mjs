@@ -23,9 +23,12 @@
 // returned vector is the true gradient of the returned value (that is what a converged minimiser and a
 // finite-difference check need, so H96 needs it). Without body contact the two are identical.
 //
-// Self-contact (NeDO's cloth_contact and cloth_friction terms) is NOT ported: both read zero here.
+// Self-contact (NeDO's cloth_contact and cloth_friction terms): H106 ports them in clothSelfContact.mjs. They are
+// filled only when ctx.clothPairs is given and holds a pair; without it both read zero and nothing else changes.
 // Reads nothing from disk.
 // ---------------------------------------------------------------------------------------------------------------
+
+import { clothTerms, clothValue } from "./clothSelfContact.mjs";
 
 export const NEDO_MATERIAL = Object.freeze({ density: 0.2, triKe: 10.0, triKa: 20.0, edgeKe: 0.001, friction: 0.6 });
 export const NEDO_PHYSICS = Object.freeze({
@@ -231,6 +234,8 @@ export function evaluate(model, x, ctx, opts = {}) {
         grad[i2] += gax + gdx - gex; grad[i2 + 1] += gay + gdy - gey; grad[i2 + 2] += gaz + gdz - gez;
         grad[i3] += gbx + gcx + gex; grad[i3 + 1] += gby + gcy + gey; grad[i3 + 2] += gbz + gcz + gez;
     }
+    if (ctx.clothPairs && (ctx.clothPairs.vt.length || ctx.clothPairs.ee.length))
+        clothTerms(x, ctx.clothPairs, faces, model.edges, { ...ctx, dt }, material, terms, grad, mode);
     let total = 0;
     for (const name of TERM_NAMES) total += terms[name];
     return { total, terms, grad };
@@ -288,6 +293,8 @@ export function difference(model, xa, xb, ctx) {
         return densityOf(f0x, f0y, f0z, f1x, f1y, f1z, cx * cx + cy * cy + cz * cz, muS, bulk, slope);
     };
     for (let f = 0; f < faces.length / 3; f++) d += area[f] * (dens(xa, f) - dens(xb, f));
+    if (ctx.clothPairs && (ctx.clothPairs.vt.length || ctx.clothPairs.ee.length))
+        d += clothValue(xa, ctx.clothPairs, faces, model.edges, { ...ctx, dt }, material) - clothValue(xb, ctx.clothPairs, faces, model.edges, { ...ctx, dt }, material);
     for (let h = 0; h < hinges.length / 4; h++) {
         const ta = hingeAngle(xa, hinges, h), tb = hingeAngle(xb, hinges, h);
         d += 0.5 * bendingWeight[h] * (ta - tb) * (ta + tb);
