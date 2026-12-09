@@ -3571,11 +3571,11 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-route-edge",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 28 of brain/SUB_FIELD_NAV_WIP.md: a post hoc geometry audit of 300 missions (HELD22, 23, 25, 26, 27): the route edge (smallest distance of the start and waypoints to a side) of the 34 avoid@2.5 exits against the rest; NEAR under 40 m; gate: exit rate at least twice and at least 10 exits in NEAR; flies nothing; tests A1 to A5; not built]",
-        what: "FOLLOW-UP 27 found the plan's own arc leaves the region in the last 30 s on 27 of 32 exits and a 40 m plan wall did not cut them (7 exits against 2 on HELD27). Three changes (25 to 27) have not moved the exits.",
-        how: "Register first: an audit, post hoc, of how near the edge each mission's waypoints and chord lie (distance of every waypoint and of the straight route to the nearest side), set against the 32 exits and the missions that did not exit; if the exits are the missions whose route must run within the band, the lever is the mission (waypoint placement) or accepting the exits as the price of the collisions; otherwise stop the exit line. Fresh seeds from 20,481.",
-        why: "Before a fifth change to the rule or the plan, learn whether the route itself is what forces the vessel to the wall.",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-09 (FOLLOW-UP 28 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md): post hoc route audit of 300 missions (HELD22, 23, 25, 26, 27; 34 avoid@2.5 exits): the NEAR class (route edge under 40 m) is EMPTY because the generator keeps every start and waypoint 40.1 to 59.8 m inside the region; gate closed (A1, A3, A4 missed, A2, A5 held); post hoc the exits are no more frequent near the wall (8.0 against 14.7 percent below and above the median, p 0.10). The exit line (24 to 28) is stopped.",
+        what: "Whether the route itself forces the vessel to the wall. It does not: no mission's route is within 40 m of a side.",
+        how: "Not built further. Left open elsewhere: the quiet-edge avoidedge@2.5 of FOLLOW-UP 24, and a mission generator with waypoints nearer the wall if exits are ever to be provoked on purpose.",
+        why: "Closes the exit line: the rule (25, 26), the plan's wall (27) and the route (28) are each ruled out as a lever.",
     },
     {
         id: "nav-avoid-in-missions-replicate",
