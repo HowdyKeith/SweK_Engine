@@ -3578,6 +3578,14 @@ export const NEXT_ROUNDS = [
         why: "Closes the exit line: the rule (25, 26), the plan's wall (27) and the route (28) are each ruled out as a lever.",
     },
     {
+        id: "nav-avoid-quiet-edge",
+        blocker: "OPEN",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 29 of brain/SUB_FIELD_NAV_WIP.md: FOLLOW-UP 24's avoidedge@2.5 built with no gate (the audit gate had missed at 45 percent): avoid@2.5 plus a trigger on the plan's own arc coming within 20 m of the edge; tests C1 to C4 on HELD29 from seed 20,481; predictions P1 to P10; not built]",
+        what: "The quiet-edge exits: the rule silent while the plan's arc runs out of the region. Rule (25, 26), plan wall (27) and route (28) are ruled out; this trigger is the one change of the exit line not yet flown.",
+        how: "Build brain/subAvoidEdgeMissionNav.mjs and tools/ship/subAvoidEdgeStudy.mjs with gates and serial mutation passes; DEV once; DEV NOTE; HELD29 once.",
+        why: "Closes the exit line honestly: either the trigger works or the last registered lever is gone.",
+    },
+    {
         id: "nav-avoid-in-missions-replicate",
         blocker: "CLOSED",
         note: "CLOSED 2026-12-09 (FOLLOW-UP 23 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD23: 60 missions from seed 20,241): REPLICATES. avoid@2.5 collided on 6 against fixed @2.5's 17 (V1), completed 47 against 41 (V2) and ended energy-out on 0 (V3). Pooled with HELD22: collisions 9 against 35, completed 90 against 81 (23 gained, 14 lost, p 0.188: not told apart), exits 20 against 4. FOLLOW-UP 24 (nav-avoid-exits-in-missions) is next.",
