@@ -1651,6 +1651,31 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **Instrument.** The loop gained an optional `onTick` hook (read-only, null by default; the module gate has four rows for it). `tools/ship/subAvoidExitAudit.mjs` is read-only and takes no arguments; its gate holds the classes, the exits, the tally at the gate, one exit re-flown on injected flights and the command.
 
+## FOLLOW-UP 25 [SERIES B]: THE STUCK EXITS (nextRounds entry `nav-avoid-stuck-exits`, picked up 2026-12-09; Keith: "lets do the next round"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ANY OF ITS SEEDS IS FLOWN)
+
+**What is open.** FOLLOW-UP 24's audit put 11 of the 20 exits of `avoid@2.5` (HELD22 and HELD23) in the STUCK class: on at least one tick of the last 10 s before the edge the rule fired and no candidate offset (the 12 of `OFFSETS`, 15 degree steps to 90 degrees either side of the plan's heading) had an arc clear of the ships, the statics and the 20 m edge band, so it flew FOLLOW-UP 13's least-bad heading. What blocked the candidates is not known; the three levers differ (a wider fan, a looser edge band, a lower speed), so the audit comes first.
+
+**Step 1, an audit, post hoc and labelled so (no flight is added to any set).** A new tool `tools/ship/subAvoidStuckAudit.mjs` re-flies the 11 STUCK exits (the seeds are listed in FOLLOW-UP 24's RESULT; the flight must reproduce its record, which is checked) and, on every stuck tick of the last 10 s, asks `conflictArc` of each candidate offset with the same options as the rule and again with each blocker switched off in turn, and of a **wider fan** (the same 15 degree steps out to 180 degrees). Each exit is classed, by any stuck tick in the window and in this order: **EDGE-ONLY** (some offset within 90 degrees clears the ships and the statics and is refused only by the edge band), **WIDE** (none within 90 degrees clears all three but an offset between 90 and 180 degrees does), **BOXED** (nothing within 180 degrees clears all three). **THE GATE FOR STEP 2: a change is built only for a class holding at least 6 of the 11** (a strict majority). EDGE-ONLY names a looser edge band for candidates when stuck; WIDE names a wider fan; BOXED names a lower speed when stuck. If no class holds 6, FOLLOW-UP 25 is closed as an audit with its counts and the entry names the larger class.
+
+**Step 2, one change, if the gate opens: a new module `brain/subAvoidStuckMissionNav.mjs`** (`subAvoidMissionNav` and `subAvoidNav` not edited; the loop written out an eighth time), one arm `avoidstuck@2.5`, which is `avoid@2.5` with the registered change for the class that opened: EDGE-ONLY, when no candidate clears with the edge band on, the candidates are tried again with the band at half (10 m) before the least-bad fallback; WIDE, the fan extends to 180 degrees (12 more offsets, same order, nearest first); BOXED, while stuck the speed cap is 1.5 m/s instead of 2.5. Nothing else changes.
+
+**Arms flown on HELD25, 4:** the uncapped reference, fixed **@2.5**, `avoid@2.5` (the reference of the comparison) and **`avoidstuck@2.5`** (designated). **HELD25 = the first 60 missions placed over seeds 20,301 upward (240 flights), flown ONCE.** DEV: 30 missions from seed 1, flown once, a sanity run (the new branch is taken on at least one flight; otherwise amended and written here, the only amendment allowed). The study command is `tools/ship/subAvoidStuckStudy.mjs`.
+
+**Checks first (a failure: NOT WEIGHED).** The controls: `avoidstuck@2.5`'s heading and speed equal `avoid@2.5`'s on states where the rule is not stuck (five fixtures), and the other three arms are FOLLOW-UP 22's flights field for field on five DEV missions. The rule: a state that is stuck under `avoid@2.5` and has a clearing candidate under the new branch takes it (a fixture, per class).
+
+**The registered tests (60 missions), the designated arm against `avoid@2.5` on HELD25.**
+* **Y1 FEWER EXITS**: `avoidstuck@2.5`'s left-the-region count is **at least 4 fewer** than `avoid@2.5`'s.
+* **Y2 MORE MISSIONS**: it completes **at least 3 more** than `avoid@2.5`.
+* **Y3 THE COLLISIONS STAY GONE**: its collisions are **at most `avoid@2.5`'s plus 3**.
+* **Y4 THE BATTERY HOLDS**: energy-out on at most 3 of 60.
+* **Verdict.** **SUPPORTED** iff Y1 to Y4; **PARTLY SUPPORTED** iff one to three; **NOT SUPPORTED** otherwise.
+
+**Reported beside it.** Outcome counts of every arm, the paired gained and lost (post hoc, exact sign test) against `avoid@2.5` and against fixed @2.5, the collisions by ship and berg, the rule's fires, turns, stuck and the new branch's own count, median time, energy and path over chord, the same readings by chord (post hoc).
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).** **U1**: the audit's gate opens (some class holds at least 6 of 11). 60 percent. **U2**: if it opens, the class is EDGE-ONLY. 40 percent (WIDE 25, BOXED 35: 11 exits at a 2.5 m/s cap among ships that move at up to the vessel's speed make a box plausible). **U3** (if built): the controls and the rule checks hold. 85 percent. **U4**: Y1 holds. 45 percent. **U5**: Y2 holds. 35 percent (F13 converted 9 of 12 exits, F22 and F23 converted none of 20). **U6**: Y3 holds. 70 percent. **U7**: Y4 holds. 80 percent. **U8**: the verdict is SUPPORTED. 15 percent.
+
+**What a result would not say.** One battery, ships told exactly, the rule's 3 m/s arcs and 35 m radius, one set of 60. The audit is post hoc on spent sets with a 10 s window; "any stuck tick" classes an exit by its most favourable tick for the wider counterfactuals. A SUPPORTED reading is "this change cut the exits in 900 to 1,050 m missions", not "the stuck class is solved".
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

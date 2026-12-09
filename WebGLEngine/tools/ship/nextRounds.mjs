@@ -3548,7 +3548,7 @@ export const NEXT_ROUNDS = [
     {
         id: "nav-avoid-stuck-exits",
         blocker: "OPEN",
-        note: "[opened 2026-12-09 by FOLLOW-UP 24's audit; not registered]",
+        note: "[REGISTERED 2026-12-09 as FOLLOW-UP 25 of brain/SUB_FIELD_NAV_WIP.md: an audit of the 11 stuck exits first (EDGE-ONLY, WIDE or BOXED; gate: a class holds at least 6 of 11), then one change (avoidstuck@2.5) if it opens; tests Y1 to Y4, predictions U1 to U8; not built]",
         what: "FOLLOW-UP 24 classed the 20 exits of avoid@2.5 in HELD22 and HELD23: STUCK 11, QUIET-EDGE 9. The rule is stuck when no candidate arc is clear of the ships, the statics and the edge; its fallback (FOLLOW-UP 13's least-bad) is what flies out of the region on these 11.",
         how: "Register first: where the 11 stuck exits were stuck (ship, berg or edge blocking the last candidate), whether a wider candidate set or a different fallback ordering is the one change, fresh seeds from 20,301; also weigh the 9 QUIET-EDGE exits as a second change (avoidedge@2.5 as registered in FOLLOW-UP 24, whose gate missed by one exit).",
         why: "Exits are the whole of the rule's remaining loss in 900 to 1,050 m missions; the larger class is the one the rule already sees and cannot clear.",
