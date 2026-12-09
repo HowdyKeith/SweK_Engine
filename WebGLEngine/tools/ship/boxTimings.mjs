@@ -183,13 +183,25 @@ export function recordLocal(gates, { root = ENG, id = boxId(), capMs = 200000, r
 // *** RIG RUN 2 -- A COMMAND FOR IT. *** recordLocal had no front door, so a box whose readings a gate wants (recordReach's
 // margin row reads this box's own ring wherever another box measured the shared one) had no way to give them but code.
 //     node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N]
+//     node tools/ship/boxTimings.mjs --record missing [--times N]     (v4943: every gate neither record has a reading of)
 // runs each gate alone N times (default 3, the ring's depth) and writes this box's per-box record. Parsed by cliArgs, the
 // tree's one parser (rig run 3: the first draft read argv by hand and cliArgs-selfcheck counted it, 13 -> 14).
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
     const CLI = { values: { "--record": "string", "--times": "number" }, flags: [] };
     const cli = parseArgs(process.argv.slice(2), CLI);
     if (cli.errors.length) { for (const l of refusalLines("boxTimings", cli.errors, CLI)) console.error(l); process.exit(2); }
-    const gates = String(cli.values["--record"] || "").split(",").map((g) => g.trim().split(path.sep).join("/")).filter(Boolean);
+    let gates = String(cli.values["--record"] || "").split(",").map((g) => g.trim().split(path.sep).join("/")).filter(Boolean);
+    // v4943 -- `--record missing`: every gate with no reading in the shared record AND none in this box's own record. A box that
+    // does not own the shared record (the rig) has no reading of a gate that arrived through a merge until it takes one, and
+    // without one the quick sweep runs it under the 20 s cap and declaredCost names it as having no record. 62 such gates at v4943.
+    if (gates.length === 1 && gates[0] === "missing") {
+        const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(ENG, "tools", "ship", f), "utf8")).timings || {}; } catch { return {}; } };
+        const shared = read("sweep-timings.json"), mine = read(`sweep-timings.${boxId()}.json`);
+        const { enumerateGates } = await import("./gateSweep.mjs");
+        gates = enumerateGates().map((g) => (typeof g === "string" ? g : g.file || g.rel || g.path)).filter((g) => !(g in shared) && !(g in mine));
+        console.log(`boxTimings: ${gates.length} gate(s) with no reading in the shared record or this box's (${boxId()})`);
+        if (!gates.length) process.exit(0);
+    }
     if (!gates.length) { console.log("boxTimings: usage: node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N]"); process.exit(2); }
     // v4943: a name that is not a file was timed as a failed launch (~35 ms) and written as if it were the gate's cost. Refuse it.
     const missing = gates.filter((g) => !fs.existsSync(path.join(ENG, g)));

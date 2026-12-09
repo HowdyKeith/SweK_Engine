@@ -53,6 +53,9 @@ console.log("sleighPage-selfcheck -- sleigh.html flies the gated run\n");
 
 const FIXTURE = "GPU_Assets/xmas/_sleigh-gate-fixture.glb";
 const skip = webgpuSkipReason(createRequire(import.meta.url));
+// v4943 -- a run KILLED at the sweep's cap never reaches the unlink below, and the fixture stayed in GPU_Assets/xmas/ on the rig,
+// where glbConformance's census counted it and the release packer would have zipped it. Clear one left by an earlier run first.
+try { fs.unlinkSync(path.join(ENG, FIXTURE)); } catch (e) { /* none left */ }
 if (!skip) { fs.mkdirSync(path.join(ENG, "GPU_Assets/xmas"), { recursive: true }); fs.writeFileSync(path.join(ENG, FIXTURE), fixtureGlb()); }
 if (skip) { console.log(`  SKIP  ${skip}`); report("*** NOT A PASS. ***", ""); fails++; }
 else {

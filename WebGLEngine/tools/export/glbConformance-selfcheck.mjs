@@ -100,10 +100,22 @@ const say = (m) => console.log("  ----  " + m);
 
 /** Every GLB in the tree, walked once and cached -- three sections read the same corpus. */
 let _glbs = null;
+// v4943 -- THE CORPUS IS THE TREE'S GLBs, NOT WHAT A BOX HAS DOWNLOADED OR A GATE LEFT BEHIND. The download folders the repo's
+// .gitignore names (WebGLEngine/GPU_Assets/subs/*, WebGLEngine/GPU_Assets/xmas/*) are read from that file and not walked: on the
+// rig's v4943 verify, sleighPage-selfcheck was killed at the cap while its fixture sat in GPU_Assets/xmas/, and this census read
+// 35 files against 34. A box with the Christmas pack downloaded would have read the same red with nothing wrong in the tree.
+// SABOTAGE (v4943): a GLB planted at GPU_Assets/xmas/_sleigh-gate-fixture.glb with the skip line removed -> 1 red by name (the
+// denominator row); skip restored with the fixture still planted -> green; fixture removed -> green.
+function ignoredDownloadDirs(root = ENG) {
+    let txt = ""; try { txt = fs.readFileSync(path.join(root, "..", ".gitignore"), "utf8"); } catch { return []; }
+    return txt.split(/\r?\n/).map((l) => l.trim()).map((l) => /^WebGLEngine\/(.+)\/\*$/.exec(l)).filter(Boolean)
+        .map((m) => path.join(root, ...m[1].split("/")));
+}
 function glbsOnDisk() {
     if (_glbs) return _glbs;
-    const out = [];
+    const out = [], skipDirs = new Set(ignoredDownloadDirs());
     (function walk(d) {
+        if (skipDirs.has(d)) return;
         let e; try { e = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
         for (const x of e) {
             if (x.name === "node_modules" || x.name.startsWith(".")) continue;
