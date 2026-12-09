@@ -5701,3 +5701,79 @@ Keith, 2026-12-09: "lets start 1, and 5". Round 1 of the suggestions made after 
   - the base (19 ms, 11 ms) does not reproduce Part 106 (b)'s four coupled peaks and Ache's.
   - These check the code, not the result. The read repeats both checks before any reading.
 - **Ache's published model is computed apart from the arms.** It uses its own constants, so i2 at delta4 does not move it. On a fixture, i2 at delta4 moves the published peak at r/v 40 ms by 4 ms. The gate holds `achePeak` to the published model for every arm.
+
+## Part 132. VON REYN'S OTHER TWO DELAYS, RESULT OF PART 131 (2026-12-09; `brain/lplc2PopulationGfVonReynDelays.json`, run once, committed unread at `369d2d33f`, then read ONCE): **(a) THE SIZE DELAY: IN PART, THE FASTEST LOOM DOES NOT COME WITHIN ITS MARGIN, CLOSER; (b) THE i2 DELAY: AS THE FLY, THE FASTEST LOOM WITHIN ITS MARGIN, CLOSER; (c) BOTH: IN PART, THE FASTEST LOOM WITHIN ITS MARGIN, AS ACHE'S MODEL, CLOSER. THE GRIDS ARE NOT RUN: r/v 20 ms LEFT ITS MARGIN IN (c)**
+
+**The checks before any reading.**
+- The population IS Part 106 (b)'s, frame for frame.
+- The base (19 ms, 11 ms) reproduces Part 106 (b)'s four coupled peaks and Ache's.
+- The LC4 term is at delta2 10.8 ms, with s_v 0.19564.
+- The write would have stopped on any of these; it wrote.
+
+**THE PEAKS (ms; the fly's margin is 6.0 ms at r/v 10 and 20, 13.8 at 40, 33.6 at 80):**
+
+| r/v | the fly | Part 106 (b) | (a) size 11.9 (12 frames) | (b) i2 24.6 | (c) both | Ache's published |
+|---|---|---|---|---|---|---|
+| 10 | -2.0 | -1.3 | **-8.3** (off -6.3, OUTSIDE) | -0.3 (off 1.7) | -4.3 (off -2.3) | -2.3 |
+| 20 | -17.8 | -23.6 | **-29.6** (off -11.8, OUTSIDE) | -22.6 (off -4.8) | **-27.6** (off -9.8, OUTSIDE) | -29.6 |
+| 40 | -64.1 | -70.2 | -74.2 (off -10.1) | -67.2 (off -3.1) | -74.2 (off -10.1) | -81.2 |
+| 80 | -163.0 | -168.4 | -167.4 (off -4.4) | -160.4 (off 2.6) | -167.4 (off -4.4) | -183.4 |
+| **mean \|error\|** | | **4.5** | **8.1** | **3.0** | **6.6** | **12.4** |
+
+**THE READINGS (registered):**
+- **(a) THE SIZE DELAY.**
+  - The fastest loom: **IT DOES NOT** come within its margin (off by 6.3 ms against 6.0).
+  - Against the fly: **IN PART**. r/v 10 and 20 are outside; neither is beyond twice its margin (r/v 20 at 11.8 against 12.0).
+  - Against Ache's model: **IN PART**.
+  - **CLOSER TO THE FLY THAN ACHE'S MODEL** (8.1 ms against 12.4).
+- **(b) THE i2 DELAY.**
+  - **THE FASTEST LOOM COMES WITHIN ITS MARGIN.**
+  - Against the fly: **AS THE FLY**. Every r/v is within its margin; r/v 20, the edge case in Part 106 (b), is now at 0.80 of its margin instead of 0.97.
+  - Against Ache's model: **IN PART**.
+  - **CLOSER** (3.0 ms against 12.4). This is the lowest mean error of any arm, and below Part 106 (b)'s 4.5.
+- **(c) BOTH.**
+  - **THE FASTEST LOOM COMES WITHIN ITS MARGIN.**
+  - Against the fly: **IN PART**. r/v 20 is outside, at 9.8 ms against 6.0.
+  - **AS ACHE'S MODEL** (Part 44's margins).
+  - **CLOSER** (6.6 ms against 12.4).
+- **WHAT FOLLOWS: THE GRIDS ARE NOT RUN.** (c) reads IN PART, not AS THE FLY. The r/v that left its margin is **r/v 20 ms**, off by -9.8 ms against 6.0 (1.63 of its margin, on the early side).
+
+**What moved, said plainly.**
+- **The size delay moves the peaks earlier, but not evenly.** With the population's term 7 frames earlier (19 to 12):
+  - r/v 10 moved 7.0 ms earlier, r/v 20 6.0, r/v 40 4.0;
+  - r/v 80 moved 1.0 ms LATER (-168.4 to -167.4). Nothing here explains that ms; it is reported, not read.
+- **The i2 delay moves every peak later.** With i2 13.6 ms later (11 to 24.6): r/v 10 and 20 by 1.0 ms, r/v 40 by 3.0, r/v 80 by 8.0.
+- **Together they do not simply add.** (c)'s peaks at r/v 40 and 80 are (a)'s exactly. At r/v 20, (c) is 2 ms later than (a), at r/v 10 4 ms later.
+
+**Against the expectations (hand reasoning, written before the run):**
+- **(a):** IN PART came out (75 % given). CLOSER came out (70 % given).
+  - The fastest loom within its margin (70 % given) **did not**. The reasoning was that LC4 sets that peak and the population's term matters less there. It was **wrong**: r/v 10's peak moved by the full 7 ms.
+  - "Up to 7.1 ms earlier" held for r/v 10 to 40. It did not foresee r/v 80 moving later.
+- **(b):** AS THE FLY (55 %), the fastest loom within its margin (60 %) and CLOSER (85 %) all came out.
+  - The reasoning was that at r/v 20, 40 and 80 "the dip has passed well before the peak", so i2's delay would move those peaks little. It was **wrong for r/v 40 and 80**, which moved 3 and 8 ms. Only r/v 10 and 20 moved little (1 ms each).
+- **(c):** IN PART came out (70 % given).
+  - The reasoning "as (a), within a millisecond or two" held at r/v 20, 40 and 80. It **missed at r/v 10**, where (c) is 4 ms later than (a).
+
+**Reported, not read:**
+- **(a') and (c'), delta1 as a whole-path delay (6.4 ms, 6 frames).** Both are farther from the fly:
+  - (a') has mean |error| 13.4 ms, NOT CLOSER.
+  - (c') has 12.1 ms, CLOSER by 0.3 ms.
+  - Each has r/v 10, 20 and 40 outside their margins; r/v 10's peak is 8 to 10 ms early.
+  - Under Part 59's convention, the whole-path reading of delta1 moves the model farther from the fly than the transmission reading does.
+- **Ache's own model with each arm's delays** (its size term at 11.9 ms, its i2 at 24.6, the LC4 term at delta2):
+  - (a): peaks -12.3, -34.6, -85.2, -187.4 ms; mean |error| 18.1; against the fly IN PART.
+  - (b): -4.3, -26.6, -75.2, -179.4; mean 9.6; IN PART.
+  - (c): -11.3, -31.6, -81.2, -183.4; mean 15.1; IN PART.
+  - So von Reyn's i2 delay brings Ache's own model closer to the fly too (9.6 against its published 12.4). Its size delay takes it farther.
+- **The heights.** In (a), (b), (c) and (a') they change by under 0.13 mV, with one exception: (c) at r/v 10 is 1.831 mV against Part 106 (b)'s 2.058 (11 % lower).
+  - (c') changes more: 1.601 mV at r/v 10 (22 % lower) and 2.479 mV at r/v 20 (0.27 mV lower).
+
+**What it does not say.**
+- Whether von Reyn's delays and Ache's measure the same thing (Part 104's caveat).
+- Which reading of delta1 is right. (a') is farther from the fly than (a), but (a') is reported, not read. Distance from the fly is not a test of what delta1 measures.
+- Why r/v 80 moves later with the size term earlier, or why the i2 delay reaches the slow looms' peaks. Neither was read; the traces are not kept.
+- The left, which is provisional (Keith's decision). Table S1's LC4 unit (Part 106 (a)). PVLP011 (Parts 120 to 122).
+
+**What could follow (nothing registered).**
+- **The grids with (b)'s delays alone.** i2 at delta4 with the size term at Part 59's 19 ms is the arm that reads AS THE FLY. Choosing it now would be choosing after the result, so a round on it would have to say so in its registration. Part 131 tied the grids to (c), and (c) did not qualify.
+- **The size term's delay as a free question.** Both of Part 131's readings of delta1 (12 and 6 frames) put r/v 20 early and outside its margin, with either i2. r/v 10 is outside too in three of those four arms; (c) is the exception. Of the three size delays, only Part 59's 19 ms keeps r/v 20 inside its margin: with Ache's i2 in Part 106 (b), and with delta4 in (b).

@@ -3289,10 +3289,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gf-vonreyn-delays",
-        blocker: "OPEN -- REGISTERED 2026-12-09 as Part 131 (brain/FLY_RETINOTOPY_RF_WIP.md), before its code and before any run",
-        what: "Von Reyn 2017's other two published delays on Part 106 (b)'s run (the right per-cell population at Ache's position, the figure's sigmoid LC4 at delta2 10.8 ms): (a) the size term's delta1 11.9 ms in place of Part 59's 19 ms (number for number, Part 59's convention; 6.4 ms, delta1 less the population's own 5.5 ms, reported as (a') and (c')); (b) i2's delta4 24.6 ms in place of Ache's 11; (c) both. Readings for each: Part 77's fastest loom and Part 57's three (against the fly, against Ache's published model, closer). The grids again with the published delays follow iff (c) reads AS THE FLY.",
-        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --vonreyn-delays --write (once; brain/lplc2PopulationGfVonReynDelays.json committed unread), then --read once; gated in brain/lplc2Population-selfcheck.mjs section 47.",
-        why: "Part 106 (b) holds AS THE FLY with von Reyn's own LC4 delay, but r/v 20 at 0.97 of its margin; the size term's delay is the one the coupled peak should feel, and it was borrowed from Ache.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-09: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 131 and 132 (registered first; run once, committed unread at 369d2d33f, read once; the population Part 106 (b)'s frame for frame and the base reproducing its peaks). (a) the size term at delta1 (11.9 ms, 12 frames): IN PART, the fastest loom NOT within its margin, CLOSER (8.1 ms against Ache's 12.4). (b) i2 at delta4 (24.6 ms): AS THE FLY, the fastest loom within its margin, CLOSER (3.0 ms, the lowest of any arm; Part 106 (b) 4.5). (c) both: IN PART (r/v 20 off by 9.8 ms against 6.0), the fastest loom within its margin, AS ACHE'S MODEL, CLOSER (6.6). The grids with the published delays are NOT run: (c) did not read AS THE FLY. Reported: delta1 as a whole path (6.4 ms) is farther from the fly (13.4 and 12.1 ms).",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --vonreyn-delays [--write | --read] (brain/lplc2PopulationGfVonReynDelays.json), gated in brain/lplc2Population-selfcheck.mjs section 47 (46 mutants, 46 red); read once.",
+        why: "Part 106 (b) held AS THE FLY with von Reyn's LC4 delay but r/v 20 at 0.97 of its margin; the size term's delay was borrowed from Ache. Von Reyn's own i2 delay keeps AS THE FLY with r/v 20 at 0.80; its size delay pushes r/v 20 out.",
     },
     {
         id: "fly-left-control-status-check",
