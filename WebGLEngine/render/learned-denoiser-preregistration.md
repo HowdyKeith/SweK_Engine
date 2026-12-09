@@ -12588,3 +12588,69 @@ C's loss with the lights moving belongs to the light, not to the history. **Movi
 accumulateUpscaled's `lumTau` stays an option off by default, kept for this record. A rejection gated on a detected light change was the
 next question only if a tau held but cost the still twins, so it is not opened. Any later look at a shading-aware history would need a
 denoised or many-frame estimate of mu, which would be a new registration on fresh scenes.
+
+## 207. ROUND 94 -- ONE NET WITH ROOM FOR BOTH FAMILIES: U_TH WIDER, OR U_TH TRAINED LONGER? FIXED BEFORE ITS CODE
+
+**Why.** Round 92 (section 204) found that U_TH's small gain on R is shared capacity, not R's lack of room. A net of U_TH's shape trained on R
+alone took 3.17 % more off R than U_TH did (18 of 24, p 0.0072), and gave up most of C's gain. A frame is not labelled R or C, so the fix
+has to be one net that has room for both. Section 204 named two ways to get it, and this round tests both against U_TH on the same scenes.
+Keith asked for this round.
+
+**The nets.** Both are trained exactly as round 72 trained U_TH, except in the one thing each arm changes:
+- the training set: round 65's 100 R and 100 C scenes;
+- the validation set: its 10 and 10;
+- the settings: 256 x 256, 4 samples a frame, 512-sample training references;
+- Adam at round 72's constant rate; seeds 1-3; candidate by validation and C2.
+
+The three nets:
+- **U_TH:** round 72's (render/upscale-net-r72.json, candidate seed 1), unchanged and read. It is the reference.
+- **U_TW, new (wider):** U_TH's shape at half size, with its three 3 x 3 layers **24 wide** instead of 16, and the head 24 -> 3. It is trained
+  for round 72's 1,500 steps. Its arithmetic is about twice U_TH's: the inner layers 2.25 x, the first layer and the head 1.5 x.
+  - A new variant, "half24". File: render/upscale-net-r94w.json.
+- **U_TL, new (longer):** U_TH's shape exactly (16 wide, half size), trained for **3,000 steps**, twice round 72's, at the same batch, crop
+  and rate. Its device cost is U_TH's.
+  - File: render/upscale-net-r94l.json.
+
+Nothing else changes: no new channels, scenes or loss.
+
+**ROUND 94's test.** 48 new still scenes, 24 R (105000-105023) and 24 C (106000-106023), reserved before the code. They run at round 72's
+test settings: eight frames and two 2,048-sample references. Bt, U_TH on Bt, U_TW on Bt and U_TL on Bt all come from the same traces, and
+each is graded on its own image's display relMSE.
+- **H94a:** U_TW's chain beats U_TH's on all 48 scenes, by section 159's rule (1 %). It is tested through verdict(): the exact sign-flip test
+  over 48, Holm with H94b, C1 at 44 of 48, with U_TH's chain as the reference.
+- **H94b:** U_TL's chain beats U_TH's on all 48, by the same rule.
+- **C2:** U_TW's shuffled-target network, on its arm. It is the larger net, so it has more room to fit noise.
+- **Descriptive:**
+  - each arm against U_TH and against Bt, by family: the mean effect, the count, and the paired sign-flip p each way;
+  - U_TW against U_TL, paired by scene;
+  - each net's mean correction by family, and each training run's final training and validation loss.
+- File: render/denoise-results-upscale-wide-r94.json.
+
+**What ships, fixed now.** A net qualifies only if its hypothesis holds AND, on each family alone, it is no more than 1 % worse than U_TH (the
+mean of that family's per-scene effects). A gain bought from C to R is a trade, not room.
+- **U_TL qualifies:** it replaces U_TH on the 1080 class. It has the same shape and the same device cost, so the next step is a page and
+  chain check and Keith's call, not a timing round. Training U_TQ longer becomes the Intel class's next round.
+- **U_TW qualifies and U_TL does not:** the room needs width. U_TW needs a timing round of its own on the 1080 class (U_TH costs 0.15 of a
+  frame there, section 171), and the Intel class stays on U_TQ.
+- **Both qualify:** U_TL goes first, because it costs nothing on the device. Whether U_TW adds anything beyond U_TL is read from the paired
+  description, and a net both wider and longer would be a later round.
+- **A hypothesis holds but fails the family condition:** that net trades one family for the other, and nothing ships.
+- **Both fail:** neither 1.5 x the width nor twice the training buys the room round 92 found. The R gap closes as a target for this net's
+  family, and any later attempt is a new architecture, registered on its own.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H94a holds, at 2-4 % below U_TH.
+- **P3:** H94b holds, at 1-3 %, smaller than H94a's gain.
+- **P4:** the gain is mostly R's: on R each new net takes more off U_TH than on C.
+- **P5:** both qualify; neither is more than 1 % worse than U_TH on C.
+
+**The runs, through the Brain Job Repo Report Runner, in two jobs:**
+1. **The training,** as fly entry `denoise-r94-train`, at the round's code commit. It produces render/upscale-net-r94w.json and
+   render/upscale-net-r94l.json (U_TW's shuffled C2 net is recorded inside U_TW's file, as round 72's C2 was). Both are returned through
+   rig-out with their sha-256, then committed byte for byte and unread, their hashes checked against the report.
+2. **The test,** as fly entry `denoise-r94-test`, at the commit that holds those two files. It produces
+   render/denoise-results-upscale-wide-r94.json, committed the same way.
+
+Nothing runs on a GPU, so both jobs are `--gpu any`. If the runner cannot take a job, the same command is run by hand at the same commit,
+and the section that reads it says which way it ran. Section 208 reads the results.
