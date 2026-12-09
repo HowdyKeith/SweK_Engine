@@ -4853,6 +4853,20 @@ export const NEXT_ROUNDS = [
         why: "Whether a second head-on pass, the one that fires, finishes the bomber by gunfire.",
     },
     {
+        id: "bomber-reattack-record",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-RECORD.md): a diagnostic of the re-attack round's re-attacks (turn-in angle off the nose, the trigger's closest miss, gun angle, slide, break), seeds 2001-2032, firing and silent; not yet run",
+        what: "0 of 108 re-attacks fired; that the 27-degree turn-in is the cause was a reading of the geometry, not measured.",
+        how: "Registered: no change to the fight; the second-pass recorder's triggerView on every re-attack tick, checked against the arena's trigger; each re-attack's stop named.",
+        why: "To measure why the re-attack does not fire before changing it further.",
+    },
+    {
+        id: "bomber-reattack-straight",
+        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-STRAIGHT.md): the re-attack turns in from 5,000 m ahead and 500 m aside (5.7 degrees off the nose) instead of 3,000 and 1,500 (27); seeds 2101-2132; not yet flown",
+        what: "The jet re-attack round: every re-attack, turning in about 27 degrees off the nose, fired nothing; the scripted first pass, within 8 degrees, fires.",
+        how: "Registered: the re-attack pilot given a straighter geometry; readings on jets firing in a re-attack, bombers shot down, and jets lost to the gunners.",
+        why: "Whether a re-attack lined up like the first pass fires like it.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
