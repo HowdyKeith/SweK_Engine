@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h100",
+ "kind": "rounds",
+ "rounds": [
+  "100"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-09T19:32:51Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H100: prerequisites (GPU of 10 GB, CUDA PyTorch/Warp/Triton, NeDO at 5f9e94f, the four datasets, prepare_data's caches), then train.py unmodified, then NEDO-REPRO at 5/10/20 on H96's scenes",
+ "sig": "3d446ccc06f9ae15534a31573ee2c1b4bc385805c4ae1b045f7285773a6ea394"
+}
