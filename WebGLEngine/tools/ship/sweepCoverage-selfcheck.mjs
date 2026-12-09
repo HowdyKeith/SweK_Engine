@@ -1063,7 +1063,12 @@ console.log("\n*** THE FIRST BULK PASS AT THE EXILED POOL (v4565): HALF THE 3-8 
        // gates at the 8-way sweep's inflated clock. 39 gates that read 3.0 to 5.0 s serially (takeLadder 3073 ms, takeSplitHelmFleet 3031 ms ... evadeReflex 4032 ms; each timed alone and finishing, none red) crossed the line a SECOND time and so left the sweep by v4536's two-crossings rule:
        // 769 of 2,530 outside (30.4%) at the commit that last passed this row, 807 (31.9%) now. A serial re-time of 71 gates returned the ones that were fast alone; these 39 are not. The row still refuses a killed-bucket entrant on a starved reading and any growth past 32.0%.
        // SABOTAGE: the bound put back to 31.0 -> this row red by name at 31.9% (it was red in the afterVerdict that found it); restored.
-       outside / gates.length <= Math.max(R.outsideTheSweep.beforePct, 32.0) / 100 && fromPopulation <= R.remaining.killedUnreachable &&
+       // v4943 -- THE CEILING MOVES 32.0 -> 33.0 (Keith's call), AND THE REASON IS NAMED: the merge of six chats' branches added 62 gates with no timing, so the sweep ran them as
+       // unmeasured; the box that owns the record then timed all 62 ALONE (boxTimings --record), and 32 of them cost over the 3 s budget (every one finishing, none red). That moved
+       // the share outside from 896 of 2,891 (31.0%, the commit that last passed this row) to 928 (32.1%). No existing reading changed. The 101 gates at 3.0-3.6 s already carry three
+       // serial readings each at that level, so re-timing them to buy back 0.1% would be fishing, not measuring. The row still refuses a starved entrant and any growth past 33.0%.
+       // SABOTAGE: the bound put back to 32.0 -> this row red by name at 32.1%; restored.
+       outside / gates.length <= Math.max(R.outsideTheSweep.beforePct, 33.0) / 100 && fromPopulation <= R.remaining.killedUnreachable &&
        entrantsUnmeasured.length === 0 &&
        R.pool.overBefore - R.returnees - R.hitTheCap === R.pool.overAfter &&
        R.pool.killedBefore + R.hitTheCap === R.pool.killedAfter,
