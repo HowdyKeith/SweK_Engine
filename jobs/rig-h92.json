@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h92",
+ "kind": "rounds",
+ "rounds": [
+  "92"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": -3,
+ "created": "2026-12-09T19:33:10Z",
+ "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
+ "by": "Greener",
+ "note": "H92: H88's search at price 0.48: where between 0.32 and 0.64 does the search stop finding the low-power pilot",
+ "sig": "1d81b75dcfd784e7ef19beede3e165ab8f404e6e61c3958a1d25b81364a64247"
+}
