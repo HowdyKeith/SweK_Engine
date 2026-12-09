@@ -388,3 +388,33 @@ export function planJobs(plan, ctx) {
 }
 /** The ids in the order the peers will take them (priority, then created, then id: `pick`'s order) for a list of specs. */
 export const orderOf = (specs) => [...specs].sort((a, b) => (b.priority || 0) - (a.priority || 0) || Date.parse(a.created) - Date.parse(b.created) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map((x) => x.id);
+
+// 2026-12-09 -- A SESSION APPROVAL (Keith: "could the rig runner ... request a rig run approval and then instead of just y/n approval, also have a 'Session Approval'?"; scope chosen:
+// the same branch, 8 hours). Approving a request WITH a session grant signs it as Approve does and leaves a GRANT on this box (never on the queue branch, where anyone who can push
+// could write one): later gate and verify requests asked by the same `by`, for a commit on one of the same branches of origin, are signed by this box's watcher until the grant
+// expires or is revoked. *** A REQUEST IS UNSIGNED, SO ITS `by` CAN BE COPIED BY ANYONE WHO CAN PUSH TO THE REPO. *** The branch is what narrows that: such a request still has to name
+// a commit on the granted branch, i.e. code somebody pushed there. main is never a granted branch (every commit reaches it): a commit on main alone is not covered, while main's
+// earlier commits that the granted branch also holds are (that code is on the branch). A request whose commit is on main alone leaves no grant either.
+export const GRANT_HOURS = 8, GRANT_KINDS = Object.freeze(["gate", "verify"]), GRANT_SKIP_BRANCHES = Object.freeze(["origin/main", "origin/master", "origin/HEAD", "origin/peer-jobs"]);
+/** The grant an approval of `spec` leaves, or { error }: `branches` are the branches of origin holding its commit (refname short, "origin/x"). */
+export function makeGrant(spec, branches, now) {
+    if (!spec || !GRANT_KINDS.includes(spec.kind)) return { error: "only a gate or verify request can carry a session approval" };
+    if (typeof spec.by !== "string" || !spec.by) return { error: "the request names no asker" };
+    const b = [...new Set((branches || []).filter((x) => typeof x === "string" && x.startsWith("origin/") && !GRANT_SKIP_BRANCHES.includes(x)))].sort();
+    if (!b.length) return { error: "its commit is on no branch but main: a session approval is for a working branch" };
+    if (!Number.isFinite(now)) return { error: "no clock" };
+    return { by: spec.by, branches: b, kinds: [...GRANT_KINDS], from: spec.id, at: new Date(now).toISOString(), expires: new Date(now + GRANT_HOURS * 3600e3).toISOString() };
+}
+/** { ok, why }: whether `grant` covers request `spec`, whose commit is on `branches`, at `now`. */
+export function grantCovers(grant, spec, branches, now) {
+    if (!grant || !spec) return { ok: false, why: "no grant" };
+    const exp = Date.parse(grant.expires);
+    if (!(Number.isFinite(exp) && Number.isFinite(now) && now < exp)) return { ok: false, why: "the grant has expired" };
+    if (!GRANT_KINDS.includes(spec.kind) || !(grant.kinds || []).includes(spec.kind)) return { ok: false, why: `a ${spec.kind} request is not covered` };
+    if (spec.by !== grant.by) return { ok: false, why: `asked by ${spec.by}, the grant is for ${grant.by}` };
+    const on = new Set(branches || []);
+    if (!(grant.branches || []).some((b) => on.has(b))) return { ok: false, why: `its commit is not on ${(grant.branches || []).join(", ")}` };
+    return { ok: true, why: "" };
+}
+/** The grants still in force at `now` (an expired one is dropped when the file is next written). */
+export const liveGrants = (grants, now) => (Array.isArray(grants) ? grants : []).filter((g) => g && Number.isFinite(Date.parse(g.expires)) && now < Date.parse(g.expires));

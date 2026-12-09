@@ -24,7 +24,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "../tools/ship/playwrightResolve.mjs";
 import { noComments } from "../tools/ship/sourceScan.mjs";
-import { cardOf, outcomeLine, KEY_PREFIX, POLL_MS } from "./peerRequestNotify.js";
+import { cardOf, grantCardOf, outcomeLine, KEY_PREFIX, GRANT_KEY, POLL_MS } from "./peerRequestNotify.js";
 import { stackTop, DONE_CLOSE_MS, STACK_ID } from "./dockNotify.js";
 
 const require_ = createRequire(import.meta.url);
@@ -55,6 +55,14 @@ console.log("1. PURE");
     ok("!! outcomeLine is the LAST line saying what happened (APPROVED / NOT approved / rejected / NOT rejected / no request ...), else the last line; blank lines and spaces do not count",
         outcomeLine("a\n  APPROVED: x\n  tail\n") === "APPROVED: x" && outcomeLine("  NOT approved: changed\n") === "NOT approved: changed" && outcomeLine("rejected gate-x\n") === "rejected gate-x" && outcomeLine("no request gate-x is waiting\n\n") === "no request gate-x is waiting" &&
         outcomeLine("one\ntwo\n\n") === "two" && outcomeLine("") === "" && outcomeLine(undefined) === "");
+    // 2026-12-09: the session approval (Keith: "also have a 'Session Approval'"): a gate or verify request's card carries a third button, between Approve and Reject; a grant in force is its own card with Revoke
+    const cs = cardOf({ id: "gate-x", file: "gate-x.json", digest: D1, approvable: true, kind: "gate", lines: LINES }, post), cr = cardOf({ id: "rounds-x", file: "rounds-x.json", digest: D1, approvable: true, kind: "rounds", lines: LINES }, post);
+    const before = posts.length, rs = await cs.actions[1].run();
+    const GR = [{ by: "session-1", branches: ["origin/work"], kinds: ["gate", "verify"], expires: "2026-12-09T18:00:00.000Z", from: "gate-x" }], gc = grantCardOf(GR, post), rv = await gc.actions[0].run();
+    ok("!! a gate or verify request's card offers Approve, Approve for this session (8 h), Reject; the session button POSTs the id, the digest AND session: true; any other kind has no session button; a grant in force is a card naming the asker, branch and end, with Revoke POSTing /peerjobs/revoke; none in force, no card",
+        J(cs.actions.map((a) => a.label)) === J(["Approve", "Approve for this session (8 h)", "Reject"]) && J(cr.actions.map((a) => a.label)) === J(["Approve", "Reject"]) &&
+        J(posts[before]) === J(["/peerjobs/approve", { id: "gate-x", digest: D1, session: true }]) && rs.ok === true && gc.key.startsWith(GRANT_KEY) && /session-1 on origin\/work \(gate and verify\), until 2026-12-09T18:00:00\.000Z/.test(gc.lines[0]) &&
+        J(gc.actions.map((a) => a.label)) === J(["Revoke"]) && J(posts[before + 1]) === J(["/peerjobs/revoke", {}]) && grantCardOf([], post) === null && grantCardOf(undefined, post) === null, J(posts.slice(before)));
     ok("!! the stack hangs 8 px under a dock that is shown (its bottom, rounded), and 12 px from the top of the window when there is no dock or it has no height; a card closes 4 s after an action that went through; the page asks once a minute",
         stackTop({ bottom: 80.4, height: 80 }) === 88 && stackTop(null) === 12 && stackTop({ bottom: 0, height: 0 }) === 12 && DONE_CLOSE_MS === 4000 && POLL_MS === 60000 && STACK_ID === "swekDockNotify");
 }
@@ -102,13 +110,13 @@ console.log("\n3. LIVE, IN CHROMIUM, AGAINST A STUB BRIDGE");
             const c1 = await card(K1), c2 = await card(K2), top = await page.evaluate(() => document.getElementById("swekDockNotify").style.top), plays = await page.evaluate(() => window.__plays.slice()), one = await page.evaluate(() => window.__st === window.__st2 && window.__swekPeerRequestNotify === window.__st);
             const g0 = S.gets; await page.waitForTimeout(1000); const perSec = S.gets - g0;
             ok("!! a waiting request shows as a card hung 8 px under the dock (88 px for an 80 px dock at the top), in the words the bridge gave, with Approve and Reject; one that cannot be approved shows with Reject alone; the robot waves once per NEW card (not per look)",
-                !!c1 && c1.title === "Peer job request gate-x is waiting for your approval" && c1.lines === LINES.join("\n") && J(c1.buttons) === J([["Approve", false], ["Reject", false]]) && !!c2 && J(c2.buttons) === J([["Reject", false]]) && top === "88px" && J(plays) === J(["wave", "wave"]),
+                !!c1 && c1.title === "Peer job request gate-x is waiting for your approval" && c1.lines === LINES.join("\n") && J(c1.buttons) === J([["Approve", false], ["Approve for this session (8 h)", false], ["Reject", false]]) && !!c2 && J(c2.buttons) === J([["Reject", false]]) && top === "88px" && J(plays) === J(["wave", "wave"]),
                 J({ top, plays, cards: (await cards()).map((c) => c.key.slice(0, 16)) }));
             ok("!! ONE asker per page however many docks start it (the second start returns the first), and it looks every pollMs (250 ms here: 3 to 5 looks a second, not twice that)", one && perSec >= 3 && perSec <= 5, "looks in one second: " + perSec);
             S.approve = { code: 409, body: { ok: false, out: "request gate-x\n  NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed\n" } };
             await click(K1, "Approve"); await page.waitForTimeout(400); const f1 = await card(K1);
             ok("!! an Approve the bridge refuses leaves the card UP, with the command's words and its buttons usable again; the POST was JSON carrying exactly the id and the digest the card was drawn with",
-                !!f1 && f1.status === "NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed" && J(f1.buttons) === J([["Approve", false], ["Reject", false]]) &&
+                !!f1 && f1.status === "NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed" && J(f1.buttons) === J([["Approve", false], ["Approve for this session (8 h)", false], ["Reject", false]]) &&
                 J(S.posts[0]) === J(["/peerjobs/approve", "POST", "application/json", J({ id: "gate-x", digest: D1 })]), J(S.posts[0]));
             S.approve = { code: 200, body: { ok: true, out: "request gate-x\n  APPROVED: jobs/gate-x.json, signed\n" } }; let slow = null; S.approve.delay = true;
             await click(K1, "Approve"); const during = await card(K1); await page.waitForTimeout(400); const done1 = await card(K1); S.list = [req("gate-y", D2, false)];

@@ -12,6 +12,8 @@
 //        (2026-12-07); --after-verdict goes on to tools/ship/afterVerdict.mjs in the same checkout, only after ALL GREEN, under one limit for both (9000 s unless --timeout-s);
 //        --fresh-clone runs them in a NEW FULL CLONE of the engine's origin at the commit (not a worktree of the peer's checkout), removed afterwards
 //   node tools/ship/peerJobsCmd.mjs approve [--id <id> | --all] [--yes]     shows each waiting request (gate, commit and its subject, branches, who asked) and on "y" signs it into a job; "r" rejects it
+//   node tools/ship/peerJobsCmd.mjs approve --session ...     (2026-12-09) also leaves a SESSION APPROVAL on this box: the asker's later gate and verify requests for a commit on the same branch are
+//        signed by this box's watcher for 8 hours (P.makeGrant). `grants` lists them; `revoke --all | --by <asker>` ends them.
 //   node tools/ship/peerJobsCmd.mjs reject --id <id> [--note "..."]           the request's result becomes "rejected"
 // 2026-12-08 -- THE DOCK'S CARD (Keith: "a popup window notification that there was a request waiting for approval ... with approve and reject buttons on the popup"; ai-bridge/peerJobsBridge.js, ui/peerRequestNotify.js):
 //   node tools/ship/peerJobsCmd.mjs pending [--json] [--no-sync]     the waiting requests as approve shows them, each with its digest (P.specDigest); --no-sync reads the queue checkout as the watcher last left it
@@ -99,6 +101,28 @@ function ensureQueue() {
     say(`[peerjobs] a queue checkout made at ${dir}: ${JSON.stringify(Q.init(io, q, url))}`);
 }
 /** The branches of origin that hold a commit (refs/remotes/origin/*), as this checkout knows them. */
+// 2026-12-09: session grants live BESIDE the queue checkout (never in it: nothing here is pushed), one JSON list. See P.makeGrant.
+const grantsFile = path.join(path.dirname(dir), "grants.json");
+const readGrants = () => { try { return JSON.parse(fs.readFileSync(grantsFile, "utf8")); } catch (e) { return []; } };
+const writeGrants = (g) => { fs.mkdirSync(path.dirname(grantsFile), { recursive: true }); fs.writeFileSync(grantsFile, JSON.stringify(P.liveGrants(g, Date.now()), null, 1) + "\n"); };
+const grantLine = (g) => `${g.by} on ${g.branches.join(", ")} (${g.kinds.join(" and ")}), until ${g.expires}, from ${g.from}`;
+/** Signs every waiting request a live grant covers; returns how many. Runs in the watcher and after a session approval. */
+function autoApprove(st, k) {
+    const live = P.liveGrants(readGrants(), Date.now()); if (!live.length || !k) return 0;
+    const eng0 = engine(); if (!eng0) return 0;
+    const cands = P.pendingOf(st).filter((p) => p.approvable && p.id).map((p) => st.requests.find((r) => r.spec && r.spec.id === p.id)).filter(Boolean);
+    if (!cands.length) return 0;
+    io.git(["fetch", "-q", "origin"], { cwd: eng0 });
+    let n = 0;
+    for (const r of cands) {
+        const s = r.spec, on = branchesWith(eng0, s.commit), g = live.find((x) => P.grantCovers(x, s, on, Date.now()).ok);
+        if (!g) continue;
+        const a = Q.approve(io, q, s.id, k, s);
+        say(a.ok ? `[peerjobs] AUTO-APPROVED ${s.id} under the session approval for ${grantLine(g)}` : `[peerjobs] session approval: ${s.id} NOT signed: ${a.why}`);
+        if (a.ok) n++;
+    }
+    return n;
+}
 const branchesWith = (eng, commit) => { const r = io.git(["for-each-ref", "--contains", commit, "--format=%(refname:short)", "refs/remotes/origin"], { cwd: eng }); return r.status === 0 ? r.stdout.trim().split("\n").filter(Boolean) : []; };
 /** 2026-12-08: what this checkout knows of a request's commit, one line each, as approve shows it and the dock's card repeats it (local git only: its subject, the branches of origin that hold it, whether what it runs is there, the change since origin/main). */
 const commitLines = (eng, s) => {
@@ -306,12 +330,21 @@ if (cmd === "init") {
         if (eng0) say("  " + commitLines(eng0, s).join("\n  "));
         if (digest !== null && P.specDigest(s) !== digest) { say("  NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed"); continue; }
         const a = yes ? "y" : await ask("  approve it (sign it into a job any peer may run)? [y approve / r reject / N leave it] ");
-        if (a === "y") { const r = Q.approve(io, q, s.id, k, s); say(r.ok ? `  APPROVED: jobs/${s.id}.json, signed` : `  NOT approved: ${r.why}`); if (!r.ok) process.exitCode = 1; else signed++; }
+        if (a === "y") {
+            const r = Q.approve(io, q, s.id, k, s); say(r.ok ? `  APPROVED: jobs/${s.id}.json, signed` : `  NOT approved: ${r.why}`); if (!r.ok) process.exitCode = 1; else signed++;
+            // 2026-12-09: --session, the card's "Approve for this session": the same signature, and a grant for the asker's later requests on this branch (P.makeGrant)
+            if (r.ok && has("--session")) {
+                const g = P.makeGrant(s, eng0 ? branchesWith(eng0, s.commit) : [], Date.now());
+                if (g.error) say(`  NO session approval: ${g.error} (this request is approved; later ones still wait)`);
+                else { writeGrants([...readGrants().filter((x) => !(x.by === g.by && x.branches.join() === g.branches.join())), g]); say(`  SESSION APPROVED: ${grantLine(g)}`); }
+            }
+        }
         else if (a === "r") { const r = Q.reject(io, q, s.id, caps().name, "rejected by " + caps().name, Date.now()); say(r.ok ? "  rejected" : `  NOT rejected: ${r.why}`); }
         else say("  left waiting");
     }
     if (rl) rl.close();
     if (digest !== null && !signed) process.exitCode = 1;
+    if (signed && has("--session")) autoApprove(Q.read(io, q), k);   // anything else already waiting that the new grant covers
 } else if (cmd === "pending") {
     // 2026-12-08 -- THE DOCK'S CARD: the waiting requests as approve shows them, each with its digest. --no-sync reads the queue checkout as the watcher last left it and the engine checkout as it is:
     // nothing fetched, nothing cloned, so a page that asks every minute costs a read; the Approve that follows syncs, and signs only the request the card showed (--digest).
@@ -321,9 +354,17 @@ if (cmd === "init") {
         if (!there) ensureQueue(); if (!nosync) Q.sync(io, q);
         const st = Q.read(io, q), eng0 = engine(!nosync), asOf = (() => { try { return fs.statSync(path.join(dir, ".git", "FETCH_HEAD")).mtime.toISOString(); } catch (e) { return null; } })();
         const list = P.pendingOf(st).map(({ spec, ...p }) => ({ ...p, kind: spec && typeof spec.kind === "string" ? spec.kind : null, lines: p.approvable ? [...P.approvalLines(spec), ...(eng0 ? commitLines(eng0, spec) : [])] : p.errors.map((e) => "refused  " + e).concat(p.cancelled ? ["refused  cancelled"] : []) }));
-        if (has("--json")) console.log(JSON.stringify({ ok: true, asOf, requests: list }));
+        if (has("--json")) console.log(JSON.stringify({ ok: true, asOf, requests: list, grants: P.liveGrants(readGrants(), Date.now()) }));
         else { if (!list.length) say("no request is waiting"); for (const p of list) say(`\nrequest ${p.id || p.file}${p.approvable ? "" : " (NOT approvable)"}\n  ${p.lines.join("\n  ")}${p.digest ? "\n  digest   " + p.digest : ""}`); }
     }
+} else if (cmd === "grants") {
+    const live = P.liveGrants(readGrants(), Date.now());
+    if (has("--json")) console.log(JSON.stringify({ ok: true, grants: live })); else { if (!live.length) say("no session approval is in force"); for (const g of live) say(grantLine(g)); }
+} else if (cmd === "revoke") {
+    // 2026-12-09: ends session approvals on this box: --all, or those of one asker (--by)
+    const by = val("--by", null); if (!by && !has("--all")) { console.error("revoke needs --all or --by <asker>"); process.exit(2); }
+    const before = readGrants(), after = has("--all") ? [] : before.filter((g) => g.by !== by); writeGrants(after);
+    say(`revoked ${before.length - after.length} session approval(s)`);
 } else if (cmd === "reject") {
     const id = val("--id", ""); ensureQueue(); const r = Q.reject(io, q, id, caps().name, val("--note", "rejected by " + caps().name), Date.now()); say(r.ok ? `rejected ${id}` : `NOT rejected: ${r.why}`); process.exitCode = r.ok ? 0 : 1;
 } else if (cmd === "result") {
@@ -350,7 +391,8 @@ if (cmd === "init") {
     ensureQueue(); reprobe(); let c = caps(); const interval = Number(val("--interval", 120)) * 1000, runReq = has("--run-requests"); say(`[peerjobs] watching ${dir} as ${c.name} (${c.cores} cores, GPU ${c.gpu ? "yes" : "no"})${runReq ? ", RUNNING UNSIGNED GATE AND VERIFY REQUESTS" : ""}${has("--dry-run") ? " (DRY RUN)" : ""}`);
     for (;;) {
         if (probeStale(Date.now())) { reprobe(); c = caps(); }
-        Q.sync(io, q); const st = Q.read(io, q), now = Date.now(), rows = table(st, c, now, false, runReq);
+        Q.sync(io, q); if (autoApprove(Q.read(io, q), key())) Q.sync(io, q);
+        const st = Q.read(io, q), now = Date.now(), rows = table(st, c, now, false, runReq);
         for (const t of rows) say("  " + t.line);
         try { Q.presence(io, q, c, null, Date.now()); } catch (e) { say("[peerjobs] presence not pushed: " + e.message); }
         const next = P.pick(rows.filter((t) => t.ok));
@@ -379,4 +421,4 @@ if (cmd === "init") {
         if (has("--once")) { say("[peerjobs] nothing to run"); break; }
         await sleep(interval);
     }
-} else { console.error("usage: init | submit | plan | status | cancel | watch | request | approve | reject | result   (see the header)"); process.exit(2); }
+} else { console.error("usage: init | submit | plan | status | cancel | watch | request | approve [--session] | grants | revoke | reject | result   (see the header)"); process.exit(2); }

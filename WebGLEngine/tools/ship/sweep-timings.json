@@ -2958,7 +2958,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 1507,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": 1401,
   "brain/sleighRun-selfcheck.mjs": 2319,
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 12410
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 12410,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": 19209,
+  "brain/subAvoidMissionNav-selfcheck.mjs": 12192,
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": 15527,
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": 12345,
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": 12543,
+  "brain/subShipAwareNav-selfcheck.mjs": 19108,
+  "brain/subShipRouteNav-selfcheck.mjs": 12342,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": 51185,
+  "render/xmasPack-selfcheck.mjs": 52,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": 4960,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": 2685,
+  "tools/ship/bomberGunDive-selfcheck.mjs": 4791,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": 2878,
+  "tools/ship/bomberJetClass-selfcheck.mjs": 3515,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": 3293,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": 1928,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 1868,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": 2667,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 2449,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 4492,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": 2645,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": 3993,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": 927,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": 1782,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 1803,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 2274,
+  "tools/ship/bomberShortDive-selfcheck.mjs": 5858,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": 3754,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": 419,
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": 1907,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": 60479,
+  "tools/ship/headToHead102-selfcheck.mjs": 10700,
+  "tools/ship/headToHead89-selfcheck.mjs": 1814,
+  "tools/ship/headToHead90-selfcheck.mjs": 1325,
+  "tools/ship/headToHead91-selfcheck.mjs": 1435,
+  "tools/ship/headToHead92-selfcheck.mjs": 1246,
+  "tools/ship/headToHead93-selfcheck.mjs": 588,
+  "tools/ship/headToHead94-selfcheck.mjs": 650,
+  "tools/ship/headToHead95-selfcheck.mjs": 664,
+  "tools/ship/headToHead96-selfcheck.mjs": 13577,
+  "tools/ship/headToHead97-selfcheck.mjs": 4568,
+  "tools/ship/headToHead98-selfcheck.mjs": 10255,
+  "tools/ship/headToHead99-selfcheck.mjs": 2306,
+  "tools/ship/nedoTrainRig-selfcheck.mjs": 1206,
+  "tools/ship/serverZoom-selfcheck.mjs": 6407,
+  "tools/ship/sleighPage-selfcheck.mjs": 13954,
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": 13491,
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": 1619,
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": 1600,
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": 13178,
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": 2702,
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": 610,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": 18033,
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": 1994,
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": 13341,
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 1549,
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 5258,
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": 3321,
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 3476,
+  "ui/dockNotify-selfcheck.mjs": 12596
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -5795,7 +5855,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 0,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": 0,
   "brain/sleighRun-selfcheck.mjs": 0,
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 0
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 0,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": 0,
+  "brain/subAvoidMissionNav-selfcheck.mjs": 0,
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": 0,
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": 0,
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": 0,
+  "brain/subShipAwareNav-selfcheck.mjs": 0,
+  "brain/subShipRouteNav-selfcheck.mjs": 0,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": 0,
+  "render/xmasPack-selfcheck.mjs": 0,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": 0,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": 0,
+  "tools/ship/bomberGunDive-selfcheck.mjs": 0,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": 0,
+  "tools/ship/bomberJetClass-selfcheck.mjs": 0,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": 0,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": 0,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": 0,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 0,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 0,
+  "tools/ship/bomberShortDive-selfcheck.mjs": 0,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": 0,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": 0,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": 0,
+  "tools/ship/headToHead102-selfcheck.mjs": 0,
+  "tools/ship/headToHead89-selfcheck.mjs": 0,
+  "tools/ship/headToHead90-selfcheck.mjs": 0,
+  "tools/ship/headToHead91-selfcheck.mjs": 0,
+  "tools/ship/headToHead92-selfcheck.mjs": 0,
+  "tools/ship/headToHead93-selfcheck.mjs": 0,
+  "tools/ship/headToHead94-selfcheck.mjs": 0,
+  "tools/ship/headToHead95-selfcheck.mjs": 0,
+  "tools/ship/headToHead96-selfcheck.mjs": 0,
+  "tools/ship/headToHead97-selfcheck.mjs": 0,
+  "tools/ship/headToHead98-selfcheck.mjs": 0,
+  "tools/ship/headToHead99-selfcheck.mjs": 0,
+  "tools/ship/nedoTrainRig-selfcheck.mjs": 0,
+  "tools/ship/serverZoom-selfcheck.mjs": 0,
+  "tools/ship/sleighPage-selfcheck.mjs": 0,
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": 0,
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": 0,
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": 0,
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": 0,
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": 0,
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": 0,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": 0,
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": 0,
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": 0,
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 0,
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 0,
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": 0,
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 0,
+  "ui/dockNotify-selfcheck.mjs": 1
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
@@ -8632,7 +8752,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": "2026-12-08T05:32:00.519Z",
   "brain/sleighRun-selfcheck.mjs": "2026-12-09T16:01:24.066Z",
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T16:01:36.680Z"
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T16:01:36.680Z",
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": "2026-12-09T16:01:56.051Z",
+  "brain/subAvoidMissionNav-selfcheck.mjs": "2026-12-09T16:02:08.429Z",
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": "2026-12-09T16:02:24.164Z",
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": "2026-12-09T16:02:36.684Z",
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": "2026-12-09T16:02:49.446Z",
+  "brain/subShipAwareNav-selfcheck.mjs": "2026-12-09T16:03:08.760Z",
+  "brain/subShipRouteNav-selfcheck.mjs": "2026-12-09T16:03:21.310Z",
+  "physics/learned/nedoClothProposer-selfcheck.mjs": "2026-12-09T16:04:12.690Z",
+  "render/xmasPack-selfcheck.mjs": "2026-12-09T16:04:12.945Z",
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": "2026-12-09T16:04:18.099Z",
+  "tools/ship/bomberDiveShape-selfcheck.mjs": "2026-12-09T16:04:21.023Z",
+  "tools/ship/bomberGunDive-selfcheck.mjs": "2026-12-09T16:04:25.969Z",
+  "tools/ship/bomberJetBreak-selfcheck.mjs": "2026-12-09T16:04:29.028Z",
+  "tools/ship/bomberJetClass-selfcheck.mjs": "2026-12-09T16:04:32.752Z",
+  "tools/ship/bomberJetReattack-selfcheck.mjs": "2026-12-09T16:04:36.208Z",
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": "2026-12-09T16:04:38.341Z",
+  "tools/ship/bomberJetSlide-selfcheck.mjs": "2026-12-09T16:04:40.397Z",
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T16:04:43.282Z",
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T16:04:45.920Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-09T16:04:50.581Z",
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": "2026-12-09T16:04:53.426Z",
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T16:04:57.598Z",
+  "tools/ship/bomberScaleToday-selfcheck.mjs": "2026-12-09T16:04:58.720Z",
+  "tools/ship/bomberSecondPass-selfcheck.mjs": "2026-12-09T16:05:00.667Z",
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-09T16:05:02.674Z",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "2026-12-09T16:05:05.113Z",
+  "tools/ship/bomberShortDive-selfcheck.mjs": "2026-12-09T16:05:11.153Z",
+  "tools/ship/bomberSyncDive-selfcheck.mjs": "2026-12-09T16:05:15.102Z",
+  "tools/ship/bomberTurretReach-selfcheck.mjs": "2026-12-09T16:05:15.754Z",
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": "2026-12-09T16:05:17.880Z",
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": "2026-12-09T16:06:18.583Z",
+  "tools/ship/headToHead102-selfcheck.mjs": "2026-12-09T16:06:29.451Z",
+  "tools/ship/headToHead89-selfcheck.mjs": "2026-12-09T16:06:31.454Z",
+  "tools/ship/headToHead90-selfcheck.mjs": "2026-12-09T16:06:32.947Z",
+  "tools/ship/headToHead91-selfcheck.mjs": "2026-12-09T16:06:34.551Z",
+  "tools/ship/headToHead92-selfcheck.mjs": "2026-12-09T16:06:35.953Z",
+  "tools/ship/headToHead93-selfcheck.mjs": "2026-12-09T16:06:36.725Z",
+  "tools/ship/headToHead94-selfcheck.mjs": "2026-12-09T16:06:37.594Z",
+  "tools/ship/headToHead95-selfcheck.mjs": "2026-12-09T16:06:38.442Z",
+  "tools/ship/headToHead96-selfcheck.mjs": "2026-12-09T16:06:52.206Z",
+  "tools/ship/headToHead97-selfcheck.mjs": "2026-12-09T16:06:56.993Z",
+  "tools/ship/headToHead98-selfcheck.mjs": "2026-12-09T16:07:07.416Z",
+  "tools/ship/headToHead99-selfcheck.mjs": "2026-12-09T16:07:09.937Z",
+  "tools/ship/nedoTrainRig-selfcheck.mjs": "2026-12-09T16:07:11.353Z",
+  "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T16:07:17.917Z",
+  "tools/ship/sleighPage-selfcheck.mjs": "2026-12-09T16:07:32.040Z",
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": "2026-12-09T16:07:45.725Z",
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": "2026-12-09T16:07:47.556Z",
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": "2026-12-09T16:07:49.365Z",
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": "2026-12-09T16:08:02.707Z",
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": "2026-12-09T16:08:05.592Z",
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": "2026-12-09T16:08:06.373Z",
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": "2026-12-09T16:08:24.583Z",
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": "2026-12-09T16:08:26.811Z",
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": "2026-12-09T16:08:40.392Z",
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "2026-12-09T16:08:42.115Z",
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T16:08:47.569Z",
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T16:08:51.055Z",
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T16:08:54.699Z",
+  "ui/dockNotify-selfcheck.mjs": "2026-12-09T16:09:07.557Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -11444,7 +11624,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": 20000,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": 20000,
   "brain/sleighRun-selfcheck.mjs": 300000,
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 300000
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 300000,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": 300000,
+  "brain/subAvoidMissionNav-selfcheck.mjs": 300000,
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": 300000,
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": 300000,
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": 300000,
+  "brain/subShipAwareNav-selfcheck.mjs": 300000,
+  "brain/subShipRouteNav-selfcheck.mjs": 300000,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": 300000,
+  "render/xmasPack-selfcheck.mjs": 300000,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": 300000,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": 300000,
+  "tools/ship/bomberGunDive-selfcheck.mjs": 300000,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": 300000,
+  "tools/ship/bomberJetClass-selfcheck.mjs": 300000,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": 300000,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": 300000,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 300000,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": 300000,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 300000,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 300000,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": 300000,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": 300000,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": 300000,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": 300000,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 300000,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 300000,
+  "tools/ship/bomberShortDive-selfcheck.mjs": 300000,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": 300000,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": 300000,
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": 300000,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": 300000,
+  "tools/ship/headToHead102-selfcheck.mjs": 300000,
+  "tools/ship/headToHead89-selfcheck.mjs": 300000,
+  "tools/ship/headToHead90-selfcheck.mjs": 300000,
+  "tools/ship/headToHead91-selfcheck.mjs": 300000,
+  "tools/ship/headToHead92-selfcheck.mjs": 300000,
+  "tools/ship/headToHead93-selfcheck.mjs": 300000,
+  "tools/ship/headToHead94-selfcheck.mjs": 300000,
+  "tools/ship/headToHead95-selfcheck.mjs": 300000,
+  "tools/ship/headToHead96-selfcheck.mjs": 300000,
+  "tools/ship/headToHead97-selfcheck.mjs": 300000,
+  "tools/ship/headToHead98-selfcheck.mjs": 300000,
+  "tools/ship/headToHead99-selfcheck.mjs": 300000,
+  "tools/ship/nedoTrainRig-selfcheck.mjs": 300000,
+  "tools/ship/serverZoom-selfcheck.mjs": 300000,
+  "tools/ship/sleighPage-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": 300000,
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 300000,
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 300000,
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": 300000,
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 300000,
+  "ui/dockNotify-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -14276,7 +14516,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": true,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": true,
   "brain/sleighRun-selfcheck.mjs": true,
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": true
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": true,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": true,
+  "brain/subAvoidMissionNav-selfcheck.mjs": true,
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": true,
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": true,
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": true,
+  "brain/subShipAwareNav-selfcheck.mjs": true,
+  "brain/subShipRouteNav-selfcheck.mjs": true,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": true,
+  "render/xmasPack-selfcheck.mjs": true,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": true,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": true,
+  "tools/ship/bomberGunDive-selfcheck.mjs": true,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": true,
+  "tools/ship/bomberJetClass-selfcheck.mjs": true,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": true,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": true,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": true,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": true,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": true,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": true,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": true,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": true,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": true,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": true,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": true,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": true,
+  "tools/ship/bomberShortDive-selfcheck.mjs": true,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": true,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": true,
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": true,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": true,
+  "tools/ship/headToHead102-selfcheck.mjs": true,
+  "tools/ship/headToHead89-selfcheck.mjs": true,
+  "tools/ship/headToHead90-selfcheck.mjs": true,
+  "tools/ship/headToHead91-selfcheck.mjs": true,
+  "tools/ship/headToHead92-selfcheck.mjs": true,
+  "tools/ship/headToHead93-selfcheck.mjs": true,
+  "tools/ship/headToHead94-selfcheck.mjs": true,
+  "tools/ship/headToHead95-selfcheck.mjs": true,
+  "tools/ship/headToHead96-selfcheck.mjs": true,
+  "tools/ship/headToHead97-selfcheck.mjs": true,
+  "tools/ship/headToHead98-selfcheck.mjs": true,
+  "tools/ship/headToHead99-selfcheck.mjs": true,
+  "tools/ship/nedoTrainRig-selfcheck.mjs": true,
+  "tools/ship/serverZoom-selfcheck.mjs": true,
+  "tools/ship/sleighPage-selfcheck.mjs": true,
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": true,
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": true,
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": true,
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": true,
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": true,
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": true,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": true,
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": true,
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": true,
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": true,
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": true,
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": true,
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": true,
+  "ui/dockNotify-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -17403,7 +17703,67 @@
   "tools/ship/mixedLives-selfcheck.mjs": 123,
   "tools/ship/takeEvadeType-selfcheck.mjs": 509,
   "brain/sleighRun-selfcheck.mjs": 2319,
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 12410
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": 12410,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": 19209,
+  "brain/subAvoidMissionNav-selfcheck.mjs": 12192,
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": 15527,
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": 12345,
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": 12543,
+  "brain/subShipAwareNav-selfcheck.mjs": 19108,
+  "brain/subShipRouteNav-selfcheck.mjs": 12342,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": 51185,
+  "render/xmasPack-selfcheck.mjs": 52,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": 4960,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": 2685,
+  "tools/ship/bomberGunDive-selfcheck.mjs": 4791,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": 2878,
+  "tools/ship/bomberJetClass-selfcheck.mjs": 3515,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": 3293,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": 1928,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 1868,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": 2667,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": 2449,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 4492,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": 2645,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": 3993,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": 927,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": 1782,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 1803,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 2274,
+  "tools/ship/bomberShortDive-selfcheck.mjs": 5858,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": 3754,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": 419,
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": 1907,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": 60479,
+  "tools/ship/headToHead102-selfcheck.mjs": 10700,
+  "tools/ship/headToHead89-selfcheck.mjs": 1814,
+  "tools/ship/headToHead90-selfcheck.mjs": 1325,
+  "tools/ship/headToHead91-selfcheck.mjs": 1435,
+  "tools/ship/headToHead92-selfcheck.mjs": 1246,
+  "tools/ship/headToHead93-selfcheck.mjs": 588,
+  "tools/ship/headToHead94-selfcheck.mjs": 650,
+  "tools/ship/headToHead95-selfcheck.mjs": 664,
+  "tools/ship/headToHead96-selfcheck.mjs": 13577,
+  "tools/ship/headToHead97-selfcheck.mjs": 4568,
+  "tools/ship/headToHead98-selfcheck.mjs": 10255,
+  "tools/ship/headToHead99-selfcheck.mjs": 2306,
+  "tools/ship/nedoTrainRig-selfcheck.mjs": 1206,
+  "tools/ship/serverZoom-selfcheck.mjs": 6407,
+  "tools/ship/sleighPage-selfcheck.mjs": 13954,
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": 13491,
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": 1619,
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": 1600,
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": 13178,
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": 2702,
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": 610,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": 18033,
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": 1994,
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": 13341,
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 1549,
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 5258,
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": 3321,
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 3476,
+  "ui/dockNotify-selfcheck.mjs": 12596
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-11-28T03:23:20.690Z",
@@ -20133,7 +20493,67 @@
   "tools/ship/mixedLives-selfcheck.mjs": "2026-12-08T02:35:39.043Z",
   "tools/ship/takeEvadeType-selfcheck.mjs": "2026-12-08T02:35:39.043Z",
   "brain/sleighRun-selfcheck.mjs": "2026-12-09T16:01:24.066Z",
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T16:01:36.680Z"
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "2026-12-09T16:01:36.680Z",
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": "2026-12-09T16:01:56.051Z",
+  "brain/subAvoidMissionNav-selfcheck.mjs": "2026-12-09T16:02:08.429Z",
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": "2026-12-09T16:02:24.164Z",
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": "2026-12-09T16:02:36.684Z",
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": "2026-12-09T16:02:49.446Z",
+  "brain/subShipAwareNav-selfcheck.mjs": "2026-12-09T16:03:08.760Z",
+  "brain/subShipRouteNav-selfcheck.mjs": "2026-12-09T16:03:21.310Z",
+  "physics/learned/nedoClothProposer-selfcheck.mjs": "2026-12-09T16:04:12.690Z",
+  "render/xmasPack-selfcheck.mjs": "2026-12-09T16:04:12.945Z",
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": "2026-12-09T16:04:18.099Z",
+  "tools/ship/bomberDiveShape-selfcheck.mjs": "2026-12-09T16:04:21.023Z",
+  "tools/ship/bomberGunDive-selfcheck.mjs": "2026-12-09T16:04:25.969Z",
+  "tools/ship/bomberJetBreak-selfcheck.mjs": "2026-12-09T16:04:29.028Z",
+  "tools/ship/bomberJetClass-selfcheck.mjs": "2026-12-09T16:04:32.752Z",
+  "tools/ship/bomberJetReattack-selfcheck.mjs": "2026-12-09T16:04:36.208Z",
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": "2026-12-09T16:04:38.341Z",
+  "tools/ship/bomberJetSlide-selfcheck.mjs": "2026-12-09T16:04:40.397Z",
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T16:04:43.282Z",
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T16:04:45.920Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-09T16:04:50.581Z",
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": "2026-12-09T16:04:53.426Z",
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T16:04:57.598Z",
+  "tools/ship/bomberScaleToday-selfcheck.mjs": "2026-12-09T16:04:58.720Z",
+  "tools/ship/bomberSecondPass-selfcheck.mjs": "2026-12-09T16:05:00.667Z",
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-09T16:05:02.674Z",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "2026-12-09T16:05:05.113Z",
+  "tools/ship/bomberShortDive-selfcheck.mjs": "2026-12-09T16:05:11.153Z",
+  "tools/ship/bomberSyncDive-selfcheck.mjs": "2026-12-09T16:05:15.102Z",
+  "tools/ship/bomberTurretReach-selfcheck.mjs": "2026-12-09T16:05:15.754Z",
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": "2026-12-09T16:05:17.880Z",
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": "2026-12-09T16:06:18.583Z",
+  "tools/ship/headToHead102-selfcheck.mjs": "2026-12-09T16:06:29.451Z",
+  "tools/ship/headToHead89-selfcheck.mjs": "2026-12-09T16:06:31.454Z",
+  "tools/ship/headToHead90-selfcheck.mjs": "2026-12-09T16:06:32.947Z",
+  "tools/ship/headToHead91-selfcheck.mjs": "2026-12-09T16:06:34.551Z",
+  "tools/ship/headToHead92-selfcheck.mjs": "2026-12-09T16:06:35.953Z",
+  "tools/ship/headToHead93-selfcheck.mjs": "2026-12-09T16:06:36.725Z",
+  "tools/ship/headToHead94-selfcheck.mjs": "2026-12-09T16:06:37.594Z",
+  "tools/ship/headToHead95-selfcheck.mjs": "2026-12-09T16:06:38.442Z",
+  "tools/ship/headToHead96-selfcheck.mjs": "2026-12-09T16:06:52.206Z",
+  "tools/ship/headToHead97-selfcheck.mjs": "2026-12-09T16:06:56.993Z",
+  "tools/ship/headToHead98-selfcheck.mjs": "2026-12-09T16:07:07.416Z",
+  "tools/ship/headToHead99-selfcheck.mjs": "2026-12-09T16:07:09.937Z",
+  "tools/ship/nedoTrainRig-selfcheck.mjs": "2026-12-09T16:07:11.353Z",
+  "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T16:07:17.917Z",
+  "tools/ship/sleighPage-selfcheck.mjs": "2026-12-09T16:07:32.040Z",
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": "2026-12-09T16:07:45.725Z",
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": "2026-12-09T16:07:47.556Z",
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": "2026-12-09T16:07:49.365Z",
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": "2026-12-09T16:08:02.707Z",
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": "2026-12-09T16:08:05.592Z",
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": "2026-12-09T16:08:06.373Z",
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": "2026-12-09T16:08:24.583Z",
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": "2026-12-09T16:08:26.811Z",
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": "2026-12-09T16:08:40.392Z",
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "2026-12-09T16:08:42.115Z",
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T16:08:47.569Z",
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T16:08:51.055Z",
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T16:08:54.699Z",
+  "ui/dockNotify-selfcheck.mjs": "2026-12-09T16:09:07.557Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -33391,6 +33811,186 @@
   ],
   "brain/subAvoidDirectionMissionNav-selfcheck.mjs": [
    12410
+  ],
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": [
+   19209
+  ],
+  "brain/subAvoidMissionNav-selfcheck.mjs": [
+   12192
+  ],
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": [
+   15527
+  ],
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": [
+   12345
+  ],
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": [
+   12543
+  ],
+  "brain/subShipAwareNav-selfcheck.mjs": [
+   19108
+  ],
+  "brain/subShipRouteNav-selfcheck.mjs": [
+   12342
+  ],
+  "physics/learned/nedoClothProposer-selfcheck.mjs": [
+   51185
+  ],
+  "render/xmasPack-selfcheck.mjs": [
+   52
+  ],
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": [
+   4960
+  ],
+  "tools/ship/bomberDiveShape-selfcheck.mjs": [
+   2685
+  ],
+  "tools/ship/bomberGunDive-selfcheck.mjs": [
+   4791
+  ],
+  "tools/ship/bomberJetBreak-selfcheck.mjs": [
+   2878
+  ],
+  "tools/ship/bomberJetClass-selfcheck.mjs": [
+   3515
+  ],
+  "tools/ship/bomberJetReattack-selfcheck.mjs": [
+   3293
+  ],
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": [
+   1928
+  ],
+  "tools/ship/bomberJetSlide-selfcheck.mjs": [
+   1868
+  ],
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": [
+   2667
+  ],
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": [
+   2449
+  ],
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": [
+   4492
+  ],
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": [
+   2645
+  ],
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": [
+   3993
+  ],
+  "tools/ship/bomberScaleToday-selfcheck.mjs": [
+   927
+  ],
+  "tools/ship/bomberSecondPass-selfcheck.mjs": [
+   1782
+  ],
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": [
+   1803
+  ],
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": [
+   2274
+  ],
+  "tools/ship/bomberShortDive-selfcheck.mjs": [
+   5858
+  ],
+  "tools/ship/bomberSyncDive-selfcheck.mjs": [
+   3754
+  ],
+  "tools/ship/bomberTurretReach-selfcheck.mjs": [
+   419
+  ],
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": [
+   1907
+  ],
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": [
+   60479
+  ],
+  "tools/ship/headToHead102-selfcheck.mjs": [
+   10700
+  ],
+  "tools/ship/headToHead89-selfcheck.mjs": [
+   1814
+  ],
+  "tools/ship/headToHead90-selfcheck.mjs": [
+   1325
+  ],
+  "tools/ship/headToHead91-selfcheck.mjs": [
+   1435
+  ],
+  "tools/ship/headToHead92-selfcheck.mjs": [
+   1246
+  ],
+  "tools/ship/headToHead93-selfcheck.mjs": [
+   588
+  ],
+  "tools/ship/headToHead94-selfcheck.mjs": [
+   650
+  ],
+  "tools/ship/headToHead95-selfcheck.mjs": [
+   664
+  ],
+  "tools/ship/headToHead96-selfcheck.mjs": [
+   13577
+  ],
+  "tools/ship/headToHead97-selfcheck.mjs": [
+   4568
+  ],
+  "tools/ship/headToHead98-selfcheck.mjs": [
+   10255
+  ],
+  "tools/ship/headToHead99-selfcheck.mjs": [
+   2306
+  ],
+  "tools/ship/nedoTrainRig-selfcheck.mjs": [
+   1206
+  ],
+  "tools/ship/serverZoom-selfcheck.mjs": [
+   6407
+  ],
+  "tools/ship/sleighPage-selfcheck.mjs": [
+   13954
+  ],
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": [
+   13491
+  ],
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": [
+   1619
+  ],
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": [
+   1600
+  ],
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": [
+   13178
+  ],
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": [
+   2702
+  ],
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": [
+   610
+  ],
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": [
+   18033
+  ],
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": [
+   1994
+  ],
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": [
+   13341
+  ],
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": [
+   1549
+  ],
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": [
+   5258
+  ],
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": [
+   3321
+  ],
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": [
+   3476
+  ],
+  "ui/dockNotify-selfcheck.mjs": [
+   12596
   ]
  },
  "contended": {
@@ -36121,7 +36721,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": false,
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": false,
   "brain/sleighRun-selfcheck.mjs": false,
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": false
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": false,
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": false,
+  "brain/subAvoidMissionNav-selfcheck.mjs": false,
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": false,
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": false,
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": false,
+  "brain/subShipAwareNav-selfcheck.mjs": false,
+  "brain/subShipRouteNav-selfcheck.mjs": false,
+  "physics/learned/nedoClothProposer-selfcheck.mjs": false,
+  "render/xmasPack-selfcheck.mjs": false,
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": false,
+  "tools/ship/bomberDiveShape-selfcheck.mjs": false,
+  "tools/ship/bomberGunDive-selfcheck.mjs": false,
+  "tools/ship/bomberJetBreak-selfcheck.mjs": false,
+  "tools/ship/bomberJetClass-selfcheck.mjs": false,
+  "tools/ship/bomberJetReattack-selfcheck.mjs": false,
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": false,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": false,
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": false,
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": false,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": false,
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": false,
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": false,
+  "tools/ship/bomberScaleToday-selfcheck.mjs": false,
+  "tools/ship/bomberSecondPass-selfcheck.mjs": false,
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": false,
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": false,
+  "tools/ship/bomberShortDive-selfcheck.mjs": false,
+  "tools/ship/bomberSyncDive-selfcheck.mjs": false,
+  "tools/ship/bomberTurretReach-selfcheck.mjs": false,
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": false,
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": false,
+  "tools/ship/headToHead102-selfcheck.mjs": false,
+  "tools/ship/headToHead89-selfcheck.mjs": false,
+  "tools/ship/headToHead90-selfcheck.mjs": false,
+  "tools/ship/headToHead91-selfcheck.mjs": false,
+  "tools/ship/headToHead92-selfcheck.mjs": false,
+  "tools/ship/headToHead93-selfcheck.mjs": false,
+  "tools/ship/headToHead94-selfcheck.mjs": false,
+  "tools/ship/headToHead95-selfcheck.mjs": false,
+  "tools/ship/headToHead96-selfcheck.mjs": false,
+  "tools/ship/headToHead97-selfcheck.mjs": false,
+  "tools/ship/headToHead98-selfcheck.mjs": false,
+  "tools/ship/headToHead99-selfcheck.mjs": false,
+  "tools/ship/nedoTrainRig-selfcheck.mjs": false,
+  "tools/ship/serverZoom-selfcheck.mjs": false,
+  "tools/ship/sleighPage-selfcheck.mjs": false,
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": false,
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": false,
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": false,
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": false,
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": false,
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": false,
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": false,
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": false,
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": false,
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": false,
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": false,
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": false,
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": false,
+  "ui/dockNotify-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -38958,7 +39618,67 @@
   "tools/ship/takeSubShipPairMate-selfcheck.mjs": "alone",
   "tools/ship/takeSubShipPairStation-selfcheck.mjs": "alone",
   "brain/sleighRun-selfcheck.mjs": "alone",
-  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "alone"
+  "brain/subAvoidDirectionMissionNav-selfcheck.mjs": "alone",
+  "brain/subAvoidEdgeMissionNav-selfcheck.mjs": "alone",
+  "brain/subAvoidMissionNav-selfcheck.mjs": "alone",
+  "brain/subAvoidSteerMissionNav-selfcheck.mjs": "alone",
+  "brain/subAvoidStuckMissionNav-selfcheck.mjs": "alone",
+  "brain/subEnergyAdaptiveNav-selfcheck.mjs": "alone",
+  "brain/subShipAwareNav-selfcheck.mjs": "alone",
+  "brain/subShipRouteNav-selfcheck.mjs": "alone",
+  "physics/learned/nedoClothProposer-selfcheck.mjs": "alone",
+  "render/xmasPack-selfcheck.mjs": "alone",
+  "tools/ship/bomberBoomZoom-selfcheck.mjs": "alone",
+  "tools/ship/bomberDiveShape-selfcheck.mjs": "alone",
+  "tools/ship/bomberGunDive-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetBreak-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetClass-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetReattack-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetSecondPass-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetSlide-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackApproach-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackHeading-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackRecord-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackStraight-selfcheck.mjs": "alone",
+  "tools/ship/bomberScaleToday-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPass-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "alone",
+  "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "alone",
+  "tools/ship/bomberShortDive-selfcheck.mjs": "alone",
+  "tools/ship/bomberSyncDive-selfcheck.mjs": "alone",
+  "tools/ship/bomberTurretReach-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeTakeoffLong-selfcheck.mjs": "alone",
+  "tools/ship/flyGainDirectionGate-selfcheck.mjs": "alone",
+  "tools/ship/headToHead102-selfcheck.mjs": "alone",
+  "tools/ship/headToHead89-selfcheck.mjs": "alone",
+  "tools/ship/headToHead90-selfcheck.mjs": "alone",
+  "tools/ship/headToHead91-selfcheck.mjs": "alone",
+  "tools/ship/headToHead92-selfcheck.mjs": "alone",
+  "tools/ship/headToHead93-selfcheck.mjs": "alone",
+  "tools/ship/headToHead94-selfcheck.mjs": "alone",
+  "tools/ship/headToHead95-selfcheck.mjs": "alone",
+  "tools/ship/headToHead96-selfcheck.mjs": "alone",
+  "tools/ship/headToHead97-selfcheck.mjs": "alone",
+  "tools/ship/headToHead98-selfcheck.mjs": "alone",
+  "tools/ship/headToHead99-selfcheck.mjs": "alone",
+  "tools/ship/nedoTrainRig-selfcheck.mjs": "alone",
+  "tools/ship/serverZoom-selfcheck.mjs": "alone",
+  "tools/ship/sleighPage-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidDirectionAudit-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidDirectionStudy-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidEdgeStudy-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidExitAudit-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidMissionStudy-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidRouteAudit-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidSteerAudit-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidSteerStudy-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidStuckAudit-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "alone",
+  "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "alone",
+  "tools/ship/subShipAwareStudy-selfcheck.mjs": "alone",
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "alone",
+  "ui/dockNotify-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

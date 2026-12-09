@@ -275,6 +275,16 @@ sec("11. 2026-12-08: THE DOCK'S CARD (Keith: \"a popup window notification that 
         J(SPAWNS[1].args) === J([cli, "approve", "--yes", "--id", "gate-x", "--digest", D, ...shared(w)]) && ap.code === 200 && ap.o.ok === true && /APPROVED: jobs\/gate-x\.json, signed/.test(ap.o.out) &&
         SPAWNS[2].args[1] === "pending" && J(after.o.requests) === "[]" && ap2.code === 409 && ap2.o.ok === false && /NOT approved/.test(ap2.o.out) &&
         J(SPAWNS[4].args) === J([cli, "reject", "--id", "gate-y", ...shared(w)]) && rj.code === 200 && rj.o.out === "rejected gate-y" && SPAWNS.length === 5, SPAWNS.map((s) => s.args[1]).join(","));
+    // 2026-12-09: the session approval -- { session: true } adds --session and nothing else; any other value of session is refused before anything runs; /revoke runs `revoke --all`; /requests carries the grants
+    AUTO = [{ code: 0, out: "  APPROVED: jobs/gate-x.json, signed\n  SESSION APPROVED: session-1 on origin/work\n" }]; p = c11(w.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D, session: true }); await settle(); const sa = await p;
+    const sbad = await c11(w.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D, session: "yes" }), nAfterBad = SPAWNS.length;
+    AUTO = [{ code: 0, out: "revoked 1 session approval(s)\n" }]; p = c11(w.b, "POST", "/peerjobs/revoke", {}); await settle(); const rk = await p;
+    const GR = [{ by: "session-1", branches: ["origin/work"], kinds: ["gate", "verify"], expires: "2026-12-09T18:00:00.000Z", from: "gate-x" }];
+    AUTO = [{ code: 0, out: J({ ...list, grants: GR }) + "\n" }]; p = c11(w.b, "GET", "/peerjobs/requests"); await settle(); const withG = await p;
+    ok("!! an Approve with session: true runs `approve ... --session` (the same arguments plus that flag); session: \"yes\" is 400 and runs nothing; /revoke runs `revoke --all` and drops the cached list; /requests passes the grants in force through to the card",
+        J(SPAWNS[5].args) === J([cli, "approve", "--yes", "--id", "gate-x", "--digest", D, "--session", ...shared(w)]) && sa.code === 200 && /SESSION APPROVED/.test(sa.o.out) &&
+        sbad.code === 400 && sbad.o.message === "session must be true when it is given" && nAfterBad === 6 && J(SPAWNS[6].args) === J([cli, "revoke", "--all", ...shared(w)]) && rk.code === 200 &&
+        withG.code === 200 && J(withG.o.grants) === J(GR), SPAWNS.slice(5).map((s) => s.args.slice(1, 4).join(" ")).join(" | "));
     reset(); const t = on("d11t"), t1 = await c11(t.b, "GET", "/peerjobs/requests", undefined, false), t2 = await c11(t.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D }, false), t3 = await c11(t.b, "POST", "/peerjobs/reject", { id: "gate-x" }, false);
     ok("!! the three are owner-only like every route: a request the server does not trust is 403 and runs nothing", [t1, t2, t3].every((r) => r.code === 403 && r.o.error === "forbidden") && SPAWNS.length === 0);
 }

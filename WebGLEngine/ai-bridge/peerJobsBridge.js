@@ -27,6 +27,8 @@ const LOG_MAX = 65536, RESTART_MS = 30000, MAX_FAST_FAILS = 5;
 // 2026-12-08 -- THE DOCK'S CARD (Keith: "a popup window notification that there was a request waiting for approval ... with approve and reject buttons on the popup"; ui/peerRequestNotify.js asks).
 // GET /requests: the waiting requests as `approve` shows them (`pending --json --no-sync`: the queue checkout as the watcher last left it, so no network), only while the runner is on, has a queue address
 // and holds the key (a box that cannot sign has nothing to offer), and at most once per REQ_TTL_MS whoever asks (every open page asks; pages that ask together share one run).
+// 2026-12-09: POST /approve { id, digest, session: true } also leaves a SESSION APPROVAL (peerJobsCmd approve --session; tools/ship/peerJobs.mjs makeGrant); GET /requests carries the
+// grants in force; POST /revoke ends them all.
 // POST /approve { id, digest }: signs that ONE request, and only while it still hashes to the digest the card showed (`approve --yes --id --digest`). POST /reject { id }: rejects it. Both drop the cached list.
 const REQ_TTL_MS = 20000, DIGEST = /^[0-9a-f]{64}$/;
 
@@ -140,7 +142,7 @@ function createBridge(deps) {
         if (S.req && d.now() - S.req.at < REQ_TTL_MS) return S.req.body;
         if (!S.reqP) S.reqP = once(["pending", "--json", "--no-sync", ...common(c)], 30000).then((r) => {
             let j = null; try { j = JSON.parse(r.out.split("\n").filter((l) => l.startsWith("{")).pop()); } catch (e) { j = null; }
-            const body = r.code === 0 && j && Array.isArray(j.requests) ? { ok: true, active: true, asOf: j.asOf || null, requests: j.requests } : { ok: false, active: true, error: "pending", message: r.out.trim().slice(-200) };
+            const body = r.code === 0 && j && Array.isArray(j.requests) ? { ok: true, active: true, asOf: j.asOf || null, requests: j.requests, grants: Array.isArray(j.grants) ? j.grants : [] } : { ok: false, active: true, error: "pending", message: r.out.trim().slice(-200) };
             S.req = { at: d.now(), body }; S.reqP = null; return body;
         });
         return S.reqP;
@@ -156,7 +158,7 @@ function createBridge(deps) {
         if (route === "/log") return sendJson({ ok: true, running: !!S.child, log: S.log });
         if (route === "/queue") { const c = load(); const r = await once(["status", ...common(c)], 90000); return sendJson({ ok: r.code === 0, out: r.out }); }
         if (route === "/requests") { const r = await requests(); return sendJson(r, r.ok ? 200 : 502); }
-        if (!["/config", "/key", "/start", "/stop", "/submit", "/cancel", "/approve", "/reject"].includes(route)) return sendJson({ ok: false, error: "unknown-route", route }, 404);
+        if (!["/config", "/key", "/start", "/stop", "/submit", "/cancel", "/approve", "/reject", "/revoke"].includes(route)) return sendJson({ ok: false, error: "unknown-route", route }, 404);
         if (!post) return sendJson({ ok: false, error: "method", message: "POST to " + PREFIX + route }, 405);
         const body = await readBody(req);
         if (body.__bad) return sendJson({ ok: false, error: "bad-json" }, 400);
@@ -178,12 +180,15 @@ function createBridge(deps) {
         if (route === "/approve" || route === "/reject") {
             const approve = route === "/approve", c = load();
             if (typeof body.id !== "string" || !JOBID.test(body.id)) return sendJson({ ok: false, error: route.slice(1), message: "id must be a request id" }, 400);
+            if (approve && body.session !== undefined && body.session !== true) return sendJson({ ok: false, error: "approve", message: "session must be true when it is given" }, 400);
             if (approve && (typeof body.digest !== "string" || !DIGEST.test(body.digest))) return sendJson({ ok: false, error: "approve", message: "digest must be the 64 hex characters the card was given" }, 400);
             if (approve && !keySet()) return sendJson({ ok: false, error: "approve", message: "no signing key on this box: save it in the Brain Job Runner panel" }, 400);
-            const r = await once(approve ? ["approve", "--yes", "--id", body.id, "--digest", body.digest, ...common(c)] : ["reject", "--id", body.id, ...common(c)], 120000);
+            const r = await once(approve ? ["approve", "--yes", "--id", body.id, "--digest", body.digest, ...(body.session === true ? ["--session"] : []), ...common(c)] : ["reject", "--id", body.id, ...common(c)], 120000);
             S.req = null;
             return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 409);
         }
+        // 2026-12-09: POST /revoke {} ends every session approval on this box (the card's Revoke); nothing else of the grants is reachable from a page
+        if (route === "/revoke") { const r = await once(["revoke", "--all", ...common(load())], 30000); S.req = null; return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 409); }
         if (route === "/cancel") { if (typeof body.id !== "string" || !JOBID.test(body.id)) return sendJson({ ok: false, error: "cancel", message: "id must be a job id" }, 400); const r = await once(["cancel", "--id", body.id, ...common(load())], 90000); return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 400); }
         return sendJson({ ok: false, error: "unknown-route", route }, 404);
     }

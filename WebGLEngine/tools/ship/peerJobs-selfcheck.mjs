@@ -84,6 +84,8 @@
 //   the real tree, one mutant at a time, each restored and sha-checked, every run printed its pass/fail line): X1 the fix reverted (split on \n), a plain run: the new CRLF row 1 red (the old
 //   row stays green on Linux, which is why it never caught this) | X2 the fix reverted, autocrlf on: 2 red, Greener's row and the new one | X3 the FAIL rows trimmed of \r but the log's last
 //   lines not: 1 red.
+// SESSION APPROVAL PASS (2026-12-09): grantCovers' asker check removed -> 2 red (the watcher row, the pure grant row); its branch check removed -> 2 red (the same two). Run in the
+// live tree by mistake (the isolated copy had been cleared), each restored from a copy taken first and compared byte for byte after.
 // ELEVENTH PASS (2026-12-08, the dock's card: specDigest, approvalLines, pendingOf, `pending --json --no-sync` and `approve --digest`; one mutant at a time in the real tree, each restored and
 //   sha-checked, every count from a run that printed its pass/fail line, against this gate as it stands): C1 the digest over JSON.stringify, not the canonical form 1 red | C2 an upper-case digest
 //   accepted 2 | C3 the note dropped from approvalLines 3 | C4 a request with a result still listed 1 | C5 a cancelled request approvable 1 | C6 `pending --no-sync` fetches anyway 1 | C7 the digest
@@ -785,6 +787,32 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         ok("!! a request CHANGED after the card was drawn is refused under the old digest (exit 1, nothing signed); under the digest of what is there now it is APPROVED (exit 0: jobs/<id>.json signed, verifying, the changed note in it; the request gone); approved again it is exit 1 (nothing waiting) and `pending` no longer lists it",
             a5.code === 1 && /NOT approved: this is not the request that was shown/.test(a5.out) && !!jd === true && a6.code === 0 && /APPROVED: jobs\/gate-dock\.json, signed/.test(a6.out) && P.verify(jd, KEY) && jd.note === "changed after it was shown" && !onRemote("requests/gate-dock.json") &&
             a7.code === 1 && /no request gate-dock is waiting/.test(a7.out) && !!pl5 && !pl5.requests.some((x) => x.id === "gate-dock") && pl5.requests.some((x) => x.id === "gate-dock2"), [a5.code, a6.code, a7.code].join(","));
+        // ---- 2026-12-09: THE SESSION APPROVAL (Keith: "also have a 'Session Approval'"; scope: the same branch, 8 hours). The session works on a branch of its own; the owner approves ONE
+        // request with --session; the watcher then signs that session's next request on that branch by itself, and nothing else: not another asker's, not a commit on main alone, not after revoke.
+        g(sess, "checkout", "-q", "-b", "work"); fs.writeFileSync(path.join(gd, "sess-selfcheck.mjs"), 'console.log("  PASS  on the work branch");\n'); g(sess, "add", "-A"); g(sess, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "work"); g(sess, "push", "-q", "-u", "origin", "work");
+        const wk = g(sess, "rev-parse", "HEAD").stdout.trim(), grantsAt = path.join(T, "grants.json");
+        S(["request", "--gate", "tools/ship/sess-selfcheck.mjs", "--id", "sess-one", "--commit", wk, "--platform", process.platform, "--timeout-s", "60"]);
+        const sa = O(["approve", "--yes", "--id", "sess-one", "--session"]), gr = fs.existsSync(grantsAt) ? JSON.parse(fs.readFileSync(grantsAt, "utf8")) : [];
+        ok("!! `approve --session` signs the request AND leaves a grant beside the queue checkout (never on the queue branch): the asker, the request's working branch (not main), gate and verify, 8 hours",
+            sa.code === 0 && /APPROVED: jobs\/sess-one\.json, signed/.test(sa.out) && /SESSION APPROVED: session-1 on origin\/work/.test(sa.out) && gr.length === 1 && gr[0].by === "session-1" && J(gr[0].branches) === J(["origin/work"]) &&
+            J(gr[0].kinds) === J(["gate", "verify"]) && Date.parse(gr[0].expires) - Date.parse(gr[0].at) === 8 * 3600e3 && !onRemote("grants.json"), sa.out.split("\n").slice(-3).join(" | "));
+        W();   // runs sess-one
+        S(["request", "--gate", "tools/ship/sess-selfcheck.mjs", "--id", "sess-two", "--commit", wk, "--platform", process.platform, "--timeout-s", "60"]);
+        run(sess, ["request", "--gate", "tools/ship/sess-selfcheck.mjs", "--id", "sess-other", "--commit", wk, "--platform", process.platform, "--dir", path.join(T, "q-sess"), "--engine-dir", sess, "--by", "someone-else"]);
+        // a commit on main ALONE: made on main after the work branch left it (main's own earlier commits are on work too, and a grant covers them: that code is on the granted branch)
+        g(sess, "checkout", "-q", "main"); fs.writeFileSync(path.join(gd, "mainonly-selfcheck.mjs"), 'console.log("  PASS  main only");\n'); g(sess, "add", "-A"); g(sess, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "main only"); g(sess, "push", "-q", "origin", "main");
+        const mo = g(sess, "rev-parse", "HEAD").stdout.trim(); g(sess, "checkout", "-q", "work");
+        S(["request", "--gate", "tools/ship/mainonly-selfcheck.mjs", "--id", "sess-main", "--commit", mo, "--platform", process.platform]);
+        const ws = W(), two = onRemote("jobs/sess-two.json") ? remoteJson("jobs/sess-two.json") : null;
+        ok("!! the watcher SIGNS the same asker's next request on the granted branch by itself (it verifies, and says so), and leaves another asker's request and a commit on main alone waiting",
+            /AUTO-APPROVED sess-two under the session approval for session-1 on origin\/work/.test(ws.out) && two && P.verify(two, KEY) && !onRemote("jobs/sess-other.json") && onRemote("requests/sess-other.json") &&
+            !onRemote("jobs/sess-main.json") && onRemote("requests/sess-main.json"), ws.out.split("\n").filter((l) => /AUTO|sess-/.test(l)).join(" | ").slice(0, 300));
+        const pjg = (() => { try { return JSON.parse(O(["pending", "--json", "--no-sync"]).out.split("\n").filter((l) => l.startsWith("{")).pop()); } catch (e) { return null; } })();
+        const rvk = O(["revoke", "--all"]); S(["request", "--gate", "tools/ship/sess-selfcheck.mjs", "--id", "sess-three", "--commit", wk, "--platform", process.platform]); const wr = W();
+        fs.writeFileSync(grantsAt, J([{ ...gr[0], expires: new Date(Date.now() - 1000).toISOString() }])); const we = W();
+        ok("!! the dock's list carries the grant in force; `revoke --all` ends it, after which the same request waits again; an EXPIRED grant signs nothing either",
+            pjg && Array.isArray(pjg.grants) && pjg.grants.length === 1 && pjg.grants[0].by === "session-1" && rvk.code === 0 && /revoked 1 session approval/.test(rvk.out) &&
+            !/AUTO-APPROVED sess-three/.test(wr.out) && !/AUTO-APPROVED/.test(we.out) && !onRemote("jobs/sess-three.json") && onRemote("requests/sess-three.json"), [rvk.out.trim(), !!pjg].join(" | "));
     } finally { try { for (const w of fs.readdirSync(path.join(T, "tmp"))) fs.rmSync(path.join(T, "tmp", w), { recursive: true, force: true }); } catch (e) {} try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {} }
     const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
     ok("!! the command (source, for what a Linux box cannot run): on Windows the gate's tree is killed with `taskkill /pid <pid> /T /F`; elsewhere the gate leads its own group (detached only for a gate) and the group is killed; a stop of the watcher kills a running gate's tree too; the watch finishes a FINAL outcome at once; each of P.LINKED_DIRS is linked as a JUNCTION on Windows (a directory symlink needs a right an ordinary account lacks), and a link that fails is said, not thrown",
@@ -839,6 +867,15 @@ sec("16. 2026-12-08: THE LINES THAT APPROVE A WAITING REQUEST (Keith, of the run
         J(P.approveHint(id, "/x/WebGLEngine")) === J(P.approveHint(id, "/x/WebGLEngine", process.platform)) && P.approveHint("gate-a", "/x", "linux")[2] === "node tools/ship/peerJobsCmd.mjs approve --id gate-a" &&
         asPlatform("win32", () => P.approveHint(id, "C:\\x")[1]) === "cd /d C:\\x" && asPlatform("linux", () => P.approveHint(id, "/x")[1]) === "cd /x",
         J([P.approveHint(id, "C:\\Swek Src\\WebGLEngine", "win32")[1], P.approveHint(id, "/home/k/my swek/Web'GL", "darwin")[1]]));
+}
+{   // 2026-12-09: the session approval's rule, pure (the command end to end is above)
+    const sp = { kind: "verify", by: "sess-x", id: "verify-x" }, t0 = Date.parse("2026-12-09T10:00:00Z"), G = P.makeGrant(sp, ["origin/main", "origin/ccr-a", "origin/peer-jobs"], t0);
+    ok("!! a grant names the working branches only (main, HEAD and the queue branch never), expires 8 h on, and covers that asker's gate or verify on one of them until then -- not a rounds job, not another asker, not another branch, not at the hour",
+        P.GRANT_HOURS === 8 && J(P.GRANT_KINDS) === J(["gate", "verify"]) && ["origin/main", "origin/HEAD", "origin/peer-jobs"].every((x) => P.GRANT_SKIP_BRANCHES.includes(x)) &&
+        J(G.branches) === J(["origin/ccr-a"]) && G.expires === "2026-12-09T18:00:00.000Z" && P.grantCovers(G, { ...sp, kind: "gate" }, ["origin/ccr-a"], t0 + 3600e3).ok &&
+        !P.grantCovers(G, { ...sp, kind: "rounds" }, ["origin/ccr-a"], t0).ok && !P.grantCovers(G, { ...sp, by: "other" }, ["origin/ccr-a"], t0).ok && !P.grantCovers(G, sp, ["origin/main"], t0).ok &&
+        !P.grantCovers(G, sp, ["origin/ccr-a"], t0 + 8 * 3600e3).ok && P.liveGrants([G], t0 + 8 * 3600e3).length === 0 && P.liveGrants([G], t0).length === 1 &&
+        /no branch but main/.test(P.makeGrant(sp, ["origin/main"], t0).error) && /only a gate or verify/.test(P.makeGrant({ ...sp, kind: "rounds" }, ["origin/ccr-a"], t0).error), J(G));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;
