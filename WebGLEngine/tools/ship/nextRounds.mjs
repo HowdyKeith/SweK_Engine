@@ -4784,7 +4784,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-gun-dive",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-GUN-DIVE.md): a dive law (the pitch stick steers the flight path down the line of sight to the bomber, K_GAMMA 1.5) after release, at 300 m and at 450 m, against HIGH; seeds 1001-1032; checks that the dive happens and that the law flies; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-GUN-DIVE.md RESULT): DIVE IT GETS TO FIRE and IT HURTS THE BOMBER -- the first second-pass fire in six rounds: 37 of 39 returners fire 2.4 s after release, 144 of 148 rounds hit, in 23 of 32 fights; no bomber down (max 21 hits against 60 hit points); every returner still lost, 6.7 s after its first round. DIVE-FAR (released at 541 m slant, beyond the trigger) never fired. Next, not registered: fire and break away (boom and zoom).",
         what: "From the short-dive round (docs/BOMBER-SHORT-DIVE.md RESULT): no returning trainer has fired in five rounds; the PD autopilot's altitude law never points the nose (and the fixed gun) at the bomber.",
         how: "Registered: the run pilot is the PD autopilot with the pitch channel replaced by a flight-path-angle law toward the bomber; DIVE (release under 300 m) and DIVE-FAR (under 450 m) against HIGH, gunners firing and silent; readings on second-pass firing, hits and returners lost.",
         why: "Whether pointing the gun at the bomber is what the second pass was missing.",
