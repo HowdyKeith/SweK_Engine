@@ -44,3 +44,51 @@ If either fails, REATTACK-STRAIGHT is VOID.
 **What it will not say.** It covers head-on only, at scale 2, with `regular` gunners, and one straighter geometry.
 
 **Cost:** 128 fights, a minute. The tool will be `tools/ship/bomberReattackStraight.mjs`. Its output, `brain/rig-results/bomber-reattack-straight.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-09; `brain/rig-results/bomber-reattack-straight.json`, 128 fights, committed unread at `404356bcf`, sha256 1c4f15ca32121f07..., then read once with `--read`)
+
+**Seen before the read, said plainly:**
+- While building the tool, seed 11 (not in the round's set).
+- There, REATTACK-STRAIGHT also fired 0 rounds in re-attacks (rounds per attack `[0,0,0]`, `[22,0,0]`, `[24,0,0]`), and the bomber survived.
+- The gate pins that fight. That early look suggested reading 1 would fail, and it did.
+- The re-attack round's gate stayed green with the geometry made an argument.
+
+**Both checks pass:**
+- check 1, the re-attack happens: 53 of 57 silent jets that left began a second attack
+- check 2, the rule flies: 2 of 96 on the ground or in the bomber
+
+| arm | rounds hit | hits after a first re-attack began | bombers shot down | rammed | jets lost to the gunners | jets flying at the end | re-attacks | jets firing in a re-attack |
+|---|---|---|---|---|---|---|---|---|
+| REATTACK | 1461 | **0** | 7 | 2 | **31** | 49 | 132 | **0** |
+| REATTACK-STRAIGHT | 1461 | **0** | 7 | 2 | **0** | 74 | 102 | **0** |
+| SILENT REATTACK | 1461 | 0 | 7 | 2 | 0 | 80 | 165 | 0 |
+| SILENT REATTACK-STRAIGHT | 1461 | 0 | 7 | 2 | 0 | 74 | 102 | 0 |
+
+**READING 1 (the second pass): NOT SHOWN.** 0 jets fired in any of 102 re-attacks, turning in at about 5.7 degrees off the nose.
+
+**READING 2 (the bomber): NOT SHOWN.** 7 against 7. No re-attack fired, so every bomber's fate was settled on the first pass, which is the same in all four arms.
+
+**READING 3 (the cost): NOT SHOWN.** It cost no jets. The registered bar asked whether it would cost *more* jets.
+
+**A CORRECTION, said plainly.** The re-attack round's RESULT offered a guess: the 27-degree turn-in might be why the re-attack does not fire. It was labelled as a reading of the geometry, not a finding. It is now refuted. A re-attack lined up within 6 degrees of head-on, inside the first pass's 8, fires no more than the 27-degree one. The cause is not the angle of the turn-in.
+
+**Not registered, said plainly as an observation.**
+- With the gunners firing, the straight re-attack lost **0** jets to the gunners against REATTACK's **31**, on the same seeds.
+- It finished with **74** jets flying against 49.
+- The 22 straight-arm jets not flying are the same in the firing and SILENT arms, so the gunners took none of them.
+- The likeliest reading: the wide 1,500 m extension brings the returning jets past the turrets on their way around, and the straight 500 m one, 2,000 m further ahead, does not. That is not measured.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, ITS SECOND PASS FIRES | 55 | did not (0 of 102) |
+| Reading 2, IT BRINGS THE BOMBER DOWN | 40 | did not (7 against 7) |
+| Reading 3, IT COSTS JETS | 30 | did not (0 against 31) |
+| Check 1, the re-attack happens | 75 | **came** (53 of 57) |
+| Check 2, the rule flies | 85 | **came** (2 of 96) |
+
+**What it does not say.**
+- It does not say why the re-attack does not fire. The recorder (`docs/BOMBER-REATTACK-RECORD.md`) finds the gun about 78 degrees off while the jet is within 650 m, on a mostly opening range.
+- The next question is the approach itself, which neither round separates out: on the closing ticks before the pass, where does the gun point, and what does the trigger predict?
+- It covers head-on only, at scale 2, with `regular` gunners.

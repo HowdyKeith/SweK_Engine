@@ -4854,14 +4854,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-reattack-record",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-RECORD.md): a diagnostic of the re-attack round's re-attacks (turn-in angle off the nose, the trigger's closest miss, gun angle, slide, break), seeds 2001-2032, firing and silent; not yet run",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-REATTACK-RECORD.md RESULT): MAIN STOP IN RANGE, GUN OFF (152 of 172 firing, 213 of 215 silent; none fired); the re-attack turns in 26.6 degrees off the nose, then spends a median 8.9 s within 650 m with the gun 78 degrees off, the range opening and the closest predicted miss 3.5 part radii; the check agrees on all 1,206,468 ticks. Why the gun is off is not measured: the closing ticks of the approach are not separated out",
         what: "0 of 108 re-attacks fired; that the 27-degree turn-in is the cause was a reading of the geometry, not measured.",
         how: "Registered: no change to the fight; the second-pass recorder's triggerView on every re-attack tick, checked against the arena's trigger; each re-attack's stop named.",
         why: "To measure why the re-attack does not fire before changing it further.",
     },
     {
         id: "bomber-reattack-straight",
-        blocker: "OPEN -- REGISTERED 2026-12-09 (docs/BOMBER-REATTACK-STRAIGHT.md): the re-attack turns in from 5,000 m ahead and 500 m aside (5.7 degrees off the nose) instead of 3,000 and 1,500 (27); seeds 2101-2132; not yet flown",
+        blocker: "DONE -- read 2026-12-09 (docs/BOMBER-REATTACK-STRAIGHT.md RESULT): all three readings NOT SHOWN: 0 of 102 straight re-attacks fired, bombers 7 against 7, and it cost no jets. That REFUTES the re-attack round's guess that the 27-degree turn-in was the cause. Unregistered, said plainly: the straight arm lost 0 jets to the gunners against 31 (74 flying against 49)",
         what: "The jet re-attack round: every re-attack, turning in about 27 degrees off the nose, fired nothing; the scripted first pass, within 8 degrees, fires.",
         how: "Registered: the re-attack pilot given a straighter geometry; readings on jets firing in a re-attack, bombers shot down, and jets lost to the gunners.",
         why: "Whether a re-attack lined up like the first pass fires like it.",

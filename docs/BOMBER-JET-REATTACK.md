@@ -88,6 +88,7 @@ Keith, 2026-12-09: "lets do the next round". This follows `docs/BOMBER-JET-SLIDE
 - **Extending wide saves the jets.** Flown out 1,500 m to the side and ahead, beyond the turrets' 400 m, the jets stop circling inside the gunners' reach. That circling cost the slide round 68 jets and this round's SLIDE 47.
 - **But the re-attack head-on pass does not fire, and it is not the first pass.** The first head-on pass from the scripted start fires and lands about 48 hits a fight here (1,544 across 32). Every re-attack, from 3,000 m ahead and 1,500 m to the side, fired nothing.
   - Why is not measured. A reading of the geometry, not a finding: the re-attack comes in at about 27 degrees off the bomber's nose (atan(1,500 / 3,000)), with a long curving pursuit. The first pass starts within about 8 degrees of head-on (465 m aside at 3,100 m). The jet's pursuit and lead may never line its gun up on a crossing target before the slide or the break turns it.
+    - **2026-12-09, later: REFUTED.** A re-attack turning in 5.7 degrees off the nose fired 0 of 102 too (`docs/BOMBER-REATTACK-STRAIGHT.md` RESULT). The recorder found the gun about 78 degrees off while in range (`docs/BOMBER-REATTACK-RECORD.md` RESULT).
 - **As before, the gunners do not decide the bomber's fate:** the firing and SILENT arms are identical in hits and bombers down.
 
 **Against the expectations (written first):**
