@@ -70,7 +70,7 @@ async function run() {
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1));
     for (const l of r.report) console.log(l);
-    console.log(`[h102] ${r.seconds.toFixed(0)} s; written ${path.relative(ENG, OUT)}`);
+    console.log(`[h102] ${r.seconds.toFixed(0)} s; written ${path.relative(ENG, OUT).replace(/\\/g, "/")}`);
 }
 
 const MAIN = !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

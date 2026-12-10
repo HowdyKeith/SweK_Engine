@@ -27,7 +27,7 @@ function write(r) {
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n");
     for (const l of r.report) console.log(l);
-    console.log(`[h103] written ${path.relative(ENG, OUT)}`);
+    console.log(`[h103] written ${path.relative(ENG, OUT).replace(/\\/g, "/")}`);
 }
 
 async function read() {

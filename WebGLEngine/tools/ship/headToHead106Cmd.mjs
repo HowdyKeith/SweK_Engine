@@ -38,7 +38,7 @@ function read() {
     const r = { rows, identity, report: H.report(rows, identity) };
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1));
     for (const l of r.report) console.log(l);
-    console.log("[h106] written " + path.relative(ENG, OUT));
+    console.log("[h106] written " + path.relative(ENG, OUT).replace(/\\/g, "/"));
 }
 
 const MAIN = !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
