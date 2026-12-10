@@ -127,7 +127,13 @@
 // gateBudget-selfcheck went red on the same line. Timed a second time, alone: 592,495 ms, exit 0. The LARGER is the basis. It stays in the general population:
 // one league training search, the shape tacticsTrain's was. The default moves 1107.5 s -> 1987.4 s with this line, which is a raised limit, so it was put to
 // Keith in the session rather than taken ("Re-pin, as practice says"). SABOTAGED (below the pin, restored): the pin back at 369,178 -> gateBudget-selfcheck's slowest row red.
-export const SLOWEST_GENERAL = { gate: "tools/ship/trainDogfightLeague-selfcheck.mjs", ms: 662471 };
+//
+// *** v4944 -- RE-PINNED TO brain/subShipCoTrain-selfcheck.mjs, THE SAME WAY, AND KEITH CHOSE IT. *** This box's durable timing run (selfchecks.mjs
+// --resume-since, serial) recorded the sub co-training gate at 899,511 ms, above trainDogfightLeague's 662,471, and gateBudget-selfcheck went red on
+// the same line in v4944's first verdict. Timed a second time, alone: 741,851 ms, exit 0 (ALL PASS). The LARGER is the basis. It stays in the general
+// population: the co-training rounds' training search, the shape the league's was. The default moves 1987.4 s -> 2698.5 s with this line, a raised
+// limit, so it was put to Keith in the session rather than taken ("Re-pin"). SABOTAGED (below the pin, restored, isolated copy): the pin back at 662,471 -> gateBudget-selfcheck's slowest row red by name.
+export const SLOWEST_GENERAL = { gate: "brain/subShipCoTrain-selfcheck.mjs", ms: 899511 };
 
 // *** v4580 -- WHAT AN ENTRY IN gate-timings.json IS, WHICH UNTIL NOW NOTHING SAID. ***
 //
