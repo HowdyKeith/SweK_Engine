@@ -4907,3 +4907,18 @@ ROUNDING ACCOUNTS FOR IT: 60 percent. NUDGE at 5 iterations past 1 cm in at leas
 `tools/ship/headToHead118.mjs` (the arms, the measure, the checks, the verdict; imports H113's scene helpers and the lab cloth, changes neither), `headToHead118Cmd.mjs` (`run`: one child per arm, trajectories written to a temp folder, the parent measures; `--from-json`), `headToHead118-selfcheck.mjs` (the verdict and checks on fabricated numbers, F32's rounding, the nudge's bounds, a short real run of BASE against H113's first rows). Results: `brain/rig-results/head-to-head118.json`.
 ### 8. What this does NOT say
 F32 rounds the network's outputs, not every multiply inside it; a real GPU also fuses and reorders. A match says the GPU's difference is the size rounding produces on this fold, not that the GPU path is bit-for-bit the port in float32. One scene, one sheet, one dt.
+
+## Round H118, RESULT (2026-12-10): ROUNDING ACCOUNTS FOR IT -- EXACTLY AT 20 ITERATIONS, AT A QUARTER OF THE GPU'S SIZE AT 5
+Run here on the CPU, 10 arms four at a time, about 25 minutes. Raw results: `brain/rig-results/head-to-head118.json`, re-reported with `node tools/ship/headToHead118Cmd.mjs --from-json`. All four checks pass; check 2 (BASE's crossings equal H113's CPU rows at all 300 steps, both k) says this is H113's CPU path, unchanged.
+`VERDICT ROUNDING ACCOUNTS FOR IT; A 1E-7 M NUDGE GROWS PAST 1 CM IN 1 OF 3 SEEDS AT 5 ITERATIONS AND 0 OF 3 AT 20`
+| Largest distance from BASE over 300 steps | 5 iterations | 20 iterations |
+|---|---|---|
+| H113's GPU (what was being explained) | 4.342e-2 m | 1.12e-3 m |
+| F32 (network outputs rounded to float32) | 1.031e-2 m (0.24 of the GPU's) | 1.072e-3 m (0.96 of the GPU's) |
+| NUDGE seeds 1 / 2 / 3 (a 1e-7 m start) | 7.5e-3 / 1.24e-2 / 7.5e-3 m | 1.13e-3 / 1.12e-3 / 1.45e-3 m |
+- **At 20 iterations the explanation is complete.** F32 drifts to 1.07 mm against the GPU's 1.12 mm, and three unrelated 1e-7 m nudges land at 1.1 to 1.4 mm. Any rounding-sized difference grows to about a millimetre on this fold, whatever its source.
+- **At 5 iterations the fold is far more sensitive** (a 1e-7 m nudge is 1e-4 m by step 10 and up to 1.2 cm later), and every rounding-sized difference grows to centimetres. But F32 and the nudges reach 0.75 to 1.24 cm while the GPU reached 4.3 cm, three to six times more. F32 passes the registered band (1/5 to 5) at 0.24, near its edge. Read plainly: the GPU's drift is the same kind as rounding's, and bigger than rounding only the outputs makes. The likely reason, **not tested here**, is that the GPU rounds inside the network too (every layer in float32), so it adds a larger difference every call than F32 does.
+- No arm crossed itself in DAT's scope, at either count; every arm finite with its pins on target.
+**Expectations:** ROUNDING ACCOUNTS FOR IT (60): **hit**. NUDGE at 5 iterations past 1 cm in at least 2 of 3 (55): **missed** -- 1 of 3 (the other two peak at 7.5 mm). NUDGE at 20 past 1 cm in 0 of 3 (75): **hit**. Every check green (85): **hit**.
+**For the lab.** At 5 iterations the CPU and GPU folds should not be expected to match frame for frame: any difference the size of float32 rounding becomes a different, equally valid fold within a few hundred steps. At 20 they stay within about a millimetre. Nothing here suggests the GPU path is computing something else.
+**What this does NOT say.** F32 rounds outputs only; a run with the whole forward pass in float32 on the CPU would test whether that closes the 5-iteration gap. One scene, one dt, three seeds.
