@@ -2949,6 +2949,14 @@ export const NEXT_ROUNDS = [
         why: "Whether any compliance gets XPBD meaningfully closer to the per-step minimum, or whether it drifts with more iterations whatever the compliance.",
     },
     {
+        id: "xpbd-substeps",
+        blocker: "OPEN",
+        progress: "2026-12-10 -- registered (brain/HEAD_TO_HEAD.md Round H117) and built (tools/ship/headToHead117.mjs, gated, 10 sabotages red); the run is in progress.",
+        what: "H115 found XPBD's step gap stops falling past 20 iterations at dt 1/300; whether substeps (S sub-frames of dt/S) close it where iterations did not.",
+        how: "Round H117: bending 0.01/1/100 x substeps 1/4/20 x iterations per substep 1/5/20 on H116's reference; check 5 holds the S = 1 arms to H115's run to the last digit.",
+        why: "Substepping is the standard answer to XPBD's stiffness and iteration-count problems; H96's yardstick can say how far it gets toward NeDO's per-step minimum (not toward the true motion).",
+    },
+    {
         id: "server-zoom-on-resize",
         blocker: "CLOSED",
         closed: "2026-12-09 -- CONFIRMED, then fixed: measured in Chromium, a 1900 px load resized to 1400 kept 100% where a fresh 1400 load reads 90% (and 100% at 1100x700 where a fresh load reads 80%). The automatic scale is now re-read on resize while nobody has picked one; a picked scale stays. Held by tools/ship/serverZoom-selfcheck.mjs, sabotaged two ways.",
@@ -3678,6 +3686,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-pvlp011-or-weight",
+        waiting: "2026-12-10 -- checked from the cloud sandbox: Ache 2019's supplement (Figure S3B) is not reachable here (the literature host is not on this environment's network). Per Part 122's registration the figure is read on the rig (or from the supplement PDF Keith supplies) and this round waits; no number typed from memory.",
         blocker: "OPEN -- REGISTERED 2026-12-06 as Part 122 (renumbered from 112 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): discs that pop on (Ache 2019 Figure S3B, read off the figure first), DIV against SUB on LPLC2's share; the figure not yet read, no code",
         what: "From Part 121 (renumbered from 111 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): PVLP011 in V_i1's place (DIV, b 0.449) brings the Giant Fibre's peak times to 3.8 ms of the fly's, against the base's 4.3 -- but NONE (no inhibition at all) is 2.8 and SUB (W_LPLC2 x 0.567) 2.3. So the peak times do not need the inhibition, and the bar Part 111 cleared was weak.",
         how: "Register first: a test that can tell a divisive PVLP011 from a smaller excitatory weight -- a stimulus where they part (two looms at once, or a loom after a long dim, where divisive gain and a weight change predict different peak heights or times) -- with the forms, the fly's numbers to compare with, and the rule fixed before any run.",
