@@ -3,7 +3,7 @@
 //   "exp" is the 10 s exponential stimulus of Round 44 (segment 4); "az:rv" the collision course of Rounds 35 to 50 (7 to 37 px at 4x, 14 degree start).
 import * as C from "./crabMlg1.mjs";
 import { loomingEllipse } from "./stealthLoomStimuli.mjs";
-const [pol, geo] = process.argv.slice(2, 4), [g, hT, kap, qq, c50, nn, wc] = process.argv.slice(4, 11).map(Number);
+const [pol, geo] = process.argv.slice(2, 4), [g, hT, kap, qq, c50, nn, TT, wc] = process.argv.slice(4, 12).map(Number);
 if (process.argv.length !== 12 || !["both", "on"].includes(pol) || [g, hT, kap, qq, c50, nn, TT, wc].some((x) => !Number.isFinite(x))) throw new Error("crabRamp62: polarity, geometry and eight numbers");
 const S = 4, W = 180 * S, H = 60 * S, fps = 30, N = 300, P = { polarity: pol, driftGain: g, driftScope: "segment", textureGain: hT, textureScale: kap, textureMotion: qq, ...(c50 > 0 ? { contrastKnee: [c50, nn] } : {}), ...(TT > 0 ? { onsetRamp: TT } : {}) };
 let mk, seg;
