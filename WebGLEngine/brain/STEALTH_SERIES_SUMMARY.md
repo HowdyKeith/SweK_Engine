@@ -1,4 +1,4 @@
-# The stealth series, summarised (79 rounds, numbered 1 to 81; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (80 rounds, numbered 1 to 82; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -125,6 +125,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 79 | does the crab network's response have the moving-below-static gap at 0.6 to 1? | SUPPORTED as registered (4 of 4 cases: high gap above 0 and above the low gap; sizes 0.006 to 0.096 in R units, small against the animals' 0.17; reads committed runs; first run crashed on a loader slice, fixed before any result) |
 | 80 | held-out contrast-by-moving interaction, and the crab network against it | NOT SUPPORTED (two moving shifts add +1.44 over one; the network adds at most +0.29 over the free interaction and is below it in 4 of 4 cases) |
 | 81 | the crab network's moving-below-static gap in probability units (grey-fitted readout) | NOT SUPPORTED (2 of 4 cases in the band: high gap G1 +0.176, G2 +0.118, G3 +0.014, exponential +0.085 against observed +0.174; low-contrast reversal not reproduced; target set post hoc) |
+| 82 | bootstrap over crabs for Round 81's predicted gap | NOT SUPPORTED (predicted interval includes 0.174 in 1 of 4; but the observed gap is itself [+0.049, +0.295], and the G2 and exponential intervals lie inside it; readout uncertainty only) |
 
 
 ## 9. Reproducing
