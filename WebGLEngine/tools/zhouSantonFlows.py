@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # WebGLEngine/tools/zhouSantonFlows.py -- Round 70 of brain/STEALTH_ROUNDS_WIP.md: renders the Santon et al. 2025 treadmill stimuli (an ellipse expanding exponentially for 10 s, plain / static stripes / stripes moving DOWN at 4 Hz, Weber contrast 0.2 to 1) into the frame of ONE loom-detection unit and computes its optical-flow fields with the Hassenstein-Reichardt code of ClarkLabCode/LoomDetectionANN (run, not copied). Written BEFORE any run.
+#   (Round 71 adds --T SECONDS, the duration of the 10-to-53-degree exponential expansion, default 10; the stripes keep their 4 Hz.)
 #   PYTHONPATH=tools/zhouShim venv/bin/python tools/zhouSantonFlows.py --repo /home/user/clarklabcode/loomdetectionann --out brain/zhouLrfRuns/santon_flows.npz [--gate]
 # Geometry of the unit's frame (the repository's own): 64 x 64 pixels, azimuthal-equidistant map of a 60 degree receptive field (theta = distance/23.5 pixels x 30 degrees; x = vertical axis, up positive, y = horizontal, z = viewing axis), built with the repository's get_angle_matrix and get_coord_matrix. Each pixel is the mean of 3 x 3 sub-pixels (anti-aliasing).
 # Stimulus (the series' stealthMotion.ellipseStimulus, in angles): vertical diameter dV(t) = 10 * (53/10)^(t/10) degrees, horizontal diameter dH = dV * 74/53, centred on the axis; background luminance 1; dark ellipse 1 - wc; stripes: 3 cycles over the ellipse height, dark (1 - wc) for 1/6 of a cycle and light (1 + wc) otherwise; moving stripes shift DOWN by 4 cycles/s. (Twice the series' 0.5 luminance scale, so that a Weber contrast of 1 is a luminance step of 1, the size of the object step in the training frames.)
@@ -7,7 +8,7 @@
 # Output: for each of the 15 stimuli (stripes in none/static/moving x wc in 0.2 0.4 0.6 0.8 1), the effective input X[step, 144] (sum over the four flow fields of the field rotated by -k, k = [0, 2, 1, 3], so that a filter's response is <X, W>), float32.
 # --gate: only checks the renderer against the repository's own ball renderer (a bright disc, 15 degree angular radius, same frame) and prints the fraction of pixels differing by more than 0.5.
 import sys, os, argparse, numpy as np
-ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--out", default=None); ap.add_argument("--gate", action="store_true"); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--out", default=None); ap.add_argument("--gate", action="store_true"); ap.add_argument("--T", type=float, default=10.0); a = ap.parse_args()
 sys.path.insert(0, os.path.join(a.repo, "stimulus_core"))
 import optical_signal as opsg, flow_field as flfd
 K, L, PAD, SS = 12, 4, 8, 3
@@ -50,8 +51,8 @@ out = {}
 for stripes in ("none", "static", "moving"):
     for wc in (0.2, 0.4, 0.6, 0.8, 1.0):
         filt = np.zeros((1, K * K, 4)); seq = []
-        for n in range(1, int(round(10.0 / SAMPLE_DT)) + 1):
-            f = ellipse_frame(n * SAMPLE_DT, stripes, wc)
+        for n in range(1, int(round(a.T / SAMPLE_DT)) + 1):
+            f = ellipse_frame(n * SAMPLE_DT, stripes, wc, T=a.T)
             filt, cur = flfd.get_filtered_and_current(filt, f[None], corners, sf, K, L, PAD, DT, DELAY)   # the repository's order: update the filtered signal, then the flow from (updated filtered, current)
             UV = flfd.get_flow_fields(filt, cur, corners, K, L, PAD)
             seq.append(np.zeros(K * K) if np.ndim(UV[0]) == 1 else eff(UV))   # a frame with no flow anywhere is stored as zeros (the repository marks it with a single -1)
