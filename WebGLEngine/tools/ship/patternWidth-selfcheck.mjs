@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/patternWidth-selfcheck.mjs
 //
-// Run: node tools/ship/patternWidth-selfcheck.mjs   (~0.39s -- MEASURED)
+// Run: node tools/ship/patternWidth-selfcheck.mjs   (~0.95s -- MEASURED, median of 3 alone at v4944: 1070, 945, 895 ms; it read ~0.39s when this line was written)
 //
 // v4418 -- *** SIX INSTANCES OF ONE DEFECT SPECIES AND NOTHING HAD EVER LOOKED FOR IT. ***
 //

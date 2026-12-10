@@ -21,7 +21,8 @@ import { MirrorTally } from "../../brain/rl/mirrorTally.mjs";
 import { mixedLives } from "../../brain/rl/mixedLives.mjs";
 
 export { SO };
-const N_LIVES = 1200, RESULTS = "brain/flyGainOracleRound.jsonl", SEED = 20261212, G = 2, TAU = 175, RECHECK = 50, BAR = 0.02;
+const N_LIVES = 1200;
+export const RESULTS = "brain/flyGainOracleRound.jsonl", SEED = 20261212, G = 2, TAU = 175, RECHECK = 50, BAR = 0.02;
 export const H1 = mixedLives(780000000, N_LIVES), H2 = mixedLives(790000000, N_LIVES), SETS = Object.freeze({ 1: H1, 2: H2 });
 export const { ARMS, SEEDS } = SO;
 export const WAYS = Object.freeze(["before", "len", "mirror"]);
