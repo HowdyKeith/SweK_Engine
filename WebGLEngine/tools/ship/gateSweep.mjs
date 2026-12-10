@@ -17170,6 +17170,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the sixty gates the six-branch merge and H89 to H102 brought that no closing named (the bomber re-attack and second-pass rounds, the sleigh and the Christmas models, series B navigation's avoid, ship-aware and energy-adaptive studies, the fly gain-direction and long take-off gates, H89 to H102 and the NeDO training job): each run three times alone on this box by boxTimings --record, every one exit 0; the slowest are flyGainDirectionGate (84 s) and nedoClothProposer (60 s).",
     }),
+    since653: Object.freeze({
+        at: "the sandbox round after v4943 (unshipped): A, B and E", swept: 17, green: 17, red: 0,
+        added: Object.freeze([
+            "tools/ship/headToHead115-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze(["tools/ship/devicePresent-selfcheck.mjs (the flag row reads tools/ship/presentArgs.mjs's probe, not a literal --use-angle=vulkan)", "tools/ship/lightingCost-selfcheck.mjs (section 4: the committed rig reports' sea haze asserted)"]),
+        verdict: "A: splatGpuPage and gpuTimerOverlay were red under v4942's --use-angle=vulkan, and so on this box were pageShot, fsrThreeWorld and devicePresent -- the reverse of v4942's reading on the same browser build. PRESENT_ARGS is now chosen per boot by tools/ship/presentArgs.mjs (first candidate whose device survives 60 frames); all 16 PRESENT_ARGS gates green alone, three probe sabotages logged. B: lightingCost section 4, four sabotages red. E: H115 built and run, NOT WEIGHED (reference 97.48 percent converged); its gate green, five sabotages red after two inputs were fixed.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
