@@ -69,15 +69,23 @@ const placePins = (model, x, targets) => {
 export function step(state, model, ctx, opts) {
     const g = stepBody(state, model, ctx, opts);
     let r = g.next();
-    while (!r.done) r = g.next(forward(opts.weights, r.value.input, r.value.pinned, r.value.graph));
+    while (!r.done) r = g.next(r.value.dat ? datOf(r.value.dat) : forward(opts.weights, r.value.input, r.value.pinned, r.value.graph));
     return r.value;
 }
+// H109: DAT's fractions are a request the step body yields too, answered by the JavaScript port here and in stepAsync
+// unless stepAsync is handed the GPU kernel (opts.dat = physics/learned/datWgsl.mjs's makeDatGpu(device)).
+const datOf = (q) => datFractions(q.origin, q.disp, q.pairs, q.faces, q.edges, q.gamma);
 
-// opts.network(input, pinned, graph) -> Promise<{ update, logScale, rawGradient }>.
+// opts.network(input, pinned, graph) -> Promise<{ update, logScale, rawGradient }>; opts.dat (H109), optional:
+// { fractions(origin, disp, pairs, faces, edges, gamma) -> Promise<Float64Array> }.
 export async function stepAsync(state, model, ctx, opts) {
     const g = stepBody(state, model, ctx, opts);
     let r = g.next();
-    while (!r.done) r = g.next(await opts.network(r.value.input, r.value.pinned, r.value.graph));
+    while (!r.done) {
+        const q = r.value.dat;
+        r = g.next(q ? (opts.dat ? await opts.dat.fractions(q.origin, q.disp, q.pairs, q.faces, q.edges, q.gamma) : datOf(q))
+                     : await opts.network(r.value.input, r.value.pinned, r.value.graph));
+    }
     return r.value;
 }
 
@@ -101,8 +109,12 @@ function* stepBody(state, model, ctx, opts) {
     // H107: self-contact. sc = { faces, edges, filter, detect(x) -> pairs }. The pairs belong to the snapshot: detected
     // with it, carried with it across steps, and re-detected whenever DAT refreshes it (Solver._truncate).
     const sc = opts.selfContact || null;
-    const project = (proposed, from) => datProject(state.reference, proposed, from, radius,
-        sc && (state.pairs.vt.length || state.pairs.ee.length) ? datFractions(from, proposed.map((q, i) => q - from[i]), state.pairs, sc.faces, sc.edges, cfg.gamma) : null);
+    const project = function* (proposed, from) {
+        let fractions = null;
+        if (sc && (state.pairs.vt.length || state.pairs.ee.length))
+            fractions = yield { dat: { origin: from, disp: proposed.map((q, i) => q - from[i]), pairs: state.pairs, faces: sc.faces, edges: sc.edges, gamma: cfg.gamma } };
+        return datProject(state.reference, proposed, from, radius, fractions);
+    };
     const refreshTo = (positions) => { state.reference = Float64Array.from(positions); if (sc) state.pairs = sc.detect(state.reference); };
     if (!state.reference) refreshTo(x);
     // self-contact switched on mid-run (the lab's switch): the snapshot is kept, its pairs detected now. A run that has sc from
@@ -112,13 +124,13 @@ function* stepBody(state, model, ctx, opts) {
     if (target !== inertial) {
         candidate = Float64Array.from(x);
         for (let r = 0; r < cfg.prepareRefreshes; r++) {
-            const p = project(target, candidate);
+            const p = yield* project(target, candidate);
             candidate = p.positions;
             if (!p.refresh) break;
             refreshTo(candidate);
         }
     } else {
-        const p = project(inertial, x);
+        const p = yield* project(inertial, x);
         candidate = p.positions;
         if (p.refresh) refreshTo(candidate);
     }
@@ -134,7 +146,7 @@ function* stepBody(state, model, ctx, opts) {
         const proposed = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) proposed[i] = candidate[i] + out.update[i];
         if (ctx.pinTargets) placePins(model, proposed, ctx.pinTargets);
-        const p = project(proposed, candidate);
+        const p = yield* project(proposed, candidate);
         if (p.refresh) refreshTo(p.positions);
         const moved = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) moved[i] = p.positions[i] - candidate[i];
