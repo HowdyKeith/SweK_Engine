@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h104",
+ "kind": "rounds",
+ "rounds": [
+  "104"
+ ],
+ "target": {
+  "gpu": "any"
+ },
+ "priority": 7,
+ "created": "2026-12-10T20:31:13Z",
+ "commit": "5abb28cbae631165df2eafb0ccf928b4263ed286",
+ "by": "Greener",
+ "note": "H104: H102 part I at 300 steps on H101's reference, three sheets in parallel; gates wiring the cloth proposer into the lab",
+ "sig": "6fa23b789fd601481fd0b83e25df5182a1f4b63b803370499f3a1d41cb556862"
+}
