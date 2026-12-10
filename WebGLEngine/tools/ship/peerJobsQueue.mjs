@@ -165,10 +165,17 @@ export function claim(io, q, job, peer, now) {
     }
     return { won: false, why: "push refused 4 times" };
 }
-/** Refreshes a claim's heartbeat (only the claimant's own file changes). */
+/**
+ * Refreshes a claim's heartbeat (only the claimant's own file changes).
+ * 2026-12-10: the checkout is made equal to the remote FIRST, as every other write here does. Before, beat read the claim from whatever this checkout last held, so a
+ * claim another peer had taken over (stale), or one removed by a finish, fail or cancel, still read as this peer's: the beat was committed on the old copy and the
+ * rebase onto the remote conflicted on that one file, every tick ("heartbeat not pushed: rebase conflicted"). Now such a beat is refused by name and nothing is written.
+ */
 export function beat(io, q, id, peer, now) {
+    sync(io, q);
     const f = path.join(q.dir, "claims", id + ".json"), r = readJson(io, f);
-    if (!r.ok || r.value.peer !== peer.name) return { ok: false, why: "not this peer's claim" };
+    if (!r.ok) return { ok: false, why: "not this peer's claim: there is no claim on the queue any more (finished, failed or cancelled)" };
+    if (r.value.peer !== peer.name) return { ok: false, why: `not this peer's claim: ${r.value.peer} holds it now` };
     io.fs.writeFileSync(f, J({ ...r.value, beat: new Date(now).toISOString() }));
     return publish(io, q, `beat ${id}`);
 }
