@@ -1741,3 +1741,10 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if the interval includes 0 in at least 3 of 4 cases. Otherwise NOT SUPPORTED.
 **Predictions.** G1 includes 0: 90%; G2: 70%; G3: 10%; exponential: 55%; rule (at least 3 of 4): 55%.
 **NOT CHECKED:** the tuned constants' uncertainty; a held-out version; the low-contrast gap (Round 81 found its sign not reproduced).
+
+
+## Round 83 RESULT (2026-12-10; read once with `tools/crabProb83Agg.py`, output as printed)
+**SUPPORTED as registered** (3 of 4 cases include 0). The verdict is not blind (see the registration). All four case predictions held (G1 yes, G2 yes, G3 no, exponential yes).
+- Predicted minus observed high-contrast gap, paired over 2000 crab resamples: G1 [-0.141, +0.154] (median 0.000); G2 [-0.189, +0.086] (median -0.057); G3 [-0.281, -0.034] (median -0.163); exponential [-0.218, +0.050] (median -0.091).
+- *Inference.* On the paired comparison the crab network at three of four geometries (G1, G2, exponential) is not distinguishable from the animals' high-contrast gap; G3, the slowest approach of the three collision courses (r/v 0.4), is under it by 0.03 to 0.28. The medians are negative for all four (the network under-predicts or matches the gap, never over-predicts). The reason these intervals include 0 is partly that the observed gap is itself uncertain over about 0.25 (Round 82); it is a statement of compatibility, not of agreement.
+- Not covered: the low-contrast gap (Round 81: not reproduced), the uncertainty of the tuned constants, any held-out evidence. Everything here uses constants chosen on the same animals (Rounds 56 to 58) and a split chosen after seeing the rates (Round 78). The series earlier comparisons against the same data did not transfer to another geometry (Rounds 44, 45), so I do not read this as a result for animals.
