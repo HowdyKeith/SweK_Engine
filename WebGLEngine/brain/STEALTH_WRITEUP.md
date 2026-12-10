@@ -1,6 +1,6 @@
 # Can fly and crab looming-detector models reproduce the stripe effect in Santon et al. 2025?
 
-Draft write-up of the stealth series (75 rounds, with 65 and 66 not run; 2026-11-15 to 2026-12-10). Every number is from code in `brain/` and traced to a numbered round in `brain/STEALTH_ROUNDS_WIP.md`; `brain/STEALTH_SERIES_SUMMARY.md` has the round index and reproduction commands. Statements marked *Inference* are my reading, not a test result.
+Draft write-up of the stealth series (76 rounds, with 65 and 66 not run; 2026-11-15 to 2026-12-10). Every number is from code in `brain/` and traced to a numbered round in `brain/STEALTH_ROUNDS_WIP.md`; `brain/STEALTH_SERIES_SUMMARY.md` has the round index and reproduction commands. Statements marked *Inference* are my reading, not a test result.
 
 ## Summary
 - **Question.** Santon et al. 2025 report that broadclub cuttlefish pass dark stripes downward over their body when approaching crabs, and that in a treadmill experiment (55 crabs, 754 trials: 257 grey, 497 striped) stripes moving downward lower the crabs' response to an expanding ellipse. Does a looming-detector model reproduce this, and by what mechanism?
@@ -24,7 +24,7 @@ Draft write-up of the stealth series (75 rounds, with 65 and 66 not run; 2026-11
 
 ## Interpretation
 - *Inference.* Most of the earlier models' gains over the plain-rate null reflect the mapping from contrast to behaviour. The null used in rules B and C is two constants, which does not allow a free per-contrast curve, so passing B was a weaker test than Round 64's. Round 64 compares models at the same scale, but the earlier B margins (5.6 to 9.0) were not re-scored against a per-contrast null, which I did not do.
-- *Inference.* In this data the stripe-specific effect beyond contrast is small, and no model tried separates it from one constant moving shift. That is a statement about this file and these models, not about cuttlefish or crabs.
+- *Inference.* In this data the stripe-specific effect beyond contrast is not shown to be large: a simulation of the held-out test (Round 76) says it sees a moving shift of 0.75 logit units or more at power 0.91 but one of 0.5 at only 0.48, and the observed shift is -0.435, so "small" means "under about 0.75 logit units", not "absent". No model tried separates it from one constant moving shift. That is a statement about this file and these models, not about cuttlefish or crabs.
 - The series' honest positive results are narrow: the receding-alarm explanation (polarity), the fly's insensitivity to stripes, and a rate predictor that works in a speed window near r/v 0.6.
 
 ## Limits and not checked
@@ -35,4 +35,4 @@ Draft write-up of the stealth series (75 rounds, with 65 and 66 not run; 2026-11
 
 ## Reproduction
 Reproduction commands are in `brain/STEALTH_SERIES_SUMMARY.md`. Round 64: `node brain/crabOffsets64Agg.mjs` (reads committed runs only).
-Rounds 70 to 75 (73: `zhouSantonAgg73.py`; 74: `zhouOffsets74Agg.py`; 75: `zhouOffsets75Agg.py`): `python3 -I tools/zhouSantonAgg.py`, `zhouSantonAgg71.py`, `zhouSantonAgg72.py` (post hoc `zhouSantonCells72.py`) read the committed flows in `brain/zhouLrfRuns/`.
+Rounds 70 to 76 (73: `zhouSantonAgg73.py`; 74: `zhouOffsets74Agg.py`; 75: `zhouOffsets75Agg.py`; 76: `zhouPower76Agg.py`): `python3 -I tools/zhouSantonAgg.py`, `zhouSantonAgg71.py`, `zhouSantonAgg72.py` (post hoc `zhouSantonCells72.py`) read the committed flows in `brain/zhouLrfRuns/`.

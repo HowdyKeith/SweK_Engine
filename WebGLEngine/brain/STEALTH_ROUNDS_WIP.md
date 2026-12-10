@@ -1623,3 +1623,12 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Setup.** Parametric simulation on the real 497-trial design, probabilities from the per-contrast fit, plus a moving shift of -delta (delta 0 to 2), 400 simulations each, the Round 74 held-out gain M1 - M0 with its rule threshold (gain > 2), no crab random effect (so the simulated trials are more independent than real ones: power is, if anything, overstated).
 **Verdict rule.** SUPPORTED (the data could detect a modest effect) if power is at least 0.8 for a shift of 0.5 logit units or less; otherwise NOT SUPPORTED.
 **Predictions.** P1: power at delta 0 is below 0.1: 85%. P2: the smallest delta with power at least 0.8 lies in 0.75 to 1.25: 60%. Verdict NOT SUPPORTED: 80%.
+
+
+## Round 76 RESULT (2026-12-10; read once with `tools/zhouPower76Agg.py`, output as printed)
+**NOT SUPPORTED** (power at 0.5 logit units is 0.48, below the 0.8 the rule asked). P1 and P2 held.
+- Real data: the moving shift in M1 (full-data fit) is -0.435 logit units; held-out gain +1.41.
+- Power (gain > 2) by true moving shift: 0 -> 0.01; -0.25 -> 0.09; -0.50 -> 0.48; -0.75 -> 0.91; -1.00 -> 0.99; larger -> 1.00. Smallest shift with power at least 0.8: 0.75.
+- Medians of the simulated gain: -0.59 at no shift, +1.94 at -0.50, +6.21 at -0.75.
+- *Inference.* The held-out test would reliably have seen a moving shift of 0.75 logit units or more but sees one of 0.5 only about half the time. The observed shift (-0.435) lies in the range the test cannot separate from zero, so Rounds 64, 74 and 75 do not show that the stripe-specific effect is small; they show it is under about 0.75 logit units, which at base rates 0.3 to 0.8 is a change of roughly 0.1 to 0.18 in probability. That is a corrected reading of the write-up's line that the stripe-specific effect beyond contrast "is small".
+- Caveats: simulation with independent trials (no crab random effect), so power is, if anything, overstated; the shift is applied equally at all contrasts, whereas the observed deficit sits at 0.2 and 0.8 to 1 (Round 63, 64).

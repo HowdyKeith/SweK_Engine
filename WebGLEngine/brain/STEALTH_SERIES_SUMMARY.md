@@ -1,4 +1,4 @@
-# The stealth series, summarised (73 rounds, numbered 1 to 75; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (74 rounds, numbered 1 to 76; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -119,6 +119,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 73 | are the trained loom filters blind to stripe direction? (up versus down moving stripes) | SUPPORTED as registered (relative difference under 2.5 percent), but for the inward unit the up-down difference is 0.1 to 0.64 of the moving-static gap: mostly non-directional, a minor directional part |
 | 74 | Round 64's test (per-contrast offsets, moving shift, then unit response) for the trained inward loom unit | NOT SUPPORTED (inward M2 - M1 +1.47 at 1.25 s, -0.37 at 2.5 s; the pass in R71/72 is the contrast mapping) |
 | 75 | bootstrap over crabs for Round 74's held-out gains | NOT SUPPORTED (every interval includes 0: M1 - M0 +1.41 [-3.74, +6.31]; inward M2 - M1 +1.48 [-4.53, +6.87] at 1.25 s) |
+| 76 | power of the held-out test to see a moving-stripe shift | NOT SUPPORTED as registered (power 0.48 at 0.5 logit units, 0.91 at 0.75; the observed shift -0.435 is in the range the test cannot separate from zero) |
 
 
 ## 9. Reproducing
