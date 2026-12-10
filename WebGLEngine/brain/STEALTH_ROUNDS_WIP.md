@@ -1616,3 +1616,10 @@ Inference (labelled): this is the first model in the series to fit the static st
 - Inward M2 - M1 at T 1.25 s: +1.48 [-4.53, +6.87]; at 2.5 s: -0.37 [-3.05, +2.07].
 - Every interval includes 0 by a wide margin (half-widths 2.5 to 5.7 units), so the gains of Round 64 and Round 74 (+1.4 to +2.5) are not distinguishable from zero, and neither are the differences between the unit's response and a single moving shift. This also qualifies Round 64's +2.48 at G1 (its own interval was not computed; not checked here).
 - The resampling is over 55 crabs, one data file; the intervals say how much the sum moves with which crabs are drawn, not whether the model form is right.
+
+
+## Round 76 REGISTRATION: power of the held-out test to see a moving-stripe shift (written 2026-12-10 BEFORE it was run; `tools/zhouPower76Agg.py` committed first)
+**Why.** Rounds 64, 74 and 75 found gains of +1.4 to +2.5 with intervals including 0. That is a null only as strong as the test's power. How big a moving-stripe shift (in logit units, in the animals' suppressing direction) would the test have detected?
+**Setup.** Parametric simulation on the real 497-trial design, probabilities from the per-contrast fit, plus a moving shift of -delta (delta 0 to 2), 400 simulations each, the Round 74 held-out gain M1 - M0 with its rule threshold (gain > 2), no crab random effect (so the simulated trials are more independent than real ones: power is, if anything, overstated).
+**Verdict rule.** SUPPORTED (the data could detect a modest effect) if power is at least 0.8 for a shift of 0.5 logit units or less; otherwise NOT SUPPORTED.
+**Predictions.** P1: power at delta 0 is below 0.1: 85%. P2: the smallest delta with power at least 0.8 lies in 0.75 to 1.25: 60%. Verdict NOT SUPPORTED: 80%.
