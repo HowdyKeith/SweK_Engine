@@ -108,6 +108,8 @@ sec("6. THE CHECKS");
 {
     const C = (r, mix = "far-both") => X.checksOf(r, mix);
     ok("!! sixteen searches, plain:4 to plain:19 once each, the registered recipe, one start, the weights fit, every record marked: no failure, for either mix", C(full()).length === 0 && C(full("deep-plain"), "deep-plain").length === 0);
+    const rev = full().reverse(), shuf = full().sort((p, q) => ((p.index * 7) % 16) - ((q.index * 7) % 16));
+    ok("!! the order of the lines does not matter: a ledger written backwards and one in a scrambled order pass every check (the searches are put in index order before they are read), and the report lists them in index order", rev[0].index === 19 && C(rev).length === 0 && shuf[0].index !== 4 && C(shuf).length === 0 && X.reportLines(rev, "far-both").filter((l) => /^      k \d+:/.test(l)).map((l) => Number(/^      k (\d+):/.exec(l)[1])).join() === Array.from({ length: 16 }, (_, i) => 4 + i).join());
     const miss = full().filter((r) => r.index !== 9), dup = [...full(), rec(5)];
     ok("!! a missing search is named (4 to 8 and 10 to 19), a search twice is named, an empty ledger reads 'none'", C(miss).some((x) => /^plain has the searches 4,5,6,7,8,10,11,12,13,14,15,16,17,18,19 \(it needs 4 to 19, once each\)$/.test(x)) && C(dup).some((x) => /plain has the searches 4,5,5,6/.test(x)) && C([]).some((x) => /plain has the searches none/.test(x)));
     ok("!! a record of another family is counted and named", C([...full(), { ...rec(3), family: "cx", spec: "cx:3" }]).some((x) => /^1 record\(s\) of a family other than plain$/.test(x)));
