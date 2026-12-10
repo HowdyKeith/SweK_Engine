@@ -47,3 +47,58 @@ The search seeds are the same in all three arms; **the trajectories diverge at t
 
 ## 6. Not in this round
 New circuit-family or station-family searches; the plain-priced family (its price is a second change); a larger training set, another recipe, width or start; a change to the pool filter, the held-out or the champion rule; flying the ineligible new searches; the rule's own mix; a pairing of the arms by search seed (post hoc, if at all); anything on the rig.
+
+## 7. RESULT (written after the one report was read; `brain/plainMixReport.txt`, sha256 f7c79f7e9353873591ed028a7631683fd69991e306593b3c7e267a57e340c17b, 98 lines, run once, exit 0)
+
+**What was done, in the registered order.** The registration was committed before any code. `trainPlainMix.mjs` (sha256 d590468240b78324a51cbc124283751d831a0840a02b3feee02a3b4d4d731166) was gated and swept (201 mutants, 200 caught by name, 1 argued equivalent) and `takePlainMix.mjs` (sha256 5133e1d968cc85496d0e40dfefee034f854e1b67e640e820845f2cbe4f4e46aa) was gated and swept (339 mutants, 336 caught, 3 argued equivalent); both sweeps are logged in their gates' headers, and both logs say plainly that the full first pass was not re-run against the final gate. FB was trained, then DP (`--runs 20`, 4 workers, one arm after the other); both ledgers were committed whole before any dive of a new block was flown. The 28 flights (12 FB, 16 DP, the plan's command lines unchanged) were run by a driver of my own, two flights at a time with two workers each, every one exit 0, and committed whole (two of them in an earlier commit labelled PARTIAL). The DEV smoke on seeds 1 to 4 ran on scratch files that are not committed; the registered report was then run once. **A reading of the smoke report happened before the registered one, as step 6 allows. Its FB lead of +0.0406 (11 of 12 above 0) is on seeds 1 to 4, which lie inside FB's own training set; it is a pipeline check, it is not a result and no sentence below uses it except where it is named as the smoke.** Its OLD block reproduced round 11's nine leads to four places, which is the one useful thing it said about the reader.
+
+**The checks.** All eight pass on the registered blocks (SPECS, ELIGIBLE, ARMS, WEIGHTS, BLOCKS, KEYS, SCORES, DISJOINT; 37 files, no dive in two of them), so both verdicts are weighed.
+
+**Verdict 1 (FB against the rule): `THE FAR-AND-BOTH MIX IS BELOW THE RULE`.** 12 eligible FB searches, mean far-and-both lead -0.0157 (sd 0.0132), 3 of 12 above 0 (plain:5 +0.0043, plain:9 +0.0000, plain:18 +0.0008; the other nine are -0.0106 to -0.0363), exact sign-flip over 4096 assignments, p- 0.0020 (p+ 0.9983). **The mix aimed at far and both dives does not lead on far and both dives; it flies below the rule on them, on blocks it never saw.**
+
+**Verdict 2 (FB against OLD): `THE FAR-AND-BOTH MIX CANNOT BE TOLD APART FROM THE FOUR-KIND MIX`.** FB mean -0.0157 against OLD mean -0.0088 (sd 0.0123, 2 of 9 above 0), difference -0.0068, exact permutation over 293930 splits, p+ 0.8767, p- 0.1233. The difference points toward TRAILS and stops short of 0.05; the registration said this test has about one chance in two of reaching it for a true difference of 0.008, so a difference of that size is not excluded in either direction.
+
+**What the two verdicts say, in the registration's terms.** The registered case "BEATS with FB at or above 0" (a deficit that belongs to the equally weighted fitness and not to the net) did not occur and FB is not even near it. A fitness aimed at far and both gave 16 searches that, as a group, fly below the rule there. So **the plain family's far-and-both deficit is not repaired by narrowing the training set to those two kinds**; a reading of it as only the dilution of an equally weighted fitness is not supported. It does not say that the mix is irrelevant (Q4 below is one reading of where it shows), and it does not say anything about the circuits, other recipes, widths, starts or a larger training set, as registered.
+
+**Reported readings (Q3 to Q8), as printed.**
+* Q3 (no verdict): DP against the rule, 16 eligible, mean -0.0123 (sd 0.0126), 0 of 16 above 0, sign-flip p- 1.5e-5. DP against OLD: difference -0.0035, p- 0.2574, CANNOT BE TOLD APART. DP against FB: difference +0.0033 (DP above), p+ 0.2498, CANNOT BE TOLD APART. So DP also flies below the rule on far and both, and the two new arms and OLD cannot be separated from each other on that.
+* Q4 by kind (mean lead over the eligible, searches above 0): FB plain +0.0015 (6 of 12), deep -0.0223 (1 of 12), far -0.0137 (1 of 12), both -0.0177 (2 of 12), mean of four -0.0130 (3 of 12). DP plain +0.0060 (13 of 16), deep -0.0028 (7 of 16), far -0.0122 (1 of 16), both -0.0124 (0 of 16), mean of four -0.0054 (4 of 16). FB minus DP: plain -0.0046 (Welch t -0.84), deep -0.0196 (t -2.13), far -0.0014 (t -0.29), both -0.0052 (t -0.81), mean of four -0.0077 (t -1.49).
+* Q5: FB 12 of 16 eligible (not eligible: plain:8, 10, 11 with one crushed pool dive each, plain:15 with 12), DP 16 of 16, OLD 9 of 16; mean training-line held-out lead of FB's eligible -0.0089 and of its ineligible -0.0965; DP's eligible -0.0101.
+* Q6 (dives above strain 0.92 on far and both, with the rule's on the same dives): FB 2498 of 14400 (the rule 1), crushed 122 (the rule 0), stranded 3; DP 959 of 19200 (the rule 0), crushed 20, stranded 3; OLD 1714 of 10800 (the rule 0), crushed 20. By kind, FB crushed 70 deep dives and 119 both dives of 7200 each (the rule crushed none of either, and put 12 deep and 1 both dive above 0.92); on plain dives FB stranded 14 (the rule 0).
+* Q7: mean train-score gain FB +0.0425, DP +0.0270, OLD +0.0469 (all 16 searches of each arm gained); mean training-line held-out lead of the eligible FB -0.0089, DP -0.0101, OLD -0.0060.
+* Q8: FB's champion by the ledger is plain:18, far-and-both lead +0.0008, rank 2 of 12; DP's is plain:5, lead -0.0078, rank 9 of 16.
+
+**The forecasts of section 4, scored (22 statements; "DP at least as many eligible as FB" appears twice in section 4 and is counted once).** A statement counts as called when the side stated at 50 percent or more happened, or the event stated below 50 did not.
+
+*Called (13):*
+* FB eligible between 6 and 14: 12 of 16 (stated 85).
+* Q1: FB mean above 0 did not happen (stated 35); at least -0.004 did not (40); at least +0.004 did not (10); at least half of the eligible FB searches above 0 did not (30; it is 3 of 12).
+* Q2 word: CANNOT BE TOLD APART (62).
+* Q3: DP mean below OLD's (-0.0123 against -0.0088; 65); DP against OLD does not read TRAILS (stated 25; p- 0.2574).
+* Q4: FB plain lead below DP's (80); FB deep lead below DP's (65); FB mean of four not above DP's (stated 45).
+* Q6: at least one eligible new search crushes a dive (70).
+* The checks all pass (85).
+
+*Not called (9):*
+* **DP eligible between 6 and 14: it is 16 of 16 (stated 85).**
+* **Q1: FB mean above the OLD mean of -0.0088: it is -0.0157 (stated 70).**
+* **Q3: DP mean below the FB mean: DP is above it, by 0.0033 (stated 75).**
+* **Q4: FB far-dive lead above DP's: it is below, by 0.0014 (stated 75).**
+* **Q6: DP has more dives above 0.92 on far and both than FB: 959 against 2498, and a lower share too, 5.0 against 17.3 percent (stated 65).**
+* Q7: FB mean train-score gain smaller than DP's: it is larger, +0.0425 against +0.0270 (stated 55).
+* The Q1 word: I put CANNOT BE TOLD APART at 50, BELOW at 28 and LEAD at 22; the exact test returned BELOW (p- 0.0020), so the modal call was wrong.
+* FB at least as many eligible as OLD's 9: stated 45, it happened (12 against 9).
+* DP at least as many eligible as FB (ELIGIBLE and Q5, one statement): stated 40, it happened (16 against 12).
+
+Five of the nine were stated at 65 percent or more and did not happen (the bold ones). Read plainly: **the forecasts leaned toward a mild recovery on far and both (FB above OLD at 70) and toward DP being the worse arm (below FB at 75); the data say the opposite order, DP above FB by 0.0033, FB below OLD by 0.0068 and below the rule.** The shrinkage toward no effect that I wrote was not enough in sign, not only in size.
+
+**Post hoc (found by reading the report; none of it registered, none of it a verdict; the round has about fifty numbers and these are readings of them).**
+1. The training mix did not pay on the kinds it trained: FB's far (-0.0137) and both (-0.0177) leads are not above DP's (-0.0122, -0.0124), which never saw those kinds in training. The one reading where the arms differ by more than t 2 is FB's deep dives, -0.0196 below DP's (Welch t -2.13), a kind FB left out; that is uncorrected, one of five FB-minus-DP readings, and five readings are not enough to weigh it.
+2. DP's plain-dive lead is the only reading in the round that is positive across most searches: +0.0060, 13 of 16 above 0 (an exact one-sided sign test of 13 or more of 16 is 697 of 65536, 0.0106, uncorrected and not weighed, eight kind-by-arm readings looked at; the 16 searches share a start and a recipe, so the independence it assumes is the registration's, not tested). DP trained on plain; FB, which did not, is +0.0015 (6 of 12). DP's deep lead, a kind it also trained, is -0.0028.
+3. The DP nets are close to their start: the start's train score on DP's set was already 0.9719, 14 of 16 searches reached 1.0000 and the other two (k 7 and 18) 0.9906, gains were 0.0281 or 0.0187, and many searches kept only 1 to 7 of the weights they moved. Their flights are mostly the rule's score (for example plain:11: 1147 of 1200 far-and-both dives the same, 26 better, 27 worse), which is why DP is eligible 16 of 16 and why its leads have small se. DP's pool filter result is a ceiling effect of the set, not evidence that deep-and-plain training is safer.
+4. The nets that fit the 16 training dives fly harder on the hull: FB's far-and-both flights are 17.3 percent above strain 0.92 (2498 of 14400) against the rule's single dive, and crush 122; the four-kind OLD arm is 15.9 percent (1714 of 10800) and crushes 20. The smoke, on seeds inside FB's training set, read +0.0406 for FB against -0.0157 on fresh dives of the same two kinds: sixteen dives are fit and not carried. That contrast is a reading of one number from the smoke, which the registration says is not weighed; I name it so that the next round's design starts from "16 training dives" as the limit this round shares and did not vary.
+5. Training gain does not rank the arms' flights: FB +0.0425, DP +0.0270, OLD +0.0469 against far-and-both leads of -0.0157, -0.0123 and -0.0088 (three points; no inference).
+
+**What this round did not do.** It did not vary the number of training dives, the recipe, the start or the fitness weighting; it did not fly the ineligible searches; it did not test a net with a mix that includes the held-out kinds' own seeds; it trained no new circuit family; it touched nothing on the rig; no Decider round. The full `winPathLint --probe --all` from the earlier W4 task was not run.
+
+**Next, if the series wants one (my suggestion, not registered, not started):** the one factor this round shares across all arms is 16 training dives. A round that varies only that (the same search seeds, recipe and start; 16 against 64 training dives of one mix) would be the cheapest test of whether the below-the-rule flights are an overfit to a small set. It is a training round of about 105 minutes plus flights; it would be registered before any code, as every round here is.
