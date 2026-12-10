@@ -235,10 +235,11 @@ else {
 // workaround this harness installs), e2e/v4789.json what it said on r185's build and on all nine. Held here: that the record
 // adds up, that it was taken on the two builds this gate's hashes name -- a patch changed since makes it stale, as it makes
 // the second hash stale -- and that the README states it.
-// v4944: a record agrees with the browser this gate measures when it was taken on that browser and counts the "2D view of a 3D
-// texture" failures the raw call implies: seven while the write fails, none once it succeeds.
+// v4944: a record agrees with the browser this gate measures when it names the browser it was taken on and counts the "2D view of
+// a 3D texture" failures the raw call on THIS browser implies: seven while the write fails, none once it succeeds. Behaviour, not
+// the version string: a rig on another Chrome build that writes the same way agrees; one that fails the write does not.
 function view3dAgrees(raw, recChrome, count, VIEW3D) {
-    if (!raw || raw.without !== "ok" || recChrome !== raw.chrome) return false;
+    if (!raw || raw.without !== "ok" || !recChrome) return false;
     if (VIEW3D.test(String(raw.withRender))) return count === 7;
     return raw.withRender === "ok" && count === 0;
 }
@@ -277,16 +278,16 @@ for (const [backend, RE, phrase] of [["webgpu", /^v(\d+)\.json$/, "WebGPU exampl
             return out; }` }); raw = r.ok ? r.result : { err: r.reason }; }
         // v4944: CHROME 153 FIXED IT, AND THE ROW SAYS WHICH WAY THE RECORD HAS TO POINT. Raw writeTexture into a 3D texture
         // with RENDER_ATTACHMENT now succeeds, and three's e2e run again on 153 (v4944.json) passes all seven. So the record must
-        // be taken on the browser this gate measures (rec.chrome === raw.chrome), and its count of those failures must be what
-        // the raw call says: seven while the browser fails it, none once it does not. A browser that changes either way is red
-        // until three's e2e is run again on it and recorded.
+        // name its browser, and its count of those failures must be what the raw call on the browser measuring it says: seven
+        // while that browser fails it, none once it does not. A browser that behaves the other way is red until three's e2e is
+        // run again on it and recorded.
         const agrees = view3dAgrees(raw, rec.chrome, seven.length, VIEW3D), fixed = !!raw && raw.withRender === "ok";
         // the rule itself, on the four ways a browser and a record can stand (raw "ok" with 0 or 7, raw failing with 7 or 0), and
         // on a record from another Chrome and a browser that fails the write without RENDER_ATTACHMENT as well.
         const F = "x TextureViewDimension::e2D) of the texture view is not compatible with the dimension (TextureDimension::e3D) y";
         const tbl = [[{ chrome: "1", withRender: "ok", without: "ok" }, "1", 0, true], [{ chrome: "1", withRender: "ok", without: "ok" }, "1", 7, false],
             [{ chrome: "1", withRender: F, without: "ok" }, "1", 7, true], [{ chrome: "1", withRender: F, without: "ok" }, "1", 0, false],
-            [{ chrome: "1", withRender: "ok", without: "ok" }, "2", 0, false], [{ chrome: "1", withRender: "ok", without: F }, "1", 0, false], [{ chrome: "1", withRender: "another error", without: "ok" }, "1", 0, false], [null, "1", 0, false]];
+            [{ chrome: "1", withRender: "ok", without: "ok" }, "2", 0, true], [{ chrome: "1", withRender: "ok", without: "ok" }, undefined, 0, false], [{ chrome: "1", withRender: "ok", without: F }, "1", 0, false], [{ chrome: "1", withRender: "another error", without: "ok" }, "1", 0, false], [null, "1", 0, false]];
         const bad = tbl.filter(([r, c, n, want]) => view3dAgrees(r, c, n, VIEW3D) !== want);
         ok(`  ${backend}: the rule holds on its own table: ${tbl.length} cases, ${bad.length} wrong`, bad.length === 0, bad.length ? JSON.stringify(bad) : "");
         ok(`*** the record's "2D view of a 3D texture" failures (${seven.length}) match this browser: raw WebGPU, no three, in Chrome ${raw && raw.chrome} (the record's: ${rec.chrome}): a writeTexture into a 3D texture with RENDER_ATTACHMENT usage -> "${raw && String(raw.withRender).slice(0, 60)}", without that usage -> ${raw && raw.without} ***`,
@@ -553,12 +554,15 @@ console.log(`\n6. ON r186 AND dev: the issues ready to paste, held to tools/ship
 // all-nine build made without 03 -> 2. None green.
 // ---- v4789 SABOTAGE LOG ----------------------------------------------------------------------------------------
 // v4944, the re-record on Chrome 153 and the row that now reads it (isolated worktree, each restored byte for byte): M1 the record
-// naming Chrome 141 -> 1, the browser row; M2 seven VIEW3D failures added to a record taken where the raw write is "ok" -> 2 (that
+// naming Chrome 141 -> 1, the browser row (then; the version compare was dropped the same day, so a rig on another Chrome build that
+// writes the same way agrees -- the table now holds that case as agreeing, and a record naming no browser as not); M2 seven VIEW3D failures added to a record taken where the raw write is "ok" -> 2 (that
 // row and the README); M3 one such failure -> 2; M9 the record without its chrome -> 1. On view3dAgrees: N1 the Chrome compare
 // dropped, N2 the without-usage check dropped, N3 a failing browser accepting any count, N5 a fixed one accepting any count, N6 the
 // failing branch removed -> 1 each, the rule's own table; N4 any non-VIEW3D raw result read as fixed -> 0 at first (the table had no
 // third raw result), closed by the "another error" case -> 1; N7 a null raw unguarded -> the gate throws, exit 1. Equivalent here:
 // M6-M8, the old inline booleans forced, all green on a browser whose raw write is "ok" -- why the rule became a function with a table.
+// After the version compare was dropped: Q1 the record's browser name no longer required -> 1, the table; Q2 the exact version
+// compare put back -> 1, the table's other-build case.
 // Against the e2e record: E1 a patch changed (05, a comment reworded) -> 1, the build hash; E7 the same with the hash recorded
 // again but three's e2e not run again -> 1, the record's staleness row -- the two steps a changed patch has to clear; E2 the
 // record's pass count off by one -> 2 (it no longer adds up, and the README no longer states it); E3 the README's identical-

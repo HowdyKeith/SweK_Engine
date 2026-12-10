@@ -182,14 +182,23 @@ if (res) {
     {   const cpuR = at("storageCPU", "r185", "webgpu"), cpuP = at("storageCPU", "patched", "webgpu"), gpuR = at("storageGPU", "r185", "webgpu"), gpuP = at("storageGPU", "patched", "webgpu");
         const glCpu = [at("storageCPU", "r185", "webgl2"), at("storageCPU", "patched", "webgl2")], glGpu = [at("storageGPU", "r185", "webgl2"), at("storageGPU", "patched", "webgl2")];
         const ran = [cpuR, cpuP, gpuR, gpuP].every((o) => o.it && o.plain) && glCpu.every((o) => o.plain) && glGpu.every((o) => o.err);
-        ok(`  01: every storage case ran -- drawn on WebGPU; on WebGL2 the CPU-written mesh drawn in neither build and the compute-written one throwing in both`,
-            ran && glCpu.every((o) => o.it === null), JSON.stringify({ glCpu, glGpu }).slice(0, 300));
+        // v4944: ON WebGL 2 THE BROWSER DECIDES WHETHER THE CPU-WRITTEN MESH DRAWS. Chromium 141 drew it in neither build; Chrome
+        // 153 draws it in both, at a velocity that is not the plain mesh's. Neither is the patch's doing, and what the patch owes
+        // is that WebGL 2 does not tell the builds apart: the same in both, drawn or not, and wrong where it is drawn -- so a patch
+        // that reached WebGL 2 for one build only, or a WebGL 2 that drew it right, still turns this red.
+        // Sabotaged (isolated worktree, restored byte for byte): P1 the patched build's WebGL 2 velocity moved 1 px -> 1, this row;
+        // P2 both drawn at the plain mesh's velocity -> 1; P4 drawn in one build only -> 1; P7 the draft keeping "draws the mesh in
+        // neither" -> 1, its paths block. P3 both drawn in neither, Chromium 141's state -> 0, as it should. P5 (the same-in-both
+        // check dropped, with P1) and P6 (the plain compare dropped, with P2) -> 0: each fault is caught by exactly that check.
+        const glSame = eq(glCpu[0].it, glCpu[1].it), glDrawn = glCpu[0].it != null;
+        ok(`  01: every storage case ran -- drawn on WebGPU; on WebGL2 the CPU-written mesh the same in both builds (${glDrawn ? `drawn, ${px(glCpu[0].it[0])} px against the plain mesh's ${px(glCpu[0].plain[0])}` : "drawn in neither"}) and the compute-written one throwing in both`,
+            ran && glSame && (!glDrawn || !eq(glCpu[0].it, glCpu[0].plain)), JSON.stringify({ glCpu, glGpu }).slice(0, 300));
         if (ran) {
             ok(`*** 01, storage matrices written on the CPU: the patch reaches them -- r185 ${px(cpuR.it[0])}, patched ${px(cpuP.it[0])} px, the plain mesh ${px(cpuP.plain[0])} (WebGPU) ***`,
                 eq(cpuP.it, cpuP.plain) && !eq(cpuR.it, cpuR.plain));
             ok(`  01, storage matrices written by a compute pass: NOT reached -- r185 ${px(gpuR.it[0])}, patched ${px(gpuP.it[0])} px, the plain mesh ${px(gpuP.plain[0])} (WebGPU)`,
                 eq(gpuR.it, gpuP.it) && !eq(gpuP.it, gpuP.plain), "the patch copies the CPU array, and a compute pass writes the GPU's; the previous matrices would need a copy on the GPU before the pass");
-            said["01"] = [`storage matrices written on the CPU: r185 ${px(cpuR.it[0])}, patched ${px(cpuP.it[0])} (px, WebGPU); WebGL2 draws the mesh in neither`,
+            said["01"] = [`storage matrices written on the CPU: r185 ${px(cpuR.it[0])}, patched ${px(cpuP.it[0])} (px, WebGPU); WebGL2 the same in both builds`,
                 `storage matrices written by a compute pass: r185 ${px(gpuR.it[0])}, patched ${px(gpuP.it[0])} (px, WebGPU) -- not reached; WebGL2 throws in both`].join("\n");
         }
     }
