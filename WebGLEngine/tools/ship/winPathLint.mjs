@@ -32,7 +32,9 @@ export const RULES = Object.freeze([
     Object.freeze({ id: "W5", name: "a path interpolated in quotes into source the gate writes", fix: "write JSON.stringify(thePath) into the source", test: (l) => /(?:writeFileSync|appendFileSync)\([^`\n]*`[^`\n]*["']\$\{\s*[A-Za-z_]*(?:dir|Dir|DIR|file|File|path|Path|tmp|Tmp|root|Root|script|Script|ENG|HERE|cwd)[A-Za-z_]*\s*\}["']/.test(l) && !/JSON\.stringify/.test(l) }),
 ]);
 /** What the tree is held to: the count of hits per rule. W4 is the measured count on 2026-11-06 (display lists, mostly); a rule at 0 stays at 0. */
-export const BASELINE = Object.freeze({ W1: 0, W2: 0, W3: 0, W4: 116, W5: 0 });
+// 2026-12-10: W4 116 -> 0. Every path.relative result in the tree now normalises to forward slashes (or is marked win32-ok as already
+// wrapped in toPosix/slash, or a string a gate searches for). The ratchet is lowered to what the tree measures, as the gate asks.
+export const BASELINE = Object.freeze({ W1: 0, W2: 0, W3: 0, W4: 0, W5: 0 });
 
 const isComment = (l) => { const t = l.trimStart(); return t.startsWith("//") || t.startsWith("*") || t.startsWith("/*"); };
 /** The hits of every rule in a source text: [{ rule, line (1-based), text }], in line order. */

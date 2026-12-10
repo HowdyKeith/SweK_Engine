@@ -61,7 +61,7 @@ const files = walk(ROOT);
     const rel = carriers.map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).sort();
 
     ok("!! exactly one file carries the fingerprint hash table",
-        carriers.length === 1 && rel[0] === path.join("tools", "fingerprint", "BASELINE.md"),
+        carriers.length === 1 && rel[0] === "tools/fingerprint/BASELINE.md",
         rel.length ? rel.join(", ") : "none found" + " -- before v2915 there were two, differing on obb-collision, " +
         "the one row the v2889 purge changed");
 
