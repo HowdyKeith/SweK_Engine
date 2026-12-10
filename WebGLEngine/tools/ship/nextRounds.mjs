@@ -3631,11 +3631,25 @@ export const NEXT_ROUNDS = [
         why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
     },
     {
+        id: "fly-gain-oracle-ceiling",
+        blocker: "DONE -- read 2026-12-10 (brain/FLY_GAIN_ORACLE_WIP.md section 7): O1 BETTER on both sets (ORACLE less NULL +0.046, +0.048) and O2 BETTER on both (ORACLE less BEFORE +0.081, +0.079 against the bar 0.02). There is room for a turn-time choice, and it is not all luck; LEN on every life keeps 0.011 to 0.018 of it. The signal is not found",
+        what: "From the direction-gate round (brain/FLY_GAIN_DIRECTION_GATE_WIP.md section 7): the tally-length gate between BEFORE and LEN could not be told from BEFORE; it took about as much help off the poorly homed half as cost off the well homed half.",
+        how: "Register first: per fly-life the better of BEFORE and LEN (the oracle), against the better of BEFORE and a same-size swerve the other way (the null), and the oracle's gain over BEFORE against a stated bar, on fresh mixed sets, the many-lives rule on each.",
+        why: "Before looking for a better signal at the turn, whether any choice between those two could gain enough to be worth one, beyond the luck of two ways parting.",
+    },
+    {
         id: "fly-escape-takeoff-long",
         blocker: "DONE -- read 2026-12-08 (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): L1 WORSE than the published Giant Fiber model (0 of 48 above its 0.9587); L2 CANNOT BE TOLD from round 23's flies (rank-sum p 0.659; mean 0.9338 against 0.9386). Round 20's SMALL300 does not close the gap to the model in the take-off scene",
         what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
         how: "Register first: round 23's circuit, scene and floors with round 20's SMALL300; the sign test against the model's committed floor and the rank-sum against round 23's flies.",
         why: "Whether training that works for the fly's circuit with memory also finds the model's late jump.",
+    },
+    {
+        id: "fly-escape-model-jump",
+        blocker: "DONE -- read 2026-12-09 (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md section 6): the trained flies are away LONGER than the model on strikes, on passes and with no mover (K1-K3, both rounds); 76% of the gap is ticks with no mover, which are the 8 ticks held away after each jump: the trained flies jump at a strike 8.9 to 11.5 away against the model's 1.4, so they jump more often (2.4-2.7 a life against 1.8) and meet more strikes. The model's lead is its late jump",
+        what: "From takeoff-long (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): two recipes trained the real circuit in the take-off scene and neither reached the published Giant Fiber model (0 of 48 and 1 of 48 above its 0.9587). No trained fly was caught, so the gap is ticks away.",
+        how: "Register first: count each fly's ticks away and jumps by the mover in sight (strike, pass, none), sign tests of each round's flies against the model on each kind, a word on both rounds.",
+        why: "Whether the model's lead is fewer false alarms, a later jump on strikes, or landing sooner says what the trained circuit does not find.",
     },
     {
         id: "fly-escape-rf-training-below-reflex",
@@ -3646,7 +3660,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-width",
-        blocker: "OPEN",
+        blocker: "DONE -- read 2026-12-10 (brain/FLY_ESCAPE_RF_WIDTH_WIP.md section 7): Q60 W60 WORSE than SIDES (2 to 30); Q90 W90 CANNOT BE TOLD from SIDES (19 to 13); Q120 W120 CANNOT BE TOLD from SIDES (19 to 13); U W120 CANNOT BE TOLD from W90 (20 to 12). The width is sigma 90; the wide fields win most draws but fail more often (W90 six trainings below 0.72, SIDES none), described, not tested",
         what: "From the inputs round (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7): fields of sigma 60 lifted every fly above the reflex (mean 0.719 against RF's 0.660 at sigma 30) but stayed below SIDES on 31 of 32 draws (0.752). The fly does better the more of a side each cell sees.",
         how: "Register first: a stated ladder of widths (for example 90 and 120 degrees), each against SIDES on fresh draws, with the width at which a field fly cannot be told from SIDES as the reading; the read widths' draws not reused.",
         why: "If only a field as wide as a side matches a side, a cell's position adds nothing this recipe can use; if a narrower one does, there is a width the scene needs.",
