@@ -71,9 +71,9 @@ const R = (f) => rs.find((r) => r.field === f);
 {
     const d = R("deltaBest");
     ok("!! prediction B HELD: deltaBest is rejected, and on exactly the criterion registered",
-        d.standing === "NOT CORROBORATED" && d.failedCriteria.includes("c4_portability"),
+        d.standing === "NOT CORROBORATED" && d.failedCriteria.includes("c4_libm_stability"),
         "c3 CONVERGING (its own device would have checked no more than that) but c4 moves " +
-        d.criteria.c4_portability.relMove.toExponential(2) + " under a one-ulp libm shift, three orders above " +
+        d.criteria.c4_libm_stability.relMove.toExponential(2) + " under a one-ulp libm shift, three orders above " +
         "tolerance. The first quantity this lab has rejected while passing the criterion it was designed around");
     // v3083 -- this required TWO rejections, which was the v2908 tally: deltaBest on c4 and rayleighFactor on
     // its quantisation. v2932 fixed the quantisation, rayleighFactor legitimately corroborates, and the count
@@ -136,8 +136,8 @@ const R = (f) => rs.find((r) => r.field === f);
 
     // The consequence, which generalises well beyond this device and is the reason v3083 exists.
     ok("!! and criterion 4 now sees the same movement, so it is judged on magnitude rather than on silence",
-        o.criteria.c4_portability.moved === true && o.criteria.c4_portability.controlNeeded === false,
-        o.criteria.c4_portability.evidence + ". THE GENERAL LESSON SURVIVES THE FIX: a quantised observable " +
+        o.criteria.c4_libm_stability.moved === true && o.criteria.c4_libm_stability.controlNeeded === false,
+        o.criteria.c4_libm_stability.evidence + ". THE GENERAL LESSON SURVIVES THE FIX: a quantised observable " +
         "passes stability criteria FOR FREE and reports the same value while the physics underneath it drifts. " +
         "While this one was quantised, only c2 caught it -- and only because bit-identity was made a failure " +
         "there rather than a success. c4 accepted it, which is the hole v3083 closed by requiring a live " +
@@ -167,5 +167,24 @@ const R = (f) => rs.find((r) => r.field === f);
 }
 
 console.log();
+// ---- 2026-12-10: CRITERION 4 IS NAMED FOR WHAT IT MEASURES (backlog c4-is-a-conditioning-test) ----------------------------------------
+// It perturbs libm by one ulp in THIS process and grades the move: conditioning, not portability. The old key named a second machine that
+// was never asked. Every result carries the new key, and no tracked file reads the old one (the needle is split so this file does not match it).
+{
+    const { execFileSync } = await import("node:child_process");
+    const old = "c4_" + "portability";
+    const keys = rs.map((r) => Object.keys(r.criteria).join(","));
+    let hits = [];
+    try { hits = execFileSync("git", ["grep", "-l", old], { encoding: "utf8" }).trim().split("\n").filter(Boolean); } catch (e) { hits = e.status === 1 ? [] : ["git grep failed: " + e.message]; }
+    ok("!! every result's criterion 4 is c4_libm_stability, and no tracked file reads the old portability key",
+        keys.every((k) => k === "c1_preregistered,c2_nuisance,c3_convergence,c4_libm_stability") && hits.length === 0,
+        hits.length ? "still read in: " + hits.join(", ") : keys[0]);
+}
+
 if (fails) { console.log("corroborateFully-selfcheck: " + fails + " FAILURES"); process.exit(1); }
 console.log("corroborateFully-selfcheck: all checks pass");
+
+// SABOTAGE LOG (2026-12-10, the criterion 4 name row): R1 a tracked file reading the old key (a comment line in deviceReport.mjs) -> the row red
+// by name ("still read in: tools/roundhouse/deviceReport.mjs"). R2 corroborateFully writing the old key on all three branches -> exit 1, but
+// through an older row that throws on the missing new key, so the new row's key half is not what caught it. R2 first replaced only the
+// "field absent" branch, which no run here takes, and was 0 red; it was redone on every branch.
