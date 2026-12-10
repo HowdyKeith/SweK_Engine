@@ -2959,8 +2959,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "xpbd-substeps",
-        blocker: "OPEN",
-        progress: "2026-12-10 -- registered (brain/HEAD_TO_HEAD.md Round H117) and built (tools/ship/headToHead117.mjs, gated, 10 sabotages red); the run is in progress.",
+        blocker: "CLOSED",
+        closed: "WEIGHED 2026-12-10 (unnumbered, working branch, nothing shipped; brain/HEAD_TO_HEAD.md Round H117, RESULT): all six checks pass. At equal work 20, S20 K1 beats S4 K5 and S1 K20 in 9 of 9 scene/bending cells; every scene's best median falls below H115's (HANG 0.6424, DRAPE 0.4910, TWIST 0.6980 against 0.8412 / 0.6417 / 0.8619); at one iteration the gap falls S1 -> S4 -> S20 in 9 of 9; no arm is below 0.5 in all three scenes (the backward-Euler floor the registration expected). Within a 1/6000 s sub-frame five iterations finish what twenty would. All six expectations hit.",
+        was: "OPEN",
         what: "H115 found XPBD's step gap stops falling past 20 iterations at dt 1/300; whether substeps (S sub-frames of dt/S) close it where iterations did not.",
         how: "Round H117: bending 0.01/1/100 x substeps 1/4/20 x iterations per substep 1/5/20 on H116's reference; check 5 holds the S = 1 arms to H115's run to the last digit.",
         why: "Substepping is the standard answer to XPBD's stiffness and iteration-count problems; H96's yardstick can say how far it gets toward NeDO's per-step minimum (not toward the true motion).",

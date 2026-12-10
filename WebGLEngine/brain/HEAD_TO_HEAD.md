@@ -4471,3 +4471,25 @@ Check 2 passes: 75 percent (new trajectories may stall the reference differently
 `tools/ship/headToHead117.mjs` (the substep arm, the grid, checks, verdict, report; imports H96 and H115 and changes neither), `tools/ship/headToHead117Cmd.mjs` (export-free: run in parts, --from-json; writes `brain/rig-results/head-to-head117.json`), `tools/ship/headToHead117-selfcheck.mjs` (fabricated verdicts, each check red on its broken input, S = 1 equal to H96's arm digit for digit on real steps, the substep arm's pins and an S-substep arm differing from S = 1, the record reproduced), each check sabotaged and logged.
 ### 8. What this does NOT say
 One run; dt 1/300 only; one stretch compliance; no self-collision; nothing about which of XPBD or NeDO is closer to the physical motion (section 2).
+
+## Round H117, RESULT, GRADED (2026-12-10): ALL SIX CHECKS PASS -- WEIGHED. AT EQUAL WORK, TWENTY SUBSTEPS OF ONE ITERATION BEAT ONE STEP OF TWENTY IN EVERY CELL
+Run in this cloud sandbox (3 parts, 300 steps, 27 arms, 3 scenes), `brain/rig-results/head-to-head117.json`. **Said plainly:** the verdict's separators were changed after the run started and before its result was seen (the five parts are split on "; ", and A's cell list had used "; " inside it); the arm code was not touched, so the committed report was re-rendered from the run's own results with `headToHead117Cmd.mjs run --from-json`, and the gate's record row reproduces it line for line.
+
+**Checks:** 1 ok. 2 ok, H116's reference converged on 25177 of 25200 solves (99.91 percent; the fallback ran on 347 and rescued 324), worst estimate 1.05e-12. 3 ok, 0 of 24300 steps below -1e-6. 4 ok. 5 ok, all 6 S = 1 arms H115 ran equal its H116-run gaps to the last digit in all 3 scenes. 6 ok.
+
+**The verdict, as printed:**
+- **A, equal work 20 (S1 K20 / S4 K5 / S20 K1):** HANG 0.01: 0.9330 / 0.8470 / 0.7453; HANG 1: 0.8412 / 0.7693 / 0.6776; HANG 100: 0.8619 / 0.7987 / 0.6558; DRAPE 0.01: 0.9438 / 0.9436 / 0.7156; DRAPE 1: 0.7162 / 0.5733 / 0.5118; DRAPE 100: 0.6900 / 0.6737 / 0.5192; TWIST 0.01: 0.9997 / 0.9969 / 0.9801; TWIST 1: 0.9146 / 0.8192 / 0.7309; TWIST 100: 0.8946 / 0.7754 / 0.7046. **S20 K1 the smallest in 9 of 9.**
+- **B:** one arm below 0.5 in all three scenes: **NO**. The only median below 0.5 anywhere is DRAPE at bending 1, S20 (0.4910 at K5 and K20).
+- **C, the smallest median per scene:** HANG 0.6424 (XPBD-B100-S20-K5; H115's best 0.8412), DRAPE 0.4910 (XPBD-B1-S20-K20; 0.6417), TWIST 0.6980 (XPBD-B100-S20-K20; 0.8619). Every scene below H115's best, by 0.15 to 0.20.
+- **D:** at one iteration the gap falls from S 1 to 4 to 20 in **9 of 9** cells.
+- **E, the control (S1, K5, bending 0.01):** HANG 0.9558 / DRAPE 0.8613 / TWIST 0.9992.
+
+**Expectations, graded (recorded before anything was built; none blind -- the run printed every median before this was written):** check 2 passes (75): **hit**. Check 5 passes (95): **hit**. A at least 5 of 9 (55): **hit**, 9 of 9. B reads NO (70): **hit**. C every scene below H115's best (60): **hit**. D at least 7 of 9 (50): **hit**, 9 of 9. Six of six; the two lowest-confidence calls (A 55, D 50) were the ones most clearly passed, which says these probabilities were set too low, not that the round was hard to call.
+
+**Read beside the verdict (reported, no reading registered):**
+- **Iterations saturate inside a substep.** At S20 the K5 and K20 medians are equal to four digits in all 9 cells; at S4 they differ by at most 0.017 (DRAPE bending 1, 0.5733 against 0.5900). Once a sub-frame is short, five sweeps finish what twenty would; the work is better spent on more sub-frames.
+- **The floor the registration expected is there.** TWIST at bending 0.01 stays at 0.98 to 1.00 whatever S and k are, and no scene reaches 0.5 at every bending. Section 2's caveat stands: substeps approach the continuous trajectory, and x* is backward Euler's damped step, so a gap near 0 was never on offer.
+- **Bending still matters, as H115 found:** bending 0.01 is the worst column in every scene at every S.
+- DRAPE keeps the noisiest tail (largest per-step gaps above 1.3 in four S1/S4 arms), as in H115.
+
+**What this does NOT say:** section 8 of the registration, unchanged -- one run, dt 1/300, one stretch compliance, no self-collision, and nothing about which of XPBD or NeDO is closer to the physical motion. Nothing in the engine's default XPBD settings changes on this result.
