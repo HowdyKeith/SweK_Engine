@@ -39,6 +39,11 @@ import { createState, step } from "./nedoSolver.mjs";
 export const INSTRUMENT = "nedo-cloth";
 export const CLOTH_ITERS = Object.freeze([5, 10, 20]);
 export const KEY = Object.freeze({ steps: 60, medianGap: 0.01, maxGap: 0.1 });
+// 2026-12-10 -- H104: THE LAB'S WINDOW IS 300 STEPS, NOT KEY.steps. H102 registered and ran a 60-step window (KEY.steps stays 60: it is
+// H102's, and H102's command passes it). H104 ran the same key over the full 300 steps on Greener and DRAPE's 10 iterations, accepted over 60,
+// went over the 0.1 limit at step 80 (so did 20) -- the sheet settling onto the floor, after the 60-step window closed. A proposer that
+// answers the page has to have seen the whole run, so the route's default is H104's 300. It costs about five times H102's per candidate.
+export const LAB_STEPS = 300;
 // Measured at H102's build: NeDO's CPU path on HANG, median of 20 steps, 78 ms per iteration at 5 and 88 at 20, with
 // H101's three runs sharing the box's four cores. The score uses it only for its ORDER (fewer iterations, more steps
 // per second), so the box's load moves the number and never the ranking. (H102's registration said "about 80 ms" for
@@ -96,13 +101,13 @@ export function score(c) {
 }
 
 // A gate that drives the ROUTE (which passes no options) shortens the window through SWEK_NEDO_CLOTH_STEPS. Every
-// verdict records the steps it ran, and H102's check 2 refuses any reading that is not the registered 60.
+// verdict records the steps it ran; H102's check refuses any part I reading that is not its registered 60, which its command passes.
 const envSteps = () => { const v = typeof process !== "undefined" && process.env ? +process.env.SWEK_NEDO_CLOTH_STEPS : NaN; return Number.isInteger(v) && v > 0 ? v : null; };
 
 // THE ADJUDICATOR for one sheet. opts.steps shortens the window (a gate); opts.reference overrides the module's.
 export function adjudicateOn(sceneName, c, opts = {}) {
     if (!c || !c.arm) return { pass: false, reason: c && c.iterations ? NOT_READY : "no candidate" };
-    const steps = opts.steps ?? envSteps() ?? KEY.steps, refName = opts.reference || REFERENCE, cfg = X96.REFERENCES[refName];
+    const steps = opts.steps ?? envSteps() ?? LAB_STEPS, refName = opts.reference || REFERENCE, cfg = X96.REFERENCES[refName];
     if (!cfg) return { pass: false, reason: "no reference " + refName };
     const scene = X96.sceneOf(sceneName), model = X96.modelOf(scene), stepper = c.arm.make(scene, model);
     let x = Float64Array.from(scene.rest), v = new Float64Array(3 * model.n), finite = true, pins = true, converged = 0;
@@ -146,7 +151,7 @@ export function proposerSpecs() {
         ready,
         notes: `H102: NeDO's iteration count on the cloth scene's ${sc} sheet (slider index 0/1/2 -> 5/10/20). Score = ` +
                `CPU steps per second (${CPU_MS_PER_ITERATION} ms per iteration, measured), so the fewest iterations win. ` +
-               `Key = ${KEY.steps} steps from rest, each solved to H96's converged reference (H101's stopping rule): ` +
+               `Key = ${LAB_STEPS} steps from rest (H104; H102 used ${KEY.steps}), each solved to H96's converged reference (H101's stopping rule): ` +
                `median step gap <= ${KEY.medianGap}, largest <= ${KEY.maxGap}, finite, pins on target. NeDO never sees the reference.`,
     }));
 }

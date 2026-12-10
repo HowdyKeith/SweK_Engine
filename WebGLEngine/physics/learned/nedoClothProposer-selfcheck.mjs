@@ -26,6 +26,8 @@
 //     L100 `&&` -> `||` in envSteps: EQUIVALENT in node (process and process.env always exist).
 //     L119 `den < GAP_FLOOR` -> `<=`: EQUIVALENT on every reachable input (a denominator exactly at the floor, 1e-12 J,
 //       does not occur on the three sheets; the floor itself is H96's and is held by H96's gate).
+// 2026-12-10 (H104 -> the lab's window is 300 steps): W1 LAB_STEPS set to 60 -> the window row and the H104 row red by name; W2 the default back to
+// KEY.steps -> the window row red by name ("1,60,60,60,60"). Both in the real file, restored and sha-checked.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,9 +85,11 @@ console.log("1-2. THE ADJUDICATOR SAYS BOTH NO AND YES");
     ok("no candidate is refused as no candidate", C.adjudicateOn("HANG", null).reason === "no candidate" && C.adjudicateOn("HANG", { iterations: 5, arm: null }).reason === C.adjudicateOn("HANG", { iterations: 10, arm: null }).reason);
     let e = null; try { C.setReference("h7"); } catch (x) { e = x.message; }
     ok("an unknown reference cannot be set", e === "nedoClothProposer: no reference h7" && C.reference() === "h101");
-    const sv = process.env.SWEK_NEDO_CLOTH_STEPS, win = (val) => { process.env.SWEK_NEDO_CLOTH_STEPS = val; const r = C.adjudicateOn("HANG", { iterations: 1, arm: { id: "STILL", make: () => (x, v) => ({ x: Float64Array.from(x), v }) } }).steps; return r; };
+    const sv = process.env.SWEK_NEDO_CLOTH_STEPS, win = (val) => { process.env.SWEK_NEDO_CLOTH_STEPS = val; const r = C.adjudicateOn("HANG", { iterations: 1, arm: { id: "STILL", make: () => (x, v) => ({ x: Float64Array.from(x).fill(NaN), v }) } }).steps; return r; };
     const w = ["1", "0", "-2", "1.5", "abc"].map(win); if (sv === undefined) delete process.env.SWEK_NEDO_CLOTH_STEPS; else process.env.SWEK_NEDO_CLOTH_STEPS = sv;
-    ok("SWEK_NEDO_CLOTH_STEPS shortens the window only to a whole number of steps above zero", w.join(",") === "1,60,60,60,60", w.join(","));
+    ok("SWEK_NEDO_CLOTH_STEPS shortens the window only to a whole number of steps above zero", w.join(",") === "1,300,300,300,300", w.join(","));
+    ok("H104: the lab's window is 300 steps; H102's registered 60 stays KEY.steps, and H102's command passes it", C.LAB_STEPS === 300 && C.KEY.steps === 60 &&
+       /P1STEPS = \+val\("--part1-steps", C\.KEY\.steps\)/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead102Cmd.mjs"), "utf8")) && /partOne\(name, W, \{ steps: P1STEPS/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead102Cmd.mjs"), "utf8")));
     ok("each arm is named for its count", C.candidateOf(1).arm.id === "NEDO-10" && C.candidateOf(0).iterations === 5);
 }
 

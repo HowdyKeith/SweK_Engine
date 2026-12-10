@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-10T22:28:35.544Z",
+ "captured": "2026-12-10T23:00:06.205Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -156,7 +156,9 @@
   "tools/ship/headToHead115-selfcheck.mjs": 12666,
   "tools/ship/tailremoteBridge-selfcheck.mjs": 94,
   "tools/ship/takePricedHeldOut-selfcheck.mjs": 3609,
-  "ai-bridge/peerKeyShare-selfcheck.mjs": 183
+  "ai-bridge/peerKeyShare-selfcheck.mjs": 183,
+  "tools/ship/headToHead118-selfcheck.mjs": 3827,
+  "ui/peerKeyNotify-selfcheck.mjs": 188
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -312,7 +314,9 @@
   "tools/ship/headToHead115-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
   "tools/ship/tailremoteBridge-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
   "tools/ship/takePricedHeldOut-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
-  "ai-bridge/peerKeyShare-selfcheck.mjs": "2026-12-10T22:28:35.544Z"
+  "ai-bridge/peerKeyShare-selfcheck.mjs": "2026-12-10T22:28:35.544Z",
+  "tools/ship/headToHead118-selfcheck.mjs": "2026-12-10T23:00:06.205Z",
+  "ui/peerKeyNotify-selfcheck.mjs": "2026-12-10T23:00:06.205Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -468,7 +472,9 @@
   "tools/ship/headToHead115-selfcheck.mjs": "alone",
   "tools/ship/tailremoteBridge-selfcheck.mjs": "alone",
   "tools/ship/takePricedHeldOut-selfcheck.mjs": "alone",
-  "ai-bridge/peerKeyShare-selfcheck.mjs": "alone"
+  "ai-bridge/peerKeyShare-selfcheck.mjs": "alone",
+  "tools/ship/headToHead118-selfcheck.mjs": "alone",
+  "ui/peerKeyNotify-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -624,7 +630,9 @@
   "tools/ship/headToHead115-selfcheck.mjs": 0,
   "tools/ship/tailremoteBridge-selfcheck.mjs": 0,
   "tools/ship/takePricedHeldOut-selfcheck.mjs": 0,
-  "ai-bridge/peerKeyShare-selfcheck.mjs": 0
+  "ai-bridge/peerKeyShare-selfcheck.mjs": 0,
+  "tools/ship/headToHead118-selfcheck.mjs": 0,
+  "ui/peerKeyNotify-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1308,6 +1316,16 @@
    182,
    195,
    183
+  ],
+  "tools/ship/headToHead118-selfcheck.mjs": [
+   3889,
+   3670,
+   3827
+  ],
+  "ui/peerKeyNotify-selfcheck.mjs": [
+   201,
+   195,
+   188
   ]
  }
 }
