@@ -30,6 +30,26 @@ export const REPRO_IDS = Object.freeze(X97.NEDO_ITERS.map((k) => `NEDO-REPRO-${k
 export const ARM_IDS = Object.freeze([...X97.ARM_IDS, ...REPRO_IDS]);
 const XPBD_IDS = X97.NEDO_ITERS.map((k) => `XPBD-MATCHED-${k}`);
 
+// The recipes this command runs: H100, NeDO's train.yaml as published; H114 (registered 2026-12-10), the same with batch_size 4 for a GPU
+// with 8 GB, written as train-b4.yaml beside it. Everything else -- steps, learning rate, data, train.py -- is NeDO's, unchanged.
+export const VARIANTS = Object.freeze({
+    "100": Object.freeze({ round: "100", minGpuMib: 10240, batch: 8, config: "train.yaml" }),
+    "114": Object.freeze({ round: "114", minGpuMib: 7680, batch: 4, config: "train-b4.yaml" }),
+});
+/** train.yaml with its one `batch_size: 8` line set to `batch`; throws unless that line occurs exactly once. */
+export function batchConfig(text, batch) {
+    const lines = String(text).split("\n"), at = lines.map((l, i) => (/^\s+batch_size: 8\s*$/.test(l) ? i : -1)).filter((i) => i >= 0);
+    if (at.length !== 1) throw new Error(`nedoTrainRig: train.yaml has ${at.length} 'batch_size: 8' lines, not one`);
+    lines[at[0]] = lines[at[0]].replace(/batch_size: 8/, `batch_size: ${batch}`);
+    return lines.join("\n");
+}
+/** The lines two configs differ in (same length assumed by line; a length change counts every extra line). */
+export function configDiff(a, b) {
+    const x = String(a).split("\n"), y = String(b).split("\n"), out = [];
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) out.push(i + 1);
+    return out;
+}
+
 export const ARMS = (released, repro) => [...X97.ARMS(released), ...X97.NEDO_ITERS.map((k) => X97.nedoArm(`NEDO-REPRO-${k}`, k, repro))];
 
 /** nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits -> [{ name, mib }]. Anything unreadable is no GPU. */
@@ -43,12 +63,12 @@ const i0 = (s) => typeof s === "string" && s.length > 0;
  * The five prerequisites, each { id, ok, what, fix }. `probe` = { gpus: [{ name, mib }], python: { torch, cuda, warp, triton } | null,
  * head: the clone's HEAD commit | null, datasets: { name: true|false }, caches: { hood, ccraft, motions } (counts of files) }.
  */
-export function prereqs(probe) {
-    const p = probe || {}, py = p.python, big = (p.gpus || []).filter((g) => g.mib >= MIN_GPU_MIB), c = p.caches || {};
+export function prereqs(probe, variant = VARIANTS["100"]) {
+    const MIN = variant.minGpuMib, p = probe || {}, py = p.python, big = (p.gpus || []).filter((g) => g.mib >= MIN), c = p.caches || {};
     const missingSets = DATASETS.filter((d) => !(p.datasets && p.datasets[d] === true));
     return [
-        { id: "1 GPU", ok: big.length > 0, what: big.length ? `${big[0].name}, ${big[0].mib} MiB` : (p.gpus || []).length ? `no GPU with ${MIN_GPU_MIB} MiB (${p.gpus.map((g) => `${g.name} ${g.mib} MiB`).join(", ")})` : "nvidia-smi lists no GPU",
-          fix: "an NVIDIA GPU with at least 10 GB, its driver, and nvidia-smi on the PATH" },
+        { id: "1 GPU", ok: big.length > 0, what: big.length ? `${big[0].name}, ${big[0].mib} MiB` : (p.gpus || []).length ? `no GPU with ${MIN} MiB (${p.gpus.map((g) => `${g.name} ${g.mib} MiB`).join(", ")})` : "nvidia-smi lists no GPU",
+          fix: `an NVIDIA GPU with at least ${MIN} MiB, its driver, and nvidia-smi on the PATH` },
         { id: "2 PYTHON", ok: !!(py && i0(py.torch) && py.cuda === true && i0(py.warp) && i0(py.triton)),
           what: py ? `torch ${py.torch || "missing"}${py.cuda === true ? " (CUDA)" : " (no CUDA)"}, warp ${py.warp || "missing"}, triton ${py.triton || "missing"}` : "no Python ran the probe",
           fix: "a Python with PyTorch built for CUDA, NVIDIA Warp and Triton (pip install -e . in NeDO's clone); name it with SWEK_NEDO_PYTHON" },
@@ -124,6 +144,7 @@ export function report(au, opts = {}) {
     const items = au.prereqs || [], nr = notRunLines(items);
     if (nr || !items.length) return nr || ["NOT RUN: the prerequisite check did not run"];
     const lines = [], t = au.train, env = au.env || {};
+    if (au.variant) lines.push(`RECIPE H${au.variant.round}: NeDO's ${au.variant.config}, batch_size ${au.variant.batch}${au.variant.round === "100" ? " (as published)" : " (H114: only the batch size changed from NeDO's train.yaml)"}`);
     lines.push(`BOX ${env.gpu || "n/a"}; torch ${env.torch || "n/a"}, warp ${env.warp || "n/a"}, triton ${env.triton || "n/a"}`);
     if (t) lines.push(`TRAINING ${t.lastStep} steps${env.wallSeconds !== undefined ? ` in ${f3(env.wallSeconds)} s of wall time` : ""}; final loss ${f3(t.loss)}`);
     const R = au.results || {};

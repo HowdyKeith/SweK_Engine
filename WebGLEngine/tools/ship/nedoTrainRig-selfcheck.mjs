@@ -15,6 +15,10 @@
 // NOT CHECKED, said plainly: the training (no GPU and no licensed data here: headToHead100Cmd.mjs check on this box
 //   prints NOT RUN with items 1, 2, 4 and 5 missing, which is the right answer here); the command's nvidia-smi and Python
 //   probes (they run only in the command); nedoStamp.py (its lines stamped H99's manifest by hand, here, once).
+// SABOTAGE, H114's additions (2026-12-10, isolated worktree): 14 mutants, 12 red by name first -- the count check loosened, the minimum
+//   ignored or moved, the default recipe swapped, configDiff ignoring extra lines, the RECIPE line dropped, H114's command passing 100, H100's
+//   command training on train.yaml, skipping the one-line check, or probing without the recipe (both modes). NULL, then fixed: the batch value
+//   written as a constant 4 (row now asks for 2 as well); the regex unanchored (row: eval_batch_size must survive).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -91,7 +95,7 @@ sec("4. NOT RUN");
     const its = items({ ...GOOD, gpus: [], python: { ...GOOD.python, cuda: false }, datasets: {}, caches: {} });
     const L = X.notRunLines(its);
     ok("!! the NOT RUN message names the missing items and gives each its fix; present items print ok without one",
-        L[0] === "NOT RUN: 4 of 5 prerequisite(s) missing -- 1, 2, 4, 5" && L.length === 6 && L[3] === "PREREQ ok   3 NEDO: HEAD 5f9e94f" && L[1].startsWith("PREREQ MISSING 1 GPU: nvidia-smi lists no GPU -- an NVIDIA GPU with at least 10 GB") && /smpl\.is\.tue\.mpg\.de/.test(L[4]) && /prepare_data\.py --config train\.yaml/.test(L[5]), L.join(" | "));
+        L[0] === "NOT RUN: 4 of 5 prerequisite(s) missing -- 1, 2, 4, 5" && L.length === 6 && L[3] === "PREREQ ok   3 NEDO: HEAD 5f9e94f" && L[1].startsWith("PREREQ MISSING 1 GPU: nvidia-smi lists no GPU -- an NVIDIA GPU with at least 10240 MiB") && /smpl\.is\.tue\.mpg\.de/.test(L[4]) && /prepare_data\.py --config train\.yaml/.test(L[5]), L.join(" | "));
     const py = (python) => X.prereqs({ ...GOOD, python })[1].what;
     ok("!! the Python line says what it found: versions, CUDA or not, and `missing` for each absent one",
         py(GOOD.python) === "torch 2.9.0+cu128 (CUDA), warp 1.10.0, triton 3.5.0" && py({ cuda: false, warp: "1" }) === "torch missing (no CUDA), warp 1, triton missing", py({ cuda: false, warp: "1" }));
@@ -184,6 +188,34 @@ sec("9. REPORT");
     ok("!! a failed check prints NOT WEIGHED in place of the verdict; a missing arm prints `missing`", B[B.length - 1].startsWith("NOT WEIGHED: ") && /-- 3\b/.test(B[B.length - 1]) && B.includes("GAP HANG XPBD-MATCHED-5: missing") && !B.some((l) => l.startsWith("VERDICT")), B[B.length - 1]);
 }
 
+sec("10. H114: THE SAME RECIPE AT BATCH SIZE 4, FOR AN 8 GB GPU (registered 2026-12-10)");
+{
+    ok("!! the two recipes: H100 NeDO's train.yaml at batch 8 on a GPU of 10240 MiB; H114 train-b4.yaml at batch 4 on 7680 MiB",
+        J(X.VARIANTS) === J({ "100": { round: "100", minGpuMib: 10240, batch: 8, config: "train.yaml" }, "114": { round: "114", minGpuMib: 7680, batch: 4, config: "train-b4.yaml" } }));
+    const gpu = (mib, v) => X.prereqs({ ...GOOD, gpus: [{ name: "RTX 8GB", mib }] }, v)[0].ok;
+    ok("!! item 1 by recipe: an 8 GB card (8188 MiB) is missing for H100 and present for H114; 7680 MiB is enough for H114 and 7679 is not; H100 is the default",
+        !gpu(8188, X.VARIANTS["100"]) && gpu(8188, X.VARIANTS["114"]) && gpu(7680, X.VARIANTS["114"]) && !gpu(7679, X.VARIANTS["114"]) && !gpu(8188) && gpu(10240) &&
+        /at least 7680 MiB/.test(X.prereqs({ ...GOOD, gpus: [] }, X.VARIANTS["114"])[0].fix));
+    const YAML = "seed: 0\ntrain:\n  steps: 500000\n  pool_size: 12\n  batch_size: 8\n  dt_subdivisions: [10] # 1/300s\neval:\n  eval_batch_size: 8\n";
+    const b4 = X.batchConfig(YAML, 4), d = X.configDiff(YAML, b4);
+    ok("!! batchConfig changes NeDO's one `batch_size: 8` line to 4 and nothing else (eval_batch_size untouched): the configs differ in exactly line 5",
+        d.length === 1 && d[0] === 5 && b4.split("\n")[4] === "  batch_size: 4" && /eval_batch_size: 8/.test(b4) && X.batchConfig(YAML, 2).split("\n")[4] === "  batch_size: 2", J(d));
+    const thrown = (t) => { try { X.batchConfig(t, 4); return ""; } catch (e) { return e.message; } };
+    ok("!! and refuses a config with no such line, or two of them, rather than guess",
+        /0 'batch_size: 8' lines/.test(thrown("train:\n  batch_size: 16\n")) && /2 'batch_size: 8' lines/.test(thrown("a:\n  batch_size: 8\nb:\n  batch_size: 8\n")) && /1 'batch_size: 8'/.test(thrown(YAML)) === false);
+    ok("!! configDiff counts every changed line and every extra one", J(X.configDiff("a\nb\nc", "a\nB\nc")) === "[2]" && J(X.configDiff("a\nb", "a\nb\nc\nd")) === "[3,4]" && J(X.configDiff("x", "x")) === "[]");
+    const ALL = { ...GOOD, datasets: Object.fromEntries(X.DATASETS.map((d) => [d, true])), caches: { ...X.CACHES } };
+    const rep = (v) => X.report({ prereqs: X.prereqs(ALL, v), variant: v, env: { gpu: "g" }, train: null }, {})[0];
+    ok("!! the report's first line names the recipe: H114 says only the batch size changed; H100 says as published",
+        /^RECIPE H114: NeDO's train-b4\.yaml, batch_size 4 \(H114: only the batch size changed from NeDO's train\.yaml\)$/.test(rep(X.VARIANTS["114"])) && /^RECIPE H100: NeDO's train\.yaml, batch_size 8 \(as published\)$/.test(rep(X.VARIANTS["100"])), rep(X.VARIANTS["114"]));
+    const c100 = fs.readFileSync(new URL("./headToHead100Cmd.mjs", import.meta.url), "utf8"), c114 = fs.readFileSync(new URL("./headToHead114Cmd.mjs", import.meta.url), "utf8");
+    ok("!! the commands: H114's runs H100's with --variant 114 and refuses another --variant; H100's trains on the recipe's config, writes train-b4.yaml only after checking it differs in one line, and names its files by round",
+        /"--variant", "114"/.test(c114) && /args\.includes\("--variant"\)/.test(c114) && /args\[0\] === "read"/.test(c114) &&
+        /"train\.py", "--config", V\.config/.test(c100) && /d\.length !== 1/.test(c100) && /X\.prereqs\(pr, V\)/.test(c100) && /`head-to-head\$\{R\}`/.test(c100) && /`swek-h\$\{R\}`/.test(c100));
+    const { spawnSync } = await import("node:child_process");
+    const run = spawnSync(process.execPath, [new URL("./headToHead114Cmd.mjs", import.meta.url).pathname, "check"], { encoding: "utf8", env: { ...process.env, SWEK_NEDO_HOME: "", PATH: "" } });
+    ok("!! H114's check, run here with no GPU: NOT RUN, asking for 7680 MiB", run.status === 0 && /^NOT RUN: /m.test(run.stdout) && /at least 7680 MiB/.test(run.stdout), (run.stdout || run.stderr).split("\n")[1]);
+}
 finished = true;
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 if (fails) process.exitCode = 1;
