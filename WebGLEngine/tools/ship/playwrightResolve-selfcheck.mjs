@@ -294,7 +294,7 @@ console.log("\n4d. the DXC directory, the PATH route kept dead, and the advice t
         "sabotage: return the first candidate without exists() and this names a file the box does not have");
     ok("...and it looks newest build first, every leaf of a build before the next build",
         r.tried.length === DXC_LEAVES.length + 1 && r.tried.slice(0, DXC_LEAVES.length).every((q, i) => q === path.join(root, newer, DXC_LEAVES[i])),
-        r.tried.map((q) => path.relative(root, q)).join(", "));
+        r.tried.map((q) => path.relative(root, q).replace(/\\/g, "/")).join(", "));
     const none = resolveDxcDir({ env: {}, home: "", exists: () => false, readdir: () => { throw new Error("ENOENT"); } });
     ok("!! with nothing installed it returns an empty dir and an empty tried list -- never a guessed path",
         none.dir === "" && none.from === "" && Array.isArray(none.tried) && none.tried.length === 0);
@@ -420,8 +420,8 @@ console.log("\nTHE v4778 RIG RUN: 248 GATES RED ON A PACKAGE THIS LIST COULD NOT
         if (!src.includes("resolvePlaywright(")) continue;
         // `if (!pw)` and `if (!pw || ...)` after `const pw = resolvePlaywright(...)`, within a few lines; and the
         // require function handed to browserSkipReason where the chromium object goes (boundListener, meshLine)
-        for (const m of src.matchAll(/const\s+(\w+)\s*=\s*resolvePlaywright\([^)]*\)[^;\n]*;[\s\S]{0,240}?if\s*\(\s*!\s*\1\s*(\)|\|\|)/g)) offenders.push(path.relative(ENG, f) + " (!" + m[1] + ")");
-        for (const m of src.matchAll(/browserSkipReason\(\s*(require|requireFn|createRequire\([^)]*\))\s*\)/g)) offenders.push(path.relative(ENG, f) + " (browserSkipReason(" + m[1] + "))");
+        for (const m of src.matchAll(/const\s+(\w+)\s*=\s*resolvePlaywright\([^)]*\)[^;\n]*;[\s\S]{0,240}?if\s*\(\s*!\s*\1\s*(\)|\|\|)/g)) offenders.push(path.relative(ENG, f).replace(/\\/g, "/") + " (!" + m[1] + ")");
+        for (const m of src.matchAll(/browserSkipReason\(\s*(require|requireFn|createRequire\([^)]*\))\s*\)/g)) offenders.push(path.relative(ENG, f).replace(/\\/g, "/") + " (browserSkipReason(" + m[1] + "))");
     }
     ok("!! *** no file guards on the resolver's OBJECT (`if (!pw)`, `if (!pw || ...)`: always false; the field is pw.chromium), nor hands browserSkipReason a require ***",
        offenders.length === 0, offenders.length ? "STILL: " + offenders.join(", ") : "none of the files that call resolvePlaywright");

@@ -70,13 +70,13 @@ console.log("1. *** THE GAP IS RE-COUNTED EVERY RUN, so it cannot quietly stop b
     // The ONLY thing that seeks a video is this round's own module and its wiring. Anything else is a
     // second implementation and the point of the census is to see one arrive.
     const seekers = files.filter((f) => /(?<![A-Za-z])(?:video|v|vid)\.currentTime\s*=/.test(fs.readFileSync(f, "utf8")))
-        .map((f) => path.relative(ROOT, f));
+        .map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     const mine = seekers.filter((f) => /videoFrames/.test(f));
     ok("the only files that SET a video's currentTime are this round's",
         seekers.length === mine.length && mine.length >= 1,
         seekers.length + " seeker(s): " + (seekers.join(" ") || "none"));
     const rvfc = files.filter((f) => /requestVideoFrameCallback\s*\(/.test(fs.readFileSync(f, "utf8")))
-        .map((f) => path.relative(ROOT, f)).filter((f) => !/vendor[\\/]/.test(f));
+        .map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((f) => !/vendor[\\/]/.test(f));
     ok("requestVideoFrameCallback is called in exactly two places now: the camera and the file",
         rvfc.length === 2, rvfc.join(" "));
     // *** THE FIX THIS ROUND MADE TO v4188'S CAMERA, asserted by mechanism rather than by the changelog. ***

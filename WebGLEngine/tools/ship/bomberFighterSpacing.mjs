@@ -60,5 +60,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (fs.existsSync(OUT)) { console.error(`bomberFighterSpacing: ${OUT} is already there -- the round has been flown once and is not flown again`); process.exit(1); }
     const fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyArm(s, arm)); console.error(`flown ${arm} seed ${s}`); }
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberFighterSpacing.mjs", registered: "docs/BOMBER-FIGHTER-SPACING.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, aimParts: AIM_PARTS, fights }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT)}`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).replace(/\\/g, "/")}`);
 }

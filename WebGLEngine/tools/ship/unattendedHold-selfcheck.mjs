@@ -80,7 +80,7 @@ for (const f of bats) {
         for (let j = i + 1; j < Math.min(i + 5, lines.length); j++) {
             const t = lines[j].trim();
             if (!t || /^REM\b/i.test(t) || /^endlocal$/i.test(t)) continue;
-            if (/^exit \/b [1-9]/i.test(t)) refusals.push(path.relative(ROOT, f) + ":" + (i + 1));
+            if (/^exit \/b [1-9]/i.test(t)) refusals.push(path.relative(ROOT, f).replace(/\\/g, "/") + ":" + (i + 1));
             break;
         }
     }

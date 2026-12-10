@@ -86,7 +86,7 @@ function verdict(src) {
     })(root);
     const offenders = found.filter((f) => { const v = verdict(readFileSync(f, "utf8")); return v.invokes && v.announces && !v.branches; });
     say("     .ps1 files scanned: " + found.length + "   wrappers that invoke AND announce without branching: " + offenders.length);
-    for (const o of offenders) say("       " + path.relative(root, o));
+    for (const o of offenders) say("       " + path.relative(root, o).replace(/\\/g, "/"));
     ok("no wrapper announces an outcome it never examined", offenders.length === 0);
     ok("!! and the rule is shown FAILING before it is trusted", (() => {
         const plant = "$ErrorActionPreference = 'SilentlyContinue'\n& '.\\KPopListener.ps1'\nWrite-Host 'listener ENDED, check the crash file' -ForegroundColor Yellow\n";

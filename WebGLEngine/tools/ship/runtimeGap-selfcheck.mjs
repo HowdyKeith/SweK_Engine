@@ -213,7 +213,7 @@ const rows = R.ranked(c);
         const v = r.via;
         if (!v) { missing.push(r.capability + ": no `via` at all"); continue; }
         if (v.kind === "vba-source") {
-            const hits = VBA_SRC.filter((f) => f.text.includes(v.token)).map((f) => path.relative(ENG, f.path));
+            const hits = VBA_SRC.filter((f) => f.text.includes(v.token)).map((f) => path.relative(ENG, f.path).replace(/\\/g, "/"));
             if (!VBA_CODE.includes(v.token)) missing.push(`${r.capability}: \`${v.token}\` is in NO in-tree VBA code`);
             else say(`  ${r.capability.padEnd(22)} <- ${v.token} in ${hits.join(", ")}`);
         } else if (v.kind === "manifest") {

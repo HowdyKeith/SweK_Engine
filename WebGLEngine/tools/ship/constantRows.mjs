@@ -267,5 +267,5 @@ export function constantRows(files) {
 
 /** Read a gate list off disk in the shape constantRows wants. */
 export function readGates(paths, root) {
-    return paths.map((p) => ({ path: path.relative(root, p), text: fs.readFileSync(p, "utf8") }));
+    return paths.map((p) => ({ path: path.relative(root, p).replace(/\\/g, "/"), text: fs.readFileSync(p, "utf8") }));
 }

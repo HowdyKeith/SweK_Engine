@@ -114,7 +114,7 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
     (function walk(dir) {
         let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
         for (const en of ents) {
-            const full = path.join(dir, en.name), rel = slash(path.relative(ENG, full));
+            const full = path.join(dir, en.name), rel = slash(path.relative(ENG, full));   // win32-ok: normalised by the helper around it
             if (SKIP.test(rel)) continue;
             if (en.isDirectory()) walk(full);
             else if (EXT.test(en.name)) files.push(rel);

@@ -42,7 +42,7 @@ function command() {
     };
     const c = circuitOf(graph, lists, meta, k);
     console.log(`[fishCircuit] ${graph.neurons.size} neurons, ${graph.edges.size} pairs over ${minVolume} nm^3; core ${c.neuronCount} neurons, ${c.edgeCount} edges, ${c.edges.reduce((a, e) => a + e[2], 0)} synapses; labels ${JSON.stringify(c.neurons.reduce((o, n) => (o[n.type] = (o[n.type] || 0) + 1, o), {}))}`);
-    if (process.argv.includes("--write")) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(c) + "\n"); console.log("[fishCircuit] wrote " + path.relative(ROOT, out)); }
-    else console.log("[fishCircuit] dry run (pass --write to write " + path.relative(ROOT, out) + ")");
+    if (process.argv.includes("--write")) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(c) + "\n"); console.log("[fishCircuit] wrote " + path.relative(ROOT, out).replace(/\\/g, "/")); }
+    else console.log("[fishCircuit] dry run (pass --write to write " + path.relative(ROOT, out).replace(/\\/g, "/") + ")");
 }
 command();

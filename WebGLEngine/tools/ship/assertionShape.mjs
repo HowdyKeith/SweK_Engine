@@ -317,7 +317,7 @@ export function census({ root = ENG, files = null, shapes = true } = {}) {
         bySig[sig] = (bySig[sig] || 0) + 1;
         if (shapes) {
             filesScanned++;
-            for (const s of suspectCalls(src, sig)) suspects.push({ file: path.relative(root, g), ...s });
+            for (const s of suspectCalls(src, sig)) suspects.push({ file: path.relative(root, g).replace(/\\/g, "/"), ...s });
         }
     }
     return {

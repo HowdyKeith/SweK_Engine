@@ -114,7 +114,7 @@ export function scan({ files = null, read = (f) => fs.readFileSync(f, "utf8"), s
     let relCallers = 0, relCalls = 0, relNormalised = 0;
     for (const f of list) {
         const code = codeOf(read(f));
-        const rel = toPosix(path.relative(ENG, f));
+        const rel = toPosix(path.relative(ENG, f));   // win32-ok: normalised by the helper around it
         const m = SHELL_RE.exec(code);
         // *** A PLATFORM BRANCH IS NOT AN ASSUMPTION, IT IS THE ANSWER TO ONE. *** ai-bridge/brainProcess.js
         // calls pkill in the `else` of a process.platform test whose other arm calls taskkill -- correct

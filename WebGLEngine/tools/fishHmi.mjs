@@ -52,8 +52,8 @@ function main(argv) {
             typePattern: `the spinal projection neurons and the labelled cells that feed them, to depth ${depth} (sign from the neurotransmitter: VGluT2 +1, Gad1B -1)`, build: stats, selection: s, somas: somaMeta, midlineUm,
         };
         const json = { meta, neurons: c.neurons, edges: c.edges };
-        if (argv.includes("--write")) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(json) + "\n"); console.log("[fishHmi] wrote " + path.relative(ROOT, out)); }
-        else console.log("[fishHmi] dry run (pass --write to write " + path.relative(ROOT, out) + ")");
+        if (argv.includes("--write")) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(json) + "\n"); console.log("[fishHmi] wrote " + path.relative(ROOT, out).replace(/\\/g, "/")); }
+        else console.log("[fishHmi] dry run (pass --write to write " + path.relative(ROOT, out).replace(/\\/g, "/") + ")");
         return 0;
     } catch (e) { console.error("fishHmi: " + e.message); return 1; }
 }

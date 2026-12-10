@@ -70,7 +70,7 @@ if (!file) { console.log("usage: node tools/mutate/sweep.mjs <file> [--frac 0.03
 const FRACS = [0.03, 0.5];
 recover();
 
-const rel = path.relative(ROOT, path.resolve(file));
+const rel = path.relative(ROOT, path.resolve(file)).replace(/\\/g, "/");
 const full = path.join(ROOT, rel);
 const original = fs.readFileSync(full, "utf8");
 const byFrac = FRACS.map((fr) => ({ fr, muts: mutationsFor(full, { frac: fr }) }));

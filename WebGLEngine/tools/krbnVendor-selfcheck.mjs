@@ -37,7 +37,7 @@ const VENDOR = path.join(ROOT, "vendor", "krbn");
         const src = fs.readFileSync(f, "utf8");
         for (const m of src.matchAll(/from\s+"([^"]+)"/g)) {
             const spec = m[1];
-            if (spec.startsWith("node:")) { nodeImports.push(path.relative(VENDOR, f) + " -> " + spec); continue; }
+            if (spec.startsWith("node:")) { nodeImports.push(path.relative(VENDOR, f).replace(/\\/g, "/") + " -> " + spec); continue; }
             if (spec.startsWith(".")) {
                 let t = path.resolve(path.dirname(f), spec);
                 if (!t.endsWith(".js")) t += ".js";

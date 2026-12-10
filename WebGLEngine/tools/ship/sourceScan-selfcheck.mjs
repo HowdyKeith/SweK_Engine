@@ -203,7 +203,7 @@ console.log("sourceScan-selfcheck -- the two strippers 101 files depend on, driv
             const rawLines = src.split("\n").length;
             const co = codeOnly(src);
             if (co.split("\n").length !== rawLines || noComments(src).split("\n").length !== rawLines) mismatched++;
-            if (co.split("\n").some((l) => (l.split('"').length - 1) % 2 || (l.split("'").length - 1) % 2)) oddQuote.push(path.relative(ENG, p));
+            if (co.split("\n").some((l) => (l.split('"').length - 1) % 2 || (l.split("'").length - 1) % 2)) oddQuote.push(path.relative(ENG, p).replace(/\\/g, "/"));
         }
     })(ENG);
     say("files checked for a line-count desync: " + filesChecked + "   mismatched: " + mismatched);
@@ -262,7 +262,7 @@ console.log("\n9. codeOnly against the look-back algorithm it replaced (v4814)")
     const picked = sample.filter((_, k) => k % 40 === 0);
     const treeBad = picked.filter((f) => { const t = fs.readFileSync(f, "utf8"); return codeOnly(t) !== reference(t); });
     ok("!! ...and on a slice of the tree: every 40th source file, compared byte for byte",
-       picked.length > 50 && treeBad.length === 0, `${picked.length} files` + (treeBad.length ? `, DIFFER: ${treeBad.slice(0, 3).map((f) => path.relative(ENG, f)).join(", ")}` : ", all equal"));
+       picked.length > 50 && treeBad.length === 0, `${picked.length} files` + (treeBad.length ? `, DIFFER: ${treeBad.slice(0, 3).map((f) => path.relative(ENG, f).replace(/\\/g, "/")).join(", ")}` : ", all equal"));
 }
 
 // SABOTAGED v4846, each against tools/ship/sourceScan.mjs, the gate run, restored:
@@ -342,7 +342,7 @@ console.log("\n11. noComments against the look-back algorithm it replaced (v4896
     const picked = sample.filter((_, k) => k % 40 === 0);
     const treeBad = picked.filter((f) => { const t = fs.readFileSync(f, "utf8"); return noComments(t) !== reference(t); });
     ok("!! ...and on a slice of the tree: every 40th source file, compared byte for byte",
-       picked.length > 50 && treeBad.length === 0, `${picked.length} files` + (treeBad.length ? `, DIFFER: ${treeBad.slice(0, 3).map((f) => path.relative(ENG, f)).join(", ")}` : ", all equal"));
+       picked.length > 50 && treeBad.length === 0, `${picked.length} files` + (treeBad.length ? `, DIFFER: ${treeBad.slice(0, 3).map((f) => path.relative(ENG, f).replace(/\\/g, "/")).join(", ")}` : ", all equal"));
     const big = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), t0 = Date.now(); noComments(big); const ms = Date.now() - t0;
     console.log(`  ----  noComments over main.js (${(big.length / 1e6).toFixed(1)} MB): ${ms} ms -- the look-back version read 632 ms; reported, not gated, because a box's clock is not a property of the code`);
 }

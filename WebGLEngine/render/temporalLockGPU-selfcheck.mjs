@@ -132,7 +132,7 @@ for (const p of files) {
     const t = codeOnly(fs.readFileSync(p, "utf8"));
     for (const k of KERNELS) {
         const n = (t.match(new RegExp(`dev\\.compute\\(\\{ wgsl: ${k}`, "g")) || []).length;
-        if (n) { sites[k].push([path.relative(ENG, p), n]); gatesWith.add(p); }
+        if (n) { sites[k].push([path.relative(ENG, p).replace(/\\/g, "/"), n]); gatesWith.add(p); }
     }
 }
 const total = KERNELS.reduce((a, k) => a + sites[k].reduce((b, [, n]) => b + n, 0), 0);

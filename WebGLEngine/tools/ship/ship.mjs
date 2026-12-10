@@ -129,7 +129,7 @@ function refusal(what, e, pick) {
     let logged = "";
     if (text) {
         const logPath = path.join(ENGINE, "tools", "ship", "last-refusal-" + what + ".log");
-        try { fs.writeFileSync(logPath, text); logged = "\n  FULL OUTPUT: " + path.relative(ENGINE, logPath); }
+        try { fs.writeFileSync(logPath, text); logged = "\n  FULL OUTPUT: " + path.relative(ENGINE, logPath).replace(/\\/g, "/"); }
         catch { /* the refusal matters more than the log; never mask a red with a write error */ }
     }
     const picked = pick(text);

@@ -135,7 +135,7 @@ ok("the record holds all four, each with what the rig actually printed",
         live.pathSpecifier.length === 0);
     ok("!! absenceScope's recorded paths carry no separator this platform chose",
         !fs.readFileSync(path.join(ENG, "tools/ship/absenceScope.mjs"), "utf8")
-            .includes("out.push(path.relative(root, p))"),
+            .includes("out.push(path.relative(root, p))"),   // win32-ok: a string the gate searches for, not a call
         "the value is normalised at the boundary where it stops being a filesystem argument and becomes a record");
     ok("!! changedPaths asks for a repository and REFUSES by name instead of throwing",
         /rev-parse/.test(fs.readFileSync(path.join(ENG, "tools/ship/changedPaths-selfcheck.mjs"), "utf8")));
@@ -224,11 +224,11 @@ console.log("\n*** THE raw-separator SITES, RE-DERIVED -- AND THE RULE THAT DID 
     // find THIS FILE and the census would be measuring its own text"), where it builds its needle by
     // concatenation. Excluded by PATH here rather than by spelling, because the explanation is worth keeping
     // and a census that quietly avoids words is a census nobody can read.
-    const HERE = toPosix(path.relative(ENG, fileURLToPath(import.meta.url)));
+    const HERE = toPosix(path.relative(ENG, fileURLToPath(import.meta.url)));   // win32-ok: normalised by the helper around it
     const gates = sources().filter((f) => f.endsWith("-selfcheck.mjs"))
-                           .filter((f) => toPosix(path.relative(ENG, f)) !== HERE);
+                           .filter((f) => toPosix(path.relative(ENG, f)) !== HERE);   // win32-ok: normalised by the helper around it
     const hits = gates.filter((f) => SITE.test(fs.readFileSync(f, "utf8")))
-                      .map((f) => toPosix(path.relative(ENG, f)));
+                      .map((f) => toPosix(path.relative(ENG, f)));   // win32-ok: normalised by the helper around it
     // v4824 -- plus the sites the record has ADDED since, each named with its gate: the count must match AND every named one must be a hit,
     // so a later site cannot be absorbed into the total without being written down. SABOTAGED, restored: the v4824 entry removed (RED: 9 vs 8).
     // The unnumbered line's three entries (trainDronePilot, trainSubPilot, trainDogfightLeague) were each removed in turn, restored after each: RED every time (14 sites today against 8 + 5 recorded).

@@ -90,7 +90,7 @@ export function extractZip(buf, dest, { maxBytes = 512 * 1024 * 1024 } = {}) {
     for (const e of entries) {
         const outPath = path.join(dest, e.name);
         // belt and braces: confirm the RESOLVED path is still inside dest, whatever the name did
-        const rel = path.relative(dest, outPath);
+        const rel = path.relative(dest, outPath).replace(/\\/g, "/");
         if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("resolved path escaped the destination: " + e.name);
         if (e.name.endsWith("/")) { fs.mkdirSync(outPath, { recursive: true }); dirs++; continue; }
         fs.mkdirSync(path.dirname(outPath), { recursive: true });

@@ -859,7 +859,7 @@ export async function reportLines(result = null) {
         let bad = 0, warn = 0, hdr = 0, partial = 0, unread = 0, totalAcc = 0, external = 0, uninterp = 0;
         for (const f of files) {
             const r = validate(fs.readFileSync(f));
-            if (errorsOf(r).length) { bad++; out.push(`  ERROR ${path.relative(root, f)}: ${errorsOf(r).map((x) => x.code).join(", ")}`); }
+            if (errorsOf(r).length) { bad++; out.push(`  ERROR ${path.relative(root, f).replace(/\\/g, "/")}: ${errorsOf(r).map((x) => x.code).join(", ")}`); }
             else if (warningsOf(r).length) warn++;
             if (r.stats.headerOnly) hdr++;
             const sc = r.stats.scope;

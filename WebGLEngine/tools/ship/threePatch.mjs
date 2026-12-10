@@ -294,7 +294,7 @@ function main() {
             results,
         };
         fs.writeFileSync(RECORD, JSON.stringify(record, null, 1) + "\n");
-        console.log(`wrote ${path.relative(ENG, RECORD)}: ${all.length} issues, each on r186, dev, dev with its patch, and dev with all ${all.length}`);
+        console.log(`wrote ${path.relative(ENG, RECORD).replace(/\\/g, "/")}: ${all.length} issues, each on r186, dev, dev with its patch, and dev with all ${all.length}`);
     })();
 }
 

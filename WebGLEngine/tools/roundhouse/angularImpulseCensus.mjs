@@ -287,4 +287,4 @@ export async function run({ gates = null, pages = PAGES, root = ENG, onDone = nu
     };
 }
 export const serialize = (results) => JSON.stringify(results, null, 1) + "\n";
-export function refuseExisting(file) { if (fs.existsSync(file)) throw new Error(`angularImpulseCensus: ${path.relative(ENG, file)} exists -- a registered run is written once`); }
+export function refuseExisting(file) { if (fs.existsSync(file)) throw new Error(`angularImpulseCensus: ${path.relative(ENG, file).replace(/\\/g, "/")} exists -- a registered run is written once`); }

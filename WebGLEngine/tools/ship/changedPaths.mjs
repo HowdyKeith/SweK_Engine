@@ -72,7 +72,7 @@ export function classifyPath(input) {
     // it engine-relative and handed affected.mjs a string beginning "../" that matches no key. Containment is
     // asserted rather than assumed: the joined path must still be INSIDE the engine.
     const insideEng = (p) => {
-        const r = slash(path.relative(ENG, p));
+        const r = slash(path.relative(ENG, p));   // win32-ok: normalised by the helper around it
         return r !== "" && !r.startsWith("../") && !path.isAbsolute(r) ? r : null;
     };
 
@@ -95,17 +95,17 @@ export function classifyPath(input) {
         // stops rather than passes, wrong because the file exists and reaching no gate is the true answer
         // about it. The distinction this module is for cuts both ways.
         if (!r && isFile(j)) {
-            const rr = slash(path.relative(ROOT, j));
+            const rr = slash(path.relative(ROOT, j));   // win32-ok: normalised by the helper around it
             if (!rr.startsWith("../")) return { input, kind: "outside-engine", rel: null, detail: rr };
         }
     }
 
     if (path.isAbsolute(s)) {
-        const r = slash(path.relative(ENG, s));
+        const r = slash(path.relative(ENG, s));   // win32-ok: normalised by the helper around it
         if (isFile(s) && !r.startsWith("../"))
             return { input, kind: "absolute", rel: r, detail: "made relative to the engine root" };
         if (isFile(s)) {
-            const rr = slash(path.relative(ROOT, s));
+            const rr = slash(path.relative(ROOT, s));   // win32-ok: normalised by the helper around it
             return rr.startsWith("../")
                 ? { input, kind: "missing", rel: null, detail: "an absolute path outside this repository" }
                 : { input, kind: "outside-engine", rel: null, detail: rr };

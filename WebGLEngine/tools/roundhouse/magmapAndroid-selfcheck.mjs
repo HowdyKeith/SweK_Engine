@@ -39,7 +39,7 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
         for (const m of src.matchAll(/^\s*import\s[^"'(]*["']([^"']+)["']/gm)) {
             const spec = m[1];
             if (spec.startsWith("./") || spec.startsWith("../")) walk(path.resolve(path.dirname(abs), spec));
-            else bad.push({ file: path.relative(ROOT, abs), spec });
+            else bad.push({ file: path.relative(ROOT, abs).replace(/\\/g, "/"), spec });
         }
     };
     walk(path.join(HERE, "magmapGpu.mjs"));

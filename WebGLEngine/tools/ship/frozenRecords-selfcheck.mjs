@@ -690,7 +690,7 @@ function fromSection2(gitOut) {
         // the first draft re-read 4,000 files from disk here and gave back 280 ms of the headroom this change bought.
         const names = new Set(census().records.map((r) => r.name));
         const gates = sources().filter((f) => /-selfcheck\.mjs$/.test(f)).filter((_, i) => i % 10 === 0)
-            .map((f) => [path.relative(ENG, f), stripComments(TR.textOf(f))]);
+            .map((f) => [path.relative(ENG, f).replace(/\\/g, "/"), stripComments(TR.textOf(f))]);
         const n0 = [...names][0], n1 = [...names].find((n) => n !== n0);
         const edge = [["edge/inside", `x = ${n0}_GATES;`], ["edge/lower", `a${n0}b`], ["edge/digits", `9${n0}9`],
                       ["edge/both", `${n0}${n1}`], ["edge/punct", `(${n0}).x`], ["edge/none", "V4715 and v4715 and nothing"]];

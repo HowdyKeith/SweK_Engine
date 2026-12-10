@@ -48,7 +48,7 @@ export function hooksSource(hookUrl = import.meta.url) {
 }
 
 /** What this process writes: its tally, with who it was. */
-export function snapshot() { return { pid: process.pid, thread: threadId, argv: process.argv.slice(1).map((a) => path.isAbsolute(a) ? path.relative(ENG, a) : a), ...T }; }
+export function snapshot() { return { pid: process.pid, thread: threadId, argv: process.argv.slice(1).map((a) => path.isAbsolute(a) ? path.relative(ENG, a).replace(/\\/g, "/") : a), ...T }; }
 
 let installed = false, written = -1;
 /** Register the stand-in and start writing this process's tally to `dir`. Idempotent. */

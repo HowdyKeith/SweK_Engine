@@ -337,7 +337,7 @@ export function recoverInterrupted(root = ENG) {
             if (now === e.orig) continue;
             // the probe's write, or a TORN one -- a kill inside writeFileSync leaves a prefix of it, an empty file included
             // (measured: the gate's watcher reads mid-write and kills there). An edit made after the kill is neither.
-            if (e.cur.startsWith(now)) { fs.writeFileSync(f, e.orig); restored.push(path.relative(root, f)); } else skipped.push(path.relative(root, f));
+            if (e.cur.startsWith(now)) { fs.writeFileSync(f, e.orig); restored.push(path.relative(root, f).replace(/\\/g, "/")); } else skipped.push(path.relative(root, f).replace(/\\/g, "/"));
         } catch { /* best effort */ }
     }
     try { fs.unlinkSync(jp); } catch { /* already gone */ }
@@ -449,7 +449,7 @@ export function probe({ records = null, root = ENG, capMs = 180000, onProgress =
     }
     // *** THE RESTORE IS AUDITED, NOT ASSUMED. *** This writes to tracked source; a crash between the two
     // writes would leave a corrupted record that looks exactly like somebody's work in progress.
-    const dirty = [...touched.entries()].filter(([f, orig]) => fs.readFileSync(f, "utf8") !== orig).map(([f]) => path.relative(root, f));
+    const dirty = [...touched.entries()].filter(([f, orig]) => fs.readFileSync(f, "utf8") !== orig).map(([f]) => path.relative(root, f).replace(/\\/g, "/"));
     if (dirty.length) throw new Error("recordProbe: FILES LEFT MODIFIED: " + dirty.join(", "));
     disarm();
     return { rows, filesTouched: touched.size, baselineGates: baseline.size,

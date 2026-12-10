@@ -104,7 +104,7 @@ const navJs = fs.readFileSync(path.join(APP, "res", "raw", "tv_nav.js"), "utf8")
     for (const f of xmls) {
         const src = fs.readFileSync(f, "utf8");
         const bad = [...src.matchAll(/<!--([\s\S]*?)-->/g)].some((m) => m[1].includes("--"));
-        ok("!! " + path.relative(ENG, f) + " has no `--` inside a comment", !bad,
+        ok("!! " + path.relative(ENG, f).replace(/\\/g, "/") + " has no `--` inside a comment", !bad,
             "XML forbids it outright; the file simply does not parse, and aapt's error does not say why");
     }
 }

@@ -63,7 +63,7 @@ console.log("1. *** THE GREP RESULT THAT IS THE WHOLE REASON FOR THIS ROUND, CHE
     const callers = [];
     for (const f of files) {
         const src = fs.readFileSync(f, "utf8");
-        const rel = path.relative(ENG, f);
+        const rel = path.relative(ENG, f).replace(/\\/g, "/");
         if (/\bworld\.joint(Spherical|Revolute|Weld)\s*\(/.test(src)) callers.push(rel);
     }
     // *** #116 SAID "ragdoll.html IS THE ONLY CALLER". THAT WAS WRONG, AND THIS CHECK IS WHAT SAID SO. ***

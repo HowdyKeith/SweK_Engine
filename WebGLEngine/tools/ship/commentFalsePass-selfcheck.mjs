@@ -141,7 +141,7 @@ for (const g of gates) {
         tested++;
         const raw = fs.readFileSync(cand, "utf8");
         if (!re.test(raw) || re.test(codeOnly(raw))) continue;              // fine either way
-        const relTarget = path.relative(ENG, cand);
+        const relTarget = path.relative(ENG, cand).replace(/\\/g, "/");
         const hit = raw.match(re);
         const why = exemptReason(relTarget, body, raw, hit ? hit.index : -1, hit ? hit[0] : "");
         flagged.push({ g, body: body.slice(0, 46), target: relTarget, why });

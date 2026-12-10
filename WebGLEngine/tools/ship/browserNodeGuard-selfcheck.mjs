@@ -46,7 +46,7 @@ while (queue.length) {
     const [mod, via] = queue.shift();
     if (seen.has(mod)) continue; seen.add(mod);
     let src; try { src = readFileSync(mod, "utf8"); } catch { continue; }
-    if (TOP_NODE.test(src)) offenders.push(path.relative(ROOT, mod) + " (reached from " + via + ")");
+    if (TOP_NODE.test(src)) offenders.push(path.relative(ROOT, mod).replace(/\\/g, "/") + " (reached from " + via + ")");
     for (const nxt of importsOf(mod)) if (!seen.has(nxt)) queue.push([nxt, via]);
 }
 

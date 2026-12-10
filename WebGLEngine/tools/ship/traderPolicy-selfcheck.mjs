@@ -242,7 +242,7 @@ console.log("\n4. v4534 -- THE ARTIFACTS THIS GATE WRITES: REPRODUCIBLE, STAMPED
             // v4826 -- a REGISTRY THAT NAMES A FILE IS NOT A READER OF IT. tools/ship/recordShape.mjs lists the two artifacts in DROPPED_ON_PURPOSE (the `measuredAt` -> `changedAt`
             // rename needed a door in its ratchet) and a path in an exemption is not an audience. Named, counted and held to "only in those entries" below.
             if (NAMES_ONLY.has(path.relative(ENG, f).split(path.sep).join("/"))) { namesOnly.push(path.relative(ENG, f)); continue; }
-            readers.push(path.relative(ENG, f));
+            readers.push(path.relative(ENG, f).replace(/\\/g, "/"));
         }
     };
     walkDir(ENG);

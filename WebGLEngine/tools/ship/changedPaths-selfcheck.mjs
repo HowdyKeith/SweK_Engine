@@ -164,8 +164,8 @@ console.log("\n3. *** THE WORKING DIRECTORY MUST NOT DECIDE HOW MANY GATES RUN *
     // and relativising one of those AGAIN resolves it against the cwd.
     const p = "tools/ship/roughDiffuseWired-selfcheck.mjs";
     ok("CONTROL: the old expression really was cwd-dependent",
-        path.relative(ENG, p) !== path.relative(ENG, path.join(ROOT, p)),
-        `from the repo root it yields "${path.relative(ENG, path.join(ROOT, p))}", which matches no key`);
+        path.relative(ENG, p).replace(/\\/g, "/") !== path.relative(ENG, path.join(ROOT, p)).replace(/\\/g, "/"),
+        `from the repo root it yields "${path.relative(ENG, path.join(ROOT, p)).replace(/\\/g, "/")}", which matches no key`);
 }
 
 console.log("\n4. THE INVARIANT THAT WOULD HAVE CAUGHT IT, AND WHY IT IS SOUND");

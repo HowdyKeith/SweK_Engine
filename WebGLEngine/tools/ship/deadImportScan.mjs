@@ -334,7 +334,7 @@ export function unresolvedNamedImports(root) {
             if (ex === null) { cjs += names.length; continue; }
             for (const n of names) {
                 checked++;
-                if (!ex.has(n)) missing.push({ file: path.relative(root, f), specifier, name: n, target: path.relative(root, target) });
+                if (!ex.has(n)) missing.push({ file: path.relative(root, f).replace(/\\/g, "/"), specifier, name: n, target: path.relative(root, target).replace(/\\/g, "/") });
             }
         }
     }

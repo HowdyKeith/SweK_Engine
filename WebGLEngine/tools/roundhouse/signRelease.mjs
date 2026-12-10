@@ -32,7 +32,7 @@ export const PUBLIC_PATH = path.join(DEFAULT_KEY_DIR, "release-public.pem");
 
 /** True if `p` is inside the engine tree -- i.e. would be swept into a build zip. */
 export function insideTree(p) {
-    const rel = path.relative(ENGINE_ROOT, path.resolve(p));
+    const rel = path.relative(ENGINE_ROOT, path.resolve(p)).replace(/\\/g, "/");
     return !!rel && !rel.startsWith("..") && !path.isAbsolute(rel);
 }
 

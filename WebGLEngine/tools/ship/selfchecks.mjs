@@ -106,7 +106,7 @@ function walk(dir, out = []) {
         // ship-time check can have." v4580 closed it at treeRead.mjs. NOBODY CLOSED IT HERE, in the runner that
         // actually runs the suite. MEASURED at v4584: planting one fixture took this walk from 1,634 files to
         // 1,635 AND the selection from 23 gates to 24, so it was discovered and scheduled, not merely seen.
-        else if (/selfcheck.*\.mjs$/.test(f) && !f.startsWith("__")) out.push(path.relative(ROOT, p));
+        else if (/selfcheck.*\.mjs$/.test(f) && !f.startsWith("__")) out.push(path.relative(ROOT, p).replace(/\\/g, "/"));
     }
     return out;
 }
@@ -114,7 +114,7 @@ function walk(dir, out = []) {
 // THIS FILE MATCHES ITS OWN PATTERN. The first run discovered tools/ship/selfchecks.mjs, ran it, which discovered
 // itself again, until the timeout killed it 30 seconds later and reported the runner as a failing check. A
 // discovery rule that finds the discoverer.
-const SELF = path.relative(ROOT, fileURLToPath(import.meta.url));
+const SELF = path.relative(ROOT, fileURLToPath(import.meta.url)).replace(/\\/g, "/");
 let all = walk(ROOT).sort();
 
 // v2986 -- `--affected <file> [...]` runs ONLY the gates a change can reach, via the import graph.

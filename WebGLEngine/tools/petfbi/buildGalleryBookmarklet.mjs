@@ -109,7 +109,7 @@ if (process.argv[1] && process.argv[1].endsWith("buildGalleryBookmarklet.mjs")) 
     const out = build();
     if (process.argv.includes("--write")) {
         fs.writeFileSync(OUT, out);
-        console.log("[gallery] wrote " + path.relative(ENG, OUT) + " (" + out.length + " chars, href " + asHref(out).length + ")");
+        console.log("[gallery] wrote " + path.relative(ENG, OUT).replace(/\\/g, "/") + " (" + out.length + " chars, href " + asHref(out).length + ")");
     } else {
         console.log("[gallery] would write " + out.length + " chars (pass --write)");
     }

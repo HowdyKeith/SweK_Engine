@@ -79,7 +79,7 @@ export function roundTripCensus(root) {
         // to fix a number that was wrong. The QUEUE LINE has said "114 round-trip controls" ever since; the
         // actionable list is 103, and the 11 are controls assigned more than once in one file.
         if (hit.length) { const uniq = [...new Set(hit)]; total += hit.length; distinct += uniq.length;
-            perFile.push({ file: path.relative(root, f), count: hit.length, distinct: uniq.length, ids: uniq }); }
+            perFile.push({ file: path.relative(root, f).replace(/\\/g, "/"), count: hit.length, distinct: uniq.length, ids: uniq }); }
     }
     perFile.sort((a, b) => b.count - a.count);
     // total = OCCURRENCES, distinct = CONTROLS. Naming both stops the next reader picking one.

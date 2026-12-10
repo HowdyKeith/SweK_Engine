@@ -17355,7 +17355,7 @@ export function enumerateGates(root = ENG) {
             // ship-time check can have. gateActivity's own comment already states the rule -- "a gate that
             // leaves a gate behind would grow the population it measures" -- and no caller needs a fixture
             // to be DISCOVERED: gateActivity passes its own path in explicitly.
-            else if (e.name.endsWith("-selfcheck.mjs") && !e.name.startsWith("__")) out.push(toPosix(path.relative(root, full)));
+            else if (e.name.endsWith("-selfcheck.mjs") && !e.name.startsWith("__")) out.push(toPosix(path.relative(root, full)));   // win32-ok: normalised by the helper around it
         }
     })(root);
     return out.sort();

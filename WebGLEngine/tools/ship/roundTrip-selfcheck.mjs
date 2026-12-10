@@ -80,7 +80,7 @@ const mod = noComments(modRaw);
             if (!SOURCE_EXT.test(e.name)) continue;
             if (p.endsWith(path.join("ui", "roundTrip.js")) || /roundTrip-selfcheck/.test(p)) continue;
             let src = ""; try { src = noComments(fs.readFileSync(p, "utf8")); } catch { continue; }
-            if (/indeterminate\s*=\s*!known|__swek_unknown__/.test(src)) others.push(path.relative(ROOT, p));
+            if (/indeterminate\s*=\s*!known|__swek_unknown__/.test(src)) others.push(path.relative(ROOT, p).replace(/\\/g, "/"));
         }
     };
     walk(ROOT);

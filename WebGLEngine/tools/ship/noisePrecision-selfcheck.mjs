@@ -228,7 +228,7 @@ console.log("\n3. *** WHAT THIS COST THE TREE, COUNTED RATHER THAN FEARED ***");
     const gpuGates = [], noiseGpuGates = [];
     for (const g of gates) {
         const src = fs.readFileSync(g, "utf8");
-        const rel = path.relative(ENG, g);
+        const rel = path.relative(ENG, g).replace(/\\/g, "/");
         const isGpu = /chromium\.launch|HEADLESS_SHELL/.test(src);
         if (!isGpu) continue;
         gpuGates.push(rel);

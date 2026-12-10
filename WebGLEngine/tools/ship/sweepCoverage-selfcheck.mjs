@@ -1304,7 +1304,7 @@ console.log("\n*** THE CAP KILLED THE GATE AND LEFT ITS CHILDREN RUNNING (v4568)
     const childScript = `/*${MARK}*/setTimeout(()=>{},600000)`;
     // v4649 -- written through the registry, so a throw on the way to the unlink below drops it anyway and
     // a kill leaves it for the next run's reclaim. This fixture was found stranded in Keith's tree.
-    writeFixture(path.relative(ENG, fixture), [
+    writeFixture(path.relative(ENG, fixture).replace(/\\/g, "/"), [
         'import { spawn } from "node:child_process";',
         `spawn(process.execPath, ["-e", ${JSON.stringify(childScript)}], { stdio: "ignore" });`,
         "setTimeout(() => {}, 600000);",
@@ -1354,7 +1354,7 @@ console.log("\n*** THE CAP KILLED THE GATE AND LEFT ITS CHILDREN RUNNING (v4568)
     const after = survivors();
     // Whatever the outcome, do not leave the probe's own children behind.
     reap();
-    dropFixture(path.relative(ENG, fixture));
+    dropFixture(path.relative(ENG, fixture).replace(/\\/g, "/"));
     ok("!! *** A GATE KILLED AT THE CAP TAKES ITS CHILDREN WITH IT -- the group is signalled, not the process ***",
        POSIX ? after === before : (before === null && after === null),
        (POSIX ? `${before} survivor(s) before the capped run, ${after} after.`

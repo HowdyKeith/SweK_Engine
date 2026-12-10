@@ -126,7 +126,7 @@ const env = (gpu, secure, host, proto = "http:") => ({
             const q = path.join(dir, name);
             if (statSync(q).isDirectory()) { walk(q); continue; }
             if (!SOURCE_EXT.test(name)) continue;
-            if (readFileSync(q, "utf8").includes("navigator.gpu")) list.push(path.relative(ENG, q));
+            if (readFileSync(q, "utf8").includes("navigator.gpu")) list.push(path.relative(ENG, q).replace(/\\/g, "/"));
         }
     })(ENG);
     const secure = list.filter((f) => /isSecureContext/.test(readFileSync(path.join(ENG, f), "utf8")));

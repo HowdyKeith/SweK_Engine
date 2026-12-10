@@ -34,7 +34,7 @@ const ENGINE_ROOT = path.resolve(here, "..", "..");
             if (e.isDirectory()) { walk(full, depth + 1); continue; }
             if (!/\.(pem|key)$/i.test(e.name) && !/private/i.test(e.name)) continue;
             let head = ""; try { head = fs.readFileSync(full, "utf8").slice(0, 200); } catch { continue; }
-            if (/BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/.test(head)) hits.push(path.relative(ENGINE_ROOT, full));
+            if (/BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/.test(head)) hits.push(path.relative(ENGINE_ROOT, full).replace(/\\/g, "/"));
         }
     };
     walk(ENGINE_ROOT);

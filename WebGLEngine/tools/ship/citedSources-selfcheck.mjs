@@ -57,7 +57,7 @@ function citedRepos() {
                 const repo = m[1];
                 if (/\.js$/.test(repo)) continue;   // "ev/esSprites.js" is a path, not a repository
                 if (!hits.has(repo)) hits.set(repo, { licence: m[2], files: new Set() });
-                hits.get(repo).files.add(path.relative(ENG, p));
+                hits.get(repo).files.add(path.relative(ENG, p).replace(/\\/g, "/"));
             }
         }
     };
@@ -121,7 +121,7 @@ console.log("\n2. *** #53 WAS BUILT BEFORE IT WAS RECORDED, WHICH IS WHY IT SAT 
             const p = path.join(d, e.name);
             if (e.isDirectory()) { walk(p); continue; }
             if (!/\.(mjs|js|html)$/.test(e.name)) continue;
-            if (path.relative(ENG, p) === rel) continue;
+            if (path.relative(ENG, p).replace(/\\/g, "/") === rel) continue;
             if (readOnce(p).includes(path.basename(rel))) n++;
         } };
         walk(ENG); return n;

@@ -320,7 +320,7 @@ console.log("\n9. *** ONE TRAVERSAL IN THE TREE, WHICH IS THE HALF OF THIS ROUND
     const owners = files.filter((f) => {
         const c = codeOnly(fs.readFileSync(f, "utf8"));
         return /e1x \* px \+ e1y \* py \+ e1z \* pz|dot\(e1, p\)/.test(c);
-    }).map((f) => path.relative(ROOT, f));
+    }).map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     ok("!! exactly ONE file computes a Moller-Trumbore determinant, and it is the shared module",
         owners.length === 1 && owners[0] === path.join("mesh", "meshBVH.mjs"),
         owners.join(", ") || "none found");
