@@ -8,7 +8,8 @@
 //   2  THE CHECKS       each of the six checks goes red on the one broken input that should break it, and all pass on a whole one
 //   3  THE ARMS         27 of them, the grid the registration names; the control is H96's matched compliance, and on twenty real steps of HANG
 //                       under H101's reference its gaps equal H96's own matched arm's, digit for digit
-//   4  THE RECORD       when brain/rig-results/head-to-head115.json is committed, its report is what report() makes of its results today
+//   2b CHECK 5 AMENDED  after H116's result: only the steps H101 finished compared to the last digit; red on each broken input; the mask's DRAPE 56 re-derived
+//   4  THE RECORD       when brain/rig-results/head-to-head115.json (and -h116.json, with the mask) is committed, its report is what report() makes of its results today
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
@@ -77,6 +78,34 @@ await section(async () => {
     ok("!! check 5 goes red on one gap off by one part in 1e12 (mid-run, and the last step), and on no prior run handed in", names(whole, off) === "5" && names(whole, last) === "5" && names(whole, null) === "5", `${names(whole, off)} / ${names(whole, last)} / ${names(whole, null)}`);
 });
 
+console.log("\n2b. CHECK 5 AS AMENDED AFTER H116'S RESULT (ONLY THE STEPS H101 FINISHED, AT MOST 1 PERCENT LEFT OUT, EACH WITHIN 1e-6)");
+await section(async () => {
+    // an H116 run whose control equals H101's on every step but DRAPE 56 and 71, where it moved by d; the mask leaves those two out
+    const mk = ({ d = 5e-16, at = [56, 71], leave = [56, 71], drift = null } = {}) => {
+        const au = fabricate(); au.constants = X.constantsOf("h116"); for (const sc of H.SCENES) au.results[sc].reference = "h116";
+        const ctl = X.armId("1x", 0.01, 5); for (const sc of H.SCENES) au.results[sc].arms[ctl] = arm(0.9, { gaps: Array.from({ length: 300 }, (_, i) => 0.9 + i * 1e-4) });
+        const p = prior(au), m = { reference: "h101", converged: Object.fromEntries(H.SCENES.map((sc) => [sc, Array(300).fill(true)])) };
+        for (const i of at) au.results.DRAPE.arms[ctl].gaps[i] += d; for (const i of leave) m.converged.DRAPE[i] = false;
+        if (drift !== null) au.results.HANG.arms[ctl].gaps[drift] += 1e-15;
+        return { au, p, m };
+    };
+    const five = (o, mask = true) => { const { au, p, m } = mk(o); return X.checksOf(au, p, mask ? m : null)[4]; };
+    const whole = five();
+    ok("!! a whole H116 run passes the amended check, names it amended, and lists the steps it left out", whole.ok && /AMENDED/.test(whole.name) && /^2 of 900 steps left out .*: DRAPE 56, DRAPE 71$/.test(whole.detail), whole.detail);
+    ok("!! a gap that moves on a step H101 finished goes red (to the last digit still holds there)", !five({ drift: 150 }).ok);
+    ok("!! a step left out that moves by more than 1e-6 goes red", !five({ d: 2e-6 }).ok && five({ d: 9e-7 }).ok);
+    const many = Array.from({ length: 10 }, (_, i) => 100 + i);
+    ok("!! more than 1 percent of the steps left out goes red (10 of 900), even when every one of them agrees", !five({ at: [], leave: many }).ok && five({ at: [], leave: many.slice(0, 9) }).ok);
+    ok("!! with no mask handed in the amended check goes red rather than passing", !five({}, false).ok);
+    const h101 = fabricate(), plain = X.checksOf(h101, prior(h101), null)[4];
+    ok("!! an H101 run is still graded by the original check 5, mask or none", plain.ok && !/AMENDED/.test(plain.name));
+    // the mask's one red step that comes early: DRAPE 56, re-derived on the control's own trajectory under H101's reference
+    const f = path.join(ENG, "brain/rig-results/head-to-head115-control-h101.json");
+    if (!fs.existsSync(f)) { console.log("  ----  no control mask committed yet"); return; }
+    const committed = JSON.parse(fs.readFileSync(f, "utf8")), live = X.controlMask(57, ["DRAPE"]).converged.DRAPE;
+    ok("!! the committed mask's first 57 DRAPE steps are what controlMask() derives today (step 56 the one H101 does not finish)", live.every((b, i) => b === committed.converged.DRAPE[i]) && live[56] === false && live.slice(0, 56).every(Boolean), `committed leaves out ${H.SCENES.map((sc) => sc + " " + committed.converged[sc].filter((b) => !b).length).join(", ")}`);
+});
+
 console.log("\n3. THE ARMS");
 await section(async () => {
     const ids = X.ARMS().map((a) => a.id), uniq = new Set(ids);
@@ -110,8 +139,8 @@ await section(async () => {
     for (const name of ["head-to-head115.json", "head-to-head115-h116.json"]) {
     const f = path.join(ENG, "brain/rig-results", name);
     if (!fs.existsSync(f)) { console.log(`  ----  no ${name} committed yet: the run has not been recorded`); continue; }
-    const j = JSON.parse(fs.readFileSync(f, "utf8")), pf = path.join(ENG, "brain/rig-results/head-to-head96-h101.json");
-    const again = X.report(j, fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")) : null);
+    const j = JSON.parse(fs.readFileSync(f, "utf8")), pf = path.join(ENG, "brain/rig-results/head-to-head96-h101.json"), mf = path.join(ENG, "brain/rig-results/head-to-head115-control-h101.json");
+    const again = X.report(j, fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")) : null, fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, "utf8")) : null);
     ok(`!! ${name}: the committed report is what report() makes of the committed results today, line for line`, again.length === j.report.length && again.every((l, i) => l === j.report[i]), `${again.length} lines; last: ${again[again.length - 1].slice(0, 120)}`);
     }
 });

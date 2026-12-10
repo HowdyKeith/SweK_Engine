@@ -1,6 +1,7 @@
 // WebGLEngine/tools/ship/headToHead115Cmd.mjs -- the command for tools/ship/headToHead115.mjs (export-free on purpose). Round H115 (backlog: xpbd-compliance-sweep).
 //   node tools/ship/headToHead115Cmd.mjs run [--parts 3] [--steps 300] [--out brain/rig-results]     the three scenes, 27 arms each, the report, head-to-head115.json
 //   node tools/ship/headToHead115Cmd.mjs run --reference h116 [--parts 3]                           H116: the same on H101's reference with its fallback, head-to-head115-h116.json
+//   node tools/ship/headToHead115Cmd.mjs mask                                                         H116 amended: write head-to-head115-control-h101.json (about 5 minutes)
 //   node tools/ship/headToHead115Cmd.mjs run --from-json brain/rig-results/head-to-head115.json      report an earlier run again (no run)
 //   node tools/ship/headToHead115Cmd.mjs --part 1/3 --to-file <path> [--steps 300]                  the child's mode of run (scene p of P)
 // Reads brain/rig-results/head-to-head96-h101.json for check 5; writes only head-to-head115.json (head-to-head115-h116.json under --reference h116).
@@ -18,13 +19,17 @@ const RR = eng + "brain/rig-results/", steps = Number(val("--steps", STEPS));
 const REF = val("--reference", X.REFERENCE), SUFFIX = REF === X.REFERENCE ? "" : "-" + REF;   // H116: --reference h116 writes head-to-head115-h116.json
 if (!X.REFERENCES_ALLOWED.includes(REF)) { console.error("no reference " + REF + " (" + X.REFERENCES_ALLOWED.join(" or ") + ")"); process.exit(2); }
 const prior = () => { const f = RR + "head-to-head96-h101.json"; return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; };
+const maskFile = RR + "head-to-head115-control-h101.json", mask = () => (fs.existsSync(maskFile) ? JSON.parse(fs.readFileSync(maskFile, "utf8")) : null);   // H116 amended check 5
 const plain = (r) => { const { final, ...ref } = r.ref; return { ...r, ref }; };
 const finish = (au, out) => {
-    const lines = X.report(au, prior()); for (const l of lines) console.log(l);
+    const lines = X.report(au, prior(), mask()); for (const l of lines) console.log(l);
     fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, `head-to-head115${SUFFIX}.json`), JSON.stringify({ steps: au.steps, results: au.results, constants: au.constants, report: lines }));
 };
-if (has("--part")) {
+if (args[0] === "mask") {   // H116 amended: the steps H101 finishes on the control arm's own trajectory, written once
+    const m = X.controlMask(); fs.writeFileSync(maskFile, JSON.stringify(m));
+    console.log(`[h115] control mask: ${Object.entries(m.converged).map(([sc, a]) => `${sc} ${a.filter(Boolean).length} of ${a.length} finished${a.some((q) => !q) ? " (not: " + a.map((q, i) => (q ? null : i)).filter((i) => i !== null).join(", ") + ")" : ""}`).join("; ")} -> ${maskFile}`);
+} else if (has("--part")) {
     const [p, P] = val("--part", "0/1").split("/").map(Number), file = val("--to-file", null);
     if (!file) { console.error("--part needs --to-file"); process.exit(2); }
     const results = {};

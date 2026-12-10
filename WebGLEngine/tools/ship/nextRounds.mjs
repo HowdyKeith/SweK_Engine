@@ -2939,8 +2939,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "xpbd-compliance-sweep",
-        blocker: "OPEN",
-        progress: "2026-12-10 -- registered and run as Round H115 of brain/HEAD_TO_HEAD.md (numbered above the NeDO branch's H114): XPBD on H96's scenes and H101's reference over stretch compliance 1/60, 1/15, 4/15 by bending 0.01, 1, 100 by 5, 20, 200 iterations. NOT WEIGHED: the reference converged on 97.48 percent of its solves (bar 99.5), DRAPE 7784 of 8400 -- the soft-bending arms fold the sheet over the sphere where L-BFGS stops short. Unweighed, nothing on the grid took HANG or TWIST below 0.84 at 20 iterations. Then H116 (registered first): H101's reference with a memory-400 fallback converged on 99.69 percent (DRAPE 8323 of 8400), check 2 passes -- but check 5 fails by two DRAPE gaps differing in the 16th digit, on the two control steps H101 itself had not converged on (steps 56 and 71). The check was mis-specified (it should compare only steps H101 converged on). Still NOT WEIGHED; repairing check 5 is the user's call, registered as an amendment. Unweighed, the reading holds: bending matters more than stretch, no cell below 0.84 in HANG or TWIST.",
+        blocker: "CLOSED",
+        closed: "2026-12-10 -- graded: Round H115 run under H116's reference (H101's with a memory-400 fallback; 25123 of 25200 solves converged), WEIGHED only under a check 5 amended AFTER the result (the control compared on the 898 of 900 steps H101 finished; brain/HEAD_TO_HEAD.md says so). No compliance on the grid reaches a median gap below 0.5 in all three scenes (best: HANG 0.8412, DRAPE 0.6417, TWIST 0.8619 at 20 iterations); bending moves the gap more than stretch in 3 of 3 scenes; past 20 iterations nothing improves.",
+        was: "OPEN",
         what: "H96 graded XPBD on NeDO's incremental potential with two compliance sets only (shipped and stretch-matched, bending kept at 0.01); the matched gap sits near 1 at every iteration count.",
         how: "A registered sweep over stretch and bending compliance and iterations on H96's yardstick.",
         why: "Whether any compliance gets XPBD meaningfully closer to the per-step minimum, or whether it drifts with more iterations whatever the compliance.",
