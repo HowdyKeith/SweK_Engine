@@ -1673,3 +1673,16 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if, in at least 3 of the 4 cases, the mean gap (R_static - R_moving) at 0.6, 0.8, 1 is above 0 and above the mean gap at 0.2, 0.4. Otherwise NOT SUPPORTED.
 **Predictions.** P1: the gap is above 0 at all of 0.6, 0.8, 1 in at least 3 of 4 cases: 55%. P2 (the rule): 50%. Verdict SUPPORTED: 50%.
 **NOT CHECKED:** whether R maps to probability monotonically with the same slope for static and moving stripes (the readout is fitted on grey trials), and the probabilities rather than R.
+
+
+## Round 79 RESULT (2026-12-10; read once with `brain/crabGap79Agg.mjs`, output as printed)
+**SUPPORTED as registered** (the rule counted 4 of 4). A first run crashed (my slice of the Round 64 source removed the cell loader too); I fixed the slice and committed before any result printed. P1 and P2 held.
+- Gap in the network's response R (static - moving), contrasts 0.2, 0.4, 0.6, 0.8, 1:
+  G1 (r/v 0.5): +0.038 +0.021 +0.064 +0.044 +0.038 (high 0.049, low 0.029);
+  G2 (r/v 0.6): -0.074 +0.042 +0.045 +0.054 +0.029 (high 0.043, low -0.016);
+  G3 (r/v 0.4): -0.039 -0.021 +0.030 -0.006 -0.006 (high 0.006, low -0.030);
+  exponential: -0.061 +0.175 +0.115 +0.099 +0.073 (high 0.096, low 0.057).
+- *Inference.* The crab network's response has the direction of the animals' pattern at high contrast: moving below static at 0.6, 0.8, 1 in 3 of 4 cases at all three contrasts (G3 only at 0.6), and the high gap exceeds the low gap in all four. The size is small in R units (0.006 to 0.096; R runs 0.2 to 0.75) compared with the animals' +0.174 in probability, and the exponential case has moving above static at 0.2 only (-0.061), i.e. the reverse of the 0.2-cell target of Rounds 56 to 63 but the same sign as the animals at 0.2 (-0.047 at 0.2 to 0.4, Round 78).
+- **Reconciliation with Round 64 (inference, not tested).** Round 64 found that the network response adds at most +2.5 held-out over a free moving shift. A moving shift that is the same at every contrast fits an average gap; a gap that grows with contrast (as here, and as in the animals) is a contrast-by-motion interaction that Round 64's M1 and M2 (one scalar coefficient on R) could carry only through the single slope b. Whether a model with a contrast-by-moving interaction beats M1 was not tested.
+- Caveats: R is not a probability; the readout slope is fitted on grey trials, which could magnify or shrink the gap; the high/low split was chosen after seeing the animals' rates.
+- **NOT CHECKED:** a held-out test of contrast-by-moving interaction (M1 plus separate moving shifts at high and low contrast) against M2, and the gap in probability units with the grey-fitted readout.
