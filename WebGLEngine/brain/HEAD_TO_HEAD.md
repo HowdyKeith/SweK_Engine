@@ -4771,3 +4771,30 @@ So the kernel computes float32 faithfully. The separating axis runs from the ver
 **What it says.** Graded against the float32 floor, the kernel-driven solver passes on every step, at most 1.38x against a bar of 3x. Graded call by call, a bound of 1e-6 m is below what float32 closest points can hold next to a corner. That's the same conditioning H106 and H110 found on near-parallel edges, now on a vertex-triangle pair. NeDO's own float32 will make the same choice wherever its closest-point algorithm is this one. The kernel is fit for the lab. A later call-level bound should allow for float32's closest-point error, measured first, the way check 2 was set.
 
 **Predictions.** Check 1 (85%): wrong. Check 2 (60%): right. PORTED (55%): wrong.
+
+## Round H113, REGISTERED (2026-12-10): does the lab's GPU fold hold up over a whole run?
+
+**Why.** The physics lab's WebGPU path now runs NeDO's network and its DAT step in WGSL. In three steps of a folded sheet it ends 1.95e-3 m from the CPU path, nearly all of it from the network's float32 (the WGSL DAT adds 1e-5 m). H107 showed the CPU solver with self-contact keeps FOLD free of self-intersections for 300 steps. Nobody has run the GPU path that long. A chaotic difference could grow into a different fold, or into crossings DAT is meant to prevent.
+
+**Not graded against the reference.** Keith decided on 2026-12-09 that rounds graded by a gap against the reference on FOLD stay NOT WEIGHED. This round grades only what a viewer sees: crossings, finiteness, pins.
+
+**The run.** `node tools/ship/headToHead113Cmd.mjs run`, on this box's adapter (SwiftShader, headless node-webgpu), writing `brain/rig-results/head-to-head113.json`. FOLD from rest for H107's 300 steps, through the lab's own cloth (`physics/learned/nedoLabScene.mjs` makeCloth), in four arms:
+- **CPU-5** and **CPU-20**: the JavaScript port, 5 and 20 iterations (5 is the lab's default; 20 is H107's).
+- **GPU-5** and **GPU-20**: the WGSL network (`nedoWgsl.mjs`) and WGSL DAT (`datWgsl.mjs`) on one device, 5 and 20 iterations.
+
+Self-contact is on in every arm. Each step records H107's metric (`SC.intersections` with NeDO's 2-ring filter: crossings in DAT's scope, and all crossings), finiteness, the pins within H107's 1e-9 m, and each GPU arm's largest vertex distance from its CPU arm.
+
+**Precondition.** The Cmd first runs `headToHead109-selfcheck.mjs` (the DAT kernel against the port on this adapter) in a child process. If that gate is not green, or there is no adapter, the round is NOT RUN.
+
+**Checks, per iteration count k in {5, 20}:**
+1. GPU-k is finite at every step and its pins hold at every step.
+2. GPU-k has no step with a crossing in DAT's scope.
+3. (Control) CPU-k has no step with a crossing in DAT's scope.
+
+**Verdict per k.** HOLDS if checks 1-3 pass. DOES NOT HOLD if check 1 fails, or check 2 fails while check 3 passes. NOT A TEST if check 3 fails: the CPU path itself crosses, so a GPU crossing can't be blamed on float32. **The round's line:** `GPU FOLD HOLDS` if both k HOLD; otherwise each k's verdict, as printed.
+
+**Reported, not graded:** the largest GPU-CPU distance at steps 10, 60, 240 and 300 and over the run; steps with any crossing (in or out of scope); wall time per step on each arm.
+
+**Not covered.** SwiftShader is float32 IEEE on the CPU. A real GPU may fuse multiply-adds and round differently, so this says nothing about Greener's card. That is the H103-style rig job.
+
+**Predictions.** GPU FOLD HOLDS (70%). CPU-5 has no crossing in scope (60%). GPU-20's largest distance from CPU-20 at step 300 is above 1 mm (65%). Every GPU arm finite with pins (90%).
