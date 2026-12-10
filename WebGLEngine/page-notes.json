@@ -341,6 +341,7 @@
   "brain/PAGE_NOTES_WIP.md": "the record of the Notes row and its rule (the rule is also in this file and in the gate that enforces it); nothing to run",
   "brain/PLAIN_FAMILY_WIP.md": "a registration and its result, read once; the searches and flights are done",
   "brain/PRICED_HELDOUT_WIP.md": "a registration, then its result, read once on the committed flights; nothing to run",
+  "brain/PLAIN_MIX_WIP.md": "a registration, then (after training, flights and one read) its result; the commands it names are tools/ship/trainPlainMixCmd.mjs and takePlainMixCmd.mjs",
   "brain/PLAIN_NET_CONTROL_WIP.md": "a registration and its result, read once; nothing to run",
   "brain/PLAIN_NET_VARIANTS_WIP.md": "a registration and its result, read once; the rig run has come back",
   "brain/PLAIN_THIRD_AUDIT_WIP.md": "a registration and its result, read once; nothing to run",
