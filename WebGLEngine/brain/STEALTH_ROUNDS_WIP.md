@@ -1422,3 +1422,19 @@ Predictions: 1 B MISSED (12 %); 2 A HELD (55 %); 3 C MISSED (15 %); 4 moving at 
 **Question.** Round 60 could not explain why cross-validation chose theta 0.03 at r/v 0.5. In which (stimulus, contrast) cells does the threshold's log-likelihood gain come from? **In-sample, a diagnostic and NOT a cross-validation:** the readout fitted on all 257 grey trials; for each of G1 (r/v 0.5; g 30, q 100; theta 0.03 against its near-zero reference theta 0.003 from Round 58), G2 (r/v 0.6; g 30, q 100; theta 0.1 against 0.003) and G3 (r/v 0.4; g 100, q 0; theta 0.3 against theta 0 from Round 57): the striped log-likelihood by stimulus and contrast, the observed rate, the predicted probability of each setting. G4 has no threshold choice. Committed runs only.
 **Predictions (confidence).** 1 **the moving-stripe cell at contrast 0.2 holds at least 30 % of the positive log-likelihood gain at G1 and at G3 (40 %).** 2 the total striped gain is positive at G1, G2 and G3 (65 %). 3 at G1 the predicted moving response at 0.2 is closer to the observed rate with the threshold than without (75 %). 4 at G3 the static cells' summed gain is negative (35 %). **Verdict: SUPPORTED iff prediction 1 holds.**
 **Said before the run.** The thresholds compared are the ones the CV chose, so the in-sample gain is expected to be positive; the diagnostic asks where, not whether. A near-zero reference theta (0.003) is not theta 0 at G1 and G2 (no committed theta-0 run has that setting); at 0.003 the drive loses 0.003 n_cell, a negligible share of the plain ellipse's alarm drive of about 0.1 (Round 53 note).
+
+## Round 62 RESULTS (read once, `node brain/crabCV62Agg.mjs`, 60 runs committed unread)
+
+Note: the first launch exited before any run (argv bug, fixed and committed); it left 60 empty `.tmp` files that were committed by mistake and are now removed.
+- Reproduction gates held: knee-free selection −310.42 (B −13.42); 99-setting pool −302.69 (B −5.69), the Round 61 numbers.
+- Full 111-setting pool: −302.69, B −5.69 (4 folds), contrast 0.2 −2.40 [−3.60, −0.97], moving 0.264 vs observed 0.041. An onset-ramp setting was chosen in 0 of 11 folds; every fold chose g1000/q1000/c50 0.12/n8 with no ramp.
+- Predictions: A held (55%); B missed (8%, predicted low and it failed); C missed; ramp chosen ≥8 folds missed (50%); beat −302.69 by >3 missed (30%); moving ≤0.12 missed (12%).
+- VERDICT: NOT SUPPORTED. The onset ramp does not help the exponential stimulus. Inference (labelled): a slow onset does not explain the missing suppression of the 0.2-contrast moving cell; the selection prefers no ramp.
+
+## Round 63 RESULTS (read once, `node brain/crabGraded63Agg.mjs`, 754 trials asserted)
+
+Chosen threshold vs reference, in-sample readout on all 257 grey trials, summed striped Δlog-lik: G1 +2.68, G2 +10.54, G3 +132.59.
+- The moving 0.2 cell gives G1 −0.20, G2 −2.02, G3 +0.39. The gain sits in the moving 0.4–0.8 cells (G2 +12.4, G3 +84.6) and, at G3, the static 0.6–1 cells (+44.1; static sum +47.62).
+- Predictions: P1 missed (40%; 0% of the positive gain in the moving 0.2 cell); P2 held (65%); P3 missed (75%; at G1 the reference's 0.053 is closer to the observed 0.041 than the threshold's 0.066); P4 missed (35%; static gain is positive at G3).
+- VERDICT: NOT SUPPORTED (needs P1).
+- Inference (labelled): the threshold improves fit by raising mid-contrast response, not by suppressing the 0.2 moving cell, so it is not evidence for the stripe-suppression mechanism. At G2 it hurts that cell (p 0.124 vs observed 0.041). The G3 reference (θ=0) is a very poor fit (p 0.005–0.26), so the large G3 gain mostly reflects a bad reference. NOT CHECKED: other references at G3; out-of-sample grading.
