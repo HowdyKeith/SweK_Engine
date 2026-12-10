@@ -1594,3 +1594,11 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if the median inward M2 - M1 exceeds 2 held-out log-likelihood units at T 1.25 or 2.5. Otherwise NOT SUPPORTED.
 **Predictions.** P1: inward M2 - M1 is at most 2 at both T: 70%. P2: M1 - M0 lies between 0.5 and 2.5 (Round 64 gave +1.41 for its folds; mine differ): 85%. Verdict NOT SUPPORTED: 70%.
 **NOT CHECKED:** the unit's native response entering as an interaction with contrast, a readout fitted on striped trials with unit features per crab, M = 16.
+
+
+## Round 74 RESULT (2026-12-10; read once with `tools/zhouOffsets74Agg.py`, output as printed)
+**NOT SUPPORTED.** P1 and P2 held.
+- M0 (one offset per contrast) held-out LL -293.93, M1 - M0 +1.41 (identical to Round 64's, as expected for models without a network term and the same fold-by-crab logic).
+- Median M2 - M1: inward at T 1.25 s +1.47 (range -0.42 to +1.57); inward at 2.5 s -0.37; outward at 1.25 s -0.40, at 2.5 s +0.17. None exceeds the rule's 2.
+- *Inference.* The Zhou inward unit's response to the stripes adds about as much (+1.5 at its best, at 1.25 s) as Round 64's best crab-network cell (+2.48 at one geometry), and nothing at 2.5 s; neither is more than a small gain over one moving shift (+1.41). The unit's contrast-curve pass in Rounds 71 and 72 therefore belongs to the contrast mapping, as for the crab network, not to a stripe-specific signal. A ceiling for 54 or 55 crabs with 497 trials: gains of 1 to 2 log-likelihood units are within what one extra free parameter can give.
+- **NOT CHECKED:** unit response as an interaction with contrast, M = 16, a bootstrap interval for M2 - M1.
