@@ -1,18 +1,18 @@
 {
  "version": 1,
- "name": "Galaxina",
+ "name": "galaxina",
  "host": "Galaxina",
  "cores": 8,
  "cpu": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
  "gpu": false,
- "doing": {
-  "job": "rig-h81",
-  "rounds": [
-   "81"
-  ],
-  "round": "81",
-  "phase": "search"
- },
- "since": "2026-12-02T05:38:40.726Z",
- "seen": "2026-12-02T13:18:43.911Z"
+ "platform": "win32",
+ "doing": null,
+ "since": "2026-12-10T17:59:58.276Z",
+ "seen": "2026-12-10T17:59:58.276Z",
+ "probe": {
+  "ok": true,
+  "key": "win32/intel/gen-9",
+  "software": false,
+  "at": "2026-12-10T17:59:54Z"
+ }
 }
