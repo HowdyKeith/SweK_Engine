@@ -159,15 +159,16 @@ export function detect(x, faces, edges, filter, opts = {}) {
 
 // ---------- the energy ----------
 // One pair's corners and weights at x: { ids: [4], w: [4], sep: [3] } (_resolve_cloth_pair).
-export function resolvePair(x, faces, edges, kind, p, q) {
+// closest: optional { ee, vt } with edgeEdgeClosest's and triangleClosest's signatures (H110 hands in float32 emulations).
+export function resolvePair(x, faces, edges, kind, p, q, closest = null) {
     if (kind === "vt") {
         const v = p, a = faces[3 * q], b = faces[3 * q + 1], c = faces[3 * q + 2];
-        const [u, s, t] = triangleClosest(x[3 * v], x[3 * v + 1], x[3 * v + 2], x[3 * a], x[3 * a + 1], x[3 * a + 2], x[3 * b], x[3 * b + 1], x[3 * b + 2], x[3 * c], x[3 * c + 1], x[3 * c + 2]);
+        const [u, s, t] = (closest?.vt ?? triangleClosest)(x[3 * v], x[3 * v + 1], x[3 * v + 2], x[3 * a], x[3 * a + 1], x[3 * a + 2], x[3 * b], x[3 * b + 1], x[3 * b + 2], x[3 * c], x[3 * c + 1], x[3 * c + 2]);
         const ids = [v, a, b, c], w = [1, -u, -s, -t];
         return { ids, w, sep: [0, 1, 2].map((k) => w[0] * x[3 * v + k] + w[1] * x[3 * a + k] + w[2] * x[3 * b + k] + w[3] * x[3 * c + k]) };
     }
     const i = edges[2 * p], j = edges[2 * p + 1], k = edges[2 * q], l = edges[2 * q + 1];
-    const [s, t] = edgeEdgeClosest(x[3 * i], x[3 * i + 1], x[3 * i + 2], x[3 * j], x[3 * j + 1], x[3 * j + 2], x[3 * k], x[3 * k + 1], x[3 * k + 2], x[3 * l], x[3 * l + 1], x[3 * l + 2]);
+    const [s, t] = (closest?.ee ?? edgeEdgeClosest)(x[3 * i], x[3 * i + 1], x[3 * i + 2], x[3 * j], x[3 * j + 1], x[3 * j + 2], x[3 * k], x[3 * k + 1], x[3 * k + 2], x[3 * l], x[3 * l + 1], x[3 * l + 2]);
     const ids = [i, j, k, l], w = [1 - s, s, t - 1, -t];
     return { ids, w, sep: [0, 1, 2].map((m) => w[0] * x[3 * i + m] + w[1] * x[3 * j + m] + w[2] * x[3 * k + m] + w[3] * x[3 * l + m]) };
 }
@@ -177,7 +178,7 @@ export function clothTerms(x, pairs, faces, edges, ctx, material, terms, grad, m
     const R = opts.radius ?? SELF_CONTACT.radius, K = opts.stiffness ?? SELF_CONTACT.stiffness;
     const mu = material.clothFriction ?? material.friction, eps = (ctx.frictionEps ?? 0.01) * ctx.dt, cur = ctx.current;
     const one = (kind, p, q) => {
-        const { ids, w, sep } = resolvePair(x, faces, edges, kind, p, q);
+        const { ids, w, sep } = resolvePair(x, faces, edges, kind, p, q, opts.closest);
         const dist = Math.hypot(sep[0], sep[1], sep[2]);
         if (!(dist < R)) return;
         let { value, load } = contactPotential(dist, R, K);
