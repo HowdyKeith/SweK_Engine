@@ -1,0 +1,16 @@
+{
+ "id": "rig-h64b",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 46252.551,
+ "files": [
+  "peerjob.log",
+  "rig-out/H64-fly.log",
+  "rig-out/H64-search.log",
+  "rig-out/H64.zip"
+ ],
+ "skipped": [],
+ "finished": "2026-12-10T07:40:13.674Z",
+ "note": ""
+}
