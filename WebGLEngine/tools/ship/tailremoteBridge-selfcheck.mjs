@@ -123,7 +123,7 @@ console.log("\n7. install on ask: the plan, the checksum, the signature-first co
         run: async (c, a) => { runs.push([c, a]); return o.run || { code: 0, out: "done" }; }, writeFile: (f, b) => { files[f] = b; }, isRunning: async () => !!o.running, ...(o.extra || {}) }); return { I, runs, gets, files }; };
     let t = mkI({ gets: { "SHA256SUMS.txt": good + "  TailRemote-windows-x64-setup.exe\n" } }); let r = await t.I.install(); await r.done;
     ok("a matching SHA-256 -> written to the temp dir and the signature-first command run once; exit 0 recorded",
-        r.started && t.runs.length === 1 && t.runs[0][0] === "powershell" && !!t.files["/tmp/x/swek_TailRemote-windows-x64-setup.exe"] && t.I.installStatus().code === 0 && !t.I.installStatus().running, JSON.stringify(t.I.installStatus()));
+        r.started && t.runs.length === 1 && t.runs[0][0] === "powershell" && !!t.files[path.join("/tmp/x", "swek_TailRemote-windows-x64-setup.exe")]   /* v4944: was the literal "/tmp/x/swek_...", red on the rig: the bridge joins with the native path module, so on win32 it writes "\\tmp\\x\\swek_..."; reproduced here by loading the bridge with path = path.win32 */ && t.I.installStatus().code === 0 && !t.I.installStatus().running, JSON.stringify(t.I.installStatus()));
     t = mkI({ gets: { "SHA256SUMS.txt": "00".repeat(32) + "  TailRemote-windows-x64-setup.exe" } }); r = await t.I.install(); await r.done;
     ok("a mismatching SHA-256 -> nothing written, nothing run, exit 2 and the reason in the log", t.runs.length === 0 && !Object.keys(t.files).length && t.I.installStatus().code === 2 && /mismatch/.test(t.I.installStatus().log));
     t = mkI({}); r = await t.I.install(); await r.done;
