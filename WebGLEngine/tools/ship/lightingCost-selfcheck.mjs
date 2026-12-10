@@ -76,6 +76,32 @@ await section(async () => {
     } finally { if (env === undefined) delete process.env.SWEK_LAUNCH_ARGS; else process.env.SWEK_LAUNCH_ARGS = env; if (fs.existsSync(out)) fs.unlinkSync(out); }
 });
 
+// 2026-12-10 (nextRounds sea-lighting-gpu-cost) -- THE SEA'S HAZE COST, ASSERTED FROM THE RIG'S OWN REPORTS. Section 3 can only report it (SwiftShader's
+// numbers swing load to load); the card's numbers are in the committed render/lighting-cost-*.json, eight of them when this was written: three on the
+// GTX 1080 (b70b27) and five on the UHD 620 laptop (fe8d9a), all 1920x1080, none software. Across those eight, sea.fog (the haze over the lit sea)
+// ADDED 0.21..0.90 ms on the 1080 and 3.77..6.98 ms on the 620, i.e. 1.153..1.690 times the lit sea; its fog pass was 0.31..0.42 of the row's named
+// passes. The bounds below take those readings with room above the worst (ratio <= 2.0, share <= 0.55) and hold every report committed from now on to
+// them, so a rig run that comes back with a haze twice the lit sea is red here instead of printed. A report on a software adapter, or one that never
+// timed sea.fog, is red too: the bound only means something on a card.
+//   SABOTAGED (2026-12-10), restored byte for byte: S1 the newest 1080 report's sea.fog fog pass x4 (ratio 2.30) -> row 2 and row 3 red;
+//   S2 one report's software flag set true -> row 1 red; S3 a report's sea.fog row removed -> row 1 red; S4 the bound read as 1.0 -> row 2 red.
+console.log("4. THE SEA'S HAZE ON THE RIG'S CARDS (the committed reports)");
+await section(async () => {
+    const SEA_FOG_MAX_RATIO = 2.0, SEA_FOG_MAX_SHARE = 0.55;
+    const files = fs.readdirSync(path.join(ENG, "render")).filter((f) => /^lighting-cost-.*\.json$/.test(f)).sort();
+    const reps = files.map((f) => ({ f, j: JSON.parse(fs.readFileSync(path.join(ENG, "render", f), "utf8")) }));
+    const bad = reps.filter(({ j }) => j.software !== false || !j.costs?.some((c) => c.id === "sea.fog" && c.totalMs > 0) || !j.costs?.some((c) => c.id === "sea.lit" && c.totalMs > 0)).map(({ f }) => f);
+    ok("!! EVERY COMMITTED REPORT IS FROM A CARD AND TIMED THE LIT SEA AND ITS HAZE (eight when the bound was taken: three GTX 1080, five UHD 620)", reps.length >= 8 && bad.length === 0, `${reps.length} reports${bad.length ? "; not on a card or no sea.fog: " + bad.join(", ") : ""}`);
+    const seen = reps.filter(({ f }) => !bad.includes(f)).map(({ f, j }) => {
+        const c = j.costs.find((x) => x.id === "sea.fog"), g = j.rows.find((x) => x.id === "sea.fog").gpu, named = Object.entries(g).filter(([k]) => k !== "the rest").reduce((a, [, v]) => a + v, 0);
+        return { f: f.replace(/^lighting-cost-win32-x64-|-\d\dT.*$/g, ""), ratio: c.overBase, adds: c.addsMs, share: (g.fog || 0) / named };
+    });
+    const over = seen.filter((s) => !(s.adds > 0 && s.ratio <= SEA_FOG_MAX_RATIO));
+    ok(`!! THE HAZE COSTS SOMETHING AND AT MOST ${SEA_FOG_MAX_RATIO}x THE LIT SEA on every card (read 1.153..1.690 when the bound was set)`, seen.length > 0 && over.length === 0, `ratios ${seen.map((s) => s.ratio.toFixed(3)).join(" ")}${over.length ? "; OVER: " + over.map((s) => `${s.f} ${s.ratio.toFixed(3)} (adds ${s.adds.toFixed(2)} ms)`).join(", ") : ""}`);
+    const heavy = seen.filter((s) => !(s.share > 0 && s.share <= SEA_FOG_MAX_SHARE));
+    ok(`!! THE FOG PASS IS AT MOST ${SEA_FOG_MAX_SHARE} OF THE HAZY SEA'S PASSES (read 0.31..0.42)`, seen.length > 0 && heavy.length === 0, `shares ${seen.map((s) => s.share.toFixed(2)).join(" ")}${heavy.length ? "; OVER: " + heavy.map((s) => `${s.f} ${s.share.toFixed(2)}`).join(", ") : ""}`);
+});
+
 // (2026-11-30) THE WEBGL2 ROW HAD BEEN RED SINCE gl.half WAS ADDED (2026-11-29): it wanted exactly five rows and the page now has six. It counts the tool's own
 // list now. And the resolution rows: a fog row with no &fogres, and the page's report not read, were each red when tried (see the log at the bottom).
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import * as F from "../../render/volumetricFog.mjs";
 import { invert4 } from "../../render/gizmo.mjs";
 import { perspective, lookAt } from "../../render/gpuDriven.mjs";
-import { PRESENT_ARGS } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");

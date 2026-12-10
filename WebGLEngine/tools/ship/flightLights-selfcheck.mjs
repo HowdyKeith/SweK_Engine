@@ -26,7 +26,7 @@ import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { PRESENT_ARGS } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { mat4Invert } from "../../render/motionVectors.mjs";
 import { fogCPU, fogLightsOf } from "../../render/volumetricFog.mjs";

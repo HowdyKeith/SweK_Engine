@@ -1,0 +1,109 @@
+// WebGLEngine/tools/ship/headToHead115-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+//
+// Run: node tools/ship/headToHead115-selfcheck.mjs      (about half a minute: fabricated results, then twenty real steps of HANG)
+//
+// ROUND H115 (backlog: xpbd-compliance-sweep), HELD. brain/HEAD_TO_HEAD.md registers it; tools/ship/headToHead115.mjs builds it on H96's
+// scenes, arm and gap and H101's reference, over a 3 x 3 x 3 grid of stretch compliance, bending compliance and iterations.
+//   1  THE VERDICT      fabricated results whose answers are known by construction come back as the five registered parts, in every branch
+//   2  THE CHECKS       each of the six checks goes red on the one broken input that should break it, and all pass on a whole one
+//   3  THE ARMS         27 of them, the grid the registration names; the control is H96's matched compliance, and on twenty real steps of HANG
+//                       under H101's reference its gaps equal H96's own matched arm's, digit for digit
+//   4  THE RECORD       when brain/rig-results/head-to-head115.json is committed, its report is what report() makes of its results today
+//
+// SABOTAGE LOG: see the bottom of this file.
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as X from "./headToHead115.mjs";
+import * as H from "./headToHead96.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+let fails = 0;
+function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
+const section = async (fn) => { try { await fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n")[1]); } };
+console.log("headToHead115-selfcheck -- XPBD's compliance swept on NeDO's yardstick\n");
+
+// fabricated: every arm a constant gap (its median), 300 steps; set(scene, s, b, it, v) overrides
+const arm = (v, extra = {}) => ({ gaps: Array(300).fill(v), excess: 0, ran: 300, finite: true, pins: true, ms: 0, drift: 0.1, vmax: 0, ...extra });
+function fabricate(set = []) {
+    const results = {};
+    for (const sc of H.SCENES) {
+        const arms = {}; for (const id of X.ARM_IDS) arms[id] = arm(0.9);
+        results[sc] = { scene: sc, ref: { finite: true, steps: 300, pins: true }, arms, solves: { count: 300 * 28, converged: 300 * 28, tight: 0, iterations: [10, 20, 30] } };
+    }
+    for (const [sc, s, b, it, v] of set) results[sc].arms[X.armId(s, b, it)] = arm(v);
+    return { steps: 300, results, constants: X.constantsOf() };
+}
+const prior = (au) => ({ results: Object.fromEntries(H.SCENES.map((sc) => [sc, { arms: { "XPBD-MATCHED-5": { gaps: au.results[sc].arms[X.armId("1x", 0.01, 5)].gaps.slice() } } }])) });
+
+console.log("1. THE VERDICT");
+await section(async () => {
+    // (1x, 1) is under 0.5 everywhere and falls 0.8 -> 0.3 -> 0.1; DRAPE's single best is (0.25x, 100); bending spreads HANG and TWIST, stretch spreads DRAPE
+    const yes = fabricate([
+        ["HANG", "1x", 1, 5, 0.8], ["HANG", "1x", 1, 20, 0.3], ["HANG", "1x", 1, 200, 0.1],
+        ["DRAPE", "1x", 1, 5, 0.8], ["DRAPE", "1x", 1, 20, 0.25], ["DRAPE", "1x", 1, 200, 0.1], ["DRAPE", "0.25x", 100, 20, 0.2], ["DRAPE", "4x", 0.01, 20, 0.1],
+        ["TWIST", "1x", 1, 5, 0.8], ["TWIST", "1x", 1, 20, 0.4], ["TWIST", "1x", 1, 200, 0.1],
+        ["HANG", "1x", 0.01, 5, 0.95], ["DRAPE", "1x", 0.01, 5, 0.85], ["TWIST", "1x", 0.01, 5, 0.99],
+    ]);
+    const v = X.verdictOf(yes.results).split("; ");
+    ok("!! five parts, in the registered order", v.length === 5 && /^AT 20 ITERATIONS THE SMALLEST/.test(v[0]) && /^ONE COMPLIANCE/.test(v[1]) && /^BENDING MOVES/.test(v[2]) && /^THE BEST COMPLIANCE/.test(v[3]) && /^THE CONTROL AT 5/.test(v[4]), v.map((p) => p.slice(0, 22)).join(" | "));
+    ok("!! A names each scene's smallest 20-iteration median and its compliance", v[0] === "AT 20 ITERATIONS THE SMALLEST MEDIAN STEP GAP: HANG 0.3000 (1x, 1) / DRAPE 0.1000 (4x, 0.01) / TWIST 0.4000 (1x, 1)", v[0]);
+    ok("!! B: YES with the compliance under 0.5 in all three", v[1] === "ONE COMPLIANCE HAS A MEDIAN GAP BELOW 0.5 AT 20 ITERATIONS IN ALL THREE SCENES: YES (1x, 1)", v[1]);
+    ok("!! C counts the scenes where bending's spread beats stretch's (HANG and TWIST here, DRAPE goes to stretch)", v[2] === "BENDING MOVES THE GAP MORE THAN STRETCH AT 20 ITERATIONS IN 2 OF 3 SCENES", v[2]);
+    ok("!! D: the best by mean falls 5 -> 20 -> 200 in every scene", v[3] === "THE BEST COMPLIANCE (1x, 1), THE GAP FALLS FROM 5 TO 20 TO 200 IN EVERY SCENE: YES", v[3]);
+    ok("!! E prints the control at 5", v[4] === "THE CONTROL AT 5 ITERATIONS: HANG 0.9500 / DRAPE 0.8500 / TWIST 0.9900", v[4]);
+    const no = X.verdictOf(fabricate([["HANG", "1x", 1, 20, 0.3], ["HANG", "1x", 1, 200, 0.3], ["DRAPE", "1x", 1, 20, 0.3], ["DRAPE", "1x", 1, 200, 0.1], ["TWIST", "1x", 1, 20, 0.6], ["TWIST", "1x", 1, 200, 0.1]]).results).split("; ");
+    ok("!! B: NO when nothing is under 0.5 everywhere; D: NO when the best does not fall STRICTLY (HANG 0.9 -> 0.3 -> 0.3)", no[1].endsWith(": NO") && no[3] === "THE BEST COMPLIANCE (1x, 1), THE GAP FALLS FROM 5 TO 20 TO 200 IN EVERY SCENE: NO", `${no[1].slice(-4)} | ${no[3]}`);
+});
+
+console.log("\n2. THE CHECKS");
+await section(async () => {
+    const whole = fabricate(), p = prior(whole), names = (au, pr) => X.checksOf(au, pr).filter((c) => !c.ok).map((c) => c.name.split(" ")[0]).join(",");
+    ok("!! a whole run passes all six", names(whole, p) === "", names(whole, p) || "all ok");
+    const brk = (fn) => { const au = fabricate(); fn(au); return au; };
+    const cases = [
+        ["1", brk((au) => { au.results.DRAPE.arms[X.armId("4x", 100, 200)].finite = false; })],
+        ["1", brk((au) => { au.results.TWIST.arms[X.armId("0.25x", 1, 5)].ran = 299; })],
+        ["2", brk((au) => { au.results.HANG.solves.converged = au.results.HANG.solves.count - 200; })],
+        ["2", brk((au) => { au.results.HANG.arms[X.armId("1x", 1, 20)].excess = 2e-9; })],
+        ["3", brk((au) => { au.results.HANG.arms[X.armId("1x", 1, 20)].gaps = Array(300).fill(-1e-3); au.results.HANG.arms[X.armId("1x", 100, 20)].gaps = Array(300).fill(-1e-3); })],
+        ["4", brk((au) => { au.results.TWIST.arms[X.armId("4x", 1, 200)].pins = false; })],
+        ["6", brk((au) => { au.constants = { ...au.constants, reference: "h96" }; })],
+    ];
+    for (const [want, au] of cases) ok(`!! check ${want} alone goes red on its broken input`, names(au, prior(au)) === want, names(au, prior(au)) || "none red");
+    const off = prior(whole); off.results.TWIST.arms["XPBD-MATCHED-5"].gaps[150] *= 1 + 1e-12;
+    const last = prior(whole); last.results.HANG.arms["XPBD-MATCHED-5"].gaps[299] *= 1 + 1e-12;
+    ok("!! check 5 goes red on one gap off by one part in 1e12 (mid-run, and the last step), and on no prior run handed in", names(whole, off) === "5" && names(whole, last) === "5" && names(whole, null) === "5", `${names(whole, off)} / ${names(whole, last)} / ${names(whole, null)}`);
+});
+
+console.log("\n3. THE ARMS");
+await section(async () => {
+    const ids = X.ARMS().map((a) => a.id), uniq = new Set(ids);
+    ok("!! 27 arms, the registered grid: stretch 0.25x/1x/4x of 1/15, bending 0.01/1/100, iterations 5/20/200", ids.length === 27 && uniq.size === 27 && ids.join() === X.ARM_IDS.join() && X.STRETCH.map((x) => x[1]).join() === "0.25,1,4" && X.BENDING.join() === "0.01,1,100" && X.ITERS.join() === "5,20,200" && X.REFERENCE === "h101", `${ids.length} arms, ${ids[0]} .. ${ids[26]}`);
+    const c = X.complianceOf(X.CONTROL.s, X.CONTROL.b);
+    ok("!! the control's compliance is H96's matched one, number for number", c.structural === H.MATCHED.structural && c.shear === H.MATCHED.shear && c.bending === H.MATCHED.bending, JSON.stringify(c));
+    const steps = 20, mine = X.runScene("HANG", { steps, arms: X.ARMS().filter((a) => a.id === X.armId("1x", 0.01, 5) || a.id === X.armId("1x", 100, 5)) });
+    const theirs = H.runScene("HANG", [H.xpbdArm("XPBD-MATCHED-5", H.MATCHED, 5)], { steps, reference: "h101", apart: false });
+    const a = mine.arms[X.armId("1x", 0.01, 5)].gaps, b = theirs.arms["XPBD-MATCHED-5"].gaps, d = mine.arms[X.armId("1x", 100, 5)].gaps;
+    ok("!! on twenty real steps of HANG the control's gaps are H96's matched arm's, digit for digit -- and a soft-bending arm's are not", a.length === steps && a.every((g, i) => g === b[i]) && d.some((g, i) => g !== a[i]), `control median ${H.gapStats({ gaps: a }).median?.toFixed(4)}`);
+});
+
+console.log("\n4. THE RECORD");
+await section(async () => {
+    const f = path.join(ENG, "brain/rig-results/head-to-head115.json");
+    if (!fs.existsSync(f)) { console.log("  ----  no head-to-head115.json committed yet: the run has not been recorded"); return; }
+    const j = JSON.parse(fs.readFileSync(f, "utf8")), pf = path.join(ENG, "brain/rig-results/head-to-head96-h101.json");
+    const again = X.report(j, fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")) : null);
+    ok("!! the committed report is what report() makes of the committed results today, line for line", again.length === j.report.length && again.every((l, i) => l === j.report[i]), `${again.length} lines; last: ${again[again.length - 1].slice(0, 120)}`);
+});
+
+console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
+process.exit(fails === 0 ? 0 : 1);
+
+// SABOTAGE LOG (2026-12-10): 5 mutants of tools/ship/headToHead115.mjs, each restored byte for byte.
+//   H1 C's comparison reversed (stretch counted as the winner) -> 1 red (C). H3 the control's stretch 1x read as 1.0001x -> 3 red (the grid,
+//   the control's compliance, the twenty real steps). H5 each scene's "smallest" picked as the largest -> 1 red (A).
+//   H2 check 5 skipping the last step and H4 D accepting a gap that only stays level were 0 RED AT FIRST: the fabricated prior was nudged at
+//   step 150 only, and the "does not fall" case had 200 iterations at 0.9 against 20 at 0.3, which is not falling under either rule. The
+//   inputs were fixed (a nudge at step 299 too; HANG 0.9 -> 0.3 -> 0.3), and both went 1 red.

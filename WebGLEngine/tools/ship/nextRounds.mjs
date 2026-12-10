@@ -2945,6 +2945,14 @@ export const NEXT_ROUNDS = [
         upstream: "Keith asking for it again: the current ask was the dials beside the avatar.",
     },
     {
+        id: "xpbd-compliance-sweep",
+        blocker: "CLOSED",
+        closed: "2026-12-10 -- registered and run as Round H115 of brain/HEAD_TO_HEAD.md (numbered above the NeDO branch's H114): XPBD on H96's scenes and H101's reference over stretch compliance 1/60, 1/15, 4/15 by bending 0.01, 1, 100 by 5, 20, 200 iterations; tools/ship/headToHead115.mjs, its command and gate; the result is in the round.",
+        what: "H96 graded XPBD on NeDO's incremental potential with two compliance sets only (shipped and stretch-matched, bending kept at 0.01); the matched gap sits near 1 at every iteration count.",
+        how: "A registered sweep over stretch and bending compliance and iterations on H96's yardstick.",
+        why: "Whether any compliance gets XPBD meaningfully closer to the per-step minimum, or whether it drifts with more iterations whatever the compliance.",
+    },
+    {
         id: "server-zoom-on-resize",
         blocker: "CLOSED",
         closed: "2026-12-09 -- CONFIRMED, then fixed: measured in Chromium, a 1900 px load resized to 1400 kept 100% where a fresh 1400 load reads 90% (and 100% at 1100x700 where a fresh load reads 80%). The automatic scale is now re-read on resize while nobody has picked one; a picked scale stays. Held by tools/ship/serverZoom-selfcheck.mjs, sabotaged two ways.",
@@ -4812,7 +4820,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "sea-lighting-gpu-cost",
-        blocker: "HARDWARE",
+        blocker: "CLOSED",
+        closed: "2026-12-10 -- the rig ran it: eight reports committed (render/lighting-cost-*.json, three GTX 1080, five UHD 620, all 1920x1080, none software). The sea's haze (sea.fog) added 0.21..0.90 ms on the 1080 and 3.77..6.98 ms on the 620, 1.153..1.690 times the lit sea, its fog pass 0.34..0.44 of the row's passes. tools/ship/lightingCost-selfcheck.mjs section 4 now ASSERTS every committed report against those readings (ratio <= 2.0, share <= 0.55, from a card, sea.fog timed); four sabotages, all red.",
+        was: "HARDWARE",
         what: "v4936: the sea lighting (claude/epic-cori-2hm1my, merged for the publish) has its cost measured only on SwiftShader, which cannot make the comparison. tools/lightingCost.mjs averages the card's times over the settle and tools/ship/lightingCost-selfcheck.mjs REPORTS the fog's cost rather than asserting it, because a CPU rasteriser's numbers are not a graphics card's.",
         how: "On the rig, with a real GPU: node tools/lightingCost.mjs (it refuses a software adapter, writes render/lighting-cost-<box>-<UTC stamp>.json and prints each feature's cost; the rig's commands are in docs/RIG_RUNS_2026-11-27.md); commit the report, and turn lightingCost-selfcheck's reported fog row into an asserted one with a bound from that reading.",
         why: "The lighting was shipped on correctness gates; what it costs a player's frame has never been read on the hardware that pays it.",
