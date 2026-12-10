@@ -13,6 +13,8 @@
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+// SABOTAGE LOG (2026-12-10, the amendedControl naming row at the end): M1 AMENDED_LEFT_OUT_MAX 0.02 -> 2 red (the share row; the naming row).
+//   M2 AMENDED_GAP_TOL 1e-5 -> 2 red (the tolerance row; the naming row). M3 one extra step allowed past the share -> 2 red (the same pair).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -145,6 +147,31 @@ await section(async () => {
     }
 });
 
+// 2026-12-10 -- amendedControl and its two constants NAMED by a row that calls them at their boundaries (definitionGates' ratchets
+// grew by exactly these three and headToHead117's three; named rather than raised). Synthetic inputs, 3 scenes x 300 steps = 900.
+await section(async () => {
+    const ctl = X.armId(X.CONTROL.s, X.CONTROL.b, 5), N = 300;
+    const mk = (nLeft, drift) => {
+        const R = {}, h = { results: {} }, mask = { converged: {} };
+        let left = nLeft;
+        for (const sc of H.SCENES) {
+            const g = Array.from({ length: N }, (_, i) => 0.5 + i / 1000);
+            const m = g.map(() => true);
+            for (let i = 0; i < N && left > 0; i++, left--) m[i] = false;
+            R[sc] = { arms: { [ctl]: { gaps: g.map((q, i) => (m[i] ? q : q + drift)) } } };
+            h.results[sc] = { arms: { "XPBD-MATCHED-5": { gaps: g.slice() } } };
+            mask.converged[sc] = m;
+        }
+        return X.amendedControl(R, h, mask);
+    };
+    const atMax = Math.floor(X.AMENDED_LEFT_OUT_MAX * 3 * N);
+    ok("!! amendedControl at its boundaries: AMENDED_LEFT_OUT_MAX (1 percent) and AMENDED_GAP_TOL (1e-6) are the lines, not near them",
+        X.AMENDED_LEFT_OUT_MAX === 0.01 && X.AMENDED_GAP_TOL === 1e-6 &&
+        mk(atMax, 0).ok && !mk(atMax + 1, 0).ok &&
+        mk(5, X.AMENDED_GAP_TOL / 2).ok && !mk(5, X.AMENDED_GAP_TOL * 2).ok &&
+        mk(5, 0).left.length === 5 && !X.amendedControl({}, null, null).ok,
+        `${atMax} of ${3 * N} left out passes and ${atMax + 1} does not; a left-out step moved by half the tolerance passes, by twice it does not; no inputs is a refusal`);
+});
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

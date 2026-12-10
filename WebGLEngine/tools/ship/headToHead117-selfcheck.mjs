@@ -12,6 +12,9 @@
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+// SABOTAGE LOG (2026-12-10, the REFERENCE / ITERS / H115_BEST naming rows at the end): M4 H115_BEST's DRAPE typed 0.6471 -> 2 red (C; the
+//   re-derivation row). M5 REFERENCE h101 -> 12 red (checks 5-6 everywhere, runScene's row, the naming row). M6 ITERS 1/5/10 -> 6 red (A, B,
+//   C, a section throwing on a missing arm, the grid row, the naming row).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,6 +116,20 @@ await section(async () => {
     ok("!! head-to-head117.json: the committed report is what report() makes of the committed results today, line for line", again.length === j.report.length && again.every((l, i) => l === j.report[i]), `${again.length} lines; last: ${again[again.length - 1].slice(0, 120)}`);
 });
 
+// 2026-12-10 -- REFERENCE, ITERS and H115_BEST NAMED by a row that checks each against what it stands for (definitionGates' ratchets grew
+// by exactly these three and headToHead115's three; named rather than raised).
+await section(async () => {
+    const med = (g) => { const v = g.filter((x) => x !== null).sort((a, b) => a - b), n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+    const h115 = JSON.parse(fs.readFileSync(path.join(ENG, "brain/rig-results/head-to-head115-h116.json"), "utf8"));
+    const derived = Object.fromEntries(H.SCENES.map((sc) => [sc, Math.min(...Object.entries(h115.results[sc].arms).filter(([id]) => /-20$/.test(id)).map(([, a]) => med(a.gaps)))]));
+    ok("!! H115_BEST is H115's 20-iteration best per scene re-derived from its H116 run's record, to the 4 places the verdict printed",
+        Object.isFrozen(X.H115_BEST) && H.SCENES.every((sc) => derived[sc].toFixed(4) === X.H115_BEST[sc].toFixed(4)),
+        H.SCENES.map((sc) => `${sc} ${derived[sc].toFixed(4)} vs ${X.H115_BEST[sc]}`).join(", "));
+    ok("!! REFERENCE is h116, a reference headToHead96 defines, and ITERS is the registered 1 / 5 / 20 that ARM_IDS is built over",
+        X.REFERENCE === "h116" && !!H.REFERENCES[X.REFERENCE] && Object.isFrozen(X.ITERS) && JSON.stringify(X.ITERS) === "[1,5,20]" &&
+        X.ARM_IDS.length === X.BENDING.length * X.SUBSTEPS.length * X.ITERS.length && X.ITERS.every((k) => X.ARM_IDS.some((id) => id.endsWith("-K" + k))),
+        `${X.ARM_IDS.length} arms = ${X.BENDING.length} x ${X.SUBSTEPS.length} x ${X.ITERS.length}`);
+});
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
 

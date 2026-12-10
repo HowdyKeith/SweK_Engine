@@ -1,7 +1,7 @@
 {
  "written": "2026-11-23",
  "captured": "2026-11-23, by hand from the deferral census's UNDECIDED rows read one by one (no tool writes this file); deferralLedger-selfcheck holds each row to the census",
- "what": "Adjudication of the deferral census's UNDECIDED rows (tools/ship/deferralCensus.mjs): one row per hit, keyed by file and a hash of the trimmed line, with a verdict. SETTLED hits are not here: they carry a `SETTLED at vNNNN` marker beside the claim and are counted by the census as satisfied. 2026-12-10 (the theme pass): the 147 OWED rows were read, a file read each; 28 left the ledger because their lines are SETTLED (18 already marked since the pass, 10 marked now and held in deferralCensus.mjs's SETTLED_TRANCHE_THREE), and 27 were re-read as not deferrals.",
+ "what": "Adjudication of the deferral census's UNDECIDED rows (tools/ship/deferralCensus.mjs): one row per hit, keyed by file and a hash of the trimmed line, with a verdict. SETTLED hits are not here: they carry a `SETTLED at vNNNN` marker beside the claim and are counted by the census as satisfied. 2026-12-10 (the theme pass): the 147 OWED rows were read, a file read each; 28 left the ledger because their lines are SETTLED (18 already marked since the pass, 10 marked now and held in deferralCensus.mjs's SETTLED_TRANCHE_THREE), and 27 were re-read as not deferrals. 2026-12-10 (zero-range-second-control): the zeroControl-selfcheck row removed, its deferral PAID (the second control is section 10) and the phrase gone, so the ledger holds 174.",
  "verdicts": {
   "NOT_A_DEFERRAL": "the phrase is used for something else (a reader's note, a guard against a later change, a quotation); nothing is owed",
   "OWED_UNTRACKED": "the line states work as owed in its own round; it was NOT individually proven still open and no nextRounds entry names it, except through its theme entry"
@@ -683,14 +683,6 @@
    "theme": "roundhouse-battery",
    "basis": "read of the line and its neighbours",
    "note": "\"Re-freezing the record is a four-hour run and its own round; until then every derived budget carries \" +"
-  },
-  {
-   "file": "tools/roundhouse/zeroControl-selfcheck.mjs",
-   "hash": "55c13870acc8",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "roundhouse-battery",
-   "basis": "read of the line and its neighbours",
-   "note": "\"percolation -- a second control elsewhere is a round of its own\");"
   },
   {
    "file": "tools/roundhouse/zeroRangeSweep-selfcheck.mjs",

@@ -328,8 +328,9 @@ sec("6. *** THIRTY NOTES READ, THIRTEEN ALREADY SETTLED -- EACH HELD AGAINST A D
     const BRANCH_LINE = D.SETTLED_TRANCHE_TWO.length + D.SETTLED_BY_BACKLOG.length - OVERLAP;
     // 2026-11-30: TWO undecided hits left the class by being PAID and deleted, not by a SETTLED marker (satisfied unchanged): bomber.mjs's faster fighter class and bomber.html's trained gunner network
     //   ('a later round' both; docs/BOMBER-FASTER-FIGHTER.md, docs/BOMBER-GUNNER-TRAINING.md). They are counted here by name, apart from the settled tranches.
-    const PAID_AND_REMOVED = 2;
-    ok("the tranches account for the record's move EXACTLY: main's 13 plus the ledger pass's 12, plus this line's second tranche (5) and the backlog's 2, less the one hit both settled, from the counts v4906 left (and the 2 paid and deleted on 2026-11-30 out of the undecided class apart), plus the third tranche (2026-12-10)",
+    // 2026-12-10: ONE more paid and deleted: zeroControl-selfcheck.mjs's 'a second control elsewhere is a round of its own' (backlog zero-range-second-control; its section 10).
+    const PAID_AND_REMOVED = 3;
+    ok("the tranches account for the record's move EXACTLY: main's 13 plus the ledger pass's 12, plus this line's second tranche (5) and the backlog's 2, less the one hit both settled, from the counts v4906 left (and the 3 paid and deleted -- two on 2026-11-30, one on 2026-12-10 -- out of the undecided class apart), plus the third tranche (2026-12-10)",
         REC.satisfied - 8 === T.length + LEDGER_PASS_NEW + BRANCH_LINE + D.SETTLED_TRANCHE_THREE.length && 217 - REC.undecided + V4934_NEW_UNDECIDED - PAID_AND_REMOVED === T.length + LEDGER_PASS_NEW + BRANCH_LINE + D.SETTLED_TRANCHE_THREE.length,
         `satisfied 8 -> ${REC.satisfied}, undecided 217 -> ${REC.undecided}. The other seventeen were read and are still open; ` +
         "they stay undecided because nothing structural decides them, and the ones no entry named were filed as backlog entries");
