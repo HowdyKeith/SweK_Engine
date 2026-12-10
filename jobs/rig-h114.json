@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h114",
+ "kind": "rounds",
+ "rounds": [
+  "114"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-10T20:31:14Z",
+ "commit": "5abb28cbae631165df2eafb0ccf928b4263ed286",
+ "by": "Greener",
+ "note": "H114: H100 with a GPU of 7680 MiB; train.py unmodified on train-b4.yaml (train.yaml, batch_size 4, one line changed); NEDO-REPRO at 5/10/20 on H96's scenes",
+ "sig": "14b95ee61130f25cdaa4513cc33e906d1efe087376bd898315e1a3693e2c51ac"
+}
