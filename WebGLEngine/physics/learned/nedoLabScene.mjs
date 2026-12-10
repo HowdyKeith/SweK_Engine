@@ -34,7 +34,7 @@ export const SOLVERS = Object.freeze(["XPBD", "NEDO"]);
 
 // One sheet. opts: { scene, solver, iterations, weights (Float64 tensors, for the CPU path), network (async, the GPU
 // path, or null) }. step() advances one dt; for NEDO with a network it returns a promise.
-export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true } = {}) {
+export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true, dat = null } = {}) {
     // weights and network can be handed in later (setWeights / setNetwork): the page loads them after the scene starts
     if (!ALL_SCENES.includes(scene)) throw new Error("nedoLabScene: no scene " + scene);
     const sc = scene === "FOLD" ? foldScene() : X96.sceneOf(scene), model = X96.modelOf(sc), graph = meshGraph(model.n, model.edges);
@@ -50,6 +50,9 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     };
     c.setWeights = (w) => { weights = w; };
     c.setNetwork = (net) => { if (net !== network) { network = net; } };
+    // dat: { fractions } on the same GPU as the network (physics/learned/datWgsl.mjs, H109/H111); used only on the WebGPU path
+    c.setDat = (d) => { dat = d || null; };
+    c.datOnGpu = false;
     c.selfContact = !!selfContact;
     c.setSelfContact = (on) => { c.selfContact = !!on; };   // the pairs are re-detected at the next step's snapshot either way
     c.pairCount = () => (c.nedo && c.nedo.pairs ? c.nedo.pairs.vt.length + c.nedo.pairs.ee.length : 0);
@@ -70,10 +73,11 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
         if (network) {
             c.path = "webgpu";
-            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network, ...sco }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
+            c.datOnGpu = !!(dat && c.selfContact);
+            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network, ...sco, ...(c.datOnGpu ? { dat } : {}) }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
         }
         if (!weights) throw new Error("nedoLabScene: NeDO needs the weights or a network");
-        c.path = "cpu";
+        c.path = "cpu"; c.datOnGpu = false;
         step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph, ...sco });
         after(c.nedo.positions, c.nedo.velocity);
         return null;
@@ -120,12 +124,12 @@ export function labSceneDef(load) {
             s.cloth.setSolver(nedo ? "NEDO" : "XPBD");
             s.cloth.setSelfContact(want.selfContact);
             s.cloth.setIterations(want.iterations);
-            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); }
+            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); s.cloth.setDat(loaded.network ? loaded.dat || null : null); }
             const t0 = now(), r = s.cloth.step();
             if (r && r.then) {
                 s.busy = true;
                 r.then(() => { s.busy = false; s.ms = now() - t0; show(s); },
-                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = { ...loaded, network: null }; s.cloth.setNetwork(null); });
+                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = { ...loaded, network: null, dat: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); });
                 return;
             }
             s.ms = now() - t0; s.lastCpu = now(); show(s);
@@ -133,11 +137,11 @@ export function labSceneDef(load) {
         status(s) {
             const c = s.cloth, asked = s.want && (s.want.solver === "NEDO" || NEDO_ONLY.includes(c.scene));
             if (s.waiting) return `${c.scene}  waiting for NeDO (XPBD has no floor and no self-contact, so this sheet runs NeDO only)${loadErr ? "  (NeDO unavailable: " + loadErr + ")" : ""}`;
-            const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs)` : "  self-contact off") : "";
+            const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs${c.datOnGpu ? ", DAT on WebGPU" : ""})` : "  self-contact off") : "";
             const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
             const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
             return `${c.scene}  ${path}, ${c.iterations} it${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
         },
-        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), loadErr }),
+        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), loadErr }),
     };
 }

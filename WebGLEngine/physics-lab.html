@@ -123,17 +123,19 @@ import { PRESETS, CONTRASTS } from "./physics/labPresets.js";
 import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";
 import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
 import { makeNedoGpu } from "./physics/learned/nedoWgsl.mjs";
+import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
 async function loadNedo() {
   const base = "./physics/learned/nedo/nedo-2026-12-08";
   const manifest = await (await fetch(base + ".manifest.json")).json();
   const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
   const weights = nedoLoadWeights(manifest, bytes);
-  let network = null;
+  let network = null, dat = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
-    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpu(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g); }
-  } catch (e) { network = null; }
-  return { weights, network };
+    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpu(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
+      const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) }; }
+  } catch (e) { network = null; dat = null; }
+  return { weights, network, dat };
 }
 import { encodeScene, decodeScene } from "./physics/presetCodec.js";
 
