@@ -1018,6 +1018,12 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // nameFirst +1 each; the rest held. Read off the gate's own census.
     // 2026-12-08 -- +1 gate, ui/dockNotify-selfcheck.mjs (the dock's cards and the peer job request waiting for approval), which defines its own name-first ok():
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
+    // 2026-12-09 -- +23 gates, another chat's rounds on this branch since the dock card (b59287ad0..d65592334): the bomber series' 20 gates under
+    // tools/ship/ (bomberBoomZoom, DiveShape, GunDive, JetBreak, JetClass, JetReattack, JetSecondPass, JetSlide, ReattackApproach, ReattackHeading,
+    // ReattackLineup, ReattackRecord, ReattackStraight, ScaleToday, SecondPass, SecondPassAngle, SecondPassPhase, ShortDive, SyncDive, TurretReach),
+    // brain/sleighRun, render/xmasPack and tools/ship/sleighPage; each defines its own name-first function ok(name, ...), so usesOk, definesOk and
+    // nameFirst rose by 23 each; distinctDefinitions, condFirst and unknownSignature held. Those rounds never re-took this census, so the branch was
+    // red here since the first of them landed; found by running it before Part 131's registration. Read off the gate's own census.
     // v4943 -- the merge of six chat branches and H96-H102: +61 gates, usesOk/definesOk/nameFirst +61 each, one new
     // distinct definition (57 -> 58). Read off the gate's own census, not set.
     // 2026-12-09 -- +1 gate, render/timingRule-selfcheck.mjs (section 209's timing rule), which defines its own name-first ok(name, cond, detail):

@@ -1262,3 +1262,32 @@ export function read129(rec, stat, g = STAT129) {
     out.readings = { sL: out.sides.L.prelimShare, sR: out.sides.R.prelimShare, I, II: st.reading, status: st, rP, III, IV: answer129(I, III) };
     return out;
 }
+
+// ==== PART 131 (registered first): von Reyn 2017's other two delays -- the size term's delta1 and i2's delta4 -- on Part 106 (b)'s run ====
+/** ownLag: the population's own lag after theta* at Ache's position (Part 56's fit, 5.5 ms), taken off delta1 for the REPORTED whole-path arms (a') and (c'). read: the arms read; reported: reported, not read. */
+export const VONREYN131 = Object.freeze({ ownLag: 0.0055, read: Object.freeze(["a", "b", "c"]), reported: Object.freeze(["a'", "c'"]) });
+/**
+ * The arms' delays in seconds, from the committed table's delaysMs (delta1 and delta4 in ms). dSize the population term's delay (Part 59's convention: delta1 number for number in place of its 19 ms), d4 i2's.
+ * base is Part 106 (b): Part 59's 19 ms (DELAY59) and Ache's d4 (11 ms). (a') and (c') take delta1 as a whole-path delay, less ownLag. A missing or non-positive delay, or a whole-path delay of 0 or less, refused.
+ */
+export function vonReynArms131(delaysMs, g = VONREYN131) {
+    for (const k of ["delta1", "delta4"]) if (!(delaysMs && Number.isFinite(delaysMs[k]) && delaysMs[k] > 0)) throw new Error(`lplc2Population.vonReynArms131: the table's ${k} in ms above 0`);
+    const d1 = delaysMs.delta1 / 1000, d4 = delaysMs.delta4 / 1000, whole = d1 - g.ownLag, a4 = GF.CONSTANTS.d4;
+    if (!(whole > 0)) throw new Error("lplc2Population.vonReynArms131: delta1 less the population's own lag is not above 0");
+    const arm = (dSize, dI2) => Object.freeze({ dSize, d4: dI2 });
+    return Object.freeze({ base: arm(DELAY59, a4), a: arm(d1, a4), b: arm(DELAY59, d4), c: arm(d1, d4), "a'": arm(whole, a4), "c'": arm(whole, d4) });
+}
+/**
+ * One arm at one r/v: the coupled Giant Fiber (gfWithPopulation) with the population's term delayed by arm.dSize and Ache's i2 at arm.d4 through the model's constants (nothing else of them changed), and `lc4Of(t)`
+ * (mV, before W_LC4) in place of V_LC4. achePeak is Ache's PUBLISHED model on the same grid with its own constants: no arm moves it. acheArm (reported, not read): Ache's own model with the arm's delays -- its size
+ * term at arm.dSize, its i2 at arm.d4 -- and the same lc4Of. frames: the population term's delay on the 1 ms grid (gfWithPopulation rounds it to whole frames). Returns { peak, achePeak, acheArm, frames }.
+ */
+export function gfVonReyn131(rv, trace, scale, arm, lc4Of) {
+    if (!(arm && arm.dSize > 0 && arm.d4 > 0)) throw new Error("lplc2Population.gfVonReyn131: an arm { dSize, d4 } in seconds above 0");
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.gfVonReyn131: lc4Of, the LC4 term at a time");
+    const K = { ...GF.CONSTANTS, d4: arm.d4 }, KS = { ...GF.CONSTANTS, d2: arm.dSize }, stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 });
+    const g = gfWithPopulation(rv, trace, scale, { delay: arm.dSize, K, lc4Of }), n = g.t.length;
+    const pub = GF.peak(GF.gfResponse(stim, { t0: g.t[0], t1: g.t[n - 1] + 1e-9, dt: POP.step }));
+    const own = gfWithPopulation(rv, trace, scale, { K, lplc2Of: (t) => GF.components(stim, t, KS).lplc2, lc4Of });
+    return { peak: g.peak, achePeak: pub, acheArm: own.peak, frames: Math.round(arm.dSize / POP.step) };
+}

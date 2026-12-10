@@ -3303,6 +3303,13 @@ export const NEXT_ROUNDS = [
         why: "Ache 2019's fly data are the right Giant Fiber's, and the model's left is read as a replication. If the left's different shapes are a deficit of the left lobula plate's reconstruction, the gap between the sides is not the fly's, and no model round should chase it.",
     },
     {
+        id: "fly-gf-vonreyn-delays",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-09: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 131 and 132 (registered first; run once, committed unread at 369d2d33f, read once; the population Part 106 (b)'s frame for frame and the base reproducing its peaks). (a) the size term at delta1 (11.9 ms, 12 frames): IN PART, the fastest loom NOT within its margin, CLOSER (8.1 ms against Ache's 12.4). (b) i2 at delta4 (24.6 ms): AS THE FLY, the fastest loom within its margin, CLOSER (3.0 ms, the lowest of any arm; Part 106 (b) 4.5). (c) both: IN PART (r/v 20 off by 9.8 ms against 6.0), the fastest loom within its margin, AS ACHE'S MODEL, CLOSER (6.6). The grids with the published delays are NOT run: (c) did not read AS THE FLY. Reported: delta1 as a whole path (6.4 ms) is farther from the fly (13.4 and 12.1 ms).",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --vonreyn-delays [--write | --read] (brain/lplc2PopulationGfVonReynDelays.json), gated in brain/lplc2Population-selfcheck.mjs section 47 (46 mutants, 46 red); read once.",
+        why: "Part 106 (b) held AS THE FLY with von Reyn's LC4 delay but r/v 20 at 0.97 of its margin; the size term's delay was borrowed from Ache. Von Reyn's own i2 delay keeps AS THE FLY with r/v 20 at 0.80; its size delay pushes r/v 20 out.",
+    },
+    {
         id: "fly-left-control-status-check",
         blocker: "CLOSED",
         what: "CLOSED 2026-12-08: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 129 and 130 (registered first; fetched once, committed unread at ced295e02, read once; like for like). THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT: the left's T4 and T5 are not Prelim (6 of 6,785; the rest Reviewed), the right's all Roughly traced (PROOFREAD DIFFERENTLY, the other way round from LPLC2); the cost of the stage NOT MEASURABLE (no type has 20 cells at each stage). With Part 128: the left cells short of inputs are the left cells at the preliminary stage. As registered, Part 128's suspicion of the left LPLC2's reconstruction stands; the next step is Keith's.",
