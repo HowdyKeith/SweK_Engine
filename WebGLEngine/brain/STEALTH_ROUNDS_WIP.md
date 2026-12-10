@@ -1755,3 +1755,13 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if at both geometries the mean high gap over the q = 0 settings is below half the mean over the q > 0 settings (the texture term carries it). Otherwise NOT SUPPORTED.
 **Predictions.** P1 (the rule): 55%. P2: the mean high gap at q = 1000 exceeds that at q = 100 at both geometries: 60%. Verdict SUPPORTED: 55%.
 **NOT CHECKED:** the drift term with g = 0 (no committed setting has it), the motion multiplier h, the polarity, any interaction between theta and q, a new simulation.
+
+
+## Round 84 RESULT (2026-12-10; read once with `tools/crabTerm84Agg.py`, output as printed)
+**SUPPORTED as registered** (the rule held at both geometries). P1 and P2 held. Means over the settings in each group (not model selection).
+- By q (texture masking), high / low gap: G1 q 0: +0.026 / -0.119; q 100: +0.075 / -0.025; q 1000: +0.537 / +0.117. G2 q 0: +0.048 / -0.127; q 100: +0.096 / -0.034; q 1000: +0.536 / +0.119.
+- By g (drift gain): G1 g 30: +0.175 / -0.060; g 100: +0.251 / +0.042. G2 g 30: +0.173 / -0.056; g 100: +0.280 / +0.028.
+- By theta: G1 0.03: +0.315 / +0.115; 0.1: +0.268 / +0.084; 0.3: +0.205 / -0.047; 1: +0.062 / -0.188; G2 close to G1 (0.335 / 0.304 / 0.195 / 0.072 for high).
+- Settings with a high gap above 0.087: 13 of 24 (G1), 14 of 24 (G2); every setting has a positive readout slope (24 of 24 at both).
+- *Inference.* The high-contrast gap grows with the texture-masking strength q by about an order of magnitude (+0.03 to +0.54) and is small without it; the drift gain adds a smaller part. The low-contrast gap changes sign with the same terms (negative at q 0 to 100 and at theta 0.3 and 1, positive at q 1000 and low theta), so one term moves both: the observed pattern (high +0.174, low -0.047) is not reached at the group means, only in between (for instance q 100 to 1000, or theta 0.3). That the animals' pair (high up, low down) lies on a line through these settings is a statement about a one-parameter family, not a fit: Round 50's cross-validation had already picked the constants by likelihood, which does not look at this pair.
+- **NOT CHECKED:** the drift term at g = 0, the motion multiplier h, polarity, any single setting's gap pair against the animals' pair (a registered selection of the setting by the pair would use the data twice), a new simulation.

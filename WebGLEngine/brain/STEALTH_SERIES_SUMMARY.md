@@ -1,4 +1,4 @@
-# The stealth series, summarised (81 rounds, numbered 1 to 83; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (82 rounds, numbered 1 to 84; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -127,6 +127,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 81 | the crab network's moving-below-static gap in probability units (grey-fitted readout) | NOT SUPPORTED (2 of 4 cases in the band: high gap G1 +0.176, G2 +0.118, G3 +0.014, exponential +0.085 against observed +0.174; low-contrast reversal not reproduced; target set post hoc) |
 | 82 | bootstrap over crabs for Round 81's predicted gap | NOT SUPPORTED (predicted interval includes 0.174 in 1 of 4; but the observed gap is itself [+0.049, +0.295], and the G2 and exponential intervals lie inside it; readout uncertainty only) |
 | 83 | paired predicted-minus-observed high-contrast gap over crab resamples | SUPPORTED as registered, not blind (G1, G2, exponential intervals include 0; G3 under by 0.03 to 0.28; compatible with, not evidence of, agreement; constants and split post hoc) |
+| 84 | which crab term makes the high-contrast gap? (24 committed settings at G1 and G2) | SUPPORTED (texture masking q: high gap +0.03 / +0.05 at q 0 to +0.54 at q 1000; the drift gain adds less; one term moves both the high and low gaps, so the animals' pair lies between settings) |
 
 
 ## 9. Reproducing
