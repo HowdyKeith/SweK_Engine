@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h103",
+ "kind": "rounds",
+ "rounds": [
+  "103"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-10T20:31:12Z",
+ "commit": "5abb28cbae631165df2eafb0ccf928b4263ed286",
+ "by": "Greener",
+ "note": "H103: H98's forward and solver checks on the rig's GPU, then 20 timed calls per side against JavaScript; NOT RUN on a software adapter",
+ "sig": "a11f30b30390c660700940f4a076052033a4e535815f8d753c7af2139f0e8064"
+}
