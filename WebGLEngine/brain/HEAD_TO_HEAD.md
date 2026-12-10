@@ -4661,3 +4661,21 @@ The bar is unchanged. A reference that weighs H107 would be registered as a new 
 **Verdict.** `EXPLAINED` if check 1 passes; `PARTLY` if EE32's FOLDED gap is above 1e-6 but at most half of F64's; `NOT EXPLAINED` otherwise; NOT WEIGHED if check 2 fails. Reported, not graded: CROSSED under every arm, and EE32+VT32 on both.
 
 **Predictions.** EXPLAINED: 45%. PARTLY: 35%. NOT EXPLAINED: 20%. EE32+VT32 does better than EE32 on FOLDED: 40%.
+
+## Round H110, RESULT (2026-12-10): PARTLY -- float32 closest points take FOLDED's self-contact gap from 9.85e-6 to 1.0008e-6, a hair over the bar
+
+`node tools/ship/headToHead110Cmd.mjs read`, 13 s here; `brain/rig-results/head-to-head110.json`. Gate: `tools/ship/headToHead110-selfcheck.mjs` (16 sabotages, 15 red by name; the one null is logged in its header).
+
+| arm | FOLDED, self-contact part vs NeDO | CROSSED |
+|---|---|---|
+| F64 (the port) | 9.85e-6 | 8.19e-7 |
+| EE32 (edge-edge closest points in float32) | **1.0008e-6** | 7.91e-7 |
+| EE32+VT32 (both closest points in float32) | 8.76e-7 | 8.52e-7 |
+
+Check 1 FAIL by 0.08% (1.0008e-6 against 1e-6); check 2 PASS (F64 reproduces H106 at three figures, H106's and H107's gates green). **Verdict: PARTLY**, as registered: above the bar, at most half of F64's.
+
+**What it says.** Rounding the edge-edge closest point the way Warp does removes 90% of FOLDED's self-contact gap (9.84-fold), and rounding the vertex-triangle closest point too brings it to 8.76e-7, under the bar -- that arm is reported, not graded, and it was not the registered question. So H106's explanation holds in substance: the self-contact gap is NeDO's float32 closest points on a fold, mostly the edge-edge ones. What remains, about 9e-7 on both cases, is the rest of NeDO's float32 (the distances, normals and friction weights the emulation leaves in float64). CROSSED barely moves under any arm (7.9e-7 to 8.5e-7): it was never ill-conditioned, and its gap is that remaining float32 everywhere else.
+
+**H106's check 3 stays FAIL**, as said before the run: CLEAR's 2.12e-6 has no self-contact in it. Nothing in the port changes: its float64 closest points are the ones central differences agree with (H106 check 4), and `opts.closest` is off unless a caller hands one in.
+
+**Predictions.** EXPLAINED (45%): wrong, by 0.08%. PARTLY (35%): right. NOT EXPLAINED (20%): wrong. EE32+VT32 better than EE32 on FOLDED (40%): right.
