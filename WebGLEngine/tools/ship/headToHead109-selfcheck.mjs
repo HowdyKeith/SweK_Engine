@@ -7,7 +7,16 @@
 // and the solver's DAT as a yielded request a caller can answer).
 //   1 PACKING   2 THE KERNEL ON A DEVICE (and two broken ones)   3 THE SOLVER WITH THE KERNEL   4 IDENTITY   5 TIMING ON A FAKE CLOCK
 //   6 VERDICT AND CHECKS (each row broken)   7 REPORT (with amendment 1's float32 floor)
-// SABOTAGE LOG: see the bottom of this header once the mutation pass has run.
+// SABOTAGE LOG (2026-12-10). Hand sabotages, all red by name: a kernel without gamma, one skipping edge-edge pairs (first null on the
+//   folded state, which is all vertex-triangle cuts; now graded on NeDO's graze case), one skipping vertex-triangle pairs, an answer
+//   cutting nothing, and the read-back's padding (the bug this gate found: 52 fractions for 49 vertices).
+//   Serial mutation pass on headToHead109.mjs, an isolated worktree, one mutant per code line and operator: 77 mutants, 51 red. Of the
+//   26 alive, rows now catch 5 (the bit comparison's && and every, check 2's move as v x dt, checks 2 and 3 at exactly their bounds),
+//   re-mutated red. Still alive, said plainly: identity's ok combining its four parts (every/some): the parts are always all true
+//   here, so nothing tells them apart. The other 20: equivalent -- pin times past the fold's end clamp to pi (8), HANG's pins do not move
+//   (2), step and stepAsync are bit-identical so swapping which runs is invisible (4), a vertex index one past the end reads undefined
+//   and skips (1), the fold's z test at 0 vs 1e-6 on a grid of 0 and >= spacing (2), a longer pinned array (1), !! on a value only
+//   ever read for truth (1), and the timing's move scale (1); and NOT CHECKED here: runState (the 250-step state; the run builds it).
 // NOT CHECKED, said plainly: the third folded state (FOLD after 250 NeDO-SC steps; headToHead109Cmd.mjs run does it), the solver's
 //   3 steps at 20 iterations (smoke-run here at 1 step, 5 iterations), a hardware GPU (this box's adapter is SwiftShader).
 "use strict";
@@ -15,6 +24,7 @@ import fs from "node:fs";
 import * as H from "./headToHead109.mjs";
 import * as DW from "../../physics/learned/datWgsl.mjs";
 import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
+import { DT as X96DT } from "./headToHead96.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
 
@@ -53,6 +63,7 @@ else {
     const st = H.foldedState(3), ag = await H.agreement(st, fractions);
     ok("!! check 2 on the 3 m/s folded state: the same 189 vertices cut as the port, positions within 1e-6 m, over 11,218 pairs",
        ag.cutKernel === 189 && ag.cutPort === 189 && ag.cutDiffer === 0 && ag.positions <= 1e-6 && ag.pairs === 11218, J(ag));
+    ok("!! the move asked about is one step's inertial move: 3 m/s x dt", Math.abs(ag.move - 3 * X96DT) < 1e-12, `${ag.move} vs ${3 * X96DT}`);
     ok("!! and not by accident: the kernel's positions differ from the port's by more than zero (float32 against float64)", ag.positions > 0, ag.positions.toExponential(2));
     // A kernel with gamma taken out of the cut (the move stops AT the plane, not 0.85 of the way): check 1 and check 2 both see it.
     const noGamma = make(DW.DAT_WGSL.replace("return min(max(s0 / (s0 - s1) * gamma, 0.0), 1.0);", "return min(max(s0 / (s0 - s1), 0.0), 1.0);"));
@@ -90,6 +101,10 @@ sec("4. IDENTITY: without opts.dat, the tree before the round");
 { const id = await H.identity(W, ENG);
   ok("!! step() and stepAsync() bit for bit: 3 HANG steps (h107-hang3) and 2 FOLD steps with pairs (h109-fold2, written before the build)", id.ok, J(id)); }
 
+{ const a = [1, 2, 3], NaNs = [NaN, 0];
+  ok("!! the bit comparison: equal arrays are the same; one differing entry, a different length, -0 against 0 are not; NaN is itself",
+     H.same(a, [1, 2, 3]) && !H.same(a, [1, 2, 4]) && !H.same(a, [9, 2, 3]) && !H.same(a, [1, 2]) && !H.same([0], [-0]) && H.same(NaNs, [NaN, 0])); }
+
 sec("5. TIMING ON A FAKE CLOCK");
 { let clock = 0; const tm = await H.timing(async () => { clock += 10; }, 4, () => clock++);
   ok("!! the kernel's time is (4 x 10 + 1) / 4 = 10.25 ms a call on a clock that ticks 1 a reading and 10 a call, on 11,218 pairs", tm.kernelMs === 10.25 && tm.pairs === 11218, J(tm)); }
@@ -105,6 +120,8 @@ broke((r) => { r.nedo[0].sameCut = false; }, "WGSL DAT: NOT PORTED -- check 1", 
 broke((r) => { r.nedo[0].cut = 44; }, "WGSL DAT: NOT PORTED -- check 1", "44 cut where NeDO cut 45");
 broke((r) => { r.nedo.pop(); }, "WGSL DAT: NOT PORTED -- check 1", "two cases, not three");
 broke((r) => { r.states[2].positions = 1.01e-6; }, "WGSL DAT: NOT PORTED -- check 2", "the third state 1.01e-6 m off");
+broke((r) => { r.states[1].positions = 1e-6; }, "WGSL DAT: PORTED", "a state exactly 1e-6 m off (inclusive)");
+broke((r) => { r.solver[0] = 1e-5; }, "WGSL DAT: PORTED", "a solver step exactly 1e-5 m off (inclusive)");
 broke((r) => { r.states[0].positions = NaN; }, "WGSL DAT: NOT PORTED -- check 2", "a NaN position");
 broke((r) => { r.states[1].pairs = 0; }, "WGSL DAT: NOT PORTED -- check 2", "a state with no pairs (nothing was asked)");
 broke((r) => { r.states.pop(); }, "WGSL DAT: NOT PORTED -- check 2", "two states, not three");

@@ -14,7 +14,7 @@ import { forward } from "../../physics/learned/nedoNet.mjs";
 
 export const POS_BOUND = 1e-6, STEP_BOUND = 1e-5, SOLVER_STEPS = 3, SOLVER_ITERS = 20, TIMING_CALLS = 5;
 export const port = async (o, d, p, f, e, g) => SC.datFractions(o, d, p, f, e, g);
-const same = (a, b) => a.length === b.length && a.every((q, i) => Object.is(q, b[i]));
+export const same = (a, b) => a.length === b.length && a.every((q, i) => Object.is(q, b[i]));
 
 // ---------- the folded states ----------
 // FOLD's far half turned over the line y = AXIS_Y, z = 0, 6 mm above the near half (as the lab gate builds it), the
@@ -50,13 +50,13 @@ export async function nedoCases(FX, fractions) {
 export async function agreement(state, fractions) {
     const { model: m, x, v } = state, sc = H7.selfContactOf(m), pairs = sc.detect(x), d = v.map((q) => q * X96.DT);
     const a = SC.datFractions(x, d, pairs, m.faces, m.edges, NEDO_SOLVER.gamma), b = await fractions(x, d, pairs, m.faces, m.edges, NEDO_SOLVER.gamma);
-    let pos = 0, cutA = 0, cutB = 0, differ = 0;
+    let pos = 0, cutA = 0, cutB = 0, differ = 0, move = 0;
     for (let i = 0; i < m.n; i++) {
-        const len = Math.hypot(d[3 * i], d[3 * i + 1], d[3 * i + 2]);
+        const len = Math.hypot(d[3 * i], d[3 * i + 1], d[3 * i + 2]); move = Math.max(move, len);
         pos = Math.max(pos, Math.abs(a[i] - b[i]) * len);
         if (a[i] < 1) cutA++; if (b[i] < 1) cutB++; if ((a[i] < 1) !== (b[i] < 1)) differ++;
     }
-    return { pairs: pairs.vt.length + pairs.ee.length, cutPort: cutA, cutKernel: cutB, cutDiffer: differ, positions: pos };
+    return { pairs: pairs.vt.length + pairs.ee.length, cutPort: cutA, cutKernel: cutB, cutDiffer: differ, positions: pos, move };
 }
 
 // ---------- check 3: the solver with the kernel against the solver with the port ----------
@@ -94,7 +94,7 @@ export async function identity(W, ENG) {
         return out; };
     const hangStep = same(await runHang(false), hang), hangAsync = same(await runHang(true), hang);
     const foldStep = same(await runFold(false), fold), foldAsync = same(await runFold(true), fold);
-    return { hangStep, hangAsync, foldStep, foldAsync, ok: hangStep && hangAsync && foldStep && foldAsync };
+    return { hangStep, hangAsync, foldStep, foldAsync, ok: [hangStep, hangAsync, foldStep, foldAsync].every((q) => q === true) };
 }
 
 // ---------- timing (reported, not graded) ----------
