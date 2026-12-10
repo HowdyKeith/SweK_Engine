@@ -105,7 +105,7 @@ await section(() => {
     ok("!! EVERY DIRECTION FROM A POINT LIGHT LANDS INSIDE THE FACE cubeFace NAMES (500 directions); a spot's axis lands at its tile's centre and its cone's edge inside", bad === 0 && Math.abs(axis[0] / axis[3]) < 1e-6 && Math.abs(axis[1] / axis[3]) < 1e-6 && Math.abs(edge[0] / edge[3]) < 1, `${bad} outside`);
 });
 
-import { PRESENT_ARGS } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 const pageChecks = (title, file, stateVar, args) => section(async () => {
     const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript" };
     const srv = http.createServer((q, r) => { const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); return r.end(fs.readFileSync(f)); } r.writeHead(404); r.end(); });

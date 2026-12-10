@@ -147,9 +147,10 @@ export function softwareClaims(ok, r, say = (m) => console.log("  ----  " + m)) 
 // is not needed on this box (no GPU: Vulkan is SwiftShader either way) and is kept so a Linux box with a card stays on the software stack
 // the numbers were taken on. The compositor now reaches Dawn's SwiftShader Vulkan through ANGLE's Vulkan backend instead of ANGLE's own
 // SwiftShader, which is the same requirement the v4739 note found -- one software stack -- met the way this browser build allows.
-export const PRESENT_ARGS = Object.freeze(
-    process.platform === "linux" ? ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-vulkan=swiftshader", "--use-angle=vulkan"] : [...LAUNCH_ARGS]
-);
+// *** 2026-12-10 -- AND BACK AGAIN, ON THE SAME BUILD 1243: --use-angle=vulkan LOSES THE DEVICE ON THIS SESSION'S BOX AND --use-angle=swiftshader
+// PRESENTS. *** A constant written from one box's reading flips on the next, so PRESENT_ARGS no longer lives here: tools/ship/presentArgs.mjs
+// probes both compositor flags once per boot and keeps the one that presents (its header has the three readings). Importing it from here
+// would make every one of this file's 350 importers pay the probe, so the gates that want a presented frame import it themselves.
 
 /** *** NOT about:blank. *** See the header -- this is the whole reason the harness has a server in it. */
 export const SECURE_HOST = "127.0.0.1";
