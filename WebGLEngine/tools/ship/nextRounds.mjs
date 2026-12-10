@@ -3660,7 +3660,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-width",
-        blocker: "OPEN -- TAKEN 2026-12-09 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 25 of that series (brain/FLY_ESCAPE_RF_WIDTH_WIP.md): W60, W90 and W120 against SIDES on draws 1401 to 1432",
+        blocker: "DONE -- read 2026-12-10 (brain/FLY_ESCAPE_RF_WIDTH_WIP.md section 7): Q60 W60 WORSE than SIDES (2 to 30); Q90 W90 CANNOT BE TOLD from SIDES (19 to 13); Q120 W120 CANNOT BE TOLD from SIDES (19 to 13); U W120 CANNOT BE TOLD from W90 (20 to 12). The width is sigma 90; the wide fields win most draws but fail more often (W90 six trainings below 0.72, SIDES none), described, not tested",
         what: "From the inputs round (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7): fields of sigma 60 lifted every fly above the reflex (mean 0.719 against RF's 0.660 at sigma 30) but stayed below SIDES on 31 of 32 draws (0.752). The fly does better the more of a side each cell sees.",
         how: "Register first: a stated ladder of widths (for example 90 and 120 degrees), each against SIDES on fresh draws, with the width at which a field fly cannot be told from SIDES as the reading; the read widths' draws not reused.",
         why: "If only a field as wide as a side matches a side, a cell's position adds nothing this recipe can use; if a narrower one does, there is a width the scene needs.",
