@@ -1,0 +1,96 @@
+{
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "sides": [
+  21,
+  41,
+  81
+ ],
+ "reps": 20,
+ "warmup": 3,
+ "weights": {
+  "sha": "4eb429bf55579814fc201f34aa91c38c2f42773f85517cb80ef628899edf6350",
+  "binOk": true,
+  "checkpointOk": true,
+  "count": 113574,
+  "countOk": true
+ },
+ "forward": [
+  {
+   "case": "pinned-fresh",
+   "n": 16,
+   "update": 0.000002463383446242179,
+   "logScale": 2.3048029262895398e-7
+  },
+  {
+   "case": "free-history",
+   "n": 30,
+   "update": 0.0000041365617999534105,
+   "logScale": 7.116392843897756e-7
+  },
+  {
+   "case": "zero-gradient",
+   "n": 9,
+   "update": 0.000005696062265380687,
+   "logScale": 0.000002916332370261898
+  }
+ ],
+ "solver": {
+  "hang": [
+   1.992876061588755e-9,
+   1.1749606232674004e-8,
+   2.869840180883161e-8
+  ],
+  "twist": [
+   7.650536185875535e-10,
+   1.4260788535301605e-9,
+   3.3220910390164334e-8
+  ],
+  "fast": [
+   2.304614775058833e-9,
+   1.2057256405101358e-8,
+   1.2647908344265435e-7
+  ]
+ },
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "reps": 20,
+   "jsMs": 120.95179499999999,
+   "gpuMs": 21.33613999999998
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "reps": 20,
+   "jsMs": 339.078615,
+   "gpuMs": 60.79031500000001
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "reps": 20,
+   "jsMs": 1325.52378,
+   "gpuMs": 231.91808500000008
+  }
+ ],
+ "report": [
+  "ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180",
+  "FORWARD pinned-fresh (16 vertices): update 2.46e-6 of the largest, log scale 2.30e-7",
+  "FORWARD free-history (30 vertices): update 4.14e-6 of the largest, log scale 7.12e-7",
+  "FORWARD zero-gradient (9 vertices): update 5.70e-6 of the largest, log scale 2.92e-6",
+  "SOLVER hang: 1.99e-9 / 1.17e-8 / 2.87e-8 m after steps 1-3",
+  "SOLVER twist: 7.65e-10 / 1.43e-9 / 3.32e-8 m after steps 1-3 (three-step distance REPORTED)",
+  "SOLVER fast: 2.30e-9 / 1.21e-8 / 1.26e-7 m after steps 1-3",
+  "TIMING 21x21 (441 vertices), 20 calls after 3 warm-up: GPU 21.34 ms, JavaScript 120.95 ms",
+  "TIMING 41x41 (1681 vertices), 20 calls after 3 warm-up: GPU 60.79 ms, JavaScript 339.08 ms",
+  "TIMING 81x81 (6561 vertices), 20 calls after 3 warm-up: GPU 231.92 ms, JavaScript 1325.52 ms",
+  "PASS  CHECK 1 THE ADAPTER IS HARDWARE (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)",
+  "PASS  CHECK 2 THE FORWARD COMPARISON RAN ON ALL THREE FIXTURES",
+  "PASS  CHECK 3 THE SOLVER COMPARISON RAN: HANG THREE STEPS AND TWIST'S FIRST",
+  "PASS  CHECK 4 EVERY TIMING IS A FINITE POSITIVE MS OVER 20 CALLS AT EACH OF 21, 41, 81",
+  "PASS  CHECK 5 THE WEIGHTS ARE H97'S FILE (SHA, CHECKPOINT AND COUNT AS ITS MANIFEST)",
+  "VERDICT WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON 3 OF 3 FIXTURES; GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: YES; GPU NETWORK PER CALL: 21X21 21.3 MS / 41X41 60.8 MS / 81X81 231.9 MS AGAINST JAVASCRIPT 121.0 / 339.1 / 1325.5 MS; SMALLEST SIDE AT WHICH THE GPU IS FASTER: 21"
+ ]
+}
