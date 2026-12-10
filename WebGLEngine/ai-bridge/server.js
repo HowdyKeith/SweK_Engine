@@ -2023,6 +2023,7 @@ const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-sa
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
+const tailremoteBridge = require("./tailremoteBridge.js");   // v4944 -- TailRemote noticed, never installed: /node/caps `tailremote`
 const crossdeskBridge = require("./crossdeskBridge.js");   // v2980 - a SECOND remote-desktop option beside RustDesk, not instead of it: browser web client, LGPL, higher OS floor.
 const nearShareBridge = require("./nearShareBridge.js");
 const benchCollectBridge = require("./benchCollectBridge.js");   // v2985 - fleet benchmark scores, one owner for /bench/*
@@ -15959,8 +15960,8 @@ ${text.replace(/'/g, "''")}
     }
     if (req.method === "GET" && req.url.split("?")[0] === "/node/caps") {
         let s = {}; try { s = assetSync.getSettings(); } catch {}
-        rustdeskBridge.selfId().then((rid) => {
-            const reply = (cams) => sendJson({ ok: true, modelSync: !!s.autoSync, cpuShare: !!s.aiWorker, cameras: cams | 0, gpu: _capsGpuName(), gpuAvail: !!_capsGpuName(), rustdeskId: rid || null, consoleAgeMs: (typeof _lastConsoleHit === "number" && _lastConsoleHit) ? (Date.now() - _lastConsoleHit) : null, /* v2924 peer-console-age */ id: (function(){try{return peerIdentity.self().id}catch{return null}})(), name: (function(){try{return peerIdentity.self().name}catch{return null}})(), text2voxel: _hasText2Voxel(), ha: _hasHa() });
+        Promise.all([rustdeskBridge.selfId(), tailremoteBridge.status().catch(() => null)]).then(([rid, _tr]) => {
+            const reply = (cams) => sendJson({ ok: true, modelSync: !!s.autoSync, cpuShare: !!s.aiWorker, cameras: cams | 0, gpu: _capsGpuName(), gpuAvail: !!_capsGpuName(), tailremote: (_tr && _tr.url) || null, rustdeskId: rid || null, consoleAgeMs: (typeof _lastConsoleHit === "number" && _lastConsoleHit) ? (Date.now() - _lastConsoleHit) : null, /* v2924 peer-console-age */ id: (function(){try{return peerIdentity.self().id}catch{return null}})(), name: (function(){try{return peerIdentity.self().name}catch{return null}})(), text2voxel: _hasText2Voxel(), ha: _hasHa() });
             try { go2rtcBridge.streamsList((sl) => reply((sl && Array.isArray(sl.streams)) ? sl.streams.length : 0)); }
             catch { reply(0); }
         });
@@ -16234,7 +16235,7 @@ ${text.replace(/'/g, "''")}
             const vmwareUsable = !!(list && list.ok) || imgs.length > 0;   // vmrun resolved, or images configured
             const haRunning = vms.some(v => v.running && _HA_NAME_RE.test(v.name + " " + v.vmx));
             const haConfigured = vms.some(v => _HA_NAME_RE.test(v.name + " " + v.vmx));
-            const capsOut = (caps && caps.ok) ? { modelSync: !!caps.modelSync, cpuShare: !!caps.cpuShare, cameras: caps.cameras | 0, gpu: caps.gpu || "", gpuAvail: !!caps.gpuAvail, rustdeskId: caps.rustdeskId || null } : null;
+            const capsOut = (caps && caps.ok) ? { modelSync: !!caps.modelSync, cpuShare: !!caps.cpuShare, cameras: caps.cameras | 0, gpu: caps.gpu || "", gpuAvail: !!caps.gpuAvail, rustdeskId: caps.rustdeskId || null, tailremote: (typeof caps.tailremote === "string" && /^https:\/\/[a-z0-9.-]+:\d{1,5}$/i.test(caps.tailremote)) ? caps.tailremote : null } : null;
             // v2145 - GPU Brain status for the peer badge. A peer counts as "running
             // brain" when its /ai/brain/health reports a non-offline, non-error state
             // (live / idle / stale = the Deno brain is present). Attach to caps so the

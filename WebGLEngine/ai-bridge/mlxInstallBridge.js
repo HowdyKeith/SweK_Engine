@@ -134,7 +134,9 @@ async function detect(savedBaseUrl) {
     const bases = new Set();
     if (savedBaseUrl) bases.add(savedBaseUrl);
     for (const c of CATALOG) bases.add("http://127.0.0.1:" + c.port);
-    for (const p of [1234, 8000, 11432]) bases.add("http://127.0.0.1:" + p);
+    // v4944 -- 8087 is Extensa's default (github.com/Dialectmaterial/extensa, Apache-2.0): a C++/CUDA engine serving the
+    // same OpenAI-compatible /v1 surface on an 8 GB NVIDIA card, built by the reader; Detect only notices it.
+    for (const p of [1234, 8000, 8087, 11432]) bases.add("http://127.0.0.1:" + p);
     const servers = (await Promise.all([...bases].map((b) => _probe(b)))).filter(Boolean);
     const installed = {};
     for (const c of CATALOG) installed[c.id] = await _which(c.bin);
