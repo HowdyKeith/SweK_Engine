@@ -8,7 +8,7 @@
 # Output: for each of the 15 stimuli (stripes in none/static/moving x wc in 0.2 0.4 0.6 0.8 1), the effective input X[step, 144] (sum over the four flow fields of the field rotated by -k, k = [0, 2, 1, 3], so that a filter's response is <X, W>), float32.
 # --gate: only checks the renderer against the repository's own ball renderer (a bright disc, 15 degree angular radius, same frame) and prints the fraction of pixels differing by more than 0.5.
 import sys, os, argparse, numpy as np
-ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--out", default=None); ap.add_argument("--gate", action="store_true"); ap.add_argument("--T", type=float, default=10.0); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--out", default=None); ap.add_argument("--gate", action="store_true"); ap.add_argument("--T", type=float, default=10.0); ap.add_argument("--up", action="store_true"); a = ap.parse_args()  # Round 73: --up makes the moving stripes shift UP, and renders only the moving stimuli
 sys.path.insert(0, os.path.join(a.repo, "stimulus_core"))
 import optical_signal as opsg, flow_field as flfd
 K, L, PAD, SS = 12, 4, 8, 3
@@ -27,7 +27,7 @@ def ellipse_frame(t, stripes, wc, T=10.0, startV=10.0, finalV=53.0, finalH=74.0,
     inside = (AZ / aH) ** 2 + (EL / aV) ** 2 < 1; dark, light = 1 - wc, 1 + wc
     if stripes == "none": lum = np.where(inside, dark, 1.0)
     else:
-        s = (-EL / aV) / 2 + 0.5; phase = hz * t if stripes == "moving" else 0.0; u = (s * cycles - phase) % 1.0   # larger s is lower in the frame, the pattern is a function of (s - phase/cycles): it moves DOWN
+        s = (-EL / aV) / 2 + 0.5; phase = (-1 if a.up else 1) * hz * t if stripes == "moving" else 0.0; u = (s * cycles - phase) % 1.0   # larger s is lower in the frame, the pattern is a function of (s - phase/cycles): it moves DOWN
         lum = np.where(inside, np.where(u < dark_frac, dark, light), 1.0)
     return down_pool(lum)
 if a.gate:
@@ -48,7 +48,7 @@ def eff(UV):
     for d in range(4): out += np.rot90(F[..., d], -ROT[d])
     return out.reshape(-1)
 out = {}
-for stripes in ("none", "static", "moving"):
+for stripes in (("moving",) if a.up else ("none", "static", "moving")):
     for wc in (0.2, 0.4, 0.6, 0.8, 1.0):
         filt = np.zeros((1, K * K, 4)); seq = []
         for n in range(1, int(round(a.T / SAMPLE_DT)) + 1):
