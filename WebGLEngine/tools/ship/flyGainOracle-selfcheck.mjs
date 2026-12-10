@@ -10,15 +10,20 @@
 //                               flyOne's three ways are TurnTally BEFORE's, LEN's and MirrorTally's to the bit on the gate's own lives
 //   3  THE RECORDS              made here: O1 and O2 BETTER, WORSE and CANNOT, O2 against the bar, a word on both sets; broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no flight on the round's lives, no read of its records
+//   5  THE VERDICT              the results file as committed unread at f7754a7ec, read here; the reading pinned; three flies flown again on four lives each; section 7 and the DONE row
 //
 // SABOTAGE LOG (2026-12-09, before any flight of the round; byte-safe runner, this gate alone), rows red: S1 the mirror turned like LEN 1 | S2 the mirror at another length 1 | S3 the mirror turned a
 //   tick early 2 | S4 NULL takes LEN 1 | S5 O2 without the bar 1 | S6 one set decides O1 1 | S7 H1 the direction gate's G1 2 | S8 flyOne's MIRROR flown as BEFORE 2 | S9 flyOne's LEN at g 1 1 |
 //   S10 the recheck unchecked 1 | S11 the command's recheck on H2 1 | S12 a round life flown before the verdict 1 | S13 an expectation moved 1 | S14 the bar 0.01 3. None went 0 red. FIRST PASS
 //   (baseline): section 2's turn check was red with all three ways unchanged -- its made-up observation held 64 numbers and the clock is number 283, so no tick was the turn; it is now CLOCK + 1 long.
 //   Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-10, after the read; byte-safe runner, this gate alone), rows red: V1 NULL takes LEN 2 | V2 O2 without the bar 2 | V3 ORACLE the worse of the two 3 | V4 the recheck
+//   unchecked 1 | V5 another sha pinned 1 | V6 a re-flight on the next lives 2 | V7 an expectation moved in the note 1 | V8 a word dropped from the note 1 | V9 the row left OPEN 1 | V10 a second
+//   flight after the marker 1 | V11 the after-seeing line taken out 1 | V12 the restarts unsaid 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as W from "./flyGainOracle.mjs";
 import * as A from "./flyAuditLifeUnit.mjs";
@@ -132,5 +137,31 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_GAIN_ORACLE_WIP.md section 7): the only flights on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at f7754a7ec before it was read, and is read here from the file; three flies flown again on four lives each, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL);
+    ok("!! the results file is the one the run wrote: 97 records, sha256 ad4e5de6ce9741b8... (resumed three times after container restarts)", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "ad4e5de6ce9741b8091aed3f8747907f03b00ce3b0fedb39006557d7bda8bbac");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R).slice(1)) === J([
+        "  O1 ORACLE less NULL on H1: mean +0.0464, sd 0.1635, t 9.84, p 5.139e-22 BETTER | 99% [+0.0343, +0.0587] BETTER: BETTER",
+        "  O1 ORACLE less NULL on H2: mean +0.0482, sd 0.1492, t 11.19, p 9.934e-28 BETTER | 99% [+0.0372, +0.0593] BETTER: BETTER",
+        "  O2 ORACLE less BEFORE less the bar 0.02 on H1: mean +0.0613, sd 0.1266, t 16.79, p 5.669e-57 BETTER | 99% [+0.0523, +0.0710] BETTER: BETTER",
+        "  O2 ORACLE less BEFORE less the bar 0.02 on H2: mean +0.0585, sd 0.1208, t 16.78, p 6.735e-57 BETTER | 99% [+0.0498, +0.0677] BETTER: BETTER",
+        "      described H1: less BEFORE, LEN +0.0179 MIRROR -0.0760 ORACLE +0.0813 NULL +0.0349; fly-lives above / level / below BEFORE, LEN 52.9% / 2.6% / 44.5%, MIRROR 32.4% / 3.6% / 64.1%; ORACLE less BEFORE on the LOW half +0.1213, HIGH half (600) +0.0413",
+        "      described H2: less BEFORE, LEN +0.0106 MIRROR -0.0838 ORACLE +0.0785 NULL +0.0303; fly-lives above / level / below BEFORE, LEN 52.6% / 3.0% / 44.3%, MIRROR 30.6% / 3.8% / 65.6%; ORACLE less BEFORE on the LOW half +0.1202, HIGH half (600) +0.0367",
+        "-> O1: CHOOSING THE FLY'S OWN DIRECTION AT THE TURN COULD GAIN MORE THAN A SWERVE OF THE SAME SIZE",
+        "-> O2: A PERFECT CHOICE BETWEEN THE CORRECTED DIRECTION AND THE FLY'S OWN COULD GAIN MORE THAN 0.02 A LIFE"]), J(W.readingLines(R).slice(1, 3)));
+    ok("!! *** O1 BETTER ON BOTH SETS *** -- *** O2 BETTER ON BOTH SETS (above the bar 0.02) ***", R.o1 === 0 && R.o2 === 0 && R.O1.every((x) => x.word === 0) && R.O2.every((x) => x.word === 0));
+    const again = (arm, s, k) => { const r = lines.find((x) => x.kind === "fly" && x.arm === arm && x.s === s && x.set === k), a = W.flyOne(arm, s, k, F, W.SETS[k].slice(0, 4));
+        return a.weightsHash === r.weightsHash && ["before", "len", "mirror"].every((w) => J(a[w]) === J(r[w].slice(0, 4))); };
+    ok("!! FLOWN AGAIN AFTER THE READING: HOMEP draw 1 on H1, COURSE64 draw 7 on H2 and H16BYC draw 12 on H2 give their first four lives' homes all three ways to the bit", again("HOMEP", 1, 1) && again("COURSE64", 7, 2) && again("H16BYC", 12, 2));
+    const note = src("brain/FLY_GAIN_ORACLE_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the restarts, the after-seeing line, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${W.WORDS.O1[0]}\``) && res.includes(`\`${W.WORDS.O2[0]}\``) && /f7754a7ec/.test(res) && /Three container restarts stopped the run/.test(res) &&
+        /\*\*Read after seeing the numbers, and not tested:\*\*/.test(res) && /O1 BETTER \(70\): \*\*came\*\*/.test(res) && /O2 BETTER \(80\): \*\*came\*\*/.test(res) && /MIRROR below LEN \(75, described\): \*\*came\*\*/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-gain-oracle-ceiling"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and both words", /blocker: "DONE -- read 2026-12-10 \(brain\/FLY_GAIN_ORACLE_WIP\.md section 7\): O1 BETTER on both sets[^"]*O2 BETTER on both/.test(row));
+    const post = src("tools/ship/flyGainOracle-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies only the three re-flights, on four lives each, and starts no process", (post.match(/W\.flyOne\(/g) || []).length === 1 && /W\.SETS\[k\]\.slice\(0, 4\)/.test(post) && !/W\.lifeOf\(/.test(post));
+});
 console.log(`\nflyGainOracle-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

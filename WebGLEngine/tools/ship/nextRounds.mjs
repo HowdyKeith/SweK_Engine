@@ -3632,7 +3632,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-oracle-ceiling",
-        blocker: "OPEN -- TAKEN 2026-12-09 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_ORACLE_WIP.md (the better of BEFORE and LEN a fly-life, against the same with a mirrored swerve, on mixedLives 780000000 and 790000000)",
+        blocker: "DONE -- read 2026-12-10 (brain/FLY_GAIN_ORACLE_WIP.md section 7): O1 BETTER on both sets (ORACLE less NULL +0.046, +0.048) and O2 BETTER on both (ORACLE less BEFORE +0.081, +0.079 against the bar 0.02). There is room for a turn-time choice, and it is not all luck; LEN on every life keeps 0.011 to 0.018 of it. The signal is not found",
         what: "From the direction-gate round (brain/FLY_GAIN_DIRECTION_GATE_WIP.md section 7): the tally-length gate between BEFORE and LEN could not be told from BEFORE; it took about as much help off the poorly homed half as cost off the well homed half.",
         how: "Register first: per fly-life the better of BEFORE and LEN (the oracle), against the better of BEFORE and a same-size swerve the other way (the null), and the oracle's gain over BEFORE against a stated bar, on fresh mixed sets, the many-lives rule on each.",
         why: "Before looking for a better signal at the turn, whether any choice between those two could gain enough to be worth one, beyond the luck of two ways parting.",

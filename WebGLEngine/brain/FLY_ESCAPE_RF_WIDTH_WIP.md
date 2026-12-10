@@ -66,7 +66,7 @@ committed byte for byte before `... read`. The verdict will be section 7, "The r
 
 ## 7. The result (read once, 2026-12-10, from `brain/flyEscapeRfWidthRound.jsonl` as committed unread at 1b5c7582a; sha256 ad229e74...)
 The checks held: 128 trainings, each once and whole with round 15's recipe and its arm's inputs on the real circuit; W90
-draw 1401 the same twice; the floors the plain scene's, every untrained fly the reflex. Four container restarts stopped the
+draw 1401 the same twice; the floors the plain scene's, every untrained fly the reflex. Three container restarts stopped the
 run; each time it was resumed with the same command, which trains only the jobs not yet in the file. The file was neither
 read nor committed until the last job was in.
 

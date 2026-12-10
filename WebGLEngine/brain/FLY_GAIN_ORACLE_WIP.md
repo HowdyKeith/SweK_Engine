@@ -64,3 +64,34 @@ luck for a change of the same size that knows nothing.
 the other series trains. `node tools/ship/takeFlyGainOracle.mjs run [--jobs N]` writes `brain/flyGainOracleRound.jsonl`,
 which is committed byte for byte before `... read`. The command runs only jobs not yet in the file, so a container restart
 mid-run is resumed, and said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-10, from `brain/flyGainOracleRound.jsonl` as committed unread at f7754a7ec; sha256 ad4e5de6...)
+The checks held: 48 flies on both sets once each, their committed weights, a home for every life three ways (BEFORE, LEN,
+MIRROR); HOMEP draw 1 the same twice. Three container restarts stopped the run; each time it was resumed with the same
+command, which runs only the jobs not yet in the file. The file was neither read nor committed until the last job was in.
+
+| question | H1 (mixed lives 780000000) | H2 (mixed lives 790000000) | word |
+|---|---|---|---|
+| O1 ORACLE less NULL | +0.0464, 99% [+0.0343, +0.0587], p 5.1e-22 | +0.0482, 99% [+0.0372, +0.0593], p 9.9e-28 | `CHOOSING THE FLY'S OWN DIRECTION AT THE TURN COULD GAIN MORE THAN A SWERVE OF THE SAME SIZE` |
+| O2 ORACLE less BEFORE less 0.02 | +0.0613, 99% [+0.0523, +0.0710], p 5.7e-57 | +0.0585, 99% [+0.0498, +0.0677], p 6.7e-57 | `A PERFECT CHOICE BETWEEN THE CORRECTED DIRECTION AND THE FLY'S OWN COULD GAIN MORE THAN 0.02 A LIFE` |
+
+Described, each less BEFORE (H1 / H2): LEN +0.0179 / +0.0106; MIRROR -0.0760 / -0.0838; ORACLE +0.0813 / +0.0785; NULL
++0.0349 / +0.0303. Fly-lives above / level / below BEFORE: LEN 52.9 / 2.6 / 44.5% and 52.6 / 3.0 / 44.3%; MIRROR 32.4 / 3.6
+/ 64.1% and 30.6 / 3.8 / 65.6%. ORACLE less BEFORE on the poorly homed half +0.1213 / +0.1202, on the well homed half
++0.0413 / +0.0367.
+
+**Against the expectations:** O1 BETTER (70): **came**. O2 BETTER (80): **came**. MIRROR below LEN (75, described):
+**came** (-0.076 and -0.084 against +0.018 and +0.011).
+
+**What it says.** Section 5's third case: there is room, and it is not all luck. A perfect choice, each life, between the
+fly's own direction and the corrected one would home about 0.08 a life better than BEFORE, on both sets. Choosing between
+BEFORE and a swerve of the same size the wrong way (the mirror) gains about 0.03 by luck alone, so about 0.047 a life is
+information that the corrected direction carries on some lives and not on others. LEN, taken on every life, keeps only
+0.011 to 0.018 of it. **Read after seeing the numbers, and not tested:**
+* The mirror is a worse way than LEN, not just a different one (it homes below BEFORE on about two lives in three, LEN
+  above on about half), so the luck it measures may be smaller than the luck between two ways as close as BEFORE and LEN.
+  O1 is then an upper bound on the information, not its size; section 5 said as much of the angle.
+* The room is largest on the poorly homed half (+0.12) but not small on the well homed half (+0.04). The direction gate's
+  tally-length signal kept about half the help and cut about 40% of the cost; it was not tracking this choice.
+It does not find the signal. The next round would look for what, at the turn, predicts the oracle's choice. Of these flies
+in this scene; nothing here is of the animal.
