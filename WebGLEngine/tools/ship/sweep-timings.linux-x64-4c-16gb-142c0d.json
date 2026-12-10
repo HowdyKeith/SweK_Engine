@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-10T17:35:18.436Z",
+ "captured": "2026-12-10T20:46:02.556Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -307,7 +307,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 6532,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 4135,
   "tools/ship/subShipRouteStudy-selfcheck.mjs": 3993,
-  "tools/ship/headToHead115-selfcheck.mjs": 26460
+  "tools/ship/headToHead115-selfcheck.mjs": 105924
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -614,7 +614,7 @@
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/headToHead115-selfcheck.mjs": "2026-12-10T17:35:18.436Z"
+  "tools/ship/headToHead115-selfcheck.mjs": "2026-12-10T20:46:02.556Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -2530,9 +2530,9 @@
    3993
   ],
   "tools/ship/headToHead115-selfcheck.mjs": [
-   24033,
-   23758,
-   26460
+   105331,
+   103513,
+   105924
   ]
  }
 }
