@@ -1,0 +1,28 @@
+{
+ "table": {
+  "F64": {
+   "folded": 7.966032170178898e-9,
+   "crossed": 1.4703724515118007e-8,
+   "clear": 0.0000021242877662235
+  },
+  "ALL32": {
+   "folded": 6.769662653063456e-10,
+   "crossed": 1.8207526481037916e-9,
+   "clear": 2.1224785591460912e-7
+  }
+ },
+ "identity": {
+  "bits": true,
+  "h106": true,
+  "h110": true,
+  "gates": true
+ },
+ "verdict": "EXPLAINED",
+ "report": [
+  "H112: EXPLAINED",
+  "  check 1 PASS: ALL32 on CLEAR: the gradient within 0.000001 of the largest component of NeDO's -- 2.12e-7",
+  "  check 2 PASS: identity: F64 equals evaluate()'s 'nedo' gradient bit for bit on all three cases, and H106's and H110's gates are green -- {\"bits\":true,\"h106\":true,\"h110\":true,\"gates\":true}",
+  "  F64    FOLDED 7.97e-9   CROSSED 1.47e-8   CLEAR 2.12e-6",
+  "  ALL32  FOLDED 6.77e-10   CROSSED 1.82e-9   CLEAR 2.12e-7"
+ ]
+}

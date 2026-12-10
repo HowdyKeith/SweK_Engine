@@ -4729,3 +4729,22 @@ Reported, not graded: the port's own fractions rounded to float32, in the same s
 **Verdict.** `EXPLAINED` if check 1 passes; `PARTLY` if ALL32's CLEAR gap is above 1e-6 but at most half of F64's (2.12e-6, so 1.06e-6); `NOT EXPLAINED` otherwise; NOT WEIGHED if check 2 fails. Reported, not graded: ALL32 on FOLDED and CROSSED without pairs (F64 already matches NeDO there to 8e-9 and 1.5e-8; if ALL32 makes those worse, the operation orders differ and the CLEAR number should be read with that in mind).
 
 **Predictions.** EXPLAINED 35%, PARTLY 35%, NOT EXPLAINED 30%. ALL32 makes FOLDED or CROSSED (without pairs) worse than F64: 60%.
+
+## Round H112, RESULT (2026-12-10): EXPLAINED -- float32 in the elastic terms takes CLEAR's 2.12e-6 to 2.12e-7
+
+`node tools/ship/headToHead112Cmd.mjs read`, seconds; `brain/rig-results/head-to-head112.json`. Gate: `tools/ship/headToHead112-selfcheck.mjs` (12 sabotages, 9 red; the 3 alive are equivalent and say why in its header).
+
+| arm | FOLDED (no pairs) | CROSSED (no pairs) | CLEAR |
+|---|---|---|---|
+| F64 (the port's order, no rounding; bit-identical to `evaluate()`) | 7.97e-9 | 1.47e-8 | 2.12e-6 |
+| ALL32 (the same operations, each rounded to float32) | 6.77e-10 | 1.82e-9 | **2.12e-7** |
+
+Check 1 PASS (2.12e-7 against 1e-6), check 2 PASS (bit for bit on all three cases, plus jittered and collapsed sheets in the gate; H106's and H110's gates green). **Verdict: EXPLAINED.**
+
+**What it says.** CLEAR's gap was NeDO computing the same stretching and bending in float32: rounding the port's own operations the same way lands within 2.1e-7 of NeDO's gradient, ten times closer than float64. ALL32 also brings FOLDED and CROSSED (without pairs) about ten times closer. That's the reading the registration said to watch for: if the operation orders differed, float32 would have made those two worse, and it made them better. So the port's order is close to Warp's.
+
+**Disclosed:** one gate row, written before the run, compares ALL32 to the unrounded copy on a made-up fixture, and it printed 2.12e-6 for CLEAR. That's the size of float32's effect, not its direction, so it didn't say whether ALL32 would land nearer NeDO or further away.
+
+**H106, closed out.** Its check 3 stays FAIL as registered. Every part of the gap is now explained as NeDO's float32: the self-contact share by the closest points (H110: 9.85e-6 to 8.8e-7 with both in float32), and the elastic share by the elastic arithmetic (this round: 2.12e-6 to 2.12e-7). The port stays float64. H106 check 4 showed its gradient is the one central differences agree with.
+
+**Predictions.** EXPLAINED (35%): right. PARTLY (35%) and NOT EXPLAINED (30%): wrong. ALL32 makes FOLDED or CROSSED worse (60%): wrong, it made both about ten times better.
