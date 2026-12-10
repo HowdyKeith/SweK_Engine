@@ -1262,3 +1262,57 @@ export function read129(rec, stat, g = STAT129) {
     out.readings = { sL: out.sides.L.prelimShare, sR: out.sides.R.prelimShare, I, II: st.reading, status: st, rP, III, IV: answer129(I, III) };
     return out;
 }
+
+// ==== PART 122 (registered first): discs that pop on (Ache 2019 Figure S3B), DIV against SUB on LPLC2's share ====
+// The stimulus: a blank field for POP.preS, then a dark disc of the size appearing at once (t = 0) and held POPON122.holdS. Its angular velocity is the stimulus'
+// own: 0 at every instant (a step has no finite derivative), so von Reyn's saturating LC4 -- a function of dtheta/dt -- is silent on a pop-on disc in this model.
+// That is the model as registered (nothing refitted), and it is NOT the fly: Ache's LC4 x Kir abolishes the pop-on response almost completely. It touches the
+// readings only through the peak's shape, since the share subtracts each form's own LPLC2-silenced peak.
+export const POPON122 = Object.freeze({ sizes: Object.freeze([5, 10, 20, 30, 60, 90]), holdS: 0.2, part: 0.3, nearer: 0.2, half: 0.5, forms: Object.freeze(["div", "sub", "base", "none"]) });
+/** The pop-on timeline: POP.preS blank frames (theta 0), then the disc held POPON122.holdS. Frame k's time is (k - pre) steps: the first disc frame is t = 0. */
+export function popOnTimeline(size, { step = POP.step, preS = POP.preS, holdS = POPON122.holdS } = {}) {
+    if (!(size > 0 && size < 180)) throw new Error(`lplc2Population.popOnTimeline: a disc size in (0, 180) degrees, got ${JSON.stringify(size)}`);
+    const pre = Math.round(preS / step), hold = Math.round(holdS / step), n = pre + hold;
+    return { n, pre, hold, move: 0, post: hold, tStart: 0, theta: (k) => (k < pre ? 0 : size), t: (k) => (k - pre) * step, time: (k) => (k - pre) * step };
+}
+/** The pop-on disc as a GF stimulus: theta 0 before t = 0 and `size` from it; thetaDot 0 throughout (see above). */
+export function popOnStimulus(size) {
+    if (!(size > 0 && size < 180)) throw new Error(`lplc2Population.popOnStimulus: a disc size in (0, 180) degrees, got ${JSON.stringify(size)}`);
+    return { start: 0, stop: 0, theta: (t) => (t < 0 ? 0 : size), thetaDot: () => 0 };
+}
+/**
+ * gfWithPvlp011's coupling on ANY timeline: `times[k]` each frame's time, `stim` the GF stimulus, `trace` the population's P per frame. `wLplc2` scales W_LPLC2 (0: LPLC2
+ * silenced, as Ache's LPLC2 x Kir). The gate checks it equals gfWithPvlp011 on a loom, form by form, to the last digit. Returns { t, v, peak }.
+ */
+export function gfOnTimeline(times, stim, trace, scale, { form = "div", b = 0, a = 0, delay = DELAY59, lc4Of = null, wLplc2 = 1, K = GF.CONSTANTS } = {}) {
+    if (!PVLP110.forms.includes(form)) throw new Error(`lplc2Population.gfOnTimeline: the form is one of ${PVLP110.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    if (trace.length !== times.length) throw new Error(`lplc2Population.gfOnTimeline: ${trace.length} trace frames against ${times.length} times`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfOnTimeline: the delay is seconds >= 0, got ${delay}`);
+    const dk = Math.round(delay / POP.step), t = [], raw = [];
+    for (let k = 0; k < times.length; k++) {
+        const tk = times[k], c = GF.components(stim, tk, K), l4 = lc4Of ? lc4Of(tk) : c.lc4, L = scale * trace[Math.max(0, k - dk)];
+        const lp = form === "div" ? L / (1 + b * L) : form === "sub" ? L * (1 - a) : L, i1 = form === "base" ? K.W_i1 * c.i1 : 0;
+        t.push(tk); raw.push(wLplc2 * K.W_LPLC2 * lp + K.W_LC4 * l4 + i1 + K.W_i2 * c.i2);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
+/** A form's peak and its LPLC2 share on one run: the peak less the same form's peak with W_LPLC2 = 0. */
+export function shareOf122(times, stim, trace, scale, o) {
+    const on = gfOnTimeline(times, stim, trace, scale, o).peak, off = gfOnTimeline(times, stim, trace, scale, { ...o, wLplc2: 0 }).peak;
+    return { peak: on.v, tPeak: on.t, silenced: off.v, share: on.v - off.v };
+}
+/** The size at which a share series first reaches half its largest value (an index into `sizes`), or null if the largest is not positive. */
+export function halfIndex122(shares, g = POPON122) { const m = Math.max(...shares); if (!(m > 0)) return null; return shares.findIndex((x) => x >= g.half * m); }
+/** READING 1: DO THE FORMS PART? PART if the shares differ by at least 0.3 mV at one size or more, or their half sizes differ by a size step or more. */
+export function readPart122(div, sub, g = POPON122) {
+    if (div.length !== g.sizes.length || sub.length !== g.sizes.length) throw new Error("lplc2Population.readPart122: one share a size");
+    const big = div.some((x, i) => Math.abs(x - sub[i]) >= g.part), hd = halfIndex122(div, g), hs = halfIndex122(sub, g);
+    return big || hd !== hs ? "PART" : "THEY DO NOT PART ON POP-ON DISCS";
+}
+export const meanAbs122 = (xs, fly) => xs.reduce((s, x, i) => s + Math.abs(x - fly[i]), 0) / xs.length;
+/** READING 2 (only if PART): DIV NEARER / SUB NEARER if its mean |error| against the fly's share is lower by at least 0.2 mV; else NEITHER IS NEARER. */
+export function readNearer122(div, sub, fly, g = POPON122) {
+    const d = meanAbs122(div, fly), s = meanAbs122(sub, fly);
+    return d + g.nearer <= s ? "DIV NEARER" : s + g.nearer <= d ? "SUB NEARER" : "NEITHER IS NEARER";
+}
