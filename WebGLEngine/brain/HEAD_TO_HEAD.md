@@ -4748,3 +4748,26 @@ Check 1 PASS (2.12e-7 against 1e-6), check 2 PASS (bit for bit on all three case
 **H106, closed out.** Its check 3 stays FAIL as registered. Every part of the gap is now explained as NeDO's float32: the self-contact share by the closest points (H110: 9.85e-6 to 8.8e-7 with both in float32), and the elastic share by the elastic arithmetic (this round: 2.12e-6 to 2.12e-7). The port stays float64. H106 check 4 showed its gradient is the one central differences agree with.
 
 **Predictions.** EXPLAINED (35%): right. PARTLY (35%) and NOT EXPLAINED (30%): wrong. ALL32 makes FOLDED or CROSSED worse (60%): wrong, it made both about ten times better.
+
+## Round H111, RESULT (2026-12-10): WGSL DAT: NOT PORTED -- check 1, and the two misses are float32's own closest point
+
+`node tools/ship/headToHead111Cmd.mjs run`, here on SwiftShader; `brain/rig-results/head-to-head111.json`. Gate: `tools/ship/headToHead111-selfcheck.mjs` (12 sabotages, all red).
+
+| state | DAT calls watched (cutting) | worst call, kernel vs port on its own inputs | each step's kernel gap / float32 floor |
+|---|---|---|---|
+| 2 m/s | 63 (2) | **1.01e-6 m** | 0.22x, 0.20x, 0.13x |
+| 4 m/s | 63 (2) | 3.26e-7 m | 1.30x, 0.98x, 0.99x |
+| 5 m/s | 63 (2) | **6.69e-6 m** | 0.95x, 1.34x, 1.38x |
+
+Check 1 FAIL (two calls over 1e-6 m); check 2 PASS (every step at or under 1.38x its floor, against a bar of 3x); check 3 PASS. **Verdict: NOT PORTED -- check 1**, as registered.
+
+**Why check 1 misses, traced after the result (not a registered test).** The 5 m/s miss is the first DAT call of the second step. Vertex 343's cut is 0.4065 from the kernel and 0.4085 from the port, and one pair sets it: vertex 343 against triangle 172. The vertex sits 1.9 mm from the triangle, opposite one of its corners (barycentric 0, 0.99998, 1.5e-5). Here's what each part showed:
+- **Input rounding is not the cause:** the port on float32 inputs gives its own answer to 1.4e-7 m.
+- **The kernel's own values:** a debug copy of the shader wrote out its separating normal and gap. The normal is tilted 2.7e-4 rad from the port's, and the gap is 9.6 µm smaller (1.93879e-3 against 1.94843e-3).
+- **Float32 reproduces it exactly:** with H110's float32 closest point, the barycentric snaps to the corner, (0, 1, 0). The resulting normal and gap match the kernel's to four figures.
+
+So the kernel computes float32 faithfully. The separating axis runs from the vertex to its closest point. With the vertex this close to a corner, float32 moves that point by 5e-7 m. That tilts the axis, and the tilt moves the plane by 9.6 µm across the triangle's 25 mm width. The 2 m/s miss (1.01e-6, 1% over) wasn't traced.
+
+**What it says.** Graded against the float32 floor, the kernel-driven solver passes on every step, at most 1.38x against a bar of 3x. Graded call by call, a bound of 1e-6 m is below what float32 closest points can hold next to a corner. That's the same conditioning H106 and H110 found on near-parallel edges, now on a vertex-triangle pair. NeDO's own float32 will make the same choice wherever its closest-point algorithm is this one. The kernel is fit for the lab. A later call-level bound should allow for float32's closest-point error, measured first, the way check 2 was set.
+
+**Predictions.** Check 1 (85%): wrong. Check 2 (60%): right. PORTED (55%): wrong.
