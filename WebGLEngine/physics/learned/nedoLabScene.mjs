@@ -8,6 +8,12 @@
 // page has it (physics/learned/nedoWgsl.mjs) and on H97's float64 JavaScript port when it does not; the scene says
 // which. The energy gradient is on the CPU either way (H98 section 2).
 //
+// 2026-12-10 -- FOLD (H107's sheet: the far edge carried over the top and held 7 mm above the near half) and a
+// self-contact switch. With it on, NeDO detects the cloth's own vertex-triangle and edge-edge pairs and DAT keeps
+// each move short of them (physics/xpbd/clothSelfContact.mjs, H106/H107); off, it is H98's solver and FOLD passes
+// through itself from about step 188. XPBD has no floor and no self-contact, so FOLD runs NeDO only: the sheet
+// waits, and says so, until NeDO has loaded.
+//
 // Switching the solver mid-run carries the sheet's positions and velocities over (NeDO starts a fresh history);
 // switching the iteration count keeps everything; switching the scene starts it again from rest.
 //
@@ -16,19 +22,23 @@
 // ---------------------------------------------------------------------------------------------------------------
 
 import * as X96 from "../../tools/ship/headToHead96.mjs";
+import { foldScene, selfContactOf } from "../../tools/ship/headToHead107.mjs";
 import { meshGraph } from "./nedoNet.mjs";
 import { createState, step, stepAsync } from "./nedoSolver.mjs";
 
-export const LAB_SCENES = Object.freeze(["HANG", "DRAPE", "TWIST"]);
+export const LAB_SCENES = Object.freeze(["HANG", "DRAPE", "TWIST"]);   // H98's three, which run either solver (H98's gate reads this)
+export const NEDO_ONLY = Object.freeze(["FOLD"]);   // XPBD has no floor and no self-contact
+export const ALL_SCENES = Object.freeze([...LAB_SCENES, ...NEDO_ONLY]);   // what the page's scene slider picks from
 export const LAB_ITERS = Object.freeze([5, 10, 20]);
 export const SOLVERS = Object.freeze(["XPBD", "NEDO"]);
 
 // One sheet. opts: { scene, solver, iterations, weights (Float64 tensors, for the CPU path), network (async, the GPU
 // path, or null) }. step() advances one dt; for NEDO with a network it returns a promise.
-export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null } = {}) {
+export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true } = {}) {
     // weights and network can be handed in later (setWeights / setNetwork): the page loads them after the scene starts
-    if (!LAB_SCENES.includes(scene)) throw new Error("nedoLabScene: no scene " + scene);
-    const sc = X96.sceneOf(scene), model = X96.modelOf(sc), graph = meshGraph(model.n, model.edges);
+    if (!ALL_SCENES.includes(scene)) throw new Error("nedoLabScene: no scene " + scene);
+    const sc = scene === "FOLD" ? foldScene() : X96.sceneOf(scene), model = X96.modelOf(sc), graph = meshGraph(model.n, model.edges);
+    const contact = selfContactOf(model);
     const edges = [];
     for (let e = 0; e < model.edges.length / 2; e++) edges.push([model.edges[2 * e], model.edges[2 * e + 1]]);
     const c = { scene, solver, iterations, n: model.n, edges, pinned: model.pinned, sphere: sc.sphere, x: Float64Array.from(sc.rest), v: new Float64Array(3 * model.n), frame: 0, path: null, nedo: null, xpbd: null, pinsOk: true, finite: true };
@@ -40,24 +50,31 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     };
     c.setWeights = (w) => { weights = w; };
     c.setNetwork = (net) => { if (net !== network) { network = net; } };
-    c.setSolver = (s) => { if (!SOLVERS.includes(s)) throw new Error("nedoLabScene: no solver " + s); if (s !== c.solver) { c.solver = s; c.nedo = null; c.xpbd = null; } };
+    c.selfContact = !!selfContact;
+    c.setSelfContact = (on) => { c.selfContact = !!on; };   // the pairs are re-detected at the next step's snapshot either way
+    c.pairCount = () => (c.nedo && c.nedo.pairs ? c.nedo.pairs.vt.length + c.nedo.pairs.ee.length : 0);
+    c.setSolver = (s) => { if (!SOLVERS.includes(s)) throw new Error("nedoLabScene: no solver " + s); if (s === "XPBD" && NEDO_ONLY.includes(c.scene)) throw new Error("nedoLabScene: " + c.scene + " runs NeDO only"); if (s !== c.solver) { c.solver = s; c.nedo = null; c.xpbd = null; } };
     c.setIterations = (k) => { if (!LAB_ITERS.includes(k)) throw new Error("nedoLabScene: iterations are 5, 10 or 20"); if (k !== c.iterations) { c.iterations = k; c.xpbd = null; } };
     c.step = () => {
         const n = c.frame;
         if (c.solver === "XPBD") {
+            if (NEDO_ONLY.includes(c.scene)) throw new Error("nedoLabScene: " + c.scene + " runs NeDO only");
             if (!c.xpbd) c.xpbd = X96.xpbdArm("XPBD-MATCHED-" + c.iterations, X96.MATCHED, c.iterations).make(sc, model);
             c.path = "xpbd";
             const r = c.xpbd(c.x, c.v, n); after(r.x, r.v); return null;
         }
         if (!c.nedo) c.nedo = createState(c.x, c.v);
+        // off: no pairs and no DAT fractions, so the step is H98's exactly (the solver's no-pairs path is bit-identical, H107 check 3)
+        const sco = c.selfContact ? { selfContact: contact } : {};
+        if (!c.selfContact) c.nedo.pairs = null;
         const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
         if (network) {
             c.path = "webgpu";
-            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
+            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network, ...sco }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
         }
         if (!weights) throw new Error("nedoLabScene: NeDO needs the weights or a network");
         c.path = "cpu";
-        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph });
+        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph, ...sco });
         after(c.nedo.positions, c.nedo.velocity);
         return null;
     };
@@ -70,21 +87,22 @@ export function labSceneDef(load) {
     let loaded = null, loadErr = null, started = false;
     const now = () => (typeof performance !== "undefined" ? performance : Date).now();
     const begin = () => { if (started) return; started = true; Promise.resolve().then(load).then((r) => { loaded = r; }, (e) => { loadErr = String((e && e.message) || e); }); };
-    const read = (p) => ({ scene: LAB_SCENES[Math.round(p.scene ?? 0)] || "HANG", solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: LAB_ITERS[Math.round(p.iters ?? 0)] || 5 });
+    const read = (p) => ({ scene: ALL_SCENES[Math.round(p.scene ?? 0)] || "HANG", solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: LAB_ITERS[Math.round(p.iters ?? 0)] || 5, selfContact: Math.round(p.contact ?? 1) === 1 });
     const show = (s) => { const k = 4; for (let i = 0; i < 3 * s.n; i++) s.state.pos[i] = k * s.cloth.x[i]; };
     const fresh = (want) => {
-        const cloth = makeCloth({ scene: want.scene, solver: "XPBD", iterations: want.iterations });
+        const cloth = makeCloth({ scene: want.scene, solver: NEDO_ONLY.includes(want.scene) ? "NEDO" : "XPBD", iterations: want.iterations, selfContact: want.selfContact });
         const invMass = new Float64Array(cloth.n).fill(1); for (let i = 0; i < cloth.n; i++) if (cloth.pinned[i]) invMass[i] = 0;
         const s = { cloth, n: cloth.n, edges: cloth.edges, state: { pos: new Float64Array(3 * cloth.n), vel: new Float64Array(3 * cloth.n), invMass }, busy: false, ms: 0, want, err: null };
         show(s); return s;
     };
     return {
         label: "Cloth: XPBD or NeDO  (H96's sheets, a learned optimiser)",
-        desc: "H96's 21x21 sheet at NeDO's material, one step of 1/300 s per tick (slow motion). Solver 0 is XPBD at the matched compliance; 1 is NeDO, a learned optimiser (Zhou et al., Apache-2.0) that minimises the same implicit-Euler energy H96 grades. Its network runs on WebGPU where the browser has it, else in JavaScript; the status line says which. Scene: 0 hang, 1 drape onto a sphere (not drawn), 2 twist.",
+        desc: "H96's 21x21 sheet at NeDO's material, one step of 1/300 s per tick (slow motion). Solver 0 is XPBD at the matched compliance; 1 is NeDO, a learned optimiser (Zhou et al., Apache-2.0) that minimises the same implicit-Euler energy H96 grades. Its network runs on WebGPU where the browser has it, else in JavaScript; the status line says which. Scene: 0 hang, 1 drape onto a sphere (not drawn), 2 twist, 3 fold (H107: the far edge is carried over the top and held 7 mm above the near half, on a floor; NeDO only). Self-contact (NeDO only): on, NeDO keeps the cloth off itself with the pairs and DAT ported from its code; off, the fold passes through itself from about step 188.",
         params: [
-            { name: "scene", label: "Hang / Drape / Twist", min: 0, max: 2, default: 0, step: 1 },
+            { name: "scene", label: "Hang / Drape / Twist / Fold", min: 0, max: 3, default: 0, step: 1 },
             { name: "solver", label: "XPBD 0 / NeDO 1", min: 0, max: 1, default: 1, step: 1 },
             { name: "iters", label: "Iterations 5 / 10 / 20", min: 0, max: 2, default: 0, step: 1 },
+            { name: "contact", label: "NeDO self-contact off 0 / on 1", min: 0, max: 1, default: 1, step: 1 },
         ],
         pointR: 1.6,
         build() { begin(); return fresh(read({})); },
@@ -95,8 +113,12 @@ export function labSceneDef(load) {
             const want = read(p);
             s.want = want;
             if (want.scene !== s.cloth.scene) Object.assign(s, fresh(want));
-            const nedo = want.solver === "NEDO" && loaded && (loaded.network || loaded.weights);
+            const ready = loaded && (loaded.network || loaded.weights), only = NEDO_ONLY.includes(want.scene);
+            if (only && !ready) { s.waiting = true; return; }   // FOLD has no XPBD to fall back on: hold the sheet until NeDO loads
+            s.waiting = false;
+            const nedo = (only || want.solver === "NEDO") && ready;
             s.cloth.setSolver(nedo ? "NEDO" : "XPBD");
+            s.cloth.setSelfContact(want.selfContact);
             s.cloth.setIterations(want.iterations);
             if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); }
             const t0 = now(), r = s.cloth.step();
@@ -109,10 +131,12 @@ export function labSceneDef(load) {
             s.ms = now() - t0; s.lastCpu = now(); show(s);
         },
         status(s) {
-            const c = s.cloth, asked = s.want && s.want.solver === "NEDO";
+            const c = s.cloth, asked = s.want && (s.want.solver === "NEDO" || NEDO_ONLY.includes(c.scene));
+            if (s.waiting) return `${c.scene}  waiting for NeDO (XPBD has no floor and no self-contact, so this sheet runs NeDO only)${loadErr ? "  (NeDO unavailable: " + loadErr + ")" : ""}`;
+            const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs)` : "  self-contact off") : "";
             const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
             const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
-            return `${c.scene}  ${path}, ${c.iterations} it  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
+            return `${c.scene}  ${path}, ${c.iterations} it${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
         },
         loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), loadErr }),
     };

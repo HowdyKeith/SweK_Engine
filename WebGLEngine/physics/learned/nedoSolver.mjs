@@ -105,6 +105,9 @@ function* stepBody(state, model, ctx, opts) {
         sc && (state.pairs.vt.length || state.pairs.ee.length) ? datFractions(from, proposed.map((q, i) => q - from[i]), state.pairs, sc.faces, sc.edges, cfg.gamma) : null);
     const refreshTo = (positions) => { state.reference = Float64Array.from(positions); if (sc) state.pairs = sc.detect(state.reference); };
     if (!state.reference) refreshTo(x);
+    // self-contact switched on mid-run (the lab's switch): the snapshot is kept, its pairs detected now. A run that has sc from
+    // its first step already has them, so this never fires there.
+    if (sc && !state.pairs) state.pairs = sc.detect(state.reference);
     let candidate;
     if (target !== inertial) {
         candidate = Float64Array.from(x);
