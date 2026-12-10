@@ -1020,8 +1020,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
     // v4943 -- the merge of six chat branches and H96-H102: +61 gates, usesOk/definesOk/nameFirst +61 each, one new
     // distinct definition (57 -> 58). Read off the gate's own census, not set.
-    gates: 2891, usesOk: 2860, definesOk: 2811, importsOk: 0,
-    distinctDefinitions: 58, nameFirst: 2697, condFirst: 100, unknownSignature: 63,
+    // 2026-12-09 -- +1 gate, render/timingRule-selfcheck.mjs (section 209's timing rule), which defines its own name-first ok(name, cond, detail):
+    // usesOk, definesOk and nameFirst +1 each, and that ok() is a new distinct definition (58 -> 59). Read off the gate's own census.
+    gates: 2892, usesOk: 2861, definesOk: 2812, importsOk: 0,
+    distinctDefinitions: 59, nameFirst: 2698, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

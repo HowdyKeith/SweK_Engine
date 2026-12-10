@@ -2746,10 +2746,17 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "timing-rule-warmup-crash",
+        blocker: "CLOSED",
+        what: "DONE (section 209, a method): every timing round registered after it begins each GPU's commands with a warm-up run w that never counts; every other run counts (all gates green), crashed (a gate's own process died natively: NTSTATUS >= 0xC0000000, or SIGSEGV/SIGBUS/SIGILL/SIGABRT/SIGFPE) or is red; runs go a, b, c ... and stop at the second that counts or at six -- a stop on outcomes, never values; every counting run is used. Under it, the 21 committed reports of rounds 85, 87-88 and 90 count exactly as sections 194, 196 and 200 recorded (P1 held). SECTION 210 (amendment): a gate is also crashed when a FAIL line reports a process that ended natively (exit / status / code then >= 0xC0000000, or a crash signal named) -- so round 88's Intel run a, a caught child crash, is crashed; the re-derivation gives the same counting runs and exactly two crashed (s190-a-gtx1080, s195-a-intel).",
+        how: "render/timingRule.mjs (gateOutcome, childCrashIn, runOutcome, countRuns), gated by render/timingRule-selfcheck.mjs. P2 (the warm-up reads slower than the counting runs) is read in the next timing round.",
+        why: "Round 85's cold first Intel run decided H85, and its 1080 lost its verdict to a native crash; the rule fixes, before any value is read, which runs a timing round reads.",
+    },
+    {
         id: "fsr4-wide-net",
         blocker: "OPEN",
-        what: "Not yet registered. Round 92 (section 204) found U_TH's small R gain is shared capacity: an R-only net of U_TH's shape takes 3.17 % more off R and gives up most of C. The next round is one net with room for both -- U_TH wider, or trained longer on the R + C mix -- tested on fresh scenes against U_TH on both families, then its device cost in a timing round of its own (the Intel's chain is at 1.22-1.23 x against 1.25 with U_TQ).",
-        how: "A new pre-registration section, on fresh reserved scenes, before any code; trained and tested through the peer runner's fly entries where it can.",
+        what: "Round 94 (section 207), set up and awaiting its runs: round 92 found U_TH's small R gain is shared capacity. Two arms, each trained as round 72's U_TH on round 65's 100 R + 100 C: U_TW, U_TH's shape 24 wide (\"half24\", 1,500 steps, its shuffled C2), and U_TL, U_TH's shape trained 3,000 steps. H94a: U_TW's chain beats U_TH's; H94b: U_TL's (48 new scenes, R 105000-105023 and C 106000-106023; the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48). A net ships only if its hypothesis holds AND neither family is more than 1 % worse than U_TH: U_TL replaces U_TH on the 1080 class (same cost), U_TW needs a timing round.",
+        how: "Two peer-runner fly jobs. First the training at the round's code commit: node tools/ship/peerJobsCmd.mjs submit --id r94-train --study denoise-r94-train --gpu any; its rig-out returns render/upscale-net-r94w.json and -r94l.json with their sha-256, committed byte for byte, unread. Then the test at that commit: submit --id r94-test --study denoise-r94-test --gpu any, returning render/denoise-results-upscale-wide-r94.json. Section 208 reads it. Gated by render/learnedUpscaleTemporal-selfcheck.mjs section 6g, render/denoiseScenes-selfcheck.mjs and tools/ship/studyJobs-selfcheck.mjs row 15.",
         why: "R is half the scenes and gets a third to a half of C's gain; section 204 says that is capacity, which a bigger or longer-trained net can buy.",
     },
     {

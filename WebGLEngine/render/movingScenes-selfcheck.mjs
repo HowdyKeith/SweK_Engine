@@ -176,8 +176,9 @@ console.log("\n3. ROUND 77's STUDY CODE");
         R.results === "render/denoise-results-upscale-moving-r77.json" && LT.temporalRound(77) === R && LT.temporalRound(72) === R72);
     let bad = null; try { LT.temporalRound(73); } catch (e) { bad = e.message; }
     // 2026-12-05: the list grew with rounds 92 and 93. Round 92's commit (7f929e13) added 92 to the message and left this row red: this gate was not in that round's census.
+    //   2026-12-09: round 94 (section 207) added 94; this row read "... 92 or 93" until then.
     //   And the sampling row's dispatch pattern now allows round 93's branch (RD.lumTaus ? LT.runLumRejectTest :) before RD.sampling, where it read "(RD.sampling" at the start.
-    ok("  ...and temporalRound refuses any other round, naming 77 (and, since sections 178 and 180, 78 and 79)", /70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92 or 93/.test(bad || ""));
+    ok("  ...and temporalRound refuses any other round, naming 77 (and, since sections 178 and 180, 78 and 79)", /70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92, 93 or 94/.test(bad || ""));
     const o = { W: 256, sppIn: 4, sppRef: 2048, ref2: true, harvest: true };
     ok("  movingKey is the still sequence's key marked moving, so the two never share a cache entry", LT.movingKey("R", 77000, o) === LT.temporalKey("R", 77000, o) + "-moving");
     const y = Float64Array.from({ length: 12 }, (_, i) => 0.1 + i / 20), r = Float64Array.from({ length: 12 }, (_, i) => 0.12 + i / 21), m = Uint8Array.of(1, 0, 1, 0);

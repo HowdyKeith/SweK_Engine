@@ -38,14 +38,17 @@ export const UTH_SHAPE = Object.freeze([Object.freeze([UT_CHANNELS, UTH_WIDTH, "
 /** Section 190, ROUND 84: U_TH8 -- U_TH with its three 3 x 3 layers 8 wide, the head 8 -> 3, at half size. */
 export const UTH8_WIDTH = 8;
 export const UTH8_SHAPE = Object.freeze([Object.freeze([UT_CHANNELS, UTH8_WIDTH, "relu"]), Object.freeze([UTH8_WIDTH, UTH8_WIDTH, "relu"]), Object.freeze([UTH8_WIDTH, UTH8_WIDTH, "relu"]), Object.freeze([UTH8_WIDTH, 3, "none", 1])]);
+/** Section 207, ROUND 94: U_TW -- U_TH with its three 3 x 3 layers 24 wide, the head 24 -> 3, at half size ("half24"). */
+export const UTH24_WIDTH = 24;
+export const UTH24_SHAPE = Object.freeze([Object.freeze([UT_CHANNELS, UTH24_WIDTH, "relu"]), Object.freeze([UTH24_WIDTH, UTH24_WIDTH, "relu"]), Object.freeze([UTH24_WIDTH, UTH24_WIDTH, "relu"]), Object.freeze([UTH24_WIDTH, 3, "none", 1])]);
 /** The four variants: "full" (round 70's U_T), "half" (U_TH), "half8" (U_TH8) and, section 195, "quarter" (U_TQ: U_TH's network at a quarter
  * of the size). A net runs at a reduced size when its first layer is narrower than U_T's 32; U_TQ names its scale, 4, since its shapes are U_TH's. */
-export const UT_VARIANTS = Object.freeze(["full", "half", "half8", "quarter"]);
+export const UT_VARIANTS = Object.freeze(["full", "half", "half8", "quarter", "half24"]);
 export const isHalfT = (net) => net.layers[0].Cout < UT_SHAPE[0][1];
 /** The factor a net runs below full size by: 4 for U_TQ, 2 for the other reduced nets, 1 for U_T. */
 export const scaleOfT = (net) => (net.scale === 4 ? 4 : isHalfT(net) ? 2 : 1);
 /** A variant's shape. */
-export const shapeOfT = (variant) => (variant === "half8" ? UTH8_SHAPE : variant === "half" || variant === "quarter" ? UTH_SHAPE : UT_SHAPE);
+export const shapeOfT = (variant) => (variant === "half24" ? UTH24_SHAPE : variant === "half8" ? UTH8_SHAPE : variant === "half" || variant === "quarter" ? UTH_SHAPE : UT_SHAPE);
 /** The 17 channels of a W x H input averaged over 2 x 2: (W / 2) x (H / 2) x 17. */
 export function halfInput(x, W, H) {
     if (W % 2 || H % 2) throw new Error(`learnedUpscaleTemporal: a ${W} x ${H} input has no half size`);
@@ -103,7 +106,7 @@ export function upHalfT(g, w, h) {
 
 /** A fresh U_T (or, `variant` "half", U_TH; "half8", U_TH8) from a seed's stream: the head's weights and biases zero, so its untrained frame is A exactly. */
 export function makeUpscalerT(rand, variant = "full") {
-    if (!UT_VARIANTS.includes(variant)) throw new Error(`learnedUpscaleTemporal: the variant is "full", "half" or "half8" -- got ${JSON.stringify(variant)}`);
+    if (!UT_VARIANTS.includes(variant)) throw new Error(`learnedUpscaleTemporal: the variant is "full", "half", "half8", "quarter" or "half24" -- got ${JSON.stringify(variant)}`);
     const net = initNet(shapeOfT(variant), typeof rand === "number" ? seededRandom(rand) : rand), last = net.layers[net.layers.length - 1];
     last.W.fill(0); last.b.fill(0);
     if (variant === "quarter") net.scale = 4;

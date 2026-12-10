@@ -12588,3 +12588,147 @@ C's loss with the lights moving belongs to the light, not to the history. **Movi
 accumulateUpscaled's `lumTau` stays an option off by default, kept for this record. A rejection gated on a detected light change was the
 next question only if a tau held but cost the still twins, so it is not opened. Any later look at a shading-aware history would need a
 denoised or many-frame estimate of mu, which would be a new registration on fresh scenes.
+
+## 207. ROUND 94 -- ONE NET WITH ROOM FOR BOTH FAMILIES: U_TH WIDER, OR U_TH TRAINED LONGER? FIXED BEFORE ITS CODE
+
+**Why.** Round 92 (section 204) found that U_TH's small gain on R is shared capacity, not R's lack of room. A net of U_TH's shape trained on R
+alone took 3.17 % more off R than U_TH did (18 of 24, p 0.0072), and gave up most of C's gain. A frame is not labelled R or C, so the fix
+has to be one net that has room for both. Section 204 named two ways to get it, and this round tests both against U_TH on the same scenes.
+Keith asked for this round.
+
+**The nets.** Both are trained exactly as round 72 trained U_TH, except in the one thing each arm changes:
+- the training set: round 65's 100 R and 100 C scenes;
+- the validation set: its 10 and 10;
+- the settings: 256 x 256, 4 samples a frame, 512-sample training references;
+- Adam at round 72's constant rate; seeds 1-3; candidate by validation and C2.
+
+The three nets:
+- **U_TH:** round 72's (render/upscale-net-r72.json, candidate seed 1), unchanged and read. It is the reference.
+- **U_TW, new (wider):** U_TH's shape at half size, with its three 3 x 3 layers **24 wide** instead of 16, and the head 24 -> 3. It is trained
+  for round 72's 1,500 steps. Its arithmetic is about twice U_TH's: the inner layers 2.25 x, the first layer and the head 1.5 x.
+  - A new variant, "half24". File: render/upscale-net-r94w.json.
+- **U_TL, new (longer):** U_TH's shape exactly (16 wide, half size), trained for **3,000 steps**, twice round 72's, at the same batch, crop
+  and rate. Its device cost is U_TH's.
+  - File: render/upscale-net-r94l.json.
+
+Nothing else changes: no new channels, scenes or loss.
+
+**ROUND 94's test.** 48 new still scenes, 24 R (105000-105023) and 24 C (106000-106023), reserved before the code. They run at round 72's
+test settings: eight frames and two 2,048-sample references. Bt, U_TH on Bt, U_TW on Bt and U_TL on Bt all come from the same traces, and
+each is graded on its own image's display relMSE.
+- **H94a:** U_TW's chain beats U_TH's on all 48 scenes, by section 159's rule (1 %). It is tested through verdict(): the exact sign-flip test
+  over 48, Holm with H94b, C1 at 44 of 48, with U_TH's chain as the reference.
+- **H94b:** U_TL's chain beats U_TH's on all 48, by the same rule.
+- **C2:** U_TW's shuffled-target network, on its arm. It is the larger net, so it has more room to fit noise.
+- **Descriptive:**
+  - each arm against U_TH and against Bt, by family: the mean effect, the count, and the paired sign-flip p each way;
+  - U_TW against U_TL, paired by scene;
+  - each net's mean correction by family, and each training run's final training and validation loss.
+- File: render/denoise-results-upscale-wide-r94.json.
+
+**What ships, fixed now.** A net qualifies only if its hypothesis holds AND, on each family alone, it is no more than 1 % worse than U_TH (the
+mean of that family's per-scene effects). A gain bought from C to R is a trade, not room.
+- **U_TL qualifies:** it replaces U_TH on the 1080 class. It has the same shape and the same device cost, so the next step is a page and
+  chain check and Keith's call, not a timing round. Training U_TQ longer becomes the Intel class's next round.
+- **U_TW qualifies and U_TL does not:** the room needs width. U_TW needs a timing round of its own on the 1080 class (U_TH costs 0.15 of a
+  frame there, section 171), and the Intel class stays on U_TQ.
+- **Both qualify:** U_TL goes first, because it costs nothing on the device. Whether U_TW adds anything beyond U_TL is read from the paired
+  description, and a net both wider and longer would be a later round.
+- **A hypothesis holds but fails the family condition:** that net trades one family for the other, and nothing ships.
+- **Both fail:** neither 1.5 x the width nor twice the training buys the room round 92 found. The R gap closes as a target for this net's
+  family, and any later attempt is a new architecture, registered on its own.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H94a holds, at 2-4 % below U_TH.
+- **P3:** H94b holds, at 1-3 %, smaller than H94a's gain.
+- **P4:** the gain is mostly R's: on R each new net takes more off U_TH than on C.
+- **P5:** both qualify; neither is more than 1 % worse than U_TH on C.
+
+**The runs, through the Brain Job Repo Report Runner, in two jobs:**
+1. **The training,** as fly entry `denoise-r94-train`, at the round's code commit. It produces render/upscale-net-r94w.json and
+   render/upscale-net-r94l.json (U_TW's shuffled C2 net is recorded inside U_TW's file, as round 72's C2 was). Both are returned through
+   rig-out with their sha-256, then committed byte for byte and unread, their hashes checked against the report.
+2. **The test,** as fly entry `denoise-r94-test`, at the commit that holds those two files. It produces
+   render/denoise-results-upscale-wide-r94.json, committed the same way.
+
+Nothing runs on a GPU, so both jobs are `--gpu any`. If the runner cannot take a job, the same command is run by hand at the same commit,
+and the section that reads it says which way it ran. Section 208 reads the results.
+
+## 209. THE TIMING RULE -- A WARM-UP RUN, AND WHAT A CRASHED RUN IS. A METHOD, NOT A ROUND; FIXED BEFORE ITS CODE
+
+(Section 208 is held for round 94's verdict.)
+
+**Why.** Two kinds of run have decided, or nearly decided, timing verdicts for reasons that are not the round's:
+- **A cold first run.** In round 85 (section 194), the Intel's four runs in time order were e (15:47), f, c and d. Run e, the session's
+  first, read 0.274 against 0.184-0.198 for the other three, and U_TH was slow in it too (0.385 against 0.26-0.32). Because every counting run
+  must hold, run e decided H85. Each timed pass already has two untimed passes before it inside its process, so the cold start is the
+  session's (clocks, driver and shader caches), not the pass's.
+- **A native crash.** In round 85, the 1080's run a lost its `denoiseCompile` gate to a Windows access violation (exit 3221225477,
+  0xC0000005) in the native child processes. It did not count, and the 1080 got no verdict of its own. Other rounds have had runs that
+  were red for ordinary failures (rounds 87-88 and 90). The rule for those is right, but it does not say how many runs to make or when to stop.
+
+This section fixes both before the next timing round. Keith asked for it (the list, item 5).
+
+**The rule, for every timing round registered after this section:**
+1. **A warm-up run.** On each GPU, the commands begin with one run lettered **w**, made in the same session immediately before the counted
+   runs (no reboot and no other GPU work between). It runs the same command as the counted runs. Its report is committed like the others,
+   byte for byte and unread, but **it never counts**, whatever it reads, green or red. It is named in the commands before anything is run.
+2. **What a run is.** Every other run has an outcome, read from its realGpuRun report's gates:
+   - **counts:** every gate is green;
+   - **crashed:** some gate's process died natively. On Windows, its exit status is an NTSTATUS error code, 0xC0000000 or above (an access
+     violation is 0xC0000005, 3221225477). On POSIX, it ended on SIGSEGV, SIGBUS, SIGILL, SIGABRT or SIGFPE. This applies whatever FAIL lines
+     it printed first;
+   - **red:** no gate crashed, and some gate is not green.
+
+   Crashed and red runs never count, and both are reported with their gates.
+3. **How many runs, and when to stop.** The counted runs are lettered a, b, c and so on, and made in letter order. They stop at **the second
+   run that counts**, or at **six runs** (w not included), whichever comes first. The stopping point depends only on outcomes, never on a
+   value read. Every run that counts is used, including any made beyond the second (section 194's rule stands). If six runs leave fewer than
+   two that count, that GPU has no verdict, and the reason (crashes, reds, or both) is reported.
+4. **What it does not change:** each round's own hypothesis, threshold and "every counting run must hold". The rule says which runs are read,
+   not what they must show.
+
+**Code.** A pure module, render/timingRule.mjs:
+- `gateOutcome(gate)`, `runOutcome(report)` and `countRuns(runs, { need: 2, cap: 6 })`. The last takes the runs in letter order with w
+  marked, and returns the warm-up, the counting runs, the non-counting runs with their outcomes, and whether the GPU's runs are complete or
+  exhausted.
+- Its gate, render/timingRule-selfcheck.mjs, checks the rule on synthetic reports and **re-derives, from the committed reports, which runs
+  counted** in rounds 85, 87-88 and 90 (s190, s195, s199).
+  - Under the outcome part of the rule, those sets must come out as sections 194, 196 and 200 recorded them, so nothing already decided
+    changes.
+  - The warm-up part applies only from here on, so it is not applied to them.
+  - The 1080's s190 run a must classify as crashed, and every other non-counting run in those reports as red.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the re-derivation agrees with sections 194, 196 and 200 on every run.
+- **P2:** in the next timing round, each GPU's warm-up run reads slower than that GPU's counting runs on the round's own quantity.
+
+## 210. AN AMENDMENT TO SECTION 209 -- A NATIVE CHILD's CRASH, REPORTED IN A FAIL LINE, IS A CRASH. FIXED BEFORE ITS CODE
+
+(Section 208 is held for round 94's verdict.)
+
+**Why.** Section 209 called a gate crashed only when its own process died natively. Its gate (render/timingRule-selfcheck.mjs) found the
+limit in round 88's Intel run a (denoise-rig-s195-a-intel.json): a native child of denoiseDevice-selfcheck exited 3221225477 (0xC0000005,
+an access violation), and the gate caught it, wrote it in a FAIL line ("... exit 3221225477; ...") and exited 1. Section 196 called that run
+a native crash, but section 209's wording calls it red. Both kinds of run go uncounted, so no verdict turns on the difference. It matters
+for the report: a GPU that runs out of runs should say it ran out on crashes when it did. Keith asked for this amendment.
+
+**The amendment.** A gate is **crashed** if either of these holds:
+- its own process died natively, as in section 209; or
+- one of its FAIL lines reports a process that ended natively:
+  - the words `exit`, `status` or `code`, followed by a space and a number at or above 0xC0000000, written in decimal (ten digits) or as
+    0x and eight hex digits; or
+  - one of the signals SIGSEGV, SIGBUS, SIGILL, SIGABRT or SIGFPE, named as a word.
+
+Nothing else in section 209 changes. In particular, which runs count does not change: a crashed run and a red run are equally uncounted.
+
+**Its code and check.** render/timingRule.mjs's gateOutcome reads the FAIL lines as above (a pure test on the strings,
+`childCrashIn(line)`). The gate re-derives the 21 reports of rounds 85, 87-88 and 90 again, and fixes now what it must find:
+- the same counting runs as before;
+- exactly two crashed runs: the 1080's s190 run a (its gate's own exit) and the Intel's s195 run a (its FAIL line);
+- every other non-counting run red.
+
+**Scope, read before this section.** Across all 135 committed rig reports that list gates, the new clause matches FAIL lines in exactly
+two gates: s195-a-intel's, above, and denoise-rig-r24-b-intel-gen9.json's denoiseDevice-selfcheck ("exit 3221225477"). The second is an
+older report, from before section 209, and is described here, not re-counted. No FAIL line names a crash signal.
