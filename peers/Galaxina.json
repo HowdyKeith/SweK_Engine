@@ -6,13 +6,18 @@
  "cpu": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
  "gpu": false,
  "platform": "win32",
- "doing": null,
- "since": "2026-12-10T17:59:58.276Z",
- "seen": "2026-12-10T17:59:58.276Z",
+ "doing": {
+  "job": "rig-h90",
+  "rounds": [
+   "90"
+  ]
+ },
+ "since": "2026-12-10T18:03:10.392Z",
+ "seen": "2026-12-10T18:03:10.392Z",
  "probe": {
   "ok": true,
   "key": "win32/intel/gen-9",
   "software": false,
-  "at": "2026-12-10T17:59:54Z"
+  "at": "2026-12-10T18:02:16Z"
  }
 }
