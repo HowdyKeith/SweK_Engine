@@ -1,0 +1,26 @@
+[rig] 2026-12-10T22:23:04.931Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H103
+[rig] plan H103: read
+[rig] 2026-12-10T22:23:04.955Z H103 read: node tools/ship/headToHead103Cmd.mjs read
+[h103] timed 21x21
+[h103] timed 41x41
+[h103] timed 81x81
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+FORWARD pinned-fresh (16 vertices): update 2.46e-6 of the largest, log scale 2.30e-7
+FORWARD free-history (30 vertices): update 4.14e-6 of the largest, log scale 7.12e-7
+FORWARD zero-gradient (9 vertices): update 5.70e-6 of the largest, log scale 2.92e-6
+SOLVER hang: 1.99e-9 / 1.17e-8 / 2.87e-8 m after steps 1-3
+SOLVER twist: 7.65e-10 / 1.43e-9 / 3.32e-8 m after steps 1-3 (three-step distance REPORTED)
+SOLVER fast: 2.30e-9 / 1.21e-8 / 1.26e-7 m after steps 1-3
+TIMING 21x21 (441 vertices), 20 calls after 3 warm-up: GPU 21.34 ms, JavaScript 120.95 ms
+TIMING 41x41 (1681 vertices), 20 calls after 3 warm-up: GPU 60.79 ms, JavaScript 339.08 ms
+TIMING 81x81 (6561 vertices), 20 calls after 3 warm-up: GPU 231.92 ms, JavaScript 1325.52 ms
+PASS  CHECK 1 THE ADAPTER IS HARDWARE (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)
+PASS  CHECK 2 THE FORWARD COMPARISON RAN ON ALL THREE FIXTURES
+PASS  CHECK 3 THE SOLVER COMPARISON RAN: HANG THREE STEPS AND TWIST'S FIRST
+PASS  CHECK 4 EVERY TIMING IS A FINITE POSITIVE MS OVER 20 CALLS AT EACH OF 21, 41, 81
+PASS  CHECK 5 THE WEIGHTS ARE H97'S FILE (SHA, CHECKPOINT AND COUNT AS ITS MANIFEST)
+VERDICT WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON 3 OF 3 FIXTURES; GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: YES; GPU NETWORK PER CALL: 21X21 21.3 MS / 41X41 60.8 MS / 81X81 231.9 MS AGAINST JAVASCRIPT 121.0 / 339.1 / 1325.5 MS; SMALLEST SIDE AT WHICH THE GPU IS FASTER: 21
+[h103] written brain/rig-results/head-to-head103.json
+[rig] H103 read finished in 50 s (exit 0)
+[rig] wrote rig-out\H103.zip
+[rig] 2026-12-10T22:23:55.356Z done. Timings: brain/rig-results/rig-timings.jsonl
