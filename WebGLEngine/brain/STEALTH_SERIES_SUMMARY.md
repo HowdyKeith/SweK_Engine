@@ -1,4 +1,4 @@
-# The stealth series, summarised (77 rounds, numbered 1 to 79; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (78 rounds, numbered 1 to 80; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -123,6 +123,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 77 | model-free within-crab permutation test of moving below static | SUPPORTED (pooled one-sided p 0.0127, gap +0.086; contrast 0.2 alone p 0.35; the effect sits at contrasts 0.6 to 1; verdict not blind) |
 | 78 | where in contrast the moving-below-static gap sits | SUPPORTED as registered (gap +0.174 at 0.6 to 1, p 0.0017; -0.047 at 0.2 to 0.4; interaction p 0.0097); the split was chosen after seeing the rates, so the p values are optimistic |
 | 79 | does the crab network's response have the moving-below-static gap at 0.6 to 1? | SUPPORTED as registered (4 of 4 cases: high gap above 0 and above the low gap; sizes 0.006 to 0.096 in R units, small against the animals' 0.17; reads committed runs; first run crashed on a loader slice, fixed before any result) |
+| 80 | held-out contrast-by-moving interaction, and the crab network against it | NOT SUPPORTED (two moving shifts add +1.44 over one; the network adds at most +0.29 over the free interaction and is below it in 4 of 4 cases) |
 
 
 ## 9. Reproducing

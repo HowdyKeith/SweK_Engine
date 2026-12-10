@@ -1694,3 +1694,11 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule (on the data, not on the network).** SUPPORTED if M1b - M1 exceeds 2 held-out log-likelihood units. The network comparisons (M2 - M1, M2 - M1b, M2b - M1b) are reported and are not part of the rule.
 **Predictions.** P1: M1b - M1 above 2: 60%. P2: M2 - M1b below 0 in at least 3 of 4 cases (the network does not beat a free interaction): 75%. P3: M2b - M1b below 1 in all four cases: 70%.
 **NOT CHECKED:** a bootstrap interval on M1b - M1 (the split is post hoc, so it would be optimistic anyway), a split chosen in advance, trial order.
+
+
+## Round 80 RESULT (2026-12-10; read once with `tools/crabInteraction80Agg.py`, output as printed)
+**NOT SUPPORTED** (M1b - M1 = +1.44, rule needed more than 2). P2 and P3 held; P1 failed.
+- M0 -293.93; M1 - M0 +1.41; M1b - M1 +1.44 (two moving shifts, one for 0.6 to 1 and one for 0.2, 0.4; the split is post hoc, so this is if anything optimistic).
+- Network (R of the four cases): M2 - M1: G1 +0.84, G2 -0.45, G3 -0.22, exponential +0.36. M2 - M1b: -0.60, -1.89, -1.66, -1.08. M2b - M1b: -0.21, +0.29, +0.06, +0.27.
+- *Inference.* The animals' high-contrast gap (Round 78, permutation p 0.0017 at 0.6 to 1) is present in the file, but a likelihood that charges for the extra parameter, held out by crab, gains only +1.44 for it: at 497 trials and 55 crabs the effect (about 0.17 in probability at three of five contrasts) is detectable by a permutation test but gives little held-out likelihood, and Round 76's power check says the held-out gain only clears 2 reliably for shifts of 0.75 logit units. The network's R does not beat the free interaction (4 of 4 cases negative) and adds at most +0.29 to it. So the series' held-out likelihood criterion, set at 2 and 5 units, is a blunt instrument for this effect; I do not claim that the network explains it, only that its direction agrees (Round 79) and that nothing here separates it from a free interaction.
+- **NOT CHECKED:** a bootstrap interval on M1b - M1; a split chosen in advance; a held-out criterion with a lower threshold (a threshold chosen after this result would not be registered).
