@@ -4798,3 +4798,29 @@ Self-contact is on in every arm. Each step records H107's metric (`SC.intersecti
 **Not covered.** SwiftShader is float32 IEEE on the CPU. A real GPU may fuse multiply-adds and round differently, so this says nothing about Greener's card. That is the H103-style rig job.
 
 **Predictions.** GPU FOLD HOLDS (70%). CPU-5 has no crossing in scope (60%). GPU-20's largest distance from CPU-20 at step 300 is above 1 mm (65%). Every GPU arm finite with pins (90%).
+
+## Round H113, RESULT (2026-12-10): GPU FOLD HOLDS
+
+`node tools/ship/headToHead113Cmd.mjs run` on SwiftShader (google / swiftshader / SwiftShader driver 5.0.0), about 70 minutes; `brain/rig-results/head-to-head113.json`. The precondition (headToHead109-selfcheck green on this adapter) passed.
+
+| k | 1 GPU finite, pins | 2 GPU crossings in scope | 3 CPU crossings in scope | any crossing GPU / CPU | verdict |
+|---|---|---|---|---|---|
+| 5 | PASS | PASS (0 steps) | PASS (0 steps) | 0 / 0 | HOLDS |
+| 20 | PASS | PASS (0 steps) | PASS (0 steps) | 0 / 0 | HOLDS |
+
+**The line: GPU FOLD HOLDS.** Over 300 steps neither path crossed the sheet at either iteration count, in or out of DAT's scope, and the GPU path stayed finite with its pins within 1e-9 m.
+
+**Reported, not graded: how far the GPU fold drifts from the CPU fold.**
+
+| k | step 10 | step 60 | step 240 | step 300 | largest (step) | steps over 1 mm / 1 cm |
+|---|---|---|---|---|---|---|
+| 5 | 7.30e-5 m | 1.77e-3 | 2.76e-2 | 8.60e-3 | 4.34e-2 (260) | 267 / 61 |
+| 20 | 1.74e-6 | 1.14e-5 | 6.32e-4 | 5.95e-4 | 1.12e-3 (209) | 2 / 0 |
+
+- At 5 iterations, the lab's default, the float32 difference grows into a visibly different fold: up to 4.3 cm on some vertex, over 1 cm on 61 steps. It is a different fold, not a broken one: no crossings, finite, pins held.
+- At 20 iterations it stays near a millimetre at worst. More iterations take each step closer to its own minimum, so a small difference in the network's output carries less into the next step.
+- Wall time on this box: CPU 473 / 1925 ms per step, GPU 1855 / 7336 ms (5 / 20 iterations). SwiftShader runs WGSL on the CPU, so the GPU path is slower here; this says nothing about a real card (the H103-style rig job).
+
+**Predictions.** GPU FOLD HOLDS (70%): right. CPU-5 has no crossing in scope (60%): right. GPU-20's distance from CPU-20 at step 300 above 1 mm (65%): wrong, 0.60 mm. Every GPU arm finite with pins (90%): right.
+
+**Not covered.** SwiftShader rounds as IEEE float32 on the CPU; a real GPU may fuse multiply-adds and drift differently. The divergence at 5 iterations means the lab's GPU and CPU paths will not show the same fold frame for frame, and nothing here says which is closer to the minimum (that would be a gap against the reference, which stays NOT WEIGHED on FOLD).
