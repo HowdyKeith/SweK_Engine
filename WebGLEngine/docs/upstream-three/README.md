@@ -46,16 +46,19 @@ In a checkout of three's `r185` tag -- release 0.185.1, the one vendored here un
 - Three's e2e tests (`test/e2e`), at v4789 in a checkout of the r185 tag with its examples, run by
   [`e2e/puppeteer-local.diff`](e2e/puppeteer-local.diff) -- three's runner with this box's flags for presenting WebGPU on
   SwiftShader, and the workaround this tree's harness installs for its Chromium rejecting three's string `swizzle` -- recorded in
-  [`e2e/v4789.json`](e2e/v4789.json) for the nine [`e2e/v4790.json`](e2e/v4790.json) for eleven [`e2e/v4792.json`](e2e/v4792.json) for twelve and [`e2e/v4793.json`](e2e/v4793.json) for thirteen and [`e2e/v4795.json`](e2e/v4795.json) for all fourteen: 187 WebGPU examples, 176 passed and the same 11 failed on r185 and with the patches, each
-  for the same reason (seven a 2D view of a 3D texture -- since v4791 known to be this Chromium's (141): it fails any `writeTexture` into a 3D
-  texture with `RENDER_ATTACHMENT` usage in raw WebGPU, three or no three, on a view it makes itself; two a fetch that failed here; one video,
-  `RAF is not defined`; one XR layers example 0.4% of its pixels off); 185 of the 187 screenshots the same bytes, and the
-  other two vary between runs of one build, whichever build it is. The WebGL examples load `three.module.js`, which no patch changes.
+  [`e2e/v4789.json`](e2e/v4789.json) for the nine [`e2e/v4790.json`](e2e/v4790.json) for eleven [`e2e/v4792.json`](e2e/v4792.json) for twelve [`e2e/v4793.json`](e2e/v4793.json) for thirteen and [`e2e/v4795.json`](e2e/v4795.json) for all fourteen on Chromium 141,
+  and since v4944 in [`e2e/v4944.json`](e2e/v4944.json) for all fourteen on Chrome 153.0.8010.12: 187 WebGPU examples, 181 passed and the same 6 failed on r185 and with the patches, each
+  for the same reason (five a few tenths of a percent to 1.2% of their pixels off three's screenshots, one of them the XR layers example v4795 already had; one video,
+  `RAF is not defined`). The seven "2D view of a 3D texture" failures of v4795 -- known since v4791 to be Chromium 141's: it failed any `writeTexture` into a 3D
+  texture with `RENDER_ATTACHMENT` usage in raw WebGPU, three or no three -- all pass on 153, whose raw `writeTexture` succeeds, and the two failed fetches pass too.
+  186 of the 187 screenshots the same bytes, and the other one varies between runs of one build, whichever build it is. This Chrome stops presenting after about
+  70 pages in one session, so v4944 ran the examples in batches of 20, a fresh browser each, and ran the twelve pages that still met it one to a browser; the record says so.
+  The WebGL examples load `three.module.js`, which no patch changes.
 - The same examples on three's WebGL 2 backend (since v4794) -- patches 06, 11 and 12 change only that backend, which the run
   above never reaches -- with `navigator.gpu` hidden so `WebGPURenderer` falls back to it, recorded in
-  [`e2e/v4794-webgl2.json`](e2e/v4794-webgl2.json) for thirteen and [`e2e/v4795-webgl2.json`](e2e/v4795-webgl2.json) for all fourteen:
-  187 WebGPU examples on the WebGL 2 backend, 135 passed and the same 52 failed on r185 and with the patches, each for the same reason (33 a few percent off three's screenshots, which are WebGPU's; 15
-  that need WebGPU; two fetches that failed here; one video; and `webgpu_postprocessing_ssr`, whose WebGL program does not link
-  on r185 either); 183 of the 187 screenshots the same bytes, and the other four vary between runs of one build.
+  [`e2e/v4794-webgl2.json`](e2e/v4794-webgl2.json) for thirteen and [`e2e/v4795-webgl2.json`](e2e/v4795-webgl2.json) for all fourteen on Chromium 141, and in [`e2e/v4944-webgl2.json`](e2e/v4944-webgl2.json) on Chrome 153:
+  187 WebGPU examples on the WebGL 2 backend, 133 passed and the same 54 failed on r185 and with the patches, each for the same reason (33 a few percent off three's screenshots, which are WebGPU's; 15
+  that need WebGPU; four whose WebGL device is lost on this Chrome's SwiftShader, run alone as well; one video; and `webgpu_postprocessing_ssr`, whose WebGL program does not link
+  on r185 either); 187 of the 187 screenshots the same bytes on this run.
 
 `tools/ship/threeUpstream-selfcheck.mjs` holds the hash of each build; a patch changed since makes the patched one stale.
