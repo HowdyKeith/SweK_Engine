@@ -159,3 +159,9 @@ process.exit(fails === 0 ? 0 : 1);
 //   J3 the fallback's memory 50 instead of 400 -> 2 red (the settings row; the stall row, which memory 50 does not rescue). J4 the fallback run on
 //   every solve -> 1 red (a solve H101 finishes is no longer H101's to the last digit). The stall row first called the fallback's settings directly,
 //   which J1 would have left green; it was moved through runScene before any sabotage was run.
+// SABOTAGE LOG (2026-12-10, check 5 amended after H116's result, section 2b): mutants of tools/ship/headToHead115.mjs, each restored byte for byte.
+//   K1 the left-out tolerance 1 instead of 1e-6 -> 1 red (a left-out step moving by more than 1e-6). K2 the left-out share 100 percent instead of 1
+//   -> 1 red (10 of 900 left out). K3 a step H101 finished never compared -> 1 red (a gap that moves there). K4 no mask read as a pass -> 1 red (no mask).
+//   K5b the mask derived with the fallback's settings (memory 400) instead of H101's -> 1 red (the committed mask re-derived: step 56 now finishes).
+//   K5 (the mask derived with REFERENCES.h116) and K6 (the step index shifted by one) were 0 red and are EQUIVALENT, not missed: lbfgs never reads
+//   h116's fallback (only runScene does), so h116 hands it H101's settings; and the index only moves pin targets, which in DRAPE are static (checked).
