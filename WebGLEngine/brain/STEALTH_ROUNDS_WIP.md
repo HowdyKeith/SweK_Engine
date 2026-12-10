@@ -1632,3 +1632,11 @@ Inference (labelled): this is the first model in the series to fit the static st
 - Medians of the simulated gain: -0.59 at no shift, +1.94 at -0.50, +6.21 at -0.75.
 - *Inference.* The held-out test would reliably have seen a moving shift of 0.75 logit units or more but sees one of 0.5 only about half the time. The observed shift (-0.435) lies in the range the test cannot separate from zero, so Rounds 64, 74 and 75 do not show that the stripe-specific effect is small; they show it is under about 0.75 logit units, which at base rates 0.3 to 0.8 is a change of roughly 0.1 to 0.18 in probability. That is a corrected reading of the write-up's line that the stripe-specific effect beyond contrast "is small".
 - Caveats: simulation with independent trials (no crab random effect), so power is, if anything, overstated; the shift is applied equally at all contrasts, whereas the observed deficit sits at 0.2 and 0.8 to 1 (Round 63, 64).
+
+
+## Round 77 REGISTRATION: is there a moving-below-static effect in the data at all? A model-free within-crab permutation test (written 2026-12-10 BEFORE it was run; `tools/permMoving77Agg.py` committed first)
+**Why.** Every round since 64 asks whether a model adds to a free moving shift, but none tests the shift itself against zero without a model. Each crab saw all three stimulus types (design checked from counts only: 55 crabs each, 2 to 5 trials per type), so a within-crab test is possible. **Disclosure:** I already know the cell rates from earlier rounds (for example moving 0.2: 2 of 49, static 0.2: 4 of 46) and the pooled gap is roughly 0.09 from them, so the verdict is not blind; the p value itself was not computed.
+**Setup.** Striped trials; statistic S = mean over the 5 contrasts of (static rate - moving rate); within each (crab, contrast) cell with both labels present, labels shuffled (20000 shuffles, seed 1); one-sided p. Secondary: contrast 0.2 alone, and a per-crab equal-weight version.
+**Verdict rule.** SUPPORTED if the pooled one-sided p is below 0.05, otherwise NOT SUPPORTED.
+**Predictions.** P1: pooled p below 0.05: 55%. P2: contrast 0.2 alone p above 0.05: 85%. Verdict SUPPORTED: 55%.
+**NOT CHECKED:** a two-sided test, a mixed model with crab random effects, trial order or habituation effects (trial order is not in the file).
