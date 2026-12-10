@@ -1,0 +1,8 @@
+{
+ "id": "rig-h104",
+ "n": 1,
+ "peer": "galaxina",
+ "exit": 1,
+ "note": "the runner exited 1",
+ "at": "2026-12-10T21:58:11.431Z"
+}
