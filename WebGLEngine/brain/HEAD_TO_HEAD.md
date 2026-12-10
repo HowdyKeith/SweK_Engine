@@ -4395,3 +4395,16 @@ A: every scene's best median below 0.9, 55 percent; the best arm in at least 2 o
 
 ### 7. What this does NOT say
 A good gap at some compliance says that XPBD with that compliance lands near the minimum of NeDO's energy on these three scenes. It does not say that compliance looks right, that it suits SweK's shipped cloth (whose game scenes are not NeDO's material), or that NeDO's energy is the right one; one sheet size and one dt.
+
+## Round H115 (backlog: xpbd-compliance-sweep), RESULT (2026-12-10): NOT WEIGHED -- THE REFERENCE MISSED ITS BAR ON DRAPE
+`NOT WEIGHED: 1 check(s) failed -- 2.` H101's reference converged on **24565 of 25200 solves (97.48 percent; the bar is 99.5)**, and its energy estimate reached **2.17e-3** of a denominator (the bar is 1e-9). The misses are almost all in DRAPE: **HANG 8387 of 8400, DRAPE 7784 of 8400, TWIST 8394 of 8400.** Checks 1, 3, 4, 5 and 6 pass: every arm ran 300 finite steps with its pins on target; the reference was beaten on 0 of 24300 steps; **the control equals H101's run of H96's matched arm gap for gap in all three scenes**; the constants are the registered ones. Raw results: `brain/rig-results/head-to-head115.json`, run here on the CPU with `--parts 3` (about 75 minutes).
+**Why DRAPE, read from the run and not tested:** H96's and H101's arms all kept bending at 0.01 or stiffer, and on those the same reference converged on 2691 of 2700 DRAPE solves (H101). This round's softer-bending arms let the sheet fold over the sphere, and those steps are where L-BFGS (memory 50, 5 restarts) stops short. The per-arm split of the failures was not recorded (`runScene` keeps one list of solves per scene), so which arms carry them is not known.
+**Expectations:** none is graded; the verdict is not printed.
+
+**What the run shows, NOT WEIGHED and stated only so the next round can be registered against it** (20-iteration medians; stretch 0.25x / 1x / 4x of 1/15 m/N down, bending 0.01 / 1 / 100 across):
+- HANG: 1.0090 0.9372 0.8549 / 0.9330 0.8412 0.8619 / 0.9763 0.9517 0.9562.
+- DRAPE: 0.9040 0.6417 0.8671 / 0.9438 0.7162 0.6900 / 0.9288 0.8361 0.7574 (the scene whose reference failed).
+- TWIST: 0.9994 0.9975 0.9966 / 0.9997 0.9146 0.8946 / 0.9989 0.9358 0.8619.
+- Read plainly: softening bending moves every scene's gap more than moving stretch does, but nothing in the grid gets HANG or TWIST below 0.84. No compliance on this grid takes XPBD close to NeDO's per-step minimum; the best cell is still most of the way back to the inertial guess. The 5- and 200-iteration arms are in the JSON and are not summarised here, because the round is not weighed.
+
+**What would make it weighable:** a reference that converges on the soft-bending DRAPE steps (H101's route again: a stronger L-BFGS, or Newton with the exact Hessian, rerun on this round's own trajectories), registered before it is run. Nothing here changes H96's or H101's results.

@@ -2939,8 +2939,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "xpbd-compliance-sweep",
-        blocker: "CLOSED",
-        closed: "2026-12-10 -- registered and run as Round H115 of brain/HEAD_TO_HEAD.md (numbered above the NeDO branch's H114): XPBD on H96's scenes and H101's reference over stretch compliance 1/60, 1/15, 4/15 by bending 0.01, 1, 100 by 5, 20, 200 iterations; tools/ship/headToHead115.mjs, its command and gate; the result is in the round.",
+        blocker: "OPEN",
+        progress: "2026-12-10 -- registered and run as Round H115 of brain/HEAD_TO_HEAD.md (numbered above the NeDO branch's H114): XPBD on H96's scenes and H101's reference over stretch compliance 1/60, 1/15, 4/15 by bending 0.01, 1, 100 by 5, 20, 200 iterations. NOT WEIGHED: the reference converged on 97.48 percent of its solves (bar 99.5), DRAPE 7784 of 8400 -- the soft-bending arms fold the sheet over the sphere where L-BFGS stops short. Unweighed, nothing on the grid took HANG or TWIST below 0.84 at 20 iterations. Next: a reference that converges on those DRAPE steps, registered first, and H115 rerun on it (tools/ship/headToHead115Cmd.mjs run --parts 3, about 75 minutes here).",
         what: "H96 graded XPBD on NeDO's incremental potential with two compliance sets only (shipped and stretch-matched, bending kept at 0.01); the matched gap sits near 1 at every iteration count.",
         how: "A registered sweep over stretch and bending compliance and iterations on H96's yardstick.",
         why: "Whether any compliance gets XPBD meaningfully closer to the per-step minimum, or whether it drifts with more iterations whatever the compliance.",
