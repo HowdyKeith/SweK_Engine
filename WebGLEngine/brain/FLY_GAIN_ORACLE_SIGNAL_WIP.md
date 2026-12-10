@@ -24,6 +24,9 @@ numbers the fly holds are recorded:
 
 A life that ends before the turn records none; every rule takes BEFORE there (and BEFORE and LEN are then the same life).
 
+*Added 2026-12-10 while writing the code, before any flight of D, E1 or E2:* the numbers are recorded to six significant
+figures, and the thresholds and rules read the recorded numbers. When lb or lo is 0, d is recorded as 0.
+
 ## 2. The rule, chosen by a fixed search on D
 On **D**, every fly-life's gain LEN less BEFORE and its four numbers. The candidates, in this order:
 1. always BEFORE; always LEN;
