@@ -63,5 +63,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const r = readingOf(rows);
     for (const line of r.reasons) console.log("WHAT IS DECIDED: " + line);
     fs.writeFileSync(READING, JSON.stringify({ generatedFrom: "tools/ship/takeSubShipFaintMate.mjs", tool: "tools/ship/takeSubShipFaintMate.mjs", when: new Date().toISOString(), ...r, rows }) + "\n");
-    console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING)}`);
+    console.log(`wrote ${path.relative(path.resolve(HERE, "..", ".."), READING).split(path.sep).join("/")}`);
 }

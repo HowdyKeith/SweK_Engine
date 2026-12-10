@@ -64,5 +64,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (fs.existsSync(OUT)) { console.error(`bomberJetBreak: ${OUT} is already there -- the round has been flown once and is not flown again`); process.exit(1); }
     const ok = guideCheck(), fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyArm(s, arm)); console.error(`flown ${arm} seed ${s}`); }
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberJetBreak.mjs", registered: "docs/BOMBER-JET-BREAK.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, guideCheck: ok, fights }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT)}`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")}`);
 }

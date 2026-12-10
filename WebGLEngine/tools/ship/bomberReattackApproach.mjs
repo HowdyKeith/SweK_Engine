@@ -100,5 +100,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (fs.existsSync(OUT)) { console.error(`bomberReattackApproach: ${OUT} is already there -- the diagnostic has been run once and is not run again`); process.exit(1); }
     const fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyArm(s, arm)); console.error(`flown ${arm} seed ${s}`); }
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberReattackApproach.mjs", registered: "docs/BOMBER-REATTACK-APPROACH.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, fights }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT)}`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")}`);
 }

@@ -35,5 +35,5 @@ export async function build(here = HERE) {
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const list = await build(); fs.writeFileSync(OUT, JSON.stringify(list, null, 1) + "\n");
-    console.log(`[buildSubShipChanges] ${list.length} changes -> ${path.relative(path.resolve(HERE, "..", ".."), OUT)}`); for (const c of list) console.log(`  ${c.date}  ${c.text}  (${c.study})`);
+    console.log(`[buildSubShipChanges] ${list.length} changes -> ${path.relative(path.resolve(HERE, "..", ".."), OUT).split(path.sep).join("/")}`); for (const c of list) console.log(`  ${c.date}  ${c.text}  (${c.study})`);
 }
