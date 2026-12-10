@@ -8,11 +8,13 @@ import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
 import { createState, step, datProject, datRadius, NEDO_SOLVER } from "../../physics/learned/nedoSolver.mjs";
 import { meshGraph } from "../../physics/learned/nedoNet.mjs";
 
-export const STEPS = 300, ITERATIONS = 20, FOLD_STEPS = 240, LIFT = 0.001, AXIS_Y = 0.004, REFERENCE = "h101";
+export const STEPS = 300, FOLD_STEPS = 240, AXIS_Y = 0.004, REFERENCE = "h101";
+const ITERATIONS = 20, LIFT = 0.001;
 // H108 (registered 2026-12-09): the same FOLD run graded under a stronger reference. h101 stays H107's.
 export const REFERENCES = Object.freeze({ h101: X96.REFERENCES.h101, h108: Object.freeze({ ...X96.LBFGS, memory: 100, restarts: 20 }) });
 const refOf = (opts) => { const k = opts.reference ?? REFERENCE; if (!REFERENCES[k]) throw new Error("no reference " + k); return REFERENCES[k]; };
-export const STEP_BOUND = 1e-5, MOVE_BOUND = 1e-6, COLD_BAR = 0.995, PIN_TOL = 1e-9;
+export const STEP_BOUND = 1e-5, PIN_TOL = 1e-9;
+const MOVE_BOUND = 1e-6, COLD_BAR = 0.995;
 export const ARMS = Object.freeze(["NEDO-SC", "NEDO-NOSC", "REF-SC"]);
 
 // ---------- the scene ----------
@@ -111,6 +113,14 @@ export function allKeptPairs(m) {
         if (!A.some((q) => B.includes(q)) && !F.ee.has(a * ne + b)) all.ee.push([a, b]);
     }
     return { F, all };
+}
+
+// H107 check 3: the solver without selfContact, 3 HANG steps of 20 iterations, against the file written before the round.
+// Moved here from headToHead107Cmd.mjs at v4944: a command that exports to its gate is an orphaned utility (graveyard).
+export function hang3Solver(W) {
+    const s = X96.sceneOf("HANG"), m = X96.modelOf(s), st = createState(s.rest, new Float64Array(s.rest.length)), graph = meshGraph(m.n, m.edges), out = [];
+    for (let n = 0; n < 3; n++) { step(st, m, { dt: X96.DT, gravity: s.gravity, planes: null, pinTargets: s.pinTargets((n + 1) * X96.DT) }, { iterations: 20, weights: W, graph }); out.push(...st.positions); }
+    return out;
 }
 
 export function fixtureAgreement(FX, W) {

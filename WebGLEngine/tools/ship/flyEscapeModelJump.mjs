@@ -70,7 +70,7 @@ const okFlight = (r) => r && r.lives === LIVES.length && Number.isFinite(r.score
     Number.isFinite(r.strikes) && Number.isFinite(r.passes) && (r.dist === null || Number.isFinite(r.dist));
 /** See the header: [] when both rounds' files are the committed ones, every fly is there once from its committed weights, the model and the reflex once, every flight whole on 400 lives, the loop's
  *  audit scores the committed ones, and the recheck the same. */
-export function checkRecords(lines, r23lines, r23sha, tllines, tlsha) {
+function checkRecords(lines, r23lines, r23sha, tllines, tlsha) {
     const bad = [];
     if (r23sha !== TL.C23_SHA256) bad.push(`round 23's results file is not the one committed (sha256 ${TL.C23_SHA256.slice(0, 16)}...)`);
     if (tlsha !== TL_SHA256) bad.push(`round 24's results file is not the one committed (sha256 ${TL_SHA256.slice(0, 16)}...)`);

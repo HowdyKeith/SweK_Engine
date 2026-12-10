@@ -26,7 +26,8 @@ import * as T from "../../brain/gfVisualTopology.mjs";
 export const DRAWS = Object.freeze(Array.from({ length: 32 }, (_, k) => 1401 + k)), RESULTS = "brain/flyEscapeRfWidthRound.jsonl", FAIL_BELOW = 0.72;
 /** The widths, degrees: stated, not fitted. */
 export const WIDTHS = Object.freeze([60, 90, 120]);
-export const ARM_NAMES = Object.freeze(["SIDES", "W60", "W90", "W120"]), TESTED = Object.freeze(["W60", "W90", "W120"]);
+export const ARM_NAMES = Object.freeze(["SIDES", "W60", "W90", "W120"]);
+const TESTED = Object.freeze(["W60", "W90", "W120"]);
 export const IN_PART = RF0.IN_PART, NO_CORRECTION = "four tests at alpha 0.01 each, no correction across them";
 export const MARKS = Object.freeze([0, 25, 75, 149]);
 const N = RF0.FIELDS.length, LEFT = Object.freeze(RF0.FIELD_CELLS.map((u) => T.NEURON_SIDES[u] === "L"));

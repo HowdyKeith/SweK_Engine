@@ -7,7 +7,7 @@
 // that gradient in float32.
 import * as IP from "../../physics/xpbd/incrementalPotential.mjs";
 
-export const GRAD_REL = 1e-6, H106_CLEAR = 2.12e-6;
+const GRAD_REL = 1e-6, H106_CLEAR = 2.12e-6;
 export const ID = (v) => v;
 
 export function elasticGradient(model, x0, ctx, r = ID) {
@@ -108,7 +108,7 @@ export function table(fx) {
     return out;
 }
 
-export function checksOf(t, identity) {
+function checksOf(t, identity) {
     return [
         { id: 1, name: `ALL32 on CLEAR: the gradient within ${GRAD_REL} of the largest component of NeDO's`, pass: t.ALL32.clear <= GRAD_REL, detail: t.ALL32.clear.toExponential(2) },
         { id: 2, name: "identity: F64 equals evaluate()'s 'nedo' gradient bit for bit on all three cases, and H106's and H110's gates are green",

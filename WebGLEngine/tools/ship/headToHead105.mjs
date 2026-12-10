@@ -10,9 +10,11 @@
 import * as X96 from "./headToHead96.mjs";
 import { evaluate, difference } from "../../physics/xpbd/incrementalPotential.mjs";
 
-export const REFERENCE = "h101", STEPS = X96.STEPS, NOISE = 0.0025, HALVINGS = 3;
+export const REFERENCE = "h101", STEPS = X96.STEPS, NOISE = 0.0025;
+const HALVINGS = 3;
 export const STARTS = Object.freeze(["COLD", "STILL", "NOISE-1", "NOISE-2", "NOISE-3", "NOISE-4"]);
-export const AGREE = 1e-9, SAFE = 1e-3, COLD_BAR = 0.995, MIN_CONVERGED = 3, CONVERGED_SHARE = 0.95, INVALID_SHARE = 0.05;
+export const AGREE = 1e-9, SAFE = 1e-3;
+const COLD_BAR = 0.995, MIN_CONVERGED = 3, CONVERGED_SHARE = 0.95, INVALID_SHARE = 0.05;
 
 // mulberry32: a small seeded generator, so a start is the same on every box.
 export function mulberry32(seed) {
@@ -68,7 +70,7 @@ export function runSheet(sceneName, opts = {}) {
     return { scene: sceneName, reference: opts.reference || REFERENCE, steps, rows };
 }
 
-export function sheetSummary(s) {
+function sheetSummary(s) {
     const graded = s.rows.filter((r) => r.graded), dis = graded.filter((r) => r.low > AGREE);
     let worst = null;
     for (const r of graded) if (!worst || r.low > worst.low) worst = r;

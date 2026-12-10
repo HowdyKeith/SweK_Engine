@@ -24,13 +24,6 @@ const OUT = path.join(ENG, "brain/rig-results", SHORT ? `head-to-head${ROUND}-sh
 const weights = () => loadWeights(JSON.parse(fs.readFileSync(path.join(ENG, "physics/learned/nedo/nedo-2026-12-08.manifest.json"), "utf8")),
                                   new Uint8Array(fs.readFileSync(path.join(ENG, "physics/learned/nedo/nedo-2026-12-08.f32.bin"))));
 
-// H107 check 3: the solver without selfContact, 3 HANG steps of 20 iterations, against the file written before the round.
-export function hang3Solver(W) {
-    const s = X96.sceneOf("HANG"), m = X96.modelOf(s), st = createState(s.rest, new Float64Array(s.rest.length)), graph = meshGraph(m.n, m.edges), out = [];
-    for (let n = 0; n < 3; n++) { step(st, m, { dt: X96.DT, gravity: s.gravity, planes: null, pinTargets: s.pinTargets((n + 1) * X96.DT) }, { iterations: 20, weights: W, graph }); out.push(...st.positions); }
-    return out;
-}
-
 function child(argv, file) {
     return new Promise((resolve, reject) => {
         const c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...argv, "--to-file", file], { stdio: ["ignore", "inherit", "inherit"] });
@@ -47,7 +40,7 @@ async function read() {
     const arms = Object.fromEntries(H.ARMS.map((a, i) => [a, done[i]]));
     const d1 = H.runArm("NEDO-SC", W, { steps: 3, keepPositions: true }), d2 = H.runArm("NEDO-SC", W, { steps: 3, keepPositions: true });
     const determinism = d1.rows.every((q, i) => q.E.every((e, j) => Object.is(e, d2.rows[i].E[j])));
-    const before = JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/h107-hang3-solver.json"), "utf8")), now = hang3Solver(W);
+    const before = JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/h107-hang3-solver.json"), "utf8")).values, now = H.hang3Solver(W);
     const g97 = spawnSync(process.execPath, [path.join(ENG, "tools/ship/headToHead97-selfcheck.mjs")], { encoding: "utf8" });
     const identity = { hang: before.length === now.length && before.every((e, i) => Object.is(e, now[i])), h97: g97.status === 0 && !/^  FAIL/m.test(g97.stdout) };
     const FX = JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/nedo-contact-solver-fixtures.json"), "utf8"));

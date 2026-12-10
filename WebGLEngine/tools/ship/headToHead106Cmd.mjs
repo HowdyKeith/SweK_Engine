@@ -33,7 +33,7 @@ function read() {
     const fx = JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/nedo-contact-fixtures.json"), "utf8"));
     const rows = fx.contact.map(H.caseOf);
     const g = spawnSync(process.execPath, [path.join(ENG, "tools/ship/headToHead96-selfcheck.mjs")], { encoding: "utf8" });
-    const before = JSON.parse(fs.readFileSync(HANG, "utf8")), now = hang3();
+    const before = JSON.parse(fs.readFileSync(HANG, "utf8")).values, now = hang3();
     const identity = { fixtures: g.status === 0 && !/^  FAIL/m.test(g.stdout), hang: before.length === now.length && before.every((e, i) => Object.is(e, now[i])) };
     const r = { rows, identity, report: H.report(rows, identity) };
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1));

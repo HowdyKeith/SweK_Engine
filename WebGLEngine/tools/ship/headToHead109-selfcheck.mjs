@@ -21,6 +21,7 @@
 //   3 steps at 20 iterations (smoke-run here at 1 step, 5 iterations), a hardware GPU (this box's adapter is SwiftShader).
 "use strict";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as H from "./headToHead109.mjs";
 import * as DW from "../../physics/learned/datWgsl.mjs";
 import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
@@ -33,7 +34,7 @@ const ok = (name, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + na
 const sec = (t) => console.log("\n" + t);
 process.on("uncaughtException", (e) => { ok("!! the gate ran to its end without throwing", false, e.stack); exitCleanly(1); });
 process.on("unhandledRejection", (e) => { ok("!! the gate ran to its end without a rejected promise", false, e && e.stack); exitCleanly(1); });
-const ENG = new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
+const ENG = fileURLToPath(new URL("../..", import.meta.url)).replace(/[\\/]$/, "");
 const W = loadWeights(JSON.parse(fs.readFileSync(new URL("../../physics/learned/nedo/nedo-2026-12-08.manifest.json", import.meta.url), "utf8")),
                       new Uint8Array(fs.readFileSync(new URL("../../physics/learned/nedo/nedo-2026-12-08.f32.bin", import.meta.url))));
 const FX = JSON.parse(fs.readFileSync(new URL("./nedo-contact-solver-fixtures.json", import.meta.url), "utf8"));
@@ -136,6 +137,18 @@ sec("7. REPORT");
   ok("!! the report leads with the verdict, has one line a check, and the timing line names the adapter and says it is not graded",
      L[0] === "WGSL DAT: PORTED" && L.filter((l) => /^  check \d (PASS|FAIL)/.test(l)).length === 4 && /reported, not graded; google \/ swiftshader\): port 26\.3 ms a call, kernel 23\.9 ms, 11218 pairs/.test(L[6]) &&
      /rounded to float32, in the same solver \(reported, not graded\): 3\.20e-5, 1\.00e-5, 2\.00e-5 m/.test(L[5]), L[5] + " | " + L[6]); }
+
+// v4944 (definitionGates): checksOf and portFloat32 are imported by H111 and H113, so they are exercised here by name.
+// SABOTAGE, restored (isolated copy): portFloat32 without its Math.fround -> its row red by name (and the solver row beside it);
+// check 4 passing unconditionally -> the checksOf row red by name, with the two identity verdict rows.
+{ const c = H.checksOf(good()), noId = (() => { const r = good(); r.identity = { ok: false }; return H.checksOf(r); })();
+  ok("!! checksOf: four checks numbered 1-4, all passing on the good result; taking the identity away fails check 4 alone",
+     c.map((q) => q.id).join() === "1,2,3,4" && c.every((q) => q.pass) && noId.map((q) => q.pass).join() === "true,true,true,false"); }
+{ const x0 = new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.2, 0.1]), d = new Float64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.2]);
+  const args = [x0, d, { vt: [[3, 0]], ee: [] }, new Uint32Array([0, 1, 2]), new Uint32Array([0, 1, 1, 2, 0, 2]), 0.5];
+  const a = await H.port(...args), b = await H.portFloat32(...args);
+  ok("!! portFloat32 is the port's fractions rounded to float32, entry for entry, on a vertex driven through a triangle (the port cuts it)",
+     a.length === 4 && a[3] < 1 && b.length === 4 && b.every((q, i) => q === Math.fround(a[i])), J([...a]) + " -> " + J([...b])); }
 
 console.log("\nheadToHead109-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 exitCleanly(fails ? 1 : 0);

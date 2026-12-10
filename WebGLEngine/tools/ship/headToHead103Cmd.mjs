@@ -40,7 +40,7 @@ async function read() {
     const info = (adapter && adapter.info) || {};
     const name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed";
     const r = { adapter: name, smoke: SMOKE, sides: H.SIDES, reps: H.REPS, warmup: H.WARMUP };
-    if (!H.isHardware(name) && !SMOKE) { write(r); exitCleanly(0); return; }
+    if (!H.adapterIsHardware(name) && !SMOKE) { write(r); exitCleanly(0); return; }
     const dev = await adapter.requestDevice();
     const dir = path.join(ENG, "physics/learned/nedo"), manifest = JSON.parse(fs.readFileSync(path.join(dir, "nedo-2026-12-08.manifest.json"), "utf8"));
     const bytes = new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), W = loadWeights(manifest, bytes);

@@ -6,7 +6,7 @@
 import * as IP from "../../physics/xpbd/incrementalPotential.mjs";
 import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
 
-export const GRAD_REL = 1e-6, H106_F64 = Object.freeze({ folded: 9.85e-6, crossed: 8.19e-7 });
+const GRAD_REL = 1e-6, H106_F64 = Object.freeze({ folded: 9.85e-6, crossed: 8.19e-7 });
 const f = Math.fround;
 const clamp = (v) => Math.min(Math.max(v, 0), 1);
 
@@ -58,7 +58,7 @@ export function triangleClosest32(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz
     return bary;
 }
 
-export const ARMS = Object.freeze({ F64: null, EE32: { ee: edgeEdgeClosest32 }, "EE32+VT32": { ee: edgeEdgeClosest32, vt: triangleClosest32 } });
+const ARMS = Object.freeze({ F64: null, EE32: { ee: edgeEdgeClosest32 }, "EE32+VT32": { ee: edgeEdgeClosest32, vt: triangleClosest32 } });
 
 // The self-contact part of the 'nedo' gradient for one H106 case under one arm, against NeDO's (grad - gradNoPairs), as a
 // fraction of NeDO's largest gradient component (H106's normalisation).
@@ -78,7 +78,7 @@ export function table(fx) {
 }
 
 // identity: { gates: bool (H106's and H107's selfchecks green) }
-export function checksOf(t, identity) {
+function checksOf(t, identity) {
     const three = (v, w) => Number.isFinite(v) && v.toExponential(2) === w.toExponential(2);
     return [
         { id: 1, name: `EE32 on FOLDED: the self-contact part within ${GRAD_REL} of the largest component`, pass: t.EE32.folded <= GRAD_REL, detail: t.EE32.folded.toExponential(2) },

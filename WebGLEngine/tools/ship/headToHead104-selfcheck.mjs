@@ -58,5 +58,10 @@ const green = () => ({ reference: "h101", steps: 300, weights: { binOk: true, ch
      /args\[0\] === "read"/.test(cmd) && /keepGaps: true/.test(cmd) && /head-to-head104-short\.json/.test(cmd));
   ok("7 the rig order has H104, on any peer (it needs no GPU)", !!j && !(j.target && j.target.gpu === "required"), JSON.stringify(j)); }
 
+// v4944 (definitionGates): REFERENCE is imported by headToHead104Cmd.mjs, so it is exercised here by name.
+// SABOTAGE, restored (isolated copy): REFERENCE = "h108" -> exit 1, 4 red, row 5 among them by name.
+ok("5 REFERENCE is H101's, the reference H102's 60-step result was read on and the one the command hands the runner",
+   H.REFERENCE === "h101" && green().reference === H.REFERENCE, H.REFERENCE);
+
 console.log("headToHead104-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 process.exitCode = fails ? 1 : 0;

@@ -23,7 +23,6 @@ import * as H from "./headToHead107.mjs";
 import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
 import { datProject, datRadius } from "../../physics/learned/nedoSolver.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
-import { hang3Solver } from "./headToHead107Cmd.mjs";
 import * as X96 from "./headToHead96.mjs";
 
 let fails = 0;
@@ -79,7 +78,7 @@ const FX = JSON.parse(fs.readFileSync(new URL("./nedo-contact-solver-fixtures.js
      bad((r) => { r.fixtures.dat[2].cut = 1; }) === "1" && bad((r) => { for (let i = 0; i < 2; i++) r.arms["REF-SC"].rows[i].converged = false; }) === "2" &&
      bad((r) => { r.arms["REF-SC"].rows.pop(); }) === "2" && bad((r) => { r.identity.hang = false; }) === "3" && bad((r) => { r.determinism = false; }) === "4"); }
 
-{ const before = JSON.parse(fs.readFileSync(new URL("./h107-hang3-solver.json", import.meta.url), "utf8")), now = hang3Solver(W);
+{ const before = JSON.parse(fs.readFileSync(new URL("./h107-hang3-solver.json", import.meta.url), "utf8")).values, now = H.hang3Solver(W);
   ok("6 without selfContact, a 3-step HANG solver run is bit-identical to the tree before this round", before.length === now.length && before.every((e, i) => Object.is(e, now[i]))); }
 
 { // a sheet falling at 4 m/s moves 13 mm in a step, past DAT's 8.5 mm ball, so the snapshot must refresh mid-step
@@ -103,6 +102,23 @@ const FX = JSON.parse(fs.readFileSync(new URL("./nedo-contact-solver-fixtures.js
      H.REFERENCE === "h101" && H.REFERENCES.h101 === X96.REFERENCES.h101 && J(H.REFERENCES.h108) === J({ ...X96.LBFGS, memory: 100, restarts: 20 }) && Object.keys(H.REFERENCES).join() === "h101,h108" &&
      J(d.rows) === J(a.rows) && a.rows.length === 2 && b.rows.length === 2 && a.rows.map((q) => q.iterations).join() !== b.rows.map((q) => q.iterations).join() && threw === 2 && g1.length === 1,
      `h101 ${a.rows.map((q) => q.iterations).join("/")}, h108 ${b.rows.map((q) => q.iterations).join("/")}, threw ${threw}`); }
+
+// v4944 (definitionGates): the exports other rounds import (H109, H110, H111, H113 and the lab's fold), each exercised here by name.
+// SABOTAGE, restored (isolated copy): S1 allKeptPairs without its own-face test -> 0 red, A FINDING: NeDO's 2-ring filter already drops
+// those pairs, so the test is redundant and no input reaches it; S1b every edge against every edge (b from 0) -> row 10 red by name;
+// S1c vertex-triangle pairs written [f, v] -> row 10 red by name (and rows 1, 1b); S2 verdictOf ignoring a run that stopped short
+// -> row 11 red by name; S3 PIN_TOL 1e-8 -> row 9 red by name.
+{ const J = JSON.stringify;
+  ok("9 the arms, the fold's axis and the bounds other rounds import are H107's registered ones: NEDO-SC, NEDO-NOSC, REF-SC; 0.004 m; 1e-5 m a step; pins within 1e-9 m",
+     J(H.ARMS) === J(["NEDO-SC", "NEDO-NOSC", "REF-SC"]) && H.AXIS_Y === 0.004 && H.STEP_BOUND === 1e-5 && H.PIN_TOL === 1e-9, J([H.ARMS, H.AXIS_Y, H.STEP_BOUND, H.PIN_TOL]));
+  const two = { n: 6, faces: new Uint32Array([0, 1, 2, 3, 4, 5]), edges: new Uint32Array([0, 1, 1, 2, 0, 2, 3, 4, 4, 5, 3, 5]) }, { all } = H.allKeptPairs(two);
+  ok("10 allKeptPairs on two separate triangles: each vertex against the other triangle only (6), each edge against the other triangle's three (9)",
+     all.vt.length === 6 && all.ee.length === 9 && all.vt.every(([v, f]) => (v < 3) === (f === 1)) && all.ee.every(([a, b]) => a < 3 && b >= 3), `${all.vt.length} vt, ${all.ee.length} ee`);
+  const rows = (k, bad) => Array.from({ length: k }, (_, i) => ({ inScope: i === bad ? 1 : 0, finite: true, pins: true }));
+  const r = (sc, no) => ({ arms: { "NEDO-SC": { rows: sc }, "NEDO-NOSC": { rows: no } } });
+  const yes = H.verdictOf(r(rows(H.STEPS), rows(H.STEPS, 7))), no = H.verdictOf(r(rows(H.STEPS, 4), rows(H.STEPS, 7))), nat = H.verdictOf(r(rows(H.STEPS), rows(H.STEPS))), short = H.verdictOf(r(rows(H.STEPS - 1), rows(H.STEPS, 7)));
+  ok("11 verdictOf: clean for all 300 steps while NEDO-NOSC crosses -> YES; a crossing at step 5 -> NO, first failing step 5; a run that stopped at 299 -> NO; NEDO-NOSC never crossing -> NOT A TEST",
+     yes.word === "YES" && no.word === "NO" && no.line.endsWith("(first failing step 5)") && short.word === "NO" && nat.word === "NOT A TEST", J([yes.line, no.line, short.line, nat.word])); }
 
 console.log("headToHead107-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 process.exitCode = fails ? 1 : 0;

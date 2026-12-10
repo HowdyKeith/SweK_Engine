@@ -419,6 +419,9 @@
   "brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md": "the short-tally round on all the mixed lives: its registration and its result; nothing for a reader to run",
   "brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md": "the escape round 24's registration (the real escape circuit trained longer in the take-off scene) and, once run in the sandbox, its result; nothing for a reader to run",
   "brain/FLY_GAIN_DIRECTION_GATE_WIP.md": "the direction-gate round's registration (the corrected direction, gated by the tally's length) and, once run in the sandbox, its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_RF_WIDTH_WIP.md": "the escape round 25's registration (how wide a cell's receptive field must be to match a whole side) and its result, run in the sandbox; nothing for a reader to run",
+  "brain/FLY_ESCAPE_MODEL_JUMP_WIP.md": "the escape round 26's registration (where the published Giant Fiber model's lead comes from) and its result, run in the sandbox; nothing for a reader to run",
+  "brain/FLY_GAIN_ORACLE_WIP.md": "the oracle round's registration (how much any choice at the turn could gain, a ceiling for the corrected direction) and its result, run in the sandbox; nothing for a reader to run",
   "brain/FLY_GAIN_SHORT_TALLY_ALL_WIP.md": "the length-or-direction round on all 1,200 lives: a registration withdrawn before it ran, because the question was answered on mixed lives; nothing for a reader to run",
   "brain/FLY_LIFE_SEEDS_MIXED_WIP.md": "the registration of a round's lives drawn from a mixed stream (fly-life-seeds-mixed), which later rounds draw from; nothing for a reader to run",
   "brain/STEALTH_SERIES_SUMMARY.md": "the stealth series summarised for publication (49 rounds, 2026-11-15 to 2026-12-06): the question, the method, the models, what holds, the withdrawals and the open problems; the rounds themselves are brain/STEALTH_ROUNDS_WIP.md"

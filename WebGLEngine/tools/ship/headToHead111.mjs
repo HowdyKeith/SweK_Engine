@@ -51,7 +51,7 @@ export async function stateRow(W, speed, kernel, opts = {}) {
     return { speed, kernelGap, floor, arms, calls: ker.calls.length, callsCut: ker.calls.filter((c) => c.cut > 0).length, worstCall: Math.max(0, ...ker.calls.map((c) => c.pos)) };
 }
 
-export function checksOf(r) {
+function checksOf(r) {
     const rows = r.states || [];
     return [
         { id: 1, name: `every DAT call along the kernel's runs within ${CALL_BOUND} m of the port's on the same inputs`,

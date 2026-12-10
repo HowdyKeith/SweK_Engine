@@ -23,7 +23,7 @@ export function firstOver(gaps, limit = C.KEY.maxGap) {
     return null;
 }
 
-export const acceptedOf = (p) => cheapestPassing(p.table) ?? "NONE";
+const acceptedOf = (p) => cheapestPassing(p.table) ?? "NONE";
 
 export function verdictOf(r) {
     const by = Object.fromEntries((r.sheets || []).map((p) => [p.scene, acceptedOf(p)]));

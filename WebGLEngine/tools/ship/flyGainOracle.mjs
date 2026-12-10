@@ -21,7 +21,7 @@ import { MirrorTally } from "../../brain/rl/mirrorTally.mjs";
 import { mixedLives } from "../../brain/rl/mixedLives.mjs";
 
 export { SO };
-export const N_LIVES = 1200, RESULTS = "brain/flyGainOracleRound.jsonl", SEED = 20261212, G = 2, TAU = 175, RECHECK = 50, BAR = 0.02;
+const N_LIVES = 1200, RESULTS = "brain/flyGainOracleRound.jsonl", SEED = 20261212, G = 2, TAU = 175, RECHECK = 50, BAR = 0.02;
 export const H1 = mixedLives(780000000, N_LIVES), H2 = mixedLives(790000000, N_LIVES), SETS = Object.freeze({ 1: H1, 2: H2 });
 export const { ARMS, SEEDS } = SO;
 export const WAYS = Object.freeze(["before", "len", "mirror"]);
@@ -43,7 +43,7 @@ export function flyOne(arm, s, k, F, lives = SETS[k]) {
 }
 const okArr = (v, n) => Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x) && x >= 0 && x <= 1);
 /** See the header: [] when every fly is there once on each set with its committed weights, every life whole three ways, the recheck the same. */
-export function checkRecords(lines, ALL) {
+function checkRecords(lines, ALL) {
     const bad = [], F = A.flightF(ALL), fl = lines.filter((r) => r && r.kind === "fly");
     for (const arm of ARMS) for (const s of SEEDS) for (const k of [1, 2]) { const c = fl.filter((r) => r.arm === arm && r.s === s && r.set === k).length; if (c !== 1) bad.push(`${arm} draw ${s} on ${setName(k)} is there ${c} times (once is registered)`); }
     for (const r of lines) {

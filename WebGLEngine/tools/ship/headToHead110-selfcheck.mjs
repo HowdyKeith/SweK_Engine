@@ -73,5 +73,12 @@ v(T(9e-7, 9.85e-6, 8.2e-7), G, "NOT WEIGHED -- check 2", "F64 CROSSED 8.20e-7");
 { const L = H.report(T(9e-7), G);
   ok("!! the report: verdict first, two check lines, a row an arm", L[0] === "H110: EXPLAINED" && L.filter((l) => /^  check [12] (PASS|FAIL)/.test(l)).length === 2 && L.length === 6 && /^  EE32\+VT32\s+FOLDED 9\.00e-7/.test(L[5]), JSON.stringify(L)); }
 
+// v4944 (definitionGates): table is imported by headToHead110Cmd.mjs and headToHead112Cmd.mjs, so it is exercised here by name.
+// SABOTAGE, restored (isolated copy): the EE32+VT32 arm removed -> the table row red by name.
+{ const t = H.table(FX), cases = FX.contact.filter((c) => c.case !== "clear").map((c) => c.case);
+  ok("!! table: one row per arm (F64, EE32, EE32+VT32), each over every non-clear case; F64's FOLDED is H106's 9.85e-6 and equals the hook-free gap",
+     Object.keys(t).join() === "F64,EE32,EE32+VT32" && Object.values(t).every((row) => Object.keys(row).join() === cases.join()) &&
+     t.F64.folded.toExponential(2) === "9.85e-6" && t.F64.folded === H.selfContactGap(folded, null).gap, JSON.stringify(t)); }
+
 console.log("headToHead110-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 process.exitCode = fails ? 1 : 0;

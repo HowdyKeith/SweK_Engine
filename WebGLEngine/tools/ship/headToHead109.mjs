@@ -12,7 +12,8 @@ import { meshGraph } from "../../physics/learned/nedoNet.mjs";
 import { createState, step, stepAsync, datProject, datRadius, NEDO_SOLVER } from "../../physics/learned/nedoSolver.mjs";
 import { forward } from "../../physics/learned/nedoNet.mjs";
 
-export const POS_BOUND = 1e-6, STEP_BOUND = 1e-5, SOLVER_STEPS = 3, SOLVER_ITERS = 20, TIMING_CALLS = 5;
+export const POS_BOUND = 1e-6, STEP_BOUND = 1e-5, SOLVER_STEPS = 3, SOLVER_ITERS = 20;
+const TIMING_CALLS = 5;
 export const port = async (o, d, p, f, e, g) => SC.datFractions(o, d, p, f, e, g);
 export const same = (a, b) => a.length === b.length && a.every((q, i) => Object.is(q, b[i]));
 
@@ -80,7 +81,7 @@ export const roundingFloor = (W, steps = SOLVER_STEPS, iterations = SOLVER_ITERS
 
 // ---------- check 4: without opts.dat, the tree before the round ----------
 export async function identity(W, ENG) {
-    const hang = JSON.parse(fs.readFileSync(ENG + "/tools/ship/h107-hang3-solver.json", "utf8"));
+    const hang = JSON.parse(fs.readFileSync(ENG + "/tools/ship/h107-hang3-solver.json", "utf8")).values;
     const fold = JSON.parse(fs.readFileSync(ENG + "/tools/ship/h109-fold2-solver.json", "utf8")).positions;
     const hs = X96.sceneOf("HANG"), hm = X96.modelOf(hs), hg = meshGraph(hm.n, hm.edges), network = async (i, p, gr) => forward(W, i, p, gr);
     const runHang = async (async_) => { const st = createState(hs.rest, new Float64Array(hs.rest.length)), out = [];

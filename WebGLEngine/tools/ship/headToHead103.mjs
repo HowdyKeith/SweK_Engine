@@ -17,12 +17,12 @@ import * as X96 from "./headToHead96.mjs";
 import * as H98 from "./headToHead98.mjs";
 
 export const SIDES = Object.freeze([21, 41, 81]), REPS = 20, WARMUP = 3;
-export const TOL = H98.TOL;
+const TOL = H98.TOL;
 const finiteNum = (x) => typeof x === "number" && Number.isFinite(x);
 
 // The adapter rule (§2): a name that says the GPU is emulated or a software rasteriser is not this round's hardware.
 export const SOFTWARE = /swiftshader|llvmpipe|lavapipe|microsoft basic render|software/i;
-export const isHardware = (name) => typeof name === "string" && name.trim().length > 0 && !SOFTWARE.test(name);
+export const adapterIsHardware = (name) => typeof name === "string" && name.trim().length > 0 && !SOFTWARE.test(name);
 
 // A square sheet of side s at H96's spacing, two corners pinned, with H98's input waves (H98's timingInput at s = 21).
 export function sheetInput(side) {
@@ -49,7 +49,7 @@ export function smallestFaster(timing) {
     return "NONE";
 }
 
-export function verdictOf(r) {
+function verdictOf(r) {
     const [a, b] = H98.verdictOf(r).split("; ");
     const T = SIDES.map((s) => (r.timing || []).find((x) => x.side === s));
     const ms = (t, k) => (t && finiteNum(t[k]) ? t[k].toFixed(1) : "?");
@@ -61,7 +61,7 @@ export function verdictOf(r) {
 export function checksOf(r) {
     const fw = r.forward || [], sv = r.solver || {}, w = r.weights || {};
     return [
-        { name: "1 THE ADAPTER IS HARDWARE (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)", ok: isHardware(r.adapter) },
+        { name: "1 THE ADAPTER IS HARDWARE (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)", ok: adapterIsHardware(r.adapter) },
         { name: "2 THE FORWARD COMPARISON RAN ON ALL THREE FIXTURES", ok: fw.length === 3 && fw.every((c) => finiteNum(c.update) && finiteNum(c.logScale)) },
         { name: "3 THE SOLVER COMPARISON RAN: HANG THREE STEPS AND TWIST'S FIRST", ok: Array.isArray(sv.hang) && sv.hang.length === 3 && sv.hang.every(finiteNum) && Array.isArray(sv.twist) && sv.twist.length >= 1 && finiteNum(sv.twist[0]) },
         { name: `4 EVERY TIMING IS A FINITE POSITIVE MS OVER ${REPS} CALLS AT EACH OF ${SIDES.join(", ")}`, ok: SIDES.every((s) => { const t = (r.timing || []).find((x) => x.side === s); return t && t.reps === REPS && t.n === s * s && finiteNum(t.gpuMs) && t.gpuMs > 0 && finiteNum(t.jsMs) && t.jsMs > 0; }) },
@@ -73,7 +73,7 @@ export function report(r) {
     const lines = [];
     lines.push(`ADAPTER ${r.adapter || "?"}`);
     if (r.notRun) { lines.push(`NOT RUN: no GPU could be opened here -- ${r.notRun}`); return lines; }
-    if (!isHardware(r.adapter) && !r.smoke) { lines.push(`NOT RUN: the adapter "${r.adapter || "?"}" is not hardware (H103 §2); nothing was measured`); return lines; }
+    if (!adapterIsHardware(r.adapter) && !r.smoke) { lines.push(`NOT RUN: the adapter "${r.adapter || "?"}" is not hardware (H103 §2); nothing was measured`); return lines; }
     for (const c of r.forward || []) lines.push(`FORWARD ${c.case} (${c.n} vertices): update ${c.update.toExponential(2)} of the largest, log scale ${c.logScale.toExponential(2)}`);
     for (const [k, v] of Object.entries(r.solver || {})) lines.push(`SOLVER ${k}: ${v.map((d) => d.toExponential(2)).join(" / ")} m after steps 1-3${k === "twist" ? " (three-step distance REPORTED)" : ""}`);
     for (const t of r.timing || []) lines.push(`TIMING ${t.side}x${t.side} (${t.n} vertices), ${t.reps} calls after ${WARMUP} warm-up: GPU ${t.gpuMs.toFixed(2)} ms, JavaScript ${t.jsMs.toFixed(2)} ms`);

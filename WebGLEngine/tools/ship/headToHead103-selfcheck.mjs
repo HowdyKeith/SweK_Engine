@@ -19,8 +19,8 @@ const ok = (name, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + na
 const J = JSON.stringify;
 
 ok("1 the adapter rule: SwiftShader, llvmpipe, lavapipe, Microsoft Basic Render and 'software' are not hardware; a named GPU is; an empty or missing name is not",
-   ["google / swiftshader / SwiftShader driver 5.0.0", "mesa / llvmpipe (LLVM 17.0.6, 256 bits)", "lavapipe", "Microsoft Basic Render Driver", "some software adapter"].every((n) => !H.isHardware(n)) &&
-   H.isHardware("nvidia / pascal / NVIDIA GeForce GTX 1080") && H.isHardware("intel / gen-9 / Intel(R) HD Graphics 630") && !H.isHardware("") && !H.isHardware(null) && !H.isHardware("   "));
+   ["google / swiftshader / SwiftShader driver 5.0.0", "mesa / llvmpipe (LLVM 17.0.6, 256 bits)", "lavapipe", "Microsoft Basic Render Driver", "some software adapter"].every((n) => !H.adapterIsHardware(n)) &&
+   H.adapterIsHardware("nvidia / pascal / NVIDIA GeForce GTX 1080") && H.adapterIsHardware("intel / gen-9 / Intel(R) HD Graphics 630") && !H.adapterIsHardware("") && !H.adapterIsHardware(null) && !H.adapterIsHardware("   "));
 
 { const a = H.sheetInput(21), b = H98.timingInput();
   ok("2 the 21x21 sheet is H98's timing input: the same vertex count, graph, pins and input waves",
@@ -74,7 +74,7 @@ const green = () => ({
 { const cmd = fs.readFileSync(new URL("./headToHead103Cmd.mjs", import.meta.url), "utf8");
   const plan = JSON.parse(fs.readFileSync(new URL("./rigOrder.json", import.meta.url), "utf8")), j = plan.jobs.find((x) => x.round === "103");
   ok("8 the command offers the rig runner's `read` phase, refuses a software adapter before opening a device, and writes a smoke beside the result, never as it",
-     /args\[0\] === "read"/.test(cmd) && /if \(!H\.isHardware\(name\) && !SMOKE\) \{ write\(r\); exitCleanly\(0\); return; \}/.test(cmd) && /head-to-head103-smoke\.json/.test(cmd));
+     /args\[0\] === "read"/.test(cmd) && /if \(!H\.adapterIsHardware\(name\) && !SMOKE\) \{ write\(r\); exitCleanly\(0\); return; \}/.test(cmd) && /head-to-head103-smoke\.json/.test(cmd));
   ok("9 the rig order has H103, needing a GPU", !!j && j.target && j.target.gpu === "required", J(j)); }
 
 console.log("headToHead103-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));

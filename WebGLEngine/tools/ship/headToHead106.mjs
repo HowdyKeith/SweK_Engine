@@ -10,8 +10,8 @@
 import * as IP from "../../physics/xpbd/incrementalPotential.mjs";
 import * as SC from "../../physics/xpbd/clothSelfContact.mjs";
 
-export const TERM_REL = 1e-5, TERM_ABS = 1e-12, GRAD_REL = 1e-6, EXACT_REL = 1e-6, FD_H = 1e-8;
-export const CASES = Object.freeze(["folded", "crossed", "clear"]);
+const TERM_REL = 1e-5, TERM_ABS = 1e-12, GRAD_REL = 1e-6, EXACT_REL = 1e-6, FD_H = 1e-8;
+const CASES = Object.freeze(["folded", "crossed", "clear"]);
 
 export function caseOf(c) {
     const n = c.rest.length / 3, m = IP.buildClothModel(c.rest, c.faces, c.pinned.map(Boolean), IP.NEDO_MATERIAL);
@@ -45,7 +45,7 @@ export function caseOf(c) {
 }
 
 // identity: { fixtures: bool (H96's selfcheck green), hang: bool (3-step HANG reference bit-identical before/after) }
-export function checksOf(rows, identity) {
+function checksOf(rows, identity) {
     const by = Object.fromEntries(rows.map((r) => [r.case, r]));
     const all = CASES.every((k) => by[k]);
     return [

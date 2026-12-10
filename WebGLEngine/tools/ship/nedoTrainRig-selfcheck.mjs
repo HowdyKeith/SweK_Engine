@@ -23,6 +23,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 let fails = 0, finished = false;
 const died = (e) => { console.log("  FAIL  !! THE GATE THREW before it finished: " + String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)); process.exitCode = 1; };
 process.on("uncaughtException", died); process.on("unhandledRejection", died);
@@ -213,7 +214,7 @@ sec("10. H114: THE SAME RECIPE AT BATCH SIZE 4, FOR AN 8 GB GPU (registered 2026
         /"--variant", "114"/.test(c114) && /args\.includes\("--variant"\)/.test(c114) && /args\[0\] === "read"/.test(c114) &&
         /"train\.py", "--config", V\.config/.test(c100) && /d\.length !== 1/.test(c100) && /X\.prereqs\(pr, V\)/.test(c100) && /`head-to-head\$\{R\}`/.test(c100) && /`swek-h\$\{R\}`/.test(c100));
     const { spawnSync } = await import("node:child_process");
-    const run = spawnSync(process.execPath, [new URL("./headToHead114Cmd.mjs", import.meta.url).pathname, "check"], { encoding: "utf8", env: { ...process.env, SWEK_NEDO_HOME: "", PATH: "" } });
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL("./headToHead114Cmd.mjs", import.meta.url)), "check"], { encoding: "utf8", env: { ...process.env, SWEK_NEDO_HOME: "", PATH: "" } });
     ok("!! H114's check, run here with no GPU: NOT RUN, asking for 7680 MiB", run.status === 0 && /^NOT RUN: /m.test(run.stdout) && /at least 7680 MiB/.test(run.stdout), (run.stdout || run.stderr).split("\n")[1]);
 }
 finished = true;
