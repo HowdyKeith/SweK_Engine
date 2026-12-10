@@ -1,0 +1,19 @@
+
+=== 2026-12-10T22:24:56.428Z node tools/ship/headToHead104Cmd.mjs read
+[h104] 3 sheets in parallel; reference h101; 300 steps per adjudication
+[h104] reference h101; 300 steps per adjudication; weights 4eb429bf5557
+HANG at 5: REFUSED -- median 2.00e-2, largest 1.52e-1, first step over 0.1 117, ran 300 of 300
+HANG at 10: ACCEPTED -- median 3.72e-4, largest 6.43e-2, first step over 0.1 none, ran 300 of 300
+HANG at 20: ACCEPTED -- median 1.20e-6, largest 2.11e-4, first step over 0.1 none, ran 300 of 300
+DRAPE at 5: REFUSED -- median 5.01e-2, largest 5.19e-1, first step over 0.1 12, ran 300 of 300
+DRAPE at 10: REFUSED -- median 5.12e-2, largest 4.04e-1, first step over 0.1 80, ran 300 of 300
+DRAPE at 20: REFUSED -- median 1.66e-2, largest 5.43e-1, first step over 0.1 80, ran 300 of 300
+TWIST at 5: REFUSED -- median 3.03e-2, largest 2.13e+2, first step over 0.1 1, ran 300 of 300
+TWIST at 10: REFUSED -- median 3.63e-4, largest 4.28e+0, first step over 0.1 1, ran 300 of 300
+TWIST at 20: ACCEPTED -- median 6.44e-7, largest 2.14e-3, first step over 0.1 none, ran 300 of 300
+PASS  CHECK 1 EVERY COUNT ON EVERY SHEET RAN ITS 300 STEPS OR STOPPED ON A NON-FINITE POSITION
+PASS  CHECK 2 THE REFERENCE IS H101'S, RECORDED ON THE RUN AND ON EVERY ADJUDICATION
+PASS  CHECK 3 THE WEIGHTS ARE H97'S FILE (SHA, CHECKPOINT AND COUNT AS ITS MANIFEST)
+PASS  CHECK 4 THE KEY AND COUNTS ARE H102'S CONSTANTS (MEDIAN 0.01, LARGEST 0.1; 5, 10, 20)
+VERDICT OVER 300 STEPS THE ROUNDHOUSE ACCEPTS: HANG 10 / DRAPE NONE / TWIST 20; THE SAME COUNT AS OVER 60 STEPS IN 2 OF 3
+[h104] 1340 s; written brain/rig-results/head-to-head104.json
