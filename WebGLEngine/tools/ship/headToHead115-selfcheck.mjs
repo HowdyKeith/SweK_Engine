@@ -125,3 +125,8 @@ process.exit(fails === 0 ? 0 : 1);
 //   H2 check 5 skipping the last step and H4 D accepting a gap that only stays level were 0 RED AT FIRST: the fabricated prior was nudged at
 //   step 150 only, and the "does not fall" case had 200 iterations at 0.9 against 20 at 0.3, which is not falling under either rule. The
 //   inputs were fixed (a nudge at step 299 too; HANG 0.9 -> 0.3 -> 0.3), and both went 1 red.
+// SABOTAGE LOG (2026-12-10, H116's fallback, section 3b): 4 mutants of tools/ship/headToHead96.mjs, each restored byte for byte.
+//   J1 runScene never calling the fallback -> 1 red (the stall row, through runScene). J2 keeping the worse of the two answers -> 1 red (the same).
+//   J3 the fallback's memory 50 instead of 400 -> 2 red (the settings row; the stall row, which memory 50 does not rescue). J4 the fallback run on
+//   every solve -> 1 red (a solve H101 finishes is no longer H101's to the last digit). The stall row first called the fallback's settings directly,
+//   which J1 would have left green; it was moved through runScene before any sabotage was run.
