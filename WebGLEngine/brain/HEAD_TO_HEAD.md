@@ -4679,3 +4679,24 @@ Check 1 FAIL by 0.08% (1.0008e-6 against 1e-6); check 2 PASS (F64 reproduces H10
 **H106's check 3 stays FAIL**, as said before the run: CLEAR's 2.12e-6 has no self-contact in it. Nothing in the port changes: its float64 closest points are the ones central differences agree with (H106 check 4), and `opts.closest` is off unless a caller hands one in.
 
 **Predictions.** EXPLAINED (45%): wrong, by 0.08%. PARTLY (35%): right. NOT EXPLAINED (20%): wrong. EE32+VT32 better than EE32 on FOLDED (40%): right.
+
+## Round H109, RESULT (2026-12-10): WGSL DAT: NOT PORTED -- check 3, and the check sits under the solver's own float32 floor
+
+`node tools/ship/headToHead109Cmd.mjs run`, here on SwiftShader; `brain/rig-results/head-to-head109.json`. Gate: `tools/ship/headToHead109-selfcheck.mjs`.
+
+| check | result | numbers |
+|---|---|---|
+| 1 NeDO's three DAT cases | PASS | through 45/45 cut, 1.26e-7 m; graze 27/27, 5.55e-8 m; apart 0/0 |
+| 2 against the port, three folded states | PASS | 3 m/s: 189/189 cut, 4.98e-8 m over 11,218 pairs; 0.5 m/s: 0 cut; FOLD after 250 NeDO-SC steps: 0 cut over 11,811 pairs |
+| 3 the solver, kernel vs port, 3 steps x 20 iterations | **FAIL** | 3.96e-4, 4.63e-4, 9.50e-4 m against 1e-5 m |
+| 4 identity without `opts.dat` | PASS | HANG and FOLD, `step()` and `stepAsync()`, bit for bit |
+
+Reported, not graded: the port's own fractions rounded to float32, in the same solver, move the same three steps **1.50e-4, 3.44e-4, 6.95e-4 m** (amendment 2). DAT call time on SwiftShader: port 22.3 ms, kernel 7.1 ms over 11,218 pairs.
+
+**What it says.** The kernel computes DAT correctly: on every call it was given it cut the same vertices as NeDO or the port, to within 1.3e-7 m. The solver fails check 3 because it carries any float32 rounding of the fractions a thousandfold or more over 20 iterations. Rounding the port's own fractions, with no kernel anywhere, already lands 15 to 70 times over the bar. The kernel's step gap is 1.4 to 2.6 times that floor, which is the order you'd expect from a float32 computation that rounds intermediates as well as the result. Check 3's 1e-5 m was borrowed from H107's float64-against-float64 comparison, and it can't separate a correct float32 kernel from a wrong one. That was seen while building (amendment 2) and the bar wasn't moved.
+
+**Two of check 2's states are weaker than registered.** At 0.5 m/s and after 250 NeDO-SC steps, nothing was cut, so on those states the check only shows that both agree there's nothing to cut. The 3 m/s state is the one with cuts in it.
+
+**What follows.** The kernel can drive the solver in the browser. Its steps then differ from the JS port's by under 1 mm, the same order as rounding the port to float32. Any later round that grades a float32 solver path against the float64 port should take its bar from the float32 floor measured first, not from H107's.
+
+**Predictions.** Check 1 (80%): right. Check 2 (65%): right. Check 3 (70%): wrong. Kernel faster than the port on SwiftShader (40%): right, 3.1x.
