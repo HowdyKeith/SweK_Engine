@@ -1709,3 +1709,13 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if the predicted high-contrast gap (mean over 0.6, 0.8, 1) lies within 0.087 to 0.261 (half to one and a half times 0.174) in at least 3 of 4 cases. Otherwise NOT SUPPORTED. The 0.174 comes from the Round 78 split chosen after seeing the data, so this is a comparison with a target I set post hoc.
 **Predictions.** P1: the predicted high gap is above 0 in all four cases: 80%. P2 (the rule): 20%. Verdict NOT SUPPORTED: 80%.
 **NOT CHECKED:** the low-contrast gap against the observed -0.047 is printed but is not in the rule; a held-out version; the sign of the readout slope is reported, not constrained.
+
+
+## Round 81 RESULT (2026-12-10; read once with `tools/crabProb81Agg.py`, output as printed)
+**NOT SUPPORTED** (2 of 4 cases in the band; the rule needed 3). P1 held (4 of 4 above 0); P2 failed, but by less than I predicted (I gave the rule 20%).
+- Readout slopes (grey-fitted): G1 +15.23, G2 +11.73, G3 +9.35, exponential +3.80 (all positive: more R, more response).
+- Predicted high-contrast gap (mean over 0.6, 0.8, 1; observed +0.174): G1 +0.176 (in band), G2 +0.118 (in band), G3 +0.014 (out), exponential +0.085 (out by 0.002, band floor 0.087).
+- Predicted low-contrast gap (0.2, 0.4; observed -0.047): G1 +0.059, G2 +0.024, G3 -0.040, exponential +0.061. Only G3 has the animals' sign, and G3 has no high-contrast gap.
+- Cells at 0.6 (observed static 0.608, moving 0.460): G1 predicts 0.643 and 0.404; G2 0.582 and 0.452; exponential 0.627 and 0.520.
+- *Inference.* Read as a gap in probability, the crab network's two collision-course cases with the largest high-contrast gaps match the animals' size (+0.176 and +0.118 against +0.174), which the likelihood tests in Rounds 64 and 80 could not show. It does not reproduce the low-contrast reversal (predicted gap at 0.2, 0.4 is positive or about zero in all cases), and G3 and the exponential are weaker. The constants of G1, G2 and G3 were chosen on the plain/static cells earlier in the series using the data (Rounds 56 to 58); the band's target was set after seeing the data (Round 78). So this is a descriptive match to a post hoc target, not a validation, and the match at one or two geometries out of four is the kind of result the series has repeatedly found does not generalise.
+- **NOT CHECKED:** a held-out version (readout and constants fitted without the stripe trials, scored on the held-out crabs' high-contrast gap), a bootstrap interval on the predicted gap, and whether the gap at 0.6 to 1 comes from the drift gain or the texture masking terms.
