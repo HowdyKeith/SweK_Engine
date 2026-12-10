@@ -18,7 +18,9 @@ def load(part, kind):
     trajs = []
     for f in sorted(glob.glob(f"{base}{part}/{kind}/UV_flow_samples/*.npy")):
         arr = np.load(f, allow_pickle=True)
-        for t in arr: trajs.append(eff(np.asarray([np.stack(s) for s in t], np.float64)) if kind != "rotation" else eff(np.asarray(t, np.float64)))
+        for t in arr:
+            if kind == "rotation": trajs.append(eff(np.asarray(t, np.float64)))
+            else: trajs.append(eff(np.asarray([np.stack([np.asarray(u, np.float64) if np.ndim(u) == 2 else np.zeros((K * K, 4)) for u in step]) for step in t], np.float64)))  # a unit without a flow field at a step is zeros, as in the repository's loader
     return trajs
 rng_d = np.random.default_rng(a.seed_data); Xtr, ytr, test = [], [], []
 for kind, lab in (("hit", 1), ("miss", 0), ("retreat", 0), ("rotation", 0)):
