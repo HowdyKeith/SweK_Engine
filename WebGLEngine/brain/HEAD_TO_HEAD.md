@@ -4700,3 +4700,32 @@ Reported, not graded: the port's own fractions rounded to float32, in the same s
 **What follows.** The kernel can drive the solver in the browser. Its steps then differ from the JS port's by under 1 mm, the same order as rounding the port to float32. Any later round that grades a float32 solver path against the float64 port should take its bar from the float32 floor measured first, not from H107's.
 
 **Predictions.** Check 1 (80%): right. Check 2 (65%): right. Check 3 (70%): wrong. Kernel faster than the port on SwiftShader (40%): right, 3.1x.
+
+## Round H111, REGISTERED (2026-12-10): the GPU DAT kernel against a bar taken from the float32 floor
+
+**Why.** H109 found the kernel cuts what the port cuts, to 1.3e-7 m on every call it was graded on, but failed its check 3 (solver steps within 1e-5 m of the port's) because the solver carries ANY float32 rounding of the fractions a thousandfold: the port's own fractions rounded to float32 already moved the steps 1.5e-4 to 7e-4 m. This round grades the kernel against that floor, on states H109 did not use. **Said before it runs:** the bar below (3x the floor) was chosen after seeing H109's ratios of kernel gap to floor, 2.6, 1.35 and 1.37 on its three steps. It is close to H109's worst on purpose; the new states are what make the round a test.
+
+**What runs.** Three folded states not used before: FOLD's sheet folded as in H109 with its far half moving at 2, 4 and 5 m/s. From each, three solver steps at 20 iterations, once with the kernel answering DAT and once with the port. Beside them, the float32 floor for each step: the same three steps with the port's fractions perturbed at float32's scale, in five arms -- rounded to float32 (H109's), and four seeds of independent relative noise uniform in +/-2^-24 on each cut fraction. A step's floor is the largest gap any of the five arms makes from the port's step.
+
+**Checks.**
+1. Inside the kernel-driven runs, on EVERY DAT call the solver makes: the kernel's fractions against the port's on that call's own inputs, positions after the cut within 1e-6 m (H109 check 2's bound, now along the trajectory, not only at its start).
+2. Every step's kernel-vs-port gap is at most 3x that step's floor (9 steps).
+3. Identity: H109's check 4 (without `opts.dat`, `step()` and `stepAsync()` bit for bit) and H109's gate green.
+
+**Verdict.** `WGSL DAT: PORTED` if 1 and 2 pass with 3; `NOT PORTED -- check k` naming the first failure; NOT WEIGHED if 3 fails. Reported, not graded: each step's ratio to its floor, the number of DAT calls checked, and how many of them cut anything.
+
+**Predictions.** Check 1: 85%. Check 2: 60%. PORTED: 55%.
+
+## Round H112, REGISTERED (2026-12-10): is H106's last gap (CLEAR, 2.12e-6, no self-contact) NeDO's float32 too?
+
+**Why.** H106 check 3 failed on FOLDED (9.84e-6) and CLEAR (2.12e-6). H110 showed FOLDED's self-contact share is NeDO's float32 closest points. CLEAR has no pairs, so its 2.12e-6 is the elastic port (inertia, gravity, stretching, bending) against NeDO's float32 on a sharply folded sheet. This round tests whether float32 arithmetic in those terms accounts for it.
+
+**What is built.** In the round's library, a copy of `evaluate`'s inertia, gravity, stretching and bending gradient (the 'nedo' gradient, no planes, no pairs -- CLEAR's terms), in the port's operation order, with every arithmetic result passed through a rounding function `r` and every input (positions, inertial target, masses, areas, dmInv, bending weights, material constants) passed through `r` first. Arms: F64 (`r` the identity) and ALL32 (`r` = Math.fround). **Said before it runs:** the port's operation order is not necessarily NeDO's (Warp kernels); a float32 emulation in a different order can only be compared at the size of the effect, not bit for bit.
+
+**Checks.**
+1. ALL32 on CLEAR: the gradient within 1e-6 of the largest component of NeDO's (`gradNoPairs` from `tools/ship/nedo-contact-fixtures.json`; H106's GRAD_REL).
+2. Identity: F64 reproduces `IP.evaluate(..., { gradient: "nedo" })` bit for bit on all three cases without pairs, and H106's and H110's gates are green.
+
+**Verdict.** `EXPLAINED` if check 1 passes; `PARTLY` if ALL32's CLEAR gap is above 1e-6 but at most half of F64's (2.12e-6, so 1.06e-6); `NOT EXPLAINED` otherwise; NOT WEIGHED if check 2 fails. Reported, not graded: ALL32 on FOLDED and CROSSED without pairs (F64 already matches NeDO there to 8e-9 and 1.5e-8; if ALL32 makes those worse, the operation orders differ and the CLEAR number should be read with that in mind).
+
+**Predictions.** EXPLAINED 35%, PARTLY 35%, NOT EXPLAINED 30%. ALL32 makes FOLDED or CROSSED (without pairs) worse than F64: 60%.
