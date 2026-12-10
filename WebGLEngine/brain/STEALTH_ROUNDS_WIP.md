@@ -1608,3 +1608,11 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Why.** Round 74's "NOT CHECKED" list had a bootstrap interval on M2 - M1 (+1.47 at T 1.25 s). Without it I cannot say whether +1.4 to +1.5 is distinguishable from zero. **Setup.** The Round 74 models and folds; the held-out log-likelihood is summed per crab, the median over the 14 inward solutions taken per crab, and the 55 crabs are resampled 10000 times (seed 1); 95 percent percentile intervals of the summed difference.
 **Verdict rule.** SUPPORTED if the lower end of the inward M2 - M1 interval is above 0 at T 1.25 or 2.5 s. Otherwise NOT SUPPORTED.
 **Predictions.** P1: the M1 - M0 interval includes 0: 75%. P2: the inward M2 - M1 interval at 1.25 s includes 0: 80%. Verdict NOT SUPPORTED: 78%.
+
+
+## Round 75 RESULT (2026-12-10; read once with `tools/zhouOffsets75Agg.py`, output as printed)
+**NOT SUPPORTED.** P1 and P2 held. A first run of the aggregator crashed (my function `ci` shadowed the contrast-index array of the code copied from Round 74); I renamed it and committed before any result was printed.
+- M1 - M0 (a free moving shift over per-contrast offsets): +1.41, 95% interval [-3.74, +6.31].
+- Inward M2 - M1 at T 1.25 s: +1.48 [-4.53, +6.87]; at 2.5 s: -0.37 [-3.05, +2.07].
+- Every interval includes 0 by a wide margin (half-widths 2.5 to 5.7 units), so the gains of Round 64 and Round 74 (+1.4 to +2.5) are not distinguishable from zero, and neither are the differences between the unit's response and a single moving shift. This also qualifies Round 64's +2.48 at G1 (its own interval was not computed; not checked here).
+- The resampling is over 55 crabs, one data file; the intervals say how much the sum moves with which crabs are drawn, not whether the model form is right.
