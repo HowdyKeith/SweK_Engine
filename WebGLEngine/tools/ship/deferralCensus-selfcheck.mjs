@@ -329,8 +329,8 @@ sec("6. *** THIRTY NOTES READ, THIRTEEN ALREADY SETTLED -- EACH HELD AGAINST A D
     // 2026-11-30: TWO undecided hits left the class by being PAID and deleted, not by a SETTLED marker (satisfied unchanged): bomber.mjs's faster fighter class and bomber.html's trained gunner network
     //   ('a later round' both; docs/BOMBER-FASTER-FIGHTER.md, docs/BOMBER-GUNNER-TRAINING.md). They are counted here by name, apart from the settled tranches.
     const PAID_AND_REMOVED = 2;
-    ok("the tranches account for the record's move EXACTLY: main's 13 plus the ledger pass's 12, plus this line's second tranche (5) and the backlog's 2, less the one hit both settled, from the counts v4906 left (and the 2 paid and deleted on 2026-11-30 out of the undecided class apart)",
-        REC.satisfied - 8 === T.length + LEDGER_PASS_NEW + BRANCH_LINE && 217 - REC.undecided + V4934_NEW_UNDECIDED - PAID_AND_REMOVED === T.length + LEDGER_PASS_NEW + BRANCH_LINE,
+    ok("the tranches account for the record's move EXACTLY: main's 13 plus the ledger pass's 12, plus this line's second tranche (5) and the backlog's 2, less the one hit both settled, from the counts v4906 left (and the 2 paid and deleted on 2026-11-30 out of the undecided class apart), plus the third tranche (2026-12-10)",
+        REC.satisfied - 8 === T.length + LEDGER_PASS_NEW + BRANCH_LINE + D.SETTLED_TRANCHE_THREE.length && 217 - REC.undecided + V4934_NEW_UNDECIDED - PAID_AND_REMOVED === T.length + LEDGER_PASS_NEW + BRANCH_LINE + D.SETTLED_TRANCHE_THREE.length,
         `satisfied 8 -> ${REC.satisfied}, undecided 217 -> ${REC.undecided}. The other seventeen were read and are still open; ` +
         "they stay undecided because nothing structural decides them, and the ones no entry named were filed as backlog entries");
 }
@@ -357,6 +357,27 @@ sec("6b. *** THIRTY MORE READ, FIVE SETTLED -- EACH HELD AGAINST A DECLARATION *
     ok("!! *** and every one is held against a DECLARATION in the tree ***", missing.length === 0 && T2.every((t) => t.decl.length > 0),
         missing.length ? "the work a marker points at is gone: " + missing.join("; ") : T2.reduce((n, t) => n + t.decl.length, 0) + " declarations: chunk inBounds and its air read, the escTol sweep and its knob, flyAudits, FRAG_SRC_DEPTH and gl_FragDepth, the folds7 result");
 }
+
+// ---- 6c. THE THIRD TRANCHE, 2026-12-10 -----------------------------------------------------------------------
+sec("6c. *** THE LEDGER'S 147 OWED ROWS READ: TEN SETTLED -- EACH HELD AGAINST A DECLARATION ***");
+{
+    const T3 = D.SETTLED_TRANCHE_THREE, earlier = [...D.SETTLED_TRANCHE_AFTER_V4928, ...D.SETTLED_TRANCHE_TWO, ...D.SETTLED_BY_BACKLOG];
+    const readRel = (rel) => { try { return fs.readFileSync(path.join(HERE, "../..", rel), "utf8"); } catch { return null; } };
+    const unmarked = T3.filter((t) => {
+        const src = readRel(t.file); if (src === null) return true;
+        const L = src.split("\n"), tag = new RegExp("SETTLED at " + t.settledAt + "\\b");
+        return !L.some((l, i) => D.TIGHT.test(l) && D.classifyLine(t.file, l, L[i - 1] || "", L[i + 1] || "") === D.CLASS.SATISFIED && (tag.test(l) || tag.test(L[i + 1] || "")));
+    });
+    ok("!! ten settled notes carry SETTLED at <version> on the claim's line or the next, where the census sees it -- none of them a file an earlier tranche settled",
+        T3.length === 10 && new Set(T3.map((t) => t.file)).size === 10 && !T3.some((t) => earlier.some((u) => u.file === t.file)) && unmarked.length === 0,
+        unmarked.length ? "not adjacent or not classed satisfied: " + unmarked.map((t) => t.file).join(", ") : T3.map((t) => t.file.split("/").pop() + " " + t.settledAt).join("; "));
+    const missing = T3.flatMap((t) => t.decl.filter(([rel, re]) => { const src = readRel(rel); return src === null || !new RegExp(re).test(src); }).map(([rel, re]) => t.file + " -> " + rel + " /" + re + "/"));
+    ok("!! *** and every one is held against a DECLARATION in the tree ***", missing.length === 0 && T3.every((t) => t.decl.length > 0),
+        missing.length ? "the work a marker points at is gone: " + missing.join("; ") : T3.reduce((n, t) => n + t.decl.length, 0) + " declarations: demosReach, seatGunnerPolicy, the folds7 result, lensCorroborated, benardSweep's 1707.76, the airy/slit adoption, STREAMED, chunk inBounds, the accumulator lookahead, evaluateGuards");
+}
+// SABOTAGE LOG (2026-12-10, 6c; run, each restored, clean exit 0 after): K1 flightViews' marker v4827 -> v4828 -> 6c's marker row red by name,
+// exit 1. K2 benardSweep.mjs's 1707.76 -> 1707.7X in place -> 6c's declaration row red naming thermalScaling-selfcheck -> benardSweep, exit 1.
+// K3 flightViews' marker line deleted -> the frozen-record row red (satisfied 49 -> 48, undecided 177 -> 178) AND 6c's marker row, exit 1.
 
 console.log();
 if (fails) { console.log("deferralCensus-selfcheck: " + fails + " FAILURES"); process.exit(1); }

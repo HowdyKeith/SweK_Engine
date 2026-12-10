@@ -231,6 +231,7 @@ console.log("\n3. *** THE MEASUREMENT THAT SAYS NOT YET, RE-DERIVED FROM THE TRE
     ok("  and what was NOT measured is named, because that is where the answer could change",
         /streamed/.test(BUDGET.notMeasured) && BUDGET.dominatedByIsLoaded === false,
         BUDGET.notMeasured + " -- taking that number is a round of its own, and it is the one that would " +
+        // SETTLED at v4474: the streamed number was taken: gpu/glbTexture.mjs STREAMED.
         "overturn this verdict");
 
     // The record must not drift from the tree the way COMMIT_BELT_V4418 did: this re-derives and compares.

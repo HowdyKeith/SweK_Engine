@@ -12,6 +12,7 @@
 // A CRAFT WITH GUN SEATS (the bomber) has one 'gunner' view PER SEAT: a click goes plane -> pilot -> seat 1 -> seat 2 ... -> the last seat -> brain -> plane (nextWindow), the seat's view is seatCamera() looking along the turret and the
 // brain window adds, under the pilot's network, a row per seat (seatRows): what the gunner wants the seat to do and what it is doing, as fractions of the seat's arc. THE HAND GUNNER HAS NO NETWORK -- those rows are its rule's inputs
 // and outputs, said so in the label; a gunner brain that is a network (the fruit fly, the GPU Brain) is a later round.
+// SETTLED at v4827: a gunner brain that is a network exists: brain/seatGunnerPolicy.mjs (the GFC network as the hand of a gun seat, FEATURES/HIDDEN/OUTPUTS).
 //
 // Everything here is a pure function of the craft's state: a camera is { eye, target, up, fov } (a vertical field of view, radians) and project() puts a world point on that camera's picture, so the geometry is held headless by
 // render/flightViews-selfcheck.mjs and the page only hands the same camera to Three.js. WHAT IS NOT HERE, SAID PLAINLY: the drawing of the scene (the page does that) and any cockpit model -- the pilot's view has no canopy frame or

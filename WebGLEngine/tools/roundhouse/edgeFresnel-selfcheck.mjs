@@ -133,6 +133,7 @@ function csSimpson(v, n = 200000) {
         "No baseline contains an optics observable. Three rounds deferred on a cost that did not exist");
     console.log("  NOTE   three rounds have now each declined to adopt a fix for the same reason. That backlog is");
     console.log("         itself worth a round: one BASELINE regeneration could take the exact Airy constant, the");
+    // SETTLED at v2932: the regeneration was paid once: tools/roundhouse/airySlitAdoption-selfcheck.mjs records edge, airy and slit adopted.
     console.log("         refined slit and airy estimators, and a real edge check together, rather than paying");
     console.log("         the regeneration cost three times.");
 }

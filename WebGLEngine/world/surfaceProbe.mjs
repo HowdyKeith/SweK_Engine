@@ -76,6 +76,7 @@
 // rock. topSolidAt starts at chunkHeight - 1 and standHeightAt refuses any y with y + body > chunkHeight,
 // so neither ever reads out of range -- deliberately, not by luck. (The same unbounded index is a live
 // defect elsewhere in the engine and is filed as its own round; it is not repaired here.)
+// SETTLED at v4555: the unbounded chunk index elsewhere is fixed: world/chunk.js inBounds(), and get() out of range is air.
 "use strict";
 
 /** What a body needs: solid under the feet, and `body` cells of air from the feet up. */

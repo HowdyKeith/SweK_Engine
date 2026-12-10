@@ -1,28 +1,12 @@
 {
  "written": "2026-11-23",
  "captured": "2026-11-23, by hand from the deferral census's UNDECIDED rows read one by one (no tool writes this file); deferralLedger-selfcheck holds each row to the census",
- "what": "Adjudication of the deferral census's UNDECIDED rows (tools/ship/deferralCensus.mjs): one row per hit, keyed by file and a hash of the trimmed line, with a verdict. SETTLED hits are not here: they carry a `SETTLED at vNNNN` marker beside the claim and are counted by the census as satisfied.",
+ "what": "Adjudication of the deferral census's UNDECIDED rows (tools/ship/deferralCensus.mjs): one row per hit, keyed by file and a hash of the trimmed line, with a verdict. SETTLED hits are not here: they carry a `SETTLED at vNNNN` marker beside the claim and are counted by the census as satisfied. 2026-12-10 (the theme pass): the 147 OWED rows were read, a file read each; 28 left the ledger because their lines are SETTLED (18 already marked since the pass, 10 marked now and held in deferralCensus.mjs's SETTLED_TRANCHE_THREE), and 27 were re-read as not deferrals.",
  "verdicts": {
   "NOT_A_DEFERRAL": "the phrase is used for something else (a reader's note, a guard against a later change, a quotation); nothing is owed",
   "OWED_UNTRACKED": "the line states work as owed in its own round; it was NOT individually proven still open and no nextRounds entry names it, except through its theme entry"
  },
  "rows": [
-  {
-   "file": "ai/ColdStartPrimer.js",
-   "hash": "319136efcac0",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
-   "note": "//              mean posting a real workflow JSON — belongs in its own round."
-  },
-  {
-   "file": "bomber.html",
-   "hash": "cad079d4113d",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
-   "note": "and a gunner brain that is a network (a later round). The hit spheres can be shown (the box below): they are what a round has to reach, and "
-  },
   {
    "file": "brain/dogfightTask.mjs",
    "hash": "da96140df5c3",
@@ -70,14 +54,6 @@
    "theme": "render-and-gpu",
    "basis": "read of the line and its neighbours",
    "note": "\"render/tslSource.mjs and an effect through the door is its own round; this one opens the device\");"
-  },
-  {
-   "file": "gpu/glbTexture.mjs",
-   "hash": "0710f8b1e9de",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "* is a round of its own."
   },
   {
    "file": "gravity-waves.html",
@@ -129,10 +105,10 @@
   },
   {
    "file": "physics/blobSpace-selfcheck.mjs",
-   "hash": "283ec819509f",
+   "hash": "bfdf0271e778",
    "verdict": "OWED_UNTRACKED",
    "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
+   "basis": "read of the line and its neighbours; re-keyed 2026-12-10 to the edited line (same claim)",
    "note": "\"-- NOT DONE HERE, because changing the function is a different round from keying it.\");"
   },
   {
@@ -146,9 +122,8 @@
   {
    "file": "physics/character/groundProbe.mjs",
    "hash": "8824b24f1e3a",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// mesh.\" It is right that the oracle takes the topmost. Everything else about the sentence is worth a round."
   },
   {
@@ -176,36 +151,12 @@
    "note": "\"it is the dispersion relation plus an analysis of the scheme the tree already ships; a solver with a real g and a real depth is a separate "
   },
   {
-   "file": "physics/instruments.mjs",
-   "hash": "0e8fd3936aee",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
-   "note": "key: \"*** THE TERRAIN MODEL REPORTS A STAND HEIGHT INSIDE SOLID ROCK IN 6.0% TO 9.4% OF COLUMNS, AND NOTHING HAD EVER PUT THE TWO ANSWERS SI"
-  },
-  {
-   "file": "physics/mechanics/bomber.mjs",
-   "hash": "91fdc5fc9881",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
-   "note": "// it from behind by 10 m/s; at s = 4 it cannot catch it at all. Raising the scale needs a faster fighter class, which is a later round and "
-  },
-  {
    "file": "physics/mechanics/freeRotation-selfcheck.mjs",
    "hash": "268aa79123cd",
    "verdict": "OWED_UNTRACKED",
    "theme": "physics-fixtures",
    "basis": "read of the line and its neighbours",
    "note": "\"and its own round.\");"
-  },
-  {
-   "file": "physics/mechanics/freeRotation.mjs",
-   "hash": "343facddcfd2",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
-   "note": "// LINEAR ONLY, so neither backend will report w. The comparison is a separate round and it needs a decision"
   },
   {
    "file": "physics/mechanics/reposeOps-selfcheck.mjs",
@@ -218,9 +169,8 @@
   {
    "file": "physics/mesh/bvhPairOverlap-selfcheck.mjs",
    "hash": "d53813a1293d",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// triangle intersection math a LATER round would add, where degeneracy is a genuine numerical hazard) -- this"
   },
   {
@@ -320,14 +270,6 @@
    "note": "// THE FALSIFIER IS THE BOUNDARY, and it is why this is worth a round rather than a copy. A composed model must"
   },
   {
-   "file": "physics/sph/hydrostatic.mjs",
-   "hash": "9dddceae3405",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "physics-fixtures",
-   "basis": "read of the line and its neighbours",
-   "note": "// equation of state (Tait, gamma = 7) and is a round of its own; RECORDED, NOT FAKED.\""
-  },
-  {
    "file": "physics/sph/levelClaim-selfcheck.mjs",
    "hash": "bf4a8ba702cd",
    "verdict": "OWED_UNTRACKED",
@@ -368,28 +310,12 @@
    "note": "pred: \"Keith asked the question that catches the flaw: if I release three incrementals and he downloads only the most recent, does it includ"
   },
   {
-   "file": "render/aiPresenceOrbTsl.mjs",
-   "hash": "a421915f7d51",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "// `drive` -- the RESPONDING lean, 45 references -- for its own round. SETTLED and COMPLETE are"
-  },
-  {
    "file": "render/backendParity.mjs",
    "hash": "089d1a581cdb",
    "verdict": "NOT_A_DEFERRAL",
    "theme": "",
    "basis": "read",
    "note": "// *** AND A CORRECTION THIS FILE OWES ITS OWN ROUND. *** v4269 said the port could only be checked"
-  },
-  {
-   "file": "render/colourReach.mjs",
-   "hash": "6838da3926f5",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "* NOT CHANGED HERE: narrowing it moves this census and the hot one with it, and that is a round of its own. The count is"
   },
   {
    "file": "render/cubeBake-selfcheck.mjs",
@@ -424,36 +350,12 @@
    "note": "// `b < 0.66`, so it read as a threshold site worth a round, and no page runs it. Its comment \"BIOME"
   },
   {
-   "file": "render/fireColour-selfcheck.mjs",
-   "hash": "3c9d641c3f00",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "console.log(\"  ----  name meant two things for 4,412 versions, and widening that scan is its own round.\");"
-  },
-  {
-   "file": "render/fireColour.mjs",
-   "hash": "55aa00a4aeeb",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "// than repaired by widening the scan -- widening it is a round of its own, with its own count to argue about."
-  },
-  {
    "file": "render/fireColour.mjs",
    "hash": "04d2c18c4ea8",
    "verdict": "NOT_A_DEFERRAL",
    "theme": "",
    "basis": "read",
    "note": "/** What v4412 measured, so a later round reads a number rather than re-deriving one and calling it the same. */"
-  },
-  {
-   "file": "render/flightViews.mjs",
-   "hash": "8bb0424144ef",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "// and outputs, said so in the label; a gunner brain that is a network (the fruit fly, the GPU Brain) is a later round."
   },
   {
    "file": "render/flowCost-selfcheck.mjs",
@@ -472,28 +374,12 @@
    "note": "ok(\"*** the shipped default is NOT tuned on this sweep, and this row exists so that a later round cannot pretend it was ***\","
   },
   {
-   "file": "render/genGate-selfcheck.mjs",
-   "hash": "cec3bf777dcd",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "// hypothesis, the statistic and the threshold, and the measurement is a later round's. What is on trial here"
-  },
-  {
    "file": "render/kernelAudit-selfcheck.mjs",
    "hash": "5b053c04c8d2",
    "verdict": "OWED_UNTRACKED",
    "theme": "render-and-gpu",
    "basis": "read of the line and its neighbours",
    "note": "report(\"the footprint is NOT widened here: that moves every number temporalResolve-selfcheck records and is a round of its own. What v4570 c"
-  },
-  {
-   "file": "render/opticalFlowGPU.mjs",
-   "hash": "f46b770c7c49",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "* Wiring the device pyramid in is a later round and is named in the gate's closing line."
   },
   {
    "file": "render/ringFloor-selfcheck.mjs",
@@ -552,19 +438,10 @@
    "note": "\"number v4553 onward recorded and is still a round of its own.\");"
   },
   {
-   "file": "render/temporalTsl-selfcheck.mjs",
-   "hash": "78d19dcde495",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "render-and-gpu",
-   "basis": "read of the line and its neighbours",
-   "note": "// than the render resolution, which is the question FSR2's locks answer (render/temporalLock.mjs; a later round)"
-  },
-  {
    "file": "rig/cinematicShot-selfcheck.mjs",
    "hash": "57835ead092a",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// load). So the CAMERA gives way, which is a cinematic camera's own job. This check exists so a later round"
   },
   {
@@ -574,14 +451,6 @@
    "theme": "game-brain-and-ui",
    "basis": "read of the line and its neighbours",
    "note": "comment stripper should not be run over markup, and that is its own round. -->"
-  },
-  {
-   "file": "simulation/CSMapGenerator.js",
-   "hash": "9b6e0d101c34",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
-   "note": "// Real bomb semantics come in a later round."
   },
   {
    "file": "simulation/CSRoundManager.js",
@@ -598,14 +467,6 @@
    "theme": "game-brain-and-ui",
    "basis": "read of the line and its neighbours",
    "note": "// deferred to a later round."
-  },
-  {
-   "file": "simulation/SpaceSuit.js",
-   "hash": "e62c7c6273cf",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
-   "note": "// several brain-hook patches, and deserves its own round the way CSBomb.js got one after BossPhaseManager.js proved"
   },
   {
    "file": "simulation/lbm/onsetTrend-selfcheck.mjs",
@@ -704,14 +565,6 @@
    "note": "\"agree on a parameter shape, which is a different round and a much larger one\");"
   },
   {
-   "file": "tools/roundhouse/edgeFresnel-selfcheck.mjs",
-   "hash": "1dace8cee6a1",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "roundhouse-battery",
-   "basis": "read of the line and its neighbours",
-   "note": "console.log(\"         itself worth a round: one BASELINE regeneration could take the exact Airy constant, the\");"
-  },
-  {
    "file": "tools/roundhouse/externalLinalg-selfcheck.mjs",
    "hash": "d673660f0fc7",
    "verdict": "NOT_A_DEFERRAL",
@@ -734,14 +587,6 @@
    "theme": "",
    "basis": "phrase pattern, then read of the line",
    "note": "// ANSWERS DIFFERENTLY, which is the thing that makes a mode a mode. WHEN A LATER ROUND ADDS A SIXTH, THIS"
-  },
-  {
-   "file": "tools/roundhouse/flip2dBind.mjs",
-   "hash": "96b69fec3aff",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "roundhouse-battery",
-   "basis": "read of the line and its neighbours",
-   "note": "console.log(\"  NOT PLANTED: the curriculum asked for a grade; a plant for flip2d is a separate round.\");"
   },
   {
    "file": "tools/roundhouse/fluidBind-selfcheck.mjs",
@@ -782,14 +627,6 @@
    "theme": "roundhouse-battery",
    "basis": "read of the line and its neighbours",
    "note": "// in its own round with its own evidence."
-  },
-  {
-   "file": "tools/roundhouse/lensNuisance-selfcheck.mjs",
-   "hash": "2c4906bf37bc",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "roundhouse-battery",
-   "basis": "read of the line and its neighbours",
-   "note": "console.log(\"         to answer, and running that battery is its own round with its own evidence.\");"
   },
   {
    "file": "tools/roundhouse/mpmDruckerBind-selfcheck.mjs",
@@ -848,14 +685,6 @@
    "note": "\"Re-freezing the record is a four-hour run and its own round; until then every derived budget carries \" +"
   },
   {
-   "file": "tools/roundhouse/thermalScaling-selfcheck.mjs",
-   "hash": "d956d593ce8c",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "roundhouse-battery",
-   "basis": "read of the line and its neighbours",
-   "note": "console.log(\"         is a change to the SIMULATION, not to the grading, and is its own round.\");"
-  },
-  {
    "file": "tools/roundhouse/zeroControl-selfcheck.mjs",
    "hash": "55c13870acc8",
    "verdict": "OWED_UNTRACKED",
@@ -886,14 +715,6 @@
    "theme": "",
    "basis": "phrase pattern, then read of the line",
    "note": "// does -- the measurement is printed so a later round can enter it, and the row does NOT fail, because a new"
-  },
-  {
-   "file": "tools/ship/advisorLive.mjs",
-   "hash": "99e18030f7e7",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
-   "note": "// This file does not decide how good a model's advice is: it scores a practice run with the brain alone beside it and says so. The register"
   },
   {
    "file": "tools/ship/advisorLive.mjs",
@@ -968,19 +789,10 @@
    "note": "// verifiedPrefix's contract and wants its own round."
   },
   {
-   "file": "tools/ship/copypartyRegistry-selfcheck.mjs",
-   "hash": "b1738fcf5a64",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
-   "note": "console.log(\"  ----  comparison uncovered, which changes verifiedPrefix's contract and wants its own round.\");"
-  },
-  {
    "file": "tools/ship/definitionGates-selfcheck.mjs",
    "hash": "62addbed0a84",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// and before v4845 (364 against 362), each found only when a later round happened to run it by hand. The reads and the"
   },
   {
@@ -1017,18 +829,9 @@
   },
   {
    "file": "tools/ship/fsrContent-selfcheck.mjs",
-   "hash": "b42d064f43dd",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
-   "note": "// population and says what the population is; using it is a later round's business and owes a fresh"
-  },
-  {
-   "file": "tools/ship/fsrContent-selfcheck.mjs",
    "hash": "1bc1c9866d5c",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "\"properties nobody knows, and a later round would fold it in as if they did.\");"
   },
   {
@@ -1082,17 +885,15 @@
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "50c700067def",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"temporalResolve-selfcheck records and is a round of its own, and 3x3 is a legitimate choice \" +"
   },
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "47482b0cc396",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"the margin would move every number v4553 onward recorded and is a round of its own; and \" +"
   },
   {
@@ -1106,33 +907,29 @@
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "f053fc11b79e",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"85.7% while this tree keeps 1 chart over 42.2% of the square. Filed as its own round. *** \" +"
   },
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "1da1fa164c3b",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"region began inside a block. Found while measuring, and a later round's: the flow LOSES to the vectors at a 13 px \" +"
   },
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "ab0885f6c460",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"gate reads it. A fourth level is cheap on this grid and loses a small fast square on both; that is a later round's.\","
   },
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "e4361bcbf850",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"entries as live. That dependence of two gates on a full record is a separate round. Four rows grade the writer, \" +"
   },
   {
@@ -1146,17 +943,15 @@
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "7b659014bdf7",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"that is a round of its own, and claiming it here would be claiming work not done.\","
   },
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "b052fe57c87f",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"pyramid is a later round and the closing line names it. No gate added.\","
   },
   {
@@ -1170,9 +965,8 @@
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "d67d45eca3dd",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"on that arm, and moving it is a separate round with its own re-measurement. \" +"
   },
   {
@@ -1186,25 +980,15 @@
   {
    "file": "tools/ship/gateSweep.mjs",
    "hash": "c72ea3c77912",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a shipped round's closing record in gateSweep.mjs, not a backlog",
    "note": "\"is its own round' -- and the answer is FOURTEEN. render/backendParity.mjs finds a shader by \" +"
-  },
-  {
-   "file": "tools/ship/glbTexture-selfcheck.mjs",
-   "hash": "9b464e30bb62",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
-   "note": "BUDGET.notMeasured + \" -- taking that number is a round of its own, and it is the one that would \" +"
   },
   {
    "file": "tools/ship/gltfConformance-selfcheck.mjs",
    "hash": "0d17cf929916",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "\"(added a later round) gates a real bug fix in a DIFFERENT part of the same file, the unskinnedPrims \" +"
   },
   {
@@ -1250,17 +1034,15 @@
   {
    "file": "tools/ship/orreryFleetScan.mjs",
    "hash": "4ad41059dd44",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// *** THE HONEST COUNTER-ARGUMENT, RECORDED SO A LATER ROUND CAN DISAGREE WITH IT: *** it really does"
   },
   {
    "file": "tools/ship/physicsSuite.mjs",
    "hash": "a57bcf548d80",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "\"SPH COLLAPSES UNDER SUSTAINED GRAVITY (v2494, found by chasing the mutation survivor). Building the hydrostatic check that WOULD guard the "
   },
   {
@@ -1314,9 +1096,8 @@
   {
    "file": "tools/ship/redCensus.mjs",
    "hash": "c6ddc9f3dbc2",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// runs at the defaults\". The repair is on main under its own round -- \"the claim was true and the count"
   },
   {
@@ -1330,9 +1111,8 @@
   {
    "file": "tools/ship/redCensus.mjs",
    "hash": "e85b7137671f",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// THE CAUSE IS THE ONE THE RECORD ITSELF FILED AS ITS OWN ROUND: serial and parallel readings share the"
   },
   {
@@ -1346,9 +1126,8 @@
   {
    "file": "tools/ship/roughDiffuseWired-selfcheck.mjs",
    "hash": "15e182068738",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// every existing image, which is its own round with its own before-and-after.\" v4280 and v4281 then both"
   },
   {
@@ -1362,17 +1141,15 @@
   {
    "file": "tools/ship/shaderPairs-selfcheck.mjs",
    "hash": "3df69780391c",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// arithmetic has inverted is a decision about the engine's shape and belongs to a round of its own\"."
   },
   {
    "file": "tools/ship/shaderPairs.mjs",
    "hash": "b02370d776bd",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// shape and belongs to a round of its own\"."
   },
   {
@@ -1394,9 +1171,8 @@
   {
    "file": "tools/ship/slowCensus-selfcheck.mjs",
    "hash": "e4c6e9c3a1f4",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "ok(\"  and a repair from a LATER round stays out of an earlier round's record\","
   },
   {
@@ -1414,14 +1190,6 @@
    "theme": "",
    "basis": "phrase pattern, then read of the line",
    "note": "* the register quickSweep actually builds, so it cannot drift from it: if a later round teaches redRegister"
-  },
-  {
-   "file": "tools/ship/spaceSuit-selfcheck.mjs",
-   "hash": "c2023f84c6f4",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
-   "note": "// deliberately deferred to its own round, the same way CSBomb.js followed BossPhaseManager.js rather than being"
   },
   {
    "file": "tools/ship/spaceSuit-selfcheck.mjs",
@@ -1514,9 +1282,8 @@
   {
    "file": "tools/ship/unwiredRegister.mjs",
    "hash": "3b47ad707d00",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "ship-tooling",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "// fired on its own round (multigridGPU was the first). reportingTools.mjs names it and toolsBridge runs it,"
   },
   {
@@ -1538,9 +1305,8 @@
   {
    "file": "tools/trainSubTail.mjs",
    "hash": "feadc6c6363c",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "other",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "const seed = +arg(\"--seed\", 9300), tailFiles = (arg(\"--tail\") || \"\").split(\",\"), iters = +arg(\"--iters\", 300), out = arg(\"--out\"), tailW = +"
   },
   {
@@ -1552,19 +1318,10 @@
    "note": "// pickup system on the kaiju side); a later round can spawn those as"
   },
   {
-   "file": "ui/demoChrome.js",
-   "hash": "76006ae71e0e",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
-   "note": "//   - Avatar stamp = a tinted placeholder tile (live GLB is a later round)."
-  },
-  {
    "file": "ui/morphSvg-selfcheck.mjs",
    "hash": "b2ccf932d376",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
+   "verdict": "NOT_A_DEFERRAL",
+   "basis": "read 2026-12-10 (the theme pass): a quotation, a guard against a later change, or narration of work already done; nothing is owed",
    "note": "say(\"   DONE' UNTIL THE WIRING LANDED IN THE SAME ROUND -- a scope note that outlives its own round is the\");"
   },
   {
@@ -1622,14 +1379,6 @@
    "theme": "game-brain-and-ui",
    "basis": "read of the line and its neighbours",
    "note": "\"substrate, which is a round of its own and is not this one.\","
-  },
-  {
-   "file": "world/surfaceProbe.mjs",
-   "hash": "97f25e2d73ba",
-   "verdict": "OWED_UNTRACKED",
-   "theme": "game-brain-and-ui",
-   "basis": "read of the line and its neighbours",
-   "note": "// defect elsewhere in the engine and is filed as its own round; it is not repaired here.)"
   }
  ]
 }

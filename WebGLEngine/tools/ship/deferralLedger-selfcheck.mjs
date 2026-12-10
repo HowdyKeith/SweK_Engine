@@ -20,7 +20,7 @@ const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LEDGER = JSON.parse(fs.readFileSync(path.join(HERE, "deferralLedger.json"), "utf8"));
 const VERDICTS = ["NOT_A_DEFERRAL", "OWED_UNTRACKED"], THEMES = ["ship-tooling", "roundhouse-battery", "render-and-gpu", "physics-fixtures", "game-brain-and-ui", "path-tracer-and-materials", "other"];
-const LEDGER_AT_PASS = 203;
+const LEDGER_AT_PASS = 175;   // 203 at the pass (2026-11-23); 2026-12-10's theme pass removed 28 rows whose lines are SETTLED (18 marked since the pass, 10 marked then: deferralCensus.mjs SETTLED_TRANCHE_THREE)
 const hashOf = (t) => crypto.createHash("sha1").update(String(t).trim()).digest("hex").slice(0, 12);
 const shapeProblems = (L) => {
     const p = [], seen = new Set();
@@ -50,7 +50,7 @@ console.log("1. SHAPE");
 const sp = shapeProblems(LEDGER);
 ok("every row has a file, a 12-hex line hash, a verdict from the closed list, a basis and a note; an OWED row has a theme from the list and a NOT-A-DEFERRAL row has none; no (file, hash) twice", sp.length === 0, sp.slice(0, 3).join("; "));
 const by = (v) => LEDGER.rows.filter((r) => r.verdict === v).length;
-ok(`the ledger holds ${LEDGER_AT_PASS} rows (the undecided hits at the time of the pass), ${by("NOT_A_DEFERRAL")} not a deferral and ${by("OWED_UNTRACKED")} owed`, LEDGER.rows.length === LEDGER_AT_PASS && by("NOT_A_DEFERRAL") + by("OWED_UNTRACKED") === LEDGER_AT_PASS);
+ok(`the ledger holds ${LEDGER_AT_PASS} rows (the undecided hits at the time of the pass, less the 28 the 2026-12-10 theme pass found SETTLED), ${by("NOT_A_DEFERRAL")} not a deferral and ${by("OWED_UNTRACKED")} owed`, LEDGER.rows.length === LEDGER_AT_PASS && by("NOT_A_DEFERRAL") + by("OWED_UNTRACKED") === LEDGER_AT_PASS);
 const closed = NEXT_ROUNDS.find((e) => e.id === "deferral-adjudication");
 ok("the nextRounds entry deferral-adjudication is CLOSED and says what the pass did NOT do", !!closed && closed.blocker === "CLOSED" && /WHAT THIS DID NOT DO/.test(closed.closed || "") && /NOT individually proven still open/.test(closed.closed || ""));
 console.log("\n2. REACH");

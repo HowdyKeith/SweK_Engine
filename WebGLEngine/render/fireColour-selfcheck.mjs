@@ -165,5 +165,6 @@ console.log("  ----  compared as fires: a cellular automaton, a ray-marched volu
 console.log("  ----  share no axis but this one, and the spread rules are still uncompared. And that");
 console.log("  ----  demos_code/ is now scanned -- it is still outside staleness.mjs's SKIP, which is how one");
 console.log("  ----  name meant two things for 4,412 versions, and widening that scan is its own round.");
+// SETTLED at v4425: tools/ship/demosReach-selfcheck.mjs reads demos_code (hiddenGates, collisions) and records that the scans stay narrow.
 if (fails) { console.log("fireColour-selfcheck: " + fails + " FAILURES"); process.exit(1); }
 console.log("fireColour-selfcheck: all checks pass");
