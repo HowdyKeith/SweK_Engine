@@ -75,5 +75,112 @@ function makeTailremote({ connect = _connect, tailscale = _tailscaleJson, now = 
     return { status };
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// v4944 -- INSTALL IT ON ASK. The peer row offers "Install TailRemote" on a peer that can run it and is not serving it;
+// the console asks first (a confirm naming the peer), then the PEER runs this. It follows TailRemote's own install
+// rules (its SKILL.md): the release asset from github.com/LewisOrton/tailremote/releases/latest/download/, its SHA-256
+// checked against the release's SHA256SUMS.txt (or <asset>.sha256), the OS code signature verified before anything
+// runs, and abort on either mismatch. Windows: the signed setup.exe with /VERYSILENT, elevated (a UAC prompt on that
+// peer). macOS (Apple Silicon): the .dmg mounted, the app's signature checked, copied to /Applications and opened --
+// Screen Recording and Accessibility still have to be granted on that Mac by hand. Nothing else: no Linux host exists.
+const RELEASE = "https://github.com/LewisOrton/tailremote/releases/latest/download/";
+const MAX_BYTES = 40 * 1024 * 1024;
+
+// pure: which asset this platform takes, or why none
+function installPlan(platform, arch) {
+    if (platform === "win32") return arch === "x64" ? { ok: true, asset: "TailRemote-windows-x64-setup.exe", kind: "win" } : { ok: false, reason: "TailRemote ships Windows x64 only (this is " + arch + ")" };
+    if (platform === "darwin") return arch === "arm64" ? { ok: true, asset: "TailRemote-arm64.dmg", kind: "mac" } : { ok: false, reason: "TailRemote's Mac build is Apple Silicon only (this is " + arch + ")" };
+    return { ok: false, reason: "TailRemote has no " + platform + " host yet (Windows x64 and Apple-Silicon macOS only)" };
+}
+
+// pure: the hex digest a checksum file gives for `asset` ("<hex>  <name>" or "<hex> *<name>", or a lone hex for a .sha256)
+function sumFor(text, asset) {
+    const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    for (const l of lines) { const m = l.match(/^([0-9a-f]{64})\s+\*?(\S+)$/i); if (m && m[2].split("/").pop() === asset) return m[1].toLowerCase(); }
+    if (lines.length === 1 && /^[0-9a-f]{64}$/i.test(lines[0])) return lines[0].toLowerCase();
+    return null;
+}
+
+function _get(url, depth) {
+    return new Promise((resolve, reject) => {
+        if ((depth || 0) > 6) return reject(new Error("too many redirects"));
+        require("https").get(url, { headers: { "User-Agent": "swek-engine" } }, (res) => {
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.resume(); return resolve(_get(new URL(res.headers.location, url).href, (depth || 0) + 1)); }
+            if (res.statusCode !== 200) { res.resume(); return reject(new Error("HTTP " + res.statusCode + " for " + url)); }
+            const parts = []; let n = 0;
+            res.on("data", (d) => { n += d.length; if (n > MAX_BYTES) { res.destroy(); reject(new Error("larger than " + MAX_BYTES + " bytes")); } else parts.push(d); });
+            res.on("end", () => resolve(Buffer.concat(parts))); res.on("error", reject);
+        }).on("error", reject);
+    });
+}
+
+function _run(cmd, args) {
+    return new Promise((resolve) => {
+        let out = "";
+        try {
+            const p = require("child_process").spawn(cmd, args, { windowsHide: true });
+            p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
+            p.on("error", (e) => resolve({ code: -1, out: out + String(e && e.message) }));
+            p.on("close", (code) => resolve({ code, out }));
+        } catch (e) { resolve({ code: -1, out: String(e && e.message) }); }
+    });
+}
+
+// the commands, pure, so the gate can read exactly what would run
+function installCommand(kind, file) {
+    const q = (x) => "'" + String(x).replace(/'/g, "''") + "'";
+    if (kind === "win") return ["powershell", ["-NoProfile", "-NonInteractive", "-Command",
+        "$s=Get-AuthenticodeSignature -FilePath " + q(file) + "; if($s.Status -ne 'Valid'){ Write-Output ('signature: '+$s.Status); exit 3 }; " +
+        "$p=Start-Process -FilePath " + q(file) + " -ArgumentList '/VERYSILENT' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"]];
+    const sh = (x) => "'" + String(x).replace(/'/g, "'\\''") + "'", mnt = file + ".mnt";
+    return ["/bin/sh", ["-c", [
+        "set -e", "mkdir -p " + sh(mnt), "hdiutil attach -nobrowse -quiet -mountpoint " + sh(mnt) + " " + sh(file),
+        "trap 'hdiutil detach -quiet " + mnt.replace(/'/g, "") + " || true' EXIT",
+        "codesign --verify --deep --strict " + sh(mnt + "/TailRemote.app"),
+        "rm -rf /Applications/TailRemote.app", "ditto " + sh(mnt + "/TailRemote.app") + " /Applications/TailRemote.app",
+        "open -a /Applications/TailRemote.app", "echo 'TailRemote installed: grant Screen Recording and Accessibility on this Mac'"].join("; ")]];
+}
+
+function makeInstaller({ platform = process.platform, arch = process.arch, get = _get, run = _run, tmpdir = require("os").tmpdir(),
+                         writeFile = (f, b) => require("fs").writeFileSync(f, b), isRunning = async () => false, onDone = () => {} } = {}) {
+    let st = { running: false, code: null, log: "" };
+    const log = (x) => { st.log = (st.log + x + "\n").slice(-4000); };
+    async function work(plan) {
+        try {
+            log("downloading " + plan.asset);
+            const bin = await get(RELEASE + plan.asset);
+            let sums = null;
+            try { sums = sumFor((await get(RELEASE + "SHA256SUMS.txt")).toString("utf8"), plan.asset); } catch {}
+            if (!sums) { try { sums = sumFor((await get(RELEASE + plan.asset + ".sha256")).toString("utf8"), plan.asset); } catch {} }
+            if (!sums) { st.code = 2; log("no published SHA-256 for " + plan.asset + " -- not installing"); return; }
+            const got = require("crypto").createHash("sha256").update(bin).digest("hex");
+            if (got !== sums) { st.code = 2; log("SHA-256 mismatch (" + got.slice(0, 12) + "... against " + sums.slice(0, 12) + "...) -- not installing"); return; }
+            log("SHA-256 matches the release (" + got.slice(0, 12) + "...)");
+            const file = require("path").join(tmpdir, "swek_" + plan.asset); writeFile(file, bin);
+            log(plan.kind === "win" ? "checking the signature, then the silent install -- approve the UAC prompt on this PC" : "checking the signature and copying to /Applications");
+            const [cmd, args] = installCommand(plan.kind, file), r = await run(cmd, args);
+            st.code = r.code; log(String(r.out || "").trim().slice(-1500)); log("installer exit " + r.code);
+        } catch (e) { st.code = -1; log("error: " + String(e && e.message || e)); }
+        finally { st.running = false; try { onDone(st); } catch {} }
+    }
+    return {
+        async install() {
+            if (st.running) return { ok: false, error: "install already running" };
+            if (await isRunning()) return { ok: true, alreadyInstalled: true };
+            const plan = installPlan(platform, arch);
+            if (!plan.ok) return { ok: false, unsupported: true, error: plan.reason };
+            st = { running: true, code: null, log: "" };
+            const done = work(plan);
+            return { ok: true, started: true, asset: plan.asset, done };
+        },
+        installStatus() { return { ok: true, running: st.running, code: st.code, log: st.log }; },
+        canInstall() { return installPlan(platform, arch).ok; },
+    };
+}
+
 const _default = makeTailremote();
-module.exports = { makeTailremote, tailscaleSelf, viewerUrl, status: (force) => _default.status(force), PORT, TTL_MS };
+const _installer = makeInstaller({ isRunning: async () => (await _default.status(true)).running, onDone: () => { _default.status(true).catch(() => {}); } });
+module.exports = { makeTailremote, tailscaleSelf, viewerUrl, status: (force) => _default.status(force), PORT, TTL_MS,
+    makeInstaller, installPlan, sumFor, installCommand, RELEASE,
+    install: async () => { const r = await _installer.install(); if (r && r.done) delete r.done; return r; },
+    installStatus: () => _installer.installStatus(), canInstall: () => _installer.canInstall() };
