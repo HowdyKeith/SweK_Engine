@@ -1,0 +1,22 @@
+[denoiseStudy] rendered 20 of 200 at 1536 s
+[denoiseStudy] rendered 40 of 200 at 3150 s
+[denoiseStudy] rendered 60 of 200 at 4761 s
+[denoiseStudy] rendered 80 of 200 at 6312 s
+[denoiseStudy] rendered 100 of 200 at 7764 s
+[denoiseStudy] rendered 120 of 200 at 10330 s
+[denoiseStudy] rendered 140 of 200 at 12752 s
+[denoiseStudy] rendered 160 of 200 at 15184 s
+[denoiseStudy] rendered 180 of 200 at 17688 s
+[denoiseStudy] rendered 200 of 200 at 20174 s
+[denoiseStudy] rendered 20 of 20 at 22317 s
+[denoiseStudy] U_TW: seed 1 trained at 118 s, validation 1.6756e-3
+[denoiseStudy] U_TW: seed 2 trained at 236 s, validation 1.6919e-3
+[denoiseStudy] U_TW: seed 3 trained at 354 s, validation 1.6323e-3
+[denoiseStudy] U_TW: C2's U_T trained at 471 s
+[denoiseStudy] U_TW trained at 22788 s, candidate seed 3
+[denoiseStudy] U_TL: seed 1 trained at 118 s, validation 1.6486e-3
+[denoiseStudy] U_TL: seed 2 trained at 235 s, validation 1.6208e-3
+[denoiseStudy] U_TL: seed 3 trained at 351 s, validation 1.6078e-3
+[denoiseStudy] U_TL trained at 23138 s, candidate seed 3
+[denoiseStudy] wrote render/upscale-net-r94w.json
+[denoiseStudy] wrote render/upscale-net-r94l.json

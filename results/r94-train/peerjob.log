@@ -1,0 +1,6 @@
+[study] denoise-r94-train (fly, 1 parts, 1 at once): Round 94's training (section 207): U_TW (U_TH's shape 24 wide, 1,500 steps, with its shuffled C2) and U_TL (U_TH's shape, 3,000 steps), on round 72's 200 + 20 sequences rendered once -- one CPU harvest
+[study] denoise-r94-train part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-train --round 94 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r94-train
+[study] denoise-r94-train part 1/1 exit 0 in 23139.7 s
+[study] render/upscale-net-r94w.json: produced, 765960 bytes, returned as rig-out/denoise-r94-train--upscale-net-r94w.json
+[study] render/upscale-net-r94l.json: produced, 475375 bytes, returned as rig-out/denoise-r94-train--upscale-net-r94l.json
+[study] denoise-r94-train: FLOWN (23140 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r94-train-report.json

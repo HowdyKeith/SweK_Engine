@@ -1,0 +1,17 @@
+{
+ "id": "r94-train",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 23172.019,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r94-train--upscale-net-r94l.json",
+  "rig-out/denoise-r94-train--upscale-net-r94w.json",
+  "rig-out/denoise-r94-train-part1.log",
+  "rig-out/denoise-r94-train-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-10T14:17:54.805Z",
+ "note": ""
+}
