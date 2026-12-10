@@ -1649,3 +1649,11 @@ Inference (labelled): this is the first model in the series to fit the static st
 - *Inference.* The animals' moving-below-static difference is present in this file, as a pooled difference of about 0.09 in response probability (it is not carried by the contrast 0.2 cell, which alone is not distinguishable from chance, p 0.35). It sits in the contrasts of 0.6 and above and is not a low-contrast phenomenon here (cell rates from Round 71: static 0.608, 0.784, 0.733 against moving 0.460, 0.566, 0.577 at contrasts 0.6, 0.8, 1; at 0.4 moving is higher, 0.480 against 0.340). Rounds 64, 74 and 75 therefore concern an effect that exists, which no model tried reproduces and which the held-out likelihood test could not separate from a free shift.
 - This corrects the emphasis of the write-up, which focused on the contrast 0.2 cell (Rounds 56 to 63): the data support the pooled effect, mostly at contrast 0.6 to 1, and the 0.2 cell is not individually informative.
 - **NOT CHECKED:** a two-sided test, a mixed model with crab random effects, the contrast-by-stimulus interaction, trial order.
+
+
+## Round 78 REGISTRATION: does the moving-below-static gap sit at high contrast? (written 2026-12-10 BEFORE it was run; `tools/permMoving78Agg.py` committed first)
+**Why.** Round 77 found a pooled gap of +0.086 with contrast 0.2 alone not significant, and the cell rates show the gap in 0.6 to 1 and a reversal at 0.4. This tests that split, which defines what a model must reproduce. **Disclosure:** I know the cell rates, so the verdict is not blind; the split into 0.6 to 1 against 0.2 to 0.4 was chosen after seeing them (a post hoc grouping), which is why I report the interaction against label shuffling, not only the high-contrast p.
+**Setup.** The Round 77 cells and shuffles; S_high (mean of the gap at 0.6, 0.8, 1), S_low (0.2, 0.4), D = S_high - S_low; one-sided p.
+**Verdict rule.** SUPPORTED if S_high p and D p are both below 0.05. Otherwise NOT SUPPORTED.
+**Predictions.** P1: S_high p below 0.01: 60%. P2: S_low p above 0.5: 75%. P3: D p below 0.05: 50%. Verdict SUPPORTED: 50%.
+**NOT CHECKED:** a split chosen before seeing the data; a multiplicity correction (the split is one of several I could have chosen, so p values are optimistic).
