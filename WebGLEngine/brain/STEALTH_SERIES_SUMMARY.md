@@ -1,4 +1,4 @@
-# The stealth series, summarised (65 rounds, numbered to 67 with 65 and 66 not run, 2026-11-15 to 2026-12-09)
+# The stealth series, summarised (70 rounds, numbered 1 to 72; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -115,6 +115,8 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 69 | retraining the Zhou et al. 2022 loom unit (numpy, reduced set) | SUPPORTED (inward, outward and zero solutions at M = 1; inward better; filters kept) |
 | 70 | those trained filters on the Santon stimuli | NOT SUPPORTED (the outward unit is driven by moving stripes, the inward unit predicts the wrong direction) |
 | 71 | the trained filters with the expansion sped up (1.25, 2.5, 5 s) | SUPPORTED as registered (inward unit at 1.25 s, A +14.5, B +40.3), but post hoc it is the static stripes' drop that is fitted, not the moving stripes' suppression |
+| 72 | Round 71's pass over T = 0.75 to 2.0 s, 11-fold by crab, and the moving-below-static ordering | registered SUPPORTED by the letter, NOT in substance (my rule counted native response; on predicted probability moving is above static at all five contrasts at every T; the contrast-curve fit holds out of sample) |
+
 
 ## 9. Reproducing
 Rounds 50 to 58: `node brain/crabCV50Agg.mjs`, `crabCV5152Agg.mjs 51|52`, `crabCV5354Agg.mjs 53|54`, `crabCV5556Agg.mjs 55|56`, `crabCV5758Agg.mjs 57|58` read the committed runs in `brain/crabCV50Runs` to `crabCV58Runs`; workers `crabPolarity50.mjs`, `crabKnee51.mjs`, `crabThr53.mjs`, `crabThr55.mjs`. The von Reyn port: `node brain/vonReynGf-selfcheck.mjs`.
