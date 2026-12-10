@@ -4824,3 +4824,17 @@ Self-contact is on in every arm. Each step records H107's metric (`SC.intersecti
 **Predictions.** GPU FOLD HOLDS (70%): right. CPU-5 has no crossing in scope (60%): right. GPU-20's distance from CPU-20 at step 300 above 1 mm (65%): wrong, 0.60 mm. Every GPU arm finite with pins (90%): right.
 
 **Not covered.** SwiftShader rounds as IEEE float32 on the CPU; a real GPU may fuse multiply-adds and drift differently. The divergence at 5 iterations means the lab's GPU and CPU paths will not show the same fold frame for frame, and nothing here says which is closer to the minimum (that would be a gap against the reference, which stays NOT WEIGHED on FOLD).
+
+## Round H114, REGISTERED (2026-12-10): H100 at batch size 4, for a GPU with 8 GB
+
+**Why.** H100 runs NeDO's trainer as published, and its prerequisite check asks for a GPU with at least 10 GB: NeDO's README says training uses about 9 to 10 GB on an RTX 4090 at `batch_size: 8`. Keith's card has 8 GB, so H100 would print NOT RUN at check 1. Keith asked for this round on 2026-12-10.
+
+**What it changes, and only that.** NeDO's `train.yaml` with `batch_size: 8` changed to `batch_size: 4`, and nothing else: the same 500,000 steps, learning rate, schedule, garments, bodies and motions, and `train.py` unmodified. The command writes the changed copy as `train-b4.yaml` beside NeDO's own and checks that it differs from `train.yaml` in that one line. Each step then sees half as many samples as NeDO's run; NeDO's recipe gives no rule for rescaling the learning rate, so none is applied.
+
+**What it can and cannot say.** H114 asks whether NeDO's trainer at batch 4 makes weights that grade like the released ones on H96's scenes. **It cannot confirm or refute NeDO's published result**: that is H100's question, at batch 8, and H100 stays registered as it is.
+
+**The job.** `tools/ship/headToHead114Cmd.mjs`, a rig job with `target.gpu "required"` in `tools/ship/rigOrder.json`, running H100's command with the variant: the same five prerequisites, but item 1 asks for a GPU with at least **7,680 MiB** (an 8 GB card reports about 8,100 to 8,192). Its training writes to `<home>/swek-h114`, apart from H100's, and its results to `brain/rig-results/head-to-head114*`. If the trainer runs out of GPU memory it exits and the command says so; re-running resumes from NeDO's checkpoint.
+
+**Checks and verdict.** H100's, unchanged, with H114's weights as NEDO-REPRO: (1) the five prerequisites present; (2) the weights' sha256 is their manifest's, 113,574 of them, from step 500,000; (3) `train.jsonl` reaches step 500,000; (4) H99's checks 3 to 5. The verdict is H100's four parts (A reached 500,000; B the median gap at 5; C within 2x of the released weights' median gap at 5 in n of 3; D smaller than XPBD (matched) in n of 9). A failed check makes it NOT WEIGHED. **REPORTED:** the GPU, its memory, the batch size used, the peak GPU memory if the trainer logs it, wall time and the final loss.
+
+**Predictions.** Given the data is in place: A YES (training fits in 8 GB at batch 4 and finishes) 60%. Given A: C 3 OF 3 40%; D at least 6 OF 9 45%.
