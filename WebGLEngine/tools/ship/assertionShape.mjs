@@ -1021,7 +1021,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // v4943 -- the merge of six chat branches and H96-H102: +61 gates, usesOk/definesOk/nameFirst +61 each, one new
     // distinct definition (57 -> 58). Read off the gate's own census, not set.
     gates: 2892, usesOk: 2861, definesOk: 2812, importsOk: 0,   // 2026-12-10: +1, tools/ship/headToHead115-selfcheck.mjs
-    distinctDefinitions: 58, nameFirst: 2697, condFirst: 100, unknownSignature: 63,
+    distinctDefinitions: 58, nameFirst: 2698, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
