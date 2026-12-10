@@ -112,6 +112,8 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 64 | network or readout: one offset per contrast | NOT SUPPORTED (network adds at most +2.5 held out, at G1 only; a free moving shift gives +1.4) |
 | 67 | apparent size of the real approach in movies S2 and S3 | NOT SUPPORTED (width favours the exponential, area the hyperbolic; both clips slow: tau 19 and 41 s against the stimulus's 6 s) |
 | 68 | stripe texture motion on the mantle, movies S2 and S3 | NOT SUPPORTED (no consistent downward relative motion detected in ten 1 s windows; not the same as absent) |
+| 69 | retraining the Zhou et al. 2022 loom unit (numpy, reduced set) | SUPPORTED (inward, outward and zero solutions at M = 1; inward better; filters kept) |
+| 70 | those trained filters on the Santon stimuli | NOT SUPPORTED (the outward unit is driven by moving stripes, the inward unit predicts the wrong direction) |
 
 ## 9. Reproducing
 Rounds 50 to 58: `node brain/crabCV50Agg.mjs`, `crabCV5152Agg.mjs 51|52`, `crabCV5354Agg.mjs 53|54`, `crabCV5556Agg.mjs 55|56`, `crabCV5758Agg.mjs 57|58` read the committed runs in `brain/crabCV50Runs` to `crabCV58Runs`; workers `crabPolarity50.mjs`, `crabKnee51.mjs`, `crabThr53.mjs`, `crabThr55.mjs`. The von Reyn port: `node brain/vonReynGf-selfcheck.mjs`.
