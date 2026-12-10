@@ -1,4 +1,4 @@
-# The stealth series, summarised (70 rounds, numbered 1 to 72; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (71 rounds, numbered 1 to 73; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -116,6 +116,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 70 | those trained filters on the Santon stimuli | NOT SUPPORTED (the outward unit is driven by moving stripes, the inward unit predicts the wrong direction) |
 | 71 | the trained filters with the expansion sped up (1.25, 2.5, 5 s) | SUPPORTED as registered (inward unit at 1.25 s, A +14.5, B +40.3), but post hoc it is the static stripes' drop that is fitted, not the moving stripes' suppression |
 | 72 | Round 71's pass over T = 0.75 to 2.0 s, 11-fold by crab, and the moving-below-static ordering | registered SUPPORTED by the letter, NOT in substance (my rule counted native response; on predicted probability moving is above static at all five contrasts at every T; the contrast-curve fit holds out of sample) |
+| 73 | are the trained loom filters blind to stripe direction? (up versus down moving stripes) | SUPPORTED as registered (relative difference under 2.5 percent), but for the inward unit the up-down difference is 0.1 to 0.64 of the moving-static gap: mostly non-directional, a minor directional part |
 
 
 ## 9. Reproducing
