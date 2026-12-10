@@ -1640,3 +1640,12 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if the pooled one-sided p is below 0.05, otherwise NOT SUPPORTED.
 **Predictions.** P1: pooled p below 0.05: 55%. P2: contrast 0.2 alone p above 0.05: 85%. Verdict SUPPORTED: 55%.
 **NOT CHECKED:** a two-sided test, a mixed model with crab random effects, trial order or habituation effects (trial order is not in the file).
+
+
+## Round 77 RESULT (2026-12-10; read once with `tools/permMoving77Agg.py`, output as printed)
+**SUPPORTED** (pooled one-sided p 0.0127 < 0.05). P1 and P2 held. The verdict is not blind (see the registration's disclosure).
+- 226 of 271 (crab, contrast) cells had both labels and were shuffled. Observed pooled S (static rate - moving rate, mean over the five contrasts) +0.0857; per-crab equal-weight mean +0.0930.
+- One-sided permutation p: pooled 0.0127; per-crab 0.0123; contrast 0.2 alone 0.3451 (observed gap +0.0461).
+- *Inference.* The animals' moving-below-static difference is present in this file, as a pooled difference of about 0.09 in response probability (it is not carried by the contrast 0.2 cell, which alone is not distinguishable from chance, p 0.35). It sits in the contrasts of 0.6 and above and is not a low-contrast phenomenon here (cell rates from Round 71: static 0.608, 0.784, 0.733 against moving 0.460, 0.566, 0.577 at contrasts 0.6, 0.8, 1; at 0.4 moving is higher, 0.480 against 0.340). Rounds 64, 74 and 75 therefore concern an effect that exists, which no model tried reproduces and which the held-out likelihood test could not separate from a free shift.
+- This corrects the emphasis of the write-up, which focused on the contrast 0.2 cell (Rounds 56 to 63): the data support the pooled effect, mostly at contrast 0.6 to 1, and the 0.2 cell is not individually informative.
+- **NOT CHECKED:** a two-sided test, a mixed model with crab random effects, the contrast-by-stimulus interaction, trial order.
