@@ -4982,3 +4982,27 @@ A: AT 40 25, AT 80 15, AT NEITHER 60. B: the largest gap falls at each doubling 
 `tools/ship/headToHead121.mjs` (verdict, checks, report; reuses H104's firstOver), `headToHead121Cmd.mjs` (`run`: one child per count, as H104's), `headToHead121-selfcheck.mjs` (the verdict and checks on fabricated tables, a short real run). Results: `brain/rig-results/head-to-head121.json`.
 ### 8. What this does NOT say
 One sheet, one reference, H102's key. If 40 or 80 passes, the lab's slider still offers only 5, 10 and 20; adding a count is a separate change.
+
+## Round H122, REGISTERED (2026-12-10, after probes made while building H120 and before any fold arm of H120 or H122 has run): WITH THE GPU'S OWN ARITHMETIC REPRODUCED BIT FOR BIT, DOES THE NETWORK ALONE ACCOUNT FOR H113'S GPU DRIFT?
+### 1. Why, and what was seen before this registration (disclosed)
+Building H120's float32 emulation (`physics/learned/nedoF32.mjs`, every operation rounded, exp correctly rounded) and trying it on H97's three fixtures against H98's kernel on this box's GPU (SwiftShader, the adapter H113 ran on) showed it NO closer to the GPU than the float64 port: largest update differences 8.29e-6 / 6.24e-6 of the largest update, against the port's 8.67e-6 / 5.19e-6, and no value bit-identical. **So H120's registered check 3 is already known to fail, and H120 will read NOT WEIGHED; it runs as registered all the same.** Probes then found why:
+- SwiftShader's `exp` is not correctly rounded (571 of 4,096 inputs exact, up to 16 ulp off). It is exp2 of 1.44269504 x by a degree-5 polynomial on the fraction; that formula, written in JavaScript, matched the adapter's `exp` and `exp2` on **65,536 of 65,536** inputs in [-30, 30].
+- Its compiler turns a division by a CONSTANT (`x / 10.0` in softClip, `/ f32(C)` in LayerNorm) into a multiply by the float32 reciprocal; division by a variable, sqrt, multiply and add are exactly rounded, and no multiply-add is fused (each probed on 4,096 to 16,384 inputs).
+With both, the emulation's "swiftshader" mode is **bit-identical** to the kernel on all three fixtures: the update, the log scale, and every intermediate the kernel leaves in its scratch buffer (RMS, features, hidden state, the last LayerNorm, the head layer, the pooled and scale vectors).
+### 2. The arms (as H120's; FOLD from rest, 300 steps, self-contact on, k in {5, 20})
+- **BASE-k:** the CPU path (H120's own BASE run serves both rounds).
+- **F32SS-k:** the same step through `stepAsync`, its network `forwardF32(..., { mode: "swiftshader" })`; DAT stays in JavaScript (float64).
+**H113's GPU path also ran DAT in WGSL (float32 fractions, H109); this arm does not.** So F32SS-k is the GPU path's network on the CPU, bit for bit on the fixtures, and nothing else of it.
+### 3. The verdict
+- **A:** per k, F32SS-k's largest distance from BASE-k as a ratio of H113's GPU-k largest: MATCHES THE GPU between 1/2 and 2, STILL SHORT below, OVERSHOOTS above (H120's bands).
+- **B:** `F32SS FOLLOWS H113'S GPU SERIES EXACTLY FOR THE FIRST s5 STEPS AT 5 ITERATIONS AND s20 AT 20` -- the number of leading steps at which F32SS-k's distance from BASE-k equals H113's GPU-k distance exactly (equal as float64 numbers, as written in H113's JSON). If DAT's float32 fractions never changed a step, that is all 300.
+### 4. The checks (a failure: NOT WEIGHED)
+(1) every arm finite with its pins on target at every step; (2) control: BASE-k's crossing counts equal H113's CPU-k rows (as H120's check 2); (3) **at the run, on this box's adapter:** the swiftshader mode is bit-identical to H98's kernel on H97's three fixtures (update and log scale), and the run records the adapter's name; (4) H113's two GPU series are there, 300 steps each.
+### 5. Reported, not graded
+F32SS against H120's F32ALL and H118's F32 at each k; distances at steps 10, 60, 240 and 300; the first step at which F32SS and the GPU series part, and by how much.
+### 6. Expectations, recorded before any fold arm runs
+A at 5, MATCHES THE GPU: 55. A at 20, MATCHES: 85. B: all 300 steps at both k (DAT's float32 fractions never mattered): 20; at least 10 leading steps at 5 iterations: 50. Every check green: 80.
+### 7. What will be built
+The swiftshader mode is in `physics/learned/nedoF32.mjs` already. `tools/ship/headToHead120.mjs` holds both rounds' arms, checks and verdicts (H120's and H122's kept apart); `headToHead120Cmd.mjs` runs BASE, F32ALL and F32SS at both k and the fixture comparisons on this box's GPU, and writes `head-to-head120.json` and `head-to-head122.json`; `headToHead120-selfcheck.mjs` gates both, including the probe's exp and reciprocal rules against the adapter where one is present.
+### 8. What this does NOT say
+It reproduces one emulated adapter's arithmetic, not a real card's: Greener's GTX 1080 has its own exp. Bit-identity on three fixtures is not a proof for every input. If B is short of 300, the parting step says where DAT's float32 fractions (or an input the fixtures never exercised) first mattered, not which one.
