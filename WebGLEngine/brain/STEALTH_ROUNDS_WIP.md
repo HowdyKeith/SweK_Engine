@@ -1686,3 +1686,11 @@ Inference (labelled): this is the first model in the series to fit the static st
 - **Reconciliation with Round 64 (inference, not tested).** Round 64 found that the network response adds at most +2.5 held-out over a free moving shift. A moving shift that is the same at every contrast fits an average gap; a gap that grows with contrast (as here, and as in the animals) is a contrast-by-motion interaction that Round 64's M1 and M2 (one scalar coefficient on R) could carry only through the single slope b. Whether a model with a contrast-by-moving interaction beats M1 was not tested.
 - Caveats: R is not a probability; the readout slope is fitted on grey trials, which could magnify or shrink the gap; the high/low split was chosen after seeing the animals' rates.
 - **NOT CHECKED:** a held-out test of contrast-by-moving interaction (M1 plus separate moving shifts at high and low contrast) against M2, and the gap in probability units with the grey-fitted readout.
+
+
+## Round 80 REGISTRATION: is a contrast-by-moving interaction needed held out, and does the crab network's R supply it? (written 2026-12-10 BEFORE it was run; `brain/crabCellsDump80.mjs` and `tools/crabInteraction80Agg.py` committed first)
+**Why.** Rounds 78 and 79: the animals' gap lives at 0.6 to 1 and the network's R has that direction. Round 64's models could carry it only through one scalar. This asks, held out by crab, whether two moving shifts (high and low contrast; the split was chosen after seeing the data) beat one, and how the network compares.
+**Models.** M0 per-contrast offsets; M1 + one moving shift; M1b + a shift for 0.6, 0.8, 1 and one for 0.2, 0.4; M2 = M1 + b*R; M2b = M1b + b*R. 11 folds by crab as Round 74; four cases' R from the committed cells.
+**Verdict rule (on the data, not on the network).** SUPPORTED if M1b - M1 exceeds 2 held-out log-likelihood units. The network comparisons (M2 - M1, M2 - M1b, M2b - M1b) are reported and are not part of the rule.
+**Predictions.** P1: M1b - M1 above 2: 60%. P2: M2 - M1b below 0 in at least 3 of 4 cases (the network does not beat a free interaction): 75%. P3: M2b - M1b below 1 in all four cases: 70%.
+**NOT CHECKED:** a bootstrap interval on M1b - M1 (the split is post hoc, so it would be optimistic anyway), a split chosen in advance, trial order.
