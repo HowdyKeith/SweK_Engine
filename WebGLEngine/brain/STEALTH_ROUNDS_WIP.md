@@ -1773,3 +1773,12 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if the chosen setting's held-out squared error is below both baselines at G1 and G2. Otherwise NOT SUPPORTED.
 **Predictions.** P1 (beats no gap at both): 55%. P2 (beats the pooled gap at both): 30%. Verdict SUPPORTED: 28%.
 **NOT CHECKED:** the readout's selection together with the setting, the other geometries, a held-out likelihood version.
+
+
+## Round 85 RESULT (2026-12-10; read once with `tools/crabHeld85Agg.py`, output as printed)
+**NOT SUPPORTED.** P1 held; P2 failed (as I gave it 30%).
+- Held-out squared error summed over 11 folds and 5 contrasts: G1 model 4.812, B0 (no gap) 4.915, B1 (pooled gap, same at every contrast) 4.706; G2 model 4.839, B0 4.915, B1 4.706.
+- Settings chosen, by index in the order g 30 then 100, q 0, 100, 1000, theta 0.03, 0.1, 0.3, 1: G1 index 4 in 9 of 11 folds (g 30, q 100, theta 0.03), 5 and 0 once each; G2 index 0 in 9 of 11 (g 30, q 0, theta 0.03: the setting with almost no high gap) and index 13 twice.
+- *Inference.* On held-out crabs the data-chosen crab setting improves on predicting no gap by 0.08 to 0.10 in squared error (2 percent) and does not beat a single pooled gap. The per-fold observed gap vectors come from about 5 crabs and 45 trials, so the squared error is dominated by sampling noise (about 4.7 of 4.9 on B0), which is why every difference is small; a held-out scoring this noisy cannot distinguish the settings. It agrees with Rounds 76 and 80: this effect is real by a permutation test and weak in held-out scoring at this sample size.
+- Caveat as registered: the 24-setting grid was itself set using these animals' contrast pattern.
+- **NOT CHECKED:** a likelihood version of this selection, choosing the readout together with the setting, other geometries.
