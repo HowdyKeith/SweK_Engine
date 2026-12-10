@@ -45,7 +45,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 * **Not available:** the filmed hunting videos (Santon supplement S1 to S6, to be downloaded by the user), ModelDB for Ache's weights (only von Reyn 2017's `GF_loom_model.m` was supplied, now ported), Wu 2016's LC4 receptive field (not in the paper). The trained 4b-E pilot weights exist in the rig's result files and are extracted to `brain/rig-results/fishVestibular4bE-weights.json` (105 circuits; `tools/extractFish4bEWeights.mjs`); they belong to the fish vestibular study, not to this series.
 
 ## 7. Limits
-* **One data file** (753 trials, 55 crabs; response counts at contrast 0.2: 4 of 46 static, 2 of 49 moving): every cross-validation round re-scores the SAME trials; the second "geometry" of Round 38 and the later rounds add model cells, not animals.
+* **One data file** (754 trials, 55 crabs; the earlier text said 753, a `wc -l` undercount of a file with no final newline, corrected 2026-12-10; response counts at contrast 0.2: 4 of 46 static, 2 of 49 moving): every cross-validation round re-scores the SAME trials; the second "geometry" of Round 38 and the later rounds add model cells, not animals.
 * **The form of the mechanism was designed after the data were seen** (Rounds 37 and 39): cross-validation removes the choice of the constants from that exposure, not the form.
 * **Models, not mechanisms:** the crab network is a rate predictor tuned on these stimuli; nothing here shows how a crab, or a fly, actually does it; some terms are my designs (hard thresholds, a motion multiplier), not published circuits.
 

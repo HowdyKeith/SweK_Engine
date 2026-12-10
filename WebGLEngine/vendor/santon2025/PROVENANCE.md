@@ -4,7 +4,7 @@
 "Stealth and deception: Adaptive motion camouflage in hunting broadclub cuttlefish", Science Advances 11(13): eadr3686,
 doi 10.1126/sciadv.adr3686. From the authors' Dryad deposit doi 10.5061/dryad.jh9w0vtkq ("Supplementary_code_and_data.zip",
 01_treadmill). Dryad publishes every deposit under the CC0 1.0 public-domain waiver (its stated policy); the waiver text was not re-read from this record's own page. Downloaded by Keith from Dryad on 2026-11-26 (Dryad refuses
-automated downloads) and added unchanged: 754 lines (a header and 753 trials), 55 crabs, stimuli Grey / Static stripes /
+automated downloads) and added unchanged: 754 trials (a header and 754 data rows: the file has no final newline, so `wc -l` reports 754 and undercounts the last row; corrected 2026-12-10, earlier text said 753), 55 crabs, stimuli Grey / Static stripes /
 Moving stripes at Weber contrasts 0.2 to 1.0; columns stimulus, stripe_wide_RGB, stripe_thin_RGB, contrast, crab_ID, sex,
 response (0 = no, 1 = yes).
 
