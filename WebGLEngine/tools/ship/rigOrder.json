@@ -90,6 +90,16 @@
    "note": "H114: H100 with a GPU of 7680 MiB; train.py unmodified on train-b4.yaml (train.yaml, batch_size 4, one line changed); NEDO-REPRO at 5/10/20 on H96's scenes"
   },
   {
+   "round": "119",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H98's network as 17 dispatches over the whole card (physics/learned/nedoWgslWide.mjs) against H98's one-workgroup kernel and JavaScript at 21, 41, 81 and 161 a side",
+   "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
