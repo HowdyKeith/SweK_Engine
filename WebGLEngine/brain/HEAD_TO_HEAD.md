@@ -4863,3 +4863,25 @@ A: every scene's best median below 0.9, 55 percent; the best arm in at least 2 o
 
 ### 7. What this does NOT say
 A good gap at some compliance says that XPBD with that compliance lands near the minimum of NeDO's energy on these three scenes. It does not say that compliance looks right, that it suits SweK's shipped cloth (whose game scenes are not NeDO's material), or that NeDO's energy is the right one; one sheet size and one dt.
+
+## Round H103, RESULT (2026-12-10): THE WGSL NETWORK MATCHES THE PORT ON A REAL GPU, AND IS FASTER THAN JAVASCRIPT AT EVERY SIZE (about 5.7x)
+Run on Greener through the peer runner (`rig-h103`, first attempt, 50 s): NVIDIA GeForce GTX 1080 (pascal, D3D12, driver 32.0.15.8180) against JavaScript on its i7-6850K. Raw results: `brain/rig-results/head-to-head103.json`, re-reported with `node tools/ship/headToHead103Cmd.mjs --from-json`. All five checks pass, check 1 included: the adapter is hardware.
+`VERDICT WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON 3 OF 3 FIXTURES; GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: YES; GPU NETWORK PER CALL: 21X21 21.3 MS / 41X41 60.8 MS / 81X81 231.9 MS AGAINST JAVASCRIPT 121.0 / 339.1 / 1325.5 MS; SMALLEST SIDE AT WHICH THE GPU IS FASTER: 21`
+- **Forward:** the largest update difference is 2.5e-6 to 5.7e-6 of the largest update across the three fixtures, inside float32.
+- **Solver:** HANG stays within 2.9e-8 m of the port over three steps, TWIST 3.3e-8 m, the fast case 1.3e-7 m.
+- **Speed:** 5.7x faster at 21x21, 5.6x at 41x41, 5.7x at 81x81. The ratio barely moves with size, which is what H98's design predicts: one workgroup of 256 threads and a read-back every call, so the GPU's time grows with the sheet the way the CPU's does.
+**Expectations:** A, 3 OF 3 (85): **hit**. B, YES (80): **hit**. D, NONE (50): **missed** -- the GPU is faster at every size; 21 (15): **hit**. Every check green on the first attempt (70): **hit**.
+**What this does NOT say.** One card (a 2016 GTX 1080) against one CPU; H98's kernel, which leaves most of the card idle; the network call alone, not a whole step with self-contact. A kernel that used more of the card would need its own round.
+
+## Round H104, RESULT (2026-12-10): OVER 300 STEPS THE ROUNDHOUSE ACCEPTS HANG 10 / DRAPE NONE / TWIST 20 -- DRAPE'S 10 DID NOT HOLD
+Run on Greener through the peer runner (`rig-h104`, second attempt; the first, on Galaxina, exited 1 and its log stayed on that box), 1340 s. Raw results: `brain/rig-results/head-to-head104.json`. All four checks pass.
+`VERDICT OVER 300 STEPS THE ROUNDHOUSE ACCEPTS: HANG 10 / DRAPE NONE / TWIST 20; THE SAME COUNT AS OVER 60 STEPS IN 2 OF 3`
+| Sheet | 5 | 10 | 20 |
+|---|---|---|---|
+| HANG | REFUSED (median 2.0e-2; first step over 0.1: 117) | **ACCEPTED** (3.7e-4, largest 6.4e-2) | ACCEPTED (1.2e-6) |
+| DRAPE | REFUSED (5.0e-2; step 12) | REFUSED (5.1e-2; step 80) | REFUSED (1.7e-2; step 80) |
+| TWIST | REFUSED (3.0e-2; step 1) | REFUSED (3.6e-4, but largest 4.3; step 1) | **ACCEPTED** (6.4e-7) |
+- **DRAPE is the change from H102**, which accepted 10 over 60 steps. Both 10 and 20 iterations first go over the 0.1 limit at step 80, after H102's window closed. That is the sheet settling onto the floor, the same steps H105 found the reference least sure about, though even there its error was far below these gaps.
+- HANG and TWIST accept the same counts as over 60 steps.
+**Expectations:** DRAPE NONE (55): **hit**. HANG 10 (70): **hit**. TWIST 20 (65): **hit**. B, 2 OF 3 (45): **hit**. Every check green on the first attempt (75): **missed** -- the first attempt, on Galaxina, exited 1.
+**What this means for the lab.** A cloth proposer built on this adjudicator can offer HANG 10 and TWIST 20 iterations; on DRAPE it has nothing to offer at 20 or fewer, and NeDO at those counts should not be presented as matching the reference once the sheet reaches the floor.
