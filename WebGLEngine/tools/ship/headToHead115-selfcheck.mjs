@@ -30,7 +30,7 @@ function fabricate(set = []) {
     const results = {};
     for (const sc of H.SCENES) {
         const arms = {}; for (const id of X.ARM_IDS) arms[id] = arm(0.9);
-        results[sc] = { scene: sc, ref: { finite: true, steps: 300, pins: true }, arms, solves: { count: 300 * 28, converged: 300 * 28, tight: 0, iterations: [10, 20, 30] } };
+        results[sc] = { scene: sc, reference: "h101", ref: { finite: true, steps: 300, pins: true }, arms, solves: { count: 300 * 28, converged: 300 * 28, tight: 0, iterations: [10, 20, 30] } };
     }
     for (const [sc, s, b, it, v] of set) results[sc].arms[X.armId(s, b, it)] = arm(v);
     return { steps: 300, results, constants: X.constantsOf() };
@@ -89,13 +89,31 @@ await section(async () => {
     ok("!! on twenty real steps of HANG the control's gaps are H96's matched arm's, digit for digit -- and a soft-bending arm's are not", a.length === steps && a.every((g, i) => g === b[i]) && d.some((g, i) => g !== a[i]), `control median ${H.gapStats({ gaps: a }).median?.toFixed(4)}`);
 });
 
+console.log("\n3b. H116'S REFERENCE (H101'S, WITH A MEMORY-400 FALLBACK ON A SOLVE IT DOES NOT FINISH)");
+await section(async () => {
+    const R = H.REFERENCES, f = R.h116.fallback;
+    ok("!! H116's reference is H101's plus the registered fallback (memory 400, 20 restarts, stall 2000), and H101's has none", !R.h101.fallback && R.h116.memory === R.h101.memory && R.h116.restarts === R.h101.restarts && R.h116.stall === R.h101.stall && f.memory === 400 && f.restarts === 20 && f.stall === 2000 && f.accept === R.h101.accept && f.tolerance === R.h101.tolerance && f.maxIterations === R.h101.maxIterations && X.REFERENCES_ALLOWED.join() === "h101,h116", JSON.stringify(f));
+    // H116's feasibility found H101's reference stalling far off on arm (4x, 1, 5)'s DRAPE trajectory at step 47. The arm's trajectory does not depend on the reference, so stepping it 47 times rebuilds that state.
+    const scene = H.sceneOf("DRAPE"), model = H.modelOf(scene), step = H.xpbdArm("x", X.complianceOf("4x", 1), 5).make(scene, model);
+    let x = Float64Array.from(scene.rest), v = new Float64Array(3 * model.n);
+    for (let n = 0; n < 47; n++) { const r = step(x, v, n); x = r.x; v = r.v; }
+    const p = H.stepProblem(scene, x, v, 47), a = H.lbfgs(model, p.ctx, p.x0, R.h101);
+    const both = H.runScene("DRAPE", [], { steps: 2, reference: "h116", apart: false }), plain = H.runScene("DRAPE", [], { steps: 2, reference: "h101", apart: false });
+    ok("!! on a solve H101's reference finishes, H116's is H101's to the last digit and its fallback never runs", both.solves.fallback === 0 && both.ref.final.every((q, i) => q === plain.ref.final[i]) && both.solves.iterations.join() === plain.solves.iterations.join(), `fallback ran ${both.solves.fallback} times on 2 steps`);
+    // through runScene itself (the wiring, not just the settings): 48 steps of that arm under H116's reference reach step 47's solve
+    const run = H.runScene("DRAPE", [H.xpbdArm("X", X.complianceOf("4x", 1), 5)], { steps: 48, reference: "h116", apart: false }), sv = run.solves;
+    ok("!! and on the far-off stall the feasibility found (DRAPE step 47 on arm (4x, 1, 5)), H101's stops short, and runScene under H116's reference runs the fallback, keeps its answer, and finishes every solve", !a.converged && a.gmax > 1e-4 && sv.fallback >= 1 && sv.rescued >= 1 && sv.converged === sv.count && run.arms.X.excess < 1e-9, `H101 ${a.gmax.toExponential(2)} N; runScene: ${sv.converged} of ${sv.count} converged, fallback ran ${sv.fallback}, rescued ${sv.rescued}`);
+});
+
 console.log("\n4. THE RECORD");
 await section(async () => {
-    const f = path.join(ENG, "brain/rig-results/head-to-head115.json");
-    if (!fs.existsSync(f)) { console.log("  ----  no head-to-head115.json committed yet: the run has not been recorded"); return; }
+    for (const name of ["head-to-head115.json", "head-to-head115-h116.json"]) {
+    const f = path.join(ENG, "brain/rig-results", name);
+    if (!fs.existsSync(f)) { console.log(`  ----  no ${name} committed yet: the run has not been recorded`); continue; }
     const j = JSON.parse(fs.readFileSync(f, "utf8")), pf = path.join(ENG, "brain/rig-results/head-to-head96-h101.json");
     const again = X.report(j, fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")) : null);
-    ok("!! the committed report is what report() makes of the committed results today, line for line", again.length === j.report.length && again.every((l, i) => l === j.report[i]), `${again.length} lines; last: ${again[again.length - 1].slice(0, 120)}`);
+    ok(`!! ${name}: the committed report is what report() makes of the committed results today, line for line`, again.length === j.report.length && again.every((l, i) => l === j.report[i]), `${again.length} lines; last: ${again[again.length - 1].slice(0, 120)}`);
+    }
 });
 
 console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);

@@ -15,7 +15,8 @@ export const complianceOf = (s, b) => { const m = STRETCH.find(([k]) => k === s)
 export const ARMS = () => STRETCH.flatMap(([s]) => BENDING.flatMap((b) => ITERS.map((it) => H.xpbdArm(armId(s, b, it), complianceOf(s, b), it))));
 export const ARM_IDS = Object.freeze(STRETCH.flatMap(([s]) => BENDING.flatMap((b) => ITERS.map((it) => armId(s, b, it)))));
 
-export const runScene = (name, opts = {}) => H.runScene(name, opts.arms || ARMS(), { steps: opts.steps ?? H.STEPS, reference: REFERENCE, apart: false });
+export const REFERENCES_ALLOWED = Object.freeze(["h101", "h116"]);   // H116 (2026-12-10): H115 re-graded on H101's reference with a memory-400 fallback
+export const runScene = (name, opts = {}) => H.runScene(name, opts.arms || ARMS(), { steps: opts.steps ?? H.STEPS, reference: opts.reference || REFERENCE, apart: false });
 
 const med = (R, sc, id) => (R[sc] && R[sc].arms[id] ? H.gapStats(R[sc].arms[id]).median : null);
 const f4 = (v) => (v === null || v === undefined ? "n/a" : v.toFixed(4));
@@ -48,18 +49,22 @@ export function checksOf(au, h96h101) {
     const c = au.constants || {};
     return [
         { name: "1 EVERY ARM RAN EVERY STEP IN EVERY SCENE, EVERY POSITION FINITE", ok: H.SCENES.every((sc) => R[sc].ref.finite && R[sc].ref.steps === steps && ids.every((id) => R[sc].arms[id] && R[sc].arms[id].ran === steps && R[sc].arms[id].finite)) },
-        { name: "2 H101'S REFERENCE CONVERGED ON AT LEAST 99.5 PERCENT OF ITS SOLVES, ITS ENERGY ESTIMATE BELOW 1e-9 OF EVERY DENOMINATOR", ok: solves[1] > 0 && solves[0] >= 0.995 * solves[1] && excess < 1e-9, detail: `${solves[0]} of ${solves[1]}, worst estimate ${excess.toExponential(2)}` },
+        { name: `2 ${(c.reference || REFERENCE).toUpperCase()}'S REFERENCE CONVERGED ON AT LEAST 99.5 PERCENT OF ITS SOLVES, ITS ENERGY ESTIMATE BELOW 1e-9 OF EVERY DENOMINATOR`, ok: solves[1] > 0 && solves[0] >= 0.995 * solves[1] && excess < 1e-9, detail: `${solves[0]} of ${solves[1]}, worst estimate ${excess.toExponential(2)}` },
         { name: "3 THE REFERENCE IS NOT BEATEN (AT MOST 0.5 PERCENT OF STEPS BELOW -1e-6)", ok: n > 0 && neg <= 0.005 * n, detail: `${neg} of ${n}` },
         { name: "4 EVERY PIN AT ITS TARGET AT EVERY STEP IN EVERY ARM", ok: H.SCENES.every((sc) => R[sc].ref.pins && ids.every((id) => R[sc].arms[id] && R[sc].arms[id].pins)) },
         { name: "5 THE CONTROL IS H101'S RUN OF H96'S MATCHED ARM AT 5, GAP FOR GAP TO THE LAST DIGIT", ok: same, detail: h96h101 ? "" : "no H101 run of H96 handed in" },
-        { name: "6 THE SCENES, dt, STEPS AND REFERENCE ARE THE REGISTERED ONES", ok: steps === 300 && c.reference === "h101" && c.DT === 1 / 300 && c.SIDE === 21 && c.STEPS === 300 && Math.abs(c.matched - 1 / 15) < 1e-15 },
+        { name: "6 THE SCENES, dt, STEPS AND REFERENCE ARE THE REGISTERED ONES", ok: steps === 300 && REFERENCES_ALLOWED.includes(c.reference) && H.SCENES.every((sc) => (R[sc].reference || "h96") === c.reference) && c.DT === 1 / 300 && c.SIDE === 21 && c.STEPS === 300 && Math.abs(c.matched - 1 / 15) < 1e-15 },
     ];
 }
 
-export function constantsOf() { return { reference: REFERENCE, DT: H.DT, SIDE: H.SIDE, STEPS: H.STEPS, matched: H.MATCHED.structural, STRETCH: STRETCH.map((x) => x.slice()), BENDING: BENDING.slice(), ITERS: ITERS.slice() }; }
+export function constantsOf(reference = REFERENCE) { return { reference, DT: H.DT, SIDE: H.SIDE, STEPS: H.STEPS, matched: H.MATCHED.structural, STRETCH: STRETCH.map((x) => x.slice()), BENDING: BENDING.slice(), ITERS: ITERS.slice() }; }
 
 export function report(au, h96h101) {
     const R = au.results, lines = [];
+    if (au.constants && au.constants.reference === "h116") {
+        const t = H.SCENES.reduce((a, sc) => [a[0] + R[sc].solves.converged, a[1] + R[sc].solves.count, a[2] + (R[sc].solves.fallback || 0), a[3] + (R[sc].solves.rescued || 0)], [0, 0, 0, 0]);
+        lines.push(`H116'S REFERENCE CONVERGED ON ${t[0]} OF ${t[1]} SOLVES (${(100 * t[0] / t[1]).toFixed(2)} PERCENT); THE FALLBACK RAN ON ${t[2]} AND RESCUED ${t[3]}`);
+    }
     for (const sc of H.SCENES) {
         const it = R[sc].solves.iterations.slice().sort((a, b) => a - b);
         lines.push(`REF ${sc}: ${R[sc].solves.count} solves, ${R[sc].solves.converged} converged, iterations median ${H.quantile(it, 0.5)} largest ${it[it.length - 1]}`);
