@@ -1,9 +1,9 @@
 {
  "version": 1,
  "id": "rig-h90",
- "peer": "galaxina",
- "host": "Galaxina",
+ "peer": "Greener",
+ "host": "Greener",
  "commit": "72c865688198cfffab6fc039737c59affd7ddcab",
- "since": "2026-12-10T18:02:18.661Z",
- "beat": "2026-12-10T20:53:14.992Z"
+ "since": "2026-12-10T22:48:48.597Z",
+ "beat": "2026-12-10T22:48:48.597Z"
 }
