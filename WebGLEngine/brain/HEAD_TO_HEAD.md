@@ -4885,3 +4885,25 @@ Run on Greener through the peer runner (`rig-h104`, second attempt; the first, o
 - HANG and TWIST accept the same counts as over 60 steps.
 **Expectations:** DRAPE NONE (55): **hit**. HANG 10 (70): **hit**. TWIST 20 (65): **hit**. B, 2 OF 3 (45): **hit**. Every check green on the first attempt (75): **missed** -- the first attempt, on Galaxina, exited 1.
 **What this means for the lab.** A cloth proposer built on this adjudicator can offer HANG 10 and TWIST 20 iterations; on DRAPE it has nothing to offer at 20 or fewer, and NeDO at those counts should not be presented as matching the reference once the sheet reaches the floor.
+
+## Round H118, REGISTERED (2026-12-10, before anything is built or run; the user asked for it as item 3 of the suggestions after v4944): IS H113'S GPU-CPU FOLD DIFFERENCE JUST FLOAT32 ROUNDING, AMPLIFIED?
+(H117 is the epic-cori line's XPBD substep round; this is numbered above it so the two lines cannot collide.)
+### 1. Why
+H113 ran FOLD for 300 steps on the lab's CPU path (the float64 JavaScript port) and its GPU path (the WGSL network, float32). Both held: no crossings in DAT's scope, finite, pins on target. But they did not stay together. **At 5 iterations (the lab's default) the GPU fold drifted up to 4.342 cm from the CPU fold (61 steps over 1 cm; 7.3e-5 m at step 10, 1.77 mm at 60, 2.76 cm at 240, 8.6 mm at 300). At 20 iterations the largest was 1.12 mm.** That is either the float32 network's rounding amplified by a sensitive (chaotic) fold, which would be harmless, or the GPU path doing something the CPU path does not, which would not. This round answers it on the CPU alone, so it can run here.
+### 2. The arms (FOLD from rest, H107's 300 steps, self-contact on, through the lab's own cloth `physics/learned/nedoLabScene.mjs` makeCloth; k in {5, 20})
+- **BASE-k:** the CPU path exactly as H113's CPU arm (float64 port, DAT in JavaScript).
+- **F32-k:** the same step through `stepAsync`, its network the float64 port with **every output rounded to float32** (`Math.fround` on the update and the log scale), DAT in JavaScript. It stands for the GPU's float32 network and nothing else of the GPU (no WGSL, no adapter).
+- **NUDGE-k-s, s in {1, 2, 3}:** BASE-k from a start where every free coordinate is moved once, before step 1, by a seeded uniform amount in [-1e-7, 1e-7] m (about float32's spacing at 1 m), seeds 20261211 + s.
+The measure: each arm's **largest vertex distance from BASE-k** at every step, and its largest over the run. H113's GPU-k distance series (`brain/rig-results/head-to-head113.json`) is the thing being explained.
+### 3. The verdict
+Per k: **F32 MATCHES** if F32-k's largest over the run is between 1/5 and 5 times H113's GPU-k largest (GPU-5 4.342e-2 m, GPU-20 1.12e-3 m). The round's first line: `ROUNDING ACCOUNTS FOR IT` if both k match; `NOT ACCOUNTED FOR AT k` for each k whose F32 largest is below 1/5 of the GPU's (the GPU drifts more than rounding explains); otherwise each k's ratio, as printed. Second line: `A 1E-7 M NUDGE GROWS PAST 1 CM IN n OF 3 SEEDS AT 5 ITERATIONS AND m OF 3 AT 20`.
+### 4. The checks (a failure: NOT WEIGHED)
+(1) every arm finite and its pins on target (the cloth's own check) at every step; (2) **control:** BASE-k's crossing counts (in DAT's scope and all) equal H113's CPU-k rows at every step; (3) every NUDGE start is between 0 (exclusive) and 1e-7 m (inclusive) from BASE's, and F32-5's first network call returns at least one value that rounding changed; (4) H113's two GPU series are there, 300 steps each.
+### 5. Reported, not graded
+Each arm's distance at steps 10, 60, 240, 300; its steps over 1 cm; crossings in each arm; wall time.
+### 6. Expectations, recorded BEFORE anything is built or run
+ROUNDING ACCOUNTS FOR IT: 60 percent. NUDGE at 5 iterations past 1 cm in at least 2 of 3 seeds: 55. NUDGE at 20 iterations past 1 cm in 0 of 3: 75. Every check green: 85.
+### 7. What will be built
+`tools/ship/headToHead118.mjs` (the arms, the measure, the checks, the verdict; imports H113's scene helpers and the lab cloth, changes neither), `headToHead118Cmd.mjs` (`run`: one child per arm, trajectories written to a temp folder, the parent measures; `--from-json`), `headToHead118-selfcheck.mjs` (the verdict and checks on fabricated numbers, F32's rounding, the nudge's bounds, a short real run of BASE against H113's first rows). Results: `brain/rig-results/head-to-head118.json`.
+### 8. What this does NOT say
+F32 rounds the network's outputs, not every multiply inside it; a real GPU also fuses and reorders. A match says the GPU's difference is the size rounding produces on this fold, not that the GPU path is bit-for-bit the port in float32. One scene, one sheet, one dt.
