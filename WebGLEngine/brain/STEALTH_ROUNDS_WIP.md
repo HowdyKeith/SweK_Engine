@@ -1602,3 +1602,9 @@ Inference (labelled): this is the first model in the series to fit the static st
 - Median M2 - M1: inward at T 1.25 s +1.47 (range -0.42 to +1.57); inward at 2.5 s -0.37; outward at 1.25 s -0.40, at 2.5 s +0.17. None exceeds the rule's 2.
 - *Inference.* The Zhou inward unit's response to the stripes adds about as much (+1.5 at its best, at 1.25 s) as Round 64's best crab-network cell (+2.48 at one geometry), and nothing at 2.5 s; neither is more than a small gain over one moving shift (+1.41). The unit's contrast-curve pass in Rounds 71 and 72 therefore belongs to the contrast mapping, as for the crab network, not to a stripe-specific signal. A ceiling for 54 or 55 crabs with 497 trials: gains of 1 to 2 log-likelihood units are within what one extra free parameter can give.
 - **NOT CHECKED:** unit response as an interaction with contrast, M = 16, a bootstrap interval for M2 - M1.
+
+
+## Round 75 REGISTRATION: bootstrap interval on Round 74's held-out gains (written 2026-12-10 BEFORE it was run; `tools/zhouOffsets75Agg.py` committed first)
+**Why.** Round 74's "NOT CHECKED" list had a bootstrap interval on M2 - M1 (+1.47 at T 1.25 s). Without it I cannot say whether +1.4 to +1.5 is distinguishable from zero. **Setup.** The Round 74 models and folds; the held-out log-likelihood is summed per crab, the median over the 14 inward solutions taken per crab, and the 55 crabs are resampled 10000 times (seed 1); 95 percent percentile intervals of the summed difference.
+**Verdict rule.** SUPPORTED if the lower end of the inward M2 - M1 interval is above 0 at T 1.25 or 2.5 s. Otherwise NOT SUPPORTED.
+**Predictions.** P1: the M1 - M0 interval includes 0: 75%. P2: the inward M2 - M1 interval at 1.25 s includes 0: 80%. Verdict NOT SUPPORTED: 78%.
