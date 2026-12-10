@@ -4627,3 +4627,19 @@ The bar is unchanged. A reference that weighs H107 would be registered as a new 
 **What follows.** As registered, no third reference without asking. Two rounds now put the FOLD reference at 98-99% under the 1e-8 N bar, every miss a line search at float64's limit next to a contact distance. A third reference of the same kind would be tuning until the count crosses the line. The question this leaves is whether 1e-8 N is a bar a contact-heavy scene can meet in float64 -- for Keith, not for me.
 
 **Decision (Keith, 2026-12-09):** H107 and H108 stay NOT WEIGHED, and the 1e-8 N bar is not loosened for contact scenes. No further reference is tried for FOLD.
+
+## Round H109, REGISTERED (2026-12-10): DAT's fractions in WGSL -- NeDO's self-contact on the GPU
+
+**Why, measured before registering.** The lab can now fold (2026-12-10: FOLD and a self-contact switch in physics/learned/nedoLabScene.mjs), and in the browser NeDO's network already runs on WebGPU (H98). What is left on the CPU of a folded 20-iteration step, profiled here on a folded FOLD sheet with 11,218 pairs: pair detection 46 ms (once per refresh), the energy gradient with the pairs 81 ms, and **DAT's per-pair fractions about 610 ms** (31 ms a call, 20 calls). The network was 1.9 s in JavaScript; on a GPU it is H103's question. So DAT's fractions are what keep a folded step slow once the network is on the GPU, and they are this round.
+
+**What is built.** `physics/learned/datWgsl.mjs`: a WGSL kernel with one thread per pair (vertex-triangle, then edge-edge) that ports `datFractions` from `physics/xpbd/clothSelfContact.mjs` line for line -- the box test, `vtSeparator` / `eeSeparator` with their candidate axes and `certify`, `divisionPlane`, `planeTruncationT` -- in float32, as NeDO's own DAT is (Warp, float32), and takes each vertex's minimum with an atomicMin on the fraction's bits (non-negative floats order as their bits). The solver's DAT call becomes a request its step body yields, like the network call (H98): `step()` answers it with the JavaScript port (so `step()` is unchanged, bit for bit), `stepAsync()` with the GPU kernel when it is given one (`opts.dat`), else with the port.
+
+**The checks (all must pass for the verdict to be weighed).**
+1. NeDO's three DAT cases (`tools/ship/nedo-contact-solver-fixtures.json`: through, graze, apart): the kernel cuts the same vertices NeDO cut, and the positions after the cut are within 1e-6 m of NeDO's (H107's check-1 bound).
+2. Agreement with the JavaScript port on three folded states (the lab gate's folded sheet at 3 m/s; the same at 0.5 m/s; and a FOLD state after 250 of NeDO-SC's steps): every vertex's position after the cut, origin + fraction x move, within 1e-6 m of the port's.
+3. NeDO's solver with the GPU fractions against the solver with the port's, three steps from the 3 m/s folded state at 20 iterations: every step's positions within 1e-5 m (H107's STEP_BOUND).
+4. Without `opts.dat`, `step()` and `stepAsync()` are bit-identical to the tree before this round (H107's 3-step HANG file, and a 2-step FOLD with pairs written before the build).
+
+**Verdict.** `WGSL DAT: PORTED` if 1-3 pass with 4; `NOT PORTED -- check k` naming the first failure of 1-3; NOT WEIGHED if 4 fails. **Reported, not graded:** milliseconds per DAT call, kernel against port, on this box's adapter (SwiftShader, a CPU emulation, so not a GPU timing); a rig timing can follow as a rig job.
+
+**Predictions.** Check 1 passes: 80%. Check 2 passes: 65% (float32 near-ties in which candidate axis wins can move a plane). Check 3 passes: 70%. The kernel is faster than the port on SwiftShader: 40%.
