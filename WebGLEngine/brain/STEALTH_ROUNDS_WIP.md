@@ -1657,3 +1657,12 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if S_high p and D p are both below 0.05. Otherwise NOT SUPPORTED.
 **Predictions.** P1: S_high p below 0.01: 60%. P2: S_low p above 0.5: 75%. P3: D p below 0.05: 50%. Verdict SUPPORTED: 50%.
 **NOT CHECKED:** a split chosen before seeing the data; a multiplicity correction (the split is one of several I could have chosen, so p values are optimistic).
+
+
+## Round 78 RESULT (2026-12-10; read once with `tools/permMoving78Agg.py`, output as printed)
+**SUPPORTED as registered, with the post hoc split caveat.** P1, P2, P3 all held.
+- Observed: S_high +0.1742 (contrasts 0.6, 0.8, 1), S_low -0.0469 (0.2, 0.4; moving is higher), D = +0.2211.
+- One-sided permutation p: S_high 0.0017; S_low 0.6101; D 0.0097.
+- *Inference.* The animals' moving-below-static gap is a high-contrast effect of about 0.17 in response probability and absent (slightly reversed) at 0.2 and 0.4. The 0.6-to-1 against 0.2-to-0.4 grouping was chosen after seeing the cell rates, so the p values are optimistic (one of several possible splits; no multiplicity correction); the pooled test of Round 77 (p 0.0127) is the one chosen before.
+- **What it means for the series.** The target for any model is: moving stripes lower the response at contrasts 0.6 to 1 by about 0.17, with no lowering (even a rise) at 0.2 to 0.4. The series' earlier target, the 0.2 cell, is the wrong one. The Round 71 unit predicts the reverse (moving above static, +0.04 to +0.05 at 0.6 to 1) and the Round 64 contrast-offset models cannot produce a contrast-specific moving effect unless it is given one.
+- **NOT CHECKED:** whether the Round 64 crab network (at each geometry) has a moving-below-static gap at 0.6 to 1 (its per-cell predictions were not read at this grouping), a split chosen in advance.

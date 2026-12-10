@@ -1,4 +1,4 @@
-# The stealth series, summarised (75 rounds, numbered 1 to 77; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (76 rounds, numbered 1 to 78; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -121,6 +121,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 75 | bootstrap over crabs for Round 74's held-out gains | NOT SUPPORTED (every interval includes 0: M1 - M0 +1.41 [-3.74, +6.31]; inward M2 - M1 +1.48 [-4.53, +6.87] at 1.25 s) |
 | 76 | power of the held-out test to see a moving-stripe shift | NOT SUPPORTED as registered (power 0.48 at 0.5 logit units, 0.91 at 0.75; the observed shift -0.435 is in the range the test cannot separate from zero) |
 | 77 | model-free within-crab permutation test of moving below static | SUPPORTED (pooled one-sided p 0.0127, gap +0.086; contrast 0.2 alone p 0.35; the effect sits at contrasts 0.6 to 1; verdict not blind) |
+| 78 | where in contrast the moving-below-static gap sits | SUPPORTED as registered (gap +0.174 at 0.6 to 1, p 0.0017; -0.047 at 0.2 to 0.4; interaction p 0.0097); the split was chosen after seeing the rates, so the p values are optimistic |
 
 
 ## 9. Reproducing
