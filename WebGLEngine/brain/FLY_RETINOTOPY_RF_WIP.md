@@ -6427,3 +6427,66 @@ Keith, 2026-12-11: "register and run the S4A held-level test" (designed in chat 
 - It would be registered after the traces, their shapes and those partial means had been seen, so it would not be blind, and it would have to say so.
 - At 50 ms after the ramp, the response to the ramp is still decaying in the fly and in the model, so the level is less "held" and more of the model's other terms enter it.
 - That is Keith's call.
+
+## Part 144. THE LEVEL 50 TO 100 ms AFTER THE RAMP ON FIGURE S4A, PRINTED AGAINST FLY-SCALED V_i1, REGISTERED, NOT BLIND (2026-12-11; backlog `fly-pvlp011-or-weight`; before its code and before any model run)
+
+Keith, 2026-12-11: "register the [50, 100) window test, saying both up front".
+
+### SAID UP FRONT, BEFORE ANYTHING ELSE
+
+**1. THIS REGISTRATION IS NOT BLIND.** Its window was chosen after the fly's traces were read and seen:
+- I have seen all four traces on the page, and their shapes after each ramp.
+- The trace tool (Part 142) printed, and its committed file holds, each column's mean over the part of Part 142's window its trace covers: [ramp end + 100 ms, the trace's end), 2 to 38 samples. The printed values were -0.291, -0.228, -0.223 and -0.391 mV at 100, 500, 1000 and 2000 deg/s.
+- I have also seen each trace's pre-stimulus sigma: 0.060 to 0.090 mV.
+- **Two things are NOT known:**
+  - the model's level in any window. No model run of Part 142 or this Part has been made;
+  - the fly's mean over this window. It has not been computed.
+- The window was chosen because it is the latest 50 ms window that every trace covers (the shortest ends 103.15 ms after its ramp). It was not chosen for any value in it.
+
+**2. THIS WINDOW IS LESS "HELD" THAN PART 142's.**
+- 50 to 100 ms after the ramp, the Giant Fibre's response to the expanding disc is still dying away, in the fly and in the model.
+- So more of the model's other terms enter the level: LPLC2's decaying term, the sigmoid LC4 term and V_i2. They are identical in the printed and fly-scaled models but are not checked against the fly.
+- The fly's intact LPLC2 may also still be responding, while the model's gives nothing to a held disc (Part 131).
+- **A NEARER word here therefore speaks for the whole model's level in the window, still less for the inhibition alone than Part 142's would have.**
+
+### THE TEST (fixed now; Part 142's in every respect but the window)
+
+- **The fly.** The committed trace arrays of `brain/ache2019FigS4aTraces.json` (committed at bcc3f8a46). No new figure read is made.
+  - Per column, F is the mean of the trace's samples with t in [ramp end + 50 ms, ramp end + 100 ms). The trace is already relative to its baseline.
+  - sigma is the file's pre-stimulus sigma.
+  - A column is usable if its trace reaches ramp end + 100 ms: all four do (checked from the file before this was written: 32, 69, 116 and 99 samples).
+- **The model.** Part 142's exactly.
+  - Part 132's committed traces; `gfOnTimeline`, form base, the sigmoid LC4, DELAY59.
+  - P uses the printed constants; W uses W_i1 = W* from `brain/lplc2PopulationGfS3c.json`.
+  - Each level is the mean over the frames with t in the same window, less the model's own mean over t < 0.
+  - With V_i1's delay of 37.5 ms, θ(t - d3) is 90 throughout the window, so P - W is (2.27 - W*) V_i1(90) at every frame, apart from the 2.5 ms smoothing at the window's edges.
+  - **Identity check first:** form base with the printed constants must give Part 132's committed base peaks at all four velocities exactly. Otherwise nothing is written.
+  - Reported, no reading: NONE's level, and P - W.
+- **The readings are Part 142's, unchanged:**
+  - **Reading 0:** fewer than two usable columns: **TOO FEW COLUMNS**.
+  - **Reading 1:** σ̄ ≥ mean |P_c - W_c| / 2: **THE TRACES ARE TOO NOISY TO TELL**. Otherwise **PRECISE ENOUGH**.
+  - **Reading 2:** D = mean of (|P_c - F_c| - |W_c - F_c|).
+    - D ≥ σ̄: **THE FLY-SCALED V_i1 IS NEARER**.
+    - D ≤ -σ̄: **THE PRINTED V_i1 IS NEARER**.
+    - Otherwise: **THE HELD LEVEL CANNOT TELL THEM APART**.
+
+**ONE MORE LINE, FIXED NOW: NO FURTHER WINDOW ON S4A.** Whatever this reads, no other window, smoothing or column choice on S4A will be registered for this question. Trying windows until one reads would make the result worthless.
+
+**EXPECTATIONS (given what has been seen):**
+
+| Outcome | Expected |
+|---|---|
+| Reading 0: four usable columns | known: all four reach the window |
+| Reading 1: PRECISE ENOUGH | about 95 %. Known in part: the sigmas (0.060 to 0.090) are under a quarter of 0.54 mV. The 5 % is P - W in the window proving smaller than (2.27 - W*) V_i1(90) suggests |
+| Reading 2: THE FLY-SCALED V_i1 IS NEARER | about 40 % |
+| Reading 2: THE HELD LEVEL CANNOT TELL THEM APART | about 35 % |
+| Reading 2: THE PRINTED V_i1 IS NEARER | about 25 % (higher than Part 142's 15 %: in this earlier window the decaying excitation may hold the fly's level up, and the model's unchecked terms can put either scale nearer) |
+
+**What it would not say:** as Part 142.
+- Nothing of DIV or SUB.
+- Not the inhibition alone, as said in point 2 above.
+- Nothing in the default model changes.
+
+**The code, after this is committed:**
+- `lplc2Population` gets the readings, used by both Part 142's and this window, gated in section 54.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --held50 [--write | --read]` writes `brain/lplc2PopulationGfHeld50.json`, once, committed unread, read once.
