@@ -1,6 +1,6 @@
 # Can fly and crab looming-detector models reproduce the stripe effect in Santon et al. 2025?
 
-Draft write-up of the stealth series (86 rounds, with 65 and 66 not run; 2026-11-15 to 2026-12-10). Every number is from code in `brain/` and traced to a numbered round in `brain/STEALTH_ROUNDS_WIP.md`; `brain/STEALTH_SERIES_SUMMARY.md` has the round index and reproduction commands. Statements marked *Inference* are my reading, not a test result.
+Draft write-up of the stealth series (87 rounds, with 65 and 66 not run; 2026-11-15 to 2026-12-10). Every number is from code in `brain/` and traced to a numbered round in `brain/STEALTH_ROUNDS_WIP.md`; `brain/STEALTH_SERIES_SUMMARY.md` has the round index and reproduction commands. Statements marked *Inference* are my reading, not a test result.
 
 ## Summary
 - **Question.** Santon et al. 2025 report that broadclub cuttlefish pass dark stripes downward over their body when approaching crabs, and that in a treadmill experiment (55 crabs, 754 trials: 257 grey, 497 striped) stripes moving downward lower the crabs' response to an expanding ellipse. Does a looming-detector model reproduce this, and by what mechanism?
@@ -36,4 +36,4 @@ Draft write-up of the stealth series (86 rounds, with 65 and 66 not run; 2026-11
 
 ## Reproduction
 Reproduction commands are in `brain/STEALTH_SERIES_SUMMARY.md`. Round 64: `node brain/crabOffsets64Agg.mjs` (reads committed runs only).
-Rounds 70 to 86 (73: `zhouSantonAgg73.py`; 74: `zhouOffsets74Agg.py`; 75: `zhouOffsets75Agg.py`; 76: `zhouPower76Agg.py`; 77: `permMoving77Agg.py`; 78: `permMoving78Agg.py`; 79: `crabGap79Agg.mjs`; 80: `crabCellsDump80.mjs` then `tools/crabInteraction80Agg.py`; 81: `tools/crabProb81Agg.py`; 82: `tools/crabProb82Agg.py`; 83: `tools/crabProb83Agg.py`; 84: `tools/crabTerm84Agg.py`; 85: `tools/crabHeld85Agg.py`; 86: `tools/crabDrift86Agg.py`, runs `brain/crabDrift86Runs/`): `python3 -I tools/zhouSantonAgg.py`, `zhouSantonAgg71.py`, `zhouSantonAgg72.py` (post hoc `zhouSantonCells72.py`) read the committed flows in `brain/zhouLrfRuns/`.
+Rounds 70 to 87 (73: `zhouSantonAgg73.py`; 74: `zhouOffsets74Agg.py`; 75: `zhouOffsets75Agg.py`; 76: `zhouPower76Agg.py`; 77: `permMoving77Agg.py`; 78: `permMoving78Agg.py`; 79: `crabGap79Agg.mjs`; 80: `crabCellsDump80.mjs` then `tools/crabInteraction80Agg.py`; 81: `tools/crabProb81Agg.py`; 82: `tools/crabProb82Agg.py`; 83: `tools/crabProb83Agg.py`; 84: `tools/crabTerm84Agg.py`; 85: `tools/crabHeld85Agg.py`; 86: `tools/crabDrift86Agg.py`, runs `brain/crabDrift86Runs/`; 87: `tools/crabHeld87Agg.py`): `python3 -I tools/zhouSantonAgg.py`, `zhouSantonAgg71.py`, `zhouSantonAgg72.py` (post hoc `zhouSantonCells72.py`) read the committed flows in `brain/zhouLrfRuns/`.
