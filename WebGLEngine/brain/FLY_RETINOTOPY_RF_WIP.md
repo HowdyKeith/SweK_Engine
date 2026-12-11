@@ -5966,3 +5966,67 @@ The arithmetic also shows the size of the difference where L is large. SUB's sha
 - **(a)** Give the front end light adaptation (Weber normalisation), so that B equals the run on 0.5. That is a model change, and needs its own registration and a fly figure to hold it to.
 - **(b)** Match Part 121's gain at another L, which is a new registration.
 - **(c)** Record that DIV against SUB cannot be tested with this model's looming stimuli, and close `fly-pvlp011-or-weight` as untestable here.
+
+## Part 136. LIGHT ADAPTATION AT THE FRONT END, AND PART 121's GAIN MATCHED ON EACH OTHER LOOM, REGISTERED (2026-12-11; backlog `fly-pvlp011-or-weight`; before its code and before any run)
+
+Keith, 2026-12-11: "a and b", Part 135's ways on (a) and (b).
+
+### (a) LIGHT ADAPTATION: A CHECK, NOT A TEST
+
+**WHY.** Part 135 found that the only stimulus putting x above 1.42 is a disc on a background of 1.0. That run is a pure gain of 16.01 on the population, from a doubled luminance step at the same Weber contrast, and a light-adapted fly would not see it as stronger.
+
+**THE CHANGE (fixed now), an OPTION, not the default.** The frames are multiplied by 0.5 / A before layer 1. A is the adapting level: frame 0's corner pixel (0, 0), the background far from any disc, held for the run. This is perfect, instantaneous Weber adaptation to the background.
+- It is the simplest form, and **it is held to no fly figure.** None is in hand. That is the reason it stays an option and does not change the default model.
+- It also ignores the fly's adaptation dynamics: a loom is shorter than the slow adaptation, so A is fixed for the run.
+
+**THE OUTCOME IS FIXED BY ARITHMETIC, AND SAID NOW:**
+- On a background of 0.5 the factor is exactly 1, so every run of this line is unchanged to the bit.
+- On a background of 1.0, `reachFrame` is exactly twice `discFrame` (Part 134's gate), and multiplying by 0.5 is exact in floating point. So Part 134's B runs become Part 102's runs to 90 degrees, frame for frame. Their x becomes 0.537 / 0.856 / 1.000 / 0.940, and under adaptation Part 134's reading I would read **NONE REACHES**.
+
+**The run checks that identity and nothing more:**
+- Part 134's four B stimuli run through the right per-cell population with the adaptation.
+- Part 102's r/v 10 ms run on 0.5 also runs with it.
+- **THE CHECK: ADAPTED AS PREDICTED** if all five traces equal Part 102's to the bit. Otherwise **THE ADAPTATION IS NOT AS DEFINED**, and the code is wrong.
+- Expectation: ADAPTED AS PREDICTED, about 97 %. The 3 % is a floating-point path not foreseen.
+
+### (b) PART 121's GAIN MATCHED ON EACH OTHER LOOM: A TEST, AGAINST THE FLY
+
+**WHY.** Part 121 set PVLP011's gain by one principle, Part 120's budget: on the r/v 40 ms run, at L's peak, DIV and SUB remove exactly the largest inhibition `W_i1 V_i1` gives over that run. On that match SUB is nearer the fly's four peak times (2.3 ms against DIV's 3.8). But r/v 40 ms was one choice of loom, and the forms coincide at that loom's L_pk. The question here is whether **"SUB nearer" is a property of the forms or of where they were matched.**
+
+**THE CHANGE (fixed now).** Part 120's budget principle, unchanged, applied on each of the other three looms R = 10, 20 and 80 ms in turn:
+- D_R is the largest -W_i1 V_i1 over the R run, over W_LPLC2.
+- L_pk,R is L's largest value on the R run, from Part 102's committed trace at (50, 11).
+- b_R = D_R / (L_pk,R (L_pk,R - D_R)) and a_R = D_R / L_pk,R.
+- With each match, DIV's and SUB's four peak times come from `gfWithPvlp011`, exactly as Part 121 computed them. Only b and a change.
+- **If L_pk,R is not above D_R, no gain spends the budget on that loom.** That match is reported as such and takes no part in the readings.
+
+**The identity check comes first.** The generalised gain at R = 40 ms must equal `pvlpGain110` exactly, and its DIV and SUB peaks must equal Part 121's committed rows exactly. If not, nothing is written. No population run is needed, since all four traces are Part 102's committed ones.
+
+**THE READINGS (fixed now), against the fly's four peak times** (`brain/ache2019Fig4b.json`, as Parts 97 and 121):
+1. **For each match R in 10, 20, 40 (Part 121's, recomputed) and 80:** **SUB NEARER** or **DIV NEARER** if that form's mean |error| is lower by at least 1 ms. Otherwise **NEITHER IS NEARER**.
+2. **Over the matches that spend the budget (at least two):**
+   - **SUB NEARER AT EVERY MATCH**, or **DIV NEARER AT EVERY MATCH**.
+   - Otherwise **IT DEPENDS ON WHERE THE GAIN IS MATCHED**.
+   - If fewer than two matches spend the budget: **TOO FEW MATCHES**.
+3. **Reported (no reading):**
+   - each match's b and a;
+   - DIV's and SUB's four peaks and mean |errors|;
+   - Part 57's reading against the fly for each;
+   - BASE and NONE, which do not depend on the gain (Part 121's 4.3 and 2.8 ms).
+
+**EXPECTATIONS.**
+
+| Outcome | Expected |
+|---|---|
+| Reading 2: SUB NEARER AT EVERY MATCH | about 45 % (SUB is a weight, and a smaller weight fitted the slow looms in Part 121; matching on a faster loom makes SUB's weight smaller still and DIV stronger) |
+| Reading 2: IT DEPENDS ON WHERE THE GAIN IS MATCHED | about 45 % |
+| Reading 2: DIV NEARER AT EVERY MATCH | about 10 % |
+| Every one of the three new matches spends the budget | about 85 % |
+
+**What it would not say:** that PVLP011 is the inhibition, or anything of amplitudes. Ache's Figure 4B is peak times only. It says nothing of the left side. Nothing in the default model changes.
+
+**The code, after this is committed:**
+- `lplc2Population.adaptedFrameOf` for (a) and `pvlpGainAt136` for (b), gated in `brain/lplc2Population-selfcheck.mjs`.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --adapted [--write | --read]` writes `brain/lplc2PopulationAdapted.json`.
+- `--gf --per-cell --gain-at [--write | --read]` writes `brain/lplc2PopulationGfGainAt.json`.
+- Each is written once, committed unread, then read once.
