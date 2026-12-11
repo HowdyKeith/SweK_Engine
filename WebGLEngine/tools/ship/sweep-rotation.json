@@ -1,11 +1,11 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-11T18:51:05.814Z",
+ "at": "2026-12-11T20:09:15.626Z",
  "poolAt": "2026-12-11T18:51:05.814Z",
  "poolHorizon": "2026-11-25T15:10:44.289Z",
  "budgetMs": 3000,
- "lastRun": 31,
+ "lastRun": 1,
  "heldOutliers": {
   "tools/ship/peerJobs-selfcheck.mjs": {
    "ms": 53437,
@@ -5232,6 +5232,13 @@
    "at": "2026-12-10T16:06:01.602Z"
   },
   {
+   "gate": "tools/ship/flyGainOracleSignal-selfcheck.mjs",
+   "ms": 39358,
+   "code": 0,
+   "priorMs": 20017,
+   "at": "2026-12-11T20:06:00.079Z"
+  },
+  {
    "gate": "tools/ship/flyGainSetOff-selfcheck.mjs",
    "ms": 52368,
    "code": 0,
@@ -8614,6 +8621,13 @@
    "at": "2026-11-27T17:58:53.294Z"
   },
   {
+   "gate": "tools/ship/takePlainScale-selfcheck.mjs",
+   "ms": 41497,
+   "code": 0,
+   "priorMs": 20030,
+   "at": "2026-12-11T20:07:45.272Z"
+  },
+  {
    "gate": "tools/ship/takePresetsHard-selfcheck.mjs",
    "ms": 2928,
    "code": 0,
@@ -9036,6 +9050,27 @@
    "code": 0,
    "priorMs": 6105,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "tools/ship/trainPlainMix-selfcheck.mjs",
+   "ms": 45676,
+   "code": 0,
+   "priorMs": 20026,
+   "at": "2026-12-11T20:08:31.086Z"
+  },
+  {
+   "gate": "tools/ship/trainPlainScale-selfcheck.mjs",
+   "ms": 63554,
+   "code": 0,
+   "priorMs": 20018,
+   "at": "2026-12-11T20:07:45.272Z"
+  },
+  {
+   "gate": "tools/ship/trainPlainSize-selfcheck.mjs",
+   "ms": 44400,
+   "code": 0,
+   "priorMs": 20019,
+   "at": "2026-12-11T20:09:15.626Z"
   },
   {
    "gate": "tools/ship/trainResidual-selfcheck.mjs",

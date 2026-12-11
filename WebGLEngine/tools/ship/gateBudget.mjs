@@ -407,15 +407,15 @@ export function slowestRun(gate) {
 
 export const MEASURED = {
     // v4945 -- FIVE GATES THE MERGE VERDICT KILLED ALONE AT THE QUICK SWEEP'S 20 s CAP, EACH THEN RUN ALONE TO THE END, THREE TIMES (exit 0 every time, one at a
-    // time, nothing else running; the basis is the maximum of the three, the runs are in MEASURED_RUNS): flyGainOracleSignal 39749 ms, takePlainScale 42523,
+    // time, nothing else running; the basis is slowestRun of the three, which are in MEASURED_RUNS): flyGainOracleSignal 39749 ms, takePlainScale 42523,
     // trainPlainMix 45823, trainPlainScale 67527, trainPlainSize 47049. The sweep's own record held
     // them over budget (a kill says nothing about the runtime, by the rule in budgetEvidence-selfcheck), so budgetEvidence found five seen-and-unevidenced; the
     // readings below are completions, which is evidence, and not an admission. Four are this branch's plain-net gates; flyGainOracleSignal is a merged branch's.
-    "tools/ship/flyGainOracleSignal-selfcheck.mjs":   39749,
-    "tools/ship/takePlainScale-selfcheck.mjs":        42523,
-    "tools/ship/trainPlainMix-selfcheck.mjs":         45823,
-    "tools/ship/trainPlainScale-selfcheck.mjs":       67527,
-    "tools/ship/trainPlainSize-selfcheck.mjs":        47049,
+    "tools/ship/flyGainOracleSignal-selfcheck.mjs":   slowestRun("tools/ship/flyGainOracleSignal-selfcheck.mjs"),   // exit 0 x3, v4945
+    "tools/ship/takePlainScale-selfcheck.mjs":        slowestRun("tools/ship/takePlainScale-selfcheck.mjs"),   // exit 0 x3, v4945
+    "tools/ship/trainPlainMix-selfcheck.mjs":         slowestRun("tools/ship/trainPlainMix-selfcheck.mjs"),   // exit 0 x3, v4945
+    "tools/ship/trainPlainScale-selfcheck.mjs":       slowestRun("tools/ship/trainPlainScale-selfcheck.mjs"),   // exit 0 x3, v4945
+    "tools/ship/trainPlainSize-selfcheck.mjs":        slowestRun("tools/ship/trainPlainSize-selfcheck.mjs"),   // exit 0 x3, v4945
     // *** THIS ROUND -- THE CROSS-CHECK AGAINST gate-timings.json WENT RED ON THIRTY ENTRIES AT ONCE, BECAUSE A
     // FULL SUITE RUN (1643 gates) HAD JUST OBSERVED EVERY ONE OF THEM RUNNING LONGER THAN ITS RECORDED BASIS. ***
     // gateBudget-selfcheck's own rule: "THE FIX IS TO RAISE THE BASIS, never to widen TAIL_HEADROOM". Each of the
