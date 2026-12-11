@@ -5772,3 +5772,25 @@ DIV NEARER would say that a divisive form at LPLC2's output fits the constant-ve
 **The code, after this is committed and the figures are read:**
 - A constant-velocity timeline and GF stimulus in `brain/lplc2Population.mjs`, gated in `brain/lplc2Population-selfcheck.mjs`. They reuse Part 122's `gfOnTimeline`, `shareOf122`, `readPart122`, `meanAbs122` and `readNearer122` with the velocities in place of the sizes, plus reading 0's own check.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --edge-velocity [--write | --read]` writes `brain/lplc2PopulationGfEdgeVelocity.json` once. It is committed unread, then read once.
+
+**THE FIGURES IN HAND, AND WHAT PART 132's RULE KEEPS (2026-12-11, committed before any code or model run).** The supplement is the one Part 122 read (sha256 4cad34a4...). Pages 4 and 5 were rendered and looked at, and both panels were then cropped at native resolution and looked at.
+
+What the panels show:
+- **S4A** labels its four columns **100, 500, 1000 and 2000 deg/s**, read by eye: the figure is a raster with no text layer. It has a 4 mV scale bar shared by the row, and each column's stimulus runs from the theta-0 row to the theta-90 row. Column 1 alone carries a labelled time bar (200 ms). Columns 2 to 4 carry unlabelled bars of other lengths.
+- **S3D labels no velocity.** Its stimulus ramps are unlabelled shades of blue, and its responses are overlaid in matching shades. Several of them overlap almost completely.
+
+**So the two panels share no labelled velocity, and by Part 132's own rule no fly number is kept and reading 2 is not made.** The rules quoted are "only velocities present in both panels are used" and "fewer than three velocities: no fly number is kept, reading 2 is not made". No trace's peak was read, and the control comparison of reading 3 is not made either.
+
+Matching S3D's ramps to S4A's labels by slope or by shade would be a rule written after the traces were seen, so it was not done. If Keith wants it, it is a new registration.
+
+**What was measured, which is the stimulus and not a fly number,** by `tools/ache2019FigS4aStim.py` into `brain/ache2019FigS3dS4a.json`:
+- Column 1's ramp, fitted column by column (270 columns, max residual 0.34 px), runs 90 degrees in **857.6 ms** against its 200 ms bar (132 px). That is **104.9 deg/s against the label 100**.
+- **So the label is the full angle's rate: factor 1, not the factor 2 that Part 132's stimulus line wrote as its first reading of "edge velocity".** Part 132 provided for exactly this ("if ... the rate of the full angle, the factor is 1, and which one was used is said").
+- It is Ache's own constant-velocity stimulus, theta = v t (their equation 2), which `flyGfLoomModel.constantVelocityStimulus` already implements.
+- Every column runs from 0 to 90 degrees, so the model's disc runs 0 to 90 at 100, 500, 1000 and 2000 deg/s.
+
+Two changes were made to the tool before it wrote, and neither printed a value:
+1. Its caption check looked for a phrase that wraps across a line in the PDF's text; it now matches "edge velocities".
+2. Columns 3 and 4 hold theta 0 for under 60 px, so the per-column start and end check uses runs of 20 px or more.
+
+**What the round can still say:** reading 0 (does L range?) and reading 1 (do the forms part?), which need no fly number, plus the reported BASE and NONE shares and L's range. It cannot say which form is nearer the fly.
