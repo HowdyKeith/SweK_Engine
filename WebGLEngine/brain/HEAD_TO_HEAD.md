@@ -5017,9 +5017,9 @@ Run on this box (three children in parallel, 1785 s). Raw results: `brain/rig-re
 | 80 | 2.38e-2 | 0.481 | 79 | 37 | 295 / 300 |
 - **The control is exact:** DRAPE-20 here reproduced H104's gap series from Greener (Windows, i7-6850K) **bit for bit at all 300 steps**, not just within check 5's 1 percent.
 - **The largest gap does fall at each doubling, but by 5 and 7 percent** -- B's wording is true and nearly empty. The median RISES with iterations (1.66e-2 -> 2.27e-2 -> 2.38e-2), and 40 and 80 iterations spend more steps over 0.1 than 20 does. From step 78 on, the three counts sit in the same pattern of gaps (0.1 to 0.5 through steps 79-90).
-- **So contact, not convergence, is the limit:** once the sheet reaches the floor, NeDO's learned optimiser settles somewhere other than the reference's minimum, and four times the iterations do not move it there.
+- **So contact, not convergence, is the limit:** once the sheet settles onto the body (DRAPE's sphere -- corrected 2026-12-11: this said "the floor"; DRAPE has no floor), NeDO's learned optimiser settles somewhere other than the reference's minimum, and four times the iterations do not move it there.
 **Expectations:** A, AT NEITHER (60): **hit**. B, falls at each doubling (30): **hit**, though by a margin too small to mean convergence. Check 5 passes (85): **hit**. Every check green (80): **hit**.
-**For the lab:** nothing to add to the slider. A cloth proposer on DRAPE still has no count to offer, and the reason now has a name: the floor contact. What NeDO does differently at a plane contact (its planes are in its solver's projection, the reference's in an energy) would be the next question, not more iterations.
+**For the lab:** nothing to add to the slider. A cloth proposer on DRAPE still has no count to offer, and the reason now has a name: the body contact. (Corrected 2026-12-11: this said the floor, and guessed that NeDO's planes sit in its projection. Both are wrong. DRAPE's contact is the sphere, given to both solvers as the same per-vertex planes frozen at the step's start, inside the same energy. What differs is the gradient: NeDO is fed its own "nedo" gradient, which, as in NeDO's code, drops friction's dependence on the contact load, while the reference minimises the full energy. A probe along the reference's trajectory, running no NeDO step, found that gradient 1e-2 from zero at the reference's minimum from step 78 on, 0.2 to 0.76 of the step's starting gradient on steps 78 to 81, where H121's first step over 0.1 falls. See "How NeDO treats the body contact" below.)
 
 ## Round H120, RESULT (2026-12-11): NOT WEIGHED -- CHECK 3 FAILED, AS H122'S REGISTRATION SAID IT WOULD
 Run on this box with H122 (one run, both rounds' arms; 6 arms, about 30 minutes). Raw results: `brain/rig-results/head-to-head120.json` (`node tools/ship/headToHead120Cmd.mjs --from-json 120`). Checks 1, 2 and 4 pass; **check 3 fails**: the correctly rounded float32 emulation (F32ALL) is no closer to this box's GPU than the float64 port is (4.92e-6 / 8.29e-6 / 6.24e-6 of the largest update against the port's 4.34e-6 / 8.67e-6 / 5.19e-6). That was known before any fold arm ran, from the probes H122's registration discloses: the adapter's `exp` is not correctly rounded, and its compiler multiplies by the reciprocal for divisions by a constant.
@@ -5035,3 +5035,26 @@ Raw results: `brain/rig-results/head-to-head122.json` (`node tools/ship/headToHe
 - **Why they part is not tested.** H113's GPU path also ran DAT in WGSL (float32 fractions); this arm keeps DAT in float64 JavaScript. The parting steps (191, 188) are where that difference, or an input the three fixtures never exercised, first changes a bit. No crossings were in scope on the GPU rows around those steps.
 **Expectations:** A at 5, MATCHES (55): **missed** (0.22, STILL SHORT). A at 20, MATCHES (85): **hit** (1.08). B, all 300 steps at both (20): **missed** (190 and 187). At least 10 leading steps at 5 (50): **hit** (190). Every check green (80): **hit**.
 **What H118, H120 and H122 now say together.** The lab's GPU fold differs from its CPU fold only by float32 arithmetic: reproduce the network's float32 arithmetic exactly and the two paths agree to the bit for nearly two thirds of the run. The centimetre at 5 iterations is that difference amplified by a chaotic fold, and its exact size depends on which bits differ, not on a fault in either path. A DAT emulation in float32 would say whether the last third follows too.
+
+## Note, 2026-12-11: how NeDO treats the body contact (a probe, not a round)
+
+Asked after H121. DRAPE has no floor: its contact is H96's sphere (radius 0.15 m). Both NeDO and the reference see it the same way. Each step, every vertex gets one plane: the closest point on the sphere to where the vertex was at the step's start, with the outward normal (`spherePlanes`). The planes stay frozen for the step. The contact energy is NeDO's: a soft quadratic penalty inside 2 mm of the plane (stiffness 1000), plus friction (mu 0.6) against the motion since the step's start. Both solvers use the same `evaluate`, and neither projects onto the sphere.
+
+**What differs is the gradient.** The reference minimises the full energy with its exact gradient. NeDO's network is fed the `"nedo"` gradient, which treats friction's contact load as a constant and drops the term that comes from the load changing with penetration. NeDO's own code (`energy/kernels.py`, `friction_work`'s `slip_grad`) does the same, so the port is faithful. A NeDO that converged perfectly would therefore stop where the "nedo" gradient is zero, not at the reference's minimum.
+
+**Probe:** run the H101 reference along DRAPE for 300 steps, and at each step's minimum measure the largest free-vertex component of each gradient. No NeDO step ran; the script is not gated.
+
+| Step | Vertices in contact | Exact gradient | "nedo" gradient | Gradient at the step's start | nedo / start |
+|---|---|---|---|---|---|
+| 0 | 0 | 8.3e-11 | 8.3e-11 | 1.2e-3 | 7e-8 |
+| 40 | 45 | 1.8e-9 | 4.8e-3 | 3.1e-2 | 0.15 |
+| 75 | 255 | 1.1e-8 | 2.1e-2 | 12.8 | 0.002 |
+| 78 | 211 | 5.4e-9 | 1.5e-2 | 3.2e-2 | 0.47 |
+| 80 | 191 | 9.6e-9 | 1.3e-2 | 1.7e-2 | 0.76 |
+| 81 | 183 | 1.7e-9 | 1.2e-2 | 1.8e-2 | 0.65 |
+| 100 | 93 | 1.1e-9 | 3.0e-3 | 0.45 | 0.007 |
+| 250 | 133 | 2.5e-9 | 9.7e-4 | 6.2e-4 | 1.55 |
+
+First contact is at step 11. From then on, the reference's minimum is 1e-3 to 4e-2 away from what NeDO is told is zero. Around step 75 the sheet hits hard and the step's own starting gradient (12.8) dwarfs that, so the mismatch is a small fraction of the step. By steps 78 to 81 the sheet has stopped and the starting gradient falls to about 2e-2, about the size of the mismatch. H121's first step over 0.1 is 79 or 80 at every iteration count. More iterations bring NeDO closer to its own fixed point, not the reference's, which fits H121's gaps not falling.
+
+**Not shown:** that NeDO actually reaches the "nedo" fixed point, or that this term accounts for all of DRAPE's gap. Those need a registered round.
