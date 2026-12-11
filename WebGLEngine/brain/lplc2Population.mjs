@@ -1316,3 +1316,27 @@ export function readNearer122(div, sub, fly, g = POPON122) {
     const d = meanAbs122(div, fly), s = meanAbs122(sub, fly);
     return d + g.nearer <= s ? "DIV NEARER" : s + g.nearer <= d ? "SUB NEARER" : "NEITHER IS NEARER";
 }
+
+// ==== PART 132 (registered first): discs expanding at a constant angular velocity (Ache 2019 Figure S4A's stimulus), DIV against SUB on LPLC2's share ====
+// The figures were read first (brain/ache2019FigS3dS4a.json): S4A labels 100, 500, 1000 and 2000 deg/s, S3D none, so no fly number is kept and reading 2 is not made.
+// The label is the full angle's rate (column 1 measured 104.9 deg/s against 100): theta = v t from 0 to 90 degrees, flyGfLoomModel.constantVelocityStimulus.
+export const EDGEV132 = Object.freeze({ velocities: Object.freeze([100, 500, 1000, 2000]), theta1: 90, floor: 0.1, ranges: 2, part: 0.3, half: 0.5, forms: Object.freeze(["div", "sub", "base", "none"]) });
+/** The constant-velocity timeline: POP.preS blank frames, the growth from 0 to theta1 at `va` deg/s (theta exactly the GF stimulus' at each frame's time), then POP.postS held. Frame k's time is (k - pre) steps. */
+export function edgeVelocityTimeline(va, { step = POP.step, preS = POP.preS, postS = POP.postS, theta1 = EDGEV132.theta1 } = {}) {
+    if (!(Number.isFinite(va) && va > 0)) throw new Error(`lplc2Population.edgeVelocityTimeline: a positive angular velocity in deg/s, got ${JSON.stringify(va)}`);
+    const stim = GF.constantVelocityStimulus(va, { theta1 }), pre = Math.round(preS / step), move = Math.ceil(stim.stop / step - 1e-9), post = Math.round(postS / step), n = pre + move + post, t = (k) => (k - pre) * step;
+    return { n, pre, move, post, tStart: 0, stim, theta: (k) => stim.theta(t(k)), t, time: t };
+}
+/** READING 0: DOES L RANGE? Every velocity's peak L at least `floor` of L_pk, and the largest at least `ranges` times the smallest. */
+export function readRange132(Lpeaks, Lpk, g = EDGEV132) {
+    if (Lpeaks.length !== g.velocities.length) throw new Error("lplc2Population.readRange132: one peak L a velocity");
+    if (!(Lpk > 0)) throw new Error(`lplc2Population.readRange132: L_pk is positive, got ${Lpk}`);
+    const lo = Math.min(...Lpeaks), hi = Math.max(...Lpeaks);
+    return lo >= g.floor * Lpk && hi >= g.ranges * lo ? "L RANGES" : "L DOES NOT RANGE: THIS TEST CANNOT PART THE FORMS";
+}
+/** READING 1: DO THE FORMS PART? Part 122's rule on velocities: shares 0.3 mV apart at one velocity or more, or a different half velocity. */
+export function readPart132(div, sub, g = EDGEV132) {
+    if (div.length !== g.velocities.length || sub.length !== g.velocities.length) throw new Error("lplc2Population.readPart132: one share a velocity");
+    const big = div.some((x, i) => Math.abs(x - sub[i]) >= g.part), hd = halfIndex122(div, g), hs = halfIndex122(sub, g);
+    return big || hd !== hs ? "PART" : "THEY DO NOT PART ON CONSTANT-VELOCITY DISCS";
+}
