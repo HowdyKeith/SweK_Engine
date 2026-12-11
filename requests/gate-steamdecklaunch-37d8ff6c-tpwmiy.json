@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-steamdecklaunch-37d8ff6c-tpwmiy",
+ "kind": "gate",
+ "gate": "tools/ship/steamdeckLaunch-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-11T23:28:10Z",
+ "commit": "37d8ff6c960d01de0f37a44ed6fc7589c5e46b45",
+ "by": "claude-cloud-session",
+ "timeoutS": 600,
+ "note": "v4945 rig verify (clone at c:\\SweK_Engine_v4945_clone) was red on this gate; need its full output on Windows. Gate untouched since v4944."
+}
