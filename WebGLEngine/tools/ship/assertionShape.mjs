@@ -1030,8 +1030,11 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // usesOk, definesOk and nameFirst +1 each, and that ok() is a new distinct definition (58 -> 59). Read off the gate's own census.
     // v4944 -- the merge of six chat branches with the NeDO/three/TailRemote line: +17 gates past the v4943 reading (2892 -> 2909), each defining
     // its own name-first ok(): usesOk, definesOk and nameFirst +17 each; two new distinct definitions (59 -> 61). Read off the gate's own census.
-    gates: 2909, usesOk: 2878, definesOk: 2829, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2715, condFirst: 100, unknownSignature: 63,
+    // v4945 -- Rounds 12 to 15's gates and the merge of six more chat branches: +16 gates past the v4944 reading (2909 -> 2925), usesOk +16
+    // (2878 -> 2894), definesOk +13 (2829 -> 2842), nameFirst +13 (2715 -> 2728), unknownSignature +3 (63 -> 66; I did not trace which three
+    // gates they are), distinctDefinitions and condFirst unmoved (61, 100). Read off the gate's own census, not set.
+    gates: 2925, usesOk: 2894, definesOk: 2842, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2728, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

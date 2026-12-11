@@ -17196,6 +17196,30 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the eighteen gates the v4944 merge of six chat branches with H103-H115, the lab's GPU self-contact and the TailRemote bridge brought that no closing named (H103-H113 and H115's gates, the lab fold, the timing rule, the fly escape and gain-oracle rounds, the priced held-out reader, the TailRemote bridge); each run alone on this box, all green",
     }),
+    since654: Object.freeze({
+        at: "v4945", swept: 16, green: 16, red: 0,
+        added: Object.freeze([
+            "ai-bridge/peerKeyShare-selfcheck.mjs",
+            "tools/ship/flyEscapeRfPositions-selfcheck.mjs",
+            "tools/ship/flyGainOracleSignal-selfcheck.mjs",
+            "tools/ship/headToHead118-selfcheck.mjs",
+            "tools/ship/headToHead119-selfcheck.mjs",
+            "tools/ship/headToHead120-selfcheck.mjs",
+            "tools/ship/headToHead121-selfcheck.mjs",
+            "tools/ship/headToHead123-selfcheck.mjs",
+            "tools/ship/headToHead124-selfcheck.mjs",
+            "tools/ship/takePlainMix-selfcheck.mjs",
+            "tools/ship/takePlainScale-selfcheck.mjs",
+            "tools/ship/takePlainSize-selfcheck.mjs",
+            "tools/ship/trainPlainMix-selfcheck.mjs",
+            "tools/ship/trainPlainScale-selfcheck.mjs",
+            "tools/ship/trainPlainSize-selfcheck.mjs",
+            "ui/peerKeyNotify-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the sixteen gates Rounds 13 to 15 and the six chat branches merged at v4945 brought that no closing named (the three plain-net trainers and readers, the oracle-signal and escape-round-27 libraries, H118 to H124, the peer key share and its notice), each run alone on the merged tree and each exit 0 with no ^  FAIL line; the five slowest (flyGainOracleSignal 40 s, takePlainScale 44 s, trainPlainMix 50 s, trainPlainSize 50 s, trainPlainScale 73 s) finish well past the quick sweep's 20 s cap and so sit in the over-budget pool, where the rotation, not the quick sweep, will time them.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
