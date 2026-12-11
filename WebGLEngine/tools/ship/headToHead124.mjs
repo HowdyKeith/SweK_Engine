@@ -32,6 +32,7 @@ const gmax = (v) => { let m = 0; for (const q of v) m = Math.max(m, Math.abs(q))
 export function polish(model, ctx, x0, cfg = POLISH) {
     const F = (y) => freeGradient(model, evaluate(model, y, ctx, { gradient: "nedo" }).grad), N = x0.length;
     let x = Float64Array.from(x0), g = F(x), S = [], Y = [], R = [], k = 0;
+    const trace = [gmax(g)];
     for (; k < cfg.iterations && gmax(g) > cfg.target; k++) {
         const q = Float64Array.from(g), al = [];
         for (let j = S.length - 1; j >= 0; j--) { let a = 0; for (let i = 0; i < N; i++) a += S[j][i] * q[i]; a *= R[j]; al[j] = a; for (let i = 0; i < N; i++) q[i] -= a * Y[j][i]; }
@@ -49,9 +50,9 @@ export function polish(model, ctx, x0, cfg = POLISH) {
         const s = new Float64Array(N), y = new Float64Array(N); let sy = 0;
         for (let i = 0; i < N; i++) { s[i] = kept.xt[i] - x[i]; y[i] = kept.gt[i] - g[i]; sy += s[i] * y[i]; }
         if (sy > 1e-300) { S.push(s); Y.push(y); R.push(1 / sy); if (S.length > cfg.memory) { S.shift(); Y.shift(); R.shift(); } }
-        x = kept.xt; g = kept.gt;
+        x = kept.xt; g = kept.gt; trace.push(gmax(g));
     }
-    return { x, residual: gmax(g), iterations: k };
+    return { x, residual: gmax(g), iterations: k, trace };
 }
 
 // H123's freeze-and-solve loop on the vertex-differenced energy, then the polish. The loads are re-read at the answer.

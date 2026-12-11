@@ -6,7 +6,18 @@
 // the loads are re-read at the polished point; the gap is 0 there and 1 at the start; runArm from step 20 grades a stand-in
 // that returns the fixed point 0; the five checks fail by name at their edges; the verdict; the command is export-free.
 //
-// SABOTAGE LOG (each in a separate git worktree, never the live tree): written below once run.
+// SABOTAGE LOG (each in a separate git worktree, never the live tree):
+//   S1 the vertex-wise friction difference reading one point twice -> rows 1, 2 and 5 red by name.
+//   S2 the polish keeping a step that doubles the field -> first NOT caught (row 3 read only the end); the polish now returns
+//      its trace of kept residuals and row 3 asks that each falls -> row 3 red by name.
+//   S3 the fixed point returning the loop's loads, not the polished point's -> row 2 red by name.
+//   S4 check 1's share at 99 percent -> row 6 red by name.
+//   S5 check 2's move at 1e-5 m -> rows 6 and 7 red by name.
+//   S6 check 2 dropped -> rows 6 and 7 red by name.
+//   S7 runArm grading with H123's frozenGap (friction differenced by totals) -> not caught, and harmless at the scale read:
+//      the two differences agree to about 1e-12 relative on row 1's step, far below the key.
+//   S8 the polish skipped -> rows 2 and 3 red by name.
+//   S9 the polish stopping at 1e-8 instead of 1e-9 -> row 2 red by name.
 import fs from "node:fs";
 import * as H from "./headToHead124.mjs";
 import * as H123 from "./headToHead123.mjs";
@@ -37,8 +48,9 @@ ok("2 the polished fixed point on that step: NeDO's gradient <= 1e-9 there, no w
 { const again = H.polish(model, p.ctx, fp.x), F = (y) => mx(freeGradient(model, evaluate(model, y, p.ctx, { gradient: "nedo" }).grad));
   const rough = Float64Array.from(fp.x); for (let i = 0; i < rough.length; i++) if (!model.pinned[Math.floor(i / 3)]) rough[i] += 1e-7 * Math.cos(3 * i);
   const pr = H.polish(model, p.ctx, rough);
-  ok("3 the polish leaves a point already at its target alone, and from a nudged point never ends higher than it began",
-     again.iterations === 0 && again.x.every((q, i) => q === fp.x[i]) && pr.residual <= F(rough) && pr.residual === F(pr.x), `nudged ${F(rough).toExponential(2)} -> ${pr.residual.toExponential(2)} in ${pr.iterations}`); }
+  ok("3 the polish leaves a point already at its target alone, and from a nudged point lowers the field at every kept step",
+     again.iterations === 0 && again.x.every((q, i) => q === fp.x[i]) && pr.residual <= F(rough) && pr.residual === F(pr.x) &&
+     pr.trace.length > 2 && pr.trace[0] === F(rough) && pr.trace.every((q, i) => i === 0 || q < pr.trace[i - 1]), `nudged ${F(rough).toExponential(2)} -> ${pr.residual.toExponential(2)} in ${pr.iterations}`); }
 ok("4 graded in its own energy the polished point is 0 and the start 1",
    H.frozenGap(m0, p.ctx, fp, fp.x, p.x0) === 0 && Math.abs(H.frozenGap(m0, p.ctx, fp, p.x0, p.x0) - 1) < 1e-12);
 { const arm = { id: "FIXED", make: (sc, md) => (xx, vv, n) => { const q = X96.stepProblem(sc, xx, vv, n), f = H.fixedPoint(md, H.frictionless(sc), q.ctx, q.x0); return { x: f.x, v: f.x.map((c, i) => (c - xx[i]) / X96.DT) }; } };
