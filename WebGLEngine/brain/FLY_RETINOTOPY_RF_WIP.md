@@ -5848,3 +5848,65 @@ Below L_pk the two forms cannot part by 0.3 mV with Part 121's gain:
 **What it does not say:** anything of the fly (no fly number was kept), and anything about stimuli that drive L above L_pk.
 
 **The way on (not registered; Keith's choice):** a stimulus that drives L above the r/v 40 ms peak. On the r/v looms, L's peak is 9.9e11 to 1.8e12 against L_pk's 1.84e12, so even r/v 40 ms sits at L_pk. Something larger is needed: a disc covering more of the population (a larger final size, or two looms at once). The first step would be a no-fly-number instrument check, done before any fly figure is sought: whether any stimulus the model can draw puts x above 1.42, where the forms first differ by 0.3 mV (the same arithmetic).
+
+## Part 134. CAN ANY STIMULUS PART DIV FROM SUB? AN INSTRUMENT CHECK FOR x ABOVE 1.42, REGISTERED (2026-12-11; backlog `fly-pvlp011-or-weight`; before its code and before any run; no fly number is used)
+
+Keith, 2026-12-11: "register the instrument check for x above 1.42". This is Part 133's way on.
+
+**WHY.** DIV and SUB were matched at L_pk, the population term's peak on the r/v 40 ms loom to 90 degrees. With x = L / L_pk:
+- Below L_pk they differ by at most 0.197 mV (Part 133, arithmetic on Part 121's gain).
+- Above L_pk they first differ by 0.3 mV at **x = 1.42**.
+
+Part 122's pop-on discs gave x = 0, and Part 132's constant-velocity discs gave x from 0.14 to 0.75. On the four r/v looms to 90 degrees, x is 0.54 to 1.00: the trace peaks 9.9e11 to 1.84e12 against L_pk's 1.84e12 (Part 131's inspection of the grid file).
+
+So no stimulus run so far can part the forms. **Before any fly figure is sought, this check asks whether any stimulus the model can draw puts x at 1.42 or more.** It is a property of the model alone. If none does, no fly test of DIV against SUB is possible with this model and Part 121's gain, and that is the finding.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 133, and the frame's geometry: 240 px at one degree a pixel, cells at whole degrees within 75 degrees of the centre, each with a 90 px window.
+- `loomTimeline` takes any final size below 180.
+- `runLoom` takes a frame function.
+
+**Not seen:** any run of the stimuli below.
+
+**THE STIMULI (fixed now).** All are at Ache's position (azimuth 50, elevation 11), on the right per-cell population, through Part 102's route.
+
+- **A, LARGER FINAL SIZES.** Looms at r/v 10, 20, 40 and 80 ms from 10 degrees, as now, to **120, 150 and 170 degrees** in place of 90. Each is held 150 ms at its final size. That is 12 runs.
+- **B, DOUBLED CONTRAST.** The four r/v looms from 10 to 90 degrees, with the background at 1.0 in place of 0.5 and the disc still 0. That is 4 runs. The frame function equals `discFrame` exactly when the background is 0.5, and the gate checks that pixel for pixel.
+- **C, TWO LOOMS AT ONCE.** Two r/v 40 ms discs from 10 to 90 degrees, centred 30 degrees left and right of the position on the frame's horizontal axis, drawn as their union. That is 1 run. The frame function with both offsets at 0 equals `discFrame` exactly, and the gate checks that too.
+
+**What each run reports:**
+- **x** = scale x the population trace's peak / L_pk, with L_pk = scale x the r/v 40 ms trace's peak from Part 102's grid file (1.70). This is the same arithmetic as Part 132.
+- For A and B, each also gives **the LPLC2 share of DIV and SUB** through Part 121's coupling (`gfOnTimeline`, `shareOf122`, Part 121's gain, von Reyn's LC4). The GF stimulus is `GF.loomStimulus(rv, { theta0: 10, theta1 })`. Ache's GF model has no contrast term, so B's GF stimulus is A's at 90.
+- C has no single disc angle for the GF components, so it reports x only.
+
+**The identity check comes first.** The route's r/v 10 ms run to 90 degrees must reproduce Part 102's trace frame for frame. If it does not, nothing is written.
+
+**THE READINGS (fixed now):**
+- **I. DOES ANY STIMULUS REACH x 1.42?**
+  - **IT REACHES** (naming every run that does) if any of the 17 runs has x of 1.42 or more.
+  - Otherwise the reading is **NONE REACHES: NO STIMULUS TRIED CAN PART THE FORMS**.
+- **II. WHERE IT REACHES, DO THE FORMS PART THERE?** This is made only if reading I is IT REACHES, and only on the A and B runs that reach.
+  - **PART AT** (naming them) where DIV's and SUB's LPLC2 shares differ by 0.3 mV or more.
+  - Otherwise the reading is **THE SMOOTHING CLOSES THE GAP**: the arithmetic's 0.3 mV is before the GF's smoothing.
+- **III. Reported:** every run's x and, for A and B, both shares and their difference. These are model numbers only.
+
+**EXPECTATIONS.**
+
+| Outcome | Expected |
+|---|---|
+| A: some run reaches x 1.42 | about 45 % (a larger disc moves edges over more of the 75-degree population, but each cell's response saturates and falls off once its window is covered) |
+| B: some run reaches | about 50 % (whether layer 1 scales with contrast is not known here) |
+| C: reaches | about 35 % |
+| Reading I: IT REACHES | about 70 % |
+| Reading II, given it reaches: PART AT | about 75 % |
+
+**What it would not say:**
+- Anything of the fly. No fly number enters.
+- Which stimulus a fly figure exists for. Finding one is the step after this, and is registered then. A loom to a larger final size is the likeliest to have a published counterpart.
+- That the forms part for the fly.
+
+NONE REACHES would say that, with Part 121's gain matched at L_pk, this model cannot test DIV against SUB with any stimulus tried. The question would then need the gain matched elsewhere, which would be a new registration, or would stay open.
+
+**The code, after this is committed:**
+- A frame function for B and C, and the larger-final-size timelines (`loomTimeline`'s own `theta1`), in `brain/lplc2Population.mjs`, gated in `brain/lplc2Population-selfcheck.mjs`.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --reach [--write | --read]` writes `brain/lplc2PopulationReach.json` once. It is committed unread, then read once.
