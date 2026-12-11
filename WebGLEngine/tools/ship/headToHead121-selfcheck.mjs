@@ -47,7 +47,7 @@ const run = (t40, t80, t20 = { ...row(20, false, c20.max, [80]), median: c20.med
 
 { const dir = new URL("../../physics/learned/nedo/", import.meta.url), m = JSON.parse(fs.readFileSync(new URL(C.WEIGHTS_FILES.manifest, dir), "utf8"));
   const W = loadWeights(m, new Uint8Array(fs.readFileSync(new URL(C.WEIGHTS_FILES.bin, dir))));
-  const v = C.adjudicateOn(H.SCENE, { iterations: 40, arm: C.nedoArm(40, W) }, { steps: 2, reference: H.REFERENCE, keepGaps: true });
+  const v = C.adjudicateOn(H.SCENE, { iterations: 40, arm: C.nedoArm(40, W) }, { steps: 2, reference: H.REFERENCE, keepGaps: true, yardstick: "full" });
   ok("5 a short real adjudication at 40 iterations on DRAPE: its row carries the steps, ran, gaps, finite, pins, reference and the arm's count",
      v.steps === 2 && v.ran === 2 && Array.isArray(v.gaps) && v.gaps.length === 2 && v.finite === true && v.pins === true && v.reference === "h101" && v.arm === "NEDO-40" && v.iterations === 40, `median ${v.median}`); }
 

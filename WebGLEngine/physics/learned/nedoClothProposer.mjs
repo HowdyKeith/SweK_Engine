@@ -32,6 +32,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 
 import * as X96 from "../../tools/ship/headToHead96.mjs";
+import * as FP from "../../tools/ship/headToHead124.mjs";
 import { difference } from "../xpbd/incrementalPotential.mjs";
 import { meshGraph, loadWeights } from "./nedoNet.mjs";
 import { createState, step } from "./nedoSolver.mjs";
@@ -41,9 +42,17 @@ export const CLOTH_ITERS = Object.freeze([5, 10, 20]);
 export const KEY = Object.freeze({ steps: 60, medianGap: 0.01, maxGap: 0.1 });
 // 2026-12-10 -- H104: THE LAB'S WINDOW IS 300 STEPS, NOT KEY.steps. H102 registered and ran a 60-step window (KEY.steps stays 60: it is
 // H102's, and H102's command passes it). H104 ran the same key over the full 300 steps on Greener and DRAPE's 10 iterations, accepted over 60,
-// went over the 0.1 limit at step 80 (so did 20) -- the sheet settling onto the floor, after the 60-step window closed. A proposer that
+// went over the 0.1 limit at step 80 (so did 20) -- the sheet settling onto the sphere (said "floor" until 2026-12-11; DRAPE has none), after the 60-step window closed. A proposer that
 // answers the page has to have seen the whole run, so the route's default is H104's 300. It costs about five times H102's per candidate.
 export const LAB_STEPS = 300;
+// 2026-12-11 -- H124, and Keith's call on it: DRAPE IS JUDGED AGAINST NEDO'S OWN FIXED POINT. NeDO is fed a gradient that drops friction's
+// dependence on the contact load (NeDO's own code does the same), so on DRAPE -- the only sheet with contact -- it converges to a point that is
+// not the full energy's minimum. H124 (weighed) graded it against that point instead: 10 and 20 iterations pass the key at every one of 300
+// steps, 5 does not; on the full energy no count passes (H104, H121). The yardstick per sheet is below; HANG and TWIST have no contact, where
+// the two are the same point, and keep the full energy. opts.yardstick ("full" | "fixed-point") overrides it -- the rounds that measured the
+// full energy (H102, H104, H121) pass "full" so they still reproduce. The fixed point (tools/ship/headToHead124.mjs) costs about four times
+// the full reference per step.
+export const YARDSTICKS = Object.freeze({ HANG: "full", DRAPE: "fixed-point", TWIST: "full" });
 // Measured at H102's build: NeDO's CPU path on HANG, median of 20 steps, 78 ms per iteration at 5 and 88 at 20, with
 // H101's three runs sharing the box's four cores. The score uses it only for its ORDER (fewer iterations, more steps
 // per second), so the box's load moves the number and never the ranking. (H102's registration said "about 80 ms" for
@@ -104,29 +113,34 @@ export function score(c) {
 // verdict records the steps it ran; H102's check refuses any part I reading that is not its registered 60, which its command passes.
 const envSteps = () => { const v = typeof process !== "undefined" && process.env ? +process.env.SWEK_NEDO_CLOTH_STEPS : NaN; return Number.isInteger(v) && v > 0 ? v : null; };
 
-// THE ADJUDICATOR for one sheet. opts.steps shortens the window (a gate); opts.reference overrides the module's.
+// THE ADJUDICATOR for one sheet. opts.steps shortens the window (a gate); opts.reference overrides the module's; opts.yardstick the sheet's (H124).
 export function adjudicateOn(sceneName, c, opts = {}) {
     if (!c || !c.arm) return { pass: false, reason: c && c.iterations ? NOT_READY : "no candidate" };
     const steps = opts.steps ?? envSteps() ?? LAB_STEPS, refName = opts.reference || REFERENCE, cfg = X96.REFERENCES[refName];
     if (!cfg) return { pass: false, reason: "no reference " + refName };
-    const scene = X96.sceneOf(sceneName), model = X96.modelOf(scene), stepper = c.arm.make(scene, model);
+    const yardstick = opts.yardstick || YARDSTICKS[sceneName] || "full";
+    if (yardstick !== "full" && yardstick !== "fixed-point") return { pass: false, reason: "no yardstick " + yardstick };
+    const scene = X96.sceneOf(sceneName), model = X96.modelOf(scene), stepper = c.arm.make(scene, model), m0 = yardstick === "fixed-point" ? FP.frictionless(scene) : null;
     let x = Float64Array.from(scene.rest), v = new Float64Array(3 * model.n), finite = true, pins = true, converged = 0;
     const gaps = [];
     for (let n = 0; n < steps; n++) {
-        const p = X96.stepProblem(scene, x, v, n), r = X96.lbfgs(model, p.ctx, p.x0, cfg);
+        const p = X96.stepProblem(scene, x, v, n);
+        const r = yardstick === "full" ? X96.lbfgs(model, p.ctx, p.x0, cfg) : FP.fixedPoint(model, m0, p.ctx, p.x0, cfg);
         if (r.converged) converged++;
         const nx = stepper(x, v, n);
         finite = finite && nx.x.every(Number.isFinite) && nx.v.every(Number.isFinite);
         if (!finite) break;
         const t = scene.pinTargets((n + 1) * X96.DT);
         pins = pins && scene.pins.every((q, i) => nx.x[3 * q] === t[3 * i] && nx.x[3 * q + 1] === t[3 * i + 1] && nx.x[3 * q + 2] === t[3 * i + 2]);
-        const num = difference(model, nx.x, r.x, p.ctx), den = difference(model, p.x0, r.x, p.ctx);
-        gaps.push(den < X96.GAP_FLOOR ? null : num / den);
+        if (yardstick === "full") {
+            const num = difference(model, nx.x, r.x, p.ctx), den = difference(model, p.x0, r.x, p.ctx);
+            gaps.push(den < X96.GAP_FLOOR ? null : num / den);
+        } else gaps.push(FP.frozenGap(m0, p.ctx, r, nx.x, p.x0));
         x = Float64Array.from(nx.x); v = Float64Array.from(nx.v);
     }
     const j = judge({ gaps, finite, pins });
     return { pass: j.pass, reason: j.reason, scene: sceneName, arm: c.arm.id, iterations: c.iterations ?? null,
-             steps, ran: gaps.length, median: j.median, max: j.max, leftOut: j.leftOut, finite, pins, reference: refName, refConverged: converged,
+             steps, ran: gaps.length, median: j.median, max: j.max, leftOut: j.leftOut, finite, pins, reference: refName, yardstick, refConverged: converged,
              ...(opts.keepGaps ? { gaps } : {}) };   // H104: the per-step gaps, only when asked
 }
 
@@ -152,6 +166,7 @@ export function proposerSpecs() {
         notes: `H102: NeDO's iteration count on the cloth scene's ${sc} sheet (slider index 0/1/2 -> 5/10/20). Score = ` +
                `CPU steps per second (${CPU_MS_PER_ITERATION} ms per iteration, measured), so the fewest iterations win. ` +
                `Key = ${LAB_STEPS} steps from rest (H104; H102 used ${KEY.steps}), each solved to H96's converged reference (H101's stopping rule): ` +
-               `median step gap <= ${KEY.medianGap}, largest <= ${KEY.maxGap}, finite, pins on target. NeDO never sees the reference.`,
+               `median step gap <= ${KEY.medianGap}, largest <= ${KEY.maxGap}, finite, pins on target. NeDO never sees the reference. ` +
+               (YARDSTICKS[sc] === "fixed-point" ? `${sc} is judged against NeDO's own fixed point (H124: its gradient drops friction's load derivative; 10 and 20 iterations pass there, none on the full energy).` : `${sc} has no contact, so NeDO's fixed point and the full energy's minimum are the same point.`),
     }));
 }

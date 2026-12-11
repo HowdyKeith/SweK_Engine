@@ -29,7 +29,7 @@ function weights() {
 
 function one(k, file) {
     C.setReference(H.REFERENCE);
-    const t0 = Date.now(), v = C.adjudicateOn(H.SCENE, { iterations: k, arm: C.nedoArm(k, weights().W) }, { steps: STEPS, reference: H.REFERENCE, keepGaps: true });
+    const t0 = Date.now(), v = C.adjudicateOn(H.SCENE, { iterations: k, arm: C.nedoArm(k, weights().W) }, { steps: STEPS, reference: H.REFERENCE, keepGaps: true, yardstick: "full" });
     fs.writeFileSync(file, JSON.stringify({ ...v, seconds: (Date.now() - t0) / 1000 }));
 }
 

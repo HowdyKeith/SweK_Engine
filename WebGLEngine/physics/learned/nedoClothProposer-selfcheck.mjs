@@ -180,5 +180,21 @@ ok("WEIGHTS_FILES are the released manifest and its float32 body, both present b
    C.WEIGHTS_FILES.manifest === "nedo-2026-12-08.manifest.json" && C.WEIGHTS_FILES.bin === "nedo-2026-12-08.f32.bin" &&
    [C.WEIGHTS_FILES.manifest, C.WEIGHTS_FILES.bin].every((f) => fs.existsSync(path.join(ENG, "physics/learned/nedo", f))));
 
+console.log("\n9. DRAPE IS JUDGED AGAINST NEDO'S OWN FIXED POINT (H124, Keith's call, 2026-12-11)");
+{
+    ok("the yardsticks: DRAPE on NeDO's fixed point, HANG and TWIST (no contact) on the full energy",
+       C.YARDSTICKS.DRAPE === "fixed-point" && C.YARDSTICKS.HANG === "full" && C.YARDSTICKS.TWIST === "full" && Object.isFrozen(C.YARDSTICKS));
+    // 14 steps at 5 iterations: the sheet first touches the sphere at step 11 (about 16 s for both runs).
+    const a = C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 14, keepGaps: true }), b = C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 14, keepGaps: true, yardstick: "full" });
+    const same = a.gaps.slice(0, 11).every((g, i) => g === b.gaps[i]), apart = a.gaps.slice(11).some((g, i) => Math.abs(g - b.gaps[11 + i]) > 0.01 * Math.abs(b.gaps[11 + i]));
+    ok("DRAPE's verdict records the fixed point by default and the full energy when asked; the two agree exactly before contact and part once the sheet touches",
+       a.yardstick === "fixed-point" && b.yardstick === "full" && same && apart, a.gaps.slice(11).map((g, i) => g.toExponential(2) + "/" + b.gaps[11 + i].toExponential(2)).join(" "));
+    ok("an unknown yardstick is refused by name", C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 1, yardstick: "floor" }).reason === "no yardstick floor");
+    const h102 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead102.mjs"), "utf8"), h121 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead121Cmd.mjs"), "utf8");
+    ok("the rounds that measured the full energy (H102 and H104 through partOne, H121's command) still ask for it",
+       /adjudicateOn\(sceneName, C\.candidateOf\(i\), \{ yardstick: "full", \.\.\.opts \}\)/.test(h102) && /yardstick: "full"/.test(h121));
+    ok("the proposer's notes say which yardstick each sheet uses", C.proposerSpecs().every((sp) => /fixed point/.test(sp.notes)) && /H124/.test(C.proposerSpecs().find((sp) => sp.id === "nedo-cloth-drape").notes));
+}
+
 console.log(fails ? `\nnedoClothProposer-selfcheck: ${fails} FAILED` : "\nnedoClothProposer-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;
