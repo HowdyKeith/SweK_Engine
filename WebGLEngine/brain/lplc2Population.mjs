@@ -1436,3 +1436,12 @@ export function pvlpGainScaled138(rv, trace, scale, s, { delay = DELAY59, K = GF
     if (!(budget > 0) || !(Lpk > D)) throw new Error(`lplc2Population.pvlpGainScaled138: no divisive gain spends the budget on r/v ${rv} (L_pk ${Lpk}, D ${D})`);
     return { b: D / (Lpk * (Lpk - D)), a: D / Lpk, D, Lpk, budget };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// PART 140 (brain/FLY_RETINOTOPY_RF_WIP.md, registered before this code): Part 121's BASE with W_i1 at the fly's scale (W* from Part 138's run), no PVLP011, on Figure 4B.
+export const FLYI1_140 = Object.freeze({ nearer: 0.001 });
+/** READING 2: is anything left for PVLP011? `mBase` BASE-W*'s mean |error|, `mBest` the nearer PVLP011 form's on the fly's budget (seconds); 1 ms margin. */
+export function readLeft140(mBase, mBest, g = FLYI1_140) {
+    if (!Number.isFinite(mBase) || !Number.isFinite(mBest)) throw new Error("lplc2Population.readLeft140: two mean errors in seconds");
+    return mBest + g.nearer <= mBase + 1e-12 ? "PVLP011 IN V_i1's PLACE IS NEARER" : mBase + g.nearer <= mBest + 1e-12 ? "THE FLY-SCALED V_i1 IS NEARER" : "NEITHER IS NEARER";
+}
