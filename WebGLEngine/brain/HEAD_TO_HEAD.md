@@ -5058,3 +5058,29 @@ Asked after H121. DRAPE has no floor: its contact is H96's sphere (radius 0.15 m
 First contact is at step 11. From then on, the reference's minimum is 1e-3 to 4e-2 away from what NeDO is told is zero. Around step 75 the sheet hits hard and the step's own starting gradient (12.8) dwarfs that, so the mismatch is a small fraction of the step. By steps 78 to 81 the sheet has stopped and the starting gradient falls to about 2e-2, about the size of the mismatch. H121's first step over 0.1 is 79 or 80 at every iteration count. More iterations bring NeDO closer to its own fixed point, not the reference's, which fits H121's gaps not falling.
 
 **Not shown:** that NeDO actually reaches the "nedo" fixed point, or that this term accounts for all of DRAPE's gap. Those need a registered round.
+
+## Round H123 -- DRAPE graded against NeDO's own fixed point (registered 2026-12-11, before any arm ran)
+
+**Question.** The note above found that the gradient NeDO is fed (friction's contact load treated as a constant, as in NeDO's code) is not zero at the reference's minimum once the sheet rests on the sphere. Does NeDO reach the point where *its* gradient is zero, and does DRAPE pass the cloth proposer's key when graded there?
+
+**The second yardstick (built and checked on the reference alone, before registering).** For each step: freeze every vertex's friction load, minimise that energy with H101's L-BFGS (`X96.lbfgs`, which now takes an optional energy; its default path is unchanged and H96's gate passes), re-freeze at the answer's loads, and repeat (at most 40 rounds) until the "nedo" gradient there is at most 1e-8. At that point x*, the frozen-load energy's gradient equals NeDO's gradient and x* is its minimum. So the gap (E(y) − E(x*)) / (E(x0) − E(x*)) in that energy is non-negative, like H96's. Code: `tools/ship/headToHead123.mjs`.
+
+**Feasibility, reference only (no NeDO step ran).** Along the H101 reference's own DRAPE trajectory over 300 steps, the fixed point reached 1e-8 on 292 of 300 steps (median 6 rounds). The 8 misses ended at 1.0–2.1e-8. A stronger inner solve (memory 100, 20 restarts, 80 rounds) on the first 80 steps still missed 4, at 1.0–2.3e-8, so this is a precision floor, not a stopping rule. The registered bar is therefore set from this check: **at least 95% of steps at 1e-8, and every step at most 5e-8.**
+
+**Arms.** NeDO (released weights, the CPU port) at 5, 10 and 20 iterations on DRAPE, 300 steps from rest, each along its own trajectory (`nedoClothProposer.adjudicateOn`'s scheme). Each step's start state gets both references: H101's full-energy minimum and the fixed point above.
+
+**Checks (all must pass, or the round is NOT WEIGHED).**
+1. The fixed point meets the bar above on every arm.
+2. Control: NeDO-20's full-energy gaps reproduce H121's 20-iteration series to within 1% relative at every step (H121's was bit-identical to H104's).
+3. Every arm stays finite with pins on target.
+4. No frozen-energy gap is below −1e-6.
+
+**Verdict.** For each count, ACCEPTED or REFUSED under the cloth key (median gap ≤ 0.01, largest ≤ 0.1) on the frozen-energy gaps. Reported alongside: each arm's full-energy gaps and first step over 0.1 under both yardsticks, and NeDO's remaining "nedo" gradient at its answer as a share of the step's starting one (median and largest).
+
+**Predictions.**
+- P1 (40%): NeDO-20 is ACCEPTED under the frozen yardstick.
+- P2 (85%): NeDO-20's largest frozen gap is below its largest full-energy gap (0.543 in H121).
+- P3 (70%): the largest frozen gap falls from 5 to 20 iterations.
+- P4 (60%): under the frozen yardstick, NeDO-20 has no step over 0.1 before step 100.
+
+**What it can't say.** A pass means NeDO solves its own contact model well, not that its contact model is the right one. Whether friction's load derivative belongs in the energy is a modelling choice NeDO made, and the full-energy gaps stay as they are.
