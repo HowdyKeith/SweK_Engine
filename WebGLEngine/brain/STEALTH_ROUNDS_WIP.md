@@ -1908,3 +1908,11 @@ Order of the four tasks: (89) the crab model's response to stripes moving UP (my
 **Verdict rule.** SUPPORTED if n is at most 300 crabs in at least 3 of the 4 cases. Otherwise NOT SUPPORTED.
 **Predictions.** P1 (the rule): 30%. P2 (all four between 150 and 700): 45%. P3 (the smallest at least 100): 85%.
 **NOT CHECKED:** more trials per crab instead of more crabs; a design with up-moving stripes (Round 90's table suggests 40 to 50 trials per arm for that contrast, which is a different, larger-effect comparison); the exponential stimulus.
+
+
+## Round 93 RESULT (2026-12-11; read once with `tools/crabN93Agg.py`, output as printed)
+**NOT SUPPORTED.** P3 held; P1 (the rule, 30%) failed (0 of 4 cases at or under 300 crabs); P2 failed (two of four exceed 700).
+- Point gain, bootstrap sd (selection and readout redone, Round 92 resamples), and crabs for 80 percent power to see a positive gain: random grid G1 +4.14, sd 5.69, 814 crabs; random grid G2 +5.87, sd 5.74, 413; Round 87 grid G1 +3.63, sd 4.76, 744; Round 87 grid G2 +2.77, sd 5.10, 1464.
+- *Inference.* Establishing the crab network's held-out advantage over one free moving shift, at the current design (about 14 striped and grey trials per crab) and taking the point estimate as the truth, takes about 410 to 1460 crabs, which is 8 to 27 times the animals in the file (55). The point estimate is a maximum over 24 or 30 settings and so is optimistic; the true requirement is larger. This comparison is the weak one: Round 90's table says an experiment with upward-moving stripes would separate the two model families with about 40 to 50 trials per arm, because that effect is +0.27 to +0.31 in probability against the +0.17 of the downward gap.
+- Conclusion for planning: do not collect more downward-stripe data to settle the model comparison; collect up-moving stripes (and keep down) with perhaps 20 to 30 crabs at 5 trials each per condition, which Round 90's floor of 40 to 50 trials per arm would cover; this last sizing ignores clustering by crab and is only a floor.
+- **NOT CHECKED:** more trials per crab instead of more crabs; the exponential stimulus; a variance model with a crab random effect.
