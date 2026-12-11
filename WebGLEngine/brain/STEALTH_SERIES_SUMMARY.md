@@ -1,4 +1,4 @@
-# The stealth series, summarised (85 rounds, numbered 1 to 87; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (86 rounds, numbered 1 to 88; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -130,7 +130,8 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 84 | which crab term makes the high-contrast gap? (24 committed settings at G1 and G2) | SUPPORTED (texture masking q: high gap +0.03 / +0.05 at q 0 to +0.54 at q 1000; the drift gain adds less; one term moves both the high and low gaps, so the animals' pair lies between settings) |
 | 85 | held-out-by-crab selection of the crab setting by the gap vector | NOT SUPPORTED (beats no gap by 2 percent in squared error, not the pooled gap; fold-level observed gaps are noise-dominated) |
 | 86 | the drift gain's part in the high-contrast gap (60 new runs at g = 0) | NOT SUPPORTED, narrowly (g 0 mean high gap +0.041 against +0.215 at G1, +0.104 against +0.199 at G2; without drift and texture terms moving is ABOVE static: both added terms are needed for the animals' direction) |
-| 87 | held-out-by-crab selection of the crab setting by likelihood (30 committed settings, G1 and G2), scored held out | SUPPORTED as registered (model - M1 +3.63 at G1, +2.77 at G2; pooled predicted high gap +0.152 and +0.117 against +0.174, intervals include 0); a surprise to my 15 percent; no interval on the likelihood gain yet; grid and form chosen after seeing the animals |
+| 87 | held-out-by-crab selection of the crab setting by likelihood (30 committed settings, G1 and G2), scored held out | SUPPORTED as registered (model - M1 +3.63 at G1, +2.77 at G2; pooled predicted high gap +0.152 and +0.117 against +0.174, intervals include 0); a surprise to my 15 percent; its reading as a held-out win is **withdrawn by Round 88** (interval includes 0) |
+| 88 | bootstrap over crabs of Round 87's held-out gain, split by stimulus and contrast group | NOT SUPPORTED (model - M1 +3.63 [-1.20, +8.63] at G1, +2.77 [-2.57, +8.80] at G2; most of the gain is on static trials, +0.5 and +0.8 on moving; Round 87's win withdrawn) |
 
 
 ## 9. Reproducing

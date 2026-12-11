@@ -1824,3 +1824,12 @@ Inference (labelled): this is the first model in the series to fit the static st
 **Verdict rule.** SUPPORTED if the lower end of the 95 percent interval of model - M1 (overall) is above 0 at both G1 and G2. Otherwise NOT SUPPORTED.
 **Predictions.** P1 (the rule): 35%. P2: the gain from moving trials is below that from static trials at both geometries: 55%. P3: the high-contrast group holds more than half of the total gain at both: 50%.
 **NOT CHECKED:** the variance from the selection and readout; G3 and the exponential; a nested selection that holds out the grid.
+
+
+## Round 88 RESULT (2026-12-11; read once with `tools/crabBoot88Agg.py`, output as printed)
+**NOT SUPPORTED.** P2 held; P1 (the rule, 35%) and P3 failed. Round 87's likelihood gain is not distinguishable from zero.
+- model - M1 overall, total and 95% interval over 10000 crab resamples: G1 +3.63 [-1.20, +8.63]; G2 +2.77 [-2.57, +8.80]. model - M0: G1 +5.04 [-3.11, +12.98]; G2 +4.18 [-3.40, +12.13].
+- Split (model - M1): static trials G1 +3.15 [-0.25, +6.79], G2 +1.93 [-0.02, +3.86]; moving trials G1 +0.47 [-3.59, +4.82], G2 +0.84 [-3.81, +6.25]; low contrast (0.2, 0.4) G1 +2.27 [-1.13, +6.02], G2 -0.59 [-4.20, +4.09]; high contrast (0.6 to 1) G1 +1.36 [-2.25, +5.01], G2 +3.36 [+0.03, +6.70].
+- *Inference.* The only interval that excludes 0 is G2's high-contrast group (lower end +0.03, one of ten intervals, with no multiplicity correction: nothing to read into it), and its geometry's other split goes the other way (G2 low contrast -0.59). Most of the gain is on STATIC trials (+3.15 and +1.93, with lower ends just under 0), and the moving trials, which carry the animals' effect, add +0.47 and +0.84. So Round 87's pass is mostly the model's fit of the static stripes' curve, the same pattern as the Zhou rounds (71 to 74), not the moving-stripe suppression. The high-contrast group holds 37 percent (G1) and 121 percent (G2) of the total gain, so P3 fails at G1 and the overall picture is not stable across the two geometries.
+- The intervals do not redo the selection or the readout per resample and so understate the variance; the real intervals are wider. Round 87's SUPPORTED stands as the registered verdict of that round, but its reading as a held-out win for the network is withdrawn here.
+- **NOT CHECKED:** the variance from selection and readout; G3 and the exponential; a nested selection holding out the grid.
