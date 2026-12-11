@@ -6164,3 +6164,11 @@ Keith, 2026-12-11, after Part 137: "a fly figure that measures the form of the i
 - Fitting either to Part 136's option would fit the wrong quantity.
 
 **What unblocks it:** Keith names or supplies such a figure. Then an adaptation (its form and its one or two constants) is fitted to it, and a different figure is named as its test, both before any run. Nothing is registered until then.
+
+**Part 138 addendum, the figure read (2026-12-11, before any model run).** `tools/ache2019FigS3c.py` read S3C into `brain/ache2019FigS3C.json`, from the same PDF as S3B (sha256 4cad34a4...).
+- **The frame.** The y fit is exact (eight ticks, residual 0.00000 mV, 0.00152 mV a pixel). The x fit residual is 0.00104 log10 over fifteen ticks.
+- **Two changes on the way, both to the tool's checks, not to how a value is read:**
+  - The first run stopped on the x labels. This panel's labels are drawn 3 to 15 px left of their ticks, while the ticks' log spacing is exact, so S3B's 6 px tolerance does not hold. The check is now that each label is within 20 px of its nearest tick and unambiguously nearer it than any other; the largest offset is written to the file.
+  - The first full run gave a bar width of 0 px at 60 and 90 degrees, because rows where the blue fit covers the column were counted. The width is now taken over the bar's black rows. Means and SEMs were unchanged to the digit (checked against the first run's file).
+- **The vertex check.** It agrees with the bar's midpoint to 0.007 mV or better at 5 to 60 degrees. At 90 degrees the marker is wholly under the blue fit, so the vertex is not visible there and is reported so.
+- **The numbers** are the file's; they are not restated here before the run reads them.
