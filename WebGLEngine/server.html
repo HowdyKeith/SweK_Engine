@@ -2431,6 +2431,9 @@ A password fetches a token from the list server; an unregistered callsign needs 
             <label for="pjInt">Look every (s)</label><input id="pjInt" type="number" min="30" max="3600" value="120" style="width:90px;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font:11px ui-monospace,monospace;" />
             <label for="pjEngine" id="pjEngineLbl">Engine repo</label><input id="pjEngine" type="text" placeholder="only if this engine is not a git checkout: where to clone it from" style="background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font:11px ui-monospace,monospace;" />
             <label for="pjKey">Signing key</label><span><form onsubmit="return false" style="display:contents" autocomplete="off"><input type="text" autocomplete="username" aria-hidden="true" tabindex="-1" style="display:none" value=""><input id="pjKey" type="password" autocomplete="off" placeholder="the secret every peer holds (write-only)" style="width:70%;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font:11px ui-monospace,monospace;" /></form> <button id="pjKeySave" style="font-size:11px;padding:2px 9px;cursor:pointer;">Save key</button> <span id="pjKeyState" style="color:var(--dim);"></span></span>
+            <!-- 2026-12-10 -- THE KEY FROM A PEER (Keith: "a button to request and import the key from other swek peer which has the key"). ai-bridge/peerKeyShare.js: this box asks a peer
+                 on its own peer list, shows a code, and the peer's owner types that code on the peer to approve; the key comes back encrypted to a key only this box holds. -->
+            <label for="pkPeer">Key from a peer</label><span><select id="pkPeer" style="max-width:60%;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:2px 5px;"><option value="">(looking for peers&hellip;)</option></select> <button id="pkAsk" style="font-size:11px;padding:2px 9px;cursor:pointer;" title="Asks the chosen peer for its signing key. Nothing is sent until you approve on that peer, by typing the code shown here.">Request key</button> <span id="pkState" style="color:var(--dim);"></span></span>
             <!-- 2026-12-07 -- GATE AND VERIFY REQUESTS (Keith: "checkbox in settings allows for opt-in peers to run them"; "could we also push a Verify request"): a cloud session pushes an unsigned request to run one *-selfcheck.mjs or tools/ship/verify.mjs; it waits for
                  `node tools/ship/peerJobsCmd.mjs approve` unless this box is ticked. OFF by default. -->
             <label for="pjReq">Session requests</label><span title="A cloud session can ask for one of the engine's *-selfcheck.mjs gates, or the ship's whole verify (tools/ship/verify.mjs), to be run at a pushed commit (an unsigned request on the peer-jobs branch). Off: each request waits until you approve it with node tools/ship/peerJobsCmd.mjs approve, which signs it into a job. On: this box runs them as they come, without your approval, so anyone who can push to the repo can have a selfcheck or a verify run here (only a commit on a branch of origin, with a time limit; a verify can take the box for an hour)."><input id="pjReq" type="checkbox" style="cursor:pointer;vertical-align:middle;" /> run the gate and verify requests sessions push, <b>without my approval</b> <span style="color:#e6c877">(off: each waits for <code>peerJobsCmd approve</code>)</span> <span id="pjReqState" style="color:var(--dim);"></span></span>
@@ -2442,6 +2445,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
             <button id="pjQueue" style="font-size:11px;padding:3px 11px;cursor:pointer;">Show the queue</button>
             <span id="pjMsg" style="font-size:11px;color:var(--dim);"></span>
           </div>
+          <div id="pkReqs" style="display:none;margin-top:8px;padding:6px 8px;border:1px solid #6a5a2a;border-radius:6px;background:#1c1a0e;font-size:11px;"></div>
           <pre id="pjQueueOut" style="display:none;white-space:pre-wrap;font-size:10px;background:#0c1410;border:1px solid var(--line);border-radius:5px;padding:6px;max-height:160px;overflow:auto;margin:6px 0 0;user-select:text;"></pre>
           <div style="margin-top:8px;font-size:11px;border-top:1px solid var(--line);padding-top:6px;">
             <b>Submit a job</b> (pinned to this checkout's current commit &mdash; push it first)
@@ -8622,6 +8626,44 @@ import { FleetTracker } from "/brain/fleet/fleetTracker.js";
     const line=$("peerJobsLine"); if(line) line.onclick=(e)=>{ if(e.target && e.target.id==="peerJobsOpen"){ e.preventDefault(); if(t) t.click(); } };
     setInterval(() => swekTick("peer-jobs", tick), 8000);
     load();
+  })();
+
+  // 2026-12-10 -- THE SIGNING KEY FROM A PEER (ai-bridge/peerKeyShare.js). As the NEW box: pick a peer, Request, read the code. As the HOLDER: a request shows here
+  // (only to a browser on this computer); type the code the new box shows, then Approve. A wrong code drops the request.
+  (function(){
+    const $=(id)=>document.getElementById(id), esc=(x)=>String(x==null?"":x).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const post=(route,body)=>fetch("/peerkey/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then((r)=>r.json());
+    const base=(u)=>String(u||"").replace(/\/+$/,"");
+    let polling=null;
+    function peers(){ const sel=$("pkPeer"); if(!sel) return; fetch("/peer/list",{cache:"no-store"}).then((r)=>r.json()).then((j)=>{
+      const ps=((j&&j.peers)||[]).filter((p)=>p&&p.url&&p.online!==false), cur=sel.value;
+      sel.innerHTML=ps.length?ps.map((p)=>'<option value="'+esc(base(p.url))+'">'+esc((p.name||p.host||p.url)+" ("+base(p.url).replace(/^https?:\/\//,"")+")")+'</option>').join(""):'<option value="">(no peers online)</option>';
+      if(cur) sel.value=cur; }).catch(()=>{}); }
+    function show(j){ const st=$("pkState"); if(!st||!j) return;
+      const s=j.state, who=esc(j.holder||j.peer||"the peer");
+      if(s==="waiting"){ st.innerHTML='code <b style="color:#ffd27a;font-size:13px;letter-spacing:1px;">'+esc(j.code)+'</b> &mdash; on '+who+', open SweK Server &rarr; Brain Job Runner, type this code under <i>Key requests</i> and press Approve (10 minutes)'; return true; }
+      st.style.color=s==="saved"?"#7fe0a4":"#f28b8b";
+      st.textContent=s==="saved"?"key received from "+(j.holder||j.peer)+" and saved":s==="rejected"?"the peer rejected the request":s==="expired"?"ten minutes passed; request again":(j.message||s||"");
+      return false; }
+    function poll(){ fetch("/peerkey/status",{cache:"no-store"}).then((r)=>r.json()).then((j)=>{ if(!show(j)){ clearInterval(polling); polling=null; if(j&&j.state==="saved"){ const k=$("pjKeyState"); if(k) k.textContent="saved"; } } }).catch(()=>{}); }
+    if($("pkAsk")) $("pkAsk").onclick=()=>{ const p=$("pkPeer").value, st=$("pkState"); if(!p){ st.textContent="pick a peer first"; return; }
+      st.style.color="var(--dim)"; st.textContent="asking…";
+      post("request",{peer:p}).then((j)=>{ if(!j||!j.ok){ st.style.color="#f28b8b"; st.textContent=(j&&(j.message||j.error))||"the request failed"; return; } show(j); if(!polling) polling=setInterval(poll,3000); }).catch((e)=>{ st.textContent=String(e); }); };
+    function holder(){ const box=$("pkReqs"); if(!box) return; fetch("/peerkey/pending",{cache:"no-store"}).then((r)=>r.json()).then((j)=>{
+      const rq=(j&&j.ok&&j.requests)||[]; box.style.display=rq.length?"block":"none"; if(!rq.length){ box.innerHTML=""; return; }
+      if(box.contains(document.activeElement)) return;      // do not repaint under the owner's typing
+      box.innerHTML='<div style="color:#ffd27a;margin-bottom:4px;"><b>Key requests</b> &mdash; another computer asks for this box’s signing key. Approve only if you started it there, and type the code that computer shows.</div>'+
+        rq.map((r)=>'<div style="margin:3px 0;">'+esc(r.name)+' <span style="color:#9fb8ab">('+esc(r.addr)+', '+Math.round(r.expiresInS/60)+' min left)</span> code <input data-pkcode="'+esc(r.id)+'" placeholder="ABCDE-FGHJK" maxlength="11" style="width:110px;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:4px;font:11px ui-monospace,monospace;padding:1px 5px;text-transform:uppercase;"> <button data-pkok="'+esc(r.id)+'" style="font-size:11px;padding:1px 8px;cursor:pointer;">Approve</button> <button data-pkno="'+esc(r.id)+'" style="font-size:11px;padding:1px 8px;cursor:pointer;">Reject</button> <span data-pkmsg="'+esc(r.id)+'"></span></div>').join("");
+      }).catch(()=>{}); }
+    document.addEventListener("click",(e)=>{
+      const ok=e.target.closest&&e.target.closest("button[data-pkok]"), no=e.target.closest&&e.target.closest("button[data-pkno]"); if(!ok&&!no) return;
+      const id=(ok||no).getAttribute(ok?"data-pkok":"data-pkno"), msg=document.querySelector('[data-pkmsg="'+id+'"]'), inp=document.querySelector('[data-pkcode="'+id+'"]');
+      if(ok&&!(inp&&inp.value.trim())){ if(msg) msg.textContent="type the code first"; return; }
+      post(ok?"approve":"reject",ok?{id,code:inp.value.trim()}:{id}).then((j)=>{ if(msg){ msg.style.color=j&&j.ok?"#7fe0a4":"#f28b8b"; msg.textContent=j&&j.ok?(ok?"approved: the key is on its way":"rejected"):((j&&j.message)||"failed"); } setTimeout(()=>{ if(document.activeElement) document.activeElement.blur(); holder(); },2500); });
+    });
+    const t=document.querySelector('[data-tab="peerjobs"]'); if(t) t.addEventListener("click",()=>setTimeout(()=>{ peers(); holder(); },30));
+    setInterval(()=>swekTick("peer-key",()=>{ holder(); const p=document.querySelector('[data-panel="peerjobs"]'); if(p&&!p.hidden) peers(); }),5000);
+    peers(); holder();
   })();
 
   // v3023 -- TERRAIN + CROSS-ARCH gauges. Both report state that outlives a click, and both have a distinction

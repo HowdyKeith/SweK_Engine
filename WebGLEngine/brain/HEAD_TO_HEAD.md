@@ -4914,3 +4914,301 @@ A: every scene's best median below 0.9, 55 percent; the best arm in at least 2 o
 
 ### 7. What this does NOT say
 A good gap at some compliance says that XPBD with that compliance lands near the minimum of NeDO's energy on these three scenes. It does not say that compliance looks right, that it suits SweK's shipped cloth (whose game scenes are not NeDO's material), or that NeDO's energy is the right one; one sheet size and one dt.
+
+## Round H103, RESULT (2026-12-10): THE WGSL NETWORK MATCHES THE PORT ON A REAL GPU, AND IS FASTER THAN JAVASCRIPT AT EVERY SIZE (about 5.7x)
+Run on Greener through the peer runner (`rig-h103`, first attempt, 50 s): NVIDIA GeForce GTX 1080 (pascal, D3D12, driver 32.0.15.8180) against JavaScript on its i7-6850K. Raw results: `brain/rig-results/head-to-head103.json`, re-reported with `node tools/ship/headToHead103Cmd.mjs --from-json`. All five checks pass, check 1 included: the adapter is hardware.
+`VERDICT WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON 3 OF 3 FIXTURES; GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: YES; GPU NETWORK PER CALL: 21X21 21.3 MS / 41X41 60.8 MS / 81X81 231.9 MS AGAINST JAVASCRIPT 121.0 / 339.1 / 1325.5 MS; SMALLEST SIDE AT WHICH THE GPU IS FASTER: 21`
+- **Forward:** the largest update difference is 2.5e-6 to 5.7e-6 of the largest update across the three fixtures, inside float32.
+- **Solver:** HANG stays within 2.9e-8 m of the port over three steps, TWIST 3.3e-8 m, the fast case 1.3e-7 m.
+- **Speed:** 5.7x faster at 21x21, 5.6x at 41x41, 5.7x at 81x81. The ratio barely moves with size, which is what H98's design predicts: one workgroup of 256 threads and a read-back every call, so the GPU's time grows with the sheet the way the CPU's does.
+**Expectations:** A, 3 OF 3 (85): **hit**. B, YES (80): **hit**. D, NONE (50): **missed** -- the GPU is faster at every size; 21 (15): **hit**. Every check green on the first attempt (70): **hit**.
+**What this does NOT say.** One card (a 2016 GTX 1080) against one CPU; H98's kernel, which leaves most of the card idle; the network call alone, not a whole step with self-contact. A kernel that used more of the card would need its own round.
+
+## Round H104, RESULT (2026-12-10): OVER 300 STEPS THE ROUNDHOUSE ACCEPTS HANG 10 / DRAPE NONE / TWIST 20 -- DRAPE'S 10 DID NOT HOLD
+Run on Greener through the peer runner (`rig-h104`, second attempt; the first, on Galaxina, exited 1 and its log stayed on that box), 1340 s. Raw results: `brain/rig-results/head-to-head104.json`. All four checks pass.
+`VERDICT OVER 300 STEPS THE ROUNDHOUSE ACCEPTS: HANG 10 / DRAPE NONE / TWIST 20; THE SAME COUNT AS OVER 60 STEPS IN 2 OF 3`
+| Sheet | 5 | 10 | 20 |
+|---|---|---|---|
+| HANG | REFUSED (median 2.0e-2; first step over 0.1: 117) | **ACCEPTED** (3.7e-4, largest 6.4e-2) | ACCEPTED (1.2e-6) |
+| DRAPE | REFUSED (5.0e-2; step 12) | REFUSED (5.1e-2; step 80) | REFUSED (1.7e-2; step 80) |
+| TWIST | REFUSED (3.0e-2; step 1) | REFUSED (3.6e-4, but largest 4.3; step 1) | **ACCEPTED** (6.4e-7) |
+- **DRAPE is the change from H102**, which accepted 10 over 60 steps. Both 10 and 20 iterations first go over the 0.1 limit at step 80, after H102's window closed. That is the sheet settling onto the floor, the same steps H105 found the reference least sure about, though even there its error was far below these gaps.
+- HANG and TWIST accept the same counts as over 60 steps.
+**Expectations:** DRAPE NONE (55): **hit**. HANG 10 (70): **hit**. TWIST 20 (65): **hit**. B, 2 OF 3 (45): **hit**. Every check green on the first attempt (75): **missed** -- the first attempt, on Galaxina, exited 1.
+**What this means for the lab.** A cloth proposer built on this adjudicator can offer HANG 10 and TWIST 20 iterations; on DRAPE it has nothing to offer at 20 or fewer, and NeDO at those counts should not be presented as matching the reference once the sheet reaches the floor.
+
+## Round H118, REGISTERED (2026-12-10, before anything is built or run; the user asked for it as item 3 of the suggestions after v4944): IS H113'S GPU-CPU FOLD DIFFERENCE JUST FLOAT32 ROUNDING, AMPLIFIED?
+(H117 is the epic-cori line's XPBD substep round; this is numbered above it so the two lines cannot collide.)
+### 1. Why
+H113 ran FOLD for 300 steps on the lab's CPU path (the float64 JavaScript port) and its GPU path (the WGSL network, float32). Both held: no crossings in DAT's scope, finite, pins on target. But they did not stay together. **At 5 iterations (the lab's default) the GPU fold drifted up to 4.342 cm from the CPU fold (61 steps over 1 cm; 7.3e-5 m at step 10, 1.77 mm at 60, 2.76 cm at 240, 8.6 mm at 300). At 20 iterations the largest was 1.12 mm.** That is either the float32 network's rounding amplified by a sensitive (chaotic) fold, which would be harmless, or the GPU path doing something the CPU path does not, which would not. This round answers it on the CPU alone, so it can run here.
+### 2. The arms (FOLD from rest, H107's 300 steps, self-contact on, through the lab's own cloth `physics/learned/nedoLabScene.mjs` makeCloth; k in {5, 20})
+- **BASE-k:** the CPU path exactly as H113's CPU arm (float64 port, DAT in JavaScript).
+- **F32-k:** the same step through `stepAsync`, its network the float64 port with **every output rounded to float32** (`Math.fround` on the update and the log scale), DAT in JavaScript. It stands for the GPU's float32 network and nothing else of the GPU (no WGSL, no adapter).
+- **NUDGE-k-s, s in {1, 2, 3}:** BASE-k from a start where every free coordinate is moved once, before step 1, by a seeded uniform amount in [-1e-7, 1e-7] m (about float32's spacing at 1 m), seeds 20261211 + s.
+The measure: each arm's **largest vertex distance from BASE-k** at every step, and its largest over the run. H113's GPU-k distance series (`brain/rig-results/head-to-head113.json`) is the thing being explained.
+### 3. The verdict
+Per k: **F32 MATCHES** if F32-k's largest over the run is between 1/5 and 5 times H113's GPU-k largest (GPU-5 4.342e-2 m, GPU-20 1.12e-3 m). The round's first line: `ROUNDING ACCOUNTS FOR IT` if both k match; `NOT ACCOUNTED FOR AT k` for each k whose F32 largest is below 1/5 of the GPU's (the GPU drifts more than rounding explains); otherwise each k's ratio, as printed. Second line: `A 1E-7 M NUDGE GROWS PAST 1 CM IN n OF 3 SEEDS AT 5 ITERATIONS AND m OF 3 AT 20`.
+### 4. The checks (a failure: NOT WEIGHED)
+(1) every arm finite and its pins on target (the cloth's own check) at every step; (2) **control:** BASE-k's crossing counts (in DAT's scope and all) equal H113's CPU-k rows at every step; (3) every NUDGE start is between 0 (exclusive) and 1e-7 m (inclusive) from BASE's, and F32-5's first network call returns at least one value that rounding changed; (4) H113's two GPU series are there, 300 steps each.
+### 5. Reported, not graded
+Each arm's distance at steps 10, 60, 240, 300; its steps over 1 cm; crossings in each arm; wall time.
+### 6. Expectations, recorded BEFORE anything is built or run
+ROUNDING ACCOUNTS FOR IT: 60 percent. NUDGE at 5 iterations past 1 cm in at least 2 of 3 seeds: 55. NUDGE at 20 iterations past 1 cm in 0 of 3: 75. Every check green: 85.
+### 7. What will be built
+`tools/ship/headToHead118.mjs` (the arms, the measure, the checks, the verdict; imports H113's scene helpers and the lab cloth, changes neither), `headToHead118Cmd.mjs` (`run`: one child per arm, trajectories written to a temp folder, the parent measures; `--from-json`), `headToHead118-selfcheck.mjs` (the verdict and checks on fabricated numbers, F32's rounding, the nudge's bounds, a short real run of BASE against H113's first rows). Results: `brain/rig-results/head-to-head118.json`.
+### 8. What this does NOT say
+F32 rounds the network's outputs, not every multiply inside it; a real GPU also fuses and reorders. A match says the GPU's difference is the size rounding produces on this fold, not that the GPU path is bit-for-bit the port in float32. One scene, one sheet, one dt.
+
+## Round H118, RESULT (2026-12-10): ROUNDING ACCOUNTS FOR IT -- EXACTLY AT 20 ITERATIONS, AT A QUARTER OF THE GPU'S SIZE AT 5
+Run here on the CPU, 10 arms four at a time, about 25 minutes. Raw results: `brain/rig-results/head-to-head118.json`, re-reported with `node tools/ship/headToHead118Cmd.mjs --from-json`. All four checks pass; check 2 (BASE's crossings equal H113's CPU rows at all 300 steps, both k) says this is H113's CPU path, unchanged.
+`VERDICT ROUNDING ACCOUNTS FOR IT; A 1E-7 M NUDGE GROWS PAST 1 CM IN 1 OF 3 SEEDS AT 5 ITERATIONS AND 0 OF 3 AT 20`
+| Largest distance from BASE over 300 steps | 5 iterations | 20 iterations |
+|---|---|---|
+| H113's GPU (what was being explained) | 4.342e-2 m | 1.12e-3 m |
+| F32 (network outputs rounded to float32) | 1.031e-2 m (0.24 of the GPU's) | 1.072e-3 m (0.96 of the GPU's) |
+| NUDGE seeds 1 / 2 / 3 (a 1e-7 m start) | 7.5e-3 / 1.24e-2 / 7.5e-3 m | 1.13e-3 / 1.12e-3 / 1.45e-3 m |
+- **At 20 iterations the explanation is complete.** F32 drifts to 1.07 mm against the GPU's 1.12 mm, and three unrelated 1e-7 m nudges land at 1.1 to 1.4 mm. Any rounding-sized difference grows to about a millimetre on this fold, whatever its source.
+- **At 5 iterations the fold is far more sensitive** (a 1e-7 m nudge is 1e-4 m by step 10 and up to 1.2 cm later), and every rounding-sized difference grows to centimetres. But F32 and the nudges reach 0.75 to 1.24 cm while the GPU reached 4.3 cm, three to six times more. F32 passes the registered band (1/5 to 5) at 0.24, near its edge. Read plainly: the GPU's drift is the same kind as rounding's, and bigger than rounding only the outputs makes. The likely reason, **not tested here**, is that the GPU rounds inside the network too (every layer in float32), so it adds a larger difference every call than F32 does.
+- No arm crossed itself in DAT's scope, at either count; every arm finite with its pins on target.
+**Expectations:** ROUNDING ACCOUNTS FOR IT (60): **hit**. NUDGE at 5 iterations past 1 cm in at least 2 of 3 (55): **missed** -- 1 of 3 (the other two peak at 7.5 mm). NUDGE at 20 past 1 cm in 0 of 3 (75): **hit**. Every check green (85): **hit**.
+**For the lab.** At 5 iterations the CPU and GPU folds should not be expected to match frame for frame: any difference the size of float32 rounding becomes a different, equally valid fold within a few hundred steps. At 20 they stay within about a millimetre. Nothing here suggests the GPU path is computing something else.
+**What this does NOT say.** F32 rounds outputs only; a run with the whole forward pass in float32 on the CPU would test whether that closes the 5-iteration gap. One scene, one dt, three seeds.
+
+## Round H119, REGISTERED (2026-12-10, before its round code is built or run; item 3 of the suggestions after H118): DOES A KERNEL THAT USES THE WHOLE CARD MAKE NEDO'S NETWORK FASTER, AND IS IT STILL THE SAME NUMBERS?
+### 1. Why
+H98's WGSL forward pass (`physics/learned/nedoWgsl.mjs`) runs in ONE workgroup of 256 invocations. H103 timed it on Greener's GTX 1080 at 21.3 / 60.8 / 231.9 ms per call on 21x21 / 41x41 / 81x81 sheets, 5.7x JavaScript at every size: a flat ratio, which is what one workgroup predicts. A GTX 1080 has 20 multiprocessors, and one workgroup occupies a single one of them.
+### 2. What was built, and what was tried before this registration
+`physics/learned/nedoWgslWide.mjs`: the same pass split at each of H98's storage barriers into 17 entry points, each dispatched over one invocation per element (up to 4 x 96 x n for the MLP's hidden layer), all in one compute pass and one submission. The phase bodies are H98's loop bodies with the loop index replaced by the global invocation index, on H98's own preamble text (`kernelPreamble`, factored out of `nedoKernel`; `nedoKernel`'s text is byte-identical after the split). The two reductions keep H98's order: the RMS stays one workgroup with H98's strided partial sums and tree, and the pooled mean stays one invocation per channel summing the vertices in order. **So its outputs are meant to be bit-identical to H98's on the same device.**
+**Disclosed: one exploratory run on this box's emulated GPU (SwiftShader) before this registration.** Wide against H98's kernel on H103's sheet input at sides 5, 21, 41 and 81: update and log scale bit-identical at every side; per call 17 / 129 / 415 / 1625 ms against 22 / 317 / 1169 / 4712 ms (one call each, not a timing). That run is why check 2 asks for identity rather than a tolerance. Nothing has been run on a real GPU.
+### 3. The run (a rig job on Greener's card; NOT RUN on a software adapter, as H103)
+On H103's sheets at sides **21, 41, 81 and 161** (161x161 = 25,921 vertices is added because a whole-card kernel should show its advantage on the larger sheets): 3 warm-up calls of each, then 20 timed calls each of JavaScript, H98's kernel (ONE) and this one (WIDE), each awaited to its read-back. H97's three fixtures go through both kernels too.
+### 4. The verdict
+- **A:** `WIDE IS BIT-IDENTICAL TO ONE ON n OF 7` (the 3 fixtures and the 4 sheets: the update and log scale compared with Object.is on every value).
+- **B:** `WIDE PER CALL: 21X21 a MS / 41X41 b / 81X81 c / 161X161 d AGAINST ONE e / f / g / h MS`, and the speed-up WIDE over ONE at each side.
+- **C:** `WIDE AGAINST JAVASCRIPT: ...x / ...x / ...x / ...x`.
+### 5. The checks (a failure: NOT WEIGHED)
+(1) the adapter is hardware (H103's rule); (2) both kernels ran on all 3 fixtures and 4 sheets, every value finite; (3) every timing is a finite positive ms over 20 calls at each side; (4) the weights are H97's file (sha, checkpoint, count); (5) control: ONE's 21/41/81 timings are within a factor of 2 of H103's on the same card (an adapter that is busy or throttled shows here).
+### 6. Expectations, recorded BEFORE the rig runs
+A, 7 OF 7 (a different shader compiler, D3D12's, could fuse differently between the two modules): 75. WIDE faster than ONE at every side: 90. Speed-up at 81x81 at least 10x: 55. The speed-up grows with side from 21 to 161: 70. Every check green on the first attempt: 70.
+### 7. What will be built
+`tools/ship/headToHead119.mjs` (sheets, timing, identity, checks, verdict; reuses H103's sheet input and adapter rule), `headToHead119Cmd.mjs` (`read [--allow-software]`, the rig runner's phase), `headToHead119-selfcheck.mjs` (the kernel's identity to H98's on the emulated GPU here, a dropped dispatch caught, the grid's 65535 split, the verdict and checks on fabricated numbers), and a `rig-h119` entry in `tools/ship/rigOrder.json`. Results: `brain/rig-results/head-to-head119.json`.
+### 8. What this does NOT say
+The network call alone, not a whole solver step (DAT, pairs and the rest stay where they are); one card from 2016; the lab's GPU path keeps H98's kernel until a later change moves it. Bit-identity on one device is not identity across devices.
+
+## Round H120, REGISTERED (2026-12-10, before anything is built or run; item 1 of the suggestions after H118): DOES ROUNDING EVERY OPERATION TO FLOAT32 ACCOUNT FOR THE REST OF H113'S GPU DRIFT?
+### 1. Why
+H118 rounded only the network's OUTPUTS to float32: at 5 iterations that drifted 1.03 cm from the float64 CPU fold, 0.24 of the GPU's 4.34 cm (H113), inside H118's band of 5 but leaving a factor of about 4. At 20 iterations it was 0.96 of the GPU's. The GPU rounds inside the network too (every multiply-add, the reductions, the activations), and its per-call difference from the port is about 3e-6 of the largest update (H103), against about 6e-8 for outputs-only rounding. H118 suggested that, untested.
+### 2. The arms (FOLD from rest, 300 steps, self-contact on, through the lab's cloth `nedoLabScene.mjs` makeCloth, as H118; k in {5, 20})
+- **BASE-k:** the CPU path, as H118's BASE-k (and H113's CPU arm).
+- **F32ALL-k:** the same step through `stepAsync`, its network a JavaScript emulation of H98's WGSL kernel that rounds **every operation** to float32 (`Math.fround` after each add, multiply, divide and function), in the kernel's order: the RMS's 256 strided partial sums and tree, every dot product summed in order, the pooled mean summed over vertices in order. exp, tanh, erf, sqrt and the rest are the float64 functions on float32 inputs, rounded once (a GPU's are not always correctly rounded; that difference stays).
+The measure: each arm's largest vertex distance from BASE-k at every step, as H118, against H113's GPU-k series.
+### 3. The verdict
+Per k, the ratio of F32ALL-k's largest to H113's GPU-k largest: **MATCHES THE GPU** if it is between 1/2 and 2; **STILL SHORT** below 1/2; **OVERSHOOTS** above 2. The line: `AT 5 ITERATIONS F32ALL IS r5 OF THE GPU'S (...); AT 20, r20 (...)`.
+### 4. The checks (a failure: NOT WEIGHED)
+(1) every arm finite with its pins on target at every step; (2) control: BASE-k's crossing counts equal H113's CPU-k rows at every step (as H118's check 2); (3) **the emulation is closer to the GPU than the port is:** on H97's three fixtures, through H98's kernel on the GPU this box has (SwiftShader), the emulation's largest update difference from the GPU is at most half the float64 port's, on every fixture; (4) H113's two GPU series are there, 300 steps each.
+### 5. Reported, not graded
+Each arm's distance at steps 10, 60, 240, 300 and steps over 1 cm; the emulation's and the port's differences from the GPU on each fixture; F32ALL against H118's F32 arm at each k; wall time.
+### 6. Expectations, recorded BEFORE anything is built or run
+At 5 iterations, MATCHES THE GPU: 45 (STILL SHORT 40, OVERSHOOTS 15). At 20, MATCHES THE GPU: 85. Check 3 passes: 75. Every check green: 65.
+### 7. What will be built
+`physics/learned/nedoF32.mjs` (the emulation: `forwardF32(W, input, pinned, graph)`, the port's contract), `tools/ship/headToHead120.mjs`, `headToHead120Cmd.mjs` (`run`: one child per arm, as H118's; the fixture comparison on this box's GPU), `headToHead120-selfcheck.mjs` (the emulation against the port within float32 on the fixtures, against the identity rounding, a short real run, the verdict on fabricated numbers). Results: `brain/rig-results/head-to-head120.json`. Run on this box.
+### 8. What this does NOT say
+One realisation of a chaotic fold, against one GPU realisation: a match in size is not a match in path, and a ratio near 1 could be luck as much as mechanism (H118's nudges spread 0.75 to 1.24 cm from three starts 1e-7 m apart). It does not reproduce SwiftShader's or any card's exact rounding.
+
+## Round H121, REGISTERED (2026-12-10, before anything is built or run; item 2 of the suggestions after H118): DOES DRAPE PASS H102'S KEY AT 40 OR 80 ITERATIONS?
+### 1. Why
+H104 found the Roundhouse cloth proposer can offer nothing on DRAPE at 20 iterations or fewer over 300 steps: at 10 and 20 the gap first goes over 0.1 at step 80, as the sheet settles on the floor, and 20 iterations had the LARGER largest gap (0.54 against 0.40). So either more iterations converge NeDO onto the reference's minimum at contact, or contact itself is where NeDO's learned optimiser and the reference disagree.
+### 2. The run (this box; three children in parallel)
+H104's adjudication (`nedoClothProposer.mjs` adjudicateOn, 300 steps, H101's reference, H102's key: median gap at most 0.01, largest at most 0.1, finite, pins held) on DRAPE with NeDO at **40** and at **80** iterations (`nedoArm(k, W)`, H97's weights), and at **20** as a control.
+### 3. The verdict
+- **A:** `DRAPE ACCEPTED AT 40 / AT 80 / AT NEITHER` (the smallest that passes).
+- **B:** `THE LARGEST GAP AT 20 / 40 / 80: x / y / z, FIRST STEP OVER 0.1: ...`, and whether the largest gap falls at each doubling (`FALLS AT EACH DOUBLING` or `DOES NOT`).
+### 4. The checks (a failure: NOT WEIGHED)
+(1) every count ran its 300 steps finite with its pins held; (2) the reference is H101's, recorded on every adjudication; (3) the weights are H97's file; (4) H102's key unchanged (0.01, 0.1); (5) **control:** the 20-iteration run's median and largest gaps are within 1 percent of H104's recorded DRAPE-20 (H104 ran on Greener; a different box's arithmetic should not move them).
+### 5. Reported, not graded
+Each count's median, largest, first step over 0.1, the steps over 0.1, the reference's converged steps, wall time; and the gap series around step 80.
+### 6. Expectations, recorded BEFORE anything is built or run
+A: AT 40 25, AT 80 15, AT NEITHER 60. B: the largest gap falls at each doubling (20 -> 40 -> 80): 30. Check 5 passes: 85. Every check green: 80.
+### 7. What will be built
+`tools/ship/headToHead121.mjs` (verdict, checks, report; reuses H104's firstOver), `headToHead121Cmd.mjs` (`run`: one child per count, as H104's), `headToHead121-selfcheck.mjs` (the verdict and checks on fabricated tables, a short real run). Results: `brain/rig-results/head-to-head121.json`.
+### 8. What this does NOT say
+One sheet, one reference, H102's key. If 40 or 80 passes, the lab's slider still offers only 5, 10 and 20; adding a count is a separate change.
+
+## Round H122, REGISTERED (2026-12-10, after probes made while building H120 and before any fold arm of H120 or H122 has run): WITH THE GPU'S OWN ARITHMETIC REPRODUCED BIT FOR BIT, DOES THE NETWORK ALONE ACCOUNT FOR H113'S GPU DRIFT?
+### 1. Why, and what was seen before this registration (disclosed)
+Building H120's float32 emulation (`physics/learned/nedoF32.mjs`, every operation rounded, exp correctly rounded) and trying it on H97's three fixtures against H98's kernel on this box's GPU (SwiftShader, the adapter H113 ran on) showed it NO closer to the GPU than the float64 port: largest update differences 8.29e-6 / 6.24e-6 of the largest update, against the port's 8.67e-6 / 5.19e-6, and no value bit-identical. **So H120's registered check 3 is already known to fail, and H120 will read NOT WEIGHED; it runs as registered all the same.** Probes then found why:
+- SwiftShader's `exp` is not correctly rounded (571 of 4,096 inputs exact, up to 16 ulp off). It is exp2 of 1.44269504 x by a degree-5 polynomial on the fraction; that formula, written in JavaScript, matched the adapter's `exp` and `exp2` on **65,536 of 65,536** inputs in [-30, 30].
+- Its compiler turns a division by a CONSTANT (`x / 10.0` in softClip, `/ f32(C)` in LayerNorm) into a multiply by the float32 reciprocal; division by a variable, sqrt, multiply and add are exactly rounded, and no multiply-add is fused (each probed on 4,096 to 16,384 inputs).
+With both, the emulation's "swiftshader" mode is **bit-identical** to the kernel on all three fixtures: the update, the log scale, and every intermediate the kernel leaves in its scratch buffer (RMS, features, hidden state, the last LayerNorm, the head layer, the pooled and scale vectors).
+### 2. The arms (as H120's; FOLD from rest, 300 steps, self-contact on, k in {5, 20})
+- **BASE-k:** the CPU path (H120's own BASE run serves both rounds).
+- **F32SS-k:** the same step through `stepAsync`, its network `forwardF32(..., { mode: "swiftshader" })`; DAT stays in JavaScript (float64).
+**H113's GPU path also ran DAT in WGSL (float32 fractions, H109); this arm does not.** So F32SS-k is the GPU path's network on the CPU, bit for bit on the fixtures, and nothing else of it.
+### 3. The verdict
+- **A:** per k, F32SS-k's largest distance from BASE-k as a ratio of H113's GPU-k largest: MATCHES THE GPU between 1/2 and 2, STILL SHORT below, OVERSHOOTS above (H120's bands).
+- **B:** `F32SS FOLLOWS H113'S GPU SERIES EXACTLY FOR THE FIRST s5 STEPS AT 5 ITERATIONS AND s20 AT 20` -- the number of leading steps at which F32SS-k's distance from BASE-k equals H113's GPU-k distance exactly (equal as float64 numbers, as written in H113's JSON). If DAT's float32 fractions never changed a step, that is all 300.
+### 4. The checks (a failure: NOT WEIGHED)
+(1) every arm finite with its pins on target at every step; (2) control: BASE-k's crossing counts equal H113's CPU-k rows (as H120's check 2); (3) **at the run, on this box's adapter:** the swiftshader mode is bit-identical to H98's kernel on H97's three fixtures (update and log scale), and the run records the adapter's name; (4) H113's two GPU series are there, 300 steps each.
+### 5. Reported, not graded
+F32SS against H120's F32ALL and H118's F32 at each k; distances at steps 10, 60, 240 and 300; the first step at which F32SS and the GPU series part, and by how much.
+### 6. Expectations, recorded before any fold arm runs
+A at 5, MATCHES THE GPU: 55. A at 20, MATCHES: 85. B: all 300 steps at both k (DAT's float32 fractions never mattered): 20; at least 10 leading steps at 5 iterations: 50. Every check green: 80.
+### 7. What will be built
+The swiftshader mode is in `physics/learned/nedoF32.mjs` already. `tools/ship/headToHead120.mjs` holds both rounds' arms, checks and verdicts (H120's and H122's kept apart); `headToHead120Cmd.mjs` runs BASE, F32ALL and F32SS at both k and the fixture comparisons on this box's GPU, and writes `head-to-head120.json` and `head-to-head122.json`; `headToHead120-selfcheck.mjs` gates both, including the probe's exp and reciprocal rules against the adapter where one is present.
+### 8. What this does NOT say
+It reproduces one emulated adapter's arithmetic, not a real card's: Greener's GTX 1080 has its own exp. Bit-identity on three fixtures is not a proof for every input. If B is short of 300, the parting step says where DAT's float32 fractions (or an input the fixtures never exercised) first mattered, not which one.
+
+## Round H121, RESULT (2026-12-11): DRAPE ACCEPTED AT NEITHER 40 NOR 80 ITERATIONS -- MORE ITERATIONS DO NOT CLOSE THE GAP AT THE FLOOR
+Run on this box (three children in parallel, 1785 s). Raw results: `brain/rig-results/head-to-head121.json`, re-reported with `node tools/ship/headToHead121Cmd.mjs --from-json`. All five checks pass.
+`VERDICT DRAPE ACCEPTED AT NEITHER; THE LARGEST GAP AT 20 / 40 / 80: 5.43e-1 / 5.16e-1 / 4.81e-1, FIRST STEP OVER 0.1: 80 / 79 / 79; IT FALLS AT EACH DOUBLING`
+| Iterations | Median gap | Largest | First step over 0.1 | Steps over 0.1 | Reference converged |
+|---|---|---|---|---|---|
+| 20 (control) | 1.66e-2 | 0.543 | 80 | 27 | 299 / 300 |
+| 40 | 2.27e-2 | 0.516 | 79 | 43 | 294 / 300 |
+| 80 | 2.38e-2 | 0.481 | 79 | 37 | 295 / 300 |
+- **The control is exact:** DRAPE-20 here reproduced H104's gap series from Greener (Windows, i7-6850K) **bit for bit at all 300 steps**, not just within check 5's 1 percent.
+- **The largest gap does fall at each doubling, but by 5 and 7 percent** -- B's wording is true and nearly empty. The median RISES with iterations (1.66e-2 -> 2.27e-2 -> 2.38e-2), and 40 and 80 iterations spend more steps over 0.1 than 20 does. From step 78 on, the three counts sit in the same pattern of gaps (0.1 to 0.5 through steps 79-90).
+- **So contact, not convergence, is the limit:** once the sheet settles onto the body (DRAPE's sphere -- corrected 2026-12-11: this said "the floor"; DRAPE has no floor), NeDO's learned optimiser settles somewhere other than the reference's minimum, and four times the iterations do not move it there.
+**Expectations:** A, AT NEITHER (60): **hit**. B, falls at each doubling (30): **hit**, though by a margin too small to mean convergence. Check 5 passes (85): **hit**. Every check green (80): **hit**.
+**For the lab:** nothing to add to the slider. A cloth proposer on DRAPE still has no count to offer, and the reason now has a name: the body contact. (Corrected 2026-12-11: this said the floor, and guessed that NeDO's planes sit in its projection. Both are wrong. DRAPE's contact is the sphere, given to both solvers as the same per-vertex planes frozen at the step's start, inside the same energy. What differs is the gradient: NeDO is fed its own "nedo" gradient, which, as in NeDO's code, drops friction's dependence on the contact load, while the reference minimises the full energy. A probe along the reference's trajectory, running no NeDO step, found that gradient 1e-2 from zero at the reference's minimum from step 78 on, 0.2 to 0.76 of the step's starting gradient on steps 78 to 81, where H121's first step over 0.1 falls. See "How NeDO treats the body contact" below.)
+
+## Round H120, RESULT (2026-12-11): NOT WEIGHED -- CHECK 3 FAILED, AS H122'S REGISTRATION SAID IT WOULD
+Run on this box with H122 (one run, both rounds' arms; 6 arms, about 30 minutes). Raw results: `brain/rig-results/head-to-head120.json` (`node tools/ship/headToHead120Cmd.mjs --from-json 120`). Checks 1, 2 and 4 pass; **check 3 fails**: the correctly rounded float32 emulation (F32ALL) is no closer to this box's GPU than the float64 port is (4.92e-6 / 8.29e-6 / 6.24e-6 of the largest update against the port's 4.34e-6 / 8.67e-6 / 5.19e-6). That was known before any fold arm ran, from the probes H122's registration discloses: the adapter's `exp` is not correctly rounded, and its compiler multiplies by the reciprocal for divisions by a constant.
+**Reported, not weighed:** F32ALL-5's largest distance from BASE-5 is 1.14e-2 m, 0.26 of the GPU's (7 steps over 1 cm); F32ALL-20's 8.24e-4 m, 0.74 of the GPU's. Both are close to H118's outputs-only F32 (1.03e-2, 1.07e-3): rounding every operation correctly is about the size of rounding only the outputs. It never equals the GPU series, from step 1.
+**Expectations:** at 5, MATCHES (45): not weighed (it would have read STILL SHORT). At 20, MATCHES (85): not weighed (it would have read MATCHES). Check 3 passes (75): **missed**. Every check green (65): **missed**.
+
+## Round H122, RESULT (2026-12-11): WITH THE GPU'S ARITHMETIC REPRODUCED, THE CPU FOLD FOLLOWS THE GPU FOLD EXACTLY FOR 190 STEPS -- THEN THEY PART, AND THE GPU'S 4.3 CM COMES AFTER
+Raw results: `brain/rig-results/head-to-head122.json` (`node tools/ship/headToHead120Cmd.mjs --from-json 122`). All four checks pass; check 3 on this box's adapter (SwiftShader driver 5.0.0, recorded): the swiftshader mode bit-identical to H98's kernel on all three fixtures.
+`VERDICT AT 5 ITERATIONS F32SS IS 0.22 OF THE GPU'S (STILL SHORT); AT 20 ITERATIONS F32SS IS 1.08 OF THE GPU'S (MATCHES THE GPU); F32SS FOLLOWS H113'S GPU SERIES EXACTLY FOR THE FIRST 190 STEPS AT 5 ITERATIONS AND 187 AT 20`
+- **The CPU run reproduces the GPU run bit for bit for 190 steps (at 5 iterations) and 187 (at 20):** every one of those steps' largest distance from BASE equals H113's GPU distance exactly, as float64 numbers. Through those steps the network IS the whole difference between the lab's CPU and GPU paths, and it is reproduced to the last bit. At step 191 (k = 5) the two read 2.01e-3 m against 2.01e-3 m, equal to three figures and different in the last bits; at step 188 (k = 20), 1.61e-5 against 1.61e-5.
+- **The GPU's 4.34 cm is after they part.** At 5 iterations the GPU's distance is 1.77e-3 m at step 150 and 2.01e-3 at 190, exactly F32SS's; then 3.24e-3 against 3.72e-3 at 200, 5.32e-3 against 5.00e-3 at 230, and **4.34e-2 against 6.90e-3 at 260** (the GPU's peak), 8.60e-3 against 3.52e-3 at 300. F32SS's own largest is 9.71e-3 m, at step 254. So the A ratio, 0.22, compares two runs that agree to the bit until step 190 and then go different ways in a fold that H118 showed grows any rounding-sized difference to centimetres.
+- **At 20 iterations** F32SS's largest is 1.21e-3 m against the GPU's 1.12e-3 (both at step 209): MATCHES, as H118's F32 did.
+- **Why they part is not tested.** H113's GPU path also ran DAT in WGSL (float32 fractions); this arm keeps DAT in float64 JavaScript. The parting steps (191, 188) are where that difference, or an input the three fixtures never exercised, first changes a bit. No crossings were in scope on the GPU rows around those steps.
+**Expectations:** A at 5, MATCHES (55): **missed** (0.22, STILL SHORT). A at 20, MATCHES (85): **hit** (1.08). B, all 300 steps at both (20): **missed** (190 and 187). At least 10 leading steps at 5 (50): **hit** (190). Every check green (80): **hit**.
+**What H118, H120 and H122 now say together.** The lab's GPU fold differs from its CPU fold only by float32 arithmetic: reproduce the network's float32 arithmetic exactly and the two paths agree to the bit for nearly two thirds of the run. The centimetre at 5 iterations is that difference amplified by a chaotic fold, and its exact size depends on which bits differ, not on a fault in either path. A DAT emulation in float32 would say whether the last third follows too.
+
+## Note, 2026-12-11: how NeDO treats the body contact (a probe, not a round)
+
+Asked after H121. DRAPE has no floor: its contact is H96's sphere (radius 0.15 m). Both NeDO and the reference see it the same way. Each step, every vertex gets one plane: the closest point on the sphere to where the vertex was at the step's start, with the outward normal (`spherePlanes`). The planes stay frozen for the step. The contact energy is NeDO's: a soft quadratic penalty inside 2 mm of the plane (stiffness 1000), plus friction (mu 0.6) against the motion since the step's start. Both solvers use the same `evaluate`, and neither projects onto the sphere.
+
+**What differs is the gradient.** The reference minimises the full energy with its exact gradient. NeDO's network is fed the `"nedo"` gradient, which treats friction's contact load as a constant and drops the term that comes from the load changing with penetration. NeDO's own code (`energy/kernels.py`, `friction_work`'s `slip_grad`) does the same, so the port is faithful. A NeDO that converged perfectly would therefore stop where the "nedo" gradient is zero, not at the reference's minimum.
+
+**Probe:** run the H101 reference along DRAPE for 300 steps, and at each step's minimum measure the largest free-vertex component of each gradient. No NeDO step ran; the script is not gated.
+
+| Step | Vertices in contact | Exact gradient | "nedo" gradient | Gradient at the step's start | nedo / start |
+|---|---|---|---|---|---|
+| 0 | 0 | 8.3e-11 | 8.3e-11 | 1.2e-3 | 7e-8 |
+| 40 | 45 | 1.8e-9 | 4.8e-3 | 3.1e-2 | 0.15 |
+| 75 | 255 | 1.1e-8 | 2.1e-2 | 12.8 | 0.002 |
+| 78 | 211 | 5.4e-9 | 1.5e-2 | 3.2e-2 | 0.47 |
+| 80 | 191 | 9.6e-9 | 1.3e-2 | 1.7e-2 | 0.76 |
+| 81 | 183 | 1.7e-9 | 1.2e-2 | 1.8e-2 | 0.65 |
+| 100 | 93 | 1.1e-9 | 3.0e-3 | 0.45 | 0.007 |
+| 250 | 133 | 2.5e-9 | 9.7e-4 | 6.2e-4 | 1.55 |
+
+First contact is at step 11. From then on, the reference's minimum is 1e-3 to 4e-2 away from what NeDO is told is zero. Around step 75 the sheet hits hard and the step's own starting gradient (12.8) dwarfs that, so the mismatch is a small fraction of the step. By steps 78 to 81 the sheet has stopped and the starting gradient falls to about 2e-2, about the size of the mismatch. H121's first step over 0.1 is 79 or 80 at every iteration count. More iterations bring NeDO closer to its own fixed point, not the reference's, which fits H121's gaps not falling.
+
+**Not shown:** that NeDO actually reaches the "nedo" fixed point, or that this term accounts for all of DRAPE's gap. Those need a registered round.
+
+## Round H123 -- DRAPE graded against NeDO's own fixed point (registered 2026-12-11, before any arm ran)
+
+**Question.** The note above found that the gradient NeDO is fed (friction's contact load treated as a constant, as in NeDO's code) is not zero at the reference's minimum once the sheet rests on the sphere. Does NeDO reach the point where *its* gradient is zero, and does DRAPE pass the cloth proposer's key when graded there?
+
+**The second yardstick (built and checked on the reference alone, before registering).** For each step: freeze every vertex's friction load, minimise that energy with H101's L-BFGS (`X96.lbfgs`, which now takes an optional energy; its default path is unchanged and H96's gate passes), re-freeze at the answer's loads, and repeat (at most 40 rounds) until the "nedo" gradient there is at most 1e-8. At that point x*, the frozen-load energy's gradient equals NeDO's gradient and x* is its minimum. So the gap (E(y) − E(x*)) / (E(x0) − E(x*)) in that energy is non-negative, like H96's. Code: `tools/ship/headToHead123.mjs`.
+
+**Feasibility, reference only (no NeDO step ran).** Along the H101 reference's own DRAPE trajectory over 300 steps, the fixed point reached 1e-8 on 292 of 300 steps (median 6 rounds). The 8 misses ended at 1.0–2.1e-8. A stronger inner solve (memory 100, 20 restarts, 80 rounds) on the first 80 steps still missed 4, at 1.0–2.3e-8, so this is a precision floor, not a stopping rule. The registered bar is therefore set from this check: **at least 95% of steps at 1e-8, and every step at most 5e-8.**
+
+**Arms.** NeDO (released weights, the CPU port) at 5, 10 and 20 iterations on DRAPE, 300 steps from rest, each along its own trajectory (`nedoClothProposer.adjudicateOn`'s scheme). Each step's start state gets both references: H101's full-energy minimum and the fixed point above.
+
+**Checks (all must pass, or the round is NOT WEIGHED).**
+1. The fixed point meets the bar above on every arm.
+2. Control: NeDO-20's full-energy gaps reproduce H121's 20-iteration series to within 1% relative at every step (H121's was bit-identical to H104's).
+3. Every arm stays finite with pins on target.
+4. No frozen-energy gap is below −1e-6.
+
+**Verdict.** For each count, ACCEPTED or REFUSED under the cloth key (median gap ≤ 0.01, largest ≤ 0.1) on the frozen-energy gaps. Reported alongside: each arm's full-energy gaps and first step over 0.1 under both yardsticks, and NeDO's remaining "nedo" gradient at its answer as a share of the step's starting one (median and largest).
+
+**Predictions.**
+- P1 (40%): NeDO-20 is ACCEPTED under the frozen yardstick.
+- P2 (85%): NeDO-20's largest frozen gap is below its largest full-energy gap (0.543 in H121).
+- P3 (70%): the largest frozen gap falls from 5 to 20 iterations.
+- P4 (60%): under the frozen yardstick, NeDO-20 has no step over 0.1 before step 100.
+
+**What it can't say.** A pass means NeDO solves its own contact model well, not that its contact model is the right one. Whether friction's load derivative belongs in the energy is a modelling choice NeDO made, and the full-energy gaps stay as they are.
+
+## Round H123, RESULT (2026-12-11) -- NOT WEIGHED on check 1
+
+**Verdict: NOT WEIGHED.** Check 1 failed. The fixed point reached the 1e-8 bar on 271, 265 and 272 of 300 steps on NeDO-5, -10 and -20's trajectories (90.3%, 88.3% and 90.7%), short of the registered 95%. Its other half held: every step ended at most 3.3e-8, under 5e-8. Checks 2–4 passed:
+- **Check 2:** NeDO-20's full-energy gaps reproduce H121's 20-iteration series bit for bit at all 300 steps.
+- **Check 3:** every arm stayed finite with its pins held.
+- **Check 4:** no frozen gap went below 0. The smallest were 9.5e-7, 7.1e-11 and 1.1e-13.
+
+The feasibility trial ran along the reference's own trajectory, where the bar held on 97% of steps. NeDO's trajectories rest on the sphere differently, and there it held on about 90%.
+
+**Numbers, not weighed:**
+
+| Arm | Frozen median | Frozen largest | First frozen step over 0.1 | Full median | Full largest | First full step over 0.1 | NeDO gradient left (median / largest, share of start) |
+|---|---|---|---|---|---|---|---|
+| NeDO-5 | 2.28e-2 | 0.147 | 11 | 5.01e-2 | 0.519 | 11 | 5.3e-2 / 0.94 |
+| NeDO-10 | 6.16e-4 | 1.24e-2 | none | 5.12e-2 | 0.404 | 79 | 7.3e-3 / 9.4e-2 |
+| NeDO-20 | 1.82e-6 | 4.07e-3 | none | 1.66e-2 | 0.543 | 79 | 8.8e-4 / 9.2e-2 |
+
+Read against the cloth key (median ≤ 0.01, largest ≤ 0.1), NeDO-10 and NeDO-20 would be accepted on NeDO's own fixed point and NeDO-5 refused. On the full energy, all three are refused, as in H121. More iterations take NeDO steadily closer to its own fixed point: the largest frozen gap falls 0.147 → 0.0124 → 0.0041. So the note's explanation fits: DRAPE's failure is the difference between NeDO's friction model and the full energy's, not NeDO failing to converge. That conclusion is not weighed, because the yardstick missed its registered bar.
+
+**Predictions** (P1 can't be graded under NOT WEIGHED; P2–P4 are read off the unweighed numbers):
+- P1 (40%): not graded. NeDO-20 would be accepted.
+- P2 (85%): hit. 4.07e-3 is below 0.543.
+- P3 (70%): hit. 0.147 → 4.07e-3.
+- P4 (60%): hit. No frozen step over 0.1 at 20 iterations.
+
+**What the misses cost.** A missed step stops with NeDO's gradient at 1–3.3e-8 instead of 1e-8. At NeDO-20's median gap that's far below anything the key reads, but the bar was registered and it was missed. Weighing these numbers would need a new round with a yardstick that meets its bar on NeDO's own trajectories, registered before it runs. That round could only re-grade, since these gaps have now been seen.
+
+## Round H124 -- H123 re-graded with a stronger yardstick (registered 2026-12-11, after H123's numbers were seen)
+
+**Why, and what it can't be.** H123 was NOT WEIGHED: its fixed point reached the 1e-8 bar on only 88–91% of steps. You asked for a re-grade with a stronger yardstick. H123's gaps are already known, so this round is a re-grade of a seen result, not a blind test. The yardstick changes below were found by looking at H123's missed steps. Its arms are identical to H123's, so its numbers are expected to repeat H123's.
+
+**What was wrong (found on three of NeDO-20's missed steps: 31, 34 and 54; no gap was computed).** The loop converged until NeDO's gradient reached about 1e-8, then every further L-BFGS call returned at once. No step passed the Armijo test, because the energy differences had sunk into float64 rounding. Two changes fix it:
+1. **Friction differenced vertex by vertex.** The frozen energy's `difference()` subtracted the two friction totals. It now subtracts per vertex, like `incrementalPotential.difference`. On its own this was not enough: on the three steps it ended at 1.1e-8, 2.7e-9 and 1.9e-8.
+2. **A polish.** After the freeze-and-solve loop, quasi-Newton steps (L-BFGS directions on NeDO's own gradient field) are kept only if the field's largest component falls. This stops at 1e-9 or after 300 steps. On the three steps it reached 9.4e-10, 7.9e-10 and 9.4e-10, moving the answer at most 5e-11 m.
+
+**Arms, references and run.** Same as H123: NeDO at 5, 10 and 20 iterations on DRAPE, 300 steps, each along its own trajectory, with both references at every step.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The polished fixed point reaches 1e-8 on at least 99.5% of each arm's steps (H101's standard, stricter than H123's 95%), and every step ends at most 5e-8.
+2. The polish moves no answer more than 1e-6 m, so it finishes the same point rather than finding another.
+3. Control: NeDO-20's full-energy gaps reproduce H121's series to within 1% at every step.
+4. Every arm stays finite with its pins held.
+5. No frozen-energy gap is below −1e-6.
+
+**Verdict.** As in H123: ACCEPTED or REFUSED per count under the cloth key on the frozen-energy gaps, with the full-energy gaps reported alongside.
+
+**Predictions.**
+- Q1 (90%): NeDO-10 and NeDO-20 ACCEPTED, NeDO-5 REFUSED.
+- Q2 (85%): each arm's largest frozen gap is within 1% of H123's (0.147, 1.24e-2, 4.07e-3).
+- Q3 (75%): check 1 passes on all three arms.
+
+## Round H124, RESULT (2026-12-11) -- weighed: DRAPE ACCEPTED AT 10 AND 20 ITERATIONS ON NEDO'S OWN FIXED POINT
+
+**Verdict: UNDER NEDO'S OWN FIXED POINT DRAPE IS ACCEPTED AT 10, 20; LARGEST FROZEN GAP AT 5 / 10 / 20: 1.47e-1 / 1.24e-2 / 4.07e-3; FIRST STEP OVER 0.1: 11 / none / none.** All five checks passed:
+1. The polished fixed point reached 1e-8 on 300 of 300 steps in every arm (worst 1.6e-9).
+2. The polish moved no answer more than 1.2e-9 m.
+3. The control reproduced H121.
+4. Every arm stayed finite with its pins held.
+5. No frozen gap went below 0.
+
+**This is a re-grade of a seen result** (see the registration). The numbers match H123's: every gap above 1e-6 is within 8.5e-6 relative of H123's, and each arm's largest is the same to six digits. What changed is that the yardstick now meets its bar, so the numbers count.
+
+| Arm | Frozen median | Frozen largest | Key on NeDO's fixed point | Full median | Full largest | Key on the full energy |
+|---|---|---|---|---|---|---|
+| NeDO-5 | 2.28e-2 | 0.147 | REFUSED | 5.01e-2 | 0.519 | REFUSED |
+| NeDO-10 | 6.16e-4 | 1.24e-2 | ACCEPTED | 5.12e-2 | 0.404 | REFUSED |
+| NeDO-20 | 1.82e-6 | 4.07e-3 | ACCEPTED | 1.66e-2 | 0.543 | REFUSED |
+
+**What it says.** On DRAPE, NeDO converges well to the answer its own gradient defines. From 10 iterations on it stays inside the cloth key at every one of 300 steps. Its failure on the full energy (H104, H121) is therefore not a convergence failure. It's the difference between NeDO's friction model, which drops friction's dependence on contact load as NeDO's own code does, and the full energy the reference minimises.
+
+**Predictions:**
+- Q1 (90%): hit. 10 and 20 accepted, 5 refused.
+- Q2 (85%): hit. Each largest matches H123's to six digits.
+- Q3 (75%): hit. 300/300 on every arm.
+
+**For the lab.** The cloth proposer could judge DRAPE on NeDO's own fixed point and offer 10 iterations. That means choosing NeDO's friction model as the standard for DRAPE, which this round doesn't decide.

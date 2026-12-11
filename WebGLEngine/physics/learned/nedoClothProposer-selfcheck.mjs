@@ -26,11 +26,14 @@
 //     L100 `&&` -> `||` in envSteps: EQUIVALENT in node (process and process.env always exist).
 //     L119 `den < GAP_FLOOR` -> `<=`: EQUIVALENT on every reachable input (a denominator exactly at the floor, 1e-12 J,
 //       does not occur on the three sheets; the floor itself is H96's and is held by H96's gate).
+// 2026-12-10 (H104 -> the lab's window is 300 steps): W1 LAB_STEPS set to 60 -> the window row and the H104 row red by name; W2 the default back to
+// KEY.steps -> the window row red by name ("1,60,60,60,60"). Both in the real file, restored and sha-checked.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./nedoClothProposer.mjs";
 import * as X96 from "../../tools/ship/headToHead96.mjs";
+import * as FP from "../../tools/ship/headToHead124.mjs";
 import { resetRegistry, listProposers, getProposer } from "../proposers.mjs";
 import { registerAll, registerSlow } from "../knobRegistry.mjs";
 import { SCENE_TRIAGE } from "../labScenes.mjs";
@@ -83,9 +86,11 @@ console.log("1-2. THE ADJUDICATOR SAYS BOTH NO AND YES");
     ok("no candidate is refused as no candidate", C.adjudicateOn("HANG", null).reason === "no candidate" && C.adjudicateOn("HANG", { iterations: 5, arm: null }).reason === C.adjudicateOn("HANG", { iterations: 10, arm: null }).reason);
     let e = null; try { C.setReference("h7"); } catch (x) { e = x.message; }
     ok("an unknown reference cannot be set", e === "nedoClothProposer: no reference h7" && C.reference() === "h101");
-    const sv = process.env.SWEK_NEDO_CLOTH_STEPS, win = (val) => { process.env.SWEK_NEDO_CLOTH_STEPS = val; const r = C.adjudicateOn("HANG", { iterations: 1, arm: { id: "STILL", make: () => (x, v) => ({ x: Float64Array.from(x), v }) } }).steps; return r; };
+    const sv = process.env.SWEK_NEDO_CLOTH_STEPS, win = (val) => { process.env.SWEK_NEDO_CLOTH_STEPS = val; const r = C.adjudicateOn("HANG", { iterations: 1, arm: { id: "STILL", make: () => (x, v) => ({ x: Float64Array.from(x).fill(NaN), v }) } }).steps; return r; };
     const w = ["1", "0", "-2", "1.5", "abc"].map(win); if (sv === undefined) delete process.env.SWEK_NEDO_CLOTH_STEPS; else process.env.SWEK_NEDO_CLOTH_STEPS = sv;
-    ok("SWEK_NEDO_CLOTH_STEPS shortens the window only to a whole number of steps above zero", w.join(",") === "1,60,60,60,60", w.join(","));
+    ok("SWEK_NEDO_CLOTH_STEPS shortens the window only to a whole number of steps above zero", w.join(",") === "1,300,300,300,300", w.join(","));
+    ok("H104: the lab's window is 300 steps; H102's registered 60 stays KEY.steps, and H102's command passes it", C.LAB_STEPS === 300 && C.KEY.steps === 60 &&
+       /P1STEPS = \+val\("--part1-steps", C\.KEY\.steps\)/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead102Cmd.mjs"), "utf8")) && /partOne\(name, W, \{ steps: P1STEPS/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead102Cmd.mjs"), "utf8")));
     ok("each arm is named for its count", C.candidateOf(1).arm.id === "NEDO-10" && C.candidateOf(0).iterations === 5);
 }
 
@@ -175,6 +180,29 @@ ok("proposerId names one proposer per sheet, in lower case, under the scene's in
 ok("WEIGHTS_FILES are the released manifest and its float32 body, both present beside the module",
    C.WEIGHTS_FILES.manifest === "nedo-2026-12-08.manifest.json" && C.WEIGHTS_FILES.bin === "nedo-2026-12-08.f32.bin" &&
    [C.WEIGHTS_FILES.manifest, C.WEIGHTS_FILES.bin].every((f) => fs.existsSync(path.join(ENG, "physics/learned/nedo", f))));
+
+console.log("\n9. DRAPE IS JUDGED AGAINST NEDO'S OWN FIXED POINT (H124, Keith's call, 2026-12-11)");
+// Section 9 sabotaged in a separate worktree (2026-12-11): DRAPE's yardstick set to "full" -> four rows red by name; the fixed-point branch
+// grading the full energy's difference against the fixed point -> first NOT caught (the "part once in contact" row still saw the two differ),
+// caught after the bit-for-bit row against H124's runArm was added; opts.yardstick ignored -> two rows red; H102's partOne not asking for the
+// full energy -> its row red.
+{
+    ok("the yardsticks: DRAPE on NeDO's fixed point, HANG and TWIST (no contact) on the full energy",
+       C.YARDSTICKS.DRAPE === "fixed-point" && C.YARDSTICKS.HANG === "full" && C.YARDSTICKS.TWIST === "full" && Object.isFrozen(C.YARDSTICKS));
+    // 14 steps at 5 iterations: the sheet first touches the sphere at step 11 (about 16 s for both runs).
+    const a = C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 14, keepGaps: true }), b = C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 14, keepGaps: true, yardstick: "full" });
+    const same = a.gaps.slice(0, 11).every((g, i) => g === b.gaps[i]), apart = a.gaps.slice(11).some((g, i) => Math.abs(g - b.gaps[11 + i]) > 0.01 * Math.abs(b.gaps[11 + i]));
+    ok("DRAPE's verdict records the fixed point by default and the full energy when asked; the two agree exactly before contact and part once the sheet touches",
+       a.yardstick === "fixed-point" && b.yardstick === "full" && same && apart, a.gaps.slice(11).map((g, i) => g.toExponential(2) + "/" + b.gaps[11 + i].toExponential(2)).join(" "));
+    // The fixed-point gaps are H124's own: its runArm over the same 14 steps and arm gives the same frozen series, bit for bit.
+    const h124 = FP.runArm(C.nedoArm(5, W), 14);
+    ok("DRAPE's fixed-point gaps are H124's frozen gaps, bit for bit", h124.frozen.length === 14 && h124.frozen.every((g, i) => g === a.gaps[i]));
+    ok("an unknown yardstick is refused by name", C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 1, yardstick: "floor" }).reason === "no yardstick floor");
+    const h102 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead102.mjs"), "utf8"), h121 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead121Cmd.mjs"), "utf8");
+    ok("the rounds that measured the full energy (H102 and H104 through partOne, H121's command) still ask for it",
+       /adjudicateOn\(sceneName, C\.candidateOf\(i\), \{ yardstick: "full", \.\.\.opts \}\)/.test(h102) && /yardstick: "full"/.test(h121));
+    ok("the proposer's notes say which yardstick each sheet uses", C.proposerSpecs().every((sp) => /fixed point/.test(sp.notes)) && /H124/.test(C.proposerSpecs().find((sp) => sp.id === "nedo-cloth-drape").notes));
+}
 
 console.log(fails ? `\nnedoClothProposer-selfcheck: ${fails} FAILED` : "\nnedoClothProposer-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;

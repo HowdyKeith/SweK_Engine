@@ -27,7 +27,8 @@ export function partOne(sceneName, W, opts = {}) {
     C.setWeights(W);
     const table = {};
     for (let i = 0; i < C.CLOTH_ITERS.length; i++) {
-        const t0 = Date.now(), v = C.adjudicateOn(sceneName, C.candidateOf(i), opts);
+        // H124 moved DRAPE's lab yardstick to NeDO's fixed point; H102 and H104 measured the full energy and keep it.
+        const t0 = Date.now(), v = C.adjudicateOn(sceneName, C.candidateOf(i), { yardstick: "full", ...opts });
         table[C.CLOTH_ITERS[i]] = { ...v, seconds: (Date.now() - t0) / 1000 };
     }
     return { scene: sceneName, table, search: searchFrom(sceneName, table) };

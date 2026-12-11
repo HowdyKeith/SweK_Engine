@@ -88,7 +88,7 @@ export const SCENE_TRIAGE = [
     // `measured` on H99's run, which drove the knob across all three values on all three sheets (300 steps, H96's
     // reference, the released weights); H102 part I's own 60-step verdicts are at the end of the key.
     { scene: "cloth", knob: "iters", instrument: "nedo-cloth", eligible: "candidate", provenance: PROVENANCE.MEASURED, responds: "yes",
-      key: "H96'S STEP GAP: each of 60 steps from rest is solved to H96's converged reference (H101's stopping rule) and " +
+      key: "H96'S STEP GAP: each of 300 steps from rest (H104; H102 registered 60) is solved to H96's converged reference (H101's stopping rule) and " +
            "NeDO's step graded as (E(x) - E*) / (E(x_inertial) - E*); a count passes at median <= 0.01 and largest <= 0.1, " +
            "finite and pins on target. One proposer per sheet (nedo-cloth-hang / -drape / -twist), because the route " +
            "is handed no page parameters; the page sends ?sheet= for the one it shows. Registered: H102. MEASURED (H99, 300 " +
@@ -97,7 +97,8 @@ export const SCENE_TRIAGE = [
            "hardly at all on DRAPE. H102 PART I (60 steps from rest, H101's reference): the greedy 5 is refused on all " +
            "three; the cheapest accepted count is 10 on HANG (median 3.62e-5, largest 9.70e-4) and DRAPE (4.31e-3, " +
            "8.82e-2), 20 on TWIST (10 refused: largest 4.28 in the first turn of the pins); the search's answer matched " +
-           "the table on every sheet." },
+           "the table on every sheet. H124 (2026-12-11, weighed; Keith chose it as DRAPE's yardstick): judged against NeDO's own fixed point -- NeDO's gradient drops friction's load derivative, so on DRAPE's contact it converges to a different point from the full energy's minimum -- DRAPE passes at 10 iterations (median 6.16e-4, largest 1.24e-2) and 20 (1.82e-6, 4.07e-3), 5 refused (largest 0.147); DRAPE's proposer now uses that yardstick, HANG and TWIST (no contact) the full energy. H104 (the same key over 300 steps on the full energy, on Greener): HANG 10, DRAPE NONE (10 and 20 first go " +
+           "over 0.1 at step 80, after H102's window closed), TWIST 20 -- the proposers now judge over 300 steps." },
     { scene: "swirl", knob: "strength", eligible: "refused", provenance: PROVENANCE.ASSESSED, responds: "n/a",
       key: null, reason: "a sampled vector field advects particles correctly by construction; there is nothing " +
            "for a knob search to be right or wrong about" },
