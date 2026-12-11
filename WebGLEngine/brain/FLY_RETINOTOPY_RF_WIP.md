@@ -6490,3 +6490,59 @@ Keith, 2026-12-11: "register the [50, 100) window test, saying both up front".
 **The code, after this is committed:**
 - `lplc2Population` gets the readings, used by both Part 142's and this window, gated in section 54.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --held50 [--write | --read]` writes `brain/lplc2PopulationGfHeld50.json`, once, committed unread, read once.
+
+## Part 145. PART 144 RUN AND READ: PRECISE ENOUGH, THE FLY-SCALED V_i1 IS NEARER -- AND THE FLY SITS ABOVE BOTH, NEAR NO INHIBITION AT ALL (2026-12-11; backlog `fly-pvlp011-or-weight`; NOT BLIND, as Part 144 said up front)
+
+Keith, 2026-12-11: "build and run Part 144".
+
+**How it was run.** As Part 144 registered:
+- The library (`HELD144`, `flyLevel144`, `modelLevel144`, `readHeld144`) and the `--held50` route were built after Part 144 was committed (449d377bc).
+- The identity check passed: form base with the printed constants gave Part 132's committed base peaks at all four velocities, to the bit.
+- `brain/lplc2PopulationGfHeld50.json` was written once and committed unread (d9597d881), then `--read` was run once.
+- One change to an earlier gate, forced by this Part's own flag: section 53's "no Part 142 run" row tested the command's source for `/--held/`, which `"--held50"` contains. It now tests for the exact flag `"--held"`. Part 142's sabotage D7 was re-run against the narrowed row and is still red.
+
+**What `--read` printed** (fly F from the committed traces; P the printed W_i1 2.27; W the fly-scaled W* 1.1164; all mV, re baseline):
+
+| deg/s | fly F (samples) | sigma | P | W | P - W | NONE (reported) |
+|---|---|---|---|---|---|---|
+| 100 | -0.116 (32) | 0.060 | -1.066 | -0.524 | -0.542 | +0.001 |
+| 500 | +0.049 (69) | 0.066 | -1.056 | -0.513 | -0.542 | +0.011 |
+| 1000 | +0.024 (116) | 0.061 | -1.044 | -0.502 | -0.542 | +0.023 |
+| 2000 | -0.103 (99) | 0.090 | -1.049 | -0.506 | -0.542 | +0.018 |
+
+- **READING 0:** 4 usable columns.
+- **READING 1: PRECISE ENOUGH.** Mean sigma 0.069 mV, against half the mean |P - W|, 0.271 mV.
+- **READING 2: THE FLY-SCALED V_i1 IS NEARER.** D = +0.542 mV, against ±0.069.
+
+**WHAT THE WORD DOES AND DOES NOT SAY -- READ THIS BEFORE THE WORD.**
+- **The fly is above both forms in every column.** Its mean over the four columns is -0.037 mV. W's is -0.511, P's -1.054.
+- When F is above both, |P - F| - |W - F| is exactly W - P. So D = +0.542 is P - W itself: **any fly level above W gives this word.** The reading registered (Part 142's, unchanged) cannot tell "the fly sits at W" from "the fly sits well above W", and here it is the second.
+- The fly is 0.475 mV from W on average, about 7 of its sigmas. **The fly-scaled form does not fit this window; it is only less wrong than the printed one.**
+- **The fly sits within about one sigma of NONE,** the model with no inhibition at all: mean |NONE - F| 0.069 mV against mean sigma 0.069. That is reported, not a reading: Part 144 registered no NONE word.
+- **Part 144 said this window is less held** (its point 2): 50 to 100 ms after the ramp the fly's response may still hold the level up, and the fly's intact LPLC2 may still respond to the held disc where the model's gives exactly nothing (Part 131). Seen against Part 143's partial means in the later window ([ramp end + 100 ms, trace end): -0.291, -0.228, -0.223, -0.391), the fly's level is falling through this window, not held. **So a level near zero here may be excitation not yet gone, not an absent inhibition.** This run cannot tell which.
+
+**Graded against Part 144's expectations:**
+- Reading 0, four usable columns: known beforehand; so it read.
+- Reading 1, PRECISE ENOUGH, about 95 %: so it read. P - W was 0.542 in every column, as (2.27 - W*) V_i1(90) said.
+- Reading 2: FLY-SCALED NEARER, about 40 %, was the word. CANNOT TELL (35 %) and PRINTED NEARER (25 %) were not.
+- **What I did not expect, and should have:** the fly above both forms. Part 143's partial means (about -0.2 to -0.4 mV, all later) led me to picture the fly between P and W, or near W. I did not ask what reading 2 says when the fly is outside the pair. Its answer is fixed by P - W alone.
+
+**What it does not say** (as registered):
+- Nothing of DIV or SUB.
+- Not the inhibition alone.
+- Nothing in the default model changes.
+- **And, as fixed in Part 144: no further window on S4A.** The question "does S4A's held level take the fly-scaled V_i1" is closed on this figure, with the word above and the caveat beside it.
+
+**Gate.** `brain/lplc2Population-selfcheck.mjs` section 54, 8 rows:
+- the lines; the three functions at their edges (exact binary fractions, so D = ±sigma is tested at the edge);
+- the command's refusals and dry run;
+- the route's own source: the identity check before the write, W* from Part 138's run, P/W/NONE each through `modelLevel144`, the fly through `flyLevel144`, and the three reading lines pinned;
+- the committed run, every level recomputed;
+- the read's words, recomputed from the run and the traces.
+
+The gate went from 464 to 472 checks, all passing. 14 sabotages were logged in its header, 13 red on the first pass. E11 (reading 2 printed as a fixed word) was 0 red, because the committed word equals that fixed word. It is the same hole as Parts 136 (A15) and 140 (C8). It was fixed by pinning the reading lines and re-run red.
+
+**What is left:** as the backlog says.
+- A PVLP011-silenced recording, or a Giant Fibre amplitude figure where the fly-scaled inhibition shows.
+- For the adaptation, a figure that varies the adapting luminance.
+- And now a third: whether the model's held level near the ramp should carry an LPLC2 or excitatory tail the fly's has (Part 131's blind spot again). Nothing registered.

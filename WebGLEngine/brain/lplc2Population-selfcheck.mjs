@@ -90,6 +90,13 @@
 //   D1 column 2's trace end moved to 400 ms 2 | D2 column 2 marked usable 1 | D3 the window moved to [50, 100) 1 | D4 column 3's held mean +0.1 mV 1 | D5 column 4's sigma doubled 1 |
 //   D6 two columns' traces extended past the window CONSISTENTLY (end, window count, mean and flag all recomputed) 1 -- reading 0's 'fewer than two' row is what catches it |
 //   D7 a --held route mentioned in the command 1.
+// 2026-12-11 -- PART 144 (section 54): 14 mutants, 7 of brain/lplc2Population.mjs, 5 of tools/ship/takeLplc2Population.mjs and 2 of brain/lplc2PopulationGfHeld50.json, each alone on a
+//   backup copy and restored; 13 red by name on the first pass: E1 the window [100, 150) 4 | E2 the fly's right edge kept 1 | E3 usable without reaching the window 1 | E4 the model's
+//   baseline not taken off 1 | E5 reading 1 strict 1 | E6 reading 2 strict 1 | E7 D's sign swapped 1 | E8 W* typed 1 | E9 the identity dropped 1 | E10 --s3c let through 1 |
+//   E11 reading 2 printed as a fixed word (FIRST 0 red: the committed word is THE FLY-SCALED V_i1 IS NEARER, so a line printing that word whatever the reading passed the read row;
+//   the route's source check now pins the three reading lines, and E11 was re-run red, 1) | E12 the fly read 50 ms late 2 | E13 the run's W at 2000 deg/s moved by 1e-6 mV 1 |
+//   E14 the run's sigma at 100 deg/s doubled 1. Section 53's no-run row was narrowed from /--held/ to /"--held"/ because Part 144's own flag contains the old pattern; D7 (a "--held"
+//   flag added to the command) was re-run against the narrowed row and is red, 1.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -2082,6 +2089,56 @@ console.log("\n53. PART 142: THE HELD LEVEL ON FIGURE S4A -- THE FIGURE FILE PIN
     ok("!! usable as registered: a column is usable only if its trace reaches the window's end; the file's flags agree; none reaches it, so reading 0 reads TOO FEW COLUMNS (fewer than two)",
         cols.every((c) => c.usable === (c.traceEndMs >= c.windowMs[1] && c.windowSamples > 0)) && cols.every((c) => !c.stoppedOnGap) && usable.length < 2);
     ok("!! no Part 142 model run exists (reading 0 stops the readings; a run would be numbers no reading uses)", !fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfHeld.json")) && !/"--held"/.test(SRC93));   // Part 144: was /--held/, which Part 144's own route ("--held50") matches; narrowed to Part 142's exact flag
+}
+console.log("\n54. PART 144: THE HELD LEVEL ON FIGURE S4A IN [RAMP END + 50, + 100 ms) -- NOT BLIND (SAID IN PART 144), READ ONCE");
+{
+    const G = P.HELD144;
+    ok("!! the lines as registered: the window [50, 100) ms after the ramp, at least two columns; frozen", G.windowS.join() === "0.05,0.1" && G.minColumns === 2 && Object.isFrozen(G) && Object.isFrozen(G.windowS));
+    const tr = [[-10, 0], [149.9, 9], [150, 1], [199.9, 3], [200, 9]];
+    ok("!! the fly's level: samples with t in [ramp + 50, ramp + 100) ms, the right edge excluded; usable only if the trace reaches ramp + 100; a bad trace refused",
+        P.flyLevel144(tr, 100).F === 2 && P.flyLevel144(tr, 100).n === 2 && P.flyLevel144(tr, 100).usable === true && P.flyLevel144(tr.slice(0, 4), 100).usable === false
+        && P.flyLevel144([[0, 0], [10, 0]], 100).F === null && /a trace of \[t ms, mV\] samples/.test(MSG93(() => P.flyLevel144([], 100))) && /a trace of/.test(MSG93(() => P.flyLevel144(tr, 0))));
+    const t = [-0.002, -0.001, 0, 0.05, 0.06, 0.099, 0.1], v = [1, 3, 99, 4, 6, 8, 99];
+    ok("!! the model's level: the window's mean (a frame on the left edge in, on the right edge out) less the mean before t = 0 (t = 0 itself out); a short timeline and unequal arrays refused",
+        Math.abs(P.modelLevel144(t, v, 1e-12) - (6 - 2)) < 1e-9
+        && /the timeline does not cover/.test(MSG93(() => P.modelLevel144([0, 0.001], [0, 0], 1e-12))) && /times and values of one length/.test(MSG93(() => P.modelLevel144(t, v.slice(1), 0.01))));
+    const c = (F, P_, W, sigma = 0.1) => ({ F, sigma, P: P_, W });
+    ok("!! readings 0-2 at their edges: under two columns TOO FEW; sigma equal to half |P - W| TOO NOISY; D equal to +sigma FLY-SCALED, to -sigma PRINTED, between CANNOT TELL; non-numbers refused",
+        P.readHeld144([c(0, -1, -0.5)]).r0 === "TOO FEW COLUMNS" && P.readHeld144([c(0, -0.2, 0, 0.1), c(0, -0.2, 0, 0.1)]).r1 === "THE TRACES ARE TOO NOISY TO TELL"
+        && P.readHeld144([c(0, -0.2, 0, 0.1), c(0, -0.2, 0, 0.1)]).r2 === null
+        && P.readHeld144([c(-0.6875, -1, -0.5, 0.125), c(-0.6875, -1, -0.5, 0.125)]).r2 === "THE FLY-SCALED V_i1 IS NEARER" && P.readHeld144([c(-0.6875, -1, -0.5, 0.125)].concat([c(-0.6875, -1, -0.5, 0.125)])).D === 0.125
+        && P.readHeld144([c(-0.703125, -1, -0.5, 0.125), c(-0.703125, -1, -0.5, 0.125)]).r2 === "THE HELD LEVEL CANNOT TELL THEM APART"
+        && P.readHeld144([c(-0.8125, -1, -0.5, 0.125), c(-0.8125, -1, -0.5, 0.125)]).r2 === "THE PRINTED V_i1 IS NEARER"
+        && P.readHeld144([c(-0.796875, -1, -0.5, 0.125), c(-0.796875, -1, -0.5, 0.125)]).r2 === "THE HELD LEVEL CANNOT TELL THEM APART"
+        && P.readHeld144([c(-0.75, -1, -0.5, 0.24), c(-0.75, -1, -0.5, 0.26)]).r1 === "THE TRACES ARE TOO NOISY TO TELL"
+        && /usable columns as \{ F, sigma, P, W \}/.test(MSG93(() => P.readHeld144([{ F: 0 }]))));
+    const out = path.join(ENG, "brain", "lplc2PopulationGfHeld50.json"), has = fs.existsSync(out), dry = RUN93("--gf", "--per-cell", "--held50");
+    const rfs = [RUN93("--held50"), RUN93("--gf", "--held50"), RUN93("--gf", "--per-cell", "--held50", "--s3c"), RUN93("--gf", "--per-cell", "--held50", "--fly-i1"), RUN93("--gf", "--per-cell", "--held50", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--held50", "--read", "--write"), again = has ? RUN93("--gf", "--per-cell", "--held50", "--write") : null;
+    ok("!! the command: the dry run names the S3C run, the file and that the round runs once; --held50 without --gf --per-cell, or with another route or --side refused; --read with --write refused; --write refused once the run exists",
+        dry.status === 0 && /brain\/lplc2PopulationGfS3c\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfHeld50\.json/.test(dry.stdout) && /once: Part 144 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--held50 goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--held50")) {'), SRC93.indexOf('if (cli.flags.has("--fly-i1")) {'));
+    ok("!! the route (its block's own source): Part 132's base peaks reproduced before the write; W* from Part 138's run, not typed; P, W and NONE each the model level of one form; the read takes the fly's level from the trace and the words from readHeld144",
+        bs.length > 0 && /wStar = s3c\.wStar/.test(bs) && /\.peak !== x\.forms\.base\.peak; \}\)\) \{ console\.error\("\[takeLplc2Population\] STOPPED \(Part 144's check\)/.test(bs)
+        && bs.indexOf("x.forms.base.peak") < bs.indexOf("const columns =") && bs.indexOf("const columns =") < bs.indexOf("fs.writeFileSync(out")
+        && /P\.modelLevel144\(g\.t, g\.v, stim\.stop\)/.test(bs) && /P: lev\("base", K0\), W: lev\("base", \{ \.\.\.K0, W_i1: wStar \}\), none: lev\("none", K0\)/.test(bs)
+        && /P\.flyLevel144\(fig\.columns\.find\(\(x\) => x\.velocityDegPerS === c\.va\)\.trace, 90 \/ c\.va \* 1000\)/.test(bs) && /if \(fl\.usable\) cols\.push\(\{ F: fl\.F, sigma: c\.sigma, P: c\.P, W: c\.W \}\)/.test(bs)
+        && /const r = P\.readHeld144\(cols\)/.test(bs) && bs.includes('READING 0: ${r.r0}') && bs.includes('READING 1 (is the reading precise enough?): ${r.r1}') && bs.includes('READING 2 (which V_i1 does the level take?): ${r.r2}'));   // the reading lines pinned after E11 went 0 red (the committed word equals any fixed word that happens to match it)
+    if (has) {
+        const r = JSON.parse(fs.readFileSync(out, "utf8")), s3c = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfS3c.json"), "utf8")), K = GF.CONSTANTS;
+        const edge = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfEdgeVelocity.json"), "utf8")), grid = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), "utf8"));
+        const fig = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS4aTraces.json"), "utf8"));
+        const lev = (x, form, Kx) => { const tl = P.edgeVelocityTimeline(x.va), times = Array.from({ length: tl.n }, (_, k) => tl.t(k)), g = P.gfOnTimeline(times, tl.stim, x.trace, edge.scale, { form, lc4Of: P.sigmoidLc4Of96(tl.stim, grid.fit, grid.sv), K: Kx }); return P.modelLevel144(g.t, g.v, tl.stim.stop); };
+        ok("!! the committed run: Part 144's, W* Part 138's, the printed W_i1, the window as registered; four columns at Part 132's velocities, each sigma the figure's and each level recomputed here",
+            r.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 144" && r.wStar === s3c.wStar && r.W_i1 === K.W_i1 && r.windowS.join() === "0.05,0.1" && r.columns.length === 4
+            && r.columns.every((y, i) => { const x = edge.velocities[i]; return y.va === x.va && y.sigma === fig.columns[i].sigmaMv && y.P === lev(x, "base", K) && y.W === lev(x, "base", { ...K, W_i1: r.wStar }) && y.none === lev(x, "none", K); }));
+        const cols = r.columns.map((y) => ({ y, fl: P.flyLevel144(fig.columns.find((q) => q.velocityDegPerS === y.va).trace, 90 / y.va * 1000) })).filter((q) => q.fl.usable).map((q) => ({ F: q.fl.F, sigma: q.y.sigma, P: q.y.P, W: q.y.W }));
+        const w = P.readHeld144(cols), rd = RUN93("--gf", "--per-cell", "--held50", "--read");
+        ok("!! --read prints readings 0-2, each the word the gate computes from the committed run and the figure's traces",
+            rd.status === 0 && (w.r0 ? rd.stdout.includes("READING 0: " + w.r0) : rd.stdout.includes(`READING 0: ${cols.length} usable columns`) && rd.stdout.includes("READING 1 (is the reading precise enough?): " + w.r1)
+                && (w.r2 ? rd.stdout.includes("READING 2 (which V_i1 does the level take?): " + w.r2) : rd.stdout.includes("READING 2: NOT MADE"))));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--held50", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --held50 --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
