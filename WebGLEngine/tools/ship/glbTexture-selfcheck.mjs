@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { textureVerdict, needsKtx2, BASISU_EXT, OUTCOME, BUDGET, STREAMED } from "../../gpu/glbTexture.mjs";
+import { RESULT_FIGURE_DIRS } from "./textureBytes.mjs";
 import { extensionsOf } from "../../gpu/glbPeek.mjs";
 import { MAGIC, JSON_CHUNK } from "../export/voxelGlb.mjs";
 import { noComments } from "./sourceScan.mjs";
@@ -182,13 +183,22 @@ console.log("\n2. *** THE THREE OUTCOMES ARE READ OUT OF THE VENDORED LOADER, NO
 }
 
 // =============================================================================================================
+// v4945 -- THE CENSUS LEAVES OUT RESULT FIGURES, by the one definition in textureBytes.mjs. brain/santonVideoRuns/ arrived with two mask figures
+// (1920x856, 1920x992) that nothing loads, taking this walk from 16 images / 3.19 MB decoded to 18 / 16.72 MB and failing three rows below that
+// were each true of the ENGINE's textures. The figure directories are named, not skipped by shape, and a row holds every image in them to "no source
+// names it". SABOTAGED, each restored byte for byte: H a source naming s2_masks.png -> 1 red, the figures row ("NAMED BY A SOURCE: s2_masks.png");
+// I the figure directory walked after all -> 3 reds, the dominance row (s3_masks.png at 43%, no longer over half), the verdict row (9.46 MB where
+// under a megabyte is claimed) and the BUDGET match (0.98/22.30 MB against 0.37/4.25 MB recorded).
 console.log("\n3. *** THE MEASUREMENT THAT SAYS NOT YET, RE-DERIVED FROM THE TREE RATHER THAN READ ***");
 {
-    const imgs = [];
+    const imgs = [], figures = [];
     (function walk(d) {
         for (const e of fs.readdirSync(d, { withFileTypes: true })) {
             if (/node_modules|^\.git$|^vendor$/.test(e.name)) continue;
             const p = path.join(d, e.name);
+            // v4945 -- a RESULT FIGURE directory is not part of "the tree's own textures": see RESULT_FIGURE_DIRS in textureBytes.mjs, the one definition,
+            // and the row below that holds every file in it to "no source names it".
+            if (e.isDirectory() && RESULT_FIGURE_DIRS.includes(path.relative(ROOT, p).split(path.sep).join("/"))) { figures.push(p); continue; }
             if (e.isDirectory()) { walk(p); continue; }
             if (!/\.(png|jpe?g)$/i.test(e.name)) continue;
             const b = fs.readFileSync(p);
@@ -204,6 +214,13 @@ console.log("\n3. *** THE MEASUREMENT THAT SAYS NOT YET, RE-DERIVED FROM THE TRE
     report(`${imgs.length} images: ${(disk / 1048576).toFixed(2)} MB on disk, ` +
            `${(rgba / 1048576).toFixed(2)} MB decoded RGBA8, ${(mips / 1048576).toFixed(2)} MB with mips`);
 
+    {   // v4945 -- the scope rule held to its claim (textureBytes-selfcheck holds the same rule from the other census).
+        const figImgs = figures.flatMap((d) => fs.readdirSync(d).filter((n) => /\.(png|jpe?g)$/i.test(n)));
+        const named = figImgs.filter((n) => sourcesNaming(n).length > 0);
+        ok("  the result-figure directories hold images, and no source names any of them, so leaving them out leaves out no texture",
+            figImgs.length >= 1 && named.length === 0,
+            `${figImgs.length} image(s) in ${RESULT_FIGURE_DIRS.join(", ")}: ${figImgs.join(", ")}${named.length ? "; NAMED BY A SOURCE: " + named.join(", ") : ""}`);
+    }
     ok("*** the number that matters is VRAM, and it is many times the number on disk ***",
         rgba > disk * 4,
         `${(rgba / disk).toFixed(1)}x. A PNG's size is what it costs to DOWNLOAD; a GPU holds it decoded to ` +

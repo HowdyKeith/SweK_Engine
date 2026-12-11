@@ -234,6 +234,27 @@ export const DEFAULT_BUDGET_MS = SLOWEST_GENERAL.ms * HEADROOM;
  *    check that reports bad data unreachable.
  */
 export const MEASURED_RUNS = Object.freeze({
+    // v4945 -- the five gates of the MEASURED block's v4945 entry, run here alone, three passes of the five in turn, `date +%s%N` around the process, exit status captured.
+    "tools/ship/flyGainOracleSignal-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4945",
+        runs: Object.freeze([{ ms: 39527, code: 0 }, { ms: 39670, code: 0 }, { ms: 39749, code: 0 }]),
+    }),
+    "tools/ship/takePlainScale-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4945",
+        runs: Object.freeze([{ ms: 42422, code: 0 }, { ms: 42523, code: 0 }, { ms: 41353, code: 0 }]),
+    }),
+    "tools/ship/trainPlainMix-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4945",
+        runs: Object.freeze([{ ms: 45823, code: 0 }, { ms: 45797, code: 0 }, { ms: 45592, code: 0 }]),
+    }),
+    "tools/ship/trainPlainScale-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4945",
+        runs: Object.freeze([{ ms: 65961, code: 0 }, { ms: 63181, code: 0 }, { ms: 67527, code: 0 }]),
+    }),
+    "tools/ship/trainPlainSize-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4945",
+        runs: Object.freeze([{ ms: 45673, code: 0 }, { ms: 45841, code: 0 }, { ms: 47049, code: 0 }]),
+    }),
     // Transcribed from the v4456 note below, NOT run here. Its only corroboration is internal: the basis that
     // note recorded, 20480, is already the maximum of the five readings it lists -- so the transcription and
     // the number it was supposed to produce agree. That is worth something and it is not a measurement.
@@ -385,6 +406,16 @@ export function slowestRun(gate) {
 }
 
 export const MEASURED = {
+    // v4945 -- FIVE GATES THE MERGE VERDICT KILLED ALONE AT THE QUICK SWEEP'S 20 s CAP, EACH THEN RUN ALONE TO THE END, THREE TIMES (exit 0 every time, one at a
+    // time, nothing else running; the basis is the maximum of the three, the runs are in MEASURED_RUNS): flyGainOracleSignal 39749 ms, takePlainScale 42523,
+    // trainPlainMix 45823, trainPlainScale 67527, trainPlainSize 47049. The sweep's own record held
+    // them over budget (a kill says nothing about the runtime, by the rule in budgetEvidence-selfcheck), so budgetEvidence found five seen-and-unevidenced; the
+    // readings below are completions, which is evidence, and not an admission. Four are this branch's plain-net gates; flyGainOracleSignal is a merged branch's.
+    "tools/ship/flyGainOracleSignal-selfcheck.mjs":   39749,
+    "tools/ship/takePlainScale-selfcheck.mjs":        42523,
+    "tools/ship/trainPlainMix-selfcheck.mjs":         45823,
+    "tools/ship/trainPlainScale-selfcheck.mjs":       67527,
+    "tools/ship/trainPlainSize-selfcheck.mjs":        47049,
     // *** THIS ROUND -- THE CROSS-CHECK AGAINST gate-timings.json WENT RED ON THIRTY ENTRIES AT ONCE, BECAUSE A
     // FULL SUITE RUN (1643 gates) HAD JUST OBSERVED EVERY ONE OF THEM RUNNING LONGER THAN ITS RECORDED BASIS. ***
     // gateBudget-selfcheck's own rule: "THE FIX IS TO RAISE THE BASIS, never to widen TAIL_HEADROOM". Each of the

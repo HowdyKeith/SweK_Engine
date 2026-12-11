@@ -22,6 +22,11 @@
 //                   C  the census skipping .jpg                                                              -> exit=1, red 3: the independent walk (15 against 16, naming the JPEG), the
 //                      totals, the largest-texture row
 //                   D  decide() returning 'not-yet' whatever the totals                                      -> exit=1, red: the three-verdicts row
+//                   (v4945, the result-figure scope)
+//                   E  a source naming brain/santonVideoRuns/s3_masks.png                                    -> exit=1, red 1: the figures row, "NAMED BY A SOURCE: s3_masks.png <- <the file>"
+//                   F  RESULT_FIGURE_DIRS emptied                                                            -> exit=1, red 2: the figures row ("0 figure file(s)") and the largest-texture row (the scope back in the total)
+//                   G  the census no longer skipping the figure directory                                    -> exit=1, red 2: the independent walk (16 against 18, naming both PNGs) and the largest-texture row
+//                   Each restored byte for byte (md5 checked).
 //
 // Run: node tools/ship/textureBytes-selfcheck.mjs      (~0.8 s; the JPEG twin opens one headless page)
 "use strict";
@@ -32,7 +37,9 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { decodePNG } from "./pngCoverage.mjs";
-import { pngSize, jpegSize, censusTextures, decide, record, RASTER_EXTS, SKIP_DIRS, MIP_FACTOR } from "./textureBytes.mjs";
+import { pngSize, jpegSize, censusTextures, decide, record, RASTER_EXTS, SKIP_DIRS, RESULT_FIGURE_DIRS, MIP_FACTOR } from "./textureBytes.mjs";
+import { SOURCE_EXT } from "./moduleRefs.mjs";
+import { noComments } from "./sourceScan.mjs";
 import { TODO } from "./todo.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -43,10 +50,12 @@ const report = (s) => console.log(`  ----  ${s}`);
 const sec = (s) => console.log("\n" + s);
 
 /** an independent walk: the same rules, written again here rather than imported, so a census that skips something is seen */
-function walkRaster(root) {
+function walkRaster(root, { figures = true } = {}) {
+    // v4945 -- `figures: false` is the census's own scope: it leaves out the directories RESULT_FIGURE_DIRS names (section 1's header-reader twin
+    // keeps them, because a decoder is better held to MORE files). The skip is written again here as a path test, not imported as a walker.
     const out = []; const skip = new Set(SKIP_DIRS);
     const rec = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name);
-        if (e.isDirectory()) { if (!skip.has(e.name) && !e.name.startsWith(".")) rec(f); } else if (e.isFile() && RASTER_EXTS.includes(path.extname(e.name).toLowerCase())) out.push(f); } };
+        if (e.isDirectory()) { if (!figures && RESULT_FIGURE_DIRS.includes(path.relative(root, f).split(path.sep).join("/"))) continue; if (!skip.has(e.name) && !e.name.startsWith(".")) rec(f); } else if (e.isFile() && RASTER_EXTS.includes(path.extname(e.name).toLowerCase())) out.push(f); } };
     rec(root); return out;
 }
 
@@ -93,9 +102,22 @@ sec("1. THE HEADER READERS, AGAINST TWINS WITH DIFFERENT INPUTS");
 sec("2. THE TREE'S CENSUS, AGAINST AN INDEPENDENT WALK, AND THE DECISION DERIVED");
 {
     const c = censusTextures(ENG);
-    const mine = walkRaster(ENG).map((f) => path.relative(ENG, f).split(path.sep).join("/")).sort();
+    const mine = walkRaster(ENG, { figures: false }).map((f) => path.relative(ENG, f).split(path.sep).join("/")).sort();
     const theirs = c.files.map((f) => f.path).sort();
     ok(`the census lists exactly the raster files an independent walk finds (${mine.length})`, mine.length === theirs.length && mine.every((p, i) => p === theirs[i]), `walk ${mine.length}, census ${theirs.length}; ${mine.filter((p) => !theirs.includes(p)).concat(theirs.filter((p) => !mine.includes(p))).slice(0, 4).join(", ")}`);
+    // v4945 -- THE SCOPE RULE IS HELD TO ITS CLAIM, because a skip list is also a place to hide a file. Every raster file in a result-figure
+    // directory must be named by NO source in the tree (outside those directories themselves), and the directory must hold at least one.
+    {
+        const figFiles = walkRaster(ENG).filter((f) => RESULT_FIGURE_DIRS.some((d) => path.relative(ENG, f).split(path.sep).join("/").startsWith(d + "/")));
+        const names = figFiles.map((f) => path.basename(f)), named = new Map(names.map((n) => [n, []]));
+        (function scan(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name), rel = path.relative(ENG, f).split(path.sep).join("/");
+            if (e.isDirectory()) { if (!SKIP_DIRS.includes(e.name) && !e.name.startsWith(".") && !RESULT_FIGURE_DIRS.includes(rel)) scan(f); continue; }
+            if (!SOURCE_EXT.test(e.name) || rel === "tools/ship/textureBytes.mjs" || rel === "tools/ship/textureBytes-selfcheck.mjs") continue;
+            const t = noComments(fs.readFileSync(f, "utf8")); for (const n of names) if (t.includes(n)) named.get(n).push(rel); } })(ENG);   // comments stripped: a check about code does not read prose (v4266)
+        const loaded = [...named.entries()].filter(([, v]) => v.length).map(([n, v]) => n + " <- " + v.slice(0, 2).join(", "));
+        ok("the result-figure directories hold raster files, and NO source in the tree names any of them (so they are figures, not textures)", figFiles.length >= 1 && loaded.length === 0,
+           `${figFiles.length} figure file(s) in ${RESULT_FIGURE_DIRS.join(", ")}: ${names.join(", ")}${loaded.length ? "; NAMED BY A SOURCE: " + loaded.join("; ") : ""}`);
+    }
     ok("every file's bytes are its stat size, and every sized file's GPU bytes are width x height x 4 x 4/3", c.files.every((f) => f.bytes === fs.statSync(path.join(ENG, f.path)).size && (f.gpuBytes == null || f.gpuBytes === Math.round(f.width * f.height * 4 * MIP_FACTOR))));
     ok("the totals are the files' sums, by extension too", c.totals.bytes === c.files.reduce((s, f) => s + f.bytes, 0) && c.totals.gpuBytes === c.files.reduce((s, f) => s + (f.gpuBytes || 0), 0)
         && Object.values(c.byExt).reduce((s, v) => s + v.bytes, 0) === c.totals.bytes && Object.keys(c.byExt).includes(".jpg") && Object.keys(c.byExt).includes(".png"));
