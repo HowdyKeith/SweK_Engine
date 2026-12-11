@@ -1877,3 +1877,12 @@ Order of the four tasks: (89) the crab model's response to stripes moving UP (my
 **Verdict rule.** SUPPORTED if the lower end of the 95 percent interval of model - M1 is above 0 at both G1 and G2. Otherwise NOT SUPPORTED.
 **Predictions.** P1 (the rule): 10%. P2 (the point estimate of model - M1 above 0 at both): 40%. P3 (the moving trials hold more than half of the gain at both): 25%.
 **NOT CHECKED:** the variance from selection and readout (Round 92), the exponential, G3, h and kappa.
+
+
+## Round 91 RESULT (2026-12-11; 240 runs committed unread, read once with `tools/crabRand91Agg.py`, output as printed)
+**NOT SUPPORTED** (G1's interval includes 0). P2 held; P1 (the rule, 10%) failed; P3 failed at G2 by 0.04 (moving trials +2.90 against half of +5.87 = 2.935).
+- model - M1 (held out), total and 95% interval over 10000 crab resamples (selection and readout fixed per fold): G1 +4.14 [-1.98, +10.65]; G2 +5.87 [+1.14, +11.14]. model - M0: G1 +5.55 [-1.47, +12.66]; G2 +7.28 [+0.31, +14.28].
+- Split (model - M1): static G1 +1.20 [-3.22, +5.76], G2 +2.97 [+0.75, +5.61]; moving G1 +2.94 [-0.98, +7.51], G2 +2.90 [-1.60, +7.98]; low contrast G1 +2.69, G2 +2.47 (both intervals include 0); high contrast G1 +1.46 [-2.16, +5.27], G2 +3.40 [+0.63, +6.27].
+- *Inference.* On a grid drawn without looking at the animals the held-out gain over one free moving shift is positive at both geometries, larger than on the animal-informed grid of Rounds 87 and 88 (+3.63 and +2.77), and its interval excludes 0 at G2 (one geometry of two, before the variance of selection and readout). The gain is no longer mostly on static trials: moving trials carry +2.94 and +2.90 (they carried +0.47 and +0.84 in Round 88). So Round 88's reading that the gain is mostly the static curve does not hold on this grid, and Round 88's withdrawal of the Round 87 gain as noise is softened: the gain is not an artefact of the grid, but it is still not established at G1, ignores the variance of selection and readout, and the model form was designed after seeing the animals (Rounds 37 and 39).
+- Caveats: the ranges of the drawn grid come from my knowledge of earlier grids; 24 settings only; two geometries, both collision courses; no exponential. The moving-versus-static comparison inside M1 is a single free shift, so the gain over it can also come from contrast-specific moving effects (Round 78: the gap at 0.6 to 1) which the network has in its direction.
+- **NOT CHECKED:** the variance from selection and readout (Round 92), G3, the exponential, h, kappa.
