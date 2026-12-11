@@ -70,6 +70,12 @@
 //   1.0 is exactly twice the frame on 0.5, pixel for pixel, and R4 was re-run red) | R5 the fully-inside shortcut `some` -> `every` 0 -- EQUIVALENT, not a gap: a pixel fully inside a
 //   disc that skips the shortcut has all 16 subsamples inside and is set to 0 all the same | R6 offsets halved 1 | R7 reaching at > 1 | R8 parting at > 1 | R9 background refusal widened 1 |
 //   R10 B drawn on 0.5 1 | R11 A's GF stimulus to 90 1 | R12 reading II made when none reaches 1 | R13 --edge-velocity let through 1 | R14 the dry run's stimulus count 1.
+// 2026-12-11 -- PART 136 (section 50): 15 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored; 15 red by name:
+//   A1 level 0.6 3 | A2 the factor taken per frame, not held from frame 0 1 | A3 frames scaled only when the factor is under 1 1 | A4 pvlpGainAt136's b as D / L_pk^2 2 | A5 SUB NEARER strict 1 |
+//   A6 TOO FEW under one live match 1 | A7 null matches counted in reading 2 1 | A8 the r/v 10 run drawn on 1.0 1 | A9 (a)'s frames not adapted 1 | A10 (b)'s gain identity dropped 1 |
+//   A11 every error caught, not only the budget refusal 1 | A12 --adapted let through with --gain-at 1 | A13 reading 1's arguments swapped 1 | A14 (a)'s check always equal 1 |
+//   A15 a no-budget match read as SUB NEARER (FIRST 0 red: every committed match spends the budget, so the read's null branch never ran and no check held its source; the routes'
+//   source check now pins `word: null` there, and A15 was re-run red). A4 first named a pattern found twice (pvlpGain110 has the same line) and was re-run on pvlpGainAt136's own copy.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -1892,6 +1898,67 @@ console.log("\n49. PART 134: CAN ANY STIMULUS PUT x AT 1.42 OR MORE? (A MODEL-ON
             && r.runs.every((x) => x.x === r.scale * Math.max(...x.trace) / r.Lpk && (x.kind === "C" ? x.shares === null : ["div", "sub"].every((f) => x.shares[f].share === x.shares[f].peak - x.shares[f].silenced))));
         ok("!! --read prints readings I and II", rd.status === 0 && /READING I \(does any stimulus reach x 1\.42\?\): /.test(rd.stdout) && /READING II \(where it reaches, do the forms part\?\): /.test(rd.stdout));
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--reach", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --reach --write/.test(rd.stderr); })());
+}
+console.log("\n50. PART 136: (a) LIGHT ADAPTATION AS AN OPTION (A CHECK); (b) PART 121'S GAIN MATCHED ON EACH LOOM (A TEST AGAINST THE FLY)");
+{
+    const G = P.ADAPT136;
+    ok("!! the lines as registered: adaptation level 0.5; matches on r/v 10, 20, 40, 80 ms; nearer by 1 ms; frozen",
+        G.level === 0.5 && G.matches.join() === "0.01,0.02,0.04,0.08" && G.nearer === 0.001 && Object.isFrozen(G) && Object.isFrozen(G.matches));
+    const eq = (a, b) => a.data.length === b.data.length && a.data.every((v, i) => v === b.data[i]);
+    const on05 = P.adaptedFrameOf((k) => P.discFrame([10, 40, 90][k] ?? 90)), on1 = P.adaptedFrameOf((k) => P.reachFrame([10, 40, 90][k] ?? 90, { bg: 1 })), on025 = P.adaptedFrameOf((k) => P.reachFrame([10, 40, 90][k] ?? 90, { bg: 0.25 }));
+    ok("!! adaptedFrameOf: on 0.5 the frame is untouched; on 1.0 and on 0.25 every frame becomes Part 102's frame on 0.5, pixel for pixel (frames 0, 1, 2: 10, 40, 90 deg)",
+        [0, 1, 2].every((k) => eq(on05(k), P.discFrame([10, 40, 90][k])) && eq(on1(k), P.discFrame([10, 40, 90][k])) && eq(on025(k), P.discFrame([10, 40, 90][k]))));
+    ok("!! adaptedFrameOf: the factor is held from frame 0 (a frame whose corner changes later is scaled by frame 0's factor, not its own)",
+        (() => { const f = P.adaptedFrameOf((k) => P.reachFrame(40, { bg: k === 0 ? 1 : 0.5 })); return eq(f(1), P.reachFrame(40, { bg: 0.25 })); })());
+    ok("refusals: no frame function; a background (frame 0's corner) that is not positive",
+        /a frame function/.test(MSG93(() => P.adaptedFrameOf(null))) && /the background \(frame 0's corner\) is positive/.test(MSG93(() => P.adaptedFrameOf(() => ({ data: new Float64Array([0, 1]) })))));
+    const gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el);
+    const tr = (rv) => pos.population.find((p) => p.rv === rv).trace, g40 = P.pvlpGainAt136(0.04, tr(0.04), pos.scale);
+    ok("!! pvlpGainAt136 on r/v 40 ms IS pvlpGain110, field for field; and its gain spends the budget (a = D / L_pk, b = D / (L_pk (L_pk - D)))",
+        JSON.stringify(g40) === JSON.stringify(P.pvlpGain110(tr(0.04), pos.scale)) && Math.abs(g40.a - g40.D / g40.Lpk) < 1e-15 && Math.abs(g40.b * g40.Lpk * (g40.Lpk - g40.D) - g40.D) < 1e-12 * g40.D);
+    ok("refusal: a trace whose peak does not reach D throws 'no divisive gain spends the budget'",
+        /no divisive gain spends the budget on r\/v 0\.04/.test(MSG93(() => P.pvlpGainAt136(0.04, tr(0.04).map(() => 0), pos.scale))));
+    ok("!! reading 1 at its edge: SUB lower by exactly 1 ms is SUB NEARER, by 0.9 ms NEITHER; DIV likewise; non-numbers refused",
+        P.readMatch136(0.004, 0.003) === "SUB NEARER" && P.readMatch136(0.004, 0.0031) === "NEITHER IS NEARER" && P.readMatch136(0.003, 0.004) === "DIV NEARER" && P.readMatch136(0.0031, 0.004) === "NEITHER IS NEARER"
+        && /two mean errors in seconds/.test(MSG93(() => P.readMatch136(NaN, 0.003))));
+    const m = (...w) => w.map((word, i) => ({ rv: G.matches[i], word }));
+    ok("!! reading 2: every live match SUB -> SUB NEARER AT EVERY MATCH; every DIV -> DIV NEARER AT EVERY MATCH; a mix or a NEITHER -> IT DEPENDS; null matches skipped; under two live -> TOO FEW MATCHES",
+        P.readMatches136(m("SUB NEARER", "SUB NEARER", null, "SUB NEARER")) === "SUB NEARER AT EVERY MATCH" && P.readMatches136(m("DIV NEARER", "DIV NEARER")) === "DIV NEARER AT EVERY MATCH"
+        && P.readMatches136(m("SUB NEARER", "DIV NEARER")) === "IT DEPENDS ON WHERE THE GAIN IS MATCHED" && P.readMatches136(m("SUB NEARER", "NEITHER IS NEARER")) === "IT DEPENDS ON WHERE THE GAIN IS MATCHED"
+        && P.readMatches136(m("SUB NEARER", null, null, null)) === "TOO FEW MATCHES");
+    const outA = path.join(ENG, "brain", "lplc2PopulationAdapted.json"), outB = path.join(ENG, "brain", "lplc2PopulationGfGainAt.json"), hasA = fs.existsSync(outA), hasB = fs.existsSync(outB);
+    const dryA = RUN93("--gf", "--per-cell", "--adapted"), dryB = RUN93("--gf", "--per-cell", "--gain-at");
+    const rfA = [RUN93("--adapted"), RUN93("--gf", "--adapted"), RUN93("--gf", "--per-cell", "--adapted", "--gain-at"), RUN93("--gf", "--per-cell", "--adapted", "--reach"), RUN93("--gf", "--per-cell", "--adapted", "--side", "L")];
+    const rfB = [RUN93("--gain-at"), RUN93("--gf", "--gain-at"), RUN93("--gf", "--per-cell", "--gain-at", "--pvlp011"), RUN93("--gf", "--per-cell", "--gain-at", "--edge-velocity"), RUN93("--gf", "--per-cell", "--gain-at", "--side", "L")];
+    const rfX = [RUN93("--gf", "--per-cell", "--reach", "--adapted"), RUN93("--gf", "--per-cell", "--pop-on", "--gain-at"), RUN93("--gf", "--per-cell", "--edge-velocity", "--adapted")];
+    const againA = hasA ? RUN93("--gf", "--per-cell", "--adapted", "--write") : null, againB = hasB ? RUN93("--gf", "--per-cell", "--gain-at", "--write") : null;
+    ok("!! the command: both dry runs name their file and that the round runs once; each flag without --gf --per-cell, with the other, with an older route or with --side refused; --write refused once the file exists",
+        dryA.status === 0 && /brain\/lplc2PopulationAdapted\.json/.test(dryA.stdout) && /once: Part 136 is registered/.test(dryA.stdout) && dryB.status === 0 && /brain\/lplc2PopulationGfGainAt\.json/.test(dryB.stdout) && /r\/v 10, 20, 40, 80 ms/.test(dryB.stdout) && /once: Part 136 is registered/.test(dryB.stdout)
+        && rfA.every((x) => x.status === 2 && /--adapted goes with --gf --per-cell alone/.test(x.stderr)) && rfB.every((x) => x.status === 2 && /--gain-at goes with --gf --per-cell alone/.test(x.stderr)) && rfX.every((x) => x.status === 2 && /goes with --gf --per-cell alone/.test(x.stderr))
+        && (!hasA || (againA.status === 2 && /exists -- the round is run once/.test(againA.stderr))) && (!hasB || (againB.status === 2 && /exists -- the round is run once/.test(againB.stderr))));
+    const bA = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--adapted")) {'), SRC93.indexOf('if (cli.flags.has("--gain-at")) {')), bB = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--gain-at")) {'), SRC93.indexOf('if (cli.flags.has("--reach")) {'));
+    ok("!! the routes (their blocks' own source): (a) runs the r/v 10 loom on 0.5 and the four B looms on REACH134's background, every one through adaptedFrameOf, and the check is equality to Part 102's trace; (b) matches on ADAPT136's four looms, catches only the budget refusal (and reads such a match as null, outside reading 2), and stops unless the r/v 40 match is Part 121's gain and four peaks exactly, before writing",
+        bA.length > 0 && bB.length > 0 && /frameOf: P\.adaptedFrameOf\(\(k\) => P\.reachFrame\(tl\.theta\(k\), \{ bg \}\)\)/.test(bA) && /one\("r\/v 10 on 0\.5, adapted", 0\.01, 0\.5\)/.test(bA) && /for \(const rv of P\.REACH134\.rvs\) one\(`B r\/v \$\{rv \* 1000\} bright, adapted`, rv, P\.REACH134\.brightBg\)/.test(bA)
+        && /r\.trace\.every\(\(x, i\) => x === ref\[i\]\)/.test(bA) && /same\.every\(\(r\) => r\.same\) \? "ADAPTED AS PREDICTED" : "THE ADAPTATION IS NOT AS DEFINED"/.test(bA)
+        && /for \(const R of P\.ADAPT136\.matches\)/.test(bB) && /NO GAIN SPENDS THE BUDGET \(\$\{m\.why\}\)`\); words\.push\(\{ rv: m\.rv, word: null \}\); continue; \}/.test(bB) && /if \(!\/no divisive gain spends the budget\/\.test\(e\.message\)\) throw e;/.test(bB)
+        && /JSON\.stringify\(m40\.gain\) !== JSON\.stringify\(p121\.gain\) \|\| m40\.rows\.some\(\(r, i\) => \["base", "div", "sub", "none"\]\.some\(\(f\) => r\[f\] !== p121\.rows\[i\]\[f\]\)\)/.test(bB)
+        && bB.indexOf("m40.rows.some") < bB.indexOf("fs.writeFileSync(out") && /P\.readMatch136\(mD, mS\)/.test(bB) && /P\.readMatches136\(words\)/.test(bB));
+    if (hasA) {
+        const r = JSON.parse(fs.readFileSync(outA, "utf8")), rd = RUN93("--gf", "--per-cell", "--adapted", "--read");
+        ok("!! the committed (a) run: 83 cells, level 0.5, five runs (r/v 10 on 0.5, then the four r/v on 1.0), L_pk the r/v 40 grid trace's",
+            r.counted === 83 && r.level === 0.5 && r.runs.map((x) => `${x.rv}@${x.bg}`).join() === "0.01@0.5,0.01@1,0.02@1,0.04@1,0.08@1" && r.Lpk === pos.scale * Math.max(...tr(0.04)));
+        ok("!! --read prints THE CHECK", rd.status === 0 && /THE CHECK: (ADAPTED AS PREDICTED|THE ADAPTATION IS NOT AS DEFINED)/.test(rd.stdout));
+    } else ok("!! (a) --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--adapted", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --adapted --write/.test(rd.stderr); })());
+    if (hasB) {
+        const r = JSON.parse(fs.readFileSync(outB, "utf8")), g121 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), "utf8")), rd = RUN93("--gf", "--per-cell", "--gain-at", "--read");
+        const m40 = r.matches.find((x) => x.rv === 0.04);
+        ok("!! the committed (b) run: four matches in ADAPT136's order; each gain pvlpGainAt136 on its own grid trace (or null with the budget refusal); r/v 40's gain and rows Part 121's exactly; BASE and NONE the same at every match",
+            r.matches.map((x) => x.rv).join() === G.matches.join() && r.scale === pos.scale
+            && r.matches.every((x) => x.gain ? JSON.stringify(x.gain) === JSON.stringify(P.pvlpGainAt136(x.rv, tr(x.rv), pos.scale)) && x.rows.length === 4 : /no divisive gain spends the budget/.test(x.why) && x.rows === null)
+            && JSON.stringify(m40.gain) === JSON.stringify(g121.gain) && m40.rows.every((x, i) => ["base", "div", "sub", "none"].every((f) => x[f] === g121.rows[i][f]))
+            && r.matches.filter((x) => x.rows).every((x) => x.rows.every((y, i) => y.base === m40.rows[i].base && y.none === m40.rows[i].none)));
+        ok("!! --read prints reading 1 per match and reading 2", rd.status === 0 && /READING 1: (SUB NEARER|DIV NEARER|NEITHER IS NEARER)/.test(rd.stdout) && /READING 2 \(over the matches\): /.test(rd.stdout));
+    } else ok("!! (b) --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--gain-at", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --gain-at --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

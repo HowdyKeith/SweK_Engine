@@ -6030,3 +6030,63 @@ Keith, 2026-12-11: "a and b", Part 135's ways on (a) and (b).
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --adapted [--write | --read]` writes `brain/lplc2PopulationAdapted.json`.
 - `--gf --per-cell --gain-at [--write | --read]` writes `brain/lplc2PopulationGfGainAt.json`.
 - Each is written once, committed unread, then read once.
+
+## Part 137. PART 136's RESULT: ADAPTATION IS AS DEFINED; MATCHED ON OTHER LOOMS, DIV IS NEVER NEARER, BUT ONE MATCH IS A TIE AT THE 1 ms LINE (2026-12-11; backlog `fly-pvlp011-or-weight`)
+
+Both runs were written once and committed unread (5b466ab28), then read once each. Gate section 50 holds the code (15 mutants, 15 red by name; one of them only after a hole was fixed, logged in the gate's header).
+
+### (a) THE CHECK: ADAPTED AS PREDICTED
+
+| Run, with adaptation | Against Part 102's committed trace at (50, 11) | x |
+|---|---|---|
+| r/v 10 ms on 0.5 | equal to the bit | 0.537 |
+| B r/v 10 ms on 1.0 | equal to the bit | 0.537 |
+| B r/v 20 ms on 1.0 | equal to the bit | 0.856 |
+| B r/v 40 ms on 1.0 | equal to the bit | 1.000 |
+| B r/v 80 ms on 1.0 | equal to the bit | 0.940 |
+
+- **Expectation graded:** ADAPTED AS PREDICTED, about 97 %. Held.
+- **What it means.** With this adaptation Part 134's reading I reads **NONE REACHES** on the B runs. Part 134's A and C runs were on 0.5, where the factor is exactly 1, so they are unchanged (A at most 1.000, C 0.87, Part 135). With adaptation, none of Part 134's 17 stimuli puts x at 1.42 or more. Part 135's one way above the line (a brighter background) was a gain the fly's adaptation would remove, not a stronger loom.
+- **What it does not mean.** The adaptation is the simplest form (perfect, instantaneous, held for the run) and is held to no fly figure. It stays an option. The default model is unchanged.
+
+### (b) THE GAIN MATCHED ON EACH LOOM
+
+All four matches spend the budget. The r/v 40 ms match reproduced Part 121's gain (b 0.4492, a 0.4330) and its four DIV, SUB, BASE and NONE peaks exactly before anything was written.
+
+| Matched on | b | a (SUB = W_LPLC2 x (1 - a)) | DIV peaks (ms) | SUB peaks (ms) | mean \|error\| DIV | SUB | Reading 1 | Part 57's: DIV / SUB |
+|---|---|---|---|---|---|---|---|---|
+| r/v 10 ms | 4.5584 | 0.8063 (x 0.1937) | 0.7 / -6.6 / -22.2 / -62.4 | -0.3 / -16.6 / -56.2 / -152.4 | 39.1 ms | 5.4 ms | **SUB NEARER** | NOT AS THE FLY / AS THE FLY |
+| r/v 20 ms | 0.7044 | 0.5061 (x 0.4939) | -0.3 / -17.6 / -58.2 / -152.4 | -0.3 / -19.6 / -66.2 / -152.4 | 4.6 ms | 4.0 ms | **NEITHER IS NEARER** | AS THE FLY / AS THE FLY |
+| r/v 40 ms (Part 121) | 0.4492 | 0.4330 (x 0.5670) | -0.3 / -19.6 / -63.2 / -152.4 | -0.3 / -20.6 / -66.2 / -160.4 | 3.8 ms | 2.3 ms | **SUB NEARER** | AS THE FLY / AS THE FLY |
+| r/v 80 ms | 0.5345 | 0.4606 (x 0.5394) | -0.3 / -18.6 / -59.2 / -152.4 | -0.3 / -19.6 / -66.2 / -160.4 | 4.5 ms | 2.0 ms | **SUB NEARER** | AS THE FLY / AS THE FLY |
+
+The fly: -2.0 / -17.8 / -64.1 / -163.0 ms. Gain-free, reported: BASE 4.3 ms, NONE 2.8 ms.
+
+**READING 2: IT DEPENDS ON WHERE THE GAIN IS MATCHED.**
+
+**What that word rests on, said plainly.**
+- DIV is never nearer. SUB is nearer at three matches, by 33.7, 1.5 and 2.5 ms.
+- At the r/v 20 ms match SUB is lower by 0.6 ms (4.6 against 4.0). That is under the 1 ms line, so by the registered rule the match reads NEITHER, and reading 2 reads IT DEPENDS.
+- The verdict is the rule's, and it stands. But it is a tie at the line, not a reversal: no match puts DIV ahead by any amount.
+
+**Expectations graded:**
+
+| Outcome | Expected | Result |
+|---|---|---|
+| SUB NEARER AT EVERY MATCH | about 45 % | not this |
+| IT DEPENDS ON WHERE THE GAIN IS MATCHED | about 45 % | **this**, through a NEITHER, not a DIV NEARER |
+| DIV NEARER AT EVERY MATCH | about 10 % | not this |
+| Every one of the three new matches spends the budget | about 85 % | held |
+
+**The registered reasoning, checked against the numbers.** Part 136 said matching on a faster loom makes SUB's weight smaller and DIV stronger. Both held:
+- SUB's weight factor: 0.1937 on r/v 10, 0.4939 on r/v 20, 0.5670 on r/v 40.
+- DIV's b: 4.5584 on r/v 10, 0.7044 on r/v 20, 0.4492 on r/v 40.
+
+The fastest-loom match makes DIV far too strong: its r/v 10 ms peak is at +0.7 ms, and its r/v 80 ms peak at -62.4 against the fly's -163.0. That one row carries SUB's 33.7 ms lead.
+
+**Reported, no reading (not registered, so not a finding):**
+- SUB's mean |error| at the r/v 80 ms match (2.0 ms) is the lowest of any form at any match.
+- NONE (2.8 ms) is lower than SUB at the r/v 10 and 20 matches and higher at the r/v 40 and 80 matches.
+- Nothing here was registered to compare SUB with NONE. The differences are 2.6 and 1.2 ms (NONE lower) at the r/v 10 and 20 matches, and 0.5 and 0.8 ms (SUB lower) at the r/v 40 and 80 matches.
+
+**What it would not say:** that PVLP011 is the inhibition, or anything of amplitudes. Ache's Figure 4B is peak times only. It says nothing of the left side. Nothing in the default model changes.
