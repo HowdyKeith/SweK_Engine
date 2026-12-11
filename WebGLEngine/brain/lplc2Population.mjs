@@ -1340,3 +1340,32 @@ export function readPart132(div, sub, g = EDGEVEL132) {
     const big = div.some((x, i) => Math.abs(x - sub[i]) >= g.part), hd = halfIndex122(div, g), hs = halfIndex122(sub, g);
     return big || hd !== hs ? "PART" : "THEY DO NOT PART ON CONSTANT-VELOCITY DISCS";
 }
+
+// ==== PART 134 (registered first): can any stimulus put x = L / L_pk at 1.42 or more? A model-only instrument check, no fly number ====
+export const REACH134 = Object.freeze({ threshold: 1.42, part: 0.3, rvs: Object.freeze([0.01, 0.02, 0.04, 0.08]), finals: Object.freeze([120, 150, 170]), brightBg: 1, offsets: Object.freeze([-30, 30]), twoRv: 0.04 });
+/** discFrame generalised: background `bg` (discFrame's 0.5), the union of discs of size `theta` centred `offsets` px (= degrees) along the frame's horizontal axis. With bg 0.5 and offsets [0] it IS discFrame, pixel for pixel (the gate checks). */
+export function reachFrame(theta, { bg = 0.5, offsets = [0] } = {}, W = POP.frame) {
+    if (!(bg > 0 && bg <= 1)) throw new Error(`lplc2Population.reachFrame: a background in (0, 1], got ${JSON.stringify(bg)}`);
+    if (!Array.isArray(offsets) || offsets.length < 1 || !offsets.every(Number.isFinite)) throw new Error("lplc2Population.reachFrame: one offset or more, in px");
+    const f = FE.blank(W, W, bg), r = theta / 2, c = (W - 1) / 2, SS = 4;
+    for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+        const y = py - c, xs = offsets.map((o) => px - c - o), ds = xs.map((x) => Math.hypot(x, y));
+        if (ds.every((d) => d - Math.SQRT1_2 > r)) continue;
+        if (ds.some((d) => d + Math.SQRT1_2 <= r)) { f.data[py * W + px] = 0; continue; }
+        let n = 0; for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const yy = y - 0.5 + (sy + 0.5) / SS; if (xs.some((x) => { const xx = x - 0.5 + (sx + 0.5) / SS; return xx * xx + yy * yy <= r * r; })) n++; }
+        if (n) f.data[py * W + px] = bg * (1 - n / (SS * SS));
+    }
+    return f;
+}
+/** READING I: does any run reach x >= 1.42? `runs` [{ id, x }]. Returns { word, reaching: [ids] }. */
+export function readReach134(runs, g = REACH134) {
+    if (!Array.isArray(runs) || runs.length === 0 || !runs.every((r) => typeof r.id === "string" && Number.isFinite(r.x))) throw new Error("lplc2Population.readReach134: runs of { id, x }");
+    const reaching = runs.filter((r) => r.x >= g.threshold).map((r) => r.id);
+    return { word: reaching.length ? "IT REACHES" : "NONE REACHES: NO STIMULUS TRIED CAN PART THE FORMS", reaching };
+}
+/** READING II: on the reaching runs that carry shares, [{ id, gap }] (gap = |DIV share - SUB share|), PART AT those with gap >= 0.3 mV, else THE SMOOTHING CLOSES THE GAP. */
+export function readPartAt134(runs, g = REACH134) {
+    if (!Array.isArray(runs) || runs.length === 0 || !runs.every((r) => typeof r.id === "string" && Number.isFinite(r.gap))) throw new Error("lplc2Population.readPartAt134: runs of { id, gap }");
+    const at = runs.filter((r) => r.gap >= g.part).map((r) => r.id);
+    return { word: at.length ? "PART AT" : "THE SMOOTHING CLOSES THE GAP", at };
+}
