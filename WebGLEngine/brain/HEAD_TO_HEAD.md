@@ -5135,3 +5135,29 @@ Read against the cloth key (median ≤ 0.01, largest ≤ 0.1), NeDO-10 and NeDO-
 - Q1 (90%): NeDO-10 and NeDO-20 ACCEPTED, NeDO-5 REFUSED.
 - Q2 (85%): each arm's largest frozen gap is within 1% of H123's (0.147, 1.24e-2, 4.07e-3).
 - Q3 (75%): check 1 passes on all three arms.
+
+## Round H124, RESULT (2026-12-11) -- weighed: DRAPE ACCEPTED AT 10 AND 20 ITERATIONS ON NEDO'S OWN FIXED POINT
+
+**Verdict: UNDER NEDO'S OWN FIXED POINT DRAPE IS ACCEPTED AT 10, 20; LARGEST FROZEN GAP AT 5 / 10 / 20: 1.47e-1 / 1.24e-2 / 4.07e-3; FIRST STEP OVER 0.1: 11 / none / none.** All five checks passed:
+1. The polished fixed point reached 1e-8 on 300 of 300 steps in every arm (worst 1.6e-9).
+2. The polish moved no answer more than 1.2e-9 m.
+3. The control reproduced H121.
+4. Every arm stayed finite with its pins held.
+5. No frozen gap went below 0.
+
+**This is a re-grade of a seen result** (see the registration). The numbers match H123's: every gap above 1e-6 is within 8.5e-6 relative of H123's, and each arm's largest is the same to six digits. What changed is that the yardstick now meets its bar, so the numbers count.
+
+| Arm | Frozen median | Frozen largest | Key on NeDO's fixed point | Full median | Full largest | Key on the full energy |
+|---|---|---|---|---|---|---|
+| NeDO-5 | 2.28e-2 | 0.147 | REFUSED | 5.01e-2 | 0.519 | REFUSED |
+| NeDO-10 | 6.16e-4 | 1.24e-2 | ACCEPTED | 5.12e-2 | 0.404 | REFUSED |
+| NeDO-20 | 1.82e-6 | 4.07e-3 | ACCEPTED | 1.66e-2 | 0.543 | REFUSED |
+
+**What it says.** On DRAPE, NeDO converges well to the answer its own gradient defines. From 10 iterations on it stays inside the cloth key at every one of 300 steps. Its failure on the full energy (H104, H121) is therefore not a convergence failure. It's the difference between NeDO's friction model, which drops friction's dependence on contact load as NeDO's own code does, and the full energy the reference minimises.
+
+**Predictions:**
+- Q1 (90%): hit. 10 and 20 accepted, 5 refused.
+- Q2 (85%): hit. Each largest matches H123's to six digits.
+- Q3 (75%): hit. 300/300 on every arm.
+
+**For the lab.** The cloth proposer could judge DRAPE on NeDO's own fixed point and offer 10 iterations. That means choosing NeDO's friction model as the standard for DRAPE, which this round doesn't decide.
