@@ -12802,3 +12802,151 @@ Nothing else in section 209 changes. In particular, which runs count does not ch
 **Scope, read before this section.** Across all 135 committed rig reports that list gates, the new clause matches FAIL lines in exactly
 two gates: s195-a-intel's, above, and denoise-rig-r24-b-intel-gen9.json's denoiseDevice-selfcheck ("exit 3221225477"). The second is an
 older report, from before section 209, and is described here, not re-counted. No FAIL line names a crash signal.
+
+## 211. ROUND 95 -- A LOSS THAT WEIGHS R AS MUCH AS C: DOES U_TH's SHAPE, TRAINED ON A BALANCED LOSS, CLOSE THE R GAP? FIXED BEFORE ITS CODE
+
+**Why, and what this departs from.** Round 94 (section 208) gave U_TH 1.5 x the width, or twice the training, and both spent the extra room
+on C: each net was worse than U_TH on R and better on C. Section 208 read that as the loss, not the capacity. U_TH's loss is the mean
+display relMSE over a batch of crops drawn evenly from 100 R and 100 C scenes, and a C crop's relMSE is about 2.5 times an R crop's. So C's
+crops carry most of each step's gradient. Round 92's net, trained on R alone, found 3.17 % on R that the mixed training does not reach.
+
+Section 207 said that if both of its arms failed, "the R gap closes as a target for this net's family, and any later attempt is a new
+architecture, registered on its own". **This round is not a new architecture.** It keeps U_TH's shape and changes only the loss. It is
+registered on its own, as that sentence asks, and **Keith asked for it** ("And the fsr and denoiser rounds as suggested", 2026-12-11, of
+section 208's reading). It reopens the R gap for this one question. If it fails, the gap closes again on the same terms.
+
+**The nets.** Both are trained exactly as round 72 trained U_TH:
+- the training set: round 65's 100 R and 100 C scenes;
+- the validation set: its 10 and 10;
+- the settings: 256 x 256, 4 samples a frame, 512-sample training references;
+- U_TH's shape (half size, 16 wide) and round 72's 1,500 steps of 4 crops of 32;
+- Adam at round 72's constant rate; seeds 1-3; candidate by validation and C2.
+
+Only the loss differs. A crop's loss L is round 72's: the display relMSE of E + (1 - cov) y against the reference. L0 is that crop's loss
+with the correction at zero (r = 0, the hold at 1, so y is the accumulation as it is).
+
+The three nets:
+- **U_TH:** round 72's (render/upscale-net-r72.json, candidate seed 1), unchanged and read. It is the reference.
+- **U_TB, new (family-weighted):** each crop's L is multiplied by its family's weight, w_R or w_C, fixed from the training set before any
+  step:
+  - m_f is the mean over family f's 100 training frames of the full-frame L0;
+  - w_f = (1 / m_f) / mean(1 / m_R, 1 / m_C), so the two weights average 1.
+
+  Each family then weighs the same on average, whatever its error. The weights and the m_f are recorded in the net's file.
+  - File: render/upscale-net-r95b.json.
+- **U_TN, new (crop-normalised):** each crop's loss is L / (L0 + REL_EPS): the share of the crop's own error at r = 0 that the net leaves.
+  Every crop weighs the same, so the balance is between crops, not only between families.
+  - File: render/upscale-net-r95n.json.
+
+Both have U_TH's shape and device cost. Nothing else changes: no new channels, scenes or steps.
+
+**ROUND 95's test.** 48 new still scenes, 24 R (107000-107023) and 24 C (108000-108023), reserved before the code. They run at round 72's
+test settings: eight frames and two 2,048-sample references. Bt, U_TH on Bt, U_TB on Bt and U_TN on Bt all come from the same traces, and
+each is graded on its own image's display relMSE, as in round 94.
+- **H95a:** U_TB's chain beats U_TH's on all 48 scenes, by section 159's rule (1 %). It is tested through verdict(): the exact sign-flip
+  test over 48, Holm with H95b, C1 at 44 of 48, with U_TH's chain as the reference.
+- **H95b:** U_TN's chain beats U_TH's on all 48, by the same rule.
+- **C2:** U_TB's shuffled-target network, on its arm.
+- **Descriptive:**
+  - each arm against U_TH and against Bt, by family: the mean effect, the count, and the paired sign-flip p each way;
+  - U_TB against U_TN, paired by scene;
+  - each net's mean correction by family; each training run's final training and validation loss; U_TB's w_R and w_C.
+- File: render/denoise-results-upscale-balanced-r95.json.
+
+**What ships, fixed now.** Section 207's family condition applies unchanged. A net qualifies only if its hypothesis holds AND, on each family
+alone, it is no more than 1 % worse than U_TH (the mean of that family's per-scene effects).
+- **One qualifies:** it replaces U_TH on the 1080 class. It has the same shape and device cost, so the next step is a page and chain check and
+  Keith's call, not a timing round. The same loss for U_TQ becomes the Intel class's next round.
+- **Both qualify:** the one with the larger mean effect over the 48 goes first. The paired description says whether the two differ.
+- **A hypothesis holds but fails the family condition:** that net trades one family for the other, and nothing ships.
+- **Both fail:** the loss is not where the R gap lies either. The gap closes for U_TH's shape: this round's loss levers, round 94's width
+  and steps, and round 92's family split have all been tried. A later attempt would be a new architecture.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** on R, both new nets take more off Bt than U_TH does. The balance moves the gain toward R.
+- **P3:** H95a holds, at 1-3 % below U_TH.
+- **P4:** H95b fails. Normalising every crop also weighs the flat, nearly solved crops, and that costs C more than R gains.
+- **P5:** U_TB qualifies: no more than 1 % worse than U_TH on C.
+
+**The runs, through the Brain Job Repo Report Runner, in two jobs, as round 94's:**
+1. **The training,** as fly entry `denoise-r95-train`, at the round's code commit. It produces render/upscale-net-r95b.json and
+   render/upscale-net-r95n.json (U_TB's C2 net inside U_TB's file).
+2. **The test,** as fly entry `denoise-r95-test`, at the commit that holds those two files. It produces
+   render/denoise-results-upscale-balanced-r95.json.
+
+Each file is returned through rig-out with its sha-256, then committed byte for byte and unread, its hash checked against the report. Both
+jobs are `--gpu any`. If the runner cannot take a job, the same command is run by hand at the same commit, and the section that reads it says
+which way it ran. Section 212 reads the results.
+
+## 213. ROUND 96 -- THE RETRAINED DENOISER AGAIN: IS ROUND 91's 1-2 % LEAN REAL ON NEW SCENES, AND DOES TWICE THE TRAINING SET CARRY IT? FIXED BEFORE ITS CODE
+
+**Why.** In round 91 (section 202), D_10 sat 1.77 % below the shipped denoiser per scene (25 of 48, p 0.071). D_10 is round 86's count-image
+training without the count channel, in the shipped denoiser's shape. D_S sat 1.23 % below (p 0.221). Neither carried section 159's rule, so
+the shipped denoiser stayed. Section 202 recorded the lean, opened nothing, and said a later look would be a new registration, Keith's call.
+**Keith asked for it** ("And the fsr and denoiser rounds as suggested", 2026-12-11). The shipped denoiser runs in every frame of every chain,
+so a real 1-2 % there reaches every class.
+
+This round asks two things on 48 scenes no net has seen:
+- Does the lean replicate?
+- Does more of the same training carry it past the rule?
+
+**The nets.** All are round 11's network and schedule: TRAIN_LONG, 4,500 steps of 4 crops of 32; seeds 1-3; candidate by validation and C2.
+- **S:** the shipped denoiser (render/denoise-net-r11.json), unchanged.
+- **D_10:** round 91's recipe exactly: section 201's 192 + 8 count images, the count channel dropped, so ten channels.
+  - It is retrained in this round's training job at this round's commit. The training is deterministic, so it is expected to be round 91's
+    net bit for bit.
+  - Round 91's own file (render/denoise-net-count10-r91.json, candidate 2) was never uploaded. If Keith uploads it, the two are compared by
+    sha-256 and by weights, descriptively; nothing here depends on it.
+  - File: render/denoise-net-count10-r96a.json.
+- **D_10X, new (twice the set):** D_10's recipe on twice the training images:
+  - round 11's 96 R and 96 C;
+  - 96 new R (111000-111095) and 96 new C (112000-112095), reserved before the code, as count images made the same way;
+  - 384 in all, with round 11's validation 8 unchanged, and the same steps.
+
+  - File: render/denoise-net-count10-r96x.json.
+
+Both new nets have the shipped denoiser's shape and device cost.
+
+**ROUND 96's test.** 48 new still scenes, 24 R (109000-109023) and 24 C (110000-110023), reserved before the code. They run at round 91's
+settings: 256 x 256, 4 samples a frame, eight frames, two 2,048-sample references.
+- **The same one-frame-at-a-time traces go through S, D_10 and D_10X** (round 91's redenoiseFrames). Each arm's frames go through the chain
+  as it is (the emitter fill, EASU, Bt's history), and each is graded on Bt's image.
+- **H96a:** D_10's Bt beats S's, by section 159's rule (1 %), through verdict() (the exact sign-flip test over 48, Holm with H96b, C1 at 44
+  of 48). This is round 91's H91b again, on new scenes.
+- **H96b:** D_10X's Bt beats S's, by the same rule.
+- **C2:** D_10X's shuffled-target network, on its arm.
+- **Descriptive:**
+  - D_10X against D_10, paired by scene (the mean d, the count, the one-sided sign-flip p each way);
+  - each arm's B1;
+  - each by family;
+  - each training run's validation;
+  - whether D_10 is bit for bit round 91's candidate (its candidate seed and validation against round 91's file of results).
+- File: render/denoise-results-count10x-r96.json.
+
+**What ships, fixed now.** A net qualifies only if its hypothesis holds AND, on each family alone, its Bt is no more than 1 % worse than S's
+(the mean of that family's per-scene effects). This is section 207's condition, applied to the denoiser.
+- **D_10X qualifies:** it is the candidate to replace the shipped denoiser, ahead of D_10 if both qualify.
+- **Only D_10 qualifies:** round 91's lean was real, and its set was small. D_10 is the candidate.
+- **The next step for a candidate:** it has the shipped shape and cost, so no timing round. But every upscaler in use (U_TH, U_TQ) was
+  trained on the shipped denoiser's frames. So the step is a chain check of the candidate under U_TH and U_TQ, then a page check, then
+  Keith's call.
+- **Both fail:** the retrained denoisers' lean is below what 48 scenes can carry, twice the set does not lift it, and the shipped denoiser
+  stays. Retraining the denoiser on this recipe closes.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H96a fails again: D_10's mean effect is 1-2 %, as in round 91, and below the rule.
+- **P3:** H96b holds, at 2-4 %.
+- **P4:** D_10X is lower than D_10 on more than half the scenes.
+- **P5:** D_10 is round 91's candidate bit for bit (seed 2, the same validation).
+
+**The runs, through the Brain Job Repo Report Runner, in two jobs:**
+1. **The training,** as fly entry `denoise-r96-train`, at the round's code commit. It produces render/denoise-net-count10-r96a.json and
+   render/denoise-net-count10-r96x.json (D_10X's C2 net inside its file).
+2. **The test,** as fly entry `denoise-r96-test`, at the commit that holds those two files. It produces
+   render/denoise-results-count10x-r96.json.
+
+Each file is returned through rig-out with its sha-256, then committed byte for byte and unread, its hash checked against the report. Both
+jobs are `--gpu any`. If the runner cannot take a job, the same commands are run by hand at the same commit, and the section that reads them
+says which way they ran. Section 214 reads the results.
