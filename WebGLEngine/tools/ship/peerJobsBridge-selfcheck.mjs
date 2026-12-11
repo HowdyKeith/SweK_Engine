@@ -21,6 +21,10 @@
 //   2 s and answers HUNG (a call that settles clears its timer); re-run, all nine went red with the pass/fail line printed.
 // NOT CHECKED, said plainly: a real child process, a real git remote and a real click (the command and queue were run end to end by hand; the page's JavaScript is read, not run).
 // 2026-11-26, the `study` kind (two rows in section 2): Q8 a study with rounds passed: 1 red. Q9 a study sent as --rounds: 1 red. Q10 the panel never sends a study: 1 red. Q11 any study name taken: 1 red.
+// RUN NOW PASS (2026-12-11, section 12 and section 11's last row: the panel's gate and verify jobs, preempt on submit and approve, the form; safe2.py, one at a time in the real tree, restored and
+//   sha-checked): 13 mutants, 13 red. U1 the gate kind gone 2 | U2 the gate path unchecked 1 | U3 a gate with rounds 1 | U4 the version unchecked 1 | U5 afterVerdict dropped 1 | U6 preempt on any kind 1 |
+//   U7 preempt not a boolean 1 | U8 --preempt never passed 1 | U9 approve's preempt any value 1 | U10 approve drops preempt 1 | U11 the panel never sends preempt 1 | U12 the panel sends no verify 1 |
+//   U13 the verify's version dropped 1.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -75,7 +79,7 @@ sec("2. THE ARGUMENTS OF A SUBMIT");
         && [undefined, "", "ab", "Rock", "--help", "a/b", "a b", 5].every((x) => /study must be/.test(s({ id: "abc", kind: "study", study: x }).error || ""))
         && /a study takes no rounds/.test(s({ id: "abc", kind: "study", study: "rock-nav-c-dev-replay", rounds: ["1"] }).error || ""));
     ok("!! the panel sends a study when its study box is filled (kind study, the name trimmed), and rounds or a selftest only when it is empty",
-        /id="pjStudy"/.test(ui) && /const study=\$\("pjStudy"\)\?\$\("pjStudy"\)\.value\.trim\(\):""; if\(study\)\{ b\.kind="study"; b\.study=study; \} else if\(rounds\.length\) b\.rounds=rounds; else b\.kind="selftest";/.test(ui));
+        /id="pjStudy"/.test(ui) && /const study=\$\("pjStudy"\)\?\$\("pjStudy"\)\.value\.trim\(\):"";/.test(ui) && /\} else if\(study\)\{ b\.kind="study"; b\.study=study; \} else if\(rounds\.length\) b\.rounds=rounds; else b\.kind="selftest";/.test(ui));
     ok("!! an empty cpuMatch, note or commit is simply left out (an empty text box in the form is not an argument); a note with shell characters is passed as ONE argument and never splits", J(s({ id: "abc", rounds: ["1"], cpuMatch: "", note: "", commit: "" }).args) === '["--id","abc","--rounds","1"]' && (() => { const a = s({ id: "abc", rounds: ["1"], note: "$(reboot) ; rm -rf /" }).args; return a[a.length - 2] === "--note" && a[a.length - 1] === "$(reboot) ; rm -rf /" && a.length === 6; })());
 }
 sec("3. EVERY ROUTE IS TRUSTED-ONLY");
@@ -287,6 +291,33 @@ sec("11. 2026-12-08: THE DOCK'S CARD (Keith: \"a popup window notification that 
         withG.code === 200 && J(withG.o.grants) === J(GR), SPAWNS.slice(5).map((s) => s.args.slice(1, 4).join(" ")).join(" | "));
     reset(); const t = on("d11t"), t1 = await c11(t.b, "GET", "/peerjobs/requests", undefined, false), t2 = await c11(t.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D }, false), t3 = await c11(t.b, "POST", "/peerjobs/reject", { id: "gate-x" }, false);
     ok("!! the three are owner-only like every route: a request the server does not trust is 403 and runs nothing", [t1, t2, t3].every((r) => r.code === 403 && r.o.error === "forbidden") && SPAWNS.length === 0);
+    // 2026-12-11: the card's RUN NOW tick -- { preempt: true } adds --preempt and nothing else; any other value is refused before anything runs
+    reset(); const rn = on("d11rn"); AUTO = [{ code: 0, out: "  APPROVED: jobs/gate-x.json, signed, RUN NOW\n" }]; p = c11(rn.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D, preempt: true }); await settle(); const rna = await p;
+    const rnb = await c11(rn.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D, preempt: "yes" }), rnc = await c11(rn.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D, preempt: false });
+    AUTO = [{ code: 0, out: "  APPROVED: jobs/gate-x.json, signed, RUN NOW\n  SESSION APPROVED: s\n" }]; p = c11(rn.b, "POST", "/peerjobs/approve", { id: "gate-x", digest: D, session: true, preempt: true }); await settle(); await p;
+    ok("!! the card's RUN NOW: { preempt: true } runs `approve --yes --id --digest --preempt` (with --session before it when asked for the session too); preempt \"yes\" or false is 400 and runs nothing",
+        J(SPAWNS[0].args) === J([cli, "approve", "--yes", "--id", "gate-x", "--digest", D, "--preempt", ...shared(rn)]) && rna.code === 200 && /RUN NOW/.test(rna.o.out) &&
+        [rnb, rnc].every((r) => r.code === 400 && r.o.message === "preempt must be true when it is given") && SPAWNS.length === 2 && J(SPAWNS[1].args) === J([cli, "approve", "--yes", "--id", "gate-x", "--digest", D, "--session", "--preempt", ...shared(rn)]),
+        SPAWNS.map((x) => x.args.slice(1, 9).join(" ")).join(" | "));
+}
+sec("12. 2026-12-11: RUN NOW (Keith: \"a RUN NOW tick on the server panel's submit form and on the dock's approval card\")");
+{
+    const s = B.submitArgs;
+    ok("!! the panel's submit takes a GATE (its path, checked as the queue checks it) and a VERIFY (an optional ship version and afterVerdict), and RUN NOW (preempt) only for those two: --preempt last, after the checked fields",
+        J(s({ id: "g-1", kind: "gate", gate: "tools/ship/x-selfcheck.mjs", preempt: true }).args) === J(["--id", "g-1", "--gate", "tools/ship/x-selfcheck.mjs", "--preempt"]) &&
+        J(s({ id: "v-1", kind: "verify", shipVersion: "v4950", afterVerdict: true, preempt: true }).args) === J(["--id", "v-1", "--verify", "--ship-version", "v4950", "--after-verdict", "--preempt"]) &&
+        J(s({ id: "v-2", kind: "verify", shipVersion: "", preempt: false }).args) === J(["--id", "v-2", "--verify"]) &&
+        /RUN NOW is only for a gate or a verify job/.test(s({ id: "r-1", rounds: ["9"], preempt: true }).error) && /RUN NOW is only for a gate or a verify job/.test(s({ id: "st-1", kind: "selftest", preempt: true }).error) &&
+        /RUN NOW is only for a gate or a verify job/.test(s({ id: "sd-1", kind: "study", study: "denoise-x", preempt: true }).error) && /preempt must be true or false/.test(s({ id: "g-1", kind: "gate", gate: "tools/ship/x-selfcheck.mjs", preempt: "yes" }).error),
+        J(s({ id: "r-1", rounds: ["9"], preempt: true })));
+    ok("!! a gate path that climbs, starts with - or / or is not a *-selfcheck.mjs is refused; a bad ship version or a non-boolean afterVerdict is refused; a gate or verify with rounds or a study is refused",
+        ["../x-selfcheck.mjs", "-x-selfcheck.mjs", "/etc/x-selfcheck.mjs", "tools/ship/x.mjs", "tools\\ship\\x-selfcheck.mjs", "a".repeat(190) + "-selfcheck.mjs", 7].every((g) => /gate must be a path/.test(s({ id: "g-1", kind: "gate", gate: g }).error || "")) &&
+        ["4950", "v12", "v1234567", "--version"].every((v) => /shipVersion must be/.test(s({ id: "v-1", kind: "verify", shipVersion: v }).error || "")) && /afterVerdict must be/.test(s({ id: "v-1", kind: "verify", afterVerdict: "yes" }).error || "") &&
+        /a gate takes no rounds/.test(s({ id: "g-1", kind: "gate", gate: "tools/ship/x-selfcheck.mjs", rounds: ["1"] }).error || "") && /a verify takes no rounds/.test(s({ id: "v-1", kind: "verify", study: "x-yz" }).error || ""));
+    ok("!! the panel's form: a gate box, a verify tick with its ship version box and a RUN NOW tick; a gate path sends a gate, else the verify tick a verify (with its version when filled), else as before; RUN NOW ticked sends preempt: true",
+        /id="pjGate"/.test(ui) && /id="pjVerify" type="checkbox"/.test(ui) && /id="pjShipVer"/.test(ui) && /<input id="pjRunNow" type="checkbox" \/> RUN NOW<\/label>/.test(ui) &&
+        /if\(gate\)\{ b\.kind="gate"; b\.gate=gate; \} else if\(verify\)\{ b\.kind="verify"; const sv=\$\("pjShipVer"\)\?\$\("pjShipVer"\)\.value\.trim\(\):""; if\(sv\) b\.shipVersion=sv; \}/.test(ui) &&
+        /if\(\$\("pjRunNow"\)&&\$\("pjRunNow"\)\.checked\) b\.preempt=true;/.test(ui));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;

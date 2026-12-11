@@ -141,7 +141,13 @@ Keith: "will i have to approve each new requests manually each time you want to 
 
 ## Run-now jobs: pre-emption (2026-12-11)
 Keith: "Would the rig runner be able to keep polling after taking a job, and if a new rig job came in with a RUN Now priority, such as a publish verify, could it pause current job and pick up the new RUN now job?"
-- **Asking for one.** `submit` or `request` a gate or a verify with `--preempt`. The job carries `preempt: true`, and `status` marks it RUN NOW. Only a gate or a verify may pre-empt. Both are short and run under a time limit, so a paused job waits a bounded time. A rounds, selftest or study job with `--preempt` is refused.
+- **Asking for one.**
+  - **On the command line:** `submit` or `request` a gate or a verify with `--preempt`.
+  - **In the SweK server's panel:** fill the gate box or tick verify (with an optional ship version), then tick **RUN NOW** and Submit.
+  - **On the dock's approval card:** a waiting gate or verify request has a **RUN NOW** tick. Ticked, Approve (or Approve for this
+    session) signs it as a run-now job (`approve --preempt`). A request that already asked for it shows the tick checked and locked.
+
+  Whichever way it is asked for, the job carries `preempt: true`, and `status` marks it RUN NOW. Only a gate or a verify may pre-empt. Both are short and run under a time limit, so a paused job waits a bounded time. A rounds, selftest or study job with `--preempt` is refused.
 - **What a busy peer does.** While it runs a rounds, selftest or study job, `watch` looks at the queue again every `--interval` seconds (120 by default), as well as sending its 10-minute beat. When it finds a run-now job it would run:
   1. It **claims the run-now job first**. If another peer wins that claim, nothing is stopped.
   2. It **stops the running job's whole process tree**: `taskkill /T` on Windows, the process group elsewhere. The job is stopped, not suspended. Running both at once would skew the run-now job's timings (a publish verify records them), and suspending a process is fragile on Windows.
@@ -168,7 +174,10 @@ Keith: "Would the rig runner be able to keep polling after taking a job, and if 
 - **Not checked here:**
   - a real Windows box (`taskkill /T` is checked by source row, as for a gate's time limit);
   - two real peers racing for the run-now job;
-  - the SweK server's panel and the dock's card, which have no RUN NOW tick yet. A request asked with `--preempt` and approved from the card keeps it.
+  - the real server's trust decision for the panel's and card's routes (a stub answers in the gates) and a person's real click on a real dock.
+- **Gates for the ticks:** `peerJobsBridge-selfcheck.mjs` section 12 (the panel's gate and verify jobs, preempt on submit and on approve, the
+  form) and `ui/dockNotify-selfcheck.mjs` (a card's ticks, and the peer card's RUN NOW live in Chromium: the tick stays ticked while the card
+  is re-drawn each look, and Approve posts preempt).
 
 ## Can the registered runs go through the GPU Brain interface? (measured 2026-11-23)
 **As peers, yes; as GPU compute, no.** A GPU box is already a peer (`--gpu required` targets it, `--gpu forbidden` keeps a job off it), and its CPU cores run the rounds like any other peer's. Sending the flights themselves to the GPU does not pay, for three measured reasons:

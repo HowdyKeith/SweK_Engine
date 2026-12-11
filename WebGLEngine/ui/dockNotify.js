@@ -10,6 +10,8 @@
 //
 //   import { dockNotify } from "/ui/dockNotify.js";
 //   dockNotify.show({ key, title, lines: ["..."], actions: [{ label, kind: "go" | "stop" | "plain", run: async () => ({ ok, text }) }] })
+//   2026-12-11: and ticks: [{ id, label, checked, locked, title }] -- checkboxes above the buttons; each action's run() is handed { [id]: checked } (a tick the person changed keeps their choice
+//   when the card is updated in place; a locked tick is shown checked as given and cannot be changed). The peer request card's RUN NOW is the first.
 //   dockNotify.withdraw(key)   the source no longer has it: gone, and shown again if it comes back (a card mid-action or showing its answer stays)
 //   dockNotify.dismiss(key)    gone, and not shown again on this page          dockNotify.keys()   the keys that are up
 //
@@ -21,7 +23,7 @@ export const DONE_CLOSE_MS = 4000;
 const GAP = 8;
 const KIND = { go: "rgba(110,230,150,0.75)", stop: "rgba(255,120,120,0.75)", plain: "rgba(90,200,255,0.45)" };
 
-const cards = new Map();   // key -> { key, el, titleEl, linesEl, actsEl, statusEl, buttons, busy, done }
+const cards = new Map();   // key -> { key, el, titleEl, linesEl, ticksEl, actsEl, statusEl, buttons, ticks, busy, done }
 const closed = new Set();  // keys closed on this page: never shown again here
 
 const hasDom = () => typeof document !== "undefined" && !!document.body;
@@ -67,36 +69,55 @@ function build(key) {
     const titleEl = document.createElement("div"); titleEl.className = "swekDockCardTitle"; Object.assign(titleEl.style, { fontWeight: "700", margin: "0 22px 6px 0" });
     const linesEl = document.createElement("pre"); linesEl.className = "swekDockCardLines";
     Object.assign(linesEl.style, { margin: "0 0 8px", whiteSpace: "pre-wrap", wordBreak: "break-word", font: "12px ui-monospace, monospace", color: "#bfe6ff", maxHeight: "40vh", overflow: "auto" });
+    const ticksEl = document.createElement("div"); ticksEl.className = "swekDockCardTicks"; Object.assign(ticksEl.style, { display: "flex", gap: "12px", flexWrap: "wrap", margin: "0 0 8px" });
     const actsEl = document.createElement("div"); actsEl.className = "swekDockCardActions"; Object.assign(actsEl.style, { display: "flex", gap: "8px", justifyContent: "flex-end" });
     const statusEl = document.createElement("div"); statusEl.className = "swekDockCardStatus"; Object.assign(statusEl.style, { marginTop: "6px", font: "12px ui-monospace, monospace", whiteSpace: "pre-wrap" });
-    el.append(x, titleEl, linesEl, actsEl, statusEl);
-    const c = { key, el, titleEl, linesEl, actsEl, statusEl, buttons: [], busy: false, done: false };
+    el.append(x, titleEl, linesEl, ticksEl, actsEl, statusEl);
+    const c = { key, el, titleEl, linesEl, ticksEl, actsEl, statusEl, buttons: [], ticks: new Map(), busy: false, done: false };
     x.addEventListener("click", () => dismiss(key));
     return c;
 }
 async function runAction(c, a) {
     if (c.busy || c.done) return;
-    c.busy = true; for (const b of c.buttons) b.disabled = true;
+    c.busy = true; for (const b of c.buttons) b.disabled = true; for (const t of c.ticks.values()) t.input.disabled = true;
     c.statusEl.style.color = "#bfe6ff"; c.statusEl.textContent = a.label + " ...";
     let res = null;
-    try { res = await a.run(); } catch (e) { res = { ok: false, text: String((e && e.message) || e) }; }
+    try { res = await a.run(tickState(c)); } catch (e) { res = { ok: false, text: String((e && e.message) || e) }; }
     if (!res || typeof res !== "object") res = { ok: false, text: "no answer" };
     c.busy = false;
     c.statusEl.style.color = res.ok ? "#8ff0a8" : "#ff9a9a"; c.statusEl.textContent = res.text || (res.ok ? "done" : "it did not go through");
     if (res.ok) { c.done = true; setTimeout(() => dismiss(c.key), DONE_CLOSE_MS); }
-    else for (const b of c.buttons) b.disabled = false;
+    else { for (const b of c.buttons) b.disabled = false; for (const t of c.ticks.values()) t.input.disabled = t.locked; }
+}
+/** What the card's ticks say now: { [id]: checked }. */
+function tickState(c) { const o = {}; for (const [id, t] of c.ticks) o[id] = !!t.input.checked; return o; }
+/** Draws the ticks; one the person already changed keeps their choice, a locked one is checked as given and disabled. */
+function setTicks(c, ticks) {
+    const before = c.ticks; c.ticksEl.textContent = ""; c.ticks = new Map();
+    for (const t of ticks || []) {
+        if (!t || typeof t.id !== "string" || !t.id) continue;
+        const lab = document.createElement("label"); lab.className = "swekDockCardTick"; Object.assign(lab.style, { display: "inline-flex", alignItems: "center", gap: "5px", cursor: "pointer", font: "600 12px system-ui, sans-serif", color: "#ffd27a" });
+        if (t.title) lab.title = String(t.title);
+        const input = document.createElement("input"); input.type = "checkbox"; input.dataset.tick = t.id;
+        const prev = before.get(t.id), locked = t.locked === true;
+        input.checked = locked ? true : prev && prev.touched ? prev.input.checked : t.checked === true; input.disabled = locked;
+        const rec = { input, locked, touched: !!(prev && prev.touched && !locked) };
+        input.addEventListener("change", () => { rec.touched = true; });
+        lab.append(input, document.createTextNode(String(t.label || t.id))); c.ticksEl.appendChild(lab); c.ticks.set(t.id, rec);
+    }
+    c.ticksEl.style.display = c.ticks.size ? "flex" : "none";
 }
 function setActions(c, actions) {
     c.actsEl.textContent = ""; c.buttons = [];
     for (const a of actions || []) { const b = button(a.label, a.kind); b.addEventListener("click", () => runAction(c, a)); c.actsEl.appendChild(b); c.buttons.push(b); }
 }
 /** Shows (or updates in place) the card named `key`; null when there is no page, no key, or the key was closed on this page. A NEW card makes the dock's robot wave. */
-export function show({ key, title = "", lines = [], actions = [] } = {}) {
+export function show({ key, title = "", lines = [], actions = [], ticks = [] } = {}) {
     if (!hasDom() || typeof key !== "string" || !key || closed.has(key)) return null;
     let c = cards.get(key);
     const fresh = !c;
     if (fresh) { c = build(key); cards.set(key, c); stack().appendChild(c.el); }
-    if (!c.busy && !c.done) { c.titleEl.textContent = String(title); c.linesEl.textContent = (lines || []).map(String).join("\n"); setActions(c, actions); }
+    if (!c.busy && !c.done) { c.titleEl.textContent = String(title); c.linesEl.textContent = (lines || []).map(String).join("\n"); setTicks(c, ticks); setActions(c, actions); }
     place();
     if (fresh) { try { const r = dockRobot(); if (r && r.play) r.play("wave"); } catch (e) {} }
     return c.el;

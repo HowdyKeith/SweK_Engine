@@ -111,21 +111,22 @@ export function request(io, q, spec) {
  * APPROVES A REQUEST: signs it under `key` into jobs/<id>.json and removes the request, in one push. `shown` is the request as the approver read it, and approval is refused when the file now differs (it changed after
  * it was shown), so what is signed is exactly what was read. Refused without a key, for an invalid request, and for an id that is cancelled or has a job or a result. { ok, why }.
  */
-export function approve(io, q, id, key, shown) {
+export function approve(io, q, id, key, shown, opts = {}) {
     if (!P.isId(id)) return { ok: false, why: "not a job id" };
     if (!key) return { ok: false, why: "no signing key" };
     sync(io, q);
     const f = path.join(q.dir, "requests", id + ".json"), r = readJson(io, f);
     if (!r.ok) return { ok: false, why: "no request with this id" };
     if (P.canonical(r.value) !== P.canonical(shown)) return { ok: false, why: "the request changed after it was shown: not approved" };
-    const bad = P.validateRequest(r.value);
+    // 2026-12-11 -- RUN NOW at approval (Keith: "a RUN NOW tick ... on the dock's approval card"): the approver may make the request a run-now job; what is signed is what was shown plus preempt: true
+    const body = opts.preempt === true ? { ...r.value, preempt: true } : r.value, bad = P.validateRequest(body);
     if (bad.length) return { ok: false, why: bad[0] };
     const jf = path.join(q.dir, "jobs", id + ".json");
     if (io.fs.existsSync(jf) || io.fs.existsSync(path.join(q.dir, "results", id))) return { ok: false, why: "a job or result with this id exists" };
     if (io.fs.existsSync(path.join(q.dir, "cancel", id + ".json"))) return { ok: false, why: "cancelled" };
-    io.fs.mkdirSync(path.dirname(jf), { recursive: true }); io.fs.writeFileSync(jf, J({ ...r.value, sig: P.sign(r.value, key) }));
+    io.fs.mkdirSync(path.dirname(jf), { recursive: true }); io.fs.writeFileSync(jf, J({ ...body, sig: P.sign(body, key) }));
     io.fs.rmSync(f);
-    const p = publish(io, q, `approve ${id}`);
+    const p = publish(io, q, `approve ${id}${opts.preempt === true && r.value.preempt !== true ? " as RUN NOW" : ""}`);
     return p.ok ? { ok: true, why: "" } : { ok: false, why: p.why };
 }
 /** REJECTS A REQUEST: its result is written (results/<id>/done.json, status "rejected", where the session that asked reads a verdict) and the request removed. { ok, why }. */

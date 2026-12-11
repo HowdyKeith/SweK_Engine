@@ -7,6 +7,7 @@
 // 2026-12-11 -- RUN NOW: `submit` or `request` of a gate or a verify with --preempt makes it a run-now job. A peer running a long job (rounds, selftest, study) looks at the queue every --interval s, and for
 //   a run-now job it would run (an idle peer that could is given 300 s to take it first) it CLAIMS that job, stops the long job's whole tree, PAUSES it on the queue (paused/<id>.json, its claim
 //   released, NO attempt counted), runs the run-now job, and goes on; the paused job is taken again from its saved state. A gate or a verify is never paused.
+//   `approve --preempt` signs a waiting request as a run-now job though it did not ask to be one (the dock card's RUN NOW tick, 2026-12-11).
 //   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--run-requests] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
 // 2026-12-07 -- GATE REQUESTS (a gate job runs one *-selfcheck.mjs at its commit, with a time limit; its verdict ok, red or timeout is the result and is never retried):
 //   node tools/ship/peerJobsCmd.mjs request --gate <path under WebGLEngine/>-selfcheck.mjs [--platform win32] [--peers a,b] [--timeout-s 600] [--id <id>] [--commit <sha, default HEAD>] [--note "..."] [--by <name>]
@@ -349,7 +350,8 @@ if (cmd === "init") {
         if (digest !== null && P.specDigest(s) !== digest) { say("  NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed"); continue; }
         const a = yes ? "y" : await ask("  approve it (sign it into a job any peer may run)? [y approve / r reject / N leave it] ");
         if (a === "y") {
-            const r = Q.approve(io, q, s.id, k, s); say(r.ok ? `  APPROVED: jobs/${s.id}.json, signed` : `  NOT approved: ${r.why}`); if (!r.ok) process.exitCode = 1; else signed++;
+            // 2026-12-11: --preempt, the card's RUN NOW tick: signed as a run-now job (preempt: true) though the request did not ask for it
+            const runNow = has("--preempt"), r = Q.approve(io, q, s.id, k, s, { preempt: runNow }); say(r.ok ? `  APPROVED: jobs/${s.id}.json, signed${runNow ? ", RUN NOW" : ""}` : `  NOT approved: ${r.why}`); if (!r.ok) process.exitCode = 1; else signed++;
             // 2026-12-09: --session, the card's "Approve for this session": the same signature, and a grant for the asker's later requests on this branch (P.makeGrant)
             if (r.ok && has("--session")) {
                 const g = P.makeGrant(s, eng0 ? branchesWith(eng0, s.commit) : [], Date.now());
@@ -371,7 +373,7 @@ if (cmd === "init") {
     else {
         if (!there) ensureQueue(); if (!nosync) Q.sync(io, q);
         const st = Q.read(io, q), eng0 = engine(!nosync), asOf = (() => { try { return fs.statSync(path.join(dir, ".git", "FETCH_HEAD")).mtime.toISOString(); } catch (e) { return null; } })();
-        const list = P.pendingOf(st).map(({ spec, ...p }) => ({ ...p, kind: spec && typeof spec.kind === "string" ? spec.kind : null, lines: p.approvable ? [...P.approvalLines(spec), ...(eng0 ? commitLines(eng0, spec) : [])] : p.errors.map((e) => "refused  " + e).concat(p.cancelled ? ["refused  cancelled"] : []) }));
+        const list = P.pendingOf(st).map(({ spec, ...p }) => ({ ...p, kind: spec && typeof spec.kind === "string" ? spec.kind : null, preempt: !!(spec && spec.preempt === true), lines: p.approvable ? [...P.approvalLines(spec), ...(eng0 ? commitLines(eng0, spec) : [])] : p.errors.map((e) => "refused  " + e).concat(p.cancelled ? ["refused  cancelled"] : []) }));
         if (has("--json")) console.log(JSON.stringify({ ok: true, asOf, requests: list, grants: P.liveGrants(readGrants(), Date.now()) }));
         else { if (!list.length) say("no request is waiting"); for (const p of list) say(`\nrequest ${p.id || p.file}${p.approvable ? "" : " (NOT approvable)"}\n  ${p.lines.join("\n  ")}${p.digest ? "\n  digest   " + p.digest : ""}`); }
     }

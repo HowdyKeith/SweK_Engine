@@ -108,6 +108,9 @@
 //   FIRST RUNS of the new section, said plainly: the pick/orderOf row's own expectation was wrong (its "later" job was itself run-now, which rightly comes first: fixed in the row, not the code), and the
 //   stop row read a killed process as alive (a ZOMBIE answers kill 0, as section 13 found; now read from /proc on Linux). Early mutants (N1 and others where no run-now job arrives) left the stand-in's
 //   child running after the 150 s kill of the watch: the row's finally now kills both pids it recorded.
+// FOURTEENTH PASS (2026-12-11, RUN NOW at approval: Q.approve's preempt, approvalLines' line, approve --preempt, pending's preempt; safe2.py, one at a time in the real tree, restored and sha-checked):
+//   T1 approve ignores preempt 1 red | T3 signed without preempt 1 | T4 no "as RUN NOW" in the push 1 | T5 the run-now line missing 1 | T6 approve --preempt dropped 1 | T7 pending carries no preempt 1.
+//   EQUIVALENT, declared: T2 (the request validated without its added preempt): a request is only ever a gate or a verify, and preempt: true is valid on both, so the two validations never differ.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -941,6 +944,18 @@ sec("17. RUN NOW: PRE-EMPTION (2026-12-11, Keith: \"if a new rig job came in wit
         Q.pause(io, B, "long-one", pb, "gate-now", NOW + 901e3); Q.sync(io, B); const pausedThen = !!Q.read(io, B).paused["long-one"];
         Q.finish(io, B, "long-one", pb, { status: "ok", exit: 0, seconds: 1, files: [] }, NOW + 902e3); Q.sync(io, A); const stF = Q.read(io, A);
         ok("!! a result clears a pause left behind (finish removes paused/<id>.json)", pausedThen && !stF.paused["long-one"] && stF.done["long-one"].status === "ok", J(stF.paused));
+        // 2026-12-11 -- RUN NOW AT APPROVAL (the dock card's tick, approve --preempt)
+        const rq = (id, o = {}) => ({ version: 1, id, kind: "gate", gate: "tools/ship/x-selfcheck.mjs", target: { gpu: "any" }, created: "2026-11-23T11:00:00Z", commit: SHA, by: "session-1", ...o });
+        Q.request(io, A, rq("req-plain")); Q.request(io, A, rq("req-tick")); Q.request(io, A, rq("req-asked", { preempt: true }));
+        Q.sync(io, A); const shown = (id) => Q.read(io, A).requests.find((x) => x.spec.id === id).spec;
+        const a1 = Q.approve(io, A, "req-plain", KEY, shown("req-plain")), a2 = Q.approve(io, A, "req-tick", KEY, shown("req-tick"), { preempt: true }), a3 = Q.approve(io, A, "req-asked", KEY, shown("req-asked"));
+        const subj = spawnSync("git", ["-C", remote, "log", "-1", "--format=%s", "peer-jobs"], { encoding: "utf8" }).stdout.trim(), prevSubj = spawnSync("git", ["-C", remote, "log", "-2", "--format=%s", "peer-jobs"], { encoding: "utf8" }).stdout.trim().split("\n")[1];
+        Q.sync(io, B); const jb = Object.fromEntries(Q.read(io, B).jobs.map((x) => [x.spec.id, x.spec]));
+        ok("!! approve with { preempt: true } signs the request AS SHOWN plus preempt: true (it verifies; nothing else differs) and says \"as RUN NOW\" in its push; without it the request is signed as it was; a request that asked to be run-now stays so",
+            a1.ok && a2.ok && a3.ok && !("preempt" in jb["req-plain"]) && jb["req-tick"].preempt === true && P.verify(jb["req-tick"], KEY) && J((({ sig, preempt, ...r }) => r)(jb["req-tick"])) === J(rq("req-tick")) &&
+            jb["req-asked"].preempt === true && P.verify(jb["req-asked"], KEY) && prevSubj === "approve req-tick as RUN NOW" && subj === "approve req-asked", J([a1, a2, a3, prevSubj, subj]));
+        ok("!! approve's lines (and so the dock card's) say \"run now  yes\" for a run-now request, and nothing for one that is not",
+            P.approvalLines(rq("x-y-z", { preempt: true })).slice(-1)[0] === "run now  yes: a peer running a long job pauses it for this one" && !P.approvalLines(rq("x-y-z")).some((l) => /run now/.test(l)));
     } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {} }
 
     // the command end to end: a peer runs a long selftest (a stand-in that hangs), a run-now gate is submitted, the peer stops the selftest's tree, pauses it, runs the gate, and a second watch resumes the selftest
@@ -996,9 +1011,10 @@ sec("17. RUN NOW: PRE-EMPTION (2026-12-11, Keith: \"if a new rig job came in wit
         try { for (const w of fs.readdirSync(tmpd)) fs.rmSync(path.join(tmpd, w), { recursive: true, force: true }); } catch (e) {} try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {}
     }
     const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
-    ok("!! the command (source): a run-now job is CLAIMED before anything is stopped (a lost claim stops nothing), the poll runs every watch interval only for a preemptible job run by watch, a job that ended by itself (exit 0) as it was stopped is its result as ever, and a pause that cannot be pushed is said",
+    ok("!! the command (source): a run-now job is CLAIMED before anything is stopped (a lost claim stops nothing), the poll runs every watch interval only for a preemptible job run by watch, a job that ended by itself (exit 0) as it was stopped is its result as ever, and a pause that cannot be pushed is said; `approve --preempt` signs as RUN NOW, and `pending --json` carries each request's preempt for the card",
         /const cl = Q\.claim\(io, q, u\.job, c, Date\.now\(\)\);\n\s*if \(!cl\.won\) \{ say\(`\[peerjobs\] run-now job \$\{u\.job\.id\} not claimed \(\$\{cl\.why\}\): \$\{cur\.id\} goes on`\); return null; \}/.test(cc) &&
         /const urgentOf = !gate && P\.preemptible\(job\.kind\) && typeof opts\.urgentOf === "function" \? opts\.urgentOf : null/.test(cc) && /if \(paused && code !== 0\) return \{ paused, work, eng \};/.test(cc) &&
+        /const runNow = has\("--preempt"\), r = Q\.approve\(io, q, s\.id, k, s, \{ preempt: runNow \}\);/.test(cc) && /preempt: !!\(spec && spec\.preempt === true\), lines:/.test(cc) &&
         /if \(r\.paused\) \{ next = r\.paused; say\(`\[peerjobs\] claimed \$\{next\.job\.id\} \(run now\)`\); continue; \}/.test(cc) && /the pause NOT PUSHED: " \+ pz\.why/.test(cc) && /runJob\(next\.job, c, \{ unsigned: next\.unsigned === true, urgentOf, pollMs: interval \}\)/.test(cc));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);

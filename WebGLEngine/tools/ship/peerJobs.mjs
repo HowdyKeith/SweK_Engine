@@ -92,7 +92,7 @@ export function approveHint(id, engDir, platform = process.platform) {
 export function approvalLines(s) {
     const what = s.kind === "gate" ? "gate     " + s.gate
         : "verify   tools/ship/verify.mjs" + (s.shipVersion ? " --version " + s.shipVersion : "") + (s.afterVerdict ? ", then tools/ship/afterVerdict.mjs in the same checkout if ALL GREEN" : "") + (s.freshClone ? ", in a fresh full clone of origin" : "");
-    return [what + (s.timeoutS ? `, killed after ${s.timeoutS} s` : `, killed after ${limitOf(s)} s (the default)`), `commit   ${s.commit}`, `asked by ${s.by} at ${s.created}`, `target   ${JSON.stringify(s.target)}`, ...(s.note ? ["note     " + s.note] : [])];
+    return [what + (s.timeoutS ? `, killed after ${s.timeoutS} s` : `, killed after ${limitOf(s)} s (the default)`), `commit   ${s.commit}`, `asked by ${s.by} at ${s.created}`, `target   ${JSON.stringify(s.target)}`, ...(s.note ? ["note     " + s.note] : []), ...(s.preempt === true ? ["run now  yes: a peer running a long job pauses it for this one"] : [])];
 }
 /** The requests waiting for an approver, from a queue read (peerJobsQueue's read): every request file without a result, in file order, each with its id (null when it has none), its digest, its
  *  first three refusals, and whether it may be approved (valid, not cancelled). A request that is not JSON is listed (it can still be rejected by its file's id) with a null digest. */
