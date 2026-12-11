@@ -1,4 +1,4 @@
-# The stealth series, summarised (87 rounds, numbered 1 to 89; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (88 rounds, numbered 1 to 90; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -133,6 +133,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 87 | held-out-by-crab selection of the crab setting by likelihood (30 committed settings, G1 and G2), scored held out | SUPPORTED as registered (model - M1 +3.63 at G1, +2.77 at G2; pooled predicted high gap +0.152 and +0.117 against +0.174, intervals include 0); a surprise to my 15 percent; its reading as a held-out win is **withdrawn by Round 88** (interval includes 0) |
 | 88 | bootstrap over crabs of Round 87's held-out gain, split by stimulus and contrast group | NOT SUPPORTED (model - M1 +3.63 [-1.20, +8.63] at G1, +2.77 [-2.57, +8.80] at G2; most of the gain is on static trials, +0.5 and +0.8 on moving; Round 87's win withdrawn) |
 | 89 | the crab model's response to stripes moving UP (40 new runs) | NOT SUPPORTED as registered (the up response is identical at every g and q; both added terms are downward-only by construction; up - down +0.06 to +0.57 in R); separates the crab model from the direction-blind Zhou unit |
+| 90 | prediction table for a new experiment with stripes moving down and up, and trials per arm | SUPPORTED as registered (crab model: up above down by +0.27 and +0.31, 39 to 50 trials per arm; Zhou unit: no difference, thousands per arm); file `brain/PREDICTION_TABLE_NEW_EXPERIMENT.md` |
 
 
 ## 9. Reproducing

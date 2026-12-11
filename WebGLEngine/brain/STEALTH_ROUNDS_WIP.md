@@ -1861,3 +1861,11 @@ Order of the four tasks: (89) the crab model's response to stripes moving UP (my
 **Verdict rule.** SUPPORTED if (P1) the crab model's mean up - down is at least +0.15 at both G1 and G2 AND (P2) the Zhou unit's |up - down| is at most 0.02 at both T. Otherwise NOT SUPPORTED.
 **Predictions.** P1: 70%. P2: 65%. P3 (crab trials per arm at most 60 at both): 50%. P4 (Zhou trials per arm at least 1000 at both): 60%. Verdict SUPPORTED: 45%.
 **NOT CHECKED:** sideways stripes; other geometries; the exponential stimulus (the crab model does not fit it, Rounds 44, 45, 61, so any table for it would be unfounded); a design with several trials per crab (would need a variance model).
+
+
+## Round 90 RESULT (2026-12-11; read once with `tools/predTable90Agg.py`, output as printed; full table in `brain/PREDICTION_TABLE_NEW_EXPERIMENT.md`)
+**SUPPORTED as registered.** P1 to P4 all held.
+- Crab model (g 30, q 100, theta 0.03), predicted response probability for down / up at contrasts 0.2, 0.4, 0.6, 0.8, 1: G1 down 0.066 0.330 0.404 0.537 0.580, up 0.552 0.737 0.737 0.790 0.790; G2 down 0.068 0.273 0.361 0.472 0.555, up 0.445 0.745 0.750 0.770 0.783. Up - down (mean over 0.6, 0.8, 1): G1 +0.265, G2 +0.305; trials per arm for 80 percent power: 50 and 39.
+- Zhou inward unit (median of 14), down / up: T 1.25 s up - down -0.020 (7744 trials per arm), T 2.5 s +0.013 (17407 per arm).
+- *Inference.* An experiment with stripes moving UP (and down, static, plain) at contrasts 0.6 to 1 would separate the two families with about 40 to 50 trials per arm if the crab model is right, and would find no difference if the Zhou unit is right. The crab model also predicts that upward stripes raise the response above the plain ellipse's at 0.4 and 0.6 (G1 up 0.737 against plain 0.607 at 0.4; 0.737 against 0.665 at 0.6), because the unit then gets the stripes' texture drive without the downward-only divisive terms.
+- Caveats: model outputs tuned on these animals; the power numbers are floors (crabs differ, trials per crab are repeated); sideways stripes are not covered; only one crab setting per geometry; crab G2 uses theta 0.03 instead of the 0.1 Round 87 chose.
