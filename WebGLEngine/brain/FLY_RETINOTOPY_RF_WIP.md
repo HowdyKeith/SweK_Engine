@@ -6288,3 +6288,37 @@ Keith, 2026-12-11: "register and run the fly-scaled V_i1 test", the first half o
 **The code, after this is committed:**
 - A frozen record and the reading for (2), gated in `brain/lplc2Population-selfcheck.mjs` section 52.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --fly-i1 [--write | --read]` writes `brain/lplc2PopulationGfFlyI1.json`, once, committed unread, read once.
+
+## Part 141. PART 140's RESULT: THE FLY-SCALED V_i1 IS AS THE FLY, NOTHING MEASURABLE IS LEFT FOR PVLP011 ON FIGURE 4B, AND THE INHIBITION AT ITS TRUE SIZE MOVES NO PEAK (2026-12-11; backlog `fly-pvlp011-or-weight`)
+
+- The run was written once and committed unread (15d4f907b), then read once.
+- Before writing, Part 121's BASE with the printed constants reproduced its four committed peaks.
+- W* = 1.1164 was taken from Part 138's run file, not typed.
+- Gate section 52 holds it (9 mutants, 9 red by name; one only after a hole was fixed, logged in the gate's header).
+
+| | r/v 10 | r/v 20 | r/v 40 | r/v 80 | mean \|error\| |
+|---|---|---|---|---|---|
+| The fly (Figure 4B) | -2.0 | -17.8 | -64.1 | -163.0 | |
+| BASE, W_i1 = W* 1.1164 | -1.3 | -22.6 | -67.2 | -160.4 | 2.8 ms |
+| DIV on the fly's budget, r/v 40 ms match (Part 139) | -1.3 | -20.6 | -66.2 | -160.4 | 2.0 ms |
+| SUB on the fly's budget, r/v 40 ms match (Part 139) | -1.3 | -21.6 | -67.2 | -160.4 | 2.5 ms |
+
+Peaks are in ms. Reported for comparison: printed BASE 4.3 ms and NONE 2.8 ms (Part 121). The sensitivity, W_i1 = s × 2.27 = 1.1553, gives the same four peaks as W*: 2.8 ms.
+
+**READING 1: AS THE FLY.** Expectation about 85 %: held.
+
+**READING 2: NEITHER IS NEARER.** DIV on the fly's budget is lower by 0.8 ms, under the 1 ms line.
+- Expectation about 50 %: this outcome. PVLP011 IN V_i1's PLACE IS NEARER (about 40 %) and THE FLY-SCALED V_i1 IS NEARER (about 10 %): not these.
+- **What reading 2 decides, as registered:** there is no measurable gap on Figure 4B. The second half (a PVLP011 on top of the kept V_i1, fitted, with S4A held out) **is not registered on this figure.**
+
+**Reported, not registered, and the most useful fact here: the fly-scaled V_i1 moves no peak.**
+- BASE-W*'s four peaks are NONE's four peaks to the bit (checked against Part 121's committed NONE rows).
+- At the size the fly shows, the tonic inhibition does not shift the Giant Fibre's peak by a single frame on any of the four looms. Only at the printed size, twice the fly's, did it move the r/v 40 and 80 ms peaks: -70.2 and -168.4 ms against NONE's -67.2 and -160.4.
+- So Figure 4B's peak times **cannot see the inhibition at its true size.** That explains NONE's 2.8 ms in Part 121: NONE was not better than an inhibition, it was the same as the fly's.
+- It also explains why, once the budget is the fly's, DIV and SUB land within 0.5 ms of each other at the r/v 20, 40 and 80 ms matches (Part 139). A PVLP011 that spends the fly's budget has little to spend. The exception is the r/v 10 ms match, where DIV's gain is largest and it misses by 4.9 ms.
+
+**Where `fly-pvlp011-or-weight` stands.** Peak times cannot decide the inhibition's form, and the fly-scaled inhibition is invisible on them. A test that can decide it needs either:
+- a figure where the fly-scaled inhibition shows: Giant Fibre amplitudes or whole traces (S3C itself is one, and it is now spent as the inhibition's source); or
+- a PVLP011-silenced recording.
+
+Neither is in hand. Nothing is registered.

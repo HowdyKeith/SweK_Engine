@@ -81,6 +81,11 @@
 //   B7 the budget not scaled 2 | B8 s of 0 let through 1 | B9 s from V_i1 alone 1 | B10 the s = 1 identity dropped 1 | B11 reading 3 made without reading 1 1 | B12 --adapted let through 1 |
 //   B13 a match read as SUB NEARER whatever its errors 1 | B14 reading 2 printed on V_i1 alone 1. B13 and B14 are caught only by the read row that recomputes every word from the committed
 //   run; that row was written BEFORE the pass because the plain 'the words are printed' row could not see them (Part 136's A15 was the same gap).
+// 2026-12-11 -- PART 140 (section 52): 9 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored; 9 red by name:
+//   C1 nearer 0.5 ms 2 | C2 PVLP011 NEARER strict 1 | C3 the fly-scaled word on the wrong comparison 1 | C4 W* typed, not taken from Part 138's run 1 | C5 the BASE identity dropped 1 |
+//   C6 W*'s rows computed with s x 2.27 1 | C7 reading 2 against the farther form 1 | C8 reading 1 on the s rows with a 50 ms read error (FIRST 0 red: on the committed run the
+//   W* and s peaks are identical and AS THE FLY is the widest word, so the read row could not see it; the route's source check now pins reading 1's line, and C8 was re-run red) |
+//   C9 --s3c let through 1.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -2025,6 +2030,37 @@ console.log("\n51. PART 138: THE FLY'S INHIBITION MEASURED DIRECTLY (ACHE 2019 F
             && JSON.stringify([...rd.stdout.matchAll(/-> READING 3: ([A-Z ]+);/g)].map((x) => x[1])) === JSON.stringify(words.filter((w) => w.word).map((w) => w.word))
             && rd.stdout.includes("READING 3 (over the matches): " + P.readMatches136(words)));
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--s3c", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --s3c --write/.test(rd.stderr); })());
+}
+console.log("\n52. PART 140: V_i1 AT THE FLY'S SCALE (W* FROM S3C), NO PVLP011, AGAINST FIGURE 4B");
+{
+    const G = P.FLYI1_140, K = GF.CONSTANTS;
+    ok("!! the line as registered: nearer by 1 ms; frozen", G.nearer === 0.001 && Object.isFrozen(G));
+    const L = "PVLP011 IN V_i1's PLACE IS NEARER", B = "THE FLY-SCALED V_i1 IS NEARER", N = "NEITHER IS NEARER";
+    ok("!! reading 2 at its edge: the PVLP011 form lower by exactly 1 ms is NEARER, by 0.9 ms NEITHER; BASE-W* likewise; non-numbers refused",
+        P.readLeft140(0.004, 0.003) === L && P.readLeft140(0.004, 0.0031) === N && P.readLeft140(0.003, 0.004) === B && P.readLeft140(0.0031, 0.004) === N && /two mean errors in seconds/.test(MSG93(() => P.readLeft140(NaN, 0.003))));
+    const out = path.join(ENG, "brain", "lplc2PopulationGfFlyI1.json"), has = fs.existsSync(out), dry = RUN93("--gf", "--per-cell", "--fly-i1");
+    const rfs = [RUN93("--fly-i1"), RUN93("--gf", "--fly-i1"), RUN93("--gf", "--per-cell", "--fly-i1", "--s3c"), RUN93("--gf", "--per-cell", "--fly-i1", "--pvlp011"), RUN93("--gf", "--per-cell", "--fly-i1", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--fly-i1", "--read", "--write"), again = has ? RUN93("--gf", "--per-cell", "--fly-i1", "--write") : null;
+    ok("!! the command: the dry run names the S3C run, the file and that the round runs once; --fly-i1 without --gf --per-cell, or with another route or --side refused; --read with --write refused; --write refused once the file exists",
+        dry.status === 0 && /brain\/lplc2PopulationGfS3c\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfFlyI1\.json/.test(dry.stdout) && /once: Part 140 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--fly-i1 goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--fly-i1")) {'), SRC93.indexOf('if (cli.flags.has("--s3c")) {'));
+    ok("!! the route (its block's own source): W* taken from Part 138's run, not typed; the printed BASE reproduced before anything else; form base with only W_i1 changed; reading 2 against the nearer of DIV and SUB at Part 139's r/v 40 ms match; reading 1 on W*'s peaks with Figure 4B's own read error",
+        bs.length > 0 && /wStar = s3c\.wStar, wS = s3c\.s \* K0\.W_i1/.test(bs) && /if \(pos\.population\.some\(\(p, i\) => peak\(p, K0\) !== p121\.rows\[i\]\.base\)\) \{ console\.error\(/.test(bs) && bs.indexOf("peak(p, K0) !== p121.rows[i].base") < bs.indexOf("const rows = ")
+        && /form: "base", K \}/.test(bs) && /flyW: peak\(p, \{ \.\.\.K0, W_i1: wStar \}\)/.test(bs) && /m40 = s3c\.matches\.find\(\(m\) => m\.rv === 0\.04\)/.test(bs) && /best = Math\.min\(mD, mS\)/.test(bs) && /P\.readLeft140\(mW, best\)/.test(bs)
+        && /eRead = fly\.eRead \/ 1000/.test(bs) && /READING 1 \(Part 57's rule\): \$\{P\.readFly57\(rowsOf\(run\.rows, "flyW"\), eRead\)\}/.test(bs));
+    if (has) {
+        const r = JSON.parse(fs.readFileSync(out, "utf8")), s3c = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfS3c.json"), "utf8")), rd = RUN93("--gf", "--per-cell", "--fly-i1", "--read");
+        const grid = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el);
+        const pk = (p, Kx) => { const stim = GF.loomStimulus(p.rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }); return P.gfWithPvlp011(p.rv, p.trace, pos.scale, { lc4Of: P.sigmoidLc4Of96(stim, grid.fit, grid.sv), form: "base", K: Kx }).peak.t; };
+        ok("!! the committed run: W* and s Part 138's, the printed W_i1; four rows, each peak recomputed here with W_i1 = W* and = s x 2.27",
+            r.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 140" && r.wStar === s3c.wStar && r.s === s3c.s && r.W_i1 === K.W_i1 && r.wS === s3c.s * K.W_i1 && r.rows.length === 4
+            && r.rows.every((y, i) => y.rv === pos.population[i].rv && y.flyW === pk(pos.population[i], { ...K, W_i1: r.wStar }) && y.sW === pk(pos.population[i], { ...K, W_i1: r.wS })));
+        const fly4b = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig4b.json"), "utf8")), tF = (rv) => fly4b.points.find((q) => Math.abs(q.rv - rv) < 1e-12).tPeakMs / 1000;
+        const err = (rows, f) => rows.reduce((acc, y) => acc + Math.abs(y[f] - tF(y.rv)), 0) / rows.length, m40 = s3c.matches.find((m) => m.rv === 0.04);
+        const w1 = P.readFly57(r.rows.map((y) => ({ rv: y.rv, tGF: y.flyW, tFly: tF(y.rv) })), fly4b.eRead / 1000), w2 = P.readLeft140(err(r.rows, "flyW"), Math.min(err(m40.rows, "div"), err(m40.rows, "sub")));
+        ok("!! --read prints readings 1 and 2, each the word the gate computes from the committed run", rd.status === 0 && rd.stdout.includes("READING 1 (Part 57's rule): " + w1) && rd.stdout.includes("READING 2 (is anything left for PVLP011?): " + w2));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--fly-i1", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --fly-i1 --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
