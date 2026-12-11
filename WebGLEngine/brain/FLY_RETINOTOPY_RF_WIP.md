@@ -6090,3 +6090,77 @@ The fastest-loom match makes DIV far too strong: its r/v 10 ms peak is at +0.7 m
 - Nothing here was registered to compare SUB with NONE. The differences are 2.6 and 1.2 ms (NONE lower) at the r/v 10 and 20 matches, and 0.5 and 0.8 ms (SUB lower) at the r/v 40 and 80 matches.
 
 **What it would not say:** that PVLP011 is the inhibition, or anything of amplitudes. Ache's Figure 4B is peak times only. It says nothing of the left side. Nothing in the default model changes.
+
+## Part 138. THE FLY'S INHIBITION MEASURED DIRECTLY (ACHE 2019 FIGURE S3C), REGISTERED; THE FITTED ADAPTATION BLOCKED ON A FIGURE (2026-12-11; backlog `fly-pvlp011-or-weight`; before any figure tool, any reading of S3C's numbers, and any run)
+
+Keith, 2026-12-11, after Part 137: "a fly figure that measures the form of the inhibition directly, or an adaptation fitted to a fly figure."
+
+### (1) THE FIGURE IN HAND THAT MEASURES THE INHIBITION: S3C
+
+**What it is.** Ache 2019 Supplemental Figure S3C (mmc1.pdf page 4, the panel right of S3B). The caption reads: "Mean ± SEM tonic hyperpolarization during the static disk presentation in (A). Blue curve, exponential fit." Its legend reads LPLC2 x Kir, N = 5. It gives the Giant Fibre's mean potential while a dark disc is held on the screen, at the six sizes of S3A (5 to 90 degrees), in flies whose LPLC2 is silenced.
+
+**What is already known of it, said now, so the registration is not blind.**
+- I have looked at the page image. By eye the points sit a little above 0 at the small sizes and fall to roughly -0.5 mV at 90 degrees, with a bar there of roughly 0.1 mV.
+- `brain/flyGfLoomModel.mjs` already says, from an earlier by-eye look: "about -0.55 mV" at 90 degrees, against the printed model's W_i1 V_i1 of "about -1.07 mV".
+- No number from S3C has been read by a tool or committed. Every number below is the tool's.
+
+**Why it bears on the form.**
+- With LPLC2 silenced, L = 0 in the fly.
+- Part 121's DIV and SUB put PVLP011 IN V_i1's PLACE and drive it from L alone, so on S3C's stimulus they predict exactly 0 mV. NONE predicts 0 mV too.
+- BASE (Ache's V_i1, weighted by W_i1) predicts W_i1 V_i1(theta), a sigmoid of size.
+- So S3C asks something the peak times could not: does the Giant Fibre get an inhibition that LPLC2 does not drive?
+- The model's own LPLC2 blindness to held discs (Part 131) does not enter, because the fly's LPLC2 is silenced here too.
+- S3C is also the fly's measurement of the quantity Part 120's budget is made of: the largest inhibition over a loom to 90 degrees.
+
+**THE FIGURE READ (fixed now), by Part 57's method as S3B was read** (`tools/ache2019FigS3c.py`, committed with its output before any model run):
+- The axes' ticks are fitted and the labels checked against the ticks, as in S3B's tool.
+- At each size's column, the black error bar's two ends are read. **mean = their midpoint; SEM = half their distance.** The black polyline's vertex is reported against the midpoint as a check.
+- The reading's residual is reported. Anything ambiguous stops the tool.
+- The blue exponential fit is not read.
+
+**THE READINGS (fixed now):**
+1. **Reading 1 (the form): an inhibition LPLC2 does not drive?**
+   - If mean_90 + 2 SEM_90 < 0: **THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE**. Then DIV, SUB and NONE, which give 0 mV on S3C's stimulus, miss it by |mean_90|; BASE does not.
+   - Otherwise: **NO INHIBITION MEASURED WITHOUT LPLC2**.
+2. **Reading 2 (the printed weight): does Ache's W_i1 V_i1 fit the fly's inhibition?**
+   - If W_i1 V_i1(90) (printed constants, `GF.components` on a held 90 degree disc after its delay) lies within mean_90 ± 2 SEM_90: **THE PRINTED WEIGHT FITS**.
+   - Otherwise: **THE PRINTED WEIGHT DOES NOT FIT**.
+   - Reported, no reading: W* = Σ V_i1(θ_j) m_j / Σ V_i1(θ_j)² over the six sizes (the one weight that fits V_i1's shape to the fly in least squares), and the model against the fly at every size.
+3. **Reading 3 (the forms on the fly's own budget): made only if reading 1 finds the inhibition.**
+   - The budget principle of Parts 120 and 136 is unchanged, except that the inhibition it spends is the fly's. The model's -W_i1 V_i1 is scaled by s = mean_90 / (W_i1 V_i1(90)), so its value at 90 degrees is the fly's.
+   - For each loom R in 10, 20, 40, 80 ms: b and a from D_R = s × (Part 136's budget on R) / W_LPLC2 and Part 136's L_pk,R.
+   - DIV's and SUB's four peaks come from `gfWithPvlp011` as in Part 136, with only b and a changed. Mean |error| is against `brain/ache2019Fig4b.json`.
+   - Per match: `readMatch136` (**SUB NEARER / DIV NEARER / NEITHER IS NEARER**, 1 ms). Over the matches: `readMatches136`.
+   - **Identity check first:** with s = 1 the new gain must equal `pvlpGainAt136` at all four looms, field for field. Otherwise nothing is written.
+
+**EXPECTATIONS.**
+
+| Outcome | Expected |
+|---|---|
+| Reading 1: THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE | about 95 % (seen by eye; the 5 % is a bar that proves wider than it looks) |
+| Reading 2: THE PRINTED WEIGHT DOES NOT FIT | about 85 % (the model file's comment) |
+| Reading 3, over the matches: SUB NEARER AT EVERY MATCH | about 30 % |
+| Reading 3, over the matches: IT DEPENDS ON WHERE THE GAIN IS MATCHED | about 55 % (a smaller budget moves both forms toward NONE, so their errors close) |
+| Reading 3, over the matches: DIV NEARER AT EVERY MATCH | about 15 % |
+
+**What it would not say:**
+- Which cells carry the inhibition, or that PVLP011 is or is not one of them. S3C silences LPLC2, not PVLP011.
+- Whether the fly's PVLP011 has inputs besides LPLC2; the model's has none.
+- Reading 1 says only that an L-only inhibition in V_i1's place cannot be all of it.
+- Kir silencing may be incomplete; the figure cannot say.
+
+**The code, after this is committed:**
+- `tools/ache2019FigS3c.py` writes `brain/ache2019FigS3C.json`, committed before any model run.
+- `lplc2Population` adds a scaled-budget gain and the readings, gated in `brain/lplc2Population-selfcheck.mjs` section 51.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --s3c [--write | --read]` writes `brain/lplc2PopulationGfS3c.json`, once, committed unread, read once.
+
+### (2) AN ADAPTATION FITTED TO A FLY FIGURE: BLOCKED, NO FIGURE IN HAND
+
+**What it would need.** LPLC2's or the Giant Fibre's response to the SAME loom on two or more background (adapting) luminances, at a fixed Weber contrast or with the contrast stated. Only that measures how the response scales with the adapting level, which is what Part 136's option sets by hand (perfect Weber adaptation).
+
+**What is in hand, and why it does not serve.**
+- Ache 2019's supplement varies size, speed and genotype, never the background.
+- A search on 2026-12-11 found two nearer items, but neither varies the adapting level. One is LPLC2's dark-versus-bright looming responses (Klapoetke et al. 2017, PMC7457385, Figure 2): contrast polarity. The other is a lobula-columnar study of luminance- and motion-defined objects (PMC7343589): contrast, not adaptation.
+- Fitting either to Part 136's option would fit the wrong quantity.
+
+**What unblocks it:** Keith names or supplies such a figure. Then an adaptation (its form and its one or two constants) is fitted to it, and a different figure is named as its test, both before any run. Nothing is registered until then.
