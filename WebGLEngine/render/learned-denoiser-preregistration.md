@@ -12655,6 +12655,76 @@ mean of that family's per-scene effects). A gain bought from C to R is a trade, 
 Nothing runs on a GPU, so both jobs are `--gpu any`. If the runner cannot take a job, the same command is run by hand at the same commit,
 and the section that reads it says which way it ran. Section 208 reads the results.
 
+## 208. ROUND 94's VERDICT -- BOTH FAIL: NEITHER U_TW (-0.01 %, 21 OF 48) NOR U_TL (+1.33 %, 27 OF 48) BEATS U_TH, AND BOTH SPEND THE EXTRA ROOM ON C. THE R GAP CLOSES AS A TARGET FOR THIS NET's FAMILY
+
+**How it ran.** Both jobs went through the Brain Job Repo Report Runner, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0).
+- **The training,** job r94-train at the round's code commit c4d52857, was FLOWN in 23,140 s. The two nets came back with sha-256 values that
+  match the report:
+  - render/upscale-net-r94w.json: 765,960 bytes, 4a8af940...bc4e;
+  - render/upscale-net-r94l.json: 475,375 bytes, 0f92341c...f942.
+
+  Both were committed byte for byte and unread at b04e2851.
+- **The test** ran as job r94-test-2 at b04e2851, a new id because an earlier r94-test, submitted on 12-08 before round 94 existed, had failed
+  without running. It was FLOWN in 29,260 s. render/denoise-results-upscale-wide-r94.json came back at 23,570 bytes, sha-256
+  98ff5cac...b662, matching the report, and was committed unread at 394a6613. determinism: true; 48 cache misses, no hits.
+- **Candidates:** U_TW's is seed 3 (validation 1.6323e-3) and U_TL's is seed 3 (1.6078e-3). The baseline is round 72's U_TH, candidate 1 at
+  670c28bd.
+
+**The hypotheses** (verdict(), the exact sign-flip test over 48, Holm; U_TH's chain is the reference; positive means the new net is lower):
+
+| | mean effect | scenes lower | p | status |
+|---|---|---|---|---|
+| H94a, U_TW against U_TH | **-0.01 %** | 21 of 48 | 0.509 | not supported |
+| H94b, U_TL against U_TH | **+1.33 %** | 27 of 48 | 0.094 | not supported |
+
+**The controls hold.** C1: U_TH's chain beats the noisy input and Bt on 48 of 48 for both hypotheses, against the 44 required. C3: no scene
+is near its floor. C2 (U_TW's shuffled target) is 325 % worse than Bt. C4 and C5 hold.
+
+**Section 207's family condition: neither net qualifies.** Each is worse than U_TH on R and better on C:
+
+| | R against U_TH | C against U_TH | qualifies |
+|---|---|---|---|
+| U_TW | **-1.29 %** (6 of 24 lower) | +1.26 % (15 of 24, p 0.017) | no (R) |
+| U_TL | **-1.77 %** (8 of 24; p 0.018 for U_TH lower) | **+4.43 %** (19 of 24, p 0.0016) | no (R) |
+
+**Descriptive.**
+- **Mean display relMSE:**
+
+  | family | Bt | B1 | U_TH | U_TW | U_TL |
+  |---|---|---|---|---|---|
+  | R | 0.0010380 | 0.0011989 | 0.0010012 | 0.0010029 | 0.0010078 |
+  | C | 0.0025878 | 0.0029600 | 0.0023357 | 0.0023032 | 0.0022613 |
+
+  Against Bt, the per-scene mean effect is:
+  - U_TW: 8.02 % (35 of 48); R 3.58 %, C 12.46 %.
+  - U_TL: 9.36 % (34 of 48); R 3.10 %, C 15.62 %.
+- **U_TW against U_TL, paired:** the mean d is -1.34 %, with U_TL lower. U_TW is lower on 21 of 48 (p 0.93 for U_TW lower, 0.067 for U_TL
+  lower).
+- **Mean correction:**
+
+  | | R | C |
+  |---|---|---|
+  | U_TH | 0.00440 | 0.01564 |
+  | U_TW | 0.00495 | 0.01159 |
+  | U_TL | 0.00367 | 0.01323 |
+- **Last training loss** (one batch, so noisy, read as written): U_TW 8.09e-4, U_TL 4.29e-5.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H94a holds, at 2-4 %): missed. U_TW is level with U_TH.
+- **P3** (H94b holds, at 1-3 %, smaller than H94a): missed. Its mean, 1.33 %, is in the range, but the test does not support it, and it is
+  larger than U_TW's, not smaller.
+- **P4** (the gain is mostly R's): **missed, the other way.** Both nets lose on R and gain on C.
+- **P5** (both qualify): missed. Neither is more than 1 % worse on C, but both are on R.
+
+**The outcome, as section 207 fixed it: "Both fail."** Neither 1.5 x the width nor twice the training buys the room round 92 found. **The R
+gap closes as a target for this net's family.** U_TH stays on the 1080 class and U_TQ on the Intel's, and nothing goes to a timing round.
+
+**A reading, not a registration.** Both larger budgets went to C, the family with the larger error: C's relMSE is about 2.5 times R's. That
+fits a loss that a mixed batch's C crops dominate, better than it fits capacity. Round 92's R-only net found room on R that the mixed
+training does not reach, and more net or more steps on the same mix do not reach it either. A family-balanced loss would be the question,
+but section 207 said a later attempt is a new architecture registered on its own. This reading opens nothing by itself; it is Keith's call.
+
 ## 209. THE TIMING RULE -- A WARM-UP RUN, AND WHAT A CRASHED RUN IS. A METHOD, NOT A ROUND; FIXED BEFORE ITS CODE
 
 (Section 208 is held for round 94's verdict.)
