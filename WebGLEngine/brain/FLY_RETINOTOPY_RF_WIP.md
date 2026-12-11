@@ -5683,3 +5683,92 @@ The per-cell population is driven by layer 1's motion maps. A disc that appears 
 **The ways on (not registered; Keith's choice).**
 - **(a)** For Part 121's question, a stimulus that moves and drives L over a wide range. Two examples: looms of one r/v at different contrasts, or a loom that stops at different final sizes. DIV and SUB would then part, or not, where the population actually responds.
 - **(b)** For the gap: give the model's LPLC2 front end an onset response, and register it against a fly figure. It cannot be S3B, which this round has already used as the test.
+
+## Part 132. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS EXPANDING AT CONSTANT EDGE VELOCITY, REGISTERED (2026-12-11; backlog `fly-pvlp011-or-weight`; before its code, before either figure is read and before any run)
+
+Keith, 2026-12-11: "register the moving-stimulus test for fly-pvlp011-or-weight". This is Part 131's way (a).
+
+**WHY.** Part 131 found that discs which pop on cannot tell DIV from SUB in this model, because the model's LPLC2 population is silent on them (L = 0). The two forms part only where L takes very different heights. Recall the definitions:
+- **DIV** divides L by (1 + b L), with b L_pk = a / (1 - a) = 0.764 at the r/v 40 ms peak.
+- **SUB** multiplies L by 0.567.
+- They agree at L_pk, where the gain was set. With x = L / L_pk, DIV is x / (1 + 0.764 x) and SUB is 0.567 x, both in units of L_pk.
+- So they move apart as x leaves 1 in either direction. At x = 2, DIV is 0.791 and SUB 1.134. At x = 0.5, DIV is 0.362 and SUB 0.283.
+
+That is arithmetic on Part 121's gain, not a run. **A disc expanding at a constant edge velocity moves**, so the population answers it. Across a range of velocities, L's peak should range more widely than over the four r/v looms. And Ache 2019 shows the Giant Fiber's response to such discs in both lines:
+- **Figure S3D**, LPLC2 x Kir: "Overlaid average LPLC2x Kir GF responses (top traces) to disks expanding with different constant edge velocities (bottom traces)".
+- **Figure S4A**, LC11 x Kir controls (black) beside Ache's model (magenta): "GF model responses (magenta) to constant edge velocity looming stimuli compared to LC11 x Kir controls (black)".
+
+Control less LPLC2-silenced is LPLC2's share, as in Part 122. The control is LC11 x Kir there too.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 131.
+- The supplement's captions for Figures S1 to S4, as text extracted from the PDF.
+- Page 4 (Figure S3) as a picture during Part 122's read. Panel D was therefore in view. No value, scale or velocity was read from it, and its pixels were not examined.
+
+**Not seen:** Figure S4's page; any number in S3D or S4A; any model run on a constant-velocity disc.
+
+**THE FLY'S NUMBERS (fixed now, read before the model is run).** Read off the supplement (sha256 4cad34a4...) into `brain/ache2019FigS3dS4a.json`, committed before any model run. The method is Part 122's (`tools/ache2019FigS3b.py`), extended to traces:
+- **The velocities** are the ones both panels label. Only velocities present in both panels are used.
+- **The mV scale** is each panel's scale bar, or its axis if it has one, fitted from its pixel length.
+- **Each trace's peak depolarisation** is the most depolarised point of the trace's own colour less the trace's level before the stimulus starts. The pre-stimulus level is the median over the stretch before the bottom trace shows the disc growing.
+- e_read is reported per point.
+
+Two conditions on the fly's side:
+- **If a panel has no readable mV scale, or the two panels share fewer than three velocities,** no fly number is kept, reading 2 is not made, and that is said. Reading 0 and reading 1 need no fly number and are made regardless.
+- **If a panel's traces cannot be told apart** (overlaid in one colour), the round waits on Keith to say which trace is which, and nothing is guessed. No number is typed from memory.
+
+**THE MODEL (fixed now): Part 121's forms, unchanged.** DIV (b 0.4492), SUB (W_LPLC2 x 0.5670), BASE (Part 97, with `V_i1`), and NONE (no inhibition, reported only). They run at Ache's position (azimuth 50, elevation 11) on the right per-cell population, with von Reyn's saturating LC4 and Ache's other components and weights. The gain, scale, weights and delays are Part 121's, and nothing is refitted.
+
+**The stimulus:**
+- A dark disc centred on the position, after Part 122's 20 blank frames.
+- It grows at the constant edge velocity of each fly velocity, with theta(t) = theta_start + 2 v t. A disc's edge moving at v widens the disc by 2v. If Ache's "edge velocity" turns out, from the figure's own bottom traces, to be the rate of the full angle, the factor is 1, and which one was used is said.
+- It runs from the start size to the end size that the figure's bottom traces show, then holds 150 ms (POP.postS). **If those sizes cannot be read**, it runs from 10 to 90 degrees (POP.theta0 to POP.theta1), as the model's looms do, and that is said.
+- The GF stimulus has dtheta/dt equal to that rate throughout the growth and 0 before and after it. von Reyn's LC4 therefore sees it, unlike Part 122's.
+
+**Each form's output:** its Giant Fiber peak over the run, and its LPLC2 share, which is the peak less the same form's peak with W_LPLC2 = 0, as in Part 122.
+
+**Two identity checks come before any velocity is run, as in Part 122:**
+- The route reproduces Part 102's r/v 10 ms trace at this position frame for frame.
+- The coupling equals `gfWithPvlp011` on all four looms and all four forms.
+
+If either fails, nothing is written.
+
+**THE READINGS (fixed now):**
+
+0. **DOES L RANGE?** This is the instrument check, Part 131's lesson.
+   - L's peak at each velocity is the scaled population term, read at its own frame.
+   - **L RANGES** if every velocity's peak L is at least 0.1 of L_pk and the largest is at least twice the smallest. Here L_pk is the r/v 40 ms run's peak, the point where the gain was set.
+   - Otherwise the reading is **L DOES NOT RANGE: THIS TEST CANNOT PART THE FORMS**. Readings 1 and 2 are then not made, and their numbers are reported only.
+1. **DO THE FORMS PART?** This is Part 122's rule, on velocities in place of sizes.
+   - **PART** if DIV's and SUB's shares differ by at least 0.3 mV at one velocity or more, or if the first velocity (in increasing order) at which the share reaches half its largest value differs.
+   - Otherwise **THEY DO NOT PART ON CONSTANT-VELOCITY DISCS**.
+2. **WHICH IS NEARER THE FLY?** This is made only if reading 1 is PART and the fly's numbers were kept.
+   - Compare each form's mean |error| in LPLC2's share against the fly's, over the shared velocities.
+   - **DIV NEARER** or **SUB NEARER** if one is lower by at least 0.2 mV. Otherwise **NEITHER IS NEARER**.
+3. **Reported beside them (no reading):**
+   - each form's control peak against the fly's control (S4A black), with its mean |error|;
+   - BASE's share and NONE's share;
+   - L's peak at each velocity, as x = L / L_pk.
+
+**EXPECTATIONS.**
+
+| Outcome | Expected |
+|---|---|
+| Both panels readable, with at least three shared velocities | about 60 % (traces with scale bars are a harder read than S3B's axes) |
+| Reading 0: L RANGES | about 70 % (slow expansions should drive the population well below the r/v 40 ms peak, or fast ones above it) |
+| Reading 1, given L RANGES: PART | about 70 % |
+| Reading 2, given PART and fly numbers: SUB NEARER | about 40 % |
+| Reading 2, given PART and fly numbers: DIV NEARER | about 35 % |
+| Reading 2, given PART and fly numbers: NEITHER | about 25 % |
+| The model's control peaks within 1 mV of the fly's at every shared velocity | about 30 % |
+
+**What it would not say:**
+- That PVLP011 is the inhibition.
+- That the fly's share is LPLC2's alone. Two different fly lines, from two figures, are subtracted.
+- Anything of the left side.
+
+DIV NEARER would say that a divisive form at LPLC2's output fits the constant-velocity series better than a smaller weight does. SUB NEARER would say that this series, like the looms' peak times, asks for no divisive inhibition. Nothing in the default model changes.
+
+**The code, after this is committed and the figures are read:**
+- A constant-velocity timeline and GF stimulus in `brain/lplc2Population.mjs`, gated in `brain/lplc2Population-selfcheck.mjs`. They reuse Part 122's `gfOnTimeline`, `shareOf122`, `readPart122`, `meanAbs122` and `readNearer122` with the velocities in place of the sizes, plus reading 0's own check.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --edge-velocity [--write | --read]` writes `brain/lplc2PopulationGfEdgeVelocity.json` once. It is committed unread, then read once.
