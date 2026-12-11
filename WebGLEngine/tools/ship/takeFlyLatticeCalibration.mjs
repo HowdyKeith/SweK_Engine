@@ -29,7 +29,11 @@ const eyemapOrExit = () => {
     const em = cli.values["--eyemap"];
     if (!em) { console.error(`${TAG} REFUSED: --write needs --eyemap <json> (tools/flyEyemapRead.py's output)`); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = repoRoot();
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`${TAG} REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
+    // 2026-12-11 -- INSIDE IS ASKED OF path.relative, NOT OF A PREFIX TEST ON TWO STRINGS. On Windows git spells the repository's drive letter 'C:/' and a console that was
+    // entered as `pushd c:\...` hands this process a cwd spelled 'c:\', so the map inside the repository did not start with the root and was read instead of refused (the v4945
+    // rig verify, c:\SweK_Engine_v4945_clone). path.relative compares the two case-insensitively on win32 and is the same answer as before on posix.
+    const relIn = path.relative(root, emReal), insideRepo = relIn !== ".." && !relIn.startsWith(".." + path.sep) && !path.isAbsolute(relIn);   // win32-ok: only a leading ".." + path.sep is read, so the backslashes are the platform's own; "" is the root itself, another drive comes back absolute
+    if (insideRepo) { console.error(`${TAG} REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
     const eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`${TAG} REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
     return eyemap;
