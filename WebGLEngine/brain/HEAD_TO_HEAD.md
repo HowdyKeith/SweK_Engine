@@ -5111,3 +5111,27 @@ Read against the cloth key (median ≤ 0.01, largest ≤ 0.1), NeDO-10 and NeDO-
 - P4 (60%): hit. No frozen step over 0.1 at 20 iterations.
 
 **What the misses cost.** A missed step stops with NeDO's gradient at 1–3.3e-8 instead of 1e-8. At NeDO-20's median gap that's far below anything the key reads, but the bar was registered and it was missed. Weighing these numbers would need a new round with a yardstick that meets its bar on NeDO's own trajectories, registered before it runs. That round could only re-grade, since these gaps have now been seen.
+
+## Round H124 -- H123 re-graded with a stronger yardstick (registered 2026-12-11, after H123's numbers were seen)
+
+**Why, and what it can't be.** H123 was NOT WEIGHED: its fixed point reached the 1e-8 bar on only 88–91% of steps. You asked for a re-grade with a stronger yardstick. H123's gaps are already known, so this round is a re-grade of a seen result, not a blind test. The yardstick changes below were found by looking at H123's missed steps. Its arms are identical to H123's, so its numbers are expected to repeat H123's.
+
+**What was wrong (found on three of NeDO-20's missed steps: 31, 34 and 54; no gap was computed).** The loop converged until NeDO's gradient reached about 1e-8, then every further L-BFGS call returned at once. No step passed the Armijo test, because the energy differences had sunk into float64 rounding. Two changes fix it:
+1. **Friction differenced vertex by vertex.** The frozen energy's `difference()` subtracted the two friction totals. It now subtracts per vertex, like `incrementalPotential.difference`. On its own this was not enough: on the three steps it ended at 1.1e-8, 2.7e-9 and 1.9e-8.
+2. **A polish.** After the freeze-and-solve loop, quasi-Newton steps (L-BFGS directions on NeDO's own gradient field) are kept only if the field's largest component falls. This stops at 1e-9 or after 300 steps. On the three steps it reached 9.4e-10, 7.9e-10 and 9.4e-10, moving the answer at most 5e-11 m.
+
+**Arms, references and run.** Same as H123: NeDO at 5, 10 and 20 iterations on DRAPE, 300 steps, each along its own trajectory, with both references at every step.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The polished fixed point reaches 1e-8 on at least 99.5% of each arm's steps (H101's standard, stricter than H123's 95%), and every step ends at most 5e-8.
+2. The polish moves no answer more than 1e-6 m, so it finishes the same point rather than finding another.
+3. Control: NeDO-20's full-energy gaps reproduce H121's series to within 1% at every step.
+4. Every arm stays finite with its pins held.
+5. No frozen-energy gap is below −1e-6.
+
+**Verdict.** As in H123: ACCEPTED or REFUSED per count under the cloth key on the frozen-energy gaps, with the full-energy gaps reported alongside.
+
+**Predictions.**
+- Q1 (90%): NeDO-10 and NeDO-20 ACCEPTED, NeDO-5 REFUSED.
+- Q2 (85%): each arm's largest frozen gap is within 1% of H123's (0.147, 1.24e-2, 4.07e-3).
+- Q3 (75%): check 1 passes on all three arms.
