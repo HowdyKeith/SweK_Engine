@@ -1369,3 +1369,33 @@ export function readPartAt134(runs, g = REACH134) {
     const at = runs.filter((r) => r.gap >= g.part).map((r) => r.id);
     return { word: at.length ? "PART AT" : "THE SMOOTHING CLOSES THE GAP", at };
 }
+
+// ==== PART 136 (registered first): (a) light adaptation at the front end, an option and a check; (b) Part 121's gain matched on each other loom, a test ====
+export const ADAPT136 = Object.freeze({ level: 0.5, matches: Object.freeze([0.01, 0.02, 0.04, 0.08]), nearer: 0.001 });
+/** (a) Perfect, instantaneous Weber adaptation to the background: every frame times 0.5 / A, A = frame 0's corner pixel (the background), held for the run. On a background of 0.5 the factor is exactly 1. */
+export function adaptedFrameOf(frameOf, { level = ADAPT136.level } = {}) {
+    if (typeof frameOf !== "function") throw new Error("lplc2Population.adaptedFrameOf: a frame function");
+    const A = frameOf(0).data[0];
+    if (!(A > 0)) throw new Error(`lplc2Population.adaptedFrameOf: the background (frame 0's corner) is positive, got ${A}`);
+    const g = level / A;
+    return (k) => { const f = frameOf(k); if (g !== 1) for (let i = 0; i < f.data.length; i++) f.data[i] *= g; return f; };
+}
+/** (b) Part 120's budget principle on any loom `rv`: { b, a, D, Lpk, budget }; at rv 0.04 it IS pvlpGain110 (the gate checks). Throws "no divisive gain spends the budget" when L_pk is not above D. */
+export function pvlpGainAt136(rv, trace, scale, { delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    const { tl, L } = popTerm110(rv, trace, scale, delay), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 });
+    let budget = -Infinity; for (let k = 0; k < tl.n; k++) budget = Math.max(budget, -K.W_i1 * GF.components(stim, frameTime(tl, k), K).i1);
+    const Lpk = Math.max(...L), D = budget / K.W_LPLC2;
+    if (!(budget > 0) || !(Lpk > D)) throw new Error(`lplc2Population.pvlpGainAt136: no divisive gain spends the budget on r/v ${rv} (L_pk ${Lpk}, D ${D})`);
+    return { b: D / (Lpk * (Lpk - D)), a: D / Lpk, D, Lpk, budget };
+}
+/** READING 1 for one match: SUB NEARER / DIV NEARER if its mean |error| (seconds) is lower by at least 1 ms, else NEITHER IS NEARER. */
+export function readMatch136(mDiv, mSub, g = ADAPT136) {
+    if (!Number.isFinite(mDiv) || !Number.isFinite(mSub)) throw new Error("lplc2Population.readMatch136: two mean errors in seconds");
+    return mSub + g.nearer <= mDiv + 1e-12 ? "SUB NEARER" : mDiv + g.nearer <= mSub + 1e-12 ? "DIV NEARER" : "NEITHER IS NEARER";
+}
+/** READING 2 over the matches that spend the budget ([{ rv, word }], word null where none spends it). */
+export function readMatches136(matches) {
+    const live = matches.filter((m) => m.word !== null);
+    if (live.length < 2) return "TOO FEW MATCHES";
+    return live.every((m) => m.word === "SUB NEARER") ? "SUB NEARER AT EVERY MATCH" : live.every((m) => m.word === "DIV NEARER") ? "DIV NEARER AT EVERY MATCH" : "IT DEPENDS ON WHERE THE GAIN IS MATCHED";
+}

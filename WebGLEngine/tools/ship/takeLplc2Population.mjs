@@ -34,6 +34,8 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on [--write | --read]   Part 122: discs that pop on (Ache 2019 Figure S3B), DIV against SUB on LPLC2's share (brain/lplc2PopulationGfPopOn.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --edge-velocity [--write | --read]   Part 132: discs growing at 100-2000 deg/s (Ache 2019 Figure S4A's stimulus), does L range, do DIV and SUB part (brain/lplc2PopulationGfEdgeVelocity.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --reach [--write | --read]   Part 134: can any of 17 stimuli put x = L / L_pk at 1.42 or more, and do DIV and SUB part there (brain/lplc2PopulationReach.json; no fly number)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --adapted [--write | --read]   Part 136 (a): light adaptation as an option; Part 134's bright runs must become Part 102's to the bit (brain/lplc2PopulationAdapted.json)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --gain-at [--write | --read]   Part 136 (b): Part 121's gain matched on each loom, DIV against SUB on the fly's peak times (brain/lplc2PopulationGfGainAt.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --exchange [--side L] [--write | --read]   Part 112 (I): each side's cells at the other's placement (...ExchangeAtRight.json, ...ExchangeAtLeft.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --crossed-medians [--side L] [--write | --read]   Part 112 (II): each placement with the other side's median cell (...CrossedMediansRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]   Part 110: the two sides' placements about the loom compared, no loom run (brain/lplc2PopulationPlacementCheck.json)
@@ -57,7 +59,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--pop-on", "--edge-velocity", "--reach", "--orientation", "--cell-geometry", "--shuffled"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--pop-on", "--edge-velocity", "--reach", "--adapted", "--gain-at", "--orientation", "--cell-geometry", "--shuffled"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -252,8 +254,71 @@ if (cli.flags.has("--shuffled")) {   // PART 123 (registered first): each side's
     console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--gf --per-cell --shuffled --read, once both sides are committed)`);
     process.exit(0);
 }
+if (cli.flags.has("--adapted")) {   // PART 136 (a), registered first: light adaptation at the front end, an option; a check whose outcome is arithmetic
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--gain-at", "--reach", "--edge-velocity", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --adapted goes with --gf --per-cell alone"); process.exit(2); }
+    const out = path.join(ENG, "brain", "lplc2PopulationAdapted.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --gf --per-cell --adapted --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(out, "utf8")), grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el);
+        const same = run.runs.map((r) => { const ref = pos.population.find((p) => p.rv === r.rv).trace; return { id: r.id, same: r.trace.length === ref.length && r.trace.every((x, i) => x === ref[i]), x: pos.scale * Math.max(...r.trace) / run.Lpk }; });
+        console.log(`[takeLplc2Population] PART 136 (a): ${run.runs.length} runs with light adaptation (frames x 0.5 / the background), against Part 102's committed traces at (50, 11)`);
+        for (const r of same) console.log(`  ${r.id.padEnd(26)} ${r.same ? "EQUAL to the bit" : "DIFFERS"}; x ${r.x.toFixed(3)}`);
+        console.log(`[takeLplc2Population] THE CHECK: ${same.every((r) => r.same) ? "ADAPTED AS PREDICTED" : "THE ADAPTATION IS NOT AS DEFINED"}${same.every((r) => r.same) ? ` -- under it Part 134's reading I reads ${P.readReach134(same.map((r) => ({ id: r.id, x: r.x }))).word} on these runs (A and C were on 0.5, factor exactly 1)` : ""}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --adapted: would run Part 102's r/v 10 ms loom on 0.5 and Part 134's four bright-background looms through the right per-cell population with light adaptation, and write the traces to ${rel(out)}; pass --write to run (once: Part 136 is registered)`); process.exit(0); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el);
+    const cal = JSON.parse(fs.readFileSync(CAL93, "utf8")), R = rightPerCellOf93(), loom102 = P.gridPositions95("R").find((q) => q.az === P.ACHE55.az && q.el === P.ACHE55.el), placed = P.placeCellsCalibrated(cal, { centre: loom102 });
+    const Lpk = pos.scale * Math.max(...pos.population.find((p) => p.rv === 0.04).trace), runs = [];
+    const one = (id, rv, bg) => { const tl = P.loomTimeline(rv), r = P.runLoom(rv, placed.cells, { cellOf: R.cellOf, timeline: tl, frameOf: P.adaptedFrameOf((k) => P.reachFrame(tl.theta(k), { bg })) }); runs.push({ id, rv, bg, trace: r.trace }); console.log(`[takeLplc2Population] Part 136 (a), ${id} done`); };
+    one("r/v 10 on 0.5, adapted", 0.01, 0.5);
+    for (const rv of P.REACH134.rvs) one(`B r/v ${rv * 1000} bright, adapted`, rv, P.REACH134.brightBg);
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 136 (a)", from: rel(gridIn) + " at (" + P.ACHE55.az + ", " + P.ACHE55.el + ")", counted: placed.cells.filter((c) => c.counted).length, level: P.ADAPT136.level, Lpk, runs }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--gf --per-cell --adapted --read)`);
+    process.exit(0);
+}
+if (cli.flags.has("--gain-at")) {   // PART 136 (b), registered first: Part 120's budget principle on each loom; DIV against SUB on the fly's four peak times at every match
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--adapted", "--reach", "--edge-velocity", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --gain-at goes with --gf --per-cell alone"); process.exit(2); }
+    const out = path.join(ENG, "brain", "lplc2PopulationGfGainAt.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), p121In = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --gf --per-cell --gain-at --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(out, "utf8")), fly = JSON.parse(fs.readFileSync(FLY93, "utf8")), eRead = fly.eRead / 1000, ms = (x) => (x * 1000).toFixed(1);
+        const tFly = (rv) => fly.points.find((q) => Math.abs(q.rv - rv) < 1e-12).tPeakMs / 1000;
+        console.log(`[takeLplc2Population] PART 136 (b): Part 120's budget principle matched on each loom; four peak times against the fly (${rel(FLY93)})`);
+        const words = [];
+        for (const m of run.matches) {
+            if (!m.gain) { console.log(`  matched on r/v ${m.rv * 1000} ms: NO GAIN SPENDS THE BUDGET (${m.why})`); words.push({ rv: m.rv, word: null }); continue; }
+            const rows = (form) => m.rows.map((r) => ({ rv: r.rv, tGF: r[form], tFly: tFly(r.rv) })), mD = meanErr93(rows("div"), "tGF"), mS = meanErr93(rows("sub"), "tGF"), w = P.readMatch136(mD, mS);
+            words.push({ rv: m.rv, word: w });
+            console.log(`  matched on r/v ${m.rv * 1000} ms: b ${m.gain.b.toFixed(4)}, a ${m.gain.a.toFixed(4)} (SUB = W_LPLC2 x ${(1 - m.gain.a).toFixed(4)}); DIV ${m.rows.map((r) => ms(r.div)).join(" / ")}; SUB ${m.rows.map((r) => ms(r.sub)).join(" / ")} ms`);
+            console.log(`      mean |error| DIV ${ms(mD)} ms, SUB ${ms(mS)} ms -> READING 1: ${w}; Part 57's: DIV ${P.readFly57(rows("div"), eRead)}, SUB ${P.readFly57(rows("sub"), eRead)}`);
+        }
+        const b0 = run.matches.find((m) => m.gain).rows, rowsB = (form) => b0.map((r) => ({ rv: r.rv, tGF: r[form], tFly: tFly(r.rv) }));
+        console.log(`  the fly: ${b0.map((r) => ms(tFly(r.rv))).join(" / ")} ms; reported, gain-free: BASE ${ms(meanErr93(rowsB("base"), "tGF"))} ms, NONE ${ms(meanErr93(rowsB("none"), "tGF"))} ms`);
+        console.log(`[takeLplc2Population] READING 2 (over the matches): ${P.readMatches136(words)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --gain-at: would match Part 120's budget on each of the r/v ${P.ADAPT136.matches.map((r) => r * 1000).join(", ")} ms looms, check the r/v 40 match is Part 121's exactly, and write each match's gain and four peaks to ${rel(out)}; pass --write to run (once: Part 136 is registered)`); process.exit(0); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el), p121 = JSON.parse(fs.readFileSync(p121In, "utf8"));
+    const lc4For = (stim) => P.sigmoidLc4Of96(stim, grid.fit, grid.sv), matches = [];
+    for (const R of P.ADAPT136.matches) {
+        let gain; try { gain = P.pvlpGainAt136(R, pos.population.find((p) => p.rv === R).trace, pos.scale); } catch (e) { if (!/no divisive gain spends the budget/.test(e.message)) throw e; matches.push({ rv: R, gain: null, why: e.message, rows: null }); continue; }
+        const rows = pos.population.map((p) => { const stim = GF.loomStimulus(p.rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), o = { lc4Of: lc4For(stim) }, pk = (form) => P.gfWithPvlp011(p.rv, p.trace, pos.scale, { ...o, form, b: gain.b, a: gain.a }).peak.t;
+            return { rv: p.rv, base: pk("base"), div: pk("div"), sub: pk("sub"), none: pk("none") }; });
+        matches.push({ rv: R, gain, rows });
+    }
+    const m40 = matches.find((m) => m.rv === 0.04);
+    if (!m40 || !m40.gain || JSON.stringify(m40.gain) !== JSON.stringify(p121.gain) || m40.rows.some((r, i) => ["base", "div", "sub", "none"].some((f) => r[f] !== p121.rows[i][f]))) { console.error("[takeLplc2Population] STOPPED (Part 136's check): the r/v 40 ms match is not Part 121's gain and peaks exactly; nothing written"); process.exit(2); }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 136 (b)", from: [rel(gridIn) + " at (" + P.ACHE55.az + ", " + P.ACHE55.el + ")", rel(p121In)], delay: P.DELAY59, scale: pos.scale, matches }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- the r/v 40 ms match reproduced Part 121's gain and four peaks exactly; commit it before reading it (--gf --per-cell --gain-at --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--reach")) {   // PART 134 (registered first): a model-only instrument check -- looms to larger final sizes, doubled contrast, two looms at once; x = L / L_pk and, for A and B, DIV's and SUB's shares
-    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--edge-velocity", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --reach goes with --gf --per-cell alone"); process.exit(2); }
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--adapted", "--gain-at", "--edge-velocity", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --reach goes with --gf --per-cell alone"); process.exit(2); }
     const out = path.join(ENG, "brain", "lplc2PopulationReach.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), gainIn = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json");
     if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
     const G = P.REACH134;
@@ -297,7 +362,7 @@ if (cli.flags.has("--reach")) {   // PART 134 (registered first): a model-only i
     process.exit(0);
 }
 if (cli.flags.has("--edge-velocity")) {   // PART 132 (registered first): discs growing at a constant angular velocity at Ache's position, Part 121's forms (and NONE); readings 0 and 1 (no fly number kept: S3D labels no velocity)
-    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--reach", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --edge-velocity goes with --gf --per-cell alone"); process.exit(2); }
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--adapted", "--gain-at", "--reach", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --edge-velocity goes with --gf --per-cell alone"); process.exit(2); }
     const out = path.join(ENG, "brain", "lplc2PopulationGfEdgeVelocity.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), gainIn = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), flyIn = path.join(ENG, "brain", "ache2019FigS3dS4a.json");
     if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
     const G = P.EDGEVEL132, fly = JSON.parse(fs.readFileSync(flyIn, "utf8"));
@@ -341,7 +406,7 @@ if (cli.flags.has("--edge-velocity")) {   // PART 132 (registered first): discs 
     process.exit(0);
 }
 if (cli.flags.has("--pop-on")) {   // PART 122 (registered first): discs that pop on at Ache's position, Part 121's three forms (and NONE), each form's LPLC2 share against the fly's (Figure S3B)
-    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--reach", "--edge-velocity", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --pop-on goes with --gf --per-cell alone"); process.exit(2); }
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--adapted", "--gain-at", "--reach", "--edge-velocity", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --pop-on goes with --gf --per-cell alone"); process.exit(2); }
     const out = path.join(ENG, "brain", "lplc2PopulationGfPopOn.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), gainIn = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), flyIn = path.join(ENG, "brain", "ache2019FigS3B.json");
     if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
     const G = P.POPON122;
