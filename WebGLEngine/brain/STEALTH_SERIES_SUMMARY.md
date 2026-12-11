@@ -1,4 +1,4 @@
-# The stealth series, summarised (89 rounds, numbered 1 to 91; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (90 rounds, numbered 1 to 92; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -135,6 +135,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 89 | the crab model's response to stripes moving UP (40 new runs) | NOT SUPPORTED as registered (the up response is identical at every g and q; both added terms are downward-only by construction; up - down +0.06 to +0.57 in R); separates the crab model from the direction-blind Zhou unit |
 | 90 | prediction table for a new experiment with stripes moving down and up, and trials per arm | SUPPORTED as registered (crab model: up above down by +0.27 and +0.31, 39 to 50 trials per arm; Zhou unit: no difference, thousands per arm); file `brain/PREDICTION_TABLE_NEW_EXPERIMENT.md` |
 | 91 | the held-out selection over a grid drawn without the animals (240 new runs) | NOT SUPPORTED (model - M1 +4.14 [-1.98, +10.65] at G1, +5.87 [+1.14, +11.14] at G2; the gain is no longer mostly static; softens Round 88's withdrawal, not established at G1) |
+| 92 | bootstrap that redoes the selection and the readout inside every resample | NOT SUPPORTED (model - M1 +4.14 [-7.57, +13.56] and +5.87 [-5.35, +16.75] on the random grid; all four intervals include 0, half-widths about 10) |
 
 
 ## 9. Reproducing
