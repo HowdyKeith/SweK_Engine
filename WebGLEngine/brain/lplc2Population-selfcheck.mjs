@@ -86,6 +86,10 @@
 //   C6 W*'s rows computed with s x 2.27 1 | C7 reading 2 against the farther form 1 | C8 reading 1 on the s rows with a 50 ms read error (FIRST 0 red: on the committed run the
 //   W* and s peaks are identical and AS THE FLY is the widest word, so the read row could not see it; the route's source check now pins reading 1's line, and C8 was re-run red) |
 //   C9 --s3c let through 1.
+// 2026-12-11 -- PART 142 (section 53): 7 mutants, 6 of brain/ache2019FigS4aTraces.json (on a backup copy) and 1 of tools/ship/takeLplc2Population.mjs, each restored; 7 red by name:
+//   D1 column 2's trace end moved to 400 ms 2 | D2 column 2 marked usable 1 | D3 the window moved to [50, 100) 1 | D4 column 3's held mean +0.1 mV 1 | D5 column 4's sigma doubled 1 |
+//   D6 two columns' traces extended past the window CONSISTENTLY (end, window count, mean and flag all recomputed) 1 -- reading 0's 'fewer than two' row is what catches it |
+//   D7 a --held route mentioned in the command 1.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -2061,6 +2065,23 @@ console.log("\n52. PART 140: V_i1 AT THE FLY'S SCALE (W* FROM S3C), NO PVLP011, 
         const w1 = P.readFly57(r.rows.map((y) => ({ rv: y.rv, tGF: y.flyW, tFly: tF(y.rv) })), fly4b.eRead / 1000), w2 = P.readLeft140(err(r.rows, "flyW"), Math.min(err(m40.rows, "div"), err(m40.rows, "sub")));
         ok("!! --read prints readings 1 and 2, each the word the gate computes from the committed run", rd.status === 0 && rd.stdout.includes("READING 1 (Part 57's rule): " + w1) && rd.stdout.includes("READING 2 (is anything left for PVLP011?): " + w2));
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--fly-i1", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --fly-i1 --write/.test(rd.stderr); })());
+}
+console.log("\n53. PART 142: THE HELD LEVEL ON FIGURE S4A -- THE FIGURE FILE PINNED (PART 143: TOO FEW COLUMNS, NO MODEL RUN)");
+{
+    const f = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS4aTraces.json"), "utf8")), S3B = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS3B.json"), "utf8"));
+    ok("!! the figure file: Part 142's, the supplement's PDF (the S3B sha256), page 5, the window [ramp end + 100, + 150 ms) as registered, 4 mV over the bar's pixels, the four velocities in order",
+        f.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 142" && f.pdfSha256 === S3B.pdfSha256 && f.page === 5 && f.windowAfterRampMs.join() === "100,150" && f.scaleBar.mvPerPx === Math.round(4 / f.scaleBar.px * 1e6) / 1e6
+        && f.columns.map((c) => c.velocityDegPerS).join() === "100,500,1000,2000");
+    const cols = f.columns;
+    ok("!! each column's arithmetic from its own trace: the ramp 90 / v, the window from it, the trace's end its last sample, the held mean the window's samples' mean, sigma the pre-stimulus samples' spread about 0",
+        cols.every((c) => { const pre = c.trace.filter((s) => s[0] < 0), win = c.trace.filter((s) => s[0] >= c.windowMs[0] && s[0] < c.windowMs[1]), last = c.trace[c.trace.length - 1][0];
+            return c.rampMs === 90 / c.velocityDegPerS * 1000 && c.windowMs[0] === c.rampMs + 100 && c.windowMs[1] === c.rampMs + 150 && last === c.traceEndMs && pre.length === c.preSamples
+                && win.length === c.windowSamples && (win.length === 0 || Math.abs(win.reduce((a, s) => a + s[1], 0) / win.length - c.heldMv) < 1e-3)
+                && Math.abs(Math.sqrt(pre.reduce((a, s) => a + s[1] * s[1], 0) / pre.length) - c.sigmaMv) < 1e-3 && Math.abs(pre.reduce((a, s) => a + s[1], 0) / pre.length) < 1e-3; }));
+    const usable = cols.filter((c) => c.traceEndMs >= c.windowMs[1] && c.windowSamples > 0);
+    ok("!! usable as registered: a column is usable only if its trace reaches the window's end; the file's flags agree; none reaches it, so reading 0 reads TOO FEW COLUMNS (fewer than two)",
+        cols.every((c) => c.usable === (c.traceEndMs >= c.windowMs[1] && c.windowSamples > 0)) && cols.every((c) => !c.stoppedOnGap) && usable.length < 2);
+    ok("!! no Part 142 model run exists (reading 0 stops the readings; a run would be numbers no reading uses)", !fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfHeld.json")) && !/--held/.test(SRC93));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

@@ -6392,3 +6392,38 @@ Keith, 2026-12-11: "register and run the S4A held-level test" (designed in chat 
 - The trace tool and its file, committed before the run.
 - `lplc2Population` adds the readings, gated in section 53.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --held [--write | --read]` writes `brain/lplc2PopulationGfHeld.json`, once, committed unread, read once.
+
+**Part 142 addendum, the figure read (2026-12-11, before any model run).** `tools/ache2019FigS4aTraces.py` read S4A's four black traces into `brain/ache2019FigS4aTraces.json`, from the same PDF (sha256 4cad34a4...).
+- 4 mV = 193 px. Every ramp fit's largest residual is under 0.5 px.
+- **One change on the way, to how the stimulus row's flats are found, not to how a value is read.** The first run stopped: column 1's stimulus row showed 17 bands of long ink runs, not 3. Column 1's shallow ramp breaks into horizontal pieces of about 20 px, and column 4's "2000 deg/s" label makes a 25 px band, while every flat is 53 px or longer. The minimum run is now 40 px, not Part 132's 20.
+
+## Part 143. PART 142's RESULT: TOO FEW COLUMNS. S4A's TRACES END BEFORE THE REGISTERED WINDOW; NO READING, NO MODEL RUN (2026-12-11; backlog `fly-pvlp011-or-weight`)
+
+| Column | Ramp | Trace ends | After the ramp | Window needed to | Usable |
+|---|---|---|---|---|---|
+| 100 deg/s | 900 ms | 1003.15 ms | 103.15 ms | 1050 ms | no |
+| 500 deg/s | 180 ms | 306.65 ms | 126.65 ms | 330 ms | no |
+| 1000 deg/s | 90 ms | 199.22 ms | 109.22 ms | 240 ms | no |
+| 2000 deg/s | 45 ms | 152.18 ms | 107.18 ms | 195 ms | no |
+
+**READING 0: TOO FEW COLUMNS.** No column's trace reaches the registered window [ramp end + 100, ramp end + 150 ms). Readings 1 and 2 are not made.
+
+**Checked before this was written: the traces really end there.**
+- In columns 2 to 4 the last near-black pixel in the trace row is the column where tracking stopped.
+- In column 1 the ink past the tracked end (to x 949) is the "LC11 x Kir, N=6" label (rows 962 to 1006); the trace, near row 1084, ends at x 891.
+- No trace stopped on a gap.
+
+**No model run was made.** Reading 0 stops the readings, and a run would be numbers no reading uses. Gate section 53 pins the figure file, recomputes each column's verdict from its own trace, and checks that no run exists.
+
+**The expectation that failed, and why.** I gave at least two usable columns about 90 %. That rested on a by-eye impression that columns 2 to 4 hold for about 300 ms after their ramps, which I also said in chat after Part 141. It was wrong: every trace ends 103 to 127 ms after its ramp. The window should have been checked against the figure's extent by the structure probe, which measured the bar and the band but not the traces' ends.
+
+**Seen, not read as results.**
+- The tool prints each column's held mean over whatever part of the window its trace covers (2 to 38 samples), and the file holds them.
+- They are not readings: none covers the registered window.
+- Each trace's pre-stimulus sigma is 0.060 to 0.090 mV, well under half the 0.54 mV the two scales differ by. **Had the traces reached the window, reading 1 would very likely have read PRECISE ENOUGH.**
+
+**What could still be done, and why it is not registered here.**
+- A window that fits all four traces, such as [ramp end + 50, ramp end + 100 ms), would make the test.
+- It would be registered after the traces, their shapes and those partial means had been seen, so it would not be blind, and it would have to say so.
+- At 50 ms after the ramp, the response to the ramp is still decaying in the fly and in the model, so the level is less "held" and more of the model's other terms enter it.
+- That is Keith's call.
