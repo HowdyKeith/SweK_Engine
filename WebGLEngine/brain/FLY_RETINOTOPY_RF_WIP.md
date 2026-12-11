@@ -6243,3 +6243,48 @@ The one direct measurement of the inhibition says two things:
 - It would need a fly measurement that PVLP011 alone changes (a PVLP011-silenced recording); none is in hand.
 
 **The fitted adaptation** stays blocked on a figure (Part 138 (2)).
+
+## Part 140. V_i1 AT THE FLY'S SCALE, NO PVLP011, AGAINST FIGURE 4B, REGISTERED (2026-12-11; backlog `fly-pvlp011-or-weight`; before its code and before any run)
+
+Keith, 2026-12-11: "register and run the fly-scaled V_i1 test", the first half of the form that keeps a fly-scaled V_i1 and adds PVLP011 (said in chat after Part 139).
+
+**WHY.** Part 139 found two things. The fly has a tonic inhibition that LPLC2 does not drive (S3C). Ache's printed W_i1 V_i1 is about twice it: the least-squares weight on V_i1's shape is W* = 1.116, against 2.27. Before any PVLP011 is added on top of a kept V_i1, the first question is whether anything is left on Figure 4B's peak times for PVLP011 to explain once the inhibition is the fly's size.
+
+**THE FORM (fixed now).**
+- Part 121's BASE exactly (`gfWithPvlp011`, form "base", Part 102's committed traces at (50, 11), DELAY59, Part 96's sigmoid LC4), with ONE change: W_i1 = W*.
+- W* is taken from `brain/lplc2PopulationGfS3c.json` (`wStar`, committed in Part 138's run), not re-derived and not typed.
+- **No free parameter.** W* comes from S3C, and Figure 4B never entered it.
+- **Identity check first:** with the printed constants, BASE's four peaks must equal Part 121's committed base rows (`brain/lplc2PopulationGfPvlp011.json`) exactly. Otherwise nothing is written.
+
+**THE READINGS (fixed now), against Figure 4B's four peak times (`brain/ache2019Fig4b.json`):**
+1. **Reading 1: Part 57's rule** (`readFly57`, as every round of this line): **AS THE FLY**, **IN PART** or **NOT AS THE FLY**.
+2. **Reading 2: is anything left for PVLP011?** BASE-W*'s mean |error| against the nearer of DIV and SUB on the fly's budget at Part 121's loom (Part 139's r/v 40 ms match, its committed rows):
+   - **PVLP011 IN V_i1's PLACE IS NEARER** if that form's mean |error| is lower by at least 1 ms;
+   - **THE FLY-SCALED V_i1 IS NEARER** if BASE-W*'s is lower by at least 1 ms;
+   - otherwise **NEITHER IS NEARER**.
+3. **What reading 2 decides (fixed now).**
+   - Only **PVLP011 IN V_i1's PLACE IS NEARER** leaves a gap on Figure 4B that a PVLP011 on top of the fly-scaled V_i1 could close. Then that second half is worth registering, as a fit with one held-out figure (Figure S4A's black traces, read by tool first).
+   - Either other word: there is no measurable gap on Figure 4B, and the second half is not registered on this figure.
+4. **Reported, no reading:**
+   - BASE-W*'s four peaks and mean |error|;
+   - printed BASE (4.3 ms) and NONE (2.8 ms) from Part 121;
+   - the same form with W_i1 = s × 2.27, s from Part 138's run (the 90 degree ratio rather than the least-squares weight), as a sensitivity.
+
+**EXPECTATIONS.**
+
+| Outcome | Expected |
+|---|---|
+| Reading 1: AS THE FLY | about 85 % (printed BASE and both PVLP011 forms were AS THE FLY in Parts 121 and 139) |
+| Reading 2: NEITHER IS NEARER | about 50 % (halving the inhibition moves BASE toward NONE's 2.8 ms; the PVLP011 forms on the fly's budget were 2.0 and 2.5 ms) |
+| Reading 2: PVLP011 IN V_i1's PLACE IS NEARER | about 40 % |
+| Reading 2: THE FLY-SCALED V_i1 IS NEARER | about 10 % |
+
+**What it would not say:**
+- That V_i1's cells are known. They are not; the model file says so.
+- Anything of amplitudes. Figure 4B is peak times only.
+- Anything of the left side.
+- Nothing in the default model changes.
+
+**The code, after this is committed:**
+- A frozen record and the reading for (2), gated in `brain/lplc2Population-selfcheck.mjs` section 52.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --fly-i1 [--write | --read]` writes `brain/lplc2PopulationGfFlyI1.json`, once, committed unread, read once.
