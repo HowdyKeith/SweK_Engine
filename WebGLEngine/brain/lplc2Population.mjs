@@ -1445,3 +1445,32 @@ export function readLeft140(mBase, mBest, g = FLYI1_140) {
     if (!Number.isFinite(mBase) || !Number.isFinite(mBest)) throw new Error("lplc2Population.readLeft140: two mean errors in seconds");
     return mBest + g.nearer <= mBase + 1e-12 ? "PVLP011 IN V_i1's PLACE IS NEARER" : mBase + g.nearer <= mBest + 1e-12 ? "THE FLY-SCALED V_i1 IS NEARER" : "NEITHER IS NEARER";
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// PART 144 (brain/FLY_RETINOTOPY_RF_WIP.md, registered before this code; NOT BLIND, said there): Part 142's readings on Figure S4A's level in [ramp end + 50, + 100 ms),
+// printed against fly-scaled V_i1. The fly's level from the committed trace arrays (brain/ache2019FigS4aTraces.json); the model's from Part 132's committed traces.
+export const HELD144 = Object.freeze({ windowS: Object.freeze([0.05, 0.1]), minColumns: 2 });
+const EDGE144 = 1e-9;   // frame times are k x 1 ms in floating point: a window edge is taken 1e-9 s early so a frame ON the edge is counted by its intended side
+/** The fly's level: the mean of the trace's samples ([t ms, mV re baseline]) with t in [ramp + w0, ramp + w1); usable if the trace reaches ramp + w1. */
+export function flyLevel144(trace, rampMs, g = HELD144) {
+    if (!Array.isArray(trace) || trace.length < 2 || !(rampMs > 0)) throw new Error("lplc2Population.flyLevel144: a trace of [t ms, mV] samples and the ramp's length in ms");
+    const lo = rampMs + 1000 * g.windowS[0], hi = rampMs + 1000 * g.windowS[1], w = trace.filter((s) => s[0] >= lo && s[0] < hi);
+    return { usable: trace[trace.length - 1][0] >= hi && w.length > 0, n: w.length, F: w.length ? w.reduce((a, s) => a + s[1], 0) / w.length : null };
+}
+/** The model's level: the mean of v over frames with t in [rampEnd + w0, rampEnd + w1), less its mean over t < 0 (seconds). */
+export function modelLevel144(t, v, rampEndS, g = HELD144) {
+    if (!Array.isArray(t) || t.length !== v.length || !(rampEndS > 0)) throw new Error("lplc2Population.modelLevel144: times and values of one length and the ramp's end in seconds");
+    const lo = rampEndS + g.windowS[0] - EDGE144, hi = rampEndS + g.windowS[1] - EDGE144, win = [], pre = [];
+    for (let k = 0; k < t.length; k++) { if (t[k] >= lo && t[k] < hi) win.push(v[k]); if (t[k] < -EDGE144) pre.push(v[k]); }
+    if (!win.length || !pre.length) throw new Error("lplc2Population.modelLevel144: the timeline does not cover the window and a stretch before t = 0");
+    return win.reduce((a, x) => a + x, 0) / win.length - pre.reduce((a, x) => a + x, 0) / pre.length;
+}
+/** READINGS 0-2 (Part 142's, unchanged), from the usable columns' { F, sigma, P, W }. */
+export function readHeld144(cols, g = HELD144) {
+    if (!Array.isArray(cols) || cols.some((c) => ![c.F, c.sigma, c.P, c.W].every(Number.isFinite))) throw new Error("lplc2Population.readHeld144: usable columns as { F, sigma, P, W }");
+    if (cols.length < g.minColumns) return { r0: "TOO FEW COLUMNS", r1: null, r2: null };
+    const mean = (f) => cols.reduce((a, c) => a + f(c), 0) / cols.length, sig = mean((c) => c.sigma), half = mean((c) => Math.abs(c.P - c.W)) / 2;
+    if (sig >= half) return { r0: null, r1: "THE TRACES ARE TOO NOISY TO TELL", r2: null, sig, half };
+    const D = mean((c) => Math.abs(c.P - c.F) - Math.abs(c.W - c.F));
+    return { r0: null, r1: "PRECISE ENOUGH", r2: D >= sig ? "THE FLY-SCALED V_i1 IS NEARER" : D <= -sig ? "THE PRINTED V_i1 IS NEARER" : "THE HELD LEVEL CANNOT TELL THEM APART", sig, half, D };
+}

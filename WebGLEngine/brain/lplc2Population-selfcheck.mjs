@@ -2081,7 +2081,7 @@ console.log("\n53. PART 142: THE HELD LEVEL ON FIGURE S4A -- THE FIGURE FILE PIN
     const usable = cols.filter((c) => c.traceEndMs >= c.windowMs[1] && c.windowSamples > 0);
     ok("!! usable as registered: a column is usable only if its trace reaches the window's end; the file's flags agree; none reaches it, so reading 0 reads TOO FEW COLUMNS (fewer than two)",
         cols.every((c) => c.usable === (c.traceEndMs >= c.windowMs[1] && c.windowSamples > 0)) && cols.every((c) => !c.stoppedOnGap) && usable.length < 2);
-    ok("!! no Part 142 model run exists (reading 0 stops the readings; a run would be numbers no reading uses)", !fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfHeld.json")) && !/--held/.test(SRC93));
+    ok("!! no Part 142 model run exists (reading 0 stops the readings; a run would be numbers no reading uses)", !fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfHeld.json")) && !/"--held"/.test(SRC93));   // Part 144: was /--held/, which Part 144's own route ("--held50") matches; narrowed to Part 142's exact flag
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
