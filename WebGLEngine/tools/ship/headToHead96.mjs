@@ -97,9 +97,13 @@ export function stepProblem(scene, x, v, n, opts = {}) {
 }
 
 // ---------- the converged reference: L-BFGS with Armijo backtracking over the free vertices ----------
-export function lbfgs(model, ctx, x0, cfg = LBFGS) {
+// H123: `energy` (optional) is another energy to minimise, { evaluate(x) -> { total, terms, grad }, difference(xa, xb) }; absent,
+// it is incrementalPotential's own with the exact gradient, as before.
+export function lbfgs(model, ctx, x0, cfg = LBFGS, energy = null) {
+    const ev_ = energy ? energy.evaluate : (y) => evaluate(model, y, ctx, { gradient: "exact" });
+    const diff_ = energy ? energy.difference : (a, b) => difference(model, a, b, ctx);
     const x = Float64Array.from(x0), N = x.length;
-    let ev = evaluate(model, x, ctx, { gradient: "exact" }), g = freeGradient(model, ev.grad), E = ev.total;
+    let ev = ev_(x), g = freeGradient(model, ev.grad), E = ev.total;
     const S = [], Y = [], R = [];
     const gmax = (v) => { let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(v[i])); return m; };
     let it = 0, best = gmax(g), bestAt = 0, stalled = false, restarts = 0;
@@ -121,7 +125,7 @@ export function lbfgs(model, ctx, x0, cfg = LBFGS) {
             const xt = new Float64Array(N);
             for (let i = 0; i < N; i++) xt[i] = x[i] - step * q[i];
             // Armijo on the energy DIFFERENCE, formed element by element (incrementalPotential's difference()).
-            if (difference(model, xt, x, ctx) <= 1e-4 * step * slope) { accepted = { xt, et: evaluate(model, xt, ctx, { gradient: "exact" }) }; break; }
+            if (diff_(xt, x) <= 1e-4 * step * slope) { accepted = { xt, et: ev_(xt) }; break; }
             step *= 0.5;
         }
         if (!accepted) { if (S.length && restarts < (cfg.restarts || 0)) { restarts++; S.length = Y.length = R.length = 0; continue; } break; }
