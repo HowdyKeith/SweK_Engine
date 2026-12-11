@@ -182,6 +182,10 @@ ok("WEIGHTS_FILES are the released manifest and its float32 body, both present b
    [C.WEIGHTS_FILES.manifest, C.WEIGHTS_FILES.bin].every((f) => fs.existsSync(path.join(ENG, "physics/learned/nedo", f))));
 
 console.log("\n9. DRAPE IS JUDGED AGAINST NEDO'S OWN FIXED POINT (H124, Keith's call, 2026-12-11)");
+// Section 9 sabotaged in a separate worktree (2026-12-11): DRAPE's yardstick set to "full" -> four rows red by name; the fixed-point branch
+// grading the full energy's difference against the fixed point -> first NOT caught (the "part once in contact" row still saw the two differ),
+// caught after the bit-for-bit row against H124's runArm was added; opts.yardstick ignored -> two rows red; H102's partOne not asking for the
+// full energy -> its row red.
 {
     ok("the yardsticks: DRAPE on NeDO's fixed point, HANG and TWIST (no contact) on the full energy",
        C.YARDSTICKS.DRAPE === "fixed-point" && C.YARDSTICKS.HANG === "full" && C.YARDSTICKS.TWIST === "full" && Object.isFrozen(C.YARDSTICKS));
