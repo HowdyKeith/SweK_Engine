@@ -2446,6 +2446,43 @@ Part A: TIES 50, BEATS 30, IS BEHIND 20. Part B: TIES 55, BEATS 30, IS BEHIND 15
 ### 7. What this does NOT say
 It does not say the best train-set size is 144 or 288 (a size axis of 12, 24, 36, 72, 144 and 288 is six points of four noisy seeds each, the sets nested), that more data cures the zigzag, or that the new ids 56000-56143 are as hard as the others (one draw of ids). A larger set is also a larger budget: the round holds iterations, not flights, fixed. The twin pairing across the same seed is not independent. It covers price 0.02 only.
 
+## Round H64, RESULT (2026-12-10): 288 IDS DO NOT LIFT THE CHAMPION -- IT TIES c02 AND IS BEHIND H32'S AND H41'S CHAMPIONS; THE GAP KEEPS NARROWING (0.048, 0.030, 0.027) AND THE FOUR ARE THE TIGHTEST GROUP, BUT THEY SPEND MORE POWER
+Searched and flown on a peer, not in the sandbox: peer job `rig-h64b` on Greener (Intel i7-6850K, 12 workers, win32). It re-runs `rig-h64`, which failed on 2026-12-04 before running because of a corrupt packed object in the peer's clone. The job ran at commit `9d87b01d5` (Keith's checkout's head when he submitted it), not the `355929c46` the submit commands named; the round's own files (`tools/ship/headToHead64*.mjs`) are identical at the two commits. Every seed resumed once, from iteration 1050. The logged search phase, the part after the resume, took 45,990 s (12.8 h). The flight took 209 s on ids 84200-84399, 160 s, dark and lit. The data was committed unread at `231772cd9` (the job log was not opened) and read once with `node tools/ship/headToHead64Cmd.mjs fly --from-json brain/rig-results/head-to-head64.json`. **All 16 checks pass.** Re-reporting left the data file unchanged.
+
+**The verdict, as printed (8 parts):** THE 288-ID CHAMPION TIES C02; THE 288-ID CHAMPION IS BEHIND H32'S CHAMPION; THE 288-ID CHAMPION IS BEHIND H41'S 144-ID CHAMPION; TWINS: 1 AHEAD, 1 BEHIND, 2 TIED; LOST SUBS IN THE 288-ID NETWORKS: NONE; GAP ORDER 72 > 144 > 288: YES; NETWORKS NOT BEHIND C02: 2 OF 4; FLIGHTS PER SEARCH 144 : 288 = 519008 : 1037696.
+
+**The numbers** (penalised priced score at 0.02, paired by id, 200 ids). Every seed started at 0.7303 (`wip` on the 288 ids). The champion at 1800 is `d288_26012` (held-out 0.7660, gap 0.0254 on the 288 ids); at 900, 1200 and 1500 the champions were 26014, 26014 and 26012.
+- **The champion against:** `c02` +0.0010 (se 0.0022; better 103, worse 97), TIES; `q02` -0.0010 (se 0.0027), TIES; H32's champion `s02_26011` -0.0064 (se 0.0031; better 71, worse 129), WORSE; H41's champion `d144_26013` -0.0114 (se 0.0042; better 70, worse 130), WORSE.
+- **Each 288-id network against its 144-id twin:** `d288_26011` -0.0009 (se 0.0021) and `d288_26012` +0.0031 (se 0.0019) tie; `d288_26013` is behind H41's champion `d144_26013` (-0.0167, se 0.0044); `d288_26014` beats `d144_26014` (+0.0078, se 0.0023).
+- **The generalisation gap** (train minus held-out at 1800, the mean over seeds): 72 ids 0.0478, 144 ids 0.0302, 288 ids 0.0266. Ordered, but the step from 144 to 288 (0.0036) is a fifth of the step from 72 to 144 (0.0176).
+- **Groups** (audit means at 0.02 of each group's four networks): 288-id 0.7602 (sd 0.0035), H41's 144-id 0.7619 (sd 0.0106), H32's 72-id 0.7492 (sd 0.0171). The 288-id four sit 0.0017 below the 144-id four; no registered part tests that difference.
+- **The audit at 0.02, in rank order:** `d144_26013` 0.7765, `s02_26011` 0.7715, **`d288_26012` 0.7651**, `d144_26012` 0.7620, `d288_26013` 0.7598, `d288_26014` 0.7594, `d144_26011` 0.7576, `d288_26011` 0.7567, `d144_26014` 0.7516, `s02_26012` 0.7481, `s02_26014` 0.7474, `s02_26013` 0.7299. The held-out pick chose the best of the 288-id four on the audit.
+- **Power** (mean of dark and lit): the 288-id four 4.63 to 5.20 kW, against `c02`'s 4.47 and H41's 4.25 to 4.60. Their extra power over the autopilot is +0.93 to +1.50 kW, against `c02`'s +0.76 and H41's +0.55 to +0.90. Their dark power is 5.21 to 5.78 kW.
+- **Lost runs:** none in the 288-id networks; H32's 72-id networks eleven between them (`s02_26013` eight); `d144_26013` two.
+- **Cost:** 1,037,696 flights per search against H41's 519,008 (1.9994 times).
+- **A coincidence, said plainly:** `d144_26013` reads 0.7765 here and in H65, on different audit ids (84200-84399 here, 85200-85399 there). The runs differ id by id (the first id scores 0.975 here, 0.685 there); the means agree to four places by chance.
+
+**What this shows.**
+- **Doubling the train set from 144 to 288 ids does not lift the champion.** It ties `c02`, as H41's and H65's 144-id champions do, and it is behind both H32's 72-id champion and H41's 144-id champion.
+- **The lever that keeps working is the spread, not the level.** The gap narrows again, the four 288-id networks are the tightest group here (sd 0.0035, like H65's new 144-id four at 0.0029), and none loses a run. The group's mean is within 0.002 of the 144-id group's.
+- **The 288-id networks buy their score with power.** Each spends more than `c02` and more than every 144-id network. At 0.04 their penalised gain falls to +0.049 to +0.063, against `c02`'s +0.071.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: TIES (50, the mode).
+  - Part E: no 288-id network loses a run (60).
+  - Part F: YES (65).
+  - Part G: 2 of 4 (30, the mode).
+  - Part H: the ratio within 5 percent of 2 (60; 1.9994).
+  - The champion's held-out value is not above H41's champion's 0.7818 (60; 0.7660).
+- **Missed:**
+  - Part B: IS BEHIND (15), not the modal TIES (55).
+  - Part C: IS BEHIND (15), not the modal TIES (60).
+  - Part D: 1 ahead (25), not the modal 2 (35).
+- **On the less likely side:** a restart interrupted the searches (40); every seed resumed from 1050.
+
+**What this does NOT say.** It does not say the best train-set size is 144 or 288: a size axis of 12, 24, 36, 72, 144 and 288 is six points of four noisy seeds each, the sets nested. The new ids 56000-56143 are one draw. The round held iterations fixed, not flights, so the 288-id searches spent twice the flights. The twins share a seed and are not independent. The group means are compared without a registered test. It covers price 0.02 only, and one commit (`9d87b01d5`).
+
 ## Round H65, REGISTERED (2026-11-22, before anything is built, searched or flown; H36 to H42, H44, H46, H49 to H51 and H54 to H63 are read; H43, H45, H47, H48, H52 and H53 are flown on the rig and their data is in hand, written up and read in no part of this registration; H64 is registered and not built): A DIFFERENT SEED SET AT 144 IDS -- DOES H41'S TIE REPLICATE?
 ### 1. Why
 H41's 144-id networks are the only result at 0.02 where the champion ties `c02` at the top of the audit and two of four are not behind it. It is **four seeds**, one champion chosen by held-out value on 40 ids, and every earlier "tie" in this series (H32's) fell to a new draw of seeds (H34, H49). This round runs **four new seeds on the same 144 ids** and asks whether the tie replicates: same train set (the 72 of H32 plus 50000-50071), same loop, same price, new seeds **26071-26074**, flown on a fresh audit next to H41's four stored 144-id networks and H32's four 72-id ones.
