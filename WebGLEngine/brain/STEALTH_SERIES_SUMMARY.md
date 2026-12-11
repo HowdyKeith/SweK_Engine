@@ -1,4 +1,4 @@
-# The stealth series, summarised (83 rounds, numbered 1 to 85; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (84 rounds, numbered 1 to 86; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -129,6 +129,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 83 | paired predicted-minus-observed high-contrast gap over crab resamples | SUPPORTED as registered, not blind (G1, G2, exponential intervals include 0; G3 under by 0.03 to 0.28; compatible with, not evidence of, agreement; constants and split post hoc) |
 | 84 | which crab term makes the high-contrast gap? (24 committed settings at G1 and G2) | SUPPORTED (texture masking q: high gap +0.03 / +0.05 at q 0 to +0.54 at q 1000; the drift gain adds less; one term moves both the high and low gaps, so the animals' pair lies between settings) |
 | 85 | held-out-by-crab selection of the crab setting by the gap vector | NOT SUPPORTED (beats no gap by 2 percent in squared error, not the pooled gap; fold-level observed gaps are noise-dominated) |
+| 86 | the drift gain's part in the high-contrast gap (60 new runs at g = 0) | NOT SUPPORTED, narrowly (g 0 mean high gap +0.041 against +0.215 at G1, +0.104 against +0.199 at G2; without drift and texture terms moving is ABOVE static: both added terms are needed for the animals' direction) |
 
 
 ## 9. Reproducing
