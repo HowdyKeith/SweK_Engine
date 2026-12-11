@@ -175,7 +175,8 @@ sec("5. THE LAB SCENE");
     ok("!! before the weights arrive the scene runs XPBD and says it is loading NeDO", s.cloth.solver === "XPBD" && s.cloth.frame === 1 && /XPBD matched, 5 it.*\(loading NeDO\.\.\.\)/.test(def.status(s)));
     release(); await gate; await new Promise((r) => setTimeout(r, 0));
     def.step(s, p);
-    ok("!! once they arrive it runs NeDO on the CPU and says so", s.cloth.solver === "NEDO" && s.cloth.frame === 2 && /^HANG  NeDO on the CPU \(JavaScript port\), 5 it  t 0\.007 s/.test(def.status(s)));
+    // 2026-12-10: the status names the self-contact switch (on by default; physics/learned/nedoLabFold-selfcheck.mjs holds it).
+    ok("!! once they arrive it runs NeDO on the CPU and says so", s.cloth.solver === "NEDO" && s.cloth.frame === 2 && /^HANG  NeDO on the CPU \(JavaScript port\), 5 it  self-contact on \(\d+ pairs\)  t 0\.007 s/.test(def.status(s)));
     s.lastCpu = 0; p.scene = 2; def.step(s, p);
     ok("!! a new scene starts again from rest (frame 1 of TWIST), positions drawn at four times the sheet's size", s.cloth.scene === "TWIST" && s.cloth.frame === 1 && Math.abs(s.state.pos[3 * 220] - 4 * s.cloth.x[3 * 220]) < 1e-15 && s.state.invMass[0] === 0 && s.state.invMass[1] === 1);
     const fdef = LS.labSceneDef(async () => ({ weights: W, network: async () => { throw new Error("device lost"); } }));

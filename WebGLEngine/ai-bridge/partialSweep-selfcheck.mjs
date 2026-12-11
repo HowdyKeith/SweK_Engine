@@ -58,7 +58,7 @@ ok("...and the bytes a sweep would reclaim are reported, not just the count",
             if (e.isDirectory()) { walk(p); continue; }
             if (!/\.(js|mjs)$/.test(e.name) || /partialSweep/.test(e.name)) continue;
             let s = ""; try { s = fs.readFileSync(p, "utf8"); } catch { continue; }
-            if (/\+\s*["'`]\.part(ial)?["'`]/.test(s)) writers.push(path.relative(ROOT, p));
+            if (/\+\s*["'`]\.part(ial)?["'`]/.test(s)) writers.push(path.relative(ROOT, p).replace(/\\/g, "/"));
         }
     })(ROOT);
     ok("!! the write-then-rename idiom is REAL and widespread in this tree, not a guessed cause",

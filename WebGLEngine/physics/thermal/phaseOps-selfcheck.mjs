@@ -78,11 +78,11 @@ function walk(startFile) {
         const src = fs.readFileSync(f, "utf8");
         for (const spec of specifiersOfRaw(src)) {
             const r = resolveSpec(spec, f);
-            if (r === null) bare.push({ file: path.relative(ENG, f), spec });
+            if (r === null) bare.push({ file: path.relative(ENG, f).replace(/\\/g, "/"), spec });
             else queue.push(r);
         }
     }
-    return { modules: [...seen].map((f) => path.relative(ENG, f)), bare };
+    return { modules: [...seen].map((f) => path.relative(ENG, f).replace(/\\/g, "/")), bare };
 }
 
 // ---- 1. THE GRAPH A BROWSER WOULD HAVE TO RESOLVE --------------------------------------------------------

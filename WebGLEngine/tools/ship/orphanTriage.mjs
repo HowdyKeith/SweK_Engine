@@ -269,7 +269,7 @@ export function classify({ list = null, cov = null, spawn = null, refs = null } 
     const sites = spawn || spawnSites();
     const spawnedBy = (r) => {
         const base = path.basename(r);
-        return [...sites.entries()].filter(([, s]) => s.includes(base)).map(([f]) => path.relative(PROJ, f));
+        return [...sites.entries()].filter(([, s]) => s.includes(base)).map(([f]) => path.relative(PROJ, f).replace(/\\/g, "/"));
     };
     // *** ASK THE RESOLVER FOR THE RIGHT QUESTION, NOT "ANY GATE" -- THAT ONE IS ALREADY GUARANTEED TRUE. ***
     // A first attempt here widened hasOwnGate to "consumers.every(isGate)", reusing the exact check actionable()

@@ -317,7 +317,7 @@ export function census({ root = ENG, files = null, shapes = true } = {}) {
         bySig[sig] = (bySig[sig] || 0) + 1;
         if (shapes) {
             filesScanned++;
-            for (const s of suspectCalls(src, sig)) suspects.push({ file: path.relative(root, g), ...s });
+            for (const s of suspectCalls(src, sig)) suspects.push({ file: path.relative(root, g).replace(/\\/g, "/"), ...s });
         }
     }
     return {
@@ -1018,10 +1018,20 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // nameFirst +1 each; the rest held. Read off the gate's own census.
     // 2026-12-08 -- +1 gate, ui/dockNotify-selfcheck.mjs (the dock's cards and the peer job request waiting for approval), which defines its own name-first ok():
     // usesOk, definesOk and nameFirst +1 each; the rest held. Read off the gate's own census.
+    // 2026-12-09 -- +23 gates, another chat's rounds on this branch since the dock card (b59287ad0..d65592334): the bomber series' 20 gates under
+    // tools/ship/ (bomberBoomZoom, DiveShape, GunDive, JetBreak, JetClass, JetReattack, JetSecondPass, JetSlide, ReattackApproach, ReattackHeading,
+    // ReattackLineup, ReattackRecord, ReattackStraight, ScaleToday, SecondPass, SecondPassAngle, SecondPassPhase, ShortDive, SyncDive, TurretReach),
+    // brain/sleighRun, render/xmasPack and tools/ship/sleighPage; each defines its own name-first function ok(name, ...), so usesOk, definesOk and
+    // nameFirst rose by 23 each; distinctDefinitions, condFirst and unknownSignature held. Those rounds never re-took this census, so the branch was
+    // red here since the first of them landed; found by running it before Part 131's registration. Read off the gate's own census.
     // v4943 -- the merge of six chat branches and H96-H102: +61 gates, usesOk/definesOk/nameFirst +61 each, one new
     // distinct definition (57 -> 58). Read off the gate's own census, not set.
-    gates: 2891, usesOk: 2860, definesOk: 2811, importsOk: 0,
-    distinctDefinitions: 58, nameFirst: 2697, condFirst: 100, unknownSignature: 63,
+    // 2026-12-09 -- +1 gate, render/timingRule-selfcheck.mjs (section 209's timing rule), which defines its own name-first ok(name, cond, detail):
+    // usesOk, definesOk and nameFirst +1 each, and that ok() is a new distinct definition (58 -> 59). Read off the gate's own census.
+    // v4944 -- the merge of six chat branches with the NeDO/three/TailRemote line: +17 gates past the v4943 reading (2892 -> 2909), each defining
+    // its own name-first ok(): usesOk, definesOk and nameFirst +17 each; two new distinct definitions (59 -> 61). Read off the gate's own census.
+    gates: 2909, usesOk: 2878, definesOk: 2829, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2715, condFirst: 100, unknownSignature: 63,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

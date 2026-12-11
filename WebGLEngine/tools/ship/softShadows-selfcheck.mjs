@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 import * as CL from "../../render/clusteredLights.mjs";
 import { fogCPU, fogLightsOf, fogImportance, MAX_FOG_LIGHTS } from "../../render/volumetricFog.mjs";
 import { invert4 } from "../../render/gizmo.mjs";
-import { PRESENT_ARGS } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 
 const require = createRequire(import.meta.url), { chromium } = resolvePlaywright(require), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");

@@ -172,7 +172,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         reason: "removeCluster " + dir + (p.incomplete ? " (reachability INCOMPLETE: " + p.computedCount + " computed import() call(s))" : ""),
         tag: "removeCluster",
     });
-    if (saved) console.log(`  recovery archive: ${path.relative(ENG, saved.path)}  (${saved.count} file(s))`);
+    if (saved) console.log(`  recovery archive: ${path.relative(ENG, saved.path).replace(/\\/g, "/")}  (${saved.count} file(s))`);
     for (const d of p.del) fs.rmSync(path.join(ENG, d), { force: true });
     console.log(`\ndeleted ${p.del.length} files.`);
 }

@@ -47,11 +47,11 @@ const P = (f) => path.join(ROOT, f);
 
 // ---- 2. THE CLOSURE IS REAL AND CONTAINS THE THING THAT BROKE ----------------------------------------------------
 {
-    const c = [...importClosure(P("paramecium.html"), ROOT)].map((f) => path.relative(ROOT, f));
+    const c = [...importClosure(P("paramecium.html"), ROOT)].map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     ok("!! paramecium.html's closure CONTAINS bandit.mjs", c.some((f) => f.endsWith("bandit.mjs")),
        c.length + " files: " + c.join(", ") +
        ". THAT IS THE ENTIRE POINT: THE DAY bandit.mjs CHANGES, paramecium.html RE-RUNS. The closure is found by matching BOTH QUOTE STYLES -- v2594's audit could not see this exact file because I grepped `from \"...\"` with DOUBLE quotes and paramecium.html line 99 uses SINGLE quotes. THE INSTRUMENT HAD A HOLE IN IT.");
-    const b = [...importClosure(P("blobarium.html"), ROOT)].map((f) => path.relative(ROOT, f));
+    const b = [...importClosure(P("blobarium.html"), ROOT)].map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     ok("...and blobarium.html's closure finds box3dLoader through an ABSOLUTE spec", b.some((f) => f.includes("box3dLoader")),
        b.length + " files. An absolute spec means the SERVER ROOT, NOT the filesystem root -- that distinction cost v2597 a whole round when box3dLoader's \"/vendor/box3d/box3d.js\" made Node report 'WASM not built yet' WHILE 970KB OF REAL WASM SAT ON DISK.");
 }

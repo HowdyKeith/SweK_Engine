@@ -112,7 +112,7 @@ console.log("\n3. telling a photograph from page furniture");
 console.log("\n4. the bookmarklet is generated, not maintained");
 {
     const onDisk = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
-    ok("!! the generated bookmarklet exists", onDisk.length > 0, path.relative(ENG, OUT));
+    ok("!! the generated bookmarklet exists", onDisk.length > 0, path.relative(ENG, OUT).replace(/\\/g, "/"));
     // *** REGENERATE AND COMPARE. *** A hand-edit of the generated file is the exact way the two copies start
     // to disagree, and it is invisible until an admin gets a wrong answer on a real post.
     ok("!! *** regenerating produces the SAME BYTES -- nobody hand-edited the copy ***", build() === onDisk,

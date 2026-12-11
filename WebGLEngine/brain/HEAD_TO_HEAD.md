@@ -4370,3 +4370,496 @@ Searched and flown on a peer, not in the sandbox: peer job `rig-h88` on Greener 
 **Expectations, hit and missed (registered in section 5).** Held: Part A BEATS (92); Part B BEATS (88); Part C BEATS (45); Part E a network loses a run (60); Part F 4 OF 4 (70); Part G YES (80); Part H at 0.16 IS BEHIND H61's (60); the champion's held-out above `wip`'s start (95) and that start below -2.0 (85); no restart (75). Missed: **Part D, modal 3 AHEAD (it read 1 AHEAD, 2 BEHIND, 1 TIED; I gave 1 AHEAD 12); Part H at 0.32, modal IS BEHIND H75's (45; it TIES, 40); the champion below 0.5 kW (45; it is 0.51); the lowest audit run at or below 250 W (35; it is 368 W).**
 
 **What this does NOT say.** It does not say 0.64 is a price to fly at, or that 0.51 kW is the floor: one seed reached it. Four seeds are four draws; the champion is picked on 40 held-out ids. One audit of 200 ids.
+
+## Round H103, REGISTERED (2026-12-09, before anything is built or run; the user asked for this round): H98 ON A REAL GPU -- THE WGSL NETWORK'S CHECKS AND ITS SPEED ON THE RIG, AT THREE SHEET SIZES
+### 1. Why
+H98's part C (339.5 ms for the WGSL network against 86.2 ms in JavaScript on a 21x21 sheet) was measured on SwiftShader, a GPU emulated on this box's CPU, and says nothing about a real GPU. H98 registered "the rig's GPU runs check 1 on real hardware" and never entered the rig order (its command has only `run`, a phase the rig runner does not call). This round is that run. A 441-vertex sheet is a small dispatch, so the speed is also asked at two larger sheets.
+> (A) On the rig's GPU, is the WGSL forward pass within float32 tolerance of the port on H97's three fixtures? (B) Is the GPU-driven solver on HANG within 1e-6 m of the port? (C) Per network call, is the GPU faster than JavaScript on sheets of 21x21, 41x41 and 81x81? (D) The smallest of the three sides at which it is.
+
+### 2. What is run
+H98's `forwardCompare` and `solverCompare` unchanged, with H98's tolerances. The timing is H98's `timing` generalised to a square sheet of side s (the same input waves, the same mesh graph from the sheet's triangles, H96's spacing), with 3 untimed warm-up calls and **20 timed calls** for each side in {21, 41, 81}, JavaScript first then the GPU, the GPU call awaited to its read-back (as the lab page uses it). **The adapter must be a hardware one:** if its name matches SwiftShader, llvmpipe, lavapipe, "Microsoft Basic Render" or "software", the round writes NOT RUN and stops. Run by `tools/ship/headToHead103Cmd.mjs read` (the rig runner's phase), writing `brain/rig-results/head-to-head103.json`; the rig order gives it `gpu: required`.
+
+### 3. The checks
+(1) the adapter is hardware (else NOT RUN, not a failure of the network); (2) A's three fixtures ran; (3) B's three HANG steps and TWIST's first step ran; (4) every timing is a finite positive number of milliseconds over 20 calls for each of the three sides; (5) the weights are H97's file (sha and count as its manifest). A failed check writes NOT WEIGHED.
+
+### 4. The lines
+**A:** `WGSL FORWARD WITHIN FLOAT32 TOLERANCE OF THE PORT ON n OF 3 FIXTURES`. **B:** `GPU-DRIVEN SOLVER ON HANG WITHIN 1E-6 M OF THE PORT: <YES|NO>`. **C:** `GPU NETWORK PER CALL: 21X21 a MS / 41X41 b MS / 81X81 c MS AGAINST JAVASCRIPT d / e / f MS`. **D:** `SMALLEST SIDE AT WHICH THE GPU IS FASTER: <21|41|81|NONE>`. **REPORTED:** the adapter's vendor, architecture and description; the largest update difference per fixture; the TWIST three-step distance.
+
+### 5. Expectations, recorded BEFORE anything is built or run
+A: 3 OF 3, 85 percent. B: YES 80. D: NONE 50 (H98's kernel runs the whole network in ONE workgroup of 256 threads and reads back every call, so it does not use most of a GPU; a larger sheet adds work to that one workgroup); 21 at 15, 41 at 15, 81 at 20. The run finishing on the first attempt with every check green 70.
+
+### 6. What will be built
+`tools/ship/headToHead103.mjs` (the sheet input, the adapter rule, the timing, checks, report; reads nothing from disk), `tools/ship/headToHead103Cmd.mjs` (`read`, `--from-json`, and `--allow-software` for a smoke here that is written to `head-to-head103-smoke.json` and is never the result), `tools/ship/headToHead103-selfcheck.mjs`, and an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+The energy gradient stays on the CPU (as in H97 and H98), so this times the network alone, not a GPU cloth solver. It times one kernel shape, H98's single workgroup; a faster shape is a later round's. One rig, one GPU.
+
+## Round H104, REGISTERED (2026-12-09, before anything is built or run; the user asked for this round): H102'S ADJUDICATOR AT THE FULL 300 STEPS -- DOES THE ROUNDHOUSE STILL ACCEPT 10 ITERATIONS ON DRAPE?
+### 1. Why
+H102 Part I judged each iteration count over 60 steps (its registered `KEY.steps`) and accepted 10 on HANG and DRAPE and 20 on TWIST. H99's full 300-step run printed released-NeDO median gaps of 0.0501 / 0.0512 / 0.0166 on DRAPE at 5 / 10 / 20 iterations: **those numbers were seen before this registration**, against H96's reference rather than H101's, and they are why this round exists -- the cloth reaches the floor after step 60, and a 60-step judgement may not hold for a whole run. Wiring the proposer into the lab (the next item) waits on this.
+> (A) Over 300 steps, the cheapest count H102's adjudicator accepts on each sheet. (B) In how many of the three sheets is it the count it accepted over 60 steps?
+
+### 2. What is run
+H102's `partOne` unchanged except `steps: 300`, on H101's reference (H101's check 5 passed in all three rounds), released weights, the counts {5, 10, 20}, H102's thresholds unchanged (median gap at most **0.01** and largest gap at most **0.1**, every position finite, every pin at its target). One child process per sheet. Run by `tools/ship/headToHead104Cmd.mjs read`, writing `brain/rig-results/head-to-head104.json`.
+
+### 3. The checks
+(1) each count on each sheet ran its 300 steps or stopped on a non-finite position; (2) the reference is H101's and is recorded; (3) the weights are H97's file; (4) the thresholds and counts are H102's constants, read from `nedoClothProposer.mjs`, and the 60-step answers compared against are H102's recorded result (HANG 10, DRAPE 10, TWIST 20). A failed check writes NOT WEIGHED.
+
+### 4. The lines
+**A:** `OVER 300 STEPS THE ROUNDHOUSE ACCEPTS: HANG <k|NONE> / DRAPE <k|NONE> / TWIST <k|NONE>`. **B:** `THE SAME COUNT AS OVER 60 STEPS IN n OF 3`. **REPORTED:** for each sheet and count, the median and largest gap and the first step whose gap exceeds 0.1.
+
+### 5. Expectations, recorded BEFORE anything is built or run (H99's numbers above were seen; H101's reference is stronger, so they are a guide, not the answer)
+DRAPE: NONE 55, 20 at 30, 10 at 15. HANG: 10 at 70. TWIST: 20 at 65. B: 2 OF 3 at 45, 1 OF 3 at 25, 3 OF 3 at 20. Every check green on the first attempt 75.
+
+### 6. What will be built
+`tools/ship/headToHead104.mjs` (verdict, checks, report from H102's part-one tables; reads nothing from disk), `tools/ship/headToHead104Cmd.mjs` (`read`, `--from-json`, `--steps N` for a short smoke written to `head-to-head104-short.json`), `tools/ship/headToHead104-selfcheck.mjs`, and an entry in `tools/ship/rigOrder.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+It judges released NeDO only. A count accepted over 300 steps is accepted on these three sheets at H96's resolution; other scenes are not judged. It is not a speed measurement: the proposer's score stays H102's CPU figure.
+
+## Round H105, REGISTERED (2026-12-09, before anything is built or run; the user asked for this round as item 4 of 8): IS THE REFERENCE THE LOWEST MINIMUM NEAR CONTACT? MULTI-START ALONG H101'S TRAJECTORY
+
+### 1. Why
+H102's part II solved every step twice, once from the inertial prediction (cold) and once from NeDO's step (warm). On DRAPE steps 73 and 74, where the sheet meets the floor, the warm solve found a LOWER minimum than the reference, by up to 8e-6 of that step's denominator and under 1 mm apart. Every gap in H96-H104 is measured against the cold solve. If the cold solve can sit above another minimum, a gap can read smaller than it is by (E_ref - E_lowest) / den. H105 measures how often that happens, and by how much, over all three sheets and all 300 steps.
+
+### 2. What runs
+H101's reference config (`REFERENCES.h101`: memory 50, up to 5 restarts) along its own cold trajectory, on HANG, DRAPE and TWIST, 300 steps each, at H96's resolution. At each step, from the same state (x_n, v_n) and the same energy (`stepProblem`'s ctx, unchanged), six starts:
+- **COLD**: the inertial prediction. This is the reference, and the trajectory follows it.
+- **STILL**: x_n itself, with pins placed on the step's targets.
+- **NOISE-1..4**: the inertial prediction plus uniform noise in [-a, a] on every free coordinate, a = 2.5 mm (one tenth of the 25 mm spacing), from a seeded generator (mulberry32, seed = 100000*scene + 10*step + k). If the energy at a noisy start is not finite (a vertex pushed through a contact plane), the noise is halved, at most 3 times; a start still not finite is recorded as INVALID and not solved.
+
+No arm is run and no arm gap is computed. Nothing here has been run before registration.
+
+### 3. What is measured, per step
+- den = difference(x0_cold, x_ref) (H96's denominator); steps with den < 1e-15 are not graded, as in H96.
+- E_best = the lowest energy among CONVERGED starts (H96's 1e-8 N acceptance).
+- low = difference(x_ref, x_best) / den, >= 0 by construction. A step DISAGREES if low > 1e-9 (H102's AGREE).
+- dist = the largest vertex distance between x_ref and x_best.
+
+### 4. The verdict (one line)
+`THE REFERENCE IS SAFE NEAR CONTACT: YES` iff the largest `low` over every graded step of all three sheets is below 1e-3, ten times under H96's median threshold of 0.01. Otherwise NO, with the scene and step named. Beside it, per sheet: the count of disagreeing steps, the largest `low`, and the steps where it occurs.
+
+### 5. Checks (all must pass, or the report says NOT WEIGHED)
+1. The cold solve converges on at least 99.5% of its 900 solves (H101's bar on H101's reference).
+2. At least 3 of the 6 starts converge on at least 95% of graded steps.
+3. INVALID starts are at most 5% of the noise starts.
+4. Determinism: the first 3 steps of HANG, run twice, give bit-identical energies for every start.
+
+### 6. Predictions (made before anything was built)
+- SAFE: YES, 85%.
+- DRAPE has at least one disagreeing step: 80%. Its disagreements fall inside steps 50-120, where the sheet reaches the floor: 60%.
+- HANG and TWIST have no disagreeing steps: 50%.
+- Every check passes: 75%.
+
+### 7. What will be built
+`tools/ship/headToHead105.mjs` (starts, per-step rows, verdict, checks, report; reads nothing from disk), `tools/ship/headToHead105Cmd.mjs` (`read [--steps N]`, one child process per sheet; a short run writes `brain/rig-results/head-to-head105-short.json`, the full run `head-to-head105.json`), and `tools/ship/headToHead105-selfcheck.mjs`, sabotaged before it is trusted. Runs here (about 30 minutes on four cores), not on the rig: it needs no GPU and no weights.
+
+### 8. What this does NOT say
+Six starts cannot prove a minimum is the lowest; a YES says only that these starts found nothing meaningfully lower. It judges the reference at H96's resolution on these three sheets. It does not re-grade any arm: if NO, the rounds whose verdicts depend on a gap within `low` of a threshold are named, and re-grading them is a new round.
+
+## Round H106, REGISTERED (2026-12-09, before anything is built or run; the user asked for this as item 5 of 8): NEDO'S SELF-CONTACT, PORTED -- STAGE A: THE PAIRS AND THE ENERGY, HELD TO NEDO'S OWN KERNELS
+
+### 1. Why
+The port leaves NeDO's self-contact out: `incrementalPotential` reads `cloth_contact` and `cloth_friction` as zero, and the solver implements the no-pairs path only. So no cloth scene in the lab can fold onto itself. NeDO's self-contact has three parts: a detector (vertex-triangle and edge-edge pairs within a query radius, minus pairs within `filter_rings` = 2 rings of each other on the mesh), the contact energy and its friction (`_cloth_contact_terms`: the cubic potential of `contact_potential`, radius 0.002 m, stiffness 1000, and lagged friction), and DAT, the step projection that keeps a step from passing through the cloth. Stage A (this round) ports the first two and holds them to NeDO's own code. Stage B (H107, registered separately once A is read) ports DAT into the solver and runs NeDO and the reference on a folding scene.
+
+### 2. What is built
+- `physics/xpbd/clothSelfContact.mjs`: the topology filter (NeDO's `topology.py`, 2 rings), a brute-force candidate search with a uniform-grid broad phase (NeDO uses a spatial hash in Triton; the PAIRS are compared, not the hash), the vertex-triangle and edge-edge closest points with NeDO's culls, and the energy, friction and both gradients ("nedo" with the load held, "exact" with it differentiated, as for the body terms).
+- `incrementalPotential.evaluate` takes `ctx.clothPairs`: absent or empty, it returns exactly what it returns today (byte-identical terms and gradient); present, `cloth_contact` and `cloth_friction` are filled.
+- `tools/ship/nedoFixtures.py` gains a `--self-contact` mode that runs NeDO's own detector and energy on three cases and writes `tools/ship/nedo-contact-fixtures.json`. NeDO's detector is Triton (GPU-only), so the mode runs its pairs through NeDO's own Python candidate filter (`topology.py`) over all pairs, and NeDO's Warp energy kernels on the CPU. This is disclosed in the file.
+
+### 3. The three fixture cases
+- FOLDED: a 9x9 sheet folded in half along a row, the two halves 1.5 mm apart (inside the 2 mm radius), slightly perturbed.
+- CROSSED: two 5x5 strips of one mesh crossing at 1 mm, at an angle, so edge-edge pairs dominate.
+- CLEAR: the FOLDED sheet with the halves 5 mm apart: no pair in range, both terms exactly zero.
+
+### 4. Pass conditions (all must hold; the result says PORTED or NOT PORTED, naming each failure)
+1. Pairs: the port's vertex-triangle and edge-edge pair SETS equal NeDO's on all three cases.
+2. Terms: `cloth_contact` and `cloth_friction` within 1e-5 relative or 1e-12 J of NeDO's (its float32), as H96 held the body terms.
+3. Gradient: the port's "nedo" gradient within 1e-6 of the largest component on every case, as H96.
+4. Exact gradient: the "exact" gradient against central differences (h = 1e-8) within 1e-6 relative on FOLDED and CROSSED.
+5. Nothing else moved: every existing H96 fixture, and a 3-step H96 HANG reference, are bit-identical with no pairs passed.
+
+### 5. Predictions (made before anything was built)
+- PORTED on the first full run: 55%. Most likely failure: the edge-edge pair set (NeDO's parallel-edge cull and its 40 * separation_eps cutoff), 25%.
+- Exact gradient within 1e-6: 80%.
+
+### 6. What this does NOT say
+Nothing about NeDO's behaviour with self-contact, or the reference's on a folding scene: that is stage B. The grid broad phase is checked only through the pairs it yields on these cases. No speed is claimed.
+
+## Round H106, RESULT (2026-12-09): STAGE A: NOT PORTED -- check 3, and the miss is NeDO's float32 on near-parallel edges
+
+`node tools/ship/headToHead106Cmd.mjs read`, `brain/rig-results/head-to-head106.json`. Gate: `tools/ship/headToHead106-selfcheck.mjs` (8 sabotages; one was null and is replaced, see its header).
+
+**Amendment made while building, before any comparison ran.** Check 1 was registered as "the port's pair sets equal NeDO's". NeDO's detector is Triton and cannot run on a CPU, so there is no NeDO pair set. Check 1 became: the port's filter keys equal NeDO's own (from `topology.py`, written into the fixtures), and the port's grid search returns exactly the brute-force set. NeDO's energy was handed every pair its filter keeps.
+
+**A second thing found while building.** NeDO's `Energy` sizes its contact-gradient launch as `sm_count * 16 * 256`, and a CPU device reports 0 SMs, so the gradient kernels for self-contact launched no threads and NeDO's gradient left self-contact out entirely (the first fixtures showed it: identical gradients with and without pairs). The fixture maker now sets the launch to cover every pair, which is a grid stride and gives the same sums; it is listed as switch (5) in `nedoFixtures.py`.
+
+| case | pairs vt / ee | cloth_contact, port vs NeDO | cloth_friction, port vs NeDO | 'nedo' gradient vs NeDO (without pairs / self-contact part) | 'exact' vs central differences |
+|---|---|---|---|---|---|
+| FOLDED | 400 / 1068 | 6.054753e-2 vs 6.054755e-2 | 5.107848e-3 vs 5.107851e-3 | 9.84e-6 (7.97e-9 / 9.85e-6) | 1.54e-8 |
+| CROSSED | 297 / 747 | 2.489689e-2 vs 2.489690e-2 | 1.272535e-3 vs 1.272536e-3 | 8.26e-7 (1.47e-8 / 8.19e-7) | 8.65e-9 |
+| CLEAR | 400 / 1068 | 0 vs 0 | 0 vs 0 | 2.12e-6 (2.12e-6 / 0) | - |
+
+Checks: 1 PASS, 2 PASS (terms within 4.2e-7 relative), **3 FAIL** (FOLDED 9.84e-6 and CLEAR 2.12e-6 against 1e-6), 4 PASS, 5 PASS (H96's gate green; a 3-step HANG reference bit-identical to the tree before the port).
+
+**Why check 3 misses, measured after the result (not a registered test).** On FOLDED, every bit of the 9.85e-6 is in the self-contact part; without pairs the port matches NeDO to 8e-9. The fold lays edges almost exactly over each other: the smallest (ae - b^2)/(ae) in Warp's edge-edge closest point is 5.5e-6. Redoing those closest points with every operation rounded to float32 moves s and t by up to 6.8e-4 from the float64 values, which moves the friction's corner weights; the port's float64 gradient is the one central differences agree with (check 4, 1.5e-8). CLEAR's 2.12e-6 has no self-contact in it at all: it is the existing elastic port against NeDO's float32 on a sharply folded sheet whose largest gradient component is only 0.088, so the same absolute rounding is a larger fraction. Neither is a defect found in the port, but the registered bound was 1e-6 and it is missed, so the verdict stands as NOT PORTED. The bound is not moved.
+
+**Predictions.** PORTED on the first run (55%): wrong. The likeliest failure I named was the edge-edge pair set (25%): wrong, the pairs and terms matched; the miss was the gradient's float32 conditioning, which I did not predict. Exact gradient within 1e-6 (80%): right.
+
+**What follows.** The port is usable for stage B: its terms match NeDO's, its gradient matches central differences, and with no pairs it changes nothing. Stage B (DAT and NeDO's solver on a folding scene) is registered separately; any comparison there against NeDO's float32 on folded cloth should expect this conditioning and say so before it runs.
+
+## Round H105, RESULT (2026-12-09): THE REFERENCE IS SAFE NEAR CONTACT: YES (largest low 7.35e-7, DRAPE step 73)
+
+`node tools/ship/headToHead105Cmd.mjs read`, 906 s here on four cores; `brain/rig-results/head-to-head105.json`. All four checks pass: the cold solve converged on 898 of 900 (DRAPE's two misses again), at least 3 starts converged on all 898 graded steps, no noise start was invalid (the contact potential is a penalty, so no start's energy is ever infinite), and HANG's first steps repeat bit for bit.
+
+| sheet | graded steps | disagree (low > 1e-9) | largest low | at | found by | distance |
+|---|---|---|---|---|---|---|
+| HANG | 300 | 0 | 2.94e-13 | step 127 | NOISE-1 | 0.000 mm |
+| DRAPE | 298 | **1** | **7.35e-7** | **step 73** | NOISE-2 | 0.983 mm |
+| TWIST | 300 | 0 | 3.53e-11 | step 290 | NOISE-3 | 0.000 mm |
+
+**What it says.** Away from contact, every start ends at the reference's minimum to rounding. Only one step in 898 has a lower minimum, DRAPE's step 73, where the sheet first meets the floor: 7.35e-7 of the step's denominator, a configuration under 1 mm away. That is about 13,600 times below H96's 0.01 median threshold, so no gap any round has read can have crossed a threshold through the reference sitting in the wrong minimum.
+
+**What it does not say.** Six starts are not a search. H102's warm start (NeDO's step) found a lower minimum on steps 73 AND 74, by up to 8e-6; H105's six starts found 7.35e-7 on step 73 and nothing on step 74. So the starts here missed the minimum NeDO's step reached, and the true worst case near contact is at least 8e-6 (H102), not 7.35e-7. That is still 1,250 times below 0.01, so the conclusion holds, but the number in the verdict is a lower bound.
+
+**Predictions.** SAFE (85%): right. DRAPE has a disagreeing step (80%): right. Inside steps 50-120 (60%): right, step 73. HANG and TWIST have none (50%): right. Every check passes (75%): right.
+
+## Round H107, REGISTERED (2026-12-09, before anything is built or run; the user asked for stage B of item 5): NEDO'S SELF-CONTACT, STAGE B -- DAT WITH PAIRS IN THE SOLVER, AND A SHEET FOLDED ONTO ITSELF
+
+### 1. Why
+H106 ported the pairs and the energy. NeDO's solver also needs DAT with pairs (`nedo/collision/dat.py` and `separators.py`): for every vertex-triangle and edge-edge pair it finds a separating plane between the two primitives at the start of the move, splits the gap by how fast each side approaches, and cuts each vertex's move short (by gamma = 0.85) where it would cross its plane. That is what makes NeDO's steps intersection-free. Today's port has DAT's ball only (every fraction 1). Stage B adds the fractions, re-detects pairs whenever DAT refreshes its snapshot (as `Solver._truncate` does), feeds the pairs to the network's gradient, and runs the result on a sheet that folds onto itself.
+
+### 2. What is built
+- `physics/xpbd/clothSelfContact.mjs` gains DAT's fractions: `_expand_box` and the box cull, the zero-move skip, `vt_separator` and `ee_separator` (with `_certify_separator` and the candidate axes), `division_plane`, `plane_truncation_t` and `_pair_eps`, as written in NeDO.
+- `physics/learned/nedoSolver.mjs` takes `opts.selfContact = { faces, edges, filter, detect }`. Absent, the step is exactly today's (bit-identical). Present: pairs detected at the snapshot, the gradient with those pairs, DAT with fractions, and a re-detect at every refresh.
+- `tools/ship/nedoFixtures.py --self-contact-solver`: NeDO's own `Solver.step` on the CPU, 3 steps of 5 iterations, on a 7x7 sheet folded with its halves 1.5 mm apart and the upper half moving down at 0.5 m/s. NeDO's detector is Triton, so in this fixture BOTH sides use a detector that returns every pair the filter keeps (H106's, which the energy cannot tell from a radius search; DAT's box cull then decides). Disclosed in the file.
+- `tools/ship/headToHead107.mjs`, `headToHead107Cmd.mjs`, `headToHead107-selfcheck.mjs` (sabotaged before it is trusted).
+
+### 3. The scene: FOLD
+H96's 21x21 sheet at 25 mm, lying 1 mm above a floor (a plane at y = 0 through NeDO's body planes, as DRAPE's sphere). The far edge (row 20, all 21 vertices) is pinned and carried over on a half circle about the line y = 4 mm, z = the sheet's middle, from angle 0 to pi over the first 240 steps (0.8 s), then held, 7 mm above row 0. Gravity on, 300 steps, dt 1/300.
+
+### 4. The arms (each runs its own trajectory, 300 steps)
+- **NEDO-SC**: released NeDO, 20 iterations, self-contact on (radius detector, 0.02 m).
+- **NEDO-NOSC**: the same without self-contact (today's port).
+- **REF-SC**: H101's reference with the self-contact energy, pairs detected at x_n each step.
+Measured at every step's end: edge-triangle intersections (a segment through a triangle, no shared vertex), finiteness, pins on targets. Also, along REF-SC's trajectory, NEDO-SC's step from the reference's state (fresh history, as H102 part II), graded by H96's gap against REF-SC's solve.
+
+### 5. The verdict (one line)
+`NEDO WITH SELF-CONTACT STAYS INTERSECTION-FREE: YES` iff NEDO-SC has 0 intersections at all 300 steps, every position finite and every pin on target, AND NEDO-NOSC has at least one intersecting step. If NEDO-NOSC never intersects, the line reads `NOT A TEST` (the scene did not need self-contact). Otherwise NO, naming the first intersecting step. Beside it, reported: REF-SC's intersecting steps, and the gap's median and largest.
+
+### 6. Checks (all must pass, or NOT WEIGHED)
+1. NeDO's solver, step for step: the port's three steps within 1e-5 m of NeDO's (float32, folded cloth: H106 showed its conditioning); and every iteration's proposal, run from NeDO's own recorded state, within 1e-6 m.
+2. REF-SC's solve converges on at least 99.5% of its 300 steps.
+3. Without `selfContact`, a 3-step HANG solver run is bit-identical to the tree before this round, and H97's gate is green.
+4. Determinism: NEDO-SC's first 3 steps, run twice, bit-identical.
+
+### 7. Predictions (made before anything was built)
+- YES: 70%. NEDO-NOSC intersects at some step: 75%.
+- REF-SC has no intersecting step (it has no DAT; a line-search step could pass through the sheet): 60%.
+- Check 1 passes: 60%.
+- The gap's median below 0.01: 50%.
+
+### 8. What this does NOT say
+One scene, one resolution, released weights. NeDO's spatial hash is not ported or compared; the radius detector stands in for it. No speed claim. Contact between the cloth and a mesh body is not in this (the floor is a plane).
+
+### H107 AMENDMENTS (2026-12-09, while building, before the FOLD run or any arm has been run)
+1. **The solver fixture never cut a move.** At 0.5 m/s NeDO's network kept the halves apart on its own, so DAT's fractions were all 1 and check 1 would not have tested the separating planes. Added, under the same check 1 bounds: the same sheet at 3 m/s (`folded-fast`), and NeDO's `DAT.project` called directly on three proposed moves of the folded sheet (`through`: the halves pushed 4 mm and 1 mm through each other; `graze`: 1.2 mm; `apart`: moving away, a control that must cut nothing). Check 1 now also requires, on the direct cases, the SAME set of vertices cut as NeDO's and projected positions within 1e-6 m. (Seen while building: the port matches on all of them; the fast solver case still cut nothing.)
+2. **What the verdict counts.** NeDO's own DAT leaves 4 edge-triangle intersections on `through` and on `graze`, every one between an edge and a triangle that NeDO's 2-ring filter never pairs: rows two apart, laid over each other by a fold sharper than the mesh. DAT cannot act on a pair that is never detected, by NeDO's design. So the verdict now counts intersections **in DAT's scope**: an edge-triangle crossing is out of scope when both of the edge's ends are filtered against that triangle. The total, in and out of scope, is reported beside it for every arm. The rest of the verdict is unchanged.
+
+## Round H107, RESULT (2026-12-09): NOT WEIGHED (check 2: the reference converged on 294 of 300 steps) -- the line under it reads YES
+
+`node tools/ship/headToHead107Cmd.mjs read`, 769 s here; `brain/rig-results/head-to-head107.json`. Gate `tools/ship/headToHead107-selfcheck.mjs` (8 sabotages; one went 0 red at first and row 7 was added, see its header).
+
+**The registered result is NOT WEIGHED.** Check 2 requires the reference (REF-SC) to converge on at least 99.5% of its 300 steps; it converged on 294 (98.0%). The six it missed are steps 73, 175, 177, 284, 288 and 297. The rule is H96's, and the verdict is not weighed when a check fails, so the line below is reported, not concluded.
+
+**What the run shows, as reported:**
+
+| arm | steps with an intersection in DAT's scope | first | most at once | with any intersection | finite, pins |
+|---|---|---|---|---|---|
+| NEDO-SC (self-contact on) | **0** | - | 0 | **0** | yes, yes |
+| NEDO-NOSC (today's port) | 113 | step 188 | 540 | 113 | yes, yes |
+| REF-SC | 0 | - | 0 | 0 | yes, yes (294 converged) |
+
+- The verdict line under the checks reads `NEDO WITH SELF-CONTACT STAYS INTERSECTION-FREE: YES`. With self-contact on, NeDO never crossed the sheet, not even out of DAT's scope. Without it, the folding half passed through the lower half from step 188, and 273 crossings remained at step 300. So the scene does test self-contact.
+- **NeDO's step is far from the minimum while the cloth is in contact.** Along the reference's trajectory, NeDO's 20-iteration step has a gap with median 1.08 and largest 58 (steps 27-31). A gap above 1 means the step ends HIGHER in energy than the inertial start the reference begins from. Quartiles: 0.0051 / 0.046 / 1.08 / 10.9. On the cloth-only sheets (H99, H104) the gaps were mostly below 0.1. The floor contact over the whole sheet and the self-contact make NeDO's 20 iterations far from converged on this scene. Intersection-free is not accurate.
+- Check 1 passed: the port's DAT cuts exactly NeDO's vertices on NeDO's cases, and the solver with self-contact follows NeDO's for three steps within 5.8e-7 m. Check 3 and check 4 passed.
+
+**Predictions.** YES (70%): the line reads YES, but the round is NOT WEIGHED, so this is not counted as right. NEDO-NOSC intersects (75%): right. REF-SC has no intersecting step (60%): right. Check 1 passes (60%): right. The gap's median below 0.01 (50%): wrong, 1.08.
+
+**What follows.** The self-contact port is complete and agrees with NeDO's code; that does not depend on check 2. To WEIGH the intersection-free claim needs a reference that converges on FOLD. The six misses should be looked at (which stopping rule, how close) before any new reference is registered, as H101 did for DRAPE. I will not register one without asking.
+
+### H107, DIAGNOSIS OF THE SIX MISSES (2026-12-09, after the result; not a registered round, changes no verdict)
+
+A replay of REF-SC's 300 steps (same reference, same trajectory, 214 s; `brain/rig-results/head-to-head107-misses.json`), stopping at each step that did not converge, then re-solving those six states alone under other stopping rules. The steps are 0-based here (72, 174, 176, 283, 287, 296), which the result names 1-based.
+
+- **All six are the same failure: the line search found no step after the restarts were used up.** None stalled and none hit the iteration cap. Each ended with its largest gradient between 1.01e-8 and 1.38e-8, just above the 1e-8 bar, and an estimated energy above the minimum of about 3e-17 to 5e-17. They are near misses at float64's limit, the same kind as H99's DRAPE misses.
+- **It is the floor, not the self-contact.** The three misses while folding (72, 174, 176) had no self-contact pairs at all. In five of six the worst vertex sits at y = 0.00199-0.00200, exactly at the floor's 2 mm contact radius; in the sixth (296) it sits at 3.99 mm, resting on the lower layer one contact radius up.
+- **Starting again from where it stopped does nothing:** a second solve from the stopped point fails its first line search (0 iterations). A stall limit of 1000 and 50 restarts give results identical to the original, step for step.
+- **A different path does get there:** memory 100 with 20 restarts converges five of the six (gradient 1.1e-9 to 6.6e-9). Step 287 still misses (1.21e-8). Applied to the run, that would be 299 of 300 (99.7%), over the 99.5% bar, if the trajectory did not move. It was tried on the six states alone, so that is not shown.
+- **Effect on what H107 reported:** REF-SC had no intersections on these steps either. The gap leaves them out (null), so the 294 graded steps are unaffected.
+
+The bar is unchanged. A reference that weighs H107 would be registered as a new round (memory 100, 20 restarts, the 99.5% bar as is) before being run. That is for Keith to decide.
+
+## Round H108, REGISTERED (2026-12-09): H107 re-graded under a stronger reference
+
+**Why.** H107 came back NOT WEIGHED: its reference (H101's L-BFGS, memory 50, 5 restarts) converged on 294 of 300 FOLD steps, under the 99.5% bar. The diagnosis above found all six were line-search failures at about 1.0-1.4e-8 N, and that memory 100 with 20 restarts converged five of the six states when re-solved alone. Keith asked for this round on 2026-12-09.
+
+**NOT BLIND, AND SAID HERE.** H107's run has already printed every number. NEDO-SC and NEDO-NOSC do not use the reference, so their rows will be the same as H107's (both deterministic). Only REF-SC's trajectory, its convergence count and the gap pass can change. The six re-solved states were seen before this registration.
+
+**The reference.** `h108` = H96's L-BFGS with memory 100 and restarts 20; tolerance 1e-10, accept 1e-8, stall 100 and the 20,000-iteration cap all unchanged. It lives in `tools/ship/headToHead107.mjs` beside H107's `h101`, and H107's own run keeps `h101`.
+
+**The run.** `node tools/ship/headToHead107Cmd.mjs read --reference h108`, writing `brain/rig-results/head-to-head108.json`. The same three arms, the same gap pass, the same four checks. **Check 2's bar is unchanged: REF-SC converges on at least 99.5% of 300 steps (299 or more).**
+
+**Reading.** If all four checks pass, H107's verdict line is the result of H108: YES, NO or NOT A TEST as `verdictOf` prints it. If check 2 fails again, H108 is NOT WEIGHED and I will not try a third reference without asking.
+
+**Predictions.** Check 2 passes (299 or more): 55% (the five rescued states were tried alone; the trajectory will move and other steps may miss). The verdict line reads YES: 90% (NEDO-SC is unchanged). Weighed and YES together: 50%. The gap median stays within 10% of H107's 1.08: 80%. REF-SC has no intersection on any step: 90%.
+
+## Round H108, RESULT (2026-12-09): NOT WEIGHED (check 2: the stronger reference converged on 296 of 300 steps)
+
+`node tools/ship/headToHead107Cmd.mjs read --reference h108`, 718 s here; `brain/rig-results/head-to-head108.json`. Gate `tools/ship/headToHead107-selfcheck.mjs` row 8 (three sabotages; one null at first, logged in its header).
+
+- **Check 2 failed again: 296 of 300 (98.7%), against the bar of 299.** Better than H107's 294, not enough. The misses are now steps 162, 173, 284 and 298. Only 284 was also a miss under H101's reference. The five states the diagnosis rescued were rescued, but the stronger reference takes a slightly different path and misses elsewhere: the risk the registration named.
+- **Everything else is as H107 had it.** NEDO-SC and NEDO-NOSC are identical to H107's rows, checked byte for byte. The verdict line again reads YES: NeDO with self-contact never intersected; without it 113 steps did, from step 188. REF-SC never intersected. Checks 1, 3 and 4 pass.
+- **The gap is unchanged:** median 1.08, largest 58.0, over 296 graded steps (H107: 1.08, 58.0, over 294).
+
+**Predictions.** Check 2 passes (55%): wrong. The verdict line reads YES (90%): right. Weighed and YES (50%): wrong. Gap median within 10% of 1.08 (80%): right. REF-SC has no intersection (90%): right.
+
+**What follows.** As registered, no third reference without asking. Two rounds now put the FOLD reference at 98-99% under the 1e-8 N bar, every miss a line search at float64's limit next to a contact distance. A third reference of the same kind would be tuning until the count crosses the line. The question this leaves is whether 1e-8 N is a bar a contact-heavy scene can meet in float64 -- for Keith, not for me.
+
+**Decision (Keith, 2026-12-09):** H107 and H108 stay NOT WEIGHED, and the 1e-8 N bar is not loosened for contact scenes. No further reference is tried for FOLD.
+
+## Round H109, REGISTERED (2026-12-10): DAT's fractions in WGSL -- NeDO's self-contact on the GPU
+
+**Why, measured before registering.** The lab can now fold (2026-12-10: FOLD and a self-contact switch in physics/learned/nedoLabScene.mjs), and in the browser NeDO's network already runs on WebGPU (H98). What is left on the CPU of a folded 20-iteration step, profiled here on a folded FOLD sheet with 11,218 pairs: pair detection 46 ms (once per refresh), the energy gradient with the pairs 81 ms, and **DAT's per-pair fractions about 610 ms** (31 ms a call, 20 calls). The network was 1.9 s in JavaScript; on a GPU it is H103's question. So DAT's fractions are what keep a folded step slow once the network is on the GPU, and they are this round.
+
+**What is built.** `physics/learned/datWgsl.mjs`: a WGSL kernel with one thread per pair (vertex-triangle, then edge-edge) that ports `datFractions` from `physics/xpbd/clothSelfContact.mjs` line for line -- the box test, `vtSeparator` / `eeSeparator` with their candidate axes and `certify`, `divisionPlane`, `planeTruncationT` -- in float32, as NeDO's own DAT is (Warp, float32), and takes each vertex's minimum with an atomicMin on the fraction's bits (non-negative floats order as their bits). The solver's DAT call becomes a request its step body yields, like the network call (H98): `step()` answers it with the JavaScript port (so `step()` is unchanged, bit for bit), `stepAsync()` with the GPU kernel when it is given one (`opts.dat`), else with the port.
+
+**The checks (all must pass for the verdict to be weighed).**
+1. NeDO's three DAT cases (`tools/ship/nedo-contact-solver-fixtures.json`: through, graze, apart): the kernel cuts the same vertices NeDO cut, and the positions after the cut are within 1e-6 m of NeDO's (H107's check-1 bound).
+2. Agreement with the JavaScript port on three folded states (the lab gate's folded sheet at 3 m/s; the same at 0.5 m/s; and a FOLD state after 250 of NeDO-SC's steps): every vertex's position after the cut, origin + fraction x move, within 1e-6 m of the port's.
+3. NeDO's solver with the GPU fractions against the solver with the port's, three steps from the 3 m/s folded state at 20 iterations: every step's positions within 1e-5 m (H107's STEP_BOUND).
+4. Without `opts.dat`, `step()` and `stepAsync()` are bit-identical to the tree before this round (H107's 3-step HANG file, and a 2-step FOLD with pairs written before the build).
+
+**Verdict.** `WGSL DAT: PORTED` if 1-3 pass with 4; `NOT PORTED -- check k` naming the first failure of 1-3; NOT WEIGHED if 4 fails. **Reported, not graded:** milliseconds per DAT call, kernel against port, on this box's adapter (SwiftShader, a CPU emulation, so not a GPU timing); a rig timing can follow as a rig job.
+
+**Predictions.** Check 1 passes: 80%. Check 2 passes: 65% (float32 near-ties in which candidate axis wins can move a plane). Check 3 passes: 70%. The kernel is faster than the port on SwiftShader: 40%.
+
+**Amendments, 2026-12-10, before the run (what the gate showed while it was built, said in full).**
+1. *A bug the gate caught, fixed.* The kernel returned its read-back buffer whole, and that buffer is rounded up to 16 bytes: for NeDO's 49-vertex cases it handed back 52 fractions, and the 3 padding zeros counted as cut vertices (48, 30 and 3 against NeDO's 45, 27 and 0). Positions were unaffected. It now returns exactly n, and the gate has a row for it. After the fix, check 1 on NeDO's cases reads 45, 27 and 0, the same vertices, worst 1.26e-7 m.
+2. *Check 3 is likely to fail for a reason that is not the kernel, and the bar does not move.* Building the gate, one solver step at 5 iterations (not the registered 3 steps at 20) read 6.88e-5 m between the kernel's step and the port's. Tracing it: on that step's DAT call the kernel's fractions put every vertex within 4.98e-8 m of the port's, with the same 189 vertices cut; the later calls cut nothing. The solver then carries that difference about 1,400-fold. Rounding the PORT's own fractions to float32, with no kernel anywhere, moves the same step 3.20e-5 m; multiplying them by 1 + 1e-7 moves it 1.79e-5 m. So the registered 1e-5 m sits below what float32 fractions can reach in this solver. **Check 3 is graded as registered.** Added, reported and not graded: the same 3-step, 20-iteration comparison with the port's fractions rounded to float32 (`roundingFloor` in headToHead109.mjs), so the result can say how much of check 3's number is the float32 floor. The predictions stay as registered (check 3: 70%), and the result will grade them as written.
+
+## Round H110, REGISTERED (2026-12-10): does float32 in the edge-edge closest point explain H106's self-contact gap?
+
+**Why.** H106 missed check 3 on FOLDED by 9.84e-6 of the largest gradient component (bar 1e-6), and every bit of it was in the self-contact part (9.85e-6; without pairs 7.97e-9). The explanation offered then, measured after the result and not tested: the fold lays edges almost on top of each other (smallest (ae - b^2)/(ae) 5.5e-6), and Warp's edge-edge closest point in float32 moves s and t by up to 6.8e-4 from float64, which moves the friction's corner weights. This round tests that explanation directly. **Said before it runs:** H106's check 3 cannot be closed by it. CLEAR's 2.12e-6 contains no self-contact at all (the elastic port against NeDO's float32 on a sharp fold), so check 3 stays FAIL whatever this finds; what can be settled is FOLDED's self-contact share.
+
+**What is built.** `clothSelfContact.mjs` gets an optional `opts.closest = { ee, vt }` on `clothTerms` (and `resolvePair`), each a function with `edgeEdgeClosest` / `triangleClosest`'s signature; absent, the code path is the tree's. The round's library holds float32 emulations of both (every arithmetic result rounded with Math.fround, in the port's operation order, which mirrors Warp's), and computes the self-contact part of the 'nedo' gradient from `clothTerms` directly with H106's fixtures and pair sets. Arms: F64 (the port as it is), EE32 (edge-edge closest points in float32), EE32+VT32 (both).
+
+**Checks.**
+1. EE32 on FOLDED: the self-contact part of the gradient within 1e-6 of the largest component, against NeDO's (`grad - gradNoPairs` from `tools/ship/nedo-contact-fixtures.json`).
+2. Identity: with no `opts.closest`, F64's FOLDED and CROSSED self-contact parts reproduce H106's (9.85e-6 and 8.19e-7 at three figures), and H106's and H107's gates stay green.
+
+**Verdict.** `EXPLAINED` if check 1 passes; `PARTLY` if EE32's FOLDED gap is above 1e-6 but at most half of F64's; `NOT EXPLAINED` otherwise; NOT WEIGHED if check 2 fails. Reported, not graded: CROSSED under every arm, and EE32+VT32 on both.
+
+**Predictions.** EXPLAINED: 45%. PARTLY: 35%. NOT EXPLAINED: 20%. EE32+VT32 does better than EE32 on FOLDED: 40%.
+
+## Round H110, RESULT (2026-12-10): PARTLY -- float32 closest points take FOLDED's self-contact gap from 9.85e-6 to 1.0008e-6, a hair over the bar
+
+`node tools/ship/headToHead110Cmd.mjs read`, 13 s here; `brain/rig-results/head-to-head110.json`. Gate: `tools/ship/headToHead110-selfcheck.mjs` (16 sabotages, 15 red by name; the one null is logged in its header).
+
+| arm | FOLDED, self-contact part vs NeDO | CROSSED |
+|---|---|---|
+| F64 (the port) | 9.85e-6 | 8.19e-7 |
+| EE32 (edge-edge closest points in float32) | **1.0008e-6** | 7.91e-7 |
+| EE32+VT32 (both closest points in float32) | 8.76e-7 | 8.52e-7 |
+
+Check 1 FAIL by 0.08% (1.0008e-6 against 1e-6); check 2 PASS (F64 reproduces H106 at three figures, H106's and H107's gates green). **Verdict: PARTLY**, as registered: above the bar, at most half of F64's.
+
+**What it says.** Rounding the edge-edge closest point the way Warp does removes 90% of FOLDED's self-contact gap (9.84-fold), and rounding the vertex-triangle closest point too brings it to 8.76e-7, under the bar -- that arm is reported, not graded, and it was not the registered question. So H106's explanation holds in substance: the self-contact gap is NeDO's float32 closest points on a fold, mostly the edge-edge ones. What remains, about 9e-7 on both cases, is the rest of NeDO's float32 (the distances, normals and friction weights the emulation leaves in float64). CROSSED barely moves under any arm (7.9e-7 to 8.5e-7): it was never ill-conditioned, and its gap is that remaining float32 everywhere else.
+
+**H106's check 3 stays FAIL**, as said before the run: CLEAR's 2.12e-6 has no self-contact in it. Nothing in the port changes: its float64 closest points are the ones central differences agree with (H106 check 4), and `opts.closest` is off unless a caller hands one in.
+
+**Predictions.** EXPLAINED (45%): wrong, by 0.08%. PARTLY (35%): right. NOT EXPLAINED (20%): wrong. EE32+VT32 better than EE32 on FOLDED (40%): right.
+
+## Round H109, RESULT (2026-12-10): WGSL DAT: NOT PORTED -- check 3, and the check sits under the solver's own float32 floor
+
+`node tools/ship/headToHead109Cmd.mjs run`, here on SwiftShader; `brain/rig-results/head-to-head109.json`. Gate: `tools/ship/headToHead109-selfcheck.mjs`.
+
+| check | result | numbers |
+|---|---|---|
+| 1 NeDO's three DAT cases | PASS | through 45/45 cut, 1.26e-7 m; graze 27/27, 5.55e-8 m; apart 0/0 |
+| 2 against the port, three folded states | PASS | 3 m/s: 189/189 cut, 4.98e-8 m over 11,218 pairs; 0.5 m/s: 0 cut; FOLD after 250 NeDO-SC steps: 0 cut over 11,811 pairs |
+| 3 the solver, kernel vs port, 3 steps x 20 iterations | **FAIL** | 3.96e-4, 4.63e-4, 9.50e-4 m against 1e-5 m |
+| 4 identity without `opts.dat` | PASS | HANG and FOLD, `step()` and `stepAsync()`, bit for bit |
+
+Reported, not graded: the port's own fractions rounded to float32, in the same solver, move the same three steps **1.50e-4, 3.44e-4, 6.95e-4 m** (amendment 2). DAT call time on SwiftShader: port 22.3 ms, kernel 7.1 ms over 11,218 pairs.
+
+**What it says.** The kernel computes DAT correctly: on every call it was given it cut the same vertices as NeDO or the port, to within 1.3e-7 m. The solver fails check 3 because it carries any float32 rounding of the fractions a thousandfold or more over 20 iterations. Rounding the port's own fractions, with no kernel anywhere, already lands 15 to 70 times over the bar. The kernel's step gap is 1.4 to 2.6 times that floor, which is the order you'd expect from a float32 computation that rounds intermediates as well as the result. Check 3's 1e-5 m was borrowed from H107's float64-against-float64 comparison, and it can't separate a correct float32 kernel from a wrong one. That was seen while building (amendment 2) and the bar wasn't moved.
+
+**Two of check 2's states are weaker than registered.** At 0.5 m/s and after 250 NeDO-SC steps, nothing was cut, so on those states the check only shows that both agree there's nothing to cut. The 3 m/s state is the one with cuts in it.
+
+**What follows.** The kernel can drive the solver in the browser. Its steps then differ from the JS port's by under 1 mm, the same order as rounding the port to float32. Any later round that grades a float32 solver path against the float64 port should take its bar from the float32 floor measured first, not from H107's.
+
+**Predictions.** Check 1 (80%): right. Check 2 (65%): right. Check 3 (70%): wrong. Kernel faster than the port on SwiftShader (40%): right, 3.1x.
+
+## Round H111, REGISTERED (2026-12-10): the GPU DAT kernel against a bar taken from the float32 floor
+
+**Why.** H109 found the kernel cuts what the port cuts, to 1.3e-7 m on every call it was graded on, but failed its check 3 (solver steps within 1e-5 m of the port's) because the solver carries ANY float32 rounding of the fractions a thousandfold: the port's own fractions rounded to float32 already moved the steps 1.5e-4 to 7e-4 m. This round grades the kernel against that floor, on states H109 did not use. **Said before it runs:** the bar below (3x the floor) was chosen after seeing H109's ratios of kernel gap to floor, 2.6, 1.35 and 1.37 on its three steps. It is close to H109's worst on purpose; the new states are what make the round a test.
+
+**What runs.** Three folded states not used before: FOLD's sheet folded as in H109 with its far half moving at 2, 4 and 5 m/s. From each, three solver steps at 20 iterations, once with the kernel answering DAT and once with the port. Beside them, the float32 floor for each step: the same three steps with the port's fractions perturbed at float32's scale, in five arms -- rounded to float32 (H109's), and four seeds of independent relative noise uniform in +/-2^-24 on each cut fraction. A step's floor is the largest gap any of the five arms makes from the port's step.
+
+**Checks.**
+1. Inside the kernel-driven runs, on EVERY DAT call the solver makes: the kernel's fractions against the port's on that call's own inputs, positions after the cut within 1e-6 m (H109 check 2's bound, now along the trajectory, not only at its start).
+2. Every step's kernel-vs-port gap is at most 3x that step's floor (9 steps).
+3. Identity: H109's check 4 (without `opts.dat`, `step()` and `stepAsync()` bit for bit) and H109's gate green.
+
+**Verdict.** `WGSL DAT: PORTED` if 1 and 2 pass with 3; `NOT PORTED -- check k` naming the first failure; NOT WEIGHED if 3 fails. Reported, not graded: each step's ratio to its floor, the number of DAT calls checked, and how many of them cut anything.
+
+**Predictions.** Check 1: 85%. Check 2: 60%. PORTED: 55%.
+
+## Round H112, REGISTERED (2026-12-10): is H106's last gap (CLEAR, 2.12e-6, no self-contact) NeDO's float32 too?
+
+**Why.** H106 check 3 failed on FOLDED (9.84e-6) and CLEAR (2.12e-6). H110 showed FOLDED's self-contact share is NeDO's float32 closest points. CLEAR has no pairs, so its 2.12e-6 is the elastic port (inertia, gravity, stretching, bending) against NeDO's float32 on a sharply folded sheet. This round tests whether float32 arithmetic in those terms accounts for it.
+
+**What is built.** In the round's library, a copy of `evaluate`'s inertia, gravity, stretching and bending gradient (the 'nedo' gradient, no planes, no pairs -- CLEAR's terms), in the port's operation order, with every arithmetic result passed through a rounding function `r` and every input (positions, inertial target, masses, areas, dmInv, bending weights, material constants) passed through `r` first. Arms: F64 (`r` the identity) and ALL32 (`r` = Math.fround). **Said before it runs:** the port's operation order is not necessarily NeDO's (Warp kernels); a float32 emulation in a different order can only be compared at the size of the effect, not bit for bit.
+
+**Checks.**
+1. ALL32 on CLEAR: the gradient within 1e-6 of the largest component of NeDO's (`gradNoPairs` from `tools/ship/nedo-contact-fixtures.json`; H106's GRAD_REL).
+2. Identity: F64 reproduces `IP.evaluate(..., { gradient: "nedo" })` bit for bit on all three cases without pairs, and H106's and H110's gates are green.
+
+**Verdict.** `EXPLAINED` if check 1 passes; `PARTLY` if ALL32's CLEAR gap is above 1e-6 but at most half of F64's (2.12e-6, so 1.06e-6); `NOT EXPLAINED` otherwise; NOT WEIGHED if check 2 fails. Reported, not graded: ALL32 on FOLDED and CROSSED without pairs (F64 already matches NeDO there to 8e-9 and 1.5e-8; if ALL32 makes those worse, the operation orders differ and the CLEAR number should be read with that in mind).
+
+**Predictions.** EXPLAINED 35%, PARTLY 35%, NOT EXPLAINED 30%. ALL32 makes FOLDED or CROSSED (without pairs) worse than F64: 60%.
+
+## Round H112, RESULT (2026-12-10): EXPLAINED -- float32 in the elastic terms takes CLEAR's 2.12e-6 to 2.12e-7
+
+`node tools/ship/headToHead112Cmd.mjs read`, seconds; `brain/rig-results/head-to-head112.json`. Gate: `tools/ship/headToHead112-selfcheck.mjs` (12 sabotages, 9 red; the 3 alive are equivalent and say why in its header).
+
+| arm | FOLDED (no pairs) | CROSSED (no pairs) | CLEAR |
+|---|---|---|---|
+| F64 (the port's order, no rounding; bit-identical to `evaluate()`) | 7.97e-9 | 1.47e-8 | 2.12e-6 |
+| ALL32 (the same operations, each rounded to float32) | 6.77e-10 | 1.82e-9 | **2.12e-7** |
+
+Check 1 PASS (2.12e-7 against 1e-6), check 2 PASS (bit for bit on all three cases, plus jittered and collapsed sheets in the gate; H106's and H110's gates green). **Verdict: EXPLAINED.**
+
+**What it says.** CLEAR's gap was NeDO computing the same stretching and bending in float32: rounding the port's own operations the same way lands within 2.1e-7 of NeDO's gradient, ten times closer than float64. ALL32 also brings FOLDED and CROSSED (without pairs) about ten times closer. That's the reading the registration said to watch for: if the operation orders differed, float32 would have made those two worse, and it made them better. So the port's order is close to Warp's.
+
+**Disclosed:** one gate row, written before the run, compares ALL32 to the unrounded copy on a made-up fixture, and it printed 2.12e-6 for CLEAR. That's the size of float32's effect, not its direction, so it didn't say whether ALL32 would land nearer NeDO or further away.
+
+**H106, closed out.** Its check 3 stays FAIL as registered. Every part of the gap is now explained as NeDO's float32: the self-contact share by the closest points (H110: 9.85e-6 to 8.8e-7 with both in float32), and the elastic share by the elastic arithmetic (this round: 2.12e-6 to 2.12e-7). The port stays float64. H106 check 4 showed its gradient is the one central differences agree with.
+
+**Predictions.** EXPLAINED (35%): right. PARTLY (35%) and NOT EXPLAINED (30%): wrong. ALL32 makes FOLDED or CROSSED worse (60%): wrong, it made both about ten times better.
+
+## Round H111, RESULT (2026-12-10): WGSL DAT: NOT PORTED -- check 1, and the two misses are float32's own closest point
+
+`node tools/ship/headToHead111Cmd.mjs run`, here on SwiftShader; `brain/rig-results/head-to-head111.json`. Gate: `tools/ship/headToHead111-selfcheck.mjs` (12 sabotages, all red).
+
+| state | DAT calls watched (cutting) | worst call, kernel vs port on its own inputs | each step's kernel gap / float32 floor |
+|---|---|---|---|
+| 2 m/s | 63 (2) | **1.01e-6 m** | 0.22x, 0.20x, 0.13x |
+| 4 m/s | 63 (2) | 3.26e-7 m | 1.30x, 0.98x, 0.99x |
+| 5 m/s | 63 (2) | **6.69e-6 m** | 0.95x, 1.34x, 1.38x |
+
+Check 1 FAIL (two calls over 1e-6 m); check 2 PASS (every step at or under 1.38x its floor, against a bar of 3x); check 3 PASS. **Verdict: NOT PORTED -- check 1**, as registered.
+
+**Why check 1 misses, traced after the result (not a registered test).** The 5 m/s miss is the first DAT call of the second step. Vertex 343's cut is 0.4065 from the kernel and 0.4085 from the port, and one pair sets it: vertex 343 against triangle 172. The vertex sits 1.9 mm from the triangle, opposite one of its corners (barycentric 0, 0.99998, 1.5e-5). Here's what each part showed:
+- **Input rounding is not the cause:** the port on float32 inputs gives its own answer to 1.4e-7 m.
+- **The kernel's own values:** a debug copy of the shader wrote out its separating normal and gap. The normal is tilted 2.7e-4 rad from the port's, and the gap is 9.6 µm smaller (1.93879e-3 against 1.94843e-3).
+- **Float32 reproduces it exactly:** with H110's float32 closest point, the barycentric snaps to the corner, (0, 1, 0). The resulting normal and gap match the kernel's to four figures.
+
+So the kernel computes float32 faithfully. The separating axis runs from the vertex to its closest point. With the vertex this close to a corner, float32 moves that point by 5e-7 m. That tilts the axis, and the tilt moves the plane by 9.6 µm across the triangle's 25 mm width. The 2 m/s miss (1.01e-6, 1% over) wasn't traced.
+
+**What it says.** Graded against the float32 floor, the kernel-driven solver passes on every step, at most 1.38x against a bar of 3x. Graded call by call, a bound of 1e-6 m is below what float32 closest points can hold next to a corner. That's the same conditioning H106 and H110 found on near-parallel edges, now on a vertex-triangle pair. NeDO's own float32 will make the same choice wherever its closest-point algorithm is this one. The kernel is fit for the lab. A later call-level bound should allow for float32's closest-point error, measured first, the way check 2 was set.
+
+**Predictions.** Check 1 (85%): wrong. Check 2 (60%): right. PORTED (55%): wrong.
+
+## Round H113, REGISTERED (2026-12-10): does the lab's GPU fold hold up over a whole run?
+
+**Why.** The physics lab's WebGPU path now runs NeDO's network and its DAT step in WGSL. In three steps of a folded sheet it ends 1.95e-3 m from the CPU path, nearly all of it from the network's float32 (the WGSL DAT adds 1e-5 m). H107 showed the CPU solver with self-contact keeps FOLD free of self-intersections for 300 steps. Nobody has run the GPU path that long. A chaotic difference could grow into a different fold, or into crossings DAT is meant to prevent.
+
+**Not graded against the reference.** Keith decided on 2026-12-09 that rounds graded by a gap against the reference on FOLD stay NOT WEIGHED. This round grades only what a viewer sees: crossings, finiteness, pins.
+
+**The run.** `node tools/ship/headToHead113Cmd.mjs run`, on this box's adapter (SwiftShader, headless node-webgpu), writing `brain/rig-results/head-to-head113.json`. FOLD from rest for H107's 300 steps, through the lab's own cloth (`physics/learned/nedoLabScene.mjs` makeCloth), in four arms:
+- **CPU-5** and **CPU-20**: the JavaScript port, 5 and 20 iterations (5 is the lab's default; 20 is H107's).
+- **GPU-5** and **GPU-20**: the WGSL network (`nedoWgsl.mjs`) and WGSL DAT (`datWgsl.mjs`) on one device, 5 and 20 iterations.
+
+Self-contact is on in every arm. Each step records H107's metric (`SC.intersections` with NeDO's 2-ring filter: crossings in DAT's scope, and all crossings), finiteness, the pins within H107's 1e-9 m, and each GPU arm's largest vertex distance from its CPU arm.
+
+**Precondition.** The Cmd first runs `headToHead109-selfcheck.mjs` (the DAT kernel against the port on this adapter) in a child process. If that gate is not green, or there is no adapter, the round is NOT RUN.
+
+**Checks, per iteration count k in {5, 20}:**
+1. GPU-k is finite at every step and its pins hold at every step.
+2. GPU-k has no step with a crossing in DAT's scope.
+3. (Control) CPU-k has no step with a crossing in DAT's scope.
+
+**Verdict per k.** HOLDS if checks 1-3 pass. DOES NOT HOLD if check 1 fails, or check 2 fails while check 3 passes. NOT A TEST if check 3 fails: the CPU path itself crosses, so a GPU crossing can't be blamed on float32. **The round's line:** `GPU FOLD HOLDS` if both k HOLD; otherwise each k's verdict, as printed.
+
+**Reported, not graded:** the largest GPU-CPU distance at steps 10, 60, 240 and 300 and over the run; steps with any crossing (in or out of scope); wall time per step on each arm.
+
+**Not covered.** SwiftShader is float32 IEEE on the CPU. A real GPU may fuse multiply-adds and round differently, so this says nothing about Greener's card. That is the H103-style rig job.
+
+**Predictions.** GPU FOLD HOLDS (70%). CPU-5 has no crossing in scope (60%). GPU-20's largest distance from CPU-20 at step 300 is above 1 mm (65%). Every GPU arm finite with pins (90%).
+
+## Round H113, RESULT (2026-12-10): GPU FOLD HOLDS
+
+`node tools/ship/headToHead113Cmd.mjs run` on SwiftShader (google / swiftshader / SwiftShader driver 5.0.0), about 70 minutes; `brain/rig-results/head-to-head113.json`. The precondition (headToHead109-selfcheck green on this adapter) passed.
+
+| k | 1 GPU finite, pins | 2 GPU crossings in scope | 3 CPU crossings in scope | any crossing GPU / CPU | verdict |
+|---|---|---|---|---|---|
+| 5 | PASS | PASS (0 steps) | PASS (0 steps) | 0 / 0 | HOLDS |
+| 20 | PASS | PASS (0 steps) | PASS (0 steps) | 0 / 0 | HOLDS |
+
+**The line: GPU FOLD HOLDS.** Over 300 steps neither path crossed the sheet at either iteration count, in or out of DAT's scope, and the GPU path stayed finite with its pins within 1e-9 m.
+
+**Reported, not graded: how far the GPU fold drifts from the CPU fold.**
+
+| k | step 10 | step 60 | step 240 | step 300 | largest (step) | steps over 1 mm / 1 cm |
+|---|---|---|---|---|---|---|
+| 5 | 7.30e-5 m | 1.77e-3 | 2.76e-2 | 8.60e-3 | 4.34e-2 (260) | 267 / 61 |
+| 20 | 1.74e-6 | 1.14e-5 | 6.32e-4 | 5.95e-4 | 1.12e-3 (209) | 2 / 0 |
+
+- At 5 iterations, the lab's default, the float32 difference grows into a visibly different fold: up to 4.3 cm on some vertex, over 1 cm on 61 steps. It is a different fold, not a broken one: no crossings, finite, pins held.
+- At 20 iterations it stays near a millimetre at worst. More iterations take each step closer to its own minimum, so a small difference in the network's output carries less into the next step.
+- Wall time on this box: CPU 473 / 1925 ms per step, GPU 1855 / 7336 ms (5 / 20 iterations). SwiftShader runs WGSL on the CPU, so the GPU path is slower here; this says nothing about a real card (the H103-style rig job).
+
+**Predictions.** GPU FOLD HOLDS (70%): right. CPU-5 has no crossing in scope (60%): right. GPU-20's distance from CPU-20 at step 300 above 1 mm (65%): wrong, 0.60 mm. Every GPU arm finite with pins (90%): right.
+
+**Not covered.** SwiftShader rounds as IEEE float32 on the CPU; a real GPU may fuse multiply-adds and drift differently. The divergence at 5 iterations means the lab's GPU and CPU paths will not show the same fold frame for frame, and nothing here says which is closer to the minimum (that would be a gap against the reference, which stays NOT WEIGHED on FOLD).
+
+## Round H114, REGISTERED (2026-12-10): H100 at batch size 4, for a GPU with 8 GB
+
+**Why.** H100 runs NeDO's trainer as published, and its prerequisite check asks for a GPU with at least 10 GB: NeDO's README says training uses about 9 to 10 GB on an RTX 4090 at `batch_size: 8`. Keith's card has 8 GB, so H100 would print NOT RUN at check 1. Keith asked for this round on 2026-12-10.
+
+**What it changes, and only that.** NeDO's `train.yaml` with `batch_size: 8` changed to `batch_size: 4`, and nothing else: the same 500,000 steps, learning rate, schedule, garments, bodies and motions, and `train.py` unmodified. The command writes the changed copy as `train-b4.yaml` beside NeDO's own and checks that it differs from `train.yaml` in that one line. Each step then sees half as many samples as NeDO's run; NeDO's recipe gives no rule for rescaling the learning rate, so none is applied.
+
+**What it can and cannot say.** H114 asks whether NeDO's trainer at batch 4 makes weights that grade like the released ones on H96's scenes. **It cannot confirm or refute NeDO's published result**: that is H100's question, at batch 8, and H100 stays registered as it is.
+
+**The job.** `tools/ship/headToHead114Cmd.mjs`, a rig job with `target.gpu "required"` in `tools/ship/rigOrder.json`, running H100's command with the variant: the same five prerequisites, but item 1 asks for a GPU with at least **7,680 MiB** (an 8 GB card reports about 8,100 to 8,192). Its training writes to `<home>/swek-h114`, apart from H100's, and its results to `brain/rig-results/head-to-head114*`. If the trainer runs out of GPU memory it exits and the command says so; re-running resumes from NeDO's checkpoint.
+
+**Checks and verdict.** H100's, unchanged, with H114's weights as NEDO-REPRO: (1) the five prerequisites present; (2) the weights' sha256 is their manifest's, 113,574 of them, from step 500,000; (3) `train.jsonl` reaches step 500,000; (4) H99's checks 3 to 5. The verdict is H100's four parts (A reached 500,000; B the median gap at 5; C within 2x of the released weights' median gap at 5 in n of 3; D smaller than XPBD (matched) in n of 9). A failed check makes it NOT WEIGHED. **REPORTED:** the GPU, its memory, the batch size used, the peak GPU memory if the trainer logs it, wall time and the final loss.
+
+**Predictions.** Given the data is in place: A YES (training fits in 8 GB at batch 4 and finishes) 60%. Given A: C 3 OF 3 40%; D at least 6 OF 9 45%.
+
+## Round H115 (backlog: xpbd-compliance-sweep), REGISTERED (2026-12-10, before anything is built or run; the cloth line as at H101/H102 on main; numbered above the NeDO branch's H114 so the two lines cannot collide, and named by its backlog entry as v4943 decided; one feasibility check WAS run before this registration and is reported here): DOES ANY XPBD COMPLIANCE GET CLOSE TO NEDO'S PER-STEP MINIMUM?
+### 1. Why
+H96 graded SweK's XPBD cloth on NeDO's incremental potential with two compliance sets only: the shipped one (0 / 0.001 / 0.01, whose gap GROWS with iterations, HANG 0.97 at 5 to 1.76 at 200) and a "matched" one (structural and shear 2 / (tri_ke + tri_ka) = 1/15 m/N, bending kept at 0.01), whose gap sits near 1 at every iteration count (HANG 0.93 to 0.96). Near 1 means about as far from the step's minimum as the inertial guess. Two readings of that are open: the stretch mapping is off by a factor, or the bending (Provot distance constraints at compliance 0.01, i.e. 100 N/m, against NeDO's hinge edge_ke 0.001) is far too stiff, so XPBD resists folds the energy barely charges for. H96 bent no knob but the stretch one. **The feasibility check, run before this registration:** H96's `runScene` with H101's reference, one arm (the matched arm at 5, already read in H96 and H101) over 30 steps of each scene, timed: 10.2 s HANG, 21.2 s DRAPE, 22.1 s TWIST for REF plus one arm, so about 4.5 minutes an arm over the three scenes at 300 steps. The 30-step medians it printed are of that already-read arm only. No other compliance was run.
+> (A) At 20 iterations, which compliance has the smallest median step gap in each scene, and how small? (B) Is there one compliance whose median gap is below 0.5 at 20 iterations in all three scenes? (C) Does bending move the gap more than stretch? (D) For the best compliance, does the gap fall from 5 to 20 to 200 iterations, i.e. do iterations now help instead of drifting? (E) Does the control reproduce H101's matched arm?
+
+### 2. The measure, the scenes and the arms
+**Everything is H96's** (`tools/ship/headToHead96.mjs`, unchanged): the measure, the three scenes (HANG, DRAPE, TWIST; 21x21 sheet, dt 1/300, 300 steps), the step gap on each arm's own trajectory, drift, and **H101's reference** (L-BFGS, memory 50, 5 restarts), the one H96, H97 and H99 were weighed on.
+**Arms (27):** XPBD through H96's `xpbdArm` (clothLoop's own passes, the sphere as H96 projects it), on a grid of **stretch compliance** (structural = shear) **s** in {1/60, 1/15, 4/15} m/N (the matched value x1/4, x1, x4) by **bending compliance b** in {0.01, 1, 100} m/N (H96's, then x100, x10000) by **iterations** {5, 20, 200}. Ids `XPBD-S<s>-B<b>-<it>` with s written 0.25x / 1x / 4x and b as the number. **The control** is s = 1x, b = 0.01: H96's matched arm, the same code, the same reference.
+**The verdict, five parts joined by `; `.** **A:** `AT 20 ITERATIONS THE SMALLEST MEDIAN STEP GAP: HANG a (s, b) / DRAPE b (s, b) / TWIST c (s, b)`. **B:** `ONE COMPLIANCE HAS A MEDIAN GAP BELOW 0.5 AT 20 ITERATIONS IN ALL THREE SCENES: <YES (s, b)|NO>` (if several, the one with the smallest largest median). **C:** `BENDING MOVES THE GAP MORE THAN STRETCH AT 20 ITERATIONS IN n OF 3 SCENES` (per scene: the spread, largest minus smallest median, over b at s = 1x, against the spread over s at b = 0.01). **D:** `THE BEST COMPLIANCE (s, b), THE GAP FALLS FROM 5 TO 20 TO 200 IN EVERY SCENE: <YES|NO>` (best = smallest mean over scenes of the 20-iteration median; strictly falling). **E:** `THE CONTROL AT 5 ITERATIONS: HANG a / DRAPE b / TWIST c`.
+
+### 3. The checks
+(1) every arm ran 300 steps in every scene with every position finite; (2) H101's reference converged on at least 99.5 percent of its solves, its energy estimate below 1e-9 of every denominator; (3) it is not beaten: at most 0.5 percent of steps below -1e-6; (4) every pin at its target at every step in every arm; (5) **the control is H101's run of H96's matched arm at 5 iterations, gap for gap to the last digit, in every scene** (`brain/rig-results/head-to-head96-h101.json`); (6) the scenes, dt, steps and reference are the registered ones. A failure and the verdict are NOT WEIGHED. The gate reads the five parts in every branch.
+
+### 4. The lines
+`GAP` per scene per arm (median, 90th percentile, largest, left out); `DRIFT` per scene per arm; `REF` per scene; `VERDICT`. **REPORTED:** a 3x3 table per scene of 20-iteration medians (s down, b across).
+
+### 5. Expectations, recorded BEFORE anything is built or run
+A: every scene's best median below 0.9, 55 percent; the best arm in at least 2 of 3 scenes has b >= 1, 60. B: YES 35. C: at least 2 OF 3, 60. D: YES 40. E (check 5 passes): 90.
+
+### 6. What will be built
+`tools/ship/headToHead115.mjs` (the grid, verdict, checks, lines; imports H96's scenes, arm, reference and gap statistics, changes none of them); `headToHead115Cmd.mjs` (`run --parts 3`, one scene a part, `--from-json`); `headToHead115-selfcheck.mjs` (fabricated results through the verdict and checks, and a short real run of the control against H96's arm); results to `brain/rig-results/head-to-head115.json`. Nothing is built before this registration is committed.
+
+### 7. What this does NOT say
+A good gap at some compliance says that XPBD with that compliance lands near the minimum of NeDO's energy on these three scenes. It does not say that compliance looks right, that it suits SweK's shipped cloth (whose game scenes are not NeDO's material), or that NeDO's energy is the right one; one sheet size and one dt.

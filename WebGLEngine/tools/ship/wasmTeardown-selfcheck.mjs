@@ -224,7 +224,7 @@ console.log("\n4. *** THE PROPERTY, ON A REAL MEMBER, MEASURED RATHER THAN READ 
     // *** AND THE INSTRUMENT IS NAMED, BECAUSE A CENSUS IS ONLY AS GOOD AS THE THING THAT TOOK IT. ***
     ok("  the hook that took this reading is the one on disk, loaded before the gate's first import",
         fs.existsSync(HOOK) && /--require/.test(fs.readFileSync(HOOK, "utf8")),
-        `${path.relative(ENG, HOOK)} -- a node --require preload, so it is in place before the gate's first ` +
+        `${path.relative(ENG, HOOK).replace(/\\/g, "/")} -- a node --require preload, so it is in place before the gate's first ` +
         "import runs and cannot miss a module compiled at import time, which is when box3d's is");
     ok("*** it really does compile a wasm module, or the row below would be about nothing ***",
         m.ok && m.wasmCalls > 0,

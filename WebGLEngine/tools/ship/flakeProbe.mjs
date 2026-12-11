@@ -69,7 +69,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (cli.flags.has("--write")) {
         // the date is a stamp (tools/ship/stableWrite.mjs): a probe that finds what the record already says leaves the file alone. `ms` is not in the record -- a timing is the box's, not the gate's
         const w = stableWrite(outFile, (stamp) => ({ generatedFrom: "tools/ship/flakeProbe.mjs", at: stamp, thinMax: THIN_MAX, gates: record.gates }), { stampName: "at", stampValue: new Date().toISOString().slice(0, 10), newline: true });
-        console.log(`[flakeProbe] ${w.wrote ? "wrote" : "left alone (nothing new)"} ${path.relative(ENG, outFile)} (${Object.keys(record.gates).length} gate(s))`);
+        console.log(`[flakeProbe] ${w.wrote ? "wrote" : "left alone (nothing new)"} ${path.relative(ENG, outFile).replace(/\\/g, "/")} (${Object.keys(record.gates).length} gate(s))`);
     }
     process.exit(flaky || crashed ? 1 : 0);
 }

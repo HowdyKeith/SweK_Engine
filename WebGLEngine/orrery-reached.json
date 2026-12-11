@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "models named as whole string literals by non-gate files that import gpu/khronosSamples.mjs",
- "head": "879ffb8fe4f6e5222438fdd9866a6e1ecdb6d2a6",
+ "head": "f2a7ea14aab9e32c1e548d650b87a3d840120c2d",
  "catalogue": 150,
  "coverage": {
   "total": 150,
@@ -29,7 +29,7 @@
   },
   {
    "name": "Box",
-   "hits": 47
+   "hits": 52
   },
   {
    "name": "Fox",

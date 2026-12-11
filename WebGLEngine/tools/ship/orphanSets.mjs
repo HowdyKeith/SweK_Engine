@@ -512,6 +512,7 @@ export const RECORDED = Object.freeze({
         "render/slugTsl.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
+        "render/timingRule.mjs",   // v4944: ARRIVED through the publish merge of six chat branches -- the denoiser line's timing rule (render/learned-denoiser-preregistration.md sections 209-210), a pure module called by nothing but its own gate and named in the preregistration that specifies it; recorded by name, a rise said as one, the disposition v4943 gave the same class. This line's own arrival (tools/ship/headToHead107Cmd.mjs, graveyard) was not recorded: its one export moved into tools/ship/headToHead107.mjs instead.
         "render/transitionModel.mjs",
         "render/visibilityGPU.mjs",
         "render/zoomBlurExact.mjs",

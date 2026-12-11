@@ -102,7 +102,7 @@ let files = [];
 {
     console.log("1. WHICH FILES OPTED IN");
     files = findTsCheckFiles(ENG);
-    report(files.length + " file(s) tagged // @ts-check: " + files.map((f) => path.relative(ENG, f)).join(", "));
+    report(files.length + " file(s) tagged // @ts-check: " + files.map((f) => path.relative(ENG, f).replace(/\\/g, "/")).join(", "));
     ok("!! *** at least one file has opted in -- an empty list would mean this gate checks nothing ***",
         files.length > 0);
 }
@@ -117,7 +117,7 @@ let files = [];
         report("tsc from " + tscFrom + "; flags: " + flags.join(" "));
         let out = "", code = 0;
         try {
-            out = execFileSync(tsc, [...flags, ...files.map((f) => path.relative(ENG, f))],
+            out = execFileSync(tsc, [...flags, ...files.map((f) => path.relative(ENG, f).replace(/\\/g, "/"))],
                 { cwd: ENG, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
         } catch (e) {
             code = 1;
@@ -142,7 +142,7 @@ let files = [];
             const flags = flagsFromTsconfig(path.join(ENG, "tsconfig.json"));
             let code = 0, out = "";
             try {
-                out = execFileSync(tsc, [...flags, path.relative(ENG, scratch)],
+                out = execFileSync(tsc, [...flags, path.relative(ENG, scratch).replace(/\\/g, "/")],
                     { cwd: ENG, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
             } catch (e) { code = 1; out = (e.stdout || "") + (e.stderr || ""); }
             ok("!! *** a string passed where wantsNumber(n: number) is declared IS caught (exit " + code + ") ***",

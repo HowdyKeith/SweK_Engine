@@ -200,8 +200,8 @@ export function auditGate(gatePath) {
     const rows = [];
     for (const a of asserts) {
         const targetPath = targetAt(targets, a.variable, a.at);
-        const row = { gate: path.relative(ENG, gatePath), pattern: a.source, via: a.via, line: a.line,
-                      variable: a.variable, target: targetPath ? path.relative(ENG, targetPath) : null };
+        const row = { gate: path.relative(ENG, gatePath).replace(/\\/g, "/"), pattern: a.source, via: a.via, line: a.line,
+                      variable: a.variable, target: targetPath ? path.relative(ENG, targetPath).replace(/\\/g, "/") : null };
         let re;
         try { re = new RegExp(a.source, a.flags.replace(/g/g, "")); }
         catch (e) { row.verdict = "UNPARSEABLE"; row.why = String(e.message).slice(0, 60); rows.push(row); continue; }

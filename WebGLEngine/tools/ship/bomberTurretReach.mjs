@@ -66,5 +66,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const cells = [];
     for (const [dn, dir] of Object.entries(DIRECTIONS)) for (const r of RANGES) for (const s of SEEDS) cells.push({ direction: dn, range: r, seed: s, ...holdTarget(s, dir, r) });
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberTurretReach.mjs", registered: "docs/BOMBER-TURRET-REACH.md", when: new Date().toISOString(), seeds: SEEDS, ranges: RANGES, cap: CAP, cells }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")} (${cells.length} cells)`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).replace(/\\/g, "/")} (${cells.length} cells)`);
 }

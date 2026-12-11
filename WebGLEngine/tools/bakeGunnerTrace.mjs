@@ -82,9 +82,9 @@ async function main() {
 
     if (process.argv.includes("--write")) {
         fs.writeFileSync(OUT_PATH, JSON.stringify(out));
-        console.log(`[bakeGunnerTrace] wrote ${path.relative(ROOT, OUT_PATH)} (${(fs.statSync(OUT_PATH).size / 1024).toFixed(0)} KB)`);
+        console.log(`[bakeGunnerTrace] wrote ${path.relative(ROOT, OUT_PATH).replace(/\\/g, "/")} (${(fs.statSync(OUT_PATH).size / 1024).toFixed(0)} KB)`);
     } else {
-        console.log(`[bakeGunnerTrace] dry run (pass --write to write ${path.relative(ROOT, OUT_PATH)})`);
+        console.log(`[bakeGunnerTrace] dry run (pass --write to write ${path.relative(ROOT, OUT_PATH).replace(/\\/g, "/")})`);
     }
 }
 

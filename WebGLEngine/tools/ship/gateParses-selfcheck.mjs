@@ -122,7 +122,7 @@ sec("2. *** EVERY GATE FILE IN THE TREE PARSES ***");
     const t0 = Date.now();
     for (const f of gates) {
         const why = parseOf(fs.readFileSync(f, "utf8"), f);
-        if (why) broken.push(path.relative(ENG, f) + " -- " + why);
+        if (why) broken.push(path.relative(ENG, f).replace(/\\/g, "/") + " -- " + why);
     }
     const ms = Date.now() - t0;
     say(`${gates.length} gate files walked and compiled in ${ms} ms`);
@@ -151,7 +151,7 @@ sec("3. *** AND THE HELPERS THE GATES IMPORT, WHICH THE RUNNER NEVER SPAWNS DIRE
     const broken = [];
     for (const f of helpers) {
         const why = parseOf(fs.readFileSync(f, "utf8"), f);
-        if (why) broken.push(path.relative(ENG, f) + " -- " + why);
+        if (why) broken.push(path.relative(ENG, f).replace(/\\/g, "/") + " -- " + why);
     }
     say(`${helpers.length} non-gate modules under tools/ship and render`);
     for (const b of broken.slice(0, 12)) say("BROKEN: " + b);

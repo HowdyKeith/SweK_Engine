@@ -1,0 +1,25 @@
+{
+  "at": "v4944",
+  "builds": {
+    "r185": "50e4013dd3903e8afb09a4829962dbf105488de7bd47f61308f44bd2e66b3340",
+    "allPatched": "ec08eafb4cd8504612d39d733289a74f4492eb0b7cf02b1e07286b9318ec8926"
+  },
+  "chrome": "153.0.8010.12",
+  "run": "Chrome for Testing 153.0.8010.12 on SwiftShader; the r185 tag of three with examples/ checked out; node test/e2e/puppeteer-local.js --webgpu (puppeteer-local.diff) with THREE_WEBGPU_BUILD set to each build in turn, the 187 examples in batches of 20, a fresh browser for each batch: in one session this Chrome stops presenting after about 70 pages (every later page waits out the runner's 300 s and its frame detaches). Batching did not clear it inside the batch from webgpu_loader_texture_ktx2 on, on both builds alike, so those ten pages and webgpu_loader_materialx and webgpu_video_panorama were run again one to a browser, on both builds, and those runs are the ones recorded (all twelve pass alone, but for the video's RAF).",
+  "examples": 187,
+  "passed": 181,
+  "samePerExample": true,
+  "failed": {
+    "webgpu_centroid_sampling": "diff 0.3% of pixels",
+    "webgpu_compute_reduce": "diff 1.2% of pixels",
+    "webgpu_hdr": "diff 0.4% of pixels",
+    "webgpu_reversed_depth_buffer": "diff 0.2% of pixels",
+    "webgpu_video_panorama": "RAF is not defined",
+    "webgpu_xr_native_layers": "diff 0.4% of pixels"
+  },
+  "screenshotsIdentical": 186,
+  "varyingOnOneBuild": {
+    "webgpu_compute_rasterizer": "a different image on each of four runs of the same build (v4789); different bytes between the builds again here"
+  },
+  "notes": "webgpu_video_panorama, recorded at v4789 as giving one of two frames on each run, gave the same bytes on both builds this time."
+}

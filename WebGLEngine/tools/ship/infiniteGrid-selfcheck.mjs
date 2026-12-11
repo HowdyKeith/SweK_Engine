@@ -14,7 +14,7 @@ import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { PRESENT_ARGS } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { gridAlphaCPU } from "../../render/infiniteGrid.mjs";
 import { invert4 } from "../../render/gizmo.mjs";

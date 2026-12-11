@@ -59,7 +59,7 @@ try {
     idx.channels = (idx.channels || []).filter((c) => c.slug !== slug).concat([{ slug, handle: merged.handle, name: merged.channel.name, file: slug + ".json", videos: merged.videos.length, updated: merged.fetchedAt }]);
     fs.writeFileSync(ip, JSON.stringify(idx, null, 1) + "\n");
     const repos = new Set(merged.videos.flatMap((v) => (v.repos || []).map((r) => (r.owner + "/" + r.repo).toLowerCase())));
-    console.log("[takeYoutubeChannel] wrote " + path.relative(ENG, file) + " (" + FORMAT + "): " + merged.videos.length + " videos (" + feed.videos.length + " in the feed, " + (merged.videos.length - feed.videos.length < 0 ? 0 : merged.videos.length - feed.videos.length) + " kept from earlier), " + repos.size + " GitHub repositories named, channel \"" + merged.channel.name + "\"" + (merged.channel.subscribers ? ", " + merged.channel.subscribers : ""));
+    console.log("[takeYoutubeChannel] wrote " + path.relative(ENG, file).replace(/\\/g, "/") + " (" + FORMAT + "): " + merged.videos.length + " videos (" + feed.videos.length + " in the feed, " + (merged.videos.length - feed.videos.length < 0 ? 0 : merged.videos.length - feed.videos.length) + " kept from earlier), " + repos.size + " GitHub repositories named, channel \"" + merged.channel.name + "\"" + (merged.channel.subscribers ? ", " + merged.channel.subscribers : ""));
     console.log("[takeYoutubeChannel] open channel.html" + (idx.channels.length > 1 ? "?c=" + slug : "") + " to see it");
 } catch (e) {
     console.error("[takeYoutubeChannel] failed: " + (e && e.message)); process.exit(1);

@@ -423,7 +423,7 @@ console.log("\n5. *** THE INTAKE WIRING: EVERY GLB world/kenneyKit.mjs's MANIFES
         absent.length ? absent.slice(0, 3).map((n) => `${n.file} needs ${n.uri}, absent`).join("; ")
         : needed.length === 0 ? "no manifest file declares an external resource, so this row has no subject"
         : `${needed.length} references resolving to ${distinct.size} file(s) on disk: ` +
-          `${[...distinct].map((d) => path.relative(ENG, d)).sort().join(", ")}. ` +
+          `${[...distinct].map((d) => path.relative(ENG, d).replace(/\\/g, "/")).sort().join(", ")}. ` +
           `world/kenneyKit.mjs's MANIFEST records kit, file, span, role, bytes, sha, verts, tris and tile ` +
           `for each entry and does NOT record this dependency -- so the module's own documented workflow ` +
           `("drop GLBs into GPU_Assets/<pack>/") loses it, and 28 models render untextured with nothing red.`);

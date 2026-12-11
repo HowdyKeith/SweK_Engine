@@ -61,8 +61,8 @@ function main(argv) {
             ids: "hemibrain body ids (the export's bodyId)", signs: SIGN_SOURCE, cellTypes: spec.types.map((t) => `${t.type} (${t.nt})`), build: { minWeight }, selection: s,
         };
         const json = { meta, neurons: c.neurons, edges: c.edges, io: c.io };
-        if (argv.includes("--write")) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(json) + "\n"); console.log("[flyCx] wrote " + path.relative(ROOT, out)); }
-        else console.log("[flyCx] dry run (pass --write to write " + path.relative(ROOT, out) + ")");
+        if (argv.includes("--write")) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(json) + "\n"); console.log("[flyCx] wrote " + path.relative(ROOT, out).replace(/\\/g, "/")); }
+        else console.log("[flyCx] dry run (pass --write to write " + path.relative(ROOT, out).replace(/\\/g, "/") + ")");
         return 0;
     } catch (e) { console.error("flyCx: " + e.message); return 1; }
 }

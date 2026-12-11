@@ -2746,10 +2746,17 @@ export const NEXT_ROUNDS = [
         why: "Section 187: round 82's adaptive sampling made Bt 9.28 % worse through a denoiser trained at a uniform 4 samples and blind to the counts; this separated the denoiser's mismatch from the samples' information.",
     },
     {
+        id: "timing-rule-warmup-crash",
+        blocker: "CLOSED",
+        what: "DONE (section 209, a method): every timing round registered after it begins each GPU's commands with a warm-up run w that never counts; every other run counts (all gates green), crashed (a gate's own process died natively: NTSTATUS >= 0xC0000000, or SIGSEGV/SIGBUS/SIGILL/SIGABRT/SIGFPE) or is red; runs go a, b, c ... and stop at the second that counts or at six -- a stop on outcomes, never values; every counting run is used. Under it, the 21 committed reports of rounds 85, 87-88 and 90 count exactly as sections 194, 196 and 200 recorded (P1 held). SECTION 210 (amendment): a gate is also crashed when a FAIL line reports a process that ended natively (exit / status / code then >= 0xC0000000, or a crash signal named) -- so round 88's Intel run a, a caught child crash, is crashed; the re-derivation gives the same counting runs and exactly two crashed (s190-a-gtx1080, s195-a-intel).",
+        how: "render/timingRule.mjs (gateOutcome, childCrashIn, runOutcome, countRuns), gated by render/timingRule-selfcheck.mjs. P2 (the warm-up reads slower than the counting runs) is read in the next timing round.",
+        why: "Round 85's cold first Intel run decided H85, and its 1080 lost its verdict to a native crash; the rule fixes, before any value is read, which runs a timing round reads.",
+    },
+    {
         id: "fsr4-wide-net",
         blocker: "OPEN",
-        what: "Not yet registered. Round 92 (section 204) found U_TH's small R gain is shared capacity: an R-only net of U_TH's shape takes 3.17 % more off R and gives up most of C. The next round is one net with room for both -- U_TH wider, or trained longer on the R + C mix -- tested on fresh scenes against U_TH on both families, then its device cost in a timing round of its own (the Intel's chain is at 1.22-1.23 x against 1.25 with U_TQ).",
-        how: "A new pre-registration section, on fresh reserved scenes, before any code; trained and tested through the peer runner's fly entries where it can.",
+        what: "Round 94 (section 207), set up and awaiting its runs: round 92 found U_TH's small R gain is shared capacity. Two arms, each trained as round 72's U_TH on round 65's 100 R + 100 C: U_TW, U_TH's shape 24 wide (\"half24\", 1,500 steps, its shuffled C2), and U_TL, U_TH's shape trained 3,000 steps. H94a: U_TW's chain beats U_TH's; H94b: U_TL's (48 new scenes, R 105000-105023 and C 106000-106023; the 1 % rule, the exact sign-flip test over 48, Holm, C1 at 44 of 48). A net ships only if its hypothesis holds AND neither family is more than 1 % worse than U_TH: U_TL replaces U_TH on the 1080 class (same cost), U_TW needs a timing round.",
+        how: "Two peer-runner fly jobs. First the training at the round's code commit: node tools/ship/peerJobsCmd.mjs submit --id r94-train --study denoise-r94-train --gpu any; its rig-out returns render/upscale-net-r94w.json and -r94l.json with their sha-256, committed byte for byte, unread. Then the test at that commit: submit --id r94-test --study denoise-r94-test --gpu any, returning render/denoise-results-upscale-wide-r94.json. Section 208 reads it. Gated by render/learnedUpscaleTemporal-selfcheck.mjs section 6g, render/denoiseScenes-selfcheck.mjs and tools/ship/studyJobs-selfcheck.mjs row 15.",
         why: "R is half the scenes and gets a third to a half of C's gain; section 204 says that is capacity, which a bigger or longer-trained net can buy.",
     },
     {
@@ -2936,6 +2943,14 @@ export const NEXT_ROUNDS = [
         how: "v4863 put the SVG dials back beside the avatar because the in-scene gauges were never built; the Stage 3D and Gauges 3000 avatar modes already have gauges in their scenes.",
         why: "Logged so the original ask is not lost.",
         upstream: "Keith asking for it again: the current ask was the dials beside the avatar.",
+    },
+    {
+        id: "xpbd-compliance-sweep",
+        blocker: "CLOSED",
+        closed: "2026-12-10 -- registered and run as Round H115 of brain/HEAD_TO_HEAD.md (numbered above the NeDO branch's H114): XPBD on H96's scenes and H101's reference over stretch compliance 1/60, 1/15, 4/15 by bending 0.01, 1, 100 by 5, 20, 200 iterations; tools/ship/headToHead115.mjs, its command and gate; the result is in the round.",
+        what: "H96 graded XPBD on NeDO's incremental potential with two compliance sets only (shipped and stretch-matched, bending kept at 0.01); the matched gap sits near 1 at every iteration count.",
+        how: "A registered sweep over stretch and bending compliance and iterations on H96's yardstick.",
+        why: "Whether any compliance gets XPBD meaningfully closer to the per-step minimum, or whether it drifts with more iterations whatever the compliance.",
     },
     {
         id: "server-zoom-on-resize",
@@ -3296,6 +3311,13 @@ export const NEXT_ROUNDS = [
         why: "Ache 2019's fly data are the right Giant Fiber's, and the model's left is read as a replication. If the left's different shapes are a deficit of the left lobula plate's reconstruction, the gap between the sides is not the fly's, and no model round should chase it.",
     },
     {
+        id: "fly-gf-vonreyn-delays",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-09: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 131 and 132 (registered first; run once, committed unread at 369d2d33f, read once; the population Part 106 (b)'s frame for frame and the base reproducing its peaks). (a) the size term at delta1 (11.9 ms, 12 frames): IN PART, the fastest loom NOT within its margin, CLOSER (8.1 ms against Ache's 12.4). (b) i2 at delta4 (24.6 ms): AS THE FLY, the fastest loom within its margin, CLOSER (3.0 ms, the lowest of any arm; Part 106 (b) 4.5). (c) both: IN PART (r/v 20 off by 9.8 ms against 6.0), the fastest loom within its margin, AS ACHE'S MODEL, CLOSER (6.6). The grids with the published delays are NOT run: (c) did not read AS THE FLY. Reported: delta1 as a whole path (6.4 ms) is farther from the fly (13.4 and 12.1 ms).",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --vonreyn-delays [--write | --read] (brain/lplc2PopulationGfVonReynDelays.json), gated in brain/lplc2Population-selfcheck.mjs section 47 (46 mutants, 46 red); read once.",
+        why: "Part 106 (b) held AS THE FLY with von Reyn's LC4 delay but r/v 20 at 0.97 of its margin; the size term's delay was borrowed from Ache. Von Reyn's own i2 delay keeps AS THE FLY with r/v 20 at 0.80; its size delay pushes r/v 20 out.",
+    },
+    {
         id: "fly-left-control-status-check",
         blocker: "CLOSED",
         what: "CLOSED 2026-12-08: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 129 and 130 (registered first; fetched once, committed unread at ced295e02, read once; like for like). THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT: the left's T4 and T5 are not Prelim (6 of 6,785; the rest Reviewed), the right's all Roughly traced (PROOFREAD DIFFERENTLY, the other way round from LPLC2); the cost of the stage NOT MEASURABLE (no type has 20 cells at each stage). With Part 128: the left cells short of inputs are the left cells at the preliminary stage. As registered, Part 128's suspicion of the left LPLC2's reconstruction stands; the next step is Keith's.",
@@ -3631,11 +3653,25 @@ export const NEXT_ROUNDS = [
         why: "If the direction's harm is where the fly already homes well, a gate on it could keep the help and drop the cost.",
     },
     {
+        id: "fly-gain-oracle-ceiling",
+        blocker: "DONE -- read 2026-12-10 (brain/FLY_GAIN_ORACLE_WIP.md section 7): O1 BETTER on both sets (ORACLE less NULL +0.046, +0.048) and O2 BETTER on both (ORACLE less BEFORE +0.081, +0.079 against the bar 0.02). There is room for a turn-time choice, and it is not all luck; LEN on every life keeps 0.011 to 0.018 of it. The signal is not found",
+        what: "From the direction-gate round (brain/FLY_GAIN_DIRECTION_GATE_WIP.md section 7): the tally-length gate between BEFORE and LEN could not be told from BEFORE; it took about as much help off the poorly homed half as cost off the well homed half.",
+        how: "Register first: per fly-life the better of BEFORE and LEN (the oracle), against the better of BEFORE and a same-size swerve the other way (the null), and the oracle's gain over BEFORE against a stated bar, on fresh mixed sets, the many-lives rule on each.",
+        why: "Before looking for a better signal at the turn, whether any choice between those two could gain enough to be worth one, beyond the luck of two ways parting.",
+    },
+    {
         id: "fly-escape-takeoff-long",
         blocker: "DONE -- read 2026-12-08 (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): L1 WORSE than the published Giant Fiber model (0 of 48 above its 0.9587); L2 CANNOT BE TOLD from round 23's flies (rank-sum p 0.659; mean 0.9338 against 0.9386). Round 20's SMALL300 does not close the gap to the model in the take-off scene",
         what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
         how: "Register first: round 23's circuit, scene and floors with round 20's SMALL300; the sign test against the model's committed floor and the rank-sum against round 23's flies.",
         why: "Whether training that works for the fly's circuit with memory also finds the model's late jump.",
+    },
+    {
+        id: "fly-escape-model-jump",
+        blocker: "DONE -- read 2026-12-09 (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md section 6): the trained flies are away LONGER than the model on strikes, on passes and with no mover (K1-K3, both rounds); 76% of the gap is ticks with no mover, which are the 8 ticks held away after each jump: the trained flies jump at a strike 8.9 to 11.5 away against the model's 1.4, so they jump more often (2.4-2.7 a life against 1.8) and meet more strikes. The model's lead is its late jump",
+        what: "From takeoff-long (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): two recipes trained the real circuit in the take-off scene and neither reached the published Giant Fiber model (0 of 48 and 1 of 48 above its 0.9587). No trained fly was caught, so the gap is ticks away.",
+        how: "Register first: count each fly's ticks away and jumps by the mover in sight (strike, pass, none), sign tests of each round's flies against the model on each kind, a word on both rounds.",
+        why: "Whether the model's lead is fewer false alarms, a later jump on strikes, or landing sooner says what the trained circuit does not find.",
     },
     {
         id: "fly-escape-rf-training-below-reflex",
@@ -3646,7 +3682,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-width",
-        blocker: "OPEN",
+        blocker: "DONE -- read 2026-12-10 (brain/FLY_ESCAPE_RF_WIDTH_WIP.md section 7): Q60 W60 WORSE than SIDES (2 to 30); Q90 W90 CANNOT BE TOLD from SIDES (19 to 13); Q120 W120 CANNOT BE TOLD from SIDES (19 to 13); U W120 CANNOT BE TOLD from W90 (20 to 12). The width is sigma 90; the wide fields win most draws but fail more often (W90 six trainings below 0.72, SIDES none), described, not tested",
         what: "From the inputs round (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7): fields of sigma 60 lifted every fly above the reflex (mean 0.719 against RF's 0.660 at sigma 30) but stayed below SIDES on 31 of 32 draws (0.752). The fly does better the more of a side each cell sees.",
         how: "Register first: a stated ladder of widths (for example 90 and 120 degrees), each against SIDES on fresh draws, with the width at which a field fly cannot be told from SIDES as the reading; the read widths' draws not reused.",
         why: "If only a field as wide as a side matches a side, a cell's position adds nothing this recipe can use; if a narrower one does, there is a width the scene needs.",
@@ -4784,7 +4820,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "sea-lighting-gpu-cost",
-        blocker: "HARDWARE",
+        blocker: "CLOSED",
+        closed: "2026-12-10 -- the rig ran it: eight reports committed (render/lighting-cost-*.json, three GTX 1080, five UHD 620, all 1920x1080, none software). The sea's haze (sea.fog) added 0.21..0.90 ms on the 1080 and 3.77..6.98 ms on the 620, 1.153..1.690 times the lit sea, its fog pass 0.34..0.44 of the row's passes. tools/ship/lightingCost-selfcheck.mjs section 4 now ASSERTS every committed report against those readings (ratio <= 2.0, share <= 0.55, from a card, sea.fog timed); four sabotages, all red.",
+        was: "HARDWARE",
         what: "v4936: the sea lighting (claude/epic-cori-2hm1my, merged for the publish) has its cost measured only on SwiftShader, which cannot make the comparison. tools/lightingCost.mjs averages the card's times over the settle and tools/ship/lightingCost-selfcheck.mjs REPORTS the fog's cost rather than asserting it, because a CPU rasteriser's numbers are not a graphics card's.",
         how: "On the rig, with a real GPU: node tools/lightingCost.mjs (it refuses a software adapter, writes render/lighting-cost-<box>-<UTC stamp>.json and prints each feature's cost; the rig's commands are in docs/RIG_RUNS_2026-11-27.md); commit the report, and turn lightingCost-selfcheck's reported fog row into an asserted one with a bound from that reading.",
         why: "The lighting was shipped on correctness gates; what it costs a player's frame has never been read on the hardware that pays it.",

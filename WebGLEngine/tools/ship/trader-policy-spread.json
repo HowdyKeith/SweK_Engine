@@ -1,8 +1,8 @@
 {
  "shapeAt": "v4316",
- "changedAt": "v4910",
+ "changedAt": "v4943",
  "days": 60,
- "greedy": 31691.666666666668,
+ "greedy": 44667.666666666664,
  "runs": [
   {
    "name": "narrow, 14 iterations, seed 3 (Level 16's)",
@@ -13,8 +13,8 @@
    "iters": 14,
    "pop": 8,
    "seed": 3,
-   "ratio": 2.5081356823560346,
-   "heldReturn": 79487,
+   "ratio": 1.6756266650746625,
+   "heldReturn": 74846.33333333333,
    "params": 145
   },
   {
@@ -26,8 +26,8 @@
    "iters": 30,
    "pop": 12,
    "seed": 5,
-   "ratio": 2.43676045227452,
-   "heldReturn": 77225,
+   "ratio": 0.9575755766661941,
+   "heldReturn": 42772.666666666664,
    "params": 145
   },
   {
@@ -39,10 +39,10 @@
    "iters": 30,
    "pop": 12,
    "seed": 5,
-   "ratio": 2.4315540362871415,
-   "heldReturn": 77060,
+   "ratio": 2.759871047663112,
+   "heldReturn": 123277,
    "params": 417
   }
  ],
- "verdict": "EVERY training beats greedy"
+ "verdict": "the win is INSIDE THE SPREAD of trainings -- some beat greedy, some do not"
 }

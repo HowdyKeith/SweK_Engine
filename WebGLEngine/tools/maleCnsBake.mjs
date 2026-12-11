@@ -101,4 +101,4 @@ const rawBytes = fs.statSync(path.resolve(inPath)).size;
 const bakedBytes = fs.statSync(outPath).size;
 console.log(`[maleCnsBake] ${neurons.length} neurons, ${edges.length} edges, ${neurons.reduce((s, n) => s + n.pointCount, 0)} skeleton points`);
 console.log(`[maleCnsBake] ${rawBytes} bytes raw -> ${bakedBytes} bytes baked (${(100 * bakedBytes / rawBytes).toFixed(1)}%)`);
-console.log(`[maleCnsBake] wrote ${path.relative(ROOT, outPath)}`);
+console.log(`[maleCnsBake] wrote ${path.relative(ROOT, outPath).replace(/\\/g, "/")}`);

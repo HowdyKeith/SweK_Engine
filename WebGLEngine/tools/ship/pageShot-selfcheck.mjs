@@ -9,7 +9,8 @@
 // tool to a real page.
 "use strict";
 import { shootPage } from "./pageShot.mjs";
-import { PRESENT_ARGS, LAUNCH_ARGS, webgpuSkipReason } from "./webgpuHarness.mjs";
+import { LAUNCH_ARGS, webgpuSkipReason } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 
 let fails = 0;
 const ok = (label, cond, detail) => { if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };

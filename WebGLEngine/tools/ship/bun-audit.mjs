@@ -64,7 +64,7 @@ while (queue.length) {
     }
 }
 
-const rel = (f) => path.relative(process.cwd(), f);
+const rel = (f) => path.relative(process.cwd(), f).replace(/\\/g, "/");
 if (violations.length) {
     console.log(`bun surface FAIL -- ${violations.length} issue(s) in the cell-manager tree (entry: ${ENTRY}):`);
     for (const v of violations) console.log(`  ${rel(v.file)}: ${v.why}`);

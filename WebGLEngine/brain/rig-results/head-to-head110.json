@@ -1,0 +1,30 @@
+{
+ "table": {
+  "F64": {
+   "folded": 0.000009847705466845283,
+   "crossed": 8.185347510863847e-7
+  },
+  "EE32": {
+   "folded": 0.0000010008412628980476,
+   "crossed": 7.906021122281167e-7
+  },
+  "EE32+VT32": {
+   "folded": 8.76319700063853e-7,
+   "crossed": 8.52298326979232e-7
+  }
+ },
+ "identity": {
+  "h106": true,
+  "h107": true,
+  "gates": true
+ },
+ "verdict": "PARTLY",
+ "report": [
+  "H110: PARTLY",
+  "  check 1 FAIL: EE32 on FOLDED: the self-contact part within 0.000001 of the largest component -- 1.00e-6",
+  "  check 2 PASS: identity: F64 reproduces H106's FOLDED 9.85e-6 and CROSSED 8.19e-7, and H106's and H107's gates are green -- 9.85e-6 8.19e-7 gates true",
+  "  F64        FOLDED 9.85e-6   CROSSED 8.19e-7",
+  "  EE32       FOLDED 1.00e-6   CROSSED 7.91e-7",
+  "  EE32+VT32  FOLDED 8.76e-7   CROSSED 8.52e-7"
+ ]
+}

@@ -118,9 +118,9 @@ export const EDGES = Object.freeze([
 
     if (process.argv.includes("--write")) {
         fs.writeFileSync(OUT_PATH, body);
-        console.log(`[bakeConnectomeTopology] wrote ${path.relative(ROOT, OUT_PATH)}: ${neurons.length} neurons, ${edges.length} edges (${droppedOutsideInclude} raw edges dropped for referencing a neuron outside --include-types)`);
+        console.log(`[bakeConnectomeTopology] wrote ${path.relative(ROOT, OUT_PATH).replace(/\\/g, "/")}: ${neurons.length} neurons, ${edges.length} edges (${droppedOutsideInclude} raw edges dropped for referencing a neuron outside --include-types)`);
     } else {
-        console.log(`[bakeConnectomeTopology] dry run: ${neurons.length} neurons, ${edges.length} edges, ${droppedOutsideInclude} dropped (pass --write to write ${path.relative(ROOT, OUT_PATH)})`);
+        console.log(`[bakeConnectomeTopology] dry run: ${neurons.length} neurons, ${edges.length} edges, ${droppedOutsideInclude} dropped (pass --write to write ${path.relative(ROOT, OUT_PATH).replace(/\\/g, "/")})`);
     }
 }
 

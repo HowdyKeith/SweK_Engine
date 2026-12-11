@@ -661,6 +661,13 @@ console.log("\n18. ROUND 58: FAMILY P, path-tracer.html'S OWN SIX SCENES (pre-re
         Object.keys(D.SPLITS_UPSCALE_LUMREJECT_93).join() === "T1" && Object.isFrozen(D.SPLITS_UPSCALE_LUMREJECT_93) && T1.seeds.length === 48 && T1.seeds[0] === 103000 && T1.seeds[23] === 103023 && T1.seeds[24] === 104000 && T1.seeds[47] === 104023 &&
         T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
 }
+{   // round 94 (section 207): U_TW's and U_TL's splits -- round 72's training and validation, and a new test set
+    const S = D.SPLITS_UPSCALE_WIDE_94, T1 = S.T1, seen = new Set([...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds]);
+    ok("  SPLITS_UPSCALE_WIDE_94: round 72's training and validation (the same objects), and 24 R at 105000-105023 then 24 C at 106000-106023, frozen, reserved, none an earlier test seed",
+        Object.keys(S).join() === "train,val,T1" && Object.isFrozen(S) && S.train === D.SPLITS_UPSCALE_TEMPORAL_72.train && S.val === D.SPLITS_UPSCALE_TEMPORAL_72.val &&
+        T1.seeds.length === 48 && T1.seeds[0] === 105000 && T1.seeds[23] === 105023 && T1.seeds[24] === 106000 && T1.seeds[47] === 106023 &&
+        T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
+}
 {   // round 92 (section 203): U_THR's splits -- round 65's R training and validation scenes alone, and a new test set
     // Added when definitionGates read the split unnamed by this gate. SABOTAGED, restored byte-identical: P6 99 training scenes, P7 validation
     //   from C, P8 the R test seeds shifted, P9 the split not reserved -> 1 red each here (and in learnedUpscaleTemporal-selfcheck's 6e).

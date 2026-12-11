@@ -2023,6 +2023,7 @@ const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-sa
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
+const tailremoteBridge = require("./tailremoteBridge.js");   // v4944 -- TailRemote noticed, never installed: /node/caps `tailremote`
 const crossdeskBridge = require("./crossdeskBridge.js");   // v2980 - a SECOND remote-desktop option beside RustDesk, not instead of it: browser web client, LGPL, higher OS floor.
 const nearShareBridge = require("./nearShareBridge.js");
 const benchCollectBridge = require("./benchCollectBridge.js");   // v2985 - fleet benchmark scores, one owner for /bench/*
@@ -15959,8 +15960,8 @@ ${text.replace(/'/g, "''")}
     }
     if (req.method === "GET" && req.url.split("?")[0] === "/node/caps") {
         let s = {}; try { s = assetSync.getSettings(); } catch {}
-        rustdeskBridge.selfId().then((rid) => {
-            const reply = (cams) => sendJson({ ok: true, modelSync: !!s.autoSync, cpuShare: !!s.aiWorker, cameras: cams | 0, gpu: _capsGpuName(), gpuAvail: !!_capsGpuName(), rustdeskId: rid || null, consoleAgeMs: (typeof _lastConsoleHit === "number" && _lastConsoleHit) ? (Date.now() - _lastConsoleHit) : null, /* v2924 peer-console-age */ id: (function(){try{return peerIdentity.self().id}catch{return null}})(), name: (function(){try{return peerIdentity.self().name}catch{return null}})(), text2voxel: _hasText2Voxel(), ha: _hasHa() });
+        Promise.all([rustdeskBridge.selfId(), tailremoteBridge.status().catch(() => null)]).then(([rid, _tr]) => {
+            const reply = (cams) => sendJson({ ok: true, modelSync: !!s.autoSync, cpuShare: !!s.aiWorker, cameras: cams | 0, gpu: _capsGpuName(), gpuAvail: !!_capsGpuName(), tailremote: (_tr && _tr.url) || null, tailremoteCan: tailremoteBridge.canInstall(), rustdeskId: rid || null, consoleAgeMs: (typeof _lastConsoleHit === "number" && _lastConsoleHit) ? (Date.now() - _lastConsoleHit) : null, /* v2924 peer-console-age */ id: (function(){try{return peerIdentity.self().id}catch{return null}})(), name: (function(){try{return peerIdentity.self().name}catch{return null}})(), text2voxel: _hasText2Voxel(), ha: _hasHa() });
             try { go2rtcBridge.streamsList((sl) => reply((sl && Array.isArray(sl.streams)) ? sl.streams.length : 0)); }
             catch { reply(0); }
         });
@@ -16194,6 +16195,16 @@ ${text.replace(/'/g, "''")}
         readJson(d => { _visitorChatOn = !!(d && d.on); sendJson({ ok: true, enabled: _visitorChatOn }); });
         return;
     }
+    // v4944 -- install TailRemote ON a peer from the console (the console asks first); the peer verifies and runs it.
+    if (req.method === "POST" && req.url.split("?")[0] === "/peer/tailremote/install") {
+        readJson(d => { const base = _peerBase(d && d.peer); if (!base) { sendJson({ ok: false, error: "peer required" }); return; } _peerJSON(base, "/tailremote/install", "POST", {}, 12000).then(sendJson).catch(e => sendJson({ ok: false, error: String((e && e.message) || e) })); });
+        return;
+    }
+    if (req.method === "GET" && req.url.split("?")[0] === "/peer/tailremote/install/status") {
+        const base = _peerBase(new URL(req.url, "http://x").searchParams.get("peer")); if (!base) { sendJson({ ok: false, error: "peer required" }); return; }
+        _peerJSON(base, "/tailremote/install/status", "GET", null, 8000).then(sendJson).catch(e => sendJson({ ok: false, error: String((e && e.message) || e) }));
+        return;
+    }
     if (req.method === "POST" && req.url.split("?")[0] === "/peer/rustdesk/install") {   // v1679 — install RustDesk ON a peer from the console
         readJson(d => { const base = _peerBase(d && d.peer); if (!base) { sendJson({ ok: false, error: "peer required" }); return; } _peerJSON(base, "/rustdesk/install", "POST", {}, 12000).then(sendJson).catch(e => sendJson({ ok: false, error: String((e && e.message) || e) })); });
         return;
@@ -16234,7 +16245,7 @@ ${text.replace(/'/g, "''")}
             const vmwareUsable = !!(list && list.ok) || imgs.length > 0;   // vmrun resolved, or images configured
             const haRunning = vms.some(v => v.running && _HA_NAME_RE.test(v.name + " " + v.vmx));
             const haConfigured = vms.some(v => _HA_NAME_RE.test(v.name + " " + v.vmx));
-            const capsOut = (caps && caps.ok) ? { modelSync: !!caps.modelSync, cpuShare: !!caps.cpuShare, cameras: caps.cameras | 0, gpu: caps.gpu || "", gpuAvail: !!caps.gpuAvail, rustdeskId: caps.rustdeskId || null } : null;
+            const capsOut = (caps && caps.ok) ? { modelSync: !!caps.modelSync, cpuShare: !!caps.cpuShare, cameras: caps.cameras | 0, gpu: caps.gpu || "", gpuAvail: !!caps.gpuAvail, rustdeskId: caps.rustdeskId || null, tailremoteCan: caps.tailremoteCan === true, tailremote: (typeof caps.tailremote === "string" && /^https:\/\/[a-z0-9.-]+:\d{1,5}$/i.test(caps.tailremote)) ? caps.tailremote : null } : null;
             // v2145 - GPU Brain status for the peer badge. A peer counts as "running
             // brain" when its /ai/brain/health reports a non-offline, non-error state
             // (live / idle / stale = the Deno brain is present). Attach to caps so the
@@ -16938,6 +16949,8 @@ ${text.replace(/'/g, "''")}
     if (req.method === "GET"  && req.url === "/rustdesk/self")    { _rustdeskAutoEnsure(); rustdeskBridge.selfId().then(id => sendJson({ ok: true, id: id || null, configured: rustdeskBridge.getConfig().configured })).catch(() => sendJson({ ok: true, id: null })); return; }
     if (req.method === "POST" && req.url === "/rustdesk/password") { readJson(d => rustdeskBridge.setPassword((d || {}).password).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     if (req.method === "POST" && req.url === "/rustdesk/install")  { sendJson(rustdeskBridge.install()); return; }
+    if (req.method === "POST" && req.url === "/tailremote/install") { tailremoteBridge.install().then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }   // v4944
+    if (req.method === "GET"  && req.url === "/tailremote/install/status") { sendJson(tailremoteBridge.installStatus()); return; }
     if (req.method === "GET"  && req.url === "/rustdesk/install/status") { sendJson(rustdeskBridge.installStatus()); return; }
     if (req.method === "POST" && req.url === "/rustdesk/machine") { readJson(d => sendJson(rustdeskBridge.addMachine(d || {}))); return; }
     if (req.method === "POST" && req.url === "/rustdesk/machine/remove") { readJson(d => sendJson(rustdeskBridge.removeMachine((d || {}).id))); return; }

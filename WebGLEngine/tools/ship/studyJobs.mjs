@@ -46,6 +46,19 @@ export const STUDIES = Object.freeze([
         argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "93", "--cache", cache],
         produces: Object.freeze(["render/denoise-results-upscale-lumreject-r93.json"]),
     }),
+    // 2026-12-09: round 94 (section 207) -- its training, then its test at the commit that holds the training's two nets
+    Object.freeze({
+        id: "denoise-r94-train", mode: "fly", parts: 1,
+        what: "Round 94's training (section 207): U_TW (U_TH's shape 24 wide, 1,500 steps, with its shuffled C2) and U_TL (U_TH's shape, 3,000 steps), on round 72's 200 + 20 sequences rendered once -- one CPU harvest",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-train", "--round", "94", "--cache", cache],
+        produces: Object.freeze(["render/upscale-net-r94w.json", "render/upscale-net-r94l.json"]),
+    }),
+    Object.freeze({
+        id: "denoise-r94-test", mode: "fly", parts: 1,
+        what: "Round 94's test (section 207): U_TW and U_TL against round 72's U_TH on 48 new scenes (R 105000-105023, C 106000-106023) -- one CPU harvest; submit it at the commit holding render/upscale-net-r94w.json and -r94l.json",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "94", "--cache", cache],
+        produces: Object.freeze(["render/denoise-results-upscale-wide-r94.json"]),
+    }),
 ]);
 
 /** The entry named `id`, or null. */

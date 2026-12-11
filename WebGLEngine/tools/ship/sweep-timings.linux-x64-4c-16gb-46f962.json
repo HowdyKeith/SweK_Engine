@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-09T02:48:24.855Z",
+ "captured": "2026-12-10T14:45:15.655Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -137,7 +137,25 @@
   "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 1505,
   "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 1642,
   "tools/ship/headToHead96-selfcheck.mjs": 11770,
-  "tools/ship/headToHead97-selfcheck.mjs": 4277
+  "tools/ship/headToHead97-selfcheck.mjs": 4277,
+  "physics/learned/nedoLabFold-selfcheck.mjs": 7764,
+  "render/timingRule-selfcheck.mjs": 46,
+  "tools/ship/flyEscapeModelJump-selfcheck.mjs": 1255,
+  "tools/ship/flyEscapeRfWidth-selfcheck.mjs": 6324,
+  "tools/ship/flyGainOracle-selfcheck.mjs": 56646,
+  "tools/ship/headToHead103-selfcheck.mjs": 242,
+  "tools/ship/headToHead104-selfcheck.mjs": 8157,
+  "tools/ship/headToHead105-selfcheck.mjs": 760,
+  "tools/ship/headToHead106-selfcheck.mjs": 509,
+  "tools/ship/headToHead107-selfcheck.mjs": 11983,
+  "tools/ship/headToHead109-selfcheck.mjs": 19800,
+  "tools/ship/headToHead110-selfcheck.mjs": 127,
+  "tools/ship/headToHead111-selfcheck.mjs": 4714,
+  "tools/ship/headToHead112-selfcheck.mjs": 111,
+  "tools/ship/headToHead113-selfcheck.mjs": 20102,
+  "tools/ship/headToHead115-selfcheck.mjs": 12666,
+  "tools/ship/tailremoteBridge-selfcheck.mjs": 94,
+  "tools/ship/takePricedHeldOut-selfcheck.mjs": 3609
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -274,7 +292,25 @@
   "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "2026-12-08T22:11:36.962Z",
   "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "2026-12-08T22:17:46.000Z",
   "tools/ship/headToHead96-selfcheck.mjs": "2026-12-09T02:48:24.855Z",
-  "tools/ship/headToHead97-selfcheck.mjs": "2026-12-09T02:48:24.855Z"
+  "tools/ship/headToHead97-selfcheck.mjs": "2026-12-09T02:48:24.855Z",
+  "physics/learned/nedoLabFold-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "render/timingRule-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/flyEscapeModelJump-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/flyEscapeRfWidth-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/flyGainOracle-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead103-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead104-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead105-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead106-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead107-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead109-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead110-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead111-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead112-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead113-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/headToHead115-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/tailremoteBridge-selfcheck.mjs": "2026-12-10T14:45:15.655Z",
+  "tools/ship/takePricedHeldOut-selfcheck.mjs": "2026-12-10T14:45:15.655Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -411,7 +447,25 @@
   "tools/ship/bomberSecondPassAngle-selfcheck.mjs": "alone",
   "tools/ship/bomberSecondPassPhase-selfcheck.mjs": "alone",
   "tools/ship/headToHead96-selfcheck.mjs": "alone",
-  "tools/ship/headToHead97-selfcheck.mjs": "alone"
+  "tools/ship/headToHead97-selfcheck.mjs": "alone",
+  "physics/learned/nedoLabFold-selfcheck.mjs": "alone",
+  "render/timingRule-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeModelJump-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeRfWidth-selfcheck.mjs": "alone",
+  "tools/ship/flyGainOracle-selfcheck.mjs": "alone",
+  "tools/ship/headToHead103-selfcheck.mjs": "alone",
+  "tools/ship/headToHead104-selfcheck.mjs": "alone",
+  "tools/ship/headToHead105-selfcheck.mjs": "alone",
+  "tools/ship/headToHead106-selfcheck.mjs": "alone",
+  "tools/ship/headToHead107-selfcheck.mjs": "alone",
+  "tools/ship/headToHead109-selfcheck.mjs": "alone",
+  "tools/ship/headToHead110-selfcheck.mjs": "alone",
+  "tools/ship/headToHead111-selfcheck.mjs": "alone",
+  "tools/ship/headToHead112-selfcheck.mjs": "alone",
+  "tools/ship/headToHead113-selfcheck.mjs": "alone",
+  "tools/ship/headToHead115-selfcheck.mjs": "alone",
+  "tools/ship/tailremoteBridge-selfcheck.mjs": "alone",
+  "tools/ship/takePricedHeldOut-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -548,7 +602,25 @@
   "tools/ship/bomberSecondPassAngle-selfcheck.mjs": 0,
   "tools/ship/bomberSecondPassPhase-selfcheck.mjs": 0,
   "tools/ship/headToHead96-selfcheck.mjs": 0,
-  "tools/ship/headToHead97-selfcheck.mjs": 0
+  "tools/ship/headToHead97-selfcheck.mjs": 0,
+  "physics/learned/nedoLabFold-selfcheck.mjs": 0,
+  "render/timingRule-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeModelJump-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeRfWidth-selfcheck.mjs": 0,
+  "tools/ship/flyGainOracle-selfcheck.mjs": 0,
+  "tools/ship/headToHead103-selfcheck.mjs": 0,
+  "tools/ship/headToHead104-selfcheck.mjs": 0,
+  "tools/ship/headToHead105-selfcheck.mjs": 0,
+  "tools/ship/headToHead106-selfcheck.mjs": 0,
+  "tools/ship/headToHead107-selfcheck.mjs": 0,
+  "tools/ship/headToHead109-selfcheck.mjs": 0,
+  "tools/ship/headToHead110-selfcheck.mjs": 0,
+  "tools/ship/headToHead111-selfcheck.mjs": 0,
+  "tools/ship/headToHead112-selfcheck.mjs": 0,
+  "tools/ship/headToHead113-selfcheck.mjs": 0,
+  "tools/ship/headToHead115-selfcheck.mjs": 0,
+  "tools/ship/tailremoteBridge-selfcheck.mjs": 0,
+  "tools/ship/takePricedHeldOut-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1137,6 +1209,96 @@
    4207,
    4264,
    4277
+  ],
+  "physics/learned/nedoLabFold-selfcheck.mjs": [
+   8468,
+   8238,
+   7764
+  ],
+  "render/timingRule-selfcheck.mjs": [
+   52,
+   53,
+   46
+  ],
+  "tools/ship/flyEscapeModelJump-selfcheck.mjs": [
+   1433,
+   1277,
+   1255
+  ],
+  "tools/ship/flyEscapeRfWidth-selfcheck.mjs": [
+   7681,
+   6218,
+   6324
+  ],
+  "tools/ship/flyGainOracle-selfcheck.mjs": [
+   54810,
+   55267,
+   56646
+  ],
+  "tools/ship/headToHead103-selfcheck.mjs": [
+   214,
+   211,
+   242
+  ],
+  "tools/ship/headToHead104-selfcheck.mjs": [
+   8340,
+   8050,
+   8157
+  ],
+  "tools/ship/headToHead105-selfcheck.mjs": [
+   858,
+   791,
+   760
+  ],
+  "tools/ship/headToHead106-selfcheck.mjs": [
+   527,
+   552,
+   509
+  ],
+  "tools/ship/headToHead107-selfcheck.mjs": [
+   11629,
+   11585,
+   11983
+  ],
+  "tools/ship/headToHead109-selfcheck.mjs": [
+   20896,
+   19852,
+   19800
+  ],
+  "tools/ship/headToHead110-selfcheck.mjs": [
+   135,
+   138,
+   127
+  ],
+  "tools/ship/headToHead111-selfcheck.mjs": [
+   4603,
+   4483,
+   4714
+  ],
+  "tools/ship/headToHead112-selfcheck.mjs": [
+   109,
+   107,
+   111
+  ],
+  "tools/ship/headToHead113-selfcheck.mjs": [
+   22710,
+   21706,
+   20102
+  ],
+  "tools/ship/headToHead115-selfcheck.mjs": [
+   14490,
+   15327,
+   12666
+  ],
+  "tools/ship/tailremoteBridge-selfcheck.mjs": [
+   92,
+   99,
+   94
+  ],
+  "tools/ship/takePricedHeldOut-selfcheck.mjs": [
+   3554,
+   3904,
+   3609
   ]
  }
 }

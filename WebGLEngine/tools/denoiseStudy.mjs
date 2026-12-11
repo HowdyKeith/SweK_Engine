@@ -78,6 +78,9 @@ import crypto from "node:crypto";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /** FSR4's harvests (section 157): --cache <dir>, stamped by the results file, the commit and the uncommitted diff, so an interrupted run resumes. */
+/** The --round a command names, as a number; null without one. */
+const roundArg = (args) => { const i = args.indexOf("--round"); return i >= 0 ? +args[i + 1] : null; };
+
 function upscaleCache(args, git, results) {
     const at = args.indexOf("--cache"), dir = at >= 0 ? args[at + 1] : null;
     if (at >= 0 && !dir) { console.log("[denoiseStudy] --cache needs a directory"); process.exit(2); }
@@ -307,6 +310,44 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
         fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
         console.log(`[denoiseStudy] wrote ${ROUND_FRAMEGEN_HOLES.results}`);
+    } else if (args.includes("--harvest-upscale-temporal-train") && roundArg(args) === 94) {
+        // round 94 (section 207): U_TW and U_TL trained on the same sequences, rendered once; each arm's file as a temporal training file (U_TL's c2 null)
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), { encodeNet: enc } = await import("../render/denoiseDevice.mjs"), RD = LT.temporalRound(94);
+        const there = RD.arms.filter((a) => fs.existsSync(path.join(ENG, a.net)));
+        if (there.length) { console.log(`[denoiseStudy] ${there.map((a) => a.net).join(", ")} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.arms[0].net);
+        const rs = LT.runWideTraining({ splits: RD.splits, arms: RD.arms, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRef, seeds: RD.seeds, net: decodeNet(shipped.net), harvest: true, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        rs.forEach((r, i) => { const a = RD.arms[i];
+            const out = { arm: r.name, candidate: r.candidate, runs: r.runs.map((x) => ({ seed: x.seed, valMean: x.valMean, val: x.val, losses: x.losses, net: enc(x.net) })),
+                          c2: r.c2 ? { seed: r.c2.seed, shuffle: r.c2.shuffle, losses: r.c2.losses, net: enc(r.c2.net) } : null, config: r.config, ms: r.ms,
+                          shipped: { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") }, commit: startCommit,
+                          round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
+            fs.writeFileSync(path.join(ENG, a.net), JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+            console.log(`[denoiseStudy] wrote ${a.net}`); });
+    } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 94) {
+        // round 94 (section 207): U_TW and U_TL (each its file's candidate) against round 72's U_TH (RD.baseline); C2 is U_TW's shuffled-target net
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(94);
+        const file = path.join(ENG, RD.results);
+        if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.results} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (tr) => decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net);
+        const [tw, tl] = RD.arms.map((a) => read(a.net)), b0 = read(RD.baseline);
+        const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
+        const out = LT.runWideTest({ splits: RD.splits, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), UH: cand(b0), UW: cand(tw), UL: cand(tl), Uc2: decodeNet(tw.c2.net),
+                                     round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        // section 207's descriptive training figures: each arm's candidate's validation and its last training loss
+        out.trained = RD.arms.map((a, i) => { const tr = [tw, tl][i], c = tr.runs.find((x) => x.seed === tr.candidate);
+            return { arm: a.name, file: a.net, candidate: tr.candidate, commit: tr.commit, valMean: c.valMean, finalLoss: c.losses[c.losses.length - 1] }; });
+        out.baseline = { file: RD.baseline, candidate: b0.candidate, commit: b0.commit };
+        out.round = RD.round;
+        out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+        out.commit = startCommit;
+        if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
+        fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+        console.log(`[denoiseStudy] wrote ${RD.results}`);
     } else if (args.includes("--harvest-upscale-temporal-train")) {
         // FSR4, round 70 (section 161): U_T trained on three seeds over the training sequences, the candidate by validation, and C2's U_T
         // section 167: --round 72 trains U_TH (half size, 16 wide); section 190: --round 84 trains U_TH8 (half size, 8 wide); section 195: --round 87 trains U_TQ (quarter size, 16 wide); section 203: --round 92 trains U_THR (U_TH's shape, R scenes alone); round 70's U_T otherwise

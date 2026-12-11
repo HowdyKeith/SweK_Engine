@@ -58,7 +58,7 @@ sec("1. THE HEADER READERS, AGAINST TWINS WITH DIFFERENT INPUTS");
         if (!d) continue; if (h && h.width === d.width && h.height === d.height) agree++; else disagree.push(path.basename(f)); }
     ok(`pngSize agrees with pngCoverage's full decoder on every decodable PNG in the tree (${agree})`, agree >= 10 && disagree.length === 0, disagree.join(", "));
     const big = pngs.map((f) => ({ f, s: pngSize(fs.readFileSync(f)) })).filter((x) => x.s).sort((a, b) => b.s.width * b.s.height - a.s.width * a.s.height)[0];
-    report(`largest PNG: ${path.relative(ENG, big.f)} at ${big.s.width} x ${big.s.height}`);
+    report(`largest PNG: ${path.relative(ENG, big.f).replace(/\\/g, "/")} at ${big.s.width} x ${big.s.height}`);
     ok("CONTROL: the width and height are not the same number on the largest PNG, so a swapped read would be seen", big.s.width !== big.s.height);
     ok("a non-PNG is null, not a size", pngSize(Buffer.from("not a png at all, not even close")) === null && pngSize(Buffer.alloc(8)) === null);
 
@@ -85,7 +85,7 @@ sec("1. THE HEADER READERS, AGAINST TWINS WITH DIFFERENT INPUTS");
         const pg = await br.newPage();
         const nat = await pg.evaluate((u) => new Promise((res) => { const im = new Image(); im.onload = () => res({ width: im.naturalWidth, height: im.naturalHeight }); im.onerror = () => res(null); im.src = u; }), `http://127.0.0.1:${srv.address().port}/x.jpg`);
         await br.close(); srv.close();
-        ok(`jpegSize agrees with the browser's decode of ${path.relative(ENG, f)}: ${mine && mine.width} x ${mine && mine.height}`, !!mine && !!nat && mine.width === nat.width && mine.height === nat.height && mine.width !== mine.height, `browser ${JSON.stringify(nat)}`);
+        ok(`jpegSize agrees with the browser's decode of ${path.relative(ENG, f).replace(/\\/g, "/")}: ${mine && mine.width} x ${mine && mine.height}`, !!mine && !!nat && mine.width === nat.width && mine.height === nat.height && mine.width !== mine.height, `browser ${JSON.stringify(nat)}`);
         }
     }
 }

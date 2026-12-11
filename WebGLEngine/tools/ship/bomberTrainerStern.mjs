@@ -86,5 +86,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (fs.existsSync(OUT)) { console.error(`bomberTrainerStern: ${OUT} is already there -- the diagnostic has been flown once and is not flown again`); process.exit(1); }
     const fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyLogged(s, arm)); console.error(`flown ${arm} seed ${s}`); }
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberTrainerStern.mjs", registered: "docs/BOMBER-TRAINER-STERN.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, wideTolerance: WIDE_TOLERANCE, traceEvery: TRACE_EVERY, fights }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")}`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).replace(/\\/g, "/")}`);
 }

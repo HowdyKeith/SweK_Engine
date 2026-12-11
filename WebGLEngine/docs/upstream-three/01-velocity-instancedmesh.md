@@ -92,13 +92,14 @@ The matrices as a `StorageInstancedBufferAttribute` -- written on the CPU, and w
 same way (velocity through MRT, one render per browser frame), on r185's build and with the patch:
 
 <!-- paths:begin -->
-storage matrices written on the CPU: r185 11.224, patched 5.612 (px, WebGPU); WebGL2 draws the mesh in neither
+storage matrices written on the CPU: r185 11.224, patched 5.612 (px, WebGPU); WebGL2 the same in both builds
 storage matrices written by a compute pass: r185 1.496, patched 1.496 (px, WebGPU) -- not reached; WebGL2 throws in both
 <!-- paths:end -->
 
 A compute pass writes the matrices on the GPU, and the patch copies the CPU array, so it does not reach them: their previous
-matrices would need a copy made on the GPU before the pass runs. On WebGL 2 neither build draws an `InstancedMesh` whose
-matrices are a storage attribute.
+matrices would need a copy made on the GPU before the pass runs. On WebGL 2 the patch changes nothing: in headless Chromium 141
+neither build drew an `InstancedMesh` whose matrices are a storage attribute; in Chrome 153 both draw it, moving -9.232 px in x
+where the plain mesh moves 5.612 -- the same on both builds, so it is not this patch's to fix.
 
 ## A fix that works in an application
 

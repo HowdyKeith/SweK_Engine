@@ -21,7 +21,8 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import * as C from "../../render/cameraControls.mjs";
 import * as OC from "../../render/orbitCamera.mjs";
-import { PRESENT_ARGS, webgpuSkipReason } from "./webgpuHarness.mjs";
+import { webgpuSkipReason } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");

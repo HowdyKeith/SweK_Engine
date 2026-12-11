@@ -123,7 +123,7 @@ function offenders(rawSrc) {
 {
     const hits = [];
     for (const f of SCANNED) {
-        for (const o of offenders(fs.readFileSync(f, "utf8"))) hits.push(path.relative(ENG, f) + ":" + o.line + " " + o.prop);
+        for (const o of offenders(fs.readFileSync(f, "utf8"))) hits.push(path.relative(ENG, f).replace(/\\/g, "/") + ":" + o.line + " " + o.prop);
     }
     say("scanned " + SCANNED.length + " files across ui/ and the dashboard; offenders: " + (hits.length || "none"));
     ok("!! *** nothing reads layout after a DOM write inside a loop ***",

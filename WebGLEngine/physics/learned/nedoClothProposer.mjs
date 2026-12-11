@@ -121,7 +121,8 @@ export function adjudicateOn(sceneName, c, opts = {}) {
     }
     const j = judge({ gaps, finite, pins });
     return { pass: j.pass, reason: j.reason, scene: sceneName, arm: c.arm.id, iterations: c.iterations ?? null,
-             steps, ran: gaps.length, median: j.median, max: j.max, leftOut: j.leftOut, finite, pins, reference: refName, refConverged: converged };
+             steps, ran: gaps.length, median: j.median, max: j.max, leftOut: j.leftOut, finite, pins, reference: refName, refConverged: converged,
+             ...(opts.keepGaps ? { gaps } : {}) };   // H104: the per-step gaps, only when asked
 }
 
 // THE KEY, on a run's readings: { gaps (null where the denominator is below the floor), finite, pins }.

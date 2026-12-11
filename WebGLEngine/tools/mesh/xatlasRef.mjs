@@ -273,7 +273,7 @@ if (process.argv[1] && process.argv[1].endsWith("xatlasRef.mjs")) {
         const rec = makeRecord();
         if (!rec) { console.error("no C++ compiler: nothing recorded"); process.exit(1); }
         fs.writeFileSync(RECORD_PATH, JSON.stringify(rec, null, 2) + "\n");
-        console.log("wrote " + path.relative(ENG, RECORD_PATH));
+        console.log("wrote " + path.relative(ENG, RECORD_PATH).replace(/\\/g, "/"));
     } else if (process.argv.includes("--build")) {
         console.log(build() || "no C++ compiler");
     } else {

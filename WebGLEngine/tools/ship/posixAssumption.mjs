@@ -114,7 +114,7 @@ export function scan({ files = null, read = (f) => fs.readFileSync(f, "utf8"), s
     let relCallers = 0, relCalls = 0, relNormalised = 0;
     for (const f of list) {
         const code = codeOf(read(f));
-        const rel = toPosix(path.relative(ENG, f));
+        const rel = toPosix(path.relative(ENG, f));   // win32-ok: normalised by the helper around it
         const m = SHELL_RE.exec(code);
         // *** A PLATFORM BRANCH IS NOT AN ASSUMPTION, IT IS THE ANSWER TO ONE. *** ai-bridge/brainProcess.js
         // calls pkill in the `else` of a process.platform test whose other arm calls taskkill -- correct
@@ -174,7 +174,15 @@ export const SEPARATOR_SITES_AT_V4647 = Object.freeze({
     at: "v4647", found: 10, correct: 8, defective: 2,
     // v4824 -- sites ADDED since, each correct for the reason the header gives (both sides from the same native producer), named
     // with that producer rather than folded into the v4647 figures, which stay what was found then.
+    // 2026-12-10 -- RETIRED: four of the eight v4647 sites compared a path.relative result with path.join("dir", "file"). The relative
+    // path now normalises to "/" (winPathLint W4), so each expectation became the posix literal and the line is no longer a site.
+    retiredCorrect: Object.freeze(["tools/ship/bezierEasing-selfcheck.mjs", "tools/ship/homography-selfcheck.mjs",
+                                   "tools/ship/meshBVH-selfcheck.mjs", "tools/ship/singleSource-selfcheck.mjs"]),
     addedCorrect: Object.freeze([
+        // 2026-12-10 -- the profile fallback's gate (v4943): profileBoxDir builds the box folder with path.join over SWEK_HOME (or the
+        // home directory, ".swek"), "peerjobs" and "box", and the gate expects the same path.join over the same parts.
+        Object.freeze({ at: "v4943", gate: "tools/ship/boxTimings-selfcheck.mjs",
+            why: "expects path.join(t, \"h\", \"peerjobs\", \"box\") and path.join(os.homedir(), \".swek\", \"peerjobs\", \"box\") against profileBoxDir, which tools/ship/boxTimings.mjs builds with path.join over the same parts" }),
         Object.freeze({ at: "v4824", gate: "tools/ship/releaseWorkflow-selfcheck.mjs",
             why: "expects path.join(parent, name + \"_release\") inside outDirRefusal's message, which builds it with the same path.join" }),
         Object.freeze({ at: "v4845", gate: "tools/ship/playwrightResolve-selfcheck.mjs",
@@ -341,7 +349,10 @@ export const POSIX_AT_V4485 = Object.freeze({
     // v4943 (six chat branches merged with H89-H102) -- 277 / 159 -> 300 / 162, calls 390 -> 413 (never 118 -> 138), taken with the gate's own scan and skip list:
     // twenty-three more callers, three more normalising.
     // Read off scan(), not typed; which files contributed was not diffed file by file this time.
-    separator: Object.freeze({ callers: 300, calls: 413, normalised: 162, never: 138 }),
+    // 2026-12-10 (winPathLint's W4 taken to zero) -- 300 / 162 -> 305 / 297, calls 413 -> 418 (never 138 -> 8): every path.relative in a gate or
+    // tool now normalises, so 135 callers changed class from never to normalising, and five new callers arrived (H103-H108's commands and
+    // gates). The eight that never normalise build with path.join only. Read off the gate, not typed.
+    separator: Object.freeze({ callers: 305, calls: 418, normalised: 297, never: 8 }),
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +

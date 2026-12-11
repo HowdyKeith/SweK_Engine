@@ -89,7 +89,7 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
 //    SABOTAGE (v4472): `let slot` reverted to `let target` in scatter.wgsl -> exit=1, "all N of N .wgsl files validate
 //    clean" red naming the count; restored.
 {
-    const results = WGSL_FILES.map((f) => [path.relative(ENG, f), validateWgsl(fs.readFileSync(f, "utf8"))]);
+    const results = WGSL_FILES.map((f) => [path.relative(ENG, f).replace(/\\/g, "/"), validateWgsl(fs.readFileSync(f, "utf8"))]);
     // *** THIS ASSERTED 3 WHEN v4207 SHIPPED, AND v4208 FIXED THEM, SO IT ASSERTS 0 NOW. *** That is the
     // gate doing its job in both directions: it recorded a real finding, the finding was acted on, and the
     // number moved because the tree moved. scan.wgsl, mb-scan-blocks.wgsl and fused-single-workgroup.wgsl
@@ -319,7 +319,7 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
     ok(/import \{[^}]*validateWgsl[^}]*\} from ["']\.\/render\/wgslSpec\.mjs["']/.test(mainQ), "main.js imports the validator");
     ok(/window\.wgsl\s*=/.test(mainC), "and exposes window.wgsl");
     ok(/DEFAULT_LIMITS|limits/.test(mainC), "with the limits reachable, since they are the thing most likely to be wrong");
-    for (const f of WGSL_FILES) note(`${path.relative(ENG, f)}: ${validateWgsl(fs.readFileSync(f, "utf8")).length} problem(s)`);
+    for (const f of WGSL_FILES) note(`${path.relative(ENG, f).replace(/\\/g, "/")}: ${validateWgsl(fs.readFileSync(f, "utf8")).length} problem(s)`);
 }
 
 console.log(`wgslSpec-selfcheck: ${pass} passed, ${fail} failed`);

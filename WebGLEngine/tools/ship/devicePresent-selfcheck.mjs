@@ -39,7 +39,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runInEngineOrigin, webgpuSkipReason, PRESENT_ARGS, LAUNCH_ARGS } from "./webgpuHarness.mjs";
+import { runInEngineOrigin, webgpuSkipReason, LAUNCH_ARGS } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS, PRESENT_CANDIDATES, PRESENT_PROBE } from "./presentArgs.mjs";
 import { expectedPattern, comparePixels, LEFT, RIGHT } from "../../render/devicePresent.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -130,9 +131,13 @@ console.log("\n3. [v4739] UNDER PRESENT_ARGS, WebGPU PRESENTS ON THIS BOX -- AND
             ok(`*** WebGPU PRESENTS under ${PRESENT_ARGS.join(" ")}: the device's canvas readback, the offscreen frame and the COMPOSITOR's copy all equal the pattern and each other, byte for byte ***`,
                G.state === "presented" && [G.A, G.B, G.C, G.AB, G.AC].every((c) => c && c.differing === 0) && G.C.n === W * H,
                "the canvas path is the product, and until v4739 nothing on this box could draw it on WebGPU");
-            ok("  and the flags are the difference: under LAUNCH_ARGS -- the same box, the same routine -- section 2 lost the device",
-               LAUNCH_ARGS.length < PRESENT_ARGS.length && PRESENT_ARGS.includes("--use-angle=vulkan") && PRESENT_ARGS.includes("--use-vulkan=swiftshader") && PRESENT_ARGS.includes("--enable-features=Vulkan"),
-               "section 2 prints which it saw; the ablation that found the three flags is in tools/ship/webgpuHarness.mjs's note");
+            // 2026-12-10: this row held the literal "--use-angle=vulkan" -- and went red the day the box wanted swiftshader again. Which compositor flag
+            // presents is now measured per boot by tools/ship/presentArgs.mjs; held here is that the set it chose is one of the two measured candidates,
+            // that it says what it saw, and that it is not LAUNCH_ARGS (section 2, the control, lost the device under those).
+            report("presentArgs probe: " + PRESENT_PROBE.reading + (PRESENT_PROBE.cached ? " (this boot's cached choice)" : ""));
+            ok("  and the flags are the difference: under LAUNCH_ARGS -- the same box, the same routine -- section 2 lost the device; PRESENT_ARGS is the measured candidate that presents here",
+               LAUNCH_ARGS.join(" ") !== PRESENT_ARGS.join(" ") && PRESENT_CANDIDATES.some((k) => k.join(" ") === PRESENT_ARGS.join(" ")) && PRESENT_PROBE.reading.length > 0 && !/NEITHER/.test(PRESENT_PROBE.reading),
+               `chose ${PRESENT_ARGS.find((a) => a.startsWith("--use-angle="))}; the readings that set the candidates are in tools/ship/presentArgs.mjs's header`);
         }
     }
 }

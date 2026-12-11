@@ -1,0 +1,76 @@
+{
+ "adapter": "google / swiftshader / SwiftShader driver 5.0.0",
+ "stateSteps": 250,
+ "nedo": [
+  {
+   "case": "through",
+   "cut": 45,
+   "nedoCut": 45,
+   "sameCut": true,
+   "positions": 1.2593493206418394e-7
+  },
+  {
+   "case": "graze",
+   "cut": 27,
+   "nedoCut": 27,
+   "sameCut": true,
+   "positions": 5.5484424582585845e-8
+  },
+  {
+   "case": "apart",
+   "cut": 0,
+   "nedoCut": 0,
+   "sameCut": true,
+   "positions": 0
+  }
+ ],
+ "states": [
+  {
+   "state": "folded at 3 m/s",
+   "pairs": 11218,
+   "cutPort": 189,
+   "cutKernel": 189,
+   "cutDiffer": 0,
+   "positions": 4.982271185061116e-8
+  },
+  {
+   "state": "folded at 0.5 m/s",
+   "pairs": 11218,
+   "cutPort": 0,
+   "cutKernel": 0,
+   "cutDiffer": 0,
+   "positions": 0
+  },
+  {
+   "state": "FOLD after 250 NeDO-SC steps",
+   "pairs": 11811,
+   "cutPort": 0,
+   "cutKernel": 0,
+   "cutDiffer": 0,
+   "positions": 0
+  }
+ ],
+ "solver": [
+  0.00039625056970493374,
+  0.00046314511548780496,
+  0.0009495474199955256
+ ],
+ "floor": [
+  0.00015026799386631253,
+  0.00034374609133073575,
+  0.000695071218567986
+ ],
+ "identity": {
+  "hangStep": true,
+  "hangAsync": true,
+  "foldStep": true,
+  "foldAsync": true,
+  "ok": true
+ },
+ "timing": {
+  "portMs": 22.347807599999943,
+  "kernelMs": 7.056910199997946,
+  "pairs": 11218
+ },
+ "verdict": "WGSL DAT: NOT PORTED -- check 3"
+}

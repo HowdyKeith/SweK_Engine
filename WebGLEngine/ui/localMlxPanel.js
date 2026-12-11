@@ -38,6 +38,18 @@ export function mountLocalMlxPanel(host) {
     const mk = (ph, type) => { const i = document.createElement("input"); i.type = type || "text"; i.placeholder = ph; i.autocomplete = "off"; i.style.cssText = "padding:6px 8px;background:#0c0f14;color:#e8eef8;border:1px solid #2a3340;border-radius:6px;font:11px ui-monospace,monospace;width:100%;box-sizing:border-box;"; return i; };
     const url = mk("http://127.0.0.1:8080  (or :1234, :11432…)"); const model = mk("model name (e.g. qwen3.5-4b-4bit, or 'default')"); const key = mk("API key (optional — most local servers need none)", "password");
     host.append(url, model, key);
+    // v4944 -- PRESETS FOR SERVERS THAT ARE NOT MLX. The provider is any OpenAI-compatible endpoint; Extensa
+    // (github.com/Dialectmaterial/extensa, Apache-2.0, a C++/CUDA engine for 8 GB NVIDIA cards, built by the reader)
+    // serves /v1 at 127.0.0.1:8087 by default, and the model field stays empty so /v1/models names what it serves.
+    const presets = document.createElement("div"); presets.style.cssText = "display:flex;gap:6px;align-items:center;font-size:11px;color:#8b97a8;flex-wrap:wrap;";
+    presets.append("Presets:");
+    for (const [label, base, tip] of [["Extensa (NVIDIA, :8087)", "http://127.0.0.1:8087", "Extensa -- a local C++/CUDA engine for 8 GB NVIDIA GPUs (github.com/Dialectmaterial/extensa). Build and start it yourself (extensa serve --port 8087), then Save and Test here."]]) {
+        const b = document.createElement("button"); b.dataset.preset = base; b.textContent = label; b.title = tip;
+        b.style.cssText = "padding:3px 8px;background:#1d2a1a;color:#bfe8a8;border:1px solid #3e5a34;border-radius:6px;cursor:pointer;font-size:11px;";
+        b.onclick = () => { url.value = base; model.value = ""; };
+        presets.appendChild(b);
+    }
+    host.appendChild(presets);
     const row = document.createElement("div"); row.style.cssText = "display:flex; gap:6px; align-items:center;";
     const saveB = document.createElement("button"); saveB.textContent = "Save"; saveB.style.cssText = "padding:6px 12px;background:#2a4d3a;color:#cfe;border:1px solid #4a7d5a;border-radius:6px;cursor:pointer;font-size:11px;";
     const testB = document.createElement("button"); testB.textContent = "Test"; testB.style.cssText = "padding:6px 12px;background:#3a4a6a;color:#cfe;border:1px solid #5a6a8a;border-radius:6px;cursor:pointer;font-size:11px;";

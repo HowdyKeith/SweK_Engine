@@ -267,8 +267,8 @@ console.log("\n8. what it is and is not");
             }
         })(ROOT);
         const owners = files.filter((f) => /function\s+(homographyDLT|ransacHomography)\s*\(/.test(codeOnly(fs.readFileSync(f, "utf8"))))
-            .map((f) => path.relative(ROOT, f)).filter((f) => !f.includes("selfcheck"));
-        return owners.length === 1 && owners[0] === path.join("vision", "homography.mjs");
+            .map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((f) => !f.includes("selfcheck"));
+        return owners.length === 1 && owners[0] === "vision/homography.mjs";
     })());
     ok("the camera frames it would consume already arrive", fs.existsSync(path.join(ROOT, "render", "cameraTexture.js")));
 }

@@ -46,5 +46,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (fs.existsSync(OUT)) { console.error(`bomberScaleToday: ${OUT} is already there -- the round has been flown once and is not flown again`); process.exit(1); }
     const fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyArm(s, arm)); console.error(`flown ${arm} seed ${s}`); }
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberScaleToday.mjs", registered: "docs/BOMBER-SCALE-TODAY.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, fights }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")}`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).replace(/\\/g, "/")}`);
 }

@@ -263,7 +263,7 @@ console.log("\n7. the claim about the gap, kept honest");
         }
     })(ROOT);
     const miterers = files.filter((f) => /miterFactor|shouldBevel/.test(codeOnly(fs.readFileSync(f, "utf8"))))
-        .map((f) => toPosix(path.relative(ROOT, f))).filter((f) => !f.includes("selfcheck"));
+        .map((f) => toPosix(path.relative(ROOT, f))).filter((f) => !f.includes("selfcheck"));   // win32-ok: normalised by the helper around it
     ok("!! exactly one module in the tree computes a miter, and it is this one",
         miterers.length === 1 && miterers[0] === "render/meshLine.mjs", miterers.join(", ") || "none");
     // COUNT CALL SITES, NOT FILES, AND EXCLUDE THIS ONE. Two files draw twice, and this gate contains the
@@ -273,7 +273,7 @@ console.log("\n7. the claim about the gap, kept honest");
     let sites = 0;
     const users = [];
     for (const f of files) {
-        const rel = toPosix(path.relative(ROOT, f));
+        const rel = toPosix(path.relative(ROOT, f));   // win32-ok: normalised by the helper around it
         if (rel === SELF) continue;
         const n = (codeOnly(fs.readFileSync(f, "utf8")).match(/gl\.LINES|gl\.LINE_STRIP|gl\.LINE_LOOP/g) || []).length;
         if (n) { sites += n; users.push(`${rel}${n > 1 ? " x" + n : ""}`); }

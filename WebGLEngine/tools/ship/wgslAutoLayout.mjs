@@ -247,7 +247,7 @@ export function scanTree(root) {
             const kind = ifaces.every((r) => r.stage === "compute") ? "compute" : "render";
             if (!kinds[kind]) continue;
             const dropped = droppedBindings(sh.code);
-            if (dropped.length) (sh.opaque ? unverifiable : hits).push({ file: path.relative(root, f), shader: sh.name, kind, dropped });
+            if (dropped.length) (sh.opaque ? unverifiable : hits).push({ file: path.relative(root, f).replace(/\\/g, "/"), shader: sh.name, kind, dropped });
         }
     }
     hits.unverifiable = unverifiable;   // a drop in a shader part of which was not seen: said, not failed, not passed

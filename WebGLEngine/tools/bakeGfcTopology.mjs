@@ -71,7 +71,7 @@ export const EDGES = Object.freeze([
 
 if (process.argv.includes("--write")) {
     fs.writeFileSync(OUT_PATH, body);
-    console.log(`[bakeGfcTopology] wrote ${path.relative(ROOT, OUT_PATH)}: ${neurons.length} neurons, ${edges.length} edges`);
+    console.log(`[bakeGfcTopology] wrote ${path.relative(ROOT, OUT_PATH).replace(/\\/g, "/")}: ${neurons.length} neurons, ${edges.length} edges`);
 } else {
-    console.log(`[bakeGfcTopology] dry run: ${neurons.length} neurons, ${edges.length} edges (pass --write to write ${path.relative(ROOT, OUT_PATH)})`);
+    console.log(`[bakeGfcTopology] dry run: ${neurons.length} neurons, ${edges.length} edges (pass --write to write ${path.relative(ROOT, OUT_PATH).replace(/\\/g, "/")})`);
 }

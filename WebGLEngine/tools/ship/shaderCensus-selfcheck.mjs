@@ -148,7 +148,7 @@ const c = shaderCensus(ROOT);
             if (e.isDirectory()) { walk(p); continue; }
             if (!/\.(js|mjs)$/.test(e.name)) continue;
             let s = ""; try { s = fs.readFileSync(p, "utf8"); } catch { continue; }
-            const w = RAW_WGSL.test(s), g = RAW_GLSL.test(s), rel = path.relative(ROOT, p);
+            const w = RAW_WGSL.test(s), g = RAW_GLSL.test(s), rel = path.relative(ROOT, p).replace(/\\/g, "/");
             if (w && g) rawBoth.push(rel); else if (g) rawGlsl.push(rel);
         }
     };

@@ -874,3 +874,18 @@ export const COMMIT_BELT_DRIFT_20261208 = Object.freeze({
             why: COMMIT_BELT_DRIFT_V4939.arrivedSince4475["male-cns"].why + "; 2026-12-08 then added lplc2-reconstruction.json and its PROVENANCE entry (Part 127's data: the two sides' LPLC2 input counts and proofreading, and a T4/T5 control; 5261ec85), and t4t5-status.json and its PROVENANCE entry (Part 129's data: the T4/T5 cells' proofreading status; ced295e0)" }),
     }),
 });
+
+/**
+ * v4944 -- ONE BODY GAINED TWO COMMITS: santon2025, 6dfa6c13 (the crab line's rounds 62 and 63 registration, whose correction edits vendor/santon2025/PROVENANCE.md)
+ * in front of da390ac5 (v4936's publish merge, which added three lines to the same file and was excused until now as the ship commit at the head). Read off git
+ * on a FULL clone at v4944's afterVerdict. A new record rather than 2026-12-08's taken again in place, for that record's reason. Everything else is 2026-12-08's object.
+ */
+export const COMMIT_BELT_DRIFT_V4944 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261208,
+    at: "v4944",
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261208.arrivedSince4475,
+        santon2025: Object.freeze({ now: Object.freeze(["6dfa6c13", "da390ac5", ...COMMIT_BELT_DRIFT_20261208.arrivedSince4475.santon2025.now]),
+            why: COMMIT_BELT_DRIFT_20261208.arrivedSince4475.santon2025.why + "; v4936's publish merge and the crab line's rounds 62-63 registration then edited its PROVENANCE.md" }),
+    }),
+});

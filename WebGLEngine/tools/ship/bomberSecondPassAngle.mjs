@@ -123,5 +123,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (fs.existsSync(OUT)) { console.error(`bomberSecondPassAngle: ${OUT} is already there -- the round has been flown once and is not flown again`); process.exit(1); }
     const fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyArm(s, arm)); console.error(`flown ${arm} seed ${s}`); }
     fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberSecondPassAngle.mjs", registered: "docs/BOMBER-SECOND-PASS-ANGLE.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, reachM: REACH_M, fights }) + "\n");
-    console.error(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")}`);
+    console.error(`wrote ${path.relative(process.cwd(), OUT).replace(/\\/g, "/")}`);
 }

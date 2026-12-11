@@ -98,7 +98,7 @@ export function sourceFiles(root = ENG, { dirs = null, includeVendor = false } =
                 // v4485: toPosix at the boundary where a path stops being a filesystem argument and
                 // becomes a RECORD. On the rig this pushed accel\\sceneBvh.mjs and every comparison
                 // against the stored "/" form failed -- ten checks in this gate, all one cause.
-                else if (SOURCE_RE.test(e.name)) out.push(toPosix(path.relative(root, p)));
+                else if (SOURCE_RE.test(e.name)) out.push(toPosix(path.relative(root, p)));   // win32-ok: normalised by the helper around it
             }
         })(r);
     }

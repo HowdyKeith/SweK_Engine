@@ -39,7 +39,7 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 {
     const decoyDir = path.join(ENG, "tools", "ship");
     const decoy = path.join(decoyDir, "__mutation-decoy-selfcheck.mjs");
-    const rel = path.relative(ENG, decoy);
+    const rel = path.relative(ENG, decoy).replace(/\\/g, "/");
     fs.writeFileSync(decoy, [
         "// TEMPORARY DECOY written by gateMutation-selfcheck. Counts failures and never reports them.",
         "let fails = 0;",
@@ -68,7 +68,7 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 // ---- 3. A CRASH IS NOT CREDITED AS A FAILURE -------------------------------------------------------------------------
 {
     const decoy = path.join(ENG, "tools", "ship", "__mutation-crash-selfcheck.mjs");
-    const rel = path.relative(ENG, decoy);
+    const rel = path.relative(ENG, decoy).replace(/\\/g, "/");
     // `ok` exists so the file is probeable, but the exit happens before the probe can print
     fs.writeFileSync(decoy, [
         "let fails = 0;",

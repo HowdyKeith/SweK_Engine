@@ -17,7 +17,8 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
-import { PRESENT_ARGS, SECURE_HOST, installSwizzleWorkaround } from "./webgpuHarness.mjs";
+import { SECURE_HOST, installSwizzleWorkaround } from "./webgpuHarness.mjs";
+import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { decodePNG } from "./pngCoverage.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");

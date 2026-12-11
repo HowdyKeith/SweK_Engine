@@ -176,7 +176,7 @@ const ALL = FIELD.concat(PLOT);
         const stuck = sized.filter((t) => !inlineResponsive(t[0]));
         for (const t of stuck) {
             const id = (t[0].match(/id="([^"]+)"/) || [, "(no id)"])[1];
-            offenders.push(path.relative(ENG, p) + "#" + id);
+            offenders.push(path.relative(ENG, p).replace(/\\/g, "/") + "#" + id);
         }
     }
     ok("!! NO PAGE IN THE TREE SHIPS A FIXED, UNGROWABLE CANVAS", offenders.length === 0,
@@ -229,7 +229,7 @@ const ALL = FIELD.concat(PLOT);
                  (/\bright\s*:\s*0\b/.test(rule) || /\bbottom\s*:\s*0\b/.test(rule)));
             const hasExplicitSize = /\bwidth\s*:/.test(rule) || /\bheight\s*:/.test(rule);
             if (absolute && inset && !hasExplicitSize) {
-                offenders.push(path.relative(ENG, f) + " -> #" + id + " {" + rule.trim() + "}");
+                offenders.push(path.relative(ENG, f).replace(/\\/g, "/") + " -> #" + id + " {" + rule.trim() + "}");
             }
         }
     }
@@ -289,7 +289,7 @@ const ALL = FIELD.concat(PLOT);
                 const sides = ["left", "top", "right", "bottom"].filter((s) => new RegExp("\\b" + s + "\\s*:").test(decl)).length;
                 const inset = /\binset\s*:/.test(decl) || sides >= 3;
                 const sized = /\bwidth\s*:/.test(decl) || /\bheight\s*:/.test(decl);
-                if (inset && !sized) jsOffenders.push(path.relative(ENG, f) + " (" + v + ")  ->  " + decl.trim().slice(0, 100));
+                if (inset && !sized) jsOffenders.push(path.relative(ENG, f).replace(/\\/g, "/") + " (" + v + ")  ->  " + decl.trim().slice(0, 100));
             }
         }
     }

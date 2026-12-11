@@ -1,0 +1,103 @@
+{
+ "rows": [
+  {
+   "case": "folded",
+   "edges": true,
+   "vtFilter": true,
+   "eeFilter": true,
+   "gridIsBrute": true,
+   "pairs": {
+    "vt": 400,
+    "ee": 1068
+   },
+   "contact": {
+    "port": 0.0605475274536839,
+    "nedo": 0.06054755300283432,
+    "ok": true
+   },
+   "friction": {
+    "port": 0.005107847721799271,
+    "nedo": 0.005107850767672062,
+    "ok": true
+   },
+   "grad": {
+    "largest": 24.763134002685547,
+    "all": 0.000009844471295487375,
+    "withoutPairs": 7.966032170178898e-9,
+    "clothPart": 0.00000984770546677355
+   },
+   "exact": 1.5423496079936608e-8
+  },
+  {
+   "case": "crossed",
+   "edges": true,
+   "vtFilter": true,
+   "eeFilter": true,
+   "gridIsBrute": true,
+   "pairs": {
+    "vt": 297,
+    "ee": 747
+   },
+   "contact": {
+    "port": 0.024896894616961533,
+    "nedo": 0.024896904826164246,
+    "ok": true
+   },
+   "friction": {
+    "port": 0.0012725350920743453,
+    "nedo": 0.001272535533644259,
+    "ok": true
+   },
+   "grad": {
+    "largest": 16.336164474487305,
+    "all": 8.264300176055353e-7,
+    "withoutPairs": 1.4703724515118007e-8,
+    "clothPart": 8.185347510863847e-7
+   },
+   "exact": 8.653353861755506e-9
+  },
+  {
+   "case": "clear",
+   "edges": true,
+   "vtFilter": true,
+   "eeFilter": true,
+   "gridIsBrute": true,
+   "pairs": {
+    "vt": 400,
+    "ee": 1068
+   },
+   "contact": {
+    "port": 0,
+    "nedo": 0,
+    "ok": true
+   },
+   "friction": {
+    "port": 0,
+    "nedo": 0,
+    "ok": true
+   },
+   "grad": {
+    "largest": 0.08775801956653595,
+    "all": 0.0000021242877662235,
+    "withoutPairs": 0.0000021242877662235,
+    "clothPart": 0
+   },
+   "exact": null
+  }
+ ],
+ "identity": {
+  "fixtures": true,
+  "hang": true
+ },
+ "report": [
+  "STAGE A: NOT PORTED -- check 3",
+  "  folded: pairs vt 400 ee 1068; contact 6.054753e-2 vs 6.054755e-2; friction 5.107848e-3 vs 5.107851e-3; gradient vs NeDO 9.84e-6 (without pairs 7.97e-9, self-contact part 9.85e-6); exact vs differences 1.54e-8",
+  "  crossed: pairs vt 297 ee 747; contact 2.489689e-2 vs 2.489690e-2; friction 1.272535e-3 vs 1.272536e-3; gradient vs NeDO 8.26e-7 (without pairs 1.47e-8, self-contact part 8.19e-7); exact vs differences 8.65e-9",
+  "  clear: pairs vt 400 ee 1068; contact 0.000000e+0 vs 0.000000e+0; friction 0.000000e+0 vs 0.000000e+0; gradient vs NeDO 2.12e-6 (without pairs 2.12e-6, self-contact part 0.00e+0); exact vs differences -",
+  "  check 1 PASS: filter keys equal NeDO's; the grid search equals brute force",
+  "  check 2 PASS: cloth_contact and cloth_friction within 0.00001 relative or 1e-12 J",
+  "  check 3 FAIL: the 'nedo' gradient within 0.000001 of the largest component on every case -- folded 9.84e-6, crossed 8.26e-7, clear 2.12e-6",
+  "  check 4 PASS: the 'exact' gradient against central differences within 0.000001 on folded and crossed -- folded 1.54e-8, crossed 8.65e-9",
+  "  check 5 PASS: nothing else moved: H96's fixtures and a 3-step HANG reference bit-identical"
+ ]
+}

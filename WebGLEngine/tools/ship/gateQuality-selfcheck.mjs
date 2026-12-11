@@ -38,8 +38,8 @@ const say = (m) => console.log("  ----  " + m);
 // exists here" would have been the joke writing itself. staleness.mjs owns that walk; this filters it to the
 // ship folder, which is a different question and safe to ask locally.
 const gates = gateFiles()
-    .map((p2) => path.relative(SHIP, p2))
-    .filter((r) => r && !r.startsWith("..") && !r.includes(path.sep))
+    .map((p2) => path.relative(SHIP, p2).replace(/\\/g, "/"))
+    .filter((r) => r && !r.startsWith("..") && !r.includes("/"))   // the paths are posix-spelled above, so the separator is "/" on every host
     .sort();
 
 // A regex literal in gate source, with its content.

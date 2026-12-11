@@ -236,9 +236,9 @@ console.log("\n7. *** ONE SOLVER IN THE TREE, WHICH IS THE HALF OF THIS THAT IS 
     // that the improvement in section 3 is asserted against it rather than remembered from a session.
     const SELF = path.join("tools", "ship", "bezierEasing-selfcheck.mjs");
     const owners = files.filter((f) => /3 \* ct \* ct \* t \* x1|calcBezier\(t, a1, a2\)/.test(codeOnly(fs.readFileSync(f, "utf8"))))
-        .map((f) => path.relative(ROOT, f)).filter((f) => f !== SELF);
+        .map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((f) => f !== SELF);
     ok("!! exactly one file in the tree computes the bezier basis, and it is the shared module",
-        owners.length === 1 && owners[0] === path.join("ui", "bezierEasing.mjs"),
+        owners.length === 1 && owners[0] === "ui/bezierEasing.mjs",
         (owners.join(", ") || "none") + "  (this gate excluded: it keeps the old solver as a reference)");
 }
 

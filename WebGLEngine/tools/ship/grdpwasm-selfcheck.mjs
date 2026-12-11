@@ -42,7 +42,7 @@ console.log("1. NOTHING OF THEIRS IS IN THIS TREE");
             if (e.name === "node_modules" || e.name === ".git" || e.name === "vendor") continue;
             const p = path.join(dir, e.name);
             if (e.isDirectory()) walk(p, depth + 1);
-            else if (/^(main\.wasm|wasm_exec\.js|keymap\.go|wasm_transport\.go)$/.test(e.name)) strays.push(path.relative(ENG, p));
+            else if (/^(main\.wasm|wasm_exec\.js|keymap\.go|wasm_transport\.go)$/.test(e.name)) strays.push(path.relative(ENG, p).replace(/\\/g, "/"));
         }
     };
     walk(ENG);

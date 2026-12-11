@@ -1,0 +1,6389 @@
+{
+ "round": "H108",
+ "reference": "h108",
+ "steps": 300,
+ "short": false,
+ "arms": {
+  "NEDO-SC": {
+   "id": "NEDO-SC",
+   "rows": [
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    }
+   ]
+  },
+  "NEDO-NOSC": {
+   "id": "NEDO-NOSC",
+   "rows": [
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 12,
+     "inScope": 12,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 28,
+     "inScope": 28,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 46,
+     "inScope": 46,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 80,
+     "inScope": 80,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 160,
+     "inScope": 160,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 162,
+     "inScope": 162,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 173,
+     "inScope": 173,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 165,
+     "inScope": 165,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 164,
+     "inScope": 164,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 166,
+     "inScope": 166,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 165,
+     "inScope": 165,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 169,
+     "inScope": 169,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 171,
+     "inScope": 171,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 165,
+     "inScope": 165,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 163,
+     "inScope": 163,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 163,
+     "inScope": 163,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 163,
+     "inScope": 163,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 163,
+     "inScope": 163,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 175,
+     "inScope": 175,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 191,
+     "inScope": 191,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 181,
+     "inScope": 181,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 175,
+     "inScope": 175,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 173,
+     "inScope": 173,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 188,
+     "inScope": 188,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 302,
+     "inScope": 302,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 334,
+     "inScope": 334,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 334,
+     "inScope": 334,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 252,
+     "inScope": 252,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 213,
+     "inScope": 213,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 224,
+     "inScope": 224,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 208,
+     "inScope": 208,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 298,
+     "inScope": 298,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 260,
+     "inScope": 260,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 190,
+     "inScope": 190,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 331,
+     "inScope": 331,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 342,
+     "inScope": 342,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 540,
+     "inScope": 540,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 412,
+     "inScope": 412,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 342,
+     "inScope": 342,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 365,
+     "inScope": 365,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 527,
+     "inScope": 527,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 525,
+     "inScope": 525,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 335,
+     "inScope": 335,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 299,
+     "inScope": 299,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 288,
+     "inScope": 288,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 265,
+     "inScope": 265,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 297,
+     "inScope": 297,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 294,
+     "inScope": 294,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 278,
+     "inScope": 278,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 309,
+     "inScope": 309,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 292,
+     "inScope": 292,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 304,
+     "inScope": 304,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 329,
+     "inScope": 329,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 326,
+     "inScope": 326,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 302,
+     "inScope": 302,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 286,
+     "inScope": 286,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 278,
+     "inScope": 278,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 273,
+     "inScope": 273,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 271,
+     "inScope": 271,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 260,
+     "inScope": 260,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 265,
+     "inScope": 265,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 255,
+     "inScope": 255,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 252,
+     "inScope": 252,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 254,
+     "inScope": 254,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 251,
+     "inScope": 251,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 257,
+     "inScope": 257,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 251,
+     "inScope": 251,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 257,
+     "inScope": 257,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 257,
+     "inScope": 257,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 253,
+     "inScope": 253,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 283,
+     "inScope": 283,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 270,
+     "inScope": 270,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 274,
+     "inScope": 274,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 291,
+     "inScope": 291,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 287,
+     "inScope": 287,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 298,
+     "inScope": 298,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 274,
+     "inScope": 274,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 290,
+     "inScope": 290,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 308,
+     "inScope": 308,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 308,
+     "inScope": 308,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 293,
+     "inScope": 293,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 339,
+     "inScope": 339,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 305,
+     "inScope": 305,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 289,
+     "inScope": 289,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 284,
+     "inScope": 284,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 302,
+     "inScope": 302,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 314,
+     "inScope": 314,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 309,
+     "inScope": 309,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 297,
+     "inScope": 297,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 287,
+     "inScope": 287,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 299,
+     "inScope": 299,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 317,
+     "inScope": 317,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 303,
+     "inScope": 303,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 315,
+     "inScope": 315,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 322,
+     "inScope": 322,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 320,
+     "inScope": 320,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 274,
+     "inScope": 274,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 281,
+     "inScope": 281,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 290,
+     "inScope": 290,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 243,
+     "inScope": 243,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 301,
+     "inScope": 301,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 278,
+     "inScope": 278,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 309,
+     "inScope": 309,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 282,
+     "inScope": 282,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 268,
+     "inScope": 268,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 259,
+     "inScope": 259,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 286,
+     "inScope": 286,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 286,
+     "inScope": 286,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 277,
+     "inScope": 277,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 274,
+     "inScope": 274,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 269,
+     "inScope": 269,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 281,
+     "inScope": 281,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "all": 273,
+     "inScope": 273,
+     "finite": true,
+     "pins": true
+    }
+   ]
+  },
+  "REF-SC": {
+   "id": "REF-SC",
+   "rows": [
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 131
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 149
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 183
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 85
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 181
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 115
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 183
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 184
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 98
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 181
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 182
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 176
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 178
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 181
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 182
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 212
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 196
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 127
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 203
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 201
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 207
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 122
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 192
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 142
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 196
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 165
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 209
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 143
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 163
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 134
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 123
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 126
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 129
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 133
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 204
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 126
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 204
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 122
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 120
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 144
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 199
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 178
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 201
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 200
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 216
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 136
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 201
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 146
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 160
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 212
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 141
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 151
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 241
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 148
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 167
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 137
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 140
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 152
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 138
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 235
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 136
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 150
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 216
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 157
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 227
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 233
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 142
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 231
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 169
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 152
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 163
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 138
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 162
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 172
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 161
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 186
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 150
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 146
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 144
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 233
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 153
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 145
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 160
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 193
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 165
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 145
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 165
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 186
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 240
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 170
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 236
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 158
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 153
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 211
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 249
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 244
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 221
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 187
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 257
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 192
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 251
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 256
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 173
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 252
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 260
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 252
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 265
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 214
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 172
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 256
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 178
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 261
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 264
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 210
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 285
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 220
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 166
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 185
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 203
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 284
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 263
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 189
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 262
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 267
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 186
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 267
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 198
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 200
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 185
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 243
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 199
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 218
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 253
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 185
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 270
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 209
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 276
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 197
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 264
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 207
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 213
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 251
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 254
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 206
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 282
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 314
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 240
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 240
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 287
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 213
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 219
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 230
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 318
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 239
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 309
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 269
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 234
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 227
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 238
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 241
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 302
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": false,
+     "iterations": 235
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 261
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 260
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 249
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 254
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 267
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 219
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 218
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 208
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 143
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 162
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": false,
+     "iterations": 161
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 157
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 156
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 130
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 146
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 134
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 147
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 112
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 95
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 93
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 131
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 100
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 127
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 96
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 130
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 207
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 197
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 224
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 218
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 253
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 214
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 275
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 216
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 243
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 225
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 222
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 236
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 228
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 195
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 205
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 226
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 182
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 204
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 200
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 189
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 188
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 213
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 229
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 201
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 194
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 216
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 224
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 286
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 182
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 207
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 216
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 230
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 234
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 207
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 222
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 223
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 245
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 205
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 236
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 208
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 216
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 220
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 242
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 242
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 275
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 205
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 196
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 198
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 187
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 206
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 179
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 201
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 222
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 207
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 197
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 192
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 159
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 164
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 230
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 177
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 157
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 170
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 167
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 150
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 159
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 146
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 154
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 157
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 172
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 146
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 161
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 177
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 138
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 161
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 143
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 145
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 153
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 163
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 139
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 186
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 194
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 205
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 217
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 261
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 223
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 236
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 197
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 220
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 236
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 202
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 200
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 190
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 212
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 167
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 158
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 183
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": false,
+     "iterations": 204
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 160
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 174
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 155
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 174
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 206
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 151
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 193
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 141
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 117
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 124
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 146
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 213
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 211
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": false,
+     "iterations": 208
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 244
+    },
+    {
+     "all": 0,
+     "inScope": 0,
+     "finite": true,
+     "pins": true,
+     "converged": true,
+     "iterations": 225
+    }
+   ]
+  }
+ },
+ "gaps": [
+  2.2427669549779536e-7,
+  7.245643440926683e-8,
+  1.46790039715909e-7,
+  1.4303767975264792e-7,
+  3.2576098708448985e-7,
+  3.865581157348895e-7,
+  2.0421809750364046e-7,
+  3.418491903665055e-7,
+  3.7732770583022013e-7,
+  9.531612944251999e-7,
+  4.1398179185515244e-7,
+  4.489131448838273e-7,
+  3.187914427504664e-7,
+  2.817781973912657e-7,
+  4.372807936177109e-7,
+  0.053737590998425594,
+  0.026727822206715466,
+  0.4118705996655899,
+  4.609182220311123,
+  6.631070224928991,
+  8.81463683918014,
+  12.005872825272492,
+  16.477244138686945,
+  22.52082853696694,
+  30.59795523646669,
+  40.74812677690227,
+  51.18140351529604,
+  57.83265692596527,
+  58.035506664709104,
+  53.69930348992098,
+  48.31608126358197,
+  43.84783302256591,
+  40.82037392221466,
+  39.08983027022907,
+  38.463015315908386,
+  37.383223472987396,
+  35.487246971470405,
+  32.85892503838697,
+  30.125634397121164,
+  27.837083486856695,
+  26.171888204462192,
+  25.05421806805456,
+  24.220112877666,
+  23.388504955957618,
+  22.485129108685157,
+  21.066390834459902,
+  19.558938557488208,
+  18.704955529137987,
+  18.879308591766303,
+  20.220052877242445,
+  22.800236078994573,
+  26.616694776126195,
+  31.349489133887847,
+  35.947334863872626,
+  38.71682640780415,
+  38.57327911833577,
+  36.20576212493502,
+  32.80785589822608,
+  29.965181031580872,
+  28.130277826835663,
+  27.18633628949452,
+  26.877543773699525,
+  26.886419540730586,
+  26.918575014143098,
+  26.709305329512674,
+  26.084166859900325,
+  25.0253707045285,
+  23.653943117538578,
+  22.109758387937788,
+  20.510732164401375,
+  19.045469624515185,
+  17.627639133698032,
+  16.48228450304243,
+  15.7801468126252,
+  15.509673563275305,
+  15.562482366724256,
+  15.778208516437113,
+  15.987342855742249,
+  16.050807492894016,
+  15.89265771603948,
+  15.499292002648197,
+  14.883555217253509,
+  14.032705184064936,
+  13.00269535925806,
+  11.963540300814826,
+  10.933633204569354,
+  10.220513315735024,
+  9.799636590018618,
+  9.60084956666912,
+  9.522220352073163,
+  9.463115335831928,
+  9.344162321630156,
+  9.104379894313315,
+  8.741485362975117,
+  8.203474592337667,
+  7.486758036540635,
+  6.720639757484909,
+  5.910899783596294,
+  5.286685011275673,
+  4.8496886684585565,
+  4.565015041203277,
+  4.37775752277815,
+  4.2386849803497695,
+  4.1145394552374475,
+  3.9799392930695383,
+  3.8089103643950404,
+  3.560811903107479,
+  3.2496963102611427,
+  2.9474266237766003,
+  2.6605475692977816,
+  2.4394866826392003,
+  2.2775629610217685,
+  2.1526444345396447,
+  2.0425686527056808,
+  1.9384294940717703,
+  1.8337201099744056,
+  1.7169257163483633,
+  1.5738791731208581,
+  1.4916854289773311,
+  1.398909015765066,
+  1.3186928144318206,
+  1.2521863716956745,
+  1.1886251388813225,
+  1.117326768251117,
+  1.0353233062459293,
+  0.9440430363226774,
+  0.8415010332060827,
+  0.7420191526206902,
+  0.7156030475709335,
+  0.6943289900923321,
+  0.6802496754963809,
+  0.668530161860688,
+  0.6479086232871594,
+  0.6101656067348048,
+  0.5532852925964569,
+  0.4770462547965443,
+  0.39372681032716766,
+  0.3705034310445984,
+  0.3636369471011772,
+  0.36536416123540405,
+  0.3712517170937113,
+  0.37263143065370913,
+  0.3592765982014234,
+  0.32355810797255263,
+  0.2657383111443777,
+  0.21342471880365618,
+  0.20478647192059757,
+  0.2048441569131051,
+  0.21012601708272352,
+  0.2175346279267061,
+  0.219506764737433,
+  0.2053026666028643,
+  0.1709305987408769,
+  0.13164306960066127,
+  0.11749512353462355,
+  0.11676062588241758,
+  0.12066091370978713,
+  0.12706558852896369,
+  0.13050364436329723,
+  0.12150368911113196,
+  0.10030939697175455,
+  null,
+  0.06525139769961258,
+  0.06674020287604036,
+  0.07088302891661456,
+  0.07572726396431616,
+  0.07571895910875402,
+  0.06758190613467359,
+  0.056582480049199885,
+  0.04406419048151373,
+  0.03820528216135708,
+  0.04136024731448918,
+  null,
+  0.047037939415854456,
+  0.04214003630793677,
+  0.032521161841936146,
+  0.022776173966469644,
+  0.012130879045558403,
+  0.0032222311977836765,
+  8.479888333203649e-7,
+  6.887731234857355e-7,
+  8.122745777135495e-7,
+  0.000001000178460671703,
+  8.412724052533227e-7,
+  9.532365297066037e-7,
+  7.672836243837116e-7,
+  7.146551456970269e-7,
+  0.012276719345413413,
+  0.009137960420549068,
+  0.009422598101451797,
+  0.009518934470427792,
+  0.013179286256809336,
+  0.00974304564908481,
+  0.014105849044465003,
+  0.006873613995672538,
+  0.015881194832890116,
+  0.006352380807019775,
+  0.020550977236071005,
+  0.3390519832818867,
+  0.0032813601717110734,
+  0.03844754264165618,
+  0.9377520121248624,
+  0.00227106678514408,
+  0.034714336063088484,
+  0.7847662079161455,
+  0.003490094415087094,
+  0.007421702026302298,
+  1.1802412832492843,
+  0.4462884902783633,
+  0.002941654438776819,
+  0.009538571767360993,
+  1.0833257577257576,
+  0.6479316809620216,
+  0.031476090461868875,
+  0.0042683930434879135,
+  0.06220399674369914,
+  0.9307217296469669,
+  0.8122257719106765,
+  0.5086113109465711,
+  0.00888642065417542,
+  0.022320404776455763,
+  2.3339961500639417,
+  1.1403947596726578,
+  1.2650050968449633,
+  2.1554095376392453,
+  3.0321207818219995,
+  3.3691865638742846,
+  3.4142014594936096,
+  3.317892104925602,
+  3.2773250095159407,
+  3.1488441463887398,
+  3.0235621400233614,
+  2.9256121571304203,
+  2.879412261176671,
+  2.834745102656492,
+  0.014422233862733735,
+  0.010549851605751148,
+  0.008341812586558002,
+  0.03216659918554055,
+  0.04184440767884838,
+  0.018153151821157936,
+  0.1278015235653543,
+  0.07993803844101932,
+  0.0380685101258176,
+  0.09078635660510805,
+  0.31927370685184847,
+  0.5334719676253619,
+  0.06069410653445909,
+  1.6356658245694184,
+  13.49830443554247,
+  16.566207297740863,
+  0.11187523854222776,
+  1.428920584678774,
+  8.54932424949164,
+  0.3195763654004417,
+  19.290780371025303,
+  6.224276276053276,
+  16.5171806460015,
+  12.146635436164793,
+  8.907367243967709,
+  6.7328859730751915,
+  5.369597411732463,
+  4.535047463271624,
+  3.944485013193864,
+  3.396552517151298,
+  2.8918447252508135,
+  2.468299557001593,
+  0.037795646320806314,
+  0.01775583229811564,
+  0.01029572585137779,
+  0.005371204058368092,
+  0.006501046413654435,
+  0.017469091230734105,
+  0.016192697444410608,
+  0.010671509899725156,
+  0.012783693627056482,
+  0.17103953497895424,
+  21.596658236033115,
+  23.618613857535088,
+  19.811651571967673,
+  17.591557680946224,
+  14.632799787660357,
+  11.565680826566355,
+  null,
+  2.5734652252178476,
+  4.493521314439909,
+  2.748797206868679,
+  0.00585453485669743,
+  0.005124563124829372,
+  0.02365378602112735,
+  0.0961816994691008,
+  0.8191020200826921,
+  1.2751112065802914,
+  1.0354242638748339,
+  0.24341347898305823,
+  0.008394290961047154,
+  0.025623902095700167,
+  null,
+  0.09324993247376712,
+  0.04482722651605329
+ ],
+ "fixtures": {
+  "dat": [
+   {
+    "case": "through",
+    "cut": 45,
+    "nedoCut": 45,
+    "sameCut": true,
+    "positions": 1.1670691852001553e-7
+   },
+   {
+    "case": "graze",
+    "cut": 27,
+    "nedoCut": 27,
+    "sameCut": true,
+    "positions": 2.662622637858436e-7
+   },
+   {
+    "case": "apart",
+    "cut": 0,
+    "nedoCut": 0,
+    "sameCut": true,
+    "positions": 0
+   }
+  ],
+  "solver": [
+   {
+    "case": "folded-solver",
+    "steps": [
+     9.264193538195166e-8,
+     2.0164560436534452e-7,
+     5.74690495771385e-7
+    ],
+    "move": 7.447397365467623e-9,
+    "iterations": 15
+   },
+   {
+    "case": "folded-fast",
+    "steps": [
+     1.0646879223131372e-7,
+     2.4460706358092913e-7,
+     4.1241192970967134e-7
+    ],
+    "move": 7.446942618116736e-9,
+    "iterations": 15
+   }
+  ]
+ },
+ "identity": {
+  "hang": true,
+  "h97": true
+ },
+ "determinism": true,
+ "seconds": 718.318,
+ "report": [
+  "NOT WEIGHED: check 2 -- NEDO WITH SELF-CONTACT STAYS INTERSECTION-FREE: YES",
+  "  NEDO-SC: 300 steps; steps with an intersection in DAT's scope 0 (first -, most 0); with any intersection 0 (most 0); finite true; pins true",
+  "  NEDO-NOSC: 300 steps; steps with an intersection in DAT's scope 113 (first 188, most 540); with any intersection 113 (most 540); finite true; pins true",
+  "  REF-SC: 300 steps; steps with an intersection in DAT's scope 0 (first -, most 0); with any intersection 0 (most 0); finite true; pins true; converged 296",
+  "  NEDO-SC's step along REF-SC's trajectory: gap median 1.10e+0, largest 5.80e+1 over 296 graded steps",
+  "  check 1 PASS: NeDO's solver within 0.00001 m per step and 0.000001 m per proposal; DAT cuts the same vertices within 0.000001 m -- folded-solver 5.75e-7/7.45e-9, folded-fast 4.12e-7/7.45e-9, through 45/45 1.17e-7, graze 27/27 2.66e-7, apart 0/0 0.00e+0",
+  "  check 2 FAIL: REF-SC converges on >= 99.5% of 300 steps -- 296 of 300",
+  "  check 3 PASS: without selfContact the solver is bit-identical to before this round (3-step HANG), and H97's gate is green",
+  "  check 4 PASS: determinism: NEDO-SC's first 3 steps twice, bit-identical"
+ ]
+}

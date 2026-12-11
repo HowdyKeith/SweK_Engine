@@ -17170,6 +17170,32 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the sixty gates the six-branch merge and H89 to H102 brought that no closing named (the bomber re-attack and second-pass rounds, the sleigh and the Christmas models, series B navigation's avoid, ship-aware and energy-adaptive studies, the fly gain-direction and long take-off gates, H89 to H102 and the NeDO training job): each run three times alone on this box by boxTimings --record, every one exit 0; the slowest are flyGainDirectionGate (84 s) and nedoClothProposer (60 s).",
     }),
+    since652: Object.freeze({
+        at: "v4944", swept: 18, green: 18, red: 0,
+        added: Object.freeze([
+            "physics/learned/nedoLabFold-selfcheck.mjs",
+            "render/timingRule-selfcheck.mjs",
+            "tools/ship/flyEscapeModelJump-selfcheck.mjs",
+            "tools/ship/flyEscapeRfWidth-selfcheck.mjs",
+            "tools/ship/flyGainOracle-selfcheck.mjs",
+            "tools/ship/headToHead103-selfcheck.mjs",
+            "tools/ship/headToHead104-selfcheck.mjs",
+            "tools/ship/headToHead105-selfcheck.mjs",
+            "tools/ship/headToHead106-selfcheck.mjs",
+            "tools/ship/headToHead107-selfcheck.mjs",
+            "tools/ship/headToHead109-selfcheck.mjs",
+            "tools/ship/headToHead110-selfcheck.mjs",
+            "tools/ship/headToHead111-selfcheck.mjs",
+            "tools/ship/headToHead112-selfcheck.mjs",
+            "tools/ship/headToHead113-selfcheck.mjs",
+            "tools/ship/headToHead115-selfcheck.mjs",
+            "tools/ship/tailremoteBridge-selfcheck.mjs",
+            "tools/ship/takePricedHeldOut-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the eighteen gates the v4944 merge of six chat branches with H103-H115, the lab's GPU self-contact and the TailRemote bridge brought that no closing named (H103-H113 and H115's gates, the lab fold, the timing rule, the fly escape and gain-oracle rounds, the priced held-out reader, the TailRemote bridge); each run alone on this box, all green",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
@@ -17355,7 +17381,7 @@ export function enumerateGates(root = ENG) {
             // ship-time check can have. gateActivity's own comment already states the rule -- "a gate that
             // leaves a gate behind would grow the population it measures" -- and no caller needs a fixture
             // to be DISCOVERED: gateActivity passes its own path in explicitly.
-            else if (e.name.endsWith("-selfcheck.mjs") && !e.name.startsWith("__")) out.push(toPosix(path.relative(root, full)));
+            else if (e.name.endsWith("-selfcheck.mjs") && !e.name.startsWith("__")) out.push(toPosix(path.relative(root, full)));   // win32-ok: normalised by the helper around it
         }
     })(root);
     return out.sort();
