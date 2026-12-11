@@ -6322,3 +6322,73 @@ Peaks are in ms. Reported for comparison: printed BASE 4.3 ms and NONE 2.8 ms (P
 - a PVLP011-silenced recording.
 
 Neither is in hand. Nothing is registered.
+
+## Part 142. THE HELD LEVEL ON ACHE 2019 FIGURE S4A: PRINTED AGAINST FLY-SCALED V_i1, REGISTERED (2026-12-11; backlog `fly-pvlp011-or-weight`; before the trace tool, any reading of S4A's traces, and any run)
+
+Keith, 2026-12-11: "register and run the S4A held-level test" (designed in chat after Part 141).
+
+**WHY.** Part 141 found that at the fly's size V_i1 moves no peak, so Figure 4B cannot see it. S3C gave W* = 1.1164 against the printed 2.27. S4A shows the Giant Fibre's whole traces in intact flies (LC11 x Kir controls, N = 6) to discs growing at 100, 500, 1000 and 2000 deg/s from 0 to 90 degrees and then held. While the disc is held at 90 degrees, the printed and fly-scaled models differ by (2.27 - W*) V_i1(90), about 0.54 mV, and by nothing else. Nothing in this line has been fitted to S4A: Ache's weight fit (S4B) used the r/v looms, and Part 132's tool read only S4A's stimulus. So S4A is a held-out test of W*.
+
+**What is known of S4A already, said now.**
+- I have looked at the page image, and the traces look noisy, of the order of a few tenths of a mV.
+- A structure probe found the one 4 mV scale bar (193 px), and the black traces drawn alone in their own row under the model rows.
+- No trace value has been read.
+
+**THE FIGURE READ (fixed now): `tools/ache2019FigS4aTraces.py` writes `brain/ache2019FigS4aTraces.json`, committed before any model run.**
+- **The picture** is page 5's one raster composited through its soft mask, as Part 132's tool does.
+- **The trace** is the uncovered black row, read in each of the four columns.
+  - It is tracked pixel column by pixel column from its left end. It starts at the stimulus row's left end, on the lowest near-black run there.
+  - At each column, the near-black runs touching the previous column's run (6 px either side) are kept, and their rows' mean is the trace's row. The label's glyphs are never touched, because they are not joined to the trace.
+  - The tool stops if the trace breaks for more than 3 pixel columns before the stimulus row's right end.
+- **Time** comes from each column's own stimulus ramp. The ramp is fitted between its 0 and 90 flats, as in Part 132's tool, over its middle 70 percent. t = 0 is where the ramp leaves 0, and the ramp's end is t = 90 / v, with v the column's label. Column 1's factor 1 against its 200 ms bar was checked in Part 132.
+- **Voltage** comes from the 4 mV bar: mV per pixel = 4 / its length. Levels are relative to each trace's own mean over t < 0 (its baseline).
+- **Per column, the tool writes:**
+  - the trace;
+  - the baseline;
+  - **sigma**, the SD of the trace's samples over t < 0 about the baseline;
+  - the held window's mean F, over [ramp end + 100 ms, ramp end + 150 ms);
+  - whether the trace reaches the window's end. A column whose trace does not is **not usable**.
+- Anything ambiguous stops the tool.
+
+**THE MODEL (fixed now).**
+- Part 132's committed population traces at Ache's position (`brain/lplc2PopulationGfEdgeVelocity.json`) supply L. Its timelines run 150 ms past the ramp, so the window fits.
+- `gfOnTimeline`, form base, Part 96's sigmoid LC4, DELAY59.
+- **P** uses the printed constants. **W** uses W_i1 = W* (from `brain/lplc2PopulationGfS3c.json`, not typed).
+- Each level is the mean over the same window, less the model's own mean over t < 0.
+- **Identity check first:** form base with the printed constants must give Part 132's committed base peaks at all four velocities exactly. Otherwise nothing is written.
+- Reported, no reading: NONE's level, and P - W.
+
+**THE READINGS (fixed now), over the usable columns:**
+0. Fewer than two usable columns: **TOO FEW COLUMNS**, and nothing else is read.
+1. **Reading 1 (is the reading precise enough?):** σ̄ = the mean of the usable columns' sigma.
+   - If σ̄ ≥ |P - W| / 2 (the mean of |P_c - W_c| over usable columns): **THE TRACES ARE TOO NOISY TO TELL**, and reading 2 is not made.
+   - Otherwise: **PRECISE ENOUGH**.
+   - sigma is a single sample's spread, not the window mean's standard error. The traces' noise is correlated over time and the tool cannot measure how much, so the larger figure is used on purpose.
+2. **Reading 2 (which V_i1 does the held level take?):** D = mean over usable columns of (|P_c - F_c| - |W_c - F_c|).
+   - D ≥ σ̄: **THE FLY-SCALED V_i1 IS NEARER**.
+   - D ≤ -σ̄: **THE PRINTED V_i1 IS NEARER**.
+   - Otherwise: **THE HELD LEVEL CANNOT TELL THEM APART**.
+
+**EXPECTATIONS.**
+
+| Outcome | Expected |
+|---|---|
+| At least two usable columns | about 90 % (column 1's trace may end too soon after its ramp) |
+| Reading 1: PRECISE ENOUGH | about 55 % |
+| Reading 1: THE TRACES ARE TOO NOISY TO TELL | about 45 % |
+| Reading 2, if made: THE FLY-SCALED V_i1 IS NEARER | about 50 % |
+| Reading 2, if made: THE HELD LEVEL CANNOT TELL THEM APART | about 35 % |
+| Reading 2, if made: THE PRINTED V_i1 IS NEARER | about 15 % |
+
+**What it would not say, and the limits fixed now:**
+- The held level is NOT pure inhibition.
+  - The model's LPLC2 gives nothing to a held disc (Part 131), but these flies' LPLC2 is intact. Any steady LPLC2 response during the hold is in F and not in P or W.
+  - LC4's sigmoid term, V_i2 and the decaying response to the ramp are in all three. Those terms are identical in P and W, but they are not checked against the fly.
+  - So a NEARER word says which level the whole model lands nearer, not that the inhibition alone is measured.
+- Nothing of DIV or SUB: on the fly's budget they differ by less than this reading can resolve (Part 133).
+- Nothing in the default model changes.
+
+**The code, after this is committed:**
+- The trace tool and its file, committed before the run.
+- `lplc2Population` adds the readings, gated in section 53.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --held [--write | --read]` writes `brain/lplc2PopulationGfHeld.json`, once, committed unread, read once.
