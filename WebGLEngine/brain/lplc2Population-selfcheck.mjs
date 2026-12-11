@@ -49,7 +49,14 @@
 //                   a fixture (medians, the placed share, rho against the radius, the reach and the absolute deviation, the control by side and type, the ROI ratios) and its refusals; the command's --reconstruction
 //  46  PART 129      is "Prelim" LPLC2's alone: the lines as registered; the share, cost and answer words at their edges; the whole read on a fixture (sides, shares, labels, the groups of 20,
 //                   r_P, the variants of (IV)) and its refusals; the command's --t4t5-status
+//  47  PART 122      discs that pop on: the lines as registered; the timeline and stimulus; gfOnTimeline IS gfWithPvlp011 on a loom, form by form; the share; both readings at their edges;
+//                   the command's --pop-on (refusals, run once) and the committed run's own arithmetic
 // 2026-12-08 -- PART 129 (section 46): 42 mutants, 42 red by name, each on a gate that printed its pass/fail line: Q1 mostly at 0.6 2 | Q2 not at 0.2 2 | Q3 groups of 19 5 | Q4 groups of 21 5 | Q5
+// 2026-12-11 -- PART 122 (section 47): 16 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored, 16 red by name: S1 PART at 0.31 2 | S2 NEARER by 0.25 1 |
+//   S3 half at 0.4 2 | S4 held 0.19 s 2 | S5 the disc one frame late 1 | S6 thetaDot 1e-9 1 | S7 the population read one frame late 1 | S8 silenced at W_LPLC2 x 0.001 1 | S9 PART at > not >= 1 | S10 the half-size clause dropped 1 |
+//   S11 NEARER with no margin 1 | S12 a half size for an all-zero series 1 | S13 the mean error signed 1 | S14 the write's trace check disabled 1 | S15 --pvlp011 let through with --pop-on 1 | S16 the run-once refusal's words 1.
+//   FINDINGS ON THE WAY, FIXED, THEN RE-SABOTAGED: S9 first went 0 red (the edge fixture's 1.3 - 1 is 0.30000000000000004, so > passed too; the fixture is now 0.3 - 0 exactly),
+//   and S14 first went 0 red (the source check matched the .some(...) text even behind `false &&`; it now matches the whole condition). S3 and S16 first named patterns found more than once and were rerun on unique ones.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -1741,5 +1748,54 @@ console.log("\n46. PART 129: IS \"PRELIM\" LPLC2'S ALONE?");
     ok(has29 ? "!! --t4t5-status --read prints the like-for-like check and the four readings" : "!! --t4t5-status --read before the fetch is refused, naming the fetch",
         has29 ? rd.status === 0 && /THE LIKE-FOR-LIKE CHECK/.test(rd.stdout) && /READING \(IV\): /.test(rd.stdout) : rd.status === 2 && /does not exist -- run python3 tools\/maleCnsT4T5Status\.py --out vendor\/male-cns\/t4t5-status\.json/.test(rd.stderr));
 }
+console.log("\n47. PART 122: DISCS THAT POP ON (ACHE 2019 FIGURE S3B), DIV AGAINST SUB ON LPLC2'S SHARE");
+{
+    const G = P.POPON122, bump = (rv) => { const tl = P.loomTimeline(rv); return Array.from({ length: tl.n }, (_, k) => Math.exp(-(((k - 0.7 * tl.n) / (0.1 * tl.n)) ** 2))); };
+    ok("!! the lines as registered: sizes 5, 10, 20, 30, 60, 90 deg; the disc held 0.2 s; PART at 0.3 mV; NEARER by 0.2 mV; half at 0.5; the forms div, sub, base, none; frozen",
+        G.sizes.join() === "5,10,20,30,60,90" && G.holdS === 0.2 && G.part === 0.3 && G.nearer === 0.2 && G.half === 0.5 && G.forms.join() === "div,sub,base,none" && Object.isFrozen(G) && Object.isFrozen(G.sizes) && Object.isFrozen(G.forms));
+    const tl = P.popOnTimeline(30), st = P.popOnStimulus(30);
+    ok("!! the pop-on timeline: 20 blank frames then 200 of the disc; the first disc frame at t = 0, one step a frame; the stimulus 0 before t = 0, the size from it, thetaDot 0 throughout",
+        tl.n === 220 && tl.pre === 20 && tl.theta(19) === 0 && tl.theta(20) === 30 && tl.theta(219) === 30 && tl.t(20) === 0 && Math.abs(tl.t(21) - P.POP.step) < 1e-15 && tl.t(0) < 0
+        && st.theta(-0.001) === 0 && st.theta(0) === 30 && [-0.01, 0, 0.05, 0.19].every((t) => st.thetaDot(t) === 0));
+    ok("refusals: a size of 0 or 180 to the timeline and the stimulus", [() => P.popOnTimeline(0), () => P.popOnTimeline(180), () => P.popOnStimulus(0), () => P.popOnStimulus(180)].every((f) => /a disc size in \(0, 180\)/.test(MSG93(f))));
+    const same = (x, y) => x.v.length === y.v.length && x.v.every((q, i) => q === y.v[i]) && x.t.every((q, i) => q === y.t[i]);
+    const lc4 = (t) => 0.3 * Math.max(0, t + 0.05), idOk = [0.01, 0.04].every((rv) => { const tr = bump(rv), tlr = P.loomTimeline(rv), times = Array.from({ length: tlr.n }, (_, k) => P.frameTime(tlr, k)), stim = GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 });
+        return P.PVLP110.forms.every((form) => [null, lc4].every((l) => same(P.gfOnTimeline(times, stim, tr, 1.7, { form, b: 0.45, a: 0.43, ...(l ? { lc4Of: l } : {}) }), P.gfWithPvlp011(rv, tr, 1.7, { form, b: 0.45, a: 0.43, ...(l ? { lc4Of: l } : {}) })))); });
+    ok("!! gfOnTimeline on a loom's own times IS gfWithPvlp011, every form, with and without an LC4 term, to the last digit (r/v 10 and 40 ms)", idOk);
+    const tr2 = bump(0.02), tl2 = P.loomTimeline(0.02), times2 = Array.from({ length: tl2.n }, (_, k) => P.frameTime(tl2, k)), stim2 = GF.loomStimulus(0.02, { theta0: P.POP.theta0, theta1: P.POP.theta1 });
+    const sh = P.shareOf122(times2, stim2, tr2, 1.7, { form: "div", b: 0.45 }), on = P.gfOnTimeline(times2, stim2, tr2, 1.7, { form: "div", b: 0.45 }).peak, off = P.gfOnTimeline(times2, stim2, tr2, 1.7, { form: "div", b: 0.45, wLplc2: 0 }).peak;
+    const z = P.shareOf122(times2, stim2, tr2.map(() => 0), 1.7, { form: "sub", a: 0.43 });
+    ok("!! the share is the form's peak less the same form's peak with W_LPLC2 = 0; it is positive on a bump and exactly 0 on a silent population",
+        sh.peak === on.v && sh.silenced === off.v && sh.share === on.v - off.v && sh.share > 0 && z.share === 0);
+    ok("refusals: an unknown form; times and trace of different lengths; a negative delay",
+        /the form is one of/.test(MSG93(() => P.gfOnTimeline(times2, stim2, tr2, 1, { form: "shunt" }))) && /trace frames against/.test(MSG93(() => P.gfOnTimeline(times2.slice(1), stim2, tr2, 1))) && /the delay is seconds >= 0/.test(MSG93(() => P.gfOnTimeline(times2, stim2, tr2, 1, { delay: -0.001 }))));
+    const one = [1, 1, 1, 1, 1, 1], R1 = (d, s) => P.readPart122(d, s), NOT = "THEY DO NOT PART ON POP-ON DISCS";
+    ok("!! reading 1 at its edges: a 0.3 mV difference at one size is PART, 0.29 is not; equal shares with different half sizes are PART; two silent series are not; one share a size",
+        R1([0.3, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1]) === "PART" && R1([0.29, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1]) === NOT && P.halfIndex122([0.3, 1, 1, 1, 1, 1]) === 1 && P.halfIndex122([0, 1, 1, 1, 1, 1]) === 1
+        && R1([0, 0.2, 0.4, 0.6, 0.8, 1], [0, 0.2, 0.5, 0.6, 0.8, 1]) === "PART" && P.halfIndex122([0, 0.2, 0.4, 0.6, 0.8, 1]) === 3 && P.halfIndex122([0, 0.2, 0.5, 0.6, 0.8, 1]) === 2
+        && R1([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]) === NOT && P.halfIndex122([0, 0, 0, 0, 0, 0]) === null && /one share a size/.test(MSG93(() => R1([1, 1], one))));
+    const zero = [0, 0, 0, 0, 0, 0], k6 = (x) => zero.map(() => x);
+    ok("!! reading 2 at its edges: lower mean |error| by 0.25 mV is NEARER either way round; by 0.15 is NEITHER; the mean |error| is the mean of absolute differences",
+        P.readNearer122(zero, k6(0.25), zero) === "DIV NEARER" && P.readNearer122(k6(0.25), zero, zero) === "SUB NEARER" && P.readNearer122(zero, k6(0.15), zero) === "NEITHER IS NEARER"
+        && Math.abs(P.meanAbs122([1, -1, 0, 0, 0, 2], zero) - 4 / 6) < 1e-15);
+    const out122 = path.join(ENG, "brain", "lplc2PopulationGfPopOn.json"), has22 = fs.existsSync(out122), dry = RUN93("--gf", "--per-cell", "--pop-on");
+    const rfs = [RUN93("--pop-on"), RUN93("--gf", "--pop-on"), RUN93("--gf", "--per-cell", "--pop-on", "--pvlp011"), RUN93("--gf", "--per-cell", "--pop-on", "--side", "L"), RUN93("--gf", "--per-cell", "--pop-on", "--lc4-sigmoid")];
+    const both = RUN93("--gf", "--per-cell", "--pop-on", "--read", "--write"), again = has22 ? RUN93("--gf", "--per-cell", "--pop-on", "--write") : null;
+    ok("!! the command: the dry run names the file and that the round runs once; --pop-on without --gf --per-cell, or with --pvlp011, --side or --lc4-sigmoid refused; --read with --write refused; --write refused once the file exists",
+        dry.status === 0 && /brain\/lplc2PopulationGfPopOn\.json/.test(dry.stdout) && /once: Part 122 is registered/.test(dry.stdout) && rfs.every((x) => x.status === 2 && /--pop-on goes with --gf --per-cell alone/.test(x.stderr))
+        && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has22 || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--pop-on")) {'), SRC93.indexOf('if (cli.flags.has("--pvlp011")) {'));
+    ok("!! the write (its block's own source): Part 121's gain and scale checked; the coupling checked against gfWithPvlp011 on every loom and form; Part 102's r/v 10 ms trace reproduced frame for frame before any disc; nothing written on a failed check",
+        bs.length > 0 && /JSON\.stringify\(gain\) !== JSON\.stringify\(gainRun\.gain\) \|\| pos\.scale !== gainRun\.scale/.test(bs) && /for \(const form of P\.PVLP110\.forms\)/.test(bs) && /gfOnTimeline differs from gfWithPvlp011/.test(bs)
+        && /if \(again\.trace\.length !== ref\.trace\.length \|\| again\.trace\.some\(\(x, i\) => x !== ref\.trace\[i\]\)\) \{ console\.error\(/.test(bs) && /P\.gridPositions95\("R"\)\.find/.test(bs) && bs.indexOf("again.trace.some") < bs.indexOf("for (const size of G.sizes)") && bs.indexOf("for (const size of G.sizes)") < bs.indexOf("fs.writeFileSync(out"));
+    if (has22) {
+        const r = JSON.parse(fs.readFileSync(out122, "utf8")), g121 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), "utf8")), rd = RUN93("--gf", "--per-cell", "--pop-on", "--read");
+        ok("!! the committed run: Part 121's gain and scale, the delay of Part 59, 83 cells, the six sizes in order, every form at every size, each share its peak less its silenced peak, a trace of 220 frames",
+            JSON.stringify(r.gain) === JSON.stringify(g121.gain) && r.scale === g121.scale && r.delay === P.DELAY59 && r.counted === 83 && r.sizes.map((x) => x.size).join() === G.sizes.join()
+            && r.sizes.every((x) => G.forms.every((f) => x.forms[f] && x.forms[f].share === x.forms[f].peak - x.forms[f].silenced) && x.trace.length === 220));
+        ok("!! --read prints both readings and the fly's share from Figure S3B", rd.status === 0 && /READING 1 \(do the forms part\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): /.test(rd.stdout) && /THE FLY  share -0\.01 \/ -0\.09 \/ 1\.09/.test(rd.stdout));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--pop-on", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --pop-on --write/.test(rd.stderr); })());
+}
+
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

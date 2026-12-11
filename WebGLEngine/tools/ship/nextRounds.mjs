@@ -3696,11 +3696,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-pvlp011-or-weight",
-        progress: "2026-12-10 -- the supplement supplied by Keith; Figure S3B READ by tools/ache2019FigS3b.py into brain/ache2019FigS3B.json (sha256 4cad34a4...) and committed before any model run (Part 122's addendum says how, and what the tool changed on the way). LPLC2's share: about 0 at 5 and 10 degrees, 1.09 / 1.48 / 1.32 / 1.73 mV at 20 / 30 / 60 / 90. Next: the pop-on stimulus and the three forms' run, as registered.",
-        blocker: "OPEN -- REGISTERED 2026-12-06 as Part 122 (renumbered from 112 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): discs that pop on (Ache 2019 Figure S3B, read off the figure first), DIV against SUB on LPLC2's share; the figure not yet read, no code",
+        progress: "2026-12-10 -- the supplement supplied by Keith; Figure S3B READ by tools/ache2019FigS3b.py into brain/ache2019FigS3B.json (sha256 4cad34a4...) and committed before any model run (Part 122's addendum says how, and what the tool changed on the way). LPLC2's share: about 0 at 5 and 10 degrees, 1.09 / 1.48 / 1.32 / 1.73 mV at 20 / 30 / 60 / 90. 2026-12-11 -- Part 122 RUN ONCE AND READ ONCE (brain/FLY_RETINOTOPY_RF_WIP.md Part 131; brain/lplc2PopulationGfPopOn.json committed unread at 86cab1269): THEY DO NOT PART ON POP-ON DISCS -- the model's LPLC2 population is 0 at every frame on discs of 10 degrees and more (4.3e-4 at 5, against about 1e12 on a loom), so DIV and SUB both act on nothing; reading 2 not read; expectation PART (65 %) missed. The gap that found is its own item, fly-lplc2-pop-on-blind.",
+        blocker: "OPEN -- Part 122's pop-on test (registered 2026-12-06) is run and read and cannot tell the forms apart in this model (Part 131), so the question stands with no test registered. The next one is unregistered: a stimulus that moves and drives L over a wide range (looms of one r/v at different contrasts, or a loom stopping at different final sizes), Part 131's way (a).",
         what: "From Part 121 (renumbered from 111 at the merge; brain/FLY_RETINOTOPY_RF_WIP.md): PVLP011 in V_i1's place (DIV, b 0.449) brings the Giant Fibre's peak times to 3.8 ms of the fly's, against the base's 4.3 -- but NONE (no inhibition at all) is 2.8 and SUB (W_LPLC2 x 0.567) 2.3. So the peak times do not need the inhibition, and the bar Part 111 cleared was weak.",
         how: "Register first: a test that can tell a divisive PVLP011 from a smaller excitatory weight -- a stimulus where they part (two looms at once, or a loom after a long dim, where divisive gain and a weight change predict different peak heights or times) -- with the forms, the fly's numbers to compare with, and the rule fixed before any run.",
         why: "Part 121 says PVLP011 can do V_i1's job, not that the job needs doing; the next fact is which stimulus needs it.",
+    },
+    {
+        id: "fly-lplc2-pop-on-blind",
+        blocker: "OPEN -- found 2026-12-11 by Part 122's run (brain/FLY_RETINOTOPY_RF_WIP.md Part 131); nothing registered",
+        what: "The model's right per-cell LPLC2 population gives nothing to a disc that pops on and holds: exactly 0 at every frame for discs of 10 to 90 degrees, 4.3e-4 at 5 (a loom at the same position: 9.9e11 to 1.8e12). The fly's LPLC2 share on the same discs is 1.1 to 1.7 mV from 20 degrees up (Ache 2019 Figure S3B, brain/ache2019FigS3B.json). Layer 1 feeds the cells motion maps, and a held disc has no motion after its first frame.",
+        how: "Register first: an onset (luminance-change) response for LPLC2's front end, with the fly figure it is fitted to named before any run -- not S3B, which Part 122 has used as the test -- and the test it must then pass fixed beforehand. Or, if Keith prefers, record the gap as a stated limit of the model and leave it.",
+        why: "A model of LPLC2 that is blind to a stimulus the fly's LPLC2 answers by over a millivolt cannot be asked any question that stimulus poses; Part 122 was the first to ask one.",
     },
     {
         id: "abyssal-garden-seen-on-gpu",

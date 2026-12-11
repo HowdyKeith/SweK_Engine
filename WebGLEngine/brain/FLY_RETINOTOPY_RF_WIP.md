@@ -5626,3 +5626,60 @@ What it means for this line from now on:
   - Its LPLC2 cells are "Prelim Roughly traced", with 0.75-0.78 of the right's inputs (Part 128). Every other cell type checked on the left is reviewed (Part 130).
   - Its results stay in this file as measured, but are no longer read as a failed replication of the fly. No further round chases the left-right gap on the present reconstruction.
 - **What would reopen it:** a male-cns release in which the left LPLC2 cells are proofread like the right's ("Roughly traced" or better). Then re-fetch them (Part 127's tools) and re-run the left per-cell population once. Until then the left is not a question this line asks.
+
+## Part 131. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS THAT POP ON, RESULT OF PART 122 (2026-12-11; `brain/lplc2PopulationGfPopOn.json`, run once, committed unread at `86cab1269`, then read ONCE): **THEY DO NOT PART ON POP-ON DISCS** -- and the reason is that the model's LPLC2 population does not see a disc that pops on at all
+
+**HOW IT WAS RUN.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on --write` ran once. It used the right per-cell population at Ache's position (azimuth 50, elevation 11; 83 cells counted) and Part 121's gain, unchanged (DIV b 0.4492, SUB W_LPLC2 x 0.5670, scale and delay Part 121's). The six disc sizes of Figure S3B each appeared at t = 0 after 20 blank frames and were held 200 ms. Each of DIV, SUB, BASE and NONE got its Giant Fiber peak and its LPLC2 share, the peak less the same form's peak with W_LPLC2 = 0.
+
+Before any disc was run, the route made two checks, and both held:
+- It reproduced Part 102's r/v 10 ms trace at this position frame for frame (274 frames).
+- The new coupling (`gfOnTimeline`) equalled Part 121's `gfWithPvlp011` to the last digit on all four looms and all four forms.
+
+**Said plainly, three departures from the registration's code paragraph:**
+1. The registration named one function, `lplc2Population.popOnRun`. The code is instead:
+   - `popOnTimeline` and `popOnStimulus`, run through the existing `runLoom`;
+   - `gfOnTimeline` (Part 121's coupling on any timeline);
+   - `shareOf122`, `halfIndex122`, `readPart122`, `meanAbs122` and `readNearer122`.
+2. The first two write attempts threw before anything was written. The disc's centre was given without the "inside" flag that `placeCellsCalibrated` requires. The route now takes the position from `gridPositions95("R")`, as Part 102 did.
+3. The model's LC4 is silent on a pop-on disc by construction: von Reyn's saturating LC4 is a function of dtheta/dt, which is 0 throughout. That was written in the code before the run, and it is not the fly: Ache's LC4 x Kir leaves 0.76 to 1.13 mV. The share subtracts each form's own silenced peak, so this reaches the readings only through the peaks.
+
+Gated in `brain/lplc2Population-selfcheck.mjs` section 47.
+
+**THE READ (once):**
+
+| size (deg) | 5 | 10 | 20 | 30 | 60 | 90 |
+|---|---|---|---|---|---|---|
+| DIV share (mV) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| SUB share (mV) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| BASE share / peak (mV) | 0.00 / 0.12 | 0.00 / 0.06 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 |
+| NONE share (mV) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| the fly's share (S3B, mV) | -0.01 | -0.09 | 1.09 | 1.48 | 1.32 | 1.73 |
+| the fly's control peak (mV) | 1.29 | 2.11 | 3.13 | 3.22 | 2.61 | 5.10 |
+
+- **READING 1: THEY DO NOT PART ON POP-ON DISCS.** The largest |DIV - SUB| is 0.00 mV. Neither series has a half size, since neither has a positive maximum.
+- **READING 2: NOT READ.** Reading 1 is not PART. For the record, the mean |error| against the fly's share is 0.95 mV for every form, which is the fly's own mean |share|.
+- **Reported:**
+  - DIV, SUB and BASE peaks are all far below the fly's control, by more than 1 mV at every size from 5 degrees up.
+  - BASE's 0.12 and 0.06 mV at 5 and 10 degrees are not LPLC2's. They are identical with W_LPLC2 = 0, so they come from the `V_i1` and `V_i2` terms that only BASE keeps.
+
+**WHY, FROM THE COMMITTED FILE (an inspection after the read, not a reading).** The population's own trace explains it:
+- For discs of 10 degrees and more, the trace is exactly 0 at every frame.
+- At 5 degrees its largest value is 4.3e-4. On the four looms at this position it is 9.9e11 to 1.8e12, about 15 orders of magnitude more.
+
+The per-cell population is driven by layer 1's motion maps. A disc that appears in one frame and then holds still gives those maps nothing the cells sum. So DIV and SUB cannot part here: both act on L, and L is 0.
+
+**THE EXPECTATIONS, GRADED.**
+
+| Expectation | Outcome |
+|---|---|
+| Reading 1 PART, about 65 % | **Missed.** The 35 % branch came up, for a reason the expectation did not consider: it assumed L would range widely with size, and L is nothing at every size. |
+| Reading 2 | Not reached. |
+| The control peaks within 1 mV of the fly's at every size, about 25 % | They are not, which is the 75 % branch. But that expectation, too, pictured a mis-scaled response, not an absent one. |
+
+**WHAT IT SAYS.** Pop-on discs cannot tell a divisive PVLP011 from a smaller LPLC2 weight in this model, because the model's LPLC2 does not respond to them. The fly's LPLC2 does: its share is 1.1 to 1.7 mV from 20 degrees up (Figure S3B as read in Part 122's addendum). **That is a gap between the model's LPLC2 and the fly's, found by this round.** It is not an answer about PVLP011. Part 121's question (DIV or SUB) stays open.
+
+**What it does not say.** That LPLC2 in the fly responds to pop-on discs through motion. The cell's response to a stationary onset could come from luminance-change channels that this model's layer 1 does not have; that is not tested here. It also says nothing of LC4 on pop-on discs, since the model's is silent by construction.
+
+**The ways on (not registered; Keith's choice).**
+- **(a)** For Part 121's question, a stimulus that moves and drives L over a wide range. Two examples: looms of one r/v at different contrasts, or a loom that stops at different final sizes. DIV and SUB would then part, or not, where the population actually responds.
+- **(b)** For the gap: give the model's LPLC2 front end an onset response, and register it against a fly figure. It cannot be S3B, which this round has already used as the test.
