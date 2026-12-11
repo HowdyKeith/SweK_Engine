@@ -1399,3 +1399,40 @@ export function readMatches136(matches) {
     if (live.length < 2) return "TOO FEW MATCHES";
     return live.every((m) => m.word === "SUB NEARER") ? "SUB NEARER AT EVERY MATCH" : live.every((m) => m.word === "DIV NEARER") ? "DIV NEARER AT EVERY MATCH" : "IT DEPENDS ON WHERE THE GAIN IS MATCHED";
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// PART 138 (brain/FLY_RETINOTOPY_RF_WIP.md, registered before this code): the fly's inhibition measured directly, Ache 2019 Figure S3C (the Giant Fibre's mean potential
+// during a held disc, LPLC2 silenced; brain/ache2019FigS3C.json). (1) an inhibition LPLC2 does not drive? (2) the printed W_i1 V_i1 against it; (3) Part 136's matches with
+// the budget scaled so the model's inhibition at 90 degrees is the fly's.
+export const S3C138 = Object.freeze({ sizes: Object.freeze([5, 10, 20, 30, 60, 90]), sigmas: 2, matches: ADAPT136.matches });
+/** The printed model's tonic inhibition on a held disc of `size` degrees, in mV: { v (V_i1, before its weight), w (W_i1 V_i1) }, through GF.components 0.5 s after onset. */
+export function heldInhibition138(size, K = GF.CONSTANTS) {
+    const s = popOnStimulus(size), v = GF.components(s, 0.5, K).i1;
+    return { v, w: K.W_i1 * v };
+}
+/** READING 1: an inhibition LPLC2 does not drive, if the fly's mean at 90 degrees plus two SEM is below 0. `p90` is { meanMv, semMv }. */
+export function readInhibition138(p90, g = S3C138) {
+    if (!p90 || !Number.isFinite(p90.meanMv) || !(p90.semMv >= 0)) throw new Error("lplc2Population.readInhibition138: the fly's point at 90 degrees as { meanMv, semMv >= 0 }");
+    return p90.meanMv + g.sigmas * p90.semMv < 0 ? "THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE" : "NO INHIBITION MEASURED WITHOUT LPLC2";
+}
+/** READING 2: the printed W_i1 V_i1(90) within the fly's mean +- 2 SEM at 90 degrees. */
+export function readPrinted138(model90, p90, g = S3C138) {
+    if (!Number.isFinite(model90) || !p90 || !Number.isFinite(p90.meanMv) || !(p90.semMv >= 0)) throw new Error("lplc2Population.readPrinted138: the model's mV at 90 and the fly's { meanMv, semMv >= 0 }");
+    return Math.abs(model90 - p90.meanMv) <= g.sigmas * p90.semMv ? "THE PRINTED WEIGHT FITS" : "THE PRINTED WEIGHT DOES NOT FIT";
+}
+/** Reported: the one weight W* fitting V_i1's shape to the fly in least squares, sum V m / sum V^2 over the points ({ sizeDeg, meanMv }). */
+export function weightFit138(points, K = GF.CONSTANTS) {
+    if (!Array.isArray(points) || points.length < 1) throw new Error("lplc2Population.weightFit138: the fly's points");
+    let num = 0, den = 0; for (const p of points) { const v = heldInhibition138(p.sizeDeg, K).v; num += v * p.meanMv; den += v * v; }
+    return num / den;
+}
+/** (3) Part 136's gain with the budget scaled by `s` (the model's inhibition made the fly's at 90 degrees). At s = 1 it IS pvlpGainAt136 (the run checks against Part 136's committed gains). */
+export function pvlpGainScaled138(rv, trace, scale, s, { delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!(s > 0)) throw new Error(`lplc2Population.pvlpGainScaled138: a positive scale for the inhibition, got ${s}`);
+    const { tl, L } = popTerm110(rv, trace, scale, delay), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 });
+    let budget = -Infinity; for (let k = 0; k < tl.n; k++) budget = Math.max(budget, -K.W_i1 * GF.components(stim, frameTime(tl, k), K).i1);
+    budget = s * budget;
+    const Lpk = Math.max(...L), D = budget / K.W_LPLC2;
+    if (!(budget > 0) || !(Lpk > D)) throw new Error(`lplc2Population.pvlpGainScaled138: no divisive gain spends the budget on r/v ${rv} (L_pk ${Lpk}, D ${D})`);
+    return { b: D / (Lpk * (Lpk - D)), a: D / Lpk, D, Lpk, budget };
+}

@@ -36,6 +36,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --reach [--write | --read]   Part 134: can any of 17 stimuli put x = L / L_pk at 1.42 or more, and do DIV and SUB part there (brain/lplc2PopulationReach.json; no fly number)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --adapted [--write | --read]   Part 136 (a): light adaptation as an option; Part 134's bright runs must become Part 102's to the bit (brain/lplc2PopulationAdapted.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --gain-at [--write | --read]   Part 136 (b): Part 121's gain matched on each loom, DIV against SUB on the fly's peak times (brain/lplc2PopulationGfGainAt.json)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --s3c [--write | --read]   Part 138: the fly's inhibition measured directly (Ache 2019 Figure S3C); the printed W_i1 against it; Part 136's matches on the fly's budget (brain/lplc2PopulationGfS3c.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --exchange [--side L] [--write | --read]   Part 112 (I): each side's cells at the other's placement (...ExchangeAtRight.json, ...ExchangeAtLeft.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --crossed-medians [--side L] [--write | --read]   Part 112 (II): each placement with the other side's median cell (...CrossedMediansRight.json, ...Left.json)
 //   node tools/ship/takeLplc2Population.mjs --calibrated --placements [--write | --read]   Part 110: the two sides' placements about the loom compared, no loom run (brain/lplc2PopulationPlacementCheck.json)
@@ -59,7 +60,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--pop-on", "--edge-velocity", "--reach", "--adapted", "--gain-at", "--orientation", "--cell-geometry", "--shuffled"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--pop-on", "--edge-velocity", "--reach", "--adapted", "--gain-at", "--s3c", "--orientation", "--cell-geometry", "--shuffled"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -252,6 +253,54 @@ if (cli.flags.has("--shuffled")) {   // PART 123 (registered first): each side's
     }
     fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 123", side, loom: { az: loom.az, el: loom.el }, field: R.field, slots, identity: { counted: id0.counted, scale: id0.scale, reproduces, population: noTraces93(id0.population), rows: id0.rows }, seeds }, null, 1) + "\n");
     console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--gf --per-cell --shuffled --read, once both sides are committed)`);
+    process.exit(0);
+}
+if (cli.flags.has("--s3c")) {   // PART 138, registered first: the fly's inhibition measured directly (Ache 2019 Figure S3C, LPLC2 silenced); readings 1-3
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--adapted", "--gain-at", "--reach", "--edge-velocity", "--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --s3c goes with --gf --per-cell alone"); process.exit(2); }
+    const out = path.join(ENG, "brain", "lplc2PopulationGfS3c.json"), figIn = path.join(ENG, "brain", "ache2019FigS3C.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), p136In = path.join(ENG, "brain", "lplc2PopulationGfGainAt.json");
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    const G = P.S3C138, fig = JSON.parse(fs.readFileSync(figIn, "utf8"));
+    if (fig.registered !== "brain/FLY_RETINOTOPY_RF_WIP.md Part 138" || fig.points.map((p) => p.sizeDeg).join() !== G.sizes.join()) { console.error(`[takeLplc2Population] STOPPED (Part 138's check): ${rel(figIn)} is not Part 138's reading at the six sizes ${G.sizes.join(", ")}`); process.exit(2); }
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --gf --per-cell --s3c --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(out, "utf8")), fly = JSON.parse(fs.readFileSync(FLY93, "utf8")), eRead = fly.eRead / 1000, ms = (x) => (x * 1000).toFixed(1), mv = (x) => (x >= 0 ? "+" : "") + x.toFixed(3);
+        const tFly = (rv) => fly.points.find((q) => Math.abs(q.rv - rv) < 1e-12).tPeakMs / 1000, p90 = run.fly.find((p) => p.sizeDeg === 90), m90 = run.model.find((m) => m.sizeDeg === 90);
+        console.log(`[takeLplc2Population] PART 138: the Giant Fibre's mean potential on a held disc, LPLC2 silenced (${rel(figIn)}), against the printed model's W_i1 V_i1 (W_i1 ${run.W_i1})`);
+        for (const [i, p] of run.fly.entries()) console.log(`  ${String(p.sizeDeg).padStart(2)} deg: fly ${mv(p.meanMv)} +- ${p.semMv.toFixed(3)} mV; printed W_i1 V_i1 ${mv(run.model[i].w)} mV (V_i1 alone ${mv(run.model[i].v)}); DIV, SUB, NONE 0`);
+        const w1 = P.readInhibition138(p90), w2 = P.readPrinted138(m90.w, p90);
+        console.log(`[takeLplc2Population] READING 1 (an inhibition LPLC2 does not drive?): ${w1} -- at 90 deg ${mv(p90.meanMv)} + 2 x ${p90.semMv.toFixed(3)} = ${mv(p90.meanMv + 2 * p90.semMv)} mV`);
+        console.log(`[takeLplc2Population] READING 2 (the printed weight): ${w2} -- W_i1 V_i1(90) ${mv(m90.w)} against ${mv(p90.meanMv)} +- ${(2 * p90.semMv).toFixed(3)} mV; reported: W* ${run.wStar.toFixed(3)} (printed ${run.W_i1}), s ${run.s.toFixed(4)}`);
+        if (!run.matches) { console.log("[takeLplc2Population] READING 3: NOT MADE (reading 1 found no inhibition)"); process.exit(0); }
+        const words = [];
+        for (const m of run.matches) {
+            if (!m.gain) { console.log(`  matched on r/v ${m.rv * 1000} ms: NO GAIN SPENDS THE BUDGET (${m.why})`); words.push({ rv: m.rv, word: null }); continue; }
+            const rows = (form) => m.rows.map((r) => ({ rv: r.rv, tGF: r[form], tFly: tFly(r.rv) })), mD = meanErr93(rows("div"), "tGF"), mS = meanErr93(rows("sub"), "tGF"), w = P.readMatch136(mD, mS);
+            words.push({ rv: m.rv, word: w });
+            console.log(`  matched on r/v ${m.rv * 1000} ms, fly's budget ${m.gain.budget.toFixed(4)} mV: b ${m.gain.b.toFixed(4)}, a ${m.gain.a.toFixed(4)}; DIV ${m.rows.map((r) => ms(r.div)).join(" / ")}; SUB ${m.rows.map((r) => ms(r.sub)).join(" / ")} ms`);
+            console.log(`      mean |error| DIV ${ms(mD)} ms, SUB ${ms(mS)} ms -> READING 3: ${w}; Part 57's: DIV ${P.readFly57(rows("div"), eRead)}, SUB ${P.readFly57(rows("sub"), eRead)}`);
+        }
+        console.log(`[takeLplc2Population] READING 3 (over the matches): ${P.readMatches136(words)}`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --s3c: would compare the printed model's held-disc inhibition with ${rel(figIn)} at ${G.sizes.join(", ")} deg and, if the fly has an inhibition LPLC2 does not drive, match Part 136's four looms on the fly's budget (checked first against Part 136's gains at s = 1), writing ${rel(out)}; pass --write to run (once: Part 138 is registered)`); process.exit(0); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el), p136 = JSON.parse(fs.readFileSync(p136In, "utf8"));
+    const tr = (rv) => pos.population.find((p) => p.rv === rv).trace;
+    if (p136.matches.some((m) => !m.gain || JSON.stringify(P.pvlpGainScaled138(m.rv, tr(m.rv), pos.scale, 1)) !== JSON.stringify(m.gain))) { console.error("[takeLplc2Population] STOPPED (Part 138's check): at s = 1 the gain is not Part 136's committed gain at every loom; nothing written"); process.exit(2); }
+    const model = G.sizes.map((size) => ({ sizeDeg: size, ...P.heldInhibition138(size) })), p90 = fig.points.find((p) => p.sizeDeg === 90), m90 = model.find((m) => m.sizeDeg === 90);
+    const s = p90.meanMv / m90.w, flyPts = fig.points.map((p) => ({ sizeDeg: p.sizeDeg, meanMv: p.meanMv, semMv: p.semMv }));
+    let matches = null;
+    if (P.readInhibition138(p90) === "THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE") {
+        const lc4For = (stim) => P.sigmoidLc4Of96(stim, grid.fit, grid.sv); matches = [];
+        for (const R of G.matches) {
+            let gain; try { gain = P.pvlpGainScaled138(R, tr(R), pos.scale, s); } catch (e) { if (!/no divisive gain spends the budget/.test(e.message)) throw e; matches.push({ rv: R, gain: null, why: e.message, rows: null }); continue; }
+            const rows = pos.population.map((p) => { const stim = GF.loomStimulus(p.rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), o = { lc4Of: lc4For(stim) }, pk = (form) => P.gfWithPvlp011(p.rv, p.trace, pos.scale, { ...o, form, b: gain.b, a: gain.a }).peak.t;
+                return { rv: p.rv, base: pk("base"), div: pk("div"), sub: pk("sub"), none: pk("none") }; });
+            matches.push({ rv: R, gain, rows });
+        }
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 138", from: [rel(figIn), rel(gridIn) + " at (" + P.ACHE55.az + ", " + P.ACHE55.el + ")", rel(p136In)], W_i1: GF.CONSTANTS.W_i1, fly: flyPts, model, s, wStar: P.weightFit138(flyPts), scale: pos.scale, matches }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- at s = 1 the gain reproduced Part 136's at all four looms; commit it before reading it (--gf --per-cell --s3c --read)`);
     process.exit(0);
 }
 if (cli.flags.has("--adapted")) {   // PART 136 (a), registered first: light adaptation at the front end, an option; a check whose outcome is arithmetic
