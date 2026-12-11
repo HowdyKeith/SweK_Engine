@@ -6546,3 +6546,98 @@ The gate went from 464 to 472 checks, all passing. 14 sabotages were logged in i
 - A PVLP011-silenced recording, or a Giant Fibre amplitude figure where the fly-scaled inhibition shows.
 - For the adaptation, a figure that varies the adapting luminance.
 - And now a third: whether the model's held level near the ramp should carry an LPLC2 or excitatory tail the fly's has (Part 131's blind spot again). Nothing registered.
+
+## Part 146. AN EXCITATORY TAIL NEAR THE RAMP ON FIGURE S4A: DOES THE FLY'S LEVEL FALL AGAINST THE MODEL'S, 50 TO 100 ms AFTER THE RAMP? REGISTERED, NOT BLIND (2026-12-11; backlog `fly-pvlp011-or-weight`; before its code and before any model run)
+
+Keith, 2026-12-11: "register a test for the excitatory tail near the ramp".
+
+### SAID UP FRONT
+
+**1. NOT BLIND.** These have been seen:
+- S4A's four traces, by eye.
+- The fly's mean over [ramp end + 50, + 100 ms) (Part 145): -0.116, +0.049, +0.024, -0.103 mV.
+- The partial means over [ramp end + 100 ms, trace end) (Part 143): -0.291, -0.228, -0.223, -0.391 mV.
+- The model's window means (Part 145): W about -0.51, P about -1.05, NONE +0.001 to +0.023 mV.
+
+So the fly's level is already known to be lower after the window than across it.
+
+**These have NOT been computed or seen:**
+- the fly's means over the two halves of the window;
+- the model's.
+
+This test reads only the halves.
+
+**2. THIS USES S4A AGAIN, AFTER PART 144 SAID "NO FURTHER WINDOW ON S4A".** That line was fixed for Part 144's question, which V_i1 scale S4A's level takes. It stands. This is a different question, and it is built so that it cannot answer that one:
+- The statistic is a CHANGE over time within one window.
+- After V_i1's 37.5 ms delay, the model's inhibition is constant through the window: θ is 90 throughout, and the 2.5 ms smoothing is done before ramp end + 50 ms.
+- So the V_i1 term cancels out of every number this test reads.
+- Part 145's word stands whatever this reads.
+
+**3. THE WINDOW IS PART 144's**, cut in half at its middle. No other S4A window could be used: [ramp end + 100 ms) is the shortest trace's last full step (its trace ends 103.15 ms after the ramp).
+
+### THE QUESTION
+
+Part 145 found the fly sitting about 0.47 mV above the fly-scaled model across [ramp end + 50, + 100 ms). There are two ways to read that:
+
+- **(a) A tail.** The fly carries an excitation that outlasts the ramp and is still fading. The model has none: its LPLC2 gives exactly nothing to a held disc (Part 131), and its own level is flat by this window. Then the fly's distance above the model should SHRINK across the window, so the fly's level falls against the model's.
+- **(b) No tail.** The fly's held inhibition is simply smaller than either model's. Then the distance is constant, and the fly's level is as flat as the model's.
+
+### THE TEST (fixed now)
+
+- **Halves.**
+  - Early: E = [ramp end + 50, + 75 ms).
+  - Late: L = [ramp end + 75, + 100 ms).
+  - For a timeline (the model's, in seconds), each edge is taken 1e-9 s early, as Part 144's `modelLevel144`.
+- **The fly.** The committed trace arrays of `brain/ache2019FigS4aTraces.json`, as committed (bcc3f8a46); no new figure read.
+  - Per column: Δ_fly = mean of the samples in L, less the mean of the samples in E.
+  - A column is usable if its trace reaches ramp end + 100 ms and both halves hold samples. All four reach it (Part 144); the half counts have not been computed.
+- **The model.** Part 144's exactly:
+  - Part 132's committed traces, `gfOnTimeline`, form base, the sigmoid LC4 and DELAY59;
+  - the same identity check first: the printed base must reproduce Part 132's committed peaks at all four velocities, or nothing is written.
+  - Per column: Δ_W = mean of v over L, less the mean over E. Here W uses W_i1 = W* from `brain/lplc2PopulationGfS3c.json`.
+  - Also computed and REPORTED, with no reading: Δ_P (the printed W_i1) and Δ_NONE. By point 2 above, Δ_P and Δ_W should agree to within the smoothing. If they differ by more than 0.001 mV in any column, that is reported as a finding against point 2. It is not a reading.
+- **The noise line.** σ̄ is the mean of the four columns' pre-stimulus sigmas, from the committed file (0.060 to 0.090 mV).
+  - Why that size: whatever its correlation, a stationary noise of rms σ cannot put more than 2σ rms into a difference of two means (Cauchy-Schwarz). Averaging four columns, taken as independent, divides that by √4. That gives σ̄.
+  - It is a bound, not an estimate. Three of the four pre-stimulus stretches are under 50 ms, too short to measure a null of this statistic directly. So the line is conservative, and a real fall smaller than it reads as nothing.
+- **Readings.**
+  - **Reading 0:** fewer than two usable columns: **TOO FEW COLUMNS**, no further reading.
+  - **Reading 1 (does the fly's level move across the window?):** the mean of Δ_fly over the usable columns.
+    - At or below -σ̄: **THE FLY'S LEVEL FALLS**.
+    - At or above +σ̄: **THE FLY'S LEVEL RISES**.
+    - Otherwise: **THE FLY'S LEVEL IS FLAT WITHIN THE NOISE LINE**.
+  - **Reading 2 (a tail the model lacks?):** T = the mean of (Δ_fly - Δ_W). Made whatever reading 1 says.
+    - T at or below -σ̄: **THE FLY FALLS AGAINST THE MODEL: A FADING COMPONENT THE MODEL LACKS**.
+    - T at or above +σ̄: **THE FLY RISES AGAINST THE MODEL**.
+    - Otherwise: **NO TAIL THE MODEL LACKS IS SEEN IN THIS WINDOW**.
+
+**EXPECTATIONS (given what has been seen):**
+
+| Outcome | Expected |
+|---|---|
+| Reading 0: four usable columns | about 99 %. All four reach the window; the halves' counts are not yet computed |
+| Reading 1: FALLS | about 50 % |
+| Reading 1: FLAT WITHIN THE NOISE LINE | about 45 % |
+| Reading 1: RISES | about 5 % |
+| Reading 2: A FADING COMPONENT THE MODEL LACKS | about 45 % |
+| Reading 2: NO TAIL ... IS SEEN | about 50 % |
+| Reading 2: RISES AGAINST THE MODEL | about 5 % |
+
+Why: the fly's mean drops by about 0.25 mV from this window to the stretch after it. If that drop runs through the window at an even rate, the halves differ by roughly a third to a half of it: 0.08 to 0.12 mV, near the line of about 0.07. NONE's window means are near zero, so I expect the model's Δ to be small, and reading 2 to follow reading 1. I have not computed it.
+
+**What it would not say:**
+- **Not that the tail is EXCITATORY.** A fly level falling against the model fits a fading excitation, but it fits equally a fly inhibition that rises more slowly than the model's: a longer V_i1 delay or a slower onset. This test cannot tell those apart. Its word names a fading component, not its sign of origin.
+- Not that the component is LPLC2's. Its size is not measured either: the test reads a change, not a level.
+- Nothing about which V_i1 scale is right. The V_i1 term cancels (point 2), and Part 145 stands.
+- Nothing of DIV or SUB.
+- Nothing in the default model changes.
+- A FLAT reading does not rule out a tail. The line is a conservative bound, and a tail that has mostly faded by ramp end + 50 ms would be flat here.
+
+**ONE MORE LINE, FIXED NOW:** no other halving, window or smoothing of S4A will be registered for this question.
+
+**The code, after this is committed:**
+- `lplc2Population` gets:
+  - `TAIL146`, the halves and two columns;
+  - the fly's and the model's half-differences;
+  - the readings.
+  - All are gated in section 55, with sabotages logged.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --tail [--write | --read]` writes `brain/lplc2PopulationGfTail.json` once. The file is committed unread, then read once.
