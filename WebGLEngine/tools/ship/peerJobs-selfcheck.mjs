@@ -672,7 +672,7 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         S(["request", "--gate", "tools/ship/red-selfcheck.mjs", "--id", "gate-red"]);
         const w2 = W(["--run-requests"]), d2 = onRemote("results/gate-red/done.json") ? remoteJson("results/gate-red/done.json") : null, res2 = S(["result", "--id", "gate-red"]);
         ok("!! a peer that OPTED IN (--run-requests) runs an unsigned request at once; a red gate is the result at once, RED, final (no attempt counted, not tried again), its note counting the FAIL rows and quoting the first; `result` lists the FAIL rows and exits 1",
-            /RUNNING UNSIGNED GATE AND VERIFY REQUESTS/.test(w2.out) && /running gate-red \(an unsigned request\)/.test(w2.out) && /gate-red: red \(the gate exited 1; 2 FAIL row\(s\), the first: FAIL the second row detail\), result pushed/.test(w2.out) && d2 && d2.status === "red" && d2.exit === 1 && !onRemote("attempts/gate-red.json") &&
+            w2.out.includes("RUNNING UNSIGNED GATE AND VERIFY REQUESTS") && /running gate-red \(an unsigned request\)/.test(w2.out) && /gate-red: red \(the gate exited 1; 2 FAIL row\(s\), the first: FAIL the second row detail\), result pushed/.test(w2.out) && d2 && d2.status === "red" && d2.exit === 1 && !onRemote("attempts/gate-red.json") &&
             res2.code === 1 && /--- 2 FAIL row\(s\) ---\n  FAIL  the second   row   detail\n  FAIL  third\n/.test(res2.out), w2.out.split("\n").slice(-3).join(" | "));
         const w2b = W();
         ok("!! NO approve lines where there is nothing to approve: not under a job (gate-pass, approved, run), not on a peer that opted in (it runs the request itself), not under a request whose result is in (listed DONE)",

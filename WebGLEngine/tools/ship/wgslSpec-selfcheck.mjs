@@ -150,7 +150,11 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
     // layers at 1920 x 1080 (265 MB, past the 128 MiB default binding), storage limits only. Found by this row at the ship.
     // W4: it left out of STORAGE_LIMIT_SITES -> 1 red, this row ("UNNAMED: render/learnedUpscaleTemporalGPU.mjs"), the
     // verdict's own reading before the name was added. Restored.
-    const STORAGE_LIMIT_SITES = ["fluid-webgpu-3d.html", "render/denoiseDevice.mjs", "tools/denoiseBuildProbe.mjs", "render/learnedUpscaleTemporalGPU.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
+    // v4945 -- and tools/ship/headToHead119Cmd.mjs (H119, the wide NeDO kernel): its device asks for the adapter's own
+    // maxStorageBufferBindingSize and maxBufferSize, storage limits only, no workgroup limit. Found by this row at the
+    // merge of the chat branches (UNNAMED: tools/ship/headToHead119Cmd.mjs, the red this very row printed before the name was
+    // added -- W5, which is therefore the sabotage as well as the finding). Named and re-run green.
+    const STORAGE_LIMIT_SITES = ["fluid-webgpu-3d.html", "render/denoiseDevice.mjs", "tools/denoiseBuildProbe.mjs", "render/learnedUpscaleTemporalGPU.mjs", "tools/ship/headToHead119Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
     const WORKGROUP_LIMIT = /maxComputeInvocationsPerWorkgroup|maxComputeWorkgroupSize[XYZ]|maxComputeWorkgroupStorageSize|maxComputeWorkgroupsPerDimension/;
     let workgroupRaises = 0; const storageSites = [];
     for (const f of walk(ENG)) {

@@ -8648,7 +8648,7 @@ import { FleetTracker } from "/brain/fleet/fleetTracker.js";
     function poll(){ fetch("/peerkey/status",{cache:"no-store"}).then((r)=>r.json()).then((j)=>{ if(!show(j)){ clearInterval(polling); polling=null; if(j&&j.state==="saved"){ const k=$("pjKeyState"); if(k) k.textContent="saved"; } } }).catch(()=>{}); }
     if($("pkAsk")) $("pkAsk").onclick=()=>{ const p=$("pkPeer").value, st=$("pkState"); if(!p){ st.textContent="pick a peer first"; return; }
       st.style.color="var(--dim)"; st.textContent="asking…";
-      post("request",{peer:p}).then((j)=>{ if(!j||!j.ok){ st.style.color="#f28b8b"; st.textContent=(j&&(j.message||j.error))||"the request failed"; return; } show(j); if(!polling) polling=setInterval(poll,3000); }).catch((e)=>{ st.textContent=String(e); }); };
+      post("request",{peer:p}).then((j)=>{ if(!j||!j.ok){ st.style.color="#f28b8b"; st.textContent=(j&&(j.message||j.error))||"the request failed"; return; } show(j); if(!polling) polling=setInterval(function(){ swekTick("peer-key-status",poll); },3000); }).catch((e)=>{ st.textContent=String(e); }); };
     function holder(){ const box=$("pkReqs"); if(!box) return; fetch("/peerkey/pending",{cache:"no-store"}).then((r)=>r.json()).then((j)=>{
       const rq=(j&&j.ok&&j.requests)||[]; box.style.display=rq.length?"block":"none"; if(!rq.length){ box.innerHTML=""; return; }
       if(box.contains(document.activeElement)) return;      // do not repaint under the owner's typing

@@ -11,6 +11,7 @@
 //      is accepted unchecked; the tamper row stays green because it throws either way)
 import { createRequire } from "node:module";
 import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const K = require("./peerKeyShare.js");
 let fails = 0; const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (cond || detail === undefined ? "" : "  -- " + detail)); if (!cond) fails++; };
@@ -118,7 +119,7 @@ console.log("\n4. the routes: who may call which");
 
 console.log("\n5. the page and the server");
 {
-    const fs = require("node:fs"), path = require("node:path"), here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+    const fs = require("node:fs"), path = require("node:path"), here = path.dirname(fileURLToPath(import.meta.url));
     const S = fs.readFileSync(path.join(here, "server.js"), "utf8"), H = fs.readFileSync(path.join(here, "..", "server.html"), "utf8");
     ok("the server hands the holder routes the socket check, not the LAN exemption", /peerKeyShare\.handle\(req, res, \{ sendJson, isLocal: _isLocalReq, isTrusted: _isTrustedReq \}\)/.test(S));
     ok("the requester may only ask this box's own peers", /peers: \(\) => _chatPeers\(\)/.test(S));
