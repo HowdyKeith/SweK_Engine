@@ -3660,6 +3660,13 @@ export const NEXT_ROUNDS = [
         why: "Before looking for a better signal at the turn, whether any choice between those two could gain enough to be worth one, beyond the luck of two ways parting.",
     },
     {
+        id: "fly-gain-oracle-signal",
+        blocker: "DONE -- read 2026-12-11 (brain/FLY_GAIN_ORACLE_SIGNAL_WIP.md section 8), by the escape-and-tally chat: the rule chosen on D is LEN when lo is at least 82.89 (its 10% point). R1 THE RULE CHOSEN ON D HOMES BETTER THAN BEFORE ON FRESH LIVES (+0.018 and +0.016 a life, E1 and E2), but R2 CANNOT BE TOLD from LEN everywhere (-0.001 and +0.003): the rule takes LEN on 89% of fly-lives, so its gain is LEN's own. Described: it agrees with the oracle on 55% of lives where the choice matters and takes 21 to 24% of the oracle's room; the family's best on each fresh set, picked after seeing it, gains about LEN's amount (+0.020, +0.018) against the oracle's +0.078. None of the four turn numbers at one cut finds the oracle's choice.",
+        what: "From the oracle round (brain/FLY_GAIN_ORACLE_WIP.md section 7): a perfect per-life choice between BEFORE and LEN homes about 0.08 a life above BEFORE, about 0.047 of it more than a mirrored swerve's luck; LEN everywhere keeps 0.011 to 0.018. The direction gate's tally-length rule, chosen after seeing 150 lives, could not be told from BEFORE.",
+        how: "Register first: the numbers the fly holds at the turn, a fixed search over one-threshold rules on one set, the chosen rule tested against BEFORE and against LEN on two fresh sets, the many-lives rule on each, all in one read.",
+        why: "Whether any of the room the oracle found can be had by a rule the fly could use.",
+    },
+    {
         id: "fly-escape-takeoff-long",
         blocker: "DONE -- read 2026-12-08 (brain/FLY_ESCAPE_TAKEOFF_LONG_WIP.md section 7): L1 WORSE than the published Giant Fiber model (0 of 48 above its 0.9587); L2 CANNOT BE TOLD from round 23's flies (rank-sum p 0.659; mean 0.9338 against 0.9386). Round 20's SMALL300 does not close the gap to the model in the take-off scene",
         what: "From escape round 23 (brain/FLY_ESCAPE_TAKEOFF_TRAINED_WIP.md section 6): round 5's real circuit trained in the take-off scene with round 3's recipe beat the reflex on 48 of 48 draws and lost to the published Giant Fiber model on 47 (means 0.9386, 0.9183, 0.9587).",
@@ -3689,7 +3696,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-positions-after-fix",
-        blocker: "OPEN",
+        blocker: "DONE -- read 2026-12-11 (brain/FLY_ESCAPE_RF_POSITIONS_WIP.md section 7), escape round 27 of the escape-and-tally chat: THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES (W90 against W90S, 15 draws to 17, p 0.86, fields moved 31.2 degrees on average) and W90 CANNOT BE TOLD APART FROM SIDES (19 to 13, p 0.377, the width round's Q90 again on fresh draws 1501 to 1532). This recipe does not use the positions at sigma 90; nothing is said of narrower fields, where flies did not learn. Described, not tested: W90 and W90S each had 5 of 32 trainings below 0.72, SIDES 1.",
         what: "F2 (measured positions against shifted ones) was CANNOT BE TOLD, but both arms learned almost nothing beyond the reflex, so it was asked of flies that had learned little from either.",
         how: "Register first: the inputs round (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7) found flies that train with fields: BOTH (side and field) matched SIDES. F2 again on those: BOTH against BOTH-SHIFT (the field numbers rotated by one within type and side, the sides unchanged), and against SIDES, on fresh draws; draws 1101-1132 and 1201-1232 are not reused.",
         why: "Whether the measured positions matter is the question the round meant to ask.",
