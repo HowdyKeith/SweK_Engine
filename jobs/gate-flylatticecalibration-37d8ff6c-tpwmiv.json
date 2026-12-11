@@ -11,5 +11,6 @@
  "commit": "37d8ff6c960d01de0f37a44ed6fc7589c5e46b45",
  "by": "claude-cloud-session",
  "timeoutS": 600,
- "note": "v4945 rig verify (clone at c:\\SweK_Engine_v4945_clone) was red on this gate; need its full output on Windows. Gate untouched since v4944."
+ "note": "v4945 rig verify (clone at c:\\SweK_Engine_v4945_clone) was red on this gate; need its full output on Windows. Gate untouched since v4944.",
+ "sig": "2116d680ee080d8cb486d948a05604a414ee8a8f1fb28bb615fd38ccf00fe88a"
 }
