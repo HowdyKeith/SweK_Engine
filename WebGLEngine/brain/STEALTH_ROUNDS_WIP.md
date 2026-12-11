@@ -1782,3 +1782,10 @@ Inference (labelled): this is the first model in the series to fit the static st
 - *Inference.* On held-out crabs the data-chosen crab setting improves on predicting no gap by 0.08 to 0.10 in squared error (2 percent) and does not beat a single pooled gap. The per-fold observed gap vectors come from about 5 crabs and 45 trials, so the squared error is dominated by sampling noise (about 4.7 of 4.9 on B0), which is why every difference is small; a held-out scoring this noisy cannot distinguish the settings. It agrees with Rounds 76 and 80: this effect is real by a permutation test and weak in held-out scoring at this sample size.
 - Caveat as registered: the 24-setting grid was itself set using these animals' contrast pattern.
 - **NOT CHECKED:** a likelihood version of this selection, choosing the readout together with the setting, other geometries.
+
+
+## Round 86 REGISTRATION: does the drift gain contribute to the high-contrast gap? (written 2026-12-11 BEFORE the runs; `tools/crabDrift86Agg.py` committed first; worker `brain/crabThr55.mjs` unchanged)
+**Why.** Round 84 found the texture-masking strength q carries most of the high-contrast gap, and the drift gain g (30 against 100) adds a smaller part; g = 0 was not in any committed setting (NOT CHECKED then). **Runs (FIXED NOW).** g = 0, h 1, kappa 300, polarity "on", light plain control, q in {0, 100, 1000} x theta in {0.03, 0.3} x contrasts {0.2, 0.4, 0.6, 0.8, 1} at G1 (247.5:0.5) and G2 (292.5:0.6): 60 runs into `brain/crabDrift86Runs/G1|G2/`, committed unread. Compared with the committed g = 30 runs of Round 56 at the same q and theta.
+**Verdict rule.** SUPPORTED if at both geometries the mean high-contrast gap over the six (q, theta) pairs at g = 0 is below half that at g = 30 (the drift gain carries at least half of it). Otherwise NOT SUPPORTED.
+**Predictions.** P1 (the rule): 40%. P2: at q = 0 the g = 0 high gap is at most 0.03 at both geometries: 65%. P3: at q = 1000 the g = 0 high gap exceeds 0.3 at both: 75%.
+**NOT CHECKED:** h (the motion multiplier), kappa, polarity "both", other geometries; interactions are only sampled on the six pairs.
