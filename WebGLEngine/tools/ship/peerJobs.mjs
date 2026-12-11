@@ -17,7 +17,7 @@ export const VERSION = 1, QUEUE_BRANCH = "peer-jobs", BEAT_S = 600, STALE_BEATS 
 export const MAX_ATTEMPTS = 3, RETRY_S = 600, RESULT_MAX_BYTES = 90e6, STATE_MAX_BYTES = 40e6, PRESENCE_FRESH_S = 1800;
 export const KINDS = Object.freeze(["rounds", "selftest", "study", "gate", "verify"]), GPU = Object.freeze(["any", "required", "forbidden"]);
 const ID = /^[a-z0-9][a-z0-9-]{2,62}$/, STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/, ROUND = /^\d{1,3}$/, SHA = /^[0-9a-f]{40}$/, ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/, PEER = /^[A-Za-z0-9][\w.-]{0,39}$/, TEXT = /^[\x20-\x7e]{0,200}$/, CPU = /^[\w .()@-]{1,40}$/;
-const FIELDS = new Set(["version", "id", "kind", "rounds", "study", "gate", "timeoutS", "shipVersion", "afterVerdict", "freshClone", "workers", "zip", "target", "priority", "created", "expires", "after", "commit", "by", "note", "sig"]), TARGET_FIELDS = new Set(["gpu", "minCores", "peers", "cpuMatch", "adapter", "platform"]);
+const FIELDS = new Set(["version", "id", "kind", "rounds", "study", "gate", "timeoutS", "shipVersion", "afterVerdict", "freshClone", "workers", "zip", "target", "priority", "preempt", "created", "expires", "after", "commit", "by", "note", "sig"]), TARGET_FIELDS = new Set(["gpu", "minCores", "peers", "cpuMatch", "adapter", "platform"]);
 // 2026-12-07 -- A GATE JOB, AND A REQUEST FOR ONE (Keith: "lets build the gate job kind for the peer runner"). A cloud session cannot see what a gate does on Keith's boxes (the 2026-12-07 publish went red on Windows
 // only, where a symlink needs a right the account lacks), so a gate job runs ONE *-selfcheck.mjs of the engine at the job's commit, with a time limit, and its verdict is the result. A session holds no key: it pushes an
 // UNSIGNED REQUEST (requests/<id>.json, only ever a gate), which runs nowhere until a holder of the key APPROVES it (signs it into jobs/<id>.json), except on a peer whose owner ticked "run gate requests without my
@@ -92,7 +92,7 @@ export function approveHint(id, engDir, platform = process.platform) {
 export function approvalLines(s) {
     const what = s.kind === "gate" ? "gate     " + s.gate
         : "verify   tools/ship/verify.mjs" + (s.shipVersion ? " --version " + s.shipVersion : "") + (s.afterVerdict ? ", then tools/ship/afterVerdict.mjs in the same checkout if ALL GREEN" : "") + (s.freshClone ? ", in a fresh full clone of origin" : "");
-    return [what + (s.timeoutS ? `, killed after ${s.timeoutS} s` : `, killed after ${limitOf(s)} s (the default)`), `commit   ${s.commit}`, `asked by ${s.by} at ${s.created}`, `target   ${JSON.stringify(s.target)}`, ...(s.note ? ["note     " + s.note] : [])];
+    return [what + (s.timeoutS ? `, killed after ${s.timeoutS} s` : `, killed after ${limitOf(s)} s (the default)`), `commit   ${s.commit}`, `asked by ${s.by} at ${s.created}`, `target   ${JSON.stringify(s.target)}`, ...(s.note ? ["note     " + s.note] : []), ...(s.preempt === true ? ["run now  yes: a peer running a long job pauses it for this one"] : [])];
 }
 /** The requests waiting for an approver, from a queue read (peerJobsQueue's read): every request file without a result, in file order, each with its id (null when it has none), its digest, its
  *  first three refusals, and whether it may be approved (valid, not cancelled). A request that is not JSON is listed (it can still be rejected by its file's id) with a null digest. */
@@ -161,6 +161,10 @@ export function validateJob(spec) {
         if (t.platform !== undefined && !PLATFORMS.includes(t.platform)) e.push(`target.platform must be one of ${PLATFORMS.join(", ")}`);
     }
     if (spec.priority !== undefined && !isInt(spec.priority, -9, 9)) e.push("priority must be an integer from -9 to 9");
+    // 2026-12-11 -- RUN NOW (Keith: "if a new rig job came in with a RUN Now priority, such as a publish verify, could it pause current job and pick up the new RUN now job?"): only a gate or a verify may
+    // pre-empt -- a short run under a time limit, so what it pauses waits a bounded time; a rounds or study job pausing another long job for itself would gain nothing
+    if (spec.preempt !== undefined && typeof spec.preempt !== "boolean") e.push("preempt must be true or false");
+    else if (spec.preempt === true && !limited(spec.kind)) e.push("only a gate or verify job may pre-empt (preempt): a run-now job is short and has a time limit");
     if (typeof spec.created !== "string" || !ISO.test(spec.created) || !Number.isFinite(Date.parse(spec.created))) e.push("created must be an ISO UTC time like 2026-11-23T12:00:00Z");
     if (spec.expires !== undefined && (typeof spec.expires !== "string" || !ISO.test(spec.expires) || !Number.isFinite(Date.parse(spec.expires)) || !(Date.parse(spec.expires) > Date.parse(spec.created)))) e.push("expires must be an ISO UTC time after created");
     if (spec.after !== undefined && !(Array.isArray(spec.after) && spec.after.length <= MAX_AFTER && spec.after.every((a) => typeof a === "string" && ID.test(a) && a !== spec.id) && new Set(spec.after).size === spec.after.length)) e.push(`after must be up to ${MAX_AFTER} other job ids`);
@@ -299,11 +303,35 @@ export function decide(job, caps, state) {
     if (busy) return { action: "wait", reason: "this peer is busy" };
     return { action: "run", reason: c ? "taking over a stale claim from " + c.peer : "free" };
 }
-/** The job to run next out of `items` = [{ job, decision }]: those whose action is run, highest priority first, then the oldest created, then the smaller id; null when there is none. */
+/** The job to run next out of `items` = [{ job, decision }]: those whose action is run, a run-now job (preempt) first, then the highest priority, then the oldest created, then the smaller id; null when there is none. */
 export function pick(items) {
     const runs = items.filter((x) => x.decision.action === "run");
-    runs.sort((a, b) => (b.job.priority || 0) - (a.job.priority || 0) || Date.parse(a.job.created) - Date.parse(b.job.created) || (a.job.id < b.job.id ? -1 : a.job.id > b.job.id ? 1 : 0));
+    runs.sort((a, b) => (b.job.preempt === true) - (a.job.preempt === true) || (b.job.priority || 0) - (a.job.priority || 0) || Date.parse(a.job.created) - Date.parse(b.job.created) || (a.job.id < b.job.id ? -1 : a.job.id > b.job.id ? 1 : 0));
     return runs.length ? runs[0] : null;
+}
+
+// 2026-12-11 -- PRE-EMPTION. While a peer runs a long job it looks at the queue every watch interval; a run-now job (preempt: a gate or verify) that this peer would run makes it STOP the long job (its whole
+// process tree: running both would skew the run-now job's timings, and suspending a process is fragile on Windows), PAUSE it on the queue (the claim released, no attempt counted: peerJobsQueue.pause) and
+// run the run-now job; the paused job is then free, and is taken again from where its saved state lets it resume. A gate or a verify is never paused itself (it would start again from nothing).
+/** Seconds an idle peer that may take a run-now job is given to take it before a busy peer pauses its own job for it. */
+export const PREEMPT_GRACE_S = 300;
+/** Whether a running job of this kind may be paused for a run-now job: every kind but a gate and a verify. */
+export const preemptible = (kind) => KINDS.includes(kind) && !limited(kind);
+/**
+ * The run-now job to pause `current` for, out of `items` = [{ job, decision }] as this peer sees the queue, or null. Only when `current` is preemptible; only a job that is preempt, a gate or verify, not
+ * `current`, and that this peer would run now (its decision is run). When another peer is fresh and idle (`peers`, the presence records) and the job's target does not rule it out, that peer is given
+ * PREEMPT_GRACE_S from the moment this peer first saw the job (`seen`, a Map this function keeps: id -> ms) before this one pauses for it. The choice among several is pick's.
+ */
+export function preemptFor(current, items, { peers = {}, self = null, seen = new Map(), now } = {}) {
+    if (!current || !preemptible(current.kind)) return null;
+    const urgent = (items || []).filter((x) => x && x.job && x.job.preempt === true && limited(x.job.kind) && x.job.id !== current.id && x.decision && x.decision.action === "run");
+    const idle = Object.values(peers || {}).filter((r) => r && r.name !== self && presenceFresh(r, now) && !r.doing);
+    const ready = urgent.filter((x) => {
+        if (!seen.has(x.job.id)) seen.set(x.job.id, now);
+        const other = idle.some((r) => matches(r, { ...x.job.target, adapter: undefined }, now).ok);
+        return !other || now - seen.get(x.job.id) >= PREEMPT_GRACE_S * 1000;
+    });
+    return pick(ready);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -387,7 +415,7 @@ export function planJobs(plan, ctx) {
     return out;
 }
 /** The ids in the order the peers will take them (priority, then created, then id: `pick`'s order) for a list of specs. */
-export const orderOf = (specs) => [...specs].sort((a, b) => (b.priority || 0) - (a.priority || 0) || Date.parse(a.created) - Date.parse(b.created) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map((x) => x.id);
+export const orderOf = (specs) => [...specs].sort((a, b) => (b.preempt === true) - (a.preempt === true) || (b.priority || 0) - (a.priority || 0) || Date.parse(a.created) - Date.parse(b.created) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map((x) => x.id);
 
 // 2026-12-09 -- A SESSION APPROVAL (Keith: "could the rig runner ... request a rig run approval and then instead of just y/n approval, also have a 'Session Approval'?"; scope chosen:
 // the same branch, 8 hours). Approving a request WITH a session grant signs it as Approve does and leaves a GRANT on this box (never on the queue branch, where anyone who can push

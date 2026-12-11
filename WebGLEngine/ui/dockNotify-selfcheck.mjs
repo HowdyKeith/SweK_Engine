@@ -16,6 +16,9 @@
 //   FIRST RUN: E12 SURVIVED. The peer asker re-shows its cards at every look (250 ms here), which rebuilt the buttons enabled and hid the lost line; in use it looks once a minute, so a failed
 //   Approve's buttons would have stayed dead until then. The failed-action row now reads it on a card no poller re-shows. E1 went red but the gate THREW (the click helper found no card): the helpers
 //   now click nothing on a missing card. E13-E17 came with the any-page row, which names the module's API (show, withdraw, dismiss, keys) for definitionGates.
+// RUN NOW PASS (2026-12-11, the card's ticks and the peer card's RUN NOW; safe2.py, one at a time in the real tree, restored and sha-checked): 12 mutants, 12 red. V1 Approve sends no preempt 2 |
+//   V2 the session button sends none 1 | V3 a request that asked is sent it again 1 | V4 a tick on every kind 1 | V5 the asked tick not locked 1 | V6 the action handed no state 2 | V7 ticks never drawn 2 |
+//   V8 the person's choice lost on an update 2 | V9 a locked tick changeable 1 | V10 an empty tick row shown 1 | V11 the ticks under the buttons 1 | V12 the change never marked 2.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -63,6 +66,14 @@ console.log("1. PURE");
         J(cs.actions.map((a) => a.label)) === J(["Approve", "Approve for this session (8 h)", "Reject"]) && J(cr.actions.map((a) => a.label)) === J(["Approve", "Reject"]) &&
         J(posts[before]) === J(["/peerjobs/approve", { id: "gate-x", digest: D1, session: true }]) && rs.ok === true && gc.key.startsWith(GRANT_KEY) && /session-1 on origin\/work \(gate and verify\), until 2026-12-09T18:00:00\.000Z/.test(gc.lines[0]) &&
         J(gc.actions.map((a) => a.label)) === J(["Revoke"]) && J(posts[before + 1]) === J(["/peerjobs/revoke", {}]) && grantCardOf([], post) === null && grantCardOf(undefined, post) === null, J(posts.slice(before)));
+    // 2026-12-11 (Keith: "a RUN NOW tick ... on the dock's approval card"): a gate or verify request's card carries a RUN NOW tick; ticked, either Approve sends preempt: true
+    const p0 = posts.length, ct = cardOf({ id: "gate-x", file: "gate-x.json", digest: D1, approvable: true, kind: "gate", lines: LINES }, post), cv = cardOf({ id: "verify-x", file: "verify-x.json", digest: D1, approvable: true, kind: "verify", lines: LINES }, post);
+    const cp = cardOf({ id: "gate-p", file: "gate-p.json", digest: D1, approvable: true, kind: "gate", preempt: true, lines: LINES }, post), cr2 = cardOf({ id: "rounds-x", file: "rounds-x.json", digest: D1, approvable: true, kind: "rounds", lines: LINES }, post);
+    await ct.actions[0].run({ runNow: true }); await ct.actions[1].run({ runNow: true }); await ct.actions[0].run({ runNow: false }); await ct.actions[0].run(); await cp.actions[0].run({ runNow: true });
+    ok("!! a gate or verify request's card has ONE tick, RUN NOW, unticked; ticked, Approve and Approve for this session POST preempt: true as well (nothing else changes); unticked or with no state, nothing extra; a request that ASKED to be run-now shows it ticked and locked and sends nothing extra (its spec says so); a rounds request has no tick",
+        J(ct.ticks.map((t) => [t.id, t.label, t.checked, t.locked])) === J([["runNow", "RUN NOW", false, false]]) && cv.ticks.length === 1 && J(cp.ticks.map((t) => [t.checked, t.locked])) === J([[true, true]]) && J(cr2.ticks) === "[]" &&
+        J(posts.slice(p0)) === J([["/peerjobs/approve", { id: "gate-x", digest: D1, preempt: true }], ["/peerjobs/approve", { id: "gate-x", digest: D1, session: true, preempt: true }], ["/peerjobs/approve", { id: "gate-x", digest: D1 }], ["/peerjobs/approve", { id: "gate-x", digest: D1 }], ["/peerjobs/approve", { id: "gate-p", digest: D1 }]]),
+        J(posts.slice(p0)));
     ok("!! the stack hangs 8 px under a dock that is shown (its bottom, rounded), and 12 px from the top of the window when there is no dock or it has no height; a card closes 4 s after an action that went through; the page asks once a minute",
         stackTop({ bottom: 80.4, height: 80 }) === 88 && stackTop(null) === 12 && stackTop({ bottom: 0, height: 0 }) === 12 && DONE_CLOSE_MS === 4000 && POLL_MS === 60000 && STACK_ID === "swekDockNotify");
 }
@@ -159,12 +170,29 @@ console.log("\n3. LIVE, IN CHROMIUM, AGAINST A STUB BRIDGE");
                 btn().click(); await tick(); o.notTwice = calls === 2;
                 m.withdraw("note:2"); o.answerStays = m.keys().includes("note:2");
                 m.dismiss("note:2");
+                // 2026-12-11: ticks -- drawn above the buttons, handed to the action as { id: checked }; a tick the person changed keeps their choice through an update in place; a locked one is checked and disabled
+                let got = null; const tk = (o2) => m.show({ key: "note:3", title: "K", ticks: [{ id: "runNow", label: "RUN NOW", checked: false }, { id: "fixed", label: "F", checked: true, locked: true }, ...(o2 || [])], actions: [{ label: "Go", kind: "go", run: async (st) => { got = st; return { ok: false, text: "kept" }; } }] });
+                const e3 = tk(), box = (id) => e3.querySelector(`.swekDockCardTicks input[data-tick="${id}"]`);
+                o.tickDrawn = !!box("runNow") && box("runNow").checked === false && box("fixed").checked === true && box("fixed").disabled === true && e3.querySelector(".swekDockCardTicks").nextElementSibling === e3.querySelector(".swekDockCardActions") && e3.querySelector(".swekDockCardTicks label").textContent === "RUN NOW";
+                box("runNow").click(); tk(); o.keptThroughUpdate = box("runNow").checked === true && box("fixed").checked === true;
+                e3.querySelector(".swekDockCardActions button").click(); await tick(); o.handed = JSON.stringify(got) === JSON.stringify({ runNow: true, fixed: true }) && box("fixed").disabled === true && box("runNow").disabled === false;
+                const e4 = m.show({ key: "note:4", title: "N" }); o.noTicksHidden = e4.querySelector(".swekDockCardTicks").style.display === "none";
+                m.dismiss("note:3"); m.dismiss("note:4");
                 return o;
             });
             ok("!! ANY page can hang its own card on the dock: show() puts up a card by its key (no buttons when it has no actions), show() again with that key UPDATES it in place (one card, one wave), withdraw() takes it down and it may come back (a new wave), dismiss() takes it down for good on this page, keys() is what is up, a card with no key is refused, and window.swekDockNotify is the same API",
                 api.same && api.first && api.inPlace && api.wavesAfterUpdate === 1 && api.withdrawn && api.back && api.wavesAfterBack === 2 && api.dismissed && api.noKey, J(api));
             ok("!! an action that FAILS leaves its card with the words and its buttons usable again; one that goes through says so, leaves every button waiting (it runs once, a second click does nothing), and withdraw() does not take its answer down",
                 api.failedThenUsable && api.wentThenDone && api.notTwice && api.answerStays, J({ failedThenUsable: api.failedThenUsable, wentThenDone: api.wentThenDone, notTwice: api.notTwice, answerStays: api.answerStays }));
+            ok("!! (2026-12-11) a card's TICKS: drawn above its buttons, a locked one checked and disabled; a tick the person changed keeps their choice when the card is updated in place; the action is handed every tick's state; a card with no ticks shows no tick row",
+                api.tickDrawn && api.keptThroughUpdate && api.handed && api.noTicksHidden, J({ tickDrawn: api.tickDrawn, keptThroughUpdate: api.keptThroughUpdate, handed: api.handed, noTicksHidden: api.noTicksHidden }));
+            // the peer card itself, re-shown by its asker at every look: the person ticks RUN NOW, a look or two later presses Approve, and the stub bridge receives preempt: true
+            const KR = KEY_PREFIX + "gate-r:" + D3; S.approve = { code: 200, body: { ok: true, out: "  APPROVED: jobs/gate-r.json, signed, RUN NOW\n" } }; S.list = [req("gate-r", D3)]; await page.waitForTimeout(600);
+            await page.evaluate((k) => { const c = [...document.querySelectorAll("#swekDockNotify .swekDockCard")].find((x) => x.dataset.key === k), b = c && c.querySelector('.swekDockCardTicks input[data-tick="runNow"]'); if (b) b.click(); }, KR);
+            await page.waitForTimeout(700); const stillTicked = await page.evaluate((k) => { const c = [...document.querySelectorAll("#swekDockNotify .swekDockCard")].find((x) => x.dataset.key === k), b = c && c.querySelector('.swekDockCardTicks input[data-tick="runNow"]'); return !!(b && b.checked); }, KR);
+            const np = S.posts.length; await click(KR, "Approve"); await page.waitForTimeout(400); const sent = S.posts.slice(np), rc = await card(KR); S.list = [];
+            ok("!! the peer card's RUN NOW, live: ticked, it STAYS ticked while the asker re-shows the card every look, and Approve then POSTs { id, digest, preempt: true }; the card shows the command's \"RUN NOW\" outcome",
+                stillTicked && sent.length === 1 && J(JSON.parse(sent[0][3])) === J({ id: "gate-r", digest: D3, preempt: true }) && !!rc && /RUN NOW/.test(rc.status || ""), J({ stillTicked, sent: sent.map((x) => x[3]), status: rc && rc.status }));
             ok("!! no page error on the way", errs.length === 0, errs.join(" | ").slice(0, 300));
             await page.close(); const p2 = await browser.newPage(); S.mode = "forbid"; S.gets = 0; await p2.goto(base, { waitUntil: "load" }); await p2.waitForTimeout(1200);
             const st2 = await p2.evaluate(() => ({ stopped: window.__st.stopped, cards: document.querySelectorAll("#swekDockNotify .swekDockCard").length }));

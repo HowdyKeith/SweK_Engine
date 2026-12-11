@@ -38,11 +38,15 @@ export function outcomeLine(out) {
 export function cardOf(req, post) {
     const name = req.id || req.file;
     const key = KEY_PREFIX + name + ":" + (req.digest || "none");
-    const approve = { label: "Approve", kind: "go", run: async () => { const r = await post("/peerjobs/approve", { id: req.id, digest: req.digest }); return { ok: !!r.ok, text: outcomeLine(r.out) || r.message || (r.ok ? "approved" : "not approved") }; } };
+    // 2026-12-11 (Keith: "a RUN NOW tick ... on the dock's approval card"): ticked, Approve signs it as a run-now job (approve --preempt); a request that asked to be one shows it ticked and locked
+    const runNow = (t) => !!(t && t.runNow) && req.preempt !== true ? { preempt: true } : {};
+    const approve = { label: "Approve", kind: "go", run: async (t) => { const r = await post("/peerjobs/approve", { id: req.id, digest: req.digest, ...runNow(t) }); return { ok: !!r.ok, text: outcomeLine(r.out) || r.message || (r.ok ? "approved" : "not approved") }; } };
     const reject = { label: "Reject", kind: "stop", run: async () => { const r = await post("/peerjobs/reject", { id: req.id }); return { ok: !!r.ok, text: outcomeLine(r.out) || r.message || (r.ok ? "rejected" : "not rejected") }; } };
-    const session = { label: "Approve for this session (8 h)", kind: "go", run: async () => { const r = await post("/peerjobs/approve", { id: req.id, digest: req.digest, session: true }); return { ok: !!r.ok, text: outcomeLine(r.out) || r.message || (r.ok ? "approved for the session" : "not approved") }; } };
+    const session = { label: "Approve for this session (8 h)", kind: "go", run: async (t) => { const r = await post("/peerjobs/approve", { id: req.id, digest: req.digest, session: true, ...runNow(t) }); return { ok: !!r.ok, text: outcomeLine(r.out) || r.message || (r.ok ? "approved for the session" : "not approved") }; } };
     return req.approvable
-        ? { key, title: `Peer job request ${name} is waiting for your approval`, lines: req.lines || [], actions: req.kind === "gate" || req.kind === "verify" ? [approve, session, reject] : [approve, reject] }
+        ? { key, title: `Peer job request ${name} is waiting for your approval`, lines: req.lines || [],
+            ticks: req.kind === "gate" || req.kind === "verify" ? [{ id: "runNow", label: "RUN NOW", checked: req.preempt === true, locked: req.preempt === true, title: "A peer running a long job (rounds, study, selftest) stops it, pauses it on the queue (no attempt counted), runs this one, and the paused job resumes later" }] : [],
+            actions: req.kind === "gate" || req.kind === "verify" ? [approve, session, reject] : [approve, reject] }
         : { key, title: `Peer job request ${name} cannot be approved`, lines: req.lines || [], actions: req.id ? [reject] : [] };
 }
 async function postJson(fetchFn, url, body) {

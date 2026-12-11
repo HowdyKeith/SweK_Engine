@@ -33,11 +33,12 @@ const readJson = (io, f) => { try { return { ok: true, value: JSON.parse(io.fs.r
 const listJson = (io, dir) => (io.fs.existsSync(dir) ? io.fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : []);
 /** Reads the whole folder: { jobs: [{ file, spec, errors }], requests: [{ file, spec, errors }], claims: { id: claim }, cancels: { id: record }, done: { id: record } }. A file that is not JSON is listed with its error and never run. */
 export function read(io, q) {
-    const out = { jobs: [], requests: [], claims: {}, cancels: {}, done: {}, attempts: {}, peers: {} };
+    const out = { jobs: [], requests: [], claims: {}, cancels: {}, done: {}, attempts: {}, peers: {}, paused: {} };
     for (const f of listJson(io, path.join(q.dir, "jobs"))) { const r = readJson(io, path.join(q.dir, "jobs", f)); out.jobs.push(r.ok ? { file: f, spec: r.value, errors: P.validateJob(r.value) } : { file: f, spec: null, errors: ["not JSON: " + r.error] }); }
     for (const f of listJson(io, path.join(q.dir, "requests"))) { const r = readJson(io, path.join(q.dir, "requests", f)); out.requests.push(r.ok ? { file: f, spec: r.value, errors: P.validateRequest(r.value) } : { file: f, spec: null, errors: ["not JSON: " + r.error] }); }
     for (const f of listJson(io, path.join(q.dir, "claims"))) { const r = readJson(io, path.join(q.dir, "claims", f)); if (r.ok) out.claims[f.slice(0, -5)] = r.value; }
     for (const f of listJson(io, path.join(q.dir, "cancel"))) { const r = readJson(io, path.join(q.dir, "cancel", f)); if (r.ok) out.cancels[f.slice(0, -5)] = r.value; }
+    for (const f of listJson(io, path.join(q.dir, "paused"))) { const r = readJson(io, path.join(q.dir, "paused", f)); if (r.ok) out.paused[f.slice(0, -5)] = r.value; }
     for (const f of listJson(io, path.join(q.dir, "attempts"))) { const r = readJson(io, path.join(q.dir, "attempts", f)); if (r.ok) out.attempts[f.slice(0, -5)] = r.value; }
     for (const f of listJson(io, path.join(q.dir, "peers"))) { const r = readJson(io, path.join(q.dir, "peers", f)); if (r.ok && r.value && typeof r.value.name === "string") out.peers[f.slice(0, -5)] = r.value; }
     const rd = path.join(q.dir, "results");
@@ -110,21 +111,22 @@ export function request(io, q, spec) {
  * APPROVES A REQUEST: signs it under `key` into jobs/<id>.json and removes the request, in one push. `shown` is the request as the approver read it, and approval is refused when the file now differs (it changed after
  * it was shown), so what is signed is exactly what was read. Refused without a key, for an invalid request, and for an id that is cancelled or has a job or a result. { ok, why }.
  */
-export function approve(io, q, id, key, shown) {
+export function approve(io, q, id, key, shown, opts = {}) {
     if (!P.isId(id)) return { ok: false, why: "not a job id" };
     if (!key) return { ok: false, why: "no signing key" };
     sync(io, q);
     const f = path.join(q.dir, "requests", id + ".json"), r = readJson(io, f);
     if (!r.ok) return { ok: false, why: "no request with this id" };
     if (P.canonical(r.value) !== P.canonical(shown)) return { ok: false, why: "the request changed after it was shown: not approved" };
-    const bad = P.validateRequest(r.value);
+    // 2026-12-11 -- RUN NOW at approval (Keith: "a RUN NOW tick ... on the dock's approval card"): the approver may make the request a run-now job; what is signed is what was shown plus preempt: true
+    const body = opts.preempt === true ? { ...r.value, preempt: true } : r.value, bad = P.validateRequest(body);
     if (bad.length) return { ok: false, why: bad[0] };
     const jf = path.join(q.dir, "jobs", id + ".json");
     if (io.fs.existsSync(jf) || io.fs.existsSync(path.join(q.dir, "results", id))) return { ok: false, why: "a job or result with this id exists" };
     if (io.fs.existsSync(path.join(q.dir, "cancel", id + ".json"))) return { ok: false, why: "cancelled" };
-    io.fs.mkdirSync(path.dirname(jf), { recursive: true }); io.fs.writeFileSync(jf, J({ ...r.value, sig: P.sign(r.value, key) }));
+    io.fs.mkdirSync(path.dirname(jf), { recursive: true }); io.fs.writeFileSync(jf, J({ ...body, sig: P.sign(body, key) }));
     io.fs.rmSync(f);
-    const p = publish(io, q, `approve ${id}`);
+    const p = publish(io, q, `approve ${id}${opts.preempt === true && r.value.preempt !== true ? " as RUN NOW" : ""}`);
     return p.ok ? { ok: true, why: "" } : { ok: false, why: p.why };
 }
 /** REJECTS A REQUEST: its result is written (results/<id>/done.json, status "rejected", where the session that asked reads a verdict) and the request removed. { ok, why }. */
@@ -158,8 +160,9 @@ export function claim(io, q, job, peer, now) {
         const state = read(io, q), c = state.claims[job.id];
         if (state.done[job.id] || state.cancels[job.id]) return { won: false, why: "no longer needed" };
         if (c && c.peer !== peer.name && P.claimFresh(c, now)) return { won: false, why: "claimed by " + c.peer };
-        const f = path.join(q.dir, "claims", job.id + ".json");
+        const f = path.join(q.dir, "claims", job.id + ".json"), pz = path.join(q.dir, "paused", job.id + ".json");
         io.fs.mkdirSync(path.dirname(f), { recursive: true }); io.fs.writeFileSync(f, J(P.makeClaim(peer, job, now)));
+        if (io.fs.existsSync(pz)) io.fs.rmSync(pz);   // 2026-12-11: a paused job taken again is no longer paused
         must(io, q, ["add", "-A"]); must(io, q, ["-c", "user.name=swek-peer", "-c", "user.email=peer@swek.invalid", "commit", "-q", "-m", `claim ${job.id} by ${peer.name}`]);
         if (git(io, q, ["push", "-q", q.remote, `HEAD:${q.branch}`]).status === 0) return { won: true, why: "" };
     }
@@ -181,8 +184,9 @@ export function finish(io, q, id, peer, outcome, now) {
         const to = path.join(dir, f.to); io.fs.mkdirSync(path.dirname(to), { recursive: true }); io.fs.copyFileSync(f.from, to);
     }
     io.fs.writeFileSync(path.join(dir, "done.json"), J({ id, peer: peer.name, status: outcome.status, exit: outcome.exit, seconds: outcome.seconds, files: (outcome.files || []).map((f) => f.to).filter((t) => !skipped.includes(t)), skipped, finished: new Date(now).toISOString(), note: String(outcome.note || "").slice(0, 200) }));
-    const c = path.join(q.dir, "claims", id + ".json");
+    const c = path.join(q.dir, "claims", id + ".json"), pz = path.join(q.dir, "paused", id + ".json");
     if (io.fs.existsSync(c)) io.fs.rmSync(c);
+    if (io.fs.existsSync(pz)) io.fs.rmSync(pz);
     // 2026-11-30: the saved state goes only with an ok result -- a failed result keeps what the runs saved, so the data can still be taken (rig-h84's was
     // recovered from the queue's history after an "ok" with no data deleted it).
     const st = path.join(q.dir, "state", id);
@@ -200,6 +204,19 @@ export function fail(io, q, id, peer, outcome, now) {
     if (io.fs.existsSync(c)) io.fs.rmSync(c);
     const r = publish(io, q, `attempt ${n} of ${id} failed`);
     return { ok: r.ok, final: false, n, why: r.why };
+}
+/**
+ * 2026-12-11 -- PAUSES this peer's running job for a run-now job (`forId`): the claim is released and paused/<id>.json says by whom, for what and when, in one push. NO ATTEMPT is counted (attempts/ is not
+ * touched): a pause is not a failure. The job is then free for any peer, and the one that takes it resumes from its saved state. Refused when the claim is not this peer's. { ok, why }.
+ */
+export function pause(io, q, id, peer, forId, now) {
+    sync(io, q);
+    const c = path.join(q.dir, "claims", id + ".json"), r = readJson(io, c);
+    if (!r.ok || r.value.peer !== peer.name) return { ok: false, why: "not this peer's claim" };
+    io.fs.rmSync(c);
+    const f = path.join(q.dir, "paused", id + ".json");
+    io.fs.mkdirSync(path.dirname(f), { recursive: true }); io.fs.writeFileSync(f, J({ id, peer: peer.name, for: forId, at: new Date(now).toISOString() }));
+    return publish(io, q, `pause ${id} for ${forId} on ${peer.name}`);
 }
 /** Shares a job's data files so another peer (or this one after a restart) can resume: `files` = [{ from, name }] are copied to state/<id>/ and pushed, only when something differs. { ok, changed, why }. */
 export function saveState(io, q, id, files, now) {

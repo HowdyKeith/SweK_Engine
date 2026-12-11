@@ -20,6 +20,8 @@ const PREFIX = "/peerjobs";
 const ENGINE = path.join(__dirname, "..");
 const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/, PEER = /^[A-Za-z0-9][\w.-]{0,39}$/, URLRE = /^[A-Za-z0-9_\/~.\\][\w.\/:@~+\\-]{0,299}$/, JOBID = /^[a-z0-9][a-z0-9-]{2,62}$/, ROUND = /^\d{1,3}$/, TEXT = /^[\x20-\x7e]{0,200}$/, CPU = /^[\w .()@-]{1,40}$/, SHA = /^[0-9a-f]{40}$/;
 const ADAPTER = /^[a-z0-9][a-z0-9-]{0,23}\/[a-z0-9][a-z0-9-]{0,31}$/;
+// 2026-12-11 -- the panel's gate and verify jobs (for its RUN NOW tick): a gate path as tools/ship/peerJobs.mjs takes it, and a ship version
+const GATE = /^(?:[A-Za-z0-9_][\w.-]{0,63}\/){0,7}[A-Za-z0-9_][\w.-]{0,79}-selfcheck\.mjs$/, SHIP_VERSION = /^v\d{3,6}$/;
 const GPUS = ["auto", "yes", "no"], TARGETS = ["any", "required", "forbidden"];
 // 2026-12-07: runRequests -- run the gate and verify REQUESTS cloud sessions push (unsigned; tools/ship/peerJobs.mjs) without waiting for Keith to approve each. OFF by default: on, this box trusts everyone who can push to the repo.
 const DEFAULTS = Object.freeze({ enabled: false, url: "", name: "", gpu: "auto", intervalS: 120, engineUrl: "", runRequests: false });
@@ -54,6 +56,17 @@ function submitArgs(b) {
     if (typeof b.id !== "string" || !JOBID.test(b.id)) return { error: "id must be 3 to 63 characters of a-z, 0-9 and -" };
     const a = ["--id", b.id];
     if (b.kind === "selftest") a.push("--selftest");
+    // 2026-12-11 (Keith: "a RUN NOW tick on the server panel's submit form"): a gate or a verify, the two kinds a run-now job may be
+    else if (b.kind === "gate") {
+        if (typeof b.gate !== "string" || b.gate.length > 200 || !GATE.test(b.gate)) return { error: "gate must be a path under WebGLEngine/ ending in -selfcheck.mjs, like tools/ship/peerJobs-selfcheck.mjs" };
+        if (b.rounds !== undefined || b.study !== undefined) return { error: "a gate takes no rounds and no study" };
+        a.push("--gate", b.gate);
+    } else if (b.kind === "verify") {
+        if (b.rounds !== undefined || b.study !== undefined) return { error: "a verify takes no rounds and no study" };
+        a.push("--verify");
+        if (b.shipVersion !== undefined && b.shipVersion !== "") { if (typeof b.shipVersion !== "string" || !SHIP_VERSION.test(b.shipVersion)) return { error: "shipVersion must be v and 3 to 6 digits, like v4942" }; a.push("--ship-version", b.shipVersion); }
+        if (b.afterVerdict !== undefined) { if (typeof b.afterVerdict !== "boolean") return { error: "afterVerdict must be true or false" }; if (b.afterVerdict) a.push("--after-verdict"); }
+    }
     else if (b.kind === "study") {   // 2026-11-26: a study names one entry of tools/ship/studyJobs.mjs (the runner at the job's commit refuses a name it does not hold)
         if (typeof b.study !== "string" || !STUDY.test(b.study)) return { error: "study must be 3 to 63 characters of a-z, 0-9 and -, starting with a letter or digit" };
         if (b.rounds !== undefined) return { error: "a study takes no rounds" };
@@ -72,6 +85,11 @@ function submitArgs(b) {
     if (b.after !== undefined) { if (!Array.isArray(b.after) || b.after.length < 1 || b.after.length > 8 || !b.after.every((x) => typeof x === "string" && JOBID.test(x))) return { error: "after must be 1 to 8 job ids" }; a.push("--after", b.after.join(",")); }
     if (b.note !== undefined && b.note !== "") { if (typeof b.note !== "string" || !TEXT.test(b.note) || b.note.startsWith("--")) return { error: "note must be up to 200 printable ASCII characters" }; a.push("--note", b.note); }
     if (b.commit !== undefined && b.commit !== "") { if (typeof b.commit !== "string" || !SHA.test(b.commit)) return { error: "commit must be 40 lowercase hex characters" }; a.push("--commit", b.commit); }
+    if (b.preempt !== undefined) {
+        if (typeof b.preempt !== "boolean") return { error: "preempt must be true or false" };
+        if (b.preempt && b.kind !== "gate" && b.kind !== "verify") return { error: "RUN NOW is only for a gate or a verify job" };
+        if (b.preempt) a.push("--preempt");
+    }
     return { args: a };
 }
 
@@ -181,9 +199,11 @@ function createBridge(deps) {
             const approve = route === "/approve", c = load();
             if (typeof body.id !== "string" || !JOBID.test(body.id)) return sendJson({ ok: false, error: route.slice(1), message: "id must be a request id" }, 400);
             if (approve && body.session !== undefined && body.session !== true) return sendJson({ ok: false, error: "approve", message: "session must be true when it is given" }, 400);
+            // 2026-12-11: the card's RUN NOW tick (approve --preempt)
+            if (approve && body.preempt !== undefined && body.preempt !== true) return sendJson({ ok: false, error: "approve", message: "preempt must be true when it is given" }, 400);
             if (approve && (typeof body.digest !== "string" || !DIGEST.test(body.digest))) return sendJson({ ok: false, error: "approve", message: "digest must be the 64 hex characters the card was given" }, 400);
             if (approve && !keySet()) return sendJson({ ok: false, error: "approve", message: "no signing key on this box: save it in the Brain Job Runner panel" }, 400);
-            const r = await once(approve ? ["approve", "--yes", "--id", body.id, "--digest", body.digest, ...(body.session === true ? ["--session"] : []), ...common(c)] : ["reject", "--id", body.id, ...common(c)], 120000);
+            const r = await once(approve ? ["approve", "--yes", "--id", body.id, "--digest", body.digest, ...(body.session === true ? ["--session"] : []), ...(body.preempt === true ? ["--preempt"] : []), ...common(c)] : ["reject", "--id", body.id, ...common(c)], 120000);
             S.req = null;
             return sendJson({ ok: r.code === 0, out: r.out.trim() }, r.code === 0 ? 200 : 409);
         }

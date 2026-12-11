@@ -96,11 +96,26 @@
 //   H3 `&` not quoted on Windows 1 | H4 a POSIX path never quoted 1 | H5 a POSIX quote not escaped 1 | H6 the cd to the working folder, not this runner's checkout 1 | H7 the lines under a request
 //   whose result is in 1 | H8 the lines run together on one line 1 | H9 approve without --id 2 | H10 the lines never printed 1 | H11 the default platform fixed to linux 1 (graded here only
 //   because the row sets process.platform for one call; without that, a Linux run could not see it) | H12 the lines printed twice 1.
+// THIRTEENTH PASS (2026-12-11, section 17, RUN NOW: the preempt field, preemptFor, Q.pause and the command's poll, stop and pause; safe2.py, one mutant at a time in the real tree, each restored and
+//   sha-checked, every run printed its pass/fail line): 40 mutants, 37 red on the first pass. N1 preempt not a field 5 | N2 any value 1 | N3 any kind may pre-empt 6 | N4 pick ignores preempt 1 | N5 orderOf
+//   ignores it 1 | N6 the grace 299 s 2 | N7 a gate preemptible 2 | N8 an unknown kind preemptible 1 | N9 plain jobs pre-empt 1 | N10 a rounds run-now job taken 1 | N13 this peer counted as idle 1 | N14 a stale
+//   peer counted 1 | N15 a busy peer counted 1 | N16 the target ignored 1 | N17 `seen` reset each look 1 | N18 the grace strict 1 | N19 never waits 2 | Q1 paused/ not read 3 | Q2 a claim keeps the pause 1
+//   | Q3 a result keeps it 1 | Q4 any peer's claim paused 1 | Q5 the claim kept 3 | Q6 an attempt counted 2 | Q7 the run-now job not named 3 | C1 no poll 4 | C2 the poll never stops the job 4 | C3 only
+//   the runner killed (its child lives on) 1 | C4 no process group of its own 2 | C5 a gate paused 1 | C6 a paused run reported as a failure 4 | C7 the pause not pushed 2 | C8 the run-now job not run 2 |
+//   C9 the run-now job not claimed first 1 | C10 watch passes no poll 5 | C11 status hides pauses 1 | C12 RUN NOW not shown 1 | C13 --preempt dropped 5. SURVIVED 3: C14 the paused job's checkout
+//   not removed -- no row looked; the PAUSED row now asks that the checkout and its log are gone, and C14 re-ran 1 red. EQUIVALENT, declared: N11 (`x.job.id !== current.id` dropped: the running job
+//   is never a gate or verify and a run-now job always is, so no item is ever both) and N12 (the decision check dropped: pick, which preemptFor returns through, takes only items whose action is run).
+//   FIRST RUNS of the new section, said plainly: the pick/orderOf row's own expectation was wrong (its "later" job was itself run-now, which rightly comes first: fixed in the row, not the code), and the
+//   stop row read a killed process as alive (a ZOMBIE answers kill 0, as section 13 found; now read from /proc on Linux). Early mutants (N1 and others where no run-now job arrives) left the stand-in's
+//   child running after the 150 s kill of the watch: the row's finally now kills both pids it recorded.
+// FOURTEENTH PASS (2026-12-11, RUN NOW at approval: Q.approve's preempt, approvalLines' line, approve --preempt, pending's preempt; safe2.py, one at a time in the real tree, restored and sha-checked):
+//   T1 approve ignores preempt 1 red | T3 signed without preempt 1 | T4 no "as RUN NOW" in the push 1 | T5 the run-now line missing 1 | T6 approve --preempt dropped 1 | T7 pending carries no preempt 1.
+//   EQUIVALENT, declared: T2 (the request validated without its added preempt): a request is only ever a gate or a verify, and preempt: true is valid on both, so the two validations never differ.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawnSync, spawn } from "node:child_process";
 import crypto from "node:crypto";
 let fails = 0, finished = false;
 const died = (e) => { console.log("  FAIL  !! THE GATE THREW before it finished: " + String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)); process.exitCode = 1; };
@@ -815,9 +830,9 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
             !/AUTO-APPROVED sess-three/.test(wr.out) && !/AUTO-APPROVED/.test(we.out) && !onRemote("jobs/sess-three.json") && onRemote("requests/sess-three.json"), [rvk.out.trim(), !!pjg].join(" | "));
     } finally { try { for (const w of fs.readdirSync(path.join(T, "tmp"))) fs.rmSync(path.join(T, "tmp", w), { recursive: true, force: true }); } catch (e) {} try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {} }
     const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
-    ok("!! the command (source, for what a Linux box cannot run): on Windows the gate's tree is killed with `taskkill /pid <pid> /T /F`; elsewhere the gate leads its own group (detached only for a gate) and the group is killed; a stop of the watcher kills a running gate's tree too; the watch finishes a FINAL outcome at once; each of P.LINKED_DIRS is linked as a JUNCTION on Windows (a directory symlink needs a right an ordinary account lacks), and a link that fails is said, not thrown",
-        /if \(process\.platform === "win32"\) spawnSync\("taskkill", \["\/pid", String\(ch\.pid\), "\/T", "\/F"\], \{ windowsHide: true \}\); else process\.kill\(-ch\.pid, "SIGKILL"\);/.test(cc) && /\.\.\.\(limitS \? \{ windowsHide: true, detached: process\.platform !== "win32" \} : \{\}\)/.test(cc) &&
-        /const onStop = \(\) => \{ if \(ch\) killTree\(ch\); process\.exit\(143\); \};/.test(cc) && /if \(limitS\) \{ process\.on\("SIGTERM", onStop\); process\.on\("SIGINT", onStop\); \}/.test(cc) && /let fin; try \{ fin = outcome\.final \|\| outcome\.status === "ok" \? Q\.finish\(io, q, next\.job\.id, c, outcome, Date\.now\(\)\) : Q\.fail\(io, q, next\.job\.id, c, outcome, Date\.now\(\)\); \} catch \(e\) \{ fin = \{ ok: false, threw: true, why: e\.message \}; process\.exitCode = 1; \}/.test(cc) && (cc.match(/spawn\(/g) || []).length === 1 &&
+    ok("!! the command (source, for what a Linux box cannot run): on Windows the gate's tree is killed with `taskkill /pid <pid> /T /F`; elsewhere the gate leads its own group (detached only for a gate, or, 2026-12-11, a job a run-now job may pause) and the group is killed; a stop of the watcher kills that tree too; the watch finishes a FINAL outcome at once; each of P.LINKED_DIRS is linked as a JUNCTION on Windows (a directory symlink needs a right an ordinary account lacks), and a link that fails is said, not thrown",
+        /if \(process\.platform === "win32"\) spawnSync\("taskkill", \["\/pid", String\(ch\.pid\), "\/T", "\/F"\], \{ windowsHide: true \}\); else process\.kill\(-ch\.pid, "SIGKILL"\);/.test(cc) && /\.\.\.\(group \? \{ windowsHide: true, detached: process\.platform !== "win32" \} : \{\}\)/.test(cc) && /, group = !!limitS \|\| !!urgentOf;/.test(cc) &&
+        /const onStop = \(\) => \{ if \(ch\) killTree\(ch\); process\.exit\(143\); \};/.test(cc) && /if \(group\) \{ process\.on\("SIGTERM", onStop\); process\.on\("SIGINT", onStop\); \}/.test(cc) && /let fin; try \{ fin = outcome\.final \|\| outcome\.status === "ok" \? Q\.finish\(io, q, next\.job\.id, c, outcome, Date\.now\(\)\) : Q\.fail\(io, q, next\.job\.id, c, outcome, Date\.now\(\)\); \} catch \(e\) \{ fin = \{ ok: false, threw: true, why: e\.message \}; process\.exitCode = 1; \}/.test(cc) && (cc.match(/spawn\(/g) || []).length === 1 &&
         /for \(const rel of P\.LINKED_DIRS\) \{ const from = path\.join\(eng, "WebGLEngine", \.\.\.rel\.split\("\/"\)\), to = path\.join\(work, "WebGLEngine", \.\.\.rel\.split\("\/"\)\); if \(fs\.existsSync\(from\) && fs\.existsSync\(path\.dirname\(to\)\) && !fs\.existsSync\(to\)\) \{ try \{ fs\.symlinkSync\(from, to, process\.platform === "win32" \? "junction" : "dir"\); \} catch \(e\) \{ say\(`\[peerjobs\] \$\{rel\} not linked into the checkout: ` \+ e\.message\); \} \} \}/.test(cc));
     ok("!! the command (source, for what a Linux box cannot run): before a job's checkout is removed (an earlier run's leftover, and after every run) the links it borrowed are taken out AS LINKS (lstat says a link: unlink), so no removal can follow one into the peer's own node_modules (on Windows a junction); both removals do it first",
         /function unlinkBorrowed\(work\) \{ for \(const rel of P\.LINKED_DIRS\) \{ const to = path\.join\(work, "WebGLEngine", \.\.\.rel\.split\("\/"\)\); try \{ if \(fs\.lstatSync\(to\)\.isSymbolicLink\(\)\) fs\.unlinkSync\(to\); \} catch \(e\) \{\} \} \}/.test(cc) &&
@@ -876,6 +891,131 @@ sec("16. 2026-12-08: THE LINES THAT APPROVE A WAITING REQUEST (Keith, of the run
         !P.grantCovers(G, { ...sp, kind: "rounds" }, ["origin/ccr-a"], t0).ok && !P.grantCovers(G, { ...sp, by: "other" }, ["origin/ccr-a"], t0).ok && !P.grantCovers(G, sp, ["origin/main"], t0).ok &&
         !P.grantCovers(G, sp, ["origin/ccr-a"], t0 + 8 * 3600e3).ok && P.liveGrants([G], t0 + 8 * 3600e3).length === 0 && P.liveGrants([G], t0).length === 1 &&
         /no branch but main/.test(P.makeGrant(sp, ["origin/main"], t0).error) && /only a gate or verify/.test(P.makeGrant({ ...sp, kind: "rounds" }, ["origin/ccr-a"], t0).error), J(G));
+}
+sec("17. RUN NOW: PRE-EMPTION (2026-12-11, Keith: \"if a new rig job came in with a RUN Now priority, such as a publish verify, could it pause current job and pick up the new RUN now job?\")");
+{
+    const gj = (o = {}) => job({ id: "gate-now", kind: "gate", rounds: undefined, gate: "tools/ship/pass-selfcheck.mjs", preempt: true, ...o }), vj = (o = {}) => job({ id: "verify-now", kind: "verify", rounds: undefined, preempt: true, ...o });
+    ok("!! preempt is a field (true or false), and only a gate or a verify may carry preempt: true (a rounds, selftest or study job is refused by name); false is accepted on any kind",
+        errs(gj()).length === 0 && errs(vj()).length === 0 && P.validateRequest((({ sig, ...r }) => r)(gj())).length === 0 && bad(gj({ preempt: "yes" }), /preempt must be true or false/) && bad(gj({ preempt: 1 }), /preempt must be true or false/) &&
+        bad(job({ preempt: true }), /only a gate or verify job may pre-empt/) && bad(job({ id: "st-x", kind: "selftest", rounds: undefined, preempt: true }), /only a gate or verify job may pre-empt/) && bad(job({ id: "sd-x", kind: "study", rounds: undefined, study: "denoise-x", preempt: true }), /only a gate or verify job may pre-empt/) &&
+        errs(job({ preempt: false })).length === 0, J([errs(job({ preempt: true })), errs(gj({ preempt: "yes" }))]));
+    ok("!! a running job of every kind but a gate and a verify may be paused (preemptible); an unknown kind may not; PREEMPT_GRACE_S is 300",
+        ["rounds", "selftest", "study"].every((k) => P.preemptible(k) === true) && ["gate", "verify", "nope", undefined].every((k) => P.preemptible(k) === false) && P.PREEMPT_GRACE_S === 300);
+    const run = (j) => ({ job: j, decision: { action: "run" } }), wait = (j) => ({ job: j, decision: { action: "wait" } }), skip = (j) => ({ job: j, decision: { action: "skip" } });
+    const plain = gj({ id: "gate-plain", preempt: undefined, priority: 9 }), urgent = gj({ priority: -9 }), later = gj({ id: "gate-later", preempt: undefined, created: "2026-11-23T11:30:00Z" });
+    ok("!! pick and orderOf put a run-now job FIRST, before any priority (a -9 run-now job before a 9 plain one), then priority, created and id as before, from every order",
+        [[plain, urgent, later], [later, plain, urgent], [urgent, later, plain]].every((xs) => P.pick(xs.map(run)).job.id === "gate-now" && J(P.orderOf(xs)) === J(["gate-now", "gate-plain", "gate-later"])), J(P.orderOf([plain, urgent, later])));
+    const cur = job(), seen = () => new Map();
+    ok("!! preemptFor: a run-now job this peer would run is chosen for a running rounds, selftest or study job; none for a running gate or verify (never paused), nor with no job running",
+        P.preemptFor(cur, [run(urgent)], { now: NOW }).job.id === "gate-now" && P.preemptFor(job({ id: "st", kind: "selftest", rounds: undefined }), [run(urgent)], { now: NOW }).job.id === "gate-now" && P.preemptFor(job({ id: "sd", kind: "study", rounds: undefined, study: "denoise-x" }), [run(urgent)], { now: NOW }).job.id === "gate-now" &&
+        P.preemptFor(gj({ id: "gate-cur", preempt: undefined }), [run(urgent)], { now: NOW }) === null && P.preemptFor(vj({ id: "verify-cur", preempt: undefined }), [run(urgent)], { now: NOW }) === null && P.preemptFor(null, [run(urgent)], { now: NOW }) === null);
+    ok("!! preemptFor takes only a job that is preempt, a gate or verify, not the running one, and whose decision is run (not wait, not skip); a plain job of priority 9 never pre-empts; among several, pick's order",
+        P.preemptFor(cur, [run(plain)], { now: NOW }) === null && P.preemptFor(cur, [wait(urgent), skip(later)], { now: NOW }) === null && P.preemptFor(cur, [run({ ...cur, preempt: true })], { now: NOW }) === null &&
+        P.preemptFor(cur, [run({ ...job({ id: "rounds-now" }), preempt: true })], { now: NOW }) === null && P.preemptFor(cur, [run(later), run(plain), run(urgent)], { now: NOW }).job.id === "gate-now" && P.preemptFor(cur, [], { now: NOW }) === null);
+    const idleB = P.makePresence({ name: "peer-b", cores: 8, cpu: "x", gpu: false, platform: "linux" }, null, NOW), busyB = P.makePresence({ name: "peer-b", cores: 8, cpu: "x", gpu: false }, { job: "x" }, NOW), me = P.makePresence({ name: "peer-a", cores: 8, cpu: "x", gpu: false }, null, NOW);
+    const sA = seen(), first = P.preemptFor(cur, [run(urgent)], { peers: { "peer-b": idleB }, self: "peer-a", seen: sA, now: NOW }), mid = P.preemptFor(cur, [run(urgent)], { peers: { "peer-b": idleB }, self: "peer-a", seen: sA, now: NOW + 299e3 }), after = P.preemptFor(cur, [run(urgent)], { peers: { "peer-b": idleB }, self: "peer-a", seen: sA, now: NOW + 300e3 });
+    ok("!! an IDLE, fresh peer the job's target allows is given 300 s from when this peer FIRST saw the job (kept in `seen`): no pause at 0 s or 299 s, the pause at 300 s",
+        first === null && mid === null && after && after.job.id === "gate-now" && sA.get("gate-now") === NOW, J([first, mid, !!after]));
+    ok("!! no wait when the other peer is busy, stale (unseen for over 1800 s), this peer itself, or ruled out by the job's target (another peer named, another platform, a GPU it lacks)",
+        P.preemptFor(cur, [run(urgent)], { peers: { "peer-b": busyB }, self: "peer-a", seen: seen(), now: NOW }) !== null &&
+        P.preemptFor(cur, [run(urgent)], { peers: { "peer-b": idleB }, self: "peer-a", seen: seen(), now: NOW + 1801e3 }) !== null &&
+        P.preemptFor(cur, [run(urgent)], { peers: { "peer-a": me }, self: "peer-a", seen: seen(), now: NOW }) !== null &&
+        P.preemptFor(cur, [run(gj({ target: { gpu: "any", peers: ["peer-a"] } }))], { peers: { "peer-b": idleB }, self: "peer-a", seen: seen(), now: NOW }) !== null &&
+        P.preemptFor(cur, [run(gj({ target: { gpu: "any", platform: "win32" } }))], { peers: { "peer-b": idleB }, self: "peer-a", seen: seen(), now: NOW }) !== null &&
+        P.preemptFor(cur, [run(gj({ target: { gpu: "required" } }))], { peers: { "peer-b": idleB }, self: "peer-a", seen: seen(), now: NOW }) !== null &&
+        P.preemptFor(cur, [run(gj({ target: { gpu: "any", platform: "linux" } }))], { peers: { "peer-b": idleB }, self: "peer-a", seen: seen(), now: NOW }) === null);
+
+    // the queue on a real bare repository
+    const io = { fs, git: (a, o = {}) => { const r = spawnSync("git", a, { cwd: o.cwd, encoding: "utf8" }); return { status: r.status === null ? 1 : r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; } };
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "peerjobs-gate15-")), remote = path.join(tmp, "q.git");
+    try {
+        spawnSync("git", ["init", "-q", "--bare", remote]);
+        const A = Q.queueOf({ dir: path.join(tmp, "a") }), B = Q.queueOf({ dir: path.join(tmp, "b") }), pa = { name: "peer-a", host: "a", cores: 8, cpu: "x", gpu: false }, pb = { name: "peer-b", host: "b", cores: 8, cpu: "x", gpu: false };
+        Q.init(io, A, remote); Q.init(io, B, remote);
+        Q.submit(io, A, job({ id: "long-one" }), KEY); Q.sync(io, A); const lj = Q.read(io, A).jobs[0].spec;
+        Q.claim(io, A, lj, pa, NOW); Q.fail(io, A, "long-one", pa, { status: "failed", exit: 1, note: "one real failure" }, NOW + 1); Q.claim(io, A, lj, pa, NOW + 700e3);
+        const refused = Q.pause(io, B, "long-one", pb, "gate-now", NOW + 800e3), pz = Q.pause(io, A, "long-one", pa, "gate-now", NOW + 801e3); Q.sync(io, B); const stB = Q.read(io, B);
+        const at = stB.attempts["long-one"], d = P.decide(lj, pb, { claims: stB.claims, done: stB.done, cancels: stB.cancels, attempts: { ...stB.attempts, "long-one": { ...at, at: new Date(0).toISOString() } }, now: NOW + 801e3 });
+        ok("!! Q.pause releases THIS peer's claim and writes paused/<id>.json (who, for which run-now job, when) in one push, and counts NO attempt (the one real failure stays 1); another peer's pause is refused; the job is then free for any peer",
+            refused.ok === false && /not this peer's claim/.test(refused.why) && pz.ok === true && !stB.claims["long-one"] && J(stB.paused["long-one"]) === J({ id: "long-one", peer: "peer-a", for: "gate-now", at: new Date(NOW + 801e3).toISOString() }) &&
+            at.n === 1 && d.action === "run" && d.reason === "free", J([refused, stB.paused, at && at.n, d]));
+        const tk = Q.claim(io, B, lj, pb, NOW + 900e3); Q.sync(io, A); const stA = Q.read(io, A);
+        ok("!! taken again, the job is no longer paused (the claim removes paused/<id>.json in the same push)", tk.won === true && stA.claims["long-one"].peer === "peer-b" && !stA.paused["long-one"], J(stA.paused));
+        Q.pause(io, B, "long-one", pb, "gate-now", NOW + 901e3); Q.sync(io, B); const pausedThen = !!Q.read(io, B).paused["long-one"];
+        Q.finish(io, B, "long-one", pb, { status: "ok", exit: 0, seconds: 1, files: [] }, NOW + 902e3); Q.sync(io, A); const stF = Q.read(io, A);
+        ok("!! a result clears a pause left behind (finish removes paused/<id>.json)", pausedThen && !stF.paused["long-one"] && stF.done["long-one"].status === "ok", J(stF.paused));
+        // 2026-12-11 -- RUN NOW AT APPROVAL (the dock card's tick, approve --preempt)
+        const rq = (id, o = {}) => ({ version: 1, id, kind: "gate", gate: "tools/ship/x-selfcheck.mjs", target: { gpu: "any" }, created: "2026-11-23T11:00:00Z", commit: SHA, by: "session-1", ...o });
+        Q.request(io, A, rq("req-plain")); Q.request(io, A, rq("req-tick")); Q.request(io, A, rq("req-asked", { preempt: true }));
+        Q.sync(io, A); const shown = (id) => Q.read(io, A).requests.find((x) => x.spec.id === id).spec;
+        const a1 = Q.approve(io, A, "req-plain", KEY, shown("req-plain")), a2 = Q.approve(io, A, "req-tick", KEY, shown("req-tick"), { preempt: true }), a3 = Q.approve(io, A, "req-asked", KEY, shown("req-asked"));
+        const subj = spawnSync("git", ["-C", remote, "log", "-1", "--format=%s", "peer-jobs"], { encoding: "utf8" }).stdout.trim(), prevSubj = spawnSync("git", ["-C", remote, "log", "-2", "--format=%s", "peer-jobs"], { encoding: "utf8" }).stdout.trim().split("\n")[1];
+        Q.sync(io, B); const jb = Object.fromEntries(Q.read(io, B).jobs.map((x) => [x.spec.id, x.spec]));
+        ok("!! approve with { preempt: true } signs the request AS SHOWN plus preempt: true (it verifies; nothing else differs) and says \"as RUN NOW\" in its push; without it the request is signed as it was; a request that asked to be run-now stays so",
+            a1.ok && a2.ok && a3.ok && !("preempt" in jb["req-plain"]) && jb["req-tick"].preempt === true && P.verify(jb["req-tick"], KEY) && J((({ sig, preempt, ...r }) => r)(jb["req-tick"])) === J(rq("req-tick")) &&
+            jb["req-asked"].preempt === true && P.verify(jb["req-asked"], KEY) && prevSubj === "approve req-tick as RUN NOW" && subj === "approve req-asked", J([a1, a2, a3, prevSubj, subj]));
+        ok("!! approve's lines (and so the dock card's) say \"run now  yes\" for a run-now request, and nothing for one that is not",
+            P.approvalLines(rq("x-y-z", { preempt: true })).slice(-1)[0] === "run now  yes: a peer running a long job pauses it for this one" && !P.approvalLines(rq("x-y-z")).some((l) => /run now/.test(l)));
+    } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {} }
+
+    // the command end to end: a peer runs a long selftest (a stand-in that hangs), a run-now gate is submitted, the peer stops the selftest's tree, pauses it, runs the gate, and a second watch resumes the selftest
+    const T = fs.mkdtempSync(path.join(os.tmpdir(), "peerjobs-gate15e-")), origin = path.join(T, "origin.git"), CMD = (await import("node:url")).fileURLToPath(new URL("./peerJobsCmd.mjs", import.meta.url));
+    const g = (cwd, ...a) => spawnSync("git", a, { cwd, encoding: "utf8" }), tmpd = path.join(T, "tmp");
+    const env = { ...process.env, SWEK_HOME: path.join(T, "home"), SWEK_PEERJOBS_HOME: path.join(T, "vb"), TMPDIR: tmpd, TEMP: tmpd, TMP: tmpd, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t", LONG_PID: path.join(T, "long.pid"), LONG_DONE: path.join(T, "long.done"), LONG_RUNS: path.join(T, "long.runs"), GATE_SAW: path.join(T, "gate.saw") };
+    delete env.SWEK_PEERJOBS_KEY;
+    const runSync = (cwd, args) => { const r = spawnSync(process.execPath, [CMD, ...args], { cwd, env, encoding: "utf8", timeout: 120000 }); return { code: r.status, out: String(r.stdout || "") + String(r.stderr || "") }; };
+    const runAsync = (cwd, args) => new Promise((resolve) => { const ch = spawn(process.execPath, [CMD, ...args], { cwd, env }); let out = ""; ch.stdout.on("data", (b) => { out += b; }); ch.stderr.on("data", (b) => { out += b; }); const k = setTimeout(() => ch.kill("SIGKILL"), 150000); ch.on("close", (code) => { clearTimeout(k); resolve({ code, out }); }); });
+    // (as section 13: a process killed but not yet reaped, a ZOMBIE, answers kill 0 on Linux, and a container's pid 1 may never reap it)
+    const alive = (pid) => { if (process.platform === "linux") { try { return !/^\d+ \(.*\) Z/.test(fs.readFileSync(`/proc/${pid}/stat`, "utf8")); } catch (e) { return false; } } try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+    const waitFor = async (f, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await new Promise((r) => setTimeout(r, 200)); } return false; };
+    let longPids = [];
+    try {
+        fs.mkdirSync(tmpd, { recursive: true }); fs.mkdirSync(path.join(T, "vb"), { recursive: true }); fs.writeFileSync(path.join(T, "vb", "peerjobs.key"), KEY + "\n");
+        g(T, "init", "-q", "--bare", origin);
+        const own = path.join(T, "own"), peer = path.join(T, "peer"), gd = path.join(own, "WebGLEngine", "tools", "ship");
+        g(T, "clone", "-q", origin, own); g(own, "checkout", "-q", "-b", "main"); fs.mkdirSync(gd, { recursive: true });
+        // the stand-in runner: the first run starts a child of its own and hangs (its pid kept); a run after LONG_DONE exists ends at once, exit 0
+        fs.writeFileSync(path.join(gd, "rigRunner.mjs"), 'import fs from "node:fs"; import { spawn } from "node:child_process";\nfs.appendFileSync(process.env.LONG_RUNS, "run\\n");\nif (fs.existsSync(process.env.LONG_DONE)) { console.log("[stand-in] the selftest ends"); process.exit(0); }\nconst k = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" }); fs.writeFileSync(process.env.LONG_PID, process.pid + " " + k.pid);\nconsole.log("[stand-in] the selftest hangs"); setInterval(() => {}, 1000);\n');
+        // the run-now gate: notes whether the selftest's processes were still alive when it began
+        fs.writeFileSync(path.join(gd, "now-selfcheck.mjs"), 'import fs from "node:fs";\nconst ids = fs.readFileSync(process.env.LONG_PID, "utf8").trim().split(" ").map(Number), up = ids.filter((p) => { if (process.platform === "linux") { try { return !/^\\d+ \\(.*\\) Z/.test(fs.readFileSync("/proc/" + p + "/stat", "utf8")); } catch (e) { return false; } } try { process.kill(p, 0); return true; } catch (e) { return e.code === "EPERM"; } });\nfs.writeFileSync(process.env.GATE_SAW, up.length ? "ALIVE " + up.join(" ") : "gone");\nconsole.log("  PASS  run now"); console.log("\\nall checks pass");\n');
+        g(own, "add", "-A"); g(own, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "stand-ins"); g(own, "push", "-q", "-u", "origin", "main");
+        const head = g(own, "rev-parse", "HEAD").stdout.trim(); g(T, "clone", "-q", "-b", "main", origin, peer);
+        const O = (args) => runSync(own, [...args, "--dir", path.join(T, "q-own"), "--engine-dir", own, "--name", "keith", "--url", origin]);
+        const W = (extra = []) => ["watch", "--once", "--no-gpu", "--interval", "1", "--name", "peer-a", "--dir", path.join(T, "q-peer"), "--engine-dir", peer, "--url", origin, ...extra];
+        const onRemote = (f) => g(T, "--git-dir", origin, "cat-file", "-e", "peer-jobs:" + f).status === 0, remoteJson = (f) => JSON.parse(g(T, "--git-dir", origin, "show", "peer-jobs:" + f).stdout);
+        const s1 = O(["init", "--url", origin]), s2 = O(["submit", "--id", "long-st", "--selftest", "--commit", head]);
+        const badRun = O(["submit", "--id", "long-bad", "--selftest", "--preempt", "--commit", head]);
+        const w1p = runAsync(peer, W());
+        const started = await waitFor(() => fs.existsSync(env.LONG_PID), 60000); longPids = started ? fs.readFileSync(env.LONG_PID, "utf8").trim().split(" ").map(Number) : [];
+        const s3 = O(["submit", "--id", "now-gate", "--gate", "tools/ship/now-selfcheck.mjs", "--preempt", "--timeout-s", "60", "--platform", process.platform, "--commit", head]);
+        const w1 = await w1p, ids = started ? fs.readFileSync(env.LONG_PID, "utf8").trim().split(" ").map(Number) : [], saw = fs.existsSync(env.GATE_SAW) ? fs.readFileSync(env.GATE_SAW, "utf8") : "(the gate never ran)";
+        ok("!! `submit --preempt` makes a run-now gate (preempt: true, signed); a selftest with --preempt is refused (only a gate or verify may pre-empt)",
+            s1.code === 0 && s2.code === 0 && s3.code === 0 && onRemote("jobs/now-gate.json") && remoteJson("jobs/now-gate.json").preempt === true && P.verify(remoteJson("jobs/now-gate.json"), KEY) && badRun.code === 1 && /only a gate or verify job may pre-empt/.test(badRun.out), [s3.out.trim(), badRun.out.trim()].join(" | ").slice(0, 300));
+        ok("!! the RUNNING selftest is STOPPED for the run-now gate: its whole tree is gone (the runner and the child it started) BEFORE the gate begins (the gate saw them gone), the gate's result is ok, and with --once the run-now gate is the one run",
+            started && w1.code === 0 && /long-st: stopping it for the run-now job now-gate/.test(w1.out) && saw === "gone" && ids.length === 2 && ids.every((p) => !alive(p)) && onRemote("results/now-gate/done.json") && remoteJson("results/now-gate/done.json").status === "ok" && /claimed now-gate \(run now\)/.test(w1.out) && /now-gate: ok/.test(w1.out),
+            [saw, w1.out.split("\n").filter((l) => /now-gate|long-st/.test(l)).join(" | ").slice(0, 600)].join(" || "));
+        const pz = onRemote("paused/long-st.json") ? remoteJson("paused/long-st.json") : null;
+        ok("!! the selftest is PAUSED, not failed: paused/long-st.json names peer-a and the run-now gate, its claim is released, NO attempt is counted, there is no result, the watch says so, and its checkout and log beside it are removed",
+            pz && pz.peer === "peer-a" && pz.for === "now-gate" && !onRemote("claims/long-st.json") && !onRemote("attempts/long-st.json") && !onRemote("results/long-st/done.json") && /long-st: PAUSED for now-gate \(its claim released, no attempt counted/.test(w1.out) &&
+            !fs.existsSync(path.join(tmpd, "swek-peerjob-long-st")) && !fs.existsSync(path.join(tmpd, "swek-peerjob-long-st.log")), J([pz, fs.readdirSync(tmpd)]));
+        const st1 = O(["status"]);
+        ok("!! `status` lists the pause (who, when, for which run-now job) and marks a run-now job RUN NOW", /paused long-st: by peer-a at \S+Z, for the run-now job now-gate \(no attempt counted/.test(st1.out) && /now-gate: .*RUN NOW, by keith\]/.test(st1.out), st1.out.split("\n").filter((l) => /long-st|now-gate/.test(l)).join(" | ").slice(0, 400));
+        fs.writeFileSync(env.LONG_DONE, "1");
+        const w2 = await runAsync(peer, W()), runs = fs.readFileSync(env.LONG_RUNS, "utf8").split("\n").filter(Boolean).length;
+        ok("!! the next watch takes the paused selftest again and it ends ok; its pause is cleared and still no attempt was counted (the stand-in ran twice: the stopped run and this one)",
+            w2.code === 0 && /claimed long-st/.test(w2.out) && onRemote("results/long-st/done.json") && remoteJson("results/long-st/done.json").status === "ok" && !onRemote("paused/long-st.json") && !onRemote("attempts/long-st.json") && runs === 2,
+            w2.out.split("\n").filter((l) => /long-st/.test(l)).join(" | ").slice(0, 300));
+    } finally {
+        // a mutant that leaves the stand-in running must not leave it (or its child) behind: both are killed here whatever happened
+        for (const p of longPids) { try { process.kill(p, "SIGKILL"); } catch (e) {} }
+        try { for (const w of fs.readdirSync(tmpd)) fs.rmSync(path.join(tmpd, w), { recursive: true, force: true }); } catch (e) {} try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {}
+    }
+    const cc = cmdsrc.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
+    ok("!! the command (source): a run-now job is CLAIMED before anything is stopped (a lost claim stops nothing), the poll runs every watch interval only for a preemptible job run by watch, a job that ended by itself (exit 0) as it was stopped is its result as ever, and a pause that cannot be pushed is said; `approve --preempt` signs as RUN NOW, and `pending --json` carries each request's preempt for the card",
+        /const cl = Q\.claim\(io, q, u\.job, c, Date\.now\(\)\);\n\s*if \(!cl\.won\) \{ say\(`\[peerjobs\] run-now job \$\{u\.job\.id\} not claimed \(\$\{cl\.why\}\): \$\{cur\.id\} goes on`\); return null; \}/.test(cc) &&
+        /const urgentOf = !gate && P\.preemptible\(job\.kind\) && typeof opts\.urgentOf === "function" \? opts\.urgentOf : null/.test(cc) && /if \(paused && code !== 0\) return \{ paused, work, eng \};/.test(cc) &&
+        /const runNow = has\("--preempt"\), r = Q\.approve\(io, q, s\.id, k, s, \{ preempt: runNow \}\);/.test(cc) && /preempt: !!\(spec && spec\.preempt === true\), lines:/.test(cc) &&
+        /if \(r\.paused\) \{ next = r\.paused; say\(`\[peerjobs\] claimed \$\{next\.job\.id\} \(run now\)`\); continue; \}/.test(cc) && /the pause NOT PUSHED: " \+ pz\.why/.test(cc) && /runJob\(next\.job, c, \{ unsigned: next\.unsigned === true, urgentOf, pollMs: interval \}\)/.test(cc));
 }
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;
