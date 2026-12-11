@@ -343,7 +343,7 @@
   "brain/PRICED_HELDOUT_WIP.md": "a registration, then its result, read once on the committed flights; nothing to run",
   "brain/PLAIN_MIX_WIP.md": "a registration, then (after training, flights and one read) its result; the commands it names are tools/ship/trainPlainMixCmd.mjs and takePlainMixCmd.mjs",
   "brain/PLAIN_SIZE_WIP.md": "a registration (the number of training dives, 16 against 64), then its result (after training, flights and one read); the commands it names are tools/ship/trainPlainSizeCmd.mjs and takePlainSizeCmd.mjs",
-  "brain/PLAIN_SCALE_WIP.md": "a registration (the number of training dives, 32 and 256, against rounds 13 and 14 at 16 and 64), then its result (after training, flights and one read); the commands it names are tools/ship/trainPlainScaleCmd.mjs and takePlainScaleCmd.mjs",
+  "brain/PLAIN_SCALE_WIP.md": "a registration (the number of training dives, 32 and 256, against rounds 13 and 14 at 16 and 64) and its result, read once; the commands it names are tools/ship/trainPlainScaleCmd.mjs and takePlainScaleCmd.mjs, and the training and flights are done",
   "brain/PLAIN_NET_CONTROL_WIP.md": "a registration and its result, read once; nothing to run",
   "brain/PLAIN_NET_VARIANTS_WIP.md": "a registration and its result, read once; the rig run has come back",
   "brain/PLAIN_THIRD_AUDIT_WIP.md": "a registration and its result, read once; nothing to run",
