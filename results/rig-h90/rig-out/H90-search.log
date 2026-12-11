@@ -1,0 +1,8 @@
+
+=== 2026-12-10T22:49:22.120Z node tools/ship/headToHead90Cmd.mjs search --workers 12
+[h90 search] 4 searches to run, 0 already in C:\Users\howdy\AppData\Local\Temp\swek-peerjob-rig-h90\WebGLEngine\brain\rig-results\head-to-head90-search.jsonl, 12 workers
+[h90 search] R64 seed 40001: start -3.2723; 900: train 0.1386 held 0.1077 acc 169; 1200: train 0.1719 held 0.1361 acc 200; 1500: train 0.2200 held 0.1585 acc 240; 1800: train 0.2403 held 0.1741 acc 272; lost-flights 2378 (15756 s)
+[h90 search] R64 seed 40003: start -3.2723; 900: train 0.1187 held 0.0673 acc 199; 1200: train 0.1348 held 0.0793 acc 216; 1500: train 0.1394 held 0.0866 acc 228; 1800: train 0.1419 held 0.0903 acc 238; lost-flights 964 (15801 s)
+[h90 search] R64 seed 40002: start -3.2723; 900: train -0.2171 held -0.3552 acc 151; 1200: train -0.1317 held -0.2373 acc 178; 1500: train 0.0218 held -0.0445 acc 221; 1800: train 0.1372 held 0.0665 acc 276; lost-flights 646 (15854 s)
+[h90 search] R64 seed 40004: start -3.2723; 900: train 0.2116 held 0.1154 acc 176; 1200: train 0.2348 held 0.1570 acc 201; 1500: train 0.2348 held 0.1571 acc 203; 1800: train 0.2355 held 0.1580 acc 212; lost-flights 564 (16005 s)
+[h90 search] done
