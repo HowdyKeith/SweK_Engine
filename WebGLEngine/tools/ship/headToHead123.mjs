@@ -80,11 +80,12 @@ export const FIXED_BAR = Object.freeze({ share: 0.95, worst: 5e-8 });
 export const NEGATIVE = -1e-6;
 
 // arm: nedoClothProposer.nedoArm(k, W) (or a stand-in with the same make()). Returns the per-step readings.
-export function runArm(arm, steps = STEPS, scene = X96.sceneOf(SCENE)) {
+// start (optional, for the gate): { x, v, n } -- begin mid-run instead of from rest.
+export function runArm(arm, steps = STEPS, scene = X96.sceneOf(SCENE), start = null) {
     const model = X96.modelOf(scene), m0 = frictionless(scene), stepper = arm.make(scene, model);
-    let x = Float64Array.from(scene.rest), v = new Float64Array(3 * model.n), finite = true, pins = true;
-    const full = [], frozen = [], residual = [], fixed = [];
-    for (let n = 0; n < steps; n++) {
+    let x = Float64Array.from(start ? start.x : scene.rest), v = start ? Float64Array.from(start.v) : new Float64Array(3 * model.n), finite = true, pins = true;
+    const full = [], frozen = [], residual = [], fixed = [], n0 = start ? start.n : 0;
+    for (let n = n0; n < n0 + steps; n++) {
         const p = X96.stepProblem(scene, x, v, n), r = X96.lbfgs(model, p.ctx, p.x0, X96.REFERENCES.h101);
         const fp = fixedPoint(model, m0, p.ctx, p.x0);
         const nx = stepper(x, v, n);

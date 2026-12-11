@@ -6,8 +6,23 @@
 // an energy handed in; a stand-in arm that returns the fixed point grades 0 frozen; the four checks fail by name; the key's
 // edges; the command is export-free.
 //
-// SABOTAGE LOG (each in an isolated copy of the file, never the live tree): see the bottom of this header once run.
+// SABOTAGE LOG (each in a separate git worktree, never the live tree):
+//   S1 the frozen energy's gradient given friction's load derivative (the exact gradient) -> rows 1 and 3 red by name.
+//   S2 the fixed point not re-freezing the loads at its answer -> row 3 red by name.
+//   S3 check 1's share at 90 percent -> row 7 red by name.
+//   S4 the control's tolerance at 2 percent -> row 7 red by name.
+//   S5 check 4's floor at -1e-5 -> row 7 red by name.
+//   S6 the key read strictly (median < 0.01, largest < 0.1) -> row 8 red by name.
+//   S7 H96's L-BFGS Armijo test on total energies instead of difference() -> first NOT caught (both of row 5's paths ran the
+//      same broken code); row 5 now pins the default path's answer on its step as a digest, recorded with the L-BFGS from
+//      before the optional energy was added and unchanged after it -> rows 5 and 6 red by name.
+//   S8 runArm's frozen gap read from the full-energy reference -> first NOT caught (row 6 ran from rest, where the two
+//      references agree); runArm now takes a start state and row 6 runs from step 20, in contact -> row 6 red by name.
+//   S9 runArm ignoring the start state's step index -> not caught, and harmless on DRAPE: the index only sets pin targets,
+//      and DRAPE has no pins.
 import fs from "node:fs";
+import { createHash } from "node:crypto";
+const DIGEST = "1cc54b8875237557";
 import * as H from "./headToHead123.mjs";
 import * as X96 from "./headToHead96.mjs";
 import { evaluate, difference, freeGradient } from "../../physics/xpbd/incrementalPotential.mjs";
@@ -42,14 +57,16 @@ ok("3 the fixed point converges on that step: the \"nedo\" gradient there <= 1e-
 ok("4 graded in its own energy the fixed point is 0 and the start 1; another point is positive",
    H.frozenGap(m0, p.ctx, fp, fp.x, p.x0) === 0 && Math.abs(H.frozenGap(m0, p.ctx, fp, p.x0, p.x0) - 1) < 1e-12 && H.frozenGap(m0, p.ctx, fp, p.x0.map((q, i) => 0.5 * (q + fp.x[i])), p.x0) > 0);
 { const a = X96.lbfgs(model, p.ctx, p.x0, X96.REFERENCES.h101), b = X96.lbfgs(model, p.ctx, p.x0, X96.REFERENCES.h101, { evaluate: (y) => evaluate(model, y, p.ctx, { gradient: "exact" }), difference: (s, t) => difference(model, s, t, p.ctx) });
-  ok("5 H96's L-BFGS is bit-identical with no energy and with its own energy handed in; the frozen one finds another point",
-     a.x.every((q, i) => q === b.x[i]) && a.iterations === b.iterations && mx(a.x.map((q, i) => q - fp.x[i])) > 1e-9, `|full - fixed| ${mx(a.x.map((q, i) => q - fp.x[i])).toExponential(2)}`); }
+  // The default path's answer on this step, pinned as a digest (recorded 2026-12-11, before and after the optional energy was added).
+  const digest = createHash("sha256").update(Buffer.from(a.x.buffer)).digest("hex").slice(0, 16);
+  ok("5 H96's L-BFGS is bit-identical with no energy and with its own energy handed in, and its answer matches the recorded digest; the frozen one finds another point",
+     digest === DIGEST && a.x.every((q, i) => q === b.x[i]) && a.iterations === b.iterations && mx(a.x.map((q, i) => q - fp.x[i])) > 1e-9, `digest ${digest}, |full - fixed| ${mx(a.x.map((q, i) => q - fp.x[i])).toExponential(2)}`); }
 
 { // A stand-in arm that steps to the fixed point: frozen gaps 0, two steps.
   const arm = { id: "FIXED", make: (sc, md) => (xx, vv, n) => { const q = X96.stepProblem(sc, xx, vv, n), f = H.fixedPoint(md, H.frictionless(sc), q.ctx, q.x0); return { x: f.x, v: f.x.map((c, i) => (c - xx[i]) / X96.DT) }; } };
-  const r = H.runArm(arm, 2);
-  ok("6 runArm: a stand-in that returns the fixed point grades 0 frozen at every step, finite, pins held, both readings per step",
-     r.ran === 2 && r.finite && r.pins && r.frozen.every((g) => g === 0 || g === null) && r.full.length === 2 && r.fixed.every((f) => f <= H.ACCEPT), JSON.stringify(r.frozen)); }
+  const r = H.runArm(arm, 2, scene, { x, v, n: 20 });
+  ok("6 runArm, from step 20 (in contact): a stand-in that returns the fixed point grades 0 frozen and above 0 in the full energy, finite, pins held",
+     r.ran === 2 && r.finite && r.pins && r.frozen.every((g) => g === 0) && r.full.every((g) => g > 1e-6) && r.fixed.every((f) => f <= H.ACCEPT), JSON.stringify({ frozen: r.frozen, full: r.full })); }
 
 // Fabricated tables for the checks and the verdict.
 const arm = (over = {}) => ({ arm: "x", steps: 300, ran: 300, finite: true, pins: true, full: Array(300).fill(0.02), frozen: Array(300).fill(1e-4), residual: Array(300).fill(1e-3), fixed: Array(300).fill(1e-9), ...over });
