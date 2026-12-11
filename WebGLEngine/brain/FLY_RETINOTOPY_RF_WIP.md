@@ -5910,3 +5910,59 @@ NONE REACHES would say that, with Part 121's gain matched at L_pk, this model ca
 **The code, after this is committed:**
 - A frame function for B and C, and the larger-final-size timelines (`loomTimeline`'s own `theta1`), in `brain/lplc2Population.mjs`, gated in `brain/lplc2Population-selfcheck.mjs`.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --reach [--write | --read]` writes `brain/lplc2PopulationReach.json` once. It is committed unread, then read once.
+
+## Part 135. CAN ANY STIMULUS PART DIV FROM SUB? RESULT OF PART 134 (2026-12-11; `brain/lplc2PopulationReach.json`, run once, committed unread at `f99dd798f`, then read ONCE): **IT REACHES** and the forms **PART AT** all four bright-background runs, **but the only stimulus that reaches is one a fly would not see as stronger**
+
+**HOW IT WAS RUN.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --reach --write` ran once: 17 stimuli at Ache's position on the right per-cell population (83 cells).
+
+The identity checks:
+- The route reproduced Part 102's r/v 10 ms trace frame for frame before any stimulus.
+- `reachFrame` equals `discFrame` pixel for pixel at background 0.5 and one centred disc, and with two discs at offset 0. The gate checks both.
+
+Gated in `brain/lplc2Population-selfcheck.mjs` section 49.
+
+**THE READ (once).** x = L / L_pk; L_pk = 1.70.
+
+| run | r/v 10 | r/v 20 | r/v 40 | r/v 80 |
+|---|---|---|---|---|
+| A, to 120, 150 and 170 deg (identical in all three) | x 0.537 | x 0.856 | x 1.000 | x 0.940 |
+| A, \|DIV - SUB\| share (mV) | 0.19 | 0.09 | 0.01 | 0.04 |
+| B, background 1.0 | x 8.600 | x 13.701 | x 16.013 | x 15.051 |
+| B, DIV / SUB share (mV) | 2.80 / 11.99 | 2.87 / 18.96 | 2.71 / 22.00 | 2.72 / 20.74 |
+| C, two r/v 40 ms looms at -30 and +30 deg | | | x 0.870 | |
+
+A's shares at r/v 80 move slightly with the final size: DIV 0.94 / 0.88 / 0.86 and SUB 0.90 / 0.84 / 0.82, through the GF's own angle terms. The gap stays at 0.04.
+
+- **READING I: IT REACHES.** The four B runs reach, and none of A or C does. The largest x is 16.013.
+- **READING II: PART AT** all four B runs. |DIV - SUB| is 9.19 to 19.28 mV. DIV's share saturates near 2.8 mV (its ceiling, 1 / b in L), while SUB's grows with L.
+
+**TWO THINGS FOUND IN THE COMMITTED FILE AFTER THE READ (inspections, not readings):**
+
+1. **A larger final size changes nothing up to the peak.** Every A run peaks at the same frame and the same height as Part 102's run to 90 degrees: frames 113, 205, 386 and 753 for r/v 10 to 80. The population peaks before the disc reaches 90 degrees, so growing on to 120, 150 or 170 comes after the peak. The registration's 45 % for A did not consider that. Part 102's own runs to 90 degrees already showed peak frames before the disc stopped, and this round should have read them off before expecting A to help.
+
+2. **B is a pure gain of 16 on the population.** Each B run's peak is 16.013 times its r/v run's to 90 degrees at all four r/v, and frame by frame the ratio stays between 15.97 and 16.08. Doubling the luminance step from 0.5 to 1.0 multiplies the population's output by 2^4. The front end's output is about fourth-degree in the step, with nothing else about it changed.
+
+**AND THE LABEL WAS WRONG, SAID PLAINLY.** Part 134 called B "DOUBLED CONTRAST", but a disc at 0 on a background of 1.0 has the same contrast as a disc at 0 on 0.5: Weber contrast -1, Michelson contrast 1, in both. What B doubled is the absolute luminance step. A fly's photoreceptors adapt to the mean light level, roughly as Weber's law has it, so a light-adapted fly would see the two discs as the same stimulus at different light levels. The model has no such adaptation, so it sees the brighter one as 16 times stronger.
+
+**So B's reach is a property of the model's front end, not a stimulus that could part DIV from SUB in a fly.** This was found after the read, and it is the reason this result does not open a fly test.
+
+**THE EXPECTATIONS, GRADED.**
+
+| Expectation | Outcome |
+|---|---|
+| A: some run reaches, about 45 % | **Missed.** The peak comes before 90 degrees. |
+| B: some run reaches, about 50 % | **Hit**, for the reason above, which the registration mislabelled. |
+| C: reaches, about 35 % | **Missed** (x 0.870). |
+| Reading I: IT REACHES, about 70 % | **Hit.** |
+| Reading II, given it reaches: PART AT, about 75 % | **Hit.** |
+
+**WHAT IT SAYS.** In this model, of the stimuli tried, only a larger absolute luminance step puts the population above 1.42 L_pk. A larger final size cannot, because the peak comes first, and two looms at once do not. The one that reaches works through the model's lack of light adaptation. A fly test of DIV against SUB therefore still has no stimulus.
+
+The arithmetic also shows the size of the difference where L is large. SUB's share grows without limit while DIV's stops near 2.8 mV. In the model as built, that is what "divisive" means.
+
+**What it does not say:** that the fly's LPLC2 grows 16-fold with the light level (the fly was not consulted), or anything of DIV against SUB in a fly.
+
+**The ways on (not registered; Keith's choice):**
+- **(a)** Give the front end light adaptation (Weber normalisation), so that B equals the run on 0.5. That is a model change, and needs its own registration and a fly figure to hold it to.
+- **(b)** Match Part 121's gain at another L, which is a new registration.
+- **(c)** Record that DIV against SUB cannot be tested with this model's looming stimuli, and close `fly-pvlp011-or-weight` as untestable here.

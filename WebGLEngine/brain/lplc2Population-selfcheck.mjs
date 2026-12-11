@@ -53,6 +53,8 @@
 //                   the command's --pop-on (refusals, run once) and the committed run's own arithmetic
 //  48  PART 132      discs growing at a constant angular velocity: the lines as registered and read off S4A; the timeline is the GF stimulus frame by frame; readings 0 and 1 at
 //                   their edges; the command's --edge-velocity (refusals, the figure file's check, run once) and the committed run's own arithmetic
+//  49  PART 134      can any stimulus reach x 1.42: the lines as registered; reachFrame IS discFrame at background 0.5 and one centred disc (and two at offset 0), a brighter background,
+//                   the union of two discs; readings I and II at their edges; the command's --reach (refusals, run once) and the committed run's own arithmetic
 // 2026-12-08 -- PART 129 (section 46): 42 mutants, 42 red by name, each on a gate that printed its pass/fail line: Q1 mostly at 0.6 2 | Q2 not at 0.2 2 | Q3 groups of 19 5 | Q4 groups of 21 5 | Q5
 // 2026-12-11 -- PART 122 (section 47): 16 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored, 16 red by name: S1 PART at 0.31 2 | S2 NEARER by 0.25 1 |
 //   S3 half at 0.4 2 | S4 held 0.19 s 2 | S5 the disc one frame late 1 | S6 thetaDot 1e-9 1 | S7 the population read one frame late 1 | S8 silenced at W_LPLC2 x 0.001 1 | S9 PART at > not >= 1 | S10 the half-size clause dropped 1 |
@@ -63,6 +65,11 @@
 //   T1 a velocity 1500 for 2000 4 | T2 floor 0.09 2 | T3 ranges 1.9 2 | T4 one growth frame too many 2 | T5 theta one step late 1 | T6 floor at > 1 | T7 ranges at > 1 | T8 the half-velocity clause dropped 1 |
 //   T9 PART at > 1 | T10 the figure file's factor unchecked 1 | T11 reading 1 made when L does not range 1 | T12 L_pk from r/v 80 ms 1 | T13 --pop-on let through 1 | T14 readRange132's length check dropped 1 |
 //   T15 the dry run's run-once words 1. Every pattern was checked to occur exactly once before the run.
+// 2026-12-11 -- PART 134 (section 49): 14 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored; 13 red by name, 1 equivalent:
+//   R1 threshold 1.5 3 | R2 final 160 for 170 2 | R3 background 0.9 1 | R4 edge pixels on 0.5 not bg 1 (FIRST 0 red: the bright row checked only the range [0, 1]; it now checks the frame on
+//   1.0 is exactly twice the frame on 0.5, pixel for pixel, and R4 was re-run red) | R5 the fully-inside shortcut `some` -> `every` 0 -- EQUIVALENT, not a gap: a pixel fully inside a
+//   disc that skips the shortcut has all 16 subsamples inside and is set to 0 all the same | R6 offsets halved 1 | R7 reaching at > 1 | R8 parting at > 1 | R9 background refusal widened 1 |
+//   R10 B drawn on 0.5 1 | R11 A's GF stimulus to 90 1 | R12 reading II made when none reaches 1 | R13 --edge-velocity let through 1 | R14 the dry run's stimulus count 1.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -1841,6 +1848,50 @@ console.log("\n48. PART 132: DISCS GROWING AT A CONSTANT ANGULAR VELOCITY (ACHE 
             && r.velocities.every((x) => x.trace.length === P.edgeVelocityTimeline(x.va).n && x.Lpeak === r.scale * Math.max(...x.trace) && G.forms.every((f) => x.forms[f].share === x.forms[f].peak - x.forms[f].silenced)));
         ok("!! --read prints readings 0, 1 and 2 (2 not made, naming the figure file)", rd.status === 0 && /READING 0 \(does L range\?\): /.test(rd.stdout) && /READING 1 \(do the forms part\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): NOT MADE -- no fly number kept/.test(rd.stdout));
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--edge-velocity", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --edge-velocity --write/.test(rd.stderr); })());
+}
+console.log("\n49. PART 134: CAN ANY STIMULUS PUT x AT 1.42 OR MORE? (A MODEL-ONLY INSTRUMENT CHECK)");
+{
+    const G = P.REACH134;
+    ok("!! the lines as registered: threshold x 1.42, PART at 0.3 mV, the four r/v, final sizes 120, 150, 170, background 1 for B, two discs at -30 and 30 deg at r/v 40 ms; frozen",
+        G.threshold === 1.42 && G.part === 0.3 && G.rvs.join() === "0.01,0.02,0.04,0.08" && G.finals.join() === "120,150,170" && G.brightBg === 1 && G.offsets.join() === "-30,30" && G.twoRv === 0.04 && Object.isFrozen(G) && Object.isFrozen(G.finals) && Object.isFrozen(G.offsets));
+    const eq = (a, b) => a.data.length === b.data.length && a.data.every((v, i) => v === b.data[i]);
+    ok("!! reachFrame IS discFrame, pixel for pixel, at background 0.5 and one centred disc (10, 37.3, 90, 170 deg), and with two discs both at offset 0",
+        [10, 37.3, 90, 170].every((th) => eq(P.reachFrame(th), P.discFrame(th))) && eq(P.reachFrame(90, { offsets: [0, 0] }), P.discFrame(90)));
+    const W = P.POP.frame, c = (W - 1) / 2, br = P.reachFrame(40, { bg: 1 }), two = P.reachFrame(20, { offsets: [-30, 30] }), at = (f, x, y) => f.data[Math.round(c + y) * W + Math.round(c + x)];
+    ok("!! a brighter background: 1 outside the disc, 0 inside, and the frame on 1.0 exactly twice the frame on 0.5, pixel for pixel (10, 40, 90 deg); two discs: dark at -30 and +30, background at the centre between them, and the union is two discs' area",
+        at(br, 0, 0) === 0 && at(br, 0.5, 100.5) === 1 && br.data.some((v) => v > 0 && v < 1) && [10, 40, 90].every((th) => { const b1 = P.reachFrame(th, { bg: 1 }), d = P.discFrame(th); return b1.data.every((v, i) => v === 2 * d.data[i]); })
+        && at(two, -30.5, 0.5) === 0 && at(two, 29.5, 0.5) === 0 && at(two, 0.5, 0.5) === 0.5
+        && Math.abs(two.data.reduce((sum, v) => sum + (0.5 - v) / 0.5, 0) - 2 * P.discFrame(20).data.reduce((sum, v) => sum + (0.5 - v) / 0.5, 0)) < 1e-9);
+    ok("refusals: a background of 0 or above 1; no offset; a non-number offset",
+        [() => P.reachFrame(40, { bg: 0 }), () => P.reachFrame(40, { bg: 1.5 })].every((f) => /a background in \(0, 1\]/.test(MSG93(f))) && [() => P.reachFrame(40, { offsets: [] }), () => P.reachFrame(40, { offsets: [NaN] })].every((f) => /one offset or more/.test(MSG93(f))));
+    const NONE = "NONE REACHES: NO STIMULUS TRIED CAN PART THE FORMS";
+    ok("!! reading I at its edge: x 1.42 reaches, 1.4199 does not; every reaching run named, in order; runs of { id, x } only",
+        JSON.stringify(P.readReach134([{ id: "a", x: 1.42 }, { id: "b", x: 1.4199 }, { id: "c", x: 3 }])) === JSON.stringify({ word: "IT REACHES", reaching: ["a", "c"] }) && P.readReach134([{ id: "a", x: 1.4199 }]).word === NONE
+        && /runs of \{ id, x \}/.test(MSG93(() => P.readReach134([]))) && /runs of \{ id, x \}/.test(MSG93(() => P.readReach134([{ id: "a", x: NaN }]))));
+    ok("!! reading II at its edge: a gap of 0.3 mV parts, 0.29 does not; every parting run named; runs of { id, gap } only",
+        JSON.stringify(P.readPartAt134([{ id: "a", gap: 0.3 }, { id: "b", gap: 0.29 }])) === JSON.stringify({ word: "PART AT", at: ["a"] }) && P.readPartAt134([{ id: "b", gap: 0.29 }]).word === "THE SMOOTHING CLOSES THE GAP"
+        && /runs of \{ id, gap \}/.test(MSG93(() => P.readPartAt134([]))));
+    const out134 = path.join(ENG, "brain", "lplc2PopulationReach.json"), has34 = fs.existsSync(out134), dry = RUN93("--gf", "--per-cell", "--reach");
+    const rfs = [RUN93("--reach"), RUN93("--gf", "--reach"), RUN93("--gf", "--per-cell", "--reach", "--pop-on"), RUN93("--gf", "--per-cell", "--reach", "--edge-velocity"), RUN93("--gf", "--per-cell", "--reach", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--reach", "--read", "--write"), again = has34 ? RUN93("--gf", "--per-cell", "--reach", "--write") : null;
+    ok("!! the command: the dry run names the file, the 17 stimuli and that the round runs once; --reach without --gf --per-cell, or with --pop-on, --edge-velocity or --side refused; --read with --write refused; --write refused once the file exists",
+        dry.status === 0 && /brain\/lplc2PopulationReach\.json/.test(dry.stdout) && /run 17 stimuli/.test(dry.stdout) && /once: Part 134 is registered/.test(dry.stdout) && rfs.every((x) => x.status === 2 && /--reach goes with --gf --per-cell alone/.test(x.stderr))
+        && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has34 || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--reach")) {'), SRC93.indexOf('if (cli.flags.has("--edge-velocity")) {'));
+    ok("!! the route (its block's own source): Part 121's gain and scale; Part 102's trace reproduced before any stimulus; L_pk the r/v 40 ms trace's; A through loomTimeline's own theta1 and GF.loomStimulus to the same theta1; B and C through reachFrame; C carries no shares; reading II only if reading I reaches",
+        bs.length > 0 && /JSON\.stringify\(gain\) !== JSON\.stringify\(gainRun\.gain\)/.test(bs) && /if \(again\.trace\.length !== ref\.trace\.length \|\| again\.trace\.some\(\(x, i\) => x !== ref\.trace\[i\]\)\) \{ console\.error\(/.test(bs)
+        && bs.indexOf("again.trace.some") < bs.indexOf("for (const theta1 of G.finals)") && bs.indexOf("for (const theta1 of G.finals)") < bs.indexOf("fs.writeFileSync(out")
+        && /Lpk = pos\.scale \* Math\.max\(\.\.\.pos\.population\.find\(\(p\) => p\.rv === 0\.04\)\.trace\)/.test(bs) && /P\.loomTimeline\(rv, \{ theta1 \}\), stim = GF\.loomStimulus\(rv, \{ theta0: P\.POP\.theta0, theta1 \}\)/.test(bs)
+        && /frameOf: \(k\) => P\.reachFrame\(tl\.theta\(k\), \{ bg: G\.brightBg \}\)/.test(bs) && /frameOf: \(k\) => P\.reachFrame\(tl\.theta\(k\), \{ offsets: \[\.\.\.G\.offsets\] \}\)/.test(bs) && /shares: null/.test(bs)
+        && /r1\.word !== "IT REACHES" \? "NOT MADE \(reading I: none reaches\)"/.test(bs));
+    if (has34) {
+        const r = JSON.parse(fs.readFileSync(out134, "utf8")), g121 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), "utf8")), rd = RUN93("--gf", "--per-cell", "--reach", "--read");
+        ok("!! the committed run: Part 121's gain and scale, 83 cells, 17 runs (12 A in final-size then r/v order, 4 B, 1 C), each x its scaled trace's peak over L_pk, each A and B share its peak less its silenced peak, C without shares",
+            JSON.stringify(r.gain) === JSON.stringify(g121.gain) && r.scale === g121.scale && r.counted === 83 && r.runs.length === 17 && r.runs.map((x) => x.kind).join("") === "AAAAAAAAAAAABBBBC"
+            && r.runs.filter((x) => x.kind === "A").map((x) => `${x.theta1}:${x.rv}`).join() === G.finals.flatMap((t) => G.rvs.map((v) => `${t}:${v}`)).join()
+            && r.runs.every((x) => x.x === r.scale * Math.max(...x.trace) / r.Lpk && (x.kind === "C" ? x.shares === null : ["div", "sub"].every((f) => x.shares[f].share === x.shares[f].peak - x.shares[f].silenced))));
+        ok("!! --read prints readings I and II", rd.status === 0 && /READING I \(does any stimulus reach x 1\.42\?\): /.test(rd.stdout) && /READING II \(where it reaches, do the forms part\?\): /.test(rd.stdout));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--reach", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --reach --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
