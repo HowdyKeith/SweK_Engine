@@ -33,6 +33,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./nedoClothProposer.mjs";
 import * as X96 from "../../tools/ship/headToHead96.mjs";
+import * as FP from "../../tools/ship/headToHead124.mjs";
 import { resetRegistry, listProposers, getProposer } from "../proposers.mjs";
 import { registerAll, registerSlow } from "../knobRegistry.mjs";
 import { SCENE_TRIAGE } from "../labScenes.mjs";
@@ -189,6 +190,9 @@ console.log("\n9. DRAPE IS JUDGED AGAINST NEDO'S OWN FIXED POINT (H124, Keith's 
     const same = a.gaps.slice(0, 11).every((g, i) => g === b.gaps[i]), apart = a.gaps.slice(11).some((g, i) => Math.abs(g - b.gaps[11 + i]) > 0.01 * Math.abs(b.gaps[11 + i]));
     ok("DRAPE's verdict records the fixed point by default and the full energy when asked; the two agree exactly before contact and part once the sheet touches",
        a.yardstick === "fixed-point" && b.yardstick === "full" && same && apart, a.gaps.slice(11).map((g, i) => g.toExponential(2) + "/" + b.gaps[11 + i].toExponential(2)).join(" "));
+    // The fixed-point gaps are H124's own: its runArm over the same 14 steps and arm gives the same frozen series, bit for bit.
+    const h124 = FP.runArm(C.nedoArm(5, W), 14);
+    ok("DRAPE's fixed-point gaps are H124's frozen gaps, bit for bit", h124.frozen.length === 14 && h124.frozen.every((g, i) => g === a.gaps[i]));
     ok("an unknown yardstick is refused by name", C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 1, yardstick: "floor" }).reason === "no yardstick floor");
     const h102 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead102.mjs"), "utf8"), h121 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead121Cmd.mjs"), "utf8");
     ok("the rounds that measured the full energy (H102 and H104 through partOne, H121's command) still ask for it",
