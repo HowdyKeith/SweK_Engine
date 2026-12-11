@@ -11,6 +11,7 @@
 //   3  THE RULE AND THE RECORDS made here: the 154 candidates in their order; the rule chosen on D alone and applied on E; a tie to the earlier; no number takes BEFORE; R1 and R2 better, worse and
 //                               not told, a word on both sets; broken sets refused
 //   4  THE COMMAND              it is this round's; before the verdict no flight on the round's lives, no read of its records
+//   5  THE VERDICT              the results file as committed unread at d3508378d, read here; the reading pinned; three flies flown again on four lives each; the note's section 8 and the DONE row
 // SABOTAGE LOG (2026-12-10, before any flight of the round; byte-safe runner, this gate alone), rows red: S1 the numbers kept after the remake 3 | S2 d not wrapped 1 | S3 r as lo / lb 3 | S4 the tally
 //   bends the flight 1 | S5 the thresholds from E1 0 FIRST (every planted set had the same numbers), 1 after a row whose E sets' angles all lie above D's | S6 the rule chosen on E1 1 | S7 a tie to the
 //   later 1 | S8 a missing number takes LEN 1 | S9 the quantile one place up 1 | S10 at least as above 2 | S11 R2 against BEFORE 2 | S12 one set decides R1 1 | S13 the recheck unchecked 1 | S14 numbers
@@ -19,10 +20,15 @@
 //   a set as CANNOT, p 1, and still draws its bootstrap stream. Two planted expectations were also wrong (the oracle's room on a half-and-half signal is 0.025, not 0.05; the threshold printed 1.497).
 //   Restored, sha256 all identical.
 // The gate's own lives (mixedLives(990000000, 12)) were flown while it was written, so their numbers were seen; no life of D, E1 or E2 was.
+// VERDICT SABOTAGES (2026-12-11, after the one read; same runner, this gate alone), rows red: V1 the rule chosen on E1 3 | V2 R2 against BEFORE 4 | V3 one set decides R1 1 | V4 the note's
+//   R2 word changed 1 | V5 an expectation said to come 1 | V6 the row back to OPEN 1 | V7 the re-flights on five lives 2 | V8 a re-flight's number moved 1 | V9 the pinned sha moved 1 | V10 a tie
+//   to the later 1. None went 0 red. FIRST PASS of the verdict: the post-marker row named the process module in its own regex and so matched itself; it now builds the name. Restored, sha256
+//   all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import * as W from "./flyGainOracleSignal.mjs";
 import * as A from "./flyAuditLifeUnit.mjs";
 import * as N from "./flyHomeCompassNoise.mjs";
@@ -150,5 +156,34 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_GAIN_ORACLE_SIGNAL_WIP.md section 8): the only flights on the round's lives and reads of its records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at d3508378d before it was read, and is read here from the file; three flies flown again on four lives each, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL);
+    ok("!! the results file is the one the run wrote: 145 records, sha256 9dc610856c09374f... (resumed after two container restarts and one stop by hand)", lines.length === 145 && createHash("sha256").update(bytes).digest("hex") === "9dc610856c09374fbde6aae2130e841f1a23651ea0a75f2a66e62310d44a7511");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R)) === J([
+        "the checks hold: 48 flies on D, E1 and E2 once each, their committed weights, a home for every life both ways and the four numbers at every turn; HOMEP draw 1 the same twice",
+        "the rule, best of 154 on D: LEN when lo is at least 82.8911 (its 10% point on D); its mean gain over BEFORE on D's fly-lives +0.0185",
+        "  R1 RULE less BEFORE on E1: mean +0.0184, sd 0.1506, t 4.22, p 2.604e-5 BETTER | 99% [+0.0072, +0.0296] BETTER: BETTER",
+        "  R1 RULE less BEFORE on E2: mean +0.0158, sd 0.1595, t 3.42, p 6.402e-4 BETTER | 99% [+0.0039, +0.0277] BETTER: BETTER",
+        "  R2 RULE less LEN on E1: mean -0.0014, sd 0.1024, t -0.48, p 6.321e-1 CANNOT | 99% [-0.0091, +0.0062] CANNOT: CANNOT",
+        "  R2 RULE less LEN on E2: mean +0.0032, sd 0.1132, t 0.98, p 3.294e-1 CANNOT | 99% [-0.0052, +0.0118] CANNOT: CANNOT",
+        "      described E1: less BEFORE, RULE +0.0184 LEN +0.0198 ORACLE +0.0782; the rule takes 23.5% of the oracle's room; it takes LEN on 88.2% of fly-lives and agrees with ORACLE on 54.3% of those where the two ways differ; RULE less BEFORE on the LOW half +0.0635, HIGH half (600) -0.0268; the family's best here (not chosen on D): LEN when d is at least 0.114044 (its 25% point on D), +0.0199",
+        "      described E2: less BEFORE, RULE +0.0158 LEN +0.0126 ORACLE +0.0761; the rule takes 20.7% of the oracle's room; it takes LEN on 89.3% of fly-lives and agrees with ORACLE on 55.8% of those where the two ways differ; RULE less BEFORE on the LOW half +0.0529, HIGH half (600) -0.0213; the family's best here (not chosen on D): LEN when lb is at least 88.8541 (its 15% point on D), +0.0176",
+        "-> R1: THE RULE CHOSEN ON D HOMES BETTER THAN BEFORE ON FRESH LIVES",
+        "-> R2: CANNOT BE TOLD"]), J(W.readingLines(R).slice(1, 3)));
+    ok("!! *** THE RULE: LEN WHEN lo IS AT LEAST 82.8911 *** -- *** R1 BETTER ON BOTH SETS *** -- *** R2 CANNOT BE TOLD ***", R.rule.num === "lo" && R.rule.side === "atLeast" && R.rule.t === 82.8911 && R.r1 === 0 && R.R1.every((x) => x.word === 0) && R.r2 === 2 && R.R2.every((x) => x.word === 2));
+    const again = (arm, s, k) => { const r = lines.find((x) => x.kind === "fly" && x.arm === arm && x.s === s && x.set === k), a = W.flyOne(arm, s, k, F, W.SETS[k].slice(0, 4));
+        return a.weightsHash === r.weightsHash && ["before", "len", "lb", "lo", "d", "r"].every((w) => J(a[w]) === J(r[w].slice(0, 4))); };
+    ok("!! FLOWN AGAIN AFTER THE READING (chosen before it): HOMEP draw 1 on D, H16BYC draw 7 on E1 and HOMEP draw 12 on E2 give their first four lives' homes both ways and the four turn numbers to the bit", again("HOMEP", 1, 1) && again("H16BYC", 7, 2) && again("HOMEP", 12, 3));
+    const note = src("brain/FLY_GAIN_ORACLE_SIGNAL_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the rule, the commit, the restarts, the after-seeing line, every expectation against what came",
+        /## 8\. The result/.test(note) && res.includes(`\`${W.WORDS.R1[0]}\``) && res.includes(`\`${W.WORDS.R2[2]}\``) && /LEN when lo is at least 82\.8911/.test(res) && /d3508378d/.test(res) && /Two container restarts stopped the run/.test(res) &&
+        /\*\*Read after seeing the numbers, and not tested:\*\*/.test(res) && /R1 BETTER \(45\): \*\*came\*\*/.test(res) && /R1 CANNOT \(45\): \*\*did not come\*\*/.test(res) && /R2 CANNOT \(50\): \*\*came\*\*/.test(res) &&
+        /R2 BETTER \(30\): \*\*did not come\*\*/.test(res) && /The rule's number lo \(10\): \*\*came\*\*/.test(res) && /\(30, described\): \*\*did not come\*\*/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-gain-oracle-signal"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 8, the rule and both words", /blocker: "DONE -- read 2026-12-11 \(brain\/FLY_GAIN_ORACLE_SIGNAL_WIP\.md section 8\)[^"]*LEN when lo is at least 82\.89[^"]*R1 THE RULE CHOSEN ON D HOMES BETTER THAN BEFORE ON FRESH LIVES[^"]*R2 CANNOT BE TOLD/.test(row));
+    const post = src("tools/ship/flyGainOracleSignal-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies only the three re-flights, on four lives each, and starts no process", (post.match(/W\.flyOne\(/g) || []).length === 1 && /W\.SETS\[k\]\.slice\(0, 4\)/.test(post) && !/W\.lifeOf\(/.test(post) && !post.includes("child_" + "process"));
+});
 console.log(`\nflyGainOracleSignal-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

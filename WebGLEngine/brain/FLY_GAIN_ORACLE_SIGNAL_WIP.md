@@ -81,3 +81,43 @@ it. No other rule is tried, and nothing is chosen by hand.
 27 trains beside it. `node tools/ship/takeFlyGainOracleSignal.mjs run [--jobs N]` writes
 `brain/flyGainOracleSignalRound.jsonl`, committed byte for byte before `... read`. The command runs only jobs not yet in the
 file, so a container restart mid-run is resumed, and said in the result. The verdict will be section 8, "The result".
+
+## 8. The result (read once, 2026-12-11, from `brain/flyGainOracleSignalRound.jsonl` as committed unread at d3508378d; sha256 9dc61085...)
+The checks held: 48 flies on D, E1 and E2 once each, their committed weights, a home for every life both ways and the four
+numbers at every turn; HOMEP draw 1 the same twice. Two container restarts stopped the run, and it was stopped once more by
+hand to raise it from two jobs at a time to four; each time it was resumed with the same command, which runs only the jobs
+not yet in the file. The file was neither read nor committed until the last job was in.
+
+**The rule, best of 154 on D:** LEN when lo is at least 82.8911 (its 10% point on D); its mean gain over BEFORE on D's
+fly-lives +0.0185.
+
+| question | E1 (mixed lives 810000000) | E2 (mixed lives 820000000) | word |
+|---|---|---|---|
+| R1 RULE less BEFORE | +0.0184, 99% [+0.0072, +0.0296], p 2.6e-5 | +0.0158, 99% [+0.0039, +0.0277], p 6.4e-4 | `THE RULE CHOSEN ON D HOMES BETTER THAN BEFORE ON FRESH LIVES` |
+| R2 RULE less LEN | -0.0014, 99% [-0.0091, +0.0062], p 0.63 | +0.0032, 99% [-0.0052, +0.0118], p 0.33 | `CANNOT BE TOLD` |
+
+Described (E1 / E2), each less BEFORE: RULE +0.0184 / +0.0158, LEN +0.0198 / +0.0126, ORACLE +0.0782 / +0.0761. The rule
+takes 23.5% / 20.7% of the oracle's room. It takes LEN on 88.2% / 89.3% of fly-lives, and agrees with ORACLE on 54.3% /
+55.8% of those where the two ways differ. RULE less BEFORE on the LOW half +0.0635 / +0.0529, on the HIGH half -0.0268 /
+-0.0213. The family's best on each E set (not chosen on D, not a result): LEN when d is at least 0.114044, +0.0199 on E1;
+LEN when lb is at least 88.8541, +0.0176 on E2.
+
+**Against the expectations:** R1 BETTER (45): **came**; R1 CANNOT (45): **did not come**; R1 WORSE (10): **did not come**.
+R2 CANNOT (50): **came**; R2 BETTER (30): **did not come**; R2 WORSE (20): **did not come**. The rule's number lo (10):
+**came**; lb (30), d (30), r (25), a constant (5): **did not come**. The share above a quarter on both E sets (30,
+described): **did not come** (23.5% and 20.7%).
+
+**What it says.** R1 came BETTER, but section 6 read R1 BETTER only together with R2: the rule chosen on D is "LEN unless
+the tally on the way out is short", which takes LEN on nearly nine lives in ten, and R2 says it cannot be told from taking
+LEN on every life. So the gain over BEFORE is LEN's own gain, which the oracle round had already measured (+0.018 / +0.011
+there). None of the four numbers the fly holds at the turn, cut at one threshold, finds the oracle's choice: the rule agrees
+with the oracle on about 55% of the lives where the choice matters, little better than a coin, and takes about a fifth of
+its room. **Read after seeing the numbers, and not tested:**
+* The family's ceiling is no help either: the best of the 154 rules on each fresh set, picked after seeing it, gains +0.020
+  and +0.018, about LEN's level, against the oracle's +0.078 and +0.076. The room the oracle round found is not in these
+  four numbers at one cut.
+* The rule's cost and help split as the direction gate's did: it helps the poorly homed half (+0.06) and costs the well
+  homed half (-0.02 to -0.03).
+* Section 6 names what was not asked: other numbers (the clock, the scene, the compass error the fly cannot see), and rules
+  on two numbers. If the oracle's choice is to be found, it is there or nowhere these flies can reach.
+Of these flies in this scene; nothing here is of the animal.
