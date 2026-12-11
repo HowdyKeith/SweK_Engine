@@ -28,7 +28,7 @@
 //                   G  the census no longer skipping the figure directory                                    -> exit=1, red 2: the independent walk (16 against 18, naming both PNGs) and the largest-texture row
 //                   Each restored byte for byte (md5 checked).
 //
-// Run: node tools/ship/textureBytes-selfcheck.mjs      (~0.8 s; the JPEG twin opens one headless page)
+// Run: node tools/ship/textureBytes-selfcheck.mjs      (~1.9 s -- was ~0.8 s before v4945's figure guard, which reads every source file once; the JPEG twin opens one headless page)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
