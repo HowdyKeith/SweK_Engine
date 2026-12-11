@@ -62,3 +62,40 @@ Two tests, with no correction across them. That is said beside the verdicts.
 round runs beside it. `node tools/ship/takeFlyEscapeRfPositions.mjs run [--jobs N]` writes
 `brain/flyEscapeRfPositionsRound.jsonl`, committed byte for byte before `... read`. The command trains only jobs not yet in
 the file, so a container restart mid-run is resumed, and said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-11, from `brain/flyEscapeRfPositionsRound.jsonl` as committed unread at 4ed8cbcac; sha256 b2c9f724...)
+The checks held: 96 trainings, each once and whole with round 15's recipe and its arm's inputs on the real circuit; W90S
+draw 1501 the same twice; the floors the plain scene's, every untrained fly the reflex. Two container restarts stopped the
+run; each time it was resumed with the same command, which trains only the jobs not yet in the file. The file was neither
+read nor committed until the last job was in.
+
+| arm | mean | median | sd | least | most | below the reflex | below 0.72 | mean return at iterations 0, 25, 75, 149 |
+|---|---|---|---|---|---|---|---|---|
+| SIDES | 0.7488 | 0.7510 | 0.0085 | 0.7127 | 0.7555 | 0 | 1 | 0.5673, 0.6832, 0.7193, 0.7368 |
+| W90 | 0.7419 | 0.7536 | 0.0232 | 0.6838 | 0.7561 | 0 | 5 | 0.5712, 0.6847, 0.7129, 0.7270 |
+| W90S | 0.7409 | 0.7530 | 0.0261 | 0.6758 | 0.7555 | 0 | 5 | 0.5710, 0.6896, 0.7158, 0.7283 |
+
+| question | sign test, paired by draw | word |
+|---|---|---|
+| P1 | 15 above, 17 below, p 0.860 | `THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES` |
+| P2 | 19 above, 13 below, p 0.377 | `W90 CANNOT BE TOLD APART FROM SIDES` |
+
+Two tests at alpha 0.01 each, no correction across them; the left side's positions rest on a calibration read IN PART
+(Part 49). Described (pinned before any training): in W90S each field cell is moved by 31.2 degrees of azimuth on average.
+
+**Against the expectations:** P1 CANNOT (65): **came**; P1 BETTER (25): **did not come**; P1 WORSE (10): **did not
+come**. P2 CANNOT (60): **came**; P2 WORSE (30): **did not come**; P2 BETTER (10): **did not come**. W90 with more
+trainings below 0.72 than SIDES (70, described): **came**, 5 against 1.
+
+**What it says.** At sigma 90, with this recipe, flies whose fields sit at the measured positions cannot be told from flies
+whose fields are moved by one within each type and side (31 degrees on average): 15 draws to 17, p 0.86. Section 5 said
+what that does and does not mean: this recipe does not use the positions at this width; it says nothing of a narrower width,
+where flies did not learn. P2 repeats the width round's Q90 on fresh draws and comes out the same, 19 to 13, so that reading
+is firmer: W90 cannot be told from SIDES. **Read after seeing the scores, and not tested:**
+* The pattern of the width round came again. W90's spread is nearly three times SIDES's (sd 0.0232 against 0.0085), and five
+  of its 32 trainings ended below 0.72 against SIDES's one. W90 won on 19 draws, yet its mean is below SIDES's and its
+  median above: the wide fields match a side on a typical draw and fail more often. W90S shows the same, five below 0.72.
+* SIDES itself had one training below 0.72 this time (least 0.7127); in the width round its least was 0.7460.
+* A failure count is still described, not tested; the open suggestion "do wide fields fail more often" would be its own
+  question, now with two rounds of description behind it (6 of 32 and 5 of 32 for W90, 0 and 1 for SIDES).
+Of this circuit in this scene; the scene is flat, and nothing here is of the animal.

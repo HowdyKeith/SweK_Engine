@@ -3696,7 +3696,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-rf-positions-after-fix",
-        blocker: "OPEN -- TAKEN 2026-12-10 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as escape round 27 of that series (brain/FLY_ESCAPE_RF_POSITIONS_WIP.md): W90 against W90S (fields shifted by one within type and side) and against SIDES on draws 1501 to 1532",
+        blocker: "DONE -- read 2026-12-11 (brain/FLY_ESCAPE_RF_POSITIONS_WIP.md section 7), escape round 27 of the escape-and-tally chat: THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES (W90 against W90S, 15 draws to 17, p 0.86, fields moved 31.2 degrees on average) and W90 CANNOT BE TOLD APART FROM SIDES (19 to 13, p 0.377, the width round's Q90 again on fresh draws 1501 to 1532). This recipe does not use the positions at sigma 90; nothing is said of narrower fields, where flies did not learn. Described, not tested: W90 and W90S each had 5 of 32 trainings below 0.72, SIDES 1.",
         what: "F2 (measured positions against shifted ones) was CANNOT BE TOLD, but both arms learned almost nothing beyond the reflex, so it was asked of flies that had learned little from either.",
         how: "Register first: the inputs round (brain/FLY_ESCAPE_RF_INPUTS_WIP.md section 7) found flies that train with fields: BOTH (side and field) matched SIDES. F2 again on those: BOTH against BOTH-SHIFT (the field numbers rotated by one within type and side, the sides unchanged), and against SIDES, on fresh draws; draws 1101-1132 and 1201-1232 are not reused.",
         why: "Whether the measured positions matter is the question the round meant to ask.",

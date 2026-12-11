@@ -10,15 +10,21 @@
 //   3  THE ARMS              SIDES is round 15's and W90 the width round's W90 (each trains to the bit as they do); W90S reads NEXT's fields and trains another fly; every untrained fly the reflex
 //   4  THE RECORDS           made here, scores planted: P1 and P2 better, worse and not told, paired by draw; the broken sets refused; the lines
 //   5  THE COMMAND           it is this round's; no training of the round's draws, no read of its records
+//   6  THE VERDICT           the results file as committed unread at 4ed8cbcac, read here; the reading pinned; four flies re-scored from their weights; the note's section 7 and the DONE row
 // SABOTAGE LOG (2026-12-10, before any training of the round; byte-safe runner, this gate alone), rows red: P1 the width round's draws 9 | P2 the fields at sigma 85 4 | P3 W90S reads its own field 3 |
 //   P4 P1 against SIDES 1 | P5 alpha 0.05 1 | P6 the recheck's score unchecked 2 | P7 the recipe unchecked 2 | P8 the command's recheck on W90 1 | P9 an expectation moved 1 | P10 only SIDES's
 //   untrained fly checked 2 | P11 the shift by two 2 | P12 a tie counted for the claim 1 | P13 the gate reads the round's file before the marker 1. None went 0 red. FIRST PASS (baseline): two rows
 //   were red -- the width round's scene was stepped but its numbers never taken (the row compared the first tick only), and the marks row expected every planted W90 score below 0.72 when only some
 //   were; both rows fixed. Restored, sha256 all identical.
+// VERDICT SABOTAGES (2026-12-11, after the one read; same runner, this gate alone), rows red: V1 alpha 0.5 4 | V3 the note's P1 word changed 1 | V4 an expectation said to
+//   come 1 | V5 the row back to OPEN 1 | V6 a training call after the marker 1 | V7 a re-scored fly's weights tampered 1 | V8 the recheck compared with W90 4 | V9 the pairs reversed 7 |
+//   V10 the pinned sha moved 1. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { unpackWeights } from "./paintingFly.mjs";
 import * as C from "./flyEscapeRfPositions.mjs";
 import * as RF0 from "./flyEscapeReceptiveFields.mjs";
 import * as W25 from "./flyEscapeRfWidth.mjs";
@@ -149,5 +155,36 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_RF_POSITIONS_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 4ed8cbcac before it was read, and is read here from the file; four flies flown again from their weights, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (a, s) => lines.find((r) => r.kind === "draw" && r.arm === a && r.s === s);
+    ok("!! the results file is the one the run wrote: 98 records, sha256 b2c9f724672a9139...", lines.length === 98 && createHash("sha256").update(bytes).digest("hex") === "b2c9f724672a9139aa9e21acb1943ae3a682133f6139a4dd50a889513412c898");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 96 trainings, each once and whole with round 15's recipe and its arm's inputs on the real circuit; W90S draw 1501 the same twice; the floors the plain scene's, every untrained fly the reflex",
+        "arm     n   mean    median  sd      least   most    below the reflex  below 0.72   mean return at iterations 0, 25, 75, 149",
+        "SIDES  32  0.7488  0.7510  0.0085  0.7127  0.7555   0                 1           0.5673  0.6832  0.7193  0.7368",
+        "W90    32  0.7419  0.7536  0.0232  0.6838  0.7561   0                 5           0.5712  0.6847  0.7129  0.7270",
+        "W90S   32  0.7409  0.7530  0.0261  0.6758  0.7555   0                 5           0.5710  0.6896  0.7158  0.7283",
+        "P1 (W90 against W90S, the same draw): 15 above, 17 below, 0 equal; exact two-sided p 8.601e-1",
+        "  THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES",
+        "P2 (W90 against SIDES, the same draw): 19 above, 13 below, 0 equal; exact two-sided p 3.771e-1",
+        "  W90 CANNOT BE TOLD APART FROM SIDES",
+        "  (two tests at alpha 0.01 each, no correction across them; the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: in W90S each field cell is moved by 31.2 degrees of azimuth on average"]), J(C.readingLines(R).slice(4, 8)));
+    ok("!! *** P1 THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES (15 to 17); P2 W90 CANNOT BE TOLD APART FROM SIDES (19 to 13) ***", R.tests.P1.word === C.WORDS.P1[2] && R.tests.P1.above === 15 && R.tests.P1.below === 17 &&
+        R.tests.P2.word === C.WORDS.P2[2] && R.tests.P2.above === 19 && R.tests.P2.below === 13);
+    const again = (a, s) => { const r = rec(a, s), p = C.ROUND.policyOf(a, s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    const four = [["SIDES", 1501], ["W90", 1501], ["W90S", 1501], ["W90", 1532]];
+    ok("!! RE-SCORED AFTER THE READING (draws chosen before it): SIDES, W90 and W90S on draw 1501 and W90 on 1532 give their scores again from their weights to the bit", four.every(([a, s]) => again(a, s) === rec(a, s).score));
+    const note = src("brain/FLY_ESCAPE_RF_POSITIONS_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the two words, the commit, the shape said as read after seeing, every expectation against what came",
+        /## 7\. The result/.test(note) && ["P1", "P2"].every((q) => res.includes(`\`${R.tests[q].word}\``)) && /4ed8cbcac/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) &&
+        /P1 CANNOT \(65\): \*\*came\*\*/.test(res) && /P1 BETTER \(25\): \*\*did not come\*\*/.test(res) && /P1 WORSE \(10\): \*\*did not come\*\*/.test(res) &&
+        /P2 CANNOT \(60\): \*\*came\*\*/.test(res) && /P2 WORSE \(30\): \*\*did not come\*\*/.test(res) && /P2 BETTER \(10\): \*\*did not come\*\*/.test(res) && /SIDES \(70, described\): \*\*came\*\*, 5 against 1/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-rf-positions-after-fix"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and the two words", /blocker: "DONE -- read 2026-12-11 \(brain\/FLY_ESCAPE_RF_POSITIONS_WIP\.md section 7\)[^"]*THE MEASURED POSITIONS CANNOT BE TOLD APART FROM SHIFTED ONES[^"]*W90 CANNOT BE TOLD APART FROM SIDES/.test(row));
+    const post = src("tools/ship/flyEscapeRfPositions-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1);
+});
 console.log(`\nflyEscapeRfPositions-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
