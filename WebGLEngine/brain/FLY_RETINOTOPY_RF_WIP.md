@@ -6172,3 +6172,74 @@ Keith, 2026-12-11, after Part 137: "a fly figure that measures the form of the i
   - The first full run gave a bar width of 0 px at 60 and 90 degrees, because rows where the blue fit covers the column were counted. The width is now taken over the bar's black rows. Means and SEMs were unchanged to the digit (checked against the first run's file).
 - **The vertex check.** It agrees with the bar's midpoint to 0.007 mV or better at 5 to 60 degrees. At 90 degrees the marker is wholly under the blue fit, so the vertex is not visible there and is reported so.
 - **The numbers** are the file's; they are not restated here before the run reads them.
+
+## Part 139. PART 138's RESULT: THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE; THE PRINTED W_i1 IS ABOUT TWICE THE FLY'S; ON THE FLY'S BUDGET THE FORMS TIE (2026-12-11; backlog `fly-pvlp011-or-weight`)
+
+- Order of work: Figure S3C was read by `tools/ache2019FigS3c.py` and committed before any model run (463770768). The run was written once and committed unread (fb9c73ada), then read once.
+- Before writing, at s = 1 the gain reproduced Part 136's committed gains at all four looms.
+- Gate section 51 holds it.
+
+### The figure against the model (mV; S3C's LPLC2 x Kir flies, N = 5)
+
+| Size | Fly, mean ± SEM | Printed W_i1 V_i1 (BASE) | V_i1 alone | DIV, SUB, NONE |
+|---|---|---|---|---|
+| 5 | +0.054 ± 0.056 | +0.131 | +0.058 | 0 |
+| 10 | +0.117 ± 0.030 | +0.128 | +0.056 | 0 |
+| 20 | +0.079 ± 0.042 | +0.116 | +0.051 | 0 |
+| 30 | +0.036 ± 0.026 | +0.087 | +0.038 | 0 |
+| 60 | -0.099 ± 0.050 | -0.355 | -0.156 | 0 |
+| 90 | -0.543 ± 0.114 | -1.067 | -0.470 | 0 |
+
+**READING 1: THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE.** At 90 degrees, -0.543 + 2 × 0.114 = -0.314 mV, below 0.
+- Expectation about 95 %: held.
+- **What it means for the forms.** Part 121's DIV and SUB put an L-driven PVLP011 in V_i1's place, and on S3C's stimulus they give 0 mV, as NONE does. They miss the fly's 90 degree hyperpolarisation by its whole size. An inhibition that acts only through LPLC2's drive cannot be all of the Giant Fibre's inhibition: the fly keeps one with LPLC2 silenced. NONE's better peak times (Part 121, 2.8 ms) do not make it a description of the Giant Fibre's inputs. The fly has the inhibition; the peak times did not need it.
+- **What it does not mean.** It does not say which cells carry the inhibition, or that PVLP011 is not one of them. The fly's PVLP011 may have inputs besides LPLC2; the model's has none. Kir silencing may be incomplete.
+
+**READING 2: THE PRINTED WEIGHT DOES NOT FIT.** W_i1 V_i1(90) = -1.067 mV, against the fly's -0.543 ± 0.229 (2 SEM).
+- Expectation about 85 %: held.
+- Reported: the least-squares weight on V_i1's shape is **W* = 1.116**, against the printed 2.27. The scale that makes the model's 90 degree value the fly's is s = 0.5089.
+- So the tension `brain/flyGfLoomModel.mjs` has carried since it was written ("about -1.07 mV, twice the measurement") is now measured off the figure by a tool, not by eye: the printed W_i1 V_i1 is about twice the fly's tonic inhibition. Which of W_i1 or V_i1's scale is off in the paper is still not settled; the original MATLAB was not compared.
+- Reported, no reading: at 5 to 30 degrees the fly sits between V_i1 alone and W_i1 V_i1. At 60 degrees it is above both (-0.099, against -0.156 and -0.355).
+
+### READING 3: THE FORMS ON THE FLY'S BUDGET (budget 0.5432 mV at every match)
+
+| Matched on | b | a | DIV peaks (ms) | SUB peaks (ms) | DIV | SUB | Reading |
+|---|---|---|---|---|---|---|---|
+| r/v 10 ms | 0.7623 | 0.4103 | -0.3 / -17.6 / -57.2 / -152.4 | -0.3 / -20.6 / -66.2 / -160.4 | 4.9 ms | 2.3 ms | **SUB NEARER** |
+| r/v 20 ms | 0.2385 | 0.2576 | -1.3 / -20.6 / -66.2 / -160.4 | -1.3 / -20.6 / -67.2 / -160.4 | 2.0 ms | 2.3 ms | **NEITHER IS NEARER** |
+| r/v 40 ms | 0.1663 | 0.2204 | -1.3 / -20.6 / -66.2 / -160.4 | -1.3 / -21.6 / -67.2 / -160.4 | 2.0 ms | 2.5 ms | **NEITHER IS NEARER** |
+| r/v 80 ms | 0.1917 | 0.2344 | -1.3 / -20.6 / -66.2 / -160.4 | -1.3 / -21.6 / -67.2 / -160.4 | 2.0 ms | 2.5 ms | **NEITHER IS NEARER** |
+
+The fly: -2.0 / -17.8 / -64.1 / -163.0 ms. Part 57's reading is AS THE FLY for both forms at every match.
+
+**Over the matches: IT DEPENDS ON WHERE THE GAIN IS MATCHED.**
+- Expectation about 55 %: this outcome.
+- The other rows were SUB NEARER AT EVERY MATCH (about 30 %) and DIV NEARER AT EVERY MATCH (about 15 %): not these.
+
+**What it rests on, said plainly.**
+- SUB is nearer only at the r/v 10 ms match, by 2.6 ms.
+- At the other three matches DIV's mean error is the LOWER of the two, by 0.3, 0.5 and 0.5 ms. All three are under the 1 ms line, so all three read NEITHER.
+- **Part 121's "SUB nearer" (r/v 40 ms: SUB 2.3, DIV 3.8 ms) does not survive the fly's own budget.** At the same match DIV is 2.0 and SUB 2.5 ms. The SUB advantage came from a budget about twice the fly's.
+- With the budget the fly measures, the two forms are within 0.5 ms of each other wherever the gain is not matched on the fastest loom. On Figure 4B's four peak times they cannot be told apart.
+
+**Reported, no reading.** On the fly's budget DIV's mean error (2.0 ms at three matches) is below NONE's 2.8 ms (Part 121, gain-free). Nothing registered compares them, and the difference is under 1 ms.
+
+### Where `fly-pvlp011-or-weight` stands
+
+**Every test this line can make in this model has now been run against the fly:**
+- peak times (Part 121);
+- pop-on discs (Part 131);
+- constant velocity (Part 133);
+- larger stimuli (Part 135);
+- other matches (Part 137);
+- the fly's own inhibition and budget (here).
+
+The one direct measurement of the inhibition says two things:
+- The Giant Fibre's inhibition does not all come through LPLC2's drive, so DIV and SUB as built (in V_i1's place) are incomplete.
+- With the fly's budget, DIV and SUB are not distinguishable on the peak times.
+
+**Not run (no registration):**
+- A form that KEEPS an LPLC2-independent inhibition (V_i1 scaled to the fly, W* or s) and adds PVLP011 on top. Reading 1 points to it.
+- It would need a fly measurement that PVLP011 alone changes (a PVLP011-silenced recording); none is in hand.
+
+**The fitted adaptation** stays blocked on a figure (Part 138 (2)).

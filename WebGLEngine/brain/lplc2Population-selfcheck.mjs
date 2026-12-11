@@ -76,6 +76,11 @@
 //   A11 every error caught, not only the budget refusal 1 | A12 --adapted let through with --gain-at 1 | A13 reading 1's arguments swapped 1 | A14 (a)'s check always equal 1 |
 //   A15 a no-budget match read as SUB NEARER (FIRST 0 red: every committed match spends the budget, so the read's null branch never ran and no check held its source; the routes'
 //   source check now pins `word: null` there, and A15 was re-run red). A4 first named a pattern found twice (pvlpGain110 has the same line) and was re-run on pvlpGainAt136's own copy.
+// 2026-12-11 -- PART 138 (section 51): 14 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored; 14 red by name on the first pass:
+//   B1 two SEM as three 3 | B2 the held disc read before its delay 4 | B3 W_i1 dropped from the model 3 | B4 reading 1 at <= 1 | B5 reading 2 strict 1 | B6 W*'s denominator |V| 2 |
+//   B7 the budget not scaled 2 | B8 s of 0 let through 1 | B9 s from V_i1 alone 1 | B10 the s = 1 identity dropped 1 | B11 reading 3 made without reading 1 1 | B12 --adapted let through 1 |
+//   B13 a match read as SUB NEARER whatever its errors 1 | B14 reading 2 printed on V_i1 alone 1. B13 and B14 are caught only by the read row that recomputes every word from the committed
+//   run; that row was written BEFORE the pass because the plain 'the words are printed' row could not see them (Part 136's A15 was the same gap).
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -1959,6 +1964,67 @@ console.log("\n50. PART 136: (a) LIGHT ADAPTATION AS AN OPTION (A CHECK); (b) PA
             && r.matches.filter((x) => x.rows).every((x) => x.rows.every((y, i) => y.base === m40.rows[i].base && y.none === m40.rows[i].none)));
         ok("!! --read prints reading 1 per match and reading 2", rd.status === 0 && /READING 1: (SUB NEARER|DIV NEARER|NEITHER IS NEARER)/.test(rd.stdout) && /READING 2 \(over the matches\): /.test(rd.stdout));
     } else ok("!! (b) --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--gain-at", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --gain-at --write/.test(rd.stderr); })());
+}
+console.log("\n51. PART 138: THE FLY'S INHIBITION MEASURED DIRECTLY (ACHE 2019 FIGURE S3C); THE PRINTED W_i1 AGAINST IT; PART 136's MATCHES ON THE FLY'S BUDGET");
+{
+    const G = P.S3C138, K = GF.CONSTANTS;
+    ok("!! the lines as registered: the six sizes 5, 10, 20, 30, 60, 90; two SEM; Part 136's four matches; frozen",
+        G.sizes.join() === "5,10,20,30,60,90" && G.sigmas === 2 && G.matches === P.ADAPT136.matches && Object.isFrozen(G) && Object.isFrozen(G.sizes));
+    const figIn = path.join(ENG, "brain", "ache2019FigS3C.json"), fig = JSON.parse(fs.readFileSync(figIn, "utf8"));
+    ok("!! the figure file: Part 138's, from the S3B PDF (sha256 4cad34a4...), page 4, the six sizes in order, every SEM non-negative and the mean the bar's midpoint, the y fit's residual under 0.001 mV",
+        fig.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 138" && fig.pdfSha256 === JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS3B.json"), "utf8")).pdfSha256 && fig.page === 4
+        && fig.points.map((p) => p.sizeDeg).join() === G.sizes.join() && fig.points.every((p) => p.semMv >= 0 && Math.abs((p.barEndsMv[0] + p.barEndsMv[1]) / 2 - p.meanMv) < 1e-3 && Math.abs((p.barEndsMv[0] - p.barEndsMv[1]) / 2 - p.semMv) < 1e-3)
+        && fig.frame.yFitMaxResidualMv < 0.001);
+    const vOf = (th) => K.C5 + K.C6 / (1 + Math.exp(-(th - K.C7) / K.C8));
+    ok("!! heldInhibition138: V_i1 the printed sigmoid of the held size (5, 37.3, 90, 170 deg), w = W_i1 V_i1, and 0 before the delay is the components' own business (0.5 s is past it)",
+        [5, 37.3, 90, 170].every((th) => { const h = P.heldInhibition138(th); return h.v === vOf(th) && h.w === K.W_i1 * vOf(th); }) && 0.5 > K.d3);
+    const gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el);
+    const tr = (rv) => pos.population.find((p) => p.rv === rv).trace, g136 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfGainAt.json"), "utf8"));
+    ok("!! the budget is the held 90 deg disc's inhibition: -W_i1 V_i1(90) equals Part 136's committed r/v 40 ms budget exactly",
+        -P.heldInhibition138(90).w === g136.matches.find((m) => m.rv === 0.04).gain.budget);
+    const INH = "THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE", NOINH = "NO INHIBITION MEASURED WITHOUT LPLC2";
+    ok("!! reading 1 at its edge: mean + 2 SEM of -0.0001 reads the inhibition, of exactly 0 does not; a missing or negative SEM refused",
+        P.readInhibition138({ meanMv: -0.2501, semMv: 0.125 }) === INH && P.readInhibition138({ meanMv: -0.25, semMv: 0.125 }) === NOINH
+        && /\{ meanMv, semMv >= 0 \}/.test(MSG93(() => P.readInhibition138({ meanMv: -0.5 }))) && /\{ meanMv, semMv >= 0 \}/.test(MSG93(() => P.readInhibition138({ meanMv: -0.5, semMv: -0.1 }))));
+    ok("!! reading 2 at its edge: a model exactly 2 SEM from the mean FITS, 0.0001 further does not, either side; non-numbers refused",
+        P.readPrinted138(-0.75, { meanMv: -0.5, semMv: 0.125 }) === "THE PRINTED WEIGHT FITS" && P.readPrinted138(-0.25, { meanMv: -0.5, semMv: 0.125 }) === "THE PRINTED WEIGHT FITS"
+        && P.readPrinted138(-0.7501, { meanMv: -0.5, semMv: 0.125 }) === "THE PRINTED WEIGHT DOES NOT FIT" && P.readPrinted138(-0.2499, { meanMv: -0.5, semMv: 0.125 }) === "THE PRINTED WEIGHT DOES NOT FIT"
+        && /the model's mV at 90/.test(MSG93(() => P.readPrinted138(NaN, { meanMv: -0.5, semMv: 0.1 }))));
+    ok("!! weightFit138: points that are exactly 1.5 V_i1 give W* 1.5; points that are V_i1 give 1; no points refused",
+        Math.abs(P.weightFit138(G.sizes.map((sz) => ({ sizeDeg: sz, meanMv: 1.5 * vOf(sz) }))) - 1.5) < 1e-12 && Math.abs(P.weightFit138(G.sizes.map((sz) => ({ sizeDeg: sz, meanMv: vOf(sz) }))) - 1) < 1e-12
+        && /the fly's points/.test(MSG93(() => P.weightFit138([]))));
+    ok("!! pvlpGainScaled138: at s = 1 it IS Part 136's committed gain at all four looms, field for field; at s = 0.5 the budget is exactly half; s of 0 refused; a budget past L_pk refused",
+        g136.matches.every((m) => JSON.stringify(P.pvlpGainScaled138(m.rv, tr(m.rv), pos.scale, 1)) === JSON.stringify(m.gain))
+        && P.pvlpGainScaled138(0.04, tr(0.04), pos.scale, 0.5).budget === 0.5 * g136.matches.find((m) => m.rv === 0.04).gain.budget
+        && /a positive scale/.test(MSG93(() => P.pvlpGainScaled138(0.04, tr(0.04), pos.scale, 0))) && /no divisive gain spends the budget/.test(MSG93(() => P.pvlpGainScaled138(0.04, tr(0.04), pos.scale, 1e6))));
+    const out = path.join(ENG, "brain", "lplc2PopulationGfS3c.json"), has = fs.existsSync(out), dry = RUN93("--gf", "--per-cell", "--s3c");
+    const rfs = [RUN93("--s3c"), RUN93("--gf", "--s3c"), RUN93("--gf", "--per-cell", "--s3c", "--gain-at"), RUN93("--gf", "--per-cell", "--s3c", "--adapted"), RUN93("--gf", "--per-cell", "--s3c", "--pvlp011"), RUN93("--gf", "--per-cell", "--s3c", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--s3c", "--read", "--write"), again = has ? RUN93("--gf", "--per-cell", "--s3c", "--write") : null;
+    ok("!! the command: the dry run names the figure, the file and that the round runs once; --s3c without --gf --per-cell, or with another route or --side refused; --read with --write refused; --write refused once the file exists",
+        dry.status === 0 && /brain\/ache2019FigS3C\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfS3c\.json/.test(dry.stdout) && /once: Part 138 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--s3c goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--s3c")) {'), SRC93.indexOf('if (cli.flags.has("--adapted")) {'));
+    ok("!! the route (its block's own source): the figure checked as Part 138's; the s = 1 identity against Part 136's committed gains before anything else; s the fly's 90 deg mean over W_i1 V_i1(90); matches only when reading 1 finds the inhibition; only the budget refusal caught and read as null; reading 3 per match and over the matches",
+        bs.length > 0 && /fig\.registered !== "brain\/FLY_RETINOTOPY_RF_WIP\.md Part 138"/.test(bs)
+        && /p136\.matches\.some\(\(m\) => !m\.gain \|\| JSON\.stringify\(P\.pvlpGainScaled138\(m\.rv, tr\(m\.rv\), pos\.scale, 1\)\) !== JSON\.stringify\(m\.gain\)\)\) \{ console\.error\(/.test(bs) && bs.indexOf("pvlpGainScaled138(m.rv, tr(m.rv), pos.scale, 1)") < bs.indexOf("const model = ")
+        && /const s = p90\.meanMv \/ m90\.w/.test(bs) && /if \(P\.readInhibition138\(p90\) === "THE FLY HAS AN INHIBITION LPLC2 DOES NOT DRIVE"\) \{/.test(bs) && /gain = P\.pvlpGainScaled138\(R, tr\(R\), pos\.scale, s\)/.test(bs)
+        && /if \(!\/no divisive gain spends the budget\/\.test\(e\.message\)\) throw e;/.test(bs) && /NO GAIN SPENDS THE BUDGET \(\$\{m\.why\}\)`\); words\.push\(\{ rv: m\.rv, word: null \}\); continue; \}/.test(bs)
+        && /w = P\.readMatch136\(mD, mS\)/.test(bs) && /P\.readMatches136\(words\)/.test(bs) && /READING 3: NOT MADE \(reading 1 found no inhibition\)/.test(bs));
+    if (has) {
+        const r = JSON.parse(fs.readFileSync(out, "utf8")), rd = RUN93("--gf", "--per-cell", "--s3c", "--read"), p90 = r.fly.find((p) => p.sizeDeg === 90), m90 = r.model.find((m) => m.sizeDeg === 90);
+        ok("!! the committed run: the figure's points as read; the model heldInhibition138 at each size; s the 90 deg ratio; W* weightFit138 of the fly; four matches, each gain pvlpGainScaled138 at that s; BASE and NONE Part 136's (gain-free)",
+            r.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 138" && r.W_i1 === K.W_i1 && JSON.stringify(r.fly) === JSON.stringify(fig.points.map((p) => ({ sizeDeg: p.sizeDeg, meanMv: p.meanMv, semMv: p.semMv })))
+            && r.model.every((m, i) => m.sizeDeg === G.sizes[i] && JSON.stringify({ v: m.v, w: m.w }) === JSON.stringify(P.heldInhibition138(G.sizes[i]))) && r.s === p90.meanMv / m90.w && r.wStar === P.weightFit138(r.fly)
+            && Array.isArray(r.matches) && r.matches.map((m) => m.rv).join() === G.matches.join()
+            && r.matches.every((m) => m.gain ? JSON.stringify(m.gain) === JSON.stringify(P.pvlpGainScaled138(m.rv, tr(m.rv), pos.scale, r.s)) && m.rows.every((y, i) => y.base === g136.matches[2].rows[i].base && y.none === g136.matches[2].rows[i].none) : m.rows === null));
+        const fly4b = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig4b.json"), "utf8")), tF = (rv) => fly4b.points.find((q) => Math.abs(q.rv - rv) < 1e-12).tPeakMs / 1000;
+        const err = (m, f) => m.rows.reduce((acc, y) => acc + Math.abs(y[f] - tF(y.rv)), 0) / m.rows.length, words = r.matches.map((m) => ({ rv: m.rv, word: m.gain ? P.readMatch136(err(m, "div"), err(m, "sub")) : null }));
+        const esc = (x) => x.replace(/[()?]/g, "\\$&");
+        ok("!! --read prints readings 1, 2 and 3, each the word the gate computes from the committed run (reading 3 per match from its own mean errors, and over the matches)",
+            rd.status === 0 && new RegExp("READING 1 \\(an inhibition LPLC2 does not drive\\?\\): " + esc(P.readInhibition138(p90))).test(rd.stdout) && new RegExp("READING 2 \\(the printed weight\\): " + esc(P.readPrinted138(m90.w, p90))).test(rd.stdout)
+            && JSON.stringify([...rd.stdout.matchAll(/-> READING 3: ([A-Z ]+);/g)].map((x) => x[1])) === JSON.stringify(words.filter((w) => w.word).map((w) => w.word))
+            && rd.stdout.includes("READING 3 (over the matches): " + P.readMatches136(words)));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--s3c", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --s3c --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
