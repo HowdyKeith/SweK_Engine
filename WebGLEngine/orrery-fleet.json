@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "f2a7ea14aab9e32c1e548d650b87a3d840120c2d",
+ "head": "0e986252e93ecc6cdd24cf9946baf019613b74b3",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,8 +25,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1507291,
-    "sha": "05d8e37e642eef3217ec71dc99dca220c6451e45"
+    "bytes": 1508939,
+    "sha": "f031c3a5ba73fda302af191d282bb4b63b58c2df"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -501,8 +501,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1507291,
-    "sha": "05d8e37e642eef3217ec71dc99dca220c6451e45"
+    "bytes": 1508939,
+    "sha": "f031c3a5ba73fda302af191d282bb4b63b58c2df"
    },
    {
     "path": "clients.html",
@@ -511,8 +511,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 932813,
-    "sha": "05d8e37e642eef3217ec71dc99dca220c6451e45"
+    "bytes": 940713,
+    "sha": "a045f0fdaad97ff78fdba2614596333c982f487c"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -913,6 +913,11 @@
     "sha": "d8f05408425fbe19dbb4eee245a443bc529098bc"
    },
    {
+    "path": "brain/crabOffsets64Agg.mjs",
+    "bytes": 5877,
+    "sha": "eb951ae266c7fe3ac865e568aeca36a40da80800"
+   },
+   {
     "path": "brain/crabOrder42Agg.mjs",
     "bytes": 6666,
     "sha": "75b2d0aaa7623342a025da5d0e0f4a4d88cce10e"
@@ -1058,8 +1063,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1507291,
-    "sha": "05d8e37e642eef3217ec71dc99dca220c6451e45"
+    "bytes": 1508939,
+    "sha": "f031c3a5ba73fda302af191d282bb4b63b58c2df"
    },
    {
     "path": "aquarelle.html",
@@ -1278,7 +1283,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3841742,
+    "bytes": 3842310,
     "sha": "a5b740fccc0c7fad967b0907ba4f63b266452333"
    },
    {
@@ -1413,8 +1418,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 932813,
-    "sha": "05d8e37e642eef3217ec71dc99dca220c6451e45"
+    "bytes": 940713,
+    "sha": "a045f0fdaad97ff78fdba2614596333c982f487c"
    },
    {
     "path": "shipavatar.html",
