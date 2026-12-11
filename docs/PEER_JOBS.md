@@ -15,6 +15,7 @@ Keith: push a job file to a git folder; whichever SweK peer is free picks it up,
 | `results/<id>/` | `done.json` and the result files (`rig-out/*.zip`, `peerjob.log`); a file above 90 MB is left out and named under `skipped` |
 | `state/<id>/` | the job's data files (`head-to-head<round>-state-<seed>.json`, `-search.jsonl`, results), shared at every beat so ANY peer can resume it; removed when the job finishes |
 | `attempts/<id>.json` | how many times a run failed, by whom, and when |
+| `paused/<id>.json` | a job stopped for a run-now job: by which peer, for which job, and when; no attempt is counted, and it goes when the job is taken again or finishes (2026-12-11) |
 | `peers/<name>.json` | what each peer is doing now (idle, or the job, round and phase) and when it was last seen |
 
 ## A job is not a command
@@ -138,6 +139,37 @@ Keith: "will i have to approve each new requests manually each time you want to 
 - Gate: `ui/dockNotify-selfcheck.mjs` (the card, the words, the docks' hooks, and a live page in Chromium against a stub bridge). The bridge's routes are in `peerJobsBridge-selfcheck.mjs` section 11; `pending` and `approve --digest` are in `peerJobs-selfcheck.mjs`.
 - **Not checked here:** the real server's trust decision (a stub answers in the gate) and the real dock's look. A real request approved from a card on a real box has not been tried yet: that is the first approval Keith makes with it.
 
+## Run-now jobs: pre-emption (2026-12-11)
+Keith: "Would the rig runner be able to keep polling after taking a job, and if a new rig job came in with a RUN Now priority, such as a publish verify, could it pause current job and pick up the new RUN now job?"
+- **Asking for one.** `submit` or `request` a gate or a verify with `--preempt`. The job carries `preempt: true`, and `status` marks it RUN NOW. Only a gate or a verify may pre-empt. Both are short and run under a time limit, so a paused job waits a bounded time. A rounds, selftest or study job with `--preempt` is refused.
+- **What a busy peer does.** While it runs a rounds, selftest or study job, `watch` looks at the queue again every `--interval` seconds (120 by default), as well as sending its 10-minute beat. When it finds a run-now job it would run:
+  1. It **claims the run-now job first**. If another peer wins that claim, nothing is stopped.
+  2. It **stops the running job's whole process tree**: `taskkill /T` on Windows, the process group elsewhere. The job is stopped, not suspended. Running both at once would skew the run-now job's timings (a publish verify records them), and suspending a process is fragile on Windows.
+  3. It **pauses the job on the queue**. The claim is released and `paused/<id>.json` is written. **No attempt is counted**, so a pause never uses up one of the three tries.
+  4. It **runs the run-now job**, then goes on as usual. The paused job is free again, and whichever peer takes it next resumes it (`status` lists it as paused until then).
+- **An idle peer goes first.** When another peer is idle, seen within the last 30 minutes, and not ruled out by the job's target (peers named, platform, GPU), it gets 300 s from when the busy peer first saw the job to take it. Only after that does the busy peer pause its own job. A run-now job that no idle peer can take is handled at the next look.
+- **Never paused:** a running gate or verify. Either would start again from nothing.
+- **What a pause costs, by kind:**
+
+  | Kind | What is lost |
+  |---|---|
+  | rounds | The iterations since the last shared state (the beat, every 10 minutes, or the searches' own save every 50 iterations), as after any interruption. |
+  | study (fly) | The scenes already rendered stay in the peer's cache (`~/.swek/peerjobs/cache/<id>`, outside the checkout), but the training or test step in progress starts again. A different peer taking it starts with an empty cache. |
+  | selftest | Starts again. |
+
+- **A job that ends on its own** with exit 0, just as it is stopped, is its result as ever. The run-now job runs after it.
+- `--once` counts the run-now job as its one run, and leaves the paused job for the next watch.
+- **Gate:** `peerJobs-selfcheck.mjs` section 17 covers:
+  - the field and its kinds;
+  - the order (a run-now job comes before every priority);
+  - `P.preemptFor`, including the 300 s an idle peer gets;
+  - `Q.pause` on a real git repository;
+  - the command end to end. A peer runs a selftest whose stand-in hangs with a child of its own. A run-now gate is submitted. The peer stops both processes before the gate begins (the gate checks), pauses the selftest with no attempt counted, and runs the gate. The next watch resumes the selftest to ok.
+- **Not checked here:**
+  - a real Windows box (`taskkill /T` is checked by source row, as for a gate's time limit);
+  - two real peers racing for the run-now job;
+  - the SweK server's panel and the dock's card, which have no RUN NOW tick yet. A request asked with `--preempt` and approved from the card keeps it.
+
 ## Can the registered runs go through the GPU Brain interface? (measured 2026-11-23)
 **As peers, yes; as GPU compute, no.** A GPU box is already a peer (`--gpu required` targets it, `--gpu forbidden` keeps a job off it), and its CPU cores run the rounds like any other peer's. Sending the flights themselves to the GPU does not pay, for three measured reasons:
 - A head-to-head flight is the tank simulation (`render/subAquariumSim.mjs`, 4800 ticks of 1/30 s for 160 s), not a network. Timed on this machine: 49 ms per flight with a four-weight law and 62 ms with the 963-weight network, so **the network is about 13 ms (21 percent) of a flight and the other 79 percent is the simulation, which the GPU Brain does not touch**. Free inference would save at most about a fifth.
@@ -146,7 +178,7 @@ Keith: "will i have to approve each new requests manually each time you want to 
 What would help is more CPU cores: the searches are four independent seeds (each can use a core) and every evaluation is 144 independent flights. Porting the whole tank simulation to the GPU would be a project of its own.
 
 ## Known limits
-- One job at a time per peer; a cancel does not kill a run that has begun.
+- One job at a time per peer; a cancel does not kill a run that has begun. (A run-now gate or verify does stop one, and pauses it: above.)
 - Results go back into git: fine for zips of a few MB, not for gigabytes (large files would need LFS or a different store).
 - The queue checkout is the peer's own and is reset to the remote at every step; do not keep anything in it.
 - A rig that is not allowed to reach the git remote cannot take part.

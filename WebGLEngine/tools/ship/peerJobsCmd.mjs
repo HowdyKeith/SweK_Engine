@@ -4,6 +4,9 @@
 //   node tools/ship/peerJobsCmd.mjs plan --file tools/ship/rigOrder.json [--dry-run] [--commit <sha>] [--replace-unverified: re-sign, from the plan, jobs this key cannot verify]     submit a whole ORDERED plan: one job per round, priority = the order (peers take the highest priority first, free peers take different rounds at once)
 //   node tools/ship/peerJobsCmd.mjs status                  every job with what this peer would do with it, WHAT IS RUNNING AND ON WHICH PEER (claims and every peer's presence), the attempts, the results
 //   node tools/ship/peerJobsCmd.mjs cancel --id <job-id>    ask the peers to stop wanting it
+// 2026-12-11 -- RUN NOW: `submit` or `request` of a gate or a verify with --preempt makes it a run-now job. A peer running a long job (rounds, selftest, study) looks at the queue every --interval s, and for
+//   a run-now job it would run (an idle peer that could is given 300 s to take it first) it CLAIMS that job, stops the long job's whole tree, PAUSES it on the queue (paused/<id>.json, its claim
+//   released, NO attempt counted), runs the run-now job, and goes on; the paused job is taken again from its saved state. A gate or a verify is never paused.
 //   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--run-requests] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
 // 2026-12-07 -- GATE REQUESTS (a gate job runs one *-selfcheck.mjs at its commit, with a time limit; its verdict ok, red or timeout is the result and is never retried):
 //   node tools/ship/peerJobsCmd.mjs request --gate <path under WebGLEngine/>-selfcheck.mjs [--platform win32] [--peers a,b] [--timeout-s 600] [--id <id>] [--commit <sha, default HEAD>] [--note "..."] [--by <name>]
@@ -76,7 +79,7 @@ const probeStale = (now) => !probe || !(now - Date.parse(probe.at) <= P.PROBE_FR
 const caps = () => ({ name: val("--name", os.hostname().replace(/[^\w.-]/g, "-").slice(0, 40)), host: os.hostname(), cores: os.cpus().length, cpu: (os.cpus()[0] || {}).model || "", gpu: gpuHere(), platform: process.platform, ...(probe ? { probe } : {}) });
 const say = (s) => console.log(s);
 const SELF_ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");   // the WebGLEngine folder of THIS checkout: where an approval of what this runner lists is run from
-const kindOf = (s) => ` [${s.kind}${s.rounds ? " " + s.rounds.join(",") : ""}${s.gate ? " " + s.gate + " at " + String(s.commit).slice(0, 10) : ""}${s.kind === "verify" ? (s.shipVersion ? " " + s.shipVersion : "") + " at " + String(s.commit).slice(0, 10) : ""}, priority ${s.priority || 0}, by ${s.by}]`;
+const kindOf = (s) => ` [${s.kind}${s.rounds ? " " + s.rounds.join(",") : ""}${s.gate ? " " + s.gate + " at " + String(s.commit).slice(0, 10) : ""}${s.kind === "verify" ? (s.shipVersion ? " " + s.shipVersion : "") + " at " + String(s.commit).slice(0, 10) : ""}, priority ${s.priority || 0}${s.preempt ? ", RUN NOW" : ""}, by ${s.by}]`;
 // 2026-12-07: the jobs AND the requests; P.mayRun says which this peer may run (a job whose signature verifies; a request only with --run-requests), and only those are decided
 const table = (st, c, now, busy, runRequests = false) => {
     const jobIds = new Set(st.jobs.filter((j) => j.spec && P.isId(j.spec.id)).map((j) => j.spec.id));
@@ -208,6 +211,8 @@ async function runJob(job, c, opts = {}) {
     for (const rel of P.LINKED_DIRS) { const from = path.join(eng, "WebGLEngine", ...rel.split("/")), to = path.join(work, "WebGLEngine", ...rel.split("/")); if (fs.existsSync(from) && fs.existsSync(path.dirname(to)) && !fs.existsSync(to)) { try { fs.symlinkSync(from, to, process.platform === "win32" ? "junction" : "dir"); } catch (e) { say(`[peerjobs] ${rel} not linked into the checkout: ` + e.message); } } }
     // 2026-12-07: a GATE job runs its one gate with a time limit (P.GATE_TIMEOUT_S unless it names one); a gate that is not at the commit is a final failure, not a run to try again
     const gate = job.kind === "gate" || job.kind === "verify", limitS = P.limitOf(job);
+    // 2026-12-11 -- PRE-EMPTION: a job of a preemptible kind run by `watch` (opts.urgentOf) leads its own process group too, so a run-now job can stop its whole tree
+    const urgentOf = !gate && P.preemptible(job.kind) && typeof opts.urgentOf === "function" ? opts.urgentOf : null, group = !!limitS || !!urgentOf;
     const script = path.join(work, "WebGLEngine", ...P.argvFor(job, c)[0].split("/"));
     if (gate && !fs.existsSync(script)) return { res: fail(`${job.kind === "gate" ? "the gate " + job.gate : "tools/ship/verify.mjs"} is not at commit ${job.commit.slice(0, 10)}`, true), work, eng };
     const andAfter = job.kind === "verify" && job.afterVerdict === true;
@@ -228,20 +233,26 @@ async function runJob(job, c, opts = {}) {
     // it runs (every head, as versionPreflight's FETCH_ALL: a refspec, so a narrowed clone gets them too; no --depth, which would cut a shallow worktree's history further).
     if (job.kind === "verify") { const fr = io.git(["fetch", "--quiet", "origin", "+refs/heads/*:refs/remotes/origin/*"], { cwd: work }), l = fr.status === 0 ? "[peerjobs] every branch head fetched again, after this peer's own pushes to peer-jobs" : "[peerjobs] could NOT fetch the branch heads again (verify's version check may see a stale view): " + P.gitWords(fr.stderr || fr.stdout, 150); say(l); fs.writeSync(out, l + "\n"); }
     const timer = setInterval(tick, P.BEAT_S * 1000);
+    // 2026-12-11 -- PRE-EMPTION: every watch interval the queue is looked at again; when opts.urgentOf hands back a run-now job (claimed for this peer already), this job's whole tree is stopped and it is
+    // handed back PAUSED (watch releases its claim with no attempt counted, then runs the run-now job)
+    let paused = null;
+    const poll = urgentOf ? setInterval(() => { if (paused || !ch) return; try { const u = urgentOf(job); if (u) { paused = u; say(`[peerjobs] ${job.id}: stopping it for the run-now job ${u.job.id}`); killTree(ch); } } catch (e) { say("[peerjobs] the run-now check failed: " + e.message); } }, Math.max(1000, opts.pollMs || 120000)) : null;
     // a gate leads its own process group (Windows: taskkill /T), so the time limit, or a stop of this watcher, kills it with every process it started
     let ch = null, killer = null, timedOut = false;
     const onStop = () => { if (ch) killTree(ch); process.exit(143); };
-    if (limitS) { process.on("SIGTERM", onStop); process.on("SIGINT", onStop); }
-    const runNode = (args, ms) => new Promise((resolve) => { ch = spawn(process.execPath, args, { cwd: path.join(work, "WebGLEngine"), stdio: ["ignore", out, out], ...(limitS ? { windowsHide: true, detached: process.platform !== "win32" } : {}) }); if (limitS) killer = setTimeout(() => { timedOut = true; killTree(ch); }, Math.max(1, ms)); ch.on("close", (x) => { clearTimeout(killer); resolve(x === null ? 1 : x); }); ch.on("error", () => { clearTimeout(killer); resolve(1); }); });
+    if (group) { process.on("SIGTERM", onStop); process.on("SIGINT", onStop); }
+    const runNode = (args, ms) => new Promise((resolve) => { ch = spawn(process.execPath, args, { cwd: path.join(work, "WebGLEngine"), stdio: ["ignore", out, out], ...(group ? { windowsHide: true, detached: process.platform !== "win32" } : {}) }); if (limitS) killer = setTimeout(() => { timedOut = true; killTree(ch); }, Math.max(1, ms)); ch.on("close", (x) => { clearTimeout(killer); resolve(x === null ? 1 : x); }); ch.on("error", () => { clearTimeout(killer); resolve(1); }); });
     const tRun = Date.now(), code = await runNode(argv, limitS * 1000);
     // 2026-12-07 (Keith: "afterverdict too."): a verify that asks for it goes on to afterVerdict in THIS checkout (the timing record as verify left it), only after ALL GREEN, in what is left of the one limit
     let after = null;
     if (andAfter && code === 0 && !timedOut) { fs.writeSync(out, "\n[peerjobs] verify ALL GREEN: tools/ship/afterVerdict.mjs next, in this checkout\n"); after = { code: await runNode([...P.AFTER_VERDICT_ARGV], limitS * 1000 - (Date.now() - tRun)), timedOut }; }
-    if (killer) clearTimeout(killer); if (limitS) { process.off("SIGTERM", onStop); process.off("SIGINT", onStop); }
-    clearInterval(timer); fs.closeSync(out);
+    if (killer) clearTimeout(killer); if (group) { process.off("SIGTERM", onStop); process.off("SIGINT", onStop); }
+    clearInterval(timer); if (poll) clearInterval(poll); fs.closeSync(out);
     for (const b of boxFiles) if (fs.existsSync(b.tree)) { fs.mkdirSync(path.dirname(b.mine), { recursive: true }); fs.copyFileSync(b.tree, b.mine); }
     if (gate) { const lg = readHead(logf, 16e6), g0 = P.gateOutcome(code, after ? false : timedOut, limitS, lg, job.kind === "gate" ? "the gate" : "verify"), g = andAfter ? P.afterVerdictOutcome(g0, after ? after.code : null, after ? after.timedOut : false, lg) : g0; return { res: { status: g.status, final: true, exit: after ? after.code : code, seconds: (Date.now() - t0) / 1000, files: [{ from: logf, to: "peerjob.log" }], note: g.note }, work, eng }; }
     try { const sv = saveStateOf(job, rr); say(`[peerjobs] saved ${sv.files} data file(s)${sv.ok === false ? ", NOT shared: " + sv.why : ""}`); } catch (e) { say("[peerjobs] final state save failed: " + e.message); }
+    // 2026-12-11: stopped for a run-now job, it is no result: handed back paused. (One that ended by itself, exit 0, before the stop reached it is its result as ever, and the run-now job runs after.)
+    if (paused && code !== 0) return { paused, work, eng };
     const files = [{ from: logf, to: "peerjob.log" }], ro = path.join(work, "WebGLEngine", "rig-out");
     if (fs.existsSync(ro)) for (const f of fs.readdirSync(ro)) if (fs.statSync(path.join(ro, f)).isFile()) files.push({ from: path.join(ro, f), to: "rig-out/" + f });
     // 2026-11-30: a rounds job is ok only when every round handed back data (P.roundData): a round with no zip has its data files attached as they are, and a
@@ -253,7 +264,7 @@ async function runJob(job, c, opts = {}) {
         if (rd.missing.length) { status = "failed"; note = "no data for " + rd.missing.map((n) => "H" + n).join(", ") + " (no zip and no head-to-head<n>.json)"; }
     }
     const res = { status, exit: status === "ok" ? code : (code || 1), seconds: (Date.now() - t0) / 1000, files, note };
-    return { res, work, eng };
+    return { res, work, eng, paused };
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (cmd === "init") {
@@ -271,6 +282,7 @@ if (cmd === "init") {
     if (spec.kind === "verify" && has("--fresh-clone")) spec.freshClone = true;
     if ((spec.kind === "gate" || spec.kind === "verify") && val("--timeout-s")) spec.timeoutS = Number(val("--timeout-s"));
     if (val("--priority")) spec.priority = Number(val("--priority")); if (val("--after")) spec.after = val("--after").split(","); if (val("--expires")) spec.expires = val("--expires"); if (val("--workers")) spec.workers = Number(val("--workers")); if (has("--no-zip")) spec.zip = false; if (val("--note")) spec.note = val("--note");
+    if (has("--preempt")) spec.preempt = true;   // 2026-12-11: a run-now gate or verify (P.preemptFor)
     const r = Q.submit(io, q, spec, k); say(r.ok ? `submitted ${spec.id} at commit ${spec.commit.slice(0, 10)}` : `NOT submitted: ${r.why}`); process.exitCode = r.ok ? 0 : 1;
 } else if (cmd === "plan") {
     const k = key(); if (!k) { console.error(`no signing key: put one in ${keyFile} or SWEK_PEERJOBS_KEY`); process.exit(2); }
@@ -292,6 +304,7 @@ if (cmd === "init") {
     say(`this peer: ${c.name}, ${c.cores} cores, ${c.cpu}, GPU ${c.gpu ? "yes" : "no"}`);
     for (const t of table(st, c, now, false, has("--run-requests"))) say("  " + t.line);
     for (const l of P.whoLines(st, now)) say("  " + l);
+    for (const [id, z] of Object.entries(st.paused || {})) say(`  paused ${id}: by ${z.peer} at ${z.at}, for the run-now job ${z.for} (no attempt counted; the next peer to take it resumes it)`);
     for (const [id, a] of Object.entries(st.attempts || {})) say(`  attempts ${id}: ${a.n} of ${P.MAX_ATTEMPTS}, last by ${a.peer} (exit ${a.exit}) at ${a.at}`);
     for (const [id, d] of Object.entries(st.done)) say(`  result ${id}: ${d.status} by ${d.peer} in ${Math.round(d.seconds)} s, ${d.files.length} files`);
 } else if (cmd === "cancel") {
@@ -306,6 +319,7 @@ if (cmd === "init") {
     if (isV && has("--after-verdict")) spec.afterVerdict = true;
     if (isV && has("--fresh-clone")) spec.freshClone = true;
     if (val("--timeout-s")) spec.timeoutS = Number(val("--timeout-s")); if (val("--priority")) spec.priority = Number(val("--priority")); if (val("--expires")) spec.expires = val("--expires"); if (val("--note")) spec.note = val("--note");
+    if (has("--preempt")) spec.preempt = true;   // 2026-12-11: a run-now request (P.preemptFor), once it is approved or runs on an opted-in peer
     const bad = P.validateRequest(spec); if (bad.length) { console.error("NOT requested: " + bad[0]); process.exit(1); }
     const what = isV ? "tools/ship/verify.mjs" : gate;
     for (const w of [what, ...(spec.afterVerdict ? P.AFTER_VERDICT_ARGV : [])]) if (io.git(["cat-file", "-e", `${commit}:WebGLEngine/${w}`], { cwd: eng0 }).status !== 0) { console.error(`NOT requested: ${w} is not at commit ${commit.slice(0, 10)}`); process.exit(1); }
@@ -392,14 +406,27 @@ if (cmd === "init") {
         await sleep(pollMs);
     }
 } else if (cmd === "watch") {
-    ensureQueue(); reprobe(); let c = caps(); const interval = Number(val("--interval", 120)) * 1000, runReq = has("--run-requests"); say(`[peerjobs] watching ${dir} as ${c.name} (${c.cores} cores, GPU ${c.gpu ? "yes" : "no"})${runReq ? ", RUNNING UNSIGNED GATE AND VERIFY REQUESTS" : ""}${has("--dry-run") ? " (DRY RUN)" : ""}`);
+    ensureQueue(); reprobe(); let c = caps(); const interval = Number(val("--interval", 120)) * 1000, runReq = has("--run-requests");
+    // the job's checkout removed after a run, or after a pause (2026-12-07: a fresh clone is no worktree: removed as a folder)
+    const dropWork = (r) => { if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); fs.rmSync(r.work + ".log", { force: true }); } };
+    // 2026-12-11 -- PRE-EMPTION: what a running job's poll asks (runJob's opts.urgentOf): the queue as it is now (requests a session approval covers are signed first, as below), and a run-now job this peer
+    // would run (P.preemptFor), CLAIMED for this peer before anything is stopped -- a claim another peer wins stops nothing
+    const seen = new Map();
+    const urgentOf = (cur) => {
+        Q.sync(io, q); if (autoApprove(Q.read(io, q), key())) Q.sync(io, q);
+        const st = Q.read(io, q), now = Date.now(), u = P.preemptFor(cur, table(st, c, now, false, runReq).filter((t) => t.ok), { peers: st.peers, self: c.name, seen, now });
+        if (!u) return null;
+        const cl = Q.claim(io, q, u.job, c, Date.now());
+        if (!cl.won) { say(`[peerjobs] run-now job ${u.job.id} not claimed (${cl.why}): ${cur.id} goes on`); return null; }
+        return u;
+    }; say(`[peerjobs] watching ${dir} as ${c.name} (${c.cores} cores, GPU ${c.gpu ? "yes" : "no"})${runReq ? ", RUNNING UNSIGNED GATE AND VERIFY REQUESTS" : ""}${has("--dry-run") ? " (DRY RUN)" : ""}`);
     for (;;) {
         if (probeStale(Date.now())) { reprobe(); c = caps(); }
         Q.sync(io, q); if (autoApprove(Q.read(io, q), key())) Q.sync(io, q);
         const st = Q.read(io, q), now = Date.now(), rows = table(st, c, now, false, runReq);
         for (const t of rows) say("  " + t.line);
         try { Q.presence(io, q, c, null, Date.now()); } catch (e) { say("[peerjobs] presence not pushed: " + e.message); }
-        const next = P.pick(rows.filter((t) => t.ok));
+        let next = P.pick(rows.filter((t) => t.ok));
         if (next && has("--dry-run")) { say(`[peerjobs] would run ${next.job.id}`); break; }
         if (next && next.job.target.adapter) {
             // 2026-12-05: a job that names a GPU class is claimed only on a probe taken NOW -- a driver or browser update since the last one is caught here, not mid-run
@@ -411,7 +438,15 @@ if (cmd === "init") {
             const cl = Q.claim(io, q, next.job, c, Date.now());
             if (!cl.won) { say(`[peerjobs] did not get ${next.job.id}: ${cl.why}`); if (has("--once")) break; continue; }
             say(`[peerjobs] claimed ${next.job.id}`);
-            const r = await runJob(next.job, c, { unsigned: next.unsigned === true });
+          // 2026-12-11 -- PRE-EMPTION: a job handed back paused releases its claim (no attempt counted), and the run-now job it was stopped for, already claimed, runs next in this loop; a gate or verify is
+          // never paused, so this goes round at most twice. With --once the run-now job is the one run.
+          for (;;) {
+            const r = await runJob(next.job, c, { unsigned: next.unsigned === true, urgentOf, pollMs: interval });
+            if (r.paused && !r.res) {
+                let pz; try { pz = Q.pause(io, q, next.job.id, c, r.paused.job.id, Date.now()); } catch (e) { pz = { ok: false, why: e.message }; }
+                say(`[peerjobs] ${next.job.id}: PAUSED for ${r.paused.job.id}${pz.ok ? " (its claim released, no attempt counted: it is taken again from its saved state)" : ", the pause NOT PUSHED: " + pz.why + " (its claim goes stale, and it is taken again then)"}`);
+                dropWork(r); next = r.paused; say(`[peerjobs] claimed ${next.job.id} (run now)`); continue;
+            }
             const outcome = r.res || r;
             // 2026-12-07: a FINAL outcome (a gate's verdict, or a failure no retry can mend) is the result at once; any other failure is an attempt
             // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: the queue's git could not write its index on a full disk, and the throw skipped saying why the job stopped and removing its clone):
@@ -419,7 +454,11 @@ if (cmd === "init") {
             let fin; try { fin = outcome.final || outcome.status === "ok" ? Q.finish(io, q, next.job.id, c, outcome, Date.now()) : Q.fail(io, q, next.job.id, c, outcome, Date.now()); } catch (e) { fin = { ok: false, threw: true, why: e.message }; process.exitCode = 1; }
             if (fin.threw) say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.note ? " (" + outcome.note + ")" : ""}, RESULT NOT PUSHED: ${fin.why}. The claim is still this peer's: its next watch runs the job again`); else say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.final && outcome.note ? " (" + outcome.note + ")" : ""}${outcome.final || outcome.status === "ok" ? (fin.ok ? ", result pushed" : ", RESULT NOT PUSHED: " + fin.why) : (fin.final ? `, failed ${fin.n} times: the failure is the result` : `, attempt ${fin.n} of ${P.MAX_ATTEMPTS}: another go from the saved state after ${P.RETRY_S} s`)}`);
             try { Q.presence(io, q, c, null, Date.now(), 0); } catch (e) {}
-            if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); fs.rmSync(r.work + ".log", { force: true }); }   // 2026-12-07: a fresh clone is no worktree: removed as a folder
+            dropWork(r);
+            // 2026-12-11: a job that ended by itself as the run-now job was claimed for it is its result (above), and the run-now job runs next
+            if (r.paused) { next = r.paused; say(`[peerjobs] claimed ${next.job.id} (run now)`); continue; }
+            break;
+          }
             if (has("--once")) break; continue;
         }
         if (has("--once")) { say("[peerjobs] nothing to run"); break; }
