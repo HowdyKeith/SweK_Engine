@@ -5084,3 +5084,30 @@ First contact is at step 11. From then on, the reference's minimum is 1e-3 to 4e
 - P4 (60%): under the frozen yardstick, NeDO-20 has no step over 0.1 before step 100.
 
 **What it can't say.** A pass means NeDO solves its own contact model well, not that its contact model is the right one. Whether friction's load derivative belongs in the energy is a modelling choice NeDO made, and the full-energy gaps stay as they are.
+
+## Round H123, RESULT (2026-12-11) -- NOT WEIGHED on check 1
+
+**Verdict: NOT WEIGHED.** Check 1 failed. The fixed point reached the 1e-8 bar on 271, 265 and 272 of 300 steps on NeDO-5, -10 and -20's trajectories (90.3%, 88.3% and 90.7%), short of the registered 95%. Its other half held: every step ended at most 3.3e-8, under 5e-8. Checks 2–4 passed:
+- **Check 2:** NeDO-20's full-energy gaps reproduce H121's 20-iteration series bit for bit at all 300 steps.
+- **Check 3:** every arm stayed finite with its pins held.
+- **Check 4:** no frozen gap went below 0. The smallest were 9.5e-7, 7.1e-11 and 1.1e-13.
+
+The feasibility trial ran along the reference's own trajectory, where the bar held on 97% of steps. NeDO's trajectories rest on the sphere differently, and there it held on about 90%.
+
+**Numbers, not weighed:**
+
+| Arm | Frozen median | Frozen largest | First frozen step over 0.1 | Full median | Full largest | First full step over 0.1 | NeDO gradient left (median / largest, share of start) |
+|---|---|---|---|---|---|---|---|
+| NeDO-5 | 2.28e-2 | 0.147 | 11 | 5.01e-2 | 0.519 | 11 | 5.3e-2 / 0.94 |
+| NeDO-10 | 6.16e-4 | 1.24e-2 | none | 5.12e-2 | 0.404 | 79 | 7.3e-3 / 9.4e-2 |
+| NeDO-20 | 1.82e-6 | 4.07e-3 | none | 1.66e-2 | 0.543 | 79 | 8.8e-4 / 9.2e-2 |
+
+Read against the cloth key (median ≤ 0.01, largest ≤ 0.1), NeDO-10 and NeDO-20 would be accepted on NeDO's own fixed point and NeDO-5 refused. On the full energy, all three are refused, as in H121. More iterations take NeDO steadily closer to its own fixed point: the largest frozen gap falls 0.147 → 0.0124 → 0.0041. So the note's explanation fits: DRAPE's failure is the difference between NeDO's friction model and the full energy's, not NeDO failing to converge. That conclusion is not weighed, because the yardstick missed its registered bar.
+
+**Predictions** (P1 can't be graded under NOT WEIGHED; P2–P4 are read off the unweighed numbers):
+- P1 (40%): not graded. NeDO-20 would be accepted.
+- P2 (85%): hit. 4.07e-3 is below 0.543.
+- P3 (70%): hit. 0.147 → 4.07e-3.
+- P4 (60%): hit. No frozen step over 0.1 at 20 iterations.
+
+**What the misses cost.** A missed step stops with NeDO's gradient at 1–3.3e-8 instead of 1e-8. At NeDO-20's median gap that's far below anything the key reads, but the bar was registered and it was missed. Weighing these numbers would need a new round with a yardstick that meets its bar on NeDO's own trajectories, registered before it runs. That round could only re-grade, since these gaps have now been seen.
