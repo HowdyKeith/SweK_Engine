@@ -51,12 +51,18 @@
 //                   r_P, the variants of (IV)) and its refusals; the command's --t4t5-status
 //  47  PART 122      discs that pop on: the lines as registered; the timeline and stimulus; gfOnTimeline IS gfWithPvlp011 on a loom, form by form; the share; both readings at their edges;
 //                   the command's --pop-on (refusals, run once) and the committed run's own arithmetic
+//  48  PART 132      discs growing at a constant angular velocity: the lines as registered and read off S4A; the timeline is the GF stimulus frame by frame; readings 0 and 1 at
+//                   their edges; the command's --edge-velocity (refusals, the figure file's check, run once) and the committed run's own arithmetic
 // 2026-12-08 -- PART 129 (section 46): 42 mutants, 42 red by name, each on a gate that printed its pass/fail line: Q1 mostly at 0.6 2 | Q2 not at 0.2 2 | Q3 groups of 19 5 | Q4 groups of 21 5 | Q5
 // 2026-12-11 -- PART 122 (section 47): 16 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored, 16 red by name: S1 PART at 0.31 2 | S2 NEARER by 0.25 1 |
 //   S3 half at 0.4 2 | S4 held 0.19 s 2 | S5 the disc one frame late 1 | S6 thetaDot 1e-9 1 | S7 the population read one frame late 1 | S8 silenced at W_LPLC2 x 0.001 1 | S9 PART at > not >= 1 | S10 the half-size clause dropped 1 |
 //   S11 NEARER with no margin 1 | S12 a half size for an all-zero series 1 | S13 the mean error signed 1 | S14 the write's trace check disabled 1 | S15 --pvlp011 let through with --pop-on 1 | S16 the run-once refusal's words 1.
 //   FINDINGS ON THE WAY, FIXED, THEN RE-SABOTAGED: S9 first went 0 red (the edge fixture's 1.3 - 1 is 0.30000000000000004, so > passed too; the fixture is now 0.3 - 0 exactly),
 //   and S14 first went 0 red (the source check matched the .some(...) text even behind `false &&`; it now matches the whole condition). S3 and S16 first named patterns found more than once and were rerun on unique ones.
+// 2026-12-11 -- PART 132 (section 48): 15 mutants of brain/lplc2Population.mjs and tools/ship/takeLplc2Population.mjs, each alone on a backup copy and restored, 15 red by name on the first pass:
+//   T1 a velocity 1500 for 2000 4 | T2 floor 0.09 2 | T3 ranges 1.9 2 | T4 one growth frame too many 2 | T5 theta one step late 1 | T6 floor at > 1 | T7 ranges at > 1 | T8 the half-velocity clause dropped 1 |
+//   T9 PART at > 1 | T10 the figure file's factor unchecked 1 | T11 reading 1 made when L does not range 1 | T12 L_pk from r/v 80 ms 1 | T13 --pop-on let through 1 | T14 readRange132's length check dropped 1 |
+//   T15 the dry run's run-once words 1. Every pattern was checked to occur exactly once before the run.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -1797,5 +1803,44 @@ console.log("\n47. PART 122: DISCS THAT POP ON (ACHE 2019 FIGURE S3B), DIV AGAIN
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--pop-on", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --pop-on --write/.test(rd.stderr); })());
 }
 
+console.log("\n48. PART 132: DISCS GROWING AT A CONSTANT ANGULAR VELOCITY (ACHE 2019 FIGURE S4A'S STIMULUS), DIV AGAINST SUB");
+{
+    const G = P.EDGEVEL132, figF = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS3dS4a.json"), "utf8"));
+    ok("!! the lines as registered and read: 100, 500, 1000, 2000 deg/s (S4A's labels), 0 to 90 deg, factor 1 (column 1 measured near 100); floor 0.1, ranges x2, PART at 0.3 mV, half at 0.5; frozen; no fly number kept (S3D labels none)",
+        G.velocities.join() === "100,500,1000,2000" && G.theta1 === 90 && G.floor === 0.1 && G.ranges === 2 && G.part === 0.3 && G.half === 0.5 && G.forms.join() === "div,sub,base,none" && Object.isFrozen(G) && Object.isFrozen(G.velocities)
+        && JSON.stringify(figF.velocities.S4A) === JSON.stringify(G.velocities) && figF.velocities.shared.length === 0 && figF.flyNumbersKept === false && figF.stimulus.factor === 1 && Math.abs(figF.stimulus.column1.measuredDegPerS - 100) <= 15);
+    const t1 = P.edgeVelocityTimeline(100), t4 = P.edgeVelocityTimeline(2000), st = GF.constantVelocityStimulus(500), t2 = P.edgeVelocityTimeline(500);
+    ok("!! the timeline: 20 blank frames, the growth (900 frames at 100 deg/s, 45 at 2000), 150 held; theta at each frame IS the GF stimulus' at its time; 0 before the growth, 90 after",
+        t1.n === 1070 && t1.pre === 20 && t1.move === 900 && t1.post === 150 && t4.move === 45 && t4.n === 215 && t1.theta(19) === 0 && t1.theta(20) === 0 && t1.theta(t1.n - 1) === 90
+        && Array.from({ length: t2.n }, (_, k) => k).every((k) => t2.theta(k) === st.theta(t2.t(k))) && t2.stim.thetaDot(0.01) === 500 && t2.stim.thetaDot(0.2) === 0);
+    ok("refusals: a velocity of 0 or below to the timeline", [() => P.edgeVelocityTimeline(0), () => P.edgeVelocityTimeline(-5)].every((f) => /a positive angular velocity/.test(MSG93(f))));
+    const NR = "L DOES NOT RANGE: THIS TEST CANNOT PART THE FORMS";
+    ok("!! reading 0 at its edges: the smallest at 0.1 of L_pk ranges, below it not; the largest at twice the smallest ranges, below it not; one peak a velocity; L_pk positive",
+        P.readRange132([0.1, 0.2, 0.2, 0.2], 1) === "L RANGES" && P.readRange132([0.099, 0.2, 0.2, 0.2], 1) === NR && P.readRange132([0.5, 1, 0.6, 0.7], 1) === "L RANGES" && P.readRange132([0.5, 0.99, 0.6, 0.7], 1) === NR
+        && /one peak L a velocity/.test(MSG93(() => P.readRange132([1, 2], 1))) && /L_pk is positive/.test(MSG93(() => P.readRange132([1, 2, 3, 4], 0))));
+    const NOT2 = "THEY DO NOT PART ON CONSTANT-VELOCITY DISCS";
+    ok("!! reading 1 at its edges: 0.3 mV at one velocity is PART, 0.29 not; different half velocities are PART; one share a velocity",
+        P.readPart132([0.3, 1, 1, 1], [0, 1, 1, 1]) === "PART" && P.readPart132([0.29, 1, 1, 1], [0, 1, 1, 1]) === NOT2 && P.readPart132([0.4, 0.6, 0.8, 1], [0.5, 0.6, 0.8, 1]) === "PART"
+        && /one share a velocity/.test(MSG93(() => P.readPart132([1], [1]))));
+    const out132 = path.join(ENG, "brain", "lplc2PopulationGfEdgeVelocity.json"), has32 = fs.existsSync(out132), dry = RUN93("--gf", "--per-cell", "--edge-velocity");
+    const rfs = [RUN93("--edge-velocity"), RUN93("--gf", "--edge-velocity"), RUN93("--gf", "--per-cell", "--edge-velocity", "--pop-on"), RUN93("--gf", "--per-cell", "--edge-velocity", "--pvlp011"), RUN93("--gf", "--per-cell", "--edge-velocity", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--edge-velocity", "--read", "--write"), again = has32 ? RUN93("--gf", "--per-cell", "--edge-velocity", "--write") : null;
+    ok("!! the command: the dry run names the file and that the round runs once; --edge-velocity without --gf --per-cell, or with --pop-on, --pvlp011 or --side refused; --read with --write refused; --write refused once the file exists",
+        dry.status === 0 && /brain\/lplc2PopulationGfEdgeVelocity\.json/.test(dry.stdout) && /once: Part 132 is registered/.test(dry.stdout) && rfs.every((x) => x.status === 2 && /--edge-velocity goes with --gf --per-cell alone/.test(x.stderr))
+        && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has32 || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--edge-velocity")) {'), SRC93.indexOf('if (cli.flags.has("--pop-on")) {'));
+    ok("!! the route (its block's own source): the figure file's velocities, factor and sizes checked; Part 121's gain and scale; the coupling against gfWithPvlp011 on every loom and form; Part 102's trace reproduced before any velocity; L_pk the r/v 40 ms run's; reading 1 only if L ranges; reading 2 not made",
+        bs.length > 0 && /JSON\.stringify\(fly\.velocities\.S4A\) !== JSON\.stringify\(G\.velocities\) \|\| fly\.stimulus\.factor !== 1/.test(bs) && /JSON\.stringify\(gain\) !== JSON\.stringify\(gainRun\.gain\)/.test(bs)
+        && /gfOnTimeline differs from gfWithPvlp011/.test(bs) && /if \(again\.trace\.length !== ref\.trace\.length \|\| again\.trace\.some\(\(x, i\) => x !== ref\.trace\[i\]\)\) \{ console\.error\(/.test(bs)
+        && bs.indexOf("again.trace.some") < bs.indexOf("for (const va of G.velocities)") && bs.indexOf("for (const va of G.velocities)") < bs.indexOf("fs.writeFileSync(out")
+        && /Lpk = pos\.scale \* Math\.max\(\.\.\.pos\.population\.find\(\(p\) => p\.rv === 0\.04\)\.trace\)/.test(bs) && /r0 === "L RANGES" \? P\.readPart132/.test(bs) && /READING 2 \(which is nearer the fly\?\): NOT MADE/.test(bs));
+    if (has32) {
+        const r = JSON.parse(fs.readFileSync(out132, "utf8")), g121 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), "utf8")), rd = RUN93("--gf", "--per-cell", "--edge-velocity", "--read");
+        ok("!! the committed run: Part 121's gain and scale, Part 59's delay, 83 cells, the four velocities in order, each with its own timeline's frames, every form's share its peak less its silenced peak, L's peak the scaled trace's",
+            JSON.stringify(r.gain) === JSON.stringify(g121.gain) && r.scale === g121.scale && r.delay === P.DELAY59 && r.counted === 83 && r.velocities.map((x) => x.va).join() === G.velocities.join()
+            && r.velocities.every((x) => x.trace.length === P.edgeVelocityTimeline(x.va).n && x.Lpeak === r.scale * Math.max(...x.trace) && G.forms.every((f) => x.forms[f].share === x.forms[f].peak - x.forms[f].silenced)));
+        ok("!! --read prints readings 0, 1 and 2 (2 not made, naming the figure file)", rd.status === 0 && /READING 0 \(does L range\?\): /.test(rd.stdout) && /READING 1 \(do the forms part\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): NOT MADE -- no fly number kept/.test(rd.stdout));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--edge-velocity", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --edge-velocity --write/.test(rd.stderr); })());
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

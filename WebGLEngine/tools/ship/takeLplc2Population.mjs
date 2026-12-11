@@ -255,7 +255,7 @@ if (cli.flags.has("--edge-velocity")) {   // PART 132 (registered first): discs 
     if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined || ["--pop-on", "--pvlp011", "--grid", "--calibrated", "--exchange", "--crossed-medians", "--lc4-sigmoid", "--pooled", "--ache", "--delay", "--refit"].some((f) => cli.flags.has(f))) { console.error("[takeLplc2Population] REFUSED: --edge-velocity goes with --gf --per-cell alone"); process.exit(2); }
     const out = path.join(ENG, "brain", "lplc2PopulationGfEdgeVelocity.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), gainIn = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), flyIn = path.join(ENG, "brain", "ache2019FigS3dS4a.json");
     if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
-    const G = P.EDGEV132, fly = JSON.parse(fs.readFileSync(flyIn, "utf8"));
+    const G = P.EDGEVEL132, fly = JSON.parse(fs.readFileSync(flyIn, "utf8"));
     if (JSON.stringify(fly.velocities.S4A) !== JSON.stringify(G.velocities) || fly.stimulus.factor !== 1 || fly.stimulus.thetaStartDeg !== 0 || fly.stimulus.thetaEndDeg !== G.theta1) { console.error(`[takeLplc2Population] STOPPED (Part 132's check): ${rel(flyIn)} does not give the velocities, factor 1 and 0 to ${G.theta1} degrees this route runs`); process.exit(2); }
     if (cli.flags.has("--read")) {
         if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --gf --per-cell --edge-velocity --write and commit it first`); process.exit(2); }

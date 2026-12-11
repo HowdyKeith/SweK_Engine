@@ -5794,3 +5794,57 @@ Two changes were made to the tool before it wrote, and neither printed a value:
 2. Columns 3 and 4 hold theta 0 for under 60 px, so the per-column start and end check uses runs of 20 px or more.
 
 **What the round can still say:** reading 0 (does L range?) and reading 1 (do the forms part?), which need no fly number, plus the reported BASE and NONE shares and L's range. It cannot say which form is nearer the fly.
+
+## Part 133. DIVISIVE PVLP011 OR A SMALLER WEIGHT: DISCS GROWING AT A CONSTANT VELOCITY, RESULT OF PART 132 (2026-12-11; `brain/lplc2PopulationGfEdgeVelocity.json`, run once, committed unread at `dd8a742f5`, then read ONCE): **L RANGES; THEY DO NOT PART ON CONSTANT-VELOCITY DISCS** (no fly number kept)
+
+**HOW IT WAS RUN.** The figures were read first (Part 132's addendum, committed at `a8ce3c5dd`). S4A labels 100, 500, 1000 and 2000 deg/s, and S3D labels none. So by Part 132's own rule no fly number is kept and reading 2 is not made. The label was measured to be the full angle's rate (factor 1).
+
+`tools/ship/takeLplc2Population.mjs --gf --per-cell --edge-velocity --write` ran once:
+- **The stimulus:** a dark disc growing from 0 to 90 degrees at each velocity (theta = v t, `flyGfLoomModel.constantVelocityStimulus`), after 20 blank frames and held 150 ms.
+- **The model:** the right per-cell population at Ache's position (83 cells) and Part 121's gain, unchanged.
+- **The outputs:** each of DIV, SUB, BASE and NONE got its Giant Fiber peak and its LPLC2 share, and L's peak was recorded at each velocity.
+- **The identity checks** came first, as Part 122's did, and both held. The route reproduced Part 102's r/v 10 ms trace frame for frame, and `gfOnTimeline` equalled `gfWithPvlp011` on 4 looms x 4 forms.
+
+Gated in `brain/lplc2Population-selfcheck.mjs` section 48.
+
+**THE READ (once):**
+
+| velocity (deg/s) | 100 | 500 | 1000 | 2000 |
+|---|---|---|---|---|
+| L's peak, x = L / L_pk | 0.747 | 0.649 | 0.352 | 0.142 |
+| DIV share / peak (mV) | 1.13 / 1.17 | 1.07 / 1.32 | 0.68 / 1.17 | 0.32 / 0.95 |
+| SUB share / peak (mV) | 1.00 / 1.04 | 0.90 / 1.15 | 0.49 / 0.98 | 0.20 / 0.83 |
+| BASE share / peak (mV) | 1.66 / 1.83 | 1.54 / 1.84 | 0.81 / 1.40 | 0.33 / 1.09 |
+| NONE share / peak (mV) | 1.78 / 1.82 | 1.59 / 1.84 | 0.86 / 1.36 | 0.35 / 0.98 |
+
+- **READING 0: L RANGES.** The smallest x is 0.14, at least the 0.1 floor. The largest is 5.25 times the smallest, at least 2. Unlike Part 131, the population answers every velocity.
+- **READING 1: THEY DO NOT PART ON CONSTANT-VELOCITY DISCS.** The largest |DIV - SUB| is 0.19 mV, at 1000 deg/s, under the 0.3 mV threshold. Both series first reach half their largest share at 100 deg/s.
+- **READING 2: NOT MADE.** No fly number was kept, because S3D labels no velocity.
+- **Reported:**
+  - NONE's share is the largest at every velocity and BASE's next. DIV's and SUB's are smaller, since both take LPLC2's term down.
+  - The share falls with velocity in every form: the faster the disc grows, the lower L's peak.
+
+**WHY THEY DO NOT PART (an inspection after the read, using Part 132's own arithmetic, not a reading).** **Every velocity drives L below L_pk** (x from 0.14 to 0.75), and never above it. The registration expected "below ... or above", but the run went the one way only.
+
+Below L_pk the two forms cannot part by 0.3 mV with Part 121's gain:
+- DIV - SUB = x / (1 + 0.764 x) - 0.567 x, in units of L_pk.
+- That is largest at x = 0.43, at 0.080 L_pk (computed after the read from Part 121's gain).
+- With W_LPLC2 1.45 and L_pk 1.70, W_LPLC2 L_pk is 2.47 mV, so the gap is at most 0.197 mV before the smoothing, against the run's 0.19.
+
+**Part 132's own WHY paragraph held the numbers** (x = 0.5: 0.362 against 0.283) **but never turned them into millivolts against the 0.3 mV threshold. Had it done so, it would have said that only discs driving L above L_pk could part the forms.** That is said plainly here as the round's lesson. It was found after the read.
+
+**THE EXPECTATIONS, GRADED.**
+
+| Expectation | Outcome |
+|---|---|
+| Both panels readable, at least three shared velocities, about 60 % | **Missed.** S3D labels no velocity. |
+| Reading 0: L RANGES, about 70 % | **Hit.** |
+| Reading 1, given L RANGES: PART, about 70 % | **Missed.** |
+| Reading 2 | Not reached. |
+| The control peaks within 1 mV of the fly's | Not made (no fly number). |
+
+**WHAT IT SAYS.** Discs growing at 100 to 2000 deg/s cannot tell a divisive PVLP011 from a smaller LPLC2 weight in this model. That is not because the model is blind, as on pop-on discs. It is because every such disc drives the population below the height where Part 121 matched the two forms, and below that height they differ by at most about 0.2 mV. Part 121's question stays open.
+
+**What it does not say:** anything of the fly (no fly number was kept), and anything about stimuli that drive L above L_pk.
+
+**The way on (not registered; Keith's choice):** a stimulus that drives L above the r/v 40 ms peak. On the r/v looms, L's peak is 9.9e11 to 1.8e12 against L_pk's 1.84e12, so even r/v 40 ms sits at L_pk. Something larger is needed: a disc covering more of the population (a larger final size, or two looms at once). The first step would be a no-fly-number instrument check, done before any fly figure is sought: whether any stimulus the model can draw puts x above 1.42, where the forms first differ by 0.3 mV (the same arithmetic).
