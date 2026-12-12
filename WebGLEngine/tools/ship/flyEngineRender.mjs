@@ -44,6 +44,10 @@ const backend = v["--backend"] || "webgpu", pose = v["--pose"] || "p0";
 if (!["webgpu", "webgl2"].includes(backend)) refuse(`--backend ${backend} -- webgpu or webgl2`);
 if (!["p0", "p1"].includes(pose)) refuse(`--pose ${pose} -- p0 or p1`);
 const size = num(v["--size"] || "256", "--size", 32, 1024, true), ballDist = num(v["--ball-dist"] || "6", "--ball-dist", 3, 50), frames = num(v["--frames"] || "1", "--frames", 1, 16, true), approach = num(v["--approach"] || "0.6", "--approach", 0, 0.9);
+// added after the first sweep, from a probe: --frames 3 --approach 0.8 at the default 6 cm drew frame 2 INSIDE the ball (the surface is reached at (6 - 1.5) / 6 = 0.75) and the whole view was the ball's inside, dark, with nothing said.
+// A flight that ends in the ball is a different picture from the one asked for, so it is refused (with one frame the eye does not move and --approach is not used).
+const BALL_R = 1.5, reach = (ballDist - BALL_R) / ballDist;
+if (frames > 1 && approach >= reach) refuse(`--approach ${approach} with --ball-dist ${ballDist} puts the eye inside the ball (radius ${BALL_R}): it reaches the surface at ${reach.toFixed(3)}; use less than that`);
 const root = repoRoot();
 
 let zhao = null;
@@ -61,7 +65,7 @@ if (skip) refuse(`no render path on this machine: ${skip}`, 3);
 
 // the viewpoints: a straight flight at the ball, the heading kept
 const P0 = pose === "p1" ? V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }) : V.makePose();
-const ball = V.bodyAt(P0, 60, 10, ballDist, 1.5), scene = V.makeScene({ balls: [ball] });
+const ball = V.bodyAt(P0, 60, 10, ballDist, BALL_R), scene = V.makeScene({ balls: [ball] });
 const views = Array.from({ length: frames }, (_, i) => { const t = frames > 1 ? (approach * i) / (frames - 1) : 0; return { t, P: V.makePose({ eye: P0.eye.map((e, k) => e + (ball.c[k] - e) * t), forward: P0.f, up: P0.u }) }; });
 
 const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 240000, args: { scene, eyes: views.map((x) => x.P.eye), size, backend }, script: `async (a) => {

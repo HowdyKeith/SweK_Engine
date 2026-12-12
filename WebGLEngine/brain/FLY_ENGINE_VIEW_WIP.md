@@ -180,3 +180,32 @@ its own tolerance and should be gated against the CPU gather of the SAME backend
 common texture for point sampling, and an unlit sky and flat ground the easiest). **Not checked:** a second scene, a path, a size above 256, and any mechanism for the backend disagreement.
 
 **Cost of the gate:** about 33 s (the finer key is 23 of it), so it is over the 3,000 ms quick-sweep budget and is for the rotation, like `liveCubeCapture-selfcheck`.
+
+## 7. THE RENDER COMMAND (2026-12-12: `tools/ship/flyEngineRender.mjs`, step 3 of the code list; gate `tools/ship/flyEngineRender-selfcheck.mjs`)
+
+No forecast was registered for the command (it carries no measurement of its own: it draws what the module gathers), so there is no table. What it is, what its gate holds, and what the sweep and a probe found.
+
+**What it does.** Draws the field through `gfx/device.js` from the fly's viewpoint, a straight flight at the ball (`--frames N`, `--approach A`: the eye moves A of the way to the ball's centre, the heading kept), gathers the generic 757-cell
+eye for the right and the mirrored left, and writes `<name>-f<i>-generic-{right,left}.svg` and `<name>-generic.json` (planes, scale, per-frame eye, t and 757 values per eye; no directions, no hex index). `--backend webgpu|webgl2`,
+`--pose p0|p1`, `--size 32..1024`. With `--eyemap <json outside the repository>` and `--out` outside it too, the handed-in eye is drawn as well, and written as positions and values only (Part 46: nothing of Zhao's map is read from or
+written into the repository; the gate's map is SYNTHETIC, the generic lattice's own directions in a temp folder). Exit 2 is a refusal, exit 3 is "no render path here" or "the render did not run".
+
+**The gate: 45 rows, 11 s.** 22 refusals and the dry run (every bad option by name, an unknown option, a map inside the repository, a map at another commit, an `--out` inside the repository when a map is given, a map with no
+directions, a machine with no render path by a loader hook that swaps `playwrightResolve` for a stub, and a flight that would end inside the ball); the run's files and json; the flight's geometry (frame 1 is 0.6 of the way to the ball
+along the straight line); the right eye darkening and the left not; the left eye as a mirror; the module's numbers recomputed here from a SECOND capture and matched to 1e-12 in all 3028 values on webgpu and 1514 on webgl2; p1; a
+handed-in map that gives back the generic eye's numbers when it IS the generic lattice, and a json that carries none of the map's dir, hex or mi1; four source-text rows.
+
+**The flight, as it reads (size 64, p0, 3 frames, approach 0.8 before the guard):** the right eye's median luminance 0.684, 0.659, then 0.084 at t 0.8; the left's 0.684, 0.684, 0.084. The last frame is the inside of the ball.
+
+**Sweep (21 single mutations): 18 red by name, 3 survivors, each a finding about the gate.** (1) The json said `webgl2` and the page drew on webgpu: nothing compared the webgl2 numbers with anything; two rows now do, and
+they are NOT the webgpu run's (the backends differ by **0.227 of full scale in the worst cell at size 64**, which I had not measured at this size; the registered E6 bounds were for size 256). (2) The scale taken from frame 0's
+right eye alone is an EQUIVALENT mutant on every run I measured (the largest value, the light ground's 0.7815, is in frame 0's right eye in all of them, and the scene has nothing brighter); no data row can see it, so a text row holds it,
+and that guard reads code, not numbers. (3) "No render path" exiting 2 instead of 3: this machine has a render path, so only a loader hook could reach it; it does now. A second sweep was all red by name. One equivalent mutant is
+left and named in the gate (webgl2 drawn with `offscreen: true`: the device-level option is read on the webgpu path only).
+
+**A probe found a trap in my command, and it is fixed.** At `--ball-dist 6` the eye reaches the ball's surface at (6 - 1.5) / 6 = 0.75, so `--frames 3 --approach 0.8` drew a frame INSIDE the ball: a dark, plausible-looking picture
+that is not the flight asked for, and nothing said so. A flight that ends at or past the surface is now refused (one frame is exempt, the eye does not move), with the surface's fraction in the message. A third sweep of the guard,
+8 mutants, all red by name.
+
+**What this does not say.** It does not say the ball's picture is what a fly sees: it is a 1.5 cm sphere lit by one lamp, shown at 8-bit display values with the 5 degree acceptance from memory. The flight is a straight line
+at constant heading, not a fly's path. Stage 2 (the GPU gather) is not started and has no expectations written. `index.html`'s world is not reached.
