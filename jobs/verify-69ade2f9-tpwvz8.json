@@ -14,5 +14,6 @@
  "freshClone": true,
  "timeoutS": 12000,
  "priority": 9,
- "note": "v4945 re-verify at 69ade2f98. First run sweepRotation --gate tools/ship/steamdeckLaunch-selfcheck.mjs --cap-s 300 --write to clear its recorded red"
+ "note": "v4945 re-verify at 69ade2f98. First run sweepRotation --gate tools/ship/steamdeckLaunch-selfcheck.mjs --cap-s 300 --write to clear its recorded red",
+ "sig": "cc335b0c11c63c33e575ec3dee5246863eef81d58229cb15c6c24796bf4810e5"
 }
