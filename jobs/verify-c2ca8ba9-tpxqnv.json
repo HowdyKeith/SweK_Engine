@@ -14,5 +14,6 @@
  "freshClone": true,
  "timeoutS": 12000,
  "priority": 9,
- "note": "v4946 verify at c2ca8ba96 (third try). Install tools/render-qa node_modules in the rig's engine checkout first; no re-time needed"
+ "note": "v4946 verify at c2ca8ba96 (third try). Install tools/render-qa node_modules in the rig's engine checkout first; no re-time needed",
+ "sig": "06e3d72b7b79021cf7a300cf11eef37537c0034df8e49b6b2c749bcf0fb1df02"
 }
