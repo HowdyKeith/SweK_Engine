@@ -63,10 +63,26 @@ const SERVER = rd(path.join(ENG, "ai-bridge", "server.js"));
 // A SKIP THAT NAMES ITSELF, then -- never a silent pass. The static checks (sections 3-7) read source and are
 // platform-independent, so they still run and still fail loudly; only the checks that need a shell stand down,
 // and they say so with the reason.
-let HAVE_BASH = false;
-try { execFileSync("bash", ["-c", "exit 0"], { timeout: 5000, stdio: "ignore" }); HAVE_BASH = true; } catch { HAVE_BASH = false; }
+let HAVE_BASH = false, HAVE_LINUX = false;
+// *** 2026-12-12 -- A BASH THAT STARTS IS NOT A BASH THAT CAN READ THESE SCRIPTS, AND A PROBE THAT ASKED ONLY THE FIRST MADE THIS GATE GREEN OR RED BY WHETHER THE SHELL WAS WARM. ***
+// Keith's rig, two v4945 verifies: steamdeckLaunch passed as its own peer job and when the 8-way sweep ran it loaded (bash NOT RUN, 41 s), and exited 1 when the sweep re-ran it alone. Its `bash` is a
+// launcher that hands the command line to another shell: the sabotage control below printed `awk: cmd. line:1: ~ p"$" { print /bin/bash }` there -- the single quotes were lost on the way, `$0` read
+// as the shell's name -- and the control still PASSED, because an awk that fails also resolves nothing. `bash -c "exit 0"` is true when that launcher is warm and false when it is cold or busy
+// (5 s), so the same box ran three `bash -n` rows and the live ones on one run and stood down on the next. Two further facts decide what a shell may be used for:
+//   - it must be able to OPEN the file it is asked to read (`test -r` on the very path the rows below hand it): a launcher given a Windows path cannot, and `bash -n` of a file it cannot see is a
+//     red about the box. Checked, not assumed.
+//   - the rows that EXECUTE the launcher's own functions (the port-owner function, its stub, the installer) need a Linux userland: /proc/net/tcp readable, and not win32 (a Windows pid is not a
+//     bash pid, and nodeDir + ":/usr/bin:/bin" is not a path list there). The launcher is the Steam Deck's; a Windows shell proves nothing about it.
+// shellUse is the whole decision, so the rows at the end of the file can feed it every box it has met; the probe line printed below says what this box answered.
+const shellUse = (platform, starts, opens, procNet) => ({ parse: !!(starts && opens), run: !!(starts && opens && procNet && platform !== "win32") });
+const bashTry = (args) => { try { execFileSync("bash", args, { timeout: 5000, stdio: "ignore" }); return true; } catch { return false; } };
+const probeStarts = bashTry(["-c", "exit 0"]), probeOpens = probeStarts && bashTry(["-c", 'test -r "$1"', "_", INSTALL]), probeProc = probeStarts && bashTry(["-c", "test -r /proc/net/tcp"]);
+const SHELL = shellUse(process.platform, probeStarts, probeOpens, probeProc);
+HAVE_BASH = SHELL.parse; HAVE_LINUX = SHELL.run;
+const shellWhy = `platform ${process.platform}; bash starts: ${probeStarts}; it opens the scripts by their path: ${probeOpens}; /proc/net/tcp readable: ${probeProc}`;
 
 console.log("steamdeckLaunch-selfcheck -- does the Steam Deck / Linux launcher pair actually work, and can it take over its own port?\n");
+report("shell probe: " + shellWhy + " -> parse rows " + (HAVE_BASH ? "RUN" : "stand down") + ", execution rows " + (HAVE_LINUX ? "RUN" : "stand down") + "\n");
 
 console.log("1. THE THREE FILES EXIST AND PARSE AS REAL BASH");
 {
@@ -74,7 +90,7 @@ console.log("1. THE THREE FILES EXIST AND PARSE AS REAL BASH");
         ok("!! " + name + " exists", fs.existsSync(p));
         if (!fs.existsSync(p)) continue;
         if (!HAVE_BASH) {
-            report("   " + name + " parses (bash -n) -- NOT RUN: no bash on this box",
+            report("   " + name + " parses (bash -n) -- NOT RUN: no bash on this box that opens these scripts (" + shellWhy + ")",
                 "a syntax check needs the interpreter. Reporting this as a FAILING script would be a claim " +
                 "about the file made by the absence of a shell");
         } else {
@@ -93,13 +109,13 @@ console.log("\n2. *** THE TAKEOVER, RUN FOR REAL -- THE FUNCTION THAT BROKE THE 
     // would have passed the broken version too -- the broken version LOOKED complete; it just returned nothing.
     const fn = /port_owner_pid\(\) \{[\s\S]*?\n\}/.exec(src);
     ok("!! port_owner_pid() can be extracted from the shipped file", !!fn);
-    if (fn && !HAVE_BASH) {
-        report("   the live port-owner checks -- NOT RUN: no bash on this box",
+    if (fn && !HAVE_LINUX) {
+        report("   the live port-owner checks -- NOT RUN: no Linux shell on this box (" + shellWhy + ")",
             "port_owner_pid was extracted from the shipped file (asserted above) and is a SHELL function; " +
             "resolving a real listener with it needs a shell to run it in. On Windows every one of these " +
             "reported 'Command failed' and read as the launcher being broken");
     }
-    if (fn && HAVE_BASH) {
+    if (fn && HAVE_LINUX) {
         const harness = `PORT=$1\n${fn[0]}\nport_owner_pid`;
         const probe = () => {
             const srv = net.createServer(() => {});
@@ -140,7 +156,7 @@ console.log("\n2. *** THE TAKEOVER, RUN FOR REAL -- THE FUNCTION THAT BROKE THE 
         // have PASSED this control every time while proving nothing at all. A CONTROL THAT CANNOT TELL
         // WHETHER IT RAN IS NOT A CONTROL, which is exactly the vacuous-pass shape this tree keeps finding.
         let out = null, ranStub = false;
-        try {
+        if (HAVE_LINUX) try {
             out = execFileSync("bash", ["-c", `PORT=$1\n${stub}\nport_owner_pid`, "_", String(port2)],
                 { timeout: 5000, encoding: "utf8" }).trim();
             ranStub = true;
@@ -263,8 +279,8 @@ console.log("\n7. adb IS OFFERED FOR SHIELD/ANDROID TV, OPTIONAL, AND NEVER RUN 
     // caller's PATH does not carry it -- which is why it kept running when the checks above stood down. On
     // Windows there is no /bin to fall back to, so it needs the same guard: Keith's rig reported it as
     // "spawnSync bash ENOENT", i.e. the install script failing, when no script had been executed.
-    if (!HAVE_BASH) {
-        report("   install-steamdeck.sh RUN FOR REAL -- NOT RUN: no bash on this box",
+    if (!HAVE_LINUX) {
+        report("   install-steamdeck.sh RUN FOR REAL -- NOT RUN: no Linux shell on this box (" + shellWhy + ")",
             "the source claims above (the block is gated, never calls fail, names Distrobox) all ran and are " +
             "platform-independent. THIS is the one that needs a shell, and an unrun execution is reported as " +
             "unrun rather than as an install that failed");
@@ -288,6 +304,37 @@ console.log("  ----  the case the /proc fallback above is proven against), and h
 console.log("  ----  pin against real hardware, and no Distrobox to confirm the install instructions verbatim. What IS");
 console.log("  ----  proven: the takeover mechanism (measured against a real listener and a real two-instance bun server),");
 console.log("  ----  every script's syntax, and every source claim this file makes about itself.");
+
+// SABOTAGE LOG (2026-12-12, one mutant at a time in the real tree, restored and md5-checked; 14 mutants, 14 red by name): S1 run ignores the platform 1 | S2 run ignores /proc/net/tcp 1 | S3 parse ignores whether the
+// scripts open 1 | S4 run ignores it 1 | S5 starting not required for run 2 | S6 the opens probe dropped 1 (source row) | S7 the /proc probe dropped 1 (source row) | S8 live rows back on the parse flag 1 | S9 the stub
+// control back on it 1 | S10 the installer back on it 1 | S11 the stand-down note back on it 1 | S12 the parse rows on the run flag 1 | S13 run flag assigned from parse: 0 red FIRST (this box answers true to
+// everything, so parse and run are the same here), now 1 red through the source row that pins the assignment | S14 parse flag assigned from run: the same, now 1 red. NOT RUN, SAID PLAINLY: a win32 box whose bash is the
+// launcher that cannot open a Windows path (the rig). No gate here has one; the rows feed shellUse what that box answers, and the rig's next run prints the probe line above.
+// ---------------------------------------------------------------------------
+console.log("\n8. WHICH SHELL ROWS RUN ON WHICH BOX (2026-12-12: the rig's bash is a launcher that starts only when warm and cannot read a Windows path)");
+{
+    const U = (platform, starts, opens, procNet) => JSON.stringify(shellUse(platform, starts, opens, procNet));
+    ok("!! a Linux box with a bash that starts, opens the scripts and has /proc/net/tcp runs EVERYTHING (the sandbox, the Steam Deck)",
+        U("linux", true, true, true) === JSON.stringify({ parse: true, run: true }), U("linux", true, true, true));
+    ok("!! a Windows box whose bash opens the scripts (Git bash) parses them but EXECUTES nothing: a Windows pid is not a bash pid, and a path list built with ':' is not one there",
+        U("win32", true, true, true) === JSON.stringify({ parse: true, run: false }) && U("win32", true, true, false) === JSON.stringify({ parse: true, run: false }), U("win32", true, true, true));
+    ok("!! a bash that STARTS but cannot open the script by its path (the rig's launcher, given a Windows path) runs NOTHING, on any platform -- it is not a verdict on the script",
+        ["win32", "linux", "darwin"].every((pl) => U(pl, true, false, true) === JSON.stringify({ parse: false, run: false }) && U(pl, true, false, false) === JSON.stringify({ parse: false, run: false })), U("win32", true, false, true));
+    ok("!! no bash at all runs nothing, and what the later probes answer cannot bring it back",
+        ["win32", "linux", "darwin"].every((pl) => U(pl, false, true, true) === JSON.stringify({ parse: false, run: false }) && U(pl, false, false, false) === JSON.stringify({ parse: false, run: false })), U("linux", false, true, true));
+    ok("!! a Unix without /proc (macOS) parses the scripts but does not execute the Linux function: it has no /proc/net/tcp to fall back to",
+        U("darwin", true, true, false) === JSON.stringify({ parse: true, run: false }) && U("linux", true, true, false) === JSON.stringify({ parse: true, run: false }), U("darwin", true, true, false));
+    ok("!! the answer is a plain pair of booleans whatever the probes hand it (undefined, a string, a number)",
+        U("linux", undefined, "yes", 1) === JSON.stringify({ parse: false, run: false }) && U("linux", 1, "yes", "x") === JSON.stringify({ parse: true, run: true }), U("linux", 1, "yes", "x"));
+    // The rows that decide what runs are in this file's own source: a guard put back to HAVE_BASH would run the Linux function on a shell that cannot, and nothing above would see it on THIS box.
+    const SRC = rd(fileURLToPath(import.meta.url));
+    ok("!! (source) the live port-owner rows, the stub control and the installer run on HAVE_LINUX; only the three `bash -n` rows ask HAVE_BASH",
+        /if \(fn && HAVE_LINUX\) \{\n        const harness/.test(SRC) && /if \(HAVE_LINUX\) try \{\n            out = execFileSync\(/.test(SRC) && /\n    if \(!HAVE_LINUX\) \{\n        report\("   install-steamdeck\.sh RUN FOR REAL/.test(SRC) && /if \(fn && !HAVE_LINUX\) \{/.test(SRC) &&
+        /if \(!HAVE_BASH\) \{\n            report\("   " \+ name \+ " parses/.test(SRC) && !new RegExp("fn && HAVE_" + "BASH").test(SRC) && !new RegExp("if \\(!HAVE_" + "BASH\\) \\{\\n        report\\(\"   install").test(SRC) && !new RegExp("if \\(HAVE_" + "BASH\\) try").test(SRC));
+    ok("!! (source) the probe asks a bash to OPEN the scripts by the path the rows hand it, and to read /proc/net/tcp, before it believes one",
+        /bashTry\(\["-c", 'test -r "\$1"', "_", INSTALL\]\)/.test(SRC) && /bashTry\(\["-c", "test -r \/proc\/net\/tcp"\]\)/.test(SRC) && /shellUse\(process\.platform, probeStarts, probeOpens, probeProc\)/.test(SRC) &&
+        /HAVE_BASH = SHELL\.parse; HAVE_LINUX = SHELL\.run;/.test(SRC));
+}
 
 console.log(fails ? `\nsteamdeckLaunch-selfcheck: ${fails} FAILED` : "\nsteamdeckLaunch-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
