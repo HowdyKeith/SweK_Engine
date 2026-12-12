@@ -14,5 +14,6 @@
  "freshClone": true,
  "timeoutS": 12000,
  "priority": 9,
- "note": "v4945 re-verify at ffcae70ee: steamdeckLaunch probe fix. Clear its recorded red at THIS commit first (sweepRotation --gate steamdeckLaunch)"
+ "note": "v4945 re-verify at ffcae70ee: steamdeckLaunch probe fix. Clear its recorded red at THIS commit first (sweepRotation --gate steamdeckLaunch)",
+ "sig": "9076ecf55518aaaec00b1e453d4a793335fbd3a9d2d055122802fb78cc971561"
 }
