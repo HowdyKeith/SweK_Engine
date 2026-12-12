@@ -14,5 +14,6 @@
  "freshClone": true,
  "timeoutS": 12000,
  "priority": 9,
- "note": "v4946 verify at c2ca8ba96, requeued after the rig's reboot damaged a git pack. Repair the rig's repo first; re-time steamdeckLaunch before approving"
+ "note": "v4946 verify at c2ca8ba96, requeued after the rig's reboot damaged a git pack. Repair the rig's repo first; re-time steamdeckLaunch before approving",
+ "sig": "c757c7268ed87bbf09b697636ac65bd9133461e67a116c02f0878640b9441ef8"
 }
