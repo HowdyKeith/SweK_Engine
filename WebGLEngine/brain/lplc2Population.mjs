@@ -1474,3 +1474,32 @@ export function readHeld144(cols, g = HELD144) {
     const D = mean((c) => Math.abs(c.P - c.F) - Math.abs(c.W - c.F));
     return { r0: null, r1: "PRECISE ENOUGH", r2: D >= sig ? "THE FLY-SCALED V_i1 IS NEARER" : D <= -sig ? "THE PRINTED V_i1 IS NEARER" : "THE HELD LEVEL CANNOT TELL THEM APART", sig, half, D };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// PART 146 (brain/FLY_RETINOTOPY_RF_WIP.md, registered before this code; NOT BLIND, said there): an excitatory tail near the ramp on Figure S4A -- the late half of
+// [ramp end + 50, + 100 ms) less the early half, the fly's against the model's. A change within one window, so the model's constant V_i1 term cancels.
+export const TAIL146 = Object.freeze({ earlyS: Object.freeze([0.05, 0.075]), lateS: Object.freeze([0.075, 0.1]), minColumns: 2 });
+/** The fly's half-difference from a trace of [t ms, mV re baseline]: mean over [ramp + 75, + 100) less mean over [ramp + 50, + 75); usable if the trace reaches ramp + 100 and both halves hold samples. */
+export function flyHalfFall146(trace, rampMs, g = TAIL146) {
+    if (!Array.isArray(trace) || trace.length < 2 || !(rampMs > 0)) throw new Error("lplc2Population.flyHalfFall146: a trace of [t ms, mV] samples and the ramp's length in ms");
+    const half = (w) => trace.filter((s) => s[0] >= rampMs + 1000 * w[0] && s[0] < rampMs + 1000 * w[1]), E = half(g.earlyS), L = half(g.lateS), m = (a) => a.reduce((x, s) => x + s[1], 0) / a.length;
+    const usable = trace[trace.length - 1][0] >= rampMs + 1000 * g.lateS[1] && E.length > 0 && L.length > 0;
+    return { usable, nE: E.length, nL: L.length, d: usable ? m(L) - m(E) : null };
+}
+/** The model's half-difference (seconds): mean of v over the late half less over the early half, each edge 1e-9 s early as modelLevel144's. */
+export function modelHalfFall146(t, v, rampEndS, g = TAIL146) {
+    if (!Array.isArray(t) || t.length !== v.length || !(rampEndS > 0)) throw new Error("lplc2Population.modelHalfFall146: times and values of one length and the ramp's end in seconds");
+    const half = (w) => { const lo = rampEndS + w[0] - EDGE144, hi = rampEndS + w[1] - EDGE144, a = []; for (let k = 0; k < t.length; k++) if (t[k] >= lo && t[k] < hi) a.push(v[k]); return a; };
+    const E = half(g.earlyS), L = half(g.lateS);
+    if (!E.length || !L.length) throw new Error("lplc2Population.modelHalfFall146: the timeline does not cover both halves");
+    return L.reduce((a, x) => a + x, 0) / L.length - E.reduce((a, x) => a + x, 0) / E.length;
+}
+/** READINGS 0-2 as registered, from the usable columns' { dF, dW, sigma }. */
+export function readTail146(cols, g = TAIL146) {
+    if (!Array.isArray(cols) || cols.some((c) => ![c.dF, c.dW, c.sigma].every(Number.isFinite))) throw new Error("lplc2Population.readTail146: usable columns as { dF, dW, sigma }");
+    if (cols.length < g.minColumns) return { r0: "TOO FEW COLUMNS", r1: null, r2: null };
+    const mean = (f) => cols.reduce((a, c) => a + f(c), 0) / cols.length, sig = mean((c) => c.sigma), F = mean((c) => c.dF), T = mean((c) => c.dF - c.dW);
+    const r1 = F <= -sig ? "THE FLY'S LEVEL FALLS" : F >= sig ? "THE FLY'S LEVEL RISES" : "THE FLY'S LEVEL IS FLAT WITHIN THE NOISE LINE";
+    const r2 = T <= -sig ? "THE FLY FALLS AGAINST THE MODEL: A FADING COMPONENT THE MODEL LACKS" : T >= sig ? "THE FLY RISES AGAINST THE MODEL" : "NO TAIL THE MODEL LACKS IS SEEN IN THIS WINDOW";
+    return { r0: null, r1, r2, sig, F, T };
+}
