@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "verify-69ade2f9-tpwvz8",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-12T02:52:20Z",
+ "commit": "69ade2f9818b60043c833ceae314ecf4ceeca477",
+ "by": "claude-cloud-session",
+ "shipVersion": "v4945",
+ "afterVerdict": true,
+ "freshClone": true,
+ "timeoutS": 12000,
+ "priority": 9,
+ "note": "v4945 re-verify at 69ade2f98. First run sweepRotation --gate tools/ship/steamdeckLaunch-selfcheck.mjs --cap-s 300 --write to clear its recorded red"
+}
