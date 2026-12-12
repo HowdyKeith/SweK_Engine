@@ -1,4 +1,4 @@
-# The stealth series, summarised (91 rounds, numbered 1 to 93; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (92 rounds, numbered 1 to 94; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -137,6 +137,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 91 | the held-out selection over a grid drawn without the animals (240 new runs) | NOT SUPPORTED (model - M1 +4.14 [-1.98, +10.65] at G1, +5.87 [+1.14, +11.14] at G2; the gain is no longer mostly static; softens Round 88's withdrawal, not established at G1) |
 | 92 | bootstrap that redoes the selection and the readout inside every resample | NOT SUPPORTED (model - M1 +4.14 [-7.57, +13.56] and +5.87 [-5.35, +16.75] on the random grid; all four intervals include 0, half-widths about 10) |
 | 93 | crabs needed to establish the held-out gain over one moving shift | NOT SUPPORTED (413 to 1464 crabs at 80 percent power at the optimistic point estimate, against 55 in the file; an up-moving-stripe experiment needs far fewer, Round 90) |
+| 94 | stripes moving sideways (new `stripeAxis` stimulus, gated, 7 mutants red; 60 crab runs, 4 flow sets) | NOT SUPPORTED (crab sideways R is independent of g, as predicted; right differs from left by +0.028 at G1; the families differ by +0.097 in probability, just under the 0.10 rule; sideways separates them less than up-moving bands, +0.27 to +0.31) |
 
 
 ## 9. Reproducing
