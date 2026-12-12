@@ -10,10 +10,12 @@
   "job": "rig-h66b",
   "rounds": [
    "66"
-  ]
+  ],
+  "round": "66",
+  "phase": "search"
  },
- "since": "2026-12-12T21:17:48.577Z",
- "seen": "2026-12-12T21:17:48.577Z",
+ "since": "2026-12-12T21:27:56.526Z",
+ "seen": "2026-12-12T21:27:56.526Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
