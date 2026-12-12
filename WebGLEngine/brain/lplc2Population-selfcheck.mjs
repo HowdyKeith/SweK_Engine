@@ -97,6 +97,11 @@
 //   the route's source check now pins the three reading lines, and E11 was re-run red, 1) | E12 the fly read 50 ms late 2 | E13 the run's W at 2000 deg/s moved by 1e-6 mV 1 |
 //   E14 the run's sigma at 100 deg/s doubled 1. Section 53's no-run row was narrowed from /--held/ to /"--held"/ because Part 144's own flag contains the old pattern; D7 (a "--held"
 //   flag added to the command) was re-run against the narrowed row and is red, 1.
+// 2026-12-12 -- PART 146 (section 55): 15 mutants, 8 of brain/lplc2Population.mjs, 5 of tools/ship/takeLplc2Population.mjs and 2 of brain/lplc2PopulationGfTail.json, each alone on a
+//   backup copy and restored; 15 red by name on the first pass: F1 the halves swapped 4 | F2 the fly's difference early less late 1 | F3 usable without reaching the window's end 1 |
+//   F4 the model's edges not taken early 2 | F5 reading 1 strict 1 | F6 reading 2 strict 1 | F7 T without the model's change 1 | F8 reading 2 made only when reading 1 falls 1 |
+//   F9 W* typed 1 | F10 the identity dropped 1 | F11 --held50 let through 1 | F12 reading 2 printed as a fixed word 1 (the reading lines were pinned from the start, after Part 144's
+//   E11) | F13 the fly read 10 ms late 2 | F14 the run's dW at 1000 deg/s moved by 1e-6 mV 1 | F15 the run's sigma at 2000 deg/s halved 1.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -2139,6 +2144,51 @@ console.log("\n54. PART 144: THE HELD LEVEL ON FIGURE S4A IN [RAMP END + 50, + 1
             rd.status === 0 && (w.r0 ? rd.stdout.includes("READING 0: " + w.r0) : rd.stdout.includes(`READING 0: ${cols.length} usable columns`) && rd.stdout.includes("READING 1 (is the reading precise enough?): " + w.r1)
                 && (w.r2 ? rd.stdout.includes("READING 2 (which V_i1 does the level take?): " + w.r2) : rd.stdout.includes("READING 2: NOT MADE"))));
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--held50", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --held50 --write/.test(rd.stderr); })());
+}
+console.log("\n55. PART 146: AN EXCITATORY TAIL NEAR THE RAMP ON FIGURE S4A -- THE HALVES OF [RAMP END + 50, + 100 ms), FLY AGAINST MODEL -- NOT BLIND (SAID IN PART 146), READ ONCE");
+{
+    const G = P.TAIL146;
+    ok("!! the lines as registered: early [50, 75) and late [75, 100) ms after the ramp, at least two columns; frozen", G.earlyS.join() === "0.05,0.075" && G.lateS.join() === "0.075,0.1" && G.minColumns === 2 && Object.isFrozen(G) && Object.isFrozen(G.earlyS) && Object.isFrozen(G.lateS));
+    const tr = [[-10, 0], [150, 1], [174.9, 3], [175, 5], [199.9, 7], [200, 9]], h = P.flyHalfFall146(tr, 100);
+    ok("!! the fly's half-difference: late mean less early mean, the sample on the halves' shared edge counted late and on the window's end not at all; usable only if the trace reaches ramp + 100 and both halves hold samples; a bad trace refused",
+        h.d === 4 && h.nE === 2 && h.nL === 2 && h.usable === true && P.flyHalfFall146(tr.slice(0, 5), 100).usable === false && P.flyHalfFall146(tr.slice(0, 5), 100).d === null
+        && P.flyHalfFall146([[0, 0], [175, 1], [200, 1]], 100).usable === false && /a trace of \[t ms, mV\] samples/.test(MSG93(() => P.flyHalfFall146([], 100))) && /a trace of/.test(MSG93(() => P.flyHalfFall146(tr, 0))));
+    const t = [0.05, 0.06, 0.075, 0.09, 0.1], v = [1, 3, 5, 7, 99];
+    ok("!! the model's half-difference: frames on a left edge in, on the window's end out; a timeline missing a half and unequal arrays refused",
+        Math.abs(P.modelHalfFall146(t, v, 1e-12) - 4) < 1e-9 && /does not cover both halves/.test(MSG93(() => P.modelHalfFall146([0.05, 0.06], [0, 0], 1e-12))) && /times and values of one length/.test(MSG93(() => P.modelHalfFall146(t, v.slice(1), 0.01))));
+    const c = (dF, dW, sigma = 0.125) => ({ dF, dW, sigma }), two = (x) => P.readTail146([x, x]);
+    ok("!! readings 0-2 at their edges (exact binary fractions): under two columns TOO FEW; the fly's change at -sigma FALLS, at +sigma RISES, between FLAT; T at -sigma FADING, at +sigma RISES AGAINST, between NO TAIL; reading 2 made whatever reading 1 says; non-numbers refused",
+        P.readTail146([c(-1, 0)]).r0 === "TOO FEW COLUMNS" && two(c(-0.125, 0)).r1 === "THE FLY'S LEVEL FALLS" && two(c(0.125, 0)).r1 === "THE FLY'S LEVEL RISES" && two(c(-0.0625, 0)).r1 === "THE FLY'S LEVEL IS FLAT WITHIN THE NOISE LINE"
+        && two(c(-0.25, -0.125)).r2 === "THE FLY FALLS AGAINST THE MODEL: A FADING COMPONENT THE MODEL LACKS" && two(c(-0.25, -0.1875)).r2 === "NO TAIL THE MODEL LACKS IS SEEN IN THIS WINDOW"
+        && two(c(0, -0.125)).r2 === "THE FLY RISES AGAINST THE MODEL" && two(c(-0.0625, 0.0625)).r1 === "THE FLY'S LEVEL IS FLAT WITHIN THE NOISE LINE" && two(c(-0.0625, 0.0625)).r2 === "THE FLY FALLS AGAINST THE MODEL: A FADING COMPONENT THE MODEL LACKS"
+        && /usable columns as \{ dF, dW, sigma \}/.test(MSG93(() => P.readTail146([{ dF: 0 }]))));
+    const out = path.join(ENG, "brain", "lplc2PopulationGfTail.json"), has = fs.existsSync(out), dry = RUN93("--gf", "--per-cell", "--tail");
+    const rfs = [RUN93("--tail"), RUN93("--gf", "--tail"), RUN93("--gf", "--per-cell", "--tail", "--held50"), RUN93("--gf", "--per-cell", "--tail", "--s3c"), RUN93("--gf", "--per-cell", "--tail", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--tail", "--read", "--write"), again = has ? RUN93("--gf", "--per-cell", "--tail", "--write") : null;
+    ok("!! the command: the dry run names the S3C run, the file and that the round runs once; --tail without --gf --per-cell, or with another route or --side refused; --read with --write refused; --write refused once the run exists",
+        dry.status === 0 && /brain\/lplc2PopulationGfS3c\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfTail\.json/.test(dry.stdout) && /once: Part 146 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--tail goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--tail")) {'), SRC93.indexOf('if (cli.flags.has("--held50")) {'));
+    ok("!! the route (its block's own source): Part 132's base peaks reproduced before the write; W* from Part 138's run, not typed; W, P and NONE each the half-difference of one form; the read takes the fly's from the trace and the words from readTail146, its three reading lines pinned",
+        bs.length > 0 && /wStar = s3c\.wStar/.test(bs) && /\.peak !== x\.forms\.base\.peak; \}\)\) \{ console\.error\("\[takeLplc2Population\] STOPPED \(Part 146's check\)/.test(bs)
+        && bs.indexOf("x.forms.base.peak") < bs.indexOf("const columns =") && bs.indexOf("const columns =") < bs.indexOf("fs.writeFileSync(out")
+        && /P\.modelHalfFall146\(g\.t, g\.v, stim\.stop\)/.test(bs) && /dW: fall\("base", \{ \.\.\.K0, W_i1: wStar \}\), dP: fall\("base", K0\), dNone: fall\("none", K0\)/.test(bs)
+        && /P\.flyHalfFall146\(fig\.columns\.find\(\(x\) => x\.velocityDegPerS === c\.va\)\.trace, 90 \/ c\.va \* 1000\)/.test(bs) && /if \(fl\.usable\) cols\.push\(\{ dF: fl\.d, dW: c\.dW, sigma: c\.sigma \}\)/.test(bs)
+        && /const r = P\.readTail146\(cols\)/.test(bs) && bs.includes('READING 0: ${r.r0}') && bs.includes("READING 1 (does the fly's level move across the window?): ${r.r1}") && bs.includes('READING 2 (a tail the model lacks?): ${r.r2}')
+        && /Math\.abs\(c\.dP - c\.dW\) > 0\.001/.test(bs));
+    if (has) {
+        const r = JSON.parse(fs.readFileSync(out, "utf8")), s3c = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfS3c.json"), "utf8")), K = GF.CONSTANTS;
+        const edge = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfEdgeVelocity.json"), "utf8")), grid = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), "utf8"));
+        const fig = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS4aTraces.json"), "utf8"));
+        const fall = (x, form, Kx) => { const tl = P.edgeVelocityTimeline(x.va), times = Array.from({ length: tl.n }, (_, k) => tl.t(k)), g = P.gfOnTimeline(times, tl.stim, x.trace, edge.scale, { form, lc4Of: P.sigmoidLc4Of96(tl.stim, grid.fit, grid.sv), K: Kx }); return P.modelHalfFall146(g.t, g.v, tl.stim.stop); };
+        ok("!! the committed run: Part 146's, W* Part 138's, the printed W_i1, the halves as registered; four columns at Part 132's velocities, each sigma the figure's and each half-difference recomputed here",
+            r.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 146" && r.wStar === s3c.wStar && r.W_i1 === K.W_i1 && r.earlyS.join() === "0.05,0.075" && r.lateS.join() === "0.075,0.1" && r.columns.length === 4
+            && r.columns.every((y, i) => { const x = edge.velocities[i]; return y.va === x.va && y.sigma === fig.columns[i].sigmaMv && y.dW === fall(x, "base", { ...K, W_i1: r.wStar }) && y.dP === fall(x, "base", K) && y.dNone === fall(x, "none", K); }));
+        const cols = r.columns.map((y) => ({ y, fl: P.flyHalfFall146(fig.columns.find((q) => q.velocityDegPerS === y.va).trace, 90 / y.va * 1000) })).filter((q) => q.fl.usable).map((q) => ({ dF: q.fl.d, dW: q.y.dW, sigma: q.y.sigma }));
+        const w = P.readTail146(cols), rd = RUN93("--gf", "--per-cell", "--tail", "--read");
+        ok("!! --read prints readings 0-2, each the word the gate computes from the committed run and the figure's traces",
+            rd.status === 0 && (w.r0 ? rd.stdout.includes("READING 0: " + w.r0) : rd.stdout.includes(`READING 0: ${cols.length} usable columns`) && rd.stdout.includes("READING 1 (does the fly's level move across the window?): " + w.r1) && rd.stdout.includes("READING 2 (a tail the model lacks?): " + w.r2)));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--tail", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --tail --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

@@ -6641,3 +6641,63 @@ Why: the fly's mean drops by about 0.25 mV from this window to the stretch after
   - the readings.
   - All are gated in section 55, with sabotages logged.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --tail [--write | --read]` writes `brain/lplc2PopulationGfTail.json` once. The file is committed unread, then read once.
+
+## Part 147. PART 146 RUN AND READ: THE FLY'S LEVEL FALLS, AND IT FALLS AGAINST THE MODEL -- A FADING COMPONENT THE MODEL LACKS (2026-12-12; backlog `fly-pvlp011-or-weight`; NOT BLIND, as Part 146 said up front)
+
+Keith, 2026-12-12: "build and run Part 146". Part 146's registration was pushed after Keith's publish was finished, as asked ("do not interfere with the publish that we are doing now").
+
+**How it was run.** As Part 146 registered:
+- The library (`TAIL146`, `flyHalfFall146`, `modelHalfFall146`, `readTail146`) and the `--tail` route were built after Part 146 was committed (d86964418).
+- The identity check passed: the printed base form gave Part 132's committed base peaks at all four velocities, to the bit.
+- `brain/lplc2PopulationGfTail.json` was written once and committed unread (3b23ab035), then `--read` was run once.
+
+**What `--read` printed** (late half [ramp end + 75, + 100 ms) less early half [+ 50, + 75 ms), in mV; fly from the committed traces; model W with W* 1.1164):
+
+| deg/s | fly (samples E + L) | sigma | model W | P (reported) | NONE (reported) | fly - W |
+|---|---|---|---|---|---|---|
+| 100 | -0.146 (16 + 16) | 0.060 | -0.001 | -0.001 | -0.001 | -0.145 |
+| 500 | -0.204 (35 + 34) | 0.066 | -0.012 | -0.012 | -0.012 | -0.192 |
+| 1000 | -0.233 (58 + 58) | 0.061 | -0.025 | -0.025 | -0.025 | -0.208 |
+| 2000 | -0.309 (49 + 50) | 0.090 | -0.020 | -0.020 | -0.020 | -0.289 |
+
+- **Point 2 (reported):** the printed and fly-scaled half-differences agree within 0.001 mV in every column. NONE's agree with them too, to the printed digits. The V_i1 term cancels as registered, and Part 145's word stands.
+- **READING 0:** 4 usable columns.
+- **READING 1: THE FLY'S LEVEL FALLS.** The mean fly change is -0.223 mV, against ±0.069.
+- **READING 2: THE FLY FALLS AGAINST THE MODEL: A FADING COMPONENT THE MODEL LACKS.** T = -0.208 mV, against ±0.069.
+
+**What the words say, and what they do not:**
+- The model's own level hardly moves across the window: -0.001 to -0.025 mV. The fly's falls by 0.15 to 0.31 mV in 25 ms. That fall is about three times the line, and the line is a conservative bound.
+- **Not that the component is excitatory.** As registered, a fly inhibition rising more slowly than the model's would also make the fly's level fall. The words name a fading component; they do not say where it comes from.
+- **Reported, not a reading -- and the strongest hint at its sign:** the fly's early-half mean is ABOVE its baseline in three of the four columns: -0.044, +0.150, +0.140, +0.052 mV (mean +0.075).
+  - In the model at this time, the excitation has gone (NONE's window means are +0.001 to +0.023), and an inhibition can only pull the level down.
+  - So a level above baseline needs a depolarising drive the model does not have.
+  - That points to an excitatory tail rather than a slow inhibition alone. But Part 146 registered no such reading. The margins are about one to two sigmas per column, so it stays an observation.
+- **Reported, not a reading:** the fall grows with velocity: 0.146, 0.204, 0.233, 0.309 mV from 100 to 2000 deg/s. Part 146 registered nothing about velocity. The four columns also differ in time resolution (1.58 to 0.43 ms per pixel) and in sample count.
+- Not the tail's size, nor its time constant, nor that it is LPLC2's.
+- Nothing in the default model changes.
+
+**Graded against Part 146's expectations:**
+- Reading 0, four usable columns, about 99 %: so it read.
+- Reading 1, FALLS, about 50 %: so it read.
+- Reading 2, A FADING COMPONENT THE MODEL LACKS, about 45 %: so it read.
+- **The size was wrong:** I expected a fall of 0.08 to 0.12 mV across the halves, by spreading the drop from this window to the stretch after it at an even rate. The fall is 0.22 mV, about twice that. This 25 ms halving alone gives nearly the whole drop seen between the window and the later stretch (0.25 mV). So the fall is steep inside the window and then slows. That is consistent with a tail fading on a time constant of tens of ms, but this test does not measure one.
+- I also expected the model's change to be small, and it was (mean -0.015 mV), so reading 2 followed reading 1, as I expected.
+
+**What this does to Part 145:** nothing in its words changes. It sharpens its caveat:
+- The fly sitting near NONE across [ramp end + 50, + 100 ms) is better explained as a fading component the model lacks, holding the level up early in the window, than as an inhibition that is simply small.
+- The later stretch (Part 143's partial means, about -0.2 to -0.4 mV) sits nearer W (-0.51) than the window's mean does, and the fly is still falling as its traces end.
+
+**Gate.** `brain/lplc2Population-selfcheck.mjs` section 55, 8 rows:
+- the lines; the three functions at their edges (exact binary fractions);
+- the command's refusals and dry run;
+- the route's own source: the identity check before the write, W* from Part 138's run, W/P/NONE each through `modelHalfFall146`, the fly through `flyHalfFall146`, the three reading lines pinned from the start (after Part 144's E11), and the point-2 report's 0.001 line;
+- the committed run, every half-difference recomputed;
+- the read's words, recomputed.
+
+The gate went from 472 to 480 checks, all passing. 15 sabotages were logged in its header, all 15 red by name on the first pass.
+
+**What is left:**
+- Whether the fading component is excitatory, and whose it is. A registered test of the early half's level against baseline would speak to the first. It would be NOT BLIND now, since the values are printed above.
+- A figure where LPLC2 is silenced and the trace runs past the ramp would speak to the second.
+- Also the backlog's earlier items: a PVLP011-silenced recording, a GF amplitude figure for the fly-scaled inhibition, and an adaptation figure.
+- No other halving, window or smoothing of S4A will be registered for Part 146's question, as fixed there. Nothing registered.
