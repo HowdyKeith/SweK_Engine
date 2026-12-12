@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "verify-ffcae70e-tpwyab",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-12T03:42:11Z",
+ "commit": "ffcae70ee5687d74af0640b210acad2880a87bde",
+ "by": "claude-cloud-session",
+ "shipVersion": "v4945",
+ "afterVerdict": true,
+ "freshClone": true,
+ "timeoutS": 12000,
+ "priority": 9,
+ "note": "v4945 re-verify at ffcae70ee: steamdeckLaunch probe fix. Clear its recorded red at THIS commit first (sweepRotation --gate steamdeckLaunch)"
+}
