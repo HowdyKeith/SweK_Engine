@@ -11,5 +11,6 @@
  "commit": "69ade2f9818b60043c833ceae314ecf4ceeca477",
  "by": "claude-cloud-session",
  "timeoutS": 600,
- "note": "resubmitted after the rig's disk was freed (first attempts failed: no space left on device). At 69ade2f98, which carries the path.relative fix for flyLatticeCalibration."
+ "note": "resubmitted after the rig's disk was freed (first attempts failed: no space left on device). At 69ade2f98, which carries the path.relative fix for flyLatticeCalibration.",
+ "sig": "ba54d65c0ad63607244e6d9c53503410a35effb3964c8a9f7edf757520ef9348"
 }
