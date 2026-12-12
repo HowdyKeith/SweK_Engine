@@ -1,0 +1,586 @@
+[peerjobs] sweep-timings.local.json: this box's record
+[peerjobs] sweep-rotation.local.json: this box's record
+[peerjobs] every branch head fetched again, after this peer's own pushes to peer-jobs
+[verify] PASS  version is not one origin/main already carries (main: v4945)
+[verify] PASS  derived records a new module invalidates are up to date (the drift pre-flight)
+[verify] PASS  the drift pre-flight ran every check its own record counts  — 7 checks run, DRIFT_AT_V4482 records 7; 9 OWES clauses against 2 admitted not checked
+[verify] PASS  no transient gate fixture was left on disk by a killed run
+[verify] PASS  frozen-record censuses are what the tree holds (frozenRecords' staleness check)  — 4 readings, all current
+[verify] PASS  version marker: main.js says v4946 , shipping v4946
+[verify] PASS  brain build marker: brain.js says v4946 , shipping v4946
+[verify] PASS  derived fact: case-study gate count claims 2925, actual 2925
+[verify] PASS  derived fact: knowledge-index gate count claims 2925, actual 2925
+[verify] PASS  derived fact: brain build vs engine version claims v4946, actual v4946
+[verify] PASS  derived fact: labDevices registry floor claims 27, actual 130
+[verify] PASS  derived fact: server.html devices tooltip claims 130, actual 130
+[verify] PASS  derived fact: promptCost device count claims 130, actual 130
+[verify] PASS  derived fact: case-study claim count claims 262, actual 262
+[verify] PASS  no builtin used without being imported (0 unexplained)
+[verify] PASS  launchers: 15 scanned, 0 with stranded launches
+[verify] PASS  physics backend parity: every world method the pages call exists on BOTH backends
+[verify] PASS  physics — LBM channel is the exact parabola  — 6.95e-4 relative L2
+[verify] PASS  physics — LBM speed of sound is exactly 1/sqrt(3)  — 0.57732 vs 0.57735
+[verify] PASS  physics — LBM free-slip wall takes no momentum  — 4.88e-15 relative
+[verify] PASS  physics — 3D pipe is Hagen-Poiseuille's paraboloid  — 4.851e-6 vs 5.000e-6
+[verify] PASS  physics — thermal conduction is the exact straight line  — 2.61e-14 absolute over a range of 1.0
+[verify] PASS  physics — thermal diffusivity emerges from tauG  — 0.10021 vs 0.10000
+[verify] PASS  physics — 3D thermal conduction is the exact straight line  — 7.94e-15 absolute over a range of 1.0
+[verify] PASS  physics — tomography reconstructs a known object  — 6.26e-4 mean density error over 1235 flat pixels
+[verify] PASS  physics — a slice of the 3D phantom IS the 2D phantom  — 0.00e+0 absolute, over 2000 points at 5 heights
+[verify] PASS  physics — a volume reconstructs from nothing but analytic shadows  — 0.119%
+[verify] PASS  physics — a projection IS a line through the object's spectrum  — 2.0e-6 relative -- and it is only true because rays go straight
+[verify] PASS  physics — back-projection is the zero-wavelength corner of a bigger law  — arc offset at lambda=1e-9 is 0.0e+0; the arc's own widest reach is 1.0053e+2 vs maxFrequency's 1.0053e+2 (2k, at backscatter) -- DERIVED, not asserted
+[verify] PASS  physics — the shader's arithmetic is right (its twin proves it)  — 5.3e-8 relative -- float32 storage, which is what the GPU does too
+[verify] PASS  physics — the grid is wrong by exactly the predicted amount  — magic step measured 1.000000 (predicted exactly 1)
+[verify] PASS  physics — Fresnel falls out of Maxwell on a grid  — control (air|air) reflects 0.0000
+[verify] PASS  physics — a star map clusters, and a scatter does not  — scatter 0.972 (Poisson=1), clustered 1.714
+[verify] PASS  physics — the fluid's X-ray shadow is exactly right  — 2.53e-15 relative, vs brute-force integration through the fluid's own field
+[verify] PASS  physics — the SPH kernels integrate to exactly one  — poly6 1.000000000, spiky 1.000000000
+[verify] PASS  physics — SPH conserves momentum exactly  — 3.5e-18 absolute
+[verify] PASS  physics — a wave in glass slows by exactly the square root of its permittivity  — eps=4 -> n measured 2.0100 vs sqrt(eps) = 2.0000
+[verify] PASS  physics — Maxwell agrees with Born about where Born dies  — delta=0.2: Maxwell says Born is 41.07% wrong, theory said 40.54%
+[verify] PASS  physics — the Born approximation predicts its own failure  — error tracks phi^2/2 to 10.0%; the phase budget is optimistic by 12% -- ask 10%, truly get 11.25%
+[verify] PASS  physics — light travels at the speed of light  — 2.997925e+8 m/s vs 2.997925e+8 exact by SI, over 300 steps
+[verify] PASS  physics — a settled fluid presses with exactly its own weight  — 1022.8 Pa vs 1211.1 Pa exact (M*g/area)
+[verify] PASS  physics — SPH recovers a density nobody told it  — 12.527 vs 12.5 exact
+[verify] PASS  physics — one blob alone is found exactly by brute force  — (0.30,-0.20) r0.24 vs (0.30,-0.20) r0.24
+[verify] PASS  physics — the blob ontology explains the shadows exactly -- and cannot be found  — 0.0e+0 -- the model fits; the search is what fails
+[verify] PASS  physics — a solver that handles uneven views beats one that assumes even ones  — 15.2% (FBP on the same data: 178%)
+[verify] PASS  physics — looking where you have not looked rediscovers uniform sampling  — coverage 1.000, matches the even sweep
+[verify] PASS  physics — a metaball's X-ray shadow is exactly right  — 4.00e-15 absolute
+[verify] PASS  physics — the blobulator rebuilds from its own shadows  — 0.110%
+[verify] PASS  physics — the analytic X-ray shadow is exactly right  — 3.54e-5 absolute
+[verify] PASS  physics — the FFT turns a cosine into exactly two spikes  — 1.63e-14 absolute
+[verify] PASS  physics — the displacement field solves Poisson exactly  — 1.73e-17 absolute, on a peak of 0.0250
+[verify] PASS  physics — the universe carries the power it was asked for  — 4.47e-2 worst |ratio-1| over 3 well-sampled shells, vs <P(k)>
+[verify] PASS  physics — Euler holds a uniform state exactly  — 0.00e+0 absolute
+[verify] PASS  physics — Euler strong shock compresses by exactly (g+1)/(g-1)  — 5.993 vs 6.000
+[verify] PASS  physics — Euler conserves mass and energy through shocks  — 7.70e-15 relative drift
+[verify] PASS  rigid — lockstep refuses a pair of different engines  — same engine steps, mixed pair halts before stepping, silence tolerated
+[verify] PASS  rigid — voxels earn the exact inertia tensor of the box they form  — 6.5000 vs 6.5000
+[verify] PASS  rigid — the flood fill finds exactly what came loose  — 2 pieces, the top half loose, its centre of mass at y=1.66
+[verify] PASS  rigid — a dropped body follows the exact damped trajectory  — 95.15633 vs 95.15632
+[verify] PASS  rigid — the damping default has not silently changed  — 0.05000 vs 0.05
+[verify] PASS  rigid — a resting box does not sink, drift or jitter  — 0.500000
+[verify] PASS  rigid — two identical worlds stay bit-identical  — bit-identical
+[verify] PASS  net — lockstep session  — 6/6
+[verify] PASS  net — lockstep transport  — 7/7
+[verify] PASS  net — lockstep on a hostile wire  — 7/7
+[verify] PASS  orphans — graveyard -- gate-only modules may not increase  — exit 0
+[verify] PASS  orphans — referenceKind -- no new orphan hidden by a mention  — exit 0
+[verify] PASS  every claim the engine makes could be proven wrong  — 262 claims: 49 open, 204 settled, 9 broken
+[verify] PASS  every page's inline JavaScript parses  — 699 scripts in 519 pages
+[verify] PASS  brain — a trained policy survives a restart  — 7/7
+[verify] PASS  verification page runs physicsSuite.mjs  — imported
+[verify] PASS  verification page runs rigidSuite.mjs  — imported
+[verify] PASS  no nested EngineProject_v* forks in the tree
+[verify] PASS  tools/check.mjs syntax  — syntax OK — 7306 files checked[0m
+[verify] PASS  bun surface (cell manager stays exe-compilable)  — bun surface OK -- 11 files clean under entry brain/esPilot.mjs (no require/native/child_process/worker/cluster/dgram)
+[verify] PASS  HTML <div> balance (root pages)
+[verify] PASS  BACKLOG.md withheld from the mirror by .gitignore (not required in a clone)  — absent HERE and present on the rig -- both correct
+[verify] PASS  TODO.md withheld from the mirror by .gitignore (not required in a clone)  — absent HERE and present on the rig -- both correct
+[verify] PASS  qa — physics: no floor clip-through + finite + settles  — settled 100%
+[verify] PASS  qa — shader: wormhole+nebula shadow bit-identical to CPU
+[verify] PASS  qa — shader: vorton swirl shadow bit-identical to CPU
+[verify] PASS  qa — physics: vortex dipole self-advects correctly  — speed 0.073 vs 0.073
+[verify] PASS  qa — filter: blob reaches its target + finite  — reached 1.13/1.15
+[verify] PASS  qa — filter: plasma arc reaches core->target, jagged, finite  — arc pts 17
+[verify] PASS  qa — filter: water ripple peaks then damps + finite  — peak 1.490 -> late 0.037
+[sweep] 54 gate(s) this box has never timed were timed OVER the 3000 ms budget by linux-x64-4c-16gb-46f962 and are not run here: brain/subAvoidDirectionMissionNav-selfcheck.mjs (12410 ms), brain/subAvoidEdgeMissionNav-selfcheck.mjs (19209 ms), brain/subAvoidMissionNav-selfcheck.mjs (12192 ms), brain/subAvoidSteerMissionNav-selfcheck.mjs (15527 ms), brain/subAvoidStuckMissionNav-selfcheck.mjs (12345 ms), brain/subEnergyAdaptiveNav-selfcheck.mjs (12543 ms), brain/subShipAwareNav-selfcheck.mjs (19108 ms), brain/subShipRouteNav-selfcheck.mjs (12342 ms), physics/learned/nedoClothProposer-selfcheck.mjs (51185 ms), physics/learned/nedoLabFold-selfcheck.mjs (7658 ms), tools/ship/bomberBoomZoom-selfcheck.mjs (4960 ms), tools/ship/bomberGunDive-selfcheck.mjs (4791 ms), tools/ship/bomberJetClass-selfcheck.mjs (3515 ms), tools/ship/bomberJetReattack-selfcheck.mjs (3293 ms), tools/ship/bomberReattackLineup-selfcheck.mjs (4492 ms), tools/ship/bomberReattackStraight-selfcheck.mjs (3993 ms), tools/ship/bomberShortDive-selfcheck.mjs (5858 ms), tools/ship/bomberSyncDive-selfcheck.mjs (3754 ms), tools/ship/flyEscapeRfWidth-selfcheck.mjs (6299 ms), tools/ship/flyGainDirectionGate-selfcheck.mjs (60479 ms), tools/ship/flyGainOracle-selfcheck.mjs (56410 ms), tools/ship/flyGainOracleSignal-selfcheck.mjs (39358 ms), tools/ship/headToHead102-selfcheck.mjs (10700 ms), tools/ship/headToHead104-selfcheck.mjs (8136 ms), tools/ship/headToHead107-selfcheck.mjs (11790 ms), tools/ship/headToHead109-selfcheck.mjs (18180 ms), tools/ship/headToHead111-selfcheck.mjs (4511 ms), tools/ship/headToHead113-selfcheck.mjs (22501 ms), tools/ship/headToHead115-selfcheck.mjs (13085 ms), tools/ship/headToHead118-selfcheck.mjs (3208 ms), tools/ship/headToHead120-selfcheck.mjs (3497 ms), tools/ship/headToHead121-selfcheck.mjs (5634 ms), tools/ship/headToHead123-selfcheck.mjs (16447 ms), tools/ship/headToHead124-selfcheck.mjs (19043 ms), tools/ship/headToHead96-selfcheck.mjs (13577 ms), tools/ship/headToHead97-selfcheck.mjs (4568 ms), tools/ship/headToHead98-selfcheck.mjs (10255 ms), tools/ship/serverZoom-selfcheck.mjs (6407 ms), tools/ship/sleighPage-selfcheck.mjs (13954 ms), tools/ship/subAvoidDirectionAudit-selfcheck.mjs (13491 ms), tools/ship/subAvoidExitAudit-selfcheck.mjs (13178 ms), tools/ship/subAvoidSteerAudit-selfcheck.mjs (18033 ms), tools/ship/subAvoidStuckAudit-selfcheck.mjs (13341 ms), tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs (5258 ms), tools/ship/subShipAwareStudy-selfcheck.mjs (3321 ms), tools/ship/subShipRouteStudy-selfcheck.mjs (3476 ms), tools/ship/takePlainMix-selfcheck.mjs (7410 ms), tools/ship/takePlainScale-selfcheck.mjs (41497 ms), tools/ship/takePlainSize-selfcheck.mjs (11761 ms), tools/ship/takePricedHeldOut-selfcheck.mjs (3447 ms), tools/ship/trainPlainMix-selfcheck.mjs (45676 ms), tools/ship/trainPlainScale-selfcheck.mjs (63554 ms), tools/ship/trainPlainSize-selfcheck.mjs (44400 ms), ui/dockNotify-selfcheck.mjs (12730 ms)
+[verify] quick sweep 200/1661  +41s
+[verify] quick sweep 400/1661  +73s
+[verify] quick sweep 600/1661  +106s
+[verify] quick sweep 800/1661  +144s
+[verify] quick sweep 1000/1661  +179s
+[verify] quick sweep 1200/1661  +223s
+[verify] quick sweep 1400/1661  +275s
+[verify] quick sweep 1600/1661  +321s
+[verify] quick sweep 1661/1661  +330s
+[verify] phase 2: 333 gate(s) re-run ALONE, serially -- 1 red, 332 over budget  +330s
+[verify]   alone 1/333  +330s  ai-bridge/assetSync-perf-selfcheck.mjs
+[verify]   alone 2/333  +333s  ai-bridge/tools/boot-trace-selfcheck.mjs
+[verify]   alone 3/333  +335s  brain/autopilotJet-selfcheck.mjs
+[verify]   alone 4/333  +337s  brain/autopilotSub-selfcheck.mjs
+[verify]   alone 5/333  +338s  brain/deciderAdvisor-selfcheck.mjs
+[verify]   alone 6/333  +340s  brain/duelStationsTask-selfcheck.mjs
+[verify]   alone 7/333  +342s  brain/emergencyPilot-selfcheck.mjs
+[verify]   alone 8/333  +343s  brain/flyLatticeCalibration-selfcheck.mjs
+[verify]   alone 9/333  +347s  brain/helmCompassPolicy-selfcheck.mjs
+[verify]   alone 10/333  +349s  brain/helmSteerPolicy-selfcheck.mjs
+[verify]   alone 11/333  +351s  brain/lesionFlyCx-selfcheck.mjs
+[verify]   alone 12/333  +353s  brain/missionTask-selfcheck.mjs
+[verify]   alone 13/333  +356s  brain/navEnergy-selfcheck.mjs
+[verify]   alone 14/333  +357s  brain/ogreSubBridge-selfcheck.mjs
+[verify]   alone 15/333  +359s  brain/pilot6dofMlp-selfcheck.mjs
+[verify]   alone 16/333  +360s  brain/pilotFlightMlp-selfcheck.mjs
+[verify]   alone 17/333  +362s  brain/pilotFlightPolicy-selfcheck.mjs
+[verify]   alone 18/333  +364s  brain/pilotNeedsCircuit-selfcheck.mjs
+[verify]   alone 19/333  +366s  brain/pilotSubPlain-selfcheck.mjs
+[verify]   alone 20/333  +368s  brain/pilotSubPlainNet-selfcheck.mjs
+[verify]   alone 21/333  +370s  brain/residualAdvisor-selfcheck.mjs
+[verify]   alone 22/333  +371s  brain/rl/memoryPolicy-selfcheck.mjs
+[verify]   alone 23/333  +373s  brain/seatTrackGunner-selfcheck.mjs
+[verify]   alone 24/333  +376s  brain/shipCollision6dof-selfcheck.mjs
+[verify]   alone 25/333  +378s  brain/spaceNav-selfcheck.mjs
+[verify]   alone 26/333  +380s  brain/stationResidual-selfcheck.mjs
+[verify]   alone 27/333  +382s  brain/stationsTask-selfcheck.mjs
+[verify]   alone 28/333  +384s  brain/subCurrentNav-selfcheck.mjs
+[verify]   alone 29/333  +386s  brain/subEstCurrentNav-selfcheck.mjs
+[verify]   alone 30/333  +388s  brain/subFieldNav-selfcheck.mjs
+[verify]   alone 31/333  +391s  brain/subNavRoute-selfcheck.mjs
+[verify]   alone 32/333  +394s  brain/subSquad-selfcheck.mjs
+[verify]   alone 33/333  +395s  brain/subTournament-selfcheck.mjs
+[verify]   alone 34/333  +398s  brain/subTurnSweep-selfcheck.mjs
+[verify]   alone 35/333  +400s  brain/surfacePilot-selfcheck.mjs
+[verify]   alone 36/333  +401s  brain/tunedRule-selfcheck.mjs
+[verify]   alone 37/333  +403s  ev/tools/es-arena-selfcheck.mjs
+[verify]   alone 38/333  +406s  fluid/vorticity-selfcheck.mjs
+[verify]   alone 39/333  +407s  physics/em/fresnelJoin-selfcheck.mjs
+[verify]   alone 40/333  +409s  physics/em/hall-selfcheck.mjs
+[verify]   alone 41/333  +411s  physics/jolt/jolt-structures-selfcheck.mjs
+[verify]   alone 42/333  +413s  physics/mechanics/contactKeys-selfcheck.mjs
+[verify]   alone 43/333  +415s  physics/mechanics/reposeOps-selfcheck.mjs
+[verify]   alone 44/333  +418s  physics/mesh/exactArrangement-selfcheck.mjs
+[verify]   alone 45/333  +420s  physics/mesh/marchingCubes-selfcheck.mjs
+[verify]   alone 46/333  +422s  physics/mesh/rowWeight-selfcheck.mjs
+[verify]   alone 47/333  +424s  physics/mesh/svgProfile-selfcheck.mjs
+[verify]   alone 48/333  +427s  physics/mesh/voxelize-selfcheck.mjs
+[verify]   alone 49/333  +429s  physics/mpm/mpmDevice-selfcheck.mjs
+[verify]   alone 50/333  +431s  physics/octree/svoMarch-selfcheck.mjs
+[verify]   alone 51/333  +432s  physics/optics/diffraction-selfcheck.mjs
+[verify]   alone 52/333  +434s  physics/optics/interferometer-selfcheck.mjs
+[verify]   alone 53/333  +434s  physics/orbit-selfcheck.mjs
+[verify]   alone 54/333  +434s  physics/percolation/percolation-selfcheck.mjs
+[verify]   alone 55/333  +437s  physics/render/btdfDomain-selfcheck.mjs
+[verify]   alone 56/333  +439s  physics/render/lightRouting-selfcheck.mjs
+[verify]   alone 57/333  +440s  physics/render/microfacetAnisoWgsl-selfcheck.mjs
+[verify]   alone 58/333  +443s  physics/render/microfacetSampleWgsl-selfcheck.mjs
+[verify]   alone 59/333  +446s  physics/render/microfacetWgsl-selfcheck.mjs
+[verify]   alone 60/333  +448s  physics/render/microsurfaceWalk-selfcheck.mjs
+[verify]   alone 61/333  +450s  physics/render/multiScatter-selfcheck.mjs
+[verify]   alone 62/333  +453s  physics/render/pathStrat-selfcheck.mjs
+[verify]   alone 63/333  +454s  physics/render/specularProbeCapture-selfcheck.mjs
+[verify]   alone 64/333  +456s  physics/render/specularProbeLit-selfcheck.mjs
+[verify]   alone 65/333  +459s  physics/render/splitSum-selfcheck.mjs
+[verify]   alone 66/333  +461s  physics/spellAmmo-selfcheck.mjs
+[verify]   alone 67/333  +463s  physics/sph/spatialGrid-selfcheck.mjs
+[verify]   alone 68/333  +465s  physics/statmech/tempering-selfcheck.mjs
+[verify]   alone 69/333  +467s  physics/statmech/wolff-selfcheck.mjs
+[verify]   alone 70/333  +470s  physics/tomography/adjoint-selfcheck.mjs
+[verify]   alone 71/333  +472s  physics/tomography/sirtKeys-selfcheck.mjs
+[verify]   alone 72/333  +474s  physics/xpbd/frictionalContact-selfcheck.mjs
+[verify]   alone 73/333  +475s  physics/xpbd/rigidCouple-selfcheck.mjs
+[verify]   alone 74/333  +478s  render/denoiseCache-selfcheck.mjs
+[verify]   alone 75/333  +480s  render/denoiseFrameGen-selfcheck.mjs
+[verify]   alone 76/333  +482s  render/denoiseTemporal-selfcheck.mjs
+[verify]   alone 77/333  +484s  render/denoiseTemporalUpscale-selfcheck.mjs
+[verify]   alone 78/333  +486s  render/dilateGPU-selfcheck.mjs
+[verify]   alone 79/333  +488s  render/gardenDepth-selfcheck.mjs
+[verify]   alone 80/333  +490s  render/genGate-selfcheck.mjs
+[verify]   alone 81/333  +492s  render/luminancePyramid-selfcheck.mjs
+[verify]   alone 82/333  +494s  render/motionVectors-selfcheck.mjs
+[verify]   alone 83/333  +500s  render/motionVectorsGPU-selfcheck.mjs
+[verify]   alone 84/333  +502s  render/objectMotionGPU-selfcheck.mjs
+[verify]   alone 85/333  +504s  render/opticalFlow-selfcheck.mjs
+[verify]   alone 86/333  +507s  render/reactiveGPU-selfcheck.mjs
+[verify]   alone 87/333  +509s  render/ringFloor-selfcheck.mjs
+[verify]   alone 88/333  +511s  render/ringFloorCost-selfcheck.mjs
+[verify]   alone 89/333  +514s  render/ringFloorDevice-selfcheck.mjs
+[verify]   alone 90/333  +516s  render/ringFloorPerspective-selfcheck.mjs
+[verify]   alone 91/333  +518s  render/ringFloorPhase-selfcheck.mjs
+[verify]   alone 92/333  +520s  render/seaOgre3d-selfcheck.mjs
+[verify]   alone 93/333  +523s  render/subAquarium3d-selfcheck.mjs
+[verify]   alone 94/333  +528s  render/subAquarium3dMarks-selfcheck.mjs
+[verify]   alone 95/333  +534s  render/subAquariumFish-selfcheck.mjs
+[verify]   alone 96/333  +538s  render/subAquariumPlain14-selfcheck.mjs
+[verify]   alone 97/333  +541s  render/subAquariumPlainNet-selfcheck.mjs
+[verify]   alone 98/333  +544s  render/subDropoutScene-selfcheck.mjs
+[verify]   alone 99/333  +547s  render/subModels3d-selfcheck.mjs
+[verify]   alone 100/333  +549s  render/subModelsPanel-selfcheck.mjs
+[verify]   alone 101/333  +551s  render/temporalAccumulate-selfcheck.mjs
+[verify]   alone 102/333  +553s  render/temporalCoherentLock-selfcheck.mjs
+[verify]   alone 103/333  +556s  render/temporalDepthLock-selfcheck.mjs
+[verify]   alone 104/333  +558s  render/temporalLockSums-selfcheck.mjs
+[verify]   alone 105/333  +559s  render/temporalReject-selfcheck.mjs
+[verify]   alone 106/333  +562s  render/temporalResolve-selfcheck.mjs
+[verify]   alone 107/333  +565s  render/temporalRidgeMargin-selfcheck.mjs
+[verify]   alone 108/333  +567s  render/temporalRidgePhase-selfcheck.mjs
+[verify]   alone 109/333  +570s  render/toroidalDeform-selfcheck.mjs
+[verify]   alone 110/333  +571s  render/visibilityGPU-selfcheck.mjs
+[verify]   alone 111/333  +573s  shaders/ashimaNoise-selfcheck.mjs
+[verify]   alone 112/333  +575s  tools/catalog/catalog-selfcheck.mjs
+[verify]   alone 113/333  +576s  tools/fingerprint/attest-selfcheck.mjs
+[verify]   alone 114/333  +579s  tools/fingerprint/fingerprint-selfcheck.mjs
+[verify]   alone 115/333  +581s  tools/flyCx-selfcheck.mjs
+[verify]   alone 116/333  +584s  tools/krbn/sceneMeshes-selfcheck.mjs
+[verify]   alone 117/333  +586s  tools/render-qa/traceAscii-selfcheck.mjs
+[verify]   alone 118/333  +589s  tools/roundhouse/box3dBothShips-selfcheck.mjs
+[verify]   alone 119/333  +591s  tools/roundhouse/box3dHybridShips-selfcheck.mjs
+[verify]   alone 120/333  +593s  tools/roundhouse/box3dPdJoust-selfcheck.mjs
+[verify]   alone 121/333  +595s  tools/roundhouse/cflBind-selfcheck.mjs
+[verify]   alone 122/333  +598s  tools/roundhouse/crossDevice-selfcheck.mjs
+[verify]   alone 123/333  +600s  tools/roundhouse/knobPromotions-selfcheck.mjs
+[verify]   alone 124/333  +603s  tools/roundhouse/lensLiveness-selfcheck.mjs
+[verify]   alone 125/333  +605s  tools/roundhouse/lensTidal-selfcheck.mjs
+[verify]   alone 126/333  +607s  tools/roundhouse/magmapDefault-selfcheck.mjs
+[verify]   alone 127/333  +609s  tools/roundhouse/magmapDevice-selfcheck.mjs
+[verify]   alone 128/333  +611s  tools/roundhouse/magmapTaichiRun-selfcheck.mjs
+[verify]   alone 129/333  +613s  tools/roundhouse/reconQualityBind-selfcheck.mjs
+[verify]   alone 130/333  +616s  tools/roundhouse/sdfMarchDevice-selfcheck.mjs
+[verify]   alone 131/333  +619s  tools/roundhouse/sixdofBox3d-selfcheck.mjs
+[verify]   alone 132/333  +621s  tools/roundhouse/splatNuisance-selfcheck.mjs
+[verify]   alone 133/333  +623s  tools/selfPlaySubTactics-selfcheck.mjs
+[verify]   alone 134/333  +625s  tools/ship/asciiShape-selfcheck.mjs
+[verify]   alone 135/333  +628s  tools/ship/atmosphere-selfcheck.mjs
+[verify]   alone 136/333  +630s  tools/ship/badTvDevicePass-selfcheck.mjs
+[verify]   alone 137/333  +633s  tools/ship/badTvThreeParity-selfcheck.mjs
+[verify]   alone 138/333  +635s  tools/ship/ballistics-selfcheck.mjs
+[verify]   alone 139/333  +637s  tools/ship/blameChain-selfcheck.mjs
+[verify]   alone 140/333  +639s  tools/ship/bomberAttackDirection-selfcheck.mjs
+[verify]   alone 141/333  +641s  tools/ship/bomberJetSecondPass-selfcheck.mjs
+[verify]   alone 142/333  +643s  tools/ship/bomberJetSlide-selfcheck.mjs
+[verify]   alone 143/333  +646s  tools/ship/bomberScaleToday-selfcheck.mjs
+[verify]   alone 144/333  +647s  tools/ship/bomberSecondPass-selfcheck.mjs
+[verify]   alone 145/333  +649s  tools/ship/bomberSecondPassAngle-selfcheck.mjs
+[verify]   alone 146/333  +652s  tools/ship/bomberSecondPassPhase-selfcheck.mjs
+[verify]   alone 147/333  +655s  tools/ship/boundListener-selfcheck.mjs
+[verify]   alone 148/333  +656s  tools/ship/brainKernels-selfcheck.mjs
+[verify]   alone 149/333  +659s  tools/ship/brainTrail-selfcheck.mjs
+[verify]   alone 150/333  +661s  tools/ship/brainTsl-selfcheck.mjs
+[verify]   alone 151/333  +663s  tools/ship/carveJudged-selfcheck.mjs
+[verify]   alone 152/333  +665s  tools/ship/chipOrder-selfcheck.mjs
+[verify]   alone 153/333  +668s  tools/ship/claimCheck-selfcheck.mjs
+[verify]   alone 154/333  +671s  tools/ship/controlDossier-selfcheck.mjs
+[verify]   alone 155/333  +673s  tools/ship/copypartyRegistry-selfcheck.mjs
+[verify]   alone 156/333  +675s  tools/ship/crtPass-selfcheck.mjs
+[verify]   alone 157/333  +677s  tools/ship/ddaPrecision-selfcheck.mjs
+[verify]   alone 158/333  +679s  tools/ship/deviceBlend-selfcheck.mjs
+[verify]   alone 159/333  +681s  tools/ship/deviceCritic-selfcheck.mjs
+[verify]   alone 160/333  +683s  tools/ship/deviceFeatures-selfcheck.mjs
+[verify]   alone 161/333  +684s  tools/ship/deviceFormats-selfcheck.mjs
+[verify]   alone 162/333  +686s  tools/ship/deviceMipmaps-selfcheck.mjs
+[verify]   alone 163/333  +688s  tools/ship/devicePresent-selfcheck.mjs
+[verify]   alone 164/333  +690s  tools/ship/deviceUnused-selfcheck.mjs
+[verify]   alone 165/333  +691s  tools/ship/dracoEncode-selfcheck.mjs
+[verify]   alone 166/333  +693s  tools/ship/flakeProbe-selfcheck.mjs
+[verify]   alone 167/333  +695s  tools/ship/flightCamera-selfcheck.mjs
+[verify]   alone 168/333  +697s  tools/ship/flightMap-selfcheck.mjs
+[verify]   alone 169/333  +700s  tools/ship/flyEscape-selfcheck.mjs
+[verify]   alone 170/333  +702s  tools/ship/flyEscapeMemory-selfcheck.mjs
+[verify]   alone 171/333  +705s  tools/ship/flyEscapeModelJump-selfcheck.mjs
+[verify]   alone 172/333  +707s  tools/ship/flyEscapeReflex-selfcheck.mjs
+[verify]   alone 173/333  +710s  tools/ship/flyEscapeTakeoffLong-selfcheck.mjs
+[verify]   alone 174/333  +712s  tools/ship/flyMushroom-selfcheck.mjs
+[verify]   alone 175/333  +715s  tools/ship/flyMushroomRecover-selfcheck.mjs
+[verify]   alone 176/333  +717s  tools/ship/fontPacks-selfcheck.mjs
+[verify]   alone 177/333  +720s  tools/ship/frameRecorder-selfcheck.mjs
+[verify]   alone 178/333  +722s  tools/ship/fsrContent-selfcheck.mjs
+[verify]   alone 179/333  +725s  tools/ship/fxaaPass-selfcheck.mjs
+[verify]   alone 180/333  +727s  tools/ship/gateAxioms-selfcheck.mjs
+[verify]   alone 181/333  +730s  tools/ship/gateConfigWrites-selfcheck.mjs
+[verify]   alone 182/333  +732s  tools/ship/gaugeFaults-selfcheck.mjs
+[verify]   alone 183/333  +734s  tools/ship/gaugeShift-selfcheck.mjs
+[verify]   alone 184/333  +735s  tools/ship/genGateAbsoluteMeasure-selfcheck.mjs
+[verify]   alone 185/333  +736s  tools/ship/genGateFoldsMeasure-selfcheck.mjs
+[verify]   alone 186/333  +738s  tools/ship/genGateRuleMeasure-selfcheck.mjs
+[verify]   alone 187/333  +740s  tools/ship/glCapture-selfcheck.mjs
+[verify]   alone 188/333  +743s  tools/ship/gpuCrossover-selfcheck.mjs
+[verify]   alone 189/333  +746s  tools/ship/gpuGitTime-selfcheck.mjs
+[verify]   alone 190/333  +748s  tools/ship/gpuPick-selfcheck.mjs
+[verify]   alone 191/333  +750s  tools/ship/gpuSwarm-selfcheck.mjs
+[verify]   alone 192/333  +753s  tools/ship/gpuTimer-selfcheck.mjs
+[verify]   alone 193/333  +755s  tools/ship/grdpwasm-selfcheck.mjs
+[verify]   alone 194/333  +757s  tools/ship/groundProbe-selfcheck.mjs
+[verify]   alone 195/333  +760s  tools/ship/headToHead-selfcheck.mjs
+[verify]   alone 196/333  +762s  tools/ship/headToHead13-selfcheck.mjs
+[verify]   alone 197/333  +764s  tools/ship/headToHead15-selfcheck.mjs
+[verify]   alone 198/333  +767s  tools/ship/headToHead16-selfcheck.mjs
+[verify]   alone 199/333  +768s  tools/ship/headToHead17-selfcheck.mjs
+[verify]   alone 200/333  +770s  tools/ship/headToHead18-selfcheck.mjs
+[verify]   alone 201/333  +773s  tools/ship/headToHead20-selfcheck.mjs
+[verify]   alone 202/333  +775s  tools/ship/headToHead25-selfcheck.mjs
+[verify]   alone 203/333  +777s  tools/ship/headToHead26-selfcheck.mjs
+[verify]   alone 204/333  +779s  tools/ship/headToHead27-selfcheck.mjs
+[verify]   alone 205/333  +782s  tools/ship/headToHead30-selfcheck.mjs
+[verify]   alone 206/333  +784s  tools/ship/headToHead31-selfcheck.mjs
+[verify]   alone 207/333  +785s  tools/ship/headToHead32-selfcheck.mjs
+[verify]   alone 208/333  +787s  tools/ship/headToHead34-selfcheck.mjs
+[verify]   alone 209/333  +789s  tools/ship/headToHead35-selfcheck.mjs
+[verify]   alone 210/333  +791s  tools/ship/headToHead36-selfcheck.mjs
+[verify]   alone 211/333  +793s  tools/ship/headToHead38-selfcheck.mjs
+[verify]   alone 212/333  +795s  tools/ship/headToHead39-selfcheck.mjs
+[verify]   alone 213/333  +797s  tools/ship/headToHead40-selfcheck.mjs
+[verify]   alone 214/333  +799s  tools/ship/headToHead41-selfcheck.mjs
+[verify]   alone 215/333  +801s  tools/ship/headToHead43-selfcheck.mjs
+[verify]   alone 216/333  +803s  tools/ship/headToHead45-selfcheck.mjs
+[verify]   alone 217/333  +804s  tools/ship/headToHead47-selfcheck.mjs
+[verify]   alone 218/333  +806s  tools/ship/headToHead49-selfcheck.mjs
+[verify]   alone 219/333  +808s  tools/ship/headToHead50-selfcheck.mjs
+[verify]   alone 220/333  +810s  tools/ship/headToHead51-selfcheck.mjs
+[verify]   alone 221/333  +812s  tools/ship/headToHead52-selfcheck.mjs
+[verify]   alone 222/333  +814s  tools/ship/headToHead53-selfcheck.mjs
+[verify]   alone 223/333  +816s  tools/ship/headToHead55-selfcheck.mjs
+[verify]   alone 224/333  +817s  tools/ship/headToHead56-selfcheck.mjs
+[verify]   alone 225/333  +819s  tools/ship/headToHead57-selfcheck.mjs
+[verify]   alone 226/333  +822s  tools/ship/headToHead58-selfcheck.mjs
+[verify]   alone 227/333  +824s  tools/ship/headToHead59-selfcheck.mjs
+[verify]   alone 228/333  +826s  tools/ship/headToHead60-selfcheck.mjs
+[verify]   alone 229/333  +828s  tools/ship/headToHead61-selfcheck.mjs
+[verify]   alone 230/333  +829s  tools/ship/headToHead63-selfcheck.mjs
+[verify]   alone 231/333  +831s  tools/ship/headToHead64-selfcheck.mjs
+[verify]   alone 232/333  +834s  tools/ship/headToHead65-selfcheck.mjs
+[verify]   alone 233/333  +836s  tools/ship/headToHead66-selfcheck.mjs
+[verify]   alone 234/333  +837s  tools/ship/headToHead67-selfcheck.mjs
+[verify]   alone 235/333  +840s  tools/ship/headToHead68-selfcheck.mjs
+[verify]   alone 236/333  +843s  tools/ship/headToHead75-selfcheck.mjs
+[verify]   alone 237/333  +844s  tools/ship/headToHead76-selfcheck.mjs
+[verify]   alone 238/333  +846s  tools/ship/headToHead77-selfcheck.mjs
+[verify]   alone 239/333  +847s  tools/ship/headToHead78-selfcheck.mjs
+[verify]   alone 240/333  +849s  tools/ship/headToHead79-selfcheck.mjs
+[verify]   alone 241/333  +850s  tools/ship/headToHead80-selfcheck.mjs
+[verify]   alone 242/333  +852s  tools/ship/headToHead81-selfcheck.mjs
+[verify]   alone 243/333  +853s  tools/ship/headToHead82-selfcheck.mjs
+[verify]   alone 244/333  +855s  tools/ship/headToHead83-selfcheck.mjs
+[verify]   alone 245/333  +856s  tools/ship/headToHead85-selfcheck.mjs
+[verify]   alone 246/333  +858s  tools/ship/headToHead86-selfcheck.mjs
+[verify]   alone 247/333  +860s  tools/ship/headToHead87-selfcheck.mjs
+[verify]   alone 248/333  +862s  tools/ship/headToHead88-selfcheck.mjs
+[verify]   alone 249/333  +863s  tools/ship/headToHead89-selfcheck.mjs
+[verify]   alone 250/333  +865s  tools/ship/headToHead90-selfcheck.mjs
+[verify]   alone 251/333  +867s  tools/ship/headToHead91-selfcheck.mjs
+[verify]   alone 252/333  +869s  tools/ship/headToHead92-selfcheck.mjs
+[verify]   alone 253/333  +871s  tools/ship/hostingControls-selfcheck.mjs
+[verify]   alone 254/333  +874s  tools/ship/keplerPage-selfcheck.mjs
+[verify]   alone 255/333  +875s  tools/ship/krbnPaint-selfcheck.mjs
+[verify]   alone 256/333  +877s  tools/ship/labHome-selfcheck.mjs
+[verify]   alone 257/333  +879s  tools/ship/landing-selfcheck.mjs
+[verify]   alone 258/333  +881s  tools/ship/macSession-selfcheck.mjs
+[verify]   alone 259/333  +884s  tools/ship/murmurDrive2-selfcheck.mjs
+[verify]   alone 260/333  +886s  tools/ship/murmurSpecies10-selfcheck.mjs
+[verify]   alone 261/333  +889s  tools/ship/murmurSpecies14-selfcheck.mjs
+[verify]   alone 262/333  +892s  tools/ship/murmurSpecies4-selfcheck.mjs
+[verify]   alone 263/333  +894s  tools/ship/navEnergyStudy-selfcheck.mjs
+[verify]   alone 264/333  +896s  tools/ship/navWiringLive-selfcheck.mjs
+[verify]   alone 265/333  +898s  tools/ship/navmesh-selfcheck.mjs
+[verify]   alone 266/333  +901s  tools/ship/observedGates-selfcheck.mjs
+[verify]   alone 267/333  +902s  tools/ship/oceanReadingsPage-selfcheck.mjs
+[verify]   alone 268/333  +903s  tools/ship/oceanSpikePage-selfcheck.mjs
+[verify]   alone 269/333  +905s  tools/ship/paintingFly-selfcheck.mjs
+[verify]   alone 270/333  +908s  tools/ship/perspectiveWarp-selfcheck.mjs
+[verify]   alone 271/333  +910s  tools/ship/phoneFrontDoor-selfcheck.mjs
+[verify]   alone 272/333  +912s  tools/ship/physicsReach-selfcheck.mjs
+[verify]   alone 273/333  +914s  tools/ship/pilotPolicy-selfcheck.mjs
+[verify]   alone 274/333  +915s  tools/ship/pipboyWireframe-selfcheck.mjs
+[verify]   alone 275/333  +918s  tools/ship/plainNetVariants-selfcheck.mjs
+[verify]   alone 276/333  +921s  tools/ship/playerWater-selfcheck.mjs
+[verify]   alone 277/333  +923s  tools/ship/populationPolicy-selfcheck.mjs
+[verify]   alone 278/333  +925s  tools/ship/predicatePairs-selfcheck.mjs
+[verify]   alone 279/333  +927s  tools/ship/racesAct-selfcheck.mjs
+[verify]   alone 280/333  +928s  tools/ship/rebar-selfcheck.mjs
+[verify]   alone 281/333  +931s  tools/ship/repoLanding-selfcheck.mjs
+[verify]   alone 282/333  +933s  tools/ship/requestedExit-selfcheck.mjs
+[verify]   alone 283/333  +936s  tools/ship/roughDiffuseWired-selfcheck.mjs
+[verify]   alone 284/333  +939s  tools/ship/seaPatch-selfcheck.mjs
+[verify]   alone 285/333  +941s  tools/ship/signalCapStudy-selfcheck.mjs
+[verify]   alone 286/333  +944s  tools/ship/skillClaims-selfcheck.mjs
+[verify]   alone 287/333  +946s  tools/ship/skipReading-selfcheck.mjs
+[verify]   alone 288/333  +948s  tools/ship/slugTsl-selfcheck.mjs
+[verify]   alone 289/333  +951s  tools/ship/smaaPass-selfcheck.mjs
+[verify]   alone 290/333  +953s  tools/ship/songGlobe-selfcheck.mjs
+[verify]   alone 291/333  +955s  tools/ship/spacesimStart-selfcheck.mjs
+[verify]   alone 292/333  +955s  tools/ship/splatMesh-selfcheck.mjs
+[verify]   alone 293/333  +956s  tools/ship/splatSort-selfcheck.mjs
+[verify]   alone 294/333  +958s  tools/ship/splatWalkWorld-selfcheck.mjs
+[verify]   alone 295/333  +960s  tools/ship/stealthRace-selfcheck.mjs
+[verify]   alone 296/333  +962s  tools/ship/stepLoop-selfcheck.mjs
+[verify]   alone 297/333  +964s  tools/ship/strongGunnersStudy-selfcheck.mjs
+[verify]   alone 298/333  +965s  tools/ship/subAvoidDirectionStudy-selfcheck.mjs
+[verify]   alone 299/333  +968s  tools/ship/subAvoidEdgeStudy-selfcheck.mjs
+[verify]   alone 300/333  +970s  tools/ship/subAvoidSteerStudy-selfcheck.mjs
+[verify]   alone 301/333  +972s  tools/ship/subAvoidStuckStudy-selfcheck.mjs
+[verify]   alone 302/333  +975s  tools/ship/subAvoidStudy-selfcheck.mjs
+[verify]   alone 303/333  +977s  tools/ship/subCrabReplicateStudy-selfcheck.mjs
+[verify]   alone 304/333  +979s  tools/ship/subCurrentStudy-selfcheck.mjs
+[verify]   alone 305/333  +982s  tools/ship/subDisturb-selfcheck.mjs
+[verify]   alone 306/333  +984s  tools/ship/subEstCurrentStudy-selfcheck.mjs
+[verify]   alone 307/333  +986s  tools/ship/subSensedPool-selfcheck.mjs
+[verify]   alone 308/333  +989s  tools/ship/subTrafficDiveStudy-selfcheck.mjs
+[verify]   alone 309/333  +992s  tools/ship/sweepRotation-selfcheck.mjs
+[verify]   alone 310/333  +994s  tools/ship/takeAmmoStudy-selfcheck.mjs
+[verify]   alone 311/333  +996s  tools/ship/takeLoomBench-selfcheck.mjs
+[verify]   alone 312/333  +999s  tools/ship/takeLoomBenchGF-selfcheck.mjs
+[verify]   alone 313/333  +1001s  tools/ship/takeSpaceEvadeSeat-selfcheck.mjs
+[verify]   alone 314/333  +1003s  tools/ship/takeSubShipFaintMate2-selfcheck.mjs
+[verify]   alone 315/333  +1006s  tools/ship/takeSubShipHardMate2-selfcheck.mjs
+[verify]   alone 316/333  +1009s  tools/ship/takeSubShipMate-selfcheck.mjs
+[verify]   alone 317/333  +1012s  tools/ship/takeSubShipMateAbeam-selfcheck.mjs
+[verify]   alone 318/333  +1015s  tools/ship/takeSubShipMateStation-selfcheck.mjs
+[verify]   alone 319/333  +1018s  tools/ship/takeSubShipPoolShip-selfcheck.mjs
+[verify]   alone 320/333  +1021s  tools/ship/takeSubShipRound6Ship-selfcheck.mjs
+[verify]   alone 321/333  +1024s  tools/ship/tankNavRun-selfcheck.mjs
+[verify]   alone 322/333  +1026s  tools/ship/terrainLook-selfcheck.mjs
+[verify]   alone 323/333  +1029s  tools/ship/timingProvenance-selfcheck.mjs
+[verify]   alone 324/333  +1031s  tools/ship/traderGraph-selfcheck.mjs
+[verify]   alone 325/333  +1033s  tools/ship/tslIsing-selfcheck.mjs
+[verify]   alone 326/333  +1035s  tools/ship/tslLoopBound-selfcheck.mjs
+[verify]   alone 327/333  +1037s  tools/ship/tslWide-selfcheck.mjs
+[verify]   alone 328/333  +1039s  tools/ship/unknownNotDefault-selfcheck.mjs
+[verify]   alone 329/333  +1041s  tools/ship/updatePause-selfcheck.mjs
+[verify]   alone 330/333  +1043s  tools/ship/wgslAutoLayout-selfcheck.mjs
+[verify]   alone 331/333  +1046s  tools/ship/worleyDevice-selfcheck.mjs
+[verify]   alone 332/333  +1048s  tools/subNavigator-selfcheck.mjs
+[verify]   alone 333/333  +1051s  ui/pageGauges-selfcheck.mjs
+[verify] serial slice: up to 15 s over 1328 owed gate(s)  +1054s
+[verify]   slice 1  +1054s  tools/ship/settingsCensus-selfcheck.mjs
+[verify]   slice 2  +1055s  tools/ship/supersededFlag-selfcheck.mjs
+[verify]   slice 3  +1055s  tools/ship/transitionSpec-selfcheck.mjs
+[verify]   slice 4  +1055s  brain/flowfieldDirectional-selfcheck.mjs
+[verify]   slice 5  +1056s  brain/flyGfLoomModel-selfcheck.mjs
+[verify]   slice 6  +1056s  brain/seatGunnerMlp-selfcheck.mjs
+[verify]   slice 7  +1057s  physics/md/bonds-selfcheck.mjs
+[verify]   slice 8  +1057s  physics/md/coulomb-selfcheck.mjs
+[verify]   slice 9  +1057s  physics/md/dihedrals-selfcheck.mjs
+[verify]   slice 10  +1057s  physics/md/ewald-selfcheck.mjs
+[verify]   slice 11  +1058s  physics/md/improper-selfcheck.mjs
+[verify]   slice 12  +1058s  physics/md/md-selfcheck.mjs
+[verify]   slice 13  +1058s  physics/md/neighborGrid-selfcheck.mjs
+[verify]   slice 14  +1058s  physics/md/normalModes-selfcheck.mjs
+[verify]   slice 15  +1058s  physics/md/pbc-selfcheck.mjs
+[verify]   slice 16  +1058s  physics/md/thermostat-selfcheck.mjs
+[verify]   slice 17  +1059s  physics/md/torsionModes-selfcheck.mjs
+[verify]   slice 18  +1059s  physics/mechanics/contactImpulse-selfcheck.mjs
+[verify]   slice 19  +1059s  physics/mechanics/fragmentRotation-selfcheck.mjs
+[verify]   slice 20  +1059s  physics/mechanics/freeRotation-selfcheck.mjs
+[verify]   slice 21  +1060s  physics/mechanics/pendulumExact-selfcheck.mjs
+[verify]   slice 22  +1060s  physics/mechanics/poisson-selfcheck.mjs
+[verify]   slice 23  +1060s  physics/mechanics/rigidKeys-selfcheck.mjs
+[verify]   slice 24  +1061s  physics/mesh/ambientOcclusion-selfcheck.mjs
+[verify]   slice 25  +1061s  physics/mesh/boundaryRank-selfcheck.mjs
+[verify]   slice 26  +1062s  physics/mesh/csg-selfcheck.mjs
+[verify]   slice 27  +1062s  physics/mesh/curvedWall-selfcheck.mjs
+[verify]   slice 28  +1062s  physics/mesh/discontinuity-selfcheck.mjs
+[verify]   slice 29  +1062s  physics/mesh/gradientJoin-selfcheck.mjs
+[verify]   slice 30  +1063s  physics/mesh/nodeGradient-selfcheck.mjs
+[verify]   slice 31  +1063s  physics/mesh/rankRepair-selfcheck.mjs
+[verify]   slice 32  +1063s  physics/mesh/rankRepair3-selfcheck.mjs
+[verify]   slice 33  +1064s  physics/mesh/strokeMorph-selfcheck.mjs
+[verify]   slice 34  +1064s  physics/mesh/triReconstruct-selfcheck.mjs
+[verify]   slice 35  +1064s  physics/render/pathTracerNEE-selfcheck.mjs
+[verify]   slice 36  +1065s  physics/thermal/chemicalPotential-selfcheck.mjs
+[verify]   slice 37  +1066s  render/denoiseScenes-selfcheck.mjs
+[verify]   slice 38  +1067s  render/perceptual-selfcheck.mjs
+[verify]   slice 39  +1067s  render/subAquarium3dDark-selfcheck.mjs
+[verify]   slice 40  +1068s  render/subAquariumCurrent-selfcheck.mjs
+[verify]   slice 41  +1068s  render/subAquariumKinds-selfcheck.mjs
+[verify]   slice 42  +1068s  tools/fingerprint/libmTripwire-selfcheck.mjs
+[verify] sweep done, recording timings  +1069s
+[sweep] NOT writing tools/ship/sweep-timings.json: the record belongs to linux-x64-4c-16gb-46f962 and this box is win32-x64-12c-32gb-b70b27 -- writing tools/ship/sweep-timings.local.json instead, because two machines' runtimes in one set of fields is not a record, it is whichever ran last
+[verify] quick sweep: 1661 of 2925 gates under 3000 ms in 1069 s at 8 at once -- 1661 green, 0 known red, 0 NEW red, 1 false red, 0 unmeasured, 11 now over budget
+[verify]   false red  0 were KILLED AT THE CAP and 1 were genuinely slower -- a cap kill is the box refusing to run that many at once, and its parallel figure is the killer's clock rather than a runtime
+[verify]   false red     2.3x  render/ringFloorCost-selfcheck.mjs  6585 ms loaded -> 2869 ms alone
+[verify]   over budget now  brain/flyLatticeCalibration-selfcheck.mjs
+[verify]   over budget now  render/motionVectors-selfcheck.mjs
+[verify]   over budget now  render/subAquarium3d-selfcheck.mjs
+[verify]   over budget now  render/subAquarium3dMarks-selfcheck.mjs
+[verify]   over budget now  render/subAquariumFish-selfcheck.mjs
+[verify]   over budget now  render/subAquariumPlainNet-selfcheck.mjs
+[verify]   over budget now  render/subDropoutScene-selfcheck.mjs
+[verify]   over budget now  tools/ship/fsrContent-selfcheck.mjs
+[verify]   over budget now  tools/ship/gpuSwarm-selfcheck.mjs
+[verify]   over budget now  tools/ship/requestedExit-selfcheck.mjs
+[verify]   over budget now  tools/ship/takeSubShipHardMate2-selfcheck.mjs
+[verify] PASS  quick sweep: no gate outside the red register is red  — 1661 gates, 0 known reds on record
+[verify] PASS  quick sweep: nothing timed out alone under the cap
+[verify] pool (shared record): 945 over-budget gates were NOT run by this sweep: 0 carry a recorded red (0 no register names), 48 were capped before saying anything; readings: 37 within a day, 91 within a week, 567 within a month, 235 older, 15 no date; the oldest is brain/rl/dock-hazard-selfcheck.mjs, 93 day(s)
+[verify]   capped (no verdict)  bz/tools/bz-pilot-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/levelClaim-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/materialKnobs-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/packingTransfer-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/poolFixture-selfcheck.mjs
+[verify] pool (this box's record): 1221 over-budget gates were NOT run by this sweep: 0 carry a recorded red (0 no register names), 64 were capped before saying anything; readings: 34 within a day, 318 within a week, 619 within a month, 235 older, 15 no date; the oldest is brain/rl/dock-hazard-selfcheck.mjs, 93 day(s)
+[verify]   capped (no verdict)  bz/tools/bz-pilot-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/levelClaim-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/materialKnobs-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/packingTransfer-selfcheck.mjs
+[verify]   capped (no verdict)  physics/sph/poolFixture-selfcheck.mjs
+[verify] PASS  quick sweep: no skipped gate carries a recorded red that no register names  — none
+
+[verify] ALL GREEN — safe to present_files
+
+[peerjobs] verify ALL GREEN: tools/ship/afterVerdict.mjs next, in this checkout
+[afterVerdict] 74 gates: 51 read the timing record, 23 are a frozen record's only guard and over the sweep's line
+  ok    1/74  brain/lplc2Population-selfcheck.mjs  37434 ms
+  ok    2/74  gfx/frontDoor-selfcheck.mjs  5081 ms
+  ok    3/74  physics/render/albedoEstimator-selfcheck.mjs  4509 ms
+  ok    4/74  physics/render/pathTracerGpu-selfcheck.mjs  14507 ms
+  ok    5/74  physics/render/rtPipeline-selfcheck.mjs  83061 ms
+  ok    6/74  physics/render/samplerCheck-selfcheck.mjs  10090 ms
+  ok    7/74  physics/render/transmission-selfcheck.mjs  24658 ms
+  ok    8/74  tools/mutate/shadowedDefaults-selfcheck.mjs  13208 ms
+  ok    9/74  tools/roundhouse/corroborationSubmit-selfcheck.mjs  11975 ms
+  ok    10/74  tools/roundhouse/deviceReport-selfcheck.mjs  5786 ms
+  ok    11/74  tools/roundhouse/gateActivity-selfcheck.mjs  18609 ms
+  ok    12/74  tools/roundhouse/sensitivitySweep-selfcheck.mjs  10774 ms
+  ok    13/74  tools/roundhouse/zeroRangeFull-selfcheck.mjs  691 ms
+  ok    14/74  tools/ship/adapterRecord-selfcheck.mjs  2039 ms
+  ok    15/74  tools/ship/afterVerdict-selfcheck.mjs  33290 ms
+  ok    16/74  tools/ship/backlogAbsence-selfcheck.mjs  9417 ms
+  ok    17/74  tools/ship/boxTimings-selfcheck.mjs  342 ms
+  ok    18/74  tools/ship/budgetEvidence-selfcheck.mjs  613 ms
+  ok    19/74  tools/ship/budgetExile-selfcheck.mjs  412095 ms
+  ok    20/74  tools/ship/budgetProvenance-selfcheck.mjs  206 ms
+  ok    21/74  tools/ship/capReading-selfcheck.mjs  772 ms
+  ok    22/74  tools/ship/claimEvidence-selfcheck.mjs  320 ms
+  ok    23/74  tools/ship/cliArgs-selfcheck.mjs  6543 ms
+  ok    24/74  tools/ship/declaredCost-selfcheck.mjs  21121 ms
+  ok    25/74  tools/ship/dockFraming-selfcheck.mjs  17683 ms
+  ok    26/74  tools/ship/emitterCompile-selfcheck.mjs  14959 ms
+  ok    27/74  tools/ship/failLines-selfcheck.mjs  915 ms
+  ok    28/74  tools/ship/gateBudget-selfcheck.mjs  228 ms
+  ok    29/74  tools/ship/gateReport-selfcheck.mjs  22839 ms
+  ok    30/74  tools/ship/gateSelection-selfcheck.mjs  154747 ms
+  ok    31/74  tools/ship/gateSweep-selfcheck.mjs  4423 ms
+  ok    32/74  tools/ship/graveyard-selfcheck.mjs  13393 ms
+  ok    33/74  tools/ship/hostScale-selfcheck.mjs  420 ms
+  ok    34/74  tools/ship/importHealth-selfcheck.mjs  6146 ms
+  ok    35/74  tools/ship/importPosition-selfcheck.mjs  9231 ms
+  ok    36/74  tools/ship/inputSets-selfcheck.mjs  11887 ms
+  ok    37/74  tools/ship/littlePlanet-selfcheck.mjs  7279 ms
+  ok    38/74  tools/ship/observedGates-selfcheck.mjs  1755 ms
+  ok    39/74  tools/ship/orphanScan-selfcheck.mjs  323667 ms
+  ok    40/74  tools/ship/orreryEjecta-selfcheck.mjs  10679 ms
+  ok    41/74  tools/ship/orreryFleet-selfcheck.mjs  82383 ms
+  ok    42/74  tools/ship/parallaxSampler-selfcheck.mjs  11236 ms
+  ok    43/74  tools/ship/peerJobs-selfcheck.mjs  598419 ms
+  ok    44/74  tools/ship/poolWatch-selfcheck.mjs  666 ms
+  ok    45/74  tools/ship/publishHygiene-selfcheck.mjs  567 ms
+  ok    46/74  tools/ship/quickSweep-selfcheck.mjs  55223 ms
+  ok    47/74  tools/ship/raceReplayBake-selfcheck.mjs  10766 ms
+  ok    48/74  tools/ship/recordDrift-selfcheck.mjs  8897 ms
+  ok    49/74  tools/ship/recordReach-selfcheck.mjs  7706 ms
+  ok    50/74  tools/ship/recordShape-selfcheck.mjs  4281 ms
+  ok    51/74  tools/ship/recordTier-selfcheck.mjs  6769 ms
+  ok    52/74  tools/ship/redAction-selfcheck.mjs  186540 ms
+  ok    53/74  tools/ship/redCensus-selfcheck.mjs  9830 ms
+  ok    54/74  tools/ship/redCensusFresh-selfcheck.mjs  262 ms
+  ok    55/74  tools/ship/referenceKind-selfcheck.mjs  11741 ms
+  ok    56/74  tools/ship/registerDrift-selfcheck.mjs  176 ms
+  ok    57/74  tools/ship/relativeBudget-selfcheck.mjs  1194 ms
+  ok    58/74  tools/ship/rigProgress-selfcheck.mjs  24614 ms
+  ok    59/74  tools/ship/runnerReach-selfcheck.mjs  6516 ms
+  ok    60/74  tools/ship/skipReading-selfcheck.mjs  2680 ms
+  ok    61/74  tools/ship/slowCensus-selfcheck.mjs  1030 ms
+  ok    62/74  tools/ship/statedRuntime-selfcheck.mjs  17732 ms
+  ok    63/74  tools/ship/strandCensus-selfcheck.mjs  3139 ms
+  ok    64/74  tools/ship/sweepCoverage-selfcheck.mjs  5246 ms
+  ok    65/74  tools/ship/sweepRotation-selfcheck.mjs  2934 ms
+  ok    66/74  tools/ship/timingCoverage-selfcheck.mjs  280 ms
+  ok    67/74  tools/ship/timingKind-selfcheck.mjs  794 ms
+  ok    68/74  tools/ship/timingLoad-selfcheck.mjs  774 ms
+  ok    69/74  tools/ship/timingProvenance-selfcheck.mjs  2361 ms
+  ok    70/74  tools/ship/timingRecords-selfcheck.mjs  732 ms
+  ok    71/74  tools/ship/timingSemantics-selfcheck.mjs  734 ms
+  ok    72/74  tools/ship/timingSurvivors-selfcheck.mjs  632 ms
+  ok    73/74  tools/ship/todo-selfcheck.mjs  465 ms
+  ok    74/74  tools/ship/universeWire-selfcheck.mjs  5958 ms
+[afterVerdict] all 74 green
