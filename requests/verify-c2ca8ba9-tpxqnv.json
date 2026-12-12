@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "verify-c2ca8ba9-tpxqnv",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-12T13:55:07Z",
+ "commit": "c2ca8ba9692b05cf3ae53053f5da643b68b49aca",
+ "by": "claude-cloud-session",
+ "shipVersion": "v4946",
+ "afterVerdict": true,
+ "freshClone": true,
+ "timeoutS": 12000,
+ "priority": 9,
+ "note": "v4946 verify at c2ca8ba96 (third try). Install tools/render-qa node_modules in the rig's engine checkout first; no re-time needed"
+}
