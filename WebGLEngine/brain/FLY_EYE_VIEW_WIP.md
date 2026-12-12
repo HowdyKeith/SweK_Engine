@@ -184,3 +184,22 @@ filter, the equirectangular seam, or my reading of the spherical sensor's conven
 * **The viewpoint is raised from 0.6 to 2.0 cm** above the ground. At 0.6, the 3 cm ball (centre at elevation 10 degrees: 0.52 up from
   the viewpoint, so 1.12 above the ground, radius 1.5) would have its lowest point 0.38 below the ground plane. At 2.0 its lowest point is
   1.02 above. The half-angles (7.18, 14.48, 30.0) and the E8 numbers do not depend on the height.
+
+**2026-12-12, after the code and the Mitsuba run were written, before the reference files were read by any comparison (sections 1 to 6 of the gate had been run on analytic scenes; this note says nothing about a result):**
+
+* **The panorama file is `brain/flyEyeViewPanorama.fep1.gz`, not `.f32.gz`.** It is a gzip of "FEP1", width u32, height u32, scale f32, then
+  width x height u16 (value = u16 / 65535 x scale): half the size of float32 and the quantisation is 1.5e-5 of the largest luminance. 473 KB.
+  The reference is `brain/flyEyeViewMitsubaRef.json`, 39 KB, with the 757 axes it was made for, to be checked against the module's own lattice.
+* **The self-test found a bug of mine before any scene was rendered.** `tools/flyEyeMitsuba.py --selftest` renders a bright ball at nine known
+  directions (all six faces, the seam at azimuth 180, elevations 70 and -75) and finds each in the assembled panorama. The first run found only
+  the front face's ball: the resampler compared the dominant AXIS (0 to 2) with the FACE index (0 to 5), so five faces never contributed. Fixed
+  (the face is chosen by the axis and its sign); the second run found every ball within 0.107 degrees of its true direction (the worst: a ball
+  at elevation 70). The bug was in the code that builds the panorama, found by a check made for that purpose.
+* **The checker's squares are 2.0 cm.** I did not trust my reading of the texture's units: a top-down render at 20 cm showed edges at -4.01, -2.0,
+  2.0 and 3.99 cm. The scene's constants are as section 2 says (with the viewpoint at 2.0 cm).
+* **The 63 or so crop cells are 64:** every 12th of the 757 cells, index 0, 12, ..., 756.
+* **The gate's section 7 thresholds are the register's.** The one number the register did not fix is what counts as "a luminance step" for E9's
+  five worst cells: a neighbour pixel 5 percent of full scale apart. It is fixed in the gate before any comparison was run.
+* **Two of the gate's own rows were wrong at first** (not the module): the expected pixel of an equatorial direction (the equator is a row
+  boundary) and the column of azimuth 10 at 64 columns (33, not 35). Both were my arithmetic; the module was right. Corrected, with the row now
+  asking for off-boundary directions.
