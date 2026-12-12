@@ -164,3 +164,23 @@ filter, the equirectangular seam, or my reading of the spherical sensor's conven
 * **An in-engine viewer** is not in this round.
 
 *SEEN WHILE CODING goes below this line, dated, and says nothing about a result.*
+
+**2026-12-12, before any code and before any render of the reference scene:**
+
+* **This Mitsuba build has no `spherical` sensor.** `mi.load_dict({"type": "spherical"})` raises "Plugin spherical not found", and the
+  installed plugin list (Mitsuba 3.9.1, the pip wheel) has `perspective`, `thinlens`, `orthographic`, `radiancemeter`,
+  `irradiancemeter`, `batch` and `projector` as sensors, and nothing else that looks all-round. **So section 2's "the `spherical` sensor,
+  1024 x 512" cannot be done as written.** The panorama is instead built from SIX `perspective` renders (a cube: faces front, back,
+  right, left, up, down, 90 degrees each, one sample count for all), resampled to the same 1024 x 512 equirectangular layout the gather
+  reads, by area averaging (3 x 3 subsamples per equirect pixel, bilinear within a face). Every ray in the panorama is still Mitsuba's. The
+  resampling is mine, and it is a new place for an error to hide; E9 (the radiancemeter) and E10 (the crops) are what would find it. Face
+  renders get a 2 pixel margin so bilinear lookups never leave a face.
+* **The convention probe, before using it:** a bright ball at known azimuth and elevation, found in a 256 x 256 `perspective` render
+  (fov 90, `look_at` along +x, up +z): the ball's column was 174 and 79 for azimuths +20 and -20, against 174.6 and 81.4 predicted for
+  a pinhole whose image x points to the viewer's RIGHT (azimuth positive), and the row decreased with elevation (y down). So **a
+  perspective render's x is the viewer's right and y is down**, as the resampling assumes. A `radiancemeter` (1 x 1 film, `look_at`) along the
+  ball's axis read 100, the emitter's radiance, and 0 along an axis 80 degrees away. That probe was one ball, not the scene; no
+  number from the scene exists.
+* **The viewpoint is raised from 0.6 to 2.0 cm** above the ground. At 0.6, the 3 cm ball (centre at elevation 10 degrees: 0.52 up from
+  the viewpoint, so 1.12 above the ground, radius 1.5) would have its lowest point 0.38 below the ground plane. At 2.0 its lowest point is
+  1.02 above. The half-angles (7.18, 14.48, 30.0) and the E8 numbers do not depend on the height.
