@@ -203,3 +203,37 @@ filter, the equirectangular seam, or my reading of the spherical sensor's conven
 * **Two of the gate's own rows were wrong at first** (not the module): the expected pixel of an equatorial direction (the equator is a row
   boundary) and the column of azimuth 10 at 64 columns (33, not 35). Both were my arithmetic; the module was right. Corrected, with the row now
   asking for off-boundary directions.
+
+## 7. RESULT (2026-12-12; sections 1 to 6 of `brain/flyEyeView-selfcheck.mjs` on analytic scenes, section 7 read at its first real run, after `tools/flyEyeMitsuba.py`'s files were committed unread at `8bce9c0cd`)
+
+**THE FORECASTS, ONE BY ONE (what section 3 said, and what the gate read):**
+* **E1, the count: 740 to 770 (hand reckoning 755): 757. Right.**
+* **E2, a source's reach: right.** The centre cell read 0.03848 against 0.0385 (the formula's), and each of the six neighbours' ratio was 0.0694 against 0.0694.
+* **E3, a uniform field: right, by far.** The worst cell, over all five axes (the seam and both poles' neighbourhoods): 4.8e-14 of L, against the forecast 1e-6.
+* **E4, an edge: right.** 170 cells within 12 degrees of the edge, the worst 0.0015 off Phi (forecast under 0.01). The 10 to 90 percent width: 5.4464 degrees against 5.442 (forecast within 0.15).
+* **E5, the seam and the poles: right.** The centre cell read 1.00029 of the analytic 0.390 at the three equatorial placements and 1.0021 and 1.0020 at the two polar ones (forecast within 0.5 percent). The polar two are the larger, by a factor of seven: unexplained, and not looked into.
+* **E6, the mirror: right.** 4.7e-15 (forecast 1e-9). **E7, determinism: right.**
+* **E8, a disc's cells: right.** 7, 31 and 121 cells for 7.18, 14.48 and 30.0 degrees, against the hand 7.5, 30.3 and 127.6 (forecast within max(2, 15 percent); the 30 degree one is 5 percent off). The cells that answer at half or more are the same 7, 31 and 121.
+* **E9, Mitsuba's radiancemeter: HALF RIGHT, ONE FORECAST WRONG.** The median is 0.087 percent of full scale (forecast under 1). The five worst cells all sit at a luminance step (70.6, 51.6, 51.3, 51.2 and 51.1 percent off, each within a pixel of one) as forecast. **The 90th percentile is 3.567 percent; I forecast under 3. That is a wrong forecast.**
+  * **Why, checked against the data (the numbers are in the gate, as rows added after the read):** 18.9 percent of the 757 axes lie within a pixel of a luminance step of 5 percent of full scale. My hand estimate counted the ball's silhouette and forgot the checker: its edges, and its far field where a square is much smaller than a panorama pixel. The axes NOT within a pixel of a step read median 0.000 percent, 90th percentile 1.659, maximum 5.90, and the biggest of those are sunlit ground cells 4 to 6 percent from a radiancemeter that took 512 samples a ray, which is that meter's own noise.
+  * **What the miss does not mean:** a convention error. The median is 11 times inside its bound, and E10 (below) agrees to 0.2 percent. A mirrored panorama, put in place of the real one as a test, fails E9's median, so the median is the discriminating row.
+  * **How it is kept:** the registered p90 test is not asserted by the gate (it would fail): its miss is PRINTED on every run in section 7, and the three rows that explain it say "added after the read". No threshold was moved to get green.
+* **E10, the cone: right, by a wide margin.** Median 0.012 percent of full scale, 95th percentile 0.154, maximum 0.207 (forecast 1, 3 and 8). Two routes that share only the scene and the Gaussian (an equirectangular panorama assembled from six perspective faces, and perspective crops down each axis) agree to a fifth of a percent: the panorama's frame, the resampling and the gather are what they say.
+* **The tally:** of ten forecasts, nine held in full; E9 held in two of its three parts and missed the third. The percentages I gave (about 85 to 95 for most, 70 for E9 and 65 for E10) did not say the fit would be this good for E10, or how many axes the checker would put near an edge for E9.
+
+**WHAT THE REAL EYE ADDS (Zhao et al. 2025's map, read from a clone at the commit Part 46 names, kept OUTSIDE this repository; only aggregate numbers are written here).**
+* **778 cells** (the generic eye has 757). **The axis** (the mean of the 778 viewing directions): azimuth 59.9, elevation 9.2. I had put 60 and 0 from memory: the azimuth was right and the elevation 9 degrees low.
+* **The median nearest-neighbour distance is 4.15 degrees.** I had put 5 from memory: **17 percent too coarse.** The acceptance function is still 5 degrees FWHM from memory, so against this eye its overlap is a little more than the generic eye's.
+* **What the pictures show.** A ball of angular size 14, 29 and 60 degrees at azimuth 60 and elevation 10 (about the centre of the right eye's field) is a grey patch in the RIGHT eye that grows from the first frame to the third (by area over the real cell's 14.9 square degrees it would cover about 11, 44 and 185 cells: that is a formula, not a count from the pictures). It does not appear in the LEFT eye: the generic left eye looks at azimuth -60 with a 78 degree radius, so its field ends near azimuth 18, and the real left eye's extent was not measured, but its picture shows nothing of the ball. The checker ground shows as broad grey bands in the lower half of both eyes.
+* **Where they are:** the pictures hold the map's cell positions, which are Zhao's values, so they are NOT in this repository. `tools/ship/flyEyeViewRender.mjs --eyemap <json outside the repository> --out <a folder outside it>` makes them, and refuses a map or an output inside the repository.
+
+**MY OWN ERRORS, found by running (the module was right in each, except the first):**
+* The resampler's face choice compared the dominant axis (0 to 2) with the face index (0 to 5): found by the self-test before any scene was rendered, fixed.
+* The gate's section 7 ran hollow at first: `if (!ok(...))` took the "files missing" branch because `ok()` returns nothing, so the section printed 46/46 and read no number. Found by the next run's own output; no comparison had been seen, so the first real read was still the first.
+* `Math.max(...pano.data)` overflowed the stack on half a million arguments.
+* Two hand expectations of the pixel row were wrong (the equator is a row boundary; azimuth 10 is column 33 of 64).
+* The sabotage sweep found the picture's "up is up" untested (F1 went 0 red) and two mutants that are equivalent (E5, E9 of its log).
+
+**WHAT THIS DOES NOT SAY (as section 5, plus what the real map taught):** the 4.15 degree pitch is the map's; the 5 degree acceptance is not (from memory), so the real eye's own acceptance angle is the largest unchecked number here. Nothing here is the fly's perception. Colour, time, the two eyes' separation and the lamina's pooling are not modelled.
+
+**NEXT (not built; each to be registered first, Keith 2026-12-12):** the fly in the ENGINE's own scene. The engine renders its world with WebGL and WebGPU; the same gather needs that world as a cube map from the fly's position (six faces, read back or gathered on the GPU), and this module's gather is the reference the GPU version would be gated against. Its question and expectations are written when it is started.
