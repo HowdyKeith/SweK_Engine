@@ -142,3 +142,41 @@ is the real eye; the real map stays outside the repository, as before, and any p
 * **The cost of the key.** The 1024 x 512, 4 x 4 key takes 1.9 s; the registered finer one (2048 x 1024, 6 x 6) is 75 million rays and should take about 17 s, which is why E8's
   45 s is a real forecast and not a formality. It is kept as registered.
 * **The per-texel luminance is a Float32Array,** so a uniform cube is exact to about 3e-8, not to double precision. Nothing in E1 to E9 is that fine.
+
+## 6. RESULT (first read, 2026-12-12: the gate's section 6 was run for the first time after the module and the gate were committed at `a81048f72`)
+
+62 rows then, 55 passed and 7 failed. Four things I wrote about the render were right, and five were wrong or too tight; the table says which, with the registered number beside the read one.
+
+| | registered | read (webgpu / webgl2) | verdict |
+|---|---|---|---|
+| E1 frames, 52 markers + 1 in world coordinates | within 0.5 deg, median 0.2 | max 0.086, median 0.029; the world marker 0.093 off, on both | **held**, with a wide margin: the forecast was loose |
+| E2 flat colours | within 1/255 | exact, all three channels | **held** |
+| E2 lit ball (a row added after a probe) | within 3/255 | worst 232/255 at the first run | **my row was wrong, not the module**: 10 of 5750 texels at the silhouette, 0.011 to 0.017 deg inside the true edge, the same 10 on both backends (the 5120-face tessellation, which the register named); the row now excludes 0.05 deg round the edge and a second row says those ten are the only ones |
+| E3 median / p95 / max (percent of full scale) | 0.25 / 1.2 / 5 | 0.006 / 1.122 / 3.221 and 0.007 / 1.122 / 4.392 | **held** all three on both; the median by a factor of 40, the p95 by 0.08, the max on webgl2 by 0.6 |
+| E4 banked pose | same bounds, median within x1.5 of P0's | p95 1.182 and **1.238**, max 2.568 / 3.306, median 0.000 against 0.006 and 0.007 | **missed**: webgl2's p95 is 3% over 1.2, and "a factor of 1.5" between 0.000 and 0.006 is a statement about nothing; the form of the forecast was bad |
+| E5 face size 128 against 256, ratio of medians | 1.3 to 3 | **3.352 / 3.205** | **missed**, narrowly. By the MEAN the ratio is 2.89 / 2.63, and the error fell faster than the texel (about h^1.5, not h) |
+| E6 backends, cell by cell | median < 0.1, max < 1.5 | median 0.000; **max 4.474 (P0), 4.330 (P1)** | median **held**, max **missed by 3x**; my note before the gate said the bound might be too tight and did not say by how much |
+| E7 cells changed by the ball | 35 to 60 | 41 and 41; the key says 41 | **held**; the hand estimate was 40 |
+| E8 cost | capture < 3 s, gate < 45 s | slowest capture 297 ms; gate 33 to 37 s | **held**. The finer key alone took 23.5 s, against my 17 s |
+| E9 the key against a finer key | median < 0.05 | median 0.000, p95 0.151, max 1.066 | **held** |
+
+**Why, measured after the read (and now rows in the gate, marked "added after the read"):**
+* **The backends disagree in whole rows.** 3,079 texels differ by more than 8/255 between `webgpu` and `webgl2` at size 256; 2,557 of them (83.0%) are in 10 rows that differ along 90 percent or more of their width.
+  The scene's checker is axis-aligned and the fly looks along an axis, so an edge of the checker is an exactly horizontal line in the image; when it falls within a hair of a texel centre the
+  two backends draw it a row apart. A row of 256 texels at a contrast of 0.3 to 0.6 moves a cell by about 3 to 4 percent of full scale, which is what E6's maximum is. The 18 cells on which the
+  backends differ by more than 1 percent are all between -15.6 and 0.0 degrees of elevation. **I did not look into the rasteriser; "a sub-pixel snap" is still a guess, and what is measured is
+  that it happens and where.** The banked pose P1 (an oblique edge) has a smaller maximum (2.6 and 3.3 against 3.2 and 4.4), which fits and does not prove it.
+* **The engine against the key is good except at the ground's edges.** 52 (webgpu) and 53 (webgl2) cells are more than 1 percent from the key, and every one of them is on the ground side of
+  the horizon band (-32.7 to 0.0 degrees): none in the sky and none on the ball. The ball's own cells are not in that list. The horizon ring (the ground ends 0.95 degrees below the
+  horizon) and the near checker's edges are where a point-sampled edge is wrong by a fraction of a texel, which is the effect my note before the run predicted for E3's p95.
+
+**What this says.** The engine's own cube capture, through the gated gather, is a usable radiance source for the fly's eye: over 757 cells the median error is 0.006 percent of full scale, the 95th
+percentile 1.1, and the worst cell 3.2 (webgpu) or 4.4 (webgl2), all of it at the ground's edges, with the frames right to 0.09 degrees on every face and in a banked and pitched pose, and colours
+exact. It does NOT say the two backends are interchangeable at the 1 percent level: on an axis-aligned edge they can differ by 4 percent in a cell. Stage 2 (the GPU gather) therefore needs
+its own tolerance and should be gated against the CPU gather of the SAME backend's capture, not against the other backend's.
+
+**What it does not say** (as registered, plus what the read added): nothing about `index.html`'s world; display-referred 8-bit values, not radiance; no spectrum, adaptation, blur or parallax; the
+5 degree acceptance FWHM is still from memory; the generic lattice is not the real eye. The key is one scene with one checker; the error numbers are for this scene (a checker is the hardest
+common texture for point sampling, and an unlit sky and flat ground the easiest). **Not checked:** a second scene, a path, a size above 256, and any mechanism for the backend disagreement.
+
+**Cost of the gate:** about 33 s (the finer key is 23 of it), so it is over the 3,000 ms quick-sweep budget and is for the rotation, like `liveCubeCapture-selfcheck`.
