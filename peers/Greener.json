@@ -10,10 +10,12 @@
   "job": "rig-h70b",
   "rounds": [
    "70"
-  ]
+  ],
+  "round": "70",
+  "phase": "fly"
  },
- "since": "2026-12-12T20:07:27.798Z",
- "seen": "2026-12-12T20:07:27.798Z",
+ "since": "2026-12-12T20:17:48.683Z",
+ "seen": "2026-12-12T20:17:48.683Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
