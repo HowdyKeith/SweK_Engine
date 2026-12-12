@@ -6701,3 +6701,73 @@ The gate went from 472 to 480 checks, all passing. 15 sabotages were logged in i
 - A figure where LPLC2 is silenced and the trace runs past the ramp would speak to the second.
 - Also the backlog's earlier items: a PVLP011-silenced recording, a GF amplitude figure for the fly-scaled inhibition, and an adaptation figure.
 - No other halving, window or smoothing of S4A will be registered for Part 146's question, as fixed there. Nothing registered.
+
+## Part 148. IS THE FADING COMPONENT EXCITATORY? THE EARLY HALF'S LEVEL AGAINST BASELINE AND AGAINST THE MODEL'S UNINHIBITED LEVEL, ON FIGURE S4A, REGISTERED, NOT BLIND (2026-12-12; backlog `fly-pvlp011-or-weight`; before its code and before any model run)
+
+Keith, 2026-12-12: "register the early-half level against baseline test".
+
+### SAID UP FRONT
+
+**1. NOT BLIND, AND HALF OF IT IS NOT A TEST AT ALL.**
+- Part 147 printed the fly's mean over the early half [ramp end + 50, + 75 ms) in every column: -0.044, +0.150, +0.140, +0.052 mV, mean +0.075. The mean pre-stimulus sigma, 0.069, is printed too.
+- So reading 1 below (the fly against its baseline) can be worked out now from printed numbers: +0.0747 against the line 0.0691 gives ABOVE BASELINE, by 0.006 mV.
+- **Reading 1 is registered as a RECORD of a number already seen, not as a test.** It is kept so that the code computes the word from the trace instead of my arithmetic, and so that the thin margin is on the record.
+
+**2. WHAT HAS NOT BEEN SEEN** is the model's level over the same early half, with no inhibition (NONE), less its own pre-stimulus mean. Only NONE's mean over the whole window is known: +0.001 to +0.023 mV (Part 145). Reading 2 turns on this number. It has not been computed.
+
+**3. THE SAME WINDOW AGAIN.** This uses Part 146's early half, unchanged. Parts 144 and 146 each fixed that no other window on S4A would be registered for their questions. This is a third question: the sign of the component Part 147 found. Part 146 named that question as left open. No other window, smoothing or column choice on S4A will be registered for it.
+
+### THE QUESTION
+
+Part 147 found a component that fades across the window and that the model lacks. Two accounts fit:
+- a fading **excitation**;
+- an **inhibition** that rises more slowly than the model's.
+
+An inhibition, however slow, can only pull the level DOWN from where the excitation alone would put it. So if the fly's early-half level is above the model's uninhibited level (NONE) by more than the noise, the fly has a depolarising drive the model lacks. That is an excitation, and a slow inhibition alone cannot give it.
+
+### THE TEST (fixed now)
+
+- **The early half:** [ramp end + 50, + 75 ms), as `TAIL146.earlyS`. For a model timeline, each edge is taken 1e-9 s early, as before.
+- **The fly.** The committed trace arrays of `brain/ache2019FigS4aTraces.json` (bcc3f8a46); no new figure read.
+  - Per column: F = the mean of the samples in the early half. The trace is already relative to its pre-stimulus baseline: its pre-stimulus mean is 0 to within 1e-3 mV, gated in section 53.
+  - Usable if the half holds samples: all four do (16, 35, 58 and 49; Part 147).
+- **The model.** Part 146's exactly:
+  - Part 132's committed traces, `gfOnTimeline`, the sigmoid LC4 and DELAY59;
+  - the same identity check first, or nothing is written.
+  - Per column: N = form NONE's mean v over the early half, less its own mean over t < 0.
+  - Also REPORTED, with no reading: the same level for form base with W* (W) and with the printed W_i1 (P).
+- **The line.** σ̄, the mean of the four pre-stimulus sigmas.
+  - Why that size: the rms of a mean of samples cannot exceed the samples' rms σ, whatever their correlation. A level less a baseline therefore carries at most 2σ. Over four columns taken as independent, that is σ̄.
+  - The model's N carries no noise.
+  - As in Part 146, it is a conservative bound, not an estimate.
+- **Readings.**
+  - **Reading 0:** fewer than two usable columns: **TOO FEW COLUMNS**.
+  - **Reading 1 (A RECORD, see point 1): the fly against its baseline.** The mean F at or above +σ̄: **THE FLY'S EARLY HALF IS ABOVE BASELINE**. At or below -σ̄: **BELOW BASELINE**. Otherwise: **AT BASELINE WITHIN THE NOISE LINE**.
+  - **Reading 2 (the test): the fly against the model's uninhibited level.** X = the mean of (F - N).
+    - X at or above +σ̄: **A DEPOLARISING DRIVE THE MODEL LACKS: THE FADING COMPONENT HAS AN EXCITATORY PART**.
+    - X at or below -σ̄: **THE FLY IS BELOW THE MODEL'S UNINHIBITED LEVEL** (inhibition is acting; nothing said of the component's sign).
+    - Otherwise: **THE EARLY HALF CANNOT TELL AN EXCITATION FROM A SLOW INHIBITION**.
+
+**EXPECTATIONS:**
+
+| Outcome | Expected |
+|---|---|
+| Reading 0: four usable columns | known |
+| Reading 1: ABOVE BASELINE | known from printed numbers (margin 0.006 mV); a different word would mean the code and my arithmetic disagree |
+| Reading 2: CANNOT TELL | about 75 % |
+| Reading 2: A DEPOLARISING DRIVE THE MODEL LACKS | about 23 % |
+| Reading 2: BELOW THE MODEL'S UNINHIBITED LEVEL | about 2 % |
+
+Why I expect CANNOT TELL: the fly's mean early level clears the line by only 0.006 mV. NONE's window means are +0.001 to +0.023. NONE's early-half level is likely a little higher, because the model's excitation is still decaying. If its mean over the four columns is above about 0.006 mV, X falls under the line. **So this test is weak.** The conservative line was chosen for Parts 146 and 148 alike, before this, and I will not narrow it now that the fly's numbers are in view.
+
+**What it would not say:**
+- **A DRIVE THE MODEL LACKS** says a depolarising drive exists beyond the MODEL's excitation. If the model's excitation is too small at this time (its LPLC2 gives nothing to a held disc, Part 131; its LC4 term is sigmoid-fitted, not checked here), the "missing" drive may be a known input the model under-sizes. It does not say whose the drive is.
+- It does not rule out a slow inhibition as well. It can show an excitatory part, not that the component is all excitation.
+- **CANNOT TELL** does not say the component is inhibitory.
+- Nothing about which V_i1 scale is right. N has no inhibition, and W and P are only reported.
+- Nothing of DIV or SUB.
+- Nothing in the default model changes.
+
+**The code, after this is committed:**
+- `lplc2Population` gets `EARLY148`, the early half and two columns; the fly's and the model's early levels; and the readings. All are gated in section 56, with sabotages logged.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --early [--write | --read]` writes `brain/lplc2PopulationGfEarly.json` once. The file is committed unread, then read once.
