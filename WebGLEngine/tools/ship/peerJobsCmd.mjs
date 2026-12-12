@@ -8,7 +8,11 @@
 //   a run-now job it would run (an idle peer that could is given 300 s to take it first) it CLAIMS that job, stops the long job's whole tree, PAUSES it on the queue (paused/<id>.json, its claim
 //   released, NO attempt counted), runs the run-now job, and goes on; the paused job is taken again from its saved state. A gate or a verify is never paused.
 //   `approve --preempt` signs a waiting request as a run-now job though it did not ask to be one (the dock card's RUN NOW tick, 2026-12-11).
-//   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--run-requests] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
+// 2026-12-12 -- A FULL DISK IS A WAIT, NOT A FAILED ATTEMPT (Keith: "skip the report if not enough disk space and report that, and allow it to re-run"): before a job is claimed the runner asks whether its folder fits
+//   in %TEMP% (P.roomFor: the commit's files plus 1 GB for a checkout, a fresh clone's history plus files plus 2 GB, plus this peer's own `watch --min-free-gb N` floor); if not, the job WAITS
+//   ("WAITING FOR DISK SPACE" in the log, the numbers in its `status` line), nothing is claimed, no attempt is counted, and the next pass asks again. A disk that fills in the middle (git's "No space left
+//   on device") is DEFERRED: the half-made folder is removed, the claim is released (Q.release: no attempt, no result) and the job is tried again; it is never a result.
+//   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--run-requests] [--min-free-gb N] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
 // 2026-12-07 -- GATE REQUESTS (a gate job runs one *-selfcheck.mjs at its commit, with a time limit; its verdict ok, red or timeout is the result and is never retried):
 //   node tools/ship/peerJobsCmd.mjs request --gate <path under WebGLEngine/>-selfcheck.mjs [--platform win32] [--peers a,b] [--timeout-s 600] [--id <id>] [--commit <sha, default HEAD>] [--note "..."] [--by <name>]
 //        NEEDS NO KEY (a cloud session runs it): writes an UNSIGNED request to requests/ on the queue branch. The gate must be at the commit and the commit on a branch of origin (push it first).
@@ -91,7 +95,9 @@ const table = (st, c, now, busy, runRequests = false) => {
         // 2026-12-08 (Keith): a request still waiting for approval carries the two lines that approve it, from this runner's own checkout (P.approveHint)
         const waits = tag && !st.done[j.spec.id] && /^waiting for approval/.test(m.why), hint = waits ? "\n      " + P.approveHint(j.spec.id, SELF_ENG).join("\n      ") : "";
         if (!m.ok) return { file: j.file, ok: false, line: `${tag}${j.spec.id}: ${tag && st.done[j.spec.id] ? "DONE (" + st.done[j.spec.id].status + ")" : "NOT RUN (" + m.why + ")"}${tag ? kindOf(j.spec) : ""}${hint}` };
-        const d = P.decide(j.spec, c, { claims: st.claims, done: st.done, cancels: st.cancels, attempts: st.attempts, busy, now });
+        let d = P.decide(j.spec, c, { claims: st.claims, done: st.done, cancels: st.cancels, attempts: st.attempts, busy, now });
+        // 2026-12-12: only a job this peer would RUN is measured (a done, cancelled or foreign one costs no git call); a folder that does not fit makes it WAIT (P.decide's `room`), with the numbers in the line
+        if (d.action === "run") { const rm = roomOf(j.spec); if (rm && rm.ok === false) d = P.decide(j.spec, c, { claims: st.claims, done: st.done, cancels: st.cancels, attempts: st.attempts, busy, now, room: rm }); }
         return { file: j.file, ok: true, unsigned: j.from === "requests", job: j.spec, decision: d, line: `${tag}${j.spec.id}: ${d.action.toUpperCase()} (${d.reason})${kindOf(j.spec)}` };
     });
 };
@@ -169,9 +175,20 @@ const freeAt = (dir) => { try { const st = fs.statfsSync(dir); return Number(st.
 const freeSaid = () => { const f = freeAt(os.tmpdir()); return Number.isFinite(f) ? ` (${(f / 1e9).toFixed(1)} GB free there now)` : ""; };
 const packOf = (eng) => { const m = io.git(["count-objects", "-v"], { cwd: eng }).stdout.match(/^size-pack: (\d+)\s*$/m); return m ? Number(m[1]) * 1024 : NaN; };
 const treeOf = (eng, commit) => { const r = spawnSync("git", ["ls-tree", "-r", "-l", commit], { cwd: eng, encoding: "utf8", maxBuffer: 512e6 }); if (r.status !== 0) return NaN; let b = 0; for (const l of String(r.stdout).split("\n")) { const m = l.match(/^\d+ blob [0-9a-f]+ +(\d+)\t/); if (m) b += Number(m[1]); } return b; };
+// 2026-12-12 -- THE ROOM A JOB NEEDS, ASKED BEFORE IT IS CLAIMED (P.roomFor): the sizes are kept per commit (the files' bytes from git ls-tree, the checkout's packed history), the free bytes are read every
+// time, and this peer's own floor (--min-free-gb N: kept free beyond what the job needs) is added. null where there is no checkout to measure; a size that cannot be measured blocks nothing.
+const reserveBytes = Number(val("--min-free-gb", 0)) > 0 ? Number(val("--min-free-gb", 0)) * 1e9 : 0, sizeMemo = new Map();
+const roomOf = (spec) => {
+    const eng = engine(false); if (!eng || !spec || typeof spec.commit !== "string") return null;
+    const k = eng + "|" + spec.commit; let sz = sizeMemo.get(k);
+    if (!sz) { const have = io.git(["cat-file", "-e", spec.commit + "^{commit}"], { cwd: eng }).status === 0; sz = { treeBytes: have ? treeOf(eng, spec.commit) : NaN, packBytes: packOf(eng) }; sizeMemo.set(k, sz); }
+    return P.roomFor(spec, freeAt(os.tmpdir()), sz, reserveBytes);
+};
 async function runJob(job, c, opts = {}) {
     const eng = engine(), work = path.join(os.tmpdir(), "swek-peerjob-" + job.id), t0 = Date.now();
-    const fail = (note, final = false) => ({ status: "failed", ...(final ? { final: true } : {}), exit: -1, seconds: (Date.now() - t0) / 1000, files: [], note });
+    // 2026-12-12 (Keith: "skip the report if not enough disk space and report that, and allow it to re-run"): a failure whose words (the note, or the raw `said` it was cut from) are a full disk is a
+    // DEFERRAL -- `deferred: true`, which the watch loop answers by releasing the claim and counting NO attempt; a checkout that a full disk half-made is removed first, since it was taking the room.
+    const fail = (note, final = false, said = "") => { const full = !final && P.noRoom(note + " " + said); if (full) { try { fs.rmSync(work, { recursive: true, force: true }); io.git(["worktree", "prune"], { cwd: eng }); } catch (e) {} } return { status: "failed", ...(final ? { final: true } : {}), ...(full ? { deferred: true } : {}), exit: -1, seconds: (Date.now() - t0) / 1000, files: [], note }; };
     if (!eng) return fail("this peer has no engine checkout (a git clone): give --engine-dir, and --engine-url to clone it");
     if (io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: eng }).status !== 0) io.git(["fetch", "-q", "origin", job.commit], { cwd: eng });
     if (io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: eng }).status !== 0) return fail("the job's commit is not in this checkout");
@@ -188,10 +205,10 @@ async function runJob(job, c, opts = {}) {
         // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: its clone filled the disk): the room first, where the clone goes; too little is a failure to try again (room can be made), not final
         const room = P.cloneRoom(freeAt(os.tmpdir()), packOf(eng), treeOf(eng, job.commit));
         say(`[peerjobs] room for a fresh clone: ${room.why}`);
-        if (!room.ok) return fail(room.why);
+        if (!room.ok) return { ...fail(room.why), deferred: true };
         say(`[peerjobs] a fresh clone of ${url} for ${job.id}${full ? " (borrowing this checkout's objects)" : ""}`);
         const cl = io.git(["clone", "--quiet", "--no-checkout", "--config", "core.longpaths=true", ...(full ? ["--reference", eng, "--dissociate"] : []), url, work], { cwd: os.tmpdir() });
-        if (cl.status !== 0) { fs.rmSync(work, { recursive: true, force: true }); return fail("git clone failed: " + P.gitWords(cl.stderr || cl.stdout, 150) + freeSaid()); }
+        if (cl.status !== 0) { fs.rmSync(work, { recursive: true, force: true }); return fail("git clone failed: " + P.gitWords(cl.stderr || cl.stdout, 150) + freeSaid(), false, String(cl.stderr || cl.stdout)); }
         let co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work }), first = "";
         // 2026-12-09 (verify-67e39f9f-tpsd79 on Greener): a first checkout that fails PART WAY leaves the files it wrote (".claude/..." sorts first), and the second then failed on those
         // ("untracked working tree files would be overwritten"), which was all the note kept. The clone is this job's own and holds nothing else, so the second try is forced, and the
@@ -199,13 +216,13 @@ async function runJob(job, c, opts = {}) {
         if (co.status !== 0) { first = P.gitWords(co.stderr || co.stdout, 150); io.git(["fetch", "--quiet", "origin", job.commit], { cwd: work }); co = io.git(["checkout", "--quiet", "--force", "--detach", job.commit], { cwd: work }); }
         if (co.status !== 0 && first) co = { ...co, stderr: `first try: ${first}; forced retry: ${P.gitWords(co.stderr || co.stdout, 150)}` };
         // 2026-12-07: final only when the commit is not in the clone; a checkout that failed with the commit there (a full disk, a name Windows refuses) is tried again, with git's words and the room left
-        if (co.status !== 0) return { res: io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: work }).status === 0 ? fail(`git checkout of ${job.commit.slice(0, 10)} failed in the fresh clone: ${P.gitWords(co.stderr || co.stdout, 150)}${freeSaid()}`) : fail(`commit ${job.commit.slice(0, 10)} is not in a fresh clone of origin`, true), work, eng };
+        if (co.status !== 0) return { res: io.git(["cat-file", "-e", job.commit + "^{commit}"], { cwd: work }).status === 0 ? fail(`git checkout of ${job.commit.slice(0, 10)} failed in the fresh clone: ${P.gitWords(co.stderr || co.stdout, 150)}${freeSaid()}`, false, String(co.stderr || co.stdout)) : fail(`commit ${job.commit.slice(0, 10)} is not in a fresh clone of origin`, true), work, eng };
     } else {
         // 2026-11-30: rig-h85's first attempt failed here with no reason kept. A worktree whose folder is gone but whose entry git still holds (a machine that went
         // down mid-run) refuses the add; so prune the stale entries and try once more, and keep git's own words in the note when it still fails.
         let wa = io.git(["worktree", "add", "--detach", work, job.commit], { cwd: eng });
         if (wa.status !== 0) { io.git(["worktree", "prune"], { cwd: eng }); fs.rmSync(work, { recursive: true, force: true }); wa = io.git(["worktree", "add", "--detach", work, job.commit], { cwd: eng }); }
-        if (wa.status !== 0) return fail("git worktree add failed: " + String(wa.stderr || wa.stdout || "").trim().split("\n").pop().slice(0, 150));
+        if (wa.status !== 0) return fail("git worktree add failed: " + String(wa.stderr || wa.stdout || "").trim().split("\n").pop().slice(0, 150), false, String(wa.stderr || wa.stdout || ""));
     }
     // 2026-12-07: a JUNCTION on Windows (a directory symlink there needs a right an ordinary account lacks: the 2026-12-07 publish's EPERM), and a link that cannot be made is said, not thrown.
     // Every one of P.LINKED_DIRS the peer's checkout has, into a checkout whose commit has its parent folder: node_modules and tools/render-qa/node_modules (Playwright, for the browser gates).
@@ -429,6 +446,9 @@ if (cmd === "init") {
         for (const t of rows) say("  " + t.line);
         try { Q.presence(io, q, c, null, Date.now()); } catch (e) { say("[peerjobs] presence not pushed: " + e.message); }
         let next = P.pick(rows.filter((t) => t.ok));
+        // 2026-12-12 -- THE REPORT WHEN THE DISK IS THE REASON: nothing is claimed, no attempt is counted, and the line says which job waits and for how much room
+        const noRoomRows = rows.filter((t) => t.ok && t.decision && t.decision.action === "wait" && /^not enough disk space/.test(t.decision.reason));
+        if (noRoomRows.length && !next) say(`[peerjobs] WAITING FOR DISK SPACE: ${noRoomRows.length} job(s) this peer could run are held back; nothing is claimed and no attempt is counted (${noRoomRows[0].job.id} first: ${noRoomRows[0].decision.reason.replace(/^not enough disk space: /, "")}); make the room and the next pass, in ${interval / 1000} s, runs it`);
         if (next && has("--dry-run")) { say(`[peerjobs] would run ${next.job.id}`); break; }
         if (next && next.job.target.adapter) {
             // 2026-12-05: a job that names a GPU class is claimed only on a probe taken NOW -- a driver or browser update since the last one is caught here, not mid-run
@@ -450,6 +470,16 @@ if (cmd === "init") {
                 dropWork(r); next = r.paused; say(`[peerjobs] claimed ${next.job.id} (run now)`); continue;
             }
             const outcome = r.res || r;
+            // 2026-12-12 -- A DEFERRED OUTCOME IS NOT A FAILURE: a disk that filled in the middle of the checkout or the clone (runJob's `deferred`). The claim is released with Q.release, which writes no attempt
+            // and no result, the half-made folder is gone (runJob removed it), and the job is taken again from the top of the next pass once there is room.
+            if (outcome.deferred) {
+                let rl; try { rl = Q.release(io, q, next.job.id, c); } catch (e) { rl = { ok: false, why: e.message }; }
+                say(`[peerjobs] ${next.job.id}: DEFERRED, NOT FAILED (${outcome.note}) -- ${rl.ok ? "its claim is released and NO attempt is counted" : "the release was NOT PUSHED: " + rl.why + " (the claim goes stale, and it is taken again then)"}; make room and the next pass, in ${interval / 1000} s, tries it again`);
+                try { Q.presence(io, q, c, null, Date.now(), 0); } catch (e) {}
+                dropWork(r);
+                if (!has("--once")) await sleep(interval);
+                break;
+            }
             // 2026-12-07: a FINAL outcome (a gate's verdict, or a failure no retry can mend) is the result at once; any other failure is an attempt
             // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: the queue's git could not write its index on a full disk, and the throw skipped saying why the job stopped and removing its clone):
             // a publish that throws is said with the outcome and its note, and the job's folder is still removed; the claim stays this peer's, so its next watch runs the job again

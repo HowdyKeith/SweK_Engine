@@ -225,6 +225,18 @@ export function pause(io, q, id, peer, forId, now) {
     io.fs.mkdirSync(path.dirname(f), { recursive: true }); io.fs.writeFileSync(f, J({ id, peer: peer.name, for: forId, at: new Date(now).toISOString() }));
     return publish(io, q, `pause ${id} for ${forId} on ${peer.name}`);
 }
+/**
+ * 2026-12-12 -- RELEASES this peer's claim on a job it could not start for want of disk space (a checkout or a clone that ran out of room): the claim file goes, in one push, and NOTHING ELSE is
+ * written -- attempts/ is not touched, so a full disk spends none of the job's MAX_ATTEMPTS, and no result is recorded. The job is then free for any peer, this one included once room is made.
+ * Refused when the claim is not this peer's. { ok, why }.
+ */
+export function release(io, q, id, peer) {
+    sync(io, q);
+    const c = path.join(q.dir, "claims", id + ".json"), r = readJson(io, c);
+    if (!r.ok || r.value.peer !== peer.name) return { ok: false, why: "not this peer's claim" };
+    io.fs.rmSync(c);
+    return publish(io, q, `release ${id} on ${peer.name}: no room on the disk`);
+}
 /** Shares a job's data files so another peer (or this one after a restart) can resume: `files` = [{ from, name }] are copied to state/<id>/ and pushed, only when something differs. { ok, changed, why }. */
 export function saveState(io, q, id, files, now) {
     sync(io, q);

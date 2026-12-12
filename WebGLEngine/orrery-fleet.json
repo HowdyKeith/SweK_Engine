@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "37d8ff6c960d01de0f37a44ed6fc7589c5e46b45",
+ "head": "69ade2f9818b60043c833ceae314ecf4ceeca477",
  "bodies": {
   "abyssal-garden": [
    {
@@ -644,7 +644,7 @@
    {
     "path": "brain/flyLatticeCalibration-selfcheck.mjs",
     "bytes": 43987,
-    "sha": "9bb34130d5defd4735812b64fb21c91d8f9b6a03"
+    "sha": "69ade2f9818b60043c833ceae314ecf4ceeca477"
    },
    {
     "path": "brain/flySteering-selfcheck.mjs",
@@ -794,7 +794,7 @@
    {
     "path": "tools/ship/takeFlyLatticeCalibration.mjs",
     "bytes": 12454,
-    "sha": "b10eaadeb214b1de883153fe545aad08d066db5e"
+    "sha": "69ade2f9818b60043c833ceae314ecf4ceeca477"
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",
