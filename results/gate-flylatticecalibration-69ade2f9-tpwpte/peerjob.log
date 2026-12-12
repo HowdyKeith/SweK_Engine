@@ -1,0 +1,104 @@
+flyLatticeCalibration-selfcheck -- Part 46's calibration
+
+1. THE CONSTANTS
+  PASS  !! the reading's bands as registered: shifts within 2 columns, the DRA's mean distance 1.0 (2.0 for NOT), 90 % of Zhao's columns covered, 80 % of the cells inside   {"shift":2,"draMean":1,"draNot":2,"cover":0.9,"inside":0.8}
+  PASS  !! Zhao's commit 99d2a43 (in full), the hex neighbours (+-1, 0), (0, +-1), +-(1, 1), and Parts 42-45's 5 degrees a column reported against
+
+2. THE LATTICE
+  PASS  !! the male-cns convention: (a, b) -> (a, -b), so its measured third neighbour (1, -1) becomes Zhao's (1, 1)
+  PASS  !! 12 symmetries, all different, each sends the six neighbours onto the six neighbours
+  PASS  !! they are a group: the identity is R0, R1 turns (1, 0) to (1, 1), R1 six times is the identity, R0S swaps the indices, and any two composed are one of the twelve
+  PASS  !! the plane: all six neighbours 1 apart, (1, -1) is sqrt 3 (the second ring)
+
+3. THE ALIGNMENT
+  PASS  !! THE TRUTH RECOVERED: a male-cns lattice made from a known symmetry (R1S) and shift (3, -5), one column fatter, is laid back by the DRA's choice exactly   {"g":"R1S","t":[3,-5]}
+  PASS  !! the outline's own choice agrees on the truth's symmetry; its shift is (2, -5), ONE column off: the fat male-cns lattice holds Zhao's at several shifts and the tie goes to the smaller |t1| + |t2|; the 12 scores are all reported   {"gO":"R1S","tO":[2,-5],"tOgStar":[2,-5]}
+  PASS  !! the truth's scores: every DRA column on a DRA column, every Zhao column receiving one   {"g":"R1S","dra":{"t":[3,-5],"dra":15,"outline":222},"outline":{"t":[2,-5],"outline":222}}
+  PASS  !! WHEN THE DRA AND THE OUTLINE DISAGREE: a DRA laid by another symmetry (R2) moves the fit there, and the outline's choice stays on the truth   {"g":"R2","t":[1,1],"gO":"R1S"}
+  PASS  !! there, the outline's shift reported for g* is the outline's best shift FOR g* (R2), not the outline's own best (for R1S)   {"tOgStar":[6,-3],"tO":[2,-5]}
+  PASS  !! the tie-breaks: two shifts with the same DRA and outline scores go to the smaller |t1| + |t2|, then to the lexically smaller t   {"g":"R0","dra":{"t":[0,2],"dra":1,"outline":1},"outline":{"t":[0,2],"outline":1}}
+  PASS  !! a DRA tie goes to the larger outline before the smaller shift   {"g":"R0","dra":{"t":[2,0],"dra":1,"outline":2},"outline":{"t":[2,0],"outline":2}}
+  PASS  !! an empty set refused by name
+
+4. THE MAP
+  PASS  !! the triangle: (0.7, 0.2) lies in (0,0) (1,0) (1,1) with weights 0.3, 0.5, 0.2; (0.2, 0.7) in (0,0) (0,1) (1,1) with 0.3, 0.5, 0.2; a column is its own corner; on the diagonal (0.5, 0.5) the first triangle (fa >= fb)
+  PASS  !! a column gives its own direction exactly; a hex given twice is refused
+  PASS  !! inside, between columns, the direction interpolates (the synthetic map is 4 degrees a plane unit: (0.4, 0.3) looks within 0.02 degrees of 4 x its plane place), a unit vector
+  PASS  !! the weights decide: (0.9, 0.1) is nearer (1, 0)'s direction than (0, 0)'s, and (0.1, 0.9) nearer (0, 1)'s
+  PASS  !! local degrees a column: about 4 on the 4 degree map near the centre   3.999593680499012
+  PASS  !! OUTSIDE (a corner off the map): no interpolation; the nearest column's direction, flagged, with its plane distance
+  PASS  !! TWO corners on the map is still outside: (-8, 0.5)'s triangle has (-8, 1) off the disc
+  PASS  !! the outside distance is the PLANE's: (-3.5, 4.6) is 0.458 columns from (-3, 5) (its index distance would be 0.640)   0.4582575694955838
+  PASS  !! a lattice step's angle: with T the identity, male-cns (+1, +1) is Zhao's (1, -1): 30 degrees below the horizontal, sqrt 3 x 4 degrees; (-1, +1) is Zhao's (-1, -1): 120 degrees below, 4 degrees   {"fromHorizontal":-30.01512282634863,"deg":6.925036658155146}
+  PASS  !! a step that leaves the map gives nothing
+
+5. THE ANGLES
+  PASS  !! Zhao's conversion: +x is azimuth 0, elevation 0; STORED +y IS THE LEFT, so (0, -1, 0) is azimuth +90 (right) and (0, +1, 0) is -90; +z is elevation 90
+  PASS  !! a left-side cell is mirrored (the azimuth negated, the elevation kept); straight behind is +180, never -180
+
+6. THE FIT AND THE READING
+  PASS  !! on the synthetic truth: every DRA column on, mean distance 0 columns and 0 degrees, every Zhao column covered, the fat ring off the map, the shifts 1 column apart (the outline's tie, section 3), orientations agree   {"draOn":15,"draMale":15,"draFafb":15,"draMeanDist":0,"draMeanDeg":2.5124928056536766e-7,"draDegN":15,"cover":1,"maleOff":34,"shiftGap":1,"agree":true}
+  PASS  !! a DRA moved 2 columns along male-cns's first index: no column on, a mean distance above 0, the mean angle above 0   {"on":9,"d":0.5821367205045918,"deg":1.7276922475587513}
+  PASS  !! the shifts' gap is measured in the plane: (1, -1) apart is sqrt 3 columns (not sqrt 2)   1.7320508075688772
+  PASS  !! CALIBRATED at every band's edge (shifts 2 apart, mean distance 1.0, 90 % covered, 80 % inside) on both sides
+  PASS  !! IN PART just past each band: shifts 2.01 apart, mean distance 1.01, 89.9 % covered, 79.9 % inside (each alone, on one side)
+  PASS  !! NOT CALIBRATED: orientations differing on one side, or a mean distance above 2 on one side; a mean distance of exactly 2 is IN PART
+  PASS  !! one side alone is refused
+
+7. THE WHOLE RUN
+  PASS  !! LPLC2 is read at its lobula-plate centroid (and reported at its lobula), LC4 at its lobula; a right LPLC2 at Zhao's (0, 0) looks straight ahead   {"c1":{"bodyId":1,"type":"LPLC2","side":"R","at":"lop","az":0,"el":0,"inside":true,"degPerCol":3.999593680499012,"lo":{"az":1.9999999999999996,"el":3.46410161513775,"inside":true,"degPerCol":3.994723766191248}},"c3":{"bodyId":3,"type":"LC4","side":"R","at":"lo","az":2,"el":10.39230484541325,"inside":true,"degPerCol":3.96326082108893}}
+  PASS  !! the left side is mirrored: the same lattice place on the left has the azimuth negated, at the centroid it is read at and at its lobula   {"c6":[6,3.46410161513775],"c7":[-6,3.46410161513775]}
+  PASS  !! a cell without the centroid it is read at is dropped by name; an outside cell is kept, flagged, with its nearest column   {"dropped":[{"bodyId":4,"type":"LPLC2","side":"R","why":"no lop centroid"}],"c5":{"bodyId":5,"type":"LPLC2","side":"R","at":"lop","az":-32,"el":0,"inside":false,"nearest":[-8,0],"dist":0.6000000000000014,"lo":{"az":0,"el":0,"inside":true,"degPerCol":3.999593680499012}}}
+  PASS  !! per side: the fit, the cells counted and the share inside (right: 3 of 4 inside, the outside one included; left 2)   {"draOn":15,"draMale":15,"draFafb":15,"draMeanDist":0,"draMeanDeg":2.5124928056536766e-7,"draDegN":15,"cover":1,"maleOff":34,"shiftGap":1,"agree":true,"cells":4,"insideFrac":0.75}
+  PASS  !! Part 42's population: ONLY the counted right LPLC2 given (2 here, 1 inside; cell 6 is not counted), the median degrees a column over the inside ones, the centre and both diagonals reported   {"lattice":[10.533333333333333,-5.333333333333333],"centre":{"az":-9.466248547887094,"el":1.1549632848167306,"inside":true,"degPerCol":3.999593680498981},"counted":2,"countedInside":1,"medianDegPerCol":3.999593680499012,"diagonals":{"+1+1":{"fromHorizontal":-149.96850042884986,"deg":6.921587752084421},"-1+1":{"fromHorizontal":-60.00598192512932,"deg":3.99974717253527}},"degPerColUsed":5}
+  PASS  !! THE OUTPUT HOLDS NO FAFB VALUE: no column list, no direction vector (the licence: only per-cell angles and the fit's numbers)
+  PASS  !! the committed run, if there is one, holds no FAFB value either and credits Zhao et al. 2025   present
+
+8. THE LANDMARKS
+  PASS  !! as fetched: male-cns:v1.0; Mi1 columns 886 right (887 cells), 875 left (875 of 886 cells with a hex); unconverted indices said so   {"R":{"cells":887,"withHex":887,"columns":886},"L":{"cells":886,"withHex":875,"columns":875}}
+  PASS  !! the DRA: R7d and R8d; 42 columns right, 41 left, from 157 cells; 1 cell without a medulla column dropped by id; every DRA cell's column among its side's columns
+  PASS  !! no column twice on a side
+
+9. THE COMMAND
+  PASS  !! export-free (the library is the module)
+  PASS  !! the dry run names its output and writes nothing   [takeFlyLatticeCalibration] would read Zhao's map (--eyemap, written OUTSIDE this repository by tools/flyEyemapRead.py), vendor/male-cns/eye-lattice-landmarks.j
+  PASS  !! --read on the committed run prints a READING
+  PASS  !! --write refused once the run exists (with or without --eyemap)   [takeFlyLatticeCalibration] REFUSED: brain/flyLatticeCalibrationRun.json exists -- the round is run once
+ | [takeFlyLatticeCalibration] REFUSED: brain/flyLatticeCalibrationRun.json exists -- the round
+  PASS  !! --read with --write refused; an unknown option refused
+  PASS  !! the run is written once and read at --read: the command refuses a map from any other commit than Part 46's
+
+10. PART 48: THE CORRECTED CALIBRATION (indices as given)
+  PASS  !! Part 48's bands as registered: 99 % of Zhao's columns for the outline's set, the DRA within 1.0 (2.0 for NOT), a 0.5 column margin, 80 % inside; Part 42's step 5 sqrt 2 with the band 5.3 to 8.8
+  PASS  !! the reading of indices: a Part 48 side takes them as given, Part 46's converts
+  PASS  !! THE TRUTH RECOVERED: indices as given, a fat lattice from R1S + (3, -5): the DRA picks the true shift inside the outline's set, at distance 0   {"g":"R1S","gi":7,"t":[3,-5],"cover":222,"draMeanDist":0,"draOn":15}
+  PASS  !! the outline lets the fat lattice slide: several full-cover shifts for the fit's symmetry, the farthest at least a column away (the slide counts the fit's symmetry only); the 12 best covers reported   {"gShifts":3,"slide":1.0000000000000007,"setSize":26}
+  PASS  !! the runner-up has another symmetry and no smaller DRA distance; the set is in Part 48's order   {"g":"R5","gi":5,"t":[-5,3],"cover":221,"draMeanDist":1.1406568617468231,"draOn":4}
+  PASS  !! THE 99 % LINE: 222 columns need 220; a lattice missing 2 of them is in the set (cover 220), one missing 3 leaves the set empty (no fit, no T)   {"need":220,"c2":220,"s3":0}
+  PASS  !! Part 48's order: the DRA distance first (1e-12 apart is a tie), then more on, more covered, the smaller |t1| + |t2|, t lexically, then g
+  PASS  !! an empty set refused by name
+  PASS  !! CALIBRATED at every band's edge (DRA 1.0, margin exactly 0.5, 80 % inside, one symmetry on both sides); a missing runner-up passes the margin
+  PASS  !! IN PART just past each band: DRA 1.01, margin 0.49, 79.9 % inside (each alone, on one side)
+  PASS  !! NOT CALIBRATED: an empty set on one side, a DRA distance above 2.0 on one side, or the two sides' symmetries differing; exactly 2.0 is IN PART
+  PASS  !! Part 42's scale: both steps at 5.3 and 8.8 HOLDS; 5.29 or 8.81 on either DOES NOT; a step off the map is NOT READ
+  PASS  !! THE WHOLE RUN, indices as given: a right LPLC2 at Zhao's (0, 0) looks straight ahead; the left mirrored; LC4 at its lobula; an outside cell flagged   {"c1":{"bodyId":1,"type":"LPLC2","side":"R","at":"lop","az":0,"el":0,"inside":true,"degPerCol":3.999593680499012,"lo":{"az":1.9999999999999996,"el":3.46410161513775,"inside":true,"degPerCol":3.994723766191248}},"c6":{"bodyId":6,"type":"LPLC2","side":"R","at":"lop","az":6,"el":3.46410161513775,"inside":true,"degPerCol":3.9947237661912482,"lo":{"az":0,"el":0,"inside":true,"degPerCol":3.999593680499012}},"c7":{"bodyId":7,"type":"LPLC2","side":"L","at":"lop","az":-6,"el":3.46410161513775,"inside":true,"degPerCol":3.9947237661912482,"lo":{"az":0,"el":0,"inside":true,"degPerCol":3.999593680499012}}}
+  PASS  !! per side: the fit's error from fitError on the same T (cover 100 %, the DRA at 0), the cells and the share inside (right 4 of 5); the runner-up's distance reported (R5's here)   {"cover":1,"d":0,"cells":5,"inside":0.8}
+  PASS  !! Part 42's steps on the even 4 degree map: (+1, +1) is a neighbour, 4 degrees; (-1, +1) is sqrt 3 x 4; at right angles   {"s":{"+1+1":{"fromHorizontal":119.95856656398577,"deg":3.9983185869288027},"-1+1":{"fromHorizontal":30.04693642789073,"deg":6.918348117232464}},"between":89.91163013609504}
+  PASS  !! the population: only Part 42's counted right cells (3 given, 2 inside; cell 9 is not counted), the median over the inside ones, the farthest inside one's angle from the centre, Part 42's own figures beside them   {"counted":3,"inside":2,"max":15.103040322239538}
+  PASS  !! azelAngle: the angle between two directions given as azimuth and elevation; betweenDeg folds a plane angle to [0, 180] (170 and -170 are 20 apart)
+  PASS  !! a side with no fit: its cells dropped by name, its record empty, and the reading NOT CALIBRATED
+  PASS  !! THE OUTPUT HOLDS NO FAFB VALUE (no column list, no direction vector)
+  PASS  !! --round 48's dry run names its own file; any other round is refused
+  PASS  !! --round 48 --read prints both readings
+  PASS  !! --round 48 --write without --eyemap refused, and with an --eyemap inside this repository refused, before and after its run exists   [takeFlyLatticeCalibration] REFUSED: --write needs --eyemap <json> (tools/flyEyemapRead.py's output)
+ | [takeFlyLatticeCalibration] REFUSED: --eyemap vendor\male-cns\eye-lattice-landmarks.json is insi
+  PASS  !! the committed Part 48 run, if there is one, holds no FAFB value and credits Zhao et al. 2025   present
+  PASS  !! mapPoint(T, p): the symmetry g applied to p, then the shift t   [4,-2]
+  PASS  !! cellAngles: a cell's direction on the map, through its side's mapping, as azimuth and elevation -- inside, its degrees a column; outside, the nearest column and how far   [2,10.39230484541325]
+  PASS  !! the command asks path.relative whether the map is inside the repository, and keeps no prefix test on the two spelled strings (the drive letter's case is not the repository's)
+  PASS  !! the repository's own directory, and a folder inside it, are each refused as inside (path.relative says '' for the first and a child path for the second)   [takeFlyLatticeCalibration] REFUSED: --eyemap .. is inside this repository; Zhao's values are kept outside it (Part 46)
+
+  PASS  !! and the folder ABOVE the repository is not inside it (it is refused later, for not being a map)   node:fs:441
+  PASS  !! --round 48 --write --eyemap inside this repository is refused for BEING inside whichever way the drive letter is cased   [takeFlyLatticeCalibration] REFUSED: --eyemap C:\Users\howdy\AppData\Local\Temp\swek-peerjob-gate-flylatticecalibration-69ade2f9-tpwpte\WebGLEngine\vendor\male-
+
+flyLatticeCalibration-selfcheck: 78/78 pass
