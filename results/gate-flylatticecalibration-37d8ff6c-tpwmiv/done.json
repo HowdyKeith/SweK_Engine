@@ -1,0 +1,13 @@
+{
+ "id": "gate-flylatticecalibration-37d8ff6c-tpwmiv",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 38.554,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-12T00:48:00.492Z",
+ "note": ""
+}
