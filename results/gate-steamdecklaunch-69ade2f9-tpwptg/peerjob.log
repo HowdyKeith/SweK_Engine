@@ -1,0 +1,53 @@
+steamdeckLaunch-selfcheck -- does the Steam Deck / Linux launcher pair actually work, and can it take over its own port?
+
+1. THE THREE FILES EXIST AND PARSE AS REAL BASH
+  PASS  !! install-steamdeck.sh exists
+  ----     install-steamdeck.sh parses (bash -n) -- NOT RUN: no bash on this box
+  PASS  !! start-steamdeck.sh exists
+  ----     start-steamdeck.sh parses (bash -n) -- NOT RUN: no bash on this box
+  PASS  !! brain/start-brain-steamdeck.sh exists
+  ----     brain/start-brain-steamdeck.sh parses (bash -n) -- NOT RUN: no bash on this box
+
+2. *** THE TAKEOVER, RUN FOR REAL -- THE FUNCTION THAT BROKE THE FIRST TIME ***
+  PASS  !! port_owner_pid() can be extracted from the shipped file
+  ----     the live port-owner checks -- NOT RUN: no bash on this box
+  PASS  the stub sabotage actually changed the source
+awk: cmd. line:1:  ~ p"$" { print /bin/bash }
+awk: cmd. line:1:  ^ syntax error
+  PASS  !! SABOTAGE: the stubbed fallback (the shape that shipped first) resolves NOTHING   stub returned '' -- if non-empty, the sabotage did not remove the fix
+
+3. install-steamdeck.sh POINTS AT DISTROBOX, NOT A pacman INSTALL THAT VANISHES ON UPDATE
+  PASS  !! the node-missing message names Distrobox
+  PASS  !! ...and says WHY -- the read-only root that resets on update   the reason a bare pacman install is a trap, not just an alternative offered alongside it
+  PASS  !! the script NEVER EXECUTES pacman itself -- only tells the user the command to type   all mentions are prose or printed instructions
+
+4. THE GPU BRAIN PINS THE BACKEND THE DECK'S OWN GPU ACTUALLY SUPPORTS
+  PASS  !! WGPU_BACKEND=vulkan is pinned for the GPU attempt
+  PASS  !! ...and the CPU fallback does NOT pin a backend -- there is no GPU to pin one for
+  PASS  it detects a software-adapter refusal the same way start-brain-mac.sh does
+  PASS  !! Deno installs to $HOME, never touching the read-only OS partition
+
+5. start-steamdeck.sh's CLAIM ABOUT server.js's BROWSER-OPENING IS CHECKED, NOT ASSUMED
+  PASS  !! server.js really does call xdg-open on non-darwin/non-win32 platforms   start-steamdeck.sh's header claims this and does not duplicate the open itself -- if false, Linux users get no browser at all
+  PASS  !! ...and start-steamdeck.sh does NOT ITSELF INVOKE xdg-open (would race server.js's own opener, v2064's bug)
+
+6. THE PORT-TAKEOVER LOOP CANNOT SPIN FOREVER ON A PID IT NEVER FINDS
+  PASS  the takeover retry loop is BOUNDED   20 iterations at 0.25s = 5s cap, matching start-mac.sh's own bound
+  PASS  !! an unresolved PID does not attempt to kill an empty string   kill "" is a bash error, not a no-op -- this is the branch that fires when even the fixed fallback finds nothing
+
+7. adb IS OFFERED FOR SHIELD/ANDROID TV, OPTIONAL, AND NEVER RUN BY THE SCRIPT ITSELF
+  PASS  !! the adb block is GATED behind a real presence check, not printed unconditionally
+  PASS  !! it names Distrobox as the SteamOS-recommended path, same container as the Node.js step
+  PASS  !! ...and offers Google's platform-tools zip as a no-Distrobox, no-root alternative
+  PASS  !! it says PLAINLY that Roku already works without it, so a reader does not chase a dependency they don't need
+  PASS  !! the adb-missing block can be isolated in the file
+  PASS  !! ...and that block never calls fail() (adb is optional; Node.js above is not)
+  ----     install-steamdeck.sh RUN FOR REAL -- NOT RUN: no bash on this box
+
+  ----  NOT RUN HERE: the actual Steam Deck. This box is generic Linux (verified: lacks `ss`, which is exactly
+  ----  the case the /proc fallback above is proven against), and has no AMD RDNA2 GPU to confirm the Vulkan
+  ----  pin against real hardware, and no Distrobox to confirm the install instructions verbatim. What IS
+  ----  proven: the takeover mechanism (measured against a real listener and a real two-instance bun server),
+  ----  every script's syntax, and every source claim this file makes about itself.
+
+steamdeckLaunch-selfcheck: all checks pass

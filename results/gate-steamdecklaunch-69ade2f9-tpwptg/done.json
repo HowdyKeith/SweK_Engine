@@ -1,0 +1,13 @@
+{
+ "id": "gate-steamdecklaunch-69ade2f9-tpwptg",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 41.184,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-12T00:51:32.463Z",
+ "note": ""
+}
