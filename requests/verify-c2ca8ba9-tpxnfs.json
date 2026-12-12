@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "verify-c2ca8ba9-tpxnfs",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-12T12:45:28Z",
+ "commit": "c2ca8ba9692b05cf3ae53053f5da643b68b49aca",
+ "by": "claude-cloud-session",
+ "shipVersion": "v4946",
+ "afterVerdict": true,
+ "freshClone": true,
+ "timeoutS": 12000,
+ "priority": 9,
+ "note": "v4946 verify at c2ca8ba96, requeued after the rig's reboot damaged a git pack. Repair the rig's repo first; re-time steamdeckLaunch before approving"
+}
