@@ -24,7 +24,25 @@
 //   elevation; the 52 and 53 cells more than 1 percent from the key are all on the ground side (-32.7 to 0.0). Nothing registered was moved: the missed forecasts are printed every
 //   run with their verdict (HELD or MISSED) computed fresh, and the explanation is the rows marked "added after the read".
 //   Also found at the read: the E1 world-marker row carried the hand constant 17.6426 (it passed, tolerance 0.5); it is 17.6406, fixed in place.
-// SABOTAGE LOG: (none yet)
+// SABOTAGE OF THE MODULE (2026-12-12; 58 mutants, one at a time, the module restored and md5-checked after each; reds counted with grep -c '^  FAIL'; the 52 that the no-browser sections
+// 1 to 5 caught are caught by name there, the rest by section 6):
+//   pose      A1 left = f x u 5, A2 roll sign 1, A3 up not made perpendicular 3, A4 roll in degrees 1, A5 toWorld mirrors left 2, A6 toFly negates left 2
+//   the key   B1b checker parity 4, B2 checker ignores z 3, B3 edge ignores z (first 2 reds in section 6, E3's p95 at 1.278 and 1.319 by a margin of 0.08, which is how I knew the
+//             row was thin: a z-edge row now catches it in section 2), B4 nearest body 1, B5 ball emissive 14, B6 marker colour 1, B7 far root 14, B8 luma weights 1, B9 luma green only 12,
+//             B10 bodyAt azimuth and elevation 3, I1 an upward ray meets the ground 1
+//   meshes    C1 tile parity 1, C2 normals 1, C3 radius 1, C4 centres 1, C5 ground not emissive 1, C6 markers in the ball fleet 1, C7 emissive in the tint slot 2, C8 ground off by default 7,
+//             C9 3 cm squares 3, C10 13 tiles 5
+//   capture   D1 tessellation 1 (13, section 6), D2 far plane 100 (2: E3's p95 1.429 and 1.479), D3 black background 16, D4 capture from the origin 25
+//   cube      E2 unpack /256 1, E3 luma channels reversed 1, E4 i and j swapped 3, E5 row flipped 3, E6 axes swapped 3, E7 pose skipped 2, E8 default panorama halved 11,
+//             J1 no clamp 1, J2 any length accepted 1, J3 a zero forward accepted 1
+//   readers   F1 not in percent 1, F2 no interpolation 1, F3 the threshold counted 1, F4 worst is the minimum 1, F6 corners dropped 1, G1 every pixel 2, G4 cone too wide 4 (section 6)
+//   FOUND BY THE SWEEP, FIXED BY A ROW (each was 0 red first, and each is red by name now): E1 pack floors (0 red: floor(fround(k/255) x 255) = k for ALL 256 whole 8-bit values, so a
+//   round trip of whole bytes cannot tell it from round; a row packs 0.5 and wants 128), F5 p95 read as the 90th (0 red: nothing asserted p95; the hand case now does, 8.65), G2 the centroid
+//   not solid-angle weighted (0 red at a 3 degree disc; a 10 degree disc at elevation 70 would be pulled about 1 degree), G3 errDeg in radians (0 red: every bound was an upper bound;
+//   a disc 2.000 degrees off now reads 2.0), F6 (red by crash, not by name: the row looped to 26 over a list that had 18; it loops to the list's length now).
+//   NOT MUTATED, and why: the default sizes of panoramaFromScene (every caller passes its own, so a default is unreached), the lamp, sky and colours in FIELD (the key and the engine read
+//   the SAME constant, so a change moves both and the comparison cannot see it; the hand rows hold the sky's luminance and the light square's colour), and panoramaFromScene's use of the
+//   pose's eye rather than FIELD.eye (every pose here shares one eye, so it is equivalent until a pose has another).
 "use strict";
 import { performance } from "node:perf_hooks";
 import * as F from "./flyEyeView.mjs";
@@ -104,6 +122,9 @@ sec("2. THE KEY (the ray caster the capture is graded against)");
     ok("the NEAREST body wins: a marker in front of a ball along one ray gives white, and a marker behind it gives the ball", nearV(V.radianceAlong(mk, E, V.toWorld(P0, F.dirOf(0, 40))).map((v) => Math.round(v * 255)), V.FIELD.marker)
         && !nearV(V.radianceAlong(V.makeScene({ ground: false, balls: [V.bodyAt(P0, 0, 40, 6, 1.5, "ball"), V.bodyAt(P0, 0, 40, 9, 0.5, "marker")] }), E, V.toWorld(P0, F.dirOf(0, 40))).map((v) => Math.round(v * 255)), V.FIELD.marker));
     ok("luminance is Y = 0.2126 R + 0.7152 G + 0.0722 B: the sky is 0.684478, a white marker exactly 1", near(V.lumaOf(140 / 255, 178 / 255, 242 / 255), 0.684478, 1e-6) && near(V.lumaOf(1, 1, 1), 1, 1e-12));
+    ok("the edge is a SQUARE: the same holds along z (from z = 200 aimed at -z and down it lands at z = 190: sky; from z = 110 it lands at z = 100: ground)",
+        nearV(c8(V.radianceAlong(sceneG, [0, 2, 200], [0, -0.2, -1].map((v) => v / Math.hypot(1, 0.2)))), V.FIELD.sky) && !nearV(c8(V.radianceAlong(sceneG, [0, 2, 110], [0, -0.2, -1].map((v) => v / Math.hypot(1, 0.2)))), V.FIELD.sky));
+    ok("a ray that goes UP never meets the ground, even though the plane's equation has a solution behind the fly", nearV(c8(V.radianceAlong(sceneG, E, [0.3, 0.5, 0.1].map((v) => v / Math.hypot(0.3, 0.5, 0.1)))), V.FIELD.sky));
     ok("a ray that would meet the plane beyond the 120 cm edge is the sky (from x = 200 aimed at -x and down it lands at x = 190), and one that lands inside is ground (from x = 110 it lands at x = 100)",
         nearV(c8(V.radianceAlong(sceneG, [200, 2, 0], [-1, -0.2, 0].map((v) => v / Math.hypot(1, 0.2, 0)))), V.FIELD.sky) && !nearV(c8(V.radianceAlong(sceneG, [110, 2, 0], [-1, -0.2, 0].map((v) => v / Math.hypot(1, 0.2, 0)))), V.FIELD.sky));
 }
@@ -136,12 +157,15 @@ sec("4. THE CUBE (bytes, texels, a gradient through a pose)");
     const rnd = lcg(11), N0 = 4, cube0 = { size: N0, faces: Array.from({ length: 6 }, () => Float32Array.from({ length: N0 * N0 * 3 }, () => Math.floor(rnd() * 256) / 255)) };
     const back = V.unpackCube(V.packCube(cube0));
     ok("a cube goes to bytes and back unchanged (six faces, whole 8-bit values)", back.size === N0 && cube0.faces.every((f, k) => f.every((v, i) => near(v, back.faces[k][i], 1e-6))));
+    ok("a value between two bytes ROUNDS (0.5 is 127.5 and goes to 128, not 127): every whole 8-bit value survives a floor too, so the round trip above cannot tell the two apart", (() => { const one = { size: 1, faces: Array.from({ length: 6 }, () => Float32Array.from([0.5, 0.5, 0.5])) }; return atob(V.packCube(one).b64).charCodeAt(0) === 128; })());
     ok("a cube of the wrong length is refused by name", throws(() => V.unpackCube({ size: 4, b64: btoa("abc") }), /bytes for a size 4 cube/));
     const N = 32, g = (d) => 0.5 + 0.4 * d[1] - 0.1 * d[0], cube = { size: N, faces: [] };
     for (let f = 0; f < 6; f++) { const a = new Float32Array(N * N * 3); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const y = g(faceTexelDir(f, i, j, N)); a.set([y, y, y], (j * N + i) * 3); } cube.faces.push(a); }
     const sample = V.cubeSampler(cube); let worst = 0;
     for (let f = 0; f < 6; f++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = faceTexelDir(f, i, j, N); worst = Math.max(worst, Math.abs(sample(d[0], d[1], d[2]) - g(d))); }
     ok("the sampler returns a texel's own value at that texel's own direction on every face (the round trip through faceTexelDir and dirToFace; 6144 texels)", worst < 1e-6, worst.toExponential(1));
+    const edge = V.cubeSampler(cube), ed = [1 / Math.SQRT2, -1 / Math.SQRT2, 0];   // |x| = |y|: dirToFace gives the tie to face 0 (+X), with u = 0 and v = +1 exactly
+    ok("a direction exactly on a face's edge (v = +1) is clamped to the last texel row rather than read past it: the value is a number, and it is that row's own (to 1e-6)", Number.isFinite(edge(ed[0], ed[1], ed[2])) && near(edge(ed[0], ed[1], ed[2]), g(faceTexelDir(0, 16, N - 1, N)), 1e-6), String(edge(ed[0], ed[1], ed[2])));
     const N2 = 128, cube2 = { size: N2, faces: [] };
     for (let f = 0; f < 6; f++) { const a = new Float32Array(N2 * N2 * 3); for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) { const y = g(faceTexelDir(f, i, j, N2)); a.set([y, y, y], (j * N2 + i) * 3); } cube2.faces.push(a); }
     for (const [name, P] of [["P0", P0], ["the banked and pitched P1", P1]]) {
@@ -158,17 +182,23 @@ sec("4. THE CUBE (bytes, texels, a gradient through a pose)");
 sec("5. THE READERS");
 {
     const s = V.errorStats([0.5, 0.2, 0.2, 0.3], [0.5, 0.21, 0.19, 0.4]);
-    ok("errorStats is in percent of FULL SCALE: errors 0, 1, 1, 10 give median 1, max 10, mean 3, and the worst cell is index 3", near(s.median, 1, 1e-9) && near(s.max, 10, 1e-9) && near(s.mean, 3, 1e-9) && s.worst === 3 && s.n === 4, JSON.stringify(s));
+    ok("errorStats is in percent of FULL SCALE: errors 0, 1, 1, 10 give median 1, p95 8.65 (1 + 9 x 0.85), max 10, mean 3, and the worst cell is index 3", near(s.median, 1, 1e-9) && near(s.p95, 8.65, 1e-9) && near(s.max, 10, 1e-9) && near(s.mean, 3, 1e-9) && s.worst === 3 && s.n === 4, JSON.stringify(s));
     ok("quantile interpolates: the median of 1,2,3,4 is 2.5, the 0.75 is 3.25, the ends are the ends", V.quantile([1, 2, 3, 4], 0.5) === 2.5 && V.quantile([1, 2, 3, 4], 0.75) === 3.25 && V.quantile([1, 2, 3, 4], 0) === 1 && V.quantile([1, 2, 3, 4], 1) === 4);
     ok("errorStats refuses two lists of different lengths", throws(() => V.errorStats([1], [1, 2]), /against/));
     ok("countChanged counts cells that differ by MORE than the threshold (a difference of exactly it does not count)", V.countChanged([0, 0, 0, 0], [0.06, 0.05, 0.04, -0.2], 0.05) === 2);
     const dirs = V.cubeDirections(), kinds = [0, 0, 0, 0];
     for (const d of dirs) kinds[d.filter((x) => Math.abs(x) > 1e-9).length]++;
-    let minSep = 180; for (let a = 0; a < 26; a++) for (let b = a + 1; b < 26; b++) minSep = Math.min(minSep, F.angleDeg(dirs[a], dirs[b]));
+    let minSep = 180; for (let a = 0; a < dirs.length; a++) for (let b = a + 1; b < dirs.length; b++) minSep = Math.min(minSep, F.angleDeg(dirs[a], dirs[b]));
     ok("the 26 directions are 6 face centres, 12 edge midpoints and 8 corners, all unit, the nearest two 35.26 degrees apart", dirs.length === 26 && kinds[1] === 6 && kinds[2] === 12 && kinds[3] === 8 && dirs.every((d) => near(Math.hypot(...d), 1, 1e-12)) && near(minSep, 35.2644, 1e-3), `${kinds.slice(1)} ${f4(minSep)}`);
     const at = [F.dirOf(20, 10), F.dirOf(-100, -30), F.dirOf(170, 60)], R = 3;
     const pano = F.panoramaFromFunction(1024, 512, (x, y, z) => (at.some((a) => F.angleDeg(a, [x, y, z]) < R) ? 1 : 0.2), 1), cen = V.markerCentroids(pano, at, { radiusDeg: 8, thr: 0.95 });
     ok("the marker centroid finds a 3 degree disc to within 0.1 degrees (also across the seam and near the pole), with about pi 3^2 / (0.3516^2 cos el) pixels each (232, 264 and 457 at elevations 10, -30 and 60: a pixel is narrower toward the pole)", cen.every((c, i) => c.errDeg < 0.1 && Math.abs(c.n / (Math.PI * 9 / (0.3516 * 0.3516 * Math.cos(F.azelOf(at[i]).el * DEG))) - 1) < 0.08), cen.map((c) => `${f3(c.errDeg)}/${c.n}`).join(" "));
+    {
+        const d1 = F.dirOf(20, 0), p1 = F.panoramaFromFunction(1024, 512, (x, y, z) => (F.angleDeg(d1, [x, y, z]) < 3 ? 1 : 0.2), 1), c1 = V.markerCentroids(p1, [F.dirOf(22, 0)], { radiusDeg: 8, thr: 0.95 })[0];
+        ok("errDeg is in DEGREES: a disc centred 2.000 degrees from the direction it is asked about reports 2.00 (within 0.1: a pixel is 0.35 degrees, and the first run read 2.050)", near(c1.errDeg, 2, 0.1), f3(c1.errDeg));
+        const d2 = F.dirOf(0, 70), p2 = F.panoramaFromFunction(1024, 512, (x, y, z) => (F.angleDeg(d2, [x, y, z]) < 10 ? 1 : 0.2), 1), c2 = V.markerCentroids(p2, [d2], { radiusDeg: 14, thr: 0.95 })[0];
+        ok("the centroid is SOLID-ANGLE weighted: a 10 degree disc at elevation 70 (where a pixel is cos 70 = 0.34 as wide as at the equator, so an unweighted centroid would be pulled about 1 degree toward the pole) is found within 0.1 degrees", c2.errDeg < 0.1, f3(c2.errDeg));
+    }
     ok("a direction with no pixel in range reports n 0 and errDeg NaN rather than a number", (() => { const c = V.markerCentroids(F.makePanorama(64, 32, new Float64Array(64 * 32)), [F.dirOf(0, 0)], {}); return c[0].n === 0 && Number.isNaN(c[0].errDeg) && c[0].dir === null; })());
 }
 
