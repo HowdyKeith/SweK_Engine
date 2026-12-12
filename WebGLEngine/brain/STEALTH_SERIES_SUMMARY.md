@@ -138,7 +138,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 92 | bootstrap that redoes the selection and the readout inside every resample | NOT SUPPORTED (model - M1 +4.14 [-7.57, +13.56] and +5.87 [-5.35, +16.75] on the random grid; all four intervals include 0, half-widths about 10) |
 | 93 | crabs needed to establish the held-out gain over one moving shift | NOT SUPPORTED (413 to 1464 crabs at 80 percent power at the optimistic point estimate, against 55 in the file; an up-moving-stripe experiment needs far fewer, Round 90) |
 | 94 | stripes moving sideways (new `stripeAxis` stimulus, gated, 7 mutants red; 60 crab runs, 4 flow sets) | NOT SUPPORTED (crab sideways R is independent of g, as predicted; right differs from left by +0.028 at G1; the families differ by +0.097 in probability, just under the 0.10 rule; sideways separates them less than up-moving bands, +0.27 to +0.31) |
-| 95 | direction-blind crab model (new `driftMode` vertical/any in `crabMlg1.mjs`, gated, 8 mutants red; 120 runs) | NOT SUPPORTED (P1 held: static/down gap +0.176 G1, +0.118 G2, unchanged from the default mode; P2 failed: up minus down gap +0.183 G1, +0.039 G2; both variants lose the plain-ellipse response entirely, R 0, which was not predicted) |
+| 95 | direction-blind crab model (new `driftMode` vertical/any in `crabMlg1.mjs`, gated, 8 mutants red; 120 runs) | NOT SUPPORTED (P1 held: static/down gap +0.176 G1, +0.118 G2, unchanged from the default mode; P2 failed: up minus down gap +0.183 G1, +0.039 G2; the plain-ellipse response is unchanged by the variants: an earlier claim that it collapsed was a worker bug, corrected in the Round 95 erratum) |
 
 
 ## 9. Reproducing
