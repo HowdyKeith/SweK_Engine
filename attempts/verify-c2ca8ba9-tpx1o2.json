@@ -1,0 +1,8 @@
+{
+ "id": "verify-c2ca8ba9-tpx1o2",
+ "n": 1,
+ "peer": "Greener",
+ "exit": -1,
+ "note": "git clone failed: error: bad packed object CRC for 4ae3d1c9a8d21b647f234a28075e6d2c42a05648 | fatal: packed object 4ae3d1c9a8d21b647f234a28075e6d2c42a05648 (stored in C (122.3 GB free there now)",
+ "at": "2026-12-12T12:35:52.727Z"
+}
