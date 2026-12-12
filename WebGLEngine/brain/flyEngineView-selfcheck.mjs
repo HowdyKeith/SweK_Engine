@@ -1,0 +1,253 @@
+// WebGLEngine/brain/flyEngineView-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). Run: node brain/flyEngineView-selfcheck.mjs
+//
+// THE GATE OF brain/flyEngineView.mjs (registered first: brain/FLY_ENGINE_VIEW_WIP.md; its expectations E1 to E9 are the rows marked E1 .. E9 below, with the register's own
+// numbers). Sections 1 to 5 need no browser. Section 6 draws the field through the engine's own gfx/device.js on BOTH backends (the harness is tools/ship/webgpuHarness.mjs,
+// as render/liveCubeCapture's gate uses it) and grades the six captured faces, through the gated gather, against an analytic ray cast of the same scene.
+//   1  THE POSE       forward and up, left = up x forward, the hand-derived world constants, the roll, the inverse, the refusals
+//   2  THE KEY        the ray caster's own facts: sky, checker, horizon, a ball's silhouette and shading (litSphere.shadeAt), the nearest body wins
+//   3  THE MESHES     the tile, the records, the fleets; the engine's checker has the key's parity at every square
+//   4  THE CUBE       bytes in and out, the texel lookup round trip, a gradient through a pose, a uniform field
+//   5  THE READERS    error stats, quantiles, the count of changed cells, the 26 directions, the marker centroid
+//   6  THE CAPTURE    real render, both backends: E1 frames, E2 colours, E3 the comparison, E4 a banked pose, E5 the face size, E6 the backends, E7 the count, E8 cost, E9 the key
+// No value of Zhao's eye map is read or written anywhere in this gate.
+"use strict";
+import { performance } from "node:perf_hooks";
+import * as F from "./flyEyeView.mjs";
+import * as V from "./flyEngineView.mjs";
+import { faceTexelDir } from "../render/cubeBake.js";
+import { runInEngineOrigin, webgpuSkipReason } from "../tools/ship/webgpuHarness.mjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const T_START = performance.now();
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let n = 0, fails = 0;
+const sec = (s) => console.log("\n" + s);
+const say = (s) => console.log("  ----  " + s);
+const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };
+const throws = (f, re) => { try { f(); return false; } catch (e) { return re ? re.test(String(e && e.message)) : true; } };
+const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
+const nearV = (a, b, e = 1e-9) => a.every((x, i) => near(x, b[i], e));
+const DEG = Math.PI / 180, f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x)), f4 = (x) => (Number.isFinite(x) ? x.toFixed(4) : String(x));
+const lcg = (s) => () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+
+const P0 = V.makePose();
+const P1 = V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 });
+const BALL_AZ = 60, BALL_EL = 10, BALL_DIST = 6, BALL_R = 1.5;
+const scene0 = V.makeScene({ balls: [V.bodyAt(P0, BALL_AZ, BALL_EL, BALL_DIST, BALL_R)] });
+const scene1 = V.makeScene({ balls: [V.bodyAt(P1, BALL_AZ, BALL_EL, BALL_DIST, BALL_R)] });
+const sceneNo = V.makeScene({});
+const MARK_DIST = 20, MARK_R = 1.05;
+const W0 = (() => { const w = [0.5, 0.3, 0.8], l = Math.hypot(...w); return w.map((x) => x / l); })();   // a marker given in WORLD coordinates, not through a pose
+const markerScene = (P, withWorld) => V.makeScene({ ground: false, balls: [...V.cubeDirections().map((d) => V.bodyAlong(P, d, MARK_DIST, MARK_R)),
+    ...(withWorld ? [{ c: P.eye.map((e, i) => e + MARK_DIST * W0[i]), r: MARK_R, kind: "marker" }] : [])] });
+const eye = F.makeEye();
+
+// ============================================================================================================================================
+sec("1. THE POSE");
+{
+    ok("the default pose faces world +x with world +y up, so LEFT is world -z", nearV(P0.f, [1, 0, 0]) && nearV(P0.u, [0, 1, 0]) && nearV(P0.l, [0, 0, -1]), JSON.stringify([P0.f, P0.l, P0.u]));
+    const r = V.toWorld(P0, F.dirOf(60, 0));
+    ok("a direction 60 degrees to the RIGHT of forward is world (cos 60, 0, +sin 60): right is world +z", nearV(r, [0.5, 0, Math.sqrt(3) / 2]), r.map(f4).join(" "));
+    ok("a direction 30 degrees UP is world +y", V.toWorld(P0, F.dirOf(0, 30))[1] > 0.499 && V.toWorld(P0, F.dirOf(0, 30))[1] < 0.501);
+    const R = V.makePose({ rollDeg: 90 });
+    ok("a roll of 90 degrees takes up to the LEFT (world -z) and left to down (world -y)", nearV(R.u, [0, 0, -1]) && nearV(R.l, [0, -1, 0]), JSON.stringify([R.u, R.l]));
+    const w = [0.5, 0.3, 0.8], fl = V.toFly(P0, w), az = Math.atan2(-fl[1], fl[0]) / DEG, el = Math.asin(fl[2] / Math.hypot(...w)) / DEG;
+    ok("HAND CONSTANTS: world (0.5, 0.3, 0.8) is at fly azimuth atan2(0.8, 0.5) = 57.9946 and elevation asin(0.3 / sqrt 0.98) = 17.6406", near(az, 57.9946, 1e-3) && near(el, 17.6406, 1e-3), `${f4(az)} ${f4(el)}`);
+    const rnd = lcg(7); let worst = 0, orth = 0;
+    for (let t = 0; t < 40; t++) {
+        const P = V.makePose({ forward: [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], up: [rnd() - 0.5, 1, rnd() - 0.5], rollDeg: 360 * rnd() }), d = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], back = V.toFly(P, V.toWorld(P, d));
+        for (let i = 0; i < 3; i++) worst = Math.max(worst, Math.abs(back[i] - d[i]));
+        orth = Math.max(orth, Math.abs(F.dot3(P.f, P.l)), Math.abs(F.dot3(P.f, P.u)), Math.abs(F.dot3(P.l, P.u)), Math.abs(Math.hypot(...P.f) - 1), Math.abs(Math.hypot(...P.l) - 1), Math.abs(Math.hypot(...P.u) - 1));
+        const c = [P.f[1] * P.u[2] - P.f[2] * P.u[1], P.f[2] * P.u[0] - P.f[0] * P.u[2], P.f[0] * P.u[1] - P.f[1] * P.u[0]];   // f x u
+        orth = Math.max(orth, Math.abs(F.dot3(c, P.l) + 1));   // right-handed with the fly's x front, y left, z up: f x l = u, so f x u = -l
+    }
+    ok("toFly undoes toWorld on 40 random poses (worst component error under 1e-12), and every basis is orthonormal and right-handed (under 1e-12)", worst < 1e-12 && orth < 1e-12, `${worst.toExponential(1)} ${orth.toExponential(1)}`);
+    ok("a pose with no forward, or an up parallel to forward, is refused by name", throws(() => V.makePose({ forward: [0, 0, 0] }), /zero vector/) && throws(() => V.makePose({ forward: [0, 1, 0], up: [0, 2, 0] }), /zero vector/));
+}
+
+// ============================================================================================================================================
+sec("2. THE KEY (the ray caster the capture is graded against)");
+{
+    const sceneG = V.makeScene({}), E = V.FIELD.eye, c8 = (c) => c.map((v) => Math.round(v * 255));
+    ok("straight up is the sky colour exactly", nearV(c8(V.radianceAlong(sceneG, E, [0, 1, 0])), V.FIELD.sky));
+    ok("straight down from (0.7, 2, 0.3) is the LIGHT square (floor(0.35) + floor(0.15) is even)", nearV(c8(V.radianceAlong(sceneG, E, [0, -1, 0])), V.FIELD.light));
+    ok("the checker alternates: (1, 1) light, (3, 1) dark, (1, 3) dark, (3, 3) light, (-1, -1) light (two negative floors), (-1, 1) dark", [[1, 1, 0], [3, 1, 1], [1, 3, 1], [3, 3, 0], [-1, -1, 0], [-1, 1, 1]].every(([x, z, d]) => nearV(V.groundColour(x, z), d ? V.FIELD.dark : V.FIELD.light)));
+    ok("it flips exactly at a 2 cm boundary", nearV(V.groundColour(1.999, 1), V.FIELD.light) && nearV(V.groundColour(2.001, 1), V.FIELD.dark));
+    const horiz = (elDeg) => V.radianceAlong(sceneG, E, [-Math.cos(elDeg * DEG), Math.sin(elDeg * DEG), 0]).map((v) => Math.round(v * 255));
+    ok("the ground ends where atan(2 / 120.7) says: at 1.00 degrees below the horizon toward -x it is ground, at 0.90 it is sky (the edge is at 0.949)", !nearV(horiz(-1.0), V.FIELD.sky) && nearV(horiz(-0.9), V.FIELD.sky), `${horiz(-1.0)} / ${horiz(-0.9)}`);
+    const skyBall = V.makeScene({ ground: false, balls: [V.bodyAt(P0, 0, 40, 6, 1.5)] }), half = Math.asin(1.5 / 6) / DEG;
+    const rayAt = (offDeg) => V.radianceAlong(skyBall, E, V.toWorld(P0, F.dirOf(0, 40 + offDeg)));   // along the meridian, so the offset IS the angle (an azimuth offset at 40 degrees is shortened by cos 40)
+    ok(`a ball of radius 1.5 at 6 cm fills asin(0.25) = ${f3(half)} degrees: a ray ${f3(half - 0.05)} degrees off its centre hits it, ${f3(half + 0.05)} misses`, !nearV(rayAt(half - 0.05).map((v) => Math.round(v * 255)), V.FIELD.sky) && nearV(rayAt(half + 0.05).map((v) => Math.round(v * 255)), V.FIELD.sky));
+    const ballC = rayAt(0), ambient = V.FIELD.lamp[3];
+    ok("a lit ball is red (R well above G and B) and never darker than its ambient floor", ballC[0] > 3 * ballC[1] && ballC[0] >= ambient - 1e-9 && ballC[0] <= 1 + 1e-9, ballC.map(f3).join(" "));
+    const mk = V.makeScene({ ground: false, balls: [V.bodyAt(P0, 0, 40, 6, 1.5, "ball"), V.bodyAt(P0, 0, 40, 3, 0.5, "marker")] });
+    ok("the NEAREST body wins: a marker in front of a ball along one ray gives white, and a marker behind it gives the ball", nearV(V.radianceAlong(mk, E, V.toWorld(P0, F.dirOf(0, 40))).map((v) => Math.round(v * 255)), V.FIELD.marker)
+        && !nearV(V.radianceAlong(V.makeScene({ ground: false, balls: [V.bodyAt(P0, 0, 40, 6, 1.5, "ball"), V.bodyAt(P0, 0, 40, 9, 0.5, "marker")] }), E, V.toWorld(P0, F.dirOf(0, 40))).map((v) => Math.round(v * 255)), V.FIELD.marker));
+    ok("luminance is Y = 0.2126 R + 0.7152 G + 0.0722 B: the sky is 0.684478, a white marker exactly 1", near(V.lumaOf(140 / 255, 178 / 255, 242 / 255), 0.684478, 1e-6) && near(V.lumaOf(1, 1, 1), 1, 1e-12));
+    ok("a ray that would meet the plane beyond the 120 cm edge is the sky (from x = 200 aimed at -x and down it lands at x = 190), and one that lands inside is ground (from x = 110 it lands at x = 100)",
+        nearV(c8(V.radianceAlong(sceneG, [200, 2, 0], [-1, -0.2, 0].map((v) => v / Math.hypot(1, 0.2, 0)))), V.FIELD.sky) && !nearV(c8(V.radianceAlong(sceneG, [110, 2, 0], [-1, -0.2, 0].map((v) => v / Math.hypot(1, 0.2, 0)))), V.FIELD.sky));
+}
+
+// ============================================================================================================================================
+sec("3. THE MESHES (what the engine is handed)");
+{
+    const m = V.tileMesh(), S = V.FIELD.tileSquares, w = V.tileRadius();
+    ok("the tile is 8 x 8 squares of four vertices each, six indices a square, normals straight up", m.positions.length === 3 * 256 && m.indices.length === 384 && m.colors.length === 4 * 256 && Array.from(m.normals).every((v, i) => (i % 3 === 1 ? v === 1 : v === 0)));
+    let inside = 0; for (let v = 0; v < 256; v++) inside = Math.max(inside, Math.hypot(m.positions[3 * v], m.positions[3 * v + 1], m.positions[3 * v + 2]));
+    ok("every vertex is inside the unit sphere (so a record's radius IS the tile's bounding sphere, which is what the frustum cull uses)", inside <= 1 + 1e-6 && inside > 0.99, f4(inside));
+    const { records, fleetOf, extras, count } = V.sceneRecords(V.makeScene({}));
+    ok("the ground alone is 225 records of fleet 0, emissive 1, radius = the tile's half-diagonal", count === 225 && fleetOf.every((f) => f === 0) && Array.from({ length: 225 }, (_, i) => extras[4 * i + 3]).every((e) => e === 1) && near(records[3], w, 1e-4), `${count}`);
+    ok("the tiles' centres are -112 to +112 in steps of 16 in x and z (they cover -120 to 120)", near(records[0], -112, 1e-4) && near(records[4 * 224], 112, 1e-4) && near(records[2], -112, 1e-4) && near(records[4 * 224 + 2], 112, 1e-4) && near(records[4 * 15], -96, 1e-4));
+    let wrong = 0, squares = 0;
+    for (let t = 0; t < 225; t++) for (let sq = 0; sq < S * S; sq++) {
+        let cx = 0, cz = 0; for (let k = 0; k < 4; k++) { cx += m.positions[3 * (4 * sq + k)] * w / 4; cz += m.positions[3 * (4 * sq + k) + 2] * w / 4; }
+        const x = records[4 * t] + cx, z = records[4 * t + 2] + cz, want = V.groundColour(x, z), got = Array.from(m.colors.subarray(4 * 4 * sq, 4 * 4 * sq + 3)).map((v) => Math.round(v * 255));
+        squares++; if (!nearV(got, want)) wrong++;
+    }
+    ok(`the engine's checker has the key's parity at every one of the ${squares} squares (a mirrored or shifted ground would grade as a wrong capture)`, wrong === 0, `${wrong} wrong`);
+    const s2 = V.sceneRecords(V.makeScene({ balls: [{ c: [1, 2, 3], r: 0.5, kind: "ball" }, { c: [4, 5, 6], r: 0.25, kind: "marker" }] }));
+    ok("a ball is fleet 1 with emissive 0 and a marker is fleet 2 with emissive 1, each at its own centre and radius", s2.count === 227 && s2.fleetOf[225] === 1 && s2.fleetOf[226] === 2 && s2.extras[4 * 225 + 3] === 0 && s2.extras[4 * 226 + 3] === 1 && nearV(Array.from(s2.records.subarray(4 * 225, 4 * 225 + 4)), [1, 2, 3, 0.5]) && nearV(Array.from(s2.records.subarray(4 * 226, 4 * 226 + 4)), [4, 5, 6, 0.25]));
+    ok("a scene with nothing to draw is refused by name before any device is touched", throws(() => V.buildField(null, V.makeScene({ ground: false })), /nothing to draw/));
+}
+
+// ============================================================================================================================================
+sec("4. THE CUBE (bytes, texels, a gradient through a pose)");
+{
+    const rnd = lcg(11), N0 = 4, cube0 = { size: N0, faces: Array.from({ length: 6 }, () => Float32Array.from({ length: N0 * N0 * 3 }, () => Math.floor(rnd() * 256) / 255)) };
+    const back = V.unpackCube(V.packCube(cube0));
+    ok("a cube goes to bytes and back unchanged (six faces, whole 8-bit values)", back.size === N0 && cube0.faces.every((f, k) => f.every((v, i) => near(v, back.faces[k][i], 1e-6))));
+    ok("a cube of the wrong length is refused by name", throws(() => V.unpackCube({ size: 4, b64: btoa("abc") }), /bytes for a size 4 cube/));
+    const N = 32, g = (d) => 0.5 + 0.4 * d[1] - 0.1 * d[0], cube = { size: N, faces: [] };
+    for (let f = 0; f < 6; f++) { const a = new Float32Array(N * N * 3); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const y = g(faceTexelDir(f, i, j, N)); a.set([y, y, y], (j * N + i) * 3); } cube.faces.push(a); }
+    const sample = V.cubeSampler(cube); let worst = 0;
+    for (let f = 0; f < 6; f++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = faceTexelDir(f, i, j, N); worst = Math.max(worst, Math.abs(sample(d[0], d[1], d[2]) - g(d))); }
+    ok("the sampler returns a texel's own value at that texel's own direction on every face (the round trip through faceTexelDir and dirToFace; 6144 texels)", worst < 1e-6, worst.toExponential(1));
+    const N2 = 128, cube2 = { size: N2, faces: [] };
+    for (let f = 0; f < 6; f++) { const a = new Float32Array(N2 * N2 * 3); for (let j = 0; j < N2; j++) for (let i = 0; i < N2; i++) { const y = g(faceTexelDir(f, i, j, N2)); a.set([y, y, y], (j * N2 + i) * 3); } cube2.faces.push(a); }
+    for (const [name, P] of [["P0", P0], ["the banked and pitched P1", P1]]) {
+        const pano = V.panoramaFromCube(cube2, P, { width: 256, height: 128, ss: 1 });
+        let w2 = 0; for (let r = 0; r < 128; r++) for (let c = 0; c < 256; c++) { const d = F.dirOf(-180 + ((c + 0.5) * 360) / 256, 90 - ((r + 0.5) * 180) / 128), want = g(V.toWorld(P, d)); w2 = Math.max(w2, Math.abs(pano.data[r * 256 + c] - want)); }
+        ok(`a smooth field on the cube, seen through ${name}, is the same field in the fly's frame: pixel by pixel within a texel's gradient (0.4 x 0.0123 rad = 0.005)`, w2 < 0.006, w2.toExponential(2));
+    }
+    const flat = { size: 16, faces: Array.from({ length: 6 }, () => Float32Array.from({ length: 16 * 16 * 3 }, (_, i) => [0.2, 0.4, 0.6][i % 3])) }, y0 = V.lumaOf(flat.faces[0][0], flat.faces[0][1], flat.faces[0][2]);   // from the stored float32s: 0.2 is not exact in them
+    const ev = V.engineEyeView(flat, P1, eye, { width: 128, height: 64, ss: 1 });
+    ok("a uniform cube gathers to its own luminance at every one of 757 cells (to 1e-6: the per-texel luminance is a Float32Array, good to 6e-8, which a first bound of 1e-9 did not allow for)", ev.values.length === 757 && ev.values.every((v) => near(v, y0, 1e-6)), `${y0.toFixed(4)}, worst ${Math.max(...ev.values.map((v) => Math.abs(v - y0))).toExponential(1)}`);
+}
+
+// ============================================================================================================================================
+sec("5. THE READERS");
+{
+    const s = V.errorStats([0.5, 0.2, 0.2, 0.3], [0.5, 0.21, 0.19, 0.4]);
+    ok("errorStats is in percent of FULL SCALE: errors 0, 1, 1, 10 give median 1, max 10, mean 3, and the worst cell is index 3", near(s.median, 1, 1e-9) && near(s.max, 10, 1e-9) && near(s.mean, 3, 1e-9) && s.worst === 3 && s.n === 4, JSON.stringify(s));
+    ok("quantile interpolates: the median of 1,2,3,4 is 2.5, the 0.75 is 3.25, the ends are the ends", V.quantile([1, 2, 3, 4], 0.5) === 2.5 && V.quantile([1, 2, 3, 4], 0.75) === 3.25 && V.quantile([1, 2, 3, 4], 0) === 1 && V.quantile([1, 2, 3, 4], 1) === 4);
+    ok("errorStats refuses two lists of different lengths", throws(() => V.errorStats([1], [1, 2]), /against/));
+    ok("countChanged counts cells that differ by MORE than the threshold (a difference of exactly it does not count)", V.countChanged([0, 0, 0, 0], [0.06, 0.05, 0.04, -0.2], 0.05) === 2);
+    const dirs = V.cubeDirections(), kinds = [0, 0, 0, 0];
+    for (const d of dirs) kinds[d.filter((x) => Math.abs(x) > 1e-9).length]++;
+    let minSep = 180; for (let a = 0; a < 26; a++) for (let b = a + 1; b < 26; b++) minSep = Math.min(minSep, F.angleDeg(dirs[a], dirs[b]));
+    ok("the 26 directions are 6 face centres, 12 edge midpoints and 8 corners, all unit, the nearest two 35.26 degrees apart", dirs.length === 26 && kinds[1] === 6 && kinds[2] === 12 && kinds[3] === 8 && dirs.every((d) => near(Math.hypot(...d), 1, 1e-12)) && near(minSep, 35.2644, 1e-3), `${kinds.slice(1)} ${f4(minSep)}`);
+    const at = [F.dirOf(20, 10), F.dirOf(-100, -30), F.dirOf(170, 60)], R = 3;
+    const pano = F.panoramaFromFunction(1024, 512, (x, y, z) => (at.some((a) => F.angleDeg(a, [x, y, z]) < R) ? 1 : 0.2), 1), cen = V.markerCentroids(pano, at, { radiusDeg: 8, thr: 0.95 });
+    ok("the marker centroid finds a 3 degree disc to within 0.1 degrees (also across the seam and near the pole), with about pi 3^2 / (0.3516^2 cos el) pixels each (232, 264 and 457 at elevations 10, -30 and 60: a pixel is narrower toward the pole)", cen.every((c, i) => c.errDeg < 0.1 && Math.abs(c.n / (Math.PI * 9 / (0.3516 * 0.3516 * Math.cos(F.azelOf(at[i]).el * DEG))) - 1) < 0.08), cen.map((c) => `${f3(c.errDeg)}/${c.n}`).join(" "));
+    ok("a direction with no pixel in range reports n 0 and errDeg NaN rather than a number", (() => { const c = V.markerCentroids(F.makePanorama(64, 32, new Float64Array(64 * 32)), [F.dirOf(0, 0)], {}); return c[0].n === 0 && Number.isNaN(c[0].errDeg) && c[0].dir === null; })());
+}
+
+// ============================================================================================================================================
+sec("6. THE CAPTURE: the engine's own render, both backends, against the ray cast");
+const BACKENDS = ["webgpu", "webgl2"];
+const jobs = [
+    { name: "main0", scene: scene0, eye: P0.eye, size: 256 }, { name: "main1", scene: scene1, eye: P1.eye, size: 256 }, { name: "main0_128", scene: scene0, eye: P0.eye, size: 128 },
+    { name: "noball", scene: sceneNo, eye: P0.eye, size: 256 }, { name: "marks0", scene: markerScene(P0, true), eye: P0.eye, size: 256 }, { name: "marks1", scene: markerScene(P1, false), eye: P1.eye, size: 256 },
+];
+const skip = webgpuSkipReason();
+let cap = null;
+if (skip) ok("the engine's render path is available here (a gate that cannot render cannot grade the capture)", false, skip);
+else {
+    const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 280000, args: { jobs, backends: BACKENDS }, script: `async (a) => {
+        const { requestDevice } = await import("/gfx/device.js");
+        const V = await import("/brain/flyEngineView.mjs");
+        const out = {};
+        for (const backend of a.backends) {
+            const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+            const dev = await requestDevice(cv, { backend, offscreen: backend === "webgpu" });
+            const errs = []; if (dev.gpu && dev.gpu.addEventListener) dev.gpu.addEventListener("uncapturederror", (e) => errs.push(String(e.error && e.error.message).slice(0, 300)));
+            const caps = {};
+            for (const j of a.jobs) { const t = performance.now(); const cube = await V.captureField(dev, j.scene, j.eye, { size: j.size }); caps[j.name] = { ms: performance.now() - t, packed: V.packCube(cube) }; }
+            out[backend] = { errs, caps }; dev.destroy();
+        }
+        return out;
+    }` });
+    if (r.ok && r.result) cap = r.result;
+    ok("both backends ran every capture with no device errors", !!cap && BACKENDS.every((b) => cap[b] && cap[b].errs.length === 0 && jobs.every((j) => cap[b].caps[j.name])),
+       r.ok ? BACKENDS.map((b) => (cap && cap[b] ? cap[b].errs.join("|") : "no result")).join(" ").slice(0, 300) : String(r.reason || r.error || (r.pageErrors || []).join(" | ")).slice(0, 400));
+}
+if (cap) {
+    const cubes = {}; for (const b of BACKENDS) { cubes[b] = {}; for (const j of jobs) cubes[b][j.name] = V.unpackCube(cap[b].caps[j.name].packed); }
+    const px = (cube, f, i, j) => { const k = (j * cube.size + i) * 3; return [0, 1, 2].map((c) => Math.round(cube.faces[f][k + c] * 255)); };
+
+    sec("   E2: colours and channels");
+    for (const b of BACKENDS) {
+        const c = cubes[b].main0, N = c.size, mid = N >> 1;
+        ok(`E2 ${b}: the face under the fly reads the light ground exactly, in all three channels, and the face above reads the sky exactly (within 1/255)`,
+            px(c, 3, mid, mid).every((v, i) => Math.abs(v - V.FIELD.light[i]) <= 1) && px(c, 2, mid, mid).every((v, i) => Math.abs(v - V.FIELD.sky[i]) <= 1), `${px(c, 3, mid, mid)} / ${px(c, 2, mid, mid)}`);
+        let worst = 0, ballTexels = 0, redOk = true;
+        for (let f = 0; f < 6; f++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+            const d = faceTexelDir(f, i, j, N), want = V.radianceAlong(scene0, P0.eye, d).map((v) => Math.round(v * 255)), got = px(c, f, i, j);
+            if (want[0] > 2 * want[1] && want[0] < 250 && want[1] < 80) { ballTexels++; for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(got[k] - want[k])); if (!(got[0] > got[1] && got[0] > got[2])) redOk = false; }
+        }
+        say(`${b}: ${ballTexels} interior ball texels (the lit red ball, graded texel by texel against the key's colour along that texel's own direction); worst channel difference ${worst}/255`);
+        ok(`E2 ${b}: the red ball is red in the right channel at every one of its interior texels, and within 3/255 of the key (added after a probe showed 2/255: the lit pipeline against litSphere.shadeAt)`, ballTexels > 500 && redOk && worst <= 3, `${ballTexels} texels, worst ${worst}`);
+    }
+
+    sec("   E1: the frames, on all six faces");
+    const dirs = V.cubeDirections();
+    for (const b of BACKENDS) {
+        const errs = [];
+        for (const [name, P, withWorld] of [["marks0", P0, true], ["marks1", P1, false]]) {
+            const pano = V.panoramaFromCube(cubes[b][name], P, { width: 1024, height: 512, ss: 2 }), want = withWorld ? [...dirs, V.toFly(P0, W0)] : dirs, cen = V.markerCentroids(pano, want, { radiusDeg: 8, thr: 0.95 });
+            say(`${b} ${name}: centroid errors (degrees) ${cen.map((c) => f3(c.errDeg)).join(" ")}`);
+            errs.push(...cen.slice(0, 26).map((c) => c.errDeg));
+            if (withWorld) {
+                const c = cen[26], a = F.azelOf(c.dir || [1, 0, 0]);
+                ok(`E1 ${b}: a marker given in WORLD coordinates (0.5, 0.3, 0.8), no pose in its placement, lands at the hand-derived fly azimuth 57.9946 and elevation 17.6426 (within 0.5 degrees)`, c.n > 0 && c.errDeg <= 0.5 && Math.abs(a.az - 57.9946) < 0.5 && Math.abs(a.el - 17.6426) < 0.5, `${f3(a.az)} ${f3(a.el)} (${f3(c.errDeg)} off)`);
+            }
+        }
+        const s = Float64Array.from(errs).sort();
+        ok(`E1 ${b}: all 52 markers (26 directions, P0 and the banked P1) are found, within 0.5 degrees, median within 0.2`, errs.length === 52 && errs.every((e) => e <= 0.5) && V.quantile(s, 0.5) <= 0.2, `median ${f3(V.quantile(s, 0.5))}, max ${f3(s[s.length - 1])}, found ${errs.filter((e) => Number.isFinite(e)).length}`);
+    }
+
+    sec("   E3 .. E7, E9: the comparison");
+    const t0 = performance.now();
+    const key0 = V.keyEyeView(scene0, P0, eye, { width: 1024, height: 512, ss: 4 }), key1 = V.keyEyeView(scene1, P1, eye, { width: 1024, height: 512, ss: 4 }), keyNo = V.keyEyeView(sceneNo, P0, eye, { width: 1024, height: 512, ss: 4 });
+    say(`the answer keys took ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+    const eng = {}; for (const b of BACKENDS) eng[b] = {
+        main0: V.engineEyeView(cubes[b].main0, P0, eye).values, main1: V.engineEyeView(cubes[b].main1, P1, eye).values, main0_128: V.engineEyeView(cubes[b].main0_128, P0, eye).values, noball: V.engineEyeView(cubes[b].noball, P0, eye).values };
+    const st = {}; for (const b of BACKENDS) { st[b] = { p0: V.errorStats(eng[b].main0, key0.values), p1: V.errorStats(eng[b].main1, key1.values), n128: V.errorStats(eng[b].main0_128, key0.values) }; }
+    const line = (s) => `median ${f3(s.median)}  p95 ${f3(s.p95)}  max ${f3(s.max)}  mean ${f3(s.mean)}  (percent of full scale; worst cell ${s.worst})`;
+    for (const b of BACKENDS) {
+        say(`${b} P0 size 256: ${line(st[b].p0)}`); say(`${b} P1 size 256: ${line(st[b].p1)}`); say(`${b} P0 size 128: ${line(st[b].n128)}`);
+        ok(`E3 ${b}: the median is at most 0.25 percent of full scale`, st[b].p0.median <= 0.25, f3(st[b].p0.median));
+        ok(`E3 ${b}: the 95th percentile is at most 1.2`, st[b].p0.p95 <= 1.2, f3(st[b].p0.p95));
+        ok(`E3 ${b}: the maximum is at most 5`, st[b].p0.max <= 5, f3(st[b].p0.max));
+        ok(`E4 ${b}: the banked and pitched pose has p95 at most 1.2 and max at most 5, and a median within a factor of 1.5 of P0's`, st[b].p1.p95 <= 1.2 && st[b].p1.max <= 5 && st[b].p1.median <= 1.5 * st[b].p0.median && st[b].p1.median >= st[b].p0.median / 1.5, `${f3(st[b].p1.median)} vs ${f3(st[b].p0.median)}`);
+        const ratio = st[b].n128.median / st[b].p0.median;
+        ok(`E5 ${b}: face size 128 gives a LARGER median than 256, by a ratio between 1.3 and 3`, ratio >= 1.3 && ratio <= 3, `${f3(st[b].n128.median)} / ${f3(st[b].p0.median)} = ${f3(ratio)}`);
+    }
+    const bb = V.errorStats(eng.webgpu.main0, eng.webgl2.main0), bb1 = V.errorStats(eng.webgpu.main1, eng.webgl2.main1);
+    say(`webgpu against webgl2, P0: ${line(bb)}`); say(`webgpu against webgl2, P1: ${line(bb1)}`);
+    ok("E6: cell by cell the two backends differ by a median under 0.1 percent of full scale and a maximum under 1.5 (both poses)", bb.median < 0.1 && bb.max < 1.5 && bb1.median < 0.1 && bb1.max < 1.5, `${f3(bb.median)}/${f3(bb.max)} ${f3(bb1.median)}/${f3(bb1.max)}`);
+    const keyCount = V.countChanged(key0.values, keyNo.values, 0.05);
+    for (const b of BACKENDS) { const c = V.countChanged(eng[b].main0, eng[b].noball, 0.05); say(`${b}: ${c} cells change by more than 5 percent when the ball is removed (the key says ${keyCount})`); ok(`E7 ${b}: between 35 and 60 cells change by more than 5 percent of full scale when the ball is removed`, c >= 35 && c <= 60, `${c} (key ${keyCount})`); }
+    const t1 = performance.now();
+    const fine = V.keyEyeView(scene0, P0, eye, { width: 2048, height: 1024, ss: 6 }), ks = V.errorStats(key0.values, fine.values);
+    say(`the finer key (2048 x 1024, 6 x 6) took ${((performance.now() - t1) / 1000).toFixed(1)} s; coarse key against it: ${line(ks)}`);
+    ok("E9: the key (1024 x 512, 4 x 4) against a finer one (2048 x 1024, 6 x 6) differs at the cells by a median under 0.05 percent of full scale, so the key is not the noise in E3", ks.median < 0.05, f3(ks.median));
+    const worstMs = Math.max(...BACKENDS.flatMap((b) => jobs.map((j) => cap[b].caps[j.name].ms)));
+    ok("E8: every six-face capture took under 3 s (the slowest is shown)", worstMs < 3000, `${worstMs.toFixed(0)} ms`);
+}
+ok("E8: the whole gate took under 45 s", (performance.now() - T_START) < 45000, `${((performance.now() - T_START) / 1000).toFixed(1)} s`);
+
+console.log(`\nflyEngineView-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
+process.exit(fails ? 1 : 0);

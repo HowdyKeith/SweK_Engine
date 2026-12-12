@@ -119,3 +119,26 @@ is the real eye; the real map stays outside the repository, as before, and any p
 ## 5. SEEN WHILE CODING
 
 (Dated notes go here, as in `FLY_EYE_VIEW_WIP.md`: anything a probe shows about the capture's conventions before the comparison is run.)
+
+**2026-12-12, before the comparison was run (probes of the capture, written into the register before the gate's section 6 ever ran):**
+* **The capture works and is fast.** `captureField` at size 64 took 251 ms on `webgpu` and 108 ms on `webgl2` after the device existed; both reported no device errors. The
+  six-face picture of the field (saved in scratch, not in the repository) is the right way up: sky above, checker below, the marker at the horizon on +X, the red ball above
+  the horizon on +Z.
+* **A flat colour reads back exactly** on both backends: sky (140, 178, 242), light ground (200, 200, 190), the white marker 255, at the centres of the faces they fill. So no
+  transfer function is hiding in the render target (E2's first half, seen before the gate was written).
+* **The lit ball matches the engine's own CPU twin.** At size 128 on both backends, 1,432 ball texels were compared with `radianceAlong` in each texel's own direction: worst
+  channel difference 2/255, red in the right channel. (The probe picked its texels by the key's colour or the engine's, so a silhouette mismatch would have been counted.)
+  This row is ADDED to the gate (it is not one of E1 to E9) and its bound is 3/255.
+* **The two backends disagree on one texel at the ground's far edge.** At size 64 the centre texel of the -X face is 0.056 degrees above the ground's edge (the edge is at
+  atan(2 / 120.7) = 0.949 degrees below the horizon, the texel is at 0.894): `webgpu` draws sky, which is right, and `webgl2` draws ground, which is not. That is 4 percent of a
+  texel (1.4 degrees at that size). **I have not looked into why**; a coarser sub-pixel snap of vertices in one backend is a guess, not a finding. **It bears on my own forecasts:**
+  the edge is a ring all the way round the horizon with a contrast of 0.3 to 0.5 of full scale, and an edge that is wrong by a fraction of a texel moves a cell by about
+  (shift / 5.3 degrees) of that contrast, so at size 256 (a texel of 0.35 degrees) a cell straddling the horizon may carry 0.5 to 1.5 percent of full scale. **E3's 95th
+  percentile (1.2) and E6's maximum (1.5) may therefore be too tight**, and E3's median may hold while they do not. They are left as registered.
+* **Four expectations in the gate were mine and wrong,** found by running sections 1 to 5 (no browser) before section 6 was run, each re-derived independently in Python: the
+  hand elevation of the world marker was 17.6426 (it is 17.6406); the ball's silhouette was probed along an azimuth offset (shortened by cos 40 at that elevation; now along
+  the meridian); a luminance of 0.2, 0.4, 0.6 is not exact in a Float32Array (the bound moved from 1e-9 to 1e-6 and says why); and the marker disc's pixel count ignored 1 / cos
+  of the elevation (232, 264 and 457 pixels at elevations 10, -30 and 60, not 231 at each). One row also ended in `|| true` and could not fail; it was rewritten before any run.
+* **The cost of the key.** The 1024 x 512, 4 x 4 key takes 1.9 s; the registered finer one (2048 x 1024, 6 x 6) is 75 million rays and should take about 17 s, which is why E8's
+  45 s is a real forecast and not a formality. It is kept as registered.
+* **The per-texel luminance is a Float32Array,** so a uniform cube is exact to about 3e-8, not to double precision. Nothing in E1 to E9 is that fine.
