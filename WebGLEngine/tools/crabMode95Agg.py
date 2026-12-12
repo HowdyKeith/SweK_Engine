@@ -17,7 +17,8 @@ for geo, th in (("G1", "0.03"), ("G2", "0.1")):
     for mode in ("vertical", "any"):
         R = {k: [Rv(json.load(open(f"brain/crabMode95Runs/{geo}/{mode}_{k}_wc{c_(c)}.json"))["alarm"]) for c in CS] for k in KS}
         print(f"{geo} {mode}: R " + "; ".join(f"{k} {np.round(v, 3)}" for k, v in R.items()))
-        for name, (a, b) in (("primary", (a0, b0)), ("own", None)):
+        for name, ab in (("primary", (a0, b0)), ("own", None)):
+            a, b = ab if ab else (0, 0)
             if name == "own":
                 if np.ptp(R["none"]) <= 0.05: print(f"  own-plain readout: not fitted (plain R varies by {np.ptp(R['none']):.3f} <= 0.05)"); continue
                 a, b = fit(np.array([R["none"][CS.index(c)] for c, _ in grey]), np.array([y for _, y in grey], float))
