@@ -1,0 +1,8 @@
+{
+ "id": "verify-c2ca8ba9-tpxnfs",
+ "n": 1,
+ "peer": "Greener",
+ "exit": -1,
+ "note": "git clone failed: fatal: did not receive expected object e9034cbf7a912ef1d7252e2c7fca4824c65b7d3f | fatal: fetch-pack: invalid index-pack output (122.7 GB free there now)",
+ "at": "2026-12-12T13:00:15.351Z"
+}
