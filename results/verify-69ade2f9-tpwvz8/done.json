@@ -1,0 +1,13 @@
+{
+ "id": "verify-69ade2f9-tpwvz8",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 1459.566,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-12T03:30:00.203Z",
+ "note": "afterVerdict not run (it runs only after ALL GREEN); verify exited 1; 1 FAIL row(s), the first: [verify] FAIL quick sweep: no skipped gate carries a recorded red that no register names — RECORDED RED,"
+}
