@@ -14,5 +14,6 @@
  "freshClone": true,
  "timeoutS": 12000,
  "priority": 9,
- "note": "v4946 verify at c2ca8ba96. Re-time steamdeckLaunch at THIS commit just before approving, with nothing else running"
+ "note": "v4946 verify at c2ca8ba96. Re-time steamdeckLaunch at THIS commit just before approving, with nothing else running",
+ "sig": "67fdda15900e91590b4cba468408636b9d9328c46c363934c63035031435894d"
 }
