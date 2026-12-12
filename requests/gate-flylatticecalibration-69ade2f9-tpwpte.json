@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flylatticecalibration-69ade2f9-tpwpte",
+ "kind": "gate",
+ "gate": "brain/flyLatticeCalibration-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-12T00:39:14Z",
+ "commit": "69ade2f9818b60043c833ceae314ecf4ceeca477",
+ "by": "claude-cloud-session",
+ "timeoutS": 600,
+ "note": "resubmitted after the rig's disk was freed (first attempts failed: no space left on device). At 69ade2f98, which carries the path.relative fix for flyLatticeCalibration."
+}
