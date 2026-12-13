@@ -406,6 +406,10 @@ window.orrery = {
     get system() { return system; },
     get focus() { return focus; },
     get pxPerUnit() { return pxPerUnit; },
+    // v4947 -- where the bodies are on screen and which one the pointer is over, so a gate can aim at one and see the
+    // hover repaint (tools/ship/orreryPost-selfcheck's repaint rows); read-only, copies
+    get hits() { return hits.map((h) => ({ x: h.x, y: h.y, r: h.r, name: h.body && h.body.name })); },
+    get hover() { return hover ? hover.name : null; },
     get level() { return focus ? levelFor(apparentPx(focus, pxPerUnit)) : ZOOM_SYSTEM; },
     body: (name) => (system ? system.bodies.find((b) => b.name === name) : null),
     follow: (name) => { follow(name ? window.orrery.body(name) : null); },

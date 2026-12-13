@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/rtViewer-selfcheck.mjs",
- "at": "2026-11-17",
+ "at": "2026-12-13",
  "tables": [
   {
    "title": "accumulate kernel and the real mesh render, measured",

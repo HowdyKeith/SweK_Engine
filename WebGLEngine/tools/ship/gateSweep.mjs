@@ -17220,6 +17220,13 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the sixteen gates Rounds 13 to 15 and the six chat branches merged at v4945 brought that no closing named (the three plain-net trainers and readers, the oracle-signal and escape-round-27 libraries, H118 to H124, the peer key share and its notice), each run alone on the merged tree and each exit 0 with no ^  FAIL line; the five slowest (flyGainOracleSignal 40 s, takePlainScale 44 s, trainPlainMix 50 s, trainPlainSize 50 s, trainPlainScale 73 s) finish well past the quick sweep's 20 s cap and so sit in the over-budget pool, where the rotation, not the quick sweep, will time them.",
     }),
+    since655: Object.freeze({
+        at: "v4947", swept: 0, green: 0, red: 0,
+        added: Object.freeze([]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "no gate file added, so nothing is claimed here (a gate may be claimed by ONE closing); tools/ship/kernelReach-selfcheck was red at 26 against 21 on v4946's tree, its five newcomers are table kernels for gates by their own modules' words, PROBES_BY_DESIGN names six with those words, the count is 20 and the seed falls to 20 (11 to 15 rows, five sabotages); orreryPost holds the hovered body (48 to 49); rtViewer holds the two-mesh status line (161 to 162); the stale orrery records re-baked; tools/ship/doorKinds-selfcheck found red and left to its arc; no register widened",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "ffcae70ee5687d74af0640b210acad2880a87bde",
+ "head": "c2ca8ba9692b05cf3ae53053f5da643b68b49aca",
  "bodies": {
   "abyssal-garden": [
    {
@@ -550,12 +550,12 @@
   "kenney-city": [
    {
     "path": "rtx-viewer.html",
-    "bytes": 19609,
+    "bytes": 19868,
     "sha": "65a671380f12854a606511ad847ef7a562601d52"
    },
    {
     "path": "tools/ship/rtViewer-selfcheck.mjs",
-    "bytes": 178380,
+    "bytes": 178938,
     "sha": "65a671380f12854a606511ad847ef7a562601d52"
    },
    {
@@ -1283,8 +1283,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3845825,
-    "sha": "ffcae70ee5687d74af0640b210acad2880a87bde"
+    "bytes": 3848664,
+    "sha": "c2ca8ba9692b05cf3ae53053f5da643b68b49aca"
    },
    {
     "path": "mpm3d.html",

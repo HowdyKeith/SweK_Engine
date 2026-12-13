@@ -124,6 +124,10 @@ mixToggleEl.textContent = MIX ? "try one mesh under the instances" : "try a SECO
 meshMaterialsToggleEl.textContent = MESH_MATERIALS ? "try one flat material (no mesh materials)" : "try REAL per-voxel materials (procedural city only)";
 
 let session = null, mesh = null, device = null, bounds = null, extra = null;
+// v4947 -- both meshes counted when a second is mixed in; before, the status line read the first mesh's counts alone
+const meshCounts = () => extra
+    ? `${mesh.triangleCount} + ${extra.triangleCount} triangles, ${mesh.vertexCount} + ${extra.vertexCount} vertices (two meshes)`
+    : `${mesh.triangleCount} triangles, ${mesh.vertexCount} vertices`;
 let yaw = 0.7, pitch = 0.45, dist = 3, dragging = null, dirty = true;
 
 function view() {
@@ -136,7 +140,7 @@ function loop() {
     if (!session) return;
     if (dirty) { session.reset(); dirty = false; }
     session.renderFrame(view());
-    beEl.textContent = `device: ${device.backend} -- ${mesh.triangleCount} triangles, ${mesh.vertexCount} vertices -- frame ${session.frameCount()}`;
+    beEl.textContent = `device: ${device.backend} -- ${meshCounts()} -- frame ${session.frameCount()}`;
 }
 
 async function main() {
@@ -182,7 +186,7 @@ async function main() {
     const instNote = INSTANCES ? `${INSTANCES * INSTANCES} instances (${INSTANCE_TREE ? "tree" : "list"})` : "one copy";
     const cutNote = CUTOUT ? `any-hit cutout, margin ${CUTOUT_MARGIN}` : ALPHA ? `any-hit alpha, each hit kept with p ${ALPHA_P}` : "solid triangles";
     const mixNote = extra ? `, a second mesh (${MIX_MODEL})` : MIX ? ", second mesh ignored (pavement tile with instances only)" : "";
-    subEl.textContent += ` -- ${mesh.triangleCount} triangles, ${mesh.vertexCount} vertices, ${MATERIAL} material, ${SKY} sky, ${directNote}, ${vcNote}, ${mmNote}, ${instNote}${mixNote}, ${cutNote}`;
+    subEl.textContent += ` -- ${meshCounts()}, ${MATERIAL} material, ${SKY} sky, ${directNote}, ${vcNote}, ${mmNote}, ${instNote}${mixNote}, ${cutNote}`;
 
     cvs.addEventListener("pointerdown", (e) => { dragging = [e.clientX, e.clientY]; cvs.setPointerCapture(e.pointerId); });
     addEventListener("pointerup", () => { dragging = null; });

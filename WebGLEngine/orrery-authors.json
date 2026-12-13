@@ -1,7 +1,39 @@
 {
  "note": "WHO the bytes say wrote each vendored body, read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream. Baked by tools/ship/orreryAuthorScan.mjs. A body whose author cannot be read is in `unattributed` -- never dropped, never given a placeholder.",
- "built": "2026-11-27",
+ "built": "2026-12-13",
  "bodies": [
+  {
+   "name": "abyssal-garden",
+   "kind": "person",
+   "who": "Maksymilian Dendura",
+   "line": "Copyright (c) 2026 Maksymilian Dendura",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/noniv/abyssal-garden",
+    "owner": "noniv",
+    "repo": "abyssal-garden"
+   },
+   "bytes": 266066
+  },
+  {
+   "name": "atlantis",
+   "kind": "person",
+   "who": "Maksymilian Dendura",
+   "line": "Copyright (c) 2026 Maksymilian Dendura",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/noniv/atlantis",
+    "owner": "noniv",
+    "repo": "atlantis"
+   },
+   "bytes": 460515
+  },
   {
    "name": "box3d",
    "kind": "person",
@@ -229,7 +261,7 @@
     "owner": null,
     "repo": null
    },
-   "bytes": 8137530
+   "bytes": 12446471
   },
   {
    "name": "mikktspace",
@@ -277,7 +309,7 @@
     "owner": null,
     "repo": null
    },
-   "bytes": 24680
+   "bytes": 24813
   },
   {
    "name": "slug",
@@ -529,6 +561,17 @@
    "bytes": 1614195
   },
   {
+   "author": "Maksymilian Dendura",
+   "kind": "person",
+   "bodies": [
+    "abyssal-garden",
+    "atlantis",
+    "snowflow",
+    "web-ocean"
+   ],
+   "bytes": 1164698
+  },
+  {
    "author": "Erin Catto",
    "kind": "person",
    "bodies": [
@@ -551,15 +594,6 @@
     "wasm"
    ],
    "bytes": 810948
-  },
-  {
-   "author": "Maksymilian Dendura",
-   "kind": "person",
-   "bodies": [
-    "snowflow",
-    "web-ocean"
-   ],
-   "bytes": 438117
   },
   {
    "author": "notice that is included in or attached to the work",
@@ -680,13 +714,13 @@
   }
  ],
  "counts": {
-  "bodies": 30,
-  "attributed": 23,
+  "bodies": 32,
+  "attributed": 25,
   "authors": 19,
-  "covered": 23,
+  "covered": 25,
   "missing": 7,
-  "withUpstream": 22,
-  "person": 17,
+  "withUpstream": 24,
+  "person": 19,
   "collective": 6,
   "disclaimed": 6,
   "prose": 1,

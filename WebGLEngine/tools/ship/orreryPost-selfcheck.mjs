@@ -370,6 +370,17 @@ console.log("\n5. LOAD THE REAL PAGE AND CLICK THE BUTTON");
             const P = () => pg.evaluate(() => [window.orrery.paints, window.__heldFrames]);
             const [p0, h0] = await P(); await pg.waitForTimeout(1500); const [p1, h1] = await P();
             const delta = async (go) => { const [a] = await P(); await go(); await pg.waitForTimeout(400); const [b] = await P(); return b - a; };
+            // v4947 -- the hover step FIRST, while the page shows the whole system: the steps below follow a body and zoom in
+            // until every body is off the screen (the first draft ran it after them and aimed at nothing)
+            const hv = {};
+            // a body whose centre the PAGE says is the canvas (elementFromPoint), not one under a panel -- the first draft aimed at
+            // the first body in the list, which sat under a panel, and the pointer never reached the canvas
+            { const hs = await pg.evaluate(() => window.orrery.hits.filter((x) => { const e = document.elementFromPoint(x.x, x.y); return x.name && e && e.id === "stage"; })), h = hs[0];
+              if (h) { hv.hoverOn = await delta(() => pg.mouse.move(Math.round(h.x), Math.round(h.y))); hv.hovered = await pg.evaluate(() => window.orrery.hover);
+                       // off it: a point on the canvas with no body within 40 px (a corner can be under a panel, and bodies sit 2.5 px wide in a cluster)
+                       const away = await pg.evaluate(() => { const hs = window.orrery.hits; for (let y = 40; y < innerHeight - 40; y += 37) for (let x = 40; x < innerWidth - 40; x += 41) {
+                           const e = document.elementFromPoint(x, y); if (e && e.id === "stage" && hs.every((q) => Math.hypot(q.x - x, q.y - y) > 40)) return [x, y]; } return null; });
+                       hv.hoverOff = away ? await delta(() => pg.mouse.move(away[0], away[1])) : 0; hv.hoverName = h.name; hv.hoverAfter = await pg.evaluate(() => window.orrery.hover); } }
             rp = { idle: p1 - p0, idleFrames: h1 - h0,
                    time: await delta(() => pg.evaluate(() => window.orrery.setTime(123.4))),
                    follow: await delta(() => pg.evaluate(() => window.orrery.follow(window.orrery.system.bodies[1].name))),
@@ -379,6 +390,8 @@ console.log("\n5. LOAD THE REAL PAGE AND CLICK THE BUTTON");
                    // following a body ZOOMS to it too, so `follow` above repaints on the zoom alone: v4923's sabotage O2 (the
                    // followed body left out of the key) went 0 red on it. Letting go changes the followed body and nothing else.
                    unfollow: await delta(() => pg.evaluate(() => { const z = window.orrery.pxPerUnit; window.orrery.follow(null); return z === window.orrery.pxPerUnit; })),
+                   // v4947 -- the hovered body: the pointer moved onto a body (its own hit circle, as the page lays it out) and off again
+                   ...hv,
                    again: 0, playing: 0 };
             const [q0] = await P(); await pg.waitForTimeout(800); const [q1] = await P(); rp.again = q1 - q0;
             rp.playing = await delta(async () => { await pg.click("#play"); await pg.waitForTimeout(800); });
@@ -428,6 +441,10 @@ console.log("\n5. LOAD THE REAL PAGE AND CLICK THE BUTTON");
             ok(`  and every input that changes the picture repaints it: time ${rp.time}, follow ${rp.follow}, zoom ${rp.zoom}, surface ${rp.surface}, window size ${rp.size}, letting go of the body (zoom unchanged) ${rp.unfollow}`,
                 [rp.time, rp.follow, rp.zoom, rp.surface, rp.size, rp.unfollow].every((n) => n >= 1),
                 "an input missing from the page's key would leave its picture stale until something else moved");
+            // v4947 -- the input v4923's note left unchecked. SABOTAGE: the hovered body left out of the page's key -> 1 red, this row.
+            ok(`  and the HOVERED body repaints too: the pointer onto ${rp.hoverName || "a body"} ${rp.hoverOn} (the page reads ${rp.hovered} -- a neighbour 2.5 px away may win the pick), and off it again ${rp.hoverOff} (the page reads ${rp.hoverAfter})`,
+                !!rp.hoverName && rp.hoverOn >= 1 && typeof rp.hovered === "string" && rp.hoverOff >= 1 && rp.hoverAfter === null,
+                "v4923 said a row could only change it by aiming the pointer at a body; window.orrery.hits now says where they are");
             ok(`  and settles again after them (${rp.again} in 0.8 s), and PLAYING repaints every frame: ${rp.playing} in 0.8 s`,
                 rp.again <= 1 && rp.playing >= 4);
         }

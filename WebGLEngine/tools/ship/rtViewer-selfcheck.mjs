@@ -1890,6 +1890,9 @@ console.log("\n3-5. THE PRESENT KERNEL, THE NAME-BASED DEVICE INTEGRATION, AND A
         /get\("alpha"\)/.test(page) && /get\("mix"\)/.test(page) && /alpha\s*:\s*ALPHA\s*\?\s*ALPHA_P\s*:\s*null/.test(page) && /extraMeshes\s*:\s*extra\s*\?\s*\[extra\]\s*:\s*\[\]/.test(page) &&
         /instanceGrid\(extra \? \[mesh, extra\] : mesh, INSTANCES\)/.test(page) && /alpha = ALPHA, mix = MIX\)/.test(page) && /id="mixToggle"/.test(page),
         "a page that never read them would still start, solid and with one mesh");
+    ok("  v4947 -- and the status line counts BOTH meshes when a second is mixed in, in both places the page prints counts",
+        /extra\s*\?\s*`\$\{mesh\.triangleCount\} \+ \$\{extra\.triangleCount\} triangles/.test(page) && (page.match(/\$\{meshCounts\(\)\}/g) || []).length === 2 && !/\$\{mesh\.triangleCount\} triangles, \$\{mesh\.vertexCount\} vertices --/.test(page),
+        "before v4947 it read the first mesh's counts alone with two in the picture");   // SABOTAGE (v4947): the device line put back to the first mesh's counts -> 1 red, this row
     ok("  and the camera frames, and dollies within, the SESSION's bounds -- the placements' -- and no longer the one mesh's",
         /bounds = session\.bounds/.test(page) && /center:\s*bounds\.center/.test(page) && /dollyOrbit\(dist, e\.deltaY, bounds\)/.test(page) && !/mesh\.bounds/.test(page.replace(/\/\/[^\n]*/g, "")));
 }

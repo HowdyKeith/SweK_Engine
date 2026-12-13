@@ -70,8 +70,26 @@ export const isTool = (f) => f.startsWith("tools/ship/") || f.startsWith("tools/
  */
 export const FRAGMENTS = Object.freeze(["LUMA_WGSL", "YCOCG_WGSL", "PLANCK_FN_WGSL", "HEIDLER_FN_WGSL",
                                         "LYAPUNOV_FN_WGSL", "SNOISE2_WGSL", "CULL_FN_WGSL", "OCC_FN_WGSL"]);
-export const classOf = (symbol) =>
-    /probe|PROBE|_MARKS$|_KEY_WGSL$/i.test(symbol) ? "probe" : FRAGMENTS.includes(symbol) ? "fragment" : "kernel";
+/**
+ * v4947 -- PROBES THE NAME DOES NOT SAY. classOf() knows a probe by its name (probe, _MARKS, _KEY_WGSL), and six kernels
+ * written for a gate to dispatch are not named that way: each is a TABLE kernel -- queries in, values out -- so a gate
+ * can grade a shared WGSL function against its CPU twin at full f32 precision, while production code splices the
+ * function itself into its own kernels. Five of them arrived after v4647 set the ratchet at 21 and took it to 26
+ * unseen (this gate runs in no quick sweep; its record read green from 2026-10-17 until v4946's tree). Each entry is
+ * file and symbol, and the module's OWN words for what it is: the gate holds that the words are still in the file, so
+ * a kernel that stops being a table -- or a file that is rewritten -- drops out of this list by going red, not silently.
+ */
+export const PROBES_BY_DESIGN = Object.freeze({
+    "render/aerial.mjs:AERIAL_KERNEL_WGSL": "A table of applyAerial queries as a compute kernel",
+    "render/aerial.mjs:AERIAL_LEAN_KERNEL_WGSL": "the same kernel through applyAerialLean",
+    "render/snowFine.mjs:FINE_KERNEL_WGSL": "the table kernel: bindings 0 out (4 f32 per query), 2 queries (8 f32",
+    "render/snowShading.mjs:SHADING_KERNEL_WGSL": "the table kernel: bindings 0 out (4 f32 per query), 2 queries (16 f32",
+    "render/stereographic.js:stereoWGSL": "it is the only path on which the arithmetic",
+    "physics/render/specularIBLWgsl.mjs:SPECULAR_IBL_VERIFY_WGSL": "The verification-only compute shader",
+});
+export const classOf = (symbol, file = null) =>
+    /probe|PROBE|_MARKS$|_KEY_WGSL$/i.test(symbol) || (file && PROBES_BY_DESIGN[file + ":" + symbol]) ? "probe"
+        : FRAGMENTS.includes(symbol) ? "fragment" : "kernel";
 
 /**
  * References to `sym` in `src` that are neither its declaration nor a bare re-export nor a comment.
@@ -159,7 +177,7 @@ export async function kernelReach({ producers = null, files = null, read = null,
     const rows = [];
     for (const p of census) {
         if (p.kind === "file") continue;                 // a bare .wgsl file is shaderRefs' question, not this one
-        const cls = classOf(p.symbol);
+        const cls = classOf(p.symbol, p.file);
         // *** v4637 -- THIS COUNTED A COMMENT AS A CALLER, AND useSites() TWENTY LINES UP ALREADY DOES NOT. ***
         // `word.test(wholeFileText)` matches the symbol anywhere, prose included. RING_PUSH_WGSL read as
         // REACHABLE on the strength of a comment in render/ringFloorWgsl.mjs naming it -- the arc's
