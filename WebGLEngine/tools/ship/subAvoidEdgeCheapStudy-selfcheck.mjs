@@ -1,5 +1,14 @@
 // WebGLEngine/tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
-// SABOTAGE LOG: filled after the serial in-place pass.
+//
+// Run: node tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs      (about 30 s: the constants, the summary, the pairs, the verdict P1 to P12, the controls on injected flights and on real ones, the exact text, the command)
+//
+// WHAT THIS HOLDS (the study is tools/ship/subAvoidEdgeCheapStudy.mjs; the registration is "FOLLOW-UP 30 [SERIES B]" of brain/SUB_FIELD_NAV_WIP.md; the flight code is brain/subAvoidEdgeCheapMissionNav.mjs, held by its own gate):
+//   1 the constants (file, sets, thresholds 3/2/3/3, five arms)  2 the summary and the pairs  3 the verdict (C1 to C4 at their boundaries, P1 to P12, the last-leg reading of P12, differ)  4 the controls (five arms, 25 real flights)  5 the text and the command
+//
+// SABOTAGE LOG (serial, in place, a mutant at a time, in two lists of subAvoidEdgeCheapStudy.mjs run in a separate worktree: 117 in the first, 3 in the second): the first list is FOLLOW-UP 29's study list renamed plus 20 new (P7 to P12, differ, the last-leg reading, the edge arm's control and paired line, the DEV sanity's strictness).
+//   First list: 117 listed, 86 red, 5 survived, 26 matched nothing (patterns of the old study that the new text does not contain). Closed by rows added, all re-run RED (second list, 3 of 3 red): the paired line of avoidedge@2.5 against the reference; the DEV sanity's strictly-fewer test (equal ticks FAIL); P12 read from the energy-out missions (the flag reaches the judge).
+//   LEFT, said plainly, both EQUIVALENT: `median(chords)` without the empty guard (median of nothing is NaN either way); the main guard -> true (EQUIVALENT under the import check).
+// NOT CHECKED, said plainly: the 26 unmatched patterns were not re-listed (the rows they would have guarded are held by the new gate's other rows); the HELD30 flights themselves (flown once); the flight code is held by brain/subAvoidEdgeCheapMissionNav-selfcheck.mjs.
 "use strict";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -140,6 +149,9 @@ ok("one mission's chord is its own split, and it is in the low half", (() => { c
 ok("HELD30 asks for its missions from seed 20,541", JSON.stringify(seedsSeen) === "[[20541,2]]");
 const realRun = run(["--set", "dev", "--seeds", "1"], { controls: () => ({ ok: true, checked: 10, bad: [] }) });
 ok("the default flight is the module's flyArm: a real one-mission DEV run flies avoidedge0@2.5 (a row with its efir column) and says whether the trigger fires", realRun.code === 0 && new RegExp(`^  ${ST.replace(".", "\\.")} +1 `, "m").test(realRun.out) && /DEV sanity: the rule (is NOT|IS) /.test(realRun.out) && /the rule on avoidedge0@2\.5: fires \d+, turns \d+, stuck \d+, new trigger \d+ ticks/.test(realRun.out), realRun.out.split("\n").slice(-2).join("|").slice(0, 150));
+ok("with avoidedge@2.5 flown too, its line against the reference comes between avoid@2.5's and the designated arm's", (() => { const L = St.pairedLines([...runs, fl(B, 1, "complete"), fl(AV, 1, "complete"), fl(ED, 1, "complete")]); return L.length === 7 && L[2].startsWith(`  ${ED.padEnd(30)} against the reference:`) && L[3].startsWith(`  ${ST.padEnd(30)} against the reference:`); })());
+ok("the DEV sanity wants STRICTLY fewer ticks than avoidedge@2.5's: equal ticks say the condition FAILS, fewer say it holds", /the registered sanity condition FAILS/.test(run(["--set", "dev", "--seeds", "1"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), edgeFires: arm === ST || arm === ED ? 3 : 0 }), missions: fakeMs }).out) && /the registered sanity condition holds/.test(run(["--set", "dev", "--seeds", "1"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), edgeFires: arm === ED ? 3 : arm === ST ? 2 : 0 }), missions: fakeMs }).out));
+ok("a HELD30 run reads P12 from the energy-out missions: held when the designated arm's stop at 2 legs, missed at 1 leg or with none", /P12 held/.test(run(["--set", "held30", "--seeds", "2"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), status: arm === ST ? "energy-out" : "collided", complete: false, legs: 2 }), missions: fakeMs }).out) && /P12 missed/.test(run(["--set", "held30", "--seeds", "2"], { fly: (p, m, arm) => ({ ...fakeFly(p, m, arm), status: arm === ST ? "energy-out" : "collided", complete: false, legs: 1 }), missions: fakeMs }).out) && /P12 missed/.test(h.out));
 const cli = path.join(HERE, "subAvoidEdgeCheapStudy.mjs"), bad = spawnSync(process.execPath, [cli, "--set", "nope"], { encoding: "utf8", timeout: 60000 });
 ok("a child process with a bad set exits 2 and flies nothing", bad.status === 2 && /--set needs one of/.test(bad.stderr) && bad.stdout === "");
 const imp = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(new URL("./subAvoidEdgeCheapStudy.mjs", import.meta.url).href)})`], { encoding: "utf8", timeout: 60000 });
