@@ -159,7 +159,10 @@ export function formatReport(r) {
 export function readFlights(file, { speed = B.STIM.speed, eye = F.makeEye(), units = L.loadUnits("R"), keyVals = null } = {}) {
     const bytes = fs.statSync(file).size, fev = readFev1(fs.readFileSync(file)), spec = flightSpec({ speed }), rows = spec.frames;
     if (fev.header.frames !== rows.length || fev.header.cells !== eye.n) throw new Error(`readFlights: the file has ${fev.header.frames} frames of ${fev.header.cells} cells; the flights are ${rows.length} frames and the eye ${eye.n} cells`);
-    const nL = spec.counts.loom, geo = { loom: rows.slice(0, nL), pass: rows.slice(nL) };
+    const nL = spec.counts.loom, geo = { loom: B.stimulus("loom", { speed }), pass: B.stimulus("pass", { speed }) };
+    // The answer key is made from the stage 3 flights' OWN rows (az, el, dist, theta: B.stimulus), as stage 3 made it; the spec's rows are the fly-frame centres Mitsuba was given and carry no `dist`, so a key made from them
+    // would be a sky with no ball (the first read of this experiment was exactly that, and the gate's pin on the key's readings caught it). Here the two are held to each other by name before anything is read.
+    spec.frames.forEach((f, k) => { const g = k < nL ? geo.loom[k] : geo.pass[k - nL]; if (!g || f.az !== g.az || f.el !== g.el || Math.abs(f.theta - g.theta) > 1e-9) throw new Error(`readFlights: the spec's frame ${k} (${f.flight} ${f.i}) is not the stimulus's`); });
     const kv = keyVals || { loom: L.keyValues(eye, geo.loom, { pano: MITSUBA_FLIGHT.panoWidth }), pass: L.keyValues(eye, geo.pass, { pano: MITSUBA_FLIGHT.panoWidth }) };
     const mv = { loom: fev.values.slice(0, nL), pass: fev.values.slice(nL) }, maps = Object.fromEntries(["mosaic", "smooth"].map((k) => [k, B.makeFrameMap(eye, k)]));
     const ag = agreement({ mitsuba: fev.values, key: [...kv.loom, ...kv.pass], rows, eye });
