@@ -13,7 +13,19 @@
 // what makes this gate usable on the rig's real GPU through `peerJobsCmd request --gate` or `realGpuRun --native`.
 // SMOKE RUN BEFORE THE GATE WAS COMMITTED (2026-12-13, said plainly, against the methodology's "committed unread"): the command was run once by hand at --size 256 --reps 5 --warmup 1 on SwiftShader, and R1 and R2
 // were seen: both MISSED (the first kernel 344 ms against at most 312; the second 406 against 344, ratio 1.18). Nothing hardware was read. The registered forecasts are not moved; the read of record is this gate's own run.
-// SABOTAGE OF THE MODULE: (none yet)
+// SABOTAGE OF THE MODULE (2026-12-13, one mutant at a time through this whole gate, restored and md5-checked after each; 101 mutants of tools/ship/flyGatherBench.mjs in the first sweep, 25 re-run after the gate was
+//   strengthened; the statistics, the cube and the axes, accuracy, the timing loop and its defaults, timeFrames, every line of the device handle, each registered boundary of R1 to R9, the report's lines, the probe's
+//   slots, the run's wiring and the command's options):
+//   FOUND, AND FIXED BY A ROW (each re-swept red by name): 18 mutants went 0 red and 4 CRASHED the gate. A count of "pixels equal" tested with <= passed (no row had a GPU count BELOW the CPU's); a zero CPU weight (an empty
+//   cone) was not skipped, which would make the worst relative weight NaN (no row had an empty cone); a longer answer than the CPU's was silently cut (errorStats refuses only the shorter); the refusals of 0 reps and a negative
+//   warm-up were asserted to refuse but not to refuse BEFORE the build; R1's "at most" was not tested at the boundary (< passed); the two kernels' report lines and the floor line could print each other's numbers (the test report
+//   gave both kernels the same numbers); the probe's atan2 and acos slots could be read from the wrong place (only finite was asserted); the software flag, the pose, and the count of words written were not checked against
+//   anything but themselves (now: against the adapter name's own pattern, against the gate's own CPU gather's checksums, against 3 x axes); a dispatch that is not awaited to completion (now: on a software device each kernel is at
+//   least 10 x the floor); a compile error ignored (now: the compiler's own words are asserted); a dispatch the device rejects (now: 70000 workgroups, the word REJECTED). The four crashes (a binding renumbered, a buffer
+//   never unmapped, a CPU path never run, a floor built from the real kernel) were uncaught exceptions in the device section: it is now one try block with a named row, so a throw is a named FAIL.
+//   EQUIVALENT MUTANTS, REPORTED NOT FIXED: N4 (the hash constant of the noise cube is arbitrary: any value is noise), F3 (dropping the unpack from the frame changes only its time, which the fake clock cannot see and a real
+//   one cannot assert), F6 (timeFrames with 0 reps allowed: the empty summary refuses it the same way, with no work done), B10 (the words-written count hard-coded to 3 x axes: equal to the measured one whenever the kernel
+//   works, and a kernel that does not is caught by the accuracy guard and the spare-words row).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -25,7 +37,7 @@ import * as B from "./flyGatherBench.mjs";
 import * as G from "../../brain/flyGatherWgsl.mjs";
 import * as F from "../../brain/flyEyeView.mjs";
 import { parseArgs } from "./cliArgs.mjs";
-import { exitCleanly, LIVENESS_SENTINEL } from "./headlessGpu.mjs";
+import { exitCleanly, LIVENESS_SENTINEL, runWgslComputeNative } from "./headlessGpu.mjs";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), CMD = path.join(HERE, "flyGatherBench.mjs");
@@ -36,6 +48,7 @@ const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${c
 const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };
 const throws = (f) => { try { f(); return false; } catch { return true; } };
 const rejects = async (f) => { try { await f(); return false; } catch { return true; } };
+const rejectMsg = async (f) => { try { await f(); return null; } catch (e) { return String((e && e.message) || e); } };
 const near = (a, b, tol = 1e-12) => Math.abs(a - b) <= tol;
 
 // ============================================================================================================================================
@@ -55,6 +68,11 @@ sec("1. THE STATISTICS");
     ok("accuracy: the error is in percent of full scale over the BODY (all axes but the last): one value 1 percent off is the max, the median 0", near(a1.max, 1, 1e-9) && a1.median === 0, `median ${a1.median}, max ${a1.max}`);
     ok("accuracy: the counts over the body: 3 of 4 equal, the largest difference 3, the worst relative weight 0.1", near(a1.same, 0.75) && a1.dMax === 3 && near(a1.relW, 0.1, 1e-12), `same ${a1.same}, dMax ${a1.dMax}, relW ${a1.relW}`);
     ok("accuracy: the LAST axis is reported apart: its 50 percent error and its 0 pixels against 2536 do not enter the body's max", a1.max < 2 && a1.ahead.gpuPixels === 0 && a1.ahead.cpuPixels === 2536 && near(a1.ahead.diffPct, 50, 1e-9), `ahead ${JSON.stringify(a1.ahead)}`);
+    const lower = { values: Float64Array.from(cpu.values), pixels: Int32Array.from([97, 200, 300, 400, 2536]), weight: Float64Array.from(cpu.weight) };
+    ok("accuracy: a count BELOW the CPU's is not equal (3 of 4 body counts equal with the first 3 low; a test of <= would call it equal), and dMax counts it", holds(() => { const a = B.accuracy(lower, cpu); return near(a.same, 0.75) && a.dMax === 3; }));
+    const empty = { values: Float64Array.from([0.5, 0.25, 0.75, 0.1, 0.9]), pixels: Int32Array.from([0, 200, 300, 400, 2536]), weight: Float64Array.from([0, 2, 3, 4, 5]) };
+    ok("accuracy: an axis whose cone holds no pixel (weight 0 on both sides) is skipped for the weight, so it does not make the worst relative weight NaN or infinite", holds(() => { const a = B.accuracy({ values: Float64Array.from(empty.values), pixels: Int32Array.from(empty.pixels), weight: Float64Array.from(empty.weight) }, empty); return a.relW === 0 && a.same === 1; }));
+    ok("accuracy: more values than the CPU's is refused too (a longer answer is not silently cut to the body)", throws(() => B.accuracy({ values: Float64Array.from([0.5, 0.25, 0.75, 0.1, 0.9, 0.5]), pixels: Int32Array.from([1, 2, 3, 4, 5, 6]), weight: Float64Array.from([1, 2, 3, 4, 5, 6]) }, cpu)));
     ok("accuracy: refuses a different number of values, and a list with no body", throws(() => B.accuracy({ values: [1], pixels: [1], weight: [1] }, cpu)) && throws(() => B.accuracy({ values: [1], pixels: [1], weight: [1] }, { values: [1], pixels: [1], weight: [1] })));
 
     const cube = B.noiseCube(8);
@@ -87,7 +105,8 @@ const fake = (script) => {
     ok("timeKernel: no warm-up and one rep are allowed", h0.log.join(",") === "build,upload,dispatch,readback" && r0.dispatch.median === 2);
     const hd = fake({ build: 1, upload: 1, readback: 1, at: () => 1 }), rd = await B.timeKernel(hd);
     ok("timeKernel: with no options it is 3 warm-ups and 20 timed dispatches", hd.log.filter((x) => x === "dispatch").length === 23 && rd.dispatch.n === 20);
-    ok("timeKernel: refuses 0 or 1.5 reps and a negative or fractional warm-up, before it builds anything", await rejects(() => B.timeKernel(fake({ build: 1, upload: 1, readback: 1, at: () => 1 }), { reps: 0 })) && await rejects(() => B.timeKernel(fake({ build: 1, upload: 1, readback: 1, at: () => 1 }), { reps: 1.5 })) && await rejects(() => B.timeKernel(fake({ build: 1, upload: 1, readback: 1, at: () => 1 }), { warmup: -1 })) && await rejects(() => B.timeKernel(fake({ build: 1, upload: 1, readback: 1, at: () => 1 }), { warmup: 1.5 })));
+    const refusedBefore = async (opts) => { const hh = fake({ build: 1, upload: 1, readback: 1, at: () => 1 }); const bad = await rejects(() => B.timeKernel(hh, opts)); return bad && hh.log.length === 0; };
+    ok("timeKernel: refuses 0 or 1.5 reps and a negative or fractional warm-up, BEFORE it builds or dispatches anything (the fake's log is empty)", await refusedBefore({ reps: 0 }) && await refusedBefore({ reps: 1.5 }) && await refusedBefore({ warmup: -1 }) && await refusedBefore({ warmup: 1.5 }));
     const hf = fake({ failBuild: true, build: 1, upload: 1, readback: 1, at: () => 1 });
     ok("timeKernel: a build that throws stops the run: no upload, no dispatch", await rejects(() => B.timeKernel(hf)) && hf.log.join() === "build", hf.log.join());
 
@@ -98,7 +117,8 @@ const fake = (script) => {
     const hf3 = fake({ build: 1, upload: 1, readback: 1, at: () => 1 });
     await B.timeFrames(hf3, { cube, n: 1, reps: 1, lumaBinding: 9 });
     ok("timeFrames: the luminance binding is the caller's", hf3.log[0] === "write:9:384", hf3.log[0]);
-    ok("timeFrames: refuses 0 reps", await rejects(() => B.timeFrames(fake({ build: 1, upload: 1, readback: 1, at: () => 1 }), { cube, n: 1, reps: 0 })));
+    const hz = fake({ build: 1, upload: 1, readback: 1, at: () => 1 });
+    ok("timeFrames: refuses 0 reps before it writes or dispatches anything", await rejects(() => B.timeFrames(hz, { cube, n: 1, reps: 0 })) && hz.log.length === 0);
 }
 
 // ============================================================================================================================================
@@ -112,7 +132,7 @@ const withK = (id, k, o) => ({ ...rep(), kernels: { first: kern(), second: kern(
     ok("a hardware report carries R3 to R9 and no software forecast; a software one carries R1 and R2 only", ids(rep()) === "R3,R4,R5,R6,R7,R8,R9" && ids(rep({ software: true })) === "R1,R2", `${ids(rep())} | ${ids(rep({ software: true }))}`);
     ok("every row has an id, its text, a boolean verdict and a detail", B.forecastRows(rep()).every((x) => x.id && x.text && typeof x.held === "boolean" && typeof x.detail === "string") && B.forecastRows(rep({ software: true })).every((x) => x.id && x.text && typeof x.held === "boolean" && typeof x.detail === "string"));
     const sw = (a, b) => rep({ software: true, kernels: { first: kern({ dispatch: { n: 20, median: a, min: a, max: a } }), second: kern({ dispatch: { n: 20, median: b, min: b, max: b } }) } });
-    ok("R1: the first kernel's dispatch median at most 0.7 of 445 ms: 311 held, 312 missed", verdict(sw(311, 300), "R1") === true && verdict(sw(312, 300), "R1") === false);
+    ok("R1: the first kernel's dispatch median at most 0.7 of 445 ms: 311 held, 312 missed, and exactly 0.7 x 445 held (at most, not less than)", verdict(sw(311, 300), "R1") === true && verdict(sw(312, 300), "R1") === false && verdict(sw(0.7 * B.GATE_FIRST_MS, 300), "R1") === true);
     ok("R2: the second at most 0.7 of the first: 0.69 held, 0.71 missed", verdict(sw(100, 69), "R2") === true && verdict(sw(100, 71), "R2") === false);
     ok("R3: the first kernel on hardware: median <= 0.01 and max <= 0.1: held at (0.009, 0.09); missed at median 0.011 and at max 0.11", verdict(withK("first", null, { acc: { ...kern().acc, median: 0.009, max: 0.09 } }), "R3") === true && verdict(withK("first", null, { acc: { ...kern().acc, median: 0.011, max: 0.09 } }), "R3") === false && verdict(withK("first", null, { acc: { ...kern().acc, median: 0.009, max: 0.11 } }), "R3") === false);
     const ah = (g, c) => withK("first", null, { acc: { ...kern().acc, ahead: { gpuPixels: g, cpuPixels: c, diffPct: 0 } } });
@@ -131,6 +151,11 @@ const withK = (id, k, o) => ({ ...rep(), kernels: { first: kern(), second: kern(
     ok("formatReport: one `----` line each for the adapter (named, 'hardware'), the floor, the CPU path, the functions, and two per kernel; then the forecasts", L.length === 8 + 7 && L.every((l) => l.startsWith("  ----  ")) && /vendor \/ arch \/ desc \(hardware\)/.test(L[0]) && /floor/.test(L[1]) && /CPU path/.test(L[2]) && /atan2/.test(L[3]), `${L.length} lines`);
     ok("formatReport: a software adapter says SOFTWARE and prints R1 and R2 only", (() => { const S = B.formatReport(rep({ software: true })); return S.length === 8 + 2 && /\(SOFTWARE\)/.test(S[0]) && S.filter((l) => /FORECAST/.test(l)).length === 2; })());
     ok("formatReport: HELD and MISSED are printed from the verdict", (() => { const M = B.formatReport(withK("first", null, { acc: { ...kern().acc, median: 0.5 } })); return M.some((l) => /FORECAST R3: MISSED/.test(l)) && M.some((l) => /FORECAST R4: HELD/.test(l)); })());
+    ok("formatReport: each kernel's lines carry that kernel's own numbers (the first's 2 ms and the second's 5 ms are not mixed), and the floor and CPU lines carry theirs", (() => {
+        const d = (x) => ({ dispatch: { n: 20, median: x, min: x, max: x } }), t = B.formatReport(rep({ cpuMs: 123.4, floor: { n: 20, median: 0.07, min: 0.07, max: 0.07 }, kernels: { first: kern(d(2)), second: kern({ ...d(5), buildMs: 77 }) } })).join("\n").split("\n");
+        const first = t.find((l) => /first kernel.*dispatch median/.test(l)), second = t.find((l) => /second kernel.*dispatch median/.test(l)), floor = t.find((l) => /floor/.test(l)), cpuL = t.find((l) => /CPU path/.test(l));
+        return /dispatch median 2\.00/.test(first) && /dispatch median 5\.00/.test(second) && /build 77\.0/.test(second) && /build 30\.0/.test(first) && /median 0\.07 ms/.test(floor) && /123\.4 ms/.test(cpuL) && !/123\.4/.test(floor);
+    })());
     ok("formatReport: the numbers are the report's: both kernels' dispatch medians, the build, the straight-ahead counts", (() => { const t = B.formatReport(rep()).join("\n"); return /dispatch median 2\.00 \(min 1\.50, max 3\.00\) ms/.test(t) && /build 30\.0 ms/.test(t) && /straight ahead 2536 pixels against 2536/.test(t) && /first kernel \(trigonometry/.test(t) && /second kernel \(tables/.test(t); })());
 }
 
@@ -155,6 +180,7 @@ if (od.skipped) {
     ok("no node-webgpu device on this machine: the device rows are not run, and this says so (the rows above are the whole gate here)", true, "SKIP: " + od.reason);
 } else {
     const { dev, U, M } = od;
+    try {
     // a resident handle on the second kernel at a small size
     const cube = B.noiseCube(64), P = (await import("../../brain/flyEngineView.mjs")).makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }), allAx = B.benchAxes(), axes = allAx.slice(0, 3 * 40), nn = 40, outCount = 3 * nn + 3, B2 = G.GATHER_TABLES_BINDINGS;
     const spec2 = () => ({ code: G.GATHER_TABLES_WGSL, outCount, uniform: G.packUniformTables(cube, P, nn, {}), workgroups: Math.ceil(nn / G.GATHER_WG), inputs: [{ binding: B2.axes, data: G.packAxes(axes) }, { binding: B2.luma, data: G.packLuma(cube) }, { binding: B2.range, data: G.packRanges(axes) }, { binding: B2.tab, data: G.packTables() }] });
@@ -165,6 +191,8 @@ if (od.skipped) {
     await h.dispatch();
     const a = await h.readback(), cpu = G.gatherCpu(cube, P, axes), got = G.unpackGather(Float32Array.from(a), nn);
     ok("a resident handle: after one dispatch the three spare words are still the sentinel and the 40 values are the CPU gather's within 0.2 percent of full scale", got.pad.length === 3 && got.pad.every((v) => v === LIVENESS_SENTINEL) && got.values.every((v, k) => 100 * Math.abs(v - cpu.values[k]) <= 0.2), `pad ${got.pad.join(",")}`);
+    const viaRunner = await G.gatherGpuTables(runWgslComputeNative, cube, P, axes);
+    ok("a resident handle gives, bit for bit, what the single-shot runner (tools/ship/headlessGpu.mjs, the runner the gather's own gate uses) gives for the same kernel and inputs: the bindings, the uniform and the workgroups are the runner's", viaRunner.ok && viaRunner.raw.length === a.length && a.every((v, k) => Object.is(v, viaRunner.raw[k])), viaRunner.ok ? `${a.length} words` : viaRunner.reason);
     await h.dispatch();
     const b = await h.readback();
     ok("a resident handle: a second dispatch gives the same 123 words bit for bit", a.length === b.length && a.every((v, k) => Object.is(v, b[k])));
@@ -175,22 +203,34 @@ if (od.skipped) {
     ok("a resident handle: writeInput to a binding it does not have is refused", throws(() => h.writeInput(7, new Float32Array(4))));
     h.destroy();
     const bad = B.makeHandle({ dev, U, M, code: "@compute @workgroup_size(64) fn main() { let x: i32 = 1.5; }", outCount: 4 });
-    ok("a kernel that does not compile fails the build, loudly, with the compiler's own words", await rejects(() => bad.build()));
+    const badMsg = await rejectMsg(() => bad.build());
+    ok("a kernel that does not compile fails the build, loudly, with the compiler's own words (WGSL did not compile: line:col message)", typeof badMsg === "string" && /^WGSL did not compile: \d+:\d+ /.test(badMsg), String(badMsg).slice(0, 120));
     const lost = B.makeHandle({ dev, U, M, ...spec2(), inputs: [] });
     await lost.build();
     ok("a bind group the device rejects (the kernel's inputs missing) fails the upload, loudly, and not as an empty read-back", await rejects(() => lost.upload()));
 
+    const hbig = B.makeHandle({ dev, U, M, code: B.FLOOR_WGSL, outCount: 4, workgroups: 70000 });
+    await hbig.build(); await hbig.upload();
+    const bigMsg = await rejectMsg(() => hbig.dispatch());
+    ok("a dispatch the device rejects (70000 workgroups, past the limit of 65535) fails the first dispatch, loudly, with the word REJECTED, and not as an empty read-back", typeof bigMsg === "string" && /REJECTED/.test(bigMsg), String(bigMsg).slice(0, 120));
+
     // the whole run, small
-    const r = await B.runBench({ size: 256, reps: 5, warmup: 1, device: od });
-    ok("the whole run (256, 5 timed dispatches, 1 warm-up) produced a report on this device", !r.skipped && r.n === 1515 && r.size === 256 && r.reps === 5 && r.warmup === 1 && typeof r.adapter.name === "string" && r.adapter.name.length > 0 && typeof r.software === "boolean", r.skipped ? r.reason : `${r.adapter.name} (${r.software ? "software" : "hardware"})`);
+    const hw = !od.named.software, REPS = hw ? 20 : 5, WARM = hw ? 3 : 1;   // a real GPU's dispatches are milliseconds: the command's own defaults; a software device's are a third of a second: fewer
+    const r = await B.runBench({ size: 256, reps: REPS, warmup: WARM, device: od });
+    ok(`the whole run (256, ${REPS} timed dispatches, ${WARM} warm-up${WARM > 1 ? "s" : ""}) produced a report on this device`, !r.skipped && r.n === 1515 && r.size === 256 && r.reps === REPS && r.warmup === WARM && typeof r.adapter.name === "string" && r.adapter.name.length > 0 && typeof r.software === "boolean", r.skipped ? r.reason : `${r.adapter.name} (${r.software ? "software" : "hardware"})`);
     if (!r.skipped) {
         const fin = (x) => Number.isFinite(x) && x >= 0;
-        ok("every time is finite and non-negative, and for each kernel min <= median <= max with n 5, the build and the CPU path took time, the floor was measured", [r.kernels.first, r.kernels.second].every((k) => fin(k.buildMs) && k.buildMs > 0 && fin(k.uploadMs) && fin(k.readbackMs) && k.dispatch.n === 5 && k.dispatch.min <= k.dispatch.median && k.dispatch.median <= k.dispatch.max && k.dispatch.median > 0 && k.frame.n === 5 && k.frame.median > 0) && r.cpuMs > 0 && r.floor.n === 5 && fin(r.floor.median), `first ${r.kernels.first.dispatch.median.toFixed(2)} ms, second ${r.kernels.second.dispatch.median.toFixed(2)} ms, floor ${r.floor.median.toFixed(2)}, CPU ${r.cpuMs.toFixed(0)}`);
+        ok("every time is finite and non-negative, and for each kernel min <= median <= max with n 5, the build and the CPU path took time, the floor was measured", [r.kernels.first, r.kernels.second].every((k) => fin(k.buildMs) && k.buildMs > 0 && fin(k.uploadMs) && fin(k.readbackMs) && k.dispatch.n === REPS && k.dispatch.min <= k.dispatch.median && k.dispatch.median <= k.dispatch.max && k.dispatch.median > 0 && k.frame.n === 5 && k.frame.median > 0) && r.cpuMs > 0 && r.floor.n === REPS && fin(r.floor.median), `first ${r.kernels.first.dispatch.median.toFixed(2)} ms, second ${r.kernels.second.dispatch.median.toFixed(2)} ms, floor ${r.floor.median.toFixed(2)}, CPU ${r.cpuMs.toFixed(0)}`);
+        const SOFT = /swiftshader|llvmpipe|softwarerasterizer|microsoft basic render|lavapipe|warp/i;
+        ok("the report's software flag is the adapter name's own (the registry of software rasterisers in headlessGpu): it names " + r.adapter.name, r.software === SOFT.test(r.adapter.name), `software ${r.software}`);
+        const refCpu = G.gatherCpu(B.noiseCube(256), (await import("../../brain/flyEngineView.mjs")).makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }), B.benchAxes());
+        ok("the run's reference is the CPU gather of the noise cube at 256, pose P1, 1515 axes (the checksums of values and counts equal the gate's own CPU gather's): the cube, the pose and the axes are the registered ones", near(r.ref.valueSum, refCpu.values.reduce((x, y) => x + y, 0), 1e-9) && r.ref.pixelSum === refCpu.pixels.reduce((x, y) => x + y, 0), `${r.ref.valueSum.toFixed(6)}, ${r.ref.pixelSum}`);
+        ok("a device that is software spends real time in a dispatch: each kernel's median is at least 10 x the floor's (a dispatch that returned before its work was done would sit at the floor); on hardware this row is not asserted", !r.software || (r.kernels.first.dispatch.median >= 10 * r.floor.median && r.kernels.second.dispatch.median >= 10 * r.floor.median), `floor ${r.floor.median.toFixed(2)} ms, first ${r.kernels.first.dispatch.median.toFixed(2)}, second ${r.kernels.second.dispatch.median.toFixed(2)}${r.software ? "" : " (hardware: not asserted)"}`);
         ok("both kernels are within 3 percent of full scale of the CPU gather over the body (a gross-error guard: an unpermuted face, texel or pose row would be about 3 and a kernel that wrote nothing 30 or more); nothing is asserted on how much closer", r.kernels.first.acc.max <= 3 && r.kernels.second.acc.max <= 3, `first max ${r.kernels.first.acc.max.toFixed(4)}, second max ${r.kernels.second.acc.max.toFixed(4)}`);
         ok("the second kernel finds straight ahead's cone to within 5 percent of the CPU's pixels (the first kernel's is a forecast, R4, and is not asserted)", Math.abs(r.kernels.second.acc.ahead.gpuPixels - r.kernels.second.acc.ahead.cpuPixels) <= 0.05 * r.kernels.second.acc.ahead.cpuPixels, `${r.kernels.second.acc.ahead.gpuPixels} against ${r.kernels.second.acc.ahead.cpuPixels}`);
-        ok("each kernel's three spare words are untouched and the output was written (not all sentinel)", [r.kernels.first, r.kernels.second].every((k) => k.pad.length === 3 && k.pad.every((v) => v === LIVENESS_SENTINEL) && k.wroteNothing === false));
-        ok("the device's sin and cos are inside WGSL's contract (an absolute 2^-11 = 4.9e-4 on [-pi, pi]); its acos is measured and printed", r.trig.ok && r.trig.sinAbs <= B.WGSL_TRIG_ABS && r.trig.cosAbs <= B.WGSL_TRIG_ABS && Number.isFinite(r.trig.acosAbs) && Number.isFinite(r.trig.atan2NegZero), `sin ${r.trig.sinAbs.toExponential(2)}, cos ${r.trig.cosAbs.toExponential(2)}, acos ${r.trig.acosAbs.toExponential(2)}, atan2(-0, 1) ${r.trig.atan2NegZero}`);
-        say("the registered forecasts and the measured lines, from this gate's own run (5 timed dispatches; the command's default is 20):");
+        ok("each kernel's three spare words are untouched and every one of the 3 x axes output words was written (not the sentinel)", [r.kernels.first, r.kernels.second].every((k) => k.pad.length === 3 && k.pad.every((v) => v === LIVENESS_SENTINEL) && k.wrote === 3 * r.n), `words written: first ${r.kernels.first.wrote}, second ${r.kernels.second.wrote}, of ${3 * r.n}`);
+        ok("the device's sin and cos are inside WGSL's contract (an absolute 2^-11 = 4.9e-4 on [-pi, pi]); its acos near 1 is within 1e-3 absolute (a gross guard, measured and printed) and atan2(-0, 1) is 0 or pi in size (the SwiftShader hazard is pi)", r.trig.ok && r.trig.sinAbs <= B.WGSL_TRIG_ABS && r.trig.cosAbs <= B.WGSL_TRIG_ABS && r.trig.acosAbs <= 1e-3 && (Math.abs(r.trig.atan2NegZero) === 0 || Math.abs(Math.abs(r.trig.atan2NegZero) - Math.PI) < 1e-5), `sin ${r.trig.sinAbs.toExponential(2)}, cos ${r.trig.cosAbs.toExponential(2)}, acos ${r.trig.acosAbs.toExponential(2)}, atan2(-0, 1) ${r.trig.atan2NegZero}`);
+        say(`the registered forecasts and the measured lines, from this gate's own run (${REPS} timed dispatches; the command's default is 20):`);
         for (const l of B.formatReport(r)) console.log(l);
     }
     // the real command, end to end, on this device
@@ -201,6 +241,8 @@ if (od.skipped) {
     ok("the command wrote --out as the same report, parseable, pretty-printed", holds(() => { const j = JSON.parse(fs.readFileSync(out, "utf8")); return j.n === 1515 && j.size === 64 && fs.readFileSync(out, "utf8").includes("\n ") && j.kernels.second.dispatch.n === 2; }));
     try { fs.rmSync(path.dirname(out), { recursive: true, force: true }); } catch { /* a temp dir */ }
     try { dev.destroy(); } catch { /* exiting */ }
+    ok("the device section ran to its end without an exception", true);
+    } catch (e) { ok("the device section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)); }
 }
 
 // ============================================================================================================================================

@@ -265,10 +265,11 @@ export async function runBench({ size = BENCH_DEFAULTS.size, reps = BENCH_DEFAUL
         for (const id of ["first", "second"]) {
             const h = makeHandle({ dev, U, M, code: specs[id].code, outCount, uniform: specs[id].uniform, inputs: specs[id].inputs, workgroups }), t = await timeKernel(h, { warmup, reps });
             const raw = Float32Array.from(t.raw), gpuOut = G.unpackGather(raw, n), frame = await timeFrames(h, { cube, n, reps: e2eReps, lumaBinding: id === "first" ? B1.luma : B2.luma });
-            kernels[id] = { buildMs: t.buildMs, uploadMs: t.uploadMs, dispatch: t.dispatch, readbackMs: t.readbackMs, frame, acc: accuracy(gpuOut, cpu), pad: gpuOut.pad, wroteNothing: raw.every((v) => v === LIVENESS_SENTINEL) };
+            kernels[id] = { buildMs: t.buildMs, uploadMs: t.uploadMs, dispatch: t.dispatch, readbackMs: t.readbackMs, frame, acc: accuracy(gpuOut, cpu), pad: gpuOut.pad, wrote: raw.filter((v) => v !== LIVENESS_SENTINEL).length };
             h.destroy();
         }
-        return { skipped: false, adapter: { name: named.name, vendor: adapter.info?.vendor || null, architecture: adapter.info?.architecture || null }, software: named.software, size, reps, warmup, n, cpuMs, floor: ft.dispatch, trig, kernels };
+        return { skipped: false, adapter: { name: named.name, vendor: adapter.info?.vendor || null, architecture: adapter.info?.architecture || null }, software: named.software, size, reps, warmup, n, cpuMs, floor: ft.dispatch, trig, kernels,
+                 ref: { valueSum: cpu.values.reduce((x, y) => x + y, 0), pixelSum: cpu.pixels.reduce((x, y) => x + y, 0) } };
     } finally { if (!device) { try { dev.destroy(); } catch { /* the process is about to exit */ } } }
 }
 
