@@ -11,5 +11,6 @@
  "commit": "ab211c067253c4998158f055674e03a431228003",
  "by": "vm",
  "timeoutS": 900,
- "note": "Fly eye 2e, register 15: the frame itemised. 80-row gate; its section 7 runs the registered experiment (cube 256, 20 timed frames, 3 warm-ups) on the rig GPU and prints P1 to P9 for me to read."
+ "note": "Fly eye 2e, register 15: the frame itemised. 80-row gate; its section 7 runs the registered experiment (cube 256, 20 timed frames, 3 warm-ups) on the rig GPU and prints P1 to P9 for me to read.",
+ "sig": "b28700eef9ffb9bec279d56e142a6944aa5e2c747c28f08505afda908d689140"
 }
