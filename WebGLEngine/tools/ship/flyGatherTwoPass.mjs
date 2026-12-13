@@ -205,26 +205,29 @@ export function formatReport(r) {
 
 // ---- a run ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-/** The whole run on this machine's device. Returns { skipped, reason } when there is none, else the report (see formatReport). */
-export async function runTwoPass({ size = TWOPASS_DEFAULTS.size, reps = TWOPASS_DEFAULTS.reps, warmup = TWOPASS_DEFAULTS.warmup, e2eReps = TWOPASS_DEFAULTS.e2eReps, requireFn = null, say = () => {}, device = null } = {}) {
-    const od = device || await openDevice({ requireFn, say });
+/** The whole run on this machine's device. Returns { skipped, reason } when there is none, else the report (see formatReport).
+ *  `kit` is the device-facing and clock-facing functions the run calls, named so that a gate can hand in scripted ones (added after the first sweep: 89 of 375 mutants of this
+ *  function stayed green because the registered run's forecasts are printed, not asserted, and nothing else read what the run does with what it is given). The default of each is the real one. */
+export async function runTwoPass({ size = TWOPASS_DEFAULTS.size, reps = TWOPASS_DEFAULTS.reps, warmup = TWOPASS_DEFAULTS.warmup, e2eReps = TWOPASS_DEFAULTS.e2eReps, requireFn = null, say = () => {}, device = null, kit = {} } = {}) {
+    const K = { openDevice, makeHandle, timeKernel, makeTwoPassHandle, timeMode, timeFrame, noiseCube, benchAxes, gatherCpu: G.gatherCpu, panoramaCpu: T.panoramaCpu, now: () => performance.now(), ...kit };
+    const od = device || await K.openDevice({ requireFn, say });
     if (od.skipped) return od;
     const { adapter, dev, U, M, named } = od;
     try {
-        const settings = T.twoPassSettings({}), cube = noiseCube(size), P = V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }), axes = benchAxes(), n = axes.length / 3, outCount = 3 * n + 3, workgroups = Math.ceil(n / G.GATHER_WG);
+        const settings = T.twoPassSettings({}), cube = K.noiseCube(size), P = V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }), axes = K.benchAxes(), n = axes.length / 3, outCount = 3 * n + 3, workgroups = Math.ceil(n / G.GATHER_WG);
         let cpuMs = Infinity, cpu = null;
-        for (let q = 0; q < 2; q++) { const t = performance.now(); cpu = G.gatherCpu(cube, P, axes); cpuMs = Math.min(cpuMs, performance.now() - t); }
-        const cpuPano = T.panoramaCpu(cube, P, settings);
-        const fh = makeHandle({ dev, U, M, code: FLOOR_WGSL, outCount: 4, workgroups: 1 }), ft = await timeKernel(fh, { warmup, reps }); fh.destroy();
+        for (let q = 0; q < 2; q++) { const t = K.now(); cpu = K.gatherCpu(cube, P, axes); cpuMs = Math.min(cpuMs, K.now() - t); }
+        const cpuPano = K.panoramaCpu(cube, P, settings);
+        const fh = K.makeHandle({ dev, U, M, code: FLOOR_WGSL, outCount: 4, workgroups: 1 }), ft = await K.timeKernel(fh, { warmup, reps }); fh.destroy();
         const B1 = G.GATHER_BINDINGS, B2 = G.GATHER_TABLES_BINDINGS;
-        const firstH = makeHandle({ dev, U, M, code: G.GATHER_WGSL, outCount, uniform: G.packUniform(cube, P, n, {}), inputs: [{ binding: B1.axes, data: G.packAxes(axes) }, { binding: B1.luma, data: G.packLuma(cube) }], workgroups });
-        const first = await timeKernel(firstH, { warmup, reps }); firstH.destroy();
-        const secondH = makeHandle({ dev, U, M, code: G.GATHER_TABLES_WGSL, outCount, uniform: G.packUniformTables(cube, P, n, {}), inputs: [{ binding: B2.axes, data: G.packAxes(axes) }, { binding: B2.luma, data: G.packLuma(cube) }, { binding: B2.range, data: G.packRanges(axes) }, { binding: B2.tab, data: G.packTables() }], workgroups });
-        const second = await timeKernel(secondH, { warmup, reps }), secondOut = G.unpackGather(Float32Array.from(second.raw), n); secondH.destroy();
-        const h = makeTwoPassHandle({ dev, U, M, cube, P, axes, settings });
+        const firstH = K.makeHandle({ dev, U, M, code: G.GATHER_WGSL, outCount, uniform: G.packUniform(cube, P, n, {}), inputs: [{ binding: B1.axes, data: G.packAxes(axes) }, { binding: B1.luma, data: G.packLuma(cube) }], workgroups });
+        const first = await K.timeKernel(firstH, { warmup, reps }); firstH.destroy();
+        const secondH = K.makeHandle({ dev, U, M, code: G.GATHER_TABLES_WGSL, outCount, uniform: G.packUniformTables(cube, P, n, {}), inputs: [{ binding: B2.axes, data: G.packAxes(axes) }, { binding: B2.luma, data: G.packLuma(cube) }, { binding: B2.range, data: G.packRanges(axes) }, { binding: B2.tab, data: G.packTables() }], workgroups });
+        const second = await K.timeKernel(secondH, { warmup, reps }), secondOut = G.unpackGather(Float32Array.from(second.raw), n); secondH.destroy();
+        const h = K.makeTwoPassHandle({ dev, U, M, cube, P, axes, settings });
         const t0 = h.now(); await h.build(); const t1 = h.now(); await h.upload(); const t2 = h.now();
         const variants = {}, outs = {}, outWords = {};
-        let panoOne = null, panoTwo = null, panoRepeatable = true;
+        let panoOne = null, panoRepeatable = true;
         for (const id of T.GATHER2_VARIANTS) {
             const mode = "both-" + id;
             h.resetOut(); await h.dispatch(mode);
@@ -232,19 +235,18 @@ export async function runTwoPass({ size = TWOPASS_DEFAULTS.size, reps = TWOPASS_
             if (id === "parallel") panoOne = pano;
             h.resetOut(); await h.dispatch(mode);
             const raw2 = Float32Array.from(await h.readOut()), pano2 = await h.readPano();
-            if (id === "parallel") panoTwo = pano2;
             panoRepeatable = panoRepeatable && sameWords(pano, pano2);
             outWords[id] = raw; outs[id] = G.unpackGather(raw, n);
             variants[id] = { acc: accuracy(outs[id], cpu), countsVsSecond: countsApart(outs[id].pixels.slice(0, n), secondOut.pixels.slice(0, n)), repeatable: sameWords(raw, raw2), pad: outs[id].pad, wrote: raw.filter((v) => v !== LIVENESS_SENTINEL).length };
         }
         const pano = T.panoDifference(panoOne, cpuPano.data, THRESHOLDS.panoOverAbs);
         const variantGapPct = valueGapPct(outs.parallel.values, outs.serial.values);
-        const passes = { pano: await timeMode(h, "pano", { warmup, reps }) };
+        const passes = { pano: await K.timeMode(h, "pano", { warmup, reps }) };
         for (const id of T.GATHER2_VARIANTS) {
-            variants[id].pass2 = await timeMode(h, id, { warmup, reps });
-            variants[id].both = await timeMode(h, "both-" + id, { warmup, reps });
+            variants[id].pass2 = await K.timeMode(h, id, { warmup, reps });
+            variants[id].both = await K.timeMode(h, "both-" + id, { warmup, reps });
         }
-        variants.parallel.frame = await timeFrame(h, { cube, n, mode: "both-parallel", reps: e2eReps });
+        variants.parallel.frame = await K.timeFrame(h, { cube, n, mode: "both-parallel", reps: e2eReps });
         h.destroy();
         return { skipped: false, adapter: { name: named.name, vendor: adapter.info?.vendor || null, architecture: adapter.info?.architecture || null }, software: named.software, size, reps, warmup, n, settings, cpuMs, floor: ft.dispatch, buildMs: t1 - t0, uploadMs: t2 - t1,
                  first: { dispatch: first.dispatch }, second: { dispatch: second.dispatch }, passes, variants, pano, panoRepeatable, variantGapPct,
