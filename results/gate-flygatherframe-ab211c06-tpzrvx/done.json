@@ -1,0 +1,13 @@
+{
+ "id": "gate-flygatherframe-ab211c06-tpzrvx",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 43.039,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-13T16:27:45.852Z",
+ "note": ""
+}

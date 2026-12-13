@@ -1,0 +1,121 @@
+
+1. THE CONSTANTS AND THE OPTIONS   (the section before took 0.0 s)
+  PASS  the defaults are 256, 20 and 3, frozen
+  PASS  the five parts, in the order of a frame, frozen: pack, write, dispatch, read, unpack
+  PASS  the thresholds of register 15 are in one frozen place, as registered
+  PASS  the options: --size, --reps, --warmup (numbers), --out (a path), --json; the defaults are not applied by the parser; the spec is frozen
+  PASS  unpackWords is gatherDetail's triple of the words read as a Float32Array (a word of 0.1 comes back as its float32 value): values, pixel counts, weights and the 3 spare words
+
+2. THE THREE LOOPS, against a fake handle whose clock moves by a known step in each call   (the section before took 0.0 s)
+  PASS  timeParts: every frame, the warm-ups included, does pack, write, dispatch, read, unpack in that order, with the cube, the mode and the axes' count it was given (2 warm-ups and 3 timed: 5 frames)   pack:C,write:4,dispatch:both-serial,read,unpack:r4:7
+  PASS  timeParts: each part's median is that part's own step (pack 1.5, write 0.5, dispatch 1.75, read 5.5, unpack 0.125), each over the 3 timed frames only (the warm-ups are not timed)   1.5,0.5,1.75,5.5,0.125
+  PASS  timeParts: the frame is the five parts of each frame added (9.375), over the 3 timed frames
+  PASS  timeParts: the clock is read six times a frame (before the pack and after each of the five parts)
+  PASS  timeParts: it returns the last read's words (the read of the fifth frame, the fake's 24th log entry)   ["r24"]
+  PASS  timeParts: an uneven part (reads of 1, 5 and 3 ms) has median 3, min 1, max 5, and the frame (reads plus the other 3.875) median 6.875, min 4.875, max 8.875   3 6.875
+  PASS  timeParts: with no options it does the defaults, 3 warm-ups and 20 timed frames (23), in the mode both-parallel
+  PASS  timeFrameClean: the same five calls in the same order every frame (5 frames), the same cube, mode and count
+  PASS  timeFrameClean: the clock is read TWICE a frame, at its start and its end (so no read lands between the parts), and a frame is 9.375 over the 3 timed frames
+  PASS  timeFrameClean: with no options 23 frames in the mode both-parallel
+  PASS  timeReuse: a frame is dispatch, read, unpack and NOTHING ELSE -- no pack, no write (5 frames)   dispatch:both-serial,read,unpack:r2:7,dispatch:both-serial,read,unpack:r5:7
+  PASS  timeReuse: a frame is 1.75 + 5.5 + 0.125 = 7.375 over the 3 timed frames, the clock read twice a frame
+  PASS  timeReuse: with no options 23 frames in the mode both-parallel
+  PASS  timeParts: refuses 0 or 1.5 reps, a negative or fractional warm-up and a mode it does not know, naming the function and the option, BEFORE it calls anything
+  PASS  timeFrameClean: refuses 0 or 1.5 reps, a negative or fractional warm-up and a mode it does not know, naming the function and the option, BEFORE it calls anything
+  PASS  timeReuse: refuses 0 or 1.5 reps, a negative or fractional warm-up and a mode it does not know, naming the function and the option, BEFORE it calls anything
+  PASS  no warm-up and one rep are allowed in each loop
+  PASS  the real pack is flyGatherWgsl.packLuma and the real unpack is unpackWords in each of the loops (the defaults): the words read back are walked once per frame by Float32Array.from, in each loop
+
+3. THE FORECASTS, at and across each registered boundary   (the section before took 0.0 s)
+  PASS  hardware: P1 to P9 are all graded (true or false), 9 rows in the registered order
+  PASS  software: P1 to P3 are graded and P4 to P9 are NOT READ (null) with the reason in the detail, as registered; a hardware adapter's rows do not say so
+  PASS  a base report holds every graded forecast (the boundary rows below move one number at a time)
+  PASS  P1: parts summing to 9 against a frame of 10 is held (exactly 10 percent), a frame of 10.01 missed, 8.2 held (0.8 of 0.82), 8.1 missed; the same on a software report
+  PASS  P1: the sum is of ALL FIVE medians (a part left out of it is a miss: dropping the 5.5 of the read, the sum is 3.5 against 10)
+  PASS  P2: the pack at 4 ms is held, 4.01 missed, on any device
+  PASS  P3: the unpack at 0.1 ms is held, 0.11 missed, on any device
+  PASS  P4: the clean frame at 12.2 and at 8.2 ms is held, 12.3 and 8.1 missed (within 20 percent of 10.2)
+  PASS  P4 at its edges, to the last digit of a double: the double at 10.2 + 2.04 is held and the next one up missed, the double at 10.2 - 2.04 is held and the next one down missed (a distance of exactly 2.04 is reached by no double at either edge, so `<` and `<=` cannot differ there)   12.239999999999998 8.16
+  PASS  P4 grades the CLEAN frame, not the partitioned one
+  PASS  P5: the read is the largest only if STRICTLY larger than each of the other four: equal to the dispatch, the pack, the write or the unpack is a miss, and so is any of them larger
+  PASS  P6: a dispatch after a write that exceeds the dispatch alone by 0.5 ms is held, by 0.25 missed, by 0.31 held; a dispatch alone LONGER than the dispatch after the write is a miss
+  PASS  P6 at its edge: a dispatch whose difference from the dispatch alone is exactly 0.3 in a double (0.3625 against 0.0625) is held, and the double below it is missed   0.3625 - 0.0625 = 0.3
+  PASS  P7: the write call at 1.5 ms is held, 1.51 missed
+  PASS  P8: the REUSE frame at 5 ms is held, 5.01 missed
+  PASS  P9: the read at 3 ms is held, 2.99 missed
+  PASS  every forecast's detail carries its own numbers: P1 the sum, the frame and their ratio; P2 the pack; P3 the unpack; P4 the frame; P5 all five parts in order; P6 the dispatch, the dispatch alone and their difference; P7 the write; P8 the reuse frame; P9 the read   the sum 9.78 ms against the frame's 10.5, ratio 0.931 | pack 1.25, write 0.75, dispatch 2.50, read 5.25, unpack 0.03 | 2.50 ms against 1.50 alone, a difference of 1.00
+  PASS  forecast details print a number that is not finite as it is (NaN, Infinity), 10 exactly as 10.0 and 9.994 as 9.99
+  PASS  the forecast texts carry the registered thresholds (10 percent, 4 ms, 0.1 ms, 20 percent of 10.2, 0.3 ms, 1.5 ms, 5 ms, 3 ms)
+
+4. THE REPORT'S LINES, whole   (the section before took 0.0 s)
+  PASS  formatReport: every line is a `----` line; the adapter is named (hardware, or SOFTWARE), with the cube, the pose, the axes, the kernel, the panorama's size, the sub-samples and the repetition counts     ----  adapter: nvidia / fake (hardware); cube 256 x 256 x 6, pose P1, 1515 axes, parallel two-pass, panorama 1024 x 512, 2 x 2 sub-samples, 3 warm-up and 20 timed frames in each loop
+  PASS  formatReport: each of the five parts has its own line with its own name and its own median, min and max, in the order of a frame
+  PASS  formatReport: the sum of the five medians (1.25 + 0.75 + 2.5 + 5.25 + 0.03 = 9.78), the partitioned frame, the clean frame, the REUSE frame and the dispatch alone, each its own number
+  PASS  formatReport: the build and the upload in that order, the words written of the 3 x axes, and whether the 3 spare words are untouched
+  PASS  formatReport: EVERY forecast line, whole: its id, HELD or MISSED or NOT READ, its text and its detail (hardware and software), 9 of them each
+  PASS  formatReport: a number that is not finite is printed as it is (Infinity, NaN); 10 or over has one decimal and under 10 has two
+  PASS  formatReport: a miss reads MISSED and a hold HELD, from the verdict (a read at 6 ms against a pack at 7 ms: P5 MISSED)
+
+5. THE RUN, with the device-facing functions scripted   (the section before took 0.0 s)
+  PASS  runFrame (scripted): the handle's calls come in this order and no other -- build, upload, one reset, the 4 partitioned frames (pack's 384 words written, dispatch, read), the 4 clean ones, the 4 reuse ones (no write), the dispatch alone, one more read for the count of words written, and the handle destroyed   build,upload,reset,write:384,dispatch:both-parallel,read
+  PASS  runFrame (scripted): it asks for a cube of the size it was given, makes the handle with the device, the cube, the fly's pose P1, the 70 axes and the default settings, and the pack is that cube's own luminance (the last write is flyGatherWgsl.packLuma of it)
+  PASS  runFrame (scripted): the real unpack is the default of the run: the 70 x 3 + 3 words read back are walked by Float32Array.from in each of the 12 frames of the three loops and by one Array.from after them (13 walks)   13 walks
+  PASS  runFrame (scripted): the dispatch alone is timed by the two-pass tool's timeMode on the same handle, in the mode both-parallel, with the warm-up and reps given, and is the field it returned
+  PASS  runFrame (scripted): each part is its call's step plus the one clock read (0.0625) that opens it -- pack 0.0625 and unpack 0.0625 (they move no clock of their own), write 0.5625, dispatch 1.8125, read 5.5625 -- each over the 3 timed frames   {"pack":0.0625,"write":0.5625,"dispatch":1.8125,"read":5.5625,"unpack":0.0625}
+  PASS  runFrame (scripted): the partitioned frame is 8.0625 ms (the steps 7.75 and five clock reads), the clean frame 7.8125 (the steps and the one read that opens it) and the REUSE frame 7.3125 (1.75 + 5.5 and one read), each over the 3 timed frames, and each in its own field   8.0625 7.8125 7.3125
+  PASS  runFrame (scripted): the report carries its own inputs: not skipped, the adapter's name, vendor and architecture, software false, size 12, reps 3, warm-up 1, n 70, the settings, 100.0625 ms for the build and 7.0625 for the upload (each read around ITS call, awaited), 210 words written and the spare words untouched   [100.0625,7.0625,210]
+  PASS  runFrame (scripted): the parts are the report's `parts` and nothing else is in it (no read-back words, no function), and the report is JSON-clean
+  PASS  runFrame (scripted): the device handed in is NOT destroyed, is left as it was handed in (not one of its fields is changed), and openDevice is not called when a device is handed in
+  PASS  runFrame (scripted pack and unpack): the pack is called once per frame of the partitioned and the clean loop (8) with the cube it made, the write gets what the pack returned, and the unpack once per frame of all three loops (12) with the words read back and the 70 axes
+  PASS  runFrame (scripted): a word of the 3 x 70 that is still the sentinel is not counted as written (209 of 210) and the FIRST spare word touched is reported (padUntouched false, and that word is not one of the words written)
+  PASS  runFrame (scripted): the LAST spare word touched is reported too (padUntouched false), with all 210 words written
+  PASS  runFrame (scripted): a read-back too short to hold the 3 spare words (3 x 70 + 1 words) is not reported as untouched (padUntouched false)
+  PASS  runFrame (scripted): with no device handed in it opens one with the caller's requireFn and say (the very functions), reports software true and a vendor and architecture of null when the adapter has none, and destroys the device it opened, once
+  PASS  runFrame (scripted): with no options it asks for the defaults -- a cube of 256, 3 warm-ups and 20 reps in every loop (23 frames each) and in the dispatch alone -- and reports them
+  PASS  runFrame (scripted): a device that is skipped, handed in or opened, comes back as it is -- skipped, with its reason -- and nothing is built, timed or counted
+  PASS  runFrame (scripted): an exception in the run reaches the caller, and the device the run opened is destroyed all the same
+
+6. THE COMMAND   (the section before took 0.0 s)
+  PASS  the command refuses a misspelt option before it runs anything: exit 2, the nearest option named on stderr, no FRAME_JSON on stdout, the command named   exit 2: [flyGatherFrame] unknown option --rep -- did you mean --reps?
+[flyGatherFrame] unexpected argument "3" -- every value be
+  PASS  the command refuses --reps 0, --size abc and an unknown option: exit 2 each, naming the command   exits 2 2 2
+  PASS  where node-webgpu does not resolve (SWEK_WEBGPU names a directory with no package) the command exits 3, says so on STDERR as `[flyGatherFrame] no node-webgpu device here: <the reason>`, and prints no report and no FRAME_JSON on stdout   exit 3: [flyGatherFrame] no node-webgpu device here: SWEK_WEBGPU=C:\Users\howdy\AppData\Local\Temp\flyGatherFrame-9wjZaO\no-such-webgpu-package hold
+  PASS  the command on this device at --size 64 --reps 2 --warmup 1: exit 0, one FRAME_JSON line that parses, names the adapter and 1515 axes, carries the options it was given, writes every output word, and the forecast lines are printed   exit 0, adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+  PASS  the command wrote --out as the same report, parseable, pretty-printed, ending in exactly one newline
+  PASS  --json prints the FRAME_JSON line and no report lines (no `----` line, no forecast)
+  PASS  a failed --out write (the path is a directory) comes AFTER the numbers are on the screen: exit non-zero, the report and the FRAME_JSON line already printed, and the failure named on stderr (an expensive run is not lost to a bad path)   exit 1: node:fs:2414
+
+7. THE DEVICE: the registered experiment (size 256, pose P1, 1515 axes), printed   (the section before took 3.7 s)
+  PASS  the run ran on a device and named it; the software flag is the adapter name's own   nvidia / pascal / D3D12 driver version 32.0.15.8180, software false
+  PASS  every time is finite and positive or zero (the pack and the unpack may round to nothing), min <= median <= max, with n = the registered 20 each   2.499,0.599,1.700,0.352,0.342,5.673,5.460,1.217,0.611
+  PASS  the partitioned frame (the five parts of each frame added) is at least each part's median (every part is a difference of a monotone clock, so none is negative, and a sum of non-negative parts is at least each of them in every frame)
+  PASS  the dispatches ran: every one of the 3 x 1515 output words is not the sentinel, and the 3 spare words are untouched   4545 of 4545
+  PASS  the report is JSON-clean: no function, no typed array
+  ----  the registered experiment, with the registered 20 timed frames and 3 warm-ups in each loop (the command's defaults; this section is what a peer's gate request reads), and the forecasts of section 15 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia / pascal / D3D12 driver version 32.0.15.8180 (hardware); cube 256 x 256 x 6, pose P1, 1515 axes, parallel two-pass, panorama 1024 x 512, 2 x 2 sub-samples, 3 warm-up and 20 timed frames in each loop
+  ----  (a) PACK   G.packLuma(cube): median 2.50 (min 2.19, max 5.04) ms
+  ----  (b) WRITE  h.writeLuma(data), the call: median 0.60 (min 0.56, max 0.64) ms
+  ----  (c) DISPATCH both passes, one submit, after a write: median 1.70 (min 1.63, max 4.09) ms
+  ----  (d) READ   h.readOut(): median 0.35 (min 0.30, max 0.58) ms
+  ----  (e) UNPACK Float32Array.from and unpackGather: median 0.34 (min 0.31, max 0.58) ms
+  ----  the sum of the five medians: 5.49 ms; the partitioned frame (the five parts of each frame summed): median 5.67 (min 5.15, max 8.04) ms
+  ----  the clean frame (the clock read only at the start and the end): median 5.46 (min 5.21, max 7.88) ms
+  ----  the REUSE frame (dispatch, read, unpack; no pack, no write): median 1.22 (min 1.19, max 1.51) ms
+  ----  the dispatch alone (no write before it): median 0.61 (min 0.60, max 0.74) ms
+  ----  the build of the three pipelines 92.6 ms, the upload 32.7 ms; output words written 4545 of 4545 (the 3 spare words untouched: true)
+  ----  FORECAST P1: HELD -- the five parts' medians sum to within 10 percent of the clean frame's median   the sum 5.49 ms against the frame's 5.46, ratio 1.006
+  ----  FORECAST P2: HELD -- (a) PACK median <= 4 ms   2.50 ms
+  ----  FORECAST P3: MISSED -- (e) UNPACK median <= 0.1 ms   0.34 ms
+  ----  FORECAST P4: MISSED -- the clean frame's median is within 20 percent of register 14.3's 10.2 ms   5.46 ms
+  ----  FORECAST P5: MISSED -- (d) READ is the largest of the five medians   pack 2.50, write 0.60, dispatch 1.70, read 0.35, unpack 0.34
+  ----  FORECAST P6: HELD -- (c) DISPATCH after a write exceeds the dispatch alone by at least 0.3 ms   1.70 ms against 0.61 alone, a difference of 1.09
+  ----  FORECAST P7: HELD -- (b) the write call <= 1.5 ms   0.60 ms
+  ----  FORECAST P8: HELD -- the REUSE frame (dispatch, read, unpack) <= 5 ms   1.22 ms
+  ----  FORECAST P9: MISSED -- (d) READ median >= 3 ms   0.35 ms
+  PASS  the registered forecasts that this device can grade were all graded and printed (a verdict is not asserted: a missed forecast is printed)
+
+8. THE GATE'S OWN COST   (the section before took 0.5 s)
+  ----  forecast P10: HELD -- this gate ran in 4.2 s against the registered 60 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  P10 is printed above and the gate's clock is a number (a verdict is not asserted: a missed cost forecast is printed, as in the sibling gates)
+
+80/80 checks pass
