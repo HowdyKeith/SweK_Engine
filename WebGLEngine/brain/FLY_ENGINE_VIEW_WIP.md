@@ -955,3 +955,33 @@ Registered number, confidence, and the read:
 | **P10** the gate's cost | <= 60 s on this machine | 70 | |
 
 **What a hold would say, and would not.** P5, P8 and P9 together decide where the next work goes: if the read is the frame, what helps is overlapping it with the next frame's dispatch (read frame N while dispatching N+1), not a faster kernel; if the pack is, what helps is a cache of the luminance, or computing it on the GPU from the RGB; if the dispatch-after-write is, the cube's transfer is the cost and the engine's own cube, which is already on the GPU, would not pay it. **Not said:** anything about the engine's own capture (a browser's cube read back from a GPU texture is another cost, not measured here), another GPU than the rig's, a cube other than 256, the CPU of a machine other than the rig's. **What stays unchanged:** the first, the table and the two-pass kernels, their gates, 14.3's numbers.
+
+### 15.1 RESULT on SwiftShader, the read (2026-12-13: the tool and the gate were committed at `4eabc6e65`, 72 rows, the registered run UNREAD; then I ran the command once at its registered defaults, `node tools/ship/flyGatherFrame.mjs`, size 256, 3 warm-up and 20 timed frames in each loop, and read the whole of what it printed. SAID FIRST, BELOW)
+
+**What I saw before the read, said plainly.** (1) The structure of a `--size 64 --reps 2 --warmup 1` smoke run: that `FRAME_JSON` parses, 1515 axes, 4545 words written, the 3 spare words untouched, the five part names. No time. (2) The gate's first run had 4 red rows of 72, all in the gate's own expectations (three expected the wrong read-back token from the fake; one compared the clean loop's frame with the partitioned loop's dispatch median, two different loops, which is not an invariant); it printed no number, and the gate was run with its `----` lines filtered out each time. (3) The gate's wall clock, which `time` printed: 14.0 s and 13.4 s on the two runs I timed (the device section there runs 10 timed frames and 2 warm-ups, the command's 20 and 3 being the registered read), so **P10 HELD** (60 s forecast at 70 percent). The gate's own section 7 was filtered out and is not what I read.
+
+**The run** (adapter `google / swiftshader / SwiftShader driver 5.0.0`, SOFTWARE; cube 256 x 256 x 6, pose P1, 1515 axes, parallel two-pass, panorama 1024 x 512, 2 x 2 sub-samples; built in 137.5 ms, uploaded in 18.1 ms; 4545 of 4545 words written, the 3 spare words untouched):
+
+| part | median (min, max) ms |
+|---|---|
+| (a) PACK | 5.42 (3.95, 8.27) |
+| (b) WRITE, the call | 0.65 (0.56, 2.26) |
+| (c) DISPATCH after a write | 181.8 (145.7, 267.5) |
+| (d) READ | 0.48 (0.33, 12.2) |
+| (e) UNPACK | 0.05 (0.03, 0.38) |
+| the sum of the five medians | 188.4 |
+| the partitioned frame (the five parts of each frame summed) | 191.1 (155.8, 274.9) |
+| the clean frame (the clock read only at the start and the end) | 180.0 (149.4, 261.5) |
+| the REUSE frame (dispatch, read, unpack) | 182.1 (162.8, 215.5) |
+| the dispatch alone (no write before it) | 160.0 (136.8, 208.2) |
+
+**The grade.** On a software adapter P1 to P3 are graded and P4 to P9 are NOT READ, as registered:
+* **P1 HELD** (90 percent): the five medians sum to 188.4 ms against the clean frame's 180.0, ratio 1.046, inside the 10 percent. Nothing sits unmeasured between the parts on this adapter. The partitioned frame (191.1) is 6 percent over the clean one (180.0), which is less than the spread inside either loop (min to max 156 to 275 and 149 to 262), so the six clock reads of a frame are not shown to cost anything here, and not shown to cost nothing.
+* **P2 MISSED** (75 percent): the pack is 5.42 ms against 4. My point estimate of 1.5 ms on the rig was a guess that I never measured, and on this machine the 393,216-texel luminance loop costs 13.8 ns a texel (5.42 ms over 393,216). The distribution's floor is 3.95 ms, just under 4, so it is the median that misses, not the best frame. P2 is registered for any device, so **the rig's pack is graded again from its own run and recorded as its own row; this miss is not moved or averaged away.**
+* **P3 HELD** (90 percent): the unpack is 0.05 ms against 0.1.
+* **P4 to P9 NOT READ**: the numbers above are printed, as the register said they would be, and are not graded. In particular I do not read P6 off the dispatch-after-a-write (181.8) against the dispatch alone (160.0): on a software adapter the dispatch is the CPU running the kernel, there is no transfer for a write to defer, and the 22 ms between the two is smaller than the spread inside each (146 to 268 ms and 137 to 208 ms).
+* **P10 HELD** (70 percent): about 14 s of gate.
+
+**What this says, and does not.** The itemised frame closes (P1) on a device where nothing but the dispatch matters: the dispatch is 181.8 of 188.4 ms here (97 percent), so the miss on P2 is a miss of a number and its register meaning ("the luminance loop is the frame's cost, and 14.3's CPU half is mostly JavaScript") cannot be read on a machine where the kernel is the frame. That reading is the rig's. What the run does establish is that the tool's five parts add to the frame it measures, so the rig's read will be an itemisation and not a residue; and that the pack costs 5 ms on a CPU of this class, so a pack of 1.5 ms on the rig would need a faster CPU by 3.6 times, which is a larger jump than I would have believed without the read, and which I now put at no more than even odds. It does NOT say anything about where the rig's 9.6 ms goes: P4 to P9 are not read.
+
+**Not done and not claimed.** The sweep of the tool and of the gate; the rig's read of P4 to P9 and its own P1 to P3; the other GPUs; the two-pass kernel is still not wired into `flyEngineGpu`.
