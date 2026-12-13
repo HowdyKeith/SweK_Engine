@@ -1971,3 +1971,11 @@ Order of the four tasks: (89) the crab model's response to stripes moving UP (my
 **Verdict rule.** SUPPORTED if the mean up / down ratio of |s| / C2 over contrasts 0.6, 0.8, 1 is at least 1.10 at both G1 and G2. Otherwise NOT SUPPORTED (then the asymmetry lives elsewhere, e.g. in the interaction with the expanding ellipse edge or the later stages; untested).
 **Predictions.** P1 (ratio >= 1.10 both): 40%. The ratio lies within 0.9 to 1.1 at both (a symmetric estimate): 35%. Verdict SUPPORTED: 40%.
 **NOT CHECKED:** the later network stages, theta and the threshold, other stripe speeds, widths and duty cycles (a 1/2 duty stripe would test the profile explanation), G3, the exponential.
+
+
+## Round 97 RESULT (2026-12-13; one run of `brain/driftAsym97.mjs`, read once, output as printed)
+**NOT SUPPORTED** (P1 failed; the second prediction, a symmetric estimate within 0.9 to 1.1, held).
+- Mean over frames of s / C2: G1 down +0.2317, up -0.2456, static -0.0027; G2 down +0.2373, up -0.2386, static -0.0024. |s| / C2: G1 down 0.2317, up 0.2456, static 0.0092; G2 down 0.2373, up 0.2386, static 0.0080. The values are identical at all five contrasts (the estimate is normalised by the contrast energy).
+- Up / down ratio of |s| / C2: G1 1.060, G2 1.006 (mean over 0.6, 0.8, 1, same at every contrast).
+- *Inference.* The drift estimate is the same size for up- and down-moving bands within 6 percent at G1 and 1 percent at G2, so the larger drop of R for up-moving bands under "vertical" and "any" (Round 95) is not an asymmetry of the estimator. A 6 percent larger D^ at G1 could contribute a little at G1 but not at G2, where the same sign of effect exists in R. The asymmetry must lie downstream (the interaction of the divisive terms with the expanding edge, the threshold, or the later stages); I did not test where. The static bands' |s| / C2 is about 4 percent of the moving value, so the terms are nearly silent for static bands.
+**NOT CHECKED:** the later network stages, any ablation, other speeds and duty cycles, G3, the exponential.
