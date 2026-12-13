@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flywholeframe-7e78911b-tpzymr",
+ "kind": "gate",
+ "gate": "tools/ship/flyWholeFrame-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-13T18:42:27Z",
+ "commit": "7e78911b4e4c3688ad02f154e3c9c5e1dc0c8ed8",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Fly eye 2g: the whole frame on one device. Gate run on win32, hardware launch first; section 9 prints W1-W10 (read once). Registered 17, sweep 17.2."
+}
