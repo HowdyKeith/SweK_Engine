@@ -1,0 +1,13 @@
+{
+ "id": "gate-flycapturecost-2a4ccafb-tpzvcq",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 77.539,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-13T17:36:49.778Z",
+ "note": ""
+}
