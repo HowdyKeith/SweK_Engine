@@ -1503,3 +1503,31 @@ export function readTail146(cols, g = TAIL146) {
     const r2 = T <= -sig ? "THE FLY FALLS AGAINST THE MODEL: A FADING COMPONENT THE MODEL LACKS" : T >= sig ? "THE FLY RISES AGAINST THE MODEL" : "NO TAIL THE MODEL LACKS IS SEEN IN THIS WINDOW";
     return { r0: null, r1, r2, sig, F, T };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// PART 148 (brain/FLY_RETINOTOPY_RF_WIP.md, registered before this code; NOT BLIND, said there): is Part 147's fading component excitatory? The early half
+// [ramp end + 50, + 75 ms) of Figure S4A: the fly's level against its baseline (reading 1, a RECORD of printed numbers) and against the model's uninhibited level NONE (reading 2).
+export const EARLY148 = Object.freeze({ windowS: Object.freeze([0.05, 0.075]), minColumns: 2 });
+/** The fly's early level: the mean of the samples ([t ms, mV re baseline]) with t in [ramp + 50, ramp + 75) ms; usable if the half holds samples. */
+export function flyEarly148(trace, rampMs, g = EARLY148) {
+    if (!Array.isArray(trace) || trace.length < 2 || !(rampMs > 0)) throw new Error("lplc2Population.flyEarly148: a trace of [t ms, mV] samples and the ramp's length in ms");
+    const w = trace.filter((s) => s[0] >= rampMs + 1000 * g.windowS[0] && s[0] < rampMs + 1000 * g.windowS[1]);
+    return { usable: w.length > 0, n: w.length, F: w.length ? w.reduce((a, s) => a + s[1], 0) / w.length : null };
+}
+/** The model's early level (seconds): mean v over the half, each edge 1e-9 s early, less its own mean over t < 0. */
+export function modelEarly148(t, v, rampEndS, g = EARLY148) {
+    if (!Array.isArray(t) || t.length !== v.length || !(rampEndS > 0)) throw new Error("lplc2Population.modelEarly148: times and values of one length and the ramp's end in seconds");
+    const lo = rampEndS + g.windowS[0] - EDGE144, hi = rampEndS + g.windowS[1] - EDGE144, win = [], pre = [];
+    for (let k = 0; k < t.length; k++) { if (t[k] >= lo && t[k] < hi) win.push(v[k]); if (t[k] < -EDGE144) pre.push(v[k]); }
+    if (!win.length || !pre.length) throw new Error("lplc2Population.modelEarly148: the timeline does not cover the half and a stretch before t = 0");
+    return win.reduce((a, x) => a + x, 0) / win.length - pre.reduce((a, x) => a + x, 0) / pre.length;
+}
+/** READINGS 0-2 as registered, from the usable columns' { F, N, sigma }. */
+export function readEarly148(cols, g = EARLY148) {
+    if (!Array.isArray(cols) || cols.some((c) => ![c.F, c.N, c.sigma].every(Number.isFinite))) throw new Error("lplc2Population.readEarly148: usable columns as { F, N, sigma }");
+    if (cols.length < g.minColumns) return { r0: "TOO FEW COLUMNS", r1: null, r2: null };
+    const mean = (f) => cols.reduce((a, c) => a + f(c), 0) / cols.length, sig = mean((c) => c.sigma), F = mean((c) => c.F), X = mean((c) => c.F - c.N);
+    const r1 = F >= sig ? "THE FLY'S EARLY HALF IS ABOVE BASELINE" : F <= -sig ? "BELOW BASELINE" : "AT BASELINE WITHIN THE NOISE LINE";
+    const r2 = X >= sig ? "A DEPOLARISING DRIVE THE MODEL LACKS: THE FADING COMPONENT HAS AN EXCITATORY PART" : X <= -sig ? "THE FLY IS BELOW THE MODEL'S UNINHIBITED LEVEL" : "THE EARLY HALF CANNOT TELL AN EXCITATION FROM A SLOW INHIBITION";
+    return { r0: null, r1, r2, sig, F, X };
+}

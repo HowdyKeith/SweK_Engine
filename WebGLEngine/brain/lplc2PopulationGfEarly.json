@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 148",
+ "notBlind": "the fly's early-half levels were printed by Part 147 (reading 1 is a record); NONE's early level was not seen (said in Part 148)",
+ "from": [
+  "brain/lplc2PopulationGfEdgeVelocity.json",
+  "brain/lplc2PopulationGfS3c.json",
+  "brain/ache2019FigS4aTraces.json (sigma only; the fly's level is computed at --read)"
+ ],
+ "W_i1": 2.27,
+ "wStar": 1.11638379802461,
+ "windowS": [
+  0.05,
+  0.075
+ ],
+ "columns": [
+  {
+   "va": 100,
+   "sigma": 0.0599,
+   "N": 0.0017441908987112717,
+   "W": -0.5231536423396349,
+   "P": -1.0655572905088317
+  },
+  {
+   "va": 500,
+   "sigma": 0.0656,
+   "N": 0.017510299438372418,
+   "W": -0.5073875337999736,
+   "P": -1.0497911819691708
+  },
+  {
+   "va": 1000,
+   "sigma": 0.0609,
+   "N": 0.03584169450369204,
+   "W": -0.48905613873465414,
+   "P": -1.0314597869038513
+  },
+  {
+   "va": 2000,
+   "sigma": 0.0901,
+   "N": 0.02836325345485435,
+   "W": -0.49653457978349175,
+   "P": -1.0389382279526886
+  }
+ ]
+}
