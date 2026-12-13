@@ -14,14 +14,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { parseArgs, refusalLines } from "./cliArgs.mjs";
 import * as L from "./flyEyeLattice.mjs";
 import * as F from "../../brain/flyEyeView.mjs";
 import * as V from "../../brain/flyEngineView.mjs";
 import * as B from "../../brain/flyEyeToFrame.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyEyeMitsubaFlight]";
 export const MITSUBA_SPEC = Object.freeze({ values: { "--spec": "string", "--gather": "string", "--out": "string", "--read": "string" }, flags: [] });
 export const MITSUBA_FLIGHT = Object.freeze({ registered: "brain/FLY_ENGINE_VIEW_WIP.md", panoWidth: 512, panoHeight: 256, ss: 2, cutDeg: 10, engineMosaicFirstDeg: 46.3, committed: "brain/flyEyeViewMitsubaFlight.fev1.gz" });
@@ -45,7 +44,7 @@ export function flightSpec({ speed = B.STIM.speed } = {}) {
 /** The cells' values of every frame (an array of arrays, the loom's first) into the FEV1 bytes (gzip, no clock in it). `header` is merged into the stored json (scale, counts, cells are made here). */
 export function writeFev1(values, header = {}) {
     const frames = values.length, cells = frames ? values[0].length : 0;
-    if (!frames || values.some((v) => v.length !== cells)) throw new Error("writeFev1: every frame needs the same, non-zero count of cells");
+    if (!frames || !cells || values.some((v) => v.length !== cells)) throw new Error("writeFev1: every frame needs the same, non-zero count of cells");
     let scale = 0; for (const v of values) for (let k = 0; k < cells; k++) { if (!(v[k] >= 0)) throw new Error("writeFev1: a value is negative or not a number"); if (v[k] > scale) scale = v[k]; }
     if (!(scale > 0)) throw new Error("writeFev1: every value is 0");
     const h = Buffer.from(JSON.stringify({ ...header, frames, cells, scale: Math.fround(scale) }), "utf8"), out = Buffer.alloc(8 + h.length + 2 * frames * cells);
@@ -201,4 +200,3 @@ if (isMain) {
     }
     process.exit(0);
 }
-void ENG;
