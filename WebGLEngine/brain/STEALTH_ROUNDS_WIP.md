@@ -2027,3 +2027,12 @@ The Round 90 and 94 crab numbers are full-model simulations and already contain 
 **Verdict rule.** SUPPORTED only if all three hold: (P1) moving trials sit later than static by at least 0.05 in pos; (P2) the pos coefficient is negative with permutation p below 0.05; (P3) the moving coefficient shrinks by at least 50 percent when pos is added. Otherwise NOT SUPPORTED.
 **Predictions.** P1: 40%. P2: 30%. P3: 12%. Verdict SUPPORTED: 8%.
 **NOT CHECKED:** the true presentation order (unknown), the grey trials' order effects (grey is excluded because the gap is a striped comparison), per-crab habituation slopes, interactions with contrast, the stripe type's own run lengths.
+
+
+## Round 100 RESULT (2026-12-13; one run of `tools/trialOrder100Agg.py`, read once, output as printed)
+**NOT SUPPORTED** (P1 and P3 failed, P2 held).
+- Mean pos: moving 0.518, static 0.490, difference +0.028 (below the 0.05 of P1).
+- Logistic moving coefficient (striped trials, contrast dummies): without pos -0.435, with pos -0.450 (change -3.7 percent: it did not shrink; P3 failed). The pos coefficient is -1.560 (later trials respond less), within-crab permutation one-sided p 0.0002 (P2 held).
+- *Inference.* Under the assumption that the file order is the presentation order (unverified), responses fall strongly across a crab's session, but moving and static trials are spread almost equally over it (+0.028), so the order does not account for the moving-below-static difference (the coefficient is unchanged). The result does not weaken the Round 77 and 78 findings of a gap at high contrast.
+- *Inference.* The strong order effect is itself notable: if real, it is a habituation or a sorting-by-response artefact of the file. It affects every held-out score of Rounds 85 to 92 only if it differs by condition, which this round suggests it does not (+0.028); I did not rerun them with a position term.
+**NOT CHECKED:** the true presentation order, grey trials, per-crab slopes, order by contrast, whether the decline is a property of the file (e.g. rows sorted within a crab by something related to response).

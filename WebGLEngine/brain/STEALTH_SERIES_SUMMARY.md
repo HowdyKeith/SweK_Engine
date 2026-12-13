@@ -1,4 +1,4 @@
-# The stealth series, summarised (96 rounds, numbered 1 to 99; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (97 rounds, numbered 1 to 100; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -142,6 +142,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 97 | is the drift estimate itself larger for up-moving bands (the cause of the variants' lower up response)? (stimulus and `segmentDrift` only) | NOT SUPPORTED (|s|/C2 up/down 1.060 at G1, 1.006 at G2; the estimate is symmetric within 6 percent, so the asymmetry lies downstream) |
 | 98 | ablation of the variant's up/down asymmetry (60 runs: g only, q only, neither) | NOT SUPPORTED (with both terms off, up is already lower than down: dR -0.024 G1, -0.015 G2; the terms double it at G1 (-0.052) and add nothing at G2; so most of it is in the base network, not in the direction-blindness) |
 | 99 | stage-locating: texture term and grouping/adaptation probe, h 0 ablation (20 runs) | NOT SUPPORTED (texture term identical for up and down, ratio 1.001; with h 0 the up/down asymmetry is as large, dR -0.029 G1, -0.026 G2; m is 2.4 percent larger for up yet the alarm later; the carrier is not located, the asymmetry is about one to two frames of alarm time) |
+| 100 | trial order (file row order within a crab, unverified as presentation order) as an explanation of the moving-below-static gap | NOT SUPPORTED (moving and static trials sit at the same position, +0.028; the moving coefficient -0.435 is unchanged by position, -0.450; responses do fall with position, coefficient -1.56, p 0.0002) |
 
 
 ## 9. Reproducing
