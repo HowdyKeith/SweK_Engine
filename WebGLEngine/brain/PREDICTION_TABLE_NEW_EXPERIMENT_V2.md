@@ -79,10 +79,25 @@ Produced by `python3 -I tools/predTable96.py` from committed runs and flows (no 
 | Zhou inward unit T 1.25 s | +0.042 | -0.020 | -0.032 | -0.004 | 7744 | 2933 | 195443 |
 | Zhou inward unit T 2.5 s | +0.037 | +0.013 | +0.011 | +0.008 | 17407 | 25057 | 43309 |
 
+## Decomposition of the default crab model's up - down at G1 (Rounds 98 and 99; terms off = g 0, q 0, h 1, same theta)
+
+| quantity (hi probability) | value |
+|---|---|
+| default down | 0.507 |
+| default up | 0.772 |
+| terms-off down | 0.830 |
+| terms-off up | 0.772 |
+| default up - default down | +0.265 |
+| = base asymmetry (terms-off up - terms-off down) | -0.058 |
+| + effect of the terms on down-moving bands (terms-off down - default down) | +0.323 |
+| default up - terms-off up (the terms do not act on up-moving bands) | +0.000 |
+
+
 ## Reading (inferences from the numbers above, labelled)
 
 - *Inference.* Up versus down is the cleanest discriminator: the default crab model predicts a clearly higher response for up-moving bands, the Zhou unit predicts none (see the 'up - down' column).
 - *Inference.* The direction-blind crab variants (Round 95) predict the OPPOSITE sign to the default crab model for up versus down at G1 (up LOWER than down by 0.18 in probability, against +0.27 for the default): up-moving bands mask even more than down-moving ones in them. So up versus down separates three outcomes: default crab (up clearly higher), direction-blind crab (up clearly lower), Zhou unit (no difference). Each needs about 50 to 110 trials per arm for the crab outcomes and thousands for the Zhou null (floor, clustering ignored).
+- *Inference (Round 98).* The crab model's base network (drift and motion terms off) already predicts a LOWER response to up-moving than to down-moving bands; the default crab model's large up-minus-down difference is therefore produced entirely by the drift and motion terms lowering the response to DOWN-moving bands, and the base asymmetry subtracts from it (see the decomposition). The Round 90 numbers were full-model simulations, so they already include the base asymmetry and are not changed; what changes is their interpretation: an animal result of up above down would support the down-only terms, not the base network.
 - *Inference.* Sideways bars separate the families less than up-moving bands (Round 94); I would not spend trials on them first.
 - *Not blind and not independent:* the crab constants were chosen using these animals (Rounds 56 to 58, 87); the Zhou readout is fitted on the same grey trials. A model-free reading of a new experiment is the within-crab comparison up versus down; this table only says which models would be embarrassed by which result.
 

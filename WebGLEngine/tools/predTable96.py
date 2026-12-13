@@ -11,11 +11,12 @@ KS = ("plain", "static", "down", "up", "right", "left"); hi = lambda v: float(np
 def nper(p1, p2):
     if abs(p1 - p2) < 1e-6: return float("inf")
     pb = (p1 + p2) / 2; return (1.96 * np.sqrt(2 * pb * (1 - pb)) + 0.8416 * np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 / (p1 - p2) ** 2
-M = {}
+M = {}; M_R1 = None
 for geo in ("G1", "G2"):
     nm = lambda c: f"CVu_g30_h1_k300_q100_t0.03_wc{c_(c)}"; j = {c: json.load(open(f"brain/crabCV56Runs/{geo}/{nm(c)}.json")) for c in CS}
     R = {"plain": [Rv(j[c]["none"]) for c in CS], "static": [Rv(j[c]["static"]) for c in CS], "down": [Rv(j[c]["moving"]) for c in CS], "up": [Rv(json.load(open(f"brain/crabDir89Runs/{geo}/{nm(c)}_up.json"))["moving"]) for c in CS]}
     for k in ("mr", "ml"): R[{"mr": "right", "ml": "left"}[k]] = [Rv(json.load(open(f"brain/crabAxis94Runs/{geo}/S_g30_{k}_wc{c_(c)}.json"))["alarm"]) for c in CS]
+    if geo == "G1": M_R1 = R
     a, b = fit(np.array(R["plain"])[gi], yg); M[f"Crab (default, down-only terms) {geo}"] = {k: np.array([sig(a + b * v) for v in R[k]]) for k in KS}
     if geo == "G1":
         for mode in ("vertical", "any"):
@@ -38,9 +39,16 @@ L += ["## Contrasts a new experiment would test (hi = mean probability at contra
 fm = lambda n: "inf" if n == float("inf") else f"{n:.0f}"
 for name, P in M.items():
     h = {k: hi(P[k]) for k in KS}; L.append(f"| {name} | {h['down'] - h['static']:+.3f} | {h['up'] - h['down']:+.3f} | {h['right'] - h['down']:+.3f} | {h['right'] - h['left']:+.3f} | {fm(nper(h['down'], h['up']))} | {fm(nper(h['down'], h['right']))} | {fm(nper(h['right'], h['left']))} |")
+# Round 98/99 decomposition at G1 (theta 0.03 as in the table; G2's ablation runs used theta 0.1, so G2 is not decomposed): the default crab model's up and down with the drift and motion terms switched off (g 0, q 0; driftMode is irrelevant then) from brain/crabAbl98Runs 'none'
+Rn = {k: [Rv(json.load(open(f"brain/crabAbl98Runs/G1/none_{k}_wc{c_(c)}.json"))["alarm"])  for c in CS] for k in ("down", "up")}
+a, b = fit(np.array(M_R1["plain"])[gi], yg); Pn = {k: np.array([sig(a + b * v) for v in Rn[k]]) for k in Rn}; P0 = M["Crab (default, down-only terms) G1"]
+dec = {"default down": hi(P0["down"]), "default up": hi(P0["up"]), "terms-off down": hi(Pn["down"]), "terms-off up": hi(Pn["up"])}
+L += ["", "## Decomposition of the default crab model's up - down at G1 (Rounds 98 and 99; terms off = g 0, q 0, h 1, same theta)", "", "| quantity (hi probability) | value |", "|---|---|"] + [f"| {k} | {v:.3f} |" for k, v in dec.items()]
+L += [f"| default up - default down | {dec['default up'] - dec['default down']:+.3f} |", f"| = base asymmetry (terms-off up - terms-off down) | {dec['terms-off up'] - dec['terms-off down']:+.3f} |", f"| + effect of the terms on down-moving bands (terms-off down - default down) | {dec['terms-off down'] - dec['default down']:+.3f} |", f"| default up - terms-off up (the terms do not act on up-moving bands) | {dec['default up'] - dec['terms-off up']:+.3f} |", ""]
 L += ["", "## Reading (inferences from the numbers above, labelled)", "",
 "- *Inference.* Up versus down is the cleanest discriminator: the default crab model predicts a clearly higher response for up-moving bands, the Zhou unit predicts none (see the 'up - down' column).",
 "- *Inference.* The direction-blind crab variants (Round 95) predict the OPPOSITE sign to the default crab model for up versus down at G1 (up LOWER than down by 0.18 in probability, against +0.27 for the default): up-moving bands mask even more than down-moving ones in them. So up versus down separates three outcomes: default crab (up clearly higher), direction-blind crab (up clearly lower), Zhou unit (no difference). Each needs about 50 to 110 trials per arm for the crab outcomes and thousands for the Zhou null (floor, clustering ignored).",
+"- *Inference (Round 98).* The crab model's base network (drift and motion terms off) already predicts a LOWER response to up-moving than to down-moving bands; the default crab model's large up-minus-down difference is therefore produced entirely by the drift and motion terms lowering the response to DOWN-moving bands, and the base asymmetry subtracts from it (see the decomposition). The Round 90 numbers were full-model simulations, so they already include the base asymmetry and are not changed; what changes is their interpretation: an animal result of up above down would support the down-only terms, not the base network.",
 "- *Inference.* Sideways bars separate the families less than up-moving bands (Round 94); I would not spend trials on them first.",
 "- *Not blind and not independent:* the crab constants were chosen using these animals (Rounds 56 to 58, 87); the Zhou readout is fitted on the same grey trials. A model-free reading of a new experiment is the within-crab comparison up versus down; this table only says which models would be embarrassed by which result.",
 "", "**NOT CHECKED:** clustering by crab (a design effect would raise every n; Round 93 used the within-crab structure only for the held-out gain, not for this), other speeds, widths, bar counts and oblique stripes, G3 and the exponential, trial order effects, Zhou unit with M greater than 1, any animal.", ""]
