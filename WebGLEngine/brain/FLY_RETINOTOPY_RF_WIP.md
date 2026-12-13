@@ -6961,3 +6961,17 @@ Why about even: Parts 146 to 149 found a component the model lacks, but could no
 - **Search summaries are not sources.** One named Ache 2019 "Wu et al.". Nothing in them is used as a fact beyond pointing at papers.
 - **Tier 2, noted for later, not accepted:** S3C's caption reads "the static disk presentation in (A)". So Ache 2019 Figure S3A may hold Giant Fibre traces to held discs: tier 2's stimulus. Its genotype is not known from anything committed, and tier 2 needs CONTROL flies. The supplement was looked at whole earlier in this record ("Read in full", near the top), so S3A would not be unseen in that sense, though no number was ever taken from it. If it is considered, its legend is checked first, and this is said in its acceptance addendum.
 - **Status:** Part 150 stays registered and unrun.
+
+### Part 150 addendum 2: McFarland et al. 2024 screened from Keith's upload, 2026-12-13. NOT A FIGURE FOR THIS TEST.
+
+- **What was received.** Keith uploaded:
+  - the PubMed record of Ache et al. 2019 (PMID 30827912; abstract and metadata only, not the supplement, so it adds nothing for S3A);
+  - McFarland, Jang, Smolin, Hina, Parisi, Davis, Mosca, Godenschwege, Nern, Kurmangaliyev and von Reyn, "Axon arrival times and physical occupancy establish visual projection neuron integration on developing dendrites in the Drosophila optic glomeruli", eLife reviewed preprint 96223 v1 (2024).
+- **How it was screened.** The PDF was turned to text with `pdftotext`; no page was rendered as an image. Only lines naming LPLC2 or LC4 with a silencing or ablation word, the recording-method lines and one figure legend were read.
+- **Finding:**
+  - The paper's adult Giant Fibre recordings to looms (Figure 4I to K) are in flies with **LC4 alone** ablated. Kir2.1 is driven by LC4_4-split-GAL4 through development, and LPLC2 is kept (labelled by LPLC2-LexA for imaging).
+  - Both cells are not silenced together, so it is **NOT A FIGURE FOR THIS TEST**. Its other traces are pupal ex-plant recordings (Figure 3G, H), not to a visual stimulus.
+- **What was seen that the screen did not need:** the Figure 4 legend lines printed for the genotype included panel K's statistics (p-values for loom peak amplitudes, control against LC4-ablated, N = 6 to 8).
+  - That is a peak-amplitude comparison, not an onset, and it is in a genotype this test cannot use.
+  - It is recorded here so that nothing about this paper is later called unseen.
+- **Status:** no tier 1 figure is known. Part 150 stays registered and unrun. Ache 2019 Figure S3A remains a possible tier 2, legend first; the supplement itself would be needed.
