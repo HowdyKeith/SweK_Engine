@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyenginegpu-5a2ed70a-tq00ja",
+ "kind": "gate",
+ "gate": "tools/ship/flyEngineGpu-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-13T19:23:34Z",
+ "commit": "5a2ed70a8d0ffb73e9edf383937bdac5a22dfcce",
+ "by": "vm",
+ "note": "fly eye 2h: register 18 R1-R5 (two-pass kernel on the flight, hardware read)"
+}
