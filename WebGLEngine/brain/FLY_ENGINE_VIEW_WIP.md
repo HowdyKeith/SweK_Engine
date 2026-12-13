@@ -1294,3 +1294,46 @@ The 40 were: a pose without f or without l (in the builder and in setPose, each 
 **Not done and not claimed:** the rig's read (a gate request, `--platform win32`, next); W5 to W10; a flight; the kernel in `flyEngineGpu`. 
 
 **The win32 spelling probe** (`winPathLintCmd.mjs --probe --changed`, 15 gates, each plain and under the win32 shim): 0 red each way for every one, including `flyWholeFrame-selfcheck.mjs` (plain 0 red, exit 0; shim 0 red, exit 0); **`PROBE: no gate answers differently under the win32 spelling`**. It ran over the gate at md5 `ba0488c6`; the two edits after it are comments in the gate's header (the count 144 and 538 for round 1, above).
+
+### 17.3 RESULT on the rig, the read (2026-12-13: the gate request `gate-flywholeframe-7e78911b-tpzymr` at `7e78911b4e`, the gate run on win32 by peer "Greener": status ok, exit 0, a 68.3 s job, the gate's own clock 23.1 s, 194 of 194 rows, read ONCE at its section 9)
+
+**What I saw before the read, said plainly:** nothing from the rig. What I had seen of this experiment is 17.1 (the SwiftShader read) and 17.2's three numbers of my own (the answer key's mean, with and without the ball, and the page's twin mean at size 32). **The module that ran here is the one of 17.2, with the luminance buffer filled with the sentinel before the GPU frame**; the SwiftShader accuracy of 17.1 was taken without it, so W1 to W3 below are the first read WITH it.
+
+**The adapter: `nvidia pascal`, hardware (software false). The hardware launch ran; there was no fallback to the default launch.** No page error, the report JSON-clean, and the coarse wiring row passed (the twin's mean 0.5761 against the answer key's 0.5748, a gap of 0.0013 against the 0.006 the row allows). Medians, with min and max, ms (cube 256, 1515 axes, a 1024 x 512 panorama of 2 x 2 sub-samples, 3 warm-ups and 20 timed frames in each loop):
+
+| part | median | min, max | my point estimate in 17 |
+|---|---|---|---|
+| (R) the six renders | 4.00 | 3.30, 5.00 | 2.5 |
+| (GR) the GPU route of 16 | 5.10 | 3.50, 7.00 | 3.0 |
+| (G) the gather alone, in the page | 3.00 | 2.40, 4.10 | 1.8 |
+| **(F) the GPU frame** | **6.35** | 4.90, 10.0 | 4.8 |
+| (FC) the CPU frame | 46.5 | 33.7, 84.0 | 21 |
+| built once: the pipelines, the uploads | 92.0, 16.5 | | |
+
+Accuracy, in percent of full scale over the 1514 body axes: the GPU frame against the CPU twin median **5.96e-6**, p95 9.66e-5, max **2.69e-2**, the pixel counts equal in 98.7 percent of axes and never more than 1 apart, the axis straight ahead 5.96e-6 (2536 pixels each); the CPU frame against the twin the same three figures; **the GPU frame against the CPU frame at every axis: 5.96e-6**. Liveness: 4545 of 4545 words written, the 3 spare words untouched. The twin's picture: mean 0.576, all 1515 values above zero.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **W1** | the page's eye values against the CPU twin: median <= 0.001 and max <= 0.1 percent | 85 | 5.96e-6 and 2.69e-2 | **HELD** |
+| **W2** | the GPU frame and the CPU frame agree to 0.001 percent at every axis | 85 | 5.96e-6 | **HELD** |
+| **W3** | all 3n words written, the 3 spare words untouched | 95 | 4545 of 4545, untouched | **HELD** |
+| **W4** | (F) within 15 percent of (GR) + (G) | 70 | 6.35 against 5.10 + 3.00 = 8.10, ratio **0.784** | **MISSED** |
+| **W5** | (G) the gather in the page <= 2.5 ms | 70 | 3.00 | **MISSED** |
+| **W6** | (F) <= 16.7 ms | 90 | 6.35 | **HELD** |
+| **W7** | (F) <= 6.5 ms | 60 | 6.35 | **HELD**, by 0.15 ms |
+| **W8** | (F) within 25 percent of (GR) + 1.30 | 60 | 6.35 against 6.40, ratio 0.992 | **HELD** |
+| **W9** | (F) at most 0.35 of (FC) | 75 | 6.35 against 46.5, ratio 0.136 | **HELD** |
+| **W10** | (FC) between 12 and 40 ms | 70 | 46.5 | **MISSED** |
+| **W11** | the gate's cost <= 150 s | 50 | 23.1 s | **HELD** |
+
+**Eight held, three missed.** By the confidences registered the expected number of holds was 8.10, so the count is as forecast; the misses are W4 (70), W5 (70) and W10 (70). **All five of my point estimates were low** (R by 38 percent of the read, GR by 41, G by 40, F by 24, FC by 55): the same direction as the two misses of 16 (Q5, the CPU route, and Q6, the luminance pass), and I did not move them after 16.3 said so. 16.3's disclosure said W7 and W10 were likelier to miss and W6 and W9 to hold: W10 missed, W6 and W9 held, and **W7 held, narrowly**.
+
+**What it says, and what it does not.**
+* **The gather runs in the engine's own page, on a card, on the luminance the engine's own passes made, and is right.** With the sentinel fill in, W1 to W3 hold: the GPU frame's own passes make its picture. The largest error against the twin (2.69e-2) is the same to three figures here, on a card, as on SwiftShader in 17.1, for the GPU frame and the CPU frame alike: on two devices and two luminances it does not move, so it belongs to what they share (the WGSL arithmetic in f32 against the f64 twin) and not to a device or to the luminance pass. That is a reading of two sets of printed numbers, not a test of where it arises.
+* **The whole frame is 6.35 ms: 38 percent of one 60 Hz frame** (W6), and the CPU frame is 46.5 ms, 7.3 times it and nearly three frames. The GPU route is the one that fits in a frame; the capture route does not.
+* **W7 held by 2.3 percent of the bound** (6.35 against 6.5), on a median of twenty whose min and max are 4.90 and 10.0. A rerun can land either side of 6.5. It is not a finding that the frame is under 6.5.
+* **W4 missed the other way from SwiftShader:** the loops measured apart sum to MORE than the frame that does them together (8.10 against 6.35, 1.75 ms, ratio 0.784), where on SwiftShader (17.1) they summed to less (ratio 1.197). **A reading, untested:** (GR) and (G) each end in their own wait (the wait for the six luminance passes; the map of the output), and (F) has ONE, after the gather, so summing the loops counts that round trip twice. What the printed numbers do say is that the gather costs about **1.25 ms inside the frame** (F - GR = 6.35 - 5.10), against 3.00 alone, and that 1.25 is close to the 1.30 that 15.3 measured in node-webgpu (which is why W8 held at 0.992). That closeness is the numbers agreeing; it does not test the wait explanation. The 17.1 guess (the six renders evicting what a CPU rasteriser's gather reads) was about SwiftShader and is neither confirmed nor refuted here.
+* **W5 missed: the gather alone is 3.00 ms in the page, 2.3 times 15.3's 1.30 in node-webgpu.** I have not itemised the difference (this loop has its own submit, map and unpack on this device, and the engine's page and node's are different runtimes). Untested.
+* **W10 missed: the CPU frame is 46.5 ms.** 16.3 read the CPU route at 40.0 and the gather at about 1.3, a composition of about 41.3; the measured frame is 5.2 ms above it. Its max is 84.0. Two runs of the same rig: (R) 3.30 then 4.00 and (GR) 5.55 then 5.10, so run to run, at this size, the medians move by the order of a few tenths of a millisecond to a millisecond; that is two readings, not a measure of the noise.
+
+**Not said:** anything about another GPU, a flight (the loops draw one pose of one static scene), the kernel in `flyEngineGpu`, webgl2 (it has no compute), GPU timestamps (every time here is a wall clock around awaited steps), the serial variant, a real fly eye's axes, or why W4 and W5 missed. **Not done:** the round that wires the two-pass kernel into `flyEngineGpu` (2h); a changing scene and GPU timestamps (2i). "Hold off on any decider rounds" still stands.
