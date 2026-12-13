@@ -535,3 +535,39 @@ What this says, and how far:
 **A defect found by the gate while it was written, not by the sweep:** a zero-width `blurFrames` divided by zero. The module now returns copies for a width that is not positive.
 
 **Where stage 3 stands.** The bridge, the command, the post-read controls and both gates are committed and swept. The Giant Fiber fires for the engine's eye's loom (generic eye and Zhao's, through the answer key and through the engine's own render) and for neither control; F5 missed, and the controls say that the eye's blur is enough to explain why. What stands unasked: the ground's flow, a flight, both eyes, the left lobe, the calibrated positions of Part 47 and 48, a different r/v, and whether a real fly would escape.
+
+## 12. STAGE 4: MITSUBA'S OWN RAYS AS THE OFFLINE REFERENCE FOR THE FLIGHTS (registered 2026-12-13, before the script, the tool or the gate exists)
+
+**The question.** Stage 3 put the engine's looming ball through the eye into the connectome fly, and every number in it came from this tree's own code: the answer key's ray caster, the pose arithmetic, the panorama's layout, the gather. The first Mitsuba reference (register `FLY_EYE_VIEW_WIP.md`, E9 and E10) checked that code on one static scene with a ground, a sun and a ball at one distance. **Does an independent renderer's own rays, on the stage 3 flights (the loom, and the pass), give the same eye values, and so the same Giant Fiber verdict as the answer key?** If the key had a frame error, a sign error in the pose, or a mistake in the ball's place along the flight, the model's verdict would carry it and nothing so far would say.
+
+**What I have seen (said before registering).** Mitsuba 3.9.1 installs from pip into a scratch virtual environment (outside the repository). Its `aov` integrator returns, for each ray, the first hit's position and shading normal (I traced one test sphere and read that the hit lay on it). One flight frame (six faces of 516 x 516 rays, one ray a pixel, then the equirectangular resampling at 512 x 256 with 2 x 2 subsamples) takes about 1.2 s on this machine. **I have read no value of a flight from Mitsuba, and none of its eye values.**
+
+**What Mitsuba is and is not asked to do, said plainly.** The engine's colours are DISPLAY-REFERRED 8-bit values (`flyEngineView.mjs` says so in its header): a ball whose shade is `0.25 + 0.75 max(0, n . l)` from a point light at (10, 30, 5) under a sky that is brighter than the ball's ambient. A path tracer lighting a diffuse ball in a constant sky cannot reproduce that, and agreement with it would say nothing about the engine. So Mitsuba is asked for what only a ray caster can be wrong about: **the first hit of each ray, its position and its normal** (the `aov` integrator: no light transport, no BSDF), and the engine's own shade formula is applied to them (the same line, `lambert = ambient + (1 - ambient) max(0, n . l)`, written in Python and held to the JavaScript `shadeAt` by a table the gate reads). A ray that hits nothing is the sky's luminance. Everything geometric is Mitsuba's: the silhouette, the depth ordering, where the ball is on the sphere of directions, the face-to-face stitching of its cube.
+
+**The design.**
+* **The spec** is written by the tree's own modules (`flyEngineView.makePose`, `dirOf`, `toFly`, the stage 3 flights): per frame the ball's centre in the FLY frame (+x front, +y left, +z up), its radius, the lamp's position in the same frame, and the colours. Python reads the spec and holds none of the engine's pose code, so a pose error cannot be shared.
+* **Mitsuba** (`tools/flyEyeMitsubaFlight.py`, run by hand in a scratch environment, the gate never imports it) renders each frame as six `perspective` faces at 512 px with a 2 px margin, one ray a pixel, and resamples to the 512 x 256 equirectangular layout the module reads (the existing `flyEyeMitsuba.py` resampler, 2 x 2 subsamples, as the key's panorama has). One panorama a frame, 157 for the loom and 157 for the pass, into a scratch folder.
+* **The gather** is the module's own (`flyEyeView.eyeView`, generic eye, 757 cells), by a node tool, which writes the cells' values for every frame into ONE committed file (`brain/flyEyeViewMitsubaFlight.fev1.gz`: a header and 314 x 757 sixteen-bit values). **That file is committed first, unread**; the comparison and the model are read afterward, once.
+* **The comparison** is against the answer key's eye values for the same frames (`flyEyeLattice.keyValues`, panorama 512), and then the Mitsuba values go through the stage 3 bridge and model (`runExperiment`, both variants) beside the key's.
+* **Not committed:** the panoramas, the pictures. The generic eye holds none of Zhao's values, and the real map is not used in this stage.
+
+**Forecasts, written before any Mitsuba value of a flight is read (probability that it holds):**
+
+| # | What | P |
+|---|---|---|
+| M1 | The Python shade equals the JavaScript `shadeAt` on the table of 24 (normal, point) pairs the gate reads: to 1e-12 | 97% |
+| M2 | The cells that do NOT touch the ball (axis farther than the ball's half angle plus 10 degrees from its centre) read the same from Mitsuba and the key: every one within 0.01 percent of the sky's luminance, in every frame of both flights | 90% |
+| M3 | The cells that touch the ball: the difference from the key, as a percentage of the sky's luminance 0.68447, has a median of at most 0.5, a 95th percentile of at most 2, over all such cell-frames of both flights | 70% |
+| M4 | The largest difference of any cell in any frame is at most 6 percent of the sky's luminance | 65% |
+| M5 | The Giant Fiber's verdicts from the Mitsuba values equal the key's for all twelve cases (the loom fires in the mosaic and the smooth, the recede and the pass are silent in both) | 85% |
+| M6 | The first spike's frame from the Mitsuba values is within ONE frame of the key's, in both variants | 80% |
+| M7 | ...and is the SAME frame in both variants | 55% |
+| M8 | The loom's spike counts from the Mitsuba values are within 25 percent of the key's (90 and 90) in both variants | 65% |
+| M9 | The mosaic's first spike from the Mitsuba values lies nearer the key's angle (50.5 degrees) than the engine's own render's (46.3): the tie-break for stage 3's F6 note | 65% |
+| M10 | Rendering both flights (314 frames) takes 15 minutes or less on this machine | 75% |
+| M11 | The committed file is 600 KB or less | 85% |
+| M12 | The new gate runs 120 s or less | 50% |
+
+**What each would say.** M1 missed: the formula in Python is not the engine's; nothing after it means anything. M2 missed: the two renderers disagree about the sky, or the gather reads a panorama different in layout, which would be the frame or the resampling and not the ball. M3 or M4 missed with M2 held: the ball's silhouette or its shading differs, which is a finding about the key's ray caster (or about the resampling's antialiasing at the silhouette, which a half-pixel shift would show as a systematic sign) and would be looked at before anything else. M5 missed: the key's verdict is not the independent ray caster's, and stage 3's result stands on one renderer's frames. M6 and M7 missed with M5 held: the model's first spike is sensitive to a difference too small to see in the values. M8: the same. M9 either way: it says whether the engine's size-64 cube or the key is nearer an independent caster for the mosaic. M10 to M12 are costs.
+
+**Not asked here:** the physically based shading (a path tracer cannot reproduce the display-referred colours, said above), the ground's checker (the flights have the ground off, as in stage 3; the first reference had the ground), the acceptance function's width (a biological parameter, not a rendering one: the gather's arithmetic is what stage 1 checked), the real eye's map, the engine's render, a different speed.
