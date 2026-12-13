@@ -2000,6 +2000,28 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **What a result would not say.** Three sets of 60, one battery, ships told exactly, one band (0 m), seeds from one generator. PROMOTE says the rule was met, not that the arm is better for every mission or on other batteries or traffic; HOLD and DO NOT PROMOTE leave `avoid@2.5` in place and close nothing about the arm.
 
+## FOLLOW-UP 32 [SERIES B]: RESULT (HELD32 flown ONCE, 2026-12-13: 60 missions of 900 to 1,050 m from seed 20,661, no seed skipped, 5 arms, 300 flights, `brain/subAvoidEdgeCheapHeld32.jsonl`, committed in the commit "HELD32 flights (300), read once" after the one reading): **PROMOTE as registered: D1 to D5 all hold, D1 at its line**
+
+| arm | done | energy-out | collided (ship, berg) | left | median t (s) | J/m |
+|---|---|---|---|---|---|---|
+| uncapped reference | 9 | 29 | 17 (11, 6) | 5 | 387 | 2728 |
+| fixed @2.5 | 41 | 1 | 12 (10, 2) | 6 | 476 | 1960 |
+| `avoid@2.5` | 45 | 2 | 7 (4, 3) | 6 | 497 | 2007 |
+| `avoidedge@2.5` (FOLLOW-UP 29's) | 33 | 21 | 6 (3, 3) | 0 | 505 | 2027 |
+| **`avoidedge0@2.5`** | **49** | **1** | **7 (4, 3)** | **3** | 498 | 2005 |
+
+**The registered tests, the designated-to-be arm against `avoid@2.5`.** **D1 FEWER EXITS holds, at its line** (3 against 6, 3 fewer, 3 asked). **D2 MORE MISSIONS holds** (49 against 45, 4 more, 2 asked). **D3 THE COLLISIONS STAY GONE holds** (7 against 7). **D4 THE BATTERY HOLDS holds** (energy-out on 1 of 60, at most 3 asked). **D5 THE THREE SETS POOLED holds** (completions 153 against 137, 17 gained to 1 lost, exact sign test p 0.0001, below 0.01; collisions 16 against 16). **Verdict: PROMOTE.**
+
+**Checks first.** The controls held (25 flights).
+
+**Predictions scored.** P1 held (85). P2 held (D1, 60). P3 held (D2, 65). P4 held (D3, 75). P5 held (D4, 70). **P6 held** (PROMOTE, registered at 30 percent). P7 held (D5, 85). P8 held (exits 3 against 6, 85). P9 held (done 49 against 45, 80). **P10 missed** (at least one completion lost against `avoid@2.5`, 35: none lost, 4 gained to 0). P11 held (pooled energy-out 6 against 6, at most plus 2, 60). P12 held (the new trigger on 8,746 ticks against `avoidedge@2.5`'s 57,362, under a fifth, 55).
+
+**Post hoc, labelled.** Against `avoid@2.5`, 5 of 60 missions end differently: **4 left to done** (20684, 20696, 20699, 20711) and **1 energy-out to left** (20719, an `avoid@2.5` energy-out the new arm does not finish either, ending outside the region instead). Paired on completion: 4 gained, 0 lost (p 0.125); against `avoidedge@2.5`: 18 gained, 2 lost (p below 0.001); against fixed @2.5: 14 gained, 6 lost (p 0.115). The one energy-out mission is seed 20693, also `avoid@2.5`'s (stops at 2 of 3 legs, path 1,485 m); `avoid@2.5` has 20693 and 20719. Three exits remain (20674, 20679, 20719; the first two are `avoid@2.5` exits). The rule's turns are 42,277 against `avoid@2.5`'s 35,174 and `avoidedge@2.5`'s 86,478. **Pooled over HELD30, HELD31 and HELD32 (180 missions):** exits 5 against 21, completions 153 against 137 (17 gained, 1 lost), collisions 16 against 16, energy-out 6 against 6. **`avoid@2.5` pooled over nine sets (540 missions):** complete 416, collided 51, left 62, energy-out 11.
+
+**Reading.** On a third set the cheaper trigger again ends fewer missions outside the region and completes more, with the same collisions and no more energy-out than `avoid@2.5`; over 180 missions it has gained 17 completions and lost 1, and the 5 missions it did not rescue and the two that went the wrong way earlier (20650, 20657) are the cost side of the trade. The registered rule is met. D1 passed at exactly its line (3 fewer), so the exit saving on this set is the smallest of the three (HELD30 4, HELD31 9, HELD32 3), though in the same direction each time and never negative.
+
+**What this does not say.** Three sets of 60, one battery, ships told exactly, one band (0 m), seeds from one generator; PROMOTE says the registered rule was met, not that the arm is better on every mission, on other batteries or in other traffic. **Nothing has been promoted yet**: `DESIGNATED` in `brain/subAvoidMissionNav.mjs` is still `avoid@2.5`. Changing it is a separate step with its own gate rows, registered as `nav-avoid-designate-quiet-edge-cheap`.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

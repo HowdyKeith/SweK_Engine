@@ -4141,11 +4141,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-quiet-edge-cheap-promote",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-13 as FOLLOW-UP 32 of brain/SUB_FIELD_NAV_WIP.md: HELD32 (60 missions from seed 20,661), tests D1 to D5 (D5 pooled over three sets), PROMOTE / HOLD / DO NOT PROMOTE, predictions P1 to P12; not built; promotion itself is a separate later change]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-13 (FOLLOW-UP 32 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD32: 60 missions from seed 20,661): PROMOTE. avoidedge0@2.5 against avoid@2.5: exits 3 against 6 (D1, at its line), done 49 against 45 (D2), collisions 7 against 7 (D3), energy-out 1 (D4); pooled over three sets (180): completions 153 against 137, 17 gained, 1 lost, p 0.0001, collisions 16 against 16 (D5). Nothing promoted yet: nav-avoid-designate-quiet-edge-cheap.",
         what: "Whether avoidedge0@2.5 should replace avoid@2.5 as the designated arm after two replications.",
         how: "Add the set held32 and judge32 with gate rows to tools/ship/subAvoidEdgeCheapStudy.mjs; fly HELD32 once.",
         why: "Two sets read after the fact are evidence, not a rule; a third set with a registered rule decides.",
+    },
+    {
+        id: "nav-avoid-designate-quiet-edge-cheap",
+        blocker: "OPEN",
+        note: "[NOT REGISTERED as a FOLLOW-UP: FOLLOW-UP 32's verdict is PROMOTE; the change itself (which arm is DESIGNATED in brain/subAvoidMissionNav.mjs and its callers) is not made]",
+        what: "Make avoidedge0@2.5 the designated arm in place of avoid@2.5, now that the registered rule (FOLLOW-UP 32) is met.",
+        how: "Change DESIGNATED and what reads it, with gate rows and a serial mutation pass; register it as a FOLLOW-UP before any code.",
+        why: "The registered promotion rule was met on three sets; the default arm is still avoid@2.5.",
     },
     {
         id: "nav-avoid-in-missions-replicate",
