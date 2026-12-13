@@ -1960,6 +1960,28 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **What a result would not say.** Two sets of 60, one battery, ships told exactly, one band. REPLICATES says the four tests held twice, not that the arm is better for every mission; a failure says this set did not repeat them, and the pooled reading is post hoc and moves nothing registered.
 
+## FOLLOW-UP 31 [SERIES B]: RESULT (HELD31 flown ONCE, 2026-12-13: 60 missions of 900 to 1,050 m from seed 20,601, no seed skipped, 5 arms, 300 flights, `brain/subAvoidEdgeCheapHeld31.jsonl`, committed in the commit "HELD31 flights (300), read once" after the one reading): **REPLICATES as registered: C1 to C4 all hold a second time**
+
+| arm | done | energy-out | collided (ship, berg) | left | median t (s) | J/m |
+|---|---|---|---|---|---|---|
+| uncapped reference | 6 | 37 | 16 (13, 3) | 1 | 388 | 2749 |
+| fixed @2.5 | 41 | 0 | 13 (12, 1) | 6 | 489 | 1963 |
+| `avoid@2.5` | 47 | 1 | 3 (2, 1) | 9 | 489 | 2011 |
+| `avoidedge@2.5` (FOLLOW-UP 29's) | 32 | 21 | 7 (2, 5) | 0 | 488 | 2028 |
+| **`avoidedge0@2.5`** | **55** | **2** | **3 (1, 2)** | **0** | 497 | 2009 |
+
+**The registered tests, the designated arm against `avoid@2.5`.** **C1 FEWER EXITS holds** (0 against 9, 9 fewer, 3 asked). **C2 MORE MISSIONS holds** (55 against 47, 8 more, 2 asked). **C3 THE COLLISIONS STAY GONE holds** (3 against 3). **C4 THE BATTERY HOLDS holds** (energy-out on 2 of 60, at most 3 asked). **Verdict: REPLICATES.**
+
+**Checks first.** The controls held (25 flights); the other arms' flights are the earlier modules' own and `avoidedge0@2.5` with its trigger off is `avoid@2.5`'s.
+
+**Predictions scored (all twelve held, each moving nothing).** P1 held (85). P2 held (C1, 55). P3 held (C2, 40). P4 held (C3, 70). P5 held (C4, 60). **P6 held** (REPLICATES, registered at 20 percent: the least likely of the readings that were weighed happened). P7 held (exits 0 against 9, 80). P8 held (done 55 against 47, 75). P9 held (energy-out 2 against 1 plus 1, at the line, 70). P10 held (the new trigger on 10,481 ticks against `avoidedge@2.5`'s 55,187, 85). P11 held (pooled exits 2 against 15, 13 fewer, 5 asked, 65). **P12 held** (pooled completions 104 against 92, 13 gained to 1 lost, exact sign test p 0.002, registered at 25 percent).
+
+**Post hoc, labelled.** Against `avoid@2.5`, 10 of 60 missions end differently: **7 left to done** (20604, 20610, 20620, 20637, 20647, 20651, 20660), **1 collided to done** (20652), and two that go the wrong way: **20650 left to collided** and **20657 left to energy-out** (it finishes 2 of 3 legs). Paired on completion: 8 gained, 0 lost (p 0.008); against `avoidedge@2.5`: 23 gained, 0 lost (p below 0.001; its 19 energy-out missions among them become completions and 4 collisions become completions); against fixed @2.5: 16 gained, 2 lost (p 0.001). The two energy-out missions are seeds 20617 (0 legs; also `avoid@2.5`'s only energy-out) and 20657 (2 legs; new, an `avoid@2.5` exit); so one of the two is not caused by the new trigger and one is a mission it rescued from the edge and then ran out of battery on, the pattern FOLLOW-UP 29 saw at scale. The rule's turns 40,080 against `avoid@2.5`'s 28,510 and `avoidedge@2.5`'s 78,808 (more than `avoid@2.5`: the cost of the rule firing more). **Pooled over HELD30 and HELD31 (120 missions, post hoc):** exits 2 against `avoid@2.5`'s 15; completions 104 against 92 (13 gained, 1 lost, p 0.002); collisions 9 against 9; energy-out 5 against 4 (3 and 2 against 3 and 1). **`avoid@2.5` pooled over eight sets (480 missions):** complete 371, collided 44, left 56, energy-out 9.
+
+**Reading.** The cheaper trigger repeats on fresh seeds: it ends no mission by leaving the region (0 of 60, against 9), completes 8 more than `avoid@2.5` and has the same 3 collisions, on 2 energy-out missions, one of them `avoid@2.5`'s own. Across the two sets nearly all of the exit saving turns into completions (13 gained, 1 lost), which is the first reading in this line where a first win has repeated with the paired test also clear. The cost side holds: the new trigger fires on about a fifth of `avoidedge@2.5`'s ticks (10,481 against 55,187) and the battery count stays at the line rather than the 21 that `avoidedge@2.5` ran here. The mechanism FOLLOW-UP 30 guessed (arcs brushing the 20 m band turned the boat off good headings) is still not shown; two missions went the wrong way (20650 left to collided, 20657 left to energy-out), which is a trade each way and not a cost of zero.
+
+**What this does not say.** Two sets of 60 (120 missions), one battery, ships told exactly, one band (0 m); REPLICATES says all four tests held twice, not that the arm is better on every mission. The pooled reading is post hoc. No test here moves the designated arm's status or `avoid@2.5`'s place as the default (`DESIGNATED`); that is a call for a later round.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

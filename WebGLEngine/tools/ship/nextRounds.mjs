@@ -4133,8 +4133,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-quiet-edge-cheap-replicate",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-13 as FOLLOW-UP 31 of brain/SUB_FIELD_NAV_WIP.md: avoidedge0@2.5 replicated on HELD31 (60 missions from seed 20,601), FOLLOW-UP 30's arms and tests C1 to C4, predictions P1 to P12, no DEV; not built]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-13 (FOLLOW-UP 31 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD31: 60 missions from seed 20,601): REPLICATES. avoidedge0@2.5 against avoid@2.5: exits 0 against 9 (C1), done 55 against 47 (C2), collisions 3 against 3 (C3), energy-out 2 (C4); P1 to P12 all held. Pooled with HELD30: exits 2 against 15, completions 104 against 92 (13 gained, 1 lost, p 0.002). Promoting it over the designated avoid@2.5 is not decided.",
         what: "Whether FOLLOW-UP 30's SUPPORTED reading (registered at 8 percent) repeats on fresh seeds.",
         how: "Add the set held31 and its gate rows to tools/ship/subAvoidEdgeCheapStudy.mjs; fly HELD31 once.",
         why: "A first win in this series has failed to repeat before (FOLLOW-UP 11).",
