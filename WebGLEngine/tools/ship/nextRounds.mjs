@@ -4140,6 +4140,14 @@ export const NEXT_ROUNDS = [
         why: "A first win in this series has failed to repeat before (FOLLOW-UP 11).",
     },
     {
+        id: "nav-avoid-quiet-edge-cheap-promote",
+        blocker: "OPEN",
+        note: "[REGISTERED 2026-12-13 as FOLLOW-UP 32 of brain/SUB_FIELD_NAV_WIP.md: HELD32 (60 missions from seed 20,661), tests D1 to D5 (D5 pooled over three sets), PROMOTE / HOLD / DO NOT PROMOTE, predictions P1 to P12; not built; promotion itself is a separate later change]",
+        what: "Whether avoidedge0@2.5 should replace avoid@2.5 as the designated arm after two replications.",
+        how: "Add the set held32 and judge32 with gate rows to tools/ship/subAvoidEdgeCheapStudy.mjs; fly HELD32 once.",
+        why: "Two sets read after the fact are evidence, not a rule; a third set with a registered rule decides.",
+    },
+    {
         id: "nav-avoid-in-missions-replicate",
         blocker: "CLOSED",
         note: "CLOSED 2026-12-09 (FOLLOW-UP 23 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD23: 60 missions from seed 20,241): REPLICATES. avoid@2.5 collided on 6 against fixed @2.5's 17 (V1), completed 47 against 41 (V2) and ended energy-out on 0 (V3). Pooled with HELD22: collisions 9 against 35, completed 90 against 81 (23 gained, 14 lost, p 0.188: not told apart), exits 20 against 4. FOLLOW-UP 24 (nav-avoid-exits-in-missions) is next.",
