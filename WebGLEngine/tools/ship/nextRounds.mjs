@@ -5046,7 +5046,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-lineup150-scales",
-        blocker: "OPEN -- REGISTERED 2026-12-13 (docs/BOMBER-LINEUP150-SCALES.md): LINE-UP and LINE-UP-150, unchanged, at scales 2, 3 and 4, gunners firing; seeds 2801-2832; per-scale checks and readings; not yet flown",
+        blocker: "DONE -- read 2026-12-13 (docs/BOMBER-LINEUP150-SCALES.md RESULT): no scale VOID; ITS SECOND PASS FIRES at 2, 3 and 4. IT BRINGS THE BOMBER DOWN at 2 (27 against 6, a replication) and at 3 (27 against 21, exactly at the bar); NOT SHOWN at 4 (19 against 18). At 3 and 4 the 120 m/s line-up fires too (34 and 31 jets), so the fix matters less as the bomber grows. With the 150 line-up, 30 or 31 of 32 bombers come down at every scale; at 4, 12 of them by first-pass rams. No jets lost to the gunners anywhere",
         what: "The line-up at 150 m/s fired in re-attacks at scale 2 and shot down 28 of 32 bombers against 6; scale-today found head-on jets winning at scales 3 and 4 mostly by rams.",
         how: "Registered: the line-up arena given the scale as an argument; per scale, checks that it re-attacks, flies and lines up, and readings on second-pass fire and bombers shot down.",
         why: "Whether the re-attack fix holds beyond scale 2, for the default-scale question.",
