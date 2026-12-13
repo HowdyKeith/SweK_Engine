@@ -1,0 +1,239 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.1 s)
+  PASS  the sentinel is -999999, exact in f32, and the pose uniform is 80 bytes (20 f32)
+  PASS  the defaults are register 16's, 256, 20 and 3, the same object; the thresholds are frozen and are register 17's, each exactly
+  PASS  W1's accuracy bounds are 14's own, unchanged (the two-pass tool's THRESHOLDS)
+  PASS  the estimate's gather is 1.30 and is the sum of 15.3's dispatch, read and unpack that register 16 prints (0.61 + 0.35 + 0.34)
+  PASS  the command takes register 16's command's options and parser (the same spec object, readOptions and describeAdapter), under its own name
+  PASS  the page's script is the source of an async function of one argument
+  PASS  every module the page imports is a file of the engine tree it is served (seven of them, named from the engine's root)   /gfx/device.js /brain/flyEngineView.mjs /brain/flyLumaPass.mjs /brain/flyPageGather.mjs /brain/flyWholeFrameTiming.mjs /brain/flyGatherWgsl.mjs /render/liveCubeCapture.mjs
+  PASS  the page's script wires the gather to the luminance pass's own buffer (`lumaBuffer: pass.buffer`), the pose, the bench axes it was handed and the CPU twin
+  PASS  the page's script, read as TEXT (a node gate cannot run it; the real run in section 8 shows only that a picture came back): the device is the engine's own, webgpu and offscreen; its uncaptured errors are collected, each cut to 300 characters; the target is a render texture of the cube's size; the clear colour is the field's sky, each channel over 255, opaque (the same line flyEngineView.captureField has); and the handle and the device are destroyed in a `finally` before the report and the errors are returned
+  PASS  wholeArgs: the scene of register 16's command, the pose P1 (forward and roll, as COPIES of the constant), the axes handed in, and the options
+  PASS  the pose in the page's arguments rebuilds the eye the scene's ball was placed from (makePose of that forward and roll has the same eye as costScene's)
+
+2. THE GATHER IN THE PAGE, against scripted device objects   (the section before took 0.0 s)
+  PASS  refused: no device, a device that is not one, a size that is not a whole number of at least 2 (checked BEFORE the luminance buffer: a bad size must say so), a luminance buffer that is missing or one byte short, axes that are none or not a multiple of 3, a pose without f, l or u, no usage constants
+  PASS  a luminance buffer of exactly the right size is accepted (and a larger one), and the refusal of the settings is the table kernel's (a cone wider than the series' limit)
+  PASS  more axes than one workgroup each can carry (65536) are refused BEFORE anything is created (no module, no buffer)
+  PASS  the smallest cube is accepted: a size of 2, with a luminance buffer of exactly 6 x 2 x 2 f32 words (96 bytes)
+  PASS  a single axis: its 12 bytes live in a buffer of 16 (no buffer is smaller than 16 bytes), the 12 bytes are what is written, and the output is 6 words (3 and 3 spare)
+  PASS  two shader modules are made, pass 1's text then the parallel gather's text, each compiled and each in its own error scope; two pipelines follow, `auto` layout, entry point `main`, each on its own module
+  PASS  the error scopes are balanced and in order: push, module, (compile info), pipeline, pop for each of the two; then one push and one pop around the bind groups   push:validation,module:0,pipeline:0,pop,push:validation,module:1,pipeline:1,pop,push:validation,pop
+  PASS  eight buffers, in this order, of these sizes and usages: the tables, the axes, each axis's four loop bounds, the output (3 words an axis and 3 spare), its staging copy, the panorama, its staging copy, the 80-byte uniform; the luminance buffer is NOT one of them   304/136 36/136 48/136 48/140 48/9 128/140 128/9 80/72
+  PASS  the inputs are uploaded once and exactly: the tables (G.packTables), the axes (as f32), the loop bounds (G.packRanges), the output filled with the sentinel (3n + 3 words), the uniform (T.packUniformTwoPass of { size } and the first pose)
+  PASS  pass 1's bind group: the panorama at 0, the uniform at 1, THE LUMINANCE BUFFER HANDED IN (the very object) at 3, the tables at 5, on pipeline 0's layout 0
+  PASS  pass 2's bind group: the output at 0, the uniform at 1, the axes at 2, the loop bounds at 4, the tables at 5, the panorama at 6, on pipeline 1's layout 0
+  PASS  the clock is read three times (before the pipelines, after them, after the uploads): buildMs and uploadMs are the differences (4 and 6)
+  PASS  the uploads are timed to their COMPLETION: the device's wait comes before the third clock read (clock, clock, wait, clock)
+  PASS  with no clock handed in the default is a real one: both build times are finite and above zero
+  PASS  the numbers it reports: n, the words of the output (3n + 3), the words of the panorama (W x H), and the settings are the table kernel's
+  PASS  the object's contract: n, outWords, panoWords, settings, buildMs, uploadMs, setPose, resetOut, frame, unpack, readPano, destroy
+  PASS  the first frame: one error scope around the encode and the submit, then one command buffer holding pass 1, then pass 2, then the copy of the output into its staging buffer, submitted ONCE   push:validation,submit,pop,map:4:1,unmap:4
+  PASS  pass 1 is pipeline 0 on bind group 0 with (ceil(W / 64), H, 1) = (1, 4, 1) workgroups; pass 2 is pipeline 1 on bind group 1 with (n, 1, 1) = (3, 1, 1); the copy is the output (buffer 3) to its staging buffer (4), 12 words, from 0 to 0   [{"pass":[["pipe",0],["bind",0,0],["dispatch",1,4,1]]},{"pass":[["pipe",1],["bind",0,1],["dispatch",3,1,1]]},{"copy":["b3",0,"b4",0,48]}]
+  PASS  the staging buffer is mapped for READ and awaited, then unmapped, and the words come back as a Float32Array of 12 (the fake's 7s)
+  PASS  the second frame has NO error scope (only the first is checked) and the same three operations
+  PASS  the words are a COPY: changing the array a frame returned changes nothing in the next frame's
+  PASS  setPose writes the 80-byte uniform at offset 0 of the uniform buffer (7) with the new pose's numbers
+  PASS  setPose refuses a pose without f, l or u (each missing in turn, a lone f, and none at all), naming itself, and writes nothing
+  PASS  resetOut writes the sentinel into every one of the 12 output words (buffer 3) and nothing else
+  PASS  unpack is flyGatherWgsl.unpackGather: values, pixel counts, weights, and the 3 spare words as `pad`
+  PASS  readPano: copies the panorama (buffer 5) to its staging buffer (6), 128 bytes, submits once, maps it for READ, and returns the 32 words as a copy
+  PASS  destroy destroys each of the eight buffers once, a buffer that throws does not stop the rest, and the luminance buffer (the luminance pass's) is left alone
+  PASS  a shader that does not compile in pass 1: thrown as `the WGSL did not compile (pano): 3:4 <message>` with the warnings left out, the error scope popped, no pipeline made and no buffer made
+  PASS  two compile errors are both reported, each with its own line and column, joined by a semicolon and a space
+  PASS  a device error that is a bare string (no message property) is reported as that string
+  PASS  a shader that does not compile in pass 2 names `gather`; pass 1's pipeline was made, and nothing is uploaded
+  PASS  a pipeline the device rejects (pass 1's scope pops an error): thrown with the device's own words and the pipeline named, nothing uploaded
+  PASS  pass 2's pipeline rejected: the gather pipeline is named
+  PASS  a bind group the device rejects: thrown with the device's words, and every buffer already made is destroyed (nothing is left behind)
+  PASS  a first frame the device rejects is thrown (`an empty read-back is not a measurement`), with the device's words; the device is not asked to map
+  PASS  a device message is cut to 300 characters
+
+3. THE GATHER IN THE PAGE, on node-webgpu with real compute   (the section before took 0.2 s)
+  PASS  the eye values against the CPU twin (the cube's noise, 1515 axes, a 256 x 128 panorama): median <= 0.001 and max <= 0.1 percent of full scale over the body (14's bounds), the pixel counts equal in at least 95 percent of axes and never 3 apart   median 6.48e-5, max 4.07e-4, equal 100.0 percent
+  PASS  the straight-ahead axis (the last one, y exactly +0) agrees with the CPU twin to 0.1 percent: the table kernel has no signed-zero fault   1.59e-4 percent, 164 pixels against 164
+  PASS  pass 1's panorama against panoramaFromCube: at most 0.05 percent of the pixels differ by more than 1e-5 and none by more than 0.26 (14's T1 bounds)   0 pixels over, the largest 7.45e-8
+  PASS  the output has 3n + 3 words, every one of the 3n differs from the sentinel, the pixel counts are positive, and the 3 spare words are untouched (no thread wrote past its end)
+  PASS  a second frame, nothing changed, is bit-identical to the first in every word
+  PASS  resetOut and then a frame gives the same words again (the sentinel is overwritten by the kernel, not left)
+  PASS  setPose to another pose: the answer changes (in at least 10 percent of the axes) and agrees with the CPU twin at that pose to the same bounds   median 6.51e-5, max 3.55e-4
+  PASS  setPose back to the first pose reproduces the first frame bit for bit
+  PASS  the gather reads the buffer it was handed, not a copy of it: after the luminance buffer is rewritten (the faces in the other order) the answer is the CPU twin's for the new cube, and differs from the old one   median 6.55e-5, max 3.94e-4
+  PASS  a single axis (one workgroup) runs: 6 words, the first the cone average of the straight-ahead axis within 0.1 percent of the CPU twin's, the pixel count positive and the spare words untouched   0.5076004266738892 against 0.507598834372302
+  PASS  destroy twice does not throw
+
+4. THE LOOPS, against a fake handle whose clock moves by a known step in each awaited call   (the section before took 1.1 s)
+  PASS  timeGather: calls only gatherFrame, once a frame, 5 frames (2 warm-ups, 3 timed); the clock twice a frame; the median is its step (1.5) over the 3 timed frames
+  PASS  timeGather: with no options 23 calls (3 warm-ups, 20 timed)
+  PASS  timeGather: the call is awaited (a frame that yields before it acts is timed whole)
+  PASS  timeGather: an uneven frame (1, 5 and 3 ms) has median 3, min 1, max 5
+  PASS  timeGpuFrame: calls only gpuFrame, once a frame, 5 frames (2 warm-ups, 3 timed); the clock twice a frame; the median is its step (4.5) over the 3 timed frames
+  PASS  timeGpuFrame: with no options 23 calls (3 warm-ups, 20 timed)
+  PASS  timeGpuFrame: the call is awaited (a frame that yields before it acts is timed whole)
+  PASS  timeGpuFrame: an uneven frame (1, 5 and 3 ms) has median 3, min 1, max 5
+  PASS  timeCpuFrame: calls only cpuFrame, once a frame, 5 frames (2 warm-ups, 3 timed); the clock twice a frame; the median is its step (21) over the 3 timed frames
+  PASS  timeCpuFrame: with no options 23 calls (3 warm-ups, 20 timed)
+  PASS  timeCpuFrame: the call is awaited (a frame that yields before it acts is timed whole)
+  PASS  timeCpuFrame: an uneven frame (1, 5 and 3 ms) has median 3, min 1, max 5
+  PASS  timeGather: refuses 0 or 1.5 reps and a negative or fractional warm-up, naming the function and the option, BEFORE it calls anything
+  PASS  timeGpuFrame: refuses 0 or 1.5 reps and a negative or fractional warm-up, naming the function and the option, BEFORE it calls anything
+  PASS  timeCpuFrame: refuses 0 or 1.5 reps and a negative or fractional warm-up, naming the function and the option, BEFORE it calls anything
+  PASS  runWhole: refuses 0 or 1.5 reps and a negative or fractional warm-up, naming the function and the option, BEFORE it calls anything
+  PASS  no warm-up and one rep are allowed in each loop
+  PASS  the refusals name the bad VALUE and say what is wanted: `reps 1.5 -- a whole number, at least 1` and `warmup -1 -- a whole number, 0 or more`, behind the function's own name
+  PASS  runWhole: the five loops run in a fixed order (render, the GPU route, the gather, the GPU frame, the CPU frame), each 1 warm-up and 2 timed, and then the accuracy: reset, the luminance buffer filled with the sentinel, the GPU frame's raw words, a capture, the twin on THAT cube, the CPU frame from THAT cube   render render render gpuRoute gpuRoute gpuRoute gather gather gather gpuFrame gpuFrame gpuFrame cpuFrame cpuFrame cpuFrame resetOut poisonLuma gpuFrameRaw capture twin:CUBE cpuFrameFromCube:CUBE
+  PASS  runWhole: each loop's result is its own (render 2.5, the GPU route 3, the gather 1.5, the GPU frame 4.5, the CPU frame 21), n 2 each
+  PASS  runWhole carries the options, the handle's n, settings and build times (the pipelines 1.5 ms, the uploads 2.5), and the accuracy
+  PASS  the report is JSON-clean: no function, no typed array
+  PASS  runWhole with no options: size 256, and each loop 23 calls (3 warm-ups, 20 timed)
+
+5. THE ACCURACY   (the section before took 0.0 s)
+  PASS  bodyAccuracy is flyGatherBench.accuracy's arithmetic: the median, p95 and max over the body, the fraction of equal counts, the largest count difference, and the axis straight ahead apart, on a fixture with all of them non-trivial   {"median":0.040000000000001146,"p95":0.08000000000000229,"max":0.08000000000000229,"same":0.8181818181818182,"dMax":2,"ahead":{"gpuPixels":111,"cpuPixels":111,"diffPct":1.0000000000000009}}
+  PASS  a difference only on the LAST axis (2^-9 of full scale) leaves the body at zero and shows in `ahead` (0.1953125 percent); a difference only on the first axis shows in the body's max and not in `ahead`
+  PASS  the axis straight ahead is a difference in EITHER direction: a GPU value BELOW the twin's by 2^-9 reads as the same positive 0.1953125 percent
+  PASS  pixel counts: one body axis 3 apart gives dMax 3 and the equal fraction 2/3 over a body of 3; a count differing only on the last axis is not in the body but is named in `ahead`
+  PASS  a NaN in a body value sticks in the max (a kernel that wrote nothing must not read as agreeing); two axes are the fewest
+  PASS  bodyAccuracy refuses lists of different lengths and fewer than two axes, naming itself
+  PASS  bodyAccuracy refuses the longer list in EITHER place (the GPU's list longer than the twin's: 4 values against 3)
+  PASS  measureWholeAccuracy on two exact routes: the GPU and CPU frames equal the twin, every output word written and the spares untouched, the routes agree to zero; the picture is the TWIN's (mean 0.25 over [0, 0.5, 0.25], two values above zero)   {"words":12,"written":9,"spareUntouched":true,"n":3}
+  PASS  measureWholeAccuracy: the output is reset FIRST and the luminance buffer filled with the sentinel (so that only the GPU frame's own luminance passes can make its picture right), then the GPU frame read, a cube captured, and the twin and the CPU frame both take THAT cube (and nothing else is called)
+  PASS  one output word still holding the sentinel is counted: 8 of 9 written
+  PASS  a spare word touched, whichever of the three (first, second, third), reads as TOUCHED
+  PASS  a read of the wrong length (11 words for 3 axes) is TOUCHED and reports the 11 it read
+  PASS  a read that is one word TOO LONG (13 words for 3 axes, the three spare words still the sentinel) is TOUCHED as well, and reports the 13 it read
+  PASS  a NaN output word counts as written (it is not the sentinel) and then shows in the accuracy: the max against the twin is NaN and so is the routes' difference
+  PASS  the GPU frame off by 2^-11 on the first axis: against the twin the body's max is 100 x 2^-11 and the median over the two body axes half of it; the CPU frame (exact) is zero against the twin; the routes differ by 100 x 2^-11
+  PASS  the CPU frame off by 2^-9 on the LAST axis only: the routes' largest difference (over EVERY axis) sees it, 100 x 2^-9; the body of the CPU frame against the twin does not
+  PASS  the mean and the count above zero are the TWIN's, not the GPU frame's (a twin of [0.5, 0, 0] gives 1/6 and one above zero whatever the frames hold)
+
+6. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  forecastRows: ten rows W1 to W10, in order, each with its text and a detail; all HELD on the base case (true, not just truthy)   true,true,true,true,true,true,true,true,true,true
+  PASS  W1: the median bound 0.001 held at exactly 0.001, missed at the double above; the max bound 0.1 held at exactly 0.1, missed at the double above; a NaN in either is a miss
+  PASS  W1 needs BOTH bounds: a median over with the max inside is a miss, and the reverse
+  PASS  W2: the routes' largest difference 0.001 percent: held at exactly 0.001, missed at the double above, missed on a NaN
+  PASS  W3: all 4545 words written with the spares untouched and 4548 read is held; one word short, a spare touched, or a read of 4547 or 4549 words is a miss
+  PASS  W3 reads 3n from the report's own n (a run of 3 axes with 9 words written and 12 read is held)
+  PASS  W4 with (GR) 3 + (G) 1.5 = 4.5: the edge is |F - S| <= 0.15 S on both sides: at 5.175 and the doubles either side, and at 3.825 and the doubles either side the verdict is the expression's
+  PASS  W4 with the sum 4.5: held at 1.14 S and 0.86 S, missed at 1.16 S and 0.84 S
+  PASS  W4 with (GR) 3 + (G) 5 = 8: the edge is |F - S| <= 0.15 S on both sides: at 9.2 and the doubles either side, and at 6.8 and the doubles either side the verdict is the expression's
+  PASS  W4 with the sum 8: held at 1.14 S and 0.86 S, missed at 1.16 S and 0.84 S
+  PASS  W4 at an edge that is EXACT in doubles (the sum 12 + 8 = 20: 0.15 x 20 is 3, and |23 - 20| and |17 - 20| are 3): held on both, missed at the double beyond each (the bound is inclusive)
+  PASS  W5: (G) <= 2.5 ms: held at exactly 2.5, missed at the double above
+  PASS  W6: (F) <= 16.7 ms: held at 16.7, missed at the double above (and W4 is not what this row reads)
+  PASS  W7: (F) <= 6.5 ms: held at exactly 6.5, missed at the double above
+  PASS  W8 with (GR) 2.7: the estimate is (GR) + 1.30 = 4; the edge is |F - E| <= 0.25 E: at 5 and 3 and the doubles either side the verdict is the expression's
+  PASS  W8 reads the 1.30 and NOT the measured (G): the same (F) is held or missed by (GR) + 1.30 whatever (G) is
+  PASS  W9: (F) at most 0.35 of (FC): held at exactly 0.35 x 20 (the double that product is), missed at the double above; a bigger CPU frame moves the limit (0.35 x 40)
+  PASS  W10: (FC) between 12 and 40 ms inclusive: held at exactly 12 and exactly 40, missed at the double below 12 and the double above 40
+  PASS  the details name their numbers   4545 of 4545 words written, the spare words untouched, 4548 words read | (F) 4.50 ms against (GR) 3.00 + (G) 1.50 = 4.50, ratio 1.000 | (F) 4.50 ms against the estimate 4.30, ratio 1.047
+  PASS  the texts carry the registered numbers (0.001 and 0.1; 15 percent; 2.5; 16.7; 6.5; 25 percent and 1.30; 0.35; 12 and 40) and the touched spare words are named in W3's detail
+  PASS  on a software adapter W5 to W10 are NOT READ (held null, the detail says why, the text is kept) and W1 to W4 are graded as ever
+  PASS  on a software adapter a missed W1, W2, W3 and W4 are still missed (the verdicts are not hidden behind NOT READ)
+  PASS  an adapter that could not be described is software as far as the rows go (nothing is claimed about it)
+  PASS  formatReport: twenty-one lines, whole, in order: the adapter, the build, the five measurements, the estimate, the three accuracy lines, the ten forecasts   21 lines; the first that differs: none | none
+  PASS  formatReport on a software adapter: the adapter line says SOFTWARE, the estimate line says NOT READ (no number from two devices is composed), W1 and W3 are MISSED, W5 to W10 NOT READ, the liveness line says TOUCHED
+  PASS  formatReport: every line starts with the four-dash marker (so a gate's first run, filtered on it, shows nothing of the numbers) and none is longer than 400 characters
+  PASS  formatReport: a number of exactly 10 is printed with one decimal and one just under with two; a number that is not finite is printed as it is
+  PASS  the accuracy line prints the equal-count fraction as a percent with one decimal and the largest count difference
+  PASS  the two accuracy lines print their OWN numbers (the GPU frame's median 2.50e-6 on the first and the CPU frame's 3.50e-6, 2.00e-5 and 7.00e-5 on the second), the axis straight ahead prints the GPU frame's pixel count first (650 against 640), and the liveness line prints the count above zero (1200 of 1515)     ----  accuracy (percent of full scale, over 1514 axes and the last apart): the GPU frame against the CPU twin: median 2.50e-6, p95 1.00e-5, max 5.00e-5; counts equal in 99.8 percent of axes, at most 1 apart; the axis straight ahead differs by 2.00e-5 (650 pixels against 640) |   ----  accuracy: th
+  PASS  a number that is missing altogether (undefined) is printed as the word and does not stop the report: 21 lines, the render line and the routes' difference carry the word
+
+7. THE HANDLE, on scripted device objects   (the section before took 0.0 s)
+  PASS  the handle: the gather's n, outWords, settings and build times, and register 16's handle (words, now) underneath
+  PASS  gatherFrame: the gather's frame, awaited, then its unpack, and nothing else; returns the unpacked triple
+  PASS  gpuFrame: six draws each followed by its luminance pass (faces 0 to 5, no readback, into the target), THEN the pose, THEN the gather and its unpack, and NO wait between the luminance passes and the gather   frame:f0:false:true:true:0.1/0.2/0.3/1 run0 frame:f1:false:true:true:0.1/0.2/0.3/1 run1 frame:f2:false:true:true:0.1/0.2/0.3/1 run2 frame:f3:false:true:true:0.1
+  PASS  gpuFrameRaw: the same draws, the pose and the gather, with NO unpack, and the raw words come back
+  PASS  cpuFrame: the engine's capture, packLuma of THAT cube, the write of it into the luminance pass's buffer at offset 0 (2 words), the pose, the gather, the unpack
+  PASS  cpuFrameFromCube: no capture; packLuma of the cube it is handed, the write, the pose, the gather, NO unpack; the raw words
+  PASS  twin: the CPU gather of the cube it is handed, with the handle's pose and axes (the very objects)
+  PASS  unpack and resetOut are the gather's
+  PASS  poisonLuma writes the sentinel into EVERY word of the luminance pass's buffer (24 words, from offset 0) in one write, and nothing else
+  PASS  register 16's methods are still there through it: renderFaces draws six faces and waits once
+  PASS  the contract the loops call: n, outWords, settings, buildMs, uploadMs, gatherFrame, gpuFrame, cpuFrame, gpuFrameRaw, cpuFrameFromCube, twin, unpack, resetOut, poisonLuma, destroy, and register 16's ten
+  PASS  destroy: the gather first, then the pass and the target (once each)
+  PASS  destroy: a gather that throws on destroy does not stop the pass and the target, and nothing escapes
+
+8. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  main: an unknown option is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] unknown option --bogus -- did you mean --out?
+  PASS  main: a misspelt option is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] unknown option --rep -- did you mean --reps?
+  PASS  main: a size that is not a number is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] --size needs a positive number and got "abc"
+  PASS  main: zero reps is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] --reps needs a positive number and got "0"
+  PASS  main: a size below 8 is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] --size 7 -- a whole number from 8 to 1024
+  PASS  main: fractional reps is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] --reps 2.5 -- a whole number from 1 to 1000
+  PASS  main: a fractional warm-up is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] --warmup 1.5 -- a whole number from 1 to 1000
+  PASS  main: a stray word is refused: exit 2, the reason and the options on stderr with the command named, nothing on stdout, and the page is NEVER asked   [flyWholeFrame] unexpected argument "stray" -- every value belongs to an option
+  PASS  main with no option: the page is asked ONCE, with the engine root, the 600 s, the page script, the registered 256 / 20 / 3, the P1 scene and pose and the kit's axes, and NO launch arguments (the harness's default)   ["engineRoot","timeoutMs","args","script"]
+  PASS  main: prints the report's 21 lines and then ONE `WHOLE_JSON` line, nothing on stderr; the adapter is described from the harness and is not software
+  PASS  main: the page's own errors, when the page ran and returned a report anyway, are kept in the JSON
+  PASS  main: the JSON is the page's report with the adapter (name, vendor, architecture), software false, hardwareAsked false, and no function
+  PASS  runWholeFrame with no options at all asks for the DEFAULT launch (no launch arguments): hardware is opt-in, and the report says it was not asked for
+  PASS  the page cannot name its own adapter: a report that carries an `adapter` of its own is read with the one the harness described
+  PASS  main with no kit axes hands the page the bench's generic axes (1515 of them, 4545 numbers, exactly flyGatherBench.benchAxes)
+  PASS  main --hardware: the page is asked with launchArgs of the kit's hardware arguments (a COPY), the options as given; hardwareAsked is true in the JSON
+  PASS  main --hardware with no kit arguments uses the harness's HARDWARE_ARGS
+  PASS  main --json: the WHOLE_JSON line alone (no `----` line, no forecast)
+  PASS  main on a software adapter: software true, W5 to W10 NOT READ in the printed lines
+  PASS  main where the harness could not describe the adapter (software null, adapter null): software is TRUE (nothing is claimed), the adapter is named as unknown, W5 to W10 NOT READ
+  PASS  main where the harness has no browser: exit 3, `[flyWholeFrame] no WebGPU page here: <reason>` on stderr, nothing on stdout   [flyWholeFrame] no WebGPU page here: no chromium at /x
+  PASS  main where the skip has no reason: exit 3 and it says so (`no reason given`)
+  PASS  main where the page failed with a reason: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: requestAdapter() returned null
+  PASS  main where the page failed with page errors only: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: TypeError: x | console: y
+  PASS  main where the page returned nothing: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: the page returned nothing
+  PASS  main where the page returned no report: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: the page returned nothing
+  PASS  main where the page said not ok but handed a report: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: boom
+  PASS  main where both a reason and an error are given: the reason comes first: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: first one
+  PASS  main where the device reported errors: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: the device reported errors: Validation Error: bad bind group | second
+  PASS  main where the page failed with an error and nothing else: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: the page threw
+  PASS  main where the page failed and said nothing at all: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: the page returned nothing
+  PASS  main where the device reported ONE error: exit 3, `[flyWholeFrame] the whole frame did not run: <reason>` on stderr, no report and no WHOLE_JSON on stdout   [flyWholeFrame] the whole frame did not run: the device reported errors: only the one
+  PASS  a long list of device errors is cut to 400 characters too (the prefix and the errors together)
+  PASS  a long failure reason is cut to 400 characters
+  PASS  main --out: after the report and the JSON line are printed, the file is written with the pretty-printed JSON ending in exactly one newline; exit 0
+  PASS  main --out that cannot be written: the report and the JSON line are ALREADY printed (an expensive run is not lost to a bad path), exit 1, the failure on stderr with the path and the reason
+  PASS  a long --out failure reason is cut to 200 characters
+  PASS  main without --out writes no file
+  PASS  runWholeFrame with no kit uses the harness's runInEngineOrigin (the function itself)
+  PASS  the command as a child refuses a misspelt option, --reps 0 and --size 7 before it runs anything: exit 2 each, naming the command, no WHOLE_JSON on stdout   exits 2 2 2
+  PASS  the command in a real browser at --size 32 --reps 2 --warmup 1: exit 0, one WHOLE_JSON line that parses, names the adapter, carries the options it was given, 1515 axes, every time finite with n = 2, the 21 report lines and no stderr   exit 0: 
+  PASS  the page's picture is the registered scene and the gather is wired to it: all 3n output words written, the spare words untouched, every eye value above zero, the two routes within 1 percent of the twin and of each other (a COARSE check that the page is wired right, not W1 or W2), and the twin's mean eye value within 0.006 of the answer key's (the scene ray cast along each axis through flyEngineView.lumaAlong; the ball alone moves it by 0.0123, so a picture without the ball or with the sky's channels crossed is not within it)   the twin's mean 0.5743 against the key 0.5748
+  PASS  the command wrote --out as the same report, parseable, pretty-printed, ending in exactly one newline
+  PASS  --json as a child prints the WHOLE_JSON line and no report line
+  PASS  --hardware as a child runs too (on a box with no GPU the harness reaches the software adapter without it; the report says which it was) and records that hardware was asked
+  PASS  a failed --out write (the path is a directory) comes AFTER the numbers are on the screen: exit 1, the report and the WHOLE_JSON line already printed, the failure named on stderr   exit 1: [flyWholeFrame] could not write --out C:\Users\howdy\AppData\Local\Temp\flyWholeFrame-VbqyLB: EISDIR: illegal operation on a directory, open
+
+9. THE REGISTERED EXPERIMENT (size 256, pose P1, the engine's own device), printed   (the section before took 17.4 s)
+  PASS  the run ran in a page and named its adapter; the software flag is true unless the harness said hardware   nvidia pascal, software false, asked for the harness's hardware launch arguments
+  PASS  every time is finite and positive, min <= median <= max, with n = the registered 20 each
+  PASS  the run used the registered cube, axes and panorama: 256, 20 timed and 3 warm-up, 1515 axes, 1024 x 512 with 2 x 2 sub-samples, and the build times are finite
+  PASS  the page's picture is the registered scene and the gather is wired to it (a COARSE check, not W1 to W3): output words written, every eye value above zero, the routes within 1 percent of the twin and of each other, and the twin's mean eye value within 0.006 of the answer key's (the ball alone moves it by 0.0123)   the twin's mean 0.5761 against the key 0.5748
+  PASS  the page reported no page error and the report is JSON-clean
+  ----  the registered experiment, with the registered 20 timed frames and 3 warm-ups in each loop (the command's defaults; this section is what a peer's gate request reads), launched with the harness's hardware launch arguments, and the forecasts of section 17 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); the engine's own gfx/device.js webgpu device; stage 1's field, pose P1, cube 256 x 256 x 6, 1515 axes, panorama 1024 x 512, 2 x 2 sub-samples; 3 warm-up and 20 timed frames in each loop
+  ----  built once, not graded: the pipelines 92.0 ms, the uploads 16.5 ms
+  ----  (R) RENDER  six faces drawn into the target, no readback: median 4.00 (min 3.30, max 5.00) ms
+  ----  (GR) THE GPU ROUTE of register 16 (six times: draw a face, run the luminance pass on it; one wait): median 5.10 (min 3.50, max 7.00) ms
+  ----  (G) THE GATHER ALONE in the page (two passes, copy, map, unpack; the luminance already there): median 3.00 (min 2.40, max 4.10) ms
+  ----  (F) THE GPU FRAME (six draws and luminance passes, the pose, the gather, no wait between): median 6.35 (min 4.90, max 10.0) ms
+  ----  (FC) THE CPU FRAME (captureLiveCubemap, packLuma, writeBuffer, the pose, the gather): median 46.5 (min 33.7, max 84.0) ms
+  ----  ESTIMATE, composed from two devices (register 16's): (GR) 5.10 + 1.30 (15.3's dispatch, read and unpack) = 6.40 ms, beside the MEASURED (F) 6.35 ms; the CPU frame is 7.3 times the GPU frame
+  ----  accuracy (percent of full scale, over 1514 axes and the last apart): the GPU frame against the CPU twin: median 5.96e-6, p95 9.66e-5, max 2.69e-2; counts equal in 98.7 percent of axes, at most 1 apart; the axis straight ahead differs by 5.96e-6 (2536 pixels against 2536)
+  ----  accuracy: the CPU frame against the CPU twin: median 5.96e-6, p95 9.66e-5, max 2.69e-2; the GPU frame against the CPU frame at every axis: the largest difference 5.96e-6
+  ----  liveness: 4545 of 4545 output words written, the 3 spare words untouched; the picture (the twin's eye values): mean 0.576, 1515 of 1515 above zero
+  ----  FORECAST W1: HELD -- the page's eye values after a GPU frame against the CPU twin: median <= 0.001 and max <= 0.1 percent of full scale over the body   median 5.96e-6, max 2.69e-2 percent
+  ----  FORECAST W2: HELD -- the GPU frame's values and the CPU frame's agree to 0.001 percent of full scale at every axis   the largest difference 5.96e-6 percent
+  ----  FORECAST W3: HELD -- after the first GPU frame all 3n output words differ from the sentinel and the 3 spare words equal it   4545 of 4545 words written, the spare words untouched, 4548 words read
+  ----  FORECAST W4: MISSED -- (F) the GPU frame is within 15 percent of (GR) + (G)   (F) 6.35 ms against (GR) 5.10 + (G) 3.00 = 8.10, ratio 0.784
+  ----  FORECAST W5: MISSED -- (G) the gather in the page <= 2.5 ms   3.00 ms
+  ----  FORECAST W6: HELD -- (F) the GPU frame <= 16.7 ms (one 60 Hz frame)   6.35 ms
+  ----  FORECAST W7: HELD -- (F) the GPU frame <= 6.5 ms   6.35 ms
+  ----  FORECAST W8: HELD -- (F) is within 25 percent of (GR) + 1.30 (the estimate register 16 prints)   (F) 6.35 ms against the estimate 6.40, ratio 0.992
+  ----  FORECAST W9: HELD -- (F) is at most 0.35 of (FC) the CPU frame   6.35 ms against 46.5, ratio 0.136
+  ----  FORECAST W10: MISSED -- (FC) the CPU frame is between 12 and 40 ms   46.5 ms
+  PASS  the registered forecasts that this adapter can grade were all graded and printed (a verdict is not asserted: a missed forecast is printed)
+
+10. THE GATE'S OWN COST   (the section before took 4.2 s)
+  ----  forecast W11: HELD -- this gate ran in 23.1 s against the registered 150 s (the section 10 line is the last the gate prints before its verdict)
+  PASS  W11 is printed above and the gate's clock is a number (a verdict is not asserted: a missed cost forecast is printed, as in the sibling gates)
+
+194/194 checks pass
