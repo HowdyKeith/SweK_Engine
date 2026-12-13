@@ -840,3 +840,28 @@ Keith, after 9.6: "es" (taken as yes) to "build and register the two-pass gather
 | **W8** the rig, the two passes | pass 1 alone takes longer than the parallel pass 2 alone | 55 | the cone sums are the larger half |
 
 **What a hold would say, and would not.** W1 to W5 together would say which of the two named causes is the cost, and (if both pay) that the gather is a per-frame job on that GPU at this size, with the engine's own cube capture and readback still not in the frame. **Not said:** anything about another GPU than the rig's, anything on webgl2 (no compute), the CPU half of the frame, or a panorama size other than 1024 x 512 with 2 x 2 sub-samples. **What stays unchanged:** the first and the table kernel and their gate, which the new one does not touch; the table kernel's 30 degree limit on the cone applies here too.
+
+### 14.1 RESULT on SwiftShader, the read (2026-12-13: the module, the command and the gate were committed at `6cace560f` with 148 rows, the registered run UNREAD; then the gate's own section 8 was read once, 34.1 s, 10 timed dispatches and 2 warm-ups. SAID FIRST, BELOW: T6 was not blind)
+
+**What I saw before the read, and it bears on T6.** The gate's first full run, read through `grep '^  FAIL'`, had one failed row of mine whose detail printed `gap 3.68e-3`: the two pass-2 variants' largest value gap on a 24 degree cone (about 10,000 pixels a cone), where my row's bound of 0.001 percent was too tight. That is not the registered experiment (a 5 degree FWHM, about 2,500 pixels) but it told me that two f32 sums of a few thousand terms in different orders differ by more than T6's 1e-5 percent. I did not move T6, and I did not say so at the time; the gate's header does, and this is the first line of the result. Also seen: a compile-only smoke run of every mode on a 64 cube, which counted unwritten words (3, the pad, and none in the panorama) and printed no comparison.
+
+SwiftShader, the sandbox's CPU (four cores), registered number beside the read one:
+
+| | registered | read | |
+|---|---|---|---|
+| **T1** pass 1's panorama against `panoramaFromCube` | at most 0.05 percent of 524288 pixels over 1e-5, none over 0.26 | **37 pixels** (0.0071 percent) over, the largest difference **0.221** (pixel 120422) | **HELD** |
+| **T2** each pass 2 against the CPU gather | median <= 0.001, max <= 0.1 | parallel median 0.00002, max 0.06159; serial 0.00007, 0.06153 | **HELD** |
+| **T3** counts against the table kernel's | identical in every axis, both variants | 0 axes differ, both | **HELD** |
+| **T4** counts against the CPU's | equal in at least 95 percent, never 3 apart | 98.7 percent, at most 1 apart, both | **HELD** |
+| **T5** determinism | bit-identical in two runs, panorama included | identical, all three | **HELD** |
+| **T6** the variants against each other | within 1e-5 percent of full scale | the largest gap **3.31e-4 percent** | **MISSED**, 33 times over |
+| **T7** SwiftShader's speed | the parallel two-pass dispatch <= 0.5 of the table kernel's | 184.7 ms against 391.7, **ratio 0.47** | **HELD**, narrowly |
+| **T8** the gate's cost | <= 90 s | 34.1 s | **HELD** |
+
+Seven of eight held. W1 to W8 are NOT READ on a software adapter, as registered.
+
+**The wrong forecast, T6, and why.** The bound of 1e-5 percent is 1e-7 of the value, one unit of f32's last place near 0.5, and a sum of 2,500 terms accumulated in one order and in another (the serial thread's, in rows; the parallel one's, 64 partial sums reduced as a tree) differs by more than one unit. What the 3.3e-4 percent means: 3.3e-6 of the value, a few thousand units in the last place for the longest sums, not an error of the kernel: both variants are 0.0616 percent from the CPU's at the worst (the CPU's own f64 against the f32 tables and the flipped texels the panorama's T1 counts), and the gap between them is two orders of magnitude below that. T6 was a number I set without working out how many terms are summed.
+
+**What else was measured** (no forecast attached): the first kernel's dispatch is 340 ms on SwiftShader, the table kernel's 392 ms (9.4's 317 and 384, the machine's load differs), the CPU path 318 ms. **Pass 1 alone (the panorama, a thread a pixel) is 55 ms**; pass 2 serial alone 83 ms and pass 2 parallel alone 130 ms; the two passes with the serial pass 2 take **129 ms**, the two with the parallel pass 2 **185 ms**. So on SwiftShader the repeated lookups are the part that pays: the serial two-pass is 2.6 times faster than the first kernel (340 to 129) and 3.0 times faster than the table kernel, and **the parallel pass 2 is 1.6 times SLOWER than the serial one** (130 against 83 ms), as it would be on a rasteriser that runs each workgroup as a loop over its 64 threads and pays for every barrier. A whole frame (pack, upload, both passes, read back, unpack) is 207 ms. The panorama's 37 pixels over are the flipped sub-samples I forecast (the largest, 0.221, is one flipped sub-sample of four: at most 0.25). Pass 2 does not differ from the table kernel's counts in any of the 1515 axes.
+
+**What this says, and does not.** The two-pass kernels are right: they give the CPU's numbers to the table kernel's bounds, the counts of the table kernel exactly, and the same words every run. On SwiftShader they are faster by the lookups and not by the threads. **That says nothing about the rig's GPU**, where a workgroup of 64 runs its threads together and a barrier is cheap: W1 to W8 are exactly the experiment that the SwiftShader numbers cannot stand in for, and the one place this result predicts a difference is W5 (the parallel one faster than the serial), which SwiftShader reads the other way. Not done: the sweep of the module and the command (14.2), and the rig's run.
