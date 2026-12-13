@@ -1987,3 +1987,13 @@ Order of the four tasks: (89) the crab model's response to stripes moving UP (my
 **Verdict rule.** SUPPORTED if at G1 (P1) dR(none) has size at most 0.01 AND (P2) min(dR(gonly), dR(qonly)) is at most -0.02. Otherwise NOT SUPPORTED. P3 (reported): the same P1 at G2.
 **Predictions.** P1: 55%. P2: 50% (if P1 holds, q is the more likely carrier, because the texture term is large: about 60 to 40). Verdict SUPPORTED: 30%.
 **NOT CHECKED:** h, kappa and theta ablations, other contrasts' weighting, G3, the exponential, the later stages inside the network (adaptation, grouping), any animal.
+
+
+## Round 98 RESULT (2026-12-13; 60 crab runs committed unread, read once with `tools/crabAbl98Agg.py`, output as printed)
+**NOT SUPPORTED** (P1 failed, P2 held, P3 failed).
+- dR = R(up) - R(down), mean over contrasts 0.6, 0.8, 1: G1 full -0.0520, g only -0.0528, q only -0.0347, neither -0.0240; G2 full -0.0134, g only +0.0093, q only +0.0010, neither -0.0152.
+- R arrays (contrasts 0.2 to 1): G1 neither down 0.705 0.779 0.779 0.793 0.793, up 0.697 0.751 0.751 0.771 0.771; G1 full down 0.509 0.637 0.658 0.693 0.705, up 0.453 0.499 0.6 0.637 0.663.
+- *Inference.* With NO drift or motion term (g 0, q 0) up-moving bands already give a lower R than down-moving ones (-0.024 at G1, -0.015 at G2), so about half of the G1 asymmetry (and all of the G2 one) is in the base network plus the static texture term, not in the direction-blind terms. At G1 the terms roughly double it (-0.052); at G2 they add nothing (g only and q only are near 0 or positive, full -0.013). So the Round 95 up/down difference of the variants is mostly not caused by their direction-blindness.
+- *Inference.* This asymmetry also exists in the default crab model (the base network with no terms is the same) but is hidden there because the default's down-only terms act on down-moving bands only. I did not compute the default model's up minus down with terms off separately; it is the same runs as 'neither' (g 0, q 0), whose driftMode is irrelevant.
+- *Inference.* A base asymmetry of 0.02 in R equals about 0.3 in logit units with the slope 15, so it is not negligible for predictions of an up-moving experiment, and part of the Round 90 prediction (crab up above down by +0.27) is therefore reduced by it in the opposite direction: up-moving bands are no easier to see by the base network, they are slightly harder. I did not recompute the table.
+**NOT CHECKED:** which base stage (grouping, adaptation, the interaction with the ellipse edge or the stripe phase at the segment) causes it, h, kappa and theta ablations, other stripe phases, G3, the exponential.

@@ -1,4 +1,4 @@
-# The stealth series, summarised (94 rounds, numbered 1 to 97; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (95 rounds, numbered 1 to 98; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -140,6 +140,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 94 | stripes moving sideways (new `stripeAxis` stimulus, gated, 7 mutants red; 60 crab runs, 4 flow sets) | NOT SUPPORTED (crab sideways R is independent of g, as predicted; right differs from left by +0.028 at G1; the families differ by +0.097 in probability, just under the 0.10 rule; sideways separates them less than up-moving bands, +0.27 to +0.31) |
 | 95 | direction-blind crab model (new `driftMode` vertical/any in `crabMlg1.mjs`, gated, 8 mutants red; 120 runs) | NOT SUPPORTED (P1 held: static/down gap +0.176 G1, +0.118 G2, unchanged from the default mode; P2 failed: up minus down gap +0.183 G1, +0.039 G2; the plain-ellipse response is unchanged by the variants: an earlier claim that it collapsed was a worker bug, corrected in the Round 95 erratum) |
 | 97 | is the drift estimate itself larger for up-moving bands (the cause of the variants' lower up response)? (stimulus and `segmentDrift` only) | NOT SUPPORTED (|s|/C2 up/down 1.060 at G1, 1.006 at G2; the estimate is symmetric within 6 percent, so the asymmetry lies downstream) |
+| 98 | ablation of the variant's up/down asymmetry (60 runs: g only, q only, neither) | NOT SUPPORTED (with both terms off, up is already lower than down: dR -0.024 G1, -0.015 G2; the terms double it at G1 (-0.052) and add nothing at G2; so most of it is in the base network, not in the direction-blindness) |
 
 
 ## 9. Reproducing
