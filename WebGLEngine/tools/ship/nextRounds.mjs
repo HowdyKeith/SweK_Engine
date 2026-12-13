@@ -4124,6 +4124,14 @@ export const NEXT_ROUNDS = [
         why: "Closes the exit line honestly: either the trigger works or the last registered lever is gone.",
     },
     {
+        id: "nav-avoid-quiet-edge-cheap",
+        blocker: "OPEN",
+        note: "[REGISTERED 2026-12-13 as FOLLOW-UP 30 of brain/SUB_FIELD_NAV_WIP.md: avoidedge0@2.5, FOLLOW-UP 29's trigger with the plan's arc tested against the region's edge itself (band 0 m, not 20 m); tests C1 to C4 on HELD30 from seed 20,541; predictions P1 to P12; not built]",
+        what: "A cheaper form of the quiet-edge trigger: FOLLOW-UP 29's removed all 7 exits but ran the battery out on 10 of 60 (turns 2.6 times as often as avoid@2.5).",
+        how: "Build brain/subAvoidEdgeCheapMissionNav.mjs and tools/ship/subAvoidEdgeCheapStudy.mjs with gates and serial mutation passes; DEV once; DEV NOTE; HELD30 once.",
+        why: "Whether the exit saving survives without the battery cost; a failure closes this band, not the idea.",
+    },
+    {
         id: "nav-avoid-in-missions-replicate",
         blocker: "CLOSED",
         note: "CLOSED 2026-12-09 (FOLLOW-UP 23 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD23: 60 missions from seed 20,241): REPLICATES. avoid@2.5 collided on 6 against fixed @2.5's 17 (V1), completed 47 against 41 (V2) and ended energy-out on 0 (V3). Pooled with HELD22: collisions 9 against 35, completed 90 against 81 (23 gained, 14 lost, p 0.188: not told apart), exits 20 against 4. FOLLOW-UP 24 (nav-avoid-exits-in-missions) is next.",
