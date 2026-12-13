@@ -11,5 +11,6 @@
  "commit": "7e78911b4e4c3688ad02f154e3c9c5e1dc0c8ed8",
  "by": "vm",
  "timeoutS": 900,
- "note": "Fly eye 2g: the whole frame on one device. Gate run on win32, hardware launch first; section 9 prints W1-W10 (read once). Registered 17, sweep 17.2."
+ "note": "Fly eye 2g: the whole frame on one device. Gate run on win32, hardware launch first; section 9 prints W1-W10 (read once). Registered 17, sweep 17.2.",
+ "sig": "dc8511f22a2e035fd817366e3bd04853a95c4d4cb0cb432d7eeeff5e4329ed07"
 }
