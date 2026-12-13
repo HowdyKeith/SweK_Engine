@@ -927,3 +927,31 @@ Registered number, confidence, and the read:
 * **T6 missed again, for the reason 14.1 gave:** a bound set without counting the terms. 3.58e-4 percent is 3.6e-6 of the value, two orders below the 0.0616 percent either variant is from the CPU's.
 
 **What this does not say.** (1) That the ablation is clean: the serial pass 2 differs from the first kernel in more than the lookups (it reads stored values and does no trigonometry or cube lookup), so "3.5 times from the lookups" is a decomposition by two real programs, not by one switch. (2) Anything about another GPU than the rig's, webgl2 (no compute), a panorama other than 1024 x 512 with 2 x 2 sub-samples, or a cone other than the registered 5 degree FWHM (the table kernel's series is limited to 30 degrees). (3) The cost of the engine's own cube capture and read-back in the frame. (4) How the frame's 9.6 ms of CPU work divides. **Not done:** the two-pass kernel is not wired into the flight command (`flyEngineGpu` still calls the first kernel) and nothing has flown on it; no itemised frame. **Not committed:** the rig's log (it is on the queue branch and in the scratchpad), any picture, panorama or map.
+
+## 15. STAGE 2e: THE FRAME ITEMISED -- WHERE THE REST OF THE 10.2 ms GOES (registered 2026-12-13, before the tool or the gate exists)
+
+**Why.** 14.3 left the two-pass dispatch at 0.63 ms inside a whole frame of 10.2 ms: about 9.6 ms (a difference of two medians) is not the GPU's and was not itemised. What a frame does, as `timeFrame` of `tools/ship/flyGatherTwoPass.mjs` has it, in five calls:
+* **(a) PACK** `G.packLuma(cube)`: `cubeLuma` turns each of the six 256 x 256 faces' RGB into a luminance with `lumaOf` per texel (393,216 texels), then copies the six into one `Float32Array`. JavaScript, on the CPU.
+* **(b) WRITE** `h.writeLuma(data)`: `storageWords` and `queue.writeBuffer` of 1.5 MB. The CALL's own time; Dawn defers the transfer.
+* **(c) DISPATCH** `await h.dispatch("both-parallel")` right after a fresh write: one submit, awaited. It carries whatever the deferred transfer costs.
+* **(d) READ** `await h.readOut()`: the copy into the read-back buffer, `mapAsync`, `getMappedRange`, `Array.from`; 4,545 words, 18 KB.
+* **(e) UNPACK** `Float32Array.from(raw)` and `G.unpackGather`.
+
+**What is built** (a new tool `tools/ship/flyGatherFrame.mjs` and its gate; the three files of stage 2d are not touched): the same device, cube (the bench's noise cube at 256), pose P1, 1515 axes and parallel two-pass kernel as 14.3, a handle made once; then `--warmup 3` untimed frames and `--reps 20` timed ones, each frame doing (a) to (e) in order with the clock read between them, so every part has 20 times; and a second loop of 20 REUSE frames that do (c), (d) and (e) only, with no pack and no write (what a frame would cost if the luminance had not changed). Also timed, the control of 14.3: the dispatch alone, no write before it, in the same loop style. Printed: each part's median, min and max, the frame's median (the clock read at the frame's start and end), the REUSE frame's, the dispatch alone, and the sum of the five medians. NOTHING IS ASSERTED ON TIME: a missed forecast is printed.
+
+**What I predict, as numbers, before anything runs** (my point estimate of each part's median on the rig, which I believe and have not measured; my reasoning is that a 393k-texel JavaScript loop is a millisecond or two, a 1.5 MB copy into Dawn's staging half a millisecond, the deferred transfer a millisecond or so more than the dispatch alone, and that a `mapAsync` round trip through node-webgpu is the one part with a fixed latency that does not shrink with the data): **(a) 1.5 ms, (b) 0.5 ms, (c) 1.7 ms, (d) 5.5 ms, (e) 0.02 ms**, a sum of about 9.2 ms against the frame's 10.2.
+
+| | forecast | confidence % | what a miss would say |
+|---|---|---|---|
+| **P1** any device | the five medians' sum is within 10 percent of the frame's median (nothing sits unmeasured between the parts) | 90 | the clock, or a part I did not name (a garbage collection, the `await` between parts) |
+| **P2** any device | (a) PACK median <= 4 ms | 75 | the luminance loop is the frame's cost, and 14.3's "CPU half" is mostly JavaScript |
+| **P3** any device | (e) UNPACK median <= 0.1 ms | 90 | an `Array.from` of 4,545 words is not free |
+| **P4** the rig | the frame's median here is within 20 percent of 14.3's 10.2 ms (8.2 to 12.2) | 75 | the earlier number was a five-frame figure with its own warm-up |
+| **P5** the rig | (d) READ is the largest of the five medians | 45 | something else is; the alternatives I would name are (a) at 35 and (c) at 15 |
+| **P6** the rig | (c) DISPATCH-after-a-write exceeds the dispatch alone (measured in this run) by at least 0.3 ms | 65 | `writeBuffer`'s transfer is not deferred to the submit, or is free |
+| **P7** the rig | (b) the write call <= 1.5 ms | 70 | the staging copy is the cost |
+| **P8** the rig | the REUSE frame ((c), (d), (e); no pack, no write) <= 5 ms | 55 | the read-back and the submit are the frame, and a changed luminance is the smaller part |
+| **P9** the rig | (d) READ median >= 3 ms | 50 | the read-back is cheap and 14.3's 9.6 ms is spread elsewhere |
+| **P10** the gate's cost | <= 60 s on this machine | 70 | |
+
+**What a hold would say, and would not.** P5, P8 and P9 together decide where the next work goes: if the read is the frame, what helps is overlapping it with the next frame's dispatch (read frame N while dispatching N+1), not a faster kernel; if the pack is, what helps is a cache of the luminance, or computing it on the GPU from the RGB; if the dispatch-after-write is, the cube's transfer is the cost and the engine's own cube, which is already on the GPU, would not pay it. **Not said:** anything about the engine's own capture (a browser's cube read back from a GPU texture is another cost, not measured here), another GPU than the rig's, a cube other than 256, the CPU of a machine other than the rig's. **What stays unchanged:** the first, the table and the two-pass kernels, their gates, 14.3's numbers.
