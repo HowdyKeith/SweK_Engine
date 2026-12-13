@@ -35,8 +35,9 @@
 //   15 special axes within 0.0057 and straight ahead 2536 pixels against 2536: the signed-zero atan2 is gone with the trigonometry); H5 (one axis, 65 axes, the empty and the four-pixel cones, the spare
 //   words, bit-identical reruns); H7 (21.0 s against 30). Against the analytic key the second kernel reads median 0.00271 / p95 1.29676 / max 3.48698, the CPU path 0.00275 / 1.29673 / 3.48699.
 //   SO THE DIAGNOSIS HELD: taking sin, cos, acos and atan2 out of the shader took every one of the first kernel's misses with it, which the register's 8.2 said it would if the device's trigonometry was the cause.
-//   MISSED, and said plainly: H6, the cost forecast. The second kernel was forecast at most 0.7 of the first's attributable time and read 495 ms against 445 (ratio 1.11): about 16 transcendental calls a pixel
-//   turned into table reads did NOT make the kernel faster on this software device, so the reads cost as much as the calls did; the forecast's "what a miss would mean" is the answer. The row prints the
+//   MISSED, and said plainly: H6, the cost forecast. The second kernel was forecast at most 0.7 of the first's attributable time and read 495 ms against 445 (ratio 1.11). WITHDRAWN (register 9.0, written after this
+//   header): the mechanism this paragraph first gave (that table reads cost as much as the calls did) was not shown; run() builds the shader module and pipeline on every call, so these times contain each kernel's COMPILE.
+//   The miss as measured stands; what it means does not. The row prints the
 //   forecast with its verdict on every run; the row marked "added after the read" holds what was measured (within 2 x and under 4 s) and 0.7 is not moved. NOTHING about speed on a real GPU follows.
 // SABOTAGE OF THE MODULE (2026-12-13, one mutant at a time through the whole gate, restored and md5-checked after each; 125 mutants of brain/flyGatherWgsl.mjs: the shared texel helper (face signs, tie order, floor, clamp, index order,
 //   face stride), both shaders' sub-sample positions, direction, pose rows, mean, guard, cone, Gaussian, polar test, loop bounds and margins, wrap, azimuth and elevation of a pixel, cone test, weights, solid angle, outputs, the
