@@ -3318,6 +3318,20 @@ export const NEXT_ROUNDS = [
         why: "Part 106 (b) held AS THE FLY with von Reyn's LC4 delay but r/v 20 at 0.97 of its margin; the size term's delay was borrowed from Ache. Von Reyn's own i2 delay keeps AS THE FLY with r/v 20 at 0.80; its size delay pushes r/v 20 out.",
     },
     {
+        id: "fly-gf-vonreyn-grid",
+        blocker: "OPEN -- REGISTERED 2026-12-13 as Part 133 (brain/FLY_RETINOTOPY_RF_WIP.md): Part 102's committed grids re-coupled with Part 132's arm (b) (i2 at delta4 24.6 ms, the size term at 19 ms, LC4 at delta2); no code yet",
+        what: "From Part 132: (c), both of von Reyn's delays, read IN PART, so Part 131's rule did not run the grids. Arm (b) alone read AS THE FLY at Ache's position with the lowest mean error (3.0 ms). Choosing it for the grids is choosing after the result; Part 133 says so.",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --vonreyn-i2 [--write | --read] (brain/lplc2PopulationGfGridVonReynI2.json, both sides from the committed grids, no population run); Part 102's three readings on the right, the left reported (provisional).",
+        why: "Part 107 found the right AS THE FLY at 17 of 25 positions with Ache's delays; whether von Reyn's i2 delay keeps or widens that over the patch is the next fact.",
+    },
+    {
+        id: "fly-lc4-driven-inhibitor",
+        blocker: "OPEN -- REGISTERED 2026-12-13 as Part 134 (brain/FLY_RETINOTOPY_RF_WIP.md): the LC4 term read at delta4 and subtracted (SAD023, PVLP010) in place of Ache's V_i2, at V_i2's budget, on Part 106 (b); no code yet",
+        what: "docs/HANDOFF-2026-12-01.md item 6: FOLLOW-UP 2 (brain/FLY_VISUAL_INPUTS_WIP.md) found SAD023 (GABA, LC4 its largest input) and PVLP010 (glutamate) synapsing on the Giant Fiber. Ache's V_i2 is called LC4-dependent but is a Gaussian of size with no cell behind it.",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-inhibitor [--write | --read] (brain/lplc2PopulationGfLc4Inhibitor.json, from Part 102's committed traces at Ache's position); Part 57's readings, the job reading against the base, and whether the peak times tell it from a smaller LC4 weight.",
+        why: "Part 121 found the peak times could not tell PVLP011 from a weight; an LC4-driven inhibitor one synapse late is the other inhibitory term's cell-backed form, and the same test applies.",
+    },
+    {
         id: "fly-left-control-status-check",
         blocker: "CLOSED",
         what: "CLOSED 2026-12-08: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 129 and 130 (registered first; fetched once, committed unread at ced295e02, read once; like for like). THE PRELIMINARY STAGE IS LPLC2'S ON THE LEFT: the left's T4 and T5 are not Prelim (6 of 6,785; the rest Reviewed), the right's all Roughly traced (PROOFREAD DIFFERENTLY, the other way round from LPLC2); the cost of the stage NOT MEASURABLE (no type has 20 cells at each stage). With Part 128: the left cells short of inputs are the left cells at the preliminary stage. As registered, Part 128's suspicion of the left LPLC2's reconstruction stands; the next step is Keith's.",
