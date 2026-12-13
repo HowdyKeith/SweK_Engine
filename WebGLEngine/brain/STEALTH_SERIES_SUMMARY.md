@@ -1,4 +1,4 @@
-# The stealth series, summarised (100 rounds, numbered 1 to 103; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
+# The stealth series, summarised (101 rounds, numbered 1 to 104; Rounds 65 and 66 were not run; 2026-11-15 to 2026-12-10)
 
 **What this is.** A summary for a reader who has not read `brain/STEALTH_ROUNDS_WIP.md` (about 1,300 lines, the full record: every registration, result, correction and raw table). Everything here is traced to a numbered round in that file; the raw runs are the `brain/*Runs/` directories; the modules and their gates are named below. **Nothing here is a claim about an animal beyond what the data file can bear** (see "Limits").
 
@@ -146,6 +146,7 @@ Inputs read: Santon 2025, Luan 2022, Zhao 2023 (supplied PDFs), Klapoetke 2017 a
 | 101 | Round 87's held-out scoring with a within-crab position term (the order check) | NOT SUPPORTED (position helps the free baselines by about 9.5 log-likelihood units and the model by 3 to 5; model - M1 goes from +3.63 and +2.77 to -2.70 and -1.34; position is unverified as presentation order, the paper says the order was randomised) |
 | 102 | Round 101 with the position coefficient shared across grey and striped training trials | SUPPORTED (model - M1 +1.04 G1, +2.34 G2, up from -2.70 and -1.34; Round 101's reversal came from the grey-only position fit; no interval computed) |
 | 103 | does the response decline with presentation order in a second crab dataset (Drerup et al. 2025, Dryad, new `vendor/drerup2025/`) | NOT SUPPORTED (declines in Experiment 1, coefficient -1.18, p 0.040; not in Experiment 2, -0.05, p 0.39; the pooled test is unreliable, crab IDs reused) |
+| 104 | moving-background test: crab network on a synthetic Drerup et al. 2025 stimulus (320 runs) | NOT SUPPORTED (animals: static background 0.875, moving 0.13; the network does not respond to the 33 degree, 2 s disc at all with a static background and responds to the fast moving background itself, more with an invisible disc; outside its calibrated range) |
 
 
 ## 9. Reproducing
