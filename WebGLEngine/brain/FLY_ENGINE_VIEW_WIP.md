@@ -1337,3 +1337,36 @@ Accuracy, in percent of full scale over the 1514 body axes: the GPU frame agains
 * **W10 missed: the CPU frame is 46.5 ms.** 16.3 read the CPU route at 40.0 and the gather at about 1.3, a composition of about 41.3; the measured frame is 5.2 ms above it. Its max is 84.0. Two runs of the same rig: (R) 3.30 then 4.00 and (GR) 5.55 then 5.10, so run to run, at this size, the medians move by the order of a few tenths of a millisecond to a millisecond; that is two readings, not a measure of the noise.
 
 **Not said:** anything about another GPU, a flight (the loops draw one pose of one static scene), the kernel in `flyEngineGpu`, webgl2 (it has no compute), GPU timestamps (every time here is a wall clock around awaited steps), the serial variant, a real fly eye's axes, or why W4 and W5 missed. **Not done:** the round that wires the two-pass kernel into `flyEngineGpu` (2h); a changing scene and GPU timestamps (2i). "Hold off on any decider rounds" still stands.
+
+## 18. STAGE 2h: THE TWO-PASS KERNEL ON THE FLIGHT -- `flyEngineGpu` GATHERS THROUGH IT (registered 2026-12-13, before any of its code exists)
+
+Keith, after 17.3: "continue the other chats 2h: wire the two-pass kernel into flyEngineGpu" -- taken up in another session, on this branch, at his word ("work on the sweet-lovelace branch").
+
+**Seen before this was written:**
+* 14.3, the rig's hardware adapter (nvidia pascal, D3D12): the two-pass gather, parallel pass 2, both passes in one submit, **0.63 ms** a dispatch against the first kernel's 22.3 and the table kernel's 25.4, on the noise cube at size 256, pose P1; a whole frame (pack, upload, dispatch, read back, unpack) **10.2 ms**; against the CPU gather median 0.00002 and max 0.0616 percent of full scale; counts identical to the table kernel's in all 1515 axes.
+* 14.1, SwiftShader: the same dispatch 184.7 ms against the table kernel's 391.7 (ratio 0.47).
+* 10.1, SwiftShader, `flyEngineGpu` on the registered flight (p1, 4 frames, size 128): the table kernel's max 0.033 to 0.046 percent in every frame, its straight-ahead count the CPU's 2536 in every frame. The gate as it stands today: 155 rows, 41 s here.
+* NOT seen: any two-pass number on a flight, on the engine's own pictures, or at cube size 128.
+
+**The question.** Does the two-pass gather, given the engine's own six-face pictures along a flight instead of the noise cube, give the CPU's numbers frame by frame, and what does a frame cost through it on the rig, beside the two one-pass kernels in the same run.
+
+**The design.** `tools/ship/flyEngineGpu.mjs` takes a third kernel id, `twopass`: the two-pass handle of `tools/ship/flyGatherTwoPass.mjs` (`makeTwoPassHandle`), built and uploaded ONCE for the flight; per frame the cube's luminance is written, the parallel mode (`both-parallel`: pass 1 and pass 2 in one command buffer, one submit) dispatched, the output read back and unpacked, exactly the per-frame steps the other two kernels take. `--kernel` gains `twopass` and `all` (first, tables and twopass); `both` keeps its meaning (first and tables), so section 10's forecasts read what they read. A flight whose frames do not share one uniform is refused for twopass as for the others. The serial variant is not run here (14 used it to separate causes; a flight does not need it). The module `brain/flyGatherTwoPass.mjs` and `flyGatherTwoPass.mjs`'s handle are not edited.
+
+**FORECASTS.** Error unit as in 10 and 14: percent of full scale, the CPU gather of the same frame as the reference. H1 to H6 and H8 are read on SwiftShader from the gate's own run here, on the registered flight (p1, 4 frames, size 128, `--kernel all`); R1 to R5 on the rig's hardware adapter once Keith approves a gate request. Every row is printed by the command with HELD, MISSED or not read, whatever device it runs on.
+
+| | the forecast | confidence | what a miss would mean |
+|---|---|---|---|
+| **H1** twopass, every frame | median <= 0.001, p95 <= 0.02, max <= 0.2 (F1's bounds) | 85 | the panorama misreads the engine's pictures where it read the noise cube right: an edge, a face seam, or the 128 cube |
+| **H2** straight ahead | the twopass count within 1 of the CPU's in every frame | 85 | the axis on the cone's pole is handled differently in pass 2 |
+| **H3** counts | identical to the table kernel's in every cell of every frame | 85 | the two-pass cone test or bounds are not the table kernel's on these pictures |
+| **H4** values against the table kernel | the largest gap in any frame <= 1e-3 percent | 55 | the panorama's mean of sub-samples is not the table kernel's sum order, by more than 14's variant gap (3.6e-4) |
+| **H5** the output | all 3n words written and the 3 spare untouched, in every frame | 95 | a frame's dispatch did not run, or wrote past the last axis |
+| **H6** SwiftShader's speed | twopass's per-frame dispatch median <= 0.5 of the table kernel's in the same run | 60 | at size 128 the panorama pass is a larger share than at 256 (it does not depend on the cube's size) |
+| **H8** the gate's cost | <= 90 s | 70 | |
+| **R1** the rig, twopass | per-frame dispatch median <= 2 ms | 80 | a flight's pictures cost the GPU more than the noise cube did, or the resident handle is not resident |
+| **R2** the rig, twopass | per-frame end to end (pack, write, dispatch, read back, unpack) median <= 16 ms | 65 | the CPU half of a frame (about 9.6 ms in 14.3) is larger on a flight |
+| **R3** the rig | twopass end to end <= 0.5 of the table kernel's end to end, same run | 70 | the frame is no longer the GPU's: the shared CPU steps dominate both |
+| **R4** the rig, accuracy | twopass as H1 in every frame | 85 | a hardware difference on the engine's pictures (14.3 found none on the noise cube) |
+| **R5** the rig, the old route | the table kernel's per-frame dispatch median >= 15 ms | 75 | 14.3's 25 ms does not carry to a flight at 128; R3 would then say less |
+
+**What a hold would say, and would not.** H1 to H5 and R4 would say the engine's own frames go through the two-pass kernel as well as through the table kernel, frame by frame; R1 to R3 that on the rig's GPU a flight's frame through it fits in one 60 Hz frame and is at least twice as fast as through the table kernel. **Not said:** anything about the engine's page (17's route; `flyEngineGpu` runs the kernels in node-webgpu, as before), another GPU, webgl2 (no compute), a turning flight (refused), or a cube size other than 128 at the registered configuration. **Unchanged:** section 10's F1 to F8 and the kernels `first`, `tables` and `both`.
