@@ -1291,3 +1291,78 @@ export function gfVonReyn131(rv, trace, scale, arm, lc4Of) {
     const own = gfWithPopulation(rv, trace, scale, { K, lplc2Of: (t) => GF.components(stim, t, KS).lplc2, lc4Of });
     return { peak: g.peak, achePeak: pub, acheArm: own.peak, frames: Math.round(arm.dSize / POP.step) };
 }
+
+// ==== PART 133 (registered first): the grids with von Reyn's i2 delay -- Part 102's committed traces re-coupled with Part 132's arm (b), the LC4 term at delta2 ====
+/** read: the arm read (B, Part 131's (b)); reported: the base (B0, Part 106 (b)'s coupling); side: the side read; provisional: the side reported only (Keith, 2026-12-09). */
+export const GRIDI2_133 = Object.freeze({ read: "B", reported: "B0", side: "R", provisional: "L" });
+/**
+ * One committed grid position (Part 102's { population: [{ rv, trace }], scale }) re-coupled, no population run: B0 (the size term at 19 ms, i2 at Ache's 11 ms) and B (19 ms, i2 at delta4) through
+ * gfVonReyn131 with `lc4For(stim)` (Part 96's term at delta2); and part102, the position re-coupled as Part 102 coupled it (gfWithPopulation, Part 59's delay, `lc4For102(stim)`, Part 96's term at Ache's
+ * d1), for the check that the traces are read right. `arms` is vonReynArms131's: its base and b must hold the size term at Part 59's 19 ms and the base i2 at Ache's d4. Returns { B0, B, part102 }, each
+ * [{ rv, peak, achePeak }].
+ */
+export function gridPositionI2_133(pos, arms, lc4For, lc4For102) {
+    if (!(pos && Array.isArray(pos.population) && pos.population.length && Number.isFinite(pos.scale))) throw new Error("lplc2Population.gridPositionI2_133: a grid position { population, scale }");
+    if (!(arms && arms.base && arms.b && arms.base.dSize === DELAY59 && arms.b.dSize === DELAY59 && arms.base.d4 === GF.CONSTANTS.d4 && arms.b.d4 > 0)) throw new Error("lplc2Population.gridPositionI2_133: the arms hold the size term at Part 59's 19 ms, the base's i2 at Ache's d4");
+    if (typeof lc4For !== "function" || typeof lc4For102 !== "function") throw new Error("lplc2Population.gridPositionI2_133: lc4For and lc4For102, the LC4 terms of a stimulus");
+    const B0 = [], B = [], part102 = [];
+    for (const p of pos.population) {
+        const stim = GF.loomStimulus(p.rv, { theta0: POP.theta0, theta1: POP.theta1 }), l4 = lc4For(stim);
+        const b0 = gfVonReyn131(p.rv, p.trace, pos.scale, arms.base, l4), b = gfVonReyn131(p.rv, p.trace, pos.scale, arms.b, l4), o = gfWithPopulation(p.rv, p.trace, pos.scale, { delay: DELAY59, lc4Of: lc4For102(stim) });
+        B0.push({ rv: p.rv, peak: b0.peak, achePeak: b0.achePeak }); B.push({ rv: p.rv, peak: b.peak, achePeak: b.achePeak }); part102.push({ rv: p.rv, peak: o.peak, achePeak: o.achePeak });
+    }
+    return { B0, B, part102 };
+}
+/** REPORTED: each position's mean |error| under B (errNew) against Part 107's (errOld), in the same order: how many better, worse and the same, and the median change (new - old). */
+export function compareErrors133(errNew, errOld) {
+    if (!(Array.isArray(errNew) && Array.isArray(errOld) && errNew.length && errNew.length === errOld.length)) throw new Error("lplc2Population.compareErrors133: two lists of the same length");
+    const d = errNew.map((e, i) => e - errOld[i]);
+    return { better: d.filter((x) => x < 0).length, worse: d.filter((x) => x > 0).length, same: d.filter((x) => x === 0).length, medianChange: median(d) };
+}
+
+// ==== PART 134 (registered first): an LC4-driven inhibitor (SAD023, PVLP010) in place of Ache's W_i2 V_i2 -- the LC4 term read at delta4, subtracted ====
+/** budgetRv: the run g's budget is taken on; forms: the base (Ache's V_i2), lci (the read form), w (the same g with no extra delay: a smaller LC4 weight), none; weightLine: reading 4's line (s). */
+export const LCI134 = Object.freeze({ budgetRv: 0.04, forms: Object.freeze(["base", "lci", "w", "none"]), weightLine: 0.001 });
+/**
+ * g by the budget principle: on the r/v 40 ms run's frames, the largest -W_i2 V_i2 (Ache's constants `K`) over the largest late LC4 term `lateFor(stim)(t)`. So the largest g L4(t; delta4) on that run
+ * equals V_i2's largest inhibition. Returns { g, budget, maxLate }; refuses a budget or a late term that never rises above 0.
+ */
+export function lciGain134(lateFor, K = GF.CONSTANTS) {
+    if (typeof lateFor !== "function") throw new Error("lplc2Population.lciGain134: lateFor, the late LC4 term of a stimulus");
+    const rv = LCI134.budgetRv, tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), late = lateFor(stim);
+    let budget = -Infinity, maxLate = -Infinity;
+    for (let k = 0; k < tl.n; k++) { const tk = frameTime(tl, k); budget = Math.max(budget, -K.W_i2 * GF.components(stim, tk, K).i2); maxLate = Math.max(maxLate, late(tk)); }
+    if (!(budget > 0) || !(maxLate > 0)) throw new Error(`lplc2Population.lciGain134: no gain spends the budget (budget ${budget}, the late term's largest ${maxLate})`);
+    return { g: budget / maxLate, budget, maxLate };
+}
+/**
+ * PART 134's Giant Fiber: gfWithPopulation's coupling (the population's term delayed by `delay`, `lc4Of(t)` the LC4 term before W_LC4, Ache's V_i1) with the second inhibition in one of four forms --
+ * "base" (Ache's W_i2 V_i2: exactly gfWithPopulation), "lci" (W_i2 V_i2 removed, -g lateOf(t) in its place), "w" (removed, -g lc4Of(t): a smaller LC4 weight), "none" (removed, nothing in its place).
+ * Smoothed by Ache's rule on the 1 ms grid. Returns { t, v, peak }.
+ */
+export function gfWithLc4Inhibitor134(rv, trace, scale, { form = "lci", g = null, lc4Of = null, lateOf = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!LCI134.forms.includes(form)) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: the form is one of ${LCI134.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.gfWithLc4Inhibitor134: lc4Of, the LC4 term at a time");
+    if (form === "lci" && typeof lateOf !== "function") throw new Error("lplc2Population.gfWithLc4Inhibitor134: lateOf, the late LC4 term at a time, for lci");
+    if ((form === "lci" || form === "w") && !(Number.isFinite(g) && g >= 0)) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: g a finite number >= 0, got ${g}`);
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: the delay is seconds >= 0, got ${delay}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), dk = Math.round(delay / POP.step), t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = scale * trace[Math.max(0, k - dk)], l4 = lc4Of(tk);
+        const inh = form === "base" ? K.W_i2 * c.i2 : form === "lci" ? -g * lateOf(tk) : form === "w" ? -g * l4 : 0;
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * l4 + K.W_i1 * c.i1 + inh);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
+/** Reading 3: LCI's mean |error| against the fly at most the base's (both seconds). */
+export function readJob134(errLci, errBase) {
+    if (!(Number.isFinite(errLci) && Number.isFinite(errBase))) throw new Error("lplc2Population.readJob134: two mean errors");
+    return errLci <= errBase + 1e-12 ? "AN LC4-DRIVEN INHIBITOR DOES V_i2'S JOB AS WELL OR BETTER" : "IT DOES NOT";
+}
+/** Reading 4 (Part 121's lesson): LCI's and W's mean |error| differ by at least the line (1.0 ms). */
+export function readWeight134(errLci, errW, g = LCI134) {
+    if (!(Number.isFinite(errLci) && Number.isFinite(errW))) throw new Error("lplc2Population.readWeight134: two mean errors");
+    return Math.abs(errLci - errW) >= g.weightLine - 1e-12 ? "THE PEAK TIMES TELL IT FROM A WEIGHT" : "THEY DO NOT";
+}
