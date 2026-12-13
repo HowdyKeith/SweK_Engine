@@ -659,3 +659,63 @@ What the survivors taught, because three of them were my rows and not the tool:
 | X2 | The gate takes 240 s or less | 50% |
 
 **What each would say.** P2 missed: the new source is not stage 3's, and nothing after it is read. P3 to P8 missed: the lattice's sampling matters to the verdict, which stage 3's controls did not expect (they put the whole effect in the blur). C1 or C2 missed: the contrast does matter for a ball with shading where it did not for the flat square, and 11.2's reading of "contrast does not matter" is limited to the flat square. C3 or C4 missed: the model reads a bright or mixed-polarity expansion differently from a dark one, which the paper's dark squares cannot say; C4 missed would be the worst, a false alarm on a receding or passing ball. O2 held with O1 held says the dark ball is carried by the OFF pathway alone, as the dark square is (O5). O4 held says a ball with both polarities is carried by either pathway. **Not asked here:** the real map's cells, a spectrum, the acceptance width as a variable (held at 5 degrees), the ground, the engine's render, a temporal filter at the eye, a different speed.
+
+
+### 13.1 RESULT, the read (2026-12-13: the tool and its gate were committed at `9fa3eac7b`, 147 rows, 163 s, the 30 cm/s grid UNREAD; then `node tools/ship/flyEyeOptics.mjs --out <dir> --name real` was run once and read, 94.9 s; the gate's own run of the same grid printed the same lines)
+
+**What I had seen before the registered read (said first).** While I wrote the gate's structure rows I ran the tool at 300 cm/s (a 5 ms r/v: all 72 runs silent, 0 spikes: structure only) and at 100 cm/s (a 15 ms r/v, 48 frames a flight, a different and shorter experiment than the registered one: luma LOOM 40 spikes first frame 46 at every pitch, green the same, blue smooth 45 spikes first frame 45, red mosaic 30 spikes, ON only silent in luma and in red, the paper's square 20 spikes first frame 28 with OFF only the same and ON only silent). Those are the readings the gate pins in its section 5 as the model's responses on a flight it fires on; **they are not the registered experiment, and no forecast was moved by them.** But they were seen after the forecasts were registered and before the registered flight was read, so the forecasts about ON only (O2, O4) and about the channels (C1, C3) were no longer blind in the way their stated probabilities were: in particular, red's ON only was silent at 100 cm/s, and O4, which forecast the opposite at even odds, missed on the registered flight. I did not stop to say that when the 100 cm/s run came in, and I should have. O4 was registered before any run, and is graded as registered.
+
+**The read of record** (the generic eye, the answer key's red, green, blue and luma panoramas at 512 x 256 ss 2, stage 3's bridge, flights and model, 30 cm/s, 157 frames a flight, 57 units). Every RECEDE and every PASS in all 24 cell-variant runs is 0 spikes. LOOM, as `spikes / first frame / N_act peak`:
+
+| cell | cells in the eye | mosaic LOOM | smooth LOOM |
+|---|---|---|---|
+| luma, pitch 3, both | 2095 | 90 / 151 / 11 | 90 / 150 / 11 |
+| luma, pitch 4.15, both | 1099 | 70 / 152 / 11 | 90 / 150 / 11 |
+| luma, pitch 5, both (stage 3) | 757 | 90 / 152 / 10 | 90 / 150 / 11 |
+| luma, pitch 6.5, both | 439 | 65 / 151 / 11 | 90 / 150 / 11 |
+| luma, pitch 8, both | 301 | 65 / 151 / 11 | 90 / 150 / 11 |
+| green, pitch 5, both | 757 | 85 / 151 / 10 | 90 / 150 / 11 |
+| blue, pitch 5, both | 757 | 85 / 151 / 10 | 85 / 149 / 11 |
+| red, pitch 5, both | 757 | 65 / 152 / 8 | 70 / 151 / 10 |
+| luma, pitch 5, OFF only | 757 | 90 / 152 / 10 | 90 / 150 / 11 |
+| luma, pitch 5, ON only | 757 | 0 / none / 0 | 0 / none / 0 |
+| red, pitch 5, OFF only | 757 | 55 / 152 / 8 | 55 / 151 / 10 |
+| red, pitch 5, ON only | 757 | 0 / none / 0 | 0 / none / 0 |
+
+The paper's square at the same r/v: both 50 spikes first frame 91 (57.3 degrees) N_act peak 6; OFF only the same; ON only 0.
+
+| # | Forecast | P | Read | Verdict |
+|---|---|---|---|---|
+| P1 | 4.15 degree eye: 1090 to 1110 cells | 90% | 1099 | HELD |
+| P2 | pitch 5, luma, both = stage 3's key (90 / 152 and 90 / 150) | 95% | 90 / 152 and 90 / 150, exactly | HELD |
+| P3 | 4.15: LOOM fires, RECEDE and PASS silent, both variants | 90% | mosaic 70, smooth 90; the others 0 | HELD |
+| P4 | 4.15 smooth first frame within 1 of pitch 5's | 75% | 150 and 150 | HELD |
+| P5 | 4.15 mosaic first frame within 2 of pitch 5's | 60% | 152 and 152 | HELD |
+| P6 | mosaic and smooth first frames nearer each other at pitch 3 than at pitch 8 | 70% | 1 frame apart at pitch 3 (151, 150) and 1 frame at pitch 8 (151, 150): a tie | **MISSED** |
+| P7 | pitch 8 smooth: LOOM fires, the others silent | 70% | 90, 0, 0 | HELD |
+| P8 | pitch 8 mosaic: the same | 55% | 65, 0, 0 | HELD |
+| C1 | green and blue: LOOM fires, the others silent, both variants | 85% | green 85 and 90, blue 85 and 85; the others 0 | HELD |
+| C2 | green and blue first frames within 1 of luma's | 70% | differences 1 (green mosaic), 0, 1 (blue mosaic), 1 (blue smooth) | HELD |
+| C3 | red LOOM fires in both variants | 65% | 65 and 70 | HELD |
+| C4 | red RECEDE and PASS silent in both | 80% | 0 and 0 in both | HELD |
+| C5 | red smooth first frame within 2 of luma's | 40% | 151 against 150 | HELD |
+| O1 | luma OFF only: LOOM fires in both variants | 85% | 90 and 90 | HELD |
+| O2 | luma ON only: LOOM silent in both | 55% | 0 and 0 (N_act peak 0) | HELD |
+| O3 | luma OFF only first frame within 2 of "both" | 70% | 0 and 0 (the same frames, the same spike counts) | HELD |
+| O4 | red, smooth: LOOM fires with OFF only AND with ON only | 50% | OFF only 55 spikes, ON only 0 | **MISSED** |
+| O5 | the paper's square: OFF only fires, ON only silent | 80% | 50 and 0 | HELD |
+| X1 | the registered run takes 600 s or less | 70% | 94.9 s | HELD |
+| X2 | the gate takes 240 s or less | 50% | printed by the gate, below | see below |
+
+18 held, 2 missed, X2 the gate's own (its first full run, 147 rows: 163 s, HELD).
+
+**What the read says, in the order of the question.**
+1. **The new source is stage 3's** (P2): at pitch 5, luma, both, the grid reproduces stage 3's key readings exactly. Everything below is read against that.
+2. **The verdict survives the pitch.** From a 3 degree pitch (2095 cells) to an 8 degree pitch (301 cells) the Giant Fiber fires for the looming ball in both variants and not once for the receding or the passing ball (P3, P7, P8 held). The first-spike frame hardly moves: the smooth variant's is frame 150 at all five pitches; the mosaic's is 151 or 152. One frame is about 4 degrees of the ball's size there (46.3 degrees at 151, 50.5 at 152).
+3. **What does move with the pitch is the spike count of the mosaic**, and not smoothly: 90, 70, 90, 65, 65 for 3, 4.15, 5, 6.5, 8 degrees (the smooth variant: 90 every time). The finer, registered 4.15 degree eye gives the mosaic FEWER spikes than the 5 degree one, and the 3 degree eye the same as the 5. **I have not looked for why**; the registered forecasts speak of the first frame, and the count is not one of them. A fair reading is that the count is the less stable of the two readings and that the first frame is the one to lean on.
+4. **P6 missed, on a tie**: the registered claim was that the mosaic converges on the smooth image as the cells shrink, so that their first frames are nearer at pitch 3 than at pitch 8. They are one frame apart at both (and two frames apart at 4.15 and 5: mosaic 152 against smooth 150). There is no convergence visible in the first frame at this resolution of one frame; the claim as registered was a strict inequality, and it is missed.
+5. **The colour channels** (display primaries, not photoreceptors): green and blue give the luma verdict (C1) with first frames within one frame of luma's (C2). Blue smooth is the earliest first spike of the grid, frame 149 (39.7 degrees), one frame before luma's. **Red**, the channel in which the ball is brighter than the sky on part of its disc, also fires and is silent for RECEDE and PASS (C3, C4), with fewer spikes (65 and 70) and a first frame within one of luma's (C5 held, forecast at 40 percent). So the verdict is not an artefact of the ball being darker than the sky in luminance: in red the ball is mostly darker than the sky as well, and the model still tells loom from recede and pass.
+6. **The two pathways** (the model's OFF and ON, apart): the dark ball is carried by OFF alone, to the spike (luma OFF only is "both", exactly: 90 / 152 and 90 / 150, as the paper's square is: 50 / 91 for both and for OFF only). ON only is silent for the dark ball and for the dark square (O2, O5). **Red's ON only is silent too, and that is O4's miss**: the red ball, forecast at even odds to be carried by either pathway because it has a brighter side, is carried by OFF alone (55 and 55 spikes, first frames 152 and 151, the same frames as "both"), and the ON pathway alone gives nothing. "Both" has 65 and 70 spikes against OFF only's 55 and 55: the ON pathway adds 10 and 15 spikes in the presence of OFF but cannot fire the Giant Fiber alone.
+7. **Cost** (X1): 94.9 s for 72 cell-variant-flight readings, the panoramas and the eight eye gathers per frame.
+
+**Not shown.** Why the mosaic's spike count is not monotone in the pitch; whether red's ON only is silent because the model's ON pathway cannot be driven by a small bright crescent or because it cannot be driven at all in this lattice (the dark square's ON only is silent for the opposite reason: there is nothing brighter), and how much of the red ball is brighter than the sky; the real map's cells (not used); a spectrum; the acceptance width; a different speed. Two of these are answered by controls added after this read, below.
