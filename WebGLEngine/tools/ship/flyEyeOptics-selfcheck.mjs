@@ -21,7 +21,28 @@
 // DISCIPLINE: the `----` lines carry the numbers. I committed this gate, and the tool beside it, before the 30 cm/s grid of section 8 was read (I read this gate's PASS and FAIL rows only, with `| grep -v '  ----  '`). One thing
 // I DID see before that, said plainly in register 13.1: the tool's output at 300 cm/s (all 0) and at 100 cm/s, while I wrote the structure rows.
 //
-// SABOTAGE LOG: (filled in after the sweep)
+// SABOTAGE LOG (2026-12-13; 283 mutants of tools/ship/flyEyeOptics.mjs, one at a time in a scratch copy of the tree, three workers, each gate run stopped at its first red row, the module restored and its md5 checked after each, c673bc17
+//   unchanged in all three trees):
+//   readOptions and the spec O1-O26 (--out not needed, the name pattern or length moved, every range's bounds moved, the whole-number and even-pano checks off, every default changed, the defaults or the spec not frozen, the spec taking a flag,
+//     each option read as its default, NaN accepted), the grid G1-G25 (a pitch changed, the base pitch, every constant reordered or not frozen, a cell dropped or reordered or at the wrong polarity, the ids, valuePairs keyed or deduplicated
+//     wrongly), the source S1-S27 (red and green swapped, blue from red, luma as green, the mean not divided or divided by ss, the sub-pixel offsets, the elevation sign, the eye at the origin, the pose not applied, the default size and ss, each
+//     panorama taken from another, each channel read through another's name, the eye of pitch 5 for every cell, the frames reversed, the size or ss fixed in flightValues), the runs R1-R33 (the polarity not given or always both, the angles lost,
+//     RECEDE read with the loom's angles or not reversed or reversing the loom in place, PASS on the loom's frames or angles, the variant's map, the map cache keyed by pitch or variant alone, the groups keyed by channel or pitch alone, the pass
+//     values from the loom's, the slots, the square at the registered speed or always "both" or with reversed angles, the eyes' counts, the units, runRegistered's eye, cells, pano, speed, units and seconds), the controls K1-K38 (the square dark
+//     or at the registered speed, the ball's threshold, brighter and darker swapped, the frame picked, ss, the sky's colours, the jitter's axis not moved or moved the other way, its offsets, pitches, order, polarity, panorama, map and angles,
+//     runControls' options each dropped, the defaults frozen or changed, every line of controlLines, the json's controls), the forecasts T1-T100 (each forecast on the wrong cell, the wrong variant, the wrong bound, an exclusive bound, `some` for
+//     `every`, a null check dropped, `and` for `or`, each need() argument dropped, verdictOf inverted, frameDiffer signed, fires and silent at two spikes, cellOf's default polarity or its comparisons), the report and the json F1-F16, the command
+//     C1-C18 (every exit code, the parse errors ignored, --out not made recursively, the file name and newline, the speed and pano not given, the controls not run or without an option, the report not printed, the refusal on stdout).
+//   FIRST SWEEP: 272 red, 11 green, 0 crash. The 11: R4 and R8 (RECEDE's and PASS's ANGLES are read only when they fire, and neither fires on any flight the grid runs), K33 and K34 (the control lines' text: only their words were checked, not the
+//     angle's decimals or the order of brighter and darker), F13 and F16 (the run line's N_act peak and the square's: the hand-made result had 0 for both), F2 (the pitches sorted as text: "3, 4.15, 5, 6.5, 8" sorts the same either way), F15 (the
+//     word "none" for an angle that does not exist), K20 (the jitter at OFF only), T30 (P6 without a null check at pitch 8), R33 (the panorama size of the PASS values).
+//     Rows added, marked ADDED AFTER THE FIRST SWEEP: section 4 feeds the grid a receding ball as the loom and the loom as the pass, so RECEDE and PASS fire and their first angles are read from their own flights; section 5b pins three control lines
+//     by their exact text; section 6's hand-made result carries an N_act peak for the loom and the square, the report row reads both, the 'none' of an angle, and the pitches in numeric order (a result with a pitch of 10).
+//   SECOND SWEEP (the 11 against 176 rows): 8 red (R4, R8, K33, K34, F13, F16, F2, F15), 3 green and EQUIVALENT, said plainly: K20 (luma OFF only IS "both", to the spike, in the registered read, so a jitter run at OFF only reads the same), T30 (a
+//     null gap compared with `<` is 0, and a gap is never negative), R33 (PASS is silent with N_act 0 in every cell, so the panorama size of its values reaches no reading a row can see).
+//   THE GATE'S OWN FINDINGS while it was written: one MODULE defect (formatReport printed the pitches as 3, 5, 8, 4.15, 6.5: integer-like object keys sort before the others; now sorted numerically), two of my rows wrong in the first run (P4's frame list had 149 as a
+//     miss when it is within 1; --pano 127 is below the range, not odd; a third, the ball's frame for the pixel rows, I had set at 60 percent of the flight where the ball is 8 degrees across, and moved to 90 percent before the first run), and X2: the gate ran 163 s with its first 147 rows (HELD), 232 s with the controls of 13.2 and 257 s with the rows the first
+//     sweep asked for (MISSED, against the registered 240 s: printed, and the threshold is not moved).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -179,6 +200,17 @@ const R128 = X.runRegistered({ speed: 100, pano: 128 });
     }
     ok("RECEDE is not LOOM: in the grid the receding ball's readings differ from the loom's somewhere (the reversed order reaches the model)", holds(() => r.cells.some((c) => X.VARIANTS.some((k) => !deepEq(c.variants[k].loom, c.variants[k].recede)))));
     ok("PASS is not LOOM: the passing ball's readings differ from the loom's somewhere (the pass frames reach the model)", holds(() => r.cells.some((c) => X.VARIANTS.some((k) => !deepEq(c.variants[k].loom, c.variants[k].pass)))));
+    // ADDED AFTER THE FIRST SWEEP: RECEDE and PASS are silent on every flight the grid runs, so their ANGLES (readRun's firstTheta) are never read. Feed the grid flights that make them fire: the loom's values reversed as "loom" (so RECEDE, which reverses them again, is the true loom) and the loom's values as "pass"
+    {
+        const lv = X.flightValues(geo100.loom, eyes5, [{ channel: "luma", pitch: 5 }], { pano: 128 })["luma@5"], one = [{ pitch: 5, channel: "luma", polarity: "both" }];
+        const sy = X.runGrid({ values: { loom: { "luma@5": [...lv].reverse() }, pass: { "luma@5": lv } }, eyes: eyes5, units, speed: 100, cells: one }), ref = cellOf("luma", 5, "both").variants;
+        const thRec = B.stimulus("recede", { speed: 100 }).map((q) => q.theta), thPass = B.stimulus("pass", { speed: 100 }).map((q) => q.theta), thLoom = geo100.loom.map((q) => q.theta);
+        for (const k of ["mosaic", "smooth"]) {
+            const v = sy.cells[0].variants[k];
+            ok(`${k}: a receding ball fed as the loom makes RECEDE fire as the true loom does (the same spikes and first frame) and its first angle is read from the RECEDE flight's angles`, holds(() => v.loom.spikes === 0 && v.recede.spikes === ref[k].loom.spikes && v.recede.spikes > 0 && v.recede.firstFrame === ref[k].loom.firstFrame && v.recede.firstTheta === thRec[v.recede.firstFrame] && thRec[v.recede.firstFrame] !== thLoom[v.recede.firstFrame]));
+            ok(`${k}: the loom's values fed as the pass make PASS fire as the loom does (the same spikes and first frame) and its first angle is read from the PASS flight's angles (the ball's constant 30 degrees)`, holds(() => v.pass.spikes === ref[k].loom.spikes && v.pass.firstFrame === ref[k].loom.firstFrame && v.pass.firstTheta === thPass[v.pass.firstFrame] && thPass[v.pass.firstFrame] !== thLoom[v.pass.firstFrame]));
+        }
+    }
     // a subset and its order
     const values = { loom: X.flightValues(geo100.loom, new Map([[5, eye5]]), [{ channel: "luma", pitch: 5 }, { channel: "red", pitch: 5 }], { pano: 128 }), pass: X.flightValues(geo100.pass, new Map([[5, eye5]]), [{ channel: "luma", pitch: 5 }, { channel: "red", pitch: 5 }], { pano: 128 }) };
     const sub = [{ pitch: 5, channel: "red", polarity: "off" }, { pitch: 5, channel: "luma", polarity: "both" }, { pitch: 5, channel: "red", polarity: "both" }];
@@ -188,7 +220,8 @@ const R128 = X.runRegistered({ speed: 100, pano: 128 });
     ok("the square is run whatever the cells", holds(() => deepEq(g.square, r.square)));
     ok("values missing for a cell are refused by name: the flight and the channel and pitch", holds(() => throwsWith(() => X.runGrid({ values, eyes: eyes5, units, speed: 100, cells: [{ pitch: 5, channel: "blue", polarity: "both" }] }), /no loom values for blue at pitch 5/) && throwsWith(() => X.runGrid({ values: { loom: values.loom, pass: {} }, eyes: eyes5, units, speed: 100, cells: [sub[1]] }), /no pass values for luma at pitch 5/)));
     ok("a pitch with no eye is an error, not a quiet reading", holds(() => throwsWith(() => X.runGrid({ values, eyes: new Map(), units, speed: 100, cells: [sub[1]] }), /./)));
-    const r1 = X.runRegistered({ speed: 100, pano: 128, cells: [{ pitch: 5, channel: "luma", polarity: "both" }], units: units.slice(0, 10) });
+    const w0 = performance.now(), r1 = X.runRegistered({ speed: 100, pano: 128, cells: [{ pitch: 5, channel: "luma", polarity: "both" }], units: units.slice(0, 10) }), wall = (performance.now() - w0) / 1000;
+    ok("runRegistered measures its own seconds: between half the wall clock around the call and the wall clock itself (so it is in seconds, not milliseconds, and counts the whole run)", holds(() => r1.seconds <= wall + 0.01 && r1.seconds >= wall * 0.5 && r1.seconds > 0));
     ok("runRegistered takes cells and units: one cell, ten units -> 1 cell, 10 units, one eye (the pitch it needs)", holds(() => r1.cells.length === 1 && r1.units === 10 && Object.keys(r1.eyes).join() === "5" && r1.speed === 100));
     ok("a ball at another speed is another flight: the registered default speed makes 157 frames (the 100 cm/s flight fewer)", holds(() => B.stimulus("loom", { speed: X.OPTICS_DEFAULTS.speed }).length === 157 && NFR < 157));
 }
@@ -251,6 +284,7 @@ const CTL = X.runControls({ speed: 100, pano: 128 });
     // the lines and the json
     const cl = X.controlLines(CTL);
     ok("controlLines: 21 lines (1 reversed square, 5 ball against the sky, 15 jitter), each with the tag and the word control; the axis offsets read -1, -0.5, 0, +0.5, +1", holds(() => cl.length === 21 && cl.every((l) => l.startsWith("[flyEyeOptics] control, ")) && cl[0].includes("paper's square reversed") && cl[0].includes("ON only 20 spikes") && cl[1].includes("brighter / darker than the sky") && cl[1].includes("red ") && cl[6].includes("lattice jitter, luma pitch 4.15 (1099 cells), the axis -1 degrees") && cl[8].includes("the axis 0 degrees") && cl[9].includes("the axis +0.5 degrees") && cl[20].includes("pitch 6.5 (439 cells), the axis +1 degrees")));
+    ok("controlLines, exact text (added after the first sweep): the reversed square's line, the 18.9 degree ball line (the angle to one decimal; the channels luma, green, blue, red; brighter then darker) and the jitter line of pitch 5 at +0.5 degrees", holds(() => cl[0] === "[flyEyeOptics] control, the paper's square reversed (bright on a dark ground): both 20 spikes (first frame 28, ball 72.6 degrees), OFF only 0 spikes (first frame none, ball none degrees), ON only 20 spikes (first frame 28, ball 72.6 degrees)" && cl[2] === "[flyEyeOptics] control, the ball against the sky at 18.9 degrees (frame 40), pixels brighter / darker than the sky: luma 0 / 36, green 0 / 36, blue 0 / 36, red 7 / 29" && cl[14] === "[flyEyeOptics] control, lattice jitter, luma pitch 5 (757 cells), the axis +0.5 degrees: mosaic LOOM 40 spikes (first frame 46, ball 57.5 degrees), smooth LOOM 40 spikes (first frame 46, ball 57.5 degrees)"));
     for (const x of jt) say(`jitter at 100 cm/s: pitch ${x.pitch}, axis ${x.offsetDeg}: mosaic ${x.mosaic.spikes}/${x.mosaic.firstFrame}, smooth ${x.smooth.spikes}/${x.smooth.firstFrame}`);
 }
 
@@ -262,10 +296,10 @@ const NC = { 3: 2095, 4.15: 1099, 5: 757, 6.5: 439, 8: 301 };
 const mkCell = (channel, pitch, polarity, loomM, loomS) => ({ id: X.cellId({ channel, pitch, polarity }), pitch, channel, polarity, nCells: NC[pitch], variants: vr(loomM, loomS) });
 const base = () => ({
     speed: 30, units: 57, seconds: 100, eyes: { 3: 2095, 4.15: 1099, 5: 757, 6.5: 439, 8: 301 }, cells: [
-        mkCell("luma", 3, "both", rd(90, 151), rd(90, 150)), mkCell("luma", 4.15, "both", rd(90, 153), rd(90, 150)), mkCell("luma", 5, "both", rd(90, 152), rd(90, 150)), mkCell("luma", 6.5, "both", rd(90, 153), rd(90, 150)), mkCell("luma", 8, "both", rd(90, 156), rd(90, 150)),
+        mkCell("luma", 3, "both", rd(90, 151, null, 11), rd(90, 150)), mkCell("luma", 4.15, "both", rd(90, 153), rd(90, 150)), mkCell("luma", 5, "both", rd(90, 152), rd(90, 150)), mkCell("luma", 6.5, "both", rd(90, 153), rd(90, 150)), mkCell("luma", 8, "both", rd(90, 156), rd(90, 150)),
         mkCell("green", 5, "both", rd(90, 152), rd(90, 150)), mkCell("blue", 5, "both", rd(90, 153), rd(90, 151)), mkCell("red", 5, "both", rd(80, 152), rd(85, 151)),
         mkCell("luma", 5, "off", rd(90, 153), rd(90, 150)), mkCell("luma", 5, "on", rd(0), rd(0)), mkCell("red", 5, "off", rd(70, 153), rd(80, 151)), mkCell("red", 5, "on", rd(1, 160), rd(60, 152)),
-    ], square: { both: rd(50, 57), off: rd(50, 57), on: rd(0) },
+    ], square: { both: rd(50, 57, null, 6), off: rd(50, 57), on: rd(0) },
 });
 const grade = (r) => Object.fromEntries(X.forecastRows(r).map((q) => [q.id, q]));
 const edit = (fn) => { const r = clone(base()); fn(r); return grade(r); };
@@ -319,6 +353,7 @@ const IDS = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "C1", "C2", "C3", "
     ok("formatReport: 1 header, 24 runs (12 cells x 2 variants), 3 squares, 20 forecasts = 48 lines, each starting with the tag", holds(() => rep.length === 48 && rep.every((l) => l.startsWith("[flyEyeOptics] ")) && rep.filter((l) => / forecast /.test(l)).length === 20));
     ok("formatReport: the header names the pitches, the cell counts, the r/v (30 cm/s is 50 ms), the units and the seconds; a run line names channel, pitch, cell count, polarity and variant", holds(() => /pitch 3, 4\.15, 5, 6\.5, 8 degrees: 2095, 1099, 757, 439, 301 cells/.test(rep[0]) && rep[0].includes("50 ms (30 cm/s)") && rep[0].includes("57 right-side") && rep[0].includes("100.0 s") && rep[1].includes("luma pitch 3 (2095 cells) both mosaic: LOOM 90 spikes (first frame 151") && rep[24].includes("red pitch 5 (757 cells) on smooth")));
     ok("formatReport: the squares and the forecasts, each with its verdict word", holds(() => rep[25].includes("the paper's square, both: 50 spikes") && rep[26].includes("square, off") && rep[27].includes("square, on: 0 spikes") && rep.filter((l) => / forecast /.test(l)).every((l) => /: (HELD|MISSED|n\/a) -- /.test(l)) && rep[28].includes("forecast P1: HELD") && rep[47].includes("forecast X2: n/a")));
+    ok("formatReport (added after the first sweep): a run line carries the LOOM's N_act peak (11 here, not the RECEDE's 0), the square's line its N_act peak (6, not its spikes), a run that did not fire says 'first frame none, ball none degrees', and the pitches are put in NUMERIC order (3, 4.15, 5, 10, not 10 first)", holds(() => rep[1].endsWith("N_act peak 11") && rep[25].endsWith("N_act peak 6") && rep.find((l) => l.includes("luma pitch 5 (757 cells) on mosaic")).includes("(first frame none, ball none degrees)") && X.formatReport({ ...base(), eyes: { 3: 2095, 10: 111, 5: 757, 4.15: 1099 } })[0].includes("pitch 3, 4.15, 5, 10 degrees: 2095, 1099, 757, 111 cells")));
     ok("formatReport with no seconds prints no time; an unfamiliar result with a missed forecast says MISSED", holds(() => { const r = base(); delete r.seconds; const q = X.formatReport(r); r.eyes["4.15"] = 5; return !/\d s$/.test(q[0]) && X.formatReport(r).some((l) => l.includes("forecast P1: MISSED")); }));
     const j = X.resultJson(base(), { name: "nm" });
     ok("resultJson: name, eye 'generic', speed, units, eyes, seconds, cells, square and the forecasts (id, verdict, text); no series, no panorama, no per-frame array anywhere", holds(() => Object.keys(j).join() === "name,eye,speed,units,eyes,seconds,cells,square,forecasts" && j.name === "nm" && j.eye === "generic" && j.cells.length === 12 && j.forecasts.length === 20 && j.forecasts.every((q) => Object.keys(q).join() === "id,verdict,text") && !/series|"data"|panorama/.test(JSON.stringify(j)) && j.forecasts[0].verdict === "HELD" && j.forecasts[19].verdict === "n/a"));
