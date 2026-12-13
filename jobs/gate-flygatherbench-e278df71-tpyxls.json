@@ -11,5 +11,6 @@
  "commit": "e278df7158f7ba3cdf393a030318422d8aeb72ce",
  "by": "claude",
  "timeoutS": 600,
- "note": "fly eye 1: resident-pipeline bench on a REAL GPU -- reads registered forecasts R3-R9 of register 9 (SwiftShader already read: R1/R2 missed)"
+ "note": "fly eye 1: resident-pipeline bench on a REAL GPU -- reads registered forecasts R3-R9 of register 9 (SwiftShader already read: R1/R2 missed)",
+ "sig": "e1bcf7f474510d698a9486cb1da023dfa1439d545181c51c07a177dd5745b12f"
 }
