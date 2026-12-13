@@ -11,5 +11,6 @@
  "commit": "2a4ccafb09a4d2979c8a97c76a2ce0f89a80a97a",
  "by": "vm",
  "timeoutS": 900,
- "note": "2f: engine cube capture itemised + GPU luma pass; hardware read of Q3-Q9 (register 16). Gate 177 rows, swept, win32 probe clean."
+ "note": "2f: engine cube capture itemised + GPU luma pass; hardware read of Q3-Q9 (register 16). Gate 177 rows, swept, win32 probe clean.",
+ "sig": "481372279763fd5397a2a6ffb1cbf3478e0b97e019130e10f9d38c909d4206c4"
 }
