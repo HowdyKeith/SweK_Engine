@@ -1006,3 +1006,48 @@ Registered number, confidence, and the read:
 **Where 2e stands.** Built; swept; read once on SwiftShader (15.1: P1 held, P2 missed, P3 held, P10 held). **NOT yet read on the rig**: P4 to P9, and the rig's own P1 to P3. A rig gate request for this gate is the next step; a peer job runs a gate and not a command, so section 7 of the gate now runs the registered experiment itself, at the registered 20 timed frames and 3 warm-ups in each loop (it was 10 and 2 in the first draft, which would not have been the registered read); the gate costs 31.3 s here (P10 held), and what the rig's gate prints in its section 7 is the rig's read.
 
 **Not done and not claimed.** The rig's read; the other GPUs; the two-pass kernel wired into `flyEngineGpu`; webgl2; the engine's own cube capture and read-back; `--warmup 0` on the command line.
+
+### 15.3 RESULT on the rig's GPU, the read (2026-12-13: Keith approved the request `gate-flygatherframe-ab211c06-tpzrvx` and the rig's peer ran the gate at `ab211c067`, 80 of 80 rows, 4.2 s of gate in a 43.0 s job; I read the log once, whole; section 7 of the gate ran the registered experiment, cube 256, 20 timed frames and 3 warm-ups in each loop)
+
+**What I saw before the read:** nothing of the rig's numbers. Only the SwiftShader read (15.1). **What I looked at AFTER the read, said plainly, and only to explain P4:** the code of 14.3's `timeFrame`, and a scratch run on SwiftShader of the first ten frames of a fresh process with no warm-up (not committed; it is not a registered experiment and grades nothing).
+
+The rig: `nvidia / pascal / D3D12 driver version 32.0.15.8180`, hardware. The registered point estimate beside each part's read (medians, ms; min and max in the log):
+
+| part | registered | read | share of the sum |
+|---|---|---|---|
+| (a) PACK | 1.5 | **2.50** (2.19 to 5.04) | 45.5 percent |
+| (b) WRITE, the call | 0.5 | **0.60** (0.56 to 0.64) | 10.9 |
+| (c) DISPATCH after a write | 1.7 | **1.70** (1.63 to 4.09) | 31.0 |
+| (d) READ | 5.5 | **0.35** (0.30 to 0.58) | 6.4 |
+| (e) UNPACK | 0.02 | **0.34** (0.31 to 0.58) | 6.2 |
+| the sum of the five medians | 9.2 | **5.49** | |
+| the partitioned frame | | 5.67 (5.15 to 8.04) | |
+| the clean frame | 10.2 | **5.46** (5.21 to 7.88) | |
+| the REUSE frame (dispatch, read, unpack) | | **1.22** (1.19 to 1.51) | |
+| the dispatch alone | | **0.61** (0.60 to 0.74) | |
+
+Built once: the three pipelines 92.6 ms, the upload 32.7 ms. 4545 of 4545 output words written, the 3 spare words untouched.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **P1** any device | the sum within 10 percent of the clean frame | 90 | 5.49 against 5.46, ratio 1.006 | **HELD** |
+| **P2** any device | pack <= 4 ms | 75 | 2.50 ms | **HELD** (on SwiftShader's CPU it MISSED at 5.42, 15.1; both rows stand) |
+| **P3** any device | unpack <= 0.1 ms | 90 | **0.34 ms** (SwiftShader's CPU: 0.05) | **MISSED**, 3.4 times over |
+| **P4** | the clean frame within 20 percent of 14.3's 10.2 ms | 75 | **5.46 ms**, 46 percent under | **MISSED** |
+| **P5** | the read is the largest part | 45 | the read is 0.35, the pack 2.50 is the largest | **MISSED** (the alternative I named at 35 percent, the pack, is what held) |
+| **P6** | the dispatch after a write exceeds the dispatch alone by 0.3 ms | 65 | 1.70 against 0.61, a difference of **1.09** | **HELD** |
+| **P7** | the write call <= 1.5 ms | 70 | 0.60 ms | **HELD** |
+| **P8** | the REUSE frame <= 5 ms | 55 | **1.22 ms** | **HELD** |
+| **P9** | the read >= 3 ms | 50 | **0.35 ms** | **MISSED** |
+| **P10** | the gate <= 60 s | 70 | 4.2 s here (31.3 s on SwiftShader, 14.0 before section 7 ran the registered 20 and 3) | **HELD** |
+
+**Six held (P1, P2, P6, P7, P8, P10), four missed (P3, P4, P5, P9).** By confidence the expected number of holds was 6.85 of 10, so the count is about right and the misses are in the wrong places: **P3 at 90 percent and P4 at 75 are the two worst.** The dispatch estimate (1.7) was exact and the write (0.5 against 0.60) and the pack (1.5 against 2.50) were close; **the read estimate (5.5 against 0.35) was wrong by a factor of 16**, and it was the reason I forecast the read as the frame. I reasoned that a `mapAsync` round trip through node-webgpu has a fixed latency; on this rig it costs 0.35 ms for 4,545 words (and 0.48 on SwiftShader).
+
+**What it says.**
+* **The itemisation closes.** The five medians sum to 5.49 ms against a clean frame of 5.46 (P1), on the rig as on SwiftShader, so the parts are not a residue. The partitioned frame is 4 percent above the clean one, inside the spread of either (the six clock reads cost no more than that and are not shown to cost anything).
+* **Where the frame goes: the luminance's journey is 77 percent of it.** Pack 2.50 + write call 0.60 + the transfer that surfaces in the dispatch (1.70 less the dispatch alone 0.61 = 1.09, a difference of two medians from two loops, so approximate) = **4.2 ms of 5.46**. The rest, dispatch alone 0.61 + read 0.35 + unpack 0.34 = 1.30, is the REUSE frame's 1.22 to within a median's noise. **The read-back is not the lever** (6 percent): overlapping it with the next dispatch, the first of the three readings I registered, would save at most 0.35 ms.
+* **Of the two readings that the register left standing:** "if the pack is, what helps is a cache of the luminance, or computing it on the GPU from the RGB" and "if the dispatch-after-write is, the cube's transfer is the cost and the engine's own cube, which is already on the GPU, would not pay it" **both apply**, the pack by 2.50 ms and the transfer by about 1.7 (write call plus 1.09). A cache of the luminance helps only if the cube does not change from frame to frame, which in a flight it does as the eye moves, so the REUSE frame's 1.22 ms is a **floor** (what a frame costs if the luminance is already on the device and unchanged), not a plan: a luminance pass on the GPU would have its own cost, and the engine's cube capture and read-back are still not in any of these frames.
+* **The frame is 5.46 ms and 14.3's 10.2 ms does NOT reproduce, on the same GPU and driver.** The registered explanation for a P4 miss was "a five-frame figure with its own warm-up". It was half wrong: 14.3's `timeFrame` is a median of 5 frames (`e2eReps` 5) with NO warm-up loop at all, timed after the CPU path had run. The cold-frame run I made after the read (SwiftShader, the first ten frames of a fresh process) shows a cold penalty of about 0.6 ms in the first frame (unpack 0.64 ms, then 0.14 to 0.18) that is gone by frame 3 to 5, and that is nowhere near the 4.7 ms between 10.2 and 5.46. **So the gap is unexplained.** The candidates I have not tested are the rig's load at the time of 14.3's run, the GPU's power state after the long CPU path, a garbage collection after the CPU path's allocations, and the rig's JavaScript engine warming differently. What stands: 14.3's W6 (a whole frame <= 16 ms) holds on both figures; **14.3's "about 9.6 ms is the CPU's half" should be read as a figure from a 5-frame loop with no warm-up, and 4.85 ms (the clean frame less the dispatch alone, 5.46 - 0.61) is the number I will use from here**, with this paragraph beside it.
+* **P3's miss is a machine difference I cannot explain.** The unpack is 0.34 ms on the rig and 0.05 on this sandbox's CPU, 7 times, while the pack went the other way (2.50 on the rig, 5.42 here). The same JavaScript, a different engine and CPU; I did not measure why.
+
+**What this does not say.** (1) Anything about the engine's own cube capture, a browser's cube read back from a GPU texture, or the luminance pass that would replace the pack: none of them is in these frames, and a frame here starts from a cube made in JavaScript. (2) That a GPU luminance pass would bring the frame to 1.22 ms: that is the floor, and the pass's own cost is not measured. (3) Another GPU than the rig's, a cube other than 256, another CPU. (4) Why the pack is 2 times faster and the unpack 7 times slower on the rig than here, or why 14.3's frame was 10.2 ms. **Not done:** the two-pass kernel is still not wired into `flyEngineGpu` (nothing has flown on it); webgl2 (no compute). **Not committed:** the rig's log (it is on the queue branch and in the scratchpad), the cold-frame scratch script.
