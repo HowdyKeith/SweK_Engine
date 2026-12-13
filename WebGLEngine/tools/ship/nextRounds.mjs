@@ -5031,6 +5031,13 @@ export const NEXT_ROUNDS = [
         why: "Whether a re-attack set up like the first pass fires like it.",
     },
     {
+        id: "bomber-reattack-aim",
+        blocker: "OPEN -- REGISTERED 2026-12-13 (docs/BOMBER-REATTACK-AIM.md): the gun against the trigger's own chosen part's lead solution on every approach tick, split into azimuth and elevation, with airspeed and angle of attack; stops OFF IN ELEVATION and OFF IN AZIMUTH; one named outcome, THE SPEED GUESS; seeds 2601-2632, LINE-UP and REATTACK, gunners silent; not yet run",
+        what: "The line-up round: every re-attack lined up (46 of 46) and none fired; on seed 11 the lined-up jet flew 116 to 126 m/s with its predicted miss stuck at 3 to 4 part radii, and the jet's gun is boresighted for 150 m/s.",
+        how: "Registered: no change to the fight; the miss rebuilt from the trigger's chosen part and checked against the trigger's own; each attack's best tick recorded.",
+        why: "To test whether a slow, nose-high jet is why a lined-up re-attack misses, before a speed fix.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
