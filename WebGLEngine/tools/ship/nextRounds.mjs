@@ -4125,8 +4125,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-quiet-edge-cheap",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-13 as FOLLOW-UP 30 of brain/SUB_FIELD_NAV_WIP.md: avoidedge0@2.5, FOLLOW-UP 29's trigger with the plan's arc tested against the region's edge itself (band 0 m, not 20 m); tests C1 to C4 on HELD30 from seed 20,541; predictions P1 to P12; not built]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-13 (FOLLOW-UP 30 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md, HELD30: 60 missions from seed 20,541): avoidedge0@2.5 SUPPORTED (C1 exits 2 against 6, C2 done 49 against 45, C3 collisions 6 against 6, C4 energy-out 3 of 60, at the line and the same three missions as avoid@2.5's). Post hoc: 5 left to done, 1 done to left; FOLLOW-UP 29's 20 m trigger ended 12 energy-out on the same set. avoid@2.5 pooled over seven sets (420): complete 324, collided 41, left 47, energy-out 8. A replication on fresh seeds (20,601 up) is the natural next round, not registered.",
         what: "A cheaper form of the quiet-edge trigger: FOLLOW-UP 29's removed all 7 exits but ran the battery out on 10 of 60 (turns 2.6 times as often as avoid@2.5).",
         how: "Build brain/subAvoidEdgeCheapMissionNav.mjs and tools/ship/subAvoidEdgeCheapStudy.mjs with gates and serial mutation passes; DEV once; DEV NOTE; HELD30 once.",
         why: "Whether the exit saving survives without the battery cost; a failure closes this band, not the idea.",

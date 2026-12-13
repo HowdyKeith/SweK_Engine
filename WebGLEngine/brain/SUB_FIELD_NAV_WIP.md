@@ -1920,6 +1920,28 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **DEV (30 missions from seed 1, 5 arms, flown once; a sanity run, not a result).** The controls held (25 flights). The new trigger fires on 3,692 ticks against `avoidedge@2.5`'s 23,373, so the registered sanity condition holds and nothing is amended. Outcomes: reference 2 done, @2.5 17, `avoid@2.5` 21 done, 6 collided, 3 left; `avoidedge@2.5` 16 done, 9 energy-out, 5 collided, 0 left; **`avoidedge0@2.5` 23 done, 0 energy-out, 7 collided, 0 left**. It ended 3 of 30 missions differently from `avoid@2.5` (2 gained, 0 lost) and 10 differently from `avoidedge@2.5` (8 gained, 1 lost). Collisions went from 6 to 7 on DEV. On DEV the exits are gone and the battery is not spent; whether that holds on 60 fresh missions is what HELD30 weighs.
 
+## FOLLOW-UP 30 [SERIES B]: RESULT (HELD30 flown ONCE, 2026-12-13: 60 missions of 900 to 1,050 m from seed 20,541, no seed skipped, 5 arms, 300 flights, `brain/subAvoidEdgeCheapHeld30.jsonl`, committed in the commit "HELD30 flights (300), read once" after the one reading): **SUPPORTED as registered: `avoidedge0@2.5` keeps most of the exit saving and the battery cost is gone**
+
+| arm | done | energy-out | collided (ship, berg) | left | median t (s) | J/m |
+|---|---|---|---|---|---|---|
+| uncapped reference | 8 | 33 | 18 (15, 3) | 1 | 387 | 2728 |
+| fixed @2.5 | 37 | 1 | 21 (18, 3) | 1 | 487 | 1954 |
+| `avoid@2.5` | 45 | 3 | 6 (1, 5) | 6 | 496 | 2006 |
+| `avoidedge@2.5` (FOLLOW-UP 29's) | 41 | 12 | 6 (1, 5) | 1 | 494 | 2015 |
+| **`avoidedge0@2.5`** | **49** | **3** | **6 (1, 5)** | **2** | 490 | 2005 |
+
+**The registered tests, the designated arm against `avoid@2.5`.** **C1 FEWER EXITS holds** (2 against 6, 4 fewer, 3 asked). **C2 MORE MISSIONS holds** (49 against 45, 4 more, 2 asked). **C3 THE COLLISIONS STAY GONE holds** (6 against 6). **C4 THE BATTERY HOLDS holds, at the line** (energy-out on 3 of 60, at most 3 asked). **Verdict: SUPPORTED.**
+
+**Checks first.** The controls held (25 flights); P1 held.
+
+**Predictions scored.** P1 held (85). **P2 held** (C1, 40). **P3 held** (C2, registered at 20 percent). P4 held (C3, 60). P5 held (C4, 55). **P6 held** (SUPPORTED, registered at 8 percent: the least likely reading registered happened). P7 held (energy-out below `avoidedge@2.5`'s: 3 against 12, 80). P8 held (left between: 2, between 1 and 6, 60). **P9 missed** (PARTLY SUPPORTED, 55: it is SUPPORTED). P10 held (the new trigger on fewer than half of `avoidedge@2.5`'s ticks: 6,349 against 36,481, 70). **P11 missed** (null change or reshuffle, 25: no). P12 held (every energy-out mission stops at 2 of 3 legs: 2, 2, 2, 75), read as gated: at least one energy-out mission and every one at 2 legs.
+
+**Post hoc, labelled.** Against `avoid@2.5`, 6 of 60 missions end differently: **5 left to done** and **1 done to left** (seed 20581); nothing else moves. Paired on completion: 5 gained, 1 lost (exact sign test p 0.219: not told apart on completions alone); against `avoidedge@2.5`: 9 gained, 1 lost (p 0.021); against fixed @2.5: 16 gained, 4 lost (p 0.012). **The three energy-out missions are seeds 20562, 20571 and 20594, the same three that `avoid@2.5` ends energy-out**, so none is caused by the new trigger; `avoidedge@2.5` ended 12 energy-out on this set, including those three. The designated arm's new trigger fires on 6,349 ticks (7.7 percent of its 82,886 fires); the rule's turns are 49,032 against `avoid@2.5`'s 43,036 and `avoidedge@2.5`'s 73,410. The two exits left are seeds 20547 (also an `avoid@2.5` exit) and 20581 (new). By chord: exits 2 and 0 on the shorter and longer halves (`avoid@2.5` 2 and 4), energy-out 0 and 3 (the same as `avoid@2.5`'s). **`avoid@2.5` pooled over seven sets (420 missions):** complete 324, collided 41, left 47, energy-out 8.
+
+**Reading.** The shallower band keeps the exit saving that FOLLOW-UP 29's trigger bought (5 of the 6 `avoid@2.5` exits are now completions) and does not spend the battery: the 9 missions that FOLLOW-UP 29's trigger ran out of battery on are completed here, and the energy-out count is `avoid@2.5`'s own. This is the guess FOLLOW-UP 30 registered as a guess (arcs that brush the 20 m band, not those that leave the region, turned the boat off good headings), now supported on its cost side and not shown to be the mechanism: the 9 energy-out missions of FOLLOW-UP 29 were not flown again under both bands on the same seeds here (HELD29 and HELD30 are different seeds). C4 holds at its line with `avoid@2.5`'s own three, so the arm is no worse than `avoid@2.5` on the battery, not better.
+
+**What this does not say.** One battery, ships told exactly, one set of 60, one band (0 m); the completion gain over `avoid@2.5` is 5 gained to 1 lost and is not told apart by the sign test (p 0.219). The exit line (24 to 30) ends with `avoidedge0@2.5` as the arm that holds all four tests; whether it holds on another set is not tested, and FOLLOW-UP 23's lesson (a first win can fail to repeat) applies: a replication on seeds 20,601 and up is the natural next round, not registered here.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
