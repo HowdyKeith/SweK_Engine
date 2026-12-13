@@ -1942,6 +1942,24 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **What this does not say.** One battery, ships told exactly, one set of 60, one band (0 m); the completion gain over `avoid@2.5` is 5 gained to 1 lost and is not told apart by the sign test (p 0.219). The exit line (24 to 30) ends with `avoidedge0@2.5` as the arm that holds all four tests; whether it holds on another set is not tested, and FOLLOW-UP 23's lesson (a first win can fail to repeat) applies: a replication on seeds 20,601 and up is the natural next round, not registered here.
 
+## FOLLOW-UP 31 [SERIES B]: DOES `avoidedge0@2.5` REPLICATE (nextRounds entry `nav-avoid-quiet-edge-cheap-replicate`; Keith, 2026-12-13: "Let's do the next round"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**Why.** FOLLOW-UP 30's `avoidedge0@2.5` held all four tests on one set of 60 (exits 2 against 6, done 49 against 45, collisions 6 against 6, energy-out 3 of 60 at the line), and it had been registered at 8 percent for SUPPORTED. FOLLOW-UP 11 and FOLLOW-UP 22 to 23 showed a first win in this series can fail to repeat, and the completion gain was 5 gained to 1 lost (p 0.219). This round flies the same arms and the same tests on fresh seeds, once, and asks whether it repeats. Nothing about the arm changes.
+
+**The change.** None to any arm or module. The study command `tools/ship/subAvoidEdgeCheapStudy.mjs` gains one set, `held31` (60 missions from seed 20,601, written to `brain/subAvoidEdgeCheapHeld31.jsonl`), with its gate rows; `--write` for `held30` is unchanged and still refuses a second flight. The flight code, the arms (the uncapped reference, fixed @2.5, `avoid@2.5`, `avoidedge@2.5`, `avoidedge0@2.5`) and the thresholds are FOLLOW-UP 30's.
+
+**Arms and set.** The five arms of FOLLOW-UP 30. **HELD31 = the first 60 missions placed over seeds 20,601 upward (300 flights), flown ONCE** (20,181 to 20,600 are spent). No DEV run: nothing it could change is open.
+
+**Checks first (a failure: NOT WEIGHED).** FOLLOW-UP 30's: the controls (the other arms are the earlier modules' flights and `avoidedge0@2.5` with its trigger off is `avoid@2.5`'s, five DEV missions at 450 s).
+
+**The registered tests (60 missions), the designated arm against `avoid@2.5` on HELD31, FOLLOW-UP 30's.** **C1** exits at least 3 fewer. **C2** at least 2 more completions. **C3** collisions at most `avoid@2.5`'s plus 3. **C4** energy-out on at most 3 of 60. **REPLICATES** iff C1 to C4 all hold; **PARTLY REPLICATES** iff one to three; **DOES NOT REPLICATE** otherwise. C3 and C4 are no-harm tests (C4 held on HELD30 at the line, with `avoid@2.5`'s own three missions, so a fourth energy-out here fails it).
+
+**Reported beside it (not in the verdict).** Outcome counts of every arm; paired gained and lost (post hoc, exact sign test) against `avoid@2.5`, `avoidedge@2.5` and fixed @2.5; the missions that differ in outcome from `avoid@2.5` and their transitions; whether any energy-out mission of the designated arm is also `avoid@2.5`'s; and **the two sets pooled (120 missions, HELD30 and HELD31, post hoc)**: the designated arm against `avoid@2.5` on exits, completions and collisions, with the exact sign test on completions.
+
+**Predictions, written before any code ran (scored held or missed, moving nothing).** **P1**: the controls hold. 85 percent. **P2**: C1 holds. 55 percent. **P3**: C2 holds. 40 percent. **P4**: C3 holds. 70 percent. **P5**: C4 holds. 60 percent. **P6**: REPLICATES (all four). 20 percent. **P7**: the designated arm's exits are fewer than `avoid@2.5`'s. 80 percent. **P8**: its completions are at least `avoid@2.5`'s. 75 percent. **P9**: its energy-out count is at most `avoid@2.5`'s plus 1. 70 percent. **P10**: its new trigger fires on fewer than half of `avoidedge@2.5`'s ticks. 85 percent. **P11**: pooled over the two sets, its exits are at least 5 fewer than `avoid@2.5`'s. 65 percent. **P12**: pooled, its completions beat `avoid@2.5`'s with the exact sign test below 0.05. 25 percent.
+
+**What a result would not say.** Two sets of 60, one battery, ships told exactly, one band. REPLICATES says the four tests held twice, not that the arm is better for every mission; a failure says this set did not repeat them, and the pooled reading is post hoc and moves nothing registered.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.
