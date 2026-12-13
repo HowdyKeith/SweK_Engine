@@ -6975,3 +6975,18 @@ Why about even: Parts 146 to 149 found a component the model lacks, but could no
   - That is a peak-amplitude comparison, not an onset, and it is in a genotype this test cannot use.
   - It is recorded here so that nothing about this paper is later called unseen.
 - **Status:** no tier 1 figure is known. Part 150 stays registered and unrun. Ache 2019 Figure S3A remains a possible tier 2, legend first; the supplement itself would be needed.
+
+### Part 150 addendum 3: Ache 2019 Figure S3A screened from the re-uploaded supplement, 2026-12-13. NOT A FIGURE FOR THIS TEST.
+
+- **The file.** Keith re-downloaded the supplement as a ScienceDirect zip holding mmc1.pdf, mmc2.mp4, mmc3.mp4 and mmc4.pdf. Only mmc1.pdf was extracted, into an isolated scratch directory.
+  - Its sha256 is 4cad34a4700b37dd666f8bf14bd8bb4404c5842c2f75ecca13c02ab0fa4179ee, the same file every committed Ache figure was read from.
+  - Nothing else in the zip was opened.
+- **How screened.** Page 4's text was extracted with `pdftotext`; no page was rendered as an image. Only the legend's first lines were read.
+- **The legend:**
+  - "Figure S3: GF Responses to appearing static disks and constant expansion velocity stimuli in LPLC2 x Kir flies. Related to Figures 2 and 3."
+  - "A) Overlaid average LPLC2x Kir GF responses (top traces) to disks of different angular sizes appearing instantaneously on the screen (bottom traces)."
+- **Finding:**
+  - S3A's traces are from LPLC2 x Kir flies, not controls, so they fail tier 2.
+  - S3A's and S3D's single silencing also fails tier 1, which needs LPLC2 and LC4 silenced together.
+  - So no panel of Figure S3 is a figure for this test.
+- **Status:** the search so far (addenda 1 to 3) has found no tier 1 or tier 2 figure. Part 150 stays registered and unrun until one is supplied.
