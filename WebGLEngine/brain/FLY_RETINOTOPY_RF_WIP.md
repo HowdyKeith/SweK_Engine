@@ -6946,3 +6946,18 @@ Why about even: Parts 146 to 149 found a component the model lacks, but could no
 2. A trace tool `tools/<figure>Traces.py` is written, and its output is committed before any model run.
 3. `lplc2Population` gets `ONSET150`, the onset rule and the readings, gated in a new section with sabotages logged.
 4. `tools/ship/takeLplc2Population.mjs --gf --per-cell --onset [--write | --read]` writes `brain/lplc2PopulationGfOnset.json` once. The file is committed unread, then read once.
+
+### Part 150 addendum: a search for a tier 1 figure, 2026-12-13 (Keith: "search for a tier 1 figure"). NO FIGURE ACCEPTED; nothing read from any trace.
+
+- **How:**
+  - four web searches for Giant Fibre recordings with LPLC2 and LC4 silenced together;
+  - then a legends-and-Methods-only screen of the two candidates, by a fetch agent told to report genotypes, stimuli and axes and nothing of any data.
+- **Found:** no figure, in any paper turned up, of Giant Fibre traces with BOTH LPLC2 and LC4 silenced. The work found silences one at a time:
+  - Ache et al. 2019 (Curr Biol): LPLC2 x Kir and LC4 x Kir, separately, as S3B's committed file already records;
+  - von Reyn et al. 2017 (Neuron): LC4 silencing, from search summaries; not opened, since cell.com is outside this environment's network.
+- **Screened:**
+  - Jang, Goodman, Ausborn and von Reyn 2023 (J Exp Biol 226: jeb244790; PMC10263144): no LPLC2 or LC4 silencing in any genotype in its Methods or the legends read (Figs 1 to 3; the rest of the page came back only in summary, and Table S1 was not read). Not a figure for this test.
+  - McFarland et al. 2024 (eLife 96223; LC4 ablation and rewiring, from a search summary): NOT SCREENED. eLife returned a bot-check page instead of the article. Unknown.
+- **Search summaries are not sources.** One named Ache 2019 "Wu et al.". Nothing in them is used as a fact beyond pointing at papers.
+- **Tier 2, noted for later, not accepted:** S3C's caption reads "the static disk presentation in (A)". So Ache 2019 Figure S3A may hold Giant Fibre traces to held discs: tier 2's stimulus. Its genotype is not known from anything committed, and tier 2 needs CONTROL flies. The supplement was looked at whole earlier in this record ("Read in full", near the top), so S3A would not be unseen in that sense, though no number was ever taken from it. If it is considered, its legend is checked first, and this is said in its acceptance addendum.
+- **Status:** Part 150 stays registered and unrun.
