@@ -14,6 +14,8 @@
 //
 // NOT TAKEN HERE, and said so: --eyemap (Zhao's map; item 3 is where cells meet the connectome and it stays outside the repository, Part 46), a flight that turns (the pose rows are in the kernel's uniform and makeHandle has no call
 // to rewrite it, so every frame's uniform must equal frame 0's and a flight whose frames differ is refused with that said), any other eye than the generic one.
+// STAGE 2h (register section 18, registered before this code): a THIRD kernel, `twopass` -- tools/ship/flyGatherTwoPass.mjs's handle, built and uploaded once for the flight; per frame the luminance written, the parallel mode
+// (pass 1 and pass 2 in one command buffer, one submit) dispatched, read back, unpacked: the steps the other two take. --kernel twopass runs it alone, --kernel all runs first, tables and twopass; `both` is still first and tables.
 // Exit status: 0 it ran, 2 a refusal (a bad option), 3 no render path, no GPU device, or a run that did not run (a dispatch the device rejected).
 "use strict";
 import fs from "node:fs";
@@ -26,6 +28,8 @@ import { benchAxes, accuracy, makeHandle, openDevice, summarize } from "./flyGat
 import * as F from "../../brain/flyEyeView.mjs";
 import * as V from "../../brain/flyEngineView.mjs";
 import * as G from "../../brain/flyGatherWgsl.mjs";
+import * as T from "../../brain/flyGatherTwoPass.mjs";
+import { makeTwoPassHandle } from "./flyGatherTwoPass.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyEngineGpu]";
@@ -51,7 +55,7 @@ export function readOptions(values) {
     if (!/^[A-Za-z0-9_.-]{1,60}$/.test(name)) return bad(`--name ${name} -- letters, digits, _ . - only`);
     if (!["webgpu", "webgl2"].includes(backend)) return bad(`--backend ${backend} -- webgpu or webgl2`);
     if (!["p0", "p1"].includes(pose)) return bad(`--pose ${pose} -- p0 or p1`);
-    if (!["first", "tables", "both"].includes(kernel)) return bad(`--kernel ${kernel} -- first, tables or both`);
+    if (!KERNEL_CHOICES.includes(kernel)) return bad(`--kernel ${kernel} -- first, tables, twopass, both (first and tables) or all`);
     const sz = num(v["--size"] ?? d.size, "--size", 32, 1024, true); if (sz.err) return bad(sz.err);
     const bd = num(v["--ball-dist"] ?? d.ballDist, "--ball-dist", 3, 50); if (bd.err) return bad(bd.err);
     const fr = num(v["--frames"] ?? d.frames, "--frames", 1, 16, true); if (fr.err) return bad(fr.err);
@@ -61,7 +65,12 @@ export function readOptions(values) {
     if (fr.x > 1 && ap.x >= reach) return bad(`--approach ${ap.x} with --ball-dist ${bd.x} puts the eye inside the ball (radius ${BALL_R}): it reaches the surface at ${reach.toFixed(3)}; use less than that`);
     return { ok: true, opts: { out: v["--out"], name, backend, size: sz.x, pose, ballDist: bd.x, frames: fr.x, approach: ap.x, kernel, diffScale: ds.x } };
 }
-export const kernelIds = (kernel) => (kernel === "both" ? ["first", "tables"] : [kernel]);
+/** v2h -- what --kernel takes, and the kernel ids each choice runs, in the order they run. */
+export const KERNEL_CHOICES = Object.freeze(["first", "tables", "twopass", "both", "all"]);
+export const KERNEL_IDS = Object.freeze(["first", "tables", "twopass"]);
+export const kernelIds = (kernel) => (kernel === "both" ? ["first", "tables"] : kernel === "all" ? [...KERNEL_IDS] : [kernel]);
+/** The two-pass kernel's mode on a flight: the parallel pass 2 after pass 1, one submit (register 14's W1 route). */
+export const TWOPASS_MODE = "both-parallel";
 
 /** The flight, as flyEngineRender draws it: the pose, the ball at fly azimuth 60 and elevation 10, `frames` viewpoints from the start to `approach` of the way to the ball's centre, the heading kept. */
 export function flightViews({ pose = "p0", ballDist = 6, frames = 3, approach = 0.6 } = {}) {
@@ -85,8 +94,9 @@ const sameWords = (a, b) => a.length === b.length && a.every((x, i) => x === b[i
 export function kernelSpec(id, cube, P, axes) {
     const n = axes.length / 3;
     if (id === "first") { const B = G.GATHER_BINDINGS; return { code: G.GATHER_WGSL, uniform: G.packUniform(cube, P, n, {}), lumaBinding: B.luma, inputs: [{ binding: B.axes, data: G.packAxes(axes) }, { binding: B.luma, data: G.packLuma(cube) }] }; }
+    if (id === "twopass") return { uniform: T.packUniformTwoPass(cube, P, n, {}) };   // the handle packs its own inputs; the uniform is what a flight must share
     if (id === "tables") { const B = G.GATHER_TABLES_BINDINGS; return { code: G.GATHER_TABLES_WGSL, uniform: G.packUniformTables(cube, P, n, {}), lumaBinding: B.luma, inputs: [{ binding: B.axes, data: G.packAxes(axes) }, { binding: B.luma, data: G.packLuma(cube) }, { binding: B.range, data: G.packRanges(axes) }, { binding: B.tab, data: G.packTables() }] }; }
-    throw new Error("kernelSpec: kernel " + id + " -- first or tables");
+    throw new Error("kernelSpec: kernel " + id + " -- first, tables or twopass");
 }
 
 /**
@@ -96,9 +106,9 @@ export function kernelSpec(id, cube, P, axes) {
  * device work: the handle holds the uniform it was built with.
  * Returns { n, nEye, axes, cpu: [{ values, pixels, weight, ms }], kernels: { id: { buildMs, uploadMs, frames: [{ acc, worst, wrote, pad, gpu, ms: { pack, write, dispatch, readback, unpack, e2e } }] } } }.
  */
-export async function runGpuFlight({ cubes, views, kernels = ["first", "tables"], device, handleFactory = makeHandle }) {
+export async function runGpuFlight({ cubes, views, kernels = ["first", "tables"], device, handleFactory = makeHandle, twoPassFactory = makeTwoPassHandle }) {
     if (!Array.isArray(cubes) || cubes.length === 0 || cubes.length !== views.length) throw new Error(`runGpuFlight: ${cubes && cubes.length} cubes for ${views && views.length} views -- the same number, at least one`);
-    for (const id of kernels) if (!["first", "tables"].includes(id)) throw new Error("runGpuFlight: kernel " + id + " -- first or tables");
+    for (const id of kernels) if (!KERNEL_IDS.includes(id)) throw new Error("runGpuFlight: kernel " + id + " -- first, tables or twopass");
     const axes = benchAxes(), n = axes.length / 3, nEye = (n - 1) / 2, specs = {};
     for (const id of kernels) {
         specs[id] = kernelSpec(id, cubes[0], views[0].P, axes);
@@ -110,7 +120,11 @@ export async function runGpuFlight({ cubes, views, kernels = ["first", "tables"]
     const cpu = cubes.map((cube, i) => { const t = performance.now(), r = G.gatherCpu(cube, views[i].P, axes); return { values: r.values, pixels: r.pixels, weight: r.weight, ms: performance.now() - t }; });
     const out = {}, outCount = 3 * n + 3, workgroups = Math.ceil(n / G.GATHER_WG), { dev, U, M } = device;
     for (const id of kernels) {
-        const s = specs[id], h = handleFactory({ dev, U, M, code: s.code, outCount, uniform: s.uniform, inputs: s.inputs, workgroups });
+        const s = specs[id];
+        // v2h -- the two-pass handle speaks its own words (writeLuma, dispatch(mode), readOut); it is put behind the one-pass handle's here, so the frame loop below is one loop for all three kernels
+        const h = id !== "twopass" ? handleFactory({ dev, U, M, code: s.code, outCount, uniform: s.uniform, inputs: s.inputs, workgroups })
+            : (() => { const t = twoPassFactory({ dev, U, M, cube: cubes[0], P: views[0].P, axes });
+                return { now: t.now, build: () => t.build(), upload: () => t.upload(), writeInput: (_binding, data) => t.writeLuma(data), dispatch: () => t.dispatch(TWOPASS_MODE), readback: () => t.readOut(), destroy: () => t.destroy() }; })();
         const b0 = h.now(); await h.build(); const b1 = h.now(); await h.upload(); const b2 = h.now(), frames = [];
         try {
             for (let i = 0; i < cubes.length; i++) {
@@ -148,6 +162,35 @@ export function forecastRows(r) {
     if (k.tables && k.tables.frames.length > 1) { const fr = k.tables.frames, m0 = fr[0].acc.max, mL = fr[fr.length - 1].acc.max; row("F4", mL <= 3 * Math.max(m0, 0.02), `tables kernel max, last frame ${f3(mL)} against 3 x max(frame 0 ${f3(m0)}, 0.02) = ${f3(3 * Math.max(m0, 0.02))}`); } else none("F4", "needs the tables kernel and two frames");
     if (k.tables) { const e2e = summarize(k.tables.frames.map((x) => x.ms.e2e)).median, cpu = summarize(r.ran.cpu.map((x) => x.ms)).median; row("F6", e2e > cpu, `tables end to end, median of the frames ${e2e.toFixed(0)} ms against the CPU path's ${cpu.toFixed(0)} ms (size ${r.size}; the registered reading is size ${REGISTERED.f6size})`); } else none("F6", "the tables kernel was not run");
     if (k.first && k.first.frames.length > 1) { const mx = k.first.frames.map((x) => x.acc.max), top = Math.max(...mx); row("F7", mx[mx.length - 1] === top, `first kernel's max error by frame ${mx.map(f3).join(", ")}: the largest, ${f3(top)}, is in frame ${mx.lastIndexOf(top)} of 0 to ${mx.length - 1}`); } else none("F7", "needs the first kernel and two frames");
+    // ---- v2h: register section 18's H1 to H6 and R1 to R5 (H8 is the gate's clock; there is no H7, a numbering slip at registration) ----
+    const tp = k.twopass, med = (xs) => summarize(xs).median;
+    if (tp) {
+        const fr = tp.frames;
+        row("H1", fr.every((x) => x.acc.median <= 0.001 && x.acc.p95 <= 0.02 && x.acc.max <= 0.2), `twopass, every frame median<=0.001 p95<=0.02 max<=0.2: ${fr.map((x) => `${f3(x.acc.median)}/${f3(x.acc.p95)}/${f3(x.acc.max)}`).join(" ")}`);
+        row("H2", fr.every((x) => Math.abs(x.acc.ahead.gpuPixels - x.acc.ahead.cpuPixels) <= 1), `twopass straight ahead, pixels per frame ${fr.map((x) => x.acc.ahead.gpuPixels).join(",")} against the CPU's ${fr.map((x) => x.acc.ahead.cpuPixels).join(",")} (within 1)`);
+        row("H5", fr.every((x) => x.wrote === 3 * r.ran.n && x.pad.every((w) => w === LIVENESS_SENTINEL)), `twopass words written per frame ${fr.map((x) => x.wrote).join(",")} of ${3 * r.ran.n}, the spare words ${fr.every((x) => x.pad.every((w) => w === LIVENESS_SENTINEL)) ? "untouched" : "WRITTEN"}`);
+    } else for (const id of ["H1", "H2", "H5"]) none(id, "the twopass kernel was not run");
+    if (tp && k.tables) {
+        const a = tp.frames, b = k.tables.frames, cells = (fi) => a[fi].gpu.pixels.length;
+        const sameCounts = a.every((x, i) => Array.from(x.gpu.pixels).every((c, j) => c === b[i].gpu.pixels[j]));
+        const differ = a.map((x, i) => Array.from(x.gpu.pixels).filter((c, j) => c !== b[i].gpu.pixels[j]).length);
+        row("H3", sameCounts, `twopass counts against the table kernel's, cells differing per frame: ${differ.join(",")} of ${cells(0)}`);
+        const gap = a.map((x, i) => { let m = 0; for (let j = 0; j < x.gpu.values.length; j++) m = Math.max(m, 100 * Math.abs(x.gpu.values[j] - b[i].gpu.values[j])); return m; });
+        row("H4", gap.every((g) => g <= 1e-3), `twopass against the table kernel, the largest value gap per frame ${gap.map((g) => g.toExponential(2)).join(", ")} percent (bound 1e-3)`);
+        const dT = med(a.map((x) => x.ms.dispatch)), dB = med(b.map((x) => x.ms.dispatch)), eT = med(a.map((x) => x.ms.e2e)), eB = med(b.map((x) => x.ms.e2e));
+        if (r.software === true) row("H6", dT <= 0.5 * dB, `SOFTWARE adapter: twopass dispatch median ${dT.toFixed(1)} ms against the table kernel's ${dB.toFixed(1)}, ratio ${(dT / dB).toFixed(2)} (bound 0.5)`);
+        else none("H6", r.software === false ? "SwiftShader's forecast, and this adapter is hardware" : "the adapter was not named");
+        if (r.software === false) {
+            row("R3", eT <= 0.5 * eB, `hardware: twopass end to end median ${eT.toFixed(2)} ms against the table kernel's ${eB.toFixed(2)}, ratio ${(eT / eB).toFixed(3)} (bound 0.5)`);
+            row("R5", dB >= 15, `hardware: the table kernel's dispatch median ${dB.toFixed(2)} ms (at least 15)`);
+        } else for (const id of ["R3", "R5"]) none(id, "the rig's forecast, read on a hardware adapter only");
+    } else for (const id of ["H3", "H4", "H6", "R3", "R5"]) none(id, "needs the twopass and the table kernel");
+    if (tp && r.software === false) {
+        const fr = tp.frames, d = med(fr.map((x) => x.ms.dispatch)), e = med(fr.map((x) => x.ms.e2e));
+        row("R1", d <= 2, `hardware: twopass dispatch median ${d.toFixed(2)} ms (at most 2)`);
+        row("R2", e <= 16, `hardware: twopass end to end median ${e.toFixed(2)} ms (at most 16)`);
+        row("R4", fr.every((x) => x.acc.median <= 0.001 && x.acc.p95 <= 0.02 && x.acc.max <= 0.2), `hardware: twopass as H1, every frame ${fr.map((x) => `${f3(x.acc.median)}/${f3(x.acc.p95)}/${f3(x.acc.max)}`).join(" ")}`);
+    } else for (const id of ["R1", "R2", "R4"]) none(id, tp ? "the rig's forecast, read on a hardware adapter only" : "the twopass kernel was not run");
     return rows;
 }
 export const verdictOf = (row) => (row.held === null ? "n/a" : row.held ? "HELD" : "MISSED");
