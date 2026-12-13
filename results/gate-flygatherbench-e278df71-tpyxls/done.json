@@ -1,0 +1,13 @@
+{
+ "id": "gate-flygatherbench-e278df71-tpyxls",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 51.047,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-13T12:53:48.709Z",
+ "note": ""
+}

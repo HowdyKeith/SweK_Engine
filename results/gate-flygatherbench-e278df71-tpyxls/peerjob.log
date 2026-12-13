@@ -1,0 +1,101 @@
+
+1. THE STATISTICS   (the section before took 0.0 s)
+  PASS  summarize: odd count (the middle one), unsorted input
+  PASS  summarize: even count (the mean of the two middle ones)
+  PASS  summarize: one value; refuses an empty list and a non-list
+  PASS  summarize: does not reorder its argument
+  PASS  accuracy of an identical answer: zero error, every count equal, no count apart, no weight off, straight ahead equal   {"median":0,"p95":0,"max":0,"same":1,"dMax":0,"relW":0,"ahead":{"gpuPixels":2536,"cpuPixels":2536,"diffPct":0}}
+  PASS  accuracy: the error is in percent of full scale over the BODY (all axes but the last): one value 1 percent off is the max, the median 0   median 0, max 1.0000000000000009
+  PASS  accuracy: the counts over the body: 3 of 4 equal, the largest difference 3, the worst relative weight 0.1   same 0.75, dMax 3, relW 0.10000000000000009
+  PASS  accuracy: the LAST axis is reported apart: its 50 percent error and its 0 pixels against 2536 do not enter the body's max   ahead {"gpuPixels":0,"cpuPixels":2536,"diffPct":50}
+  PASS  accuracy: a count BELOW the CPU's is not equal (3 of 4 body counts equal with the first 3 low; a test of <= would call it equal), and dMax counts it
+  PASS  accuracy: an axis whose cone holds no pixel (weight 0 on both sides) is skipped for the weight, so it does not make the worst relative weight NaN or infinite
+  PASS  accuracy: more values than the CPU's is refused too (a longer answer is not silently cut to the body)
+  PASS  accuracy: refuses a different number of values, and a list with no body
+  PASS  noiseCube: size 8, six faces of 3 x 64 floats, every texel's three channels equal, values in [0, 1] and not all alike
+  PASS  noiseCube: deterministic (two builds identical) and different on different faces
+  PASS  benchAxes: both eyes (2 x the eye's cells) then straight ahead: the count, the right eye's first axis and the left's (y negated), the last axis (1, 0, 0) with y exactly +0   1515 axes, the eye has 757
+  PASS  the defaults are the registered ones: a 256 cube, 20 timed dispatches, 3 warm-ups, 5 end-to-end frames; one 60 Hz frame is 16 ms; the gate's per-call figure for R1 is 445 ms; WGSL's trig contract is 4.9e-4
+
+2. THE TIMING LOOP (a fake handle with a scripted clock)   (the section before took 0.0 s)
+  PASS  timeKernel: the order is build, upload, the warm-ups, the timed dispatches, one readback (each once, the dispatches W + R times)   build,upload,dispatch,dispatch,dispatch,dispatch,dispatch,dispatch,dispatch,dispatch,dispatch,readback
+  PASS  timeKernel: the build, upload and readback times are the clock's   40 5 3
+  PASS  timeKernel: the timed dispatches are the last R only (the warm-ups' 100 ms are not in them): n 7, min 1, max 7, median 4   {"n":7,"median":4,"min":1,"max":7}
+  PASS  timeKernel: hands back the readback's words
+  PASS  timeKernel: no warm-up and one rep are allowed
+  PASS  timeKernel: with no options it is 3 warm-ups and 20 timed dispatches
+  PASS  timeKernel: refuses 0 or 1.5 reps and a negative or fractional warm-up, BEFORE it builds or dispatches anything (the fake's log is empty)
+  PASS  timeKernel: a build that throws stops the run: no upload, no dispatch   build
+  PASS  timeFrames: per frame the luminance is written to the luminance binding (3, 6 x 64 words), then dispatched, then read back; three frames   write:3:384,dispatch,readback,write:3:384,dispatch,readback,write:3:384,dispatch,readback
+  PASS  timeFrames: the time is the frame's, the readback inside it (a 4 ms dispatch and a 1 ms readback on the scripted clock): median 5 over 3   {"n":3,"median":5,"min":5,"max":5}
+  PASS  timeFrames: the luminance binding is the caller's   write:9:384
+  PASS  timeFrames: refuses 0 reps before it writes or dispatches anything
+
+3. THE FORECASTS, at and across each registered boundary   (the section before took 0.0 s)
+  PASS  a hardware report carries R3 to R9 and no software forecast; a software one carries R1 and R2 only   R3,R4,R5,R6,R7,R8,R9 | R1,R2
+  PASS  every row has an id, its text, a boolean verdict and a detail
+  PASS  R1: the first kernel's dispatch median at most 0.7 of 445 ms: 311 held, 312 missed, and exactly 0.7 x 445 held (at most, not less than)
+  PASS  R2: the second at most 0.7 of the first: 0.69 held, 0.71 missed
+  PASS  R3: the first kernel on hardware: median <= 0.01 and max <= 0.1: held at (0.009, 0.09); missed at median 0.011 and at max 0.11
+  PASS  R4: straight ahead's count within 5 percent: 2420 of 2536 (4.6) held, 2400 (5.4) missed, 0 of 2536 missed, 2650 (4.5 over) held
+  PASS  R5: the second kernel on hardware: median <= 0.001 and max <= 0.1: held at (0.0009, 0.09); missed at median 0.0011 and at max 0.11
+  PASS  R6: both kernels' dispatch within 16 ms and over 0.05 ms: 16 held, 17 missed for either kernel, 0.04 missed for either
+  PASS  R7: the second at most 0.7 of the first on hardware: 0.69 held, 0.71 missed
+  PASS  R8: the faster kernel's end-to-end frame at most a quarter of the CPU path: 100 of 400 held (either kernel may be the faster), 101 missed
+  PASS  R9: sin and cos worst absolute error <= 1e-5: held at (9e-6, 9e-6); missed when either is 2e-5
+  PASS  formatReport: one `----` line each for the adapter (named, 'hardware'), the floor, the CPU path, the functions, and two per kernel; then the forecasts   15 lines
+  PASS  formatReport: a software adapter says SOFTWARE and prints R1 and R2 only
+  PASS  formatReport: HELD and MISSED are printed from the verdict
+  PASS  formatReport: each kernel's lines carry that kernel's own numbers (the first's 2 ms and the second's 5 ms are not mixed), and the floor and CPU lines carry theirs
+  PASS  formatReport: the numbers are the report's: both kernels' dispatch medians, the build, the straight-ahead counts
+
+4. THE COMMAND   (the section before took 0.0 s)
+  PASS  the options: --size, --reps, --warmup (positive numbers), --out (a path), --json; the defaults are not applied by the parser
+  PASS  a misspelt option is refused with the nearest one named (--rep for --reps), a non-positive number is refused, a value with no option is refused
+  PASS  the command refuses a misspelt option before it runs anything: exit 2, the nearest option named on stderr, no BENCH_JSON on stdout   exit 2
+  PASS  the command refuses --reps 0: exit 2   exit 2
+
+5. THE DEVICE (when this machine has one)   (the section before took 0.3 s)
+  ----  native adapter: nvidia / pascal / D3D12 driver version 32.0.15.8180 (hardware)
+  PASS  a resident handle: before any dispatch the output is the sentinel in every word (a read-back of work that never ran is not mistaken for a result)   123 words
+  PASS  a resident handle: after one dispatch the three spare words are still the sentinel and the 40 values are the CPU gather's within 0.2 percent of full scale   pad -999999,-999999,-999999
+  PASS  a resident handle gives, bit for bit, what the single-shot runner (tools/ship/headlessGpu.mjs, the runner the gather's own gate uses) gives for the same kernel and inputs: the bindings, the uniform and the workgroups are the runner's   123 words
+  PASS  a resident handle: a second dispatch gives the same 123 words bit for bit
+  PASS  a resident handle: writeInput reaches the buffer the pipeline reads (a luminance of zero: every value 0, the counts as before)
+  PASS  a resident handle: writeInput to a binding it does not have is refused
+  PASS  a kernel that does not compile fails the build, loudly, with the compiler's own words (WGSL did not compile: line:col message)   WGSL did not compile: 1:55 cannot convert value of type 'abstract-float' to type 'i32'
+  PASS  a bind group the device rejects (the kernel's inputs missing) fails the upload, loudly, and not as an empty read-back
+  PASS  a dispatch the device rejects (70000 workgroups, past the limit of 65535) fails the first dispatch, loudly, with the word REJECTED, and not as an empty read-back   the device REJECTED the dispatch -- an empty read-back is not a measurement: Dispatch workgroup count X (70000) exceeds 
+  PASS  the whole run (256, 20 timed dispatches, 3 warm-ups) produced a report on this device   nvidia / pascal / D3D12 driver version 32.0.15.8180 (hardware)
+  PASS  every time is finite and non-negative, and for each kernel min <= median <= max with n 5, the build and the CPU path took time, the floor was measured   first 22.09 ms, second 25.47 ms, floor 0.24, CPU 624
+  PASS  the report's software flag is the adapter name's own (the registry of software rasterisers in headlessGpu): it names nvidia / pascal / D3D12 driver version 32.0.15.8180   software false
+  PASS  the run's reference is the CPU gather of the noise cube at 256, pose P1, 1515 axes (the checksums of values and counts equal the gate's own CPU gather's): the cube, the pose and the axes are the registered ones   757.909164, 5128252
+  PASS  a device that is software spends real time in a dispatch: each kernel's median is at least 10 x the floor's (a dispatch that returned before its work was done would sit at the floor); on hardware this row is not asserted   floor 0.24 ms, first 22.09, second 25.47 (hardware: not asserted)
+  PASS  both kernels are within 3 percent of full scale of the CPU gather over the body (a gross-error guard: an unpermuted face, texel or pose row would be about 3 and a kernel that wrote nothing 30 or more); nothing is asserted on how much closer   first max 0.0862, second max 0.0615
+  PASS  the second kernel finds straight ahead's cone to within 5 percent of the CPU's pixels (the first kernel's is a forecast, R4, and is not asserted)   2536 against 2536
+  PASS  each kernel's three spare words are untouched and every one of the 3 x axes output words was written (not the sentinel)   words written: first 4545, second 4545, of 4545
+  PASS  the device's sin and cos are inside WGSL's contract (an absolute 2^-11 = 4.9e-4 on [-pi, pi]); its acos near 1 is within 1e-3 absolute (a gross guard, measured and printed) and atan2(-0, 1) is 0 or pi in size (the SwiftShader hazard is pi)   sin 3.25e-7, cos 3.73e-7, acos 1.76e-8, atan2(-0, 1) 0
+  ----  the registered forecasts and the measured lines, from this gate's own run (20 timed dispatches; the command's default is 20):
+  ----  adapter: nvidia / pascal / D3D12 driver version 32.0.15.8180 (hardware); cube 256 x 256 x 6, pose P1, 1515 axes, 3 warm-up and 20 timed dispatches each
+  ----  the floor of a submit-and-wait (a kernel that writes one word): median 0.24 ms
+  ----  the CPU path (panorama and gather, both eyes): 623.9 ms
+  ----  the device's own functions: sin worst 3.25e-7, cos worst 3.73e-7, acos on [0.98, 0.9999] worst absolute 1.76e-8, atan2(-0, 1) = 0
+  ----  first kernel (trigonometry in the shader): build 80.1 ms, upload 3.54 ms, dispatch median 22.1 (min 20.2, max 45.9) ms, readback 0.43 ms, end-to-end frame median 30.5 ms
+  ----  first kernel (trigonometry in the shader): against the CPU gather median 0.00009, p95 0.00952, max 0.08615 percent of full scale; counts equal in 98.5 percent, at most 2 apart; worst relative weight 2.0e-4; straight ahead 2536 pixels against 2536
+  ----  second kernel (tables, no trigonometry): build 53.9 ms, upload 4.14 ms, dispatch median 25.5 (min 25.3, max 54.7) ms, readback 0.41 ms, end-to-end frame median 35.5 ms
+  ----  second kernel (tables, no trigonometry): against the CPU gather median 0.00008, p95 0.00288, max 0.06153 percent of full scale; counts equal in 98.7 percent, at most 1 apart; worst relative weight 3.6e-5; straight ahead 2536 pixels against 2536
+  ----  FORECAST R3: HELD -- the first kernel agrees with the CPU gather: median <= 0.01 and max <= 0.1 percent of full scale   median 0.00009, p95 0.00952, max 0.08615
+  ----  FORECAST R4: HELD -- the first kernel finds straight ahead's cone: its pixel count within 5 percent of the CPU's   2536 against 2536
+  ----  FORECAST R5: HELD -- the second kernel agrees as on SwiftShader: median <= 0.001 and max <= 0.1 percent of full scale   median 0.00008, p95 0.00288, max 0.06153
+  ----  FORECAST R6: MISSED -- one dispatch of each kernel takes at most 16 ms (one 60 Hz frame) and more than 0.05 ms   first 22.09 ms, second 25.47 ms
+  ----  FORECAST R7: MISSED -- the second kernel's dispatch median is at most 0.7 of the first's   ratio 1.15
+  ----  FORECAST R8: HELD -- the end-to-end frame of the faster kernel takes at most a quarter of the CPU path's time on this machine   30.48 ms against the CPU path's 623.86 ms
+  ----  FORECAST R9: HELD -- the device's sin and cos have a worst absolute error <= 1e-5 over [-pi, pi]   sin 3.3e-7, cos 3.7e-7
+  PASS  the command on this device: exit 0, with --json a single stdout line `BENCH_JSON {...}` that parses and names the adapter and 1515 axes   exit 0, 1 lines
+  PASS  the command wrote --out as the same report, parseable, pretty-printed
+  PASS  the device section ran to its end without an exception
+
+6. THE GATE'S OWN COST   (the section before took 8.7 s)
+  PASS  R10 the whole gate runs in <= 30 s on this device   9.1 s
+
+flyGatherBench-selfcheck: 70/70 pass
