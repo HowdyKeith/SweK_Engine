@@ -1,0 +1,237 @@
+
+1. THE KERNEL TEXTS   (the section before took 0.0 s)
+  PASS  pano: wgslSpec finds nothing wrong with it (no reserved word declared, no bad binding, the sizes inside the limits)   []
+  PASS  pano: one entry point, a compute `main`, workgroup size TWOPASS_WG (64), written literally   [{"name":"main","stage":"compute","workgroupSize":[64,1,1],"workgroupSizeIsLiteral":true,"raw":"@workgroup_size(64)","index":1000}]
+  PASS  parallel: wgslSpec finds nothing wrong with it (no reserved word declared, no bad binding, the sizes inside the limits)   []
+  PASS  parallel: one entry point, a compute `main`, workgroup size TWOPASS_WG (64), written literally   [{"name":"main","stage":"compute","workgroupSize":[64,1,1],"workgroupSizeIsLiteral":true,"raw":"@workgroup_size(64)","index":548}]
+  PASS  serial: wgslSpec finds nothing wrong with it (no reserved word declared, no bad binding, the sizes inside the limits)   []
+  PASS  serial: one entry point, a compute `main`, workgroup size TWOPASS_WG (64), written literally   [{"name":"main","stage":"compute","workgroupSize":[64,1,1],"workgroupSizeIsLiteral":true,"raw":"@workgroup_size(64)","index":439}]
+  PASS  pass 1: four bindings in group 0, numbered as PANO_BINDINGS says: the panorama read_write, the uniform, the luminance and the tables read-only   ["0","1","3","5"]
+  PASS  pass 1: the binding numbers are 0, 1, 3, 5 (the table kernel's output, uniform, luminance and tables)
+  PASS  pass 2 parallel: six bindings in group 0, numbered as GATHER2_BINDINGS says: the output read_write, the uniform, and the axes, loop bounds, tables and panorama read-only   ["0","1","2","4","5","6"]
+  PASS  pass 2 parallel: the uniform is 5 vec4<f32>, which is GATHER_UNIFORM_FLOATS f32 (the table kernel's own)   array<vec4<f32>, 5>
+  PASS  pass 2 serial: six bindings in group 0, numbered as GATHER2_BINDINGS says: the output read_write, the uniform, and the axes, loop bounds, tables and panorama read-only   ["0","1","2","4","5","6"]
+  PASS  pass 2 serial: the uniform is 5 vec4<f32>, which is GATHER_UNIFORM_FLOATS f32 (the table kernel's own)   array<vec4<f32>, 5>
+  PASS  pass 2: the binding numbers are the table kernel's (output 0, uniform 1, axes 2, loop bounds 4, tables 5) with the panorama at 6
+  PASS  no kernel calls a trigonometric function (the tables hold every sine and cosine): none of sin, cos, tan, asin, acos, atan, atan2 appears as a call   {"pano":[],"parallel":[],"serial":[]}
+  PASS  pass 2 calls exp as its one function of the module's own kind (plus max and the integer and float conversions); pass 1 calls none of exp   group binding builtin i32 u32 max exp f32 workgroupBarrier
+  PASS  ADDED AFTER THE FIRST SWEEP: the kernel texts define exactly the functions they use -- pass 1 texelLuma and main (the cut of the table kernel's text ends at the helper's own closing brace: X3b, a cut two functions on, brought in pixelValue and nothing noticed), each pass 2 main alone
+  PASS  the texel helper (cubeBake.dirToFace's rule and tie order, then cubeSampler's floor and clamp) is the table kernel's text, character for character, in pass 1 -- and the first kernel carries the same text   helper 902 characters
+  PASS  pass 2 has no copy of the helper (it reads the panorama and does no texel lookup)
+  PASS  the series for the angle, the Gaussian times the row's solid angle, the dot product and the cone test are the table kernel's lines, in both pass-2 variants   let th2 = s1 * (2.0 + s1 * (1.0 / 3.0 + s1 * (4.0 / 45.0 + s1 * (1.0 / 35.0 + s1 * (16.0 / 1575.0))))); | let dt = ce * (ax * tab[oCosAz + u32(c)] - ay * tab[oSinAz + u32(c)]) + az * se;
+  PASS  the column's wrap, the Gaussian's constant and the cone's cosine (slot 7 of the uniform) are the table kernel's lines too   let c = ((c0 + q) % W + W) % W; | let K = 4.0 * LN2 / ((fwhm * DEG) * (fwhm * DEG)); | let cosMax = prm[1].w;
+  PASS  pass 1's table offsets (oCaS, oSaS, oCeS, oSeS) are the table kernel's lines, and the tables' layout is flyGatherWgsl.tableLayout's: sinAzS = cosAzS + W ss, cosElS = sinAzS + W ss, sinElS = cosElS + H ss   ["oCaS","oSaS","oCeS","oSeS"]
+  PASS  pass 2's table offsets (oCosAz, oSinAz, oCosEl, oSinEl, oDO) are the table kernel's lines, in both variants   ["oCosAz","oSinAz","oCosEl","oSinEl","oDO"]
+  PASS  the layout that those offsets spell is the packer's (1024 x 512 and 1000 x 500 at 3 x 3): sinAz at W, cosEl at 2W, sinEl at 2W + H, dO at 2W + 2H, cosAzS at 2W + 3H
+  PASS  the loop bounds are read from the ranges buffer exactly as the table kernel reads them (four words an axis: rTop, rBot, c0, nc)   let rTop = i32(rng[4u * k]); | let nc = i32(rng[4u * k + 3u]);
+  PASS  the axis is read from the axes buffer as the table kernel reads it (3 words an axis)
+  PASS  parallel: a workgroup an axis (k is the workgroup's id, no guard before the barriers), three workgroup arrays of 64 f32 (sum of weights, sum of weighted values, count), and the rows are taken a thread at a time: from rTop + t, stride 64
+  PASS  parallel: the tree reduction starts at half the workgroup (32) and halves to 1, each step guarded by t < h with a barrier after it, one barrier after the partial sums: 2 barriers in the text
+  PASS  parallel: thread 0 alone writes the axis's three words (value = sum of weighted values over sum of weights, or 0 when the weight is 0; the count; the weight sum)
+  PASS  parallel: each thread's partial sums go to its own slot before the first barrier, in the three arrays
+  PASS  serial: a thread an axis (k is the global id, a guard on the axis count), the rows in order, no workgroup memory and no barrier, the three words written by the same thread
+  PASS  both variants sum the panorama's own value at index r * W + c, weighted: `sl += wgt * pano[u32(r * W + c)]`; pass 1 writes the same index: `pano[u32(r * W + c)] = s / f32(ss * ss)`
+  PASS  pass 1: a thread a pixel, the global id's x the column and y the row, a guard on both against the size (a width that is not a multiple of 64), the mean of ss x ss sub-samples, each from the tables' sub-sample entries
+  PASS  pass 1: the direction is the fly's frame turned to the world by the pose rows, d.x f + d.y l + d.z up, with y negated from the sine of the azimuth (the CPU's dirOf)
+  PASS  pass 1 divides by ss x ss (the mean) and takes the panorama's width, height, sub-samples and the cube's size from slots 0 of the uniform: prm[0] = (W, H, ss, N)
+  PASS  pass 2 takes the panorama's width and height from the same slot (the tables' row offsets need H), the Gaussian's FWHM from prm[1].x
+  PASS  the constants (DEG, LN2) of pass 2 are the true ones to 1e-15
+  PASS  the module's constants: workgroup 64, at most 65535 axes, both variants named, frozen
+
+2. THE PACKERS AND THE SIZES   (the section before took 0.0 s)
+  PASS  panoDispatch: a thread a column across (ceil(W / 64) workgroups), a workgroup a row down: 1024 x 512 -> 16 x 512 x 1, 1000 x 500 -> 16 x 500 x 1, 64 x 4 -> 1 x 4 x 1, 65 x 4 -> 2 x 4 x 1
+  PASS  panoWords: W x H f32 (1024 x 512 = 524288; 1000 x 500 = 500000)
+  PASS  gather2Dispatch: the parallel kernel one workgroup an axis (1515 -> 1515, 1 -> 1, 65535 -> 65535), the serial one a thread an axis (1515 -> 24, 64 -> 1, 65 -> 2, 1 -> 1)
+  PASS  gather2Dispatch: refuses 65536 axes for the parallel kernel (the dispatch limit; the serial one takes them), 0 axes, 1.5 axes, a non-number, and a variant it does not know
+  PASS  gather2Code: the parallel text for "parallel", the serial for "serial", a refusal otherwise
+  PASS  packPanoInputs: the cube's luminance (6 x 4 x 4 words) at the luminance binding and the tables (the layout's total) at the tables binding, in that order, and nothing else   [[3,96],[5,9728]]
+  PASS  packPanoInputs: the luminance is flyGatherWgsl.packLuma's, to the bit, and the tables are packTables'
+  PASS  packGather2Inputs: the axes (3 words each), each axis's four loop bounds, and the tables, at the axes, ranges and tables bindings, in that order; the panorama is not an input (the device makes it)   [[2,4545],[4,6060],[5,9728]]
+  PASS  packGather2Inputs: the ranges are packRanges' for the same axes and settings, the axes packAxes'
+  PASS  packGather2Inputs: more than 65535 axes are refused (the parallel dispatch is one workgroup an axis), 65535 are taken
+  PASS  both packers refuse a cone wider than the table kernel's series allows (cut x FWHM of 31 degrees), and a bad width
+  PASS  ADDED AFTER THE FIRST SWEEP: twoPassSettings refuses a cone wider than the series allows on its own (not only through a packer that asks the table kernel's packRanges), and takes the limit itself (cut 2 x FWHM 15 = 30 degrees)
+  PASS  ADDED AFTER THE FIRST SWEEP: packGather2Inputs for a 256 x 128 panorama of 1 sub-sample carries THAT size's tables (the layout's total for it, not the default's 1024 x 512 x 2), packTables' to the bit, and its ranges for that width   1664 words against 1664
+  PASS  packUniformTwoPass is the table kernel's uniform to the bit (W, H, ss, N; FWHM, cut, nAxes, cos of the cone radius in slot 7; the pose rows)   1024,512,2,4,5,2,7,0.9848077297210693
+  PASS  panoDifference: counts the pixels over the threshold (strictly), the largest difference and where, the fraction
+  PASS  panoDifference: a difference exactly the threshold is not over; the default threshold is 1e-5
+  PASS  panoDifference: a NaN in either list is a difference of infinity (a kernel that wrote nothing is not agreeing), is over, and is the worst; typed arrays work; lists of different lengths are refused; an empty list has fraction 0
+  PASS  panoDifference: the first of equal largest differences is the worst (a later equal one does not replace it)
+  PASS  panoramaCpu is panoramaFromCube at the settings' size, to the last bit; gatherCpu is flyGatherWgsl's
+
+3. THE HELPERS AND THE TIMING LOOPS   (the section before took 0.0 s)
+  PASS  sameWords: equal lists, a different value, a different length, NaN equal to NaN, +0 not -0, null and undefined
+  PASS  countsApart: the number of positions that differ; refuses lists of different lengths
+  PASS  valueGapPct: the largest |a - b| in percent of full scale; 0 for equal; a NaN anywhere is infinity; different lengths refused
+  PASS  timeMode: the warm-ups are untimed (2), then the timed dispatches (4), each of the mode asked for   dispatch:both-parallel,dispatch:both-parallel,dispatch:both-parallel,dispatch:both-parallel,dispatch:both-parallel,dispatch:both-parallel
+  PASS  timeMode: each timed dispatch reads the clock before and after (a scripted clock stepping 1 gives 1 each), and the summary is summarize's
+  PASS  timeMode: the defaults are the bench's (3 warm-ups, 20 timed)
+  PASS  timeMode: the clock's own steps are the times (a step of 2.5 gives 2.5 each; the median of an uneven run is the middle one)
+  PASS  timeMode: refuses 0 or 1.5 reps, a negative or fractional warm-up and a mode it does not know, BEFORE it dispatches anything
+  PASS  timeMode: no warm-up and one rep are allowed
+  PASS  timeFrame: per frame the luminance is written (6 x 4 x 4 words), the two passes dispatched, and the output read back, in that order; three frames   write:96,dispatch:both-parallel,readOut,write:96,dispatch:both-parallel,readOut,write:96,dispatch:both-parallel,readOut
+  PASS  timeFrame: the time is the frame's (the clock read before the write and after the unpack: with a clock of step 1 and two reads a frame, each frame is 1 long) and n counts the frames; the mode can be the serial one
+  PASS  timeFrame: refuses 0 reps and an unknown mode before it writes or dispatches anything
+  PASS  MODES: the five modes and their passes: pano, parallel and serial alone; both-parallel is pano then parallel, both-serial pano then serial; frozen
+  PASS  the thresholds of register 14 are in one frozen place, as registered
+  PASS  ADDED AFTER THE FIRST SWEEP: sameWords refuses lists of different lengths whichever is longer, EVEN when the longer one's extra words are undefined (E3, `a.length < b.length`, is the same as `!==` for lists of numbers, since an extra number is never equal to the undefined past the end of the other; only an undefined in the extra place tells them apart)
+  PASS  ADDED AFTER THE FIRST SWEEP: valueGapPct finds the largest gap wherever it is (only in the FIRST of the values, only in the middle, only in the LAST), not the last one's
+  PASS  ADDED AFTER THE FIRST SWEEP: the command's defaults and its option spec are frozen (nothing a caller does edits what every later run reads)
+
+4. THE HANDLE, against a recording fake device   (the section before took 0.0 s)
+  PASS  build: the three shaders are compiled in the order pano, parallel, serial, each with entry point main, an automatic layout, and an error scope around each (3 pushes, 3 pops)   push pipeline:pano:main:auto pop0 push pipeline:parallel:main:auto pop1 push pipeline:serial:main:auto pop2
+  PASS  the handle's own sizes: n axes, 3n + 3 output words (the three spare words), W x H panorama words
+  PASS  upload makes the buffers: the output (3n + 3 words, storage + copy source + copy destination), its read-back buffer (copy destination + map read), the panorama (W x H words, storage + copy source + copy destination) and its read-back buffer, the uniform (80 bytes, uniform + copy destination), the luminance, the tables, the axes and the ranges (storage + copy destination)   [[18192,7],[18192,12],[2097152,7],[2097152,12],[80,20],[384,5],[38912,5],[18180,5],[24240,5]]
+  PASS  the sentinel is written to every word of the output and of the panorama before any dispatch, and the uniform, the luminance, the tables, the axes and the ranges are written once each   [[0,4548],[2,524288],[4,20],[5,96],[6,9728],[7,4545],[8,6060]]
+  PASS  the uniform that is written is the table kernel's (the cube's size 4 in slot 3, the axes' count in slot 6)
+  PASS  the bind groups: pass 1's is the panorama (0), the uniform (1), the luminance (3) and the tables (5); each pass 2's is the output (0), the uniform (1), the axes (2), the ranges (4), the tables (5) and THE SAME panorama buffer at 6; the tables buffer is one buffer for all three; each group is made against its own pipeline's layout   [{"0":2,"1":4,"3":5,"5":6},{"0":0,"1":4,"2":7,"4":8,"5":6,"6":2},{"0":0,"1":4,"2":7,"4":8,"5":6,"6":2}]
+  PASS  the luminance buffer in pass 1's group is the one writeLuma rewrites (a rewrite lands in that buffer, offset 0, the whole cube)
+  PASS  writeLuma before upload is refused
+  PASS  dispatch pano: one command buffer of one compute pass, the pano pipeline, the pano bind group, 16 x 512 x 1 workgroups; the queue awaited   [[{"pipeline":"pano","dims":[16,512,1],"group":{"layout":{"of":"pano","i":0},"entries":[{"binding":0,"resource":{"buffer":{"size":2097152,"usage":7,"id":2,"destroyed":false}}},{"binding":1,"resource":
+  PASS  dispatch parallel: the parallel pipeline, its bind group, 1515 x 1 x 1 workgroups (a workgroup an axis)
+  PASS  dispatch serial: the serial pipeline, its bind group, 24 x 1 x 1 workgroups (a thread an axis, 64 to a group)
+  PASS  dispatch both-parallel: ONE submit of ONE command buffer holding TWO compute passes, pass 1 then the parallel pass 2, each with its own pipeline, bind group and size
+  PASS  dispatch both-serial: one submit, two compute passes, pass 1 then the serial pass 2, 24 workgroups
+  PASS  the first dispatch of each mode is inside an error scope (5 modes -> 5 pushes after the build's and the upload's), and a second dispatch of a mode is not
+  PASS  readOut copies the output buffer (0) into its read-back buffer (1), whole, and returns its words
+  PASS  readPano copies the panorama buffer (2) into its read-back buffer (3), whole, and returns a Float32Array COPY (still valid after the buffer is unmapped)
+  PASS  resetOut writes the sentinel into every word of the OUTPUT buffer (and not the panorama's)
+  PASS  an unknown mode is refused before any pass is encoded
+  PASS  destroy destroys every buffer (9)
+  PASS  a shader that does not compile fails the build, loudly, with its name and the compiler's own words (and only the errors: the warning is not in it), and its error scope is closed
+  PASS  ADDED AFTER THE FIRST SWEEP: a shader with TWO compile errors reports both, in the compiler's order, each with its line and column (N21 reported only the first); the single-error rows above are still single-error (my first edit of the fake gave every compile error a second one, and the re-sweep showed N19, `errs.length > 1`, going green because of it)
+  PASS  ADDED AFTER THE FIRST SWEEP: upload waits for the queue as its LAST act, once, after its error scope is closed (the sentinels and the data have landed before the first dispatch)
+  PASS  ADDED AFTER THE FIRST SWEEP: a panorama WIDER than the default (2048 x 16, 1 sub-sample) is dispatched 32 x 16 x 1 workgroups and one TALLER (64 x 600) 1 x 600 x 1 (N10: the dims of the defaults, 16 x 512, would leave the right half and the bottom rows unwritten; the sizes in the earlier rows are all inside the default's)
+  PASS  a pass-1 compile error stops the build before the other pipelines are made
+  PASS  a pipeline the device rejects fails the build, loudly, naming the pipeline and carrying the device's message
+  PASS  a bind group the device rejects fails the upload, loudly, with the device's message
+  PASS  a dispatch the device rejects fails the FIRST dispatch of the mode, loudly, with the word REJECTED and the mode, and the device's message
+
+5. THE FORECASTS, at and across each registered boundary   (the section before took 0.0 s)
+  PASS  hardware: T1 to T6 and W1 to W8 are graded (true or false), T7 alone is NOT READ (null); 15 rows in the registered order
+  PASS  software: T1 to T7 are graded, W1 to W8 are all NOT READ, and a NOT READ row says why
+  PASS  a base report holds every graded forecast (the boundary rows below move one number at a time)
+  PASS  T1: 0.05 percent of the pixels over is held (262 of 524288 is 0.04997 percent), 0.0501 percent missed; a largest difference of 0.26 is held, 0.261 missed
+  PASS  T2: median 0.001 and max 0.1 are held, 0.0011 and 0.101 missed, for the PARALLEL variant and for the SERIAL one separately
+  PASS  T3: one axis whose count differs from the table kernel's is a miss, for either variant; none is held
+  PASS  T4: counts equal in 95 percent are held, 94.9 missed; a count 2 apart is held, 3 apart missed; for either variant
+  PASS  T5: a run that does not repeat is a miss for the parallel variant, for the serial one, and for the panorama, each alone
+  PASS  T6: a gap of 1e-5 percent is held, 1.01e-5 missed; infinity (a NaN somewhere) missed
+  PASS  T7 (software only): the two-pass dispatch at exactly 0.5 of the table kernel's is held (12 of 24), 12.01 missed
+  PASS  W1: the parallel two-pass dispatch at 16 ms is held, 16.01 missed; W2: at 5 ms held, 5.01 missed
+  PASS  W3: the parallel dispatch at exactly 0.5 of the first kernel's (10 of 20) is held, 10.01 missed (the SERIAL one's number does not matter)
+  PASS  W4: the serial dispatch at 0.5 of the first kernel's is held, 10.01 missed (the parallel one's number does not matter)
+  PASS  W5: the parallel dispatch at 0.7 of the serial one's (6.3 of 9) is held, 6.4 missed
+  PASS  W6: the whole frame (the parallel variant's) at 16 ms is held, 16.01 missed
+  PASS  W7: accuracy on hardware at the same bounds as T2, for each variant: median 0.0011 or max 0.101 missed
+  PASS  W8: pass 1 alone longer than the parallel pass 2 alone is held, EQUAL is missed (strictly longer), shorter missed
+  PASS  the details carry the numbers each verdict was made from (the parallel and serial medians and the first kernel's in W3, W4 and W5, the passes in W8, the frame in W6)   4.00 ms against 20.0, ratio 0.20 | 4.00 ms against 9.00, ratio 0.44
+  PASS  formatReport: every line is a `----` line; the adapter is named (hardware, or SOFTWARE for a software one); the cube, the pose, the axes, the panorama's size and the repetition counts are in it
+  PASS  formatReport: the floor, the CPU path, the first and table kernels, pass 1 alone and its build and upload, and per variant pass 2 alone, the two passes, and the accuracy lines, each carrying ITS OWN numbers
+  PASS  formatReport: each variant's accuracy line carries that variant's numbers (the parallel's 0.00011 is not the serial's 0.00022) and the count of axes that differ from the table kernel's
+  PASS  formatReport: the panorama line (pixels over, the largest difference and its pixel, repeatability, the variants' gap) and the straight-ahead counts
+  PASS  formatReport: HELD, MISSED and NOT READ are printed from the verdict, each forecast with its id: a miss reads MISSED, a software run reads NOT READ for every W row
+
+5b. THE REPORT'S EXACT LINES AND THE RUN WITH ITS DEVICE-FACING FUNCTIONS SCRIPTED (added after the first sweep: 89 of 375 mutants of the tool stayed green, all in the report's text and in runTwoPass, which the registered run reaches only through forecasts that are printed, not asserted)   (the section before took 0.0 s)
+  PASS  every forecast's detail carries its own numbers, parallel and serial each in its own place: T1 pixels over, their percent and the largest difference; T2 and W7 the medians and maxima; T3 the axes that differ; T4 the equal fractions and the farthest counts; T5 the three repeats; T6 the gap   123 pixels (0.0235 percent) over, the largest difference 3.21e-2 | axes that differ: parallel 4, serial 6 | parallel equal in 98.8 percent, at most 2 apart; serial 91.2, 1 | parallel true, serial false, panorama false | the largest gap 3.31e-4 percent
+  PASS  T7's detail (software): the two-pass median, the table kernel's, and their ratio, in that order (4.00 ms against 24.0, ratio 0.17)   4.00 ms against 24.0, ratio 0.17
+  PASS  the hardware rows' details, each with its own numbers: W1 and W2 the parallel two-pass median, W3 against the first kernel, W4 the serial against the first, W5 the parallel against the serial, W6 the frame, W8 pass 1 then pass 2   4.00 ms | 4.00 ms against 20.0, ratio 0.20 | 9.00 ms against 20.0, ratio 0.45 | 4.00 ms against 9.00, ratio 0.44 | 14.0 ms | pass 1 6.00 ms, pass 2 3.00 ms
+  PASS  formatReport: the parallel variant's accuracy line, whole, with every number of ITS OWN (median, p95 AND max each in its place, the fraction as a percent, the farthest count, the count of axes that differ from the table kernel's, the worst relative weight, the straight-ahead counts GPU first, the repeat)     ----  the two passes, parallel: against the CPU gather median 0.00011, p95 0.00033, max 0.00055 percent of full scale; counts equal in 98.8 percent, at most 2 apart, 4 axes differ from the table kernel's; worst relative weight 4.2e-5; straight ahead 2540 pixels against 2536; repeated run identical true
+  PASS  formatReport: the serial variant's accuracy line, whole, the same     ----  the two passes, serial: against the CPU gather median 0.00022, p95 0.00044, max 0.00066 percent of full scale; counts equal in 91.2 percent, at most 1 apart, 6 axes differ from the table kernel's; worst relative weight 5.5e-5; straight ahead 2530 pixels against 2536; repeated run identical false
+  PASS  formatReport: the panorama line, whole (the threshold 0.00001, the count, the largest difference and its pixel, the repeat -- false in the hardware report and true in the software one, so neither a constant true nor a constant false passes -- the variants' gap to three figures)     ----  the panorama against panoramaFromCube: 123 of 524288 pixels over 0.00001, the largest difference 3.21e-2 (pixel 9); repeated run identical false; the two variants differ by at most 3.31e-4 percent of full scale
+  PASS  formatReport: EVERY forecast line, whole: its id, HELD or MISSED or NOT READ, its text, and its detail (hardware and software)
+  PASS  formatReport: a number that is not finite is printed as it is (Infinity, NaN), not as a zero or an empty field; one at 10 or over has one decimal and one under 10 has two
+  PASS  runTwoPass (scripted): the handle's calls come in this order and no other -- build, upload, then for each variant two reads each of which is a reset, the mode's dispatch, the output read and the panorama read, then pass 1, the parallel pass 2 and its two passes, the serial's, the frame, and the handle destroyed; and no dispatch ever runs without a reset before it   build,upload,reset,dispatch:both-parallel,readOut,readPano,reset,dispatch:both-parallel,readOut,readPano,reset,dispatch:both-serial,readOut,readPano,reset,dispatch:both-serial,readOut,readPano,timeMode:pano,timeMode:parallel,timeMode:both-parallel,timeMode:serial,timeMode:both-serial,timeFrame:both-parallel,destroy
+  PASS  runTwoPass (scripted): it asks for a cube of the size it was given, makes the handle with the device, the cube, the fly's pose, the 70 axes and the default settings, and runs the CPU gather twice and the CPU panorama once on that cube and pose
+  PASS  runTwoPass (scripted): the three bench kernels are made and timed in the order floor, first, table kernel, each with the repetitions it was given (warm-up 2, reps 5) and each destroyed once; the floor writes 4 words from 1 workgroup
+  PASS  runTwoPass (scripted): the first kernel is made with 3n + 3 = 213 output words, ceil(n / the workgroup size) workgroups, flyGatherWgsl's own uniform for this cube, pose and n, and its two inputs (the axes, the luminance) at their bindings
+  PASS  runTwoPass (scripted): the table kernel is made the same way with ITS uniform (the cone's cosine in slot 7) and its four inputs: the axes, the luminance, the ranges and the tables, at their bindings
+  PASS  runTwoPass (scripted): each timed field is the object the timing of ITS mode returned (pass 1 from 'pano', each pass 2 from its own name, each two-pass from 'both-' and its name, the floor, the first and table kernels each from their own, the frame from the frame timing), with the warm-up and reps given; the frame's timing is asked for the parallel variant on the 70 axes with 3 frames
+  PASS  runTwoPass (scripted): the run reports its own inputs: not skipped, the adapter's name, vendor and architecture, software false, size 12, reps 5, warm-up 2, n 70, the settings, 100 for the build and 7 for the upload (the handle's clock moves 100 in build and 7 in upload: each is read around ITS call), and the CPU path's best of two (4, not the 10 of the second)   [100,7,4]
+  PASS  runTwoPass (scripted): each variant's accuracy is the accuracy of ITS OWN first read against the CPU gather (the serial's second read, which differs at one axis, is not used), its counts differ from the TABLE KERNEL's in 3 axes each (not from the CPU's: 4 and 1), including the LAST axis, and its words written are the 3 x 70 results with the 3 spare words untouched   [3,3]
+  PASS  runTwoPass (scripted): a variant is repeatable only if its two reads are the same words (the parallel's are, the serial's second differs at one axis), and the panorama is repeatable when both variants' two panoramas are
+  PASS  runTwoPass (scripted): the panorama difference is the PARALLEL variant's first panorama against the CPU's at the registered 1e-5 (two pixels over: 0.001 and 0.3; the serial's own panorama differs from the parallel's elsewhere), and the gap between the variants is the parallel values against the SERIAL's (1 percent at the axis where they differ most), not against the CPU's   [{"n":40,"over":2,"overFrac":0.05,"maxDiff":0.29999999701976776,"worst":8},1.000000536441803]
+  PASS  runTwoPass (scripted): the reference sums are the CPU gather's values and pixel counts; the device that was handed in is NOT destroyed; openDevice is not called when a device is handed in
+  PASS  runTwoPass (scripted): the panorama does not repeat if the PARALLEL variant's second panorama differs (and the serial's matches), and does not if the SERIAL's differs (and the parallel's matches) -- whichever is read last; and a run in which neither differs repeats (above)
+  PASS  runTwoPass (scripted): with no device handed in it opens one with the caller's requireFn and say (the very functions), reports software true and a vendor and architecture of null when the adapter has none, and destroys the device it opened (once)
+  PASS  runTwoPass (scripted): with no options it asks for the defaults -- a cube of 256, 3 warm-ups and 20 reps for every timing, 5 frames for the frame -- and reports them   [[256],256,20,3,5]
+  PASS  runTwoPass (scripted): a device that is skipped, handed in or opened, comes back as it is -- skipped, with its reason -- and nothing is built, timed or computed
+
+6. THE COMMAND   (the section before took 0.0 s)
+  PASS  the options: --size, --reps, --warmup (numbers), --out (a path), --json; the defaults are not applied by the parser
+  PASS  the command refuses a misspelt option before it runs anything: exit 2, the nearest option named on stderr, no TWOPASS_JSON on stdout   exit 2: [flyGatherTwoPass] unknown option --rep -- did you mean --reps?
+[flyGatherTwoPass] unexpected argument "3" -- every valu
+  PASS  the command refuses --reps 0, --size abc and an unknown option: exit 2 each   exits 2 2 2
+  PASS  ADDED AFTER THE FIRST SWEEP: the refusals name the command (flyGatherTwoPass) on stderr   [flyGatherTwoPass] unknown option --rep -- did you mean --reps?
+[flyGatherTwoPass] unexpected argume
+  PASS  ADDED AFTER THE FIRST SWEEP: where node-webgpu does not resolve (SWEK_WEBGPU names a directory with no package) the command exits 3, says so on STDERR as `[flyGatherTwoPass] no node-webgpu device here: <the reason>`, and prints no report and no TWOPASS_JSON on stdout   exit 3: [flyGatherTwoPass] no node-webgpu device here: SWEK_WEBGPU=C:\Users\howdy\AppData\Local\Temp\flyGatherTwoPass-z17gE2\no-such-webgpu-package 
+  PASS  the command on this device at --size 64 --reps 2: exit 0, one TWOPASS_JSON line that parses, names the adapter and 1515 axes, and the forecast lines are printed   exit 0, adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+  PASS  the command wrote --out as the same report, parseable, pretty-printed
+  PASS  with --json the command prints no report lines, only the TWOPASS_JSON line
+
+7. THE DEVICE: the kernels on small cubes against the CPU twins   (the section before took 7.6 s)
+  PASS  before the first dispatch the output and the panorama are the sentinel in every word (a read-back of work that never ran is not mistaken for a result)
+  PASS  parallel, 65 axes (one workgroup more than 64 for the serial kernel's threads): the 3 spare words past the last axis are still the sentinel and every one of the 3 x 65 words was written   -999999,-999999,-999999
+  PASS  parallel, 65 axes on a noise cube of 64: within 3 percent of full scale of the CPU gather (a gross guard)
+  PASS  serial, 65 axes (one workgroup more than 64 for the serial kernel's threads): the 3 spare words past the last axis are still the sentinel and every one of the 3 x 65 words was written   -999999,-999999,-999999
+  PASS  serial, 65 axes on a noise cube of 64: within 3 percent of full scale of the CPU gather (a gross guard)
+  PASS  the panorama is written in every pixel by pass 1 (none is the sentinel), and is within a gross guard of the CPU's: fewer than 1 percent of pixels differ by more than 0.01
+  PASS  pass 2 alone, after the cube's luminance is zeroed, gives the SAME words as before (it reads the stored panorama, not the cube)
+  PASS  the luminance reaches pass 1: with a zero cube every panorama pixel is 0 and every axis's value is 0, the counts as before
+  PASS  a flat cube of 0.5: every panorama pixel reads 0.5 within 1e-6 and every axis reads 0.5 within 1e-6, both variants (the geometry and the weights alone, whatever the pose)   worst 0.00e+0 / 0.00e+0
+  PASS  the two variants find the same pixel count in every one of the 1515 axes, and each is more than 100 (the cone test is the same expression)   min 2532
+  PASS  straight ahead (1, 0, 0 with y exactly +0, the last axis) finds its cone within 5 percent of the CPU's pixels in both variants   2536 / 2536 against 2536
+  PASS  the pole (0, 0, 1), one axis (a polar cone takes every column: 1024 of them a row, the stride loop's rows 64 apart): both variants find the CPU's pixels within 5 percent and its value within 0.5 percent of full scale, and the spare words are untouched   28672 / 28672 against 28672
+  PASS  one axis (a dispatch of 1 workgroup, of 1 thread's workgroup): both variants within 0.5 percent of the CPU's value and 5 percent of its pixels   0.50256 / 0.50256 against 0.50256
+  PASS  a cone holding no pixel centre (FWHM 0.01 degrees): both variants report 0 pixels, weight 0 and value 0 in every axis (the CPU says NaN, 0, 0; WGSL is not asked to make a NaN)
+  PASS  ADDED AFTER THE FIRST SWEEP: three polar axes (north, south, and 3 degrees off the north pole): both variants find the CPU's pixel count EXACTLY in each (28672, 28672 and 28514 on the first read of this row: every column of every row in the cone, the first and the last, each once -- a loop one column short or one past the end would be 28 off), and the value within 0.02 percent of full scale (the first read of this row had the serial variant's sequential f32 sum of 28,672 terms 0.0051 percent off and the parallel's 0.0004; my first bound, 0.001, was a guess and was too tight, which I saw before setting this one; the exact counts are what the row is for)   gpu 28672/28672/28514 and 28672/28672/28514 against cpu 28672/28672/28514
+  PASS  a cone of 24 degrees (138 rows, so a thread takes 2 or 3 rows 64 apart): both variants within 0.07 percent (median) and 0.6 percent (max) of full scale of the CPU, and every pixel count within 0.5 percent of the CPU's   equal counts 98 percent
+  PASS  that cone's two variants agree with each other within 0.05 percent of full scale (only the order of an f32 sum of some 10,000 terms differs; a thread that skipped its second or third turn of the stride would be tens of percent off)   gap 3.67e-3
+  PASS  a panorama of 1000 x 500 with 1 sub-sample (a width that is not a multiple of 64: the guard against the size, 16 workgroups across of which the last holds 40 columns): every pixel written, fewer than 1 percent over 0.01 of the CPU's, and the gather within a gross guard in both variants
+  PASS  a panorama of 256 x 128 with 3 x 3 sub-samples on a cube of 32: pass 1 within a gross guard of the CPU's (fewer than 1 percent of pixels over 0.01)
+  PASS  the device section ran to its end without an exception
+
+8. THE REAL RUN: the registered experiment (size 256, pose P1, 1515 axes), printed   (the section before took 4.7 s)
+  ----  the registered experiment, with 10 timed dispatches and 2 warm-ups for this gate (the command's default is 20 and 3), and the forecasts of section 14 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia / pascal / D3D12 driver version 32.0.15.8180 (hardware); cube 256 x 256 x 6, pose P1, 1515 axes, panorama 1024 x 512, 2 x 2 sub-samples, 2 warm-up and 10 timed dispatches each
+  ----  the floor of a submit-and-wait (a kernel that writes one word): median 0.27 (min 0.26, max 0.30) ms
+  ----  the CPU path (panorama and gather, both eyes): 491.3 ms
+  ----  the first kernel (a thread an axis, trigonometry in the shader): dispatch median 22.3 (min 20.2, max 23.4) ms
+  ----  the table kernel (a thread an axis, tables): dispatch median 25.4 (min 25.3, max 26.0) ms
+  ----  pass 1 alone (the panorama, a thread a pixel): dispatch median 0.32 (min 0.30, max 0.42) ms; build of the three pipelines 100.9 ms, upload 71.1 ms
+  ----  pass 2 parallel (a workgroup of 64 an axis, a tree reduction) alone: dispatch median 0.55 (min 0.53, max 0.62) ms
+  ----  the two passes, parallel, one submit: dispatch median 0.63 (min 0.62, max 0.68) ms; a whole frame (pack, upload, dispatch, read back, unpack) median 10.2 ms
+  ----  the two passes, parallel: against the CPU gather median 0.00002, p95 0.00287, max 0.06158 percent of full scale; counts equal in 98.7 percent, at most 1 apart, 0 axes differ from the table kernel's; worst relative weight 3.7e-5; straight ahead 2536 pixels against 2536; repeated run identical true
+  ----  pass 2 serial (a thread an axis, reading the panorama) alone: dispatch median 6.27 (min 6.25, max 6.29) ms
+  ----  the two passes, serial, one submit: dispatch median 6.44 (min 6.41, max 7.26) ms
+  ----  the two passes, serial: against the CPU gather median 0.00008, p95 0.00288, max 0.06153 percent of full scale; counts equal in 98.7 percent, at most 1 apart, 0 axes differ from the table kernel's; worst relative weight 3.6e-5; straight ahead 2536 pixels against 2536; repeated run identical true
+  ----  the panorama against panoramaFromCube: 41 of 524288 pixels over 0.00001, the largest difference 2.21e-1 (pixel 120422); repeated run identical true; the two variants differ by at most 3.58e-4 percent of full scale
+  ----  FORECAST T1: HELD -- pass 1's panorama against panoramaFromCube: at most 0.05 percent of 524288 pixels differ by more than 0.00001 and none by more than 0.26   41 pixels (0.0078 percent) over, the largest difference 2.21e-1
+  ----  FORECAST T2: HELD -- each pass 2 against the CPU gather: median <= 0.001 and max <= 0.1 percent of full scale   parallel median 0.00002 max 0.06158, serial median 0.00008 max 0.06153
+  ----  FORECAST T3: HELD -- the pixel counts are identical to the table kernel's in every axis, both variants   axes that differ: parallel 0, serial 0
+  ----  FORECAST T4: HELD -- the counts equal the CPU's in at least 95 percent of axes and are never 3 apart   parallel equal in 98.7 percent, at most 1 apart; serial 98.7, 1
+  ----  FORECAST T5: HELD -- two runs of each variant are bit-identical in every word, panorama included   parallel true, serial true, panorama true
+  ----  FORECAST T6: MISSED -- the two variants agree to 0.00001 percent of full scale (only the order of the sum differs)   the largest gap 3.58e-4 percent
+  ----  FORECAST T7: NOT READ -- SwiftShader: the parallel two-pass dispatch median is at most 0.5 of the table kernel's in the same run   NOT READ: this adapter is hardware
+  ----  FORECAST W1: HELD -- the parallel two-pass dispatch (both passes, one submit) median is at most 16 ms (one 60 Hz frame)   0.63 ms
+  ----  FORECAST W2: HELD -- the same is at most 5 ms   0.63 ms
+  ----  FORECAST W3: HELD -- the parallel two-pass dispatch is at most 0.5 of the first kernel's dispatch median in the same run   0.63 ms against 22.3, ratio 0.03
+  ----  FORECAST W4: HELD -- the lookups alone: the serial two-pass dispatch is at most 0.5 of the first kernel's   6.44 ms against 22.3, ratio 0.29
+  ----  FORECAST W5: HELD -- the threads: the parallel two-pass dispatch is at most 0.7 of the serial one's   0.63 ms against 6.44, ratio 0.10
+  ----  FORECAST W6: HELD -- a whole frame (pack, upload, both passes, read back, unpack), parallel, is at most 16 ms   10.2 ms
+  ----  FORECAST W7: HELD -- accuracy on hardware, both variants: median <= 0.001 and max <= 0.1 percent of full scale   parallel median 0.00002 max 0.06158, serial median 0.00008 max 0.06153
+  ----  FORECAST W8: MISSED -- pass 1 alone takes longer than the parallel pass 2 alone   pass 1 0.32 ms, pass 2 0.55 ms
+  PASS  the run ran on a device and named it; the software flag is the adapter name's own (the registry of software rasterisers in headlessGpu)   nvidia / pascal / D3D12 driver version 32.0.15.8180, software false
+  PASS  every time is finite and positive, min <= median <= max, with n = 10 for each timed kernel and mode, and the floor was measured
+  PASS  both variants are within 3 percent of full scale of the CPU gather over the body (a gross-error guard: an unpermuted face, texel or pose row would be about 3 and a kernel that wrote nothing 30 or more); nothing is asserted on how much closer   parallel max 0.0616, serial 0.0615
+  PASS  the panorama is within a gross guard of the CPU's: fewer than 1 percent of the pixels differ by more than 0.01 (the registered bound, T1, is tighter and is printed)
+  PASS  each variant wrote every one of the 3 x axes output words and not the sentinel in the 3 spare words past them   words written 4545 / 4545 of 4545
+  PASS  the run's reference is the CPU gather of the noise cube at 256, pose P1, 1515 axes (the checksums of values and pixel counts equal the bench's: the same cube, pose and axes)   757.909164 5128252
+  PASS  the registered forecasts that this device can grade were all graded and printed (a verdict is not asserted: a missed forecast is printed)
+  PASS  the registered run's output is the same numbers the command's JSON would carry: no function, no typed array, JSON-clean
+
+9. THE GATE'S OWN COST   (the section before took 3.3 s)
+  ----  forecast T8: HELD -- this gate ran in 15.7 s against the registered 90 s (the section 9 line is the last the gate prints before its verdict)
+  PASS  T8 is printed above and the gate's clock is a number (a verdict is not asserted: a missed cost forecast is printed, as in the sibling gates)
+
+183/183 checks pass
