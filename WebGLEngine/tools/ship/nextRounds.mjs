@@ -5032,7 +5032,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-reattack-aim",
-        blocker: "OPEN -- REGISTERED 2026-12-13 (docs/BOMBER-REATTACK-AIM.md): the gun against the trigger's own chosen part's lead solution on every approach tick, split into azimuth and elevation, with airspeed and angle of attack; stops OFF IN ELEVATION and OFF IN AZIMUTH; one named outcome, THE SPEED GUESS; seeds 2601-2632, LINE-UP and REATTACK, gunners silent; not yet run",
+        blocker: "DONE -- read 2026-12-13 (docs/BOMBER-REATTACK-AIM.md RESULT): THE SPEED GUESS SUPPORTED. LINE-UP re-attacks are OFF IN ELEVATION 61 of 61, the gun 0.014 rad ABOVE the lead solution at 115 m/s and 0.033 rad angle of attack, against the first passes' 131 m/s and 0.019 (the gun is boresighted for 0.012). But REATTACK re-attacks fly faster (137 m/s) at the same 0.033, from turning load, OFF IN ELEVATION 177 of 179. So the cause is angle of attack, from slowness or load; the next step is a LINE-UP at 150 m/s",
         what: "The line-up round: every re-attack lined up (46 of 46) and none fired; on seed 11 the lined-up jet flew 116 to 126 m/s with its predicted miss stuck at 3 to 4 part radii, and the jet's gun is boresighted for 150 m/s.",
         how: "Registered: no change to the fight; the miss rebuilt from the trigger's chosen part and checked against the trigger's own; each attack's best tick recorded.",
         why: "To test whether a slow, nose-high jet is why a lined-up re-attack misses, before a speed fix.",
