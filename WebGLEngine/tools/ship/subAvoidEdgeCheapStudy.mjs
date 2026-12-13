@@ -2,6 +2,7 @@
 //
 // THE CHEAPER QUIET-EDGE TRIGGER: flies the reference, the fixed cap @2.5, avoid@2.5 (the tests' reference), avoidedge@2.5 (FOLLOW-UP 29's, read beside it) and avoidedge0@2.5 (avoid@2.5 plus a trigger on the plan's own arc leaving the region itself, a band of 0 m) of brain/subAvoidEdgeCheapMissionNav.mjs on missions of 900 to 1,050 m with a 1,200 s limit and reads the registered verdict (tests C1 to C4, predictions P1 to P12).
 //   node tools/ship/subAvoidEdgeCheapStudy.mjs --set dev [--seeds N]               DEV (30 missions from seed 1; the five arms): the sanity run; not a result
+//   node tools/ship/subAvoidEdgeCheapStudy.mjs --set held31 [--seeds N] [--write]  HELD31 (60 missions from seed 20,601; FOLLOW-UP 31, the replication), READ ONCE; --write puts every flight in brain/subAvoidEdgeCheapHeld31.jsonl and refuses a second time; the verdict reads REPLICATES / PARTLY REPLICATES / DOES NOT REPLICATE and the two sets are pooled
 //   node tools/ship/subAvoidEdgeCheapStudy.mjs --set held30 [--seeds N] [--write]  HELD30 (60 missions from seed 20,541), READ ONCE; --write puts every flight in brain/subAvoidEdgeCheapHeld30.jsonl and refuses a second time
 // Pure apart from the file --write puts down. No clock, no Math.random.
 "use strict";
@@ -16,8 +17,8 @@ import * as AP from "../../brain/autopilotSub.mjs";
 import { signP, median } from "./subNoiseStudy.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
-export const OUT = "brain/subAvoidEdgeCheapHeld30.jsonl", OUTS = Object.freeze({ held30: OUT });
-export const SETS = Object.freeze({ dev: { first: A.DEV_FIRST, n: A.DEV_N }, held30: { first: A.HELD_FIRST, n: A.HELD_N } });
+export const OUT = "brain/subAvoidEdgeCheapHeld30.jsonl", OUT31 = "brain/subAvoidEdgeCheapHeld31.jsonl", OUTS = Object.freeze({ held30: OUT, held31: OUT31 });
+export const SETS = Object.freeze({ dev: { first: A.DEV_FIRST, n: A.DEV_N }, held30: { first: A.HELD_FIRST, n: A.HELD_N }, held31: { first: A.HELD_FIRST + A.HELD_N, n: A.HELD_N } });
 export const DESIGNATED = A.DESIGNATED, AVOID = A.REFERENCE_AVOID, EDGE = A.REFERENCE_EDGE;
 export const THRESH = Object.freeze({ fewerExits: 3, moreDone: 2, collSlack: 3, energyOut: 3 }), CONTROL_MISSIONS = 5, CONTROL_SECONDS = 450, BASE = E.armOf(2.5);
 export const pilot = (s, t, c) => AP.decide(s, t, c);
@@ -74,6 +75,23 @@ export function differ(runs, arm, base) {
     for (const [seed, st] of X) if (B.has(seed)) { both++; if (B.get(seed) !== st) n++; }
     return { differ: n, both };
 }
+/** FOLLOW-UP 31: the two sets pooled (post hoc): { n, exitsD, exitsB, exitsFewer, doneD, doneB, collD, collB, gained, lost, p } of the designated arm against avoid@2.5 over the missions of both, completed paired by mission (the seeds of the two sets are distinct). */
+export function pooledReading(runsA, runsB) {
+    const runs = [...runsA, ...runsB], c = summarize(runs), d = c[DESIGNATED] || {}, b = c[AVOID] || {}, pr = paired(runs, DESIGNATED, AVOID);
+    return { n: d.n || 0, exitsD: d.left, exitsB: b.left, exitsFewer: b.left - d.left, doneD: d.complete, doneB: b.complete, collD: d.collided, collB: b.collided, gained: pr.gained, lost: pr.lost, p: pr.p };
+}
+/** FOLLOW-UP 31's verdict and P1 to P12: C1 to C4 are FOLLOW-UP 30's; the verdict is REPLICATES (all four), PARTLY REPLICATES (one to three) or DOES NOT REPLICATE. `pooled` is pooledReading's answer or null (P11 and P12 then miss). */
+export function judge31(cells, controlsOk = true, pooled = null) {
+    const j = judge(cells, controlsOk), d = cells[DESIGNATED], b = cells[AVOID], e0 = cells[EDGE];
+    const verdict = j.verdict === "SUPPORTED" ? "REPLICATES" : j.verdict === "PARTLY SUPPORTED" ? "PARTLY REPLICATES" : "DOES NOT REPLICATE";
+    const e = { P1: !!controlsOk, P2: j.c1, P3: j.c2, P4: j.c3, P5: j.c4, P6: verdict === "REPLICATES", P7: !!d && !!b && d.left < b.left, P8: !!d && !!b && d.complete >= b.complete, P9: !!d && !!b && d.energyOut <= b.energyOut + 1, P10: !!d && !!e0 && d.edgeFires < 0.5 * e0.edgeFires, P11: !!pooled && pooled.exitsFewer >= 5, P12: !!pooled && pooled.gained > pooled.lost && pooled.p < 0.05 };
+    return { c1: j.c1, c2: j.c2, c3: j.c3, c4: j.c4, verdict, e };
+}
+export function verdict31Text(j, pooled) {
+    const L = [`${DESIGNATED}: C1 ${j.c1 ? "HOLDS" : "FAILS"}, C2 ${j.c2 ? "HOLDS" : "FAILS"}, C3 ${j.c3 ? "HOLDS" : "FAILS"}, C4 ${j.c4 ? "HOLDS" : "FAILS"} -> ${j.verdict}`, `predictions held: ${Object.entries(j.e).map(([k, v]) => `${k} ${v ? "held" : "missed"}`).join(", ")}`];
+    if (pooled) L.push(`pooled over HELD30 and HELD31 (${pooled.n} missions, post hoc): exits ${pooled.exitsD} against avoid@2.5's ${pooled.exitsB} (${pooled.exitsFewer} fewer), completions ${pooled.doneD} against ${pooled.doneB} (${pooled.gained} gained, ${pooled.lost} lost, p ${pooled.p.toFixed(3)}), collisions ${pooled.collD} against ${pooled.collB}`);
+    return L;
+}
 /** True when the designated arm changed no outcome against avoid@2.5: the same status on every mission both flew and at least one mission. */
 export function nullChange(runs) {
     const by = (a) => new Map(runs.filter((r) => r.arm === a).map((r) => [r.seed, r.status]));
@@ -109,6 +127,12 @@ export function controlCheck(flyS = A.flyArm, flyA = AM.flyAvoidMission, flyE = 
     }
     return { ok: bad.length === 0 && checked > 0, checked, bad };
 }
+/** FOLLOW-UP 31: a line saying whether each energy-out mission of the designated arm is also avoid@2.5's (empty text when there is none). */
+function eoRuns(runs) {
+    const eo = runs.filter((r) => r.arm === DESIGNATED && r.status === "energy-out").map((r) => r.seed); if (!eo.length) return "";
+    const same = eo.filter((s) => runs.some((r) => r.arm === AVOID && r.seed === s && r.status === "energy-out"));
+    return `energy-out seeds of ${DESIGNATED}: ${eo.join(", ")}; also avoid@2.5's: ${same.length} of ${eo.length}`;
+}
 export function command(argv, io = {}) {
     const out = io.out || ((m) => console.log(m)), err = io.err || ((m) => console.error(m)), writeFile = io.writeFile || fs.writeFileSync, exists = io.exists || ((p) => fs.existsSync(p)), fly = io.fly || A.flyArm, controls = io.controls || (() => controlCheck());
     const o = { set: "dev", seeds: null, write: false };
@@ -119,7 +143,7 @@ export function command(argv, io = {}) {
         else if (a === "--seeds") { const v = Number(argv[++i]); if (!Number.isInteger(v) || v <= 0) { err("subAvoidEdgeCheapStudy: --seeds needs a positive whole number"); return 2; } o.seeds = v; }
         else { err(`subAvoidEdgeCheapStudy: unknown argument ${JSON.stringify(a)}`); return 2; }
     }
-    if (o.write && !OUTS[o.set]) { err("subAvoidEdgeCheapStudy: --write goes with --set held30 only"); return 2; }
+    if (o.write && !OUTS[o.set]) { err("subAvoidEdgeCheapStudy: --write goes with --set held30 or held31 only"); return 2; }
     if (o.write && exists(path.join(ENG, OUTS[o.set]))) { err(`subAvoidEdgeCheapStudy: ${OUTS[o.set]} exists: ${o.set.toUpperCase()} is read once and is not flown again`); return 2; }
     const S0 = SETS[o.set], ms = (io.missions || E.missions)(S0.first, o.seeds || S0.n), arms = armsFor(), runs = [];
     out(`${o.set.toUpperCase()} set: ${ms.placed.length} missions of ${E.WINDOW[0]} to ${E.WINDOW[1]} m (skipped seeds: ${ms.skipped.length}${ms.short ? ", SHORT" : ""}), ${arms.length} arms, ${E.SECONDS_ENERGY} s a mission`);
@@ -133,6 +157,11 @@ export function command(argv, io = {}) {
     out(`the rule on ${DESIGNATED}: fires ${cells[DESIGNATED].fires}, turns ${cells[DESIGNATED].turns}, stuck ${cells[DESIGNATED].stuck}, new trigger ${cells[DESIGNATED].edgeFires} ticks against avoidedge@2.5's ${cells[EDGE].edgeFires} (stuck over fires ${f(100 * cells[DESIGNATED].stuckShare, 1)} %)`);
     const eo = runs.filter((r) => r.arm === DESIGNATED && r.status === "energy-out"); out(`energy-out missions of ${DESIGNATED}: ${eo.length}${eo.length ? ` (legs finished: ${eo.map((r) => r.legs).join(", ")}; path ${eo.map((r) => f(r.path)).join(", ")} m)` : ""}`);
     if (o.set === "dev") out(`DEV sanity: the rule ${cells[DESIGNATED].edgeFires > 0 ? "is NOT degenerate (the new trigger fires)" : "IS DEGENERATE (the new trigger never fires): amend before the held set and write the amendment"}; ${cells[DESIGNATED].edgeFires < cells[EDGE].edgeFires ? "it fires on fewer ticks than avoidedge@2.5 (the registered sanity condition holds)" : "it does NOT fire on fewer ticks than avoidedge@2.5 (the registered sanity condition FAILS): amend before the held set and write the amendment"}; DEV is not a result`);
+    else if (o.set === "held31") {
+        let prev = null; try { prev = JSON.parse("[" + (io.readFile || ((q) => fs.readFileSync(q, "utf8")))(path.join(ENG, OUT)).trim().split("\n").join(",") + "]"); } catch (e) { prev = null; }
+        const pooled = prev ? pooledReading(prev, runs) : null; out(""); out(prev ? "" : "HELD30's flights could not be read: the pooled reading is skipped (P11 and P12 miss)"); out(verdict31Text(judge31(cells, ctl.ok, pooled), pooled).join("\n"));
+        if (eoRuns(runs)) out(eoRuns(runs));
+    }
     else { out(""); out(verdictText(judge(cells, ctl.ok, nullChange(runs), energyOutLastLeg(runs))).join("\n")); }
     if (o.write) { writeFile(path.join(ENG, OUTS[o.set]), runs.map((r) => JSON.stringify({ set: o.set, ...r })).join("\n") + "\n"); out(`wrote ${runs.length} flights to ${OUTS[o.set]}`); }
     return 0;
