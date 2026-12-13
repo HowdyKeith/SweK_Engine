@@ -2568,6 +2568,64 @@ Part A: TIES 50, BEATS 40, IS BEHIND 10. Part B: TIES 45, IS BEHIND 35, BEATS 20
 ### 7. What this does NOT say
 It does not say the larger set or the lower price is the cause of any difference from H40: the two levers move together here and the round has no 144-id run at 0.02 at these seeds with an audit at 0.005 (H41's networks are read at 0.005 only through the arms of other rounds), so their effects are not separated; `m005` is 600 iterations on 24 ids and `q005` a four-weight law, so a tie or win against them is not a larger effect of the price; four seeds are four draws and a twin pairing across the same seed is not independent. It covers no price above 0.04 here.
 
+## Round H66, RESULT (2026-12-13): AT 0.005 THE 144-ID CHAMPION TIES c02 AND THE LAW OF ITS PRICE; IT BEATS H40'S CHAMPION AND m005, BUT ALL FOUR 144-ID NETWORKS TIE THEIR 72-ID TWINS, THE BEST NETWORK ON THE AUDIT IS ONE OF H40'S, AND THE POWER STAYS NEAR 9 kW
+Searched and flown on a peer, not in the sandbox: peer job `rig-h66b` on Greener (Intel i7-6850K, 12 workers, win32). It re-runs `rig-h66`, which failed on 2026-12-04 before running. The job ran at commit `9d87b01d5`, like H64's; the round's own files (`tools/ship/headToHead66*.mjs`) are identical at `9d87b01d5`, at `355929c46` and at the commit that read the data. The queue shows `rig-h66b` claimed 16 times on 2026-12-11 and 2026-12-12, with one attempt recorded as failed (the runner exited 1, 2026-12-12 20:06Z); the record does not say why. The data records two resumes per seed: 26011, 26012 and 26013 from iterations 100 and 650, 26014 from 50 and 600. By the gate's resume proof, a resumed search is bit-identical to a straight run. The logged search phase (the last run's) took 26,790 s (7.4 h). The flight took 110 s on ids 86200-86399, 160 s, dark and lit. The data was committed unread at `bb669f911` and read once with `node tools/ship/headToHead66Cmd.mjs fly --from-json brain/rig-results/head-to-head66.json`. **All 17 checks pass.**
+
+**Seen before the read, said plainly:** while listing the job, I printed the head of its log. It holds the four searches' lines (start value, the checkpoints, lost flights) and the first seven check lines, all PASS. I saw nothing past them.
+
+**A miscount in the registration, disclosed:** section 3 says sixteen rows and lists sixteen; the built gate has seventeen. The extra row is THE SEEDS ARE H40'S FOUR: the seeds are 26011-26014, and H32's stored search holds all four.
+
+**The verdict, as printed (8 parts):** THE CHAMPION TIES C02; THE CHAMPION TIES THE LAW OF PRICE 0.005; THE CHAMPION BEATS H27'S 600-ITERATION NETWORK; THE CHAMPION BEATS H40'S CHAMPION; TWINS: 0 AHEAD, 0 BEHIND, 4 TIED; LOST SUBS IN THE E144 NETWORKS: e144_26011 2, e144_26012 2; NETWORKS NOT BEHIND C02: 4 OF 4; AT 0.02 THE CHAMPION IS BEHIND C02.
+
+**The numbers** (penalised priced score at 0.005 unless stated, paired by id, 200 ids). Every seed started at 0.8285 (`wip` on the 144 ids at 0.005). The champion at 1800 is `e144_26014`, with a held-out value of 0.8557. The champions at 900, 1200 and 1500 were 26011, 26014 and 26014.
+- **The champion against:** `c02` +0.0084 (se 0.0045; better 115, worse 85), TIES; `q005` -0.0070 (se 0.0042; better 84, worse 116), TIES; `m005` +0.0058 (se 0.0025), BETTER; H40's champion `p005_26011` +0.0084 (se 0.0039), BETTER.
+- **Each 144-id network against its 72-id twin** (H40's network of the same seed): 26011 +0.0076 (se 0.0047), 26012 -0.0029 (se 0.0043), 26013 -0.0021 (se 0.0043), 26014 +0.0043 (se 0.0023). All four tie.
+- **The audit at 0.005, the networks in rank order:** `p005_26012` 0.8587, **`e144_26014` 0.8566**, `e144_26012` 0.8559, `e144_26011` 0.8558, `p005_26013` 0.8542, `p005_26014` 0.8523, `e144_26013` 0.8521, `m005` 0.8508, `p005_26011` 0.8482.
+  - The held-out pick chose the best of the 144-id four on the audit.
+  - H40's pick, `p005_26011`, is the last of the nine here.
+  - The best network on this audit is H40's `p005_26012`, not a 144-id one.
+- **Gain over the autopilot at 0.005:**
+  - `q005` +0.1101, the largest of every arm.
+  - The 144-id four: +0.0987 to +0.1032 (mean +0.1017).
+  - H40's four: +0.0948 to +0.1053 (mean +0.0999).
+  - `c02` +0.0948.
+  - The 144-id mean is 0.0018 above the 72-id mean. No registered part tests that difference.
+- **The generalisation gap** (train minus held-out at 1800):
+  - The 144-id seeds: 0.0175, 0.0218, 0.0137 and 0.0115 (mean 0.0161).
+  - The champion: 0.0122, 0.0117, 0.0120 and 0.0115 at 900, 1200, 1500 and 1800.
+  - H40's champion, on its 72 ids: 0.0030. The round prints no other 72-id gap at this price.
+- **Power** (mean of dark and lit):
+  - The 144-id four: 8.34 to 9.07 kW.
+  - H40's four: 7.36 to 9.62 kW.
+  - `m005` 10.15, `q005` 6.26, `c02` 4.41, the autopilot 3.86 kW.
+  - The champion draws 0.47 kW less than H40's champion.
+- **At 0.02 (reported, not weighed):** the champion is behind `c02` (-0.0617, se 0.0049) and `q005` (-0.0491, se 0.0047), and beats `m005` and `p005_26011`. Twins at 0.02: 26011 and 26014 ahead, 26012 behind, 26013 tied.
+- **Lost runs** (of 400, all in the dark): `e144_26011` 2 (sb-86229, sb-86395), `e144_26012` 2 (sb-86272, sb-86339), `p005_26011` 2, `p005_26013` 3. None in `c02`, `q005` or `m005`.
+- **Distances** (L1 over the 963 weights): the 144-id networks are 42.8 to 53.1 from `wip`, and 62.1 to 72.6 from their 72-id twins. The same seed on a larger set ends farther from its twin than from where both started.
+
+**What this shows.**
+- **The larger set does not carry the 0.005 search past the law of its price.** The champion ties both `q005` and `c02`, 0.007 below the one and 0.008 above the other. In H40 the 72-id champion was 0.020 behind `q005`, on another audit.
+- **The two wins come from H40's pick, not from the set.** The champion beats H40's champion and `m005`, but seed for seed all four 144-id networks tie their 72-id twins. H40's held-out pick is the weakest of the nine networks on this audit, and the best network here is one of H40's.
+- **The 144 ids do not bring the power down.** The 144-id four spend 8.3 to 9.1 kW, about twice `c02`'s 4.4 kW, inside the range of H40's four. That is why the champion is behind `c02` at 0.02. At 0.005 power is nearly free, so the search buys score with it, and a larger set does not change that.
+- **The gap does not narrow here.** At 0.02, H41 and H64 found the gap narrowing as the set grew. At 0.005, the 144-id seeds' gaps (0.012 to 0.022) are not below H40's champion's 0.0030. That compares four networks with one, and it is not registered.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: TIES (50, the mode).
+  - Part B: TIES (45, the mode).
+  - Part F: some network loses a run (55); two do.
+  - Part G: 4 of 4 (48, the mode).
+  - Part H: IS BEHIND (85).
+  - The champion's held-out value at 1800 is above `wip`'s start value (90): 0.8557 against 0.8285.
+  - The champion's mean power is above 8 kW (60): 9.07.
+- **Missed:**
+  - Part C: BEATS (35), not the modal TIES (55).
+  - Part D: BEATS (40), not the modal TIES (50).
+  - Part E: 0 ahead (5), not the modal 3 (35).
+- **On the less likely side:** the searches were interrupted and resumed (35). Every seed resumed twice.
+
+**What this does NOT say.** It does not separate the two levers: the larger set and the lower price move together here, and no run at these seeds holds one of them fixed. `m005` is 600 iterations on 24 ids and `q005` is a four-weight law, so a tie or a win against them is not a larger effect of the price. Four seeds are four draws, and a twin pairing on the same seed is not independent. The 0.02 pairings are reported, not weighed. It covers one commit (`9d87b01d5`) and one audit draw.
+
 ## Round H43, RESULT (2026-11-22): ONE SEARCH ASKED TO MEET THE LAWS OF 0.005 AND 0.04 AT ONCE ENDS BEHIND BOTH BY 0.04 TO 0.08 ON FRESH IDS, AND BEHIND c02 AND H32'S CHAMPION AT 0.02
 Searched and flown on the author's rig (`rigRunner.mjs`, Windows, node v24.15.0, i7-6850K, 4 workers; group R54, seeds 26011-26014, 1800 iterations, the objective the smaller of the margins over `q005` at 0.005 and `q04` at 0.04, 7997 s in the last search phase; flight 165 s on ids 43200-43399, 160 s, dark and lit, read once). Data: `brain/rig-results/head-to-head43.json`, `-constants.json`, `-search.jsonl`, the state files. **All 17 checks PASS (0 FAIL).** **Provenance:** every search was resumed (26011, 26012 and 26014 from iteration 1300, 26013 from 1350); resuming is bit-identical to an uninterrupted run by the gate's resume proof, and the output does not record why the searches stopped. **A miscount in the registration, disclosed:** the registration counted 14 arms and 16 checks; the built round flies 13 arms (`autopilot`, `law0`, `c02`, `q005`, `q04`, H32's four `s02`, the four new `r54`) under 17 checks.
 
@@ -2864,6 +2922,67 @@ It does not say 800 ids is enough or that a larger audit would find a network th
 
 ### H70, CORRECTION (2026-11-23, written when H71 was registered; H70 is built and not flown)
 **H70's section 1 says "none varied the size of the audit itself". That is wrong: H46 is exactly that round.** H46 (registered 2026-11-10, result 2026-11-11) flew the eight stored networks (H32's and H34's) with `c02`, `q02`, the autopilot and `law0` on 800 fresh ids once and read nested and disjoint blocks of 50, 100, 200, 400 and 800; its result is "the 200-id audit reads a network against `c02` correctly when it is more than about 0.01 away and flips near-ties; 50 ids agree with 800 only 72 percent of the time, 200 ids 91 percent, 400 ids always". I registered H70 without reading the list of rounds already registered, which I should have done. **What H70 adds to H46, and no more:** four more networks (H45's `n72`, so twelve), a fresh 800 (90200-90999; H46's were other ids), the verdict's N200-to-N800 change list, the per-size mean se and the first size at which a lost sub appears. **What it repeats:** the nested sizes, the blocks, the rank agreement, the se falling as one over the square root of n. It is a replication with four more networks, not a new axis. The rig's five hours would be better spent elsewhere, and H70 is left built and registered so that nothing is lost: **its recommended place in the queue is last, or not at all**, and if it is flown its write-up must say it replicates H46.
+
+## Round H70, RESULT (2026-12-13): IT REPLICATES H46 ON A FRESH 800 IDS -- THE EIGHT NETWORKS BOTH ROUNDS FLEW READ THE SAME AGAINST c02 (ONE TIES, SEVEN BEHIND), FALL IN THE SAME ORDER AND LOSE RUNS IN THE SAME ORDER; OF THE TWELVE, s02_26011 AND n72_26011 TIE c02 AT 800 IDS AND NONE BEATS IT AT ANY SIZE
+**This round replicates H46**, as the correction above says. It flies H46's eight networks again on a fresh 800 ids and adds H45's four `n72` networks. It adds no new axis.
+
+Flown on a peer, not in the sandbox: peer job `rig-h70b` on Greener (Intel i7-6850K, 12 workers, win32), at commit `9d87b01d5`. It re-runs `rig-h70`, which failed on 2026-12-04 before running. The round's own files (`tools/ship/headToHead70*.mjs`) are identical at `9d87b01d5`, at `355929c46` and at the commit that read the data.
+
+**The flight ran in two parts:**
+- A first run of the job, claimed 2026-12-12 20:06Z, flew chunks 0 to 5 (ids 90200-90799) and stopped. The record does not say why, and its time is not in `rig-timings.jsonl`.
+- The queue's state carried those six chunk files to a second run, started 2026-12-13 04:47Z. It found them, did not fly them again, and flew chunks 6 and 7 (ids 90800-90999) in 107 s.
+- Both parts are the same job at the same commit, and every id was flown once. The round's read-once check passes.
+
+The data was committed unread at `bb669f911` and read once with `node tools/ship/headToHead70Cmd.mjs fly --from-json brain/rig-results/head-to-head70.json`. I opened the job's log, which shows the two parts, only after the read. **All 14 checks pass.** The registration estimated about 5 hours on four workers; on 12 workers the last 200 ids took 107 s.
+
+**The verdict, as printed (8 parts):** NETWORKS NOT BEHIND C02 AT N50 4, N100 3, N200 3, N400 2, N800 2 (OF 12); BEST OF THE TWELVE AT N50 s02_26011, N100 s02_26011, N200 n72_26011, N400 s02_26011, N800 s02_26011; RANK CORRELATION OF THE TWELVE WITH THEIR N800 RANKING: N50 0.85, N100 0.87, N200 0.95, N400 0.98; NETWORKS NOT BEHIND C02 IN THE FOUR 200-ID BLOCKS: B0 3, B1 1, B2 3, B3 3 (OF 12); NETWORKS WHOSE READING AGAINST C02 CHANGES BETWEEN N200 AND N800: n72_26014 TIES -> IS BEHIND; MEAN STANDARD ERROR OF THE TWELVE'S PAIRED MARGIN OVER C02: N50 0.01056, N100 0.00609, N200 0.00427, N400 0.00323, N800 0.00216; LOST SUBS IN THE TWELVE AT N800: s02_26011 10, s02_26012 18, s02_26013 34, t02_26031 3, t02_26033 25, t02_26034 1, n72_26011 4, n72_26012 4; FIRST LOSS AT: N50; C02 MINUS THE AUTOPILOT AT N50 BEATS, N100 BEATS, N200 BEATS, N400 BEATS, N800 BEATS.
+
+**The numbers** (penalised priced score at 0.02, paired by id against `c02`).
+- **At N800:** `s02_26011` +0.0002 (se 0.0024; better 454, worse 346) and `n72_26011` -0.0016 (se 0.0019) tie. The other ten are behind, from `n72_26014` -0.0068 (se 0.0016) to `s02_26013` -0.0400 (se 0.0035). No network beats `c02` at any of the five sizes.
+- **The one reading that changes from 200 to 800 ids:** `n72_26014`, -0.0031 (se 0.0025) at N200, a tie; -0.0068 (se 0.0016) at N800, behind.
+- **The blocks of 200:**
+  - `s02_26011` ties `c02` in B0, B1 and B3 and BEATS it in B2. One 200-id block reads a win for a network that is level at 800 ids.
+  - `n72_26011` ties in three blocks and is behind in B1.
+  - `n72_26014` ties in two blocks and is behind in two.
+  - `t02_26031` is behind in three blocks and ties in B3.
+- **The ranking at N800** (audit means at 0.02): `s02_26011` 0.7684, `n72_26011` 0.7666, `n72_26014` 0.7614, `t02_26031` 0.7588, `t02_26032` 0.7550, `s02_26014` 0.7519, `t02_26034` 0.7515, `n72_26013` 0.7504, `s02_26012` 0.7475, `n72_26012` 0.7459, `t02_26033` 0.7355, `s02_26013` 0.7282. At N50 the top three are the same three, in the same order.
+- **The standard error** falls from 0.01056 at N50 to 0.00216 at N800, a ratio of 4.9 where one over the square root of n gives 4. From N200 to N800 the ratio is 1.98, where it gives 2.
+
+**Against H46 (ids 46200-46999), on the eight networks both rounds flew** (`s02_*` from H32, `t02_*` from H34):
+- **The same readings at 800 ids:** `s02_26011` ties `c02` in both rounds (+0.0002 here, -0.0000 in H46). The other seven are behind in both.
+- **The same order:** in both rounds the eight fall as `s02_26011`, `t02_26031`, `t02_26032`, `s02_26014`, `t02_26034`, `s02_26012`, `t02_26033`, `s02_26013`.
+- **Close margins:** each of the seven behind is within 0.0073 of its H46 margin (`t02_26033` -0.0327 here, -0.0400 there, is the widest).
+- **The same losers, in the same order:** the six that lost runs in H46 are the six of the eight that lose runs here, ranked the same by how many. Here (H46 in brackets): `s02_26013` 34 (42), `t02_26033` 25 (37), `s02_26012` 18 (28), `s02_26011` 10 (8), `t02_26031` 3 (7), `t02_26034` 1 (1).
+- The mean standard errors are over different sets of networks (eight there, twelve here) and are not compared.
+
+**What this shows.**
+- **H46 replicates.** A fresh 800 ids gives the same reading of each of the eight against `c02`, the same order and the same losers. H46's conclusion holds: "TIES" on 200 ids means "within about 0.01", and for these networks the series' 200-id readings are the 800-id readings.
+- **H45's four add one more network level with `c02`.** `n72_26011` ties at N800 and is second of the twelve there, 0.0018 below `s02_26011`. Two of the twelve stored networks are level with `c02` on 800 ids, and none is ahead.
+- **A near-tie can flip either way at 200 ids.** `n72_26014`, 0.007 behind at 800 ids, reads a tie at N200 and in two of the four blocks. `s02_26011`, level at 800, reads a win in B2. A single 200-id audit could have reported either.
+- **Lost runs show early.** A lost run falls inside the first 50 ids.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: 3 of 12 at N200 (80, modal 1 to 3); fewer at N800 than at N200 (65: 2 against 3); more at N50 than at N200 (65: 4 against 3).
+  - Part B: the best at N800 is `s02_26011` (50).
+  - Part C: above 0.9 at N400 (80: 0.98), above 0.8 at N200 (75: 0.95), above 0.7 at N100 (65: 0.87), above 0.5 at N50 (65: 0.85); and the correlations fall as the size falls (55).
+  - Part D: the blocks' counts span at least 2 (55: 1 to 3).
+  - Part E: at least one reading changes between N200 and N800 (65: `n72_26014`).
+  - Part F: the N800 se is within 10 percent of half the N200 se (85: 0.00216 against 0.00214).
+  - Part H: `c02` beats the autopilot at every size (85).
+- **Missed:**
+  - Part G, second half: the first loss at N400 or N800 (60). It is at N50.
+- **On the less likely side:**
+  - Part B: the best at N50 is `s02_26011` (30).
+  - Part G, first half: some network loses a run at N800 (40). Eight do.
+  - The flight was interrupted (30). It ran in two parts.
+
+**What this does NOT say.**
+- It does not say 800 ids is enough, or that a larger audit would find a network that beats `c02`. The 800-id reading has its own error, about 0.002 per pairing.
+- The nested sizes are prefixes of one flight, not independent draws. The blocks are four draws of 200.
+- The twelve networks are three groups of four that share a recipe, and the correlations are over twelve points.
+- H46 and H70 fly the same eight networks on the same task, so the replication is of the audit, not of the searches.
+- It covers price 0.02, 160 s and one commit, and its flight ran in two parts.
 
 ## Round H71, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read; H64 to H70 are registered and built, not flown): A DIFFERENT PRICE -- THE SEARCH AT 0.03, BETWEEN THE LAWS OF 0.02 AND 0.04
 ### 1. Why
