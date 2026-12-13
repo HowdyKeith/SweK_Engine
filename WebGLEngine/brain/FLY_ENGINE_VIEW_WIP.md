@@ -1370,3 +1370,26 @@ Keith, after 17.3: "continue the other chats 2h: wire the two-pass kernel into f
 | **R5** the rig, the old route | the table kernel's per-frame dispatch median >= 15 ms | 75 | 14.3's 25 ms does not carry to a flight at 128; R3 would then say less |
 
 **What a hold would say, and would not.** H1 to H5 and R4 would say the engine's own frames go through the two-pass kernel as well as through the table kernel, frame by frame; R1 to R3 that on the rig's GPU a flight's frame through it fits in one 60 Hz frame and is at least twice as fast as through the table kernel. **Not said:** anything about the engine's page (17's route; `flyEngineGpu` runs the kernels in node-webgpu, as before), another GPU, webgl2 (no compute), a turning flight (refused), or a cube size other than 128 at the registered configuration. **Unchanged:** section 10's F1 to F8 and the kernels `first`, `tables` and `both`.
+
+### 18.1 RESULT on SwiftShader, the read (2026-12-13: the wiring and its gate rows were committed at `d87286a19`, 177 rows, 0 red, every run before it printed with its `----` lines removed; the 15-mutant sweep (18.2) was run and logged BEFORE the read; then the gate's own run, 177 of 177, was read once)
+
+**Two disclosures first.** (1) There is no H7: the register jumps from H6 to H8, a numbering slip made when I wrote it, not a forecast taken out. (2) H8 is graded from the gate's own clock line (F8's, the same run), not from a row of its own.
+
+| id | forecast | read | verdict |
+|---|---|---|---|
+| H1 | twopass every frame median <= 0.001, p95 <= 0.02, max <= 0.2 | medians and p95 0.000 in every frame; max 0.033, 0.046, 0.033, 0.033 percent of full scale | HELD |
+| H2 | straight ahead within 1 of the CPU's | 2536 pixels in every frame, the CPU's 2536 | HELD |
+| H3 | counts identical to the table kernel's | 0 cells differ of 1515, in every frame | HELD |
+| H4 | largest value gap against the table kernel <= 1e-3 percent | 5.60e-4, 5.60e-4, 6.08e-4, 5.72e-4 percent | HELD |
+| H5 | all 3n words written, the 3 spare untouched | 4545 of 4545 every frame, spares untouched | HELD |
+| H6 | SwiftShader dispatch median <= 0.5 of the table kernel's | 147.7 ms against 338.0, ratio 0.44 | HELD |
+| H8 | the gate <= 90 s | 37.0 s | HELD |
+| R1-R5 | the rig's | n/a on SwiftShader, as designed | -- |
+
+**What it says.** On the engine's own frames, at the registered configuration, the two-pass kernel gives the table kernel's answer: the same counts in every cell, values within six ten-thousandths of a percent, and so the same per-frame maxima to three places (0.033/0.046/0.033/0.033 is F1's table-kernel line too). On SwiftShader its dispatch is 0.44 of the table kernel's, close to 14.1's 0.47 on the noise cube. The H4 margin is under 2x (6.1e-4 against 1e-3), and I take it for what it is: f32 summation order, not a forecast with room to spare.
+
+**What it does not say.** Nothing about the rig's GPU: R1 to R5 wait for the peer-jobs request. The Spearman line printed after the read (twopass error against local contrast, 0.58 to 0.63 by frame) is added-after-the-read, not graded.
+
+### 18.2 THE SWEEP (before the read)
+
+Fifteen one-spot mutants of the new wiring in flyEngineGpu.mjs, the whole gate run on each, every red counted: all 15 red by name, none green (X1 the dispatch mode, X2 a stale luminance, X3 `all` without twopass, X4-X15 each forecast's reading and bound, and the uniform check for twopass). Logged in the gate's header. The module was restored by the runner and is the committed one.
