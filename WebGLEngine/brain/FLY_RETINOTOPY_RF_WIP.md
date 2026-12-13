@@ -5777,3 +5777,108 @@ Keith, 2026-12-09: "lets start 1, and 5". Round 1 of the suggestions made after 
 **What could follow (nothing registered).**
 - **The grids with (b)'s delays alone.** i2 at delta4 with the size term at Part 59's 19 ms is the arm that reads AS THE FLY. Choosing it now would be choosing after the result, so a round on it would have to say so in its registration. Part 131 tied the grids to (c), and (c) did not qualify.
 - **The size term's delay as a free question.** Both of Part 131's readings of delta1 (12 and 6 frames) put r/v 20 early and outside its margin, with either i2. r/v 10 is outside too in three of those four arms; (c) is the exception. Of the three size delays, only Part 59's 19 ms keeps r/v 20 inside its margin: with Ache's i2 in Part 106 (b), and with delta4 in (b).
+
+## Part 133. THE GRIDS WITH VON REYN'S i2 DELAY, REGISTERED (2026-12-13; backlog `fly-gf-vonreyn-grid`; before its code and before any run)
+
+Keith, 2026-12-13: "fly inhibitor round, and Item 4 and item 6" (docs/HANDOFF-2026-12-01.md item 4). This is item 4; Part 134 is item 6.
+
+**CHOSEN AFTER A RESULT, SAID FIRST.** Part 131 tied the grids to its arm (c), both of von Reyn's delays. (c) read IN PART (Part 132), so by that rule the grids were not run. This round runs them with **arm (b) alone**: i2 at von Reyn's delta4 (24.6 ms), the size term at Part 59's 19 ms. (b) is the arm that read AS THE FLY at Ache's position, with the lowest mean error of any arm (3.0 ms). Choosing it because it read best at one position is choosing after the result. What is still open is only whether it holds over the patch, and the readings below are fixed before any grid position is coupled with (b)'s delays.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 132: Part 107's grid distributions (LC4 at Ache's 19 ms, i2 at Ache's 11 ms) and Part 132's arms at Ache's position.
+- For this round: that Part 102's committed grid files keep each position's four population traces (the field names, and one position's array sizes; no value).
+- **Not seen:** any grid position coupled with the LC4 term at delta2 or with i2 at delta4.
+
+**THE RUNS (fixed now). No population is run.**
+- **The populations:** Part 102's committed grids (`brain/lplc2PopulationGfGridSigmoidRight.json` and `...Left.json`), unchanged: the 25 positions per side, their traces and scales, von Reyn's sigmoid and its s_v.
+- **The coupling:** each position re-coupled through Part 131's `gfVonReyn131`, with Part 96's LC4 term at von Reyn's delta2 (10.8 ms), as in Part 106 (b):
+  - **(B) THE i2 DELAY, READ:** the size term at 19 ms, i2 at delta4 (24.6 ms). This is Part 131's arm (b).
+  - **(B0) THE BASE, REPORTED:** the size term at 19 ms, i2 at Ache's 11 ms. This is Part 106 (b)'s coupling, at every position.
+- **Checks before anything is written. Any failure stops the run and writes nothing:**
+  - At every position of both sides, re-coupling with the LC4 term at Ache's 19 ms and i2 at 11 ms reproduces Part 102's committed rows exactly (the traces are read right).
+  - At Ache's position on the right, (B0) and (B) reproduce Part 132's base and (b) rows exactly.
+
+**THE READINGS (fixed now), on (B), per side. They are Part 102's three:**
+- "AT THE FLY'S SIZE AS A DISTRIBUTION" (the median coupled theta\* within 5 of 46.3), else IT DOES NOT.
+- "CLOSER AS A DISTRIBUTION" (the median mean |error| under 12.4 ms), else NOT CLOSER.
+- "AS THE FLY AT MOST POSITIONS" (13 or more of 25 by Part 57's reading), else NOT AT MOST POSITIONS.
+- **The right is read. The left is reported** with the same three lines, marked provisional (Keith, 2026-12-09: the left LPLC2 cells are at an earlier proofreading stage, and the right is the model's fly). The sides' agreement line is reported, not read.
+- **Reported:**
+  - (B0)'s three lines, per side;
+  - the fastest loom within its margin, a count of 25 under (B) and (B0);
+  - each position's mean |error| under (B) against Part 107's, as counts of better and worse and the median change;
+  - the positions whose Part 57 reading under (B) differs from Part 107's.
+
+**EXPECTATIONS (hand reasoning, written before any coupling).** At Ache's position, (b) moved the four peaks 1, 1, 3 and 8 ms later than the base. Part 107's right median theta\* (45.2) is just under the fly's 46.3, so later peaks should raise it toward the fly.
+- The right: AT THE FLY'S SIZE about 80 %; CLOSER about 90 %; AS THE FLY AT MOST POSITIONS about 65 % (Part 107 had 17 of 25; later peaks help the early positions but may push late ones out).
+- The right's mean |error| lower than Part 107's at 13 or more positions: about 65 %.
+- The left (reported): AS THE FLY at more than Part 107's 6 positions, about 60 %.
+
+**What it would not say.**
+- Anything about positions beyond the patch.
+- Anything about von Reyn's size delay (Part 132 (a): it moved r/v 20 out).
+- That delta4 is the right delay for Ache's i2 term: a fit of peak times cannot say what a delay measures.
+- Anything about the left beyond a report.
+
+**The code, after this is committed.** `tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --vonreyn-i2 [--write | --read]` writes `brain/lplc2PopulationGfGridVonReynI2.json` (both sides in one file, from the committed grids) once. It is committed unread, then read once. Gated in `brain/lplc2Population-selfcheck.mjs`, with a sabotage pass.
+
+## Part 134. AN LC4-DRIVEN INHIBITOR (SAD023, PVLP010) IN PLACE OF ACHE'S `V_i2`, REGISTERED (2026-12-13; backlog `fly-lc4-driven-inhibitor`; before its code and before any run)
+
+Keith, 2026-12-13 (as Part 133). This is docs/HANDOFF-2026-12-01.md item 6: "a model round adding SAD023 / PVLP010 as an LC4-driven inhibitor". The item's other half, where a size-tuned `V_i1` could live, was done on 2026-12-05: FOLLOW-UP 3 of `brain/FLY_VISUAL_INPUTS_WIP.md` found PVLP011, and Parts 120 and 121 put it in `V_i1`'s place.
+
+**WHY.**
+- Ache's `V_i2` is called LC4-dependent, but its formula is a Gaussian of the disc's SIZE (peak -0.52 mV at 26 degrees, delay 11 ms). There is no LC4 in it, and no cell behind it.
+- FOLLOW-UP 2 found two inputs of the Giant Fiber with the shape such a term needs:
+  - **SAD023** (GABA): LC4 is its largest input (11.0 %); 227 synapses onto the Giant Fibers.
+  - **PVLP010** (glutamate, read as inhibitory by inference): LC4 is its largest input (5.8 %); 711 synapses onto the Giant Fibers.
+- Both synapse on the Giant Fiber itself. So the inhibition they would carry is a separate, subtractive input to the Giant Fiber, driven by LC4.
+- **The question:** does an inhibition with that shape -- the model's own LC4 term, read one synapse later and subtracted -- do `V_i2`'s job in the coupled Giant Fiber?
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 132, among them Part 132's arm (b) (`V_i2` at delta4, 24.6 ms, the lowest mean error); FOLLOW-UP 2's result. **Not seen:** any run with an LC4-driven inhibitor.
+
+**THE BASE (fixed now): Part 106 (b).** The right per-cell population at Ache's position, von Reyn's saturating LC4 term at delta2 (10.8 ms), the size term at 19 ms, Ache's `V_i1` and `V_i2`, Ache's weights.
+- It is taken from Part 102's committed traces at Ache's position (50, 11), which Part 120 found equal to Part 97's to the bit. No population is run.
+- **Checks before anything is written. Any failure stops the run and writes nothing:**
+  - the population there is Part 106 (b)'s, frame for frame, with its s_v;
+  - the base's four peaks equal Part 106 (b)'s committed rows exactly;
+  - the reported arm "(b)" below equals Part 132's (b) rows exactly.
+
+**THE ONE CHANGE (fixed now), "LCI":** `W_i2 V_i2` is removed, and in its place the Giant Fiber receives -g L4(t; delta4).
+- L4(t; d) is the base's LC4 term itself, read with delay d: s_v [f(dtheta/dt(t - d)) - f(0)], von Reyn's sigmoid f as in the base.
+- V_GF = W_LPLC2 s P(t - 19 ms) + W_LC4 L4(t; delta2) + W_i1 V_i1 - g L4(t; delta4), smoothed by Ache's rule.
+- **Subtractive,** because SAD023 and PVLP010 synapse on the Giant Fiber, not on LC4's terminals.
+- **The delay, said plainly as a choice.**
+  - delta4 is von Reyn's measured delay of the LC4-dependent inhibition through the Giant Fiber (Table S1). It puts the inhibition 13.8 ms after the LC4 excitation it copies, as a two-synapse path must be.
+  - Ache's own d4 (11 ms) is earlier than its LC4 term (19 ms), which an LC4-driven cell cannot be.
+  - delta4 is also the delay that read best in Part 132 (b). It is chosen knowing that.
+- **g by one principle, not fitted to any peak: THE SAME INHIBITION BUDGET AS `V_i2`.** On the r/v 40 ms run, the largest inhibition g L4 equals the largest -W_i2 V_i2 of that run. So g = max(-W_i2 V_i2) / max L4(t; delta4), both over the run's frames.
+
+**REPORTED BESIDE IT (no reading):**
+- **"W":** the same g with no extra delay, -g L4(t; delta2). This is exactly a smaller LC4 weight, W_LC4 - g, and is reported as that.
+- **"NONE":** `W_i2 V_i2` removed, with nothing in its place.
+- **"(b)":** Part 132's arm (b), `V_i2` at delta4.
+- Every form's four peak heights, and Part 77's fastest-loom reading.
+
+**THE READINGS (fixed now), on LCI's four peaks against the fly** (`brain/ache2019Fig4b.json`, as Part 57):
+1. Part 57's: AS THE FLY / IN PART / NOT AS THE FLY.
+2. Part 57's CLOSER: LCI's mean |error| against Ache's model's.
+3. **"AN LC4-DRIVEN INHIBITOR DOES V_i2'S JOB AS WELL OR BETTER"** if LCI's mean |error| is at most the base's (recomputed in the same run); **"IT DOES NOT"** otherwise.
+4. **NEW, from Part 121's lesson: "THE PEAK TIMES TELL IT FROM A WEIGHT"** if LCI's and W's mean |error| differ by at least 1.0 ms; **"THEY DO NOT"** otherwise.
+
+**EXPECTATIONS (hand reasoning, written before any run).**
+- **g will be large.** The LC4 term's largest value on the r/v 40 run is C1 times the largest angular velocity there, about 0.37 mV before its weight. `V_i2`'s budget is 0.52 mV. So g is near 1.4, close to W_LC4 (1.62).
+- **So LCI makes LC4's drive transient:** an excitation, followed 13.8 ms later by nearly as large an inhibition. That cuts the late part of each rise, so the peaks should move EARLIER, most at the slow looms. That is away from the fly, where the base is already early at r/v 40 and 80.
+- Reading 3, IT DOES NOT: about 65 %.
+- Reading 1: AS THE FLY about 35 %, IN PART about 50 %, NOT AS THE FLY about 15 %.
+- Reading 2, CLOSER: about 70 % (Ache's model is 12.4 ms off).
+- Reading 4, THE PEAK TIMES TELL IT FROM A WEIGHT: about 80 %. W leaves LC4 a weight near 0.2, so the fastest loom, which LC4 sets, should fall apart.
+- W's fastest loom outside its margin: about 70 %.
+
+**What it would not say.**
+- That SAD023 or PVLP010 is `V_i2`: a fit of peak times cannot.
+- Their strength: the budget is borrowed from `V_i2`.
+- That glutamate inhibits at PVLP010's synapses: an inference.
+- Anything about the left or the grid.
+- Nothing in the default model changes.
+
+**The code, after this is committed.** `lplc2Population.lciGain134` and `gfWithLc4Inhibitor134`, gated in `brain/lplc2Population-selfcheck.mjs` with a sabotage pass. `tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-inhibitor [--write | --read]` writes `brain/lplc2PopulationGfLc4Inhibitor.json` once. It is committed unread, then read once.
