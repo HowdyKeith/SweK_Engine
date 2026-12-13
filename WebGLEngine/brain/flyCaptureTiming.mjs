@@ -69,15 +69,16 @@ export const timeGpuRoute = (h, { reps = CAPTURE_DEFAULTS.reps, warmup = CAPTURE
 /** (P) the six luminance passes on an already rendered target. */
 export const timeLumaAlone = (h, { reps = CAPTURE_DEFAULTS.reps, warmup = CAPTURE_DEFAULTS.warmup } = {}) => timeCall("timeLumaAlone", "lumaAlone", h, reps, warmup);
 
-/** Accuracy, once and untimed: the GPU route's buffer against packLuma of a captured cube. { n, max, over: how many values differ by more than `tol`, tol, lengthOk }. */
+/** Accuracy, once and untimed: the GPU route's buffer against packLuma of a captured cube. { n, max, over: how many values differ by more than `tol`, tol, lengthOk, mean: the captured picture's mean luminance, nonzero: how many of its values are above zero }.
+ *  (The last two say what the two routes agreed ABOUT: two all-black routes agree to the last bit, so a gate reads them against the answer key.) */
 export async function measureAccuracy(h, { tol = CAPTURE_THRESHOLDS.accuracyMax } = {}) {
     await h.gpuRoute();
     const gpu = await h.readLuma(), cpu = h.packCpu(await h.capture());
     const lengthOk = gpu.length === cpu.length && gpu.length === h.words;
-    let max = 0, over = 0;
+    let max = 0, over = 0, sum = 0, nonzero = 0;
     const n = Math.min(gpu.length, cpu.length);
-    for (let k = 0; k < n; k++) { const d = Math.abs(gpu[k] - cpu[k]); max = Math.max(max, d); if (!(d <= tol)) over++; }   // Math.max keeps a NaN once seen; `!(d <= tol)` counts it
-    return { n, max, over, tol, lengthOk };
+    for (let k = 0; k < n; k++) { const d = Math.abs(gpu[k] - cpu[k]); max = Math.max(max, d); if (!(d <= tol)) over++; sum += cpu[k]; if (cpu[k] > 0) nonzero++; }   // Math.max keeps a NaN once seen; `!(d <= tol)` counts it
+    return { n, max, over, tol, lengthOk, mean: sum / n, nonzero };
 }
 
 /** The whole measurement against a handle. Returns { size, reps, warmup, parts, framePartitioned, cpuRoute, render, gpuRoute, lumaAlone, accuracy }. The order is fixed: render, the parts, the clean route, the GPU route, the pass alone, the accuracy. */
@@ -146,7 +147,7 @@ export function formatReport(r) {
     L.push(`  ----  THE CPU ROUTE (capture, pack, upload; the clock read only at the start and the end): ${s(r.cpuRoute)}`);
     L.push(`  ----  THE GPU ROUTE (six times: draw a face, run the luminance pass on it; one wait): ${s(r.gpuRoute)}`);
     L.push(`  ----  (P) the luminance pass alone (six passes on a rendered target): ${s(r.lumaAlone)}`);
-    L.push(`  ----  accuracy: the GPU luminance against packLuma of the captured cube, ${a.n} values, the largest difference ${sci(a.max)}, ${a.over} over ${sci(a.tol)}${a.lengthOk ? "" : ", THE LENGTHS DIFFER"}`);
+    L.push(`  ----  accuracy: the GPU luminance against packLuma of the captured cube, ${a.n} values, the largest difference ${sci(a.max)}, ${a.over} over ${sci(a.tol)}${a.lengthOk ? "" : ", THE LENGTHS DIFFER"}; the captured picture: mean luminance ${a.mean.toFixed(3)}, ${a.nonzero} of ${a.n} values above zero`);
     if (r.software) L.push("  ----  ESTIMATE of a whole frame (the GPU route plus the gather as 15.3 measured it): NOT READ: this adapter is software");
     else {
         const g = GATHER_REF, est = r.gpuRoute.median + g.dispatchAloneMs + g.readMs + g.unpackMs;

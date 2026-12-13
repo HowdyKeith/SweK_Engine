@@ -15,7 +15,29 @@
 // page at size 64 of the luminance pass and the handle, of which I printed only booleans (the two luminances agree to within 1e-3, both are not all zero, the buffer's length is 24576 words, the device reported no error, the adapter is SwiftShader);
 // no time and no accuracy value; (2) the command at --size 32 --reps 2 --warmup 1 --json, of which I printed only that CAPTURE_JSON parses, every time is finite, the keys, and that the accuracy is under 1e-3. No time was printed or read.
 //
-// SABOTAGE LOG: filled in after the sweeps (register 16.2).
+// ADDED AFTER THE READ OF 16.1 (the registered SwiftShader run, read at the gate as committed at f6f26d7bf, 166 rows): measureAccuracy returns two more numbers, the captured picture's mean luminance and how many of its values are above zero, and
+// the report's accuracy line prints them; the gate reads them against the ANSWER KEY (the mean luminance of the registered scene ray cast through flyEngineView.lumaAlone over the same texel centres, within 0.02 at size 32 and 0.01 at size 256,
+// bounds set after I saw the first run's differences, 0.0064 and about 0.0000; they are a check that the page is wired right, not Q1, and Q1's 1e-6 is still printed and not asserted). Why: a page that drew nothing, or the wrong scene, would
+// have passed Q1 with two routes that agree about a black picture, and one row of this gate said the luminance was not all zero without asserting it. No registered threshold was touched and no forecast row changed.
+//
+// SABOTAGE LOG (the three files under test, mutants of their own text, the gate run on each until its first red row, the file restored and its md5 checked after each; the lists were scratch files and are not committed; the counts, the survivors and
+// what was done about each are here and in register section 16.2):
+//   FIRST SWEEP, against the gate as committed at f6f26d7bf (166 rows):
+//     brain/flyLumaPass.mjs: 127 mutants, 126 red, 1 green. B3 (a compile error needed two errors to throw): the gate's only error row had two; a one-error row was added.
+//     brain/flyCaptureTiming.mjs: 191 mutants, 184 red, 7 green. A8 is EQUIVALENT (`cpu.length === h.words` after `gpu.length === cpu.length` is the same test as the GPU's); A6 and A10 (the CPU array shorter than the GPU's, with the GPU's the right
+//       length): a row; R10 and R21 (the order of the CPU parts loop and the clean route loop, and the route taken from the parts' frame): a handle whose capture is 0.5 ms slower at every call, so the two loops read differently; H15 and H28 (the wait
+//       after the renders and after the upload not awaited): the fake's wait takes a timer tick now, not a microtask, so a missing await shows in the row that awaits the handle.
+//     tools/ship/flyCaptureCost.mjs: 199 mutants, 181 red, 18 green. Rows added: C17 (the ball object not frozen), D7 (a device name never in the adapter text), O33 (readOptions called with no flag set), R18 (a page that said not ok but handed a
+//       report), R21 (an error before a reason), R41 (the page's own errors dropped from the JSON). G14, G18, G20 and G23 (the page's target size, background, eye and face view-projection): the coarse agreement of the two routes and the mean
+//       luminance against the answer key (the added numbers above). G22 (far plane 50 instead of 400): changes only about 0.0035 of the mean, below the key check's 0.01, so a row on the text of the page script's wiring; G21 (the near plane 0.05 written as
+//       a literal) is the same text row and EQUIVALENT in behaviour, FIELD.near being 0.05. NOT KILLED and said plainly: G9 (the canvas's size, with an offscreen device it does not matter), G12 (an error message cut to 3 characters: only seen when the
+//       device reports an error, and a good run has none), G15 (the target made without render: true: on this box the canvas format is the same rgba8unorm the plain texture gets, so it works here; whether it fails where the canvas is bgra8unorm, as the
+//       rig's may be, I have not seen), G30 (the errors list not returned: same reason as G12), G32 and G33 (the handle and the device not destroyed just before the page closes).
+//   FINAL SWEEP, the three lists again (127 + 205 + 199 = 531 mutants: the first lists, 14 new mutants of the picture's content in the accuracy check and its report line, four anchors moved by that edit) against the final gate (177 rows):
+//     brain/flyLumaPass.mjs 127 red of 127; brain/flyCaptureTiming.mjs 204 red of 205 (A8, equivalent); tools/ship/flyCaptureCost.mjs 193 red of 199 (G9, G12, G15, G30, G32, G33, as above). 524 red, 7 green in all: 1 equivalent, 6 not killed.
+//     Red only through the gate's own uncaught-exception row (the exception's text naming the effect, the gate losing the rest of its rows for that mutant): 9 of the luma ones, 7 of the timing ones, 12 of the tool ones.
+//     Files restored byte-identical after every mutant (the harness checks the md5 each time); the md5s the sweeps ran on: flyLumaPass.mjs 204a1bf1ea1bae5437d386f4a45c39a3, flyCaptureTiming.mjs 85076581d93b2fd09f8b85fa3e366872,
+//       flyCaptureCost.mjs dd34cb8c4918d460cd7dc2cd2d46351d.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -26,6 +48,7 @@ import { fileURLToPath } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
 import * as G from "../../brain/flyGatherWgsl.mjs";
 import * as V from "../../brain/flyEngineView.mjs";
+import { faceTexelDir } from "../../render/cubeBake.js";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyCaptureCost.mjs");
@@ -49,6 +72,8 @@ process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
 const run = (args) => spawnSync(process.execPath, [CMD, ...args], { cwd: ENG, encoding: "utf8", timeout: 580000 });
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), same = (a, b) => a.length === b.length && Array.from(a).every((v, k) => Object.is(v, b[k]));
 const yieldOnce = () => Promise.resolve();
+/** THE ANSWER KEY'S MEAN: the mean luminance of the cube a size x size capture of the registered scene would hold, by ray casting each texel centre through flyEngineView's own key (lumaAlong). What the page's picture is read against, so that two routes that agree about an empty or wrong picture do not pass. */
+const keyMean = (size, scene, eye) => { let t = 0; for (let f = 0; f < 6; f++) for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) t += V.lumaAlong(scene, eye, faceTexelDir(f, i, j, size)); return t / (6 * size * size); };
 /** The double just above x, and just below it: the edges of a threshold are exact doubles, not decimals. */
 const nextUp = (x) => { const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, x); let b = d.getBigUint64(0); b += x >= 0 ? 1n : -1n; d.setBigUint64(0, b); return d.getFloat64(0); };
 const nextDown = (x) => -nextUp(-x);
@@ -65,20 +90,22 @@ sec("1. THE CONSTANTS AND THE OPTIONS");
     ok("the weights are flyEngineView.lumaOf's (a white texel is 1, a pure green is 0.7152)", V.lumaOf(1, 1, 1) === 0.2126 + 0.7152 + 0.0722 && V.lumaOf(0, 1, 0) === 0.7152);
     ok("the command's spec: --size, --reps, --warmup (numbers), --out (a path), --json and --hardware (flags); frozen", Object.isFrozen(X.COST_SPEC) && eq(X.COST_SPEC, { values: { "--size": "number", "--reps": "number", "--warmup": "number", "--out": "path" }, flags: ["--json", "--hardware"] }));
     const R = (v, f = []) => X.readOptions(v, new Set(f));
+    ok("readOptions with no flag set at all (called with the values only) is the same as an empty one (ADDED AFTER THE FIRST SWEEP: a mutant that required the second argument survived)", eq(X.readOptions({}), R({})) && X.readOptions({}).ok === true && X.readOptions({ "--size": 64 }).opts.size === 64);
     ok("readOptions: nothing given is the defaults (256, 20, 3), no hardware, no json, no out", eq(R({}), { ok: true, opts: { size: 256, reps: 20, warmup: 3, hardware: false, json: false, out: null } }));
     ok("readOptions: what is given is used, and the flags are read", eq(R({ "--size": 64, "--reps": 5, "--warmup": 2, "--out": "x.json" }, ["--json", "--hardware"]), { ok: true, opts: { size: 64, reps: 5, warmup: 2, hardware: true, json: true, out: "x.json" } }));
     ok("readOptions: --hardware alone is hardware and not json, --json alone the reverse", R({}, ["--hardware"]).opts.hardware === true && R({}, ["--hardware"]).opts.json === false && R({}, ["--json"]).opts.json === true && R({}, ["--json"]).opts.hardware === false);
     ok("readOptions: the size is a whole number from 8 to 1024 (8 and 1024 pass, 7, 1025 and 8.5 are refused, naming --size)", R({ "--size": 8 }).ok && R({ "--size": 1024 }).ok && [7, 1025, 8.5].every((s) => { const r = R({ "--size": s }); return !r.ok && /--size/.test(r.message) && /8 to 1024/.test(r.message); }));
     ok("readOptions: the reps are a whole number from 1 to 1000 (1 and 1000 pass; 0, 1001 and 2.5 are refused, naming --reps)", R({ "--reps": 1 }).ok && R({ "--reps": 1000 }).ok && [0, 1001, 2.5].every((s) => { const r = R({ "--reps": s }); return !r.ok && /--reps/.test(r.message); }));
     ok("readOptions: the warm-up is a whole number from 1 to 1000 (1 and 1000 pass; 0, 1001 and 0.5 are refused, naming --warmup)", R({ "--warmup": 1 }).ok && R({ "--warmup": 1000 }).ok && [0, 1001, 0.5].every((s) => { const r = R({ "--warmup": s }); return !r.ok && /--warmup/.test(r.message); }));
-    ok("describeAdapter: the vendor, architecture, device and description that exist, joined by spaces; unnamed and absent adapters say so", X.describeAdapter({ vendor: "nvidia", architecture: "pascal", device: null, description: "D3D12 driver 1" }) === "nvidia pascal D3D12 driver 1" && X.describeAdapter({ vendor: "google", architecture: "swiftshader" }) === "google swiftshader" && /unknown \(no name\)/.test(X.describeAdapter({})) && /unknown \(the harness could not describe it\)/.test(X.describeAdapter(null)));
-    ok("the scene is stage 1's: pose P1 (forward 0.5, 0.2, -0.84, roll 25), the ball at azimuth 60, elevation 10, 6 cm, radius 1.5", Object.isFrozen(X.COST_SCENE) && eq(X.COST_SCENE, { forward: [0.5, 0.2, -0.84], rollDeg: 25, ball: { az: 60, el: 10, dist: 6, r: 1.5 } }));
+    ok("describeAdapter: the vendor, architecture, device and description that exist, joined by spaces; unnamed and absent adapters say so", X.describeAdapter({ vendor: "nvidia", architecture: "pascal", device: null, description: "D3D12 driver 1" }) === "nvidia pascal D3D12 driver 1" && X.describeAdapter({ vendor: "nvidia", architecture: "pascal", device: "gtx 1080", description: "D3D12 driver 1" }) === "nvidia pascal gtx 1080 D3D12 driver 1" && X.describeAdapter({ vendor: "google", architecture: "swiftshader" }) === "google swiftshader" && /unknown \(no name\)/.test(X.describeAdapter({})) && /unknown \(the harness could not describe it\)/.test(X.describeAdapter(null)));
+    ok("the scene is stage 1's: pose P1 (forward 0.5, 0.2, -0.84, roll 25), the ball at azimuth 60, elevation 10, 6 cm, radius 1.5", Object.isFrozen(X.COST_SCENE) && Object.isFrozen(X.COST_SCENE.ball) && eq(X.COST_SCENE, { forward: [0.5, 0.2, -0.84], rollDeg: 25, ball: { az: 60, el: 10, dist: 6, r: 1.5 } }));
     ok("costScene() is that scene and its eye, serialisable: one ball of radius 1.5 on the ground, the eye P1's", holds(() => { const P = V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }), s = X.costScene(); return eq(s.eye, P.eye) && s.scene.ground === true && s.scene.balls.length === 1 && s.scene.balls[0].r === 1.5 && eq(s.scene.balls[0].c, V.bodyAt(P, 60, 10, 6, 1.5).c) && eq(JSON.parse(JSON.stringify(s)), s); }));
     ok("the page's time allowed is 600 s", X.PAGE_TIMEOUT_MS === 600000);
     const src = ["brain/flyLumaPass.mjs", "brain/flyCaptureTiming.mjs", "tools/ship/flyCaptureCost.mjs", "tools/ship/flyCaptureCost-selfcheck.mjs"].map((f) => fs.readFileSync(path.join(ENG, f), "utf8"));
     ok("the four files are ASCII only", src.every((s) => !/[^\x00-\x7F]/.test(s)));
     ok("the page's script is the source of an async function of one argument", holds(() => { const f = (0, eval)("(" + X.PAGE_SCRIPT + ")"); return typeof f === "function" && f.constructor.name === "AsyncFunction" && f.length === 1; }));
     ok("the page's script imports the engine's device, the field, the pass, the timing module, the gather's packing and the capture, and runs the registered loops with the argument's size, reps and warm-up", ["/gfx/device.js", "/brain/flyEngineView.mjs", "/brain/flyLumaPass.mjs", "/brain/flyCaptureTiming.mjs", "/brain/flyGatherWgsl.mjs", "/render/liveCubeCapture.mjs"].every((p) => X.PAGE_SCRIPT.includes(`import("${p}")`)) && X.PAGE_SCRIPT.includes("T.runCapture(h, { size: a.size, reps: a.reps, warmup: a.warmup })") && X.PAGE_SCRIPT.includes("backend: \"webgpu\", offscreen: true") && X.PAGE_SCRIPT.includes("uncapturederror"));
+    ok("the page's script draws and captures with the FIELD's own near and far and its sky as the background (the text of the wiring; a far plane of 50 instead of 400 changes only about 0.0035 of the picture's mean, below the answer-key check's 0.01, so the value check cannot see it; ADDED AFTER THE SECOND SWEEP)", X.PAGE_SCRIPT.includes("near: V.FIELD.near, far: V.FIELD.far") && X.PAGE_SCRIPT.includes("const bg = [V.FIELD.sky[0] / 255, V.FIELD.sky[1] / 255, V.FIELD.sky[2] / 255, 1]") && X.PAGE_SCRIPT.includes("background: bg"));
 }
 
 // ============================================================================================================================================
@@ -116,6 +143,8 @@ const FT = { view: { fake: "view" } };
     ok("createLumaPass: a warning in the compilation info is not an error (the pass is made)", pass.words === 384 && gpu.log.includes("pipeline:auto:main"));
     const g2 = mkGpu({ messages: [{ type: "warning", lineNum: 1, linePos: 1, message: "w" }, { type: "error", lineNum: 3, linePos: 5, message: "boom" }, { type: "error", lineNum: 7, linePos: 2, message: "bang" }] });
     ok("createLumaPass: an error in the compilation info throws, listing each error as line:column message and not the warning, BEFORE any pipeline or buffer is made", await rejectsWith(() => L.createLumaPass({ gpu: g2, target: FT, size: 8, U: FU, M: FM }), /^createLumaPass: the WGSL did not compile: 3:5 boom \| 7:2 bang$/) && !g2.log.some((l) => l.startsWith("pipeline")) && g2.bufs.length === 0);
+    const g3 = mkGpu({ messages: [{ type: "error", lineNum: 4, linePos: 9, message: "only one" }] });
+    ok("createLumaPass: ONE error in the compilation info is enough to throw, and the message lists just it (ADDED AFTER THE FIRST SWEEP: a mutant that wanted two errors survived a gate whose only error row had two)", await rejectsWith(() => L.createLumaPass({ gpu: g3, target: FT, size: 8, U: FU, M: FM }), /^createLumaPass: the WGSL did not compile: 4:9 only one$/) && g3.bufs.length === 0);
 }
 {
     const mk = () => mkGpu();
@@ -264,6 +293,7 @@ for (const [name, fn, method, step] of [["timeRender", T.timeRender, "render", S
     const e1 = await acc([1, 2, 3, 4], [1, 2, 3, 4]);
     ok("measureAccuracy: runs the GPU route, reads its luminance, captures a cube and packs it, in that order (once each)", eq(e1.log, ["gpu", "readLuma", "capture", "pack:CUBE3"]), e1.log.join(","));
     ok("measureAccuracy: identical arrays: the largest difference 0, none over, the lengths agree, n = 4, the tolerance is the registered 1e-6", e1.a.max === 0 && e1.a.over === 0 && e1.a.lengthOk === true && e1.a.n === 4 && e1.a.tol === 1e-6);
+    ok("measureAccuracy: the picture's content is the CPU array's: the mean luminance (2.5 of [1, 2, 3, 4]) and how many values are above zero (4); [0, 2, 0, 4] has mean 1.5 and 2 above zero; a negative value is not above zero; the GPU's words are not what is averaged", e1.a.mean === 2.5 && e1.a.nonzero === 4 && (await acc([0, 0, 0, 0], [0, 2, 0, 4])).a.mean === 1.5 && (await acc([0, 0, 0, 0], [0, 2, 0, 4])).a.nonzero === 2 && (await acc([0, 0], [-1, 1])).a.nonzero === 1 && (await acc([9, 9, 9, 9], [1, 2, 3, 4])).a.mean === 2.5);
     const e2 = await acc([1, 2, 3, 4], [1, 2 + 5e-7, 3 + 2e-6, 4]);
     ok("measureAccuracy: differences of 5e-7 and 2e-6 give a largest difference of 2e-6 (to double precision) and ONE value over 1e-6", Math.abs(e2.a.max - 2e-6) < 1e-12 && e2.a.over === 1, `${e2.a.max}, ${e2.a.over} over`);
     const e3 = await acc([0, 0, 0], [0, 0, tol]);
@@ -273,9 +303,11 @@ for (const [name, fn, method, step] of [["timeRender", T.timeRender, "render", S
     const e5 = await acc([1, NaN, 3, 4], [1, 2, 3, 4]);
     ok("measureAccuracy: a NaN in the GPU's words is counted as over, and the largest difference is NaN (a later finite word does not hide it)", e5.a.over === 1 && Number.isNaN(e5.a.max));
     const e6 = await acc([1, 2, 3], [1, 2, 3, 4], 4);
-    ok("measureAccuracy: arrays of different length are not agreeing (lengthOk false), n is the shorter", e6.a.lengthOk === false && e6.a.n === 3);
+    ok("measureAccuracy: arrays of different length are not agreeing (lengthOk false), n is the shorter", e6.a.lengthOk === false && e6.a.n === 3 && e6.a.mean === 2);
     const e7 = await acc([1, 2, 3, 4], [1, 2, 3, 4], 6);
     ok("measureAccuracy: the same length as each other but not the handle's word count is not agreeing either", e7.a.lengthOk === false && e7.a.n === 4);
+    const e9 = await acc([1, 2, 3, 4], [1, 2, 3], 4);
+    ok("measureAccuracy: a CPU array SHORTER than the GPU's, the GPU's being the handle's word count, is not agreeing (lengthOk false) and n is the shorter, 3 (ADDED AFTER THE FIRST SWEEP: two mutants survived without a case where the two lengths differ and the GPU's is the right one)", e9.a.lengthOk === false && e9.a.n === 3 && e9.a.mean === 2);
     const e8 = await acc([5, 2, 3, 4], [0, 2, 3, 4]);
     ok("measureAccuracy: the largest difference is the largest in either direction and wherever it is (the first word here), and the sign does not matter", e8.a.max === 5 && e8.a.over === 1 && (await acc([0, 2, 3, 4], [5, 2, 3, 4])).a.max === 5);
     ok("measureAccuracy: another tolerance can be given and is the one reported", await (async () => { const Lp = mkLoop(); Lp.h.packCpu = () => new Float32Array([1, 2, 3, 4]); const a = await T.measureAccuracy(Lp.h, { tol: 0.5 }); return a.tol === 0.5 && a.over === 0; })());
@@ -285,6 +317,9 @@ for (const [name, fn, method, step] of [["timeRender", T.timeRender, "render", S
     ok("runCapture: the order is the register's: the six renders, the CPU parts, the clean CPU route, the GPU route, the pass alone, then the accuracy check (the GPU route, its read-back, a capture and a pack)", eq(Lp.log, ["render", "capture", "pack:CUBE2", "upload:3", "capture", "pack:CUBE5", "upload:3", "gpu", "luma", "gpu", "readLuma", "capture", "pack:CUBE12"]), Lp.log.join(","));
     ok("runCapture: returns the size, reps and warm-up it was given and the eight measurements, and no cube and no per-frame list", eq(Object.keys(r).sort(), ["accuracy", "cpuRoute", "framePartitioned", "gpuRoute", "lumaAlone", "parts", "render", "reps", "size", "warmup"]) && r.size === 128 && r.reps === 1 && r.warmup === 0 && eq(Object.keys(r.parts), ["capture", "pack", "upload"]));
     ok("runCapture: each measurement is the loop's own (render 2.5, capture 14, pack 3, upload 2, the partitioned and clean CPU route 19, GPU route 3, the pass alone 0.5)", r.render.median === 2.5 && r.parts.capture.median === 14 && r.parts.pack.median === 3 && r.parts.upload.median === 2 && r.framePartitioned.median === 19 && r.cpuRoute.median === 19 && r.gpuRoute.median === 3 && r.lumaAlone.median === 0.5);
+    const Dr = mkLoop(); let kk = 0; Dr.h.capture = async () => { Dr.log.push("capture"); await yieldOnce(); Dr.c.t += 14 + 0.5 * kk++; return { tag: "CUBE" + Dr.log.length }; };
+    const rr2 = await T.runCapture(Dr.h, { reps: 1, warmup: 0 });
+    ok("runCapture: the CPU PARTS loop runs before the clean CPU route loop, and each result is its own loop's (a handle whose capture is 0.5 ms slower at every call: the parts' frame is 19 and the route's 19.5; ADDED AFTER THE FIRST SWEEP: two mutants, the order of the two loops and the route taken from the parts' frame, survived a handle that did not change)", rr2.framePartitioned.median === 19 && rr2.cpuRoute.median === 19.5 && rr2.parts.capture.median === 14, `${rr2.framePartitioned.median} and ${rr2.cpuRoute.median}`);
     const D = mkLoop(); const rd = await T.runCapture(D.h);
     ok("runCapture: with no options the size is 256 and the loops are the defaults (3 warm-ups, 20 timed)", rd.size === 256 && rd.reps === 20 && rd.warmup === 3 && D.log.filter((l) => l === "render").length === 23);
     ok("the report is JSON-clean: no function, no typed array", eq(JSON.parse(JSON.stringify(r)), r));
@@ -295,7 +330,7 @@ sec("5. THE FORECASTS AND THE REPORT");
 const SM = (median, min = median, max = median) => ({ n: 20, median, min, max });
 const BASE = () => ({ size: 256, reps: 20, warmup: 3, adapter: { name: "Fake GPU 9000" }, software: false,
     render: SM(2.5, 2.25, 3.75), parts: { capture: SM(14, 13.5, 16), pack: SM(3, 2.5, 3.5), upload: SM(2, 1.75, 2.5) }, framePartitioned: SM(19, 18.5, 22), cpuRoute: SM(19, 18.5, 21), gpuRoute: SM(3, 2.75, 4), lumaAlone: SM(0.5, 0.25, 0.75),
-    accuracy: { n: 393216, max: 2.5e-7, over: 0, tol: 1e-6, lengthOk: true } });
+    accuracy: { n: 393216, max: 2.5e-7, over: 0, tol: 1e-6, lengthOk: true, mean: 0.4, nonzero: 393216 } });
 const row = (r, id) => T.forecastRows(r).find((x) => x.id === id);
 const withPart = (k, v) => { const r = BASE(); r.parts[k] = SM(v); return r; };
 {
@@ -346,7 +381,7 @@ const withPart = (k, v) => { const r = BASE(); r.parts[k] = SM(v); return r; };
         "  ----  THE CPU ROUTE (capture, pack, upload; the clock read only at the start and the end): median 19.0 (min 18.5, max 21.0) ms",
         "  ----  THE GPU ROUTE (six times: draw a face, run the luminance pass on it; one wait): median 3.00 (min 2.75, max 4.00) ms",
         "  ----  (P) the luminance pass alone (six passes on a rendered target): median 0.50 (min 0.25, max 0.75) ms",
-        "  ----  accuracy: the GPU luminance against packLuma of the captured cube, 393216 values, the largest difference 2.50e-7, 0 over 1.00e-6",
+        "  ----  accuracy: the GPU luminance against packLuma of the captured cube, 393216 values, the largest difference 2.50e-7, 0 over 1.00e-6; the captured picture: mean luminance 0.400, 393216 of 393216 values above zero",
         "  ----  ESTIMATE, NOT A MEASURED FRAME, composed from two devices: the GPU route 3.00 + the gather's dispatch 0.61, read 0.35 and unpack 0.34 (register 15.3, node-webgpu on the rig's card) = 4.30 ms; the CPU route plus the same three is 20.3 ms",
         "  ----  FORECAST Q1: HELD -- the GPU luminance equals packLuma of the captured cube to 1.00e-6 at every value   393216 values, the largest difference 2.50e-7, 0 over the bound",
         "  ----  FORECAST Q2: HELD -- the CPU route's loop is within 10 percent of the sum of (C), (L) and (U)   the sum 19.0 ms against the loop's 19.0, ratio 1.000",
@@ -359,9 +394,9 @@ const withPart = (k, v) => { const r = BASE(); r.parts[k] = SM(v); return r; };
         "  ----  FORECAST Q9: HELD -- (L) packLuma in the page <= 4 ms   3.00 ms",
     ];
     ok("formatReport: twenty lines, whole, in order: the adapter, the eight measurements and the sum, the accuracy, the estimate, the nine forecasts", lines.length === want.length && want.every((w, k) => lines[k] === w), lines.length + " lines; the first that differs: " + (want.find((w, k) => lines[k] !== w) || "none").slice(0, 160) + " | " + (lines.find((l, k) => l !== want[k]) || "none").slice(0, 160));
-    const S = BASE(); S.software = true; S.adapter = { name: "google swiftshader" }; S.accuracy = { n: 393216, max: 2e-6, over: 4, tol: 1e-6, lengthOk: false };
+    const S = BASE(); S.software = true; S.adapter = { name: "google swiftshader" }; S.accuracy = { n: 393216, max: 2e-6, over: 4, tol: 1e-6, lengthOk: false, mean: 0.5, nonzero: 393000 };
     const sl = T.formatReport(S);
-    ok("formatReport on a software adapter: the adapter line says SOFTWARE, the estimate line says NOT READ (no number from two devices is composed), Q1 is MISSED with the lengths named, Q3 to Q9 NOT READ", /\(SOFTWARE\)/.test(sl[0]) && sl[10] === "  ----  ESTIMATE of a whole frame (the GPU route plus the gather as 15.3 measured it): NOT READ: this adapter is software" && sl[9] === "  ----  accuracy: the GPU luminance against packLuma of the captured cube, 393216 values, the largest difference 2.00e-6, 4 over 1.00e-6, THE LENGTHS DIFFER" && /FORECAST Q1: MISSED/.test(sl[11]) && sl.slice(13).every((l, k) => l.startsWith(`  ----  FORECAST Q${k + 3}: NOT READ -- `)) && sl.length === 20);
+    ok("formatReport on a software adapter: the adapter line says SOFTWARE, the estimate line says NOT READ (no number from two devices is composed), Q1 is MISSED with the lengths named, Q3 to Q9 NOT READ", /\(SOFTWARE\)/.test(sl[0]) && sl[10] === "  ----  ESTIMATE of a whole frame (the GPU route plus the gather as 15.3 measured it): NOT READ: this adapter is software" && sl[9] === "  ----  accuracy: the GPU luminance against packLuma of the captured cube, 393216 values, the largest difference 2.00e-6, 4 over 1.00e-6, THE LENGTHS DIFFER; the captured picture: mean luminance 0.500, 393000 of 393216 values above zero" && /FORECAST Q1: MISSED/.test(sl[11]) && sl.slice(13).every((l, k) => l.startsWith(`  ----  FORECAST Q${k + 3}: NOT READ -- `)) && sl.length === 20);
     ok("formatReport: every line starts with the four-dash marker (so a gate's first run, filtered on it, shows nothing of the numbers) and none is longer than 330 characters", lines.every((l) => l.startsWith("  ----  ") && l.length <= 330) && sl.every((l) => l.startsWith("  ----  ")));
     const big = BASE(); big.parts.capture = SM(10, 9.5, 120.25); const bl = T.formatReport(big);
     ok("formatReport: a number of exactly 10 is printed with one decimal and one just under with two; a number that is not finite is printed as it is", /median 10\.0 \(min 9\.50, max 120\.3\) ms|median 10\.0 \(min 9\.50, max 120\.2\) ms/.test(bl[2]) && T.formatReport({ ...BASE(), render: SM(NaN) })[1].includes("median NaN") && T.formatReport({ ...BASE(), render: SM(Infinity) })[1].includes("median Infinity"));
@@ -372,7 +407,7 @@ sec("6. THE HANDLE, on scripted device objects");
 {
     const mk = ({ withNow = true } = {}) => {
         const log = [], eye = [1, 2, 3], target = { id: "T", destroyed: 0, destroy() { this.destroyed++; if (this.throws) throw new Error("gone"); } }, buffer = { id: "BUF" };
-        const gpu = { queue: { async onSubmittedWorkDone() { log.push("wait:start"); await yieldOnce(); log.push("wait:end"); }, writeBuffer(b, off, d) { log.push(`writeBuffer:${b.id}:${off}:${d.length}`); } } };
+        const gpu = { queue: { async onSubmittedWorkDone() { log.push("wait:start"); await new Promise((r) => setTimeout(r, 0)); log.push("wait:end"); }, writeBuffer(b, off, d) { log.push(`writeBuffer:${b.id}:${off}:${d.length}`); } } };
         const scene = { frame(o) { log.push(`frame:${o.viewProj.tag}:${o.read}:${o.target === target}:${o.eye === eye}:${o.clear.join("/")}`); return { fake: true }; } };
         const pass = { words: 24, buffer, run(f) { log.push("run" + f); }, async readBack() { await yieldOnce(); log.push("readBack"); return new Float32Array([9]); }, destroy() { log.push("pass.destroy"); if (pass.throws) throw new Error("gone"); } };
         const env = { gpu, device: { d: 1 }, scene, eye, size: 32, near: 0.5, far: 99, background: [0.1, 0.2, 0.3, 1], target, pass,
@@ -429,6 +464,8 @@ let browserWhy = H.webgpuSkipReason();
         ok("main with no option: the page is asked ONCE, with the engine root, the 600 s, the page script, the registered 256 / 20 / 3, the P1 scene and eye, and NO launch arguments (the harness's default)", code === 0 && calls.length === 1 && calls[0].engineRoot === ENG && calls[0].timeoutMs === 600000 && calls[0].script === X.PAGE_SCRIPT && eq(calls[0].args, { ...X.costScene(), size: 256, reps: 20, warmup: 3 }) && !("launchArgs" in calls[0]), JSON.stringify(Object.keys(calls[0] || {})));
         ok("main: prints the report's 20 lines and then ONE `CAPTURE_JSON` line, nothing on stderr; the adapter is described from the harness and is not software", m.out.length === 21 && m.out[20].startsWith("CAPTURE_JSON ") && m.err.length === 0 && /^  ----  adapter: nvidia pascal D3D12 driver \(hardware\);/.test(m.out[0]) && T.formatReport(JSON.parse(m.out[20].slice(13))).every((l, k) => l === m.out[k]));
         const j = JSON.parse(m.out[20].slice(13));
+        const mp = mkIo({ runPage: page({ ...good, pageErrors: ["warn 1", "warn 2"] }, []) }); await X.main(["--json"], mp.io);
+        ok("main: the page's own errors, when the page ran and returned a report anyway, are kept in the JSON (ADDED AFTER THE FIRST SWEEP: dropping them survived)", eq(JSON.parse(mp.out[0].slice(13)).pageErrors, ["warn 1", "warn 2"]));
         ok("main: the JSON is the page's report with the adapter (name, vendor, architecture), software false, hardwareAsked false, and no function", j.adapter.name === "nvidia pascal D3D12 driver" && j.adapter.vendor === "nvidia" && j.adapter.architecture === "pascal" && j.software === false && j.hardwareAsked === false && j.skipped === false && j.failed === false && j.size === 256 && j.cpuRoute.median === 19 && eq(j.pageErrors, []));
     }
     {
@@ -454,7 +491,7 @@ let browserWhy = H.webgpuSkipReason();
         const m2 = mkIo({ runPage: page({ ok: false, skipped: true, result: null }, []) }), c2 = await X.main([], m2.io);
         ok("main where the skip has no reason: exit 3 and it says so (`no reason given`)", c2 === 3 && /no reason given/.test(m2.err[0]));
     }
-    for (const [name, rr, re] of [["the page failed with a reason", { ok: false, reason: "requestAdapter() returned null", result: null, pageErrors: [] }, /requestAdapter\(\) returned null/], ["the page failed with page errors only", { ok: false, result: null, pageErrors: ["TypeError: x", "console: y"] }, /TypeError: x \| console: y/], ["the page returned nothing", { ok: true, result: null, pageErrors: [] }, /the page returned nothing/], ["the page returned no report", { ok: true, result: { errs: [] }, pageErrors: [] }, /the page returned nothing/], ["the device reported errors", { ...good, result: { r: fakeResult(), errs: ["Validation Error: bad bind group", "second"] } }, /the device reported errors: Validation Error: bad bind group \| second/]]) {
+    for (const [name, rr, re] of [["the page failed with a reason", { ok: false, reason: "requestAdapter() returned null", result: null, pageErrors: [] }, /requestAdapter\(\) returned null/], ["the page failed with page errors only", { ok: false, result: null, pageErrors: ["TypeError: x", "console: y"] }, /TypeError: x \| console: y/], ["the page returned nothing", { ok: true, result: null, pageErrors: [] }, /the page returned nothing/], ["the page returned no report", { ok: true, result: { errs: [] }, pageErrors: [] }, /the page returned nothing/], ["the page said not ok but handed a report (ADDED AFTER THE FIRST SWEEP)", { ok: false, result: { r: fakeResult(), errs: [] }, pageErrors: ["boom"] }, /boom/], ["both a reason and an error are given: the reason comes first (ADDED AFTER THE FIRST SWEEP)", { ok: false, reason: "first one", error: "second one", result: null }, /: first one$/], ["the device reported errors", { ...good, result: { r: fakeResult(), errs: ["Validation Error: bad bind group", "second"] } }, /the device reported errors: Validation Error: bad bind group \| second/]]) {
         const m = mkIo({ runPage: page(rr, []) }), code = await X.main([], m.io);
         ok(`main where ${name}: exit 3, \`[flyCaptureCost] the engine's capture did not run: <reason>\` on stderr, no report and no CAPTURE_JSON on stdout`, code === 3 && m.err.length === 1 && m.err[0].startsWith("[flyCaptureCost] the engine's capture did not run: ") && re.test(m.err[0]) && m.out.length === 0, m.err[0].slice(0, 120));
     }
@@ -477,6 +514,8 @@ let browserWhy = H.webgpuSkipReason();
         const jl = (r.stdout.match(/^CAPTURE_JSON (.*)$/m) || [])[1];
         let j = null; try { j = JSON.parse(jl); } catch { /* the row below fails */ }
         ok("the command in a real browser at --size 32 --reps 2 --warmup 1: exit 0, one CAPTURE_JSON line that parses, names the adapter, carries the options it was given, every time finite, the accuracy lengths agree, the 20 report lines and no stderr", r.status === 0 && j && typeof j.adapter.name === "string" && j.adapter.name.length > 0 && j.size === 32 && j.reps === 2 && j.warmup === 1 && j.accuracy.lengthOk === true && j.accuracy.n === 6 * 32 * 32 && [j.render, j.parts.capture, j.parts.pack, j.parts.upload, j.framePartitioned, j.cpuRoute, j.gpuRoute, j.lumaAlone].every((s) => [s.median, s.min, s.max].every(Number.isFinite) && s.n === 2) && (r.stdout.match(/^  ----  /gm) || []).length === 20 && r.stderr === "", `exit ${r.status}: ${r.stderr.trim().slice(0, 140)}`);
+        const key32 = (() => { const sc = X.costScene(); return keyMean(32, sc.scene, sc.eye); })();
+        ok("the engine's picture in the page is the registered scene: its mean luminance is the answer key's (ray cast through flyEngineView.lumaAlong over the same texel centres) to within 0.02 at size 32 (the first run read 0.0064 off), nearly every value is above zero, and the two routes agree to 1e-3 (a COARSE check that the page is wired right, not Q1: two routes that agree about a black or a wrong picture would pass Q1; ADDED AFTER THE FIRST SWEEP)", j && Math.abs(j.accuracy.mean - key32) <= 0.02 && j.accuracy.nonzero >= 0.99 * j.accuracy.n && j.accuracy.max < 1e-3, `engine ${j && j.accuracy.mean.toFixed(4)} against the key ${key32.toFixed(4)}`);
         ok("the command wrote --out as the same report, parseable, pretty-printed, ending in exactly one newline", holds(() => { const raw = fs.readFileSync(out, "utf8"), f = JSON.parse(raw); return f.adapter.name === j.adapter.name && f.size === 32 && /\n /.test(raw) && raw.endsWith("}\n") && !raw.endsWith("}\n\n"); }));
         const rj = run(["--size", "16", "--reps", "1", "--warmup", "1", "--json"]);
         ok("--json as a child prints the CAPTURE_JSON line and no report line", rj.status === 0 && /^CAPTURE_JSON /m.test(rj.stdout) && !/  ----  /.test(rj.stdout) && !/FORECAST/.test(rj.stdout));
@@ -497,7 +536,9 @@ else try {
     const all = [r.render, r.parts.capture, r.parts.pack, r.parts.upload, r.framePartitioned, r.cpuRoute, r.gpuRoute, r.lumaAlone];
     ok("every time is finite and positive, min <= median <= max, with n = the registered 20 each", all.every((s) => Number.isFinite(s.median) && s.median > 0 && s.min > 0 && s.min <= s.median && s.median <= s.max && s.n === 20));
     ok("the partitioned CPU route (the three parts of each frame added) is at least each part's median", T.CPU_PARTS.every((k) => r.framePartitioned.median >= r.parts[k].median));
-    ok("the accuracy check compared the whole buffer: 393216 values, the lengths agree, and the luminance is not all zero (a comparison of two zero buffers would hold)", r.accuracy.n === 393216 && r.accuracy.lengthOk === true && Number.isFinite(r.accuracy.max));
+    ok("the accuracy check compared the whole buffer: 393216 values, and the lengths agree", r.accuracy.n === 393216 && r.accuracy.lengthOk === true && Number.isFinite(r.accuracy.max));
+    const sc8 = X.costScene(), key256 = keyMean(256, sc8.scene, sc8.eye);
+    ok("the engine's picture at 256 is the registered scene (the answer key's mean luminance to within 0.01 at size 256, the first run read it equal to four places, nearly every value above zero) and the two routes agree to 1e-3: a coarse check that the page is wired right, not Q1 (the luminance is not all zero)", Math.abs(r.accuracy.mean - key256) <= 0.01 && r.accuracy.nonzero >= 0.99 * r.accuracy.n && r.accuracy.max < 1e-3, `engine ${r.accuracy.mean.toFixed(4)} against the key ${key256.toFixed(4)}`);
     ok("the page reported no page error and the report is JSON-clean", r.pageErrors.length === 0 && eq(JSON.parse(JSON.stringify(r)), r), r.pageErrors.join(" | ").slice(0, 200));
     say(`the registered experiment, with the registered 20 timed frames and 3 warm-ups in each loop (the command's defaults; this section is what a peer's gate request reads), launched with ${asked}, and the forecasts of section 16 of brain/FLY_ENGINE_VIEW_WIP.md:`);
     for (const l of T.formatReport(r)) console.log(l);
