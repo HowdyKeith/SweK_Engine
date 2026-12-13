@@ -6838,3 +6838,111 @@ The gate went from 480 to 488 checks, all passing. 15 sabotages were logged in i
 - the backlog's earlier items: a PVLP011-silenced recording, a GF amplitude figure, an adaptation figure.
 
 Nothing registered.
+
+## Part 150. WHEN DOES THE INHIBITION SWITCH ON AFTER A SWEEP? REGISTERED AGAINST A FIGURE NOT YET IN HAND (2026-12-13; backlog `fly-pvlp011-or-weight`; before any such figure is found, read or seen, and before any code or run)
+
+Keith, 2026-12-13: "register the sweep inhibition onset test", then, offered three routes, "register it against a figure not yet in hand".
+
+### SAID UP FRONT
+
+**1. NO FIGURE IN HAND CAN ANSWER THIS, AND I DO NOT KNOW THAT ONE EXISTS.**
+- The committed figure files (Fig 4B, S3B, S3C, S3D/S4A, S4A's traces) hold peak times, peak values, held levels, and S4A's traces. None gives the inhibition's time course after a sweep.
+- S4A cannot answer it: in the stretch where an onset would show, the fly's response is still dying away. A falling level there fits an inhibition switching on as well as an excitation fading, which is why Parts 146 and 148 could not name the sign. Part 149 also says S4A is used up for this line.
+- The supplement PDF did not survive the move to this container.
+- I have not searched for a qualifying figure in writing this, and I name none here.
+- **This registration fixes the test before any figure is seen. Until a figure is supplied and accepted under the rules below, it stays registered and unrun.**
+
+**2. BLIND TO THE FIGURE.** Nothing of any candidate figure has been seen. The rules below stop a figure being chosen for what its traces show:
+- the figure is accepted on its legend and methods alone;
+- the acceptance is committed before its traces are read.
+
+### WHAT THE FIGURE MUST BE (fixed now)
+
+**TIER 1 (the test proper).**
+- **What it is:** Giant Fiber membrane potential over time from a published figure, with a time axis or time scale bar and a voltage scale bar, in flies with **both LPLC2 and LC4 silenced**. Any published silencing method counts.
+- **Stimulus:** a dark edge sweep (as S4A's) or a loom, with parameters stated well enough to build in the model:
+  - for a sweep, the angular velocity and the start and end angles;
+  - for a loom, r/v and the start and end angles;
+  - and the stimulus's timing on the trace, given or derivable.
+- **Why:** with both visual inputs the model gives excitation silenced, most of the excitation is gone. A hyperpolarisation that remains, and the time it starts, is then mostly the inhibition's. "Mostly": other inputs to the Giant Fiber are not ruled out, and the test cannot rule them out.
+
+**TIER 2 (weaker; used only if no tier 1 figure is supplied).**
+- **What it is:** Giant Fiber membrane potential over time in CONTROL flies to a dark disc that pops on and holds: S3C's stimulus, as a trace rather than a held level. Same axis and scale-bar requirements; disc size stated; disc appearance time given or derivable.
+- **Why it is weaker:** the pop-on depolarisation (S3B: up to about 5 mV) masks the inhibition while it lasts. The time the trace crosses below baseline is therefore only an **UPPER BOUND** on the inhibition's onset, and it is not a sweep. Each is said again in its readings.
+
+**A figure that is neither** (one genotype silenced, no time axis, stimulus not buildable) is **NOT A FIGURE FOR THIS TEST**. It is recorded as such with the reason, and nothing is read from it.
+
+**Choosing among several.** Tier 1 over tier 2. Within a tier, the one Keith names; if he names none, the first in order of publication date. The choice and its tier are committed as an addendum to this Part BEFORE any trace is read, on legend and methods alone.
+
+### THE MEASURE (fixed now)
+
+- **Reading the figure.** Each trace is read by a tool written for it, Part 142's way:
+  - traced to [t ms, mV] samples;
+  - put relative to its own pre-stimulus mean;
+  - its pre-stimulus sigma σ_c, and its ms per pixel, recorded.
+  
+  The tool and its output are committed before any model run.
+- **Time zero:**
+  - **tier 1 sweep:** the ramp's END (as Parts 142 to 148);
+  - **tier 1 loom:** the time θ reaches 90 degrees (as the model's own clock, t = -r/v);
+  - **tier 2:** the disc's appearance.
+- **Onset, the same rule for fly and model:** t_on is the start of the first stretch, at or after time zero, in which every sample for at least 10 ms is at or below -2σ_c. For the fly, the stretch must hold at least 3 samples.
+  - The model uses the fly column's σ_c, so the two cross the same line.
+  - A column whose trace never crosses within its length reads **NO ONSET IN THE TRACE** for that column, and is not usable.
+- **The model, tier 1:** silenced as the fly is.
+  - LPLC2 and LC4 are silenced: W_LPLC2 = W_LC4 = 0.
+  - V_i2 is also set to zero: `brain/flyGfLoomModel.mjs` labels it LC4-dependent, so W_i2 = 0.
+  - What remains is W_i1 V_i1(θ(t - d3)), smoothed as the model smooths, at 1 ms steps, for the figure's stimulus built in the model.
+  - W_i1 = W* from `brain/lplc2PopulationGfS3c.json` (the fly's measured held size, Part 138); the printed 2.27 is reported.
+  - REPORTED, no reading: the onset with V_i2 kept (W_i2 = 1).
+- **The model, tier 2:** Part 131's pop-on model (Part 122's committed route: `gfWithPvlp011` on `popOnStimulus`, form base) with W_i1 = W*, the printed W_i1 reported. Its onset uses the same rule.
+- **If the stimulus cannot be built** in the model's stimulus functions (`edgeVelocityTimeline`, `loomStimulus`, `popOnStimulus`), that column is not usable and the reason is printed.
+- **The line.** L = max(5 ms, 2 × the figure's ms per pixel, from its own tool):
+  - 5 ms is two smoothing windows (2.5 ms each);
+  - two pixels is the least time the figure itself can resolve.
+
+### READINGS (fixed now)
+
+D = the mean, over the usable columns, of (t_on fly - t_on model).
+
+- **Reading 0:**
+  - no figure accepted: **NOT RUN: NO FIGURE**;
+  - no usable column: **NO ONSET IN ANY TRACE**.
+- **Reading 1, tier 1:**
+  - D ≤ -L: **THE FLY'S INHIBITION SWITCHES ON EARLIER THAN THE MODEL'S**;
+  - D ≥ +L: **LATER THAN THE MODEL'S**;
+  - otherwise: **AS THE MODEL'S, WITHIN THE LINE**.
+- **Reading 1, tier 2:**
+  - D ≤ -L: **THE FLY CROSSES BELOW BASELINE EARLIER THAN THE MODEL: ITS INHIBITION SWITCHES ON EARLIER** (an upper bound earlier than the model's crossing is decisive);
+  - otherwise: **NOT EARLIER: AN UPPER BOUND CANNOT SAY LATER OR THE SAME**.
+- **Reading 2 (tier 1 only):** the onset against the model's V_i1 delay itself. Let A = the mean of the fly's t_on minus the model's time-zero-to-θ(t - d3)-at-90 interval.
+  - **For a sweep that interval is d3 = 37.5 ms** after the ramp's end, because θ(t - d3) reaches 90 at ramp end + d3. A ≤ -L or A ≥ +L reads **THE FLY'S DELAY IS SHORTER / LONGER THAN d3**. Otherwise: **AS d3**.
+  - **For a loom, reading 2 is not made.** θ(t - d3) is never "at 90" in a loom's sense of onset, and V_i1 is graded in size.
+
+**EXPECTATIONS (no figure seen; these are about the fly, not about finding a figure):**
+
+| Outcome | Expected |
+|---|---|
+| A tier 1 figure is found at all | I do not know; I make no estimate |
+| Reading 1 (tier 1): EARLIER | about 35 % |
+| Reading 1 (tier 1): AS THE MODEL'S | about 35 % |
+| Reading 1 (tier 1): LATER | about 30 % |
+| Reading 1 (tier 2): EARLIER | about 30 % |
+
+Why about even: Parts 146 to 149 found a component the model lacks, but could not say whether it is a fading excitation or a slower inhibition. A slower inhibition would read LATER; a fading excitation masking an inhibition of the model's timing would read AS or EARLIER, once the excitation is silenced. Nothing in hand favours either.
+
+**What it would not say:**
+- **Tier 1 says when the hyperpolarisation left after silencing LPLC2 and LC4 begins.** It does not say the source is PVLP011 or any named cell, nor that no other input contributes.
+- **Tier 2 says only whether the inhibition starts EARLIER** than the model's, and for a disc that pops on, not for a sweep.
+- **Either way, about the size of the inhibition:** the -2σ line makes onset depend on size a little, so a fly-sized inhibition crosses later than a larger one would. W* is used so the model's size is the fly's measured one; the printed weight is reported.
+- **Nothing of DIV or SUB.**
+- **Nothing in the default model changes.**
+- **It does not, by itself, settle Part 147's sign.** A LATER reading supports a slow inhibition, but does not exclude a fading excitation as well.
+
+**ONE MORE LINE, FIXED NOW:** once a figure is accepted, no other onset rule, threshold, stretch length, or time zero will be registered for this question on that figure.
+
+**The code, after a figure is accepted (not before):**
+1. An addendum here names the figure and its tier, on legend and methods alone; it is committed.
+2. A trace tool `tools/<figure>Traces.py` is written, and its output is committed before any model run.
+3. `lplc2Population` gets `ONSET150`, the onset rule and the readings, gated in a new section with sabotages logged.
+4. `tools/ship/takeLplc2Population.mjs --gf --per-cell --onset [--write | --read]` writes `brain/lplc2PopulationGfOnset.json` once. The file is committed unread, then read once.
