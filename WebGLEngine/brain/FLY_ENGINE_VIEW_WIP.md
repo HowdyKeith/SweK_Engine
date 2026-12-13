@@ -889,3 +889,41 @@ Seven of eight held. W1 to W8 are NOT READ on a software adapter, as registered.
 **The tool changed after 14.1 was read.** The registered SwiftShader read (14.1) was made with the tool as committed at `6cace560f`; the kit and the dead variable's removal came after. The kit's defaults are the real functions, the gate's section 8 and its command run (the real device, 183 rows) pass on the new text, and nothing registered was moved. **The rig run will use the new text.** No number in 14.1 is re-read or changed.
 
 **Where stage 2d stands.** The module, the command and the gate are built and swept; on SwiftShader T1 to T5, T7 and T8 held and **T6 missed** (14.1); W1 to W8 are NOT READ, because they are statements about a GPU. **Not done and not claimed:** the rig's real-GPU run of this gate (the next step, and the one that reads W1 to W8: does a workgroup of 64 with a tree reduction finish the 1515 cones in 16 ms or less, at 0.5 of the first kernel's time); the flight command `flyEngineGpu` through this kernel; a webgl2 path (no compute); the engine's own cube capture and read-back in the frame. **Not committed:** any picture, panorama or map; the gate writes none.
+
+### 14.3 RESULT on the rig's GPU, the read (2026-12-13: Keith approved the request `gate-flygathertwopass-109961de-tpzp6m` and the rig's peer ran the gate at `109961def`, 183 of 183 rows, 15.7 s of gate in a 61.8 s job; I read the log once, whole; 10 timed dispatches and 2 warm-ups, as the gate's section 8 does)
+
+**What I saw before the read:** nothing of the rig's numbers. The SwiftShader read (14.1) and the gate's own run here were the only measurements, and the rig's adapter was named in 9.6: nvidia, pascal, D3D12, driver 32.0.15.8180, the same here.
+
+Registered number, confidence, and the read:
+
+| | registered | % | read | |
+|---|---|---|---|---|
+| **T1** the panorama | at most 0.05 percent over 1e-5, none over 0.26 | 60 | **41 pixels** (0.0078 percent), the largest difference **0.221 at pixel 120422** (SwiftShader: 37, 0.221, the same pixel) | **HELD** |
+| **T2** each pass 2 against the CPU gather | median <= 0.001, max <= 0.1 | 80 | parallel 0.00002 and 0.06158; serial 0.00008 and 0.06153 | **HELD** |
+| **T3** counts against the table kernel's | identical, both variants | 90 | 0 axes differ, both | **HELD** |
+| **T4** counts against the CPU's | 95 percent, never 3 apart | 85 | 98.7 percent, at most 1 apart, both | **HELD** |
+| **T5** determinism | bit-identical, panorama included | 90 | identical, all three | **HELD** |
+| **T6** the variants against each other | within 1e-5 percent | 70 | the largest gap **3.58e-4 percent** (SwiftShader: 3.31e-4) | **MISSED**, 36 times over |
+| **T7** | SwiftShader only | | | NOT READ |
+| **T8** the gate's cost | <= 90 s | 65 | 15.7 s | **HELD** |
+| **W1** parallel, both passes, one submit | <= 16 ms | 80 | **0.63 ms** | **HELD** |
+| **W2** | <= 5 ms | 50 | 0.63 ms | **HELD** |
+| **W3** | <= 0.5 of the first kernel's | 80 | 0.63 ms against 22.3, **ratio 0.03** | **HELD** |
+| **W4** the lookups alone | serial <= 0.5 of the first kernel's | 55 | 6.44 ms against 22.3, **ratio 0.29** | **HELD** |
+| **W5** the threads | parallel <= 0.7 of the serial's | 70 | 0.63 against 6.44, **ratio 0.10** | **HELD** |
+| **W6** a whole frame | <= 16 ms | 50 | **10.2 ms** | **HELD** |
+| **W7** accuracy on hardware | as T2 | 80 | as T2, to the digit | **HELD** |
+| **W8** pass 1 alone | longer than the parallel pass 2 alone | 55 | pass 1 **0.32 ms**, pass 2 parallel **0.55 ms** | **MISSED** |
+
+**Seven of the eight W held (W8 missed). Of the T on this device, T1 to T5 and T8 held, T6 missed, T7 is not read.** By confidence: the eight W's were registered at 5.2 of 8 expected, 7 held; the three I put at 50 or 55 and that held (W2, W4, W6) were the ones I was least sure of; I was too cautious on the whole, and wrong on the one (W8) where the sign of the answer was the point.
+
+**What else the run measured** (no forecast attached): the first kernel 22.3 ms and the table kernel 25.4 ms (9.6's 22.09 and 25.47: the same), the floor of a submit-and-wait 0.27 ms, the CPU path 491 ms, pass 2 serial alone 6.27 ms, pass 2 parallel alone 0.55 ms, pass 1 alone 0.32 ms, the build of the three pipelines 101 ms and the upload 71 ms (once, not per frame).
+
+**What it says.**
+* **Both named causes pay, and the threads pay more.** 9.6's untested reading was that the first kernel's 22 ms is 1515 threads each walking a cone of about 2,500 pixels serially, with about 7 times repeated lookups. Taking the repeated lookups out (the panorama once, the serial pass 2 reading it) divides the dispatch by **3.5** (22.3 to 6.44); putting the 64 threads of a workgroup on one cone with a tree reduction divides it by a further **10.2** (6.44 to 0.63); together **35 times**. The parallel two-pass dispatch, 0.63 ms, is a twenty-fifth of a 16 ms frame.
+* **The frame is no longer the GPU's.** The whole frame is 10.2 ms (9.6's was 30.5 ms with the first kernel), of which the dispatch is 0.63 ms: the other **about 9.6 ms** (a difference of two medians, so approximate) is the CPU's half, the pack of the luminance, the upload, the read back and the unpack, not itemised here. W6 holds with 5.8 ms to spare, and the engine's own cube capture and read-back are still not in it. The CPU path is 48 times the frame.
+* **The accuracy is the panorama's, not the device's.** T1's worst pixel, its difference and T2's maxima are the same on D3D12/pascal and on SwiftShader to the digit (pixel 120422, 0.221; 0.0616 percent), so the 0.0616 percent against the CPU gather is not a hardware difference in `exp` or the series.
+* **W8 missed in the direction that matters.** Pass 2 is 0.55 ms and pass 1 0.32: the cone sums are the larger half, as the registered "if wrong" column said. I looked at the floor after the read (not registered, an observation and not a graded forecast): a submit-and-wait of nothing costs 0.27 ms, which is most of each single-pass number, so the net of the floor is about 0.05 ms for pass 1 and 0.28 for pass 2. W8 is graded on the medians as registered; subtracting the floor makes the miss wider, not narrower.
+* **T6 missed again, for the reason 14.1 gave:** a bound set without counting the terms. 3.58e-4 percent is 3.6e-6 of the value, two orders below the 0.0616 percent either variant is from the CPU's.
+
+**What this does not say.** (1) That the ablation is clean: the serial pass 2 differs from the first kernel in more than the lookups (it reads stored values and does no trigonometry or cube lookup), so "3.5 times from the lookups" is a decomposition by two real programs, not by one switch. (2) Anything about another GPU than the rig's, webgl2 (no compute), a panorama other than 1024 x 512 with 2 x 2 sub-samples, or a cone other than the registered 5 degree FWHM (the table kernel's series is limited to 30 degrees). (3) The cost of the engine's own cube capture and read-back in the frame. (4) How the frame's 9.6 ms of CPU work divides. **Not done:** the two-pass kernel is not wired into the flight command (`flyEngineGpu` still calls the first kernel) and nothing has flown on it; no itemised frame. **Not committed:** the rig's log (it is on the queue branch and in the scratchpad), any picture, panorama or map.
