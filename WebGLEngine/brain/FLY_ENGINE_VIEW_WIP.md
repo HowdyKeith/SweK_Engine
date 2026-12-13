@@ -617,3 +617,45 @@ What the survivors taught, because three of them were my rows and not the tool:
 **The win32 probe** (`winPathLintCmd --probe --changed`): 10 gates, "no gate answers differently under the win32 spelling". **cliArgs-selfcheck** (the tool is in its NEWER list): ALL GREEN.
 
 **Where stage 4 stands.** M1 held (2.2e-16), and ten of twelve held in all; M7 and M9 missed, and 12.2 says what separates them (one unit of N_act in one frame, a dark-flux difference of 0.01 to 0.04 percent). Mitsuba's first hits agree with the answer key's to 0.006 percent of the sky at the median and 2 percent at the worst cell, give the same Giant Fiber verdict in all twelve cases, and fire the mosaic loom at the engine's render's frame, one before the key's. **What is not claimed:** that Mitsuba's PHYSICALLY BASED shading agrees with the engine's (it is not asked: 12's design), that the key or Mitsuba is the better sample of the ball's edge (not done: 12.2's last line), or anything about the real eye (not used here). **Not committed:** the 314 panoramas and any picture; the file of eye values is the generic eye's and holds none of Zhao's.
+
+## 13. STAGE 5: MORE FLY-LIKE OPTICS -- THE PITCH, THE COLOUR CHANNELS, THE MOTION PATHWAYS (registered 2026-12-13, before the module or the command exists)
+
+**The question.** Stage 3 fed the model a generic eye of 757 cells at a 5 degree pitch, 5 degree FWHM acceptance, and luminance only (0.2126 R + 0.7152 G + 0.0722 B: a human's). The controls of 11.2 said two things about what the Giant Fiber was reading: the eye's BLUR explains why it fires earlier than the paper's square, and the square's CONTRAST (0.5, 0.2, 0.084 of the sky) made no difference at all (the same 50 spikes, first at 57.3 degrees, peak 6). **How much of the stage 3 verdict survives when the eye is made more fly-like in the three ways the earlier note offered: a finer pitch, other colour channels, and the two motion pathways taken apart?**
+
+**What I have seen (said before registering).** Luminance, pitch 5, polarity "both" (stage 3, and nothing else): key mosaic LOOM 90 spikes first at frame 152, smooth 90 first at frame 150, RECEDE and PASS silent. The cell counts of the generic eye at other pitches (arithmetic, not a run): 3 degrees 2095 cells, 4.15 degrees 1099, 5 degrees 757, 6.5 degrees 439, 8 degrees 301. The engine's two colours (arithmetic): the sky is (0.549, 0.698, 0.949) and the ball (1.000, 0.157, 0.157) before its shading, which runs 0.25 to 1 of that. **I have run no channel, no pitch other than 5, and no polarity other than "both".**
+
+**What is built, and what is not (said plainly).**
+* **The pitch** is a parameter of the generic eye (`makeEye({ pitchDeg })`), the acceptance FWHM held at 5 degrees (so the acceptance to pitch ratio is 1.2 at 4.15, not a fly's measured ratio). 4.15 degrees is the real map's median nearest-neighbour distance (an aggregate, 11.1); **the real map's cells are not used here**, only the number. Five pitches are run, 3, 4.15, 5, 6.5 and 8; 4.15 is the registered one and the rest are controls.
+* **The colour channels are DISPLAY primaries, not photoreceptors.** The engine has no spectrum and no ultraviolet. "Green" (G only) stands for the broad-band outer receptors (R1 to R6) that feed the motion pathway; "blue" (B only) is the closest the display has to the short-wave receptors (R7, R8), **a stand-in, not ultraviolet**; "red" (R only) is a channel the fly barely sees, kept because it is the one where the ball is BRIGHTER than the sky at its lit side (the ball's R runs 0.25 to 1.0 around the sky's 0.549, so the red ball has MIXED polarity). The point of the channels is to vary the sign and size of the ball's contrast, not to model a spectrum. Luminance ("luma") is the registered baseline.
+* **The motion channel is the model's own layer 1.** `flyEmdLplc2Gf` already has a high-pass, ON and OFF half-wave rectifiers and the two half-detectors per axis (T4 and T5): a "motion channel" at the eye would filter twice. **It is not built.** What the model does expose is the polarity of that layer (`polarity`: "both", "off", "on"), so the two pathways are run APART, which is the nearest honest version of the third item.
+* **The source** is the answer key (no renderer): the panorama's red, green and blue are made in one pass over the key's rays (512 x 256, ss 2, as stage 3), luma is their weighted sum, and the eye gathers each channel with the module's own `eyeView`. The bridge (MOSAIC and SMOOTH, 200 x 150 frame, 118 degrees), the flights (LOOM, RECEDE, PASS at 30 cm/s, 157 frames) and the model are stage 3's, unchanged; the polarity goes in through the model's `params`.
+* **The tool** is `tools/ship/flyEyeOptics.mjs` (a command, `--out` needed, writes aggregates only), with its own gate. **Not committed:** pictures and the panoramas. The generic eye holds none of Zhao's values.
+
+**The grid** (all the key source, the generic eye, 157 frames a flight, both variants, all three flights, the paper's square at the same r/v as the reference): pitches 3, 4.15, 5, 6.5, 8 at luma and polarity "both" (30 runs); channels green, blue, red at pitch 5 and "both" (18 runs, luma being the pitch-5 run); polarity "off" and "on" at pitch 5 for luma and red (24 runs); and the square with "off" and "on" (2 runs). "Fires" means one or more spikes; the first-spike frame is the frame index of stage 3.
+
+**Forecasts, written before any run (probability that it holds):**
+
+| # | What | P |
+|---|---|---|
+| P1 | The generic eye at 4.15 degrees has between 1090 and 1110 cells | 90% |
+| P2 | At pitch 5, luma, "both" the grid reproduces stage 3's key readings exactly: mosaic LOOM 90 spikes first at frame 152, smooth 90 first at frame 150 (the identity check of the new source) | 95% |
+| P3 | At 4.15 degrees, in both variants, LOOM fires and RECEDE and PASS are silent | 90% |
+| P4 | At 4.15 degrees the smooth LOOM's first-spike frame is within 1 frame of the pitch-5 frame (150) | 75% |
+| P5 | At 4.15 degrees the mosaic LOOM's first-spike frame is within 2 frames of the pitch-5 frame (152) | 60% |
+| P6 | The mosaic and the smooth first-spike frames are nearer each other at pitch 3 than at pitch 8 (the mosaic converges on the blurred image as the cells shrink) | 70% |
+| P7 | At pitch 8 the smooth LOOM still fires with RECEDE and PASS silent | 70% |
+| P8 | At pitch 8 the mosaic LOOM still fires with RECEDE and PASS silent | 55% |
+| C1 | Green and blue, in both variants: LOOM fires, RECEDE and PASS silent | 85% |
+| C2 | Green and blue: the first-spike frame is within 1 frame of luma's in both variants (the contrast's size does not matter, as the squares of 11.2 said) | 70% |
+| C3 | Red: LOOM fires in both variants | 65% |
+| C4 | Red: RECEDE and PASS are silent in both variants | 80% |
+| C5 | Red: the smooth LOOM's first-spike frame is within 2 frames of luma's | 40% |
+| O1 | Luma, OFF only: LOOM fires in both variants | 85% |
+| O2 | Luma, ON only: LOOM is silent in both variants (a dark ball expanding brightens nothing) | 55% |
+| O3 | Luma, OFF only: the first-spike frame is within 2 frames of "both" in both variants | 70% |
+| O4 | Red, mixed polarity: LOOM fires with OFF only AND with ON only (in the smooth variant) | 50% |
+| O5 | The paper's square (dark on bright): OFF only fires, ON only is silent | 80% |
+| X1 | The command's whole registered run takes 600 s or less | 70% |
+| X2 | The gate takes 240 s or less | 50% |
+
+**What each would say.** P2 missed: the new source is not stage 3's, and nothing after it is read. P3 to P8 missed: the lattice's sampling matters to the verdict, which stage 3's controls did not expect (they put the whole effect in the blur). C1 or C2 missed: the contrast does matter for a ball with shading where it did not for the flat square, and 11.2's reading of "contrast does not matter" is limited to the flat square. C3 or C4 missed: the model reads a bright or mixed-polarity expansion differently from a dark one, which the paper's dark squares cannot say; C4 missed would be the worst, a false alarm on a receding or passing ball. O2 held with O1 held says the dark ball is carried by the OFF pathway alone, as the dark square is (O5). O4 held says a ball with both polarities is carried by either pathway. **Not asked here:** the real map's cells, a spectrum, the acceptance width as a variable (held at 5 degrees), the ground, the engine's render, a temporal filter at the eye, a different speed.
