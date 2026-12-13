@@ -3319,16 +3319,16 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gf-vonreyn-grid",
-        blocker: "OPEN -- REGISTERED 2026-12-13 as Part 133 (brain/FLY_RETINOTOPY_RF_WIP.md): Part 102's committed grids re-coupled with Part 132's arm (b) (i2 at delta4 24.6 ms, the size term at 19 ms, LC4 at delta2); no code yet",
-        what: "From Part 132: (c), both of von Reyn's delays, read IN PART, so Part 131's rule did not run the grids. Arm (b) alone read AS THE FLY at Ache's position with the lowest mean error (3.0 ms). Choosing it for the grids is choosing after the result; Part 133 says so.",
-        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --vonreyn-i2 [--write | --read] (brain/lplc2PopulationGfGridVonReynI2.json, both sides from the committed grids, no population run); Part 102's three readings on the right, the left reported (provisional).",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-13: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 133 and 135 (registered first; run once, committed unread at 36ac96536, read once; every position reproduced Part 102's rows and Ache's position Part 132's base and (b) before the write). The right under (B): AT THE FLY'S SIZE (median theta* 45.4), CLOSER (median error 6.0 ms), AS THE FLY AT MOST POSITIONS (17 of 25, the same positions as Part 107); the error lower than Part 107's at 16 positions, the median change -0.3 ms; the i2 delay lowers the worst errors (90th percentile 18.9 to 15.3 ms against (B0)). The left (provisional): none of the three, AS THE FLY at 7 of 25. Was: From Part 132: (c), both of von Reyn's delays, read IN PART, so Part 131's rule did not run the grids. Arm (b) alone read AS THE FLY at Ache's position with the lowest mean error (3.0 ms). Choosing it for the grids is choosing after the result; Part 133 says so.",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --vonreyn-i2 [--write | --read] (brain/lplc2PopulationGfGridVonReynI2.json, both sides from the committed grids, no population run), gated in brain/lplc2Population-selfcheck.mjs section 48 (40 mutants, 40 red); read once.",
         why: "Part 107 found the right AS THE FLY at 17 of 25 positions with Ache's delays; whether von Reyn's i2 delay keeps or widens that over the patch is the next fact.",
     },
     {
         id: "fly-lc4-driven-inhibitor",
-        blocker: "OPEN -- REGISTERED 2026-12-13 as Part 134 (brain/FLY_RETINOTOPY_RF_WIP.md): the LC4 term read at delta4 and subtracted (SAD023, PVLP010) in place of Ache's V_i2, at V_i2's budget, on Part 106 (b); no code yet",
-        what: "docs/HANDOFF-2026-12-01.md item 6: FOLLOW-UP 2 (brain/FLY_VISUAL_INPUTS_WIP.md) found SAD023 (GABA, LC4 its largest input) and PVLP010 (glutamate) synapsing on the Giant Fiber. Ache's V_i2 is called LC4-dependent but is a Gaussian of size with no cell behind it.",
-        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-inhibitor [--write | --read] (brain/lplc2PopulationGfLc4Inhibitor.json, from Part 102's committed traces at Ache's position); Part 57's readings, the job reading against the base, and whether the peak times tell it from a smaller LC4 weight.",
+        blocker: "CLOSED",
+        what: "CLOSED 2026-12-13: DONE, brain/FLY_RETINOTOPY_RF_WIP.md Parts 134 and 136 (registered first; run once, committed unread at 36ac96536, read once; the population, s_v and base Part 106 (b)'s, (b) Part 132's). g 1.43 by the budget. LCI: IN PART (r/v 20 out by 6.8 ms against 6.0), CLOSER, IT DOES NOT do V_i2's job as well (5.6 ms against the base's 4.5), and THE PEAK TIMES DO NOT TELL IT FROM A WEIGHT (W 5.8 ms, 0.1 apart). In the base V_i2 moves no peak at all (NONE has the base's four peak times). Was: docs/HANDOFF-2026-12-01.md item 6: FOLLOW-UP 2 (brain/FLY_VISUAL_INPUTS_WIP.md) found SAD023 (GABA, LC4 its largest input) and PVLP010 (glutamate) synapsing on the Giant Fiber. Ache's V_i2 is called LC4-dependent but is a Gaussian of size with no cell behind it.",
+        how: "tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-inhibitor [--write | --read] (brain/lplc2PopulationGfLc4Inhibitor.json, from Part 102's committed traces at Ache's position), gated in brain/lplc2Population-selfcheck.mjs section 49 (53 mutants, 53 red); read once.",
         why: "Part 121 found the peak times could not tell PVLP011 from a weight; an LC4-driven inhibitor one synapse late is the other inhibitory term's cell-backed form, and the same test applies.",
     },
     {

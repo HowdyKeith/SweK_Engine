@@ -5882,3 +5882,128 @@ Keith, 2026-12-13 (as Part 133). This is docs/HANDOFF-2026-12-01.md item 6: "a m
 - Nothing in the default model changes.
 
 **The code, after this is committed.** `lplc2Population.lciGain134` and `gfWithLc4Inhibitor134`, gated in `brain/lplc2Population-selfcheck.mjs` with a sabotage pass. `tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-inhibitor [--write | --read]` writes `brain/lplc2PopulationGfLc4Inhibitor.json` once. It is committed unread, then read once.
+
+## Part 135. THE GRIDS WITH VON REYN'S i2 DELAY, RESULT OF PART 133 (2026-12-13; `brain/lplc2PopulationGfGridVonReynI2.json`, run once, committed unread at `36ac96536`, then read ONCE): **THE RIGHT, UNDER (B): AT THE FLY'S SIZE, CLOSER, AS THE FLY AT MOST POSITIONS (17 of 25, the same 17 positions as Part 107). THE LEFT (provisional): none of the three, AS THE FLY at 7 of 25. NO RIGHT POSITION READS DIFFERENTLY FROM PART 107; THE i2 DELAY LOWERS THE WORST ERRORS**
+
+**The checks before any reading.**
+- At every position of both sides (50), the traces re-coupled as Part 102 coupled them (LC4 at Ache's 19 ms, i2 at 11 ms) reproduced Part 102's committed rows exactly: the coupled peak and Ache's, time and height.
+- At Ache's position on the right, (B0) and (B) reproduced Part 132's base and (b) rows exactly.
+- The read found each side's 25 positions in Part 102's order.
+- The write would have stopped on any of these; it wrote.
+
+**THE LINES (theta\* in degrees, errors in ms; "fastest" is the fastest loom within its margin):**
+
+| side, coupling | theta\* 10th / median / 90th | mean \|error\| 10th / median / 90th | AS THE FLY | fastest |
+|---|---|---|---|---|
+| right, **(B) i2 at delta4** (read) | 39.5 / **45.4** / 51.5 | 2.5 / **6.0** / 15.3 | **17** of 25 | 25 of 25 |
+| right, (B0) the base (reported) | 39.0 / 45.4 / 51.6 | 3.1 / 5.9 / 18.9 | 16 | 25 |
+| right, Part 107 (LC4 at 19 ms, i2 at 11) | 38.9 / 45.2 / 51.1 | 3.1 / 6.4 / 19.1 | 17 | 25 |
+| left, (B) (provisional) | 37.2 / 40.5 / 44.2 | 5.4 / 13.0 / 18.8 | 7 | 25 |
+| left, (B0) | 36.7 / 39.6 / 44.3 | 6.3 / 15.1 / 21.5 | 3 | 25 |
+| left, Part 107 | 36.5 / 39.5 / 44.2 | 6.1 / 15.1 / 21.1 | 6 | 25 |
+
+**THE READINGS (registered), the right under (B):**
+- **AT THE FLY'S SIZE AS A DISTRIBUTION.** The median coupled theta\* is 45.4, 0.9 below the fly's 46.3.
+- **CLOSER AS A DISTRIBUTION.** The median mean |error| is 6.0 ms, against Ache's model's 12.4.
+- **AS THE FLY AT MOST POSITIONS.** 17 of 25 by Part 57's reading.
+
+**The left, reported and provisional** (Keith, 2026-12-09): IT DOES NOT (median 40.5, 5.8 below the fly); NOT CLOSER (13.0 ms); NOT AT MOST POSITIONS (7 of 25).
+
+**Reported, not read:**
+- **(B0)'s lines:** the right AT THE FLY'S SIZE, CLOSER and AS THE FLY AT MOST POSITIONS (16 of 25); the left none of the three (3 of 25).
+- **The fastest loom** came within its margin at all 25 positions of both sides, under (B) and under (B0).
+- **Each position's mean |error| under (B) against Part 107's:**
+  - the right: lower at 16, higher at 6, the same at 3; the median change -0.3 ms;
+  - the left: lower at 21, higher at 2, the same at 2; the median change -1.6 ms.
+- **The positions whose Part 57 reading under (B) differs from Part 107's:** the right, **none**; the left, one: (-50, 6), IN PART to AS THE FLY.
+- **The sides:** under (B), THE SIDES AGREE AS DISTRIBUTIONS (medians 45.4 and 40.5, 4.9 apart as printed, against the line of 5). Under (B0), THEY DO NOT (45.4 and 39.6). Part 107's were 45.2 and 39.5. The agreement under (B) is inside the line by about a tenth of a degree, on a side that is provisional. It is not to be leaned on.
+
+**What moved, said plainly.** From Part 107 to (B) two things changed: the LC4 term's delay (19 to 10.8 ms) and then i2's (11 to 24.6 ms). (B0) has the first alone, so the two can be told apart.
+- **LC4 at delta2 alone (Part 107 to (B0)):**
+  - the right: median theta\* 45.2 to 45.4, median error 6.4 to 5.9; AS THE FLY 17 to 16, losing (45, 16);
+  - the left: AS THE FLY 6 to 3, losing (-50, 11), (-60, 16) and (-45, 21); the median error unmoved at 15.1.
+- **Then i2 at delta4 ((B0) to (B)):**
+  - the right: the median theta\* unmoved (45.4), the median error 5.9 to 6.0; AS THE FLY 16 to 17, (45, 16) back;
+  - the left: median theta\* 39.6 to 40.5, median error 15.1 to 13.0; AS THE FLY 3 to 7: the three back, and (-50, 6).
+- **On the right the i2 delay moves the tail, not the middle.** The 90th percentile of the error fell from 18.9 to 15.3 ms. The largest falls are at the worst positions: (45, 11) 21.4 to 14.5 ms, (40, 6) 19.6 to 15.9, (45, 6) 17.9 to 15.8, (50, 6) 13.9 to 11.3. None of those four changed its reading (IN PART throughout).
+- At Ache's position (50, 11), (B) is theta\* 47.2 with mean |error| 3.0 ms: Part 132's (b).
+
+**Against the expectations (hand reasoning, written before any coupling):**
+- The right AT THE FLY'S SIZE (80 % given), CLOSER (90 %) and AS THE FLY AT MOST POSITIONS (65 %) all came out.
+- The right's error lower than Part 107's at 13 or more positions (65 %) came out: 16.
+- The left AS THE FLY at more than 6 positions (60 %) came out: 7, by one position.
+- **The reasoning was wrong in its mechanism.** It said the later peaks would raise the right's median theta\* toward the fly. The i2 delay left that median where (B0) has it (45.4). The 0.2 rise over Part 107 came from the LC4 term's delay. What the i2 delay did was lower the worst positions' errors.
+- "Later peaks help the early positions but may push late ones out": no right position changed its reading either way.
+
+**What it does not say.**
+- Anything about positions beyond the patch.
+- Anything about von Reyn's size delay (Part 132 (a)).
+- That delta4 is the right delay for Ache's i2 term: a fit of peak times cannot say what a delay measures.
+- Why the i2 delay helps the worst positions most. The coupled traces are not kept, and that was not read.
+- Anything about the left beyond a report.
+
+**What could follow (nothing registered).** Nothing is pressing from this round. Over the patch, (B) and Part 107 read the same on the right, position for position. (B) is the coupling with the lowest error at Ache's position and in the grid's tail. A later round that needs one coupling for the grids could take (B) and say so.
+
+## Part 136. AN LC4-DRIVEN INHIBITOR IN PLACE OF `V_i2`, RESULT OF PART 134 (2026-12-13; `brain/lplc2PopulationGfLc4Inhibitor.json`, run once, committed unread at `36ac96536`, then read ONCE): **IN PART (r/v 20 ms outside its margin), CLOSER; IT DOES NOT do V_i2's job as well (5.6 ms against the base's 4.5); THE PEAK TIMES DO NOT TELL IT FROM A SMALLER LC4 WEIGHT (0.1 ms apart). AND IN THE BASE, V_i2 MOVES NO PEAK AT ALL**
+
+**The checks before any reading.**
+- Part 102's traces at Ache's position are Part 106 (b)'s population, frame for frame, with its s_v, sigmoid, scale and delay.
+- The base reproduced Part 106 (b)'s four coupled peaks and Ache's exactly (time and height); the read checked this again.
+- "(b)" reproduced Part 132's (b) rows exactly.
+- The write would have stopped on any of these; it wrote.
+
+**g by the budget:** the largest -W_i2 V_i2 on the r/v 40 ms run is 0.5200 mV; the largest L4(t; delta4) there is 0.3640 mV; so **g = 1.4287**. W's LC4 weight is then 1.62 - g = **0.1913**.
+
+**THE PEAKS (ms; the fly's margin is 6.0 ms at r/v 10 and 20, 13.8 at 40, 33.6 at 80):**
+
+| r/v | the fly | BASE (Part 106 (b)) | **LCI** | W | NONE | (b) (Part 132) | Ache's published |
+|---|---|---|---|---|---|---|---|
+| 10 | -2.0 | -1.3 | -2.3 (off -0.3) | -1.3 | -1.3 | -0.3 | -2.3 |
+| 20 | -17.8 | -23.6 | **-24.6** (off -6.8, OUTSIDE) | **-24.6** (OUTSIDE) | -23.6 | -22.6 | -29.6 |
+| 40 | -64.1 | -70.2 | -74.2 (off -10.1) | -74.2 | -70.2 | -67.2 | -81.2 |
+| 80 | -163.0 | -168.4 | -168.4 (off -5.4) | -168.4 | -168.4 | -160.4 | -183.4 |
+| **mean \|error\|** | | **4.5** | **5.6** | **5.8** | **4.5** | **3.0** | **12.4** |
+
+**THE HEIGHTS (mV):**
+
+| r/v | BASE | LCI | W | NONE | (b) |
+|---|---|---|---|---|---|
+| 10 | 2.058 | 1.534 | 1.489 | 2.058 | 2.010 |
+| 20 | 2.751 | 2.379 | 2.229 | 2.751 | 2.730 |
+| 40 | 2.756 | 2.577 | 2.519 | 2.758 | 2.743 |
+| 80 | 2.401 | 2.331 | 2.319 | 2.411 | 2.388 |
+
+**THE READINGS (registered), on LCI:**
+1. **IN PART.** r/v 20 is outside its margin (off by -6.8 ms against 6.0, 1.13 of it); no r/v is beyond twice its margin.
+2. **CLOSER TO THE FLY THAN ACHE'S MODEL** (5.6 ms against 12.4).
+3. **IT DOES NOT.** LCI's mean |error| is 5.6 ms, the base's 4.5.
+4. **THEY DO NOT.** LCI's and W's mean errors are 5.6 and 5.8 ms as printed, 0.1 apart against the line of 1.0.
+
+**Reported, not read:**
+- **Part 77's fastest loom:** LCI within its margin (off by -0.3 ms). So are the base, W, NONE and (b).
+- **Against the fly:** the base AS THE FLY; W IN PART (r/v 20 outside, as LCI); NONE AS THE FLY; (b) AS THE FLY. All four CLOSER.
+
+**What it shows, said plainly.**
+- **In the base, `V_i2` has no job in the peak times.** NONE, with `W_i2 V_i2` removed and nothing in its place, has the base's four peak times exactly. The heights move by at most 0.010 mV (r/v 80). So reading 3 asked whether LCI does a job that, at this coupling, is nothing. Any inhibition that moves a peak can only do worse than the base. This is Part 121's lesson again: there, the coupled GF with no `V_i1` at all fit better than with it.
+- **LCI moves the peaks earlier at r/v 10, 20 and 40,** by 1.0, 1.0 and 4.0 ms; r/v 80 does not move. It lowers the heights by 0.52, 0.37, 0.18 and 0.07 mV (25, 14, 6.5 and 3 %).
+- **LCI and W have the same peak times at r/v 20, 40 and 80.** They differ only at r/v 10 (LCI -2.3 ms, W -1.3). With LC4's weight cut from 1.62 to 0.19, r/v 10's peak stays where the base has it. So at this coupling the fastest loom's peak time is not set by LC4's weight.
+- **The same delay, the opposite direction.** Part 132's (b) puts `V_i2` itself at delta4 and moves the peaks later (1, 1, 3 and 8 ms): the best fit of any form (3.0 ms). LCI puts an LC4-shaped inhibition at the same delta4 and moves them earlier (1, 1, 4 and 0 ms). Both carry about the same largest inhibition on the r/v 40 run (0.52 mV: LCI by its budget, (b) because the Gaussian still reaches its peak), so what differs between them is mainly the inhibition's shape.
+
+**Against the expectations (hand reasoning, written before the run):**
+- g near 1.4, close to W_LC4: came out (1.43).
+- **The peaks earlier:** came out at r/v 10, 20 and 40. **"Most at the slow looms" was wrong:** r/v 80 did not move, and the largest move was at r/v 40.
+- Reading 3, IT DOES NOT (65 % given): came out.
+- Reading 1, IN PART (50 %): came out.
+- Reading 2, CLOSER (70 %): came out.
+- **Reading 4, THE PEAK TIMES TELL IT FROM A WEIGHT (80 %): did not.** The reasoning was that W, with LC4 at a weight near 0.2, would lose the fastest loom. It was **wrong**: W's r/v 10 peak is the base's.
+- W's fastest loom outside its margin (70 %): **did not**; it is within (off by 0.7 ms).
+
+**What it does not say.**
+- Whether SAD023 or PVLP010 is `V_i2`, or is not: a fit of peak times cannot say.
+- Their strength: the budget was borrowed from `V_i2`.
+- That glutamate inhibits at PVLP010's synapses: still an inference.
+- Why `V_i2` at Ache's 11 ms moves no peak. The coupled traces are not kept, and that was not read.
+- Anything about the left or the grid.
+- Nothing in the default model changes.
+
+**What could follow (nothing registered).** The control peak times cannot separate an LC4-driven inhibitor from a smaller LC4 weight (reading 4). A round that asks whether SAD023 and PVLP010 act on the Giant Fiber would need a measure other than these four peak times, and none is registered.
