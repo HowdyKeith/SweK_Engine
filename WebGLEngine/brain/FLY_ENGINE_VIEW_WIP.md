@@ -470,3 +470,56 @@ Two measurements added after the read, both printed by the gate now (rows 137 an
 **What each would say.** F1 held and F2 held: the connectome fly sees the engine's loom through the eye as it sees the paper's square; F1 missed and F2 held: the 5-degree mosaic is too coarse for a pixel-level EMD and it is the upsampling that decides, which is a finding about the bridge, not the fly; both missed: the eye's blur and the ball's lower contrast (0.35 against the paper's 0.5) take the loom below this lattice model's threshold, and the model needs a different input scale. F3 or F4 missed: the model fires for something that is not a loom when the eye feeds it (a ball's shading, a cell border), and that would be the first real surprise. F5 missed: the eye makes the loom EARLIER to the Giant Fiber than the paper's square does. F6 missed: the answer key and the engine's render differ enough to change a verdict. F7 missed while F1 held: the real map's cells are what the generic eye's are not. F8 missed: the real map's cell borders fire the model for a receding or a passing ball.
 
 **Not asked here:** the ground's flow (the eye moving through the checker), a flight (the eye moving at the ball), both eyes, the left lobe, the calibrated positions of Part 47 and 48, the other cell types, or whether a real fly would escape. Each is one more experiment, and not this one.
+
+### 11.1 RESULT, the first read (2026-12-13: the module, the command and both gates were committed at `f355ce9f0`, then the command gate's own run was read once, 96.2 s; the generic eye, the answer key's panoramas, 30 cm/s, 157 frames a flight; the one real-map run was made outside the repository and only its aggregates are given)
+
+**The paper's square at the same r/v (the printed baseline), through the 57 units:** 50 spikes, the first at 57.3 degrees of the square's angle, N_act's peak 6.
+
+| flight | variant | spikes | first spike at (the ball's angle) | N_act peak |
+|---|---|---|---|---|
+| LOOM, answer key, generic eye | mosaic | 90 | 50.5 degrees | 10 |
+| LOOM, answer key, generic eye | smooth | 90 | 42.7 degrees | 11 |
+| RECEDE and PASS, answer key | both | 0 | none | 0 |
+| LOOM, the engine's render (size 64) | mosaic | 85 | 46.3 degrees | |
+| LOOM, the engine's render (size 64) | smooth | 90 | 42.7 degrees | |
+| RECEDE and PASS, the engine's render | both | 0 | none | 0 |
+| LOOM, the REAL map (outside the repository, answer key) | mosaic | 90 | 46.3 degrees | 10 |
+| LOOM, the REAL map | smooth | 90 | 42.7 degrees | 10 |
+| RECEDE and PASS, the REAL map | both | 0 | none | 0 |
+
+The spikes come as a burst at the very end of the flight, and N_act's peak is at frame 155 or 156 of 157.
+
+**The forecasts, graded:**
+
+* **F1 HELD** (40%): the generic eye's mosaic loom makes the Giant Fiber fire, 90 spikes.
+* **F2 HELD** (70%): so does the smooth one.
+* **F3 HELD** (90%), **F4 HELD** (85%): RECEDE and PASS are silent in both variants, in the key's pictures and in the engine's. So the first thing asked is answered: the connectome fly's looming path, fed through the engine's eye, fires for the loom and for neither control.
+* **F5 MISSED** (70%): the eye makes the Giant Fiber fire EARLIER than the paper's square does, not later: 50.5 degrees (mosaic) and 42.7 degrees (smooth) against 57.3, with N_act peaking at 10 and 11 against 6. The registered reading of a miss ("the eye makes the loom earlier to the Giant Fiber than the paper's square does") is what the numbers say; why is not yet known (11.2).
+* **F6 HELD** (75%): the engine's own render and the answer key give the same fires-or-silent verdict for every stimulus and variant. They do NOT give the same first-spike angle for the mosaic (46.3 against 50.5 degrees): a verdict agreeing is a weaker claim than the numbers agreeing, and only the first is held.
+* **F7 HELD** (55%): the real map's mosaic loom fires (90 spikes, first at 46.3 degrees, N_act peak 10).
+* **F8 HELD** (85%): the real map's mosaic RECEDE and PASS are both silent.
+* **F9 MISSED** (60%): the gate took 96.2 s against 90. The cost is the engine path (a headless browser capturing a cube a frame) and the 30 s the real-flight section spends; it is printed each run, not asserted, as in the sibling gates.
+
+The one thing nothing here says: that a real fly fires its Giant Fiber at these angles. The model is the paper's EMD and LPLC2 model with measured lattice positions, the eye is a generic hexagonal one (or Zhao's, read once outside), and the bridge's centring (the lattice's mean position looks along the eye's axis) is an assumption, not a measurement.
+
+### 11.2 ADDED AFTER THE READ: why F5 missed (the registered miss said "the eye makes the loom EARLIER to the Giant Fiber"; the controls below were written after 11.1 was read, so they are an explanation sought, not a forecast, and are printed by the command's gate, not asserted)
+
+The candidate causes I had written down before running them: the eye's 5 degree blur widens the ball's apparent edge; the ball's contrast and shading differ from the paper's 0.5 step; the model saturates. Four extra runs of the same model through the same 57 units at the same r/v (50 ms), with the same frame count, and no eye in the first three:
+
+| input to the model | spikes | first spike at | N_act peak |
+|---|---|---|---|
+| the paper's square (0 on 0.5) | 50 | 57.3 degrees | 6 |
+| the paper's square rescaled to the ball's contrast (0.2 on the sky's 0.684) | 50 | 57.3 | 6 |
+| the paper's square rescaled to the ball's darkest (0.084 on the sky's) | 50 | 57.3 | 6 |
+| the SAME BALL, crisp: the answer key's luminance along every pixel's own direction, shading included, NO EYE | 50 | 61.9 | 4 |
+| that crisp ball BLURRED by a Gaussian of the eye's width (FWHM 5 degrees) over the planar screen, still no cells | 65 | 46.3 | 10 |
+| (for the record, 11.1) the eye: mosaic, smooth, real mosaic | 90, 90, 90 | 50.5, 42.7, 46.3 | 10, 11, 10 |
+
+What this says, and how far:
+
+* **The ball's contrast and shading are not what moved it.** The three contrasts give the same spike count, first-spike angle and N_act peak (50 spikes, 57.3 degrees, 6; the spike times themselves were not compared), and the crisp ball with its real shading fires LATER than the paper's square (61.9 against 57.3 degrees), which is the direction F5 forecast. So the miss is not a property of the ball. I did not look at why this model does not care about the contrast in this range.
+* **The eye's blur alone is enough to explain the earlier firing.** The crisp ball blurred by the eye's width fires at 46.3 degrees with N_act 10, between the eye's mosaic (50.5) and its smooth (42.7) and equal to the real map's mosaic (46.3). The cells' own lattice moves the angle by a few degrees either way (mosaic later, smooth earlier than the blur alone), and the blurred ball has 65 spikes where the eye's three have 90.
+* **What it does not say.** That the blur "widens the ball's apparent edge so its apparent angle runs ahead of its true one" is a reading that fits; these runs show that blur is sufficient, not why. The first spike's angle is read from a 157-frame flight whose last frames are a few degrees apart, so differences of a few degrees between the eye's variants are one or two frames. The runs are one flight each at one speed.
+* **Not controlled:** the frames' wider fall-off beyond the cells' reach (grey 0.5 outside 6 degrees of any cell, in the mosaic), the eye's actual lattice orientation against the model's, and a different r/v.
+
+**The cost forecast, from the gate's own later runs.** F9 is graded by the read of record, 96.2 s, MISSED. The same gate run again after these controls were added read 86.7 s, 85.6 s and 89.2 s against the 90 s line: the registered forecast stands as missed, and the line is close enough that a loaded machine moves it.

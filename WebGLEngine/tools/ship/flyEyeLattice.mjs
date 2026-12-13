@@ -103,6 +103,38 @@ export function runExperiment({ eye, units, values, variants, speed = LATTICE_DE
     return out;
 }
 
+// ---- ADDED AFTER THE READ (register 11.2): what makes the Giant Fiber fire EARLIER for the eye's ball than for the paper's square (F5 missed) ------------------------------------------------
+
+/** The same flight WITHOUT the eye: the answer key's luminance along every pixel's own direction (a crisp ball, with its shading), frame by frame, as the model's frames. */
+export function crispFrames(rows, { axis = F.makeEye().axis } = {}) {
+    const P0 = V.makePose(), dirs = B.pixelDirections(axis), P = B.FRAME.w * B.FRAME.h;
+    return rows.map((row) => {
+        const sc = B.sceneOf(P0, row), data = new Float32Array(P);
+        for (let p = 0; p < P; p++) data[p] = V.lumaAlong(sc, P0.eye, V.toWorld(P0, [dirs[3 * p], dirs[3 * p + 1], dirs[3 * p + 2]]));
+        return { w: B.FRAME.w, h: B.FRAME.h, data };
+    });
+}
+/** The crisp frames blurred by a Gaussian of the eye's own acceptance width (FWHM in degrees, over the planar screen's pixel pitch AT THE CENTRE, about 0.95 degrees): a separable blur, the edge pixels clamped, cut at 3 sigma. The eye's blur WITHOUT its sampling: what is left of the eye when the cells' own lattice is taken away. */
+export function blurFrames(frames, fwhmDeg = 5) {
+    const pxDeg = Math.atan((2 * Math.tan((B.FRAME.fovDeg / 2) * Math.PI / 180)) / B.FRAME.w) * 180 / Math.PI, sigma = fwhmDeg / 2.354820045 / pxDeg;
+    if (!(fwhmDeg > 0)) return frames.map((f) => ({ w: f.w, h: f.h, data: Float32Array.from(f.data) }));
+    const half = Math.max(1, Math.ceil(3 * sigma)), k = new Float64Array(2 * half + 1);
+    let sum = 0; for (let i = -half; i <= half; i++) { k[i + half] = Math.exp(-(i * i) / (2 * sigma * sigma)); sum += k[i + half]; }
+    for (let i = 0; i < k.length; i++) k[i] /= sum;
+    const { w, h } = B.FRAME;
+    return frames.map((f) => {
+        const t = new Float32Array(w * h), o = new Float32Array(w * h);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let a = 0; for (let i = -half; i <= half; i++) a += k[i + half] * f.data[y * w + Math.min(w - 1, Math.max(0, x + i))]; t[y * w + x] = a; }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let a = 0; for (let i = -half; i <= half; i++) a += k[i + half] * t[Math.min(h - 1, Math.max(0, y + i)) * w + x]; o[y * w + x] = a; }
+        return { w, h, data: o };
+    });
+}
+/** The paper's square at another contrast: its dark `fg` on a background `bg` (the square's own 0 and 0.5 mapped linearly), with the square's angle per frame. */
+export function squareAtContrast({ rv, fg, bg }) {
+    const sq = M.loomingSquare({ rv });
+    return { frames: sq.frames.map((f) => ({ w: f.w, h: f.h, data: Float32Array.from(f.data, (v) => fg + (v / 0.5) * (bg - fg)) })), theta: sq.theta };
+}
+
 // ---- the forecasts of register section 11, as code --------------------------------------------------------------------------------------------------------------
 
 const deg1 = (x) => (x === null ? "none" : x.toFixed(1));
