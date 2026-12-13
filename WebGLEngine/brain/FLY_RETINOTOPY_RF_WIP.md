@@ -6771,3 +6771,70 @@ Why I expect CANNOT TELL: the fly's mean early level clears the line by only 0.0
 **The code, after this is committed:**
 - `lplc2Population` gets `EARLY148`, the early half and two columns; the fly's and the model's early levels; and the readings. All are gated in section 56, with sabotages logged.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --early [--write | --read]` writes `brain/lplc2PopulationGfEarly.json` once. The file is committed unread, then read once.
+
+## Part 149. PART 148 RUN AND READ: THE EARLY HALF IS ABOVE BASELINE (A RECORD), AND IT CANNOT TELL AN EXCITATION FROM A SLOW INHIBITION (2026-12-13; backlog `fly-pvlp011-or-weight`; NOT BLIND, as Part 148 said up front)
+
+Keith, 2026-12-13: "build and run Part 148".
+
+**How it was run.** As Part 148 registered:
+- The library (`EARLY148`, `flyEarly148`, `modelEarly148`, `readEarly148`) and the `--early` route were built after Part 148 was committed and pushed (a2bc0835d). This was in a fresh container; its checkout was first checked against the pushed head.
+- The identity check passed: the printed base form gave Part 132's committed base peaks at all four velocities, to the bit.
+- `brain/lplc2PopulationGfEarly.json` was written once and committed unread (752af11a), then `--read` was run once.
+
+**What `--read` printed** (the early half [ramp end + 50, + 75 ms), in mV re baseline; N the model with no inhibition, less its own pre-stimulus mean):
+
+| deg/s | fly F (samples) | sigma | N | F - N | W (reported) | P (reported) |
+|---|---|---|---|---|---|---|
+| 100 | -0.044 (16) | 0.060 | +0.002 | -0.045 | -0.523 | -1.066 |
+| 500 | +0.150 (35) | 0.066 | +0.018 | +0.132 | -0.507 | -1.050 |
+| 1000 | +0.140 (58) | 0.061 | +0.036 | +0.105 | -0.489 | -1.031 |
+| 2000 | +0.052 (49) | 0.090 | +0.028 | +0.024 | -0.497 | -1.039 |
+
+- **READING 0:** 4 usable columns.
+- **READING 1 (A RECORD): THE FLY'S EARLY HALF IS ABOVE BASELINE.** Mean +0.075 mV, against ±0.069. It is the word Part 148 worked out beforehand from Part 147's printed numbers, by the same 0.006 mV. So the code and the arithmetic agree.
+- **READING 2 (the test): THE EARLY HALF CANNOT TELL AN EXCITATION FROM A SLOW INHIBITION.** X = +0.054 mV, against ±0.069.
+
+**What it says:**
+- **The model's uninhibited level in the early half averages +0.021 mV,** and that takes 0.021 of the fly's 0.075 away. The fly sits above NONE by +0.054 on average, under the conservative line.
+- **By column, reported and not read:** F - N is -0.76, +2.01, +1.72 and +0.27 of each column's own sigma. Only 500 and 1000 deg/s clear their own sigma; 100 deg/s sits below NONE. The registered reading is the four-column mean against the four-column line. No per-column word was registered and none is made here.
+- **So the sign of Part 147's fading component stays open.** CANNOT TELL does not say it is inhibitory.
+
+**One thing worth putting beside it. It is reported, not a reading, and it rests on a figure this test did not use:**
+- Part 139 found the fly's held inhibition at 90 degrees to be about -0.54 mV (Ache 2019 Figure S3C).
+- If an inhibition of that size is already acting by ramp end + 50 ms, the fly's level of +0.075 needs about 0.6 mV more excitation than the model's NONE gives: the fly sits 0.579 mV above W on average.
+- The test as registered assumed no size for the fly's inhibition, and that is why it is weak. With S3C's size assumed, the same numbers would point to an excitation.
+- But S3C measured discs that pop on and hold, not an edge sweep. When the inhibition switches on after a sweep is not known from any figure in hand. **I do not make that reading, and no new test of it is registered here.**
+
+**Graded against Part 148's expectations:**
+- Reading 0, four usable columns: known; so it read.
+- Reading 1, ABOVE BASELINE: known from printed numbers; so it read.
+- Reading 2, CANNOT TELL, about 75 %: so it read. I expected it because NONE's early level was likely to eat the fly's 0.006 mV margin, and it did: NONE's mean is +0.021.
+- A DRIVE THE MODEL LACKS (23 %) and BELOW NONE (2 %): not read.
+
+**What it does not say** (as registered):
+- not that the component is inhibitory;
+- not whose any drive is;
+- nothing about which V_i1 scale is right;
+- nothing of DIV or SUB;
+- nothing in the default model changes.
+
+No other window, smoothing or column choice on S4A will be registered for this question, as fixed in Part 148.
+
+**Gate.** `brain/lplc2Population-selfcheck.mjs` section 56, 8 rows:
+- the lines, tied to Part 146's early half;
+- the three functions at their edges (exact binary fractions);
+- the command's refusals and dry run;
+- the route's own source: the identity check before the write, W* from Part 138's run, N from form NONE and W and P from base, the fly through `flyEarly148`, the three reading lines pinned;
+- the committed run, every level recomputed;
+- the read's words, recomputed.
+
+The gate went from 480 to 488 checks, all passing. 15 sabotages were logged in its header, all 15 red by name on the first pass.
+
+**What is left on S4A for this line:** nothing. Three questions have been asked of the same 50 ms, and each fixed its own "no further window".
+
+**Beyond S4A:**
+- the sign and owner of the fading component, which needs a figure where LPLC2 (or LC4) is silenced and the trace runs past an edge sweep's ramp;
+- when the inhibition switches on after a sweep;
+- the backlog's earlier items: a PVLP011-silenced recording, a GF amplitude figure, an adaptation figure.
+
+Nothing registered.

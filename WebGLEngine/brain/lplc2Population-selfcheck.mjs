@@ -102,6 +102,11 @@
 //   F4 the model's edges not taken early 2 | F5 reading 1 strict 1 | F6 reading 2 strict 1 | F7 T without the model's change 1 | F8 reading 2 made only when reading 1 falls 1 |
 //   F9 W* typed 1 | F10 the identity dropped 1 | F11 --held50 let through 1 | F12 reading 2 printed as a fixed word 1 (the reading lines were pinned from the start, after Part 144's
 //   E11) | F13 the fly read 10 ms late 2 | F14 the run's dW at 1000 deg/s moved by 1e-6 mV 1 | F15 the run's sigma at 2000 deg/s halved 1.
+// 2026-12-13 -- PART 148 (section 56): 15 mutants, 7 of brain/lplc2Population.mjs, 6 of tools/ship/takeLplc2Population.mjs and 2 of brain/lplc2PopulationGfEarly.json, each alone on a
+//   backup copy and restored; 15 red by name on the first pass: G1 the half moved to [75, 100) 4 | G2 the fly's right edge kept 1 | G3 the model's baseline not taken off 1 |
+//   G4 reading 1 strict 1 | G5 reading 2 strict 1 | G6 X without N 1 | G7 X's sign swapped 1 | G8 N from the fly-scaled form, not NONE 1 | G9 W* typed 1 | G10 the identity dropped 1 |
+//   G11 --tail let through 1 | G12 reading 2 printed as a fixed word 1 | G13 the fly read 10 ms late 2 | G14 the run's N at 1000 deg/s moved by 1e-6 mV 1 | G15 the run's sigma at
+//   500 deg/s halved 1.
 // fewer at 0.8 3 | Q6 more at 1.2 2 | Q7 the label Roughly traced 7 | Q8 MOSTLY strict 1 | Q9 NOT strict 1 | Q10 a share over 1 accepted 1 | Q11 none read as ALIKE 2 | Q12 (III)'s FEWER and MORE
 // swapped 3 | Q13 (IV) NOT and MOSTLY swapped 2 | Q14 (IV) the cost never read 2 | Q15 an unknown (I) accepted 1 | Q16 an unknown (III) accepted 1 | Q17 like for like not checked 1 | Q18 the ids
 // compared unsorted 1 | Q19 an index outside the lists accepted 1 | Q20 a type index not checked 1 | Q21 a side without control accepted 1 | Q22 the ties kept 2 | Q23 the other side's input 4 | Q24
@@ -2189,6 +2194,50 @@ console.log("\n55. PART 146: AN EXCITATORY TAIL NEAR THE RAMP ON FIGURE S4A -- T
         ok("!! --read prints readings 0-2, each the word the gate computes from the committed run and the figure's traces",
             rd.status === 0 && (w.r0 ? rd.stdout.includes("READING 0: " + w.r0) : rd.stdout.includes(`READING 0: ${cols.length} usable columns`) && rd.stdout.includes("READING 1 (does the fly's level move across the window?): " + w.r1) && rd.stdout.includes("READING 2 (a tail the model lacks?): " + w.r2)));
     } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--tail", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --tail --write/.test(rd.stderr); })());
+}
+console.log("\n56. PART 148: THE EARLY HALF'S LEVEL ON FIGURE S4A AGAINST BASELINE (A RECORD) AND AGAINST THE MODEL'S UNINHIBITED LEVEL (THE TEST) -- NOT BLIND (SAID IN PART 148), READ ONCE");
+{
+    const G = P.EARLY148;
+    ok("!! the lines as registered: the early half [50, 75) ms after the ramp, Part 146's own, at least two columns; frozen", G.windowS.join() === "0.05,0.075" && G.windowS.join() === P.TAIL146.earlyS.join() && G.minColumns === 2 && Object.isFrozen(G) && Object.isFrozen(G.windowS));
+    const tr = [[-10, 0], [149.9, 9], [150, 1], [174.9, 3], [175, 9]], h = P.flyEarly148(tr, 100);
+    ok("!! the fly's early level: samples with t in [ramp + 50, ramp + 75) ms, the right edge excluded; usable if the half holds samples; a bad trace refused",
+        h.F === 2 && h.n === 2 && h.usable === true && P.flyEarly148([[0, 0], [10, 0]], 100).usable === false && P.flyEarly148([[0, 0], [10, 0]], 100).F === null
+        && /a trace of \[t ms, mV\] samples/.test(MSG93(() => P.flyEarly148([], 100))) && /a trace of/.test(MSG93(() => P.flyEarly148(tr, 0))));
+    const t = [-0.002, -0.001, 0, 0.05, 0.06, 0.074, 0.075], v = [1, 3, 99, 4, 6, 8, 99];
+    ok("!! the model's early level: the half's mean (a frame on the left edge in, on the right edge out) less the mean before t = 0 (t = 0 itself out); a short timeline and unequal arrays refused",
+        Math.abs(P.modelEarly148(t, v, 1e-12) - 4) < 1e-9 && /does not cover the half/.test(MSG93(() => P.modelEarly148([0, 0.001], [0, 0], 1e-12))) && /times and values of one length/.test(MSG93(() => P.modelEarly148(t, v.slice(1), 0.01))));
+    const c = (F, N, sigma = 0.125) => ({ F, N, sigma }), two = (x) => P.readEarly148([x, x]);
+    ok("!! readings 0-2 at their edges (exact binary fractions): under two columns TOO FEW; F at +sigma ABOVE, at -sigma BELOW, between AT; X = F - N at +sigma DRIVE, at -sigma BELOW NONE, between CANNOT TELL; non-numbers refused",
+        P.readEarly148([c(1, 0)]).r0 === "TOO FEW COLUMNS" && two(c(0.125, 0)).r1 === "THE FLY'S EARLY HALF IS ABOVE BASELINE" && two(c(-0.125, -0.25)).r1 === "BELOW BASELINE" && two(c(0.0625, 0)).r1 === "AT BASELINE WITHIN THE NOISE LINE"
+        && two(c(0.25, 0.125)).r2 === "A DEPOLARISING DRIVE THE MODEL LACKS: THE FADING COMPONENT HAS AN EXCITATORY PART" && two(c(0.25, 0.375)).r2 === "THE FLY IS BELOW THE MODEL'S UNINHIBITED LEVEL"
+        && two(c(0.25, 0.1875)).r2 === "THE EARLY HALF CANNOT TELL AN EXCITATION FROM A SLOW INHIBITION" && two(c(0.125, 0.0625)).r1 === "THE FLY'S EARLY HALF IS ABOVE BASELINE" && two(c(0.125, 0.0625)).r2 === "THE EARLY HALF CANNOT TELL AN EXCITATION FROM A SLOW INHIBITION"
+        && /usable columns as \{ F, N, sigma \}/.test(MSG93(() => P.readEarly148([{ F: 0 }]))));
+    const out = path.join(ENG, "brain", "lplc2PopulationGfEarly.json"), has = fs.existsSync(out), dry = RUN93("--gf", "--per-cell", "--early");
+    const rfs = [RUN93("--early"), RUN93("--gf", "--early"), RUN93("--gf", "--per-cell", "--early", "--tail"), RUN93("--gf", "--per-cell", "--early", "--held50"), RUN93("--gf", "--per-cell", "--early", "--side", "L")];
+    const both = RUN93("--gf", "--per-cell", "--early", "--read", "--write"), again = has ? RUN93("--gf", "--per-cell", "--early", "--write") : null;
+    ok("!! the command: the dry run names the S3C run, the file and that the round runs once; --early without --gf --per-cell, or with another route or --side refused; --read with --write refused; --write refused once the run exists",
+        dry.status === 0 && /brain\/lplc2PopulationGfS3c\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfEarly\.json/.test(dry.stdout) && /once: Part 148 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--early goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr) && (!has || (again.status === 2 && /exists -- the round is run once/.test(again.stderr))));
+    const bs = SRC93.slice(SRC93.indexOf('if (cli.flags.has("--early")) {'), SRC93.indexOf('if (cli.flags.has("--tail")) {'));
+    ok("!! the route (its block's own source): Part 132's base peaks reproduced before the write; W* from Part 138's run, not typed; N, W and P each the early level of one form; the read takes the fly's from the trace and the words from readEarly148, its three reading lines pinned",
+        bs.length > 0 && /wStar = s3c\.wStar/.test(bs) && /\.peak !== x\.forms\.base\.peak; \}\)\) \{ console\.error\("\[takeLplc2Population\] STOPPED \(Part 148's check\)/.test(bs)
+        && bs.indexOf("x.forms.base.peak") < bs.indexOf("const columns =") && bs.indexOf("const columns =") < bs.indexOf("fs.writeFileSync(out")
+        && /P\.modelEarly148\(g\.t, g\.v, stim\.stop\)/.test(bs) && /N: lev\("none", K0\), W: lev\("base", \{ \.\.\.K0, W_i1: wStar \}\), P: lev\("base", K0\)/.test(bs)
+        && /P\.flyEarly148\(fig\.columns\.find\(\(x\) => x\.velocityDegPerS === c\.va\)\.trace, 90 \/ c\.va \* 1000\)/.test(bs) && /if \(fl\.usable\) cols\.push\(\{ F: fl\.F, N: c\.N, sigma: c\.sigma \}\)/.test(bs)
+        && /const r = P\.readEarly148\(cols\)/.test(bs) && bs.includes('READING 0: ${r.r0}') && bs.includes("READING 1 (A RECORD -- the fly against its baseline): ${r.r1}") && bs.includes("READING 2 (the test -- the fly against the model's uninhibited level): ${r.r2}"));
+    if (has) {
+        const r = JSON.parse(fs.readFileSync(out, "utf8")), s3c = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfS3c.json"), "utf8")), K = GF.CONSTANTS;
+        const edge = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfEdgeVelocity.json"), "utf8")), grid = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), "utf8"));
+        const fig = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS4aTraces.json"), "utf8"));
+        const lev = (x, form, Kx) => { const tl = P.edgeVelocityTimeline(x.va), times = Array.from({ length: tl.n }, (_, k) => tl.t(k)), g = P.gfOnTimeline(times, tl.stim, x.trace, edge.scale, { form, lc4Of: P.sigmoidLc4Of96(tl.stim, grid.fit, grid.sv), K: Kx }); return P.modelEarly148(g.t, g.v, tl.stim.stop); };
+        ok("!! the committed run: Part 148's, W* Part 138's, the printed W_i1, the half as registered; four columns at Part 132's velocities, each sigma the figure's and each level recomputed here",
+            r.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 148" && r.wStar === s3c.wStar && r.W_i1 === K.W_i1 && r.windowS.join() === "0.05,0.075" && r.columns.length === 4
+            && r.columns.every((y, i) => { const x = edge.velocities[i]; return y.va === x.va && y.sigma === fig.columns[i].sigmaMv && y.N === lev(x, "none", K) && y.W === lev(x, "base", { ...K, W_i1: r.wStar }) && y.P === lev(x, "base", K); }));
+        const cols = r.columns.map((y) => ({ y, fl: P.flyEarly148(fig.columns.find((q) => q.velocityDegPerS === y.va).trace, 90 / y.va * 1000) })).filter((q) => q.fl.usable).map((q) => ({ F: q.fl.F, N: q.y.N, sigma: q.y.sigma }));
+        const w = P.readEarly148(cols), rd = RUN93("--gf", "--per-cell", "--early", "--read");
+        ok("!! --read prints readings 0-2, each the word the gate computes from the committed run and the figure's traces",
+            rd.status === 0 && (w.r0 ? rd.stdout.includes("READING 0: " + w.r0) : rd.stdout.includes(`READING 0: ${cols.length} usable columns`) && rd.stdout.includes("READING 1 (A RECORD -- the fly against its baseline): " + w.r1) && rd.stdout.includes("READING 2 (the test -- the fly against the model's uninhibited level): " + w.r2)));
+    } else ok("!! --read before the run is refused, naming the write", (() => { const rd = RUN93("--gf", "--per-cell", "--early", "--read"); return rd.status === 2 && /does not exist -- run --gf --per-cell --early --write/.test(rd.stderr); })());
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
