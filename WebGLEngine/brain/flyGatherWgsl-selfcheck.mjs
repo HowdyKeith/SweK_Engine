@@ -7,6 +7,8 @@
 //   3  THE CPU TWIN      gatherCpu is the Stage 1 path with its settings passed through
 //   4  THE KERNEL ON SYNTHETIC CUBES (a device)   a flat cube (the geometry alone), a noise cube in two poses (face, texel and pose-row errors cannot hide in noise), other settings
 //   5  THE REAL CAPTURE (a device and the engine's render)   G1 agreement, G2 three more views, G3 counts and weights, G4 special axes, G5 the edges of the dispatch, G6 determinism, G7 cost, G8 the gate's cost, G9 the key
+//   6  THE DEVICE'S OWN FUNCTIONS   measured after the first read
+//   7  THE SECOND KERNEL (tables, no trigonometry in the shader)   registered as H1 to H7 in the register's 8.2 after the first read and before the kernel existed: the pure rows, then H1 to H7 at the registered numbers
 // The synthetic-cube bounds (section 4) were written BEFORE the first run, from the same estimate as G1: a flip of a sample across a texel edge costs one sub-sample of about 900 effective ones, and a noise
 // texture has an edge at every texel (about 0.3 a step), so the mean error is about 3e-4 of full scale (0.03 percent) and the maximum a few times that; a transposed texel index or a transposed pose row is 3 percent.
 // The compute runner is tools/ship/headlessGpu.mjs's (Dawn through node-webgpu, here SwiftShader: a CPU in disguise); the captures are the engine's own render through tools/ship/webgpuHarness.mjs, webgpu backend.
@@ -30,6 +32,7 @@
 // SABOTAGE OF THE MODULE: (none yet)
 "use strict";
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
@@ -174,9 +177,10 @@ const cubes = {};
         if (good) for (const j of jobs) cubes[j.name] = V.unpackCube(r.result.out[j.name]);
     }
 }
-const poseOf = { v0: P0, v1: P1, v2: P2 };
+const poseOf = { v0: P0, v1: P1, v2: P2 }, res = {}, T_CPU = {};
+const specialAxes = () => { const sp = []; const addDir = (d) => { const l = Math.hypot(...d); sp.push(d[0] / l, d[1] / l, d[2] / l); }; [[0, 0, 1], [0, 0, -1], F.dirOf(0, 89.9), F.dirOf(0, -89.9), F.dirOf(0, 79.5), F.dirOf(0, -79.5), F.dirOf(180, 0), F.dirOf(179.9, 20), F.dirOf(-179.9, -20), [1, 0, 0], [1, 1, 1], [-1, 1, -1], [1, -1, -1], [1, 1, 0], [0, 1, 1]].forEach(addDir); return Float64Array.from(sp); };
 if (!gpuSkip && cubes.v0) {
-    const res = {}, T_CPU = {};
+    Object.assign(res, {}); 
     for (const j of jobs) {
         const t = performance.now(); const c = G.gatherCpu(cubes[j.name], poseOf[j.name], axesAll); T_CPU[j.name] = performance.now() - t;
         res[j.name] = { cpu: c, gpu: await G.gatherGpu(run, cubes[j.name], poseOf[j.name], axesAll) };
@@ -207,9 +211,7 @@ if (!gpuSkip && cubes.v0) {
         ok(`G3 ${name} (added after the read): the counts are within 100 of the CPU's and the weight sums within a relative 0.3`, k.dMax <= 100 && k.relW <= 0.3, d); }
 
     sec("   G4: the special axes");
-    const sp = []; const addDir = (d) => { const l = Math.hypot(...d); sp.push(d[0] / l, d[1] / l, d[2] / l); };
-    [[0, 0, 1], [0, 0, -1], F.dirOf(0, 89.9), F.dirOf(0, -89.9), F.dirOf(0, 79.5), F.dirOf(0, -79.5), F.dirOf(180, 0), F.dirOf(179.9, 20), F.dirOf(-179.9, -20), [1, 0, 0], [1, 1, 1], [-1, 1, -1], [1, -1, -1], [1, 1, 0], [0, 1, 1]].forEach(addDir);
-    const spax = Float64Array.from(sp), spN = spax.length / 3, gs = await G.gatherGpu(run, cubes.v0, P0, spax), cs = G.gatherCpu(cubes.v0, P0, spax), ks = cmp(gs, cs);
+    const spax = specialAxes(), spN = spax.length / 3, gs = await G.gatherGpu(run, cubes.v0, P0, spax), cs = G.gatherCpu(cubes.v0, P0, spax), ks = cmp(gs, cs);
     const AHEAD = 9, inside = (k) => 100 * Math.abs(gs.values[k] - cs.values[k]) <= 0.2, others = Array.from({ length: spN }, (_, k) => k).filter((k) => k !== AHEAD);
     forecast("G4", `${spN} special axes (both poles, near the poles, the seam, straight ahead, the face corners) each within 0.2 percent of the CPU's`, gs.ok && Array.from({ length: spN }, (_, k) => k).every(inside), `the axes outside: ${Array.from({ length: spN }, (_, k) => k).filter((k) => !inside(k)).join(",") || "none"}; the worst of the others ${Math.max(...others.map((k) => 100 * Math.abs(gs.values[k] - cs.values[k]))).toFixed(4)}`);
     ok("G4 (the branches this gate was written for, as registered): the 14 special axes other than straight ahead are each within 0.2 percent of the CPU's: both poles, el 89.9 and 79.5, the seam, the face corners", gs.ok && others.every(inside), gs.ok ? `the worst ${Math.max(...others.map((k) => 100 * Math.abs(gs.values[k] - cs.values[k]))).toFixed(4)}` : gs.reason);
@@ -278,10 +280,94 @@ if (!gpuSkip) {
 }
 
 // ============================================================================================================================================
+sec("7. THE SECOND KERNEL: no trigonometry in the shader (registered as H1 to H7 in the register's 8.2 after the first read and before this kernel existed)");
+{
+    const W2 = G.GATHER_TABLES_WGSL;
+    ok("the first kernel's text is the one that was read (its md5 is pinned: a change to it moves the comparison)", holds(() => crypto.createHash("md5").update(G.GATHER_WGSL).digest("hex") === "dcf137896f4f784e909a1646aca7429f"), crypto.createHash("md5").update(G.GATHER_WGSL).digest("hex"));
+    ok("wgslSpec finds nothing wrong with the second kernel; one compute `main`, workgroup size GATHER_WG", holds(() => validateWgsl(W2).length === 0 && parseEntryPoints(W2).length === 1 && parseEntryPoints(W2)[0].stage === "compute" && parseEntryPoints(W2)[0].workgroupSize[0] === G.GATHER_WG), JSON.stringify(validateWgsl(W2)).slice(0, 160));
+    const B2 = G.GATHER_TABLES_BINDINGS, bs2 = parseBindings(W2), by2 = Object.fromEntries(bs2.map((b) => [b.binding, b]));
+    ok("six bindings in group 0 as GATHER_TABLES_BINDINGS says: the output read_write, the uniform, and axes, luminance, loop bounds and tables read-only", bs2.length === 6 && bs2.every((b) => b.group === 0) && by2[B2.out].access === "read_write" && by2[B2.uniform].addressSpace === "uniform" && [B2.axes, B2.luma, B2.range, B2.tab].every((k) => by2[k].addressSpace === "storage" && by2[k].access === "read"), bs2.map((b) => b.binding + ":" + b.name).join(" "));
+    const code2 = W2.replace(/\/\/[^\n]*/g, "");
+    ok("*** the kernel calls NO trigonometric function: no sin, cos, tan, asin, acos, atan or atan2 anywhere in it (that is the point of it); exp is the one function it calls", !/\b(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh)\s*\(/.test(code2) && /\bexp\s*\(/.test(code2), (code2.match(/\b[a-z0-9]+\s*\(/g) || []).filter((x, i, a) => a.indexOf(x) === i).join(" ").slice(0, 200));
+    ok("both kernels carry the same texel helper (cubeBake.dirToFace's rule and tie order, checked against its source in section 1 for the first)", W2.includes(G.GATHER_WGSL.slice(G.GATHER_WGSL.indexOf("fn texelLuma"), G.GATHER_WGSL.indexOf("let i = clamp"))));
+    const co = (W2.match(/s1 \* \(2\.0 \+ s1 \* \(1\.0 \/ 3\.0 \+ s1 \* \(4\.0 \/ 45\.0 \+ s1 \* \(1\.0 \/ 35\.0 \+ s1 \* \(16\.0 \/ 1575\.0\)\)\)\)\)/) || [])[0];
+    ok("the angle squared is the series 2s + s^2/3 + 4s^3/45 + s^4/35 + 16s^5/1575 (arcsin squared's), in Horner form", !!co);
+    ok("and that series is acos(1 - s) squared to a relative 1e-7 for every cone up to 30 degrees (checked on 400 radii from 0.05 to 30 degrees, in f64)", holds(() => { let worst = 0; for (let q = 0; q < 400; q++) { const t = (0.05 + (30 - 0.05) * q / 399) * DEG, s = 1 - Math.cos(t), ser = s * (2 + s * (1 / 3 + s * (4 / 45 + s * (1 / 35 + s * (16 / 1575))))); worst = Math.max(worst, Math.abs(ser - t * t) / (t * t)); } return worst < 1e-7; }));
+    ok("a cone wider than 30 degrees is refused for this kernel (the series stops there); 30 is allowed", throws(() => G.gatherSettingsTables({ fwhmDeg: 15.5, cutFwhm: 2 })) && !throws(() => G.gatherSettingsTables({ fwhmDeg: 15, cutFwhm: 2 })));
+
+    // the tables, in f64 then f32
+    const L = G.tableLayout(1024, 512, 2), T = G.packTables(), dAz = 360 / 1024, dEl = 180 / 512;
+    ok("the tables' length is the layout's total (9728 words at 1024 x 512, 2 x 2) and the layout's sections follow one another", T.length === L.total && L.total === 9728 && L.sinAz === 1024 && L.cosEl === 2048 && L.dO === 2048 + 1024 && L.cosAzS === 2048 + 1536 && L.sinElS + 1024 === L.total, `${T.length}`);
+    ok("a pixel-centre entry is cos and sin of the pixel's own azimuth and elevation, to f32 rounding: column 0, column 700, row 0, row 300", Math.abs(T[L.cosAz] - Math.cos((-180 + 0.5 * dAz) * DEG)) < 1e-7 && Math.abs(T[L.sinAz + 700] - Math.sin((-180 + 700.5 * dAz) * DEG)) < 1e-7 && Math.abs(T[L.cosEl] - Math.cos((90 - 0.5 * dEl) * DEG)) < 1e-7 && Math.abs(T[L.sinEl + 300] - Math.sin((90 - 300.5 * dEl) * DEG)) < 1e-7);
+    ok("a sub-sample entry is the same at the sub-sample's own place: column 5, sub-sample 1 is azimuth -180 + (5 + 0.75) dAz; row 9, sub-sample 0 is elevation 90 - (9 + 0.25) dEl; and not the pixel centre's", Math.abs(T[L.cosAzS + 5 * 2 + 1] - Math.cos((-180 + 5.75 * dAz) * DEG)) < 1e-7 && Math.abs(T[L.sinElS + 9 * 2] - Math.sin((90 - 9.25 * dEl) * DEG)) < 1e-7 && Math.abs(T[L.cosAzS + 5 * 2 + 1] - T[L.cosAz + 5]) > 1e-6);
+    ok("the rows' solid angles sum, times W, to 4 pi (to 1e-6): the exact weights the CPU path uses", holds(() => { let sum = 0; for (let r = 0; r < 512; r++) sum += T[L.dO + r]; return Math.abs(sum * 1024 - 4 * Math.PI) < 1e-5; }));
+    const rg = G.packRanges(Float64Array.from([1, 0, 0, 0, 0, 1]));
+    ok("the loop bounds of straight ahead are the CPU formulas' (rows 227 to 285, 60 columns from 482) and of a pole every column (0, 1024)", Array.from(rg.slice(0, 4)).join() === "227,285,482,60" && rg[6] === 0 && rg[7] === 1024, Array.from(rg).join());
+    ok("the cone's cosine travels in the uniform in f64 then f32 (slot 7), where the first kernel leaves 0", holds(() => { const u = G.packUniformTables(flat, P0, 5, {}), u1 = G.packUniform(flat, P0, 5, {}); return u[7] === Math.fround(Math.cos(2 * F.EYE.fwhmDeg * DEG)) && u1[7] === 0 && u.slice(0, 7).every((v, k) => v === u1[k]) && u.slice(8).every((v, k) => v === u1[8 + k]); }));
+    // the bounds cover the CPU's cone: counting the pixel centres inside the packed rows and columns AND inside the cone gives gatherDetail's own count
+    const cp = G.gatherCpu(flat, P0, sub4), rgAll = G.packRanges(sub4), dtMax = Math.cos(2 * F.EYE.fwhmDeg * DEG);
+    let bad = 0; for (let k = 0; k < sub4.length / 3; k += 5) {
+        const ax = sub4[3 * k], ay = sub4[3 * k + 1], az = sub4[3 * k + 2], [r0, r1, c0, nc] = rgAll.slice(4 * k, 4 * k + 4); let cnt = 0;
+        for (let r = r0; r <= r1; r++) { const e = (90 - (r + 0.5) * dEl) * DEG, ce = Math.cos(e), se = Math.sin(e); for (let q = 0; q < nc; q++) { const c = (((c0 + q) % 1024) + 1024) % 1024, a = (-180 + (c + 0.5) * dAz) * DEG; if (ce * (ax * Math.cos(a) - ay * Math.sin(a)) + az * se >= dtMax) cnt++; } }
+        if (cnt !== cp.pixels[k]) bad++;
+    }
+    ok("the packed bounds cover the whole cone: for every fifth of the 379 axes the pixels inside the bounds and the cone number exactly what gatherDetail counts (so no bound is too tight, and a bound too loose costs only time)", bad === 0, `${bad} of ${Math.ceil(sub4.length / 3 / 5)} differ`);
+    ok("the settings of the tables are the first's, so a bad width or ss is refused here too", throws(() => G.packTables({ width: 3 })) && throws(() => G.packRanges(sub4, { ss: 0 })));
+}
+if (!gpuSkip) {
+    const g2 = async (cube, pose, axes, o) => G.gatherGpuTables(run, cube, pose, axes, o);
+    sec("   the second kernel on synthetic cubes");
+    const gf = await g2(flat, P1, sub4), cf = G.gatherCpu(flat, P1, sub4), kf = cmp(gf, cf);
+    ok("the second kernel compiled and ran", gf.ok && !gf.wroteNothing, gf.reason);
+    ok("a flat cube of 0.5 reads 0.5 on every axis within 1e-6, and the counts equal the CPU's in at least 95 percent of axes, never 3 apart, with the weight sums within a relative 1e-3 (H3's bounds, on the flat cube)", gf.ok && gf.values.every((v) => Math.abs(v - 0.5) < 1e-6) && kf.same >= 0.95 && kf.dMax < 3 && kf.relW < 1e-3, `same ${f3(kf.same)}, count difference ${kf.dMax}, relative weight ${e1(kf.relW)}`);
+    for (const [label, pose] of [["P0", P0], ["P1", P1]]) {
+        const g = await g2(noise, pose, sub4), c = G.gatherCpu(noise, pose, sub4), k = cmp(g, c);
+        ok(`a noise cube, pose ${label}: median within 0.07 and maximum within 0.6 percent of the CPU's (the first kernel's read bounds; an unpermuted face, texel or pose row would be about 3)`, g.ok && k.st.median <= 0.07 && k.st.max <= 0.6, g.ok ? `median ${f3(k.st.median)}, p95 ${f3(k.st.p95)}, max ${f3(k.st.max)}` : g.reason);
+    }
+    if (cubes.v0) {
+        sec("   H1 to H7 on the engine's own capture");
+        const bound7 = (st) => st.median <= 0.001 && st.p95 <= 0.02 && st.max <= 0.2, show7 = (st) => `median ${st.median.toFixed(5)}, p95 ${st.p95.toFixed(5)}, max ${st.max.toFixed(5)}`;
+        const r2 = {}; for (const j of jobs) r2[j.name] = await g2(cubes[j.name], poseOf[j.name], axesAll);
+        const sts = {}; for (const j of jobs) sts[j.name] = { st: pct(r2[j.name].values, res[j.name].cpu.values), k: cmp(r2[j.name], res[j.name].cpu) };
+        ok("H1 pose P0, face size 256, both eyes, 1514 values: median <= 0.001, p95 <= 0.02, max <= 0.2 percent of full scale of the CPU path's (the first kernel's registered bounds, which it missed)", r2.v0.ok && bound7(sts.v0.st), show7(sts.v0.st));
+        say(`the first kernel read ${show7(pct(res.v0.gpu.values, res.v0.cpu.values))}`);
+        for (const [name, label] of [["v1", "P1 (banked and pitched), size 256"], ["v2", "P0 seventy percent of the way to the ball, size 128"]]) ok(`H2 ${label}: the same three bounds`, r2[name].ok && bound7(sts[name].st), show7(sts[name].st));
+        for (const name of ["v0", "v1", "v2"]) { const k = sts[name].k; ok(`H3 ${name}: the pixel count equals the CPU's in at least 95 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-3`, k.same >= 0.95 && k.dMax < 3 && k.relW < 1e-3, `same ${f3(k.same)}, max difference ${k.dMax}, worst relative weight ${e1(k.relW)}`); }
+        const spax = specialAxes(), spN = spax.length / 3, gs = await g2(cubes.v0, P0, spax), cs = G.gatherCpu(cubes.v0, P0, spax);
+        ok(`H4 all ${spN} special axes, straight ahead included, within 0.2 percent of the CPU's`, gs.ok && Array.from({ length: spN }, (_, k) => 100 * Math.abs(gs.values[k] - cs.values[k]) <= 0.2).every(Boolean), gs.ok ? `the worst ${Math.max(...Array.from({ length: spN }, (_, k) => 100 * Math.abs(gs.values[k] - cs.values[k]))).toFixed(4)}; straight ahead ${gs.pixels[9]} pixels against ${cs.pixels[9]}` : gs.reason);
+        const ahead = Float64Array.from([1, 0, 0]), ga = await g2(cubes.v0, P0, ahead), ca = G.gatherCpu(cubes.v0, P0, ahead);
+        ok("H5 one axis (straight ahead, y = +0): the value within 0.2 percent of the CPU's and the three spare words past it untouched", ga.ok && 100 * Math.abs(ga.values[0] - ca.values[0]) <= 0.2 && ga.pad.every((v) => v === LIVENESS_SENTINEL), ga.ok ? `${ga.values[0].toFixed(5)} (${ga.pixels[0]}) vs ${ca.values[0].toFixed(5)} (${ca.pixels[0]}), pad ${ga.pad.join(",")}` : ga.reason);
+        const ax65 = axesAll.slice(0, 3 * 65), g65 = await g2(cubes.v0, P0, ax65), c65 = G.gatherCpu(cubes.v0, P0, ax65), k65 = cmp(g65, c65);
+        ok("H5 65 axes: within the H1 bounds and the spare words untouched", g65.ok && bound7(k65.st) && g65.pad.every((v) => v === LIVENESS_SENTINEL), g65.ok ? show7(k65.st) : g65.reason);
+        const empty = Float64Array.from(F.dirOf(0.05, 0.05)), ge = await g2(cubes.v0, P0, empty, { fwhmDeg: 0.01 }), ce = G.gatherCpu(cubes.v0, P0, empty, { fwhmDeg: 0.01 });
+        ok("H5 a cone holding no pixel centre: 0 pixels and weight 0 on the kernel where the CPU says NaN, 0, 0", ge.ok && Number.isNaN(ce.values[0]) && ge.pixels[0] === 0 && ge.weight[0] === 0, ge.ok ? `pixels ${ge.pixels[0]}, weight ${ge.weight[0]}` : ge.reason);
+        const few = Float64Array.from(F.dirOf(0.05, 0.05)), gt = await g2(cubes.v0, P0, few, { fwhmDeg: 0.2 }), ct = G.gatherCpu(cubes.v0, P0, few, { fwhmDeg: 0.2 });
+        ok("H5 a cone of a handful of pixels (FWHM 0.2 degrees): the CPU's count, the value within 0.2 percent", gt.ok && gt.pixels[0] === ct.pixels[0] && 100 * Math.abs(gt.values[0] - ct.values[0]) <= 0.2, gt.ok ? `pixels ${gt.pixels[0]} vs ${ct.pixels[0]}` : gt.reason);
+        const again = await g2(cubes.v0, P0, axesAll);
+        ok("H5 two identical runs are bit-identical in all 4542 words", again.ok && again.raw.every((v, k) => Object.is(v, r2.v0.raw[k])), again.ok ? "" : again.reason);
+        // H6: both kernels timed on the same inputs, the best of three each, against a trivial kernel with the same bindings
+        const triv1 = `@group(0) @binding(0) var<storage, read_write> outv: array<f32>;
+@group(0) @binding(1) var<uniform> prm: array<vec4<f32>, 5>;
+@group(0) @binding(2) var<storage, read> axes: array<f32>;
+@group(0) @binding(3) var<storage, read> luma: array<f32>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (g.x == 0u) { outv[0] = axes[0] + luma[0] + prm[0].x; } }`;
+        const triv2 = triv1.replace("@compute", "@group(0) @binding(4) var<storage, read> rng: array<f32>;\n@group(0) @binding(5) var<storage, read> tab: array<f32>;\n@compute").replace("prm[0].x;", "prm[0].x + rng[0] + tab[0];");
+        const n7 = axesAll.length / 3, sets = {}, in1 = [{ binding: 2, data: G.packAxes(axesAll) }, { binding: 3, data: G.packLuma(cubes.v0) }], in2 = [...in1, { binding: 4, data: G.packRanges(axesAll) }, { binding: 5, data: G.packTables() }];
+        const best = async (code, inputs, uni) => { let m = Infinity; for (let q = 0; q < 3; q++) { const t = performance.now(); const r = await run({ code, outCount: 3 * n7 + 3, uniforms: uni, workgroups: Math.ceil(n7 / G.GATHER_WG), inputs }); if (!r.ok) return NaN; m = Math.min(m, performance.now() - t); } return m; };
+        const u1 = G.packUniform(cubes.v0, P0, n7, {}), u2 = G.packUniformTables(cubes.v0, P0, n7, {});
+        const k1 = (await best(G.GATHER_WGSL, in1, u1)) - (await best(triv1, in1, u1)), k2 = (await best(G.GATHER_TABLES_WGSL, in2, u2)) - (await best(triv2, in2, u2));
+        ok("H6 the second kernel's attributable time (the best of three, minus a trivial kernel on the same bindings) is at most 0.7 of the first's", k2 <= 0.7 * k1, `the first ${k1.toFixed(0)} ms, the second ${k2.toFixed(0)} ms, ratio ${(k2 / k1).toFixed(2)}`);
+        const key2 = F.gather(V.panoramaFromScene(scene0, P0, { width: 1024, height: 512, ss: 2 }), axesAll);
+        say(`against the key (2 x 2 sub-sampled), the second kernel: ${show7(pct(r2.v0.values, key2))}; the CPU path: ${show7(pct(res.v0.cpu.values, key2))}`);
+    }
+}
+
+// ============================================================================================================================================
 sec("8. THE GATE'S OWN COST");
 const secs = (performance.now() - T_START) / 1000;
 forecast("G8", "the whole gate runs in <= 60 s", secs <= 60, `${secs.toFixed(1)} s`);
 ok("G8 (added after the read) the whole gate runs in under 240 s", secs <= 240, `${secs.toFixed(1)} s`);
+ok("H7 the whole gate, both kernels, runs in <= 30 s", secs <= 30, `${secs.toFixed(1)} s`);
 
 console.log(`\nflyGatherWgsl-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 exitCleanly(fails ? 1 : 0);

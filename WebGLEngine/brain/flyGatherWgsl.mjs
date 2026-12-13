@@ -15,6 +15,11 @@
 //   ONE DELIBERATE DIFFERENCE IN HOW A NUMBER IS WRITTEN, NONE IN WHAT IT IS: a row's solid angle is (2 pi / W)(sin(top) - sin(bottom)) on the CPU. Two near-equal sines subtracted in f32 lose about 5
 //   digits, so the shader writes the same quantity as (2 pi / W) 2 cos(row centre) sin(half a row), an identity. Everything else is the CPU's expression.
 //
+//   THE SECOND KERNEL (GATHER_TABLES_WGSL, registered as H1 to H7 in FLY_ENGINE_VIEW_WIP.md 8.2 AFTER the first kernel's first read and BEFORE this code): the same loop with every trigonometric value taken out of the
+//   kernel. The reason is the first read: on the device that gate runs on, sin and cos are good to an absolute 1.89e-4 (WGSL guarantees 2^-11) and atan2(-0, 1) is pi. The CPU computes in f64 and uploads the sine and
+//   cosine of every pixel centre and sub-sample angle, each row's exact solid angle, and each axis's four loop bounds; the angle of a pixel from the axis is taken from s = 1 - dt by a series (no acos), so exp is the
+//   only function the kernel calls. The first kernel is KEPT unchanged (its text is md5-pinned by the gate), so the comparison between the two is a row.
+//
 //   NO GPU NUMBER WAS READ WHEN THIS FILE WAS WRITTEN. What it does on a device is the gate's section 6 (brain/flyGatherWgsl-selfcheck.mjs), registered as G1 to G9.
 "use strict";
 import { EYE, gatherDetail } from "./flyEyeView.mjs";
@@ -26,17 +31,8 @@ export const GATHER_UNIFORM_FLOATS = 20;
 /** Binding numbers, shared with the runner: 0 out (read_write), 1 uniform, 2 axes (read), 3 cube luminance (read). */
 export const GATHER_BINDINGS = Object.freeze({ out: 0, uniform: 1, axes: 2, luma: 3 });
 
-export const GATHER_WGSL = /* wgsl */ `
-@group(0) @binding(0) var<storage, read_write> outv: array<f32>;
-@group(0) @binding(1) var<uniform> prm: array<vec4<f32>, 5>;
-@group(0) @binding(2) var<storage, read> axes: array<f32>;
-@group(0) @binding(3) var<storage, read> luma: array<f32>;
-
-const DEG: f32 = 0.017453292519943295;
-const PI: f32 = 3.141592653589793;
-const LN2: f32 = 0.6931471805599453;
-
-// (world direction) -> the luminance of the nearest texel: cubeBake.dirToFace's rule and tie order, then flyEngineView.cubeSampler's floor and clamp
+/** The texel lookup both kernels share: cubeBake.dirToFace's rule and tie order, then flyEngineView.cubeSampler's floor and clamp. */
+const TEXEL_WGSL = `// (world direction) -> the luminance of the nearest texel: cubeBake.dirToFace's rule and tie order, then flyEngineView.cubeSampler's floor and clamp
 fn texelLuma(w: vec3<f32>, n: i32) -> f32 {
     let a = abs(w);
     var face = 0;
@@ -52,7 +48,19 @@ fn texelLuma(w: vec3<f32>, n: i32) -> f32 {
     let i = clamp(i32(floor((u + 1.0) * 0.5 * f32(n))), 0, n - 1);
     let j = clamp(i32(floor((v + 1.0) * 0.5 * f32(n))), 0, n - 1);
     return luma[u32(face * n * n + j * n + i)];
-}
+}`;
+
+export const GATHER_WGSL = /* wgsl */ `
+@group(0) @binding(0) var<storage, read_write> outv: array<f32>;
+@group(0) @binding(1) var<uniform> prm: array<vec4<f32>, 5>;
+@group(0) @binding(2) var<storage, read> axes: array<f32>;
+@group(0) @binding(3) var<storage, read> luma: array<f32>;
+
+const DEG: f32 = 0.017453292519943295;
+const PI: f32 = 3.141592653589793;
+const LN2: f32 = 0.6931471805599453;
+
+${TEXEL_WGSL}
 
 // one panorama pixel (column c, row r): the mean of ss x ss sub-sample centres, panoramaFromFunction's own positions, the fly's frame turned to the world by the pose rows
 fn pixelValue(c: i32, r: i32, W: i32, H: i32, ss: i32, n: i32, f: vec3<f32>, l: vec3<f32>, up: vec3<f32>) -> f32 {
@@ -183,6 +191,155 @@ export async function gatherGpu(run, cube, P, axes, settings = {}) {
     const s = gatherSettings(settings), n = axes.length / 3, B = GATHER_BINDINGS;
     const inputs = [{ binding: B.axes, data: packAxes(axes) }, { binding: B.luma, data: packLuma(cube) }];
     const t0 = Date.now(), r = await run({ code: GATHER_WGSL, outCount: 3 * n + 3, uniforms: packUniform(cube, P, n, s), workgroups: Math.ceil(n / GATHER_WG), inputs });
+    const ms = Date.now() - t0;
+    if (!r || !r.ok) return { ok: false, reason: (r && r.reason) || "no result", errors: (r && r.errors) || [], values: new Float64Array(0), pixels: new Int32Array(0), weight: new Float64Array(0), pad: [], raw: [], ms, adapter: r && r.adapter, wroteNothing: false };
+    const raw = Float32Array.from(r.values);
+    return { ok: true, reason: "", errors: r.errors || [], ...unpackGather(raw, n), raw, ms, adapter: r.adapter, wroteNothing: !!r.wroteNothing };
+}
+
+// ============================================================================================================================================================
+// THE SECOND KERNEL: no trigonometry in the shader. Registered (FLY_ENGINE_VIEW_WIP.md 8.2, H1 to H7) before this code existed.
+// ============================================================================================================================================================
+
+/** The widest cone (in degrees of cut x FWHM) the series for the angle is good for: its error is 9e-8 relative at 30 degrees and 1e-12 at 10. */
+export const TABLES_MAX_CONE_DEG = 30;
+/** Binding numbers of the second kernel: the first kernel's 0 to 3, then 4 the per-axis loop bounds (rTop, rBot, c0, nc as f32), 5 the tables. */
+export const GATHER_TABLES_BINDINGS = Object.freeze({ out: 0, uniform: 1, axes: 2, luma: 3, range: 4, tab: 5 });
+
+export const GATHER_TABLES_WGSL = /* wgsl */ `
+@group(0) @binding(0) var<storage, read_write> outv: array<f32>;
+@group(0) @binding(1) var<uniform> prm: array<vec4<f32>, 5>;
+@group(0) @binding(2) var<storage, read> axes: array<f32>;
+@group(0) @binding(3) var<storage, read> luma: array<f32>;
+@group(0) @binding(4) var<storage, read> rng: array<f32>;
+@group(0) @binding(5) var<storage, read> tab: array<f32>;
+
+const DEG: f32 = 0.017453292519943295;
+const LN2: f32 = 0.6931471805599453;
+
+${TEXEL_WGSL}
+
+// one panorama pixel: the mean of ss x ss sub-samples, each direction read from the tables (cos/sin of the sub-sample azimuth and elevation) and turned to the world by the pose rows
+fn pixelValue(c: i32, r: i32, ss: i32, n: i32, f: vec3<f32>, l: vec3<f32>, up: vec3<f32>, oCaS: u32, oSaS: u32, oCeS: u32, oSeS: u32) -> f32 {
+    var s = 0.0;
+    for (var b = 0; b < ss; b++) {
+        let ce = tab[oCeS + u32(r * ss + b)];
+        let se = tab[oSeS + u32(r * ss + b)];
+        for (var a = 0; a < ss; a++) {
+            let d = vec3<f32>(ce * tab[oCaS + u32(c * ss + a)], -ce * tab[oSaS + u32(c * ss + a)], se);
+            s += texelLuma(d.x * f + d.y * l + d.z * up, n);
+        }
+    }
+    return s / f32(ss * ss);
+}
+
+@compute @workgroup_size(${GATHER_WG})
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let k = gid.x;
+    if (k >= u32(prm[1].z)) { return; }
+    let W = i32(prm[0].x);
+    let H = i32(prm[0].y);
+    let ss = i32(prm[0].z);
+    let nn = i32(prm[0].w);
+    let fwhm = prm[1].x;
+    let cosMax = prm[1].w;
+    let f = prm[2].xyz;
+    let l = prm[3].xyz;
+    let up = prm[4].xyz;
+    let ax = axes[3u * k];
+    let ay = axes[3u * k + 1u];
+    let az = axes[3u * k + 2u];
+    let K = 4.0 * LN2 / ((fwhm * DEG) * (fwhm * DEG));
+    let rTop = i32(rng[4u * k]);
+    let rBot = i32(rng[4u * k + 1u]);
+    let c0 = i32(rng[4u * k + 2u]);
+    let nc = i32(rng[4u * k + 3u]);
+    let uW = u32(W);
+    let uH = u32(H);
+    let uS = u32(ss);
+    let oCosAz = 0u;
+    let oSinAz = uW;
+    let oCosEl = 2u * uW;
+    let oSinEl = 2u * uW + uH;
+    let oDO = 2u * uW + 2u * uH;
+    let oCaS = 2u * uW + 3u * uH;
+    let oSaS = oCaS + uW * uS;
+    let oCeS = oSaS + uW * uS;
+    let oSeS = oCeS + uH * uS;
+    var sw = 0.0;
+    var sl = 0.0;
+    var np = 0;
+    for (var r = rTop; r <= rBot; r++) {
+        let ce = tab[oCosEl + u32(r)];
+        let se = tab[oSinEl + u32(r)];
+        let dO = tab[oDO + u32(r)];
+        for (var q = 0; q < nc; q++) {
+            let c = ((c0 + q) % W + W) % W;
+            let dt = ce * (ax * tab[oCosAz + u32(c)] - ay * tab[oSinAz + u32(c)]) + az * se;
+            if (dt < cosMax) { continue; }
+            let s1 = max(1.0 - dt, 0.0);
+            let th2 = s1 * (2.0 + s1 * (1.0 / 3.0 + s1 * (4.0 / 45.0 + s1 * (1.0 / 35.0 + s1 * (16.0 / 1575.0)))));
+            let wgt = exp(-K * th2) * dO;
+            sw += wgt;
+            sl += wgt * pixelValue(c, r, ss, nn, f, l, up, oCaS, oSaS, oCeS, oSeS);
+            np++;
+        }
+    }
+    var val = 0.0;
+    if (sw > 0.0) { val = sl / sw; }
+    outv[3u * k] = val;
+    outv[3u * k + 1u] = f32(np);
+    outv[3u * k + 2u] = sw;
+}
+`;
+
+/** The same settings, and the series' own limit: a cone wider than TABLES_MAX_CONE_DEG is refused. */
+export function gatherSettingsTables(settings = {}) {
+    const s = gatherSettings(settings);
+    if (s.cutFwhm * s.fwhmDeg > TABLES_MAX_CONE_DEG) throw new Error("gatherSettingsTables: a cone of " + (s.cutFwhm * s.fwhmDeg) + " degrees -- the series for the angle is good to " + TABLES_MAX_CONE_DEG);
+    return s;
+}
+/** Where each table starts in the tables buffer, in f32 words: cosAz[W] sinAz[W] cosEl[H] sinEl[H] dO[H] then, per sub-sample, cosAzS[W ss] sinAzS[W ss] cosElS[H ss] sinElS[H ss]. */
+export function tableLayout(width, height, ss) {
+    const W = width, H = height, o = { cosAz: 0, sinAz: W, cosEl: 2 * W, sinEl: 2 * W + H, dO: 2 * W + 2 * H, cosAzS: 2 * W + 3 * H };
+    o.sinAzS = o.cosAzS + W * ss; o.cosElS = o.sinAzS + W * ss; o.sinElS = o.cosElS + H * ss; o.total = o.sinElS + H * ss;
+    return o;
+}
+/** The tables, in f64 then rounded once to f32: the panorama's pixel-centre and sub-sample angles (flyEyeView's own formulas) and each row's exact solid angle (flyEyeView.tables' difference of sines). */
+export function packTables(settings = {}) {
+    const { width: W, height: H, ss } = gatherSettingsTables(settings), L = tableLayout(W, H, ss), out = new Float32Array(L.total), DEG = Math.PI / 180, dAz = 360 / W, dEl = 180 / H;
+    for (let c = 0; c < W; c++) { const a = (-180 + (c + 0.5) * dAz) * DEG; out[L.cosAz + c] = Math.cos(a); out[L.sinAz + c] = Math.sin(a); for (let q = 0; q < ss; q++) { const b = (-180 + (c + (q + 0.5) / ss) * dAz) * DEG; out[L.cosAzS + c * ss + q] = Math.cos(b); out[L.sinAzS + c * ss + q] = Math.sin(b); } }
+    for (let r = 0; r < H; r++) {
+        const e = (90 - (r + 0.5) * dEl) * DEG; out[L.cosEl + r] = Math.cos(e); out[L.sinEl + r] = Math.sin(e);
+        out[L.dO + r] = (2 * Math.PI / W) * (Math.sin((90 - r * dEl) * DEG) - Math.sin((90 - (r + 1) * dEl) * DEG));
+        for (let q = 0; q < ss; q++) { const b = (90 - (r + (q + 0.5) / ss) * dEl) * DEG; out[L.cosElS + r * ss + q] = Math.cos(b); out[L.sinElS + r * ss + q] = Math.sin(b); }
+    }
+    return out;
+}
+/** Each axis's four loop bounds, flyEyeView.gatherDetail's own expressions in f64: [rTop, rBot, c0, nc] as f32 (exact: they are whole numbers well inside 2^24). */
+export function packRanges(axes, settings = {}) {
+    const { width: W, height: H, fwhmDeg, cutFwhm } = gatherSettingsTables(settings), n = axes.length / 3, out = new Float32Array(4 * n), DEG = Math.PI / 180, dEl = 180 / H, dAz = 360 / W, thMax = cutFwhm * fwhmDeg * DEG;
+    const clamp1 = (x) => Math.max(-1, Math.min(1, x));
+    for (let k = 0; k < n; k++) {
+        const ax = axes[3 * k], ay = axes[3 * k + 1], az = axes[3 * k + 2], el = Math.asin(clamp1(az)), polar = Math.abs(el) + thMax >= Math.PI / 2;
+        const rTop = Math.max(0, Math.floor((90 - (el + thMax) / DEG) / dEl)), rBot = Math.min(H - 1, Math.ceil((90 - (el - thMax) / DEG) / dEl));
+        let c0 = 0, nc = W;
+        if (!polar) { const lam = Math.atan2(-ay, ax) / DEG, half = Math.asin(Math.sin(thMax) / Math.cos(el)) / DEG; c0 = Math.floor((lam - half + 180) / dAz) - 1; nc = Math.min(W, Math.ceil((2 * half) / dAz) + 3); }
+        out.set([rTop, rBot, c0, nc], 4 * k);
+    }
+    return out;
+}
+/** The uniform of the second kernel: the first's, with cos(cone radius) (in f64, then rounded once) in the slot the first kernel leaves 0. */
+export function packUniformTables(cube, P, nAxes, settings) {
+    const s = gatherSettingsTables(settings), u = packUniform(cube, P, nAxes, s);
+    u[7] = Math.cos(s.cutFwhm * s.fwhmDeg * Math.PI / 180);
+    return u;
+}
+/** The second kernel through `run`, as gatherGpu is the first: the same return shape. */
+export async function gatherGpuTables(run, cube, P, axes, settings = {}) {
+    const s = gatherSettingsTables(settings), n = axes.length / 3, B = GATHER_TABLES_BINDINGS;
+    const inputs = [{ binding: B.axes, data: packAxes(axes) }, { binding: B.luma, data: packLuma(cube) }, { binding: B.range, data: packRanges(axes, s) }, { binding: B.tab, data: packTables(s) }];
+    const t0 = Date.now(), r = await run({ code: GATHER_TABLES_WGSL, outCount: 3 * n + 3, uniforms: packUniformTables(cube, P, n, s), workgroups: Math.ceil(n / GATHER_WG), inputs });
     const ms = Date.now() - t0;
     if (!r || !r.ok) return { ok: false, reason: (r && r.reason) || "no result", errors: (r && r.errors) || [], values: new Float64Array(0), pixels: new Int32Array(0), weight: new Float64Array(0), pad: [], raw: [], ms, adapter: r && r.adapter, wroteNothing: false };
     const raw = Float32Array.from(r.values);
