@@ -44,17 +44,16 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
 
     // ---- built once: the pipelines (named errors) ----
     const t0 = now(), pipes = {}, code = { pano: T.PANO_WGSL, gather: T.gather2Code("parallel") };
-    try {
-        for (const id of Object.keys(code)) {
-            gpu.pushErrorScope("validation");
-            const shader = gpu.createShaderModule({ code: code[id] });
-            const ci = await shader.getCompilationInfo(), errs = ci.messages.filter((m) => m.type === "error").map((m) => `${m.lineNum}:${m.linePos} ${m.message}`);
-            if (errs.length) { await gpu.popErrorScope(); throw new Error("createPageGather: the WGSL did not compile (" + id + "): " + errs.join("; ")); }
-            pipes[id] = await gpu.createComputePipelineAsync({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
-            const v = await gpu.popErrorScope();
-            if (v) throw new Error("createPageGather: the device rejected the " + id + " pipeline: " + messageOf(v));
-        }
-    } catch (e) { for (const b of bufs) { try { b.destroy(); } catch { /* already gone */ } } throw e; }
+    // no buffer has been made yet, so a failure here has nothing to clean up (the gate asserts `no buffer made`)
+    for (const id of Object.keys(code)) {
+        gpu.pushErrorScope("validation");
+        const shader = gpu.createShaderModule({ code: code[id] });
+        const ci = await shader.getCompilationInfo(), errs = ci.messages.filter((m) => m.type === "error").map((m) => `${m.lineNum}:${m.linePos} ${m.message}`);
+        if (errs.length) { await gpu.popErrorScope(); throw new Error("createPageGather: the WGSL did not compile (" + id + "): " + errs.join("; ")); }
+        pipes[id] = await gpu.createComputePipelineAsync({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
+        const v = await gpu.popErrorScope();
+        if (v) throw new Error("createPageGather: the device rejected the " + id + " pipeline: " + messageOf(v));
+    }
     const t1 = now();
 
     // ---- uploaded once: the inputs, the buffers and the bind groups ----

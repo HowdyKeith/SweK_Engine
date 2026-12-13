@@ -53,13 +53,14 @@ export function bodyAccuracy(a, b) {
 }
 
 /**
- * Accuracy, once and untimed. The output is reset to the sentinel, a GPU frame runs and its raw words are read for LIVENESS (every one of the 3n words must differ from the sentinel, the 3 spare words must equal it);
+ * Accuracy, once and untimed. The output is reset to the sentinel AND the luminance buffer is filled with it (so that only THIS GPU frame's own luminance passes can make the picture right: the CPU frame's
+ * earlier write into the same buffer cannot stand in for them; a sweep found a luminance pass that never ran passing this check without the fill), a GPU frame runs and its raw words are read for LIVENESS (every one of the 3n words must differ from the sentinel, the 3 spare words must equal it);
  * then a cube is captured by the engine, the CPU twin gathers it (f64: panoramaFromCube then gatherDetail), and the CPU frame's route (packLuma, upload, the same gather) gathers it too.
  * Returns { vsTwin: the GPU frame against the twin (bodyAccuracy), cpuVsTwin: the CPU frame against the twin, routesMaxPct: the largest |GPU frame - CPU frame| over EVERY axis in percent of full scale,
  *           live: { words, written, spareUntouched, n }, mean: the twin's mean eye value, nonzero: how many of the n twin values are above zero }.
  */
 export async function measureWholeAccuracy(h) {
-    h.resetOut();
+    h.resetOut(); h.poisonLuma();
     const raw = await h.gpuFrameRaw(), n = h.n, gpu = h.unpack(raw);
     let written = 0;
     for (let k = 0; k < 3 * n; k++) if (raw[k] !== PAGE_SENTINEL) written++;
@@ -100,6 +101,8 @@ export function makeWholeHandle(env) {
         twin: (cube) => gatherCpu(cube, P, axes),
         unpack: (raw) => gather.unpack(raw),
         resetOut: () => gather.resetOut(),
+        /** Fills the luminance pass's buffer with the sentinel (the accuracy check does it before the GPU frame, so only that frame's own luminance passes can fill it). */
+        poisonLuma: () => gpu.queue.writeBuffer(pass.buffer, 0, new Float32Array(pass.words).fill(PAGE_SENTINEL)),
         destroy() { try { gather.destroy(); } catch { /* the device is going away */ } base.destroy(); },
     };
 }
