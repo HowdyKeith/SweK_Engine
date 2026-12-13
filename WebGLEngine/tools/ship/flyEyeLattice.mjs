@@ -55,7 +55,8 @@ export const variantIds = (variant) => (variant === "both" ? ["mosaic", "smooth"
 
 // ---- Zhao's map stays outside -----------------------------------------------------------------------------------------------------------------------------------
 
-const insideOf = (root, p) => { const r = path.relative(root, p); return r !== ".." && !r.startsWith(".." + path.sep) && !path.isAbsolute(r); };   // win32-ok: only a leading ".." + path.sep is read, so the backslashes are the platform's own; "" is the root itself
+/** Is `p` inside `root` (or the root itself)? Either separator is read as one: win32's path.relative answers "..\\x" where posix answers "../x", and a probe that spells every relative path with backslashes on a posix box (winPathShim) showed the guard reading a map OUTSIDE the repository as inside it. The one thing given up: on posix a file INSIDE the repository whose own name starts with "..\\" would be read as outside. `rel` is path.relative, a parameter so a gate can hand in the other spelling. */
+export const insideOf = (root, p, rel = path.relative) => { const r = rel(root, p).replace(/\\/g, "/"); return r !== ".." && !r.startsWith("../") && !path.isAbsolute(r); };   // win32-ok: the separators are normalised before the leading ".." is read; "" is the root itself
 const realOrSelf = (p) => { let q = path.resolve(p); const tail = []; for (;;) { try { return path.join(fs.realpathSync(q), ...tail); } catch { const up = path.dirname(q); if (up === q) return path.resolve(p); tail.unshift(path.basename(q)); q = up; } } };
 export const repoRoot = () => { try { return fs.realpathSync(execFileSync("git", ["-C", ENG, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()); } catch { return fs.realpathSync(path.dirname(ENG)); } };
 

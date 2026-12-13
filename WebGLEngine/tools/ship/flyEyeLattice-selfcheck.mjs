@@ -16,7 +16,32 @@
 //
 // DISCIPLINE: the `----` lines carry the numbers. Until this gate was committed I read its PASS and FAIL rows only (`| grep -v '  ----  '`).
 //
-// SABOTAGE LOG: (filled in after the sweep)
+// ADDED AFTER THE READ (register 11.2): section 2 also gates crispFrames, blurFrames and squareAtContrast, and section 6 prints the controls (the paper's square at the ball's contrasts, the crisp ball, the crisp ball blurred) beside the forecasts.
+//
+// SABOTAGE LOG (2026-12-13; 162 mutants, then Z15-Z18 for the final insideOf of tools/ship/flyEyeLattice.mjs, one at a time in a scratch copy of the tree, two workers, each gate run stopped at its first red row, the module restored and its md5 checked after every one):
+//   readOptions O1-O37 (--out not needed, the name pattern or length widened, a source or variant dropped, every range's bounds moved or made exclusive, whole-number and even-pano checks off, every default changed, the defaults not frozen,
+//     both variants as one or in the other order, NaN accepted, each option read as its default, the spec taking a flag, STIMULI without the pass), loadRealEye Z1-Z14 (the map inside the repository allowed, the --out check off, both through
+//     links off, the commit unchecked or inverted, two columns enough, one good column enough, a dir of two numbers, the eye's z flipped, the parent directory taken as inside, the root taken as outside, an unreadable map let through,
+//     a missing columns list), loadUnits and keyValues U1 K1-K3, runExperiment X1-X15 (the frame counts unchecked, RECEDE not reversed or reversing the loom in place, the baseline at the registered speed or never read, the series never kept
+//     or keyed the other way, every flight read with the loom's angles, handed-in maps ignored, the speed not given to the flights, the pass fed the loom's values, a unit dropped, only the first variant, the default speed, the loom read as
+//     the recede), the controls C1-C20, forecastRows T1-T24 (each forecast on the wrong reading, every and some swapped, the comparison reversed, the real run graded as generic, verdicts inverted, a spike counted at 0), formatReport R1-R7,
+//     resultJson J1-J11 (a real map writing the series, the strip keeping it, each field dropped), the engine path N1-N12 (batches of 20, the flights swapped or split the wrong way, the panorama as high as wide, the size not passed,
+//     the batch's slice overlapping, device errors or a render that did not run let through, the cube not unpacked, the eye moved, the ground on, the first cube for every scene), the command L1-L18.
+//   FIRST SWEEP: 130 red, 32 green, 0 crash. The 32: Z4 (an --out through a link), Z7-Z10 and Z14 (the map's columns: two enough, one good enough, a dir of two numbers, z flipped, no columns list), Z11 (the parent directory), U1 (the left
+//     units), K1-K3 (the panorama's shape and samples), X5, X8, X9, X12, X14, X15 (readings, angles, maps, units and the default speed: on the 300 cm/s flights the model never responds, so a reading made wrongly was the same silent
+//     reading made rightly), C6, C9, C10, C13, C15 (the blur's width, its second axis, its edge, its default and its reach), T21 (F6 with an engine run holding only one of the key's variants), J2 and J7 (the strip keeping the series,
+//     the name), N3, N4 and N12 (the engine's flights split, the panorama's height, one cube for every scene: uniform grey cubes cannot say which scene's cube went where), L3, L15 (no trailing newline), L17, O22 (the defaults not frozen).
+//     Each got a row in the sections marked ADDED AFTER THE FIRST SWEEP: the disc flight at 100 cm/s (the model responds: 20 spikes in the key's loom mosaic, 40 in the smooth, the recede 0) read by hand; a graded stub whose cube is a
+//     texture moving with the ball's distance; the kernel's own standard deviation (2.217 against 2.227 pixels); an --out through a symlink; a map in the PARENT of the root. X12 survived once more: dropping the first of 57 units
+//     changes nothing a flight shows (nor do the first ten), so it needed a row with the LAST 19 units, whose N_act peaks at 2 and at 1 with one fewer. Two of my first rows were wrong: the last frame of the 300 cm/s loom has the
+//     eye INSIDE the ball (the row indexed it), and a zero-width blur divided by zero (the gate found it; the module now returns copies).
+//   SECOND SWEEP (106 rows): 160 red, 2 green, 0 crash, the module's md5 unchanged. The two green are EQUIVALENT in what the command does, said plainly: L17 replaces geo.pass by a copy of itself (geo.loom.map((q, i) => geo.pass[i])), and
+//     L3 keeps the series in memory for a real map, which the json's writer strips either way (J1 and J2 are the guards that bind, and are red). X6, X7 and X10 go red through the uncaught-exception row, not a named one: the gate's own
+//     section-2 setup reads Xs.series and the 157-frame flights, which they break.
+//   THE WIN32 PROBE (winPathLintCmd --probe --changed, after the sweeps): this gate was RED ONLY UNDER THE WIN32 SPELLING, 7 rows of section 4. The shim spells every path.relative with backslashes while path.sep stays "/", and the
+//     module's insideOf read only ".." + path.sep, so a map OUTSIDE the repository looked inside it. On the rig path.sep is a backslash and the old code was right there; the shim is a candidate, not a verdict (its own header says so),
+//     but the cost of reading either separator is nothing, so insideOf now does (and is exported, with path.relative as a parameter, so a row hands it both spellings: the INSIDEOF row). One corner given up, said in the module: on posix a file
+//     INSIDE the repository whose name starts with "..\" reads as outside. Re-run: 107 rows, 0 red plain and 0 red under the shim; all 18 loadRealEye mutants (Z1-Z18, six of them new for the new code) red against the final module.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -65,6 +90,8 @@ sec("1. THE OPTIONS");
     for (const [o, what] of edge) { const r = R({ "--out": "x", ...o }); ok(`the edge of the range is accepted: ${what}`, holds(() => r.ok), r.message || ""); }
     ok("the spec names exactly these eight options, takes no flag, and a typo is refused with the nearest named", holds(() => { const k = Object.keys(L.LATTICE_SPEC.values).sort().join(" "), p = parseArgs(["--varient", "both"], L.LATTICE_SPEC); return k === "--eyemap --name --out --pano --size --source --speed --variant" && L.LATTICE_SPEC.flags.length === 0 && /did you mean --variant/.test(p.errors.join("|")); }));
     ok("variantIds: both is mosaic then smooth; the others are themselves", holds(() => sameArr(L.variantIds("both"), ["mosaic", "smooth"]) && sameArr(L.variantIds("mosaic"), ["mosaic"]) && sameArr(L.variantIds("smooth"), ["smooth"]) && sameArr(L.STIMULI, ["loom", "recede", "pass"])));
+    // ADDED AFTER THE FIRST SWEEP (O22 survived: nothing asked whether the defaults are frozen)
+    ok("the defaults, the stimuli and the option spec are frozen (a caller cannot change what the command defaults to)", holds(() => Object.isFrozen(L.LATTICE_DEFAULTS) && Object.isFrozen(L.STIMULI) && Object.isFrozen(L.LATTICE_SPEC)));
 }
 
 // ============================================================================================================================================
@@ -115,6 +142,31 @@ const X = L.runExperiment({ eye, units, values: vals, variants: ["mosaic", "smoo
     ok("a map handed in is the one used: the reading equals one made here by hand with the three-cell map's frames, and that map is not the generic eye's", holds(() => !sameArr(farM.idx, mapsM.idx) && deepEq(Xf.variants.mosaic.loom, (() => { const fr = vals.loom.map((v) => B.eyeFrame(farM, v)); return B.readRun(M.runLattice(fr, units), geo.loom.map((r) => r.theta)); })())));
     const X3 = L.runExperiment({ eye, units, values: vals, variants: ["mosaic"], speed: SPEED });
     ok("with no maps handed in they are made from the eye (the same reading as with the generic eye's maps handed in)", holds(() => deepEq(X3.variants.mosaic, X.variants.mosaic)));
+    // ADDED AFTER THE FIRST SWEEP (X5, X8, X9, X12, X14, X15, K1 to K3, U1, C6, C9, C10, C13, C15 survived: the 300 cm/s flights are too short for the model to respond, so a reading made wrongly was the same silent reading made rightly)
+    const P0g = V.makePose(), hand = (map, stim, vv, geoX) => B.readRun(M.runLattice((stim === "recede" ? [...vv.loom].reverse() : vv[stim]).map((x) => B.eyeFrame(map, x)), units), geoX[stim].map((q) => q.theta));
+    const geoR = { ...geo100, recede: B.stimulus("recede", { speed: 100 }) }, sq100 = M.loomingSquare({ rv: 1.5 / 100 });
+    const handAll = ["mosaic", "smooth"].every((kind) => ["loom", "recede", "pass"].every((st) => deepEq(Xs.variants[kind][st], hand(kind === "mosaic" ? mapsM : mapsS, st, synth, geoR)))) && deepEq(Xs.baseline, B.readRun(M.runLattice(sq100.frames, units), sq100.theta));
+    ok("on a flight the model RESPONDS to (the crisp disc, 100 cm/s) every reading of runExperiment equals one made here by hand, both variants and all three flights, and the paper's square's too; the loom fires, the recede is silent, and the baseline fires (so a reading made on the wrong frames, the wrong angles or the wrong units could not be the same)", holds(() => handAll && Xs.variants.mosaic.loom.spikes > 0 && Xs.variants.smooth.loom.spikes > 0 && Xs.variants.mosaic.recede.spikes === 0 && Xs.variants.smooth.recede.spikes === 0 && Xs.baseline.spikes > 0 && Xs.baseline.firstTheta !== null), `loom ${Xs.variants.mosaic.loom.spikes} / ${Xs.variants.smooth.loom.spikes} spikes, recede ${Xs.variants.mosaic.recede.spikes}, baseline ${Xs.baseline.spikes} spikes, first at ${Xs.baseline.firstTheta}`);
+    const Xp = L.runExperiment({ eye, units, values: { loom: synth.loom, pass: synth.loom }, variants: ["smooth"], speed: 100 });
+    ok("each flight is read with ITS OWN angles: the loom's disc handed in as the pass fires, and its first spike's angle is the pass's constant 30 degrees, not the loom's growing one", holds(() => Xp.variants.smooth.pass.spikes > 0 && Math.abs(Xp.variants.smooth.pass.firstTheta - 30) < 1e-9 && Xp.variants.smooth.loom.firstTheta !== Xp.variants.smooth.pass.firstTheta), `pass first at ${Xp.variants.smooth.pass.firstTheta}, loom first at ${Xp.variants.smooth.loom.firstTheta}`);
+    const Xmap = L.runExperiment({ eye, units, values: synth, variants: ["mosaic"], speed: 100, maps: { mosaic: mapsS } });
+    ok("a map handed in is the one used, on a flight that responds: the smooth map handed in under the name mosaic gives the smooth's own reading by hand, and not the mosaic map's", holds(() => deepEq(Xmap.variants.mosaic.loom, hand(mapsS, "loom", synth, geoR)) && deepEq(Xmap.variants.mosaic.pass, hand(mapsS, "pass", synth, geoR)) && !deepEq(Xmap.variants.mosaic.loom, hand(mapsM, "loom", synth, geoR))));
+    // X12 (one unit dropped) survived the first re-sweep too: dropping unit 0 of 57 changes nothing the disc flight shows (the first 10 units can all go). With the LAST 19 units the reading does depend on every unit: N_act peaks at 2, and at 1 with one fewer.
+    const u19 = units.slice(38), Xu = L.runExperiment({ eye, units: u19, values: synth, variants: ["smooth"], speed: 100 }), handU = (uu) => B.readRun(M.runLattice(synth.loom.map((x) => B.eyeFrame(mapsS, x)), uu), geoR.loom.map((q) => q.theta));
+    ok("the units handed in are ALL the units the model gets: with 19 units (the last 19 of the 57) the reading equals one made by hand with those 19, its N_act peaks at 2, and with one fewer unit the same flight peaks at 1 (so a dropped unit would show)", holds(() => deepEq(Xu.variants.smooth.loom, handU(u19)) && Xu.variants.smooth.loom.nActMax === 2 && handU(u19.slice(1)).nActMax === 1), `peak ${Xu.variants.smooth.loom.nActMax}, with one fewer ${handU(u19.slice(1)).nActMax}`);
+    let eDef = ""; try { L.runExperiment({ eye, units, values: vals, variants: ["mosaic"] }); } catch (e) { eDef = e.message; }
+    ok("with no speed given the flights are the registered 30 cm/s ones (157 frames): 17 frames of values are refused naming 157 and 157", /17 loom and 17 pass frames, the flights have 157 and 157/.test(eDef), eDef.slice(0, 100));
+    const kvDirect = V.keyEyeView(B.sceneOf(P0g, geo.loom[3]), P0g, eye, { width: 128, height: 64, ss: 2 }).values, kvNo = V.keyEyeView(B.sceneOf(P0g, geo.loom[3]), P0g, eye, { width: 128, height: 128, ss: 2 }).values, kvSs1 = V.keyEyeView(B.sceneOf(P0g, geo.loom[3]), P0g, eye, { width: 128, height: 64, ss: 1 }).values, kvHalf = V.keyEyeView(B.sceneOf(P0g, geo.loom[3]), P0g, eye, { width: 64, height: 64, ss: 2 }).values;
+    ok("keyValues is the answer key's eye view of the scene at a panorama of `pano` x `pano / 2` with 2 x 2 samples (equal, value for value, to the direct call), and not the same at another height, width or sample count (so the three are told apart)", holds(() => sameArr(vals.loom[3], kvDirect) && !sameArr(kvDirect, kvNo) && !sameArr(kvDirect, kvSs1) && !sameArr(kvDirect, kvHalf)));
+    ok("loadUnits() with no side is the right side's 57 units, the same as loadUnits(\"R\") (and not the left side's)", holds(() => L.loadUnits().length === 57 && deepEq(L.loadUnits(), L.loadUnits("R")) && !deepEq(L.loadUnits("L"), L.loadUnits("R"))));
+    // blurFrames, harder: the kernel's own width, its isotropy, its reach, its edge and its default
+    const colI = (k) => imp.data[(75 + k) * 200 + 100];
+    let m0 = 0, m2 = 0; for (let k = -12; k <= 12; k++) { const v = imp.data[75 * 200 + 100 + k]; m0 += v; m2 += k * k * v; }
+    const sigPx = 5 / 2.354820045 / pxDeg;
+    ok("blurFrames: the kernel's own width is the eye's: the standard deviation of one row of the impulse response is 5 / 2.3548 degrees over the centre's pixel pitch (2.23 pixels) to 0.03 pixel", holds(() => Math.abs(Math.sqrt(m2 / m0) - sigPx) < 0.03), `${Math.sqrt(m2 / m0).toFixed(3)} against ${sigPx.toFixed(3)} pixels`);
+    ok("blurFrames is isotropic (a column of the impulse response is the row of it, to 1e-7), reaches 3 sigma (7 pixels) and not beyond (the 8th is exactly 0), and its default width is 5 degrees", holds(() => [1, 2, 3, 4, 5, 6, 7].every((k) => Math.abs(colI(k) - rowI(100 + k)) < 1e-7 && rowI(100 + k) > 0) && rowI(108) === 0 && colI(8) === 0 && sameArr(L.blurFrames([{ w: 200, h: 150, data: bl(1) }])[0].data, imp.data)));
+    const edgeF = new Float32Array(30000); edgeF[75 * 200 + 199] = 1; const edgeO = L.blurFrames([{ w: 200, h: 150, data: edgeF }])[0];
+    ok("blurFrames clamps at the edge, it does not wrap: a bright pixel on the right edge puts nothing on the left edge (column 0 is exactly 0) and leaves the right edge's own pixel bright", holds(() => edgeO.data[75 * 200] === 0 && edgeO.data[75 * 200 + 199] > 0.1));
 }
 
 // ============================================================================================================================================
@@ -143,6 +195,9 @@ const G = (key, engine = null, eyeKind = "generic") => ({ eyeKind, speed: 30, un
     ok("formatReport: a real-map run says aggregates only and names no cell, and a run with the key alone says so in its source", holds(() => /a map handed in from outside the repository \(aggregates only below\)/.test(L.formatReport(G(mkRes({ mosaic: vr() }), null, "real"))[0]) && /source answer key$/.test(L.formatReport(G(mkRes({ mosaic: vr() })))[0])));
     const jg = L.resultJson(full, { name: "t", source: "both" }), jr = L.resultJson(G(mkRes({ mosaic: vr(fire(60)) }), null, "real"), { name: "t", source: "key" });
     ok("resultJson: a generic run carries the series (key and engine); a REAL-MAP run carries no `series` key at all and says aggregates only; both carry the forecasts' verdicts and the readings", holds(() => ("series" in jg) && jg.eye === "generic" && jg.source === "both" && jg.forecasts.length === 8 && jg.forecasts.every((f) => /^(HELD|MISSED|n\/a)$/.test(f.verdict)) && jg.key.variants.mosaic.loom.spikes === 3 && jg.engine.variants.smooth.loom.firstTheta === 73 && !("series" in jr) && jr.eye === "real map (aggregates only)" && jr.engine === null && jr.forecasts.length === 8));
+    // ADDED AFTER THE FIRST SWEEP (J2, J7, T21 survived)
+    ok("resultJson: a real-map run has the word `series` NOWHERE in its json (not in the key's or the engine's readings either), the name and the speed and the unit count are the run's", holds(() => !JSON.stringify(jr).includes("series") && jg.name === "t" && jr.name === "t" && jg.speed === 30 && jg.units === 57 && JSON.stringify(jg.key).includes("series") === false));
+    ok("F6 with the engine's run having only ONE of the key's two variants reads the one it has (no throw): held when they agree on it, missed when they differ on it", holds(() => { const key = mkRes({ mosaic: vr(fire(60), rd0(), rd0()), smooth: vr(fire(60), rd0(), rd0()) }); return row(G(key, mkRes({ mosaic: vr(fire(61), rd0(), rd0()) })), "F6").held === true && row(G(key, mkRes({ mosaic: vr(rd0(), rd0(), rd0()) })), "F6").held === false; }));
 }
 
 // ============================================================================================================================================
@@ -163,23 +218,40 @@ fs.writeFileSync(mapOut, synth()); fs.writeFileSync(mapIn, synth());
     const r = (f) => L.loadRealEye({ eyemapPath: path.join(outside, f), outDir: path.join(outside, "res"), root });
     ok("a map from another commit is refused naming both commits; a map with no columns, columns without a dir, an unreadable file, a missing file: refused, each by name", holds(() => /the map is from commit 0000000000000000000000000000000000000000, Part 46 names 99d2a43/.test(r("other.json").message) && /no columns with a dir/.test(r("nocols.json").message) && /no columns with a dir/.test(r("nodir.json").message) && /could not be read/.test(r("junk.json").message) && /could not be read/.test(r("missing.json").message) && ["other.json", "nocols.json", "nodir.json", "junk.json", "missing.json"].every((f) => !r(f).ok)));
     ok("the repository root the command asks is the git top level (this repository's, one level above WebGLEngine)", holds(() => fs.realpathSync(L.repoRoot()) === fs.realpathSync(path.dirname(ENG)) || fs.existsSync(path.join(L.repoRoot(), "WebGLEngine"))));
+    // ADDED AFTER THE WIN32 PROBE (winPathLint --probe read this gate red under the win32 spelling, 7 rows: path.relative answered with backslashes while path.sep stayed "/"): insideOf reads either separator
+    const rel = (v) => () => v;
+    ok("insideOf reads either separator: a relative path of ../x or ..\\x is OUTSIDE, x/y or x\\y is INSIDE, the root itself (empty) is inside, `..` alone is outside, `..foo\\x` (a name that merely starts with two dots) is inside, an absolute answer (another drive) is outside", holds(() => [["../x", false], ["..\\x", false], ["..", false], ["x/y", true], ["x\\y", true], ["", true], ["..foo\\x", true], ["..foo/x", true], ["../../a\\b", false]].every(([v, want]) => L.insideOf("/r", "/p", rel(v)) === want) && L.insideOf("/r", "/p", rel("/abs/x")) === false));
+    // ADDED AFTER THE FIRST SWEEP (Z4, Z7 to Z11, Z14 survived)
+    const synthCols = JSON.parse(synth()).columns, mk = (cols) => { const f = path.join(outside, "x" + Math.random().toString(36).slice(2) + ".json"); fs.writeFileSync(f, JSON.stringify({ commit: C.CAL.eyemapCommit, columns: cols })); return f; };
+    const rx = (f) => L.loadRealEye({ eyemapPath: f, outDir: path.join(outside, "res"), root });
+    ok("a map's columns are checked all of them: two columns are too few (three are enough), ONE column without a dir among good ones refuses the map, a dir of two numbers or of four refuses it, and a map with no `columns` at all is refused by name (not a crash)", holds(() => !rx(mk(synthCols.slice(0, 2))).ok && rx(mk(synthCols.slice(0, 3))).ok && !rx(mk([...synthCols.slice(0, 5), { mi1: 9 }])).ok && !rx(mk([...synthCols.slice(0, 5), { mi1: 9, dir: [1, 0] }])).ok && !rx(mk([...synthCols.slice(0, 5), { mi1: 9, dir: [1, 0, 0, 0] }])).ok && (() => { const f = path.join(outside, "nokey.json"); fs.writeFileSync(f, JSON.stringify({ commit: C.CAL.eyemapCommit })); const q = rx(f); return !q.ok && /no columns with a dir/.test(q.message); })()));
+    const ref60 = F.latticeFromDirections(synthCols.map((c) => c.dir));
+    ok("the eye is built from the map's columns as given: its cell directions are, value for value, those latticeFromDirections makes of the same 60 directions (nothing flipped, nothing reordered)", holds(() => good.ok && sameArr(good.eye.dirs, ref60.dirs) && sameArr(good.eye.axis, ref60.axis)));
+    const parentMap = path.join(tmp, "parentmap.json"); fs.writeFileSync(parentMap, synth());
+    ok("a map or an --out in the PARENT of the repository's root is outside it (accepted): the walk up one level is not `inside`", holds(() => L.loadRealEye({ eyemapPath: parentMap, outDir: path.join(outside, "res"), root }).ok && L.loadRealEye({ eyemapPath: mapOut, outDir: tmp, root }).ok && L.loadRealEye({ eyemapPath: mapOut, outDir: path.join(tmp, "elsewhere"), root }).ok));
+    let linkedOut = null; try { fs.symlinkSync(root, path.join(outside, "rootlink")); linkedOut = L.loadRealEye({ eyemapPath: mapOut, outDir: path.join(outside, "rootlink", "newdir"), root }); } catch { linkedOut = "skipped"; }
+    ok("an --out reached through a SYMLINK that points into the repository is refused too, though the folder under it does not exist yet (the real path of its nearest existing parent is asked)", linkedOut === "skipped" || (!linkedOut.ok && /--out .* is inside this repository and --eyemap was given/.test(linkedOut.message)), linkedOut === "skipped" ? "SKIP: no symlinks here" : "");
 }
 
 // ============================================================================================================================================
 sec("5. THE COMMAND");
 const hk = path.join(tmp, "hook"); fs.mkdirSync(hk, { recursive: true });
 {
+    // ADDED AFTER THE FIRST SWEEP (N3, N4, N12 survived: uniform grey cubes cannot say which scene's cube went where): a graded stub, whose cube for a scene is a moving texture that depends on the ball's distance (a grating whose phase runs with it), the same code in the stub and here.
+    function gradedFaces(s, dd) { return Array.from({ length: 6 }, (_, k) => { const f = new Float32Array(s * s * 3); for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const v = 0.5 + 0.35 * Math.sin(0.7 * (i + 2 * j + 3 * k) + 0.8 * dd); for (let c = 0; c < 3; c++) f[(j * s + i) * 3 + c] = v; } return f; }); }
     const stubHarness = path.join(hk, "harness-stub.mjs"), hooks = path.join(hk, "hooks.mjs"), reg = path.join(hk, "register.mjs");
     const u = (p) => JSON.stringify(pathToFileURL(p).href);
     fs.writeFileSync(stubHarness, `import fs from "node:fs";
 import * as V from ${u(path.join(ENG, "brain", "flyEngineView.mjs"))};
 const mode = process.env.LAT_STUB || "ok";
+const gradedFaces = ${gradedFaces.toString()};
 export function webgpuSkipReason() { return mode === "nopath" ? "stub: this machine has no render path" : null; }
 export async function runInEngineOrigin(o) {
     if (process.env.LAT_MARK) fs.appendFileSync(process.env.LAT_MARK, JSON.stringify({ scenes: o.args.scenes.length, eye: o.args.eye, size: o.args.size, ground: o.args.scenes.map((s) => s.ground).every((g) => g === false), balls: o.args.scenes.every((s) => s.balls.length === 1), first: o.args.scenes[0].balls[0].c, timeoutMs: o.timeoutMs }) + "\\n");
     if (mode === "norun") return { ok: false, reason: "stub: the page did not run", result: { errs: [], cubes: [] } };
     if (mode === "errs") return { ok: true, result: { errs: ["stub: a device error"], cubes: [] } };
     const s = o.args.size, faces = Array.from({ length: 6 }, () => new Float32Array(s * s * 3).fill(0.5));
+    if (mode === "graded") return { ok: true, result: { errs: [], cubes: o.args.scenes.map((sc) => V.packCube({ size: s, faces: gradedFaces(s, Math.hypot(...sc.balls[0].c.map((x, m) => x - o.args.eye[m]))) })) } };
     return { ok: true, result: { errs: [], cubes: o.args.scenes.map(() => V.packCube({ size: s, faces })) } };
 }
 `);
@@ -234,6 +306,15 @@ export async function runInEngineOrigin(o) {
     ok("the engine's uniform grey cubes give a still scene: no spike in any flight (a render that shows nothing moving is silent) and N_act 0 throughout, against the key's moving ball", holds(() => ["loom", "recede", "pass"].every((s) => EJ.engine.variants.mosaic[s].spikes === 0 && EJ.engine.variants.mosaic[s].nActMax === 0)));
     const eo = hrun(["--out", path.join(tmp, "e2"), "--name", "e", "--source", "engine", "--speed", "300", "--size", "16", "--pano", "128", "--variant", "smooth"], { LAT_MARK: path.join(tmp, "markE2") });
     ok("--source engine alone: exit 0, the json's key reading is still made (the answer key is always run: F6 needs it) and the engine's is there, F6 graded", holds(() => { const j = rd(path.join(tmp, "e2", "e-lattice.json")); return eo.status === 0 && j.source === "engine" && j.key && j.engine && j.forecasts.find((f) => f.id === "F6").verdict !== "n/a"; }));
+    // ADDED AFTER THE FIRST SWEEP: the engine's values, scene for scene, through a graded stub
+    const gr = hrun(["--out", path.join(tmp, "g1"), "--name", "g", "--source", "engine", "--speed", "100", "--size", "16", "--pano", "128", "--variant", "mosaic"], { LAT_STUB: "graded", LAT_MARK: path.join(tmp, "markG") });
+    const GJ = fs.existsSync(path.join(tmp, "g1", "g-lattice.json")) ? rd(path.join(tmp, "g1", "g-lattice.json")) : null;
+    const rowsG = [...B.stimulus("loom", { speed: 100 }), ...B.stimulus("pass", { speed: 100 })], PG = V.makePose(), nLg = B.stimulus("loom", { speed: 100 }).length;
+    const valsG = rowsG.map((row2) => { const sc = B.sceneOf(PG, row2), dd = Math.hypot(...sc.balls[0].c.map((x, m) => x - PG.eye[m])); return F.eyeView(V.panoramaFromCube(V.unpackCube(V.packCube({ size: 16, faces: gradedFaces(16, dd) })), PG, { width: 128, height: 64, ss: 2 }), eye); });
+    const expG = L.runExperiment({ eye, units, values: { loom: valsG.slice(0, nLg), pass: valsG.slice(nLg) }, variants: ["mosaic"], speed: 100, keepSeries: true });
+    const peakG = Math.max(...Object.values(expG.series).map((a) => Math.max(...Array.from(a))));
+    ok("the engine's values are, scene for scene, what a render of THAT scene gives: through a stub whose cube is a texture moving with the ball's distance, the command's engine readings AND its engine N_act series equal ones made here by hand from the same cubes (the loom's frames first, then the pass's, the panorama 128 x 64, the model responding: N_act peaks above 0)", holds(() => gr.status === 0 && peakG > 0 && deepEq(GJ.engine.variants.mosaic, JSON.parse(JSON.stringify(expG.variants.mosaic))) && deepEq(GJ.series.engine, JSON.parse(JSON.stringify(expG.series)))), `exit ${gr.status}, hand N_act peak ${peakG}`);
+    ok("its json file ends in a newline (a text file), and it is one JSON document", holds(() => { const t = fs.readFileSync(path.join(k1, "k-lattice.json"), "utf8"); return t.endsWith("}\n") && t.indexOf("\n") === t.length - 1; }));
     const np = hrun(["--out", path.join(tmp, "np"), "--source", "engine", "--speed", "300"], { LAT_STUB: "nopath", LAT_MARK: path.join(tmp, "markNp") }), npk = hrun(["--out", path.join(tmp, "npk"), "--source", "key", "--speed", "300", "--pano", "128"], { LAT_STUB: "nopath", LAT_MARK: path.join(tmp, "markNpk") });
     ok("a machine with no render path: --source engine is exit 3 with the reason, writes nothing and never asks for a render; --source key does not care (exit 0)", np.status === 3 && /no render path on this machine: stub: this machine has no render path/.test(np.stderr) && !fs.existsSync(path.join(tmp, "np")) && !fs.existsSync(path.join(tmp, "markNp")) && npk.status === 0, `${np.status} ${np.stderr.trim().slice(0, 100)}`);
     const nr = hrun(["--out", path.join(tmp, "nr"), "--source", "both", "--speed", "300", "--pano", "128"], { LAT_STUB: "norun" }), ee = hrun(["--out", path.join(tmp, "ee"), "--source", "both", "--speed", "300", "--pano", "128"], { LAT_STUB: "errs" });
