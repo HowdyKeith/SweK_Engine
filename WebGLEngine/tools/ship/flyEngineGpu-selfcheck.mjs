@@ -1,0 +1,365 @@
+// WebGLEngine/tools/ship/flyEngineGpu-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). Run: node tools/ship/flyEngineGpu-selfcheck.mjs
+//
+// THE GATE OF tools/ship/flyEngineGpu.mjs (registered first: brain/FLY_ENGINE_VIEW_WIP.md section 10, committed at acf78fe5b before the command existed; the forecasts F1 to F8 are there).
+//   1  THE OPTIONS        readOptions: the defaults, every option read, every refusal by name, the edges of each range, the ball guard (and its one-frame exemption), the spec, kernelIds
+//   2  THE FLIGHT         flightViews: frame 0 is the start, t, the eyes on one line to the ball, the heading kept, the ball at fly azimuth 60 / elevation 10 and the distance asked, p1's pose, one frame
+//   3  THE COMPARISON     worstCells, kernelSpec, runGpuFlight's refusals (before any handle is made), forecastRows at every boundary (and n/a), formatReport
+//   4  THE LOOP           runGpuFlight against a FAKE handle (a scripted clock; the real CPU twin): build once and upload once per kernel, then per frame writeInput of THAT frame's luminance, dispatch, readback;
+//                         the comparison follows the frame (a stale output is seen), the clock, the handle destroyed when a dispatch throws
+//   5  THE DEVICE         (when this machine has one) a counting wrapper on the device: the pipeline and the shader are made once however many frames, no buffer per frame; each frame's GPU numbers follow THAT frame's
+//                         cube (the gather is linear in the luminance: a cube scaled by s gives s x the numbers); the resident answer on a mid-flight frame equals the single-shot runner's, bit for bit
+//   6  THE COMMAND        through a STUB of the browser harness (synthetic noise cubes, no browser): the files, the json, the pictures regenerated from the json and their fills read back, --kernel, --diff-scale, each
+//                         exit-3 path (no render path, no device, a render that did not run, device errors, a flight whose frames do not share a uniform) writing nothing; then, when the browser is here, the real
+//                         flight (the registered configuration) and F5, the CPU pictures against flyEngineRender's
+//   7  THE GATE'S COST    F8
+//
+// WHAT IS ASSERTED AND WHAT IS PRINTED. Asserted: structure, the comparison's arithmetic, that a frame's numbers follow its cube, that no output on any device is further than 3 percent of full scale from the CPU's
+// (the bench's bound), that the command exits as it says. PRINTED, never asserted, with a freshly computed HELD or MISSED on every run: the forecasts F1 to F4, F6 and F7 on the real flight and the noise cube, F5 and F8.
+//
+// *** DISCIPLINE, AND ONE DISCLOSURE. *** The `----` lines carry every forecast's number. During development I read this gate's PASS and FAIL rows only (`| grep -v '  ----  '`) and read the numbers once, from the committed
+// gate's own run. One thing slipped: a smoke run of the COMMAND (p1, 2 frames, size 64: not the registered configuration) was grepped for the word `error`, which matched the F7 line, so I saw that one line before this gate was
+// committed: the first kernel's max error by frame read 0.836 then 0.772, so frame 0 was the hardest of two, which is the opposite of what F7 forecasts. It is a different configuration from the registered one (4 frames, size 128)
+// and F7 is graded on the registered one below; I say it so the read of record is read as one that had seen a hint.
+//
+// SABOTAGE LOG: (filled in after the sweep)
+"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { performance } from "node:perf_hooks";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import * as E from "./flyEngineGpu.mjs";
+import { noiseCube, benchAxes, openDevice } from "./flyGatherBench.mjs";
+import { parseArgs } from "./cliArgs.mjs";
+import { webgpuSkipReason } from "./webgpuHarness.mjs";
+// runWgslComputeNative is used for a real purpose (section 5: the single-shot runner's answer against the resident handle's), and its presence is also what makes realGpuRun --native list this gate on the rig.
+import { exitCleanly, LIVENESS_SENTINEL, runWgslComputeNative } from "./headlessGpu.mjs";
+import * as G from "../../brain/flyGatherWgsl.mjs";
+import * as F from "../../brain/flyEyeView.mjs";
+import * as V from "../../brain/flyEngineView.mjs";
+
+const T_START = performance.now();
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyEngineGpu.mjs"), RENDER = path.join(HERE, "flyEngineRender.mjs");
+let n = 0, fails = 0, tLast = T_START;
+const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); tLast = t; };
+const say = (s) => console.log("  ----  " + s);
+const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "flyEngineGpu-"));
+process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
+const rd = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+const scaledCube = (c, s) => ({ size: c.size, faces: c.faces.map((f) => f.map((x) => x * s)) });
+const sameArr = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+// ============================================================================================================================================
+sec("1. THE OPTIONS");
+{
+    const R = (o) => E.readOptions(o);
+    const d = R({ "--out": "x" });
+    ok("the defaults: webgpu, p0, size 256, the ball 6 cm off, 3 frames, approach 0.6, both kernels, diff scale 1, the name fly", holds(() => d.ok && d.opts.out === "x" && d.opts.name === "fly" && d.opts.backend === "webgpu" && d.opts.pose === "p0" && d.opts.size === 256 && d.opts.ballDist === 6 && d.opts.frames === 3 && d.opts.approach === 0.6 && d.opts.kernel === "both" && d.opts.diffScale === 1), JSON.stringify(d.opts || d));
+    const all = R({ "--out": "o", "--name": "a.b-c_1", "--backend": "webgl2", "--size": "64", "--pose": "p1", "--ball-dist": "8", "--frames": "4", "--approach": "0.5", "--kernel": "tables", "--diff-scale": "5" });
+    ok("every option is read (and a number arrives as a number)", holds(() => all.ok && all.opts.out === "o" && all.opts.name === "a.b-c_1" && all.opts.backend === "webgl2" && all.opts.size === 64 && all.opts.pose === "p1" && all.opts.ballDist === 8 && all.opts.frames === 4 && all.opts.approach === 0.5 && all.opts.kernel === "tables" && all.opts.diffScale === 5), JSON.stringify(all.opts || all));
+    const bad = [
+        [{}, /--out is needed/], [{ "--name": "a b" }, /--name a b/], [{ "--backend": "foo" }, /--backend foo/], [{ "--pose": "p9" }, /--pose p9/], [{ "--kernel": "foo" }, /--kernel foo/],
+        [{ "--size": "8" }, /--size 8 /], [{ "--size": "2000" }, /--size 2000/], [{ "--size": "64.5" }, /--size 64.5/], [{ "--size": "abc" }, /--size abc/],
+        [{ "--ball-dist": "1" }, /--ball-dist 1 /], [{ "--ball-dist": "51" }, /--ball-dist 51/], [{ "--ball-dist": "x" }, /--ball-dist x/],
+        [{ "--frames": "0" }, /--frames 0/], [{ "--frames": "17" }, /--frames 17/], [{ "--frames": "1.5" }, /--frames 1.5/],
+        [{ "--approach": "1" }, /--approach 1 /], [{ "--approach": "-0.1" }, /--approach -0.1/], [{ "--approach": "0.91" }, /--approach 0.91/],
+        [{ "--diff-scale": "0" }, /--diff-scale 0 /], [{ "--diff-scale": "101" }, /--diff-scale 101/], [{ "--diff-scale": "abc" }, /--diff-scale abc/], [{ "--diff-scale": "0.001" }, /--diff-scale 0.001/],
+    ];
+    for (const [o, re] of bad) { const r = R(o.hasOwnProperty("--out") || Object.keys(o).length === 0 ? o : { "--out": "x", ...o }); ok(`${JSON.stringify(o)} is refused by name`, holds(() => !r.ok && re.test(r.message)), (r.message || "accepted").slice(0, 100)); }
+    const edge = [[{ "--size": "32" }, "size 32"], [{ "--size": "1024" }, "size 1024"], [{ "--ball-dist": "3", "--frames": "1" }, "ball 3 cm, one frame"], [{ "--ball-dist": "50" }, "ball 50 cm"], [{ "--frames": "1" }, "one frame"], [{ "--frames": "16" }, "16 frames"],
+        [{ "--approach": "0", "--frames": "2" }, "approach 0"], [{ "--ball-dist": "50", "--approach": "0.9" }, "approach 0.9 at 50 cm"], [{ "--diff-scale": "0.01" }, "diff scale 0.01"], [{ "--diff-scale": "100" }, "diff scale 100"]];
+    for (const [o, what] of edge) { const r = R({ "--out": "x", ...o }); ok(`the edge of the range is accepted: ${what}`, holds(() => r.ok), r.message || ""); }
+    const g1 = R({ "--out": "x", "--frames": "3", "--approach": "0.8" }), g2 = R({ "--out": "x", "--frames": "2", "--ball-dist": "3", "--approach": "0.5" });
+    ok("a flight that would end inside the ball is refused by name, with the surface's fraction (0.8 of the way to a ball 6 cm off: the surface is at 0.750)", holds(() => !g1.ok && /puts the eye inside the ball/.test(g1.message) && /0\.750/.test(g1.message)), (g1.message || "").slice(0, 120));
+    ok("and one that ends exactly ON the surface is refused too (0.5 of the way to a ball 3 cm off)", holds(() => !g2.ok && /puts the eye inside the ball/.test(g2.message) && /0\.500/.test(g2.message)), (g2.message || "").slice(0, 120));
+    ok("just short of the surface is accepted (0.74 at 6 cm, two frames), and with ONE frame the approach is not used, so 0.9 at 3 cm is accepted", holds(() => R({ "--out": "x", "--frames": "2", "--approach": "0.74" }).ok && R({ "--out": "x", "--frames": "1", "--ball-dist": "3", "--approach": "0.9" }).ok));
+    ok("the spec names exactly these ten options, takes no flag, and a typo is refused with the nearest named", holds(() => { const k = Object.keys(E.GPU_FLIGHT_SPEC.values).sort().join(" "), p = parseArgs(["--kernle", "both"], E.GPU_FLIGHT_SPEC); return k === "--approach --backend --ball-dist --diff-scale --frames --kernel --name --out --pose --size" && E.GPU_FLIGHT_SPEC.flags.length === 0 && /did you mean --kernel/.test(p.errors.join("|")); }));
+    ok("kernelIds: both is first then tables; the others are themselves", holds(() => sameArr(E.kernelIds("both"), ["first", "tables"]) && sameArr(E.kernelIds("first"), ["first"]) && sameArr(E.kernelIds("tables"), ["tables"])));
+    ok("the registered configuration is recorded: p1, 4 frames, size 128 (F6 is read at 256)", E.REGISTERED.pose === "p1" && E.REGISTERED.frames === 4 && E.REGISTERED.size === 128 && E.REGISTERED.f6size === 256);
+}
+
+// ============================================================================================================================================
+sec("2. THE FLIGHT (the render command's geometry, rebuilt here from the module's own constants)");
+{
+    const fl = E.flightViews({ pose: "p0", ballDist: 6, frames: 4, approach: 0.6 }), P0 = fl.P0, b = fl.ball;
+    ok("four frames; frame 0 is the start (t 0, the eye where the pose put it)", holds(() => fl.views.length === 4 && fl.views[0].t === 0 && sameArr(fl.views[0].P.eye, P0.eye) && sameArr(P0.eye, V.makePose().eye)));
+    ok("t runs from 0 to the approach in equal steps: 0, 0.2, 0.4, 0.6", holds(() => [0, 0.2, 0.4, 0.6].every((t, i) => near(fl.views[i].t, t, 1e-12))), fl.views.map((v) => v.t).join(","));
+    const line = (v) => { const d = v.P.eye.map((e, k) => e - P0.eye[k]), w = b.c.map((c, k) => c - P0.eye[k]), s = d.reduce((a, x, k) => a + x * w[k], 0) / w.reduce((a, x) => a + x * x, 0); return { s, off: Math.hypot(...d.map((x, k) => x - s * w[k])) }; };
+    ok("every eye lies on the line from the start to the ball's centre, at t of the way", holds(() => fl.views.every((v) => { const l = line(v); return near(l.s, v.t, 1e-12) && l.off < 1e-12; })));
+    ok("the heading is kept: every frame's pose rows are frame 0's", holds(() => fl.views.every((v) => sameArr(v.P.f, P0.f) && sameArr(v.P.l, P0.l) && sameArr(v.P.u, P0.u))));
+    const rel = b.c.map((c, k) => c - P0.eye[k]), azel = F.azelOf(V.toFly(P0, rel.map((x) => x / 6)));   // azelOf takes a unit vector
+    ok("the ball is 6 cm off at fly azimuth 60 and elevation 10, radius 1.5, and it is the scene's one ball", holds(() => near(Math.hypot(...rel), 6, 1e-9) && near(azel.az, 60, 1e-9) && near(azel.el, 10, 1e-9) && b.r === 1.5 && E.BALL_R === 1.5 && fl.scene.balls.length === 1 && sameArr(fl.scene.balls[0].c, b.c)), `az ${azel.az.toFixed(6)} el ${azel.el.toFixed(6)}`);
+    const p1 = E.flightViews({ pose: "p1", ballDist: 8, frames: 2, approach: 0.5 }), want = V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 });
+    ok("p1 is the pitched and banked pose (forward (0.5, 0.2, -0.84), rolled 25 degrees), and the ball is as far as asked", holds(() => sameArr(p1.P0.f, want.f) && sameArr(p1.P0.u, want.u) && !sameArr(p1.P0.f, P0.f) && near(Math.hypot(...p1.ball.c.map((c, k) => c - p1.P0.eye[k])), 8, 1e-9) && near(p1.views[1].t, 0.5, 1e-12)));
+    const one = E.flightViews({ pose: "p0", ballDist: 6, frames: 1, approach: 0.9 });
+    ok("one frame: t is 0 and the eye does not move, whatever the approach", holds(() => one.views.length === 1 && one.views[0].t === 0 && sameArr(one.views[0].P.eye, P0.eye)));
+    const dflt = E.flightViews();
+    ok("with no argument the flight is the defaults': p0, 3 frames, approach 0.6", holds(() => dflt.views.length === 3 && near(dflt.views[2].t, 0.6, 1e-12) && sameArr(dflt.P0.f, P0.f)));
+}
+
+// ============================================================================================================================================
+sec("3. THE COMPARISON AND THE FORECASTS");
+const mkFrame = (acc = {}, ms = {}) => ({ acc: { median: 0, p95: 0, max: 0, same: 1, dMax: 0, relW: 0, ahead: { gpuPixels: 100, cpuPixels: 100, diffPct: 0 }, ...acc }, worst: [{ eye: "right", cell: 3, diffPct: 0.5, cpu: 0.3, gpu: 0.305, cpuPixels: 50, gpuPixels: 50 }], wrote: 4545, pad: [LIVENESS_SENTINEL, LIVENESS_SENTINEL, LIVENESS_SENTINEL], gpu: { values: new Float64Array(1515), pixels: new Int32Array(1515), weight: new Float64Array(1515) }, ms: { pack: 1, write: 1, dispatch: 1, readback: 1, unpack: 1, e2e: 5, ...ms } });
+const mkK = (frames) => ({ buildMs: 3, uploadMs: 2, frames });
+const mkR = ({ first = null, tables = null, cpuMs = [100, 100, 100, 100], pose = "p1", size = 128, frames = 4, software = false, adapter = "test adapter" } = {}) => ({ pose, size, frames, backend: "webgpu", adapter, software, views: cpuMs.map((_, i) => ({ t: i * 0.2 })), ran: { n: 1515, nEye: 757, cpu: cpuMs.map((ms) => ({ ms })), kernels: { ...(first ? { first } : {}), ...(tables ? { tables } : {}) } } });
+const row = (r, id) => E.forecastRows(r).find((x) => x.id === id);
+{
+    const W = (nEye, k) => { const v = (f) => Float64Array.from({ length: 2 * nEye }, (_, i) => f(i)), cpu = { values: v((i) => i / 100), pixels: Int32Array.from({ length: 2 * nEye }, (_, i) => 10 + i) }; return { cpu, gpu: { values: v((i) => i / 100 + (i === 4 ? 0.02 : i === 1 ? -0.005 : i === 7 ? 0.001 : 0)), pixels: Int32Array.from({ length: 2 * nEye }, (_, i) => 10 + i + (i === 4 ? 3 : 0)) } }; };
+    const { cpu, gpu } = W(5), w = E.worstCells(gpu, cpu, 5, 3);
+    ok("worstCells: the k largest |GPU - CPU| over both eyes, largest first, in percent of full scale, with the eye and the cell index (the left eye's cells count from 0 again)", holds(() => w.length === 3 && w[0].eye === "right" && w[0].cell === 4 && near(w[0].diffPct, 2, 1e-9) && w[1].eye === "right" && w[1].cell === 1 && near(w[1].diffPct, 0.5, 1e-9) && w[2].eye === "left" && w[2].cell === 2 && near(w[2].diffPct, 0.1, 1e-9)), JSON.stringify(w.map((x) => [x.eye, x.cell, +x.diffPct.toFixed(3)])));
+    ok("worstCells: it carries both values and both pixel counts of the cell, and k = 5 by default", holds(() => w[0].cpu === cpu.values[4] && w[0].gpu === gpu.values[4] && w[0].cpuPixels === 14 && w[0].gpuPixels === 17 && E.worstCells(gpu, cpu, 5).length === 5));
+    const cube = noiseCube(16), P = V.makePose({ forward: [0.5, 0.2, -0.84], rollDeg: 25 }), axes = benchAxes();
+    const s1 = E.kernelSpec("first", cube, P, axes), s2 = E.kernelSpec("tables", cube, P, axes);
+    ok("kernelSpec first: the first kernel's code, a 20-word uniform with the cone's cosine slot left 0, the luminance at binding 3, inputs axes and luma only", holds(() => s1.code === G.GATHER_WGSL && s1.uniform.length === 20 && s1.uniform[7] === 0 && s1.lumaBinding === 3 && sameArr(s1.inputs.map((i) => i.binding), [2, 3]) && sameArr(Array.from(s1.inputs[1].data), Array.from(G.packLuma(cube)))));
+    ok("kernelSpec tables: the second kernel's code, the cone's cosine in slot 7, the luminance at binding 3, inputs axes, luma, ranges, tables", holds(() => s2.code === G.GATHER_TABLES_WGSL && near(s2.uniform[7], Math.cos(10 * Math.PI / 180), 1e-7) && s2.lumaBinding === 3 && sameArr(s2.inputs.map((i) => i.binding), [2, 3, 4, 5]) && s2.inputs[2].data.length === 4 * (axes.length / 3)));
+    ok("kernelSpec: the uniform carries the cube's size and the pose rows (so a different cube or pose is a different uniform)", holds(() => s1.uniform[3] === 16 && sameArr(Array.from(s1.uniform.slice(8, 11)), Array.from(Float32Array.from(P.f))) && !sameArr(Array.from(E.kernelSpec("first", noiseCube(32), P, axes).uniform), Array.from(s1.uniform)) && !sameArr(Array.from(E.kernelSpec("first", cube, V.makePose(), axes).uniform), Array.from(s1.uniform))));
+    ok("kernelSpec: an unknown kernel is refused by name", holds(() => { try { E.kernelSpec("third", cube, P, axes); return false; } catch (e) { return /kernel third/.test(e.message); } }));
+
+    // runGpuFlight's refusals come BEFORE any handle is made: a spy factory must not have been called.
+    let made = 0; const spy = () => { made++; throw new Error("the factory must not have been called"); };
+    const rej = async (args, re) => { made = 0; try { await E.runGpuFlight({ device: { dev: {}, U: {}, M: {} }, handleFactory: spy, ...args }); return false; } catch (e) { return re.test(e.message) && made === 0; } };
+    const fl = E.flightViews({ pose: "p1", frames: 2, approach: 0.5 }), c16 = noiseCube(16);
+    ok("runGpuFlight refuses no cubes, and cubes and views of different counts, by name, before any handle is made", await rej({ cubes: [], views: [] }, /at least one/) && await rej({ cubes: [c16], views: fl.views }, /1 cubes for 2 views/));
+    ok("runGpuFlight refuses an unknown kernel before any handle is made", await rej({ cubes: [c16, c16], views: fl.views, kernels: ["first", "second"] }, /kernel second/));
+    ok("runGpuFlight refuses a flight whose second frame has another cube SIZE (a different uniform), says why, and made no handle", await rej({ cubes: [c16, noiseCube(32)], views: fl.views, kernels: ["tables"] }, /frame 1's uniform differs from frame 0's/));
+    const turned = [fl.views[0], { t: 0.5, P: V.makePose({ eye: fl.views[1].P.eye, forward: [0.3, 0.1, -0.9], rollDeg: 10 }) }];
+    ok("and a flight that TURNS (frame 1's pose rows are not frame 0's) is refused the same way, for the first kernel as for the tables kernel", await rej({ cubes: [c16, c16], views: turned, kernels: ["first"] }, /uniform differs/) && await rej({ cubes: [c16, c16], views: turned, kernels: ["tables"] }, /uniform differs/));
+
+    // forecastRows, at every boundary. Each F row is built from frames of the registered shape (4).
+    const four = (f) => [0, 1, 2, 3].map((i) => (typeof f === "function" ? f(i) : f));
+    const t1 = (acc) => mkR({ tables: mkK(four((i) => mkFrame(i === 2 ? acc : {}))) });
+    ok("F1 holds at exactly median 0.001, p95 0.02 and max 0.2 (the bounds are inclusive) and is graded on the registered configuration without a caveat", holds(() => { const r = row(t1({ median: 0.001, p95: 0.02, max: 0.2 }), "F1"); return r.held === true && !/not the registered/.test(r.text); }));
+    ok("F1 misses on any one of the three, in any one frame (median 0.0011; p95 0.0201; max 0.2001; each only in frame 2 of 4)", holds(() => row(t1({ median: 0.0011 }), "F1").held === false && row(t1({ p95: 0.0201 }), "F1").held === false && row(t1({ max: 0.2001 }), "F1").held === false));
+    const f2 = (acc) => mkR({ first: mkK(four((i) => mkFrame({ p95: 0.3, max: 0.5, ...(i === 1 ? acc : {}) }))) });
+    ok("F2 holds with p95 above 0.02 and max at most 1.0 in every frame; a p95 of exactly 0.02 misses (it must be ABOVE), a p95 of 0.0201 holds, a max of 1.0 holds, 1.0001 misses", holds(() => row(f2({}), "F2").held === true && row(f2({ p95: 0.02 }), "F2").held === false && row(f2({ p95: 0.0201 }), "F2").held === true && row(f2({ max: 1.0 }), "F2").held === true && row(f2({ max: 1.0001 }), "F2").held === false));
+    const ah = (fp, tp, cp = 100) => mkR({ first: mkK(four((i) => mkFrame({ ahead: { gpuPixels: fp(i), cpuPixels: cp, diffPct: 0 } }))), tables: mkK(four((i) => mkFrame({ ahead: { gpuPixels: tp(i), cpuPixels: cp, diffPct: 0 } }))) });
+    ok("F3 holds when the first kernel finds 0 pixels straight ahead in every frame and the tables kernel is within 1 of the CPU's; it misses when the first finds one, when the tables kernel is 2 off, and when the CPU finds none (a vacuous 0 is not the trap)", holds(() => row(ah(() => 0, (i) => (i === 3 ? 101 : 100)), "F3").held === true && row(ah((i) => (i === 2 ? 1 : 0), () => 100), "F3").held === false && row(ah(() => 0, (i) => (i === 0 ? 98 : 100)), "F3").held === false && row(ah(() => 0, () => 0, 0), "F3").held === false));
+    const f4 = (m0, mL, frames = 4) => mkR({ tables: mkK(Array.from({ length: frames }, (_, i) => mkFrame({ max: i === 0 ? m0 : i === frames - 1 ? mL : 0.01 }))) });
+    ok("F4 holds at the last frame's max of 3 times the first's (with the 0.02 floor: 0.06 when frame 0 reads 0.001, 0.3 when it reads 0.1) and misses just over", holds(() => row(f4(0.001, 0.06), "F4").held === true && row(f4(0.001, 0.0601), "F4").held === false && row(f4(0.1, 0.3), "F4").held === true && row(f4(0.1, 0.3001), "F4").held === false));
+    const f6 = (e2e, cpu) => mkR({ tables: mkK(e2e.map((x) => mkFrame({}, { e2e: x }))), cpuMs: cpu });
+    ok("F6 holds when the tables kernel's median frame is LONGER than the CPU path's median (101 against 100) and misses at equal; it is the median, not the mean (1, 1, 1000 against 100 misses)", holds(() => row(f6([101, 101, 101], [100, 100, 100]), "F6").held === true && row(f6([100, 100, 100], [100, 100, 100]), "F6").held === false && row(f6([1, 1, 1000], [100, 100, 100]), "F6").held === false && row(f6([300, 300, 300], [100, 100, 900]), "F6").held === true));
+    const f7 = (mx) => mkR({ first: mkK(mx.map((m) => mkFrame({ max: m }))), cpuMs: mx.map(() => 100) });
+    ok("F7 holds when the last frame has the largest max (a tie for the largest counts), misses when an earlier frame is larger", holds(() => row(f7([0.3, 0.5, 0.9]), "F7").held === true && row(f7([0.3, 0.9, 0.9]), "F7").held === true && row(f7([0.9, 0.5, 0.8]), "F7").held === false && row(f7([0.3, 0.9, 0.5]), "F7").held === false));
+    const bothOnly = mkR({ tables: mkK(four(() => mkFrame())) }), firstOnly = mkR({ first: mkK(four(() => mkFrame({ p95: 0.3 }))) }), oneFrame = mkR({ first: mkK([mkFrame()]), tables: mkK([mkFrame()]), cpuMs: [100] });
+    ok("a forecast about a kernel that was not run is n/a, not held and not missed (F2, F3, F7 with only tables; F1, F4, F6 with only first; F3 needs both)", holds(() => ["F2", "F3", "F7"].every((id) => row(bothOnly, id).held === null) && ["F1", "F4", "F6"].every((id) => row(firstOnly, id).held === null) && row(firstOnly, "F3").held === null && /not graded/.test(row(bothOnly, "F2").text)));
+    ok("and F4 and F7 are n/a with one frame (nothing to compare along)", holds(() => row(oneFrame, "F4").held === null && row(oneFrame, "F7").held === null));
+    ok("a run that is not the registered configuration is graded all the same and says which it was; the registered one carries no caveat", holds(() => { const a = row(mkR({ tables: mkK(four(() => mkFrame())), size: 64 }), "F1"), b = row(mkR({ tables: mkK(four(() => mkFrame())), pose: "p0" }), "F1"), c = row(mkR({ tables: mkK([mkFrame(), mkFrame()]), frames: 2 }), "F1"); return /not the registered configuration \(p1, 4 frames, size 128\): this run is p1, 4 frames, size 64/.test(a.text) && /this run is p0/.test(b.text) && /2 frames/.test(c.text) && !/not the registered/.test(row(mkR({ tables: mkK(four(() => mkFrame())) }), "F1").text); }));
+    ok("verdictOf: HELD, MISSED, n/a", E.verdictOf({ held: true }) === "HELD" && E.verdictOf({ held: false }) === "MISSED" && E.verdictOf({ held: null }) === "n/a");
+    const rep = mkR({ first: mkK(four((i) => mkFrame({ median: 0.04 + i / 1000, p95: 0.17, max: 0.33, same: 0.011, dMax: 75, ahead: { gpuPixels: 0, cpuPixels: 2536, diffPct: 61 } }, { e2e: 322 + i }))), tables: mkK(four((i) => mkFrame({ median: 0.00007, p95: 0.0024, max: 0.062 + i / 1000, same: 0.987, dMax: 1, ahead: { gpuPixels: 2536, cpuPixels: 2536, diffPct: 0 } }, { e2e: 399 + i }))), cpuMs: [282, 281, 283, 284] });
+    const L = E.formatReport(rep), T = L.join("\n");
+    ok("formatReport names the adapter, says SOFTWARE when it is and not when it is not, and gives the flight's configuration", holds(() => /adapter: test adapter/.test(L[0]) && !/SOFTWARE/.test(L[0]) && /p1, 4 frame\(s\), size 128/.test(L[0]) && /SOFTWARE/.test(E.formatReport(mkR({ tables: mkK(four(() => mkFrame())), software: true }))[0])));
+    ok("formatReport: one line per frame for each kernel carrying THAT kernel's numbers (the first's 0.040 and 61-percent line, the tables' 0.062 and 2536 of 2536; not mixed), the CPU path's time for the frame, the worst cell", holds(() => { const fl = L.filter((l) => /^\[flyEngineGpu\]   frame/.test(l)); const fi = fl.slice(0, 4), ta = fl.slice(4); return fl.length === 8 && fi.every((l) => /counts equal in 1\.1 percent, up to 75 apart; straight ahead 0 px against 2536/.test(l)) && ta.every((l) => /counts equal in 98\.7 percent, up to 1 apart; straight ahead 2536 px against 2536/.test(l)) && /median 0\.040 p95 0\.170 max 0\.330/.test(fi[0]) && /median 0\.000 p95 0\.002 max 0\.065/.test(ta[3]) && /the CPU path 281 ms/.test(fi[1]) && /worst cell right #3/.test(fi[0]); }));
+    ok("formatReport: the first kernel's and the tables kernel's lines come under their own headings, each with its own build time", holds(() => { const a = T.indexOf("kernel first:"), b = T.indexOf("kernel tables:"), c = T.indexOf("forecast F1"); return a >= 0 && b > a && c > b && /kernel first: pipeline built once, 3 ms build, 2 ms first upload/.test(T); }));
+    ok("formatReport ends with the forecasts, six of them, each with a fresh verdict (HELD, MISSED or n/a)", holds(() => { const fl = L.filter((l) => /forecast F\d/.test(l)); return fl.length === 6 && fl.map((l) => (l.match(/forecast (F\d)/) || [])[1]).join(",") === "F1,F2,F3,F4,F6,F7" && fl.every((l) => / -- /.test(l)) && /forecast F1: HELD/.test(T) && /forecast F2: HELD/.test(T) && /forecast F3: HELD/.test(T) && /forecast F6: HELD/.test(T); }));
+    ok("formatReport prints MISSED for a forecast that misses (a tables median of 0.5 turns F1 to MISSED in the report itself)", holds(() => /forecast F1: MISSED/.test(E.formatReport(mkR({ tables: mkK(four(() => mkFrame({ median: 0.5 }))) })).join("\n"))));
+}
+
+// ============================================================================================================================================
+sec("4. THE LOOP, against a fake handle");
+{
+    const axes = benchAxes(), N = axes.length / 3, nEye = (N - 1) / 2, fl = E.flightViews({ pose: "p1", frames: 3, approach: 0.6 }), base = noiseCube(16), scales = [1, 0.7, 0.4];
+    const cubes = scales.map((s) => scaledCube(base, s)), views = fl.views;
+    const cpuRef = cubes.map((c, i) => G.gatherCpu(c, views[i].P, axes));
+    const rawOf = (r) => { const w = new Float32Array(3 * N + 3).fill(LIVENESS_SENTINEL); for (let k = 0; k < N; k++) { w[3 * k] = r.values[k]; w[3 * k + 1] = r.pixels[k]; w[3 * k + 2] = r.weight[k]; } return Array.from(w); };
+    const rawFrames = cpuRef.map(rawOf);
+    // a fake handle that logs every call; its clock ticks 1 ms per reading; `answer(k)` is what the k-th readback returns; `throwAt` makes the k-th dispatch throw
+    const mkFactory = (log, { answer = (k) => rawFrames[k], throwAt = -1 } = {}) => (a) => {
+        let tick = 0, disp = 0; const me = { code: a.code, outCount: a.outCount, workgroups: a.workgroups, uniform: a.uniform, inputs: a.inputs, log: [] }; log.push(me);
+        return { now: () => tick++, async build() { me.log.push("build"); }, async upload() { me.log.push("upload"); }, writeInput(b, data) { me.log.push({ w: b, data: Float32Array.from(data) }); },
+            async dispatch() { me.log.push("dispatch"); if (disp++ === throwAt) throw new Error("the device rejected the dispatch (a test)"); }, async readback() { me.log.push("readback"); return answer(disp - 1); }, destroy() { me.log.push("destroy"); } };
+    };
+    const dev = { dev: {}, U: {}, M: {} };
+    const logA = [], A = await E.runGpuFlight({ cubes, views, kernels: ["tables"], device: dev, handleFactory: mkFactory(logA) });
+    const seq = logA[0].log.map((x) => (typeof x === "string" ? x : "writeInput"));
+    ok("one kernel over three frames: build, upload, then writeInput, dispatch, readback for each frame, then destroy, in that order", holds(() => seq.join(",") === "build,upload,writeInput,dispatch,readback,writeInput,dispatch,readback,writeInput,dispatch,readback,destroy"), seq.join(","));
+    ok("the factory is called once per kernel, and the handle built for the tables kernel gets the tables kernel's code, its uniform and four inputs; outCount 3 x 1515 + 3 and 24 workgroups of 64", holds(() => { const s = E.kernelSpec("tables", cubes[0], views[0].P, axes); return logA.length === 1 && logA[0].code === G.GATHER_TABLES_WGSL && logA[0].outCount === 3 * 1515 + 3 && logA[0].workgroups === 24 && sameArr(Array.from(logA[0].uniform), Array.from(s.uniform)) && logA[0].inputs.length === 4; }));
+    ok("every writeInput goes to the luminance binding (3) and carries THAT frame's luminance (frames 0, 1, 2 are three different arrays, each the packed luminance of its own cube)", holds(() => { const w = logA[0].log.filter((x) => typeof x !== "string"); return w.length === 3 && w.every((x) => x.w === 3) && w.every((x, i) => sameArr(Array.from(x.data), Array.from(G.packLuma(cubes[i])))) && !sameArr(Array.from(w[0].data), Array.from(w[1].data)) && !sameArr(Array.from(w[1].data), Array.from(w[2].data)); }));
+    ok("a faithful answer reads as no error in every frame (median and max under 1e-5 percent: only the f32 rounding of the fake's words), counts equal everywhere, straight ahead agreeing, and every word the kernel owns written (3 x 1515), the 3 spare words untouched", holds(() => A.kernels.tables.frames.every((f) => f.acc.median < 1e-5 && f.acc.max < 1e-5 && f.acc.same === 1 && f.acc.dMax === 0 && f.acc.ahead.gpuPixels === f.acc.ahead.cpuPixels && f.wrote === 3 * N && f.pad.every((p) => p === LIVENESS_SENTINEL))));
+    ok("the CPU reference is the module's twin, bit for bit, frame by frame (the values, the counts and the weights), both eyes and straight ahead", holds(() => A.cpu.length === 3 && A.cpu.every((c, i) => sameArr(Array.from(c.values), Array.from(cpuRef[i].values)) && sameArr(Array.from(c.pixels), Array.from(cpuRef[i].pixels)) && sameArr(Array.from(c.weight), Array.from(cpuRef[i].weight)))));
+    ok("the result's shape: 1515 axes (757 + 757 + straight ahead), 757 cells an eye, the axes returned, every CPU frame timed", holds(() => A.n === 1515 && A.nEye === 757 && nEye === 757 && A.axes.length === 4545 && A.cpu.every((c) => c.ms > 0)));
+    ok("the CPU frames genuinely differ (the scaled cubes give scaled numbers), so a stale output could not pass for the next frame", holds(() => near(cpuRef[1].values[100] / cpuRef[0].values[100], 0.7, 1e-6) && near(cpuRef[2].values[100] / cpuRef[0].values[100], 0.4, 1e-6)));
+    const logS = [], S = await E.runGpuFlight({ cubes, views, kernels: ["tables"], device: dev, handleFactory: mkFactory(logS, { answer: () => rawFrames[0] }) });
+    ok("the comparison follows the FRAME: a device that returns frame 0's numbers every time reads clean on frame 0 and wrong on frames 1 and 2 (max over 20 percent of full scale off for the 0.4 frame)", holds(() => S.kernels.tables.frames[0].acc.max < 1e-5 && S.kernels.tables.frames[1].acc.max > 5 && S.kernels.tables.frames[2].acc.max > 10), S.kernels.tables.frames.map((f) => f.acc.max.toFixed(2)).join(","));
+    const T3 = A.kernels.tables;
+    ok("the clock: with 1 ms a reading, build 1, first upload 1, and each frame's pack, write, dispatch, readback and unpack 1 ms and its end to end 5", holds(() => T3.buildMs === 1 && T3.uploadMs === 1 && T3.frames.every((f) => f.ms.pack === 1 && f.ms.write === 1 && f.ms.dispatch === 1 && f.ms.readback === 1 && f.ms.unpack === 1 && f.ms.e2e === 5)));
+    const logB = [], B = await E.runGpuFlight({ cubes, views, device: dev, handleFactory: mkFactory(logB) });
+    ok("with no kernels named both are run, first then tables, each with its own handle, built once each, and each destroyed once; the first kernel's handle gets the first kernel's code and a luminance binding of 3", holds(() => logB.length === 2 && logB[0].code === G.GATHER_WGSL && logB[1].code === G.GATHER_TABLES_WGSL && logB.every((l) => l.log.filter((x) => x === "build").length === 1 && l.log.filter((x) => x === "upload").length === 1 && l.log.filter((x) => x === "destroy").length === 1 && l.log.filter((x) => typeof x !== "string").every((x) => x.w === 3)) && Object.keys(B.kernels).join() === "first,tables"));
+    const logT = []; let thrown = null;
+    try { await E.runGpuFlight({ cubes, views, kernels: ["tables"], device: dev, handleFactory: mkFactory(logT, { throwAt: 1 }) }); } catch (e) { thrown = e; }
+    ok("a dispatch that throws (frame 1) comes out of runGpuFlight with its own message, after the handle has been destroyed (once), and after frame 0's calls only", holds(() => thrown && /device rejected the dispatch \(a test\)/.test(thrown.message) && logT[0].log.filter((x) => x === "destroy").length === 1 && logT[0].log.filter((x) => x === "readback").length === 1));
+}
+
+// ============================================================================================================================================
+sec("5. THE DEVICE (when this machine has one)");
+const od = await openDevice({ say: console.log });
+if (od.skipped) ok("no node-webgpu device on this machine: the device rows are not run, and this says so (the rows above and the command's stubbed rows are the whole gate here)", true, "SKIP: " + od.reason);
+else {
+    try {
+        const calls = { createComputePipelineAsync: 0, createShaderModule: 0, createBuffer: 0 };
+        const counted = new Proxy(od.dev, { get(t, p) { const v = t[p]; return typeof v === "function" ? (...a) => { if (p in calls) calls[p]++; return v.apply(t, a); } : v; } });
+        const dev = { ...od, dev: counted }, axes = benchAxes(), N = axes.length / 3, fl = E.flightViews({ pose: "p1", frames: 3, approach: 0.6 }), base = noiseCube(32), scales = [1, 0.6, 0.3], cubes = scales.map((s) => scaledCube(base, s));
+        const count = async (k) => { for (const c of Object.keys(calls)) calls[c] = 0; const r = await E.runGpuFlight({ cubes: cubes.slice(0, k), views: fl.views.slice(0, k), device: dev }); return { r, ...calls }; };
+        const one = await count(1), three = await count(3), R = three.r;
+        ok("the pipeline and the shader are made once per kernel however long the flight is (2 and 2 for both kernels, for 1 frame and for 3)", one.createComputePipelineAsync === 2 && one.createShaderModule === 2 && three.createComputePipelineAsync === 2 && three.createShaderModule === 2, `1 frame: ${one.createComputePipelineAsync}/${one.createShaderModule}; 3 frames: ${three.createComputePipelineAsync}/${three.createShaderModule}`);
+        ok("and no buffer is made per frame: 3 frames made exactly as many buffers as 1", three.createBuffer === one.createBuffer && one.createBuffer > 0, `1 frame: ${one.createBuffer}; 3 frames: ${three.createBuffer}`);
+        for (const id of ["first", "tables"]) {
+            const fr = R.kernels[id].frames;
+            ok(`${id} kernel: every frame wrote every word it owns (3 x ${N}) and left the 3 spare words alone`, fr.every((f) => f.wrote === 3 * N && f.pad.length === 3 && f.pad.every((p) => p === LIVENESS_SENTINEL)), fr.map((f) => f.wrote).join(","));
+            ok(`${id} kernel: on every frame no cell is further than 3 percent of full scale from the CPU's (the bench's bound; the tighter bounds are printed as forecasts)`, fr.every((f) => f.acc.max <= 3), fr.map((f) => f.acc.max.toFixed(3)).join(","));
+            const g = fr.map((f) => f.gpu.values), lin = [1, 2].map((k) => { let m = 0; for (let i = 0; i < 2 * R.nEye; i++) m = Math.max(m, Math.abs(g[k][i] - scales[k] * g[0][i])); return m; });
+            ok(`${id} kernel: frame k's numbers follow frame k's CUBE: the gather is linear in the luminance, so a cube scaled by 0.6 and by 0.3 gives 0.6 and 0.3 times frame 0's numbers (worst cell off by ${lin.map((x) => x.toExponential(1)).join(" and ")})`, lin.every((x) => x < 1e-4) && g[0].some((x) => x > 0.05) && !sameArr(Array.from(g[0]), Array.from(g[1])));
+        }
+        const solo = await G.gatherGpuTables(runWgslComputeNative, cubes[2], fl.views[2].P, axes), res = R.kernels.tables.frames[2].gpu;
+        ok("the resident handle's answer on the LAST frame (a rewritten luminance, a pipeline used three times) equals the single-shot runner's on that cube, bit for bit: values, counts and weights", holds(() => solo.ok && sameArr(Array.from(res.values), Array.from(solo.values)) && sameArr(Array.from(res.pixels), Array.from(solo.pixels)) && sameArr(Array.from(res.weight), Array.from(solo.weight))), solo.ok ? "" : solo.reason);
+        ok("straight ahead (the last axis, y exactly +0): on the noise cube the tables kernel finds the CPU's pixels there, within 1, on every frame", R.kernels.tables.frames.every((f) => Math.abs(f.acc.ahead.gpuPixels - f.acc.ahead.cpuPixels) <= 1 && f.acc.ahead.cpuPixels > 0));
+        // F6 is registered at size 256: the tables kernel, resident, three frames of the noise cube (the timing does not depend on the content), the median frame against the CPU path's median
+        const big = noiseCube(256), F6 = await E.runGpuFlight({ cubes: [1, 0.8, 0.6].map((s) => scaledCube(big, s)), views: fl.views, kernels: ["tables"], device: od });
+        const f6 = E.forecastRows({ pose: "p1", size: 256, frames: 3, ran: F6 }).find((x) => x.id === "F6");
+        ok("F6's run produced three timed frames of the tables kernel and three timed CPU frames at size 256", holds(() => F6.kernels.tables.frames.length === 3 && F6.kernels.tables.frames.every((f) => f.ms.e2e > 0 && Number.isFinite(f.ms.e2e)) && F6.cpu.every((c) => c.ms > 0)));
+        say(`${od.named.software ? "SOFTWARE adapter, a CPU's times: " : "adapter "}${od.named.name}`);
+        say(`forecast F6 (size 256, 3 frames of the noise cube, resident, the registered reading): ${E.verdictOf(f6)} -- ${f6.text}`);
+        for (const id of ["first", "tables"]) say(`size 32 noise, 3 frames, ${id} kernel against the CPU gather: ${R.kernels[id].frames.map((f) => `median ${f.acc.median.toFixed(5)} p95 ${f.acc.p95.toFixed(4)} max ${f.acc.max.toFixed(4)} (ahead ${f.acc.ahead.gpuPixels}/${f.acc.ahead.cpuPixels})`).join("; ")}`);
+        try { od.dev.destroy(); } catch { /* exiting */ }
+        ok("the device section ran to its end without an exception", true);
+    } catch (e) { ok("the device section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)); }
+}
+
+// ============================================================================================================================================
+sec("6. THE COMMAND");
+const hk = path.join(tmp, "hook"); fs.mkdirSync(hk, { recursive: true });
+{
+    // A loader hook that swaps webgpuHarness.mjs for a stub (synthetic noise cubes, no browser) and, in one mode, headlessGpu.mjs's skip reason; everything else of the command runs as it is.
+    const stubHarness = path.join(hk, "harness-stub.mjs"), stubGpu = path.join(hk, "gpu-stub.mjs"), hooks = path.join(hk, "hooks.mjs"), reg = path.join(hk, "register.mjs");
+    const u = (p, q = "") => JSON.stringify(pathToFileURL(p).href + q);   // the query goes on AFTER the conversion: pathToFileURL turns a ? in the path into %3F
+    fs.writeFileSync(stubHarness, `import fs from "node:fs";
+import * as V from ${u(path.join(ENG, "brain", "flyEngineView.mjs"))};
+import { noiseCube } from ${u(path.join(HERE, "flyGatherBench.mjs"))};
+const mode = process.env.FLYGPU_STUB || "ok";
+export function webgpuSkipReason() { return mode === "nopath" ? "stub: this machine has no render path" : null; }
+export async function runInEngineOrigin(o) {
+    if (process.env.FLYGPU_MARK) fs.writeFileSync(process.env.FLYGPU_MARK, "the render was asked for");
+    if (mode === "norun") return { ok: false, reason: "stub: the page did not run" };
+    if (mode === "errs") return { ok: true, result: { errs: ["stub: a device error"], cubes: [] } };
+    const a = o.args, cubes = a.eyes.map((e, i) => { const size = mode === "mixed" && i === 1 ? a.size * 2 : a.size, c = noiseCube(size); return V.packCube({ size, faces: c.faces.map((f) => f.map((x) => x * (1 - 0.25 * i))) }); });
+    return { ok: true, result: { errs: [], cubes } };
+}
+`);
+    fs.writeFileSync(stubGpu, `import * as R from ${u(path.join(HERE, "headlessGpu.mjs"), "?real")};
+export * from ${u(path.join(HERE, "headlessGpu.mjs"), "?real")};
+export function headlessGpuSkipReason(...a) { return process.env.FLYGPU_NODEVICE ? "stub: no node-webgpu device here" : R.headlessGpuSkipReason(...a); }
+`);
+    fs.writeFileSync(hooks, `export async function resolve(spec, ctx, next) {
+    if (/(^|\\/)webgpuHarness\\.mjs$/.test(spec)) return { url: ${u(stubHarness)}, shortCircuit: true };
+    if (/(^|\\/)headlessGpu\\.mjs$/.test(spec)) return { url: ${u(stubGpu)}, shortCircuit: true };
+    return next(spec, ctx);
+}\n`);
+    fs.writeFileSync(reg, `import { register } from "node:module"; register(${u(hooks)});\n`);
+    const run = (args, env = {}) => { const r = spawnSync(process.execPath, [CMD, ...args], { cwd: ENG, encoding: "utf8", timeout: 200000 }); return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; };
+    const hrun = (args, env = {}) => { const r = spawnSync(process.execPath, ["--import", pathToFileURL(reg).href, CMD, ...args], { cwd: ENG, encoding: "utf8", timeout: 200000, env: { ...process.env, ...env } }); return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; };
+    const ls = (d) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
+
+    // ---- the refusals and the dry run, through the real command (nothing is rendered: they come first)
+    const dry = run([]);
+    ok("with no options it says what it would do, draws nothing and exits 0", dry.status === 0 && /would draw the engine's field/.test(dry.stdout) && /Nothing was drawn/.test(dry.stdout), `exit ${dry.status}`);
+    const o1 = path.join(tmp, "r1"), noOut = run(["--frames", "2"]), badK = run(["--out", o1, "--kernel", "third"]), typo = run(["--out", o1, "--kernle", "both"]), inside = run(["--out", o1, "--frames", "3", "--approach", "0.8"]);
+    ok("--out missing is refused by name (exit 2)", noOut.status === 2 && /--out is needed/.test(noOut.stderr), noOut.stderr.trim().slice(0, 100));
+    ok("a bad --kernel is refused by name (exit 2) and writes nothing", badK.status === 2 && /--kernel third/.test(badK.stderr) && !fs.existsSync(o1), badK.stderr.trim().slice(0, 100));
+    ok("a misspelt option is refused with the nearest named (exit 2), and writes nothing", typo.status === 2 && /did you mean --kernel/.test(typo.stderr) && !fs.existsSync(o1), typo.stderr.trim().slice(0, 100));
+    ok("a flight that would end inside the ball is refused by name (exit 2) with the surface's fraction, and writes nothing", inside.status === 2 && /puts the eye inside the ball/.test(inside.stderr) && /0\.750/.test(inside.stderr) && !fs.existsSync(o1), inside.stderr.trim().slice(0, 100));
+
+    // ---- the exit-3 paths, each writing nothing
+    const e3 = (mode, env, sub) => { const out = path.join(tmp, "e3-" + sub), mark = path.join(tmp, "mark-" + sub), r = hrun(["--out", out, "--size", "32", "--frames", "2"], { FLYGPU_STUB: mode, FLYGPU_MARK: mark, ...env }); return { r, out, mark }; };
+    const np = e3("nopath", {}, "np"), nd = e3("ok", { FLYGPU_NODEVICE: "1" }, "nd"), nr = e3("norun", {}, "nr"), er = e3("errs", {}, "er"), mx = e3("mixed", {}, "mx");
+    ok("a machine with no render path: exit 3 (not 2, not a silent 0), says why, writes nothing, never asks for a render", np.r.status === 3 && /no render path on this machine: stub: this machine has no render path/.test(np.r.stderr) && !fs.existsSync(np.out) && !fs.existsSync(np.mark), `${np.r.status} ${np.r.stderr.trim().slice(0, 100)}`);
+    ok("a machine with a render path and NO node-webgpu device: exit 3, says why, writes nothing, and does not render first (the check is before the long part)", nd.r.status === 3 && /no node-webgpu device on this machine: stub: no node-webgpu device here/.test(nd.r.stderr) && !fs.existsSync(nd.out) && !fs.existsSync(nd.mark), `${nd.r.status} ${nd.r.stderr.trim().slice(0, 110)}`);
+    ok("a render that did not run: exit 3, the reason said, nothing written", nr.r.status === 3 && /the engine's render did not run: stub: the page did not run/.test(nr.r.stderr) && !fs.existsSync(nr.out) && fs.existsSync(nr.mark), `${nr.r.status} ${nr.r.stderr.trim().slice(0, 100)}`);
+    ok("a render whose device reported errors: exit 3, the error said, nothing written", er.r.status === 3 && /the device reported errors: stub: a device error/.test(er.r.stderr) && !fs.existsSync(er.out), `${er.r.status} ${er.r.stderr.trim().slice(0, 100)}`);
+    ok("a flight whose frames do not share a uniform (the second cube twice the size): exit 3, the GPU gather did not run, the uniform named, nothing written", mx.r.status === 3 && /the GPU gather did not run: runGpuFlight: frame 1's uniform differs from frame 0's/.test(mx.r.stderr) && !fs.existsSync(mx.out), `${mx.r.status} ${mx.r.stderr.trim().slice(0, 130)}`);
+
+    // ---- a run through the stub: the files, the json, the pictures
+    const out = path.join(tmp, "s1"), s = hrun(["--out", out, "--name", "s", "--size", "32", "--frames", "2", "--pose", "p1"], {});
+    const files = ls(out), want = []; for (let i = 0; i < 2; i++) { for (const side of ["left", "right"]) { want.push(`s-f${i}-cpu-${side}.svg`); for (const k of ["first", "tables"]) { want.push(`s-f${i}-${k}-${side}.svg`); want.push(`s-f${i}-${k}-diff-${side}.svg`); } } } want.push("s-gpu.json"); want.sort();
+    ok("a two-frame run exits 0 and writes, per frame, the CPU's two pictures and for each kernel its two and two difference pictures (10 a frame), and one json: 21 files", s.status === 0 && files.join() === want.join() && files.length === 21, s.status === 0 ? `${files.length} files` : s.stderr.trim().slice(0, 200));
+    ok("it says how many files it wrote, prints both kernels' headings and a verdict (HELD or MISSED) for each of the six forecasts, with the caveat that a 2-frame size-32 run is not the registered configuration", /wrote 21 files into/.test(s.stdout) && /kernel first: pipeline built once/.test(s.stdout) && /kernel tables: pipeline built once/.test(s.stdout) && ["F1", "F2", "F3", "F4", "F6", "F7"].every((id) => new RegExp(`forecast ${id}: (HELD|MISSED)`).test(s.stdout)) && /not the registered configuration \(p1, 4 frames, size 128\): this run is p1, 2 frames, size 32/.test(s.stdout));
+    const J = fs.existsSync(path.join(out, "s-gpu.json")) ? rd(path.join(out, "s-gpu.json")) : null, fl2 = E.flightViews({ pose: "p1", frames: 2, approach: 0.6 });
+    ok("the json: 757 cells, two frames, both kernels, 757 values an eye for the CPU and for each kernel; the flight (backend, size, pose, ball, approach), the adapter named, the software flag, the diff scale 1", holds(() => J.n === 757 && J.frames.length === 2 && sameArr(J.kernels, ["first", "tables"]) && J.frames.every((f) => f.cpu.right.length === 757 && f.cpu.left.length === 757 && ["first", "tables"].every((k) => f.kernels[k].right.length === 757 && f.kernels[k].left.length === 757)) && J.backend === "webgpu" && J.size === 32 && J.pose === "p1" && J.ballDist === 6 && J.approach === 0.6 && typeof J.adapter === "string" && J.adapter.length > 0 && typeof J.software === "boolean" && J.diffScale === 1));
+    ok("the json's flight is the flight: each frame's eye and t are flightViews' own, to 1e-12", holds(() => J.frames.every((f, i) => f.eye.every((e, k) => near(e, fl2.views[i].P.eye[k], 1e-12)) && near(f.t, fl2.views[i].t, 1e-12))));
+    ok("the json's scale is the largest CPU value of the flight over both eyes and both frames (read here independently), and every CPU value is at or below it", holds(() => { const all = J.frames.flatMap((f) => [...f.cpu.right, ...f.cpu.left]), mx2 = Math.max(...all); return J.scale === mx2 && mx2 > 0.05 && all.every((x) => x <= J.scale); }));
+    ok("the json carries each kernel's comparison (acc with the median, p95, max and the straight-ahead counts), its worst cells, how many words it wrote, and the times of the frame, and the CPU path's time", holds(() => J.frames.every((f) => f.cpuMs > 0 && ["first", "tables"].every((k) => { const x = f.kernels[k]; return Number.isFinite(x.acc.median) && Number.isFinite(x.acc.p95) && Number.isFinite(x.acc.max) && Number.isFinite(x.acc.ahead.cpuPixels) && x.worst.length === 5 && x.wrote === 3 * 1515 && x.ms.e2e > 0; }))));
+    ok("the json's numbers are the ones the CPU gather gives (recomputed here from the same synthetic cubes the stub drew: a size-32 noise cube scaled by 1 then 0.75, quantised to 8 bits as the real capture is): the first CPU cell of each frame to 1e-9", holds(() => {
+        const cubes = [1, 0.75].map((sc) => V.unpackCube(V.packCube(scaledCube(noiseCube(32), sc)))), ax = benchAxes();
+        return [0, 1].every((i) => { const r = G.gatherCpu(cubes[i], fl2.views[i].P, ax); return sameArr(J.frames[i].cpu.right, Array.from(r.values.slice(0, 757))) && sameArr(J.frames[i].cpu.left, Array.from(r.values.slice(757, 1514))); });
+    }));
+    // the pictures: regenerated from the json by the eye module's own function (same arguments, same bytes), and their fills read back against numbers computed independently here
+    const eyeR = F.makeEye(), eyeL = F.mirrorEye(eyeR), svgOf = (f) => fs.readFileSync(path.join(out, f), "utf8"), fills = (t) => (t.match(/<polygon[^>]*fill="#([0-9a-f]{6})"/g) || []).map((m) => m.match(/#([0-9a-f]{6})/)[1]);
+    const hex2 = (v) => { const h = Math.max(0, Math.min(255, Math.round(v))).toString(16), p = h.length < 2 ? "0" + h : h; return p + p + p; };   // a grey as the picture writes it: #rrggbb with the three equal
+    ok("the CPU picture of frame 1, right eye, is the eye module's picture of the json's CPU values at the json's scale (the same bytes), titled as a CPU picture", holds(() => svgOf("s-f1-cpu-right.svg") === F.eyeSvg(eyeR, J.frames[1].cpu.right, { lo: 0, hi: J.scale, pitchDeg: F.EYE.pitchDeg, title: "cpu right eye, s frame 1" }) + "\n"));
+    ok("the left eye's picture uses the MIRRORED eye (the left cells' plane positions), not the right's", holds(() => svgOf("s-f1-cpu-left.svg") === F.eyeSvg(eyeL, J.frames[1].cpu.left, { lo: 0, hi: J.scale, pitchDeg: F.EYE.pitchDeg, title: "cpu left eye, s frame 1" }) + "\n" && svgOf("s-f1-cpu-left.svg") !== F.eyeSvg(eyeR, J.frames[1].cpu.left, { lo: 0, hi: J.scale, pitchDeg: F.EYE.pitchDeg, title: "cpu left eye, s frame 1" }) + "\n"));
+    ok("a kernel's picture is the same picture of ITS values at the CPU's scale (so it sits beside the CPU's), titled with the kernel's name", holds(() => ["first", "tables"].every((k) => svgOf(`s-f0-${k}-right.svg`) === F.eyeSvg(eyeR, J.frames[0].kernels[k].right, { lo: 0, hi: J.scale, pitchDeg: F.EYE.pitchDeg, title: `${k} kernel right eye, s frame 0` }) + "\n")));
+    ok("each picture is 757 hexagons", holds(() => files.filter((f) => f.endsWith(".svg")).every((f) => (svgOf(f).match(/<polygon/g) || []).length === 757)));
+    const diffFill = (k, i, side) => J.frames[i].kernels[k][side].map((g, c) => hex2(255 * Math.min(1, Math.abs(g - J.frames[i].cpu[side][c]) / 0.01)));
+    ok("a difference picture's fills are |GPU - CPU| over 1 percent of full scale, LINEAR, read back cell by cell from the file (frame 1, both kernels, both eyes), not an autoscaled picture", holds(() => ["first", "tables"].every((k) => ["right", "left"].every((side) => sameArr(fills(svgOf(`s-f1-${k}-diff-${side}.svg`)), diffFill(k, 1, side))))));
+    ok("a difference picture says so in its title: white is 1 percent of full scale, grey is linear, and it names the kernel, the eye and the frame", holds(() => /<title>\|tables kernel - cpu\| left eye, s frame 1: white is 1 percent of full scale, grey is linear<\/title>/.test(svgOf("s-f1-tables-diff-left.svg"))));
+    ok("the difference pictures carry information: the first kernel's has at least one non-black cell on a noise cube, and not every cell is the same grey", holds(() => { const f = fills(svgOf("s-f1-first-diff-right.svg")); return f.some((x) => x !== "000000") && new Set(f).size > 3; }));
+    // --diff-scale changes only the difference pictures
+    const out5 = path.join(tmp, "s5"), s5 = hrun(["--out", out5, "--name", "s", "--size", "32", "--frames", "2", "--pose", "p1", "--diff-scale", "5"], {});
+    const svgOf5 = (f) => fs.readFileSync(path.join(out5, f), "utf8");
+    ok("--diff-scale 5 changes the difference pictures (white is now 5 percent, said in the title, the fills five times dimmer) and nothing else: the CPU's and the GPU's pictures are the same bytes as before", holds(() => s5.status === 0 && /white is 5 percent of full scale/.test(svgOf5("s-f1-first-diff-right.svg")) && svgOf5("s-f1-first-diff-right.svg") !== svgOf("s-f1-first-diff-right.svg") && svgOf5("s-f1-cpu-right.svg") === svgOf("s-f1-cpu-right.svg") && svgOf5("s-f1-tables-right.svg") === svgOf("s-f1-tables-right.svg") && sameArr(fills(svgOf5("s-f1-first-diff-right.svg")), J.frames[1].kernels.first.right.map((g, c) => hex2(255 * Math.min(1, Math.abs(g - J.frames[1].cpu.right[c]) / 0.05)))) && rd(path.join(out5, "s-gpu.json")).diffScale === 5));
+    // --kernel
+    const oT = path.join(tmp, "sT"), sT = hrun(["--out", oT, "--name", "t", "--size", "32", "--frames", "2", "--kernel", "tables"], {}), oF = path.join(tmp, "sF"), sF = hrun(["--out", oF, "--name", "t", "--size", "32", "--frames", "1", "--kernel", "first"], {});
+    ok("--kernel tables: only the CPU's and the tables kernel's pictures (no `first` file), a json listing one kernel, F2, F3 and F7 printed as n/a with their reason, F1, F4 and F6 graded", holds(() => { const f = ls(oT), j = rd(path.join(oT, "t-gpu.json")); return sT.status === 0 && f.length === 2 * 6 + 1 && !f.some((x) => /first/.test(x)) && sameArr(j.kernels, ["tables"]) && !("first" in j.frames[0].kernels) && ["F2", "F3", "F7"].every((id) => new RegExp(`forecast ${id}: n/a -- not graded`).test(sT.stdout)) && ["F1", "F4", "F6"].every((id) => new RegExp(`forecast ${id}: (HELD|MISSED)`).test(sT.stdout)) && !/kernel first: pipeline/.test(sT.stdout); }), sT.stderr.slice(0, 150));
+    ok("--kernel first with one frame: the first kernel's pictures only, one json kernel; F4 and F7 n/a (nothing to compare along), F1 and F6 n/a (no tables kernel)", holds(() => { const f = ls(oF), j = rd(path.join(oF, "t-gpu.json")); return sF.status === 0 && f.length === 1 * 6 + 1 && !f.some((x) => /tables/.test(x)) && sameArr(j.kernels, ["first"]) && ["F1", "F4", "F6", "F7"].every((id) => new RegExp(`forecast ${id}: n/a`).test(sF.stdout)) && /forecast F2: (HELD|MISSED)/.test(sF.stdout); }), sF.stderr.slice(0, 150));
+    // the report the command prints is the report formatReport makes from the json's numbers: the six verdicts, recomputed here from the json, are the ones printed
+    ok("every verdict the command printed is the verdict forecastRows gives for the numbers in its own json (the printed forecast is freshly computed from what was measured)", holds(() => {
+        const ran = { n: 1515, nEye: 757, cpu: J.frames.map((f) => ({ ms: f.cpuMs })), kernels: Object.fromEntries(J.kernels.map((k) => [k, { buildMs: 0, uploadMs: 0, frames: J.frames.map((f) => ({ acc: f.kernels[k].acc, ms: f.kernels[k].ms })) }])) };
+        const rows = E.forecastRows({ pose: J.pose, size: J.size, frames: J.frames.length, ran });
+        return rows.length === 6 && rows.every((r) => new RegExp(`forecast ${r.id}: ${E.verdictOf(r).replace("/", "\\/")} -- `).test(s.stdout));
+    }));
+    ok("the command's source ends the process with exitCleanly (Dawn's teardown aborts a process that touched a device and exits by itself), never a bare process.exit", holds(() => { const src = fs.readFileSync(CMD, "utf8").replace(/\/\/.*$/gm, ""); return /exitCleanly\(/.test(src) && !/process\.exit\(/.test(src); }));
+}
+
+// ---- the real flight, through the engine's own render in a headless browser
+const skip = webgpuSkipReason();
+if (skip) ok("the engine's render path is available here (a gate that cannot render cannot grade the real flight; the stubbed rows above are the whole command's gate on this machine)", true, "SKIP: " + skip);
+else {
+    try {
+        const run = (cmd, args) => { const r = spawnSync(process.execPath, [cmd, ...args], { cwd: ENG, encoding: "utf8", timeout: 240000 }); return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; };
+        const out = path.join(tmp, "real"), r = run(CMD, ["--out", out, "--name", "q", "--size", String(E.REGISTERED.size), "--frames", String(E.REGISTERED.frames), "--pose", E.REGISTERED.pose]);
+        ok("the registered flight (p1, 4 frames, size 128, both kernels) through the engine's own render exits 0 and writes 4 x 10 pictures and the json", r.status === 0 && fs.existsSync(out) && fs.readdirSync(out).length === 41, r.status === 0 ? "" : r.stderr.trim().slice(0, 200));
+        const J = fs.existsSync(path.join(out, "q-gpu.json")) ? rd(path.join(out, "q-gpu.json")) : null;
+        if (J) {
+            ok("its json has 4 frames of 757 cells an eye for the CPU and both kernels, on the webgpu render, at size 128", holds(() => J.frames.length === 4 && J.size === 128 && J.backend === "webgpu" && J.frames.every((f) => f.cpu.right.length === 757 && f.kernels.first.left.length === 757 && f.kernels.tables.right.length === 757)));
+            ok("and the engine's flight is a flight: the CPU numbers change from frame to frame (the ball grows and the ground flows past: frame 3 is not frame 0)", holds(() => !sameArr(J.frames[0].cpu.right, J.frames[3].cpu.right) && Math.max(...J.frames[3].cpu.right) > 0.05));
+            ok("no registered caveat is printed: this IS the registered configuration, so each of F1 to F4, F6 and F7 is graded without 'not the registered configuration'", holds(() => !/not the registered configuration/.test(r.stdout) && ["F1", "F2", "F3", "F4", "F6", "F7"].every((id) => new RegExp(`forecast ${id}: (HELD|MISSED)`).test(r.stdout))));
+            ok("every frame, both kernels, no cell further than 3 percent of full scale from the CPU's", holds(() => J.frames.every((f) => ["first", "tables"].every((k) => f.kernels[k].acc.max <= 3 && f.kernels[k].wrote === 3 * 1515))));
+            for (const l of r.stdout.split("\n")) if (/^\[flyEngineGpu\]/.test(l)) say(l.replace(/^\[flyEngineGpu\] /, ""));
+        }
+        // F5: the CPU pictures are the render command's. Same flight, the render command's own json and pictures, and this command's CPU numbers and pictures.
+        const o5 = path.join(tmp, "f5g"), r5 = path.join(tmp, "f5r");
+        const g5 = run(CMD, ["--out", o5, "--name", "x", "--size", "64", "--frames", "3", "--pose", "p1", "--kernel", "tables"]), rr5 = run(RENDER, ["--out", r5, "--name", "x", "--size", "64", "--frames", "3", "--pose", "p1"]);
+        ok("the render command and this one both ran the same flight (size 64, 3 frames, p1) and exited 0", g5.status === 0 && rr5.status === 0, `${g5.status} ${rr5.status} ${g5.stderr.trim().slice(0, 100)} ${rr5.stderr.trim().slice(0, 100)}`);
+        if (g5.status === 0 && rr5.status === 0) {
+            const G5 = rd(path.join(o5, "x-gpu.json")), R5 = rd(path.join(r5, "x-generic.json"));
+            ok("the two commands' flights are one flight: the same frames, the same eyes (1e-12) and the same t", holds(() => G5.frames.length === 3 && R5.frames.length === 3 && G5.frames.every((f, i) => f.eye.every((e, k) => near(e, R5.frames[i].eye[k], 1e-12)) && near(f.t, R5.frames[i].t, 1e-12))));
+            let worst = 0; for (let i = 0; i < 3; i++) for (const side of ["right", "left"]) for (let c = 0; c < 757; c++) worst = Math.max(worst, Math.abs(G5.frames[i].cpu[side][c] - R5.frames[i][side][c]));
+            const sameScale = G5.scale === R5.scale, strip = (t) => t.replace(/<title>[^\n]*<\/title>\n/, ""), picSame = [0, 1, 2].every((i) => ["right", "left"].every((side) => strip(fs.readFileSync(path.join(o5, `x-f${i}-cpu-${side}.svg`), "utf8")) === strip(fs.readFileSync(path.join(r5, `x-f${i}-generic-${side}.svg`), "utf8"))));
+            const f5 = worst <= 1e-12;
+            say(`forecast F5: ${f5 ? "HELD" : "MISSED"} -- this command's CPU numbers against flyEngineRender's for the same flight (size 64, 3 frames, p1; 3 x 1514 values): the worst cell differs by ${worst.toExponential(2)}; the colour scale ${sameScale ? "is the same" : "DIFFERS"}; the CPU pictures ${picSame ? "are the same bytes (title aside)" : "DIFFER"}`);
+            ok("F5's pieces that do not depend on the capture being reproducible: both commands ran, the same frames and eyes (above), the same number of cells; the verdict itself is printed (HELD or MISSED) on the line above", holds(() => G5.n === R5.n && R5.frames.every((f) => f.right.length === 757 && f.left.length === 757)));
+            ok("when F5 holds, the colour scale and the CPU pictures are the render command's too (bytes, the title line aside): the pictures this command calls the CPU's ARE the CPU pictures", !f5 || (sameScale && picSame), `worst ${worst.toExponential(2)}, scale same ${sameScale}, pictures same ${picSame}`);
+        }
+    } catch (e) { ok("the real-flight section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)); }
+}
+
+// ============================================================================================================================================
+sec("7. THE GATE'S OWN COST");
+const secs = (performance.now() - T_START) / 1000;
+say(`forecast F8: ${secs <= 60 ? "HELD" : "MISSED"} -- this gate ran in ${secs.toFixed(1)} s against the registered 60 s (the section 7 line is the last the gate prints before its verdict)`);
+ok("F8 is printed above and the gate's clock is a number (a verdict is not asserted: a missed cost forecast is printed, as in the sibling gates)", Number.isFinite(secs) && secs > 0);
+
+console.log(`\nflyEngineGpu-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
+exitCleanly(fails ? 1 : 0);
