@@ -32,6 +32,10 @@
 //   fake refuses a readback with no dispatch before it. 13 rows were added (142 to 155).
 //   SECOND SWEEP (155 rows, all 272 again, because the new rows changed shared fixtures): 271 red by name, G7 the one green. The module's md5 (97967ba9...) is unchanged in all three scratch copies and the repo.
 //   A first attempt with three parallel workers thrashed (SwiftShader and Chromium already use all four cores) and was killed and restored; the run was redone with two workers, about 35 minutes each time.
+//   STAGE 2h SWEEP (register 18; this gate at 177 rows; whole gate, every red counted): 15 mutants of the two-pass wiring, all red by name, none green. X1 the dispatch mode serial (1 red), X2 the luminance
+//   always frame 0's (4), X3 `all` without twopass (6, one of them the real-flight section ending in a TypeError on the missing kernel), X4 H1 reading the tables frames (4), X5 H1 without its max bound (1), X6 H2
+//   slack 2 (1), X7 H5 ignoring the spare words (1), X8 H4 at 1e-2 (1), X9 H6 graded on hardware (1), X10 R1/R2/R4 graded on software (1), X11 R5 at 14 (1), X12 R3 at 0.6 (1), X13 the uniform check skipped for
+//   twopass (1: the turning-flight row), X14 R1 at 3 (1), X15 R2 at 17 (1). The module was restored by the runner and is unchanged from the commit before the sweep.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
